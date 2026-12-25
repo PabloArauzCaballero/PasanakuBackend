@@ -103,7 +103,7 @@ reglas:
                           WHERE k.cuenta_custodia_id = c.id
                             AND k.ejecutada_en > now() - make_interval(hours => :conciliacion_horas)) LIMIT 5
 
-  - id: ALR-45
+  - id: ALR-50
     nombre: control_de_negocio_por_aclarar
     aviso: "Hay un negocio frenado que Cumplimiento tiene que aclarar. Entrá a Cumplimiento para ver cuál."
     al_resolver: "Ya no queda ninguno por aclarar. Un negocio puede seguir frenado si apareció el control que faltaba."
@@ -114,9 +114,9 @@ reglas:
     cuenta_casos: true
     severidad: CRITICA
     responsable_rol: OFICIAL_CUMPLIMIENTO
-    escalamiento_rol: ADMIN_PLATAFORMA
+    escalamiento_rol: COMPLIANCE_MANAGER  # queda dentro de Cumplimiento: nadie mas recibe cuantos hay ni de que tipo
     evento_notificable: OPERACION_NEGOCIO_POR_ACLARAR
-    runbook: docs/operacion/alarmas/ALR-45-control-de-negocio-por-aclarar.md
+    runbook: docs/operacion/alarmas/ALR-50-control-de-negocio-por-aclarar.md
     detector: |
       SELECT cuantos FROM aportes.fn_ops_coincidencias_por_aclarar()
     evidencia: |

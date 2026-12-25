@@ -174,11 +174,14 @@ class AlarmasContratoTest {
     @DisplayName("reserva: la alarma de un negocio frenado no dice de quien ni por que; solo cuenta")
     void laDelNegocioFrenadoNoIdentifica() {
         Map<String, Object> regla = reglas().stream()
-                .filter(r -> "ALR-45".equals(r.get("id")))
+                .filter(r -> "ALR-50".equals(r.get("id")))
                 .findFirst()
                 .orElseThrow();
         assertThat(String.valueOf(regla.get("evidencia")).strip())
                 .isEqualTo("SELECT cuantos, desde FROM aportes.fn_ops_coincidencias_por_aclarar()");
+        assertThat(List.of(regla.get("responsable_rol"), regla.get("escalamiento_rol")))
+                .as("no sale de Cumplimiento")
+                .containsExactly("OFICIAL_CUMPLIMIENTO", "COMPLIANCE_MANAGER");
         for (String clave : List.of("nombre", "aviso", "al_resolver", "enlace", "evento_notificable", "runbook")) {
             assertThat(String.valueOf(regla.get(clave)).toLowerCase(java.util.Locale.ROOT))
                     .as(clave)

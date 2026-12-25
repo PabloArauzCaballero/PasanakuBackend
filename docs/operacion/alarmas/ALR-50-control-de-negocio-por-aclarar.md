@@ -1,7 +1,7 @@
-# ALR-45 · Negocio frenado que hay que aclarar
+# ALR-50 · Negocio frenado que hay que aclarar
 
-Regla: `despliegue/alertas/reglas.yml` (`ALR-45`, severidad CRITICA). Responsable: rol `OFICIAL_CUMPLIMIENTO`.
-Escala a: `ADMIN_PLATAFORMA`. Evento de aviso: `OPERACION_NEGOCIO_POR_ACLARAR`. El número es provisorio hasta la unión con E6.
+Regla: `despliegue/alertas/reglas.yml` (`ALR-50`, severidad CRITICA). Responsable: rol `OFICIAL_CUMPLIMIENTO`.
+Escala a: `COMPLIANCE_MANAGER` (jefatura de cumplimiento). Evento de aviso: `OPERACION_NEGOCIO_POR_ACLARAR`.
 
 El aviso no dice qué negocio es ni por qué: solo cuántos hay.
 
@@ -32,12 +32,14 @@ El aviso no dice qué negocio es ni por qué: solo cuántos hay.
 
 ```bash
 python despliegue/alertas/evaluar_alarmas.py --psql "<comando psql>" --registro alarmas.jsonl
-# ALR-45 RESUELTA: ninguno por aclarar
+# ALR-50 RESUELTA: ninguno por aclarar
 ```
 
 ## Escalamiento
 
-- A `ADMIN_PLATAFORMA` si el control no aparece en Cumplimiento o si se repite: es una falla entre los dos servicios.
+- A la jefatura de cumplimiento. Si nadie la atiende, a `ADMIN_PLATAFORMA` solo se le dice que hay una alarma de Cumplimiento sin
+  atender: ni cuántos casos ni de qué tipo.
+- Si el control no aparece en Cumplimiento o si se repite, a Sistemas, con el identificador del control y nada más.
 
 ## Ver también
 

@@ -5388,7 +5388,7 @@ CREATE TRIGGER tg_coincidencia_por_aclarar
   BEFORE INSERT OR UPDATE ON publicidad.coincidencia_por_aclarar
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_coincidencia_por_aclarar();
 
--- ALR-45 · controles de un negocio confirmados sin respaldo y todavia abiertos: cuantos y desde cuando, nunca de quien.
+-- ALR-50 · controles de un negocio confirmados sin respaldo y todavia abiertos: cuantos y desde cuando, nunca de quien.
 CREATE OR REPLACE FUNCTION fn_ops_coincidencias_por_aclarar()
 RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
   SELECT count(*), min(m.recibida_en)

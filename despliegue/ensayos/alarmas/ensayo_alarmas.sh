@@ -104,7 +104,7 @@ INSERT INTO aportes.obligacion_aporte (grupo_id, periodo_id, cupo_id, participan
 VALUES (uuid_in(md5('s2:grupo')::cstring), uuid_in(md5('s2:periodo')::cstring), uuid_in(md5('s2:cupo')::cstring), uuid_in(md5('s2:part')::cstring),
         'APORTE_PERIODICO', 100, 'BOB', 0, 0, 0, 0, 'EN_MORA', current_date - 20, current_date - 15, 15);
 COMMIT;
--- ALR-45 negocio por aclarar: frenado y sin el control que lo respalde. Sin los padres, solo en esta sesion.
+-- ALR-50 negocio por aclarar: frenado y sin el control que lo respalde. Sin los padres, solo en esta sesion.
 BEGIN;
 SET LOCAL session_replication_role = replica;
 INSERT INTO publicidad.coincidencia_por_aclarar (socio_comercial_id, cribado_id, estado, confirmada_por, recibida_en)
@@ -121,7 +121,7 @@ alarmas --json > "$TMP/f2.txt" 2>&1; RC=$?
 T_DETECTA1=$(ms)
 grep '^\[ALR\|^AVISO' "$TMP/f2.txt" | sed 's/^/   /'
 [ "$RC" = 3 ] || falla "F2: debian sonar alarmas (rc=3) y la salida fue $RC"
-for r in ALR-01 ALR-02 ALR-03 ALR-04 ALR-45; do
+for r in ALR-01 ALR-02 ALR-03 ALR-04 ALR-50; do
   grep -q "\[$r\].*DISPARADA" "$TMP/f2.txt" || falla "F2: la regla $r NO sono"
 done
 echo "   deteccion (inyeccion -> alarma): $(( T_DETECTA1 - T_INYECCION )) ms"
@@ -135,7 +135,7 @@ entrada = yaml.safe_load((repo / "servicios/notificaciones/src/main/resources/op
 esperadas = set(entrada["required"])
 roles = {"ALR-01": ("responsable", "TESORERIA"), "ALR-02": ("responsable", "SOPORTE"),
          "ALR-03": ("escalamiento", "RESPONSABLE_SEGURIDAD"), "ALR-04": ("responsable", "TESORERIA"),
-         "ALR-45": ("responsable", "OFICIAL_CUMPLIMIENTO")}
+         "ALR-50": ("responsable", "OFICIAL_CUMPLIMIENTO")}
 malo = 0
 for a in alarmas:
     nivel, rol = roles[a["regla"]]
@@ -169,7 +169,7 @@ INSERT INTO nucleo_financiero.conciliacion_custodia (cuenta_custodia_id, fecha, 
 VALUES ('c0570d1a-0000-4000-8000-000000000002', current_date, 0, 0, 0, true, 'CUADRADA');
 -- ALR-02 (procedimiento: cobrar o llevar a debido proceso): el participante paga.
 UPDATE aportes.obligacion_aporte SET monto_pagado = monto_esperado, estado = 'PAGADO', fecha_pago_efectivo = now() WHERE dias_mora = 15;
--- ALR-45 (procedimiento: otra persona de Cumplimiento lo libera).
+-- ALR-50 (procedimiento: otra persona de Cumplimiento lo libera).
 UPDATE publicidad.coincidencia_por_aclarar SET estado = 'LIBERADA', aclarada_por = uuid_in(md5('s2:SOPORTE')::cstring), aclarada_en = now() WHERE cribado_id = uuid_in(md5('s2:control')::cstring);
 -- ALR-03 (procedimiento: reiniciar el relevo; NUNCA marcar a mano): el relevo vuelve y publica lo pendiente.
 UPDATE nucleo_financiero.evento_dominio SET estado = 'PUBLICADO', publicado_en = now() WHERE tipo = 's2.inyectado';
