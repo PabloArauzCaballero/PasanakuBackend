@@ -1,0 +1,117 @@
+# Plan — Motor de tableros del negocio (E16)
+
+- Fecha: 2026-12-25 · Repos afectados: PasanakuBackend · Predecesor: `docs/trabajo/2026-10-16-tableros-por-rol`
+- Rama: `claude/e16-motor-tableros-20261225` · ADR-098 · CU: números a pedir a la orquestadora · Revisa: R6
+- Resultado observable: cada cargo entra al backoffice, ve los números de su área con su evolución, arma su propio tablero sin ayuda de sistemas, lo comparte con un cargo y lo baja en CSV o PDF.
+- Kill-test: una persona de Soporte obtiene un importe de Tesorería por la API, por un tablero compartido o por un reporte; o el valor de un día no coincide con la consulta directa al mayor.
+- Hechos: [INVENTARIO.md](./INVENTARIO.md) · Indicadores: [CATALOGO.md](./CATALOGO.md)
+
+## Diseño
+1. **Sin servicio nuevo.** Se amplía CU-98 en `auditoria`: guarda el catálogo, las fotos, los tableros, las metas y los avisos.
+2. **Cada servicio calcula lo suyo** y lo publica por outbox. Ninguno lee la base de otro. El dinero lo calcula solo `nucleo-financiero`, desde el mayor.
+3. **Foto diaria:** el trabajo publica cada día los últimos 7 días cerrados. Repetir no duplica; si un valor cambió, se guarda como corrección con su fecha y la anterior queda.
+4. **Valor en vivo:** cada servicio publica el período en curso cada 15 minutos; se guarda aparte, marcado «en curso» y con su hora.
+5. **Sin dato:** se publica el motivo por un tema nuevo, para no romper a quien ya consume el actual. Un día sin foto es un hueco en el gráfico.
+6. **Moneda:** es parte de la identidad del valor. Una cifra por moneda, nunca sumadas.
+7. **Permiso:** área por cargo, comprobada en el servidor al leer el indicador. Compartir un tablero no da permiso: quien no puede ver un indicador recibe «sin permiso» en esa tarjeta.
+8. **Gráficos:** componentes propios en `packages/ui` sobre SVG (línea, barras, cifra, tabla), sin librería nueva. Cada uno con su tabla equivalente.
+
+## Alcance
+- IN: `auditoria` (CU-98 y lo nuevo), los calculadores de cada servicio, `comun-mensajeria` y `comun-dominio` en lo de indicadores, `rutas/tablero`, componentes de gráfico, semillas 19 y 23.
+- OUT: Grafana (E6) · roles y permisos (los crea E13) · asientos (E1, E15) · medición de campañas (E8) · SQL o fórmulas libres · app móvil · `test`, `main`, servidores · `.trivyignore`, `osv-scanner.toml`, versiones.
+- Ambigüedades: las seis preguntas de «Dudas para el usuario».
+
+## Dudas para el usuario
+| # | Pregunta | Recomendación, y supuesto mientras tanto |
+|---|---|---|
+| D1 | ¿Quién fija las metas? | El dueño del área la propone y Dirección la aprueba, antes de que empiece el período. Se arranca sin metas |
+| D2 | ¿Comercial, Marketing y Soporte ven importes de ingresos y resultado? | No. Ven cantidades y lo vendido o consumido de su área |
+| D3 | ¿El mínimo de 5 vale también para los totales de toda la plataforma? | Vale para importes, promedios y desgloses. Las cantidades totales se muestran siempre. Los porcentajes siguen con 20 donde ya lo tienen |
+| D4 | ¿Por dónde llega el aviso de umbral cruzado? | Dentro del backoffice y por correo a quien lo configuró, como máximo uno por indicador y por día |
+| D5 | ¿Cuál es la cifra oficial de «usuarios activos»? | Personas con cupo activo. «Personas que entraron» se muestra aparte, con ese nombre |
+| D6 | ¿Se puede compartir un tablero fuera de la empresa? | No. Solo por cargo, dentro del backoffice. Para afuera, la descarga |
+
+## H0 — Inventario y catálogo
+**CA:** Dado el pedido, cuando la orquestadora lee la entrega, entonces sabe qué existe, qué se contradice, qué se propone medir y qué debe decidir el usuario.
+**DoD:** los tres archivos en la rama y el mensaje enviado.
+**Estado:** HECHO
+
+### H0.S1 — Descubrimiento
+**CA:** cada falla está citada con su archivo. **DoD:** INVENTARIO.md y CATALOGO.md. **Estado:** HECHO
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H0.S1.M1 | Inventario de piezas y contradicciones | Cada fila cita dónde está | leer `INVENTARIO.md` | HECHO |
+| H0.S1.M2 | Catálogo propuesto | Los 35 actuales están y ninguno se marca mal | cruce con la semilla 23 → `evidencia/h0-cruce-catalogo.txt` | HECHO |
+
+## H1 — El motor, con Finanzas
+**CA:** Dado Tesorería, cuando abre su tablero, entonces ve cada cifra por moneda, con su evolución, sus huecos y su motivo, y coincide con el mayor.
+**DoD:** pruebas con Postgres, Kafka y `svc_*` reales; cuadre contra el mayor; gates de seguridad y dinero.
+**Estado:** TODO
+
+### H1.S1 — Corregir lo que hoy muestra de más o mal
+**CA:** nadie ve un valor que debía ir oculto. **DoD:** pruebas que fallan sin el arreglo. **Estado:** TODO
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Reporte de indicadores con mínimo de casos y área (C1) | Un valor con 3 casos no sale en el archivo | `:servicios:auditoria:test --tests '*CU58*'` | TODO |
+| H1.S1.M2 | Mínimo por punto de la serie y sin la cantidad exacta (C2, C3) | El punto con 3 casos sale oculto | `:servicios:auditoria:test --tests '*CU98*'` | TODO |
+| H1.S1.M3 | Serie y variación por versión (C4) | Con dos versiones no hay variación y el corte se marca | mismo comando | TODO |
+| H1.S1.M4 | Áreas por cargo (C5, C6), con los permisos de E13 | Contabilidad no recibe Sistemas; Dirección recibe todo | prueba web de autorización negativa | TODO |
+
+### H1.S2 — Foto, corrección, motivo y valor en vivo
+**CA:** un día perdido aparece al día siguiente. **DoD:** pruebas de integración. **Estado:** TODO
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S2.M1 | ADR-098 | Explica por qué no hay servicio ni librería nueva | archivo en `docs/Arquitectura` | TODO |
+| H1.S2.M2 | Esquema: moneda, corrección, motivo, valor en curso | Verificación de deriva en verde | `scripts/generar_ddl.py` y deriva | TODO |
+| H1.S2.M3 | Recuperar los últimos 7 días (incluye `kyc`) | Con el trabajo apagado 3 días, las fotos reconstruibles vuelven | `:plataforma:comun-mensajeria:test` | TODO |
+| H1.S2.M4 | Motivo de sin dato | La API dice el motivo y nunca 0 | prueba de contrato en los dos lados | TODO |
+| H1.S2.M5 | Corrección de un valor ya guardado | Quedan las dos filas y se lee la última | prueba de integración | TODO |
+| H1.S2.M6 | Valor en curso cada 15 minutos | Sale marcado y con su hora | prueba de integración | TODO |
+| H1.S2.M7 | Mismo mensaje dos veces y consumidor caído | Un solo valor | prueba con Kafka real | TODO |
+
+### H1.S3 — Indicadores y pantalla de Finanzas
+**CA:** el tablero coincide con el mayor. **DoD:** cuadre pegado y capturas. **Estado:** TODO
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S3.M1 | Indicadores de Finanzas desde el mayor, por moneda | Cada total coincide con la consulta directa | `:servicios:nucleo-financiero:test --tests '*Indicadores*'` | TODO |
+| H1.S3.M2 | Gráficos accesibles en `packages/ui` | Tabla equivalente, teclado y dos temas | pruebas de accesibilidad | TODO |
+| H1.S3.M3 | Pantalla de Finanzas con evolución y comparación | Los cuatro estados resueltos | prueba y capturas en tres anchos | TODO |
+| H1.S3.M4 | Clic que lleva a la lista, según permiso | Sin permiso no hay enlace ni acceso | prueba de extremo a extremo | TODO |
+
+## H2 — Armador
+**CA:** Dado alguien que no es de sistemas, cuando elige indicadores, gráfico, período y filtros, entonces guarda su tablero y lo comparte con un cargo.
+**DoD:** recorrido con servicios reales y autorización negativa.
+**Estado:** TODO
+### H2.S1 — Tableros propios
+**CA:** el tablero vuelve igual al reabrirlo. **DoD:** pruebas de API y recorrido. **Estado:** TODO
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Guardar, duplicar y borrar | Otra persona no puede editarlo | prueba web | TODO |
+| H2.S1.M2 | Compartir por cargo | Compartir no da acceso a un indicador ajeno | prueba de autorización negativa | TODO |
+| H2.S1.M3 | Pantalla del armador | Se usa solo con teclado | recorrido y capturas | TODO |
+| H2.S1.M4 | Metas fijadas antes del período | Una meta para un período empezado se rechaza | prueba de API | TODO |
+| H2.S1.M5 | Avisos de umbral | Dos cruces el mismo día dan un aviso | prueba de integración | TODO |
+
+## H3 — Tableros de arranque, descarga y reportes
+**CA:** Dado cada cargo, cuando entra, entonces ya tiene su tablero y lo puede bajar.
+**DoD:** los diez tableros con datos y las descargas comparadas con la pantalla.
+**Estado:** TODO
+### H3.S1 — Las diez áreas
+**CA:** cada tablero tiene datos o motivo. **DoD:** pruebas por servicio. **Estado:** TODO
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Contabilidad | Coincide con el mayor | pruebas de `nucleo-financiero` y `erp` | TODO |
+| H3.S1.M2 | Riesgos y mora | Coincide con la consulta directa | pruebas de `aportes` y `garantia` | TODO |
+| H3.S1.M3 | Cumplimiento y Soporte | Ningún dato de reportes reservados | pruebas de `cumplimiento` | TODO |
+| H3.S1.M4 | Operaciones | Coincide con la consulta directa | pruebas de `kyc` y `notificaciones` | TODO |
+| H3.S1.M5 | Marketing | Coincide con la medición de E8 | pruebas de `publicidad` | TODO |
+| H3.S1.M6 | Comercial, con la retención corregida (C7) | Se publica cuando pasaron los 60 días | pruebas de `grupos` | TODO |
+| H3.S1.M7 | Sistemas y Dirección | Dirección ve de todas las áreas | prueba web | TODO |
+| H3.S1.M8 | Descarga en CSV y PDF | Lo oculto en pantalla sale oculto | prueba del archivo | TODO |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| Asientos de retiro y de transferencias todavía fuera de `dev` | Dos indicadores sin dato | Se calculan igual; muestran el motivo hasta que entren E1 y E15 |
+| Permisos de E13 no listos | No se puede separar por área | Doble local con los permisos acordados, declarado en el reporte |
+| E15 elige cómo se genera un PDF | Dos formas distintas | Se usa la suya; hasta entonces, solo CSV |
