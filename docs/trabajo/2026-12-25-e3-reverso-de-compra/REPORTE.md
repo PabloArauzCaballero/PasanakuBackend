@@ -1,6 +1,6 @@
 # Reporte — E3 · Una compra cuyo pago se reversó se ve como revertida
 
-> **AVANCE: 11 / 11 — 100,0 %.**
+> **AVANCE: 13 / 13 — 100,0 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225-h2`, sobre #977
 - Peldaño de evidencia alcanzado: `TESTED`. El evento sale del pacto; falta verlo con un reverso de núcleo real.
@@ -19,6 +19,8 @@
 | H2.S1.M4 | Los usuarios de prueba usan un código sin repetir | `integrationTest` de publicidad | PASS |
 | H2.S1.M5 | Con el almacén caído, leer una foto es 404 `AP-CU147-08` sin caché y guardarla 503 `AP-CU147-09` | `webTest`, `integrationTest` | PASS |
 | H2.S1.M6 | El portal le dice a quien no tiene acceso a un negocio a quién pedirlo | `yarn test`, `playwright test` | PASS; capturas miradas en 3 anchos y 2 temas |
+| H3.S1.M1 | Al cambiar la cuenta bancaria de un negocio sale un aviso para cada persona que maneja su caja | `integrationTest --tests '*CU149AvisoDeCuenta*'` | PASS |
+| H3.S1.M2 | Pactos con núcleo (consumidor) y con notificaciones (productor) | la misma prueba, que lee los dos archivos | PASS |
 
 ## A medias
 ninguna
@@ -28,7 +30,7 @@ ninguna dentro de este plan
 
 ## Evidencia
 ```text
-publicidad: integrationTest 366 · webTest 180 · test 128 · contractTest 17 · testBarrido 2, fallos 0
+publicidad: integrationTest 371 · webTest 180 · test 128 · contractTest 17 · testBarrido 2, fallos 0
 portal: 157 passed (Vitest) · 61 passed (Playwright)
 aplicar.sql dos veces: salida 0 y 0 · verificar_boveda, criterios, seguridad, matriz_negativa, narrativas: salida 0
 ```
@@ -42,6 +44,7 @@ evento del mismo reverso conserva la primera fecha.
 - Un reverso de núcleo real pasando por Kafka, y el lado productor del pacto (E1).
 - H2.S1.M1 contra núcleo real: se probó con el doble. Toca la parte que aprobó R1: necesita su nueva revisión.
 - El gateway real con el almacén caído: se probó la respuesta del servicio, no Kong. Las compras siguen contestando 503 con núcleo caído: lo cubre el cambio de Kong (E10).
+- El aviso de la cuenta con núcleo, Kafka y notificaciones reales: el lado de E1 está en su PR y el de E12 en su rama.
 - La pantalla de la app (E4) y los avisos a las dos partes (con los eventos de compra, E12).
 
 ## Desvíos del plan

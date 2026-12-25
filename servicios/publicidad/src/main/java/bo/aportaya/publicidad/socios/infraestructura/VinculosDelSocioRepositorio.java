@@ -5,6 +5,7 @@ import bo.aportaya.publicidad.socios.dominio.PermisoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.RolDelSocio;
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -38,6 +39,27 @@ public class VinculosDelSocioRepositorio {
                         socioId,
                         usuarioId))
                 .flatMap(f -> accesoDe(dsl, f));
+    }
+
+    /**
+     * Quienes ven la billetera del negocio entero, en orden estable. Quien esta limitado a algunas sucursales no: la plata es
+     * de todo el negocio.
+     */
+    public List<UUID> quienesManejanLaCaja(DSLContext dsl, UUID socioId) {
+        return dsl
+                .fetch(
+                        """
+                        SELECT r.id, r.usuario_id, r.rol, r.alcance_sucursales FROM publicidad.representante_socio_comercial r
+                         WHERE r.socio_comercial_id = ?::uuid AND r.estado = 'ACTIVO' ORDER BY r.usuario_id
+                        """,
+                        socioId)
+                .stream()
+                .filter(f -> accesoDe(dsl, f)
+                        .filter(a -> a.todasLasSucursales() && a.permisos().contains(PermisoDelSocio.BILLETERA_VER))
+                        .isPresent())
+                .map(f -> f.get("usuario_id", UUID.class))
+                .distinct()
+                .toList();
     }
 
     /** De una fila con {@code id}, {@code rol} y {@code alcance_sucursales}. */

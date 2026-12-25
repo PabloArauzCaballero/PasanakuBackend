@@ -45,6 +45,17 @@
 
 R1 proponía cambiar la clave derivada al reabrir. Se eligió no reabrir: sin columna ni clave nuevas, y sin riesgo de apartar dos veces el saldo.
 
+## H3 — Al negocio se le avisa cuando cambia la cuenta que recibe su plata
+**CA:** Dado un negocio con varias personas, cuando se registra o cambia su cuenta bancaria, entonces cada persona que maneja la caja recibe un aviso, también quien hizo el cambio. **DoD:** los comandos de la tabla. **Estado:** HECHO
+
+### H3.S1 — De núcleo a notificaciones
+**CA:** ver H3. **DoD:** los comandos de la tabla. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Escuchar `cuenta_de_negocio_registrada` y publicar `cuenta_de_negocio_cambiada` | sale una vez por aviso de núcleo, sin número ni titular, para quien ve la billetera de todo el negocio; con más de 20 personas salen varios | `integrationTest --tests '*CU149AvisoDeCuenta*'` → verde | HECHO |
+| H3.S1.M2 | Los dos pactos | la prueba lee los dos archivos | mismo comando → verde | HECHO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
