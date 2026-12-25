@@ -26,7 +26,9 @@ INSERT INTO evento_notificable (tipo, descripcion, categoria, es_obligatorio, pr
   ('RECLAMO_DE_ENTREGA_RESUELTO', 'Se resolvió el reclamo de una entrega', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('PAGO_SIN_APLICAR', 'Entró un pago que todavía no se pudo aplicar a la cuota', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('PAGO_APLICADO_DESPUES', 'El pago que estaba sin aplicar quedó en la cuota', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('PAGO_DEVUELTO', 'El pago que no se pudo aplicar se devolvió', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
+  ('PAGO_DEVUELTO', 'El pago que no se pudo aplicar se devolvió', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('REPARTO_COMPLETA_BOLSA', 'Al terminar el pasanaku se acreditó en el saldo plata que faltaba de una bolsa', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('REPARTO_DEVOLUCION', 'Se devolvió al saldo lo que aportó quien se retiró de un pasanaku', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
 ON CONFLICT (tipo) DO NOTHING;
 
 -- Transaccionales: cada movimiento de dinero se avisa. El comprobante que el cliente guarda sale de acá.
@@ -331,7 +333,13 @@ INSERT INTO plantilla_mensaje (codigo, evento_id, canal, descripcion, categoria_
   ('ENTREGA_NO_ENVIADA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'ENTREGA_NO_ENVIADA'), 'PUSH', 'No pudimos enviar tu entrega', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('RECARGA_NO_CONFIRMADA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'RECARGA_NO_CONFIRMADA'), 'PUSH', 'Tu recarga no se confirmó', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('ENTREGA_NO_ENVIADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'ENTREGA_NO_ENVIADA'), 'CORREO', 'No pudimos enviar tu entrega', 'UTILITY', 'APROBADA', NULL, TRUE),
-  ('RECARGA_NO_CONFIRMADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'RECARGA_NO_CONFIRMADA'), 'CORREO', 'Tu recarga no se confirmó', 'UTILITY', 'APROBADA', NULL, TRUE)
+  ('RECARGA_NO_CONFIRMADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'RECARGA_NO_CONFIRMADA'), 'CORREO', 'Tu recarga no se confirmó', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('REPARTO_COMPLETA_BOLSA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'REPARTO_COMPLETA_BOLSA'), 'IN_APP', 'Te llegó plata que faltaba de tu bolsa', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('REPARTO_COMPLETA_BOLSA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'REPARTO_COMPLETA_BOLSA'), 'PUSH', 'Te llegó plata que faltaba de tu bolsa', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('REPARTO_COMPLETA_BOLSA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'REPARTO_COMPLETA_BOLSA'), 'CORREO', 'Te llegó plata que faltaba de tu bolsa', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('REPARTO_DEVOLUCION_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'REPARTO_DEVOLUCION'), 'IN_APP', 'Te devolvimos plata que aportaste', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('REPARTO_DEVOLUCION_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'REPARTO_DEVOLUCION'), 'PUSH', 'Te devolvimos plata que aportaste', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('REPARTO_DEVOLUCION_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'REPARTO_DEVOLUCION'), 'CORREO', 'Te devolvimos plata que aportaste', 'UTILITY', 'APROBADA', NULL, TRUE)
 ON CONFLICT (codigo) DO NOTHING;
 
 -- El texto es dato versionado: corregir una redacción es publicar la versión 2 y cerrar la 1, para que un envío viejo se pueda reproducir tal como salió.
@@ -792,5 +800,15 @@ AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'GRUPO_COMPLETO_PUSH'), 2, 'es-BO', 'El grupo se completó', '{{fecha}} · El grupo {{grupo}} llenó sus {{cupos}} cupos y arranca el {{fecha_inicio}}. Mirá el calendario en la app.', '{"fecha": "string", "grupo": "string", "cupos": "number", "fecha_inicio": "string"}'::jsonb, '[{"tipo": "APP", "texto": "Ver en la app", "ruta": "/grupos"}]'::jsonb, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'GRUPO_COMPLETO_CORREO'), 2, 'es-BO', 'El grupo se completó', '{{fecha}} · El grupo {{grupo}} llenó sus {{cupos}} cupos y arranca el {{fecha_inicio}}. Mirá el calendario en la app.
 
-AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "grupo": "string", "cupos": "number", "fecha_inicio": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "grupo": "string", "cupos": "number", "fecha_inicio": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'REPARTO_COMPLETA_BOLSA_IN_APP'), 1, 'es-BO', 'Te llegó plata que faltaba de tu bolsa', '{{fecha}} · Tu pasanaku terminó y acreditamos {{monto}} en tu saldo de la app: es plata que faltaba de tu bolsa. Comprobante {{comprobante}}.', '{"fecha": "string", "monto": "money", "comprobante": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'REPARTO_COMPLETA_BOLSA_PUSH'), 1, 'es-BO', 'Te llegó plata que faltaba de tu bolsa', '{{fecha}} · Tu pasanaku terminó y acreditamos {{monto}} en tu saldo de la app: es plata que faltaba de tu bolsa. Comprobante {{comprobante}}.', '{"fecha": "string", "monto": "money", "comprobante": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'REPARTO_COMPLETA_BOLSA_CORREO'), 1, 'es-BO', 'Te llegó plata que faltaba de tu bolsa', '{{fecha}} · Tu pasanaku terminó y acreditamos {{monto}} en tu saldo de la app: es plata que faltaba de tu bolsa. Comprobante {{comprobante}}.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "monto": "money", "comprobante": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'REPARTO_DEVOLUCION_IN_APP'), 1, 'es-BO', 'Te devolvimos plata que aportaste', '{{fecha}} · Acreditamos {{monto}} en tu saldo de la app: es una devolución de lo que aportaste al pasanaku del que te retiraste. Comprobante {{comprobante}}.', '{"fecha": "string", "monto": "money", "comprobante": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'REPARTO_DEVOLUCION_PUSH'), 1, 'es-BO', 'Te devolvimos plata que aportaste', '{{fecha}} · Acreditamos {{monto}} en tu saldo de la app: es una devolución de lo que aportaste al pasanaku del que te retiraste. Comprobante {{comprobante}}.', '{"fecha": "string", "monto": "money", "comprobante": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'REPARTO_DEVOLUCION_CORREO'), 1, 'es-BO', 'Te devolvimos plata que aportaste', '{{fecha}} · Acreditamos {{monto}} en tu saldo de la app: es una devolución de lo que aportaste al pasanaku del que te retiraste. Comprobante {{comprobante}}.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "monto": "money", "comprobante": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
 ON CONFLICT (plantilla_id, idioma, version) DO NOTHING;

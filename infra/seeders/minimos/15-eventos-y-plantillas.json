@@ -322,6 +322,32 @@
           "canales_permitidos": "IN_APP,PUSH,CORREO",
           "cadena_respaldo": "PUSH>CORREO",
           "activo": true
+        },
+        {
+          "tipo": "REPARTO_COMPLETA_BOLSA",
+          "descripcion": "Al terminar el pasanaku se acreditó en el saldo plata que faltaba de una bolsa",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "REPARTO_DEVOLUCION",
+          "descripcion": "Se devolvió al saldo lo que aportó quien se retiró de un pasanaku",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
         }
       ]
     },
@@ -4068,6 +4094,84 @@
           },
           "canal": "CORREO",
           "descripcion": "Tu recarga no se confirmó",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "REPARTO_COMPLETA_BOLSA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "REPARTO_COMPLETA_BOLSA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Te llegó plata que faltaba de tu bolsa",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "REPARTO_COMPLETA_BOLSA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "REPARTO_COMPLETA_BOLSA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Te llegó plata que faltaba de tu bolsa",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "REPARTO_COMPLETA_BOLSA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "REPARTO_COMPLETA_BOLSA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Te llegó plata que faltaba de tu bolsa",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "REPARTO_DEVOLUCION_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "REPARTO_DEVOLUCION"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Te devolvimos plata que aportaste",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "REPARTO_DEVOLUCION_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "REPARTO_DEVOLUCION"
+          },
+          "canal": "PUSH",
+          "descripcion": "Te devolvimos plata que aportaste",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "REPARTO_DEVOLUCION_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "REPARTO_DEVOLUCION"
+          },
+          "canal": "CORREO",
+          "descripcion": "Te devolvimos plata que aportaste",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -9629,6 +9733,120 @@
             "grupo": "string",
             "cupos": "number",
             "fecha_inicio": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "REPARTO_COMPLETA_BOLSA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te llegó plata que faltaba de tu bolsa",
+          "cuerpo": "{{fecha}} · Tu pasanaku terminó y acreditamos {{monto}} en tu saldo de la app: es plata que faltaba de tu bolsa. Comprobante {{comprobante}}.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "REPARTO_COMPLETA_BOLSA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te llegó plata que faltaba de tu bolsa",
+          "cuerpo": "{{fecha}} · Tu pasanaku terminó y acreditamos {{monto}} en tu saldo de la app: es plata que faltaba de tu bolsa. Comprobante {{comprobante}}.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "REPARTO_COMPLETA_BOLSA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te llegó plata que faltaba de tu bolsa",
+          "cuerpo": "{{fecha}} · Tu pasanaku terminó y acreditamos {{monto}} en tu saldo de la app: es plata que faltaba de tu bolsa. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "REPARTO_DEVOLUCION_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te devolvimos plata que aportaste",
+          "cuerpo": "{{fecha}} · Acreditamos {{monto}} en tu saldo de la app: es una devolución de lo que aportaste al pasanaku del que te retiraste. Comprobante {{comprobante}}.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "REPARTO_DEVOLUCION_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te devolvimos plata que aportaste",
+          "cuerpo": "{{fecha}} · Acreditamos {{monto}} en tu saldo de la app: es una devolución de lo que aportaste al pasanaku del que te retiraste. Comprobante {{comprobante}}.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "REPARTO_DEVOLUCION_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te devolvimos plata que aportaste",
+          "cuerpo": "{{fecha}} · Acreditamos {{monto}} en tu saldo de la app: es una devolución de lo que aportaste al pasanaku del que te retiraste. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
           },
           "botones": null,
           "url_encabezado_media": null,

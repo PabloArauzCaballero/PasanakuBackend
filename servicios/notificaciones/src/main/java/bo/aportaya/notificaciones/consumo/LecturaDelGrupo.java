@@ -50,6 +50,20 @@ final class LecturaDelGrupo {
                 .toList();
     }
 
+    /**
+     * El reparto al terminar el pasanaku. La plata ya esta en el saldo de la persona. Puede haber varios del mismo grupo: ningun
+     * texto dice que es el total.
+     */
+    static List<Aviso> reparto(JsonNode cuerpo, UUID agregado) {
+        String tipo =
+                switch (LecturaDeMovimientos.texto(cuerpo, "tipo")) {
+                    case "COMPLETA_BOLSA" -> "REPARTO_COMPLETA_BOLSA";
+                    case "DEVOLUCION" -> "REPARTO_DEVOLUCION";
+                    default -> throw new IllegalArgumentException("tipo de reparto fuera del pacto");
+                };
+        return LecturaDeMovimientos.deDinero(tipo, "usuarioId", "transaccionId", cuerpo, agregado);
+    }
+
     private static LocalDate dia(JsonNode c, String campo) {
         try {
             return LocalDate.parse(LecturaDeMovimientos.texto(c, campo));

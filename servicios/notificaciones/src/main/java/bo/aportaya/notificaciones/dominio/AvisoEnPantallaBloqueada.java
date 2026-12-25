@@ -118,6 +118,16 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "El dinero volvió al saldo del negocio.",
                     BANDEJA),
             hecho("ENTREGA_ACREDITADA", "Novedades de tu pasanaku", "Mirá qué pasó en tus movimientos.", EXTRACTO),
+            hecho(
+                    "REPARTO_COMPLETA_BOLSA",
+                    "Terminó tu pasanaku y hay novedades",
+                    "Mirá qué pasó en tus movimientos.",
+                    EXTRACTO),
+            hecho(
+                    "REPARTO_DEVOLUCION",
+                    "Novedades de un pasanaku anterior",
+                    "Mirá qué pasó en tus movimientos.",
+                    EXTRACTO),
             hecho("REVERSO_APLICADO", "Reversamos una operación", "Mirá cuál y por qué en tus movimientos.", EXTRACTO),
             hecho("COMISION_COBRADA", "Se cobró una comisión", "El detalle está en tu extracto.", EXTRACTO),
             hecho("FACTURA_EMITIDA", "Tu factura está lista", "La encontrás en la app.", BANDEJA),

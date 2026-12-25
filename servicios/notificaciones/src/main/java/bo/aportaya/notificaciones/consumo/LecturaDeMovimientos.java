@@ -49,6 +49,7 @@ final class LecturaDeMovimientos {
     static final String PAGO_SIN_APLICAR = "aportaya.aportes.pago_sin_aplicar";
     static final String PAGO_RESUELTO = "aportaya.aportes.pago_sin_aplicar_resuelto";
     static final String GRUPO_INICIADO = "aportaya.grupos.grupo_iniciado";
+    static final String REPARTO = "aportaya.nucleo_financiero.reparto_pagado";
     static final String TURNOS = "aportaya.grupos.turnos_asignados";
 
     private static final ObjectMapper JSON = new ObjectMapper();
@@ -87,6 +88,7 @@ final class LecturaDeMovimientos {
                     case RECLAMO_TERMINADO -> LecturaDeCompras.reclamoTerminado(cuerpo);
                     case PAGO_SIN_APLICAR -> deDinero("PAGO_SIN_APLICAR", "usuarioId", "ordenId", cuerpo, agregado);
                     case PAGO_RESUELTO -> dePagoResuelto(cuerpo);
+                    case REPARTO -> LecturaDelGrupo.reparto(cuerpo, agregado);
                     case CICLO_CERRADO -> deCicloCerrado(cuerpo);
                     case PAGO_AUTOMATICO_APAGADO -> aSuPersona("PAGO_AUTOMATICO_APAGADO", cuerpo);
                     // El pago automatico reintenta cada dia y solo avisa el primer fallo y el ultimo: lo decide
