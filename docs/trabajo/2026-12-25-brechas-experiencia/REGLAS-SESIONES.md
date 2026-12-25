@@ -378,6 +378,8 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 230 | A definir por E16 (TEST o PRODUCCIÓN) | Garantía comprueba por sí misma el vencimiento y la gracia antes de abrir un caso de mora | E16, R1, R4 |
 | 231 | DESCARTADA | Entrega del turno: autorizar y emitir a mano están retirados (410). Si se vuelven a encender, cumplen antes la separación de personas | E5, R5 |
 | 232 | PRODUCCIÓN | Una recarga sin respuesta del banco nunca se abandona sin caso, alarma y aviso | E6, R7 |
+| 233 | PRODUCCIÓN | El banco devuelve un pago ya confirmado: asiento, plata de vuelta, turno y aviso (#1064 y #1078) | E15, R1, R7 |
+| 234 | TEST | Simular recargas y retiros se ve en la web y en el menú de TEST, y no existe en producción (#1014 y #1023) | E1, E10, E13, D1 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
