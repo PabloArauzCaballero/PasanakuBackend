@@ -61,11 +61,14 @@ final _operaciones = <_Operacion>[
     hacer: (c) => c
         .read(transferirSaldoProvider.notifier)
         .enviar(
-          cuentaOrigenId: _cuenta,
-          monto: '100.00',
-          tipoDestino: EntradaTransferenciaDestinoTipoEnum.ALIAS,
-          valorDestino: 'maria.lopez',
-          concepto: 'Almuerzo',
+          Transferencia(
+            cuentaOrigenId: _cuenta,
+            monto: '100.00',
+            tipo: EntradaTransferenciaDestinoTipoEnum.ALIAS,
+            valor: 'maria.lopez',
+            concepto: 'Almuerzo',
+          ),
+          evidenciaMfa: 'evidencia-sintetica',
         ),
   ),
   (

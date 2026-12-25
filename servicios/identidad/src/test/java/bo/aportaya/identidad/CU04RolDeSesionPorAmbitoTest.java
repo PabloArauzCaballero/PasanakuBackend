@@ -93,6 +93,25 @@ class CU04RolDeSesionPorAmbitoTest {
         return operador;
     }
 
+    /** Los de los roles GLOBAL de la semilla: un departamento nuevo entra solo en la prueba. */
+    private static java.util.Set<String> departamentosDelPersonal() throws java.io.IOException {
+        var directorio = java.nio.file.Path.of("").toAbsolutePath();
+        while (directorio != null && !java.nio.file.Files.isDirectory(directorio.resolve("infra/seeders/minimos"))) {
+            directorio = directorio.getParent();
+        }
+        var semilla = new com.fasterxml.jackson.databind.ObjectMapper()
+                .readTree(directorio
+                        .resolve("infra/seeders/minimos/10-roles-y-permisos.json")
+                        .toFile());
+        var departamentos = new java.util.TreeSet<String>();
+        for (var fila : semilla.findParents("departamento")) {
+            if ("GLOBAL".equals(fila.path("ambito").asText())) {
+                departamentos.add(fila.path("departamento").asText());
+            }
+        }
+        return departamentos;
+    }
+
     private static String rolDelToken(UUID usuario) throws ParseException {
         var acceso = transaccion.execute(
                 e -> emitir.ejecutar(usuario, "BACKOFFICE", "SIMPLIFICADA", null, UUID.randomUUID()));
@@ -137,6 +156,23 @@ class CU04RolDeSesionPorAmbitoTest {
 
         assertThat(rol).isEqualTo("BACKOFFICE");
         assertThat(filasAjenasQueVe(rol, oficial, participante)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "rls · cada departamento del catalogo abre sesion de operador: BACKOFFICE si justifica ver a otros, OPERADOR si no, y solo el primero ve al ajeno")
+    void cadaDepartamento() throws Exception {
+        var departamentos = departamentosDelPersonal();
+        assertThat(departamentos).contains("COMERCIAL", "EJECUTIVO", "CUMPLIMIENTO", "SOPORTE");
+        UUID ajeno = fixtura.usuario(telefono());
+        for (String departamento : departamentos) {
+            UUID operador = operadorConRol(departamento, null);
+            boolean veAOtros = bo.aportaya.identidad.dominio.PerfilDeAcceso.DEPARTAMENTOS_CON_ACCESO_A_DATOS.contains(
+                    departamento);
+            String rol = rolDelToken(operador);
+            assertThat(rol).as(departamento).isEqualTo(veAOtros ? "BACKOFFICE" : "OPERADOR");
+            assertThat(filasAjenasQueVe(rol, operador, ajeno)).as(departamento).isEqualTo(veAOtros ? 1 : 0);
+        }
     }
 
     @Test

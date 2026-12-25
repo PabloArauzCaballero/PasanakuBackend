@@ -1,11 +1,13 @@
 import 'package:aportaya_movil/pantallas/identidad/dominio/estado_alta.dart';
 import 'package:aportaya_movil/pantallas/identidad/pantalla_identidad_requerida.dart';
 import 'package:aportaya_movil/pantallas/identidad/pasos_alta/paso_documento.dart';
+import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../comun.dart';
+import '../rendimiento/red_simulada.dart' show sesionConUsuario;
 
 /// Verificación diferida (2026-10-17): el paso del carnet se puede saltar, y la
 /// pantalla que se interpone al operar ofrece lo que corresponde a cada estado.
@@ -198,5 +200,74 @@ void main() {
 
     expect(find.text('Verificar mi identidad'), findsNothing);
     expect(find.text('Volver a intentar'), findsWidgets);
+  });
+
+  /// Con el expediente a medias: lo dice y lleva a completarlo, en vez de solo «consultar».
+  Future<void> enRevision(
+    WidgetTester t,
+    Map<String, Object?>? expediente,
+  ) async {
+    const usuario = 'b8000000-0000-4000-8000-000000000077';
+    final (:dio, :adaptador) = dioSimulado();
+    adaptador
+      ..onGet(perfil, (s) => s.reply(200, cuenta('PENDIENTE_VERIFICACION')))
+      ..onGet(
+        '/usuarios/$usuario/verificacion',
+        (s) => expediente == null
+            ? s.reply(503, {'codigo': 'AP-X', 'mensaje': 'x', 'trazaId': 't'})
+            : s.reply(200, {
+                'verificacionId': usuario,
+                'usuarioId': usuario,
+                'estado': 'EN_REVISION',
+                ...expediente,
+              }),
+      );
+    final sesion = await sesionConUsuario(usuario, verificada: false);
+    await t.pumpWidget(
+      conApp(
+        const PantallaIdentidadRequerida(volver: '/billetera/retirar?cuenta=x'),
+        dio: dio,
+        extra: [sesionProvider.overrideWithValue(sesion)],
+      ),
+    );
+    await asentar(t);
+  }
+
+  testWidgets(
+    'límite: en revisión y faltan fotos → las nombra y ofrece completarlas',
+    (t) async {
+      await enRevision(t, {
+        'fotos': ['ANVERSO', 'REVERSO', 'SELFIE'],
+      });
+      expect(find.text('Para retirar tu saldo'), findsOneWidget);
+      expect(find.text('Foto de perfil izquierdo'), findsOneWidget);
+      expect(find.text('Completar lo que falta'), findsOneWidget);
+      expect(find.text('Consultar estado'), findsNothing);
+    },
+  );
+
+  testWidgets('límite: en revisión con todo enviado → nada que completar', (
+    t,
+  ) async {
+    await enRevision(t, {
+      'fotos': [
+        'ANVERSO',
+        'REVERSO',
+        'SELFIE',
+        'PERFIL_IZQUIERDO',
+        'PERFIL_DERECHO',
+      ],
+      'fechaExpiracionDocumento': '2030-01-01',
+    });
+    expect(find.text('Te falta'), findsNothing);
+    expect(find.text('Consultar estado'), findsOneWidget);
+  });
+
+  testWidgets('inválido: sin poder leer el expediente no inventa qué falta', (
+    t,
+  ) async {
+    await enRevision(t, null);
+    expect(find.text('Te falta'), findsNothing);
+    expect(find.text('Consultar estado'), findsOneWidget);
   });
 }
