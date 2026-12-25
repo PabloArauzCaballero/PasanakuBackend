@@ -1,9 +1,9 @@
-> **AVANCE: 24 / 37 — 64,9 %.** Once están en #978; las otras trece, en commits locales sin subir.
+> **AVANCE: 24 / 37 — 64,9 %.** Once están en #978; las otras trece, en este PR (`-h2`).
 
 # Reporte — E8: push que dice lo que pasó, campañas con medición y anuncios
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e8-push-anuncios-20261225`
-- Peldaño alcanzado: H1 en `TESTED`, con capturas miradas, contra un proveedor de push doble. Nada llegó a un teléfono. H2 en `TESTED`, en local: backend con PostgreSQL real, pantallas contra un doble de la API. De H3 hay un arreglo local; H4 está sin empezar.
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e8-push-anuncios-20261225-h2`, con `dev` unido
+- Peldaño alcanzado: H1 en `TESTED`, con capturas miradas, contra un proveedor de push doble. Nada llegó a un teléfono. H2 en `TESTED`: backend con PostgreSQL real, pantallas contra un doble de la API. De H3 hay un arreglo local; H4 está sin empezar.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -34,8 +34,8 @@
 ### H3.S1.M5 — P0: la entrega y la liquidación de anuncios fallan con el rol real de la base
 - Qué anda: con `svc_publicidad`, impresión, clic, conversión, tope diario y consumo dan lo correcto. Las 4 pruebas fallan sin el arreglo y la suite de `publicidad` pasa (537).
 - Qué no anda: en `dev` sigue roto. La base rechaza la impresión y el consumo del mes se lee en 0,00, así que la liquidación facturaría de menos.
-- Qué falta exactamente: subir el arreglo en el PR de anuncios.
-- Dónde quedó: commit local, compila. No está en este PR.
+- Qué falta exactamente: fusionar #998, que trae el arreglo.
+- Dónde quedó: rama `claude/e8-push-anuncios-20261225-h3`, compila. No está en este PR.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -44,6 +44,7 @@
 | H2.S3.M1 y M2 | DESCARTADO | pasaron a E5 y E12 |
 
 ## Evidencia
+- Con `dev` unido: `notificaciones` 455 pruebas e `identidad` 966, sin fallas ni salteadas.
 - `evidencia/h1.txt`, `evidencia/h2-avisos.txt`, `evidencia/h3-anuncios-rol-real.txt`. Artifact de capturas: `backoffice-capturas-<sha>` del CI de #978.
 - Fuentes para H2 y H3: [entrega en FCM](https://firebase.google.com/docs/cloud-messaging/understand-delivery) («recibido» solo en Android), [App Review 4.5.4](https://developer.apple.com/app-store/review/guidelines/) (consentimiento y baja dentro de la app) y [norma MRC móvil](https://mediaratingcouncil.org/sites/default/files/Standards/062816%20Mobile%20Viewable%20Guidelines%20Final.pdf) (50 % visible durante 1 s).
 
