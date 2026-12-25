@@ -15,3 +15,12 @@ $ python3 scripts/ciclo_central_recorrido.py --con-retiro   (17 servicios reales
 | P8·alguien se va | PASS | retiro 201 ACREEDORA, su cuota ANULADO sin mora (0), sin devolucion anunciada al irse (0); turno 2 ENTREGADA con bolsa 200.00; periodo y turno [['CERRADO', 'ANULADO']]; entregas del turno 0; grupo FINALIZADO |
 | P8·reparto | PASS | [('COMPLETA_BOLSA', '100.00', 'PAGADO'), ('DEVOLUCION', '100.00', 'PAGADO')]; 2 asientos; queda en el grupo 0.00; lista ajena 403; mientras esperaba veia [('ESPERA_AL_CIERRE', '100.00', True)] |
 RESULTADO: coincide con lo esperado (fallos conocidos: )
+
+# 2026-12-25 14:12 UTC · la misma corrida sobre el control unico de devoluciones (17 servicios, Kafka, ACH simulado)
+| Cuadre | PASS | descuadrados=0; mayor 300.00 == contrato 300.00 == pozo de entregas 300.00 |
+| P8·alguien se va | PASS | retiro 201 ACREEDORA, su cuota ANULADO sin mora (0), sin devolucion anunciada al irse (0); turno 2 ENTREGADA con bolsa 200.00; periodo y turno [['CERRADO', 'ANULADO']]; entregas del turno 0; grupo FINALIZADO |
+| P8·nadie cobra el turno sin dueño | PASS | recaudado COMPLETO; TURNO_SIN_TITULAR; entregas y ordenes [['0', '0']] |
+| P8·nadie sale debiendo | PASS | previa 200 {'monto': '100.00', 'moneda': 'BOB'} AL_CIERRE desde 2027-01-11; con la cuota vencida (PENDIENTE) previa 422 AP-CU65-06 y pedido 422 AP-CU65-06 {'monto': '100.00', 'moneda': 'BOB'}; sigue ACTIVO |
+| P8·reparto | PASS | [('COMPLETA_BOLSA', '100.00', 'PAGADO'), ('DEVOLUCION', '100.00', 'PAGADO')]; 2 asientos; queda en el grupo 0.00; lista ajena 403; mientras esperaba veia [('ESPERA_AL_CIERRE', '100.00', True)] |
+
+fn_ops_devoluciones_de_mas = 0 · cierre_de_grupo: REPARTIDO, sin dueño 0.00

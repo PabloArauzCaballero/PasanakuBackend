@@ -30,7 +30,7 @@
 
 ## A medias
 ### H1.S1.M6 — Regresión, controles y PR
-- Qué anda: `grupos` 846, `aportes` 674 y `nucleo-financiero` 1305 pruebas, 0 fallos y 0 salteadas; los controles de documentación, seguridad y roles.
+- Qué anda: `grupos` 851, `aportes` 680, `nucleo-financiero` 1345 y `entregas` 485 pruebas, 0 fallos y 0 salteadas; los controles de documentación, seguridad y roles.
 - Qué no anda: no hay PR.
 - Qué falta exactamente: que F1 dé el turno y confirme las versiones de contrato (`aportes` 3.1.0, `grupos` 3.5.0), y abrir el PR.
 - Dónde quedó: rama subida, compila.
@@ -48,6 +48,11 @@
 - Artifact de capturas: ninguno, sin cambio visual.
 
 ## No cubierto
+- En el recorrido, `transparencia` no pudo leer el mayor para sellar el período y su aviso quedó en la cola de fallidos. Pasa en todas las
+  corridas de hoy en este entorno, también en las anteriores a H3. No se investigó la causa.
+- En el recorrido no se combinaron reembolso y reverso: eso está probado con PostgreSQL y los roles reales, no con todos los servicios.
+- Una base donde se aplicó una punta anterior de esta rama: tiene la tabla `devolucion_de_aporte` y su disparador, que rechazaría los
+  reembolsos nuevos. Se parte de `dev` o de `test`, nunca de una punta intermedia.
 - En el recorrido, el paso «paga la cuota y entonces puede irse»: ahí la fecha se mueve con un doble. Está probado con PostgreSQL.
 - La medianoche exacta: si cambió el día entre la consulta y la escritura se pide de nuevo (AP-CU65-05). Un período que abre en ese mismo
   instante lo cubre el control que ya existía de cuotas sin confirmar.
