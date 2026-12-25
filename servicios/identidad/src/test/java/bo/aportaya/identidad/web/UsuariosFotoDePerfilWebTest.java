@@ -89,6 +89,9 @@ class UsuariosFotoDePerfilWebTest {
     private bo.aportaya.identidad.aplicacion.ConsultarTitulares consultarTitulares;
 
     @MockitoBean
+    private bo.aportaya.identidad.aplicacion.ConsultarNombreDelTitular nombreDelTitular;
+
+    @MockitoBean
     private OperadorQueOrigina operadorQueOrigina;
 
     @MockitoBean
