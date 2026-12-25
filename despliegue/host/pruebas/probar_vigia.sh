@@ -155,6 +155,11 @@ inv=$("$HOSTD/vigia.sh" --inventario)
 exigir "ve los cinco de infraestructura, el front y los tres servicios" igual "$(grep -c '^fase' <<<"$inv")" 9
 exigir "ningun contenedor de otro proyecto en el inventario" igual "$(docker compose -f "$T/ajeno.yml" ps -aq | while read -r i; do grep -c "$i" <<<"$inv" || true; done | paste -sd+ | bc)" 0
 
+inv=$(VIGIA_INFRA_DIR="/otra-carpeta $T/host/infra" "$HOSTD/vigia.sh" --inventario)
+exigir "acepta la infraestructura repartida en varias carpetas" igual "$(grep -c '^fase 1' <<<"$inv")" 5
+inv=$(VIGIA_INFRA_DIR="/otra-carpeta" "$HOSTD/vigia.sh" --inventario)
+exigir "ignora la infraestructura de una carpeta no declarada" igual "$(grep -c '^IGNORADO' <<<"$inv")" 5
+
 nuevo_estado "todo sano: no toca nada"
 a=$(inicio gateway)$(inicio aportaya-kafka)
 vigia

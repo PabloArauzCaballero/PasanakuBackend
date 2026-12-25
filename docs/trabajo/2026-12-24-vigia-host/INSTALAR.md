@@ -16,7 +16,9 @@ ssh $H 'nproc; cat /proc/loadavg; df -h /var/lib/docker; python3 --version; comm
 ```
 
 Si la carpeta no es `/opt/aportaya/infra` o los nombres difieren: ajustar `VIGIA_INFRA_DIR` / `VIGIA_INFRA` en
-`/opt/aportaya/vigia.env` (paso 2). Si la consulta de Coolify no imprime `COLA=…`, el vigía **solo actuará sobre
+`/opt/aportaya/vigia.env` (paso 2). `VIGIA_INFRA_DIR` admite varias carpetas separadas por espacio; en TEST la base y
+Redis viven en otras dos. **`VIGIA_CARGA_MAX=18` no sirve en TEST**: la carga normal es 20-80 y el vigía nunca actuaría;
+quedó en 100. Si la consulta de Coolify no imprime `COLA=…`, el vigía **solo actuará sobre
 la infraestructura** y lo avisará.
 
 ## 1 · Autodespliegue con retención y reintento

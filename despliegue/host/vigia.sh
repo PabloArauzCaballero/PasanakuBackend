@@ -113,6 +113,14 @@ fronts() {
   done
 }
 
+# VIGIA_INFRA_DIR admite varias carpetas separadas por espacio (en TEST la base y Redis viven en otras).
+carpeta_propia() {
+  local d
+  [ -n "$1" ] || return 1
+  for d in $INFRA_DIR; do [ "$1" = "$d" ] && return 0; done
+  return 1
+}
+
 # Lineas `fase nombre contenedor`. Fases: 1 infraestructura, 2 identidad, 3 resto, 4 gateway.
 inventario() {
   local n s id proyecto fase
@@ -120,7 +128,7 @@ inventario() {
     id=$(ins '{{.Id}}' "$n")
     if [ -z "$id" ]; then
       echo "0 $n -"
-    elif [ "$(ins '{{index .Config.Labels "com.docker.compose.project.working_dir"}}' "$id")" != "$INFRA_DIR" ]; then
+    elif ! carpeta_propia "$(ins '{{index .Config.Labels "com.docker.compose.project.working_dir"}}' "$id")"; then
       echo "9 $n -"
     else
       echo "1 $n $id"
