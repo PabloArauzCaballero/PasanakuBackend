@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * CU-80 · la persona se entera cuando su plata se mueve: recarga, transferencia recibida, retiro (pedido, enviado y
- * fallido), cuenta de retiro nueva, aporte que no quedo o se revirtio, turno que le toco y cada paso de una compra. Todo sale del evento, sin consultar a nadie.
+ * fallido), cuenta de retiro nueva, aporte que no quedo o se revirtio, turno que le toco, entrega en espera y cada paso de una compra. Todo sale del evento, sin consultar a nadie.
  *
  * <p>La marca de consumido y los avisos van en UNA transaccion: el mismo evento dos veces deja un solo aviso (98.3.4). El
  * catalogo los declara obligatorios: no los frena la ventana de envio ni una baja.
@@ -33,6 +33,7 @@ public class AvisosDeMovimientos {
 
     static final String CONSUMIDOR = "notificaciones.movimientos";
     private static final String VENTA_NUEVA = "VENTA_NUEVA";
+    private static final String ENTREGA_DESTRABADA = "ENTREGA_DESTRABADA";
     /** Quien compro siempre recibe uno de estos cuando la compra deja de estar por entregarse. */
     private static final List<String> FINALES_DE_UNA_COMPRA =
             List.of("COMPRA_ENTREGADA", "COMPRA_CANCELADA", "COMPRA_DEVUELTA");
@@ -94,6 +95,10 @@ public class AvisosDeMovimientos {
      * vencio: el negocio entregaria algo que nadie le paga. Los demas avisos valen en cualquier orden.
      */
     private boolean superado(DSLContext dsl, Movimiento movimiento) {
+        if (movimiento.avisos().stream().allMatch(a -> ENTREGA_DESTRABADA.equals(a.tipo()))) {
+            // A quien nunca se le dijo que esperaba no se le dice que dejo de esperar.
+            return !previos.hayAlguno(dsl, movimiento.agregadoId(), List.of("ENTREGA_EN_ESPERA"));
+        }
         return movimiento.avisos().stream().allMatch(a -> VENTA_NUEVA.equals(a.tipo()))
                 && previos.hayAlguno(dsl, movimiento.agregadoId(), FINALES_DE_UNA_COMPRA);
     }

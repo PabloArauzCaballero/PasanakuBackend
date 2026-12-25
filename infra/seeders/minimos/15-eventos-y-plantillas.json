@@ -878,6 +878,32 @@
           "canales_permitidos": "IN_APP,PUSH,CORREO",
           "cadena_respaldo": "PUSH>CORREO",
           "activo": true
+        },
+        {
+          "tipo": "ENTREGA_EN_ESPERA",
+          "descripcion": "Venció el día de pago y al grupo le falta completar sus aportes",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "ENTREGA_DESTRABADA",
+          "descripcion": "Se pidió el envío de una entrega que estaba en espera",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
         }
       ]
     },
@@ -3496,6 +3522,84 @@
           },
           "canal": "CORREO",
           "descripcion": "Tenés plazo para contarnos qué pasó",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "ENTREGA_EN_ESPERA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "ENTREGA_EN_ESPERA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Tu entrega está en espera",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "ENTREGA_EN_ESPERA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "ENTREGA_EN_ESPERA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Tu entrega está en espera",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "ENTREGA_EN_ESPERA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "ENTREGA_EN_ESPERA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Tu entrega está en espera",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "ENTREGA_DESTRABADA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "ENTREGA_DESTRABADA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Ya se pidió el envío de tu entrega",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "ENTREGA_DESTRABADA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "ENTREGA_DESTRABADA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Ya se pidió el envío de tu entrega",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "ENTREGA_DESTRABADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "ENTREGA_DESTRABADA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Ya se pidió el envío de tu entrega",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -8207,6 +8311,108 @@
           "variables": {
             "monto": "money",
             "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_EN_ESPERA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tu entrega está en espera",
+          "cuerpo": "{{fecha}} · Tu entrega está en espera: falta completar los aportes del grupo. Te avisamos cuando se pida el envío.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_EN_ESPERA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tu entrega está en espera",
+          "cuerpo": "{{fecha}} · Tu entrega está en espera: falta completar los aportes del grupo. Te avisamos cuando se pida el envío.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_EN_ESPERA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tu entrega está en espera",
+          "cuerpo": "{{fecha}} · Tu entrega está en espera: falta completar los aportes del grupo. Te avisamos cuando se pida el envío.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_DESTRABADA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Ya se pidió el envío de tu entrega",
+          "cuerpo": "{{fecha}} · Se completaron los aportes del grupo y ya se pidió el envío de tu entrega. Mirá cómo va en la app.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_DESTRABADA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Ya se pidió el envío de tu entrega",
+          "cuerpo": "{{fecha}} · Se completaron los aportes del grupo y ya se pidió el envío de tu entrega. Mirá cómo va en la app.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_DESTRABADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Ya se pidió el envío de tu entrega",
+          "cuerpo": "{{fecha}} · Se completaron los aportes del grupo y ya se pidió el envío de tu entrega. Mirá cómo va en la app.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
             "fecha": "string"
           },
           "botones": null,

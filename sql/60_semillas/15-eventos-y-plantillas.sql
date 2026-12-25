@@ -82,7 +82,9 @@ INSERT INTO evento_notificable (tipo, descripcion, categoria, es_obligatorio, pr
   ('TURNO_PROXIMO', 'Se acerca tu turno de cobro', 'COMERCIAL', FALSE, 'NORMAL', FALSE, TRUE, 1440, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('ACUERDO_EN_VOTACION', 'El grupo abrió una votación y falta tu voto', 'COMERCIAL', FALSE, 'NORMAL', FALSE, TRUE, 720, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('INSIGNIA_OTORGADA', 'Ganaste una insignia por tu comportamiento de pago', 'COMERCIAL', FALSE, 'BAJA', FALSE, TRUE, 10080, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('TICKET_ACTUALIZADO', 'Hay novedades en tu consulta de soporte', 'SOPORTE', FALSE, 'BAJA', FALSE, TRUE, 240, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
+  ('TICKET_ACTUALIZADO', 'Hay novedades en tu consulta de soporte', 'SOPORTE', FALSE, 'BAJA', FALSE, TRUE, 240, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('ENTREGA_EN_ESPERA', 'Venció el día de pago y al grupo le falta completar sus aportes', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('ENTREGA_DESTRABADA', 'Se pidió el envío de una entrega que estaba en espera', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
 ON CONFLICT (tipo) DO NOTHING;
 
 -- Una plantilla por (evento, canal). Las de canal externo nacen en BORRADOR: recién pasan a APROBADA cuando el proveedor devuelve su identificador, y sin `id_plantilla_proveedor` no se pueden enviar.
@@ -287,7 +289,13 @@ INSERT INTO plantilla_mensaje (codigo, evento_id, canal, descripcion, categoria_
   ('EXPEDIENTE_FIRME_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'EXPEDIENTE_FIRME'), 'CORREO', 'Terminó el plazo de tu expediente', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('APELACION_ACEPTADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'APELACION_ACEPTADA'), 'CORREO', 'Aceptamos tu apelación', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('APELACION_RECHAZADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'APELACION_RECHAZADA'), 'CORREO', 'Respondimos tu apelación', 'UTILITY', 'APROBADA', NULL, TRUE),
-  ('DESCARGO_HABILITADO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'DESCARGO_HABILITADO'), 'CORREO', 'Tenés plazo para contarnos qué pasó', 'UTILITY', 'APROBADA', NULL, TRUE)
+  ('DESCARGO_HABILITADO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'DESCARGO_HABILITADO'), 'CORREO', 'Tenés plazo para contarnos qué pasó', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('ENTREGA_EN_ESPERA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'ENTREGA_EN_ESPERA'), 'IN_APP', 'Tu entrega está en espera', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('ENTREGA_EN_ESPERA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'ENTREGA_EN_ESPERA'), 'PUSH', 'Tu entrega está en espera', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('ENTREGA_EN_ESPERA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'ENTREGA_EN_ESPERA'), 'CORREO', 'Tu entrega está en espera', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('ENTREGA_DESTRABADA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'ENTREGA_DESTRABADA'), 'IN_APP', 'Ya se pidió el envío de tu entrega', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('ENTREGA_DESTRABADA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'ENTREGA_DESTRABADA'), 'PUSH', 'Ya se pidió el envío de tu entrega', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('ENTREGA_DESTRABADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'ENTREGA_DESTRABADA'), 'CORREO', 'Ya se pidió el envío de tu entrega', 'UTILITY', 'APROBADA', NULL, TRUE)
 ON CONFLICT (codigo) DO NOTHING;
 
 -- El texto es dato versionado: corregir una redacción es publicar la versión 2 y cerrar la 1, para que un envío viejo se pueda reproducir tal como salió.
@@ -673,5 +681,15 @@ AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{
 AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "codigo": "string", "fecha_limite": "string", "dias_habiles": "number", "asunto": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'APORTE_RECHAZADO_CORREO'), 3, 'es-BO', 'No pudimos cobrar tu cuota', '{{fecha}} · No pudimos cobrar tu cuota de {{monto}} y no se te descontó nada. Sigue pendiente: entrá a la app para ver cómo pagarla. Comprobante {{comprobante}}.
 
-AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"monto": "money", "comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"monto": "money", "comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'ENTREGA_EN_ESPERA_IN_APP'), 1, 'es-BO', 'Tu entrega está en espera', '{{fecha}} · Tu entrega está en espera: falta completar los aportes del grupo. Te avisamos cuando se pida el envío.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'ENTREGA_EN_ESPERA_PUSH'), 1, 'es-BO', 'Tu entrega está en espera', '{{fecha}} · Tu entrega está en espera: falta completar los aportes del grupo. Te avisamos cuando se pida el envío.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'ENTREGA_EN_ESPERA_CORREO'), 1, 'es-BO', 'Tu entrega está en espera', '{{fecha}} · Tu entrega está en espera: falta completar los aportes del grupo. Te avisamos cuando se pida el envío.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'ENTREGA_DESTRABADA_IN_APP'), 1, 'es-BO', 'Ya se pidió el envío de tu entrega', '{{fecha}} · Se completaron los aportes del grupo y ya se pidió el envío de tu entrega. Mirá cómo va en la app.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'ENTREGA_DESTRABADA_PUSH'), 1, 'es-BO', 'Ya se pidió el envío de tu entrega', '{{fecha}} · Se completaron los aportes del grupo y ya se pidió el envío de tu entrega. Mirá cómo va en la app.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'ENTREGA_DESTRABADA_CORREO'), 1, 'es-BO', 'Ya se pidió el envío de tu entrega', '{{fecha}} · Se completaron los aportes del grupo y ya se pidió el envío de tu entrega. Mirá cómo va en la app.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
 ON CONFLICT (plantilla_id, idioma, version) DO NOTHING;

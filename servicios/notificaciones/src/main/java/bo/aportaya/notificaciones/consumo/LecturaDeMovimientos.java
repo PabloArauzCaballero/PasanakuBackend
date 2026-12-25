@@ -32,6 +32,8 @@ final class LecturaDeMovimientos {
     static final String RETIRO_PAGADO = "aportaya.nucleo_financiero.retiro_pagado";
     static final String RETIRO_RECHAZADO = "aportaya.nucleo_financiero.retiro_rechazado";
     static final String CUENTA_REGISTRADA = "aportaya.entregas.cuenta_destino_registrada";
+    static final String ENTREGA_EN_ESPERA = "aportaya.entregas.entrega_en_espera";
+    static final String PAGO_PEDIDO = "aportaya.entregas.desembolso_ordenado";
     static final String COMPRA = "aportaya.publicidad.compra_actualizada";
     static final String VENTA_EN_LOCAL = "aportaya.publicidad.venta_en_local";
     static final String CUENTA_DEL_NEGOCIO = "aportaya.publicidad.cuenta_de_negocio_cambiada";
@@ -73,6 +75,8 @@ final class LecturaDeMovimientos {
                     }
                     case APORTE_COMPENSADO -> deDinero("APORTE_RECHAZADO", "usuarioId", "pagoId", cuerpo, agregado);
                     case APORTE_REVERTIDO -> deDinero(deReversa(cuerpo), "usuarioId", "pagoId", cuerpo, agregado);
+                    case ENTREGA_EN_ESPERA -> deLaEntrega("ENTREGA_EN_ESPERA", cuerpo);
+                    case PAGO_PEDIDO -> deLaEntrega("ENTREGA_DESTRABADA", cuerpo);
                     case TURNOS -> deTurnos(cuerpo);
                     default -> throw new IllegalArgumentException("Topico sin aviso: " + registro.topic());
                 };
@@ -85,14 +89,16 @@ final class LecturaDeMovimientos {
     }
 
     /**
-     * Lo que identifica al hecho para no avisarlo dos veces. Casi siempre es el agregado del evento, salvo dos: volver a
+     * Lo que identifica al hecho para no avisarlo dos veces. Casi siempre es el agregado del evento, salvo tres: volver a
      * registrar la misma cuenta del negocio avisa OTRA vez (acordado con publicidad), y una cuota puede fallar con mas de
-     * un pago.
+     * un pago. La entrega se sigue por su periodo: antes del pago todavia no hay orden.
      */
     private static UUID hecho(ConsumerRecord<String, String> registro, JsonNode cuerpo, UUID evento) {
         return switch (registro.topic()) {
             case CUENTA_DEL_NEGOCIO -> evento;
             case APORTE_COMPENSADO, APORTE_REVERTIDO -> uuid(cuerpo, "pagoId");
+            case PAGO_PEDIDO ->
+                cuerpo.hasNonNull("periodoId") ? uuid(cuerpo, "periodoId") : UUID.fromString(registro.key());
             default -> UUID.fromString(registro.key());
         };
     }
@@ -139,6 +145,13 @@ final class LecturaDeMovimientos {
         }
         UUID referencia = comprobante == null ? agregado : uuid(cuerpo, comprobante);
         return List.of(new Aviso(tipo, uuid(cuerpo, titular), importeYComprobante(cuerpo, referencia)));
+    }
+
+    /** Lo que pasa con la entrega de un turno: sin importe, sin fecha y sin decir quien falta. */
+    private static List<Aviso> deLaEntrega(String tipo, JsonNode cuerpo) {
+        return cuerpo.hasNonNull("usuarioId")
+                ? List.of(new Aviso(tipo, uuid(cuerpo, "usuarioId"), Map.of()))
+                : List.of(); // anterior al pacto: no dice a quien avisar
     }
 
     /** El contrato de {@code publicidad.compra_actualizada}: sin importes. Un hecho que no se conoce no avisa a nadie. */
