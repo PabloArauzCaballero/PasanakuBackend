@@ -133,7 +133,8 @@ public class CU149RetirarSaldoDelSocio {
         var retiro = new LigaduraDeRetiro(leido.cuenta(), leido.destino().id(), monto, clave);
         Optional<Evidencia> valida = confirmacion.validar(retiro, evidenciaMfa, ctx);
         var freno = frenos.preguntar(socioId);
-        return escritura.execute(t -> solicitarEnTransaccion(socioId, retiro, valida, freno, conEvidencia, esOtro, ctx));
+        return escritura.execute(
+                t -> solicitarEnTransaccion(socioId, retiro, valida, freno, conEvidencia, esOtro, ctx));
     }
 
     private Solicitado comoSePidio(RetiroDeSocioYaPedido.Hecho hecho, ContextoSesion ctx) {

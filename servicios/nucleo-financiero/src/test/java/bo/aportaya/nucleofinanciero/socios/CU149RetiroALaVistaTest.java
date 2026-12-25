@@ -2,8 +2,10 @@ package bo.aportaya.nucleofinanciero.socios;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.nucleofinanciero.EnCaminoAlBanco;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetirosPendientes;
 import bo.aportaya.nucleofinanciero.infraestructura.RetirosPendientesRepositorio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.BanderaDeRetirosDeSocio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.util.List;
@@ -18,7 +20,11 @@ class CU149RetiroALaVistaTest extends BaseDeRetiroDeSocio {
     /** La espera de esa orden: la base la comparten otras pruebas, que dejan sus propios retiros. */
     private List<ConsultarRetirosPendientes.Espera> espera(UUID orden) {
         var consulta =
-                new ConsultarRetirosPendientes(new Datos(dsl), new RetirosPendientesRepositorio(), Reloj.delSistema());
+                new ConsultarRetirosPendientes(
+                        new Datos(dsl),
+                        new RetirosPendientesRepositorio(),
+                        Reloj.delSistema(),
+                        new BanderaDeRetirosDeSocio(true));
         return transaccion
                 .execute(t -> consulta.listar(100, Optional.empty(), Optional.empty(), sistema))
                 .items()
@@ -40,7 +46,7 @@ class CU149RetiroALaVistaTest extends BaseDeRetiroDeSocio {
             assertThat(e.horas()).isZero();
         });
 
-        transaccion.execute(t -> retiroCU.instruirPago(orden, sistema));
+        transaccion.execute(t -> EnCaminoAlBanco.dejar(dsl, orden));
         assertThat(espera(orden))
                 .singleElement()
                 .satisfies(e -> assertThat(e.retiro().estado()).isEqualTo("EN_PROCESO"));

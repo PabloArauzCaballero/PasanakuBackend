@@ -112,7 +112,8 @@ class FrenoPorHttpTest {
     }
 
     @Test
-    @DisplayName("limite: publicidad todavia no puede confirmar un negocio; ese no sale, y el circuito sigue cerrado para los demas")
+    @DisplayName(
+            "limite: publicidad todavia no puede confirmar un negocio; ese no sale, y el circuito sigue cerrado para los demas")
     void unoSinConfirmarNoFrenaALosDemas() {
         var circuito = CircuitBreaker.of(
                 "freno",

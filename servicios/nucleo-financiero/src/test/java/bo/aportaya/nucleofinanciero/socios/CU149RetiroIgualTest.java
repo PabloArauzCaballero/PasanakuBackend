@@ -34,7 +34,9 @@ class CU149RetiroIgualTest extends BaseDeRetiroDeSocio {
 
     private String retenido() {
         return dslFixtura
-                .fetchOne("SELECT saldo_retenido::text FROM nucleo_financiero.cuenta_billetera WHERE id = ?", cuentaDelSocio)
+                .fetchOne(
+                        "SELECT saldo_retenido::text FROM nucleo_financiero.cuenta_billetera WHERE id = ?",
+                        cuentaDelSocio)
                 .get(0, String.class);
     }
 
