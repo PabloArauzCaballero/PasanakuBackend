@@ -166,7 +166,8 @@ class CU28Test extends EscenarioDeDesembolso {
 
         assertThat(primera.esNuevo()).isTrue();
         assertThat(segunda.esNuevo()).isFalse();
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 "SELECT referencia_proveedor FROM entregas.orden_desembolso WHERE id = ?",
                                 orden.ordenId())
                         .get("referencia_proveedor", String.class))
@@ -183,7 +184,7 @@ class CU28Test extends EscenarioDeDesembolso {
 
         SalidaOrden orden = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-cuadre"), tesoreria));
 
-        var fila = dsl.fetchOne(
+        var fila = dslFixtura.fetchOne(
                 """
                 SELECT o.monto AS ordenado, e.monto_neto_a_entregar AS neto
                   FROM entregas.orden_desembolso o

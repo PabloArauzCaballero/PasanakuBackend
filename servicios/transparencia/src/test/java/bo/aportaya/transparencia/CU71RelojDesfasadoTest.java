@@ -7,6 +7,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.transparencia.aplicacion.CU70RegistrarEventoReputacion.EntradaEvento;
 import bo.aportaya.transparencia.aplicacion.CU71RecalcularPuntaje;
 import bo.aportaya.transparencia.aplicacion.CU71RecalcularPuntaje.EntradaPuntaje;
@@ -62,7 +63,7 @@ class CU71RelojDesfasadoTest extends BaseDeTransparencia {
                             "Hecho " + indice,
                             true,
                             OffsetDateTime.now(ZoneOffset.UTC)),
-                    ctx));
+                    ComoElServicio.operador(ctx)));
         }
         return new Caso(usuario, ctx);
     }
@@ -94,8 +95,9 @@ class CU71RelojDesfasadoTest extends BaseDeTransparencia {
     }
 
     private CU71RecalcularPuntaje.SalidaPuntaje recalcularCon(CU71RecalcularPuntaje replica, Caso c) {
-        return transaccion.execute(t ->
-                replica.recalcular(new EntradaPuntaje(c.usuario(), mediciones(), List.of(), INDICADORES), c.ctx()));
+        return transaccion.execute(t -> replica.recalcular(
+                new EntradaPuntaje(c.usuario(), mediciones(), List.of(), INDICADORES),
+                ComoElServicio.operador(c.ctx())));
     }
 
     private OffsetDateTime instante(String columna, UUID puntajeId) {
@@ -105,7 +107,7 @@ class CU71RelojDesfasadoTest extends BaseDeTransparencia {
                     case "vigente_hasta" -> "SELECT vigente_hasta FROM transparencia.puntaje_reputacion WHERE id = ?";
                     default -> throw new IllegalArgumentException(columna);
                 };
-        return dsl.fetchOne(consulta, puntajeId).get(0, OffsetDateTime.class);
+        return dslFixtura.fetchOne(consulta, puntajeId).get(0, OffsetDateTime.class);
     }
 
     /** Puntajes del usuario cuyo vigente_desde no coincide con el vigente_hasta del anterior (hueco o solape). */
@@ -197,7 +199,8 @@ class CU71RelojDesfasadoTest extends BaseDeTransparencia {
         recalcularCon(replicaCon(corrido(Duration.ofSeconds(-1))), c);
 
         // La sucesion queda a la vista en la salida de la prueba (evidencia de H6.S1.M8): sin el usuario, sin importes.
-        System.out.println(dsl.fetch(
+        System.out.println(dslFixtura
+                .fetch(
                         """
                         SELECT row_number() OVER (ORDER BY vigente_desde, vigente_hasta NULLS LAST) AS n,
                                vigente_desde, vigente_hasta,
@@ -234,10 +237,10 @@ class CU71RelojDesfasadoTest extends BaseDeTransparencia {
         // componentes que arranca donde termina el cerrado: lo unico que debe frenarlo es R-REP-03, no el rango.
         String rechazo;
         try {
-            transaccion.execute(estado -> {
-                new ReputacionRepositorio().cerrarVigencia(dsl, c.usuario(), OffsetDateTime.now(ZoneOffset.UTC));
+            transaccionDelDueno.execute(estado -> {
+                new ReputacionRepositorio().cerrarVigencia(dslFixtura, c.usuario(), OffsetDateTime.now(ZoneOffset.UTC));
                 OffsetDateTime cierre = instante("vigente_hasta", primero.puntajeId());
-                dsl.execute(
+                dslFixtura.execute(
                         """
                         INSERT INTO transparencia.puntaje_reputacion
                             (usuario_id, modelo_id, puntaje, nivel_confianza, indice_puntualidad,
@@ -254,7 +257,7 @@ class CU71RelojDesfasadoTest extends BaseDeTransparencia {
                         cierre,
                         cierre,
                         primero.puntajeId());
-                dsl.execute("SET CONSTRAINTS ALL IMMEDIATE");
+                dslFixtura.execute("SET CONSTRAINTS ALL IMMEDIATE");
                 estado.setRollbackOnly();
                 return null;
             });

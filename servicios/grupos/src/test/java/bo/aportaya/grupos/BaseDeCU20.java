@@ -15,7 +15,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,7 +25,6 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -36,7 +35,9 @@ abstract class BaseDeCU20 {
     protected static final int MAXIMO_DE_GRUPOS_DEL_PILOTO = Integer.MAX_VALUE;
 
     protected static DSLContext dsl;
+    protected static DSLContext dslFixtura;
     protected static TransactionTemplate transaccion;
+    protected static TransactionTemplate transaccionDelDueno;
     protected static CU20CrearGrupo crearGrupo;
     protected static DoblesDeTarifasYNucleo dobles;
     protected static FixturaDeGrupos fixtura;
@@ -46,11 +47,11 @@ abstract class BaseDeCU20 {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_grupos");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        DSLContext dslFixtura = DSL.using(fuente, SQLDialect.POSTGRES);
+        DataSource dueno = ComoElServicio.dueno();
+        dslFixtura = DSL.using(new TransactionAwareDataSourceProxy(dueno), SQLDialect.POSTGRES);
+        transaccionDelDueno = new TransactionTemplate(new DataSourceTransactionManager(dueno));
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         crearGrupo = new CU20CrearGrupo(
                 new Datos(dsl),
@@ -117,56 +118,62 @@ abstract class BaseDeCU20 {
     }
 
     protected String eventoLleva(UUID grupoId, String clave) {
-        return String.valueOf(dsl.fetchOne(
+        return String.valueOf(dslFixtura
+                .fetchOne(
                         "SELECT payload ->> ? FROM grupos.evento_dominio WHERE agregado_id = ? LIMIT 1", clave, grupoId)
                 .get(0));
     }
 
     protected String hashDelSnapshot(UUID congeladaId) {
-        return String.valueOf(
-                dsl.fetchOne("SELECT hash_snapshot FROM tarifas.tarifa_congelada_grupo WHERE id = ?", congeladaId)
-                        .get(0));
+        return String.valueOf(dslFixtura
+                .fetchOne("SELECT hash_snapshot FROM tarifas.tarifa_congelada_grupo WHERE id = ?", congeladaId)
+                .get(0));
     }
 
     protected UUID tarifarioDe(UUID congeladaId) {
-        return (UUID) dsl.fetchOne("SELECT tarifario_id FROM tarifas.tarifa_congelada_grupo WHERE id = ?", congeladaId)
+        return (UUID) dslFixtura
+                .fetchOne("SELECT tarifario_id FROM tarifas.tarifa_congelada_grupo WHERE id = ?", congeladaId)
                 .get(0);
     }
 
     protected UUID grupoDeLaCuenta(UUID cuentaId) {
-        return (UUID) dsl.fetchOne("SELECT grupo_id FROM nucleo_financiero.cuenta_billetera WHERE id = ?", cuentaId)
+        return (UUID) dslFixtura
+                .fetchOne("SELECT grupo_id FROM nucleo_financiero.cuenta_billetera WHERE id = ?", cuentaId)
                 .get(0);
     }
 
     protected UUID usuarioDeLaCuenta(UUID cuentaId) {
-        return (UUID) dsl.fetchOne("SELECT usuario_id FROM nucleo_financiero.cuenta_billetera WHERE id = ?", cuentaId)
+        return (UUID) dslFixtura
+                .fetchOne("SELECT usuario_id FROM nucleo_financiero.cuenta_billetera WHERE id = ?", cuentaId)
                 .get(0);
     }
 
     protected String estadoDelGrupo(UUID grupoId) {
-        return String.valueOf(dsl.fetchOne("SELECT estado FROM grupos.grupo WHERE id = ?", grupoId)
+        return String.valueOf(dslFixtura
+                .fetchOne("SELECT estado FROM grupos.grupo WHERE id = ?", grupoId)
                 .get(0));
     }
 
     protected String codigoDe(UUID grupoId) {
-        return String.valueOf(dsl.fetchOne("SELECT codigo_publico FROM grupos.grupo WHERE id = ?", grupoId)
+        return String.valueOf(dslFixtura
+                .fetchOne("SELECT codigo_publico FROM grupos.grupo WHERE id = ?", grupoId)
                 .get(0));
     }
 
     protected int cuposLibres(UUID grupoId) {
-        return dsl.fetchCount(
+        return dslFixtura.fetchCount(
                 DSL.table("grupos.cupo"),
                 DSL.field("grupo_id").eq(grupoId).and(DSL.field("estado").eq("LIBRE")));
     }
 
     protected long gruposTotales() {
-        return dsl.fetchCount(DSL.table("grupos.grupo"));
+        return dslFixtura.fetchCount(DSL.table("grupos.grupo"));
     }
 
     protected String rechazaLaBase(String sql) {
         try {
-            transaccion.execute(estado -> {
-                dsl.execute(sql);
+            transaccionDelDueno.execute(estado -> {
+                dslFixtura.execute(sql);
                 estado.setRollbackOnly();
                 return null;
             });

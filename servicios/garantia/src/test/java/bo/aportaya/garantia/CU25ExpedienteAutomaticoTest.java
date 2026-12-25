@@ -14,6 +14,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -97,7 +98,7 @@ class CU25ExpedienteAutomaticoTest extends BaseDeGarantia {
         var c = caso();
         assertThat(procesar(cuota(c, UUID.randomUUID()), resuelve(c.usuario()))).isEqualTo(Resultado.ABIERTO);
 
-        var r = dsl.fetchOne(
+        var r = dslFixtura.fetchOne(
                 """
                 SELECT id, origen_deteccion, estado, usuario_id, reportado_por IS NULL AS sin_actor, dias_mora_al_detectar,
                        monto_involucrado::text AS monto,
@@ -189,11 +190,12 @@ class CU25ExpedienteAutomaticoTest extends BaseDeGarantia {
                         "Recordatorios acusados",
                         null,
                         null),
-                gestor));
+                ComoElServicio.operador(gestor)));
 
         assertThat(procesar(cuota(c, UUID.randomUUID()), resuelve(c.usuario()))).isEqualTo(Resultado.YA_EXISTIA);
         assertThat(expedientes(e.obligacionId())).isEqualTo(1);
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 "SELECT origen_deteccion FROM garantia.registro_incumplimiento WHERE obligacion_id = ?",
                                 e.obligacionId())
                         .get(0, String.class))

@@ -8,7 +8,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.publicidad.enlaces.aplicacion.AbrirEnlace;
 import bo.aportaya.publicidad.enlaces.aplicacion.CU185AdministrarEnlaces;
 import bo.aportaya.publicidad.enlaces.aplicacion.ConfiguracionDeEnlaces;
@@ -21,7 +21,6 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
-import java.util.Properties;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
@@ -31,7 +30,6 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 
 /**
@@ -54,11 +52,7 @@ abstract class BaseDeEnlaces {
 
     @BeforeAll
     static void armar() {
-        var c = BaseDePrueba.contenedor();
-        var fuente = new DriverManagerDataSource(c.getJdbcUrl(), c.getUsername(), c.getPassword());
-        var opciones = new Properties();
-        opciones.setProperty("options", "-c role=svc_publicidad");
-        fuente.setConnectionProperties(opciones);
+        var fuente = ComoElServicio.conRol("svc_publicidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
         assertThat(dsl.fetchValue("select current_user::text")).isEqualTo("svc_publicidad");
 

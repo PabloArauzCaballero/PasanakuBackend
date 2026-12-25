@@ -139,7 +139,8 @@ abstract class BaseDeSagaAutomatica extends BaseDePozoCompleto {
     }
 
     protected String estadoDeLaSaga(Caso c) {
-        return dsl.fetchValue(
+        return dslFixtura
+                .fetchValue(
                         "SELECT estado FROM entregas.estado_saga WHERE tipo_saga = 'entrega-automatica' AND clave_negocio = ?",
                         c.e().periodoId().toString())
                 .toString();
@@ -159,11 +160,11 @@ abstract class BaseDeSagaAutomatica extends BaseDePozoCompleto {
     }
 
     protected UUID uuid(String consulta, Object... parametros) {
-        return (UUID) dsl.fetchValue(consulta, parametros);
+        return (UUID) dslFixtura.fetchValue(consulta, parametros);
     }
 
     protected String texto(String consulta, Object... parametros) {
-        return (String) dsl.fetchValue(consulta, parametros);
+        return (String) dslFixtura.fetchValue(consulta, parametros);
     }
 
     protected Caso conTurno() {

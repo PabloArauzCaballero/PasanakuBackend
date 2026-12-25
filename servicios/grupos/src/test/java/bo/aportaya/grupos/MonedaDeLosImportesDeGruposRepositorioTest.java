@@ -28,7 +28,7 @@ class MonedaDeLosImportesDeGruposRepositorioTest extends BaseDeCU60 {
                     case "traspaso_cupo" -> "SELECT moneda FROM grupos.traspaso_cupo WHERE id = ?";
                     default -> throw new IllegalArgumentException(tabla);
                 };
-        return dsl.fetchValue(sql, id) + "";
+        return dslFixtura.fetchValue(sql, id) + "";
     }
 
     @Test
@@ -38,19 +38,19 @@ class MonedaDeLosImportesDeGruposRepositorioTest extends BaseDeCU60 {
         UUID periodo = fixtura.periodo(grupo, 1, new BigDecimal("400.00"));
 
         assertThat(monedaDe("periodo", periodo))
-                .isEqualTo(dsl.fetchValue("SELECT moneda FROM grupos.grupo WHERE id = ?", grupo));
+                .isEqualTo(dslFixtura.fetchValue("SELECT moneda FROM grupos.grupo WHERE id = ?", grupo));
     }
 
     @Test
     @DisplayName("limite · un grupo en USD da periodos en USD (no se supone BOB) y una moneda explicita se respeta")
     void grupoEnUsd() {
         UUID grupo = fixtura.grupoConformado(4);
-        dsl.execute("UPDATE grupos.grupo SET moneda = 'USD' WHERE id = ?", grupo);
+        dslFixtura.execute("UPDATE grupos.grupo SET moneda = 'USD' WHERE id = ?", grupo);
         UUID periodo = fixtura.periodo(grupo, 1, new BigDecimal("100.00"));
         assertThat(monedaDe("periodo", periodo)).isEqualTo("USD");
 
         UUID explicito = UUID.randomUUID();
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO grupos.periodo (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia,
                    fecha_entrega_prevista, estado, monto_objetivo, cupos_morosos, moneda)
@@ -67,7 +67,7 @@ class MonedaDeLosImportesDeGruposRepositorioTest extends BaseDeCU60 {
         UUID grupo = fixtura.grupoConformado(4);
         UUID periodo = fixtura.periodo(grupo, 1, new BigDecimal("400.00"));
 
-        assertThatThrownBy(() -> dsl.execute("UPDATE grupos.periodo SET moneda = 'EUR' WHERE id = ?", periodo))
+        assertThatThrownBy(() -> dslFixtura.execute("UPDATE grupos.periodo SET moneda = 'EUR' WHERE id = ?", periodo))
                 .hasMessageContaining("ck_periodo_moneda");
     }
 
@@ -77,9 +77,10 @@ class MonedaDeLosImportesDeGruposRepositorioTest extends BaseDeCU60 {
         UUID grupo = fixtura.grupoConformado(4);
         UUID periodo = fixtura.periodo(grupo, 1, new BigDecimal("400.00"));
 
-        assertThatThrownBy(() -> dsl.execute("UPDATE grupos.periodo SET moneda = NULL WHERE id = ?", periodo))
+        assertThatThrownBy(() -> dslFixtura.execute("UPDATE grupos.periodo SET moneda = NULL WHERE id = ?", periodo))
                 .hasMessageContaining("ck_periodo_moneda_obligatoria");
-        assertThat(dsl.fetchCount(DSL.table("grupos.periodo"), DSL.field("id").eq(periodo)))
+        assertThat(dslFixtura.fetchCount(
+                        DSL.table("grupos.periodo"), DSL.field("id").eq(periodo)))
                 .isEqualTo(1);
     }
 
@@ -88,10 +89,10 @@ class MonedaDeLosImportesDeGruposRepositorioTest extends BaseDeCU60 {
             "correcto · solicitud de retiro y traspaso de cupo nacen con la moneda del grupo del participante / cupo")
     void retiroYTraspaso() {
         UUID grupo = fixtura.grupoConformado(4);
-        dsl.execute("UPDATE grupos.grupo SET moneda = 'USD' WHERE id = ?", grupo);
+        dslFixtura.execute("UPDATE grupos.grupo SET moneda = 'USD' WHERE id = ?", grupo);
         UUID participante = fixtura.participanteSuelto(grupo);
         UUID retiro = UUID.randomUUID();
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO grupos.solicitud_retiro (id, participante_id, motivo, solicitado_en, estado, liquidacion_calculada)
                 VALUES (?, ?, 'prueba', now(), 'PENDIENTE', 0)
@@ -102,7 +103,7 @@ class MonedaDeLosImportesDeGruposRepositorioTest extends BaseDeCU60 {
 
         UUID cupo = fixtura.cuposOcupados(grupo, 1).get(0);
         UUID traspaso = UUID.randomUUID();
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO grupos.traspaso_cupo (id, cupo_id, participante_origen_id, participante_destino_id, motivo,
                    deuda_transferida, fecha)

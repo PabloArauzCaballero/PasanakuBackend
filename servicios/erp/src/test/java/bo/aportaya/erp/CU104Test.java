@@ -161,7 +161,8 @@ class CU104Test extends BaseDeErp {
 
         // Lo cobrado mas el saldo iguala el monto, al centavo.
         assertThat(segundo.cobrado().add(segundo.saldoPendiente())).isEqualByComparingTo("1000.00");
-        var suma = dsl.fetchOne(
+        var suma = dslFixtura
+                .fetchOne(
                         "SELECT COALESCE(SUM(monto), 0) FROM erp.cobro_cuenta_por_cobrar WHERE cuenta_por_cobrar_id = ?",
                         cuentaId)
                 .get(0, BigDecimal.class);

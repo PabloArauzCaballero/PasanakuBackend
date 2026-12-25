@@ -8,13 +8,9 @@ import bo.aportaya.aportes.dominio.ObligacionAPagar;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
-import javax.sql.DataSource;
-import org.jooq.SQLDialect;
-import org.jooq.impl.DSL;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -92,18 +88,11 @@ class CU21ObligacionesDelParticipanteTest extends BaseDeObligacionesDelParticipa
     @Test
     @DisplayName("rls: el rol de las conexiones de esta prueba es svc_aportes, no el dueno de la base (B-39)")
     void elRolEsElDelServicio() {
-        // Control de la prueba: si el SET ROLE no se aplicara, todo lo anterior estaria corriendo como superusuario.
-        String url = System.getenv("APORTAYA_TEST_DB_URL");
-        var c = url != null && !url.isBlank() ? null : BaseDePrueba.contenedor();
-        DataSource fuente = c == null
-                ? new ConRolDeServicio(
-                        url,
-                        System.getenv().getOrDefault("APORTAYA_TEST_DB_USER", "pasanaku"),
-                        System.getenv().getOrDefault("APORTAYA_TEST_DB_PASSWORD", ""))
-                : new ConRolDeServicio(c.getJdbcUrl(), c.getUsername(), c.getPassword());
-        String rol = DSL.using(fuente, SQLDialect.POSTGRES)
-                .fetchOne("SELECT current_user")
-                .get(0, String.class);
+        // Control de la prueba: si el rol no se aplicara, todo lo anterior estaria corriendo como superusuario.
+        String rol = new org.springframework.transaction.support.TransactionTemplate(transaccionesDelServicio)
+                .execute(t ->
+                        datosDelServicio.conContexto(como(fixtura.usuario()), d -> d.fetchOne("SELECT current_user")
+                                .get(0, String.class)));
         assertThat(rol).isEqualTo("svc_aportes");
     }
 }

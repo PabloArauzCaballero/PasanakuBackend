@@ -103,6 +103,7 @@ está en [[Stack]]. El motivo por el que son catorce y no uno está en
 | [[ADR-072 Retiro del organizador profesional\|072]] | Qué hace el servicio `organizador` tras D25 | **Se queda reducido** (automatización, estado para `publicidad`, CU-93 a confirmar); el creador con KYC administra sin custodia. Propuesta, pendiente de Pablo |
 | [[ADR-076 Sin hilos virtuales y arranque sin broker\|076]] | Qué hilos usan HTTP, consumidores y tareas en Java 21, y qué pasa sin Kafka | **Hilos de plataforma**; los oyentes arrancan cuando el broker contesta; readiness no depende de Kafka (enmienda a ADR-015) | — |
 | [[ADR-088 Motor de enlaces dentro de publicidad\|088]] | Dónde viven los enlaces cortos con QR | **Módulo de `publicidad`**, sin servicio nuevo · código al azar, destino editable · fuera de la lista permitida lo aprueba otra persona · 302 sin caché · dominio por configuración · *pendiente de confirmación: dominio, lista y roles* | — |
+| [[ADR-093 Las pruebas corren con el rol real de la base\|093]] | Con qué rol de base corren las pruebas de integración | **El código bajo prueba con `svc_*` y la sesión real** (`ComoElServicio`); el dueño solo para fixturas · la persona lee y el servicio escribe como sistema tras validar · sin `FOR UPDATE` en append-only · control en CI por operación (`verificar_rol_real.py`) | — |
 
 ## Decisiones superadas
 

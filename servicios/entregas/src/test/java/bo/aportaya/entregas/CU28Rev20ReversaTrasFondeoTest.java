@@ -47,8 +47,8 @@ class CU28Rev20ReversaTrasFondeoTest extends EscenarioDeDesembolso {
         assertThat(aportesDoble.consultas.get())
                 .as("CU-28 le pregunta el recaudo a aportes justo antes de emitir")
                 .isGreaterThan(consultas);
-        Integer ordenes = dsl.fetchOne(
-                        "SELECT count(*) FROM entregas.orden_desembolso WHERE entrega_id = ?", c.entregaId())
+        Integer ordenes = dslFixtura
+                .fetchOne("SELECT count(*) FROM entregas.orden_desembolso WHERE entrega_id = ?", c.entregaId())
                 .get(0, Integer.class);
         assertThat(ordenes)
                 .as("ninguna orden de desembolso nace con el periodo sin recaudar")
