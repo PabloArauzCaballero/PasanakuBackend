@@ -188,6 +188,36 @@ servers:
   - url: /api/v1
 
 paths:
+  /comisiones/costo:
+    get:
+      operationId: consultarCostoDeOperacion     # CU-30 · publica (condicion 146)
+      summary: Cuanto costaria una operacion, sin tener cuenta
+      description: >-
+        Sin sesion, para la pagina publica de tarifas. La cuenta es la MISMA con que se cotiza y se cobra, con el tarifario vigente; no
+        guarda ni emite nada. Es orientativa: no congela el precio, y un grupo en curso puede tener el suyo (R-TAR-07). Solo los
+        hechos que paga una persona. Una operacion sin tarifa responde error, nunca cero. Con limite de pedidos por IP (429).
+      security: []
+      parameters:
+        - { name: hecho, in: query, required: true, schema: { $ref: '#/components/schemas/HechoSimulable' } }
+        - name: monto
+          in: query
+          required: true
+          description: Mayor que 0.00 y hasta 999999.99
+          schema: { type: string, pattern: '^(?!0+\.00$)\d{1,6}\.\d{2}$' }
+        - { name: moneda, in: query, required: true, schema: { type: string, pattern: '^BOB$' } }
+      responses:
+        '200':
+          description: El costo de hoy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SimulacionDeCosto' }
+        '400':
+          description: Hecho, importe o moneda que no se pueden simular (AP-VAL-01)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }   # AP-CU30-01 sin tarifa · AP-CU30-02 sin tarifario
+
   /comisiones/cotizaciones:
     post:
       operationId: cotizarComision             # CU-30
@@ -803,6 +833,23 @@ components:
           type: [string, 'null']
           format: uuid
           description: si viene y el grupo tiene tarifa congelada, manda el snapshot (R-TAR-07)
+    HechoSimulable:
+      type: string
+      description: Cargar saldo y retirar. Cobrar el turno se suma cuando este decidida su tarifa (condicion 147)
+      enum: [RECARGA_ACREDITADA, RETIRO_EJECUTADO]
+    SimulacionDeCosto:
+      type: object
+      additionalProperties: false
+      required: [hecho, monto, montoComision, montoImpuesto, montoTotal, desglose]
+      properties:
+        hecho:         { $ref: '#/components/schemas/HechoSimulable' }
+        monto:         { $ref: '#/components/schemas/Dinero' }
+        montoComision: { $ref: '#/components/schemas/Dinero' }
+        montoImpuesto: { $ref: '#/components/schemas/Dinero' }
+        montoTotal:    { $ref: '#/components/schemas/Dinero' }
+        desglose:
+          type: array
+          items: { $ref: '#/components/schemas/LineaDesglose' }
     SalidaCotizacion:
       type: object
       additionalProperties: false

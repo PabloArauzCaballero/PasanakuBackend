@@ -1757,6 +1757,42 @@
           }
         },
         {
+          "name": "tarifas · @Publico consultarCostoDeOperacion (GET /comisiones/costo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Kong no exige token en una ruta @Publico', () => pm.expect(pm.response.code).to.not.eql(401));",
+                  "pm.test('Kong la enruta (hay route)', () => pm.expect(pm.response.text()).to.not.include('no Route matched'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/comisiones/costo",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "comisiones",
+                "costo"
+              ]
+            }
+          }
+        },
+        {
           "name": "transparencia · @Publico listarBloques (GET /publico/grupos/{grupoId}/bloques)",
           "event": [
             {

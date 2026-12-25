@@ -75292,6 +75292,161 @@
     }
   },
   {
+    "id": "tarifas-consultarCostoDeOperacion",
+    "servicio": "tarifas",
+    "metodo": "GET",
+    "ruta": "/comisiones/costo",
+    "operationId": "consultarCostoDeOperacion",
+    "modulo": "tarifas",
+    "cu": null,
+    "proposito": "Cuanto costaria una operacion, sin tener cuenta",
+    "explicacionNegocio": "Sin sesion, para la pagina publica de tarifas. La cuenta es la MISMA con que se cotiza y se cobra, con el tarifario vigente; no guarda ni emite nada. Es orientativa: no congela el precio, y un grupo en curso puede tener el suyo (R-TAR-07). Solo los hechos que paga una persona. Una operacion sin tarifa responde error, nunca cero. Con limite de pedidos por IP (429).",
+    "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `consultarCostoDeOperacion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "tarifas",
+        "tabla": "costo_proveedor_operacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `costo_proveedor_operacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarCostoDeOperacion",
+      "campos": [
+        {
+          "nombre": "hecho",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro hecho"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Mayor que 0.00 y hasta 999999.99"
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro moneda"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SimulacionDeCosto",
+      "campos": [
+        {
+          "nombre": "hecho",
+          "tipo": "HechoSimulable",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: RECARGA_ACREDITADA, RETIRO_EJECUTADO",
+          "descripcion": "Cargar saldo y retirar. Cobrar el turno se suma cuando este decidida su tarifa (condicion 147)"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo monto de la operación"
+        },
+        {
+          "nombre": "montoComision",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo montoComision de la operación"
+        },
+        {
+          "nombre": "montoImpuesto",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo montoImpuesto de la operación"
+        },
+        {
+          "nombre": "montoTotal",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo montoTotal de la operación"
+        },
+        {
+          "nombre": "desglose",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo desglose de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "hecho": "1",
+      "monto": "1",
+      "moneda": "1"
+    },
+    "payloadRespuesta": {
+      "hecho": "RECARGA_ACREDITADA",
+      "monto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "montoComision": {
+        "monto": {},
+        "moneda": {}
+      },
+      "montoImpuesto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "montoTotal": {
+        "monto": {},
+        "moneda": {}
+      },
+      "desglose": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El costo de hoy",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Hecho, importe o moneda que no se pueden simular (AP-VAL-01)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "tarifas-y-comisiones",
+      "nombre": "La comisión de Pasanaku, de la cotización al cierre del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "tarifas-cotizarComision",
     "servicio": "tarifas",
     "metodo": "POST",
