@@ -27,3 +27,7 @@ SVCGARANTIA | USR000006 | FICHA_PARTICIPANTE | CU-27: si un reclamo frena restri
 Suites: cumplimiento 616 y garantia 446, 0 fallas, 0 omitidas (mas una prueba web agregada despues, en verde) · testBarrido PASS.
 Matriz negativa 0 huecos · boveda, criterios, limites, narrativas, pruebas web, rol real y seguridad sin fallas.
 La prueba del permiso, sin el permiso en la semilla: «Status expected:<200> but was:<403>», 3 pruebas, 1 falla. Con el: 0 fallas.
+
+Punta para el CI, unida sobre la final de #1065 (f5d776eaa6) y #1102 (cda3139372), con el contrato en 2.3.0:
+   testClasses de todo el repo rc=0 · testBarrido PASS · garantia 554, cumplimiento 617, auditoria 317, 0 fallas, 0 omitidas
+   app 2255 y backoffice 1858 pruebas, 0 fallas; analisis y tipos sin observaciones · verificadores sin fallas
