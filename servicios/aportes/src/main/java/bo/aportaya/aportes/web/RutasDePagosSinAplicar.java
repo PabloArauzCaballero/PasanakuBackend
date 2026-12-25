@@ -3,7 +3,7 @@ package bo.aportaya.aportes.web;
 import bo.aportaya.aportes.aplicacion.CU173ResolverPagoSinAplicar;
 import bo.aportaya.aportes.aplicacion.CU173ResolverPagoSinAplicar.Accion;
 import bo.aportaya.aportes.aplicacion.CU173ResolverPagoSinAplicar.EnBandeja;
-import bo.aportaya.aportes.infraestructura.ResolucionDePagoRepositorio.Resolucion;
+import bo.aportaya.aportes.dominio.Resolucion;
 import bo.aportaya.aportes.web.generado.PagosApi;
 import bo.aportaya.aportes.web.generado.modelo.EntradaRechazoDeResolucion;
 import bo.aportaya.aportes.web.generado.modelo.EntradaResolucionDePago;

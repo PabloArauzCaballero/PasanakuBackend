@@ -1,6 +1,6 @@
 package bo.aportaya.aportes.aplicacion;
 
-import bo.aportaya.aportes.infraestructura.PagoSinAplicarRepositorio.PagoSinAplicar;
+import bo.aportaya.aportes.dominio.PagoSinAplicar;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;

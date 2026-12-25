@@ -1,11 +1,11 @@
 package bo.aportaya.aportes.aplicacion;
 
 import bo.aportaya.aportes.dominio.MotivoSinAplicar;
+import bo.aportaya.aportes.dominio.PagoSinAplicar;
+import bo.aportaya.aportes.dominio.Resolucion;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoSinAplicarRepositorio;
-import bo.aportaya.aportes.infraestructura.PagoSinAplicarRepositorio.PagoSinAplicar;
 import bo.aportaya.aportes.infraestructura.ResolucionDePagoRepositorio;
-import bo.aportaya.aportes.infraestructura.ResolucionDePagoRepositorio.Resolucion;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;

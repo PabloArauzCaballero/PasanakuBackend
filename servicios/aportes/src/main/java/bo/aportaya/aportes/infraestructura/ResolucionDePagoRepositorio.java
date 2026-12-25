@@ -1,5 +1,6 @@
 package bo.aportaya.aportes.infraestructura;
 
+import bo.aportaya.aportes.dominio.Resolucion;
 import java.time.OffsetDateTime;
 import java.util.Collection;
 import java.util.List;
@@ -19,15 +20,6 @@ public class ResolucionDePagoRepositorio {
     public static final String RECHAZADA = "RECHAZADA";
 
     private static final org.jooq.Table<Record> TABLA = DSL.table(DSL.name("aportes", "resolucion_pago_sin_aplicar"));
-
-    public record Resolucion(
-            UUID id,
-            UUID pagoSinAplicarId,
-            String accion,
-            String motivo,
-            String estado,
-            UUID propuestaPor,
-            OffsetDateTime propuestaEn) {}
 
     /** Vacio si ya habia una propuesta viva, o esa clave ya se uso: decide el indice, no una consulta previa. */
     public Optional<UUID> proponer(

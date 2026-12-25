@@ -1,6 +1,7 @@
 package bo.aportaya.aportes.infraestructura;
 
 import bo.aportaya.aportes.dominio.MotivoSinAplicar;
+import bo.aportaya.aportes.dominio.PagoSinAplicar;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
@@ -23,20 +24,6 @@ public class PagoSinAplicarRepositorio {
     public static final String ANULADO = "ANULADO";
 
     private static final org.jooq.Table<Record> TABLA = DSL.table(DSL.name("aportes", "pago_sin_aplicar"));
-
-    /** {@code monto} vacio: el aviso no traia un importe legible. {@code ordenId} vacio: la orden no existe. */
-    public record PagoSinAplicar(
-            UUID id,
-            UUID proveedorId,
-            Optional<UUID> ordenId,
-            Optional<UUID> obligacionId,
-            Optional<UUID> usuarioId,
-            Optional<String> referencia,
-            Optional<Dinero> monto,
-            MotivoSinAplicar motivo,
-            String estado,
-            OffsetDateTime recibidoEn,
-            Optional<OffsetDateTime> resueltoEn) {}
 
     public void insertar(DSLContext dsl, UUID webhookId, PagoSinAplicar p) {
         dsl.insertInto(TABLA)
