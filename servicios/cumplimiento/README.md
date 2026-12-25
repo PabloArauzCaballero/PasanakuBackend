@@ -84,13 +84,17 @@ sistema exige más de lo que la norma pide en vez de menos.
 
 | Tema | De quien | Efecto |
 | --- | --- | --- |
-| | | |
+| `aportaya.nucleo_financiero.transaccion_aplicada` | nucleo-financiero | Mide la operación contra los umbrales y registra PCC-01 o ROG (CU-41, CU-42). Trae solo el identificador; el resto se lee por contrato |
+
+**Que una operación alcanzó un umbral no se publica.** Tampoco los resultados de una calificación de riesgo, un caso o una
+alerta: quedan en su tabla, reservados. `cumplimiento.diligencia_elevada` sale con el nivel nuevo y sin el motivo.
 
 ## Trabajos programados
 
 | Bloqueo | Cron | Que hace |
 | --- | --- | --- |
 | `SKIP LOCKED` por fila | `0 15 6 * * *` | Escala a hallazgo los planes de acción vencidos (CU-54) |
+| Candado por persona | cada `cumplimiento.umbrales-uif.cada` (2 minutos) | Recorre el libro, recupera las operaciones que no llegaron por evento y reintenta las que no se pudieron medir (CU-41) |
 | `SKIP LOCKED` por fila | `0 45 6 * * *` | Escala a hallazgo los incidentes con plazo de reporte vencido (CU-55) |
 
 Corren a horas distintas aunque los dos escriban hallazgos: separarlos hace que, cuando

@@ -33,7 +33,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
  * ({@code despliegue/alertas/evaluar_alarmas.py}) arma estos cuerpos; aca se fija que el servicio los
  * acepta tal cual, y que nadie sin el rol de soporte puede fabricar una alarma.
  *
- * <p>Los tres niveles: lo correcto (las cuatro alarmas), el limite (datos vacios, el evento mas largo), y
+ * <p>Los tres niveles: lo correcto (las cinco alarmas), el limite (datos vacios, el evento mas largo), y
  * lo invalido (sin destinatario, campos de mas, un participante intentando emitir).
  */
 @PruebaWeb(NotificacionesController.class)
@@ -45,7 +45,8 @@ class AlarmasOperativasWebTest {
             "OPERACION_BRECHA_DE_CAJA",
             "OPERACION_ATRASO_DE_APORTES",
             "OPERACION_COLA_DETENIDA",
-            "OPERACION_CONCILIACION_VENCIDA");
+            "OPERACION_CONCILIACION_VENCIDA",
+            "OPERACION_CONTROL_INCOMPLETO");
 
     @Autowired
     private MockMvc mvc;
@@ -90,7 +91,7 @@ class AlarmasOperativasWebTest {
     }
 
     @Test
-    @DisplayName("correcto: las cuatro alarmas se aceptan con 202 y llegan al caso de uso con su evento y sus datos")
+    @DisplayName("correcto: las cinco alarmas se aceptan con 202 y llegan al caso de uso con su evento y sus datos")
     void lasCuatroAlarmas() throws Exception {
         when(avisos.ejecutar(any(), any())).thenReturn(new SolicitarAviso.Salida(UUID.randomUUID(), List.of("IN_APP")));
 

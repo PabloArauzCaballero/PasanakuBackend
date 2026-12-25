@@ -44,7 +44,8 @@ class AlarmasContratoTest {
             "cola_detenida",
             "conciliacion_vencida",
             "correo_cerca_del_tope",
-            "requerimiento_por_vencer");
+            "requerimiento_por_vencer",
+            "control_de_operaciones");
     private static final Pattern ESCRITURA =
             Pattern.compile("(?i)\\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|copy)\\b");
     private static final Pattern PARAMETRO = Pattern.compile("(?<![:\\w]):([a-z_]+)\\b");
@@ -70,7 +71,7 @@ class AlarmasContratoTest {
 
     @Test
     @DisplayName(
-            "estan las alarmas: brecha de caja, atraso, cola detenida, conciliacion vencida, correo cerca del tope y requerimiento por vencer")
+            "estan todas: brecha de caja, atraso, cola detenida, conciliacion vencida, correo cerca del tope y las de Cumplimiento")
     void estanTodas() {
         assertThat(reglas().stream().map(r -> (String) r.get("nombre")).collect(Collectors.toSet()))
                 .isEqualTo(TIPOS_ESPERADOS);
@@ -173,6 +174,26 @@ class AlarmasContratoTest {
     }
 
     @Test
+    @DisplayName(
+            "reserva: la alarma del control de operaciones solo cuenta; no nombra personas, operaciones ni importes")
+    void elControlDeOperacionesNoIdentifica() {
+        var regla = reglas().stream()
+                .filter(r -> "ALR-07".equals(r.get("id")))
+                .findFirst()
+                .orElseThrow();
+        assertThat(List.of(regla.get("responsable_rol"), regla.get("escalamiento_rol")))
+                .as("no sale de Cumplimiento")
+                .containsExactly("OFICIAL_CUMPLIMIENTO", "COMPLIANCE_MANAGER");
+        String evidencia = String.valueOf(regla.get("evidencia"));
+        assertThat(evidencia).doesNotContain("usuario_id", "monto", "left(", "formulario AS", "r.formulario");
+        assertThat(evidencia.lines().filter(l -> l.startsWith("SELECT")))
+                .as("cada fila es un motivo y un conteo")
+                .allMatch(l -> l.matches("SELECT '[a-z_]+'( AS motivo)?, \\(SELECT count\\(\\*\\) FROM .*"));
+        assertThat(String.valueOf(regla.get("evento_notificable")).toLowerCase(java.util.Locale.ROOT))
+                .doesNotContain("uif", "umbral", "sospech");
+    }
+
+    @Test
     @DisplayName("la alarma de cola detenida cubre el outbox de los quince servicios, ni uno menos")
     @SuppressWarnings("unchecked")
     void colaDeLosQuinceServicios() throws IOException {
@@ -251,6 +272,15 @@ class AlarmasContratoTest {
             }
         } catch (IOException e) {
             throw new UncheckedIOException(e);
+        }
+        // Tambien las funciones de consulta: solo las STABLE, que PostgreSQL no deja escribir.
+        Pattern nombre = Pattern.compile("^ ([a-z_]+\\.[a-z_]+)\\(");
+        for (String funcion : Files.readString(raiz.resolve("sql/40_reglas/restricciones.sql"))
+                .split("CREATE OR REPLACE FUNCTION")) {
+            Matcher f = nombre.matcher(funcion);
+            if (f.find() && funcion.contains("$$ LANGUAGE sql STABLE")) {
+                tablas.add(f.group(1));
+            }
         }
         return tablas;
     }

@@ -69,10 +69,8 @@ public class OperacionRelevanteRepositorio {
     /**
      * Alta del registro, **siempre completo**.
      *
-     * <p>{@code ck_operelev_declaracion} exige que un PCC-01 no exento traiga origen y
-     * destino, o su motivo de exencion. Y la tabla es append-only (R-AUD-01), asi que
-     * tampoco se puede completar despues. Entonces la fila nace entera o no nace: no hay
-     * estado intermedio que la boveda admita.
+     * <p>{@code ck_operelev_declaracion} exige que un PCC-01 no exento traiga origen y destino, o el motivo por el que
+     * no los trae. La tabla es append-only (R-AUD-01): lo que llegue despues va en {@code declaracion_origen_fondos}.
      */
     public UUID registrar(DSLContext dsl, Registro r) {
         UUID id = UUID.randomUUID();
@@ -128,6 +126,23 @@ public class OperacionRelevanteRepositorio {
                         f.get("monto_equivalente_usd", BigDecimal.class)));
     }
 
+    /** De los del periodo, cuantos exigen declaracion de origen y destino y todavia no la tienen. */
+    public int sinDeclaracion(DSLContext dsl, String periodo, String formulario) {
+        return dsl.fetchOne(
+                        """
+                        SELECT count(*)::int
+                          FROM cumplimiento.registro_operacion_relevante r
+                          JOIN catalogo.umbral_reporte_uif u ON u.id = r.umbral_reporte_id
+                         WHERE r.periodo_remision = ? AND r.formulario LIKE ? AND NOT r.exento
+                           AND u.exige_declaracion_origen_destino AND r.origen_declarado IS NULL
+                           AND NOT EXISTS (SELECT 1 FROM cumplimiento.declaracion_origen_fondos d
+                                            WHERE d.transaccion_id = r.transaccion_id AND d.usuario_id = r.usuario_id)
+                        """,
+                        periodo,
+                        formulario)
+                .get(0, Integer.class);
+    }
+
     public UUID declararOrigen(
             DSLContext dsl,
             UUID usuarioId,
@@ -135,6 +150,7 @@ public class OperacionRelevanteRepositorio {
             BigDecimal monto,
             String moneda,
             String origen,
+            String destino,
             String descripcion,
             OffsetDateTime ahora) {
 
@@ -146,6 +162,7 @@ public class OperacionRelevanteRepositorio {
                 .set(DSL.field("monto", BigDecimal.class), monto)
                 .set(DSL.field("moneda", String.class), moneda)
                 .set(DSL.field("origen", String.class), origen)
+                .set(DSL.field("destino", String.class), destino)
                 .set(DSL.field("descripcion", String.class), descripcion)
                 .set(DSL.field("estado", String.class), "DECLARADA")
                 .set(DSL.field("declarada_en", OffsetDateTime.class), ahora)

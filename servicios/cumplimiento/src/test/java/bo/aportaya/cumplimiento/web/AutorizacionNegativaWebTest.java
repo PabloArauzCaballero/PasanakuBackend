@@ -48,6 +48,9 @@ class AutorizacionNegativaWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private OperacionesUifWeb operacionesUif;
+
+    @MockitoBean
     private CU02ElevarDiligencia cu02;
 
     @MockitoBean

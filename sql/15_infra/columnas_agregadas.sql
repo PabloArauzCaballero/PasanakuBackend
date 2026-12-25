@@ -35,6 +35,8 @@ ALTER TABLE catalogo.tipo_cambio ADD COLUMN IF NOT EXISTS fuente_url VARCHAR(500
 COMMENT ON COLUMN catalogo.tipo_cambio.fuente_url IS 'NULL';
 ALTER TABLE cumplimiento.beneficiario_final ADD COLUMN IF NOT EXISTS sustituido_en TIMESTAMPTZ;
 COMMENT ON COLUMN cumplimiento.beneficiario_final.sustituido_en IS 'NULL';
+ALTER TABLE cumplimiento.declaracion_origen_fondos ADD COLUMN IF NOT EXISTS destino VARCHAR(300);
+COMMENT ON COLUMN cumplimiento.declaracion_origen_fondos.destino IS 'NULL';
 ALTER TABLE cumplimiento.entorno_prueba_regulado ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN cumplimiento.entorno_prueba_regulado.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
 ALTER TABLE cumplimiento.reclamo_cliente ADD COLUMN IF NOT EXISTS moneda CHAR(3);

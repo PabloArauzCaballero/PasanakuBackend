@@ -32,8 +32,8 @@ export const textosUif = {
     periodoAyuda: 'Por ejemplo 2026-09.',
     catalogo: 'Código del catálogo de reportes',
     formulario: 'Formulario',
-    recibo: (registros: number, enCero: boolean, fueraDePlazo: boolean, yaExistia: boolean) =>
-      `${yaExistia ? 'Ese reporte ya estaba preparado: no se generó otro.' : 'Reporte preparado.'} ${enCero ? 'Reporte en cero.' : `${registros} registros.`}${fueraDePlazo ? ' Está fuera de plazo.' : ''}`,
+    recibo: (registros: number, enCero: boolean, fueraDePlazo: boolean, yaExistia: boolean, sinDeclaracion = 0) =>
+      `${yaExistia ? 'Ese reporte ya estaba preparado: no se generó otro.' : 'Reporte preparado.'} ${enCero ? 'Reporte en cero.' : `${registros} registros.`}${sinDeclaracion ? ` ${sinDeclaracion} todavía sin declaración de origen y destino.` : ''}${fueraDePlazo ? ' Está fuera de plazo.' : ''}`,
   },
   envio: {
     titulo: (periodo: string) => `Aprobar y registrar el envío de ${periodo}`,

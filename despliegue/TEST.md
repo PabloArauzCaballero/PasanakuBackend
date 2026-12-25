@@ -356,14 +356,13 @@ Los tres de código viajan en el despliegue; falta una acción en el VPS **que n
 
 ## Tipo de cambio sintético para que «Simular pago» acredite (CORR-A, 2026-12-04)
 
-**Por qué.** Toda transacción de billetera de una persona (la recarga con «Simular pago», un aporte desde el saldo)
-dispara al confirmar `tg_movimiento_umbrales_uif`, que convierte a dólares con `fn_fx_a_usd` y **rechaza el COMMIT** si
-no hay tipo de cambio BOB→USD (R-UIF-04). La base de TEST no trae ninguno: el único del repo vive en `infra/seeders/dev/01`.
-Reproducido contra PostgreSQL real en `docs/trabajo/2026-12-04-corr-a-recarga-cuenta/evidencia/h1-rojo-uif.txt`.
+**Por qué.** El registro de operaciones de Cumplimiento convierte cada operación a dólares. Sin tipo de cambio BOB→USD la
+operación se completa igual, queda pendiente de medir y suena la alarma `ALR-07`. La base de TEST no trae ninguno: el único
+del repo vive en `infra/seeders/dev/01`.
 
 **Qué se hace.** `despliegue/ensayos/tipo_cambio_test.sh` aplica `infra/seeders/dev/20-tipo-cambio-test.json`: **una** fila
 BOB→USD con fecha 2026-01-01, el mismo valor sintético de las semillas de dev (`MANUAL`, **no es del BCB**). Cubre toda
-operación posterior (`fn_fx_a_usd` toma la última fila con fecha ≤ la de la operación). Guardas: `nucleo-financiero` en
+operación posterior (se toma la última fila con fecha ≤ la de la operación). Guardas: `nucleo-financiero` en
 perfil `local` y la base sin marca de producción. **Nunca en producción**, que necesita la carga real con procedencia.
 
 ```bash

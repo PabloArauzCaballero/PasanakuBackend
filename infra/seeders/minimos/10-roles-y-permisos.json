@@ -602,6 +602,15 @@
           "exige_motivo": true
         },
         {
+          "codigo": "OPERACIONES_RELEVANTES_VER",
+          "descripcion": "Ver los formularios de operaciones y las que faltan medir",
+          "recurso": "registro_operacion_relevante",
+          "accion": "LEER",
+          "requiere_mfa": false,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
+        },
+        {
           "codigo": "CUMPLIMIENTO_REPORTAR",
           "descripcion": "Generar y enviar reportes regulatorios",
           "recurso": "reporte_regulatorio",
@@ -1691,6 +1700,26 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "CUMPLIMIENTO_REPORTAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "OPERACIONES_RELEVANTES_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "OPERACIONES_RELEVANTES_VER"
           }
         },
         {

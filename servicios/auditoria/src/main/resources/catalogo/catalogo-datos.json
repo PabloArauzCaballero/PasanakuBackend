@@ -77,9 +77,9 @@
   {
    "nombre": "cumplimiento",
    "descripcion": "Cumplimiento Regulatorio y Consumidor Financiero. Que una inspección se responda con consultas, no armando carpetas.",
-   "tablas": 54,
-   "tablasDeNegocio": 51,
-   "columnas": 628,
+   "tablas": 55,
+   "tablasDeNegocio": 52,
+   "columnas": 645,
    "relaciones": 114,
    "appendOnly": 5,
    "conDatosPersonales": 12,
@@ -19113,6 +19113,16 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "destino",
+     "tipo": "VARCHAR(300)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa destino en el modelo de declaracion_origen_fondos.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(300), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
      "nombre": "documento_respaldo_url",
      "tipo": "VARCHAR(255)",
      "nulable": true,
@@ -23695,6 +23705,210 @@
     {
      "casoDeUso": "CU-49",
      "titulo": "Designar al oficial de cumplimiento y capacitar",
+     "endpoints": []
+    }
+   ]
+  },
+  {
+   "tabla": "operacion_evaluada_uif",
+   "esquema": "cumplimiento",
+   "tipo": "NEGOCIO",
+   "modulo": "12",
+   "nombreModulo": "Cumplimiento Regulatorio y Consumidor Financiero",
+   "servicio": "cumplimiento",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Una fila por cada transacción confirmada del libro que cumplimiento ya recibió, con el resultado de medirla contra los umbrales de la UIF.",
+    "negocio": "Acumular por persona dentro de la ventana que manda la norma, y poder demostrar que ninguna operación quedó sin evaluar: lo que debía reportarse se compara con lo que se reportó.",
+    "porQue": "[[registro_operacion_relevante]] solo guarda lo que alcanzó un umbral. Sin las demás no se puede acumular, ni reconocer un aviso repetido o tardío, ni saber si falta alguna."
+   },
+   "notaDeSistema": "- transaccion_id: la transacción del libro, por valor y sin clave foránea entre servicios.\n- secuencia: su orden en el libro; la usa la puesta al día para detectar huecos.\n- usuario_id: el titular. Vacío cuando ninguna de las cuentas es de una persona.\n- tipo_transaccion y concepto_operacion: el tipo del libro y su concepto en el instructivo.\n- monto y moneda: los de la transacción.\n- tipo_cambio_aplicado y monto_equivalente_usd: con qué cotización se midió; vacíos mientras falte.\n- fecha_operacion: el día calendario de La Paz, que es el que cuenta para la ventana y el período.\n- ocurrida_en: el instante en que ocurrió.\n- estado: EVALUADA, PENDIENTE_TIPO_CAMBIO, PENDIENTE_UMBRAL o SIN_TITULAR.\n- evaluada_en: cuándo se midió.\n- cotejada_en: cuándo la puesta al día confirmó que el libro la tiene y cumplimiento también.\n- registrada_en: cuándo se recibió.\n\nLa persona titular no puede leerla: cae en la política reservada, como todo lo que cumplimiento anota sobre alguien.",
+   "reglas": [
+    "ck_opevaluif_estado_coherente"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "transaccion_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "la transacción del libro, por valor y sin clave foránea entre servicios.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "secuencia",
+     "tipo": "BIGINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "su orden en el libro; la usa la puesta al día para detectar huecos.",
+     "origenNegocio": "ficha",
+     "sistema": "BIGINT, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "el titular. Vacío cuando ninguna de las cuentas es de una persona.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, opcional, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tipo_transaccion",
+     "tipo": "VARCHAR(30)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "el tipo del libro y su concepto en el instructivo.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(30), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "concepto_operacion",
+     "tipo": "VARCHAR(30)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "el tipo del libro y su concepto en el instructivo.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(30), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "monto",
+     "tipo": "DECIMAL(16,2)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "los de la transacción.",
+     "origenNegocio": "ficha",
+     "sistema": "DECIMAL(16,2), obligatoria, sensibilidad financiero.",
+     "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "los de la transacción.",
+     "origenNegocio": "ficha",
+     "sistema": "CHAR(3), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tipo_cambio_aplicado",
+     "tipo": "DECIMAL(12,6)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "con qué cotización se midió; vacíos mientras falte.",
+     "origenNegocio": "ficha",
+     "sistema": "DECIMAL(12,6), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "monto_equivalente_usd",
+     "tipo": "DECIMAL(16,2)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "con qué cotización se midió; vacíos mientras falte.",
+     "origenNegocio": "ficha",
+     "sistema": "DECIMAL(16,2), opcional, sensibilidad financiero.",
+     "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "fecha_operacion",
+     "tipo": "DATE",
+     "nulable": false,
+     "pk": false,
+     "negocio": "el día calendario de La Paz, que es el que cuenta para la ventana y el período.",
+     "origenNegocio": "ficha",
+     "sistema": "DATE, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ocurrida_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "el instante en que ocurrió.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(25)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "EVALUADA, PENDIENTE_TIPO_CAMBIO, PENDIENTE_UMBRAL o SIN_TITULAR.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(25), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "evaluada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "cuándo se midió.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cotejada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "cuándo la puesta al día confirmó que el libro la tiene y cumplimiento también.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "registrada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuándo se recibió.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Reglas nombradas: ck_opevaluif_estado_coherente.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 2,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-41",
+     "titulo": "Detectar umbral y registrar formulario PCC-01",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-42",
+     "titulo": "Detectar umbral y registrar ROG",
      "endpoints": []
     }
    ]
