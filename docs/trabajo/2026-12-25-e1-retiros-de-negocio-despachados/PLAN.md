@@ -31,5 +31,5 @@
 | H1.S1.M1 | Despachar los de negocio | Encendida sale; apagada, en enfriamiento o frenado, espera | `*CU149Despacho*` | HECHO |
 | H1.S1.M2 | La lista para Tesorería | Orden, antigüedad, páginas y 403 sin permiso | `*RetirosPendientes*` | HECHO |
 | H1.S1.M3 | Terminarlo en TEST | El ADMIN sí; otro rol u otro negocio, no; en producción no existe | `*CU149Despacho*` | HECHO |
-| H1.S1.M4 | Liberar lo acumulado | Con una firma, o dos de la misma persona, no sale; un lote es todo o nada; frenado, ni liberado sale | `*CU149Despacho*`, `*RetirosPendientes*` | TODO |
-| H1.S1.M5 | Regresión | 0 fallas | cinco corredores y `testBarrido` | TODO |
+| H1.S1.M4 | Liberar lo acumulado | Con una firma, o dos de la misma persona, no sale; un lote es todo o nada; frenado, ni liberado sale | `*CU149Despacho*`, `*RetirosPendientes*` | HECHO |
+| H1.S1.M5 | Regresión | 0 fallas | cinco corredores y `testBarrido` | HECHO |
