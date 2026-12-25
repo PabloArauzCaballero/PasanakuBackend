@@ -727,7 +727,7 @@
           "nombre": "nombre",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Máx: 120",
+          "validacion": "@NotNull / Requerido; Máx: 80",
           "descripcion": "Campo nombre de la operación"
         },
         {
@@ -741,29 +741,29 @@
           "nombre": "urlBase",
           "tipo": "string (uri)",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Máx: 2048",
+          "validacion": "@NotNull / Requerido; Máx: 200",
           "descripcion": "Campo urlBase de la operación"
         },
         {
           "nombre": "referenciaCredenciales",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Máx: 255",
+          "validacion": "@NotNull / Requerido; Máx: 120",
           "descripcion": "REFERENCIA al almacen de secretos (vault://...). Enviar la credencial en claro se rechaza con AP-CU99-05 antes de tocar la base."
         },
         {
           "nombre": "comisionFija",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Patrón: ^\\d+\\.\\d{2}$",
+          "validacion": "@NotNull / Requerido; Patrón: ^\\d{1,8}\\.\\d{2}$",
           "descripcion": "Campo comisionFija de la operación"
         },
         {
           "nombre": "comisionPorcentual",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Patrón: ^\\d+\\.\\d{4}$",
-          "descripcion": "Campo comisionPorcentual de la operación"
+          "validacion": "@NotNull / Requerido; Patrón: ^\\d{1,2}\\.\\d{3}0?$",
+          "descripcion": "Hasta tres decimales, los que se guardan. Un cuarto distinto de cero se rechaza en vez de redondearse."
         },
         {
           "nombre": "soportaWebhook",
@@ -834,8 +834,8 @@
       "tipo": "BANCO",
       "urlBase": "Ejemplo de texto",
       "referenciaCredenciales": "Ejemplo de texto",
-      "comisionFija": "150.00",
-      "comisionPorcentual": "150.00",
+      "comisionFija": "Ejemplo de texto",
+      "comisionPorcentual": "Ejemplo de texto",
       "soportaWebhook": true,
       "soportaConsultaEstado": true,
       "prioridad": 1,

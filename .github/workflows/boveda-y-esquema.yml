@@ -66,6 +66,7 @@ jobs:
       - name: Verificar contratos y límites — Marcelo, PR4 (H2.S6.M3)
         run: |
           if [ -f scripts/verificar_contratos_limites.py ]; then
+            python3 scripts/verificar_contratos_limites.py --self-test
             python3 scripts/verificar_contratos_limites.py
           else
             echo "::warning::scripts/verificar_contratos_limites.py no existe todavía en dev (carril PR4). Paso preparado, sin ejecutar."
