@@ -4,6 +4,7 @@ import bo.aportaya.auditoria.dominio.FamiliasVisibles;
 import bo.aportaya.auditoria.dominio.SentidoDeMeta;
 import bo.aportaya.auditoria.dominio.Variacion;
 import bo.aportaya.auditoria.infraestructura.IndicadorRepositorio;
+import bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -41,10 +42,12 @@ public class CU98PublicarTablero {
 
     private final Datos datos;
     private final IndicadorRepositorio indicadores;
+    private final IndicadorSinValorRepositorio huecos;
 
-    public CU98PublicarTablero(Datos datos, IndicadorRepositorio indicadores) {
+    public CU98PublicarTablero(Datos datos, IndicadorRepositorio indicadores, IndicadorSinValorRepositorio huecos) {
         this.datos = datos;
         this.indicadores = indicadores;
+        this.huecos = huecos;
     }
 
     @Transactional(readOnly = true)
@@ -81,8 +84,21 @@ public class CU98PublicarTablero {
             boolean provisorio = publicados.stream().anyMatch(Indicador::provisorio);
 
             return new SalidaTablero(
-                    entrada.periodo(), dimension.name(), entrada.dimensionId(), provisorio, publicados);
+                    entrada.periodo(),
+                    dimension.name(),
+                    entrada.dimensionId(),
+                    provisorio,
+                    publicados,
+                    dimension == Dimension.GLOBAL ? sinValor(dsl, entrada.periodo(), familias) : List.of());
         });
+    }
+
+    /** Los huecos del periodo con su motivo, solo de las familias que quien pregunta puede ver. */
+    private List<SinValor> sinValor(org.jooq.DSLContext dsl, String periodo, Set<String> familias) {
+        return huecos.delPeriodo(dsl, periodo, RegistroDeIndicadores.inicio(periodo)).stream()
+                .filter(s -> familias.contains(s.familia()))
+                .map(s -> new SinValor(s.codigo(), s.motivo(), s.calculadoEn()))
+                .toList();
     }
 
     private Indicador publicar(
@@ -114,6 +130,7 @@ public class CU98PublicarTablero {
                                 dimensionId,
                                 entrada.periodo(),
                                 fila.definicionVersion(),
+                                fila.unidad(),
                                 entrada.periodosDeSerie())
                         .stream()
                         // El minimo vale para CADA punto: que el periodo pedido alcance no
@@ -139,6 +156,8 @@ public class CU98PublicarTablero {
                 fila.familia(),
                 fila.duenoFamilia(),
                 fila.definicionVersion(),
+                // Que se corrigio se dice; el valor anterior, no: restando se veria la operacion que lo cambio.
+                fila.cantidadCorrecciones() > 0,
                 fila.calculadoEn());
     }
 
@@ -168,7 +187,13 @@ public class CU98PublicarTablero {
             Dimension dimension,
             UUID dimensionId) {
         var anterior = indicadores.anteriorA(
-                dsl, fila.codigo(), dimension.name(), dimensionId, entrada.periodo(), fila.definicionVersion());
+                dsl,
+                fila.codigo(),
+                dimension.name(),
+                dimensionId,
+                entrada.periodo(),
+                fila.definicionVersion(),
+                fila.unidad());
         String inmediato = PeriodoDeTablero.de(entrada.periodo()).anterior().codigo();
         boolean comparable = anterior.filter(a -> a.periodo().equals(inmediato))
                 .filter(a -> a.definicionVersion().equals(fila.definicionVersion()))
@@ -208,7 +233,11 @@ public class CU98PublicarTablero {
             String dimension,
             Optional<UUID> dimensionId,
             boolean provisorio,
-            List<Indicador> indicadores) {}
+            List<Indicador> indicadores,
+            List<SinValor> sinValor) {}
+
+    /** Un indicador sin valor en el periodo: el motivo, y nunca un cero. */
+    public record SinValor(String codigo, String motivo, OffsetDateTime calculadoEn) {}
 
     public record Indicador(
             String codigo,
@@ -226,5 +255,6 @@ public class CU98PublicarTablero {
             String familia,
             String duenoFamilia,
             String definicionVersion,
+            boolean corregido,
             OffsetDateTime calculadoEn) {}
 }

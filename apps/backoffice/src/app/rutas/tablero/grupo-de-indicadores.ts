@@ -19,12 +19,13 @@ import { textosTablero } from './textos'
     <section class="bloque" [attr.aria-label]="nombre()">
       <h2><ap-icono [nombre]="icono()" tamano="s5" />{{ nombre() }}</h2>
       <ul class="grilla">
-        @for (k of tarjetas(); track k.codigo) {
+        @for (k of tarjetas(); track k.codigo + (k.moneda ?? '')) {
           <li [attr.data-indicador]="k.codigo">
             @switch (k.estado) {
               @case ('valor') {
                 <ap-tarjeta-kpi [etiqueta]="k.nombre" [valor]="k.moneda ? k.valor! : k.texto!" [moneda]="k.moneda" [variacion]="k.variacion" [icono]="icono()" />
                 @if (k.casos !== undefined) { <p class="casos">{{ t.casos(k.casos) }}</p> }
+                @if (k.corregido) { <p class="casos">{{ t.corregido }}</p> }
               }
               @case ('suprimido') {
                 <div class="sin-valor" role="group" [attr.aria-label]="k.nombre">
@@ -37,7 +38,7 @@ import { textosTablero } from './textos'
                 <div class="sin-valor" role="group" [attr.aria-label]="k.nombre">
                   <p class="rotulo"><ap-icono nombre="sinResultados" tamano="s4" />{{ k.nombre }}</p>
                   <ap-chip-estado tono="neutro">{{ t.sinDatos }}</ap-chip-estado>
-                  <p class="explicacion">{{ t.sinDatosExplicacion }}</p>
+                  <p class="explicacion">{{ k.motivo ? t.motivos[k.motivo] : t.sinDatosExplicacion }}</p>
                 </div>
               }
             }

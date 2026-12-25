@@ -2,6 +2,7 @@ package bo.aportaya.plataforma.mensajeria;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.entry;
 
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Indicador;
@@ -35,7 +36,7 @@ class PublicadorDeIndicadoresTest {
             "correcto: un indicador con valor se emite como <modulo>.indicador_calculado, con la moneda como unidad")
     void emite() {
         var e = PublicadorDeIndicadores.evento(
-                        "nucleo_financiero", cargado("1500.00", 3), "Saldo cargado", "2026-10", true, CORRELACION)
+                        "nucleo_financiero", cargado("1500.00", 3), "Saldo cargado", "2026-10", true, true, CORRELACION)
                 .orElseThrow();
 
         assertThat(e.tipo()).isEqualTo("nucleo_financiero.indicador_calculado");
@@ -52,11 +53,12 @@ class PublicadorDeIndicadoresTest {
     @Test
     @DisplayName("límite: el mismo código y período dan el mismo agregado (un recálculo pisa, no duplica)")
     void agregadoDeterminista() {
-        var a = PublicadorDeIndicadores.evento("x_y", cargado("1.00", 1), "N", "2026", false, CORRELACION)
+        var a = PublicadorDeIndicadores.evento("x_y", cargado("1.00", 1), "N", "2026", false, true, CORRELACION)
                 .orElseThrow();
-        var b = PublicadorDeIndicadores.evento("x_y", cargado("9.00", 4), "N", "2026", false, CORRELACION)
+        var b = PublicadorDeIndicadores.evento("x_y", cargado("9.00", 4), "N", "2026", false, true, CORRELACION)
                 .orElseThrow();
-        var otroPeriodo = PublicadorDeIndicadores.evento("x_y", cargado("9.00", 4), "N", "2025", false, CORRELACION)
+        var otroPeriodo = PublicadorDeIndicadores.evento(
+                        "x_y", cargado("9.00", 4), "N", "2025", false, true, CORRELACION)
                 .orElseThrow();
 
         assertThat(a.agregadoId()).isEqualTo(b.agregadoId()).isNotEqualTo(otroPeriodo.agregadoId());
@@ -65,7 +67,8 @@ class PublicadorDeIndicadoresTest {
     @Test
     @DisplayName("límite: sin datos no se emite nada — nunca un cero")
     void sinDatosNoEmite() {
-        assertThat(PublicadorDeIndicadores.evento("x_y", cargado("0.00", 0), "N", "2026-10-15", true, CORRELACION))
+        assertThat(PublicadorDeIndicadores.evento(
+                        "x_y", cargado("0.00", 0), "N", "2026-10-15", true, true, CORRELACION))
                 .isEmpty();
     }
 
@@ -85,21 +88,37 @@ class PublicadorDeIndicadoresTest {
     @Test
     @DisplayName("inválido: período fuera de AAAA[-MM[-DD]] o nombre vacío/largo se rechazan")
     void rechazos() {
-        assertThatThrownBy(() ->
-                        PublicadorDeIndicadores.evento("x_y", cargado("1.00", 1), "N", "2026/10", true, CORRELACION))
+        assertThatThrownBy(() -> PublicadorDeIndicadores.evento(
+                        "x_y", cargado("1.00", 1), "N", "2026/10", true, true, CORRELACION))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(
-                        () -> PublicadorDeIndicadores.evento("x_y", cargado("1.00", 1), "", "2026", true, CORRELACION))
+        assertThatThrownBy(() ->
+                        PublicadorDeIndicadores.evento("x_y", cargado("1.00", 1), "", "2026", true, true, CORRELACION))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> PublicadorDeIndicadores.evento(
-                        "x_y", cargado("1.00", 1), "n".repeat(81), "2026", true, CORRELACION))
+                        "x_y", cargado("1.00", 1), "n".repeat(81), "2026", true, true, CORRELACION))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> PublicadorDeIndicadores.evento(
+                        "x_y", cargado("1.00", 1), null, "2026", true, true, CORRELACION))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() ->
-                        PublicadorDeIndicadores.evento("x_y", cargado("1.00", 1), null, "2026", true, CORRELACION))
+                        PublicadorDeIndicadores.evento("x_y", cargado("1.00", 1), "N", null, true, true, CORRELACION))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(
-                        () -> PublicadorDeIndicadores.evento("x_y", cargado("1.00", 1), "N", null, true, CORRELACION))
-                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    @DisplayName("sin valor: se emite el motivo por otro tipo de evento, sin ningún número, con el mismo agregado")
+    void sinValorEmiteElMotivo() {
+        var e = PublicadorDeIndicadores.eventoSinValor("x_y", cargado("0.00", 0), "2026-10-15", CORRELACION);
+
+        assertThat(e.tipo()).isEqualTo("x_y.indicador_sin_valor");
+        assertThat(e.carga())
+                .containsOnly(
+                        entry("codigo", "SALDO_CARGADO"), entry("periodo", "2026-10-15"), entry("motivo", "SIN_DATOS"));
+        assertThat(e.agregadoId())
+                .isEqualTo(PublicadorDeIndicadores.evento(
+                                "x_y", cargado("1.00", 1), "N", "2026-10-15", false, true, CORRELACION)
+                        .orElseThrow()
+                        .agregadoId());
     }
 
     @Test
@@ -109,7 +128,13 @@ class PublicadorDeIndicadoresTest {
         JsonNode pacto = pacto();
         JsonNode ejemplo = pacto.path("ejemplo");
         var e = PublicadorDeIndicadores.evento(
-                        "nucleo_financiero", cargado("1500.00", 6), "Saldo cargado", "2026-09", false, CORRELACION)
+                        "nucleo_financiero",
+                        cargado("1500.00", 6),
+                        "Saldo cargado",
+                        "2026-09",
+                        false,
+                        true,
+                        CORRELACION)
                 .orElseThrow();
 
         pacto.path("campos").fieldNames().forEachRemaining(c -> assertThat(e.carga())

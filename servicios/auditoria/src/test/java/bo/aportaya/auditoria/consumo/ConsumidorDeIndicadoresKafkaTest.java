@@ -76,9 +76,33 @@ class ConsumidorDeIndicadoresKafkaTest {
         }
     }
 
+    @Test
+    @DisplayName("pacto del hueco: lee el ejemplo, y rechaza un motivo desconocido o un período mal formado")
+    void sinValor() throws IOException {
+        String ejemplo = pacto("servicios-auditoria-indicador-sin-valor.json")
+                .path("ejemplo")
+                .toString();
+
+        var e = ConsumidorDeIndicadoresKafka.leerSinValor(registro(ejemplo));
+
+        assertThat(e.codigo()).isEqualTo("SALDO_CARGADO");
+        assertThat(e.periodo()).isEqualTo("2026-10-15");
+        assertThat(e.motivo()).isEqualTo("SIN_DATOS");
+        assertThatThrownBy(() ->
+                        ConsumidorDeIndicadoresKafka.leerSinValor(registro(ejemplo.replace("SIN_DATOS", "PORQUE_SI"))))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> ConsumidorDeIndicadoresKafka.leerSinValor(
+                        registro(ejemplo.replace("2026-10-15", "15/10/2026"))))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
     private static JsonNode pacto() throws IOException {
+        return pacto("servicios-auditoria-indicador-calculado.json");
+    }
+
+    private static JsonNode pacto(String nombre) throws IOException {
         Path raiz = Path.of("").toAbsolutePath();
-        String archivo = "contratos/pactos/servicios-auditoria-indicador-calculado.json";
+        String archivo = "contratos/pactos/" + nombre;
         while (raiz != null && !Files.isRegularFile(raiz.resolve(archivo))) {
             raiz = raiz.getParent();
         }

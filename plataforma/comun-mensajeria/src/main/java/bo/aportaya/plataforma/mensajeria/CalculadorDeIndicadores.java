@@ -13,7 +13,21 @@ import org.jooq.DSLContext;
 public interface CalculadorDeIndicadores {
 
     /** Un indicador calculado con el nombre que vera el tablero (hasta 80 caracteres). */
-    record Calculado(Indicador indicador, String nombre) {}
+    record Calculado(Indicador indicador, String nombre, boolean reconstruible) {
+
+        /** Uno que no se corrige: una foto del momento, o una fuente que con los dias pierde detalle. */
+        public Calculado(Indicador indicador, String nombre) {
+            this(indicador, nombre, false);
+        }
+
+        /**
+         * Volver a calcular el periodo mañana da el valor VERDADERO de ese periodo, asi que si cambio hay que corregirlo
+         * (una recarga reversada despues del cierre). Ante la duda, no: una foto recalculada mas tarde no es una correccion.
+         */
+        public static Calculado reconstruible(Indicador indicador, String nombre) {
+            return new Calculado(indicador, nombre, true);
+        }
+    }
 
     /** Corre dentro de una transaccion con contexto de sistema. No publica: devuelve lo calculado. */
     List<Calculado> calcular(DSLContext dsl, PeriodoDeTablero periodo);

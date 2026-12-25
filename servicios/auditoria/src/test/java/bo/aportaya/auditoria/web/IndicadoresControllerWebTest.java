@@ -91,6 +91,7 @@ class IndicadoresControllerWebTest {
                 "RIESGO",
                 "Responsable de riesgos",
                 "v3",
+                false,
                 OffsetDateTime.of(2026, 2, 1, 6, 0, 0, 0, ZoneOffset.UTC));
     }
 
@@ -111,7 +112,8 @@ class IndicadoresControllerWebTest {
                         "GLOBAL",
                         Optional.empty(),
                         true,
-                        List.of(indicador("MORA_30", Optional.of(new BigDecimal("6.85")), false, true))));
+                        List.of(indicador("MORA_30", Optional.of(new BigDecimal("6.85")), false, true)),
+                        List.of()));
 
         pedir("2026-01", "GLOBAL")
                 .andExpect(status().isOk())
@@ -134,7 +136,8 @@ class IndicadoresControllerWebTest {
                         "POR_GRUPO",
                         Optional.empty(),
                         false,
-                        List.of(indicador("MORA_30", Optional.empty(), true, false))));
+                        List.of(indicador("MORA_30", Optional.empty(), true, false)),
+                        List.of()));
 
         pedir("2026-01", "POR_GRUPO")
                 .andExpect(status().isOk())
@@ -150,8 +153,8 @@ class IndicadoresControllerWebTest {
     @DisplayName("CU-98 · sin periodosDeSerie, la serie tiene el largo por omisión")
     void largoDeSeriePorOmision() throws Exception {
         when(cu98.ejecutar(any(), any(), any()))
-                .thenReturn(
-                        new CU98PublicarTablero.SalidaTablero("2026-01", "GLOBAL", Optional.empty(), false, List.of()));
+                .thenReturn(new CU98PublicarTablero.SalidaTablero(
+                        "2026-01", "GLOBAL", Optional.empty(), false, List.of(), List.of()));
 
         pedir("2026-01", "GLOBAL").andExpect(status().isOk());
 
@@ -176,8 +179,8 @@ class IndicadoresControllerWebTest {
         // esta prueba falla y hay que decidir a proposito quien rechaza, en vez de
         // descubrirlo cuando un valor invalido llegue a una consulta.
         when(cu98.ejecutar(any(), any(), any()))
-                .thenReturn(
-                        new CU98PublicarTablero.SalidaTablero("2026-01", "GLOBAL", Optional.empty(), false, List.of()));
+                .thenReturn(new CU98PublicarTablero.SalidaTablero(
+                        "2026-01", "GLOBAL", Optional.empty(), false, List.of(), List.of()));
 
         pedir("2026-01", dimension).andExpect(status().isOk());
 
@@ -201,8 +204,8 @@ class IndicadoresControllerWebTest {
     @SuppressWarnings("unchecked")
     private java.util.Set<String> familiasPedidasCon(String rol, String permiso) throws Exception {
         when(cu98.ejecutar(any(), any(), any()))
-                .thenReturn(
-                        new CU98PublicarTablero.SalidaTablero("2026-09", "GLOBAL", Optional.empty(), false, List.of()));
+                .thenReturn(new CU98PublicarTablero.SalidaTablero(
+                        "2026-09", "GLOBAL", Optional.empty(), false, List.of(), List.of()));
         mvc.perform(get("/indicadores")
                         .param("periodo", "2026-09")
                         .param("dimension", "GLOBAL")

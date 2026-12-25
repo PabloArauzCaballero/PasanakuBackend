@@ -46,6 +46,8 @@ public class IndicadoresFinancieros implements CalculadorDeIndicadores {
 
     private static Calculado dinero(String codigo, String nombre, Total total) {
         var definicion = new Definicion(codigo, Unidad.DINERO, 0, false);
-        return new Calculado(Indicador.publicar(definicion, Medicion.de(total.total(), total.casos()), null), nombre);
+        // El mayor solo agrega: recalcular el dia da su valor verdadero, tambien si despues se reverso una operacion.
+        return Calculado.reconstruible(
+                Indicador.publicar(definicion, Medicion.de(total.total(), total.casos()), null), nombre);
     }
 }

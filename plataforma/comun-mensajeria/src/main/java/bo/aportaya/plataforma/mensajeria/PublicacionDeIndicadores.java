@@ -91,6 +91,7 @@ public class PublicacionDeIndicadores {
                             c.nombre(),
                             periodo.codigo(),
                             false,
+                            c.reconstruible(),
                             UUID.fromString(ctx.traza().id()))) {
                         n++;
                     }

@@ -172,4 +172,20 @@ describe('recursoTablero · una consulta a GET /indicadores con el período eleg
     req.flush(salida())
     http.verify()
   })
+
+  describe('monedas, motivos y correcciones (ADR-098)', () => {
+    const base = { nombre: 'Saldo cargado', familia: 'FINANZAS', duenoFamilia: 'Tesorería', definicionVersion: 'v2', suprimidoPorPrivacidad: false, calculadoEn: '2026-12-01T06:00:00Z' } as const
+    const salida = (extra: object) => ({ periodo: '2026-11', dimension: 'GLOBAL', provisorio: false, indicadores: [], ...extra }) as unknown as SalidaTablero
+    const esperado = [{ codigo: 'SALDO_CARGADO', nombre: 'Saldo cargado', grupo: 'Dinero entrante' }]
+
+    it('correcto: un importe en dos monedas son dos tarjetas, sin sumar', () => {
+      const t = tarjetas(salida({ indicadores: [{ ...base, codigo: 'SALDO_CARGADO', unidad: 'BOB', valor: '10.0000' }, { ...base, codigo: 'SALDO_CARGADO', unidad: 'USD', valor: '3.0000', corregido: true }] }), esperado)
+      expect(t.map((k) => [k.moneda, k.valor, k.corregido])).toEqual([['BOB', '10.00', undefined], ['USD', '3.00', true]])
+    })
+
+    it('límite: sin valor lleva el motivo del servicio; si no lo dijo, queda sin motivo', () => {
+      expect(tarjetas(salida({ sinValor: [{ codigo: 'SALDO_CARGADO', motivo: 'SIN_HISTORIA', calculadoEn: base.calculadoEn }] }), esperado)[0]).toMatchObject({ estado: 'sinDatos', motivo: 'SIN_HISTORIA' })
+      expect(tarjetas(salida({}), esperado)[0]?.motivo).toBeUndefined()
+    })
+  })
 })

@@ -64,7 +64,10 @@ abstract class BaseDeAuditoria {
         // clave foranea, y con razon — un reporte lo saca alguien.
         fixtura.usuarioConId(OPERADOR);
         reportes = new FixturaDeReportes(dslFixtura);
-        tableroCU = new CU98PublicarTablero(new Datos(dsl), new IndicadorRepositorio());
+        tableroCU = new CU98PublicarTablero(
+                new Datos(dsl),
+                new IndicadorRepositorio(),
+                new bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio());
         derechosCU = new CU07EjercerDerechos(
                 new Datos(dsl),
                 new SolicitudDatosRepositorio(),

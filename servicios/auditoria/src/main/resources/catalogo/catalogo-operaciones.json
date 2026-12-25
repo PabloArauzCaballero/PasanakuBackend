@@ -6524,7 +6524,14 @@
           "tipo": "array",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo indicadores de la operación"
+          "descripcion": "Un importe trae una entrada por moneda, con el mismo `codigo` y distinta `unidad`. No se suman."
+        },
+        {
+          "nombre": "sinValor",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Los indicadores que no tienen valor en el periodo y se sabe por que. Uno que no esta aca ni en `indicadores` todavia no fue informado por su dueño."
         }
       ]
     },
@@ -6540,6 +6547,9 @@
       "dimension": "GLOBAL",
       "dimensionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "indicadores": [
+        {}
+      ],
+      "sinValor": [
         {}
       ]
     },

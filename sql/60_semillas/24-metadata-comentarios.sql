@@ -2804,7 +2804,11 @@ COMMENT ON TABLE auditoria.indicador_kpi IS '[NEGOCIO] Los indicadores de negoci
 
 `provisorio` acompaña al número y **no se deduce al consultarlo**. Un indicador calculado sobre un período cuyos cierres todavía no cuadraron es una opinión, y quien lo calculó es el único que sabe si cuadraron. Deducirlo al publicar obligaría a auditoría a mirar el esquema de `nucleo-financiero`, que no puede: por eso el dato viaja con la fila.
 
-`casos` es el tamaño de la muestra con la que se calculó. Sin él no se puede aplicar el mínimo de privacidad y el valor se publicaría identificando a las personas que lo componen: un promedio de tres personas identifica a las tres. [SISTEMA] Esquema `auditoria`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `auditoria`.';
+`casos` es el tamaño de la muestra con la que se calculó. Sin él no se puede aplicar el mínimo de privacidad y el valor se publicaría identificando a las personas que lo componen: un promedio de tres personas identifica a las tres.
+
+`unidad` es la moneda cuando el indicador es un importe, y forma parte de la unicidad: un mismo indicador tiene una fila por moneda en el mismo período. No se suman.
+
+`cantidad_correcciones` cuenta cuántas veces el servicio dueño recalculó ese período y dio otra cosa; 0 es el primer valor. Se muestra la corrección más alta y las anteriores quedan guardadas, porque alguien ya pudo tomar una decisión con ellas. [SISTEMA] Esquema `auditoria`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `auditoria`.';
 COMMENT ON COLUMN auditoria.indicador_kpi.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN auditoria.indicador_kpi.definicion_indicador_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `definicion_indicador`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `definicion_indicador`, con índice B-tree.';
 COMMENT ON COLUMN auditoria.indicador_kpi.codigo IS '[NEGOCIO] Código mnemotécnico o identificador legible para operadores y personas usuarias. [SISTEMA] varchar(40), obligatoria (NOT NULL), restricción UNIQUE.';
@@ -2818,7 +2822,14 @@ COMMENT ON COLUMN auditoria.indicador_kpi.meta IS '[NEGOCIO] Atributo que repres
 COMMENT ON COLUMN auditoria.indicador_kpi.variacion_periodo_anterior IS '[NEGOCIO] Atributo que representa variacion periodo anterior en el modelo de `indicador_kpi`. [SISTEMA] decimal(8,4), opcional.';
 COMMENT ON COLUMN auditoria.indicador_kpi.provisorio IS '[NEGOCIO] Atributo que representa provisorio en el modelo de `indicador_kpi`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN auditoria.indicador_kpi.casos IS '[NEGOCIO] Atributo que representa casos en el modelo de `indicador_kpi`. [SISTEMA] integer, opcional.';
+COMMENT ON COLUMN auditoria.indicador_kpi.cantidad_correcciones IS '[NEGOCIO] Atributo que representa cantidad correcciones en el modelo de `indicador_kpi`. [SISTEMA] smallint, obligatoria (NOT NULL).';
 COMMENT ON COLUMN auditoria.indicador_kpi.calculado_en IS '[NEGOCIO] Marca temporal o fecha de calculado en `indicador_kpi`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE auditoria.indicador_sin_valor IS '[NEGOCIO] Los períodos en que un indicador no tiene valor, con el motivo: no hubo datos, la muestra no alcanza, falta la fuente o esa foto ya no se puede reconstruir.. Que un hueco en el tablero se explique. Mostrar cero diría que se midió y dio nada; no mostrar nada parece una falla de la pantalla. [SISTEMA] Esquema `auditoria`, servicio dueño `auditoria`.';
+COMMENT ON COLUMN auditoria.indicador_sin_valor.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN auditoria.indicador_sin_valor.codigo IS '[NEGOCIO] Código mnemotécnico o identificador legible para operadores y personas usuarias. [SISTEMA] varchar(40), obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN auditoria.indicador_sin_valor.periodo IS '[NEGOCIO] Atributo que representa periodo en el modelo de `indicador_sin_valor`. [SISTEMA] varchar(10), obligatoria (NOT NULL).';
+COMMENT ON COLUMN auditoria.indicador_sin_valor.motivo IS '[NEGOCIO] Justificación declarada o causal que originó la creación, rechazo o transición del registro. [SISTEMA] varchar(25), obligatoria (NOT NULL).';
+COMMENT ON COLUMN auditoria.indicador_sin_valor.calculado_en IS '[NEGOCIO] Marca temporal o fecha de calculado en `indicador_sin_valor`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON TABLE catalogo.umbral_operativo IS '[NEGOCIO] Cuánto puede mover un usuario según su nivel de KYC.. Implementa el principio de **KYC escalonado**, que es lo que permite tener a la vez baja fricción y cumplimiento:
 
 - Sin verificación: puede participar en grupos chicos.

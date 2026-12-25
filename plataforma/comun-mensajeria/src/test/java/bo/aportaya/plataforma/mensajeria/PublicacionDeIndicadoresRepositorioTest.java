@@ -95,6 +95,13 @@ class PublicacionDeIndicadoresRepositorioTest extends BaseDePruebaMensajeria {
         assertThat(publicacion(new Anotador(""), "2026-10-16", 0, 0).publicar(PeriodoDeTablero.de("2026-09-30")))
                 .isEqualTo(1);
         assertThat(emitidos("2026-09-30")).isEqualTo(1);
+        var motivos = dsl.fetch(
+                        """
+                        SELECT payload->>'motivo' FROM nucleo_financiero.evento_dominio
+                         WHERE tipo = 'nucleo_financiero.indicador_sin_valor' AND payload->>'periodo' = '2026-09-30'
+                        """)
+                .getValues(0, String.class);
+        assertThat(motivos).contains("SIN_DATOS");
     }
 
     @Test
