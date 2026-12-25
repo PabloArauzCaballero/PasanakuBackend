@@ -12,7 +12,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -30,7 +30,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -45,10 +44,9 @@ class CU181PermitirAvisosComercialesTest {
 
     @BeforeAll
     static void armar() {
-        var c = BaseDePrueba.contenedor();
-        var fuente = new DriverManagerDataSource(c.getJdbcUrl(), c.getUsername(), c.getPassword());
+        var fuente = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        fixtura = DSL.using(fuente, SQLDialect.POSTGRES);
+        fixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
         avisos = new CU181PermitirAvisosComerciales(
                 new Datos(dsl), new PermisoDeAvisosRepositorio(), new Outbox("identidad"), Reloj.delSistema());
@@ -66,10 +64,7 @@ class CU181PermitirAvisosComercialesTest {
     }
 
     private static <T> T comoServicio(Supplier<T> paso) {
-        return transaccion.execute(e -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
-            return paso.get();
-        });
+        return transaccion.execute(e -> paso.get());
     }
 
     private boolean permitir() {

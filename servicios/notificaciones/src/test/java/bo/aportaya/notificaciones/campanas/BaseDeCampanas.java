@@ -19,10 +19,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
-import java.sql.Connection;
-import java.sql.SQLException;
-import java.sql.Statement;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -42,8 +39,6 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DelegatingDataSource;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 
 /**
@@ -116,21 +111,8 @@ abstract class BaseDeCampanas {
 
     @BeforeEach
     void armar() {
-        var c = BaseDePrueba.contenedor();
-        fixtura = DSL.using(
-                new DriverManagerDataSource(c.getJdbcUrl(), c.getUsername(), c.getPassword()), SQLDialect.POSTGRES);
-        DataSource servicio =
-                new DelegatingDataSource(
-                        new DriverManagerDataSource(c.getJdbcUrl(), c.getUsername(), c.getPassword())) {
-                    @Override
-                    public Connection getConnection() throws SQLException {
-                        Connection conexion = super.getConnection();
-                        try (Statement s = conexion.createStatement()) {
-                            s.execute("SET ROLE svc_notificaciones");
-                        }
-                        return conexion;
-                    }
-                };
+        fixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
+        DataSource servicio = ComoElServicio.conRol("svc_notificaciones");
         transacciones = new DataSourceTransactionManager(servicio);
         datos = new Datos(DSL.using(new TransactionAwareDataSourceProxy(servicio), SQLDialect.POSTGRES));
         fixtura.execute("TRUNCATE notificaciones.destinatario_campana, notificaciones.campana_push,"

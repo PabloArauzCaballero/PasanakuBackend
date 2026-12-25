@@ -12,6 +12,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.Duration;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -55,7 +56,7 @@ class CU25ApelacionTest extends BaseDeGarantia {
                         "Vencido y sin pago",
                         null,
                         null),
-                gestor));
+                ComoElServicio.operador(gestor)));
         RELOJ.desplazar(Duration.ZERO);
         return new Caso(usuario, expediente.expedienteId(), contextoDe(usuario), gestor);
     }
@@ -66,7 +67,7 @@ class CU25ApelacionTest extends BaseDeGarantia {
                 new EntradaDescargo(c.expedienteId(), "Pague por otro medio", "[]"), c.suyo()));
         transaccion.execute(t -> expedienteCU.resolverDescargo(
                 new EntradaResolucion(c.expedienteId(), false, "El comprobante no coincide"),
-                c.quienResolvioElDescargo()));
+                ComoElServicio.operador(c.quienResolvioElDescargo())));
         return c;
     }
 
@@ -87,7 +88,8 @@ class CU25ApelacionTest extends BaseDeGarantia {
         ContextoSesion otra = contextoDe(fixtura.usuario());
 
         var salida = transaccion.execute(t -> apelacionCU.resolver(
-                new EntradaResolucionDeApelacion(c.expedienteId(), false, "Sin prueba nueva"), otra));
+                new EntradaResolucionDeApelacion(c.expedienteId(), false, "Sin prueba nueva"),
+                ComoElServicio.operador(otra)));
 
         assertThat(salida.estado()).isEqualTo("RECHAZADA");
         assertThat(contar(
@@ -116,7 +118,7 @@ class CU25ApelacionTest extends BaseDeGarantia {
         seRechaza(
                 () -> transaccion.execute(t -> apelacionCU.resolver(
                         new EntradaResolucionDeApelacion(c.expedienteId(), true, "Me doy la razon"),
-                        c.quienResolvioElDescargo())),
+                        ComoElServicio.operador(c.quienResolvioElDescargo()))),
                 "otra persona");
         assertThat(contar(
                         """
@@ -154,7 +156,8 @@ class CU25ApelacionTest extends BaseDeGarantia {
 
         seRechaza(
                 () -> transaccion.execute(t -> apelacionCU.resolver(
-                        new EntradaResolucionDeApelacion(c.expedienteId(), true, "Me absuelvo"), c.suyo())),
+                        new EntradaResolucionDeApelacion(c.expedienteId(), true, "Me absuelvo"),
+                        ComoElServicio.operador(c.suyo()))),
                 "no puede ser el imputado");
     }
 
@@ -187,7 +190,7 @@ class CU25ApelacionTest extends BaseDeGarantia {
                 new EntradaDescargo(aceptado.expedienteId(), "Pague", "[]"), aceptado.suyo()));
         transaccion.execute(t -> expedienteCU.resolverDescargo(
                 new EntradaResolucion(aceptado.expedienteId(), true, "Verificado"),
-                aceptado.quienResolvioElDescargo()));
+                ComoElServicio.operador(aceptado.quienResolvioElDescargo())));
         seRechaza(
                 () -> transaccion.execute(t ->
                         apelacionCU.apelar(new EntradaApelacion(aceptado.expedienteId(), "Apelo"), aceptado.suyo())),
@@ -218,12 +221,12 @@ class CU25ApelacionTest extends BaseDeGarantia {
         assertThat(segunda.esNueva()).isFalse();
 
         ContextoSesion otra = contextoDe(fixtura.usuario());
-        transaccion.execute(
-                t -> apelacionCU.resolver(new EntradaResolucionDeApelacion(c.expedienteId(), false, "No"), otra));
+        transaccion.execute(t -> apelacionCU.resolver(
+                new EntradaResolucionDeApelacion(c.expedienteId(), false, "No"), ComoElServicio.operador(otra)));
         seRechaza(
                 () -> transaccion.execute(t -> apelacionCU.resolver(
                         new EntradaResolucionDeApelacion(c.expedienteId(), true, "Ahora si"),
-                        contextoDe(fixtura.usuario()))),
+                        ComoElServicio.operador(contextoDe(fixtura.usuario())))),
                 "ya fue resuelta");
     }
 
@@ -233,7 +236,8 @@ class CU25ApelacionTest extends BaseDeGarantia {
         Caso c = conDescargoRechazado();
         seRechaza(
                 () -> transaccion.execute(t -> apelacionCU.resolver(
-                        new EntradaResolucionDeApelacion(c.expedienteId(), true, "x"), contextoDe(fixtura.usuario()))),
+                        new EntradaResolucionDeApelacion(c.expedienteId(), true, "x"),
+                        ComoElServicio.operador(contextoDe(fixtura.usuario())))),
                 "no tiene apelacion");
     }
 }

@@ -90,7 +90,8 @@ class CU32RechazosTest extends BaseDeTarifas {
         // solo se arregla anulando una ante el servicio de impuestos.
         Caso c = caso();
         UUID facturaId = facturacion.factura(c.devengoId(), c.usuario(), c.datos(), "30.00", "VALIDADA", null);
-        String cuf = dsl.fetchOne("SELECT cuf FROM tarifas.factura_electronica WHERE id = ?", facturaId)
+        String cuf = dslFixtura
+                .fetchOne("SELECT cuf FROM tarifas.factura_electronica WHERE id = ?", facturaId)
                 .get("cuf", String.class);
 
         assertThat(rechazaLaBase(

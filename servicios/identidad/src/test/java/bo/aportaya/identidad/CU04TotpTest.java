@@ -214,6 +214,6 @@ class CU04TotpTest extends BaseDeCU04 {
     }
 
     private static String telefonoUnico() {
-        return "+5917%07d".formatted(Math.floorMod(UUID.randomUUID().getMostSignificantBits(), 10_000_000L));
+        return TelefonosDePrueba.unico();
     }
 }

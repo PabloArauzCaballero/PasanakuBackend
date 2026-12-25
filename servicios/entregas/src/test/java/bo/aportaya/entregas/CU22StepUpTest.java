@@ -25,7 +25,7 @@ class CU22StepUpTest extends BaseDeStepUp {
                 f.entregaId(), emisor.correcta(riesgos.usuarioId(), autorizar(f.entregaId())), riesgos));
 
         assertThat(salida.estado()).isEqualTo("AUTORIZADA");
-        assertThat(dsl.fetchValue(
+        assertThat(dslFixtura.fetchValue(
                         "SELECT acto FROM entregas.evidencia_step_up_entrega WHERE entrega_id = ?", f.entregaId()))
                 .isEqualTo("AUTORIZAR_ENTREGA");
         assertThat(consumos(f.entregaId())).isEqualTo(1);

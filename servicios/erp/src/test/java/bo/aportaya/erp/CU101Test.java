@@ -38,7 +38,8 @@ class CU101Test extends BaseDeErp {
     }
 
     private UUID periodo(int mes) {
-        return dsl.fetchOne(
+        return dslFixtura
+                .fetchOne(
                         "SELECT id FROM erp.periodo_contable WHERE ejercicio_fiscal_id = ? AND mes = ?",
                         ejercicioId,
                         (short) mes)
@@ -87,7 +88,8 @@ class CU101Test extends BaseDeErp {
         var presupuesto = transaccion.execute(t -> presupuestoCU.crear(entrada("50000.00"), ctx));
         transaccion.execute(t -> presupuestoCU.aprobar(presupuesto.presupuestoId(), ctx));
         UUID proveedor = fixtura.tercero("PROVEEDOR", "NIT-" + anio);
-        LocalDate enEnero = dsl.fetchOne("SELECT fecha_inicio FROM erp.periodo_contable WHERE id = ?", periodo(1))
+        LocalDate enEnero = dslFixtura
+                .fetchOne("SELECT fecha_inicio FROM erp.periodo_contable WHERE id = ?", periodo(1))
                 .get(0, LocalDate.class);
 
         transaccion.execute(t -> facturaCU.registrar(
@@ -116,7 +118,7 @@ class CU101Test extends BaseDeErp {
             "Dado un presupuesto en estado CERRADO · Cuando se intenta agregar una partida nueva · Entonces el sistema devuelve PARTIDA_SOBRE_PRESUPUESTO_CERRADO")
     void criterio3() {
         var presupuesto = transaccion.execute(t -> presupuestoCU.crear(entrada("50000.00"), ctx));
-        dsl.execute("UPDATE erp.presupuesto SET estado = 'CERRADO' WHERE id = ?", presupuesto.presupuestoId());
+        dslFixtura.execute("UPDATE erp.presupuesto SET estado = 'CERRADO' WHERE id = ?", presupuesto.presupuestoId());
 
         // Agregar despues del cierre cambiaria la base contra la que ya se midio la
         // ejecucion: el area cuyo desvio se discutio la semana pasada tendria otro numero.
@@ -196,7 +198,8 @@ class CU101Test extends BaseDeErp {
         // El total del presupuesto es la suma de sus partidas, al centavo: si no
         // cuadrara, el numero que se lleva al directorio no seria el que se ejecuta.
         assertThat(salida.total()).isEqualByComparingTo("30000.00");
-        var suma = dsl.fetchOne(
+        var suma = dslFixtura
+                .fetchOne(
                         "SELECT COALESCE(SUM(monto_presupuestado), 0) FROM erp.partida_presupuestaria WHERE presupuesto_id = ?",
                         salida.presupuestoId())
                 .get(0, BigDecimal.class);
