@@ -56,6 +56,9 @@ class _AppAportaYaState extends ConsumerState<AppAportaYa>
   @override
   void initState() {
     super.initState();
+    // En la web, la apertura borra el enlace de entrada: se guarda antes, si se entiende.
+    final entrada = WidgetsBinding.instance.platformDispatcher.defaultRouteName;
+    if (entrada != '/') _enlacePendiente = Uri.tryParse(entrada)?.toString();
     _sesion = ref.read(sesionProvider);
     final ahora = ref.read(relojDeSesionProvider);
     final bloqueo = ref.read(bloqueoProvider);
@@ -113,15 +116,8 @@ class _AppAportaYaState extends ConsumerState<AppAportaYa>
     ref.read(registroDeErroresProvider)?.seguir(() => _enrutador); // CU-189
   }
 
-  /// Un enlace `aportaya://` (o cualquier ruta) que el SO entrega con la app abierta, por
-  /// `flutter/navigation` → `pushRouteInformation`.
-  ///
-  /// Mientras se hidrata la sesión no hay enrutador: lo que se ve es la apertura de marca,
-  /// un `MaterialApp` sin rutas que intentaba abrir el enlace como ruta con nombre, fallaba
-  /// («Could not find a generator for route») y el enlace se perdía. Ahora se guarda y es la
-  /// ubicación inicial del enrutador. Con enrutador, se le entrega con `go`, que es lo mismo
-  /// que hace go_router con un enlace del SO, sin depender de que su `Router` ya esté
-  /// escuchando (docs/trabajo/2026-12-05-deep-link-intermitente).
+  /// Un enlace que el SO entrega con la app abierta. Sin enrutador todavía, se guarda; con
+  /// enrutador va con `go`, sin depender de que su `Router` ya escuche (2026-12-05).
   @override
   Future<bool> didPushRouteInformation(RouteInformation routeInformation) {
     final enrutador = _enrutador;
@@ -170,6 +166,10 @@ class _AppAportaYaState extends ConsumerState<AppAportaYa>
     super.dispose();
   }
 
+  static Route<void> _apertura() => MaterialPageRoute<void>(
+    builder: (_) => Scaffold(body: AperturaDeMarca(alTerminar: () {})),
+  );
+
   @override
   Widget build(BuildContext context) {
     final enrutador = _enrutador;
@@ -183,7 +183,9 @@ class _AppAportaYaState extends ConsumerState<AppAportaYa>
           supportedLocales: idiomasDeLaApp,
           localizationsDelegates: delegadosDeIdioma,
           theme: temaDesde(Tokens.claro, Brightness.light),
-          home: Scaffold(body: AperturaDeMarca(alTerminar: () {})),
+          // Para cualquier ruta: con `home`, un enlace de entrada iría a parar al registro.
+          onGenerateRoute: (_) => _apertura(),
+          onGenerateInitialRoutes: (_) => [_apertura()],
         ),
       );
     }
