@@ -92,6 +92,23 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · E3 (CU-139, CU-167): donde se retira la compra y quien confirmo la entrega. NULL en las de antes: no habia
+    # sucursales, y ninguna se confirmo con codigo.
+    ("compra_a_aliado", "sucursal_socio_id"),
+    ("compra_a_aliado", "entregada_en"),
+    ("compra_a_aliado", "entregada_por"),
+    # 2026-12-25 · E3 (CU-139): la cancelacion pedida y los reintentos de una compra a medias. NULL en las de antes: ninguna
+    # tenia una cancelacion en curso ni intentos contados.
+    ("compra_a_aliado", "cancelacion_pedida_en"),
+    ("compra_a_aliado", "intentos_de_cierre"),
+    ("compra_a_aliado", "proximo_intento_en"),
+    # 2026-12-25 · R-BIL-39 (ADR-094): de que inversion es un rescate, para que salga de su propio capital. NULL en todo lo que
+    # no es un rescate y en los rescates de antes.
+    ("transaccion_billetera", "orden_inversion_id"),
+    # 2026-12-25 · quien pidio la cotizacion y que pidio (R-TAR-23): la misma clave solo devuelve la cotizacion a la misma
+    # cuenta y por el mismo pedido. NULL en las de antes, que vencen a los 15 minutos y ya no se devuelven a nadie.
+    ("cotizacion_comision", "cotizada_por"),
+    ("cotizacion_comision", "huella_pedido"),
     # 2026-12-12 · L10 (cuatro ojos visibles): quien rechaza una version de parametro, cuando y por que. NULL en las
     # filas de antes: no existia flujo de rechazo, ninguna quedo RECHAZADA.
     ("version_parametro", "rechazado_por"),
@@ -195,6 +212,11 @@ COLUMNAS_AGREGADAS = {
     ("socio_comercial", "domicilio_legal"),
     ("socio_comercial", "representante_legal_id"),
     ("representante_socio_comercial", "rol"),
+    # 2026-12-25 · E7 (CU-143/145): version de la fila (NULL = 0) contra la edicion simultanea, y el alcance por
+    # sucursal del usuario (NULL = TODAS, lo que tenian los de antes).
+    ("representante_socio_comercial", "alcance_sucursales"),
+    ("representante_socio_comercial", "version"),
+    ("expediente_kyb_socio", "version"),
     ("cuenta_billetera", "socio_comercial_id"),
     ("retencion_saldo", "socio_comercial_id"),
     ("instrumento_fondeo", "socio_comercial_id"),

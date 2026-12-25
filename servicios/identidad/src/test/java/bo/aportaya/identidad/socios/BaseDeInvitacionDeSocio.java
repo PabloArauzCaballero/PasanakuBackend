@@ -1,10 +1,8 @@
 package bo.aportaya.identidad.socios;
 
+import bo.aportaya.identidad.PiezasDeOperador;
 import bo.aportaya.identidad.aplicacion.BitacoraDeCuenta;
-import bo.aportaya.identidad.aplicacion.EmisorDeInvitaciones;
 import bo.aportaya.identidad.aplicacion.InvitacionesDeCuenta;
-import bo.aportaya.identidad.dominio.AlcanceDeCuenta;
-import bo.aportaya.identidad.dominio.puertos.CorreoDeCuenta;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.Argon2Hasheador;
 import bo.aportaya.identidad.infraestructura.CredencialRepositorio;
@@ -17,7 +15,9 @@ import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.identidad.infraestructura.VerificadorTotp;
 import bo.aportaya.identidad.socios.aplicacion.AceptacionDeSocio;
 import bo.aportaya.identidad.socios.aplicacion.InvitacionesDeSocio;
+import bo.aportaya.identidad.socios.aplicacion.PersonasDeSocio;
 import bo.aportaya.identidad.socios.infraestructura.BitacoraDeSocio;
+import bo.aportaya.identidad.socios.infraestructura.PersonasDeSocioRepositorio;
 import bo.aportaya.identidad.socios.infraestructura.TokensDeInvitacionDeSocio;
 import bo.aportaya.identidad.socios.infraestructura.UrlDelPortalDeSocios;
 import bo.aportaya.plataforma.datos.Datos;
@@ -26,20 +26,17 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
-import java.time.Duration;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import java.time.LocalDate;
 import java.util.UUID;
 import javax.sql.DataSource;
+import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.core.env.StandardEnvironment;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -57,47 +54,22 @@ abstract class BaseDeInvitacionDeSocio extends LecturasDeSocio {
     private static final String LLAVE = "llave-sintetica-de-integracion-32-caracteres";
     private static final String SECRETO = "s".repeat(40);
 
-    /** El doble del correo: guarda lo que se habria enviado (seguro entre hilos para la prueba concurrente). */
-    static final class CorreoEnMemoria implements CorreoDeCuenta {
-        final List<String> enlaces = Collections.synchronizedList(new ArrayList<>());
-        final List<String> destinos = Collections.synchronizedList(new ArrayList<>());
-        /** R0-H4 · por que canal salio cada correo: «SOCIO» (portal de socios) u «OPERADOR:<alcance>» (backoffice). */
-        final List<String> canales = Collections.synchronizedList(new ArrayList<>());
-
-        @Override
-        public void enviarInvitacion(String destino, String enlace, AlcanceDeCuenta alcance, Duration vigencia) {
-            destinos.add(destino);
-            enlaces.add(enlace);
-            canales.add("OPERADOR:" + alcance);
-        }
-
-        @Override
-        public void enviarInvitacionDeSocio(String destino, String enlace, Duration vigencia) {
-            destinos.add(destino);
-            enlaces.add(enlace);
-            canales.add("SOCIO");
-        }
-
-        String ultimoToken() {
-            String enlace = enlaces.get(enlaces.size() - 1);
-            return enlace.substring(enlace.indexOf("#token=") + "#token=".length());
-        }
-    }
-
+    private static DSLContext delServicio;
     protected static TransactionTemplate transaccion;
     protected static Argon2Hasheador hasheador;
 
     protected CorreoEnMemoria correo;
     protected InvitacionesDeSocio socios;
+    protected PersonasDeSocio personas;
     protected InvitacionesDeCuenta aceptacion;
     protected UUID servicio;
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
-        dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
+        // El codigo bajo prueba entra con el rol real del servicio; la fixtura y las lecturas, como duena de la base.
+        DataSource fuente = ComoElServicio.conRol("svc_identidad");
+        delServicio = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
+        dsl = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         hasheador = new Argon2Hasheador("pimienta-de-prueba");
         dsl.execute(
@@ -120,7 +92,7 @@ abstract class BaseDeInvitacionDeSocio extends LecturasDeSocio {
 
     @BeforeEach
     void armarPiezas() {
-        Datos datos = new Datos(dsl);
+        Datos datos = new Datos(delServicio);
         var secreto = new SecretoDeInvitacion(SECRETO);
         var tokens = new TokensDeCuentaRepositorio(secreto);
         var tokensDeSocio = new TokensDeInvitacionDeSocio(secreto);
@@ -130,14 +102,15 @@ abstract class BaseDeInvitacionDeSocio extends LecturasDeSocio {
                 new VerificadorTotp(datos, factores, llaves, Reloj.delSistema(), transaccion.getTransactionManager());
         var bitacora = new BitacoraDeCuenta(new Outbox("identidad"));
         correo = new CorreoEnMemoria();
-        var emisor = new EmisorDeInvitaciones(
-                tokens, correo, bitacora, Reloj.delSistema(), "https://backoffice.ejemplo.invalid");
+        var emisor = PiezasDeOperador.emisor(tokens, correo, datos, transaccion.getTransactionManager());
+        personas = new PersonasDeSocio(datos, new PersonasDeSocioRepositorio(), Reloj.delSistema());
         socios = new InvitacionesDeSocio(
                 datos,
                 tokensDeSocio,
                 new AccesosRepositorio(),
                 emisor,
                 new UrlDelPortalDeSocios(new StandardEnvironment(), PORTAL),
+                personas,
                 Reloj.delSistema());
         aceptacion = new InvitacionesDeCuenta(
                 datos,
@@ -153,7 +126,8 @@ abstract class BaseDeInvitacionDeSocio extends LecturasDeSocio {
                 Reloj.delSistema(),
                 10,
                 5,
-                new AceptacionDeSocio(tokensDeSocio, new BitacoraDeSocio()));
+                new AceptacionDeSocio(tokensDeSocio, new BitacoraDeSocio()),
+                PiezasDeOperador.respaldos());
         servicio = usuario(null);
     }
 
@@ -191,49 +165,6 @@ abstract class BaseDeInvitacionDeSocio extends LecturasDeSocio {
         return "socio-" + UUID.randomUUID().toString().substring(0, 12) + "@ejemplo.invalid";
     }
 
-    protected static void personalInterno(UUID usuario) {
-        dsl.execute(
-                """
-                INSERT INTO identidad.usuario_interno (id, usuario_id, departamento, cargo, debe_cambiar_contrasena)
-                VALUES (gen_random_uuid(), ?, 'Sistemas', 'Analista', true)
-                """,
-                usuario);
-    }
-
-    protected static void totpConfirmado(UUID usuario) {
-        dsl.execute(
-                """
-                INSERT INTO identidad.factor_mfa
-                    (id, usuario_id, tipo, secreto_cifrado, version_llave, activo, es_principal, confirmado_en)
-                VALUES (gen_random_uuid(), ?, 'TOTP', 'cifrado', 1, true, true, now())
-                """,
-                usuario);
-    }
-
-    protected static UUID sesionAbierta(UUID usuario) {
-        UUID dispositivo = UUID.randomUUID();
-        dsl.execute(
-                """
-                INSERT INTO identidad.dispositivo
-                    (id, usuario_id, huella, plataforma, modelo, version_app, es_confiable, ultimo_uso_en)
-                VALUES (?, ?, ?, 'ANDROID', 'prueba', '1.0', true, now())
-                """,
-                dispositivo,
-                usuario,
-                "huella-" + UUID.randomUUID());
-        UUID id = UUID.randomUUID();
-        dsl.execute(
-                """
-                INSERT INTO identidad.sesion
-                    (id, usuario_id, dispositivo_id, iniciada_en, ultima_actividad_en, expira_en, ip_origen)
-                VALUES (?, ?, ?, now(), now(), now() + interval '12 hours', '127.0.0.1'::inet)
-                """,
-                id,
-                usuario,
-                dispositivo);
-        return id;
-    }
-
     // ---- acciones
 
     protected ContextoSesion comoServicio() {
@@ -241,10 +172,16 @@ abstract class BaseDeInvitacionDeSocio extends LecturasDeSocio {
                 servicio, "SERVICIO_PUBLICIDAD", new Traza(UUID.randomUUID().toString()));
     }
 
-    protected InvitacionesDeSocio.Resultado invitar(UUID clave, String correoDeLaPersona) {
+    protected InvitacionesDeSocio.Invitado invitar(UUID clave, String correoDeLaPersona) {
+        return invitar(clave, correoDeLaPersona, null, null);
+    }
+
+    protected InvitacionesDeSocio.Invitado invitar(
+            UUID clave, String correoDeLaPersona, String telefono, LocalDate nacimiento) {
         return transaccion.execute(e -> socios.invitar(
                 clave,
-                new InvitacionesDeSocio.Entrada(correoDeLaPersona, "Ana Prueba", UUID.randomUUID()),
+                new InvitacionesDeSocio.Entrada(
+                        correoDeLaPersona, "Ana Prueba", UUID.randomUUID(), telefono, nacimiento),
                 comoServicio()));
     }
 

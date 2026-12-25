@@ -2,6 +2,7 @@ package bo.aportaya.nucleofinanciero.infraestructura;
 
 import static bo.aportaya.nucleofinanciero.generado.Tables.CUENTA_CONTABLE;
 
+import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -35,5 +36,19 @@ public class CuentaContableRepositorio {
                 .from(CUENTA_CONTABLE)
                 .where(CUENTA_CONTABLE.ID.eq(cuentaContableId))
                 .fetchOptional(CUENTA_CONTABLE.CODIGO);
+    }
+
+    /**
+     * Toma todas las cuentas de un asiento antes de su primera linea y siempre en el mismo orden. El motor recalcula el saldo
+     * de cada cuenta al insertar la linea (R-CTB-09): sin esto, un asiento de personas a grupos y otro de grupos a personas se
+     * esperan en circulo y uno de los dos falla entero.
+     */
+    public void bloquear(DSLContext dsl, Collection<UUID> ids) {
+        dsl.select(CUENTA_CONTABLE.ID)
+                .from(CUENTA_CONTABLE)
+                .where(CUENTA_CONTABLE.ID.in(ids))
+                .orderBy(CUENTA_CONTABLE.ID)
+                .forNoKeyUpdate()
+                .fetch();
     }
 }

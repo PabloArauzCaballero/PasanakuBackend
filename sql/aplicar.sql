@@ -183,6 +183,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 --    módulo 08 — Garantía, Incumplimiento, Cobranza y Sanciones
 \ir 10_tablas/08_garantia_incumplimiento/fondo_garantia.sql
 \ir 10_tablas/08_garantia_incumplimiento/movimiento_fondo.sql
+\ir 10_tablas/08_garantia_incumplimiento/reverso_sin_recargo.sql
 \ir 10_tablas/08_garantia_incumplimiento/devolucion_fondo.sql
 \ir 10_tablas/08_garantia_incumplimiento/registro_incumplimiento.sql
 \ir 10_tablas/08_garantia_incumplimiento/evidencia_incumplimiento.sql
@@ -375,7 +376,18 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/14_publicidad_campanas/pieza_creativa.sql
 \ir 10_tablas/14_publicidad_campanas/publicacion_comercial.sql
 \ir 10_tablas/14_publicidad_campanas/compra_a_aliado.sql
+\ir 10_tablas/14_publicidad_campanas/sucursal_socio.sql
+\ir 10_tablas/14_publicidad_campanas/publicacion_imagen.sql
+\ir 10_tablas/14_publicidad_campanas/publicacion_guardada.sql
+\ir 10_tablas/14_publicidad_campanas/codigo_de_entrega.sql
 \ir 10_tablas/14_publicidad_campanas/representante_socio_comercial.sql
+\ir 10_tablas/14_publicidad_campanas/permiso_usuario_socio.sql
+\ir 10_tablas/14_publicidad_campanas/sucursal_usuario_socio.sql
+\ir 10_tablas/14_publicidad_campanas/beneficiario_final_socio.sql
+\ir 10_tablas/14_publicidad_campanas/actuacion_expediente_kyb.sql
+\ir 10_tablas/14_publicidad_campanas/paquete_socio.sql
+\ir 10_tablas/14_publicidad_campanas/paquete_socio_categoria.sql
+\ir 10_tablas/14_publicidad_campanas/paquete_asignado_socio.sql
 \ir 10_tablas/14_publicidad_campanas/expediente_kyb_socio.sql
 \ir 10_tablas/14_publicidad_campanas/documento_socio_comercial.sql
 \ir 10_tablas/14_publicidad_campanas/importacion_catalogo.sql

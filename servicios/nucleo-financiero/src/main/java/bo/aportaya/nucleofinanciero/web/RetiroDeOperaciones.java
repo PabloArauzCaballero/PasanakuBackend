@@ -38,4 +38,12 @@ class RetiroDeOperaciones {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
     }
+
+    /** AP-CU24-09 · el asiento no existe: 404 del contrato 2.2.0. */
+    @ExceptionHandler(bo.aportaya.nucleofinanciero.aplicacion.ConsultarLibroDeAsientos.AsientoNoEncontrado.class)
+    ResponseEntity<ErrorApi> asientoNoEncontrado(
+            bo.aportaya.nucleofinanciero.aplicacion.ConsultarLibroDeAsientos.AsientoNoEncontrado e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
+    }
 }

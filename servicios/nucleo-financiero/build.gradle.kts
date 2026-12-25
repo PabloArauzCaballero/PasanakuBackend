@@ -51,3 +51,13 @@ dependencies {
 // JPA esta PROHIBIDO (ADR-016): compite con sql/ por la propiedad del esquema y
 // su dirty checking es incompatible con append-only. La convencion falla el build
 // si alguien lo agrega, pero dejarlo escrito acá ahorra la discusion.
+
+// *ContraTarifasRealTest levanta el jar REAL de `tarifas` sobre la PostgreSQL de la prueba (regla 98.8), igual que garantia
+// con `grupos`: no depende de su codigo, solo de su artefacto desplegable.
+tasks.named<Test>("integrationTest") {
+    dependsOn(":servicios:tarifas:bootJar")
+    systemProperty(
+        "aportaya.pruebas.tarifas-jar-dir",
+        rootProject.layout.projectDirectory.dir("servicios/tarifas/build/libs").asFile.absolutePath,
+    )
+}

@@ -15,6 +15,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.ToIntFunction;
+import org.jooq.DSLContext;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -106,6 +108,13 @@ public class OperacionesProgramables {
         Gauge.builder("inversiones.instrucciones.pendientes", this, o -> o.contarPendientes(0))
                 .description("Instrucciones al libro todavia pendientes")
                 .register(metricas);
+        Gauge.builder(
+                        "inversiones.rendimientos.sin_recibir",
+                        this,
+                        o -> o.contar(instrucciones::contarRendimientosSinRecibir))
+                .description(
+                        "Rendimientos liquidados sin acreditar: no consta que el aliado los haya entregado (ADR-094)")
+                .register(metricas);
         Gauge.builder("inversiones.instrucciones.atascadas", this, o -> o.contarPendientes(maxIntentos))
                 .description("Pendientes que ya pasaron el maximo de intentos: el trabajo no las toca")
                 .register(metricas);
@@ -194,8 +203,12 @@ public class OperacionesProgramables {
 
     /** Cuantas pendientes hay con al menos {@code desdeIntentos} intentos (0 = todas). */
     public int contarPendientes(int desdeIntentos) {
+        return contar(dsl -> instrucciones.contarPendientes(dsl, desdeIntentos));
+    }
+
+    private int contar(ToIntFunction<DSLContext> consulta) {
         try {
-            return tx.en(() -> datos.conContexto(sistema(), dsl -> instrucciones.contarPendientes(dsl, desdeIntentos)));
+            return tx.en(() -> datos.conContexto(sistema(), dsl -> consulta.applyAsInt(dsl)));
         } catch (RuntimeException e) {
             return -1;
         }

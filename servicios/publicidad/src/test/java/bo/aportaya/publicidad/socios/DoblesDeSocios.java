@@ -47,6 +47,8 @@ final class DoblesDeSocios {
 
         final Map<String, Cribado> porClave = new HashMap<>();
         final List<Pedido> pedidos = new ArrayList<>();
+        /** El resultado de una persona puntual, por su documento (los beneficiarios finales). */
+        final Map<String, String> porDocumento = new HashMap<>();
 
         @Override
         public Optional<Cribado> cribar(Pedido pedido, String clave) {
@@ -55,7 +57,13 @@ final class DoblesDeSocios {
             }
             pedidos.add(pedido);
             durante.run();
-            return Optional.of(porClave.computeIfAbsent(clave, c -> new Cribado(UUID.randomUUID(), resultado)));
+            if (pedido.personaNombre() == null || pedido.personaNombre().isBlank()) {
+                return Optional.empty(); // como el real: sin nombre, 422 AP-CU143-12 (E7, C3)
+            }
+            String r = pedido.personaDocumento() == null
+                    ? resultado
+                    : porDocumento.getOrDefault(pedido.personaDocumento(), "SIN_COINCIDENCIA");
+            return Optional.of(porClave.computeIfAbsent(clave, c -> new Cribado(UUID.randomUUID(), r)));
         }
     }
 
@@ -92,20 +100,28 @@ final class DoblesDeSocios {
     }
 
     /**
-     * identidad {@code invitarUsuarioDeSocio} / {@code revocarAccesoDeSocio}: correcto (la misma clave devuelve el mismo
-     * usuario y NO manda otro correo), limite (el correo ya tenia cuenta: el mismo usuario por correo) e invalido
-     * (caida → NO_DISPONIBLE; rechazo de personal interno con su codigo).
+     * identidad {@code /usuarios-de-socio}: correcto (la misma clave devuelve el mismo usuario y NO manda otro correo; el
+     * invitado queda con la invitacion pendiente), limite (el correo ya tenia cuenta; ya activo su acceso) e invalido
+     * (caida → NO_DISPONIBLE; rechazo con su codigo; persona que no existe). El KYC sale de {@link Identidad#niveles}.
      */
     static final class Accesos implements AccesosDeIdentidad {
-        final Map<String, UUID> porClave = new HashMap<>();
-        final Map<String, UUID> porCorreo = new HashMap<>();
-        final List<String> correosEnviados = new ArrayList<>();
-        final List<UUID> revocados = new ArrayList<>();
+        final Identidad kyc;
+        final Map<String, UUID> porClave = new java.util.concurrent.ConcurrentHashMap<>();
+        final Map<String, UUID> porCorreo = new java.util.concurrent.ConcurrentHashMap<>();
+        final Map<UUID, EstadoDeAcceso> estados = new java.util.concurrent.ConcurrentHashMap<>();
+        final List<String> correosEnviados = java.util.Collections.synchronizedList(new ArrayList<>());
+        final List<UUID> revocados = java.util.Collections.synchronizedList(new ArrayList<>());
         boolean caida;
         String rechazo;
+        /** Corre justo antes de contestar una invitacion: para que dos lleguen juntas a la segunda mitad. */
+        volatile Runnable antesDeContestar = () -> {};
+
+        Accesos(Identidad kyc) {
+            this.kyc = kyc;
+        }
 
         @Override
-        public Invitacion invitar(String correo, String nombre, UUID socioId, String clave) {
+        public Invitacion invitar(Invitado invitado, UUID socioId, String clave) {
             if (caida) {
                 return Invitacion.noDisponible();
             }
@@ -113,12 +129,32 @@ final class DoblesDeSocios {
                 return Invitacion.rechazada(rechazo);
             }
             if (porClave.containsKey(clave)) {
-                return Invitacion.hecha(porClave.get(clave));
+                return Invitacion.hecha(porClave.get(clave), true);
             }
-            UUID u = porCorreo.computeIfAbsent(correo, c -> BaseDeSocios.usuario());
+            UUID u = porCorreo.computeIfAbsent(invitado.correo(), c -> {
+                UUID nuevo = BaseDeSocios.usuario();
+                estados.put(nuevo, EstadoDeAcceso.INVITACION_PENDIENTE);
+                return nuevo;
+            });
             porClave.put(clave, u);
-            correosEnviados.add(clave);
-            return Invitacion.hecha(u);
+            boolean enviada = estados.getOrDefault(u, EstadoDeAcceso.ACTIVO) != EstadoDeAcceso.ACTIVO;
+            if (enviada) {
+                correosEnviados.add(clave);
+            }
+            antesDeContestar.run();
+            return Invitacion.hecha(u, enviada);
+        }
+
+        @Override
+        public Invitacion reenviar(UUID usuarioId, String clave) {
+            if (caida) {
+                return Invitacion.noDisponible();
+            }
+            boolean enviada = estados.getOrDefault(usuarioId, EstadoDeAcceso.ACTIVO) != EstadoDeAcceso.ACTIVO;
+            if (enviada && porClave.putIfAbsent(clave, usuarioId) == null) {
+                correosEnviados.add(clave);
+            }
+            return Invitacion.hecha(usuarioId, enviada);
         }
 
         @Override
@@ -128,6 +164,35 @@ final class DoblesDeSocios {
             }
             revocados.add(usuarioId);
             return true;
+        }
+
+        @Override
+        public Optional<List<Persona>> consultar(java.util.Collection<UUID> ids) {
+            if (caida || kyc.caida) {
+                return Optional.empty();
+            }
+            return Optional.of(
+                    ids.stream().filter(BaseDeSocios::existe).map(this::persona).toList());
+        }
+
+        @Override
+        public Busqueda buscar(String correo) {
+            if (caida || kyc.caida) {
+                return new Busqueda(Desenlace.NO_DISPONIBLE, null);
+            }
+            UUID u = porCorreo.get(correo);
+            return u == null ? new Busqueda(Desenlace.RECHAZADO, null) : new Busqueda(Desenlace.HECHO, persona(u));
+        }
+
+        private Persona persona(UUID u) {
+            return new Persona(
+                    u,
+                    "Prueba Sintetica",
+                    "Socios",
+                    "p***@ejemplo.bo",
+                    kyc.niveles.getOrDefault(u, "NINGUNO"),
+                    estados.getOrDefault(u, EstadoDeAcceso.ACTIVO),
+                    null);
         }
     }
 }

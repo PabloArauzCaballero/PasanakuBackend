@@ -8,14 +8,11 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import org.jooq.DSLContext;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 /**
@@ -29,59 +26,40 @@ public class EmisorDeInvitaciones implements InvitadorDeOperador {
     private final CorreoDeCuenta correo;
     private final BitacoraDeCuenta bitacora;
     private final Reloj reloj;
+    private final RegistroDeEnvios envios;
     private final String urlDelBackoffice;
 
     /** The operator invitation link base ({@code URL_BACKOFFICE} in Coolify). */
     static final String PROPIEDAD = "aportaya.acceso.url-backoffice";
 
-    private static final String LOCAL = "local";
-
-    // Two constructors (same pattern as UrlDelPortalDeSocios): Spring uses the @Autowired one with the active profiles.
-    @Autowired
+    /**
+     * {@code entornoDescartable} is {@code aportaya.entorno.descartable}, the only switch that marks a development or test
+     * machine (F1.L4.M03). The Spring profile is not used: TEST is a deployed environment and runs with {@code local}.
+     */
     public EmisorDeInvitaciones(
             TokensDeCuentaRepositorio tokens,
             CorreoDeCuenta correo,
             BitacoraDeCuenta bitacora,
             Reloj reloj,
-            Environment entorno,
+            RegistroDeEnvios envios,
+            @Value("${aportaya.entorno.descartable:false}") boolean entornoDescartable,
             @Value("${" + PROPIEDAD + ":}") String urlDelBackoffice) {
-        this(tokens, correo, bitacora, reloj, entorno.getActiveProfiles(), urlDelBackoffice);
-    }
-
-    /** Without profiles: validated as outside {@code local} (the strict case). Used by tests that build it by hand. */
-    public EmisorDeInvitaciones(
-            TokensDeCuentaRepositorio tokens,
-            CorreoDeCuenta correo,
-            BitacoraDeCuenta bitacora,
-            Reloj reloj,
-            String urlDelBackoffice) {
-        this(tokens, correo, bitacora, reloj, new String[0], urlDelBackoffice);
-    }
-
-    EmisorDeInvitaciones(
-            TokensDeCuentaRepositorio tokens,
-            CorreoDeCuenta correo,
-            BitacoraDeCuenta bitacora,
-            Reloj reloj,
-            String[] perfilesActivos,
-            String urlDelBackoffice) {
         this.tokens = tokens;
         this.correo = correo;
         this.bitacora = bitacora;
         this.reloj = reloj;
-        String limpia = validarUrlDelBackoffice(perfilesActivos, urlDelBackoffice);
+        this.envios = envios;
+        String limpia = validarUrlDelBackoffice(entornoDescartable, urlDelBackoffice);
         this.urlDelBackoffice = limpia.endsWith("/") ? limpia.substring(0, limpia.length() - 1) : limpia;
     }
 
     /**
-     * L4 (2026-12-12), fail closed at startup (rule 90.3.4), like {@code url-portal-socios}: outside the {@code local}
-     * profile the URL is mandatory, absolute http(s) and not the local machine. Otherwise every operator invitation
-     * would carry a broken link (the old default was {@code http://localhost:4200}) and nobody would notice until an
-     * operator could not get in. Messages name the variable, never echo the value.
+     * Fail closed at startup (rule 90.3.4): the URL is always mandatory and absolute; in a deployed environment it must
+     * also be https and not the local machine. Otherwise every invitation would carry a broken link, or a one-time
+     * credential to a page anyone on the network can alter. Messages name the variable, never echo the value.
      */
-    static String validarUrlDelBackoffice(String[] perfilesActivos, String url) {
+    static String validarUrlDelBackoffice(boolean entornoDescartable, String url) {
         String limpia = url == null ? "" : url.trim();
-        boolean local = soloLocal(perfilesActivos);
         if (limpia.isEmpty()) {
             throw new IllegalStateException(PROPIEDAD + " (URL_BACKOFFICE) es obligatoria: sin ella la invitacion del"
                     + " operador sale con un enlace roto. Fail closed (regla 90.3.4).");
@@ -89,9 +67,14 @@ public class EmisorDeInvitaciones implements InvitadorDeOperador {
         if (!(limpia.startsWith("https://") || limpia.startsWith("http://"))) {
             throw new IllegalStateException(PROPIEDAD + " (URL_BACKOFFICE) tiene que ser una URL http(s) absoluta.");
         }
-        if (!local && esLocalhost(limpia)) {
-            throw new IllegalStateException(PROPIEDAD + " (URL_BACKOFFICE) apunta a localhost fuera del perfil local:"
+        if (!entornoDescartable && esLocalhost(limpia)) {
+            throw new IllegalStateException(PROPIEDAD + " (URL_BACKOFFICE) apunta a localhost en un entorno desplegado:"
                     + " el enlace del operador no llevaria a ningun backoffice. Fail closed (regla 90.3.4).");
+        }
+        if (!entornoDescartable && !limpia.startsWith("https://")) {
+            throw new IllegalStateException(
+                    PROPIEDAD + " (URL_BACKOFFICE) tiene que ser https en un entorno desplegado:"
+                            + " el enlace lleva una credencial de un solo uso.");
         }
         return limpia;
     }
@@ -118,15 +101,6 @@ public class EmisorDeInvitaciones implements InvitadorDeOperador {
         return host.equals("localhost") || host.endsWith(".localhost") || host.startsWith("127.");
     }
 
-    /** {@code true} only if there is at least one active profile and all of them are {@code local}. */
-    static boolean soloLocal(String[] activos) {
-        return activos != null
-                && activos.length > 0
-                && Arrays.stream(activos)
-                        .map(p -> p.trim().toLowerCase(Locale.ROOT))
-                        .allMatch(LOCAL::equals);
-    }
-
     /**
      * Emite el token y manda el correo al correo institucional DESPUES del commit. Lo llama el alta (P-1)
      * y el trabajo de recuperacion (P-4) dentro de su propia transaccion.
@@ -149,8 +123,7 @@ public class EmisorDeInvitaciones implements InvitadorDeOperador {
                 .filter(c -> c != null && !c.isBlank())
                 .orElseThrow(() -> new IllegalStateException(
                         "El operador " + usuarioId + " no tiene un correo institucional registrado"));
-        var emitido = tokens.emitir(
-                dsl, usuarioId, alcance, TokensDeCuentaRepositorio.enmascarar(destino), ahora, ip, agente, correlacion);
+        var emitido = tokens.emitir(dsl, usuarioId, alcance, destino, ahora, ip, agente, correlacion);
         bitacora.registrar(
                 dsl,
                 accion,
@@ -162,8 +135,10 @@ public class EmisorDeInvitaciones implements InvitadorDeOperador {
                 ahora);
         String enlace = enlace(urlDelBackoffice, emitido.token());
         Duration vigencia = Duration.between(ahora, emitido.expiraEn());
-        DespuesDelCommit.ejecutar(
-                "invitacion " + alcance, () -> correo.enviarInvitacion(destino, enlace, alcance, vigencia));
+        DespuesDelCommit.ejecutar("invitacion " + alcance, () -> {
+            correo.enviarInvitacion(destino, enlace, alcance, vigencia);
+            envios.enviado(emitido.tokenId());
+        });
         return emitido.tokenId();
     }
 
@@ -184,9 +159,23 @@ public class EmisorDeInvitaciones implements InvitadorDeOperador {
      * el texto del portal de socios, no con el del backoffice (R0-H4).
      */
     public void enviarDespuesDelCommit(String destino, String urlBase, String token, Duration vigencia) {
-        String enlace = enlace(urlBase, token);
+        String enlace = enlaceDeSocio(urlBase, token);
         DespuesDelCommit.ejecutar(
                 "invitacion de socio", () -> correo.enviarInvitacionDeSocio(destino, enlace, vigencia));
+    }
+
+    /**
+     * E7 (C7) · el portal de socios abre la invitacion en {@code /invitacion}, no en {@code /acceso/invitacion} como el
+     * backoffice: con esa ruta el portal redirigia al ingreso y el token se perdia.
+     */
+    public static String enlaceDeSocio(String urlBase, String token) {
+        String base = urlBase.endsWith("/") ? urlBase.substring(0, urlBase.length() - 1) : urlBase;
+        return base + "/invitacion#token=" + token;
+    }
+
+    /** E7 (C8) · a quien ya entra con su clave y su segundo factor: un aviso sin credencial, despues del commit. */
+    public void avisarAccesoDeSocio(String destino, String urlBase) {
+        DespuesDelCommit.ejecutar("aviso de acceso de socio", () -> correo.enviarAvisoDeSocio(destino, urlBase));
     }
 
     @Override

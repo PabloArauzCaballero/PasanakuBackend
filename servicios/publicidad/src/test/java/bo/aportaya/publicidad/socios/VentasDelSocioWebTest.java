@@ -48,7 +48,10 @@ class VentasDelSocioWebTest {
                 new BigDecimal("100.00"),
                 "BOB",
                 "PAGADA",
-                OffsetDateTime.of(2026, 12, 5, 12, 0, 0, 0, ZoneOffset.UTC));
+                OffsetDateTime.of(2026, 12, 5, 12, 0, 0, 0, ZoneOffset.UTC),
+                null,
+                null,
+                null);
         when(ventas.listar(eq(SOCIO), isNull(), eq(20), isNull(), any()))
                 .thenReturn(new VentasDelSocio.Pagina(List.of(v), Optional.empty()));
         mvc.perform(get("/socios/" + SOCIO + "/ventas").with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))

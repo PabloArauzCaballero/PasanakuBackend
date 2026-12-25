@@ -12,6 +12,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion;
 import bo.aportaya.nucleofinanciero.aplicacion.CU15EmitirExtracto;
 import bo.aportaya.nucleofinanciero.aplicacion.CU17BloquearPorAutoridad;
+import bo.aportaya.nucleofinanciero.aplicacion.CobroPorQr;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarMovimientosBilletera;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.QrInterno;
@@ -49,6 +50,10 @@ class QrControllerWebTest {
 
     @Autowired
     private MockMvc mvc;
+
+    /** 2.2.0: leer y pagar pasan por aca, cobre una persona o un negocio. */
+    @MockitoBean
+    private CobroPorQr cobros;
 
     // EJEC10: la lectura de un retiro por id tiene su propia prueba (RetiroPorIdWebTest).
 
@@ -121,14 +126,18 @@ class QrControllerWebTest {
     @Test
     @DisplayName("leer un QR interno responde 200 con destinatario enmascarado e importe; el contenido va en el cuerpo")
     void leer() throws Exception {
-        when(qrs.leer(any(), any()))
-                .thenReturn(new QrInterno.QrLeido(
-                        QR,
-                        "DINAMICO",
-                        Optional.of(bob("50.00")),
-                        "****1234",
-                        Optional.of("almuerzo"),
-                        Optional.empty()));
+        when(cobros.leer(any(), any()))
+                .thenReturn(new CobroPorQr.Lectura(
+                        new QrInterno.QrLeido(
+                                QR,
+                                "DINAMICO",
+                                Optional.of(bob("50.00")),
+                                "****1234",
+                                Optional.of("almuerzo"),
+                                Optional.empty(),
+                                Optional.empty(),
+                                QR),
+                        Optional.of(new CobroPorQr.Negocio(CUENTA, "Comercio Sintetico"))));
         mvc.perform(post("/billetera/qr/lecturas")
                         .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -136,13 +145,15 @@ class QrControllerWebTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.clase").value("INTERNO"))
                 .andExpect(jsonPath("$.destinatario").value("****1234"))
+                .andExpect(jsonPath("$.negocio.nombre").value("Comercio Sintetico"))
+                .andExpect(jsonPath("$.negocio.socioId").value(CUENTA.toString()))
                 .andExpect(jsonPath("$.monto.monto").value("50.00"));
     }
 
     @Test
     @DisplayName("un QR bancario no es interno: 422 AP-CU12-10, no se afirma interoperabilidad")
     void qrInteroperableSeRechaza() throws Exception {
-        when(qrs.leer(any(), any()))
+        when(cobros.leer(any(), any()))
                 .thenThrow(new ErrorDeNegocio(CodigoError.de(12, 10), "Este QR es de otro sistema de pagos."));
         mvc.perform(post("/billetera/qr/lecturas")
                         .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
@@ -173,20 +184,23 @@ class QrControllerWebTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"contenido\":\"" + CONTENIDO + "\",\"campoNoDeclarado\":1}"))
                 .andExpect(status().isBadRequest());
-        verifyNoInteractions(qrs);
+        verifyNoInteractions(qrs, cobros);
     }
 
     @Test
     @DisplayName("pagar responde 201 con el comprobante")
     void pagar() throws Exception {
-        when(qrs.pagar(any(), any()))
-                .thenReturn(new QrInterno.ComprobanteQr(
-                        UUID.fromString("eeeeeeee-0000-4000-8000-0000000000a3"),
-                        QR,
-                        bob("50.00"),
-                        "****1234",
-                        Optional.empty(),
-                        bob("950.00")));
+        when(cobros.pagar(any(), any()))
+                .thenReturn(new CobroPorQr.Pago(
+                        new QrInterno.ComprobanteQr(
+                                UUID.fromString("eeeeeeee-0000-4000-8000-0000000000a3"),
+                                QR,
+                                bob("50.00"),
+                                "****1234",
+                                Optional.empty(),
+                                bob("950.00"),
+                                OffsetDateTime.parse("2026-12-25T12:00:00Z")),
+                        Optional.empty()));
         mvc.perform(post("/billetera/qr/pagos")
                         .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
                         .header("Idempotency-Key", CLAVE)
@@ -195,7 +209,10 @@ class QrControllerWebTest {
                                 + "\"monto\":{\"monto\":\"50.00\",\"moneda\":\"BOB\"}}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.monto.monto").value("50.00"))
-                .andExpect(jsonPath("$.saldoDespues.monto").value("950.00"));
+                .andExpect(jsonPath("$.saldoDespues.monto").value("950.00"))
+                .andExpect(jsonPath("$.pagadoEn").value("2026-12-25T12:00:00Z"))
+                // Entre personas no hay negocio: el campo no viaja.
+                .andExpect(jsonPath("$.negocio").doesNotExist());
     }
 
     @Test
@@ -210,6 +227,6 @@ class QrControllerWebTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"contenido\":\"" + CONTENIDO + "\"}"))
                 .andExpect(status().isForbidden());
-        verifyNoInteractions(qrs);
+        verifyNoInteractions(qrs, cobros);
     }
 }

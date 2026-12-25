@@ -146,7 +146,28 @@ protegiendo el error contra la corrección.
   `AP-SEG-01` / `AP-VAL-0n`) para infraestructura transversal; alguien que busque "CU 0"
   en `docs/CasosDeUso/` no lo va a encontrar, y eso hay que saberlo de antemano.
 
+## Enmienda 2026-12-25 · operaciones retomables
+
+**Problema.** Si el proceso muere entre reservar la clave y guardar la respuesta, el reintento recibe `409 AP-CU00-02` hasta que
+venza la reserva: 24 horas. T2 lo reprodujo con una compra cuyo saldo ya estaba apartado.
+
+**Decisión.** Se declara por operación, nunca para todas (`aportaya.idempotencia.operaciones-retomables`, sin comodines; una ruta que
+no existe impide arrancar). Mientras no haya respuesta, su reserva dura `aportaya.idempotencia.en-proceso`, medido con el reloj de la
+base. Hoy la usa solo `POST /publicidad/compras`, con un minuto: veinte veces el tiempo máximo de una llamada a otro servicio (3 s).
+
+- Cada reserva tiene un **testigo**, el `id` de la fila, que cambia al retomarla. Guardar y soltar lo llevan en la condición: quien
+  perdió la reserva no escribe nada.
+- Retomar es un solo `UPDATE` condicionado a lo leído. De varios reintentos a la vez, gana uno.
+- Quien la perdió contesta lo que quedó guardado o, si todavía no hay nada, `409 AP-CU00-02`. Nunca lo suyo: podría diferir.
+- Otro cuerpo con la misma clave sigue siendo `409 AP-CU00-01` aunque la reserva haya vencido.
+
+**Requisito para declararla.** El filtro protege la respuesta, no el efecto: el pedido anterior puede seguir vivo. La operación tiene
+que aguantar dos ejecuciones **simultáneas** con un solo efecto, y tener la prueba que lo demuestre
+(`CompraPorHttpRealRepositorioTest`). Las no declaradas siguen en 24 horas.
+
 ## Cómo se verifica
+
+- [x] `IdempotenciaRetomableRepositorioTest` y `OperacionesRetomablesExistenTest` — la enmienda de operaciones retomables.
 
 - [x] `IdempotenciaRepositorioTest` — 10 casos (Testcontainers PostgreSQL, esquema
       `nucleo_financiero`): nueva, replay, conflicto, otro usuario, otra operación, 50

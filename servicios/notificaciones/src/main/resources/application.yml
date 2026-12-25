@@ -34,6 +34,10 @@ aportaya:
   idempotencia:
     persistida: true
   esquema: notificaciones
+  contacto:
+    # Las MISMAS llaves que identidad: descifra el correo confirmado de cada persona (VincularCorreo). Vacia: no se escucha.
+    llaves: ${CONTACTO_LLAVES:}            # <version>:<llave>[,...]: para rotar se suma la nueva y se cambia la vigente
+    version-vigente: ${CONTACTO_LLAVE_VIGENTE:}
   notificaciones:
     # B-06: consumidor de identidad.aviso_de_acceso_solicitado (ConsumidorDeAvisosDeAccesoKafka). Se apaga con false.
     aviso-de-acceso:
