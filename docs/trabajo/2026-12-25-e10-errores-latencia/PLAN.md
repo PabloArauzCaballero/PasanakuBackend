@@ -103,6 +103,7 @@
 |---|---|---|---|---|
 | H6.S1.M1 | Reproducir la falla y demostrar la causa | Misma línea y mensaje; sin la causa, cero | `integrationTest` repetido → `evidencia/cu10-consulta-intermitente.txt` | HECHO |
 | H6.S1.M2 | Comprobar dev con el contexto vivo y con carga | 0 rojas | ídem | HECHO |
+| H6.S1.M3 | Apagar los trabajos programados en las pruebas de los demás servicios (pedido de la orquestadora) | No quedan registrados; las suites siguen en verde y sin tocar una prueba | sonda en `ArranqueTest` y suites → misma evidencia | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

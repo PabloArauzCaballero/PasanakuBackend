@@ -1,4 +1,4 @@
-> **AVANCE: 22 / 30 — 73,3 %.**
+> **AVANCE: 23 / 31 — 74,2 %.**
 
 # Reporte — Errores de los clientes, pendientes y latencia (E10)
 
@@ -20,6 +20,7 @@
 | H3.S1 | Sistemas › Errores: lista, ficha, cambio de estado con nota y rastro, y «reapareció» solo desde una versión nueva | suites y Playwright | PASS · [salida](./evidencia/h2-app-y-h3.txt) |
 | H3.S2 | Una IP ya no agota el registro (40 por minuto y 120 por hora), la pantalla dice cuánto se descartó, y una versión conocida no hace reaparecer un error | `CU189Test`, `test_generar_gateway.py`, backoffice y Playwright | PASS: auditoria completa, 341 de Sistemas, 1 visual |
 | H6.S1 | La falla intermitente de `CU10ConsultaConcurrenciaTest` es de la prueba y dev ya la tiene arreglada | `integrationTest` repetido | dev 0 de 4.000 · [salida](./evidencia/cu10-consulta-intermitente.txt) |
+| H6.S1.M3 | Siete servicios ya no corren sus trabajos programados durante las pruebas | suites de los siete | PASS · [salida](./evidencia/cu10-consulta-intermitente.txt) |
 
 ## A medias
 ninguna

@@ -25,3 +25,18 @@ dev b5a47bbe8, integrationTest completo de nucleo-financiero: 946 pruebas, 0 fal
 
 No cubierto: el informe XML de la falla original se perdió. Se reprodujo la misma línea y el mismo mensaje, pero no se
 puede leer qué trabajo corría en aquel instante.
+
+---- Los otros servicios con trabajos programados y contextos de prueba en caché ----
+Trabajos que quedan registrados en el contexto real de ArranqueTest (sonda local, no versionada):
+  servicio        antes  después
+  aportes         7      0
+  auditoria       3      0
+  conversaciones  3      2   (Relevo; sin broker no toma nada)
+  cumplimiento    2      0
+  grupos          7      0
+  inversiones     7      6   (4 propios quedan para un 29 de febrero, porque ArranqueTest exige que estén; Relevo, 2)
+  tarifas         1      0
+  notificaciones  0      -   sin cambio: nacen apagados
+  entregas        -      -   sin cambio: nacen apagados (leído en el código, no medido)
+Solo se agregó src/test/resources/config/application.properties en siete servicios. Ninguna prueba cambió.
+No se midió que alguna de estas suites fallara por esto: es prevención.
