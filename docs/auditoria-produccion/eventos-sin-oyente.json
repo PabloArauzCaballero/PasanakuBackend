@@ -245,6 +245,10 @@
   "nucleo_financiero.bloqueo_levantado": {
    "duena": "por asignar",
    "que_falta": "Espera la decisión de Cumplimiento sobre el aviso."
+  },
+  "aportes.pago_automatico_apagado": {
+   "duena": "E12 · notificaciones",
+   "que_falta": "DINERO. Avisarle a la persona que su pago automático se apagó: si no se entera, puede caer en mora creyendo que su cuota se paga sola."
   }
  },
  "oyentes_sin_emisor": {
