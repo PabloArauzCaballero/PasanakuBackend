@@ -2599,9 +2599,11 @@ ALTER TABLE incidente_seguridad
 CREATE OR REPLACE FUNCTION fn_seg_validar_anonimizacion() RETURNS trigger AS $$
 DECLARE v_retencion DATE;
 BEGIN
-  SELECT retencion_hasta INTO v_retencion
+  SELECT max(retencion_hasta) INTO v_retencion
     FROM cumplimiento.expediente_cliente WHERE usuario_id = NEW.usuario_id;
-  IF NEW.estrategia = 'BORRADO_FISICO' AND v_retencion > current_date THEN
+  -- Decia 'BORRADO_FISICO', un valor que la tabla no admite: la regla no frenaba nada. Si 'BORRADO_PARCIAL' tambien debe
+  -- frenarse es decision de cumplimiento (pendiente): borra solo lo que el catalogo de retencion ya libero.
+  IF NEW.estrategia = 'BORRADO_TOTAL' AND v_retencion > current_date THEN
     RAISE EXCEPTION 'R-SEG-06: retención legal vigente hasta %; use seudonimización', v_retencion;
   END IF;
   RETURN NEW;
