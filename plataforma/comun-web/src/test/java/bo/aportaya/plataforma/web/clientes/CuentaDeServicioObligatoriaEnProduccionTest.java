@@ -35,6 +35,7 @@ class CuentaDeServicioObligatoriaEnProduccionTest {
         assertThat(valorCon("local,production")).isEqualTo("true");
         assertThat(valorCon("prod")).as("un perfil mal escrito").isEqualTo("true");
         assertThat(valorCon("produccion")).isEqualTo("true");
+        assertThat(valorCon("LOCAL")).as("para Spring no es el perfil local").isEqualTo("true");
         assertThat(valorCon("", "--EXIGIR_CUENTA_DE_SERVICIO=false"))
                 .as("desplegado sin perfil")
                 .isEqualTo("true");

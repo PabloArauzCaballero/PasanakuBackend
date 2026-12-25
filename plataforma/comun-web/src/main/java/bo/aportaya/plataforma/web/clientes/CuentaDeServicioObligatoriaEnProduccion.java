@@ -1,7 +1,6 @@
 package bo.aportaya.plataforma.web.clientes;
 
 import java.util.Arrays;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import org.springframework.boot.SpringApplication;
@@ -12,7 +11,7 @@ import org.springframework.core.env.MapPropertySource;
 /**
  * Fuera de {@code local} y {@code test} la cuenta de servicio es obligatoria SIEMPRE: esta propiedad gana a la variable
  * {@code EXIGIR_CUENTA_DE_SERVICIO}, que solo sirve para una emergencia en TEST. Lista blanca y no negra: un perfil mal
- * escrito («prod») se comporta como produccion. Va aca y no en cada application.yml para que un servicio nuevo no se la
+ * escrito («prod», «LOCAL») se comporta como produccion. Va aca y no en cada application.yml para que un servicio nuevo no se la
  * pueda olvidar.
  */
 public class CuentaDeServicioObligatoriaEnProduccion implements EnvironmentPostProcessor {
@@ -34,6 +33,6 @@ public class CuentaDeServicioObligatoriaEnProduccion implements EnvironmentPostP
         if (perfiles.length == 0) {
             return !entorno.containsProperty("EXIGIR_CUENTA_DE_SERVICIO");
         }
-        return Arrays.stream(perfiles).allMatch(perfil -> DE_PRUEBA.contains(perfil.toLowerCase(Locale.ROOT)));
+        return Arrays.stream(perfiles).allMatch(DE_PRUEBA::contains);
     }
 }
