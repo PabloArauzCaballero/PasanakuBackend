@@ -52,17 +52,22 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.2.0
+  version: 3.7.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
 
-    3.2.0 (2026-12-25) · EL LIBRO DE ASIENTOS DEL BACKOFFICE (CU-192, CU-193, ADR-091), aditivo y solo lectura.
+    3.7.0 (2026-12-25) · EL LIBRO DE ASIENTOS DEL BACKOFFICE (CU-192, CU-193, ADR-091), aditivo y solo lectura.
     `listarAsientos` suma los filtros `moneda`, `situacion` y `tipoDeMovimiento`; `AsientoDelMayor` suma `situacion`,
     `cuadra`, `totales` y `operacion`, y deja `moneda`, `totalDebe` y `totalHaber` nulos en un asiento roto (sin lineas o
     con dos monedas) en vez de fallar la pagina entera. Nuevas `verOperacionContable`, `cruzarOperacionesConElLibro`,
-    `resumirControlContable`, `listarMovimientosPorRevisar`, `listarAsientosQueNoCuadran` y `exportarAsientos`.
+    `resumirControlContable`, `listarMovimientosPorRevisar`, `listarAsientosQueNoCuadran` y `exportarAsientos`. De 3.2.0 a 3.6.0 son de otros trabajos en curso.
+
+
+    3.1.1 (2026-12-25) · CORRECCION. `SalidaRetiro.estado` suma EN_PROCESO y REVERSADA: repetir con la misma clave un retiro que
+    ya habia avanzado respondia 500, y ahora devuelve su recibo. `BilleteraDeSocio.cuentaBancaria`, prometida desde 1.10.0,
+    llega completa a quien tiene el rol ADMIN en el socio; antes llegaba siempre nula y el portal no dejaba retirar.
 
 
     3.1.0 (2026-12-25) · EL RESCATE DE UNA INVERSION SALE DE SU PROPIO CAPITAL (R-BIL-39, ADR-094). `acreditarRescate` recibe
@@ -2459,7 +2464,7 @@ components:
       required: [ordenRetiroId, estado, costoRetiro, montoNeto, retencionId]
       properties:
         ordenRetiroId: { type: string, format: uuid }
-        estado:        { type: string, enum: [PENDIENTE, AUTORIZADA, PAGADA, RECHAZADA] }
+        estado:        { type: string, enum: [PENDIENTE, AUTORIZADA, EN_PROCESO, PAGADA, RECHAZADA, REVERSADA] }
         costoRetiro:   { $ref: '#/components/schemas/Dinero' }
         montoNeto:     { $ref: '#/components/schemas/Dinero' }
         retencionId:   { type: string, format: uuid }
@@ -3359,7 +3364,9 @@ components:
         porLiberar: { $ref: '#/components/schemas/Dinero' }
         enRetiro: { $ref: '#/components/schemas/Dinero' }
         retirosHabilitados: { type: boolean, description: La bandera del entorno (D4); el portal oculta el boton si es false }
-        cuentaBancaria: { oneOf: [ { $ref: '#/components/schemas/CuentaBancariaDeSocio' }, { type: 'null' } ] }
+        cuentaBancaria:
+          description: Donde se paga el retiro. Nula si no hay ninguna, o si quien consulta no es ADMIN del socio.
+          oneOf: [ { $ref: '#/components/schemas/CuentaBancariaDeSocio' }, { type: 'null' } ]
         calculadoEn: { type: string, format: date-time }
     MovimientoDeSocio:
       type: object
