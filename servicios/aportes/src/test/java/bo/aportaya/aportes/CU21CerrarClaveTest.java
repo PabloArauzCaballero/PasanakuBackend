@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
@@ -120,9 +121,13 @@ class CU21CerrarClaveTest extends BaseDePagoConSaldoPorHttp {
     }
 
     @Test
-    @DisplayName("rechaza · una cuota que no es suya, o que no se puede comprobar: no se dice nada ni se cierra")
-    void ajena() {
+    @DisplayName("rechaza · sin permiso, una cuota que no es suya, o que no se puede comprobar: no se dice nada ni se cierra")
+    void ajena() throws Exception {
         tiene("100.00", "BOB");
+        mvc.perform(post("/aportes/obligaciones/{id}/pago-con-saldo/claves/cierre", obligacion)
+                        .with(Sesiones.de(persona, "PARTICIPANTE", "BILLETERA_VER"))
+                        .header("Idempotency-Key", clave.toString()))
+                .andExpect(status().isForbidden());
         when(hechos.admisibilidad(any(), any()))
                 .thenReturn(Optional.of(new HechosDeGrupos.Admisibilidad(false, true)))
                 .thenReturn(Optional.empty())
