@@ -1,0 +1,59 @@
+> **AVANCE: 20 / 20 — 100 %.**
+
+# Reporte — V1: base visual común y pantallas de tienda, compras, chat y permiso de avisos
+
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/v1-visual-app-20261225`, encima de `-h12` de E4 (8c647da7f)
+- Peldaño de evidencia alcanzado: `TESTED`. Las pantallas se miraron con respuestas simuladas; no se recorrió el flujo contra los servicios reales ni en un teléfono. Falta la revisión de R2 y el CI.
+
+## Completado
+
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S1.M1 | Los 14 códigos sembrados tienen icono propio; uno desconocido cae en el neutro | `flutter test test/unidad/icono_de_categoria_test.dart` | PASS |
+| H1.S1.M2 | Sin dibujo 3D, el carrusel muestra el icono de cada categoría; al 200 % los nombres entran | `flutter test test/widget/carrusel_de_categorias_test.dart` | PASS |
+| H1.S1.M3 | `RespaldoDeFoto` para productos sin foto | `flutter test test/widget/respaldo_de_foto_test.dart` | PASS |
+| H1.S1.M4 | Iniciales y logos con contorno | `flutter test test/widget/avatar_sin_foto_valida_test.dart` | PASS |
+| H1.S1.M5 | Un solo set de iconos en el paquete y en la tienda | `grep -rnE '\bIcons\.' packages/diseno_flutter/lib` | Solo las tres estrellas, declaradas |
+| H1.S2.M1 | Contorno de controles a 3:1 o más; perilla apagada visible; pie de burbuja a 4,5:1 | `flutter test test/unidad/contraste_de_controles_test.dart` | PASS |
+| H1.S2.M2 | `HojaDeConfirmacion` deja sus acciones fijas, también con teclado | `flutter test test/widget/hoja_de_confirmacion_test.dart` | PASS; con la hoja anterior falla |
+| H1.S2.M3 | Suite del paquete | `flutter test` | PASS, 551 |
+| H2.S1.M1 a M6 | Tienda, negocio, producto, guardados, mis compras y calificar | `flutter test test/alianzas` | PASS |
+| H2.S2.M1 | Permiso de avisos: «Elegís vos» y «Llegan siempre» | `flutter test test/identidad/permiso_de_avisos_test.dart` | PASS |
+| H2.S2.M2 | Chat: burbujas distinguibles, envío fallido en rojo, «Enviar» destacado | `flutter test test/conversaciones` | PASS |
+| H2.S3.M1 | Suite de la app | `yarn workspace @aportaya/movil test:suite` | 2876 PASS y 10 rojas por imagen de referencia; regeneradas, miradas y en verde al repetirlas |
+| H2.S3.M2 | Crítica: de 11/20 a 15/20, sin P0 ni P1 conocido abierto | [critica.md](./evidencia/critica.md) | Hecha por V1 sobre su propio trabajo |
+| H2.S3.M3 | Página privada con el antes y el después | https://claude.ai/artifact/S2GdzGf3czWmyHuoUmivvp | Creada |
+| H3.S1.M1 | Skill impeccable, solo texto, con licencia y procedencia | `find .claude/skills/impeccable -type f ! -name '*.md' ! -name LICENSE` | Vacío |
+
+## A medias
+ninguna
+
+## Pendiente
+ninguna del plan. Abierto y fuera de él: los P2 y P3 de la crítica.
+
+## Evidencia
+- [pruebas.txt](./evidencia/pruebas.txt): comandos y salidas. · [critica.md](./evidencia/critica.md): puntaje y hallazgos.
+- Artifact de capturas: página privada de arriba. Ninguna captura nueva entró al repositorio.
+
+## No cubierto
+- Teléfono real, emulador, TalkBack, VoiceOver y teclado real del sistema.
+- Flujo contra los servicios reales: es otra prueba y se informa aparte.
+- La suite completa de la app no se repitió después de regenerar las 10 imágenes: se repitieron esos cuatro archivos. Tampoco después de unir la última punta de E4, que no cambia Dart.
+- Goldens en macOS y CI: no se gastó CI, por indicación.
+- A 412 de ancho se miraron tienda, producto, mis compras, tu compra y negocio; el chat, a 360.
+- `dev` avanzó a 7dffa87c8 (#1075) y no está unido: la base la da F1.
+
+## Desvíos del plan
+- El avatar iba con fondo de marca. Una prueba de la casa exige que sea neutro (la identidad no es un estado), así que se resolvió con contorno.
+- Aparecieron en el camino y se corrigieron: perilla del interruptor apagado, pie de burbuja en oscuro, alfiler del mapa en oscuro y nombres de categoría partidos al 200 %.
+- La crítica quedó en un archivo con las dos columnas, no en dos.
+- El contorno nuevo cambia imágenes de referencia de pantallas que no son del lote (ingreso, alta, billetera, retirar). Solo se regeneraron; su código no se tocó.
+
+## Riesgos residuales
+- En las hojas de confirmación el botón ahora se ve sin desplazar. Si el detalle no entra, se puede tocar sin haber leído todo. Pasa, por ejemplo, con el aviso de compra en duda a 360 de ancho. Lo tiene que mirar R2.
+- `contornoDeControl` usa `text3` porque `fieldBorder` no llega a 3:1 y su valor lo fija la bóveda.
+- V2 va a tener que regenerar las imágenes de billetera cuando cambie esas pantallas.
+
+## Decisiones y ambigüedades
+- «Un solo set»: los dibujos 3D de categoría aprobados por Pablo (D7) se mantienen y Lucide queda como set de iconos. Confirmar con la orquestadora.
+- Una compra sin foto muestra un paquete: `MiCompra` no trae la categoría. Sumarla es un cambio de contrato, de E4.

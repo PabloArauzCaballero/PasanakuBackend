@@ -1,0 +1,26 @@
+Flutter 3.44.8, Linux. Un solo corredor a la vez.
+
+ANTES (5112544c0, copia congelada)
+  apps/movil          07:13 +2886 ~2: All other tests passed!
+  diseno_flutter      01:29 +538 -60   (las 60 son generadores de test/capturas sin imagen previa)
+
+DESPUES
+  diseno_flutter  flutter test test/unidad test/widget test/a11y test/goldens
+      01:12 +551: All tests passed!
+  apps/movil      flutter test --timeout 60s --dart-define=PAGOS_DE_PRUEBA=true
+      07:11 +2876 ~2 -10: Some tests failed.
+      Las 10: "Pixel test failed" (0,02 % a 1,38 %) por el contorno del campo y los iconos:
+        h4_ci_icono_visual (1), motivo_de_salida_en_ingreso (2), nota_de_custodia_visible (6), pautas_publicas_golden (1)
+      Regeneradas, miradas y corridas otra vez sin --update-goldens:  00:08 +23: All tests passed!
+  Pruebas agregadas despues de la suite:
+      mis_compras_test + fotos_test        00:04 +12: All tests passed!
+      hoja_de_confirmacion_test            00:02 +10: All tests passed!
+        con la hoja anterior, las mismas pruebas:  +8 -2  (detectan el defecto)
+
+CONTROLES
+  dart analyze --fatal-infos (los dos)     No issues found!
+  scripts/verificar_frontend.py diseno | movil     TODO OK
+  scripts/ci/sin_capturas.sh               OK, ninguna captura nueva
+
+IMAGENES DE REFERENCIA MIRADAS
+  diseno_flutter 20 · apps/movil/test/goldens 156 · docs/ (H10, H8) 144 · las 10 de arriba
