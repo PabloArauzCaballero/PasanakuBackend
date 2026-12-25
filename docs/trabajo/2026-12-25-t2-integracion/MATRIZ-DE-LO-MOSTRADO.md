@@ -1,14 +1,14 @@
-# Matriz de lo mostrado · versión 3 (2026-12-25, 21:25 UTC)
+# Matriz de lo mostrado · versión 4 (2026-12-25, 23:15 UTC)
 
-> **Ninguna fila está cerrada todavía.** E8 tocó la pantalla de la app contra servicios reales: 35 de 47 casos pasan. Las del portal y casi todo el
-> backoffice siguen sin tocarse contra servicios. Lo demás real se ejercitó por HTTP, a través de Kong.
+> **Cerradas en los tres escenarios, tocando la pantalla contra servicios: ventas, sucursales y billetera con retiro del portal.** Con fallas o huecos
+> declarados: todo lo demás. App (E8): 35 de 47 casos pasan. Portal y backoffice (E9): las fallas que quedan están abajo. Grafana, sin probar.
 
 - **REAL**: contra los 17 servicios, PostgreSQL y Kafka, con datos sintéticos. Dobles: banco, pasarela QR, almacén de archivos y correo.
 - **REAL (anterior)**: igual, pero sobre código que después cambió. No vale como cierre: se repite sobre la unión nueva.
 - **SIMULADO**: solo hay pruebas de pantalla con respuestas simuladas. Existen en el repositorio; T2 no las corrió hoy.
 - **SIN PROBAR**: nadie lo mostró contra servicios.
 
-Commits: **U** = unión local de `e49283b03` (#1162) con #1161 y #1155, 17 servicios · **P** = la pantalla real contra servicios, E8 en `e49283b03` · **E** = ensayo final, unión local de dev `09133123a` con #1126 y dos puntas de E17 y E11 · **U6** = todas las ramas sobre dev `e8fe6912c` ·
+Commits: **U** = unión local de `e49283b03` (#1162) con #1161 y #1155, 17 servicios · **W** = portal y backoffice en el navegador contra 17 servicios, E9 sobre `9acea03e6` más su rama local · **P** = la pantalla real contra servicios, E8 en `e49283b03` · **E** = ensayo final, unión local de dev `09133123a` con #1126 y dos puntas de E17 y E11 · **U6** = todas las ramas sobre dev `e8fe6912c` ·
 **K** = #977 en `bca126579` · **A1** = dev `d3d7f9ca5`, `evidencia/celdas-dev.md` de su rama.
 
 ## Dinero
@@ -16,7 +16,7 @@ Commits: **U** = unión local de `e49283b03` (#1162) con #1161 y #1155, 17 servi
 |---|---|---|---|
 | Cargar con QR: esperando y acreditada | REAL U `cargar-feliz`. P: PASA | REAL U `cargar-limite`. P: 0,01, tres toques y tres decimales PASA; **pasarse del máximo e importe cero NO PASA** (mensaje genérico o que no corresponde) | REAL U `cargar-peor` y banco sin contestar. P: sin conexión, respuesta perdida y sesión revocada PASA. SIN PROBAR 429 y servicio apagado |
 | Cargar con QR: rechazada | REAL U: saldo igual, puede pedir otra. Pantalla: SIMULADO | REAL U: respuesta del banco perdida, una sola orden | Pantalla: SIN PROBAR |
-| Cargar con QR: vencida | REAL U: vence sin pagarse, saldo igual. Pantalla: SIMULADO | **NO PASA**, condición 203 | **NO PASA**, condición 203 |
+| Cargar con QR: vencida o pagada tarde | REAL en `32b835128` (#1186): vence sin pagarse, saldo igual; pagada sobre la hora o después de vencer, se acredita una vez. Pantalla: SIN PROBAR en esa punta | REAL `32b835128`: confirmación doble, QR viejo y nuevo, importe distinto a revisión | REAL `32b835128`: banco mudo, respuesta perdida, segundo cobro del banco. Aviso a la persona y envío de la alarma: SIN PROBAR |
 | Retirar con código | REAL U `retirar-feliz`. P: pedir, acreditar y rechazo del banco PASA; **registrar la cuenta donde cobra NO PASA**, condición 208 | REAL U `retirar-limite`. P: varios toques y saldo justo PASA; **pasarse del máximo NO PASA** (mensaje genérico) | REAL U `retirar-peor`. P: código equivocado, respuesta perdida, pedido que nunca llegó y app cerrada PASA. SIN PROBAR 429 y servicio apagado |
 | Pagar por QR | REAL U `qr-feliz` | REAL U `qr-limite` | REAL U `qr-peor`; misma clave con otro código PASA. Pantalla: SIN PROBAR |
 | Transferir | REAL U `transferir-feliz`. P: PASA | REAL U `transferir-limite`; a una misma persona se rechaza. P: **pasarse del máximo NO PASA** (dice que no sabe si salió, y no movió nada) | REAL U `transferir-peor`, `grupos` apagado, nombre repetido, misma clave con otro código. P: respuesta perdida y app cerrada PASA; **nombre inexistente NO PASA** (mensaje que no corresponde) |
@@ -38,18 +38,18 @@ Commits: **U** = unión local de `e49283b03` (#1162) con #1161 y #1155, 17 servi
 ## Portal del negocio
 | Pantalla | Ideal | Límite | Errores |
 |---|---|---|---|
-| Ventas y entrega con código | REAL U `e` | Parcial REAL U: cajero de otra sucursal, código equivocado | Parcial REAL U: `r1`, `r8`; mismo NO PASA de `tarifas` |
-| Billetera y retiro del negocio | REAL U `rn` | REAL U `rn2`: seis a la vez, código de otro monto | REAL U `rn`: núcleo muerto a mitad, código inventado, cuenta recién agregada |
-| Productos | REAL U `corr`: alta, moderación, corrección | SIN PROBAR: textos largos, planilla con errores | Parcial: REAL U subusuario sin permiso 403; negocio ajeno (K `otro`) |
-| Sucursales | REAL U `d` | REAL U `d`: tope de sucursales del plan | Parcial REAL U: 403 al subusuario |
+| Ventas y entrega con código | W: PASA | W: dos toques, filtro vacío, cajero de una sucursal PASA | W: código malo, sin conexión, respuesta perdida, publicidad apagada, sesión revocada PASA. NO PASA de `tarifas` apagado, por HTTP |
+| Billetera y retiro del negocio | W: PASA | W: dos toques, 0,01, saldo justo, de más PASA; tope diario PASA con el arreglo de E9 | W: respuesta perdida, reingreso, dos pestañas, núcleo apagado: siempre una orden, PASA |
+| Productos | W: crear con imagen PASA; REAL U `corr`: moderación y corrección | W: **tope del paquete NO PASA** (mensaje genérico) y **título largo a 360 px NO PASA** (ensancha la página); las dos de E3. Planilla: SIN PROBAR | W: imagen disfrazada y sin conexión PASA |
+| Sucursales | W: PASA | W: tope del plan, latitud imposible, nombre repetido PASA | W: PASA. REAL U: 403 al subusuario |
 
 ## Backoffice y resto
 | Pantalla | Ideal | Límite | Errores |
 |---|---|---|---|
-| Alta de negocio | REAL (anterior) K `d`, `kyb`, por HTTP. Pantalla por pasos: SIMULADO | REAL (anterior) K `kyb`: beneficiario en lista por documento o nombre, pasaporte | Parcial: quien cargó no aprueba. SIN PROBAR listas no disponibles |
-| Autenticador | REAL (anterior), **en la pantalla**: QR, activar, entrar | REAL (anterior): código de respaldo usado dos veces | Parcial: código equivocado. SIN PROBAR sesión vencida en la pantalla |
-| Roles | Parcial: REAL (anterior), se recorrió el menú con cada rol en la pantalla; asignar y quitar: SIMULADO | SIN PROBAR: quitarse el propio rol, último administrador | SIN PROBAR |
-| Operación | Parcial: REAL (anterior) reverso con dos personas `r10`. **Los tickets de soporte no están en `dev` ni en la unión** (rama de E5): solo se probaron en U6. Recargas, retiros y custodia: solo se abrieron | SIN PROBAR | Parcial: núcleo muerto al autorizar un reverso (`m2`) |
+| Alta de negocio | W: los siete pasos con dos operadoras PASA | W: NIT repetido, más de 100 % y dos toques PASA; **dos guardados a 50 ms NO PASA**, arreglo de E7 en camino | W: archivo disfrazado, sin conexión, respuesta perdida, quien carga no aprueba, Cumplimiento apagado PASA |
+| Autenticador | W: QR, activar, entrar PASA | W: respaldo usado dos veces PASA | W: código malo PASA. SIN PROBAR cambiar de autenticador y sesión vencida |
+| Roles | W: asignar y revocar PASA | W: dos toques, repetido, incompatibles, quitarse el propio PASA. SIN PROBAR último administrador | W: código malo, respuesta perdida, sin permiso PASA |
+| Operación | Parcial: REAL (anterior) reverso con dos personas `r10`. W: las pantallas abren con siete roles, sin errores; no se operó cada una. Los tickets de soporte llegan con la unión 8+9 | SIN PROBAR | W: con el núcleo apagado, aviso y reintento PASA |
 | Proveedores y ERP | REAL: compra, pago, cobro y anulación con Kafka, un asiento cada uno (unión con `7f590752d`). Pantalla: SIMULADO | REAL: evento repetido, otro importe, mes cerrado | REAL: núcleo apagado. Falta la alarma de lo que queda en espera (condición 217) |
 | Grafana | SIN PROBAR: los tableros nunca se abrieron con datos de los servicios. Solo la alarma de compras trabadas disparó y se resolvió | SIN PROBAR | SIN PROBAR |
 
@@ -62,10 +62,12 @@ Además del pedido, probado hoy en E, con el segundo factor encendido y cuadre: 
 | La campana de avisos, vacía | E8, condición 215 |
 | El negocio no puede contestar el chat | E7, condición 120 |
 | Extracto de hoy o de un día sin cierre | E15, #1168 (a confirmar) |
+| Tope del paquete y título largo en Productos | E3 |
+| Dos guardados casi juntos en el alta | E7 |
 
 ## Orden para cerrar los huecos
 1. HECHO por HTTP: cargar, retirar, transferir, QR, compra y retiro del negocio sobre la unión, con cuadre.
 2. HECHO: misma clave y otro código en retiro, transferencia y QR. Falta la cuota, que pide segundo factor en la corrida 9.
-3. Recarga vencida, pagada tarde y rechazada; extracto con 0, 1 y muchos.
+3. HECHO por HTTP: recarga vencida, pagada tarde y rechazada. Falta su pantalla. Extracto con 0, 1 y muchos.
 4. Calificar, ficha del negocio, preferencias de avisos, roles, proveedores, Grafana.
 5. La pantalla real contra los servicios, empezando por cargar y retirar.
