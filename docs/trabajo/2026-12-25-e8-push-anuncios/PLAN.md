@@ -21,6 +21,8 @@
 - El administrador recibe `PUBLICIDAD_ADMINISTRAR`, un permiso nuevo que no abre altas ni cuentas de socios (pedido de la orquestadora y de R3).
 - El consentimiento de marketing vive en `identidad.consentimiento` (tipo `MARKETING`), en un PR propio (pedido de la orquestadora).
 - Límite de frecuencia y horario de descanso de marketing: valores provisorios, configurables. Confirmar con el usuario.
+- Factura de publicidad ya cobrada: qué hacer con el importe (propuesta: saldo a favor). La orquestadora se lo lleva al usuario; mientras, se rechaza.
+- El asiento del ingreso nace al cobrar (CU-104). Para Contabilidad: si además se devenga al facturar.
 - Conversión de una campaña push: definición provisoria en ADR-086. Confirmar con el usuario.
 
 ## H1 — Lo roto (PR 1)
@@ -103,7 +105,8 @@
 | H3.S1.M3 | Desempeño con impresiones, clics y porcentaje | cero impresiones da «sin medición» | `--tests '*Desempeno*'` | TODO |
 | H3.S1.M5 | Entregar, medir y liquidar anuncios con el rol real de la base (P0) | impresión registrada, tope diario y consumo correctos con `svc_publicidad` | `integrationTest --tests '*CU113CU114RolReal*'` | A MEDIAS: arreglado y probado en un commit local; falta subirlo en el PR de anuncios |
 | H3.S1.M6 | La factura mensual tiene líneas y el residuo se asigna a una, de forma determinista (patrón `ResiduoDeRedondeo` de `garantia`) | la suma de líneas es igual al total, también con residuo | `test --tests '*LineasDeFactura*'` | TODO |
-| H3.S1.M7 | Corregir una factura con un documento inverso (patrón `nota_credito_debito` de `tarifas`), nunca editándola | la factura original no cambia; repetir la corrección no duplica | `integrationTest --tests '*CorreccionDeFactura*'` | BLOQUEADO: DECISION_REQUIRED, falta definir quién la aprueba y qué se corrige después de cobrada (orquestadora) |
+| H3.S1.M7 | Corregir una factura NO cobrada con un documento inverso (patrón `nota_credito_debito`), con dos personas | la original no cambia; repetir no duplica; quien la pide no la aprueba; una ya cobrada se rechaza con motivo claro | `integrationTest --tests '*CorreccionDeFactura*'` | TODO |
+| H3.S1.M8 | `erp` crea la cuenta por cobrar al consumir `publicidad.factura_publicidad_generada`; CU-114 corregido a evento con outbox | el mismo mensaje, o la misma factura en otro mensaje, deja una sola cuenta por cobrar | `:servicios:erp:integrationTest --tests '*FacturaDePublicidad*'` + prueba de contrato | TODO |
 | H3.S1.M4 | Pantallas del backoffice con vista previa | sin identificadores técnicos | spec + capturas | TODO |
 
 ## H4 — La app (PR 5)
