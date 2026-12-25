@@ -1,0 +1,43 @@
+Recorrido de la via asistida por HTTP (2026-12-25)
+Reales: identidad, notificaciones y auditoria (jar), PostgreSQL 16 con sus roles y Kafka.
+Dobles declarados: correo (escribe en un archivo) y almacen (servidor S3 local; la imagen de MinIO no se pudo bajar).
+Los dos permisos se sembraron en la base descartable: los trae otra rama. La espera se cumplio corriendo las fechas.
+
+PASS 1 feliz: correo, tres fotos y envio
+PASS 2 una cuenta que no existe responde lo mismo
+PASS 3 credencial ajena no sirve
+PASS 4 la bandeja muestra el pedido y no el de la cuenta inexistente
+PASS 5 el equipo no ve el correo nuevo
+PASS 6 la foto vuelve igual del almacen
+PASS 7 sin permiso 403, sin sesion 401
+PASS 8 verificar sin segundo factor
+PASS 9 no se aprueba lo no verificado
+PASS 10 quien solo verifica no aprueba
+PASS 11 verificar
+PASS 12 la misma persona no aprueba
+PASS 13 una firma de otro pedido no sirve
+PASS 14 otra persona aprueba y empieza la espera
+PASS 15 antes de cumplir la espera no hay codigo
+PASS 16 la duena ve que alguien pidio su cuenta
+PASS 17 aviso en la bandeja de la duena por Kafka
+PASS 18 la duena lo frena
+PASS 19 repetir el freno da cero
+PASS 20 frenado no da codigo aunque pase la espera
+PASS 21 el equipo ve que la duena ya freno uno
+PASS 22 cuatro verificaciones a la vez con la misma firma: una sola
+PASS 23 aprobada
+PASS 24 cumplida la espera sale el codigo al correo nuevo
+PASS 25 seis confirmaciones a la vez: un solo cambio
+PASS 26 el correo nuevo quedo en la cuenta y el viejo recibio aviso
+PASS 27 el autenticador perdido dejo de servir
+PASS 28 la clave vieja no entra y la nueva si
+PASS 29 sacar plata queda en espera
+PASS 30 veinte subidas a la vez: nunca mas de doce
+PASS 31 un archivo que no es foto se rechaza
+PASS 32 tope por correo: misma respuesta y a lo sumo tres mensajes
+PASS 33 ni correos, telefonos, codigos ni credenciales en el log
+FALLAS 0 []
+
+Suites del mismo codigo:
+identidad: test 268, web 240, integracion 512, 0 fallas. notificaciones: test 116, web 63, integracion 214, 0 fallas. check de las dos: BUILD SUCCESSFUL.
+app: recuperacion_asistida_test 8/8. backoffice: acceso 15/15, visual 18/18 (3 anchos, 2 temas, capturas miradas).
