@@ -46,6 +46,8 @@ dependencies {
     testImplementation(project(":plataforma:comun-pruebas"))
     testImplementation(libs.bundles.pruebas)   // JUnit 5, AssertJ, Testcontainers, ArchUnit
     testImplementation(libs.spring.boot.jdbc)  // DriverManagerDataSource, DataSourceTransactionManager
+    // Para arrancar un broker real en las pruebas; el motivo, en servicios/notificaciones/build.gradle.kts.
+    testRuntimeOnly("commons-codec:commons-codec")
 }
 
 // JPA esta PROHIBIDO (ADR-016): compite con sql/ por la propiedad del esquema y
