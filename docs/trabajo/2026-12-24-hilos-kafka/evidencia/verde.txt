@@ -1,0 +1,10 @@
+    SIN BROKER 20 s: pendientes=30, avisos propios=1, lineas de log=56
+    CON BROKER: publicados=30, recibidos=30, repetidos=0
+    CORTE 25 s: sin publicar=10, FALLIDO=0
+    VUELTA: publicados=40, repetidos=1
+BUILD SUCCESSFUL in 1m 53s
+<testsuite name="bo.aportaya.plataforma.mensajeria.hilos.ArranqueHilosKafkaTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-25T01:41:09.935Z"  time="45.997">
+  <testcase name="spring.threads.virtual.enabled=true" classname="bo.aportaya.plataforma.mensajeria.hilos.ArranqueHilosKafkaTest" time="22.71"/>
+  <testcase name="spring.threads.virtual.enabled=false" classname="bo.aportaya.plataforma.mensajeria.hilos.ArranqueHilosKafkaTest" time="23.259"/>
+<testsuite name="bo.aportaya.plataforma.mensajeria.hilos.ArranqueSinKafkaTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-25T01:40:06.990Z"  time="62.942">
+  <testcase name="sin resolver `kafka`: levanta y guarda; al aparecer consume todo una vez; un corte no pierde nada" classname="bo.aportaya.plataforma.mensajeria.hilos.ArranqueSinKafkaTest" time="62.926"/>
