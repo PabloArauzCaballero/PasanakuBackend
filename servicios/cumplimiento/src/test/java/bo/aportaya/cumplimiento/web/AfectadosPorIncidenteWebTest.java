@@ -221,16 +221,12 @@ class AfectadosPorIncidenteWebTest {
     @DisplayName("estimar y resolver responden 204; cero, sin motivo o con campos de mas, 400")
     void estimacion() throws Exception {
         String ruta = "/afectados/estimacion";
-        mvc.perform(conCuerpo(ruta, "{\"cantidad\":3,\"motivo\":\"Aparecieron dos mas\"}")
-                        .with(Sesiones.como("RESPONSABLE_SEGURIDAD")))
+        String motivo = ",\"motivo\":\"Aparecieron dos mas\"";
+        mvc.perform(conCuerpo(ruta, "{\"cantidad\":3" + motivo + "}").with(Sesiones.como("RESPONSABLE_SEGURIDAD")))
                 .andExpect(status().isNoContent());
         verify(estimar).estimar(eq(INCIDENTE), eq(3), eq("Aparecieron dos mas"), any());
-        for (String malo : List.of(
-                "{\"cantidad\":0,\"motivo\":\"Aparecieron dos mas\"}",
-                "{\"cantidad\":3}",
-                "{\"cantidad\":3,\"motivo\":\"corto\"}",
-                "{\"cantidad\":3,\"motivo\":\"Aparecieron dos mas\",\"nombre\":\"x\"}")) {
-            mvc.perform(conCuerpo(ruta, malo).with(Sesiones.como("RESPONSABLE_SEGURIDAD")))
+        for (String malo : List.of("0" + motivo, "3", "3,\"motivo\":\"corto\"", "3,\"nombre\":\"x\"" + motivo)) {
+            mvc.perform(conCuerpo(ruta, "{\"cantidad\":" + malo + "}").with(Sesiones.como("RESPONSABLE_SEGURIDAD")))
                     .andExpect(status().isBadRequest());
         }
         mvc.perform(conCuerpo(ruta + "/" + LISTA + "/resolucion", "{\"decision\":\"DESCARTAR\"}")

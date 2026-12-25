@@ -63,6 +63,18 @@ Supuestos míos, a confirmar con Cumplimiento:
 | H3.S1.M3 | La base impide el alta ya avisada, descartar a uno confirmado, mover la fila y reescribir la lista | cada escritura se rechaza | `CierreDelAvisoRepositorioTest.loQueImpideLaBase` → verde | HECHO |
 | H3.S1.M4 | Pantalla: los dos números, el motivo y el pedido | capturas miradas | `test:front`, `test:a11y`, `aviso-a-afectados.e2e.ts` → verde | HECHO |
 
+## H4 — La cantidad puede cambiar y nadie cierra lo que avisó (R3 y orquestadora, 2026-12-25)
+**CA:** la estimación se actualiza sin pisar la anterior, y quien avisó por otro medio no confirma el cierre. **DoD:** la tabla. **Estado:** HECHO
+### H4.S1 — Estimación y avisos a mano
+**CA:** igual que el hito. **DoD:** la tabla. **Estado:** HECHO
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Estimaciones: vale la última; bajar pide dos personas | la primera no se pisa; a solas, la base lo rechaza | `CU55AvisoALosAfectadosTest.criterio10` y `CierreDelAvisoRepositorioTest` → verde | HECHO |
+| H4.S1.M2 | Aviso por otro medio solo a quien «no le llegó», con rastro, sin cerrar solo | en camino se rechaza | `otroMedioSoloAlQueNoLeLlego` → verde | HECHO |
+| H4.S1.M3 | El cierre lo confirma alguien que no registró esos avisos | el servicio y la base lo rechazan | igual → verde | HECHO |
+| H4.S1.M4 | Al reabrir queda la fecha anterior | figura en la bitácora | `subirLaCantidad` → verde | HECHO |
+| H4.S1.M5 | Pantalla | capturas miradas | `test:front`, `test:a11y`, `aviso-a-afectados.e2e.ts` → verde | HECHO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

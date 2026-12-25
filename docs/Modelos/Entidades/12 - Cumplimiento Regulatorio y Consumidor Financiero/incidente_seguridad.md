@@ -9,7 +9,7 @@ estereotipo: Raíz de agregado
 clave_primaria: [id]
 columnas: 18
 fk_salientes: 4
-fk_entrantes: 3
+fk_entrantes: 4
 append_only: false
 ---
 
@@ -63,12 +63,13 @@ append_only: false
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
 | [[cierre_aviso_incidente]] | `incidente_seguridad_id` | 12 | [[cierre_aviso_incidente.incidente_seguridad_id → incidente_seguridad]] |
+| [[estimacion_afectados_incidente]] | `incidente_seguridad_id` | 12 | [[estimacion_afectados_incidente.incidente_seguridad_id → incidente_seguridad]] |
 | [[lista_afectados_incidente]] | `incidente_seguridad_id` | 12 | [[lista_afectados_incidente.incidente_seguridad_id → incidente_seguridad]] |
 | [[titular_afectado]] | `incidente_seguridad_id` | 12 | [[titular_afectado.incidente_seguridad_id → incidente_seguridad]] |
 
 ## Entidades vecinas
 
-[[activo_informacion]] · [[cierre_aviso_incidente]] · [[evento_riesgo_operativo]] · [[incidente_operativo]] · [[lista_afectados_incidente]] · [[titular_afectado]] · [[usuario]]
+[[activo_informacion]] · [[cierre_aviso_incidente]] · [[estimacion_afectados_incidente]] · [[evento_riesgo_operativo]] · [[incidente_operativo]] · [[lista_afectados_incidente]] · [[titular_afectado]] · [[usuario]]
 
 ## Notas del modelo
 

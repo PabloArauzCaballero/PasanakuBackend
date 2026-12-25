@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 public class EstimacionesRepositorio {
 
     /** Las que se muestran: las mas nuevas. */
-    private static final int TOPE = 50;
+    private static final int CUANTAS_SE_MUESTRAN = 50;
 
     public int declarados(DSLContext dsl, UUID incidenteId) {
         return dsl.fetchOne("SELECT cumplimiento.fn_seg_afectados_declarados(?)", incidenteId)
@@ -52,7 +52,7 @@ public class EstimacionesRepositorio {
                           FROM cumplimiento.estimacion_afectados_incidente
                          WHERE incidente_seguridad_id = ? ORDER BY numero DESC LIMIT ?""",
                         incidenteId,
-                        TOPE)
+                        CUANTAS_SE_MUESTRAN)
                 .map(f -> new EstimacionDeAfectados(
                         f.get("id", UUID.class),
                         f.get("anterior", Integer.class),

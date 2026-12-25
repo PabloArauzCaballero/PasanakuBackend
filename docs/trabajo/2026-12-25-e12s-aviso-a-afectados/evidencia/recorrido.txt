@@ -22,12 +22,19 @@
    en la bitacora: CIERRE_PEDIDO, CIERRE_CONFIRMADO
 9b. aparece otra persona afectada: se carga y se confirma, y el incidente deja de estar notificado
     notificado: no
-    a la de la cuenta bloqueada se le avisa por otro medio:  [204]
+    por otro medio a quien ya le llego: AP-CU55-09 [422]  · a la de la cuenta bloqueada:  [204]
     les llego a los cuatro, se declararon tres: no se cierra solo
     {'situacion': 'NUMEROS_DISTINTOS', 'declarados': 3, 'afectados': 4, 'avisados': 3, 'avisadosPorOtroMedio': 1, 'enCamino': 0, 'sinEntregar': 0, 'sePuedeCerrar': True} notificado: no
+9c. Seguridad sube la cantidad a cinco y despues pide bajarla a cuatro
+    subir:  [204] · bajar:  [204]
+    confirma quien lo pidio: AP-CU55-07 [422]  · otra persona:  [204]
+    {'situacion': 'AVISADO', 'declarados': 4, 'afectados': 4, 'avisados': 3, 'avisadosPorOtroMedio': 1, 'enCamino': 0, 'sinEntregar': 0, 'sePuedeCerrar': True} notificado: no
+    coinciden, pero uno fue avisado por telefono: lo pide el oficial y lo confirma quien llamo:  [204]
+    AP-CU55-07 [422]  · otra persona de Seguridad:  [204]
+    {'situacion': 'AVISADO', 'declarados': 4, 'afectados': 4, 'avisados': 3, 'avisadosPorOtroMedio': 1, 'enCamino': 0, 'sinEntregar': 0, 'sePuedeCerrar': False} notificado: si
 10. los mismos cuatro eventos otra vez
     avisos guardados: 4
-    {'situacion': 'NUMEROS_DISTINTOS', 'declarados': 3, 'afectados': 4, 'avisados': 3, 'avisadosPorOtroMedio': 1, 'enCamino': 0, 'sinEntregar': 0, 'sePuedeCerrar': True} notificado: no
+    {'situacion': 'AVISADO', 'declarados': 4, 'afectados': 4, 'avisados': 3, 'avisadosPorOtroMedio': 1, 'enCamino': 0, 'sinEntregar': 0, 'sePuedeCerrar': False} notificado: si
 11. lo que lee la persona:
-    Un incidente de seguridad alcanzó estos datos tuyos: contacto y contraseña; desde el 20/12/2026. Cambiá tu contraseña y desconfiá de quien te pida códigos. Consultá en la app, en Ayuda. Referencia INC-20261225-0380D0.
+    Un incidente de seguridad alcanzó estos datos tuyos: contacto y contraseña; desde el 20/12/2026. Cambiá tu contraseña y desconfiá de quien te pida códigos. Consultá en la app, en Ayuda. Referencia INC-20261225-17E53B.
 12. colas de fallos: 0 mensajes
