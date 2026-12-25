@@ -23,7 +23,7 @@ const SENSIBILIDADES: Record<string, string> = { NINGUNA: 'Ninguna', PERSONAL: '
   imports: [BarraDeFiltros, Boton, CajonDeRevision, ChipEstado, EstadoVacio, TablaDeDatos, TarjetaKPI],
   template: `
     <div class="cifras">
-      <ap-tarjeta-kpi [etiqueta]="t.metricas.columnas" [valor]="'' + cifras().columnas" />
+      <ap-tarjeta-kpi [etiqueta]="t.metricas.columnas" [valor]="'' + cifras().columnas" icono="columnas" />
       <ap-tarjeta-kpi [etiqueta]="t.metricas.personales" [valor]="'' + cifras().personales" icono="persona" [tono]="cifras().personales ? 'pii' : 'neutro'" />
       <ap-tarjeta-kpi [etiqueta]="t.metricas.financieras" [valor]="'' + cifras().financieras" icono="aporte" [tono]="cifras().financieras ? 'info' : 'neutro'" />
       <ap-tarjeta-kpi [etiqueta]="t.metricas.descritas" [valor]="'' + cifras().descritas" icono="libro" [pista]="textos.metricas.pista(cifras().descritas, cifras().columnas)" />

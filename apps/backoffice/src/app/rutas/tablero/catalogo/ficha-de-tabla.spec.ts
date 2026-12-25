@@ -84,7 +84,9 @@ describe('FichaDeTabla', () => {
 
   it('inválido: una tabla que no está (404) lo dice sin ofrecer reintentar en vano', async () => {
     const el = await abrir('/tablero/catalogo-de-datos/aportes/tabla_que_no_existe', (r) => r.flush(null, { status: 404, statusText: 'Not Found' }))
-    expect(el.textContent).toContain('No encontramos lo que buscabas')
+    expect(el.querySelector('h1')?.textContent?.trim(), 'dice cuál es la que no está').toBe('aportes.tabla_que_no_existe')
+    expect(el.textContent).toContain('Esta tabla no está en el catálogo')
+    expect(el.querySelector('ap-boton')?.textContent, 'y ofrece la salida').toContain('Volver al catálogo')
     expect(el.textContent).not.toContain('Volver a intentar')
   })
 

@@ -70,7 +70,7 @@ export const textosCatalogo = {
     volver: 'Volver al catálogo',
     editar: 'Editar ficha',
     sinDescripcion: 'Tabla pendiente de completar con su propósito de negocio, su responsable y sus reglas operativas.',
-    noExiste: (tabla: string) => `La tabla «${tabla}» no está en el catálogo. Puede que se haya renombrado: buscala en la lista.`,
+    noExiste: { titulo: 'Esta tabla no está en el catálogo', explicacion: 'Puede que haya cambiado de nombre o de esquema, o que el enlace sea viejo. Volvé al catálogo y buscala en la lista.' },
     vistas: { general: 'Vista general', columnas: 'Columnas', relaciones: 'Relaciones', operaciones: 'Operaciones', gobierno: 'Gobierno' },
     etiquetaDeVistas: 'Vista de la ficha',
     identificacion: { titulo: 'Identificación técnica', descripcion: 'Cómo existe la tabla en la base y en el código.', esquema: 'Esquema', tabla: 'Tabla', servicio: 'Servicio dueño', compartido: 'Compartido (ningún servicio es dueño)', appendOnly: 'Solo se agregan filas', modulo: 'Módulo' },

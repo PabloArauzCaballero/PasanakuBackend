@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core'
 import { toSignal } from '@angular/core/rxjs-interop'
-import { ActivatedRoute, Router, RouterLink } from '@angular/router'
+import { ActivatedRoute, Router } from '@angular/router'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
@@ -8,8 +8,9 @@ import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pant
 import { Pestanas, type Pestana } from '@aportaya/ui/pestanas/pestanas'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { Sesion } from '../../../nucleo/sesion'
-import { ResumenDelCatalogoRemoto, clasificacionDe, fichaRemota } from './dominio'
+import { ResumenDelCatalogoRemoto, clasificacionDe, fichaRemota, noSeEncontro } from './dominio'
 import { ESTADOS, REVISIONES, gobiernoDe, tonoDeEstado, tonoDeRevision } from './gobierno'
+import { TablaQueNoEsta } from './tabla-que-no-esta'
 import { textosCatalogo } from './textos'
 import { VistaColumnas } from './vista-columnas'
 import { VistaGeneral } from './vista-general'
@@ -30,38 +31,39 @@ type Vista = (typeof VISTAS)[number]
 @Component({
   selector: 'ap-ficha-de-tabla',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Boton, CabeceraDePagina, ChipEstado, EstadoDePantalla, Pestanas, RouterLink, VistaColumnas, VistaGeneral, VistaGobierno, VistaOperaciones, VistaRelaciones],
+  imports: [Boton, CabeceraDePagina, ChipEstado, EstadoDePantalla, Pestanas, TablaQueNoEsta, VistaColumnas, VistaGeneral, VistaGobierno, VistaOperaciones, VistaRelaciones],
   template: `
-    <ap-estado-de-pantalla [recurso]="remoto" [mensajeVacio]="t.noExiste(esquema() + '.' + tabla())" explicacionVacio="La tabla no existe en este esquema. Volvé al catálogo y elegila de la lista." [etiquetaDeCarga]="textos.cargando" (reintentar)="remoto.reload()">
-      @if (ficha(); as f) {
-        <ap-cabecera-de-pagina [eyebrow]="t.eyebrow" [titulo]="f.esquema + '.' + f.tabla" [descripcion]="f.negocio.queEs ?? t.sinDescripcion">
-          @if (puedeEditar()) { <ap-boton acciones variante="primario" tamano="sm" icono="editar" (pulsado)="editar()">{{ t.editar }}</ap-boton> }
-          @if (personales()) { <ap-chip-estado acciones tono="pii">{{ textos.columnasLista.personales }}</ap-chip-estado> }
-          <ap-chip-estado acciones [tono]="tonoRevision()">{{ revision() }}</ap-chip-estado>
-          <ap-chip-estado acciones [tono]="tonoEstado()">{{ estado() }}</ap-chip-estado>
-        </ap-cabecera-de-pagina>
-        <ap-pestanas [etiqueta]="t.etiquetaDeVistas" estilo="segmentada" [pestanas]="pestanas()" [elegida]="vista()" (elegidaChange)="irA($event)" />
-        <div role="tabpanel" [id]="'panel-' + vista()" [attr.aria-labelledby]="'pestana-' + vista()">
-          @switch (vista()) {
-            @case ('columnas') { <ap-vista-columnas [tabla]="f" (cambio)="remoto.reload()" /> }
-            @case ('relaciones') { <ap-vista-relaciones [tabla]="f" /> }
-            @case ('operaciones') { <ap-vista-operaciones [tabla]="f" /> }
-            @case ('gobierno') { <ap-vista-gobierno [tabla]="f" [politicas]="politicas()" /> }
-            @default { <ap-vista-general [tabla]="f" [politicas]="politicas()" /> }
-          }
-        </div>
-      } @else {
-        <p role="status" class="nota">{{ t.noExiste(esquema() + '.' + tabla()) }}</p>
-        <a routerLink="/tablero/catalogo-de-datos" class="volver">{{ t.volver }}</a>
-      }
-    </ap-estado-de-pantalla>
+    @if (noEsta()) {
+      <ap-tabla-que-no-esta [esquema]="esquema()" [tabla]="tabla()" />
+    } @else {
+      <ap-estado-de-pantalla [recurso]="remoto" [mensajeVacio]="t.noExiste.titulo" [explicacionVacio]="t.noExiste.explicacion" [etiquetaDeCarga]="textos.cargando" (reintentar)="remoto.reload()">
+        @if (ficha(); as f) {
+          <div class="contenido">
+            <ap-cabecera-de-pagina [eyebrow]="t.eyebrow" [titulo]="f.esquema + '.' + f.tabla" [descripcion]="f.negocio.queEs ?? t.sinDescripcion">
+              @if (puedeEditar()) { <ap-boton acciones variante="primario" tamano="sm" icono="editar" (pulsado)="editar()">{{ t.editar }}</ap-boton> }
+              @if (personales()) { <ap-chip-estado acciones tono="pii">{{ textos.columnasLista.personales }}</ap-chip-estado> }
+              <ap-chip-estado acciones [tono]="tonoRevision()">{{ revision() }}</ap-chip-estado>
+              <ap-chip-estado acciones [tono]="tonoEstado()">{{ estado() }}</ap-chip-estado>
+            </ap-cabecera-de-pagina>
+            <ap-pestanas [etiqueta]="t.etiquetaDeVistas" estilo="segmentada" [pestanas]="pestanas()" [elegida]="vista()" (elegidaChange)="irA($event)" />
+            <div role="tabpanel" [id]="'panel-' + vista()" [attr.aria-labelledby]="'pestana-' + vista()">
+              @switch (vista()) {
+                @case ('columnas') { <ap-vista-columnas [tabla]="f" (cambio)="remoto.reload()" /> }
+                @case ('relaciones') { <ap-vista-relaciones [tabla]="f" /> }
+                @case ('operaciones') { <ap-vista-operaciones [tabla]="f" /> }
+                @case ('gobierno') { <ap-vista-gobierno [tabla]="f" [politicas]="politicas()" /> }
+                @default { <ap-vista-general [tabla]="f" [politicas]="politicas()" /> }
+              }
+            </div>
+          </div>
+        }
+      </ap-estado-de-pantalla>
+    }
   `,
   styles: `
     :host { display: block; min-width: 0; }
-    ap-estado-de-pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
-    .nota { margin: 0; color: var(--text); }
-    .volver { justify-self: start; min-height: var(--area-tactil); display: inline-flex; align-items: center; color: var(--brand-texto); }
-    .volver:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
+    /* El espacio va acá y no en «ap-estado-de-pantalla»: él envuelve lo proyectado y su grilla no llega a estas partes. */
+    .contenido { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
   `,
 })
 export class FichaDeTabla {
@@ -81,6 +83,7 @@ export class FichaDeTabla {
   }
 
   protected readonly ficha = computed(() => (this.remoto.hasValue() ? this.remoto.value() : undefined))
+  protected readonly noEsta = computed(() => noSeEncontro(this.remoto.error()))
   protected readonly politicas = computed(() => (this.resumen.recurso.hasValue() ? (this.resumen.recurso.value()?.politicasDeRetencion ?? []) : []))
   protected readonly puedeEditar = computed(() => this.sesion.puede('CATALOGO_DATOS_EDITAR'))
   protected readonly personales = computed(() => {

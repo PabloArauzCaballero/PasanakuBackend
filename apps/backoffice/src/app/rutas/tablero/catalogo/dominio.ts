@@ -58,6 +58,9 @@ export function fichaRemota(esquema: () => string, tabla: () => string): HttpRes
   return httpResource<TablaDelCatalogo>(() => urlDeFicha(gateway, esquema(), tabla()))
 }
 
+/** La ficha pedida no está en el catálogo: 404, tal como lo deja el interceptor de errores. */
+export const noSeEncontro = (error: unknown): boolean => (error as { estado?: number } | undefined)?.estado === 404
+
 /** Sin acentos ni mayúsculas: «Obligación» encuentra «obligacion_aporte». */
 export function normalizar(valor: string): string {
   return valor

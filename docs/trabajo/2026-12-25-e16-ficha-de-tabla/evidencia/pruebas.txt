@@ -1,0 +1,15 @@
+# Antes del arreglo (dev 9c52b00de): playwright test catalogo-ficha
+  5 failed
+  - ficha y configurar, tabla que no está: heading 'aportes.no_existe' → element(s) not found
+  - cifras con icono: Expected: 5  Received: 4
+  - configurar, cabecera y formulario: Expected: >= 16  Received: 0
+  - lista, tabla y paginación: Expected: >= 16  Received: 0
+
+# Después: playwright test catalogo-ficha catalogo-gobierno --workers=1 --retries 0
+  13 passed (2.1m)
+
+# yarn typecheck → typecheck=0
+# yarn lint → TODO OK, lint=0
+# yarn test:front --watch=false
+ Test Files  274 passed (274)
+      Tests  1945 passed (1945)

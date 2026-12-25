@@ -14,9 +14,10 @@ import { Interruptor } from '@aportaya/ui/interruptor/interruptor'
 import { ListaDeOpciones } from '@aportaya/ui/lista-de-opciones/lista-de-opciones'
 import { Tarjeta } from '@aportaya/ui/tarjeta/tarjeta'
 import { mensajeDe } from '../../../nucleo/errores'
-import { ResumenDelCatalogoRemoto, clasificacionDe, fichaRemota } from './dominio'
+import { ResumenDelCatalogoRemoto, clasificacionDe, fichaRemota, noSeEncontro } from './dominio'
 import { GuardadoDeFicha } from './dominio/guardado-de-ficha'
 import { ESTADOS, REVISIONES, borradorDe, entradaDe, gobiernoDe, type Borrador } from './gobierno'
+import { TablaQueNoEsta } from './tabla-que-no-esta'
 import { textosCatalogo } from './textos'
 import { textosGobierno as t } from './textos-gobierno'
 
@@ -29,46 +30,52 @@ import { textosGobierno as t } from './textos-gobierno'
 @Component({
   selector: 'ap-pantalla-de-ficha-de-gobierno',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AreaDeTexto, Boton, CabeceraDePagina, CabeceraDeSeccion, Campo, ChipEstado, DialogoDeConfirmacion, EstadoDeError, EstadoDePantalla, Interruptor, ListaDeOpciones, Tarjeta],
+  imports: [AreaDeTexto, Boton, CabeceraDePagina, CabeceraDeSeccion, Campo, ChipEstado, DialogoDeConfirmacion, EstadoDeError, EstadoDePantalla, Interruptor, ListaDeOpciones, TablaQueNoEsta, Tarjeta],
   template: `
-    <ap-estado-de-pantalla [recurso]="remoto" [mensajeVacio]="textos.ficha.noExiste(esquema() + '.' + tabla())" explicacionVacio="La tabla no figura en el catálogo de gobierno. Volvé al catálogo y elegila de la lista; puede haber cambiado de nombre." [etiquetaDeCarga]="textos.cargando" (reintentar)="remoto.reload()">
-      @if (ficha(); as f) {
-        <ap-cabecera-de-pagina [eyebrow]="t.eyebrow" [titulo]="t.configurar" [descripcion]="t.descripcion(f.esquema + '.' + f.tabla)">
-          <ap-boton acciones variante="fantasma" tamano="sm" icono="flechaIzquierda" (pulsado)="volver()">{{ t.volver }}</ap-boton>
-        </ap-cabecera-de-pagina>
-        <form class="formulario" (submit)="$event.preventDefault(); pedirConfirmacion()">
-          <ap-tarjeta [relieve]="true">
-            <ap-cabecera-de-seccion icono="libro" [titulo]="t.fichaDeNegocio" [descripcion]="t.fichaDeNegocioDescripcion" />
-            <div class="campos">
-              <ap-campo [etiqueta]="t.responsable" [valor]="borrador().responsable" (valorChange)="cambiar('responsable', $event)" [tooltip]="t.ayudaResponsable" />
-              <ap-lista-de-opciones [etiqueta]="t.retencion" [opciones]="opcionesRetencion()" [valor]="borrador().politicaRetencionId" (valorChange)="cambiar('politicaRetencionId', $event)" textoVacio="Sin política" [tooltip]="t.ayudaRetencion" />
-              <ap-lista-de-opciones [etiqueta]="t.estado" [opciones]="opcionesEstado" [valor]="borrador().estado" (valorChange)="cambiar('estado', $event)" [tooltip]="t.ayudaEstado" />
-              <ap-lista-de-opciones [etiqueta]="t.revision" [opciones]="opcionesRevision" [valor]="borrador().estadoRevision" (valorChange)="cambiar('estadoRevision', $event)" [tooltip]="t.ayudaRevision" />
-              <ap-area-de-texto class="ancho" [etiqueta]="t.nota" [maximo]="500" [valor]="borrador().notaRevision" (valorChange)="cambiar('notaRevision', $event)" [tooltip]="t.ayudaNota" />
-            </div>
-          </ap-tarjeta>
-          <ap-tarjeta [relieve]="true">
-            <ap-cabecera-de-seccion icono="candado" [titulo]="t.clasificacion" [descripcion]="t.clasificacionDescripcion" />
-            <div class="chips">
-              <ap-chip-estado [tono]="personales() ? 'pii' : 'apagado'">{{ textos.ficha.clasificacion.personales }}: {{ personales() ? 'Sí' : 'No' }}</ap-chip-estado>
-              <ap-chip-estado [tono]="financieros() ? 'info' : 'apagado'">{{ textos.ficha.clasificacion.financieros }}: {{ financieros() ? 'Sí' : 'No' }}</ap-chip-estado>
-            </div>
-            <ap-interruptor [activo]="borrador().criticaParaAuditoria" (activoChange)="cambiar('criticaParaAuditoria', $event)">{{ t.critica }}</ap-interruptor>
-            <p class="ayuda">{{ t.ayudaCritica }}</p>
-          </ap-tarjeta>
-          @if (error()) { <ap-estado-de-error [titulo]="t.noSeGuardo" [mensaje]="error()!" [conReintento]="false" /> }
-          <div class="acciones">
-            <ap-boton variante="fantasma" icono="cerrar" (pulsado)="volver()">{{ t.cancelar }}</ap-boton>
-            <ap-boton variante="primario" tipo="submit" icono="guardar" [deshabilitado]="cambios() === 0 || guardando()" [cargando]="guardando()">{{ t.guardar }}</ap-boton>
+    @if (noEsta()) {
+      <ap-tabla-que-no-esta [esquema]="esquema()" [tabla]="tabla()" />
+    } @else {
+      <ap-estado-de-pantalla [recurso]="remoto" [mensajeVacio]="textos.ficha.noExiste.titulo" [explicacionVacio]="textos.ficha.noExiste.explicacion" [etiquetaDeCarga]="textos.cargando" (reintentar)="remoto.reload()">
+        @if (ficha(); as f) {
+          <div class="contenido">
+            <ap-cabecera-de-pagina [eyebrow]="t.eyebrow" [titulo]="t.configurar" [descripcion]="t.descripcion(f.esquema + '.' + f.tabla)">
+              <ap-boton acciones variante="fantasma" tamano="sm" icono="flechaIzquierda" (pulsado)="volver()">{{ t.volver }}</ap-boton>
+            </ap-cabecera-de-pagina>
+            <form class="formulario" (submit)="$event.preventDefault(); pedirConfirmacion()">
+              <ap-tarjeta [relieve]="true">
+                <ap-cabecera-de-seccion icono="libro" [titulo]="t.fichaDeNegocio" [descripcion]="t.fichaDeNegocioDescripcion" />
+                <div class="campos">
+                  <ap-campo [etiqueta]="t.responsable" [valor]="borrador().responsable" (valorChange)="cambiar('responsable', $event)" [tooltip]="t.ayudaResponsable" />
+                  <ap-lista-de-opciones [etiqueta]="t.retencion" [opciones]="opcionesRetencion()" [valor]="borrador().politicaRetencionId" (valorChange)="cambiar('politicaRetencionId', $event)" textoVacio="Sin política" [tooltip]="t.ayudaRetencion" />
+                  <ap-lista-de-opciones [etiqueta]="t.estado" [opciones]="opcionesEstado" [valor]="borrador().estado" (valorChange)="cambiar('estado', $event)" [tooltip]="t.ayudaEstado" />
+                  <ap-lista-de-opciones [etiqueta]="t.revision" [opciones]="opcionesRevision" [valor]="borrador().estadoRevision" (valorChange)="cambiar('estadoRevision', $event)" [tooltip]="t.ayudaRevision" />
+                  <ap-area-de-texto class="ancho" [etiqueta]="t.nota" [maximo]="500" [valor]="borrador().notaRevision" (valorChange)="cambiar('notaRevision', $event)" [tooltip]="t.ayudaNota" />
+                </div>
+              </ap-tarjeta>
+              <ap-tarjeta [relieve]="true">
+                <ap-cabecera-de-seccion icono="candado" [titulo]="t.clasificacion" [descripcion]="t.clasificacionDescripcion" />
+                <div class="chips">
+                  <ap-chip-estado [tono]="personales() ? 'pii' : 'apagado'">{{ textos.ficha.clasificacion.personales }}: {{ personales() ? 'Sí' : 'No' }}</ap-chip-estado>
+                  <ap-chip-estado [tono]="financieros() ? 'info' : 'apagado'">{{ textos.ficha.clasificacion.financieros }}: {{ financieros() ? 'Sí' : 'No' }}</ap-chip-estado>
+                </div>
+                <ap-interruptor [activo]="borrador().criticaParaAuditoria" (activoChange)="cambiar('criticaParaAuditoria', $event)">{{ t.critica }}</ap-interruptor>
+                <p class="ayuda">{{ t.ayudaCritica }}</p>
+              </ap-tarjeta>
+              @if (error()) { <ap-estado-de-error [titulo]="t.noSeGuardo" [mensaje]="error()!" [conReintento]="false" /> }
+              <div class="acciones">
+                <ap-boton variante="fantasma" icono="cerrar" (pulsado)="volver()">{{ t.cancelar }}</ap-boton>
+                <ap-boton variante="primario" tipo="submit" icono="guardar" [deshabilitado]="cambios() === 0 || guardando()" [cargando]="guardando()">{{ t.guardar }}</ap-boton>
+              </div>
+            </form>
           </div>
-        </form>
-        <ap-dialogo-de-confirmacion [titulo]="t.confirmarTitulo" [descripcion]="t.confirmarDescripcion(f.esquema + '.' + f.tabla, cambios())" [textoDeConfirmar]="t.guardar" [cargando]="guardando()" [(abierto)]="confirmando" (confirmar)="guardar()" />
-      }
-    </ap-estado-de-pantalla>
+          <ap-dialogo-de-confirmacion [titulo]="t.confirmarTitulo" [descripcion]="t.confirmarDescripcion(f.esquema + '.' + f.tabla, cambios())" [textoDeConfirmar]="t.guardar" [cargando]="guardando()" [(abierto)]="confirmando" (confirmar)="guardar()" />
+        }
+      </ap-estado-de-pantalla>
+    }
   `,
   styles: `
     :host { display: block; min-width: 0; }
-    ap-estado-de-pantalla, .formulario { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
+    .contenido, .formulario { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
     .campos { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); margin-top: var(--s4); }
     .ancho { grid-column: 1 / -1; }
     .chips { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s4) 0; }
@@ -89,6 +96,7 @@ export class PantallaDeFichaDeGobierno {
   protected readonly opcionesEstado = Object.entries(ESTADOS).map(([valor, texto]) => ({ valor, texto }))
   protected readonly opcionesRevision = Object.entries(REVISIONES).map(([valor, texto]) => ({ valor, texto }))
   protected readonly ficha = computed(() => (this.remoto.hasValue() ? this.remoto.value() : undefined))
+  protected readonly noEsta = computed(() => noSeEncontro(this.remoto.error()))
   protected readonly opcionesRetencion = computed(() =>
     (this.resumen.recurso.hasValue() ? (this.resumen.recurso.value()?.politicasDeRetencion ?? []) : []).map((p) => ({ valor: p.id, texto: t.opcionRetencion(p.entidad, p.mesesRetencionActiva, p.accionAlVencer) })),
   )

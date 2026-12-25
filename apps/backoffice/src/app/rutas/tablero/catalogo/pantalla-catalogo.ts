@@ -54,27 +54,29 @@ const VISTAS = ['tablas', 'esquemas'] as const
             @if (p.total === 0) {
               <ap-estado-vacio motivo="porFiltro" [titulo]="t.vacio" [explicacion]="t.vacioExplicacion" (actuar)="limpiarTodo()" />
             } @else {
-              <ap-tabla-de-datos [titulo]="t.titulo" [columnas]="columnas" [estado]="{ tipo: 'lista', filas: filas() }" [identidad]="porId" densidad="compacta" [cabecera]="true" [textoRegistros]="t.registros" [totalDeRegistros]="p.total">
-                <ng-template #celda let-f let-columna="columna">
-                  @switch (columna.clave) {
-                    @case ('tabla') {
-                      <!-- Nombre y descripción en un solo bloque: en el celular la fila es flexible y como dos piezas se partían letra a letra. -->
-                      <span class="tabla">
-                        <a class="nombre" [routerLink]="['/tablero/catalogo-de-datos', f.esquema, f.tabla]">{{ f.tabla }}</a>
-                        <span class="que-es">{{ f.queEs }}</span>
-                      </span>
+              <div class="panel">
+                <ap-tabla-de-datos [titulo]="t.titulo" [columnas]="columnas" [estado]="{ tipo: 'lista', filas: filas() }" [identidad]="porId" densidad="compacta" [cabecera]="true" [textoRegistros]="t.registros" [totalDeRegistros]="p.total">
+                  <ng-template #celda let-f let-columna="columna">
+                    @switch (columna.clave) {
+                      @case ('tabla') {
+                        <!-- Nombre y descripción en un solo bloque: en el celular la fila es flexible y como dos piezas se partían letra a letra. -->
+                        <span class="tabla">
+                          <a class="nombre" [routerLink]="['/tablero/catalogo-de-datos', f.esquema, f.tabla]">{{ f.tabla }}</a>
+                          <span class="que-es">{{ f.queEs }}</span>
+                        </span>
+                      }
+                      @case ('esquema') {
+                        <span class="tabla"><code>{{ f.esquema }}</code>@if (f.infraestructura) { <span class="que-es">{{ t.infraestructura }}</span> }</span>
+                      }
+                      @case ('estado') { <ap-chip-estado [tono]="f.tonoEstado">{{ f.estado }}</ap-chip-estado> }
+                      @case ('revision') { <ap-chip-estado [tono]="f.tonoRevision">{{ f.revision }}</ap-chip-estado> }
+                      @case ('sensible') { <ap-chip-estado [tono]="f.tonoSensible">{{ f.sensible }}</ap-chip-estado> }
+                      @default { {{ f[columna.clave] }} }
                     }
-                    @case ('esquema') {
-                      <span class="tabla"><code>{{ f.esquema }}</code>@if (f.infraestructura) { <span class="que-es">{{ t.infraestructura }}</span> }</span>
-                    }
-                    @case ('estado') { <ap-chip-estado [tono]="f.tonoEstado">{{ f.estado }}</ap-chip-estado> }
-                    @case ('revision') { <ap-chip-estado [tono]="f.tonoRevision">{{ f.revision }}</ap-chip-estado> }
-                    @case ('sensible') { <ap-chip-estado [tono]="f.tonoSensible">{{ f.sensible }}</ap-chip-estado> }
-                    @default { {{ f[columna.clave] }} }
-                  }
-                </ng-template>
-              </ap-tabla-de-datos>
-              <ap-paginacion etiqueta="Paginación de tablas" [pagina]="p.pagina" (paginaChange)="filtrar('pagina', '' + $event)" [totalDeFilas]="p.total" [porPagina]="p.limite" (porPaginaChange)="filtrar('filas', '' + $event)" [opcionesPorPagina]="opcionesDeFilas" nombreDeRegistros="tablas" />
+                  </ng-template>
+                </ap-tabla-de-datos>
+                <ap-paginacion etiqueta="Paginación de tablas" [pagina]="p.pagina" (paginaChange)="filtrar('pagina', '' + $event)" [totalDeFilas]="p.total" [porPagina]="p.limite" (porPaginaChange)="filtrar('filas', '' + $event)" [opcionesPorPagina]="opcionesDeFilas" nombreDeRegistros="tablas" />
+              </div>
             }
           }
         </ap-estado-de-pantalla>
@@ -84,7 +86,7 @@ const VISTAS = ['tablas', 'esquemas'] as const
   styles: `
     :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
     .cifras { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
-    .panel, ap-estado-de-pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
+    .panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
     .nombre { display: block; color: var(--text); font-family: var(--mono); font-size: .92em; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
     .nombre:hover { color: var(--brand-texto); text-decoration: underline; }
     .nombre:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
