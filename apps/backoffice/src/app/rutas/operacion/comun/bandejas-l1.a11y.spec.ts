@@ -8,6 +8,7 @@ import { PantallaDeCierres } from '../cierres/pantalla-de-cierres'
 import { PantallaDeConciliaciones } from '../custodia/pantalla-de-conciliaciones'
 import { BandejaDeDesembolsos } from '../desembolsos/bandeja-de-desembolsos'
 import { RespuestaAReclamo } from '../reclamos/respuesta-a-reclamo'
+import { RetirosPendientes } from '../retiros/retiros-pendientes'
 import { ListadoDeReversos } from '../reversos/listado-de-reversos'
 import type { ReclamoEnBandeja } from '../dominio/cu52-reclamos'
 import { configurar, GW, montar, responder } from './bandeja.apoyo'
@@ -17,6 +18,7 @@ const CASOS: [string, Type<unknown>, string[], string, string, string][] = [
   ['custodia (Tesorería)', PantallaDeConciliaciones, ['AUDITORIA_LEER', 'TESORERIA'], '/custodia/conciliaciones', 'nucleo-financiero', 'listarConciliaciones'],
   ['cierres (Contabilidad)', PantallaDeCierres, ['AUDITORIA_LEER', 'CONTABILIDAD'], '/contabilidad/cierres-diarios', 'nucleo-financiero', 'listarCierresDiarios'],
   ['reversos', ListadoDeReversos, ['AUDITORIA_LEER'], '/contabilidad/reversos', 'nucleo-financiero', 'listarReversos'],
+  ['retiros pendientes', RetirosPendientes, ['AUDITORIA_LEER'], '/contabilidad/retiros-pendientes', 'nucleo-financiero', 'listarRetirosPendientes'],
   ['desembolsos', BandejaDeDesembolsos, ['ENTREGA_EJECUTAR'], '/desembolsos', 'entregas', 'listarDesembolsos'],
 ]
 

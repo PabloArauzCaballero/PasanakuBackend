@@ -2,13 +2,13 @@
 
 > **AVANCE: 8 / 8 — 100 %.**
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e16-moderar-lo-leido-20261225`, al día con `dev` `09133123a` (PR #1109)
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e16-moderar-lo-leido-20261225`, al día con el tramo 2B `7f2521afc`, que trae #999 (PR #1109)
 - Peldaño de evidencia alcanzado: `TESTED`. Falta recorrerlo con los servicios reales.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S1.M1 | La cola entrega la versión de cada pieza y la decisión la exige: si cambió, 409 `AP-CU112-06` sin escribir nada; sin versión, 400 | `:servicios:publicidad:webTest integrationTest` | PASS, 203 y 424 |
+| H1.S1.M1 | La cola entrega la versión de cada pieza y la decisión la exige: si cambió, 409 `AP-CU112-06` sin escribir nada; sin versión, 400 | `:servicios:publicidad:webTest integrationTest` | PASS, 203 y 460 |
 | H1.S1.M2 | Editar y aprobar a la vez, 20 veces y en los dos órdenes: nunca queda aprobado algo que no se leyó | `CU112VersionLeidaTest` | PASS |
 | H1.S1.M3 | La pantalla avisa, trae lo nuevo, no reenvía sola y conserva el motivo escrito | pruebas del backoffice y `publicidad-moderacion.e2e.ts` | PASS |
 | H1.S2.M4 | Cada compra guarda la pieza que se compró | esquema de `dev` y nuestro, dos veces | PASS, [esquema.txt](./evidencia/esquema.txt) |
@@ -25,18 +25,18 @@ Ninguna.
 
 ## Evidencia
 ```text
-sobre dev 09133123a:
-publicidad: test 131, webTest 203, integrationTest 424, testBarrido 2 — 0 fallas; cobertura en regla
+sobre el tramo 2B 7f2521afc:
+publicidad: test 135, webTest 203, integrationTest 460, testBarrido 2 — 0 fallas; cobertura en regla
 auditoria: test 93, webTest 101, integrationTest 122, testBarrido 2 — 0 fallas
-backoffice: 1.880 pruebas, tipos y lint — 0 fallas
+backoffice: 1.929 pruebas, tipos y lint — 0 fallas
 navegador: publicidad-moderacion.e2e.ts, 1 recorrido — PASS
-humo: OK=162 FALLA=0; actualización desde dev y desde test: 0 líneas distintas
+simulado: 671 — 0 fallas
+humo: OK=174 FALLA=0; actualización desde el 2B, desde dev y desde test: 0 líneas distintas
 ```
 - [mutaciones.txt](./evidencia/mutaciones.txt): al quitar cada defensa, sus pruebas fallan. Sin comparar la versión caen 23; sin el bloqueo del producto, 8 de 20.
 - Capturas: se miraron escritorio oscuro y móvil claro. No están publicadas en ningún lado.
 
 ## No cubierto
-- La unión con #999, que todavía no está en `dev` y toca los mismos archivos de publicidad.
 - El recorrido con los servicios reales. En el navegador el servidor fue un doble.
 - La app: «Mis compras» recibe los mismos campos y no se tocó.
 

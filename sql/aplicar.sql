@@ -151,6 +151,11 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/05_notificaciones/programacion_recordatorio.sql
 \ir 10_tablas/05_notificaciones/bandeja_entrada.sql
 \ir 10_tablas/05_notificaciones/aviso_interno.sql
+\ir 10_tablas/05_notificaciones/campana_push.sql
+\ir 10_tablas/05_notificaciones/destinatario_campana.sql
+\ir 10_tablas/05_notificaciones/permiso_marketing.sql
+\ir 10_tablas/05_notificaciones/politica_marketing.sql
+\ir 10_tablas/05_notificaciones/propuesta_politica_marketing.sql
 --    módulo 06 — Transparencia y Reputación
 \ir 10_tablas/06_transparencia_reputacion/modelo_scoring.sql
 \ir 10_tablas/06_transparencia_reputacion/peso_factor.sql
@@ -406,6 +411,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/14_publicidad_campanas/clic_anuncio.sql
 \ir 10_tablas/14_publicidad_campanas/conversion_anuncio.sql
 \ir 10_tablas/14_publicidad_campanas/factura_publicidad.sql
+\ir 10_tablas/14_publicidad_campanas/linea_factura_publicidad.sql
 --    módulo 15 — Inversiones voluntarias
 \ir 10_tablas/15_inversiones/producto_inversion.sql
 \ir 10_tablas/15_inversiones/version_condiciones.sql
@@ -455,6 +461,9 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 
 -- 2c'') R10-14: cuentas destino autodeclaradas vuelven a PENDIENTE, con rastro (idempotente).
 \ir 15_infra/correccion_r1014_cuentas_autodeclaradas.sql
+
+-- 2c''-bis) R-PUB-02/03: lo gastado en publicidad, con 4 decimales y contado desde los cargos (una sola vez).
+\ir 15_infra/correccion_topes_de_publicidad.sql
 
 -- 2c'') condicion 126: las compras de antes toman la pieza de su producto (solo donde falta).
 \ir 15_infra/correccion_126_pieza_de_la_compra.sql

@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.infraestructura;
 
+import bo.aportaya.publicidad.dominio.SubastaDelEspacio;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -167,6 +168,25 @@ public class CampanaRepositorio {
                 .where(DSL.field("id", UUID.class).eq(conjuntoId))
                 .and(DSL.field("estado", String.class).eq("ACTIVO"))
                 .execute();
+    }
+
+    /** Termina la campana si lo que le queda no paga ni lo mas barato de sus conjuntos. */
+    public void finalizarSiNoAlcanza(DSLContext dsl, UUID campanaId) {
+        var queda = dsl.fetchOne(
+                        "SELECT presupuesto_total - presupuesto_consumido FROM publicidad.campana_publicitaria WHERE id = ?",
+                        campanaId)
+                .get(0, BigDecimal.class);
+        boolean alcanza = dsl
+                .fetch(
+                        "SELECT modelo_puja, puja_maxima FROM publicidad.conjunto_anuncios WHERE campana_publicitaria_id = ?",
+                        campanaId)
+                .stream()
+                .map(f -> SubastaDelEspacio.costoPosible(
+                        f.get("modelo_puja", String.class), f.get("puja_maxima", BigDecimal.class)))
+                .anyMatch(costo -> costo.compareTo(queda) <= 0);
+        if (queda.signum() <= 0 || !alcanza) {
+            finalizar(dsl, campanaId);
+        }
     }
 
     /** Detiene toda la campana: se acabo el presupuesto total, no el del dia. */

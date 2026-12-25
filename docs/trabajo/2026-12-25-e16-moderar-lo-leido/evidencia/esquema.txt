@@ -16,3 +16,7 @@ dev-sql y test-sql, y encima el nuestro: exit 0; el nuestro dos veces sobre una 
 desde dev contra nueva: 0 lineas distintas de 22332
 desde test contra nueva: 0 lineas distintas
 semillas: exit 0; humo: OK=162 FALLA=0
+
+== repetido sobre el tramo 2B 7f2521afc (trae #999) ==
+desde 7f2521afc, desde dev 09133123a y desde test e0e600dbc, y encima el nuestro: exit 0, 0 lineas distintas de 22739
+semillas: exit 0; humo: OK=174 FALLA=0
