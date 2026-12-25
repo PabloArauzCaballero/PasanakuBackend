@@ -22,6 +22,7 @@ abstract final class TextosBilletera {
   static const resumenVasATransferir = 'Vas a transferir';
   static const resumenA = 'A';
   static const resumenConcepto = 'Concepto';
+  static const resumenCuentaQueRecibe = 'Cuenta que recibe';
   static const resumenAvisoTransferencia =
       'Se asienta en el acto y no se puede deshacer desde la app.';
   static const pasoPedida = 'Pedida';

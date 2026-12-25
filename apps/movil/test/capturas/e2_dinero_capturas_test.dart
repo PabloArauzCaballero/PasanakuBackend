@@ -1,12 +1,15 @@
 @Tags(['capturas'])
 library;
 
+import 'dart:async';
+
 import 'package:aportaya_diseno/atomos/campo_o_t_p.dart';
 import 'package:aportaya_diseno/moviles/teclado_numerico.dart';
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
 import 'package:aportaya_movil/dominio/cu12_cobro_por_qr.dart';
+import 'package:aportaya_movil/dominio/operacion_en_duda.dart';
 import 'package:aportaya_movil/dominio/tutoriales/modelo.dart';
 import 'package:aportaya_movil/localizacion.dart';
 import 'package:aportaya_movil/navegacion/rutas.dart';
@@ -53,6 +56,7 @@ class _Mundo {
   Map<String, dynamic>? negocio = {'nombre': 'Pollos Doña Rosa'};
   String? importeDelQr = '45.00';
   bool cortarElPago = false;
+  final almacen = AlmacenEnMemoria();
   bool recargaPagada = false;
 }
 
@@ -210,6 +214,8 @@ RedSimulada _red(_Mundo m) {
         'jti': _cuenta,
       },
     ),
+    RegExp(r'^/billetera/transferencias/destino$'): (_) =>
+        (200, {'destinoDeConfirmacion': _cuenta, 'destinatario': '****4321'}),
     RegExp(r'^/sesiones/desafios$'): (_) => (
       201,
       {
@@ -352,6 +358,38 @@ final _escenas = <_Escena>[
     pasos: _pagar,
   ),
   (
+    nombre: '22-duda-al-volver',
+    ruta: '/billetera/pagar/confirmar',
+    mundo: (m) {
+      m.cortarElPago = true;
+      unawaited(
+        m.almacen.guardar(
+          'operacion_en_duda_$_usuario',
+          OperacionEnDuda(
+            ruta: '/billetera/qr/pagos',
+            cuerpo: {'monto': _bs('45.00')},
+            clave: _cuenta,
+            desde: DateTime.now().subtract(const Duration(hours: 1)),
+          ).texto,
+        ),
+      );
+    },
+    pasos: _nada,
+  ),
+  (
+    nombre: '23-transferir-codigo',
+    ruta: '/billetera/transferir',
+    mundo: (_) {},
+    pasos: (t) async {
+      await teclearMonto(t, '25,50');
+      await t.enterText(find.byType(TextField).at(1), 'maria.lopez');
+      await t.enterText(find.byType(TextField).at(2), 'Almuerzo');
+      await t.pump();
+      await _tocar(t, 'Transferir');
+      await _tocar(t, 'Confirmar transferencia');
+    },
+  ),
+  (
     nombre: '21-pagar-codigo',
     ruta: '/billetera/pagar/confirmar',
     mundo: (_) {},
@@ -426,7 +464,7 @@ void main() {
             ProviderScope(
               retry: (_, _) => null,
               overrides: [
-                almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
+                almacenSeguroProvider.overrideWithValue(mundo.almacen),
                 dioProvider.overrideWithValue(_red(mundo).dio(sesion)),
                 sesionProvider.overrideWithValue(sesion),
                 pagosDePruebaProvider.overrideWithValue(mundo.pagosDePrueba),

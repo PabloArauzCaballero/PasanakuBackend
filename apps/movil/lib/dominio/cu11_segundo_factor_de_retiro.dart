@@ -38,7 +38,7 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
 
   identidad.DefaultApi get _api => identidad.DefaultApi(ref.read(dioProvider));
 
-  /// Lo que cambia si se confirma otra operación (`SegundoFactorDePago`).
+  /// Lo que cambia si se confirma otra operación (`SegundoFactorDePago`, `SegundoFactorDeOperacion`).
   PropositoDeConfirmacion get proposito => PropositoDeConfirmacion.retiro;
   String get moneda => 'BOB';
   String formularioDeEsteDesafio(String cuentaId) =>

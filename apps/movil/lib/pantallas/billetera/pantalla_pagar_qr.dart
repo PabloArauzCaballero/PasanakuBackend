@@ -14,6 +14,7 @@ import '../../dominio/cu12_pagar_qr.dart';
 import '../../dominio/proteccion_de_pantalla_dinero.dart';
 import '../../navegacion/acceso_a_rutas.dart' show rutaDePagarConQr;
 import 'comprobante_de_pago.dart';
+import 'comprobar_duda_anterior.dart';
 import 'confirmar_pago.dart';
 import 'textos_de_pago.dart';
 
@@ -49,7 +50,7 @@ class _PantallaPagarQrState extends ConsumerState<PantallaPagarQr>
                 Expanded(
                   child: pago.value != null
                       ? _Pagado(pago: pago.value!)
-                      : _lectura(cobro),
+                      : ComprobarDudaAnterior(hijo: _lectura(cobro)),
                 ),
               ],
             ),

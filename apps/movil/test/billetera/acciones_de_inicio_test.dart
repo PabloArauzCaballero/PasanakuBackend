@@ -89,6 +89,7 @@ void main() {
       ProviderScope(
         retry: (_, _) => null,
         overrides: [
+          almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
           dioProvider.overrideWithValue(dio),
           sesionProvider.overrideWithValue(sesion),
           catalogoDeTutorialesProvider.overrideWithValue(
@@ -203,6 +204,7 @@ void main() {
     ('Cargar', '/billetera/recargar'),
     ('Retirar', '/billetera/retirar'),
     ('Pagar sin importe en el QR', '/billetera/pagar/confirmar'),
+    ('Transferir', '/billetera/transferir'),
   ]) {
     testWidgets(
       '360 × 740 · $nombre: todas las teclas se alcanzan sin desplazar',
@@ -233,7 +235,7 @@ void main() {
         await asentar(t);
         await teclearMonto(t, '1.050,00');
         expect(
-          t.widget<TextField>(find.byType(TextField)).controller!.text,
+          t.widget<TextField>(find.byType(TextField).first).controller!.text,
           '1050,00',
         );
       },

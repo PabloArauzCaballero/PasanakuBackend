@@ -3,30 +3,67 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../comun.dart';
+import '../comun_retiro.dart';
 import 'package:aportaya_movil/pantallas/billetera/pantalla_transferir.dart';
 
 const cuenta = '11111111-1111-4111-8111-111111111111';
+const _destino = '7d7d7d7d-1111-4111-8111-7d7d7d7d7d7d';
 const ruta = '/billetera/transferencias';
 
 /// H6.S1.M4 · Transferir: el contacto lleva avatar, el resumen se confirma en una hoja y
 /// cerrar la hoja no envía nada. Correcto, límite (cancelar) e inválido (sin datos).
 void main() {
-  Future<(Dio, List<String?>)> montar(WidgetTester tester) async {
+  late List<RequestOptions> enviados;
+  late List<RequestOptions> desafios;
+  Future<(Dio, List<String?>)> montar(
+    WidgetTester tester, {
+    int cortes = 0,
+    String? destinoRechazado,
+  }) async {
+    var porCortar = cortes;
+    enviados = [];
+    desafios = [];
     // Un teléfono alto: el teclado propio y el botón fijo caben sin taparse.
     tester.view.physicalSize = const Size(412, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final (:dio, :adaptador) = dioSimulado();
     final claves = <String?>[];
-    dio.interceptors.add(
+    dio.interceptors.insert(
+      0,
       InterceptorsWrapper(
         onRequest: (o, h) {
+          if (o.path == '/sesiones/desafios') desafios.add(o);
           if (o.method == 'POST' && o.path == ruta) {
             claves.add(o.headers['Idempotency-Key'] as String?);
+            enviados.add(o);
+            if (porCortar-- > 0) {
+              return h.reject(
+                DioException.connectionError(
+                  requestOptions: o,
+                  reason: 'corte',
+                ),
+                true,
+              );
+            }
           }
           h.next(o);
         },
       ),
+    );
+    conSegundoFactor(adaptador);
+    adaptador.onPost(
+      '$ruta/destino',
+      (s) => destinoRechazado == null
+          ? s.reply(200, {
+              'destinoDeConfirmacion': _destino,
+              'destinatario': '****4321',
+            })
+          : s.reply(422, {
+              'codigo': destinoRechazado,
+              'mensaje': 'texto crudo del servidor',
+              'trazaId': 't',
+            }),
     );
     adaptador.onPost(
       ruta,
@@ -62,9 +99,24 @@ void main() {
       expect(find.text('Revisá antes de transferir'), findsOneWidget);
       expect(find.text('Almuerzo'), findsWidgets);
       expect(claves, isEmpty, reason: 'la hoja se muestra antes de enviar');
+      expect(find.textContaining('****4321'), findsOneWidget);
       await tester.tap(find.text('Confirmar transferencia'));
       await asentar(tester);
+      expect(claves, isEmpty, reason: 'sin el código no se transfiere');
+      expect(find.text('Para maria.lopez · ****4321'), findsOneWidget);
+      await escribirCodigo(tester);
       expect(claves, hasLength(1));
+      expect(desafios.single.data, {
+        'proposito': 'TRANSFERENCIA',
+        'ligadura': {
+          'cuentaBilleteraId': cuenta,
+          'instrumentoDestinoId': _destino,
+          'monto': '25.50',
+          'moneda': 'BOB',
+          'claveIdempotencia': claves.single,
+        },
+      });
+      expect((enviados.single.data as Map)['evidenciaMfa'], evidenciaDePrueba);
       expect(claves.single, isNotEmpty);
       expect(find.text('Transferencia hecha'), findsOneWidget);
     },
@@ -95,4 +147,53 @@ void main() {
     expect(boton.onPressed, isNull);
     expect(find.text('Revisá antes de transferir'), findsNothing);
   });
+
+  Future<void> hastaElCodigo(WidgetTester tester) async {
+    await llenar(tester);
+    await tester.tap(find.widgetWithText(FilledButton, 'Transferir'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirmar transferencia'));
+    await asentar(tester);
+  }
+
+  testWidgets('límite: volver desde el código no transfiere', (tester) async {
+    final (_, claves) = await montar(tester);
+    await hastaElCodigo(tester);
+    await tester.tap(find.text('Volver sin transferir'));
+    await asentar(tester);
+    expect(claves, isEmpty);
+    expect(find.text('maria.lopez'), findsWidgets);
+  });
+
+  testWidgets(
+    'inválido: el alias no existe → lo dice antes de pedir nada, sin el texto crudo',
+    (tester) async {
+      final (_, claves) = await montar(tester, destinoRechazado: 'AP-CU12-02');
+      await llenar(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Transferir'));
+      await asentar(tester);
+      expect(find.text('Revisá antes de transferir'), findsNothing);
+      expect(find.textContaining('texto crudo'), findsNothing);
+      expect(desafios, isEmpty);
+      expect(claves, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'inválido: se corta al enviar → en duda; comprobar repite la MISMA, sin otro código',
+    (tester) async {
+      final (_, claves) = await montar(tester, cortes: 1);
+      await hastaElCodigo(tester);
+      await escribirCodigo(tester);
+      expect(find.text('No sabemos si la transferencia salió'), findsOneWidget);
+      expect(find.text('Transferencia hecha'), findsNothing);
+      await tester.tap(find.text('Comprobar la transferencia'));
+      await asentar(tester);
+      expect(claves, hasLength(2));
+      expect(claves[1], claves[0]);
+      expect(enviados[1].data, enviados[0].data);
+      expect(desafios, hasLength(1));
+      expect(find.text('Transferencia hecha'), findsOneWidget);
+    },
+  );
 }

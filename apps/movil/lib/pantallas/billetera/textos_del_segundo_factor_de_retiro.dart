@@ -49,6 +49,39 @@ class TextosDeLoQueSeConfirma {
     factorEnEspera:
         'Por seguridad, los pagos se habilitan pasado un plazo después de cambiar tu segundo factor. Probá más tarde.',
   );
+
+  static const transferencia = TextosDeLoQueSeConfirma(
+    titulo: 'Confirmá esta transferencia',
+    explicacionMensaje:
+        'Te mandamos un código de 6 números. Escribilo para confirmar esta transferencia.',
+    explicacionGenerica:
+        'Escribí el código de 6 números de tu segundo factor para confirmar esta transferencia.',
+    confirmar: 'Confirmar y transferir',
+    cambiar: 'Volver sin transferir',
+    codigoVencido: 'El código venció. Pedí uno nuevo para seguir.',
+    codigoAgotado:
+        'Ya se usó o venció. Pedí uno nuevo; todavía no transferiste.',
+    sinFactor:
+        'Para transferir necesitamos confirmar que sos vos. Activalo y volvé: no perdés lo que elegiste.',
+    factorEnEspera:
+        'Por seguridad, las transferencias se habilitan pasado un plazo después de cambiar tu segundo factor. Probá más tarde.',
+  );
+
+  static const compra = TextosDeLoQueSeConfirma(
+    titulo: 'Confirmá esta compra',
+    explicacionMensaje:
+        'Te mandamos un código de 6 números. Escribilo para confirmar esta compra.',
+    explicacionGenerica:
+        'Escribí el código de 6 números de tu segundo factor para confirmar esta compra.',
+    confirmar: 'Confirmar y comprar',
+    cambiar: 'Volver sin comprar',
+    codigoVencido: 'El código venció. Pedí uno nuevo para seguir.',
+    codigoAgotado: 'Ya se usó o venció. Pedí uno nuevo; todavía no compraste.',
+    sinFactor:
+        'Para comprar necesitamos confirmar que sos vos. Activalo y volvé: no perdés lo que elegiste.',
+    factorEnEspera:
+        'Por seguridad, las compras se habilitan pasado un plazo después de cambiar tu segundo factor. Probá más tarde.',
+  );
 }
 
 /// Los textos del segundo factor de un retiro (CU-11).

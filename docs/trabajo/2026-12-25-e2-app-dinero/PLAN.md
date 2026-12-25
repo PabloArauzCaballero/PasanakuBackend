@@ -149,6 +149,22 @@ Simulación del contrato de E1 (regla 65), en tres niveles:
 | H6.S1.M8 | gitleaks en rojo: la prueba de nginx usaba la clave de ejemplo del RFC 6455 | Se genera al azar y sin excepción al escaneo; el commit viejo queda afuera en la rama que reemplaza a #980 | job «Dependencias, secretos e imagen» en verde | BLOQUEADO |
 | H6.S1.M4 | REPORTE.md, PR a `dev` y aviso a la orquestadora | PR abierto | enlace del PR | HECHO |
 
+## H7 — Parte 2: una sola confirmación para todo lo que mueve dinero
+**CA:** Dado un pago, una transferencia o una compra, cuando la persona confirma, entonces siempre se le pide su segundo factor viendo a quién y cuánto; y dado un pago en duda, cuando la app se cierra y se vuelve a abrir, entonces se comprueba cómo terminó antes de dejar pagar otra vez.
+**DoD:** suites dirigidas, regresión y capturas · **Estado:** EN CURSO
+
+### H7.S1 — Segundo factor común y operación en duda
+**CA:** ver H7 · **DoD:** ver filas · **Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H7.S1.M1 | Componente común `confirmarOperacion`, para que lo use también la compra (E4) | Devuelve la evidencia, o `null` si se cancela; código incorrecto, vencido, demasiados intentos y sin factor se resuelven adentro | `flutter test test/billetera/confirmar_operacion_test.dart` → PASS | HECHO |
+| H7.S1.M2 | Propósito propio por acto (identidad 2.7.0): `PAGO_QR`, `TRANSFERENCIA`, `COMPRA` | El pago por QR manda `PAGO_QR` y el retiro sigue en `RETIRO` | `flutter test test/billetera/pagar_con_qr_test.dart` → PASS | HECHO |
+| H7.S1.M3 | Transferir pide siempre segundo factor, con el destinatario que devuelve el servidor | Sin código no se transfiere; un corte se comprueba con la misma clave | `flutter test test/widget/pantalla_transferir_test.dart` → PASS | HECHO |
+| H7.S1.M4 | La operación en duda sobrevive al cierre de la app | Al reabrir se consulta antes de dejar pagar; no se paga dos veces | `flutter test test/billetera/operacion_en_duda_test.dart` → PASS | HECHO |
+| H7.S1.M5 | Destinos nuevos de los avisos push | — | cedido a E8 (`ruta_del_aviso.dart`), avisado el 2026-12-25 | DESCARTADO |
+| H7.S1.M6 | Regresión, goldens y capturas de la parte 2 | En verde y miradas | `evidencia/gates-parte2.txt` | EN CURSO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

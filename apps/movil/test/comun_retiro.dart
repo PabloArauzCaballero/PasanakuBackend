@@ -104,10 +104,13 @@ const evidenciaDePrueba = 'evidencia-sintetica-e2';
 void conSegundoFactor(
   DioAdapter adaptador, {
   List<String> rechazos = const [],
+  DateTime? ahora,
 }) {
   final pendientes = [...rechazos];
   var numero = 0;
-  final vence = DateTime.now().toUtc().add(const Duration(minutes: 5));
+  final vence = (ahora ?? DateTime.now()).toUtc().add(
+    const Duration(minutes: 5),
+  );
   adaptador
     ..onPost(
       '/sesiones/desafios',

@@ -3,12 +3,10 @@ import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/campo.dart';
 import 'package:aportaya_diseno/atomos/campo_monto_grande.dart';
-import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
-import 'package:aportaya_diseno/atomos/monto.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
+import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
 import 'package:aportaya_diseno/moleculas/pregunta.dart';
-import 'package:aportaya_diseno/organismos/estado_de_tramite.dart';
 import 'package:aportaya_diseno/atomos/selector_segmentado.dart';
 import 'package:aportaya_diseno/organismos/estado_error.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
@@ -17,17 +15,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../dominio/cu12_transferir_saldo.dart';
 import '../../dominio/proteccion_de_pantalla_dinero.dart';
+import 'comprobar_duda_anterior.dart';
+import 'confirmar_operacion.dart';
 import 'contacto_de_transferencia.dart';
+import 'fallo_del_pago.dart' show pagoEnDuda;
 import 'hoja_de_transferencia.dart';
 import 'textos.dart';
+import 'textos_de_duda.dart';
+import 'transferencia_hecha.dart';
 
 const _tipos = {
   EntradaTransferenciaDestinoTipoEnum.ALIAS: 'Alias',
   EntradaTransferenciaDestinoTipoEnum.GRUPO: 'Grupo',
 };
 
-/// CU-12 — transferir saldo. El botón queda `cargando` mientras la transferencia
-/// viaja: un doble toque en mala señal reusa la misma clave de idempotencia.
+/// CU-12 — transferir saldo. El botón queda `cargando` mientras viaja: un doble toque no repite.
 class PantallaTransferir extends ConsumerStatefulWidget {
   const PantallaTransferir({super.key, required this.cuentaOrigenId});
   final String cuentaOrigenId;
@@ -44,33 +46,59 @@ class _PantallaTransferirState extends ConsumerState<PantallaTransferir>
   EntradaTransferenciaDestinoTipoEnum _tipo =
       EntradaTransferenciaDestinoTipoEnum.ALIAS;
 
-  bool get _puedeEnviar =>
-      _monto != null && _destino.isNotEmpty && _concepto.isNotEmpty;
+  String? get _motivo => TextosBilletera.motivoTransferencia(
+    hayMonto: _monto != null,
+    hayDestino: _destino.isNotEmpty,
+    hayConcepto: _concepto.isNotEmpty,
+  );
 
-  /// H6.S1.M4: el resumen se confirma en una hoja; cerrarla no envía nada.
-  Future<void> _confirmarYEnviar(TransferirSaldo notifier) async {
-    final monto = _monto!;
+  /// La última que se mandó, con su evidencia: si quedó en duda se comprueba ESA, no otra.
+  ({Transferencia que, String evidencia})? _enviada;
+
+  /// Primero a quién le llega (lo dice el servidor), después el resumen (H6.S1.M4) y el código.
+  /// Cerrar cualquiera de las dos hojas no envía nada.
+  Future<void> _confirmarYEnviar() async {
+    _enviada = null;
+    final notifier = ref.read(transferirSaldoProvider.notifier);
+    final que = Transferencia(
+      cuentaOrigenId: widget.cuentaOrigenId,
+      monto: _monto!,
+      tipo: _tipo,
+      valor: _destino.trim(),
+      concepto: _concepto,
+    );
+    final destino = await notifier.consultarDestino(que);
+    if (destino == null || !mounted) return;
     final confirmo = await confirmarTransferencia(
       context,
-      monto: monto,
-      destino: _destino,
-      concepto: _concepto,
-      tipo: _tipo,
+      monto: que.monto,
+      destino: que.valor,
+      concepto: que.concepto,
+      tipo: que.tipo,
+      destinatario: destino.destinatario,
     );
     if (!confirmo || !mounted) return;
-    await notifier.enviar(
-      cuentaOrigenId: widget.cuentaOrigenId,
-      monto: monto,
-      tipoDestino: _tipo,
-      valorDestino: _destino,
-      concepto: _concepto,
+    final evidencia = await confirmarOperacion(
+      context,
+      operacion: notifier.aConfirmar(que, destino),
+      destinatario: '${que.valor} · ${destino.destinatario}',
+      textos: TextosDeLoQueSeConfirma.transferencia,
     );
+    if (evidencia == null || !mounted) return;
+    _enviada = (que: que, evidencia: evidencia);
+    await notifier.enviar(que, evidenciaMfa: evidencia);
   }
+
+  void _comprobar() => ref
+      .read(transferirSaldoProvider.notifier)
+      .enviar(_enviada!.que, evidenciaMfa: _enviada!.evidencia);
 
   @override
   Widget build(BuildContext context) {
     final estado = ref.watch(transferirSaldoProvider);
-    final notifier = ref.read(transferirSaldoProvider.notifier);
+    // Solo hay duda si se llegó a mandar: que falle consultar el destino no movió nada.
+    final enDuda =
+        _enviada != null && estado.hasError && pagoEnDuda(estado.error!);
     final resultado = estado.value;
     return Scaffold(
       body: SafeArea(
@@ -82,103 +110,91 @@ class _PantallaTransferirState extends ConsumerState<PantallaTransferir>
               const CabeceraDeSeccion(titulo: TextosBilletera.transferir),
               Expanded(
                 child: resultado != null
-                    // La transferencia entre billeteras se asienta en el acto: el servidor
-                    // devuelve el saldo que quedó, y eso es lo que se muestra.
-                    ? Center(
-                        child: EstadoDeTramite(
-                          icono: IconosDeMarca.tramiteListo,
-                          tono: Tono.ok,
-                          titulo: TextosBilletera.transferenciaHecha,
-                          extra: Monto(
-                            monto: resultado.saldoDespues.monto,
-                            moneda: resultado.saldoDespues.moneda.value,
-                            etiqueta: TextosBilletera.saldoDespues,
-                            estilo: Tipo.cifra.copyWith(
-                              color: Tokens.of(context).text,
-                            ),
-                          ),
-                          detalle: TextosBilletera.saldoDespues,
-                        ),
-                      )
-                    : SingleChildScrollView(
-                        child: Column(
+                    ? TransferenciaHecha(resultado: resultado)
+                    : ComprobarDudaAnterior(
+                        hijo: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const SizedBox(height: Espacio.s3),
-                            Pregunta(
-                              etiqueta: TextosBilletera.tipoDeDestino,
-                              control:
-                                  SelectorSegmentado<
-                                    EntradaTransferenciaDestinoTipoEnum
-                                  >(
-                                    opciones: _tipos,
-                                    valor: _tipo,
-                                    onChanged: (v) => setState(() => _tipo = v),
-                                  ),
-                            ),
-                            const SizedBox(height: Espacio.s6),
-                            CampoMontoGrande(
-                              etiqueta: TextosBilletera.montoATransferir,
-                              tecladoPropio: true,
-                              onChanged: (v) => setState(() => _monto = v),
-                            ),
-                            const SizedBox(height: Espacio.s6),
-                            // El destino cambia de nombre con el tipo: un grupo se identifica
-                            // por su id (ResolverDestino en nucleo-financiero), no por un alias.
-                            Campo(
-                              etiqueta:
-                                  _tipo ==
-                                      EntradaTransferenciaDestinoTipoEnum.GRUPO
-                                  ? TextosBilletera.grupoQueRecibe
-                                  : TextosBilletera.aliasDeQuienRecibe,
-                              onChanged: (v) => setState(() => _destino = v),
-                            ),
-                            const SizedBox(height: Espacio.s3),
-                            ContactoDeTransferencia(
-                              destino: _destino,
-                              tipo: _tipo,
-                            ),
-                            const SizedBox(height: Espacio.s3),
-                            Campo(
-                              etiqueta: TextosBilletera.concepto,
-                              onChanged: (v) => setState(() => _concepto = v),
-                            ),
-                            const SizedBox(height: Espacio.s4),
-                            if (estado.hasError)
-                              EstadoError(
-                                error: estado.error!,
-                                reintentar: () =>
-                                    ref.invalidate(transferirSaldoProvider),
+                            Expanded(child: _formulario(estado, enDuda)),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: Espacio.s2,
                               ),
+                              child: Boton(
+                                texto: enDuda
+                                    ? TextosDeDuda.comprobarTransferencia
+                                    : TextosBilletera.transferir,
+                                variante: BotonVariante.primario,
+                                expandido: true,
+                                cargando: estado.isLoading,
+                                motivoDeBloqueo: _motivo,
+                                onPressed: enDuda
+                                    ? _comprobar
+                                    : _motivo == null
+                                    ? _confirmarYEnviar
+                                    : null,
+                              ),
+                            ),
                           ],
                         ),
                       ),
               ),
-              if (resultado == null)
-                Padding(
-                  padding: const EdgeInsets.only(
-                    top: Espacio.s3,
-                    bottom: Espacio.s4,
-                  ),
-                  child: Boton(
-                    texto: TextosBilletera.transferir,
-                    variante: BotonVariante.primario,
-                    expandido: true,
-                    cargando: estado.isLoading,
-                    motivoDeBloqueo: TextosBilletera.motivoTransferencia(
-                      hayMonto: _monto != null,
-                      hayDestino: _destino.isNotEmpty,
-                      hayConcepto: _concepto.isNotEmpty,
-                    ),
-                    onPressed: _puedeEnviar
-                        ? () => _confirmarYEnviar(notifier)
-                        : null,
-                  ),
-                ),
             ],
           ),
         ),
       ),
     );
   }
+
+  Widget _formulario(AsyncValue<Object?> estado, bool enDuda) => IgnorePointer(
+    // En duda no se cambia nada: con otros datos sería OTRA transferencia.
+    ignoring: enDuda || estado.isLoading,
+    child: SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Pregunta(
+            etiqueta: TextosBilletera.tipoDeDestino,
+            control: SelectorSegmentado<EntradaTransferenciaDestinoTipoEnum>(
+              opciones: _tipos,
+              valor: _tipo,
+              onChanged: (v) => setState(() => _tipo = v),
+            ),
+          ),
+          const SizedBox(height: Espacio.s3),
+          CampoMontoGrande(
+            etiqueta: TextosBilletera.montoATransferir,
+            tecladoPropio: true,
+            onChanged: (v) => setState(() => _monto = v),
+          ),
+          const SizedBox(height: Espacio.s6),
+          Campo(
+            etiqueta: _tipo == EntradaTransferenciaDestinoTipoEnum.GRUPO
+                ? TextosBilletera.grupoQueRecibe
+                : TextosBilletera.aliasDeQuienRecibe,
+            onChanged: (v) => setState(() => _destino = v),
+          ),
+          const SizedBox(height: Espacio.s3),
+          ContactoDeTransferencia(destino: _destino, tipo: _tipo),
+          const SizedBox(height: Espacio.s3),
+          Campo(
+            etiqueta: TextosBilletera.concepto,
+            onChanged: (v) => setState(() => _concepto = v),
+          ),
+          const SizedBox(height: Espacio.s4),
+          if (enDuda)
+            const Alerta(
+              titulo: TextosDeDuda.transferenciaEnDuda,
+              detalle: TextosDeDuda.transferenciaEnDudaDetalle,
+              tono: Tono.aviso,
+            )
+          else if (estado.hasError)
+            EstadoError(
+              error: estado.error!,
+              reintentar: () => ref.invalidate(transferirSaldoProvider),
+            ),
+        ],
+      ),
+    ),
+  );
 }

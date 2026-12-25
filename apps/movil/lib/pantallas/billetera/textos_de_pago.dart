@@ -2,6 +2,7 @@
 /// solo hablan en pasado con la respuesta del servidor en la mano (regla 91.3).
 abstract final class TextosDePago {
   static const pagar = 'Pagar';
+  static const para = 'Para';
   static const leyendo = 'Leyendo el cobro';
   static const vasAPagarA = 'Vas a pagar a';
   static const cuentaDelNegocio = 'Cuenta';
