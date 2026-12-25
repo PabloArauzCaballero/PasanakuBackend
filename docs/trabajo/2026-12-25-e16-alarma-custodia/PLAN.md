@@ -10,7 +10,7 @@
 - Ambigüedades registradas: si lo que va en camino (1.1.02) respalda, que responde Contabilidad: la función devuelve los dos casos. La comisión retenida cuenta como explicada, por decisión provisoria de la orquestadora.
 
 ## H1 — La alarma puede leer la diferencia
-**CA:** Dado un mayor con una diferencia, cuando el rol de alarmas consulta, entonces recibe cuántas monedas, nunca cuánto ni en qué cuenta.
+**CA:** Dado un mayor con una diferencia, cuando el rol de alarmas consulta, entonces recibe cuántas monedas y qué cuentas ajenas están en negativo, nunca cuánto.
 **DoD:** prueba dirigida, esquema aplicado dos veces y verificadores en verde.
 **Estado:** HECHO
 
@@ -26,3 +26,4 @@
 | H1.S1.M3 | Lo cobrado y retenido (comisiones e impuestos) se espera en custodia | con 100 de comisión y 60 de faltante, avisa que falta | mismo comando | HECHO |
 | H1.S1.M4 | Una cuenta o un hecho contable nuevo no entra sin decidir cómo cuenta en la custodia (condición 151) | al agregar `TRASPASO_COMISION` o una cuenta al plan, la prueba falla | `:servicios:nucleo-financiero:test --tests '*CustodiaClasificada*'` → 0 fallas | HECHO |
 | H1.S1.M5 | Lo que el moroso le debe al fondo (1.2.02) no se espera en custodia (P1 de R1 y R3) | cada hecho contable de hoy, solo y en la secuencia del moroso, deja «sin explicar» en cero contando lo que va en camino | `:servicios:nucleo-financiero:integrationTest --tests '*HechosEnCustodia*'` → 0 fallas | HECHO |
+| H1.S1.M6 | Una cuenta ajena en negativo no tapa el faltante de otra, y se dice cuál es (P2 de R6, pedido de R1) | a personas se les deben 999,99, el fondo está en −0,01 y hay 999,98: falta en una moneda y nombra 2.1.03 | `:servicios:nucleo-financiero:integrationTest --tests '*Custodia*'` → 0 fallas | HECHO |

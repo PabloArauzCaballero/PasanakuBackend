@@ -9,3 +9,9 @@ Sobre la punta final, con -h17 d166e2150 unida:
 nucleo-financiero: test 175 · webTest 189 · integrationTest 966 — 0 fallas
 verificar_boveda, verificar_seguridad y verificar_criterios: sin fallas
 Sin restar 1.2.02 fallan 6: cobertura, pago del moroso, recargo, recargo anulado, castigo y la secuencia.
+
+--- H1.S1.M6, minimo cero por cuenta ---
+nucleo-financiero: test 175, webTest 189, integrationTest 968, 0 fallas
+aplicar.sql dos veces en base nueva: salida 0
+Sin el minimo cero: BUILD FAILED, 2 pruebas en rojo ("se deben 999,99 y hay 999,98" y la de dos monedas)
+extraer_sql.py: el .sql generado es igual; verificar_seguridad, verificar_criterios y verificar_boveda: salida 0
