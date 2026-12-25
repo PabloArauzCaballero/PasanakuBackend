@@ -10,10 +10,12 @@ import bo.aportaya.garantia.dominio.CambioDeAcceso.Acceso;
 import bo.aportaya.garantia.dominio.Firmeza.Situacion;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.Duration;
 import java.time.OffsetDateTime;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
@@ -131,6 +133,28 @@ class CU25PlazoFrenadoTest extends BaseDeCuentaBloqueada {
         assertThat(avisosPorVolver(sinResponder, "garantia.incumplimiento_declarado"))
                 .isEqualTo(1);
         assertThat(situacion(sinResponder, UN_MES)).isEqualTo(Situacion.EN_PLAZO_DE_DESCARGO);
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una cuenta que se suspende el ultimo minuto del ultimo dia para pagar · Cuando se mira por que esta frenado su plazo · Entonces cuenta como que vencio suspendida, y un minuto despues ya no")
+    void elUltimoDiaEsDeBolivia() {
+        assertThat(frenadoSiLaSuspendenA(Duration.ofDays(1).minusMinutes(1))).contains("VENCIO_SUSPENDIDA");
+        assertThat(frenadoSiLaSuspendenA(Duration.ofDays(1).plusMinutes(1))).contains("SUSPENDIDA");
+    }
+
+    /** Contado desde que empezo, en Bolivia, el ultimo dia para pagar: 30 dias antes de abrirse el expediente. */
+    private Optional<String> frenadoSiLaSuspendenA(Duration desdeElInicioDelDia) {
+        Caso c = sinAviso();
+        OffsetDateTime abierto = dslFixtura
+                .fetchOne("SELECT detectado_en FROM garantia.registro_incumplimiento WHERE id = ?", c.expedienteId())
+                .get(0, OffsetDateTime.class);
+        var inicio = abierto.atZoneSameInstant(Reloj.ZONA)
+                .toLocalDate()
+                .minusDays(30)
+                .atStartOfDay(Reloj.ZONA);
+        cambia(c, Acceso.RESTRINGIDO, Duration.between(ahora(), inicio.plus(desdeElInicioDelDia)));
+        return lista(c, Duration.ofDays(4)).frenadoPor();
     }
 
     private String diasDelAvisoPorVolver(Caso c) {

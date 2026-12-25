@@ -3863,14 +3863,16 @@ CREATE POLICY pol_acceso_de_persona_alta ON acceso_de_persona
 --     tenía. En los otros dos casos el plazo empieza entero.
 -- PROVISORIO lo de la cuenta suspendida, hasta que el dueño del producto decida si puede pagar: si puede, se quita la
 -- condición `OR a.acceso = 'RESTRINGIDO'` y nada más.
--- La cuota venció el día `detectado_en - dias_mora_al_detectar`; basta con que ese día haya estado suspendida.
+-- El último día para pagar (fin de la gracia, de donde cuenta `aportes`) es `detectado_en - dias_mora_al_detectar`, en fecha de
+-- Bolivia; basta con que ese día, a cualquier hora, haya estado suspendida.
 -- `hasta` infinity: sigue frenado. Cambios seguidos sin poder responder son un solo período.
 CREATE OR REPLACE FUNCTION garantia.fn_gar_frenos(expediente UUID)
 RETURNS TABLE (desde TIMESTAMPTZ, hasta TIMESTAMPTZ, porque TEXT) AS $$
   WITH cambios AS (
     SELECT a.acceso, a.desde, (a.acceso = 'NINGUNO' OR a.acceso = 'RESTRINGIDO') AS frena,
            COALESCE(lead(a.desde) OVER w, 'infinity') AS fin, a.registrada_en, a.id,
-           r.detectado_en - make_interval(days => r.dias_mora_al_detectar) AS vencio
+           ((r.detectado_en AT TIME ZONE 'America/La_Paz')::date - r.dias_mora_al_detectar)::timestamp
+             AT TIME ZONE 'America/La_Paz' AS ultimo_dia
       FROM garantia.registro_incumplimiento r
       JOIN garantia.acceso_de_persona a ON a.usuario_id = r.usuario_id
      WHERE r.id = expediente
@@ -3880,7 +3882,7 @@ RETURNS TABLE (desde TIMESTAMPTZ, hasta TIMESTAMPTZ, porque TEXT) AS $$
       FROM cambios c)
   SELECT min(p.desde), max(p.fin),
          CASE WHEN bool_or(p.acceso = 'NINGUNO') THEN 'SIN_ACCESO'
-              WHEN min(p.desde) <= min(p.vencio) AND max(p.fin) > min(p.vencio) - interval '1 day' THEN 'VENCIO_SUSPENDIDA'
+              WHEN min(p.desde) < min(p.ultimo_dia) + interval '1 day' AND max(p.fin) > min(p.ultimo_dia) THEN 'VENCIO_SUSPENDIDA'
               ELSE 'SUSPENDIDA' END
     FROM periodos p WHERE p.frena GROUP BY p.periodo
 $$ LANGUAGE sql STABLE;
