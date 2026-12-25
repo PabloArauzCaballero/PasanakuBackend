@@ -34,10 +34,10 @@ final class SelloDelPeriodo {
     }
 
     Void tomar(DSLContext dsl, Periodo periodo, UUID intento, LocalDate hoy) {
-        // AP-CU100-08 · un mes que no termino todavia puede tener operaciones de sus ultimos dias.
+        // AP-CU100-11 · un mes que no termino todavia puede tener operaciones de sus ultimos dias.
         if (!hoy.isAfter(periodo.hasta())) {
             throw new ErrorDeNegocio(
-                    CodigoError.de(100, 8), "El periodo " + periodo.mes() + " termina el " + periodo.hasta() + ".");
+                    CodigoError.de(100, 11), "El periodo " + periodo.mes() + " termina el " + periodo.hasta() + ".");
         }
         // AP-CU100-01 · la precondicion va en la escritura: si otro lo cerro recien, esto no toca ninguna fila.
         if (!cierre.tomar(dsl, periodo.id(), intento)) {

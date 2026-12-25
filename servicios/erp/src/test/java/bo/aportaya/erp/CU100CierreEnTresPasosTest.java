@@ -166,7 +166,7 @@ class CU100CierreEnTresPasosTest extends BaseDeErp {
         var enElUltimoDia = cu100(libro, Reloj.fijo(Instant.parse(anio + "-02-01T03:59:00Z")));
         assertThatThrownBy(() -> enElUltimoDia.cerrarPeriodo(new EntradaCierre(enero, "Antes de tiempo"), ctx))
                 .isInstanceOf(ErrorDeNegocio.class)
-                .satisfies(e -> assertCodigo(e, "AP-CU100-08"));
+                .satisfies(e -> assertCodigo(e, "AP-CU100-11"));
         assertThat(estado()).isEqualTo("ABIERTO");
 
         cu100(libro, Reloj.fijo(Instant.parse(anio + "-02-01T04:00:00Z")))

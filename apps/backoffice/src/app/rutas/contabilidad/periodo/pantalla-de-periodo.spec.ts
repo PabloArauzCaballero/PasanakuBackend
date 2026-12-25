@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { configurar, esperar, mes, montar, periodos, textosDeBotones, urlPeriodos, vigente } from './periodo.apoyo'
 
-/** Hoy cae después de los meses de estas pruebas: un mes se cierra cuando ya terminó (AP-CU100-08). */
+/** Hoy cae después de los meses de estas pruebas: un mes se cierra cuando ya terminó (AP-CU100-11). */
 const HOY = vigente(12)
 
 /**

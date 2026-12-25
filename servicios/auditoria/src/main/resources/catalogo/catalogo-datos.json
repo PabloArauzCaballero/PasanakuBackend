@@ -101,7 +101,7 @@
    "descripcion": "Contabilidad Financiera y ERP. Que cerrar un mes no dependa de un Excel armado a mano.",
    "tablas": 22,
    "tablasDeNegocio": 18,
-   "columnas": 180,
+   "columnas": 181,
    "relaciones": 39,
    "appendOnly": 7,
    "conDatosPersonales": 1,
@@ -34322,6 +34322,16 @@
      "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(10), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cierre_en_curso",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa cierre en curso en el modelo de periodo_contable.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
      "sensibilidad": "NINGUNA"
     }
    ],
