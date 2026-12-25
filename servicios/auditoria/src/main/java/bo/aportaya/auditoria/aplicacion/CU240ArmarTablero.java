@@ -135,15 +135,19 @@ public class CU240ArmarTablero {
         if (previo.isPresent()) {
             return vista(dsl, previo.get().id(), lector);
         }
+        exigirLugar(dsl, lector);
+        Armado nuevo = armado.get();
+        exigirDisponibles(dsl, nuevo, lector);
+        return vista(dsl, tableros.crear(dsl, yo(lector), clave, nuevo, ahora()), lector);
+    }
+
+    void exigirLugar(DSLContext dsl, Lector lector) {
         if (tableros.cuantosTiene(dsl, yo(lector)) >= maximoPorPersona) {
             throw new ErrorDeNegocio(
                     DEMASIADOS,
                     "Ya tenes " + maximoPorPersona + " tableros: borra alguno para guardar otro.",
                     Map.of("maximo", maximoPorPersona));
         }
-        Armado nuevo = armado.get();
-        exigirDisponibles(dsl, nuevo, lector);
-        return vista(dsl, tableros.crear(dsl, yo(lector), clave, nuevo, ahora()), lector);
     }
 
     /** El mismo mensaje para el que no existe y el de otra area: no se le confirma a nadie que hay. */
@@ -168,7 +172,7 @@ public class CU240ArmarTablero {
         return v.tablero();
     }
 
-    private Vista vista(DSLContext dsl, UUID id, Lector lector) {
+    Vista vista(DSLContext dsl, UUID id, Lector lector) {
         Tablero tablero = tableros.visible(dsl, id, yo(lector), lector.areas())
                 .orElseThrow(() -> new ConEstado(404, INEXISTENTE, "No existe ese tablero."));
         return vista(tablero, lector, puedeVer(dsl, lector.familias()));

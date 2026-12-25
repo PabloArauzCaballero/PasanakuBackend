@@ -9449,6 +9449,158 @@
     "flujo": null
   },
   {
+    "id": "auditoria-tomarTablero",
+    "servicio": "auditoria",
+    "metodo": "PUT",
+    "ruta": "/indicadores/tableros/{tableroId}/dueno",
+    "operationId": "tomarTablero",
+    "modulo": "auditoria",
+    "cu": null,
+    "proposito": "La jefatura de un area se hace cargo de un tablero que se comparte con ella",
+    "explicacionNegocio": "Para que no quede huerfano si quien lo armo se fue o cambio de area. Pasa a ser de quien lo pide y queda en la bitacora.",
+    "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `tomarTablero`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "auditoria",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_tomarTablero",
+      "campos": [
+        {
+          "nombre": "tableroId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro tableroId"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "La version leida"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Tablero",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "granularidad",
+          "tipo": "GranularidadDeTablero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: DIA, MES, ANIO",
+          "descripcion": "Campo granularidad de la operación"
+        },
+        {
+          "nombre": "propio",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Lo armo quien pregunta y puede cambiarlo"
+        },
+        {
+          "nombre": "tarjetas",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo tarjetas de la operación"
+        },
+        {
+          "nombre": "areas",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo areas de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "actualizadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo actualizadoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "tableroId": "ejemplo-uuid",
+      "version": "1"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombre": "Ejemplo de texto",
+      "granularidad": "DIA",
+      "propio": true,
+      "tarjetas": [
+        {}
+      ],
+      "areas": [
+        {}
+      ],
+      "version": 1,
+      "actualizadoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El tablero, ya propio",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin TABLERO_COMPARTIR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
     "id": "conversaciones-iniciarConversacion",
     "servicio": "conversaciones",
     "metodo": "POST",

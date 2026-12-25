@@ -1202,6 +1202,29 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /indicadores/tableros/{tableroId}/dueno:
+    put:
+      operationId: tomarTablero  # CU-241
+      summary: La jefatura de un area se hace cargo de un tablero que se comparte con ella
+      description: >-
+        Para que no quede huerfano si quien lo armo se fue o cambio de area. Pasa a ser de quien lo pide y queda en la bitacora.
+      parameters:
+        - { name: tableroId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: version, in: query, required: true, description: La version leida, schema: { type: integer, minimum: 1, maximum: 2147483646 } }
+      responses:
+        '200':
+          description: El tablero, ya propio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Tablero' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU240-04 DEMASIADOS_TABLEROS
+        '403':
+          description: Sin TABLERO_COMPARTIR
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
 components:
   parameters:
     ClaveIdempotencia:
@@ -1280,10 +1303,11 @@ components:
     IndicadorDisponible:
       type: object
       additionalProperties: false
-      required: [codigo, familia, formula]
+      required: [codigo, familia, formula, areas]
       properties:
         codigo: { type: string }
         familia: { type: string }
+        areas: { type: array, description: Que areas lo ven, items: { $ref: '#/components/schemas/AreaDeTablero' } }
         formula: { type: string, description: Como se calcula, en palabras }
     IndicadoresDisponibles:
       type: object

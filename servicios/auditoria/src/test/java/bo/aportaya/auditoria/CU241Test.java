@@ -70,6 +70,45 @@ class CU241Test extends BaseDeTableros {
 
     @Test
     @DisplayName(
+            "Dado un tablero compartido cuya dueña dejó el área · Cuando la jefatura de esa área lo toma · Entonces pasa"
+                    + " a ser suyo, el área lo sigue viendo y queda en la bitácora")
+    void criterio4() {
+        UUID persona = fixtura.usuario();
+        var duena = con(persona, "TABLERO_FINANCIERO_VER");
+        var jefa = financiera();
+        UUID id = en(() -> cu240.crear(UUID.randomUUID(), armado("Caja", saldo), duena))
+                .tablero()
+                .id();
+        rechaza("AP-CU240-01", 404, () -> cu241.tomar(id, 1, jefa));
+        en(() -> cu241.compartir(id, 1, FINANCIERO, duena));
+        rechaza("AP-CU240-01", 404, () -> cu241.tomar(id, 2, comercial()));
+        rechaza("AP-CU240-03", 409, () -> cu241.tomar(id, 1, jefa));
+
+        assertThat(en(() -> cu241.tomar(id, 2, jefa)).propio()).isTrue();
+        assertThat(en(() -> cu241.tomar(id, 2, jefa)).tablero().version())
+                .as("reintentarlo no cambia nada")
+                .isEqualTo(3);
+        assertThat(en(() -> cu240.cambiar(id, 3, armado("Caja nueva", mora), jefa))
+                        .tablero()
+                        .areas())
+                .isEqualTo(FINANCIERO);
+        rechaza("AP-CU240-05", 403, () -> cu240.cambiar(id, 4, armado("x", saldo), duena));
+        rechaza("AP-CU240-01", 404, () -> cu240.ver(id, con(persona, "TABLERO_COMERCIAL_VER")));
+        assertThat(en(() -> cu240.ver(id, financiera())).propio()).isFalse();
+        assertThat(dslFixtura.fetchValue(
+                        """
+                        SELECT count(*) FROM comun.bitacora_evento
+                         WHERE entidad = 'tablero' AND entidad_id = ? AND valor_anterior ->> 'duenoId' = ?
+                           AND valor_nuevo ->> 'duenoId' = ?
+                        """,
+                        id,
+                        persona.toString(),
+                        jefa.ctx().usuarioId().toString()))
+                .isEqualTo(1L);
+    }
+
+    @Test
+    @DisplayName(
             "Dada una persona que veía un tablero compartido · Cuando pierde el permiso de esa área · Entonces deja"
                     + " de verlo en el momento")
     void criterio3() {

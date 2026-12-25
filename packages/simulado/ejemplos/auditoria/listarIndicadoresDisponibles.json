@@ -11,6 +11,9 @@
           {
             "codigo": "codigo",
             "familia": "familia",
+            "areas": [
+              "FINANCIERO"
+            ],
             "formula": "formula"
           }
         ]
@@ -29,6 +32,9 @@
           {
             "codigo": "codigo",
             "familia": "familia",
+            "areas": [
+              "FINANCIERO"
+            ],
             "formula": "formula"
           }
         ]

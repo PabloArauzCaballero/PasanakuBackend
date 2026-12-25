@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -61,18 +62,54 @@ public class CU241CompartirTablero {
             if (!tableros.compartir(dsl, id, actual.duenoId(), version, areas, ahora)) {
                 throw CU240ArmarTablero.cambio();
             }
-            bitacora.registrarCambioDeConfiguracion(
-                    dsl,
-                    "tablero",
-                    id,
-                    lector.ctx().usuarioId(),
-                    lector.ctx().rol(),
-                    UUID.fromString(lector.ctx().traza().id()),
-                    json(actual.areas()),
-                    json(areas),
-                    ahora);
-            return armar.ver(id, lector);
+            rastro(dsl, id, lector, json(actual.areas()), json(areas), ahora);
+            return armar.vista(dsl, id, lector);
         });
+    }
+
+    /**
+     * La jefatura del area se hace cargo de un tablero compartido con ella. No mira si la duena se fue: {@code auditoria} no lo sabe, y
+     * por eso el cambio queda en la bitacora con las dos personas.
+     */
+    @Transactional
+    public Vista tomar(UUID id, int version, Lector lector) {
+        OffsetDateTime ahora = OffsetDateTime.ofInstant(reloj.ahora(), ZoneOffset.UTC);
+        return datos.conContexto(lector.ctx(), dsl -> {
+            tableros.deAUno(dsl, lector.ctx().usuarioId());
+            Vista actual = armar.vista(dsl, id, lector);
+            if (actual.propio()) {
+                return actual;
+            }
+            armar.exigirLugar(dsl, lector);
+            if (!tableros.pasarA(dsl, id, version, lector.ctx().usuarioId(), ahora)) {
+                throw CU240ArmarTablero.cambio();
+            }
+            rastro(
+                    dsl,
+                    id,
+                    lector,
+                    duena(actual.tablero().duenoId()),
+                    duena(lector.ctx().usuarioId()),
+                    ahora);
+            return armar.vista(dsl, id, lector);
+        });
+    }
+
+    private void rastro(DSLContext dsl, UUID id, Lector lector, String antes, String despues, OffsetDateTime ahora) {
+        bitacora.registrarCambioDeConfiguracion(
+                dsl,
+                "tablero",
+                id,
+                lector.ctx().usuarioId(),
+                lector.ctx().rol(),
+                UUID.fromString(lector.ctx().traza().id()),
+                antes,
+                despues,
+                ahora);
+    }
+
+    private static String duena(UUID persona) {
+        return "{\"duenoId\":\"" + persona + "\"}";
     }
 
     static void exigirQueLoVean(Set<AreaDeTablero> areas, Armado armado, List<IndicadorDisponible> catalogo) {

@@ -24,6 +24,7 @@ import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
+import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.UUID;
@@ -56,7 +57,8 @@ abstract class RutasDeTableros implements IndicadoresApi {
     public ResponseEntity<IndicadoresDisponibles> listarIndicadoresDisponibles() {
         Traza.marcarCasoDeUso("CU-240", "disponibles");
         return ResponseEntity.ok(new IndicadoresDisponibles(cu240.getObject().disponibles(lector()).stream()
-                .map(d -> new IndicadorDisponible(d.codigo(), d.familia(), d.formula()))
+                .map(d -> new IndicadorDisponible(
+                        d.codigo(), d.familia(), areas(AreaDeTablero.queVen(d.familia())), d.formula()))
                 .toList()));
     }
 
@@ -131,6 +133,21 @@ abstract class RutasDeTableros implements IndicadoresApi {
         return ResponseEntity.ok(aContrato(cu241.getObject().compartir(tableroId, e.getVersion(), areas, lector())));
     }
 
+    @Override
+    @Permiso("TABLERO_COMPARTIR")
+    public ResponseEntity<Tablero> tomarTablero(UUID tableroId, Integer version) {
+        Traza.marcarCasoDeUso("CU-241", tableroId.toString());
+        return ResponseEntity.ok(aContrato(cu241.getObject().tomar(tableroId, version, lector())));
+    }
+
+    private static List<bo.aportaya.auditoria.web.generado.modelo.AreaDeTablero> areas(
+            Collection<AreaDeTablero> cuales) {
+        return cuales.stream()
+                .sorted()
+                .map(a -> bo.aportaya.auditoria.web.generado.modelo.AreaDeTablero.fromValue(a.name()))
+                .toList();
+    }
+
     /** Lo que puede ver lo dice el servidor con la sesion, nunca el pedido. */
     private Lector lector() {
         var ctx = quien.actual();
@@ -160,9 +177,7 @@ abstract class RutasDeTableros implements IndicadoresApi {
                                 FormaDeTarjeta.fromValue(c.forma()),
                                 v.sinPermiso().contains(c.codigo())))
                         .toList(),
-                t.areas().stream()
-                        .map(a -> bo.aportaya.auditoria.web.generado.modelo.AreaDeTablero.fromValue(a.name()))
-                        .toList(),
+                areas(t.areas()),
                 t.version(),
                 t.actualizadoEn());
     }

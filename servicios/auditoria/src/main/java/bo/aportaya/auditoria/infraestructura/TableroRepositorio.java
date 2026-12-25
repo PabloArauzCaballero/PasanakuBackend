@@ -133,6 +133,17 @@ public class TableroRepositorio {
         return filas == 1;
     }
 
+    /** Pasa a ser de otra persona, si nadie lo cambio desde que se leyo. */
+    public boolean pasarA(DSLContext dsl, UUID id, int leida, UUID nuevoDueno, OffsetDateTime ahora) {
+        return dsl.update(TABLERO)
+                        .set(DUENO, nuevoDueno)
+                        .set(ACTUALIZADO, ahora)
+                        .set(VERSION, leida + 1)
+                        .where(ID.eq(id).and(VERSION.eq(leida)))
+                        .execute()
+                == 1;
+    }
+
     public boolean borrar(DSLContext dsl, UUID id, UUID dueno, int leida) {
         // La fila se toma primero: las tarjetas solo se borran si el tablero es suyo y nadie lo cambio.
         boolean suyo = dsl.select(ID)

@@ -154,12 +154,37 @@ class TablerosWebTest {
                 json(put("/indicadores/tableros/{tableroId}", ID), CAMBIO),
                 delete("/indicadores/tableros/{tableroId}", ID).param("version", "1"),
                 post("/indicadores/tableros/{tableroId}/copias", ID).header("Idempotency-Key", UUID.randomUUID()),
+                put("/indicadores/tableros/{tableroId}/dueno", ID).param("version", "1"),
                 json(put("/indicadores/tableros/{tableroId}/areas", ID), AREAS))) {
             mvc.perform(pedido.with(Sesiones.como("SOPORTE", "BILLETERA_OPERAR")))
                     .andExpect(status().isForbidden());
         }
         mvc.perform(get("/indicadores/tableros")).andExpect(status().isUnauthorized());
         verifyNoInteractions(cu240, cu241);
+    }
+
+    @Test
+    @DisplayName("tableros: de cada indicador dice qué áreas lo ven, y tomar uno pide TABLERO_COMPARTIR")
+    void areasYTomar() throws Exception {
+        when(cu240.disponibles(any()))
+                .thenReturn(List.of(
+                        new bo.aportaya.auditoria.dominio.IndicadorDisponible("TASA_MORA", "RIESGO", "x"),
+                        new bo.aportaya.auditoria.dominio.IndicadorDisponible("REPORTES", "CUMPLIMIENTO", "x")));
+        mvc.perform(get("/indicadores/disponibles").with(Sesiones.como("AUDITOR_INTERNO", "AUDITORIA_LEER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].areas[0]").value("FINANCIERO"))
+                .andExpect(jsonPath("$.items[1].areas").isEmpty());
+
+        mvc.perform(put(UNO + "/dueno")
+                        .param("version", "2")
+                        .with(Sesiones.como("TESORERIA", "TABLERO_FINANCIERO_VER")))
+                .andExpect(status().isForbidden());
+        when(cu241.tomar(eq(ID), eq(2), any())).thenReturn(vista(true, Set.of()));
+        mvc.perform(put(UNO + "/dueno")
+                        .param("version", "2")
+                        .with(Sesiones.como("TESORERIA", "TABLERO_FINANCIERO_VER", "TABLERO_COMPARTIR")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.propio").value(true));
     }
 
     @Test

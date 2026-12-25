@@ -2,6 +2,7 @@ package bo.aportaya.auditoria.dominio;
 
 import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Set;
 
 /** Con quien se comparte un tablero (CU-241): quienes tienen el permiso del area, no una lista de personas. */
@@ -17,6 +18,13 @@ public enum AreaDeTablero {
     /** Las familias de indicadores que ve cualquiera de esa area. */
     public Set<String> familias() {
         return FamiliasVisibles.para(permiso(), Set.of());
+    }
+
+    /** Que areas ven esa familia: se le dice a quien comparte ANTES de elegir. */
+    public static List<AreaDeTablero> queVen(String familia) {
+        return Arrays.stream(values())
+                .filter(a -> a.familias().contains(familia))
+                .toList();
     }
 
     /** Las areas de quien pregunta. Quien lee la auditoria ve lo de todas. */
