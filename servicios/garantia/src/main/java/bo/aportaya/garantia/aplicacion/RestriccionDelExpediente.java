@@ -11,7 +11,7 @@ import java.util.UUID;
 import org.jooq.DSLContext;
 
 /**
- * Darle la razon a la persona levanta la restriccion que nacio de ese expediente, en la misma transaccion: si no, el caso
+ * Darle la razon a la persona levanta toda restriccion que nacio de ese expediente, en la misma transaccion: si no, el caso
  * queda cerrado a su favor y ella sigue castigada. Deja quien, cuando y por que (R-GAR-05), y su evento.
  */
 final class RestriccionDelExpediente {
@@ -25,9 +25,9 @@ final class RestriccionDelExpediente {
 
     void levantar(DSLContext dsl, Expediente expediente, String porQue, ContextoSesion ctx, OffsetDateTime ahora) {
         String motivo = porQue + " (" + expediente.codigoExpediente() + ")";
-        gestion.restriccionNacidaDe(dsl, expediente.id())
+        gestion.restriccionesNacidasDe(dsl, expediente.id()).stream()
                 .filter(id -> gestion.levantar(dsl, id, ctx.usuarioId(), motivo, ahora))
-                .ifPresent(id -> outbox.emitir(
+                .forEach(id -> outbox.emitir(
                         dsl,
                         new EventoDominio(
                                 "garantia.restriccion_levantada",

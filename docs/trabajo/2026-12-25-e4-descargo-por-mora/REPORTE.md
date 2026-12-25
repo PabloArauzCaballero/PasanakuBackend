@@ -1,0 +1,69 @@
+> **AVANCE: 17 / 20 — 85,0 %.**
+
+# Reporte — Defenderse de un expediente por mora, desde la app (E4, condición 66)
+
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e4-app-marketplace-20261225-h4`
+- Peldaño: `VERIFIED` en el recorrido de la defensa. No es `REGRESSION_VERIFIED`: falta la segunda vuelta de R5 y R2, y la unión con las ramas de E12 y E8.
+
+## Completado
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S1.M1 a M4 | La persona ve su caso, con motivo, monto, estado y fecha límite; llega desde «Tus grupos» y desde el estado del grupo | `flutter test test/pasanaku/expediente_test.dart` | PASS, 43 |
+| H1.S2.M1 a M3 | Responde y apela; un corte no pierde lo escrito, y si vale un envío anterior se lo dice | ídem | PASS |
+| H1.S3.M1 | Mirada en 360, 768 y 1280 px, claro y oscuro, y 320 px con letra al doble | `test/capturas/expediente_capturas_test.dart` | PASS, 56 capturas miradas por muestra |
+| H1.S3.M2 | Solo lee lo suyo; una cuenta suspendida puede leer, responder y apelar | suites de garantia y recorrido | PASS, `evidencia/recorrido-real.txt` §3 y §5 |
+| H1.S3.M3 | Recorrido con un expediente real | manual | PASS, §1 y §2 |
+| H2.S1.M1 a M5 | Sin constancia del aviso no hay plazo, firmeza ni restricción | `check integrationTest contractTest` | PASS, `evidencia/suites.txt` |
+| H2.S2.M1 y M2 | Los abiertos sin aviso se avisan otra vez; los vencidos se listan y una persona puede pedirlo | ídem | PASS, §4 |
+
+## A medias
+Ninguna.
+
+## Pendiente
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| H2.S2.M3 | TODO | El botón «Avisar de nuevo» en el backoffice; el servidor ya lo ofrece |
+| H2.S2.M4 | TODO | «Anular», con motivo y segunda persona; la orquestadora dijo que puede ir después |
+| H2.S3.M1 | BLOQUEADO | #978 (E8) en `dev`: trae las dos listas donde va el destino |
+
+## Evidencia
+- `evidencia/recorrido-real.txt` y `evidencia/suites.txt`.
+- Capturas: en el contenedor, sin versionar. Se publican como adjunto privado.
+
+### Seguridad (regla 90.6)
+| Amenaza | Control | Prueba |
+|---|---|---|
+| Leer o responder el caso de otra persona | Filtro por la persona de la sesión y política de fila; mismo «no existe» | `CU25MisExpedientesTest`, `MisExpedientesWebTest`, recorrido §3 |
+| Castigar a quien nunca se enteró | R-GAR-21 en `Firmeza` y en `tg_restriccion_exige_firmeza` | `CU25ConstanciaDelAvisoTest` |
+| Un mensaje con fecha falsa que vence el plazo en el acto | `InicioDelPlazo` y `tg_constancia_con_fecha_posible` | `CU25FechaDelAvisoTest` |
+| Restringir mientras entra un descargo a tiempo | Mismo candado, en la aplicación y en la base | `CU25DarleLaRazonTest`, cruce determinista |
+
+### Entre servicios (regla 98.8)
+Saltos: aportes → garantia → notificaciones → garantia, todos por outbox y Kafka. Con notificaciones apagado el expediente queda abierto y sin plazo hasta que vuelve. Un mensaje repetido deja una sola constancia y un solo aviso.
+
+### Dinero (regla 91.6)
+No se genera ningún asiento ni cambia ningún importe: el monto del expediente se lee y se muestra.
+
+## No cubierto
+- `aportes` real: su mensaje se publicó a mano, con la forma del pacto.
+- El aviso en la bandeja de la app: hoy no se lee del servidor. Lo hizo E8 y todavía no está en ninguna rama.
+- Lector de pantalla y teléfono real; solo Chromium y pruebas automáticas.
+- El trabajo programado de volver a avisar se probó con el reloj acelerado, no a su hora.
+
+## Desvíos del plan
+- Entró el servidor garantia (H2), autorizado por la orquestadora: sin él no había qué mostrar.
+- El acceso solo estaba en «mi estado», que no es a donde lleva tocar un grupo. Se vio en el recorrido y se agregó en «Tus grupos».
+
+## Riesgos residuales
+- Esta rama sola no hace correr ningún plazo: quien guarda el aviso y manda la constancia es la rama -h9 de E12. Van juntas.
+- Con SQL directo y una fecha de inclusión adelantada, la base admite la restricción antes de tiempo. Por el caso de uso no se llega. Compararla con la hora de la base rompe las pruebas que adelantan el reloj.
+- La ayuda de los campos tiene contraste 4,39 en tema claro (mínimo 4,5). Es del componente compartido: rama aparte.
+
+## Decisiones y ambigüedades
+| Decisión | Quién la confirma |
+|---|---|
+| Cinco días hábiles para responder y cinco para apelar | Provisoria, de la orquestadora. Confirma el usuario |
+| El plazo corre desde la más tardía entre el aviso guardado y el registro de su constancia | Orquestadora, 2026-12-25 |
+| Evidencia: solo el número de comprobante; las fotos, después | Orquestadora |
+| Lo escrito se conserva en memoria, no en el teléfono: cerrar la app lo borra | Tomada por privacidad. Confirma el usuario |
+| Si una cuenta suspendida puede leer su bandeja de avisos | Consultado al usuario por la orquestadora |

@@ -130,11 +130,13 @@ class CU25DarleLaRazonTest extends BaseDeExpediente {
     void descargoAceptado() {
         Caso c = sinAviso();
         UUID restriccion = restriccionDeAntes(c);
+        UUID otraDelMismo = restriccionDeAntes(c);
         presentar(c);
 
         assertThat(resolver(c, true)).isEqualTo("SUBSANADO");
 
         quedoLevantada(restriccion, "Se acepto el descargo");
+        quedoLevantada(otraDelMismo, "Se acepto el descargo");
         assertThat(restriccionesVivas(c)).isZero();
     }
 

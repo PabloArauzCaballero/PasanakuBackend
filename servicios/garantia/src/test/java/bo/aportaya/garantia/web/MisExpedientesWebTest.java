@@ -58,6 +58,9 @@ class MisExpedientesWebTest {
     private RequestMappingHandlerMapping rutas;
 
     @MockitoBean
+    private bo.aportaya.garantia.aplicacion.AvisarDeNuevo avisarDeNuevo;
+
+    @MockitoBean
     private ConsultarMisExpedientes mios;
 
     @MockitoBean
