@@ -25,11 +25,12 @@ public class MisComprasRepositorio {
                    pc.id AS pieza_id, CASE WHEN pc.tipo_recurso = 'IMAGEN' AND pc.estado_moderacion = 'APROBADA'
                                            THEN pc.url_recurso END AS recurso,
                    c.monto, c.moneda, c.estado, c.creada_en, r.id AS resena_id, c.expira_en, c.entregada_en,
-                   c.sucursal_socio_id, c.pago_revertido_en
+                   c.sucursal_socio_id, c.pago_revertido_en, cat.codigo AS categoria_codigo
               FROM publicidad.compra_a_aliado c
               JOIN publicidad.socio_comercial s ON s.id = c.socio_comercial_id
               JOIN publicidad.publicacion_comercial p ON p.id = c.publicacion_comercial_id
               JOIN publicidad.pieza_creativa pc ON pc.id = p.pieza_creativa_id
+              LEFT JOIN publicidad.categoria_comercial cat ON cat.id = p.categoria_id
               LEFT JOIN publicidad.resena_compra r ON r.compra_a_aliado_id = c.id
              WHERE c.comprada_por = ?::uuid
                AND (?::timestamptz IS NULL OR (c.creada_en, c.id) < (?::timestamptz, ?::uuid))
@@ -62,7 +63,8 @@ public class MisComprasRepositorio {
                 Optional.ofNullable(f.get("expira_en", OffsetDateTime.class)),
                 Optional.ofNullable(f.get("entregada_en", OffsetDateTime.class)),
                 Optional.ofNullable(f.get("sucursal_socio_id", UUID.class)),
-                Optional.ofNullable(f.get("pago_revertido_en", OffsetDateTime.class)));
+                Optional.ofNullable(f.get("pago_revertido_en", OffsetDateTime.class)),
+                Optional.ofNullable(f.get("categoria_codigo", String.class)));
     }
 
     public record MiCompra(
@@ -81,5 +83,6 @@ public class MisComprasRepositorio {
             Optional<OffsetDateTime> venceEn,
             Optional<OffsetDateTime> entregadaEn,
             Optional<UUID> sucursalId,
-            Optional<OffsetDateTime> pagoRevertidoEn) {}
+            Optional<OffsetDateTime> pagoRevertidoEn,
+            Optional<String> categoriaCodigo) {}
 }
