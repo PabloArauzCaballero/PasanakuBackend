@@ -7,6 +7,9 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.publicidad.dominio.ConsumoDelPeriodo;
+import bo.aportaya.publicidad.dominio.LineasDeFactura;
+import bo.aportaya.publicidad.dominio.LineasDeFactura.ConsumoDeCampana;
 import bo.aportaya.publicidad.infraestructura.AnuncianteRepositorio;
 import bo.aportaya.publicidad.infraestructura.FacturacionRepositorio;
 import java.math.BigDecimal;
@@ -25,10 +28,11 @@ import org.springframework.transaction.annotation.Transactional;
  * **no escribe ninguna de las dos** — viven en otros esquemas (invariante 11) — y
  * tampoco puede pedirlas por red dentro de esta transaccion (invariante 6).
  *
- * <p>Por eso los dos identificadores **entran como dato**: quien orquesta la corrida
- * mensual pide el comprobante y la cuenta por cobrar antes, y recien despues llama
- * aca. No es una comodidad: {@code factura_publicidad} es append-only, asi que si la
- * fila nace sin ellos, nunca los va a tener. Queda declarado como hueco del carril.
+ * <p>El comprobante **entra como dato**: {@code factura_publicidad} es append-only, asi que si la fila nace sin el, nunca lo
+ * va a tener. La cuenta por cobrar la abre {@code erp} al consumir {@code publicidad.factura_publicidad_generada}, y se
+ * encuentra por su origen ({@code FACTURA_PUBLICIDAD}, id de la factura); si quien liquida ya la abrio, el evento lo dice.
+ *
+ * <p>La factura nace con una linea por campana ({@link LineasDeFactura}): la suma de las lineas es el total.
  *
  * <p>Un mes sin consumo no se factura. No hay obligacion de emitir un comprobante por
  * cero, y {@code ck_factura_publicidad_monto} —{@code monto_total > 0}— tampoco lo
@@ -87,7 +91,10 @@ public class CU114LiquidarPublicidad {
                         Map.of("facturaPublicidadId", yaFacturado.get().toString()));
             }
 
-            var consumo = facturacion.consumo(dsl, cuenta.id(), entrada.periodo());
+            var porCampana = facturacion.consumoPorCampana(dsl, cuenta.id(), entrada.periodo());
+            var consumo = new ConsumoDelPeriodo(
+                    porCampana.stream().map(ConsumoDeCampana::consumo).reduce(BigDecimal.ZERO, BigDecimal::add),
+                    BigDecimal.ZERO);
             // AP-CU114-01 · no hay obligacion de facturar cero.
             if (consumo.estaVacio()) {
                 throw new ErrorDeNegocio(
@@ -107,6 +114,7 @@ public class CU114LiquidarPublicidad {
                     entrada.cuentaPorCobrarId(),
                     estado,
                     ahora);
+            facturacion.detallar(dsl, facturaId, cuenta.moneda(), LineasDeFactura.repartir(total, porCampana));
 
             outbox.emitir(
                     dsl,
@@ -115,10 +123,15 @@ public class CU114LiquidarPublicidad {
                             "factura_publicidad",
                             facturaId,
                             Map.of(
+                                    "facturaPublicidadId", facturaId.toString(),
                                     "cuentaPublicitariaId", cuenta.id().toString(),
                                     "periodo", entrada.periodo(),
                                     "montoTotal", total.toPlainString(),
-                                    "estado", estado),
+                                    // El importe nunca viaja sin moneda (regla 91.1.2).
+                                    "moneda", cuenta.moneda(),
+                                    "estado", estado,
+                                    // Si quien liquida ya la abrio en erp, erp no abre otra.
+                                    "conCuentaPorCobrar", entrada.cuentaPorCobrarId() != null),
                             UUID.fromString(ctx.traza().id())));
 
             return new Salida(facturaId, total, cuenta.moneda(), estado, entrada.cuentaPorCobrarId());

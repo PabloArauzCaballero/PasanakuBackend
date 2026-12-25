@@ -410,6 +410,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/14_publicidad_campanas/clic_anuncio.sql
 \ir 10_tablas/14_publicidad_campanas/conversion_anuncio.sql
 \ir 10_tablas/14_publicidad_campanas/factura_publicidad.sql
+\ir 10_tablas/14_publicidad_campanas/linea_factura_publicidad.sql
 --    módulo 15 — Inversiones voluntarias
 \ir 10_tablas/15_inversiones/producto_inversion.sql
 \ir 10_tablas/15_inversiones/version_condiciones.sql

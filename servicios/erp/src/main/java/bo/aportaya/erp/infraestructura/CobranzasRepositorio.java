@@ -18,6 +18,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class CobranzasRepositorio {
 
+    public boolean tieneCuenta(DSLContext dsl, String origenTipo, UUID origenId) {
+        return dsl.fetchExists(dsl.selectOne()
+                .from(DSL.table(DSL.name("erp", "cuenta_por_cobrar")))
+                .where(DSL.field("origen_tipo", String.class).eq(origenTipo))
+                .and(DSL.field("origen_id", UUID.class).eq(origenId)));
+    }
+
     public UUID abrir(
             DSLContext dsl,
             String origenTipo,

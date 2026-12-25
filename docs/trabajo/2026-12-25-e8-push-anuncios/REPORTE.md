@@ -1,9 +1,9 @@
-> **AVANCE: 24 / 37 — 64,9 %.** Once están en #978; las otras trece, en este PR (`-h2`).
+> **AVANCE: 14 / 37 — 37,8 %.** Cuenta lo de esta rama (`-h3`); los avisos al teléfono van en `-h2`.
 
 # Reporte — E8: push que dice lo que pasó, campañas con medición y anuncios
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e8-push-anuncios-20261225-h2`, con `dev` unido
-- Peldaño alcanzado: H1 en `TESTED`, con capturas miradas, contra un proveedor de push doble. Nada llegó a un teléfono. H2 en `TESTED`: backend con PostgreSQL real, pantallas contra un doble de la API. De H3 hay un arreglo local; H4 está sin empezar.
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e8-push-anuncios-20261225-h3`, con `dev` unido
+- Peldaño alcanzado: H1 en `TESTED`, con capturas miradas, contra un proveedor de push doble. Nada llegó a un teléfono. De H3, la entrega, la liquidación y la factura en `TESTED` con PostgreSQL y Kafka reales.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -19,33 +19,21 @@
 | H1.S2.M5 | Capturas por permiso, en tres anchos y dos temas | `visual-campanas-por-permiso.e2e.ts` | PASS, miradas |
 | H1.S2.M2 | El administrador ve Publicidad; no aprueba ni modera | `matriz-de-roles.spec` + siembra dos veces | PASS |
 | H1.S2.M3 | Quien crea ve sus campañas, sin «Revisar» | `pantalla-de-campanas.spec` | PASS |
-| H2.S1.M1 | ADR-086 y CU-180 a CU-182 | `verificar_boveda.py` | PASS · `evidencia/h2-avisos.txt` |
-| H2.S1.M2 | Modelo de campaña, destinatario, permiso y política | `aplicar.sql` dos veces | PASS |
-| H2.S1.M4 | Quien escribe el aviso no lo aprueba; corregirlo lo vuelve a borrador | `--tests '*CU180*'` | PASS |
-| H2.S1.M5 | Una vez por persona, con dos réplicas y con corte a la mitad | `--tests '*CU181*'` | PASS |
-| H2.S1.M6 | Descanso y tope configurables | `PoliticaDeMarketing` | PASS |
-| H2.S1.M7 | Números con definición; la conversión se cuenta con el pago aplicado en el mayor | `--tests '*CU182*' '*PermisoYConversion*'` | PASS |
-| H2.S1.M8 | 401 y 403 por operación | `CampanasPushWebTest` | PASS, 24 |
-| H2.S2.M1 a M4 | Lista, editor con vista previa, prueba, aprobación, resultados, menú y capturas | specs + `visual-avisos.e2e.ts` | PASS |
-| H2.S1.M3 | La persona da y retira el permiso; queda versión, huella, fecha y origen, y `notificaciones` se entera por evento | `--tests '*CU181*'` | PASS · `evidencia/h2-permiso.txt` |
-| H4.S1.M2 | La app permite y retira el permiso con un interruptor, apagado por omisión | `flutter test test/identidad/permiso_de_avisos_test.dart` | PASS |
+| H3.S1.M6 | La factura tiene una línea por campaña y suma el total al centavo | `--tests '*LineasDeFactura*' '*CU114*'` | PASS · `evidencia/h3-factura-publicidad.txt` |
+| H3.S1.M5 | P0: con `svc_publicidad`, entregar, medir y liquidar dan lo correcto; las 4 pruebas fallan sin el arreglo. En `dev` sigue roto hasta fusionar | `integrationTest --tests '*CU113CU114RolReal*'` | PASS · `evidencia/h3-anuncios-rol-real.txt` |
+| H3.S1.M8 | `erp` abre una sola cuenta por cobrar por factura | `:servicios:erp:integrationTest --tests '*CU114*'` | PASS |
 
 ## A medias
-### H3.S1.M5 — P0: la entrega y la liquidación de anuncios fallan con el rol real de la base
-- Qué anda: con `svc_publicidad`, impresión, clic, conversión, tope diario y consumo dan lo correcto. Las 4 pruebas fallan sin el arreglo y la suite de `publicidad` pasa (537).
-- Qué no anda: en `dev` sigue roto. La base rechaza la impresión y el consumo del mes se lee en 0,00, así que la liquidación facturaría de menos.
-- Qué falta exactamente: fusionar #998, que trae el arreglo.
-- Dónde quedó: rama `claude/e8-push-anuncios-20261225-h3`, compila. No está en este PR.
+ninguna
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H3.S1.M1 a M4, H3.S1.M6 a M8, H4.S1.M1, M3 y M4 (10 microtareas) | TODO | nada externo; van en PR separados |
-| H2.S3.M1 y M2 | DESCARTADO | pasaron a E5 y E12 |
+| H2, H3, H4 (23 microtareas que no están en esta rama) | TODO | nada externo; siguen en esta rama y en PR separados |
 
 ## Evidencia
-- Con `dev` unido: `notificaciones` 455 pruebas e `identidad` 966, sin fallas ni salteadas.
-- `evidencia/h1.txt`, `evidencia/h2-avisos.txt`, `evidencia/h3-anuncios-rol-real.txt`. Artifact de capturas: `backoffice-capturas-<sha>` del CI de #978.
+- Con `dev` unido: `erp` 205 pruebas y `publicidad` 545, sin fallas ni salteadas.
+- `evidencia/h1.txt`. Artifact de capturas: `backoffice-capturas-<sha>` del CI de #978.
 - Fuentes para H2 y H3: [entrega en FCM](https://firebase.google.com/docs/cloud-messaging/understand-delivery) («recibido» solo en Android), [App Review 4.5.4](https://developer.apple.com/app-store/review/guidelines/) (consentimiento y baja dentro de la app) y [norma MRC móvil](https://mediaratingcouncil.org/sites/default/files/Standards/062816%20Mobile%20Viewable%20Guidelines%20Final.pdf) (50 % visible durante 1 s).
 
 ## No cubierto
@@ -65,9 +53,9 @@
 - Con el horario corregido, los avisos no obligatorios entre las 17:00 y las 21:00 salen en el día y los de 4:00 a 8:00 esperan. Es lo que la configuración ya decía.
 
 ## Decisiones y ambigüedades
-- **Falta que Legal confirme** el texto del permiso (versión 1). Cambiarlo es una versión nueva.
-- Del retiro queda la fecha, no el origen (IP y equipo): la base solo deja escribir la fecha.
-- **Falta confirmar expresamente** el descanso (20:00 a 09:00) y el tope (2 cada 7 días). Se informaron al usuario, que no los objetó. La pantalla los muestra como provisorios.
+- **Falta que Contabilidad decida** el plazo de vencimiento de la factura de publicidad (sin él, `erp` no la consume) y si el ingreso se devenga al facturar.
+- Las preguntas para Contabilidad están en [decision-contabilidad-publicidad.md](./decision-contabilidad-publicidad.md). Cobrar no genera asiento hoy, también en `dev`: nadie consume `erp.cobro_registrado`.
+- La cuenta por cobrar nace sin tercero: `publicidad` y `erp` no comparten todavía la identidad comercial del anunciante.
 - `ADMIN_PLATAFORMA` y `SUPER_ADMIN` reciben `PUBLICIDAD_ADMINISTRAR`, que no abre nada de socios.
 - Deuda, sanción, restricción, entrega de la bolsa y transferencia recibida van en neutro en la pantalla bloqueada (acordado con la orquestadora y R3).
 - `menu.ts` es de E5: la orquestadora autorizó cambiar tres `requiere`.

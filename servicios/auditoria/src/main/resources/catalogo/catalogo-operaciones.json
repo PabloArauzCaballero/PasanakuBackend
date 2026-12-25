@@ -74578,6 +74578,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `comprarAAliado`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -74775,6 +74783,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `confirmarEntregaDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -74960,6 +74976,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `cancelarCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `cancelarCompra`.",
         "principal": true,
         "auditoria": false
       },
@@ -75859,6 +75883,14 @@
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": null,
@@ -76084,6 +76116,14 @@
         "tabla": "factura_publicidad",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -76481,6 +76521,14 @@
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -76616,6 +76664,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `sugerirAlSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `sugerirAlSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -76809,6 +76865,14 @@
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -76937,6 +77001,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `marcarSugerenciasLeidas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -77039,6 +77111,14 @@
         "tabla": "factura_publicidad",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -77151,6 +77231,14 @@
         "tabla": "factura_publicidad",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -77508,6 +77596,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `responderResena`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -77721,6 +77817,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `denunciarResena`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -77854,6 +77958,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `postularSocioComercial`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `postularSocioComercial`.",
         "principal": true,
         "auditoria": false
       },
@@ -78005,6 +78117,14 @@
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -78126,6 +78246,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `verificarSocioComercial`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `verificarSocioComercial`.",
         "principal": true,
         "auditoria": false
       },
@@ -78268,6 +78396,14 @@
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -78407,6 +78543,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `darDeAltaAnunciante`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `darDeAltaAnunciante`.",
         "principal": true,
         "auditoria": false
       },
@@ -78582,6 +78726,14 @@
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -78713,6 +78865,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `crearCampana`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `crearCampana`.",
         "principal": true,
         "auditoria": false
       },
@@ -78909,6 +79069,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `aprobarCampana`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -79043,6 +79211,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `rechazarCampana`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -79165,6 +79341,14 @@
         "tabla": "factura_publicidad",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -79298,6 +79482,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `subirPiezaCreativa`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `subirPiezaCreativa`.",
         "principal": true,
         "auditoria": false
       },
@@ -79472,6 +79664,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `moderarPiezaCreativa`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `moderarPiezaCreativa`.",
         "principal": true,
         "auditoria": false
       },
@@ -79772,6 +79972,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `entregarAnuncio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -79918,6 +80126,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `registrarClic`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -80039,6 +80255,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `registrarConversion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `registrarConversion`.",
         "principal": true,
         "auditoria": false
       },
@@ -80176,6 +80400,14 @@
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -80300,6 +80532,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `liquidarPeriodo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `liquidarPeriodo`.",
         "principal": true,
         "auditoria": false
       },

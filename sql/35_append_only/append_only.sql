@@ -248,6 +248,11 @@ CREATE TRIGGER tg_intento_validacion_token_append_only
   BEFORE UPDATE OR DELETE ON identidad.intento_validacion_token
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_linea_factura_publicidad_append_only ON publicidad.linea_factura_publicidad;
+CREATE TRIGGER tg_linea_factura_publicidad_append_only
+  BEFORE UPDATE OR DELETE ON publicidad.linea_factura_publicidad
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_logro_de_grupo_append_only ON transparencia.logro_de_grupo;
 CREATE TRIGGER tg_logro_de_grupo_append_only
   BEFORE UPDATE OR DELETE ON transparencia.logro_de_grupo

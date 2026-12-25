@@ -2,9 +2,12 @@ package bo.aportaya.publicidad.infraestructura;
 
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.dominio.ConsumoDelPeriodo;
+import bo.aportaya.publicidad.dominio.LineasDeFactura.ConsumoDeCampana;
+import bo.aportaya.publicidad.dominio.LineasDeFactura.Linea;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.YearMonth;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -71,6 +74,60 @@ public class FacturacionRepositorio {
                 .fetchOne(f -> f.get("total", BigDecimal.class));
 
         return new ConsumoDelPeriodo(impresiones, clics);
+    }
+
+    /**
+     * Lo mismo que {@link #consumo}, abierto por campana. En una sola consulta: el total de la factura sale de sumar estas
+     * filas, asi una impresion que entra en el medio no puede hacer que las lineas y el total miren cosas distintas.
+     */
+    public List<ConsumoDeCampana> consumoPorCampana(DSLContext dsl, UUID cuentaId, String periodo) {
+        YearMonth mes = YearMonth.parse(periodo);
+        OffsetDateTime desde = mes.atDay(1).atStartOfDay(Reloj.ZONA).toOffsetDateTime();
+        OffsetDateTime hasta =
+                mes.plusMonths(1).atDay(1).atStartOfDay(Reloj.ZONA).toOffsetDateTime();
+        return dsl.resultQuery(
+                        """
+                        SELECT x.campana_id, SUM(x.costo) AS consumo
+                          FROM (SELECT cj.campana_publicitaria_id AS campana_id, i.costo
+                                  FROM publicidad.impresion_anuncio i
+                                  JOIN publicidad.anuncio a ON a.id = i.anuncio_id
+                                  JOIN publicidad.conjunto_anuncios cj ON cj.id = a.conjunto_anuncios_id
+                                  JOIN publicidad.campana_publicitaria c ON c.id = cj.campana_publicitaria_id
+                                 WHERE c.cuenta_publicitaria_id = ?
+                                   AND i.mostrada_en >= ?::timestamptz AND i.mostrada_en < ?::timestamptz
+                                UNION ALL
+                                SELECT cj.campana_publicitaria_id, cl.costo
+                                  FROM publicidad.clic_anuncio cl
+                                  JOIN publicidad.impresion_anuncio i ON i.id = cl.impresion_id
+                                  JOIN publicidad.anuncio a ON a.id = i.anuncio_id
+                                  JOIN publicidad.conjunto_anuncios cj ON cj.id = a.conjunto_anuncios_id
+                                  JOIN publicidad.campana_publicitaria c ON c.id = cj.campana_publicitaria_id
+                                 WHERE c.cuenta_publicitaria_id = ?
+                                   AND cl.clic_en >= ?::timestamptz AND cl.clic_en < ?::timestamptz) x
+                         GROUP BY x.campana_id
+                        HAVING SUM(x.costo) > 0
+                        """,
+                        cuentaId,
+                        desde,
+                        hasta,
+                        cuentaId,
+                        desde,
+                        hasta)
+                .fetch(f -> new ConsumoDeCampana(f.get("campana_id", UUID.class), f.get("consumo", BigDecimal.class)));
+    }
+
+    /** Las lineas nacen con la factura, en su misma transaccion, y tampoco se modifican. */
+    public void detallar(DSLContext dsl, UUID facturaId, String moneda, List<Linea> lineas) {
+        for (Linea linea : lineas) {
+            dsl.insertInto(DSL.table(DSL.name(ESQUEMA, "linea_factura_publicidad")))
+                    .set(DSL.field("id", UUID.class), UUID.randomUUID())
+                    .set(DSL.field("factura_publicidad_id", UUID.class), facturaId)
+                    .set(DSL.field("campana_publicitaria_id", UUID.class), linea.campanaId())
+                    .set(DSL.field("consumo", BigDecimal.class), linea.consumo())
+                    .set(DSL.field("monto", BigDecimal.class), linea.monto())
+                    .set(DSL.field("moneda", String.class), moneda)
+                    .execute();
+        }
     }
 
     public Optional<UUID> facturaDe(DSLContext dsl, UUID cuentaId, String periodo) {
