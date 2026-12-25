@@ -95,6 +95,15 @@ aportaya:
         client-secret: ${GMAIL_CLIENT_SECRET:}
         refresh-token: ${GMAIL_REFRESH_TOKEN:}
         from-email: ${GMAIL_FROM_EMAIL:}
+  # E6: latencia y tasa de error de los proveedores. Vacia o caida, la pantalla dice «sin medicion».
+  prometheus:
+    url: ${PROMETHEUS_URL:}
+    timeout: PT2S
+  # E6: a donde lleva «Abrir tableros» en Sistemas › Proveedores. Vacia: la pantalla explica como pedir acceso.
+  tableros:
+    url: ${TABLEROS_URL:}
+  step-up:
+    audiencia: aportaya-notificaciones   # una evidencia firmada para otro servicio no sirve aca
   outbox:
     intervalo: PT1S                # relevo: lee el outbox y publica DESPUES del commit
   servicios:

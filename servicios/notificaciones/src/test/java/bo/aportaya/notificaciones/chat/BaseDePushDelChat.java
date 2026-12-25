@@ -1,5 +1,6 @@
 package bo.aportaya.notificaciones.chat;
 
+import bo.aportaya.notificaciones.MedicionDePrueba;
 import bo.aportaya.notificaciones.aplicacion.CU80DespacharNotificacion;
 import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote;
 import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.EntradaLote;
@@ -153,7 +154,8 @@ abstract class BaseDePushDelChat {
                 Duration.ofSeconds(2),
                 enrutador,
                 transacciones,
-                new RespaldoDeCanales(notificaciones, cu80, RELOJ));
+                new RespaldoDeCanales(notificaciones, cu80, RELOJ),
+                MedicionDePrueba.nueva());
     }
 
     UUID destinatario;

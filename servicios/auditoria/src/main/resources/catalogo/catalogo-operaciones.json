@@ -39732,7 +39732,7 @@
           "nombre": "audiencia",
           "tipo": "string",
           "requerido": false,
-          "validacion": "Valores: aportaya-entregas, aportaya-nucleo-financiero, aportaya-identidad",
+          "validacion": "Valores: aportaya-entregas, aportaya-nucleo-financiero, aportaya-identidad, aportaya-notificaciones",
           "descripcion": "El servicio que ejecuta el acto (aud de la evidencia). aportaya-identidad para los actos de gobierno de identidad (R10-15)."
         },
         {
@@ -39740,21 +39740,21 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Valores: AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO, ANULAR_DESEMBOLSO, VERIFICAR_CUENTA_DESTINO",
-          "descripcion": "AUTORIZAR_ENTREGA y EMITIR_DESEMBOLSO (recurso = la entrega, monto = su neto) y ANULAR_DESEMBOLSO (recurso = la orden, monto = el de la orden; R10-31) van con aportaya-entregas, con monto y moneda; VERIFICAR_CUENTA_DESTINO (P-25, recurso = la cuenta destino) va con aportaya-entregas SIN monto ni moneda (excepcion cerrada, R10-26); APROBAR_RETIRO y RECHAZAR_RETIRO con aportaya-nucleo-financiero; el resto son actos de gobierno con aportaya-identidad (R10-15), sin monto ni moneda, y con recurso salvo las altas (CREAR_ROL, CREAR_USUARIO_INTERNO, REGISTRAR_CUENTA_DE_SERVICIO)."
+          "descripcion": "AUTORIZAR_ENTREGA y EMITIR_DESEMBOLSO (recurso = la entrega, monto = su neto) y ANULAR_DESEMBOLSO (recurso = la orden, monto = el de la orden; R10-31) van con aportaya-entregas, con monto y moneda; VERIFICAR_CUENTA_DESTINO (P-25, recurso = la cuenta destino) va con aportaya-entregas SIN monto ni moneda (excepcion cerrada, R10-26); CAMBIAR_PROVEEDOR_DE_MENSAJERIA (E6) va con aportaya-notificaciones, tambien SIN monto ni moneda; APROBAR_RETIRO y RECHAZAR_RETIRO con aportaya-nucleo-financiero; el resto son actos de gobierno con aportaya-identidad (R10-15), sin monto ni moneda, y con recurso salvo las altas (CREAR_ROL, CREAR_USUARIO_INTERNO, REGISTRAR_CUENTA_DE_SERVICIO)."
         },
         {
           "nombre": "recurso",
           "tipo": "string (uuid)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Lo que el acto toca: la entrega (AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO), la orden de desembolso (ANULAR_DESEMBOLSO), la cuenta destino (VERIFICAR_CUENTA_DESTINO), la orden de retiro (APROBAR_RETIRO, RECHAZAR_RETIRO) o el recurso del acto de gobierno."
+          "descripcion": "Lo que el acto toca: la entrega (AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO), la orden de desembolso (ANULAR_DESEMBOLSO), la cuenta destino (VERIFICAR_CUENTA_DESTINO), el proveedor al proponer o el cambio al aprobar (CAMBIAR_PROVEEDOR_DE_MENSAJERIA), la orden de retiro (APROBAR_RETIRO, RECHAZAR_RETIRO) o el recurso del acto de gobierno."
         },
         {
           "nombre": "monto",
           "tipo": "string",
           "requerido": false,
           "validacion": "Patrón: ^\\d{1,12}\\.\\d{2}$; Máx: 15",
-          "descripcion": "Cadena decimal exacta, sin signo, en la moneda de `moneda` (neto de la entrega, monto de la orden o del retiro). Ausente en los actos de gobierno y en VERIFICAR_CUENTA_DESTINO."
+          "descripcion": "Cadena decimal exacta, sin signo, en la moneda de `moneda` (neto de la entrega, monto de la orden o del retiro). Ausente en los actos de gobierno, en VERIFICAR_CUENTA_DESTINO y en CAMBIAR_PROVEEDOR_DE_MENSAJERIA."
         },
         {
           "nombre": "moneda",
@@ -54694,6 +54694,866 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-consultarOperacionDeProveedores",
+    "servicio": "notificaciones",
+    "metodo": "GET",
+    "ruta": "/notificaciones/proveedores/operacion",
+    "operationId": "consultarOperacionDeProveedores",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Como esta trabajando cada proveedor de mensajeria",
+    "explicacionNegocio": "El adaptador que corre en este entorno, si entra al enrutamiento, su latencia y tasa de error (24 horas, de Prometheus) y sus envios y costo (30 dias, de la base). Un dato que no se midio viene nulo: nunca es cero. `metricasDisponibles: false` = Prometheus no respondio. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `consultarOperacionDeProveedores`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "notificacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `notificacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "OperacionDeProveedores",
+      "campos": [
+        {
+          "nombre": "metricasDisponibles",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "false: la fuente de latencia y errores no respondio"
+        },
+        {
+          "nombre": "ventanaDeMedicionHoras",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo ventanaDeMedicionHoras de la operación"
+        },
+        {
+          "nombre": "consumoDesde",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Desde cuando se cuentan envios y costo"
+        },
+        {
+          "nombre": "tablerosUrl",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Direccion de los tableros de Grafana (TABLEROS_URL). Ausente si el entorno no la declara"
+        },
+        {
+          "nombre": "proveedores",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo proveedores de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "metricasDisponibles": true,
+      "ventanaDeMedicionHoras": 1,
+      "consumoDesde": "2026-10-20T14:30:00Z",
+      "tablerosUrl": "Ejemplo de texto",
+      "proveedores": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La operacion de los proveedores",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-listarCambiosDeProveedor",
+    "servicio": "notificaciones",
+    "metodo": "GET",
+    "ruta": "/notificaciones/proveedores/cambios",
+    "operationId": "listarCambiosDeProveedor",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Los cambios de proveedor pedidos, los pendientes primero",
+    "explicacionNegocio": "Del mas reciente al mas viejo despues de los pendientes. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `listarCambiosDeProveedor`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "notificacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `notificacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarCambiosDeProveedor",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "limite": "1"
+    },
+    "payloadRespuesta": [
+      {
+        "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "proveedorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "proveedorCodigo": "Ejemplo de texto",
+        "proveedorNombre": "Ejemplo de texto",
+        "accion": "ENCENDER",
+        "prioridadAnterior": 1,
+        "prioridadNueva": 1,
+        "motivo": "Ejemplo de texto",
+        "estado": "PENDIENTE",
+        "propuestoEn": "2026-10-20T14:30:00Z",
+        "propuestoPorMi": true,
+        "revisadoEn": "2026-10-20T14:30:00Z",
+        "motivoRechazo": "Ejemplo de texto"
+      }
+    ],
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Los cambios",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "limite fuera de su dominio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-proponerCambioDeProveedor",
+    "servicio": "notificaciones",
+    "metodo": "POST",
+    "ruta": "/notificaciones/proveedores/{proveedorId}/cambios",
+    "operationId": "proponerCambioDeProveedor",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Propone encender, apagar o cambiar la prioridad de un proveedor de mensajeria",
+    "explicacionNegocio": "Deja el cambio PENDIENTE: no se aplica hasta que OTRO operador lo apruebe. Exige ADMIN_PLATAFORMA y el segundo factor de quien propone (`evidenciaMfa`: step-up v2, audiencia aportaya-notificaciones, acto CAMBIAR_PROVEEDOR_DE_MENSAJERIA, recurso = el proveedor). Solo mensajeria: los proveedores de dinero y de identidad no se cambian por aca. AP-CU83-09 NO_EXISTE (404) - AP-CU83-10 NO_SE_CAMBIA_DESDE_ACA (422) - AP-CU83-11 YA_ESTA_ASI (409) - AP-CU83-12 YA_HAY_UN_CAMBIO_PENDIENTE (409) - AP-CU83-16 SEGUNDO_FACTOR_INVALIDO (422) - AP-CU83-17 SIN_CONEXION_REAL (422) - AP-CU83-18 CLAVE_YA_USADA (409)",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `proponerCambioDeProveedor`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "notificacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `notificacion` al invocar `proponerCambioDeProveedor`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaCambioDeProveedor",
+      "campos": [
+        {
+          "nombre": "accion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ENCENDER, APAGAR, PRIORIDAD",
+          "descripcion": "Campo accion de la operación"
+        },
+        {
+          "nombre": "prioridad",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 1",
+          "descripcion": "Obligatoria con PRIORIDAD; de mas con las otras"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: \\S[\\s\\S]{8,}\\S; Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 4096",
+          "descripcion": "Campo evidenciaMfa de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CambioDeProveedor",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "proveedorId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo proveedorId de la operación"
+        },
+        {
+          "nombre": "proveedorCodigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 30",
+          "descripcion": "Campo proveedorCodigo de la operación"
+        },
+        {
+          "nombre": "proveedorNombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Campo proveedorNombre de la operación"
+        },
+        {
+          "nombre": "accion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ENCENDER, APAGAR, PRIORIDAD",
+          "descripcion": "Campo accion de la operación"
+        },
+        {
+          "nombre": "prioridadAnterior",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo prioridadAnterior de la operación"
+        },
+        {
+          "nombre": "prioridadNueva",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo prioridadNueva de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, APLICADO, RECHAZADO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "propuestoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo propuestoEn de la operación"
+        },
+        {
+          "nombre": "propuestoPorMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "true: quien consulta lo propuso y no lo puede resolver"
+        },
+        {
+          "nombre": "revisadoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo revisadoEn de la operación"
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 300",
+          "descripcion": "Campo motivoRechazo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "accion": "ENCENDER",
+      "prioridad": 1,
+      "motivo": "Ejemplo de texto",
+      "evidenciaMfa": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "proveedorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "proveedorCodigo": "Ejemplo de texto",
+      "proveedorNombre": "Ejemplo de texto",
+      "accion": "ENCENDER",
+      "prioridadAnterior": 1,
+      "prioridadNueva": 1,
+      "motivo": "Ejemplo de texto",
+      "estado": "PENDIENTE",
+      "propuestoEn": "2026-10-20T14:30:00Z",
+      "propuestoPorMi": true,
+      "revisadoEn": "2026-10-20T14:30:00Z",
+      "motivoRechazo": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Cambio pendiente de revision",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Cuerpo fuera de contrato",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ADMIN_PLATAFORMA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El proveedor no existe (AP-CU83-09)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "Ya esta asi, ya tiene un cambio pendiente o la clave es de otro pedido (AP-CU83-11, AP-CU83-12, AP-CU83-18)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-aprobarCambioDeProveedor",
+    "servicio": "notificaciones",
+    "metodo": "POST",
+    "ruta": "/notificaciones/proveedores/cambios/{cambioId}/aprobacion",
+    "operationId": "aprobarCambioDeProveedor",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Aprueba un cambio propuesto por otra persona y lo aplica",
+    "explicacionNegocio": "Exige ADMIN_PLATAFORMA, que quien aprueba no sea quien propuso, y su segundo factor (`evidenciaMfa`: mismo acto, recurso = el cambio). Se aplica en la misma transaccion. Repetirlo responde 409: ya se resolvio. AP-CU83-09 NO_EXISTE (404) - AP-CU83-13 MISMA_PERSONA (409) - AP-CU83-14 YA_RESUELTO (409) - AP-CU83-15 EL_PROVEEDOR_CAMBIO (409) - AP-CU83-16 SEGUNDO_FACTOR_INVALIDO (422) - AP-CU83-17 SIN_CONEXION_REAL (422)",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `aprobarCambioDeProveedor`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "notificacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `notificacion` al invocar `aprobarCambioDeProveedor`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaAprobacionDeCambio",
+      "campos": [
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 4096",
+          "descripcion": "Campo evidenciaMfa de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CambioDeProveedor",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "proveedorId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo proveedorId de la operación"
+        },
+        {
+          "nombre": "proveedorCodigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 30",
+          "descripcion": "Campo proveedorCodigo de la operación"
+        },
+        {
+          "nombre": "proveedorNombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Campo proveedorNombre de la operación"
+        },
+        {
+          "nombre": "accion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ENCENDER, APAGAR, PRIORIDAD",
+          "descripcion": "Campo accion de la operación"
+        },
+        {
+          "nombre": "prioridadAnterior",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo prioridadAnterior de la operación"
+        },
+        {
+          "nombre": "prioridadNueva",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo prioridadNueva de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, APLICADO, RECHAZADO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "propuestoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo propuestoEn de la operación"
+        },
+        {
+          "nombre": "propuestoPorMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "true: quien consulta lo propuso y no lo puede resolver"
+        },
+        {
+          "nombre": "revisadoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo revisadoEn de la operación"
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 300",
+          "descripcion": "Campo motivoRechazo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "evidenciaMfa": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "proveedorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "proveedorCodigo": "Ejemplo de texto",
+      "proveedorNombre": "Ejemplo de texto",
+      "accion": "ENCENDER",
+      "prioridadAnterior": 1,
+      "prioridadNueva": 1,
+      "motivo": "Ejemplo de texto",
+      "estado": "PENDIENTE",
+      "propuestoEn": "2026-10-20T14:30:00Z",
+      "propuestoPorMi": true,
+      "revisadoEn": "2026-10-20T14:30:00Z",
+      "motivoRechazo": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Cambio aplicado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Cuerpo fuera de contrato",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ADMIN_PLATAFORMA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El cambio no existe (AP-CU83-09)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "Misma persona, ya resuelto, o el proveedor cambio (AP-CU83-13, 14, 15)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-rechazarCambioDeProveedor",
+    "servicio": "notificaciones",
+    "metodo": "POST",
+    "ruta": "/notificaciones/proveedores/cambios/{cambioId}/rechazo",
+    "operationId": "rechazarCambioDeProveedor",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Rechaza un cambio propuesto por otra persona, con su motivo",
+    "explicacionNegocio": "No toca el proveedor. Exige ADMIN_PLATAFORMA y que quien rechaza no sea quien propuso. AP-CU83-09 NO_EXISTE (404) - AP-CU83-13 MISMA_PERSONA (409) - AP-CU83-14 YA_RESUELTO (409)",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `rechazarCambioDeProveedor`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "notificacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `notificacion` al invocar `rechazarCambioDeProveedor`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRechazoDeCambio",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: \\S[\\s\\S]*\\S; Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CambioDeProveedor",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "proveedorId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo proveedorId de la operación"
+        },
+        {
+          "nombre": "proveedorCodigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 30",
+          "descripcion": "Campo proveedorCodigo de la operación"
+        },
+        {
+          "nombre": "proveedorNombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Campo proveedorNombre de la operación"
+        },
+        {
+          "nombre": "accion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ENCENDER, APAGAR, PRIORIDAD",
+          "descripcion": "Campo accion de la operación"
+        },
+        {
+          "nombre": "prioridadAnterior",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo prioridadAnterior de la operación"
+        },
+        {
+          "nombre": "prioridadNueva",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo prioridadNueva de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, APLICADO, RECHAZADO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "propuestoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo propuestoEn de la operación"
+        },
+        {
+          "nombre": "propuestoPorMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "true: quien consulta lo propuso y no lo puede resolver"
+        },
+        {
+          "nombre": "revisadoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo revisadoEn de la operación"
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 300",
+          "descripcion": "Campo motivoRechazo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "proveedorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "proveedorCodigo": "Ejemplo de texto",
+      "proveedorNombre": "Ejemplo de texto",
+      "accion": "ENCENDER",
+      "prioridadAnterior": 1,
+      "prioridadNueva": 1,
+      "motivo": "Ejemplo de texto",
+      "estado": "PENDIENTE",
+      "propuestoEn": "2026-10-20T14:30:00Z",
+      "propuestoPorMi": true,
+      "revisadoEn": "2026-10-20T14:30:00Z",
+      "motivoRechazo": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Cambio rechazado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Cuerpo fuera de contrato",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ADMIN_PLATAFORMA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El cambio no existe (AP-CU83-09)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "Misma persona, o ya resuelto (AP-CU83-13, 14)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

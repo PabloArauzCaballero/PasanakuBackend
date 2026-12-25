@@ -700,6 +700,11 @@ ALTER TABLE notificaciones.aviso_interno ALTER COLUMN rol_destinatario DROP NOT 
 ALTER TABLE notificaciones.aviso_interno ALTER COLUMN usuario_id DROP NOT NULL;
 ALTER TABLE notificaciones.bandeja_entrada ALTER COLUMN leida_en DROP NOT NULL;
 ALTER TABLE notificaciones.bandeja_entrada ALTER COLUMN url_accion DROP NOT NULL;
+ALTER TABLE notificaciones.cambio_proveedor ALTER COLUMN motivo_rechazo DROP NOT NULL;
+ALTER TABLE notificaciones.cambio_proveedor ALTER COLUMN prioridad_anterior DROP NOT NULL;
+ALTER TABLE notificaciones.cambio_proveedor ALTER COLUMN prioridad_nueva DROP NOT NULL;
+ALTER TABLE notificaciones.cambio_proveedor ALTER COLUMN revisado_en DROP NOT NULL;
+ALTER TABLE notificaciones.cambio_proveedor ALTER COLUMN revisado_por DROP NOT NULL;
 ALTER TABLE notificaciones.canal_vinculado ALTER COLUMN motivo_opt_out DROP NOT NULL;
 ALTER TABLE notificaciones.canal_vinculado ALTER COLUMN opt_in_en DROP NOT NULL;
 ALTER TABLE notificaciones.canal_vinculado ALTER COLUMN opt_out_en DROP NOT NULL;

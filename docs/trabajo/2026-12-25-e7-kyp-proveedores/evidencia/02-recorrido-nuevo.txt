@@ -1,4 +1,9 @@
-$ python3 recorrido/recorrido_nuevo.py <TMP del stack>   # servicios reales; datos sinteticos
+
+### Una persona verificada de verdad por kyc
+PASS  0 un expediente para probar el representante -> 201 
+PASS  0 sin verificar todavia no puede representar -> 409 AP-CU143-04
+PASS  0 cumplimiento aprueba su identidad -> 200 
+PASS  0 kyc le otorgo BASICO 
 
 ### Alta completa de un negocio
 PASS  1 abrir el expediente -> 201 
@@ -20,14 +25,18 @@ PASS  5 cuenta del negocio -> 200
 PASS  5 la verifica otra persona -> 200 
 PASS  5 control en listas (empresa, representante y beneficiarios) -> 200 
 PASS  5 no falta nada []
+PASS  5 el expediente dice que las listas son simuladas 
+PASS  6 decidir sin decir que version se miraba -> 400 AP-VAL-01
 PASS  6 quien cargo no aprueba -> 403 AP-CU143-06
+PASS  6 reemplazan un documento despues de que se miro -> 201 
+PASS  6 no se aprueba lo que ya no es lo mirado -> 409 AP-CU143-13
 PASS  6 paquete antes de aprobar -> 409 AP-CU175-04
 PASS  6 acceso antes de aprobar -> 409 AP-CU145-02
 PASS  6 aprueba otra persona -> 200 
 PASS  6 el paso siguiente es el paquete 
 
 ### Paquete con topes
-PASS  7 crear un paquete -> 201 E7_9914673
+PASS  7 crear un paquete -> 201 E7_4289671
 PASS  7 habilitarlo -> 200 
 
 ### Accesos
@@ -91,6 +100,10 @@ PASS    ingreso al portal con clave y TOTP -> 200
 PASS  12 mira las sucursales -> 200 
 PASS  12 ve solo la suya 
 PASS  12 no toca la ajena -> 403 AP-CU168-01
+PASS  12 no confirma la entrega de otra sucursal -> 404 AP-VAL-05
+PASS  12 la ruta anterior no admite la sesion del portal -> 403 AP-SEG-01
+PASS  12 ni la ve -> 404 AP-VAL-05
+PASS  12 y la compra sigue retenida 
 PASS  12 ventas de su sucursal -> 200 
 PASS  12 no ve los numeros de todo el negocio -> 403 AP-CU150-02
 PASS  11 la unica administradora no se puede quitar -> 409 AP-CU145-04
@@ -117,7 +130,11 @@ PASS  5 cuenta del negocio -> 200
 PASS  5 la verifica otra persona -> 200 
 PASS  5 control en listas (empresa, representante y beneficiarios) -> 200 
 PASS  5 no falta nada []
+PASS  5 el expediente dice que las listas son simuladas 
+PASS  6 decidir sin decir que version se miraba -> 400 AP-VAL-01
 PASS  6 quien cargo no aprueba -> 403 AP-CU143-06
+PASS  6 reemplazan un documento despues de que se miro -> 201 
+PASS  6 no se aprueba lo que ya no es lo mirado -> 409 AP-CU143-13
 PASS  6 paquete antes de aprobar -> 409 AP-CU175-04
 PASS  6 acceso antes de aprobar -> 409 AP-CU145-02
 PASS  6 aprueba otra persona -> 200 
@@ -130,4 +147,29 @@ PASS  13 administradora en A, no en B -> 403 AP-CU145-03
 PASS  13 revocarla de B -> 200 
 PASS  13 sigue en A con la misma sesion -> 200 
 
-118 de 118 PASS · fallas: ninguna
+### Listas simuladas: los otros dos casos
+PASS  14 coincidencia: queda observado -> 200 
+PASS  14 coincidencia: en revision, avisada como simulada, y no alcanza para aprobar 
+PASS  14 quien carga no la resuelve -> 403 AP-SEG-01
+PASS  14 el oficial la descarta -> 200 
+PASS  14 el aviso llega por Kafka y la marca de simulada sigue 
+PASS  14 fuente caida: falla cerrado -> 503 AP-CU143-08
+PASS  14 fuente caida: no queda ningun resultado y sigue faltando 
+
+### El chat se entera por Kafka (servicio conversaciones real)
+PASS  15 la administradora ve la bandeja -> 200 
+PASS  15 pasar a ATENCION -> 200 
+PASS  15 atencion ve la bandeja -> 200 
+PASS  15 pasar a A_MEDIDA -> 200 
+PASS  15 sin el permiso de chat deja de verla -> 404 AP-VAL-05
+PASS  15 pasar a A_MEDIDA -> 200 
+PASS  15 a medida con el permiso de chat la ve -> 200 
+PASS  15 paquete sin chat -> 200 
+PASS  15 con un paquete sin chat, atencion deja de verla -> 404 AP-VAL-05
+PASS  15 con un paquete sin chat, la administradora tambien -> 404 AP-VAL-05
+PASS  15 volver a un paquete con chat -> 200 
+PASS  15 vuelve a verla -> 200 
+PASS  15 revocar a quien atiende -> 200 
+PASS  15 revocado: ya no la ve -> 401 
+
+155 de 155 PASS · fallas: ninguna

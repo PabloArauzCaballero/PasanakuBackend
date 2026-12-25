@@ -153,6 +153,14 @@
           "descripcion": "Identidad de servicio: publicidad consulta el estado de un organizador en organizador (H4.S5.M3), nunca con el token de una persona"
         },
         {
+          "codigo": "SERVICIO_ALARMAS",
+          "nombre": "Identidad de servicio: evaluador de alarmas",
+          "ambito": "GLOBAL",
+          "es_sistema": true,
+          "departamento": "SISTEMAS",
+          "descripcion": "Identidad de servicio: el evaluador de alarmas deja avisos de alerta en la campana de los operadores (E6). No lee avisos, no toca dinero y ninguna cuenta de persona lo porta"
+        },
+        {
           "codigo": "SERVICIO_KYC",
           "nombre": "Identidad de servicio: kyc (titular y correo del alta)",
           "ambito": "GLOBAL",
@@ -1193,6 +1201,15 @@
           "recurso": "socio_comercial",
           "accion": "OPERAR",
           "requiere_mfa": true,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "ALARMA_EMITIR",
+          "descripcion": "Dejar un aviso de alerta operativa en la campana de los operadores (E6, CU-80); solo avisos de tipo ALERTA y dirigidos a un rol",
+          "recurso": "aviso_interno",
+          "accion": "EMITIR",
+          "requiere_mfa": false,
           "nivel_riesgo": "MEDIO",
           "exige_motivo": false
         },
@@ -3864,6 +3881,16 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "RECARGA_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SERVICIO_ALARMAS"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ALARMA_EMITIR"
           }
         },
         {

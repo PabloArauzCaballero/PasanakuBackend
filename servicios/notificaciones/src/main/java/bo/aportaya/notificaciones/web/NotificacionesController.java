@@ -3,10 +3,12 @@ package bo.aportaya.notificaciones.web;
 import bo.aportaya.notificaciones.aplicacion.CU82ProcesarRespuesta;
 import bo.aportaya.notificaciones.aplicacion.ConsultarEstadoDeLaMensajeria;
 import bo.aportaya.notificaciones.aplicacion.ConsultarMensajeria;
+import bo.aportaya.notificaciones.aplicacion.ConsultarOperacionDeProveedores;
 import bo.aportaya.notificaciones.aplicacion.ConsultarSupresion;
 import bo.aportaya.notificaciones.aplicacion.DarDeAltaProveedorDeMensajeria;
 import bo.aportaya.notificaciones.aplicacion.GestionarAvisosInternos;
 import bo.aportaya.notificaciones.aplicacion.GestionarCanalPush;
+import bo.aportaya.notificaciones.aplicacion.GobernarProveedores;
 import bo.aportaya.notificaciones.aplicacion.RevisarPlantillas;
 import bo.aportaya.notificaciones.aplicacion.SolicitarAviso;
 import bo.aportaya.notificaciones.web.generado.modelo.AvisoInterno;
@@ -81,10 +83,12 @@ public class NotificacionesController extends PlantillasYProveedoresController {
             RevisarPlantillas revision,
             ConsultarEstadoDeLaMensajeria estado,
             DarDeAltaProveedorDeMensajeria alta,
+            ConsultarOperacionDeProveedores operacion,
+            GobernarProveedores gobierno,
             SesionDeLaPeticion sesion,
             Reloj reloj,
             @Value("${aportaya.supresion.consultas-por-minuto:30}") int consultasPorMinuto) {
-        super(revision, estado, alta, sesion);
+        super(revision, estado, alta, operacion, gobierno, sesion);
         this.avisos = avisos;
         this.supresiones = supresiones;
         this.cu82 = cu82;
@@ -223,27 +227,34 @@ public class NotificacionesController extends PlantillasYProveedoresController {
                 .toList());
     }
 
+    private Set<String> roles(ContextoSesion contexto) {
+        Set<String> roles = new HashSet<>(sesion.permisos());
+        if (contexto.rol() != null) {
+            roles.add(contexto.rol());
+        }
+        return roles;
+    }
+
     @Override
     @Permiso("AUDITORIA_LEER")
     @PermisoAlternativo({"ADMIN_PLATAFORMA"})
     public ResponseEntity<PaginaDeAvisosInternos> consultarAvisosInternos(Boolean soloNoLeidos, Integer limite) {
         Traza.marcarCasoDeUso("CU-80", "avisos-internos");
         var contexto = sesion.actual();
-        Set<String> roles = new HashSet<>(sesion.permisos());
-        if (contexto.rol() != null) {
-            roles.add(contexto.rol());
-        }
-        boolean noLeidos = Boolean.TRUE.equals(soloNoLeidos);
         int lim = limite != null ? limite : 20;
-        var pagina = avisosInternos.consultar(contexto.usuarioId(), roles, noLeidos, lim, contexto);
+        var pagina = avisosInternos.consultar(
+                contexto.usuarioId(), roles(contexto), Boolean.TRUE.equals(soloNoLeidos), lim, contexto);
         return ResponseEntity.ok(pagina);
     }
 
     @Override
     @Permiso("ADMIN_PLATAFORMA")
+    @PermisoAlternativo({"ALARMA_EMITIR"})
     public ResponseEntity<AvisoInterno> emitirAvisoInterno(EntradaAvisoInterno entrada, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-80", "emitir-aviso-interno");
-        var creado = avisosInternos.emitir(entrada, idempotencyKey, sesion.actual());
+        var ctx = sesion.actual();
+        AlertasDelEvaluador.exigir(entrada, roles(ctx));
+        var creado = avisosInternos.emitir(entrada, idempotencyKey, ctx);
         return ResponseEntity.status(HttpStatus.CREATED).body(creado);
     }
 
@@ -253,12 +264,8 @@ public class NotificacionesController extends PlantillasYProveedoresController {
     public ResponseEntity<AvisoInterno> marcarAvisoLeido(UUID id) {
         Traza.marcarCasoDeUso("CU-80", "marcar-aviso-leido");
         var contexto = sesion.actual();
-        Set<String> roles = new HashSet<>(sesion.permisos());
-        if (contexto.rol() != null) {
-            roles.add(contexto.rol());
-        }
         return avisosInternos
-                .marcarLeido(id, roles, contexto)
+                .marcarLeido(id, roles(contexto), contexto)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
@@ -269,12 +276,7 @@ public class NotificacionesController extends PlantillasYProveedoresController {
     public ResponseEntity<SalidaMarcarTodosLeidos> marcarTodosAvisosLeidos() {
         Traza.marcarCasoDeUso("CU-80", "marcar-todos-avisos-leidos");
         var contexto = sesion.actual();
-        Set<String> roles = new HashSet<>(sesion.permisos());
-        if (contexto.rol() != null) {
-            roles.add(contexto.rol());
-        }
-        var salida = avisosInternos.marcarTodosLeidos(contexto.usuarioId(), roles, contexto);
-        return ResponseEntity.ok(salida);
+        return ResponseEntity.ok(avisosInternos.marcarTodosLeidos(contexto.usuarioId(), roles(contexto), contexto));
     }
 
     @Override

@@ -194,6 +194,19 @@ LECTURA_DE_REPORTES = {
     "nucleo_financiero.transaccion_billetera": ("id", "tipo"),
     "organizador.organizador": ("id", "usuario_id", "estado"),
 }
+
+# E6 (2026-12-25) · Lo que lee el evaluador de alarmas (despliegue/alertas/reglas.yml), columna por columna y nada mas.
+# Rol propio, NOLOGIN hasta que el entorno le da clave (despliegue/aplicar-esquema.sh, ALARMAS_BD_CLAVE). No es un svc_*:
+# no es dueño de ningun esquema y no escribe en ningun lado. El outbox de cada servicio se agrega en generar_ddl.py.
+LECTOR_DE_ALARMAS = "rol_alarmas"
+LECTURA_DE_ALARMAS = {
+    "aportes.obligacion_aporte": ("saldo_pendiente", "estado", "fecha_fin_gracia"),
+    "nucleo_financiero.conciliacion_custodia": ("cuenta_custodia_id", "fecha", "ejecutada_en", "saldo_custodia",
+                                                "saldo_dinero_electronico"),
+    "nucleo_financiero.cuenta_custodia": ("id", "estado"),
+}
+LECTURA_DEL_OUTBOX_PARA_ALARMAS = ("estado", "ocurrido_en", "tomado_en")
+
 LECTOR_DE_REPORTES = "auditoria"
 
 ESQUEMA_COMUN = "comun"
@@ -559,6 +572,8 @@ APPEND_ONLY = {
     "evidencia_step_up_consumida",
     # EJEC10 (B-20): el jti de la evidencia step-up de autorizar una entrega o emitir su orden de desembolso.
     "evidencia_step_up_entrega",
+    # E6 (2026-12-25): el jti de la evidencia step-up de proponer o aprobar un cambio de proveedor de mensajeria.
+    "evidencia_step_up_mensajeria",
     # EJEC10 (R10-05): cada pedido de refondeo con su Idempotency-Key; un reintento no vuelve a escribir.
     "pedido_refondeo",
     # EJEC10 (P-25): la decision del operador sobre la titularidad de una cuenta destino; se corrige con otra cuenta.
@@ -818,7 +833,7 @@ POR_MODULO = {
     ("17", "persona_id"): "usuario", ("17", "operador_id"): "usuario", ("17", "actor_id"): "usuario",
     ("17", "asignado_a"): "usuario",
     ("03", "proveedor_id"): "proveedor_pago", ("04", "proveedor_id"): "proveedor_pago",
-    ("05", "proveedor_id"): "proveedor_mensajeria",
+    ("05", "proveedor_id"): "proveedor_mensajeria", ("05", "cambio_id"): "cambio_proveedor",
     ("10", "proveedor_id"): "proveedor_pago", ("11", "proveedor_id"): "proveedor_pago",
     # F3.S8.M2 · el registro de parámetros financieros vive en tarifas (módulo 11).
     ("11", "parametro_id"): "parametro_financiero",
