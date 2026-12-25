@@ -1,7 +1,7 @@
-# Matriz de lo mostrado · versión 2 (2026-12-25, 20:15 UTC)
+# Matriz de lo mostrado · versión 2 (2026-12-25, 20:35 UTC)
 
-> **Ninguna fila está cerrada todavía.** Contra servicios y **tocando la pantalla** solo se probaron el autenticador del backoffice, cargar y
-> retirar; estas dos con fallas. Lo demás real se ejercitó por HTTP, a través de Kong, y su pantalla se probó con respuestas simuladas.
+> **Ninguna fila está cerrada todavía.** Contra servicios y **tocando la pantalla** solo se probaron el autenticador del backoffice, cargar,
+> retirar, transferir y comprar; 27 de 33 casos pasan en las últimas cuatro. Lo demás real se ejercitó por HTTP, a través de Kong, y su pantalla se probó con respuestas simuladas.
 
 - **REAL**: contra los 17 servicios, PostgreSQL y Kafka, con datos sintéticos. Dobles: banco, pasarela QR, almacén de archivos y correo.
 - **REAL (anterior)**: igual, pero sobre código que después cambió. No vale como cierre: se repite sobre la unión nueva.
@@ -17,17 +17,17 @@ Commits: **U** = unión local de `e49283b03` (#1162) con #1161 y #1155, 17 servi
 | Cargar con QR: esperando y acreditada | REAL U `cargar-feliz`. P: PASA | REAL U `cargar-limite`. P: 0,01, tres toques y tres decimales PASA; **pasarse del máximo e importe cero NO PASA** (mensaje genérico o que no corresponde) | REAL U `cargar-peor` y banco sin contestar. P: sin conexión, respuesta perdida y sesión revocada PASA. SIN PROBAR 429 y servicio apagado |
 | Cargar con QR: rechazada | REAL U: saldo igual, puede pedir otra. Pantalla: SIMULADO | REAL U: respuesta del banco perdida, una sola orden | Pantalla: SIN PROBAR |
 | Cargar con QR: vencida | REAL U: vence sin pagarse, saldo igual. Pantalla: SIMULADO | **NO PASA**, condición 203 | **NO PASA**, condición 203 |
-| Retirar con código | REAL E. P: pedir, acreditar y rechazo del banco PASA; **registrar la cuenta donde cobra NO PASA** | REAL E. P: varios toques y saldo justo PASA; **pasarse del máximo NO PASA** (mensaje genérico) | REAL E. P: código equivocado, respuesta perdida, pedido que nunca llegó y app cerrada PASA. SIN PROBAR 429 y servicio apagado |
+| Retirar con código | REAL U `retirar-feliz`. P: pedir, acreditar y rechazo del banco PASA; **registrar la cuenta donde cobra NO PASA**, condición 208 | REAL U `retirar-limite`. P: varios toques y saldo justo PASA; **pasarse del máximo NO PASA** (mensaje genérico) | REAL U `retirar-peor`. P: código equivocado, respuesta perdida, pedido que nunca llegó y app cerrada PASA. SIN PROBAR 429 y servicio apagado |
 | Pagar por QR | REAL U `qr-feliz` | REAL U `qr-limite` | REAL U `qr-peor`; misma clave con otro código PASA. Pantalla: SIN PROBAR |
-| Transferir | REAL U `transferir-feliz` | REAL U `transferir-limite`; a una misma persona se rechaza | REAL U `transferir-peor`, `grupos` apagado, nombre repetido, misma clave con otro código. Pantalla: SIN PROBAR |
+| Transferir | REAL U `transferir-feliz`. P: PASA | REAL U `transferir-limite`; a una misma persona se rechaza. P: **pasarse del máximo NO PASA** (dice que no sabe si salió, y no movió nada) | REAL U `transferir-peor`, `grupos` apagado, nombre repetido, misma clave con otro código. P: respuesta perdida y app cerrada PASA; **nombre inexistente NO PASA** (mensaje que no corresponde) |
 | Extracto | REAL (anterior) E15 en `75197db70`: PDF y planilla cierran con la app y el libro; comprobación pública. Pantalla: SIMULADO | Parcial: REAL (anterior) 0, 1 y 5 movimientos. Muchos y cambio de mes: solo integración con PostgreSQL | Parcial: REAL (anterior) ajeno 422, sin sesión 401, identidad apagada 503 sin emitir. SIN PROBAR núcleo apagado |
 
 ## Tienda
 | Pantalla | Ideal | Límite | Errores |
 |---|---|---|---|
-| Tienda y producto | REAL (anterior) U6 `e`, `corr`: publicado, se ve, se compra | Parcial: comprar desde una pantalla vieja se rechaza. SIN PROBAR listas de 0, 1 y muchas | SIN PROBAR: tienda con el servicio apagado |
+| Tienda y producto | REAL U `e`, `corr`: publicado, se ve, se compra | Parcial REAL U: comprar desde una pantalla vieja se rechaza. SIN PROBAR listas de 0, 1 y muchas | SIN PROBAR: tienda con el servicio apagado |
 | Negocio (ficha) | SIMULADO | SIN PROBAR | SIN PROBAR |
-| Mis compras: comprar, recibir, deshacer | REAL (anterior) K `e`, `desh` | REAL (anterior) U6 `compra-limite`, K `desh`: saldo para una, seis cancelaciones, entregar y cancelar a la vez | REAL (anterior) U6 `r1`, `r5` a `r9`: núcleo o publicidad mueren, respuesta perdida, otro código. **NO PASA** con `tarifas` apagado: la plata queda apartada varios minutos y se paga sola una vez (arreglo de E3 sin publicar) |
+| Mis compras: comprar, recibir, deshacer | REAL U `e`. P: comprar, cancelar y entregar con el código de la pantalla PASA (sin fotos) | REAL U `compra-limite`. P: varios toques y sin saldo PASA | REAL U `r1`, `r5` a `r8`: núcleo o publicidad mueren, respuesta perdida. P: respuesta perdida y app cerrada PASA. **NO PASA** con `tarifas` apagado (arreglo de E3 sin publicar) |
 | Calificar | SIMULADO | SIN PROBAR: dos veces, sin haber comprado | SIN PROBAR |
 | Chat | REAL (anterior) U6 `e`, `adj` | REAL (anterior) U6 `adj`: foto repetida, archivo disfrazado | REAL (anterior) U6 `adj`: almacén colgado, servicio muerto, persona ajena |
 | Avisos y sus preferencias | Parcial: REAL (anterior) aviso «te tocó la bolsa», uno solo aunque el evento se repita (#1114). Preferencias: SIMULADO | SIN PROBAR | SIN PROBAR |
@@ -35,7 +35,7 @@ Commits: **U** = unión local de `e49283b03` (#1162) con #1161 y #1155, 17 servi
 ## Portal del negocio
 | Pantalla | Ideal | Límite | Errores |
 |---|---|---|---|
-| Ventas y entrega con código | REAL (anterior) U6 `e` | Parcial: cajero de otra sucursal, código equivocado | Parcial: REAL (anterior) U6 `r1`, `r8`; mismo NO PASA de `tarifas` |
+| Ventas y entrega con código | REAL U `e` | Parcial REAL U: cajero de otra sucursal, código equivocado | Parcial REAL U: `r1`, `r8`; mismo NO PASA de `tarifas` |
 | Billetera y retiro del negocio | REAL (anterior) U6 `rn` | REAL (anterior) U6 `rn2`: seis a la vez, código de otro monto | REAL (anterior) U6 `rn`: núcleo muerto a mitad |
 | Productos | REAL (anterior) U6 `corr`: alta, moderación, corrección | SIN PROBAR: textos largos, planilla con errores | Parcial: subusuario sin permiso 403 y negocio ajeno (K `otro`) |
 | Sucursales | REAL (anterior) K `d` | REAL (anterior) K `d`: tope de sucursales del plan | Parcial: 403 al subusuario |
