@@ -48,12 +48,12 @@ describe('Respuestas guardadas y encuesta en la ficha', () => {
     expect(texto(f)).toContain('no entra junto con lo que ya escribiste')
   })
 
-  it('límite · sin ninguna guardada dice dónde se crean; quien no tiene el ticket no ve el botón', async () => {
+  it('límite · sin ninguna guardada dice quién las crea; quien no tiene el ticket no ve el botón', async () => {
     const { http, f } = await abrir()
     contestarFicha(http, mio())
     await esperar(f)
     await abrirSelector(http, f, [])
-    expect(elegir().textContent).toContain('Se crean en Soporte › Respuestas guardadas.')
+    expect(elegir().textContent).toContain('Las crea la jefatura de soporte.')
   })
 
   it('la encuesta se ve solo cuando la persona calificó', async () => {

@@ -368,6 +368,11 @@ CREATE TRIGGER tg_version_condiciones_append_only
   BEFORE UPDATE OR DELETE ON inversiones.version_condiciones
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_version_respuesta_guardada_append_only ON conversaciones.version_respuesta_guardada;
+CREATE TRIGGER tg_version_respuesta_guardada_append_only
+  BEFORE UPDATE OR DELETE ON conversaciones.version_respuesta_guardada
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_webhook_pasarela_append_only ON aportes.webhook_pasarela;
 CREATE TRIGGER tg_webhook_pasarela_append_only
   BEFORE UPDATE OR DELETE ON aportes.webhook_pasarela

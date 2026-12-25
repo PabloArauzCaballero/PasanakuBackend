@@ -431,6 +431,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/17_conversaciones/adjunto_ticket.sql
 \ir 10_tablas/17_conversaciones/encuesta_ticket.sql
 \ir 10_tablas/17_conversaciones/respuesta_guardada.sql
+\ir 10_tablas/17_conversaciones/version_respuesta_guardada.sql
 \ir 10_tablas/17_conversaciones/reclamo_entrega.sql
 \ir 10_tablas/17_conversaciones/operador_soporte.sql
 

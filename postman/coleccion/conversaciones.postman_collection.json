@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · conversaciones",
-    "description": "# AportaYa · conversaciones\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**61 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · conversaciones\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**62 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -4737,7 +4737,7 @@
             }
           ]
         },
-        "description": "## Crea o cambia una respuesta guardada\n\nEl id lo elige quien crea. `version` es la que se estaba viendo; 0 al crear. Repetir el mismo contenido devuelve lo que quedo, sin otra version.\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `guardarRespuesta` |\n| **Ruta** | `PUT /api/v1/conversaciones/soporte/atencion/respuestas/{respuestaId}` |\n| **Permiso** | `TICKET_ATENDER` |\n| **Respuestas** | `200`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Crea o cambia una respuesta guardada\n\nEl id lo elige quien crea. `version` es la que se estaba viendo; 0 al crear. Repetir el mismo contenido devuelve lo que quedo, sin otra version.\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `guardarRespuesta` |\n| **Ruta** | `PUT /api/v1/conversaciones/soporte/atencion/respuestas/{respuestaId}` |\n| **Permiso** | `RESPUESTA_SOPORTE_EDITAR` |\n| **Respuestas** | `200`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"titulo\": \"titulo-de-prueba\",\n  \"texto\": \"texto-de-prueba\",\n  \"categoria\": \"ACCESO\",\n  \"version\": 0\n}",
@@ -4821,7 +4821,7 @@
             }
           ]
         },
-        "description": "## La saca de la lista del equipo; no borra nada y es idempotente\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `archivarRespuesta` |\n| **Ruta** | `DELETE /api/v1/conversaciones/soporte/atencion/respuestas/{respuestaId}` |\n| **Permiso** | `TICKET_ATENDER` |\n| **Respuestas** | `204`, `404`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## La saca de la lista del equipo; no borra nada y es idempotente\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `archivarRespuesta` |\n| **Ruta** | `DELETE /api/v1/conversaciones/soporte/atencion/respuestas/{respuestaId}` |\n| **Permiso** | `RESPUESTA_SOPORTE_EDITAR` |\n| **Respuestas** | `204`, `404`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -4832,6 +4832,90 @@
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
               "const esperadas = [204, 401, 403, 404];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listarVersionesDeRespuesta · Quien cambio que en una respuesta guardada, lo ultimo primero",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/conversaciones/soporte/atencion/respuestas/:respuestaId/versiones",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "conversaciones",
+            "soporte",
+            "atencion",
+            "respuestas",
+            ":respuestaId",
+            "versiones"
+          ],
+          "variable": [
+            {
+              "key": "respuestaId",
+              "value": "{{respuestaId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ],
+          "query": [
+            {
+              "key": "antesDeVersion",
+              "value": "1",
+              "description": "",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "## Quien cambio que en una respuesta guardada, lo ultimo primero\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `listarVersionesDeRespuesta` |\n| **Ruta** | `GET /api/v1/conversaciones/soporte/atencion/respuestas/{respuestaId}/versiones` |\n| **Permiso** | `RESPUESTA_SOPORTE_EDITAR` |\n| **Respuestas** | `200`, `404`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403, 404];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",

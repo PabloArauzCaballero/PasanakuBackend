@@ -6,6 +6,7 @@ import bo.aportaya.conversaciones.aplicacion.soporte.CU161RespuestasGuardadas.Bo
 import bo.aportaya.conversaciones.web.generado.modelo.EntradaEncuesta;
 import bo.aportaya.conversaciones.web.generado.modelo.EntradaRespuesta;
 import bo.aportaya.conversaciones.web.generado.modelo.ListaDeRespuestas;
+import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeVersiones;
 import bo.aportaya.conversaciones.web.generado.modelo.RespuestaGuardada;
 import bo.aportaya.conversaciones.web.generado.modelo.Ticket;
 import bo.aportaya.conversaciones.web.soporte.MapeoDeSoporte;
@@ -45,7 +46,7 @@ abstract class RutasDeRespuestas extends RutasDeAtencion {
     }
 
     @Override
-    @Permiso("TICKET_ATENDER")
+    @Permiso("RESPUESTA_SOPORTE_EDITAR")
     public ResponseEntity<RespuestaGuardada> guardarRespuesta(UUID respuestaId, EntradaRespuesta e) {
         Traza.marcarCasoDeUso("CU-161", respuestaId.toString());
         var borrador = new Borrador(
@@ -58,10 +59,19 @@ abstract class RutasDeRespuestas extends RutasDeAtencion {
     }
 
     @Override
-    @Permiso("TICKET_ATENDER")
+    @Permiso("RESPUESTA_SOPORTE_EDITAR")
     public ResponseEntity<Void> archivarRespuesta(UUID respuestaId) {
         Traza.marcarCasoDeUso("CU-161", respuestaId.toString());
         guardadas.getObject().archivar(respuestaId, sesion().actual());
         return ResponseEntity.noContent().build();
+    }
+
+    @Override
+    @Permiso("RESPUESTA_SOPORTE_EDITAR")
+    public ResponseEntity<PaginaDeVersiones> listarVersionesDeRespuesta(
+            UUID respuestaId, Integer limite, Long antesDeVersion) {
+        Traza.marcarCasoDeUso("CU-161", respuestaId.toString());
+        return ResponseEntity.ok(MapeoDeSoporte.versiones(
+                guardadas.getObject().versiones(respuestaId, antesDeVersion, limite, sesion().actual())));
     }
 }

@@ -371,6 +371,18 @@ package "Soporte (ADR-075)" {
     + archivar()
   }
 
+  class VersionRespuestaGuardada {
+    - id: UUID
+    - respuestaGuardadaId: UUID
+    - version: Entero
+    - titulo: String
+    - texto: String
+    - categoria: CategoriaTicket
+    - activa: Boolean
+    - autorId: UUID
+    - ocurridoEn: Instant
+  }
+
   class NotaTicket {
     - id: UUID
     - ticketAtencionId: UUID
@@ -470,6 +482,7 @@ TicketAtencion "1" *-- "1..*" EventoTicket
 MensajeTicket "1" *-- "0..1" AdjuntoTicket
 TicketAtencion "1" *-- "0..1" ReclamoEntrega
 TicketAtencion "1" *-- "0..1" EncuestaTicket
+RespuestaGuardada "1" *-- "1..*" VersionRespuestaGuardada
 Conversacion "1" *-- "1..*" ParticipanteConversacion
 Conversacion "1" *-- "0..*" MensajeChat
 Conversacion "1" *-- "0..*" EventoConversacion
@@ -745,6 +758,19 @@ entity "respuesta_guardada" as respuesta {
   actualizada_en : TIMESTAMPTZ
 }
 
+entity "version_respuesta_guardada" as verrespuesta {
+  * id : UUID <<PK>>
+  --
+  # respuesta_guardada_id : UUID <<FK, UQ+version>>
+  version : BIGINT <<CK: >= 1>>
+  titulo : VARCHAR(80)
+  texto : VARCHAR(4000)
+  categoria : VARCHAR(20) <<CK, NULL>>
+  activa : BOOLEAN
+  # autor_id : UUID <<FK, IDX>>
+  ocurrido_en : TIMESTAMPTZ
+}
+
 entity "reclamo_entrega" as recentrega {
   * id : UUID <<PK>>
   --
@@ -783,6 +809,7 @@ ticket ||--o{ adjticket : "adjuntos subidos"
 msjticket ||--o| adjticket : "adjunto"
 ticket ||--o| recentrega : "reclamo de entrega"
 ticket ||--o| encuesta : "como la atendieron"
+respuesta ||--|{ verrespuesta : "quien cambio que"
 
 note right of nota
   La persona NUNCA recibe una nota: tabla aparte, sin ruta de

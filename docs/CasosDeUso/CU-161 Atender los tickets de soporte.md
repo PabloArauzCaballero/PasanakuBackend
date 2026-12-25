@@ -44,6 +44,7 @@ normas: [ADR-075, Regla 90.2.7 (rastro de lectura), Regla 96.3.1 (transiciones a
 | — | Reasigna a quien no está atendiendo, o a la propia persona del ticket | 422 `AP-CU161-04` |
 | 3b | Guarda una respuesta con el título de otra activa | 409 `AP-CU161-05` |
 | 3c | Guarda una respuesta que otra persona cambió o archivó | 409 `AP-CU161-06`, y queda el cambio del otro |
+| 3e | Quiere crear, cambiar o archivar una respuesta guardada sin `RESPUESTA_SOPORTE_EDITAR` | 403 |
 | 3d | Ya se llegó al máximo de respuestas activas | 409 `AP-CU161-07` |
 | — | El ticket no existe o es del propio operador | 404 |
 | — | Sin sesión / sin `TICKET_ATENDER` | 401 / 403 |
@@ -55,7 +56,7 @@ normas: [ADR-075, Regla 90.2.7 (rastro de lectura), Regla 96.3.1 (transiciones a
 
 ## Contrato · `openapi/conversaciones.yaml` 0.2.0
 
-`listarBandejaDeSoporte`, `verTicketEnAtencion`, `listarMensajesEnAtencion`, `responderTicket`, `subirAdjuntoEnAtencion`, `verAdjuntoEnAtencion`, `marcarLeidoEnAtencion`, `tomarTicket`, `reasignarTicket`, `cambiarPrioridadDeTicket`, `cambiarEstadoDeTicket`, `listarNotasDeTicket`, `anotarTicket`, `listarHistorialDeTicket`, `listarOperadoresDeSoporte`, `presentarmeComoOperador`, `emitirBoletoDeAtencion`, `listarRespuestasGuardadas`, `guardarRespuesta`, `archivarRespuesta`.
+`listarBandejaDeSoporte`, `verTicketEnAtencion`, `listarMensajesEnAtencion`, `responderTicket`, `subirAdjuntoEnAtencion`, `verAdjuntoEnAtencion`, `marcarLeidoEnAtencion`, `tomarTicket`, `reasignarTicket`, `cambiarPrioridadDeTicket`, `cambiarEstadoDeTicket`, `listarNotasDeTicket`, `anotarTicket`, `listarHistorialDeTicket`, `listarOperadoresDeSoporte`, `presentarmeComoOperador`, `emitirBoletoDeAtencion`, `listarRespuestasGuardadas`, `guardarRespuesta`, `archivarRespuesta`, `listarVersionesDeRespuesta`.
 
 ```ts
 export const EntradaCU161 = z.object({
@@ -97,12 +98,12 @@ export const ErroresCU161 = {
 
 | Emite | Dispara | Exige |
 | --- | --- | --- |
-| `conversaciones.ticket_actualizado` · `conversaciones.ticket_respondido` · `conversaciones.ticket_vencido` | `TrabajoDeSoporte` | `TICKET_ATENDER` |
+| `conversaciones.ticket_actualizado` · `conversaciones.ticket_respondido` · `conversaciones.ticket_vencido` | `TrabajoDeSoporte` | `TICKET_ATENDER` · `RESPUESTA_SOPORTE_EDITAR` para cambiar las respuestas guardadas |
 
 ## Interfaz
 
 - **App:** la persona ve el estado y las respuestas; nunca las notas ni quién la atiende.
-- **Backoffice:** Soporte › Bandeja, y la ficha con el hilo, las notas, el historial, las acciones y la encuesta. Soporte › Respuestas guardadas, para crearlas y cambiarlas.
+- **Backoffice:** Soporte › Bandeja, y la ficha con el hilo, las notas, el historial, las acciones y la encuesta. Soporte › Respuestas guardadas: las ve todo el equipo; la jefatura las crea, las cambia y ve quién cambió qué.
 
 ## Restricciones aplicables
 
@@ -110,7 +111,7 @@ export const ErroresCU161 = {
 
 ## Evidencia que deja
 
-`ticket_atencion` · `nota_ticket` · `evento_ticket` · `respuesta_guardada` · `registro_acceso_datos`
+`ticket_atencion` · `nota_ticket` · `evento_ticket` · `respuesta_guardada` · `version_respuesta_guardada` · `registro_acceso_datos`
 
 ## Criterios de aceptación
 
@@ -162,6 +163,10 @@ Entonces solo lo de soporte le avisa a la persona, sin el texto
 Dada una respuesta guardada por un operador
 Cuando otro la cambia y el primero guarda la versión vieja
 Entonces el primero recibe 409 AP-CU161-06 y queda el cambio del segundo
+
+Dada una respuesta guardada que se cambió y se archivó
+Cuando la jefatura pide sus versiones
+Entonces ve cada texto con quien lo escribió, y ningún reintento agrega otra
 ```
 
 ## Ver también

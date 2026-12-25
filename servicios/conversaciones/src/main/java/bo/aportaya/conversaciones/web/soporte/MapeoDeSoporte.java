@@ -1,5 +1,6 @@
 package bo.aportaya.conversaciones.web.soporte;
 
+import bo.aportaya.conversaciones.aplicacion.soporte.CU161RespuestasGuardadas;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte;
 import bo.aportaya.conversaciones.web.chat.MapeoDeChat;
 import bo.aportaya.conversaciones.web.generado.modelo.AdjuntoDeTicket;
@@ -19,6 +20,7 @@ import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeHistorial;
 import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeMensajesDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeNotas;
 import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeTickets;
+import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeVersiones;
 import bo.aportaya.conversaciones.web.generado.modelo.PrioridadDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.ReclamoDeEntrega;
 import bo.aportaya.conversaciones.web.generado.modelo.ReferenciaDeTicket;
@@ -26,6 +28,7 @@ import bo.aportaya.conversaciones.web.generado.modelo.ResolucionDeEntrega;
 import bo.aportaya.conversaciones.web.generado.modelo.RespuestaGuardada;
 import bo.aportaya.conversaciones.web.generado.modelo.Ticket;
 import bo.aportaya.conversaciones.web.generado.modelo.TicketEnAtencion;
+import bo.aportaya.conversaciones.web.generado.modelo.VersionDeRespuesta;
 import java.time.DayOfWeek;
 import java.util.List;
 import org.springframework.core.io.Resource;
@@ -121,6 +124,25 @@ public final class MapeoDeSoporte {
         var salida = new ListaDeRespuestas();
         salida.setElementos(v.stream().map(MapeoDeSoporte::respuesta).toList());
         return salida;
+    }
+
+    public static PaginaDeVersiones versiones(CU161RespuestasGuardadas.PaginaDeVersiones p) {
+        var salida = new PaginaDeVersiones();
+        salida.setElementos(p.elementos().stream().map(MapeoDeSoporte::version).toList());
+        salida.setHayMas(p.hayMas());
+        return salida;
+    }
+
+    private static VersionDeRespuesta version(VistasDeSoporte.VistaVersion v) {
+        var r = new VersionDeRespuesta();
+        r.setVersion(v.version());
+        r.setTitulo(v.titulo());
+        r.setTexto(v.texto());
+        r.setCategoria(v.categoria() == null ? null : CategoriaDeTicket.fromValue(v.categoria()));
+        r.setActiva(v.activa());
+        r.setAutor(operador(v.autor()));
+        r.setOcurridoEn(v.ocurridoEn());
+        return r;
     }
 
     private static ReclamoDeEntrega reclamo(VistasDeSoporte.VistaReclamo v) {

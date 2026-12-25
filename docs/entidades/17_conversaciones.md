@@ -263,7 +263,17 @@ precondición `consumido_en IS NULL AND vence_en > now()` en la escritura. La ba
 
 **Por qué debe existir.** Sin una fuente común, cada operador copia de sus propias notas y las respuestas se contradicen.
 
-**A nivel de sistema.** Es de todo el equipo: la edita cualquiera con `TICKET_ATENDER` y queda quién fue el último. `version` evita pisar el cambio de otra persona; el título no se repite entre las activas (R-TKT-07). Archivar no borra. Nunca se envía sola: se copia al borrador.
+**A nivel de sistema.** La usa cualquiera con `TICKET_ATENDER`; la crea, cambia o archiva solo quien tiene `RESPUESTA_SOPORTE_EDITAR`, porque es texto que sale a nombre de la empresa. `version` evita pisar el cambio de otra persona; el título no se repite entre las activas (R-TKT-07). Archivar no borra. Nunca se envía sola: se copia al borrador.
+
+### `VersionRespuestaGuardada` / `version_respuesta_guardada`
+
+**Qué es.** Cómo quedó una respuesta guardada después de cada cambio, y quién lo hizo.
+
+**Para qué sirve (negocio).** Saber qué texto usaba el equipo en una fecha y quién lo cambió.
+
+**Por qué debe existir.** Es texto que sale a nombre de la empresa: sin historial no se puede explicar por qué se dijo algo.
+
+**A nivel de sistema.** Una fila por versión (`UNIQUE (respuesta_guardada_id, version)`), escrita en la misma transacción que el cambio. Archivar también deja la suya. Append-only.
 
 ### `ReclamoEntrega` / `reclamo_entrega`
 

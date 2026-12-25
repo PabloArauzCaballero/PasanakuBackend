@@ -18166,7 +18166,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin permiso TICKET_ATENDER",
+        "condicion": "Sin permiso RESPUESTA_SOPORTE_EDITAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -18267,7 +18267,132 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin permiso TICKET_ATENDER",
+        "condicion": "Sin permiso RESPUESTA_SOPORTE_EDITAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-listarVersionesDeRespuesta",
+    "servicio": "conversaciones",
+    "metodo": "GET",
+    "ruta": "/conversaciones/soporte/atencion/respuestas/{respuestaId}/versiones",
+    "operationId": "listarVersionesDeRespuesta",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Quien cambio que en una respuesta guardada, lo ultimo primero",
+    "explicacionNegocio": "Quien cambio que en una respuesta guardada, lo ultimo primero",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `listarVersionesDeRespuesta`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `conversacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "ticket_atencion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `ticket_atencion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `operador_soporte` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarVersionesDeRespuesta",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "antesDeVersion",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDeVersion"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeVersiones",
+      "campos": [
+        {
+          "nombre": "elementos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo elementos de la operación"
+        },
+        {
+          "nombre": "hayMas",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo hayMas de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1",
+      "antesDeVersion": "1"
+    },
+    "payloadRespuesta": {
+      "elementos": [
+        {}
+      ],
+      "hayMas": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Versiones",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso RESPUESTA_SOPORTE_EDITAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

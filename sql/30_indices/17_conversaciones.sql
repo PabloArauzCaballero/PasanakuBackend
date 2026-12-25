@@ -200,6 +200,12 @@ CREATE INDEX IF NOT EXISTS ix_adjunto_ticket_estado
 CREATE UNIQUE INDEX IF NOT EXISTS uq_encuesta_ticket_ticket_atencion_id
   ON conversaciones.encuesta_ticket (ticket_atencion_id);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_version_respuesta_guardada_version_respuesta_guardada_id
+  ON conversaciones.version_respuesta_guardada (version, respuesta_guardada_id);
+
+CREATE INDEX IF NOT EXISTS ix_version_respuesta_guardada_autor_id
+  ON conversaciones.version_respuesta_guardada (autor_id);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_reclamo_entrega_ticket_atencion_id
   ON conversaciones.reclamo_entrega (ticket_atencion_id);
 

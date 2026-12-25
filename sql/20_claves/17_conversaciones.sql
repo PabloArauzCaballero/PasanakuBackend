@@ -213,3 +213,13 @@ ALTER TABLE conversaciones.ticket_atencion DROP CONSTRAINT IF EXISTS fk_ticket_a
 ALTER TABLE conversaciones.ticket_atencion
   ADD CONSTRAINT fk_ticket_atencion_persona_id
   FOREIGN KEY (persona_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE conversaciones.version_respuesta_guardada DROP CONSTRAINT IF EXISTS fk_version_respuesta_guardada_autor_id;
+ALTER TABLE conversaciones.version_respuesta_guardada
+  ADD CONSTRAINT fk_version_respuesta_guardada_autor_id
+  FOREIGN KEY (autor_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE conversaciones.version_respuesta_guardada DROP CONSTRAINT IF EXISTS fk_version_respuesta_guardada_respuesta_guardada_id;
+ALTER TABLE conversaciones.version_respuesta_guardada
+  ADD CONSTRAINT fk_version_respuesta_guardada_respuesta_guardada_id
+  FOREIGN KEY (respuesta_guardada_id) REFERENCES conversaciones.respuesta_guardada (id) ON DELETE RESTRICT ON UPDATE CASCADE;

@@ -201,7 +201,7 @@
 ## H8 — Respuestas guardadas y encuesta al cerrar (PR aparte, rama `-h6`)
 **CA:** Dado un ticket atendido, cuando se cierra, entonces la persona puede decir cómo la atendieron y el equipo lo ve; y dado un operador que contesta lo mismo seguido, entonces parte de un texto del equipo sin que nada se envíe solo.
 **DoD:** suite de `conversaciones`, `ng test`, `flutter test`, capturas en tres anchos y dos temas, gates. **Estado:** HECHO
-**Supuestos a confirmar con Pablo:** las respuestas son de todo el equipo y las cambia cualquiera con `TICKET_ATENDER`; la encuesta es opcional y no se avisa por push; la calificación la ve todo el equipo, junto con el ticket.
+**Decidido (lo transmite la orquestadora, 2026-12-25):** la encuesta es opcional, sin push y la ve el equipo; las respuestas las usa quien atiende, y crearlas, cambiarlas o archivarlas es de la jefatura de soporte, con historial. El permiso lo siembra E13; el nombre `RESPUESTA_SOPORTE_EDITAR` es propuesta mía.
 
 ### H8.S1 — Servidor
 **CA:** una sola calificación por ticket; nadie pisa el cambio de otro. **DoD:** integración con PostgreSQL. **Estado:** HECHO
@@ -211,6 +211,8 @@
 | H8.S1.M1 | Tablas `encuesta_ticket` y `respuesta_guardada`, R-TKT-06 y R-TKT-07 | la base rechaza lo que el servicio no deja | `aplicar.sql` ×2 en base limpia, humo | HECHO |
 | H8.S1.M2 | `calificarMiTicket` | solo cerrado y contestado; repetir no cambia nada; ajeno 404 | `*CU160CalificarAtencionTest*` | HECHO |
 | H8.S1.M3 | `listarRespuestasGuardadas`, `guardarRespuesta`, `archivarRespuesta` | título único, versión y tope | `*CU161RespuestasGuardadasTest*` | HECHO |
+| H8.S1.M5 | Permiso propio para cambiarlas e historial de versiones | un agente recibe 403; cada cambio deja una fila y el reintento no | `*CU161RespuestasGuardadasTest*`, `*RespuestasWebTest*` | HECHO |
+| H8.S1.M6 | El permiso sembrado y asignado a una jefatura | con la semilla real, la jefatura entra y el agente no | recorrido con la semilla de E13 | TODO |
 | H8.S1.M4 | Matriz negativa por HTTP | 401 y 403 en cada operación | `*RespuestasWebTest*` | HECHO |
 
 ### H8.S2 — Pantallas

@@ -3,12 +3,18 @@ import { computed, inject, signal } from '@angular/core'
 import { firstValueFrom } from 'rxjs'
 import { DefaultService } from 'clientes/angular/conversaciones/api/default.service'
 import type { CategoriaDeTicket } from 'clientes/angular/conversaciones/model/categoriaDeTicket'
+import type { PaginaDeVersiones } from 'clientes/angular/conversaciones/model/paginaDeVersiones'
 import type { RespuestaGuardada } from 'clientes/angular/conversaciones/model/respuestaGuardada'
+import type { VersionDeRespuesta } from 'clientes/angular/conversaciones/model/versionDeRespuesta'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import { GATEWAY } from '../../../nucleo/gateway'
 import { traducir, type Categoria } from './cu161-tickets'
 
 export type Respuesta = RespuestaGuardada
+export type Version = VersionDeRespuesta
+export type PaginaDeCambios = PaginaDeVersiones
+/** Usarlas es de quien atiende; crear, cambiar y archivar, de la jefatura: es texto que sale a nombre de la empresa. */
+export const EDITA_RESPUESTAS = 'RESPUESTA_SOPORTE_EDITAR'
 /** Lo que se escribe. `version`: la que se estaba viendo; 0 al crear. */
 export type BorradorDeRespuesta = { id: string; titulo: string; texto: string; categoria: Categoria | ''; version: number }
 export const TITULO_MINIMO = 3
@@ -46,6 +52,7 @@ export function respuestasDelEquipo() {
       await firstValueFrom(api.guardarRespuesta(b.id, { titulo: b.titulo, texto: b.texto, categoria, version: b.version }))
       await cargar()
     },
+    cambios: (id: string, antesDe?: number): Promise<PaginaDeCambios> => firstValueFrom(api.listarVersionesDeRespuesta(id, 20, antesDe)),
     async archivar(id: string): Promise<void> {
       await firstValueFrom(api.archivarRespuesta(id))
       await cargar()

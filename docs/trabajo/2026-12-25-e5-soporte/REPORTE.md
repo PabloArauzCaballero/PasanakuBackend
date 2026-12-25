@@ -1,4 +1,4 @@
-> **AVANCE: 73 / 75 — 97,3 %.** Faltan 2: el consumidor de miembros, que trae el PR de E7, y conectar el reclamo de entrega con `publicidad` y el núcleo reales, que todavía no existen. Verificado contra dobles y, lo de #983, contra el servicio real en el contenedor; **no** se probó en TEST ni en un teléfono.
+> **AVANCE: 74 / 77 — 96,1 %.** Faltan 3: el permiso de la jefatura de soporte, que siembra E13 (hasta entonces nadie puede crear respuestas guardadas); el consumidor de miembros, que trae el PR de E7, y conectar el reclamo de entrega con `publicidad` y el núcleo reales, que todavía no existen. Verificado contra dobles y, lo de #983, contra el servicio real en el contenedor; **no** se probó en TEST ni en un teléfono.
 
 # Reporte — E5 · Motor de soporte y reclamo formal
 
@@ -37,7 +37,7 @@
 | H7.S2 | Backoffice: tarjeta del reclamo y las dos salidas. App: el hilo explica qué se reclama, cuánto, hasta cuándo y que no se puede cancelar | `ng test` · `test:front` · Playwright | 1955 · 1961 en verde y 1 rojo ajeno · 10; 30 capturas nuevas miradas en parte: los dos temas y los tres anchos |
 
 | H8 · encuesta | Al cerrarse un ticket contestado, la persona puede calificar de 1 a 5 y comentar, una vez. El operador lo ve en la ficha. A quien nadie le contestó no se le pregunta | `:servicios:conversaciones:{test,webTest,integrationTest}`; `flutter test test/widget/soporte` | 26 + 142 + 194, 0 fallas; 79 en verde |
-| H8 · respuestas guardadas | El equipo comparte textos con título y tema, con búsqueda. Elegir una la suma al borrador y no envía nada. Dos que editan a la vez no se pisan | `ng test`; Playwright de soporte | 1963 y 10 en verde |
+| H8 · respuestas guardadas | El equipo comparte textos con título y tema, con búsqueda. Elegir una la suma al borrador y no envía nada. Dos que editan a la vez no se pisan. Las cambia solo quien tiene `RESPUESTA_SOPORTE_EDITAR`, y queda cada versión con su autor | `ng test`; Playwright de soporte | 1963 y 10 en verde |
 | H8 · base | Dos tablas y dos restricciones nuevas | `aplicar.sql` ×2 en base limpia y humo | EXIT 0; 159 OK, 0 FALLA |
 
 ## A medias
@@ -77,7 +77,7 @@ OK    · con Kafka y almacen caidos se sigue conversando
 - En la web de escritorio la tabla de movimientos no ofrece «Pedir ayuda con este movimiento» (archivo de otro carril); se llega por Ayuda.
 
 - H8: la encuesta y las respuestas guardadas se probaron contra PostgreSQL real en el servidor y contra dobles en las pantallas. No hubo un recorrido con el servicio levantado.
-- H8: `evento_ticket` no registra la calificación, y de cada respuesta guardada queda solo quién la cambió por última vez, no las versiones anteriores.
+- H8: `evento_ticket` no registra la calificación.
 
 ## Desvíos del plan
 - La regla de arquitectura rechazó mi primera versión de «Mis reclamos» (la capa web usaba un registro de infraestructura). Corregido con un registro propio, que además deja afuera a quien atiende.
@@ -99,7 +99,7 @@ OK    · con Kafka y almacen caidos se sigue conversando
 - Sin conexión, el texto general de la app dice «Te mostramos lo último que vimos» también donde no hay nada guardado para mostrar. Es de toda la app (`error_de_red.dart`); no lo cambié.
 
 ## Decisiones y ambigüedades
-- H8, a confirmar con Pablo: las respuestas guardadas las cambia cualquiera con `TICKET_ATENDER` (no hay un permiso de supervisión), y el máximo de 200 activas es un valor de prueba, por configuración.
+- H8: el máximo de 200 respuestas activas es un valor de prueba, por configuración; a confirmar con Pablo.
 | Tema | Qué supuse | Quién decide |
 |---|---|---|
 | A favor del cliente se puede decidir sin esperar su respuesta | Esperarla solo protege al cliente | Pablo |

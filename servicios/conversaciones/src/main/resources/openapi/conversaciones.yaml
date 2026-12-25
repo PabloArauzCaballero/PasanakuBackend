@@ -80,7 +80,8 @@
 #   AP-CU160-10  ATENCION_NO_CALIFICABLE     · el ticket sigue abierto, o nadie de soporte contesto (409)
 #
 # CU-161 · Atender los tickets de soporte (ADR-075). Toda ruta /conversaciones/soporte/atencion exige
-# TICKET_ATENDER; un ticket que abrio el propio operador responde 404.
+# TICKET_ATENDER; un ticket que abrio el propio operador responde 404. Crear, cambiar y archivar respuestas guardadas,
+# y ver sus versiones, exige RESPUESTA_SOPORTE_EDITAR.
 #   AP-CU161-01  TICKET_YA_TOMADO            · otro operador lo tomo antes (409)
 #   AP-CU161-02  TICKET_DE_OTRO_OPERADOR     · lo atiende otra persona (409)
 #   AP-CU161-03  TRANSICION_NO_ADMITIDA      · el estado actual no admite ese cambio (409)
@@ -1689,7 +1690,7 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
         '403':
-          description: Sin permiso TICKET_ATENDER
+          description: Sin permiso RESPUESTA_SOPORTE_EDITAR
         '401':
           description: Sin sesion
     delete:
@@ -1703,7 +1704,31 @@ paths:
         '404':
           description: No existe
         '403':
-          description: Sin permiso TICKET_ATENDER
+          description: Sin permiso RESPUESTA_SOPORTE_EDITAR
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/atencion/respuestas/{respuestaId}/versiones:
+    get:
+      operationId: listarVersionesDeRespuesta  # CU-161
+      summary: Quien cambio que en una respuesta guardada, lo ultimo primero
+      parameters:
+        - $ref: '#/components/parameters/RespuestaId'
+        - $ref: '#/components/parameters/Limite'
+        - name: antesDeVersion
+          in: query
+          required: false
+          schema: { type: integer, format: int64, minimum: 1 }
+      responses:
+        '200':
+          description: Versiones
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeVersiones' }
+        '404':
+          description: No existe
+        '403':
+          description: Sin permiso RESPUESTA_SOPORTE_EDITAR
         '401':
           description: Sin sesion
 
@@ -1868,6 +1893,25 @@ components:
         texto: { type: string, minLength: 1, maxLength: 4000 }
         categoria: { $ref: '#/components/schemas/CategoriaDeTicket' }
         version: { type: integer, format: int64, minimum: 0, description: La que se estaba viendo; 0 al crear }
+    VersionDeRespuesta:
+      type: object
+      additionalProperties: false
+      required: [version, titulo, texto, activa, autor, ocurridoEn]
+      properties:
+        version: { type: integer, format: int64, minimum: 1 }
+        titulo: { type: string, maxLength: 80 }
+        texto: { type: string, maxLength: 4000 }
+        categoria: { $ref: '#/components/schemas/CategoriaDeTicket' }
+        activa: { type: boolean, description: false es que esa version la archivo }
+        autor: { $ref: '#/components/schemas/OperadorDeSoporte' }
+        ocurridoEn: { type: string, format: date-time }
+    PaginaDeVersiones:
+      type: object
+      additionalProperties: false
+      required: [elementos, hayMas]
+      properties:
+        elementos: { type: array, maxItems: 50, items: { $ref: '#/components/schemas/VersionDeRespuesta' } }
+        hayMas: { type: boolean }
     ListaDeRespuestas:
       type: object
       additionalProperties: false
