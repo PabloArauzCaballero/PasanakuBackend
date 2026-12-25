@@ -16,7 +16,8 @@
         },
         "destinatario": "destinatario",
         "concepto": "concepto",
-        "expiraEn": "2026-01-15T10:30:00Z"
+        "expiraEn": "2026-01-15T10:30:00Z",
+        "destinoDeConfirmacion": "6f0d3c52-7a1e-8b44-9c0e-2d5b8a4f1e63"
       }
     },
     "vacio": {
@@ -31,7 +32,8 @@
         },
         "destinatario": "destinatario",
         "concepto": "concepto",
-        "expiraEn": "2026-01-15T10:30:00Z"
+        "expiraEn": "2026-01-15T10:30:00Z",
+        "destinoDeConfirmacion": "6f0d3c52-7a1e-8b44-9c0e-2d5b8a4f1e63"
       }
     },
     "adverso": {
@@ -46,7 +48,8 @@
         },
         "destinatario": "destinatario",
         "concepto": "concepto",
-        "expiraEn": "2026-01-15T10:30:00Z"
+        "expiraEn": "2026-01-15T10:30:00Z",
+        "destinoDeConfirmacion": "6f0d3c52-7a1e-8b44-9c0e-2d5b8a4f1e63"
       }
     },
     "aceptado": {
@@ -61,7 +64,8 @@
         },
         "destinatario": "destinatario",
         "concepto": "concepto",
-        "expiraEn": "2026-01-15T10:30:00Z"
+        "expiraEn": "2026-01-15T10:30:00Z",
+        "destinoDeConfirmacion": "6f0d3c52-7a1e-8b44-9c0e-2d5b8a4f1e63"
       }
     },
     "intermitente": {

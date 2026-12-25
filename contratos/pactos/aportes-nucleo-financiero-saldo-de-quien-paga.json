@@ -1,0 +1,79 @@
+{
+  "consumidor": "aportes",
+  "productor": "nucleo-financiero",
+  "version": 1,
+  "estado": "VIGENTE. Consumidor: SaldoDeQuienPagaPorHttp (aportes), que usa SaldoParaLaCuota antes de cobrar una cuota con saldo. Productor: consultarCuentaPropia y consultarSaldo en nucleo-financiero.yaml, sin cambio de forma. Pruebas: SaldoDeQuienPagaPorHttpTest (aportes: el cliente real contra un servidor HTTP que responde estos ejemplos) y CuentaPropiaWebTest (nucleo-financiero: el controlador real responde estos ejemplos).",
+  "descripcion": "CU-21 · Antes de registrar el pago de una cuota con saldo, aportes pregunta con el token de la PERSONA cual es su billetera en la moneda de la cuota y cuanto tiene disponible. Si no alcanza, AP-CU21-03; si no se pudo saber, AP-CU21-15; en los dos casos no se registra nada. Una sesion restringida (cuenta suspendida, CU-134) tambien puede hacer estas dos lecturas, porque sigue pagando lo que debe.",
+  "identidades": {
+    "PERSONA": "Authorization: Bearer <token de quien paga, reenviado por aportes>; con BILLETERA_VER"
+  },
+  "interacciones": [
+    {
+      "id": "su-billetera",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/billetera/cuentas/propia",
+        "consulta": {
+          "moneda": "BOB"
+        },
+        "identidad": "PERSONA",
+        "cabeceras": [
+          "Authorization"
+        ]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "cuentaId": "f2100000-0000-4000-8000-0000000000a1",
+          "moneda": "BOB",
+          "estado": "ACTIVA"
+        }
+      }
+    },
+    {
+      "id": "su-saldo",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/billetera/f2100000-0000-4000-8000-0000000000a1/saldo",
+        "identidad": "PERSONA",
+        "cabeceras": [
+          "Authorization"
+        ]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "cuentaId": "f2100000-0000-4000-8000-0000000000a1",
+          "disponible": {
+            "monto": "99.99",
+            "moneda": "BOB"
+          },
+          "retenido": {
+            "monto": "0.00",
+            "moneda": "BOB"
+          },
+          "alCorteDe": "2026-12-25T12:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "sin-billetera",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/billetera/cuentas/propia",
+        "consulta": {
+          "moneda": "USD"
+        },
+        "identidad": "PERSONA",
+        "cabeceras": [
+          "Authorization"
+        ]
+      },
+      "respuesta": {
+        "estado": 422,
+        "codigo": "AP-CU13-01",
+        "consecuencia": "no se pudo saber el saldo: AP-CU21-15, sin cobrar"
+      }
+    }
+  ]
+}

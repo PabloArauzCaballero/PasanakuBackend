@@ -8,6 +8,10 @@
       "estado": 200,
       "cuerpo": {
         "cotizacionId": "809e926a-88ad-4bc4-8833-49ae094c6e2e",
+        "montoBase": {
+          "monto": "100.00",
+          "moneda": "BOB"
+        },
         "montoComision": {
           "monto": "4.44",
           "moneda": "BOB"
@@ -38,6 +42,10 @@
       "estado": 200,
       "cuerpo": {
         "cotizacionId": "809e926a-88ad-4bc4-8833-49ae094c6e2e",
+        "montoBase": {
+          "monto": "100.00",
+          "moneda": "BOB"
+        },
         "montoComision": {
           "monto": "0.00",
           "moneda": "BOB"
@@ -59,6 +67,10 @@
       "estado": 200,
       "cuerpo": {
         "cotizacionId": "809e926a-88ad-4bc4-8833-49ae094c6e2e",
+        "montoBase": {
+          "monto": "100.00",
+          "moneda": "BOB"
+        },
         "montoComision": {
           "monto": "4.44",
           "moneda": "BOB"
@@ -89,6 +101,10 @@
       "estado": 202,
       "cuerpo": {
         "cotizacionId": "809e926a-88ad-4bc4-8833-49ae094c6e2e",
+        "montoBase": {
+          "monto": "100.00",
+          "moneda": "BOB"
+        },
         "montoComision": {
           "monto": "4.44",
           "moneda": "BOB"

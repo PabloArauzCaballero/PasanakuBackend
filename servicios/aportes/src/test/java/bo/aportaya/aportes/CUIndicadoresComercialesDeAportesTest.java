@@ -90,7 +90,7 @@ class CUIndicadoresComercialesDeAportesTest extends BaseDeAportes {
         pagar(usuario, o.id(), "embudo-rev-" + o.id());
 
         // F1.L1.M08 · el pago no se edita: se reversa agregando su fila de historial (R-BIL-30).
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO aportes.historial_estado_pago (id, pago_id, estado_anterior, estado_nuevo, motivo, fecha_hora)
                 SELECT gen_random_uuid(), id, estado, 'REVERSADO', 'prueba sintetica', clock_timestamp()

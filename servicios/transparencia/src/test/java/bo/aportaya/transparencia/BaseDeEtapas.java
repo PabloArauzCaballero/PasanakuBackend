@@ -14,9 +14,9 @@ abstract class BaseDeEtapas extends BaseDeTransparencia {
      * disparador diferido de R-REP-03 exige que el total cuadre al confirmar.
      */
     protected void puntaje(UUID usuario, String valor, UUID modeloId, String version) {
-        transaccion.execute(s -> {
+        transaccionDelDueno.execute(s -> {
             UUID id = UUID.randomUUID();
-            dsl.execute(
+            dslFixtura.execute(
                     """
                     INSERT INTO transparencia.puntaje_reputacion
                         (id, usuario_id, modelo_id, puntaje, nivel_confianza, indice_puntualidad,
@@ -31,7 +31,7 @@ abstract class BaseDeEtapas extends BaseDeTransparencia {
                     modeloId,
                     valor,
                     version);
-            dsl.execute(
+            dslFixtura.execute(
                     """
                     INSERT INTO transparencia.componente_score
                         (puntaje_id, codigo_factor, valor_crudo, valor_normalizado, contribucion, tendencia)

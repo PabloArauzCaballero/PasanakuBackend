@@ -78,7 +78,7 @@ public class RecuperacionesRepositorio {
     public Optional<Record> paraDecidir(DSLContext dsl, UUID id) {
         return Optional.ofNullable(dsl.fetchOne(
                 """
-                        SELECT id, usuario_id, estado, decidida_por FROM identidad.solicitud_recuperacion_acceso
+                        SELECT id, usuario_id, alcance, estado, decidida_por FROM identidad.solicitud_recuperacion_acceso
                         WHERE id = ? FOR UPDATE
                         """,
                 id));
@@ -170,6 +170,47 @@ public class RecuperacionesRepositorio {
                         ahora,
                         id)
                 == 1;
+    }
+
+    /**
+     * CU-196: cierra el pedido vivo de cambiar el autenticador y mata su enlace. {@code true} si habia uno.
+     * {@code VENCIDA} y no {@code RECHAZADA}: rechazar exige una persona distinta del titular (R-SEG-16).
+     */
+    public boolean cancelarCambioDeFactor(DSLContext dsl, UUID usuarioId, OffsetDateTime ahora) {
+        int cerradas = dsl.execute(
+                """
+                        UPDATE identidad.solicitud_recuperacion_acceso SET estado = 'VENCIDA'
+                        WHERE usuario_id = ? AND alcance = 'FACTOR' AND estado IN ('PENDIENTE','APROBADA','EMITIDA')
+                        """,
+                usuarioId);
+        if (cerradas > 0) {
+            dsl.execute(
+                    """
+                            UPDATE identidad.token_verificacion SET estado = 'INVALIDADO', invalidado_en = ?::timestamptz,
+                            motivo_invalidacion = 'EL_TITULAR_ENTRO_CON_SU_FACTOR'
+                            WHERE usuario_id = ? AND proposito = 'REINSCRIPCION_FACTOR' AND estado IN ('EMITIDO','ENVIADO')
+                            """,
+                    ahora,
+                    usuarioId);
+        }
+        return cerradas > 0;
+    }
+
+    /**
+     * CU-196: ¿hay otra recuperacion de la misma persona que, sumada a esta, entregaria la cuenta con solo su correo?
+     * Un pedido PENDIENTE no cuenta: es publico y cualquiera podria usarlo para trabar al dueno.
+     */
+    public boolean seEncadena(DSLContext dsl, UUID usuarioId, String alcance, OffsetDateTime desde) {
+        return dsl.fetchExists(dsl.selectOne()
+                .from("identidad.solicitud_recuperacion_acceso")
+                .where(
+                        """
+                        usuario_id = ? AND alcance <> ? AND (estado IN ('APROBADA','EMITIDA')
+                        OR (alcance = 'CLAVE' AND estado = 'COMPLETADA' AND completada_en >= ?::timestamptz))
+                        """,
+                        usuarioId,
+                        alcance,
+                        desde));
     }
 
     /** La invitacion se uso: el expediente se cierra. */

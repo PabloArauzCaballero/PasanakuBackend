@@ -37,11 +37,12 @@ class CU21PactoCuotaEnMoraTest extends BaseDeMoraAlAbrir {
 
         var p = fixtura.periodoAbierto(1, LIMITE_1, GRACIA_1);
         procesar(evento(periodo(p, p.periodoId(), 1, LIMITE_1, GRACIA_1)), el(LIMITE_1.minusDays(20)));
-        UUID cuota = dsl.fetchOne("SELECT id FROM aportes.obligacion_aporte WHERE periodo_id = ?", p.periodoId())
+        UUID cuota = dslFixtura
+                .fetchOne("SELECT id FROM aportes.obligacion_aporte WHERE periodo_id = ?", p.periodoId())
                 .get(0, UUID.class);
         assertThat(vencer(el(GRACIA_1.plusDays(2)))).isEqualTo(1);
 
-        var fila = dsl.fetchOne(
+        var fila = dslFixtura.fetchOne(
                 "SELECT payload::text, agregado FROM aportes.evento_dominio WHERE tipo = ? AND agregado_id = ?",
                 pacto.path("tipo").asText(),
                 cuota);

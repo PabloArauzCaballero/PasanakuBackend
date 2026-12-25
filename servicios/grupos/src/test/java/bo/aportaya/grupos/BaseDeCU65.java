@@ -13,7 +13,8 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -22,7 +23,6 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -32,6 +32,7 @@ abstract class BaseDeCU65 {
     protected static DSLContext dsl;
     protected static DSLContext dslFixtura;
     protected static TransactionTemplate transaccion;
+    protected static TransactionTemplate transaccionDelDueno;
     protected static CU65Retirarse retirarse;
     protected static FixturaDeGrupos fixtura;
     protected static Consumidos consumidos;
@@ -39,11 +40,11 @@ abstract class BaseDeCU65 {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_grupos");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        dslFixtura = DSL.using(fuente, SQLDialect.POSTGRES);
+        DataSource dueno = ComoElServicio.dueno();
+        dslFixtura = DSL.using(new TransactionAwareDataSourceProxy(dueno), SQLDialect.POSTGRES);
+        transaccionDelDueno = new TransactionTemplate(new DataSourceTransactionManager(dueno));
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         retirarse =
                 new CU65Retirarse(new Datos(dsl), new RetiroRepositorio(), new Outbox("grupos"), Reloj.delSistema());
@@ -52,9 +53,13 @@ abstract class BaseDeCU65 {
         actor = fixtura.usuario();
     }
 
-    protected ContextoSesion contexto() {
+    /** El retiro lo pide su titular, con su propia sesion (el controlador resuelve el participante desde ella). */
+    protected ContextoSesion sesionDe(UUID participante) {
+        UUID titular = dslFixtura
+                .fetchOne("SELECT usuario_id FROM grupos.participante WHERE id = ?", participante)
+                .get(0, UUID.class);
         return ContextoSesion.de(
-                actor, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+                titular, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
     }
 
     /** Un participante activo con su cupo, en un grupo con el estado que se pida. */
@@ -69,23 +74,52 @@ abstract class BaseDeCU65 {
 
     protected SalidaRetiro solicitar(
             UUID participante, boolean yaCobro, String aportado, String deuda, String restantes) {
+        if (yaCobro) {
+            cobroSuTurno(participante);
+        }
         return transaccion.execute(e -> retirarse.solicitar(
                 new EntradaRetiro(
                         participante,
                         "me mudo de ciudad",
-                        yaCobro,
+                        OffsetDateTime.now(),
                         Dinero.de(aportado, BOB),
                         Dinero.de(deuda, BOB),
                         Dinero.de(restantes, BOB)),
-                contexto()));
+                sesionDe(participante)));
+    }
+
+    /** Su turno COBRADO en un periodo LIQUIDADO: el retiro lo lee de la base, no se lo cree a quien llama. */
+    private void cobroSuTurno(UUID participante) {
+        UUID periodo = UUID.randomUUID();
+        dslFixtura.execute(
+                """
+                INSERT INTO grupos.periodo (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia,
+                   fecha_entrega_prevista, estado, monto_objetivo, cupos_morosos)
+                SELECT ?, grupo_id, 1, CURRENT_DATE - 20, CURRENT_DATE - 15, CURRENT_DATE - 12, CURRENT_DATE - 10,
+                       'LIQUIDADO', 1500.00, 0
+                  FROM grupos.participante WHERE id = ?
+                """,
+                periodo,
+                participante);
+        dslFixtura.execute(
+                """
+                INSERT INTO grupos.turno (grupo_id, periodo_id, cupo_id, orden_asignado, estado, criterio_asignacion,
+                                          monto_estimado_cobro)
+                SELECT c.grupo_id, ?, c.id, 1, 'COBRADO', 'REPUTACION', 1500.00
+                  FROM grupos.cupo c WHERE c.participante_id = ?
+                """,
+                periodo,
+                participante);
     }
 
     protected int liquidarAlCierre() {
-        return transaccion.execute(e -> retirarse.liquidarAlCierre(100, contexto()));
+        return transaccion.execute(e -> retirarse.liquidarAlCierre(
+                100, ContextoSesion.deSistema(actor, new Traza(UUID.randomUUID().toString()))));
     }
 
     protected int solicitudesDe(UUID participante) {
-        return dsl.fetchOne("SELECT count(*) FROM grupos.solicitud_retiro WHERE participante_id = ?", participante)
+        return dslFixtura
+                .fetchOne("SELECT count(*) FROM grupos.solicitud_retiro WHERE participante_id = ?", participante)
                 .get(0, Integer.class);
     }
 
@@ -97,31 +131,36 @@ abstract class BaseDeCU65 {
     }
 
     protected String estadoDeLaSolicitud(UUID solicitud) {
-        return String.valueOf(dsl.fetchOne("SELECT estado FROM grupos.solicitud_retiro WHERE id = ?", solicitud)
+        return String.valueOf(dslFixtura
+                .fetchOne("SELECT estado FROM grupos.solicitud_retiro WHERE id = ?", solicitud)
                 .get(0));
     }
 
     protected int eventosDeLiquidacion(UUID solicitud) {
-        return dsl.fetchOne(
+        return dslFixtura
+                .fetchOne(
                         "SELECT count(*) FROM grupos.evento_dominio WHERE tipo = 'grupos.retiro_liquidado' AND agregado_id = ?",
                         solicitud)
                 .get(0, Integer.class);
     }
 
     protected String estadoDelParticipante(UUID participante) {
-        return String.valueOf(dsl.fetchOne("SELECT estado FROM grupos.participante WHERE id = ?", participante)
+        return String.valueOf(dslFixtura
+                .fetchOne("SELECT estado FROM grupos.participante WHERE id = ?", participante)
                 .get(0));
     }
 
     protected String motivoDeSalida(UUID participante) {
-        return String.valueOf(dsl.fetchOne("SELECT motivo_salida FROM grupos.participante WHERE id = ?", participante)
+        return String.valueOf(dslFixtura
+                .fetchOne("SELECT motivo_salida FROM grupos.participante WHERE id = ?", participante)
                 .get(0));
     }
 
     protected String estadoDelCupoDe(UUID participante) {
         // La consulta entera en un bloque de texto: partirla con `+` la vuelve
         // indistinguible de un SQL concatenado, y esa es justo la prohibicion 2.
-        Object estado = dsl.fetchOne(
+        Object estado = dslFixtura
+                .fetchOne(
                         """
                         SELECT estado FROM grupos.cupo
                          WHERE liberado_en IS NOT NULL
@@ -135,8 +174,8 @@ abstract class BaseDeCU65 {
 
     protected String rechazaLaBase(String sql) {
         try {
-            transaccion.execute(estado -> {
-                dsl.execute(sql);
+            transaccionDelDueno.execute(estado -> {
+                dslFixtura.execute(sql);
                 estado.setRollbackOnly();
                 return null;
             });

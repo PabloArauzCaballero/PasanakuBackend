@@ -29,7 +29,7 @@ class CU41RechazosTest extends BaseDeCumplimiento {
         cuenta = uif.cuentaBilletera(usuario, "USD");
         umbralId = uif.umbral("PCC-01", "CARGA_BILLETERA", true, "1000.00", 3);
         ctx = ContextoSesion.de(
-                usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+                usuario, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
     private EntradaUmbral carga(String monto, String origen, String destino) {

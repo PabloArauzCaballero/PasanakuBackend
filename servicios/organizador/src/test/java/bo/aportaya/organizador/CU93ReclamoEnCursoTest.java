@@ -11,6 +11,7 @@ import bo.aportaya.organizador.infraestructura.OrganizadorRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.plataforma.pruebas.EfectoDeReclamosDeEnsayo;
 import bo.aportaya.plataforma.pruebas.EfectoDeReclamosDeEnsayo.Caso;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
@@ -45,7 +46,10 @@ class CU93ReclamoEnCursoTest extends BaseDeOrganizador {
 
     private Caso93 caso() {
         UUID usuario = fixtura.usuario();
-        return new Caso93(usuario, fixtura.organizadorHabilitado(usuario), contextoDe(fixtura.usuario()));
+        return new Caso93(
+                usuario,
+                fixtura.organizadorHabilitado(usuario),
+                ComoElServicio.operador(contextoDe(fixtura.usuario())));
     }
 
     private static ReclamosEnCurso guardia(EfectoDeReclamosDeEnsayo cumplimiento) {
@@ -160,7 +164,8 @@ class CU93ReclamoEnCursoTest extends BaseDeOrganizador {
     @DisplayName("rechaza: un organizador que no existe no se pregunta a cumplimiento: lo rechaza CU-93 con su codigo")
     void organizadorInexistenteNoLlamaAfuera() {
         try (var cumplimiento = new EfectoDeReclamosDeEnsayo().respondeEstado(500)) {
-            guardia(cumplimiento).exigirQueNoFrene(UUID.randomUUID(), contextoDe(fixtura.usuario()));
+            guardia(cumplimiento)
+                    .exigirQueNoFrene(UUID.randomUUID(), ComoElServicio.operador(contextoDe(fixtura.usuario())));
             assertThat(cumplimiento.peticionesRecibidas()).isZero();
         }
     }

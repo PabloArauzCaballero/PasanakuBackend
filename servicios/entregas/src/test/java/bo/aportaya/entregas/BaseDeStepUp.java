@@ -77,6 +77,7 @@ abstract class BaseDeStepUp extends BaseDeEntregas {
                 Duration.ofHours(24),
                 // EJEC-20b (R20-01): CU-28 relee el recaudo del dueño antes de emitir; el doble de aportes (regla 65).
                 aportesDoble,
+                titularesDoble,
                 transaccion);
         // Convivencia con su tope real (R10-04) y un reloj FIJO antes del tope: la prueba no depende de la fecha de
         // hoy.
@@ -145,7 +146,8 @@ abstract class BaseDeStepUp extends BaseDeEntregas {
     }
 
     protected String estadoDe(UUID entregaId) {
-        return dsl.fetchValue("SELECT estado FROM entregas.entrega_fondo WHERE id = ?", entregaId)
+        return dslFixtura
+                .fetchValue("SELECT estado FROM entregas.entrega_fondo WHERE id = ?", entregaId)
                 .toString();
     }
 

@@ -16,7 +16,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.Duration;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -25,7 +25,6 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -52,6 +51,7 @@ abstract class BaseDeEntregas {
     protected static DSLContext dsl;
     protected static DSLContext dslFixtura;
     protected static TransactionTemplate transaccion;
+    protected static TransactionTemplate transaccionDelDueno;
     protected static FixturaDeEntregas fixtura;
     protected static Consumidos consumidos;
 
@@ -59,17 +59,18 @@ abstract class BaseDeEntregas {
     protected static CU22LiquidarEntrega entregaCU;
     protected static RegistroDelFondeo registroDelFondeo;
     protected static DoblesDelPozo.Aportes aportesDoble;
+    protected static DoblesDelPozo.Titulares titularesDoble;
     protected static CU22EntregarPozoCompleto pozoCU;
     protected static CU28EmitirDesembolso desembolsoCU;
     protected static ExigenciaDeStepUp stepUpEnConvivencia;
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_entregas");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        dslFixtura = DSL.using(fuente, SQLDialect.POSTGRES);
+        DataSource dueno = ComoElServicio.dueno();
+        dslFixtura = DSL.using(new TransactionAwareDataSourceProxy(dueno), SQLDialect.POSTGRES);
+        transaccionDelDueno = new TransactionTemplate(new DataSourceTransactionManager(dueno));
         var gestor = new DataSourceTransactionManager(fuente);
         transaccion = new TransactionTemplate(gestor);
         fixtura = new FixturaDeEntregas(dslFixtura);
@@ -139,7 +140,17 @@ abstract class BaseDeEntregas {
                     }
                 };
         aportesDoble = new DoblesDelPozo.Aportes();
-        pozoCU = new CU22EntregarPozoCompleto(aportesDoble, registroDelFondeo);
+        titularesDoble = new DoblesDelPozo.Titulares(turno -> dslFixtura
+                .fetchOptional(
+                        """
+                        SELECT coalesce(r.titular_participante_id, c.participante_id)
+                          FROM grupos.turno t JOIN grupos.cupo c ON c.id = t.cupo_id
+                          LEFT JOIN entregas.turno_del_grupo r ON r.turno_id = t.id
+                         WHERE t.id = ?
+                        """,
+                        turno)
+                .map(f -> f.get(0, java.util.UUID.class)));
+        pozoCU = new CU22EntregarPozoCompleto(aportesDoble, registroDelFondeo, titularesDoble);
         desembolsoCU = new CU28EmitirDesembolso(
                 datos,
                 new DesembolsoRepositorio(),
@@ -155,6 +166,7 @@ abstract class BaseDeEntregas {
                 Duration.ofHours(24),
                 // EJEC-20b (R20-01): CU-28 relee el recaudo del dueño antes de emitir; el doble de aportes (regla 65).
                 aportesDoble,
+                titularesDoble,
                 transaccion);
     }
 
@@ -196,7 +208,7 @@ abstract class BaseDeEntregas {
     }
 
     protected int contar(String consulta, Object... parametros) {
-        return ((Number) dsl.fetchOne(consulta, parametros).get(0)).intValue();
+        return ((Number) dslFixtura.fetchOne(consulta, parametros).get(0)).intValue();
     }
 
     protected String raizDe(Throwable e) {
@@ -209,8 +221,8 @@ abstract class BaseDeEntregas {
 
     protected String rechazaLaBase(String sql, Object... parametros) {
         try {
-            transaccion.execute(estado -> {
-                dsl.execute(sql, parametros);
+            transaccionDelDueno.execute(estado -> {
+                dslFixtura.execute(sql, parametros);
                 estado.setRollbackOnly();
                 return null;
             });

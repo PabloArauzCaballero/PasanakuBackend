@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.grupos.aplicacion.CierreDelCicloDelGrupo;
 import bo.aportaya.grupos.infraestructura.CalendarioDelGrupoRepositorio;
+import bo.aportaya.grupos.infraestructura.TurnoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
@@ -40,7 +41,11 @@ class CUCierreDelCicloDelGrupoTest extends BaseDeInicio {
     @BeforeEach
     void prepararCierre() {
         cierre = new CierreDelCicloDelGrupo(
-                new Datos(dsl), new CalendarioDelGrupoRepositorio(), Reloj.delSistema(), new Outbox("grupos"));
+                new Datos(dsl),
+                new CalendarioDelGrupoRepositorio(),
+                new TurnoRepositorio(),
+                Reloj.delSistema(),
+                new Outbox("grupos"));
     }
 
     @Test
@@ -96,16 +101,17 @@ class CUCierreDelCicloDelGrupoTest extends BaseDeInicio {
     void loQueNoEstaEnCursoONoTerminoNoCierra() {
         UUID sinCerrarElUltimo = enCursoConPeriodos("LIQUIDADO", "LIQUIDADO", "ABIERTO");
         UUID suspendido = enCursoConPeriodos("LIQUIDADO", "LIQUIDADO", "LIQUIDADO");
-        dsl.execute("UPDATE grupos.grupo SET estado = 'SUSPENDIDO' WHERE id = ?", suspendido);
-        UUID conformado = enCursoConPeriodos("LIQUIDADO", "LIQUIDADO", "LIQUIDADO");
-        dsl.execute("UPDATE grupos.grupo SET estado = 'CONFORMADO' WHERE id = ?", conformado);
+        dslFixtura.execute("UPDATE grupos.grupo SET estado = 'SUSPENDIDO' WHERE id = ?", suspendido);
+        // CONFORMADO si esta en curso (es donde lo deja el inicio): lo cubre CU65CicloCompletoTest.
+        UUID abierto = enCursoConPeriodos("LIQUIDADO", "LIQUIDADO", "LIQUIDADO");
+        dslFixtura.execute("UPDATE grupos.grupo SET estado = 'ABIERTO_A_INSCRIPCION' WHERE id = ?", abierto);
 
         List<UUID> cerrados = cerrarConRolReal();
 
-        assertThat(cerrados).doesNotContain(sinCerrarElUltimo, suspendido, conformado);
+        assertThat(cerrados).doesNotContain(sinCerrarElUltimo, suspendido, abierto);
         assertThat(estado(suspendido)).isEqualTo("SUSPENDIDO");
-        assertThat(estado(conformado)).isEqualTo("CONFORMADO");
-        assertThat(eventos(sinCerrarElUltimo) + eventos(suspendido) + eventos(conformado))
+        assertThat(estado(abierto)).isEqualTo("ABIERTO_A_INSCRIPCION");
+        assertThat(eventos(sinCerrarElUltimo) + eventos(suspendido) + eventos(abierto))
                 .isZero();
     }
 
@@ -114,7 +120,7 @@ class CUCierreDelCicloDelGrupoTest extends BaseDeInicio {
     /** Un grupo iniciado con 3 periodos (CU-69), puesto EN_CURSO y con los estados de periodo dados. */
     private UUID enCursoConPeriodos(String uno, String dos, String tres) {
         UUID grupo = grupoAbierto(4, del1Al(3), Set.of());
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE grupos.grupo SET fecha_inicio = ? WHERE id = ?",
                 LocalDate.now().plusDays(7),
                 grupo);
@@ -122,10 +128,10 @@ class CUCierreDelCicloDelGrupoTest extends BaseDeInicio {
             dsl.execute("SET LOCAL ROLE svc_grupos");
             return inicio.iniciar(grupo, UUID.randomUUID(), de(organizador));
         });
-        dsl.execute("UPDATE grupos.grupo SET estado = 'EN_CURSO' WHERE id = ?", grupo);
+        dslFixtura.execute("UPDATE grupos.grupo SET estado = 'EN_CURSO' WHERE id = ?", grupo);
         String[] estados = {uno, dos, tres};
         for (int n = 1; n <= 3; n++) {
-            dsl.execute(
+            dslFixtura.execute(
                     "UPDATE grupos.periodo SET estado = ? WHERE grupo_id = ? AND numero = ?",
                     estados[n - 1],
                     grupo,
@@ -142,7 +148,8 @@ class CUCierreDelCicloDelGrupoTest extends BaseDeInicio {
     }
 
     private String estado(UUID grupo) {
-        return dsl.fetchOne("SELECT estado FROM grupos.grupo WHERE id = ?", grupo)
+        return dslFixtura
+                .fetchOne("SELECT estado FROM grupos.grupo WHERE id = ?", grupo)
                 .get(0, String.class);
     }
 
@@ -154,7 +161,8 @@ class CUCierreDelCicloDelGrupoTest extends BaseDeInicio {
     }
 
     private JsonNode carga(UUID grupo) throws IOException {
-        String json = dsl.fetchOne(
+        String json = dslFixtura
+                .fetchOne(
                         "SELECT payload::text FROM grupos.evento_dominio WHERE agregado_id = ? AND tipo = ?",
                         grupo,
                         "grupos.ciclo_cerrado")
