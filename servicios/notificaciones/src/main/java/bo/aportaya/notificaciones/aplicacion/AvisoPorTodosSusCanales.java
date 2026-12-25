@@ -36,6 +36,11 @@ final class AvisoPorTodosSusCanales {
     }
 
     void despachar(DSLContext dsl, UUID agregado, Aviso aviso, boolean viejo, ContextoSesion ctx) {
+        despachar(dsl, claveDelHecho(aviso.tipo(), agregado, aviso.usuarioId()), aviso, viejo, ctx);
+    }
+
+    /** Con la clave dada: para volver a avisar un hecho del que ya se aviso, con otra fecha. */
+    void despachar(DSLContext dsl, String hecho, Aviso aviso, boolean viejo, ContextoSesion ctx) {
         UUID evento = notificaciones
                 .eventoPorTipo(dsl, aviso.tipo())
                 .orElseThrow(() -> new IllegalStateException(
@@ -44,7 +49,6 @@ final class AvisoPorTodosSusCanales {
         List<String> permitidos = viejo && !SALEN_SIEMPRE.contains(politica.categoria())
                 ? List.of(Canal.IN_APP.name())
                 : politica.canalesPermitidos();
-        String hecho = claveDelHecho(aviso.tipo(), agregado, aviso.usuarioId());
         for (Canal canal : CANALES) {
             if (permitidos.contains(canal.name())) {
                 cu80.prepararEn(

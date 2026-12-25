@@ -14,11 +14,14 @@ import 'rutas_del_expediente.dart';
 import 'tarjeta_del_expediente.dart';
 import 'textos_del_expediente.dart';
 
-/// El camino a los casos desde «mi estado». Con uno que espera respuesta lo dice arriba, con la
+/// El camino a los casos desde «Tus grupos» y desde «mi estado». Con uno que espera respuesta lo dice arriba, con la
 /// fecha; si no se pudieron traer, deja igual el enlace: nadie se queda sin defenderse por un corte.
 /// Sin casos no ocupa nada.
 class AccesoALosExpedientes extends ConsumerWidget {
-  const AccesoALosExpedientes({super.key});
+  const AccesoALosExpedientes({super.key, this.aunSinLeer = true});
+
+  /// Si no se pudieron traer, igual ofrece el camino. En «Tus grupos» no: ahí el corte ya se dice.
+  final bool aunSinLeer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -35,7 +38,7 @@ class AccesoALosExpedientes extends ConsumerWidget {
       ErrorDeApi(:final estado) => estado >= 500,
       _ => true,
     };
-    if (urgente == null && casos.isEmpty && !cortado) {
+    if (urgente == null && casos.isEmpty && !(cortado && aunSinLeer)) {
       return const SizedBox.shrink();
     }
     final Widget acceso = urgente == null

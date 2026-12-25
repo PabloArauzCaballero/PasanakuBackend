@@ -253,7 +253,7 @@
         "titulo": "garantia",
         "version": "5.1.0",
         "descripcion": "Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 20
+        "rutas": 21
       },
       "fuentes": {
         "contrato": "openapi info",

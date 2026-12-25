@@ -7769,7 +7769,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Te queda poco para responder",
-          "cuerpo": "{{fecha}} · Todavía podés contarnos qué pasó en el expediente {{codigo}}. Tenés hasta el {{fecha_limite}}. Respondé en la app, en Mis expedientes.",
+          "cuerpo": "{{fecha}} · Todavía podés contarnos qué pasó en el expediente {{codigo}}. Tenés hasta el {{fecha_limite}}. Respondé en la app, en Tus casos.",
           "variables": {
             "fecha": "string",
             "codigo": "string",
@@ -7806,7 +7806,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Respondimos tu descargo",
-          "cuerpo": "{{fecha}} · Leímos tu respuesta en el expediente {{codigo}} y no la aceptamos. Podés ver los motivos y pedir que lo revise otra persona, al menos hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles). Está en la app, en Mis expedientes, con la fecha exacta.",
+          "cuerpo": "{{fecha}} · Leímos tu respuesta en el expediente {{codigo}} y no la aceptamos. Podés ver los motivos y pedir que lo revise otra persona, al menos hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles). Está en la app, en Tus casos, con la fecha exacta.",
           "variables": {
             "fecha": "string",
             "codigo": "string",
@@ -7826,7 +7826,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Terminó el plazo de tu expediente",
-          "cuerpo": "{{fecha}} · Terminó el plazo para responder el expediente {{codigo}} y quedó firme. Mirá qué significa y cómo ponerte al día en la app, en Mis expedientes.",
+          "cuerpo": "{{fecha}} · Terminó el plazo para responder el expediente {{codigo}} y quedó firme. Mirá qué significa y cómo ponerte al día en la app, en Tus casos.",
           "variables": {
             "fecha": "string",
             "codigo": "string"
@@ -7862,7 +7862,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Respondimos tu apelación",
-          "cuerpo": "{{fecha}} · Otra persona revisó el expediente {{codigo}} y no cambió la decisión. Quedó firme. Mirá los motivos y cómo ponerte al día en la app, en Mis expedientes.",
+          "cuerpo": "{{fecha}} · Otra persona revisó el expediente {{codigo}} y no cambió la decisión. Quedó firme. Mirá los motivos y cómo ponerte al día en la app, en Tus casos.",
           "variables": {
             "fecha": "string",
             "codigo": "string"
@@ -7880,7 +7880,7 @@
           "version": 2,
           "idioma": "es-BO",
           "asunto": "Tenés plazo para contarnos qué pasó",
-          "cuerpo": "{{fecha}} · Abrimos el expediente {{codigo}} por {{asunto}}. Tenés al menos hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles) para contarnos qué pasó o mostrar tu comprobante. Hacelo en la app, en Mis expedientes: ahí está la fecha exacta. No decidimos nada antes.",
+          "cuerpo": "{{fecha}} · Abrimos el expediente {{codigo}} por {{asunto}}. Tenés al menos hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles) para contarnos qué pasó o mostrar tu comprobante. Hacelo en la app, en Tus casos: ahí está la fecha exacta. No decidimos nada antes.",
           "variables": {
             "fecha": "string",
             "codigo": "string",
@@ -7920,7 +7920,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Te queda poco para responder",
-          "cuerpo": "{{fecha}} · Todavía podés contarnos qué pasó en el expediente {{codigo}}. Tenés hasta el {{fecha_limite}}. Respondé en la app, en Mis expedientes.",
+          "cuerpo": "{{fecha}} · Todavía podés contarnos qué pasó en el expediente {{codigo}}. Tenés hasta el {{fecha_limite}}. Respondé en la app, en Tus casos.",
           "variables": {
             "fecha": "string",
             "codigo": "string",
@@ -7957,7 +7957,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Respondimos tu descargo",
-          "cuerpo": "{{fecha}} · Leímos tu respuesta en el expediente {{codigo}} y no la aceptamos. Podés ver los motivos y pedir que lo revise otra persona, al menos hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles). Está en la app, en Mis expedientes, con la fecha exacta.",
+          "cuerpo": "{{fecha}} · Leímos tu respuesta en el expediente {{codigo}} y no la aceptamos. Podés ver los motivos y pedir que lo revise otra persona, al menos hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles). Está en la app, en Tus casos, con la fecha exacta.",
           "variables": {
             "fecha": "string",
             "codigo": "string",
@@ -7977,7 +7977,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Terminó el plazo de tu expediente",
-          "cuerpo": "{{fecha}} · Terminó el plazo para responder el expediente {{codigo}} y quedó firme. Mirá qué significa y cómo ponerte al día en la app, en Mis expedientes.",
+          "cuerpo": "{{fecha}} · Terminó el plazo para responder el expediente {{codigo}} y quedó firme. Mirá qué significa y cómo ponerte al día en la app, en Tus casos.",
           "variables": {
             "fecha": "string",
             "codigo": "string"
@@ -8013,7 +8013,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Respondimos tu apelación",
-          "cuerpo": "{{fecha}} · Otra persona revisó el expediente {{codigo}} y no cambió la decisión. Quedó firme. Mirá los motivos y cómo ponerte al día en la app, en Mis expedientes.",
+          "cuerpo": "{{fecha}} · Otra persona revisó el expediente {{codigo}} y no cambió la decisión. Quedó firme. Mirá los motivos y cómo ponerte al día en la app, en Tus casos.",
           "variables": {
             "fecha": "string",
             "codigo": "string"
@@ -8031,7 +8031,7 @@
           "version": 2,
           "idioma": "es-BO",
           "asunto": "Tenés plazo para contarnos qué pasó",
-          "cuerpo": "{{fecha}} · Abrimos el expediente {{codigo}} por {{asunto}}. Tenés al menos hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles) para contarnos qué pasó o mostrar tu comprobante. Hacelo en la app, en Mis expedientes: ahí está la fecha exacta. No decidimos nada antes.",
+          "cuerpo": "{{fecha}} · Abrimos el expediente {{codigo}} por {{asunto}}. Tenés al menos hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles) para contarnos qué pasó o mostrar tu comprobante. Hacelo en la app, en Tus casos: ahí está la fecha exacta. No decidimos nada antes.",
           "variables": {
             "fecha": "string",
             "codigo": "string",
@@ -8071,7 +8071,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Te queda poco para responder",
-          "cuerpo": "{{fecha}} · Todavía podés contarnos qué pasó en el expediente {{codigo}}. Tenés hasta el {{fecha_limite}}. Respondé en la app, en Mis expedientes.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · Todavía podés contarnos qué pasó en el expediente {{codigo}}. Tenés hasta el {{fecha_limite}}. Respondé en la app, en Tus casos.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "fecha": "string",
             "codigo": "string",
@@ -8108,7 +8108,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Respondimos tu descargo",
-          "cuerpo": "{{fecha}} · Leímos tu respuesta en el expediente {{codigo}} y no la aceptamos. Podés ver los motivos y pedir que lo revise otra persona, al menos hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles). Está en la app, en Mis expedientes, con la fecha exacta.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · Leímos tu respuesta en el expediente {{codigo}} y no la aceptamos. Podés ver los motivos y pedir que lo revise otra persona, al menos hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles). Está en la app, en Tus casos, con la fecha exacta.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "fecha": "string",
             "codigo": "string",
@@ -8128,7 +8128,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Terminó el plazo de tu expediente",
-          "cuerpo": "{{fecha}} · Terminó el plazo para responder el expediente {{codigo}} y quedó firme. Mirá qué significa y cómo ponerte al día en la app, en Mis expedientes.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · Terminó el plazo para responder el expediente {{codigo}} y quedó firme. Mirá qué significa y cómo ponerte al día en la app, en Tus casos.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "fecha": "string",
             "codigo": "string"
@@ -8164,7 +8164,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Respondimos tu apelación",
-          "cuerpo": "{{fecha}} · Otra persona revisó el expediente {{codigo}} y no cambió la decisión. Quedó firme. Mirá los motivos y cómo ponerte al día en la app, en Mis expedientes.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · Otra persona revisó el expediente {{codigo}} y no cambió la decisión. Quedó firme. Mirá los motivos y cómo ponerte al día en la app, en Tus casos.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "fecha": "string",
             "codigo": "string"
@@ -8182,7 +8182,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Tenés plazo para contarnos qué pasó",
-          "cuerpo": "{{fecha}} · Abrimos el expediente {{codigo}} por {{asunto}}. Tenés al menos hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles) para contarnos qué pasó o mostrar tu comprobante. Hacelo en la app, en Mis expedientes: ahí está la fecha exacta. No decidimos nada antes.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · Abrimos el expediente {{codigo}} por {{asunto}}. Tenés al menos hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles) para contarnos qué pasó o mostrar tu comprobante. Hacelo en la app, en Tus casos: ahí está la fecha exacta. No decidimos nada antes.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "fecha": "string",
             "codigo": "string",

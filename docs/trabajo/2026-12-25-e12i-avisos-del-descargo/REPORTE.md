@@ -1,8 +1,8 @@
-> **AVANCE: 12 / 12 — 100 %.**
+> **AVANCE: 13 / 13 — 100 %.**
 
 # Reporte — La persona se entera de que tiene plazo para defenderse (E12 · 66-A)
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e12-autenticador-20261225-h9`, encima de `-h6` y unida a la `-h4` de E4 (4bc84f55b) · Peldaño: `TESTED`
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e12-autenticador-20261225-h9`, encima de `-h6` y unida a la `-h4` de E4 (16e743d5c) · Peldaño: `TESTED`
 - **No entra sola ni antes que la de E4.** Si su punta vuelve a cambiar, hay que unirla otra vez y repetir las pruebas
 
 ## Completado
@@ -17,6 +17,7 @@
 | H1.S2.M3 | `garantia` recibe la constancia con la fecha que leyó la persona, también con todo suprimido | la misma y `CU80AvisosDelExpedienteKafkaTest` | PASS |
 | H1.S2.M4 | La pantalla bloqueada no muestra monto ni habla de mora | `AvisoEnPantallaBloqueadaTest` | PASS |
 | H1.S2.M5 | Si `garantia` publica el hecho otra vez, la persona no recibe otro aviso y la constancia repite la fecha original | `AvisosDelExpedienteRepositorioTest` | PASS |
+| H1.S2.M6 | Si la fecha que leyó la persona ya venció y Riesgos pide avisar de nuevo, recibe otro aviso y el plazo corre desde ese | `AvisosDelExpedienteRepositorioTest` | PASS |
 | H2.S1.M1 | Un solo texto para todo aporte que no se pudo cobrar, sea cual sea el motivo | `AvisosDeMovimientosRepositorioTest` | PASS |
 | H3.S1.M1–M2 | Regresión, pactos, CU-80 y reporte | ver Evidencia | PASS |
 
@@ -31,8 +32,8 @@ ninguna
 ## Evidencia
 ```text
 servicio pruebas fallos errores salteadas
-notificaciones 476 0 0 0
-garantia 513 0 0 0   (con la rama de E4)
+notificaciones 477 0 0 0
+garantia 517 0 0 0   (con la rama de E4)
 comun-dominio:test BUILD SUCCESSFUL
 semilla 1 rc=0 65|203|222
 semilla 2 rc=0 65|203|222

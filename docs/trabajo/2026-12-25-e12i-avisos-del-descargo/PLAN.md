@@ -45,6 +45,7 @@
 | H1.S2.M3 | Constancia `notificaciones.aviso_guardado` | sale con correo y teléfono suprimidos | el mismo → verde | HECHO |
 | H1.S2.M4 | Pantalla bloqueada sin monto ni «mora» | texto neutro | `AvisoEnPantallaBloqueadaTest` → verde | HECHO |
 | H1.S2.M5 | Hecho publicado de nuevo por `garantia`: la constancia se repite con la fecha original | un aviso, dos constancias iguales | `AvisosDelExpedienteRepositorioTest.publicadoDeNuevo` → verde | HECHO |
+| H1.S2.M6 | Publicado de nuevo con la fecha leída ya vencida: la persona recibe otro aviso con su fecha (hallazgo de R5) | dos avisos, y la constancia es la del segundo | `AvisosDelExpedienteRepositorioTest.publicadoDeNuevoConLaFechaVencida` → verde | HECHO |
 
 ## H2 — Aporte que no se pudo cobrar, con un solo texto
 **CA:** el texto no depende del motivo. **DoD:** prueba del aviso. **Estado:** HECHO

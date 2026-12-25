@@ -33,6 +33,7 @@
  },
  "garantias": [
   "notificaciones publica el evento en la misma transaccion que guarda el aviso (outbox)",
+  "si garantia vuelve a publicar el hecho: con la fecha que leyo la persona todavia vigente se repite la constancia de ese aviso; ya vencida, la persona recibe un aviso nuevo y esta es su constancia",
   "puede llegar mas de una vez: la primera constancia de cada tipo fija la fecha y las demas no la mueven",
   "los dos servicios cuentan dias habiles desde guardadoEn con el mismo calendario (CalendarioDelCatalogo) y el plazo vence a las 23:59:59 de La Paz",
   "si las dos cuentas no coincidieran, vale la mas tardia para la persona"

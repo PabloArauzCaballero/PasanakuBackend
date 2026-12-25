@@ -32,16 +32,22 @@ public final class EvidenciasDelDescargo {
         throw new ErrorDeNegocio(CodigoError.de(25, 13), "Las evidencias del descargo no se pueden leer.");
     }
 
-    /** Lo que JSONB rechaza aunque sea JSON valido: el caracter nulo y los numeros desmedidos. */
+    /** Sin caracteres nulos ni «medio emoji» (un sustituto UTF-16 suelto). */
+    private static boolean escribible(String texto) {
+        return texto.codePoints()
+                .noneMatch(c -> c == 0 || (c >= Character.MIN_SURROGATE && c <= Character.MAX_SURROGATE));
+    }
+
+    /** Lo que JSONB rechaza aunque sea JSON valido: textos que no se pueden escribir y numeros desmedidos. */
     private static boolean guardable(JsonNode nodo) {
         if (nodo.isTextual()) {
-            return nodo.textValue().indexOf('\0') < 0;
+            return escribible(nodo.textValue());
         }
         if (nodo.isNumber()) {
             return Math.abs(nodo.decimalValue().scale()) <= ESCALA_MAXIMA;
         }
         for (var campo : nodo.properties()) {
-            if (campo.getKey().indexOf('\0') >= 0) {
+            if (!escribible(campo.getKey())) {
                 return false;
             }
         }

@@ -3,10 +3,12 @@ package bo.aportaya.garantia.web;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -20,7 +22,9 @@ import bo.aportaya.garantia.aplicacion.ConsultarExpediente.Evidencia;
 import bo.aportaya.garantia.aplicacion.ConsultarExpediente.Pendiente;
 import bo.aportaya.garantia.aplicacion.ConsultarExpediente.Vista;
 import bo.aportaya.garantia.aplicacion.ReclamosEnCurso;
+import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
@@ -52,6 +56,9 @@ class LecturaDeExpedienteWebTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @MockitoBean
+    private bo.aportaya.garantia.aplicacion.AvisarDeNuevo avisarDeNuevo;
 
     @MockitoBean
     private bo.aportaya.garantia.aplicacion.ConsultarMisExpedientes misExpedientes;
@@ -104,6 +111,36 @@ class LecturaDeExpedienteWebTest {
                 T.plusDays(5),
                 descargo,
                 evidencias);
+    }
+
+    private ResultActions avisar(RequestPostProcessor sesion) throws Exception {
+        var peticion = post("/incumplimientos/{id}/aviso", EXPEDIENTE);
+        return mvc.perform(sesion == null ? peticion : peticion.with(sesion));
+    }
+
+    @Test
+    @DisplayName("R-GAR-21 · avisar de nuevo: solo quien resuelve; ausente es 404 y sin aviso pendiente es 422")
+    void avisarDeNuevoWeb() throws Exception {
+        var riesgos = Sesiones.como("BACKOFFICE", "INCUMPLIMIENTO_RESOLVER");
+        when(avisarDeNuevo.aPedido(eq(EXPEDIENTE), any())).thenReturn(true);
+        avisar(riesgos)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.pedido").value(true));
+
+        when(avisarDeNuevo.aPedido(eq(EXPEDIENTE), any())).thenThrow(new ConsultarExpediente.ExpedienteNoEncontrado());
+        avisar(riesgos).andExpect(status().isNotFound());
+        reset(avisarDeNuevo);
+        when(avisarDeNuevo.aPedido(eq(EXPEDIENTE), any()))
+                .thenThrow(new ErrorDeNegocio(CodigoError.de(25, 14), "A ese expediente no le falta ningun aviso."));
+        avisar(riesgos)
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU25-14"));
+
+        reset(avisarDeNuevo);
+        avisar(Sesiones.como("PARTICIPANTE")).andExpect(status().isForbidden());
+        avisar(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR")).andExpect(status().isForbidden());
+        avisar(null).andExpect(status().isUnauthorized());
+        verifyNoInteractions(avisarDeNuevo);
     }
 
     @Test

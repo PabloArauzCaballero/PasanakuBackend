@@ -1,6 +1,7 @@
 package bo.aportaya.garantia;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.garantia.aplicacion.AvisarDeNuevo;
 import bo.aportaya.garantia.aplicacion.ConsultarExpediente;
@@ -12,6 +13,7 @@ import bo.aportaya.garantia.infraestructura.ExpedientesSinConstancia;
 import bo.aportaya.garantia.infraestructura.LecturaDeExpedientes;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
@@ -26,23 +28,27 @@ class CU25AvisarDeNuevoTest extends BaseDeExpediente {
     private static final Duration UN_RATO = Duration.ofHours(7);
 
     private AvisarDeNuevo.Vuelta vuelta(Duration despues) {
+        return tarea(despues)
+                .correr(ContextoSesion.deSistema(
+                        UUID.randomUUID(), new Traza(UUID.randomUUID().toString())));
+    }
+
+    private AvisarDeNuevo tarea(Duration despues) {
         RelojAjustable reloj = new RelojAjustable();
         reloj.desplazar(despues);
         return new AvisarDeNuevo(
-                        new Datos(dsl),
-                        transaccion,
-                        new ExpedientesSinConstancia(),
-                        new ExpedienteRepositorio(),
-                        new ApelacionRepositorio(),
-                        firmeza,
-                        new Outbox("garantia"),
-                        reloj,
-                        5,
-                        5,
-                        Duration.ofHours(6),
-                        1)
-                .correr(ContextoSesion.deSistema(
-                        UUID.randomUUID(), new Traza(UUID.randomUUID().toString())));
+                new Datos(dsl),
+                transaccion,
+                new ExpedientesSinConstancia(),
+                new ExpedienteRepositorio(),
+                new ApelacionRepositorio(),
+                firmeza,
+                new Outbox("garantia"),
+                reloj,
+                5,
+                5,
+                Duration.ofHours(6),
+                1);
     }
 
     private int publicados(Caso c, String tipo) {
@@ -136,5 +142,35 @@ class CU25AvisarDeNuevoTest extends BaseDeExpediente {
                 .isEqualTo(1);
         var ajena = transaccion.execute(t -> lectura.sinAviso(1, 100, c.suyo(), "203.0.113.9"));
         assertThat(ajena.items()).allMatch(x -> x.expedienteId().equals(c.expedienteId()));
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un expediente vencido sin constancia de su aviso · Cuando una persona de Riesgos pide avisar de nuevo dos veces el mismo dia · Entonces se publica una sola vez, queda quien lo pidio y el plazo corre entero desde la constancia nueva")
+    void aPedido() {
+        Caso c = sinAviso();
+        Duration despues = Duration.ofDays(9);
+        var riesgos = ComoElServicio.operador(c.gestor());
+
+        assertThatThrownBy(() -> tarea(despues).aPedido(c.expedienteId(), c.suyo()))
+                .as("la persona no se fija un plazo nuevo")
+                .isInstanceOf(ErrorDeNegocio.class);
+        assertThat(tarea(despues).aPedido(c.expedienteId(), riesgos)).isTrue();
+        assertThat(tarea(despues).aPedido(c.expedienteId(), riesgos)).isFalse();
+
+        assertThat(publicados(c, "garantia.incumplimiento_declarado")).isEqualTo(2);
+        assertThat(contar(
+                        """
+                        SELECT count(*)::int FROM garantia.historial_estado_incumplimiento
+                         WHERE registro_id = ? AND ejecutado_por = ? AND motivo LIKE 'Se pidio avisar de nuevo%'
+                        """,
+                        c.expedienteId(), c.gestor().usuarioId()))
+                .isEqualTo(1);
+        registrarA(despues, aviso(c, Tipo.DESCARGO_HABILITADO, ahora().plus(despues)));
+        assertThat(situacion(c, despues.plusDays(4))).isEqualTo(Situacion.EN_PLAZO_DE_DESCARGO);
+        assertThatThrownBy(() -> tarea(despues.plusDays(1)).aPedido(c.expedienteId(), riesgos))
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU25-14"));
     }
 }

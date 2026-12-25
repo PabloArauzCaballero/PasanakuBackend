@@ -106,14 +106,14 @@ public class NotificacionRepositorio {
                         .startsWith(prefijo)));
     }
 
-    /** Cuando quedo en la bandeja de esa persona el primer aviso de ese hecho; vacio si no quedo ninguno. */
+    /** Cuando quedo en la bandeja de esa persona el ultimo aviso de ese hecho; vacio si no quedo ninguno. */
     public Optional<OffsetDateTime> guardadoEn(DSLContext dsl, UUID usuarioId, String prefijo) {
         return dsl.fetchOptional(
                         """
                         SELECT n.creada_en FROM notificaciones.bandeja_entrada b
                           JOIN notificaciones.notificacion n ON n.id = b.notificacion_id
                          WHERE b.usuario_id = ? AND starts_with(n.clave_deduplicacion, ?)
-                         ORDER BY n.creada_en LIMIT 1
+                         ORDER BY n.creada_en DESC LIMIT 1
                         """,
                         usuarioId,
                         prefijo)

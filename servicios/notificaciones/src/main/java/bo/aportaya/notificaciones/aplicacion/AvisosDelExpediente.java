@@ -79,12 +79,17 @@ public class AvisosDelExpediente {
             String hecho = AvisoPorTodosSusCanales.claveDelHecho(n.aviso(), n.expedienteId(), n.usuarioId());
             var yaGuardado = notificaciones.guardadoEn(dsl, n.usuarioId(), hecho);
             if (yaGuardado.isPresent()) {
-                // garantia lo vuelve a publicar cuando no le consta el aviso: no se le repite a la persona, se le
-                // repite la
-                // constancia a garantia, con la fecha en que de verdad se guardo.
+                // garantia lo vuelve a publicar cuando no le consta el aviso. Si la fecha que la persona leyo sigue
+                // vigente, no
+                // se le repite: se le repite la constancia a garantia, con la fecha en que de verdad se guardo.
                 Instant original = yaGuardado.get().toInstant();
-                outbox.emitir(dsl, constancia(n, original, limite(n, original), ctx));
-                return Resultado.YA_AVISADO;
+                Instant leida = limite(n, original);
+                if (leida == null || !leida.isBefore(guardadoEn)) {
+                    outbox.emitir(dsl, constancia(n, original, leida, ctx));
+                    return Resultado.YA_AVISADO;
+                }
+                // Ya paso y garantia va a contar un plazo nuevo: sin otro aviso correria sin que la persona lo supiera.
+                hecho += guardadoEn.getEpochSecond() + ":";
             }
             Instant limite = limite(n, guardadoEn);
             Map<String, String> variables = new HashMap<>(n.variables());
@@ -92,7 +97,7 @@ public class AvisosDelExpediente {
             if (limite != null) {
                 variables.put("fecha_limite", VariablesDelAviso.fechaYHora(limite));
             }
-            canales.despachar(dsl, n.expedienteId(), new Aviso(n.aviso(), n.usuarioId(), variables), false, ctx);
+            canales.despachar(dsl, hecho, new Aviso(n.aviso(), n.usuarioId(), variables), false, ctx);
             if (!notificaciones.hayBandejaDelHecho(dsl, n.usuarioId(), hecho)) {
                 throw new IllegalStateException("El aviso del expediente " + n.expedienteId() + " no quedo guardado");
             }

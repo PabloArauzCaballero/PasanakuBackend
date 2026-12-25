@@ -29,6 +29,7 @@
 #   AP-CU25-11  OBLIGACION_AJENA      · declarar: la obligacion no existe o no es de ese participante en ese grupo (422)
 #   AP-CU25-12  DUENO_SIN_RESPUESTA   · declarar: aportes no contesto el saldo de la obligacion (503, reintentable)
 #   AP-CU25-13  EVIDENCIA_ILEGIBLE    · descargo: evidenciasJson no es un arreglo JSON (422)
+#   AP-CU25-14  AVISO_NO_PENDIENTE    · avisar de nuevo: a ese expediente no le falta ningun aviso (422)
 #
 # CU-26 · Ejecutar el aval y subrogar la deuda
 #   AP-CU26-01  AVAL_NO_VIGENTE       · sin aval vigente no hay a quien ejecutarle
@@ -356,6 +357,30 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaDescargo' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /incumplimientos/{expedienteId}/aviso:
+    post:
+      operationId: avisarDeNuevo
+      summary: Volver a avisarle a la persona que tiene un expediente
+      description: >-
+        Para los de `/incumplimientos/sin-aviso`. Publica el hecho otra vez; cuando consta que el aviso se guardo empieza a
+        correr un plazo entero (R-GAR-21). Una vez por dia y expediente: repetirlo no publica nada (`pedido: false`). Queda
+        en el historial quien lo pidio. Exige `INCUMPLIMIENTO_RESOLVER`; el imputado no puede (AP-CU25-05).
+      parameters:
+        - name: expedienteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: El aviso se pidio, o ya se habia pedido hoy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaAviso' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso INCUMPLIMIENTO_RESOLVER }
+        '404': { description: El expediente no existe (AP-CU25-02) }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /incumplimientos/{expedienteId}/descargo/resolucion:
@@ -912,6 +937,13 @@ components:
         pagina: { type: integer }
         limite: { type: integer }
         total:  { type: integer, format: int64 }
+    SalidaAviso:
+      type: object
+      additionalProperties: false
+      required: [expedienteId, pedido]
+      properties:
+        expedienteId: { type: string, format: uuid }
+        pedido:       { type: boolean, description: 'false: hoy ya se habia pedido.' }
     ExpedienteSinAviso:
       type: object
       additionalProperties: false
