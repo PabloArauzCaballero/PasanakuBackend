@@ -89,6 +89,32 @@ class CU100RechazosTest extends BaseDeErp {
     }
 
     @Test
+    @DisplayName("rechaza por R-CTB-13")
+    void rechazaRCTB13() {
+        // Un ejercicio al que le falta enero, con un asiento de enero: cerrar febrero lo dejaria fuera de todo balance.
+        UUID incompleto = UUID.randomUUID();
+        UUID febrero = UUID.randomUUID();
+        int otroAnio = anio + 5000;
+        dsl.execute(
+                "INSERT INTO erp.ejercicio_fiscal (id, anio, fecha_inicio, fecha_fin, estado) VALUES (?, ?, make_date(?, 1, 1), make_date(?, 12, 31), 'ABIERTO')",
+                incompleto,
+                otroAnio,
+                otroAnio,
+                otroAnio);
+        dsl.execute(
+                "INSERT INTO erp.periodo_contable (id, ejercicio_fiscal_id, mes, fecha_inicio, fecha_fin, estado) VALUES (?, ?, 2, make_date(?, 2, 1), make_date(?, 2, 28), 'ABIERTO')",
+                febrero,
+                incompleto,
+                otroAnio,
+                otroAnio);
+        dsl.execute(
+                "INSERT INTO nucleo_financiero.asiento_contable (fecha, glosa, origen_tipo, origen_id, estado) VALUES (make_date(?, 1, 10), 'De enero', 'AJUSTE', gen_random_uuid(), 'BORRADOR')",
+                otroAnio);
+        assertThat(rechazaLaBase("UPDATE erp.periodo_contable SET estado = 'CERRADO' WHERE id = ?", febrero))
+                .contains("R-CTB-13");
+    }
+
+    @Test
     @DisplayName("rechaza por R-CTB-01")
     void rechazaRCTB01() {
         // Un periodo por ejercicio y mes, y nada se asienta en uno cerrado.

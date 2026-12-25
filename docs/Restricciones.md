@@ -4133,7 +4133,7 @@ ALTER TABLE ejecucion_tarea
 
 | Código | Regla | Obliga | Se verifica en |
 | --- | --- | --- | --- |
-| R-CTB-01 | Un período contable por ejercicio y mes; no se asienta en uno cerrado | Ley 393 · Código de Comercio | [[CU-100 Abrir y cerrar el período contable]] |
+| R-CTB-01 | Un período contable por ejercicio y mes; no se asienta en uno cerrado, y el asiento sin período recibe el abierto que le toca por su fecha | Ley 393 · Código de Comercio | [[CU-100 Abrir y cerrar el período contable]] |
 | R-CTB-02 | Solo las cuentas de movimiento reciben asientos; una sumarizadora no | NIIF · plan de cuentas | [[CU-106 Generar el estado financiero del período]] |
 | R-CTB-03 | Un presupuesto por centro de costo y ejercicio | Control interno | [[CU-101 Presupuestar por centro de costo]] |
 | R-CTB-04 | Una factura por proveedor y número; el saldo nunca queda negativo | Código de Comercio | [[CU-103 Registrar y pagar una factura de proveedor]] |
@@ -4144,6 +4144,7 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-09 | El saldo de una cuenta contable se deriva del libro, no lo escribe la aplicación | NIIF · partida doble | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-CTB-10 | Un movimiento contable es de la misma moneda que su cuenta, y la cuenta no cambia de moneda con movimientos | NIIF · partida doble | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-CTB-11 | Un pago a proveedor por factura y clave de idempotencia: reintentar el mismo pago no lo duplica | Control interno · idempotencia de dinero (regla 91.1.4) | [[CU-103 Registrar y pagar una factura de proveedor]] |
+| R-CTB-13 | Todo asiento pertenece a un período; el que nació sin él se ubica por su fecha, y no se cierra un mes con asientos sin ubicar | NIIF · integridad del cierre | [[CU-100 Abrir y cerrar el período contable]] |
 
 ```sql
 -- R-CTB-01 · un período por ejercicio y mes, y nada se asienta en uno cerrado
@@ -4164,13 +4165,34 @@ ALTER TABLE cierre_periodo_contable
 CREATE OR REPLACE FUNCTION fn_ctb_periodo_abierto() RETURNS trigger AS $$
 DECLARE
   v_estado TEXT;
+  v_dia DATE := (NEW.fecha AT TIME ZONE 'America/La_Paz')::date;
 BEGIN
+  IF NEW.periodo_contable_id IS NULL
+     AND EXISTS (SELECT 1 FROM periodo_contable WHERE v_dia BETWEEN fecha_inicio AND fecha_fin) THEN
+    -- El asiento automático no conoce el período (es del ERP): lo pone la base por su fecha de Bolivia. Sin esto
+    -- nacía sin período, entraba en un mes cerrado y ningún cierre ni balance lo sumaba. Si el de su fecha ya
+    -- cerró, va al primero abierto que le sigue: lo sellado no cambia y la operación de la persona no se frena.
+    -- Sin ninguno abierto queda sin período, que nunca es uno cerrado, y lo informa el control contable.
+    -- FOR SHARE: el cierre espera a los asientos en curso. Si el período elegido se cierra mientras este
+    -- asiento espera, la fila deja de cumplir y se elige de nuevo.
+    LOOP
+      SELECT p.id INTO NEW.periodo_contable_id
+        FROM periodo_contable p
+       WHERE p.estado = 'ABIERTO' AND p.fecha_fin >= v_dia
+       ORDER BY p.fecha_inicio, p.id
+       LIMIT 1
+         FOR SHARE OF p;
+      EXIT WHEN FOUND OR NOT EXISTS (
+        SELECT 1 FROM periodo_contable p WHERE p.estado = 'ABIERTO' AND p.fecha_fin >= v_dia);
+    END LOOP;
+    RETURN NEW;
+  END IF;
   IF NEW.periodo_contable_id IS NULL THEN
-    -- Asientos anteriores a M13 no llevan período: se aceptan sin validar.
+    -- Ningún período contiene esa fecha: Contabilidad todavía no lo abrió.
     RETURN NEW;
   END IF;
   SELECT estado INTO v_estado
-    FROM periodo_contable WHERE id = NEW.periodo_contable_id;
+    FROM periodo_contable WHERE id = NEW.periodo_contable_id FOR SHARE;
   IF v_estado IS NULL THEN
     RAISE EXCEPTION 'R-CTB-01: el período contable % no existe',
                     NEW.periodo_contable_id;
@@ -4185,6 +4207,46 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_asiento_periodo_abierto
   BEFORE INSERT ON asiento_contable
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_periodo_abierto();
+
+-- R-CTB-13 · ningún asiento queda fuera de los períodos sin que se note
+--
+-- El libro es append-only: a los asientos escritos sin período no se les puede poner uno. Se ubican al leer, por su
+-- fecha, con la misma regla del alta: el período de ese día o, si ya había cerrado cuando el asiento entró, el
+-- siguiente. Se compara con el instante del cierre, que no cambia, así que la respuesta es siempre la misma.
+CREATE OR REPLACE FUNCTION fn_ctb_periodo_de(p_fecha TIMESTAMPTZ) RETURNS UUID AS $$
+  SELECT p.id FROM periodo_contable p
+   WHERE p.fecha_fin >= (p_fecha AT TIME ZONE 'America/La_Paz')::date
+     AND EXISTS (SELECT 1 FROM periodo_contable d
+                  WHERE (p_fecha AT TIME ZONE 'America/La_Paz')::date BETWEEN d.fecha_inicio AND d.fecha_fin)
+     AND NOT EXISTS (SELECT 1 FROM cierre_periodo_contable c
+                      WHERE c.periodo_contable_id = p.id AND c.cerrado_en <= p_fecha)
+   ORDER BY p.fecha_inicio, p.id LIMIT 1
+$$ LANGUAGE sql STABLE;
+
+CREATE INDEX ix_asiento_contable_sin_periodo
+  ON asiento_contable (fecha) WHERE periodo_contable_id IS NULL;
+
+-- Un mes no se cierra si en su ejercicio, hasta ese mes, queda un asiento que ningún período contiene.
+CREATE OR REPLACE FUNCTION fn_ctb_cierre_sin_huecos() RETURNS trigger AS $$
+DECLARE v_sueltos BIGINT;
+BEGIN
+  SELECT count(*) INTO v_sueltos
+    FROM asiento_contable a, ejercicio_fiscal e
+   WHERE e.id = NEW.ejercicio_fiscal_id AND a.periodo_contable_id IS NULL
+     AND a.fecha >= (e.fecha_inicio::timestamp AT TIME ZONE 'America/La_Paz')
+     AND a.fecha < ((NEW.fecha_fin + 1)::timestamp AT TIME ZONE 'America/La_Paz')
+     AND fn_ctb_periodo_de(a.fecha) IS NULL;
+  IF v_sueltos > 0 THEN
+    RAISE EXCEPTION 'R-CTB-13: % asiento(s) hasta el % no pertenecen a ningún período; ábralo antes de cerrar',
+                    v_sueltos, NEW.fecha_fin;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_periodo_cierre_sin_huecos
+  BEFORE UPDATE OF estado ON periodo_contable
+  FOR EACH ROW WHEN (NEW.estado = 'CERRADO' AND OLD.estado <> 'CERRADO')
+  EXECUTE FUNCTION fn_ctb_cierre_sin_huecos();
 
 -- R-CTB-02 · una cuenta sumarizadora es un total, no un destino de asiento
 CREATE OR REPLACE FUNCTION fn_ctb_cuenta_de_movimiento() RETURNS trigger AS $$

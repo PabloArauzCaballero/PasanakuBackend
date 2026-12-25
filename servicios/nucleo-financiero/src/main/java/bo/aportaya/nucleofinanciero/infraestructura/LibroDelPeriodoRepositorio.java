@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
@@ -21,6 +22,17 @@ public class LibroDelPeriodoRepositorio {
 
     private static final String ESQUEMA = "nucleo_financiero";
 
+    /**
+     * Los asientos del periodo, y los que nacieron sin el (anteriores al 2026-12-25, o escritos antes de que Contabilidad lo
+     * abriera), ubicados por su fecha (R-CTB-13). Sin esto el cierre y el balance no los sumaban.
+     */
+    private static Condition delPeriodo(UUID periodoId) {
+        return DSL.condition(
+                "(a.periodo_contable_id = ? OR (a.periodo_contable_id IS NULL AND aportes.fn_ctb_periodo_de(a.fecha) = ?))",
+                periodoId,
+                periodoId);
+    }
+
     /** Debe y haber del periodo, uno por moneda. Vacio si el periodo no tiene asientos. */
     public List<Total> totales(DSLContext dsl, UUID periodoId) {
         var a = DSL.table(DSL.name(ESQUEMA, "asiento_contable")).as("a");
@@ -32,7 +44,7 @@ public class LibroDelPeriodoRepositorio {
                 .from(m)
                 .join(a)
                 .on(DSL.field("a.id", UUID.class).eq(DSL.field("m.asiento_id", UUID.class)))
-                .where(DSL.field("a.periodo_contable_id", UUID.class).eq(periodoId))
+                .where(delPeriodo(periodoId))
                 .groupBy(DSL.field("m.moneda"))
                 .orderBy(DSL.field("m.moneda"))
                 .fetch(f -> new Total(
@@ -63,7 +75,7 @@ public class LibroDelPeriodoRepositorio {
                 .on(DSL.field("a.id", UUID.class).eq(DSL.field("m.asiento_id", UUID.class)))
                 .join(c)
                 .on(DSL.field("c.id", UUID.class).eq(DSL.field("m.cuenta_id", UUID.class)))
-                .where(DSL.field("a.periodo_contable_id", UUID.class).eq(periodoId))
+                .where(delPeriodo(periodoId))
                 .groupBy(DSL.field("c.codigo"), DSL.field("c.tipo"), DSL.field("c.naturaleza"), DSL.field("m.moneda"))
                 .orderBy(DSL.field("c.codigo"), DSL.field("m.moneda"))
                 .fetch(f -> new Saldo(
