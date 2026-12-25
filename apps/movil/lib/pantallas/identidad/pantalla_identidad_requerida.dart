@@ -1,17 +1,17 @@
 import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
-import 'package:aportaya_diseno/atomos/boton.dart';
-import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
-import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../navegacion/acceso_a_rutas.dart';
 import '../../proveedores/renovar_acceso.dart';
-import 'boton_consultar_estado.dart';
+import '../../proveedores/sesion.dart';
+import 'contenido_de_identidad_requerida.dart';
+import 'dominio/kyc_del_titular.dart';
 import 'dominio/verificacion_diferida.dart';
+import 'lo_que_falta.dart';
 import 'textos_de_verificacion.dart';
 
 /// Se interpone cuando una cuenta sin la identidad verificada intenta mover dinero o
@@ -30,6 +30,22 @@ class PantallaIdentidadRequerida extends ConsumerWidget {
     }
   }
 
+  /// Lo que le falta a la persona. En revisión se mira el expediente: si ya mandó todo no falta
+  /// nada suyo, y si no se pudo leer tampoco se inventa.
+  List<String> _faltan(WidgetRef ref, EstadoDeCuenta cuenta) {
+    if (cuenta == EstadoDeCuenta.sinVerificar) {
+      return TextosDeVerificacion.pasosDeVerificacion;
+    }
+    final usuarioId = ref.read(sesionProvider).usuarioIdActual;
+    if (cuenta != EstadoDeCuenta.enRevision || usuarioId == null) {
+      return const [];
+    }
+    final expediente = ref.watch(kycDelTitularProvider(usuarioId)).value;
+    return expediente == null || !kycAdmiteCorreccion(expediente)
+        ? const []
+        : pendientesDeKyc(expediente);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final estado = ref.watch(estadoDeCuentaProvider);
@@ -45,8 +61,12 @@ class PantallaIdentidadRequerida extends ConsumerWidget {
               valor: estado,
               mensajeVacio: '',
               reintentar: () => ref.invalidate(estadoDeCuentaProvider),
-              exito: (cuenta) => _Contenido(
+              exito: (cuenta) => ContenidoDeIdentidadRequerida(
                 cuenta: cuenta,
+                operacion: operacionPedida(volver),
+                faltan: _faltan(ref, cuenta),
+                onCompletar: () =>
+                    context.pushReplacement('/identidad/perfil/verificacion'),
                 onCerrar: () => _cerrar(context),
                 onVerificar: () =>
                     context.pushReplacement(rutaDeVerificarIdentidad),
@@ -69,106 +89,6 @@ class PantallaIdentidadRequerida extends ConsumerWidget {
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Contenido extends StatelessWidget {
-  const _Contenido({
-    required this.cuenta,
-    required this.onCerrar,
-    required this.onVerificar,
-    required this.onVerEstado,
-    required this.onActivar,
-    required this.onContinuar,
-  });
-  final EstadoDeCuenta cuenta;
-  final VoidCallback onCerrar;
-  final VoidCallback onVerificar;
-  final VoidCallback onVerEstado;
-  final VoidCallback onActivar;
-  final VoidCallback onContinuar;
-
-  @override
-  Widget build(BuildContext context) {
-    final (icono, titulo, detalle, accion, alTocar) = switch (cuenta) {
-      EstadoDeCuenta.sinVerificar => (
-        IconosDeMarca.identidadVerificada,
-        TextosDeVerificacion.requeridaTitulo,
-        TextosDeVerificacion.requeridaDetalle,
-        TextosDeVerificacion.requeridaVerificar,
-        onVerificar,
-      ),
-      EstadoDeCuenta.enRevision => (
-        IconosDeMarca.enEspera,
-        TextosDeVerificacion.cuentaEnVerificacionTitulo,
-        TextosDeVerificacion.requeridaEnRevisionDetalle,
-        TextosDeVerificacion.requeridaVerEstado,
-        onVerEstado,
-      ),
-      EstadoDeCuenta.verificada => (
-        IconosDeMarca.listo,
-        TextosDeVerificacion.requeridaVerificadaTitulo,
-        TextosDeVerificacion.requeridaVerificadaDetalle,
-        TextosDeVerificacion.activarCuenta,
-        onActivar,
-      ),
-      EstadoDeCuenta.otro => (
-        IconosDeMarca.estadoInfo,
-        TextosDeVerificacion.requeridaTitulo,
-        TextosDeVerificacion.requeridaNoDisponible,
-        null,
-        null,
-      ),
-    };
-    final t = Tokens.of(context);
-    final columna = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Icon(icono, size: Espacio.s7, color: t.brand),
-        const SizedBox(height: Espacio.s4),
-        Semantics(
-          header: true,
-          child: Text(titulo, style: Tipo.titulo2.copyWith(color: t.text)),
-        ),
-        const SizedBox(height: Espacio.s2),
-        Text(detalle, style: Tipo.cuerpo.copyWith(color: t.text2)),
-        const Spacer(),
-        // En revisión, lo útil es preguntar si ya la aprobaron, ahí mismo: si la
-        // aprobaron, la cuenta se activa y se sigue con la operación (2026-10-19).
-        if (cuenta == EstadoDeCuenta.enRevision) ...[
-          BotonConsultarEstado(expandido: true, alActivar: onContinuar),
-          const SizedBox(height: Espacio.s2),
-        ] else if (accion != null && alTocar != null) ...[
-          Boton(
-            key: const ValueKey('identidad-requerida-accion'),
-            texto: accion,
-            variante: BotonVariante.primario,
-            expandido: true,
-            onPressed: alTocar,
-          ),
-          const SizedBox(height: Espacio.s2),
-        ],
-        Boton(
-          texto: cuenta == EstadoDeCuenta.sinVerificar
-              ? TextosDeVerificacion.requeridaAhoraNo
-              : TextosDeVerificacion.volver,
-          variante: BotonVariante.fantasma,
-          expandido: true,
-          onPressed: onCerrar,
-        ),
-      ],
-    );
-
-    // Con letra grande el contenido no entra en el alto: se desplaza (y la cabecera
-    // grande se compacta), y con letra normal el botón sigue abajo gracias al Spacer.
-    return LayoutBuilder(
-      builder: (context, caja) => SingleChildScrollView(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: caja.maxHeight),
-          child: IntrinsicHeight(child: columna),
         ),
       ),
     );
