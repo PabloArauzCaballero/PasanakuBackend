@@ -65,6 +65,7 @@ public class CU149RetirarSaldoDelSocio {
     private final CuentaDelNegocioRepositorio cuentasDelNegocio;
     private final BilleteraDeSocioRepositorio libro;
     private final SolicitudDeRetiro solicitud;
+    private final RetiroDeSocioYaPedido yaPedido;
     private final Dinero comision;
 
     @SuppressWarnings("checkstyle:ParameterNumber")
@@ -96,6 +97,7 @@ public class CU149RetirarSaldoDelSocio {
         this.cuentas = cuentas;
         this.cuentasDelNegocio = cuentasDelNegocio;
         this.libro = libro;
+        this.yaPedido = new RetiroDeSocioYaPedido(datos, cuentas, cuentasDelNegocio, libro, ordenes);
         // Las mismas metricas de negocio que el retiro de la persona (mismo nombre: el registro devuelve el mismo
         // contador), para que el tablero de retiros cuente tambien los del socio.
         this.solicitud = new SolicitudDeRetiro(
@@ -114,8 +116,14 @@ public class CU149RetirarSaldoDelSocio {
     }
 
     public Solicitado solicitar(UUID socioId, Dinero monto, String evidenciaMfa, String clave, ContextoSesion ctx) {
-        bandera.exigir();
         exigirPositivo(monto);
+        var hecho = escritura.execute(t -> yaPedido.buscar(socioId, monto, clave, ctx));
+        if (hecho.isPresent()) {
+            acceso.exigir(socioId, ctx, VEN_LOS_RETIROS, CodigoError.de(149, 2));
+            hecho.get().exigirMismoImporte(monto);
+            return lectura.execute(t -> comoSePidio(hecho.get(), ctx));
+        }
+        bandera.exigir();
         acceso.exigir(socioId, ctx, CU149CuentaDelNegocioDeSocio.SOLO_ADMIN, CodigoError.de(149, 2));
         boolean conEvidencia = evidenciaMfa != null && !evidenciaMfa.isBlank();
         // Lo que se confirma lo arma el servidor con lo que va a ejecutar, no el portal.
@@ -124,6 +132,14 @@ public class CU149RetirarSaldoDelSocio {
         Optional<Evidencia> valida = confirmacion.validar(retiro, evidenciaMfa, ctx);
         var freno = frenos.preguntar(socioId);
         return escritura.execute(t -> solicitarEnTransaccion(socioId, retiro, valida, freno, conEvidencia, ctx));
+    }
+
+    private Solicitado comoSePidio(RetiroDeSocioYaPedido.Hecho hecho, ContextoSesion ctx) {
+        return new Solicitado(
+                hecho.salida(),
+                hecho.monto(),
+                hecho.destino(),
+                instanteDe(hecho.cuenta(), hecho.salida().ordenRetiroId(), ctx));
     }
 
     private Preparado preparar(UUID socioId, Dinero monto, ContextoSesion ctx) {

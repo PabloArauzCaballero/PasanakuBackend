@@ -16,7 +16,8 @@
 2. Un aviso solo hace consultar. Así repetido o fuera de orden no cambia nada.
 3. Dos contratos de prueba en `comun-pruebas`: `ContratoDelBancoPagador` para cada adaptador y `ContratoDeQuienPagaPorBanco` para quien manda la plata. Este mira la base por otra conexión en el momento en que el banco recibe el pedido.
 4. Hablarle al banco dentro de una transacción es un error que corta (`IllegalStateException`).
-5. Se borra el camino viejo con su puerto, sus dobles y su trabajo.
+5. La clave se busca antes de mirar la bandera, la cuenta y el código: contestar «no se puede» sobre un retiro que salió haría pedirlo otra vez.
+6. Se borra el camino viejo con su puerto, sus dobles y su trabajo.
 
 ## Alcance
 - IN: retiros de personas y de negocios. OUT: entregas (E4), el adaptador de un banco real (no hay ninguno contratado).
@@ -33,4 +34,5 @@
 | H1.S1.M2 | Los dos adaptadores que hay | El doble en memoria y el del proceso simulado pasan el contrato | `*Contrato*` en `nucleo-financiero` | TODO |
 | H1.S1.M3 | Quien manda la plata | Persona y negocio pasan el contrato, con la base real | `*ContratoConElBanco*` | TODO |
 | H1.S1.M4 | Sin el camino viejo | No queda `instruirPago` | `grep -rn instruirPago servicios` | TODO |
+| H1.S1.M6 | Un negocio repite un retiro con la misma clave (condición 181) | Sale el mismo aunque cambie la cuenta, el rol o la bandera; quien no puede ver los retiros no lo ve | `*CU149RetiroRepetido*` | TODO |
 | H1.S1.M5 | Regresión | 0 fallas | `nucleo-financiero`, `plataforma`, `testBarrido` | TODO |
