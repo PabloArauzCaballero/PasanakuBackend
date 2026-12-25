@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.notificaciones.aplicacion.AvisoDeAlarmas;
 import bo.aportaya.notificaciones.aplicacion.AvisoDeAlarmas.Alarma;
 import bo.aportaya.notificaciones.aplicacion.AvisoDeAlarmas.Aviso;
+import bo.aportaya.notificaciones.dominio.ParticionDeEnvio;
 import bo.aportaya.notificaciones.dominio.PrioridadDelCorreo;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -118,6 +119,9 @@ class CU80AvisoDeAlarmasTest extends BaseDeNotificaciones {
             assertThat(PrioridadDelCorreo.de(
                             fila.get(0, String.class), fila.get(1, String.class), fila.get(2, Boolean.class)))
                     .isEqualTo(PrioridadDelCorreo.ALARMA);
+            assertThat(ParticionDeEnvio.para(fila.get(1, String.class)))
+                    .as("no espera detras de lo comercial")
+                    .isEqualTo("TRANSACCIONAL");
         });
     }
 

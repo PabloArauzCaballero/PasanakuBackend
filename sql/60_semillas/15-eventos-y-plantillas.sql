@@ -9,7 +9,7 @@ INSERT INTO evento_notificable (tipo, descripcion, categoria, es_obligatorio, pr
   ('TELEFONO_CAMBIADO', 'El teléfono de la cuenta fue modificado — se avisa al número anterior', 'SEGURIDAD', TRUE, 'CRITICA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
   ('DISPOSITIVO_AUTORIZADO', 'Se autorizó un dispositivo nuevo para operar', 'SEGURIDAD', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
   ('CUENTA_BLOQUEADA', 'La cuenta quedó bloqueada por intentos fallidos o por decisión de riesgo', 'SEGURIDAD', TRUE, 'CRITICA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
-  ('ALARMA_CRITICA_DEL_SISTEMA', 'Una alarma crítica de la plataforma empezó, sigue o se resolvió: se avisa a los superusuarios de sistemas', 'SOPORTE', TRUE, 'ALTA', TRUE, FALSE, 0, 'CORREO', 'CORREO', TRUE),
+  ('ALARMA_CRITICA_DEL_SISTEMA', 'Una alarma crítica de la plataforma empezó, sigue o se resolvió: se avisa a los superusuarios de sistemas', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'CORREO', 'CORREO', TRUE),
   ('ACCESO_DE_OPERADOR_CAMBIADO', 'Cambió el acceso de un operador del backoffice (rol, estado, clave o factor): se avisa al afectado y a cumplimiento', 'SEGURIDAD', TRUE, 'ALTA', TRUE, FALSE, 0, 'CORREO', 'CORREO', TRUE),
   ('ALTA_CON_TUS_DATOS_INTENTADA', 'Alguien intentó abrir una cuenta con un dato tuyo (teléfono, correo o documento): se avisa al dueño por su canal verificado', 'SEGURIDAD', TRUE, 'ALTA', TRUE, FALSE, 0, 'CORREO', 'CORREO', TRUE),
   ('RETIRO_SOLICITADO', 'Se pidió un retiro desde la billetera', 'SEGURIDAD', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),

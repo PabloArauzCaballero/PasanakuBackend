@@ -100,13 +100,13 @@ class CU83TopeDeCorreoTest extends BaseDeCorreoPorGmail {
     }
 
     private UUID alarma(UUID proveedor) {
-        UUID envio = envioDeCategoria("SOPORTE", proveedor);
+        UUID envio = envioDeCategoria("TRANSACCIONAL", proveedor);
         dslFixtura.execute(
                 """
                 INSERT INTO notificaciones.evento_notificable
                     (id, tipo, descripcion, categoria, es_obligatorio, prioridad, es_transaccional, permite_agrupacion,
                      ventana_deduplicacion_min, canales_permitidos, cadena_respaldo, activo)
-                VALUES (gen_random_uuid(), 'ALARMA_CRITICA_DEL_SISTEMA', 'x', 'SOPORTE', true, 'ALTA', true, false, 60,
+                VALUES (gen_random_uuid(), 'ALARMA_CRITICA_DEL_SISTEMA', 'x', 'TRANSACCIONAL', true, 'ALTA', true, false, 60,
                         'CORREO', 'CORREO', true)
                 ON CONFLICT (tipo) DO NOTHING
                 """);

@@ -25,7 +25,7 @@
 | H1.S1.M6 | Observaciones de R4: la prueba la dice el pedido; más de 50 personas; clave con otras alarmas; día en UTC | Ningún número escrito en el código decide que es prueba | `CU08AvisoASuperusuariosTest`, `CU80AvisoDeAlarmasTest` | HECHO |
 | H1.S1.M7 | Aviso cuando las alarmas dejan de revisarse (evento de E6) | Un correo por evento, sin cuenta de servicio | `ConsumidorDeAlarmasSinRevisarTest`; falta el productor, que está en la rama de E6 | HECHO |
 | H1.S1.M8 | La matriz de roles del backoffice conoce la cuenta de alarmas, sin ninguna sección | El rol nuevo no abre pantallas | `yarn turbo run test:front --filter=@aportaya/backoffice` | HECHO |
-| H1.S1.M3 | Recorrido con los servicios levantados | Pedido por HTTP, evento por Kafka y notificación en la base, una sola vez | pedido real, `evidencia/recorrido.txt` | TODO |
+| H1.S1.M3 | Recorrido con los servicios levantados | Pedido por HTTP, evento por Kafka y notificación en la base, una sola vez | pedido real, `evidencia/recorrido.txt` | HECHO |
 | H1.S1.M4 | Un correo de verdad llega a una casilla | El correo está en la casilla | `ALR-41` en TEST, con #1103 y la rama de E6 | BLOQUEADO (acción sobre TEST: la hace quien lo despliega) |
 
 ## Riesgos y bloqueos previstos

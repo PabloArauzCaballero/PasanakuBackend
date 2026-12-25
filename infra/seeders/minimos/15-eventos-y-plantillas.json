@@ -92,7 +92,7 @@
         {
           "tipo": "ALARMA_CRITICA_DEL_SISTEMA",
           "descripcion": "Una alarma crítica de la plataforma empezó, sigue o se resolvió: se avisa a los superusuarios de sistemas",
-          "categoria": "SOPORTE",
+          "categoria": "TRANSACCIONAL",
           "es_obligatorio": true,
           "prioridad": "ALTA",
           "es_transaccional": true,
