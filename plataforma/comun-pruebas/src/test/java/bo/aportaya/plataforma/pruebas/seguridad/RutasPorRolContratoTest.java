@@ -7,6 +7,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,7 +15,6 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -44,7 +44,9 @@ class RutasPorRolContratoTest {
 
     private static Path raiz;
     private static Set<String> rolesInternos;
-    private static Set<String> encontradas;
+    /** Con repeticiones: dos metodos con el mismo nombre y rol son dos rutas. */
+    private static List<String> encontradas;
+
     private static final List<String> ILEGIBLES = new ArrayList<>();
     private static final List<String> POR_OTRO_MEDIO = new ArrayList<>();
 
@@ -52,7 +54,7 @@ class RutasPorRolContratoTest {
     static void leer() {
         raiz = MapaDeSeguridad.delRepositorio().raiz();
         rolesInternos = rolesInternos();
-        encontradas = new TreeSet<>();
+        encontradas = new ArrayList<>();
         Map<String, Map<String, Set<String>>> constantesPorServicio = new HashMap<>();
         for (Path archivo : fuentes()) {
             leerConstantes(
@@ -67,11 +69,11 @@ class RutasPorRolContratoTest {
     @Test
     @DisplayName("rechaza: una ruta nueva que pide el codigo de un rol interno, o una de la lista que ya no lo pide")
     void ningunaRutaNuevaPideUnRol() {
-        Set<String> declaradas = texto(
+        List<String> declaradas = texto(
                         raiz.resolve("plataforma/comun-pruebas/src/test/resources/seguridad/rutas-por-rol.txt"))
                 .lines()
                 .filter(l -> !l.isBlank() && !l.startsWith("#"))
-                .collect(Collectors.toCollection(TreeSet::new));
+                .toList();
 
         assertThat(encontradas)
                 .as(
@@ -113,6 +115,11 @@ class RutasPorRolContratoTest {
         assertThat(rolesPedidos(fuente, constantes, new ArrayList<>()))
                 .containsExactly("cinco SOPORTE", "dos TESORERIA", "tres SOPORTE", "uno TESORERIA");
 
+        assertThat(rolesAMano("class Z { boolean si(Set<String> a) { return a.contains(\"TESORERIA\"); } }"))
+                .containsExactly("TESORERIA");
+        assertThat(rolesAMano("class Z { @Permiso(\"TESORERIA\") public Object uno() { return \"AUDITORIA_LEER\"; } }"))
+                .isEmpty();
+
         List<String> ilegibles = new ArrayList<>();
         rolesPedidos("class Y { @Permiso(Otra.NADIE) public Object uno() { return 1; } }", constantes, ilegibles);
         assertThat(ilegibles).containsExactly("uno Otra.NADIE");
@@ -134,7 +141,9 @@ class RutasPorRolContratoTest {
 
     private static void recorrer(String servicio, Path archivo, String fuente, Map<String, Set<String>> constantes) {
         List<String> ilegibles = new ArrayList<>();
-        rolesPedidos(fuente, constantes, ilegibles).forEach(r -> encontradas.add(servicio + " " + r));
+        String clase = archivo.getFileName().toString().replace(".java", "");
+        rolesPedidos(fuente, constantes, ilegibles).forEach(r -> encontradas.add(servicio + " " + clase + "." + r));
+        rolesAMano(fuente).forEach(rol -> encontradas.add(servicio + " " + clase + " a-mano " + rol));
         ilegibles.forEach(i -> ILEGIBLES.add(raiz.relativize(archivo) + " " + i));
         if (OTRA_FORMA_DE_PEDIR_ROL.matcher(sinComentarios(fuente)).find()) {
             POR_OTRO_MEDIO.add(raiz.relativize(archivo).toString());
@@ -142,10 +151,10 @@ class RutasPorRolContratoTest {
     }
 
     /** {@code metodo ROL} por cada codigo de rol interno que pide la anotacion de un metodo. */
-    private static Set<String> rolesPedidos(
+    private static List<String> rolesPedidos(
             String fuenteConComentarios, Map<String, Set<String>> constantes, List<String> ilegibles) {
         String fuente = sinComentarios(fuenteConComentarios);
-        Set<String> pedidos = new TreeSet<>();
+        List<String> pedidos = new ArrayList<>();
         Matcher a = ANOTACION.matcher(fuente);
         while (a.find()) {
             Matcher m = METODO.matcher(fuente);
@@ -171,7 +180,21 @@ class RutasPorRolContratoTest {
             }
             codigos.stream().filter(rolesInternos::contains).forEach(rol -> pedidos.add(metodo + " " + rol));
         }
+        Collections.sort(pedidos);
         return pedidos;
+    }
+
+    /** Los codigos de rol interno escritos en el codigo fuera de {@code @Permiso}: comparaciones a mano y listas. */
+    private static Set<String> rolesAMano(String fuente) {
+        Set<String> roles = new TreeSet<>();
+        Matcher cadena =
+                CADENA.matcher(ANOTACION.matcher(sinComentarios(fuente)).replaceAll(" "));
+        while (cadena.find()) {
+            if (rolesInternos.contains(cadena.group(1))) {
+                roles.add(cadena.group(1));
+            }
+        }
+        return roles;
     }
 
     private static String sinComentarios(String fuente) {
