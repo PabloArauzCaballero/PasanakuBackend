@@ -361,7 +361,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 213 | PRODUCCIÓN | Cada tope de pedidos del borde tiene decidido y probado qué hace si su almacén no contesta, con mensaje claro y alarma | E10, E6, R4 |
 | 214 | TEST | Cumplimiento resuelve una apelación desde el backoffice, con otra persona, y quien apeló ve el resultado en la app; probado con servicios reales | E16, R6, R4, A1 |
 | 215 | TEST | La campana de la app muestra los avisos de la persona, los conserva al cerrar y cuenta bien los no leídos | E8, V1, R2 |
-| 216 | TEST | Un control contra listas simuladas se muestra como simulado en el alta y en Cumplimiento, y producción no arranca con ellas | E11, E7, R4, R2, D1 |
+| 216 | TEST | Un control contra listas simuladas se muestra como simulado en el alta y en Cumplimiento, y producción no arranca con ellas | E7, R4, R2, D1 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
