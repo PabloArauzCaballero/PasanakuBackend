@@ -849,6 +849,7 @@ ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN proximo_intento_en DROP NOT 
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN retencion_id DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN sucursal_socio_id DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN transaccion_pago_id DROP NOT NULL;
+ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN ultimo_error DROP NOT NULL;
 ALTER TABLE publicidad.conversion_anuncio ALTER COLUMN clic_id DROP NOT NULL;
 ALTER TABLE publicidad.conversion_anuncio ALTER COLUMN impresion_id DROP NOT NULL;
 ALTER TABLE publicidad.conversion_anuncio ALTER COLUMN referencia_id DROP NOT NULL;

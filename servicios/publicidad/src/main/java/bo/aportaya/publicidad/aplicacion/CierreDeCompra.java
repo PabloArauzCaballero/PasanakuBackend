@@ -97,7 +97,7 @@ final class CierreDeCompra {
         Respuesta r = billetera.liberar(
                 compra.retencionId().orElseThrow(), CU139ComprarAAliado.derivada("liberar", compra.id()));
         if (r.resultado() == Resultado.NO_DISPONIBLE) {
-            throw CU139ComprarAAliado.noDisponible();
+            throw CU139ComprarAAliado.noDisponible(r);
         }
         if (r.resultado() != Resultado.HECHO && r.resultado() != Resultado.YA_CERRADA) {
             cu.enTransaccion(ctx, dsl -> aMedias.retirarCancelacion(dsl, compra.id(), cu.ahora()));

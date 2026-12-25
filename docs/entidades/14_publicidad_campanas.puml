@@ -838,6 +838,7 @@ entity "compra_a_aliado" as compali {
   intentos_de_cierre : INTEGER <<NULL>>
   proximo_intento_en : TIMESTAMPTZ <<NULL>>
   pago_revertido_en : TIMESTAMPTZ <<NULL>>
+  ultimo_error : VARCHAR(20) <<NULL>>
 }
 
 entity "sucursal_socio" as sucsoc {

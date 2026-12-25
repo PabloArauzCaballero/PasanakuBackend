@@ -130,6 +130,8 @@ ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS proximo_intento_
 COMMENT ON COLUMN publicidad.compra_a_aliado.proximo_intento_en IS 'NULL';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS sucursal_socio_id UUID;
 COMMENT ON COLUMN publicidad.compra_a_aliado.sucursal_socio_id IS 'la sucursal elegida para retirar ([[sucursal_socio]]); vacía si se coordina con el negocio. La fija la compra y no cambia (R-PUB-17).';
+ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS ultimo_error VARCHAR(20);
+COMMENT ON COLUMN publicidad.compra_a_aliado.ultimo_error IS 'con qué código falló la última vez que se intentó terminarla (el de núcleo, un estado HTTP, SIN_RESPUESTA o INESPERADO). Nunca un mensaje.';
 ALTER TABLE publicidad.expediente_kyb_socio ADD COLUMN IF NOT EXISTS version INTEGER;
 COMMENT ON COLUMN publicidad.expediente_kyb_socio.version IS 'sube con cada edición del expediente; NULL es 0 (los anteriores a E7).';
 ALTER TABLE publicidad.impresion_anuncio ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);

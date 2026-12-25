@@ -1,6 +1,6 @@
 # Reporte — E3 · Una compra cuyo pago se reversó se ve como revertida
 
-> **AVANCE: 17 / 18 — 94,4 %.**
+> **AVANCE: 20 / 21 — 95,2 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225-h2`, sobre #977
 - Peldaño de evidencia alcanzado: `TESTED`. El evento sale del pacto; falta verlo con un reverso de núcleo real.
@@ -25,6 +25,9 @@
 | H4.S1.M2 | Dos u ocho cotizaciones iguales a la vez dan una sola | `--tests '*CU30CotizacionAjena*'` | PASS; antes, violación de unicidad |
 | H4.S1.M3 | Con otro servicio caído, la entrega se reintenta cada 30 segundos y se paga una vez al volver | `--tests '*CU139PagoAlVolver*'` | PASS |
 | H4.S1.M4 | Una entrega sin pagar cuenta como trabada a los 10 minutos | el mismo | PASS |
+| H4.S2.M1 | Queda el código con que falló el último intento | `test --tests '*BilleteraPorHttp*'`, comparación de esquemas | PASS |
+| H4.S2.M2 | Lista de compras trabadas, la misma cuenta que la alarma | `--tests '*CU139ComprasTrabadas*'` | PASS |
+| H4.S2.M3 | Solo Tesorería y Soporte la ven | `webTest --tests '*ComprasTrabadas*'` | PASS |
 
 ## A medias
 ### H4.S1.M5 — El corte con los servicios reales
@@ -38,7 +41,7 @@ ninguna dentro de este plan
 
 ## Evidencia
 ```text
-publicidad: integrationTest 372 · webTest 203 · test 128 · contractTest 17 · testBarrido 2, fallos 0
+publicidad: integrationTest 375 · webTest 206 · test 129 · contractTest 17 · testBarrido 2, fallos 0
 tarifas: integrationTest 227 · webTest 114 · test 83 · testBarrido 2, fallos 0
 portal: 157 passed (Vitest) · 61 passed (Playwright)
 aplicar.sql dos veces: salida 0 y 0 · verificar_boveda, criterios, seguridad, matriz_negativa, narrativas: salida 0
@@ -54,6 +57,7 @@ evento del mismo reverso conserva la primera fecha.
 - H2.S1.M1 contra núcleo real: se probó con el doble. Toca la parte que aprobó R1: necesita su nueva revisión.
 - El gateway real con el almacén caído: se probó la respuesta del servicio, no Kong. Las compras siguen contestando 503 con núcleo caído: lo cubre el cambio de Kong (E10).
 - El aviso de la cuenta con núcleo, Kafka y notificaciones reales: el lado de E1 está en su PR y el de E12 en su rama.
+- La pantalla del backoffice que muestra las compras trabadas: la hace E6.
 - La pantalla de la app (E4) y los avisos a las dos partes (con los eventos de compra, E12).
 
 ## Desvíos del plan

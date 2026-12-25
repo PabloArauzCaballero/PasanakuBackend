@@ -1,10 +1,13 @@
 package bo.aportaya.publicidad.aplicacion;
 
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.BilleteraNoDisponible;
 import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio.Compra;
 import bo.aportaya.publicidad.infraestructura.ComprasAMediasRepositorio;
 import java.time.OffsetDateTime;
+import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -71,6 +74,14 @@ final class PendientesDeCompra {
         return terminadas;
     }
 
+    /** Un rechazo por regla ya dejo anotado el codigo de nucleo: no se pisa con el nuestro. */
+    private static Optional<String> codigoDe(RuntimeException fallo) {
+        if (fallo instanceof BilleteraNoDisponible caida) {
+            return Optional.of(caida.origen());
+        }
+        return fallo instanceof ErrorDeNegocio ? Optional.empty() : Optional.of("INESPERADO");
+    }
+
     private boolean termino(Compra c, ContextoSesion sistema) {
         try {
             switch (c.estado()) {
@@ -81,8 +92,12 @@ final class PendientesDeCompra {
             return true;
         } catch (RuntimeException fallo) {
             int fallidos = c.intentosDeCierre() + 1;
+            Optional<String> codigo = codigoDe(fallo);
             var proximo = cu.ahora().plus(espera.despuesDe(fallidos, fallo));
-            cu.enTransaccion(sistema, dsl -> compras.postergar(dsl, c.id(), fallidos, proximo));
+            cu.enTransaccion(sistema, dsl -> {
+                compras.postergar(dsl, c.id(), fallidos, proximo);
+                return codigo.map(k -> compras.anotarError(dsl, c.id(), k)).orElse(false);
+            });
             // Solo la clase del fallo: su mensaje puede traer datos de otra capa (regla 90.2.1).
             String causa = fallo.getClass().getSimpleName();
             if (espera.hayQueAvisar(fallidos)) {

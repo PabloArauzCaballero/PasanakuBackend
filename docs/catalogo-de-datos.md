@@ -9864,6 +9864,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 - `entregada_en`: cuándo se confirmó la entrega con el código.
 - `entregada_por`: qué usuario del negocio la confirmó.
 - `pago_revertido_en`: cuándo se reversó el pago al negocio (CU-14). El estado no cambia: la entrega ocurrió igual.
+- `ultimo_error`: con qué código falló la última vez que se intentó terminarla (el de núcleo, un estado HTTP, `SIN_RESPUESTA` o `INESPERADO`). Nunca un mensaje.
 
 **Casos de uso que la nombran.** CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`) · CU-141 Calificar y reseñar una compra (`responderResenaDesdeElPortal`) · CU-142 Sugerir al socio · CU-148 Consultar las ventas y la billetera del socio (`listarVentasDelSocio`) · CU-167 Entregar una compra con un código de un solo uso · CU-168 Administrar las sucursales del socio
 
@@ -9893,6 +9894,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `intentos_de_cierre` | INTEGER | Atributo que representa intentos de cierre en el modelo de `compra_a_aliado`. | INTEGER, opcional. | NINGUNA |
 | `proximo_intento_en` | TIMESTAMPTZ | Marca temporal o fecha de proximo intento en `compra_a_aliado`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `pago_revertido_en` | TIMESTAMPTZ | cuándo se reversó el pago al negocio (CU-14). El estado no cambia: la entrega ocurrió igual. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `ultimo_error` | VARCHAR(20) | con qué código falló la última vez que se intentó terminarla (el de núcleo, un estado HTTP, `SIN_RESPUESTA` o `INESPERADO`). Nunca un mensaje. | VARCHAR(20), opcional. | NINGUNA |
 
 ### `compra_a_aliado_operacion`
 

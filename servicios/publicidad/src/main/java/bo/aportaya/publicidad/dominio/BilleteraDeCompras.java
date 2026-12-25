@@ -66,15 +66,23 @@ public interface BilleteraDeCompras {
         NO_DISPONIBLE
     }
 
-    /** {@code referenciaId} es la retencion (al retener) o la transaccion (al pagar), cuando aplica. */
-    record Respuesta(Resultado resultado, Optional<UUID> referenciaId, Optional<OffsetDateTime> expiraEn) {
+    /**
+     * {@code referenciaId} es la retencion (al retener) o la transaccion (al pagar), cuando aplica. {@code codigo} es con que
+     * dijo que no: el de nucleo o el estado HTTP, para que Operaciones sepa donde mirar.
+     */
+    record Respuesta(
+            Resultado resultado, Optional<UUID> referenciaId, Optional<OffsetDateTime> expiraEn, String codigo) {
 
         public static Respuesta hecho(UUID id, OffsetDateTime expiraEn) {
-            return new Respuesta(Resultado.HECHO, Optional.ofNullable(id), Optional.ofNullable(expiraEn));
+            return new Respuesta(Resultado.HECHO, Optional.ofNullable(id), Optional.ofNullable(expiraEn), "");
         }
 
         public static Respuesta de(Resultado resultado) {
-            return new Respuesta(resultado, Optional.empty(), Optional.empty());
+            return de(resultado, "SIN_RESPUESTA");
+        }
+
+        public static Respuesta de(Resultado resultado, String codigo) {
+            return new Respuesta(resultado, Optional.empty(), Optional.empty(), codigo);
         }
     }
 }

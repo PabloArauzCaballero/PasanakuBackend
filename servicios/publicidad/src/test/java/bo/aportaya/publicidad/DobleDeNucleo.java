@@ -15,6 +15,7 @@ final class DobleDeNucleo implements BilleteraDeCompras {
     volatile Resultado alRetener = Resultado.HECHO;
     volatile Resultado alMarcar = Resultado.HECHO;
     volatile Resultado alPagar = Resultado.HECHO;
+    volatile String codigoAlPagar = "SIN_RESPUESTA";
     volatile Resultado alLiberar = Resultado.HECHO;
     volatile boolean exigeConfirmacion;
     volatile boolean pagaYSePierdeLaRespuesta;
@@ -81,7 +82,7 @@ final class DobleDeNucleo implements BilleteraDeCompras {
             return Respuesta.de(Resultado.NO_DISPONIBLE);
         }
         if (alPagar != Resultado.HECHO) {
-            return Respuesta.de(alPagar);
+            return Respuesta.de(alPagar, codigoAlPagar);
         }
         orden.add("pagar");
         return Respuesta.hecho(pagos.computeIfAbsent(retencionId, k -> UUID.randomUUID()), null);

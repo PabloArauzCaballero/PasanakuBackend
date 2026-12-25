@@ -166,6 +166,25 @@ class BilleteraPorHttpTest extends BaseDeBilleteraPorHttp {
     }
 
     @Test
+    @DisplayName(
+            "el motivo que queda para Operaciones es el código de núcleo o el estado HTTP, nunca lo que diga el cuerpo")
+    void conQueCodigo() throws IOException {
+        assertThat(contra(422, error("AP-CU13-11"), SERVICIO)
+                        .pagar(RETENCION, "k")
+                        .codigo())
+                .isEqualTo("AP-CU13-11");
+        assertThat(contra(422, error("Persona Real, +591"), SERVICIO)
+                        .pagar(RETENCION, "k")
+                        .codigo())
+                .isEqualTo("HTTP_422");
+        assertThat(contra(503, "", SERVICIO).pagar(RETENCION, "k").codigo()).isEqualTo("HTTP_503");
+        assertThat(contra(200, "{\"otra\":\"cosa\"}", SERVICIO)
+                        .pagar(RETENCION, "k")
+                        .codigo())
+                .isEqualTo("SIN_RESPUESTA");
+    }
+
+    @Test
     @DisplayName("caída: nucleo apagado (nadie escucha el puerto) → NO_DISPONIBLE en las cuatro operaciones")
     void nucleoApagado() throws IOException {
         var b = contra(200, "{}", SERVICIO);

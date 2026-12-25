@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.infraestructura;
 
+import bo.aportaya.publicidad.dominio.CompraTrabada;
 import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio.Compra;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -38,21 +39,74 @@ public final class ComprasAMediasRepositorio {
 
     /**
      * Las que alguien tiene que mirar: un pago rechazado por regla, una entrega sin pagar o una cancelacion sin devolver desde
-     * antes de {@code desde}, o una compra sin respuesta con demasiados intentos.
+     * antes de cierto momento, o una compra sin respuesta con demasiados intentos. La alarma las cuenta y Operaciones las
+     * lista desde aca: no pueden discrepar.
      */
-    public int trabadas(DSLContext dsl, int intentos, OffsetDateTime desde) {
-        return dsl.fetchOne(
-                        """
-                        SELECT count(*)::int FROM publicidad.compra_a_aliado
-                         WHERE estado = 'PAGO_FALLIDO'
-                            OR (estado = 'ENTREGA_CONFIRMADA' AND COALESCE(entregada_en, actualizada_en) <= ?::timestamptz)
-                            OR (estado = 'RETENIDA' AND cancelacion_pedida_en <= ?::timestamptz)
-                            OR (estado = 'PENDIENTE_RETENCION' AND intentos_de_cierre >= ?)
-                        """,
-                        desde,
-                        desde,
-                        intentos)
-                .get(0, Integer.class);
+    private static final String TRABADAS =
+            """
+            WITH trabada AS (
+                SELECT c.id, c.socio_comercial_id, c.intentos_de_cierre, c.ultimo_error, c.proximo_intento_en,
+                       CASE c.estado WHEN 'RETENIDA' THEN 'DEVOLVER_AL_CLIENTE'
+                                     WHEN 'PENDIENTE_RETENCION' THEN 'SABER_SI_SE_APARTO'
+                                     ELSE 'PAGAR_AL_NEGOCIO' END AS paso,
+                       CASE c.estado WHEN 'RETENIDA' THEN c.cancelacion_pedida_en
+                                     WHEN 'PENDIENTE_RETENCION' THEN c.creada_en
+                                     ELSE COALESCE(c.entregada_en, c.actualizada_en) END AS desde,
+                       NOT (c.estado = 'PAGO_FALLIDO' AND c.motivo_cierre IS DISTINCT FROM 'RECHAZADA') AS se_reintenta
+                  FROM publicidad.compra_a_aliado c
+                 WHERE c.estado = 'PAGO_FALLIDO'
+                    OR (c.estado = 'ENTREGA_CONFIRMADA' AND COALESCE(c.entregada_en, c.actualizada_en) <= ?::timestamptz)
+                    OR (c.estado = 'RETENIDA' AND c.cancelacion_pedida_en <= ?::timestamptz)
+                    OR (c.estado = 'PENDIENTE_RETENCION' AND c.intentos_de_cierre >= ?))
+            """;
+
+    private static final String CUANTAS = TRABADAS + "SELECT count(*)::int FROM trabada";
+
+    private static final String CUALES = TRABADAS
+            + """
+            SELECT t.*, s.razon_social FROM trabada t
+              JOIN publicidad.socio_comercial s ON s.id = t.socio_comercial_id
+             WHERE (?::timestamptz IS NULL OR (t.desde, t.id) > (?::timestamptz, ?::uuid))
+             ORDER BY t.desde, t.id LIMIT ?
+            """;
+
+    public int trabadas(DSLContext dsl, int intentos, OffsetDateTime hasta) {
+        return dsl.fetchOne(CUANTAS, hasta, hasta, intentos).get(0, Integer.class);
+    }
+
+    /** De la que lleva mas tiempo a la que menos. Sin nada de quien compro. */
+    public List<CompraTrabada> cuales(
+            DSLContext dsl, int intentos, OffsetDateTime hasta, Optional<CompraTrabada.Desde> despuesDe, int limite) {
+        var marca = despuesDe.map(CompraTrabada.Desde::marca).orElse(null);
+        return dsl.fetch(
+                        CUALES,
+                        hasta,
+                        hasta,
+                        intentos,
+                        marca,
+                        marca,
+                        despuesDe.map(CompraTrabada.Desde::id).orElse(null),
+                        limite)
+                .map(f -> new CompraTrabada(
+                        f.get("id", UUID.class),
+                        f.get("socio_comercial_id", UUID.class),
+                        f.get("razon_social", String.class),
+                        f.get("paso", String.class),
+                        f.get("desde", OffsetDateTime.class),
+                        Optional.ofNullable(f.get("intentos_de_cierre", Integer.class))
+                                .orElse(0),
+                        Optional.ofNullable(f.get("ultimo_error", String.class)),
+                        f.get("se_reintenta", Boolean.class)
+                                ? Optional.ofNullable(f.get("proximo_intento_en", OffsetDateTime.class))
+                                : Optional.empty(),
+                        f.get("se_reintenta", Boolean.class)));
+    }
+
+    /** Con que codigo fallo la ultima vez; nunca un mensaje. */
+    public boolean anotarError(DSLContext dsl, UUID compraId, String codigo) {
+        return dsl.execute(
+                        "UPDATE publicidad.compra_a_aliado SET ultimo_error = ? WHERE id = ?::uuid", codigo, compraId)
+                == 1;
     }
 
     public boolean postergar(DSLContext dsl, UUID compraId, int fallidos, OffsetDateTime proximo) {

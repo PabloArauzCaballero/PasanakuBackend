@@ -104,6 +104,8 @@ COLUMNAS_AGREGADAS = {
     ("compra_a_aliado", "proximo_intento_en"),
     # 2026-12-25 · E3 (CU-14, CU-139): cuando se reverso el pago. NULL en las de antes: no se registraba.
     ("compra_a_aliado", "pago_revertido_en"),
+    # 2026-12-25 · E3 (CU-139): con que codigo fallo el ultimo intento de terminarla. NULL en las de antes: no se guardaba.
+    ("compra_a_aliado", "ultimo_error"),
     # 2026-12-25 · quien pidio la cotizacion y que pidio (R-TAR-23): la misma clave solo devuelve la cotizacion a la misma
     # cuenta y por el mismo pedido. NULL en las de antes, que vencen a los 15 minutos y ya no se devuelven a nadie.
     ("cotizacion_comision", "cotizada_por"),

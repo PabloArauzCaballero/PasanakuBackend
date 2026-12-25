@@ -72,6 +72,15 @@ Causa: tarifas reservaba la clave por 24 horas; si moría cotizando, cada reinte
 | H4.S1.M4 | La métrica de compras trabadas cuenta lo que lleva 10 minutos sin pagarse o sin devolverse | a los 9 minutos no cuenta, a los 11 sí | mismo comando → verde | HECHO |
 | H4.S1.M5 | El corte con los servicios reales | matar tarifas en una entrega y medir desde que vuelve: 2 minutos como mucho, un solo pago | lo repite T2 con la rama subida | A MEDIAS: hecho y probado por partes; falta medirlo entero |
 
+### H4.S2 — Operaciones ve cuáles son (para producción, no para TEST)
+**CA:** Dada la alarma de compras trabadas, cuando Tesorería o Soporte la abre, entonces ve qué negocio espera, desde cuándo, en qué paso y con qué código falló, sin datos de quien compró. **DoD:** los comandos de la tabla. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H4.S2.M1 | Guardar con qué código falló el último intento | el de núcleo o el estado HTTP; nunca un mensaje | `test --tests '*BilleteraPorHttp*'` → verde; esquema sin deriva desde `dev` y `test` | HECHO |
+| H4.S2.M2 | `GET /publicidad/compras/trabadas` | la lista y la alarma cuentan lo mismo; paginada y en orden estable | `integrationTest --tests '*CU139ComprasTrabadas*'` → verde | HECHO |
+| H4.S2.M3 | Solo con `BILLETERA_VER_TERCEROS`, que ya tienen Tesorería y Soporte | sin sesión 401; quien compra, el negocio o publicidad, 403 | `webTest --tests '*ComprasTrabadas*'` → verde | HECHO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

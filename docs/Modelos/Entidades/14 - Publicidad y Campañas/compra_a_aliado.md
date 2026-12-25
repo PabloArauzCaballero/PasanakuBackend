@@ -7,7 +7,7 @@ clase: CompraAAliado
 modulo: "14 — Publicidad y Campañas"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 22
+columnas: 23
 fk_salientes: 5
 fk_entrantes: 4
 append_only: false
@@ -43,6 +43,7 @@ append_only: false
 | `intentos_de_cierre` | INTEGER | — | sí | NULL |
 | `proximo_intento_en` | TIMESTAMPTZ | — | sí | NULL |
 | `pago_revertido_en` | TIMESTAMPTZ | — | sí | NULL |
+| `ultimo_error` | VARCHAR(20) | — | sí | NULL |
 
 ## Reglas del catálogo
 

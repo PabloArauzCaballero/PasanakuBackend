@@ -189,9 +189,9 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
             cuerpo = cliente.ejecutar(llamada);
         } catch (RestClientResponseException respondio) {
             if (respondio.getStatusCode().is4xxClientError()) {
-                return Respuesta.de(clasificar(respondio));
+                return Respuesta.de(clasificar(respondio), codigoDe(respondio));
             }
-            return Respuesta.de(Resultado.NO_DISPONIBLE);
+            return Respuesta.de(Resultado.NO_DISPONIBLE, codigoDe(respondio));
         } catch (RuntimeException noSePudo) {
             return Respuesta.de(Resultado.NO_DISPONIBLE);
         }
@@ -210,6 +210,21 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
     private static boolean pasajero(RestClientResponseException respondio) {
         int estado = respondio.getStatusCode().value();
         return estado == 401 || estado == 408 || estado == 409 || estado == 429;
+    }
+
+    /** El codigo del contrato, o el estado HTTP si no vino uno con su forma: lo que mande el otro lado no se guarda tal cual. */
+    static String codigoDe(RestClientResponseException respondio) {
+        try {
+            String codigo = JSON.readTree(respondio.getResponseBodyAsString())
+                    .path("codigo")
+                    .asText("");
+            if (codigo.matches("AP-[A-Z0-9]{2,8}-[0-9]{2}")) {
+                return codigo;
+            }
+        } catch (Exception ilegible) {
+            // sin cuerpo que leer: queda el estado
+        }
+        return "HTTP_" + respondio.getStatusCode().value();
     }
 
     /** El codigo del contrato de errores de nucleo (AP-CU13-NN) decide; el texto nunca. */

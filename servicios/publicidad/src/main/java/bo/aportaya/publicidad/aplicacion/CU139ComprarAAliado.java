@@ -122,7 +122,7 @@ public class CU139ComprarAAliado {
                 derivada("retener", compra.id()));
         return switch (r.resultado()) {
             case HECHO -> cierre.apartada(compra, r, vence, ctx);
-            case NO_DISPONIBLE -> throw noDisponible();
+            case NO_DISPONIBLE -> throw noDisponible(r);
             default -> {
                 enTransaccion(
                         ctx,
@@ -214,8 +214,8 @@ public class CU139ComprarAAliado {
                 "La compra vencio antes de confirmarse la entrega: el saldo ya volvio a la persona.");
     }
 
-    static ErrorDeNegocio noDisponible() {
-        return new BilleteraNoDisponible();
+    static ErrorDeNegocio noDisponible(Respuesta r) {
+        return new BilleteraNoDisponible(r.codigo());
     }
 
     static CompraNoEncontrada noEncontrada() {
@@ -231,8 +231,20 @@ public class CU139ComprarAAliado {
 
     /** 503: nucleo no respondio; reintentar con la misma clave retoma. */
     public static final class BilleteraNoDisponible extends ErrorDeNegocio {
+        private final String origen;
+
         public BilleteraNoDisponible() {
+            this("SIN_RESPUESTA");
+        }
+
+        /** @param origen con que codigo dijo nucleo que no; es para Operaciones, a la persona no le llega. */
+        public BilleteraNoDisponible(String origen) {
             super(CodigoError.de(139, 9), "No pudimos hablar con tu billetera. Volve a intentar en un momento.");
+            this.origen = origen;
+        }
+
+        String origen() {
+            return origen;
         }
     }
 
