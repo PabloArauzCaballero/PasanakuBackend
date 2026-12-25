@@ -73946,7 +73946,7 @@ node tools/dev-backend/otp-sink.mjs &        # el sumidero debe estar corriendo
 
 ATLAS_ADMIN_PASSWORD='<la del admin interno>' \
 node tools/dev-backend/provision-demo-customer.mjs \
-  --email pabliarca@gmail.com --password '<contraseña>' --phone +59176543210 \
+  --email operador.dev@example.com --password '<contraseña>' --phone +59176543210 \
   --firstName Pablo --lastName Arauz
 ```
 
@@ -73960,7 +73960,7 @@ expediente a medias sin avisar.
 |---|---|---|
 | `customerId 23` · Valeria Méndez | **Registro completo desde las pantallas** (2026-08-20) | `valeria.mendez@atlas.bo` |
 | `customerId 22` · Pablo Arauz | Aprovisionador | `demo.presenta@atlas.bo` |
-| `customerId 20` | Aprovisionador | `pabliarca@gmail.com` — **contraseña no registrada** |
+| `customerId 20` | Aprovisionador | `operador.dev@example.com` — **contraseña no registrada** |
 
 El de Valeria es el que demuestra el producto: cada paso se tecleó en la app y se verificó contra
 `GET /customer-onboarding/23/status`. Ver `verificacion.md` §5.
@@ -75253,13 +75253,13 @@ fila en Postgres y objeto en MinIO.
 
 | Dato | Valor | Por qué |
 |---|---|---|
-| Correo | `pabliarca+onboarding@gmail.com` | Misma casilla real de `pabliarca@gmail.com`, y **hash distinto** |
+| Correo | `operador.dev+onboarding@example.com` | Misma casilla real de `operador.dev@example.com`, y **hash distinto** |
 | Teléfono | `+59176543211` | El `...3210` ya es del cliente 20 |
 | Cliente resultante | **21** | El 20 sigue intacto y activo |
 
 El backend normaliza los contactos con `normalizeSensitiveText` —`trim` + `toLowerCase`, nada más—
-antes de hashear. No recorta la etiqueta `+tag` de Gmail, así que `pabliarca+onboarding@` y
-`pabliarca@` son dos contactos distintos para el sistema y **uno solo** para la bandeja de entrada.
+antes de hashear. No recorta la etiqueta `+tag` de Gmail, así que `operador.dev+onboarding@` y
+`operador.dev@` son dos contactos distintos para el sistema y **uno solo** para la bandeja de entrada.
 Eso es exactamente lo que hacía falta: un alta nueva de verdad, sin pisar al cliente que ya tiene
 línea aprobada.
 
