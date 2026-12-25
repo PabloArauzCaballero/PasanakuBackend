@@ -1,0 +1,33 @@
+# CU-21 · pagar una cuota de Bs 100 con Bs 99,99. 2026-12-25
+
+## Antes (dev b95f22c96): el servicio respondia 201 y registraba el pago
+CU21SaldoInsuficienteTest > rechaza una cuota de Bs 100 si el saldo no alcanza (AP-CU21-03): sin pago y con la cuota pendiente > saldo 99.99 FAILED
+CU21SaldoInsuficienteTest > rechaza una cuota de Bs 100 si el saldo no alcanza (AP-CU21-03): sin pago y con la cuota pendiente > saldo 0.00 FAILED
+CU21SaldoInsuficienteTest > rechaza si no se puede saber el saldo, o es de otra moneda (AP-CU21-15): no se cobra FAILED
+> Task :servicios:aportes:integrationTest FAILED
+4 tests completed, 3 failed
+BUILD FAILED in 32s
+
+## Despues
+BUILD SUCCESSFUL in 1m 50s
+  SaldoDeQuienPagaPorHttpTest: 3 pruebas, 0 fallas
+aportes/build/test-results/test -> 126 pruebas, 0 fallas, 0 omitidas
+aportes/build/test-results/webTest -> 153 pruebas, 0 fallas, 0 omitidas
+aportes/build/test-results/testBarrido -> 4 pruebas, 0 fallas, 0 omitidas
+  CU21SaldoInsuficienteTest: 4 pruebas, 0 fallas
+aportes/build/test-results/integrationTest -> 16 pruebas, 0 fallas, 0 omitidas
+  BilleteraSaldoWebTest: 7 pruebas, 0 fallas
+  CuentaPropiaWebTest: 7 pruebas, 0 fallas
+nucleo-financiero/build/test-results/webTest -> 169 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/testBarrido -> 4 pruebas, 0 fallas, 0 omitidas
+
+== Regresion completa de los dos servicios (check, webTest, integrationTest, cobertura) ==
+aportes            unitarias 126 · web 153 · barrido 4 · integracion 353 -> 0 fallas, 0 omitidas
+nucleo-financiero  unitarias 161 · web 169 · barrido 4 · integracion 747 -> 0 fallas, 0 omitidas
+BUILD SUCCESSFUL in 5m 31s
+
+== Repetida apilada sobre #991, en la union anterior (68cd2fc75, que ademas traia #1007) ==
+aportes            unitarias 126 · web 153 · barrido 4 · integracion 358 -> 0 fallas, 0 omitidas
+nucleo-financiero  unitarias 162 · web 169 · barrido 4 · integracion 765 -> 0 fallas, 0 omitidas
+tarifas            web 107 -> 0 fallas
+Sobre la union de esta rama (sin #1007) la suite completa la corre el CI.

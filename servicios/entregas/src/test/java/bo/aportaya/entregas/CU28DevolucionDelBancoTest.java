@@ -125,7 +125,17 @@ class CU28DevolucionDelBancoTest extends EscenarioDeDevolucion {
         UUID segunda = emitidaA(c, otraCuenta(c));
         pago(segunda, "PAGO-6");
         assertThat(estadoDeLaEntrega(c)).isEqualTo("ENTREGADA");
-        assertThat(eventos("entregas.desembolso_acreditado")).isEqualTo(2);
+        assertThat(dslFixtura
+                        .fetch(
+                                """
+                        SELECT tipo || ' ' || (payload->>'numeroDePago') FROM entregas.evento_dominio
+                         WHERE tipo IN ('entregas.desembolso_acreditado', 'entregas.entrega_reversada')
+                         ORDER BY 1""")
+                        .getValues(0, String.class))
+                .containsExactly(
+                        "entregas.desembolso_acreditado 1",
+                        "entregas.desembolso_acreditado 2",
+                        "entregas.entrega_reversada 1");
 
         // Un aviso viejo sobre la primera orden ya no puede tocar el pago bueno.
         devolucion(primera, "DEV-5", "CUENTA_CERRADA", "6000.00");

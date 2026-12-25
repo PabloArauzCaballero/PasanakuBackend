@@ -20,6 +20,7 @@
     "monto": {
       "type": "string"
     },
+    "numeroDePago": {},
     "referenciaProveedor": {}
   },
   "required": [
@@ -29,6 +30,7 @@
     "grupoId",
     "moneda",
     "monto",
+    "numeroDePago",
     "referenciaProveedor"
   ],
   "additionalProperties": false

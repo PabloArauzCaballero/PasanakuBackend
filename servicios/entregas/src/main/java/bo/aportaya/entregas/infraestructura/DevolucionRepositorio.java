@@ -47,6 +47,20 @@ public class DevolucionRepositorio {
                 .and(DSL.field("motivo_devolucion", String.class).in(motivos)));
     }
 
+    /**
+     * Que pago de su entrega es esa orden: 1 el primero, 2 el que sale despues de una devolucion. Los avisos viajan por temas
+     * distintos y sin orden entre si; con el numero, quien los recibe distingue un pago nuevo de uno repetido.
+     */
+    public int numeroDePago(DSLContext dsl, UUID entregaId, UUID ordenId) {
+        return 1
+                + dsl.fetchCount(
+                        DSL.table(DSL.name("entregas", "orden_desembolso")),
+                        DSL.field("entrega_id", UUID.class).eq(entregaId),
+                        DSL.field("id", UUID.class).ne(ordenId),
+                        DSL.field("estado", String.class).eq(DEVUELTA),
+                        DSL.field("acreditada_en").isNotNull());
+    }
+
     /** Intentos de los que no se sabe si pagaron. */
     public int intentosSinDesenlace(DSLContext dsl, UUID ordenId) {
         return dsl.fetchCount(

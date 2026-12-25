@@ -152,7 +152,15 @@ public class DevolucionDelBanco {
                 entregas.deduccionesVigentes(
                         dsl, orden.entregaId(), orden.monto().moneda()));
         UUID traza = UUID.fromString(ctx.traza().id());
-        EventosDeLaDevolucion.deshacerLaEntrega(dsl, outbox, orden, entrega, asiento, ahora, traza);
+        EventosDeLaDevolucion.deshacerLaEntrega(
+                dsl,
+                outbox,
+                orden,
+                entrega,
+                asiento,
+                devoluciones.numeroDePago(dsl, orden.entregaId(), orden.id()),
+                ahora,
+                traza);
         EventosDeLaDevolucion.devuelto(dsl, outbox, orden, entrega, motivo, ahora, traza);
         BITACORA.warn("CU-28 · el banco devolvio una entrega acreditada: orden={}, motivo={}", orden.id(), motivo);
         return new Salida(Resultado.DEVUELTA, DevolucionRepositorio.DEVUELTA);

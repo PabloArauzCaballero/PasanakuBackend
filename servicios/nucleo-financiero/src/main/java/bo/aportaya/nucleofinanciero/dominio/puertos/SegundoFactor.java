@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.dominio.puertos;
 
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -35,4 +36,29 @@ public interface SegundoFactor {
             UUID usuarioId, String factor, bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro ligadura) {
         return verificado(usuarioId, factor);
     }
+
+    /**
+     * Valida SIN gastarla la evidencia de un acto ligado, y siempre exige la ligadura. Quien ejecuta el acto la gasta en su
+     * misma transaccion: si el acto no ocurre, la evidencia no se pierde; si ocurre, no vuelve a servir.
+     *
+     * @return vacio si no vale para esa ligadura; por omision, nunca vale.
+     */
+    default Optional<Evidencia> evidenciaPara(
+            UUID usuarioId, String factor, bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro ligadura) {
+        return Optional.empty();
+    }
+
+    /**
+     * Lo mismo para un retiro, con su convivencia ({@code aportaya.retiro.exigir-step-up-ligado}). Por omision delega en {@link
+     * #verificadoPara}: un doble que no firma nada no tiene que gastar.
+     */
+    default Optional<Evidencia> evidenciaDeRetiro(
+            UUID usuarioId, String factor, bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro ligadura) {
+        return verificadoPara(usuarioId, factor, ligadura)
+                ? Optional.of(new Evidencia(Optional.empty()))
+                : Optional.empty();
+    }
+
+    /** @param jti lo que se marca como usado; vacio solo en el doble de desarrollo, que no firma nada. */
+    record Evidencia(Optional<UUID> jti) {}
 }

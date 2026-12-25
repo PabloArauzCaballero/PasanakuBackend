@@ -62,6 +62,7 @@ final class EventosDeLaDevolucion {
             Orden orden,
             Entrega entrega,
             AsientoDeEntrega asiento,
+            int numeroDePago,
             OffsetDateTime ahora,
             UUID traza) {
         outbox.emitir(
@@ -75,6 +76,7 @@ final class EventosDeLaDevolucion {
                                 "ordenId", orden.id().toString(),
                                 "entregaId", orden.entregaId().toString(),
                                 "grupoId", entrega.grupoId().toString(),
+                                "numeroDePago", numeroDePago,
                                 "asiento", asiento.inverso()),
                         traza));
         outbox.emitir(

@@ -16,10 +16,12 @@
     "ordenId": "uuid de la orden de desembolso que volvio",
     "entregaId": "uuid de la entrega",
     "grupoId": "uuid del grupo",
+    "numeroDePago": "entero desde 1: que pago de esa entrega se devolvio",
     "asiento": "el asiento inverso: origenTipo, origenId y partidas (cuenta logica, debe, haber, moneda)"
   },
   "consumidorExige": [
     "grupoId",
+    "numeroDePago",
     "asiento"
   ],
   "ejemplo": {
@@ -27,6 +29,7 @@
     "ordenId": "e2000000-0000-4000-8000-000000000005",
     "entregaId": "e2000000-0000-4000-8000-000000000001",
     "grupoId": "e2000000-0000-4000-8000-000000000002",
+    "numeroDePago": 1,
     "asiento": {
       "origenTipo": "ENTREGA",
       "origenId": "e2000000-0000-4000-8000-000000000001",
@@ -50,6 +53,6 @@
     "entregas publica el aviso en la misma transaccion que marca la orden DEVUELTA_POR_BANCO (outbox)",
     "puede llegar mas de una vez, con el mismo identificador",
     "si llega antes que el asiento que reversa, el mayor lo reintenta (AP-CU24-06)",
-    "despues puede llegar otro desembolso_acreditado con el mismo origen: es el pago nuevo y se asienta"
+    "despues puede llegar otro desembolso_acreditado con el mismo origen: es el pago nuevo, con numeroDePago 2, y se asienta; si se adelanta a esta devolucion, el mayor lo reintenta (AP-CU24-06)"
   ]
 }

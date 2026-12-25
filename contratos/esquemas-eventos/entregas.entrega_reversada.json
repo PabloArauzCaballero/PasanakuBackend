@@ -12,6 +12,7 @@
     "grupoId": {
       "type": "string"
     },
+    "numeroDePago": {},
     "ordenId": {
       "type": "string"
     }
@@ -21,6 +22,7 @@
     "claveIdempotencia",
     "entregaId",
     "grupoId",
+    "numeroDePago",
     "ordenId"
   ],
   "additionalProperties": false

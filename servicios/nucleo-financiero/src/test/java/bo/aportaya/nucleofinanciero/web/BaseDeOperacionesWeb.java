@@ -98,6 +98,9 @@ abstract class BaseDeOperacionesWeb {
     protected OrdenesExistentes existentes;
 
     @MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.PreparacionDeRetiro preparacionDeRetiro;
+
+    @MockitoBean
     protected QrDeLaBilletera qrDeLaBilletera;
 
     protected static Dinero bob(String monto) {

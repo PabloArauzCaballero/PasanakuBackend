@@ -5,6 +5,7 @@ import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.SalidaIntento;
 import bo.aportaya.entregas.dominio.AsientoDeEntrega;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio.Orden;
+import bo.aportaya.entregas.infraestructura.DevolucionRepositorio;
 import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
@@ -29,6 +30,7 @@ final class AcreditacionDePago {
     private final DesembolsoRepositorio desembolsos;
     private final EntregaRepositorio entregas;
     private final Outbox outbox;
+    private final DevolucionRepositorio devoluciones = new DevolucionRepositorio();
 
     AcreditacionDePago(DesembolsoRepositorio desembolsos, EntregaRepositorio entregas, Outbox outbox) {
         this.desembolsos = desembolsos;
@@ -84,6 +86,8 @@ final class AcreditacionDePago {
                                 "referenciaProveedor", entrada.referenciaProveedor(),
                                 "monto", orden.monto().toString(),
                                 "moneda", orden.monto().moneda().name(),
+                                // Distingue el pago nuevo, tras una devolucion, del mismo aviso repetido.
+                                "numeroDePago", devoluciones.numeroDePago(dsl, orden.entregaId(), orden.id()),
                                 // El mayor lo escribe nucleo-financiero: aca viaja la propuesta que cuadra.
                                 "asiento",
                                         new AsientoDeEntrega(
