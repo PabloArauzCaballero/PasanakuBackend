@@ -36,6 +36,11 @@ class CU24DiferenciaDeCustodiaTest extends BaseDeCU24 {
         {"2.1.03", "PASIVO", "ACREEDORA"},
         {"2.1.04", "PASIVO", "ACREEDORA"},
         {"2.3.02", "PASIVO", "ACREEDORA"},
+        {"4.1.01", "INGRESO", "ACREEDORA"},
+        {"4.1.02", "INGRESO", "ACREEDORA"},
+        {"2.2.01", "PASIVO", "ACREEDORA"},
+        {"2.2.02", "PASIVO", "ACREEDORA"},
+        {"1.2.01", "ACTIVO", "DEUDORA"},
         {"4.9.99", "INGRESO", "ACREEDORA"}
     };
 
@@ -121,8 +126,37 @@ class CU24DiferenciaDeCustodiaTest extends BaseDeCU24 {
     }
 
     @Test
-    @DisplayName("cuadre: una comisión cobrada que queda en custodia se ve como sobrante")
-    void laComisionSobra() {
+    @DisplayName("cuadre: una comisión de 100 en custodia no avisa, y no tapa un faltante de 60")
+    void laComisionNoTapaUnFaltante() {
+        desdeCero(d -> {
+            asiento(d, "1.1.01", "2.1.01", "1000.00");
+            asiento(d, "2.1.01", "4.1.01", "87.00");
+            asiento(d, "2.1.01", "2.2.01", "13.00");
+            assertThat(alarma(d)).as("lo cobrado sigue en custodia").containsExactly(0, 0, 0, 0);
+
+            asiento(d, "4.9.99", "1.1.01", "60.00");
+            assertThat(alarma(d))
+                    .as("alcanza para los clientes, pero faltan 60")
+                    .containsExactly(1, 0, 1, 0);
+        });
+    }
+
+    @Test
+    @DisplayName("cuadre: una comisión devengada no se espera en custodia hasta que se cobra")
+    void devengadaSinCobrar() {
+        desdeCero(d -> {
+            asiento(d, "1.1.01", "2.1.01", "1000.00");
+            asiento(d, "1.2.01", "4.1.01", "100.00");
+            assertThat(alarma(d)).as("devengada").containsExactly(0, 0, 0, 0);
+
+            asiento(d, "2.1.01", "1.2.01", "100.00");
+            assertThat(alarma(d)).as("cobrada").containsExactly(0, 0, 0, 0);
+        });
+    }
+
+    @Test
+    @DisplayName("cuadre: lo que sale por una cuenta sin clasificar queda sin explicar")
+    void cuentaSinClasificar() {
         desdeCero(d -> {
             asiento(d, "1.1.01", "2.1.01", "1000.00");
             asiento(d, "2.1.01", "4.9.99", "10.00");

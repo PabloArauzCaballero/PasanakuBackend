@@ -4666,25 +4666,32 @@ $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SE
 REVOKE ALL ON FUNCTION fn_ops_control_de_saldos_contables() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_control_de_saldos_contables() TO rol_alarmas;
 
--- ¿Lo que hay en custodia alcanza para lo que se debe? Lo lee la alarma cada minuto: sale del saldo guardado de cada cuenta
--- (R-CTB-22), no de recorrer el mayor. Dice en cuántas monedas falta o sobra, nunca cuánto. Ajeno es lo de personas, grupos, fondo
--- de garantía, saldos sin identificar y negocios. Las columnas `en_camino` suman 1.1.02, lo cobrado que todavía no llegó a la
--- custodia: si eso respalda o no lo decide Contabilidad, y cuál se mira lo elige la regla de alerta.
+-- ¿Lo que hay en custodia es lo que tiene que haber? Lo lee la alarma cada minuto: sale del saldo guardado de cada cuenta
+-- (R-CTB-22), no de recorrer el mayor. Dice en cuántas monedas falta o sobra sin explicación, nunca cuánto.
+-- Tiene que haber lo AJENO (personas, grupos, fondo de garantía, sin identificar y negocios) más lo RETENIDO: comisiones e
+-- impuestos ya cobrados, que siguen en custodia. Sin lo retenido, una comisión acumulada taparía un faltante del mismo tamaño.
+-- Lo devengado sin cobrar (1.2.01) se resta: todavía no entró. Cualquier otra cuenta queda sin explicar, a propósito.
+-- Provisorio hasta Contabilidad. Cuando exista el traspaso de lo retenido a la empresa, su cuenta de destino se resta acá: el
+-- ingreso no baja con el traspaso, y mientras no se la sume la alarma lo va a decir.
+-- Las columnas `en_camino` suman 1.1.02, lo cobrado que todavía no llegó a la custodia; cuál se mira lo elige la regla de alerta.
 CREATE OR REPLACE FUNCTION fn_ops_diferencia_de_custodia()
 RETURNS TABLE (faltan INTEGER, sobran INTEGER, faltan_con_en_camino INTEGER, sobran_con_en_camino INTEGER,
                calculada_en TIMESTAMPTZ) AS $$
   WITH por_moneda AS (
     SELECT COALESCE(SUM(c.saldo) FILTER (WHERE c.codigo = '1.1.01'), 0) AS custodia,
            COALESCE(SUM(c.saldo) FILTER (WHERE c.codigo = '1.1.02'), 0) AS en_camino,
-           COALESCE(SUM(c.saldo) FILTER (WHERE c.codigo NOT IN ('1.1.01', '1.1.02')), 0) AS ajeno
+           COALESCE(SUM(c.saldo) FILTER (WHERE c.codigo IN ('2.1.01', '2.1.02', '2.1.03', '2.1.04', '2.3.02')), 0)
+             + COALESCE(SUM(c.saldo) FILTER (WHERE c.codigo IN ('4.1.01', '4.1.02', '2.2.01', '2.2.02')), 0)
+             - COALESCE(SUM(c.saldo) FILTER (WHERE c.codigo = '1.2.01'), 0) AS esperada
       FROM nucleo_financiero.cuenta_contable c
-     WHERE c.codigo IN ('1.1.01', '1.1.02', '2.1.01', '2.1.02', '2.1.03', '2.1.04', '2.3.02')
+     WHERE c.codigo IN ('1.1.01', '1.1.02', '2.1.01', '2.1.02', '2.1.03', '2.1.04', '2.3.02',
+                        '4.1.01', '4.1.02', '2.2.01', '2.2.02', '1.2.01')
      GROUP BY c.moneda
   )
-  SELECT (count(*) FILTER (WHERE custodia < ajeno))::integer,
-         (count(*) FILTER (WHERE custodia > ajeno))::integer,
-         (count(*) FILTER (WHERE custodia + en_camino < ajeno))::integer,
-         (count(*) FILTER (WHERE custodia + en_camino > ajeno))::integer,
+  SELECT (count(*) FILTER (WHERE custodia < esperada))::integer,
+         (count(*) FILTER (WHERE custodia > esperada))::integer,
+         (count(*) FILTER (WHERE custodia + en_camino < esperada))::integer,
+         (count(*) FILTER (WHERE custodia + en_camino > esperada))::integer,
          clock_timestamp()
     FROM por_moneda
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;

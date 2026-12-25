@@ -7,7 +7,7 @@
 ## Alcance
 - IN: `fn_ops_diferencia_de_custodia()` y su prueba.
 - OUT: las reglas ALR-33 y ALR-34, el aviso y su procedimiento (los escribe E6).
-- Ambigüedades registradas: si lo que va en camino (1.1.02) respalda, y si la comisión que queda en custodia cuenta como sobrante. Las responde Contabilidad; la función devuelve los dos casos de la primera.
+- Ambigüedades registradas: si lo que va en camino (1.1.02) respalda, que responde Contabilidad: la función devuelve los dos casos. La comisión retenida cuenta como explicada, por decisión provisoria de la orquestadora.
 
 ## H1 — La alarma puede leer la diferencia
 **CA:** Dado un mayor con una diferencia, cuando el rol de alarmas consulta, entonces recibe cuántas monedas, nunca cuánto ni en qué cuenta.
@@ -23,3 +23,4 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Cuenta faltantes y sobrantes, con y sin lo que va en camino | cuadra, falta, sobra y en camino dan lo esperado | `:servicios:nucleo-financiero:integrationTest --tests '*DiferenciaDeCustodia*'` → 0 fallas | HECHO |
 | H1.S1.M2 | Solo `rol_alarmas` la ejecuta | `svc_nucleo_financiero` recibe permiso denegado, y `rol_alarmas` no lee la tabla | mismo comando | HECHO |
+| H1.S1.M3 | Lo cobrado y retenido (comisiones e impuestos) se espera en custodia | con 100 de comisión y 60 de faltante, avisa que falta | mismo comando | HECHO |
