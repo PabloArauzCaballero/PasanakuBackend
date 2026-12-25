@@ -17,6 +17,8 @@ dependencies {
     implementation(libs.junit.platform.launcher)
     runtimeOnly(libs.postgresql)
 
+    // La regla de la transaccion se prueba sobre codigo que usa `Datos` de verdad.
+    testImplementation(project(":plataforma:comun-datos"))
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 

@@ -1,0 +1,46 @@
+Servicios reales (17 + gateway + PostgreSQL, Kafka, Redis), datos sinteticos, identidad/grupos/transparencia de esta rama.
+
+## Interruptor apagado (sin cargar)
+17 ingresaron
+interruptor en identidad: (sin cargar)
+companero del grupo                                  reputacion  200 nivel=SIN_HISTORIAL tieneHistorial=False puntaje=no
+companero del grupo                                  telefono    403 AP-SEG-01
+uno mismo                                            reputacion  200 nivel=SIN_HISTORIAL tieneHistorial=False puntaje=no
+uno mismo                                            telefono    403 AP-SEG-01
+quien no es del grupo                                reputacion  403 AP-SEG-01
+quien no es del grupo                                telefono    403 AP-SEG-01
+pregunta quien esta ACEPTADO_PENDIENTE_FIRMA         reputacion  403 AP-SEG-01
+pregunta quien esta ACEPTADO_PENDIENTE_FIRMA         telefono    403 AP-SEG-01
+preguntan por quien esta ACEPTADO_PENDIENTE_FIRMA    reputacion  403 AP-SEG-01
+preguntan por quien esta ACEPTADO_PENDIENTE_FIRMA    telefono    403 AP-SEG-01
+pregunta quien esta RETIRADO                         reputacion  403 AP-SEG-01
+pregunta quien esta RETIRADO                         telefono    403 AP-SEG-01
+preguntan por quien esta RETIRADO                    reputacion  403 AP-SEG-01
+preguntan por quien esta RETIRADO                    telefono    403 AP-SEG-01
+pregunta quien esta EXPULSADO                        reputacion  403 AP-SEG-01
+pregunta quien esta EXPULSADO                        telefono    403 AP-SEG-01
+preguntan por quien esta EXPULSADO                   reputacion  403 AP-SEG-01
+preguntan por quien esta EXPULSADO                   telefono    403 AP-SEG-01
+
+## Interruptor encendido
+17 ingresaron
+interruptor en identidad: true
+companero del grupo                                  reputacion  200 nivel=SIN_HISTORIAL tieneHistorial=False puntaje=no
+companero del grupo                                  telefono    200 telefono del otro
+uno mismo                                            reputacion  200 nivel=SIN_HISTORIAL tieneHistorial=False puntaje=no
+uno mismo                                            telefono    200 telefono del otro
+quien no es del grupo                                reputacion  403 AP-SEG-01
+quien no es del grupo                                telefono    403 AP-SEG-01
+pregunta quien esta ACEPTADO_PENDIENTE_FIRMA         reputacion  403 AP-SEG-01
+pregunta quien esta ACEPTADO_PENDIENTE_FIRMA         telefono    403 AP-SEG-01
+preguntan por quien esta ACEPTADO_PENDIENTE_FIRMA    reputacion  403 AP-SEG-01
+preguntan por quien esta ACEPTADO_PENDIENTE_FIRMA    telefono    403 AP-SEG-01
+pregunta quien esta RETIRADO                         reputacion  403 AP-SEG-01
+pregunta quien esta RETIRADO                         telefono    403 AP-SEG-01
+preguntan por quien esta RETIRADO                    reputacion  403 AP-SEG-01
+preguntan por quien esta RETIRADO                    telefono    403 AP-SEG-01
+pregunta quien esta EXPULSADO                        reputacion  403 AP-SEG-01
+pregunta quien esta EXPULSADO                        telefono    403 AP-SEG-01
+preguntan por quien esta EXPULSADO                   reputacion  403 AP-SEG-01
+preguntan por quien esta EXPULSADO                   telefono    403 AP-SEG-01
+rastros de lectura de telefono nuevos: 2

@@ -4,6 +4,7 @@ import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPac
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideOutsideOfPackages;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
+import bo.aportaya.plataforma.pruebas.arquitectura.TransaccionAbierta;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
@@ -57,4 +58,8 @@ class ArquitecturaTest {
             .should()
             .dependOnClassesThat()
             .resideInAPackage("..infraestructura..");
+
+    // Quien llega a Datos sin transaccion falla para todos, y una prueba que abre la suya no lo ve.
+    @ArchTest
+    static final ArchRule todoCaminoALosDatosAbreSuTransaccion = TransaccionAbierta.EN_TODO_CAMINO_A_LOS_DATOS;
 }
