@@ -13,6 +13,11 @@ Fugas que encontro en la primera version de esta regla, ya corregidas:
 "personas 0, 2, 5 y 9": sumando un mes con otro que lo reversa casi entero quedaban cuatro personas
 "operacion 257": un mes publicado semanas tarde, comparado con lo que ya se veia
 
+CORRECCION en 0b0aa3ccd (P1 de R5: lo que vence el ultimo dia del mes contaba en dos meses)
+cuatro deben 500 con gracia 31/1 y una con 12/2 -> enero 2.000,00 y 4 personas; febrero 2.500,00 y 1 persona (no se publica)
+volumen: grupo que arranca en el mes -> 3; mes siguiente, o primer dia -> 0
+aportes integracion 350, indicadores de grupos 10 y de nucleo-financiero 15 -> 0 fallas
+
 REGLA (CUOcultamientoDeIndicadoresTest, CUOcultamientoDeTotalesTest)
 dia -> SOLO_POR_MES | mes con 4 personas -> POCAS_PERSONAS | dentro de la semana -> TODAVIA_NO
 pasada la semana con pocas y despues 50 -> FUERA_DE_PLAZO | anio con un mes oculto -> FALTAN_MESES | saldos -> SOLO_LIBRO

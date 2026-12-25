@@ -1,12 +1,13 @@
-Rama -h8, commit f420a95e1, sobre -h7 fc3f12fc8 (datos sinteticos)
+Rama -h8, commit cead1c3c6, sobre -h7 0b0aa3ccd (datos sinteticos)
 Indicadores, por moneda: DINERO_DE_CLIENTES, DINERO_EN_CUSTODIA, COBERTURA_DE_CUSTODIA, APORTES_COBRADOS, RETIROS_PENDIENTES,
 DIFERENCIAS_CON_PROVEEDOR. Los que ya habia en bolivianos salen tambien en dolares.
 
 CUADRE (CUIndicadoresDeTesoreriaTest): recarga 100,00 + recarga 25,50 devuelta al dia siguiente
 al cierre del dia 2: clientes 125,50, custodia 125,50 | del dia 3: 100,00 y 100,00, cobertura 1
 la misma cuenta con SUM(haber) - SUM(debe) directo sobre el mayor -> 100,00
+entregado: 500 que salen del grupo, 50 al fondo -> 450; revertida ocho dias despues -> -450 ese dia
 antes del primer asiento -> sin valor, SIN_DATOS | saldos y cobertura -> solo para el libro
 
-nucleo-financiero 161/166/755, 0 fallas, con cobertura y limites de tamano · backoffice 1.936, tipos y lint
+nucleo-financiero 161/166/756, 0 fallas, con cobertura y limites de tamano · backoffice 1.936, tipos y lint
 visual del tablero financiero 5 de 5
 No corrido en esta rama: las suites de los otros seis servicios, que no cambian respecto de -h7

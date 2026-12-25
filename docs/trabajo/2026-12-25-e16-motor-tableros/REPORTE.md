@@ -1,9 +1,9 @@
 # Reporte — Motor de tableros del negocio (E16)
 
-> **AVANCE: 22 / 47 — 46,8 %.**
+> **AVANCE: 23 / 48 — 47,9 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md)
-- Ramas: `claude/e16-motor-tableros-20261225` (documentos), y de código, sin PR: `-h2` `a3e3e6940`, `-h3` `00ed94ab0`, `-h5` `39c8d65c7` y `-h4` `734fc2559`, aprobadas por R6; `-h6` `cbcdcc825` y `-h7` `fc3f12fc8`, esperan a R5; `-h8` (primera parte de Finanzas), sobre `-h7`
+- Ramas: `claude/e16-motor-tableros-20261225` (documentos), y de código, sin PR: `-h2` `a3e3e6940`, `-h3` `00ed94ab0`, `-h5` `39c8d65c7` y `-h4` `734fc2559`, aprobadas por R6; `-h6` `cbcdcc825`, aprobada por R5; `-h7` `0b0aa3ccd`, corregida y a la espera de R5; `-h8` `cead1c3c6` (primera parte de Finanzas), sobre `-h7`, la revisa R2 después
 - Peldaño de evidencia: `TESTED` en H1.S1, en lo cerrado de H1.S2 y en las descargas; el resto, sin código
 
 ## Completado
@@ -31,6 +31,7 @@
 | H1.S2.M12 | Un importe con todas sus operaciones reversadas deja de publicarse | `*CUIndicadoresRetirados*` | `evidencia/h7-ocultamiento.txt` |
 | H3.S1.M12 | Una descarga lenta no deja sin PDF a los demás | `*TurnosDePdf*` | `evidencia/h4-pdf.txt` |
 | H1.S3.M1 | Tesorería ve el dinero de clientes, la custodia, la cobertura y lo pendiente, por moneda (`-h8`) | `*CUIndicadoresDeTesoreria*` | cuadra con el mayor, `evidencia/h8-tesoreria.txt` |
+| H1.S3.M7 | Lo entregado a participantes, desde el asiento de cada entrega (`-h8`) | `*CUIndicadoresDeTesoreria*` | ídem |
 
 ## A medias
 ninguna
@@ -41,7 +42,7 @@ ninguna
 | H1.S1.M4, áreas por cargo | TODO | Los permisos de E13 en `dev`. Es obligatorio antes de producción |
 | H1.S2.M6 y M9 | TODO | Nada |
 | H1.S2.M13, usuario en el evento de período abierto | TODO | Que #1048 de E11 entre a `dev` |
-| H1.S3.M7, lo entregado a participantes | TODO | Que `nucleo-financiero` asiente la entrega del fondo |
+| H1.S3.M8, dominancia de una persona en un importe | TODO | Nada. Condición de producción, después de Finanzas |
 | Resto de H1.S3, H2 y H3 | TODO | Lo anterior |
 
 ## Evidencia
@@ -65,6 +66,8 @@ Artifact de capturas: ninguno. Se generan con el comando de arriba en `.playwrig
 - Se sumaron siete microtareas por hallazgos y por pedidos de la orquestadora y de R6.
 
 ## Riesgos residuales
+- Si alguien agrega una reprogramación que mueva la gracia de un aporte ya vencido, esa deuda contaría como nueva en otro mes. Hoy ningún código lo hace.
+- Lo entregado se calcula con asientos de prueba iguales a los de `dev`; con la entrega real de `dev` no se probó, porque la rama es anterior.
 - Una foto del momento (dinero en mora, personas con cupo activo) no se puede recuperar: ese día queda como hueco.
 - Una persona puede ser casi todo el importe de un mes con cinco. El mínimo cuenta personas, no su peso.
 - Una cobertura del fondo reversada no guarda la fecha: si pasa después de publicado el mes, ningún mes la resta. Hoy ningún código escribe ese estado.
@@ -82,6 +85,7 @@ Artifact de capturas: ninguno. Se generan con el comando de arriba en `.playwrig
 
 ## Decisiones y ambigüedades
 - D1 a D6 rigen con la recomendación del PLAN, como provisorias, según la orquestadora. Falta la respuesta del usuario.
-- FINANCE_MANAGER no ve importes diarios hasta que E13 confirme que dirige Tesorería o Contabilidad. Dirección espera al usuario.
+- FINANCE_MANAGER se trata como un área, sin importes diarios. E13 confirmó que dirige Tesorería y tiene sus mismos permisos; la orquestadora lo dejó así hasta que decida el usuario. Se cambia en un solo lugar: `TABLEROS_CARGOS_QUE_VEN_EL_LIBRO`. Dirección espera lo mismo.
+- Corrección: di por faltante el asiento de la entrega del fondo. Está en `dev` desde hoy; mi rama partió de antes.
 - Quién aprueba las metas queda abierto: E13 crea el permiso sin asignarlo.
 - Corrección: informé que el reporte «baja» valores ocultos. Es una fuga latente, porque CU-58 no genera el archivo.

@@ -75,7 +75,8 @@ tabla, `indicador_publicado`, que solo agrega y admite una fila por indicador, m
 
 **A quién cuenta el mínimo de un mes.** A quien operó **ese** mes y no se le deshizo dentro de él. Quien solo tuvo un reverso
 de otro mes no cuenta: sumando los dos meses su operación se cancela, y quedarían a la vista los pocos que no se cancelan. En
-un saldo cuentan quienes entraron en el mes y siguen al cierre.
+un saldo cuentan quienes entraron en el mes y siguen al cierre, con el mismo corte de fecha que usa el valor: quien ya estaba en
+el cierre anterior no entra de nuevo.
 
 *Por qué alcanza.* En cualquier cuenta con varios meses, el último que se usa tiene cinco personas o más con operaciones
 propias que ningún mes anterior contiene y que ningún mes posterior, porque no se usa, puede cancelar. Por eso ninguna suma o
@@ -102,7 +103,8 @@ mes publicado fuera de plazo.
 | La meta, el color o el orden | Con el valor oculto no salen cantidad de casos, variación, cumplimiento de meta ni color. Las tarjetas van en el orden del tablero |
 
 **Lo que esta regla no cubre.**
-- Una persona puede ser casi todo el importe de un mes en el que hay cinco. El mínimo cuenta personas, no su peso.
+- Una persona puede ser casi todo el importe de un mes en el que hay cinco. El mínimo cuenta personas, no su peso. Es
+  condición de producción cerrarlo con una regla de dominancia (H1.S3.M8).
 - Una cobertura del fondo reversada no guarda cuándo se reversó: si pasa después de publicar el mes, las áreas siguen viendo el
   importe de ese mes y ningún mes lo resta. Hoy ningún código escribe ese estado.
 - El atacante conoce solo los tableros. Quien además sabe por otro lado el importe de cuatro de las cinco deduce el quinto.

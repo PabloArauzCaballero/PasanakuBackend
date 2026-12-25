@@ -85,7 +85,8 @@
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S3.M1 | Tesorería desde el mayor, por moneda: seis indicadores nuevos (`-h8`) | Cada total coincide con la consulta directa | `:servicios:nucleo-financiero:integrationTest --tests '*Indicadores*'` → `evidencia/h8-tesoreria.txt` | HECHO |
-| H1.S3.M7 | Lo entregado a participantes, desde el mayor | Coincide con la consulta directa | mismo comando, cuando `nucleo-financiero` asiente esa entrega | TODO |
+| H1.S3.M7 | Lo entregado a participantes, desde el mayor (`-h8`) | Dos entregas de 450, una revertida días después: 900, −450 y 450 en el mes | mismo comando → `evidencia/h8-tesoreria.txt` | HECHO |
+| H1.S3.M8 | Dominancia: un importe no se publica si una sola persona aporta una parte dominante. Umbral configurable, con su fuente citada. Condición de PRODUCCIÓN, después de Finanzas | Con cinco personas y una con casi todo, el mes no sale, y dice por qué sin decir cuántas son | prueba en cada servicio y en `*CUAtaque*` | TODO |
 | H1.S3.M2 | Gráficos accesibles en `packages/ui` | Tabla equivalente, teclado y dos temas | pruebas de accesibilidad | TODO |
 | H1.S3.M3 | Pantalla de Finanzas con evolución y comparación | Los cuatro estados resueltos | prueba y capturas en tres anchos | TODO |
 | H1.S3.M4 | Clic que lleva a la lista, según permiso | Sin permiso no hay enlace ni acceso | prueba de extremo a extremo | TODO |
