@@ -24,7 +24,7 @@ public class FiltroDePlazo extends OncePerRequestFilter {
 
     public static final int ORDEN = FiltroDeIdempotenciaPersistida.ORDEN + 1;
 
-    private static final CodigoError SIN_TERMINAR = CodigoError.de(0, 3);
+    private static final CodigoError SIN_TERMINAR = CodigoError.de(0, 4);
     private static final int REINTENTAR_EN_SEGUNDOS = 5;
 
     private final Duration plazo;

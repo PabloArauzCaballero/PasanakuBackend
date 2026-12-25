@@ -173,7 +173,7 @@ había dejado de esperar. «No figura» no quería decir que no se hizo.
 **Decisión.** `aportaya.plazo-del-pedido` (20 segundos en `nucleo-financiero` y `aportes`; sin declarar, no hay plazo). Vencido, no se
 confirma ninguna transacción más: lo mira la aplicación justo antes del `COMMIT` y la base corta cada espera.
 
-- Contesta `503 AP-CU00-03`: «todavía no sabemos cómo terminó». No dice que no se hizo, porque pudo confirmarse una parte.
+- Contesta `503 AP-CU00-04`: «todavía no sabemos cómo terminó». No dice que no se hizo, porque pudo confirmarse una parte.
 - Se repite con la **misma** clave: un `503` no queda como respuesta final. Código propio y no `AP-CU00-02`, que es otro intento en curso.
 - El plazo rodea la operación, no el guardado de su respuesta. Alcanza a los pedidos con `Idempotency-Key`; no a trabajos ni avisos.
 

@@ -21,7 +21,7 @@ class CU12TopeDeDuracionTest extends BaseDeTransferenciaConfirmada {
 
         var r = transferir("40.00", clave, codigo);
         assertThat(r.estado()).as(r.crudo()).isEqualTo(503);
-        assertThat(r.codigo()).isEqualTo("AP-CU00-03");
+        assertThat(r.codigo()).isEqualTo("AP-CU00-04");
         assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
         assertThat(consumidas()).isZero();
 

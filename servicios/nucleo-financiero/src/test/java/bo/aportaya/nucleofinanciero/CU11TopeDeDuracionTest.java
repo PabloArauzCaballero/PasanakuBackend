@@ -47,7 +47,7 @@ class CU11TopeDeDuracionTest extends BaseConRolReal {
             long desde = System.nanoTime();
             var r = retirar(destino, "100.00", clave, codigo);
             assertThat(r.estado()).as(r.crudo()).isEqualTo(503);
-            assertThat(r.codigo()).isEqualTo("AP-CU00-03");
+            assertThat(r.codigo()).isEqualTo("AP-CU00-04");
             assertThat(r.crudo()).doesNotContain("no se hizo", "100.00");
             assertThat(Duration.ofNanos(System.nanoTime() - desde)).isLessThan(Duration.ofSeconds(5));
             otra.rollback();

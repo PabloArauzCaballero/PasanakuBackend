@@ -80,7 +80,7 @@ class FiltroDePlazoTest {
         for (int estado : new int[] {500, 422, 409}) {
             var r = pasar(pedido(true), contesta(estado, true));
             assertThat(r.getStatus()).as("" + estado).isEqualTo(503);
-            assertThat(r.getHeader("codigo")).isEqualTo("AP-CU00-03");
+            assertThat(r.getHeader("codigo")).isEqualTo("AP-CU00-04");
             assertThat(r.getContentAsString()).isEmpty();
         }
         assertThat(pasar(pedido(true), (p, r) -> {
