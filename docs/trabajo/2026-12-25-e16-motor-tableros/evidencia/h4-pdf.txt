@@ -1,0 +1,10 @@
+Rama -h4, commit f8eea730f. :plataforma:comun-documentos:check y testBarrido -> 58 pruebas, 0 fallas
+
+Con la imagen de produccion, 512 MB, solo lectura, /tmp en memoria:
+filas=3650 pag=98   heap 32 MB, 0,5 CPU  15,1 s
+filas=3650 pag=98   tres a la vez, heap 64 MB, 0,5 CPU  44 s los tres
+filas=9000          TOPE de 100 paginas, archivo de 0 bytes
+Antes de fijar el tope, con 1 CPU: 199 pag -> falla con 32 MB, entra en 48. 403 pag -> falla con 64 MB, entra en 96
+403 pag con 0,5 CPU y heap libre: 38,7 s, 386 MB residentes
+pdfinfo: Tagged yes, version 1.7. Paginas 1 y 3 miradas.
+OSV 2026-12-25: pdfbox, pdfbox-io, fontbox 3.0.8 y commons-logging 1.4.0 sin resultados (control: pdfbox 2.0.22 si los da)

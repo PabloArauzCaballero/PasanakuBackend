@@ -73,6 +73,7 @@
 | H1.S2.M6 | Valor en curso, solo cantidades no sensibles | Un importe en curso no se publica | prueba de integración | TODO |
 | H1.S2.M8 | Ocultamiento decidido al guardar, contando personas, con la regla día contra mes | Restando lo visible no se obtiene un valor oculto | prueba de integración | TODO |
 | H1.S2.M9 | Retención corregida con versión nueva (C7) y fórmula de comisiones (C8) | Lo ya publicado no cambia y dice desde cuándo rige | pruebas de `grupos` y `nucleo-financiero` | TODO |
+| H1.S2.M10 | La variación guardada del reporte sigue la misma regla que la pantalla (P2 de R6) | Con el período anterior oculto, el reporte no muestra variación | `:servicios:auditoria:integrationTest --tests '*CU58Semillas*'` | TODO |
 | H1.S2.M7 | Mismo mensaje dos veces y consumidor caído | Un solo valor | prueba con Kafka real | TODO |
 
 ### H1.S3 — Indicadores y pantalla de Finanzas
@@ -115,8 +116,8 @@
 | H3.S1.M7 | Sistemas y Dirección | Dirección ve de todas las áreas | prueba web | TODO |
 | H3.S1.M8 | Descarga en CSV y PDF | Lo oculto en pantalla sale oculto | prueba del archivo | TODO |
 | H3.S1.M9 | CU-58 genera y entrega el archivo, con permiso, rastro y vencimiento | El archivo trae lo mismo que la pantalla y vence | prueba de integración | TODO |
-| H3.S1.M10 | Pieza común de documentos en `comun-archivos`: modelo y CSV (pedida por E15) | Miles de filas sin juntarlas, fórmulas neutralizadas, filas, bytes y huella | `:plataforma:comun-archivos:check` → `evidencia/h3-documento-csv.txt` | HECHO |
-| H3.S1.M11 | La misma pieza en PDF: encabezado por página, número de página, totales, código y QR | Cada página repite el encabezado y los totales van al final | `:plataforma:comun-archivos:check` y páginas miradas | TODO |
+| H3.S1.M10 | Pieza común de documentos, modelo y CSV, en `comun-documentos` (`-h3`) | Ningún texto se ejecuta, con cuatro separadores | `:plataforma:comun-documentos:check` y LibreOffice real → `evidencia/h3-csv-libreoffice.txt` | HECHO |
+| H3.S1.M11 | La misma pieza en PDF (`-h4`) | Cada página repite el encabezado, los totales van al final y 98 páginas entran en 32 MB | `:plataforma:comun-documentos:check`, páginas miradas → `evidencia/h4-pdf.txt` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

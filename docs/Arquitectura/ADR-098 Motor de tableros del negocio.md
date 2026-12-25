@@ -34,7 +34,8 @@ avisos y descarga. El inventario y sus fallas están en `docs/trabajo/2026-12-25
    que le falta una parte no se publica.
 9. **Gráficos propios en `packages/ui`, en SVG.** Son cuatro formas (línea, barras, cifra y tabla). Una librería suma
    peso y superficie, y la tabla equivalente, el teclado y los dos temas habría que hacerlos igual.
-10. **El PDF usa lo que defina E15** para el extracto. Hasta entonces hay CSV.
+10. **Un módulo común escribe lo que se descarga**, en CSV y en PDF: `plataforma/comun-documentos`. Lo usan tableros,
+    reportes, extractos y libros contables.
 
 ## Permisos
 
@@ -52,13 +53,27 @@ avisos y descarga. El inventario y sus fallas están en `docs/trabajo/2026-12-25
 indicador declara en el catálogo qué cuenta: personas, comercios, grupos, o «ninguno» si no hay nadie detrás (pedidos
 al servidor, días cerrados). Hoy varios cuentan operaciones: cambiarlos sube su versión.
 
-**Dónde se decide.** Una sola vez, en `auditoria`, al guardar el valor. La fila queda marcada como visible u oculta, y
-pantalla, serie, descarga, reporte y aviso leen esa marca. Ninguna salida decide por su cuenta.
+**A quién se le oculta** (provisorio, falta que lo confirme el usuario; configurable). Tesorería, Contabilidad y Auditoría
+ven los importes del día cerrado aunque haya una sola persona detrás: ya ven cada movimiento en el libro, y ocultarles el
+total no protege a nadie. Las demás áreas no reciben importes diarios: solo del mes cerrado, con el mínimo.
+
+**Dónde se decide.** Una sola vez, en `auditoria`, al guardar el valor, para cada uno de esos dos públicos. Pantalla,
+serie, descarga, reporte y aviso leen esa decisión. Ninguna salida decide por su cuenta.
+
+**Lo que ya se mostró no se vuelve a ocultar.** Quien lo vio lo puede haber bajado. Cada valor guarda desde cuándo es
+visible, y lo que se retiene es siempre lo que todavía no salió: si un día quedó oculto y publicar el mes lo delata, el
+que no se publica es el mes.
+
+**Personas distintas de un conjunto las cuenta el servicio dueño.** Tres personas del lunes y tres del martes pueden ser
+las mismas tres, así que `auditoria` no suma cantidades de personas. El servicio manda, con el mes, cuántas personas
+distintas hubo en los días que quedaron ocultos; sin ese dato, el mes no se publica.
 
 | Cómo se podría deducir | Defensa |
 |---|---|
 | Total menos los desgloses visibles | Si se oculta una sola parte, se oculta también la siguiente más chica, hasta que lo oculto sume el mínimo |
-| Mes menos los días visibles | La misma regla en el tiempo: días contra su mes y meses contra su año. Si el mes ya se publicó y un día queda oculto, se ocultan días suficientes de ese mes |
+| Mes menos los días visibles | Fuera de los tres cargos no hay importes diarios. Para cantidades y porcentajes, el mes se retiene si delata un día oculto |
+| Un indicador menos otro | El catálogo declara qué indicadores componen a cuál (ingresos = comisiones + publicidad; resultado = ingresos − gastos). El grupo se decide junto: si se oculta una parte sola, se oculta también otra parte o el total |
+| Un saldo menos el del día anterior | En un saldo, el mínimo cuenta a quienes lo **movieron** en el período, no a quienes lo tienen |
 | Una foto en vivo menos la anterior | En vivo no hay importes ni temas sensibles |
 | Dos filtros parecidos | No hay filtros libres ni combinados: un corte por vez, de una lista cerrada, ya calculado y con partes que no se superponen |
 | La moneda | Es un desglose como cualquier otro: en dólares puede haber una sola persona. «Las cantidades totales se muestran siempre» no vale por moneda |
@@ -75,8 +90,37 @@ en su consulta y en el texto de su fórmula, y una prueba siembra uno y comprueb
 ## Descarga
 
 - Mismos permisos, mismo ocultamiento y mismo período que la pantalla.
-- Queda registrado quién la pidió, qué bajó y cuándo. El archivo vence.
-- En CSV, un texto que empieza con `=`, `+`, `-` o `@` se neutraliza para que la planilla no lo ejecute.
+- Queda registrado quién la pidió, qué bajó y cuándo. El archivo vence. Eso lo guarda cada servicio; el módulo común
+  devuelve cantidad de filas, bytes y huella.
+- **CSV.** Un texto no se ejecuta como fórmula, se abra con el separador que se abra. Probado en LibreOffice con coma,
+  punto y coma, tabulador y barra. Hay un formato para personas (`;` y coma decimal, como lee una planilla en español) y
+  uno para sistemas.
+- **PDF.** Texto real y etiquetado para lectores de pantalla, encabezado y número en cada página, totales, y código de
+  verificación con su QR.
+
+### Librería para el PDF: Apache PDFBox 3.0.8
+
+| Alternativa | Licencia | Por qué sí o por qué no |
+|---|---|---|
+| **Apache PDFBox 3.0.8** | Apache 2.0 | Permite etiquetar el documento y trae una fuente libre con tildes y ñ. Hay que armar las páginas a mano |
+| iText | AGPL o comercial | La AGPL obliga a publicar el código del servicio, o a pagar |
+| OpenPDF | LGPL / MPL | Sirve, pero su licencia pide más cuidado y no aporta algo que falte |
+| Imprimir desde el navegador | — | Sin huella ni rastro, y cada navegador da otro archivo |
+
+- **Peso:** 3,8 MB en tres archivos, más `commons-logging`. OSV no lista vulnerabilidades en los cuatro (2026-12-25).
+- **Solo genera.** Nunca abre un PDF: una prueba lo impide, y ningún otro módulo puede compilar contra la librería. El
+  módulo va separado de `comun-archivos` para que los servicios que reciben archivos de la gente no la lleven.
+- **Fuente:** Liberation Sans, licencia SIL OFL 1.1, incluida en PDFBox y embebida. Un emoji sale como «?».
+- **Tope de 100 páginas**, unas 3.700 filas. Pasarlo es un error que ofrece el CSV, nunca un documento cortado. Medido con
+  la imagen de producción:
+
+| Páginas | Memoria mínima que alcanzó | Tiempo con media CPU |
+|---|---|---|
+| 98 | 24 a 32 MB | 15 s |
+| 199 | 48 MB | no medido |
+| 403 | 96 MB | 39 s |
+
+- Por el tiempo, un documento largo se genera en segundo plano y no dentro del pedido. Tres a la vez entran en 64 MB.
 
 ## Qué pasa cuando algo falla
 
@@ -96,10 +140,10 @@ en su consulta y en el texto de su fórmula, y una prueba siembra uno y comprueb
 ## Consecuencias
 
 - Cambia el esquema de `auditoria`: moneda, corrección, motivo, valor en curso, tableros, metas y avisos.
+- Un mes puede quedar sin publicar para las áreas que no son las tres de dinero. La tarjeta dice el motivo.
 - El dinero del día no se ve hasta el cierre. Quien opera Tesorería lo sigue en sus bandejas, no en el tablero.
-- La regla del mes contra los días puede ocultar un día que por sí solo tenía casos suficientes.
 - Contar personas obliga a revisar los 35 indicadores actuales.
 
 ## Pendiente de confirmar
 
-Las respuestas del usuario a D1–D6 (PLAN de E16) y quién aprueba las metas: E13 deja ese permiso creado y sin asignar.
+Las respuestas del usuario a D1–D6 (PLAN de E16), que tres cargos vean los importes diarios sin ocultar y quién aprueba las metas: E13 deja ese permiso creado y sin asignar.
