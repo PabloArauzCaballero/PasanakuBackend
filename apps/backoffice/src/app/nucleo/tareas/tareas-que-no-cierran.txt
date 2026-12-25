@@ -2,9 +2,6 @@
 # al resolver una se borra su línea, y una nueva hace fallar la prueba. No es una autorización: es deuda con nombre.
 
 # Nadie puede terminarla: quien tiene el permiso no abre la pantalla, o ningún rol tiene el permiso.
-nadie GET /publicidad/campanas
-nadie POST /erp/facturas-de-proveedor/{facturaId}/pagos
-nadie POST /publicidad/campanas
 
 # El rol tiene el permiso y la pantalla que hace la tarea no se le abre. Las que quedan son de SUPER_ADMIN: esperan que se decida qué conserva.
 rol SUPER_ADMIN PATCH /auditoria/catalogos/{codigo}/elementos/{id}
@@ -15,7 +12,6 @@ rol SUPER_ADMIN POST /plataforma/incidentes/{incidenteId}/etapa
 rol SUPER_ADMIN PUT /auditoria/catalogos/{codigo}/elementos/{id}
 
 # La pantalla se le abre y el servidor le niega algo que ella pide (a veces, solo al tocar un botón).
-lectura /publicidad/campanas GET /publicidad/campanas · OPERADOR_PUBLICIDAD
 
 # Un rol del personal tiene el permiso y ninguna pantalla lo ofrece. `/identidad/tutoriales` lo pide el centro de ayuda (packages/tutoriales).
 sin-pantalla DELETE /identidad/tutoriales/progreso/{tutorialId}
@@ -68,21 +64,14 @@ sin-pantalla POST /pagos/proveedores/{proveedorId}/activacion
 sin-pantalla POST /pagos/reembolsos/{reembolsoId}/aprobacion
 sin-pantalla POST /pagos/{pagoId}/disputas
 sin-pantalla POST /publicidad/piezas-creativas
-sin-pantalla POST /publicidad/socios-comerciales
-sin-pantalla POST /publicidad/socios-comerciales/{socioId}/verificacion
 sin-pantalla POST /qr/simulador/avisos-de-pago
 sin-pantalla POST /reportes/exportaciones/{exportacionId}/descargas
 sin-pantalla POST /reputacion/bloques
 sin-pantalla POST /reputacion/bloques/desde-el-mayor
-sin-pantalla POST /reputacion/eventos
 sin-pantalla POST /reputacion/eventos/{eventoId}/compensacion
-sin-pantalla POST /reputacion/insignias/evaluacion
 sin-pantalla POST /reputacion/insignias/{otorgadaId}/revocacion
-sin-pantalla POST /reputacion/puntajes
-sin-pantalla POST /reputacion/resenas/{resenaId}/moderacion
 sin-pantalla POST /reputacion/riesgo/alertas/{alertaId}/cierre
 sin-pantalla POST /reputacion/riesgo/evaluacion
-sin-pantalla POST /reputacion/snapshots
 sin-pantalla POST /socios/expedientes
 sin-pantalla POST /socios/{socioId}/productos
 sin-pantalla POST /socios/{socioId}/productos/{publicacionId}/estado
