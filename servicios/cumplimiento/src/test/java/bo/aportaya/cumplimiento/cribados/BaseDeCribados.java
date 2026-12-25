@@ -102,7 +102,6 @@ abstract class BaseDeCribados {
     static void controlEncendido(boolean aplica) {
         dslFixtura.execute("ALTER TABLE cumplimiento.control_de_personas DISABLE TRIGGER tg_control_de_personas_modo");
         dslFixtura.execute("DELETE FROM cumplimiento.control_de_personas");
-        dslFixtura.execute("ALTER TABLE cumplimiento.control_de_personas ENABLE TRIGGER tg_control_de_personas_modo");
         dslFixtura.execute(
                 """
                 INSERT INTO cumplimiento.control_de_personas
@@ -114,6 +113,7 @@ abstract class BaseDeCribados {
                 aplica ? OffsetDateTime.now() : null,
                 aplica ? usuario() : null,
                 aplica ? OffsetDateTime.now() : null);
+        dslFixtura.execute("ALTER TABLE cumplimiento.control_de_personas ENABLE TRIGGER tg_control_de_personas_modo");
     }
 
     /** La cuenta de servicio de publicidad: identidad le abre la misma sesion que a un operador. */

@@ -440,7 +440,8 @@ paths:
       summary: "[INTERNA · SOLO cumplimiento] De estas personas, las que no tienen un documento que se pueda comparar"
       description: >-
         Condicion 125: un documento guardado antes de las huellas, o con otra clave, no se puede comparar. Esas personas se
-        cuentan aparte y nunca quedan por limpias. A lo sumo 200 por pedido. Exige SERVICIO_CUMPLIMIENTO.
+        cuentan aparte y nunca quedan por limpias. Cada una de las que vuelven deja su rastro de lectura. A lo sumo 200 por
+        pedido. Exige SERVICIO_CUMPLIMIENTO.
       requestBody:
         required: true
         content:

@@ -2,9 +2,7 @@ package bo.aportaya.cumplimiento.cribados;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -53,7 +51,11 @@ class GuardiaDelControlDePersonasTest {
         assertThatThrownBy(() -> arrancar(true, new FuenteDeListasDoble(true, "V", ""), fuentes, sinKyc, "staging"))
                 .as("sin ese dato una renovacion se tomaria por un alta")
                 .hasMessageContaining("falta la fecha de la primera aprobacion, que informa kyc.");
-        verify(control, never()).alArrancar(anyBoolean(), anyBoolean(), any());
+        when(sinKyc.informaLaPrimeraAprobacion()).thenReturn(true);
+        assertThatThrownBy(() -> arrancar(true, new FuenteDeListasDoble(true, "V", ""), fuentes, sinKyc, "production"))
+                .as("sin la clave toda alta quedaria frenada")
+                .hasMessageContaining("falta la clave de las huellas de documento en kyc.");
+        verify(control, never()).alArrancar(anyBoolean(), anyBoolean());
     }
 
     @Test
@@ -61,11 +63,11 @@ class GuardiaDelControlDePersonasTest {
             "encendido con las tres, arranca; apagado arranca sin ninguna, y es exigido salvo en local, pruebas o TEST")
     void arranca() {
         arrancar(true, new FuenteDeListasDoble(true, "V", ""), fuentes, fuentes, "production");
-        verify(control).alArrancar(eq(true), eq(true), any());
+        verify(control).alArrancar(true, true);
         arrancar(false, new FuenteDeListasNoConfigurada(), sinIdentidad, sinKyc, "otro-nombre");
-        verify(control).alArrancar(eq(false), eq(true), any());
+        verify(control).alArrancar(false, true);
         arrancar(false, new FuenteDeListasNoConfigurada(), sinIdentidad, sinKyc, "staging");
-        verify(control).alArrancar(eq(false), eq(false), any());
+        verify(control).alArrancar(false, false);
         assertThat(ControlDePersonas.loQueFalta(new FuenteDeListasDoble(true, "V", ""), fuentes, fuentes))
                 .isEmpty();
     }

@@ -1,5 +1,6 @@
 package bo.aportaya.cumplimiento.cribados.infraestructura;
 
+import bo.aportaya.cumplimiento.cribados.dominio.DocumentosEnKyc;
 import bo.aportaya.cumplimiento.cribados.dominio.FuentesDelCribado.NoDisponible;
 import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
@@ -9,6 +10,7 @@ import java.util.List;
 import java.util.function.Function;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.web.client.HttpServerErrorException;
 
 /**
  * Como el cribado de personas le pregunta a {@code identidad} y a {@code kyc}: con la identidad {@code SERVICIO_CUMPLIMIENTO}, tiempo
@@ -19,6 +21,9 @@ final class PreguntaDelCribado {
 
     /** El tope por pedido de los dos contratos. */
     static final int POR_PEDIDO = 200;
+
+    /** kyc: a este ambiente le falta la clave de las huellas. */
+    private static final String SIN_CLAVE = "AP-CU143-17";
 
     private final ClienteConCircuito cliente;
     private final CredencialDeServicio credencial;
@@ -43,6 +48,11 @@ final class PreguntaDelCribado {
                     .body(cuerpo)
                     .retrieve()
                     .body(JsonNode.class));
+        } catch (HttpServerErrorException.ServiceUnavailable noPuede) {
+            if (noPuede.getResponseBodyAsString().contains(SIN_CLAVE)) {
+                throw new DocumentosEnKyc.SinClave();
+            }
+            throw new NoDisponible(aQuien + ": " + noPuede.getClass().getSimpleName());
         } catch (RuntimeException noSePudo) {
             throw new NoDisponible(aQuien + ": " + noSePudo.getClass().getSimpleName());
         }

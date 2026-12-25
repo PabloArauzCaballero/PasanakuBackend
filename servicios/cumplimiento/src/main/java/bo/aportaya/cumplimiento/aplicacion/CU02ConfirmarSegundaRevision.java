@@ -81,10 +81,11 @@ public class CU02ConfirmarSegundaRevision {
             OffsetDateTime ahora =
                     CalificacionRiesgoRepositorio.instanteDeCambio(reloj.ahora().atOffset(ZoneOffset.UTC), vigente);
             boolean esPep = declaraciones.esPepVigente(dsl, d.usuarioId());
-            // AP-CU02-07. No dice que hay detras: es el mismo texto para cualquier revision de Cumplimiento.
+            // AP-CU02-07. No dice que hay un caso ni de quien es: el mismo texto que ya ven las otras areas.
             if (casos.enRevision(dsl, d.usuarioId())) {
                 throw new ErrorDeNegocio(
-                        CodigoError.de(2, 7), "No se puede subir de nivel por ahora; lo revisa Cumplimiento.");
+                        CodigoError.de(2, 7),
+                        "No se puede subir de nivel por ahora: lo esta revisando el equipo correspondiente.");
             }
 
             diligencias.completarConSegundaRevision(dsl, diligenciaId, ctx.usuarioId(), ahora);

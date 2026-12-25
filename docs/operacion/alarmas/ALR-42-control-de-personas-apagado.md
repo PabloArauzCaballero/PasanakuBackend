@@ -13,7 +13,7 @@ Mirar esa variable en el servicio `cumplimiento` y la bitácora del arranque.
 
 ## Acciones seguras
 
-- Encenderla y reiniciar `cumplimiento`. Si falta la fuente de listas, `identidad` o `kyc`, el servicio no arranca y dice cuál.
+- Encenderla y reiniciar `cumplimiento`. Si falta la fuente de listas, `identidad`, `kyc` o su clave `DOCUMENTO_HUELLA_CLAVE`, el servicio no arranca y dice cuál.
 - Al encenderla no se frena a nadie que ya operaba: primero solo cuenta, y Cumplimiento decide entre dos personas.
 - **Nunca** cambiar la fila a mano.
 

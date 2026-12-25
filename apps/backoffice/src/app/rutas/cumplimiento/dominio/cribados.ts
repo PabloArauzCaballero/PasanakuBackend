@@ -27,14 +27,14 @@ export function cargadorDeCribados(): CargadorDePagina<CribadoDePersonaEnBandeja
 export function accionesDeCribados() {
   const http = inject(HttpClient)
   const base = `${inject(GATEWAY)}/cribados`
-  const enviar = (ruta: string, cuerpo: object) => firstValueFrom(http.post<unknown>(`${base}/${ruta}`, cuerpo, { context: contextoIdempotente() }))
+  const conClave = () => ({ context: contextoIdempotente() })
   const uno = (id: string) => encodeURIComponent(id)
   return {
     ver: (id: string) => firstValueFrom(http.get<DetalleDeCribadoDePersona>(`${base}/personas/${uno(id)}`)),
     control: () => firstValueFrom(http.get<ControlDePersonasVista>(`${base}/personas/control`)),
-    resolver: (id: string, decision: Decision, fundamento: string) => enviar(`${uno(id)}/resolucion`, { decision, fundamento }),
-    liberar: (id: string, fundamento: string) => enviar(`${uno(id)}/liberacion`, { fundamento }),
-    proponer: (fundamento: string) => enviar('personas/control/propuesta', { fundamento }),
-    aprobar: (fundamento: string) => enviar('personas/control/aprobacion', { fundamento }),
+    resolver: (id: string, decision: Decision, fundamento: string) => firstValueFrom(http.post<unknown>(`${base}/${uno(id)}/resolucion`, { decision, fundamento }, conClave())),
+    liberar: (id: string, fundamento: string) => firstValueFrom(http.post<unknown>(`${base}/${uno(id)}/liberacion`, { fundamento }, conClave())),
+    proponer: (fundamento: string) => firstValueFrom(http.post<unknown>(`${base}/personas/control/propuesta`, { fundamento }, conClave())),
+    aprobar: (fundamento: string) => firstValueFrom(http.post<unknown>(`${base}/personas/control/aprobacion`, { fundamento }, conClave())),
   }
 }

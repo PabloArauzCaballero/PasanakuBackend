@@ -115,6 +115,8 @@ ninguna
 - Un documento cargado antes de esta versión no tiene huella y el número no se guarda: esa persona queda «sin comparar» hasta que lo vuelva a cargar. Se la cuenta aparte, nunca por limpia.
 - `kyc` se despliega antes que `identidad`: el alta manda campos que un `kyc` anterior rechaza (solo con la clave puesta).
 - Una aprobación sin fecha de resolución no cuenta como primera aprobación: esa persona se trataría como un alta.
+- Si dos oficiales comparan los conteos del control, la diferencia les dice que hay un caso de alguien cercano a uno de los dos, sin decir quién ni qué. Queda declarado.
+- Mientras `identidad` no emita su aviso, el único que apaga las salidas es este control: es condición para encenderlo, igual que el visto de Legal sobre el aviso antes de cargar.
 - `CRIBADO_HUELLA_CLAVE` hay que cargarla en cada ambiente. Sin ella el servicio anda y todo se revisa de nuevo.
 - Mientras el aviso viaja, una salida ya pedida puede completarse. Si el aviso no llega a publicarse suena la alarma de
   `outbox` detenido, y si no se puede aplicar queda en la cola de fallos.

@@ -12,10 +12,12 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.Traza;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +28,9 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class ControlDePersonas {
+
+    /** El unico proceso que la base deja encender o apagar el control (R-UIF-25). */
+    private static final UUID ARRANQUE = UUID.fromString("00000000-0000-0000-0000-000000000126");
 
     static final CodigoError NADA_QUE_DECIDIR = CodigoError.de(143, 15);
     static final CodigoError MISMA_PERSONA = CodigoError.de(143, 14);
@@ -56,13 +61,18 @@ public class ControlDePersonas {
             faltan.add("kyc");
         } else if (!kyc.informaLaPrimeraAprobacion()) {
             faltan.add("la fecha de la primera aprobacion, que informa kyc");
+        } else if (!kyc.puedeComparar()) {
+            // Sin ella nadie se podria cribar y toda alta quedaria frenada.
+            faltan.add("la clave de las huellas de documento en kyc");
         }
         return List.copyOf(faltan);
     }
 
     @Transactional
-    public void alArrancar(boolean encendido, boolean exigido, ContextoSesion sistema) {
-        datos.conContexto(sistema, dsl -> {
+    public void alArrancar(boolean encendido, boolean exigido) {
+        var arranque =
+                ContextoSesion.deSistema(ARRANQUE, new Traza(UUID.randomUUID().toString()));
+        datos.conContexto(arranque, dsl -> {
             control.registrar(dsl, encendido, exigido, ahora());
             return null;
         });

@@ -128,7 +128,7 @@ class DocumentosDeListasPactoWebTest {
         cumple("coinciden");
         when(comparacion.coincidencias(any(), any(), any())).thenReturn(List.of());
         cumple("ninguna");
-        when(comparacion.sinComparar(eq(List.of(ANA, BETO)), any())).thenReturn(java.util.Set.of(BETO));
+        when(comparacion.sinComparar(eq(List.of(ANA, BETO)), any(), any())).thenReturn(java.util.Set.of(BETO));
         cumple("sin-comparar");
     }
 

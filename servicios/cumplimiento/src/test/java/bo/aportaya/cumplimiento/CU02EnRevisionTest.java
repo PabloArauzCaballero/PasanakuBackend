@@ -141,7 +141,10 @@ class CU02EnRevisionTest extends BaseDeCumplimiento {
                     ErrorDeNegocio.class,
                     () -> transaccion.execute(t -> segundaRevisionCU.ejecutar(pendiente.diligenciaId(), analista())));
             assertThat(e.codigo().valor()).isEqualTo("AP-CU02-07");
-            assertThat(e.getMessage()).isEqualTo("No se puede subir de nivel por ahora; lo revisa Cumplimiento.");
+            assertThat(e.getMessage())
+                    .isEqualTo("No se puede subir de nivel por ahora: lo esta revisando el equipo correspondiente.");
+            assertThat(e.getMessage().toLowerCase(java.util.Locale.ROOT))
+                    .doesNotContain("cumplimiento", "caso", "uif", "lista");
             assertThat(e.detalle()).isNullOrEmpty();
             assertThat(contar(
                             "SELECT count(*)::int FROM cumplimiento.calificacion_riesgo_cliente WHERE usuario_id = ? AND nivel_dd_requerido <> 'SIMPLIFICADA'",

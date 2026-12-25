@@ -1930,6 +1930,24 @@ ALTER TABLE cumplimiento.control_de_personas
         AND propuesto_por <> aprobado_por);
 CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_modo_del_control() RETURNS trigger AS $$
 BEGIN
+  -- Nace solo contando y sin firmas: la decisión se toma después, de a una persona por vez.
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.modo <> 'SOLO_CUENTA' OR NEW.propuesto_por IS NOT NULL OR NEW.aprobado_por IS NOT NULL THEN
+      RAISE EXCEPTION 'R-UIF-25: el control de personas nace solo contando y sin firmas';
+    END IF;
+  END IF;
+  -- Encenderlo, apagarlo o dejar de exigirlo es configuración: lo escribe el arranque del servicio y nadie más. Si no, se podría
+  -- apagar a mano sin que suene ALR-42.
+  IF TG_OP = 'INSERT' OR TG_OP = 'UPDATE' AND (NEW.encendido, NEW.exigido, NEW.encendido_desde)
+     IS DISTINCT FROM (OLD.encendido, OLD.exigido, OLD.encendido_desde) THEN
+    IF NOT aportes.fn_seg_es_sistema()
+       OR aportes.fn_seg_usuario_actual() IS DISTINCT FROM '00000000-0000-0000-0000-000000000126'::uuid THEN
+      RAISE EXCEPTION 'R-UIF-25: el control de personas solo lo enciende o lo apaga el arranque del servicio';
+    END IF;
+  END IF;
+  IF TG_OP = 'INSERT' THEN
+    RETURN NEW;
+  END IF;
   IF TG_OP = 'DELETE' OR OLD.modo = 'APLICA' AND (NEW.modo, NEW.propuesto_por, NEW.aprobado_por)
      IS DISTINCT FROM (OLD.modo, OLD.propuesto_por, OLD.aprobado_por) THEN
     RAISE EXCEPTION 'R-UIF-25: el control de personas ya se aplica; no vuelve a solo contar';
@@ -1943,7 +1961,7 @@ END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
 
 DROP TRIGGER IF EXISTS tg_control_de_personas_modo ON cumplimiento.control_de_personas;
 CREATE TRIGGER tg_control_de_personas_modo
-  BEFORE UPDATE OR DELETE ON cumplimiento.control_de_personas
+  BEFORE INSERT OR UPDATE OR DELETE ON cumplimiento.control_de_personas
   FOR EACH ROW EXECUTE FUNCTION cumplimiento.fn_uif_modo_del_control();
 
 -- R-UIF-24 · los registros que nacieron después de generarse el reporte de su mes y no están en ninguno. Un reporte de antes de

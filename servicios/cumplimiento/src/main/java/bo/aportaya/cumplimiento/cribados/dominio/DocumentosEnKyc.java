@@ -12,6 +12,15 @@ import java.util.UUID;
  */
 public interface DocumentosEnKyc {
 
+    /** kyc contesto que en ese ambiente no tiene la clave con que se comparan los documentos: no se arregla reintentando. */
+    final class SinClave extends FuentesDelCribado.NoDisponible {
+        private static final long serialVersionUID = 1L;
+
+        public SinClave() {
+            super("kyc: sin la clave para comparar documentos");
+        }
+    }
+
     /** @param posicion la del documento en la lista que se pregunto */
     record Coincidencia(int posicion, UUID usuarioId, DocumentoNormalizado.Comparacion comparacion) {}
 
@@ -27,6 +36,9 @@ public interface DocumentosEnKyc {
     default boolean informaLaPrimeraAprobacion() {
         return false;
     }
+
+    /** {@code false} solo si kyc dice que le falta la clave. Si no contesta no se sabe, y no es motivo para no arrancar. */
+    boolean puedeComparar();
 
     List<Coincidencia> coincidencias(List<DocumentoNormalizado> deLasListas);
 

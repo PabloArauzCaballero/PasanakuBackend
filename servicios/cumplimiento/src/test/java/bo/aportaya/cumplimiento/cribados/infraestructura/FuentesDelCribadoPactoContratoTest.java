@@ -202,6 +202,19 @@ class FuentesDelCribadoPactoContratoTest {
     }
 
     @Test
+    @DisplayName("que a kyc le falte la clave se distingue de que no conteste un rato: solo lo primero impide encender")
+    void sinClave() throws IOException {
+        assertThat(kyc(levantar(p -> new Respuesta(200, "{\"usuarioIds\":[]}")), propia())
+                        .puedeComparar())
+                .isTrue();
+        assertThat(kyc(levantar(p -> new Respuesta(503, "{\"codigo\":\"AP-CU143-17\"}")), propia())
+                        .puedeComparar())
+                .isFalse();
+        assertThat(kyc(levantar(p -> new Respuesta(503, "{}")), propia()).puedeComparar())
+                .isTrue();
+    }
+
+    @Test
     @DisplayName("invalido: una pagina desordenada o por otra persona no se acepta, porque saltearia a alguien")
     void paginaDesordenada() throws IOException {
         String fila = "{\"usuarioId\":\"%s\",\"nombreCompleto\":\"Alguien\"}";

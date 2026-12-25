@@ -51983,7 +51983,7 @@
     "modulo": "kyc",
     "cu": null,
     "proposito": "[INTERNA · SOLO cumplimiento] De estas personas, las que no tienen un documento que se pueda comparar",
-    "explicacionNegocio": "Condicion 125: un documento guardado antes de las huellas, o con otra clave, no se puede comparar. Esas personas se cuentan aparte y nunca quedan por limpias. A lo sumo 200 por pedido. Exige SERVICIO_CUMPLIMIENTO.",
+    "explicacionNegocio": "Condicion 125: un documento guardado antes de las huellas, o con otra clave, no se puede comparar. Esas personas se cuentan aparte y nunca quedan por limpias. Cada una de las que vuelven deja su rastro de lectura. A lo sumo 200 por pedido. Exige SERVICIO_CUMPLIMIENTO.",
     "explicacionSistema": "Servicio `kyc`; contrato `servicios/kyc/src/main/resources/openapi/kyc.yaml`, operación `consultarDocumentosSinComparar`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",

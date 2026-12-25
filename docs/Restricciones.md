@@ -1829,7 +1829,7 @@ ALTER TABLE tipo_cambio
 | R-UIF-22 | Un freno de salidas por coincidencia lo libera una persona distinta de quien la descartó y de la propia persona, y solo si fue descartada; el de alta termina cuando se la criba; liberado, no cambia más | Segregación de funciones | [[CU-06 Revisión periódica de conocimiento del cliente]] |
 | R-UIF-23 | Una coincidencia ya descartada no se vuelve a revisar solo si coincide exactamente lo mismo, los datos de la persona no cambiaron, no subió su nivel de riesgo, no pasaron doce meses y nunca tuvo una confirmada | Debida diligencia continua | [[CU-06 Revisión periódica de conocimiento del cliente]] |
 | R-UIF-24 | Un registro de un mes ya reportado que no está en ningún reporte se cuenta, se lista y hace sonar una alarma; el reporte generado no cambia | UIF arts. 52 y 53 · Control interno | [[CU-41 Detectar umbral y registrar formulario PCC-01]] |
-| R-UIF-25 | El control de personas deja de solo contar cuando lo proponen y aprueban dos personas distintas; después no vuelve atrás | Segregación de funciones | [[CU-06 Revisión periódica de conocimiento del cliente]] |
+| R-UIF-25 | El control de personas deja de solo contar cuando lo proponen y aprueban dos personas distintas; después no vuelve atrás. Solo el arranque del servicio lo enciende o lo apaga | Segregación de funciones | [[CU-06 Revisión periódica de conocimiento del cliente]] |
 | R-UIF-26 | Nadie ve, resuelve ni libera una coincidencia, un caso o una alerta propia ni de alguien con quien comparte grupo o negocio | Segregación de funciones · Conflicto de interés | [[CU-06 Revisión periódica de conocimiento del cliente]] |
 | R-UIF-21 | Lo que debía generar formulario se compara con lo generado, sin usar el código del motor | Control interno | [[CU-41 Detectar umbral y registrar formulario PCC-01]] |
 
@@ -1987,6 +1987,24 @@ ALTER TABLE cumplimiento.control_de_personas
         AND propuesto_por <> aprobado_por);
 CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_modo_del_control() RETURNS trigger AS $$
 BEGIN
+  -- Nace solo contando y sin firmas: la decisión se toma después, de a una persona por vez.
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.modo <> 'SOLO_CUENTA' OR NEW.propuesto_por IS NOT NULL OR NEW.aprobado_por IS NOT NULL THEN
+      RAISE EXCEPTION 'R-UIF-25: el control de personas nace solo contando y sin firmas';
+    END IF;
+  END IF;
+  -- Encenderlo, apagarlo o dejar de exigirlo es configuración: lo escribe el arranque del servicio y nadie más. Si no, se podría
+  -- apagar a mano sin que suene ALR-42.
+  IF TG_OP = 'INSERT' OR TG_OP = 'UPDATE' AND (NEW.encendido, NEW.exigido, NEW.encendido_desde)
+     IS DISTINCT FROM (OLD.encendido, OLD.exigido, OLD.encendido_desde) THEN
+    IF NOT aportes.fn_seg_es_sistema()
+       OR aportes.fn_seg_usuario_actual() IS DISTINCT FROM '00000000-0000-0000-0000-000000000126'::uuid THEN
+      RAISE EXCEPTION 'R-UIF-25: el control de personas solo lo enciende o lo apaga el arranque del servicio';
+    END IF;
+  END IF;
+  IF TG_OP = 'INSERT' THEN
+    RETURN NEW;
+  END IF;
   IF TG_OP = 'DELETE' OR OLD.modo = 'APLICA' AND (NEW.modo, NEW.propuesto_por, NEW.aprobado_por)
      IS DISTINCT FROM (OLD.modo, OLD.propuesto_por, OLD.aprobado_por) THEN
     RAISE EXCEPTION 'R-UIF-25: el control de personas ya se aplica; no vuelve a solo contar';
@@ -1999,7 +2017,7 @@ BEGIN
 END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
 
 CREATE TRIGGER tg_control_de_personas_modo
-  BEFORE UPDATE OR DELETE ON cumplimiento.control_de_personas
+  BEFORE INSERT OR UPDATE OR DELETE ON cumplimiento.control_de_personas
   FOR EACH ROW EXECUTE FUNCTION cumplimiento.fn_uif_modo_del_control();
 
 -- R-UIF-24 · los registros que nacieron después de generarse el reporte de su mes y no están en ninguno. Un reporte de antes de

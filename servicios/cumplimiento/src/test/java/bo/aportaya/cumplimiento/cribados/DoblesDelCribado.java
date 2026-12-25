@@ -51,6 +51,11 @@ final class DoblesDelCribado implements PersonasDeIdentidad, DocumentosEnKyc {
     }
 
     @Override
+    public boolean puedeComparar() {
+        return true;
+    }
+
+    @Override
     public boolean informaLaPrimeraAprobacion() {
         return true;
     }

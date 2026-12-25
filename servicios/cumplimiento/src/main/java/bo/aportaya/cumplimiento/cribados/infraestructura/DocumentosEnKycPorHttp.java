@@ -1,6 +1,7 @@
 package bo.aportaya.cumplimiento.cribados.infraestructura;
 
 import bo.aportaya.cumplimiento.cribados.dominio.DocumentosEnKyc;
+import bo.aportaya.cumplimiento.cribados.dominio.FuentesDelCribado.NoDisponible;
 import bo.aportaya.plataforma.dominio.DocumentoNormalizado;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.ArrayList;
@@ -63,6 +64,19 @@ final class DocumentosEnKycPorHttp implements DocumentosEnKyc {
             todas.addAll(kyc.pedir(COINCIDENCIAS, cuerpo, "coincidencias", n -> leer(n, tanda)));
         }
         return todas;
+    }
+
+    /** Un pedido vacio alcanza: sin clave kyc contesta que no puede antes de mirar a nadie. */
+    @Override
+    public boolean puedeComparar() {
+        try {
+            kyc.pedir(SIN_COMPARAR, Map.of("usuarioIds", List.of()), "usuarioIds", JsonNode::asText);
+            return true;
+        } catch (SinClave falta) {
+            return false;
+        } catch (NoDisponible unRato) {
+            return true;
+        }
     }
 
     @Override

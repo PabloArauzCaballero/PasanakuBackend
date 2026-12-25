@@ -16,3 +16,7 @@ $ jacocoTestCoverageVerification (los tres) y spotlessCheck -> BUILD SUCCESSFUL
 $ bash apps/movil/scripts/test_front.sh -> 07:20 +2273: All tests passed!
 $ corepack yarn test:front (backoffice) -> 1903 passed · playwright visual-cribados -> 54 passed
 $ prueba_humo.sql sobre base nueva -> 161 OK, 0 FALLA
+
+Observaciones de R1, R4 y R6 (2026-12-25)
+$ ./gradlew :servicios:{kyc,cumplimiento}:{test,integrationTest,webTest,contractTest,testBarrido} :plataforma:comun-pruebas:{contractTest,testBarrido} spotlessCheck -> BUILD SUCCESSFUL in 4m 10s
+$ todos los scripts/verificar_*.py -> 0 · backoffice lint y test:front -> 0 · humo 161 OK, 0 FALLA

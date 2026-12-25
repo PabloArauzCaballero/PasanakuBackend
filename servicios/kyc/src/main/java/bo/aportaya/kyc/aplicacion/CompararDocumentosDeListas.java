@@ -37,6 +37,7 @@ public class CompararDocumentosDeListas {
 
     private static final Logger BITACORA = LoggerFactory.getLogger(CompararDocumentosDeListas.class);
     private static final String JUSTIFICACION = "CU-143: el documento coincide con una lista (cumplimiento)";
+    private static final String SIN_COMPARAR = "CU-143: si su documento se puede comparar (cumplimiento)";
     private static final int REINTENTAR_EN_SEGUNDOS = 300;
 
     public record Coincidencia(int posicion, UUID usuarioId, Comparacion comparacion) {}
@@ -93,12 +94,16 @@ public class CompararDocumentosDeListas {
     }
 
     /** De esas personas, las que no tienen un documento que se pueda comparar: no se las puede dar por limpias. */
-    @Transactional(readOnly = true)
-    public Set<UUID> sinComparar(Collection<UUID> usuarioIds, ContextoSesion ctx) {
+    @Transactional
+    public Set<UUID> sinComparar(Collection<UUID> usuarioIds, String ip, ContextoSesion ctx) {
         String claveId = claveOFalla();
-        Set<UUID> faltan = new LinkedHashSet<>(usuarioIds);
-        faltan.removeAll(comoSistema(ctx, dsl -> repositorio.comparables(dsl, claveId, usuarioIds)));
-        return faltan;
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        return comoSistema(ctx, dsl -> {
+            Set<UUID> faltan = new LinkedHashSet<>(usuarioIds);
+            faltan.removeAll(repositorio.comparables(dsl, claveId, usuarioIds));
+            faltan.forEach(u -> rastro.registrar(dsl, ctx.usuarioId(), u, "LECTURA", SIN_COMPARAR, ip, ahora));
+            return faltan;
+        });
     }
 
     private String claveOFalla() {

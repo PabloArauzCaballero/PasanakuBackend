@@ -98,8 +98,8 @@ public class KycController implements KycApi {
     @Permiso("SERVICIO_CUMPLIMIENTO")
     public ResponseEntity<ConjuntoDePersonas> consultarDocumentosSinComparar(ConjuntoDePersonas cuerpo) {
         Traza.marcarCasoDeUso("CU-143", "documentos-sin-comparar");
-        return ResponseEntity.ok(
-                new ConjuntoDePersonas(List.copyOf(comparacion.sinComparar(cuerpo.getUsuarioIds(), sesion.actual()))));
+        return ResponseEntity.ok(new ConjuntoDePersonas(List.copyOf(
+                comparacion.sinComparar(cuerpo.getUsuarioIds(), OrigenDeLaPeticion.ip(), sesion.actual()))));
     }
 
     /** El documento del alta: 201 si abrio la verificacion, 200 si era un reintento de la misma persona. */

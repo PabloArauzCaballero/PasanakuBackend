@@ -91,7 +91,7 @@ export const ErroresCU02 = {
 | `MISMA_PERSONA` (`AP-CU02-05`) | Quien aprobó primero intenta dar la segunda revisión |
 | `NO_ESPERA_SEGUNDA_REVISION` (`AP-CU02-06`) | La diligencia no está en `PENDIENTE_2DA` |
 | `COINCIDENCIA_PENDIENTE` | Ya no se emite: el pedido queda `PENDIENTE_2DA`, sin decir por qué |
-| `EN_REVISION` (`AP-CU02-07`) | Se quiere dar la segunda revisión y Cumplimiento todavía no terminó la suya. No dice por qué |
+| `EN_REVISION` (`AP-CU02-07`) | Se quiere dar la segunda revisión y todavía hay otra sin terminar. Responde «lo está revisando el equipo correspondiente»: ni quién ni por qué |
 | `NIVEL_NO_ASCENDENTE` | El destino no es superior al actual |
 
 ## Descomposición atómica

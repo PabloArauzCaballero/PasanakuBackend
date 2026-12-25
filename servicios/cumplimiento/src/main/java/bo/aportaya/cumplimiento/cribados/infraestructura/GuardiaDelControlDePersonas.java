@@ -4,9 +4,6 @@ import bo.aportaya.cumplimiento.cribados.aplicacion.ControlDePersonas;
 import bo.aportaya.cumplimiento.cribados.dominio.DocumentosEnKyc;
 import bo.aportaya.cumplimiento.cribados.dominio.FuenteDeListas;
 import bo.aportaya.cumplimiento.cribados.dominio.PersonasDeIdentidad;
-import bo.aportaya.plataforma.dominio.ContextoSesion;
-import bo.aportaya.plataforma.dominio.Traza;
-import java.util.UUID;
 import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
@@ -21,8 +18,6 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class GuardiaDelControlDePersonas implements SmartInitializingSingleton {
-
-    private static final UUID PROCESO = UUID.fromString("00000000-0000-0000-0000-000000000126");
 
     private final ControlDePersonas control;
     private final FuenteDeListas listas;
@@ -56,9 +51,6 @@ public class GuardiaDelControlDePersonas implements SmartInitializingSingleton {
             throw new IllegalStateException(
                     "No se puede encender el cribado de personas: falta " + String.join(", ", faltan) + ".");
         }
-        control.alArrancar(
-                encendido,
-                exigido,
-                ContextoSesion.deSistema(PROCESO, new Traza(UUID.randomUUID().toString())));
+        control.alArrancar(encendido, exigido);
     }
 }

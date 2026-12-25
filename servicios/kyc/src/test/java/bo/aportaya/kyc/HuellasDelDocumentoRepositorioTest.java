@@ -160,14 +160,16 @@ class HuellasDelDocumentoRepositorioTest {
             dslFixtura.execute("UPDATE kyc.documento_identidad SET estado = 'RECHAZADA' WHERE usuario_id = ?", u);
             dslFixtura.execute("UPDATE kyc.verificacion_kyc SET estado = 'RECHAZADA' WHERE usuario_id = ?", u);
         }
-        UUID sinDocumento = UUID.randomUUID();
+        UUID sinDocumento = ExpedientesDePrueba.persona();
         var todas = List.of(conHuella, deAntes, otraClave, rechazada, sinDocumento);
 
-        assertThat(transaccion.<java.util.Set<UUID>>execute(t -> comparacion.sinComparar(todas, sesion)))
+        assertThat(transaccion.<java.util.Set<UUID>>execute(t -> comparacion.sinComparar(todas, "10.0.0.7", sesion)))
                 .containsExactlyInAnyOrder(deAntes, otraClave, rechazada, sinDocumento);
+        assertThat(rastroDe(deAntes)).as("queda quien pregunto por ella").isEqualTo(1);
+        assertThat(rastroDe(conHuella)).isZero();
 
         cargar(deAntes, numero, "LP", HUELLAS);
-        assertThat(transaccion.<java.util.Set<UUID>>execute(t -> comparacion.sinComparar(todas, sesion)))
+        assertThat(transaccion.<java.util.Set<UUID>>execute(t -> comparacion.sinComparar(todas, "10.0.0.7", sesion)))
                 .doesNotContain(deAntes);
         assertThat(buscar(comparacion, numero + " LP"))
                 .containsExactly(new Coincidencia(0, deAntes, Comparacion.IGUAL));
@@ -181,7 +183,7 @@ class HuellasDelDocumentoRepositorioTest {
                 .isInstanceOfSatisfying(
                         ServicioNoDisponible.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU143-17"));
-        assertThatThrownBy(() -> sinClave.sinComparar(List.of(UUID.randomUUID()), sesion))
+        assertThatThrownBy(() -> sinClave.sinComparar(List.of(UUID.randomUUID()), "10.0.0.7", sesion))
                 .isInstanceOf(ServicioNoDisponible.class);
         assertThat(buscar(comparacion, " - ")).isEmpty();
     }

@@ -137,6 +137,29 @@ class CU06FrenoRechazosTest extends BaseDeCribados {
         controlEncendido(true);
     }
 
+    @Test
+    @DisplayName("rechaza que alguien apague el control o deje de exigirlo, y que nazca ya aplicado (R-UIF-25)")
+    void apagarloAMano() {
+        controlEncendido(true);
+        for (String cambio : java.util.List.of(
+                "UPDATE cumplimiento.control_de_personas SET encendido = false",
+                "UPDATE cumplimiento.control_de_personas SET exigido = NOT exigido",
+                "UPDATE cumplimiento.control_de_personas SET encendido_desde = now()")) {
+            assertThatThrownBy(() -> enSesion(primera, cambio))
+                    .as(cambio)
+                    .hasMessageContaining("solo lo enciende o lo apaga el arranque");
+        }
+        assertThatThrownBy(() -> dslFixtura.execute(
+                        """
+                        INSERT INTO cumplimiento.control_de_personas
+                            (encendido, exigido, modo, propuesto_por, propuesto_en, aprobado_por, aprobado_en, actualizado_en)
+                        VALUES (true, true, 'APLICA', ?, now(), ?, now(), now())
+                        """,
+                        usuario(),
+                        usuario()))
+                .hasMessageContaining("nace solo contando");
+    }
+
     private void descarteDe(String huella, String previa, String resultado, String despues) {
         assertThatThrownBy(() -> dslFixtura.execute(
                         """
