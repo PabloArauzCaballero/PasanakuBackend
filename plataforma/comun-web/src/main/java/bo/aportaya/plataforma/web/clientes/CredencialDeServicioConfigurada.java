@@ -25,6 +25,14 @@ public final class CredencialDeServicioConfigurada {
 
     private static final Logger BITACORA = LoggerFactory.getLogger(CredencialDeServicioConfigurada.class);
 
+    /**
+     * Lo minimo que se espera a que identidad abra la sesion de servicio. Entrar no es una consulta: identidad calcula
+     * Argon2id (64 MiB, 3 pasadas), que en TEST llevo entre 0,6 y 1,8 s de procesador por calculo, y el ingreso con exito
+     * 3 a 4 s. Con el plazo de las consultas (2 o 3 s) vencia, y crear un grupo salia 422 (2026-12-25). Queda por debajo
+     * de los 15 s que espera el gateway.
+     */
+    static final Duration PLAZO_MINIMO_DE_INGRESO = Duration.ofSeconds(10);
+
     private CredencialDeServicioConfigurada() {}
 
     /**
@@ -84,6 +92,7 @@ public final class CredencialDeServicioConfigurada {
                     + String.join(", ", faltan) + ".");
         }
         var factor = CredencialPorLogin.totp(semilla.strip());
-        return new CredencialPorLogin(identidad, timeout, servicio, telefono.strip(), clave, factor, Clock.systemUTC());
+        Duration plazo = timeout.compareTo(PLAZO_MINIMO_DE_INGRESO) < 0 ? PLAZO_MINIMO_DE_INGRESO : timeout;
+        return new CredencialPorLogin(identidad, plazo, servicio, telefono.strip(), clave, factor, Clock.systemUTC());
     }
 }
