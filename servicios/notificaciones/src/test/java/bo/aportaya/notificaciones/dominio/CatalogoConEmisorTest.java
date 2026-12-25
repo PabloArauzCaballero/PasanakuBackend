@@ -28,7 +28,6 @@ class CatalogoConEmisorTest {
             Map.entry("ACUERDO_EN_VOTACION", EVENTO),
             Map.entry("COBERTURA_APLICADA", EVENTO),
             Map.entry("COMISION_COBRADA", EVENTO),
-            Map.entry("CONTRASENA_CAMBIADA", "la persona la cambia en identidad y no se le avisa por aca"),
             Map.entry("CONTRATO_MODIFICADO", EVENTO),
             Map.entry("CUENTA_BLOQUEADA", EVENTO),
             Map.entry("CUENTA_RESTRINGIDA_CUMPLIMIENTO", CUMPLIMIENTO),
