@@ -38,8 +38,8 @@ class CU141CU142RolRealTest extends FixturaDeResenas {
         var sugerencias = new SugerenciaAlSocioRepositorio();
         var compras = new CompraAAliadoRepositorio();
         var roles = new RolesDelSocio(new VinculosDelSocioRepositorio());
-        cu141 = new CU141CalificarCompra(datos, resenas, sugerencias, compras, roles, gestor, Reloj.delSistema());
-        cu142 = new CU142SugerirAlSocio(datos, sugerencias, resenas, roles, gestor, Reloj.delSistema());
+        cu141 = new CU141CalificarCompra(datos, resenas, sugerencias, compras, gestor, roles, Reloj.delSistema());
+        cu142 = new CU142SugerirAlSocio(datos, sugerencias, resenas, compras, gestor, roles, Reloj.delSistema());
     }
 
     @Test

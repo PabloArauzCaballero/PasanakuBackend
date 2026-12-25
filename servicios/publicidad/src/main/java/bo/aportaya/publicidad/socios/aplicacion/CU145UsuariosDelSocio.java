@@ -209,10 +209,6 @@ public class CU145UsuariosDelSocio {
         return apoyo.conPersona(v, Optional.of(true), ctx);
     }
 
-    private static ErrorDeSocio yaEsUsuaria() {
-        return ErrorDeSocio.conflicto("AP-CU145-01", "Esa persona ya es usuaria de este socio.");
-    }
-
     public List<MiSocio> misSocios(ContextoSesion ctx) {
         return tx.comoSistema(ctx, dsl -> usuarios.misSocios(dsl, ctx.usuarioId()));
     }

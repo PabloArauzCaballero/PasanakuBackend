@@ -121,7 +121,7 @@ class CU141CU142ActorAjenoTest extends FixturaDeResenas {
     @Test
     @DisplayName(
             "rechaza responder reseñas y tocar sugerencias a quien representa al negocio sin ese permiso (403 AP-CU150-02), por la ruta vieja también")
-    void sinElPermiso() {
+    void sinElPermisoPorRutaVieja() {
         ResenaVista r = calificar(compra(comprador, "PAGADA"), comprador, 4, 4, null);
         UUID soloProductos = fixtura.usuario();
         UUID vinculo = dslFixtura
