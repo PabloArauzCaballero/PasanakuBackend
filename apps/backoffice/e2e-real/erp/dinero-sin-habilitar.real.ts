@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 import { abrirComo, bien, personas, type Persona } from './apoyo'
 
 /**
- * El ERP arrancado con ERP_DINERO_HABILITADO=false, como en producción: la pantalla lo dice y no ofrece pagar ni cobrar.
+ * El ERP arrancado con APORTAYA_ERP_DINERO_HABILITADO=false, como en producción: la pantalla lo dice y no ofrece pagar ni cobrar.
  * Se corre aparte, con ERP_REAL_DINERO=no.
  */
 if (process.env['ERP_REAL_DINERO'] === 'no') {

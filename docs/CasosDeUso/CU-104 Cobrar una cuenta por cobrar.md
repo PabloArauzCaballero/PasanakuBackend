@@ -110,7 +110,7 @@ export const ErroresCU104 = {
   registrar cobro.
 
   Si el ambiente todavía no registra cobros, el listado trae `cobroHabilitado: false`: la pantalla lo dice y no ofrece la acción.
-  Lo decide `ERP_DINERO_HABILITADO`, que se enciende junto con las rutas del borde.
+  Lo decide `aportaya.erp.dinero.habilitado`, que se enciende junto con las rutas del borde.
 
 ## Restricciones aplicables
 

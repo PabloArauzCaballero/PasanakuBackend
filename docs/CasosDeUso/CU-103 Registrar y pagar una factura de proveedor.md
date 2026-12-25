@@ -161,7 +161,7 @@ export const ErroresCU103 = {
   y de pagar separadas por permiso.
 
   Si el ambiente todavía no registra pagos, el listado trae `pagoHabilitado: false`: la pantalla lo dice y no ofrece la acción.
-  Lo decide `ERP_DINERO_HABILITADO`, que se enciende junto con las rutas del borde.
+  Lo decide `aportaya.erp.dinero.habilitado`, que se enciende junto con las rutas del borde.
 
 ## Restricciones aplicables
 

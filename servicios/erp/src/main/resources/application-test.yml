@@ -2,4 +2,4 @@
 aportaya:
   erp:
     dinero:
-      habilitado: ${ERP_DINERO_HABILITADO:true}
+      habilitado: true
