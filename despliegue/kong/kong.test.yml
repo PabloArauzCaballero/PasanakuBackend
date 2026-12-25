@@ -1711,6 +1711,51 @@ services:
         uri_param_names: []
         cookie_names: []
         run_on_preflight: false
+  - name: publicidad--enlaces
+    paths:
+    - ~/api/v1(?<camino>/enlaces(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: publicidad--enlaces-ir
+    paths:
+    - ~/api/v1(?<camino>/enlaces/ir(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 200
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
   - name: publicidad--publicidad
     paths:
     - ~/api/v1(?<camino>/publicidad(?:/.*)?)$
@@ -1745,6 +1790,26 @@ services:
         uri_param_names: []
         cookie_names: []
         run_on_preflight: false
+  - name: publicidad--publico--abrirenlace
+    methods:
+    - GET
+    paths:
+    - ~/api/v1(?<camino>/enlaces/ir/[^/]+)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
 - name: tarifas
   protocol: http
   host: tarifas.upstream

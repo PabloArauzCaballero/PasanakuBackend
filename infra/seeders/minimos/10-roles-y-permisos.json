@@ -675,6 +675,24 @@
           "exige_motivo": false
         },
         {
+          "codigo": "ENLACES_GESTIONAR",
+          "descripcion": "Crear, editar y pausar enlaces cortos y proponer su destino",
+          "recurso": "enlace_corto",
+          "accion": "GESTIONAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "ENLACES_APROBAR",
+          "descripcion": "Aprobar o rechazar un destino fuera de la lista permitida",
+          "recurso": "enlace_corto",
+          "accion": "APROBAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": true
+        },
+        {
           "codigo": "PUBLICIDAD_ANUNCIANTES",
           "descripcion": "Dar de alta y verificar anunciantes y socios comerciales",
           "recurso": "anunciante",
@@ -3976,6 +3994,66 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "PARTICIPANTES_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OPERADOR_PUBLICIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ENLACES_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "APROBADOR_PUBLICIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ENLACES_APROBAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ENLACES_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ENLACES_APROBAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ENLACES_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ENLACES_APROBAR"
           }
         }
       ]

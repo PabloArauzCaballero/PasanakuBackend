@@ -9922,6 +9922,41 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `clave_idempotencia` | VARCHAR(100) | la clave de la subida. | VARCHAR(100), obligatoria, restricción única. | NINGUNA |
 | `creado_en` | TIMESTAMPTZ | cuándo se subió. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `enlace_corto`
+
+**Qué es.** una dirección corta con su QR que lleva a un destino que se puede cambiar.
+
+**Para qué sirve**: imprimir un QR una sola vez y corregir después a dónde lleva, pausarlo o ponerle vencimiento, sin volver a imprimir.
+
+**Por qué existe.** un QR con el destino adentro queda fijo el día que se imprime. Con el código en el medio, un error o un sitio comprometido se corta en segundos.
+
+- `codigo`: lo que va en la dirección. Al azar, para que nadie recorra los demás sumando uno; no cambia nunca porque está impreso.
+- `nombre`: cómo lo reconoce quien lo administra. No es público.
+- `destino_vigente`: a dónde lleva hoy. Vacío hasta que haya un destino aprobado.
+- `estado`: `SIN_DESTINO` (espera aprobación), `ACTIVO` o `PAUSADO`.
+- `vence_en`: desde cuándo deja de redirigir. Vacío es sin vencimiento.
+- `version`: sube con cada cambio; evita que dos personas se pisen.
+- `creado_por`: quién lo creó.
+- `creado_en`: cuándo se creó.
+- `actualizado_en`: cuándo cambió por última vez.
+
+**Casos de uso que la nombran.** CU-185 Crear y administrar un enlace corto con su QR
+
+**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `historial_enlace`, `propuesta_destino_enlace`. Reglas nombradas: `ck_enlace_corto_codigo`, `ck_enlace_corto_destino`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `codigo` | VARCHAR(16) | lo que va en la dirección. Al azar, para que nadie recorra los demás sumando uno; no cambia nunca porque está impreso. | VARCHAR(16), obligatoria, restricción única. | NINGUNA |
+| `nombre` | VARCHAR(80) | cómo lo reconoce quien lo administra. No es público. | VARCHAR(80), obligatoria. | NINGUNA |
+| `destino_vigente` | VARCHAR(2048) | a dónde lleva hoy. Vacío hasta que haya un destino aprobado. | VARCHAR(2048), opcional. | NINGUNA |
+| `estado` | VARCHAR(12) | `SIN_DESTINO` (espera aprobación), `ACTIVO` o `PAUSADO`. | VARCHAR(12), obligatoria, índice b-tree. | NINGUNA |
+| `vence_en` | TIMESTAMPTZ | desde cuándo deja de redirigir. Vacío es sin vencimiento. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `version` | INTEGER | sube con cada cambio; evita que dos personas se pisen. | INTEGER, obligatoria. | NINGUNA |
+| `creado_por` | UUID | quién lo creó. | UUID, obligatoria. | NINGUNA |
+| `creado_en` | TIMESTAMPTZ | cuándo se creó. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `actualizado_en` | TIMESTAMPTZ | cuándo cambió por última vez. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `espacio_publicitario`
 
 **Qué es.** El catálogo de inventario propio de la app: dónde puede aparecer un anuncio.
@@ -10079,6 +10114,37 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `estado` | VARCHAR(10) | `VALIDA`, `CON_ERROR` o `CREADA`. | VARCHAR(10), obligatoria. | NINGUNA |
 | `publicacion_comercial_id` | UUID | la publicación creada al confirmar. | UUID, opcional, referencia a `publicacion_comercial`. | NINGUNA |
 
+### `historial_enlace`
+
+**Qué es.** una fila por cada cambio de un enlace. No se edita ni se borra.
+
+**Para qué sirve**: responder quién cambió qué y cuándo.
+
+**Por qué existe.** si un QR impreso llevó a un lugar equivocado, hay que poder reconstruirlo sin depender de la memoria de nadie.
+
+- `enlace_corto_id`: el enlace que cambió.
+- `accion`: qué se hizo (`CREADO`, `DATOS_EDITADOS`, `DESTINO_PROPUESTO`, `DESTINO_PUBLICADO`, `DESTINO_RECHAZADO`, `PAUSADO`, `REANUDADO`).
+- `antes`: el valor anterior, si lo había.
+- `despues`: el valor nuevo.
+- `motivo`: lo que escribió quien hizo el cambio.
+- `hecho_por`: quién lo hizo.
+- `hecho_en`: cuándo.
+
+**Casos de uso que la nombran.** CU-185 Crear y administrar un enlace corto con su QR
+
+**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `enlace_corto`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `enlace_corto_id` | UUID | el enlace que cambió. | UUID, obligatoria, referencia a `enlace_corto`, índice b-tree. | NINGUNA |
+| `accion` | VARCHAR(20) | qué se hizo (`CREADO`, `DATOS_EDITADOS`, `DESTINO_PROPUESTO`, `DESTINO_PUBLICADO`, `DESTINO_RECHAZADO`, `PAUSADO`, `REANUDADO`). | VARCHAR(20), obligatoria. | NINGUNA |
+| `antes` | VARCHAR(2048) | el valor anterior, si lo había. | VARCHAR(2048), opcional. | NINGUNA |
+| `despues` | VARCHAR(2048) | el valor nuevo. | VARCHAR(2048), opcional. | NINGUNA |
+| `motivo` | VARCHAR(300) | lo que escribió quien hizo el cambio. | VARCHAR(300), opcional. | NINGUNA |
+| `hecho_por` | UUID | quién lo hizo. | UUID, obligatoria. | NINGUNA |
+| `hecho_en` | TIMESTAMPTZ | cuándo. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `importacion_catalogo`
 
 **Qué es.** una carga masiva del catálogo de un socio desde una planilla CSV o XLSX, con un ZIP de imágenes opcional.
@@ -10168,6 +10234,45 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `tipo_recurso` | VARCHAR(10) | Atributo que representa tipo recurso en el modelo de `pieza_creativa`. | VARCHAR(10), obligatoria. | NINGUNA |
 | `estado_moderacion` | VARCHAR(15) | Atributo que representa estado moderacion en el modelo de `pieza_creativa`. | VARCHAR(15), obligatoria, índice b-tree. | NINGUNA |
 | `creada_en` | TIMESTAMPTZ | Marca temporal UTC en que la entidad fue creada en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
+### `propuesta_destino_enlace`
+
+**Qué es.** cada destino que alguien quiso ponerle a un enlace, con su decisión.
+
+**Para qué sirve**: que un destino fuera de la lista permitida no se publique hasta que lo mire otra persona.
+
+**Por qué existe.** sin este paso, quien administra enlaces podría mandar a cualquiera a un sitio falso con la marca de la casa (redirección abierta).
+
+- `enlace_corto_id`: el enlace que cambiaría.
+- `destino`: la dirección completa propuesta, siempre https.
+- `anfitrion`: el dominio del destino, tal como lo interpreta el navegador; es lo que mira quien aprueba.
+- `via`: `LISTA_PERMITIDA` si el dominio ya estaba autorizado, `OTRA_PERSONA` si hubo que pedir aprobación.
+- `estado`: `PENDIENTE`, `APROBADA`, `RECHAZADA` o `REEMPLAZADA` (se propuso otra antes de decidir).
+- `motivo`: por qué se pidió el cambio.
+- `propuesta_por`: quién lo pidió.
+- `propuesta_en`: cuándo se pidió.
+- `resuelta_por`: quién decidió; nunca la misma persona que lo pidió.
+- `resuelta_en`: cuándo se decidió.
+- `motivo_decision`: por qué se rechazó, o el comentario de quien aprobó.
+
+**Casos de uso que la nombran.** CU-185 Crear y administrar un enlace corto con su QR
+
+**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `enlace_corto`. Reglas nombradas: `ck_propuesta_destino_enlace_https`, `ck_propuesta_destino_enlace_cuatro_ojos`, `ck_propuesta_destino_enlace_rechazo`, `uq_propuesta_destino_enlace_pendiente`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `enlace_corto_id` | UUID | el enlace que cambiaría. | UUID, obligatoria, referencia a `enlace_corto`, índice b-tree. | NINGUNA |
+| `destino` | VARCHAR(2048) | la dirección completa propuesta, siempre https. | VARCHAR(2048), obligatoria. | NINGUNA |
+| `anfitrion` | VARCHAR(253) | el dominio del destino, tal como lo interpreta el navegador; es lo que mira quien aprueba. | VARCHAR(253), obligatoria. | NINGUNA |
+| `via` | VARCHAR(16) | `LISTA_PERMITIDA` si el dominio ya estaba autorizado, `OTRA_PERSONA` si hubo que pedir aprobación. | VARCHAR(16), obligatoria. | NINGUNA |
+| `estado` | VARCHAR(12) | `PENDIENTE`, `APROBADA`, `RECHAZADA` o `REEMPLAZADA` (se propuso otra antes de decidir). | VARCHAR(12), obligatoria, índice b-tree. | NINGUNA |
+| `motivo` | VARCHAR(300) | por qué se pidió el cambio. | VARCHAR(300), opcional. | NINGUNA |
+| `propuesta_por` | UUID | quién lo pidió. | UUID, obligatoria. | NINGUNA |
+| `propuesta_en` | TIMESTAMPTZ | cuándo se pidió. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `resuelta_por` | UUID | quién decidió; nunca la misma persona que lo pidió. | UUID, opcional. | NINGUNA |
+| `resuelta_en` | TIMESTAMPTZ | cuándo se decidió. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_decision` | VARCHAR(300) | por qué se rechazó, o el comentario de quien aprobó. | VARCHAR(300), opcional. | NINGUNA |
 
 ### `publicacion_comercial`
 

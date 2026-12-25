@@ -406,7 +406,7 @@ PREFIJOS = {
     "tarifas":           ["/tarifas", "/comisiones", "/facturas"],
     "cumplimiento":      ["/cumplimiento", "/uif", "/reclamos", "/licencia", "/cribados"],
     "erp":               ["/erp"],
-    "publicidad":        ["/publicidad", "/campanas", "/anunciantes", "/socios"],
+    "publicidad":        ["/publicidad", "/campanas", "/anunciantes", "/socios", "/enlaces"],
     "inversiones":       ["/inversiones"],
     # H4.S3.M4: el expediente y su revision del backoffice salen de identidad con las MISMAS rutas publicas
     # (98.1.3: ningun cliente cambia). Por eso kyc es dueno de sub-rutas que viven debajo de `/identidad` y de
@@ -451,6 +451,8 @@ RUTAS_SENSIBLES = {
     "kyc":               ["/usuarios/{usuarioId}/documentos", "/usuarios/{usuarioId}/documento/fecha-expiracion",
                           "/usuarios/{usuarioId}/verificacion", "/usuarios/{usuarioId}/titularidad/verificacion",
                           "/usuarios/verificaciones/correo/{verificacionId}/borrador"],
+    # CU-185: la redireccion no tiene sesion. La tasa frena a quien prueba codigos en serie.
+    "publicidad":        ["/enlaces/ir"],
     # L6 (2026-12-12): los dos receptores firmados de /plataforma no tienen sesion; los corta la tasa ademas de la firma.
     "auditoria":         ["/plataforma/despliegues/registros", "/plataforma/respaldos/registros"],
 }
@@ -571,6 +573,8 @@ APPEND_ONLY = {
     "cierre_periodo_contable",
     # --- M14: publicidad y campañas ---
     "impresion_anuncio", "clic_anuncio", "conversion_anuncio", "factura_publicidad",
+    # Quien cambio que en un enlace (CU-185): se corrige con otra fila, nunca reescribiendo.
+    "historial_enlace",
     # --- M17: conversaciones (ADR-071) ---
     # El feed de cambios de una conversacion es lo que se reanuda tras un corte: reescribirlo
     # haria que dos clientes reanuden historias distintas (R-CON-03).
