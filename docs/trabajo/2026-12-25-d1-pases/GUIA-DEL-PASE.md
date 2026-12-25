@@ -68,7 +68,7 @@ git -C repo fetch -q origin refs/pull/NUMERO/head && corrida "$(git -C repo rev-
 
 Tiene que salir `SEGUIR`. Un control salteado cuenta como falla; el único que se admite es «Punta a punta — solo en main». Si después entra un commit más al pase, hay que lanzar otra corrida.
 
-**Qué versión corre hoy TEST.** Puede ser la de antes de #1001 o la de #1001. La guía sirve para las dos; hay que anotarla, porque es a la que se vuelve si algo falla:
+**Qué versión corre hoy TEST.** Puede ser la de antes de #1001 o la de #1001. Hay que anotarla, porque es a la que se vuelve si algo falla:
 
 ```bash
 { cut -c1-9 ultimo-construido; grep 'listo en' logs/autodespliegue.log | tail -1; cat ultimo-fallido esquema-adelantado 2>/dev/null; } | tee respaldos/version-antes-del-pase.txt
@@ -77,7 +77,7 @@ sql -tAc "SELECT 'base con #1001: '||(to_regclass('auditoria.despliegue_registra
 
 | Sale | Qué es | Qué hacer |
 |---|---|---|
-| `5b391ffd8` y las dos en `false` | Antes de #1001 | Seguir: el pase trae las dos cosas |
+| `5b391ffd8` y las dos en `false` | Antes de #1001 | **Desplegar primero #1001**, con su guía. En esta versión no existe el rol de servicio de `aportes`, así que su cuenta no se puede crear antes del pase, y sin ella nadie podría pagar una cuota |
 | `e74ddb1b6`, y `true` / `false` | #1001 desplegado | Seguir |
 | Cualquier otra combinación | Un despliegue quedó a medias | **Parar** y avisar: la base y el código no son de la misma versión |
 
@@ -118,6 +118,17 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
   variable alimenta a `identidad` y a `notificaciones`: no cargar valores distintos por servicio.
 - **`NOTIFICACIONES_CAMPANAS_HABILITADO` no se carga.** Los avisos comerciales siguen apagados hasta probar la cuenta de servicio de
   `notificaciones` y un envío real por Firebase y por Apple.
+
+**Las once cuentas de servicio.** Las crea este guion, con la versión del pase. Repetirlo no cambia las que ya están, y no muestra claves. Cambiar `NUMERO`:
+
+```bash
+git -C repo fetch -q origin refs/pull/NUMERO/head && git -C repo show FETCH_HEAD:despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh > /tmp/cuentas.sh
+bash /tmp/cuentas.sh | tail -14
+for s in aportes cumplimiento entregas erp garantia grupos inversiones kyc nucleo-financiero publicidad transparencia; do [ -s /opt/aportaya/secretos/$s-cuenta-servicio-test.env ] || echo "SIN ARCHIVO $s"; done
+```
+
+Cada una tiene que decir `cuenta=si clave=si asignado=si totp=si registrada=si`. Cargar en Coolify las tres variables de cada archivo de `/opt/aportaya/secretos/`. Una línea `SIN ARCHIVO` se acepta solo si las
+tres ya están en Coolify, y eso lo comprueba el paso 1-B. Si `aportes` dice `rol=falta`, **parar**: falta desplegar #1001.
 
 ## Paso 1-B · Probar la lectura de Coolify (no cambia nada)
 
@@ -987,7 +998,7 @@ hacer que PostgreSQL se reinicie. La guía lo evita de dos formas: detiene PgBou
 
 | Tema | #1001 | Esta |
 |---|---|---|
-| De dónde parte | `5b391ffd8` | Cualquiera de las dos versiones; se ensayaron las dos y terminan en el mismo esquema |
+| De dónde parte | `5b391ffd8` | `e74ddb1b6`, o sea #1001 ya desplegado. El esquema se ensayó desde las dos versiones, pero desde la vieja falta la cuenta de `aportes` |
 | Variables nuevas | `URL_BACKOFFICE` | Además las cuentas de servicio, el segundo factor y las de retiros. Si TEST ya tiene #1001, las suyas ya están |
 | `APORTES_SERVICIO_*` | No se carga | **Obligatoria**, como las otras diez cuentas |
 | Permiso `BYPASSRLS` | No lo pide | Se comprueba antes del corte |

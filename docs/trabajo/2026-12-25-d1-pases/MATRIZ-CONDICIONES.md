@@ -65,7 +65,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 54 | Si `tarifas` se corta al cotizar, el cobro al negocio se retoma solo | Abierta | No lo reproduje | E3 | TEST |
 | 55 | El cierre de mes nunca sella un total distinto al del libro, y el sistema rechaza cerrar un mes hasta que E15 `-h3` esté en la misma versión | Abierta | El disparador ya está en `dev`; no lo probé | E14, E15 | TEST |
 | 56 | Quien aprueba sumar un permiso a un rol ve quiénes lo reciben, y si la lista cambió se vuelve a pedir | Abierta | No lo reproduje | E13 | TEST |
-| 57 | Desplegado, un servicio no arranca sin su cuenta de servicio y dice qué variable falta | Preparada | Los once en el banco: sin cuenta no arranca ninguno, con cuenta los once sanos (`evidencia/cuentas-de-servicio.txt`). #1038, aprobado por R6 y en CI; sus tres sugerencias, en #1051, que además frena el despliegue antes de tocar nada si falta una cuenta | D1 | TEST |
+| 57 | Desplegado, un servicio no arranca sin su cuenta de servicio y dice qué variable falta | Preparada | #1038 y #1051 aprobados. T2 encontró que nadie creaba la cuenta de `aportes`: la crea #1099, sin revisar, y tiene que entrar antes | D1 | TEST |
 | 58 | Una dependencia caída no hace que Kong deje afuera a un servicio entero | Abierta | Coordinado con #1018: no chocan en la lógica | E10 | TEST |
 | 59 | Transferir y comprar exigen segundo factor en TEST | Preparada | Es la condición 2. Ensayado con la rama de #1037 y los dos interruptores en `true` (`evidencia/sin-codigo.txt`). La app vieja pide actualizarse, sin tapar el saldo, y la nueva lleva a la descarga (#1049, aprobado por R3; falta su CI). #1037 ya está en `dev`; faltan la app de E2 (transferir), la de E4 (comprar, #1033) y publicidad de E3 (#977). La guía para si falta alguna | D1, E1 | TEST |
 | 60 | La baja de cuenta que pide la persona se completa | Abierta | Hoy nadie la atiende, según la orquestadora | E17 | Producción |
@@ -127,7 +127,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 114 | Las operaciones de dinero a mano exigen dos personas | Abierta | Lo lleva E11; no lo reproduje | E11 | Producción |
 | 115 | El extracto, la retención y el cierre de billetera funcionan con el rol real de la base y con sus frenos | Abierta | Lo lleva T1; #1091. No lo reproduje | T1 | TEST |
 | 116 | Los documentos de identidad los abre solo Cumplimiento | Abierta | Lo llevan E13 y E7; E13 `-h16`, sin PR. No lo reproduje | E13, E7 | TEST |
-| 117 | Cada servicio que guarda archivos usa su propia cuenta del almacén, con permiso solo sobre su carpeta | Abierta | Escrita y probada contra un almacén real, encima de #1051. Falta la suite completa y su revisión. Entra después de TEST | D1 | Producción |
+| 117 | Cada servicio que guarda archivos usa su propia cuenta del almacén, con permiso solo sobre su carpeta | Abierta | #1100, sin revisar. Probada contra un almacén real. Entra después de TEST | D1 | Producción |
 | 118 | Un producto aprobado que se corrige puede volver a revisarse y no queda sin venta | Abierta | Lo lleva E16; no lo reproduje | E16 | TEST |
 | 119 | Los topes diario y mensual se aplican a todas las salidas de dinero | Abierta | Lo lleva E1, con puesta al día contada en el despliegue; #1095. No lo reproduje | E1 | TEST |
 | 120 | Los miembros de un negocio atienden sus chats, y pierden el acceso al ser quitados | Abierta | Lo lleva E7; no lo reproduje | E7 | TEST |

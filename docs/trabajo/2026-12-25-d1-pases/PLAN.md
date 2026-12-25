@@ -89,11 +89,12 @@
 | H3.S2.M30 | P2 de R6 en #1051: la excepción solo vale si `PERFIL_SPRING` es `local` o `test` | con otro perfil, frena | `probar_reconstruir.sh` con ese caso | HECHO |
 | H3.S2.M31 | El pase desde `test` 5b391ffd8 y desde e74ddb1b6 | mismo esquema y filas | `ensayo/dos-bases.sh` | HECHO |
 | H3.S2.M32 | Las consultas previas andan en las dos versiones | ninguna da error | `ensayo/consultas-de-la-guia.sh` | HECHO |
-| H3.S2.M33 | Pruebas de arranque con cuenta sintética en #1038, #1051 y #1054 | suite de los 17 en verde en las tres | los cinco corredores, sin fallas | A MEDIAS |
-| H3.S2.M34 | Una base de `main` se actualiza a `dev` sin cortarse | dos pasadas bien, mismas filas, ninguna pieza faltante | `ensayo/base-de-main.sh` | A MEDIAS |
+| H3.S2.M33 | Pruebas de arranque con cuenta sintética en #1038, #1051 y #1054 | suite de los 17 en verde en las tres | los cinco corredores, sin fallas | HECHO |
+| H3.S2.M34 | Una base de `main` se actualiza a `dev` sin cortarse | dos pasadas bien, mismas filas, ninguna pieza faltante | `ensayo/base-de-main.sh` | HECHO |
 | H3.S2.M35 | La guía aplica el esquema nuevo sobre la copia del respaldo antes del corte | una fila en falta se ve ahí y la base viva no cambia | ensayo con una fila mala y sin ella | HECHO |
 | H3.S2.M36 | La guía comprueba la corrida completa del CI, el tipo de cambio, la espera de la cuenta destino, los superusuarios y las funciones incompatibles | cada control dice `SEGUIR` o `PARAR` en los casos bien, límite y mal | `evidencia/consultas-nuevas.txt` | HECHO |
-| H3.S2.M37 | Condición 117: cada servicio con su cuenta del almacén de archivos, limitada a su carpeta | con la cuenta de uno, leer, listar o escribir en la carpeta de otro da error; en producción un servicio con una cuenta amplia no arranca | ensayo con MinIO real, las 16 combinaciones, y suite de `comun-archivos` | EN CURSO |
+| H3.S2.M37 | Condición 117: cada servicio con su cuenta del almacén de archivos, limitada a su carpeta | con la cuenta de uno, leer, listar o escribir en la carpeta de otro da error; en producción un servicio con una cuenta amplia no arranca | ensayo con MinIO real, las 16 combinaciones, y suite de `comun-archivos` | HECHO |
+| H3.S2.M38 | P1 de T2: el guion crea la cuenta de `aportes` (#1099) | en una base real la crea una vez y una prueba exige todas las del compose | `test_generar_compose.py` y dos corridas del guion | HECHO |
 | H3.S2.M21 | Cada afirmación pública con su respaldo (#1039) | la que no lo tiene, se saca | `AFIRMACIONES-PUBLICAS.md` | HECHO |
 
 ## H4 — Pases abiertos

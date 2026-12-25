@@ -1,6 +1,6 @@
 # Reporte — Preparar los pases a `test` y a `main` (D1)
 
-> **AVANCE: 48 / 55 — 87,3 %.** Hoy no se puede fusionar: 106 de las 125 condiciones siguen abiertas.
+> **AVANCE: 52 / 57 — 91,2 %.** Hoy no se puede fusionar: 106 de las 125 condiciones siguen abiertas.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/d1-pases-20261225` (esto), `-h2` (#1010), `-h3` (#1014), `-h4` (#1018), `-h5` (#1021), `-h7` (#1024), `-h8` (#1027), `-h9` (#1028), `-h10` (#1030), `-h11` (#1038), `-h12` (#1039), `-h16` (#1054), `-h13` (#1049), `-h14` (#1050), `-h15` (#1051)
 - Peldaño: `VERIFIED` en Docker para `test` 5b391ffd8 → `dev` d3d7f9ca5. **Nada se comprobó en un servidor.** Se repite con el `dev` final.
@@ -32,6 +32,10 @@
 | H3.S2.M30 | La exigencia de cuenta solo se apaga con perfil `local` o `test` (#1051) | `probar_reconstruir.sh` | PASS: 48 bien, 0 fallas |
 | H3.S2.M35 | Ensayo del esquema sobre una copia, antes del corte (#1071) | `evidencia/ensayo-en-copia.txt` | PASS: siete situaciones |
 | H3.S2.M36 | Controles nuevos de la guía: corrida completa del CI, tipo de cambio, espera de la cuenta destino, superusuarios, funciones incompatibles | `evidencia/consultas-nuevas.txt` | PASS: casos bien, límite y mal. La corrida completa en verde se probó con respuesta simulada: todavía no hay ninguna real |
+| H3.S2.M33 | Suites enteras de #1051 y #1054, y las dos aprobadas | los cinco corredores | PASS: #1054, 8.838 pruebas, 0 fallas. En #1051 tres se pasaron de su tope con la máquina cargada; sus módulos dieron verde después. Falta el CI |
+| H3.S2.M34 | Una base de `main` se actualiza a `dev`, todo o nada (#1071), aprobada por R4 | `ensayo/base-de-main.sh`, `ensayo/todo-o-nada.sh` | PASS: 11 casos; al frenar, la base queda idéntica. Falta el CI |
+| H3.S2.M37 | Una cuenta del almacén por servicio (#1100) | `cuentas-del-almacen.sh comprobar` contra MinIO real, y los cinco corredores | PASS: 24 combinaciones; 8.840 pruebas, 0 fallas. Sin revisar |
+| H3.S2.M38 | El guion crea la cuenta de `aportes` (#1099) | dos corridas en una base real | PASS: 12 creadas, después 0. Sin revisar |
 | H3.S2.M21 | Cada afirmación pública con su respaldo (#1039) | `AFIRMACIONES-PUBLICAS.md` | PASS; aprobado por R3 |
 | H3.S2.M10 | Kafka 8.2.5 con los 17 servicios, ida, vuelta e ida; PR preparado sin abrir (`pr-kafka.md`) | `ensayo/kafka.sh`, `ensayo/kafka-trafico.sh` | PASS, `evidencia/kafka-17-servicios.txt` |
 | H3.S2.M11 | Prueba intermitente `accesibilidad-teclado` (#1024): el botón de ayuda llega tarde y la prueba no lo esperaba | navegador retrasado 1,5 s | PASS: antes 3 de 3 mal, después 5 de 5 bien; aprobado por R4 |
@@ -49,18 +53,6 @@
 en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van a cambiar más: por eso se repite.
 
 ## A medias
-### H3.S2.M33 — La suite entera en #1038, #1051 y #1054
-- Qué anda: las tres están subidas. #1038 y #1051, aprobadas. #1054: 8.838 pruebas, 0 fallas, 0 salteadas. En #1051 tres se pasaron de su tope de 5 segundos con la máquina cargada; sus dos módulos completos dieron verde después.
-- Qué no anda: nada que haya visto fallar por el cambio.
-- Qué falta exactamente: que R4 apruebe #1054 y que el CI de las tres termine en verde.
-- Dónde quedó: ramas `-h11`, `-h15` y `-h16`. El defecto lo encontró R4: yo no había corrido la suite entera.
-
-### H3.S2.M34 — Una base de `main` se actualiza a `dev` (#1071)
-- Qué anda: dos pasadas terminan bien, sin perder filas ni piezas. Si algo no entra, la base queda idéntica: once casos en `evidencia/todo-o-nada.txt`. Desde `test` y desde `dev`, el control de T1 en verde.
-- Qué no anda: `identidad.permiso.nivel_riesgo` queda opcional en una base que viene de `main`, por un permiso retirado sin nivel. Le pregunté a E13.
-- Qué falta exactamente: que R4 apruebe la punta nueva. La anterior no la aprobó, con razón: mi ensayo comparaba nombres y no tipos, y una falla dejaba la base a medias.
-- Dónde quedó: rama `-h17`, punta `043542748`, subida.
-
 ### H3.S2.M20 — Las pruebas de navegador de la app en CI (#1050)
 - Qué anda: el comando corre las cinco y pasan, con la misma versión de Flutter que el CI.
 - Qué no anda: nada que haya visto fallar.
@@ -83,6 +75,8 @@ en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van 
 - Capturas: miradas en la sesión, no publicadas como artifact.
 
 ## No cubierto
+- Que `aportes` arranque con la cuenta nueva: lo encontró T2 y lo repite T2. A mí se me pasó porque en mi banco cargué las cuentas a mano.
+- #1100: la versión de MinIO del servidor, y un servicio entero en producción contra el almacén.
 - **El asiento contable de las entregas en el ensayo completo.** El guion del ensayo llevaba `CONSUMO_DE_ASIENTOS_HABILITADO=false` y TEST lo lleva en `true` (lo encontró E10). T2 corrige
   el guion; el ensayo final se repite con esa versión y con las variables comparadas contra las de TEST.
 - El paso 7-E (#1081): no se ejercitó.

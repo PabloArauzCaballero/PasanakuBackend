@@ -1,0 +1,58 @@
+2026-12-25
+# guion contra MinIO real
+== 1. repetir no cambia nada
+bc8a75ce
+bien  publicidad: solo socios/
+bc8a75ce
+6
+== 2. una cuenta con permiso de mas
+MAL   publicidad alcanza chat/ (lista=no lee=si escribe=no)
+MAL   publicidad alcanza comprobante/ (lista=no lee=si escribe=no)
+MAL   publicidad alcanza identidad/ (lista=no lee=si escribe=no)
+MAL   publicidad alcanza perfil/ (lista=no lee=si escribe=no)
+MAL   publicidad alcanza reporte/ (lista=no lee=si escribe=no)
+PARAR
+salida 1
+bien  kyc: solo identidad/
+bien  identidad: solo perfil/
+bien  conversaciones: solo chat/
+PARAR: publicidad tiene otros permisos ademas de solo-socios
+salida de crear 1
+== 3. solo lee la carpeta ajena, sin listar
+MAL   identidad alcanza identidad/ (lista=no lee=si escribe=no)
+PARAR
+salida 1
+== 4. clave equivocada
+MAL   kyc no alcanza su carpeta identidad/
+PARAR
+salida 1
+== 5. la cuenta principal como si fuera de un servicio
+PARAR: kyc usa la cuenta principal del almacen
+salida 1
+== 6. sin almacen
+PARAR: no encuentro el almacen en el contenedor no-existe
+salida 1
+== 7. todo repuesto
+SEGUIR: 24 combinaciones, cada servicio alcanza solo su carpeta
+salida 0
+== 8. nadie borra; solo conversaciones marca de baja
+kyc no borra
+kyc no marca de baja
+kyc guarda en la suya
+conversaciones no borra
+conversaciones marca de baja
+conversaciones guarda en la suya
+
+# control de arranque y adaptador contra MinIO real
+KYC con la suya: arranca
+IDENTIDAD con la suya: arranca
+CONVERSACIONES con la suya: arranca
+PUBLICIDAD con la suya: arranca
+publicidad con la de kyc: NO arranca: La cuenta del almacen no tiene permiso sobre su propia carpeta: socios
+kyc con la principal: NO arranca: La cuenta del almacen de este servicio (identidad) alcanza carpetas ajenas: todas, chat, comprobante, perfil, reporte, socios
+kyc con una inexistente: NO arranca: El almacen de archivos rechaza la cuenta de este servicio: no existe, su clave es otra o el bucket no es ese
+kyc con clave equivocada: NO arranca: El almacen de archivos rechaza la cuenta de este servicio: no existe, su clave es otra o el bucket no es ese
+kyc guarda, lee y lista: true
+enlace temporal de kyc: 200
+identidad no puede leer esa foto
+enlace que arme identidad a esa foto: 403
