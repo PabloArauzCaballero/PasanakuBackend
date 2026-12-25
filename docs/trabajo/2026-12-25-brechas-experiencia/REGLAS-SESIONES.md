@@ -360,6 +360,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 212 | PRODUCCIÓN | Una defensa, una apelación o una medida sin aviso confirmado que nadie atiende hace sonar un aviso a Cumplimiento por antigüedad | E6, E17, A1 |
 | 213 | PRODUCCIÓN | Cada tope de pedidos del borde tiene decidido y probado qué hace si su almacén no contesta, con mensaje claro y alarma | E10, E6, R4 |
 | 214 | TEST | Cumplimiento resuelve una apelación desde el backoffice, con otra persona, y quien apeló ve el resultado en la app; probado con servicios reales | E16, R6, R4, A1 |
+| 215 | TEST | La campana de la app muestra los avisos de la persona, los conserva al cerrar y cuenta bien los no leídos | E8, V1, R2 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
