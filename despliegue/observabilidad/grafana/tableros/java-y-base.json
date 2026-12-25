@@ -1,0 +1,742 @@
+{
+ "uid": "aportaya-java-y-base",
+ "title": "Java y base de datos",
+ "description": "Qué recurso se está por acabar.",
+ "tags": [
+  "aportaya"
+ ],
+ "timezone": "America/La_Paz",
+ "schemaVersion": 41,
+ "version": 1,
+ "editable": false,
+ "graphTooltip": 1,
+ "refresh": "1m",
+ "time": {
+  "from": "now-3h",
+  "to": "now"
+ },
+ "templating": {
+  "list": [
+   {
+    "name": "servicio",
+    "label": "Servicio",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "prometheus"
+    },
+    "refresh": 2,
+    "sort": 1,
+    "query": {
+     "query": "label_values(process_uptime_milliseconds, service_name)",
+     "refId": "servicio"
+    },
+    "definition": "label_values(process_uptime_milliseconds, service_name)",
+    "includeAll": true,
+    "multi": true,
+    "allValue": ".+",
+    "current": {
+     "text": [
+      "Todos"
+     ],
+     "value": [
+      "$__all"
+     ]
+    }
+   }
+  ]
+ },
+ "links": [
+  {
+   "type": "dashboards",
+   "tags": [
+    "aportaya"
+   ],
+   "asDropdown": false,
+   "includeVars": true,
+   "keepTime": true,
+   "title": "Tableros"
+  }
+ ],
+ "panels": [
+  {
+   "type": "text",
+   "title": "",
+   "gridPos": {
+    "w": 24,
+    "h": 2,
+    "x": 0,
+    "y": 0
+   },
+   "transparent": true,
+   "options": {
+    "mode": "markdown",
+    "content": "**Cómo leerlo:** esto explica los problemas del tablero «Servicios». Un servicio que se queda sin memoria o sin conexiones a la base se pone lento primero y falla después."
+   },
+   "id": 1
+  },
+  {
+   "type": "bargauge",
+   "title": "Memoria en uso",
+   "description": "De la memoria que Java puede usar, cuánta usa. Por encima de 90 % sostenido, el servicio se frena.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "100 * sum by (service_name) (jvm_memory_used_bytes{service_name=~\"$servicio\",area=\"heap\"}) / sum by (service_name) (jvm_memory_max_bytes{service_name=~\"$servicio\",area=\"heap\"} > 0)",
+     "legendFormat": "{{service_name}}",
+     "refId": "A",
+     "instant": true,
+     "range": false,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "noValue": "Sin medición",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#0aac23",
+        "value": null
+       },
+       {
+        "color": "#fbb315",
+        "value": 75
+       },
+       {
+        "color": "#dc3c3d",
+        "value": 90
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "max": 100
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "w": 12,
+    "h": 9,
+    "x": 0,
+    "y": 2
+   },
+   "options": {
+    "orientation": "horizontal",
+    "displayMode": "basic",
+    "valueMode": "text",
+    "showUnfilled": true,
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "minVizHeight": 16
+   },
+   "id": 2
+  },
+  {
+   "type": "bargauge",
+   "title": "Conexiones a la base en uso",
+   "description": "De las conexiones que el servicio puede abrir, cuántas usa. Al 100 % los pedidos hacen fila.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "100 * max by (service_name) (hikaricp_connections_active{service_name=~\"$servicio\"}) / max by (service_name) (hikaricp_connections_max{service_name=~\"$servicio\"})",
+     "legendFormat": "{{service_name}}",
+     "refId": "A",
+     "instant": true,
+     "range": false,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "noValue": "Sin medición",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#0aac23",
+        "value": null
+       },
+       {
+        "color": "#fbb315",
+        "value": 75
+       },
+       {
+        "color": "#dc3c3d",
+        "value": 90
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "max": 100
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "w": 12,
+    "h": 9,
+    "x": 12,
+    "y": 2
+   },
+   "options": {
+    "orientation": "horizontal",
+    "displayMode": "basic",
+    "valueMode": "text",
+    "showUnfilled": true,
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "minVizHeight": 16
+   },
+   "id": 3
+  },
+  {
+   "type": "timeseries",
+   "title": "Pedidos esperando una conexión a la base",
+   "description": "Tiene que ser cero. Si no, el servicio atiende más de lo que la base le deja.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "topk(5, sum by (service_name) (hikaricp_connections_pending{service_name=~\"$servicio\"}))",
+     "legendFormat": "{{service_name}}",
+     "refId": "A",
+     "instant": false,
+     "range": true,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "Sin medición",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#338ced",
+        "value": null
+       }
+      ]
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "auto",
+      "pointSize": 4,
+      "spanNulls": false,
+      "axisSoftMin": 0,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "w": 12,
+    "h": 8,
+    "x": 0,
+    "y": 11
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 4
+  },
+  {
+   "type": "timeseries",
+   "title": "Pedidos que se cansaron de esperar conexión",
+   "description": "Cada uno es un error que vio una persona. Tiene que ser cero.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "topk(5, sum by (service_name) (increase(hikaricp_connections_timeout_total{service_name=~\"$servicio\"}[$__rate_interval])))",
+     "legendFormat": "{{service_name}}",
+     "refId": "A",
+     "instant": false,
+     "range": true,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "Sin medición",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#338ced",
+        "value": null
+       }
+      ]
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "auto",
+      "pointSize": 4,
+      "spanNulls": false,
+      "axisSoftMin": 0,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "w": 12,
+    "h": 8,
+    "x": 12,
+    "y": 11
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 5
+  },
+  {
+   "type": "timeseries",
+   "title": "Uso de procesador (los 5 más altos)",
+   "description": "Cuánto del procesador de la máquina usa cada servicio.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "topk(5, 100 * max by (service_name) (process_cpu_usage{service_name=~\"$servicio\"}))",
+     "legendFormat": "{{service_name}}",
+     "refId": "A",
+     "instant": false,
+     "range": true,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "noValue": "Sin medición",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#338ced",
+        "value": null
+       }
+      ]
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "auto",
+      "pointSize": 4,
+      "spanNulls": false,
+      "axisSoftMin": 0,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "w": 12,
+    "h": 8,
+    "x": 0,
+    "y": 19
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 6
+  },
+  {
+   "type": "timeseries",
+   "title": "Pausas para liberar memoria (los 5 más altos)",
+   "description": "Milisegundos por segundo que Java se detiene a limpiar. Más de 100 se nota.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "topk(5, sum by (service_name) (rate(jvm_gc_pause_milliseconds_sum{service_name=~\"$servicio\"}[$__rate_interval])))",
+     "legendFormat": "{{service_name}}",
+     "refId": "A",
+     "instant": false,
+     "range": true,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ms",
+     "noValue": "Sin medición",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "transparent",
+        "value": null
+       },
+       {
+        "color": "#dc3c3d",
+        "value": 100
+       }
+      ]
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "auto",
+      "pointSize": 4,
+      "spanNulls": false,
+      "axisSoftMin": 0,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      },
+      "thresholdsStyle": {
+       "mode": "dashed"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "w": 12,
+    "h": 8,
+    "x": 12,
+    "y": 19
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 7
+  },
+  {
+   "type": "row",
+   "title": "Esta misma herramienta",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "w": 24,
+    "h": 1,
+    "x": 0,
+    "y": 27
+   },
+   "id": 8
+  },
+  {
+   "type": "stat",
+   "title": "Series guardadas",
+   "description": "Cuántas mediciones distintas lleva Prometheus. Si crece sin parar, alguna etiqueta está mal elegida.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "prometheus_tsdb_head_series",
+     "legendFormat": "__auto",
+     "refId": "A",
+     "instant": true,
+     "range": false,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "Sin medición",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#338ced",
+        "value": null
+       }
+      ]
+     },
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#338ced"
+     }
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "w": 8,
+    "h": 4,
+    "x": 0,
+    "y": 28
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "auto"
+   },
+   "id": 9
+  },
+  {
+   "type": "stat",
+   "title": "Memoria de Prometheus",
+   "description": "Tiene un tope de 512 MB.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "process_resident_memory_bytes{job=\"prometheus\"}",
+     "legendFormat": "__auto",
+     "refId": "A",
+     "instant": true,
+     "range": false,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bytes",
+     "noValue": "Sin medición",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#0aac23",
+        "value": null
+       },
+       {
+        "color": "#fbb315",
+        "value": 380000000.0
+       },
+       {
+        "color": "#dc3c3d",
+        "value": 480000000.0
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "w": 8,
+    "h": 4,
+    "x": 8,
+    "y": 28
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "auto"
+   },
+   "id": 10
+  },
+  {
+   "type": "stat",
+   "title": "Disco de Prometheus",
+   "description": "Guarda 15 días o 2 GB, lo que se cumpla primero.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "prometheus_tsdb_storage_blocks_bytes",
+     "legendFormat": "__auto",
+     "refId": "A",
+     "instant": true,
+     "range": false,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bytes",
+     "noValue": "Sin medición",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#338ced",
+        "value": null
+       }
+      ]
+     },
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#338ced"
+     },
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "w": 8,
+    "h": 4,
+    "x": 16,
+    "y": 28
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "auto"
+   },
+   "id": 11
+  }
+ ]
+}

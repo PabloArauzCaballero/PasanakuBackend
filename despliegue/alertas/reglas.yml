@@ -16,10 +16,18 @@ parametros:
   atraso_dias: 3            # dias despues del fin de gracia para alertar        (sintetico)
   cola_minutos: 15          # minutos que un evento puede estar sin publicar     (sintetico)
   conciliacion_horas: 36    # horas sin conciliar una cuenta de custodia activa  (sintetico)
+  # E6 (2026-12-25) · reglas por metricas. PROVISORIOS como los de arriba: se fijan con trafico real.
+  errores_porcentaje: 5     # % de respuestas 5xx de un servicio en 10 min       (provisorio)
+  errores_minimo: 20        # pedidos en 10 min para que el % signifique algo    (provisorio)
+  proveedor_porcentaje: 20  # % de llamadas fallidas a un proveedor en 30 min    (provisorio)
+  proveedor_minimo: 5       # llamadas en 30 min para que el % signifique algo   (provisorio)
+  cola_muerta_maximo: 0     # mensajes que agotaron sus intentos sin reprocesar  (provisorio)
 
 reglas:
   - id: ALR-01
     nombre: brecha_de_caja
+    aviso: "Hay menos dinero en custodia que saldo emitido a las personas. Es urgente: avisale a Tesorería y seguí el procedimiento."
+    enlace: /sistemas/incidentes
     descripcion: >-
       La ultima conciliacion de una cuenta de custodia muestra menos plata en custodia que
       dinero electronico emitido. Es el unico caso en que el sistema debe a los participantes
@@ -43,6 +51,8 @@ reglas:
 
   - id: ALR-02
     nombre: atraso_de_aportes
+    aviso: "Hay cuotas vencidas, fuera del plazo de gracia, que nadie está cobrando."
+    enlace: /tablero
     descripcion: >-
       Hay obligaciones de aporte con saldo pendiente cuyo fin de gracia paso hace mas de
       :atraso_dias dias y siguen abiertas: nadie las esta cobrando ni encaminando a debido proceso.
@@ -66,6 +76,8 @@ reglas:
 
   - id: ALR-03
     nombre: cola_detenida
+    aviso: "Hay operaciones registradas cuyo efecto no está llegando al resto del sistema (avisos, reportes, contabilidad)."
+    enlace: /sistemas/outbox
     descripcion: >-
       Un outbox tiene eventos PENDIENTE o TOMADO por un relevo muerto desde hace mas de
       :cola_minutos minutos, o eventos FALLIDO. La operacion quedo registrada y el efecto
@@ -80,6 +92,8 @@ reglas:
 
   - id: ALR-04
     nombre: conciliacion_vencida
+    aviso: "Hay una cuenta de custodia sin conciliar dentro del plazo. Sin conciliar no se sabe si falta dinero."
+    enlace: /sistemas/incidentes
     descripcion: >-
       Una cuenta de custodia ACTIVA no tiene conciliacion ejecutada en las ultimas
       :conciliacion_horas horas. Sin conciliacion no se sabe si hay brecha de caja.
@@ -102,6 +116,78 @@ reglas:
          AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.conciliacion_custodia k
                           WHERE k.cuenta_custodia_id = c.id
                             AND k.ejecutada_en > now() - make_interval(hours => :conciliacion_horas)) LIMIT 5
+
+  # ── E6 · por metricas (Prometheus). `detector` es PromQL y devuelve cuantos casos hay; sin resultado es cero.
+  - id: ALR-05
+    nombre: servicio_con_errores
+    aviso: "Uno o más servicios están respondiendo con errores a una parte de los pedidos. Hay personas a las que algo les falla ahora."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      Mas de :errores_porcentaje % de las respuestas de un servicio fueron 5xx en los ultimos 10 minutos, con al menos
+      :errores_minimo pedidos.
+    severidad: ALTA
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_SERVICIO_CON_ERRORES
+    runbook: docs/operacion/alarmas/ALR-05-servicio-con-errores.md
+    fuente: prometheus
+    # `increase` no ve la primera tanda de errores: la serie status=500 nace con el primer error, ya en 1. Por eso la resta con
+    # `offset`, y `or` para las series que nacieron en la ventana o se reiniciaron (ver generar_tableros.py, `nuevos`).
+    detector: |
+      count(
+        (100 * sum by (service_name) ((http_server_requests_milliseconds_count{uri!~"/actuator.*",status=~"5.."} - http_server_requests_milliseconds_count{uri!~"/actuator.*",status=~"5.."} offset 10m) >= 0 or http_server_requests_milliseconds_count{uri!~"/actuator.*",status=~"5.."})
+             / sum by (service_name) ((http_server_requests_milliseconds_count{uri!~"/actuator.*"} - http_server_requests_milliseconds_count{uri!~"/actuator.*"} offset 10m) >= 0 or http_server_requests_milliseconds_count{uri!~"/actuator.*"}) > :errores_porcentaje)
+        and (sum by (service_name) ((http_server_requests_milliseconds_count{uri!~"/actuator.*"} - http_server_requests_milliseconds_count{uri!~"/actuator.*"} offset 10m) >= 0 or http_server_requests_milliseconds_count{uri!~"/actuator.*"}) >= :errores_minimo))
+
+  - id: ALR-06
+    nombre: proveedor_fallando
+    aviso: "Un proveedor de mensajes está fallando: puede haber personas que no reciben sus avisos."
+    enlace: /sistemas/proveedores
+    descripcion: >-
+      Mas de :proveedor_porcentaje % de las llamadas a un proveedor de mensajeria no fueron aceptadas en 30 minutos, con al
+      menos :proveedor_minimo llamadas.
+    severidad: ALTA
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_PROVEEDOR_FALLANDO
+    runbook: docs/operacion/alarmas/ALR-06-proveedor-fallando.md
+    fuente: prometheus
+    detector: |
+      count(
+        (100 * sum by (proveedor) (increase(aportaya_mensajeria_llamadas_milliseconds_count{resultado!="ACEPTADO"}[30m]))
+             / sum by (proveedor) (increase(aportaya_mensajeria_llamadas_milliseconds_count[30m])) > :proveedor_porcentaje)
+        and (sum by (proveedor) (increase(aportaya_mensajeria_llamadas_milliseconds_count[30m])) >= :proveedor_minimo))
+
+  - id: ALR-07
+    nombre: servicio_sin_senal
+    aviso: "Un servicio que venía informando dejó de dar señales: puede estar caído."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      Un servicio que mando metricas en las ultimas 6 horas lleva mas de 5 minutos sin mandarlas, o Prometheus no responde.
+    severidad: CRITICA
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_SERVICIO_SIN_SENAL
+    runbook: docs/operacion/alarmas/ALR-07-servicio-sin-senal.md
+    fuente: prometheus
+    sin_fuente_dispara: true      # si Prometheus no contesta, no se sabe nada de nadie: eso tambien es una alarma
+    detector: |
+      count(group by (service_name) (max_over_time(process_uptime_milliseconds[6h])) unless group by (service_name) (max_over_time(process_uptime_milliseconds[5m])))
+
+  - id: ALR-08
+    nombre: mensajes_en_cola_muerta
+    aviso: "Hay mensajes que se intentaron enviar varias veces y no salieron. Esas personas no recibieron su aviso."
+    enlace: /sistemas/proveedores
+    descripcion: >-
+      Hay mas de :cola_muerta_maximo envios que agotaron sus intentos y nadie reproceso.
+    severidad: ALTA
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_COLA_MUERTA
+    runbook: docs/operacion/alarmas/ALR-08-mensajes-en-cola-muerta.md
+    fuente: prometheus
+    detector: |
+      max(aportaya_notificaciones_cola_muerta > :cola_muerta_maximo)
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.

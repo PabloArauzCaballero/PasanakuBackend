@@ -11,7 +11,7 @@
 openapi: 3.1.0
 info:
   title: notificaciones
-  version: 1.2.0
+  version: 1.3.0
   description: >-
     Servicio notificaciones. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -23,6 +23,10 @@ info:
     1.2.0 (2026-12-12) · L11 (aditivo): plantillas con aprobacion de cuatro ojos (`proponerPlantilla`,
     `proponerVersionDePlantilla`, `verVersionDePlantilla`, `aprobarVersionDePlantilla`, `rechazarVersionDePlantilla`),
     `consultarEstadoDeLaMensajeria`, `darDeAltaProveedorDeMensajeria` y `PlantillaEnLista.estadoRevision` opcional.
+
+    1.3.0 (2026-12-25) · E6 (aditivo): `consultarOperacionDeProveedores` y los cambios de proveedor con cuatro ojos y segundo
+    factor (`listarCambiosDeProveedor`, `proponerCambioDeProveedor`, `aprobarCambioDeProveedor`, `rechazarCambioDeProveedor`).
+    `emitirAvisoInterno` tambien admite ALARMA_EMITIR, solo para avisos de tipo ALERTA dirigidos a un rol.
 
 servers:
   - url: /api/v1
@@ -162,6 +166,170 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin ADMIN_PLATAFORMA
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /notificaciones/proveedores/operacion:
+    get:
+      operationId: consultarOperacionDeProveedores      # Sistemas › Proveedores · E6 (2026-12-25)
+      summary: Como esta trabajando cada proveedor de mensajeria
+      description: >-
+        El adaptador que corre en este entorno, si entra al enrutamiento, su latencia y tasa de error (24 horas, de
+        Prometheus) y sus envios y costo (30 dias, de la base). Un dato que no se midio viene nulo: nunca es cero.
+        `metricasDisponibles: false` = Prometheus no respondio. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+      responses:
+        '200':
+          description: La operacion de los proveedores
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OperacionDeProveedores' }
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /notificaciones/proveedores/cambios:
+    get:
+      operationId: listarCambiosDeProveedor
+      summary: Los cambios de proveedor pedidos, los pendientes primero
+      description: Del mas reciente al mas viejo despues de los pendientes. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: Los cambios
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 100
+                items: { $ref: '#/components/schemas/CambioDeProveedor' }
+        '400':
+          description: limite fuera de su dominio
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /notificaciones/proveedores/{proveedorId}/cambios:
+    post:
+      operationId: proponerCambioDeProveedor
+      summary: Propone encender, apagar o cambiar la prioridad de un proveedor de mensajeria
+      description: >-
+        Deja el cambio PENDIENTE: no se aplica hasta que OTRO operador lo apruebe. Exige ADMIN_PLATAFORMA y el segundo factor
+        de quien propone (`evidenciaMfa`: step-up v2, audiencia aportaya-notificaciones, acto
+        CAMBIAR_PROVEEDOR_DE_MENSAJERIA, recurso = el proveedor). Solo mensajeria: los proveedores de dinero y de identidad
+        no se cambian por aca.
+        AP-CU83-09 NO_EXISTE (404) - AP-CU83-10 NO_SE_CAMBIA_DESDE_ACA (422) - AP-CU83-11 YA_ESTA_ASI (409) -
+        AP-CU83-12 YA_HAY_UN_CAMBIO_PENDIENTE (409) - AP-CU83-16 SEGUNDO_FACTOR_INVALIDO (422)
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - { name: proveedorId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaCambioDeProveedor' }
+      responses:
+        '201':
+          description: Cambio pendiente de revision
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CambioDeProveedor' }
+        '400':
+          description: Cuerpo fuera de contrato
+        '404':
+          description: El proveedor no existe (AP-CU83-09)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: Ya esta asi, o ya tiene un cambio pendiente (AP-CU83-11, AP-CU83-12)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin ADMIN_PLATAFORMA
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /notificaciones/proveedores/cambios/{cambioId}/aprobacion:
+    post:
+      operationId: aprobarCambioDeProveedor
+      summary: Aprueba un cambio propuesto por otra persona y lo aplica
+      description: >-
+        Exige ADMIN_PLATAFORMA, que quien aprueba no sea quien propuso, y su segundo factor (`evidenciaMfa`: mismo acto,
+        recurso = el cambio). Se aplica en la misma transaccion. Repetirlo responde 409: ya se resolvio.
+        AP-CU83-09 NO_EXISTE (404) - AP-CU83-13 MISMA_PERSONA (409) - AP-CU83-14 YA_RESUELTO (409) -
+        AP-CU83-15 EL_PROVEEDOR_CAMBIO (409) - AP-CU83-16 SEGUNDO_FACTOR_INVALIDO (422)
+      parameters:
+        - { name: cambioId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAprobacionDeCambio' }
+      responses:
+        '200':
+          description: Cambio aplicado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CambioDeProveedor' }
+        '400':
+          description: Cuerpo fuera de contrato
+        '404':
+          description: El cambio no existe (AP-CU83-09)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: Misma persona, ya resuelto, o el proveedor cambio (AP-CU83-13, 14, 15)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin ADMIN_PLATAFORMA
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /notificaciones/proveedores/cambios/{cambioId}/rechazo:
+    post:
+      operationId: rechazarCambioDeProveedor
+      summary: Rechaza un cambio propuesto por otra persona, con su motivo
+      description: >-
+        No toca el proveedor. Exige ADMIN_PLATAFORMA y que quien rechaza no sea quien propuso.
+        AP-CU83-09 NO_EXISTE (404) - AP-CU83-13 MISMA_PERSONA (409) - AP-CU83-14 YA_RESUELTO (409)
+      parameters:
+        - { name: cambioId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRechazoDeCambio' }
+      responses:
+        '200':
+          description: Cambio rechazado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CambioDeProveedor' }
+        '400':
+          description: Cuerpo fuera de contrato
+        '404':
+          description: El cambio no existe (AP-CU83-09)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: Misma persona, o ya resuelto (AP-CU83-13, 14)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '403':
           description: Sin ADMIN_PLATAFORMA
         '401':
@@ -864,6 +1032,85 @@ components:
         referenciaCredenciales: { type: string, pattern: '^[A-Z][A-Z0-9_]{2,119}$', description: 'NOMBRE del secreto, nunca su valor' }
         limiteMensajesPorSegundo: { type: integer, minimum: 1, maximum: 10000 }
         prioridad: { type: integer, minimum: 1, maximum: 100 }
+    OperacionDeProveedores:
+      type: object
+      additionalProperties: false
+      required: [metricasDisponibles, ventanaDeMedicionHoras, consumoDesde, proveedores]
+      properties:
+        metricasDisponibles: { type: boolean, description: 'false: la fuente de latencia y errores no respondio' }
+        ventanaDeMedicionHoras: { type: integer, minimum: 1 }
+        consumoDesde: { type: string, format: date-time, description: Desde cuando se cuentan envios y costo }
+        tablerosUrl: { type: string, nullable: true, maxLength: 200, description: 'Direccion de los tableros de Grafana (TABLEROS_URL). Ausente si el entorno no la declara' }
+        proveedores:
+          type: array
+          maxItems: 200
+          items: { $ref: '#/components/schemas/OperacionDeProveedor' }
+    OperacionDeProveedor:
+      type: object
+      additionalProperties: false
+      required: [proveedorId, adaptador, adaptadorReal, encendido, encendidoPor, envios, fallidos, costos]
+      properties:
+        proveedorId: { type: string, format: uuid }
+        adaptador:
+          type: string
+          enum: [BANDEJA_INTERNA, SIMULADO, GMAIL_API, FCM, APNS, SIN_CONECTAR]
+          description: 'El que corre en este entorno. SIMULADO acepta sin mandar nada'
+        adaptadorReal: { type: boolean, description: 'true: sale de verdad hacia un tercero' }
+        encendido: { type: boolean, description: 'Si entra al enrutamiento de verdad (para Gmail lo decide el entorno)' }
+        encendidoPor: { type: string, enum: [OPERADORES, ENTORNO, FIJO] }
+        latenciaP95Ms: { type: integer, nullable: true, minimum: 0, description: 'Nulo o ausente si no se midio: nunca cero' }
+        errorPorcentaje: { type: string, nullable: true, pattern: '^\d{1,3}\.\d{2}$', description: 'Nulo o ausente si no se midio: nunca cero' }
+        envios: { type: integer, format: int64, minimum: 0 }
+        fallidos: { type: integer, format: int64, minimum: 0 }
+        costos:
+          type: array
+          items: { $ref: '#/components/schemas/CostoDeMensajeria' }
+    CostoDeMensajeria:
+      type: object
+      additionalProperties: false
+      required: [monto, moneda]
+      properties:
+        monto: { type: string, pattern: '^\d+\.\d{4}$' }
+        moneda: { type: string, pattern: '^[A-Z]{3}$' }
+    CambioDeProveedor:
+      type: object
+      additionalProperties: false
+      required: [id, proveedorId, proveedorCodigo, proveedorNombre, accion, motivo, estado, propuestoEn, propuestoPorMi]
+      properties:
+        id: { type: string, format: uuid }
+        proveedorId: { type: string, format: uuid }
+        proveedorCodigo: { type: string, maxLength: 30 }
+        proveedorNombre: { type: string, maxLength: 80 }
+        accion: { type: string, enum: [ENCENDER, APAGAR, PRIORIDAD] }
+        prioridadAnterior: { type: integer, nullable: true }
+        prioridadNueva: { type: integer, nullable: true }
+        motivo: { type: string, maxLength: 300 }
+        estado: { type: string, enum: [PENDIENTE, APLICADO, RECHAZADO] }
+        propuestoEn: { type: string, format: date-time }
+        propuestoPorMi: { type: boolean, description: 'true: quien consulta lo propuso y no lo puede resolver' }
+        revisadoEn: { type: string, nullable: true, format: date-time }
+        motivoRechazo: { type: string, nullable: true, maxLength: 300 }
+    EntradaCambioDeProveedor:
+      type: object
+      additionalProperties: false
+      required: [accion, motivo, evidenciaMfa]
+      properties:
+        accion: { type: string, enum: [ENCENDER, APAGAR, PRIORIDAD] }
+        prioridad: { type: integer, minimum: 1, maximum: 100, description: 'Obligatoria con PRIORIDAD; de mas con las otras' }
+        motivo: { type: string, minLength: 10, maxLength: 300, pattern: '\S[\s\S]{8,}\S' }
+        evidenciaMfa: { type: string, minLength: 1, maxLength: 4096 }
+    EntradaAprobacionDeCambio:
+      type: object
+      additionalProperties: false
+      required: [evidenciaMfa]
+      properties:
+        evidenciaMfa: { type: string, minLength: 1, maxLength: 4096 }
+    EntradaRechazoDeCambio:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 3, maxLength: 300, pattern: '\S[\s\S]*\S' }
     EventoDeEntregaRecibido:
       type: object
       additionalProperties: false

@@ -3502,6 +3502,24 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_aviso_interno_clave
   ON aviso_interno (clave_idempotencia)
   WHERE clave_idempotencia IS NOT NULL;
 
+-- R-NOT-05 · cuatro ojos sobre los proveedores de mensajería: quien propone no resuelve; resolver deja quién y cuándo.
+ALTER TABLE cambio_proveedor DROP CONSTRAINT IF EXISTS ck_cambio_proveedor_cuatro_ojos;
+ALTER TABLE cambio_proveedor DROP CONSTRAINT IF EXISTS ck_cambio_proveedor_resolucion;
+ALTER TABLE cambio_proveedor DROP CONSTRAINT IF EXISTS ck_cambio_proveedor_rechazo_motivado;
+ALTER TABLE cambio_proveedor DROP CONSTRAINT IF EXISTS ck_cambio_proveedor_prioridad;
+ALTER TABLE cambio_proveedor
+  ADD CONSTRAINT ck_cambio_proveedor_cuatro_ojos CHECK (revisado_por IS NULL OR revisado_por <> propuesto_por),
+  ADD CONSTRAINT ck_cambio_proveedor_resolucion CHECK (
+        (estado = 'PENDIENTE' AND revisado_por IS NULL AND revisado_en IS NULL)
+     OR (estado <> 'PENDIENTE' AND revisado_por IS NOT NULL AND revisado_en IS NOT NULL)),
+  ADD CONSTRAINT ck_cambio_proveedor_rechazo_motivado CHECK (estado <> 'RECHAZADO' OR motivo_rechazo IS NOT NULL),
+  ADD CONSTRAINT ck_cambio_proveedor_prioridad CHECK (
+        (accion = 'PRIORIDAD' AND prioridad_nueva BETWEEN 1 AND 100 AND prioridad_anterior IS NOT NULL)
+     OR (accion <> 'PRIORIDAD' AND prioridad_nueva IS NULL));
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cambio_proveedor_pendiente
+  ON cambio_proveedor (proveedor_id)
+  WHERE estado = 'PENDIENTE';
+
 -- R-NOT-02 · tope diario configurable, denegando por omisión
 CREATE OR REPLACE FUNCTION fn_not_puede_enviar(
     p_destinatario UUID, p_es_obligatorio BOOLEAN) RETURNS VOID AS $$
