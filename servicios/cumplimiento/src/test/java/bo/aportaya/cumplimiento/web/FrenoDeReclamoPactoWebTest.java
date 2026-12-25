@@ -135,4 +135,13 @@ class FrenoDeReclamoPactoWebTest {
         mvc.perform(get(ruta)).andExpect(status().isUnauthorized());
         verifyNoInteractions(efecto);
     }
+
+    @Test
+    @DisplayName("invalido: una persona no puede preguntar por los reclamos de otra")
+    void porOtraPersona() throws Exception {
+        mvc.perform(get("/reclamos/usuarios/{id}/frena-deuda", Sesiones.OTRO_USUARIO)
+                        .with(cuentaDe("PARTICIPANTE")))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(efecto);
+    }
 }
