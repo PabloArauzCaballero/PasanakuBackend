@@ -120,4 +120,30 @@ class InversionesReporteFiscalWebTest extends BaseWebInversiones {
                 .andExpect(jsonPath("$.totalesPorMoneda[1].acreditadoEnLibro.moneda")
                         .value("USD"));
     }
+
+    @Test
+    @DisplayName(
+            "tipo de respuesta: pedir JSON da el archivo igual, y un rechazo sale en JSON aunque solo se acepte el archivo")
+    void tipoDeRespuesta() throws Exception {
+        when(cu128.exportarCsv(any(), any(), any()))
+                .thenReturn("fecha,comprobante\n")
+                .thenThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
+                        bo.aportaya.plataforma.dominio.CodigoError.de(1, 1), "No se puede."));
+
+        mvc.perform(get("/inversiones/reportes/fiscal/exportacion")
+                        .header("Accept", "application/json")
+                        .param("desde", "2026-01-01")
+                        .param("hasta", "2026-12-31")
+                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("text/csv"));
+        mvc.perform(get("/inversiones/reportes/fiscal/exportacion")
+                        .header("Accept", "text/csv")
+                        .param("desde", "2026-01-01")
+                        .param("hasta", "2026-12-31")
+                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(content().contentTypeCompatibleWith("application/json"))
+                .andExpect(jsonPath("$.codigo").value("AP-CU01-01"));
+    }
 }
