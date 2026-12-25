@@ -14,7 +14,7 @@ import bo.aportaya.aportes.aplicacion.CU19ReembolsarPago;
 import bo.aportaya.aportes.aplicacion.CU99EnrutarProveedor;
 import bo.aportaya.aportes.aplicacion.ConsultarPlataformaDePagos;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
-import bo.aportaya.plataforma.pruebas.web.Sesiones;
+import bo.aportaya.plataforma.pruebas.web.SesionDeCargo;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -59,7 +59,7 @@ class AltaDeProveedorDePagoWebTest {
 
     private ResultActions alta(String cuerpo) throws Exception {
         return mvc.perform(post("/pagos/proveedores")
-                .with(Sesiones.como("ADMIN_PLATAFORMA", "ADMIN_PLATAFORMA"))
+                .with(SesionDeCargo.de("ADMIN_PLATAFORMA"))
                 .header("Idempotency-Key", UUID.randomUUID())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(cuerpo));
