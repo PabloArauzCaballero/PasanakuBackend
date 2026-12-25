@@ -27,7 +27,7 @@ nunca activó un autenticador, lo activa desde el ingreso. Qué cargar y en qué
 - Qué anda: se tomaron en móvil, tablet y escritorio, en claro y oscuro, y se miraron muestras de cada pantalla.
 - Qué no anda: no están publicadas, porque todavía no hay PR donde adjuntarlas.
 - Qué falta exactamente: abrir el PR y adjuntarlas. Se regeneran con `playwright test e2e/primer-autenticador.e2e.ts`.
-- Dónde quedó: `.playwright/e12-capturas`, ignorado por git. La rama compila.
+- Dónde quedó: `.playwright/backoffice/visual/e12-autenticador`, ignorado por git. La rama compila.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |

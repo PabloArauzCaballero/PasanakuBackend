@@ -12,7 +12,7 @@ const VIEWPORTS = [
   { nombre: 'tablet', width: 834, height: 1194 },
   { nombre: 'escritorio', width: 1440, height: 900 },
 ] as const
-const CAPTURAS = '../../.playwright/e12-capturas'
+const CAPTURAS = '../../.playwright/backoffice/visual/e12-autenticador'
 const PERMISO = 'permiso-sintetico-de-enrolamiento-0001'
 const SEMILLA = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'
 const FACTOR = { factorId: 'f1000000-0000-4000-8000-0000000000f1', semilla: SEMILLA, uriOtpauth: `otpauth://totp/AportaYa%3ASINTETICO?secret=${SEMILLA}&issuer=AportaYa&algorithm=SHA1&digits=6&period=30` }
