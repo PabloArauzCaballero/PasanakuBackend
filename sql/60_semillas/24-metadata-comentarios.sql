@@ -4880,6 +4880,7 @@ COMMENT ON COLUMN publicidad.compra_a_aliado.clave_idempotencia IS '[NEGOCIO] Cl
 COMMENT ON COLUMN publicidad.compra_a_aliado.expira_en IS '[NEGOCIO] Marca temporal o fecha de expira en `compra_a_aliado`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN publicidad.compra_a_aliado.transaccion_pago_id IS '[NEGOCIO] Identificador de referencia para el concepto de transaccion pago en `compra_a_aliado`. [SISTEMA] uuid, opcional.';
 COMMENT ON COLUMN publicidad.compra_a_aliado.motivo_cierre IS '[NEGOCIO] Atributo que representa motivo cierre en el modelo de `compra_a_aliado`. [SISTEMA] varchar(40), opcional.';
+COMMENT ON COLUMN publicidad.compra_a_aliado.pieza_creativa_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `pieza_creativa`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `pieza_creativa`, con índice B-tree.';
 COMMENT ON COLUMN publicidad.compra_a_aliado.creada_en IS '[NEGOCIO] Marca temporal UTC en que la entidad fue creada en la base de datos. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN publicidad.compra_a_aliado.actualizada_en IS '[NEGOCIO] Marca temporal UTC de la última modificación aplicada sobre esta entidad. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN publicidad.compra_a_aliado.sucursal_socio_id IS '[NEGOCIO] la sucursal elegida para retirar ([[sucursal_socio]]); vacía si se coordina con el negocio. La fija la compra y no cambia (R-PUB-17). [SISTEMA] uuid, opcional, clave foránea (FK) hacia `sucursal_socio`, con índice B-tree.';

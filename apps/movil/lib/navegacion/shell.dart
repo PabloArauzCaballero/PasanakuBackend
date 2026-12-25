@@ -99,11 +99,11 @@ class ShellPrincipal extends ConsumerWidget {
               ),
           ],
           actual: actual,
-          // El QR del medio abre el escáner de invitaciones: es lo más rápido para entrar
-          // a un grupo (A6). Se apila encima de la pestaña actual, como el de la cabecera.
+          // El QR del medio lee los dos QR de AportaYa: la invitación a un grupo (A6) y el
+          // cobro de un negocio. Se apila encima de la pestaña actual.
           central: (
             icono: IconosDeMarca.escanear,
-            etiqueta: 'Escanear invitación',
+            etiqueta: 'Escanear QR',
             alTocar: () {
               unawaited(AlcanceHaptica.maybeOf(context)?.seleccion());
               context.push('/pasanaku/escanear');

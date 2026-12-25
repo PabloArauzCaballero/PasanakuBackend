@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS publicidad.compra_a_aliado (
   expira_en                          TIMESTAMPTZ,
   transaccion_pago_id                UUID,
   motivo_cierre                      VARCHAR(40),
+  pieza_creativa_id                  UUID,
   creada_en                          TIMESTAMPTZ DEFAULT now() NOT NULL,
   actualizada_en                     TIMESTAMPTZ NOT NULL,
   sucursal_socio_id                  UUID,

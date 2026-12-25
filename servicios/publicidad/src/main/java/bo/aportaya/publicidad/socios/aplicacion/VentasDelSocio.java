@@ -32,7 +32,7 @@ public class VentasDelSocio {
                    v.expira_en, v.entregada_en, su.nombre AS sucursal
               FROM publicidad.compra_a_aliado v
               JOIN publicidad.publicacion_comercial p ON p.id = v.publicacion_comercial_id
-              JOIN publicidad.pieza_creativa c ON c.id = p.pieza_creativa_id
+              JOIN publicidad.pieza_creativa c ON c.id = coalesce(v.pieza_creativa_id, p.pieza_creativa_id)
               LEFT JOIN publicidad.sucursal_socio su ON su.id = v.sucursal_socio_id
              WHERE v.socio_comercial_id = ?::uuid AND v.estado NOT IN ('PENDIENTE_RETENCION', 'RECHAZADA')
             """;

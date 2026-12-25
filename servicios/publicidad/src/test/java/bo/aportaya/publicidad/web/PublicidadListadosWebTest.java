@@ -160,6 +160,7 @@ class PublicidadListadosWebTest {
                                 Optional.empty(),
                                 "https://cdn.ejemplo/a.png",
                                 "IMAGEN",
+                                "huella",
                                 "PENDIENTE",
                                 CUANDO)),
                         Optional.empty(),
@@ -170,6 +171,7 @@ class PublicidadListadosWebTest {
                         .with(Sesiones.como("MODERADOR_CONTENIDO", "PUBLICIDAD_MODERAR")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].piezaCreativaId").value(PIEZA.toString()))
+                .andExpect(jsonPath("$.items[0].version").value("huella"))
                 .andExpect(jsonPath("$.items[0].texto").doesNotExist());
         verify(listados).piezas(eq("PENDIENTE"), any(), any(), eq(25), any());
     }

@@ -1,0 +1,12 @@
+origin/dev = 95e828052 · origin/test = e74ddb1b6
+dev-sql -> dede: exit 0 errores=0
+repo-sql -> dede: exit 0 errores=0
+repo-sql -> dede: exit 0 errores=0
+test-sql -> detest: exit 0 errores=0
+repo-sql -> detest: exit 0 errores=0
+repo-sql -> detest: exit 0 errores=0
+repo-sql -> nueva: exit 0 errores=0
+desde dev contra nueva: 0 lineas distintas
+desde test contra nueva: 0 lineas distintas
+humo en base nueva: OK=160 FALLA=0
+El completado de las compras viejas lo ejercita CU139CompraRolRealTest, que corre el mismo archivo sql/15_infra/correccion_126_pieza_de_la_compra.sql.

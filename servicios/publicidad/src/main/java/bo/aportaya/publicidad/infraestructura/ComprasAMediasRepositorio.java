@@ -59,15 +59,17 @@ public final class ComprasAMediasRepositorio {
                 == 1;
     }
 
-    /** La que se rechazo solo por falta de confirmacion vuelve a empezar; el plazo corre desde ahora. */
-    public boolean reabrir(DSLContext dsl, UUID compraId, BigDecimal precio, OffsetDateTime ahora) {
+    /** La que se rechazo solo por falta de confirmacion vuelve a empezar: el plazo corre desde ahora y compra lo que se ve ahora. */
+    public boolean reabrir(DSLContext dsl, UUID compraId, UUID piezaId, BigDecimal precio, OffsetDateTime ahora) {
         return dsl.execute(
                         """
                         UPDATE publicidad.compra_a_aliado
-                           SET estado = 'PENDIENTE_RETENCION', motivo_cierre = NULL, monto = ?::numeric,
+                           SET estado = 'PENDIENTE_RETENCION', motivo_cierre = NULL, pieza_creativa_id = ?::uuid,
+                               monto = ?::numeric,
                                creada_en = ?::timestamptz, actualizada_en = ?::timestamptz
                          WHERE id = ?::uuid AND estado = 'RECHAZADA' AND motivo_cierre = 'SIN_CONFIRMACION'
                         """,
+                        piezaId,
                         precio,
                         ahora,
                         ahora,

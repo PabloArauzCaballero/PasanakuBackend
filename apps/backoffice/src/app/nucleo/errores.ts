@@ -82,6 +82,7 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU112-01': 'Esta pieza ya fue revisada por otra persona. Actualizá la cola.',
   'AP-CU112-02': 'El rechazo exige un motivo escrito.',
   'AP-CU112-03': 'Quien subió esta pieza no puede moderarla. La tiene que revisar otra persona.',
+  'AP-CU112-06': 'La pieza cambió mientras la revisabas y no se guardó tu decisión. Leé la versión nueva antes de decidir.',
   'AP-CU114-04': 'Ese mes todavía no terminó. Se factura cuando cierra, para no dejar consumo sin cobrar.',
   'AP-CU114-05': 'Ese mes no existe. Revisá el período.',
   'AP-CU114-06': 'Hay consumo en otra moneda que la de la cuenta. No se puede facturar junto: avisale a Contabilidad.',

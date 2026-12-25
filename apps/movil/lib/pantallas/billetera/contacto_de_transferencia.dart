@@ -5,6 +5,12 @@ import 'package:flutter/material.dart';
 
 import 'textos.dart';
 
+/// Los tipos de destino que se pueden elegir.
+const tiposDeDestino = {
+  EntradaTransferenciaDestinoTipoEnum.ALIAS: 'Alias',
+  EntradaTransferenciaDestinoTipoEnum.GRUPO: 'Grupo',
+};
+
 /// H6.S1.M4 · a quién le llega la plata, con avatar (iniciales de lo que se escribió) y la
 /// clase de destino dicha con palabras. No resuelve nada contra el servidor: el avatar es
 /// de lo que la persona tecleó, y el servidor decide si el destino existe al confirmar.

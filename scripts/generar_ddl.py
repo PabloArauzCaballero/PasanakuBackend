@@ -106,6 +106,9 @@ COLUMNAS_AGREGADAS = {
     ("compra_a_aliado", "cancelacion_pedida_en"),
     ("compra_a_aliado", "intentos_de_cierre"),
     ("compra_a_aliado", "proximo_intento_en"),
+    # 2026-12-25 · condicion 126: el titulo y la imagen que tenia el producto al comprarlo. NULL en las compras de antes: se
+    # fija con la pieza vigente cuando el socio corrige el producto (CU-147).
+    ("compra_a_aliado", "pieza_creativa_id"),
     # 2026-12-25 · R-BIL-39 (ADR-094): de que inversion es un rescate, para que salga de su propio capital. NULL en todo lo que
     # no es un rescate y en los rescates de antes.
     ("transaccion_billetera", "orden_inversion_id"),
@@ -958,6 +961,7 @@ def generar():
     escribir_correccion_gu17()
     escribir_correccion_r1014()
     escribir_correccion_topes_de_publicidad()
+    escribir_correccion_compra_pieza()
     escribir_migracion_h4s5m6()
     escribir_migracion_h4s3m3()
     escribir_contract_l2s1m2()
@@ -1643,6 +1647,32 @@ BEGIN
 END $topes$;
 """
     (OUT / "15_infra" / "correccion_topes_de_publicidad.sql").write_text(sql, encoding="utf-8")
+
+
+def escribir_correccion_compra_pieza():
+    """Condicion 126: las compras de antes de que se guardara la pieza se quedan con la que hoy tiene su producto.
+
+    Se hace una vez al aplicar el esquema y no cuando el negocio corrige el producto: ahi bloqueaba el producto y despues
+    sus compras, al reves que una cancelacion, y las dos se trababan.
+    """
+    L = ["-- Condicion 126 · que se compro: las compras sin pieza toman la que tiene hoy su producto.",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano.",
+         "--",
+         "-- No hay migraciones versionadas (docs/operacion/schema-changes.md): correccion con nombre explicito e",
+         "-- idempotente. Solo completa lo que falta; las compras nuevas ya guardan su pieza. Segunda corrida: 0 filas.",
+         "-- Lo que se corrigio ANTES de este cambio no quedo guardado en ningun lado: esa compra muestra lo corregido.",
+         "-- REVERSA: no hace falta. Sin la pieza, las consultas usan la del producto, como antes.",
+         "",
+         "SET CONSTRAINTS ALL IMMEDIATE;",
+         "UPDATE publicidad.compra_a_aliado c",
+         "   SET pieza_creativa_id = p.pieza_creativa_id",
+         "  FROM publicidad.publicacion_comercial p",
+         " WHERE p.id = c.publicacion_comercial_id AND c.pieza_creativa_id IS NULL;",
+         "SET CONSTRAINTS ALL DEFERRED;",
+         ""]
+    d = OUT / "15_infra"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "correccion_126_pieza_de_la_compra.sql").write_text("\n".join(L), encoding="utf-8")
 
 
 def escribir_correccion_r1014():
@@ -2666,6 +2696,8 @@ def escribir_orquestador(mods):
           "\\ir 15_infra/correccion_r1014_cuentas_autodeclaradas.sql"]
     L += ["", "-- 2c''-bis) R-PUB-02/03: lo gastado en publicidad, con 4 decimales y contado desde los cargos (una sola vez).",
           "\\ir 15_infra/correccion_topes_de_publicidad.sql"]
+    L += ["", "-- 2c\'\') condicion 126: las compras de antes toman la pieza de su producto (solo donde falta).",
+          "\\ir 15_infra/correccion_126_pieza_de_la_compra.sql"]
     L += ["", "-- 2c\'\'\') H4.S5.M6: tablas AML/listas/ROS de auditoria a cumplimiento (copia idempotente, antes de las FK).",
           "\\ir 15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql"]
     if CONTRAER_H4S5M6:

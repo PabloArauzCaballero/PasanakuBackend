@@ -47,6 +47,7 @@ export const pieza = (p: Partial<PiezaCreativa> = {}): PiezaCreativa => ({
   texto: null,
   urlRecurso: 'https://cdn.aportaya.test/p-1.png',
   tipoRecurso: 'IMAGEN',
+  version: 'a'.repeat(64),
   estadoModeracion: 'PENDIENTE',
   creadaEn: '2026-09-02T12:00:00Z',
   ...p,

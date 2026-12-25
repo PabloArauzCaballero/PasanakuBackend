@@ -79,7 +79,7 @@ final class AltaDeCompra {
                 Optional.empty(),
                 Optional.empty(),
                 0);
-        compras.registrar(dsl, compra);
+        compras.registrar(dsl, compra, oferta.piezaId());
         return compra;
     }
 
@@ -97,7 +97,7 @@ final class AltaDeCompra {
         var ahora = cu.ahora();
         var oferta = vendible(dsl, e, ahora);
         // Si otro envio identico la reabrio primero, este sigue con esa y no toma otra unidad.
-        if (aMedias.reabrir(dsl, p.id(), oferta.precio(), ahora)) {
+        if (aMedias.reabrir(dsl, p.id(), oferta.piezaId(), oferta.precio(), ahora)) {
             reservar(dsl, oferta);
         }
         return compras.ver(dsl, p.id()).orElseThrow();

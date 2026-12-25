@@ -2,18 +2,18 @@
 ruta: /seguridad
 titulo: "Seguridad y custodia de tu dinero"
 bajada: "Qué pasa con tu plata desde que la aportás hasta que la recibís, y qué controles existen sobre cada movimiento."
-descripcion: "Cómo custodia AportaYa el dinero de los grupos: partida doble, encaje y trazabilidad de cada movimiento."
+descripcion: "Cómo custodia AportaYa el dinero de los grupos: partida doble, plata separada y trazabilidad de cada movimiento."
 indexable: true
-actualizado: 2026-09-09
+actualizado: 2026-12-25
 ---
 
 ## Custodia
 
 Cada movimiento de dinero se registra en un libro contable de partida doble: nada se acredita sin que algo se debite en la misma transacción. El saldo de una billetera nunca se edita directamente — se calcula desde el historial completo de movimientos, que nunca se borra ni se sobrescribe.
 
-## Encaje
+## La plata de las personas, aparte
 
-Una porción del dinero recibido se mantiene como encaje, sin comprometer con las operaciones del negocio, para que los fondos de los grupos estén disponibles cuando corresponde entregarlos.
+Por cada boliviano registrado a favor de las personas tiene que haber uno guardado, separado del dinero de AportaYa. Si no alcanza, no sale ningún retiro nuevo hasta resolverlo.
 
 ## Trazabilidad
 
