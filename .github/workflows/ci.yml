@@ -826,14 +826,13 @@ jobs:
     env:
       DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
     steps:
-      # La Mac es propia y no se borra entre corridas: sin lugar, falla aca y lo dice.
+      # La Mac es propia y no se borra entre corridas. Avisa y no frena: todavia no se midio cuanto hace falta.
       - name: integracion · espacio libre en la Mac
         run: |
           df -h "$GITHUB_WORKSPACE"
           libre=$(df -Pk "$GITHUB_WORKSPACE" | awk 'NR==2 {print int($4 / 1048576)}')
           if [ "$libre" -lt 15 ]; then
-            echo "::error::Quedan ${libre} GiB libres en ${RUNNER_NAME}; hacen falta 15. No es un fallo de la app."
-            exit 1
+            echo "::warning::Quedan ${libre} GiB libres en ${RUNNER_NAME}. Si esta corrida cae sin resultado, mira el disco."
           fi
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
