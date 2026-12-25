@@ -422,7 +422,7 @@ Tiene que salir: `0` en todas (las entregas sin asiento solo se anotan, y se avi
 | Tarifas cargadas | **Parar** y avisar: no se carga ninguna antes del arreglo de comisiones. La de la entrega de turno no cuenta: viene de fábrica |
 
 - `asientos=false`: borrar esa variable en Coolify. Con `false` las entregas quedan sin asiento.
-- `socios=false`: **borrar esa variable en Coolify, o ponerla en `true`, antes de desplegar.** Con el código nuevo y `false`, el servicio de dinero
+- `socios=false`: **ponerla en `true` en Coolify antes de desplegar.** No alcanza con borrarla: sin cargar vale `false`. Con el código nuevo y `false`, el servicio de dinero
   no arranca. Avisar a la orquestadora que estaba apagada: hay compras y retiros de negocios sin asiento. Contarlos así, antes y un día después del
   pase; si después del pase quedan, avisar a E15:
 

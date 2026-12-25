@@ -134,7 +134,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 121-A | Los cobros y pagos del ERP emiten su aviso y se muestran «sin asentar» | Abierta | Lo lleva E14; no lo reproduje | E14 | TEST |
 | 121-B | El mayor asienta una sola vez los cobros y pagos del ERP | Abierta | Lo lleva E15; no lo reproduje | E15 | Producción |
 | 123 | Las recargas con dinero real siguen cerradas hasta tener pasarela real, cero órdenes con discrepancia y el reintento de las vencidas | Abierta | Control en `RIESGOS-MAIN.md`, sección 9 | E6 | Producción |
-| 124 | Un oyente nuevo no se saltea lo publicado antes de su primer arranque | Abierta | Lo lleva E6; no lo reproduje | E6 | TEST |
+| 124 | Un oyente nuevo no se saltea lo publicado antes de su primer arranque | Abierta | **Código en `dev` con #1102** (25/12); falta verlo en TEST. Lo lleva E6; no lo reproduje | E6 | TEST |
 | 125 | El control de listas cubre a las personas, en el alta y cada vez que cambia una lista, con resolución por dos personas de Cumplimiento | Abierta | Lo lleva E18; no lo reproduje | E18 | Producción |
 | 122 | El pedido de cierre de billetera se ejecuta con dos personas y repitiendo los controles | Abierta | Lo lleva E17; no lo reproduje | E17 | Producción |
 | 126 | Moderar aprueba la versión leída: si el contenido cambió, se rechaza y se vuelve a mostrar | Abierta | Lo lleva E16; no lo reproduje | E16 | TEST |
@@ -145,7 +145,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 131 | Endurecimiento de funciones y roles de la base, con verificación en la prueba de humo del esquema | Abierta | #1116 (08166ea86). Humo 161 de 161 desde cero, `test` y `dev`; R4 la vuelve a mirar. Va junto con #1071 | D1, revisa R4 | TEST |
 | 132 | Devolver un pago hecho con QR queda detrás de un interruptor, apagado por omisión | Abierta | E5 `-h14`, detrás de #1088; no lo reproduje. Encenderlo lo decide el usuario | E5 | Producción |
 | 144 | Todos los canales de mensajes y sus colas de error existen antes de levantar los servicios | Preparada | #1097 está en `dev` y `test_listar_topicos.py` da OK. La guía compara nombre por nombre y frena (paso 5-B); probado con un Kafka como el de TEST. Falta hacerlo en el servidor | E10, D1 | TEST |
-| 145 | El simulador de costos de `/tarifas`, en la web pública, muestra el costo real | Abierta | Lo arregla E12; no lo reproduje. La web se publica en TEST; no hay despliegue de producción definido | E12 | TEST |
+| 145 | El simulador de costos de `/tarifas`, en la web pública, muestra el costo real | Abierta | **Código en `dev` con #1122** (25/12); falta verlo en TEST. Lo arregla E12; no lo reproduje. La web se publica en TEST; no hay despliegue de producción definido | E12 | TEST |
 | 135 | Un movimiento no se devuelve más de una vez ni por más de su importe, y lo ya excedido queda a la vista de una persona | Abierta | E11 `-h14` (d82bc1a40), sin PR. Consultas en la guía. Ensayado con el `nucleo-financiero` viejo: rechaza la transacción entera; el reembolso queda en la cola de error y se reprocesa en el paso 7; con el servicio nuevo se paga una sola vez | E11 | TEST |
 | 158 | Identidad tiene topes de correo propios | Abierta | Lo lleva E17; faltan sus variables para la guía | E17 | TEST |
 | 162 | `notificaciones` puede leer el aviso cuando se apagan los pagos automáticos | Abierta | Lo lleva E12, encima de #1114; #1052 ya está en `dev` | E12, T2 | TEST |

@@ -1,14 +1,14 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 17:30 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 17:34 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
-| 1. Ya fusionada en `dev` | 33 |
-| 2. Aprobada, esperando CI y fusión | 12 |
-| 3. Todavía sin aprobar | 50: 29 en revisión, 12 en trabajo y 9 esperando al usuario |
-| 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 10 |
+| 1. Ya fusionada en `dev` | 35 |
+| 2. Aprobada, esperando CI y fusión | 21 |
+| 3. Todavía sin aprobar | 38: 29 en revisión, 0 en trabajo y 9 esperando al usuario |
+| 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 11 |
 | **Total** | **105** |
 
 **Capacidad de TEST:** con la casilla actual, unos 7 grupos completos de 4 personas por día, si nadie usa autenticador (28 códigos por grupo; contado por E17 en el código, no medido). Con autenticador no se gasta correo: quien prueba lo
@@ -51,34 +51,45 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **115** · El extracto, la retención y el cierre de billetera funcionan con el rol real de la base y con sus frenos (#1091)
 - **118** · Un producto aprobado que se corrige puede volver a revisarse y no queda sin venta (#1101)
 - **119** · Los topes diario y mensual se aplican a todas las salidas de dinero (#1095)
+- **124** · Un oyente nuevo no se saltea lo publicado antes de su primer arranque (#1102)
+- **145** · El simulador de costos de `/tarifas`, en la web pública, muestra el costo real (#1122)
 
 ## 2. Aprobada, esperando CI y fusión
 
-- **1** · Segunda confirmación completa en `dev` (#1033; falta la app de E2 para la cuota)
-- **18** · Sellado de grupos nuevos (#995)
+- **1** · Segunda confirmación completa en `dev` (#1033 y #1149; falta la app de E2)
+- **18** · Sellado de grupos nuevos (#995; choca con `dev`)
 - **29** · Un mes cerrado no acepta asientos (#1075)
 - **32** · A `test` no llega #989 sin el PR chico de E14 (#1013) (#1074, que incluye #1013)
-- **34** · Datos del registro validados en el servidor (#1098)
-- **36** · Alarma por operación sin asiento (#979 y #1026)
+- **34** · Datos del registro validados en el servidor (#1098; choca con `dev`)
+- **36** · Alarma por operación sin asiento (#979 y #1026; choca con `dev`)
+- **39** · El balance incluye los asientos automáticos, también los viejos sin período (#1075)
 - **43** · `crear-topicos.sh` crea la cola de error de todos los oyentes (#1069)
-- **45** · Un reverso que dejaría a alguien en negativo queda pendiente y visible en Tesorería (#1041 y #1042)
-- **46** · Alarma si no queda ningún superusuario a quien avisar (#1026)
+- **45** · Un reverso que dejaría a alguien en negativo queda pendiente y visible en Tesorería (#1041 y #1042; choca con `dev`)
+- **46** · Alarma si no queda ningún superusuario a quien avisar (#1026; choca con `dev`)
 - **55** · El cierre de mes nunca sella un total distinto al del libro, y el sistema rechaza cerrar un mes hasta que E15 `-h3` esté en la misma versión (#1029 y #1075)
-- **79** · Una transferencia no acepta decir que paga una cuota (#1057)
-- **83** · No se puede transferir a un grupo sin decir qué cuota: se rechaza y lleva a pagarla (#1057)
+- **79** · Una transferencia no acepta decir que paga una cuota (#1057; choca con `dev`)
+- **83** · No se puede transferir a un grupo sin decir qué cuota: se rechaza y lleva a pagarla (#1057; choca con `dev`)
+- **100** · La cotización del Banco Central avisa antes de vencer (#1092; choca con `dev`)
+- **106** · El tope de la cuenta sube al aprobarse la diligencia (#1081; choca con `dev`)
+- **113** · Los topes de gasto de los anuncios se cumplen (#998; choca con `dev`)
+- **126** · Moderar aprueba la versión leída: si el contenido cambió, se rechaza y se vuelve a mostrar (#1109)
+- **131** · Endurecimiento de funciones y roles de la base, con verificación en la prueba de humo del esquema (#1116, dentro de #1152)
+- **162** · `notificaciones` puede leer el aviso cuando se apagan los pagos automáticos (#1114)
+- **171** · `identidad` tiene margen de memoria y de conexiones para los ingresos simultáneos (#1143)
+- **165** · Nadie queda con la identidad aprobada y la cuenta trabada (#1140)
 
 ## 3. Todavía sin aprobar
 
 **En revisión** (con PR o rama lista, o aprobado solo en parte):
 
 - **7** · #977 con sucursal validada y alta de proveedor completa (#977 ya en `dev`; falta confirmar el alta de proveedor completa)
-- **8** · #976 y el libro de asientos de E11 juntos (#1076)
+- **8** · #976 y el libro de asientos de E11 juntos (#1076; choca con `dev`)
 - **16** · Convivencia de #977 apagada (#977 ya en `dev`; la omisión pasa a `true` con #1033)
 - **28** · La comisión devengada entra al mayor (E15 `-h2`, sin PR)
 - **30** · `CONSUMO_DE_SOCIOS_HABILITADO` encendido (E15 `-h6`, sin PR)
-- **39** · El balance incluye los asientos automáticos, también los viejos sin período (#1075)
+- **35** · El bloqueo por claves malas no deja afuera a la dueña (E17 `-h8`, sin PR)
 - **42** · La devolución a quien deja un grupo se paga de verdad (E11 `-h12`, sin PR)
-- **48** · Dar de alta a personal con permisos críticos pide una segunda persona (#1068)
+- **48** · Dar de alta a personal con permisos críticos pide una segunda persona (#1068; choca con `dev`)
 - **52** · A quien se retira se le anulan las cuotas futuras y no cae en mora por ellas (E11 `-h9`, sin PR)
 - **56** · Quien aprueba sumar un permiso a un rol ve quiénes lo reciben, y si la lista cambió se vuelve a pedir (E13 `-h9`, sin PR)
 - **58** · Una dependencia caída no hace que Kong deje afuera a un servicio entero (#1018)
@@ -86,20 +97,20 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **70** · Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte; no se revela el motivo si es de prevención de lavado (#1065 ya en `dev`; falta confirmar la parte de E17)
 - **78** · Cada rol sembrado puede terminar las tareas de su cargo en el backoffice, y no hay tarea que ningún rol pueda terminar (#1074 y E13 `-h13`; quedan 83 tareas que no cierran)
 - **88** · Una operación que cruza un umbral acumulado se completa y queda registrada para evaluar (E18, sin PR)
-- **93** · Acreditar y conciliar piden permisos distintos (#1082)
+- **93** · Acreditar y conciliar piden permisos distintos (#1082; choca con `dev`)
 - **94** · Un presupuesto lo aprueba otra persona (E14 `-h7`, sin PR)
-- **100** · La cotización del Banco Central avisa antes de vencer (#1092)
 - **104** · La liquidación de publicidad cubre solo meses terminados, y todo consumo queda facturado o pendiente (#998, falta E14)
-- **105** · Un reverso no lo pide ni lo autoriza quien participa en la operación (#1088)
-- **106** · El tope de la cuenta sube al aprobarse la diligencia (#1081)
-- **113** · Los topes de gasto de los anuncios se cumplen (#998)
+- **105** · Un reverso no lo pide ni lo autoriza quien participa en la operación (#1088; choca con `dev`)
 - **116** · Los documentos de identidad los abre solo Cumplimiento (E13 `-h16` y E7, sin PR)
-- **131** · Endurecimiento de funciones y roles de la base, con verificación en la prueba de humo del esquema (#1116)
+- **121-A** · Los cobros y pagos del ERP emiten su aviso y se muestran «sin asentar» (E14 `-h8`, sin PR)
+- **129** · Dar de alta un proveedor de pagos responde bien por la entrada pública (E13 `-h20`, sin PR)
 - **135** · Un movimiento no se devuelve más de una vez ni por más de su importe, y lo ya excedido queda a la vista de una persona (E11 `-h14`, sin PR)
-- **162** · `notificaciones` puede leer el aviso cuando se apagan los pagos automáticos (E12, sin PR)
-- **171** · `identidad` tiene margen de memoria y de conexiones para los ingresos simultáneos (#1136 y la rama de E17)
-- **165** · Nadie queda con la identidad aprobada y la cuenta trabada (#1140)
+- **158** · Identidad tiene topes de correo propios (E17 `-h12`, sin PR)
 - **172** · Una cuota no figura pagada si su plata ya volvió (E11 `-h14`, sin PR)
+- **178** · Deshacer el reverso de una cuota deja iguales el libro y la cuota (E11 `-h17`, sin PR)
+- **185** · Disolver un grupo, reemplazar a un integrante y traspasar un cupo quedan apagados con sus propios interruptores, y un intento se rechaza después de instalar (E12 `-h24`, sin subir)
+- **181** · Un reintento de una salida de dinero devuelve el resultado de la primera, aunque otro servicio no responda o se haya cerrado la app (#1151 es solo la parte de E6)
+- **183** · Un servicio que falla da un mensaje propio y 503, también en los registros (E6 `-h26`, sin PR)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
 
@@ -115,18 +126,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 
 **En trabajo** (no encontré su PR; le pregunté a cada dueña):
 
-- **35** · El bloqueo por claves malas no deja afuera a la dueña
-- **121-A** · Los cobros y pagos del ERP emiten su aviso y se muestran «sin asentar»
-- **124** · Un oyente nuevo no se saltea lo publicado antes de su primer arranque
-- **126** · Moderar aprueba la versión leída: si el contenido cambió, se rechaza y se vuelve a mostrar
-- **129** · Dar de alta un proveedor de pagos responde bien por la entrada pública
-- **145** · El simulador de costos de `/tarifas`, en la web pública, muestra el costo real
-- **158** · Identidad tiene topes de correo propios
-- **179** · Ninguna cuota figura pagada sin su cobro en el libro, y las inversiones con el aliado y los retiros de negocios siguen apagados
-- **178** · Deshacer el reverso de una cuota deja iguales el libro y la cuota
-- **185** · Disolver un grupo, reemplazar a un integrante y traspasar un cupo quedan apagados con sus propios interruptores, y un intento se rechaza después de instalar
-- **181** · Un reintento de una salida de dinero devuelve el resultado de la primera, aunque otro servicio no responda o se haya cerrado la app
-- **183** · Un servicio que falla da un mensaje propio y 503, también en los registros
+
 
 ## 4. Se cierran en el servidor o en la pasada final
 
@@ -140,3 +140,4 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **59** · Transferir y comprar exigen segundo factor en TEST (cargar las dos variables)
 - **99** · Corrida de CI completa y lanzada a mano, sin controles salteados, sobre el commit exacto que pasa (lanzar la corrida completa)
 - **144** · Todos los canales de mensajes y sus colas de error existen antes de levantar los servicios (crear y comparar los canales, paso 5-B)
+- **179** · Ninguna cuota figura pagada sin su cobro en el libro, y las inversiones con el aliado y los retiros de negocios siguen apagados (correr las comprobaciones de los pasos 1-D, 3, 7 y 8)
