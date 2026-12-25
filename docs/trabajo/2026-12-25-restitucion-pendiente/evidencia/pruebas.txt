@@ -1,0 +1,6 @@
+BUILD SUCCESSFUL in 20s
+PASS · Dado un reverso que no se pudo hacer porque la plata ya se gasto · Cuando Tesorería lista los reversos · Entonces sale como pendiente de restitución, sin fecha de ejecución, y no entre los ejecutados
+PASS · Dados reversos en estado SOLICITADO y EJECUTADO · Cuando Auditoría lista los reversos filtrando por EJECUTADO · Entonces solo recibe los ejecutados, con el monto y quien lo autorizó
+PASS · rechaza un estado que el contrato no conoce con AP-CU14-04 en vez de devolver una lista vacia
+PASS · Dado un reverso de una transaccion en USD · Cuando Auditoría lista los reversos · Entonces el monto viaja con moneda USD, la de la transacción original del mayor
+PASS · rechaza un cursor a medias en el listado de reversos con AP-CU14-04

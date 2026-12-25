@@ -120,6 +120,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/03_aportes_pagos_qr/cuenta_contable.sql
 \ir 10_tablas/03_aportes_pagos_qr/asiento_contable.sql
 \ir 10_tablas/03_aportes_pagos_qr/movimiento_contable.sql
+\ir 10_tablas/03_aportes_pagos_qr/control_saldo_contable.sql
 \ir 10_tablas/03_aportes_pagos_qr/cierre_diario.sql
 --    módulo 04 — Entregas de Fondo
 \ir 10_tablas/04_entregas_fondo/entrega_fondo.sql
@@ -142,6 +143,8 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/05_notificaciones/plantilla_mensaje.sql
 \ir 10_tablas/05_notificaciones/version_plantilla.sql
 \ir 10_tablas/05_notificaciones/proveedor_mensajeria.sql
+\ir 10_tablas/05_notificaciones/cambio_proveedor.sql
+\ir 10_tablas/05_notificaciones/evidencia_step_up_mensajeria.sql
 \ir 10_tablas/05_notificaciones/canal_vinculado.sql
 \ir 10_tablas/05_notificaciones/lista_supresion.sql
 \ir 10_tablas/05_notificaciones/notificacion.sql
@@ -159,6 +162,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/05_notificaciones/permiso_marketing.sql
 \ir 10_tablas/05_notificaciones/politica_marketing.sql
 \ir 10_tablas/05_notificaciones/propuesta_politica_marketing.sql
+\ir 10_tablas/05_notificaciones/senal_de_vida.sql
 --    módulo 06 — Transparencia y Reputación
 \ir 10_tablas/06_transparencia_reputacion/modelo_scoring.sql
 \ir 10_tablas/06_transparencia_reputacion/peso_factor.sql
@@ -192,6 +196,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/08_garantia_incumplimiento/fondo_garantia.sql
 \ir 10_tablas/08_garantia_incumplimiento/movimiento_fondo.sql
 \ir 10_tablas/08_garantia_incumplimiento/reverso_sin_recargo.sql
+\ir 10_tablas/08_garantia_incumplimiento/devolucion_sin_saldo.sql
 \ir 10_tablas/08_garantia_incumplimiento/devolucion_fondo.sql
 \ir 10_tablas/08_garantia_incumplimiento/registro_incumplimiento.sql
 \ir 10_tablas/08_garantia_incumplimiento/evidencia_incumplimiento.sql

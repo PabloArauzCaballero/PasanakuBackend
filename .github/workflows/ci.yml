@@ -291,6 +291,9 @@ jobs:
           python3 -I scripts/test_generar_compose.py
           python3 scripts/generar_compose.py --coolify
           python3 scripts/auditoria/verificar_limites_compose.py
+          # E6: los tableros versionados salen del generador, y el aviso de las alarmas tiene sus pruebas.
+          python3 despliegue/observabilidad/grafana/generar_tableros.py --verificar
+          (cd despliegue/alertas && python3 -B test_avisos.py)
           git diff --exit-code -- docker-compose.coolify.yml despliegue/coolify/
 
   # -------------------------------------------------------------------- base --
@@ -352,6 +355,12 @@ jobs:
 
       - name: 11 · permisos — cada svc_* solo ve su esquema (invariante 11)
         run: $PSQL -f sql/50_verificacion/verificaciones.sql
+
+      # Con el dueño pasan todas; desplegado, una que el rol no lee deja «no sano» al evaluador y mudas a las demas.
+      - name: 12 · alarmas — cada consulta, entrando con el rol real que las corre
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 despliegue/alertas/probar_con_el_rol.py --psql 'psql -h localhost -U pasanaku -d pasanaku'
 
   # --------------------------------------------------------------- contratos --
   contratos:

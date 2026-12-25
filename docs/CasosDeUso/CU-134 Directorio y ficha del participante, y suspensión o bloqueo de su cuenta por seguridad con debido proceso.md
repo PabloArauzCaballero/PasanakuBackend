@@ -145,13 +145,15 @@ Este caso **no** reemplaza a ninguno de estos; los invoca o se aparta de ellos.
 9. **Cautelar.** Si la causal lo admite y quien propone marca `cautelar`, en la misma
    transacción: se cambia `usuario.estado`, se crea [[bloqueo_cuenta]], se revocan sus
    [[sesion]] vivas y sus refrescos (`R-SEG-09`), y el expediente pasa a `CAUTELAR`.
-10. **Notificar.** Se envía por [[CU-80 Despachar una notificación]] la causal, la evidencia
-    que la persona puede ver, la medida, **cómo presentar descargo** y el plazo. **El plazo
-    corre desde la entrega probada** con [[evento_entrega_mensaje]], no desde el envío; si
-    la persona no tiene canal verificado activo, el plazo **no corre** hasta acreditar el
-    aviso por otra vía. La fecha límite se calcula en días hábiles
-    ([[CU-59 Mantener el calendario de días no hábiles]]) **al notificar y se guarda**; nunca
-    se recalcula.
+10. **Notificar.** Primero un analista escribe lo que la persona va a leer y **otra persona lo revisa** (`R-SEG-21`); si el
+    caso tiene relación con Cumplimiento o no se sabe, lee un texto general. Al aprobarse, se avisa por
+    [[CU-80 Despachar una notificación]] con un mensaje igual para todos: sin la causal ni el plazo. **El plazo corre desde
+    que la persona queda avisada**, no desde el envío: cuando el aviso se le mostró en su bandeja o, si la configuración lo
+    permite, el día hábil siguiente a un correo aceptado. Vale lo primero. Si ese correo vuelve, el plazo se detiene. Lo que
+    pasa con cada aviso queda anotado y no se edita (`R-SEG-22`). Sin aviso, el plazo **no corre** y el caso está en la lista
+    de Cumplimiento con su antigüedad (ALR-58). La fecha límite se calcula en días hábiles
+    ([[CU-59 Mantener el calendario de días no hábiles]]) al quedar avisada **y se guarda**.
+    *PROVISORIO: las dos formas de quedar avisada las confirman Cumplimiento y Legal; el correo solo está apagado.*
 11. **Descargo.** El participante presenta su argumento y evidencias desde la app. Con
     `SUSPENDIDO` la app **no** se le cierra del todo (ver paso 15 y D-6): puede entrar en
     modo restringido para ver la medida y defenderse. Con `BLOQUEADO_SEGURIDAD` por cuenta
@@ -350,7 +352,8 @@ export const ErroresCU134 = {
 | Molécula | `MedidasDeCuentaRepositorio` | Expediente, evidencia e historial append-only, apelacion, estado de cuenta, bloqueo y calendario habil |
 | Molécula | `AccesosRepositorio.cerrarSesionesDe` | Compartido con [[CU-04 Autenticar con MFA y registrar dispositivo]] y CU-08 |
 | Organismo | `CU134ConsultarParticipante` | Transacción: busqueda, ficha y revelacion con su rastro; medida vigente para `entregas` |
-| Organismo | `CU134GestionarMedida` | Transacción: proponer, notificar, descargo, decidir, apelar, resolver y el trabajo diario de vencimientos |
+| Organismo | `CU134GestionarMedida` | Transacción: proponer, descargo, decidir, apelar y el trabajo diario de vencimientos |
+| Organismo | `CU134ExplicarMedida` · `CU134AvisarMedida` | Transacción: lo que lee la persona y su revisión; lo que pasó con el aviso, el plazo y la lista de los que esperan |
 | Página | `POST /identidad/participantes/busquedas` · `POST /identidad/participantes/{id}/ficha` · `POST /identidad/participantes/{id}/medidas` · `POST /identidad/medidas-cuenta/{id}/decision` | Traduce y delega |
 
 ## Eventos, trabajos y permisos
@@ -388,11 +391,13 @@ leer; `FRAUD_ANALYST` → proponer; `RESPONSABLE_SEGURIDAD` → decidir; comité
 ## Restricciones aplicables
 
 `R-SEG-02` · `R-SEG-03` · `R-SEG-04` · `R-SEG-09` · `R-SEG-10` · `R-SEG-12` · `R-SEG-13` ·
-`R-SEG-14` · `R-SEG-15` · `R-SEG-17` · `R-AUD-01` · `R-AUD-04` · `R-REP-01`
+`R-SEG-14` · `R-SEG-15` · `R-SEG-17` · `R-SEG-21` · `R-SEG-22` · `R-AUD-01` · `R-AUD-04` · `R-REP-01`
 
 `R-SEG-13`: proponente, decisor y resolutor de la apelación son tres personas distintas y
 ninguna es el afectado (CHECK y trigger). `R-SEG-14`: un expediente abierto por cuenta y causal
 (UNIQUE parcial). `R-SEG-15`: no hay decisión sin fundamento ni firmeza sin decisión confirmada.
+`R-SEG-21`: lo que lee la persona lo revisa otra y no se edita. `R-SEG-22`: lo que pasó con cada aviso se anota una
+vez por mensaje y no se edita.
 `R-SEG-17`: la entrega retenida por una medida firme se libera con quién, cuándo y fundamento, nunca sola.
 Una apelación por expediente la garantiza el UNIQUE de `apelacion_medida_cuenta`; la evidencia
 y el historial son append-only (`R-AUD-01`).

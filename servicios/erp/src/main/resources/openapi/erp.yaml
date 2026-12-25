@@ -23,6 +23,7 @@
 #   AP-CU100-09  CIERRE_DESPLAZADO            · R-CTB-17: otro cierre del mismo periodo se adelanto
 #   AP-CU100-10  ASIENTOS_SIN_PERIODO         · el libro tiene asientos que ningun periodo contiene: falta abrir uno
 #   AP-CU100-11  PERIODO_SIN_TERMINAR         · R-CTB-17: el mes se cierra despues de su ultimo dia
+#   AP-CU100-12  SALDOS_DISTINTOS_DEL_MAYOR   · R-CTB-22: una cuenta tiene un saldo distinto del que da el libro
 #
 # CU-101 · Presupuestar por centro de costo
 #   AP-CU101-01  CENTRO_COSTO_INEXISTENTE     · el centro no existe o esta inactivo

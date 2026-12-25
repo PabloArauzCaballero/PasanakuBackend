@@ -9,13 +9,14 @@ import { fechaComoSeVe, sinMonedaComoSeVe } from '../comun/como-se-ve'
 import { ImporteSinMoneda } from '../comun/importe-sin-moneda'
 import { crearListadoPorCursor } from '../comun/listado-por-cursor'
 import { ListadoPorCursorVista } from '../comun/listado-por-cursor-vista'
+import { antiguedad } from './dominio/antiguedad'
 import { pedidorDeReversos, type ReversoEnLista } from './dominio/cu14-reversos'
 import { textosReversos } from './textos'
 
 const T = textosReversos
 type Estado = keyof typeof T.estados
 type Tipo = keyof typeof T.tipos
-const TONO: Record<Estado, 'ok' | 'aviso' | 'error' | 'info'> = { SOLICITADO: 'info', AUTORIZADO: 'aviso', EJECUTADO: 'ok', RECHAZADO: 'error' }
+const TONO: Record<Estado, 'ok' | 'aviso' | 'error' | 'info'> = { SOLICITADO: 'info', AUTORIZADO: 'aviso', EJECUTADO: 'ok', RECHAZADO: 'error', PENDIENTE_DE_RESTITUCION: 'aviso' }
 const CLAVES = ['solicitadaEn', 'tipo', 'estado', 'montoReversado', 'motivo', 'autorizadaPor', 'transaccionOriginalId', 'ejecutadaEn'] as const
 const COLUMNAS: Columna<ReversoEnLista>[] = CLAVES.map((clave) => ({ clave, titulo: T.columnas[clave], numerica: clave === 'montoReversado' }))
 const estadoDe = (r: ReversoEnLista) => T.estados[r.estado as Estado] ?? r.estado
@@ -51,7 +52,7 @@ const EXPORTABLES: ColumnaExportable<ReversoEnLista>[] = [
             @case ('solicitadaEn') { <ap-fecha [iso]="r.solicitadaEn" /> }
             @case ('ejecutadaEn') { @if (r.ejecutadaEn) { <ap-fecha [iso]="r.ejecutadaEn" /> } @else { {{ t.pendiente }} } }
             @case ('tipo') { {{ tipoDe(r) }} }
-            @case ('estado') { <ap-chip-estado [tono]="tonoDe(r)">{{ estadoDe(r) }}</ap-chip-estado> }
+            @case ('estado') { <ap-chip-estado [tono]="tonoDe(r)">{{ estadoDe(r) }}</ap-chip-estado> @if (r.estado === 'PENDIENTE_DE_RESTITUCION') { <span class="espera">{{ antiguedad(r.solicitadaEn) }}. {{ t.restitucion }}</span> } }
             @case ('montoReversado') { <ap-importe-sin-moneda [monto]="r.montoReversado" /> }
             @case ('motivo') { <span class="largo">{{ r.motivo }}</span> }
             @default { <span class="id" [attr.title]="r[columna.clave]">{{ r[columna.clave] }}</span> }
@@ -64,6 +65,7 @@ const EXPORTABLES: ColumnaExportable<ReversoEnLista>[] = [
     .pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); min-width: 0; }
     /* Identificadores en una línea, recortados con «…»: el valor completo va en el title y en la descarga (antes se partían letra a letra y la fila medía 200 px). */
     .id { display: inline-block; max-width: 10ch; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; font-family: var(--mono); font-size: .92em; }
+    .espera { display: block; min-width: 18ch; margin-top: var(--s1); color: var(--text-2); font-size: .92em; white-space: normal; }
     /* El motivo es texto libre: se parte en líneas, pero con un ancho mínimo legible (antes se partía letra a letra). */
     .largo { display: block; min-width: 12ch; max-width: 40ch; white-space: normal; overflow-wrap: anywhere; }
   `,
@@ -78,6 +80,7 @@ export class ListadoDeReversos {
   protected readonly EXPORTABLES = EXPORTABLES
   protected readonly estadoDe = estadoDe
   protected readonly tipoDe = tipoDe
+  protected readonly antiguedad = antiguedad
   protected readonly identidad = (r: ReversoEnLista) => r.reversoId
   protected readonly l = crearListadoPorCursor({
     pedir: pedidorDeReversos(),

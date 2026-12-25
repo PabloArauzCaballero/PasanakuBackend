@@ -1,7 +1,7 @@
 # ALR-58 · Medida de cuenta sin aviso confirmado
 
 Regla: `despliegue/alertas/reglas.yml` (`ALR-58`, severidad ALTA). Responsable: rol `OFICIAL_CUMPLIMIENTO`.
-Escala a: `RESPONSABLE_SEGURIDAD`. Evento de aviso: `OPERACION_MEDIDA_SIN_AVISO`.
+Escala a: `COMPLIANCE_MANAGER`. Es reservada: solo la reciben roles de Cumplimiento. Evento de aviso: `OPERACION_MEDIDA_SIN_AVISO`.
 
 ## Síntomas
 
@@ -40,7 +40,7 @@ python despliegue/alertas/evaluar_alarmas.py --psql "<comando psql>" --registro 
 ## Escalamiento
 
 - Muchos casos `SIN_CONFIRMAR` a la vez: revisar que `notificaciones` esté informando los avisos.
-- Una medida cautelar con más del doble del plazo de la alarma: `RESPONSABLE_SEGURIDAD`.
+- Una medida cautelar con más del doble del plazo de la alarma: `COMPLIANCE_MANAGER`.
 
 ## Ver también
 

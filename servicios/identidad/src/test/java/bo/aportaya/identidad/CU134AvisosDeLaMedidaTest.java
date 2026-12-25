@@ -233,4 +233,20 @@ class CU134AvisosDeLaMedidaTest extends EscenarioDeCU134 {
         assertThat(porPagina).isEqualTo(todos);
         assertThat(todos).isSortedAccordingTo((a, b) -> a.esperaDesde().compareTo(b.esperaDesde()));
     }
+
+    @Test
+    @DisplayName("rechaza · R-SEG-22: la base no guarda dos veces el mismo hecho ni un rechazo sin decir de donde salio")
+    void laBaseNoLoRepite() {
+        UUID id = lista(persona(), persona());
+        UUID mensaje = UUID.randomUUID();
+        pasa(soloBandeja, id, mensaje, Hecho.CORREO_ACEPTADO);
+        String alta =
+                """
+                INSERT INTO identidad.hecho_del_aviso_de_medida
+                    (expediente_medida_cuenta_id, mensaje_id, hecho, ocurrido_en, registrado_en)
+                VALUES (?, ?, ?, now(), now())
+                """;
+        assertThat(rechazaLaBase(alta, id, mensaje, "CORREO_ACEPTADO")).contains("uq_hecho_del_aviso_de_medida");
+        assertThat(rechazaLaBase(alta, id, mensaje, "CORREO_RECHAZADO")).contains("ck_hecho_del_aviso_fuente");
+    }
 }

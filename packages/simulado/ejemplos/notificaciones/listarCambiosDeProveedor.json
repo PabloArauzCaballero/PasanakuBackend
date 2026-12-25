@@ -1,0 +1,61 @@
+{
+  "servicio": "notificaciones",
+  "operacion": "listarCambiosDeProveedor",
+  "metodo": "get",
+  "ruta": "/notificaciones/proveedores/cambios",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": [
+        {
+          "id": "aedef644-051e-4f20-8bc0-b964b3fd4564",
+          "proveedorId": "177c9ad8-d41f-4d28-8363-17f0eb9c2800",
+          "proveedorCodigo": "proveedorCodigo",
+          "proveedorNombre": "proveedorNombre",
+          "accion": "ENCENDER",
+          "prioridadAnterior": 1,
+          "prioridadNueva": 1,
+          "motivo": "motivo",
+          "estado": "PENDIENTE",
+          "propuestoEn": "2026-01-15T10:30:00Z",
+          "propuestoPorMi": true,
+          "revisadoEn": "2026-01-15T10:30:00Z",
+          "motivoRechazo": "motivoRechazo"
+        }
+      ]
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": []
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": [
+        {
+          "id": "aedef644-051e-4f20-8bc0-b964b3fd4564",
+          "proveedorId": "177c9ad8-d41f-4d28-8363-17f0eb9c2800",
+          "proveedorCodigo": "proveedorCodigo",
+          "proveedorNombre": "proveedorNombre",
+          "accion": "ENCENDER",
+          "prioridadAnterior": 1,
+          "prioridadNueva": 1,
+          "motivo": "motivo",
+          "estado": "PENDIENTE",
+          "propuestoEn": "2026-01-15T10:30:00Z",
+          "propuestoPorMi": true,
+          "revisadoEn": "2026-01-15T10:30:00Z",
+          "motivoRechazo": "motivoRechazo"
+        }
+      ]
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU82-01",
+        "mensaje": "Firma invalida",
+        "detalle": {},
+        "trazaId": "traza-listarCambiosDeProveedor-rechazo"
+      }
+    }
+  }
+}

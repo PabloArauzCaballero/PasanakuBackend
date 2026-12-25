@@ -1,0 +1,10 @@
+OK     libro vacio: ALR-33=0 ALR-34=0
+OK     cuadrado, con una comision cobrada: ALR-33=0 ALR-34=0
+OK     el fondo cubrio una cuota sin tener plata: falta: ALR-33=1 ALR-34=0
+OK     el fondo, con plata, cubrio una cuota y el moroso todavia no pago: ALR-33=0 ALR-34=0
+OK     el moroso pago y la plata va en camino: ALR-33=0 ALR-34=0
+OK     el fondo gasto 30 mas de lo que tenia: no tapa el faltante: ALR-33=1 ALR-34=0
+OK     falta un centavo: ALR-33=1 ALR-34=0
+OK     sobra un centavo: ALR-33=0 ALR-34=1
+OK     contraasiento: vuelve a cuadrar: ALR-33=0 ALR-34=0
+ENSAYO DE CUSTODIA: PASS

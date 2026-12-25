@@ -117,7 +117,7 @@ public class CU100AbrirCerrarPeriodo {
                     estado -> datos.conContexto(ctx, dsl -> sello.sellar(dsl, entrada, intento, totales, ctx)));
         } catch (RuntimeException causa) {
             soltar(entrada.periodoId(), intento, ctx, causa);
-            throw AsientosSinPeriodo.traducir(causa);
+            throw SaldosDistintosDelMayor.traducir(AsientosSinPeriodo.traducir(causa));
         }
     }
 
