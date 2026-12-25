@@ -1272,7 +1272,15 @@ jobs:
           git diff --exit-code origin/dev -- gradle/libs.versions.toml || {
             echo "Una dependencia nueva es un micro-PR al troncal, no un cambio de carril"; exit 1; }
 
+      # Lanzada a mano, la accion no recibe rango y revisaba la historia de todas las ramas del repositorio.
+      - name: 19b · escaneo de secretos (corrida a mano, desde la última historia revisada)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          bash scripts/ci/test_escanear_secretos.sh
+          bash scripts/ci/escanear_secretos.sh "$GITHUB_SHA"
+
       - name: 19b · escaneo de secretos
+        if: github.event_name != 'workflow_dispatch'
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
