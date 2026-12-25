@@ -1745,9 +1745,6 @@ BEGIN
     RAISE EXCEPTION 'R-TAR-31: a un proveedor que espera lo rechaza otra persona que quien lo dio de alta, y dice por qué';
   END IF;
   IF NEW.activo AND NOT OLD.activo THEN
-    IF NEW.creado_por IS NULL AND NEW.activado_por IS NULL AND current_user NOT LIKE 'svc\_%' THEN
-      RETURN NEW;
-    END IF;
     IF NEW.creado_por IS NULL OR NEW.activado_por IS NULL OR NEW.activado_por = NEW.creado_por THEN
       RAISE EXCEPTION 'R-TAR-31: al proveedor lo activa otra persona que quien lo dio de alta';
     END IF;
@@ -1759,7 +1756,10 @@ END $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER tg_proveedor_pago_segunda_persona
   BEFORE UPDATE OF activo, creado_por, activado_por, rechazado_por ON proveedor_pago
-  FOR EACH ROW EXECUTE FUNCTION fn_tar_segunda_persona_de_proveedor();
+  -- Quién escribe se mira acá: la función corre como su dueño y ahí `current_user` ya no es el servicio.
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' OR OLD.creado_por IS NOT NULL OR NEW.creado_por IS NOT NULL
+                     OR NEW.activado_por IS NOT NULL OR NEW.rechazado_por IS NOT NULL)
+  EXECUTE FUNCTION fn_tar_segunda_persona_de_proveedor();
 
 CREATE TRIGGER tg_proveedor_pago_no_nace_activo
   BEFORE INSERT ON proveedor_pago

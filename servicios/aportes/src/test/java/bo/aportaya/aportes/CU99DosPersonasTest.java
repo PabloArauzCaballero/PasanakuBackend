@@ -155,7 +155,7 @@ class CU99DosPersonasTest extends BaseDeAportes {
 
     @Test
     @DisplayName(
-            "limite: la siembra enciende uno del catalogo, que no tiene autor; uno que dio de alta una persona, no")
+            "rechaza que un servicio encienda uno sin autor: eso lo hace solo la siembra, y nunca con uno que dio de alta una persona")
     void laSiembra() {
         UUID delCatalogo = fixtura.proveedor("catalogo", true, 1);
         dslFixtura.execute("UPDATE aportes.proveedor_pago SET activo = false WHERE id = ?", delCatalogo);
