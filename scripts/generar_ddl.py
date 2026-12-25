@@ -92,6 +92,9 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · condicion 106: cuando decidio cumplimiento el nivel vigente de la billetera. Ordena dos decisiones que llegan
+    # cruzadas. NULL en las de antes: siguen en el nivel con que se abrieron.
+    ("cuenta_billetera", "nivel_desde"),
     # 2026-12-25 · quien pidio la cotizacion y que pidio (R-TAR-23): la misma clave solo devuelve la cotizacion a la misma
     # cuenta y por el mismo pedido. NULL en las de antes, que vencen a los 15 minutos y ya no se devuelven a nadie.
     ("cotizacion_comision", "cotizada_por"),

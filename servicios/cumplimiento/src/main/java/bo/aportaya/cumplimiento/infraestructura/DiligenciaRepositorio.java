@@ -1,6 +1,7 @@
 package bo.aportaya.cumplimiento.infraestructura;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -104,6 +105,40 @@ public class DiligenciaRepositorio {
                 .where(DSL.field("id", UUID.class).eq(diligenciaId))
                 .execute();
     }
+
+    /**
+     * La ultima diligencia completa de cada persona, de a tramos por persona. Solo los niveles que tienen topes: CONTINUA es
+     * seguimiento, no un nivel de billetera. El riesgo sale de la calificacion que abrio ese mismo cierre.
+     */
+    public List<Completa> ultimasCompletas(DSLContext dsl, Optional<UUID> despuesDe, int cuantas) {
+        return dsl.fetch(
+                        """
+                        SELECT d.id, d.usuario_id, d.tipo, d.completada_en, c.nivel AS nivel_riesgo
+                          FROM (SELECT DISTINCT ON (usuario_id) id, usuario_id, tipo, completada_en
+                                  FROM cumplimiento.debida_diligencia
+                                 WHERE estado = 'COMPLETA' AND completada_en IS NOT NULL
+                                   AND tipo IN ('SIMPLIFICADA', 'ESTANDAR', 'AMPLIADA', 'REFORZADA')
+                                   AND (?::uuid IS NULL OR usuario_id > ?::uuid)
+                                 ORDER BY usuario_id, completada_en DESC, id
+                                 LIMIT ?) d
+                          LEFT JOIN LATERAL (
+                                SELECT nivel FROM cumplimiento.calificacion_riesgo_cliente c
+                                 WHERE c.usuario_id = d.usuario_id AND c.vigente_desde <= d.completada_en
+                                 ORDER BY c.vigente_desde DESC LIMIT 1) c ON true
+                         ORDER BY d.usuario_id
+                        """,
+                        despuesDe.orElse(null),
+                        despuesDe.orElse(null),
+                        cuantas)
+                .map(f -> new Completa(
+                        f.get("id", UUID.class),
+                        f.get("usuario_id", UUID.class),
+                        f.get("tipo", String.class),
+                        Optional.ofNullable(f.get("nivel_riesgo", String.class)).orElse("MEDIO"),
+                        f.get("completada_en", OffsetDateTime.class)));
+    }
+
+    public record Completa(UUID id, UUID usuarioId, String nivel, String riesgo, OffsetDateTime completadaEn) {}
 
     /** Lee una diligencia para cambiarla (FOR UPDATE): dos segundas revisiones simultaneas no se pisan. */
     public Optional<ParaRevisar> paraRevisar(DSLContext dsl, UUID diligenciaId) {

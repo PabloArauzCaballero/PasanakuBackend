@@ -45,6 +45,11 @@ final class SobreDeEvento {
         return UUID.fromString(cabecera("correlation_id"));
     }
 
+    /** Cuando paso, segun quien lo publico (ISO-8601). */
+    String ocurridoEn() {
+        return cabecera("occurred_at");
+    }
+
     UUID uuid(String campo) {
         if (!cuerpo.hasNonNull(campo) || cuerpo.get(campo).asText().isBlank()) {
             throw new IllegalArgumentException("El evento no trae " + campo);
