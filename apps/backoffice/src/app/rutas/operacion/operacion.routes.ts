@@ -113,6 +113,13 @@ export const rutasOperacion: Routes = [
     canMatch: [requierePermiso('AUDITORIA_LEER')],
   },
   {
+    // CU-19 · `listarReembolsosPorDevolver` exige el rol TESORERIA o AUDITORIA_LEER, que Tesorería tiene.
+    path: 'reembolsos-por-devolver',
+    loadComponent: () => import('./reembolsos/reembolsos-por-devolver').then((m) => m.ReembolsosPorDevolver),
+    title: 'Reembolsos por devolver · AportaYa',
+    canMatch: [requierePermiso('AUDITORIA_LEER')],
+  },
+  {
     // CU-28 · `listarDesembolsos` (entregas) exige ENTREGA_EJECUTAR o AUDITORIA_LEER.
     path: 'desembolsos',
     loadComponent: () => import('./desembolsos/bandeja-de-desembolsos').then((m) => m.BandejaDeDesembolsos),

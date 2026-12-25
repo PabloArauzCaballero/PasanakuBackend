@@ -15,6 +15,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.jooq.DSLContext;
 
 /**
@@ -46,10 +47,11 @@ final class CierreDeReembolsos {
         this.reloj = reloj;
     }
 
-    /** Los pedidos sin aprobar de ese pago pasan a {@code RECHAZADO}. */
+    /** Los que todavia no devolvieron nada —sin aprobar, o aprobados que esperan que alguien los devuelva— pasan a {@code RECHAZADO}. */
     List<Reembolso> cerrarPedidos(DSLContext dsl, UUID pagoId, String motivo, UUID correlacion) {
-        return cierres.enEstado(dsl, pagoId, "SOLICITADO").stream()
-                .filter(id -> rechazar(dsl, id, "SOLICITADO", motivo, correlacion))
+        return Stream.of("SOLICITADO", EfectoDeAprobarUnReembolso.APROBADO)
+                .flatMap(estado -> cierres.enEstado(dsl, pagoId, estado).stream()
+                        .filter(id -> rechazar(dsl, id, estado, motivo, correlacion)))
                 .map(id -> pagos.verReembolso(dsl, id).orElseThrow())
                 .toList();
     }

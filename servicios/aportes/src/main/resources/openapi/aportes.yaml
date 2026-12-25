@@ -71,10 +71,15 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 3.1.0
+  version: 3.2.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    3.2.0 (2026-12-25) · UN REEMBOLSO FIGURA HECHO SOLO SI LA PLATA VUELVE. `aprobarReembolso` responde `estado: APROBADO` cuando la
+    cuota no se pago con saldo (QR y otros medios): falta devolver la plata y la cuota sigue como estaba. EJECUTADO queda para la
+    pagada con saldo, como antes. Nueva `listarReembolsosPorDevolver`, para Tesoreria. Numero provisorio.
+
 
     3.1.0 (2026-12-25, compatible) · `consultarEstadoDelParticipante` suma `vencido`: lo que ya paso su fecha, tambien en gracia; y
     `pagoEnProceso`.
@@ -222,11 +227,12 @@ paths:
   /pagos/reembolsos/{reembolsoId}/aprobacion:
     post:
       operationId: aprobarReembolso            # CU-19
-      summary: Aprobar y ejecutar un reembolso solicitado
+      summary: Aprobar un reembolso solicitado
       description: >-
-        Quien aprueba no puede ser quien solicito. Al ejecutar, la obligacion vuelve a
-        estar pendiente por ese importe: si quedara dada por pagada, el faltante lo
-        absorben los demas del grupo sin enterarse.
+        Quien aprueba no puede ser quien solicito. Si la cuota se pago con saldo, la plata vuelve sola a la billetera
+        (EJECUTADO) y la obligacion vuelve a estar pendiente por ese importe: si quedara dada por pagada, el faltante lo
+        absorben los demas del grupo sin enterarse. Si se pago por QR o por otro medio queda APROBADO: falta devolverla, y la
+        cuota sigue como estaba mientras tanto (3.2.0).
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
         - name: reembolsoId
@@ -235,11 +241,38 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         '200':
-          description: Reembolso ejecutado
+          description: Reembolso aprobado; `estado` dice si la plata vuelve sola o falta devolverla
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaEjecucionReembolso' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /pagos/reembolsos/por-devolver:
+    get:
+      operationId: listarReembolsosPorDevolver   # CU-19 (3.2.0)
+      summary: Los reembolsos aprobados cuya plata todavia no volvio
+      description: >-
+        El mas viejo primero. Son los de cuotas que no se pagaron con saldo: nadie los devuelve solo. No dice de quien son. Exige
+        el rol TESORERIA o AUDITORIA_LEER.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no falta devolver nada)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeReembolsosPorDevolver' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU19-08 CURSOR_INCOMPLETO
+        '400':
+          description: limite fuera de su dominio
+        '403':
+          description: Sin TESORERIA ni AUDITORIA_LEER
+        '401':
+          description: Sin sesion
 
   /pagos/{pagoId}/disputas:
     post:
@@ -1414,7 +1447,7 @@ components:
       required: [reembolsoId, estado, obligacionId, estadoObligacion]
       properties:
         reembolsoId:      { type: string, format: uuid }
-        estado:           { type: string, enum: [EJECUTADO] }
+        estado:           { type: string, enum: [APROBADO, EJECUTADO] }
         obligacionId:     { type: string, format: uuid }
         estadoObligacion: { type: string }
     EntradaDisputa:
@@ -1474,6 +1507,25 @@ components:
         activo: { type: boolean }
         soportaWebhook: { type: boolean }
         prioridad: { type: integer }
+    PaginaDeReembolsosPorDevolver:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/ReembolsoPorDevolver' } }
+        proximoDespuesDe:   { type: string, format: date-time }
+        proximoDespuesDeId: { type: string, format: uuid }
+    ReembolsoPorDevolver:
+      type: object
+      additionalProperties: false
+      required: [reembolsoId, pagoId, canal, monto, motivo, aprobadoEn]
+      properties:
+        reembolsoId: { type: string, format: uuid }
+        pagoId:      { type: string, format: uuid }
+        canal:       { type: string, maxLength: 30, description: Por donde se pago la cuota }
+        monto:       { $ref: '#/components/schemas/Importe' }
+        motivo:      { type: string, maxLength: 30 }
+        aprobadoEn:  { type: string, format: date-time }
     WebhookRecibido:
       type: object
       additionalProperties: false

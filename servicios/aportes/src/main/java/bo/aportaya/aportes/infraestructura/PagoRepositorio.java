@@ -209,47 +209,6 @@ public class PagoRepositorio {
         return filas == 1 ? Optional.of(id) : Optional.empty();
     }
 
-    /**
-     * Aprueba y ejecuta. El {@code WHERE estado = 'SOLICITADO'} decide la carrera: dos
-     * aprobaciones simultaneas no devuelven la plata dos veces. R8-23: y el pago tiene que seguir vigente
-     * ({@code ACREDITADO}/{@code CONCILIADO}); sobre un pago {@code REVERSADO} ni con reversa no aplicada (R8-27), nada.
-     */
-    public boolean ejecutarReembolso(DSLContext dsl, UUID reembolsoId, UUID aprobadoPor, OffsetDateTime ahora) {
-        // F1.L1.M08 · R-BIL-30: el reembolso es append-only; quien aprueba y cuando quedan en su historial.
-        return dsl.execute(
-                        """
-                        INSERT INTO aportes.historial_estado_reembolso
-                            (id, reembolso_id, estado_anterior, estado_nuevo, ejecutado_por, fecha_hora)
-                        SELECT gen_random_uuid(), r.id, 'SOLICITADO', 'EJECUTADO', ?, ?::timestamptz
-                          FROM aportes.reembolso r
-                          JOIN aportes.pago ON pago.id = r.pago_id
-                         WHERE r.id = ?
-                           AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_reembolso h
-                                          WHERE h.reembolso_id = r.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1),
-                                        r.estado) = 'SOLICITADO'
-                           AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_pago h
-                                          WHERE h.pago_id = pago.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1),
-                                        pago.estado) IN ('ACREDITADO', 'CONCILIADO')
-                           AND NOT EXISTS (SELECT 1 FROM aportes.evento_consumido m WHERE m.id_evento = pago.id AND m.consumidor IN (?, ?))
-                        ON CONFLICT (reembolso_id, estado_anterior) DO NOTHING
-                        """,
-                        aprobadoPor,
-                        ahora,
-                        reembolsoId,
-                        ReversaDePagoRepositorio.MARCA_PAGO_NO_APLICADO,
-                        CierreDeAportesRepositorio.MARCA_PAGO_CERRADO)
-                == 1;
-    }
-
-    /** Quien ejecuto el reembolso, segun su historial (R-BIL-30); vacio si sigue solicitado. */
-    public Optional<UUID> ejecutadoPor(DSLContext dsl, UUID reembolsoId) {
-        return dsl.select(DSL.field("ejecutado_por", UUID.class))
-                .from(DSL.table(DSL.name("aportes", "historial_estado_reembolso")))
-                .where(DSL.field("reembolso_id", UUID.class).eq(reembolsoId))
-                .and(DSL.field("estado_nuevo", String.class).eq("EJECUTADO"))
-                .fetchOptional(r -> r.value1());
-    }
-
     /** F1.L1.M09 · el candado de (pago, clave) hasta el fin de la transaccion: dos reintentos no corren a la vez. */
     public void bloquearIdempotenciaDeReembolso(DSLContext dsl, UUID pagoId, String clave) {
         dsl.execute(

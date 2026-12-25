@@ -3,6 +3,7 @@ package bo.aportaya.aportes.aplicacion;
 import bo.aportaya.aportes.dominio.MotivoDeReembolso;
 import bo.aportaya.aportes.dominio.PagoReembolsable;
 import bo.aportaya.aportes.dominio.TipoDeDisputa;
+import bo.aportaya.aportes.infraestructura.AprobacionDeReembolsoRepositorio;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.CierreDeAportesRepositorio;
 import bo.aportaya.aportes.infraestructura.DisputaPagoRepositorio;
@@ -45,8 +46,8 @@ public class CU19ReembolsarPago {
     private final ObligacionRepositorio obligaciones;
     private final Consumidos consumidos;
     private final Outbox outbox;
-    private final AuditoriaRepositorio auditoria;
-    private final DevolucionDeUnPago devolucion;
+    private final EfectoDeAprobarUnReembolso efecto;
+    private final AprobacionDeReembolsoRepositorio aprobaciones = new AprobacionDeReembolsoRepositorio();
     private final Reloj reloj;
     private final Duration plazoDeDisputa;
 
@@ -67,8 +68,7 @@ public class CU19ReembolsarPago {
         this.obligaciones = obligaciones;
         this.consumidos = consumidos;
         this.outbox = outbox;
-        this.auditoria = auditoria;
-        this.devolucion = devolucion;
+        this.efecto = new EfectoDeAprobarUnReembolso(aprobaciones, devolucion, auditoria, outbox);
         this.reloj = reloj;
         this.plazoDeDisputa = plazoDeDisputa;
     }
@@ -182,11 +182,10 @@ public class CU19ReembolsarPago {
         }
     }
 
-    /** Aprobar y ejecutar. Quien aprueba no puede ser quien solicito. */
+    /** Aprobar. Quien aprueba no puede ser quien solicito. Que pasa despues: {@link EfectoDeAprobarUnReembolso}. */
     @Transactional
     public SalidaEjecucion aprobar(UUID reembolsoId, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        UUID correlacion = UUID.fromString(ctx.traza().id());
 
         return datos.conContexto(ctx, dsl -> {
             var reembolso = pagos.verReembolso(dsl, reembolsoId)
@@ -200,10 +199,12 @@ public class CU19ReembolsarPago {
             // R8-23 · candado de la obligacion ANTES de ejecutar; la ejecucion exige el pago vigente en su escritura.
             var pago = pagos.ver(dsl, reembolso.pagoId()).orElseThrow();
             var obligacion = obligaciones.bloquear(dsl, pago.obligacionId()).orElseThrow();
-            if (!pagos.ejecutarReembolso(dsl, reembolsoId, ctx.usuarioId(), ahora)) {
+            String estado = efecto.estadoAlAprobar(dsl, pago.id());
+            if (!aprobaciones.aprobar(dsl, reembolsoId, estado, ctx.usuarioId(), ahora)) {
                 // F1.L1.M09 · el reintento de quien ya lo aprobo recibe la misma respuesta, sin volver a mover nada.
-                if (ctx.usuarioId().equals(pagos.ejecutadoPor(dsl, reembolsoId).orElse(null))) {
-                    return new SalidaEjecucion(reembolsoId, "EJECUTADO", obligacion.id(), obligacion.estado());
+                var ya = aprobaciones.aprobacionDe(dsl, reembolsoId).filter(a -> ctx.usuarioId().equals(a.quien()));
+                if (ya.isPresent()) {
+                    return new SalidaEjecucion(reembolsoId, ya.get().estado(), obligacion.id(), obligacion.estado());
                 }
                 PagoReembolsable.exigir(
                         pagos.ver(dsl, reembolso.pagoId()).orElseThrow().estado());
@@ -214,33 +215,8 @@ public class CU19ReembolsarPago {
                 throw new ErrorDeNegocio(CodigoError.de(19, 3), "Ese reembolso ya no esta solicitado.");
             }
 
-            // La obligacion vuelve a estar pendiente por ese importe: si quedara dada
-            // por pagada, el faltante lo absorben los demas del grupo sin enterarse.
-            // R19-07 · vencida la gracia, queda EN_MORA por el unico punto que avisa (una vez por cuota).
-            String estadoNuevo = devolucion.quitar(
-                    dsl, obligacion, reembolso.monto(), MoraDeCuotasVencidas.POR_REEMBOLSO, correlacion);
-
-            // H5/H7.S6 (PR4-seguridad): operacion critica — rastro append-only con quien aprobo, sobre que reembolso y
-            // el estado nuevo. Sin montos de terceros ni tokens: solo lo que un auditor necesita.
-            auditoria.registrar(
-                    dsl,
-                    "reembolso",
-                    reembolsoId,
-                    "APROBACION",
-                    ctx.usuarioId(),
-                    ctx.rol(),
-                    correlacion,
-                    null,
-                    "{\"estado\":\"EJECUTADO\",\"obligacionId\":\"%s\"}".formatted(obligacion.id()),
-                    null,
-                    ahora);
-
-            // El movimiento de dinero lo hace nucleo-financiero (invariante 12).
-            outbox.emitir(
-                    dsl,
-                    AvisoDeReembolsoEjecutado.de(dsl, reembolsoId, pago, obligacion, reembolso.monto(), correlacion));
-
-            return new SalidaEjecucion(reembolsoId, "EJECUTADO", obligacion.id(), estadoNuevo);
+            String estadoNuevo = efecto.aplicar(dsl, estado, reembolso, pago, obligacion, ctx, ahora);
+            return new SalidaEjecucion(reembolsoId, estado, obligacion.id(), estadoNuevo);
         });
     }
 

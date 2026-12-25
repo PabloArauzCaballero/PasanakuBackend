@@ -366,8 +366,8 @@
     "operationId": "aprobarReembolso",
     "modulo": "aportes",
     "cu": null,
-    "proposito": "Aprobar y ejecutar un reembolso solicitado",
-    "explicacionNegocio": "Quien aprueba no puede ser quien solicito. Al ejecutar, la obligacion vuelve a estar pendiente por ese importe: si quedara dada por pagada, el faltante lo absorben los demas del grupo sin enterarse.",
+    "proposito": "Aprobar un reembolso solicitado",
+    "explicacionNegocio": "Quien aprueba no puede ser quien solicito. Si la cuota se pago con saldo, la plata vuelve sola a la billetera (EJECUTADO) y la obligacion vuelve a estar pendiente por ese importe: si quedara dada por pagada, el faltante lo absorben los demas del grupo sin enterarse. Si se pago por QR o por otro medio queda APROBADO: falta devolverla, y la cuota sigue como estaba mientras tanto (3.2.0).",
     "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `aprobarReembolso`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -433,7 +433,7 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: EJECUTADO",
+          "validacion": "@NotNull / Requerido; Valores: APROBADO, EJECUTADO",
           "descripcion": "Campo estado de la operación"
         },
         {
@@ -458,7 +458,7 @@
     },
     "payloadRespuesta": {
       "reembolsoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "estado": "EJECUTADO",
+      "estado": "APROBADO",
       "obligacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "estadoObligacion": "Ejemplo de texto"
     },
@@ -466,8 +466,147 @@
       {
         "codigo": "EXITO",
         "http": 200,
-        "condicion": "Reembolso ejecutado",
+        "condicion": "Reembolso aprobado; `estado` dice si la plata vuelve sola o falta devolverla",
         "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "aporte-mora-cobertura",
+      "nombre": "Del aporte del período a la mora, el recargo y la declaración de incumplimiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "aportes-listarReembolsosPorDevolver",
+    "servicio": "aportes",
+    "metodo": "GET",
+    "ruta": "/pagos/reembolsos/por-devolver",
+    "operationId": "listarReembolsosPorDevolver",
+    "modulo": "aportes",
+    "cu": null,
+    "proposito": "Los reembolsos aprobados cuya plata todavia no volvio",
+    "explicacionNegocio": "El mas viejo primero. Son los de cuotas que no se pagaron con saldo: nadie los devuelve solo. No dice de quien son. Exige el rol TESORERIA o AUDITORIA_LEER.",
+    "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `listarReembolsosPorDevolver`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "aportes",
+        "tabla": "pago",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `pago` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "reembolso",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `reembolso` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarReembolsosPorDevolver",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDe"
+        },
+        {
+          "nombre": "despuesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeReembolsosPorDevolver",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoDespuesDe",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoDespuesDe de la operación"
+        },
+        {
+          "nombre": "proximoDespuesDeId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoDespuesDeId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "despuesDe": "1",
+      "despuesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoDespuesDe": "2026-10-20T14:30:00Z",
+      "proximoDespuesDeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si no falta devolver nada)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "limite fuera de su dominio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin TESORERIA ni AUDITORIA_LEER",
+        "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "HTTP_422",

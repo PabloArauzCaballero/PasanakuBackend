@@ -3989,6 +3989,23 @@ DO $$ BEGIN
   END IF;
 END $$;
 
+-- Reembolsos aprobados cuya plata todavia no volvio (CU-19, cuotas que no se pagaron con saldo): cuantos llevan mas de esas horas y
+-- desde cuando. Nunca de quien ni cuanto.
+CREATE OR REPLACE FUNCTION fn_ops_reembolsos_por_devolver(p_horas INTEGER)
+RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT count(*), min(h.fecha_hora)
+    FROM aportes.historial_estado_reembolso h
+   WHERE h.estado_nuevo = 'APROBADO' AND h.fecha_hora < now() - make_interval(hours => p_horas)
+     AND NOT EXISTS (SELECT 1 FROM aportes.historial_estado_reembolso s
+                      WHERE s.reembolso_id = h.reembolso_id AND s.estado_anterior = 'APROBADO')
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_reembolsos_por_devolver(INTEGER) FROM PUBLIC;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_alarmas') THEN
+    GRANT EXECUTE ON FUNCTION fn_ops_reembolsos_por_devolver(INTEGER) TO rol_alarmas;
+  END IF;
+END $$;
+
 -- R-BIL-52 · un solo cierre por grupo (CU-215)
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cierre_de_grupo_grupo
   ON cierre_de_grupo (grupo_id);

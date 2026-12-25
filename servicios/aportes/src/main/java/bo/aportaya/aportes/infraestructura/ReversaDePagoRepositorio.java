@@ -21,7 +21,7 @@ public class ReversaDePagoRepositorio {
     /**
      * R8-27 · marca durable (append-only, en {@code aportes.evento_consumido} con {@code id_evento = pagoId}) de un pago cuya
      * transaccion de billetera {@code nucleo} ya reverso pero que aca quedo NO_REVERTIBLE: la plata ya volvio, asi que ningun
-     * reembolso de ese pago se puede ejecutar ({@code PagoRepositorio.ejecutarReembolso} la exige ausente en su escritura).
+     * reembolso de ese pago se puede ejecutar ({@code AprobacionDeReembolsoRepositorio.aprobar} la exige ausente en su escritura).
      */
     public static final String MARCA_PAGO_NO_APLICADO = "aportes.transacciones-reversadas.pago-no-aplicado";
 
@@ -60,7 +60,7 @@ public class ReversaDePagoRepositorio {
                 .map(f -> f.get(0, UUID.class));
     }
 
-    /** Si ese pago tiene un reembolso aprobado que sigue en pie. Uno pedido no cuenta: no devolvio nada. */
+    /** Si ese pago tiene un reembolso hecho que sigue en pie. Uno pedido, o aprobado y sin devolver, no cuenta: no devolvio nada. */
     public boolean conReembolsoAprobado(DSLContext dsl, UUID pagoId) {
         // SQL-SEGURO: literal de texto, `?` con bind real, sin entrada interpolada.
         return dsl.fetchOne(
@@ -70,7 +70,7 @@ public class ReversaDePagoRepositorio {
                                           AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_reembolso h
                                                          WHERE h.reembolso_id = r.id
                                                          ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1),
-                                                       r.estado) NOT IN ('SOLICITADO', 'RECHAZADO'))
+                                                       r.estado) NOT IN ('SOLICITADO', 'APROBADO', 'RECHAZADO'))
                         """,
                         pagoId)
                 .get(0, Boolean.class);

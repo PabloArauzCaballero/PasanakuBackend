@@ -55,6 +55,12 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
       negocio:
         'Registro de pagos que tuvieron que devolverse. Si un banco rechazó una transferencia o un usuario pagó dos veces por error, aquí se comprueba que el dinero haya sido devuelto íntegramente a su legítimo dueño sin cobrar comisiones indebidas.',
     },
+    '/operacion/reembolsos-por-devolver': {
+      sistemas:
+        'Reembolsos aprobados de cuotas que no se pagaron con saldo (CU-19), del más viejo al más nuevo: `GET /pagos/reembolsos/por-devolver` de aportes, por cursor. Quedan `APROBADO` y no `EJECUTADO` porque ningún servicio mueve esa plata. Salen de la lista si vuelve por el reverso del pago o por el cierre del grupo.',
+      negocio:
+        'Lo que ya aprobamos devolver y todavía no volvió a la persona, con los días que lleva esperando. Mientras esté acá, la cuota figura pagada y la plata sigue en el grupo.',
+    },
     '/operacion/entregas': {
       sistemas:
         'Entregas (CU-22 y CU-28). Desde D35 la saga `entrega-automatica` mide el pozo, autoriza la entrega y emite la orden de desembolso ACH por sistema; `POST /entregas/pozo-completo`, `POST /entregas/{id}/refondeo` y `POST /entregas/{id}/autorizacion` responden 410. La pantalla no escribe: explica el camino y remite a la bandeja de desembolsos.',

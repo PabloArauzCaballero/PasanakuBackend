@@ -10,6 +10,7 @@ import bo.aportaya.aportes.web.generado.modelo.EntradaEnrutamiento;
 import bo.aportaya.aportes.web.generado.modelo.EntradaProveedor;
 import bo.aportaya.aportes.web.generado.modelo.EntradaReembolso;
 import bo.aportaya.aportes.web.generado.modelo.ProveedorDePagoResumen;
+import bo.aportaya.aportes.web.generado.modelo.ReembolsoPorDevolver;
 import bo.aportaya.aportes.web.generado.modelo.SalidaDisputa;
 import bo.aportaya.aportes.web.generado.modelo.SalidaEjecucionReembolso;
 import bo.aportaya.aportes.web.generado.modelo.SalidaEnrutamiento;
@@ -17,6 +18,8 @@ import bo.aportaya.aportes.web.generado.modelo.SalidaProveedor;
 import bo.aportaya.aportes.web.generado.modelo.SalidaReembolso;
 import bo.aportaya.aportes.web.generado.modelo.SalidaWebhook;
 import bo.aportaya.aportes.web.generado.modelo.WebhookRecibido;
+import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.Publico;
@@ -24,6 +27,12 @@ import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.math.BigDecimal;
 import java.util.List;
+import bo.aportaya.aportes.infraestructura.AprobacionDeReembolsoRepositorio.Desde;
+import bo.aportaya.aportes.web.generado.modelo.PaginaDeReembolsosPorDevolver;
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import java.time.OffsetDateTime;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -91,6 +100,36 @@ public class PagosController implements PagosApi {
         respuesta.setObligacionId(salida.obligacionId());
         respuesta.setEstadoObligacion(salida.estadoObligacion());
         return ResponseEntity.ok(respuesta);
+    }
+
+    @Override
+    @Permiso("TESORERIA")
+    @PermisoAlternativo({"AUDITORIA_LEER"})
+    public ResponseEntity<PaginaDeReembolsosPorDevolver> listarReembolsosPorDevolver(
+            Integer limite, OffsetDateTime despuesDe, UUID despuesDeId) {
+        Traza.marcarCasoDeUso("CU-19", "por-devolver");
+        if ((despuesDe == null) != (despuesDeId == null)) {
+            throw new ErrorDeNegocio(CodigoError.de(19, 8), "Para seguir la lista hacen falta la fecha y el reembolso.");
+        }
+        var pagina = plataforma.reembolsosPorDevolver(
+                despuesDe == null ? Optional.empty() : Optional.of(new Desde(despuesDe, despuesDeId)),
+                limite == null ? 25 : limite,
+                sesion.actual());
+        var salida = new PaginaDeReembolsosPorDevolver();
+        salida.setItems(pagina.items().stream()
+                .map(r -> new ReembolsoPorDevolver(
+                        r.reembolsoId(),
+                        r.pagoId(),
+                        r.canal(),
+                        MapeoDeAportes.dinero(Dinero.de(r.monto(), Moneda.valueOf(r.moneda()))),
+                        r.motivo(),
+                        r.aprobadoEn()))
+                .toList());
+        pagina.proximo().ifPresent(d -> {
+            salida.setProximoDespuesDe(d.aprobadoEn());
+            salida.setProximoDespuesDeId(d.reembolsoId());
+        });
+        return ResponseEntity.ok(salida);
     }
 
     @Override

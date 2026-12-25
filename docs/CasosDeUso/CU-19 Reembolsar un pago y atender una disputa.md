@@ -69,6 +69,7 @@ normas: [ASFI Consumidor Financiero, reglas de marca y contracargo, contabilidad
 | 3a | El beneficiario ya gastó el saldo | El reembolso deja la cuenta en deuda, no en saldo negativo: se crea [[deuda_participante]] y entra a cobranza (`R-BIL-02`) |
 | 2a | La persona se fue y la cuota vuelve con el reparto al terminar el grupo ([[CU-215 Repartir lo que queda al terminar el grupo]]) | `AP-CU19-07`; los reembolsos ya pedidos quedan `RECHAZADO`. Si uno se aprobó y el libro no lo hizo, también pasa a `RECHAZADO` y la cuota recupera lo pagado |
 | 2b | Un operador reversa ese mismo pago ([[CU-14 Reversar una transacción]]) antes de que se apruebe el reembolso | La plata vuelve por la reversa; el pedido queda `RECHAZADO` como atendido por la reversa, se le avisa a la persona y ya no se puede aprobar (`AP-CU19-01`) |
+| 2c | La cuota se pagó por QR o por otro medio que no es el saldo | Queda `APROBADO`: falta devolver la plata. No figura hecho, la cuota sigue como estaba, Tesorería lo ve en `listarReembolsosPorDevolver` y avisa una alarma. Si mientras tanto la plata vuelve por la reversa o por el cierre del grupo, pasa a `RECHAZADO` |
 | 4a | El proveedor rechaza el reembolso | Queda `RECHAZADO` con el motivo; se resuelve por transferencia manual con evidencia y aprobación adicional |
 | 4b | El proveedor no responde | Reintento con espera creciente; agotado, se abre [[excepcion_conciliacion]] y **bloquea el cierre diario** (`R-BIL-12`) |
 | 6a | La disputa llega vencida por retraso del proveedor | Se responde igual y se deja constancia de la fecha de recepción real: el plazo se cuenta desde que lo supimos |
@@ -118,6 +119,7 @@ export const ErroresCU19 = {
   PROVEEDOR_SIN_SOPORTE:'AP-CU19-05',
   DISPUTA_DUPLICADA:   'AP-CU19-06',
   CUOTA_DEVUELTA_AL_CIERRE: 'AP-CU19-07',
+  CURSOR_INCOMPLETO:   'AP-CU19-08',
 } as const
 ```
 

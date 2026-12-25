@@ -181,8 +181,8 @@ class AppendOnlyTest extends BaseDeAportes {
                         "SELECT count(*)::int FROM aportes.reembolso WHERE id = ? AND estado = 'SOLICITADO'",
                         solicitud.reembolsoId()))
                 .isEqualTo(1);
-        Boolean otraVez = transaccion.execute(
-                t -> pagos.ejecutarReembolso(dsl, solicitud.reembolsoId(), aprobador, java.time.OffsetDateTime.now()));
+        Boolean otraVez = transaccion.execute(t -> new bo.aportaya.aportes.infraestructura.AprobacionDeReembolsoRepositorio()
+                .aprobar(dsl, solicitud.reembolsoId(), "EJECUTADO", aprobador, java.time.OffsetDateTime.now()));
         assertThat(otraVez)
                 .as("la segunda aprobacion no devuelve la plata dos veces")
                 .isFalse();

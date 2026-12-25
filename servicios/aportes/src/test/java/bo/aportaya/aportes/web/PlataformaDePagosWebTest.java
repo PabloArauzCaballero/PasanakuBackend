@@ -14,8 +14,11 @@ import bo.aportaya.aportes.aplicacion.CU99EnrutarProveedor;
 import bo.aportaya.aportes.aplicacion.ConsultarPlataformaDePagos;
 import bo.aportaya.aportes.dominio.PlataformaDePagos.Proveedor;
 import bo.aportaya.aportes.dominio.PlataformaDePagos.Webhook;
+import bo.aportaya.aportes.infraestructura.AprobacionDeReembolsoRepositorio.Desde;
+import bo.aportaya.aportes.infraestructura.AprobacionDeReembolsoRepositorio.PorDevolver;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -80,6 +83,27 @@ class PlataformaDePagosWebTest {
                 .andExpect(jsonPath("$[0].procesadoEn").doesNotExist())
                 .andExpect(jsonPath("$[0].payloadCrudo").doesNotExist())
                 .andExpect(jsonPath("$[0].firma").doesNotExist());
+    }
+
+    @Test
+    @DisplayName("CU-19 · Tesoreria ve lo que falta devolver y desde donde seguir; medio cursor 422; quien reembolsa no lo ve")
+    void porDevolver() throws Exception {
+        var hora = OffsetDateTime.parse("2026-12-25T10:00:00Z");
+        when(plataforma.reembolsosPorDevolver(eq(Optional.empty()), eq(25), any()))
+                .thenReturn(new ConsultarPlataformaDePagos.PaginaPorDevolver(
+                        List.of(new PorDevolver(
+                                ID, ID, "QR_INTEROPERABLE", new BigDecimal("200.00"), "BOB", "DUPLICADO", hora)),
+                        Optional.of(new Desde(hora, ID))));
+        mvc.perform(get("/pagos/reembolsos/por-devolver").with(Sesiones.como("TESORERIA")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].monto.monto").value("200.00"))
+                .andExpect(jsonPath("$.items[0].canal").value("QR_INTEROPERABLE"))
+                .andExpect(jsonPath("$.proximoDespuesDeId").value(ID.toString()));
+        mvc.perform(get("/pagos/reembolsos/por-devolver?despuesDeId=" + ID).with(Sesiones.como("TESORERIA")))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU19-08"));
+        mvc.perform(get("/pagos/reembolsos/por-devolver").with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR")))
+                .andExpect(status().isForbidden());
     }
 
     @Test
