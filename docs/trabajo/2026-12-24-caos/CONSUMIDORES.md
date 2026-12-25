@@ -1,4 +1,4 @@
-# Auditoría de los 42 `@KafkaListener` (sobre `dev` @ a1839f59f)
+# Auditoría de los `@KafkaListener` (42 sobre `dev` @ a1839f59f, 43 tras mezclar `dev` @ d3d7f9ca5)
 
 Método: lectura de código (un agente de solo lectura) + `scripts/listar_topicos.py`. Los 42 están en `servicios/`.
 **Verificado** = además lo confirmé yo en el código o con una prueba; el resto es lectura, sin ejercitar.
@@ -52,6 +52,7 @@ Claves: «M+E» = marca en `evento_consumido` en la MISMA transacción que el ef
 |40|transparencia · EntregaAcreditada:46|entregas.desembolso_acreditado|AcreditacionDePago:72|sí|D2|M+E|
 |41|transparencia · PeriodoRecaudado:45|aportes.periodo_recaudado|AvisoDePeriodoRecaudado:72|sí|D2|M+E|
 |42|transparencia · DisolucionCerrada:46|garantia.disolucion_cerrada|CU67DisolverGrupo:129|sí|D2|M+E|
+|43|nucleo · ComisionDevuelta:38 (entró a `dev` durante el ensayo; revisión breve)|tarifas.comision_devuelta|CU33DevolverComision:205|sí|no (lo ilegible lanza)|M+E (ConsumoDeComisionDevuelta:100)|
 
 ## Defectos
 
@@ -68,5 +69,5 @@ Claves: «M+E» = marca en `evento_consumido` en la MISMA transacción que el ef
 | D10 | baja | Indicador sin definición se consume con `WARN` | `RegistroDeIndicadores.java:70` | abierto |
 
 Eventos de dinero que nadie escucha (a decidir, no verifiqué que otro camino los cubra): `aportes.aporte_revertido`,
-`aportes.aporte_compensado`, `tarifas.comision_cobrada`, `tarifas.comision_devuelta`, `nucleo_financiero.cargo_a_revertir`,
+`aportes.aporte_compensado`, `tarifas.comision_cobrada` (`tarifas.comision_devuelta` ya tiene oyente), `nucleo_financiero.cargo_a_revertir`,
 `nucleo_financiero.restitucion_requerida`.
