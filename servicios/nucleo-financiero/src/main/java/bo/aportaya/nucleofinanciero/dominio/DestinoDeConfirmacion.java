@@ -4,27 +4,42 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
- * CU-12 · lo que el segundo factor de un pago por QR confirma como destino: ESTE QR y ESTA cuenta que cobra.
- *
- * <p>Ocupa el lugar del destino en la {@link LigaduraDeRetiro}, que es la unica evidencia que identidad liga a una persona.
- * Al derivarse de un texto propio nunca coincide con la cuenta de cobro de un retiro: la evidencia de un acto no sirve para
- * el otro.
+ * A quien (y por que) va la plata que alguien confirma con su segundo factor, resumido en un identificador. Ocupa el lugar del
+ * destino en la {@link LigaduraDeRetiro}: si cambia el QR, la cuenta que recibe, la publicacion o el negocio, cambia el
+ * identificador y la evidencia deja de valer.
  */
 public final class DestinoDeConfirmacion {
 
-    /** Cambiar el texto cambia el identificador: exige version nueva (regla 98.1.3). */
-    private static final String VERSION = "pago-qr-v1";
-
     private DestinoDeConfirmacion() {}
 
+    /** Este QR y esta cuenta que cobra. */
+    public static UUID dePagoQr(UUID qrId, UUID cuentaQueCobra) {
+        return resumir(Proposito.PAGO_QR, qrId.toString(), cuentaQueCobra.toString());
+    }
+
+    /** La cuenta que recibe, ya resuelta: si el alias pasa a otra persona, el identificador es otro. */
+    public static UUID deTransferencia(UUID cuentaQueRecibe) {
+        return resumir(Proposito.TRANSFERENCIA, cuentaQueRecibe.toString());
+    }
+
+    /** Esta publicacion y este negocio; sin socio, «-». */
+    public static UUID deCompra(UUID publicacionId, Optional<UUID> socioId) {
+        return resumir(
+                Proposito.COMPRA,
+                publicacionId.toString(),
+                socioId.map(UUID::toString).orElse("-"));
+    }
+
     /** Los primeros 128 bits de SHA-256, con las marcas de un UUID de version 8 (RFC 9562, uso propio). */
-    public static UUID de(UUID qrId, UUID cuentaQueCobra) {
+    private static UUID resumir(Proposito proposito, String... partes) {
         try {
-            var bytes = ByteBuffer.wrap(MessageDigest.getInstance("SHA-256")
-                    .digest((VERSION + "|" + qrId + "|" + cuentaQueCobra).getBytes(StandardCharsets.UTF_8)));
+            String texto = "destino|" + proposito.version() + "|" + String.join("|", partes);
+            var bytes = ByteBuffer.wrap(
+                    MessageDigest.getInstance("SHA-256").digest(texto.getBytes(StandardCharsets.UTF_8)));
             long alto = (bytes.getLong() & 0xFFFFFFFFFFFF0FFFL) | 0x0000000000008000L;
             long bajo = (bytes.getLong() & 0x3FFFFFFFFFFFFFFFL) | 0x8000000000000000L;
             return new UUID(alto, bajo);

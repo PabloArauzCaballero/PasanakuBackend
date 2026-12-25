@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import bo.aportaya.nucleofinanciero.dominio.ContenidoDeQr;
 import bo.aportaya.nucleofinanciero.dominio.DestinoDeConfirmacion;
 import bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro;
+import bo.aportaya.nucleofinanciero.dominio.Proposito;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -99,9 +100,15 @@ abstract class BaseDeNegocioPorQr extends BaseConRolReal {
 
     protected String confirmacion(UUID quien, UUID desde, String contenido, String monto, UUID clave) {
         return identidad.ligada(
+                "PAGO_QR",
                 quien,
                 UUID.randomUUID(),
-                new LigaduraDeRetiro(desde, destinoDe(contenido), EscenarioDeRetiro.bob(monto), clave.toString())
+                new LigaduraDeRetiro(
+                                Proposito.PAGO_QR,
+                                desde,
+                                destinoDe(contenido),
+                                EscenarioDeRetiro.bob(monto),
+                                clave.toString())
                         .huella());
     }
 
@@ -113,7 +120,7 @@ abstract class BaseDeNegocioPorQr extends BaseConRolReal {
         UUID cobra = dslFixtura
                 .fetchOne("SELECT cuenta_billetera_id FROM nucleo_financiero.qr_transferencia WHERE id = ?", qr)
                 .get(0, UUID.class);
-        return DestinoDeConfirmacion.de(qr, cobra);
+        return DestinoDeConfirmacion.dePagoQr(qr, cobra);
     }
 
     protected UUID cuentaDelNegocio() {
