@@ -12,6 +12,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
@@ -82,7 +83,8 @@ class GrupoPerfectoDevuelveElFondoResilienciaTest extends BaseDeGarantia {
     }
 
     private BigDecimal saldo(UUID fondo) {
-        return dsl.fetchOne("SELECT saldo_disponible FROM garantia.fondo_garantia WHERE id = ?", fondo)
+        return dslFixtura
+                .fetchOne("SELECT saldo_disponible FROM garantia.fondo_garantia WHERE id = ?", fondo)
                 .get(0, BigDecimal.class);
     }
 
@@ -95,11 +97,12 @@ class GrupoPerfectoDevuelveElFondoResilienciaTest extends BaseDeGarantia {
 
         assertThat(ejecutar(aviso(f.grupoId()))).isEqualTo(Resultado.DEVUELTO);
 
-        BigDecimal suma = dsl.fetchOne(
-                        "SELECT sum(monto_a_devolver) FROM garantia.devolucion_fondo WHERE fondo_id = ?", f.fondoId())
+        BigDecimal suma = dslFixtura
+                .fetchOne("SELECT sum(monto_a_devolver) FROM garantia.devolucion_fondo WHERE fondo_id = ?", f.fondoId())
                 .get(0, BigDecimal.class);
         assertThat(suma).isEqualByComparingTo("100.00");
-        assertThat(dsl.fetch(
+        assertThat(dslFixtura
+                        .fetch(
                                 "SELECT monto_a_devolver FROM garantia.devolucion_fondo WHERE fondo_id = ? ORDER BY monto_a_devolver",
                                 f.fondoId())
                         .getValues(0, BigDecimal.class))
@@ -108,7 +111,8 @@ class GrupoPerfectoDevuelveElFondoResilienciaTest extends BaseDeGarantia {
         assertThat(saldo(f.fondoId())).isEqualByComparingTo(BigDecimal.ZERO);
         assertThat(movimientos(f.fondoId())).isEqualTo(1);
         assertThat(eventos(f.fondoId())).isEqualTo(1);
-        JsonNode carga = JSON.readTree(dsl.fetchOne(
+        JsonNode carga = JSON.readTree(dslFixtura
+                .fetchOne(
                         "SELECT payload::text FROM garantia.evento_dominio WHERE tipo = 'garantia.fondo_devuelto' AND agregado_id = ?",
                         f.fondoId())
                 .get(0, String.class));
@@ -216,7 +220,7 @@ class GrupoPerfectoDevuelveElFondoResilienciaTest extends BaseDeGarantia {
                                 "Vencido y sin pago",
                                 null,
                                 null),
-                        contextoDe(fixtura.usuario())))
+                        ComoElServicio.operador(contextoDe(fixtura.usuario()))))
                 .expedienteId();
     }
 }

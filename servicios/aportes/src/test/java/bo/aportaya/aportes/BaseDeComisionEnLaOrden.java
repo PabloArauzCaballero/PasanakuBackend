@@ -32,7 +32,7 @@ abstract class BaseDeComisionEnLaOrden extends BaseDeAportes {
 
     @AfterEach
     void limpiar() {
-        dsl.execute("DELETE FROM aportes.orden_cobro");
+        dslFixtura.execute("DELETE FROM aportes.orden_cobro");
         fixtura.limpiar();
     }
 

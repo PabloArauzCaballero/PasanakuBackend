@@ -27,7 +27,7 @@ class CU42Test extends BaseDeCumplimiento {
         usuario = fixtura.usuario();
         cuenta = uif.cuentaBilletera(usuario, "USD");
         ctx = ContextoSesion.de(
-                usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+                usuario, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
     private EntradaUmbral operacion(UUID umbralId, String concepto, String monto, String tipo, BigDecimal acumulado) {
@@ -190,7 +190,7 @@ class CU42Test extends BaseDeCumplimiento {
 
         // En USD el equivalente es el mismo monto y el tipo de cambio es 1: si no
         // cuadrara, el reporte diria otra cifra que la operacion.
-        var fila = dsl.fetchOne(
+        var fila = dslFixtura.fetchOne(
                 """
                 SELECT monto, monto_equivalente_usd, tipo_cambio_aplicado
                   FROM cumplimiento.registro_operacion_relevante WHERE transaccion_id = ?

@@ -58,13 +58,13 @@ class CU21P16PeriodoConImpagasTest extends BaseDeMoraAlAbrir {
         assertThat(avisosDeMora(impaga)).isEqualTo(1);
         assertThat(avisosDeMoraDelGrupo(g.p().grupoId())).isEqualTo(1);
 
-        var aviso = dsl.fetchOne(
+        var aviso = dslFixtura.fetchOne(
                 """
                 SELECT payload->>'participanteId', payload->>'periodoId', payload->>'periodoAbiertoId', payload->>'montoPendiente', payload->>'moneda', (payload->>'diasMora')::int, payload->>'origenDeteccion' FROM aportes.evento_dominio WHERE tipo = 'aportes.cuota_en_mora' AND agregado_id = ?
                 """,
                 impaga);
-        LocalDate finDeGracia = dsl.fetchOne(
-                        "SELECT fecha_fin_gracia FROM aportes.obligacion_aporte WHERE id = ?", impaga)
+        LocalDate finDeGracia = dslFixtura
+                .fetchOne("SELECT fecha_fin_gracia FROM aportes.obligacion_aporte WHERE id = ?", impaga)
                 .get(0, LocalDate.class);
         assertThat(aviso.get(0, String.class))
                 .isEqualTo(g.p().cupos().get(2).participanteId().toString());
@@ -105,14 +105,14 @@ class CU21P16PeriodoConImpagasTest extends BaseDeMoraAlAbrir {
     void parcialPasaAMoraSinTocarImportes() {
         var g = grupoConPeriodoUnoGenerado(1);
         UUID cuota = cuotasDelUno(g).get(0);
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE aportes.obligacion_aporte SET monto_pagado = 200.00, estado = 'PAGADO_PARCIAL' WHERE id = ?",
                 cuota);
 
         procesar(evento(g.dos()));
 
         assertThat(estado(cuota)).isEqualTo("EN_MORA");
-        var importes = dsl.fetchOne(
+        var importes = dslFixtura.fetchOne(
                 """
                 SELECT monto_esperado::text, monto_pagado::text, monto_recargo::text, saldo_pendiente::text FROM aportes.obligacion_aporte WHERE id = ?
                 """,
@@ -121,7 +121,8 @@ class CU21P16PeriodoConImpagasTest extends BaseDeMoraAlAbrir {
         assertThat(importes.get(1, String.class)).isEqualTo("200.00");
         assertThat(importes.get(2, String.class)).isEqualTo("0.00");
         assertThat(importes.get(3, String.class)).isEqualTo("300.00");
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 """
                 SELECT payload->>'montoPendiente' FROM aportes.evento_dominio WHERE tipo = 'aportes.cuota_en_mora' AND agregado_id = ?
                 """,
@@ -136,7 +137,7 @@ class CU21P16PeriodoConImpagasTest extends BaseDeMoraAlAbrir {
             + "de grupos (anotado en el REPORTE)")
     void grupoConformadoSinTurnos() {
         var g = grupoConPeriodoUnoGenerado(2);
-        dsl.execute("UPDATE grupos.grupo SET estado = 'CONFORMADO' WHERE id = ?", g.p().grupoId());
+        dslFixtura.execute("UPDATE grupos.grupo SET estado = 'CONFORMADO' WHERE id = ?", g.p().grupoId());
 
         var salida = procesar(evento(g.dos()));
 
