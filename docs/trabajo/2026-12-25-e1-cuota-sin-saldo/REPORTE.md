@@ -43,7 +43,9 @@ Dos lecturas de `nucleo-financiero` quedan abiertas a una sesión restringida (C
 ninguno.
 
 ## Riesgos residuales
-- **Una cuenta suspendida quizá tampoco pueda pagar hoy, por otra causa.** `aportes` consulta a `grupos` (`consultarAdmisibilidadDePago`) con el token de la persona, y esa ruta no está abierta a una sesión restringida. Lo leí en el código, no lo ejecuté. Es de `grupos`: avisado a la orquestadora.
+- **Una cuenta suspendida quizá tampoco pueda pagar hoy, por otra causa.** `aportes` consulta a `grupos` (`consultarAdmisibilidadDePago`) con el token de la persona, y esa ruta no está abierta a una sesión restringida. Lo leí en el código, no lo ejecuté. Es de `grupos`: lo tomó otra sesión.
+- **Dos cuotas seguidas con plata para una sola** (hallazgo de R1). Con Bs 100, pagar dos cuotas de Bs 100 una detrás de la otra responde «pagada» las dos veces, porque `nucleo-financiero` todavía no debitó la primera. La segunda se deshace después: no se pierde plata, pero la persona vuelve a creer que pagó. Va en un PR propio, que es condición para TEST: «pagada» solo cuando el débito ocurrió, y aviso si se deshace.
+- En una sesión restringida, `consultarSaldo` todavía acepta el permiso de ver billeteras de terceros. Hoy no se alcanza, porque un operador suspendido no entra. Se corrige en ese mismo PR.
 - Pagar una cuota depende ahora de que `nucleo-financiero` conteste. Antes también hacía falta para mover la plata, pero más tarde.
 
 ## Decisiones y ambigüedades
