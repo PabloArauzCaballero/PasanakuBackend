@@ -2,3 +2,12 @@ Rama -h3, antes de partir en tres la clase de prueba (única falla: su largo, 35
 nucleo-financiero test 161 fallos 0 · webTest 182 fallos 0 · contractTest 16 fallos 0 · testBarrido 4 fallos 1 · integrationTest 884 fallos 0
 inversiones test 36 · webTest 38 · contractTest 23 · testBarrido 2 · integrationTest 163, 0 fallos
 Después de partirla: testBarrido e integrationTest --tests '*Reclamo*' → BUILD SUCCESSFUL
+
+== Con #1006 integrado (fb8a14026): regresion completa de nucleo-financiero ==
+$ ./gradlew :servicios:nucleo-financiero:{spotlessApply,check,test,webTest,contractTest,testBarrido,integrationTest} --no-parallel
+BUILD SUCCESSFUL in 7m 37s
+test 172 fallos 0 salteadas 0
+webTest 182 fallos 0 salteadas 0
+contractTest 16 fallos 0 salteadas 0
+testBarrido 4 fallos 0 salteadas 0
+integrationTest 907 fallos 0 salteadas 0
