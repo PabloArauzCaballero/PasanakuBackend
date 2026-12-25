@@ -129,6 +129,16 @@ aportaya:
       # cuenta cerrada a toda operacion hasta que exista una senal de activacion, que hoy NO existe.
       estado-inicial-usuario: ${APERTURA_ESTADO_INICIAL_USUARIO:ACTIVA}
 
+  reversos:
+    pago-con-qr:
+      # Condicion 132: si dos personas del cargo pueden reversar a mano un pago con QR. APAGADO en todos los perfiles hasta que se
+      # decida como se confirma con quien pago.
+      habilitado: ${REVERSO_DE_PAGO_CON_QR_HABILITADO:false}
+    cuota-con-qr:
+      # Lo mismo para una cuota pagada con QR. APAGADO hasta que la persona vuelva a figurar debiendola y se decida si la plata
+      # vuelve a su saldo o a su banco.
+      habilitado: ${REVERSO_DE_CUOTA_CON_QR_HABILITADO:false}
+
   socios:
     retiros:
       # MKT Ola 2 (CU-149, D4, D15; ADR-065): el retiro del saldo del socio. APAGADO por omision: produccion queda asi

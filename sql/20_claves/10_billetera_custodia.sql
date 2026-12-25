@@ -309,6 +309,11 @@ ALTER TABLE nucleo_financiero.solicitud_reverso
   ADD CONSTRAINT fk_solicitud_reverso_autorizada_por
   FOREIGN KEY (autorizada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE nucleo_financiero.solicitud_reverso DROP CONSTRAINT IF EXISTS fk_solicitud_reverso_rechazada_por;
+ALTER TABLE nucleo_financiero.solicitud_reverso
+  ADD CONSTRAINT fk_solicitud_reverso_rechazada_por
+  FOREIGN KEY (rechazada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE nucleo_financiero.solicitud_reverso DROP CONSTRAINT IF EXISTS fk_solicitud_reverso_reverso_transaccion_id;
 ALTER TABLE nucleo_financiero.solicitud_reverso
   ADD CONSTRAINT fk_solicitud_reverso_reverso_transaccion_id

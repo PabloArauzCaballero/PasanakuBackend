@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
+import bo.aportaya.nucleofinanciero.dominio.TitularDeBilletera;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -64,6 +65,25 @@ public class ReversoRepositorio {
                 cabecera.get("origen_id", UUID.class),
                 Optional.ofNullable(cabecera.get("asiento_contable_id", UUID.class)),
                 Optional.ofNullable(cabecera.get("pago_id", UUID.class))));
+    }
+
+    /**
+     * R-BIL-46 · de quien son las billeteras que toca una transaccion: una persona, un negocio, o nadie (grupo, plataforma).
+     * Una pata cuya billetera no se puede ver sale con {@code visible = false}: quien llama no la toma por ajena.
+     */
+    public List<TitularDeBilletera> titulares(DSLContext dsl, UUID transaccionId) {
+        return dsl.fetch(
+                        """
+                        SELECT DISTINCT c.id IS NOT NULL AS visible, c.usuario_id, c.socio_comercial_id, c.grupo_id
+                          FROM nucleo_financiero.movimiento_billetera m
+                          LEFT JOIN nucleo_financiero.cuenta_billetera c ON c.id = m.cuenta_billetera_id
+                         WHERE m.transaccion_id = ?""",
+                        transaccionId)
+                .map(r -> new TitularDeBilletera(
+                        r.get("visible", Boolean.class),
+                        r.get("usuario_id", UUID.class),
+                        r.get("socio_comercial_id", UUID.class),
+                        r.get("grupo_id", UUID.class)));
     }
 
     /**

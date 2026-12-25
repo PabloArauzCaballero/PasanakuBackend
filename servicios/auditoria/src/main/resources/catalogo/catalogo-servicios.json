@@ -25,9 +25,9 @@
       "contrato": {
         "ruta": "servicios/aportes/src/main/resources/openapi/aportes.yaml",
         "titulo": "aportes",
-        "version": "3.1.0",
+        "version": "3.2.0",
         "descripcion": "Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 28
+        "rutas": 30
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -177,7 +177,7 @@
       "contrato": {
         "ruta": "servicios/entregas/src/main/resources/openapi/entregas.yaml",
         "titulo": "entregas",
-        "version": "6.0.0",
+        "version": "6.2.0",
         "descripcion": "Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
         "rutas": 22
       },
@@ -289,9 +289,9 @@
       "contrato": {
         "ruta": "servicios/grupos/src/main/resources/openapi/grupos.yaml",
         "titulo": "grupos",
-        "version": "3.5.0",
+        "version": "3.6.0",
         "descripcion": "Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 45
+        "rutas": 46
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -479,9 +479,9 @@
       "contrato": {
         "ruta": "servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml",
         "titulo": "nucleo-financiero",
-        "version": "3.29.0",
+        "version": "3.30.0",
         "descripcion": "Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 68
+        "rutas": 70
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -592,9 +592,9 @@
       "contrato": {
         "ruta": "servicios/tarifas/src/main/resources/openapi/tarifas.yaml",
         "titulo": "tarifas",
-        "version": "5.3.0",
+        "version": "5.5.0",
         "descripcion": "Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 17
+        "rutas": 19
       },
       "fuentes": {
         "contrato": "openapi info",

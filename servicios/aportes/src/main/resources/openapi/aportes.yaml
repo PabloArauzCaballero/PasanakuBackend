@@ -29,8 +29,9 @@
 #   AP-CU19-04  MISMO_SOLICITANTE     · quien aprueba no es quien solicito (R-SEG-04)
 #   AP-CU19-05  PROVEEDOR_SIN_SOPORTE · aca: motivo de reembolso que la DDL no admite.
 #                                       Ver el hueco declarado en docs/planes/informes/carril-3A.md
-#   AP-CU19-07  CUOTA_DEVUELTA_AL_CIERRE · vuelve con el reparto al terminar el grupo (R-BIL-51)
 #   AP-CU19-06  DISPUTA_DUPLICADA     · el proveedor reenvia; una disputa por pago
+#   AP-CU19-07  CUOTA_DEVUELTA_AL_CIERRE · vuelve con el reparto al terminar el grupo (R-BIL-51)
+#   AP-CU19-08  MOTIVO_INSUFICIENTE   · el rechazo no explica que paso
 #
 # CU-99 · Dar de alta un proveedor de pago y enrutar el cobro
 #   AP-CU99-01  CODIGO_DUPLICADO      · dos proveedores con el mismo codigo parten el
@@ -71,10 +72,12 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 3.1.0
+  version: 3.2.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    3.2.0 (2026-12-25) · REEMBOLSOS PENDIENTES (CU-19), aditivo: `listarReembolsosPendientes` y `rechazarReembolso`. Nada de lo existente cambia.
 
     3.1.0 (2026-12-25, compatible) · `consultarEstadoDelParticipante` suma `vencido`: lo que ya paso su fecha, tambien en gracia; y
     `pagoEnProceso`.
@@ -218,6 +221,60 @@ paths:
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
         # AP-CU19-01 PAGO_NO_REEMBOLSABLE · AP-CU19-02 MONTO_INVALIDO: monto 0.00 (B-01), moneda distinta a la del
         # pago, monto que excede lo disponible, o la misma Idempotency-Key con otro monto o persona.
+
+  /pagos/reembolsos/pendientes:
+    get:
+      operationId: listarReembolsosPendientes    # CU-19
+      summary: Reembolsos que esperan la segunda firma, del mas viejo al mas nuevo
+      description: >-
+        Cada uno con su importe, su motivo, quien lo pidio, el importe del pago, lo de sus otros reembolsos y lo que queda.
+        `impedimento` dice por que quien mira no puede aprobarlo; ausente no lo garantiza: el servidor comprueba todo otra vez.
+        Cursor (solicitada, id) ascendente. Exige REVERSO_AUTORIZAR.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay nada pendiente)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeReembolsosPendientes' }
+        '400':
+          description: AP-VAL-02 · limite fuera de rango o cursor a medias
+        '403':
+          description: Sin REVERSO_AUTORIZAR
+        '401':
+          description: Sin sesion
+
+  /pagos/reembolsos/{reembolsoId}/rechazo:
+    post:
+      operationId: rechazarReembolso    # CU-19, la otra salida
+      summary: Rechazar o retirar un reembolso pedido
+      description: >-
+        No mueve plata: queda RECHAZADO con quien, cuando y por que, y libera lo que tomaba del pago. Lo rechaza cualquiera con
+        REVERSO_AUTORIZAR; quien lo pidio puede retirarlo con BILLETERA_OPERAR y no cuenta como firma. Es final: se pide otro. Repetir
+        el pedido la misma persona responde lo mismo.
+      parameters:
+        - name: reembolsoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRechazo' }
+      responses:
+        '204':
+          description: Rechazado
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU19-03 REEMBOLSO_YA_RESUELTO (o inexistente, o ajeno sin REVERSO_AUTORIZAR) · AP-CU19-08 MOTIVO_INSUFICIENTE
+        '403':
+          description: Sin permiso
+        '401':
+          description: Sin sesion
 
   /pagos/reembolsos/{reembolsoId}/aprobacion:
     post:
@@ -1388,6 +1445,36 @@ components:
           description: >-
             3.0.0 · Viene siempre; no figura como obligatorio para no romper a los clientes ya generados. EN_PROCESO: falta el debito, no digas que esta pagada. ACREDITADO: pagada. RECHAZADO: no se cobro nada.
             Los demas son posteriores a un pago que ya valio.
+    EntradaRechazo:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 20, maxLength: 300 }
+    PaginaDeReembolsosPendientes:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/ReembolsoPendiente' } }
+        proximoDespuesDe: { type: [string, 'null'], format: date-time }
+        proximoDespuesDeId: { type: [string, 'null'], format: uuid }
+    ReembolsoPendiente:
+      type: object
+      additionalProperties: false
+      required: [reembolsoId, pagoId, motivo, solicitadoPor, solicitadoEn, monto, moneda, montoDelPago, otrosReembolsos, queda]
+      properties:
+        reembolsoId: { type: string, format: uuid }
+        pagoId: { type: string, format: uuid }
+        motivo: { type: string, enum: [DISPUTA, DUPLICADO, ERROR_MONTO, GRUPO_CANCELADO] }
+        solicitadoPor: { type: string, format: uuid }
+        solicitadoEn: { type: string, format: date-time }
+        monto: { type: string, pattern: '^\d+\.\d{2}$', description: En la moneda de `moneda`, como los demas importes }
+        moneda: { type: string, enum: [BOB, USD] }
+        montoDelPago: { type: string, pattern: '^\d+\.\d{2}$' }
+        otrosReembolsos: { type: string, pattern: '^\d+\.\d{2}$', description: Los demas reembolsos de ese pago, hechos o pedidos }
+        queda: { type: string, pattern: '^\d+\.\d{2}$', description: Lo libre del pago despues de todos, este incluido }
+        impedimento: { type: string, enum: [LA_PEDISTE], description: Por que quien mira no puede aprobarlo }
     EntradaReembolso:
       type: object
       additionalProperties: false

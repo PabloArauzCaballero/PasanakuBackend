@@ -49,6 +49,12 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
       negocio:
         'El cierre de caja diario. Como en cualquier institución financiera seria, al finalizar el día se cierran los libros contables, se asegura que cada débito tenga su crédito exacto y se congela el registro para que nadie pueda alterar el pasado.',
     },
+    '/operacion/por-autorizar': {
+      sistemas:
+        'Lo que espera la segunda firma (cuatro ojos): solicitudes de reverso (CU-14), devoluciones de comisión (CU-33) y reembolsos de cuotas (CU-19). Cada clase se lee de su servicio con `REVERSO_AUTORIZAR`; quien pidió algo, o tiene parte, no lo autoriza y el servidor lo comprueba al firmar.',
+      negocio:
+        'Devolver plata lo deciden siempre dos personas: una lo pide y otra lo autoriza. Acá está todo lo pedido, con su importe, su motivo y el asiento que se va a registrar.',
+    },
     '/operacion/retiros-pendientes': {
       sistemas:
         'Órdenes de retiro de personas y de negocios en AUTORIZADA (sin enviar) o EN_PROCESO (en el banco), de la más antigua a la más nueva (CU-11 y CU-149, `GET /contabilidad/retiros-pendientes`). Exige `AUDITORIA_LEER`. No trae nombres, cuentas ni destino, y la pantalla no escribe.',

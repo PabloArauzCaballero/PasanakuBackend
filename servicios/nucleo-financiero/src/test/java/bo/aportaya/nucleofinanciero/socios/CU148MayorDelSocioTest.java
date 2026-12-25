@@ -93,8 +93,12 @@ class CU148MayorDelSocioTest extends BaseDeMayorDelSocio {
                         retiro,
                         "ERROR_OPERATIVO",
                         "Retiro pagado a una cuenta equivocada del negocio, se devuelve el importe al socio"),
+                cu.porComprobar(retiro, ComoElServicio.operador(contextoDe(usuario()))),
                 ComoElServicio.operador(contextoDe(usuario()))));
-        transaccion.execute(t -> cu.autorizar(solicitud.solicitudId(), ComoElServicio.operador(contextoDe(usuario()))));
+        transaccion.execute(t -> cu.autorizar(
+                solicitud.solicitudId(),
+                cu.porComprobar(retiro, ComoElServicio.operador(contextoDe(usuario()))),
+                ComoElServicio.operador(contextoDe(usuario()))));
         var evReversa = eventoDeBandeja(AsentarEnElMayorLoDelSocio.REVERSA, "transaccionOriginalId", retiro);
         var contra = consumir(UUID.randomUUID(), AsentarEnElMayorLoDelSocio.REVERSA, evReversa);
         assertThat(contra.resultado()).isEqualTo(Resultado.REVERSADO);

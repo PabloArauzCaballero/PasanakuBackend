@@ -97,8 +97,14 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · CU-189 (P2 de R3): las versiones que ya mandaron el error, para no marcarlo «reaparecido» de mas. NULL en
     # las filas de antes: ahi cuenta la ultima version conocida.
     ("grupo_error_cliente", "versiones_vistas"),
-    # 2026-12-25 · CU-19: por que se cerro un reembolso sin devolver nada. NULL en las demas.
+    # 2026-12-25 · CU-19 y CU-33 (R-BIL-56, R-TAR-25): quien rechazo una devolucion pedida y por que. NULL en las demas.
     ("historial_estado_reembolso", "motivo"),
+    ("devolucion_comision", "rechazada_por"),
+    ("devolucion_comision", "motivo_rechazo"),
+    ("devolucion_comision", "rechazada_en"),
+    # 2026-12-25 · CU-14 (R-BIL-27): quien rechazo una solicitud de reverso y por que. NULL en las que no se rechazaron.
+    ("solicitud_reverso", "rechazada_por"),
+    ("solicitud_reverso", "motivo_rechazo"),
     # 2026-12-25 · CU-65: lo que debia al irse. NULL en los retiros de antes.
     ("solicitud_retiro", "deuda_al_irse"),
     # 2026-12-25 · CU-65: la clave con que se pidio, para devolver el mismo retiro al reintento. NULL en los de antes.

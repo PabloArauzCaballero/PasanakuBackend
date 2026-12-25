@@ -75,6 +75,7 @@
 #   AP-CU28-12  CUENTA_NO_ES_DEL_BENEFICIARIO · la cuenta destino no es del beneficiario de la entrega (R10-01, 2.5.0)
 #   AP-CU28-14  SOLO_OPERADOR         · emitir desde una sesion que no es de operador (403, H9 / REV-13)
 #   AP-CU28-13  TITULAR_NO_CONFIRMADO · no se puede confirmar el usuario del titular del cobro: no se paga (R10-01, 2.5.0)
+#   AP-CU28-28  BENEFICIARIO_NO_DECIDE · quien cobra la entrega no anula su orden (condicion 105, R-DES-07)
 #   AP-CU22-04  SEGREGACION_INCUMPLIDA · tambien en CU-28 desde 2.3.0: quien autorizo la entrega no emite su orden
 #
 # CU-22 (pozo completo) · Fondear el pozo con la caja confirmada (el respaldo empresarial se retiro, F2.L2.M01)
@@ -95,7 +96,7 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 6.0.0
+  version: 6.2.0
   description: >-
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -299,6 +300,8 @@ info:
     no la pide (`hayQueConfirmar: false`); pedir la revision de una RECHAZADA, si. Una app anterior recibe el 422 con un
     mensaje que le pide actualizarse. En un perfil de prueba, `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR=false` admite que falte
     mientras se actualiza la app; en produccion ese valor impide arrancar. identidad 2.9.0 se despliega antes.
+    6.2.0 (2026-12-25) · Quien cobra una entrega no anula su orden de desembolso: 422 AP-CU28-28; si no se puede confirmar quien la
+    cobra, AP-CU28-13 (condicion 105, R-DES-07). Sin campos nuevos ni quitados.
 
 servers:
   - url: /api/v1
@@ -983,7 +986,7 @@ paths:
         Acto de OPERADOR con ENTREGA_EJECUTAR, segundo factor (`evidenciaMfa`, acto ANULAR_DESEMBOLSO, atado a la
         ORDEN —2.8.0, REV-13 B6: `recurso` = `ordenId`; antes, la entrega— y al monto de la orden; opcional durante la convivencia de
         `aportaya.step-up.operadores.exigido-desde`) y cuatro ojos: no la anula quien la emitio (R-SEG-04, tambien
-        en la base). No se anula una RETENIDA con pago informado por el proveedor: la plata salio y anularla
+        en la base), ni quien cobra la entrega (422 AP-CU28-28, condicion 105). No se anula una RETENIDA con pago informado por el proveedor: la plata salio y anularla
         habilitaria un segundo pago; se resuelve por la incidencia. 2.7.0 (R10-23): si la orden LLEGO al proveedor
         (intento PENDIENTE o TIMEOUT) se le pide la cancelacion; sin su confirmacion la orden queda
         ANULACION_PENDIENTE (202) y la entrega no admite otra orden, y si la rechaza sigue RETENIDA (409
@@ -1030,6 +1033,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU28-17 quien emitio no anula · AP-CU28-18 motivo vacio o fuera de largo
           # AP-CU28-19 sin evidenciaMfa (fin de la convivencia) · AP-CU28-20 evidenciaMfa invalida o ya usada
+          # AP-CU28-28 quien cobra la entrega no anula su orden · AP-CU28-13 no se puede confirmar quien la cobra
         '403':
           description: Sin ENTREGA_EJECUTAR, o AP-CU28-14 SOLO_OPERADOR (la sesion no es de operador)
           content:

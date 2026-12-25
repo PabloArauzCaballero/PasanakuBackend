@@ -3,6 +3,8 @@ package bo.aportaya.nucleofinanciero.socios.infraestructura;
 import bo.aportaya.nucleofinanciero.socios.dominio.RepresentacionDeSocios;
 import bo.aportaya.nucleofinanciero.socios.dominio.RolDelSocio;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import java.net.http.HttpClient;
 import java.time.Duration;
@@ -27,6 +29,11 @@ import org.springframework.web.client.RestClientResponseException;
  */
 @Component
 public class RepresentacionPorHttp implements RepresentacionDeSocios {
+
+    /** El codigo con que publicidad contesta que no hay vinculo ({@code ErrorDeSocio.noEncontrado}). */
+    private static final String SIN_VINCULO = "AP-VAL-05";
+
+    private static final ObjectMapper JSON = new ObjectMapper();
 
     private final RestClient rest;
     private final CredencialDeServicio credencial;
@@ -58,12 +65,26 @@ public class RepresentacionPorHttp implements RepresentacionDeSocios {
                     .retrieve()
                     .body(Cuerpo.class);
         } catch (RestClientResponseException respondio) {
-            if (respondio.getStatusCode().value() == HttpStatus.NOT_FOUND.value()) {
+            if (respondio.getStatusCode().value() == HttpStatus.NOT_FOUND.value() && esDePublicidad(respondio)) {
                 return new NoRepresenta();
             }
             throw respondio;
         }
         return leer(cuerpo, socioId, usuarioId);
+    }
+
+    /**
+     * Un 404 cualquiera (de un proxy, de una ruta que cambio) no dice que la persona sea ajena: es «no se sabe». Quien no puede
+     * decidir por tener parte pasaria por ajeno.
+     */
+    private static boolean esDePublicidad(RestClientResponseException respondio) {
+        try {
+            return SIN_VINCULO.equals(JSON.readTree(respondio.getResponseBodyAsString())
+                    .path("codigo")
+                    .asText());
+        } catch (JsonProcessingException noEsUnaRespuestaNuestra) {
+            return false;
+        }
     }
 
     /** La respuesta tiene que hablar de ESTE socio y ESTA persona, con un rol conocido; si no, no se sabe. */
