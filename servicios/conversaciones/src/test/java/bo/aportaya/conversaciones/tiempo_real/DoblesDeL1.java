@@ -20,6 +20,8 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.jooq.DSLContext;
 import org.jooq.Record;
+import org.jooq.SQLDialect;
+import org.jooq.impl.DSL;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
@@ -37,20 +39,11 @@ final class DoblesDeL1 {
     private DoblesDeL1() {}
 
     /**
-     * L1 lee y escribe con el rol de sistema dentro de su transaccion ({@code TransaccionDelChat}). El doble hace del otro
-     * lado, asi que entra como dueno; el codigo bajo prueba de este lote (L2) entra con {@code svc_conversaciones}.
+     * El doble lee con el dueno, no con la conexion del codigo bajo prueba: asi nunca le presta permisos ni lo tapa. El acceso
+     * de verdad ({@code AccesoPorBase}) con {@code svc_conversaciones} se prueba en {@code CU153AccesoRealRepositorioTest}.
      */
-    private static final class Dueno {
-        static final DSLContext DSL_DEL_OTRO_LADO;
-        static final TransactionTemplate TX;
-
-        static {
-            var fuente = ComoElServicio.dueno();
-            DSL_DEL_OTRO_LADO = org.jooq.impl.DSL.using(
-                    new org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy(fuente),
-                    org.jooq.SQLDialect.POSTGRES);
-            TX = new TransactionTemplate(new org.springframework.jdbc.datasource.DataSourceTransactionManager(fuente));
-        }
+    private static DSLContext comoDueno() {
+        return DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
     }
 
     /** Lado de la persona: cliente de la conversacion, o miembro ADMIN/ATENCION activo del socio en la replica. */
@@ -59,7 +52,7 @@ final class DoblesDeL1 {
         final AtomicBoolean caido = new AtomicBoolean(false);
 
         Acceso() {
-            this.dsl = Dueno.DSL_DEL_OTRO_LADO;
+            this.dsl = comoDueno();
         }
 
         @Override
@@ -88,7 +81,7 @@ final class DoblesDeL1 {
         private final DSLContext dsl;
 
         Miembros() {
-            this.dsl = Dueno.DSL_DEL_OTRO_LADO;
+            this.dsl = comoDueno();
         }
 
         @Override
@@ -123,9 +116,9 @@ final class DoblesDeL1 {
         private final Outbox outbox = new Outbox("conversaciones");
         final AtomicBoolean limite = new AtomicBoolean(false);
 
-        Envio() {
-            this.dsl = Dueno.DSL_DEL_OTRO_LADO;
-            this.transaccion = Dueno.TX;
+        Envio(DSLContext dsl, TransactionTemplate transaccion) {
+            this.dsl = dsl;
+            this.transaccion = transaccion;
             this.acceso = new Acceso();
         }
 

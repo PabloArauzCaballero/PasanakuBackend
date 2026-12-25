@@ -12,23 +12,14 @@ name: Publicar landing en GitHub Pages
 # landing/README.md documenta qué hay en el sitio y qué placeholders reemplazar
 # antes de considerarlo publicable de verdad.
 
-# Solo `main`, y a mano. Escuchaba `dev` tambien —«es la rama activa»— y eso no podia
-# funcionar: el entorno `github-pages` tiene una politica de ramas que admite `main` y
-# nada mas, asi que cada push a `dev` que tocaba landing/ moria con «Branch 'dev' is not
-# allowed to deploy to github-pages». Un rojo garantizado que no medía nada.
+# Solo a mano (2026-12-25). Publicar en una URL publica es una decision de negocio y no el efecto
+# lateral de fusionar a `main`. El filtro `paths` no alcanzaba para separarlas: GitHub corre el
+# workflow SIEMPRE que un push trae mas de 1000 commits, cambie `landing/` o no
+# (docs.github.com, «Workflow syntax», limites de los filtros por ruta).
 #
-# Se arregla del lado del workflow y no abriendo la politica a `dev` a proposito: la
-# tabla «Reemplazar antes de publicar» de landing/README.md sigue llena de datos de
-# ejemplo —un nombre de persona, montos inventados, una casilla de correo que no existe
-# y una lista de espera sin confirmar—. Publicar eso en una URL publica es una decision
-# de negocio, no un paso de integracion. Cuando esté para publicar: merge a `main`, o
-# disparar a mano desde Actions con `main` seleccionada.
+# Publicar: Actions -> este workflow -> Run workflow, con `main` seleccionada. El entorno
+# `github-pages` no admite otra rama.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "landing/**"
-      - ".github/workflows/pages-landing.yml"
   workflow_dispatch: {}
 
 permissions:
