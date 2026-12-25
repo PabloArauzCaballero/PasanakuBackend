@@ -39,7 +39,7 @@ notificaciones 545 0 0 0
 Barrido de todos los módulos, `spotlessCheck` y los siete controles de la bóveda: 0. Esquema dos veces sobre la base común
 con `dev` (`01a4a6094`): diferencia 0. Contra el `dev` de hoy da 2 líneas, por un permiso (borrar una reacción del chat) que ya está en `dev` y todavía no acá.
 - Sitio: `lint` y `build` en 0, pruebas de `apps/web` en verde.
-- Artifact de capturas: ninguno. En el sitio cambió una frase de largo parecido; no se tomó captura nueva
+- Capturas del inicio del sitio miradas en 390, 820 y 1280, claro y oscuro: el texto entra y no hay desplazamiento lateral. Sin artifact: se tomaron en local.
 
 ## No cubierto
 - Con `aportes` y `notificaciones` reales y Kafka, apagado y encendido: lo prueba T2. Acá se usó un doble del evento,
