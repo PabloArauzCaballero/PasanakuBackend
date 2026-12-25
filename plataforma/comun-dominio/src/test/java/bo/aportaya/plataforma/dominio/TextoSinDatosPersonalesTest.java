@@ -1,0 +1,53 @@
+package bo.aportaya.plataforma.dominio;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+/** Datos sinteticos. */
+class TextoSinDatosPersonalesTest {
+
+    @ParameterizedTest
+    @CsvSource(
+            delimiter = '|',
+            value = {
+                "El CI 1234567 LP no coincide|El CI ••• LP no coincide",
+                "CI:1234567-1A vencido|CI:••• vencido",
+                "carnet 1.234.567|carnet •••",
+                "cuenta 1000-2345 6789 del banco|cuenta ••• del banco",
+                "llamar al +591 71234567|llamar al •••",
+                "llamar al 7123-4567|llamar al •••",
+                "escribio juana.p@correo.example.test hoy|escribio ••• hoy"
+            })
+    @DisplayName("correcto: documento, cuenta, telefono y correo quedan tapados y el resto se lee")
+    void tapa(String escrito, String esperado) {
+        assertThat(TextoSinDatosPersonales.de(escrito)).isEqualTo(esperado);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "asiento 0f6199ea-0000-4000-8000-000000000001 corregido",
+                "desde 2026-12-25 hasta 2026-12-25T10:15:30.123Z",
+                "importe 15000.00 BOB",
+                "R-UIF-14: resolucion del oficial de cumplimiento",
+                "4 cuotas de 1200"
+            })
+    @DisplayName("limite: identificadores, fechas, importes con decimales y numeros cortos se conservan")
+    void conserva(String escrito) {
+        assertThat(TextoSinDatosPersonales.de(escrito)).isEqualTo(escrito);
+    }
+
+    @Test
+    @DisplayName("invalido: nulo y vacio pasan como estan, y tapar dos veces no cambia nada")
+    void bordes() {
+        assertThat(TextoSinDatosPersonales.de(null)).isNull();
+        assertThat(TextoSinDatosPersonales.de("")).isEmpty();
+        String una = TextoSinDatosPersonales.de("CI 1234567");
+        assertThat(TextoSinDatosPersonales.de(una)).isEqualTo(una);
+    }
+}

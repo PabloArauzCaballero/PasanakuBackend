@@ -160,7 +160,7 @@
             }
           ]
         },
-        "description": "## Consulta el registro inmutable del sistema (bitacora de auditoria)\n\nRegistro de auditoria inmutable de comun.bitacora_evento paginado por cursor descendente. Permite filtrar por entidad, accion, actorUsuarioId, y rango de fechaHora. Exige AUDITORIA_LEER.\n\n| | |\n| --- | --- |\n| **Servicio** | `auditoria` |\n| **Operacion** | `consultarBitacora` |\n| **Ruta** | `GET /api/v1/auditoria/bitacora` |\n| **Permiso** | `AUDITORIA_LEER` |\n| **Respuestas** | `200`, `401`, `403` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Consulta el registro inmutable del sistema (bitacora de auditoria)\n\nRegistro de auditoria inmutable de comun.bitacora_evento paginado por cursor descendente. En `valorAnterior`, `valorNuevo` y `motivo` los documentos, cuentas, telefonos y correos llegan tapados; la fila guardada no cambia. Permite filtrar por entidad, accion, actorUsuarioId, y rango de fechaHora. Exige AUDITORIA_LEER.\n\n| | |\n| --- | --- |\n| **Servicio** | `auditoria` |\n| **Operacion** | `consultarBitacora` |\n| **Ruta** | `GET /api/v1/auditoria/bitacora` |\n| **Permiso** | `AUDITORIA_LEER` |\n| **Respuestas** | `200`, `401`, `403` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
