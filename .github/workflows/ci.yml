@@ -659,6 +659,14 @@ jobs:
       - name: goldens · la app
         run: yarn workspace @aportaya/movil test:goldens
 
+      # Las unicas que necesitan un navegador de verdad (camara y captura): `flutter test` a secas las saltea sin avisar.
+      # Van aca porque este trabajo ya corre solo cuando cambia la app y ya tiene los clientes Dart armados.
+      - name: goldens · la app en el navegador (Chrome)
+        run: |
+          CHROME_EXECUTABLE=$(command -v google-chrome) || { echo "::error::el runner no trae google-chrome"; exit 1; }
+          export CHROME_EXECUTABLE
+          yarn workspace @aportaya/movil test:navegador
+
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
