@@ -1,4 +1,4 @@
-> **AVANCE: 18 / 32 — 56,3 %.**
+> **AVANCE: 18 / 33 — 54,5 %.**
 
 # Reporte — Cribado de personas contra listas (condición 125, E18)
 
@@ -42,8 +42,8 @@ Además, sobre el trabajo anterior: una prueba de que una operación confirmada 
 |---|---|---|
 | H2.S1.M1, M5, M6 | TODO | La base que dé F1 después de #1080 y #1097 |
 | H3.S1.M5 | TODO | Nada: es lo siguiente |
-| H3.S2.M3, M5 a M9 | TODO | Nada: es lo siguiente |
-| H3.S2.M10 | TODO | Acordarlo con quien lleva la 107 y con E17 (CU-134) |
+| H3.S2.M3, M5 a M9, M11 | TODO | Nada: es lo siguiente |
+| H3.S2.M10 | TODO | Acordar con E17 la 107 y la medida de CU-134 |
 | H4 | TODO | Nada: va después de H3 |
 | Fuente de las listas | DECISION_REQUIRED | Cumplimiento, por la orquestadora |
 

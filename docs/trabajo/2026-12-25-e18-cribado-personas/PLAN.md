@@ -118,6 +118,7 @@
 | H3.S2.M7 | Inversión con el importe ya apartado | Decidido, escrito y probado | `integrationTest --tests '*SalidasFrenadas*'` → verde | TODO |
 | H3.S2.M8 | La app conoce los rechazos nuevos | AP-CU11-22 y AP-CU13-20 son definitivos y no piden reintentar | pruebas de `apps/movil` → verde | TODO |
 | H3.S2.M9 | Candados en un solo orden | Dos corridas a la vez no se traban | `integrationTest --tests '*CribadoDePersonas*'` → verde | TODO |
+| H3.S2.M11 | Un caso propio no deja hueco | Los conteos y la numeración que ve esa persona no delatan que falta uno; el caso queda asignado a otra y visible para el Oficial, y si es el Oficial, para su reemplazo o Dirección | prueba del listado con y sin caso propio → verde | TODO |
 | H3.S2.M10 | Causa común | La 107 y la medida de CU-134 usan el mismo rechazo; ni el perfil ni los tiempos los distinguen | prueba de R4 sobre las tres causas | TODO |
 
 ## H4 — Lo que ve Cumplimiento
