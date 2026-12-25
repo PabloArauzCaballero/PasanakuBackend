@@ -1,46 +1,14 @@
-import { HttpTestingController } from '@angular/common/http/testing'
-import type { Type } from '@angular/core'
-import { TestBed, type ComponentFixture } from '@angular/core/testing'
+import type { HttpTestingController } from '@angular/common/http/testing'
 import { axe } from 'vitest-axe'
 import { describe, expect, it } from 'vitest'
-import type { OrdenDeCompra } from '../dominio/cu102-compras'
 import { configurarListado, esperar, GW, montarListado, textoDe } from '../listado/listado.apoyo'
+import { abrir, COMPRAS, control, enviar, errorDe, escribir, llenarFactura, orden } from './altas.apoyo'
 import { NuevaFactura } from './nueva-factura'
 import { NuevaOrden } from './nueva-orden'
 import { NuevoProveedor } from './nuevo-proveedor'
 import { TablaDeOrdenes } from './tabla-de-ordenes'
 
 /** CU-102 y CU-103 · las tres altas de Compras contra un doble del gateway (regla 65), en los tres niveles. */
-const COMPRAS = ['CONTABILIDAD_ERP_COMPRAS', 'CONTABILIDAD_ERP_CUENTAS_POR_PAGAR']
-const orden = (p: Partial<OrdenDeCompra> = {}): OrdenDeCompra => ({
-  ordenCompraId: 'o-1', numero: 'OC-1', terceroComercialId: 't-1', terceroRazonSocial: 'Imprenta Sur', centroCostoId: 'c-1', estado: 'APROBADA',
-  monto: { monto: '300.00', moneda: 'BOB' }, creadaEn: '2026-12-20T14:00:00Z', porFacturar: { monto: '180.00', moneda: 'BOB' }, creadaPorLaSesion: false, ...p,
-})
-
-async function abrir<T>(componente: Type<T>, entradas: Record<string, unknown> = {}): Promise<{ http: HttpTestingController; f: ComponentFixture<T> }> {
-  const http = configurarListado(COMPRAS)
-  const f = TestBed.createComponent(componente)
-  for (const [k, v] of Object.entries(entradas)) f.componentRef.setInput(k, v)
-  document.body.append(f.nativeElement)
-  await esperar(f)
-  return { http, f }
-}
-const control = (f: ComponentFixture<unknown>, etiqueta: string) => {
-  const l = Array.from((f.nativeElement as HTMLElement).querySelectorAll('label')).find((x) => x.textContent?.trim() === etiqueta)!
-  return document.getElementById(l.htmlFor) as HTMLInputElement
-}
-const escribir = (f: ComponentFixture<unknown>, etiqueta: string, valor: string) => {
-  const c = control(f, etiqueta)
-  c.value = valor
-  c.dispatchEvent(new Event(c.tagName === 'SELECT' ? 'change' : 'input'))
-}
-async function enviar(f: ComponentFixture<unknown>, texto: string): Promise<void> {
-  await esperar(f)
-  Array.from((f.nativeElement as HTMLElement).querySelectorAll('button')).find((b) => b.textContent?.trim() === texto)!.click()
-  await esperar(f)
-}
-const errorDe = (f: ComponentFixture<unknown>, etiqueta: string) => document.getElementById(control(f, etiqueta).getAttribute('aria-describedby') ?? '')?.textContent?.trim()
-
 describe('NuevoProveedor', () => {
   it('inválido · vacío no se envía: cada error está vinculado a su campo', async () => {
     const { http, f } = await abrir(NuevoProveedor)
@@ -139,16 +107,9 @@ describe('NuevaOrden', () => {
 })
 
 describe('NuevaFactura', () => {
-  const llenar = (f: ComponentFixture<unknown>, monto: string, vence = '2027-01-20') => {
-    escribir(f, 'Número de la factura', 'F-7')
-    escribir(f, 'Fecha de emisión', '2026-12-20')
-    escribir(f, 'Fecha de vencimiento', vence)
-    escribir(f, 'Monto de la factura', monto)
-  }
-
   it('límite · lo justo que queda pasa, un centavo más no', async () => {
     const { http, f } = await abrir(NuevaFactura, { orden: orden() })
-    llenar(f, '180,01')
+    llenarFactura(f, '180,01')
     await enviar(f, 'Cargar la factura')
     http.expectNone(`${GW}/erp/facturas-de-proveedor`)
     expect(errorDe(f, 'Monto de la factura')).toContain('Supera lo que queda')
@@ -161,7 +122,7 @@ describe('NuevaFactura', () => {
 
   it('inválido · no vence antes de emitirse; repetida, lo dice en el número', async () => {
     const { http, f } = await abrir(NuevaFactura, { orden: orden() })
-    llenar(f, '10,00', '2026-12-19')
+    llenarFactura(f, '10,00', '2026-12-19')
     await enviar(f, 'Cargar la factura')
     expect(errorDe(f, 'Fecha de vencimiento')).toContain('antes de la emisión')
     escribir(f, 'Fecha de vencimiento', '2026-12-20')

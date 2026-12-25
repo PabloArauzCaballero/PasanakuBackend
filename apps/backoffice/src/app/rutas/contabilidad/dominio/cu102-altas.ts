@@ -18,8 +18,8 @@ export type Proveedor = { terceroId: string; razonSocial: string; documentoFinal
 export type AltaDeProveedor = { razonSocial: string; numeroDocumento: string; email?: string }
 /** `yaExistia`: ese documento ya era de `razonSocial`, y no se creó otro. */
 export type SalidaDeAlta = { terceroComercialId: string; razonSocial?: string; yaExistia?: boolean }
-export type NuevaOrden = { terceroComercialId: string; numero: string; descripcion: string; monto: string }
-export type NuevaFactura = { terceroComercialId: string; ordenCompraId: string; centroCostoId?: string; numeroFactura: string; fechaEmision: string; fechaVencimiento: string; monto: string }
+export type NuevaOrden = { terceroComercialId: string; centroCostoId?: string; numero: string; descripcion: string; monto: string }
+export type NuevaFactura = { terceroComercialId: string; ordenCompraId: string; centroCostoId?: string; cuentaGastoId?: string; numeroFactura: string; fechaEmision: string; fechaVencimiento: string; monto: string }
 
 /** «Imprenta Sur · documento …123»: distingue dos nombres iguales sin mostrar el documento. */
 export const nombreDeProveedor = (p: Pick<Proveedor, 'razonSocial' | 'documentoFinal'>): string => (p.documentoFinal ? `${p.razonSocial} · documento …${p.documentoFinal}` : p.razonSocial)

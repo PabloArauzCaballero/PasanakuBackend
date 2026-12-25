@@ -21,6 +21,7 @@ async function abrir(page: Page, proveedores: { status: number; json: unknown } 
   page.on('pageerror', (e) => errores.push(e.message))
   await page.route('**/erp/ordenes-de-compra?**', (r) => r.fulfill({ json: { items: ORDENES } }))
   await page.route('**/erp/proveedores?**', (r) => (proveedores === 'pendiente' ? undefined : r.fulfill(proveedores)))
+  await page.route('**/erp/opciones-de-gasto', (r) => r.fulfill({ json: { centros: [{ id: id(7), codigo: 'CC-COMERCIAL', nombre: 'Comercial y publicidad' }], cuentas: [{ id: id(8), codigo: '5.3.02', nombre: 'Gastos generales y servicios de terceros' }], cuentasDisponibles: true } }))
   await iniciarSesionDePrueba(page, ['CONTABILIDAD_ERP_COMPRAS', 'CONTABILIDAD_ERP_CUENTAS_POR_PAGAR'])
   await navegarSinRecargar(page, '/contabilidad/compras')
   return errores
@@ -48,6 +49,8 @@ for (const v of VIEWPORTS) {
 
       await page.getByRole('button', { name: 'Cargar una factura de la orden OC-0001' }).click()
       await page.getByLabel('Monto de la factura').fill('240,51')
+      await page.getByLabel('Centro de costo (opcional)').selectOption(id(7))
+      await page.getByLabel('Cuenta de gasto (opcional)').selectOption(id(8))
       await page.getByRole('button', { name: 'Cargar la factura' }).click()
       await expect(page.getByText('Supera lo que queda por facturar')).toBeVisible()
       await foto('nueva-factura')

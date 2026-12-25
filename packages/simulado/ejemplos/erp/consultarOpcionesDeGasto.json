@@ -1,0 +1,65 @@
+{
+  "servicio": "erp",
+  "operacion": "consultarOpcionesDeGasto",
+  "metodo": "get",
+  "ruta": "/erp/opciones-de-gasto",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "centros": [
+          {
+            "id": "61c1b6be-5223-4904-83e2-ffbab3e4ffc2",
+            "codigo": "codigo",
+            "nombre": "nombre"
+          }
+        ],
+        "cuentas": [
+          {
+            "id": "e32a7f89-f2eb-4f3b-81c1-a0b2d6165ec4",
+            "codigo": "codigo",
+            "nombre": "nombre"
+          }
+        ],
+        "cuentasDisponibles": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "centros": [],
+        "cuentas": [],
+        "cuentasDisponibles": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "centros": [
+          {
+            "id": "61c1b6be-5223-4904-83e2-ffbab3e4ffc2",
+            "codigo": "codigo",
+            "nombre": "nombre"
+          }
+        ],
+        "cuentas": [
+          {
+            "id": "e32a7f89-f2eb-4f3b-81c1-a0b2d6165ec4",
+            "codigo": "codigo",
+            "nombre": "nombre"
+          }
+        ],
+        "cuentasDisponibles": true
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU100-01",
+        "mensaje": "Periodo ya cerrado",
+        "detalle": {},
+        "trazaId": "traza-consultarOpcionesDeGasto-rechazo"
+      }
+    }
+  }
+}

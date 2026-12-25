@@ -33,6 +33,10 @@ normas: [Ley 393 (libros y conservación), Código de Comercio, SIN]
 
 1. Se registra la [[factura_proveedor]] con `numero_factura`, `monto`, `moneda`,
    `fecha_vencimiento` y estado `REGISTRADA`.
+   El centro de costo y la cuenta de gasto son opcionales y se eligen de una lista
+   (`consultarOpcionesDeGasto`): los centros son del ERP y las cuentas las da el libro
+   (`listarCuentasDeGasto`). Si la orden ya trae centro, vale ese. Sin cuenta elegida, el
+   libro usa la cuenta general de gastos; si el libro no contesta, la factura se carga igual.
 2. **Otra persona** la aprueba (`aprobarFacturaDeProveedor`): queda una fila en
    [[aprobacion_factura_proveedor]]. No puede ser quien la cargó, quien pidió su orden
    ni quien dio de alta al proveedor (`R-CTB-15`). El aprobador es el sujeto autenticado

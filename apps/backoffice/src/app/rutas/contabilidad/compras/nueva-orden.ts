@@ -6,6 +6,7 @@ import { Dialogo } from '@aportaya/ui/dialogo/dialogo'
 import { ErrorDeEnvio } from '@aportaya/ui/error-de-envio/error-de-envio'
 import { crearNuevaOrden, vacios } from '../dominio/cu102-altas'
 import { textosContabilidad } from '../textos'
+import { ElegirGasto } from './elegir-gasto'
 import { ElegirProveedor } from './elegir-proveedor'
 import { crearFormulario } from './formulario'
 
@@ -13,7 +14,7 @@ import { crearFormulario } from './formulario'
 @Component({
   selector: 'ap-nueva-orden',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AreaDeTexto, Campo, CampoMonto, Dialogo, ElegirProveedor, ErrorDeEnvio],
+  imports: [AreaDeTexto, Campo, CampoMonto, Dialogo, ElegirGasto, ElegirProveedor, ErrorDeEnvio],
   template: `
     <ap-dialogo titulo="Nueva orden de compra" textoDeConfirmar="Crear la orden" [cargando]="f.enviando()" [abierto]="true" [hayCambiosSinGuardar]="sucio()" (abiertoChange)="cerrar($event)" (confirmar)="enviar()" (cancelar)="cerrar(false)">
       <p>{{ t.explicacionOrden }}</p>
@@ -23,6 +24,7 @@ import { crearFormulario } from './formulario'
         <ap-campo etiqueta="Número de la orden" [valor]="numero()" (valorChange)="numero.set($event); f.corregido('numero')" [error]="f.errores()['numero']" />
         <ap-area-de-texto etiqueta="Qué se compra" [(valor)]="descripcion" [error]="f.errores()['descripcion']" [maximo]="300" />
         <ap-campo-monto etiqueta="Monto total" [valor]="monto()" (valorChange)="monto.set($event); f.corregido('monto')" [error]="f.errores()['monto']" />
+        <ap-elegir-gasto [(centro)]="centro" />
       </div>
     </ap-dialogo>
   `,
@@ -37,8 +39,9 @@ export class NuevaOrden {
   protected readonly numero = signal('')
   protected readonly descripcion = signal('')
   protected readonly monto = signal('')
+  protected readonly centro = signal('')
   private readonly montoDelContrato = computed(() => aCadenaDelContrato(this.monto()))
-  protected readonly sucio = computed(() => [this.proveedor(), this.numero(), this.descripcion(), this.monto()].some((v) => v.trim() !== ''))
+  protected readonly sucio = computed(() => [this.proveedor(), this.numero(), this.descripcion(), this.monto(), this.centro()].some((v) => v.trim() !== ''))
   private readonly crear = crearNuevaOrden()
   protected readonly f = crearFormulario(() => ({
     ...vacios(
@@ -56,7 +59,7 @@ export class NuevaOrden {
   protected enviar(): void {
     const numero = this.numero().trim()
     this.f.enviar(
-      () => this.crear({ terceroComercialId: this.proveedor(), numero, descripcion: this.descripcion().trim(), monto: this.montoDelContrato()! }),
+      () => this.crear({ terceroComercialId: this.proveedor(), ...(this.centro() ? { centroCostoId: this.centro() } : {}), numero, descripcion: this.descripcion().trim(), monto: this.montoDelContrato()! }),
       () => this.creada.emit(numero),
     )
   }

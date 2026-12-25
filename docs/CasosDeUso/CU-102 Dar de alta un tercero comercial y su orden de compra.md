@@ -39,7 +39,7 @@ normas: [Código de Comercio, control interno]
 
 | # | Situación | Resultado |
 | :-: | --- | --- |
-| 1a | El `numero_documento` ya existe | Se reutiliza el tercero existente, no se duplica |
+| 1a | El `numero_documento` ya existe | Se reutiliza el tercero existente, no se duplica. La consulta de un proveedor que ya estaba queda en la bitácora |
 | 3a | Se intenta aprobar una orden ya `CANCELADA` | Se rechaza |
 | — | El tercero se bloquea (`tercero_comercial.estado = 'BLOQUEADO'`) | Ninguna orden de compra nueva puede crearse contra él; las abiertas se resuelven caso por caso |
 | — | El proveedor, la orden o la factura es de antes y no dice quién lo cargó | Queda en «Por reconfirmar»: no se aprueba ni se paga hasta que otra persona lo revise y responda por él ([[reconfirmacion_de_autor]], `R-CTB-15`). Quien reconfirma ya no lo aprueba ni lo paga |

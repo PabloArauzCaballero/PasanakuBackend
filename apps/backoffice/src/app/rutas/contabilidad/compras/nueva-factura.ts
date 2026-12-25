@@ -7,13 +7,14 @@ import { Monto } from '@aportaya/ui/monto/monto'
 import { crearNuevaFactura, vacios } from '../dominio/cu102-altas'
 import { montoSupera, type OrdenDeCompra } from '../dominio/cu102-compras'
 import { textosContabilidad } from '../textos'
+import { ElegirGasto } from './elegir-gasto'
 import { crearFormulario } from './formulario'
 
 /** CU-103 · Cargar la factura de una orden aprobada. Muestra cuánto queda por facturar; el servidor lo vuelve a comprobar. */
 @Component({
   selector: 'ap-nueva-factura',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Campo, CampoMonto, Dialogo, ErrorDeEnvio, Monto],
+  imports: [Campo, CampoMonto, Dialogo, ElegirGasto, ErrorDeEnvio, Monto],
   template: `
     <ap-dialogo [titulo]="'Cargar factura · orden ' + orden().numero" textoDeConfirmar="Cargar la factura" [cargando]="f.enviando()" [abierto]="true" [hayCambiosSinGuardar]="sucio()" (abiertoChange)="cerrar($event)" (confirmar)="enviar()" (cancelar)="cerrar(false)">
       <p>{{ t.explicacionFactura(orden().terceroRazonSocial) }}</p>
@@ -26,6 +27,7 @@ import { crearFormulario } from './formulario'
         <ap-campo etiqueta="Fecha de emisión" tipo="date" [valor]="emision()" (valorChange)="emision.set($event); f.corregido('emision')" [error]="f.errores()['emision']" />
         <ap-campo etiqueta="Fecha de vencimiento" tipo="date" [(valor)]="vencimiento" [error]="f.errores()['vencimiento']" />
         <ap-campo-monto etiqueta="Monto de la factura" [valor]="monto()" (valorChange)="monto.set($event); f.corregido('monto')" [error]="f.errores()['monto']" />
+        <ap-elegir-gasto [conCuenta]="true" [centroDeLaOrden]="orden().centroCostoNombre" [(centro)]="centro" [(cuenta)]="cuenta" />
       </div>
     </ap-dialogo>
   `,
@@ -44,8 +46,10 @@ export class NuevaFactura {
   protected readonly emision = signal('')
   protected readonly vencimiento = signal('')
   protected readonly monto = signal('')
+  protected readonly centro = signal('')
+  protected readonly cuenta = signal('')
   private readonly montoDelContrato = computed(() => aCadenaDelContrato(this.monto()))
-  protected readonly sucio = computed(() => [this.numero(), this.emision(), this.vencimiento(), this.monto()].some((v) => v.trim() !== ''))
+  protected readonly sucio = computed(() => [this.numero(), this.emision(), this.vencimiento(), this.monto(), this.centro(), this.cuenta()].some((v) => v.trim() !== ''))
   private readonly cargar = crearNuevaFactura()
   protected readonly f = crearFormulario(() => {
     const monto = this.montoDelContrato()
@@ -66,10 +70,12 @@ export class NuevaFactura {
   }
 
   protected enviar(): void {
-    const { terceroComercialId, ordenCompraId, centroCostoId } = this.orden()
+    const { terceroComercialId, ordenCompraId } = this.orden()
+    const centroCostoId = this.orden().centroCostoId || this.centro()
+    const cuentaGastoId = this.cuenta()
     const numeroFactura = this.numero().trim()
     this.f.enviar(
-      () => this.cargar({ terceroComercialId, ordenCompraId, ...(centroCostoId ? { centroCostoId } : {}), numeroFactura, fechaEmision: this.emision(), fechaVencimiento: this.vencimiento(), monto: this.montoDelContrato()! }),
+      () => this.cargar({ terceroComercialId, ordenCompraId, ...(centroCostoId ? { centroCostoId } : {}), ...(cuentaGastoId ? { cuentaGastoId } : {}), numeroFactura, fechaEmision: this.emision(), fechaVencimiento: this.vencimiento(), monto: this.montoDelContrato()! }),
       () => this.cargada.emit(numeroFactura),
     )
   }
