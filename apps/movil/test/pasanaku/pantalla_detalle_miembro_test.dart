@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_detalle_miembro.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -194,7 +195,7 @@ void main() {
       await asentar(tester);
       expect(find.text('Perfil del integrante'), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.tap(find.byIcon(IconosDeMarca.volver));
       await asentar(tester);
       expect(find.text('Perfil del integrante'), findsNothing);
       expect(find.text('El grupo'), findsOneWidget);

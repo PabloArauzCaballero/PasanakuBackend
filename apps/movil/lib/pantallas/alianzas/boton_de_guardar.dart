@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/moviles/mostrar_snackbar.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
@@ -8,8 +9,8 @@ import 'dominio/oferta.dart';
 import 'textos_de_la_tienda.dart';
 
 /// Guardar y guardada: contorno y relleno, no solo un cambio de color.
-const iconoDeGuardar = Icons.bookmark_border;
-const _iconoDeGuardada = Icons.bookmark;
+const iconoDeGuardar = IconosDeMarca.guardar;
+const _iconoDeGuardada = IconosDeMarca.guardado;
 
 /// Guardar una oferta para verla después. Responde al toque y, si el servidor no lo tomó, vuelve
 /// atrás y lo dice. No aparece si el servidor no informa si está guardada.

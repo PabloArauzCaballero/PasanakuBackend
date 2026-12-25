@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'iconos_de_marca.dart';
+
 import '../atomos/campo.dart';
 
 /// Búsqueda: ícono, borrar y envío con el teclado.
@@ -31,7 +33,7 @@ class CampoBusqueda extends StatelessWidget {
       etiqueta: etiqueta,
       etiquetaSemantica: etiqueta,
       controlador: controlador,
-      icono: Icons.search,
+      icono: IconosDeMarca.buscar,
       tipoDeTeclado: teclado,
       autocorreccion: !sinAutocorreccion,
       capitalizacion: capitalizacion,
@@ -43,7 +45,7 @@ class CampoBusqueda extends StatelessWidget {
             ? const SizedBox.shrink()
             : IconButton(
                 tooltip: 'Borrar búsqueda',
-                icon: const Icon(Icons.close),
+                icon: const Icon(IconosDeMarca.cerrar),
                 onPressed: controlador.clear,
               ),
       ),

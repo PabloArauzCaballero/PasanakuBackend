@@ -135,7 +135,7 @@ class _BotonDeReintentoState extends State<_BotonDeReintento>
     ),
     icon: RotationTransition(
       turns: Tween<double>(begin: 0, end: 1).animate(_control),
-      child: const Icon(Icons.refresh_rounded),
+      child: const Icon(IconosDeMarca.reintentar),
     ),
     label: const Text('Volver a intentar'),
   );

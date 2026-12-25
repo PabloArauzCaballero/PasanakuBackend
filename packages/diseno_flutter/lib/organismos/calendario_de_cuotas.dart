@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/iconos_de_marca.dart';
+
 import '../atomos/monto.dart';
 import '../tokens/tokens.dart';
 import 'celda_de_cuota.dart';
@@ -99,7 +101,7 @@ class CalendarioDeCuotas extends StatelessWidget {
             IconButton(
               tooltip: 'Mes anterior',
               onPressed: () => onMes(DateTime(mes.year, mes.month - 1)),
-              icon: const Icon(Icons.chevron_left),
+              icon: const Icon(IconosDeMarca.anterior),
             ),
             Expanded(
               child: Text(
@@ -114,7 +116,7 @@ class CalendarioDeCuotas extends StatelessWidget {
             IconButton(
               tooltip: 'Mes siguiente',
               onPressed: () => onMes(DateTime(mes.year, mes.month + 1)),
-              icon: const Icon(Icons.chevron_right),
+              icon: const Icon(IconosDeMarca.seguir),
             ),
             TextButton(
               onPressed: () => onMes(DateTime(hoy.year, hoy.month)),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/iconos_de_marca.dart';
+
 import '../atomos/punto.dart';
 import '../atomos/hundido_al_tocar.dart';
 import '../atomos/tono.dart';
@@ -46,7 +48,7 @@ class ItemDeNotificacion extends StatelessWidget {
                   radius: Espacio.s5,
                   backgroundColor: fondo,
                   child: Icon(
-                    Icons.notifications_outlined,
+                    IconosDeMarca.avisos,
                     color: frente,
                     size: Espacio.s5,
                   ),

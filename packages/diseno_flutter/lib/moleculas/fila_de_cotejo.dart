@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/iconos_de_marca.dart';
+
 import '../tokens/tokens.dart';
 
 /// Declarado contra leído, campo por campo, con la diferencia marcada y editable.
@@ -54,10 +56,10 @@ class FilaDeCotejo extends StatelessWidget {
           children: [
             Icon(
               estaPendiente
-                  ? Icons.radio_button_unchecked
+                  ? IconosDeMarca.circulo
                   : estaCotejada
-                  ? Icons.check_circle_outline
-                  : Icons.difference_outlined,
+                  ? IconosDeMarca.listo
+                  : IconosDeMarca.diferencia,
               color: colorDeEstado,
             ),
             const SizedBox(width: Espacio.s3),

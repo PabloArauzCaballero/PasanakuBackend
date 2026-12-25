@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/iconos_de_marca.dart';
+
 import '../atomos/hundido_al_tocar.dart';
 import '../tokens/tokens.dart';
 
@@ -106,7 +108,7 @@ class _OpcionSeleccionableState extends State<OpcionSeleccionable> {
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
-                          Icons.check,
+                          IconosDeMarca.tilde,
                           size: 14,
                           color: t.sobreVerdeSolido,
                         ),

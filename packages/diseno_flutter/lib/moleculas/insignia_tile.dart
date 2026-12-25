@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/iconos_de_marca.dart';
 import '../atomos/chip_estado.dart';
 import '../atomos/hundido_al_tocar.dart';
 import '../atomos/progreso.dart';

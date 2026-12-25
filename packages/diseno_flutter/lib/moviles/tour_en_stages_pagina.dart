@@ -103,7 +103,7 @@ class _PaginaDeEtapa extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Icon(
-                        Icons.check_circle_rounded,
+                        IconosDeMarca.listo,
                         size: 16,
                         color: etapa.colorAcento,
                       ),

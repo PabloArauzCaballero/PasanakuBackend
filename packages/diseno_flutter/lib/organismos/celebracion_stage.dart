@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
+import '../atomos/iconos_de_marca.dart';
 import '../atomos/boton.dart';
 import '../atomos/boton_variante.dart';
 import '../atomos/movimiento.dart';

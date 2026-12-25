@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'iconos_de_marca.dart';
+
 import 'hundido_al_tocar.dart';
 import 'movimiento.dart';
 import '../tokens/tokens.dart';
@@ -80,7 +82,11 @@ class ChipElegible extends StatelessWidget {
                   IconButton(
                     onPressed: onCerrar,
                     tooltip: 'Quitar $texto',
-                    icon: Icon(Icons.close, size: Espacio.s4, color: frente),
+                    icon: Icon(
+                      IconosDeMarca.cerrar,
+                      size: Espacio.s4,
+                      color: frente,
+                    ),
                     constraints: const BoxConstraints.tightFor(
                       width: Espacio.s6,
                       height: Espacio.s6,

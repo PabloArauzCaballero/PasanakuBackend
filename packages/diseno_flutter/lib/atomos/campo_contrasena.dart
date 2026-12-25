@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'iconos_de_marca.dart';
+
 import '../atomos/campo.dart';
 import '../tokens/tokens.dart';
 
@@ -63,7 +65,11 @@ class _CampoContrasenaState extends State<CampoContrasena> {
             tooltip: _visible
                 ? 'Ocultar ${widget.queMuestraElOjo}'
                 : 'Mostrar ${widget.queMuestraElOjo}',
-            icon: Icon(_visible ? Icons.visibility_off : Icons.visibility),
+            icon: Icon(
+              _visible
+                  ? IconosDeMarca.ocultarSaldo
+                  : IconosDeMarca.mostrarSaldo,
+            ),
             color: t.text3,
             onPressed: () => setState(() => _visible = !_visible),
           ),

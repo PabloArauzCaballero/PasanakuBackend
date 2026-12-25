@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/iconos_de_marca.dart';
+
 import '../atomos/chip_estado.dart';
 import '../atomos/fecha.dart';
 import '../atomos/tono.dart';
@@ -57,7 +59,7 @@ class RelojDePlazo extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.schedule, color: tono.coloresDe(t).$2),
+          Icon(IconosDeMarca.reloj, color: tono.coloresDe(t).$2),
           const SizedBox(width: Espacio.s3),
           Expanded(
             child: Column(

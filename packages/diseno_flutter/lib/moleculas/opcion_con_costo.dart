@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/iconos_de_marca.dart';
+
 import '../atomos/hundido_al_tocar.dart';
 import '../atomos/tono.dart';
 import '../tokens/tokens.dart';
@@ -51,7 +53,7 @@ class OpcionConCosto extends StatelessWidget {
                 Row(
                   children: [
                     Icon(
-                      Icons.info_outline,
+                      IconosDeMarca.estadoInfo,
                       size: Espacio.s4,
                       color: tono.coloresDe(t).$2,
                     ),
@@ -65,7 +67,7 @@ class OpcionConCosto extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Icon(Icons.chevron_right, color: t.text3),
+                    Icon(IconosDeMarca.seguir, color: t.text3),
                   ],
                 ),
               ],

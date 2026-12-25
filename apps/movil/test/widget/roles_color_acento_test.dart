@@ -42,7 +42,7 @@ void main() {
       );
 
       expect(
-        tester.widget<Icon>(find.byIcon(Icons.notifications_outlined)).color,
+        tester.widget<Icon>(find.byIcon(IconosDeMarca.avisos)).color,
         tokens.text2,
       );
       expect(

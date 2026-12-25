@@ -27,11 +27,7 @@ class _CabeceraDeRiesgo extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: colorAcento.withValues(alpha: 0.15),
                 ),
-                child: Icon(
-                  Icons.shield_outlined,
-                  size: 18,
-                  color: colorAcento,
-                ),
+                child: Icon(IconosDeMarca.escudo, size: 18, color: colorAcento),
               ),
               const SizedBox(width: Espacio.s2),
               Expanded(
