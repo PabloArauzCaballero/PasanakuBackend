@@ -55,3 +55,4 @@ Esquema: desde test e74ddb1b6 y desde dev b5a47bbe8, 0 diferencias; aplica dos v
 Resuelto a mano: ReversaDePagoRepositorio (quedan los dos metodos nuevos, canalDe y conReembolsoAprobado; la eleccion del pago no cambia),
 el campo `pagos` de CU14RevertirAporte vuelve para saber quien pago, y su aviso pasa a AvisoDeAporteRevertido por el limite de 300 lineas.
 Sumado: motivo en palabras al cerrar un reembolso, y usuarioId en reembolso_atendido_por_reversa.
+Front (yarn test:front, 17 de 17 tareas): backoffice 1893, web 129, portal 156, chat 81, app y paquetes, 0 fallos. flutter analyze: sin observaciones.
