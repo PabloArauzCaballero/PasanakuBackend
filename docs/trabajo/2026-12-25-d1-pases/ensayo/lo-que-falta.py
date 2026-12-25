@@ -25,7 +25,7 @@ FILAS = '''
 225 | E11 y E2 | R2 (R7 si toca indicadores de plata) | última, si llega | Servidor de E11 en 7bf800bba. Pantalla de E2 en 0d7ca0e32, sin subir: espera el permiso del usuario. No frena (orquestadora)
 202 | V1; E2 (dinero en la app); E10 (webs) | R1, R2 y R6 | última | V1 publicada (dfc28e5fe): sacarle la carpeta de una skill. Extracto de E15 en 5999c53de. E2, local sin subir (51a91b5e6): falta Pagar la cuota, mirar 412 y 768 y regenerar imágenes de referencia. E10, local sin subir (ca1d5d9bb): faltan sus pantallas de escritorio. Ficha de tabla de E16 en 16b8adbb6: falta R6. ERP de E14, mirado: 3fba12321 va en la última unión; falta R6. El resto, en CONTROL-VISUAL.md. E4: nada pendiente. E8: nada pendiente
 228 | E1 | R1 | última | Medida: de 5,05 a 0,34 segundos con 16 grupos. Falta la regresión
-239 | E4 | R2 y R6 | última; **frena** | El arreglo y los vistos
+239 | E4 | R2 y R6 | última (4f0820f48); **frena** | Los dos vistos
 240 | E6 | R1 | última (#1188), si llega con visto | E6 rehace el arreglo. No frena: si no llega, pasa a producción (orquestadora)
 7 | E7 y T2 | R2 | ya en `dev`; depende de la 216 y la 218 | T2 la recorre sobre la 8+9. Se completa recién con la 216 desplegada. En local, 121 de 122 comprobaciones; la que falta es la 218
 70 | E17 y E4; E2 y E5 | R4 | sin definir | El servidor, casi (E17 lo completa); la app no tiene pantalla. Falta que la orquestadora defina qué se exige en TEST, y que el usuario decida si se puede pedir ayuda estando suspendido

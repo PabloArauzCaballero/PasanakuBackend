@@ -173,7 +173,7 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
   reparte al terminar el paso 7, **antes de avisar que TEST volvió**.
 - **`CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` va en `true`** (si no se carga, también vale `true`). Con la app anterior nadie puede registrar su cuenta para cobrar: por eso el paso 5 espera la app nueva, con la `-h7` de E2, antes de instalar.
 - **`REEMPLAZO_Y_DISOLUCION_HABILITADO` y `TRASPASO_DE_CUPO_HABILITADO` no se cargan.** Si faltan, quedan apagados, que es como tienen que estar. Si alguno ya está cargado en `true`, borrarlo.
-- **`CUOTA_EXIGIR_SEGUNDO_FACTOR` va en `true`, cargada a mano**: si no se carga queda en `false`. Es seguro porque el paso 5 espera la app nueva antes de instalar. El pago automático y los trabajos programados no usan ese código.
+- **`CUOTA_EXIGIR_SEGUNDO_FACTOR` va en `true`, cargada a mano**: si no se carga queda en `false`. **Freno: solo con la app de E2 (`-h4`) publicada**, y por eso el paso 5 la espera antes de instalar. En producción, además, con el arreglo de E17 para cuentas suspendidas (condición 241). El pago automático y los trabajos programados no usan ese código.
 - **Avisos de seguridad por correo: `CONTACTO_LLAVES`, `CONTACTO_LLAVE_VIGENTE=1` y `NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api`.** Se cargan recién cuando la orquestadora
   confirme que el pase trae el reparto de correos por prioridad con tope diario (condición 103). Mientras no esté, **no se cargan y el pase no empieza**. Una sola
   variable alimenta a `identidad` y a `notificaciones`: no cargar valores distintos por servicio.

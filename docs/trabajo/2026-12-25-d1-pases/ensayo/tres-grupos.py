@@ -131,7 +131,7 @@ ENVIADAS = {'38': 'E5 en d430fcbb1; revisan R5, R7 y R1',
             '218': 'E7; revisa R4',
             '202': 'V1 publicada; E2 a medias y E10 escrita, las dos sin subir',
             '228': 'E1; medida, falta la regresión',
-            '239': 'E4; revisan R2 y R6',
+            '239': 'E4 en 4f0820f48; revisan R2 y R6',
             '225': 'servidor de E11 en 7bf800bba; la pantalla de E2 (0d7ca0e32), sin subir',
             '240': '#1188, E6 lo rehace; revisa R1'}
 SIN.update({k: v for k, v in ENVIADAS.items() if k in SIN})

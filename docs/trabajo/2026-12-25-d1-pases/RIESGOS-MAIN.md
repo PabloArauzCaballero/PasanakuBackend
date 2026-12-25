@@ -216,7 +216,7 @@ Antes de desplegar, mirar `catalogo.impuesto`. Si quedaron dos versiones **disti
 
 ## 18. Confirmaciones con código
 
-`CUOTA_EXIGIR_SEGUNDO_FACTOR` y `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` van en `true`. En producción, con `false` el servicio no arranca.
+`CUOTA_EXIGIR_SEGUNDO_FACTOR` y `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` van en `true`. En producción, con `false` el servicio no arranca. Por eso el arreglo de E17 para cuentas suspendidas (condición 241) tiene que estar **antes** del despliegue a producción, no después.
 
 ## 19. Dos consultas antes de desplegar
 

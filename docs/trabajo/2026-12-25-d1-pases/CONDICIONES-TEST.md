@@ -140,7 +140,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **225** · El detalle de un grupo iniciado dice «En curso» y los indicadores lo cuentan (servidor de E11 en 7bf800bba; la pantalla de E2 (0d7ca0e32), sin subir)
 - **228** · La pantalla de saldo no hace una llamada por grupo (E1; medida, falta la regresión)
 - **238** · El cierre diario se completa cada día y hay extractos (E15; revisan R7 y R1, y E4 repite)
-- **239** · «Cambiar contraseña» funciona en la app, de punta a punta (E4; revisan R2 y R6)
+- **239** · «Cambiar contraseña» funciona en la app, de punta a punta (E4 en 4f0820f48; revisan R2 y R6)
 - **240** · No se abre un expediente por mora a quien ya pagó o tiene la cuota reprogramada (#1188, E6 lo rehace; revisa R1)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
