@@ -70,4 +70,30 @@ class CU111RechazosTest extends EscenarioDeCampana {
                         "ESP-CERO-" + UUID.randomUUID().toString().substring(0, 6)))
                 .contains("ck_espacio_pub_capacidad");
     }
+
+    @Test
+    @DisplayName(
+            "rechaza · AP-CU111-05 · una campana en una moneda distinta a la de su cuenta no se crea ni se aprueba")
+    void monedaDeOtraCuenta() {
+        var enBob = campana("500.00", "50.00", "20.00", "CPM");
+        var enUsd = new bo.aportaya.publicidad.aplicacion.CU111CrearCampana.Entrada(
+                enBob.cuentaPublicitariaId(),
+                enBob.nombre(),
+                enBob.objetivo(),
+                enBob.presupuestoTotal(),
+                "USD",
+                enBob.fechaInicio(),
+                enBob.fechaFin(),
+                enBob.conjuntos());
+        assertThatThrownBy(() -> transaccion.execute(t -> campanaCU.crear(enUsd, operaciones)))
+                .hasMessageContaining("es en BOB");
+
+        var creada = transaccion.execute(t -> campanaCU.crear(enBob, operaciones));
+        dslFixtura.execute(
+                "UPDATE publicidad.campana_publicitaria SET moneda = 'USD' WHERE id = ?",
+                creada.campanaPublicitariaId());
+        assertThatThrownBy(
+                        () -> transaccion.execute(t -> campanaCU.aprobar(creada.campanaPublicitariaId(), operaciones)))
+                .hasMessageContaining("es en BOB");
+    }
 }

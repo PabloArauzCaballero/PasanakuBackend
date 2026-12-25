@@ -54,6 +54,8 @@ public class EntregaRepositorio {
                           FROM publicidad.anuncio a
                           JOIN publicidad.conjunto_anuncios cj ON cj.id = a.conjunto_anuncios_id
                           JOIN publicidad.campana_publicitaria c ON c.id = cj.campana_publicitaria_id
+                          JOIN publicidad.cuenta_publicitaria cta
+                            ON cta.id = c.cuenta_publicitaria_id AND cta.moneda = cj.moneda
                          WHERE cj.espacio_publicitario_id = ?
                            AND cj.estado = 'ACTIVO'
                            AND c.estado = 'ACTIVA'

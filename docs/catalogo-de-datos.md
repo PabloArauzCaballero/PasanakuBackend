@@ -4120,7 +4120,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 
 **Casos de uso que la nombran.** CU-104 Cobrar una cuenta por cobrar (`listarCuentasPorCobrar`, `abrirCuentaPorCobrar`, `registrarCobro`) · CU-114 Liquidar y facturar el gasto publicitario (`consumoDelPeriodo`, `liquidarPeriodo`)
 
-**Sistema.** Vive en el esquema `erp`; la escribe y la lee solo el servicio `erp` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `tercero_comercial`. La referencian `cobro_cuenta_por_cobrar`, `publicidad.factura_publicidad`. Reglas nombradas: `ck_cxc_cobrado`.
+**Sistema.** Vive en el esquema `erp`; la escribe y la lee solo el servicio `erp` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `tercero_comercial`. La referencian `cobro_cuenta_por_cobrar`, `publicidad.factura_publicidad`. Reglas nombradas: `ck_cxc_cobrado`, `uq_cuenta_por_cobrar_factura_publicidad`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -9989,7 +9989,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 **Casos de uso que la nombran.** CU-110 Dar de alta un anunciante y su cuenta publicitaria (`consultarEstadoDeOrganizador`, `darDeAltaAnunciante`, `postularSocioComercial`, `consultarSocioComercial`, `verificarSocioComercial`) · CU-111 Crear y aprobar una campaña publicitaria (`crearCampana`, `aprobarCampana`, `rechazarCampana`)
 
-**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cuenta_publicitaria`, `identidad.usuario`. La referencian `conjunto_anuncios`. Reglas nombradas: `ck_campana_pub_consumo`, `ck_campana_pub_aprobacion`, `ck_campana_pub_vigencia`.
+**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cuenta_publicitaria`, `identidad.usuario`. La referencian `conjunto_anuncios`, `linea_factura_publicidad`. Reglas nombradas: `ck_campana_pub_consumo`, `ck_campana_pub_aprobacion`, `ck_campana_pub_vigencia`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -10043,6 +10043,8 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 **Cómo se factura, sin inventar un tercer libro**:
 
 `factura_publicidad` es la liquidación de **origen** — cuánto gastó una cuenta publicitaria en un período — y dispara dos caminos que ya existen: `factura_electronica` (M11) para el comprobante fiscal ante el SIN, y `cuenta_por_cobrar` (M13) para el seguimiento de cobro. No hay un tercer sistema de facturación paralelo: publicidad reutiliza lo que la empresa ya tiene para cobrarle a alguien que no es un participante del pasanaku.
+
+**Por qué la factura tiene líneas**: el anunciante tiene que poder ver qué campaña le cuesta qué. Cada línea guarda el `consumo` exacto (cuatro decimales) y el `monto` al centavo. El total se redondea una sola vez y se reparte entre las campañas por piso; los centavos que sobran van de a uno a las de mayor consumo (a igual consumo, por identificador). La suma de las líneas es siempre el `monto_total`.
 
 **Casos de uso que la nombran.** CU-113 Entregar un anuncio y medir su desempeño (`programarAnuncio`, `registrarConversion`, `entregarAnuncio`, `registrarClic`) · CU-114 Liquidar y facturar el gasto publicitario (`consumoDelPeriodo`, `liquidarPeriodo`)
 
@@ -10181,6 +10183,8 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 **Cómo se factura, sin inventar un tercer libro**:
 
 `factura_publicidad` es la liquidación de **origen** — cuánto gastó una cuenta publicitaria en un período — y dispara dos caminos que ya existen: `factura_electronica` (M11) para el comprobante fiscal ante el SIN, y `cuenta_por_cobrar` (M13) para el seguimiento de cobro. No hay un tercer sistema de facturación paralelo: publicidad reutiliza lo que la empresa ya tiene para cobrarle a alguien que no es un participante del pasanaku.
+
+**Por qué la factura tiene líneas**: el anunciante tiene que poder ver qué campaña le cuesta qué. Cada línea guarda el `consumo` exacto (cuatro decimales) y el `monto` al centavo. El total se redondea una sola vez y se reparte entre las campañas por piso; los centavos que sobran van de a uno a las de mayor consumo (a igual consumo, por identificador). La suma de las líneas es siempre el `monto_total`.
 
 **Casos de uso que la nombran.** CU-113 Entregar un anuncio y medir su desempeño (`programarAnuncio`, `registrarConversion`, `entregarAnuncio`, `registrarClic`)
 
@@ -10399,9 +10403,11 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 `factura_publicidad` es la liquidación de **origen** — cuánto gastó una cuenta publicitaria en un período — y dispara dos caminos que ya existen: `factura_electronica` (M11) para el comprobante fiscal ante el SIN, y `cuenta_por_cobrar` (M13) para el seguimiento de cobro. No hay un tercer sistema de facturación paralelo: publicidad reutiliza lo que la empresa ya tiene para cobrarle a alguien que no es un participante del pasanaku.
 
+**Por qué la factura tiene líneas**: el anunciante tiene que poder ver qué campaña le cuesta qué. Cada línea guarda el `consumo` exacto (cuatro decimales) y el `monto` al centavo. El total se redondea una sola vez y se reparte entre las campañas por piso; los centavos que sobran van de a uno a las de mayor consumo (a igual consumo, por identificador). La suma de las líneas es siempre el `monto_total`.
+
 **Casos de uso que la nombran.** CU-104 Cobrar una cuenta por cobrar (`listarCuentasPorCobrar`, `abrirCuentaPorCobrar`, `registrarCobro`) · CU-114 Liquidar y facturar el gasto publicitario (`consumoDelPeriodo`, `liquidarPeriodo`)
 
-**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `cuenta_publicitaria`, `erp.cuenta_por_cobrar`, `tarifas.factura_electronica`. Reglas nombradas: `uq_factura_publicidad_cuenta_periodo`.
+**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `cuenta_publicitaria`, `erp.cuenta_por_cobrar`, `tarifas.factura_electronica`. La referencian `linea_factura_publicidad`. Reglas nombradas: `uq_factura_publicidad_cuenta_periodo`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -10498,6 +10504,8 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 **Cómo se factura, sin inventar un tercer libro**:
 
 `factura_publicidad` es la liquidación de **origen** — cuánto gastó una cuenta publicitaria en un período — y dispara dos caminos que ya existen: `factura_electronica` (M11) para el comprobante fiscal ante el SIN, y `cuenta_por_cobrar` (M13) para el seguimiento de cobro. No hay un tercer sistema de facturación paralelo: publicidad reutiliza lo que la empresa ya tiene para cobrarle a alguien que no es un participante del pasanaku.
+
+**Por qué la factura tiene líneas**: el anunciante tiene que poder ver qué campaña le cuesta qué. Cada línea guarda el `consumo` exacto (cuatro decimales) y el `monto` al centavo. El total se redondea una sola vez y se reparte entre las campañas por piso; los centavos que sobran van de a uno a las de mayor consumo (a igual consumo, por identificador). La suma de las líneas es siempre el `monto_total`.
 
 **Casos de uso que la nombran.** CU-113 Entregar un anuncio y medir su desempeño (`programarAnuncio`, `registrarConversion`, `entregarAnuncio`, `registrarClic`) · CU-114 Liquidar y facturar el gasto publicitario (`consumoDelPeriodo`, `liquidarPeriodo`)
 

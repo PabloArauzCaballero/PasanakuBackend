@@ -4446,6 +4446,7 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-10 | Un movimiento contable es de la misma moneda que su cuenta, y la cuenta no cambia de moneda con movimientos | NIIF · partida doble | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-CTB-11 | Un pago a proveedor por factura y clave de idempotencia: reintentar el mismo pago no lo duplica | Control interno · idempotencia de dinero (regla 91.1.4) | [[CU-103 Registrar y pagar una factura de proveedor]] |
 | R-CTB-21 | Cada extracto emitido dice quién lo pidió, en qué moneda y formato, y guarda la huella de su código de comprobación; no se edita | ASFI Consumidor Financiero · Control interno | [[CU-15 Emitir extracto y certificado de saldo]] |
+| R-CTB-30 | Una factura de publicidad tiene una sola cuenta por cobrar, la abra el evento o una persona | Idempotencia de dinero (regla 91.1.4) | [[CU-104 Cobrar una cuenta por cobrar]] · [[CU-114 Liquidar y facturar el gasto publicitario]] |
 
 ```sql
 -- R-CTB-01 · un período por ejercicio y mes, y nada se asienta en uno cerrado
@@ -4712,6 +4713,12 @@ ALTER TABLE estado_cuenta_billetera
        AND solicitado_por IS NOT NULL AND entregado_en IS NOT NULL
        AND periodo_desde <= periodo_hasta)
   );
+-- R-CTB-30 · una factura de publicidad, una cuenta por cobrar
+-- La cuenta se puede abrir por el evento de publicidad o a mano (CU-104). Los otros orígenes
+-- quedan afuera: su dueño decide si admiten más de una cuenta.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cuenta_por_cobrar_factura_publicidad
+  ON cuenta_por_cobrar (origen_id)
+  WHERE origen_tipo = 'FACTURA_PUBLICIDAD';
 ```
 
 ---
@@ -4867,6 +4874,7 @@ CREATE INDEX IF NOT EXISTS ix_nucleo_evtdom_dinero_socios ON nucleo_financiero.e
 | R-PUB-32 | Los topes del paquete vigente (productos, sucursales, usuarios, categorías, importación y publicidad) se cumplen aunque dos personas carguen a la vez | E7 · regla 96.3.2 (precondición en la escritura) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-PUB-33 | Un permiso o una sucursal se otorga una sola vez a la vez a cada usuario del socio, quien lo quita queda registrado, y la sucursal es del mismo negocio que el usuario | R-SEG-08 · regla 96.8.3 | [[CU-145 Invitar y administrar a los usuarios del socio]] |
 | R-PUB-34 | Un beneficiario final declarado por participación lleva su porcentaje, entre 0 y 100, y los vigentes no suman más de 100 | D.S. 4904, art. 17 | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
+| R-PUB-40 | Las líneas de una factura de publicidad suman su total y van en su moneda, al cerrar la transacción que las escribe | Regla 91.2 (invariante en la base) | [[CU-114 Liquidar y facturar el gasto publicitario]] |
 
 ```sql
 -- R-PUB-01 · exactamente una referencia según el tipo de anunciante
@@ -5470,6 +5478,30 @@ BEGIN
        WHERE socio_comercial_id = NEW.socio_comercial_id AND sustituido_en IS NULL) > 100 THEN
     RAISE EXCEPTION 'R-PUB-34: los beneficiarios finales del socio % suman mas de 100', NEW.socio_comercial_id
       USING ERRCODE = 'check_violation';
+-- R-PUB-40 · las líneas de la factura suman su total, en su moneda
+-- Diferido: la factura y sus líneas se escriben en sentencias distintas de la misma transacción. Se dispara al
+-- insertar cualquiera de las dos, así una línea agregada después a una factura emitida tampoco pasa.
+CREATE OR REPLACE FUNCTION fn_pub_factura_cuadra() RETURNS trigger AS $$
+DECLARE
+  v_factura UUID;
+  v_total   NUMERIC;
+  v_moneda  TEXT;
+  v_lineas  NUMERIC;
+  v_otras   INT;
+BEGIN
+  IF TG_TABLE_NAME = 'factura_publicidad' THEN
+    v_factura := NEW.id;
+  ELSE
+    v_factura := NEW.factura_publicidad_id;
+  END IF;
+  SELECT monto_total, moneda INTO v_total, v_moneda
+    FROM publicidad.factura_publicidad WHERE id = v_factura;
+  SELECT COALESCE(SUM(monto), 0), count(*) FILTER (WHERE moneda <> v_moneda)
+    INTO v_lineas, v_otras
+    FROM publicidad.linea_factura_publicidad WHERE factura_publicidad_id = v_factura;
+  IF v_lineas IS DISTINCT FROM v_total OR v_otras > 0 THEN
+    RAISE EXCEPTION 'R-PUB-40: las lineas de la factura % suman % y su total es % (% en otra moneda)',
+                    v_factura, v_lineas, v_total, v_otras;
   END IF;
   RETURN NULL;
 END $$ LANGUAGE plpgsql;
@@ -5634,6 +5666,15 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_compra_a_aliado_entrega_con_codigo
   BEFORE UPDATE OF estado ON publicidad.compra_a_aliado
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_entrega_con_codigo();
+CREATE CONSTRAINT TRIGGER tg_factura_publicidad_cuadra
+  AFTER INSERT ON factura_publicidad
+  DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW EXECUTE FUNCTION fn_pub_factura_cuadra();
+
+CREATE CONSTRAINT TRIGGER tg_linea_factura_publicidad_cuadra
+  AFTER INSERT ON linea_factura_publicidad
+  DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW EXECUTE FUNCTION fn_pub_factura_cuadra();
 ```
 
 ---

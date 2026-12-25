@@ -31,12 +31,17 @@ normas: [SIN facturación en línea, Ley 393]
 1. El sistema suma el `costo` de todas las [[impresion_anuncio]] y
    [[clic_anuncio]] del período, agrupado por `cuenta_publicitaria_id`.
 2. Se crea [[factura_publicidad]] con `periodo` (`YYYY-MM`), `monto_total`,
-   `moneda` y estado `GENERADA`.
+   `moneda` y estado `GENERADA`, y una [[linea_factura_publicidad]] por campaña. El
+   total se redondea una vez; los centavos que sobran del reparto van de a uno a las
+   campañas de mayor consumo (a igual consumo, por identificador): la suma de las
+   líneas es el total.
 3. Se emite la [[factura_electronica]] (módulo 11) como comprobante fiscal,
    enlazada por `factura_electronica_id`; `estado = 'FACTURADA'`.
-4. **En la misma transacción** se crea la [[cuenta_por_cobrar]] (módulo 13)
-   con `origen_tipo = 'FACTURA_PUBLICIDAD'` y `origen_id` apuntando a esta
-   factura, enlazada por `cuenta_por_cobrar_id`.
+4. En la misma transacción de la factura se guarda en el outbox
+   `publicidad.factura_publicidad_generada`. `erp` lo consume y abre la
+   [[cuenta_por_cobrar]] (módulo 13) con `origen_tipo = 'FACTURA_PUBLICIDAD'` y
+   `origen_id` apuntando a esta factura. Una sola por factura, aunque el mensaje se
+   repita. El asiento del ingreso nace al cobrar, no acá.
 5. Cuando el anunciante paga, el cobro sigue el camino de
    [[CU-104 Cobrar una cuenta por cobrar]]; al cobrarse por completo,
    `factura_publicidad.estado = 'COBRADA'`.
@@ -48,6 +53,10 @@ normas: [SIN facturación en línea, Ley 393]
 | 1a | El período no tuvo ningún consumo | No se genera `factura_publicidad`: no hay obligación de facturar cero |
 | 3a | La emisión de `factura_electronica` falla ante el SIN | `factura_publicidad` queda `GENERADA` sin avanzar a `FACTURADA`; se reintenta, mismo patrón que [[CU-32 Emitir factura electrónica]] |
 | — | El anunciante alcanza `limite_gasto_mensual` a mitad de mes | La entrega se detiene (ver [[CU-113 Entregar un anuncio y medir su desempeño]]), pero la liquidación del consumo ya generado sigue este mismo flujo |
+| 4a | `erp` está caído o apagado para estas facturas | El evento espera; la factura ya existe y la cuenta se abre al volver |
+| 4b | Alguien ya abrió a mano la cuenta de esa factura | `erp` no abre otra: lo decide su base (ver CU-104) |
+| 0a | El mes no terminó (se cierra una hora después de la medianoche del último día, hora de La Paz) | `PERIODO_SIN_CERRAR`: hay una factura por mes, y lo consumido después no se cobraría nunca |
+| 1b | Hay consumo en una moneda distinta a la de la cuenta | `CONSUMO_EN_OTRA_MONEDA`: no se convierte ni se suma; se corrige antes de facturar |
 | — | Se detecta un cobro duplicado del proveedor de pago | Se trata igual que cualquier otro pago duplicado: se concilia y se revierte el excedente, no se acredita dos veces |
 
 ## Postcondiciones
@@ -67,13 +76,17 @@ export const EntradaCU114 = z.object({
 export const SalidaCU114 = z.object({
   facturaPublicidadId: z.string().uuid(),
   montoTotal: MontoSchema,
-  cuentaPorCobrarId: z.string().uuid(),
+  moneda: z.enum(['BOB', 'USD']),
 }).strict()
 
 export const ErroresCU114 = {
   SIN_CONSUMO_EN_EL_PERIODO: 'AP-CU114-01',
   PERIODO_YA_LIQUIDADO: 'AP-CU114-02',
   EMISION_FISCAL_FALLIDA: 'AP-CU114-03',
+  PERIODO_SIN_CERRAR: 'AP-CU114-04',
+  PERIODO_INVALIDO: 'AP-CU114-05',
+  CONSUMO_EN_OTRA_MONEDA: 'AP-CU114-06',
+  CUENTA_POR_COBRAR_NO_SE_MANDA: 'AP-CU114-07',
 } as const
 ```
 
@@ -82,6 +95,10 @@ export const ErroresCU114 = {
 | `SIN_CONSUMO_EN_EL_PERIODO` | No hay impresiones ni clics con costo en ese período para esa cuenta |
 | `PERIODO_YA_LIQUIDADO` | Ya existe una `factura_publicidad` para esa cuenta y ese período |
 | `EMISION_FISCAL_FALLIDA` | El SIN rechazó o no respondió la emisión de `factura_electronica` |
+| `PERIODO_SIN_CERRAR` | El mes todavía no terminó |
+| `PERIODO_INVALIDO` | El mes no existe (`2026-13`) |
+| `CONSUMO_EN_OTRA_MONEDA` | Una impresión o un clic del mes costó en otra moneda que la de la cuenta |
+| `CUENTA_POR_COBRAR_NO_SE_MANDA` | El pedido trae `cuentaPorCobrarId`: la cuenta la abre `erp` |
 
 ## Descomposición atómica
 
@@ -109,7 +126,7 @@ export const ErroresCU114 = {
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-PUB-06`
+`R-AUD-01` · `R-PUB-06` · `R-PUB-40`
 
 ## Evidencia que deja
 
@@ -118,9 +135,9 @@ export const ErroresCU114 = {
 ## Criterios de aceptación
 
 ```gherkin
-Dada una cuenta_publicitaria con impresiones y clics con costo en el mes vigente
+Dada una cuenta_publicitaria con impresiones y clics con costo en un mes ya terminado
 Cuando corre la liquidación mensual
-Entonces se crea factura_publicidad con el monto total y su cuenta_por_cobrar enlazada
+Entonces se crea factura_publicidad con el monto total y se avisa a erp para que abra su cuenta_por_cobrar
 
 Dada una cuenta_publicitaria sin ningún consumo en el mes
 Cuando corre la liquidación mensual

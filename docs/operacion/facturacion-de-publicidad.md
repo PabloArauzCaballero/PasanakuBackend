@@ -1,0 +1,55 @@
+# Runbook — Facturación de publicidad: diferencias que hay que resolver a mano
+
+> Casos CU-114 y CU-104. Las consultas devuelven identificadores y cuentas de filas; no copies importes a tickets.
+
+## 1. La cuenta por cobrar no coincide con su factura
+
+**Síntoma.** `erp` registra `diferencia: la cuenta por cobrar … no coincide en importe o moneda con la factura de
+publicidad …`, y sube `aportaya_kafka_cola_muerta_total{topico="aportaya.publicidad.factura_publicidad_generada"}`.
+
+**Qué pasó.** Alguien abrió a mano la cuenta de esa factura (CU-104) por otro importe u otra moneda. El evento no la da por
+buena: queda en `aportaya.publicidad.factura_publicidad_generada.DLT` y la deuda real **todavía no se está cobrando**.
+
+**Antes de encender el consumidor**, mirá en `erp` qué cuentas se abrieron a mano y contrastá cada una con su factura en el
+backoffice de Publicidad (son bases de dos servicios: no se cruzan con una consulta):
+
+```sql
+SELECT id AS cuenta_por_cobrar_id, origen_id AS factura_publicidad_id, moneda
+  FROM erp.cuenta_por_cobrar c
+ WHERE origen_tipo = 'FACTURA_PUBLICIDAD'
+   AND NOT EXISTS (SELECT 1 FROM erp.evento_consumido e WHERE e.id_evento = c.origen_id);
+```
+
+**Qué hacer.** Avisar a Contabilidad con los dos identificadores. No reproceses la DLT: mientras la cuenta siga igual, vuelve
+a caer. Tampoco cambies ni borres la cuenta en la base: es de solo agregar.
+
+**Pendiente de decisión (Contabilidad).** `erp` todavía no tiene un documento que anule una cuenta mal abierta. Hasta que
+exista, la diferencia queda a la vista y sin resolver. El **cliente** no se compara: el evento no lo trae.
+
+## 2. Un mes que no se puede facturar por consumo en otra moneda
+
+**Síntoma.** Liquidar responde `AP-CU114-06`. Desde este cambio no se genera consumo en otra moneda; puede quedar alguno
+anterior, y `impresion_anuncio` y `clic_anuncio` no se modifican.
+
+**Cómo saber si hay**, en `publicidad` (lo esperado es ninguna fila):
+
+```sql
+SELECT cta.id AS cuenta_publicitaria_id, to_char(x.cuando AT TIME ZONE 'America/La_Paz', 'YYYY-MM') AS mes,
+       x.moneda, count(*) AS filas
+  FROM (SELECT anuncio_id, moneda, mostrada_en AS cuando FROM publicidad.impresion_anuncio WHERE costo > 0
+        UNION ALL
+        SELECT i.anuncio_id, cl.moneda, cl.clic_en
+          FROM publicidad.clic_anuncio cl
+          JOIN publicidad.impresion_anuncio i ON i.id = cl.impresion_id
+         WHERE cl.costo > 0) x
+  JOIN publicidad.anuncio a ON a.id = x.anuncio_id
+  JOIN publicidad.conjunto_anuncios cj ON cj.id = a.conjunto_anuncios_id
+  JOIN publicidad.campana_publicitaria c ON c.id = cj.campana_publicitaria_id
+  JOIN publicidad.cuenta_publicitaria cta ON cta.id = c.cuenta_publicitaria_id
+ WHERE x.moneda <> cta.moneda
+ GROUP BY 1, 2, 3
+ ORDER BY 1, 2, 3;
+```
+
+**Qué hacer.** Si devuelve filas, ese mes no se factura: pasá la cuenta y el mes a Contabilidad, que decide si ese consumo se
+condona o se cobra por fuera. No conviertas ni edites filas.

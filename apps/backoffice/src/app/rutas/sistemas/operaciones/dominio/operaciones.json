@@ -24521,6 +24521,12 @@
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de cuentas: cursor a medias o estado desconocido",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU104-05",
+        "http": null,
+        "condicion": "CUENTA_YA_ABIERTA · una factura de publicidad tiene una sola cuenta (R-CTB-30)",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -24679,6 +24685,12 @@
         "codigo": "AP-CU104-04",
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de cuentas: cursor a medias o estado desconocido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU104-05",
+        "http": null,
+        "condicion": "CUENTA_YA_ABIERTA · una factura de publicidad tiene una sola cuenta (R-CTB-30)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -71922,6 +71934,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `comprarAAliado`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -72119,6 +72139,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `confirmarEntregaDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -72304,6 +72332,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `cancelarCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `cancelarCompra`.",
         "principal": true,
         "auditoria": false
       },
@@ -73203,6 +73239,14 @@
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": null,
@@ -73428,6 +73472,14 @@
         "tabla": "factura_publicidad",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -73825,6 +73877,14 @@
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -73960,6 +74020,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `sugerirAlSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `sugerirAlSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -74153,6 +74221,14 @@
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -74281,6 +74357,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `marcarSugerenciasLeidas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -74383,6 +74467,14 @@
         "tabla": "factura_publicidad",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -74495,6 +74587,14 @@
         "tabla": "factura_publicidad",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -74852,6 +74952,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `responderResena`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -75065,6 +75173,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `denunciarResena`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -75198,6 +75314,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `postularSocioComercial`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `postularSocioComercial`.",
         "principal": true,
         "auditoria": false
       },
@@ -75349,6 +75473,14 @@
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -75470,6 +75602,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `verificarSocioComercial`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `verificarSocioComercial`.",
         "principal": true,
         "auditoria": false
       },
@@ -75612,6 +75752,14 @@
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -75751,6 +75899,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `darDeAltaAnunciante`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `darDeAltaAnunciante`.",
         "principal": true,
         "auditoria": false
       },
@@ -75926,6 +76082,14 @@
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -76057,6 +76221,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `crearCampana`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `crearCampana`.",
         "principal": true,
         "auditoria": false
       },
@@ -76215,6 +76387,12 @@
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · estado que no existe o cursor a medias",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU111-05",
+        "http": null,
+        "condicion": "MONEDA_DISTINTA_A_LA_CUENTA · la campana va en la moneda de su cuenta: no se convierte",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -76248,6 +76426,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `aprobarCampana`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `aprobarCampana`.",
         "principal": true,
         "auditoria": false
       },
@@ -76349,6 +76535,12 @@
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · estado que no existe o cursor a medias",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU111-05",
+        "http": null,
+        "condicion": "MONEDA_DISTINTA_A_LA_CUENTA · la campana va en la moneda de su cuenta: no se convierte",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -76382,6 +76574,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `rechazarCampana`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `rechazarCampana`.",
         "principal": true,
         "auditoria": false
       },
@@ -76476,6 +76676,12 @@
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · estado que no existe o cursor a medias",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU111-05",
+        "http": null,
+        "condicion": "MONEDA_DISTINTA_A_LA_CUENTA · la campana va en la moneda de su cuenta: no se convierte",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -76509,6 +76715,14 @@
         "tabla": "factura_publicidad",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -76642,6 +76856,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `subirPiezaCreativa`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `subirPiezaCreativa`.",
         "principal": true,
         "auditoria": false
       },
@@ -76816,6 +77038,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `moderarPiezaCreativa`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `moderarPiezaCreativa`.",
         "principal": true,
         "auditoria": false
       },
@@ -77116,6 +77346,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `entregarAnuncio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -77262,6 +77500,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `registrarClic`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -77383,6 +77629,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `registrarConversion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `registrarConversion`.",
         "principal": true,
         "auditoria": false
       },
@@ -77520,6 +77774,14 @@
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -77611,6 +77873,30 @@
         "http": null,
         "condicion": "EMISION_FISCAL_FALLIDA · el SIN rechazo o no respondio el comprobante",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-04",
+        "http": null,
+        "condicion": "PERIODO_SIN_CERRAR · el mes no termino: lo que se consuma despues no se cobraria",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-05",
+        "http": null,
+        "condicion": "PERIODO_INVALIDO · el mes no existe (2026-13)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-06",
+        "http": null,
+        "condicion": "CONSUMO_EN_OTRA_MONEDA · dos monedas no se suman ni se convierten",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-07",
+        "http": null,
+        "condicion": "CUENTA_POR_COBRAR_NO_SE_MANDA · la abre erp al consumir el evento de la factura",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -77631,7 +77917,7 @@
     "modulo": "publicidad",
     "cu": "CU-114",
     "proposito": "CU-114 · Factura el gasto publicitario del mes",
-    "explicacionNegocio": "Interno (worker mensual). El comprobante fiscal y la cuenta por cobrar viven en otros esquemas: llegan como dato, ya emitidos. La factura es append-only y nace con ellos o no los tiene nunca.",
+    "explicacionNegocio": "Interno (worker mensual). Solo un mes terminado y en la moneda de la cuenta. El comprobante fiscal vive en otro esquema: llega como dato, ya emitido. La factura es append-only y nace con el o no lo tiene nunca. La cuenta por cobrar la abre erp.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `liquidarPeriodo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -77644,6 +77930,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `liquidarPeriodo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `liquidarPeriodo`.",
         "principal": true,
         "auditoria": false
       },
@@ -77678,7 +77972,7 @@
           "tipo": "['string', 'null'] (uuid)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "La cuenta por cobrar, ya abierta por modulo 13 (CU-104)."
+          "descripcion": "No se manda: la cuenta por cobrar la abre erp al consumir el evento de la factura. Con valor, 422 AP-CU114-07."
         }
       ]
     },
@@ -77718,7 +78012,7 @@
           "tipo": "['string', 'null'] (uuid)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo cuentaPorCobrarId de la operación"
+          "descripcion": "Siempre vacia. La cuenta se busca en erp por su origen (FACTURA_PUBLICIDAD, id de la factura)."
         }
       ]
     },
@@ -77763,6 +78057,30 @@
         "codigo": "AP-CU114-03",
         "http": null,
         "condicion": "EMISION_FISCAL_FALLIDA · el SIN rechazo o no respondio el comprobante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-04",
+        "http": null,
+        "condicion": "PERIODO_SIN_CERRAR · el mes no termino: lo que se consuma despues no se cobraria",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-05",
+        "http": null,
+        "condicion": "PERIODO_INVALIDO · el mes no existe (2026-13)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-06",
+        "http": null,
+        "condicion": "CONSUMO_EN_OTRA_MONEDA · dos monedas no se suman ni se convierten",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-07",
+        "http": null,
+        "condicion": "CUENTA_POR_COBRAR_NO_SE_MANDA · la abre erp al consumir el evento de la factura",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

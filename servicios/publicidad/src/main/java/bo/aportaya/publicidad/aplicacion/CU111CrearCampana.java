@@ -63,6 +63,7 @@ public class CU111CrearCampana {
                         CodigoError.de(111, 3),
                         "La cuenta publicitaria esta " + cuenta.estado() + ": no admite campanas nuevas.");
             }
+            exigirMismaMoneda(entrada.moneda(), cuenta.moneda());
 
             for (Conjunto conjunto : entrada.conjuntos()) {
                 var espacio = campanas.espacio(dsl, conjunto.espacioPublicitarioId())
@@ -137,6 +138,7 @@ public class CU111CrearCampana {
                         CodigoError.de(111, 3),
                         "La cuenta publicitaria esta " + cuenta.estado() + ": no puede tomar mas gasto.");
             }
+            exigirMismaMoneda(campana.moneda(), cuenta.moneda());
 
             // AP-CU111-01 · R-PUB-02: lo que decide es cuanto QUEDA del mes, no el limite.
             if (!LimiteDeGasto.cabe(
@@ -186,6 +188,15 @@ public class CU111CrearCampana {
                             UUID.fromString(ctx.traza().id())));
             return new Salida(campanaId, "RECHAZADA", campana.presupuestoTotal());
         });
+    }
+
+    /** AP-CU111-05 · el limite, el consumo y la factura van en la moneda de la cuenta: no se convierte ni se suma otra. */
+    private static void exigirMismaMoneda(String deLaCampana, String deLaCuenta) {
+        if (!deLaCuenta.equals(deLaCampana)) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(111, 5),
+                    "La cuenta publicitaria es en " + deLaCuenta + ": la campana no puede ser en " + deLaCampana + ".");
+        }
     }
 
     public record Conjunto(

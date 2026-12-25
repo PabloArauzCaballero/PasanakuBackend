@@ -22,6 +22,7 @@
 #   AP-CU111-02  ESPACIO_PUBLICITARIO_INACTIVO · el espacio esta apagado; no se enciende
 #   AP-CU111-03  CUENTA_PUBLICITARIA_NO_ACTIVA · la cuenta no admite gasto nuevo
 #   AP-CU111-04  FILTRO_DE_LISTADO_INVALIDO · estado que no existe o cursor a medias
+#   AP-CU111-05  MONEDA_DISTINTA_A_LA_CUENTA · la campana va en la moneda de su cuenta: no se convierte
 #
 # CU-112 · Moderar una pieza creativa
 #   AP-CU112-01  PIEZA_YA_REVISADA           · una pieza se revisa una vez
@@ -40,6 +41,10 @@
 #   AP-CU114-01  SIN_CONSUMO_EN_EL_PERIODO   · no hay obligacion de facturar cero
 #   AP-CU114-02  PERIODO_YA_LIQUIDADO        · un periodo por cuenta (R-PUB-06)
 #   AP-CU114-03  EMISION_FISCAL_FALLIDA      · el SIN rechazo o no respondio el comprobante
+#   AP-CU114-04  PERIODO_SIN_CERRAR          · el mes no termino: lo que se consuma despues no se cobraria
+#   AP-CU114-05  PERIODO_INVALIDO            · el mes no existe (2026-13)
+#   AP-CU114-06  CONSUMO_EN_OTRA_MONEDA      · dos monedas no se suman ni se convierten
+#   AP-CU114-07  CUENTA_POR_COBRAR_NO_SE_MANDA · la abre erp al consumir el evento de la factura
 #
 # CU-140 · Explorar la tienda por categorias, busqueda y filtros (1.3.0)
 #   AP-CU140-01  ORDEN_NO_ADMITIDO           · orden fuera de la lista blanca (nunca se interpola)
@@ -89,6 +94,7 @@
 #     `factura_publicidad` es append-only, tampoco se pueden completar despues: los dos
 #     identificadores ENTRAN como dato de la liquidacion. Por eso AP-CU114-03 lo
 #     devuelve quien orquesta la corrida, no esta operacion.
+#     2026-12-25: la cuenta por cobrar ya no entra: la abre erp al consumir el evento.
 #   · Por lo mismo, `factura_publicidad.estado` no avanza nunca: nace GENERADA (sin
 #     comprobante) o FACTURADA (con el), y COBRADA es inalcanzable.
 #   · CU-110 declara una unica salida con `terceroComercialId`; el alta del socio, su
@@ -1308,9 +1314,9 @@ paths:
       operationId: liquidarPeriodo
       summary: CU-114 · Factura el gasto publicitario del mes
       description: >-
-        Interno (worker mensual). El comprobante fiscal y la cuenta por cobrar viven en
-        otros esquemas: llegan como dato, ya emitidos. La factura es append-only y nace
-        con ellos o no los tiene nunca.
+        Interno (worker mensual). Solo un mes terminado y en la moneda de la cuenta. El comprobante
+        fiscal vive en otro esquema: llega como dato, ya emitido. La factura es append-only y nace
+        con el o no lo tiene nunca. La cuenta por cobrar la abre erp.
       parameters:
         - $ref: '#/components/parameters/CuentaId'
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -3266,7 +3272,9 @@ components:
         cuentaPorCobrarId:
           type: [string, 'null']
           format: uuid
-          description: La cuenta por cobrar, ya abierta por modulo 13 (CU-104).
+          description: >-
+            No se manda: la cuenta por cobrar la abre erp al consumir el evento de la factura. Con valor, 422
+            AP-CU114-07.
     SalidaLiquidacion:
       type: object
       additionalProperties: false
@@ -3276,7 +3284,10 @@ components:
         montoTotal: { $ref: '#/components/schemas/Monto' }
         moneda: { type: string, enum: [BOB, USD] }
         estado: { type: string, enum: [GENERADA, FACTURADA, COBRADA, ANULADA] }
-        cuentaPorCobrarId: { type: [string, 'null'], format: uuid }
+        cuentaPorCobrarId:
+          type: [string, 'null']
+          format: uuid
+          description: Siempre vacia. La cuenta se busca en erp por su origen (FACTURA_PUBLICIDAD, id de la factura).
     EntradaCompra:
       type: object
       additionalProperties: false

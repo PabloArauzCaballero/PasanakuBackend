@@ -1,0 +1,21 @@
+H3.S1.M9 a M12 · arreglos de la revision R5 sobre #998. Cada caso se escribio primero y se vio en rojo contra el codigo
+de 2ca6c6690 (8 fallas), y despues en verde.
+
+caso                                                            antes                       ahora
+campana en USD sobre cuenta en BOB, al crear y al aprobar       se aceptaba                 AP-CU111-05
+consumo en USD ya guardado en una cuenta en BOB                 se facturaba como BOB       AP-CU114-06, sin factura
+liquidar el mes en curso, o a las 00:00 del siguiente           facturaba                   AP-CU114-04, sin factura
+consumo entrado antes del cierre                                quedaba sin cobrar          entra en la unica factura
+pedido con cuentaPorCobrarId ajeno o inventado                  se guardaba y erp no abria  AP-CU114-07, sin factura
+mes 2026-13                                                     error interno               AP-CU114-05
+cuenta abierta a mano y por el evento, 20 veces a la vez        dos cuentas                 una (R-CTB-30)
+linea agregada a una factura emitida                            se aceptaba                 R-PUB-40
+
+== Segunda vuelta · P1: una cuenta abierta a mano por otro importe tapaba la factura ==
+Regla: si la factura ya tiene cuenta, se compara importe y moneda; si difieren, el evento se rechaza
+(cola muerta, log ERROR con identificadores) y no queda marcado como atendido. Kafka y PostgreSQL reales, svc_erp.
+$ gradlew :servicios:erp:check :servicios:erp:webTest :servicios:erp:integrationTest
+erp: integrationTest 144 · test 14 · testBarrido 2 · webTest 52 (0 fallas, 0 salteadas)   BUILD SUCCESSFUL
+Contraprueba, sin comparar el importe: 11 tests completed, 3 failed (125.49, 125.51 y otro importe en otro mensaje)
+P2: consultas y procedimiento en docs/operacion/facturacion-de-publicidad.md; corridas contra PostgreSQL.
+No cubierto: el cliente (el evento no lo trae) y anular la cuenta mal abierta (no existe el documento en erp).
