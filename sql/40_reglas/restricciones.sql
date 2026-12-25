@@ -2266,6 +2266,8 @@ DECLARE
                                       'snapshot_reputacion','registro_incumplimiento',
                                       'asignacion_rol','verificacion_kyc','reputacion_usuario','perfil_financiero',
                                       'factor_mfa','token_verificacion','aceptacion_contrato',
+                                      'orden_inversion','posicion_inversion','rescate_inversion',
+                                      'comprobante_inversion','distribucion_interes','instruccion_libro',
                                       -- E3 (F3/F4): quien compra LEE sus compras y quien representa a un negocio LEE
                                       -- su vinculo. Caian en «denegar por omision» tambien para el titular: con
                                       -- svc_publicidad nadie podia comprar y el portal no veia ningun negocio. Escribir

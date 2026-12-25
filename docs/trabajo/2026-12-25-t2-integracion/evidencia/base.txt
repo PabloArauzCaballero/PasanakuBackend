@@ -1,0 +1,12 @@
+semillas 1: salida 0
+semillas 2: salida 0
+dev: salida 0
+verificaciones: salida 0
+
+ id | estado | lineas | debe | haber 
+----+--------+--------+------+-------
+(0 rows)
+
+humo: salida 0
+161
+159 OK · 0 FALLA · 1 rechazos del motor (esperados en los casos negativos)
