@@ -198,6 +198,31 @@
 
 | H6.S1.M5 | Los adjuntos del chat también se sirven por el servicio | ídem H5.S1.M5 | webTest | HECHO |
 
+## H8 — Respuestas guardadas y encuesta al cerrar (PR aparte, rama `-h6`)
+**CA:** Dado un ticket atendido, cuando se cierra, entonces la persona puede decir cómo la atendieron y el equipo lo ve; y dado un operador que contesta lo mismo seguido, entonces parte de un texto del equipo sin que nada se envíe solo.
+**DoD:** suite de `conversaciones`, `ng test`, `flutter test`, capturas en tres anchos y dos temas, gates. **Estado:** HECHO
+**Supuestos a confirmar con Pablo:** las respuestas son de todo el equipo y las cambia cualquiera con `TICKET_ATENDER`; la encuesta es opcional y no se avisa por push; la calificación la ve todo el equipo, junto con el ticket.
+
+### H8.S1 — Servidor
+**CA:** una sola calificación por ticket; nadie pisa el cambio de otro. **DoD:** integración con PostgreSQL. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H8.S1.M1 | Tablas `encuesta_ticket` y `respuesta_guardada`, R-TKT-06 y R-TKT-07 | la base rechaza lo que el servicio no deja | `aplicar.sql` ×2 en base limpia, humo | HECHO |
+| H8.S1.M2 | `calificarMiTicket` | solo cerrado y contestado; repetir no cambia nada; ajeno 404 | `*CU160CalificarAtencionTest*` | HECHO |
+| H8.S1.M3 | `listarRespuestasGuardadas`, `guardarRespuesta`, `archivarRespuesta` | título único, versión y tope | `*CU161RespuestasGuardadasTest*` | HECHO |
+| H8.S1.M4 | Matriz negativa por HTTP | 401 y 403 en cada operación | `*RespuestasWebTest*` | HECHO |
+
+### H8.S2 — Pantallas
+**CA:** se entienden y no pierden lo escrito. **DoD:** pruebas y capturas. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H8.S2.M1 | Backoffice: pantalla de respuestas y su entrada en el menú | crear, cambiar, archivar, buscar | `ng test` | HECHO |
+| H8.S2.M2 | Backoffice: elegir una al responder, y ver la encuesta | se suma al borrador, no se envía | `ng test` | HECHO |
+| H8.S2.M3 | App: encuesta en el ticket cerrado | sin estrellas no manda; si falla, lo escrito sigue | `flutter test test/widget/soporte` | HECHO |
+| H8.S2.M4 | Capturas miradas | tres anchos, dos temas | guiones de capturas | HECHO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

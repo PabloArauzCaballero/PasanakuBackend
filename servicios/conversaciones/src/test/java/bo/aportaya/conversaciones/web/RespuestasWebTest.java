@@ -122,7 +122,11 @@ class RespuestasWebTest {
         for (var quien :
                 List.of(Sesiones.como("PARTICIPANTE", "PARTICIPANTE"), Sesiones.como("OPERADOR", "RECLAMO_ATENDER"))) {
             mvc.perform(get(RESPUESTAS).with(quien)).andExpect(status().isForbidden());
-            mvc.perform(poner(RESPUESTAS + "/" + T, BORRADOR).with(quien)).andExpect(status().isForbidden());
+            mvc.perform(put("/conversaciones/soporte/atencion/respuestas/" + T)
+                            .with(quien)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(BORRADOR))
+                    .andExpect(status().isForbidden());
             mvc.perform(delete(RESPUESTAS + "/" + T).with(quien)).andExpect(status().isForbidden());
         }
         mvc.perform(poner(ENCUESTA, "{\"puntaje\":5}").with(AtencionWebTest.operador()))

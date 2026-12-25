@@ -27,7 +27,7 @@ normas: [ADR-075, Regla 90.2.7 (rastro de lectura), Regla 96.3.1 (transiciones a
 
 1. El operador lista la bandeja, ordenada por lo que vence antes, con filtros de estado, prioridad, categoría y asignación.
 2. Toma un ticket: pasa a `EN_ATENCION` y queda a su nombre.
-3. Responde en el hilo. La primera respuesta cierra ese vencimiento.
+3. Responde en el hilo; puede partir de una respuesta guardada del equipo, que se copia al borrador y nunca se envía sola. La primera respuesta cierra ese vencimiento.
 4. Anota lo interno en las notas, que la persona no recibe.
 5. Si espera algo de la persona, se lo escribe y lo marca `ESPERANDO_PERSONA`: el plazo se pausa.
 6. Lo resuelve con un mensaje para la persona, y se cierra cuando ella confirma, cuando lo cierra soporte o al vencer el plazo de cierre automático.
@@ -42,6 +42,9 @@ normas: [ADR-075, Regla 90.2.7 (rastro de lectura), Regla 96.3.1 (transiciones a
 | 5b | Lo pone a esperar, o lo resuelve, sin haberle escrito a la persona | 422 `AP-CU160-02`, y el plazo sigue corriendo |
 | — | Cambia la prioridad | Los vencimientos se corren por la diferencia de plazos; lo pausado y la reapertura se conservan |
 | — | Reasigna a quien no está atendiendo, o a la propia persona del ticket | 422 `AP-CU161-04` |
+| 3b | Guarda una respuesta con el título de otra activa | 409 `AP-CU161-05` |
+| 3c | Guarda una respuesta que otra persona cambió o archivó | 409 `AP-CU161-06`, y queda el cambio del otro |
+| 3d | Ya se llegó al máximo de respuestas activas | 409 `AP-CU161-07` |
 | — | El ticket no existe o es del propio operador | 404 |
 | — | Sin sesión / sin `TICKET_ATENDER` | 401 / 403 |
 
@@ -52,7 +55,7 @@ normas: [ADR-075, Regla 90.2.7 (rastro de lectura), Regla 96.3.1 (transiciones a
 
 ## Contrato · `openapi/conversaciones.yaml` 0.2.0
 
-`listarBandejaDeSoporte`, `verTicketEnAtencion`, `listarMensajesEnAtencion`, `responderTicket`, `subirAdjuntoEnAtencion`, `verAdjuntoEnAtencion`, `marcarLeidoEnAtencion`, `tomarTicket`, `reasignarTicket`, `cambiarPrioridadDeTicket`, `cambiarEstadoDeTicket`, `listarNotasDeTicket`, `anotarTicket`, `listarHistorialDeTicket`, `listarOperadoresDeSoporte`, `presentarmeComoOperador`, `emitirBoletoDeAtencion`.
+`listarBandejaDeSoporte`, `verTicketEnAtencion`, `listarMensajesEnAtencion`, `responderTicket`, `subirAdjuntoEnAtencion`, `verAdjuntoEnAtencion`, `marcarLeidoEnAtencion`, `tomarTicket`, `reasignarTicket`, `cambiarPrioridadDeTicket`, `cambiarEstadoDeTicket`, `listarNotasDeTicket`, `anotarTicket`, `listarHistorialDeTicket`, `listarOperadoresDeSoporte`, `presentarmeComoOperador`, `emitirBoletoDeAtencion`, `listarRespuestasGuardadas`, `guardarRespuesta`, `archivarRespuesta`.
 
 ```ts
 export const EntradaCU161 = z.object({
@@ -65,6 +68,9 @@ export const ErroresCU161 = {
   TICKET_DE_OTRO_OPERADOR: 'AP-CU161-02',
   TRANSICION_NO_ADMITIDA: 'AP-CU161-03',
   OPERADOR_NO_DISPONIBLE: 'AP-CU161-04',
+  TITULO_REPETIDO: 'AP-CU161-05',
+  RESPUESTA_CAMBIADA: 'AP-CU161-06',
+  DEMASIADAS_RESPUESTAS: 'AP-CU161-07',
 } as const
 ```
 
@@ -74,6 +80,9 @@ export const ErroresCU161 = {
 | `TICKET_DE_OTRO_OPERADOR` | Lo atiende otra persona |
 | `TRANSICION_NO_ADMITIDA` | El estado actual no admite ese cambio |
 | `OPERADOR_NO_DISPONIBLE` | No usó la bandeja hace poco, o es la persona del ticket |
+| `TITULO_REPETIDO` | Otra respuesta guardada activa ya se llama así |
+| `RESPUESTA_CAMBIADA` | Otra persona la cambió o la archivó mientras se editaba |
+| `DEMASIADAS_RESPUESTAS` | Se llegó al máximo de respuestas guardadas activas |
 
 ## Descomposición atómica
 
@@ -93,15 +102,15 @@ export const ErroresCU161 = {
 ## Interfaz
 
 - **App:** la persona ve el estado y las respuestas; nunca las notas ni quién la atiende.
-- **Backoffice:** Soporte › Bandeja, y la ficha con el hilo, las notas, el historial y las acciones.
+- **Backoffice:** Soporte › Bandeja, y la ficha con el hilo, las notas, el historial, las acciones y la encuesta. Soporte › Respuestas guardadas, para crearlas y cambiarlas.
 
 ## Restricciones aplicables
 
-`R-TKT-02` · `R-TKT-04`
+`R-TKT-02` · `R-TKT-04` · `R-TKT-07`
 
 ## Evidencia que deja
 
-`ticket_atencion` · `nota_ticket` · `evento_ticket` · `registro_acceso_datos`
+`ticket_atencion` · `nota_ticket` · `evento_ticket` · `respuesta_guardada` · `registro_acceso_datos`
 
 ## Criterios de aceptación
 
@@ -149,6 +158,10 @@ Entonces el equipo recibe un solo aviso por ese vencimiento
 Dado un ticket atendido
 Cuando soporte escribe y cuando escribe la persona
 Entonces solo lo de soporte le avisa a la persona, sin el texto
+
+Dada una respuesta guardada por un operador
+Cuando otro la cambia y el primero guarda la versión vieja
+Entonces el primero recibe 409 AP-CU161-06 y queda el cambio del segundo
 ```
 
 ## Ver también

@@ -91,6 +91,21 @@ class CU161RespuestasGuardadasTest extends BaseDeSoporte {
     }
 
     @Test
+    @DisplayName("Rechaza R-TKT-07: la base no admite dos activas con el mismo titulo ni saltarse una version")
+    void enLaBase() {
+        UUID id = UUID.randomUUID();
+        guardadas.guardar(id, borrador("Pago demorado", 0), como(ana));
+        guardadas.guardar(UUID.randomUUID(), borrador("Otra", 0), como(ana));
+
+        assertThatThrownBy(() -> dslFixtura.execute(
+                        "UPDATE conversaciones.respuesta_guardada SET titulo = 'OTRA', version = 2 WHERE id = ?", id))
+                .hasMessageContaining("uq_respuesta_guardada_titulo_activa");
+        assertThatThrownBy(() ->
+                        dslFixtura.execute("UPDATE conversaciones.respuesta_guardada SET version = 5 WHERE id = ?", id))
+                .hasMessageContaining("R-TKT-07");
+    }
+
+    @Test
     @DisplayName("concurrencia: dos operadores crean el mismo titulo a la vez y queda uno")
     void aLaVez() throws Exception {
         var r = CU152LimiteConcurrenteTest.enParalelo(

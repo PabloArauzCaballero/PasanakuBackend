@@ -42,6 +42,8 @@ normas: [ADR-075, Regla 90.1.3 (autorización por objeto), Regla 96.3.3 (idempot
 | 4e | El adjunto ya se usó o es de otra persona | 409 `AP-CU160-06` |
 | 4f | El almacén no responde | 503 `AP-CU160-07` |
 | 4g | Ese `idCliente` ya se usó en otro ticket | 422 `AP-CU160-08` |
+| 6a | Ya calificó y manda otra cosa | 409 `AP-CU160-09`; repetir la misma devuelve la que quedó |
+| 6b | Quiere calificar un ticket abierto, o que nadie contestó | 409 `AP-CU160-10` |
 | — | El ticket es de otra persona o no existe | 404, sin contar por qué |
 | — | Sin sesión / sin rol de participante | 401 / 403 |
 
@@ -51,7 +53,7 @@ normas: [ADR-075, Regla 90.1.3 (autorización por objeto), Regla 96.3.3 (idempot
 
 ## Contrato · `openapi/conversaciones.yaml` 0.2.0
 
-`abrirTicket`, `listarMisTickets`, `verMiTicket`, `listarMensajesDeMiTicket`, `escribirEnMiTicket`, `subirAdjuntoAMiTicket`, `verAdjuntoDeMiTicket`, `marcarLeidoMiTicket`, `cerrarMiTicket`, `consultarAtencion`, `emitirBoletoDeSoporte`.
+`abrirTicket`, `listarMisTickets`, `verMiTicket`, `listarMensajesDeMiTicket`, `escribirEnMiTicket`, `subirAdjuntoAMiTicket`, `verAdjuntoDeMiTicket`, `marcarLeidoMiTicket`, `cerrarMiTicket`, `calificarMiTicket`, `consultarAtencion`, `emitirBoletoDeSoporte`.
 
 ```ts
 export const EntradaCU160 = z.object({
@@ -70,6 +72,8 @@ export const ErroresCU160 = {
   ADJUNTO_NO_DISPONIBLE: 'AP-CU160-06',
   ALMACEN_NO_DISPONIBLE: 'AP-CU160-07',
   ID_CLIENTE_YA_USADO: 'AP-CU160-08',
+  ATENCION_YA_CALIFICADA: 'AP-CU160-09',
+  ATENCION_NO_CALIFICABLE: 'AP-CU160-10',
 } as const
 ```
 
@@ -83,6 +87,8 @@ export const ErroresCU160 = {
 | `ADJUNTO_NO_DISPONIBLE` | Ya se usó o es de otra persona |
 | `ALMACEN_NO_DISPONIBLE` | El almacén de archivos no respondió |
 | `ID_CLIENTE_YA_USADO` | El identificador ya nombra otro mensaje |
+| `ATENCION_YA_CALIFICADA` | El ticket ya tiene otra calificación |
+| `ATENCION_NO_CALIFICABLE` | Sigue abierto, o nadie de soporte contestó |
 
 ## Descomposición atómica
 
@@ -101,16 +107,16 @@ export const ErroresCU160 = {
 
 ## Interfaz
 
-- **App:** Ayuda explica la diferencia entre hablar con soporte y presentar un reclamo. «Mis tickets», formulario e hilo.
+- **App:** Ayuda explica la diferencia entre hablar con soporte y presentar un reclamo. «Mis tickets», formulario e hilo. Al cerrarse, una encuesta opcional: de una a cinco estrellas y un comentario.
 - **Backoffice:** ver [[CU-161 Atender los tickets de soporte]].
 
 ## Restricciones aplicables
 
-`R-TKT-01` · `R-TKT-03`
+`R-TKT-01` · `R-TKT-03` · `R-TKT-06`
 
 ## Evidencia que deja
 
-`ticket_atencion` · `mensaje_ticket` · `adjunto_ticket` · `evento_ticket`
+`ticket_atencion` · `mensaje_ticket` · `adjunto_ticket` · `evento_ticket` · `encuesta_ticket`
 
 ## Criterios de aceptación
 
@@ -134,6 +140,14 @@ Entonces recibe 409 AP-CU160-03
 Dado un ticket abierto desde un movimiento
 Cuando su servicio dueño no confirma que es de la persona
 Entonces se abre igual y el operador lo ve sin verificar
+
+Dado un ticket atendido y cerrado
+Cuando la persona lo califica dos veces igual
+Entonces queda una sola calificación y soporte la ve en la ficha
+
+Dado un ticket abierto, o que nadie contestó
+Cuando la persona lo califica
+Entonces recibe 409 AP-CU160-10
 ```
 
 ## Ver también

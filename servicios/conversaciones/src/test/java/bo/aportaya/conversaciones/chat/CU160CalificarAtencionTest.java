@@ -66,8 +66,11 @@ class CU160CalificarAtencionTest extends BaseDeSoporte {
         assertThatThrownBy(() -> calificar.calificar(t, 5, null, como(usuario())))
                 .isInstanceOf(ErroresDelChat.NoEncontrado.class);
 
-        String alta = "INSERT INTO conversaciones.encuesta_ticket (id, ticket_atencion_id, puntaje, creada_en)"
-                + " VALUES (gen_random_uuid(), ?, ?, now())";
+        String alta =
+                """
+                INSERT INTO conversaciones.encuesta_ticket (id, ticket_atencion_id, puntaje, creada_en)
+                VALUES (gen_random_uuid(), ?, ?, now())
+                """;
         assertThatThrownBy(() -> dslFixtura.execute(alta, ticketDe(persona), 3)).hasMessageContaining("R-TKT-06");
         assertThatThrownBy(() -> dslFixtura.execute(alta, t, 6)).hasMessageContaining("ck_encuesta_ticket_escala");
     }
