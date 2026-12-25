@@ -117,6 +117,24 @@ class CUVerificacionAutomaticaTest {
     }
 
     @Test
+    @DisplayName(
+            "Limite · un veredicto dudoso con indicio de PEP va a la bandeja y Cumplimiento se entera, marcado sin confirmar")
+    void dudosoYQuizasPep() {
+        UUID usuario = persona();
+        UUID verificacion = expedienteCompleto(usuario, "2030-01-01");
+
+        assertThat(intentar(con(id -> Veredicto.dudosoYQuizasPep("REF-4")), usuario))
+                .isEqualTo(Destino.BANDEJA_POR_EXCEPCION);
+
+        assertThat(estado(verificacion)).isEqualTo("EN_REVISION");
+        assertThat(dsl.fetchValue(
+                        "SELECT string_agg(payload->>'motivo', ',') FROM kyc.evento_dominio WHERE tipo = ? AND agregado_id = ?",
+                        VerificacionAutomatica.EVENTO_A_CUMPLIMIENTO,
+                        verificacion))
+                .isEqualTo("PEP_SIN_CONFIRMAR");
+    }
+
+    @Test
     @DisplayName("Limite · un expediente incompleto no se aprueba aunque el proveedor diga claro, ni se consulta")
     void incompletoNoSeAprueba() {
         UUID usuario = persona();

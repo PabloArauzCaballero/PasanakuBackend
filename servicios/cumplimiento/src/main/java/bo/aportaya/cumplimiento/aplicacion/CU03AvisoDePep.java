@@ -10,6 +10,7 @@ import bo.aportaya.plataforma.mensajeria.Consumidos;
 import java.math.BigDecimal;
 import java.time.ZoneOffset;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,7 +24,18 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CU03AvisoDePep {
 
-    static final String REGLA = "PEP_NO_DECLARADA";
+    /** La fila de la semilla 08 que se levanta: la bandeja muestra su tipologia, asi que alli se lee si esta confirmado. */
+    public enum Motivo {
+        PEP("PEP_NO_DECLARADA"),
+        PEP_SIN_CONFIRMAR("PEP_SIN_CONFIRMAR");
+
+        private final String regla;
+
+        Motivo(String regla) {
+            this.regla = regla;
+        }
+    }
+
     static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-0000000000c3");
 
     static final String CONSUMIDOR = "cumplimiento.verificacion_requiere_cumplimiento";
@@ -50,7 +62,7 @@ public class CU03AvisoDePep {
     }
 
     @Transactional
-    public Desenlace aplicar(UUID eventoId, UUID correlationId, UUID verificacionId, UUID usuarioId) {
+    public Desenlace aplicar(UUID eventoId, UUID correlationId, UUID verificacionId, UUID usuarioId, Motivo motivo) {
         ContextoSesion sistema = ContextoSesion.deSistema(PROCESO, new Traza(correlationId.toString()));
         return datos.conContexto(sistema, dsl -> {
             if (!consumidos.registrar(dsl, eventoId, CONSUMIDOR)) {
@@ -61,10 +73,10 @@ public class CU03AvisoDePep {
             if (declaraciones.esPepVigente(dsl, usuarioId)) {
                 return Desenlace.YA_DECLARADO;
             }
-            UUID regla = monitoreo
-                    .reglaPorCodigo(dsl, REGLA)
-                    .orElseThrow(() -> new IllegalStateException("Falta la regla " + REGLA + " (semilla 08)"));
-            if (monitoreo.tieneAlertaSinCerrar(dsl, regla, usuarioId)) {
+            UUID regla = regla(dsl, motivo);
+            // Un indicio no suma nada a lo confirmado; lo confirmado si suma a un indicio.
+            if (monitoreo.tieneAlertaSinCerrar(dsl, regla, usuarioId)
+                    || monitoreo.tieneAlertaSinCerrar(dsl, regla(dsl, Motivo.PEP), usuarioId)) {
                 return Desenlace.YA_HABIA_ALERTA;
             }
             monitoreo.levantarAlerta(
@@ -78,5 +90,11 @@ public class CU03AvisoDePep {
                     reloj.ahora().atOffset(ZoneOffset.UTC));
             return Desenlace.ALERTA_LEVANTADA;
         });
+    }
+
+    private UUID regla(DSLContext dsl, Motivo motivo) {
+        return monitoreo
+                .reglaPorCodigo(dsl, motivo.regla)
+                .orElseThrow(() -> new IllegalStateException("Falta la regla " + motivo.regla + " (semilla 08)"));
     }
 }

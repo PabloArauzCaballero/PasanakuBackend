@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * El borde con Kafka de {@link CU03AvisoDePep}: escucha {@code kyc.verificacion_requiere_cumplimiento}
- * ({verificacionId, usuarioId, motivo}). No decide nada. Un sobre ilegible o con un motivo que no es {@code PEP} se rechaza
+ * ({verificacionId, usuarioId, motivo}). No decide nada. Un sobre ilegible o con un motivo que no es {@code PEP} ni {@code PEP_SIN_CONFIRMAR} se rechaza
  * con excepcion (reintento y cola muerta de la plataforma) y no queda marcado como consumido.
  */
 @Component
@@ -44,14 +44,14 @@ public class ConsumidorDeVerificacionesPepKafka {
         } catch (Exception ilegible) {
             throw new IllegalArgumentException("verificacion_requiere_cumplimiento ilegible", ilegible);
         }
-        if (!"PEP".equals(e.path("motivo").asText())) {
-            throw new IllegalArgumentException("verificacion_requiere_cumplimiento con un motivo fuera del contrato");
-        }
+        // Un motivo fuera del enumerado lanza, igual que un identificador mal formado.
+        var motivo = CU03AvisoDePep.Motivo.valueOf(e.path("motivo").asText());
         var desenlace = aviso.aplicar(
                 eventoId,
                 correlationId,
                 UUID.fromString(e.path("verificacionId").asText()),
-                UUID.fromString(e.path("usuarioId").asText()));
+                UUID.fromString(e.path("usuarioId").asText()),
+                motivo);
         // Identificadores y resultados, nunca datos de personas (regla 90.2).
         BITACORA.info(
                 "verificacion PEP {} (evento {}) -> {}",

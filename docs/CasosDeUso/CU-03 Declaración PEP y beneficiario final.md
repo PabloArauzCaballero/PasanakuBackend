@@ -47,7 +47,7 @@ normas: [UIF EBR]
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 2a | El usuario declara no ser PEP pero el cotejo devuelve coincidencia | Se abre [[coincidencia_lista]] y [[caso_investigacion_lft]]; la declaración falsa es en sí un factor de riesgo |
-| 2b | La verificación de identidad avisa que la persona es PEP (`kyc.verificacion_requiere_cumplimiento`) y no lo declaró | Queda una [[alerta_monitoreo_lft]] `PEP_NO_DECLARADA` en la bandeja; una persona la toma y abre el caso (CU-44). Si ya lo declaró, su diligencia reforzada está en curso |
+| 2b | La verificación de identidad avisa que la persona es PEP (`kyc.verificacion_requiere_cumplimiento`) y no lo declaró | Queda una [[alerta_monitoreo_lft]] `PEP_NO_DECLARADA` en la bandeja; una persona la toma y abre el caso (CU-44). Si la verificación fue dudosa, la alerta es `PEP_SIN_CONFIRMAR`; en ningún caso se bloquea a la persona. Si ya lo declaró, su diligencia reforzada está en curso |
 | 5a | Deja de ser PEP (`hasta` cumplido) | La condición **no se borra**: se cierra con `hasta` y la recalificación se evalúa en la próxima revisión |
 | 3a | El beneficiario final no coincide con el titular | Se exige documentación adicional antes de habilitar operaciones |
 | 4a | La coincidencia con la lista resulta homónima | Se descarta con evidencia y firma del oficial de cumplimiento. **La descartada también se guarda**: la próxima vez no se investiga desde cero |

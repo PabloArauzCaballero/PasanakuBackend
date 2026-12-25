@@ -42,6 +42,8 @@ class CU03AvisoDePepTest extends EscenarioDeConcurrenciaPep {
                 INSERT INTO cumplimiento.regla_monitoreo_lft (codigo, tipologia, descripcion, expresion, ventana_evaluacion,
                     umbral_monto, umbral_cantidad, severidad, accion_automatica, fuente_normativa, activa, vigente_desde)
                 VALUES ('PEP_NO_DECLARADA', 'Persona expuesta sin declarar', 'Prueba', '{"tipo": "aviso_de_identidad"}'::jsonb,
+                    '1 dia', 0, 1, 'ALTA', 'SOLO_ALERTAR', 'GAFI, Recomendacion 12', TRUE, now()),
+                       ('PEP_SIN_CONFIRMAR', 'Persona expuesta sin declarar', 'Prueba', '{"tipo": "aviso_de_identidad"}'::jsonb,
                     '1 dia', 0, 1, 'ALTA', 'SOLO_ALERTAR', 'GAFI, Recomendacion 12', TRUE, now())
                 ON CONFLICT (codigo) DO NOTHING
                 """);
@@ -89,6 +91,22 @@ class CU03AvisoDePepTest extends EscenarioDeConcurrenciaPep {
                 persona));
         assertThat(recibir(UUID.randomUUID(), cuerpo(persona.usuarioId()))).isEqualTo(Desenlace.YA_DECLARADO);
         assertThat(alertas(persona.usuarioId())).isEmpty();
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza dar por confirmado un indicio: la alerta queda como sin confirmar, y si después se confirma se suma la otra; al revés no")
+    void sinConfirmar() throws Exception {
+        UUID persona = contexto().usuarioId();
+        String indicio = cuerpo(persona).replace("\"PEP\"", "\"PEP_SIN_CONFIRMAR\"");
+        assertThat(recibir(UUID.randomUUID(), indicio)).isEqualTo(Desenlace.ALERTA_LEVANTADA);
+        assertThat(alertas(persona)).isEqualTo("PEP_SIN_CONFIRMAR/ABIERTA/ALTA");
+        assertThat(recibir(UUID.randomUUID(), cuerpo(persona))).isEqualTo(Desenlace.ALERTA_LEVANTADA);
+        assertThat(alertas(persona)).contains("PEP_NO_DECLARADA/ABIERTA/ALTA");
+        UUID otra = contexto().usuarioId();
+        recibir(UUID.randomUUID(), cuerpo(otra));
+        assertThat(recibir(UUID.randomUUID(), indicio.replace(persona.toString(), otra.toString())))
+                .isEqualTo(Desenlace.YA_HABIA_ALERTA);
     }
 
     @Test

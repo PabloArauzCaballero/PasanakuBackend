@@ -194,6 +194,7 @@ aceptan lo que los servicios reales rechazan (C3, C6).
 | H5.S6.M4 | Un vínculo sin rol no pasa; el operador le da uno en un paso | Reglas de invitar, versión y bitácora | `CU145AsignarRolTest`, recorrido 16 | HECHO |
 | H5.S6.M5 | Negocio sin administrador visible en la bandeja | Aunque no esté en lo cargado | `bandeja-de-socios.spec.ts`, recorrido 16 | HECHO |
 | H5.S6.M6 | Cumplimiento escucha `kyc.verificacion_requiere_cumplimiento` | Una alerta por persona, aunque el aviso se repita | `CU03AvisoDePepTest`, recorrido 17 | HECHO |
+| H5.S6.M7 | Un resultado dudoso con indicio también avisa, «sin confirmar» (commit aparte) | No bloquea a nadie | `CUVerificacionAutomaticaTest`, `CU03AvisoDePepTest` | HECHO |
 
 M7 de H5.S3 se destrabó con la decisión D10: BASICO, el nivel que kyc otorga.
 

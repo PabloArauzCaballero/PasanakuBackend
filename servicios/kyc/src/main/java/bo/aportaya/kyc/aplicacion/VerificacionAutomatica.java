@@ -30,7 +30,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  *       decision humana ({@link CU02RevisarExpediente#resolver}), asi que valen las mismas reglas y sale el mismo
  *       {@code kyc.verificacion_resuelta}, con el proceso del sistema como revisor.
  *   <li>{@code DUDOSO}, PEP, expediente incompleto o documento no vigente: se queda en la bandeja. Si es PEP, ademas se
- *       avisa a Cumplimiento ({@code kyc.verificacion_requiere_cumplimiento}) por el outbox.
+ *       avisa a Cumplimiento ({@code kyc.verificacion_requiere_cumplimiento}) por el outbox; si fue DUDOSO, el aviso va como
+ *       {@code PEP_SIN_CONFIRMAR}.
  *   <li>El proveedor falla o tarda: se queda en la bandeja. Nunca se aprueba por un error ni se rechaza sin persona.
  * </ul>
  *
@@ -118,10 +119,13 @@ public class VerificacionAutomatica {
             return Destino.BANDEJA_POR_FALLO_DEL_PROVEEDOR;
         }
         if (veredicto == null || veredicto.resultado() != Resultado.CLARO) {
+            if (veredicto != null && veredicto.esPep()) {
+                avisarACumplimiento(e, "PEP_SIN_CONFIRMAR", sistema);
+            }
             return Destino.BANDEJA_POR_EXCEPCION;
         }
         if (veredicto.esPep()) {
-            avisarACumplimiento(e, sistema);
+            avisarACumplimiento(e, "PEP", sistema);
             return Destino.BANDEJA_POR_PEP;
         }
         // Una sola transaccion: la decision y su aviso (outbox) quedan las dos o ninguna.
@@ -129,7 +133,7 @@ public class VerificacionAutomatica {
         return Destino.APROBADA_AUTOMATICAMENTE;
     }
 
-    private void avisarACumplimiento(ExpedienteDeIdentidad e, ContextoSesion sistema) {
+    private void avisarACumplimiento(ExpedienteDeIdentidad e, String motivo, ContextoSesion sistema) {
         transaccion.executeWithoutResult(t -> datos.conContexto(sistema, dsl -> {
             outbox.emitir(
                     dsl,
@@ -140,7 +144,7 @@ public class VerificacionAutomatica {
                             Map.of(
                                     "verificacionId", e.verificacionId().toString(),
                                     "usuarioId", e.usuarioId().toString(),
-                                    "motivo", "PEP"),
+                                    "motivo", motivo),
                             UUID.fromString(sistema.traza().id())));
             return null;
         }));

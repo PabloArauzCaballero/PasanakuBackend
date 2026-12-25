@@ -10,7 +10,7 @@
   "campos": {
     "verificacionId": "uuid de kyc.verificacion_kyc (clave del mensaje)",
     "usuarioId": "uuid de identidad.usuario (referencia logica, 98.1.1)",
-    "motivo": "PEP"
+    "motivo": "PEP | PEP_SIN_CONFIRMAR (el verificador no aseguro la identidad, pero hay indicio)"
   },
   "consumidorExige": ["verificacionId", "usuarioId", "motivo"],
   "ejemplo": {

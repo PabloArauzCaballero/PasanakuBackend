@@ -1,4 +1,4 @@
-> **AVANCE: 53 / 54 — 98,1 %.**
+> **AVANCE: 54 / 55 — 98,2 %.**
 
 Describe toda la rama de E7, no solo lo que entró en #977.
 
@@ -30,6 +30,7 @@ Describe toda la rama de E7, no solo lo que entró en #977.
 | H5.S6.M1–M3 | El oficial resuelve coincidencias por pantalla, con cuatro ojos, y abre los documentos del alta | suites, recorrido 14, pantallas reales | PASS |
 | H5.S6.M4–M5 | Personas sin rol: el operador se lo asigna en un paso. La bandeja avisa y filtra los negocios sin administrador | `*CU145*` y recorrido, paso 16 | PASS |
 | H5.S6.M6 | Una persona expuesta que no lo declaró llega a la bandeja de alertas de Cumplimiento | `*CU03*` y recorrido, paso 17 | PASS |
+| H5.S6.M7 | Un resultado dudoso con indicio de persona expuesta también llega a Cumplimiento, marcado «sin confirmar» | `*CU03AvisoDePep*`, `CUVerificacionAutomaticaTest` | PASS |
 | H5.S3.M8 | Control de rol real de T1 | `verificar_rol_real.py` | salida 0 |
 
 La matriz negativa del encargo, contra los servicios reales: otro negocio (403/404), subusuario sin permiso (403), sucursal
@@ -98,9 +99,7 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 ## Riesgos residuales
 - **Antes de pasar a TEST o producción hay que contar a las personas sin rol**: dejan de entrar hasta que se les asigne uno.
   `SELECT socio_comercial_id, count(*) FROM publicidad.representante_socio_comercial WHERE rol IS NULL AND estado = 'ACTIVO' GROUP BY 1;`
-- kyc avisa a Cumplimiento solo si el verificador respondió CLARO y expuesta. Con un resultado dudoso no avisa, aunque la persona
-  sea expuesta (`VerificacionAutomatica.decidir`). Es de kyc: queda anotado, no se cambió.
-- La alerta `PEP_NO_DECLARADA` es una fila de la semilla 08. Sin ella el aviso no se pierde: queda en la cola muerta.
+- Las alertas `PEP_NO_DECLARADA` y `PEP_SIN_CONFIRMAR` son filas de la semilla 08. Sin ellas el aviso no se pierde: queda en la cola muerta.
 - «Sin administrador» cuenta a quien tiene el rol, aunque todavía no haya abierto su invitación.
 - `ap-casilla` (de `packages/ui`) dibuja un guion y no un tilde al marcarse, y en una lista de permisos puede leerse como
   «parcial». Es un componente compartido: queda anotado, no se cambió.
