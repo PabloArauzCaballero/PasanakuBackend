@@ -1,27 +1,15 @@
 package bo.aportaya.aportes;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import bo.aportaya.aportes.IdentidadDeEnsayo.Evidencia;
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte.EntradaCobro;
-import bo.aportaya.aportes.aplicacion.CU21PagarConSaldo;
 import bo.aportaya.aportes.aplicacion.ConfirmacionDePago;
-import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
 import bo.aportaya.aportes.aplicacion.PagarCuotaConfirmada;
-import bo.aportaya.aportes.dominio.ActoConfirmado;
-import bo.aportaya.aportes.dominio.LigaduraDePago;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
-import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
-import bo.aportaya.plataforma.pruebas.web.Sesiones;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -29,132 +17,11 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.transaction.PlatformTransactionManager;
 
-/**
- * CU-21 · pagar la cuota con saldo pide siempre el segundo factor. El servicio entero, por HTTP, con el rol real de la base
- * ({@code svc_aportes}) y el verificador real de la firma. {@code identidad} y {@code grupos} son dobles declarados.
- */
-@SpringBootTest(
-        properties = {
-            "spring.datasource.hikari.connection-init-sql=SET ROLE svc_aportes",
-            "spring.datasource.hikari.minimum-idle=1"
-        })
-@AutoConfigureMockMvc
-@ActiveProfiles("test")
-class CU21CuotaConfirmadaTest extends BaseDeAportes {
-
-    private static final IdentidadDeEnsayo identidad = new IdentidadDeEnsayo();
-    private static final ObjectMapper JSON = new ObjectMapper();
-
-    @DynamicPropertySource
-    static void entorno(DynamicPropertyRegistry registro) {
-        var contenedor = BaseDePrueba.contenedor();
-        registro.add("spring.datasource.url", contenedor::getJdbcUrl);
-        registro.add("spring.datasource.username", contenedor::getUsername);
-        registro.add("spring.datasource.password", contenedor::getPassword);
-        registro.add("spring.kafka.bootstrap-servers", () -> "localhost:9092");
-        registro.add("aportaya.jwt.jwks-uri", identidad::jwks);
-        registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");
-        registro.add("APORTES_WEBHOOK_SECRETO", () -> "secreto-webhook-solo-para-el-arranque-de-prueba");
-    }
-
-    @Autowired
-    private MockMvc mvc;
-
-    @Autowired
-    private Datos datos;
-
-    @Autowired
-    private PlatformTransactionManager transacciones;
-
-    @Autowired
-    private CU21PagarConSaldo cobro;
-
-    @MockitoBean
-    private HechosDeGrupos grupos;
-
-    /** Doble: siempre le alcanza. Lo del saldo se prueba en {@link CU21SaldoInsuficienteTest}. */
-    @MockitoBean
-    private bo.aportaya.aportes.aplicacion.SaldoDeQuienPaga saldo;
-
-    @Autowired
-    private bo.aportaya.aportes.aplicacion.SaldoParaLaCuota saldos;
-
-    private final UUID billetera = UUID.randomUUID();
-    private UUID persona;
-    private UUID obligacion;
-
-    @BeforeEach
-    void cuotaDeCien() {
-        when(grupos.admisibilidad(any(), any())).thenReturn(Optional.of(new HechosDeGrupos.Admisibilidad(true, true)));
-        when(saldo.disponible(any()))
-                .thenReturn(Optional.of(bo.aportaya.plataforma.dominio.Dinero.de(
-                        "1000.00", bo.aportaya.plataforma.dominio.Moneda.BOB)));
-        persona = fixtura.usuario();
-        obligacion = fixtura.obligacion(persona, "100.00", 10).id();
-    }
-
-    @AfterEach
-    void limpiar() {
-        fixtura.limpiar();
-    }
-
-    private record Http(int estado, JsonNode json) {
-        String codigo() {
-            return json.path("codigo").asText();
-        }
-    }
-
-    private Http pagar(UUID clave, String evidencia) {
-        return enviar(
-                clave,
-                evidencia == null
-                        ? null
-                        : "{\"cuentaBilleteraId\":\"" + billetera + "\",\"evidenciaMfa\":\"" + evidencia + "\"}");
-    }
-
-    private Http enviar(UUID clave, String cuerpo) {
-        try {
-            var pedido = post("/aportes/obligaciones/{id}/pago-con-saldo", obligacion)
-                    .with(Sesiones.de(persona, "PARTICIPANTE", "BILLETERA_OPERAR"))
-                    .header("Idempotency-Key", clave.toString())
-                    .contentType("application/json");
-            if (cuerpo != null) {
-                pedido.content(cuerpo);
-            }
-            var r = mvc.perform(pedido).andReturn().getResponse();
-            return new Http(r.getStatus(), JSON.readTree(r.getContentAsString()));
-        } catch (Exception e) {
-            throw new IllegalStateException(e);
-        }
-    }
-
-    private static String huella(UUID cuenta, UUID cuota, String importe, UUID clave) {
-        return new LigaduraDePago(
-                        ActoConfirmado.PAGO_CUOTA, cuenta, cuota, Dinero.de(importe, Moneda.BOB), clave.toString())
-                .huella();
-    }
-
-    private String confirmada(UUID clave) {
-        return identidad.firmar(Evidencia.de(persona, huella(billetera, obligacion, "100.00", clave)));
-    }
-
-    private int pagos() {
-        return contar("SELECT count(*)::int FROM aportes.pago WHERE obligacion_id = ?", obligacion);
-    }
+/** CU-21 · pagar la cuota con saldo pide siempre el segundo factor. */
+class CU21CuotaConfirmadaTest extends BaseDeCuotaConfirmada {
 
     @Test
     @DisplayName(
@@ -270,9 +137,9 @@ class CU21CuotaConfirmadaTest extends BaseDeAportes {
         var mala = Optional.of(new ConfirmacionDePago.Presentada(billetera, "inventada"));
 
         assertThat(org.assertj.core.api.Assertions.catchThrowable(
-                        () -> apagado.pagar("sin-1", obligacion, mala, true, Optional.empty(), ctx)))
+                        () -> apagado.pagar("sin-1", obligacion, mala, true, Optional.empty(), Optional.empty(), ctx)))
                 .hasMessageContaining("no vale para esto");
-        assertThat(apagado.pagar("sin-1", obligacion, Optional.empty(), true, Optional.empty(), ctx)
+        assertThat(apagado.pagar("sin-1", obligacion, Optional.empty(), true, Optional.empty(), Optional.empty(), ctx)
                         .estadoPago())
                 .isEqualTo("EN_PROCESO");
         assertThat(pagos()).isEqualTo(1);

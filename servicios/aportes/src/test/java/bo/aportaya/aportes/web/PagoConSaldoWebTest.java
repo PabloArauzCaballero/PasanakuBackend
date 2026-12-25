@@ -84,7 +84,7 @@ class PagoConSaldoWebTest {
                 .thenReturn(Optional.of(new CU21CobrarAporte.ContextoDeObligacion(DUENO, PERIODO)));
         when(grupos.admisibilidad(DUENO, PERIODO))
                 .thenReturn(Optional.of(new HechosDeGrupos.Admisibilidad(true, true)));
-        when(conSaldo.pagar(anyString(), any(), any(), anyBoolean(), any(), any()))
+        when(conSaldo.pagar(anyString(), any(), any(), anyBoolean(), any(), any(), any()))
                 .thenReturn(new CU21CobrarAporte.SalidaCobro(
                         PAGO, OBLIGACION, "PAGADO", Dinero.cero(Moneda.BOB), true, "ACREDITADO"));
     }
@@ -99,7 +99,7 @@ class PagoConSaldoWebTest {
     }
 
     private void nuncaSeCobro() {
-        verify(conSaldo, never()).pagar(anyString(), any(), any(), anyBoolean(), any(), any());
+        verify(conSaldo, never()).pagar(anyString(), any(), any(), anyBoolean(), any(), any(), any());
         verify(cu21, never()).acreditar(any(), any());
     }
 
@@ -116,7 +116,14 @@ class PagoConSaldoWebTest {
                     .andExpect(jsonPath("$.pagoId").value(PAGO.toString()))
                     .andExpect(jsonPath("$.estadoObligacion").value("PAGADO"));
             verify(conSaldo)
-                    .pagar(eq(CLAVE), eq(OBLIGACION), eq(Optional.empty()), eq(true), eq(Optional.empty()), any());
+                    .pagar(
+                            eq(CLAVE),
+                            eq(OBLIGACION),
+                            eq(Optional.empty()),
+                            eq(true),
+                            eq(Optional.empty()),
+                            any(),
+                            any());
         }
 
         @Test
@@ -124,14 +131,23 @@ class PagoConSaldoWebTest {
                 "B-58 · correcto: el rotulo del periodo que informa grupos llega tal cual al caso de uso del cobro")
         void elRotuloDeGruposLlegaAlCobro() throws Exception {
             var rotulo = new HechosDeGrupos.Rotulo("Pasanaku sintetico B58", 2);
+            var desde = java.time.Instant.parse("2026-11-02T08:30:00Z");
             when(grupos.admisibilidad(DUENO, PERIODO))
-                    .thenReturn(Optional.of(new HechosDeGrupos.Admisibilidad(true, true, Optional.of(rotulo))));
+                    .thenReturn(Optional.of(
+                            new HechosDeGrupos.Admisibilidad(true, true, Optional.of(rotulo), Optional.of(desde))));
 
             mvc.perform(conSaldo().with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR")))
                     .andExpect(status().isCreated());
 
             verify(conSaldo)
-                    .pagar(eq(CLAVE), eq(OBLIGACION), eq(Optional.empty()), eq(true), eq(Optional.of(rotulo)), any());
+                    .pagar(
+                            eq(CLAVE),
+                            eq(OBLIGACION),
+                            eq(Optional.empty()),
+                            eq(true),
+                            eq(Optional.of(rotulo)),
+                            eq(Optional.of(desde)),
+                            any());
         }
 
         @Test
@@ -149,7 +165,14 @@ class PagoConSaldoWebTest {
                             .content("{}"))
                     .andExpect(status().isCreated());
             verify(conSaldo)
-                    .pagar(eq(CLAVE), eq(OBLIGACION), eq(Optional.empty()), eq(true), eq(Optional.empty()), any());
+                    .pagar(
+                            eq(CLAVE),
+                            eq(OBLIGACION),
+                            eq(Optional.empty()),
+                            eq(true),
+                            eq(Optional.empty()),
+                            any(),
+                            any());
         }
 
         @Test
@@ -177,6 +200,7 @@ class PagoConSaldoWebTest {
                                     UUID.fromString("c1100000-0000-4000-8000-000000000005"), "evidencia"))),
                             eq(true),
                             eq(Optional.empty()),
+                            any(),
                             any());
         }
 

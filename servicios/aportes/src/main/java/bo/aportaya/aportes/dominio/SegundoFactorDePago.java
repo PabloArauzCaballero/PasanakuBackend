@@ -8,8 +8,13 @@ import java.util.UUID;
 public interface SegundoFactorDePago {
 
     /**
-     * @return cuando la persona lo confirmo; vacio ante cualquier duda: mal firmada, vencida, de otra persona, de otro acto o
-     *     ligada a otra cosa
+     * @return la confirmacion; vacio ante cualquier duda: mal firmada, vencida, de otra persona, de otro acto o ligada a otra cosa
      */
-    Optional<Instant> confirmadoEn(UUID usuarioId, String evidencia, LigaduraDePago acto);
+    Optional<Confirmacion> confirmacion(UUID usuarioId, String evidencia, LigaduraDePago acto);
+
+    /**
+     * @param cuando cuando la persona lo confirmo
+     * @param claveRecuperadaEn cuando recupero su clave, si todavia esta en la espera posterior; vacio fuera de ella
+     */
+    record Confirmacion(Instant cuando, Optional<Instant> claveRecuperadaEn) {}
 }

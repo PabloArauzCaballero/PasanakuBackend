@@ -56,6 +56,7 @@ abstract class RutasDelCobroDeAportes implements AportesApi {
                         .flatMap(c -> ConfirmacionDePago.Presentada.de(c.getCuentaBilleteraId(), c.getEvidenciaMfa())),
                 admisible.periodoAbierto(),
                 admisible.rotulo(),
+                admisible.participaDesde(),
                 ctx));
     }
 

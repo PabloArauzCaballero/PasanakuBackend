@@ -57,6 +57,11 @@ final class IdentidadDeEnsayo {
     }
 
     String firmar(Evidencia e) {
+        return firmar(e, java.util.Map.of());
+    }
+
+    /** @param ademas lo que {@code identidad} agrega en algunos casos, tal cual va en el token */
+    String firmar(Evidencia e, java.util.Map<String, Object> ademas) {
         var ahora = Instant.now();
         var datos = new JWTClaimsSet.Builder()
                 .issuer("aportaya-identidad")
@@ -70,6 +75,7 @@ final class IdentidadDeEnsayo {
         if (e.ligadura() != null) {
             datos.claim("ligadura", e.ligadura());
         }
+        ademas.forEach(datos::claim);
         try {
             var jwt = new SignedJWT(
                     new JWSHeader.Builder(JWSAlgorithm.RS256).keyID("k-ensayo").build(), datos.build());
