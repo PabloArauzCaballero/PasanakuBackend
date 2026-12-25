@@ -58,7 +58,7 @@ class EntregaAutomaticaFallasTest extends BaseDeLaDecisionDeLaSaga {
 
         assertThat(automatica.avanzar(PERIODO)).isEqualTo(Resultado.RECHAZADO);
         verify(registro, never()).refondear(any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyBoolean());
-        verify(pasos).cerrar(PERIODO, "FALLIDA", 9, CORRELACION);
+        verify(pasos).fallar(PERIODO, "AP-CU22-07", CORRELACION);
     }
 
     @Test
@@ -68,7 +68,7 @@ class EntregaAutomaticaFallasTest extends BaseDeLaDecisionDeLaSaga {
 
         assertThat(automatica.avanzar(PERIODO)).isEqualTo(Resultado.RECHAZADO);
         assertThat(aportes.consultas).hasValue(0);
-        verify(pasos).cerrar(PERIODO, "FALLIDA", 9, CORRELACION);
+        verify(pasos).fallar(PERIODO, "TURNO_DE_OTRO_GRUPO", CORRELACION);
     }
 
     @Test
@@ -105,6 +105,6 @@ class EntregaAutomaticaFallasTest extends BaseDeLaDecisionDeLaSaga {
                 .thenThrow(new ErrorDeNegocio(CodigoError.de(22, 17), "ya autorizada"));
 
         assertThat(automatica.avanzar(PERIODO)).isEqualTo(Resultado.RECHAZADO);
-        verify(pasos).cerrar(PERIODO, "FALLIDA", 9, CORRELACION);
+        verify(pasos).fallar(PERIODO, "AP-CU22-17", CORRELACION);
     }
 }

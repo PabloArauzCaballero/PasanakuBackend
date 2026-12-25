@@ -87,6 +87,12 @@ public class PasosDeEntregaAutomatica {
         return datos.conContexto(contexto(correlationId), dsl -> sagas.cerrar(dsl, periodoId, estado, paso));
     }
 
+    /** Un rechazo definitivo: la saga no se vuelve a probar sola. */
+    @Transactional
+    public boolean fallar(UUID periodoId, String motivo, String correlationId) {
+        return datos.conContexto(contexto(correlationId), dsl -> sagas.fallar(dsl, periodoId, motivo));
+    }
+
     @Transactional
     public void postergar(UUID periodoId, String correlationId) {
         datos.conContexto(contexto(correlationId), dsl -> {

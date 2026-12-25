@@ -14,7 +14,8 @@ import org.springframework.stereotype.Component;
  *   <li>{@code INICIADA}: hay aviso de recaudo y falta fondear (o falta el turno, o {@code aportes} no respondio).
  *   <li>{@code EN_CURSO}: se fondeo con faltante; espera otro aviso del mismo periodo para completar el MISMO fondeo.
  *   <li>{@code COMPLETADA}: el pozo quedo fondeado completo. Otro aviso ya no hace nada.
- *   <li>{@code FALLIDA}: un rechazo definitivo (el periodo es de otro grupo, el monto ya esta autorizado): pide una persona.
+ *   <li>{@code FALLIDA}: un rechazo definitivo (el periodo es de otro grupo, el monto ya esta autorizado): pide una persona
+ *       ({@link RetomaDeEntregaRepositorio}).
  * </ul>
  *
  * <p>Una {@code INICIADA} que fallo por algo que puede pasar lleva en {@code datos} cuantos {@code intentos} van,
@@ -84,6 +85,21 @@ public class SagaDeEntregaAutomaticaRepositorio {
                 == 1;
     }
 
+    /** {@code INICIADA} a {@code FALLIDA}, con el motivo a la vista. */
+    public boolean fallar(DSLContext dsl, UUID periodoId, String motivo) {
+        return dsl.execute(
+                        """
+                        UPDATE entregas.estado_saga
+                           SET estado = 'FALLIDA', paso = 9, actualizado_en = now(),
+                               datos = datos || jsonb_build_object('espera', ?::text, 'fallidaEn', now())
+                         WHERE tipo_saga = ? AND clave_negocio = ? AND estado = 'INICIADA'
+                        """,
+                        motivo,
+                        TIPO,
+                        periodoId.toString())
+                == 1;
+    }
+
     /** Espera algo que se sabe que falta: el barrido no la toma de nuevo enseguida y no cuenta como intento fallido. */
     public void tocar(DSLContext dsl, UUID periodoId) {
         dsl.execute(
@@ -120,11 +136,21 @@ public class SagaDeEntregaAutomaticaRepositorio {
 
     /** Las que siguen fallando despues de los intentos en silencio. */
     public int atascadas(DSLContext dsl) {
-        return contar(dsl, "estado = 'INICIADA' AND datos ->> 'atascadaDesde' IS NOT NULL");
+        return contar(
+                dsl,
+                """
+                SELECT count(*)::int FROM entregas.estado_saga
+                 WHERE tipo_saga = ? AND estado = 'INICIADA' AND datos ->> 'atascadaDesde' IS NOT NULL
+                """);
     }
 
     public int fallidas(DSLContext dsl) {
-        return contar(dsl, "estado = 'FALLIDA'");
+        return contar(
+                dsl,
+                """
+                SELECT count(*)::int FROM entregas.estado_saga
+                 WHERE tipo_saga = ? AND estado = 'FALLIDA'
+                """);
     }
 
     /** Sigue {@code INICIADA} y ademas dice por que espera. {@link #cerrar} la saca de la lista. */
@@ -140,13 +166,16 @@ public class SagaDeEntregaAutomaticaRepositorio {
     }
 
     public int retenidas(DSLContext dsl) {
-        return contar(dsl, "estado = 'INICIADA' AND datos ->> 'retenida' IS NOT NULL");
+        return contar(
+                dsl,
+                """
+                SELECT count(*)::int FROM entregas.estado_saga
+                 WHERE tipo_saga = ? AND estado = 'INICIADA' AND datos ->> 'retenida' IS NOT NULL
+                """);
     }
 
-    /** {@code condicion} es siempre un texto fijo de esta clase. */
-    private static int contar(DSLContext dsl, String condicion) {
-        return dsl.fetchOne("SELECT count(*)::int FROM entregas.estado_saga WHERE tipo_saga = ? AND " + condicion, TIPO)
-                .get(0, Integer.class);
+    private static int contar(DSLContext dsl, String consulta) {
+        return dsl.fetchOne(consulta, TIPO).get(0, Integer.class);
     }
 
     /** Las iniciadas que nadie toco desde {@code antesDe} y cuya espera ya paso, de la mas vieja a la mas nueva. */

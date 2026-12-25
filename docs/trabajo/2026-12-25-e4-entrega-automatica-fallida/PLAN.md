@@ -13,7 +13,7 @@
 
 ## Alcance
 - IN: clasificación de fallas, espera creciente, medida para la alarma, retomar una `FALLIDA`.
-- OUT: reemitir tras un rechazo definitivo del banco (decisión pendiente); la regla de alarma en Grafana (E6); pantalla del backoffice.
+- OUT: reemitir tras un rechazo definitivo del banco (decisión pendiente); la regla de alarma en Grafana (E6).
 - Ambigüedades: «tope» se toma como tope de la espera (1 hora) y de los intentos en silencio (6, unas dos horas); después sigue probando cada hora, a la vista. A confirmar con la orquestadora.
 
 ## H1 — Un error pasajero no cierra la entrega (sin contrato)
@@ -34,17 +34,31 @@
 
 ## H2 — Una `FALLIDA` se retoma entre dos personas (contrato 6.2.0)
 **CA:** Dada una entrega `FALLIDA`, cuando una persona de Tesorería lo pide y otra de Riesgos lo confirma, entonces se vuelve a intentar y se paga una vez.
-**DoD:** suite, matriz negativa y contrato. **Estado:** TODO
+**DoD:** suite, matriz negativa y contrato. **Estado:** HECHO
 
 ### H2.S1 — Rutas
+**CA:** ídem hito. **DoD:** ídem. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Listar las que fallaron o están atascadas, con su motivo | sin datos personales; paginado | prueba web | HECHO |
+| H2.S1.M2 | Pedir y confirmar, con dos personas distintas | la misma persona recibe 403; dos confirmaciones a la vez, una sola vale | prueba con base real | HECHO |
+| H2.S1.M3 | Retomar no paga dos veces | con una orden ya emitida, o viva por otro camino, no sale otra | prueba con base real | HECHO |
+| H2.S1.M5 | Una entrega que una persona anuló no se reintenta (R1, P3) | `ANULADA`, `RECHAZADA_POR_BENEFICIARIO` y `REVERSADA` cierran `FALLIDA` | `CU133RetomarEntregaFallidaTest` | HECHO |
+| H2.S1.M4 | Sin permiso, 403; sin sesión, 401 | matriz negativa de las tres rutas | prueba web | HECHO |
+
+## H3 — Tesorería y Riesgos lo hacen desde el backoffice
+**CA:** Dada una entrega detenida, cuando la persona entra a «Entregas», entonces ve cuál es, por qué, y pide o confirma según su permiso.
+**DoD:** pruebas de pantalla, accesibilidad y capturas miradas. **Estado:** TODO
+
+### H3.S1 — «Entregas detenidas»
 **CA:** ídem hito. **DoD:** ídem. **Estado:** TODO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Listar las que fallaron o están atascadas, con su motivo | sin datos personales; paginado | prueba web | TODO |
-| H2.S1.M2 | Pedir y confirmar, con dos personas distintas | la misma persona recibe 409; dos confirmaciones a la vez, una sola vale | prueba con base real | TODO |
-| H2.S1.M3 | Retomar no paga dos veces | con una orden ya emitida, o viva por otro camino, no sale otra | prueba con base real | TODO |
-| H2.S1.M4 | Sin permiso, 403; sin sesión, 401 | matriz negativa de las tres rutas | prueba web | TODO |
+| H3.S1.M1 | Lista con sus estados | cargando, con datos, vacía, error y sin permiso | `entregas-detenidas.spec.ts` | TODO |
+| H3.S1.M2 | Pedir con motivo y confirmar | cada botón solo con su permiso; sin doble envío; el motivo no se pierde ante un error | ídem | TODO |
+| H3.S1.M3 | Mirada en tres anchos y dos temas | sin desbordes, con teclado y foco | capturas y `test:a11y` | TODO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

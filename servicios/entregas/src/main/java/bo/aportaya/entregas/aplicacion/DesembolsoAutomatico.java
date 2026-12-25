@@ -10,6 +10,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.ZoneOffset;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -53,8 +54,13 @@ public class DesembolsoAutomatico {
         ESPERA_IDENTIDAD,
         SIN_RECAUDO,
         /** El turno ya no tiene dueño: la plata queda en el grupo. */
-        SIN_TITULAR
+        SIN_TITULAR,
+        /** Una persona la anulo, la rechazo o se revirtio: el sistema no insiste. */
+        CERRADA_POR_UNA_PERSONA
     }
+
+    private static final Set<String> YA_PAGADA = Set.of("ENTREGADA", "CONFIRMADA", "EN_PROCESO_DESEMBOLSO");
+    private static final Set<String> CERRADA = Set.of("ANULADA", "RECHAZADA_POR_BENEFICIARIO", "REVERSADA");
 
     private record Destino(
             String estado, Optional<UUID> beneficiario, Optional<CuentaDestinoRepositorio.Cuenta> cuenta) {}
@@ -104,8 +110,11 @@ public class DesembolsoAutomatico {
         if (destino == null) {
             throw new ErrorDeNegocio(CodigoError.de(28, 1), "Esa entrega no existe.");
         }
-        if ("ENTREGADA".equals(destino.estado())) {
+        if (YA_PAGADA.contains(destino.estado())) {
             return Resultado.YA_ORDENADA;
+        }
+        if (CERRADA.contains(destino.estado())) {
+            return Resultado.CERRADA_POR_UNA_PERSONA;
         }
         if (destino.cuenta().isEmpty()) {
             return espera(Resultado.ESPERA_DESTINO, periodoId);

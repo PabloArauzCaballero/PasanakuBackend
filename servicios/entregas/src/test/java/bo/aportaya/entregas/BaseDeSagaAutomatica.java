@@ -76,6 +76,11 @@ abstract class BaseDeSagaAutomatica extends BaseDePozoCompleto {
                     }
 
                     @Override
+                    public boolean fallar(UUID periodo, String motivo, String correlacion) {
+                        return transaccion.execute(t -> super.fallar(periodo, motivo, correlacion));
+                    }
+
+                    @Override
                     public void postergar(UUID periodo, String correlacion) {
                         transaccion.executeWithoutResult(t -> super.postergar(periodo, correlacion));
                     }

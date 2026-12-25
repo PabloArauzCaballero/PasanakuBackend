@@ -101,5 +101,6 @@ abstract class BaseDeLaDecisionDeLaSaga {
                         eq(motivo),
                         eq(RELOJ.ahora().atOffset(ZoneOffset.UTC)));
         verify(pasos, never()).cerrar(any(), any(), anyInt(), any());
+        verify(pasos, never()).fallar(any(), any(), any());
     }
 }

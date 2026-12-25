@@ -125,7 +125,7 @@ public class EntregaAutomatica {
         }
         var turno = p.turno().get();
         if (!turno.grupoId().equals(p.saga().grupoId())) {
-            return rechazar(periodoId, correlacion, "el turno del periodo es de otro grupo");
+            return rechazar(periodoId, correlacion, "TURNO_DE_OTRO_GRUPO");
         }
         var metodo = metodos.para(turno.titularParticipanteId());
         if (metodo.isEmpty()) {
@@ -228,6 +228,7 @@ public class EntregaAutomatica {
                 yield Resultado.ESPERA_DESTINO;
             }
             case SIN_TITULAR -> retener(periodoId, correlacion);
+            case CERRADA_POR_UNA_PERSONA -> rechazar(periodoId, correlacion, "ENTREGA_CERRADA_POR_UNA_PERSONA");
         };
     }
 
@@ -252,7 +253,7 @@ public class EntregaAutomatica {
     }
 
     private Resultado rechazar(UUID periodoId, String correlacion, String motivo) {
-        pasos.cerrar(periodoId, "FALLIDA", 9, correlacion);
+        pasos.fallar(periodoId, motivo, correlacion);
         // Pide una persona: el aviso no cierra con lo que afirman aportes o grupos.
         BITACORA.error("entrega automatica del periodo {}: RECHAZADA ({})", periodoId, motivo);
         return Resultado.RECHAZADO;
