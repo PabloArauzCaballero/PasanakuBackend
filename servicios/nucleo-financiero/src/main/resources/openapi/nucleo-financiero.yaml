@@ -50,10 +50,18 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.1.1
+  version: 3.11.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    3.2.0 (2026-12-25) · COMPRAR EN EL MERCADO ENTRE PERSONAS PIDE SIEMPRE SEGUNDO FACTOR (decision del usuario). `retenerSaldo` con
+    motivo `COMPRA_EN_MERCADO` lleva `confirmacionDeMercado.evidenciaMfa`: desafio de identidad 2.15.0 con `proposito`
+    COMPRA_EN_MERCADO y `ligadura` con `instrumentoDestinoId` = la oferta (`referenciaId`, ahora obligatoria con ese motivo) y
+    `claveIdempotencia` = la `Idempotency-Key` de la retencion. Sin ella AP-CU13-12; si no vale, AP-CU13-13; no se aparta nada.
+    Repetir la misma clave devuelve la misma retencion. Ningun cliente usaba ese motivo; no tiene interruptor.
+    El motivo de la version menor: el resto del contrato no cambia y nadie llama a esa variante.
 
 
     3.1.1 (2026-12-25) · CORRECCION. `SalidaRetiro.estado` suma EN_PROCESO y REVERSADA: repetir con la misma clave un retiro que
@@ -515,17 +523,14 @@ paths:
   /billetera/retenciones/{retencionId}/cierre:
     post:
       operationId: cerrarRetencion            # CU-13
-      summary: Libera o ejecuta una retencion
+      summary: Libera lo apartado para una orden de inversion que no se hizo
       description: >-
-        [CONTRATO] Una retencion se cierra una sola vez. Si otra operacion la cerro
-        primero, la segunda no la vuelve a cerrar: se responde
-        `RETENCION_YA_EJECUTADA`, que no es una falla sino concurrencia sana.
-        Las retenciones `COMPRA_A_ALIADO` NO se cierran por aca, con ningun desenlace
-        (AP-CU13-05 `MOTIVO_INCOMPATIBLE`, 1.9.0, revision F1-bis): las cierra su flujo
-        dueno (`pagarAlAliado`, `liberarRetencionDeCompra` o el vencimiento).
-        F1.L4.M21: tampoco se cierra por aca la retencion de un retiro (`referencia_tipo = ORDEN_RETIRO`):
-        responde AP-CU13-05 y el saldo sigue retenido; la cierra su orden (RECHAZADA la libera, PAGADA la ejecuta)
-        y la base lo impone (R-BIL-38).
+        [CONTRATO · SOLO SERVICIO] Lo pide `inversiones` (`SERVICIO_INVERSIONES`; una sesion de usuario final recibe 403
+        aunque tenga `BILLETERA_OPERAR`): mientras el aliado contesta, esa plata puede cobrarse, y solo `inversiones` sabe si
+        la orden murio. Solo retenciones `INVERSION_VOLUNTARIA` de una `ORDEN_INVERSION`, y solo `LIBERADA`: otra retencion u
+        otro desenlace responden AP-CU13-05 y sigue retenida. Las demas las cierra quien las puso (la orden de autoridad, la
+        compra, el retiro). Repetir una liberacion ya hecha responde 200 sin devolver dos veces. Si se cobro o vencio,
+        AP-CU13-03.
       parameters:
         - name: retencionId
           in: path
@@ -822,6 +827,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU11-01 SALDO_INSUFICIENTE          · AP-CU11-02 MFA_REQUERIDO
           # AP-CU11-03 INSTRUMENTO_EN_ENFRIAMIENTO · AP-CU11-04 TITULAR_NO_COINCIDE
+          #   (AP-CU11-03 por la espera de seguridad trae `detalle.disponibleDesde`, ISO-8601 en UTC: desde cuando se puede)
           # AP-CU11-05 BLOQUEO_DE_AUTORIDAD        · AP-CU11-06 ENCAJE_INCUMPLIDO
           # AP-CU11-07 MFA_INVALIDO (H2: evidencia provista pero no valida)
           # AP-CU11-13 la Idempotency-Key ya identifica otro retiro (otro importe, destino o cotizacion)
@@ -1521,6 +1527,32 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '403':
           description: Sin AUDITORIA_LEER ni CONTABILIDAD
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /contabilidad/retiros-pendientes:
+    get:
+      operationId: listarRetirosPendientes     # CU-11 / CU-149 (condicion 133)
+      summary: Los retiros sin terminar, del que mas espera al mas nuevo
+      description: >-
+        Para Tesoreria: de personas y de negocios, AUTORIZADA (todavia no se mando) o EN_PROCESO (el banco lo tiene), con las horas
+        desde que se pidio. Sin nombres, cuentas ni destino: el detalle es `consultarRetiro`. `noAntesDe` es el fin del
+        enfriamiento de la cuenta de destino. Cursor (solicitadoEn, id) ascendente. Exige AUDITORIA_LEER.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no espera ninguno)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeRetirosPendientes' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU11-20 CURSOR_NO_VALIDO: despuesDe y despuesDeId van juntos
+        '403':
+          description: Sin AUDITORIA_LEER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2423,6 +2455,26 @@ components:
         cerradoPor: { type: string, format: uuid }
         cerradoEn: { type: string, format: date-time }
         reabiertoEn: { type: [string, 'null'], format: date-time }
+    PaginaDeRetirosPendientes:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/RetiroPendiente' } }
+        proximoDespuesDe: { type: [string, 'null'], format: date-time }
+        proximoDespuesDeId: { type: [string, 'null'], format: uuid }
+    RetiroPendiente:
+      type: object
+      additionalProperties: false
+      required: [ordenId, de, estado, neto, solicitadoEn, horasEsperando]
+      properties:
+        ordenId: { type: string, format: uuid }
+        de: { type: string, enum: [PERSONA, NEGOCIO] }
+        estado: { type: string, enum: [AUTORIZADA, EN_PROCESO] }
+        neto: { $ref: '#/components/schemas/Dinero' }
+        solicitadoEn: { type: string, format: date-time }
+        horasEsperando: { type: integer, format: int64, minimum: 0, description: Horas completas desde que se pidio }
+        noAntesDe: { type: [string, 'null'], format: date-time }
     PaginaDeReversos:
       type: object
       additionalProperties: false
@@ -2608,6 +2660,15 @@ components:
         confirmacionDeCompra:
           description: 3.0.0 · obligatoria con motivo COMPRA_A_ALIADO; con otro motivo → 422 AP-CU13-05.
           $ref: '#/components/schemas/ConfirmacionDeCompra'
+        confirmacionDeMercado:
+          description: 3.1.0 · obligatoria con motivo COMPRA_EN_MERCADO; con otro motivo → 422 AP-CU13-05.
+          $ref: '#/components/schemas/ConfirmacionDeMercado'
+    ConfirmacionDeMercado:
+      type: object
+      additionalProperties: false
+      required: [evidenciaMfa]
+      properties:
+        evidenciaMfa: { type: string, minLength: 1, maxLength: 4096, description: 'El JWT de step-up (`proposito: COMPRA_EN_MERCADO`)' }
     ConfirmacionDeCompra:
       type: object
       additionalProperties: false

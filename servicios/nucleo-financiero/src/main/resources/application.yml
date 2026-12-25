@@ -83,6 +83,9 @@ aportaya:
       # billeteras. El tope frena igual sin esto: es para lo que se muestra. Repetirlo da lo mismo.
       poner-al-dia-al-arrancar: ${RETIROS_CUPO_PONER_AL_DIA:false}
   qr:
+    # Lo que se le cobra al negocio por un pago con QR en su local: CERO (decision del usuario, 2026-12-25) o TARIFARIO (lo que
+    # diga tarifas para una compra a un aliado). Otro valor impide arrancar.
+    comision-en-el-local: ${QR_COMISION_EN_EL_LOCAL:CERO}
     negocio-de-prueba:
       # El socio ACTIVO que hace de local en /pagos-de-prueba/qr-de-negocio. Vacio = la ruta no existe (404). Solo local/test.
       socio: ${QR_NEGOCIO_DE_PRUEBA_SOCIO:}

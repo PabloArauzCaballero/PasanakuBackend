@@ -1,9 +1,10 @@
 package bo.aportaya.aportes.web;
 
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
-import bo.aportaya.aportes.aplicacion.CU21PagarConSaldo;
+import bo.aportaya.aportes.aplicacion.ConfirmacionDePago;
 import bo.aportaya.aportes.aplicacion.ConsultarObligacionesDelParticipante;
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
+import bo.aportaya.aportes.aplicacion.PagarCuotaConfirmada;
 import bo.aportaya.aportes.aplicacion.PagoAutomaticoDeLaPersona;
 import bo.aportaya.aportes.web.generado.modelo.EntradaPagoAutomatico;
 import bo.aportaya.aportes.web.generado.modelo.PagoAutomaticoDelParticipante;
@@ -30,7 +31,7 @@ abstract class RutasDelPagoAutomatico extends RutasDeLaPuntualidadParaTransparen
             CU21CobrarAporte cu21,
             SesionDeLaPeticion sesion,
             HechosDeGrupos grupos,
-            CU21PagarConSaldo conSaldo,
+            PagarCuotaConfirmada conSaldo,
             ObjectProvider<ConsultarObligacionesDelParticipante> obligacionesDelParticipante,
             ObjectProvider<PagoAutomaticoDeLaPersona> pagoAutomatico) {
         super(cu21, sesion, grupos, conSaldo, obligacionesDelParticipante);
@@ -51,7 +52,15 @@ abstract class RutasDelPagoAutomatico extends RutasDeLaPuntualidadParaTransparen
             UUID participanteId, EntradaPagoAutomatico entrada) {
         Traza.marcarCasoDeUso("CU-21", participanteId.toString());
         return respuesta(
-                participanteId, pagoAutomatico.getObject().fijar(participanteId, entrada.getActivo(), sesion.actual()));
+                participanteId,
+                pagoAutomatico
+                        .getObject()
+                        .fijar(
+                                participanteId,
+                                entrada.getActivo(),
+                                ConfirmacionDePago.Presentada.de(
+                                        entrada.getCuentaBilleteraId(), entrada.getEvidenciaMfa()),
+                                sesion.actual()));
     }
 
     private ResponseEntity<PagoAutomaticoDelParticipante> respuesta(UUID participanteId, Optional<Boolean> activo) {

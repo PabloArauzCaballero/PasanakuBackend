@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.AtaduraDeEvidencia;
+import bo.aportaya.identidad.dominio.ConTurno;
 import bo.aportaya.identidad.dominio.FactorPorCorreoDeOperador;
 import bo.aportaya.identidad.dominio.LigaduraDeRetiro;
 import bo.aportaya.identidad.dominio.puertos.DesafioDeFactor;
@@ -134,18 +135,21 @@ public class CU04StepUp {
     }
 
     /** v1: el desafio sin atadura (convivencia). */
+    @ConTurno
     @Transactional
     public Desafio abrir(String proposito, ContextoSesion ctx) {
         return abrir(proposito, Optional.empty(), Optional.empty(), ctx);
     }
 
     /** v2: con atadura, la evidencia que salga confirma ese acto, ese recurso y ese monto, y nada mas. */
+    @ConTurno
     @Transactional
     public Desafio abrir(String proposito, Optional<AtaduraDeEvidencia> atadura, ContextoSesion ctx) {
         return abrir(proposito, atadura, Optional.empty(), ctx);
     }
 
     /** F1.L4.M17: con ligadura, la evidencia de un retiro confirma ESE retiro (cuenta, destino, monto, moneda y clave). */
+    @ConTurno
     @Transactional
     public Desafio abrir(
             String proposito,
@@ -186,9 +190,8 @@ public class CU04StepUp {
                 ? desafio.emitir(ctx.usuarioId(), tipo, destino)
                 : desafio.emitir(ctx.usuarioId(), tipo);
         Instant vence = ahora.plus(VIDA_DEL_DESAFIO);
-        // La politica de fila de desafio_step_up solo admite al sistema: la persona no lee ni escribe sus desafios. Lo
-        // escribe
-        // el proceso, solo lo que dura la sentencia y siempre a nombre de quien esta en la sesion (como los codigos).
+        // La politica de fila de desafio_step_up solo admite al sistema: la persona no lee ni escribe sus desafios.
+        // Lo escribe el proceso, lo que dura la sentencia y a nombre de quien esta en la sesion (como los codigos).
         datos.conContexto(
                 ctx,
                 dsl -> Datos.comoSistema(dsl, () -> {
@@ -228,6 +231,7 @@ public class CU04StepUp {
      * {@code noRollbackFor}: el desafio se consume en el PRIMER intento aunque el codigo sea malo. Si el rechazo deshiciera
      * esa escritura, un codigo equivocado dejaria el desafio vivo y la fuerza bruta podria reintentar sobre el mismo.
      */
+    @ConTurno
     @Transactional(noRollbackFor = ErrorDeNegocio.class)
     public Evidencia verificar(UUID desafioId, String valor, ContextoSesion ctx) {
         // Un solo uso, acierte o no: reintentar sobre el mismo desafio es lo que la fuerza bruta necesita. REV-13 B3:
@@ -240,7 +244,7 @@ public class CU04StepUp {
                 .orElseThrow(
                         () -> new ErrorDeNegocio(CodigoError.de(4, 8), "Ese desafio ya se uso, vencio o no es tuyo."));
         // Tambien al cerrar: un desafio abierto antes de recuperar la clave no firma nada despues.
-        EsperaTrasRecuperarClave.exigirCumplida(
+        var recuperada = EsperaTrasRecuperarClave.exigirCumplida(
                 datos, accesos, a.proposito(), enfriamientoDelFactor, reloj.ahora(), ctx);
         if (!desafio.validar(ctx.usuarioId(), a.tipoDeFactor(), valor)) {
             throw new ErrorDeNegocio(CodigoError.de(4, 4), "Ese codigo ya no sirve. Pedi uno nuevo.");
@@ -253,7 +257,8 @@ public class CU04StepUp {
                 vigenciaDeLaEvidencia,
                 LigaduraDeRetiro.audienciaDe(a.proposito(), audiencia),
                 a.atadura(),
-                a.huellaDeLigadura());
+                a.huellaDeLigadura(),
+                recuperada);
         UUID jti = jtiDe(emitida.token());
         if (AtaduraDeEvidencia.PROPOSITO.equals(a.proposito())) {
             // REV-13 B4: la emision de una evidencia de OPERADOR deja rastro, en la MISMA transaccion (outbox, regla

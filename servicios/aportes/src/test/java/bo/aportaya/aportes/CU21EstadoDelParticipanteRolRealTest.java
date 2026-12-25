@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import bo.aportaya.aportes.aplicacion.ConsultarEstadoDelParticipante;
 import bo.aportaya.aportes.infraestructura.EstadoDelParticipanteRepositorio;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -31,6 +32,23 @@ class CU21EstadoDelParticipanteRolRealTest extends BaseDeObligacionesDelParticip
                     assertThat(e.obligacionesAbiertas()).isEqualTo(1);
                     assertThat(e.porAportar()).isEqualByComparingTo("500.00");
                     assertThat(e.moneda()).isEqualTo("BOB");
+                });
+    }
+
+    @Test
+    @DisplayName("cuadre · lo que falta de una cuota pagada en parte, y el recargo, tambien se deben: 500 + 200 + 25")
+    void loQueFaltaDeUnaParcial() {
+        Caso c = caso();
+        UUID parcial = otra(c, "PAGADO_PARCIAL", 10);
+        dslFixtura.execute("UPDATE aportes.obligacion_aporte SET monto_pagado = 100.00 WHERE id = ?", parcial);
+        dslFixtura.execute(
+                "UPDATE aportes.obligacion_aporte SET tipo = 'RECARGO_MORA', monto_esperado = 25.00 WHERE id = ?",
+                otra(c, "PENDIENTE", 10));
+
+        assertThat(estados.delUsuario(c.primera().participanteId(), como(c.usuario())))
+                .hasValueSatisfying(e -> {
+                    assertThat(e.obligacionesAbiertas()).isEqualTo(3);
+                    assertThat(e.porAportar()).isEqualByComparingTo("725.00");
                 });
     }
 

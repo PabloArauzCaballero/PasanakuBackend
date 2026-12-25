@@ -146,7 +146,7 @@ class CU30CompraAAliadoRolRealTest extends BaseDeTarifas {
         assertThat(cotizar(retencion, "comision-" + retencion, "COMPRA_A_ALIADO")
                         .estado())
                 .isEqualTo(400);
-        assertThat(cotizar(retencion, UUID.randomUUID().toString(), "RETIRO_ACREDITADO")
+        assertThat(cotizar(retencion, UUID.randomUUID().toString(), "RETIRO_EJECUTADO")
                         .estado())
                 .isEqualTo(403);
         assertThat(cotizaciones(retencion)).isZero();

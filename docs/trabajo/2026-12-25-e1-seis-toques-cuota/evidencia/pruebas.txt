@@ -1,0 +1,14 @@
+$ ./gradlew {check,webTest,integrationTest,contractTest} de servicios/aportes y :plataforma:comun-pruebas:testBarrido --continue
+BUILD SUCCESSFUL in 5m 8s
+aportes/build/test-results/test -> 128 pruebas, 0 fallas, 0 omitidas
+aportes/build/test-results/webTest -> 154 pruebas, 0 fallas, 0 omitidas
+  CU21PagoEnProcesoTest: 6 pruebas, 0 fallas
+  CU21TocarVariasVecesTest: 3 pruebas, 0 fallas
+aportes/build/test-results/integrationTest -> 383 pruebas, 0 fallas, 0 omitidas
+aportes/build/test-results/contractTest -> 6 pruebas, 0 fallas, 0 omitidas
+verificar_boveda rc=0
+verificar_seguridad rc=0
+verificar_criterios rc=0
+verificar_matriz_negativa rc=0
+verificar_narrativas rc=0
+verificar_rol_real rc=0
