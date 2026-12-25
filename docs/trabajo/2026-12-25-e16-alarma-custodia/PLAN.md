@@ -1,0 +1,25 @@
+# Plan — Función para la alarma de custodia
+
+- Fecha: 2026-12-25 · Repos afectados: PasanakuBackend · Predecesor: `-h17` de E6 (`7d859e4dc`), de donde sale esta rama
+- Resultado observable: el evaluador de alarmas puede saber si en alguna moneda falta o sobra plata en custodia, sin ver importes.
+- Kill-test: un asiento que saca plata de la custodia sin bajar lo que se debe, y la función que siga en cero.
+
+## Alcance
+- IN: `fn_ops_diferencia_de_custodia()` y su prueba.
+- OUT: las reglas ALR-33 y ALR-34, el aviso y su procedimiento (los escribe E6).
+- Ambigüedades registradas: si lo que va en camino (1.1.02) respalda, y si la comisión que queda en custodia cuenta como sobrante. Las responde Contabilidad; la función devuelve los dos casos de la primera.
+
+## H1 — La alarma puede leer la diferencia
+**CA:** Dado un mayor con una diferencia, cuando el rol de alarmas consulta, entonces recibe cuántas monedas, nunca cuánto ni en qué cuenta.
+**DoD:** prueba dirigida, esquema aplicado dos veces y verificadores en verde.
+**Estado:** HECHO
+
+### H1.S1 — La función
+**CA:** como el hito.
+**DoD:** M1 y M2.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Cuenta faltantes y sobrantes, con y sin lo que va en camino | cuadra, falta, sobra y en camino dan lo esperado | `:servicios:nucleo-financiero:integrationTest --tests '*DiferenciaDeCustodia*'` → 0 fallas | HECHO |
+| H1.S1.M2 | Solo `rol_alarmas` la ejecuta | `svc_nucleo_financiero` recibe permiso denegado, y `rol_alarmas` no lee la tabla | mismo comando | HECHO |

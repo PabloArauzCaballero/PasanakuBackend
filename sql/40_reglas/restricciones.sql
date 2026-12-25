@@ -4694,6 +4694,31 @@ $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SE
 REVOKE ALL ON FUNCTION fn_ops_control_de_saldos_contables() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_control_de_saldos_contables() TO rol_alarmas;
 
+-- ¿Lo que hay en custodia alcanza para lo que se debe? Lo lee la alarma cada minuto: sale del saldo guardado de cada cuenta
+-- (R-CTB-22), no de recorrer el mayor. Dice en cuántas monedas falta o sobra, nunca cuánto. Ajeno es lo de personas, grupos, fondo
+-- de garantía, saldos sin identificar y negocios. Las columnas `en_camino` suman 1.1.02, lo cobrado que todavía no llegó a la
+-- custodia: si eso respalda o no lo decide Contabilidad, y cuál se mira lo elige la regla de alerta.
+CREATE OR REPLACE FUNCTION fn_ops_diferencia_de_custodia()
+RETURNS TABLE (faltan INTEGER, sobran INTEGER, faltan_con_en_camino INTEGER, sobran_con_en_camino INTEGER,
+               calculada_en TIMESTAMPTZ) AS $$
+  WITH por_moneda AS (
+    SELECT COALESCE(SUM(c.saldo) FILTER (WHERE c.codigo = '1.1.01'), 0) AS custodia,
+           COALESCE(SUM(c.saldo) FILTER (WHERE c.codigo = '1.1.02'), 0) AS en_camino,
+           COALESCE(SUM(c.saldo) FILTER (WHERE c.codigo NOT IN ('1.1.01', '1.1.02')), 0) AS ajeno
+      FROM nucleo_financiero.cuenta_contable c
+     WHERE c.codigo IN ('1.1.01', '1.1.02', '2.1.01', '2.1.02', '2.1.03', '2.1.04', '2.3.02')
+     GROUP BY c.moneda
+  )
+  SELECT (count(*) FILTER (WHERE custodia < ajeno))::integer,
+         (count(*) FILTER (WHERE custodia > ajeno))::integer,
+         (count(*) FILTER (WHERE custodia + en_camino < ajeno))::integer,
+         (count(*) FILTER (WHERE custodia + en_camino > ajeno))::integer,
+         clock_timestamp()
+    FROM por_moneda
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_diferencia_de_custodia() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_diferencia_de_custodia() TO rol_alarmas;
+
 -- R-CTB-10 · el movimiento y su cuenta hablan la misma moneda
 --
 -- fn_ctb_recalcular_saldo suma debe y haber de una cuenta sin mirar moneda: si una
