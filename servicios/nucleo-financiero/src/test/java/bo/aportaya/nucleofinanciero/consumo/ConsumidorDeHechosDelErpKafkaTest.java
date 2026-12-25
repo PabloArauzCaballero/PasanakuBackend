@@ -4,11 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import bo.aportaya.nucleofinanciero.aplicacion.AsentarHechosDelErp;
 import bo.aportaya.nucleofinanciero.dominio.HechoDelErp;
@@ -83,6 +86,23 @@ class ConsumidorDeHechosDelErpKafkaTest {
         var cobro = ConsumidorDeHechosDelErpKafka.hecho(pacto.path("ejemploDeCobro"));
         assertThat(cobro.regla()).contains(new HechoDelErp.Regla("BANCO_PROPIO", "POR_COBRAR_FACTURA_PUBLICIDAD"));
         assertThat(cobro.cuentaGastoId()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("limite: solo un repetido vuelve a avisar; uno nuevo ya avisa al asentarse")
+    void repetido() throws IOException {
+        var alta = pacto("erp-nucleo-financiero-hecho-contable");
+        var baja = pacto("erp-nucleo-financiero-hecho-contable-anulado");
+        when(hechos.recibir(any(HechoDelErp.class), any(), any())).thenReturn(true, false);
+        when(hechos.recibir(any(Anulacion.class), any(), any())).thenReturn(false);
+
+        consumidor.alRecibir(registro(alta, alta.path("ejemplo")));
+        verify(hechos, never()).volverAAvisar(any(), any(), anyBoolean(), any());
+
+        consumidor.alRecibir(registro(alta, alta.path("ejemplo")));
+        verify(hechos).volverAAvisar(eq(OrigenAsiento.FACTURA_PROVEEDOR), any(), eq(false), any());
+        consumidor.alRecibir(registro(baja, baja.path("ejemplo")));
+        verify(hechos).volverAAvisar(eq(OrigenAsiento.PAGO_PROVEEDOR), any(), eq(true), any());
     }
 
     @Test

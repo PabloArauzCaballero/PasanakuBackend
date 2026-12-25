@@ -66,6 +66,10 @@ public class ConsumidorDeHechosDelErpKafka {
             default -> throw new IllegalArgumentException("Evento que este consumidor no espera: " + evento.tipo());
         }
         try {
+            if (!nuevo) {
+                boolean anulado = evento.tipo().equals("erp.hecho_contable_anulado");
+                hechos.volverAAvisar(tipo.origen(), origenId, anulado, evento.correlationId());
+            }
             hechos.asentar(tipo.origen(), origenId);
             BITACORA.info("{} {} en el libro, nuevo={}", tipo, origenId, nuevo);
         } catch (ErrorDeNegocio espera) {

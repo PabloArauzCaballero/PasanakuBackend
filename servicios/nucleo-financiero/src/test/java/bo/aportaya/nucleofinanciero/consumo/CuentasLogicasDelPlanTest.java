@@ -66,6 +66,37 @@ class CuentasLogicasDelPlanTest {
         assertThat(defectos(configuracion, plan())).isEmpty();
     }
 
+    /** De la gente y de la empresa, como las separa R-CTB-24, y lo que no es plata guardada de nadie. */
+    private static final Pattern DE_LA_GENTE = Pattern.compile("(1\\.1\\.0[123]|2\\.1)(\\..*)?");
+
+    private static final Pattern DE_LA_EMPRESA = Pattern.compile("1\\.1\\.04(\\..*)?|2\\.[23](\\..*)?");
+
+    @Test
+    @DisplayName(
+            "limite · R-CTB-24: toda cuenta de disponibilidades y de pasivo dice de quien es la plata; una nueva obliga a decidirlo")
+    void nadieQuedaSinClasificar() throws IOException {
+        assertThat(sinClasificar(plan())).isEmpty();
+
+        var conUnaNueva = new HashMap<>(plan());
+        conUnaNueva.put("1.1.05", true);
+        conUnaNueva.put("2.4.01", true);
+        assertThat(sinClasificar(conUnaNueva)).containsExactlyInAnyOrder("1.1.05", "2.4.01");
+
+        assertThat(leer(RAIZ.resolve("sql/40_reglas/restricciones.sql")))
+                .as("es la misma separacion que hace cumplir la base")
+                .contains("'^(1\\.1\\.0[123]|2\\.1)(\\.|$)'", "'^1\\.1\\.04(\\.|$)'");
+    }
+
+    private static List<String> sinClasificar(Map<String, Boolean> plan) {
+        return plan.entrySet().stream()
+                .filter(Map.Entry::getValue)
+                .map(Map.Entry::getKey)
+                .filter(c -> c.startsWith("1.1.") || c.startsWith("2."))
+                .filter(c -> !DE_LA_GENTE.matcher(c).matches()
+                        && !DE_LA_EMPRESA.matcher(c).matches())
+                .toList();
+    }
+
     @Test
     @DisplayName("invalido · un titulo y una cuenta inexistente se detectan")
     void detectaTituloEInexistente() throws IOException {

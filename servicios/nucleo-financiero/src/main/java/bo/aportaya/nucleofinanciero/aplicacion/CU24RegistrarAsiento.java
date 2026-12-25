@@ -4,6 +4,7 @@ import bo.aportaya.nucleofinanciero.dominio.CuadrarPartidas;
 import bo.aportaya.nucleofinanciero.dominio.OrigenAsiento;
 import bo.aportaya.nucleofinanciero.dominio.Partida;
 import bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio.AsientoDelOrigen;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -94,16 +95,7 @@ public class CU24RegistrarAsiento {
                     descripcion);
         }
 
-        outbox.emitir(
-                dsl,
-                new EventoDominio(
-                        "nucleo_financiero.asiento_registrado",
-                        "asiento_contable",
-                        asiento.id(),
-                        Map.of(
-                                "origenTipo", entrada.origenTipo().name(),
-                                "origenId", entrada.origenId().toString()),
-                        UUID.fromString(ctx.traza().id())));
+        avisarRegistrado(dsl, asiento.id(), entrada.origenTipo().name(), entrada.origenId(), ctx);
 
         // Regla 90.2.1: sin importes. La linea lleva el usuario de la sesion, y juntos dicen cuanto movio una persona.
         BITACORA.info(
@@ -161,14 +153,7 @@ public class CU24RegistrarAsiento {
             totalHaber = totalHaber.mas(Dinero.de(m.debe(), monedaDelOriginal));
         }
 
-        outbox.emitir(
-                dsl,
-                new EventoDominio(
-                        "nucleo_financiero.asiento_reversado",
-                        "asiento_contable",
-                        reversa.id(),
-                        Map.of("asientoOriginalId", asientoOriginalId.toString()),
-                        UUID.fromString(ctx.traza().id())));
+        avisarReversado(dsl, reversa.id(), asientoOriginalId, original.origenTipo(), original.origenId(), ctx);
 
         BITACORA.warn(
                 "CU-24 · Asiento contable reversado: original={}, reversa={}, motivo={}",
@@ -176,6 +161,43 @@ public class CU24RegistrarAsiento {
                 reversa.id(),
                 motivo);
         return new SalidaAsiento(reversa.id(), reversa.numero(), totalDebe, totalHaber);
+    }
+
+    /** Otra vez el aviso de un asiento que ya esta: quien lo perdio lo recupera, y el libro no cambia. */
+    void volverAAvisar(
+            DSLContext dsl, AsientoDelOrigen asiento, OrigenAsiento tipo, UUID origenId, ContextoSesion ctx) {
+        if (asiento.asientoReversaId() == null) {
+            avisarRegistrado(dsl, asiento.id(), tipo.name(), origenId, ctx);
+        } else {
+            avisarReversado(dsl, asiento.id(), asiento.asientoReversaId(), tipo.name(), origenId, ctx);
+        }
+    }
+
+    private void avisarRegistrado(DSLContext dsl, UUID asientoId, String tipo, UUID origenId, ContextoSesion ctx) {
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "nucleo_financiero.asiento_registrado",
+                        "asiento_contable",
+                        asientoId,
+                        Map.of("origenTipo", tipo, "origenId", origenId.toString()),
+                        UUID.fromString(ctx.traza().id())));
+    }
+
+    /** Dice que documento se revierte: su dueño puede recibirlo antes que el aviso del asiento original. */
+    private void avisarReversado(
+            DSLContext dsl, UUID reversaId, UUID originalId, String tipo, UUID origenId, ContextoSesion ctx) {
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "nucleo_financiero.asiento_reversado",
+                        "asiento_contable",
+                        reversaId,
+                        Map.of(
+                                "asientoOriginalId", originalId.toString(),
+                                "origenTipo", tipo,
+                                "origenId", origenId.toString()),
+                        UUID.fromString(ctx.traza().id())));
     }
 
     /** El actor Sistema no deja {@code registrado_por}: no hay una persona detrás del hecho. */

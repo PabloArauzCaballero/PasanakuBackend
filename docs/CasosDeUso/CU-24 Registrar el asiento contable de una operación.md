@@ -110,13 +110,14 @@ export const ErroresCU24 = {
 | Emite | Dispara | Exige |
 | --- | --- | --- |
 | `asiento.registrado` | Actualiza saldos de cuenta y alimenta el cierre diario | Interno |
-| `asiento.reversado` | Asiento inverso enlazado al original | `CONTABILIDAD` |
+| `asiento.reversado` | Asiento inverso enlazado al original; dice de qué documento es | `CONTABILIDAD` |
 
 **Consume** los eventos de `garantia` que traen un `asiento` propuesto (`respaldo_reservado`, `respaldo_ampliado`, `respaldo_liberado`, `respaldo_recuperado`, `cobertura_empresarial_aplicada`, `cobertura_empresarial_reversada`) con cuentas **lógicas** que contabilidad mapea al plan por moneda (`aportaya.contabilidad.cuentas-logicas.<LOGICA>.<MONEDA>`; sin mapeo el evento se rechaza y no se asienta). La marca de evento consumido y el asiento van en la misma transacción: un evento repetido produce un solo asiento, y una reversa produce el contra-asiento enlazado, nunca un `UPDATE`.
 
 **Consume** también lo que avisa el ERP (`erp.hecho_contable` y `erp.hecho_contable_anulado`), que no trae cuentas. Cada aviso
 queda en [[hecho_contable_recibido]] y se asienta una sola vez (`R-CTB-23`), con la fecha del documento; si ese mes ya cerró, cae
-en el primero abierto. Una anulación es el contra-asiento del original.
+en el primero abierto. Una anulación es el contra-asiento del original. Si el ERP repite un aviso ya asentado, el libro no cambia y
+vuelve a avisarle con el mismo asiento, por si el primer aviso se perdió.
 
 | Hecho | Debe | Haber |
 | --- | --- | --- |

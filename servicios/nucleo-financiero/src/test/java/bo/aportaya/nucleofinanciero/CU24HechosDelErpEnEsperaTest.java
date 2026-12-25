@@ -36,6 +36,10 @@ class CU24HechosDelErpEnEsperaTest extends BaseDeHechosDelErp {
         asentar(Tipo.FACTURA_APROBADA, factura);
 
         assertThat(asientosDe(factura)).containsExactly("CONFIRMADO " + enero(5), "REVERSADO " + enero(9));
+        assertThat(avisosDe(factura))
+                .as("los dos avisos dicen de que documento son")
+                .containsExactlyInAnyOrder(
+                        "nucleo_financiero.asiento_registrado", "nucleo_financiero.asiento_reversado");
         saldos("0.00", "0.00", "0.00");
     }
 
@@ -94,6 +98,50 @@ class CU24HechosDelErpEnEsperaTest extends BaseDeHechosDelErp {
                                 pago)
                         .getValues(0, String.class))
                 .containsExactlyInAnyOrder(proveedores + " 40.00 0.00", banco + " 0.00 40.00");
+    }
+
+    @Test
+    @DisplayName(
+            "reintento: un repetido ya asentado vuelve a avisar lo suyo, sin otro asiento; uno en espera no avisa nada")
+    void vuelveAAvisar() {
+        UUID factura = UUID.randomUUID();
+        recibir(hecho(Tipo.FACTURA_APROBADA, factura, enero(5), "77.00", null));
+        volverAAvisar(factura, false);
+        assertThat(avisosDe(factura)).isEmpty();
+
+        mes(1, "ABIERTO");
+        asentar(Tipo.FACTURA_APROBADA, factura);
+        volverAAvisar(factura, false);
+        volverAAvisar(factura, true);
+        assertThat(avisosDe(factura))
+                .containsExactly("nucleo_financiero.asiento_registrado", "nucleo_financiero.asiento_registrado");
+
+        anular(Tipo.FACTURA_APROBADA, factura, enero(6));
+        asentar(Tipo.FACTURA_APROBADA, factura);
+        volverAAvisar(factura, true);
+        assertThat(avisosDe(factura)).filteredOn(a -> a.endsWith("reversado")).hasSize(2);
+        assertThat(asientosDe(factura)).hasSize(2);
+        assertThat(dsl.fetchOne(
+                                """
+                                SELECT count(DISTINCT agregado_id) FROM nucleo_financiero.evento_dominio
+                                 WHERE payload->>'origenId' = ? AND tipo LIKE '%.asiento_re%'
+                                """,
+                                factura.toString())
+                        .get(0, Integer.class))
+                .as("los repetidos nombran los mismos dos asientos")
+                .isEqualTo(2);
+    }
+
+    private void volverAAvisar(UUID factura, boolean anulacion) {
+        enSuTransaccion.executeWithoutResult(
+                e -> hechos.volverAAvisar(OrigenAsiento.FACTURA_PROVEEDOR, factura, anulacion, UUID.randomUUID()));
+    }
+
+    private static List<String> avisosDe(UUID documento) {
+        return dsl.fetch(
+                        "SELECT tipo FROM nucleo_financiero.evento_dominio WHERE payload->>'origenId' = ? AND payload->>'origenTipo' = 'FACTURA_PROVEEDOR'",
+                        documento.toString())
+                .getValues(0, String.class);
     }
 
     /** Lo que ve la alarma: cuantos esperan en toda la base. */
