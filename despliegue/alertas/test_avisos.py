@@ -26,12 +26,17 @@ CONFIG = {"apto_produccion": False, "reglas": [REGLA], "avisos": yaml.safe_load(
 
 class CampanaFalsa:
     def __init__(self):
-        self.recibidos, self.caida = [], False
+        self.recibidos, self.correos, self.caida = [], [], False
 
     def avisar(self, *aviso):
         if self.caida:
             raise avisos.NoEntregado("caida")
         self.recibidos.append(aviso)
+
+    def correo(self, *aviso):
+        if self.caida:
+            raise avisos.NoEntregado("caida")
+        self.correos.append(aviso)
 
 
 class VueltaTest(unittest.TestCase):
@@ -41,14 +46,14 @@ class VueltaTest(unittest.TestCase):
         self.campana, self.estado = CampanaFalsa(), {}
         self.hora = datetime.datetime(2026, 1, 1, tzinfo=datetime.timezone.utc)
 
-    def vuelta(self, conteo, veces=1):
+    def vuelta(self, conteo, veces=1, config=CONFIG, correo=False):
         def contar(_):
             if isinstance(conteo, Exception):
                 raise conteo
             return conteo
         for _ in range(veces):
             self.hora += datetime.timedelta(minutes=1)
-            problemas = avisos.vuelta(CONFIG, self.estado, contar, self.campana, lambda: self.hora)
+            problemas = avisos.vuelta(config, self.estado, contar, self.campana, lambda: self.hora, correo)
         return problemas
 
     def titulos(self):
@@ -63,6 +68,37 @@ class VueltaTest(unittest.TestCase):
         self.vuelta(0, 80)
         self.assertEqual(self.titulos(), ["Alarma", "Resuelta"])
         self.assertEqual(self.estado["ALR-99"]["tipo"], "en calma")
+
+    CRITICA = CONFIG | {"reglas": [REGLA | {"severidad": "CRITICA"}]}
+
+    def test_correcto_una_critica_sale_tambien_por_correo_una_vez_y_cuando_se_resuelve(self):
+        self.vuelta(2, 5, self.CRITICA, True)
+        self.vuelta(0, 80, self.CRITICA, True)
+        self.assertEqual([c[:2] for c in self.campana.correos], [("ALR-99", "DISPARADA"), ("ALR-99", "RESUELTA")])
+
+    def test_limite_por_correo_solo_las_criticas_y_solo_si_esta_encendido(self):
+        self.vuelta(2, 5, CONFIG, True)
+        self.assertEqual(self.campana.correos, [])
+        self.estado.clear()
+        self.vuelta(2, 5, self.CRITICA, False)
+        self.assertEqual(self.campana.correos, [])
+        self.assertEqual(len(self.campana.recibidos), 4)
+
+    def test_invalido_si_el_correo_falla_la_campana_avisa_igual_y_el_correo_se_reintenta_con_la_misma_clave(self):
+        claves, correo = [], self.campana.correo
+
+        def falla(*aviso):
+            claves.append(aviso[2])
+            raise avisos.NoEntregado("identidad respondio 503")
+
+        self.campana.correo = falla
+        problemas = self.vuelta(2, 4, self.CRITICA, True)
+        self.assertEqual(len(self.campana.recibidos), 2)
+        self.assertTrue(problemas)
+        self.campana.correo = correo
+        self.assertEqual(self.vuelta(2, 3, self.CRITICA, True), [])
+        self.assertEqual(len(self.campana.correos), 1)
+        self.assertEqual({self.campana.correos[0][2]}, set(claves))
 
     def test_limite_una_sola_lectura_no_avisa_y_la_segunda_si(self):
         self.vuelta(1), self.vuelta(0, 20)
@@ -145,6 +181,37 @@ class ServiciosEsperadosTest(unittest.TestCase):
         self.assertNotIn("@", consulta)
         for esquema in config["outbox"]["esquemas"]:
             self.assertIn(f'"{esquema.replace("_", "-")}"', consulta)
+
+
+class SinMedidaTest(unittest.TestCase):
+    """`requiere`: si el servicio que mide esta caido no se sabe nada, y no saber no es estar resuelto."""
+
+    REGLA = {"fuente": "prometheus", "detector": "detector", "requiere": "medida"}
+
+    def contar(self, medida, detector):
+        real = ev.consultar_prometheus
+        self.addCleanup(setattr, ev, "consultar_prometheus", real)
+        ev.consultar_prometheus = lambda url, promql, parametros: {"medida": medida, "detector": detector}[promql]
+        return ev.contar(None, "http://prometheus", self.REGLA, {}, {})
+
+    def test_correcto_con_medida_cuenta_lo_que_dice_el_detector(self):
+        self.assertEqual(self.contar(1, 2), 2)
+        self.assertEqual(self.contar(1, 0), 0)
+
+    def test_limite_sin_medida_no_es_cero(self):
+        self.assertIsNone(self.contar(0, 0))
+
+    def test_limite_sin_medida_una_alarma_disparada_sigue_disparada(self):
+        t = datetime.datetime(2026, 12, 25, tzinfo=datetime.timezone.utc)
+        limites = yaml.safe_load(ev.REGLAS.read_text(encoding="utf-8"))["avisos"]
+        a = None
+        for _ in range(3):
+            a = avisos.transicion(a, 2, limites, t)
+            a |= {"para": ["TESORERIA"], "avisados": ["TESORERIA"], "supieron": ["TESORERIA"]}
+        self.assertEqual(a["tipo"], "disparada")
+        for _ in range(200):
+            a = avisos.transicion(a, None, limites, t)
+        self.assertEqual(a["tipo"], "disparada")
 
 
 class CampanaHttpTest(unittest.TestCase):

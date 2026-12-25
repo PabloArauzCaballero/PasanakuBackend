@@ -22,6 +22,9 @@ parametros:
   proveedor_porcentaje: 20  # % de llamadas fallidas a un proveedor en 30 min    (provisorio)
   proveedor_minimo: 5       # llamadas en 30 min para que el % signifique algo   (provisorio)
   compras_trabadas_maximo: 0  # compras con dinero apartado que hay que revisar (provisorio)
+  dinero_minutos: 15        # minutos que un pedido de dinero puede esperar a nucleo (provisorio)
+  pendiente_horas: 24       # horas que un pendiente de Tesoreria puede seguir abierto antes de avisar (orquestadora, 2026-12-25)
+  aviso_minutos: 15         # minutos que un aviso de seguridad puede tardar en salir (provisorio)
   cola_muerta_maximo: 0     # mensajes que agotaron sus intentos sin reprocesar  (provisorio)
 
 # E6 · Cuando avisar. PROVISORIO. Se dispara con `vueltas_positivas` de las ultimas `de_las_ultimas` (una vuelta por minuto): una
@@ -201,6 +204,7 @@ reglas:
     runbook: docs/operacion/alarmas/ALR-08-mensajes-en-cola-muerta.md
     fuente: prometheus
     # `last_over_time`: mientras notificaciones se reinicia no hay medida, y sin medida la alarma no se da por resuelta.
+    requiere: count(last_over_time(aportaya_notificaciones_cola_muerta[15m]))
     detector: |
       max(last_over_time(aportaya_notificaciones_cola_muerta[15m]) > :cola_muerta_maximo)
 
@@ -216,8 +220,9 @@ reglas:
     evento_notificable: OPERACION_COMPRAS_TRABADAS
     runbook: docs/operacion/alarmas/ALR-09-compras-trabadas.md
     fuente: prometheus
-    # Maximo entre replicas y de 15 minutos: mientras publicidad se reinicia no hay medida, y sin medida no se da por
-    # resuelta.
+    # Maximo entre replicas y de 15 minutos, por los reinicios. Con publicidad caida mas tiempo no hay medida: `requiere` deja la
+    # alarma como estaba en vez de darla por resuelta (de la caida avisa ALR-07).
+    requiere: count(last_over_time(aportaya_publicidad_compras_trabadas[15m]))
     detector: |
       max(max_over_time(aportaya_publicidad_compras_trabadas[15m]) > :compras_trabadas_maximo)
 
@@ -226,8 +231,9 @@ reglas:
     aviso: "Las apps o las webs están mandando tantos errores distintos que algunos no se registran."
     enlace: /sistemas/servicios
     descripcion: >-
-      En los ultimos 15 minutos auditoria descarto errores de los clientes por el tope de errores distintos por hora. Es señal de
-      una falla nueva y extendida, y de que la lista de errores esta incompleta.
+      En los ultimos 15 minutos auditoria descarto errores de los clientes: por el tope de errores distintos por hora
+      (`grupos_nuevos`) o porque llego a su tope total (`total`). La lista de errores esta incompleta. Un solo cliente en bucle
+      (`sesion`) no cuenta: no le quita lugar a nadie.
     severidad: ALTA
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: ADMIN_PLATAFORMA
@@ -236,7 +242,131 @@ reglas:
     fuente: prometheus
     # Con `offset` y no con `increase`: el contador nace con el primer descarte (ver ALR-05).
     detector: |
-      ceil(sum((aportaya_errores_cliente_descartados_total{motivo="grupos_nuevos"} - aportaya_errores_cliente_descartados_total{motivo="grupos_nuevos"} offset 15m) >= 0 or aportaya_errores_cliente_descartados_total{motivo="grupos_nuevos"}) > 0)
+      ceil(sum((aportaya_errores_cliente_descartados_total{motivo=~"total|grupos_nuevos"} - aportaya_errores_cliente_descartados_total{motivo=~"total|grupos_nuevos"} offset 15m) >= 0 or aportaya_errores_cliente_descartados_total{motivo=~"total|grupos_nuevos"}) > 0)
+
+  # ── E6 · dinero, sello y consumo. Las dos de SQL leen por funcion: rol_alarmas ve cuantos hay, nunca el contenido.
+  - id: ALR-11
+    nombre: dinero_sin_asentar
+    aviso: "Hay operaciones de dinero hechas que el libro contable todavía no registró. Es urgente: seguí el procedimiento."
+    enlace: /sistemas/outbox
+    descripcion: >-
+      Un servicio ya cobro, devolvio o desembolso y le pidio a nucleo-financiero que lo aplique o lo asiente, y paso mas de
+      :dinero_minutos minutos sin que nucleo lo procese. El libro y las billeteras no reflejan esa plata.
+    severidad: CRITICA
+    responsable_rol: TESORERIA
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_DINERO_SIN_ASENTAR
+    runbook: docs/operacion/alarmas/ALR-11-dinero-sin-asentar.md
+    detector: |
+      SELECT coalesce(sum(cuantos), 0) FROM aportes.fn_ops_pedidos_de_dinero_sin_aplicar(:dinero_minutos)
+    evidencia: |
+      SELECT tipo, cuantos, desde FROM aportes.fn_ops_pedidos_de_dinero_sin_aplicar(:dinero_minutos) ORDER BY desde LIMIT 5
+
+  - id: ALR-12
+    nombre: libro_contable_apagado
+    aviso: "El registro contable automático está apagado: la plata se mueve y el libro no se entera. Es urgente."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      nucleo-financiero informa que uno de sus consumos de dinero esta apagado por configuracion. En un entorno desplegado
+      ninguno puede estarlo.
+    severidad: CRITICA
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: TESORERIA
+    evento_notificable: OPERACION_LIBRO_APAGADO
+    runbook: docs/operacion/alarmas/ALR-12-libro-contable-apagado.md
+    fuente: prometheus
+    requiere: count(last_over_time(aportaya_mayor_consumo_encendido[15m]))
+    # El minimo entre replicas: alcanza con que una lo tenga apagado.
+    detector: |
+      count(min by (consumo) (last_over_time(aportaya_mayor_consumo_encendido[15m])) == 0)
+
+  - id: ALR-13
+    nombre: devoluciones_sin_resolver
+    aviso: "Hay fondos de garantía que no pudieron descontar una devolución. Tesorería tiene que resolverlo."
+    enlace: /tablero
+    descripcion: >-
+      Hace mas de :pendiente_horas horas que una devolucion quedo pendiente porque el fondo ya habia gastado esa plata
+      (R-GAR-20). Mientras siga asi, el fondo de ese grupo no se reparte.
+    severidad: ALTA
+    responsable_rol: TESORERIA
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_DEVOLUCION_PENDIENTE
+    runbook: docs/operacion/alarmas/ALR-13-devoluciones-sin-resolver.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_devoluciones_sin_resolver(:pendiente_horas)
+    evidencia: |
+      SELECT cuantos, desde FROM aportes.fn_ops_devoluciones_sin_resolver(:pendiente_horas)
+
+  - id: ALR-14
+    nombre: asientos_sin_sellar
+    aviso: "Hay asientos contables que quedaron fuera del sello de transparencia. No falta plata: falta sellarlos."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      El control diario del sello encontro asientos del libro que ningun sello cubre.
+    severidad: ALTA
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_ASIENTOS_SIN_SELLAR
+    runbook: docs/operacion/alarmas/ALR-14-asientos-sin-sellar.md
+    fuente: prometheus
+    # El control corre una vez por dia y tras un reinicio informa NaN hasta la proxima corrida. `>= 0` deja afuera los NaN: vale la
+    # ultima medida buena de las ultimas 26 horas.
+    requiere: count(last_over_time((aportaya_transparencia_control_del_sello_asientos_sin_sellar >= 0)[26h:5m]))
+    detector: |
+      max(last_over_time((aportaya_transparencia_control_del_sello_asientos_sin_sellar >= 0)[26h:5m]) > 0)
+
+  - id: ALR-15
+    nombre: control_del_sello_detenido
+    aviso: "El control diario del sello de transparencia dejó de correr: no se sabe si hay asientos sin sellar."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      Pasaron mas de 26 horas sin una corrida buena del control del sello, que corre una vez por dia. La alarma existe desde que
+      transparencia informa esa medida: antes no hay nada que esperar.
+    severidad: ALTA
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_CONTROL_DEL_SELLO_DETENIDO
+    runbook: docs/operacion/alarmas/ALR-15-control-del-sello-detenido.md
+    fuente: prometheus
+    # Existia hace 26 horas (aunque fuera NaN) y desde entonces nadie informo un exito.
+    detector: |
+      count(
+        group(present_over_time(aportaya_transparencia_control_del_sello_ultimo_exito_epoch_segundos[6d] offset 26h))
+        unless (max(max_over_time(aportaya_transparencia_control_del_sello_ultimo_exito_epoch_segundos[26h])) > time() - 26 * 3600))
+
+  - id: ALR-16
+    nombre: aviso_de_seguridad_sin_salir
+    aviso: "Un correo de seguridad obligatorio no salió: los superusuarios pueden no saber de un cambio de accesos."
+    enlace: /sistemas/proveedores
+    descripcion: >-
+      En las ultimas 24 horas, un aviso obligatorio de cambio de acceso de un operador fallo, se suprimio o lleva mas de
+      :aviso_minutos minutos sin salir.
+    severidad: CRITICA
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: RESPONSABLE_SEGURIDAD
+    evento_notificable: OPERACION_AVISO_DE_SEGURIDAD
+    runbook: docs/operacion/alarmas/ALR-16-aviso-de-seguridad-sin-salir.md
+    detector: |
+      SELECT coalesce(sum(cuantos), 0) FROM aportes.fn_ops_avisos_de_seguridad_sin_salir(:aviso_minutos)
+    evidencia: |
+      SELECT estado, cuantos, desde FROM aportes.fn_ops_avisos_de_seguridad_sin_salir(:aviso_minutos) ORDER BY desde LIMIT 5
+
+  - id: ALR-17
+    nombre: sin_superusuario
+    aviso: "No queda ningún superusuario a quien mandarle los correos de seguridad. Hay que designar uno ahora."
+    enlace: /sistemas/accesos
+    descripcion: >-
+      En las ultimas 24 horas identidad tuvo que mandar un aviso obligatorio a los superusuarios de Sistemas y no encontro a
+      ninguno.
+    severidad: CRITICA
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: RESPONSABLE_SEGURIDAD
+    evento_notificable: OPERACION_SIN_SUPERUSUARIO
+    runbook: docs/operacion/alarmas/ALR-17-sin-superusuario.md
+    fuente: prometheus
+    # El contador no existe hasta el primer caso y vuelve a cero al reiniciar: por eso la resta con `offset` y no el valor.
+    detector: |
+      ceil(sum((identidad_avisos_sin_superusuario_total - identidad_avisos_sin_superusuario_total offset 24h) >= 0 or identidad_avisos_sin_superusuario_total) > 0)
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.

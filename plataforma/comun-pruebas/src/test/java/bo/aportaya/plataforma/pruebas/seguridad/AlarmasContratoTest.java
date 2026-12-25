@@ -48,7 +48,14 @@ class AlarmasContratoTest {
             "servicio_sin_senal",
             "mensajes_en_cola_muerta",
             "compras_trabadas",
-            "errores_de_la_app_sin_registrar");
+            "errores_de_la_app_sin_registrar",
+            "dinero_sin_asentar",
+            "libro_contable_apagado",
+            "devoluciones_sin_resolver",
+            "asientos_sin_sellar",
+            "control_del_sello_detenido",
+            "aviso_de_seguridad_sin_salir",
+            "sin_superusuario");
     private static final Pattern ESCRITURA =
             Pattern.compile("(?i)\\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|copy)\\b");
     private static final Pattern PARAMETRO = Pattern.compile("(?<![:\\w]):([a-z_]+)\\b");
@@ -242,6 +249,12 @@ class AlarmasContratoTest {
     private static Set<String> tablasDelEsquema() throws IOException {
         Pattern crear = Pattern.compile("CREATE TABLE IF NOT EXISTS ([a-z_]+\\.[a-z_]+)");
         Set<String> tablas = new HashSet<>();
+        // Las funciones de conteo de rol_alarmas (fn_ops_*) viven en el esquema de las funciones de regla.
+        Matcher f = Pattern.compile("CREATE OR REPLACE FUNCTION (fn_ops_[a-z_]+)")
+                .matcher(Files.readString(raiz.resolve("sql/40_reglas/restricciones.sql")));
+        while (f.find()) {
+            tablas.add("aportes." + f.group(1));
+        }
         try (Stream<Path> sql = Files.walk(raiz.resolve("sql"))) {
             for (Path archivo : sql.filter(p -> p.toString().endsWith(".sql"))
                     .filter(p -> {

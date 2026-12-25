@@ -1,0 +1,41 @@
+== en orden
+[ALR-11] dinero_sin_asentar: en orden
+[ALR-13] devoluciones_sin_resolver: en orden
+rol_alarmas ve ALR-11=0 ALR-13=0
+== inyectado: 1 desembolso de hace 20 min y 1 cobro de ayer (suenan); 1 desembolso de hace 5 min y 1 devengo exonerado (no)
+== y 2 devoluciones pendientes: una de hace 25 horas (suena) y una de hace 2 (no)
+[ALR-11] dinero_sin_asentar: DISPARADA (2) -> ninguno (0 destinatario/s) · procedimiento docs/operacion/alarmas/ALR-11-dinero-sin-asentar.md
+[ALR-13] devoluciones_sin_resolver: DISPARADA (1) -> ninguno (0 destinatario/s) · procedimiento docs/operacion/alarmas/ALR-13-devoluciones-sin-resolver.md
+rol_alarmas ve ALR-11=2 ALR-13=1
+== nucleo los proceso
+[ALR-11] dinero_sin_asentar: en orden
+[ALR-13] devoluciones_sin_resolver: DISPARADA (1) -> ninguno (0 destinatario/s) · procedimiento docs/operacion/alarmas/ALR-13-devoluciones-sin-resolver.md
+rol_alarmas ve ALR-11=0 ALR-13=1
+== el contenido de un evento, con el rol de las alarmas
+ERROR:  permission denied for table evento_dominio
+== metricas (promtool, consultas reales de reglas.yml)
+OK · ALR-09 · publicidad se cae con 2 compras trabadas: no se da por resuelta
+OK · ALR-09 · se arreglan de verdad
+OK · ALR-10 · un solo cliente en bucle no quita lugar a nadie
+OK · ALR-10 · la replica llega a su tope total
+OK · ALR-10 · demasiados errores distintos, y despues para
+OK · ALR-12 · todo encendido
+OK · ALR-12 · una de dos replicas lo tiene apagado
+OK · ALR-12 · nucleo todavia no informa la medida
+OK · ALR-14 · hay 3 sin sellar; un reinicio pone NaN y no la calla; la corrida siguiente da 0
+OK · ALR-14 · recien desplegado: solo NaN
+OK · ALR-14 · transparencia sin esta version
+OK · ALR-15 · corre todos los dias (la ultima buena se mueve)
+OK · ALR-15 · dejo de correr despues del primer dia
+OK · ALR-15 · nunca corrio: NaN desde el despliegue
+OK · ALR-15 · un reinicio pone NaN despues de una corrida buena
+OK · ALR-15 · transparencia sin esta version
+OK · ALR-17 · nunca falto: el contador no existe
+OK · ALR-17 · falto una vez: suena un dia y se apaga
+OK · ALR-17 · un reinicio vuelve el contador a cero y falta otra vez
+== avisos de seguridad (base local, rol_alarmas): cuentan FALLIDA, SUPRIMIDA y EN_COLA de hace 30 min; no la de hace 2 min, la ENVIADA ni la de hace 2 dias
+EN_COLA 1 · FALLIDA 1 · SUPRIMIDA 1
+== python3 -m unittest test_avisos
+Ran 24 tests in 2.068s
+
+OK

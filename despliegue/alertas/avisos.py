@@ -3,6 +3,9 @@
 Canal: POST /notificaciones/avisos-internos, el que ya usan los operadores. Entra como cuenta de servicio SERVICIO_ALARMAS
 (telefono + clave + TOTP en identidad, igual que los servicios), cuyo unico permiso es ALARMA_EMITIR.
 
+Las CRITICA salen ademas por correo a los superusuarios de Sistemas (ALARMAS_CORREO_HABILITADO=true), por la operacion de identidad
+que ya sabe quienes son: aca no hay una segunda lista. Solo viaja el codigo de la alarma y su situacion.
+
 Garantias:
   * un aviso por alarma y por rol: la clave de idempotencia sale de la regla y de cuando empezo; reintentar no duplica;
   * lo que no se pudo entregar se reintenta en la vuelta siguiente, y mientras tanto el contenedor NO figura sano;
@@ -31,6 +34,8 @@ import evaluar_alarmas as ev
 
 ESPACIO = uuid.UUID("6f1f3a52-0e6b-5d0c-9b8e-a1a7e0000006")
 VARIABLES = ("ALARMAS_SERVICIO_TELEFONO", "ALARMAS_SERVICIO_CLAVE", "ALARMAS_SERVICIO_TOTP_SEMILLA", "PGPASSWORD")
+# Un destinatario mas de las CRITICA, con las mismas garantias que un rol: se reintenta, no se duplica y se le avisa si se resolvio.
+SUPERUSUARIOS = "correo a los superusuarios"
 # Tras un ingreso rechazado se espera: insistir cada vuelta con una clave mala bloquearia la cuenta en identidad.
 ESPERA_TRAS_RECHAZO = 300
 
@@ -96,6 +101,16 @@ class Campana:
             raise NoEntregado(f"notificaciones respondio {estado}")
 
 
+    def correo(self, codigo, situacion, clave):
+        self._ingresar()
+        estado, _ = _post(self.identidad + "/interno/avisos/superusuarios", {"codigo": codigo, "situacion": situacion},
+                          {"Authorization": "Bearer " + self.token, "Idempotency-Key": str(clave)})
+        if estado == 401:
+            self.token = None
+        if estado not in (200, 202):
+            raise NoEntregado(f"identidad respondio {estado}")
+
+
 VERSION_DEL_ESTADO = 2
 
 
@@ -157,7 +172,7 @@ def transicion(actual, conteo, limites, t):
     return a
 
 
-def vuelta(config, estado, contar, campana, ahora=ev.ahora):
+def vuelta(config, estado, contar, campana, ahora=ev.ahora, correo=False):
     """Una pasada por todas las reglas. Cambia `estado` y devuelve lo que salio mal (vacio: todo en orden)."""
     problemas = []
     for regla in config["reglas"]:
@@ -172,7 +187,8 @@ def vuelta(config, estado, contar, campana, ahora=ev.ahora):
         if actual["tipo"] == "en calma":
             continue
         if actual["tipo"] == "disparada":
-            actual.setdefault("para", [regla["responsable_rol"], regla["escalamiento_rol"]])
+            actual.setdefault("para", [regla["responsable_rol"], regla["escalamiento_rol"]]
+                              + ([SUPERUSUARIOS] if correo and regla["severidad"] == "CRITICA" else []))
         if antes is None or antes["tipo"] != actual["tipo"]:
             print(f"[{rid}] {regla['nombre']}: {actual['tipo'].upper()}" + (f" ({conteo})" if conteo else ""), flush=True)
         titulo, mensaje = textos(regla, actual, config["apto_produccion"])
@@ -181,7 +197,11 @@ def vuelta(config, estado, contar, campana, ahora=ev.ahora):
                 continue
             clave = uuid.uuid5(ESPACIO, "|".join((rid, actual["tipo"], actual["desde"], str(actual["recordatorios"]), rol)))
             try:
-                campana.avisar(rol, titulo, mensaje, regla["enlace"], clave)
+                if rol == SUPERUSUARIOS:
+                    situacion = "RESUELTA" if actual["tipo"] == "resuelta" else "SIGUE" if actual["recordatorios"] else "DISPARADA"
+                    campana.correo(rid, situacion, clave)
+                else:
+                    campana.avisar(rol, titulo, mensaje, regla["enlace"], clave)
                 actual["avisados"].append(rol)
                 if rol not in actual["supieron"]:
                     actual["supieron"].append(rol)
@@ -203,11 +223,12 @@ def correr(psql, prometheus, cada, carpeta):
                       os.environ.get("NOTIFICACIONES_URL", "http://notificaciones:8080"),
                       *(os.environ[v] for v in VARIABLES[:3]))
     archivo, latido = carpeta / "alarmas.json", carpeta / "latido"
-    print(f"alarmas: {len(config['reglas'])} reglas cada {cada} s", flush=True)
+    correo = os.environ.get("ALARMAS_CORREO_HABILITADO", "false").strip().lower() == "true"
+    print(f"alarmas: {len(config['reglas'])} reglas cada {cada} s; las criticas {'tambien' if correo else 'NO'} salen por correo", flush=True)
     while True:
         inicio = time.monotonic()
         estado = leer(archivo)
-        problemas = vuelta(config, estado, lambda r: ev.contar(psql, prometheus, r, config, parametros), campana)
+        problemas = vuelta(config, estado, lambda r: ev.contar(psql, prometheus, r, config, parametros), campana, correo=correo)
         guardar(archivo, estado)
         for p in problemas:
             print("PROBLEMA " + p, file=sys.stderr, flush=True)

@@ -130,6 +130,26 @@ SIMULACION-65: aceptado | limite | invalido
 | H7.S1.M2 | ALR-10, errores de las apps que se descartan | Suena desde el primer descarte | `promtool test rules` | HECHO |
 | H7.S1.M3 | Paneles de compras y de errores de las apps | Las consultas devuelven series | `verificar_tableros.py` + captura mirada | HECHO |
 
+## H8 — Alarmas de dinero, sello y accesos (rama `-h3`)
+**CA:** Dada plata movida que el libro no registró, un pendiente de Tesorería, el sello sin controlar o un aviso de seguridad que no salió, cuando
+pasa una vuelta del evaluador, entonces avisa a quien corresponde; y si no hay medida, no la da por resuelta.
+**DoD:** incidentes inyectados, `promtool` con las consultas reales y contrato. **Estado:** HECHO contra datos inyectados; ver «No cubierto» del reporte.
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H8.S1.M1 | ALR-11, dinero sin asentar | Suena por lo atrasado, no por lo reciente ni lo exonerado | evaluador sobre base inyectada | HECHO |
+| H8.S1.M2 | ALR-12, consumo del libro apagado | Suena si una réplica lo apaga | `ensayo_metricas.py` | HECHO |
+| H8.S1.M3 | ALR-13, pendientes de Tesorería a las 24 horas | Suena a las 25 h y no a las 2 h | evaluador sobre base inyectada | HECHO |
+| H8.S1.M4 | ALR-14 y ALR-15, sello de transparencia | Un NaN no la apaga ni la dispara | `ensayo_metricas.py` | HECHO |
+| H8.S1.M5 | ALR-16 y ALR-17, avisos de seguridad y sin superusuario | Suenan sin depender del correo | base inyectada y `ensayo_metricas.py` | HECHO |
+| H8.S1.M6 | Sin medida no es resuelta (R3) | Con `publicidad` caída 3 horas, ALR-09 queda como estaba | `ensayo_metricas.py`, `test_avisos.py` | HECHO |
+| H8.S1.M7 | Las críticas, también por correo a los superusuarios | Una vez, y otra cuando se resuelve | `test_avisos.py` contra un doble | HECHO |
+| H8.S1.M8 | El correo, contra la operación real de `identidad` | Le llega al superusuario | recorrido real | BLOQUEADO |
+
+SIMULACION-65 (H8.S1.M8, espera la operación de E13): el contrato es `POST /interno/avisos/superusuarios` con `codigo` y `situacion`. `aceptado`: 202, un
+correo al disparar y otro al resolver. `limite`: solo las CRITICA y solo con `ALARMAS_CORREO_HABILITADO=true`; nace apagado. `invalido`: 503, la campana
+avisa igual y el correo se reintenta con la misma clave.
+
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

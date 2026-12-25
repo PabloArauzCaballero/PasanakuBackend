@@ -31,9 +31,16 @@ class AlarmasPorMetricasContratoTest {
             "process_uptime_milliseconds",
             // E3 (#977), publicidad, y E10, auditoria: cada una la registra su dueño.
             "aportaya_publicidad_compras_trabadas",
-            "aportaya_errores_cliente_descartados_total");
+            "aportaya_errores_cliente_descartados_total",
+            // nucleo-financiero (guarda de asientos, E6) y transparencia (#995, E10).
+            "aportaya_mayor_consumo_encendido",
+            "aportaya_transparencia_control_del_sello_asientos_sin_sellar",
+            "aportaya_transparencia_control_del_sello_ultimo_exito_epoch_segundos",
+            // identidad (E13).
+            "identidad_avisos_sin_superusuario_total");
 
-    private static final Pattern METRICA = Pattern.compile("\\b(?:http|aportaya|process|jvm|hikaricp)_[a-z_]+\\b");
+    private static final Pattern METRICA =
+            Pattern.compile("\\b(?:http|aportaya|identidad|process|jvm|hikaricp)_[a-z_]+\\b");
     private static final Pattern PARAMETRO = Pattern.compile("(?<![:\\w]):([a-z_]+)\\b");
 
     private static Map<String, Object> config;
@@ -61,10 +68,10 @@ class AlarmasPorMetricasContratoTest {
         List<Map<String, Object>> porMetricas = reglas().stream()
                 .filter(r -> "prometheus".equals(r.get("fuente")))
                 .toList();
-        assertThat(porMetricas).hasSize(6);
+        assertThat(porMetricas).hasSize(10);
         List<String> faltas = new ArrayList<>();
         for (Map<String, Object> r : porMetricas) {
-            String consulta = String.valueOf(r.get("detector"));
+            String consulta = r.get("detector") + " " + r.getOrDefault("requiere", "");
             Set<String> metricas =
                     METRICA.matcher(consulta).results().map(m -> m.group()).collect(Collectors.toSet());
             if (metricas.isEmpty() || !METRICAS_CONOCIDAS.containsAll(metricas)) {
@@ -76,7 +83,7 @@ class AlarmasPorMetricasContratoTest {
                     faltas.add(r.get("id") + ": parametro :" + p.group(1) + " sin declarar");
                 }
             }
-            if (consulta.matches("(?s).*(usuario|participante|cupo|telefono|destinatario).*")) {
+            if (consulta.matches("(?s).*((?<!super)usuario|participante|cupo|telefono|destinatario).*")) {
                 faltas.add(r.get("id") + ": una alarma no se calcula por persona");
             }
         }

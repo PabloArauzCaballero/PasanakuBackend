@@ -970,6 +970,8 @@ services:
       ALARMAS_SERVICIO_TELEFONO: ${ALARMAS_SERVICIO_TELEFONO:-}
       ALARMAS_SERVICIO_CLAVE: ${ALARMAS_SERVICIO_CLAVE:-}
       ALARMAS_SERVICIO_TOTP_SEMILLA: ${ALARMAS_SERVICIO_TOTP_SEMILLA:-}
+      # Correo de las CRITICA a los superusuarios. Apagado hasta que identidad tenga la operacion (E13).
+      ALARMAS_CORREO_HABILITADO: ${ALARMAS_CORREO_HABILITADO:-false}
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     deploy:

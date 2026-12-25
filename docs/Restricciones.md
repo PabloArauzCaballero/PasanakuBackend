@@ -4487,6 +4487,90 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_clave
 
 ---
 
+### Lo que miran las alarmas (E6)
+
+`rol_alarmas` no puede leer el contenido de los eventos: ahí hay importes de personas. Estas funciones le contestan
+solo **cuántos** y **desde cuándo**. Corren con los privilegios del dueño y nadie más las ejecuta. Llevan `row_security = off`:
+si el dueño no pudiera ver todas las filas, fallan en vez de contestar un cero falso.
+
+```sql
+-- ALR-11 · plata que un servicio ya movio o cobro y le pidio a nucleo-financiero que la aplique o la asiente, y nucleo todavia
+-- no la proceso. La marca de consumo es la prueba: se escribe en la misma transaccion que el asiento (ConsumoDeAsientos y sus
+-- hermanos). Un evento sin partidas (devengo exonerado) no pide nada. La lista de tipos la compara con los oyentes de nucleo
+-- AlarmasDeDineroContratoTest.
+CREATE OR REPLACE FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(p_minutos INTEGER)
+RETURNS TABLE (tipo TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  WITH pedidos AS (
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.asientos-de-eventos' AS consumidor
+      FROM entregas.evento_dominio e WHERE e.tipo = 'entregas.desembolso_acreditado' AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.asientos-de-eventos'
+      FROM tarifas.evento_dominio e WHERE e.tipo = 'tarifas.comision_devengada' AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.asientos-de-eventos'
+      FROM garantia.evento_dominio e
+     WHERE e.tipo IN ('garantia.fondo_devuelto', 'garantia.cobertura_aplicada', 'garantia.deuda_abonada',
+                      'garantia.recargo_aplicado', 'garantia.recargo_anulado', 'garantia.fondo_cerrado')
+       AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.comision-devuelta'
+      FROM tarifas.evento_dominio e WHERE e.tipo = 'tarifas.comision_devuelta'
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.aportes-cobrados'
+      FROM aportes.evento_dominio e WHERE e.tipo = 'aportes.aporte_cobrado'
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.reembolsos-ejecutados'
+      FROM aportes.evento_dominio e WHERE e.tipo = 'aportes.reembolso_ejecutado'
+  )
+  SELECT p.tipo::text, count(*), min(p.ocurrido_en)
+    FROM pedidos p
+   WHERE p.ocurrido_en < now() - make_interval(mins => p_minutos)
+     AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.evento_consumido c
+                      WHERE c.id_evento = p.id AND c.consumidor = p.consumidor)
+   GROUP BY p.tipo
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-13 · devoluciones que un fondo de garantia no pudo descontar (R-GAR-20) y siguen sin resolver.
+CREATE OR REPLACE FUNCTION fn_ops_devoluciones_sin_resolver(p_horas INTEGER)
+RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT count(*), min(d.detectado_en)
+    FROM garantia.devolucion_sin_saldo d
+   WHERE d.detectado_en < now() - make_interval(hours => p_horas)
+     AND NOT EXISTS (SELECT 1 FROM garantia.movimiento_fondo m
+                      WHERE m.fondo_id = d.fondo_id AND m.tipo = 'AJUSTE_CONTABLE'
+                        AND m.referencia_tipo = d.camino AND m.referencia_id = d.transaccion_devolucion_id)
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-16 · avisos de seguridad obligatorios (a los superusuarios) de las ultimas 24 horas que no salieron. ENVIADA quiere decir
+-- que el proveedor lo acepto, no que llego.
+CREATE OR REPLACE FUNCTION fn_ops_avisos_de_seguridad_sin_salir(p_minutos INTEGER)
+RETURNS TABLE (estado TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT n.estado::text, count(*), min(n.creada_en)
+    FROM notificaciones.notificacion n
+    JOIN notificaciones.evento_notificable e ON e.id = n.evento_id
+   WHERE e.tipo = 'ACCESO_DE_OPERADOR_CAMBIADO'
+     AND n.creada_en > now() - interval '24 hours'
+     AND (n.estado IN ('SUPRIMIDA', 'FALLIDA')
+          OR (n.estado IN ('CREADA', 'PROGRAMADA', 'EN_COLA') AND n.programada_para < now() - make_interval(mins => p_minutos)))
+   GROUP BY n.estado
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+REVOKE ALL ON FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION fn_ops_devoluciones_sin_resolver(INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION fn_ops_avisos_de_seguridad_sin_salir(INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_avisos_de_seguridad_sin_salir(INTEGER) TO rol_alarmas;
+GRANT EXECUTE ON FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(INTEGER) TO rol_alarmas;
+GRANT EXECUTE ON FUNCTION fn_ops_devoluciones_sin_resolver(INTEGER) TO rol_alarmas;
+
+-- El evaluador pregunta una vez por minuto: sin esto recorreria el outbox entero de cada servicio.
+CREATE INDEX IF NOT EXISTS ix_aportes_evtdom_dinero ON aportes.evento_dominio (ocurrido_en)
+  WHERE tipo IN ('aportes.aporte_cobrado', 'aportes.reembolso_ejecutado');
+CREATE INDEX IF NOT EXISTS ix_tarifas_evtdom_dinero ON tarifas.evento_dominio (ocurrido_en)
+  WHERE tipo IN ('tarifas.comision_devengada', 'tarifas.comision_devuelta');
+CREATE INDEX IF NOT EXISTS ix_entregas_evtdom_dinero ON entregas.evento_dominio (ocurrido_en)
+  WHERE tipo = 'entregas.desembolso_acreditado';
+```
+
 ## R-PUB — Publicidad y campañas
 
 | Código | Regla | Obliga | Se verifica en |

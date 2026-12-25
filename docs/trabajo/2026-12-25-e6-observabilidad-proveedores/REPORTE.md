@@ -1,4 +1,4 @@
-> **AVANCE: 25 / 27 — 92,6 %.**
+> **AVANCE: 35 / 38 — 92,1 %.**
 
 # Reporte — E6 · Observabilidad (Grafana, alertas) y control de proveedores
 
@@ -20,6 +20,7 @@
 | H4.S1.M1, M3, M4 | Salud, prioridad, conexión en uso, demora, fallas, mensajes y costo; enlace a los tableros | Vitest + Playwright con axe | PASS: 7/7 E2E con la pantalla como sale (cambios apagados), 3 anchos × 2 temas; los diálogos se miraron antes con 13/13 y vuelven con su PR |
 | H6.S1.M1–M7 | Correcciones de la revisión de R3 y de la orquestadora (tabla abajo) | `test_avisos.py` · `:servicios:notificaciones` · `promtool` | PASS |
 | H5.S1.M1–M3 | Variables documentadas, guardias en verde, PR abierto | [H5-guardias.txt](./evidencia/H5-guardias.txt) | PASS |
+| H8.S1.M1–M7 | Siete alarmas nuevas (ALR-11 a ALR-17), los dos ajustes de R3 y las críticas también por correo, contra un doble | `evidencia/H8-alarmas-de-dinero-y-sello.txt` | PASS |
 
 ## A medias
 ### H4.S1.M2 — Proponer y resolver cambios desde la pantalla
@@ -31,6 +32,9 @@
 - **Dónde quedó:** esta rama; compila y sus pruebas pasan. El espejo de la pantalla está en `sistemas/dominio/paso-de-seguridad-v2.ts`.
 
 ## Pendiente
+**H8.S1.M8 — BLOQUEADO:** el correo de las críticas contra `identidad` real. Lo destraba la operación `POST /interno/avisos/superusuarios` (E13). Mientras
+tanto nace apagado y las críticas llegan solo a la campana.
+
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H4.S1.M5 · el acto en `identidad` y encender los cambios | BLOQUEADO | Que entre el PR 2 de E1, que toca los mismos archivos; el contrato ya se simuló en sus tres niveles |
@@ -84,6 +88,9 @@ Riesgo residual: la evidencia se ata al proveedor o al cambio, no a la acción (
 segunda persona, que la ve antes de firmar.
 
 ## No cubierto
+- **H8:** ALR-12, 14, 15 y 17 se probaron con series inventadas. Las medidas reales llegan con la guarda de asientos (E6), #995 (E10) y la rama de E13; hasta
+  entonces esas reglas quedan mudas, sin error. Falta confirmar el nombre final de cada una en Prometheus.
+- **H8:** ALR-11 no mira lo que piden los socios comerciales (`mayor-de-socios`), porque ese consumo nace apagado.
 - Memoria: la sesión T2 la midió 30 minutos con los 17 servicios y esta configuración, sin reinicios (cifras en `despliegue/TEST.md`). Faltan el
   techo de Prometheus, que seguía subiendo (243 MiB de 512), varios días de retención y la máquina de TEST.
 - El servidor de TEST (no se tocó) y un arranque por Coolify.
@@ -102,6 +109,7 @@ Archivos fuera de la lista literal del encargo, por necesidad:
 - `aprovisionar_cuentas_servicio_test.sh`: una línea para la cuenta de las alarmas.
 
 ## Riesgos residuales y deuda
+- Las funciones de conteo dependen de que su dueño pueda ver todas las filas. Si no puede, fallan (`row_security = off`) y el evaluador queda no sano.
 - Si `identidad` o `notificaciones` están caídos, la alarma no llega a la campana: reintenta y el contenedor queda «no sano». Falta un
   canal externo.
 - Si `notificaciones` se reinicia justo después de una tanda de fallas, ALR-06 puede perder esa tanda.

@@ -123,10 +123,12 @@ def promql_de(regla, config):
 
 
 def contar(psql, prometheus, regla, config, parametros):
-    """El conteo del detector, contra la fuente de la regla."""
+    """El conteo del detector, contra la fuente de la regla. `None`: hoy no hay medida, asi que no se decide nada (`requiere`)."""
     if regla.get("fuente") != "prometheus":
         return int(float(consultar(psql, sql_de(regla, "detector", config), parametros)[0][0]))
     try:
+        if "requiere" in regla and not consultar_prometheus(prometheus, regla["requiere"], parametros):
+            return None
         return consultar_prometheus(prometheus, promql_de(regla, config), parametros)
     except ErrorDeEjecucion:
         if regla.get("sin_fuente_dispara"):
@@ -174,6 +176,9 @@ def evaluar(psql, ruta_registro, prometheus=None):
             continue
         conteo = contar(psql, prometheus, regla, config, parametros)
         abierta = previo.get(regla["id"], {}).get("tipo") == "alarma_disparada"
+        if conteo is None:
+            print(f"[{regla['id']}] {regla['nombre']}: sin medida; queda como estaba ({'disparada' if abierta else 'en orden'})")
+            continue
         if conteo == 0:
             if abierta:
                 inicio = datetime.datetime.fromisoformat(previo[regla["id"]]["detectada_en"])

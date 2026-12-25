@@ -27,7 +27,7 @@ En la bitácora de `publicidad`, buscar «revisarla»: da el identificador de la
 
 ## Validación
 
-- El panel «Compras trabadas» del tablero «Colas y mensajes trabados» vuelve a cero. El aviso de resuelta tarda unos 25 minutos más.
+- El panel «Compras trabadas» del tablero «Colas y mensajes trabados» vuelve a cero. El aviso de resuelta tarda unos 25 minutos más. Si `publicidad` está caída no hay medida: la alarma queda como estaba, no se da por resuelta.
 
 ## Escalamiento
 
