@@ -40,3 +40,11 @@ aviso: «¡Te tocó la bolsa!», 300.00 BOB, a quien cobro; evento repetido -> Y
 [d] ANDA (60s) tercera sucursal 409 AP-CU175-05; quien cargo no aprueba (403 AP-CU143-06); negocio activo, 2 sucursales; subusuario {'crear producto': 403, 'ver billetera': 403, 'crear sucursal': 403, 'invitar': 403}
 [e] ANDA (3s) compra confirmada -> RETENIDA · cajero de la sucursal A sobre compra de la B: la ve=False, confirmar -> 404 AP-VAL-05 · compra PAGADA; ana ('364.50', '0.00') -> ('284.50', '0.00'); negocio disponible 78.40 · asiento: n.º 36 debe 80.00 = haber 80.00
 [conf] ANDA (26s) sin evidencia 422 AP-CU13-12; de otra compra 422 AP-CU13-13; buena 201 RETENIDA; repetida 201; saldo ('284.50', '0.00') -> ('284.50', '0.00') -> ('204.50', '80.00')
+
+# Compra trabada al morir tarifas (mtv), copia unida. El FALLA es del guion: en el medio cobro otra compra de una corrida cortada; las tres suman 240,00 y 235,20
+[mtv] FALLA (372s) trabada ['ENTREGA_CONFIRMADA', '1']: comprador (disponible, apartado) ('760.00', '80.00') -> ('680.00', '80.00'); negocio 156.80 -> 235.20; el comprador cancela 422 AP-CU139-06; el negocio repite 503 AP-CU139-09 · marca en tarifas (codigo, dura, filas) [['202', '1 day', '1']] · vencida la marca: PAGADA a los 14 s; comprador ('680.00', '0.00'); negocio 313.60; n.º 31 debe 80.00 = haber 80.00 · tarifas apagada sin mas: entregar 503 AP-CU139-09; al volver PAGADA a los 32 s; comprador ('600.00', '0.00'); negocio 392.00
+
+# E11 6b53b8cf7: reembolso solo PEDIDO (la aprobacion dio 403 por el guion) y reversa
+==> reembolso y despues reverso: FAIL — reembolso 403 AP-SEG-01, reverso 201; la persona +100.00, el grupo -100.00; cuota PAGADO
+==> reverso y despues reembolso: PASS — reembolso 422 AP-CU19-01, reverso 201; la persona +100.00, el grupo -100.00; cuota PENDIENTE
+==> a la vez: FAIL — reembolso 403 AP-SEG-01, reverso 201; la persona +100.00, el grupo -100.00; cuota PAGADO

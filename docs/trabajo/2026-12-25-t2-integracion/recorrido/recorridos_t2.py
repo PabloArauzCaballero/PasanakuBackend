@@ -761,7 +761,25 @@ def desh():
     if not (aj.estado == 404 and ne.estado in (403, 404) and est == "LIBERADA" and a0 == a2 and s0 == s2 and en.estado >= 400 and ta.estado >= 400 and b0 == b1 and all((f, x) in (("PAGADA", 80.0), ("LIBERADA", 0.0)) for f, x, _, _ in g)): raise Corte(" · ".join(q))
     return " · ".join(q)
 
-F = {"otro": otro, "desh": desh, "kyb": kyb, "corr": corr, "sub": sub, "adj": adj, "rp": rp, "rn2": rn2, "rn": rn, "r12b": r12, "r12": r12, "r13": r13, "m3": muertes_3, "m2": muertes_2, "mte": muerte_tarifas_entrega, "m": muertes, "mt": muerte_tarifas, "r10": r10, "r11": r11, "r5": r5, "r6": r6, "r7": r7, "r8": r8, "r9": r9, "inv": inv, "conf": confirmacion, "r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
+def mtv():
+    """La compra trabada por TARIFAS: donde queda la plata, y si al vencer la marca «en proceso» se paga UNA vez. DOBLE: se adelanta el reloj de esa marca y el del reintento. Despues, tarifas apagada sin mas."""
+    suc = listo(); s = E["socio"]["id"]; td = tok("dueno"); q = []; neg = lambda: ok(http("GET", f"/billeteras-de-socio/{s}", tok("dueno")), "billetera del negocio")["disponible"]["monto"]
+    fila = lambda i: c.sql(f"SELECT estado, intentos_de_cierre FROM publicidad.compra_a_aliado WHERE id='{i}'")[0]; nueva = lambda: (lambda i: (i, ok(http("POST", f"/publicidad/compras/{i}/codigo-de-entrega", tok("ana")), "codigo")["codigo"]))(ok(comprar(suc), "comprar")["compraId"])
+    a0, n0 = saldo("ana"), neg(); i, cod = nueva(); marca = c.uno("SELECT clock_timestamp()")
+    b = subprocess.Popen(["docker", "exec", "aportaya-postgres", "psql", "-U", "pasanaku", "-d", "pasanaku", "-c", "BEGIN; LOCK TABLE tarifas.cotizacion_comision IN SHARE ROW EXCLUSIVE MODE; SELECT pg_sleep(7); ROLLBACK"], stdout=subprocess.DEVNULL); time.sleep(1)
+    h, r = en_hilo(lambda: intento(lambda: http("POST", f"/socios/{s}/ventas/{i}/entrega", td, {"codigo": cod}, idem=True))); time.sleep(1.2); docker("kill", "aportaya-tarifas"); b.wait(); h.join(60); levantar("tarifas", tok("ana")); time.sleep(130)
+    a1, n1, f1 = saldo("ana"), neg(), fila(i); an = http("POST", f"/publicidad/compras/{i}/cancelacion", tok("ana"), {}, idem=True); rep = http("POST", f"/socios/{s}/ventas/{i}/entrega", td, {"codigo": cod}, idem=True)
+    q.append(f"trabada {f1}: comprador (disponible, apartado) {a0} -> {a1}; negocio {n0} -> {n1}; el comprador cancela {an.estado} {an.get('codigo')}; el negocio repite {rep.estado} {rep.get('codigo')}")
+    m = c.sql(f"SELECT codigo_http, (expira_en - registrada_en)::text, count(*) FROM tarifas.respuesta_idempotente WHERE registrada_en >= '{marca}'::timestamptz GROUP BY 1, 2"); q.append(f"marca en tarifas (codigo, dura, filas) {m}")
+    c.sql(f"UPDATE tarifas.respuesta_idempotente SET registrada_en = registrada_en - interval '25 hours', expira_en = expira_en - interval '25 hours' WHERE registrada_en >= '{marca}'::timestamptz"); c.sql(f"UPDATE publicidad.compra_a_aliado SET proximo_intento_en = now() WHERE id='{i}'"); t0 = time.time()
+    e = c.esperar(f"SELECT estado FROM publicidad.compra_a_aliado WHERE id='{i}'", lambda v: v == "PAGADA", 240); t = time.time() - t0; time.sleep(70); a2, n2 = saldo("ana"), neg(); q.append(f"vencida la marca: {e} a los {t:.0f} s; comprador {a2}; negocio {n2}; {asiento_del_pago(i)}")
+    j, cod = nueva(); docker("stop", "aportaya-tarifas"); x = http("POST", f"/socios/{s}/ventas/{j}/entrega", td, {"codigo": cod}, idem=True); levantar("tarifas", tok("ana")); t0 = time.time()
+    e2 = c.esperar(f"SELECT estado FROM publicidad.compra_a_aliado WHERE id='{j}'", lambda v: v == "PAGADA", 400); t2 = time.time() - t0; a3, n3 = saldo("ana"), neg(); q.append(f"tarifas apagada sin mas: entregar {x.estado} {x.get('codigo')}; al volver {e2} a los {t2:.0f} s; comprador {a3}; negocio {n3}")
+    F_ = float
+    if not (F_(a1[1]) - F_(a0[1]) == 80 and n1 == n0 and e == "PAGADA" and F_(a2[1]) == F_(a0[1]) and round(F_(a0[0]) - F_(a2[0]), 2) == 80 and round(F_(n2) - F_(n0), 2) == 78.4 and e2 == "PAGADA" and round(F_(n3) - F_(n2), 2) == 78.4): raise Corte(" · ".join(q))
+    return " · ".join(q)
+
+F = {"mtv": mtv, "otro": otro, "desh": desh, "kyb": kyb, "corr": corr, "sub": sub, "adj": adj, "rp": rp, "rn2": rn2, "rn": rn, "r12b": r12, "r12": r12, "r13": r13, "m3": muertes_3, "m2": muertes_2, "mte": muerte_tarifas_entrega, "m": muertes, "mt": muerte_tarifas, "r10": r10, "r11": r11, "r5": r5, "r6": r6, "r7": r7, "r8": r8, "r9": r9, "inv": inv, "conf": confirmacion, "r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
 for n in PEDIDOS:
     t0 = time.time()
     try: RES[n] = ("ANDA", F[n]())

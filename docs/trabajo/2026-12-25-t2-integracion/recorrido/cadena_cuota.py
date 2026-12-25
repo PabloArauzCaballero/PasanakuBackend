@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """T2 · la cadena del pago de una cuota con saldo (#1080 + #1052 + -h7 de E17 + -h22 de E1), por HTTP y con servicios reales.
-    [DESDE8=1] cadena_cuota.py <TMP del stack> <guion de docker compose que acepta EXTRA=archivo>        sale 0 solo si todo da lo esperado
+    [DESDE8=1 | SOLO5=1] cadena_cuota.py <TMP del stack> <guion de docker compose que acepta EXTRA=archivo>        sale 0 solo si todo da lo esperado
 DOBLES DECLARADOS: el reloj de los periodos, la fecha de ingreso al grupo en UN caso, los codigos del correo (se recuperan de su HMAC local) y
 la billetera trabada con un candado de la base, para ver el pago «en proceso»."""
 import concurrent.futures as cf, hashlib, hmac, os, pathlib, subprocess, sys, threading, time, uuid
@@ -67,6 +67,16 @@ K = lambda: str(uuid.uuid4())
 
 def abrir(k): c.sql(f"""UPDATE grupos.periodo p SET fecha_inicio = p.fecha_inicio - d.n, fecha_limite_pago = p.fecha_limite_pago - d.n, fecha_fin_gracia = p.fecha_fin_gracia - d.n, fecha_entrega_prevista = p.fecha_entrega_prevista - d.n
       FROM (SELECT fecha_inicio - (now() AT TIME ZONE 'America/La_Paz')::date AS n FROM grupos.periodo WHERE id = '{PER[k - 1]}') d WHERE p.grupo_id = '{gid}'""")
+if os.environ.get("SOLO5"):          # nueve vueltas de seis toques iguales, con el saldo justo
+    abrir(2); [cuota(x, 2) for x in "ABC"]; abrir(3); vueltas = []
+    for x in "ABC":
+        for n in (1, 2, 3):
+            o = cuota(x, n); cargar(x, "100.00"); k = K(); e = evid(x, o, k).get("evidencia"); tok(x)
+            with cf.ThreadPoolExecutor(6) as ex: z = list(ex.map(lambda _: pagar(x, o, k, e), range(6)))
+            f5 = pagada(o); time.sleep(1); ids = {q.get("pagoId") for q in z}; vueltas.append((sorted(v(q) for q in z), f5, debitos(o), saldo(x), len(ids)))
+    bien = all(f == "PAGADO" and d == 1 and s == "0.00" and i == 1 and all(q.startswith("20") for q in r) for r, f, d, s, i in vueltas)
+    ver("5 seis toques, nueve vueltas", bien, "; ".join(f"{dict((q, r.count(q)) for q in sorted(set(r)))} -> {f}, {d} debito, saldo {s}, {i} pago" for r, f, d, s, i in vueltas))
+    FIN.set(); print("RESULTADO:", "FALLA" if MAL else "PASA"); sys.exit(bool(MAL))
 if os.environ.get("DESDE8"): abrir(2); b2 = cuota("B", 2); abrir(3); b3 = cuota("B", 3); a2 = cuota("A", 2); cargar("A", "300.00")
 else:
     # 1 · sin confirmar, sin saldo, casi, justo
