@@ -5727,7 +5727,7 @@ El caso que justifica toda la separación: **un participante abandona en el per�
 
 **Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarTarifarioVigente`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-63 Proponer y votar un acuerdo (`proponerAcuerdo`, `votarAcuerdo`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`) · CU-137 Asignar el orden de cobro por calificación (`iniciarGrupo`, `verificarSorteo`)
 
-**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `organizador.organizador`. La referencian `acuerdo`, `aportes.obligacion_aporte`, `aportes.politica_mora`, `auditoria.ejecucion_reporte`, `calificacion_turno`, `catalogo.dia_no_habil`, `comun.bitacora_evento`, `configuracion_grupo`, `cumplimiento.alerta_cumplimiento`, `cupo`, `enlace_grupo`, `entregas.entrega_fondo`, `garantia.alerta_temprana`, `garantia.deuda_participante`, `garantia.disolucion_anticipada`, `garantia.fondo_garantia`, `garantia.politica_sancion`, `garantia.reemplazo_participante`, `garantia.registro_incumplimiento`, `garantia.score_riesgo_incumplimiento`, `historial_estado_grupo`, `invitacion`, `notificaciones.programacion_recordatorio`, `nucleo_financiero.asiento_contable`, `nucleo_financiero.cuenta_billetera`, `nucleo_financiero.cuenta_contable`, `nucleo_financiero.transaccion_billetera`, `nucleo_financiero.transferencia_p2p`, `organizador.tarea_automatizada`, `participante`, `periodo`, `propuesta_grupo`, `reglamento_grupo`, `solicitud_ingreso`, `sorteo_turnos`, `tarifas.asignacion_tarifario`, `tarifas.devengo_comision`, `tarifas.tarifa_congelada_grupo`, `transparencia.bloque_transparencia`, `transparencia.evento_reputacion`, `transparencia.logro_de_grupo`, `transparencia.metrica_grupo`, `transparencia.resena_participante`, `turno`.
+**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `organizador.organizador`. La referencian `acuerdo`, `aportes.obligacion_aporte`, `aportes.politica_mora`, `auditoria.ejecucion_reporte`, `calificacion_turno`, `catalogo.dia_no_habil`, `comun.bitacora_evento`, `configuracion_grupo`, `cumplimiento.alerta_cumplimiento`, `cupo`, `enlace_grupo`, `entregas.entrega_fondo`, `garantia.alerta_temprana`, `garantia.deuda_participante`, `garantia.disolucion_anticipada`, `garantia.fondo_garantia`, `garantia.politica_sancion`, `garantia.reemplazo_participante`, `garantia.registro_incumplimiento`, `garantia.score_riesgo_incumplimiento`, `historial_estado_grupo`, `invitacion`, `notificaciones.programacion_recordatorio`, `nucleo_financiero.asiento_contable`, `nucleo_financiero.cuenta_billetera`, `nucleo_financiero.cuenta_contable`, `nucleo_financiero.transaccion_billetera`, `nucleo_financiero.transferencia_p2p`, `organizador.tarea_automatizada`, `participante`, `periodo`, `propuesta_grupo`, `reglamento_grupo`, `solicitud_ingreso`, `sorteo_turnos`, `tarifas.asignacion_tarifario`, `tarifas.devengo_comision`, `tarifas.tarifa_congelada_grupo`, `transparencia.bloque_transparencia`, `transparencia.evento_reputacion`, `transparencia.logro_de_grupo`, `transparencia.logro_pendiente`, `transparencia.metrica_grupo`, `transparencia.resena_participante`, `turno`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -11601,6 +11601,30 @@ La tabla es **append-only**: un logro no se edita ni se borra; si hubiera que co
 | `codigo` | VARCHAR(30) | Código mnemotécnico o identificador legible para operadores y personas usuarias. | VARCHAR(30), obligatoria. | NINGUNA |
 | `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), obligatoria, restricción única. | NINGUNA |
 | `otorgado_en` | TIMESTAMPTZ | Marca temporal o fecha de otorgado en `logro_de_grupo`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
+### `logro_pendiente`
+
+**Qué es.** El recordatorio de que un grupo cerró su ciclo y todavía no se puede decir si fue «Grupo perfecto», porque algún atraso tiene su expediente en proceso. Una fila por grupo, ciclo y logro (`codigo`), con su `estado`: `PENDIENTE` hasta que se resuelve, y después `OTORGADO` o `NO_CORRESPONDE`.
+
+**Para qué sirve.** Un descargo o una apelación duran días. Mientras tanto no se puede premiar al grupo ni descartarlo: sería castigar o premiar antes del debido proceso. Un trabajo revisa las pendientes cada hora y pregunta de nuevo a `aportes` y a `garantia`; en cuanto el último expediente se cierra, por decisión o por vencimiento de plazo, el logro se otorga o se descarta solo.
+
+`pendiente_desde` dice hace cuánto espera, `revisado_en` cuándo se preguntó por última vez y `resuelto_en` cuándo se cerró. La `correlation_id` es la del cierre del ciclo, para poder seguir el caso de punta a punta.
+
+**Por qué existe.** Sin este registro, el aviso del cierre se reintentaba un minuto y terminaba en la cola de fallos: el grupo no recibía el logro ni la devolución anticipada del fondo, salvo que alguien lo reprocesara a mano días después.
+
+**Sistema.** Vive en el esquema `transparencia`; la escribe y la lee solo el servicio `transparencia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.grupo`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `grupo_id` | UUID | Referencia al grupo de pasanaku en el que se enmarca esta operación. | UUID, obligatoria, referencia a `grupo`, restricción única. | NINGUNA |
+| `ciclo` | SMALLINT | Atributo que representa ciclo en el modelo de `logro_pendiente`. | SMALLINT, obligatoria. | NINGUNA |
+| `codigo` | VARCHAR(30) | Código mnemotécnico o identificador legible para operadores y personas usuarias. | VARCHAR(30), obligatoria. | NINGUNA |
+| `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria. | NINGUNA |
+| `correlation_id` | UUID | Identificador de referencia para el concepto de correlation en `logro_pendiente`. | UUID, obligatoria. | NINGUNA |
+| `pendiente_desde` | TIMESTAMPTZ | Atributo que representa pendiente desde en el modelo de `logro_pendiente`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `revisado_en` | TIMESTAMPTZ | Marca temporal o fecha de revisado en `logro_pendiente`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `resuelto_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelto en `logro_pendiente`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `metrica_grupo`
 

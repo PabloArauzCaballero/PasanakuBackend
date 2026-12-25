@@ -962,6 +962,8 @@ ALTER TABLE transparencia.evento_reputacion ALTER COLUMN referencia_origen_id DR
 ALTER TABLE transparencia.evento_reputacion ALTER COLUMN revertido_por_id DROP NOT NULL;
 ALTER TABLE transparencia.insignia_otorgada ALTER COLUMN motivo_revocacion DROP NOT NULL;
 ALTER TABLE transparencia.insignia_otorgada ALTER COLUMN revocada_en DROP NOT NULL;
+ALTER TABLE transparencia.logro_pendiente ALTER COLUMN resuelto_en DROP NOT NULL;
+ALTER TABLE transparencia.logro_pendiente ALTER COLUMN revisado_en DROP NOT NULL;
 ALTER TABLE transparencia.metrica_grupo ALTER COLUMN periodo_id DROP NOT NULL;
 ALTER TABLE transparencia.metrica_grupo ALTER COLUMN umbral_alerta DROP NOT NULL;
 ALTER TABLE transparencia.modelo_scoring ALTER COLUMN vigente_hasta DROP NOT NULL;

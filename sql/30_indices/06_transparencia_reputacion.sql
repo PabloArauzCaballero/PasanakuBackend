@@ -73,6 +73,9 @@ CREATE INDEX IF NOT EXISTS ix_logro_de_grupo_grupo_id
 CREATE UNIQUE INDEX IF NOT EXISTS uq_logro_de_grupo_clave_idempotencia
   ON transparencia.logro_de_grupo (clave_idempotencia);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_logro_pendiente_ciclo_codigo_grupo_id
+  ON transparencia.logro_pendiente (ciclo, codigo, grupo_id);
+
 CREATE INDEX IF NOT EXISTS ix_etapa_modelo_id
   ON transparencia.etapa (modelo_id);
 

@@ -280,6 +280,25 @@ verificable, y da un punto único desde el cual `garantia` actúa.
 
 ---
 
+### `LogroPendiente` / `logro_pendiente`
+
+**Qué es.** El recordatorio de que un grupo cerró su ciclo y todavía no se puede decir si fue «Grupo perfecto»,
+porque algún atraso tiene su expediente en proceso. Una fila por grupo, ciclo y logro (`codigo`), con su `estado`:
+`PENDIENTE` hasta que se resuelve, y después `OTORGADO` o `NO_CORRESPONDE`.
+
+**Para qué sirve (negocio).** Un descargo o una apelación duran días. Mientras tanto no se puede premiar al grupo ni
+descartarlo: sería castigar o premiar antes del debido proceso. Un trabajo revisa las pendientes cada hora y pregunta de
+nuevo a `aportes` y a `garantia`; en cuanto el último expediente se cierra, por decisión o por vencimiento de plazo, el
+logro se otorga o se descarta solo.
+
+`pendiente_desde` dice hace cuánto espera, `revisado_en` cuándo se preguntó por última vez y `resuelto_en` cuándo se cerró.
+La `correlation_id` es la del cierre del ciclo, para poder seguir el caso de punta a punta.
+
+**Por qué debe existir.** Sin este registro, el aviso del cierre se reintentaba un minuto y terminaba en la cola de fallos:
+el grupo no recibía el logro ni la devolución anticipada del fondo, salvo que alguien lo reprocesara a mano días después.
+
+---
+
 ### `Etapa` / `etapa`
 
 **Qué es.** Los tramos con nombre en que se parte la escala del puntaje de un modelo
