@@ -1,7 +1,8 @@
 H1 — un error pasajero no cierra la entrega (2026-12-25, local, PostgreSQL y Kafka reales; aportes, grupos e identidad son dobles)
 
 Suite de entregas (check, integracion y contratos): rc=0, 531 pruebas, 0 omitidas, 0 fallas. testBarrido PASS. testClasses de todo el repo rc=0.
-  Despues se agrego la comprobacion de las dos medidas: check y CU133*, rc=0.
+  Incluye la comprobacion de las dos medidas. (Una corrida parcial, solo CU133*, dio rc=1 por cobertura: el minimo se mide
+  con la suite completa. La completa se repitio sobre este mismo codigo: rc=0.)
 
 La prueba detecta el defecto: con AP-CU22-12 otra vez entre los definitivos, CU133ReintentoDeLaEntregaTest da 2 fallas de 6
   («cuando se generan, el barrido paga una vez»).
