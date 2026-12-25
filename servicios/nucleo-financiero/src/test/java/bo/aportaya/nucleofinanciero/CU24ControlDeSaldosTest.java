@@ -102,7 +102,7 @@ class CU24ControlDeSaldosTest extends BaseDeCU24 {
     }
 
     @Test
-    @DisplayName("feliz: cada asiento suma lo suyo y el contra-asiento lo devuelve exacto")
+    @DisplayName("cuadre: cada asiento suma lo suyo y el contra-asiento lo devuelve exacto")
     void asientoYReversa() {
         UUID primero = comoServicio(tx -> cobrar(tx, registrar));
         comoServicio(tx -> cobrar(tx, registrar));
@@ -134,7 +134,8 @@ class CU24ControlDeSaldosTest extends BaseDeCU24 {
     }
 
     @Test
-    @DisplayName("limite: un centavo de diferencia queda en la constancia, con su cuenta, y otro asiento no la tapa")
+    @DisplayName(
+            "cuadre, limite: un centavo de diferencia queda en la constancia, con su cuenta, y otro asiento no la tapa")
     void unCentavo() {
         comoServicio(tx -> cobrar(tx, registrar));
         apartarElSaldo();
@@ -145,14 +146,13 @@ class CU24ControlDeSaldosTest extends BaseDeCU24 {
         var ultima = dsl.fetchOne("SELECT * FROM aportes.fn_ops_control_de_saldos_contables()");
         assertThat(ultima.get("cuantos", Integer.class)).isEqualTo(1);
         assertThat(dsl.fetchOne(
-                                "SELECT detalle->0->>'cuentaId', detalle->0->>'guardado', detalle->0->>'segunElMayor' "
-                                        + "FROM nucleo_financiero.control_saldo_contable ORDER BY corrido_en DESC, id DESC LIMIT 1")
+                                "SELECT detalle->0->>'cuentaId', detalle->0->>'guardado', detalle->0->>'segunElMayor' FROM nucleo_financiero.control_saldo_contable ORDER BY corrido_en DESC, id DESC LIMIT 1")
                         .intoList())
                 .containsExactly(caja.toString(), "40.01", "40.00");
     }
 
     @Test
-    @DisplayName("limite: un asiento a medio escribir no da una falsa alarma ni detiene el control")
+    @DisplayName("cuadre, limite: un asiento a medio escribir no da una falsa alarma ni detiene el control")
     void asientoEnCurso() throws Exception {
         var visto = comoServicio(tx -> {
             cobrar(tx, registrar);
@@ -168,7 +168,7 @@ class CU24ControlDeSaldosTest extends BaseDeCU24 {
     }
 
     @Test
-    @DisplayName("peor caso: con una diferencia el mes no se cierra; corregida, se cierra")
+    @DisplayName("rechaza R-CTB-22: con una diferencia el mes no se cierra; corregida, se cierra")
     void frenaElCierre() throws SQLException {
         comoServicio(tx -> cobrar(tx, registrar));
         apartarElSaldo();
@@ -184,34 +184,52 @@ class CU24ControlDeSaldosTest extends BaseDeCU24 {
     /** Con el rol del ERP, que no puede leer el mayor: la regla la corre la base. */
     private void cerrarUnMesYDeshacer() throws SQLException {
         UUID quien = new FixturaDeBilletera(dsl).usuario();
+        UUID ejercicio = UUID.randomUUID();
+        UUID periodo = UUID.randomUUID();
         try (Connection c = BaseDePrueba.conexion()) {
             c.setAutoCommit(false);
-            try (var st = c.createStatement()) {
-                String ejercicio = UUID.randomUUID().toString();
-                String periodo = UUID.randomUUID().toString();
-                st.execute("INSERT INTO erp.ejercicio_fiscal (id, anio, fecha_inicio, fecha_fin, estado) VALUES ('"
-                        + ejercicio + "', 1931, '1931-01-01', '1931-12-31', 'ABIERTO')");
-                st.execute(
-                        "INSERT INTO erp.periodo_contable (id, ejercicio_fiscal_id, mes, fecha_inicio, fecha_fin, estado) VALUES ('"
-                                + periodo + "', '" + ejercicio + "', 1, '1931-01-01', '1931-01-31', 'ABIERTO')");
-                st.execute("SET LOCAL ROLE svc_erp");
-                st.execute(
-                        "UPDATE erp.periodo_contable SET estado = 'EN_CIERRE', cierre_en_curso = gen_random_uuid() WHERE id = '"
-                                + periodo + "'");
-                st.execute(
-                        "INSERT INTO erp.cierre_periodo_contable (periodo_contable_id, cerrado_en, cerrado_por, total_debe, "
-                                + "total_haber) VALUES ('" + periodo + "', now(), '" + quien + "', 0, 0)");
-                st.execute("UPDATE erp.periodo_contable SET estado = 'CERRADO', cierre_en_curso = NULL WHERE id = '"
-                        + periodo + "'");
+            try {
+                ejecutar(
+                        c,
+                        "INSERT INTO erp.ejercicio_fiscal (id, anio, fecha_inicio, fecha_fin, estado) VALUES (?, 1931, '1931-01-01', '1931-12-31', 'ABIERTO')",
+                        ejercicio);
+                ejecutar(
+                        c,
+                        "INSERT INTO erp.periodo_contable (id, ejercicio_fiscal_id, mes, fecha_inicio, fecha_fin, estado) VALUES (?, ?, 1, '1931-01-01', '1931-01-31', 'ABIERTO')",
+                        periodo,
+                        ejercicio);
+                ejecutar(c, "SET LOCAL ROLE svc_erp");
+                ejecutar(
+                        c,
+                        "UPDATE erp.periodo_contable SET estado = 'EN_CIERRE', cierre_en_curso = gen_random_uuid() WHERE id = ?",
+                        periodo);
+                ejecutar(
+                        c,
+                        "INSERT INTO erp.cierre_periodo_contable (periodo_contable_id, cerrado_en, cerrado_por, total_debe, total_haber) VALUES (?, now(), ?, 0, 0)",
+                        periodo,
+                        quien);
+                ejecutar(
+                        c,
+                        "UPDATE erp.periodo_contable SET estado = 'CERRADO', cierre_en_curso = NULL WHERE id = ?",
+                        periodo);
             } finally {
                 c.rollback();
             }
         }
     }
 
+    private static void ejecutar(Connection c, String sql, Object... valores) throws SQLException {
+        try (var ps = c.prepareStatement(sql)) {
+            for (int i = 0; i < valores.length; i++) {
+                ps.setObject(i + 1, valores[i]);
+            }
+            ps.execute();
+        }
+    }
+
     @Test
     @DisplayName(
-            "peor caso: la suma por movimiento no se enciende si un saldo ya venia distinto; igualado, si, y dos veces")
+            "rechaza R-CTB-22: la suma por movimiento no se enciende si un saldo ya venia distinto; igualado, si, y dos veces")
     void primeraVez() throws Exception {
         comoServicio(tx -> cobrar(tx, registrar));
         String reglas = Files.readString(raiz().resolve("sql/40_reglas/restricciones.sql"));
@@ -220,16 +238,15 @@ class CU24ControlDeSaldosTest extends BaseDeCU24 {
 
         try (Connection c = BaseDePrueba.conexion()) {
             c.setAutoCommit(false);
-            try (var st = c.createStatement()) {
-                st.execute("SET LOCAL search_path = aportes, nucleo_financiero, public");
+            try {
+                ejecutar(c, "SET LOCAL search_path = aportes, nucleo_financiero, public");
                 // El trigger de antes: sumaba la cuenta entera.
-                st.execute(
-                        "CREATE OR REPLACE FUNCTION aportes.fn_ctb_sincronizar_saldo() RETURNS trigger LANGUAGE plpgsql AS "
-                                + "$f$ BEGIN PERFORM fn_ctb_recalcular_saldo(NEW.cuenta_id); RETURN NULL; END $f$");
-                st.execute(comparacion);
-                st.execute(
-                        "UPDATE nucleo_financiero.cuenta_contable SET saldo = saldo + 0.01 WHERE id = '" + caja + "'");
-                assertThatThrownBy(() -> st.execute(comparacion)).hasMessageContaining("R-CTB-22");
+                ejecutar(
+                        c,
+                        "CREATE OR REPLACE FUNCTION aportes.fn_ctb_sincronizar_saldo() RETURNS trigger LANGUAGE plpgsql AS $f$ BEGIN PERFORM fn_ctb_recalcular_saldo(NEW.cuenta_id); RETURN NULL; END $f$");
+                ejecutar(c, comparacion);
+                ejecutar(c, "UPDATE nucleo_financiero.cuenta_contable SET saldo = saldo + 0.01 WHERE id = ?", caja);
+                assertThatThrownBy(() -> ejecutar(c, comparacion)).hasMessageContaining("R-CTB-22");
             } finally {
                 c.rollback();
             }
