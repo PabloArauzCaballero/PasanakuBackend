@@ -52050,6 +52050,335 @@
     }
   },
   {
+    "id": "notificaciones-listarMisAvisos",
+    "servicio": "notificaciones",
+    "metodo": "GET",
+    "ruta": "/bandeja",
+    "operationId": "listarMisAvisos",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Los avisos de la persona autenticada, el mas nuevo primero",
+    "explicacionNegocio": "Exige PARTICIPANTE. Solo los propios: la persona sale de la sesion, no de un parametro. Trae el aviso aunque el push o el correo no hayan salido. La publicidad es un grupo aparte. Los codigos de un solo uso no se listan. Cursor (recibidoEn, id): los dos o ninguno.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `listarMisAvisos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "bandeja_entrada",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `bandeja_entrada` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarMisAvisos",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "grupo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro grupo"
+        },
+        {
+          "nombre": "antesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDe"
+        },
+        {
+          "nombre": "antesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeMisAvisos",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "sinLeerDeCuenta",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo sinLeerDeCuenta de la operación"
+        },
+        {
+          "nombre": "sinLeerDePublicidad",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo sinLeerDePublicidad de la operación"
+        },
+        {
+          "nombre": "proximoAntesDe",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoAntesDe de la operación"
+        },
+        {
+          "nombre": "proximoAntesDeId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoAntesDeId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "grupo": "1",
+      "antesDe": "1",
+      "antesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "sinLeerDeCuenta": 1,
+      "sinLeerDePublicidad": 1,
+      "proximoAntesDe": "2026-10-20T14:30:00Z",
+      "proximoAntesDeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina de avisos, con cuantos faltan leer en cada grupo",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "AP-CU184-02 · cursor a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-marcarMisAvisosLeidos",
+    "servicio": "notificaciones",
+    "metodo": "POST",
+    "ruta": "/bandeja/leidos",
+    "operationId": "marcarMisAvisosLeidos",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Marca como leidos los avisos que la persona tenia a la vista",
+    "explicacionNegocio": "Exige PARTICIPANTE. Marca los recibidos hasta `hasta`: uno que llego despues sigue sin leer. Idempotente.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `marcarMisAvisosLeidos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "bandeja_entrada",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `bandeja_entrada` al invocar `marcarMisAvisosLeidos`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaLecturaDeAvisos",
+      "campos": [
+        {
+          "nombre": "hasta",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "El `recibidoEn` del aviso mas nuevo que se mostro."
+        },
+        {
+          "nombre": "grupo",
+          "tipo": "GrupoDeAvisos",
+          "requerido": false,
+          "validacion": "Valores: CUENTA, PUBLICIDAD",
+          "descripcion": "CUENTA es lo que paso con la plata, los grupos y el acceso; PUBLICIDAD, los avisos comerciales."
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "hasta": "2026-10-20T14:30:00Z",
+      "grupo": "CUENTA"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Marcados",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Falta `hasta`, o trae un campo que no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-marcarMiAvisoLeido",
+    "servicio": "notificaciones",
+    "metodo": "POST",
+    "ruta": "/bandeja/{avisoId}/leido",
+    "operationId": "marcarMiAvisoLeido",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Marca un aviso propio como leido",
+    "explicacionNegocio": "Exige PARTICIPANTE. Idempotente: conserva la primera lectura. Un aviso ajeno responde 404, igual que uno que no existe.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `marcarMiAvisoLeido`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "bandeja_entrada",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `bandeja_entrada` al invocar `marcarMiAvisoLeido`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_marcarMiAvisoLeido",
+      "campos": [
+        {
+          "nombre": "avisoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro avisoId"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "avisoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Marcado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU184-01 · ese aviso no existe, o no es de quien pregunta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "notificaciones-listarCampanasPush",
     "servicio": "notificaciones",
     "metodo": "GET",

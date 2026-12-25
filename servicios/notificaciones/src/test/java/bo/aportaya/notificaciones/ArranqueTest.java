@@ -29,7 +29,8 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 class ArranqueTest {
 
     /** Los prefijos reservados de este servicio (scripts/modelo.py). */
-    private static final java.util.List<String> PREFIJOS = java.util.List.of("/notificaciones", "/campanas-push");
+    private static final java.util.List<String> PREFIJOS =
+            java.util.List.of("/notificaciones", "/campanas-push", "/bandeja");
 
     @DynamicPropertySource
     static void configuracion(DynamicPropertyRegistry registro) {

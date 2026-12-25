@@ -397,7 +397,7 @@ PREFIJOS = {
     "nucleo_financiero": ["/billetera", "/custodia", "/puntos-atencion", "/contabilidad", "/recargas-de-prueba", "/billeteras-de-socio"],
     "aportes":           ["/aportes", "/pagos", "/qr", "/conciliacion"],
     "entregas":          ["/entregas", "/desembolsos", "/cuentas-bancarias"],
-    "notificaciones":    ["/notificaciones", "/campanas-push"],
+    "notificaciones":    ["/notificaciones", "/campanas-push", "/bandeja"],
     "transparencia":     ["/reputacion", "/publico", "/verificar"],
     "organizador":       ["/organizadores", "/automatizacion"],
     "garantia":          ["/garantia", "/incumplimientos", "/cobranza"],

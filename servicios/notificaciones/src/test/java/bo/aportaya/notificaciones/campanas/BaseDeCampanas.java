@@ -4,6 +4,7 @@ import bo.aportaya.notificaciones.aplicacion.CU180GestionarCampanaPush;
 import bo.aportaya.notificaciones.aplicacion.CU181EnviarCampanaPush;
 import bo.aportaya.notificaciones.aplicacion.CU182MedirCampanaPush;
 import bo.aportaya.notificaciones.aplicacion.CU182MedirCampanaPush.Medida;
+import bo.aportaya.notificaciones.aplicacion.CampanaEnBandeja;
 import bo.aportaya.notificaciones.dominio.campanas.Campana;
 import bo.aportaya.notificaciones.dominio.campanas.Contenido;
 import bo.aportaya.notificaciones.dominio.campanas.TextoDeCampana;
@@ -13,6 +14,7 @@ import bo.aportaya.notificaciones.infraestructura.CampanaPushRepositorio;
 import bo.aportaya.notificaciones.infraestructura.DestinatarioDeCampanaRepositorio;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
 import bo.aportaya.notificaciones.infraestructura.PermisoDeMarketingRepositorio;
+import bo.aportaya.notificaciones.infraestructura.SupresionRepositorio;
 import bo.aportaya.notificaciones.infraestructura.push.CanalesDePush;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -119,6 +121,7 @@ abstract class BaseDeCampanas {
                 + " notificaciones.permiso_marketing"
                 + ", notificaciones.politica_marketing, notificaciones.propuesta_politica_marketing CASCADE");
         fixtura.execute("DELETE FROM notificaciones.canal_vinculado WHERE identificador LIKE 'tel-campana-%'");
+        catalogo("AVISO_COMERCIAL", "COMERCIAL");
         politica(2);
         gestion = new CU180GestionarCampanaPush(
                 datos,
@@ -144,9 +147,25 @@ abstract class BaseDeCampanas {
                 dueno,
                 proveedor,
                 new CanalesDePush(datos, transacciones),
+                new CampanaEnBandeja(new NotificacionRepositorio(), new SupresionRepositorio()),
                 reloj,
                 Duration.ofMinutes(6),
                 3);
+    }
+
+    /** El hecho del catalogo, como lo deja la semilla. */
+    UUID catalogo(String tipo, String categoria) {
+        fixtura.execute(
+                """
+                INSERT INTO notificaciones.evento_notificable
+                    (tipo, descripcion, categoria, es_obligatorio, prioridad, es_transaccional, permite_agrupacion,
+                     ventana_deduplicacion_min, canales_permitidos, cadena_respaldo, activo)
+                VALUES (?, 'Hecho de prueba', ?, false, 'BAJA', false, false, 0, 'IN_APP', 'IN_APP', true)
+                ON CONFLICT DO NOTHING
+                """,
+                tipo,
+                categoria);
+        return (UUID) fixtura.fetchValue("SELECT id FROM notificaciones.evento_notificable WHERE tipo = ?", tipo);
     }
 
     /** La primera y unica: la base no deja agregar otra sin una propuesta aprobada (R-NOT-10). */

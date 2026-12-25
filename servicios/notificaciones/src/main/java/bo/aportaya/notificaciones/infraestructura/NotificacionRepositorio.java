@@ -119,6 +119,13 @@ public class NotificacionRepositorio {
                 .map(f -> new CanalDestino(f.get("id", UUID.class), f.get("identificador", String.class)));
     }
 
+    public Optional<UUID> eventoDeTipo(DSLContext dsl, String tipo) {
+        return dsl.select(DSL.field("id", UUID.class))
+                .from(DSL.table(DSL.name("notificaciones", "evento_notificable")))
+                .where(DSL.field("tipo", String.class).eq(tipo))
+                .fetchOptional(0, UUID.class);
+    }
+
     /** El evento notificable y su politica: categoria, prioridad y si es obligatorio. */
     public Optional<Evento> evento(DSLContext dsl, UUID eventoId) {
         Record fila = dsl.select(

@@ -529,6 +529,19 @@
           "activo": true
         },
         {
+          "tipo": "AVISO_COMERCIAL",
+          "descripcion": "Un aviso comercial que la persona aceptó recibir (ADR-086): lo escribe una campaña, no una plantilla",
+          "categoria": "COMERCIAL",
+          "es_obligatorio": false,
+          "prioridad": "BAJA",
+          "es_transaccional": false,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP",
+          "cadena_respaldo": "IN_APP",
+          "activo": true
+        },
+        {
           "tipo": "INSIGNIA_OTORGADA",
           "descripcion": "Ganaste una insignia por tu comportamiento de pago",
           "categoria": "COMERCIAL",

@@ -308,7 +308,7 @@ Entonces queda RECHAZADA con su motivo y la vigente sigue rigiendo
 
 ## Ver también
 
-[[CU-69 Invitar a un contacto y registrar sus referencias]] · [[CU-70 Registrar un evento de reputación]] · [[CU-81 Programar recordatorios de aporte]] · [[CU-82 Procesar una respuesta entrante]] · [[CU-83 Enrutar el envío por proveedor de mensajería]]
+[[CU-69 Invitar a un contacto y registrar sus referencias]] · [[CU-70 Registrar un evento de reputación]] · [[CU-81 Programar recordatorios de aporte]] · [[CU-82 Procesar una respuesta entrante]] · [[CU-83 Enrutar el envío por proveedor de mensajería]] · [[CU-184 Leer mis avisos]]
 
 **Alta del token del dispositivo (push).** `PUT /notificaciones/canal-push` (`registrarCanalPush`, `PARTICIPANTE`)
 registra o renueva el token FCM del dispositivo de la persona **de la sesión** (nunca del cuerpo) como su canal `PUSH`
