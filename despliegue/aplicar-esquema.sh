@@ -19,35 +19,34 @@ for intento in $(seq 1 60); do
   sleep 2
 done
 
-# R-SEG-21 (ADR-095): antes de escribir nada, que el control de funciones incompatibles vaya a poder decidir.
+# FRENAR antes de tocar nada si a quien aplica el esquema le falta BYPASSRLS.
 #
-# Corre con los permisos de su dueno, que es quien aplica el esquema. Si a ese rol lo alcanza la RLS, el control se niega a
-# decidir y NINGUN rol se puede asignar, tampoco el del alta de un cliente: el esquema aplicaria bien y fallaria en vivo.
-# CREATE OR REPLACE conserva al dueno anterior, asi que tambien se mira el de los controles que ya existan.
-exigir_duenio_que_ve_los_accesos() {
-  local ve ajenos
-  ve=$(psql -X -v ON_ERROR_STOP=1 -tAc "select rolsuper or rolbypassrls from pg_roles where rolname = current_user") || return 1
-  if [ "$ve" != "t" ]; then
-    echo "esquema: ERROR el rol que aplica el esquema (${PGUSER}) necesita BYPASSRLS; sin eso no se podria asignar ningun rol (R-SEG-21)."
-    echo "esquema: un superusuario lo da con: ALTER ROLE \"${PGUSER}\" BYPASSRLS;"
-    return 1
-  fi
-  ajenos=$(psql -X -v ON_ERROR_STOP=1 -tA <<'SQL'
-SELECT string_agg(format('%s (%s)', p.proname, r.rolname), ', ' ORDER BY p.proname)
-  FROM pg_proc p
-  JOIN pg_namespace n ON n.oid = p.pronamespace AND n.nspname = 'identidad'
-  JOIN pg_roles r ON r.oid = p.proowner
- WHERE p.proname IN ('fn_seg_asignacion_sin_conflicto', 'fn_seg_permiso_de_rol_sin_conflicto')
-   AND NOT (r.rolsuper OR r.rolbypassrls);
-SQL
-  ) || return 1
-  if [ -n "$ajenos" ]; then
-    echo "esquema: ERROR controles de R-SEG-21 cuyo dueno no tiene BYPASSRLS: ${ajenos}. Hay que cambiarles el dueno antes."
-    return 1
-  fi
-  echo "esquema: el dueno de los controles de acceso ve todas las filas (R-SEG-21)"
+# Las tablas tienen seguridad por fila forzada, tambien para su dueno. Sin ese permiso las semillas fallan DESPUES
+# de cambiar las tablas, y la base queda a medias: ni sirve el codigo viejo ni el nuevo puede asignar roles, y
+# ningun cliente nuevo quedaria activo. No hace falta superusuario: ALTER ROLE <usuario> BYPASSRLS.
+# No poder preguntar (clave equivocada, base inexistente) es otro problema y se dice distinto.
+if ! permiso=$(psql -tAc 'select rolsuper or rolbypassrls from pg_roles where rolname = current_user'); then
+  echo "esquema: FRENADO, no se cambio nada. No pude consultar ${PGDATABASE} como ${PGUSER}: el error esta arriba"
+  exit 5
+fi
+if [ "${permiso}" != "t" ]; then
+  echo "esquema: FRENADO, no se cambio nada. A ${PGUSER} le falta BYPASSRLS"
+  echo "esquema: quien administra PostgreSQL corre: ALTER ROLE ${PGUSER} BYPASSRLS"
+  exit 4
+fi
+
+# Los controles de roles incompatibles corren con los permisos del DUENO de la funcion, que puede no ser quien aplica
+# hoy. Si a ese dueno le falta BYPASSRLS, todo parece bien y ninguna asignacion de rol funciona.
+revisar_duenos() { # mensaje
+  local ordenes
+  ordenes=$(psql -v ON_ERROR_STOP=1 -tAc "select distinct format('ALTER ROLE %I BYPASSRLS;', r.rolname) from pg_proc p join pg_roles r on r.oid = p.proowner
+    where p.prosecdef and p.proname like 'fn\_seg\_%\_sin\_conflicto' and not (r.rolsuper or r.rolbypassrls) order by 1") || return 1
+  [ -z "${ordenes}" ] && return 0
+  echo "esquema: $1. Quien administra PostgreSQL corre:"
+  echo "${ordenes}" | sed 's/^/esquema:   /'
+  return 1
 }
-exigir_duenio_que_ve_los_accesos || { echo "esquema: no se aplico nada"; exit 1; }
+revisar_duenos "FRENADO, no se cambio nada: el dueno de los controles de roles no tiene BYPASSRLS" || exit 6
 
 # EXPANDIR antes de aplicar (regla 97.3: expandir, migrar, contraer).
 #
@@ -179,4 +178,6 @@ fi
 tablas=$(psql -tAc "select count(*) from information_schema.tables where table_schema not in ('pg_catalog','information_schema')")
 echo "esquema: ${tablas} tablas en ${PGDATABASE}"
 [ "${tablas}" -ge 300 ] || { echo "esquema: se esperaban 300+ tablas, hay ${tablas}"; exit 1; }
+# Otra vez, porque aplicar pudo crear la funcion recien ahora.
+revisar_duenos "aplicado, pero NO SIRVE: ninguna asignacion de rol va a funcionar" || exit 6
 echo "esquema: listo"

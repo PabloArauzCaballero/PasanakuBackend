@@ -46,6 +46,8 @@ aportaya:
     jwks-uri: ${JWKS_URI}           # ADR-024: cada servicio valida la firma el mismo
   zona-horaria: America/La_Paz      # plazos habiles
   servicios:
+    # true = no arranca sin su cuenta de servicio completa. Asi se despliega; apagado solo en desarrollo.
+    credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
     # A quien se le pregunta. El paquete del sorteo vive en `grupos` y ese esquema no
     # se lee desde aca (invariante 11): se pide por su contrato.
     grupos: ${URL_GRUPOS:http://grupos:8080}

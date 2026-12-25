@@ -43,6 +43,8 @@ aportaya:
     jwks-uri: ${JWKS_URI}           # ADR-024: cada servicio valida la firma el mismo
   zona-horaria: America/La_Paz      # plazos habiles
   servicios:
+    # true = no arranca sin su cuenta de servicio completa. Asi se despliega; apagado solo en desarrollo.
+    credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
     # A quien se le pregunta. Un pasanaku se decide con datos de media plataforma y
     # ninguno vive aca: se preguntan por contrato (invariante 11) y fuera de la
     # transaccion (invariante 6).

@@ -172,6 +172,36 @@ class ComposeGeneradoTest(unittest.TestCase):
                 self.assertNotRegex(texto, r"\$\{" + variable + r":-(?!\}|http://localhost)")
 
 
+class CuentasDeServicioTest(unittest.TestCase):
+    """Condicion 57 del pase: desplegado, ningun servicio arranca sin su cuenta de servicio. Sin ella arrancaba sano y fallaba despues
+    (kyc: Cumplimiento no podia aprobar a nadie)."""
+
+    # Su cuenta solo hace falta si se prenden las consultas: lo exige ConfiguracionDeConsultas, no esta guardia.
+    CON_REGLA_PROPIA = {"notificaciones"}
+
+    @classmethod
+    def setUpClass(cls):
+        subprocess.run([sys.executable, str(RAIZ / "scripts/generar_compose.py"), "--coolify"], check=True, capture_output=True)
+        cls.servicios = yaml.safe_load(gc.SALIDA_DESPLEGADO.read_text(encoding="utf-8"))["services"]
+        cls.con_cuenta = {}
+        for java in (RAIZ / "servicios").glob("*/src/main/java/**/*.java"):
+            texto = java.read_text(encoding="utf-8")
+            if "CredencialDeServicioConfigurada.de(" in texto:
+                cls.con_cuenta[java.relative_to(RAIZ / "servicios").parts[0]] = texto
+
+    def test_todos_la_exigen_en_el_desplegado(self):
+        exigidos = set(self.con_cuenta) - self.CON_REGLA_PROPIA
+        self.assertGreaterEqual(len(exigidos), 11)
+        for servicio in sorted(exigidos):
+            with self.subTest(servicio=servicio):
+                self.assertRegex(self.con_cuenta[servicio], r"semilla,\s*obligatoria\)", "no pasa `obligatoria`")
+                entorno = self.servicios[servicio]["environment"]
+                self.assertEqual(entorno.get("EXIGIR_CUENTA_DE_SERVICIO"), "${EXIGIR_CUENTA_DE_SERVICIO:-true}")
+                prefijo = servicio.upper().replace("-", "_") + "_SERVICIO_"
+                for variable in ("TELEFONO", "CLAVE", "TOTP_SEMILLA"):
+                    self.assertIn(prefijo + variable, entorno)
+
+
 class InfraDelHostTest(unittest.TestCase):
     """despliegue/host/infra-compose.yml: versionada, sin secretos, con reinicio y healthcheck en todo (N2)."""
 
