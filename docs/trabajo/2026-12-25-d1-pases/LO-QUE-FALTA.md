@@ -1,10 +1,10 @@
 # Lo que falta aprobar para TEST: 33
 
-Mirado contra GitHub el 25/12, 21:55 UTC, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
+Mirado contra GitHub el 25/12, 22:20 UTC, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
 | # | Condición | Dueña | Revisora | Unión | Qué falta |
 |---|---|---|---|---|---|
-| 48 | Dar de alta a personal con permisos críticos pide una segunda persona | E13 | R4; R6 ya aprobó | 9 (#1175) | R4 sobre d9c1ca228 |
+| 48 | Dar de alta a personal con permisos críticos pide una segunda persona | E13 | R4; R6 ya aprobó | 9 (#1175) | R4 sobre la punta actual, 6fff11535 |
 | 56 | Quien aprueba sumar un permiso a un rol ve quiénes lo reciben, y si la lista cambió se vuelve a pedir | E13 | R4; R6 ya aprobó | 9 (#1175) | Igual que la 48 |
 | 78 | Cada rol sembrado puede terminar las tareas de su cargo en el backoffice, y no hay tarea que ningún rol pueda terminar | E13 | R4; R6 ya aprobó | 9 (#1175) | Igual que la 48; dice 0 tareas que nadie pueda terminar |
 | 93 | Acreditar y conciliar piden permisos distintos | E13 | R4; R6 ya aprobó | 9 (#1175) | Igual que la 48 |
@@ -23,7 +23,7 @@ Mirado contra GitHub el 25/12, 21:55 UTC, con las correcciones de F1. «Unión»
 | 210 | El detalle de un integrante del grupo responde en la app, respetando quién puede ver el contacto y con qué consentimiento | T1 | R4; R2 ya aprobó la app | última (#1179) | R4 en el servidor |
 | 219 | Los reembolsos de cuota cumplen la misma separación de personas que los reversos y las comisiones | E5 | R5 | última, si R5 la aprueba; no frena, salvo que R5 indique lo contrario | Vistos. `grupos` se despliega antes que `aportes` |
 | 203 | Toda recarga cobrada por el proveedor termina acreditada una sola vez o visible para Tesorería con alarma y aviso, también si se confirma ta | E6 | R1, R7 y T2 | última (#1186, 3a3b02238) | En revisión |
-| 214 | Cumplimiento resuelve una apelación desde el backoffice, con otra persona, y quien apeló ve el resultado en la app | E16 | R6 y R4 | última | Abrir PR; está en eec0052ab |
+| 214 | Cumplimiento resuelve una apelación desde el backoffice, con otra persona, y quien apeló ve el resultado en la app | E16 | R6 y R4 | última | Los vistos sobre 17fee4237 |
 | 215 | La campana de la app muestra los avisos de la persona, los conserva al cerrar y cuenta bien los no leídos | E8, con V1 | R2 | última | En el mismo commit que la 63 |
 | 224 | Tocar un aviso y «Ver mis grupos» llevan siempre a la pantalla que corresponde | E8, con V1 | R2 | última | En el mismo commit que la 63 |
 | 63 | La persona puede leer sus avisos dentro de la app | E8 | R2 | última | Escrita, sin subir (aefee4756, destino `-h5`) |
@@ -40,6 +40,6 @@ Mirado contra GitHub el 25/12, 21:55 UTC, con las correcciones de F1. «Unión»
 
 **Pueden entrar, sin frenar** (orquestadora): los tableros propios de E16 (`-h26`, 60294bd29), con el visto de R6 y el de R5 sobre ese commit; y los anuncios de E8 (7bf190961), con revisión. Si no llegan a la última unión, van inmediatamente después de TEST.
 
-**Van a TEST sin número de condición** (orquestadora), ya aprobado y chocando con `dev`: #1047 en 3e83e1174 (R5), avisos preparados que quedaban para siempre. #1019 no entra: `dev` ya lo resuelve de otra forma (F1).
+**Van a TEST sin número de condición** (orquestadora), ya aprobado y chocando con `dev`: #1047 en 3e83e1174 (R5), avisos preparados que quedaban para siempre. #1019 no entra: `dev` ya lo resuelve de otra forma (F1). Tampoco entran #985, #1030, #1044, #1050, #1064, #1078, #1086 y #1137 (F1); los iconos de Soporte (46ba50976) sí, con el visto de R2.
 
 **Sin definir:** la 230 (garantía comprueba el vencimiento antes de abrir un caso). E16 dice si es de TEST.

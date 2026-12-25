@@ -1,6 +1,6 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 22:15 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 22:20 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
@@ -107,7 +107,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **194** · Tope único de duración en el servidor para cada salida de dinero (TEST); consultar y cerrar una operación por su clave, con respuesta exacta (PRODUCCIÓN) (#1170 en c7c480e1c: R7; visto por mensaje a F1)
 - **198** · La persona titular consulta, responde y apela una medida sobre su propia cuenta, probado con su rol real de base (934cf308f: R4; dentro de la 6)
 - **229** · Producción no arranca con el registro contable apagado (#1032) (#1032 en bdf2e2d70, R4; última unión)
-- **234** · Simular recargas y retiros se ve en la web y en el menú de TEST, y no existe en producción (#1014 y #1023) (#1014 en a0e97c1e3, R1, y #1023 en 7466e00e1, R3, que choca con `dev`; última unión)
+- **234** · Simular recargas y retiros se ve en la web y en el menú de TEST, y no existe en producción (#1014 y #1023) (#1014 en a0e97c1e3, R1, y #1023 en 7466e00e1, R3, que choca con `dev`: lo rehace E5 y vuelve a revisión; última unión)
 
 ## 3. Todavía sin aprobar
 

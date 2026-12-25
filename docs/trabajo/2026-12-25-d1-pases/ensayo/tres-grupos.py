@@ -89,7 +89,7 @@ APROBADA = {'34': '#1098, R4; dentro de la 6',
             '104': '#1177: R5, R6 y R7 completos; visto por mensaje a F1',
             '121-A': '#1177: R5, R6 y R7 completos; visto por mensaje a F1',
             '229': '#1032 en bdf2e2d70, R4; última unión',
-            '234': '#1014 en a0e97c1e3, R1, y #1023 en 7466e00e1, R3, que choca con `dev`; última unión'}
+            '234': '#1014 en a0e97c1e3, R1, y #1023 en 7466e00e1, R3, que choca con `dev`: lo rehace E5 y vuelve a revisión; última unión'}
 SERVIDOR = {'144': 'crear y comparar los canales, paso 5-B',
             '2': 'cargar las dos variables',
             '3': 'recorrido de T2',
