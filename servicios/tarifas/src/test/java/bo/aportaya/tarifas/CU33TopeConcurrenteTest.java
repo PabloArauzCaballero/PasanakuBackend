@@ -62,7 +62,8 @@ class CU33TopeConcurrenteTest extends BaseDeTarifas {
     }
 
     private BigDecimal devuelto(UUID devengo) {
-        return (BigDecimal) dsl.fetchOne(
+        return (BigDecimal) dslFixtura
+                .fetchOne(
                         """
                         SELECT COALESCE(SUM(monto_devuelto), 0) FROM tarifas.devolucion_comision
                          WHERE devengo_id = ? AND estado = 'EJECUTADA'
@@ -150,7 +151,7 @@ class CU33TopeConcurrenteTest extends BaseDeTarifas {
         for (int i = 0; i < HILOS; i++) {
             String clave = "tope-bd-" + i + "-" + corto();
             tareas.add(() -> {
-                transaccion.execute(t -> dsl.execute(
+                transaccionDelDueno.execute(t -> dslFixtura.execute(
                         """
                         INSERT INTO tarifas.devolucion_comision (devengo_id, autorizada_por, motivo, detalle,
                                monto_devuelto, forma, estado, solicitada_en, ejecutada_en, clave_idempotencia)

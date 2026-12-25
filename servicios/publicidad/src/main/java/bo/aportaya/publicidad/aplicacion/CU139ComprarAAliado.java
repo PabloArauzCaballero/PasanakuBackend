@@ -196,8 +196,13 @@ public class CU139ComprarAAliado {
 
     // ------------------------------------------------------------------ compartido
 
+    /**
+     * Como sistema: la politica de fila le deja a la persona LEER su compra, no escribirla. Cada paso valida antes de quien
+     * es la compra (quien compro) o a que negocio representa quien confirma; el usuario del contexto no cambia.
+     */
     <T> T enTransaccion(ContextoSesion ctx, Function<DSLContext, T> trabajo) {
-        return transaccion.execute(t -> datos.conContexto(ctx, trabajo));
+        return transaccion.execute(
+                t -> datos.conContexto(ctx, dsl -> Datos.comoSistema(dsl, () -> trabajo.apply(dsl))));
     }
 
     /** La clave hacia nucleo nace de la compra: cada reintento manda la MISMA (regla 91.1.4). */

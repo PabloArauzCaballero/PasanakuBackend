@@ -154,7 +154,7 @@ class CU59VencimientoTest extends BaseDeCU59 {
     @DisplayName("reintento: el mismo instante calculado dos veces da las mismas tres fechas y no escribe nada")
     void reintentoDelVencimiento() {
         feriado(LocalDate.of(2026, 12, 25), "NACIONAL", "Navidad - feriado nacional");
-        int antes = dsl.fetchCount(org.jooq.impl.DSL.table(org.jooq.impl.DSL.name("catalogo", "dia_no_habil")));
+        int antes = dslFixtura.fetchCount(org.jooq.impl.DSL.table(org.jooq.impl.DSL.name("catalogo", "dia_no_habil")));
 
         var primera = vencimiento("2026-12-26T01:00:00Z", "NACIONAL", Optional.empty(), Optional.empty());
         var segunda = vencimiento("2026-12-26T01:00:00Z", "NACIONAL", Optional.empty(), Optional.empty());
@@ -163,7 +163,7 @@ class CU59VencimientoTest extends BaseDeCU59 {
         assertThat(primera.fechaContractual()).isEqualTo(LocalDate.of(2026, 12, 25));
         assertThat(primera.fechaDeLiquidacion()).isEqualTo(LocalDate.of(2026, 12, 28));
         assertThat(segunda).isEqualTo(primera);
-        assertThat(dsl.fetchCount(org.jooq.impl.DSL.table(org.jooq.impl.DSL.name("catalogo", "dia_no_habil"))))
+        assertThat(dslFixtura.fetchCount(org.jooq.impl.DSL.table(org.jooq.impl.DSL.name("catalogo", "dia_no_habil"))))
                 .isEqualTo(antes);
     }
 }

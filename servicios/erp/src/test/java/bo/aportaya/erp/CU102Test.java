@@ -83,7 +83,7 @@ class CU102Test extends BaseDeErp {
             "Dado un tercero_comercial en estado BLOQUEADO · Cuando se intenta crear una orden_compra nueva contra él · Entonces el sistema rechaza la operación")
     void criterio3() {
         UUID tercero = transaccion.execute(t -> terceroCU.darDeAlta(alta("PROVEEDOR"), ctx));
-        dsl.execute("UPDATE erp.tercero_comercial SET estado = 'BLOQUEADO' WHERE id = ?", tercero);
+        dslFixtura.execute("UPDATE erp.tercero_comercial SET estado = 'BLOQUEADO' WHERE id = ?", tercero);
 
         // Bloquearlo y seguir comprandole convierte el bloqueo en una nota de color.
         assertThatThrownBy(() -> transaccion.execute(t -> terceroCU.crearOrden(orden(tercero), ctx)))

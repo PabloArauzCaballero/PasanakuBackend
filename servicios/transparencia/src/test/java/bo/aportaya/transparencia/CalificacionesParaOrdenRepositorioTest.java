@@ -75,9 +75,11 @@ class CalificacionesParaOrdenRepositorioTest extends BaseDeEtapas {
         puntaje(ana, "300.00", modelo, "v1");
         // El cierre con el reloj de la base, como CU-71: posterior al vigente_desde del puntaje y anterior al
         // siguiente.
-        int cerrados = transaccion.execute(s -> new ReputacionRepositorio()
+        int cerrados = transaccionDelDueno.execute(s -> new ReputacionRepositorio()
                 .cerrarVigencia(
-                        dsl, ana, dsl.fetchOne("SELECT clock_timestamp()").get(0, java.time.OffsetDateTime.class)));
+                        dslFixtura,
+                        ana,
+                        dslFixtura.fetchOne("SELECT clock_timestamp()").get(0, java.time.OffsetDateTime.class)));
         puntaje(ana, "640.00", modelo, "v1");
 
         var r = comoServicio(List.of(ana)).get(0);
@@ -88,7 +90,9 @@ class CalificacionesParaOrdenRepositorioTest extends BaseDeEtapas {
                         .map(ConsultarCalificacionesParaOrden.Factor::contribucion)
                         .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add))
                 .isEqualByComparingTo("640.00");
-        assertThat(dsl.fetchOne("SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ?", ana)
+        assertThat(dslFixtura
+                        .fetchOne(
+                                "SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ?", ana)
                         .get(0, Integer.class))
                 .isEqualTo(2);
     }
