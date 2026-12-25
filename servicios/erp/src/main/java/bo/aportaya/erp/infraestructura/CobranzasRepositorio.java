@@ -1,5 +1,6 @@
 package bo.aportaya.erp.infraestructura;
 
+import bo.aportaya.erp.dominio.HechoContable;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.Optional;
@@ -63,6 +64,8 @@ public class CobranzasRepositorio {
                         DSL.field("monto", BigDecimal.class),
                         DSL.field("moneda", String.class),
                         DSL.field("estado", String.class),
+                        DSL.field("origen_tipo", String.class),
+                        DSL.field("origen_id", UUID.class),
                         DSL.field(
                                         "erp.fn_ctb_anulado('CUENTA_POR_COBRAR', id) OR erp.fn_ctb_anulacion_pendiente('CUENTA_POR_COBRAR', id)",
                                         Boolean.class)
@@ -88,7 +91,9 @@ public class CobranzasRepositorio {
                 cuenta.get("moneda", String.class),
                 cuenta.get("estado", String.class),
                 cuenta.get("con_anulacion", Boolean.class),
-                cuenta.get("autor", UUID.class)));
+                cuenta.get("autor", UUID.class),
+                new HechoContable.Documento(
+                        cuenta.get("origen_tipo", String.class), cuenta.get("origen_id", UUID.class))));
     }
 
     public UUID cobrar(
@@ -125,5 +130,6 @@ public class CobranzasRepositorio {
             String moneda,
             String estado,
             boolean conAnulacion,
-            UUID autor) {}
+            UUID autor,
+            HechoContable.Documento documento) {}
 }

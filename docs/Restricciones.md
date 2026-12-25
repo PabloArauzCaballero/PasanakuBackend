@@ -4180,6 +4180,7 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-50 | Un presupuesto lo aprueba otra persona que quien lo creó o le agregó partidas; aprobado, no cambia más que lo ejecutado | Control interno · segregación | [[CU-101 Presupuestar por centro de costo]] |
 | R-CTB-51 | Una factura gasta sólo del presupuesto de su centro de costo; sin centro, su gasto queda sin asignar | Control interno | [[CU-103 Registrar y pagar una factura de proveedor]] |
 | R-CTB-52 | El cobro de una cuenta por cobrar lo registra otra persona que quien la abrió. Si no consta quién fue, espera a que alguien lo reconfirme | Control interno · segregación | [[CU-104 Cobrar una cuenta por cobrar]] |
+| R-CTB-53 | Cada hecho de un documento se informa al libro una sola vez | Regla 91.1.4 (idempotencia) · integridad del libro | [[CU-104 Cobrar una cuenta por cobrar]] |
 
 ```sql
 -- R-CTB-01 · un período por ejercicio y mes, y nada se asienta en uno cerrado
@@ -4849,6 +4850,12 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_cobro_cuenta_por_cobrar_segregacion
   BEFORE INSERT ON cobro_cuenta_por_cobrar
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_segregacion_cobro();
+
+-- R-CTB-53 · un hecho de un documento se informa al libro una vez
+-- La puesta al día vuelve a mirar todos los documentos: sin esto, dos corridas a la vez informarían dos veces lo mismo.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_evento_dominio_hecho_contable
+  ON erp.evento_dominio (agregado_id, (payload->>'hecho'))
+  WHERE tipo = 'erp.hecho_contable';
 
 -- R-CTB-18 · anular es agregar: un pedido con motivo y la resolucion de otra persona
 -- El texto lleva un codigo (R-CTB-18/…) que el servicio traduce: la regla se escribe una sola vez, aca.

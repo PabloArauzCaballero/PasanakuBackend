@@ -116,7 +116,7 @@ export const ErroresCU104 = {
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-06` · `R-CTB-52`
+`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-06` · `R-CTB-52` · `R-CTB-53`
 
 ## Evidencia que deja
 

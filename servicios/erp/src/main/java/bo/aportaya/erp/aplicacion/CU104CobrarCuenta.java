@@ -1,5 +1,6 @@
 package bo.aportaya.erp.aplicacion;
 
+import bo.aportaya.erp.dominio.HechoContable;
 import bo.aportaya.erp.infraestructura.CobranzasRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -67,6 +68,16 @@ public class CU104CobrarCuenta {
                                     "monto", entrada.monto().toPlainString(),
                                     "vencimiento", entrada.vencimiento().toString()),
                             UUID.fromString(ctx.traza().id())));
+            InformarAlLibro.informar(
+                    outbox,
+                    dsl,
+                    HechoContable.cuentaAbierta(
+                            id,
+                            reloj.hoy(),
+                            entrada.moneda(),
+                            entrada.monto(),
+                            new HechoContable.Documento(entrada.origenTipo(), entrada.origenId())),
+                    ctx);
             return id;
         });
     }
@@ -136,6 +147,17 @@ public class CU104CobrarCuenta {
                                                     .subtract(cobradoNuevo)
                                                     .toPlainString()),
                             UUID.fromString(ctx.traza().id())));
+
+            InformarAlLibro.informar(
+                    outbox,
+                    dsl,
+                    HechoContable.cobroRegistrado(
+                            cobroId,
+                            ahora.atZoneSameInstant(Reloj.ZONA).toLocalDate(),
+                            cuenta.moneda(),
+                            entrada.monto(),
+                            cuenta.documento()),
+                    ctx);
 
             return new SalidaCobro(
                     cobroId,

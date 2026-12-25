@@ -4879,6 +4879,12 @@ CREATE TRIGGER tg_cobro_cuenta_por_cobrar_segregacion
   BEFORE INSERT ON cobro_cuenta_por_cobrar
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_segregacion_cobro();
 
+-- R-CTB-53 · un hecho de un documento se informa al libro una vez
+-- La puesta al día vuelve a mirar todos los documentos: sin esto, dos corridas a la vez informarían dos veces lo mismo.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_evento_dominio_hecho_contable
+  ON erp.evento_dominio (agregado_id, (payload->>'hecho'))
+  WHERE tipo = 'erp.hecho_contable';
+
 -- R-CTB-18 · anular es agregar: un pedido con motivo y la resolucion de otra persona
 -- El texto lleva un codigo (R-CTB-18/…) que el servicio traduce: la regla se escribe una sola vez, aca.
 CREATE OR REPLACE FUNCTION erp.fn_ctb_anulado(p_tipo TEXT, p_id UUID) RETURNS BOOLEAN AS $$

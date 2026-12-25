@@ -22,14 +22,26 @@ public record HechoContable(
         LocalDate fecha,
         Moneda moneda,
         Map<String, BigDecimal> conceptos,
-        Optional<UUID> centroCostoId) {
+        Optional<UUID> centroCostoId,
+        Optional<Documento> documento) {
+
+    /** De donde sale la cuenta por cobrar: dice que ingreso es. {@code tipo} es su {@code origen_tipo}. */
+    public record Documento(String tipo, UUID id) {
+        public Documento {
+            Objects.requireNonNull(tipo, "tipo");
+            Objects.requireNonNull(id, "id");
+        }
+    }
 
     public static final String TOTAL = "TOTAL";
 
-    /** Los hechos de una compra. El origen es el de {@code asiento_contable.origen_tipo}. */
+    /** Los hechos de una compra y de una cobranza. El origen es el de {@code asiento_contable.origen_tipo}. */
     public enum Tipo {
         FACTURA_APROBADA("FACTURA_PROVEEDOR"),
-        PAGO_REGISTRADO("PAGO_PROVEEDOR");
+        PAGO_REGISTRADO("PAGO_PROVEEDOR"),
+        CUENTA_ABIERTA("CUENTA_POR_COBRAR"),
+        // No es COBRO_CXC: ese origen es de garantia, y el aviso de sus asientos se tomaria por propio.
+        COBRO_REGISTRADO("COBRO_ERP");
 
         private final String origenTipo;
 
@@ -58,6 +70,7 @@ public record HechoContable(
         Objects.requireNonNull(fecha, "fecha");
         Objects.requireNonNull(moneda, "moneda");
         Objects.requireNonNull(centroCostoId, "centroCostoId");
+        Objects.requireNonNull(documento, "documento");
         conceptos = Map.copyOf(conceptos);
         if (!conceptos.containsKey(TOTAL)) {
             throw new IllegalArgumentException("Un hecho contable lleva su total");
@@ -85,12 +98,41 @@ public record HechoContable(
                 emision,
                 Moneda.valueOf(moneda),
                 Map.of(TOTAL, monto),
-                Optional.ofNullable(centroCostoId));
+                Optional.ofNullable(centroCostoId),
+                Optional.empty());
     }
 
     public static HechoContable pagoRegistrado(UUID pagoId, LocalDate fecha, String moneda, BigDecimal monto) {
         return new HechoContable(
-                Tipo.PAGO_REGISTRADO, pagoId, fecha, Moneda.valueOf(moneda), Map.of(TOTAL, monto), Optional.empty());
+                Tipo.PAGO_REGISTRADO,
+                pagoId,
+                fecha,
+                Moneda.valueOf(moneda),
+                Map.of(TOTAL, monto),
+                Optional.empty(),
+                Optional.empty());
+    }
+
+    public static HechoContable cuentaAbierta(
+            UUID cuentaId, LocalDate fecha, String moneda, BigDecimal monto, Documento documento) {
+        return deCobranza(Tipo.CUENTA_ABIERTA, cuentaId, fecha, moneda, monto, documento);
+    }
+
+    public static HechoContable cobroRegistrado(
+            UUID cobroId, LocalDate fecha, String moneda, BigDecimal monto, Documento documento) {
+        return deCobranza(Tipo.COBRO_REGISTRADO, cobroId, fecha, moneda, monto, documento);
+    }
+
+    private static HechoContable deCobranza(
+            Tipo tipo, UUID origenId, LocalDate fecha, String moneda, BigDecimal monto, Documento documento) {
+        return new HechoContable(
+                tipo,
+                origenId,
+                fecha,
+                Moneda.valueOf(moneda),
+                Map.of(TOTAL, monto),
+                Optional.empty(),
+                Optional.of(documento));
     }
 
     /** Los importes como viajan: cadena decimal con dos decimales, nunca un numero de JSON. */

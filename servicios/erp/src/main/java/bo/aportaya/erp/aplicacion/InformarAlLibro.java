@@ -34,6 +34,16 @@ final class InformarAlLibro {
                                 "centroCostoId",
                                         hecho.centroCostoId()
                                                 .map(UUID::toString)
+                                                .orElse(""),
+                                // La cuenta de gasto no queda en la factura todavia.
+                                "cuentaGastoId", "",
+                                "documentoTipo",
+                                        hecho.documento()
+                                                .map(HechoContable.Documento::tipo)
+                                                .orElse(""),
+                                "documentoId",
+                                        hecho.documento()
+                                                .map(d -> d.id().toString())
                                                 .orElse("")),
                         UUID.fromString(ctx.traza().id())));
     }
