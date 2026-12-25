@@ -1,0 +1,23 @@
+$ ./gradlew :servicios:identidad:check :servicios:identidad:webTest :servicios:identidad:integrationTest :servicios:identidad:jacocoTestCoverageVerification
+BUILD SUCCESSFUL in 2m 50s
+  EvidenciaDeStepUpJwtTest: 8 pruebas, 0 fallas
+  StepUpTest: 5 pruebas, 0 fallas
+  StepUpV2SinDineroTest: 3 pruebas, 0 fallas
+  StepUpV2Test: 12 pruebas, 0 fallas
+  StepUpV2ContratoConsumidoresTest: 11 pruebas, 0 fallas
+  StepUpV2ContratoVerificarCuentaTest: 4 pruebas, 0 fallas
+  StepUpV2ReusoCruzadoTest: 4 pruebas, 0 fallas
+identidad/build/test-results/test -> 260 pruebas, 0 fallas, 0 omitidas
+identidad/build/test-results/testBarrido -> 3 pruebas, 0 fallas, 0 omitidas
+  SesionesStepUpV2WebTest: 9 pruebas, 0 fallas
+  SesionesStepUpWebTest: 7 pruebas, 0 fallas
+identidad/build/test-results/webTest -> 227 pruebas, 0 fallas, 0 omitidas
+  CU04EnfriamientoDelFactorTest: 2 pruebas, 0 fallas
+  CU04StepUpAtadoTest: 1 pruebas, 0 fallas
+  CU04StepUpBitacoraTest: 2 pruebas, 0 fallas
+  CU04StepUpDePersonaConRolRealTest: 5 pruebas, 0 fallas
+  CU04StepUpLigadoTest: 2 pruebas, 0 fallas
+  CU08StepUpConRolRealTest: 2 pruebas, 0 fallas
+  CU134StepUpConRolRealTest: 3 pruebas, 0 fallas
+  EvidenciaStepUpConsumidaRepositorioTest: 4 pruebas, 0 fallas
+identidad/build/test-results/integrationTest -> 457 pruebas, 0 fallas, 0 omitidas

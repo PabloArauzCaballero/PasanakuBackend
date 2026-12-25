@@ -1,0 +1,5 @@
+$ kill-test: RenovarSesion y EmitirAcceso con la comprobacion desactivada (if (false && ...)), restaurados despues
+CU04TripleFactorRenovacionTest > Dado una sesion abierta antes del SUPER_ADMIN · Cuando refresca · Entonces se revoca y no hay token FAILED
+5 tests completed, 1 failed
+> Task :servicios:identidad:integrationTest FAILED
+BUILD FAILED in 8s
