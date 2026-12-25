@@ -1,0 +1,13 @@
+test_cada_ficha_trae_esquema_rol_prefijos_y_contrato (__main__.CatalogoDeServiciosTest.test_cada_ficha_trae_esquema_rol_prefijos_y_contrato) ... ok
+test_el_esquema_cae_a_la_configuracion_cuando_el_readme_no_lo_trae (__main__.CatalogoDeServiciosTest.test_el_esquema_cae_a_la_configuracion_cuando_el_readme_no_lo_trae) ... ok
+test_el_json_versionado_esta_al_dia (__main__.CatalogoDeServiciosTest.test_el_json_versionado_esta_al_dia) ... ok
+test_el_modulo_sale_de_la_adr_y_el_readme_completa_los_posteriores (__main__.CatalogoDeServiciosTest.test_el_modulo_sale_de_la_adr_y_el_readme_completa_los_posteriores) ... ok
+test_el_stack_se_deriva_del_build (__main__.CatalogoDeServiciosTest.test_el_stack_se_deriva_del_build) ... ok
+test_generar_dos_veces_da_el_mismo_texto (__main__.CatalogoDeServiciosTest.test_generar_dos_veces_da_el_mismo_texto) ... ok
+test_la_sonda_de_salud_pregunta_a_todos_los_del_catalogo (__main__.CatalogoDeServiciosTest.test_la_sonda_de_salud_pregunta_a_todos_los_del_catalogo) ... ok
+test_un_servicio_por_carpeta_de_servicios (__main__.CatalogoDeServiciosTest.test_un_servicio_por_carpeta_de_servicios) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.017s
+
+OK

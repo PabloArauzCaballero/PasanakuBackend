@@ -1,0 +1,29 @@
+# Ensayo real (2026-12-12): otel/opentelemetry-collector-contrib:0.115.1 con despliegue/observabilidad/otel-collector.coolify.yml
+# + prom/prometheus:v3.1.0 con despliegue/observabilidad/prometheus.yml (job otel-collector:8889), en una red docker local.
+# Emisor: el jar REAL de notificaciones (Micrometer OTLP de Spring Boot) con METRICAS_OTLP_HABILITADAS=true, METRICAS_OTLP_PASO=5s.
+$ docker logs otel-collector | grep ready
+2026-12-12T19:19:26.059Z	info	service@v0.115.0/service.go:261	Everything is ready. Begin running and processing data.
+$ curl /api/v1/label/__name__/values | grep outbox
+aportaya_outbox_edad_mas_viejo_segundos
+aportaya_outbox_fallidos
+aportaya_outbox_pendientes
+aportaya_outbox_publicaciones_total
+$ curl /api/v1/query --data-urlencode 'query=sum by (service_name) (aportaya_outbox_pendientes)'
+status=success series=1
+   {'service_name': 'notificaciones'} 0
+$ curl /api/v1/query --data-urlencode 'query=sum by (service_name) (aportaya_outbox_fallidos)'
+status=success series=1
+   {'service_name': 'notificaciones'} 0
+$ curl /api/v1/query --data-urlencode 'query=max by (service_name) (aportaya_outbox_edad_mas_viejo_segundos)'
+status=success series=1
+   {'service_name': 'notificaciones'} 0
+$ curl /api/v1/query --data-urlencode 'query=sum by (service_name, resultado) (increase(aportaya_outbox_publicaciones_total[24h]))'
+status=success series=0
+$ curl /api/v1/series?match[]=aportaya_outbox_publicaciones_total  (etiquetas)
+   {'__name__': 'aportaya_outbox_publicaciones_total', 'job': 'otel-collector', 'resultado': 'error', 'service_name': 'notificaciones'}
+   {'__name__': 'aportaya_outbox_publicaciones_total', 'job': 'otel-collector', 'resultado': 'ok', 'service_name': 'notificaciones'}
+$ (segunda muestra, tras 2s) curl /api/v1/query --data-urlencode 'query=sum by (service_name, resultado) (increase(aportaya_outbox_publicaciones_total[24h]))'
+status=success series=2
+   {'resultado': 'error', 'service_name': 'notificaciones'} 0
+   {'resultado': 'ok', 'service_name': 'notificaciones'} 0
+# Conclusion: las cuatro metricas que lee OutboxPorServicio existen con esos nombres exactos y con la etiqueta service_name.

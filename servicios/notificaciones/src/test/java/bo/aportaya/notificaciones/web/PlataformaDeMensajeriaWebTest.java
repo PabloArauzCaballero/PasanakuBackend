@@ -31,6 +31,15 @@ class PlataformaDeMensajeriaWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.RevisarPlantillas revisarPlantillas;
+
+    @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.ConsultarEstadoDeLaMensajeria estadoDeLaMensajeria;
+
+    @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.DarDeAltaProveedorDeMensajeria altaDeProveedor;
+
+    @MockitoBean
     private bo.aportaya.notificaciones.aplicacion.GestionarCanalPush gestionarCanalPush;
 
     @MockitoBean

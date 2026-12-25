@@ -8,7 +8,8 @@ import type { ErrorTraducido } from '../../../nucleo/errores'
 import { erroresInterceptor } from '../../../nucleo/errores.interceptor'
 import { idempotenciaInterceptor, olvidarIntentos } from '../../../nucleo/idempotencia.interceptor'
 import { traducirErrorDeGobierno } from './errores-de-gobierno'
-import { AtaduraInvalida, obtenerEvidenciaAtada, problemaDeAtadura, type AtaduraDeDinero } from './paso-de-seguridad-v2'
+import { DesafioEnCurso } from './desafio-en-curso'
+import { AtaduraInvalida, problemaDeAtadura, type AtaduraDeDinero } from './paso-de-seguridad-v2'
 
 /**
  * **Contra un DOBLE de identidad** (regla 65): el contrato es `identidad.yaml` 1.1.0 de EJEC-13 (`EntradaDesafioDeStepUp`
@@ -33,7 +34,7 @@ describe('paso de seguridad v2 · [contra doble de identidad 1.1.0]', () => {
   })
 
   function pedir(a: AtaduraDeDinero) {
-    return firstValueFrom(obtenerEvidenciaAtada(cliente, GW, a, '123456'))
+    return firstValueFrom(new DesafioEnCurso(cliente, GW).evidencia(a, '123456'))
   }
 
   function responderDesafio(): void {

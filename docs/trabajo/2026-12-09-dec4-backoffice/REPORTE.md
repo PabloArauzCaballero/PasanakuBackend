@@ -1,6 +1,8 @@
 # Reporte — dec4: las 12 filas abiertas de los planes de backoffice
 
-> **AVANCE: 8 / 10 — 80,0 %** (`plan_status.py` sobre este PLAN; a mano cuento 9 HECHO y 1 A MEDIAS, el script lee una fila como TODO, sin explicar cuál). **De las 12 filas de origen: 3 cerradas (HECHO), 8 siguen A MEDIAS (4 de ellas por avance real o motivo nuevo y 4 porque exigen a Pablo en persona) y 1 sigue BLOQUEADA por decisión.** No se cerró ninguna con una palabra más fuerte que su evidencia.
+> **AVANCE: 10 / 10 — 100,0 %.** Actualizado por S1 el 2026-12-25: la fila que `plan_status.py` leía como TODO era H1.S4.M1 (la palabra «todo» en el texto libre); reescrita, el script da 10/10 y los encabezados pasan a HECHO. Ver [../2026-12-25-s1-ci-filas/evidencia/encabezados.txt](../2026-12-25-s1-ci-filas/evidencia/encabezados.txt).
+>
+> (antes) **AVANCE: 8 / 10 — 80,0 %** (`plan_status.py` sobre este PLAN; a mano cuento 9 HECHO y 1 A MEDIAS, el script lee una fila como TODO, sin explicar cuál). **De las 12 filas de origen: 3 cerradas (HECHO), 8 siguen A MEDIAS (4 de ellas por avance real o motivo nuevo y 4 porque exigen a Pablo en persona) y 1 sigue BLOQUEADA por decisión.** No se cerró ninguna con una palabra más fuerte que su evidencia.
 
 - Fecha: 2026-12-09 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/dec4-backoffice-20261209` (desde `origin/dev`, mergeada con `origin/dev` al cierre) · PR único a `dev`.
 - Peldaño de evidencia, por área: `nucleo-financiero` (rastro de lectura) **TESTED** (integración contra PostgreSQL real + MockMvc; no se ejerció por el gateway) · `comun-web` y `auditoria` (Prometheus real) **TESTED** · backoffice (spec de `Exportador`) **TESTED** · pantallas del backoffice contra el stack local real **VERIFIED** para lo capturado (5 rutas × 3 anchos × 2 temas, sesión real, consola y red revisadas; no se cambió ninguna pantalla). Peldaño del trabajo: **TESTED**.

@@ -1,4 +1,4 @@
-import 'package:aportaya_diseno/atomos/marca.dart';
+import 'package:aportaya_diseno/atomos/logo_aporteo.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
@@ -56,10 +56,7 @@ class BandaDeIngreso extends StatelessWidget {
             children: [
               const CabeceraDeSeccion(titulo: ''),
               const SizedBox(height: Espacio.s3),
-              Marca(
-                tamano: Espacio.s7 + Espacio.s2,
-                colorDelTrazo: t.heroTexto,
-              ),
+              const IsotipoAporteo(ancho: Espacio.s7 + Espacio.s2),
               const SizedBox(height: Espacio.s4),
               Text(saludo, style: Tipo.cuerpo.copyWith(color: t.heroTexto2)),
               Semantics(

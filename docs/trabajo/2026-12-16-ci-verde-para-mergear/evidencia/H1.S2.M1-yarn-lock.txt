@@ -1,0 +1,12 @@
+$ grep -nE "^\"?(semver|vite)@" -A1 yarn.lock
+7770:"semver@npm:7.8.6, semver@npm:^7.0.0, semver@npm:^7.3.5, semver@npm:^7.7.3":
+7771-  version: 7.8.6
+--
+8450:"vite@npm:8.2.6":
+8451-  version: 8.2.6
+--
+8507:"vite@npm:8.3.7":
+8508-  version: 8.3.7
+$ corepack yarn install --immutable --mode=skip-build
+exit=0
+➤ YN0000: · Done with warnings in 1s 522ms

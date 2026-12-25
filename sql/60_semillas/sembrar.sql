@@ -40,5 +40,6 @@ BEGIN;
 \ir 27-categorias-comerciales.sql
 \ir 28-terminos-sentimiento.sql
 \ir 31-plantillas-del-chat.sql
+\ir 35-catalogos-operativos.sql
 
 COMMIT;

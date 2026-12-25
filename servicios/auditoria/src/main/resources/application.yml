@@ -5,7 +5,7 @@ spring:
     name: auditoria
   threads:
     virtual:
-      enabled: true                 # ADR-015: la carga es de E/S, no reactiva
+      enabled: false              # ADR-076: en Java 21 un hilo virtual que bloquea dentro de synchronized no suelta su portador
   jackson:
     deserialization:
       # H13.S1.M2 · el contrato dice `additionalProperties: false`: un campo que no declara se RECHAZA (400), no se
@@ -33,11 +33,15 @@ aportaya:
   # operacion/estado: a quien se le pregunta el readiness. Los nombres son los del compose (red interna, puerto 8080);
   # la lista es la de la tabla de arquitectura (ADR-037). Vacia = la pantalla dice «sin fuente».
   salud:
-    servicios: identidad,nucleo-financiero,aportes,tarifas,grupos,entregas,garantia,notificaciones,organizador,cumplimiento,auditoria,transparencia,erp,publicidad
+    # L7 (2026-12-12): kyc, inversiones and conversaciones are probed too (owner's decision); they are compose
+    # services like the other fourteen. scripts/test_catalogo_de_servicios.py checks this list against servicios/*.
+    servicios: identidad,nucleo-financiero,aportes,tarifas,grupos,entregas,garantia,notificaciones,organizador,cumplimiento,auditoria,transparencia,erp,publicidad,kyc,inversiones,conversaciones
     plantilla: http://%s:8080/actuator/health/readiness
     # sistemas/servicios: el SLO de todos los servicios (decision del 2026-10-29) y cada cuanto se mide.
     objetivo-slo: ${SALUD_OBJETIVO_SLO:99.5}
     muestreo-cron: "0 * * * * *"
+    # sistemas/servicios (L7): how many recent incidents the service card shows; the contract caps it at 5.
+    incidentes-en-ficha: 5
   indicadores:
     relleno:
       meses: ${INDICADORES_RELLENO_MESES:0}

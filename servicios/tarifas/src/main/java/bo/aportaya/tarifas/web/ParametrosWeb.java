@@ -6,6 +6,7 @@ import bo.aportaya.plataforma.web.seguridad.CuatroOjos;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.tarifas.aplicacion.CU132RegistroDeParametros;
+import bo.aportaya.tarifas.web.generado.modelo.EntradaRechazoVersionParametro;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaVersionParametro;
 import bo.aportaya.tarifas.web.generado.modelo.ParametroFinanciero;
 import bo.aportaya.tarifas.web.generado.modelo.VersionDeParametro;
@@ -80,5 +81,14 @@ class ParametrosWeb {
         // AP-CU132-03: otra persona, con su propio token (R-TAR-14).
         cuatroOjos.segundaFirma(ActorAutenticado.registrado(propuso, null), MISMA_PERSONA);
         return MapeoDeParametros.version(cu132.aprobar(versionId, ctx));
+    }
+
+    VersionDeParametro rechazar(UUID versionId, EntradaRechazoVersionParametro cuerpo) {
+        Traza.marcarCasoDeUso("CU-132", versionId + "/rechazo");
+        var ctx = sesion.actual();
+        UUID propuso = cu132.propuestaPor(versionId, ctx);
+        // AP-CU132-03: el rechazo tambien es de otra persona, con su propio token (R-TAR-14).
+        cuatroOjos.segundaFirma(ActorAutenticado.registrado(propuso, null), MISMA_PERSONA);
+        return MapeoDeParametros.version(cu132.rechazar(versionId, cuerpo.getMotivo(), ctx));
     }
 }

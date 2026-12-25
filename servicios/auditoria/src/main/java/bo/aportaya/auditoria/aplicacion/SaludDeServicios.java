@@ -21,6 +21,13 @@ import org.springframework.stereotype.Service;
  * <p>sistemas/servicios · junto al estado de ahora va lo medido en la ventana del SLO ({@link RegistroDeDisponibilidad})
  * y el objetivo contra el que se mide el presupuesto de error. El objetivo (99,5 % en 30 dias para todos los
  * servicios, decision del 2026-10-29) se configura en {@code application.yml}; el codigo no lo repite.
+ *
+ * <p>Extension point, NOT implemented (L7, decision 4 of the owner, 2026-12-12): minutes inside a deployment window
+ * should not count against availability. That needs the deployments table of lane L6, which does not exist yet. When
+ * it does, the place is {@link RegistroDeDisponibilidad#enLaVentana}: subtract the minutes that fall inside a
+ * deployment of that service from both {@code minutosMedidos} and the non-ARRIBA minutes, before building
+ * {@link DisponibilidadDelServicio}. Nothing here or in the contract changes: availability, budget and
+ * {@code sloIncumplido} are all derived from those two counters. Until then a deployment counts as downtime.
  */
 @Service
 public class SaludDeServicios {

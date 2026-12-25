@@ -81,7 +81,8 @@ public class ConsultarMensajeria {
                                 f.version(),
                                 f.idioma(),
                                 f.vigenteDesde(),
-                                Optional.ofNullable(f.vigenteHasta())))
+                                Optional.ofNullable(f.vigenteHasta()),
+                                Optional.ofNullable(f.estadoRevision())))
                         .toList();
         return pagina(items, limite, Plantilla::vigenteDesde, Plantilla::versionId);
     }
@@ -159,7 +160,8 @@ public class ConsultarMensajeria {
             int version,
             String idioma,
             OffsetDateTime vigenteDesde,
-            Optional<OffsetDateTime> vigenteHasta) {}
+            Optional<OffsetDateTime> vigenteHasta,
+            Optional<String> estadoRevision) {}
 
     public record Envio(
             UUID envioId,

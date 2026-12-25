@@ -14,6 +14,8 @@ reglas de angular-eslint (Angular). Enumera; no revisa.
   5 · tamano                  archivo de pantalla/componente > 200 lineas bloquea
   6 · sin print               print/debugPrint/console.* en runtime
   7 · shell intacto           (informativo) que archivos del shell existen
+  8 · variable CSS existente  (backoffice) var(--x) solo si x es token, de una hoja global o se declara en algún
+      componente (p. ej. una propiedad que el padre le pasa al hijo). DEUDA_DE_VARIABLES lista lo ya roto, con dueño.
 """
 import pathlib
 import re
@@ -50,6 +52,69 @@ def barrer(nombre, raiz, sufijos, patron, permitido, excluir=("/test/", "/genera
             if re.search(patron, linea) and "// permitido:" not in linea and "/* permitido:" not in linea:
                 hallazgos.append(f"{p.relative_to(R)}:{n}")
     check(not hallazgos, f"{nombre} {hallazgos[:5] or ''}")
+
+
+# Undefined custom properties that already existed when control 8 was added (2026-12-12, L5), by file and owner.
+# Listed, not failing: a NEW name in any file (these included) fails. Remove the entry when its owner fixes it.
+_L8 = "dependencia de L8"
+_SIN = "deuda sin carril"
+DEUDA_DE_VARIABLES = {
+    "layout/campana-de-notificaciones.ts": (_SIN, {"danger-surface", "danger-ink", "surface-3"}),
+    "rutas/tablero/tarjeta-de-bandeja.ts": (_SIN, {"f-mono", "r-xs", "t-rapida"}),
+    "rutas/admisiones/tabla-de-admisiones.ts": (_SIN, {"color-primario", "f-mono"}),
+    "rutas/admisiones/historial-de-admision.ts": (_SIN, {"sh-1"}),
+    "rutas/grupos/listado-de-grupos.ts": (_SIN, {"color-primario"}),
+    "rutas/cumplimiento/descargos/descargos.css": (_SIN, {"f-mono"}),
+    "rutas/sistemas/bitacora/cajon-detalle-evento.ts": (_SIN, {"f-mono"}),
+    "rutas/sistemas/bitacora/pantalla-bitacora.ts": (_SIN, {"f-mono"}),
+    "rutas/sistemas/cuentas-de-servicio/pantalla-cuentas-de-servicio.ts": (_SIN, {"f-mono"}),
+    "rutas/sistemas/permisos-internos/pantalla-permisos-internos.ts": (_SIN, {"f-mono"}),
+    "rutas/sistemas/catalogos-operativos/pantalla-catalogo-operativo-detalle.ts": (_SIN, {"f-mono"}),
+    "rutas/sistemas/catalogos-operativos/modal-cambiar-estado-elemento.ts": (_SIN, {"f-mono"}),
+    "rutas/sistemas/catalogos-operativos/pantalla-catalogos-operativos.ts": (_SIN, {"f-mono"}),
+    "rutas/sistemas/usuarios-internos/pantalla-usuarios-internos.css": (_SIN, {"f-mono"}),
+    "rutas/sistemas/usuarios-internos/pantalla-usuario-interno-detalle.ts": (_SIN, {"f-mono", "link"}),
+    "rutas/operacion/recargas/ficha-de-recarga.ts": (_SIN, {"t-titulo-chico"}),
+    "rutas/operacion/entregas/mesa-de-entrega.ts": (_SIN, {"t-lg"}),
+    "nucleo/tabla/tabla-de-datos-virtualizada.css": (_SIN, {"rojo-texto"}),
+    "rutas/sistemas/operaciones/seccion-payload-ejemplo.ts": (_L8, {"fondo-tarjeta", "borde-tarjeta", "fondo-control", "f-mono", "fondo-panel"}),
+    "rutas/sistemas/operaciones/seccion-arbol-decisiones.ts": (_L8, {"text-suave", "fondo-tarjeta", "borde-tarjeta", "color-ok", "color-aviso", "color-peligro", "f-mono", "text-apagado"}),
+    "rutas/sistemas/operaciones/seccion-tablas-impactadas.ts": (_L8, {"text-suave", "f-mono", "text-apagado", "fondo-control", "fondo-control-hover"}),
+    "rutas/sistemas/operaciones/seccion-contratos-dto.ts": (_L8, {"fondo-tarjeta", "borde-tarjeta", "text-apagado", "f-mono", "fondo-control", "text-suave"}),
+    "rutas/sistemas/operaciones/tabla-operaciones.ts": (_L8, {"f-mono", "text-apagado", "fondo-panel", "borde-tabla", "brand-borde", "text-suave", "fondo-control", "fondo-control-hover"}),
+    "rutas/sistemas/flujos/pantalla-flujos.ts": (_L8, {"fondo-tarjeta", "borde-tarjeta", "f-mono", "text-apagado", "fondo-control", "text-suave", "fondo-control-hover", "brand-borde"}),
+}
+_DECLARA = re.compile(r"--([\w-]+)\s*:|style\.--([\w-]+)|setProperty\(\s*['\"]--([\w-]+)")
+
+
+def _declaradas(texto):
+    return {next(g for g in m.groups() if g) for m in _DECLARA.finditer(texto)}
+
+
+def variables_css(raiz, globales, componentes):
+    """Control 8: every var(--x) names a token, a global sheet property or one some component declares."""
+    tokens = R / "packages/tokens/generado/tokens.css"
+    if not tokens.exists():
+        check(False, "variable CSS existente: falta packages/tokens/generado/tokens.css (corré node packages/tokens/scripts/a-css.mjs)")
+        return
+    conocidas = _declaradas(tokens.read_text(encoding="utf-8"))
+    for g in globales:
+        conocidas |= _declaradas(g.read_text(encoding="utf-8"))
+    for c in componentes:
+        for p in archivos(c, {".ts", ".html", ".css"}, (".spec.", "node_modules")):
+            conocidas |= _declaradas(p.read_text(encoding="utf-8", errors="ignore"))
+    nuevas, deuda = [], []
+    for p in archivos(raiz, {".ts", ".html", ".css"}, (".spec.", "node_modules")):
+        rel = p.relative_to(raiz).as_posix()
+        dueno, toleradas = DEUDA_DE_VARIABLES.get(rel, ("", set()))
+        for n, linea in enumerate(p.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
+            for nombre in re.findall(r"var\(\s*--([\w-]+)", linea):
+                if nombre in conocidas:
+                    continue
+                (deuda if nombre in toleradas else nuevas).append(f"{p.relative_to(R)}:{n} --{nombre}" + (f" ({dueno})" if nombre in toleradas else ""))
+    if deuda:
+        print(f"  DEUDA · {len(deuda)} var(--x) sin definir ya registradas en DEUDA_DE_VARIABLES: {deuda[:3]} …")
+    check(not nuevas, f"var(--x) solo con tokens o propiedades declaradas {nuevas[:8] or ''}")
 
 
 def movil():
@@ -116,6 +181,7 @@ def angular(app):
     if app == "backoffice":
         sin_estados = estados.estados_sin_resolver(raiz)
         check(not sin_estados, f"pantallas con datos de red resuelven los cuatro estados (95.2) {sin_estados[:5] or ''}")
+        variables_css(raiz, [R / f"apps/{app}/src/styles.css", R / "packages/ui/src/estilos.css"], [raiz, R / "packages/ui/src"])
     grandes = [f"{p.relative_to(R)} ({len(p.read_text(encoding='utf-8', errors='ignore').splitlines())})" for p in archivos(raiz, {".ts", ".html"})
                if len(p.read_text(encoding="utf-8", errors="ignore").splitlines()) > 200]
     check(not grandes, f"ningún archivo de más de 200 líneas {grandes or ''}")

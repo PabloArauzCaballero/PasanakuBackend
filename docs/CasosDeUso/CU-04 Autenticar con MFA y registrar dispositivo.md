@@ -287,6 +287,46 @@ Dado un operador sin factor y con correo confirmado
 Cuando entra
 Entonces sigue rechazado con AP-CU04-06 y no se envia correo (R-SEG-10)
 
+Dado el interruptor ENCENDIDO y un operador con correo verificado y sin TOTP
+Cuando ingresa
+Entonces recibe AP-CU04-10, le llega el codigo por correo y con ese codigo abre sesion
+
+Dado el interruptor ENCENDIDO y un operador con correo verificado y sin TOTP
+Cuando abre un step-up de operador (ADMIN)
+Entonces el desafio es CORREO, le llega el codigo y la evidencia se emite
+
+Dado el interruptor ENCENDIDO y un operador que YA tiene TOTP
+Cuando ingresa
+Entonces sigue el TOTP (AP-CU04-03) y no se manda ningun correo
+
+Dado el interruptor ENCENDIDO y un operador SIN correo verificado ni TOTP
+Cuando ingresa
+Entonces AP-CU04-06 y no se manda correo
+
+Dado un PARTICIPANTE con correo verificado y el interruptor encendido
+Cuando ingresa
+Entonces nada cambia para el: AP-CU04-10
+
+Dado el interruptor APAGADO (como en produccion) y un operador con correo verificado y sin TOTP
+Cuando ingresa
+Entonces AP-CU04-06 y no se manda correo, igual que hoy
+
+Dado el interruptor APAGADO
+Cuando un operador sin TOTP abre un step-up
+Entonces AP-CU04-06 (tenes que enrolar tu segundo factor)
+
+Dado el interruptor ENCENDIDO y el codigo del correo
+Cuando el operador escribe otro codigo
+Entonces AP-CU04-04 y no abre sesion
+
+Dado el interruptor por omision
+Cuando se pregunta si un operador admite el factor CORREO
+Entonces solo lo admite si esta ENCENDIDO y nunca admite SMS
+
+Dado un operador con correo verificado y sin TOTP
+Cuando se intenta abrir su sesion SIN la declaracion de TEST (produccion)
+Entonces la BASE la rechaza con R-SEG-10
+
 Dado un usuario que enroló y confirmó su TOTP y después recibió un rol de operador
 Cuando inicia sesión con 000000, con el código vigente y con ese mismo código otra vez
 Entonces solo entra con el código vigente la primera vez
@@ -406,10 +446,75 @@ Entonces solo las tres primeras lo ven
 Dado un operador con un rol GLOBAL vencido
 Cuando se calcula su perfil de acceso
 Entonces ya no es operador
+
+Dado un TOTP confirmado
+Cuando rota con un código vigente y confirma el nuevo
+Entonces el anterior sigue activo hasta confirmar y después queda un solo TOTP activo, el nuevo
+
+Dado una rotación ya iniciada con un código
+Cuando se reusa ese mismo código
+Entonces se rechaza con AP-CU04-04
+
+Dado un titular sin TOTP
+Cuando intenta rotar
+Entonces se rechaza con AP-CU04-06
+
+Dado un factor reinscrito por recuperación asistida hace una hora
+Cuando intenta rotar con un código vigente
+Entonces se rechaza con AP-CU04-11 y no se crea pendiente
+
+Dado un TOTP confirmado
+Cuando cinco rotaciones presentan códigos incorrectos y revierten
+Entonces los intentos persisten y la cuenta queda bloqueada sin crear factores
+
+Dado una sesion abierta antes del SUPER_ADMIN
+Cuando refresca
+Entonces se revoca y no hay token
+
+Dado un SUPER_ADMIN que abrio la sesion ya con el rol
+Cuando refresca
+Entonces renueva con el rol
+
+Dado un SUPER_ADMIN otorgado despues de la sesion y ya revocado
+Cuando refresca
+Entonces renueva sin el rol
+
+Dado un SUPER_ADMIN otorgado despues de la sesion pero ya vencido
+Cuando refresca
+Entonces renueva sin el rol
+
+Dado una sesion de otra persona
+Cuando a alguien mas le otorgan SUPER_ADMIN
+Entonces esa sesion sigue renovando
 ```
+
+### L2 · Rotación del TOTP desde «Mi perfil» (2026-12-12)
+
+El titular cambia su autenticador probando un código vigente del actual (step-up en línea,
+`POST /sesion/factores/totp/rotacion`). El actual sigue valiendo hasta que el nuevo se confirma;
+ahí se desactiva en la misma transacción. Mientras corre el enfriamiento de una reinscripción
+asistida (ADR-038 §5) no se puede rotar. En el backoffice, un operador sin TOTP confirmado no
+pasa del enrolamiento con QR (`/ingreso/autenticador`).
+
+Sus criterios están en el bloque gherkin de arriba (el que lee `scripts/verificar_criterios.py`).
+
 
 ## Ver también
 
 [[CU-08 Asignar y revocar roles de operador]] · [[CU-09 Cambiar credenciales y solicitar la baja]] · [[CU-11 Retirar saldo]] · [[CU-55 Gestionar un incidente de seguridad]] · [[ADR-038 Acceso administrativo · segundo factor y recuperación asistida]] · [[Seguridad]] · [[Restricciones]] · [[CU-135 Crear, editar y retirar roles personalizados con step-up y cuatro ojos]]
 
 El avance de los tutoriales de quien ya ingresó (backoffice y app) se guarda en [[progreso_tutorial]]; no es evidencia de autenticación, es el estado de ayuda de la sesión (ADR-045, supuesto a confirmar con Pablo).
+
+### Rotación del autenticador: intentos persistentes
+
+
+
+La rotación comparte la política configurada de intentos máximos, duración de bloqueo y la ventana de conteo del ingreso. Serializa por usuario y confirma el intento en transacción propia antes de devolver un rechazo; el bloqueo deja su evento en el outbox. El ejemplo de cinco intentos corresponde a la configuración sintética de la prueba, no a un tope nuevo en código. Una cuenta bloqueada no vuelve a comprobar códigos ni genera factores pendientes. El gateway limita también `/sesion` (MFA y refresco), con el mismo límite por IP de las rutas sensibles existentes.
+
+### Triple factor en el refresco (2026-12-25)
+
+Los permisos se calculan al firmar el token (ADR-024). Una sesión abierta antes de que su titular
+recibiera SUPER_ADMIN nunca acreditó clave + código de correo + TOTP como SUPER_ADMIN: en
+`POST /sesion/refrescar` se revoca (motivo `TRIPLE_FACTOR_REQUERIDO`) y responde 401, y
+`EmitirAcceso` no firma un token sobre ella. El titular vuelve a ingresar por `POST /sesiones`,
+que exige los tres factores. Sus criterios están en el bloque gherkin de arriba.

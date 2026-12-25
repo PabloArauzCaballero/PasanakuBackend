@@ -5,7 +5,7 @@ spring:
     name: notificaciones
   threads:
     virtual:
-      enabled: true                 # ADR-015: la carga es de E/S, no reactiva
+      enabled: false              # ADR-076: en Java 21 un hilo virtual que bloquea dentro de synchronized no suelta su portador
   jackson:
     deserialization:
       # H13.S1.M2 · el contrato dice `additionalProperties: false`: un campo que no declara se RECHAZA (400), no se
@@ -82,8 +82,21 @@ aportaya:
       # Texto FIJO y sin datos de nadie (C4): CU-83 no le pasa la plantilla renderizada al adaptador.
       titulo: "AportaYa"
       cuerpo: "Tenés una novedad en la app."
+    # L4 (2026-12-12): el proveedor de CORREO. `simulado` (por omision): no sale nada y la fila CORREO_GMAIL_API del
+    # catalogo queda fuera del enrutamiento. `gmail_api`: correo real por la API de Gmail (CorreoPorGmail) y la fila
+    # habilitada; las cuatro credenciales son OBLIGATORIAS y llegan por entorno, SIN valor por omision (regla 90.3.4):
+    # si falta una, notificaciones no arranca. Las mismas variables que usa identidad (GmailApiCorreoDeVerificacion).
+    correo:
+      proveedor: ${NOTIFICACIONES_CORREO_PROVEEDOR:simulado}
+      # Por request HTTP (token y envio). CU-83 corta la llamada entera en `envios.tiempo-maximo-del-proveedor`.
+      tiempo-maximo: PT2S
+      gmail:
+        client-id: ${GMAIL_CLIENT_ID:}
+        client-secret: ${GMAIL_CLIENT_SECRET:}
+        refresh-token: ${GMAIL_REFRESH_TOKEN:}
+        from-email: ${GMAIL_FROM_EMAIL:}
   outbox:
-    intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
+    intervalo: PT1S                # relevo: lee el outbox y publica DESPUES del commit
   servicios:
     # D-16: a quién se le pregunta (por su contrato; nunca su base, regla 98.1).
     identidad: ${URL_IDENTIDAD:http://identidad:8080}
@@ -120,7 +133,9 @@ aportaya:
     # clave. Debe ser menor que la reserva; y 4 particiones × tanda × este valor, menor que el candado (PT5M).
     tiempo-maximo-del-proveedor: PT2S
     despacho:
-      habilitado: false             # B-25: el trabajador de CU-83; se enciende en el despliegue
+      # B-25: el trabajador de CU-83. L4 (2026-12-12): se enciende por entorno (NOTIFICACIONES_DESPACHO_HABILITADO=true en
+      # Coolify); apagado por omision para que un entorno sin proveedor no consuma la cola.
+      habilitado: ${NOTIFICACIONES_DESPACHO_HABILITADO:false}
       intervalo: PT5S               # entre una vuelta por las cuatro particiones y la siguiente
       tanda: 30                     # envios por particion y por vuelta: 4 × 30 × 2 s = 240 s < PT5M; 30 × 2 s < PT2M
   ventana-de-envio:

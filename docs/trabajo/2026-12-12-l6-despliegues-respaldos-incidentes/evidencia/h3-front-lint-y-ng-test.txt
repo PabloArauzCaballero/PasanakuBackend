@@ -1,0 +1,21 @@
+$ ./gradlew generateOpenApiClients --no-parallel  -> rc=0
+$ node packages/tokens/scripts/a-css.mjs  -> generado/tokens.css · 464 lineas
+
+$ yarn lint (apps/backoffice)
+All files pass linting.
+  OK    · sin red en vista 
+  OK    · sin literal de diseño 
+  OK    · sin formato de dinero 
+  OK    · sin console 
+  OK    · pantallas con datos de red resuelven los cuatro estados (95.2) 
+  OK    · ningún archivo de más de 200 líneas 
+  OK    · sin red fuera del puerto 
+  OK    · sin literal de diseño 
+  OK    · sin console 
+  OK    · ningún archivo de más de 200 líneas 
+  OK    · sin literal de diseño en @aportaya/ui 
+TODO OK
+
+$ npx ng test --include='src/app/rutas/sistemas/**/*.spec.ts'
+ Test Files  59 passed (59)
+      Tests  274 passed (274)

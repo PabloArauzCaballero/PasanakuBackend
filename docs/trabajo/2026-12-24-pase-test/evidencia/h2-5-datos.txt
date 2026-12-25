@@ -1,0 +1,20 @@
+## 63f -> 5b391ffd8
+tablas antes 489 despues 520
+tablas que desaparecen: []
+tablas nuevas: 31 ['aportes.webhook_clave', 'aportes.webhook_pasarela_202601', 'aportes.webhook_pasarela_202602', 'aportes.webhook_pasarela_202603', 'aportes.webhook_pasarela_202604', 'aportes.webhook_pasarela_202605', 'aportes.webhook_pasarela_202606', 'aportes.webhook_pasarela_202607', 'aportes.webhook_pasarela_202608', 'aportes.webhook_pasarela_202609', 'aportes.webhook_pasarela_202610', 'aportes.webhook_pasarela_202611', 'aportes.webhook_pasarela_202612', 'aportes.webhook_pasarela_202701', 'aportes.webhook_pasarela_202702', 'aportes.webhook_pasarela_202703', 'aportes.webhook_pasarela_202704', 'aportes.webhook_pasarela_202705', 'aportes.webhook_pasarela_202706', 'aportes.webhook_pasarela_202707', 'aportes.webhook_pasarela_202708', 'aportes.webhook_pasarela_202709', 'aportes.webhook_pasarela_202710', 'aportes.webhook_pasarela_202711', 'aportes.webhook_pasarela_202712', 'aportes.webhook_pasarela_desborde', 'aportes.webhook_pasarela_previa', 'identidad.desafio_step_up', 'identidad.par_incompatible', 'identidad.tope_de_consulta', 'kyc.foto_expediente']
+PIERDEN filas: []
+ganan filas: [('identidad.permiso', 82, 83), ('identidad.rol_permiso', 271, 275), ('notificaciones.evento_notificable', 39, 40), ('notificaciones.plantilla_mensaje', 125, 126), ('notificaciones.version_plantilla', 125, 126)]
+mismas filas, contenido distinto (columnas agregadas/quitadas o valores): [('grupos.periodo', 9)]
+## 5b391ffd8 -> dev
+tablas antes 520 despues 524
+tablas que desaparecen: []
+tablas nuevas: 4 ['auditoria.catalogo_operativo', 'auditoria.despliegue_registrado', 'auditoria.elemento_catalogo_operativo', 'auditoria.respaldo_registrado']
+PIERDEN filas: []
+ganan filas: [('identidad.permiso', 83, 84), ('identidad.rol', 50, 51), ('identidad.rol_permiso', 275, 278), ('notificaciones.proveedor_mensajeria', 6, 7)]
+mismas filas, contenido distinto (columnas agregadas/quitadas o valores): [('auditoria.definicion_reporte', 10), ('notificaciones.version_plantilla', 126)]
+## mayor (debe/haber)
+63f (la consulta de esta foto uso una columna inexistente; las filas de movimiento_contable tienen el mismo hash que en 5b391ffd8)
+5b3 debe=17000.00 haber=17000.00 lineas=53
+dev debe=17000.00 haber=17000.00 lineas=53
+dev2 debe=17000.00 haber=17000.00 lineas=53
+## segunda pasada de dev: diff de pg_dump -s = 0 lineas; diff de conteos+hash por tabla = 0 lineas

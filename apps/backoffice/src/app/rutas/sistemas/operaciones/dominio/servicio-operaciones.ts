@@ -24,7 +24,7 @@ export class ServicioOperaciones {
       if (filtros.servicio && op.servicio !== filtros.servicio) return false
       if (filtros.metodo && op.metodo !== filtros.metodo) return false
       if (filtros.riesgo && op.riesgo !== filtros.riesgo) return false
-      if (filtros.flujo && op.flujo.id !== filtros.flujo) return false
+      if (filtros.flujo && op.flujo?.id !== filtros.flujo) return false
       if (!q) return true
 
       return (
@@ -54,7 +54,7 @@ export class ServicioOperaciones {
   flujosUnicos(): { id: string; nombre: string }[] {
     const mapa = new Map<string, string>()
     for (const op of this.todas()) {
-      mapa.set(op.flujo.id, op.flujo.nombre)
+      if (op.flujo) mapa.set(op.flujo.id, op.flujo.nombre)
     }
     return Array.from(mapa.entries()).map(([id, nombre]) => ({ id, nombre }))
   }

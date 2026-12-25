@@ -66,6 +66,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     @MockitoBean
     private bo.aportaya.identidad.aplicacion.EnrolarTotp enrolarTotp;
 
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.RotarTotp rotarTotp;
+
     // SesionController depende de CerrarSesion desde 553bd786; sin doblarlo el
     // contexto de esta prueba no levantaba y las seis comprobaciones caian juntas.
     @MockitoBean

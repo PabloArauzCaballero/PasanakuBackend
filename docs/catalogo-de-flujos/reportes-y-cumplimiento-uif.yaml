@@ -1,0 +1,236 @@
+# Catálogo de flujos · de la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF (CU-41, CU-43, CU-44).
+# Lo valida scripts/validar_flujos.py. Fuentes: cumplimiento.yaml (operaciones listarBandejaDeAlertas, abrirCasoLft,
+# decidirCasoLft, generarReporteRegulatorio, aprobarYEnviarReporte y los códigos AP-CU41/43/44 de su cabecera), las
+# clases CU41RegistrarPcc01, DetectarOperacionInusual, CU44InvestigarYReportar, CU44DecidirComoRevisor y
+# CU43RemitirReportes, docs/CasosDeUso/CU-41, CU-43 y CU-44, y las pruebas citadas en cada caso.
+#
+# Dos caminos regulatorios nacen de la misma operación de un titular:
+#   · umbral (CU-41): la operación o su acumulado en la ventana alcanza el umbral y se registra el PCC-01; a fin de
+#     mes esos registros forman el reporte que se aprueba y se remite (CU-43);
+#   · operación inusual (CU-44): operaciones justo debajo del umbral que juntas lo suman levantan una alerta; el
+#     analista la agrupa en un caso y un oficial distinto decide DESCARTAR o REPORTAR (con el ROS radicado).
+# Deber de reserva en todo el recorrido: nunca se avisa al titular.
+#
+# Este archivo documenta SOLO lo que existe en el código. Los dos primeros pasos existen como clases con sus
+# pruebas, pero NADA los dispara en producción (sin consumidor ni trabajo): se marcan `sin-cablear`.
+id: reportes-y-cumplimiento-uif
+nombre: De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF
+objetivo: >-
+  Que toda operación que alcanza un umbral quede registrada de forma reproducible y llegue al reporte mensual
+  aprobado por alguien distinto de quien lo generó, y que todo patrón inusual termine en un caso decidido por un
+  oficial independiente, sin avisar al titular y sin cerrar nada sin conclusión escrita.
+dinero: false   # no mueve fondos; registra y reporta operaciones con sus importes en USD
+casos_de_uso: [CU-41, CU-43, CU-44]
+
+hallazgos:
+  - >-
+    Ni CU41RegistrarPcc01 ni DetectarOperacionInusual tienen quien los llame en servicios/cumplimiento/src/main/java
+    (no hay consumidor Kafka ni trabajo programado en el servicio; los únicos @Scheduled son ControlDeIncidentesVencidos
+    y ControlDePlanesVencidos). Solo las pruebas los ejercitan. Con datos reales no nacen PCC-01 ni alertas, y el
+    reporte mensual sale en cero.
+
+huecos:
+  - >-
+    Radicar el ROS: decidirCasoLft con REPORTAR exige `reporteSospechosoId` (AP-CU44-03, "vive en auditoria"), pero
+    ninguna operación de auditoria ni de cumplimiento crea un reporte de operación sospechosa; la prueba
+    DeteccionDeFraccionamientoResilienciaTest#correcto lo inserta con una fixtura. Sin ese paso, REPORTAR no se puede
+    decidir con datos reales.
+  - >-
+    Remitir el ROS a la UIF: el reporte mensual (generarReporteRegulatorio) solo admite formularios PCC-01 y
+    ROG-01..04; no hay operación, evento ni trabajo que envíe un ROS decidido al organismo.
+  - >-
+    Control diario de reportes vencidos sin enviar: CU-43 lo describe, pero el hallazgo por fuera de plazo solo nace
+    al enviar (aprobarYEnviarReporte); ningún trabajo revisa los reportes GENERADOS cuya fecha límite ya pasó.
+
+pasos:
+  - id: registrar-umbral
+    actor: SISTEMA
+    servicio: cumplimiento
+    disparador: sin-cablear
+    componente: CU41RegistrarPcc01
+    hallazgo: >-
+      Nadie llama a CU41RegistrarPcc01 en producción (solo CU42RegistrarRog lo referencia y las pruebas lo
+      ejercitan); no hay consumidor de las operaciones de nucleo-financiero en cumplimiento.
+    precondicion: >-
+      Operación acreditada de un titular identificado, con el umbral vigente (dato con fuente normativa) y el tipo de
+      cambio del día.
+    exito: generar-reporte   # registro_operacion_relevante PCC-01 con tipo de cambio y umbral; la ventana reinicia
+    condiciones:
+      - si: Además, la operación queda justo debajo del umbral y con otras del titular lo suma (fraccionamiento)
+        siguiente: detectar-operacion-inusual
+      - si: Sin tipo de cambio del día (AP-CU41-01) o el registro ya existe para esa transacción (AP-CU41-03)
+        siguiente: FIN   # no se registra; sin cotización el umbral no sería reproducible
+      - si: Operativa propia, sin titular identificado (AP-CU41-02)
+        siguiente: FIN   # se rechaza: es operativa de la entidad consigo misma
+      - si: Concepto exento (p. ej. pago de servicios básicos)
+        siguiente: generar-reporte   # se registra igual con exento = true y su motivo
+
+  - id: detectar-operacion-inusual
+    actor: SISTEMA
+    servicio: cumplimiento
+    disparador: sin-cablear
+    componente: DetectarOperacionInusual
+    hallazgo: >-
+      DetectarOperacionInusual (H3.S5.M3) declara un consumidor "cumplimiento.deteccion-de-operacion-inusual", pero no
+      existe el listener que le entregue las operaciones: solo las pruebas lo invocan.
+    precondicion: Regla ACTIVA de tipo acumulado en regla_monitoreo_lft; el historial del titular se pudo leer.
+    exito: revisar-bandeja   # una alerta ABIERTA por regla, idempotente por evento y por (regla, operación)
+    condiciones:
+      - si: No hay patrón
+        siguiente: FIN   # sin alerta
+      - si: El historial no se pudo leer
+        siguiente: FIN   # no decide ni marca el evento como consumido: se reintenta
+
+  - id: revisar-bandeja
+    actor: ANALISTA_CUMPLIMIENTO   # exige el permiso de la bandeja de alertas
+    servicio: cumplimiento
+    operacion: listarBandejaDeAlertas
+    precondicion: Alertas ABIERTAS; la bandeja no muestra persona ni monto (deber de reserva).
+    exito: abrir-caso
+    errores:
+      - { codigo: AP-CU44-05, http: 422, significa: Severidad o estado inexistentes o cursor a medias, siguiente: FIN }
+
+  - id: abrir-caso
+    actor: ANALISTA_CUMPLIMIENTO   # exige CUMPLIMIENTO_CASOS; el analista es la sesión
+    servicio: cumplimiento
+    operacion: abrirCasoLft
+    precondicion: Alertas abiertas del mismo titular que no estén en otro caso.
+    exito: decidir-caso   # el plazo se fija al abrir según la severidad más alta (R-UIF-08)
+    errores:
+      - { codigo: AP-CU44-08, http: 422, significa: Alertas inexistentes, de otro titular o ya en otro caso, siguiente: FIN }
+
+  - id: decidir-caso
+    actor: OFICIAL_CUMPLIMIENTO   # exige CUMPLIMIENTO_CASOS_DECIDIR; distinto del analista guardado
+    servicio: cumplimiento
+    operacion: decidirCasoLft
+    precondicion: Caso ABIERTO; conclusión escrita de al menos veinte caracteres; REPORTAR trae el ROS ya radicado.
+    exito: FIN   # caso CERRADO, alertas cerradas con conclusión, un evento; nunca se notifica al titular
+    errores:
+      - { codigo: AP-CU44-01, http: 422, significa: Sin conclusión escrita no se cierra, siguiente: FIN }
+      - { codigo: AP-CU44-02, http: 422, significa: El revisor es el analista del caso, siguiente: FIN }
+      - { codigo: AP-CU44-03, http: 422, significa: REPORTAR sin el ROS radicado, siguiente: FIN }
+      - { codigo: AP-CU44-06, http: 422, significa: El caso no existe, siguiente: FIN }
+      - { codigo: AP-CU44-07, http: 422, significa: El caso ya tiene otra decisión, siguiente: FIN }
+
+  - id: generar-reporte
+    actor: OFICIAL_CUMPLIMIENTO   # exige CUMPLIMIENTO_REPORTAR; el actor sale de la sesión
+    servicio: cumplimiento
+    operacion: generarReporteRegulatorio
+    precondicion: Período mensual con catálogo activo; formulario PCC-01 o ROG-01..04.
+    exito: aprobar-y-enviar   # archivo con su hash; en cero si no hubo operaciones sobre umbral; generar dos veces da el mismo
+    errores:
+      - { codigo: AP-CU43-01, http: 422, significa: No hay catálogo activo o el período no se generó, siguiente: FIN }
+
+  - id: aprobar-y-enviar
+    actor: OFICIAL_CUMPLIMIENTO   # otra persona: quien aprueba no puede ser quien generó (R-SEG-04)
+    servicio: cumplimiento
+    operacion: aprobarYEnviarReporte
+    precondicion: Reporte GENERADO por otra persona.
+    exito: FIN   # envío registrado con canal y constancia; el reintento del mismo aprobador devuelve el mismo envío
+    errores:
+      - { codigo: AP-CU43-01, http: 422, significa: No hay catálogo activo o el período no se generó, siguiente: FIN }
+      - { codigo: AP-CU43-02, http: 422, significa: Quien aprueba es quien generó, siguiente: FIN }
+      - { codigo: AP-CU43-03, http: 422, significa: El reporte ya no está GENERADO (ya se envió), siguiente: FIN }
+    condiciones:
+      - si: Pasó la fecha límite (AP-CU43-04 no es un rechazo)
+        siguiente: FIN   # se envía igual y se abre un hallazgo_auditoria ALTA
+
+casos:
+  validos:
+    - nombre: Acumulado que alcanza el umbral
+      dado: Cargas de USD 400, 300 y 350 en tres días con umbral acumulado de USD 1.000
+      entonces: Nace un registro PCC-01 con acumulado USD 1.050 y declaración solo de la tercera operación
+      prueba: servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/CU41Test.java#criterio1
+    - nombre: Fraccionamiento hasta el caso y el reporte
+      dado: Tres operaciones justo debajo del umbral que juntas lo suman
+      entonces: Alerta ABIERTA; caso abierto y decidido REPORTAR con el ROS enlazado (ROS sembrado por fixtura)
+      prueba: servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/DeteccionDeFraccionamientoResilienciaTest.java#correcto
+    - nombre: El oficial descarta el caso
+      dado: Un caso abierto por un analista
+      entonces: Un oficial distinto lo deja CERRADO con DESCARTAR y sus dos alertas descartadas con conclusión
+      prueba: servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/CU44DecisionTest.java#oficialDecide
+    - nombre: Reporte aprobado por otra persona
+      dado: Un reporte generado por una persona
+      entonces: Otra lo aprueba y envía y el aprobador registrado es el de la sesión
+      prueba: servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/CU43AccionesTest.java#aprobadorDeLaSesion
+  limite:
+    - nombre: Mes sin operaciones sobre umbral
+      dado: Un mes sin PCC-01
+      entonces: Existe igual el reporte con reporte_en_cero = true
+      prueba: servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/CU43Test.java#criterio2
+    - nombre: Generar el reporte dos veces
+      dado: Un período sin reporte
+      entonces: El segundo pedido devuelve el mismo reporte marcado como ya existente
+      prueba: servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/CU43AccionesTest.java#generarDosVeces
+    - nombre: Envío fuera de plazo
+      dado: Un reporte cuya fecha límite ya pasó
+      entonces: Se envía igual, queda fueraDePlazo y se abre un hallazgo ALTA
+      prueba: servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/CU43Test.java#criterio3
+    - nombre: Bordes de la detección
+      dado: El mismo evento dos veces, una operación justo en el umbral y solo dos operaciones
+      entonces: No se duplica la alerta, en el umbral no cuenta como debajo y dos no alcanzan el mínimo
+      prueba: servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/DeteccionDeFraccionamientoResilienciaTest.java#limite
+    - nombre: Reabrir el caso con las mismas alertas
+      dado: Un caso recién abierto con dos alertas
+      entonces: El reintento devuelve el caso abierto por el mismo actor, sin otro caso
+      prueba: servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/CU44DecisionTest.java#aperturaReintentada
+    - nombre: Bandeja vacía
+      dado: Una ventana sin alertas
+      entonces: Página vacía y sin cursor, nunca un error
+      prueba: servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/CU44BandejaTest.java#bandejaVacia
+  invalidos:
+    - nombre: Sin historial no se decide
+      dado: El historial del titular no se pudo leer
+      entonces: No hay alerta y el evento no se marca consumido
+      resultado: Cero alertas y el evento queda para reintento
+      prueba: servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/DeteccionDeFraccionamientoResilienciaTest.java#invalido
+    - nombre: Alerta que ya está en otro caso
+      dado: Una alerta enlazada a un caso
+      entonces: No se abre un caso nuevo
+      codigo: AP-CU44-08
+      prueba: servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/CU44DecisionTest.java#alertaEnOtroCaso
+    - nombre: Cerrar sin conclusión
+      dado: Una decisión con conclusión "revisado"
+      entonces: Se rechaza y la base tampoco deja cerrar la alerta sin conclusión
+      codigo: AP-CU44-01
+      prueba: servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/CU44RechazosTest.java#rechazaRUIF07
+    - nombre: El analista se revisa a sí mismo
+      dado: El analista guardado en el caso intenta decidirlo
+      entonces: Se rechaza contra el analista guardado
+      codigo: AP-CU44-02
+      prueba: servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/CU44DecisionTest.java#autoRevision
+    - nombre: REPORTAR sin ROS y caso inexistente
+      dado: Una decisión REPORTAR sin reporteSospechosoId, y otra sobre un caso que no existe
+      entonces: AP-CU44-03 y AP-CU44-06
+      codigo: AP-CU44-03
+      prueba: servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/CU44DecisionTest.java#inexistenteYSinRos
+    - nombre: Segunda decisión sobre el mismo caso
+      dado: Un caso ya decidido
+      entonces: Otra decisión se rechaza y queda un solo evento
+      codigo: AP-CU44-07
+      prueba: servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/CU44DecisionTest.java#segundaDecision
+    - nombre: Filtro inválido en la bandeja
+      dado: Severidad o estado desconocidos, o cursor a medias
+      entonces: Se rechaza el listado
+      codigo: AP-CU44-05
+      prueba: servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/CU44BandejaTest.java#filtroInvalido
+    - nombre: Catálogo inexistente al generar
+      dado: Un código de catálogo que no existe
+      entonces: No se genera el reporte
+      codigo: AP-CU43-01
+      prueba: servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/CU43AccionesTest.java#rechazaCatalogoInexistente
+    - nombre: Autoaprobación
+      dado: Quien generó el reporte intenta aprobarlo
+      entonces: Se rechaza (R-SEG-04)
+      codigo: AP-CU43-02
+      prueba: servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/CU43AccionesTest.java#rechazaAutoaprobacion
+    - nombre: Segundo aprobador sobre un reporte ya enviado
+      dado: Un reporte ya enviado
+      entonces: Otro aprobador se rechaza
+      codigo: AP-CU43-03
+      prueba: servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/CU43AccionesTest.java#rechazaSegundoAprobador
+    - nombre: Registrar el umbral sin tipo de cambio
+      dado: Una operación sobre umbral sin cotización del día
+      entonces: No se registra el PCC-01
+      codigo: AP-CU41-01
+      prueba: servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/CU41RechazosTest.java#rechazaRUIF04

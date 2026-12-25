@@ -12,7 +12,6 @@ import type { ErrorTraducido } from '../../nucleo/errores'
 import { Sesion } from '../../nucleo/sesion'
 import { crearAutenticar, huellaDeEstaPestana } from './dominio/cu04-autenticar'
 import { leerIdentificador } from './dominio/identificador'
-import { SimboloDeMarca } from '../../layout/simbolo-de-marca'
 import { PanelDeMarca } from './panel-de-marca'
 
 type Paso = 'credencial' | 'codigo'
@@ -34,7 +33,7 @@ const MENSAJE_CREDENCIAL = 'El correo, el teléfono o la contraseña no coincide
 @Component({
   selector: 'ap-pantalla-de-ingreso',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, Campo, CampoContrasena, CampoOTP, Icono, PanelDeMarca, RouterLink, SimboloDeMarca],
+  imports: [Alerta, Boton, Campo, CampoContrasena, CampoOTP, Icono, PanelDeMarca, RouterLink],
   template: `
     <main>
       <ap-panel-de-marca />
@@ -42,11 +41,11 @@ const MENSAJE_CREDENCIAL = 'El correo, el teléfono o la contraseña no coincide
       <section class="lado" aria-labelledby="titulo-ingreso">
         <div class="tarjeta">
           <div class="cabecera">
-            <ap-simbolo-de-marca class="simbolo" />
-            <p class="ceja">{{ paso() === 'credencial' ? 'Acceso de operadores' : 'Segundo factor' }}</p>
+            <img class="simbolo" src="marca/isotipo-aporteo.png" alt="" width="48" height="48" decoding="async" />
+            <p class="ceja">{{ paso() === 'credencial' ? 'Acceso de operadores' : (tripleFactor() ? 'Verificación de superadministrador' : 'Segundo factor') }}</p>
             <h1 id="titulo-ingreso">{{ paso() === 'credencial' ? 'Bienvenido de vuelta' : 'Confirmá que sos vos' }}</h1>
             <p class="bajada">
-              {{ paso() === 'credencial' ? 'Ingresá con tu correo o tu teléfono para entrar al backoffice.' : 'Ingresá el código de 6 dígitos de tu aplicación de autenticación.' }}
+              {{ paso() === 'credencial' ? 'Ingresá con tu correo o tu teléfono para entrar al backoffice.' : (porCorreo() ? 'Ingresá el código que te enviamos al correo.' : tripleFactor() ? 'Ingresá el código del correo y el de tu aplicación de autenticación.' : 'Ingresá el código de 6 dígitos de tu aplicación de autenticación.') }}
             </p>
           </div>
 
@@ -71,7 +70,15 @@ const MENSAJE_CREDENCIAL = 'El correo, el teléfono o la contraseña no coincide
               />
               <ap-campo-contrasena [(valor)]="credencial" [error]="errorCredencial()" />
             } @else {
-              <ap-campo-otp [(valor)]="codigo" [error]="errorCodigo()" (completado)="enviar()" />
+              @if (tripleFactor()) {
+                <p>Código del correo</p>
+                <ap-campo-otp etiqueta="Código del correo" [(valor)]="codigoCorreo" [error]="errorCorreo()" />
+                <p>Código del autenticador</p>
+              }
+              <ap-campo-otp [etiqueta]="porCorreo() ? 'Código del correo' : 'Código del autenticador'" [(valor)]="codigo" [error]="errorCodigo()" (completado)="enviar()" />
+              @if (tripleFactor() || porCorreo()) {
+                <ap-boton variante="enlace" [deshabilitado]="enviando()" (pulsado)="reenviar()">Enviar otro código por correo</ap-boton>
+              }
             }
 
             <ap-boton variante="primario" tipo="submit" [icono]="paso() === 'credencial' ? 'flechaDerecha' : 'candado'" [ancho]="true" [cargando]="enviando()" [deshabilitado]="enviando()">
@@ -93,32 +100,7 @@ const MENSAJE_CREDENCIAL = 'El correo, el teléfono o la contraseña no coincide
       </section>
     </main>
   `,
-  styles: `
-    main { min-height: 100dvh; display: flex; background: var(--bg); }
-    .lado {
-      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s4);
-      padding: var(--s5) var(--s4);
-      background: radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--brand) 9%, transparent), transparent 45%);
-    }
-    .tarjeta {
-      width: 100%; max-width: 27rem; display: grid; gap: var(--s4); padding: var(--s6) var(--s5);
-      border: var(--borde-fino) solid var(--border); border-radius: var(--r-xl); background: var(--surface);
-      box-shadow: var(--sombra-2); animation: aparecer .45s cubic-bezier(.2, .8, .2, 1) both;
-    }
-    .simbolo { --tamano-simbolo: 3rem; margin-bottom: var(--s3); }
-    .ceja { margin: 0; font: var(--t-etiqueta); letter-spacing: .06em; text-transform: uppercase; color: var(--brand-texto); }
-    h1 { margin: 0; font: var(--t-titulo-1); letter-spacing: -.01em; color: var(--text); }
-    .bajada { margin: 0; font: var(--t-cuerpo); color: var(--text-2); }
-    .cabecera { display: grid; gap: var(--s1); } form { display: grid; gap: var(--s4); }
-    .nota {
-      display: flex; gap: var(--s2); align-items: flex-start; margin: 0; padding-top: var(--s4);
-      border-top: var(--borde-fino) solid var(--border); font: var(--t-cuerpo-chico); color: var(--text-3);
-    }
-    .recuperar { justify-self: center; display: inline-flex; align-items: center; min-height: var(--area-tactil); color: var(--brand-texto); font: var(--t-cuerpo-chico); } .recuperar:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
-    .nota ap-icono { margin-top: .1rem; color: var(--text-2); } .aviso { margin: 0; font: var(--t-cuerpo-chico); color: var(--text-3); text-align: center; }
-    @media (min-width: 64rem) { .simbolo { display: none; } .tarjeta { padding: var(--s7) var(--s6); } }
-    @keyframes aparecer { from { opacity: 0; transform: translateY(.5rem); } } @media (prefers-reduced-motion: reduce) { .tarjeta { animation: none; } }
-  `,
+  styleUrl: './pantalla-de-ingreso.css',
 })
 export class PantallaDeIngreso {
   private readonly autenticar = crearAutenticar()
@@ -128,6 +110,8 @@ export class PantallaDeIngreso {
   protected readonly paso = signal<Paso>('credencial')
   protected readonly foco = enfocarPrimerCampoAlCambiar(this.paso) // WCAG 2.4.3: el foco no se pierde al cambiar de paso
   protected readonly identificador = signal(''); protected readonly credencial = signal(''); protected readonly codigo = signal('')
+  protected readonly tripleFactor = signal(false); protected readonly porCorreo = signal(false)
+  protected readonly codigoCorreo = signal(''); protected readonly errorCorreo = signal<string | undefined>(undefined)
   protected readonly enviando = signal(false)
   protected readonly error = signal<string | null>(null)
   /** ADR-038 §1: el shell cerró la sesión por inactividad y lo dice acá, no con un silencio. */
@@ -146,7 +130,8 @@ export class PantallaDeIngreso {
     this.errorIdentificador.set(lectura.ok ? undefined : lectura.error)
     this.errorCredencial.set(this.credencial().length < 8 ? 'La contraseña tiene al menos 8 caracteres.' : undefined)
     this.errorCodigo.set(this.paso() === 'codigo' && this.codigo().length !== 6 ? 'El código tiene 6 dígitos: completalo para entrar.' : undefined)
-    if (!lectura.ok || this.errorCredencial() || this.errorCodigo()) return
+    this.errorCorreo.set(this.tripleFactor() && this.paso() === 'codigo' && !/^\d{6}$/.test(this.codigoCorreo()) ? 'Completá los 6 dígitos del correo.' : undefined)
+    if (!lectura.ok || this.errorCredencial() || this.errorCodigo() || this.errorCorreo()) return
 
     this.enviando.set(true)
     this.autenticar({
@@ -154,6 +139,7 @@ export class PantallaDeIngreso {
       credencial: this.credencial(),
       huellaDispositivo: this.huella,
       plataforma: EntradaAutenticacionPlataformaEnum.Web,
+      ...(this.tripleFactor() && this.paso() === 'codigo' ? { codigoCorreo: this.codigoCorreo() } : {}),
       ...(this.paso() === 'codigo' ? { factor: { tipo: FactorPresentadoTipoEnum.Totp, valor: this.codigo() } } : {}),
     }).subscribe({
       next: (salida) => {
@@ -164,12 +150,15 @@ export class PantallaDeIngreso {
         }
         this.sesion.abrirConToken(salida.tokenAcceso)
         this.credencial.set('')
+        this.codigoCorreo.set('')
         this.codigo.set('')
         void this.router.navigateByUrl(this.destinoTrasIngreso())
       },
       error: (e: ErrorTraducido) => {
         this.enviando.set(false)
-        if (e.codigo === 'AP-CU04-03') {
+        if (e.codigo === 'AP-CU04-03' || e.codigo === 'AP-CU04-10' || e.codigo === 'AP-CU04-13') {
+          this.tripleFactor.set(e.codigo === 'AP-CU04-13')
+          this.porCorreo.set(e.codigo === 'AP-CU04-10')
           this.pedirCodigo()
           return
         }
@@ -182,10 +171,16 @@ export class PantallaDeIngreso {
 
   protected volver(): void {
     this.paso.set('credencial')
+    this.tripleFactor.set(false); this.porCorreo.set(false); this.codigoCorreo.set(''); this.errorCorreo.set(undefined)
     this.credencial.set('')
     this.codigo.set('')
     this.error.set(null)
     this.errorCodigo.set(undefined)
+  }
+
+  protected reenviar(): void {
+    this.codigoCorreo.set(''); this.codigo.set(''); this.errorCorreo.set(undefined)
+    this.paso.set('credencial'); this.enviar()
   }
 
   private pedirCodigo(): void {

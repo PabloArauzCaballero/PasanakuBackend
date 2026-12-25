@@ -41,6 +41,7 @@ from modelo import (MODULOS, FOCO, APPEND_ONLY, PARTICIONADAS, CK_AMPLIADOS, CK_
                     ESQUEMA, ESQUEMA_CATALOGO, CATALOGO, CATALOGO_ESCRITOR,
                     LIBRO_CONTABLE,
                     ESQUEMA_COMUN, COMPARTIDAS_ESCRITURA, COMPARTIDAS_LECTURA,
+                    LECTURA_DE_REPORTES, LECTOR_DE_REPORTES,
                     INFRA_MENSAJERIA, INFRA_ORQUESTADOR, ESQUEMAS_ORQUESTADORES,
                     esquemas_de_servicio, tablas_infra_de,
                     esquema_de, rol_de,
@@ -91,6 +92,20 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-12 · L10 (cuatro ojos visibles): quien rechaza una version de parametro, cuando y por que. NULL en las
+    # filas de antes: no existia flujo de rechazo, ninguna quedo RECHAZADA.
+    ("version_parametro", "rechazado_por"),
+    ("version_parametro", "rechazado_en"),
+    ("version_parametro", "motivo_rechazo"),
+    # 2026-12-12 · L11 (cuatro ojos sobre plantillas): crear o editar una plantilla deja una version PENDIENTE que OTRO
+    # operador aprueba o rechaza. NULL en las versiones de antes (sembradas, que rigen como aprobadas) y en toda fila
+    # sembrada. `clave_idempotencia` es la de la peticion que la propuso: un reintento no crea otra version.
+    ("version_plantilla", "estado_revision"),
+    ("version_plantilla", "propuesta_por"),
+    ("version_plantilla", "revisada_por"),
+    ("version_plantilla", "revisada_en"),
+    ("version_plantilla", "motivo_rechazo"),
+    ("version_plantilla", "clave_idempotencia"),
     # 2026-12-10 · dec8 decB H1.S2.M12 (D8-B, Pablo): el usuario con rol ANUNCIANTE duenio del anunciante; opera SOLO sus
     # campanas y piezas. NULL en los anunciantes de antes (sin duenio: solo backoffice, falla cerrado). No se llama
     # `usuario_id` a proposito: fn_seg_aplicar_rls() le pondria «denegar por omision» a toda tabla con esa columna.
@@ -394,6 +409,7 @@ VALORES = {
          "TRANSACCION_BILLETERA"],
     ("cuenta_por_cobrar_comision", "estado"):
         ["VIGENTE", "VENCIDA", "EN_COBRANZA", "PAGADA", "CASTIGADA"],
+    ("version_plantilla", "estado_revision"): ["PENDIENTE", "APROBADA", "RECHAZADA"],
     ("devolucion_comision", "estado"):
         ["SOLICITADA", "AUTORIZADA", "EJECUTADA", "RECHAZADA"],
     ("campana_promocional", "estado"):
@@ -1188,6 +1204,7 @@ def escribir_permisos_finales():
     for tabla, duenio in sorted(COMPARTIDAS_LECTURA.items()):
         L.append(f"GRANT SELECT ON {ESQUEMA_COMUN}.{tabla} TO {rol_de(duenio)};")
     L.append("")
+    L += _grants_de_reportes()
     for e in esquemas:
         L.append(f"GRANT SELECT ON ALL TABLES IN SCHEMA {e} TO rol_auditor;")
     L.append("")
@@ -1264,6 +1281,23 @@ def escribir_permisos_finales():
           "END $busqueda$;",
           ""]
     (OUT / "00_base" / "03_permisos.sql").write_text("\n".join(L), encoding="utf-8")
+
+
+def _grants_de_reportes():
+    """L13 · SELECT por columna para los reportes de CU-58 (modelo.py -> LECTURA_DE_REPORTES).
+
+    Solo lectura y solo las columnas enumeradas: el lector no ve el resto de la tabla, y el RLS
+    de rol_aplicacion sigue rigiendo sobre las filas.
+    """
+    r = rol_de(LECTOR_DE_REPORTES)
+    L = ["-- L13 · Lectura para los reportes de CU-58: SELECT por columna, enumerado en",
+         "--   modelo.py -> LECTURA_DE_REPORTES. El RLS de rol_aplicacion sigue rigiendo."]
+    for e in sorted({clave.split(".")[0] for clave in LECTURA_DE_REPORTES}):
+        L.append(f"GRANT USAGE ON SCHEMA {e} TO {r};")
+    for clave, columnas in sorted(LECTURA_DE_REPORTES.items()):
+        L.append(f"GRANT SELECT ({', '.join(columnas)}) ON {clave} TO {r};")
+    L.append("")
+    return L
 
 
 def _ddl_infra(esquema, tabla):

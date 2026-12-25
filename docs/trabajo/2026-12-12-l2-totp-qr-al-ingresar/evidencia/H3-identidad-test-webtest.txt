@@ -1,0 +1,3 @@
+./gradlew :servicios:identidad:test -> BUILD SUCCESSFUL · clases 34 · tests 240 · fallas 0 · errores 0 · omitidos 0
+./gradlew :servicios:identidad:webTest -> BUILD SUCCESSFUL · clases 34 · tests 226 · fallas 0 · errores 0 · omitidos 0
+./gradlew :servicios:identidad:integrationTest (APORTAYA_TEST_DB_URL=127.0.0.1:5433, superusuario) -> BUILD SUCCESSFUL · clases 91 · tests 443 · fallas 0 · errores 0 · omitidos 0

@@ -1,0 +1,68 @@
+# Corridas de ci.yml creadas despues de 2026-12-11 (gh api actions/workflows/ci.yml/runs?created=>2026-12-11), 2026-12-25
+total: 168
+    111 cancelled
+     35 failure
+     22 success
+
+## Jobs en failure (gh api runs/<id>/jobs), conteo por nombre
+     13   Contratos y clientes generados
+      9   Dependencias vulnerables (OSV-Scanner) / osv-scan
+      9   Dependencias, secretos e imagen
+      1   Detectar impacto del cambio
+     26   Formato, reglas propias y compilacion
+      2   Frontend — Flutter y Angular (ADR-044)
+     18   La boveda y el esquema no divergen
+      6   Los cinco corredores
+      1   Release iOS (macOS)
+
+## Los 2 rojos de Frontend: ninguno es del e2e web
+49020795192 job 150783492731: ##[error] apps/movil yarn run test:front exited (1) -> f5 skipped
+49019545435 job 150779395964: ##[error] apps/backoffice test:a11y: AssertionError expected …(4) to have a length of 3 but got 4 -> f5 skipped
+
+## Paso f5 (test:e2e de apps/web, incluye invitacion.e2e) en corridas no canceladas: run job conclusion
+49925286930 153931059388 success
+49915618003 153843973441 success
+49446756448 152211562267 success
+49446237432 152209732146 success
+49431620470 152160127327 success
+49117196679 151091052030 success
+49025159042 150796688681 success
+49020795192 150783492731 skipped
+49019893252 150780914797 success
+49019861978 150780911770 success
+49019545435 150779395964 skipped
+49019438603 150779909478 success
+49019281642 150778820406 success
+49016283520 150769102408 success
+49016259221 150768684818 success
+49014943912 150764578444 success
+
+## Paso f5 en corridas canceladas: run conclusion
+49903558174 success
+49896423363 success
+49893103671 skipped
+49886682703 skipped
+49885550074 skipped
+49877118227 success
+49445335667 skipped
+49426726013 cancelled
+49421306418 success
+49420656638 skipped
+49403276522 success
+49389845929 success
+49199720677 skipped
+49020519356 skipped
+49018881644 skipped
+49018810944 skipped
+49018695406 skipped
+49018518653 skipped
+49018458563 skipped
+49017955160 skipped
+49015306622 skipped
+49014219188 skipped
+49007449543 success
+49007134032 success
+49426726013 (cancelled): cortado durante el build (log: 00:43:11 ##[error]The operation was canceled), antes de los tests
+
+#960 = rama codex/backoffice-seguridad-rotacion-20261215: runs 49446237432 y 49915618003, f5 success
+Artifacts web-e2e-reporte: ninguno (se suben solo con failure)

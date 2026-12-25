@@ -1,0 +1,10 @@
+# H4: PRs abiertos hacia test (2026-12-25T01:34:04Z)
+## #961 head=3e7963f9b36baabdfae23657b0b037eab2a3b6fa
+commits del PR fuera de dev por sha: 49
+arbol de merge-tree(dev, PR): 5a44c1b7bb77684a9981be3b71b31a3236b518fd
+arbol de dev (d13dfb881):     5a44c1b7bb77684a9981be3b71b31a3236b518fd
+## #940 head=2c1621277a377e67c53c2b322edb3fe9feb761ac
+commits del PR fuera de dev por sha: 46
+arbol de merge-tree(dev, PR): 5a44c1b7bb77684a9981be3b71b31a3236b518fd
+arbol de dev (d13dfb881):     5a44c1b7bb77684a9981be3b71b31a3236b518fd
+Iguales => fusionar cualquiera de los dos sobre dev no cambia ningun archivo: estan absorbidos.

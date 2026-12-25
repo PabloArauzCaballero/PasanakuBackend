@@ -1,0 +1,6 @@
+$ ./gradlew :servicios:notificaciones:webTest --no-parallel
+BUILD SUCCESSFUL in 11s (EXIT=0)
+notificaciones:webTest clases=11 tests=63 skipped=0 failures=0 errors=0
+(incluye PlantillasConAprobacionWebTest 6/6: 401 en las 7 operaciones nuevas, 403 AUDITORIA_LEER escribiendo y PARTICIPANTE leyendo el estado, 400 campo de mas y valor de secreto, 409 AP-CU80-10, 404 AP-CU80-13; y SeguridadWebTest, el barrido de toda ruta)
+
+Primer intento: FAILED — NoSuchBeanDefinitionException RevisarPlantillas en las 8 pruebas web existentes (clase TEST_BUG: el controlador sumo 3 dependencias; se agregaron sus @MockitoBean).

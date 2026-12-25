@@ -41,3 +41,15 @@ export function cabecerasParaElGateway(entrantes: Record<string, string | string
   }
   return salida
 }
+
+/**
+ * Qué guarda el navegador de un archivo del sitio. Solo lo que lleva huella en el nombre (lo que emite Angular) dura un
+ * año: otro contenido es otro nombre. Lo demás —`robots.txt`, los `.md`, el ícono, las fuentes— se llama siempre igual y
+ * se pregunta antes de usar: con un año, una corrección no le llegaba a quien ya había entrado. Las páginas prerenderizadas
+ * también pasan por acá (`/descargar/index.html`).
+ */
+export function guardadoDe(ruta: string): string {
+  const nombre = ruta.slice(ruta.lastIndexOf('/') + 1)
+  const conHuella = /^(chunk|main|styles|polyfills|scripts)-[\w-]{8}\.(js|css)$/.test(nombre) || /\/media\/[^/]+-[\w-]{8}\.\w+$/.test(ruta)
+  return conHuella ? 'public, max-age=31536000, immutable' : 'no-cache'
+}

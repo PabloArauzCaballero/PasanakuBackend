@@ -33,7 +33,12 @@ async function sinViolaciones(componente: Type<unknown>) {
   fixture.detectChanges()
   await new Promise((r) => setTimeout(r, 0))
   for (const p of TestBed.inject(HttpTestingController).match(() => true)) {
-    const fila = FILAS[new URL(p.request.url).pathname.replace('/api/v1', '')]
+    const ruta = new URL(p.request.url).pathname.replace('/api/v1', '')
+    if (ruta === '/notificaciones/estado') {
+      p.flush({ despachoHabilitado: true, canales: [{ canal: 'CORREO', estado: 'ACTIVO', proveedoresActivos: 1, proveedoresInactivos: 0 }] })
+      continue
+    }
+    const fila = FILAS[ruta]
     p.flush({ items: fila ? [fila] : [] })
   }
   for (let i = 0; i < 3; i++) {

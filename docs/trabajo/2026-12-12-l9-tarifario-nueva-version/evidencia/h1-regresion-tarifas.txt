@@ -1,0 +1,4 @@
+./gradlew :servicios:tarifas:test :servicios:tarifas:webTest :servicios:tarifas:integrationTest :servicios:tarifas:spotlessCheck -> EXIT=0
+test: tests=83 skipped=0 failures=0 errors=0
+webTest: tests=89 skipped=0 failures=0 errors=0
+integrationTest: tests=207 skipped=0 failures=0 errors=0

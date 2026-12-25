@@ -1,0 +1,62 @@
+{
+  "servicio": "notificaciones",
+  "operacion": "proponerPlantilla",
+  "metodo": "post",
+  "ruta": "/notificaciones/plantillas",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "plantillaId": "2604b34e-1bd5-4040-8dd1-030e41da638e",
+        "versionId": "2fc988cd-7322-447f-8ceb-ecb2a2ebed4c",
+        "version": 1,
+        "estadoRevision": "PENDIENTE"
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "plantillaId": "2604b34e-1bd5-4040-8dd1-030e41da638e",
+        "versionId": "2fc988cd-7322-447f-8ceb-ecb2a2ebed4c",
+        "version": 0,
+        "estadoRevision": "PENDIENTE"
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "plantillaId": "2604b34e-1bd5-4040-8dd1-030e41da638e",
+        "versionId": "2fc988cd-7322-447f-8ceb-ecb2a2ebed4c",
+        "version": 1,
+        "estadoRevision": "PENDIENTE"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "plantillaId": "2604b34e-1bd5-4040-8dd1-030e41da638e",
+        "versionId": "2fc988cd-7322-447f-8ceb-ecb2a2ebed4c",
+        "version": 1,
+        "estadoRevision": "PENDIENTE"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU80-08",
+        "mensaje": "Plantilla duplicada",
+        "detalle": {},
+        "trazaId": "traza-proponerPlantilla-rechazo"
+      }
+    }
+  }
+}

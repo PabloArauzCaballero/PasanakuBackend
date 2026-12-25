@@ -1,0 +1,14 @@
+$ npx ng test --include='src/app/rutas/sistemas/cuentas-de-servicio/**/*.spec.ts' --watch=false   (apps/backoffice)
+Automatically searching for and using Vitest configuration file.
+❯ Building...
+✔ Building...
+Application bundle generation complete. [2.498 seconds] - 2026-12-12T19:17:11.011Z
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest-base.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+ RUN  v4.1.11 /home/user/PasanakuBackend/apps/backoffice
+ Test Files  3 passed (3)
+      Tests  14 passed (14)
+   Start at  19:17:11
+   Duration  1.31s (transform 229ms, setup 208ms, import 259ms, tests 432ms, environment 318ms)
+exit=0

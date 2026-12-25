@@ -1,0 +1,18 @@
+=== apps/backoffice (Angular) ===
+  OK    · sin red en vista 
+  OK    · sin literal de diseño 
+  OK    · sin formato de dinero 
+  OK    · sin console 
+  OK    · pantallas con datos de red resuelven los cuatro estados (95.2) 
+  DEUDA · 73 var(--x) sin definir ya registradas en DEUDA_DE_VARIABLES: ['apps/backoffice/src/app/layout/campana-de-notificaciones.ts:93 --danger-surface (deuda sin carril)', 'apps/backoffice/src/app/layout/campana-de-notificaciones.ts:93 --danger-ink (deuda sin carril)', 'apps/backoffice/src/app/layout/campana-de-notificaciones.ts:106 --surface-3 (deuda sin carril)'] …
+  OK    · var(--x) solo con tokens o propiedades declaradas 
+  OK    · ningún archivo de más de 200 líneas 
+=== packages/tutoriales (Angular) ===
+  OK    · sin red fuera del puerto 
+  OK    · sin literal de diseño 
+  OK    · sin console 
+  OK    · ningún archivo de más de 200 líneas 
+  OK    · sin literal de diseño en @aportaya/ui 
+
+TODO OK
+exit 0

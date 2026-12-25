@@ -1,0 +1,52 @@
+$ psql -f sql/aplicar.sql
+exit=0
+$ \d auditoria.elemento_catalogo_operativo
+                        Table "auditoria.elemento_catalogo_operativo"
+        Column         |           Type           | Collation | Nullable |      Default      
+-----------------------+--------------------------+-----------+----------+-------------------
+ id                    | uuid                     |           | not null | gen_random_uuid()
+ catalogo_operativo_id | uuid                     |           | not null | 
+ clave                 | character varying(40)    |           | not null | 
+ codigo                | character varying(60)    |           | not null | 
+ nombre                | character varying(120)   |           | not null | 
+ descripcion           | character varying(400)   |           | not null | 
+ activo                | boolean                  |           | not null | false
+ orden                 | integer                  |           | not null | 
+ atributos             | jsonb                    |           |          | 
+ vigente_desde         | timestamp with time zone |           | not null | 
+ actualizado_en        | timestamp with time zone |           | not null | 
+ actualizado_por       | uuid                     |           |          | 
+ dado_de_baja_en       | timestamp with time zone |           |          | 
+ version               | integer                  |           | not null | 0
+Indexes:
+    "pk_elemento_catalogo_operativo" PRIMARY KEY, btree (id)
+    "ix_elemento_catalogo_operativo_catalogo_operativo_id" btree (catalogo_operativo_id)
+    "uq_elemento_catalogo_operativo_catalogo_operativo_id_clave" UNIQUE, btree (catalogo_operativo_id, clave)
+    "uq_elemento_catalogo_operativo_catalogo_operativo_id_codigo" UNIQUE, btree (catalogo_operativo_id, codigo)
+Check constraints:
+    "ck_elemento_catalogo_operativo_orden" CHECK (orden >= 0)
+Foreign-key constraints:
+    "fk_elemento_catalogo_operativo_actualizado_por" FOREIGN KEY (actualizado_por) REFERENCES identidad.usuario(id) ON UPDATE CASCADE ON DELETE SET NULL
+    "fk_elemento_catalogo_operativo_catalogo_operativo_id" FOREIGN KEY (catalogo_operativo_id) REFERENCES auditoria.catalogo_operativo(id) ON UPDATE CASCADE ON DELETE RESTRICT
+
+$ psql -c 'SET search_path TO auditoria,comun,public' -f sql/60_semillas/35-catalogos-operativos.sql  (corrida 1)
+SET
+INSERT 0 8
+INSERT 0 27
+exit=0
+catalogos=8
+elementos=27
+$ psql -c 'SET search_path TO auditoria,comun,public' -f sql/60_semillas/35-catalogos-operativos.sql  (corrida 2)
+SET
+INSERT 0 0
+INSERT 0 0
+exit=0
+catalogos=8
+elementos=27
+$ huerfanos y duplicados
+huerfanos=0
+dup_codigo=0
+$ permisos svc_auditoria
+INSERT
+SELECT
+UPDATE

@@ -1,0 +1,31 @@
+# Verificacion de deriva de aportes.pago_automatico (fuente puml -> DDL -> base)
+
+## Base real (information_schema)
+id | uuid | NO
+participante_id | uuid | NO
+usuario_id | uuid | NO
+activo | boolean | NO
+activado_en | timestamp with time zone | YES
+actualizado_en | timestamp with time zone | NO
+
+## Fuente (docs/entidades/03_aportes_pagos_qr.puml, entity pago_automatico)
+* id : UUID <<PK>>
+  --
+  participante_id : UUID <<UQ>>
+  usuario_id : UUID <<IDX>>
+  activo : BOOLEAN
+  activado_en : TIMESTAMPTZ <<NULL>>
+  actualizado_en : TIMESTAMPTZ
+
+## DDL generado (sql/10_tablas/03_aportes_pagos_qr/pago_automatico.sql)
+CREATE TABLE IF NOT EXISTS aportes.pago_automatico (
+  id                                 UUID DEFAULT gen_random_uuid() NOT NULL,
+  participante_id                    UUID NOT NULL,
+  usuario_id                         UUID NOT NULL,
+  activo                             BOOLEAN DEFAULT FALSE NOT NULL,
+  activado_en                        TIMESTAMPTZ,
+  actualizado_en                     TIMESTAMPTZ NOT NULL,
+  CONSTRAINT pk_pago_automatico PRIMARY KEY (id)
+);
+
+## Entidad en codigo: PagoAutomaticoRepositorio lee/escribe participante_id, usuario_id, activo, activado_en, actualizado_en, id (todas las columnas obligatorias mapeadas; activado_en NULL como en el DDL)

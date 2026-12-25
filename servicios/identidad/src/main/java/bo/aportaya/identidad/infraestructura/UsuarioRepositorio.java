@@ -4,6 +4,7 @@ import static bo.aportaya.identidad.generado.Tables.ASIGNACION_ROL;
 import static bo.aportaya.identidad.generado.Tables.BLOQUEO_CUENTA;
 import static bo.aportaya.identidad.generado.Tables.CREDENCIAL_ACCESO;
 import static bo.aportaya.identidad.generado.Tables.ROL;
+import static bo.aportaya.identidad.generado.Tables.SESION;
 import static bo.aportaya.identidad.generado.Tables.USUARIO;
 
 import bo.aportaya.identidad.dominio.PerfilDeAcceso;
@@ -102,6 +103,44 @@ public class UsuarioRepositorio {
                 .filter(java.util.Objects::nonNull)
                 .toList();
         return new PerfilDeAcceso(ambitos, departamentos);
+    }
+
+    /** The active SUPER_ADMIN assignment determines the mandatory three-factor login. */
+    public boolean esSuperAdmin(DSLContext dsl, UUID usuarioId) {
+        return dsl.fetchExists(dsl.selectOne()
+                .from(ASIGNACION_ROL)
+                .join(ROL)
+                .on(ROL.ID.eq(ASIGNACION_ROL.ROL_ID))
+                .where(ASIGNACION_ROL.USUARIO_ID.eq(usuarioId))
+                .and(ROL.CODIGO.eq("SUPER_ADMIN"))
+                .and(ROL.AMBITO.eq(PerfilDeAcceso.AMBITO_OPERADOR))
+                .and(ASIGNACION_ROL.REVOCADA_EN.isNull())
+                .and(ASIGNACION_ROL
+                        .VIGENTE_HASTA
+                        .isNull()
+                        .or(ASIGNACION_ROL.VIGENTE_HASTA.gt(DSL.currentOffsetDateTime()))));
+    }
+
+    /**
+     * H1 (2026-12-25): a SUPER_ADMIN assignment still in force that was granted after this session started. Such a
+     * session never proved the three factors as SUPER_ADMIN, so it cannot carry that role.
+     */
+    public boolean superAdminOtorgadoTrasIniciar(DSLContext dsl, UUID usuarioId, UUID sesionId) {
+        return dsl.fetchExists(dsl.selectOne()
+                .from(ASIGNACION_ROL)
+                .join(ROL)
+                .on(ROL.ID.eq(ASIGNACION_ROL.ROL_ID))
+                .join(SESION)
+                .on(SESION.ID.eq(sesionId).and(SESION.USUARIO_ID.eq(usuarioId)))
+                .where(ASIGNACION_ROL.USUARIO_ID.eq(usuarioId))
+                .and(ROL.CODIGO.eq("SUPER_ADMIN"))
+                .and(ROL.AMBITO.eq(PerfilDeAcceso.AMBITO_OPERADOR))
+                .and(ASIGNACION_ROL.REVOCADA_EN.isNull())
+                .and(ASIGNACION_ROL
+                        .VIGENTE_HASTA
+                        .isNull()
+                        .or(ASIGNACION_ROL.VIGENTE_HASTA.gt(DSL.currentOffsetDateTime())))
+                .and(ASIGNACION_ROL.OTORGADA_EN.gt(SESION.INICIADA_EN)));
     }
 
     public boolean tieneBloqueoVigente(DSLContext dsl, UUID usuarioId, OffsetDateTime ahora) {

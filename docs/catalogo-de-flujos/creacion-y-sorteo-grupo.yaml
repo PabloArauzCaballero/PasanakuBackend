@@ -1,0 +1,262 @@
+# Catálogo de flujos · crear el grupo, llenarlo y fijar el orden de cobro (CU-20, CU-68, CU-69, CU-137, CU-61).
+# Lo valida scripts/validar_flujos.py. Fuentes: grupos.yaml (operaciones y códigos AP-CU20/68/69/137 en los
+# comentarios de cada respuesta 422), tarifas.yaml, los consumidores ConsumidorDeGruposCreadosKafka (tarifas) y
+# ConsumidorDePreciosCongeladosKafka (grupos), el trabajo InicioAutomaticoDeGruposDiaria (grupos), ADR-059 y las
+# pruebas citadas en cada caso.
+# Cruza servicios: grupos → tarifas → grupos por eventos (grupo_creado, tarifa_congelada).
+#
+# El nombre conserva «sorteo» por el catálogo viejo, pero el sorteo de turnos YA NO EXISTE (ADR-059, 2026-12-02):
+# al iniciar, el orden de cobro sale de la calificación de cada integrante (CU-137) y el único sorteo que queda es el
+# de DESEMPATE entre quienes no tienen historial, publicado con compromiso y revelado para que transparencia lo
+# recompute (CU-61, decisión P-19). El ingreso es solo por enlace o invitación (AP-CU68-16): postularAlGrupo
+# rechaza la postulación abierta, por eso el recorrido entra por el enlace del grupo.
+id: creacion-y-sorteo-grupo
+nombre: Crear el grupo, llenarlo y fijar el orden de cobro
+objetivo: >-
+  Que un grupo nazca con su precio congelado antes de recibir a nadie, que cada integrante entre por una decisión
+  con nombre y firme el reglamento exacto, y que al iniciar el orden de cobro quede fijado una sola vez por la
+  calificación, con el desempate sorteado de forma verificable. El organizador no tiene posición especial ni
+  custodia (R-GRP-04, regla 91.5).
+dinero: false
+casos_de_uso: [CU-20, CU-68, CU-69, CU-137, CU-61]
+
+hallazgos:
+  - >-
+    La descripción de iniciarGrupo dice que es «el UNICO paso a CONFORMADO», pero el trabajo programado
+    InicioAutomaticoDeGruposDiaria (F3.S4.M2, cada 5 min) también conforma un grupo cuando tiene todos sus cupos
+    ocupados y ninguno reservado. El contrato y el código discrepan en el texto; el flujo dibuja los dos caminos.
+  - >-
+    Con el interruptor de producción aportaya.grupos.admision.humana-obligatoria encendido (valor por omisión
+    true), decidirSolicitudDeIngreso responde AP-CU68-15 y la admisión pasa por proponerAdmision (organizador) y
+    resolverAdmision (backoffice). La decisión directa del organizador queda solo para TEST. resolverAdmision no tiene
+    prueba web (matriz.md); la ejercitan las pruebas de integración de CU68AdmisionTest.
+
+huecos:
+  - >-
+    La apertura de la cuenta del grupo en nucleo-financiero al consumir grupo_creado no espera a la apertura de
+    inscripciones (supuesto A1 del contrato de crearGrupo, a confirmar con producto y con ese servicio): este flujo
+    no la modela como paso.
+
+pasos:
+  - id: crear-grupo
+    actor: PARTICIPANTE   # con KYC mínimo BASICO; queda como administrador sin custodia (D25)
+    servicio: grupos
+    operacion: crearGrupo
+    precondicion: Hay tarifario vigente; quien crea tiene KYC suficiente y la etapa que desbloquea cupos y aporte.
+    exito: congelar-tarifa   # 202: grupo BORRADOR y evento grupos.grupo_creado
+    errores:
+      - { codigo: AP-CU20-01, http: 422, significa: No hay tarifario vigente, siguiente: FIN }
+      - { codigo: AP-CU20-05, http: 422, significa: El creador no tiene el KYC mínimo, siguiente: FIN }
+      - { codigo: AP-CU20-07, http: 422, significa: Cupos o aporte por encima de lo que desbloquea su etapa, siguiente: FIN }
+      - { codigo: AP-CU20-09, http: 422, significa: Se alcanzó el máximo de grupos vivos del piloto (D31), siguiente: FIN }
+
+  - id: congelar-tarifa
+    actor: SISTEMA
+    servicio: tarifas
+    disparador: evento   # grupos.grupo_creado
+    componente: ConsumidorDeGruposCreadosKafka
+    precondicion: Llega grupo_creado con grupoId y tarifarioId; el evento no fue consumido antes.
+    exito: abrir-inscripcion   # tarifa congelada con su hash y evento tarifas.tarifa_congelada
+    condiciones:
+      - si: El tarifario del evento no existe
+        siguiente: FIN   # se rechaza sin marcar consumido; el grupo sigue en BORRADOR
+
+  - id: abrir-inscripcion
+    actor: SISTEMA
+    servicio: grupos
+    disparador: evento   # tarifas.tarifa_congelada
+    componente: ConsumidorDePreciosCongeladosKafka
+    precondicion: Llega tarifa_congelada de un grupo en BORRADOR.
+    exito: solicitar-ingreso   # ABIERTO_A_INSCRIPCION; el organizador ya puede generar el enlace (generarEnlaceDelGrupo)
+
+  - id: solicitar-ingreso
+    actor: PARTICIPANTE
+    servicio: grupos
+    operacion: solicitarIngresoPorEnlace
+    precondicion: >-
+      El organizador generó el enlace del grupo (vence a los 7 días, uno activo por grupo); quien pide tiene KYC,
+      no tiene restricción vigente y llega a la etapa mínima.
+    exito: decidir-ingreso   # solicitud PENDIENTE; repetir devuelve la misma
+    errores:
+      - { codigo: AP-CU69-11, http: 422, significa: Enlace vencido, anulado o alterado, siguiente: FIN }
+      - { codigo: AP-CU69-03, http: 422, significa: Ya es participante del grupo, siguiente: FIN }
+      - { codigo: AP-CU68-01, http: 422, significa: Tiene una restricción vigente, siguiente: FIN }
+      - { codigo: AP-CU68-02, http: 422, significa: KYC insuficiente, siguiente: FIN }
+      - { codigo: AP-CU68-03, http: 422, significa: No llega a la etapa mínima, siguiente: FIN }
+      - { codigo: AP-CU69-17, http: 422, significa: El grupo ya se inició, siguiente: FIN }
+
+  - id: decidir-ingreso
+    actor: ORGANIZADOR
+    servicio: grupos
+    operacion: decidirSolicitudDeIngreso
+    precondicion: Solicitud PENDIENTE de su grupo; nadie decide su propia solicitud.
+    exito: firmar-reglamento   # aceptada: cupo RESERVADO y participante pendiente de firma, en la misma transacción
+    errores:
+      - { codigo: AP-CU68-15, http: 422, significa: Admisión humana obligatoria; la decisión directa está cerrada, siguiente: proponer-admision }
+      - { codigo: AP-CU68-04, http: 422, significa: No quedan cupos libres; la solicitud sigue PENDIENTE, siguiente: FIN }
+      - { codigo: AP-CU68-09, http: 422, significa: La solicitud ya se resolvió en otro sentido, siguiente: FIN }
+      - { codigo: AP-CU68-10, http: 422, significa: Rechazar exige motivo, siguiente: FIN }
+    condiciones:
+      - si: El organizador la rechaza con motivo
+        siguiente: FIN   # no toma cupo
+
+  - id: proponer-admision
+    actor: ORGANIZADOR
+    servicio: grupos
+    operacion: proponerAdmision
+    precondicion: Interruptor humana-obligatoria encendido (producción); solicitud PENDIENTE de su grupo.
+    exito: resolver-admision   # la propuesta no activa la membresía
+    errores:
+      - { codigo: AP-CU69-17, http: 422, significa: El grupo ya se inició, siguiente: FIN }
+      - { codigo: AP-CU69-18, http: 422, significa: Excede lo que desbloquea la etapa, siguiente: FIN }
+
+  - id: resolver-admision
+    actor: ADMIN_PLATAFORMA
+    servicio: grupos
+    operacion: resolverAdmision
+    precondicion: Hay propuesta vigente; quien resuelve no es quien propuso ni el solicitante.
+    exito: firmar-reglamento   # aprobada: reserva el cupo y exige la firma
+    errores:
+      - { codigo: AP-CU69-17, http: 422, significa: El grupo ya se inició, siguiente: FIN }
+      - { codigo: AP-CU68-03, http: 422, significa: El solicitante no llega a la etapa mínima, siguiente: FIN }
+    condiciones:
+      - si: Backoffice la rechaza
+        siguiente: FIN   # el rechazo se conserva sin crear miembro
+
+  - id: firmar-reglamento
+    actor: PARTICIPANTE
+    servicio: grupos
+    operacion: firmarReglamentoDelGrupo
+    precondicion: Participante aceptado con cupo RESERVADO; firma el hash del reglamento vigente.
+    exito: iniciar-grupo   # ACTIVO y cupo OCUPADO; la última firma ya no conforma el grupo (ADR-059)
+    errores:
+      - { codigo: AP-CU69-05, http: 422, significa: El reglamento cambió; el hash no es el vigente, siguiente: FIN }
+      - { codigo: AP-CU69-13, http: 422, significa: No tiene nada que firmar, siguiente: FIN }
+      - { codigo: AP-CU69-01, http: 422, significa: No hay cupo libre para ocupar, siguiente: FIN }
+    condiciones:
+      - si: Todos los cupos quedan ocupados y ninguno reservado
+        siguiente: inicio-automatico
+
+  - id: iniciar-grupo
+    actor: ORGANIZADOR
+    servicio: grupos
+    operacion: iniciarGrupo
+    precondicion: >-
+      ABIERTO_A_INSCRIPCION con al menos ceil(0,75 × cupos) OCUPADO y ninguno RESERVADO; transparencia responde las
+      calificaciones antes de abrir la transacción.
+    exito: verificar-desempate   # CONFORMADO, achicado a los ocupados, turnos por calificación y desempate sorteado
+    errores:
+      - { codigo: AP-CU69-16, http: 422, significa: No llega al 75 % de cupos ocupados, siguiente: FIN }
+      - { codigo: AP-CU69-19, http: 422, significa: Hay aceptados que todavía no firmaron, siguiente: FIN }
+      - { codigo: AP-CU69-17, http: 422, significa: El grupo ya se inició con otra clave, siguiente: FIN }
+      - { codigo: AP-CU137-01, http: 422, significa: transparencia no responde; el grupo queda igual para reintentar, siguiente: FIN }
+
+  - id: inicio-automatico
+    actor: SISTEMA
+    servicio: grupos
+    disparador: programado   # cada 5 min America/La_Paz, ShedLock grupos-inicio-automatico (F3.S4.M2)
+    componente: InicioAutomaticoDeGruposDiaria
+    precondicion: Grupo ABIERTO_A_INSCRIPCION con todos sus cupos OCUPADO y ninguno RESERVADO.
+    exito: verificar-desempate   # el mismo inicio por calificación, sin que nadie lo pida
+    condiciones:
+      - si: transparencia no responde las calificaciones
+        siguiente: FIN   # el grupo no cambia y queda para la vuelta siguiente
+
+  - id: verificar-desempate
+    actor: SISTEMA   # transparencia lo pide para CU-61
+    servicio: grupos
+    operacion: consultarPaqueteDelSorteo
+    precondicion: El grupo se inició y quedó publicado el sorteo de desempate (hash comprometido, semilla, entropías).
+    exito: FIN   # cualquiera recomputa el orden publicado; el paquete no trae puntajes
+
+casos:
+  validos:
+    - nombre: El precio se congela al crear el grupo
+      dado: Un grupo_creado con un tarifario vigente
+      entonces: tarifas congela la tarifa con su hash y responde tarifa_congelada
+      prueba: servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU20CongelarTarifaTest.java#congelaYResponde
+    - nombre: El precio congelado abre la inscripción
+      dado: Un grupo en BORRADOR que recibe tarifa_congelada
+      entonces: Queda ABIERTO_A_INSCRIPCION
+      prueba: servicios/grupos/src/test/java/bo/aportaya/grupos/CU20AperturaTest.java#criterioApertura
+    - nombre: Pedir unirse por el enlace
+      dado: Un enlace activo y una persona verificada
+      entonces: Queda una solicitud PENDIENTE
+      prueba: servicios/grupos/src/test/java/bo/aportaya/grupos/CU69EnlaceDeGrupoTest.java#pedirUnirseDejaUnaSolicitudPendienteConNombre
+    - nombre: Backoffice acepta contra la propuesta del organizador
+      dado: Una propuesta de aceptar vigente
+      entonces: Se reserva el cupo y nace el participante pendiente de firma
+      prueba: servicios/grupos/src/test/java/bo/aportaya/grupos/CU68AdmisionTest.java#backofficePuedeAceptarContraLaPropuestaYLaAlertaDelAlgoritmo
+    - nombre: Firmar el reglamento
+      dado: Un integrante aceptado que todavía no firmó
+      entonces: Queda ACTIVO y su cupo OCUPADO
+      prueba: servicios/grupos/src/test/java/bo/aportaya/grupos/CU69FirmaYSorteoTest.java#firmarDejaActivoYOcupado
+    - nombre: El mejor puntaje cobra primero
+      dado: Un grupo listo para iniciar con puntajes distintos
+      entonces: Los turnos quedan ordenados por calificación
+      prueba: servicios/grupos/src/test/java/bo/aportaya/grupos/CU137AsignarOrdenPorCalificacionTest.java#mejorPuntajePrimero
+    - nombre: El paquete del desempate se verifica desde afuera
+      dado: Un grupo iniciado con integrantes sin historial
+      entonces: El verificador de CU-61 recomputa el sorteo y el paquete no trae puntajes
+      prueba: servicios/grupos/src/test/java/bo/aportaya/grupos/CU137DesempateSorteadoTest.java#elPaqueteDeCu61LoVerifica
+  limite:
+    - nombre: Ocho de diez cupos alcanza para iniciar
+      dado: Un grupo con exactamente el 75 % de los cupos ocupados
+      entonces: Queda CONFORMADO achicado a 8 cupos y 8 períodos
+      prueba: servicios/grupos/src/test/java/bo/aportaya/grupos/CU69IniciarGrupoTest.java#ochoDeDiezInicia
+    - nombre: grupo_creado llega dos veces
+      dado: El mismo evento entregado dos veces
+      entonces: Una sola tarifa congelada y una sola respuesta
+      prueba: servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU20CongelarTarifaTest.java#eventoDuplicado
+    - nombre: Dos inicios a la vez
+      dado: Un grupo con 8 de 10 cupos ocupados
+      entonces: Se achica y ordena una sola vez
+      prueba: servicios/grupos/src/test/java/bo/aportaya/grupos/CU69IniciarGrupoConcurrenciaTest.java#dosALaVez
+    - nombre: El inicio automático corre dos veces
+      dado: Un grupo completo que el trabajo ya inició
+      entonces: No lo vuelve a iniciar ni duplica el historial
+      prueba: servicios/grupos/src/test/java/bo/aportaya/grupos/CU69InicioAutomaticoTest.java#segundaVueltaNoRepite
+    - nombre: Nadie tiene historial
+      dado: Un grupo sin calificaciones previas
+      entonces: El orden entero sale del sorteo de desempate
+      prueba: servicios/grupos/src/test/java/bo/aportaya/grupos/CU137DesempateSorteadoTest.java#nadieConHistorialSigueElSorteo
+    - nombre: El décimo grupo del piloto entra
+      dado: Un tope de grupos vivos con diez lugares libres
+      entonces: El 10.º entra y el 11.º se rechaza con AP-CU20-09
+      prueba: servicios/grupos/src/test/java/bo/aportaya/grupos/CU20LimiteDelPilotoTest.java#elDecimoEntraYElOnceNo
+  invalidos:
+    - nombre: Siete de diez no alcanza
+      dado: Un grupo con 7 de 10 cupos ocupados
+      entonces: No se inicia y el grupo no cambia
+      codigo: AP-CU69-16
+      prueba: servicios/grupos/src/test/java/bo/aportaya/grupos/CU69IniciarGrupoTest.java#sieteDeDiezNoAlcanza
+    - nombre: Aceptados sin firmar
+      dado: Un grupo con alguien aceptado que no firmó
+      entonces: No se inicia
+      codigo: AP-CU69-19
+      prueba: servicios/grupos/src/test/java/bo/aportaya/grupos/CU69IniciarGrupoTest.java#reservadosYBorrador
+    - nombre: transparencia caída al iniciar
+      dado: transparencia no responde las calificaciones
+      entonces: Falla y no queda turno, período ni historial
+      codigo: AP-CU137-01
+      prueba: servicios/grupos/src/test/java/bo/aportaya/grupos/CU137FallosYPrivacidadTest.java#transparenciaCaida
+    - nombre: Enlace vencido o anulado
+      dado: Un enlace que ya no está activo
+      entonces: No se crea ninguna solicitud
+      codigo: AP-CU69-11
+      prueba: servicios/grupos/src/test/java/bo/aportaya/grupos/CU69EnlaceDeGrupoTest.java#enlaceVencidoOAnuladoNoSirve
+    - nombre: Decisión directa con admisión humana obligatoria
+      dado: El interruptor de producción encendido
+      entonces: La decisión directa del organizador se cierra sin invocar el caso de uso
+      codigo: AP-CU68-15
+      prueba: servicios/grupos/src/test/java/bo/aportaya/grupos/web/GruposAdmisionHumanaWebTest.java#ladecisionDirectaSeCierra
+    - nombre: Creador sin KYC
+      dado: Un creador sin el KYC mínimo
+      entonces: No se crea el grupo
+      codigo: AP-CU20-05
+      prueba: servicios/grupos/src/test/java/bo/aportaya/grupos/web/GruposControllerWebTest.java#creadorSinKycSuficiente
+    - nombre: Semilla manipulada
+      dado: El sorteo de desempate publicado
+      entonces: Con otra semilla, sin semilla u otro plantel el compromiso no cierra
+      resultado: La verificación devuelve falso
+      prueba: servicios/grupos/src/test/java/bo/aportaya/grupos/CU137DesempateSorteadoTest.java#semillaManipuladaOAusenteNoVerifica

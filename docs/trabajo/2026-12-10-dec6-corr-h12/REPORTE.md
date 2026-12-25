@@ -1,4 +1,6 @@
-> **AVANCE: 5 / 11 — 45,5 %.**
+> **AVANCE: 11 / 11 — 100,0 %.** Actualizado por S1 el 2026-12-25 con `plan_status.py` (11/11 HECHO); encabezado H1 a HECHO. Ver [../2026-12-25-s1-ci-filas/evidencia/encabezados.txt](../2026-12-25-s1-ci-filas/evidencia/encabezados.txt).
+>
+> (antes) **AVANCE: 5 / 11 — 45,5 %.**
 
 # Reporte — dec6: filas abiertas de H1 y H2 del plan de correcciones
 

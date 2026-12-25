@@ -33,6 +33,7 @@ export function filasDeIncidentes(pagina: PaginaDeIncidentesOperativos): Inciden
       severidad: SEVERIDAD[i.severidad] ?? 'sev1',
       estado: etapa.estado,
       etapa: etapa.etapa,
+      etapaCodigo: i.estado,
       sistema: i.sistemaAfectado,
       abiertoEl: formatearFecha(i.detectadoEn),
       abiertoElIso: i.detectadoEn,

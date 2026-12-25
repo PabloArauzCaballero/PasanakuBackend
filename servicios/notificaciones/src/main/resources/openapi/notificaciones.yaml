@@ -11,7 +11,7 @@
 openapi: 3.1.0
 info:
   title: notificaciones
-  version: 1.1.0
+  version: 1.2.0
   description: >-
     Servicio notificaciones. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -19,6 +19,10 @@ info:
     1.1.0 (2026-12-10) · dec7 H1.S1.M4 (regla 91.1.4): `emitirAvisoInterno` acepta la cabecera `Idempotency-Key` OPCIONAL.
     Con la misma clave devuelve el aviso ya creado (201 con el mismo `id`) y no crea otro. Sin la cabecera todo sigue
     igual: cambio compatible.
+
+    1.2.0 (2026-12-12) · L11 (aditivo): plantillas con aprobacion de cuatro ojos (`proponerPlantilla`,
+    `proponerVersionDePlantilla`, `verVersionDePlantilla`, `aprobarVersionDePlantilla`, `rechazarVersionDePlantilla`),
+    `consultarEstadoDeLaMensajeria`, `darDeAltaProveedorDeMensajeria` y `PlantillaEnLista.estadoRevision` opcional.
 
 servers:
   - url: /api/v1
@@ -127,6 +131,42 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+    post:
+      operationId: darDeAltaProveedorDeMensajeria   # Sistemas › Proveedores · L11 (2026-12-12)
+      summary: Da de alta un proveedor de mensajeria, INACTIVO
+      description: >-
+        Crea la fila de notificaciones.proveedor_mensajeria INACTIVA (no entra al enrutamiento hasta activarla) y con
+        salud 100 (sin fallas registradas). `referenciaCredenciales` es el NOMBRE del secreto o de la variable de
+        entorno donde vive la credencial, nunca su valor (regla 90.3.1): solo mayusculas, digitos y guion bajo. El costo
+        por mensaje no se pide: la tabla no guarda su moneda (regla 91.1.2). Exige ADMIN_PLATAFORMA.
+        AP-CU83-07 PROVEEDOR_DUPLICADO (409) - AP-CU83-08 CANAL_DESCONOCIDO (422)
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaProveedorDeMensajeria' }
+      responses:
+        '201':
+          description: Proveedor creado, inactivo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProveedorDeMensajeriaResumen' }
+        '400':
+          description: Cuerpo fuera de contrato
+        '409':
+          description: Ya existe un proveedor con ese codigo (AP-CU83-07)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin ADMIN_PLATAFORMA
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /notificaciones/webhooks-recibidos:
     get:
       operationId: listarEventosDeEntregaRecibidos      # Sistemas › Webhooks (2026-10-29)
@@ -188,6 +228,191 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+    post:
+      operationId: proponerPlantilla            # CU-80 · L11 (2026-12-12): plantilla nueva con aprobacion
+      summary: Propone una plantilla nueva con su primera version, PENDIENTE de aprobacion
+      description: >-
+        Crea la plantilla INACTIVA y su version 1 en estado de revision PENDIENTE. No rige hasta que OTRO operador la
+        aprueba (cuatro ojos). El texto de una plantilla no es dato personal; igual no se registra en logs. Exige
+        ADMIN_PLATAFORMA. Con la misma Idempotency-Key devuelve la propuesta ya creada.
+        AP-CU80-08 PLANTILLA_DUPLICADA (409) - AP-CU80-09 EVENTO_DESCONOCIDO (422) - AP-CU80-12 VARIABLES_INCONSISTENTES (422)
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaPlantillaNueva' }
+      responses:
+        '201':
+          description: Propuesta creada (o la misma, si la clave se repite)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VersionPropuesta' }
+        '400':
+          description: Cuerpo fuera de contrato
+        '409':
+          description: Ya existe una plantilla con ese codigo (AP-CU80-08)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin ADMIN_PLATAFORMA
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /notificaciones/plantillas/{plantillaId}/versiones:
+    post:
+      operationId: proponerVersionDePlantilla   # CU-80 · L11: editar = version nueva PENDIENTE
+      summary: Propone una version nueva de una plantilla existente, PENDIENTE de aprobacion
+      description: >-
+        Editar una plantilla nunca pisa el texto vigente: crea la version siguiente en estado PENDIENTE. La vigente
+        sigue rigiendo hasta que otro operador apruebe la nueva. Exige ADMIN_PLATAFORMA.
+        AP-CU80-12 VARIABLES_INCONSISTENTES (422) - AP-CU80-13 PLANTILLA_O_VERSION_INEXISTENTE (404)
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - { name: plantillaId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaVersionDePlantilla' }
+      responses:
+        '201':
+          description: Version propuesta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VersionPropuesta' }
+        '400':
+          description: Cuerpo fuera de contrato
+        '404':
+          description: La plantilla no existe (AP-CU80-13)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin ADMIN_PLATAFORMA
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /notificaciones/plantillas/versiones/{versionId}:
+    get:
+      operationId: verVersionDePlantilla        # CU-80 · L11: lo que el revisor lee antes de aprobar
+      summary: El texto de una version de plantilla (asunto, cuerpo y variables) y su revision
+      description: >-
+        Lo que el revisor necesita para decidir. El texto de una plantilla es del negocio, no de una persona: no trae
+        destinatarios ni contenido enviado. Exige AUDITORIA_LEER o ADMIN_PLATAFORMA.
+      parameters:
+        - { name: versionId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: La version
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VersionDePlantillaDetalle' }
+        '404':
+          description: No existe (AP-CU80-13)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin AUDITORIA_LEER ni ADMIN_PLATAFORMA
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /notificaciones/plantillas/versiones/{versionId}/aprobacion:
+    post:
+      operationId: aprobarVersionDePlantilla    # CU-80 · L11: cuatro ojos
+      summary: Aprueba una version PENDIENTE; la anterior del mismo idioma deja de regir
+      description: >-
+        Solo un operador DISTINTO del que la propuso. La precondicion va en la escritura (estado PENDIENTE y
+        propuesta_por distinto): dos aprobaciones simultaneas dejan una sola. Al aprobar la primera version de una
+        plantilla nueva, la plantilla se activa. Idempotente por naturaleza: aprobar una ya aprobada responde 409.
+        AP-CU80-10 MISMO_PROPONENTE (409) - AP-CU80-11 VERSION_NO_PENDIENTE (409) - AP-CU80-13 (404)
+      parameters:
+        - { name: versionId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Aprobada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VersionDePlantillaDetalle' }
+        '404':
+          description: No existe (AP-CU80-13)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: La propuso el mismo operador (AP-CU80-10) o ya no esta pendiente (AP-CU80-11)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin ADMIN_PLATAFORMA
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /notificaciones/plantillas/versiones/{versionId}/rechazo:
+    post:
+      operationId: rechazarVersionDePlantilla   # CU-80 · L11: cuatro ojos
+      summary: Rechaza una version PENDIENTE con su motivo; la vigente sigue rigiendo
+      description: >-
+        Solo un operador DISTINTO del que la propuso, con motivo obligatorio. AP-CU80-10 (409) - AP-CU80-11 (409) -
+        AP-CU80-13 (404)
+      parameters:
+        - { name: versionId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRechazoDeVersion' }
+      responses:
+        '200':
+          description: Rechazada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VersionDePlantillaDetalle' }
+        '400':
+          description: Sin motivo o fuera de contrato
+        '404':
+          description: No existe (AP-CU80-13)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: La propuso el mismo operador (AP-CU80-10) o ya no esta pendiente (AP-CU80-11)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin ADMIN_PLATAFORMA
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /notificaciones/estado:
+    get:
+      operationId: consultarEstadoDeLaMensajeria   # L11 (2026-12-12): estados reales en vez de «no disponible»
+      summary: Si el despachador corre y, por canal, si hay proveedor, si es real o simulado y si esta activo
+      description: >-
+        Lo que la pantalla de Mensajeria necesita para decir POR QUE no sale nada: el despachador apagado, un canal
+        sin proveedor (SIN_CONFIGURAR), con el adaptador simulado (SIMULADO), con proveedores dados de alta pero
+        inactivos (INACTIVO) o listo (ACTIVO). Sin credenciales, URLs ni nombres de variables. Exige AUDITORIA_LEER o
+        TABLERO_SISTEMAS_VER.
+      responses:
+        '200':
+          description: El estado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EstadoDeLaMensajeria' }
+        '403':
+          description: Sin AUDITORIA_LEER ni TABLERO_SISTEMAS_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -467,6 +692,7 @@ components:
         idioma: { type: string }
         vigenteDesde: { type: string, format: date-time }
         vigenteHasta: { type: string, format: date-time }
+        estadoRevision: { type: string, enum: [PENDIENTE, APROBADA, RECHAZADA], description: 'Revision de cuatro ojos (L11). Ausente en las versiones sembradas antes del flujo, que rigen como aprobadas.' }
     PaginaDeEnvios:
       type: object
       additionalProperties: false
@@ -538,6 +764,106 @@ components:
         activo: { type: boolean }
         prioridad: { type: integer }
         saludPorcentaje: { type: string, description: 'Decimal exacto en texto (NUMERIC(5,2))' }
+    VariableDePlantilla:
+      type: object
+      additionalProperties: false
+      required: [nombre, tipo]
+      properties:
+        nombre: { type: string, pattern: '^[a-zA-Z0-9_.]{1,40}$' }
+        tipo: { type: string, enum: [string, number, money, date, datetime] }
+    EntradaVersionDePlantilla:
+      type: object
+      additionalProperties: false
+      required: [idioma, cuerpo, variables]
+      properties:
+        idioma: { type: string, pattern: '^[a-z]{2}(-[A-Z]{2})?$' }
+        asunto: { type: string, minLength: 1, maxLength: 160 }
+        cuerpo: { type: string, minLength: 1, maxLength: 4000 }
+        variables:
+          type: array
+          maxItems: 20
+          items: { $ref: '#/components/schemas/VariableDePlantilla' }
+    EntradaPlantillaNueva:
+      type: object
+      additionalProperties: false
+      required: [codigo, evento, canal, descripcion, categoriaProveedor, version]
+      properties:
+        codigo: { type: string, pattern: '^[A-Z0-9_]{3,50}$' }
+        evento: { type: string, maxLength: 40, description: 'Tipo del evento_notificable que la usa' }
+        canal: { type: string, enum: [CORREO, IN_APP, LLAMADA_VOZ, PUSH, SMS, WHATSAPP] }
+        descripcion: { type: string, minLength: 1, maxLength: 200 }
+        categoriaProveedor: { type: string, enum: [AUTHENTICATION, MARKETING, UTILITY] }
+        version: { $ref: '#/components/schemas/EntradaVersionDePlantilla' }
+    EntradaRechazoDeVersion:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 3, maxLength: 300 }
+    VersionPropuesta:
+      type: object
+      additionalProperties: false
+      required: [plantillaId, versionId, version, estadoRevision]
+      properties:
+        plantillaId: { type: string, format: uuid }
+        versionId: { type: string, format: uuid }
+        version: { type: integer }
+        estadoRevision: { type: string, enum: [PENDIENTE, APROBADA, RECHAZADA] }
+    VersionDePlantillaDetalle:
+      type: object
+      additionalProperties: false
+      required: [plantillaId, codigo, canal, versionId, version, idioma, cuerpo, variables, estadoRevision, propuestaPorMi]
+      properties:
+        plantillaId: { type: string, format: uuid }
+        codigo: { type: string }
+        canal: { type: string, enum: [CORREO, IN_APP, LLAMADA_VOZ, PUSH, SMS, WHATSAPP] }
+        versionId: { type: string, format: uuid }
+        version: { type: integer }
+        idioma: { type: string }
+        asunto: { type: string }
+        cuerpo: { type: string }
+        variables:
+          type: array
+          items: { $ref: '#/components/schemas/VariableDePlantilla' }
+        estadoRevision: { type: string, enum: [PENDIENTE, APROBADA, RECHAZADA] }
+        propuestaPorMi: { type: boolean, description: 'true si la propuso quien consulta: no la puede aprobar ni rechazar' }
+        revisadaEn: { type: string, format: date-time }
+        motivoRechazo: { type: string }
+    EstadoDeLaMensajeria:
+      type: object
+      additionalProperties: false
+      required: [despachoHabilitado, canales]
+      properties:
+        despachoHabilitado: { type: boolean, description: 'false: los envios quedan en cola y nadie los despacha' }
+        canales:
+          type: array
+          items: { $ref: '#/components/schemas/EstadoDeCanal' }
+    EstadoDeCanal:
+      type: object
+      additionalProperties: false
+      required: [canal, estado, proveedoresActivos, proveedoresInactivos]
+      properties:
+        canal: { type: string, enum: [CORREO, LLAMADA_VOZ, PUSH, SMS, WHATSAPP] }
+        estado: { type: string, enum: [SIN_CONFIGURAR, SIMULADO, INACTIVO, ACTIVO] }
+        proveedoresActivos: { type: integer, minimum: 0 }
+        proveedoresInactivos: { type: integer, minimum: 0 }
+    EntradaProveedorDeMensajeria:
+      type: object
+      additionalProperties: false
+      required: [codigo, nombre, canales, urlBase, referenciaCredenciales, limiteMensajesPorSegundo, prioridad]
+      properties:
+        codigo: { type: string, pattern: '^[A-Z0-9_]{3,30}$' }
+        nombre: { type: string, minLength: 1, maxLength: 80 }
+        canales:
+          type: array
+          minItems: 1
+          maxItems: 5
+          uniqueItems: true
+          items: { type: string, enum: [CORREO, LLAMADA_VOZ, PUSH, SMS, WHATSAPP] }
+        urlBase: { type: string, pattern: '^https://[^\s]{1,192}$', maxLength: 200 }
+        referenciaCredenciales: { type: string, pattern: '^[A-Z][A-Z0-9_]{2,119}$', description: 'NOMBRE del secreto, nunca su valor' }
+        limiteMensajesPorSegundo: { type: integer, minimum: 1, maximum: 10000 }
+        prioridad: { type: integer, minimum: 1, maximum: 100 }
     EventoDeEntregaRecibido:
       type: object
       additionalProperties: false

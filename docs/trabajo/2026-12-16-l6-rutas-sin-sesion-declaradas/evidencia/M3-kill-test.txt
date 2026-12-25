@@ -1,0 +1,10 @@
+# H1.S1.M3 — kill-test: se rompe a proposito el patron en el codigo de L6 y la matriz tiene que caer
+$ sed -i 's/FirmaDeRegistro\.firmaValida(/FirmaDeRegistro .firmaValida(/' servicios/auditoria/src/main/java/bo/aportaya/auditoria/aplicacion/RegistrarOperacionDePlataforma.java
+$ ./gradlew -q :plataforma:comun-pruebas:contractTest --tests '*MatrizDeAutorizacionContratoTest'
+exit=1
+8 tests completed, 2 failed
+FAIL: Expecting empty but was: ["auditoria POST /plataforma/despliegues/registros (registrarDespliegue): el control «FirmaDeRegistro\.firmaValida» ya no esta en servicios/auditoria/src/main/java/bo/aportaya/auditoria/aplicacion/RegistrarOperacionDePlataforma.java",
+      "auditoria POST /plataforma/respaldos/registros (registrarRespaldo): el control «FirmaDeRegistro\.firmaValida» ...
+FAIL: [entradas de PoliticaDeAcceso.AMBITO que ya no corresponden a ninguna operacion]   <- previo, ajeno
+$ git checkout -- servicios/auditoria/src/main/java/bo/aportaya/auditoria/aplicacion/RegistrarOperacionDePlataforma.java
+restaurado; diff en servicios/: []

@@ -1,0 +1,28 @@
+$ grep -nE "image:|docker run|REGISTRO|TESTCONTAINERS" .github/workflows/*.yml despliegue/Dockerfile
+.github/workflows/boveda-y-esquema.yml:96:        image: mirror.gcr.io/library/postgres:16
+.github/workflows/ci.yml:43:  TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX: mirror.gcr.io/
+.github/workflows/ci.yml:104:        image: mirror.gcr.io/library/postgres:16
+.github/workflows/ci.yml:212:            docker run --rm -v "$PWD/despliegue/kong:/k:ro" -e KONG_DATABASE=off mirror.gcr.io/library/kong:3.9.1 kong config parse "/k/$config"
+.github/workflows/ci.yml:253:        image: mirror.gcr.io/library/postgres:16
+.github/workflows/ci.yml:997:        image: mirror.gcr.io/library/postgres:16
+.github/workflows/ci.yml:1067:        image: mirror.gcr.io/library/postgres:16
+.github/workflows/ci.yml:1095:            --build-arg REGISTRO=mirror.gcr.io \
+.github/workflows/ci.yml:1162:        image: mirror.gcr.io/library/postgres:16
+.github/workflows/ci.yml:1172:        image: mirror.gcr.io/confluentinc/cp-kafka:7.7.1
+despliegue/Dockerfile:16:ARG REGISTRO=docker.io
+despliegue/Dockerfile:23:FROM ${REGISTRO}/library/eclipse-temurin@sha256:92a2a4d7a928d057e7bd999c418d66c26a34eb9a0442f3ab67721c3f88110b2d AS construccion
+despliegue/Dockerfile:104:FROM ${REGISTRO}/library/eclipse-temurin@sha256:7739f0ffce786528961eea6bf46d9610ee968ac6127c9b2e93494757bdecce9f AS runtime
+
+# manifiestos en mirror.gcr.io (HTTP)
+library/postgres:16 200
+library/kong:3.9.1 200
+confluentinc/cp-kafka:7.7.1 200
+apache/kafka:3.8.1 200
+testcontainers/ryuk:0.11.0 200
+library/eclipse-temurin:sha256:92a2a4d7a928d057e7bd999c418d66c26a34eb9a0442f3ab67721c3f88110b2d 200
+library/eclipse-temurin:sha256:7739f0ffce786528961eea6bf46d9610ee968ac6127c9b2e93494757bdecce9f 200
+
+$ python3 scripts/test_generar_gateway.py
+Ran 39 tests ... OK
+$ yaml.safe_load(ci.yml, boveda-y-esquema.yml) -> ok
+docker build local: NO ejecutado (sin daemon en este contenedor); lo ejercita el job "bootJar y docker build" de CI

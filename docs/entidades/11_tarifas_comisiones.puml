@@ -246,10 +246,14 @@ package "Motor de tarifas (parametrizable)" {
     - propuestoEn: DateTime
     - aprobadoPor: UUID <<del token; distinto de propuestoPor>>
     - aprobadoEn: DateTime
+    - rechazadoPor: UUID <<del token; distinto de propuestoPor>>
+    - rechazadoEn: DateTime
+    - motivoRechazo: String <<obligatorio si RECHAZADA>>
     - estado: String <<PROPUESTA | APROBADA | RECHAZADA>>
     - claveIdempotencia: UUID
     --
     + aprobar(actor): void
+    + rechazar(actor, motivo): void
   }
 
   class ParametroCongeladoGrupo <<VO>> {
@@ -788,6 +792,9 @@ entity "version_parametro" as versionparam {
   propuesto_en : TIMESTAMPTZ
   aprobado_por : UUID <<NULL>>
   aprobado_en : TIMESTAMPTZ <<NULL>>
+  rechazado_por : UUID <<NULL>>
+  rechazado_en : TIMESTAMPTZ <<NULL>>
+  motivo_rechazo : VARCHAR(500) <<NULL>>
   estado : VARCHAR(12) <<CK, IDX>>
   clave_idempotencia : UUID <<UQ>>
 }

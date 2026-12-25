@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.infraestructura;
 
+import static bo.aportaya.identidad.generado.Tables.ASIGNACION_ROL;
 import static bo.aportaya.identidad.generado.Tables.CREDENCIAL_ACCESO;
 import static bo.aportaya.identidad.generado.Tables.ROL;
 import static bo.aportaya.identidad.generado.Tables.USUARIO;
@@ -54,6 +55,37 @@ public class CuentasDeServicioRepositorio {
             OffsetDateTime creadaEn,
             OffsetDateTime credencialRotadaEn,
             Optional<OffsetDateTime> revocadaEn) {}
+
+    /** A user that carries a live SERVICIO_* role and has no governed account yet (GU-18, L3 selector). */
+    public record FilaDeCandidata(UUID usuarioId, String codigoPublico, String rolCodigo) {}
+
+    /**
+     * Active users with a live assignment of a non-retired {@code SERVICIO_*} role and no row in {@code cuenta_servicio}.
+     * {@code rolCodigo} is the alphabetically first one, the same the registration would pick. Stable order, capped.
+     */
+    public List<FilaDeCandidata> candidatas(
+            DSLContext dsl, UUID excepto, String prefijo, OffsetDateTime ahora, int limite) {
+        Field<String> rolCodigo = DSL.min(ROL.CODIGO).as("rol_codigo");
+        return dsl.select(USUARIO.ID, USUARIO.CODIGO_PUBLICO, rolCodigo)
+                .from(USUARIO)
+                .join(ASIGNACION_ROL)
+                .on(ASIGNACION_ROL.USUARIO_ID.eq(USUARIO.ID))
+                .join(ROL)
+                .on(ROL.ID.eq(ASIGNACION_ROL.ROL_ID))
+                .where(USUARIO.ESTADO.eq("ACTIVO"))
+                .and(USUARIO.ELIMINADO_EN.isNull())
+                .and(USUARIO.ID.ne(excepto))
+                .and(ROL.CODIGO.startsWith(prefijo))
+                .and(ROL.RETIRADO_EN.isNull())
+                .and(ASIGNACION_ROL.OTORGADA_EN.le(ahora))
+                .and(ASIGNACION_ROL.REVOCADA_EN.isNull())
+                .and(ASIGNACION_ROL.VIGENTE_HASTA.isNull().or(ASIGNACION_ROL.VIGENTE_HASTA.ge(ahora)))
+                .and(DSL.notExists(dsl.selectOne().from(CUENTA).where(USUARIO_ID.eq(USUARIO.ID))))
+                .groupBy(USUARIO.ID, USUARIO.CODIGO_PUBLICO)
+                .orderBy(rolCodigo.asc(), USUARIO.ID.asc())
+                .limit(limite)
+                .fetch(r -> new FilaDeCandidata(r.get(USUARIO.ID), r.get(USUARIO.CODIGO_PUBLICO), r.get(rolCodigo)));
+    }
 
     public Optional<UUID> rolIdDe(DSLContext dsl, String codigo) {
         return dsl.select(ROL.ID)

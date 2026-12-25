@@ -1,0 +1,58 @@
+{
+  "servicio": "identidad",
+  "operacion": "iniciarRotacionTotp",
+  "metodo": "post",
+  "ruta": "/sesion/factores/totp/rotacion",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "factorId": "a122fa23-f3f5-4dcd-82d7-a7ee951857f0",
+        "semilla": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+        "uriOtpauth": "otpauth://totp/AportaYa%3AE2E-SINTETICO?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=AportaYa&algorithm=SHA1&digits=6&period=30"
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "factorId": "a122fa23-f3f5-4dcd-82d7-a7ee951857f0",
+        "semilla": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+        "uriOtpauth": "otpauth://totp/AportaYa%3AE2E-SINTETICO?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=AportaYa&algorithm=SHA1&digits=6&period=30"
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "factorId": "a122fa23-f3f5-4dcd-82d7-a7ee951857f0",
+        "semilla": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+        "uriOtpauth": "otpauth://totp/AportaYa%3AE2E-SINTETICO?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=AportaYa&algorithm=SHA1&digits=6&period=30"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "factorId": "a122fa23-f3f5-4dcd-82d7-a7ee951857f0",
+        "semilla": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+        "uriOtpauth": "otpauth://totp/AportaYa%3AE2E-SINTETICO?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=AportaYa&algorithm=SHA1&digits=6&period=30"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU04-11",
+        "mensaje": "Factor en enfriamiento",
+        "detalle": {},
+        "trazaId": "traza-iniciarRotacionTotp-rechazo"
+      }
+    }
+  }
+}

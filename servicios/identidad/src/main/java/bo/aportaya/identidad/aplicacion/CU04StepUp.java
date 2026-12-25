@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.AtaduraDeEvidencia;
+import bo.aportaya.identidad.dominio.FactorPorCorreoDeOperador;
 import bo.aportaya.identidad.dominio.LigaduraDeRetiro;
 import bo.aportaya.identidad.dominio.puertos.DesafioDeFactor;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
@@ -8,22 +9,21 @@ import bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.DesafiosDeStepUpRepositorio;
 import bo.aportaya.identidad.infraestructura.DesafiosDeStepUpRepositorio.Abierto;
 import bo.aportaya.identidad.infraestructura.EmisorDeAcceso;
+import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -66,6 +66,8 @@ public class CU04StepUp {
     private final DesafiosDeStepUpRepositorio desafios;
     private final Reloj reloj;
     private final CorreoDeAccesoRepositorio correos;
+    private final FactorPorCorreoDeOperador correoDeOperador;
+    private final UsuarioRepositorio usuarios = new UsuarioRepositorio();
 
     public CU04StepUp(
             Datos datos,
@@ -79,6 +81,36 @@ public class CU04StepUp {
             DesafiosDeStepUpRepositorio desafios,
             Reloj reloj,
             CorreoDeAccesoRepositorio correos) {
+        this(
+                datos,
+                accesos,
+                desafio,
+                emisor,
+                outbox,
+                vigenciaDeLaEvidencia,
+                audiencia,
+                enfriamientoDelFactor,
+                desafios,
+                reloj,
+                correos,
+                FactorPorCorreoDeOperador.APAGADO);
+    }
+
+    @Autowired
+    public CU04StepUp(
+            Datos datos,
+            AccesoRepositorio accesos,
+            DesafioDeFactor desafio,
+            EmisorDeAcceso emisor,
+            Outbox outbox,
+            @Value("${aportaya.mfa.vigencia-evidencia:PT5M}") Duration vigenciaDeLaEvidencia,
+            @Value("${aportaya.mfa.audiencia-evidencia:aportaya-nucleo-financiero}") String audiencia,
+            @Value("${aportaya.acceso.recuperacion.enfriamiento-factor:PT24H}") Duration enfriamientoDelFactor,
+            DesafiosDeStepUpRepositorio desafios,
+            Reloj reloj,
+            CorreoDeAccesoRepositorio correos,
+            FactorPorCorreoDeOperador correoDeOperador) {
+        this.correoDeOperador = correoDeOperador;
         this.correos = correos;
         this.desafios = desafios;
         this.reloj = reloj;
@@ -132,12 +164,16 @@ public class CU04StepUp {
                     "Solo el segundo factor de un retiro se liga a una cuenta, un destino y un monto.");
         }
         String tipo = datos.conContexto(ctx, dsl -> accesos.factorActivo(dsl, ctx.usuarioId()))
+                .or(() -> factorDeCorreoDelOperador(ctx))
                 .orElseThrow(() -> new ErrorDeNegocio(
                         CodigoError.de(4, 6), "Tenes que enrolar tu segundo factor antes de continuar."));
         Instant ahora = reloj.ahora();
         // ADR-038 §5: el factor recien reinscrito entra, pero no habilita acciones con step-up.
         OffsetDateTime desde = ahora.atOffset(ZoneOffset.UTC).minus(enfriamientoDelFactor);
-        if (datos.conContexto(ctx, dsl -> accesos.factorReinscritoDesde(dsl, ctx.usuarioId(), desde))) {
+        // La persona no ve sus solicitudes de recuperacion: leidas con su rol salian vacias y la espera nunca se
+        // aplicaba.
+        if (datos.conContexto(
+                ctx, dsl -> Datos.comoSistema(dsl, () -> accesos.factorReinscritoDesde(dsl, ctx.usuarioId(), desde)))) {
             throw new ErrorDeNegocio(
                     CodigoError.de(4, 11),
                     "Tu factor se acaba de reinscribir. Esta accion se habilita pasado el plazo de seguridad.");
@@ -152,20 +188,42 @@ public class CU04StepUp {
                 ? desafio.emitir(ctx.usuarioId(), tipo, destino)
                 : desafio.emitir(ctx.usuarioId(), tipo);
         Instant vence = ahora.plus(VIDA_DEL_DESAFIO);
-        datos.conContexto(ctx, dsl -> {
-            desafios.abrir(
-                    dsl,
-                    id,
-                    ctx.usuarioId(),
-                    proposito,
-                    tipo,
-                    ahora,
-                    vence,
-                    atadura.orElse(null),
-                    ligadura.map(LigaduraDeRetiro::huella).orElse(null));
-            return null;
-        });
+        // La politica de fila de desafio_step_up solo admite al sistema: la persona no lee ni escribe sus desafios. Lo
+        // escribe
+        // el proceso, solo lo que dura la sentencia y siempre a nombre de quien esta en la sesion (como los codigos).
+        datos.conContexto(
+                ctx,
+                dsl -> Datos.comoSistema(dsl, () -> {
+                    desafios.abrir(
+                            dsl,
+                            id,
+                            ctx.usuarioId(),
+                            proposito,
+                            tipo,
+                            ahora,
+                            vence,
+                            atadura.orElse(null),
+                            ligadura.map(LigaduraDeRetiro::huella).orElse(null));
+                    return null;
+                }));
         return new Desafio(id, vence, tipo);
+    }
+
+    /**
+     * D39 (solo TEST, interruptor encendido): el operador que no enrolo TOTP firma con el codigo de su correo
+     * verificado. Apagado, o sin correo verificado, no hay factor y rige el 4.6 de siempre.
+     */
+    private Optional<String> factorDeCorreoDelOperador(ContextoSesion ctx) {
+        if (!correoDeOperador.encendido()) {
+            return Optional.empty();
+        }
+        return datos.conContexto(
+                ctx,
+                dsl -> usuarios.perfilDe(dsl, ctx.usuarioId()).esOperador()
+                                && correos.correoVerificadoDe(dsl, ctx.usuarioId())
+                                        .isPresent()
+                        ? Optional.of("CORREO")
+                        : Optional.<String>empty());
     }
 
     /**
@@ -177,7 +235,10 @@ public class CU04StepUp {
         // Un solo uso, acierte o no: reintentar sobre el mismo desafio es lo que la fuerza bruta necesita. REV-13 B3:
         // solo lo consume SU DUENO; otro usuario que conozca el id no lo quema. El UPDATE condicional de la base decide
         // (de dos presentaciones simultaneas, entre replicas tambien, gana una).
-        Abierto a = datos.conContexto(ctx, dsl -> desafios.consumir(dsl, desafioId, ctx.usuarioId(), reloj.ahora()))
+        Abierto a = datos.conContexto(
+                        ctx,
+                        dsl -> Datos.comoSistema(
+                                dsl, () -> desafios.consumir(dsl, desafioId, ctx.usuarioId(), reloj.ahora())))
                 .orElseThrow(
                         () -> new ErrorDeNegocio(CodigoError.de(4, 8), "Ese desafio ya se uso, vencio o no es tuyo."));
         if (!desafio.validar(ctx.usuarioId(), a.tipoDeFactor(), valor)) {
@@ -197,43 +258,11 @@ public class CU04StepUp {
             // REV-13 B4: la emision de una evidencia de OPERADOR deja rastro, en la MISMA transaccion (outbox, regla
             // 98.3.3). auditoria ya escucha aportaya.identidad.usuario_interno_* y lo escribe en bitacora_evento.
             datos.conContexto(ctx, dsl -> {
-                outbox.emitir(dsl, rastroDeEmision(ctx, desafioId, jti, a, emitida.expiraEn()));
+                outbox.emitir(dsl, RastroDeStepUp.emision(ctx, desafioId, jti, a, emitida.expiraEn(), reloj.ahora()));
                 return null;
             });
         }
         return new Evidencia(emitida.token(), emitida.expiraEn(), jti);
-    }
-
-    /** El hecho que audita la emision: solo identificadores. Nunca el JWT, el monto ni la moneda (regla 90.2.1). */
-    static final String EVENTO_EMITIDO = "identidad.usuario_interno_step_up_emitido";
-
-    private EventoDominio rastroDeEmision(ContextoSesion ctx, UUID desafioId, UUID jti, Abierto a, Instant expiraEn) {
-        Map<String, Object> carga = new LinkedHashMap<>();
-        carga.put("version", "1");
-        carga.put("accion", "STEP_UP_EMITIDO");
-        carga.put("actorId", ctx.usuarioId().toString());
-        carga.put("actorRol", ctx.rol());
-        carga.put("origen", "PANEL_ADMIN");
-        carga.put("afectadoId", ctx.usuarioId().toString());
-        carga.put("motivo", "");
-        carga.put("ocurridoEn", reloj.ahora().atOffset(ZoneOffset.UTC).toString());
-        carga.put("desafioId", desafioId.toString());
-        carga.put("jti", jti.toString());
-        carga.put("contrato", a.atadura() == null ? "v1" : "v2");
-        carga.put("expiraEn", expiraEn.toString());
-        if (a.atadura() != null) {
-            carga.put("acto", a.atadura().acto());
-            carga.put("audiencia", a.atadura().audiencia());
-            if (a.atadura().recurso() != null) {
-                carga.put("recursoId", a.atadura().recurso().toString());
-            }
-        }
-        return new EventoDominio(
-                EVENTO_EMITIDO,
-                "usuario",
-                ctx.usuarioId(),
-                carga,
-                UUID.fromString(ctx.traza().id()));
     }
 
     private static String amr(String tipoDeFactor) {

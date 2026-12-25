@@ -11,7 +11,8 @@ import { rolLegible } from './dominio/cerrar-sesion'
  * primera opción; flechas, Inicio y Fin recorren; Escape cierra y devuelve el foco al disparador; el clic afuera cierra.
  *
  * «Mi perfil» salió (2026-10-26): llevaba a `/configuracion`, que no es un perfil y rebota al tablero a quien no tiene
- * esa sección. No hay pantalla de perfil con ruta; cuando exista, vuelve acá. Ayuda vino del menú lateral (A1).
+ * esa sección. L2 (2026-12-12): it is back, pointing at the real profile screen `/perfil/autenticador`. Ayuda vino del
+ * menú lateral (A1).
  */
 @Component({
   selector: 'ap-menu-de-usuario',
@@ -27,6 +28,7 @@ import { rolLegible } from './dominio/cerrar-sesion'
     @if (abierto()) {
       <ul [id]="id" role="menu" aria-label="Cuenta">
         <li role="none" class="quien"><ap-icono nombre="persona" tamano="s4" />{{ rol() }}</li>
+        <li role="none"><a role="menuitem" routerLink="/perfil/autenticador" (click)="abierto.set(false)"><ap-icono nombre="persona" tamano="s4" />Mi perfil</a></li>
         <li role="none"><a role="menuitem" routerLink="/ayuda" data-tutorial-id="menu-ayuda" (click)="abierto.set(false)"><ap-icono nombre="libro" tamano="s4" />Centro de ayuda</a></li>
         <li role="none"><a role="menuitem" routerLink="/acceso/cambiar-clave" (click)="abierto.set(false)"><ap-icono nombre="llave" tamano="s4" />Cambiar mi clave</a></li>
         <li role="none"><button role="menuitem" type="button" [disabled]="saliendo()" (click)="salir.emit()"><ap-icono-de-seccion nombre="salir" />{{ saliendo() ? 'Saliendo…' : 'Salir' }}</button></li>
