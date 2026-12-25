@@ -26,6 +26,8 @@ Y **nadie cierra días** (cierre diario) en TEST hasta que esté desplegado el p
 
 **Nadie suspende cuentas ni carga medidas sobre personas en TEST** (condición 70), salvo la persona de prueba que use T2. El rol `FRAUD_ANALYST` no se le asigna a nadie más que a ella. Ninguna suspensión ocurre sola (E17, leído en el código).
 
+**Los pedidos sobre datos personales** (acceso, corrección, borrado) no se atienden en TEST desde el sistema: esa función se estrena en producción (E18).
+
 **No encender las inversiones con el aliado (`INVERSIONES_ALIADO_MODO`) ni los retiros de negocios (`SOCIOS_RETIROS_HABILITADOS`)** en TEST. Se comprueba en el paso 1-D, y otra vez en el paso 7.
 
 ## Antes de empezar
