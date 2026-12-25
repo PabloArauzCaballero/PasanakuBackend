@@ -21,7 +21,10 @@ export function hojas(p: Pantalla): readonly Pantalla[] {
 export function pantallasVisibles(e: Entrada, c: Credenciales): Pantalla[] {
   return (e.pantallas ?? []).flatMap((p) => {
     if (!p.grupo) return cumple(p.requiere, c) ? [p] : []
-    const grupo = p.grupo.filter((h) => cumple(h.requiere, c))
+    const existen = p.grupo.filter((h) => !h.simulador || c.haySimulador?.())
+    const grupo = existen.filter((h) => cumple(h.requiere, c))
+    // Un grupo con una sola pantalla que exista en este ambiente no es un grupo: es esa pantalla.
+    if (existen.length === 1) return grupo
     return grupo.length ? [{ ...p, ruta: grupo[0]!.ruta, grupo }] : []
   })
 }

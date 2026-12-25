@@ -12,6 +12,7 @@ import { ExplicadorDeVista } from '../nucleo/explicador-de-vista'
 import { VigilanteDeInactividad } from '../nucleo/inactividad'
 import { migasDe } from '../nucleo/navegacion'
 import { Sesion } from '../nucleo/sesion'
+import { SimuladorDePagos } from '../rutas/operacion/pagos-simulados/dominio/simulador-de-pagos'
 import { BuscadorGlobal } from './buscador-global'
 import { CampanaDeNotificaciones } from './campana-de-notificaciones'
 import { crearCerrarSesion } from './dominio/cerrar-sesion'
@@ -111,6 +112,7 @@ export class ShellFinanciero {
   constructor() {
     // ADR-038 §1 (P-8): quince minutos sin actividad cierran la sesión, en el servidor y en todos los servicios.
     this.inactividad.iniciar()
+    inject(SimuladorDePagos).vigilar()
     const alVolver = (): void => this.inactividad.revisar()
     document.addEventListener('visibilitychange', alVolver)
     inject(DestroyRef).onDestroy(() => {

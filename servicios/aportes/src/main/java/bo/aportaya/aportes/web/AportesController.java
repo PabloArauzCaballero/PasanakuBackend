@@ -53,6 +53,10 @@ public class AportesController extends RutasDelPagoAutomatico {
                     bo.aportaya.aportes.aplicacion.ConsultarExcepcionesDelGrupo>
             excepcionesDelGrupo;
 
+    /** Solo se registra en local/test con la pasarela simulada: que exista ES la respuesta. */
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.beans.factory.ObjectProvider<PasarelaSimuladaController> simulador;
+
     public AportesController(
             CU21CobrarAporte cu21,
             ConsultarEstadoDelParticipante estados,
@@ -278,5 +282,12 @@ public class AportesController extends RutasDelPagoAutomatico {
                 })
                 .toList());
         return ResponseEntity.ok(respuesta);
+    }
+
+    @Override
+    @Permiso("RECARGA_VER")
+    public ResponseEntity<bo.aportaya.aportes.web.generado.modelo.SimuladorDePagos> verSimuladorDePagos() {
+        return ResponseEntity.ok(
+                new bo.aportaya.aportes.web.generado.modelo.SimuladorDePagos(simulador.getIfAvailable() != null));
     }
 }

@@ -1,8 +1,8 @@
-/** EJEC-18 · textos de «Cargar pagos simulados» (solo entornos de prueba). */
+/** EJEC-18 · textos de «Pagos simulados» (solo entornos de prueba). */
 export const textosPagosSimulados = {
-  titulo: 'Cargar pagos simulados',
+  titulo: 'Pagos simulados',
   proposito:
-    'Solo en el entorno de prueba: simular que la pasarela avisa los pagos de un periodo. Cada aviso va firmado por el mismo camino que la pasarela real y repetirlo no acredita dos veces.',
+    'Solo en el entorno de prueba: contestar como lo haría el proveedor de pagos. Cada respuesta sigue el mismo camino que una real y repetirla no mueve el saldo dos veces.',
   rotulo: 'Entorno de prueba: pagos simulados. Nada de esto mueve dinero real.',
   soloAdministracion: 'Simular pagos es de quien administra la plataforma.',
   noDisponible: 'Este entorno no tiene pasarela simulada: acá los pagos los avisa la pasarela real.',
@@ -25,9 +25,41 @@ export const textosPagosSimulados = {
   resultadoTitulo: 'Resultado del último envío',
   fallo: 'No pudimos simular los avisos. Lo que ya se confirmó quedó confirmado; podés reintentar sin duplicar.',
   rechazos: {
+    'AP-CU10-05': 'Esta recarga ya no se puede simular: venció o no tiene un QR de prueba. Pedí una nueva desde la app.',
+    'AP-CU11-19': 'Este retiro ya terminó con otro resultado. Actualizamos la lista.',
     'AP-CU100-12': 'El aviso no pasó la verificación de firma: revisá que el proveedor de prueba esté activo con su webhook.',
     'AP-CU100-13': 'La selección no concuerda. Elegí pagos o simulá todos los pendientes.',
   } as Readonly<Record<string, string>>,
+  queSimular: 'Qué simular',
+  partes: { cuotas: 'Cuotas', recargas: 'Recargas', retiros: 'Retiros' } as Readonly<Record<string, string>>,
+  columnasDeOrden: { orden: 'Orden', monto: 'Monto', pedida: 'Pedida' },
+  ordenes: {
+    recargas: {
+      titulo: 'Recargas esperando el pago',
+      uno: 'recarga',
+      ayudaBusqueda: 'Orden, monto o fecha',
+      vacio: 'No hay recargas esperando el pago.',
+      explicacionVacio: 'Aparecen cuando alguien pide una recarga en la app y todavía no la pagó. Las vencidas no se pueden simular: pedí una nueva.',
+      denegado: 'No tenés acceso a las recargas de prueba.',
+      acciones: [{ final: 'ACREDITADA', texto: 'Acreditar' }],
+    },
+    retiros: {
+      titulo: 'Retiros esperando respuesta',
+      uno: 'retiro',
+      ayudaBusqueda: 'Orden, monto o fecha',
+      vacio: 'No hay retiros esperando respuesta.',
+      explicacionVacio: 'Aparecen cuando alguien pide un retiro en la app y el banco de prueba todavía no contestó.',
+      denegado: 'No tenés acceso a los retiros de prueba.',
+      acciones: [{ final: 'PAGADA', texto: 'Dar por pagado' }, { final: 'RECHAZADA', texto: 'Rechazar' }],
+    },
+  } as const,
+  finales: {
+    ACREDITADA: (orden: string, monto: string) => `La recarga ${orden} quedó acreditada: ${monto} ya está en el saldo de la persona.`,
+    PAGADA: (orden: string, monto: string) => `El retiro ${orden} de ${monto} quedó pagado.`,
+    RECHAZADA: (orden: string, monto: string) => `El retiro ${orden} quedó rechazado: ${monto} volvió al saldo de la persona.`,
+  },
+  ordenInexistente: 'Esa orden ya no está para simular. Actualizamos la lista.',
+  falloDeOrden: 'No pudimos simular la respuesta. Actualizamos la lista: si la orden sigue ahí, podés reintentar sin duplicar.',
   /** R18-01 · la ruta pegada donde el simulador no existe (producción): neutra, sin rótulo de prueba. */
   noEncontrada: {
     titulo: 'No encontramos esta página',
