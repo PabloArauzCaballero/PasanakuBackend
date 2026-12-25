@@ -39,6 +39,8 @@ No verificado: el texto completo de EMVCo y del conjunto de códigos externos de
   - **A4** CERRADA (usuario, 2026-12-25, por la orquestadora): el pago por QR pide SIEMPRE segundo factor, cobre una persona o un negocio (H4.S1.M5). Siguen abiertas, sin tocar: la transferencia entre personas sin QR y la compra en la tienda → usuario.
   - **A7** La evidencia del pago por QR usa el propósito `RETIRO` de identidad (el único que se liga a cuenta, destino, monto y clave para una persona). `AtaduraDeEvidencia` es solo para operadores, y un propósito propio (`PAGO_QR`) toca además `CU04StepUp`, `LigaduraDeRetiro` y un CHECK de la base de identidad, fuera de lo autorizado → orquestadora.
   - **A5** El costo del retiro va entero a ingresos (hoy es gratuito); si algún día lleva impuesto hay que separar la línea → Contabilidad.
+  - **A8** La cuota pagada con saldo desde `aportes` no pide segundo factor: la orquestadora se lo pregunta al usuario. No se toca.
+  - **A9** El débito y el rescate de inversiones no escriben asiento (C-5, lo confirmó E11 leyendo `CU13EjecutarConDestino` y `CU12AcreditarRescate`): fuera de alcance → Contabilidad.
   - **A6** Emiten QR del negocio ADMIN y VENTAS; ATENCIÓN no → usuario.
 
 ## H1 — Contrato publicado para E2
@@ -62,16 +64,16 @@ No verificado: el texto completo de EMVCo y del conjunto de códigos externos de
 |---|---|---|---|---|
 | H2.S1.M1 | `entregas` informa `moneda` en «mi cuenta» | El campo viaja | `:servicios:entregas:webTest --tests '*CuentaDeCobro*'` PASS | HECHO (`evidencia/regresion-1.txt`) |
 | H2.S1.M2 | `nucleo` pregunta a `entregas` y espeja el destino | Correcto / límite / inválido del contrato (regla 65) | `integrationTest --tests '*CU11RetiroRechazado*'` PASS | HECHO (`evidencia/regresion-1.txt`) |
-| H2.S1.M4 | `entregas` responde «mi cuenta» con su rol real `svc_entregas` | La propia sí, la ajena no | `:servicios:entregas:integrationTest --tests '*MiCuentaConRolReal*'` PASS | TODO |
-| H2.S1.M3 | En `local`/`test` valida el step-up real salvo `doble-local=true`; el doble no puede existir en producción | Bean correcto por perfil | `--tests '*ArranqueSegundoFactor*' --tests '*ArranqueProduccion*'` PASS | A MEDIAS: escrito y probado; falta guardar la salida de la corrida completa en `evidencia/` |
+| H2.S1.M3 | En `local`/`test` valida el step-up real salvo `doble-local=true`; el doble no puede existir en producción | Bean correcto por perfil | `--tests '*ArranqueSimulaciones*' --tests '*ArranqueProduccion*'` PASS | HECHO (`evidencia/regresion-2.txt`) |
+| H2.S1.M4 | `entregas` responde «mi cuenta» con su rol real `svc_entregas` | La propia sí, la ajena no | `:servicios:entregas:integrationTest --tests '*CU18MiCuentaConRolReal*'` PASS | HECHO (`evidencia/regresion-2.txt`) |
 
 ### H2.S2 — Despacho y resolución
 **CA:** Ninguna orden queda retenida sin quien la mueva. **DoD:** tests dirigidos. **Estado:** TODO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H2.S2.M1 | Trabajo que despacha AUTORIZADA y resuelve EN_PROCESO | Repetirlo no paga dos veces | `--tests '*CU11Despacho*'` PASS | A MEDIAS: escrito y probado; falta guardar la salida de la corrida completa en `evidencia/` |
-| H2.S2.M2 | Sin proveedor habilitado se rechaza antes de retener | AP-CU11-15 y saldo intacto | idem | A MEDIAS: escrito y probado; falta guardar la salida de la corrida completa en `evidencia/` |
-| H2.S2.M3 | El encaje no frena el cierre de una orden EN_PROCESO (D8) | Orden pagada se cierra con encaje roto | idem | A MEDIAS: escrito y probado; falta guardar la salida de la corrida completa en `evidencia/` |
+| H2.S2.M1 | Trabajo que despacha AUTORIZADA y resuelve EN_PROCESO | Repetirlo no paga dos veces | `--tests '*CU11Despacho*'` PASS | HECHO (`evidencia/regresion-2.txt`) |
+| H2.S2.M2 | Sin proveedor habilitado se rechaza antes de retener | AP-CU11-15 y saldo intacto | idem | HECHO (`evidencia/regresion-2.txt`) |
+| H2.S2.M3 | El encaje no frena el cierre de una orden EN_PROCESO (D8) | Orden pagada se cierra con encaje roto | idem | HECHO (`evidencia/regresion-2.txt`) |
 | H2.S2.M4 | La persona lista y ve sus retiros | Ajeno → 404 | `webTest --tests '*MisRetiros*'` PASS | HECHO (`evidencia/regresion-1.txt`) |
 
 ### H2.S3 — Asiento y reversa
@@ -90,7 +92,7 @@ No verificado: el texto completo de EMVCo y del conjunto de códigos externos de
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H3.S1.M1 | Doble `RETIRO_DESEMBOLSO_MODO=prueba` y ruta `/pagos-de-prueba/retiros/{id}/desembolso` | PAGADO, RECHAZADO; ajeno 404 | `--tests '*CU11RetiroDePuntaAPunta*'` y `webTest --tests '*PagosDePrueba*'` PASS | HECHO (`evidencia/regresion-1.txt`) |
-| H3.S1.M2 | Guardia: fuera de `local`/`test` el flag impide arrancar | Contexto no levanta | `--tests '*ArranqueSimulaciones*'` PASS | A MEDIAS: escrito y probado; falta guardar la salida de la corrida completa en `evidencia/` |
+| H3.S1.M2 | Guardia: fuera de `local`/`test` el flag impide arrancar | Contexto no levanta | `--tests '*ArranqueSimulaciones*'` PASS | HECHO (`evidencia/regresion-2.txt`) |
 
 ## H4 — Pago inmediato a un negocio por QR
 **CA:** Dado el QR de un negocio ACTIVO, cuando una persona paga, entonces el negocio tiene el saldo al instante, una sola vez y con asiento.
@@ -103,8 +105,21 @@ No verificado: el texto completo de EMVCo y del conjunto de códigos externos de
 | H4.S1.M1 | Arreglar D7: QR entre personas con el rol real | Emitir, leer y pagar PASS como `svc_nucleo_financiero` | `--tests '*CU12PagoPorQrRechazado*'` PASS | HECHO (`evidencia/regresion-1.txt`) |
 | H4.S1.M2 | El negocio emite su QR | ADMIN/VENTAS sí, ATENCIÓN 403, ajeno 404 | `--tests '*CU12PagoPorQrRechazado*'` y `webTest --tests '*QrDeSocio*'` PASS | HECHO (`evidencia/regresion-1.txt`) |
 | H4.S1.M3 | Leer y pagar un QR de negocio | Suspendido o sin respuesta → no se paga; doble pago → uno solo | `--tests '*CU12Pago*'` PASS | HECHO (`evidencia/regresion-1.txt`) |
-| H4.S1.M5 | `pagarQr` exige evidencia ligada (persona, billetera, QR y destinatario, importe, moneda, clave), de un solo uso; contrato 3.0.0 | Sin ella AP-CU12-15; vencida, usada o de otra cosa AP-CU12-16; el reintento idéntico no la pide | `integrationTest --tests '*CU12PagoPorQr*' --tests '*CU12SegundoFactor*'` PASS | EN CURSO: contrato escrito, falta el servidor |
 | H4.S1.M4 | QR de prueba de un negocio configurado | 404 sin flag | `--tests '*CU12PagoANegocioPorQr*'` PASS | HECHO (`evidencia/regresion-1.txt`) |
+| H4.S1.M5 | `pagarQr` exige evidencia ligada (persona, billetera, QR y destinatario, importe, moneda, clave), de un solo uso; contrato 3.0.0 | Sin ella AP-CU12-15; vencida, usada o de otra cosa AP-CU12-16; el reintento idéntico no la pide | `integrationTest --tests '*CU12PagoPorQr*' --tests '*CU12SegundoFactor*'` PASS | HECHO (`evidencia/regresion-2.txt`) |
+
+### H4.S2 — Confirmación propia para cada acto (PR 2)
+**CA:** Dada una persona, cuando transfiere o compra sin su segundo factor, entonces no se mueve ni se aparta saldo; y la confirmación de un acto no sirve para otro.
+**DoD:** matriz de cruce entre los cuatro propósitos con el rol real. **Estado:** EN CURSO
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H4.S2.M1 | identidad firma `PAGO_QR`, `TRANSFERENCIA` y `COMPRA` (2.7.0) | Cada uno con su huella del pacto; sin ligadura AP-CU04-12 | `:servicios:identidad:integrationTest --tests '*CU04StepUp*'` PASS | EN CURSO |
+| H4.S2.M2 | `transferirSaldo` exige la evidencia, también hacia un grupo | Sin ella AP-CU12-15; de otro acto AP-CU12-16; reintento igual | `integrationTest --tests '*CU12TransferenciaConfirmada*'` PASS | EN CURSO |
+| H4.S2.M3 | `retenerSaldo` de una compra exige la evidencia que transporta publicidad | AP-CU13-12 / AP-CU13-13 | `integrationTest --tests '*CU13CompraConfirmada*'` PASS | EN CURSO |
+| H4.S2.M4 | Cruce de los cuatro actos | Solo pasa la evidencia propia | `integrationTest --tests '*CU12ConfirmacionCruzada*'` PASS | EN CURSO |
+| H4.S2.M5 | Interruptores de convivencia: encendidos por omisión, apagados solo en TEST desplegado, con aviso al arrancar y métrica; en producción impiden arrancar | Contexto no levanta en producción | `integrationTest --tests '*ArranqueSimulaciones*'` PASS | EN CURSO |
+| H4.S2.M6 | Volver a encender los dos interruptores en TEST | Los dos en `true` en el compose desplegado | `python3 scripts/generar_compose.py --coolify` sin diff | TODO: lo destraba que E2 y E3 estén en `dev`; F1 avisa |
+| H4.S2.M7 | El correo del código dice qué se autoriza | Un texto por operación, sin cuenta ni importe | `:servicios:identidad:test --tests '*PlantillaCorreo*'` PASS | TODO: PR aparte, después de que E7 se fusione |
 
 ## H5 — Libro de asientos para operadores
 **CA:** Un operador con permiso filtra por operación, fecha y cuenta, pagina sin repetir y su lectura queda registrada.
@@ -114,7 +129,7 @@ No verificado: el texto completo de EMVCo y del conjunto de códigos externos de
 **CA:** solo lectura, paginada. **DoD:** tests dirigidos. **Estado:** TODO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H5.S1.M1 | `GET /contabilidad/asientos` y `/{id}` con rastro de lectura | Páginas disjuntas; sin permiso 403 | `--tests '*LibroDeAsientos*'` PASS | A MEDIAS: escrito y probado; falta guardar la salida de la corrida completa en `evidencia/` |
+| H5.S1.M1 | `GET /contabilidad/asientos` y `/{id}` con rastro de lectura | Páginas disjuntas; sin permiso 403 | `--tests '*LibroDeAsientos*'` PASS | HECHO (`evidencia/regresion-2.txt`) |
 
 ## H6 — Regresión y entrega
 **CA:** nada de lo existente se rompe. **DoD:** gates. **Estado:** TODO
@@ -123,9 +138,9 @@ No verificado: el texto completo de EMVCo y del conjunto de códigos externos de
 **CA:** verde. **DoD:** salidas pegadas. **Estado:** TODO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H6.S1.M1 | Regresión de `nucleo-financiero` y `entregas` | 0 fallos | `check`, `test`, `webTest`, `integrationTest` | A MEDIAS: escrito y probado; falta guardar la salida de la corrida completa en `evidencia/` |
-| H6.S1.M2 | Generados al día (gateway, compose, postman, catálogos, flujos) | sin deriva | scripts `--verificar` | A MEDIAS: escrito y probado; falta guardar la salida de la corrida completa en `evidencia/` |
-| H6.S1.M3 | REPORTE, PR a `dev` y aviso | PR abierto | URL del PR | TODO |
+| H6.S1.M1 | Regresión de `nucleo-financiero` y `entregas` | 0 fallos | `check`, `test`, `webTest`, `integrationTest` | HECHO (`evidencia/regresion-2.txt`) |
+| H6.S1.M2 | Generados al día (gateway, compose, postman, catálogos, flujos) | sin deriva | scripts `--verificar` | A MEDIAS: gateway, compose, postman, catálogos, simulado y flujos al día; faltan los clientes Dart |
+| H6.S1.M3 | REPORTE, PR a `dev` y aviso | PR abierto | URL del PR | EN CURSO: PR 1 abierto; falta el PR 2 |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
