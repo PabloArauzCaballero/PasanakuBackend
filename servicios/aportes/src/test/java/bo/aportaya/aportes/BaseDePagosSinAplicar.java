@@ -94,7 +94,15 @@ abstract class BaseDePagosSinAplicar extends BaseDeAportes {
     }
 
     protected Resultado aviso(String evento, String referencia, String monto, Instant cuando) {
-        String cuerpo = cuerpo(evento, referencia, monto);
+        return firmado(cuerpo(evento, referencia, monto), cuando);
+    }
+
+    /** El mismo aviso, con su firma y su importe, pero de otro tipo: un rechazo, un vencimiento. */
+    protected Resultado avisoDeTipo(String tipo, String evento, String referencia, String monto) {
+        return firmado(cuerpo(evento, referencia, monto).replace("pago.acreditado", tipo), T0);
+    }
+
+    private Resultado firmado(String cuerpo, Instant cuando) {
         String ts = String.valueOf(cuando.getEpochSecond());
         return recibir(cuerpo, VerificadorDeFirmaWebhook.firmar(ts, cuerpo, SECRETO_DE_PRUEBA), cuando);
     }

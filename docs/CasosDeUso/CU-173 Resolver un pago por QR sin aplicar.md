@@ -20,6 +20,7 @@ normas: [Ley 393 (libros y conservación), Ley 453 (derechos del consumidor)]
 ## Precondiciones
 
 1. La firma y la ventana del aviso son válidas. Sin eso no se escribe nada.
+2. El aviso confirma un pago. Uno de rechazo o de vencimiento se guarda como `DESCARTADO` y no mueve dinero.
 
 ## Flujo principal
 

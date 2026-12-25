@@ -514,7 +514,8 @@ paths:
           description: >-
             Evento recibido: PROCESADO (primera vez, pago conciliado), DUPLICADO
             (mismo resultado que la primera entrega), SIN_APLICAR (4.2.0: la plata entro y quedo registrada, pero no
-            corresponde a ninguna cuota que la admita; la resuelve Tesoreria) o DESCARTADO (firma valida y cuerpo ilegible)
+            corresponde a ninguna cuota que la admita; la resuelve Tesoreria) o DESCARTADO (firma valida, pero el cuerpo es
+            ilegible o el aviso no confirma un pago: un rechazo o un vencimiento no mueven dinero)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaWebhook' }

@@ -57,6 +57,27 @@ class CU173PagoSinAplicarTest extends BaseDePagosSinAplicar {
     }
 
     @Test
+    @DisplayName("rechaza un aviso firmado que no confirma el pago: queda guardado, no acredita ni registra dinero")
+    void loQueNoConfirmaNoEsDinero() {
+        var c = cuota("250.00");
+        qr(c, "ref-r", "250.00");
+
+        for (String tipo : java.util.List.of("pago.rechazado", "pago.vencido", "PAGO.ACREDITADO", "")) {
+            assertThat(avisoDeTipo(tipo, "e-r-" + tipo, "ref-r", "250.00").estado())
+                    .isEqualTo(Estado.DESCARTADO);
+            assertThat(avisoDeTipo(tipo, "e-n-" + tipo, "ref-nadie", "250.00").estado())
+                    .isEqualTo(Estado.DESCARTADO);
+        }
+        assertThat(pagado(c)).isZero();
+        assertThat(motivos()).isEmpty();
+        assertThat(eventos("aportes.pago_por_aplicar_registrado")).isZero();
+
+        // Y no estorba al bueno: la confirmacion que llega despues si acredita.
+        assertThat(aviso("e-r-ok", "ref-r", "250.00", T0).estado()).isEqualTo(Estado.PROCESADO);
+        assertThat(pagado(c)).isEqualByComparingTo("250.00");
+    }
+
+    @Test
     @DisplayName(
             "Dado un aviso con otro importe, sin importe legible, o de una orden que no existe · Cuando llega con firma válida · Entonces queda registrado con su motivo y la cuota no cambia")
     void loQueNoCoincide() {
