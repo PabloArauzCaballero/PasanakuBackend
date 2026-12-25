@@ -50,11 +50,15 @@ abstract final class TextosDeTramites {
   static const bajaReintentar = 'Probar de nuevo';
   static const bajaVolver = 'Volver al perfil';
 
-  static const dispositivosTitulo = '¿Este teléfono es solo tuyo?';
+  static const dispositivosTitulo = '¿No fuiste vos?';
   static const dispositivosExplicacion =
-      'Marcá la casilla solo si nadie más lo usa. Si es un teléfono compartido, '
-      'dejala sin marcar.';
-  static const dispositivosSeguir = 'Ir al inicio';
+      'Si no reconocés un ingreso o un dispositivo, cambiá tu contraseña ahora: '
+      'eso cierra la sesión en todos los demás dispositivos. Si fuiste vos, no '
+      'tenés que hacer nada.';
+  static const dispositivosSinLista =
+      'La lista de tus dispositivos todavía no se puede ver desde la app.';
+  static const dispositivosCambiar = 'Cambiar mi contraseña';
+  static const dispositivosSeguir = 'Fui yo, ir al inicio';
 
   static const pepTitulo = 'Una pregunta de cumplimiento';
   static const pepExplicacion =
