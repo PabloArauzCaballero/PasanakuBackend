@@ -55,8 +55,7 @@ void main() {
   test(
     'todas las rutas inventariadas tienen acceso predeterminado explícito',
     () {
-      expect(rutas, hasLength(44));
-      expect(rutas, hasLength(43));
+      expect(rutas, hasLength(46));
       for (final ruta in privadas) {
         expect(accesoDe(ruta), AccesoDeRuta.privada, reason: ruta);
       }

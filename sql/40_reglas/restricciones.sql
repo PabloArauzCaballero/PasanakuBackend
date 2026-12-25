@@ -5051,7 +5051,7 @@ CREATE CONSTRAINT TRIGGER tg_beneficiario_final_socio_suma
   AFTER INSERT OR UPDATE ON publicidad.beneficiario_final_socio DEFERRABLE INITIALLY DEFERRED
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_beneficiarios_suman_cien();
 
--- R-PUB-17 · sucursales (E3, CU-161): WGS 84 dentro de rango (RFC 7946 §4), horario en lista y nombre unico por negocio.
+-- R-PUB-17 · sucursales (E3, CU-168): WGS 84 dentro de rango (RFC 7946 §4), horario en lista y nombre unico por negocio.
 ALTER TABLE publicidad.sucursal_socio DROP CONSTRAINT IF EXISTS ck_sucursal_socio_ubicacion;
 ALTER TABLE publicidad.sucursal_socio DROP CONSTRAINT IF EXISTS ck_sucursal_socio_horario;
 ALTER TABLE publicidad.sucursal_socio

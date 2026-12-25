@@ -143,8 +143,10 @@ ALTER TABLE publicidad.representante_socio_comercial ADD COLUMN IF NOT EXISTS ro
 ALTER TABLE publicidad.representante_socio_comercial DROP CONSTRAINT IF EXISTS ck_representante_socio_comercial_rol;
 ALTER TABLE publicidad.representante_socio_comercial ADD CONSTRAINT ck_representante_socio_comercial_rol CHECK (rol IN ('ADMIN', 'ATENCION', 'A_MEDIDA', 'VENTAS'));
 COMMENT ON COLUMN publicidad.representante_socio_comercial.rol IS 'CK, NULL';
-ALTER TABLE publicidad.representante_socio_comercial ADD COLUMN IF NOT EXISTS version INTEGER;
-COMMENT ON COLUMN publicidad.representante_socio_comercial.version IS 'NULL';
+ALTER TABLE publicidad.representante_socio_comercial ADD COLUMN IF NOT EXISTS version BIGINT;
+COMMENT ON COLUMN publicidad.representante_socio_comercial.version IS 'sube con cada cambio de rol o de acceso (R-PUB-22). Vacía en las filas anteriores a esa regla: vale 0.';
+ALTER TABLE publicidad.representante_socio_comercial ADD COLUMN IF NOT EXISTS version_difundida BIGINT;
+COMMENT ON COLUMN publicidad.representante_socio_comercial.version_difundida IS 'la última versión que se avisó a los demás servicios con publicidad.miembro_de_socio_actualizado. El chat arma con ese aviso quién atiende a cada negocio ([[ADR-070 Servicio conversaciones]]).';
 ALTER TABLE publicidad.socio_comercial ADD COLUMN IF NOT EXISTS descripcion VARCHAR(600);
 COMMENT ON COLUMN publicidad.socio_comercial.descripcion IS 'el texto corto con el que el socio se presenta a los compradores. Opcional, público, sin datos de contacto (el filtro de la Ola 2 lo revisa al editarse).';
 ALTER TABLE publicidad.socio_comercial ADD COLUMN IF NOT EXISTS domicilio_legal VARCHAR(250);

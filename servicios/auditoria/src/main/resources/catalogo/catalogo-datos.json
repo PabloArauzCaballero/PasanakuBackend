@@ -200,7 +200,7 @@
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
    "tablas": 42,
    "tablasDeNegocio": 38,
-   "columnas": 379,
+   "columnas": 380,
    "relaciones": 79,
    "appendOnly": 5,
    "conDatosPersonales": 3,
@@ -88858,12 +88858,22 @@
     },
     {
      "nombre": "version",
-     "tipo": "INTEGER",
+     "tipo": "BIGINT",
      "nulable": true,
      "pk": false,
-     "negocio": "Número de versión para control de concurrencia optimista y auditoría de modificaciones.",
-     "origenNegocio": "convencion",
-     "sistema": "INTEGER, opcional.",
+     "negocio": "sube con cada cambio de rol o de acceso (R-PUB-22). Vacía en las filas anteriores a esa regla: vale 0.",
+     "origenNegocio": "ficha",
+     "sistema": "BIGINT, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "version_difundida",
+     "tipo": "BIGINT",
+     "nulable": true,
+     "pk": false,
+     "negocio": "la última versión que se avisó a los demás servicios con publicidad.miembro_de_socio_actualizado. El chat arma con ese aviso quién atiende a cada negocio ([[ADR-070 Servicio conversaciones]]).",
+     "origenNegocio": "ficha",
+     "sistema": "BIGINT, opcional.",
      "sensibilidad": "NINGUNA"
     }
    ],
@@ -88923,7 +88933,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, socio_comercial. La referencian permiso_usuario_socio, sucursal_usuario_socio. Reglas nombradas: uq_representante_socio_usuario.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, socio_comercial. La referencian permiso_usuario_socio, sucursal_usuario_socio. Reglas nombradas: uq_representante_socio_usuario, ix_representante_socio_sin_difundir.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

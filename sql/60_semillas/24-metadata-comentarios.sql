@@ -4989,7 +4989,8 @@ COMMENT ON COLUMN publicidad.representante_socio_comercial.rol IS '[NEGOCIO] Atr
 COMMENT ON COLUMN publicidad.representante_socio_comercial.alcance_sucursales IS '[NEGOCIO] Atributo que representa alcance sucursales en el modelo de `representante_socio_comercial`. [SISTEMA] varchar(10), opcional.';
 COMMENT ON COLUMN publicidad.representante_socio_comercial.registrado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN publicidad.representante_socio_comercial.creado_en IS '[NEGOCIO] Marca temporal UTC en que el registro fue creado en la base de datos. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
-COMMENT ON COLUMN publicidad.representante_socio_comercial.version IS '[NEGOCIO] Número de versión para control de concurrencia optimista y auditoría de modificaciones. [SISTEMA] integer, opcional.';
+COMMENT ON COLUMN publicidad.representante_socio_comercial.version IS '[NEGOCIO] sube con cada cambio de rol o de acceso (R-PUB-22). Vacía en las filas anteriores a esa regla: vale 0. [SISTEMA] bigint, opcional.';
+COMMENT ON COLUMN publicidad.representante_socio_comercial.version_difundida IS '[NEGOCIO] la última versión que se avisó a los demás servicios con `publicidad.miembro_de_socio_actualizado`. El chat arma con ese aviso quién atiende a cada negocio ([[ADR-070 Servicio conversaciones]]). [SISTEMA] bigint, opcional.';
 COMMENT ON TABLE publicidad.permiso_usuario_socio IS '[NEGOCIO] un permiso dado a un usuario `A_MEDIDA` de un negocio.
 
 **Para qué sirve**: que el negocio decida acción por acción qué puede hacer cada persona suya.. tres roles fijos obligaban a dar de más («que retire plata para que pueda cargar una foto»). Lo que se quita no se borra: queda quién lo dio, quién lo quitó y cuándo.

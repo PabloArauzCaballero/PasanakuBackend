@@ -904,6 +904,7 @@ ALTER TABLE publicidad.publicacion_imagen ALTER COLUMN texto_alternativo DROP NO
 ALTER TABLE publicidad.representante_socio_comercial ALTER COLUMN alcance_sucursales DROP NOT NULL;
 ALTER TABLE publicidad.representante_socio_comercial ALTER COLUMN rol DROP NOT NULL;
 ALTER TABLE publicidad.representante_socio_comercial ALTER COLUMN version DROP NOT NULL;
+ALTER TABLE publicidad.representante_socio_comercial ALTER COLUMN version_difundida DROP NOT NULL;
 ALTER TABLE publicidad.resena_compra ALTER COLUMN clave_respuesta DROP NOT NULL;
 ALTER TABLE publicidad.resena_compra ALTER COLUMN respondida_en DROP NOT NULL;
 ALTER TABLE publicidad.resena_compra ALTER COLUMN respondida_por DROP NOT NULL;
