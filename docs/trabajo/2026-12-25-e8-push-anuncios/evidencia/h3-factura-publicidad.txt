@@ -15,4 +15,13 @@ Los cinco puntos de la regla 91.6:
 5. Redondeo: total a medio centavo hacia arriba, una sola vez; reparto por piso y los centavos que sobran, de a uno, a las
    campanas de mayor consumo; a igual consumo, por identificador.
 
-No cubierto: el recorrido por Kafka real entre los dos servicios, y erp caido de verdad.
+Al cierre de esta parte faltaba el recorrido por Kafka real; esta mas abajo.
+
+Recorrido por Kafka real · CU114FacturaPorKafkaTest (erp)
+Outbox y relevo reales de publicidad -> broker real -> proceso real de erp con el rol svc_erp -> PostgreSQL real.
+1a corrida, antes del arreglo: FALLA «Una factura publicada con erp apagado abre su cuenta cuando erp arranca». erp no
+   declaraba auto-offset-reset y usaba `latest`: lo publicado con el consumidor apagado se perdia sin aviso.
+2a corrida, con auto-offset-reset: earliest: 2 de 2. Tambien: la misma factura en otro mensaje deja una sola cuenta, y un
+   mensaje sin moneda no frena a los que siguen.
+erp completo: test 15, barrido 2, web 52, integracion 136, 0 fallas.
+No cubierto: el proceso de publicidad. La carga es el ejemplo del pacto; el lado productor lo verifica CU113CU114RolRealTest.
