@@ -35,9 +35,10 @@ final class DocumentoDeExtracto {
 
     private DocumentoDeExtracto() {}
 
-    static Documento de(Armado armado, CodigoDeComprobacion codigo, byte[] qr, Instant emitidoEn) {
+    static Documento de(String titular, Armado armado, CodigoDeComprobacion codigo, byte[] qr, Instant emitidoEn) {
         Extracto e = armado.extracto();
         var datos = new ArrayList<Dato>();
+        datos.add(new Dato("Titular", titular));
         datos.add(new Dato("Cuenta", armado.cuentaEnmascarada()));
         datos.add(new Dato("Moneda", e.moneda() == Moneda.BOB ? "Bolivianos (BOB)" : "Dólares (USD)"));
         datos.add(new Dato("Período", "del " + DIA.format(e.desde()) + " al " + DIA.format(e.hasta())));

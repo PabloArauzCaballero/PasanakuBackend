@@ -43,6 +43,10 @@ abstract class BaseDeExtracto {
     protected static TransactionTemplate transaccion;
     protected static ArmarExtracto armar;
     protected static CU15DescargarExtracto descarga;
+    /** Doble de identidad: lo que contesta sobre cualquiera. El cliente real lo prueba NombreDelTitularPactoContratoTest. */
+    protected static final String TITULAR = "Ana Sintética Prueba";
+
+    protected static volatile Optional<String> nombreEnIdentidad = Optional.of(TITULAR);
     private static UUID puente;
 
     @BeforeAll
@@ -83,6 +87,7 @@ abstract class BaseDeExtracto {
                 armar,
                 new EmisionDeExtractoRepositorio(),
                 new DibujanteDeQrZxing("https://sitio.example/comprobar-extracto"),
+                usuario -> nombreEnIdentidad,
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema());
     }

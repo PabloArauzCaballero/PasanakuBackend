@@ -60,8 +60,10 @@ ve gente que no conocemos, así que comprobarlo no puede contar nada de ella.
 
 - **Un papel retocado con un código verdadero se ve como auténtico.** La página lo dice y pide el archivo para comparar la
   huella. Quien solo tiene el papel puede confirmar el código y el período, no los importes.
-- El extracto no lleva el nombre del titular: lo tiene `identidad`, y sumarlo es una llamada entre servicios que se decide
-  aparte.
+- El extracto lleva el nombre del titular, y nada más de su identidad. Lo tiene `identidad`: se le pide al emitir, con la
+  cuenta de servicio de núcleo y una ruta que solo devuelve el nombre, y queda en el documento y en su constancia. Si
+  `identidad` no contesta en 2 segundos no se emite y se pide intentar más tarde (`AP-CU15-08`): nada de extractos sin
+  nombre. La página que comprueba el código no lo muestra.
 - Un PDF tiene hasta 100 páginas (ADR-098). Lo que no entra se rechaza y se sugiere pedirlo por mes o en CSV.
 
 ## Cómo se verifica
@@ -70,4 +72,5 @@ ve gente que no conocemos, así que comprobarlo no puede contar nada de ella.
 - `CU15DescargarExtractoTest`: que cierre en el cambio de día, un mes vacío, con plata retenida y con 5000 movimientos.
 - `CU15ComprobarExtractoTest`: quién puede bajarlo, el rastro y la comprobación, con el rol real de la base.
 - `DibujanteDeQrZxingTest`: el QR se vuelve a leer y lleva solo el código.
+- `NombreDelTitularPactoContratoTest`: el pedido a `identidad`, y qué pasa si rechaza, falla, tarda o habla de otra persona.
 - `rechaza por R-CTB-21`: la base no admite una constancia incompleta.

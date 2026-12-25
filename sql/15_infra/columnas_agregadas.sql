@@ -119,6 +119,8 @@ ALTER TABLE nucleo_financiero.estado_cuenta_billetera ADD CONSTRAINT ck_estado_c
 COMMENT ON COLUMN nucleo_financiero.estado_cuenta_billetera.motivo_tercero IS 'CK, NULL';
 ALTER TABLE nucleo_financiero.estado_cuenta_billetera ADD COLUMN IF NOT EXISTS solicitado_por UUID;
 COMMENT ON COLUMN nucleo_financiero.estado_cuenta_billetera.solicitado_por IS 'FK, NULL';
+ALTER TABLE nucleo_financiero.estado_cuenta_billetera ADD COLUMN IF NOT EXISTS titular_nombre VARCHAR(161);
+COMMENT ON COLUMN nucleo_financiero.estado_cuenta_billetera.titular_nombre IS 'NULL';
 ALTER TABLE nucleo_financiero.instrumento_fondeo ADD COLUMN IF NOT EXISTS socio_comercial_id UUID;
 COMMENT ON COLUMN nucleo_financiero.instrumento_fondeo.socio_comercial_id IS 'NULL, IDX, polimorfica';
 ALTER TABLE nucleo_financiero.retencion_saldo ADD COLUMN IF NOT EXISTS ejecucion_pendiente BOOLEAN DEFAULT FALSE NOT NULL;
@@ -151,6 +153,10 @@ ALTER TABLE publicidad.socio_comercial ADD COLUMN IF NOT EXISTS matricula_seprec
 COMMENT ON COLUMN publicidad.socio_comercial.matricula_seprec IS 'UQ, NULL';
 ALTER TABLE publicidad.socio_comercial ADD COLUMN IF NOT EXISTS representante_legal_id UUID;
 COMMENT ON COLUMN publicidad.socio_comercial.representante_legal_id IS 'FK, NULL, M1';
+ALTER TABLE tarifas.cotizacion_comision ADD COLUMN IF NOT EXISTS cotizada_por UUID;
+COMMENT ON COLUMN tarifas.cotizacion_comision.cotizada_por IS 'NULL';
+ALTER TABLE tarifas.cotizacion_comision ADD COLUMN IF NOT EXISTS huella_pedido CHAR(64);
+COMMENT ON COLUMN tarifas.cotizacion_comision.huella_pedido IS 'NULL';
 ALTER TABLE tarifas.devolucion_comision ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN tarifas.devolucion_comision.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE tarifas.devolucion_comision ADD COLUMN IF NOT EXISTS solicitada_por UUID;

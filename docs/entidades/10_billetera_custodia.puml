@@ -288,7 +288,7 @@ package "Entrada y salida de dinero" {
     - id: UUID
     - jti: UUID <<UQ, consumo de un solo uso del JWT de evidencia step-up>>
     - usuarioId: UUID
-    - proposito: String <<RETIRO | CAMBIO_CUENTA | ADMIN>>
+    - proposito: String <<RETIRO | PAGO_QR | TRANSFERENCIA | COMPRA | CAMBIO_CUENTA | ADMIN>>
     - consumidaEn: DateTime
   }
 
@@ -514,6 +514,7 @@ package "Servicio al titular" {
     - huellaCodigo: String
     - solicitadoPor: UUID
     - motivoTercero: MotivoLecturaAjena
+    - titularNombre: String
     - urlArchivo: String
     - hashArchivo: String
     - emitidoEn: DateTime
@@ -1018,6 +1019,7 @@ entity "estado_cuenta_billetera" as extracto {
   formato : VARCHAR(3) <<CK, NULL>>
   huella_codigo : VARCHAR(64) <<UQ, NULL>>
   motivo_tercero : VARCHAR(25) <<CK, NULL>>
+  titular_nombre : VARCHAR(161) <<NULL>>
   saldo_inicial : DECIMAL(16,2)
   total_creditos : DECIMAL(16,2)
   total_debitos : DECIMAL(16,2)

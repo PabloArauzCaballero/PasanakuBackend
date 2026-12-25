@@ -34,7 +34,8 @@ normas: [ASFI Consumidor Financiero]
 3. Se comprueba que inicial + créditos − débitos dé el final, que el libro entero dé el
    saldo que se ve en la app y que nada contradiga al `saldo_diario_billetera` del
    último día, **si existe**. Si algo no coincide, **no se emite** y se avisa.
-4. El archivo sale en PDF o CSV, con la cuenta enmascarada, las recargas de prueba
+4. El nombre del titular se le pide a `identidad` y se imprime; ningún otro dato suyo. El
+   archivo sale en PDF o CSV, con la cuenta enmascarada, las recargas de prueba
    marcadas y un código de comprobación al azar, escrito y en QR.
 5. Antes de entregarlo se crea [[estado_cuenta_billetera]] con los saldos, `hash_archivo`
    y la huella del código. El archivo no se guarda; la fila no se edita.
@@ -63,6 +64,7 @@ normas: [ASFI Consumidor Financiero]
 | :-: | --- | --- |
 | 2a | El extracto no cuadra con el saldo diario | Se bloquea la emisión, se abre [[descuadre_custodia]] o [[incidente_operativo]] |
 | 1a | Período sin cierres diarios completos | Se emite igual: el cierre lo corre una persona y no puede dejar a nadie sin su extracto (ADR-097) |
+| 4b | `identidad` no contesta el nombre del titular | No se emite y se pide intentar más tarde: ningún extracto sale sin nombre |
 | 4a | El período no entra en un PDF | Se rechaza y se sugiere pedirlo por mes o en CSV; nunca se corta |
 | — | El código está mal escrito o es inventado | La misma respuesta en los dos casos: no es auténtico |
 | — | Cuenta cerrada | El extracto histórico sigue disponible durante el período de conservación |
@@ -100,6 +102,7 @@ export const ErroresCU15 = {
   EXTRACTO_DEMASIADO_LARGO: 'AP-CU15-05',
   FALTA_EL_MOTIVO: 'AP-CU15-06',
   DEMASIADOS_A_LA_VEZ: 'AP-CU15-07',
+  TITULAR_NO_DISPONIBLE: 'AP-CU15-08',
 } as const
 ```
 
@@ -112,6 +115,7 @@ export const ErroresCU15 = {
 | `EXTRACTO_DEMASIADO_LARGO` | No entra en un PDF, o tiene más de 50.000 movimientos |
 | `FALTA_EL_MOTIVO` | Un operador no dijo por qué baja el extracto de otra persona |
 | `DEMASIADOS_A_LA_VEZ` | Ya se están generando dos PDF; se reintenta en segundos |
+| `TITULAR_NO_DISPONIBLE` | `identidad` no dio el nombre del titular; se reintenta más tarde |
 
 ## Descomposición atómica
 
