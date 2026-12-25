@@ -3012,10 +3012,14 @@ CREATE CONSTRAINT TRIGGER tg_fecha_nacimiento_obligatoria
 -- escribe: una cuenta anterior mal cargada se puede seguir usando y corrigiendo, y no rompe ninguna otra
 -- escritura. Los anos se restan a la fecha de hoy en La Paz: con age(), a quien le falta un dia parece mayor.
 CREATE OR REPLACE FUNCTION fn_seg_datos_de_la_persona() RETURNS trigger AS $$
-DECLARE v_hoy DATE := (now() AT TIME ZONE 'America/La_Paz')::date;
+DECLARE
+  v_hoy DATE := (now() AT TIME ZONE 'America/La_Paz')::date;
+  -- Un signo que no sea espacio, cifra ni puntuacion. No se usa [[:alpha:]]: la base desplegada se crea con --locale=C y ahi
+  -- solo reconoce letras ASCII, asi que rechazaria «Ññ» o «Юрий».
+  v_letra CONSTANT TEXT := '[^\x01-\x40\x5B-\x60\x7B-\xBF\xD7\xF7\u2000-\u206F\u3000]';
 BEGIN
-  IF (TG_OP = 'INSERT' OR NEW.nombres IS DISTINCT FROM OLD.nombres) AND NEW.nombres !~ '[[:alpha:]]'
-     OR (TG_OP = 'INSERT' OR NEW.apellidos IS DISTINCT FROM OLD.apellidos) AND NEW.apellidos !~ '[[:alpha:]]' THEN
+  IF (TG_OP = 'INSERT' OR NEW.nombres IS DISTINCT FROM OLD.nombres) AND NEW.nombres !~ v_letra
+     OR (TG_OP = 'INSERT' OR NEW.apellidos IS DISTINCT FROM OLD.apellidos) AND NEW.apellidos !~ v_letra THEN
     RAISE EXCEPTION 'R-SEG-31: el usuario % necesita nombre y apellido', NEW.id;
   END IF;
   IF (TG_OP = 'INSERT' OR NEW.fecha_nacimiento IS DISTINCT FROM OLD.fecha_nacimiento)

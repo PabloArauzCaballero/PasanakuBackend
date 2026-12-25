@@ -190,4 +190,24 @@ class CU01DatosDeLaPersonaTest extends BaseDeCU01 {
             e.setRollbackOnly();
         });
     }
+
+    @Test
+    @DisplayName("rechaza · la base reconoce letras de cualquier alfabeto, sin depender del idioma con que se creo")
+    void letrasDeCualquierAlfabeto() {
+        for (String nombre : List.of("Ññ", "李明", "Юрий", "Ó", "عمر")) {
+            assertThatCode(() -> insertar(UUID.randomUUID(), nombre, nombre, LocalDate.of(1990, 1, 1)))
+                    .as(nombre)
+                    .doesNotThrowAnyException();
+        }
+        for (String vacio : List.of("", " ", "\u00a0", "\u200b", "123", "¿?", "-.'")) {
+            assertThatThrownBy(() -> insertar(UUID.randomUUID(), vacio, "Quispe", LocalDate.of(1990, 1, 1)))
+                    .as("«%s»", vacio)
+                    .hasMessageContaining("R-SEG-31");
+        }
+        // Las clases POSIX dependen del idioma de la base: aca darian verde y en la desplegada (--locale=C) no.
+        assertThat(
+                        dsl.fetchValue(
+                                "SELECT count(*)::int FROM pg_proc WHERE proname = 'fn_seg_datos_de_la_persona' AND prosrc ~ '!~ *''\\[\\[:'"))
+                .isEqualTo(0);
+    }
 }
