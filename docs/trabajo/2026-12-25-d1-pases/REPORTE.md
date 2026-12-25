@@ -18,7 +18,7 @@
 | H3.S2.M15 | Grafana con https e ingreso, listo y **sin publicar** (#1030) | `despliegue/ensayos/grafana/probar_grafana.sh` | PASS, 38 comprobaciones; aprobado por R3 |
 | H3.S2.M16 | Los once servicios no arrancan sin su cuenta, y arrancan con ella (#1038) | `ensayo/cuentas-de-servicio.sh` | PASS, `evidencia/cuentas-de-servicio.txt`; aprobado por R6 |
 | H3.S2.M18 | Transferir y comprar sin código se rechaza y no mueve plata; el código no sirve para otro importe | `ensayo/sin-codigo.py`, con la rama de #1037 | PASS, `evidencia/sin-codigo.txt` |
-| H3.S2.M19 | La app vieja pide actualizarse (#1049) | pruebas de la app y de Kong | PASS; sin revisar |
+| H3.S2.M19 | La app vieja pide actualizarse (#1049) | pruebas de la app y de Kong | PASS; aprobado por R3 |
 | H3.S2.M22 | El autodespliegue frena si falta una cuenta de servicio (#1051) | `probar_reconstruir.sh` | PASS: 44 bien, 0 fallas; sin revisar |
 | H3.S2.M23 | Límite de tiempo en los trabajos del CI (#1050) | comparación del YAML | PASS; sin correr en Actions |
 | H3.S2.M24 | Un interruptor mal escrito no deja arrancar (#1054) | `ensayo/interruptores.py` | PASS: 136 corridas de los 17 servicios, 0 mal; sin revisar |
