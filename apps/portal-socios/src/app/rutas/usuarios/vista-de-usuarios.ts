@@ -57,7 +57,7 @@ import { InvitacionDeUsuario } from './invitacion-de-usuario'
                   <ap-boton tamano="sm" variante="secundario" icono="editar" [deshabilitado]="!!ocupado() || !!traba(u)" (pulsado)="abrirAcceso(u)">Cambiar acceso<span class="oculto"> de {{ u.nombre }}</span></ap-boton>
                   <ap-boton tamano="sm" variante="fantasma" icono="prohibido" [deshabilitado]="!!ocupado() || !!traba(u)" (pulsado)="elegir(u); revocando.set(true)">Revocar<span class="oculto"> a {{ u.nombre }}</span></ap-boton>
                 </span>
-                @if (traba(u); as t) { <span class="sub">{{ t }}</span> }
+                @if (traba(u); as t) { <span class="sub motivo">{{ t }}</span> }
               }
             }
           }
@@ -81,6 +81,10 @@ import { InvitacionDeUsuario } from './invitacion-de-usuario'
     .sub { display: block; font: var(--t-ayuda); color: var(--text-3); }
     .pila { display: grid; gap: var(--s1); }
     .acciones { display: flex; flex-wrap: wrap; gap: var(--s2); }
+    @media (min-width: 40.01em) and (max-width: 64em) {
+      .acciones { flex-direction: column; align-items: flex-start; }
+      .motivo { max-width: calc(var(--s7) * 4); white-space: normal; }
+    }
     .oculto { position: absolute; width: var(--borde-fino); height: var(--borde-fino); overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   `,
 })
