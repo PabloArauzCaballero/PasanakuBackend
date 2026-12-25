@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001; desde las 16:51 UTC, `e0e600dbc`, por #1132). `dev` pasó a `09133123a` a las 17:28 UTC (tramo 1), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 240: 1 cerrada, 25 preparadas, 214 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 241: 1 cerrada, 25 preparadas, 215 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -46,7 +46,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 35 | El bloqueo por claves malas no deja afuera a la dueña | Abierta | Ídem | E17 | TEST |
 | 36 | Alarma por operación sin asiento | Abierta | Depende de #979 | E6 | TEST |
 | 37 | Kafka del servidor actualizado | Preparada | Ensayado con los 17 servicios, ida y vuelta. Rama `-h6`, PR sin abrir: va entre TEST y producción | Orquestadora, operador | Producción |
-| 38 | Una devolución de cuota pagada por QR no puede figurar hecha sin mover la plata | Abierta | La función completa va después de TEST. Para TEST alcanza con que pedirla y aprobarla se rechace con error claro, con su prueba. La guía trae la comprobación | E15, con E5 | TEST |
+| 38 | Una devolución de cuota pagada por QR no puede figurar hecha sin mover la plata | Abierta | La función completa va después de TEST. Para TEST alcanza con que pedirla y aprobarla se rechace con error claro, con su prueba. La guía trae la comprobación | E5, R5, R7 | TEST |
 | 39 | El balance incluye los asientos automáticos, también los viejos sin período | Abierta | Lo informó E15; no lo reproduje | E15 | TEST |
 | 40 | Pagar una cuota sin saldo suficiente no responde «pagado» | Abierta | **Código en `dev` con #1052** (25/12, 17:28 UTC); falta verlo en TEST. No se cierra solo con #1022: también dos cuotas pagadas seguidas con saldo para una (otro PR de E1). No lo reproduje | E1 | TEST |
 | 41 | El dueño del esquema tiene `BYPASSRLS` o es superusuario | Preparada | Ensayado: con un dueño común sin `BYPASSRLS` las semillas ya fallan en `dev`; con `BYPASSRLS` y **sin** superusuario entra todo, E13 incluido, y se asignan roles. Quitándoselo a propósito, el guion corregido frena sin tocar nada (#1028). Falta mirar el servidor (guía, pasos 2-B y 4) | Operador, E13 | TEST y producción |
@@ -213,7 +213,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 198 | La persona titular consulta, responde y apela una medida sobre su propia cuenta, probado con su rol real de base | Abierta | No lo reproduje | E17 | TEST |
 | 199 | Toda medida sobre una cuenta se avisa, la entrega queda registrada y sin aviso no queda abierta en silencio | Abierta | No lo reproduje | E17, con E12 | Producción |
 | 200 | Tesorería cierra una restitución pendiente como recuperada, acordada en pagos o asumida por la empresa (aprobado por el usuario), entre dos personas, con constancia y asiento; nunca se descuenta sola del saldo | Abierta | No lo reproduje | E11, con E6 | Producción |
-| 201 | Toda reversa de una cuota pagada por QR registra lo que corresponde devolver, con antigüedad y causa, en la lista de Tesorería; las excepciones llevan motivo, evidencia y dos personas. Mientras no esté, en TEST no se reversan cuotas pagadas por QR | Abierta | Decidido el 25/12 (por la orquestadora): la plata vuelve al saldo. Su código entra después de TEST; hasta entonces, apagado. La guía trae la comprobación | E15 (R1, R7) | Producción |
+| 201 | Toda reversa de una cuota pagada por QR registra lo que corresponde devolver, con antigüedad y causa, en la lista de Tesorería; las excepciones llevan motivo, evidencia y dos personas. Mientras no esté, en TEST no se reversan cuotas pagadas por QR | Abierta | Decisión provisoria de la orquestadora (25/12), sin confirmar por el usuario: la plata vuelve al saldo. Su código entra después de TEST; hasta entonces, apagado. La guía trae la comprobación | E15 (R1, R7) | Producción |
 | 202 | Decisión del usuario del 2026-12-25 («Visuales antes de TEST»): la tanda visual está en dev, con pantallas miradas en 360/412/768, claro y oscuro, sin P0 ni P1 de aspecto o ergonomía | Abierta | No lo reproduje | V1, V2, V3 (R1, R2, R6) | TEST |
 | 203 | Toda recarga cobrada por el proveedor termina acreditada una sola vez o visible para Tesorería con alarma y aviso, también si se confirma tarde (#1107), con un control que compara lo cobrado por el proveedor con lo acreditado o en revisión | Abierta | No lo reproduje | E6 (R1, R7, T2) | TEST |
 | 204 | Pasos previos del pase, con freno si fallan: topics de Kafka declarados creados antes de arrancar, cuentas de servicio resincronizadas y autenticando, eventos sin publicar bajando a cero, y el evaluador de alarmas programado y probado con una alarma real | Abierta | No lo reproduje | D1, A1, E6, T1 | TEST y producción |
@@ -249,6 +249,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 235 | La cuenta bancaria de un negocio la verifica una persona sin vínculo con ese negocio; requisito para encender los retiros de negocios | Abierta | No lo reproduje | E5, R4 | Producción |
 | 236 | La bitácora general respeta la reserva de Cumplimiento | Abierta | Control a comprobar antes de producción | E16, R4 | Producción |
 | 237 | Requisito para encender reemplazo o disolución: el resto de la 64-A (expediente firme, personas distintas y lista de grupos trabados) | Abierta | No lo reproduje; se apaga en TEST con la 185 | E7, R4 | Producción |
+| 238 | El cierre diario se completa cada día y hay extractos | Abierta | No lo reproduje; arreglo de E15 en la última unión. Falta saber cómo se cierran los días atrasados | E15, R7, E4 | TEST |
 
 ## Fuera de la lista, y también frena
 

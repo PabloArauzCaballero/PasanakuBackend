@@ -110,7 +110,7 @@ SERVIDOR = {'64-A': 'la cubre la 185, dentro de la 6; T2 comprueba en ejecución
             '179': 'correr las comprobaciones de los pasos 1-D, 3, 7 y 8',
             '206': 'comprobar que estén apagados, paso 7'}
 SIN = {k: '' for k in test if k not in FUSIONADA and k not in APROBADA and k not in SERVIDOR}
-ENVIADAS = {'38': 'falta decidir quién la hace: E15 o E5',
+ENVIADAS = {'38': 'E5; revisan R5 y R7',
             '7': '#977 ya en `dev`; falta confirmar el alta de proveedor completa',
             '58': '#995 (E10), R4 conforme con el cambio de Kong; falta decir que la cierra',
             '65': '#1073, falta la app',
@@ -119,6 +119,7 @@ ENVIADAS = {'38': 'falta decidir quién la hace: E15 o E5',
             '181': '#1160 en `dev` y #1169; falta la app de E2 `-h4`',
             '176': '#1145, falta R6',
             '120': 'E7 (b9f1ae2f5), la revisa R4',
+            '238': 'E15; revisan R7 y E4',
             '203': 'E6 `-h29`',
             '204': 'los frenos ya están en la guía; falta #1164 y repetirlo en el ensayo final',
             '209': 'falta un segundo arreglo de T1, después de #1182',

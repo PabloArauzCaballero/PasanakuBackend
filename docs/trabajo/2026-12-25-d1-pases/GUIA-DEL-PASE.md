@@ -1273,7 +1273,7 @@ Y las devoluciones por QR, también apagadas (#1174, condición de R7):
 for c in $(docker ps --format '{{.Names}}'); do docker inspect "$c" --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -E '^REVERSO_DE_(PAGO|CUOTA)_CON_QR_HABILITADO=' | grep -vE '=(false)?$'; done | grep . && echo PARAR || echo SEGUIR
 ```
 
-Los reembolsos de cuotas son otra operación y esos dos interruptores no los alcanzan (condición 38). Repetir la consulta de solo lectura del paso 3: tiene que dar las mismas filas que antes del pase, ninguna más.
+Reembolsos de cuotas (condición 38): repetir la consulta de solo lectura del paso 3: tiene que dar las mismas filas que antes del pase, ninguna más.
 
 ```bash
 git -C repo fetch -q origin claude/e15-contabilidad-extracto-20261225-h7

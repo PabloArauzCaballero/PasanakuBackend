@@ -1,4 +1,4 @@
-# Lo que falta aprobar para TEST: 27
+# Lo que falta aprobar para TEST: 28
 
 Generado el 25/12, 22:28 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
@@ -15,7 +15,8 @@ Generado el 25/12, 22:28 UTC, mirado contra GitHub ese día, con las correccione
 | 218 | Lo que ve un usuario del negocio en la analítica respeta las sucursales que tiene asignadas | E7 | R4 | última | Escrita en 873594312, sin subir: espera el permiso del usuario |
 | 58 | Una dependencia caída no hace que Kong deje afuera a un servicio entero | E10 | R4 ya dio conforme | 9 (222cefc12), copiado en f0d2fa3be, mismo cambio | Que E10 y R4 digan por escrito que la cierra |
 | 209 | El borde distingue un servicio caído de una respuesta de error puntual, y un archivo inexistente se contesta como tal | E10 y T1 | R4 | #1182, pedido para la 9; el resto, última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8) |
-| 38 | Una devolución de cuota pagada por QR no puede figurar hecha sin mover la plata | E15, con E5 | R5 y R7 | última, a definir por la orquestadora | Que pedirla y aprobarla se rechace, con prueba, y T2 en ejecución; o la función completa de E15 |
+| 38 | Una devolución de cuota pagada por QR no puede figurar hecha sin mover la plata | E5 | R5 y R7 | última; **frena** | Que se rechace con error claro, con su prueba, y T2 en ejecución. La función completa va después de TEST |
+| 238 | El cierre diario se completa cada día y hay extractos | E15 | R7 y E4 | última; **frena** | Vistos; y que E15 diga si después del pase hay que cerrar los días atrasados |
 | 203 | Toda recarga cobrada por el proveedor termina acreditada una sola vez o visible para Tesorería con alarma y aviso, también si se confirma ta | E6 | R1, R7 y T2 | última (#1186, 3a3b02238) | En revisión |
 | 214 | Cumplimiento resuelve una apelación desde el backoffice, con otra persona, y quien apeló ve el resultado en la app | E16 | R6 y R4 | última | Los vistos sobre 17fee4237 |
 | 215 | La campana de la app muestra los avisos de la persona, los conserva al cerrar y cuenta bien los no leídos | E8, con V1 | R2 | última | En el mismo commit que la 63 |
