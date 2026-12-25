@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 64 / 70 — 91,4 %.**
+> **AVANCE: 65 / 72 — 90,3 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -66,6 +66,7 @@
 | H2.S2.M44 | La liquidación de publicidad, unida con #998 | rama `claude/e14-liquidacion-publicidad-20261225` 1718fdb43, con su propio reporte y evidencia | PASS |
 | H2.S3.M12 | Lo escrito de una factura sigue al cerrar el formulario; sólo en memoria, por persona y por orden | `borrador-de-factura.spec`, 2.084 pruebas del backoffice; `visual-altas`, 10, comprueba que nada queda en el navegador. Rama `claude/e14-borrador-factura-20261225` ed3d76333 | PASS |
 | H2.S2.M45 | El ERP, #1018, la 104 y #1156 unidos sobre los tramos 2A y 2B | rama `claude/e14-union-erp-20261225` a2e586a3c | PASS, [evidencia/union-erp.txt](./evidencia/union-erp.txt) |
+| H2.S3.M19 | Prueba visual de Presupuestos, con sus cuatro estados | `visual-presupuesto.e2e.ts`, 18. Rama `claude/e14-visual-presupuesto-20261225` f154a67e1 | PASS, capturas miradas |
 
 ## A medias
 ninguna
@@ -76,6 +77,7 @@ ninguna
 | H2.S2.M31 · nota de crédito | TODO | La parte de E15 en dev; la cuenta y el saldo a favor los decide Contabilidad |
 | H2.S3.M5 · ficha con su asiento | TODO | #1076, que trae la pantalla del asiento |
 | H2.S3.M17 · adjuntar el archivo de la factura | TODO | Nada: D1 ya creó la credencial de `factura/` (f6dcf8342). No va a TEST |
+| H2.S3.M20 · Presupuestos en tablet: la desviación queda cortada hasta desplazar la tabla | TODO | Nada |
 | H2.S2.M46 · saldo y moneda exigidos por la base | TODO | Nada. Antes de encender pagos en producción |
 | H2.S2.M47 y H2.S3.M18 · pago cargado con un dato equivocado (condición 193) | TODO | Nada |
 | Entregas 2 a 7 | Sin descomponer: no cuentan en el total | Terminar la entrega 1 y las respuestas del usuario |
