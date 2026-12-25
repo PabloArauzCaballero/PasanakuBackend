@@ -27,7 +27,8 @@ normas: [Código de Comercio, control interno]
 ## Flujo principal
 
 1. Se da de alta el [[tercero_comercial]] con `tipo = 'PROVEEDOR'` (o `'AMBOS'`),
-   `numero_documento` único, y estado `ACTIVO`.
+   `numero_documento` único, y estado `ACTIVO`. El mismo documento escrito con otros
+   espacios, signos o ceros a la izquierda es el mismo tercero (`R-CTB-04`).
 2. Se crea la [[orden_compra]] en estado `BORRADOR`, con `monto_total`, `moneda`
    y el `centro_costo_id` que va a absorber el gasto.
 3. Contabilidad aprueba: `orden_compra.estado = 'APROBADA'`, con `aprobada_por`.

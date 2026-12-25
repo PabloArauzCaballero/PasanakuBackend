@@ -50,14 +50,27 @@ public class ComprasRepositorio {
         return id;
     }
 
+    /**
+     * El tercero de ese documento, escrito como se escriba (R-CTB-04). Toma el candado del documento: de dos altas a la vez,
+     * la segunda ve la primera. Si de antes hay dos parecidos, gana el escrito igual.
+     */
     public Optional<Tercero> terceroPorDocumento(DSLContext dsl, String numeroDocumento) {
+        dsl.execute(
+                "SELECT pg_advisory_xact_lock(hashtextextended('tercero_documento|' || erp.fn_ctb_normalizar(?), 0::bigint))",
+                numeroDocumento);
         return dsl.select(
                         DSL.field("id", UUID.class),
                         DSL.field("tipo", String.class),
                         DSL.field("estado", String.class),
                         DSL.field("razon_social", String.class))
                 .from(DSL.table(DSL.name("erp", "tercero_comercial")))
-                .where(DSL.field("numero_documento", String.class).eq(numeroDocumento))
+                .where(DSL.condition(
+                        "erp.fn_ctb_normalizar(numero_documento) = erp.fn_ctb_normalizar(?)", numeroDocumento))
+                .orderBy(
+                        DSL.field("numero_documento = ?", Boolean.class, numeroDocumento)
+                                .desc(),
+                        DSL.field("id"))
+                .limit(1)
                 .fetchOptional(f -> new Tercero(
                         f.get("id", UUID.class),
                         f.get("tipo", String.class),
@@ -123,7 +136,8 @@ public class ComprasRepositorio {
         return Optional.ofNullable(dsl.fetchOne(
                         """
                 SELECT f.id FROM erp.factura_proveedor f
-                 WHERE f.tercero_comercial_id = ? AND f.numero_factura = ? AND erp.fn_ctb_anulado('FACTURA', f.id)
+                 WHERE f.tercero_comercial_id = ?
+                   AND erp.fn_ctb_normalizar(f.numero_factura) = erp.fn_ctb_normalizar(?) AND erp.fn_ctb_anulado('FACTURA', f.id)
                    AND NOT EXISTS (SELECT 1 FROM erp.factura_proveedor c WHERE c.correccion_de = f.id)
                 """,
                         terceroId,

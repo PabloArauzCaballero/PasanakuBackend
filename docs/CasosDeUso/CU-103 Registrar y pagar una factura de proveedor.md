@@ -66,6 +66,7 @@ normas: [Ley 393 (libros y conservación), Código de Comercio, SIN]
 
 | # | Situación | Resultado |
 | :-: | --- | --- |
+| 1c | El proveedor ya tiene ese número de factura, escrito con otros espacios, signos o mayúsculas | Se rechaza (`R-CTB-04`): cargarla dos veces es pagarla dos veces |
 | 4a | `autorizado_por` del pago es la misma persona que `aprobada_por` de la factura | El sistema rechaza el pago (`R-SEG-04`) |
 | 1a | El período contable de la fecha de emisión está `CERRADO` | Se rechaza el registro; la factura se asienta en el período abierto vigente con nota |
 | 1b | La factura cita una orden y, con las anteriores, supera lo aprobado | Se rechaza y dice cuánto queda por facturar (`R-CTB-13`) |

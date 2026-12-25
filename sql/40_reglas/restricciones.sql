@@ -4967,6 +4967,43 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_comprobante
   ON pago_a_proveedor (forma_pago, erp.fn_ctb_normalizar(numero_comprobante))
   WHERE numero_comprobante IS NOT NULL;
 
+-- R-CTB-04 · «F-12», «f 12» y «F12» son el mismo número: escrito distinto es la misma factura, y el mismo documento, el
+-- mismo tercero. Va como disparador y no como índice: los de antes que ya se repitan no impiden aplicar el esquema.
+CREATE OR REPLACE FUNCTION fn_ctb_numero_parecido() RETURNS trigger AS $$
+DECLARE
+  v_clave TEXT := CASE TG_TABLE_NAME
+    WHEN 'factura_proveedor' THEN 'numero_factura|' || (to_jsonb(NEW)->>'tercero_comercial_id') || '|'
+                                  || erp.fn_ctb_normalizar(to_jsonb(NEW)->>'numero_factura')
+    ELSE 'tercero_documento|' || erp.fn_ctb_normalizar(to_jsonb(NEW)->>'numero_documento') END;
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended(v_clave, 0::bigint));
+  IF TG_TABLE_NAME = 'factura_proveedor' THEN
+    IF EXISTS (SELECT 1 FROM factura_proveedor f
+                WHERE f.tercero_comercial_id = NEW.tercero_comercial_id AND f.id <> NEW.id
+                  AND erp.fn_ctb_normalizar(f.numero_factura) = erp.fn_ctb_normalizar(NEW.numero_factura)
+                  AND f.correccion_de IS NOT DISTINCT FROM NEW.correccion_de) THEN
+      RAISE EXCEPTION 'R-CTB-04: uq_factura_proveedor_numero, ese proveedor ya tiene una factura con ese número'
+        USING ERRCODE = 'unique_violation';
+    END IF;
+  ELSIF EXISTS (SELECT 1 FROM tercero_comercial t
+                 WHERE t.id <> NEW.id
+                   AND erp.fn_ctb_normalizar(t.numero_documento) = erp.fn_ctb_normalizar(NEW.numero_documento)) THEN
+    RAISE EXCEPTION 'R-CTB-04: uq_tercero_comercial_numero_documento, ese documento ya es de otro tercero'
+      USING ERRCODE = 'unique_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_factura_proveedor_numero_parecido ON factura_proveedor;
+CREATE TRIGGER tg_factura_proveedor_numero_parecido
+  BEFORE INSERT ON factura_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_numero_parecido();
+
+DROP TRIGGER IF EXISTS tg_tercero_comercial_documento_parecido ON tercero_comercial;
+CREATE TRIGGER tg_tercero_comercial_documento_parecido
+  BEFORE INSERT OR UPDATE OF numero_documento ON tercero_comercial
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_numero_parecido();
+
 -- Por disparador y no por CHECK: los pagos de antes no lo tienen, y alguno puede ser en efectivo.
 CREATE OR REPLACE FUNCTION fn_ctb_comprobante_del_pago() RETURNS trigger AS $$
 BEGIN
@@ -5327,7 +5364,7 @@ BEGIN
   IF NEW.correccion_de IS NOT NULL AND NOT EXISTS (
        SELECT 1 FROM factura_proveedor f
         WHERE f.id = NEW.correccion_de AND f.tercero_comercial_id = NEW.tercero_comercial_id
-          AND f.numero_factura = NEW.numero_factura AND erp.fn_ctb_anulado('FACTURA', f.id)) THEN
+          AND erp.fn_ctb_normalizar(f.numero_factura) = erp.fn_ctb_normalizar(NEW.numero_factura) AND erp.fn_ctb_anulado('FACTURA', f.id)) THEN
     RAISE EXCEPTION 'R-CTB-18/CORRECCION: solo se corrige una factura anulada, del mismo proveedor y número';
   END IF;
   RETURN NEW;

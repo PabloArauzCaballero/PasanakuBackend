@@ -4275,7 +4275,7 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-01 | Un período contable por ejercicio y mes; no se asienta en uno cerrado, y el asiento sin período recibe el abierto que le toca por su fecha | Ley 393 · Código de Comercio | [[CU-100 Abrir y cerrar el período contable]] |
 | R-CTB-02 | Solo las cuentas de movimiento reciben asientos; una sumarizadora no | NIIF · plan de cuentas | [[CU-106 Generar el estado financiero del período]] |
 | R-CTB-03 | Un presupuesto por centro de costo y ejercicio | Control interno | [[CU-101 Presupuestar por centro de costo]] |
-| R-CTB-04 | Una factura por proveedor y número; el saldo nunca queda negativo | Código de Comercio | [[CU-103 Registrar y pagar una factura de proveedor]] |
+| R-CTB-04 | Una factura por proveedor y número, y un tercero por documento, aunque se escriban con otros espacios o signos; el saldo nunca queda negativo | Código de Comercio | [[CU-103 Registrar y pagar una factura de proveedor]] |
 | R-CTB-05 | Quien carga o aprueba una factura de proveedor, o dio de alta al proveedor, no autoriza su pago; si no consta quién fue, no se paga | Control interno · segregación | [[CU-103 Registrar y pagar una factura de proveedor]] |
 | R-CTB-06 | Una cuenta por cobrar no se cobra por encima de su saldo | NIIF | [[CU-104 Cobrar una cuenta por cobrar]] |
 | R-CTB-07 | Una depreciación por activo y período | NIIF | [[CU-105 Depreciar un activo fijo]] |
@@ -4289,7 +4289,7 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-15 | Una factura de proveedor la aprueba otra persona que quien la cargó, pidió su orden o dio de alta al proveedor; una sola vez. Si no consta quién fue, espera a que otra persona lo reconfirme | Control interno · segregación | [[CU-103 Registrar y pagar una factura de proveedor]] |
 | R-CTB-16 | Todo pago a proveedor lleva el número de su comprobante, que no se repite, y no se hace en efectivo | Control interno | [[CU-103 Registrar y pagar una factura de proveedor]] |
 | R-CTB-17 | Un período pasa de abierto a en cierre y de ahí a cerrado, después de su último día; cerrado, no cambia más | Ley 393 · Código de Comercio | [[CU-100 Abrir y cerrar el período contable]] |
-| R-CTB-18 | Una factura, un pago o una cuenta por cobrar se anula entera, con motivo y entre dos personas; nunca se borra | Código de Comercio · control interno | [[CU-210 Anular un documento de compra o de cobro]] |
+| R-CTB-18 | Una factura, un pago, una cuenta por cobrar o un cobro se anula entero, con motivo y entre dos personas; nunca se borra | Código de Comercio · control interno | [[CU-210 Anular un documento de compra o de cobro]] |
 | R-CTB-50 | Un presupuesto lo aprueba otra persona que quien lo creó o le agregó partidas; aprobado, no cambia más que lo ejecutado | Control interno · segregación | [[CU-101 Presupuestar por centro de costo]] |
 | R-CTB-51 | Una factura gasta sólo del presupuesto de su centro de costo; sin centro, su gasto queda sin asignar | Control interno | [[CU-103 Registrar y pagar una factura de proveedor]] |
 | R-CTB-52 | El cobro de una cuenta por cobrar lo registra otra persona que quien la abrió. Si no consta quién fue, espera a que alguien lo reconfirme | Control interno · segregación | [[CU-104 Cobrar una cuenta por cobrar]] |
@@ -4945,6 +4945,41 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_comprobante
   ON pago_a_proveedor (forma_pago, erp.fn_ctb_normalizar(numero_comprobante))
   WHERE numero_comprobante IS NOT NULL;
 
+-- R-CTB-04 · «F-12», «f 12» y «F12» son el mismo número: escrito distinto es la misma factura, y el mismo documento, el
+-- mismo tercero. Va como disparador y no como índice: los de antes que ya se repitan no impiden aplicar el esquema.
+CREATE OR REPLACE FUNCTION fn_ctb_numero_parecido() RETURNS trigger AS $$
+DECLARE
+  v_clave TEXT := CASE TG_TABLE_NAME
+    WHEN 'factura_proveedor' THEN 'numero_factura|' || (to_jsonb(NEW)->>'tercero_comercial_id') || '|'
+                                  || erp.fn_ctb_normalizar(to_jsonb(NEW)->>'numero_factura')
+    ELSE 'tercero_documento|' || erp.fn_ctb_normalizar(to_jsonb(NEW)->>'numero_documento') END;
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended(v_clave, 0::bigint));
+  IF TG_TABLE_NAME = 'factura_proveedor' THEN
+    IF EXISTS (SELECT 1 FROM factura_proveedor f
+                WHERE f.tercero_comercial_id = NEW.tercero_comercial_id AND f.id <> NEW.id
+                  AND erp.fn_ctb_normalizar(f.numero_factura) = erp.fn_ctb_normalizar(NEW.numero_factura)
+                  AND f.correccion_de IS NOT DISTINCT FROM NEW.correccion_de) THEN
+      RAISE EXCEPTION 'R-CTB-04: uq_factura_proveedor_numero, ese proveedor ya tiene una factura con ese número'
+        USING ERRCODE = 'unique_violation';
+    END IF;
+  ELSIF EXISTS (SELECT 1 FROM tercero_comercial t
+                 WHERE t.id <> NEW.id
+                   AND erp.fn_ctb_normalizar(t.numero_documento) = erp.fn_ctb_normalizar(NEW.numero_documento)) THEN
+    RAISE EXCEPTION 'R-CTB-04: uq_tercero_comercial_numero_documento, ese documento ya es de otro tercero'
+      USING ERRCODE = 'unique_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_factura_proveedor_numero_parecido
+  BEFORE INSERT ON factura_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_numero_parecido();
+
+CREATE TRIGGER tg_tercero_comercial_documento_parecido
+  BEFORE INSERT OR UPDATE OF numero_documento ON tercero_comercial
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_numero_parecido();
+
 -- Por disparador y no por CHECK: los pagos de antes no lo tienen, y alguno puede ser en efectivo.
 CREATE OR REPLACE FUNCTION fn_ctb_comprobante_del_pago() RETURNS trigger AS $$
 BEGIN
@@ -5293,7 +5328,7 @@ BEGIN
   IF NEW.correccion_de IS NOT NULL AND NOT EXISTS (
        SELECT 1 FROM factura_proveedor f
         WHERE f.id = NEW.correccion_de AND f.tercero_comercial_id = NEW.tercero_comercial_id
-          AND f.numero_factura = NEW.numero_factura AND erp.fn_ctb_anulado('FACTURA', f.id)) THEN
+          AND erp.fn_ctb_normalizar(f.numero_factura) = erp.fn_ctb_normalizar(NEW.numero_factura) AND erp.fn_ctb_anulado('FACTURA', f.id)) THEN
     RAISE EXCEPTION 'R-CTB-18/CORRECCION: solo se corrige una factura anulada, del mismo proveedor y número';
   END IF;
   RETURN NEW;
