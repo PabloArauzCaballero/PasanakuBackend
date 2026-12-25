@@ -33,12 +33,12 @@ class SelloContraElMayorRealResilienciaTest extends BaseDeSelloContraServiciosRe
         UUID uno = asiento(grupo, AHORA.minusDays(5), "PAGO", "500.00");
         UUID dos = asiento(grupo, AHORA.minusDays(4), "PAGO", "500.00");
 
-        var salida = comoServicio.execute(t -> sellar.procesar(aviso(grupo, UUID.randomUUID(), AHORA)));
+        var salida = transaccion.execute(t -> sellar.procesar(aviso(grupo, UUID.randomUUID(), AHORA)));
 
         assertThat(salida.resultado()).isEqualTo(Resultado.SELLADO);
         assertThat(sellado(grupo)).containsExactly("2:" + uno, "2:" + dos);
-        assertThat(comoServicio
-                        .execute(t -> verificar.verificar(grupo, contextoDeSistema()))
+        assertThat(transaccion
+                        .execute(t -> cadenaCU.verificar(grupo, contextoDeSistema()))
                         .integra())
                 .isTrue();
     }
@@ -55,7 +55,7 @@ class SelloContraElMayorRealResilienciaTest extends BaseDeSelloContraServiciosRe
         UUID enElSegundoBorde = asiento(grupo, inicio.plusDays(732), "PAGO", "100.00");
         UUID ultimo = asiento(grupo, AHORA.minusDays(1), "PAGO", "100.00");
 
-        comoServicio.execute(t -> sellar.procesar(aviso(grupo, UUID.randomUUID(), AHORA)));
+        transaccion.execute(t -> sellar.procesar(aviso(grupo, UUID.randomUUID(), AHORA)));
 
         assertThat(sellado(grupo))
                 .containsExactly(
@@ -69,11 +69,11 @@ class SelloContraElMayorRealResilienciaTest extends BaseDeSelloContraServiciosRe
         UUID grupo = fixtura.grupo();
         OffsetDateTime corte = AHORA.minusDays(500);
         UUID antes = asiento(grupo, corte.minusDays(3), "PAGO", "100.00");
-        comoServicio.execute(t -> sellar.procesar(aviso(grupo, UUID.randomUUID(), corte)));
+        transaccion.execute(t -> sellar.procesar(aviso(grupo, UUID.randomUUID(), corte)));
         UUID enElCorte = asiento(grupo, corte, "PAGO", "100.00");
         UUID despues = asiento(grupo, AHORA.minusDays(2), "PAGO", "100.00");
 
-        comoServicio.execute(t -> sellar.procesar(aviso(grupo, UUID.randomUUID(), AHORA)));
+        transaccion.execute(t -> sellar.procesar(aviso(grupo, UUID.randomUUID(), AHORA)));
 
         assertThat(sellado(grupo)).containsExactly("2:" + antes, "3:" + enElCorte, "3:" + despues);
         assertThat(integra(grupo)).isTrue();
@@ -87,7 +87,7 @@ class SelloContraElMayorRealResilienciaTest extends BaseDeSelloContraServiciosRe
         UUID pago = asiento(grupo, AHORA.minusDays(5), "PAGO", "500.00");
 
         for (int vez = 0; vez < 3; vez++) {
-            comoServicio.execute(t -> sellar.procesar(aviso(grupo, periodo, AHORA)));
+            transaccion.execute(t -> sellar.procesar(aviso(grupo, periodo, AHORA)));
         }
 
         assertThat(sellado(grupo)).containsExactly("2:" + pago);
@@ -128,7 +128,7 @@ class SelloContraElMayorRealResilienciaTest extends BaseDeSelloContraServiciosRe
             for (int i = 0; i < 6; i++) {
                 asiento(grupo, AHORA.minusDays(i < 3 ? 2 : 3), "PAGO", "10.00");
             }
-            comoServicio.execute(t -> sellar.procesar(aviso(grupo, UUID.randomUUID(), AHORA)));
+            transaccion.execute(t -> sellar.procesar(aviso(grupo, UUID.randomUUID(), AHORA)));
             assertThat(integra(grupo)).as("vuelta %s", vez).isTrue();
         }
     }
@@ -139,12 +139,12 @@ class SelloContraElMayorRealResilienciaTest extends BaseDeSelloContraServiciosRe
     void sinAsientosTodavia() {
         UUID grupo = fixtura.grupo();
         var elAviso = aviso(grupo, UUID.randomUUID(), AHORA);
-        assertThatThrownBy(() -> comoServicio.execute(t -> sellar.procesar(elAviso)))
+        assertThatThrownBy(() -> transaccion.execute(t -> sellar.procesar(elAviso)))
                 .hasMessageContaining("bloque vacio");
         assertThat(sellado(grupo)).isEmpty();
 
         UUID pago = asiento(grupo, AHORA.minusMinutes(1), "PAGO", "500.00");
-        comoServicio.execute(t -> sellar.procesar(elAviso));
+        transaccion.execute(t -> sellar.procesar(elAviso));
         assertThat(sellado(grupo)).containsExactly("2:" + pago);
     }
 
@@ -159,8 +159,8 @@ class SelloContraElMayorRealResilienciaTest extends BaseDeSelloContraServiciosRe
     }
 
     private boolean integra(UUID grupo) {
-        return comoServicio
-                .execute(t -> verificar.verificar(grupo, contextoDeSistema()))
+        return transaccion
+                .execute(t -> cadenaCU.verificar(grupo, contextoDeSistema()))
                 .integra();
     }
 
@@ -169,7 +169,7 @@ class SelloContraElMayorRealResilienciaTest extends BaseDeSelloContraServiciosRe
         RuntimeException ultima = null;
         for (int intento = 0; intento < 6; intento++) {
             try {
-                return comoServicio.execute(t -> sellar.procesar(a)).resultado();
+                return transaccion.execute(t -> sellar.procesar(a)).resultado();
             } catch (ErrorDeNegocio choque) {
                 ultima = choque;
                 TimeUnit.MILLISECONDS.sleep(100L << intento);

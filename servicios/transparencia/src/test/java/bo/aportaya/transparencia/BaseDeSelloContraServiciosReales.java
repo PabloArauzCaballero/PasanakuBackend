@@ -1,18 +1,11 @@
 package bo.aportaya.transparencia;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import bo.aportaya.transparencia.aplicacion.CU72SellarAlRecaudarseElPeriodo;
 import bo.aportaya.transparencia.aplicacion.CU72SellarAlRecaudarseElPeriodo.PeriodoRecaudado;
-import bo.aportaya.transparencia.aplicacion.CU72SellarBloque;
 import bo.aportaya.transparencia.aplicacion.CU72SellarDesdeElMayor;
-import bo.aportaya.transparencia.aplicacion.CU73VerificarCadena;
 import bo.aportaya.transparencia.dominio.puertos.HechosDelMayor;
 import bo.aportaya.transparencia.infraestructura.CadenaRepositorio;
 import bo.aportaya.transparencia.infraestructura.clientes.HechosDelMayorPorHttp;
@@ -34,23 +27,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
-import org.jooq.DSLContext;
-import org.jooq.SQLDialect;
-import org.jooq.impl.DSL;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.beans.factory.support.StaticListableBeanFactory;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
-import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
-import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
-import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.client.RestClient;
 
 /**
  * CU-72 con los DUENOS REALES de los hechos: {@code nucleo-financiero} y {@code aportes} corren como procesos
- * ({@link ServicioReal}), transparencia les pregunta por HTTP con un token firmado y toda su base va como
- * {@code svc_transparencia}. Lo unico doblado es la emision del token (identidad). Datos sinteticos.
+ * ({@link ServicioReal}), transparencia les pregunta por HTTP con un token firmado y su base va con su
+ * rol real ({@link BaseDeTransparencia}). Lo unico doblado es la emision del token (identidad). Datos sinteticos.
  */
 abstract class BaseDeSelloContraServiciosReales extends BaseDeTransparencia {
 
@@ -59,9 +45,7 @@ abstract class BaseDeSelloContraServiciosReales extends BaseDeTransparencia {
     private static HttpServer identidad;
     private static ServicioReal nucleo;
     private static ServicioReal aportes;
-    protected static TransactionTemplate comoServicio;
     protected static CU72SellarAlRecaudarseElPeriodo sellar;
-    protected static CU73VerificarCadena verificar;
     protected static HechosDelMayorPorHttp duenos;
     private static UUID caja;
     private static UUID pasivo;
@@ -104,22 +88,12 @@ abstract class BaseDeSelloContraServiciosReales extends BaseDeTransparencia {
                 ConfiguracionDeCircuito.porOmision(),
                 CredencialDeServicio.fija(token(clave)));
 
-        var c = BaseDePrueba.contenedor();
-        String url =
-                c.getJdbcUrl() + (c.getJdbcUrl().contains("?") ? "&" : "?") + "options=-c%20role=svc_transparencia";
-        var fuente = new DriverManagerDataSource(url, c.getUsername(), c.getPassword());
-        DSLContext base = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        assertThat(base.fetchOne("select current_user::text").get(0)).isEqualTo("svc_transparencia");
-        comoServicio = new TransactionTemplate(new DataSourceTransactionManager(fuente));
-        var datos = new Datos(base);
-        var cadenas = new CadenaRepositorio();
-        var outbox = new Outbox("transparencia");
-        var bloque = new CU72SellarBloque(datos, cadenas, outbox, Reloj.delSistema());
         var beans = new StaticListableBeanFactory();
         beans.addBean("mayor", duenos);
         sellar = new CU72SellarAlRecaudarseElPeriodo(
-                datos, cadenas, new CU72SellarDesdeElMayor(bloque, beans.getBeanProvider(HechosDelMayor.class)));
-        verificar = new CU73VerificarCadena(datos, cadenas, outbox, Reloj.delSistema());
+                new Datos(dsl),
+                new CadenaRepositorio(),
+                new CU72SellarDesdeElMayor(bloqueCU, beans.getBeanProvider(HechosDelMayor.class)));
         caja = cuenta("ACTIVO", "DEUDORA");
         pasivo = cuenta("PASIVO", "ACREEDORA");
     }
@@ -175,8 +149,8 @@ abstract class BaseDeSelloContraServiciosReales extends BaseDeTransparencia {
     protected static UUID asiento(UUID grupo, OffsetDateTime fecha, String origen, String monto) {
         UUID id = UUID.randomUUID();
         UUID origenId = UUID.randomUUID();
-        dslFixtura.transaction(config -> {
-            var t = DSL.using(config);
+        transaccionDelDueno.executeWithoutResult(tx -> {
+            var t = dslFixtura;
             t.execute(
                     """
                     INSERT INTO nucleo_financiero.asiento_contable

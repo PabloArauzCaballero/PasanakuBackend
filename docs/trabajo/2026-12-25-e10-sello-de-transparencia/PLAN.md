@@ -19,19 +19,19 @@
 ## H1 — Un grupo nuevo se sella
 **CA:** Dado un grupo sin bloques, cuando se recauda un período, entonces queda un bloque con todos sus asientos y la cadena verifica.
 **DoD:** prueba con los procesos reales de núcleo y aportes, PostgreSQL real y `svc_*`; suites de los dos servicios.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H1.S1 — Ventana y tramos
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Reproducir en rojo contra el núcleo real | Falla con `AP-CU72-05` | `integrationTest` | TODO |
-| H1.S1.M2 | El núcleo dice la fecha del primer asiento | 200 con fecha, sin asientos vacío, otra identidad 403 | pacto, web y repositorio | TODO |
-| H1.S1.M3 | Ventana en tramos contiguos de hasta 366 días, un solo bloque | Más de un año: todos los asientos, una vez cada uno | prueba con el núcleo real | TODO |
-| H1.S1.M4 | Repetido y dos a la vez | Un bloque por hecho, sin asientos repetidos | prueba con el núcleo real | TODO |
-| H1.S1.M5 | Lo sellado se verifica, aun con asientos del mismo instante | `CU73` da íntegra | prueba | TODO |
+| H1.S1.M1 | Reproducir en rojo contra el núcleo real | Falla con `AP-CU72-05` | `integrationTest` | HECHO |
+| H1.S1.M2 | El núcleo dice la fecha del primer asiento | 200 con fecha, sin asientos vacío, otra identidad 403 | pacto, web y repositorio | HECHO |
+| H1.S1.M3 | Ventana en tramos contiguos de hasta 366 días, un solo bloque | Más de un año: todos los asientos, una vez cada uno | prueba con el núcleo real | HECHO |
+| H1.S1.M4 | Repetido y dos a la vez | Un bloque por hecho, sin asientos repetidos | prueba con el núcleo real | HECHO |
+| H1.S1.M5 | Lo sellado se verifica, aun con asientos del mismo instante | `CU73` da íntegra | prueba | HECHO |
 
 ### H1.S2 — Errores y recuperación
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Un pedido rechazado se dice como tal y no se reintenta | 4xx del dueño: 422 con su código y directo a la cola muerta | prueba con Kafka | TODO |
-| H1.S2.M2 | Los eventos que ya cayeron se reprocesan sin repetir bloques, con procedimiento escrito | Reproceso dos veces: un bloque | prueba y runbook | TODO |
+| H1.S2.M1 | Un pedido rechazado se dice como tal y no se reintenta | 4xx del dueño: 422 con su código y directo a la cola muerta | prueba con Kafka | HECHO |
+| H1.S2.M2 | Los eventos que ya cayeron se reprocesan sin repetir bloques, con procedimiento escrito | Reproceso dos veces: un bloque | prueba y runbook | HECHO |
