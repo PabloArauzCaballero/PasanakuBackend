@@ -3,7 +3,7 @@
 # Reporte — Acceso de personas
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e17-acceso-personas-20261225`
-- Peldaño de evidencia: `VERIFIED` en la recuperación de clave por correo (H1.S1 y H1.S2). La vía asistida (H1.S3) está `VERIFIED` en la rama `-h2`, commit f30f0d8a1, en revisión de R4. Falta la regresión en CI de las dos.
+- Peldaño de evidencia: `VERIFIED` en la recuperación de clave por correo (H1.S1 y H1.S2). La vía asistida (H1.S3) está `VERIFIED` en la rama `-h2`, en revisión de R4: sale en un PR aparte, después de los permisos de E13. Falta la regresión en CI de las dos.
 - Decisión registrada: [ADR-099](../../Arquitectura/ADR-099%20Recuperación%20de%20clave%20de%20la%20persona.md)
 
 ## Completado
@@ -17,7 +17,7 @@
 | H1.S2.M1 | Pantallas de pedido, código con clave nueva y cierre | `flutter test test/identidad/clave_olvidada_test.dart` | PASS, 9 pruebas |
 | H1.S2.M4 | Circuito entero con servicios reales | [recorrido](./evidencia/h1-recorrido-servidor.txt) y `test/e2e_local/clave_olvidada_backend_test.dart` | PASS, 16 de 16 y 1 de 1 |
 | H1.S3.M1 | Decidida la vía asistida | ADR-099, punto 7 | Escrito |
-| H1.S3.M2 | Pedido sin sesión, con correo nuevo confirmado y tres fotos (rama `-h2`) | `integrationTest` de identidad y recorrido por HTTP | PASS, 512 y 33 de 33 (`evidencia/via-asistida-recorrido-real.txt` en `-h2`) |
+| H1.S3.M2 | Pedido sin sesión, con correo nuevo confirmado y tres fotos (rama `-h2`) | `integrationTest` de identidad y recorrido por HTTP | PASS, 565 y 45 de 45 (`evidencia/via-asistida-recorrido-real.txt` en `-h2`) |
 | H1.S3.M3 | Dos personas distintas, cada una con su segundo factor (rama `-h2`) | el mismo recorrido, pasos 8 a 14 y 22 | PASS |
 | H1.S3.M4 | Espera, aviso a la dueña y freno (rama `-h2`) | el mismo recorrido, pasos 15 a 21 | PASS |
 | H2.S1.M5 | Consulta de solo lectura de cuentas con edad, fecha o nombre inválidos (rama `-h3`) | `psql -f despliegue/diagnosticos/altas_con_datos_invalidos.sql` | PASS: encuentra los siete casos sembrados y no cambia datos |

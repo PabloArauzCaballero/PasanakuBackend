@@ -52,6 +52,15 @@ public class FactorTotpRepositorio {
         return activoDe(dsl, usuarioId).isPresent();
     }
 
+    /** CU-194: con un TOTP confirmado alguna vez, aunque hoy este apagado, el autoenrolamiento ya no corresponde. */
+    public boolean algunaVezConfirmoTotp(DSLContext dsl, UUID usuarioId) {
+        return dsl.fetchExists(dsl.selectOne()
+                .from(FACTOR_MFA)
+                .where(FACTOR_MFA.USUARIO_ID.eq(usuarioId))
+                .and(FACTOR_MFA.TIPO.eq(TOTP))
+                .and(FACTOR_MFA.CONFIRMADO_EN.isNotNull()));
+    }
+
     /**
      * Enrolamiento pendiente, inactivo: un factor sin confirmar nunca autentica. Si ya habia un intento sin confirmar
      * del mismo usuario se REUSA su fila pisando el secreto (el viejo deja de servir para confirmar) y se devuelve su

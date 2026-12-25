@@ -13,9 +13,16 @@ import org.junit.jupiter.api.Test;
 /** CU-09 §5 · tras recuperar la clave no se firma el segundo factor de lo que saca plata, hasta cumplir el plazo. */
 class CU09EsperaTrasRecuperarClaveTest extends BaseDeClaveOlvidada {
 
+    /** Todos los del contrato menos el del personal: uno nuevo entra solo en la prueba. */
+    private static final java.util.List<String> LOS_QUE_SACAN_PLATA = java.util.Arrays.stream(
+                    bo.aportaya.identidad.web.generado.modelo.EntradaDesafioDeStepUp.PropositoEnum.values())
+            .map(Object::toString)
+            .filter(p -> !"ADMIN".equals(p))
+            .toList();
+
     @Test
     @DisplayName(
-            "rechaza · a 23:59:59 no abre RETIRO ni CAMBIO_CUENTA y dice desde cuando (CUENTA_EN_ESPERA); a las 24:00:00 si")
+            "rechaza · a 23:59:59 no abre ningun proposito de plata del contrato y dice desde cuando (CUENTA_EN_ESPERA); a las 24:00:00 si")
     void elPlazo() {
         Persona ana = persona();
         fixtura.factor(ana.id(), "TOTP", true, true);
@@ -25,7 +32,7 @@ class CU09EsperaTrasRecuperarClaveTest extends BaseDeClaveOlvidada {
 
         for (Duration paso : new Duration[] {Duration.ZERO, Duration.ofHours(24).minusSeconds(1)}) {
             avanzar(paso);
-            for (String proposito : new String[] {"RETIRO", "CAMBIO_CUENTA"}) {
+            for (String proposito : LOS_QUE_SACAN_PLATA) {
                 assertThatThrownBy(() -> abrir(ana, proposito)).isInstanceOfSatisfying(ErrorDeNegocio.class, e -> {
                     assertThat(e.codigo().valor()).isEqualTo("AP-CU09-14");
                     assertThat(OffsetDateTime.parse(
@@ -35,7 +42,9 @@ class CU09EsperaTrasRecuperarClaveTest extends BaseDeClaveOlvidada {
             }
         }
         avanzar(Duration.ofSeconds(1));
-        assertThat(abrir(ana, "RETIRO")).isNotNull();
+        for (String proposito : LOS_QUE_SACAN_PLATA) {
+            assertThat(abrir(ana, proposito)).as(proposito).isNotNull();
+        }
     }
 
     @Test
@@ -69,7 +78,8 @@ class CU09EsperaTrasRecuperarClaveTest extends BaseDeClaveOlvidada {
                 new bo.aportaya.identidad.infraestructura.VerificadorTotp(
                         datos, factores, llaves, reloj, transaccion.getTransactionManager()),
                 new bo.aportaya.plataforma.mensajeria.Outbox("identidad"),
-                reloj);
+                reloj,
+                PiezasDeOperador.respaldos());
         conEspera(enrolar);
 
         avanzar(Duration.ofHours(23));

@@ -1,0 +1,45 @@
+ANOTADO REVERTIDO  <- normal
++---------------+-----+----------------+---------------------+
+|tipo           |monto|saldo_resultante|referencia_tipo      |
++---------------+-----+----------------+---------------------+
+|RECARGO_MORA   |25.00|          225.00|TRANSACCION_BILLETERA|
+|AJUSTE_CONTABLE|25.00|          200.00|REVERSO_TRANSACCION  |
++---------------+-----+----------------+---------------------+
+
++--------+-----------------+
+|cabecera|desde_movimientos|
++--------+-----------------+
+|  200.00|           200.00|
++--------+-----------------+
+
+
+EN_ESPERA ANOTADO_Y_REVERTIDO   <- invertido
++---------------+-----+----------------+---------------------+
+|tipo           |monto|saldo_resultante|referencia_tipo      |
++---------------+-----+----------------+---------------------+
+|RECARGO_MORA   |25.00|          225.00|TRANSACCION_BILLETERA|
+|AJUSTE_CONTABLE|25.00|          200.00|REVERSO_TRANSACCION  |
++---------------+-----+----------------+---------------------+
+
++--------+-----------------+
+|cabecera|desde_movimientos|
++--------+-----------------+
+|  200.00|           200.00|
++--------+-----------------+
+
+
+EN_ESPERA EN_ESPERA ANOTADO_Y_REVERTIDO DUPLICADO DUPLICADO  <- invertido y todo repetido
++---------------+-----+----------------+---------------------+
+|tipo           |monto|saldo_resultante|referencia_tipo      |
++---------------+-----+----------------+---------------------+
+|RECARGO_MORA   |25.00|          225.00|TRANSACCION_BILLETERA|
+|AJUSTE_CONTABLE|25.00|          200.00|REVERSO_TRANSACCION  |
++---------------+-----+----------------+---------------------+
+
++--------+-----------------+
+|cabecera|desde_movimientos|
++--------+-----------------+
+|  200.00|           200.00|
++--------+-----------------+
+
+

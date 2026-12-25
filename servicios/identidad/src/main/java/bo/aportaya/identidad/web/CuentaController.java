@@ -118,12 +118,13 @@ public class CuentaController extends RutasDeClaveOlvidada {
         var salida = new SalidaCompletarInvitacion();
         salida.setAlcance(resultado.alcance().name());
         salida.setSesionesCerradas(resultado.sesionesCerradas());
+        salida.setCodigosDeRespaldo(resultado.codigosDeRespaldo());
         return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "no-store").body(salida);
     }
 
     @Override
     @Permiso("PARTICIPANTE")
-    @PermisoAlternativo({"BACKOFFICE"})
+    @PermisoAlternativo({"BACKOFFICE", "OPERADOR"})
     public ResponseEntity<SalidaCambioDeClave> cambiarClave(EntradaCambioDeClave cuerpo) {
         bo.aportaya.plataforma.web.traza.Traza.marcarCasoDeUso("CU-09", "cambiar-clave");
         var salida = cambioDeClave.cambiar(

@@ -3,6 +3,7 @@ package bo.aportaya.aportes.web;
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
 import bo.aportaya.aportes.aplicacion.CU21PagarConSaldo;
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
+import bo.aportaya.aportes.aplicacion.SaldoParaLaCuota;
 import bo.aportaya.aportes.web.generado.AportesApi;
 import bo.aportaya.aportes.web.generado.modelo.SalidaCobro;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -17,6 +18,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -31,6 +34,10 @@ abstract class RutasDelCobroDeAportes implements AportesApi {
     private final SesionDeLaPeticion sesion;
     private final HechosDeGrupos grupos;
     private final CU21PagarConSaldo conSaldo;
+
+    /** Por proveedor y en el campo: las pruebas web que no pagan cuotas no tienen que mockearlo. Sin el bean, no se cobra. */
+    @Autowired
+    private ObjectProvider<SaldoParaLaCuota> saldos;
 
     protected RutasDelCobroDeAportes(
             CU21CobrarAporte cu21, SesionDeLaPeticion sesion, HechosDeGrupos grupos, CU21PagarConSaldo conSaldo) {
@@ -54,6 +61,7 @@ abstract class RutasDelCobroDeAportes implements AportesApi {
         }
         var ctx = sesion.actual();
         var admisible = admisible(obligacionId);
+        saldos.getObject().exigirQueAlcance(idempotencyKey.toString(), obligacionId, ctx);
         return respuesta(conSaldo.pagarConSaldo(
                 idempotencyKey.toString(),
                 obligacionId,

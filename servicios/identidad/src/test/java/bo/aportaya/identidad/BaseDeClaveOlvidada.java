@@ -113,7 +113,8 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
                 correos(),
                 new Outbox("identidad"),
                 reloj,
-                FactorPorCorreoDeOperador.APAGADO);
+                FactorPorCorreoDeOperador.APAGADO,
+                PiezasDeOperador.acceso());
     }
 
     protected void armar(Executor ejecutor) {
@@ -155,7 +156,7 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
     }
 
     private static CorreoDeAccesoRepositorio correos() {
-        return new CorreoDeAccesoRepositorio(new ProteccionDeVerificacionCorreo(PEPPER));
+        return new CorreoDeAccesoRepositorio(new ProteccionDeVerificacionCorreo(PEPPER), PiezasDeOperador.tokens());
     }
 
     /** Los mismos valores que {@code 13-politicas-de-token}. */

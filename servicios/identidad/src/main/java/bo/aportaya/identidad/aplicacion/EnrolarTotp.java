@@ -18,6 +18,7 @@ import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -49,6 +50,7 @@ public class EnrolarTotp {
     private final VerificadorTotp verificador;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final CodigosDeRespaldo respaldos;
     private final SecureRandom azar = new SecureRandom();
 
     public EnrolarTotp(
@@ -57,7 +59,9 @@ public class EnrolarTotp {
             LlavesDeFactor llaves,
             VerificadorTotp verificador,
             Outbox outbox,
-            Reloj reloj) {
+            Reloj reloj,
+            CodigosDeRespaldo respaldos) {
+        this.respaldos = respaldos;
         this.datos = datos;
         this.factores = factores;
         this.llaves = llaves;
@@ -77,7 +81,13 @@ public class EnrolarTotp {
     /** La semilla en claro sale SOLO en esta respuesta; no se loguea ni se vuelve a mostrar. */
     public record Inicio(UUID factorId, String semillaBase32, String uriOtpauth) {}
 
-    public record Confirmacion(UUID factorId, OffsetDateTime confirmadoEn) {}
+    /** CU-195: los codigos de respaldo salen SOLO en esta respuesta; vacios si el titular no es operador. */
+    public record Confirmacion(UUID factorId, OffsetDateTime confirmadoEn, List<String> codigosDeRespaldo) {
+        @Override
+        public String toString() {
+            return "Confirmacion[" + factorId + ", codigos=" + codigosDeRespaldo.size() + "]";
+        }
+    }
 
     /** L2: whether the session holder already has an active, confirmed TOTP (read by the backoffice guard). */
     @Transactional(readOnly = true)
@@ -140,7 +150,8 @@ public class EnrolarTotp {
                             // Identificadores, no contenidos: el consumidor pregunta el tipo a su dueno.
                             Map.of("usuarioId", ctx.usuarioId().toString()),
                             UUID.fromString(ctx.traza().id())));
-            return new Confirmacion(factorId, confirmadoEn);
+            return new Confirmacion(
+                    factorId, confirmadoEn, respaldos.renovarSiEsOperador(dsl, ctx.usuarioId(), confirmadoEn));
         });
     }
 
