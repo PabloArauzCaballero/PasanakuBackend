@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,7 +36,7 @@ import org.springframework.web.client.RestClientResponseException;
  *
  * <p>FALLBACK declarado (falla cerrado): red caida, timeout, circuito abierto, 5xx, sin credencial o cuerpo ilegible →
  * {@code NO_DISPONIBLE}; 422 AP-CU13-01 → {@code SALDO_INSUFICIENTE}; 422 AP-CU13-03 → {@code YA_CERRADA}; 422 AP-CU13-12 y
- * AP-CU13-13 → la compra no se confirmo con el segundo factor; cualquier otro 4xx → {@code RECHAZADA}. Solo identificadores en la bitacora (regla 90.2.1).
+ * AP-CU13-13 → la compra no se confirmo con el segundo factor; otro codigo de un caso de uso → {@code RECHAZADA}; un 4xx sin el (gateway, permisos, validacion) no dice nada de la compra → {@code NO_DISPONIBLE}. Solo identificadores en la bitacora (regla 90.2.1).
  */
 @Component
 public class BilleteraPorHttp implements BilleteraDeCompras {
@@ -227,6 +228,8 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
         return "HTTP_" + respondio.getStatusCode().value();
     }
 
+    private static final Pattern DE_UN_CASO_DE_USO = Pattern.compile("AP-CU[0-9]+-[0-9]{2}");
+
     /** El codigo del contrato de errores de nucleo (AP-CU13-NN) decide; el texto nunca. */
     static Resultado clasificar(RestClientResponseException respondio) {
         String codigo = "";
@@ -235,7 +238,7 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
                     .path("codigo")
                     .asText("");
         } catch (Exception ilegible) {
-            return pasajero(respondio) ? Resultado.NO_DISPONIBLE : Resultado.RECHAZADA;
+            return Resultado.NO_DISPONIBLE; // no lo contesto nucleo: no dice nada de la compra
         }
         if (pasajero(respondio)) {
             return Resultado.NO_DISPONIBLE;
@@ -248,7 +251,7 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
             case "AP-CU13-03" -> Resultado.YA_CERRADA;
             case "AP-CU13-12" -> Resultado.SIN_CONFIRMACION;
             case "AP-CU13-13" -> Resultado.CONFIRMACION_INVALIDA;
-            default -> Resultado.RECHAZADA;
+            default -> DE_UN_CASO_DE_USO.matcher(codigo).matches() ? Resultado.RECHAZADA : Resultado.NO_DISPONIBLE;
         };
     }
 }

@@ -140,14 +140,22 @@ class BilleteraPorHttpTest extends BaseDeBilleteraPorHttp {
     }
 
     @Test
-    @DisplayName("inválido: otro 4xx → RECHAZADA (definitivo); 4xx ilegible → RECHAZADA")
+    @DisplayName(
+            "inválido: solo un código de caso de uso es un rechazo definitivo; un 4xx que no lo trae no dice nada de la compra")
     void rechazos() throws IOException {
         assertThat(contra(422, error("AP-CU13-05"), SERVICIO)
                         .pagar(RETENCION, "k")
                         .resultado())
                 .isEqualTo(Resultado.RECHAZADA);
-        assertThat(contra(403, "no es json", SERVICIO).pagar(RETENCION, "k").resultado())
-                .isEqualTo(Resultado.RECHAZADA);
+        // El gateway durante un despliegue, un permiso que falta o un pedido mal formado: la retencion anterior puede
+        // existir.
+        for (var ajeno : java.util.List.of("no es json", "", error("OTRO"), error("AP-VAL-02"), error("AP-SEG-02"))) {
+            for (int estado : new int[] {400, 403, 404, 422}) {
+                assertThat(contra(estado, ajeno, SERVICIO).pagar(RETENCION, "k").resultado())
+                        .as(estado + " " + ajeno)
+                        .isEqualTo(Resultado.NO_DISPONIBLE);
+            }
+        }
     }
 
     @Test

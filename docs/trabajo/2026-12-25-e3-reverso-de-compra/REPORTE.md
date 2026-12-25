@@ -1,6 +1,6 @@
 # Reporte — E3 · Una compra cuyo pago se reversó se ve como revertida
 
-> **AVANCE: 28 / 28 — 100 %.**
+> **AVANCE: 29 / 29 — 100 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225-h2`, sobre #977
 - Peldaño de evidencia alcanzado: `TESTED`; el corte de tarifas y de núcleo, `VERIFIED` con servicios
@@ -30,6 +30,7 @@
 | H4.S2.M2 | Lista de compras trabadas, la misma cuenta que la alarma | `--tests '*CU139ComprasTrabadas*'` | PASS |
 | H4.S2.M3 | Solo Tesorería y Soporte la ven | `webTest --tests '*ComprasTrabadas*'` | PASS |
 | H4.S1.M5 | Tarifas o núcleo mueren durante una entrega: se paga sola al volver, una vez | `recorridos_t2.py <TMP> mte` ×3 y `r8` | PASS: a los 10, 0 y 0 segundos; `evidencia/corte-de-servicios-reales.txt` |
+| H4.S1.M6 | Un 4xx sin código de caso de uso (gateway, permisos, validación) no cierra la compra ni el pago: se reintenta | `test --tests '*BilleteraPorHttp*'` | PASS; antes, rechazo definitivo con el saldo que podía estar apartado. La prueba anterior pedía lo contrario para un cuerpo ilegible: se cambió el requisito, no se aflojó |
 | H5.S1.M1 | Tras retirar se ve el saldo nuevo y el comprobante | `yarn test` | PASS |
 | H5.S1.M2 | Se explica la espera de una cuenta recién cambiada | `yarn test` | PASS |
 | H5.S1.M3 | Usuarios no desborda en tablet | `yarn playwright test` | PASS; capturas miradas |
@@ -47,7 +48,7 @@ ninguna dentro de este plan
 ## Evidencia
 ```text
 sobre la unión con #977 (9f85a84bc):
-publicidad: integrationTest 388 · webTest 206 · test 130 · contractTest 17 · testBarrido 2, fallos 0
+publicidad: integrationTest 388 · webTest 206 · test 130 · contractTest 17 · testBarrido 2, fallos 0 (repetida después de H4.S1.M6)
 tarifas: integrationTest 227 · webTest 114 · test 83 · testBarrido 2, fallos 0
 cumplimiento 428 · 138 · 49 · 2, identidad 534 · 243 · 272 · 3 y notificaciones 266 · 63 · 167 · 2, fallos 0
 contratos de todos los servicios, comun-web y barrido general: en verde · verificar_rol_real: salida 0

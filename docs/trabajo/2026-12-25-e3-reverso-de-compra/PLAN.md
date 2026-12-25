@@ -71,6 +71,7 @@ Causa: tarifas reservaba la clave por 24 horas; si moría cotizando, cada reinte
 | H4.S1.M3 | Con otro servicio caído, publicidad reintenta siempre a los 30 segundos | se paga al volver, una sola vez | `:servicios:publicidad:integrationTest --tests '*CU139PagoAlVolver*'` → verde | HECHO |
 | H4.S1.M4 | La métrica de compras trabadas cuenta lo que lleva 10 minutos sin pagarse o sin devolverse | a los 9 minutos no cuenta, a los 11 sí | mismo comando → verde | HECHO |
 | H4.S1.M5 | El corte con los servicios reales | matar tarifas en una entrega y medir desde que vuelve: 2 minutos como mucho, un solo pago | `recorridos_t2.py <TMP> mte` ×3 y `r8` → `PAGADA`, un pago | HECHO |
+| H4.S1.M6 | Un 4xx sin código de caso de uso no cierra la compra ni el pago (condición 181, E1) | gateway, permisos o validación: se reintenta; solo un `AP-CU…` es un rechazo | `:servicios:publicidad:test --tests '*BilleteraPorHttp*'` → verde | HECHO |
 
 ### H4.S2 — Operaciones ve cuáles son (para producción, no para TEST)
 **CA:** Dada la alarma de compras trabadas, cuando Tesorería o Soporte la abre, entonces ve qué negocio espera, desde cuándo, en qué paso y con qué código falló, sin datos de quien compró. **DoD:** los comandos de la tabla. **Estado:** HECHO
