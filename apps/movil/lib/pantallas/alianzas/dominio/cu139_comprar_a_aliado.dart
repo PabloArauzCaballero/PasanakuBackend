@@ -44,6 +44,7 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
     required String socioId,
     required Future<String?> Function(LigaduraDeCompra ligadura) confirmar,
     String? sucursalId,
+    bool aunqueHayaOtra = false,
   }) async {
     if (state.isLoading) return;
     state = const AsyncLoading<SalidaCompra?>();
@@ -51,21 +52,22 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
     final enDuda = ref.read(comprasEnDudaProvider);
     final formulario = formularioDe(publicacionId);
     final contenido = '$monto|${sucursalId ?? ''}';
+    // Hasta que la compra sale, ningún fallo dice nada de una que ya estaba en duda.
+    var salio = false;
     try {
       final cuenta = await ref.read(cuentaPropiaProvider.future);
       if (cuenta == null) {
         state = AsyncError(const SinBilleteraActiva(), StackTrace.current);
         return;
       }
-      if (!ref.read(idempotenciaProvider).containsKey(formulario)) {
-        // La app se cerró sin saber si la compra se hizo: se retoma esa, no se hace otra.
-        if (await enDuda.leer(publicacionId) case final previa?) {
-          claves.restaurar(
-            formulario,
-            previa.clave,
-            contenido: previa.contenido,
-          );
+      if (await enDuda.leer(publicacionId) case final otra?) {
+        // Con otra sucursal u otro precio sería una segunda compra: que lo sepa antes.
+        if (otra.contenido != contenido && !aunqueHayaOtra) {
+          state = AsyncError(const CompraSinConfirmar(), StackTrace.current);
+          return;
         }
+        // No se supo si se hizo: se retoma esa misma, aunque la app se haya cerrado.
+        claves.restaurar(formulario, otra.clave, contenido: otra.contenido);
       }
       final clave = claves.claveDe(formulario, contenido: contenido);
       final previa = _confirmada;
@@ -94,6 +96,7 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
           moneda: PrecioDelCatalogoMonedaEnum.BOB,
         ),
       );
+      salio = true;
       final r = await ref
           .read(dioProvider)
           .post<Map<String, dynamic>>(
@@ -126,9 +129,10 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
         ..invalidate(saldoProvider)
         ..invalidate(misComprasProvider);
     } catch (e) {
-      claves.trasElFallo(formulario, e);
-      // Un rechazo cierra el intento: el próximo lleva otra clave y otra confirmación.
-      if (esRechazoDefinitivo(e)) {
+      // Solo la respuesta a la compra, y solo si dice que no se hizo, cierra el intento: el
+      // próximo lleva otra clave y otra confirmación. Cualquier otro fallo la deja en duda.
+      if (salio && noSeHizoLaCompra(e)) {
+        claves.cerrar(formulario);
         _confirmada = null;
         await enDuda.borrar(publicacionId);
       }

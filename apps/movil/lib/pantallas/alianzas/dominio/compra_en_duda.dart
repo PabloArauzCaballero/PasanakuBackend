@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../dominio/cliente.dart' show errorDeDominio;
+import '../../../dominio/errores.dart';
 import '../../../dominio/puertos/almacen_seguro.dart';
 import '../../../proveedores/sesion.dart';
 
@@ -69,6 +71,34 @@ class ComprasEnDuda {
       // Vence sola.
     }
   }
+}
+
+/// Hay una compra del mismo producto que no se sabe si se hizo, con otra sucursal u otro precio.
+class CompraSinConfirmar implements Exception {
+  const CompraSinConfirmar();
+}
+
+/// Los rechazos con los que el contrato de `comprarAAliado` dice que la compra NO se hizo. Es una
+/// lista cerrada: todo lo demás (409 «en proceso», 401, un código nuevo, 5xx) deja la duda, porque
+/// soltar la clave de más compra dos veces. Quedan afuera a propósito AP-CU139-08 (la clave es de
+/// otra operación) y -09 (la billetera no respondió).
+const _noSeHizo = {
+  'AP-CU139-01', // cambió el precio
+  'AP-CU139-02', // ya no está a la venta
+  'AP-CU139-03', // sin unidades
+  'AP-CU139-04', // no alcanza el saldo
+  'AP-CU139-05', // plazo de entrega
+  'AP-CU139-10', // la billetera la rechazó
+  'AP-CU139-11', // la sucursal ya no entrega
+  'AP-CU13-12', // faltó la confirmación
+  'AP-CU13-13', // la confirmación no sirve
+};
+
+bool noSeHizoLaCompra(Object e) {
+  final error = errorDeDominio(e);
+  return error is ErrorDeApi &&
+      error.estado == 422 &&
+      _noSeHizo.contains(error.codigo);
 }
 
 final comprasEnDudaProvider = Provider<ComprasEnDuda>(

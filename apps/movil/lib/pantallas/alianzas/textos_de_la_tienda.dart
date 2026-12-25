@@ -77,6 +77,9 @@ abstract final class TextosDeLaTienda {
   static const confirmarTitulo = 'Confirmá tu compra';
   static String confirmar(String importe) => 'Comprar por $importe';
   static const comprando = 'Comprando…';
+  static const compraSinConfirmar =
+      'Hace poco intentaste comprar esto y no llegamos a saber si se hizo. Mirá «Mis compras» '
+      'antes de seguir. Si igual querés hacer otra compra, tocá «Comprar» de nuevo.';
   static String avisoDe(SalidaCompraEstadoEnum estado, String aliado) =>
       switch (estado) {
         SalidaCompraEstadoEnum.RETENIDA => listo(aliado),
