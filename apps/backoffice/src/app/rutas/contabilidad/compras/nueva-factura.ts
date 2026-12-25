@@ -82,7 +82,7 @@ export class NuevaFactura implements OnInit {
   })
 
   ngOnInit(): void {
-    void this.borrador.recuperar()
+    this.borrador.recuperar()
   }
 
   protected cerrar(abierto: boolean): void {
@@ -98,7 +98,7 @@ export class NuevaFactura implements OnInit {
     this.f.enviar(
       () => this.cargar({ terceroComercialId, ordenCompraId, ...(centroCostoId ? { centroCostoId } : {}), ...(cuentaGastoId ? { cuentaGastoId } : {}), ...(ivaDeclarado ? { ivaDeclarado } : {}), numeroFactura, fechaEmision: this.emision(), fechaVencimiento: this.vencimiento(), monto: this.montoDelContrato()! }),
       () => {
-        void this.borrador.terminar()
+        this.borrador.terminar()
         this.cargada.emit(numeroFactura)
       },
     )

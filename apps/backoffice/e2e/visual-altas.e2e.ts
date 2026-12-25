@@ -54,8 +54,8 @@ for (const v of VIEWPORTS) {
       await page.getByRole('button', { name: 'Cargar la factura' }).click()
       await expect(page.getByText('Supera lo que queda por facturar')).toBeVisible()
       await foto('nueva-factura')
-      // Lo escrito queda en el navegador (IndexedDB real): se cierra sin preguntar y al volver sigue.
-      await expect(page.getByText('Guardado en este navegador')).toBeVisible()
+      // Lo escrito queda en la memoria de la pestaña: se cierra sin preguntar y al volver sigue.
+      await expect(page.getByText('Si cerrás este formulario')).toBeVisible()
       await page.getByRole('button', { name: 'Cancelar' }).click()
       await expect(page.getByLabel('Monto de la factura')).toHaveCount(0)
       await page.getByRole('button', { name: 'Cargar una factura de la orden OC-0001' }).click()
@@ -79,17 +79,20 @@ for (const v of VIEWPORTS) {
   }
 }
 
-test('factura · el borrador sobrevive a recargar la página y a volver a ingresar', async ({ page }) => {
+test('factura · nada de lo escrito queda guardado en el navegador', async ({ page }) => {
   const cargar = page.getByRole('button', { name: 'Cargar una factura de la orden OC-0001' })
   await abrir(page)
   await cargar.click()
   await page.getByLabel('Número de la factura').fill('F-77')
-  await expect(page.getByText('Guardado en este navegador')).toBeVisible()
+  await expect(page.getByText('Si cerrás este formulario')).toBeVisible()
+  const guardado = await page.evaluate(async () => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, (await indexedDB.databases()).map((b) => b.name)]))
+  expect(guardado).not.toContain('F-77')
+  expect(guardado).not.toContain('borradores')
   await page.unrouteAll({ behavior: 'ignoreErrors' })
   await page.reload()
   await abrir(page)
   await cargar.click()
-  await expect(page.getByLabel('Número de la factura')).toHaveValue('F-77')
+  await expect(page.getByLabel('Número de la factura')).toHaveValue('')
 })
 
 for (const [nombre, proveedores, visible] of [

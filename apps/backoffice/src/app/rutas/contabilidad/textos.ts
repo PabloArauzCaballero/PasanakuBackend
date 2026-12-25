@@ -73,7 +73,7 @@ export const textosContabilidad = {
     explicacionOrden: 'Nace en borrador: la aprueba otra persona, y recién ahí se le cargan facturas.',
     explicacionFactura: (proveedor: string) => `Factura de ${proveedor}. Cargarla no la paga: la aprueba otra persona y la paga Tesorería.`,
     borradorRecuperado: 'Recuperamos lo que habías escrito.', empezarDeCero: 'Empezar de cero',
-    borradorGuardado: 'Guardado en este navegador: si cerrás, sigue acá cuando vuelvas.', sinProveedores: 'No hay proveedores. Dá de alta al primero para poder crearle una orden de compra.',
+    borradorGuardado: 'Si cerrás este formulario, lo escrito sigue acá mientras no recargues la página.', sinProveedores: 'No hay proveedores. Dá de alta al primero para poder crearle una orden de compra.',
     estadosProveedor: { ACTIVO: 'Activo', BLOQUEADO: 'Bloqueado', INACTIVO: 'Inactivo' } as const,
     yaExistia: (nombre: string) => `Ese documento ya es de «${nombre}». No se creó otro: usá ese proveedor, y si el nombre no es el que esperabas, revisá el documento.`,
     proveedorCreado: (nombre: string) => `«${nombre}» ya se puede elegir en una orden de compra.`,
