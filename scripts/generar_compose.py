@@ -113,6 +113,8 @@ DE_DESARROLLO = {
     "ENTREGAS_ACH_SIMULADO_HABILITADO": "true",
     "ENTREGAS_COMPLETAR_TURNOS_HABILITADO": "false",
     "INVERSIONES_ALIADO_MODO": "deshabilitado",
+    # Inversiones NUEVAS apagadas en todos los ambientes (decision del usuario 2026-12-25, ADR-094). No frena rescates.
+    "INVERSIONES_ORDENES_HABILITADAS": "${INVERSIONES_ORDENES_HABILITADAS:-false}",
     "INVERSIONES_ALIADO_URL": "http://127.0.0.1:4030",
     "INVERSIONES_ALIADO_API_KEY": "",
     "INVERSIONES_ALIADO_FIRMA_SECRETO": "",
@@ -292,6 +294,9 @@ DE_DESARROLLO = {
     # identidad · F1.L4.M13: piso de tiempo de las respuestas uniformes del alta y tope diario de avisos al dueño.
     # identidad · D39: codigo por correo para operadores (solo TEST); apagado en desarrollo.
     "IDENTIDAD_FACTOR_CORREO_OPERADOR": "false",
+    # identidad · CU-197: lista «ROL=correo» de operadores a invitar al arrancar. En desarrollo no se siembra.
+    "IDENTIDAD_SIEMBRA_OPERADORES": "",
+    "IDENTIDAD_SIEMBRA_ARCHIVO": "",
     "IDENTIDAD_PISO_RESPUESTA_MS": "800",
     "IDENTIDAD_TOPE_AVISOS_ALTA_AJENA": "3",
     # nucleo-financiero · consumo de aportes.aporte_cobrado (debita al participante, acredita al grupo, asienta en el mayor):
@@ -452,6 +457,8 @@ DE_ENTORNO = {
     "QR_INTERNO_CLAVE": "${QR_INTERNO_CLAVE}",
     # Inversiones queda con el aliado DESHABILITADO hasta que exista uno contratado (DR-INV-01).
     "INVERSIONES_ALIADO_MODO": "deshabilitado",
+    # Inversiones NUEVAS apagadas en todos los ambientes (decision del usuario 2026-12-25, ADR-094). No frena rescates.
+    "INVERSIONES_ORDENES_HABILITADAS": "${INVERSIONES_ORDENES_HABILITADAS:-false}",
     "INVERSIONES_ALIADO_URL": "http://127.0.0.1:4030",
     "INVERSIONES_ALIADO_API_KEY": "${INVERSIONES_ALIADO_API_KEY:-}",
     "INVERSIONES_ALIADO_FIRMA_SECRETO": "${INVERSIONES_ALIADO_FIRMA_SECRETO:-}",
@@ -568,6 +575,9 @@ DE_ENTORNO = {
     "EXIGIR_CUENTA_DE_SERVICIO": "${EXIGIR_CUENTA_DE_SERVICIO:-false}",
     # identidad · D39: codigo por correo para operadores, SOLO TEST. Opcional (`:-false`): produccion no lo carga.
     "IDENTIDAD_FACTOR_CORREO_OPERADOR": "${IDENTIDAD_FACTOR_CORREO_OPERADOR:-false}",
+    # identidad · CU-197: correos de personas, solo en el entorno (docs/operacion/ingreso-al-backoffice.md). Opcional.
+    "IDENTIDAD_SIEMBRA_OPERADORES": "${IDENTIDAD_SIEMBRA_OPERADORES:-}",
+    "IDENTIDAD_SIEMBRA_ARCHIVO": "${IDENTIDAD_SIEMBRA_ARCHIVO:-}",
     "IDENTIDAD_PISO_RESPUESTA_MS": "${IDENTIDAD_PISO_RESPUESTA_MS:-800}",
     "IDENTIDAD_TOPE_AVISOS_ALTA_AJENA": "${IDENTIDAD_TOPE_AVISOS_ALTA_AJENA:-3}",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",

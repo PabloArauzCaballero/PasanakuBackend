@@ -138,7 +138,8 @@ final class LecturaDeUsuariosInternos {
                 .from(FACTOR_MFA)
                 .where(FACTOR_MFA.USUARIO_ID.eq(usuarioId))
                 .and(FACTOR_MFA.ACTIVO.isTrue())
-                .and(FACTOR_MFA.CONFIRMADO_EN.isNotNull()));
+                .and(FACTOR_MFA.CONFIRMADO_EN.isNotNull())
+                .and(FACTOR_MFA.TIPO.ne("RESPALDO")));
     }
 
     /**
