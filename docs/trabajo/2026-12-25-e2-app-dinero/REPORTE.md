@@ -1,6 +1,6 @@
 # Reporte — E2: cargar, pagar, retirar e inicio rápido en la app
 
-> **AVANCE: 35 / 37 — 94,6 %.** El escaneo de secretos de #980 sigue en rojo: marca la clave de ejemplo pública del RFC 6455 en un commit viejo (no es un secreto). Se resuelve con una rama nueva sin ese commit, que espera permiso para subirse. Probado contra **dobles** del contrato, no contra el servidor. **Este cambio va después del de E1:** pagar por QR y retirar necesitan su nucleo-financiero 3.0.0. No se probó en un teléfono, con la cámara ni en TEST.
+> **AVANCE: 36 / 37 — 97,3 %.** El escaneo de secretos de #980 sigue en rojo: marca la clave de ejemplo pública del RFC 6455 en un commit viejo (no es un secreto). Se resuelve con una rama nueva sin ese commit, que espera permiso para subirse. Probado contra **dobles** del contrato, no contra el servidor. **Este cambio va después del de E1:** pagar por QR y retirar necesitan su nucleo-financiero 3.0.0. No se probó en un teléfono, con la cámara ni en TEST.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e2-app-dinero-20261225` (desde dev a1839f59)
 - Peldaño de evidencia: `TESTED` en la app (pruebas dirigidas, regresión, goldens y capturas miradas; servidor simulado). `VERIFIED` en el nginx (servidor real, gateway simulado) y en la bandera de la web (dos builds abiertas en Chromium). El trabajo queda en el más bajo: `TESTED`.
@@ -24,6 +24,7 @@
 | H6.S1.M5 | Goldens que cambiaban a propósito, regenerados en Linux | `flutter test test/goldens` | PASS |
 | H6.S1.M6 | Prueba intermitente ajena, corregida: el logo se lee en diferido y cambia el alto de la banda (178 o 227 px), así que la primera captura salía de dos formas. Se precarga con el ayudante que ya existía; ninguna aserción cambió | `flutter test test/identidad/nota_de_custodia_visible_test.dart` ×3 | PASS |
 | H6.S1.M7 | P1 de la revisión: con un pago en duda, un 401, 403 o 409 hacía decir «El pago no se hizo» y soltaba la clave. Ahora la suelta solo una lista cerrada de códigos, en las cinco operaciones con plata | `flutter test test/unidad/clave_en_la_duda_test.dart test/billetera/pagar_con_qr_test.dart` | PASS (antes: 35 fallas) · tabla más abajo |
+| H6.S1.M8 | La rama que reemplaza a #980 pasa el escaneo de secretos sin excepciones nuevas (corrida local, no el CI) | gitleaks 8.24.3 → `evidencia/escaneo-secretos.txt` | PASS |
 | H6.S1.M4 | PR a `dev` | enlace en «PR» | abierto |
 | H7.S1.M1 | Confirmación común `confirmarOperacion`, lista para la compra de E4 | `flutter test test/billetera/confirmar_operacion_test.dart` | PASS |
 | H7.S1.M2 | El pago por QR manda `PAGO_QR`; el retiro sigue en `RETIRO` | `flutter test test/billetera/pagar_con_qr_test.dart` | PASS |
@@ -37,7 +38,7 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H6.S1.M8 — escaneo de secretos en verde | BLOQUEADO (`DECISION_REQUIRED`) | La línea ya genera la clave al azar, pero el escaneo recorre los commits. Decisión de la orquestadora: sin excepciones, rama nueva desde `dev` sin ese commit. El usuario tiene que autorizar subirla |
+| Job de secretos del CI en verde | Pendiente de autorización | El escaneo local con la misma versión y configuración pasa en las ramas de reemplazo (`evidencia/escaneo-secretos.txt`); #980 sigue en rojo por un commit viejo. El usuario tiene que autorizar subir las ramas |
 | H7.S1.M5 — destinos de los avisos push | DESCARTADO | Cedido a E8, que lo lleva en su PR |
 
 Fuera del plan, y de otros:
