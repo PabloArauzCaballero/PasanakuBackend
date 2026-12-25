@@ -57,7 +57,7 @@ traer() { # nombre-del-compose  ruta-en-el-mirror
   log "ERROR: no pude traer $1"; return 1
 }
 traer postgres:16 library/postgres:16 && traer redis:7.4.2-alpine library/redis:7.4.2-alpine \
-  && traer edoburu/pgbouncer:latest edoburu/pgbouncer:latest && traer confluentinc/cp-kafka:7.7.1 confluentinc/cp-kafka:7.7.1 \
+  && traer edoburu/pgbouncer:latest edoburu/pgbouncer:latest && traer confluentinc/cp-kafka:8.2.5 confluentinc/cp-kafka:8.2.5 \
   && traer nginx:1.27-alpine library/nginx:1.27-alpine && traer eclipse-temurin:21-jre library/eclipse-temurin:21-jre \
   && traer eclipse-temurin:21-jdk library/eclipse-temurin:21-jdk && traer adobe/s3mock:4.7.0 adobe/s3mock:4.7.0 || exit 4
 

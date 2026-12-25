@@ -6,7 +6,7 @@
 #
 #   despliegue/host/pruebas/probar_vigia.sh <directorio-de-trabajo-nuevo>
 #
-# Exige las imagenes postgres:16, edoburu/pgbouncer:latest, redis:7.4.2-alpine, confluentinc/cp-kafka:7.7.1
+# Exige las imagenes postgres:16, edoburu/pgbouncer:latest, redis:7.4.2-alpine, confluentinc/cp-kafka:8.2.5
 # y alpine:3.20 ya descargadas, y que no existan contenedores aportaya-*. Al terminar DETIENE lo que
 # levanto; no borra nada. NUNCA correr en un host con AportaYa de verdad.
 set -euo pipefail
@@ -37,7 +37,7 @@ printf 'FROM alpine:3.20\nCOPY --chmod=755 php /usr/bin/php\nCMD ["sleep","10000
 docker build -q -t prueba/coolify-doble "$T/coolify" >/dev/null
 docker tag alpine:3.20 aportaya/kong:test
 docker tag alpine:3.20 aportaya/web:test
-docker tag confluentinc/cp-kafka:7.7.1 aportaya/identidad:test
+docker tag confluentinc/cp-kafka:8.2.5 aportaya/identidad:test
 docker network inspect aportaya-interna >/dev/null 2>&1 || docker network create aportaya-interna >/dev/null
 
 cp "$HOSTD/infra-compose.yml" "$T/host/infra/docker-compose.yml"
