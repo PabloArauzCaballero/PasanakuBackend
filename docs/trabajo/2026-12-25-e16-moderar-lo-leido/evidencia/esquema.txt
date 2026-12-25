@@ -20,3 +20,7 @@ semillas: exit 0; humo: OK=162 FALLA=0
 == repetido sobre el tramo 2B 7f2521afc (trae #999) ==
 desde 7f2521afc, desde dev 09133123a y desde test e0e600dbc, y encima el nuestro: exit 0, 0 lineas distintas de 22739
 semillas: exit 0; humo: OK=174 FALLA=0
+
+== punta final del 2B, f5308c0f2 (suma documentos, una linea de humo y el formato de una prueba) ==
+secuencia del CI en una base nueva: aplicar dos veces, sembrar dos veces, semillas de dev: exit 0; humo con revisar_humo.py: exit 0
+yarn lint: 10 de 10 paquetes; los dos de Flutter no se corrieron, porque este entorno no lo tiene

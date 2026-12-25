@@ -2,7 +2,7 @@
 
 > **AVANCE: 8 / 8 — 100 %.**
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e16-moderar-lo-leido-20261225`, al día con el tramo 2B `7f2521afc`, que trae #999 (PR #1109)
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e16-moderar-lo-leido-20261225`, al día con el tramo 2B `f5308c0f2`, que trae #999 (PR #1109)
 - Peldaño de evidencia alcanzado: `TESTED`. Falta recorrerlo con los servicios reales.
 
 ## Completado
