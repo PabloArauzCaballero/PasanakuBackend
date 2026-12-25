@@ -251,7 +251,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 237 | Requisito para encender reemplazo o disolución: el resto de la 64-A (expediente firme, personas distintas y lista de grupos trabados) | Abierta | No lo reproduje; se apaga en TEST con la 185 | E7, R4 | Producción |
 | 238 | El cierre diario se completa cada día y hay extractos | Abierta | No lo reproduje; arreglo de E15 en la última unión. Falta saber cómo se cierran los días atrasados | E15, R7, R1, E4 | TEST |
 | 239 | «Cambiar contraseña» funciona en la app, de punta a punta | Abierta | No lo reproduje | E4, R2, R6 | TEST |
-| 240 | No se abre un expediente por mora a quien ya pagó o tiene la cuota reprogramada | Abierta | #1188, que reemplaza a #1019. No lo reproduje | E6, R1 | TEST |
+| 240 | No se abre un expediente por mora a quien ya pagó o tiene la cuota reprogramada | Abierta | #1188, que reemplaza a #1019. No lo reproduje. No frena TEST: si no llega con visto, es de producción (orquestadora, 25/12) | E6, R1 | TEST |
 
 ## Fuera de la lista, y también frena
 
