@@ -8,7 +8,7 @@ clase: FacturaProveedor
 modulo: "13 — Contabilidad Financiera y ERP"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 17
+columnas: 18
 fk_salientes: 7
 fk_entrantes: 4
 append_only: true
@@ -39,6 +39,7 @@ append_only: true
 | `asiento_contable_id` | UUID | FK | sí | FK, NULL, M3 |
 | `correccion_de` | UUID | — | sí | NULL |
 | `cuenta_gasto_id` | UUID | FK | sí | FK, NULL, M3 |
+| `iva_declarado` | DECIMAL(14,2) | — | sí | NULL |
 
 ## Reglas del catálogo
 
@@ -47,6 +48,7 @@ append_only: true
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
 | `ck_factura_proveedor_aprobacion` | CHECK | `aprobada_por`, `estado` |
+| `ck_factura_proveedor_iva` | CHECK | `iva_declarado`, `monto` |
 | `ck_factura_proveedor_pagado` | CHECK | `monto`, `monto_pagado` |
 | `ck_factura_proveedor_vencimiento` | CHECK | `fecha_emision`, `fecha_vencimiento` |
 | `uq_factura_proveedor_numero` | UNIQUE | expresión |
