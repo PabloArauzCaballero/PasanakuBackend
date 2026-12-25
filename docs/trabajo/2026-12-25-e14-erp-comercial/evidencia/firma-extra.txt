@@ -1,0 +1,33 @@
+Rama claude/e14-firma-extra-20261225, commit df5730c1e. Resultados leídos de los XML de Gradle.
+
+integrationTest ok   rechaza por R-CTB-55 en la base: pagar sin la segunda firma, firmar dos veces o firmar lo que no la pide
+integrationTest ok   Dada una compra que llega al tope · Cuando la aprueba una sola persona · Entonces no se paga ni va al libro hasta que la aprueba otra que no intervino
+integrationTest ok   Dada una compra que espera la segunda firma · Cuando cierra su mes · Entonces el cierre lo muestra, no se frena, y al firmarla su gasto se informa con su fecha original
+integrationTest ok   repetition 1 of 5
+integrationTest ok   repetition 2 of 5
+integrationTest ok   repetition 3 of 5
+integrationTest ok   repetition 4 of 5
+integrationTest ok   repetition 5 of 5
+integrationTest ok   Dadas dos compras del mismo proveedor en siete días que juntas llegan al tope · Cuando van a aprobarse · Entonces cada una lo avisa y no se frena
+integrationTest ok   Dado un tope propuesto por Ana · Cuando lo confirma Ana · Entonces el sistema devuelve MISMA_PERSONA; con otra persona rige, y no cambia lo que ya estaba en curso
+integrationTest ok   Dado un tope en cero o desde ayer · Cuando se propone · Entonces el sistema devuelve TOPE_NO_ADMITIDO
+integrationTest ok   rechaza por R-CTB-56 un tope provisorio escrito por el servicio: solo se siembra
+integrationTest ok   Dado que no hay ningún tope · Cuando se aprueba una compra de cualquier importe · Entonces alcanza con una aprobación
+webTest ok   401 y 403 · sin token, o con el permiso de quien carga, aprueba o paga, no firma ni cambia el tope
+webTest ok   200, 201 y 204 · con su permiso firma, propone y confirma el sujeto del token
+
+integrationTest: 306 pruebas, 0 fallas, 0 salteadas
+test: 20 pruebas, 0 fallas, 0 salteadas
+testBarrido: 2 pruebas, 0 fallas, 0 salteadas
+webTest: 64 pruebas, 0 fallas, 0 salteadas
+
+gradlew spotlessApply testBarrido test webTest contractTest integrationTest -> BUILD SUCCESSFUL
+yarn typecheck -> rc=0
+yarn ng test --watch=false -> Tests 2075 passed (2075)
+playwright visual-compra-grande -> 12 passed (tres anchos, dos temas, red simulada)
+prueba_humo.sql -> OK=175 FALLA=0
+
+Commit e23f50e9a (documento sin letras ni números), después:
+gradlew, las mismas tareas -> BUILD SUCCESSFUL
+yarn ng test --watch=false -> Tests 2076 passed (2076)
+prueba_humo.sql en base nueva -> OK=175 FALLA=0

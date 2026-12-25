@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 54 / 61 — 88,5 %.**
+> **AVANCE: 60 / 63 — 95,2 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -56,6 +56,12 @@
 | H2.S2.M37 | El aviso de estado financiero generado dice si es provisorio o definitivo | `CU106DefinitivoTest`, rama `claude/e14-ficha-y-aviso-20261225` | PASS |
 | H2.S2.M35 | El control diario cuenta los documentos vigentes cuyo asiento Contabilidad revirtió a mano (`revertido_en_libro`) | `CU210AnulacionEnElLibroTest`, misma rama | PASS: ERP completo, 0 fallas |
 | H2.S2.M36 | La factura guarda el IVA que dice el papel, opcional y sin calcularlo; se ve en la lista y en la descarga | `CU103ListadoTest`, `elegir-gasto.spec.ts`, `visual-gasto-y-cobro.e2e.ts` (red simulada), rama `claude/e14-iva-declarado-20261225` | PASS: ERP completo, 2064 pruebas de pantalla, 3 anchos × 2 temas |
+| H2.S2.M12 | El tope de la segunda aprobación lo propone una persona y lo confirma otra, y rige desde su fecha | `CU211TopeDeCompraTest`, rama `claude/e14-firma-extra-20261225` df5730c1e | PASS, [evidencia/firma-extra.txt](./evidencia/firma-extra.txt) |
+| H2.S2.M39 | Desde el tope, sin la segunda aprobación la compra no se paga ni va al libro | `CU103SegundaAprobacionTest`, misma rama | PASS, [evidencia/firma-extra.txt](./evidencia/firma-extra.txt) |
+| H2.S2.M40 | Compras al mismo proveedor en siete días que juntas llegan al tope: se avisa, sin bloquear | `CU103SegundaAprobacionTest` | PASS, [evidencia/firma-extra.txt](./evidencia/firma-extra.txt) |
+| H2.S2.M41 | Al ir a cerrar el mes se ven las compras que esperan la firma, y el mes cierra igual | `CU103SegundaAprobacionTest` | PASS, [evidencia/firma-extra.txt](./evidencia/firma-extra.txt) |
+| H2.S2.M42 | Un documento de proveedor sin letras ni números se rechaza | `CU102ProveedoresTest`, e23f50e9a | PASS, [evidencia/firma-extra.txt](./evidencia/firma-extra.txt) |
+| H2.S3.M16 | La pantalla pide la firma, avisa, dice si no hay tope y deja cambiarlo entre dos | `compra-grande.spec`, `visual-compra-grande` | PASS con red simulada, [evidencia/firma-extra.txt](./evidencia/firma-extra.txt) |
 
 ## A medias
 ninguna
@@ -63,7 +69,6 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H2.S2.M12, M39, M40 y H2.S3.M16 · firma extra | TODO | El nombre del permiso, de E13, y un número de regla, de la orquestadora. Se dividió en cuatro al definirse el alcance |
 | H2.S2.M31 · nota de crédito | TODO | La parte de E15 en dev; la cuenta y el saldo a favor los decide Contabilidad |
 | H2.S3.M5 · ficha con su asiento | TODO | #1076, que trae la pantalla del asiento |
 | H2.S3.M12 · adjunto y borrador | TODO | Nada |
@@ -85,7 +90,10 @@ Salida literal en [evidencia/lecturas.txt](./evidencia/lecturas.txt).
 - El cierre espera a los asientos en curso solo con la regla de E15 en la base: probado con las dos ramas unidas en una copia ([cierre-unido-con-e15.txt](./evidencia/cierre-unido-con-e15.txt)). Un asiento cuyo mes no existe hace que el cierre se rechace y lo diga; probado con #1029 y esa rama, repitiendo la consulta del libro en la prueba ([cierre-unido-con-e15-29.txt](./evidencia/cierre-unido-con-e15-29.txt)). Hasta que esa rama entre a `dev`, un asiento sin confirmar al empezar el cierre puede quedar fuera del total.
 - `aportaya.erp.dinero.habilitado` solo informa: quien corta los pagos en producción es el borde. Los dos se encienden a mano, y el control del CI falla si no coinciden.
 
+- La segunda aprobación se probó con el rol real de la base y contra un doble del libro; no con el servicio del libro levantado. Sus pantallas se vieron con red simulada.
+
 ## Desvíos del plan
+El tope de Bs 5.000 no se cargó: nadie tiene todavía el permiso de segunda aprobación y las compras grandes quedarían trabadas. Lo carga quien lo reciba, con la confirmación de otra persona.
 H2.S2.M13 cambió de criterio: E15 asienta en el primer período abierto, así que lo que hay que sostener es el total sellado.
 Las capturas mostraron tres defectos que se corrigieron: el vencimiento se veía un día antes, un importe sin formato y el estado tapado en tablet.
 La reproducción mostró que, con el rol real de la base, pagar una factura fallaba siempre. T1 ya lo había arreglado en #989: se integró su rama en vez de repetirlo.
@@ -95,6 +103,9 @@ Se agregaron H2.S2.M15 a M17: salieron de la revisión de R6 y de la orquestador
 Una función de la base que usa el pago no la veía el servicio desplegado. Se corrigió antes de publicar un PR, y las pruebas de `erp` corren ahora con la ruta de esquemas real.
 
 ## Riesgos residuales
+**La segunda aprobación está programada y apagada.** Hasta que E13 siembre el permiso, haya al menos dos personas con él y carguen el tope, alcanza con una aprobación. La pantalla lo dice. Además falta sumar ese permiso al menú del backoffice, que es de E5 y E13.
+
+«1234567-1» y «12345671» se toman por el mismo documento (P2 de R6). Si el complemento distingue a dos personas lo tiene que confirmar quien conozca el formato; hasta entonces, la pantalla muestra de quién es la ficha encontrada.
 **Nadie puede cerrar un mes real antes de que entre el cambio de E15.** Sin él, los asientos automáticos nacen sin período y el mes se sellaría en cero, sin vuelta atrás. #1029 y ese cambio entran juntos.
 La base no compara el total sellado con el del libro: son de servicios distintos. Lo controla `erp` al cerrar, pidiéndole los totales al libro.
 Los asientos automáticos dependen de que entren juntas las ramas del ERP y la del libro (E15).
