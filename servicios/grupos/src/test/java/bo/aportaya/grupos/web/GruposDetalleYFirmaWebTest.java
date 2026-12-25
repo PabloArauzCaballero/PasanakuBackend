@@ -82,6 +82,10 @@ class GruposDetalleYFirmaWebTest extends BaseDeDetalleYFirmaWeb {
 
     /** El organizador de un grupo de 10 que pide MEDIA, con {@code firmados} OCUPADO y {@code reservados} sin firmar. */
     private static ConsultarDetalleDelGrupo.Detalle paraIniciar(int firmados, int reservados) {
+        return paraIniciar(firmados, reservados, false);
+    }
+
+    private static ConsultarDetalleDelGrupo.Detalle paraIniciar(int firmados, int reservados, boolean iniciado) {
         var d = unDetalle();
         return new ConsultarDetalleDelGrupo.Detalle(
                 d.grupoId(),
@@ -99,7 +103,7 @@ class GruposDetalleYFirmaWebTest extends BaseDeDetalleYFirmaWeb {
                 null,
                 null,
                 d.integrantes(),
-                new ConsultarDetalleDelGrupo.Inicio(new BigDecimal("500.00"), firmados, reservados));
+                new ConsultarDetalleDelGrupo.Inicio(new BigDecimal("500.00"), firmados, reservados, iniciado));
     }
 
     @Test
@@ -119,6 +123,17 @@ class GruposDetalleYFirmaWebTest extends BaseDeDetalleYFirmaWeb {
         when(detalle.consultar(eq(GRUPO), any())).thenReturn(paraIniciar(8, 1));
         mvc.perform(get("/grupos/{g}/detalle", GRUPO).with(Sesiones.como("PARTICIPANTE")))
                 .andExpect(jsonPath("$.puedoIniciar").value(false));
+    }
+
+    @Test
+    @DisplayName("CU-69 · 200: dice si el grupo ya empezo, que el estado solo no lo dice")
+    void detalleDeUnoIniciado() throws Exception {
+        for (boolean iniciado : new boolean[] {true, false}) {
+            when(detalle.consultar(eq(GRUPO), any())).thenReturn(paraIniciar(10, 0, iniciado));
+            mvc.perform(get("/grupos/{g}/detalle", GRUPO).with(Sesiones.como("PARTICIPANTE")))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.iniciado").value(iniciado));
+        }
     }
 
     @Test

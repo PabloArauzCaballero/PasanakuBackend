@@ -32915,6 +32915,13 @@
           "descripcion": "Quien consulta organiza el grupo, el grupo esta en ABIERTO_A_INSCRIPCION, alcanza minimoParaIniciar y no hay cupos RESERVADO. Lo que decide es el servidor al iniciar."
         },
         {
+          "nombre": "iniciado",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El grupo ya empezo: abrio su primer periodo. Un grupo iniciado sigue en `estado` CONFORMADO, asi que CONFORMADO con `iniciado` verdadero es un grupo en curso. Sigue verdadero cuando termina."
+        },
+        {
           "nombre": "reglamento",
           "tipo": "ReglamentoParaFirmar",
           "requerido": false,
@@ -32962,6 +32969,7 @@
       "etapaMinima": "valor",
       "minimoParaIniciar": 1,
       "puedoIniciar": true,
+      "iniciado": true,
       "reglamento": {
         "texto": {},
         "hash": {},
