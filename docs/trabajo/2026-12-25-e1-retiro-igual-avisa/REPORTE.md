@@ -1,16 +1,16 @@
-> **AVANCE: 0 / 3 — 0 %.** Lo marcado SIN CORRER está escrito y todavía no se probó.
+> **AVANCE: 3 / 3 — 100 %.**
 
 # Reporte — Un retiro igual y reciente avisa antes de salir
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e1-dinero-servidor-20261225-h43` (sobre transferir a una sola persona)
-- Peldaño: `WRITTEN`. Todavía no se corrió nada de esto.
+- Peldaño: `TESTED`, por HTTP con PostgreSQL y el rol real; `identidad` y `publicidad` son dobles.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S1.M1 | Pedir otra vez el mismo retiro con otra clave contesta 422 AP-CU11-25, dice cuál es y no aparta nada. Con `esOtro` sale, con la misma clave y el mismo código. Seis a la vez: sale uno. Con la misma clave no avisa | `*CU11RetiroIgual*` | SIN CORRER |
-| H1.S1.M2 | `publicidad` pregunta por la compra y recibe la última retención, o `null`. A cualquier otro, 403 | `*CU139RetencionDeCompra*`, `*PagoAlAliadoWeb*` | SIN CORRER |
-| H1.S1.M3 | Regresión de `nucleo-financiero` y `auditoria`, y barrido | [pruebas.txt](./evidencia/pruebas.txt) | SIN CORRER |
+| H1.S1.M1 | Pedir otra vez el mismo retiro con otra clave contesta 422 AP-CU11-25, dice cuál es y no aparta nada. Con `esOtro` sale, con la misma clave y el mismo código. Seis a la vez: sale uno. Con la misma clave no avisa | `*CU11RetiroIgual*` | PASS |
+| H1.S1.M2 | `publicidad` pregunta por la compra y recibe la última retención, o `null`. A cualquier otro, 403 | `*CU139RetencionDeCompra*`, `*PagoAlAliadoWeb*` | PASS |
+| H1.S1.M3 | Regresión de `nucleo-financiero` y `auditoria`, y barrido | [pruebas.txt](./evidencia/pruebas.txt) | PASS |
 
 ## A medias
 ninguna

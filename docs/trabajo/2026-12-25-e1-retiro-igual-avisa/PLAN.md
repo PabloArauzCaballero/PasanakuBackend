@@ -20,15 +20,15 @@
 - Ambigüedades: los diez minutos son los que ya usa la app; confirma el usuario.
 
 ## H1 — El retiro repetido se ve antes de salir
-**CA:** Dado un retiro recién pedido, cuando se pide otro igual con otra clave, entonces no se aparta nada y se dice cuál es. **DoD:** los de abajo. **Estado:** EN CURSO
+**CA:** Dado un retiro recién pedido, cuando se pide otro igual con otra clave, entonces no se aparta nada y se dice cuál es. **DoD:** los de abajo. **Estado:** HECHO
 
 ### H1.S1 — Servidor
-**CA:** ídem. **DoD:** ídem. **Estado:** EN CURSO
+**CA:** ídem. **DoD:** ídem. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Aviso y confirmación | Avisa una vez; con `esOtro` sale; seis a la vez dejan uno | `*CU11RetiroIgual*` | TODO |
-| H1.S1.M2 | Consulta de la compra | La última, `null` si no hay, 403 a cualquier otro | `*CU139RetencionDeCompra*`, `*PagoAlAliadoWeb*` | TODO |
-| H1.S1.M3 | Regresión | 0 fallas | `nucleo-financiero`, `auditoria`, `testBarrido` | TODO |
+| H1.S1.M1 | Aviso y confirmación | Avisa una vez; con `esOtro` sale; seis a la vez dejan uno | `*CU11RetiroIgual*` | HECHO |
+| H1.S1.M2 | Consulta de la compra | La última, `null` si no hay, 403 a cualquier otro | `*CU139RetencionDeCompra*`, `*PagoAlAliadoWeb*` | HECHO |
+| H1.S1.M3 | Regresión | 0 fallas | `nucleo-financiero`, `auditoria`, `testBarrido` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
