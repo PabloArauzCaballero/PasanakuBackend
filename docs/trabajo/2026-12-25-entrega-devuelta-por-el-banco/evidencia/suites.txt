@@ -1,0 +1,9 @@
+# bash suites.sh: test webTest contractTest testBarrido integrationTest jacocoTestCoverageVerification, --rerun-tasks
+BUILD SUCCESSFUL in 6m 57s
+exit 0
+# idem, entregas y notificaciones (codigo final)
+BUILD SUCCESSFUL in 2m 39s
+exit 0
+nucleo-financiero pruebas 1289 omitidas 0 fallas 0
+entregas pruebas 498 omitidas 0 fallas 0
+notificaciones pruebas 394 omitidas 0 fallas 0

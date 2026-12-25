@@ -84,7 +84,7 @@ class ConsumidorDeAsientosKafkaTest {
                 .thenReturn(new ConsumoDeAsientos.Salida(ConsumoDeAsientos.Resultado.REGISTRADO, Optional.empty()));
         var consumidor = new ConsumidorDeAsientosKafka(soloAsiento, conBilletera, devueltas);
 
-        consumidor.alRecibir(deTipo("entregas.entrega_reversada"));
+        consumidor.alDevolver(deTipo("entregas.entrega_reversada"));
         verify(devueltas).procesar(any());
         verifyNoInteractions(conBilletera, soloAsiento);
         consumidor.alRecibir(deTipo("entregas.desembolso_acreditado"));
@@ -101,7 +101,7 @@ class ConsumidorDeAsientosKafkaTest {
 
     @Test
     @DisplayName(
-            "F2.L1.M01 · el consumidor no escucha respaldo ni cobertura empresarial: solo el desembolso confirmado y su devolucion, la comision devengada y los movimientos del fondo del grupo (D24)")
+            "F2.L1.M01 · el consumidor no escucha respaldo ni cobertura empresarial: solo el desembolso confirmado, la comision devengada y los movimientos del fondo del grupo (D24)")
     void sinTopicosDeRespaldo() throws Exception {
         var escucha = ConsumidorDeAsientosKafka.class
                 .getMethod("alRecibir", ConsumerRecord.class)
@@ -112,7 +112,6 @@ class ConsumidorDeAsientosKafkaTest {
         assertThat(escucha.topics())
                 .containsExactlyInAnyOrder(
                         "aportaya.entregas.desembolso_acreditado",
-                        "aportaya.entregas.entrega_reversada",
                         "aportaya.tarifas.comision_devengada",
                         "aportaya.garantia.fondo_devuelto",
                         "aportaya.garantia.cobertura_aplicada",
@@ -121,5 +120,19 @@ class ConsumidorDeAsientosKafkaTest {
                         "aportaya.garantia.recargo_anulado",
                         "aportaya.garantia.fondo_cerrado");
         assertThat(String.join(",", escucha.topics())).doesNotContain("respaldo_", "cobertura_empresarial");
+    }
+
+    @Test
+    @DisplayName(
+            "fuera de orden: la devolucion se escucha en otro grupo, para que un pago nuevo que se reintenta no impida leerla")
+    void laDevolucionTieneSuPropioOyente() throws Exception {
+        var devolucion = ConsumidorDeAsientosKafka.class
+                .getMethod("alDevolver", ConsumerRecord.class)
+                .getAnnotation(org.springframework.kafka.annotation.KafkaListener.class);
+        var asientos = ConsumidorDeAsientosKafka.class
+                .getMethod("alRecibir", ConsumerRecord.class)
+                .getAnnotation(org.springframework.kafka.annotation.KafkaListener.class);
+        assertThat(devolucion.topics()).containsExactly("aportaya.entregas.entrega_reversada");
+        assertThat(devolucion.groupId()).isNotEqualTo(asientos.groupId());
     }
 }

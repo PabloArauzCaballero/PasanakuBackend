@@ -99,6 +99,8 @@ normas: [ASFI conciliación, BCB pagos, contabilidad]
 - **El banco devuelve la plata (`R-DES-10`).** Llega por el mismo aviso firmado, con tipo `DEVOLUCION`. La orden queda
   `DEVUELTA_POR_BANCO`, que es final; la entrega vuelve a `AUTORIZADA` y una persona emite otra orden, a otra cuenta si el motivo es de la cuenta (`AP-CU28-25`). Salen el
   contra-asiento (`entregas.entrega_reversada`), el aviso para el turno (`entregas.turno_devuelto`) y el de la persona (`entregas.desembolso_devuelto`).
+  El pago y su devolución van por temas distintos y pueden llegar en cualquier orden: `desembolso_acreditado` y `entrega_reversada` llevan `numeroDePago`
+  (1 el primero, 2 el que sale después de una devolución), para que un pago nuevo no se tome por uno repetido.
   Si llega antes que la confirmación, nunca se dio por entregada: sale solo el aviso de la persona. Una devolución repetida no hace nada. Una parcial, con otra referencia o sobre una orden
   anulada o rechazada no mueve nada: abre una incidencia CRITICA.
 

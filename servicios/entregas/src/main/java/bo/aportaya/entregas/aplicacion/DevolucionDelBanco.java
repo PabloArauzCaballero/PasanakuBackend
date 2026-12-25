@@ -161,7 +161,8 @@ public class DevolucionDelBanco {
                 devoluciones.numeroDePago(dsl, orden.entregaId(), orden.id()),
                 ahora,
                 traza);
-        EventosDeLaDevolucion.devuelto(dsl, outbox, orden, entrega, motivo, ahora, traza);
+        EventosDeLaDevolucion.devuelto(
+                dsl, outbox, orden, entrega, entregas.usuarioBeneficiario(dsl, entrega.id()), motivo, ahora, traza);
         BITACORA.warn("CU-28 · el banco devolvio una entrega acreditada: orden={}, motivo={}", orden.id(), motivo);
         return new Salida(Resultado.DEVUELTA, DevolucionRepositorio.DEVUELTA);
     }
@@ -189,6 +190,7 @@ public class DevolucionDelBanco {
                 outbox,
                 orden,
                 entrega,
+                entregas.usuarioBeneficiario(dsl, entrega.id()),
                 motivo,
                 ahora,
                 UUID.fromString(ctx.traza().id()));

@@ -59,8 +59,6 @@ public class ConsumidorDeAsientosKafka {
             topics = {
                 // El desembolso que el proveedor CONFIRMO: entregas propone el asiento, el mayor lo registra una vez.
                 "aportaya.entregas.desembolso_acreditado",
-                // El banco devolvio esa plata: el contra-asiento (sufijo _reversada).
-                "aportaya.entregas.entrega_reversada",
                 // La comision devengada: tarifas propone D comisiones por cobrar / H ingreso e impuesto (H1.S2.M1).
                 "aportaya.tarifas.comision_devengada",
                 // La devolucion del fondo al cerrar el grupo: D reserva del fondo / H saldo de usuarios (D24).
@@ -81,11 +79,22 @@ public class ConsumidorDeAsientosKafka {
         BITACORA.info("evento {} ({}) -> {}", evento.eventoId(), evento.tipo(), resultado);
     }
 
-    /** La entrega, su devolucion y la cobertura ademas mueven la billetera, en la misma transaccion que su asiento. */
+    /**
+     * El banco devolvio una entrega. Va en OTRO oyente, con su hilo: el pago nuevo de esa entrega espera a esta devolucion, y
+     * mientras un mensaje se reintenta el hilo no lee los demas temas. En el mismo oyente, el pago agotaba sus reintentos y
+     * terminaba en la cola muerta con la devolucion ya publicada y sin leer.
+     */
+    @KafkaListener(
+            topics = "aportaya.entregas.entrega_reversada",
+            groupId = "${spring.application.name}-entregas-devueltas")
+    public void alDevolver(ConsumerRecord<String, String> registro) {
+        var evento = leer(registro);
+        var resultado = devueltas.procesar(evento).resultado();
+        BITACORA.info("evento {} ({}) -> {}", evento.eventoId(), evento.tipo(), resultado);
+    }
+
+    /** La entrega y la cobertura ademas mueven la billetera, en la misma transaccion que su asiento. */
     private String aplicar(EventoRecibido evento) {
-        if (ReversarConBilletera.EVENTO.equals(evento.tipo())) {
-            return devueltas.procesar(evento).resultado().name();
-        }
         return HechoConBilletera.delEvento(evento.tipo()).isPresent()
                 ? conBilletera.procesar(evento).resultado().name()
                 : consumo.procesar(evento).resultado().name();

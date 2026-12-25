@@ -6,7 +6,9 @@ import bo.aportaya.entregas.infraestructura.EntregaRepositorio.Entrega;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 
@@ -35,25 +37,22 @@ final class EventosDeLaDevolucion {
             Outbox outbox,
             Orden orden,
             Entrega entrega,
+            Optional<UUID> beneficiario,
             String motivo,
             OffsetDateTime ahora,
             UUID traza) {
-        outbox.emitir(
-                dsl,
-                new EventoDominio(
-                        DEVUELTO,
-                        "orden_desembolso",
-                        orden.id(),
-                        Map.of(
-                                "claveIdempotencia", clave(orden),
-                                "ordenId", orden.id().toString(),
-                                "entregaId", orden.entregaId().toString(),
-                                "grupoId", entrega.grupoId().toString(),
-                                "monto", orden.monto().toString(),
-                                "moneda", orden.monto().moneda().name(),
-                                "motivo", motivo,
-                                "devueltoEn", ahora.toString()),
-                        traza));
+        Map<String, Object> carga = new HashMap<>(Map.of(
+                "claveIdempotencia", clave(orden),
+                "ordenId", orden.id().toString(),
+                "entregaId", orden.entregaId().toString(),
+                "grupoId", entrega.grupoId().toString(),
+                "monto", orden.monto().toString(),
+                "moneda", orden.monto().moneda().name(),
+                "motivo", motivo,
+                "devueltoEn", ahora.toString()));
+        // A quien avisarle. Se omite si no se sabe: un turno sin titular conocido.
+        beneficiario.ifPresent(usuario -> carga.put("usuarioId", usuario.toString()));
+        outbox.emitir(dsl, new EventoDominio(DEVUELTO, "orden_desembolso", orden.id(), carga, traza));
     }
 
     static void deshacerLaEntrega(

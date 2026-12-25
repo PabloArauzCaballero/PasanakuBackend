@@ -62,7 +62,7 @@ class CU24EntregaDevueltaEnBilleteraTest extends BaseDeEntregas {
 
     @Test
     @DisplayName(
-            "cuadre: pago, devolución y pago nuevo: la billetera del grupo sigue al mayor en cada paso y los avisos repetidos no mueven nada")
+            "Dado un evento de entrega devuelta por el banco · Cuando se consume · Entonces nace el contra-asiento y la plata vuelve a la billetera del grupo, una sola vez")
     void devolucionYPagoNuevo() {
         var a = conPozo("500.00");
         UUID id = UUID.randomUUID();
@@ -105,7 +105,7 @@ class CU24EntregaDevueltaEnBilleteraTest extends BaseDeEntregas {
 
     @Test
     @DisplayName(
-            "fuera de orden: el pago nuevo antes que la devolución no se toma por repetido: se rechaza sin marcarse (AP-CU24-06) y entra al reintentar")
+            "Dado el pago nuevo de una entrega cuya devolución todavía no llegó · Cuando se consume · Entonces se rechaza con AP-CU24-06 sin marca, y entra al reintentar cuando la devolución ya está")
     void elPagoNuevoSeAdelanta() {
         var a = conPozo("500.00");
         UUID id = UUID.randomUUID();

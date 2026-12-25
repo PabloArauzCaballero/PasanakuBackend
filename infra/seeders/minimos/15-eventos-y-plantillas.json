@@ -3505,11 +3505,9 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Tu cobro volvió del banco",
-          "cuerpo": "El banco devolvió {{monto}} de tu turno {{turno}} en el grupo {{grupo}}. {{que_corregir}} Tu plata no se perdió: sigue reservada para tu turno.",
+          "cuerpo": "El banco devolvió {{monto}} de tu turno. {{que_corregir}} Tu plata no se perdió: sigue reservada para tu turno.",
           "variables": {
             "monto": "money",
-            "turno": "number",
-            "grupo": "string",
             "que_corregir": "string"
           },
           "botones": [
@@ -3531,11 +3529,9 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Tu cobro volvió del banco",
-          "cuerpo": "El banco devolvió {{monto}} de tu turno {{turno}} en el grupo {{grupo}}. {{que_corregir}} Tu plata no se perdió: sigue reservada para tu turno.",
+          "cuerpo": "El banco devolvió {{monto}} de tu turno. {{que_corregir}} Tu plata no se perdió: sigue reservada para tu turno.",
           "variables": {
             "monto": "money",
-            "turno": "number",
-            "grupo": "string",
             "que_corregir": "string"
           },
           "botones": [
@@ -3557,11 +3553,9 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Tu cobro volvió del banco",
-          "cuerpo": "El banco devolvió {{monto}} de tu turno {{turno}} en el grupo {{grupo}}. {{que_corregir}} Tu plata no se perdió: sigue reservada para tu turno.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "El banco devolvió {{monto}} de tu turno. {{que_corregir}} Tu plata no se perdió: sigue reservada para tu turno.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "monto": "money",
-            "turno": "number",
-            "grupo": "string",
             "que_corregir": "string"
           },
           "botones": null,

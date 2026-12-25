@@ -16,13 +16,13 @@
     "ordenId": "uuid de la orden de desembolso que volvio",
     "entregaId": "uuid de la entrega",
     "grupoId": "uuid del grupo",
+    "usuarioId": "uuid de quien cobra el turno (el comprador, si lo cedio); se omite si no se sabe",
     "monto": "importe exacto en texto, el neto de la entrega",
     "moneda": "ISO-4217",
     "motivo": "CUENTA_INEXISTENTE, CUENTA_CERRADA, TITULAR_NO_COINCIDE, MONEDA_INCOMPATIBLE, CUENTA_INACTIVA u OTRO",
     "devueltoEn": "ISO-8601 con zona"
   },
   "consumidorExige": [
-    "entregaId",
     "ordenId",
     "monto",
     "moneda",
@@ -33,6 +33,7 @@
     "ordenId": "e2000000-0000-4000-8000-000000000005",
     "entregaId": "e2000000-0000-4000-8000-000000000001",
     "grupoId": "e2000000-0000-4000-8000-000000000002",
+    "usuarioId": "e2000000-0000-4000-8000-000000000006",
     "monto": "1500.00",
     "moneda": "BOB",
     "motivo": "CUENTA_CERRADA",
@@ -41,6 +42,7 @@
   "garantias": [
     "entregas publica el aviso en la misma transaccion que marca la orden DEVUELTA_POR_BANCO (outbox)",
     "puede llegar mas de una vez, con el mismo identificador",
+    "el aviso se arma solo con este evento, sin consultar a entregas ni a grupos",
     "un motivo que notificaciones no conoce se avisa como OTRO"
   ]
 }

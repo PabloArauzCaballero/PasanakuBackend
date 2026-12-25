@@ -77,18 +77,9 @@ public final class VariablesDelAviso {
                 importe(saldo, moneda));
     }
 
-    /** {@code ENTREGA_DEVUELTA_*}: {@code monto, grupo, turno, que_corregir}. */
-    public static Map<String, String> entregaDevuelta(
-            BigDecimal neto, String moneda, String grupo, int turno, String motivo) {
-        return Map.of(
-                "monto",
-                importe(neto, moneda),
-                "grupo",
-                grupo,
-                "turno",
-                Integer.toString(turno),
-                "que_corregir",
-                queCorregir(motivo));
+    /** {@code ENTREGA_DEVUELTA_*}: {@code monto, que_corregir}. */
+    public static Map<String, String> entregaDevuelta(BigDecimal neto, String moneda, String motivo) {
+        return Map.of("monto", importe(neto, moneda), "que_corregir", queCorregir(motivo));
     }
 
     /** Lo que la persona puede hacer, segun el motivo que informo entregas. Uno que no conocemos pide revisar los datos. */

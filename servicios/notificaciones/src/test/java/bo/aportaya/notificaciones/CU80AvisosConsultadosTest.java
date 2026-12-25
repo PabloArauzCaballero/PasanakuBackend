@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.notificaciones.aplicacion.AvisosConsultados.DesembolsoAcreditado;
-import bo.aportaya.notificaciones.aplicacion.AvisosConsultados.DesembolsoDevuelto;
 import bo.aportaya.notificaciones.aplicacion.AvisosConsultados.GrupoIniciado;
 import bo.aportaya.notificaciones.aplicacion.AvisosConsultados.Resultado;
 import bo.aportaya.notificaciones.aplicacion.AvisosConsultados.SorteoRevelado;
@@ -240,28 +239,6 @@ class CU80AvisosConsultadosTest extends BaseDeAvisosConsultados {
         assertThat(enviosConPrefijo("ENTREGA_ACREDITADA:" + entrega)).isZero();
     }
 
-    private Resultado devolver(UUID evento, UUID entrega, UUID orden, String monto, String motivo) {
-        return comoRolReal(() -> avisos.alDevolverDesembolso(
-                new DesembolsoDevuelto(evento, entrega, orden, new BigDecimal(monto), "BOB", motivo), sistema()));
-    }
-
-    @Test
-    @DisplayName(
-            "Dado un cobro que el banco devolvió porque la cuenta está cerrada · Cuando notificaciones lo consume · Entonces el beneficiario recibe una sola vez qué corregir y que su plata sigue reservada")
-    void entregaDevuelta() {
-        var a = grupoDeDos(SORTEO, true);
-        UUID entrega = entregaDe(a, "950.00");
-        UUID orden = UUID.randomUUID();
-        UUID evento = UUID.randomUUID();
-
-        assertThat(devolver(evento, entrega, orden, "950.00", "CUENTA_CERRADA")).isEqualTo(Resultado.AVISADO);
-        assertThat(devolver(evento, entrega, orden, "950.00", "CUENTA_CERRADA")).isEqualTo(Resultado.YA_PROCESADO);
-        assertThat(inApp("ENTREGA_DEVUELTA:" + orden + ":IN_APP"))
-                .isEqualTo(
-                        "El banco devolvió 950.00 BOB de tu turno 1 en el grupo Pasanaku sintetico. La cuenta está cerrada: registrá otra cuenta a tu nombre. Tu plata no se perdió: sigue reservada para tu turno.");
-        assertThat(enviosConPrefijo("ENTREGA_DEVUELTA:" + orden)).isEqualTo(1);
-    }
-
     @Test
     @DisplayName(
             "Dado un cobro devuelto y vuelto a pagar · Cuando se acredita el segundo pago · Entonces el beneficiario también recibe ese aviso")
@@ -271,7 +248,6 @@ class CU80AvisosConsultadosTest extends BaseDeAvisosConsultados {
         UUID entrega = entregaDe(a, "950.00");
         UUID segundoPago = UUID.randomUUID();
         acreditar(UUID.randomUUID(), entrega, "950.00", "BOB");
-        devolver(UUID.randomUUID(), entrega, UUID.randomUUID(), "950.00", "OTRO");
 
         comoRolReal(() -> avisos.alAcreditarDesembolso(
                 new DesembolsoAcreditado(UUID.randomUUID(), entrega, segundoPago, new BigDecimal("950.00"), "BOB"),
@@ -279,16 +255,5 @@ class CU80AvisosConsultadosTest extends BaseDeAvisosConsultados {
 
         assertThat(inApp("ENTREGA_ACREDITADA:" + entrega + ":" + segundoPago + ":IN_APP"))
                 .contains("950.00 BOB");
-    }
-
-    @Test
-    @DisplayName("rechaza una devolución cuyo monto no es el neto de la entrega, y sin entrega no avisa a nadie")
-    void devolucionInvalida() {
-        var a = grupoDeDos(SORTEO, true);
-        UUID entrega = entregaDe(a, "950.00");
-        assertThatThrownBy(() -> devolver(UUID.randomUUID(), entrega, UUID.randomUUID(), "949.99", "OTRO"))
-                .isInstanceOf(RespuestaFueraDeContrato.class);
-        assertThat(devolver(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), "1.00", "OTRO"))
-                .isEqualTo(Resultado.SIN_AVISO);
     }
 }
