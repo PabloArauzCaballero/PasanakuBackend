@@ -1,0 +1,10 @@
+$ yarn typecheck (apps/backoffice)
+EXIT=0
+
+$ ng test --watch=false --include sistemas/{despliegues,roles-internos,usuarios-internos} + ayuda/pantalla-centro-de-ayuda*
+ Test Files  12 passed (12)
+      Tests  55 passed (55)
+EXIT=0
+
+$ grep -rn "obtenerEvidenciaAtada\|<ap-vista-como-funciona\|vista-como-funciona.ts" apps packages --include=*.ts | grep -v spec.ts
+(sin coincidencias) EXIT=1

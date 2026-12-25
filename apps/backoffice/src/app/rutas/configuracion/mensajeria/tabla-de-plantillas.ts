@@ -24,15 +24,21 @@ const activa = (r: PlantillaEnLista) => (r.activa ? t.activa : t.inactiva)
 const revision = (r: PlantillaEnLista) => tm.revision[r.estadoRevision ?? 'SIN_FLUJO'] ?? { texto: String(r.estadoRevision), tono: 'neutro' as const }
 const vigenteHasta = (r: PlantillaEnLista) => r.vigenteHasta ?? tm.nulos.vigenteHasta
 
+/**
+ * Diez datos no entran en 1280 px junto al menú: la tabla compartida desplaza en horizontal con «Acciones» fija, y la
+ * columna que cae en el borde se ve cortada (H3.S4.M1 vio «Inactiv»). Por eso los estados que deciden qué hacer
+ * (revisión, activa, aprobación) van inmediatamente después del código, enteros desde 768 px, y versión e idioma
+ * comparten celda.
+ * Las exportaciones conservan cada dato en su propia columna.
+ */
 const COLUMNAS: Columna<PlantillaEnLista>[] = [
   { clave: 'codigo', titulo: 'Código', mono: true },
-  { clave: 'evento', titulo: 'Evento' },
-  { clave: 'canal', titulo: 'Canal' },
   { clave: 'estadoRevision', titulo: 'Revisión' },
-  { clave: 'estadoAprobacion', titulo: 'Aprobación del proveedor' },
   { clave: 'activa', titulo: 'Activa' },
-  { clave: 'version', titulo: 'Versión', numerica: true },
-  { clave: 'idioma', titulo: 'Idioma' },
+  { clave: 'estadoAprobacion', titulo: 'Aprobación del proveedor' },
+  { clave: 'canal', titulo: 'Canal' },
+  { clave: 'version', titulo: 'Versión e idioma' },
+  { clave: 'evento', titulo: 'Evento' },
   { clave: 'vigenteDesde', titulo: 'Vigente desde' },
   { clave: 'vigenteHasta', titulo: 'Vigente hasta' },
 ]
@@ -73,6 +79,7 @@ type Abierto = { tipo: 'nueva' } | { tipo: 'version' | 'revisar'; fila: Plantill
           @case ('vigenteDesde') { <ap-fecha [iso]="r.vigenteDesde" /> }
           @case ('vigenteHasta') { @if (r.vigenteHasta) { <ap-fecha [iso]="r.vigenteHasta" /> } @else { {{ tm.nulos.vigenteHasta }} } }
           @case ('canal') { {{ canal(r.canal) }} }
+          @case ('version') { <span class="sin-corte">v{{ r.version }} · {{ r.idioma }}</span> }
           @default { {{ r[columna.clave] ?? tm.nulos.porDefecto }} }
         }
       </ng-template>
@@ -93,7 +100,10 @@ type Abierto = { tipo: 'nueva' } | { tipo: 'version' | 'revisar'; fila: Plantill
       }
     }
   `,
-  styles: `:host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); min-width: 0; }`,
+  styles: `
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); min-width: 0; }
+    .sin-corte { white-space: nowrap; }
+  `,
 })
 export class TablaDePlantillas {
   protected readonly t = t
