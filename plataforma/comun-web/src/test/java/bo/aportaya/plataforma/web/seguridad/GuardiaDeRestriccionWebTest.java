@@ -52,4 +52,38 @@ class GuardiaDeRestriccionWebTest {
         mvc.perform(get("/ensayo/recursos/{id}", Sesiones.USUARIO).with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
                 .andExpect(status().isOk());
     }
+
+    @Test
+    @DisplayName(
+            "CU-134 · una ruta con interruptor: cerrada si falta o no dice true; abierta con true; la completa no lo mira")
+    void conInterruptor() throws Exception {
+        var ruta = "/ensayo/en-restriccion/con-interruptor";
+        for (String valor : new String[] {null, "false", "si", ""}) {
+            if (valor != null) {
+                entorno.setProperty("ensayo.suspendida.puede", valor);
+            }
+            mvc.perform(get(ruta).with(Sesiones.restringida("PARTICIPANTE")))
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.codigo").value("AP-SEG-02"));
+            mvc.perform(get(ruta).with(Sesiones.como("PARTICIPANTE"))).andExpect(status().isOk());
+        }
+        entorno.setProperty("ensayo.suspendida.puede", "true");
+        mvc.perform(get(ruta).with(Sesiones.restringida("PARTICIPANTE"))).andExpect(status().isOk());
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.core.env.ConfigurableEnvironment real;
+
+    private final org.springframework.mock.env.MockPropertySource entorno =
+            new org.springframework.mock.env.MockPropertySource("interruptor-de-ensayo");
+
+    @org.junit.jupiter.api.BeforeEach
+    void conFuentePropia() {
+        real.getPropertySources().addFirst(entorno);
+    }
+
+    @org.junit.jupiter.api.AfterEach
+    void sinFuentePropia() {
+        real.getPropertySources().remove(entorno.getName());
+    }
 }

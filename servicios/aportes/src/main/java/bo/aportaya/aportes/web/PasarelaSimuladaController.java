@@ -14,6 +14,7 @@ import bo.aportaya.aportes.web.generado.modelo.SalidaAvisosSimuladosDelGrupo;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermitidoEnRestriccion;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.Optional;
@@ -64,6 +65,7 @@ public class PasarelaSimuladaController implements QrApi {
 
     @Override
     @Permiso("BILLETERA_VER")
+    @PermitidoEnRestriccion(interruptor = "aportaya.cuenta-suspendida.pagar-por-qr")
     public ResponseEntity<PagoSimulado> consultarMiPagoSimulado(UUID pagoId) {
         Traza.marcarCasoDeUso("CU-100", pagoId.toString());
         return simulacion
@@ -74,6 +76,7 @@ public class PasarelaSimuladaController implements QrApi {
 
     @Override
     @Permiso("BILLETERA_OPERAR")
+    @PermitidoEnRestriccion(interruptor = "aportaya.cuenta-suspendida.pagar-por-qr")
     public ResponseEntity<SalidaAvisoSimulado> simularAvisoDeMiPago(UUID pagoId) {
         Traza.marcarCasoDeUso("CU-100", pagoId.toString());
         return simulacion

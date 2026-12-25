@@ -1,0 +1,24 @@
+$ regresion completa (check, webTest, integrationTest, contractTest, sagaTest) de aportes, grupos e identidad
+aportes/build/test-results/test -> 136 pruebas, 0 fallas, 0 omitidas
+aportes/build/test-results/webTest -> 157 pruebas, 0 fallas, 0 omitidas
+aportes/build/test-results/integrationTest -> 381 pruebas, 0 fallas, 0 omitidas
+aportes/build/test-results/contractTest -> 6 pruebas, 0 fallas, 0 omitidas
+aportes/build/test-results/sagaTest -> 0 pruebas, 0 fallas, 0 omitidas
+grupos/build/test-results/test -> 152 pruebas, 0 fallas, 0 omitidas
+grupos/build/test-results/webTest -> 227 pruebas, 0 fallas, 0 omitidas
+grupos/build/test-results/integrationTest -> 421 pruebas, 0 fallas, 0 omitidas
+grupos/build/test-results/contractTest -> 10 pruebas, 0 fallas, 0 omitidas
+grupos/build/test-results/sagaTest -> 0 pruebas, 0 fallas, 0 omitidas
+identidad/build/test-results/test -> 263 pruebas, 0 fallas, 0 omitidas
+identidad/build/test-results/webTest -> 236 pruebas, 0 fallas, 0 omitidas
+identidad/build/test-results/integrationTest -> 474 pruebas, 0 fallas, 0 omitidas
+identidad/build/test-results/contractTest -> 22 pruebas, 0 fallas, 0 omitidas
+identidad/build/test-results/sagaTest -> 0 pruebas, 0 fallas, 0 omitidas
+
+$ despues de sumar los interruptores: aportes completo; comun-web, grupos, identidad y nucleo-financiero en test
+BUILD SUCCESSFUL in 3m 26s (aportes)
+  CuentaSuspendidaListaCerradaTest: 1 pruebas, 0 fallas
+aportes/build/test-results/test -> 136 pruebas, 0 fallas, 0 omitidas
+aportes/build/test-results/webTest -> 157 pruebas, 0 fallas, 0 omitidas
+aportes/build/test-results/integrationTest -> 381 pruebas, 0 fallas, 0 omitidas
+aportes/build/test-results/contractTest -> 6 pruebas, 0 fallas, 0 omitidas

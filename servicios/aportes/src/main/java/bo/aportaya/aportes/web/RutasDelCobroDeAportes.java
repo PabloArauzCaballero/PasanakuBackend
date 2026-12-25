@@ -42,7 +42,7 @@ abstract class RutasDelCobroDeAportes implements AportesApi {
     /** CU-134 (D-6): una cuenta suspendida, con su sesion restringida, sigue pagando lo que debe. */
     @Override
     @Permiso("BILLETERA_OPERAR")
-    @PermitidoEnRestriccion
+    @PermitidoEnRestriccion(interruptor = "aportaya.cuenta-suspendida.pagar-con-saldo")
     public ResponseEntity<SalidaCobro> pagarCuotaConSaldo(
             UUID idempotencyKey, UUID obligacionId, EntradaPagoConSaldo cuerpo) {
         Traza.marcarCasoDeUso("CU-21", obligacionId.toString());

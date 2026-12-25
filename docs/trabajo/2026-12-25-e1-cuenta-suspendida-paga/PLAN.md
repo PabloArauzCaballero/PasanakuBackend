@@ -11,7 +11,7 @@
 - La app no distingue la suspensión de otra falta de permiso: las dos dan AP-SEG-01.
 
 ## Alcance
-- IN: abrir mis participaciones, el detalle de mi grupo, la pregunta de `aportes`, mis cuotas y el desafío solo para PAGO_CUOTA; un código propio, AP-SEG-02.
+- IN: abrir mis participaciones, el detalle de mi grupo, la pregunta de `aportes`, mis cuotas, mi estado en el grupo y el desafío solo para PAGO_CUOTA; un código propio, AP-SEG-02.
 - OUT: movimientos de la billetera, pago automático, retirar, transferir, comprar, recargar; la pantalla (E17); las rutas del reclamo.
 - Ambigüedades: (1) si se aplica, a confirmar con el usuario. (2) Sin saldo no puede pagar, y recargar no está en lo pedido: a confirmar con el usuario junto con lo anterior.
 
@@ -24,14 +24,15 @@
 | Billetera congelada por autoridad o Cumplimiento | completa | ve; el débito lo rechaza la billetera | igual que hoy; nunca AP-SEG-02 |
 
 ## H1 — Paga lo que debe
-**CA:** Dada una cuenta suspendida, cuando la persona entra, entonces ve su cuota y la paga, y nada más. **DoD:** pruebas web por ruta y regresión. **Estado:** A MEDIAS (falta H1.S1.M5)
+**CA:** Dada una cuenta suspendida, cuando la persona entra, entonces ve su cuota y la paga, y nada más. **DoD:** pruebas web por ruta y regresión. **Estado:** HECHO
 
 ### H1.S1 — Las rutas y el código
-**CA:** se abre solo la lista. **DoD:** las de abajo. **Estado:** A MEDIAS (falta H1.S1.M5)
+**CA:** se abre solo la lista. **DoD:** las de abajo. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Código AP-SEG-02 | Restringida fuera de la lista da AP-SEG-02; falta de permiso sigue en AP-SEG-01 | `*GuardiaDeRestriccion*` | HECHO |
 | H1.S1.M2 | `grupos` y `aportes` | Se abren las rutas de la lista y ninguna otra | `*CuentaSuspendida*` | HECHO |
 | H1.S1.M3 | `identidad` | El desafío se abre solo para PAGO_CUOTA | `*CuentaSuspendida*` | HECHO |
 | H1.S1.M4 | Lo que mueve plata sigue cerrado | Retirar, transferir, comprar, pagar QR y recargar dan 403 AP-SEG-02 | `*CuentaSuspendida*` | HECHO |
-| H1.S1.M5 | Regresión de los cuatro | 0 fallas | los cinco corredores | TODO |
+| H1.S1.M5 | Regresión de los cuatro | 0 fallas | los cinco corredores | HECHO |
+| H1.S1.M6 | Interruptores separados: pagar con saldo y pagar por QR (pedido de la orquestadora) | Cada uno abre solo lo suyo; si falta, queda cerrado | `*GuardiaDeRestriccion*` | HECHO |

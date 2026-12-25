@@ -8,6 +8,7 @@ import java.util.TreeSet;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider;
+import org.springframework.core.env.StandardEnvironment;
 import org.springframework.core.type.filter.AnnotationTypeFilter;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -20,7 +21,10 @@ class CuentaSuspendidaListaCerradaTest {
     @Test
     @DisplayName("limite: la lista de lo que puede hacer una cuenta suspendida es exactamente esta")
     void listaCerrada() throws ClassNotFoundException {
-        var buscador = new ClassPathScanningCandidateComponentProvider(false);
+        // Con el perfil de pruebas: asi se ven tambien los controladores que solo existen ahi.
+        var entorno = new StandardEnvironment();
+        entorno.setActiveProfiles("test");
+        var buscador = new ClassPathScanningCandidateComponentProvider(false, entorno);
         buscador.addIncludeFilter(new AnnotationTypeFilter(RestController.class));
         var controladores = buscador.findCandidateComponents("bo.aportaya.nucleofinanciero");
         assertThat(controladores).isNotEmpty();
