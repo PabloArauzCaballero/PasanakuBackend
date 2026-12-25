@@ -1,24 +1,22 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
-import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { Fecha } from '@aportaya/ui/fecha/fecha'
 import { Monto } from '@aportaya/ui/monto/monto'
 import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
-import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { Sesion } from '../../../nucleo/sesion'
 import { fechaComoSeVe, montoComoSeVe } from '../comun/como-se-ve'
 import { crearListadoPorCursor } from '../comun/listado-por-cursor'
 import { ListadoPorCursorVista } from '../comun/listado-por-cursor-vista'
 import { DialogoProponerResolucion } from './dialogo-proponer-resolucion'
 import { DialogoRevisarResolucion } from './dialogo-revisar-resolucion'
-import { pedidorDePagosSinAplicar, type PagoSinAplicar } from './dominio/cu173-pagos-sin-aplicar'
+import { ORIGEN, type PagoSinAplicar } from './dominio/origen'
 import { textosPagosSinAplicar } from './textos'
 
 const T = textosPagosSinAplicar
 const COLUMNAS: Columna<PagoSinAplicar>[] = [
-  { clave: 'recibidoEn', titulo: 'Entró el' },
+  { clave: 'entroEn', titulo: 'Entró el' },
   { clave: 'monto', titulo: 'Importe', numerica: true },
   { clave: 'motivo', titulo: 'Por qué no se aplicó' },
   { clave: 'referencia', titulo: 'Referencia' },
@@ -27,23 +25,22 @@ const COLUMNAS: Columna<PagoSinAplicar>[] = [
 type Abierto = { que: 'proponer' | 'aprobar' | 'rechazar'; pago: PagoSinAplicar }
 
 /**
- * CU-173 · la bandeja de Tesorería con la plata confirmada que no se pudo acreditar. Quien propuso no ve los botones de revisar
- * lo suyo; el servidor lo vuelve a exigir (AP-CU173-03), igual que el permiso.
+ * La lista de una pestaña: la plata que no se pudo acreditar a una cuota (CU-173) o a un saldo (CU-174), según su `ORIGEN`. Quien
+ * propuso no ve los botones de revisar lo suyo; el servidor lo vuelve a exigir, igual que el permiso.
  */
 @Component({
   selector: 'ap-bandeja-de-pagos-sin-aplicar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, DialogoProponerResolucion, DialogoRevisarResolucion, Fecha, ListadoPorCursorVista, Monto],
+  imports: [Alerta, Boton, ChipEstado, DialogoProponerResolucion, DialogoRevisarResolucion, Fecha, ListadoPorCursorVista, Monto],
   template: `
-    <section class="pantalla">
-      <ap-cabecera-de-pagina eyebrow="Operación" [titulo]="t.titulo" [descripcion]="t.proposito" />
+    <div class="lista">
       <div aria-live="polite">@if (aviso()) { <ap-alerta tono="ok">{{ aviso() }}</ap-alerta> }</div>
-      <ap-listado-por-cursor [titulo]="t.titulo" [columnas]="COLUMNAS" [fuente]="l" [exportables]="[]" [identidad]="identidad" [ayudaDeBusqueda]="t.ayudaBusqueda" [textoVacio]="t.vacio" [explicacionVacio]="t.explicacionVacio" [textoDenegado]="t.denegado" nombreDeRegistros="pagos" nombreDeRegistro="pago">
+      <ap-listado-por-cursor [titulo]="t.titulo" [columnas]="COLUMNAS" [fuente]="l" [exportables]="[]" [identidad]="identidad" [ayudaDeBusqueda]="t.ayudaBusqueda" [textoVacio]="propios.vacio" [explicacionVacio]="propios.explicacionVacio" [textoDenegado]="t.denegado" nombreDeRegistros="pagos" nombreDeRegistro="pago">
         <ng-template #celda let-p let-columna="columna">
           @switch (columna.clave) {
-            @case ('recibidoEn') { <ap-fecha [iso]="p.recibidoEn" /> }
+            @case ('entroEn') { <ap-fecha [iso]="p.entroEn" /> }
             @case ('monto') { @if (p.monto) { <ap-monto [monto]="p.monto.monto" [moneda]="p.monto.moneda" etiqueta="Importe" /> } @else { Sin importe } }
-            @case ('motivo') { {{ motivoDe(p) }} }
+            @case ('motivo') { {{ p.motivo }} }
             @case ('referencia') { <span class="referencia">{{ p.referencia ?? '—' }}</span> }
             @default { <ap-chip-estado [tono]="p.estado === 'PENDIENTE' ? 'aviso' : p.estado === 'APLICADO' ? 'ok' : 'neutro'">{{ estadoDe(p) }}</ap-chip-estado> }
           }
@@ -70,35 +67,36 @@ type Abierto = { que: 'proponer' | 'aprobar' | 'rechazar'; pago: PagoSinAplicar 
           <ap-dialogo-revisar-resolucion [propuesta]="a.pago.propuesta" [aprueba]="a.que === 'aprobar'" (cerrar)="abierto.set(null)" (revisado)="listo(a.que === 'aprobar' ? 'Listo: el pago quedó resuelto.' : 'Propuesta rechazada. El pago sigue pendiente.')" />
         }
       }
-    </section>
+    </div>
   `,
   styles: `
-    .pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); min-width: 0; }
+    .lista { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+    ap-alerta { display: block; margin-bottom: var(--s5); }
     .acciones { display: flex; flex-wrap: wrap; gap: var(--s2); }
     .referencia { overflow-wrap: anywhere; }
     .espera { color: var(--text-2); font: var(--t-cuerpo-chico); }
   `,
 })
 export class BandejaDePagosSinAplicar {
-  constructor() {
-    inject(ExplicadorDeVista).fijar(T.proposito)
-  }
   private readonly sesion = inject(Sesion)
+  private readonly origen = inject(ORIGEN)
   protected readonly t = T
+  protected readonly propios = this.origen.textos
   protected readonly COLUMNAS = COLUMNAS
   protected readonly identidad = (p: PagoSinAplicar) => p.id
   protected readonly puedeOperar = computed(() => this.sesion.puede('TESORERIA_OPERAR'))
   protected readonly abierto = signal<Abierto | null>(null)
   protected readonly aviso = signal('')
   protected readonly l = crearListadoPorCursor({
-    pedir: pedidorDePagosSinAplicar(),
-    camposDeBusqueda: ['id', 'referencia', (p) => T.motivos[p.motivo], (p) => (p.monto ? montoComoSeVe(p.monto) : ''), (p) => fechaComoSeVe(p.recibidoEn)],
-    filtrosDeServidor: [{ nombre: 'estado', etiqueta: T.estado, textoTodos: T.estados.PENDIENTE, opciones: (['APLICADO', 'ANULADO'] as const).map((e) => ({ valor: e, texto: T.estados[e] })) }],
+    pedir: this.origen.pedir,
+    camposDeBusqueda: ['id', 'referencia', 'motivo', (p) => (p.monto ? montoComoSeVe(p.monto) : ''), (p) => fechaComoSeVe(p.entroEn)],
+    filtrosDeServidor: [{ nombre: 'estado', etiqueta: T.estado, textoTodos: T.pendiente, opciones: [this.propios.aplicado, { valor: this.propios.anulado, texto: T.anulado }] }],
   })
 
-  /** La fila llega sin tipo a la plantilla de celda: el texto se busca acá, donde el tipo se comprueba. */
-  protected readonly motivoDe = (p: PagoSinAplicar): string => T.motivos[p.motivo]
-  protected readonly estadoDe = (p: PagoSinAplicar): string => (p.propuesta ? 'En revisión' : T.estados[p.estado])
+  protected estadoDe(p: PagoSinAplicar): string {
+    if (p.propuesta) return 'En revisión'
+    return p.estado === 'PENDIENTE' ? T.pendiente : p.estado === 'APLICADO' ? this.propios.aplicado.texto : T.anulado
+  }
 
   protected esMia(p: PagoSinAplicar): boolean {
     return this.sesion.sujeto() !== null && p.propuesta?.propuestaPor === this.sesion.sujeto()

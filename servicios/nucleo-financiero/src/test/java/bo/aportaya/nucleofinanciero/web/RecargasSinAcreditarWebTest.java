@@ -130,13 +130,14 @@ class RecargasSinAcreditarWebTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(CUERPO))
                 .andExpect(status().isForbidden());
-        for (String acto : List.of("aprobacion", "rechazo")) {
-            mvc.perform(post("/billetera/recargas-sin-acreditar/resoluciones/{id}/" + acto, PROPUESTA)
-                            .with(ajeno)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"motivo\":\"No corresponde a esa cuota\"}"))
-                    .andExpect(status().isForbidden());
-        }
+        mvc.perform(post("/billetera/recargas-sin-acreditar/resoluciones/{id}/aprobacion", PROPUESTA)
+                        .with(ajeno))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/billetera/recargas-sin-acreditar/resoluciones/{id}/rechazo", PROPUESTA)
+                        .with(ajeno)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"motivo\":\"No corresponde a esa recarga\"}"))
+                .andExpect(status().isForbidden());
         verifyNoInteractions(cu174);
     }
 

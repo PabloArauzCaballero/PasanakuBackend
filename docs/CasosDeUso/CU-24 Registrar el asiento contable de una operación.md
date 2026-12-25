@@ -187,4 +187,4 @@ Y un rango al revés se rechaza con AP-CU24-08
 
 ## Ver también
 
-[[CU-173 Resolver un pago por QR sin aplicar]] · [[CU-35 Cerrar la liquidación mensual de ingresos]] · [[CU-50 Conciliar la custodia y verificar el encaje]] · [[CU-51 Ejecutar el cierre diario]] · [[CU-67 Disolver el grupo anticipadamente]] · [[CU-103 Registrar y pagar una factura de proveedor]]
+[[CU-173 Resolver un pago por QR sin aplicar]] · [[CU-35 Cerrar la liquidación mensual de ingresos]] · [[CU-50 Conciliar la custodia y verificar el encaje]] · [[CU-51 Ejecutar el cierre diario]] · [[CU-67 Disolver el grupo anticipadamente]] · [[CU-103 Registrar y pagar una factura de proveedor]] · [[CU-174 Resolver una recarga sin acreditar]]

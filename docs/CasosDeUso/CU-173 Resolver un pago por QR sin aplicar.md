@@ -127,4 +127,4 @@ Entonces se deshace su asiento y no se le avisa a nadie que se resolvió
 
 ## Ver también
 
-[[CU-21 Cobrar el aporte del período]] · [[CU-24 Registrar el asiento contable de una operación]] · [[CU-19 Reembolsar un pago y atender una disputa]]
+[[CU-21 Cobrar el aporte del período]] · [[CU-24 Registrar el asiento contable de una operación]] · [[CU-19 Reembolsar un pago y atender una disputa]] · [[CU-174 Resolver una recarga sin acreditar]]

@@ -2,8 +2,8 @@ import { expect, test, type Page } from '@playwright/test'
 import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
 
 /**
- * CU-173 · prueba visual de la bandeja de pagos sin aplicar y sus dos diálogos, en 3 viewports × 2 temas. **Backend simulado,
- * declarado**: respuestas SINTÉTICAS con la forma de `PagosSinAplicar` (aportes.yaml). Prueba diseño, estados y consola; el
+ * CU-173 y CU-174 · prueba visual de los pagos sin aplicar (cuotas y recargas) y sus dos diálogos, en 3 viewports × 2 temas. **Backend simulado,
+ * declarado**: respuestas SINTÉTICAS con la forma de `PagosSinAplicar` (aportes.yaml) y `RecargasSinAcreditar` (nucleo-financiero.yaml). Prueba diseño, estados y consola; el
  * comportamiento lo prueban `CU173PagoSinAplicarTest` y `CU173ResolucionEntreDosPersonasTest`.
  * Capturas en `.playwright/backoffice/visual/pagos-sin-aplicar/` (gitignored).
  */
@@ -35,16 +35,42 @@ const PAGINA = {
     pago(3, { motivo: 'IMPORTE_ILEGIBLE', monto: undefined, sePuedeAplicar: false }),
   ],
 }
+const recarga = (n: number, mas: object) => ({
+  id: `ffffffff-0000-4000-8000-00000000000${n}`,
+  ordenId: `ffffffff-0000-4000-8000-0000000000a${n}`,
+  monto: { monto: '200.00', moneda: 'BOB' },
+  referencia: `COBRO-DEMO-000${n}`,
+  motivo: 'LIMITE_SUPERADO',
+  estado: 'PENDIENTE',
+  pagadaEn: '2026-12-24T12:00:00Z',
+  recibidaEn: '2026-12-25T12:00:00Z',
+  ...mas,
+})
+const RECARGAS = {
+  items: [
+    recarga(1, {}),
+    recarga(2, {
+      motivo: 'IMPORTE_DISTINTO',
+      monto: { monto: '180.50', moneda: 'BOB' },
+      propuesta: { id: 'ffffffff-0000-4000-8000-0000000000f2', accion: 'ACREDITAR', motivo: 'Pagó menos y pidió que se le sume igual', propuestaPor: OTRA, propuestaEn: '2026-12-25T13:00:00Z' },
+    }),
+    recarga(3, { motivo: 'SEGUNDO_PAGO' }),
+  ],
+}
 const VISTAS = [
   { nombre: 'datos', status: 200, cuerpo: PAGINA, espera: /Bs\s*350/ },
-  { nombre: 'vacio', status: 200, cuerpo: { items: [] }, espera: /No hay pagos sin aplicar/ },
+  { nombre: 'vacio', status: 200, cuerpo: { items: [] }, espera: /No hay cuotas pagadas sin aplicar/ },
   { nombre: 'error', status: 500, cuerpo: { codigo: 'AP-GW-500', mensaje: 'crudo', trazaId: 'traza-visual' }, espera: /no se pudo cargar la información/ },
   { nombre: 'proponer', status: 200, cuerpo: PAGINA, espera: /Bs\s*350/, abrir: 'Proponer' },
   { nombre: 'aprobar', status: 200, cuerpo: PAGINA, espera: /Bs\s*350/, abrir: 'Aprobar' },
+  { nombre: 'recargas', status: 200, cuerpo: PAGINA, espera: /Bs\s*180/, recargas: RECARGAS },
+  { nombre: 'recargas-vacio', status: 200, cuerpo: PAGINA, espera: /No hay recargas pagadas sin acreditar/, recargas: { items: [] } },
+  { nombre: 'recargas-proponer', status: 200, cuerpo: PAGINA, espera: /Bs\s*180/, recargas: RECARGAS, abrir: 'Proponer' },
 ] as const
 
 async function preparar(page: Page, vista: (typeof VISTAS)[number]): Promise<void> {
   await page.route(/\/pagos\/sin-aplicar(\?|$)/, (ruta) => ruta.fulfill({ status: vista.status, contentType: 'application/json', body: JSON.stringify(vista.cuerpo) }))
+  if ('recargas' in vista) await page.route(/\/billetera\/recargas-sin-acreditar(\?|$)/, (ruta) => ruta.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(vista.recargas) }))
 }
 
 for (const vista of VISTAS) {
@@ -61,6 +87,7 @@ for (const vista of VISTAS) {
         await iniciarSesionDePrueba(page, ['TESORERIA', 'TESORERIA_OPERAR'])
         await navegarSinRecargar(page, '/operacion/pagos-sin-aplicar')
         await expect(page.getByRole('heading', { level: 1, name: /Pagos sin aplicar/ })).toBeVisible()
+        if ('recargas' in vista) await page.getByRole('tab', { name: 'Recargas' }).click()
         await expect(page.getByText(vista.espera).first()).toBeVisible()
         if ('abrir' in vista) {
           await page.getByRole('button', { name: vista.abrir, exact: true }).first().click()

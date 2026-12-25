@@ -25,7 +25,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** CU-174 · lo que Tesoreria decide sobre una recarga cobrada que no se pudo sumar al saldo. */
+/** CU-174 · R-LIM-01 (dos personas no saltan un tope) y R-BIL-42: lo que Tesoreria decide sobre una recarga cobrada que no se pudo sumar al saldo. */
 class CU174ResolucionEntreDosPersonasTest extends BaseDeRecargaSinAcreditar {
 
     private static final String MOTIVO = "Lo confirme con el extracto del banco de hoy";
@@ -200,14 +200,19 @@ class CU174ResolucionEntreDosPersonasTest extends BaseDeRecargaSinAcreditar {
         UUID recarga = sinAcreditar(vencida("200.00", Duration.ofHours(5)), "150.00", ahora());
         UUID propuesta = proponer(recarga, Accion.ANULAR, UUID.randomUUID(), tesoreria());
 
-        assertThat(rechazaLaBase(
-                        "UPDATE nucleo_financiero.recarga_sin_acreditar SET monto = 1 WHERE id = '" + recarga + "'"))
+        assertThat(rechazo("UPDATE nucleo_financiero.recarga_sin_acreditar SET monto = 1 WHERE id = ?", recarga))
                 .contains("R-BIL-42");
-        assertThat(rechazaLaBase("DELETE FROM nucleo_financiero.recarga_sin_acreditar WHERE id = '" + recarga + "'"))
+        assertThat(rechazo("DELETE FROM nucleo_financiero.recarga_sin_acreditar WHERE id = ?", recarga))
                 .contains("R-BIL-42");
-        assertThat(rechazaLaBase(
-                        "UPDATE nucleo_financiero.resolucion_recarga_sin_acreditar SET estado = 'APROBADA', revisada_por = propuesta_por, revisada_en = now() WHERE id = '"
-                                + propuesta + "'"))
+        assertThat(rechazo(
+                        """
+                        UPDATE nucleo_financiero.resolucion_recarga_sin_acreditar
+                           SET estado = 'APROBADA', revisada_por = propuesta_por, revisada_en = now() WHERE id = ?""",
+                        propuesta))
                 .contains("ck_resolucion_recarga_cuatro_ojos");
+    }
+
+    private String rechazo(String sql, UUID id) {
+        return String.valueOf(catchThrowable(() -> dslFixtura.execute(sql, id)));
     }
 }

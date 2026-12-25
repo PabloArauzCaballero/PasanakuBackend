@@ -64,7 +64,7 @@ export const MENU: readonly Grupo[] = [
         texto: 'Operación',
         prefijos: ['/operacion', '/admisiones', '/grupos'],
         pantallas: [
-          { ruta: '/operacion/recargas', texto: 'Plata que entra', icono: 'moneda', grupo: [ // CU-10 y CU-173; agrupadas: máx. ocho pestañas. El retiro no tiene pantalla de aprobación (F2.L4.M01).
+          { ruta: '/operacion/recargas', texto: 'Plata que entra', icono: 'moneda', grupo: [ // CU-10, CU-173 y CU-174; agrupadas: máx. ocho pestañas. El retiro no tiene pantalla de aprobación (F2.L4.M01).
               { ruta: '/operacion/recargas', texto: 'Recargas de saldo', icono: 'moneda', requiere: [OPERACION, p('RECARGA_VER')] },
               { ruta: '/operacion/pagos-sin-aplicar', texto: 'Pagos sin aplicar', icono: 'moneda', requiere: [OPERACION, p('TESORERIA_OPERAR', 'AUDITORIA_LEER')] }] },
           { ruta: '/operacion/entregas', texto: 'Entregas', icono: 'entrega', grupo: [ // Del pozo al pago (CU-22 + CU-28); agrupadas: máx. ocho pestañas.

@@ -27,9 +27,9 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
     },
     '/operacion/pagos-sin-aplicar': {
       sistemas:
-        'Lista los avisos firmados de la pasarela que no se pudieron acreditar (CU-173). Cada uno ya tiene su asiento contra «pagos por aplicar»; resolverlo exige una propuesta y la aprobación de otra persona, y deshace ese asiento con un contra-asiento.',
+        'Lista los cobros confirmados que no se pudieron acreditar a una cuota (CU-173) o a un saldo (CU-174). Cada uno tiene su asiento contra «pagos por aplicar»; resolverlo exige una propuesta y la aprobación de otra persona, y deshace ese asiento con un contra-asiento.',
       negocio:
-        'Plata que entró de verdad y no se sabe a qué cuota corresponde: alguien pagó dos veces, pagó otro importe o usó un QR viejo. Nadie la pierde de vista hasta que dos personas deciden qué hacer.',
+        'Plata que entró de verdad y no llegó a su cuota o a su saldo: alguien pagó dos veces, pagó otro importe o superó un tope. Nadie la pierde de vista hasta que dos personas deciden qué hacer.',
     },
     '/operacion/reclamos': {
       sistemas:

@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { Sesion } from '../../../nucleo/sesion'
 import { asentar, boton, configurar, GW, montar, responder, texto } from '../comun/bandeja.apoyo'
-import { BandejaDePagosSinAplicar } from './bandeja-de-pagos-sin-aplicar'
+import { CuotasSinAplicar } from './pantalla-de-pagos-sin-aplicar'
 
 const ANA = 'aaaaaaaa-0000-4000-8000-0000000000a1'
 const BETO = 'bbbbbbbb-0000-4000-8000-0000000000b2'
@@ -23,8 +23,8 @@ describe('CU-173 · bandeja de pagos sin aplicar', () => {
   let http: HttpTestingController
   beforeEach(() => (http = configurar()))
 
-  async function con(items: object[], yo = BETO, permisos = ['TESORERIA_OPERAR']): Promise<ComponentFixture<BandejaDePagosSinAplicar>> {
-    const f = await montar(BandejaDePagosSinAplicar, permisos)
+  async function con(items: object[], yo = BETO, permisos = ['TESORERIA_OPERAR']): Promise<ComponentFixture<CuotasSinAplicar>> {
+    const f = await montar(CuotasSinAplicar, permisos)
     TestBed.inject(Sesion).abrir('t', permisos, 'r', yo)
     await responder(f, http.expectOne((r) => r.url === `${GW}/pagos/sin-aplicar`), { items })
     return f
@@ -101,8 +101,8 @@ describe('CU-173 · bandeja de pagos sin aplicar', () => {
   })
 
   it('vacío y error de carga: orienta y ofrece reintentar', async () => {
-    expect(texto(await con([]))).toContain('No hay pagos sin aplicar.')
-    const f = await montar(BandejaDePagosSinAplicar, ['TESORERIA_OPERAR'])
+    expect(texto(await con([]))).toContain('No hay cuotas pagadas sin aplicar.')
+    const f = await montar(CuotasSinAplicar, ['TESORERIA_OPERAR'])
     await responder(f, http.expectOne((r) => r.url === `${GW}/pagos/sin-aplicar`), { codigo: 'X', mensaje: 'crudo', trazaId: 't' }, 500)
     expect(texto(f)).toContain('no se pudo cargar la información')
   })
