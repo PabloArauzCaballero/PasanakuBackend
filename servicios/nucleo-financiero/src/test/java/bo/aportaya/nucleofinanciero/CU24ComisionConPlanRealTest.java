@@ -30,7 +30,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 class CU24ComisionConPlanRealTest extends BaseDeMatrizContable {
 
     @Test
-    @DisplayName("evento duplicado: la comision devengada dos veces asienta una, y devuelta entera deja en cero cada cuenta")
+    @DisplayName(
+            "evento duplicado: la comision devengada dos veces asienta una, y devuelta entera deja en cero cada cuenta")
     void idempotenciaYReversa() throws IOException {
         var consumo = consumoCon(configuracionReal());
         var devolucion = new ConsumoDeComisionDevuelta(
@@ -126,7 +127,8 @@ class CU24ComisionConPlanRealTest extends BaseDeMatrizContable {
     }
 
     @Test
-    @DisplayName("evento duplicado: el mismo devengo republicado con otro id de evento no asienta dos veces, ni despues de devolverlo")
+    @DisplayName(
+            "evento duplicado: el mismo devengo republicado con otro id de evento no asienta dos veces, ni despues de devolverlo")
     void republicado() throws IOException {
         var consumo = consumoCon(configuracionReal());
         transaccion.executeWithoutResult(t -> {
