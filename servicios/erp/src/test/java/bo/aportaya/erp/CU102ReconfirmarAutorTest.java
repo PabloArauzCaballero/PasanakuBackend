@@ -182,6 +182,18 @@ class CU102ReconfirmarAutorTest extends EscenarioDeFactura {
     }
 
     @Test
+    @DisplayName("reintento: la misma persona repite el pedido por un corte de red y no es un rechazo")
+    void repetirNoEsRechazo() {
+        UUID deAntes = altaDeAntes();
+        reconfirmar(Tipo.PROVEEDOR, deAntes, revisor);
+        reconfirmar(Tipo.PROVEEDOR, deAntes, revisor);
+
+        assertThat(contar("SELECT count(*)::int FROM erp.reconfirmacion_de_autor WHERE documento_id = ?", deAntes))
+                .isEqualTo(1);
+        rechaza("AP-CU102-07", () -> reconfirmar(Tipo.PROVEEDOR, deAntes, aprobador));
+    }
+
+    @Test
     @DisplayName("concurrencia: dos personas reconfirman a la vez, queda una sola")
     void dosALaVez() {
         UUID deAntes = altaDeAntes();

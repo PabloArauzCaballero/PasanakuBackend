@@ -1237,6 +1237,9 @@ components:
       additionalProperties: false
       required: [facturaProveedorId, numeroFactura, terceroComercialId, terceroRazonSocial, fechaEmision, fechaVencimiento, estado, monto, montoPagado, saldoPendiente, aprobadaPorLaSesion]
       properties:
+        pagoHabilitado:
+          type: boolean
+          description: Falso si este ambiente todavia no registra pagos a proveedor; la pantalla lo dice y no ofrece la accion
         facturaProveedorId: { type: string, format: uuid }
         numeroFactura: { type: string }
         terceroComercialId: { type: string, format: uuid }
@@ -1281,6 +1284,9 @@ components:
       additionalProperties: false
       required: [cuentaPorCobrarId, origenTipo, origenId, fechaVencimiento, estado, monto, cobrado, saldoPendiente]
       properties:
+        cobroHabilitado:
+          type: boolean
+          description: Falso si este ambiente todavia no registra cobros; la pantalla lo dice y no ofrece la accion
         cuentaPorCobrarId: { type: string, format: uuid }
         origenTipo: { type: string, enum: [FACTURA_PUBLICIDAD, OTRO, VENTA_SERVICIO] }
         origenId: { type: string, format: uuid }

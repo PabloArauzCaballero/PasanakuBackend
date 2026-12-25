@@ -79,4 +79,16 @@ describe('TablaDeDocumentosSinAutor', () => {
     expect(motivoParaNoCobrar(cuenta, true)).toContain('pidió anular')
     expect(motivoParaNoCobrar({ ...cuenta, estado: 'ANULADA', anulacionPendiente: false }, true)).toContain('anulada')
   })
+
+  it('si el ambiente no registra pagos ni cobros, lo dice en vez de ofrecerlos; lo pagado o anulado conserva su motivo', () => {
+    const factura = { estado: 'APROBADA', pagoHabilitado: false, saldoPendiente: { monto: '10.00', moneda: 'BOB' } } as FacturaDeProveedor
+    expect(motivoParaNoPagar(factura, true)).toContain('En este ambiente todavía no se registran pagos')
+    expect(motivoParaNoPagar({ ...factura, cargadaPorLaSesion: true }, true)).toContain('En este ambiente')
+    expect(motivoParaNoPagar({ ...factura, estado: 'ANULADA' }, true)).toContain('anulada')
+    expect(motivoParaNoPagar({ ...factura, pagoHabilitado: true }, true)).toBeNull()
+    const cuenta = { estado: 'PENDIENTE', cobroHabilitado: false, saldoPendiente: { monto: '10.00', moneda: 'BOB' } } as CuentaPorCobrar
+    expect(motivoParaNoCobrar(cuenta, true)).toContain('En este ambiente todavía no se registran cobros')
+    expect(motivoParaNoCobrar({ ...cuenta, estado: 'INCOBRABLE' }, true)).toContain('incobrable')
+    expect(motivoParaNoCobrar({ ...cuenta, cobroHabilitado: true }, true)).toBeNull()
+  })
 })

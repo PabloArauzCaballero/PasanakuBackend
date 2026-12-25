@@ -96,7 +96,10 @@ abstract class ListadosDeErpController implements ErpApi {
         Traza.marcarCasoDeUso("CU-103", "facturas");
         var pagina = listados.facturas(filtro(estados, limite, antesDe, antesDeId), sesion.actual());
         return ResponseEntity.ok(new PaginaDeFacturas()
-                .items(pagina.items().stream().map(MapeoDeListados::factura).toList())
+                .items(pagina.items().stream()
+                        .map(MapeoDeListados::factura)
+                        .map(f -> f.pagoHabilitado(listados.dineroHabilitado()))
+                        .toList())
                 .proximoAntesDe(pagina.proximoAntesDe().orElse(null))
                 .proximoAntesDeId(pagina.proximoAntesDeId().orElse(null)));
     }
@@ -109,7 +112,10 @@ abstract class ListadosDeErpController implements ErpApi {
         Traza.marcarCasoDeUso("CU-104", "cuentas");
         var pagina = listados.cuentasPorCobrar(filtro(estados, limite, antesDe, antesDeId), sesion.actual());
         return ResponseEntity.ok(new PaginaDeCuentasPorCobrar()
-                .items(pagina.items().stream().map(MapeoDeListados::cuenta).toList())
+                .items(pagina.items().stream()
+                        .map(MapeoDeListados::cuenta)
+                        .map(c -> c.cobroHabilitado(listados.dineroHabilitado()))
+                        .toList())
                 .proximoAntesDe(pagina.proximoAntesDe().orElse(null))
                 .proximoAntesDeId(pagina.proximoAntesDeId().orElse(null)));
     }

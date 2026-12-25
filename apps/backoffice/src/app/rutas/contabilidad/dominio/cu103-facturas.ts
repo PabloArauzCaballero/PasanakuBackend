@@ -48,6 +48,8 @@ export type FacturaDeProveedor = {
   sinAutor?: boolean
   /** Cierto si alguien pidió anularla y falta que otra persona responda: no se aprueba ni se paga (AP-CU210-07). */
   anulacionPendiente?: boolean
+  /** Falso si este ambiente todavía no registra pagos: lo dice el servidor, no se adivina por un 404. */
+  pagoHabilitado?: boolean
   /** El asiento lo escribe `nucleo-financiero` (invariante 12): viaja nulo hasta que responde. */
   asientoContableId: string | null
 }
@@ -75,14 +77,17 @@ export function mismoAprobadorYPagador(factura: FacturaDeProveedor): boolean {
 }
 
 const ANULACION_PEDIDA = 'Alguien pidió anular esta factura. No se aprueba ni se paga hasta que otra persona responda.'
+export const PAGOS_SIN_HABILITAR = 'En este ambiente todavía no se registran pagos. Podés cargar y aprobar facturas; el pago se registra acá cuando se habilite.'
 const SIN_AUTOR = 'No consta quién cargó esta compra. Otra persona la tiene que reconfirmar en «Por reconfirmar».'
 
 /** Por qué esta cuenta no puede pagar esta factura. `null` si sí puede. */
 export function motivoParaNoPagar(factura: FacturaDeProveedor, tienePermisoDePago: boolean): string | null {
+  // Primero lo que le pasa al documento: quien la cargó también tiene que ver que su pedido está en curso.
+  if (factura.anulacionPendiente) return ANULACION_PEDIDA
+  if (factura.pagoHabilitado === false && admitePago(factura)) return PAGOS_SIN_HABILITAR
   if (!tienePermisoDePago) return 'Registrar el pago es de Tesorería: esta cuenta no tiene CONTABILIDAD_ERP_PAGAR.'
   if (mismoAprobadorYPagador(factura)) return 'Quien aprobó la factura no puede autorizar su pago. Esta cuenta aprobó esta factura.'
   if (factura.cargadaPorLaSesion) return 'Quien cargó la factura o dio de alta al proveedor no la paga. Tiene que pagarla otra persona.'
-  if (factura.anulacionPendiente) return ANULACION_PEDIDA
   if (factura.sinAutor && factura.estado !== 'ANULADA' && factura.estado !== 'PAGADA') return SIN_AUTOR
   if (factura.estado === 'ANULADA') return 'La factura está anulada: no admite pagos.'
   if (factura.estado === 'REGISTRADA') return 'La factura todavía no está aprobada: se paga después de aprobarla.'

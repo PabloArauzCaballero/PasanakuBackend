@@ -113,6 +113,8 @@ export class TablaDeAnulaciones {
       error: (e: ErrorTraducido) => {
         this.terminar()
         this.errorDeEnvio.set(e)
+        // Otra persona pudo haberla respondido: la cola se vuelve a leer para no ofrecer algo que ya no existe.
+        this.listado.recargar()
       },
     })
   }

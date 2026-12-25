@@ -160,6 +160,9 @@ export const ErroresCU103 = {
 - **Backoffice:** Cuentas por pagar con vencimiento destacado, acción de aprobar
   y de pagar separadas por permiso.
 
+  Si el ambiente todavía no registra pagos, el listado trae `pagoHabilitado: false`: la pantalla lo dice y no ofrece la acción.
+  Lo decide `ERP_DINERO_HABILITADO`, que se enciende junto con las rutas del borde.
+
 ## Restricciones aplicables
 
 `R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-01` · `R-CTB-04` · `R-CTB-05` · `R-CTB-11` · `R-CTB-12` · `R-CTB-13` ·

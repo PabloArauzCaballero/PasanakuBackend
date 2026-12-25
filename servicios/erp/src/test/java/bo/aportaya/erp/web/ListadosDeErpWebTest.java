@@ -188,7 +188,12 @@ class ListadosDeErpWebTest {
                 .andExpect(jsonPath("$.items[0].sinAutor").value(true))
                 .andExpect(jsonPath("$.items[0].aprobadaPorLaSesion").value(false))
                 .andExpect(jsonPath("$.items[0].cargadaPorLaSesion").value(true))
-                .andExpect(jsonPath("$.items[0].pedidaPorLaSesion").value(false));
+                .andExpect(jsonPath("$.items[0].pedidaPorLaSesion").value(false))
+                .andExpect(jsonPath("$.items[0].pagoHabilitado").value(false));
+
+        when(listados.dineroHabilitado()).thenReturn(true);
+        mvc.perform(get("/erp/facturas-de-proveedor").with(Sesiones.como("TESORERIA", "CONTABILIDAD_ERP_PAGAR")))
+                .andExpect(jsonPath("$.items[0].pagoHabilitado").value(true));
     }
 
     @Test
@@ -231,7 +236,8 @@ class ListadosDeErpWebTest {
         mvc.perform(get("/erp/cuentas-por-cobrar").with(Sesiones.como("TESORERIA", "CONTABILIDAD_ERP_COBRAR")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].cobrado.monto").value("120.40"))
-                .andExpect(jsonPath("$.items[0].origenTipo").value("VENTA_SERVICIO"));
+                .andExpect(jsonPath("$.items[0].origenTipo").value("VENTA_SERVICIO"))
+                .andExpect(jsonPath("$.items[0].cobroHabilitado").value(false));
         mvc.perform(get("/erp/activos").with(Sesiones.como("CONTABILIDAD", "CONTABILIDAD_ERP_ACTIVOS_FIJOS")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].valorEnLibros.monto").value("3500.00"))

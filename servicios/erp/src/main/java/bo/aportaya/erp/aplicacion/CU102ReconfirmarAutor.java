@@ -56,6 +56,10 @@ public class CU102ReconfirmarAutor {
         }
         try {
             datos.conContexto(ctx, dsl -> {
+                // El mismo pedido repetido por un corte de red ya esta hecho: no es un rechazo.
+                if (autores.yaLaReconfirmo(dsl, tipo.name(), documentoId, ctx.usuarioId())) {
+                    return null;
+                }
                 autores.reconfirmar(
                         dsl,
                         tipo.name(),
