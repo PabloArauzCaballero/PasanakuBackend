@@ -34696,6 +34696,16 @@
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(10), obligatoria, índice b-tree.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cierre_en_curso",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa cierre en curso en el modelo de periodo_contable.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {

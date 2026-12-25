@@ -19,6 +19,10 @@
 #   AP-CU100-05  EJERCICIO_INEXISTENTE        · ese ejercicio fiscal no existe
 #   AP-CU100-06  LIBRO_NO_DISPONIBLE          · nucleo-financiero no entrego el libro del periodo: no se cierra (H4.S5.M1)
 #   AP-CU100-07  MONEDAS_MEZCLADAS            · el periodo tiene asientos en mas de una moneda: no se sella una suma
+#   AP-CU100-08  SOLO_SERVICIO                · de nucleo-financiero (totales del libro); este servicio no lo devuelve
+#   AP-CU100-09  CIERRE_DESPLAZADO            · R-CTB-17: otro cierre del mismo periodo se adelanto
+#   AP-CU100-10  ASIENTOS_SIN_PERIODO         · el libro tiene asientos que ningun periodo contiene: falta abrir uno
+#   AP-CU100-11  PERIODO_SIN_TERMINAR         · R-CTB-17: el mes se cierra despues de su ultimo dia
 #
 # CU-101 · Presupuestar por centro de costo
 #   AP-CU101-01  CENTRO_COSTO_INEXISTENTE     · el centro no existe o esta inactivo
@@ -186,7 +190,10 @@ paths:
     post:
       operationId: cerrarPeriodoContable
       summary: CU-100 · Cierra el mes contra su cuadre
-      description: Exige CONTABILIDAD_ERP_CERRAR. El cierre es irreversible.
+      description: |
+        Exige CONTABILIDAD_ERP_CERRAR. El cierre es irreversible y va despues del ultimo dia del mes
+        (422 AP-CU100-11). Mientras se leen los totales del libro el periodo queda EN_CIERRE y no recibe
+        asientos; si algo falla vuelve a ABIERTO.
       parameters:
         - $ref: '#/components/parameters/PeriodoId'
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -750,7 +757,7 @@ components:
       properties:
         periodoId: { type: string, format: uuid }
         mes: { type: integer, minimum: 1, maximum: 12 }
-        estado: { type: string, enum: [ABIERTO, CERRADO] }
+        estado: { type: string, enum: [ABIERTO, EN_CIERRE, CERRADO] }
         fechaInicio: { type: string, format: date }
         fechaFin: { type: string, format: date }
         cerradoEn: { type: [string, 'null'], format: date-time }
@@ -917,7 +924,7 @@ components:
         ejercicioId: { type: string, format: uuid }
         anio:        { type: integer }
         mes:         { type: integer, minimum: 1, maximum: 12 }
-        estado:      { type: string, enum: [ABIERTO, CERRADO] }
+        estado:      { type: string, enum: [ABIERTO, EN_CIERRE, CERRADO] }
         fechaInicio: { type: string, format: date }
         fechaFin:    { type: string, format: date }
     Dinero:

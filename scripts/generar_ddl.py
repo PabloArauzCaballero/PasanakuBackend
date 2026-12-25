@@ -128,6 +128,8 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · E14 (R-CTB-14): quien pide la compra, para que no sea quien la aprueba. NULL en las ordenes de antes: una
     # vieja en BORRADOR no se puede aprobar (no se sabe quien la pidio), se carga de nuevo.
     ("orden_compra", "creada_por"),
+    # 2026-12-25 · E14 (R-CTB-17): el intento de cierre que tiene tomado el mes. NULL salvo mientras se cierra.
+    ("periodo_contable", "cierre_en_curso"),
     # 2026-12-12 · L10 (cuatro ojos visibles): quien rechaza una version de parametro, cuando y por que. NULL en las
     # filas de antes: no existia flujo de rechazo, ninguna quedo RECHAZADA.
     ("version_parametro", "rechazado_por"),

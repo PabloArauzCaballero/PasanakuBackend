@@ -43,6 +43,9 @@ abstract class BaseDeErp {
     static FixturaDeErp fixtura;
     protected static Consumidos consumidos;
 
+    /** Un mes se cierra despues de su ultimo dia (R-CTB-17), y los ejercicios de ensayo estan en el futuro. */
+    static final Reloj DESPUES_DE_TODO = Reloj.fijo(java.time.Instant.parse("9000-01-01T12:00:00Z"));
+
     static CU100AbrirCerrarPeriodo periodoCU;
     static CU101Presupuestar presupuestoCU;
     static CU102AltaDeTercero terceroCU;
@@ -78,7 +81,7 @@ abstract class BaseDeErp {
         // (nucleo-financiero).
         libro = new LibroContableDeEnsayo(dslFixtura);
         periodoCU = new CU100AbrirCerrarPeriodo(
-                datos, periodos, libro, outbox, Reloj.delSistema(), transaccion.getTransactionManager());
+                datos, periodos, libro, outbox, DESPUES_DE_TODO, transaccion.getTransactionManager());
         presupuestoCU = new CU101Presupuestar(datos, presupuestos, outbox, Reloj.delSistema());
         terceroCU = new CU102AltaDeTercero(datos, compras, new OrdenesDeCompraRepositorio(), outbox);
         facturaCU = new CU103FacturaDeProveedor(

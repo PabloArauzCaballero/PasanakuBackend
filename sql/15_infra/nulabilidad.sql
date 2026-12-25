@@ -386,6 +386,7 @@ ALTER TABLE erp.orden_compra ALTER COLUMN centro_costo_id DROP NOT NULL;
 ALTER TABLE erp.orden_compra ALTER COLUMN creada_por DROP NOT NULL;
 ALTER TABLE erp.pago_a_proveedor ALTER COLUMN asiento_contable_id DROP NOT NULL;
 ALTER TABLE erp.pago_a_proveedor ALTER COLUMN clave_idempotencia DROP NOT NULL;
+ALTER TABLE erp.periodo_contable ALTER COLUMN cierre_en_curso DROP NOT NULL;
 ALTER TABLE erp.presupuesto ALTER COLUMN aprobado_en DROP NOT NULL;
 ALTER TABLE erp.presupuesto ALTER COLUMN aprobado_por DROP NOT NULL;
 ALTER TABLE erp.tercero_comercial ALTER COLUMN cuenta_contable_id DROP NOT NULL;

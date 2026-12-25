@@ -4375,6 +4375,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 | `fecha_inicio` | DATE | Marca temporal o fecha de inicio en `periodo_contable`. | DATE, obligatoria. | NINGUNA |
 | `fecha_fin` | DATE | Marca temporal o fecha de fin en `periodo_contable`. | DATE, obligatoria. | NINGUNA |
 | `estado` | VARCHAR(10) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(10), obligatoria, índice b-tree. | NINGUNA |
+| `cierre_en_curso` | UUID | Atributo que representa cierre en curso en el modelo de `periodo_contable`. | UUID, opcional. | NINGUNA |
 
 ### `presupuesto`
 
