@@ -276,9 +276,9 @@ services:
     environment:
       APORTAYA_CORS_ORIGENES: "${APORTAYA_CORS_ORIGENES}"
       ARCHIVOS_BUCKET: "aportaya-archivos"
-      ARCHIVOS_CLAVE: "${ARCHIVOS_CLAVE}"
+      ARCHIVOS_CLAVE: "${CONVERSACIONES_ARCHIVOS_CLAVE}"
       ARCHIVOS_URL: "http://minio:9000"
-      ARCHIVOS_USUARIO: "${ARCHIVOS_USUARIO}"
+      ARCHIVOS_USUARIO: "${CONVERSACIONES_ARCHIVOS_USUARIO}"
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
       JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
@@ -610,9 +610,9 @@ services:
         condition: service_completed_successfully
     environment:
       ARCHIVOS_BUCKET: "aportaya-archivos"
-      ARCHIVOS_CLAVE: "${ARCHIVOS_CLAVE}"
+      ARCHIVOS_CLAVE: "${IDENTIDAD_ARCHIVOS_CLAVE}"
       ARCHIVOS_URL: "http://minio:9000"
-      ARCHIVOS_USUARIO: "${ARCHIVOS_USUARIO}"
+      ARCHIVOS_USUARIO: "${IDENTIDAD_ARCHIVOS_USUARIO}"
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
       CODIGO_CORREO_FIJO: "${CODIGO_CORREO_FIJO:-}"
@@ -741,9 +741,9 @@ services:
     environment:
       APORTAYA_CORS_ORIGENES: "${APORTAYA_CORS_ORIGENES}"
       ARCHIVOS_BUCKET: "aportaya-archivos"
-      ARCHIVOS_CLAVE: "${ARCHIVOS_CLAVE}"
+      ARCHIVOS_CLAVE: "${KYC_ARCHIVOS_CLAVE}"
       ARCHIVOS_URL: "http://minio:9000"
-      ARCHIVOS_USUARIO: "${ARCHIVOS_USUARIO}"
+      ARCHIVOS_USUARIO: "${KYC_ARCHIVOS_USUARIO}"
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
       EXIGIR_CUENTA_DE_SERVICIO: "${EXIGIR_CUENTA_DE_SERVICIO:-true}"
@@ -1020,9 +1020,9 @@ services:
         condition: service_healthy
     environment:
       ARCHIVOS_BUCKET: "aportaya-archivos"
-      ARCHIVOS_CLAVE: "${ARCHIVOS_CLAVE}"
+      ARCHIVOS_CLAVE: "${PUBLICIDAD_ARCHIVOS_CLAVE}"
       ARCHIVOS_URL: "http://minio:9000"
-      ARCHIVOS_USUARIO: "${ARCHIVOS_USUARIO}"
+      ARCHIVOS_USUARIO: "${PUBLICIDAD_ARCHIVOS_USUARIO}"
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
       EXIGIR_CUENTA_DE_SERVICIO: "${EXIGIR_CUENTA_DE_SERVICIO:-true}"

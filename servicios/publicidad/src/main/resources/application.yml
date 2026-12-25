@@ -71,6 +71,7 @@ aportaya:
     # Sin valor por omision (regla 90.3.4), igual que identidad y kyc: el compose generado la carga siempre.
     clave: ${ARCHIVOS_CLAVE}
     bucket: ${ARCHIVOS_BUCKET:aportaya-archivos}
+    carpeta: socios    # lo unico que alcanza su cuenta del almacen (CuentaDelAlmacen)
   socios:
     kyb:
       # CU-143 (A2-1): documentos que el expediente exige para APROBAR. Lista a confirmar con legal; es configuracion,

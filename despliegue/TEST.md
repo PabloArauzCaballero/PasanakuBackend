@@ -810,7 +810,20 @@ Plan y evidencia: `docs/trabajo/2026-12-12-l4-config-despliegue/`.
 | `PROMETHEUS_URL` | `auditoria` (`ConsultaPrometheus`) | no | `http://prometheus:9090` (por omisión: el Prometheus de este mismo compose) | vacía: los indicadores de operación salen «fuente no disponible» |
 | `<SERVICIO>_SERVICIO_TELEFONO`, `_CLAVE`, `_TOTP_SEMILLA` | `aportes`, `cumplimiento`, `entregas`, `erp`, `garantia`, `grupos`, `inversiones`, `kyc`, `nucleo-financiero`, `publicidad` y `transparencia` | **sí** (`_CLAVE` y `_TOTP_SEMILLA`) | las crea `despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh` | **ese servicio no arranca** y el error nombra la variable que falta. Como arrancan en olas, frena también a los que vienen después: comprobarlas antes de desplegar |
 | `EXIGIR_CUENTA_DE_SERVICIO` | los mismos once | no | no cargarla: por omisión es `true` | `false`: arrancan sin cuenta, como antes, y fallan recién al consultar a otro servicio. Solo para una emergencia en TEST: cada servicio sin cuenta lo advierte al arrancar. Con cualquier perfil que no sea `local` o `test` no tiene efecto |
+| `<SERVICIO>_ARCHIVOS_USUARIO` y `_CLAVE` | `kyc`, `identidad`, `conversaciones` y `publicidad` | **sí** (`_CLAVE`) | las crea `despliegue/host/cuentas-del-almacen.sh crear <archivo>` | **no se despliega**, y fuera de `local` y `test` el servicio no arranca, tampoco si la cuenta alcanza la carpeta de otro |
 | `METRICAS_OTLP_HABILITADAS` | los 17 servicios (`DefaultsDeObservabilidad`) | no | `true` (por omisión desde L4) | `false`: Prometheus queda vacío y los indicadores de outbox dan cero/sin fuente |
+
+**Cuentas del almacén de archivos, antes de desplegar** (ADR-034, regla 8). `ARCHIVOS_USUARIO` y `ARCHIVOS_CLAVE` siguen siendo la cuenta
+principal del almacén: la usa su contenedor y ya ningún servicio. En el servidor, con el almacén andando:
+
+```bash
+A=$(mktemp -d)/cuentas.env
+bash despliegue/host/cuentas-del-almacen.sh crear "$A"        # cuatro líneas «bien»; no corta nada
+bash despliegue/host/cuentas-del-almacen.sh comprobar "$A"    # tiene que decir SEGUIR
+```
+
+Cargar en Coolify las ocho variables que quedaron en ese archivo y después borrarlo con `shred -u "$A"`. Los archivos ya guardados no se
+mueven. Para volver atrás alcanza con el código anterior, que usa la cuenta principal.
 
 Antes de construir y de tocar la base, `reconstruir-si-cambio.sh` compara en Coolify las variables de las once cuentas con las
 que pide el compose. Si falta una **no despliega**, deja los nombres en `logs/autodespliegue.log` y lo que corre no se toca; al
