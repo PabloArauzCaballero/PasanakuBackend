@@ -76,7 +76,7 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 | H2.S2.M34 | El balance provisorio no impide el definitivo, y el documento dice cuál es (P1 de R6) | Con un provisorio guardado, tras el cierre sale el definitivo, uno solo, sin tocar el otro | `CU106DefinitivoTest` → verde, en rojo antes | HECHO |
 | H2.S2.M35 | Un documento vigente cuyo asiento Contabilidad revirtió a mano se ve y se cuenta (P3 de R5) | Reverso sin anulación en el ERP → el control diario lo cuenta | prueba dirigida → verde | TODO |
 | H2.S2.M36 | Guardar el IVA que dice la factura del proveedor, como dato cargado y sin calcularlo (condición 155, PRODUCCIÓN; la función es de E1) | Se carga y se ve; el ERP no lo deduce del total | prueba dirigida → verde | TODO |
-| H2.S2.M37 | El aviso de estado financiero generado dice si es provisorio (P2 de R6) | Dos avisos del mismo mes y tipo se distinguen | prueba del evento → verde | TODO |
+| H2.S2.M37 | El aviso de estado financiero generado dice si es provisorio (P2 de R6) | Dos avisos del mismo mes y tipo se distinguen | prueba del evento → verde | HECHO |
 | H2.S2.M38 | Sin autor conocido no se confirma la anulación de un cobro ni de un pago (P3 de R1) | Cobro sin quien lo registró, o factura sin quien la cargó → 422 AP-CU210-11 | `CU210AnularCobroTest` → verde, en rojo antes | HECHO |
 | H2.S2.M9 | Anular un pago con un documento de anulación | Dos anulaciones simultáneas → entra una; la factura recupera su saldo | mismo comando → verde | HECHO |
 | H2.S2.M10 | Volver a cargar una factura anulada con el mismo número | Con la anterior vigente → rechazo; anulada → corrección | mismo comando → verde | HECHO |
@@ -91,7 +91,7 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 | H2.S3.M2 | Alta de proveedor | Error del servidor junto a su campo, sin perder lo escrito | prueba de la pantalla → verde | HECHO |
 | H2.S3.M3 | Nueva orden de compra | Se elige el proveedor por nombre | prueba de la pantalla → verde | HECHO |
 | H2.S3.M4 | Registrar factura desde una orden | Muestra cuánto queda de la orden | prueba de la pantalla → verde | HECHO |
-| H2.S3.M5 | Ficha de la factura con su asiento | Muestra «Todavía sin asiento» o el enlace al asiento | prueba de la pantalla → verde | TODO |
+| H2.S3.M5 | Ficha de la factura con su asiento | Espera que entre #1076, que trae la pantalla del asiento. Muestra «Todavía sin asiento» o el enlace al asiento | prueba de la pantalla → verde | TODO |
 | H2.S3.M6 | Pedir y confirmar una anulación desde la pantalla | Factura, pago y cuenta por cobrar; la cola dice qué espera a otra persona | prueba de la pantalla → verde | HECHO |
 | H2.S3.M7 | Recorrer las anulaciones contra el ERP real, con varias personas | Pedir, confirmar, descartar, la misma persona no confirma, dos a la vez → una | `playwright test -c playwright.erp-real.config.ts anulaciones` → verde | HECHO |
 | H2.S3.M8 | Decir que el ambiente no registra pagos ni cobros (#1018) | El servidor lo informa; sin botón y con qué hacer | `playwright test -c playwright.erp-real.config.ts dinero` → verde | HECHO |

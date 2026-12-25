@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 51 / 58 — 87,9 %.**
+> **AVANCE: 52 / 58 — 89,7 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -53,6 +53,7 @@
 | H2.S2.M32 | Un cobro se anula entre dos personas: la cuenta vuelve a deberlo y el libro hace su contra-asiento | `CU210AnularCobroTest` y dos servicios reales, [salida](./evidencia/anular-cobro-dos-servicios.txt), rama `claude/e14-anular-cobro-20261225` 1a9507706 | PASS: debe = haber en cada paso; el aviso repetido no suma asientos; no confirman quien pidió, quien cobró ni quien abrió la cuenta |
 | H2.S2.M38 | Sin saber quién cargó, abrió o registró, nadie confirma la anulación de un pago o un cobro | `CU210AnularCobroTest`, rama `claude/e14-cierre-entrega1-20261225` 239510470 | PASS, en rojo antes |
 | H2.S2.M11 | El mismo número de factura o documento escrito con otros espacios, signos o mayúsculas se rechaza, también si llegan dos a la vez | `CU103NumerosParecidosTest`, misma rama, d2dd5a59e y el commit que sigue | PASS: ERP completo, 0 fallas. La serie cuenta: «1-12» y «11-2» son dos |
+| H2.S2.M37 | El aviso de estado financiero generado dice si es provisorio o definitivo | `CU106DefinitivoTest`, rama `claude/e14-ficha-y-aviso-20261225` | PASS |
 
 ## A medias
 ninguna
@@ -60,7 +61,7 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| Resto de H2.S2, H2.S3 y H2.S4 (7 microtareas) | TODO | Nada, se sigue programando. La nota de crédito espera de E8 qué mes, a quién y cuánto; el IVA de compras, la función de E1 |
+| Resto de H2.S2, H2.S3 y H2.S4 (6 microtareas) | TODO | Nada, se sigue programando. La nota de crédito espera de E8 qué mes, a quién y cuánto; el IVA de compras, la función de E1 |
 | Entregas 2 a 7 | Sin descomponer: no cuentan en el total | Terminar la entrega 1 y las respuestas del usuario |
 
 ## Evidencia
@@ -100,6 +101,8 @@ Hasta que esas ramas entren, el balance no incluye compras, pagos ni cobros. La 
 Durante el despliegue, el ERP viejo contra el esquema nuevo no puede generar estados financieros hasta que se actualice: la base exige que digan su situación.
 
 Un cobro de antes que no dice quién lo registró no se puede anular: no hay cómo reconfirmar su autor. Los nuevos siempre lo dicen.
+
+Con una letra pegada, los ceros de una factura cuentan: «F-0012» y «F-12» entran como dos, igual que «Nº12» y «N12» (P3 de R1).
 
 En comprobantes de pago y números de devolución, «1-12» y «11-2» todavía se toman por el mismo (P2 de R1, corregido sólo en facturas): cambiarlo exige rehacer el índice que los compara.
 
