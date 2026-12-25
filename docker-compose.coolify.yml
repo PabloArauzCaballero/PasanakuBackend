@@ -170,9 +170,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -222,9 +222,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -262,9 +262,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -304,9 +304,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -356,9 +356,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -422,9 +422,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -471,9 +471,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -530,9 +530,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -594,9 +594,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "2"
           memory: 512m
-    cpus: "0.5"
+    cpus: "2"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -658,9 +658,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -715,9 +715,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -771,9 +771,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -832,10 +832,10 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
-          memory: 512m
-    cpus: "0.5"
-    mem_limit: 512m
+          cpus: "1"
+          memory: 768m
+    cpus: "1"
+    mem_limit: 768m
     read_only: true
     tmpfs:
       - /tmp
@@ -947,9 +947,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -993,9 +993,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -1051,9 +1051,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -1102,9 +1102,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
