@@ -127,7 +127,7 @@ abstract class BaseConRolReal extends BaseDeBilletera {
         String mfa = evidencia == null ? "" : ",\"evidenciaMfa\":\"" + evidencia + "\"";
         return enviar(
                 persona,
-                "/billetera/retiros",
+                post("/billetera/retiros"),
                 clave,
                 """
                 {"cuentaBilleteraId":"%s","monto":{"monto":"%s","moneda":"BOB"},"instrumentoDestinoId":"%s"%s}"""
