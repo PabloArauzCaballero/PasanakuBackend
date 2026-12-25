@@ -143,25 +143,10 @@ class _PanelDelSegundoFactorState extends State<PanelDelSegundoFactor> {
         ],
         if (aviso != null) ...[
           const SizedBox(height: Espacio.s3),
-          Alerta(
-            titulo: aviso.titulo,
-            detalle: aviso.detalle,
-            tono: Tono.error,
-            accion: switch (falla) {
-              FallaDelSegundoFactor.sinFactorInscripto => TextButton(
-                onPressed: widget.alActivarElFactor,
-                child: const Text(
-                  TextosSegundoFactorDeRetiro.activarSegundoFactor,
-                ),
-              ),
-              FallaDelSegundoFactor.sinCodigoPorAhora => TextButton(
-                onPressed: widget.alActivarElFactor,
-                child: const Text(
-                  TextosSegundoFactorDeRetiro.activarAutenticador,
-                ),
-              ),
-              _ => null,
-            },
+          _Aviso(
+            falla: falla!,
+            aviso: aviso,
+            alActivarElFactor: widget.alActivarElFactor,
           ),
         ],
         const SizedBox(height: Espacio.s4),
