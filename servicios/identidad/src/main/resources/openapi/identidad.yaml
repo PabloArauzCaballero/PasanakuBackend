@@ -1118,6 +1118,8 @@ paths:
         (`GET /grupos/{grupoId}/integrantes/{usuarioId}/comparte`) y, si no responde o responde
         que no, es el mismo 403 que para quien no comparte el grupo. Quien pregunta sale del token.
         Devuelve el telefono y nada mas: ni correo, ni documento, ni estado de la cuenta.
+        Nace apagado (`CONTACTO_EN_GRUPO_HABILITADO`): mientras lo este responde el mismo 403 a todos
+        y no lee nada.
       parameters:
         - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
         - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -1128,7 +1130,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ContactoEnGrupo' }
         '403':
-          description: Quien pregunta no comparte el grupo con esa persona, o no se pudo comprobar
+          description: Quien pregunta no comparte el grupo con esa persona, no se pudo comprobar, o esta apagado
   /usuarios/{usuarioId}/kyc:
     get:
       operationId: consultarNivelKyc

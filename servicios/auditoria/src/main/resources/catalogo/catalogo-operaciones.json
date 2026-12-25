@@ -41282,7 +41282,7 @@
     "modulo": "grupos",
     "cu": null,
     "proposito": "Si quien pregunta y otra persona son integrantes del mismo grupo",
-    "explicacionNegocio": "Lo preguntan `identidad` (el telefono) y `transparencia` (la reputacion) antes de mostrarle a alguien el perfil de un integrante: el dueño decidio el 2026-10-21 que esos datos los ve solo quien esta en el mismo grupo, y la pertenencia es de este servicio. Quien pregunta sale del token, nunca de la peticion. Integrante es quien esta en el grupo y no se fue (ni RETIRADO, EXPULSADO, REEMPLAZADO, POSTULANTE o INVITADO), igual que en `/detalle`. No dice nada mas: ni el estado ni el cupo del otro.",
+    "explicacionNegocio": "Lo preguntan `identidad` (el telefono) y `transparencia` (la reputacion) antes de mostrarle a alguien el perfil de un integrante: el dueño decidio el 2026-10-21 que esos datos los ve solo quien esta en el mismo grupo, y la pertenencia es de este servicio. Quien pregunta sale del token, nunca de la peticion. Entre dos personas, las DOS tienen que estar y haber firmado el reglamento (ACTIVO, EN_MORA o SUSPENDIDO): quien fue aceptado y no firmo no ve ni muestra nada. Sobre uno mismo alcanza con estar en el grupo y no haberse ido, igual que en `/detalle`. No dice nada mas: ni el estado ni el cupo del otro.",
     "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `consultarSiCompartenGrupo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -46971,7 +46971,7 @@
     "modulo": "identidad",
     "cu": null,
     "proposito": "El telefono de un integrante, para otro integrante del mismo grupo",
-    "explicacionNegocio": "El dueño decidio el 2026-10-21 que el telefono de un integrante lo ve solo quien esta en el mismo grupo. La pertenencia es de `grupos`: se le pregunta con el token de quien llama (`GET /grupos/{grupoId}/integrantes/{usuarioId}/comparte`) y, si no responde o responde que no, es el mismo 403 que para quien no comparte el grupo. Quien pregunta sale del token. Devuelve el telefono y nada mas: ni correo, ni documento, ni estado de la cuenta.",
+    "explicacionNegocio": "El dueño decidio el 2026-10-21 que el telefono de un integrante lo ve solo quien esta en el mismo grupo. La pertenencia es de `grupos`: se le pregunta con el token de quien llama (`GET /grupos/{grupoId}/integrantes/{usuarioId}/comparte`) y, si no responde o responde que no, es el mismo 403 que para quien no comparte el grupo. Quien pregunta sale del token. Devuelve el telefono y nada mas: ni correo, ni documento, ni estado de la cuenta. Nace apagado (`CONTACTO_EN_GRUPO_HABILITADO`): mientras lo este responde el mismo 403 a todos y no lee nada.",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `consultarContactoEnGrupo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -47036,7 +47036,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Quien pregunta no comparte el grupo con esa persona, o no se pudo comprobar",
+        "condicion": "Quien pregunta no comparte el grupo con esa persona, no se pudo comprobar, o esta apagado",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

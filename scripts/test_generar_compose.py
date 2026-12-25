@@ -118,6 +118,12 @@ class ComposeGeneradoTest(unittest.TestCase):
         local = dict(((s, v), x) for s, v, x in self._entornos("local"))
         self.assertEqual(local[("nucleo-financiero", "SOCIOS_RETIROS_HABILITADOS")], "false")
 
+    def test_el_contacto_en_grupo_nace_apagado(self):
+        for nombre, esperado in (("local", "false"), ("coolify", "${CONTACTO_EN_GRUPO_HABILITADO:-false}")):
+            with self.subTest(compose=nombre):
+                entornos = {(s, v): x for s, v, x in self._entornos(nombre)}
+                self.assertEqual(entornos[("identidad", "CONTACTO_EN_GRUPO_HABILITADO")], esperado)
+
     def test_comprar_exige_la_segunda_confirmacion_por_omision(self):
         for nombre, esperado in (("local", "true"), ("coolify", "${COMPRA_EXIGIR_SEGUNDO_FACTOR:-true}")):
             valores = {(s, v): x for s, v, x in self._entornos(nombre)}

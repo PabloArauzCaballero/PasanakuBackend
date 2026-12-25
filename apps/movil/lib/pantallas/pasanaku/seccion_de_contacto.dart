@@ -8,8 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'textos_perfil_del_integrante.dart';
 
-/// El teléfono del integrante. Si el servidor no lo muestra (no comparten el
-/// grupo), lo dice; si falló la red, ofrece reintentar.
+/// El teléfono del integrante. Si el servidor no lo muestra (hoy, a nadie: está
+/// apagado hasta decidir con qué permiso), dice que no se comparte, sin error ni
+/// «reintentar»; si falló la red, ofrece reintentar.
 class SeccionDeContacto extends StatelessWidget {
   const SeccionDeContacto({
     super.key,
@@ -31,7 +32,7 @@ class SeccionDeContacto extends StatelessWidget {
           etiquetaDeCarga: TextosPerfilDelIntegrante.cargando,
           vacio: (c) => c == null,
           motivoVacio: MotivoVacio.porPermiso,
-          mensajeVacio: TextosPerfilDelIntegrante.soloMismoGrupo,
+          mensajeVacio: TextosPerfilDelIntegrante.telefonoNoSeComparte,
           reintentar: reintentar,
           exito: (c) => Panel(
             hijo: FilaDelPerfil(
