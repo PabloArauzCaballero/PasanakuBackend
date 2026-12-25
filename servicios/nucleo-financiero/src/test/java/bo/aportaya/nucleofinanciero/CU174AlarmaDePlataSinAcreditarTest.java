@@ -14,7 +14,7 @@ class CU174AlarmaDePlataSinAcreditarTest extends BaseDeRecargaSinAcreditar {
 
     @Test
     @DisplayName(
-            "limite: pagada 12 segundos antes de vencer con el banco sin contestar, se acredita una vez cuando vuelve")
+            "reintento: pagada 12 segundos antes de vencer con el banco sin contestar, se acredita una vez cuando vuelve")
     void bancoCaidoJustoAntesDeVencer() {
         int antes = alarmaDeRecargas();
         UUID orden = vencida("60.00", Duration.ofMinutes(31));
