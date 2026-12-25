@@ -19,6 +19,7 @@ import { SocioActivo } from '../../nucleo/socio-activo'
 import { crearUrlDelSocio } from '../../nucleo/url-del-socio'
 import { ESTADO_DE_RETIRO, LIMITE_DE_LISTA, rotuloDe } from '../comun/estados'
 import { ErrorDeLectura } from '../comun/error-de-lectura'
+import { cuentaEnEspera } from '../comun/espera-de-la-cuenta'
 import { VerMas } from '../comun/ver-mas'
 
 type Billetera = Plano<BilleteraDeSocio>
@@ -58,7 +59,7 @@ export const noEsCero = (monto: string | undefined): boolean => !!monto && /[1-9
             <ap-cuenta-enmascarada [numero]="c.enmascarado" [banco]="c.entidadFinanciera" />
             @if (c.estadoVerificacion === 'VERIFICADO') { <ap-chip-estado tono="ok" icono="verificado">Verificada</ap-chip-estado> }
             @else { <ap-chip-estado tono="aviso" icono="reloj">Operaciones la está verificando</ap-chip-estado> }
-            @if (c.bloqueadoHasta) { <ap-alerta tono="aviso">La cuenta cambió hace poco: por seguridad, los retiros se habilitan desde el <ap-fecha [iso]="c.bloqueadoHasta" />.</ap-alerta> }
+            @if (enEspera(c)) { <ap-alerta tono="aviso">La cuenta cambió hace poco: por seguridad, los retiros se habilitan desde el <ap-fecha [iso]="c.bloqueadoHasta!" />.</ap-alerta> }
           </section>
         } @else {
           <ap-alerta tono="info">Todavía no hay una cuenta bancaria para recibir retiros. Pedile a Operaciones que la registre.</ap-alerta>
@@ -138,6 +139,7 @@ export class VistaDeBilletera {
   protected readonly idMov = (m: Movimiento): string => m.movimientoId
   protected readonly idRet = (r: Retiro): string => r.ordenRetiroId
   protected readonly noEsCero = noEsCero
+  protected readonly enEspera = cuentaEnEspera
   protected readonly concepto = (t: string): string => CONCEPTO[t] ?? t
   protected readonly rotulo = (e: string) => rotuloDe(ESTADO_DE_RETIRO, e)
   protected readonly colMov: Columna<Movimiento>[] = [

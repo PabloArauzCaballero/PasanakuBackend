@@ -62,6 +62,14 @@ describe('Billetera (CU-148)', () => {
     expect(el.textContent).toContain('los retiros se habilitan desde el')
   })
 
+  it('con el período de seguridad ya cumplido no dice que haya que esperar', async () => {
+    const { ctrl, el } = await montar()
+    const cuentaBancaria = { ...billetera.enEnfriamiento.cuentaBancaria!, bloqueadoHasta: '2020-01-01T00:00:00Z' }
+    await servir(ctrl, { ...billetera.enEnfriamiento, cuentaBancaria }, movimientos.vacio, retiros.vacio)
+    expect(el.textContent).toContain('Verificada')
+    expect(el.textContent).not.toContain('cambió hace poco')
+  })
+
   it('ADMIN con retiros habilitados ve «Retirar»; VENTAS y retiros deshabilitados, no', async () => {
     let m = await montar('ADMIN', true)
     expect(m.el.querySelector('a[href="/retirar"]')).not.toBeNull()

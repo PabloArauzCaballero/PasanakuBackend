@@ -1,5 +1,5 @@
 import { httpResource } from '@angular/common/http'
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, effect, inject, untracked } from '@angular/core'
 import { RouterLink } from '@angular/router'
 import type { BilleteraDeSocio } from 'clientes/angular/nucleo-financiero'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
@@ -14,6 +14,7 @@ import { Monto } from '@aportaya/ui/monto/monto'
 import { TarjetaKPI } from '@aportaya/ui/tarjeta-kpi/tarjeta-kpi'
 import type { Plano } from '../../nucleo/plano'
 import { ErrorDeLectura } from '../comun/error-de-lectura'
+import { cuentaEnEspera } from '../comun/espera-de-la-cuenta'
 import { SocioActivo } from '../../nucleo/socio-activo'
 import { crearUrlDelSocio } from '../../nucleo/url-del-socio'
 import { ComprobanteDeRetiro } from './comprobante-de-retiro'
@@ -51,7 +52,7 @@ type Billetera = Plano<BilleteraDeSocio>
           </div>
           @if (bloqueo(); as motivo) {
             <ap-alerta tono="aviso">{{ motivo }}</ap-alerta>
-          } @else {
+          } @else if (f.paso() !== 3) {
             <ap-barra-de-pasos [pasos]="pasos" [actual]="f.paso()" />
             @switch (f.paso()) {
               @case (1) {
@@ -75,11 +76,14 @@ type Billetera = Plano<BilleteraDeSocio>
                   </div>
                 </form>
               }
-              @case (3) { <ap-comprobante-de-retiro [retiro]="f.retiro()!" (otro)="f.reiniciar(); billetera.reload()" /> }
             }
           }
         }
       </ap-estado-de-pantalla>
+      @if (f.paso() === 3) {
+        <ap-barra-de-pasos [pasos]="pasos" [actual]="3" />
+        <ap-comprobante-de-retiro [retiro]="f.retiro()!" (otro)="f.reiniciar(); billetera.reload()" />
+      }
     }
     <a class="volver" routerLink="/billetera">Ver la billetera y los retiros</a>
   `,
@@ -105,6 +109,11 @@ export class VistaDeRetiro {
   protected readonly puede = computed(() => this.socio.puede('retirar'))
   readonly billetera = httpResource<Billetera>(() => (this.puede() ? this.url('') : undefined))
 
+  /** Con el retiro pedido, el saldo de antes ya no es cierto. El comprobante va aparte: si la lectura falla, no se pierde. */
+  private readonly alDiaTrasRetirar = effect(() => {
+    if (this.f.paso() === 3) untracked(() => this.billetera.reload())
+  })
+
   /** Lo que impide retirar hoy, dicho antes de que la persona lo intente (el servidor lo vuelve a validar). */
   protected readonly bloqueo = computed(() => {
     if (!this.billetera.hasValue() || this.f.paso() === 3) return null
@@ -113,7 +122,7 @@ export class VistaDeRetiro {
     if (!b.retirosHabilitados) return 'Los retiros todavía no están habilitados para tu negocio.'
     if (!c) return 'Todavía no hay una cuenta bancaria para recibir retiros. Pedile a Operaciones que la registre.'
     if (c.estadoVerificacion !== 'VERIFICADO') return 'Operaciones está verificando la cuenta del negocio. Vas a poder retirar cuando termine.'
-    if (c.bloqueadoHasta && Date.parse(c.bloqueadoHasta) > Date.now()) return 'La cuenta del negocio cambió hace poco: por seguridad, los retiros se habilitan cuando termine ese período.'
+    if (cuentaEnEspera(c)) return 'La cuenta del negocio cambió hace poco: por seguridad, los retiros se habilitan cuando termine ese período.'
     if (!/[1-9]/.test(b.disponible.monto)) return 'No tenés saldo disponible para retirar. Cuando se liberen tus ventas, lo vas a ver acá.'
     return null
   })

@@ -110,6 +110,29 @@ describe('Retirar con segundo factor (CU-149)', () => {
     expect(el.textContent).toContain('Llega a tu cuenta')
   })
 
+  it('tras confirmar, el disponible se vuelve a leer solo; si esa lectura falla, el comprobante sigue a la vista y el saldo viejo no', async () => {
+    for (const falla of [false, true]) {
+      TestBed.resetTestingModule()
+      const { ctrl, el } = await montar()
+      await hastaElCodigo(el, ctrl)
+      await escribirCodigo(el, '123456')
+      boton(el, 'Confirmar retiro')?.click()
+      await estabilizar()
+      pedido(ctrl, 'POST', VERIFICACION).flush(evidencia)
+      await estabilizar()
+      pedido(ctrl, 'POST', RETIROS).flush(retiro)
+      await estabilizar()
+      const relectura = pedido(ctrl, 'GET', BILLETERA)
+      if (falla) fallar(relectura, 503, error('AP-CU148-02'))
+      else relectura.flush({ ...billetera.ok, disponible: { monto: '1340.50', moneda: 'BOB' } })
+      await estabilizar()
+      expect(el.textContent).toContain('Pedimos tu retiro')
+      expect(el.textContent).not.toMatch(/1\.?840,50/)
+      if (!falla) expect(el.querySelector('ap-tarjeta-kpi')!.textContent).toMatch(/1\.?340,50/)
+      ctrl.expectNone((r) => r.method === 'GET' && r.url.endsWith(BILLETERA))
+    }
+  })
+
   it('D5: el segundo factor se pide en TODO retiro, sin umbral: hasta un monto mínimo abre el desafío de RETIRO y manda la evidencia', async () => {
     const { ctrl, el } = await montar()
     await escribirMonto(el, '0,01')
