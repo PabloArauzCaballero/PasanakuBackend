@@ -1,0 +1,54 @@
+> **AVANCE: 7 / 7 — 100 %.**
+
+# Reporte — El tope de retiro por día y por mes frena los retiros
+
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e1-dinero-servidor-20261225-h23` (sale de `dev` 9046448f5)
+- Peldaño: `TESTED` con PostgreSQL real. Falta el recorrido por HTTP con los servicios reales.
+
+## Completado
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S1.M1 | Medido en rojo sobre `dev`: diez retiros de 150 con tope de 1.000 pasaban los diez (1.500). R1 lo midió por su lado: 240 con tope de 100 | `*CU11TopeDelRetiro*` | 2 fallas, [evidencia/rojo-sobre-dev.txt](./evidencia/rojo-sobre-dev.txt) |
+| H1.S1.M2 | Ahora entran seis (900) y cuatro se rechazan. Con 600 usados entra 400,00 y no 400,01 | `*CU11TopeDelRetiro*` | PASS |
+| H1.S1.M3 | Rechazado o reversado, el cupo vuelve una vez y en su ventana: pedido el último día del mes y rechazado el 1, baja el mes viejo | `*CU11CupoDelRetiroVuelve*` | PASS |
+| H1.S1.M4 | Día y mes en hora de La Paz: a las 20:00 sigue siendo el mismo día; a las 00:00 empieza otro | `*CU11CupoDelRetiroVuelve*` | PASS |
+| H1.S1.M5 | El retiro del negocio tiene el mismo freno, sobre su propia cuenta | `*CU149TopeDelRetiro*` | PASS |
+| H1.S1.M6 | Puesta al día contada; dos veces da lo mismo | `*CU11CupoDelRetiroVuelve*` | PASS |
+| H1.S1.M7 | Regresión de `nucleo-financiero` y `auditoria` | cinco corredores | 0 fallas |
+
+## A medias
+ninguna
+
+## Pendiente
+ninguna
+
+## Dinero (regla 91.6)
+| Punto | Respuesta |
+|---|---|
+| Asientos | No cambian: esto decide si el retiro se admite. Un rechazo no retiene ni crea la orden |
+| Idempotencia | Repetir la clave devuelve la misma orden y no usa cupo otra vez. Un segundo rechazo no devuelve nada |
+| Cuadre | Lo consumido es la suma de las órdenes de la ventana. No hay un contador aparte que pueda separarse de ellas |
+| Reversa | Un retiro pagado y reversado (CU-14) devuelve el cupo |
+| Redondeo | No hay divisiones |
+
+## Evidencia
+[evidencia/pruebas.txt](./evidencia/pruebas.txt). Sin cambio visual.
+
+## No cubierto
+- El recorrido por HTTP con los servicios reales y el servidor de TEST.
+- El arranque con `RETIROS_CUPO_PONER_AL_DIA=true`: se probó lo que ejecuta, no el disparador.
+
+## Desvíos del plan
+ninguno
+
+## Riesgos residuales y deuda
+- **El día del despliegue, quien ya pasó su tope no podrá retirar hasta el día o el mes siguiente.** Se cuenta antes con la consulta de `docs/operacion/cupo-de-retiros.md`.
+- Recargar, transferir y pagarle a un negocio sí suman, pero cambian de día y de mes a las 20:00 de La Paz (UTC). Está en `CU40EvaluarLimites`, que es de E18; se lo pedí.
+- La reversa de esos otros movimientos no devuelve cupo, y CU-40 lo pide. Va en un PR aparte.
+- Después de reversar un retiro ya pagado, `consumo_limite` muestra el valor viejo hasta el próximo retiro. El freno ya usa el correcto.
+
+## Decisiones y ambigüedades
+- Lo consumido se calcula de las órdenes, en vez de sumar y restar un contador: así la devolución no se puede duplicar y los retiros anteriores cuentan solos.
+- El importe que cuenta es el pedido, con el costo incluido, que es el que CU-40 ya comparaba.
+- Cerrar la billetera no es otra salida: exige saldo cero, así que hay que retirar antes.
+- Ambigüedades: ninguna.
