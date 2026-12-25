@@ -15,7 +15,7 @@ import java.util.Set;
 public final class SaldoAlCerrar {
 
     /** Hasta aca se prueban todas las combinaciones; con mas operaciones en esos minutos, solo las que siguen el orden. */
-    static final int MAXIMO_DE_SALDOS = 10_000;
+    private static final int COMBINACIONES_A_PROBAR = 10_000;
 
     private SaldoAlCerrar() {}
 
@@ -32,7 +32,7 @@ public final class SaldoAlCerrar {
             if (corrido.compareTo(sellado) == 0) {
                 return true;
             }
-            if (posibles.size() <= MAXIMO_DE_SALDOS) {
+            if (posibles.size() <= COMBINACIONES_A_PROBAR) {
                 for (BigDecimal previo : List.copyOf(posibles)) {
                     posibles.add(previo.add(neto).stripTrailingZeros());
                 }

@@ -24,6 +24,7 @@ export 'package:aportaya_cliente_identidad/src/model/candidata_a_cuenta_de_servi
 export 'package:aportaya_cliente_identidad/src/model/canje_invitacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/cara_del_expediente.dart';
 export 'package:aportaya_cliente_identidad/src/model/confirmacion_verificacion_correo.dart';
+export 'package:aportaya_cliente_identidad/src/model/consulta_de_nombre_del_titular.dart';
 export 'package:aportaya_cliente_identidad/src/model/consulta_de_titulares.dart';
 export 'package:aportaya_cliente_identidad/src/model/consumo_invitacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/contacto_en_grupo.dart';
@@ -87,6 +88,7 @@ export 'package:aportaya_cliente_identidad/src/model/medida_vigente.dart';
 export 'package:aportaya_cliente_identidad/src/model/mi_perfil.dart';
 export 'package:aportaya_cliente_identidad/src/model/nivel_kyc.dart';
 export 'package:aportaya_cliente_identidad/src/model/nombre_de_usuario_interno.dart';
+export 'package:aportaya_cliente_identidad/src/model/nombre_del_titular.dart';
 export 'package:aportaya_cliente_identidad/src/model/pagina_de_accesos.dart';
 export 'package:aportaya_cliente_identidad/src/model/pagina_de_participantes.dart';
 export 'package:aportaya_cliente_identidad/src/model/participante_resumen.dart';
