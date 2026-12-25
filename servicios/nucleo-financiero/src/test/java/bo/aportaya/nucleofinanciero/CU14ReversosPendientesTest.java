@@ -108,7 +108,7 @@ class CU14ReversosPendientesTest extends BaseDeContraAsiento {
 
     @Test
     @DisplayName(
-            "limite · si a la otra billetera ya no le alcanza, avisa que no se mueve plata, y asi pasa al autorizar")
+            "cuadre · si a la otra billetera ya no le alcanza, avisa que no se mueve plata, y asi pasa al autorizar")
     void dejaRestitucion() {
         Aplicado ap = aporteAplicado("200.00");
         UUID solicitud = solicitar(ap.transaccion(), "pend-" + UUID.randomUUID(), operador(fixtura.usuario()));
@@ -121,7 +121,7 @@ class CU14ReversosPendientesTest extends BaseDeContraAsiento {
 
     @Test
     @DisplayName(
-            "las paginas de a dos traen todo, de la mas vieja a la mas nueva y sin repetir; el cursor a medias se rechaza")
+            "rls · las paginas de a dos traen todo, de la mas vieja a la mas nueva y sin repetir; el cursor a medias se rechaza")
     void paginas() {
         var mias = new ArrayList<UUID>();
         for (int i = 0; i < 5; i++) {
