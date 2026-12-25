@@ -9493,6 +9493,147 @@
           "url_encabezado_media": null,
           "vigente_desde": "2026-01-01T00:00:00-04:00",
           "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_ACREDITADA_IN_APP"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "¡Te tocó la bolsa!",
+          "cuerpo": "{{fecha}} · Te acreditamos {{monto}} en tu cuenta de cobro: es la entrega de tu turno en el pasanaku. Si no lo esperabas, escribinos por la app. Comprobante {{comprobante}}.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/grupos/entregas"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_ACREDITADA_PUSH"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "¡Te tocó la bolsa!",
+          "cuerpo": "{{fecha}} · Te acreditamos {{monto}} en tu cuenta de cobro: es la entrega de tu turno en el pasanaku. Si no lo esperabas, escribinos por la app. Comprobante {{comprobante}}.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/grupos/entregas"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_ACREDITADA_CORREO"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "¡Te tocó la bolsa!",
+          "cuerpo": "{{fecha}} · Te acreditamos {{monto}} en tu cuenta de cobro: es la entrega de tu turno en el pasanaku. Si no lo esperabas, escribinos por la app. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "GRUPO_COMPLETO_IN_APP"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "El grupo se completó",
+          "cuerpo": "{{fecha}} · El grupo {{grupo}} llenó sus {{cupos}} cupos y arranca el {{fecha_inicio}}. Mirá el calendario en la app.",
+          "variables": {
+            "fecha": "string",
+            "grupo": "string",
+            "cupos": "number",
+            "fecha_inicio": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/grupos"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "GRUPO_COMPLETO_PUSH"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "El grupo se completó",
+          "cuerpo": "{{fecha}} · El grupo {{grupo}} llenó sus {{cupos}} cupos y arranca el {{fecha_inicio}}. Mirá el calendario en la app.",
+          "variables": {
+            "fecha": "string",
+            "grupo": "string",
+            "cupos": "number",
+            "fecha_inicio": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/grupos"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "GRUPO_COMPLETO_CORREO"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "El grupo se completó",
+          "cuerpo": "{{fecha}} · El grupo {{grupo}} llenó sus {{cupos}} cupos y arranca el {{fecha_inicio}}. Mirá el calendario en la app.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "grupo": "string",
+            "cupos": "number",
+            "fecha_inicio": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
         }
       ]
     }

@@ -201,6 +201,8 @@ class LecturaDeMovimientosTest {
     @ParameterizedTest
     @CsvSource({
         "grupos-notificaciones-ciclo-cerrado, 3",
+        "grupos-notificaciones-grupo-iniciado, 2",
+        "entregas-notificaciones-desembolso-acreditado, 1",
         "aportes-notificaciones-pago-automatico-apagado, 1",
         "aportes-notificaciones-pago-sin-aplicar, 1",
         "aportes-notificaciones-pago-sin-aplicar-resuelto, 1",

@@ -1,9 +1,7 @@
 package bo.aportaya.notificaciones.infraestructura.clientes;
 
 import bo.aportaya.notificaciones.dominio.puertos.AportesParaAvisos;
-import bo.aportaya.notificaciones.dominio.puertos.EntregasParaAvisos;
 import bo.aportaya.notificaciones.dominio.puertos.GruposParaAvisos;
-import bo.aportaya.notificaciones.dominio.puertos.SaldoDelMayor;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicioConfigurada;
 import java.net.URI;
@@ -78,25 +76,5 @@ public class ConfiguracionDeConsultas {
             CredencialDeServicio credencial,
             ResilienciaDeConsultas resiliencia) {
         return new AportesParaAvisosPorHttp(new ClienteDelDueno(constructor, url, "aportes", credencial, resiliencia));
-    }
-
-    @Bean
-    EntregasParaAvisos entregasParaAvisos(
-            RestClient.Builder constructor,
-            @Value("${aportaya.servicios.entregas}") String url,
-            CredencialDeServicio credencial,
-            ResilienciaDeConsultas resiliencia) {
-        return new EntregasParaAvisosPorHttp(
-                new ClienteDelDueno(constructor, url, "entregas", credencial, resiliencia));
-    }
-
-    @Bean
-    SaldoDelMayor saldoDelMayor(
-            RestClient.Builder constructor,
-            @Value("${aportaya.servicios.nucleo-financiero}") String url,
-            CredencialDeServicio credencial,
-            ResilienciaDeConsultas resiliencia) {
-        return new SaldoDelMayorPorHttp(
-                new ClienteDelDueno(constructor, url, "nucleo-financiero", credencial, resiliencia));
     }
 }

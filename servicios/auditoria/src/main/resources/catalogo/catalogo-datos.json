@@ -211,7 +211,7 @@
    "descripcion": "Tarifas, Comisiones, Impuestos y Facturación. La política de cobro es dato, no código: se cambia con un seeder.",
    "tablas": 32,
    "tablasDeNegocio": 27,
-   "columnas": 354,
+   "columnas": 356,
    "relaciones": 61,
    "appendOnly": 2,
    "conDatosPersonales": 4,
@@ -12085,6 +12085,26 @@
     {
      "casoDeUso": "CU-159",
      "titulo": "Declarar un incidente operativo y llevarlo hasta resuelto",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-194",
+     "titulo": "Activar el primer autenticador desde el ingreso",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-195",
+     "titulo": "Usar y regenerar códigos de respaldo",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-196",
+     "titulo": "Recuperar el autenticador sin abrir un atajo",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-197",
+     "titulo": "Invitar operadores por correo y sembrar uno por rol",
      "endpoints": []
     }
    ]
@@ -50867,6 +50887,11 @@
        "operationId": "revocarUsuarioDelSocio"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-197",
+     "titulo": "Invitar operadores por correo y sembrar uno por rol",
+     "endpoints": []
     }
    ]
   },
@@ -53702,6 +53727,16 @@
        "operationId": "rechazarRecuperacion"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-194",
+     "titulo": "Activar el primer autenticador desde el ingreso",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-195",
+     "titulo": "Usar y regenerar códigos de respaldo",
+     "endpoints": []
     }
    ]
   },
@@ -54346,6 +54381,16 @@
        "operationId": "revelarDatoDeParticipante"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-194",
+     "titulo": "Activar el primer autenticador desde el ingreso",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-195",
+     "titulo": "Usar y regenerar códigos de respaldo",
+     "endpoints": []
     }
    ]
   },
@@ -57552,6 +57597,11 @@
      "casoDeUso": "CU-136",
      "titulo": "Gobernar las cuentas de servicio con credencial de un solo uso",
      "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-196",
+     "titulo": "Recuperar el autenticador sin abrir un atajo",
+     "endpoints": []
     }
    ]
   },
@@ -58958,6 +59008,16 @@
        "operationId": "revocarUsuarioDelSocio"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-194",
+     "titulo": "Activar el primer autenticador desde el ingreso",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-197",
+     "titulo": "Invitar operadores por correo y sembrar uno por rol",
+     "endpoints": []
     }
    ]
   },
@@ -62023,6 +62083,11 @@
        "operationId": "revocarUsuarioDelSocio"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-197",
+     "titulo": "Invitar operadores por correo y sembrar uno por rol",
+     "endpoints": []
     }
    ]
   },
@@ -62156,6 +62221,11 @@
        "operationId": "asignarRolesUsuarioInterno"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-197",
+     "titulo": "Invitar operadores por correo y sembrar uno por rol",
+     "endpoints": []
     }
    ]
   },
@@ -78979,6 +79049,8 @@
     "uq_tx_rescate_origen",
     "uq_tx_compra_mercado_origen",
     "uq_tx_compra_aliado_origen",
+    "uq_tx_entrega_origen",
+    "uq_tx_cobertura_origen",
     "ck_transaccion_billetera_moneda",
     "uq_transaccion_billetera_asiento",
     "ix_transaccion_ocurrida"
@@ -79412,7 +79484,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de asiento_contable, grupos.grupo, identidad.dispositivo, identidad.sesion, identidad.usuario. La referencian cumplimiento.alerta_monitoreo_lft, cumplimiento.declaracion_origen_fondos, cumplimiento.registro_operacion_relevante, evaluacion_antifraude, movimiento_billetera, orden_recarga, orden_retiro, qr_transferencia, retencion_saldo, reverso_transaccion, solicitud_reverso, tarifas.cargo_comision, tarifas.costo_proveedor_operacion, tarifas.devolucion_comision, transferencia_p2p. Reglas nombradas: uq_tx_idem, uq_tx_inversion_origen, uq_tx_rescate_origen, uq_tx_compra_mercado_origen, uq_tx_compra_aliado_origen, ck_transaccion_billetera_moneda, uq_transaccion_billetera_asiento, ix_transaccion_ocurrida.",
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de asiento_contable, grupos.grupo, identidad.dispositivo, identidad.sesion, identidad.usuario. La referencian cumplimiento.alerta_monitoreo_lft, cumplimiento.declaracion_origen_fondos, cumplimiento.registro_operacion_relevante, evaluacion_antifraude, movimiento_billetera, orden_recarga, orden_retiro, qr_transferencia, retencion_saldo, reverso_transaccion, solicitud_reverso, tarifas.cargo_comision, tarifas.costo_proveedor_operacion, tarifas.devolucion_comision, transferencia_p2p. Reglas nombradas: uq_tx_idem, uq_tx_inversion_origen, uq_tx_rescate_origen, uq_tx_compra_mercado_origen, uq_tx_compra_aliado_origen, uq_tx_entrega_origen, uq_tx_cobertura_origen, ck_transaccion_billetera_moneda, uq_transaccion_billetera_asiento, ix_transaccion_ocurrida.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -89617,7 +89689,7 @@
     "porQue": "Porque el reclamo típico no es \"me cobraron de más\", es \"nadie me avisó\". La cotización es la prueba del aviso."
    },
    "reglas": [
-    "uq_cotizacion_idem"
+    "uq_cotizacion_idem_por_cuenta"
    ],
    "columnas": [
     {
@@ -89773,6 +89845,26 @@
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(100), obligatoria.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cotizada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa cotizada por en el modelo de cotizacion_comision.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "huella_pedido",
+     "tipo": "CHAR(64)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa huella pedido en el modelo de cotizacion_comision.",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(64), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -89811,7 +89903,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de catalogo.tarifario, concepto_tarifa. La referencian devengo_comision. Reglas nombradas: uq_cotizacion_idem.",
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de catalogo.tarifario, concepto_tarifa. La referencian devengo_comision. Reglas nombradas: uq_cotizacion_idem_por_cuenta.",
    "clasificacion": {
     "personales": 0,
     "financieros": 4,

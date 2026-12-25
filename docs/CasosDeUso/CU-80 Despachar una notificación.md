@@ -60,6 +60,7 @@ normas: [Consumidor financiero, protección de datos, deber de reserva]
 | 6b | El proveedor responde éxito y después reporta fallo | El estado se actualiza con el acuse: manda el último evento, no el primero |
 | 1a | El evento ya fue notificado | La clave de idempotencia lo corta antes de gastar un envío |
 | — | Identidad pide el aviso de un cambio de acceso de operador (`identidad.aviso_de_acceso_solicitado`, forma v1 de [[CU-08 Asignar y revocar roles de operador]]) | Se despacha `ACCESO_DE_OPERADOR_CAMBIADO` por CORREO a cada destinatario de la carga (el afectado y los oficiales de cumplimiento vigentes), con la plantilla `ACCESO_DE_OPERADOR_CAMBIADO_CORREO`. El `event_id` se registra en `evento_consumido` en la misma transacción: el mismo aviso entregado dos veces no crea una segunda notificación. Una carga que no es la v1 (otra versión, otro canal, sin destinatarios) o sin `event_id` se rechaza sin darla por consumida. Un destinatario sin correo verificado no recibe nada y queda el rastro `notificacion_suprimida` |
+| — | Identidad publica a qué correo confirmado se le puede escribir a una persona (`identidad.correo_de_contacto_actualizado`, v1: `usuarioId`, `correoCifrado`, `versionLlave`, `vigenteDesde`) | Se registra como único canal CORREO activo en [[canal_vinculado]]; la casilla anterior deja de serlo. `correoCifrado` vacío: ya no hay correo confirmado. El correo viaja cifrado y atado a la persona ([[ADR-092 Primer autenticador, códigos de respaldo e invitaciones]]). Quien pidió no recibir correos sigue sin recibirlos |
 | — | Mensaje regulatorio obligatorio (vencimiento de plazo, cambio de tarifario) | **Ignora la preferencia comercial** pero respeta la supresión legal; se marca `es_obligatorio` |
 
 ## Postcondiciones
@@ -212,6 +213,10 @@ Dado un GRUPO_COMPLETO que salió por PUSH con el CORREO de respaldo
 Cuando el envío PUSH va a la cola muerta
 Entonces sale el CORREO y la bandeja sigue con UNA fila
 
+Dado un integrante sin push y con CORREO verificado
+Cuando llega GRUPO_COMPLETO, que no es obligatorio
+Entonces queda en la app y no gasta un correo
+
 Dado un integrante sin ningún canal externo verificado
 Cuando llega GRUPO_COMPLETO
 Entonces sale solo por la bandeja (IN_APP) y ningún externo
@@ -229,31 +234,19 @@ Dadas dos versiones de plantilla
 Cuando Auditoría recorre las plantillas de a una
 Entonces ve cada versión una sola vez, de la más reciente a la más antigua, y la última página cierra sin cursor
 
-# Avisos cuyo evento no trae al destinatario (D-16, decisión técnica de la orquestadora confirmada por Pablo el 2026-12-03):
-# notificaciones consulta al servicio dueño (grupos, entregas, nucleo-financiero) por su API con credencial de servicio.
-Dado un grupo iniciado cuyo evento solo trae a los participantes
-Cuando notificaciones lo consume y grupos da los titulares y la fecha del sorteo
-Entonces cada titular tiene un aviso GRUPO_COMPLETO y el mismo evento otra vez no suma ni vuelve a consultar
+# Grupo completo y entrega acreditada (condición 96, 2026-12-25). Reemplaza a D-16: el evento trae a quién avisar y no se le
+# pregunta nada al dueño, porque esas consultas nunca se construyeron. El sorteo ya no se publica: el turno sale con turnos_asignados.
+Dado un grupo que arranca y una persona con dos cupos
+Cuando llega grupos.grupo_iniciado
+Entonces cada persona recibe un solo aviso GRUPO_COMPLETO con el nombre del grupo, los cupos y la fecha en que arranca
 
-Dado un grupo iniciado que grupos no tiene o que todavía no tiene fecha de sorteo
+Dado un desembolso que el proveedor confirmó
+Cuando llega entregas.desembolso_acreditado con quien cobró
+Entonces esa persona recibe ENTREGA_ACREDITADA una sola vez, con el importe solo dentro de la app
+
+Dado un evento anterior que no dice de quién es
 Cuando notificaciones lo consume
 Entonces no sale ningún aviso y el evento queda consumido
-
-Dado un sorteo revelado
-Cuando grupos da los turnos
-Entonces cada titular recibe SORTEO_REALIZADO con su turno, el total y la fecha de su entrega
-
-Dado un desembolso acreditado
-Cuando entregas da el beneficiario y un neto igual al monto del evento y el mayor da el saldo
-Entonces el beneficiario recibe ENTREGA_ACREDITADA una sola vez
-
-Dado un desembolso acreditado sin saldo en el mayor o cuya entrega no existe
-Cuando notificaciones lo consume
-Entonces no sale ningún aviso y el evento queda consumido
-
-Dado un desembolso acreditado de neto cero con saldo cero
-Cuando notificaciones lo consume
-Entonces el aviso sale con los importes en cero y su moneda
 
 # Avisos de movimientos (E12, 2026-12-25): recarga, transferencia recibida, retiro pedido, enviado y fallido, cuenta de retiro
 # nueva (de la persona o del negocio), aporte que no quedó o se revirtió, turno que le tocó y cada paso de una compra. El evento dice de quién es; no los frena el horario ni una baja, y no se pueden apagar.

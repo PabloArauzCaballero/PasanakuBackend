@@ -233,6 +233,7 @@ export const ErroresCU09 = {
   FACTOR_EN_ENFRIAMIENTO:          'AP-CU09-10',
   SOLICITUD_NO_ENCONTRADA:         'AP-CU09-11',
   SOLICITUD_NO_DECIDIBLE:          'AP-CU09-12',
+  RECUPERACIONES_ENCADENADAS:      'AP-CU09-13',
 } as const
 ```
 
@@ -249,6 +250,7 @@ export const ErroresCU09 = {
 | `APROBACION_REQUERIDA` | Falta la aprobación de otra identidad con `SEGURIDAD_ACCESO_RESTABLECER`, o la intentó el titular |
 | `SOLICITUD_NO_ENCONTRADA` | La solicitud de recuperación no existe |
 | `SOLICITUD_NO_DECIDIBLE` | La solicitud ya fue decidida, emitida o venció |
+| `RECUPERACIONES_ENCADENADAS` | Se pide restablecer clave y autenticador con menos de 72 horas de diferencia (CU-196) |
 | `FACTOR_EN_ENFRIAMIENTO` | El operador reenroló su factor y la acción exige `requiere_mfa`; se responde con el tiempo restante |
 
 ## Descomposición atómica
@@ -381,4 +383,4 @@ Entonces no se crea credencial y se responde lo mismo
 
 ## Ver también
 
-[[CU-04 Autenticar con MFA y registrar dispositivo]] · [[CU-07 Ejercer derechos sobre datos personales]] · [[CU-08 Asignar y revocar roles de operador]] · [[CU-16 Cerrar billetera y devolver saldo]] · [[CU-55 Gestionar un incidente de seguridad]] · [[ADR-038 Acceso administrativo · segundo factor y recuperación asistida]] · `solicitud_recuperacion_acceso` · [[Seguridad]]
+[[CU-04 Autenticar con MFA y registrar dispositivo]] · [[CU-07 Ejercer derechos sobre datos personales]] · [[CU-08 Asignar y revocar roles de operador]] · [[CU-16 Cerrar billetera y devolver saldo]] · [[CU-55 Gestionar un incidente de seguridad]] · [[ADR-038 Acceso administrativo · segundo factor y recuperación asistida]] · `solicitud_recuperacion_acceso` · [[Seguridad]] · [[CU-194 Activar el primer autenticador desde el ingreso]] · [[CU-195 Usar y regenerar códigos de respaldo]] · [[CU-196 Recuperar el autenticador sin abrir un atajo]]

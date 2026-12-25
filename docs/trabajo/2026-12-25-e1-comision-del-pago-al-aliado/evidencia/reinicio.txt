@@ -1,0 +1,34 @@
+# P1 de T2 · el reintento de un cobro despues de un reinicio. 2026-12-25
+
+## Antes (CotizadorPorHttp y ComisionDePasanakuPorHttp de 885cf72e8)
+rojo5.log:ComisionDePasanakuPorHttpTest > CORRECTO (pacto) · manda EXACTAMENTE la peticion del pacto y lee la respuesta del pacto FAILED
+rojo5.log:14 tests completed, 1 failed
+rojo5.log:> Task :servicios:aportes:test FAILED
+rojo5.log:CotizadorPorHttpTest > Dado un cobro que se reintenta después de un reinicio · Cuando se vuelve a cotizar · Entonces el cuerpo sale con los mismos bytes FAILED
+rojo5.log:11 tests completed, 1 failed
+rojo5.log:> Task :servicios:nucleo-financiero:test FAILED
+rojo5.log:BUILD FAILED in 19s
+rojo6.log:CU13ContraTarifasRealTest > reintento · cinco arranques distintos del servicio reciben la misma cotizacion para la misma clave FAILED
+rojo6.log:4 tests completed, 1 failed
+rojo6.log:> Task :servicios:nucleo-financiero:integrationTest FAILED
+rojo6.log:BUILD FAILED in 37s
+cinco arranques, misma clave ->
+      ["1dba7871-a406-4dce-b64e-5b2ced788ec3",
+        "SIN_PRECIO",
+        "SIN_PRECIO",
+        "SIN_PRECIO",
+        "SIN_PRECIO"]
+
+## Despues
+BUILD SUCCESSFUL in 1m 25s
+  CotizadorPorHttpTest: 6 pruebas, 0 fallas
+nucleo-financiero/build/test-results/test -> 162 pruebas, 0 fallas, 0 omitidas
+  CU13ContraTarifasRealTest: 4 pruebas, 0 fallas
+nucleo-financiero/build/test-results/integrationTest -> 9 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/testBarrido -> 4 pruebas, 0 fallas, 0 omitidas
+  ComisionDePasanakuPorHttpTest: 5 pruebas, 0 fallas
+aportes/build/test-results/test -> 123 pruebas, 0 fallas, 0 omitidas
+  CU21ContraTarifasRealTest: 4 pruebas, 0 fallas
+aportes/build/test-results/integrationTest -> 4 pruebas, 0 fallas, 0 omitidas
+aportes/build/test-results/testBarrido -> 4 pruebas, 0 fallas, 0 omitidas
+REINICIO | cinco arranques, misma clave -> 1 cotizacion

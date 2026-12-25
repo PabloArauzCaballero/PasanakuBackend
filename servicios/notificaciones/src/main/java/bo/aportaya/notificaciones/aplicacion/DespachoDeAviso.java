@@ -5,6 +5,7 @@ import bo.aportaya.notificaciones.aplicacion.CU80DespacharNotificacion.SalidaDes
 import bo.aportaya.notificaciones.dominio.AvisoEnPantallaBloqueada;
 import bo.aportaya.notificaciones.dominio.Canal;
 import bo.aportaya.notificaciones.dominio.PlantillaRenderizada;
+import bo.aportaya.notificaciones.dominio.PrioridadDelCorreo;
 import bo.aportaya.notificaciones.dominio.VentanaDeEnvio;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
 import bo.aportaya.notificaciones.infraestructura.PlantillaRepositorio;
@@ -68,6 +69,12 @@ public class DespachoDeAviso {
 
         if (!canalesEncendidos.contains(canal)) {
             return Paso.noSale(noSale(dsl, entrada, ctx, "El canal " + canal + " esta apagado en este entorno."));
+        }
+        if (canal == Canal.CORREO
+                && PrioridadDelCorreo.de(evento.tipo(), evento.categoria(), obligatorio)
+                        == PrioridadDelCorreo.SOLO_EN_LA_APP) {
+            return Paso.noSale(
+                    noSale(dsl, entrada, ctx, "Ese aviso queda en la app: por correo sale solo lo obligatorio."));
         }
         var verificado = notificaciones.canalVerificado(dsl, entrada.destinatarioId(), canal);
         if (verificado.isEmpty() && canal != Canal.IN_APP) {
@@ -168,7 +175,7 @@ public class DespachoDeAviso {
 
     /**
      * El hecho de un aviso multicanal: los que despachan un hecho por varios canales arman la clave como
-     * {@code <hecho><CANAL>} (AvisosDelCiclo, AvisosConsultados, RecordatoriosDeAportes). Una clave que no termina en
+     * {@code <hecho><CANAL>} (AvisosDelCiclo, AvisoPorTodosSusCanales, RecordatoriosDeAportes). Una clave que no termina en
      * su canal es un aviso suelto: su unica fila de bandeja la sostiene la notificacion misma.
      */
     static Optional<String> hechoDe(String clave, Canal canal) {

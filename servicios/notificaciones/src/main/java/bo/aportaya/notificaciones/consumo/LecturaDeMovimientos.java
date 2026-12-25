@@ -32,6 +32,7 @@ final class LecturaDeMovimientos {
     static final String RETIRO_PAGADO = "aportaya.nucleo_financiero.retiro_pagado";
     static final String RETIRO_RECHAZADO = "aportaya.nucleo_financiero.retiro_rechazado";
     static final String RECARGA_RECHAZADA = "aportaya.nucleo_financiero.recarga_rechazada";
+    static final String ENTREGA_ACREDITADA = "aportaya.entregas.desembolso_acreditado";
     static final String ENTREGA_RECHAZADA = "aportaya.entregas.desembolso_rechazado";
     static final String CUENTA_REGISTRADA = "aportaya.entregas.cuenta_destino_registrada";
     static final String ENTREGA_EN_ESPERA = "aportaya.entregas.entrega_en_espera";
@@ -47,6 +48,7 @@ final class LecturaDeMovimientos {
     static final String PAGO_AUTOMATICO_APAGADO = "aportaya.aportes.pago_automatico_apagado";
     static final String PAGO_SIN_APLICAR = "aportaya.aportes.pago_sin_aplicar";
     static final String PAGO_RESUELTO = "aportaya.aportes.pago_sin_aplicar_resuelto";
+    static final String GRUPO_INICIADO = "aportaya.grupos.grupo_iniciado";
     static final String TURNOS = "aportaya.grupos.turnos_asignados";
 
     private static final ObjectMapper JSON = new ObjectMapper();
@@ -68,6 +70,8 @@ final class LecturaDeMovimientos {
                         deDinero(deRetiro("EJECUTADO", cuerpo), "usuarioId", "transaccionId", cuerpo, agregado);
                     case RETIRO_RECHAZADO -> deDinero(deRetiro("FALLIDO", cuerpo), "usuarioId", null, cuerpo, agregado);
                     case RECARGA_RECHAZADA -> LecturaDeRechazos.recarga(cuerpo, agregado);
+                    case ENTREGA_ACREDITADA ->
+                        deDinero("ENTREGA_ACREDITADA", "usuarioId", "entregaId", cuerpo, agregado);
                     case ENTREGA_RECHAZADA -> LecturaDeRechazos.entrega(cuerpo, agregado);
                     case CUENTA_REGISTRADA ->
                         List.of(new Aviso(
@@ -94,6 +98,7 @@ final class LecturaDeMovimientos {
                     case APORTE_REVERTIDO -> deDinero(deReversa(cuerpo), "usuarioId", "pagoId", cuerpo, agregado);
                     case ENTREGA_EN_ESPERA -> aSuPersona("ENTREGA_EN_ESPERA", cuerpo);
                     case PAGO_PEDIDO -> aSuPersona("ENTREGA_DESTRABADA", cuerpo);
+                    case GRUPO_INICIADO -> LecturaDelGrupo.completo(cuerpo);
                     case TURNOS -> deTurnos(cuerpo);
                     default -> throw new IllegalArgumentException("Topico sin aviso: " + registro.topic());
                 };

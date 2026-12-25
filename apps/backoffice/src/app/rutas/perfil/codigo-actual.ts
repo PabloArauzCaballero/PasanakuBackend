@@ -12,9 +12,9 @@ import { CampoOTP } from '@aportaya/ui/campo-otp/campo-otp'
   imports: [Boton, CampoOTP],
   template: `
     <form (submit)="$event.preventDefault(); enviar()" novalidate>
-      <p class="texto">Para cambiarlo, primero confirmá que sos vos con el código que muestra hoy tu aplicación de autenticación.</p>
+      <p class="texto">{{ texto() }}</p>
       <ap-campo-otp etiqueta="Código de 6 dígitos de tu autenticador actual" [(valor)]="codigo" [error]="errorDelCampo()" />
-      <ap-boton variante="primario" tipo="submit" icono="llave" [cargando]="enviando()" [deshabilitado]="enviando()">Cambiar de autenticador</ap-boton>
+      <ap-boton variante="primario" tipo="submit" icono="llave" [cargando]="enviando()" [deshabilitado]="enviando()">{{ accion() }}</ap-boton>
     </form>
   `,
   styles: `
@@ -25,6 +25,8 @@ import { CampoOTP } from '@aportaya/ui/campo-otp/campo-otp'
 export class CodigoActual {
   readonly enviando = input(false)
   readonly error = input<string | undefined>(undefined)
+  readonly texto = input('Para cambiarlo, primero confirmá que sos vos con el código que muestra hoy tu aplicación de autenticación.')
+  readonly accion = input('Cambiar de autenticador')
   readonly continuar = output<string>()
 
   protected readonly codigo = signal('')
