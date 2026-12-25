@@ -1342,7 +1342,7 @@ entity "desafio_step_up" as desstep {
   * id : UUID <<PK>>
   --
   # usuario_id : UUID <<FK, IDX>>
-  proposito : VARCHAR(20) <<CK: RETIRO|PAGO_QR|TRANSFERENCIA|COMPRA|CAMBIO_CUENTA|ADMIN>>
+  proposito : VARCHAR(20) <<CK: RETIRO|PAGO_QR|TRANSFERENCIA|COMPRA|PAGO_CUOTA|PAGO_AUTOMATICO|COMPRA_EN_MERCADO|CAMBIO_CUENTA|ADMIN>>
   tipo_factor : VARCHAR(20)
   emitido_en : TIMESTAMPTZ
   expira_en : TIMESTAMPTZ <<IDX>>

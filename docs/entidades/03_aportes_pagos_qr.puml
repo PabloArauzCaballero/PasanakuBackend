@@ -724,6 +724,7 @@ entity "preferencia_pago_automatico" as prefpa {
   # participante_id : UUID <<FK, UQ>>
   activo : BOOLEAN
   actualizado_en : TIMESTAMPTZ
+  encendido_por : UUID <<NULL>>
 }
 
 entity "plan_regularizacion" as plan {

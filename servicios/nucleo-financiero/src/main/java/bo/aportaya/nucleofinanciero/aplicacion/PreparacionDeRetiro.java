@@ -13,6 +13,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.ZoneOffset;
+import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -91,7 +92,12 @@ public class PreparacionDeRetiro {
         }
         if (cuenta.enEspera(ahora)) {
             throw new ErrorDeNegocio(
-                    CodigoError.de(11, 3), "Tu cuenta de cobro es reciente: todavia no paso su espera de seguridad.");
+                    CodigoError.de(11, 3),
+                    "Tu cuenta de cobro es reciente: todavia no paso su espera de seguridad.",
+                    // Para que la app diga desde cuando se puede, en hora de La Paz.
+                    Map.of(
+                            "disponibleDesde",
+                            cuenta.disponibleDesde().orElseThrow().toInstant().toString()));
         }
         boolean propio = Boolean.TRUE.equals(escritura.execute(
                 t -> datos.conContexto(ctx, dsl -> destinos.espejar(dsl, ctx.usuarioId(), cuenta, ahora))));

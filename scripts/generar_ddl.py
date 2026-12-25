@@ -92,6 +92,9 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · quien confirmo el pago automatico con su segundo factor: si la participacion cambia de manos, a la persona
+    # nueva no se le cobra. NULL en las de antes (que nunca cobraron): no se cobran hasta que alguien lo encienda de nuevo.
+    ("preferencia_pago_automatico", "encendido_por"),
     # 2026-12-25 · quien pidio la cotizacion y que pidio (R-TAR-23): la misma clave solo devuelve la cotizacion a la misma
     # cuenta y por el mismo pedido. NULL en las de antes, que vencen a los 15 minutos y ya no se devuelven a nadie.
     ("cotizacion_comision", "cotizada_por"),

@@ -68,12 +68,12 @@ class PagoAutomaticoWebTest {
     private ConsultarRecaudoDiario recaudosDiarios;
 
     @MockitoBean
-    private bo.aportaya.aportes.aplicacion.CU21PagarConSaldo pagoConSaldo;
+    private bo.aportaya.aportes.aplicacion.PagarCuotaConfirmada pagoConSaldo;
 
     @Test
     @DisplayName("200: la titular enciende el pago automatico y la respuesta dice lo que quedo guardado")
     void titularEnciende() throws Exception {
-        when(preferencia.fijar(eq(PARTICIPANTE), eq(true), any())).thenReturn(Optional.of(true));
+        when(preferencia.fijar(eq(PARTICIPANTE), eq(true), any(), any())).thenReturn(Optional.of(true));
 
         mvc.perform(put(RUTA, PARTICIPANTE)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -82,7 +82,7 @@ class PagoAutomaticoWebTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.participanteId").value(PARTICIPANTE.toString()))
                 .andExpect(jsonPath("$.activo").value(true));
-        verify(preferencia).fijar(eq(PARTICIPANTE), eq(true), any());
+        verify(preferencia).fijar(eq(PARTICIPANTE), eq(true), any(), any());
     }
 
     @Test
@@ -92,13 +92,29 @@ class PagoAutomaticoWebTest {
 
         mvc.perform(get(RUTA, PARTICIPANTE).with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.activo").value(false));
+                .andExpect(jsonPath("$.activo").value(false))
+                .andExpect(jsonPath("$.disponible").value(false));
+    }
+
+    @Test
+    @DisplayName("422 AP-CU21-16: no se enciende mientras no cobre, y el mensaje dice que la cuota no se paga sola")
+    void noDisponible() throws Exception {
+        when(preferencia.fijar(eq(PARTICIPANTE), eq(true), any(), any()))
+                .thenThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
+                        bo.aportaya.plataforma.dominio.CodigoError.de(21, 16), "Tu cuota no se cobra sola."));
+
+        mvc.perform(put(RUTA, PARTICIPANTE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"activo\":true}")
+                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR")))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU21-16"));
     }
 
     @Test
     @DisplayName("404 sin cuerpo: otro usuario no puede encender ni consultar la participacion ajena (BOLA)")
     void participacionAjena() throws Exception {
-        when(preferencia.fijar(eq(PARTICIPANTE), eq(true), any())).thenReturn(Optional.empty());
+        when(preferencia.fijar(eq(PARTICIPANTE), eq(true), any(), any())).thenReturn(Optional.empty());
         when(preferencia.ver(eq(PARTICIPANTE), any())).thenReturn(Optional.empty());
 
         mvc.perform(put(RUTA, PARTICIPANTE)

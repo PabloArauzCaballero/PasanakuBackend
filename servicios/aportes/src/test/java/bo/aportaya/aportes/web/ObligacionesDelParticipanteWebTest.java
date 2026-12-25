@@ -74,7 +74,7 @@ class ObligacionesDelParticipanteWebTest {
     private ConsultarRecaudoDiario recaudosDiarios;
 
     @MockitoBean
-    private bo.aportaya.aportes.aplicacion.CU21PagarConSaldo pagoConSaldo;
+    private bo.aportaya.aportes.aplicacion.PagarCuotaConfirmada pagoConSaldo;
 
     private static ObligacionAPagar obligacion(UUID id, String pendiente, int dias) {
         return new ObligacionAPagar(
@@ -85,7 +85,8 @@ class ObligacionesDelParticipanteWebTest {
                 "APORTE_PERIODICO",
                 Dinero.de(pendiente, Moneda.BOB),
                 "PENDIENTE",
-                LocalDate.of(2026, 12, 10).plusDays(dias));
+                LocalDate.of(2026, 12, 10).plusDays(dias),
+                false);
     }
 
     @Test

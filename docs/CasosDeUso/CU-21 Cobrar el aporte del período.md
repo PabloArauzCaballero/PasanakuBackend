@@ -50,6 +50,8 @@ normas: [ASFI conciliación y contabilidad, UIF]
    - **saldo** → [[CU-12 Transferir saldo entre billeteras]] hacia la cuenta del grupo;
    - **QR / pasarela** → se emite [[orden_cobro]] con `clave_idempotencia` y
      [[qr_cobro]]; el pago llega como [[pago]] y se concilia ([[conciliacion]]).
+   Pagar con **saldo** tiene dos pasos: el pago nace `EN_PROCESO` y la cuota no cambia; cuando
+   `nucleo-financiero` debita, el pago pasa a `ACREDITADO` y recién ahí la cuota queda pagada.
 3. **En la misma transacción** que acredita:
    - se actualiza `obligacion_aporte.monto_pagado` y su `estado`;
    - se crea la [[transaccion_billetera]] con crédito a la cuenta del grupo;
@@ -69,7 +71,8 @@ normas: [ASFI conciliación y contabilidad, UIF]
 | 1a | `grupos` no contesta, contesta por otro periodo o informa cupos o importes inutilizables | Rechazo `PERIODO_NO_CONFIRMADO`: no se genera nada |
 | 1b | No hay calendario de feriados cargado para el año del vencimiento | Rechazo `CALENDARIO_NO_DISPONIBLE`: no se calcula, no se cuenta corrido |
 | 1c | El período no está `ABIERTO` | Rechazo `PERIODO_CERRADO` |
-| 3b | El pago salió de la billetera y `nucleo-financiero` no pudo aplicarlo por falta de saldo (`AP-CU12-01`) | `nucleo-financiero` no mueve nada, marca el evento consumido y publica `aporte_no_aplicado`; `aportes` lo consume, el pago pasa a `REVERSADO` y la obligación vuelve a `PENDIENTE` (o `EN_MORA` si ya venció) por ese importe. Una vez por pago, aunque el aviso se repita. Un pago con reembolsos o en disputa no se compensa solo: lo resuelve una persona |
+| 3b | El pago sale de la billetera y `nucleo-financiero` no puede debitarlo: no alcanza el saldo (`AP-CU12-01`) o la billetera está cerrada o congelada (`AP-CU12-03`) | `nucleo-financiero` no mueve nada y publica `aporte_no_aplicado`; el pago pasa de `EN_PROCESO` a `RECHAZADO`. La cuota nunca dejó de estar pendiente. Si ya venció, la mora la decide el trabajo diario, no el rechazo |
+| 3c | `nucleo-financiero` no contesta | El pago sigue `EN_PROCESO`: la persona lee «procesando», no puede pagar esa cuota otra vez y no corren la mora ni el recargo. Al volver, se debita una sola vez |
 | 3a | El pago no concilia con el extracto bancario | [[excepcion_conciliacion]] abierta; **bloquea el cierre diario** (`R-BIL-12`) |
 | 6a | Vence el plazo de gracia | Se genera recargo y, superado el umbral, [[registro_incumplimiento]] |
 | 2c | El cliente manda monto, canal, referencia, recargo o proveedor en `pagarCuotaConSaldo` | 400 por campo no declarado: el monto es el pendiente que lee el servidor, el canal es el saldo (P-06) y la referencia la fija el servidor (F1.L1.M11) |
@@ -127,6 +130,10 @@ export const ErroresCU21 = {
   CONFIRMACION_REQUERIDA: 'AP-CU21-13',
   CONFIRMACION_INVALIDA: 'AP-CU21-14',
   SALDO_NO_VERIFICABLE: 'AP-CU21-15',
+  PAGO_AUTOMATICO_NO_DISPONIBLE: 'AP-CU21-16',
+  GRUPO_POSTERIOR_A_LA_CLAVE: 'AP-CU21-17',
+  PAGO_EN_PROCESO: 'AP-CU21-18',
+  SALDO_COMPROMETIDO: 'AP-CU21-19',
 } as const
 ```
 
@@ -145,8 +152,12 @@ export const ErroresCU21 = {
 | `LO_FIJA_EL_SERVIDOR` | El cobro trajo un canal que no es el saldo, un recargo, un proveedor o `esManual`: los fija el servidor (F1.L1.M11). Ya no aplica a `cobrarAporte`, retirada (D28) |
 | `OPERACION_RETIRADA` | (410, `AP-CU21-11`) `cobrarAporte` (`POST /aportes/obligaciones/{id}/pagos`) ya no existe: la app vieja debe actualizarse y pagar con `pagarCuotaConSaldo` (D28) |
 | `COMISION_NO_DISPONIBLE` | (`AP-CU21-12`) `tarifas` no informa la comisión: no se emite la orden de cobro |
-| `CONFIRMACION_REQUERIDA` | (`AP-CU21-13`) Reservado para la confirmación con segundo factor; todavía no se emite |
-| `CONFIRMACION_INVALIDA` | (`AP-CU21-14`) Reservado para la confirmación con segundo factor; todavía no se emite |
+| `CONFIRMACION_REQUERIDA` | (`AP-CU21-13`) Pagar la cuota con saldo, o encender el pago automático, sin el segundo factor. No se cobra nada |
+| `CONFIRMACION_INVALIDA` | (`AP-CU21-14`) La confirmación venció, es de otra persona, de otro acto o de otra cuota, o cambió el pendiente. También la que es anterior al último cambio del pago automático |
+| `PAGO_AUTOMATICO_NO_DISPONIBLE` | (`AP-CU21-16`) Quiere encender el pago automático y todavía no cobra ninguna cuota |
+| `GRUPO_POSTERIOR_A_LA_CLAVE` | (`AP-CU21-17`) Reservado para la espera tras recuperar la clave; todavía no se emite |
+| `PAGO_EN_PROCESO` | (`AP-CU21-18`) Esa cuota ya tiene un pago con saldo esperando el débito: no se paga dos veces, ni con saldo ni por QR |
+| `SALDO_COMPROMETIDO` | (`AP-CU21-19`) El saldo alcanza para esta cuota pero no también para otra que ya está en proceso |
 
 ## Descomposición atómica
 
@@ -166,7 +177,7 @@ export const ErroresCU21 = {
 | --- | --- | --- |
 | `aporte.confirmado` | Reputación, tablero del grupo y cancelación de recordatorios | `BILLETERA_OPERAR` |
 | `aporte.vencido` | Recargo y, superado el umbral, incumplimiento | — |
-| `aporte_compensado` | Aviso a la persona de que su aporte no se aplicó por falta de saldo | — (consume `nucleo_financiero.aporte_no_aplicado`) |
+| `aporte_compensado` | Aviso a la persona de que su aporte no se aplicó por falta de saldo. Trae `automatico` y `avisar`: de los intentos automáticos se avisa el primer fallo y el del último día de gracia; con `avisar` en `false` no se manda nada | — (consume `nucleo_financiero.aporte_no_aplicado`) |
 | `aportes.cuota_en_mora` | **P-16** (Pablo, 2026-12-03): cada cuota impaga pasa a `EN_MORA` (una vez) el día siguiente al fin de su gracia (trabajo diario, `disparador = VENCIMIENTO_DE_GRACIA`, R19-01) o al abrir un periodo posterior si ya estaba vencida (`APERTURA_DE_PERIODO`). Si un movimiento de saldo deja impaga una cuota con la gracia vencida (pago parcial `COBRO_PARCIAL`, reversa CU-14 `REVERSA_DE_APORTE`, reembolso CU-19 `REEMBOLSO`, compensación `COMPENSACION`), pasa a `EN_MORA` por el mismo punto (R19-07). Un solo aviso por cuota en toda su vida, aunque salga de la mora y vuelva a entrar. Este hecho abre el expediente de [[CU-25 Declarar el incumplimiento con descargo y evidencia]] en `garantia` (origen `AUTOMATICO_VENCIMIENTO`, con su plazo de descargo; R19-02). Pacto: `contratos/pactos/aportes-garantia-cuota-en-mora.json`. No sanciona ni toca importes | — (trabajo diario y `grupos.periodo_abierto`) |
 
 > **Cómo se mueve el dinero (carril I).** `aportes` no escribe el libro (invariante 12): al acreditar emite
@@ -210,6 +221,21 @@ Dada una obligación de Bs 500 pendiente
 Cuando el participante paga con saldo
 Entonces monto_pagado es 500 y estado es PAGADO
 Y la cuenta del grupo aumentó Bs 500
+
+Dada una cuota de Bs 100 y saldo que alcanza
+Cuando se paga
+Entonces responde EN_PROCESO y sigue pendiente
+Y recién con el débito queda PAGADO
+
+Dada una cuota con pago automático, sin saldo y tres días de gracia
+Cuando se intenta cada día hasta el último antes de la mora
+Entonces se avisa solo el primer fallo y el del último día
+Y después de la gracia no se intenta más
+
+Dada una cuota con la gracia vencida y un pago en proceso
+Cuando corre la mora
+Entonces espera
+Y si el débito no ocurre, primero se ve pendiente
 
 Dada una obligación de Bs 100 pendiente
 Cuando el participante paga la cuota con saldo sin decir el monto
@@ -449,6 +475,11 @@ Entonces se revierte todo (pago ACREDITADO, cuota PAGADO, sin marca, sin rastro,
 Dada una cuota vencida
 Cuando un pago parcial la deja EN_MORA y el aviso no se puede publicar
 Entonces no queda ni el pago, ni la mora, ni la marca, ni el aviso
+
+Dada una cuota de Bs 100
+Cuando la persona confirma el pago con su segundo factor
+Entonces se cobra una vez
+Y repetir la misma clave, sin confirmacion o con una nueva, devuelve el mismo pago
 
 ```
 
