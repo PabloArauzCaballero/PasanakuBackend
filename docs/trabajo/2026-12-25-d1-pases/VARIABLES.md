@@ -3,7 +3,7 @@
 Nombres y valores **no secretos**. Lo secreto lleva 🔒 y nunca se escribe acá: se genera en una terminal propia con
 `openssl rand -hex 32` y se carga en Coolify → aplicación `aportaya-api` → *Environment Variables*.
 
-Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (d3d7f9ca5), más lo que suman los PR abiertos.
+Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (d3d7f9ca5), más lo que suman los PR abiertos. Con `test` en e74ddb1b6 (#1001) y `dev` en 6bbe43ddd, las nuevas son cinco: `TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR`, `COMPRA_EXIGIR_SEGUNDO_FACTOR`, `RETIRO_DESEMBOLSO_MODO`, `QR_NEGOCIO_DE_PRUEBA_SOCIO` y `COMPLETAR_BILLETERAS_HABILITADO` (no tocarla). **El resto de la sección 1 hay que mirarlo igual**: que #1001 esté en `test` no prueba que alguien haya cargado las suyas.
 **No se vio qué hay cargado en Coolify**: por eso hay una columna «mirar». Se repite con `python3 ensayo/variables.py <antes> <después>`.
 
 ## 1. TEST, con lo que ya está en `dev`

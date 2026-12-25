@@ -3,7 +3,8 @@
 Para la persona que tiene acceso al servidor y a Coolify. Se sigue de arriba abajo. **Si un paso no da lo que dice «Tiene que
 salir», no seguir**: ir a «Si algo sale mal».
 
-- Reúne lo de las guías de los PR #1001 y #1003 y lo que cambió después. Las reemplaza para este pase.
+- `test` ya recibió el PR #1001 el 25/12. **Esta guía es para el pase siguiente**, con lo que `dev` sumó después. Para desplegar #1001 vale su propia
+  guía (`docs/trabajo/2026-12-24-pase-test/GUIA-PASE.md`); las diferencias entre las dos están al final.
 - Se ensayó en Docker, no en el servidor. Lo no ensayado está dicho al final.
 - El respaldo contiene datos personales: no sacarlo del servidor.
 - **Avisar antes**: durante el pase nadie puede usar TEST.
@@ -31,6 +32,19 @@ sql -tAc 'select 1'
 ```
 
 Tiene que salir: `1`.
+
+**Qué versión corre hoy TEST.** Puede ser la de antes de #1001 o la de #1001. La guía sirve para las dos; hay que anotarla, porque es a la que se vuelve si algo falla:
+
+```bash
+mkdir -p respaldos; { cut -c1-9 ultimo-construido; grep 'listo en' logs/autodespliegue.log | tail -1; cat ultimo-fallido esquema-adelantado 2>/dev/null; } | tee respaldos/version-antes-del-pase.txt
+sql -tAc "SELECT 'base con #1001: '||(to_regclass('auditoria.despliegue_registrado') IS NOT NULL)||', base con este pase: '||(to_regclass('garantia.reverso_sin_recargo') IS NOT NULL)" | tee -a respaldos/version-antes-del-pase.txt
+```
+
+| Sale | Qué es | Qué hacer |
+|---|---|---|
+| `5b391ffd8` y las dos en `false` | Antes de #1001 | Seguir: el pase trae las dos cosas |
+| `e74ddb1b6`, y `true` / `false` | #1001 desplegado | Seguir |
+| Cualquier otra combinación | Un despliegue quedó a medias | **Parar** y avisar: la base y el código no son de la misma versión |
 
 **Piezas del segundo factor.** Cambiar `NUMERO` por el del PR del pase. No cambia nada:
 
@@ -258,6 +272,7 @@ Si no da `0`, avisar cuántas. Hoy figura encendido y no cobra nada. Con #1040 s
 
 ```bash
 sql -X <<'Q' | tee respaldos/repetidos-antes-del-pase.txt
+SET row_security = off;
 SELECT tipo, count(*) AS origenes_repetidos, sum(n) AS movimientos, string_agg(origen_id::text, ' ' ORDER BY origen_id) AS origenes
   FROM (SELECT tipo, origen_id, count(*) AS n FROM nucleo_financiero.transaccion_billetera
          WHERE tipo IN ('ENTREGA_DE_FONDO', 'COBERTURA_GARANTIA') AND origen_id IS NOT NULL
@@ -265,7 +280,24 @@ SELECT tipo, count(*) AS origenes_repetidos, sum(n) AS movimientos, string_agg(o
 Q
 ```
 
-Tiene que salir `(0 rows)`. Si hay filas, **parar**: no borrar ni corregir nada a mano. Se avisa a la orquestadora y E15 lo resuelve con un contra-asiento.
+Tiene que salir `(0 rows)`. Si hay filas, **parar**: no borrar ni corregir nada a mano. Se avisa a la orquestadora con esta salida. Un contra-asiento corrige la plata pero no
+alcanza para seguir: E15 tiene que preparar un cambio antes. Si da error de permisos, quien consulta no ve todas las filas: resolver primero el paso 2-B.
+
+**Transferencias viejas a un grupo.** Antes se podía transferir a un grupo sin decir qué cuota se pagaba. Es una lista para Tesorería y no frena el pase. Tiene importes:
+queda en el servidor.
+
+```bash
+( umask 077; sql -X <<'Q' > respaldos/transferencias-a-grupos.txt
+SET row_security = off;
+SELECT t.id AS transferencia_id, t.transaccion_id, d.grupo_id, d.tipo AS billetera_que_recibio, t.cuenta_billetera_origen_id,
+       t.obligacion_id AS cuota_que_decia_pagar, t.monto, t.moneda, t.estado, t.ejecutada_en
+  FROM nucleo_financiero.transferencia_p2p t JOIN nucleo_financiero.cuenta_billetera d ON d.id = t.cuenta_billetera_destino_id
+ WHERE d.grupo_id IS NOT NULL ORDER BY t.ejecutada_en, t.id;
+Q
+); tail -1 respaldos/transferencias-a-grupos.txt
+```
+
+Muestra solo cuántas hay. Avisar la cantidad a Tesorería.
 
 **Retiros sin terminar.** Hasta ahora nadie los mandaba a pagar y el saldo quedaba retenido:
 
@@ -654,3 +686,15 @@ Las consultas del paso 3 están completas. Se vuelven a bajar el día del pase, 
 **No ensayado:** el servidor, Coolify, Traefik, los certificados, los guiones del servidor que no están en el repositorio, el portal y
 los datos reales de TEST. **El reinicio de PostgreSQL visto en el ensayo ya tiene causa**: el control de salud de Docker, cuando la base queda bloqueada, puede
 hacer que PostgreSQL se reinicie. La guía lo evita de dos formas: detiene PgBouncer antes del cambio de nombre y revisa el control en el paso 2-B.
+
+## En qué difiere de la guía de #1001
+
+| Tema | #1001 | Esta |
+|---|---|---|
+| De dónde parte | `5b391ffd8` | Cualquiera de las dos versiones; se ensayaron las dos y terminan en el mismo esquema |
+| Variables nuevas | `URL_BACKOFFICE` | Además las cuentas de servicio, el segundo factor y las de retiros. Si TEST ya tiene #1001, las suyas ya están |
+| `APORTES_SERVICIO_*` | No se carga | **Obligatoria**, como las otras diez cuentas |
+| Permiso `BYPASSRLS` | No lo pide | Se comprueba antes del corte |
+| PgBouncer al volver atrás | Pausarlo solo si el cambio de nombre falla | Se detiene siempre antes: evita el error |
+| Si dice `SIN DESPLEGAR` | Borrar `ultimo-fallido` y repetir | Igual; además distingue el caso de cuentas faltantes, en que no se tocó nada |
+| Vuelta atrás | Restaurar respaldo y revertir la fusión | Igual |

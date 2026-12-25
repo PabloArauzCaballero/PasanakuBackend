@@ -1,0 +1,9 @@
+directo <- aportaya/esquema:viejo: esquema: listo
+directo <- aportaya/esquema:dev-hoy: esquema: listo
+dossaltos <- aportaya/esquema:test-1001: esquema: listo
+dossaltos <- aportaya/esquema:dev-hoy: esquema: listo
+dossaltos <- aportaya/esquema:dev-hoy: esquema: listo
+forma directo:    d0f874480a86772ca8e31a41c5818a0b  -
+forma dos saltos: d0f874480a86772ca8e31a41c5818a0b  -
+PASS mismas filas en las dos (524 tablas)
+tablas con menos filas que antes:
