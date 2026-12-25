@@ -125,7 +125,8 @@ class CU189Test extends BaseDeAuditoria {
     }
 
     @Test
-    @DisplayName("limite · con el detalle por sesion lleno o ya olvidado, una version conocida no hace reaparecer")
+    @DisplayName("Dado un error resuelto cuyo detalle por sesion se lleno o ya vencio · Cuando vuelve"
+            + " desde una version que ya lo habia mandado · Entonces sigue RESUELTO")
     void versionConocidaSinDetalle() {
         var caso = caso(30, 200, 2);
         UUID id = null;
@@ -145,7 +146,8 @@ class CU189Test extends BaseDeAuditoria {
     }
 
     @Test
-    @DisplayName("limite · de las versiones se recuerdan las ultimas 50, sin repetir")
+    @DisplayName("Dado un error visto en mas de 50 versiones · Cuando llega desde otra · Entonces el"
+            + " grupo recuerda las ultimas 50, sin repetir")
     void versionesConTope() {
         var caso = caso(200, 200, 2);
         UUID id = null;
@@ -160,7 +162,8 @@ class CU189Test extends BaseDeAuditoria {
     }
 
     @Test
-    @DisplayName("lo descartado se cuenta y se ve")
+    @DisplayName("Dado un cliente que pasa su tope · Cuando se descarta un envio · Entonces queda"
+            + " contado para que la pantalla lo avise")
     void descartados() {
         var caso = caso(1, 200, 2);
         UUID sesion = UUID.randomUUID();

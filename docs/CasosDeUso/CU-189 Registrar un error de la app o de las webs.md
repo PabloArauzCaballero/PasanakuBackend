@@ -117,6 +117,18 @@ Entonces suma y sigue RESUELTO
 Dado un detalle vencido
 Cuando corre el olvido con el rol del servicio
 Entonces se borra y el total del grupo queda
+
+Dado un error resuelto cuyo detalle por sesion se lleno o ya vencio
+Cuando vuelve desde una version que ya lo habia mandado
+Entonces sigue RESUELTO
+
+Dado un error visto en mas de 50 versiones
+Cuando llega desde otra
+Entonces el grupo recuerda las ultimas 50, sin repetir
+
+Dado un cliente que pasa su tope
+Cuando se descarta un envio
+Entonces queda contado para que la pantalla lo avise
 ```
 
 ## Ver también
