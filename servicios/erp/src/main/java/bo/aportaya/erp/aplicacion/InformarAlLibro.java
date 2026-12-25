@@ -38,11 +38,11 @@ final class InformarAlLibro {
                                 // La cuenta de gasto no queda en la factura todavia.
                                 "cuentaGastoId", "",
                                 "documentoTipo",
-                                        hecho.documento()
-                                                .map(HechoContable.Documento::tipo)
+                                        hecho.procedencia()
+                                                .map(HechoContable.Procedencia::tipo)
                                                 .orElse(""),
                                 "documentoId",
-                                        hecho.documento()
+                                        hecho.procedencia()
                                                 .map(d -> d.id().toString())
                                                 .orElse("")),
                         UUID.fromString(ctx.traza().id())));

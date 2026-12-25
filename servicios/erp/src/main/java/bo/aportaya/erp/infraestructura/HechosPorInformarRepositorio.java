@@ -148,7 +148,7 @@ public class HechosPorInformarRepositorio {
                 f.get("monto", BigDecimal.class),
                 Optional.ofNullable(f.get("centro_costo_id", UUID.class)),
                 Optional.ofNullable(documentoTipo)
-                        .map(tipo -> new HechoContable.Documento(tipo, f.get("documento_id", UUID.class))));
+                        .map(tipo -> new HechoContable.Procedencia(tipo, f.get("documento_id", UUID.class))));
     }
 
     public record Falta(String hecho, int cuantos) {}
@@ -161,5 +161,5 @@ public class HechosPorInformarRepositorio {
             String moneda,
             BigDecimal monto,
             Optional<UUID> centroCostoId,
-            Optional<HechoContable.Documento> documento) {}
+            Optional<HechoContable.Procedencia> procedencia) {}
 }

@@ -92,7 +92,7 @@ public class CobranzasRepositorio {
                 cuenta.get("estado", String.class),
                 cuenta.get("con_anulacion", Boolean.class),
                 cuenta.get("autor", UUID.class),
-                new HechoContable.Documento(
+                new HechoContable.Procedencia(
                         cuenta.get("origen_tipo", String.class), cuenta.get("origen_id", UUID.class))));
     }
 
@@ -131,5 +131,5 @@ public class CobranzasRepositorio {
             String estado,
             boolean conAnulacion,
             UUID autor,
-            HechoContable.Documento documento) {}
+            HechoContable.Procedencia procedencia) {}
 }

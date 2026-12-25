@@ -51,7 +51,7 @@ public class PonerAlDiaElLibro {
                             Moneda.valueOf(p.moneda()),
                             Map.of(HechoContable.TOTAL, p.monto()),
                             p.centroCostoId(),
-                            p.documento()),
+                            p.procedencia()),
                     ctx));
             return vigente.isPresent();
         });

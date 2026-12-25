@@ -76,7 +76,7 @@ public class CU104CobrarCuenta {
                             reloj.hoy(),
                             entrada.moneda(),
                             entrada.monto(),
-                            new HechoContable.Documento(entrada.origenTipo(), entrada.origenId())),
+                            new HechoContable.Procedencia(entrada.origenTipo(), entrada.origenId())),
                     ctx);
             return id;
         });
@@ -156,7 +156,7 @@ public class CU104CobrarCuenta {
                             ahora.atZoneSameInstant(Reloj.ZONA).toLocalDate(),
                             cuenta.moneda(),
                             entrada.monto(),
-                            cuenta.documento()),
+                            cuenta.procedencia()),
                     ctx);
 
             return new SalidaCobro(
