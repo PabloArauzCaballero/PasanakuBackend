@@ -4,7 +4,7 @@
 #   uso: levantar.sh <TMP> [jars] [imagenes] [stack] [webs]      (sin pasos: los cuatro). Con todo construido, `stack` tarda ~2 min.
 #   despues: recorridos_t2.py <TMP> d e        alta del negocio (2 sucursales, cajero limitado a una), publicacion y compra
 #            dinero_p1.py <TMP> personas ...   escenarios de dinero
-#            webs.js                           backoffice en :4300, portal en :4301 (Kong en :8000)
+#            webs.cjs                           backoffice en :4300, portal en :4301 (Kong en :8000)
 # Dobles: S3 en memoria, aliado de inversiones simulado, correo y mensajeria apagados. Todo lo demas es real.
 set -euo pipefail
 TMP=$(mkdir -p "${1:?falta la carpeta temporal}" && cd "$1" && pwd); shift; AQUI=$(cd "$(dirname "$0")" && pwd); cd "$(git -C "$AQUI" rev-parse --show-toplevel)"

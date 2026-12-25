@@ -1,4 +1,4 @@
-// uso: node webs.js <TMP> <carpeta de capturas> <back|portal>
+// uso: node webs.cjs <TMP> <carpeta de capturas> <back|portal>
 const {chromium}=require('playwright'),fs=require('fs'),crypto=require('crypto');
 const [,,T,CAP,CUAL]=process.argv, S=T+'/secretos-t2/', lee=f=>fs.readFileSync(S+f,'utf8').trim();
 const b32=s=>{let b='';for(const c of s.replace(/=/g,''))b+='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5,'0');return Buffer.from(b.match(/.{8}/g).map(x=>parseInt(x,2)))};
@@ -22,6 +22,9 @@ for(const [q,rutas] of Object.entries(RUT)){const x=await b.newContext({viewport
   if(CUAL==='portal'&&await p.getByText('¿Con qué negocio vas a trabajar?').count()){await p.locator('main button, main a').filter({hasText:'Negocio Sintetico'}).first().click();await p.waitForLoadState('networkidle').catch(()=>{});console.log('elige negocio ->',new URL(p.url()).pathname)}
   console.log(`\n## ${q}: ingresa -> ${new URL(p.url()).pathname}; ingreso: ${[...new Set(mal)].join(' ; ')||'limpio'}`);
  }catch(e){await p.screenshot({path:`${CAP}/${CUAL}-${q}-falla.png`});console.log(`\n## ${q}: NO INGRESA ${String(e).split('\n')[0]} ; ${[...new Set(mal)].join(' ; ')}`);await x.close();continue}
+ if(CUAL==='back'){ // todo lo que el menu le ofrece a ese rol, ademas de la lista
+  for(const g of await p.locator('nav button[aria-expanded=false], aside button[aria-expanded=false]').all())await g.click({timeout:1500}).catch(()=>{});
+  const del=await p.locator('nav a[href^="/"], aside a[href^="/"]').evaluateAll(l=>l.map(a=>a.getAttribute('href').split('?')[0]));for(const h of del)if(!rutas.includes(h)&&h!=='/')rutas.push(h)}
  for(const r of rutas){mal=[];const t=Date.now();await p.evaluate(u=>{history.pushState({},'',u);dispatchEvent(new PopStateEvent('popstate',{state:{}}))},r);
   await p.waitForLoadState('networkidle',{timeout:10000}).catch(()=>{});await p.waitForTimeout(700);const f=new URL(p.url()).pathname;
   const h=(await p.locator('h1').allInnerTexts()).join('/').slice(0,60),al=(await p.locator('[role=alert]').allInnerTexts()).join(' / ').replace(/\s+/g,' ').slice(0,160);

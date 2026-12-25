@@ -9,6 +9,12 @@ PEDIDAS = sys.argv[2:]; sys.argv = sys.argv[:2] + ["nada"]
 _f = pathlib.Path(__file__).with_name("recorridos_t2.py"); _t = _f.read_text(); _t = _t[:_t.index("\nfor n in PEDIDOS:")]
 exec(compile(_t.replace("__file__", repr(str(_f))), str(_f), "exec"), globals())
 from decimal import Decimal as D
+BORDE = []  # lecturas que el borde rechazo mientras reencontraba a un servicio reiniciado: se esperan (hasta 60 s) y se cuentan
+_h = http
+def http(m, ruta, *a, **k):
+    r = _h(m, ruta, *a, **k); t0 = time.time()
+    while r.estado == 503 and r.get("codigo") == "AP-BOR-02" and (m == "GET" or ruta.startswith(("/sesiones", "/billetera/qr/lecturas", "/billetera/transferencias/destino", "/pagos-de-prueba/qr", "/billetera/cotizaciones"))) and time.time() - t0 < 60: BORDE.append(1); time.sleep(1); r = _h(m, ruta, *a, **k)
+    return r
 CTA = lambda n: persona(n)["cta"]; S = lambda n: D(saldo(n)[0]); nueva = lambda: str(uuid.uuid4())
 def ver(r): return f"{r.estado} {r.get('codigo') or r.get('estado') or ''}".strip()
 def exigir(cond, d):
@@ -54,7 +60,13 @@ def insistir(fn):
         time.sleep(4); z = intento(fn)
     return z
 
-def personas(): return ", ".join(n for n in ("c1", "c2", "c3", "x1", "x2", "q1", "q2", "r1", "r2") if persona(n))
+def personas():
+    """Las nueve personas, y la precondicion SINTETICA por SQL: x1 y x2 en un mismo grupo de demostracion, con su alias."""
+    l = [n for n in ("c1", "c2", "c3", "x1", "x2", "q1", "q2", "r1", "r2") if persona(n)]
+    for n, a in ALIAS.items():
+        if c.uno(f"SELECT count(*) FROM grupos.participante WHERE alias='{a}'") == "0":
+            docker("exec", "aportaya-postgres", "psql", "-U", "pasanaku", "-d", "pasanaku", "-c", f"INSERT INTO grupos.participante(grupo_id,usuario_id,alias,estado,reputacion_al_ingresar,aportes_realizados,aportes_en_mora) SELECT grupo_id,'{E[n]['uid']}','{a}','ACTIVO',0,0,0 FROM grupos.participante WHERE alias='Juan' AND estado='ACTIVO' LIMIT 1")
+    return ", ".join(l)
 def cargar_feliz():
     a = S("c1"); o = ok(pedir_carga("c1", "250.00"), "pedir"); m = S("c1"); p = ok(pagar_carga("c1", o["ordenRecargaId"]), "pagar"); b = S("c1")
     exigir(m == a and b - a == 250 and D(p["saldoDespues"]["monto"]) == b, f"{a} -> {m} -> {b}, dice {p['saldoDespues']}"); return f"pedir no acredita ({a}); pagada {a} -> {b}, y es lo que dice la respuesta"
@@ -146,6 +158,6 @@ def a_si_misma():
 C = {k.replace("_", "-"): v for k, v in {f.__name__: f for f in (personas, cargar_feliz, cargar_peor, cargar_limite, transferir_feliz, transferir_peor, transferir_limite, qr_feliz, qr_peor, qr_limite, kafka, a_si_misma, retirar_feliz, retirar_peor, retirar_limite, compra_feliz, compra_limite)}.items()}
 for n in PEDIDAS:
     t0 = time.time(); desde = c.uno("SELECT extract(epoch FROM now())")
-    try: d = C[n](); print(f"[{n}] PASA ({time.time() - t0:.0f}s) {d} · {cuadre(desde)}", flush=True)
+    try: d = C[n](); print(f"[{n}] PASA ({time.time() - t0:.0f}s) {d} · {cuadre(desde)}" + (f" · {len(BORDE)} lecturas con 503 del borde, esperadas" if BORDE else ""), flush=True); BORDE.clear()
     except Corte as x: print(f"[{n}] FALLA ({time.time() - t0:.0f}s) {x}", flush=True)
     except Exception as x: print(f"[{n}] FALLA ({time.time() - t0:.0f}s) {type(x).__name__}: {str(x)[:300]} en {x.__traceback__.tb_next and x.__traceback__.tb_next.tb_lineno}", flush=True)

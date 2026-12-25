@@ -1,0 +1,118 @@
+1. sin autenticador: pide el codigo del correo
+   codigo equivocado: Ese código no sirve: revisalo o pedí uno nuevo.
+2. muestra el QR y la clave para escribir a mano (32 caracteres)
+3. activado; muestra 10 codigos de respaldo
+   se descargan: aportaya-codigos-de-respaldo.txt
+4. entra con su autenticador -> /tablero
+5. codigo de respaldo, primera vez: queda en /tablero; 422 AP-CU04-03, 200 ; 
+5. codigo de respaldo, el mismo otra vez: queda en /ingreso; 422 AP-CU04-03, 422 AP-CU04-04; Ese código no sirve: revisalo o pedí uno nuevo.
+red: POST /sesion/refrescar 401 AP-SES-01 ; POST /sesiones 422 AP-CU04-14 ; POST /sesiones 422 AP-CU04-04 ; POST /sesiones 200 ; POST /cuenta/invitacion/factor 201 ; POST /cuenta/invitacion/completar 200 ; POST /sesiones 422 AP-CU04-03 ; GET /sesion/factores/totp 200 ; GET /reclamos?limite=1 200
+5xx o excepciones: ninguna
+factores en la base: [['RESPALDO', 't', 't'], ['TOTP', 't', 't'], ['RESPALDO', 'f', 't'], ['RESPALDO', 't', 't'], ['RESPALDO', 't', 't'], ['RESPALDO', 't', 't'], ['RESPALDO', 't', 't'], ['RESPALDO', 't', 't'], ['RESPALDO', 't', 't'], ['RESPALDO', 't', 't'], ['RESPALDO', 't', 't']]
+
+== Backoffice por rol: cada pantalla que ofrece el menu
+
+## admin1: ingresa -> /tablero; ingreso: consola Failed to load resource: the server responded with a status of 401 () ; POST /api/v1/sesion/refrescar 401 AP-SES-01 ; consola Failed to load resource: the server responded with a status of 422 () ; POST /api/v1/sesiones 422 AP-CU04-03
+/tablero -> /tablero [Tablero] 799ms  
+/sistemas/proveedores -> /sistemas/proveedores [Proveedores] 772ms  
+/sistemas/operaciones -> /sistemas/operaciones [Operaciones del sistema] 4916ms  
+/configuracion/tarifario -> /configuracion/tarifario [Historial del tarifario] 787ms  
+/enlaces -> /enlaces [Enlaces cortos] 769ms  
+/operacion/recargas -> /operacion/recargas [Recargas de saldo] 781ms  
+/operacion/retiros -> /operacion/retiros [Retiros de saldo] 772ms  
+/operacion/pagos-simulados -> /operacion/pagos-simulados [Pagos simulados] 761ms  
+/operacion/desembolsos -> /operacion/desembolsos [Desembolsos] 770ms  
+/operacion/reversos -> /operacion/reversos [Reversos] 762ms  
+/operacion/reclamos -> /operacion/reclamos [Reclamos] 769ms  
+/operacion/custodia -> /operacion/custodia [Conciliación de custodia] 779ms  
+/operacion/cierres-diarios -> /operacion/cierres-diarios [Cierres diarios] 783ms  
+/admisiones -> /admisiones [Solicitudes de ingreso a grupos] 771ms  
+/grupos -> /grupos [Grupos] 766ms  
+/operacion/solicitudes-escaladas -> /operacion/solicitudes-escaladas [Solicitudes de ingreso escaladas] 776ms  
+/cumplimiento/verificaciones -> /cumplimiento/verificaciones [Verificación de identidad] 783ms  
+/cumplimiento/cuentas-destino -> /cumplimiento/cuentas-destino [Verificar una cuenta destino] 780ms  
+/cumplimiento/uif/reportes -> /cumplimiento/uif/reportes [Reportes a la UIF] 775ms  
+/cumplimiento/uif/requerimientos -> /cumplimiento/uif/requerimientos [Requerimientos de autoridad] 765ms  
+/cumplimiento/actas -> /cumplimiento/actas [Actas de comité] 777ms  
+/cumplimiento/riesgos/eventos -> /cumplimiento/riesgos/eventos [Eventos de riesgo operativo] 770ms  
+/cumplimiento/continuidad -> /cumplimiento/continuidad [Pruebas de continuidad] 758ms  
+/cumplimiento/seguridad/incidentes -> /cumplimiento/seguridad/incidentes [Incidentes de seguridad] 775ms  
+/publicidad/anunciantes -> /publicidad/anunciantes [Anunciantes] 783ms  
+/publicidad/campanas -> /publicidad/campanas [Campañas] 778ms  
+/publicidad/avisos -> /publicidad/avisos [Avisos al teléfono] 762ms ALERTA: Tiene que ser otra hora. 
+/publicidad/desempeno -> /publicidad/desempeno [Desempeño publicitario] 765ms  
+/sistemas/servicios -> /sistemas/servicios [Estado de servicios] 772ms  
+/sistemas/despliegues -> /sistemas/despliegues [Despliegues] 766ms  
+/sistemas/base-de-datos -> /sistemas/base-de-datos [Base de datos] 771ms  
+/sistemas/respaldos -> /sistemas/respaldos [Respaldos] 757ms  
+/sistemas/outbox -> /sistemas/outbox [Outbox por servicio] 765ms  
+/sistemas/webhooks -> /sistemas/webhooks [Webhooks] 773ms  
+/sistemas/flujos -> /sistemas/flujos [Mapa de flujos del sistema] 775ms  
+/sistemas/bitacora -> /sistemas/bitacora [Registro del sistema] 785ms  
+/sistemas/usuarios-internos -> /sistemas/usuarios-internos [Usuarios internos] 780ms  
+/sistemas/roles-internos -> /sistemas/roles-internos [Roles internos] 763ms  
+/sistemas/permisos-internos -> /sistemas/permisos-internos [Permisos internos] 771ms  
+/sistemas/accesos -> /sistemas/accesos [Revisión de accesos] 776ms  
+/sistemas/cuentas-de-servicio -> /sistemas/cuentas-de-servicio [Cuentas de servicio] 782ms  
+/configuracion/parametros-financieros -> /configuracion/parametros-financieros [Parámetros financieros] 775ms  
+/configuracion/mensajeria -> /configuracion/mensajeria [Mensajería] 782ms  
+/configuracion/reportes -> /configuracion/reportes [Reportes] 778ms  
+/sistemas/catalogos-operativos -> /sistemas/catalogos-operativos [Catálogos operativos] 782ms  
+/acceso/recuperaciones -> /acceso/recuperaciones [Recuperaciones de acceso] 771ms  
+/tablero/catalogo-de-datos -> /tablero/catalogo-de-datos [Catálogo de datos] 770ms  
+
+## soporte: ingresa -> /tablero; ingreso: consola Failed to load resource: the server responded with a status of 401 () ; POST /api/v1/sesion/refrescar 401 AP-SES-01 ; consola Failed to load resource: the server responded with a status of 422 () ; POST /api/v1/sesiones 422 AP-CU04-03
+/soporte/tickets -> /soporte/tickets [Tickets] 769ms  
+/operacion/reclamos -> /operacion/reclamos [Reclamos] 766ms  
+/tablero -> /tablero [Tablero] 776ms  
+/operacion/grupos-en-problemas -> /operacion/grupos-en-problemas [Grupos en problemas] 791ms  
+/operacion/solicitudes-escaladas -> /operacion/solicitudes-escaladas [Solicitudes de ingreso escaladas] 765ms  
+/soporte/respuestas -> /soporte/respuestas [Respuestas guardadas] 775ms  
+/cumplimiento/participantes -> /cumplimiento/participantes [Participantes] 758ms  
+/acceso/recuperaciones-asistidas -> /acceso/recuperaciones-asistidas [Recuperar cuentas de personas] 776ms  
+
+## contable: ingresa -> /tablero; ingreso: consola Failed to load resource: the server responded with a status of 401 () ; POST /api/v1/sesion/refrescar 401 AP-SES-01 ; consola Failed to load resource: the server responded with a status of 422 () ; POST /api/v1/sesiones 422 AP-CU04-03
+/contabilidad -> /contabilidad [Períodos contables] 775ms  consola Failed to load resource: the server responded with a status of 422 () ; GET /api/v1/erp/periodos/vigente 422 AP-CU100-04
+/contabilidad/asientos -> /contabilidad [Períodos contables] 763ms  consola ERROR T: NG04002: 'contabilidad/asientos'
+    at jn$1.noMatchError (http://127.0.0.1:4300/main-PIXWE3ZI.js:1:126295)
+    at jn$1.match (http
+/contabilidad/control -> /contabilidad [Períodos contables] 777ms  consola ERROR T: NG04002: 'contabilidad/control'
+    at jn$1.noMatchError (http://127.0.0.1:4300/main-PIXWE3ZI.js:1:126295)
+    at jn$1.match (http:
+/tablero -> /tablero [Tablero] 759ms  
+/operacion/desembolsos -> /operacion/desembolsos [Desembolsos] 767ms  
+/operacion/reversos -> /operacion/reversos [Reversos] 765ms  
+/operacion/custodia -> /operacion/custodia [Conciliación de custodia] 767ms  
+/operacion/cierres-diarios -> /operacion/cierres-diarios [Cierres diarios] 763ms  
+/grupos -> /grupos [Grupos] 772ms  
+/contabilidad/presupuesto -> /contabilidad/presupuesto [Presupuesto por centro de costo] 773ms  
+/contabilidad/compras -> /contabilidad/compras [Compras y cuentas por pagar] 755ms  
+
+## carga: ingresa -> /tablero; ingreso: consola Failed to load resource: the server responded with a status of 401 () ; POST /api/v1/sesion/refrescar 401 AP-SES-01 ; consola Failed to load resource: the server responded with a status of 422 () ; POST /api/v1/sesiones 422 AP-CU04-03
+/publicidad/socios -> /publicidad/socios [Socios comerciales] 791ms  
+/publicidad/anunciantes -> /publicidad/anunciantes [Anunciantes] 768ms  
+/publicidad/campanas -> /publicidad/campanas [Campañas] 766ms  
+/tablero -> /tablero [Tablero] 762ms  
+/publicidad/avisos -> /publicidad/avisos [Avisos al teléfono] 765ms ALERTA: Tiene que ser otra hora. 
+/publicidad/desempeno -> /publicidad/desempeno [Desempeño publicitario] 762ms  
+/publicidad/liquidacion -> /publicidad/liquidacion [Liquidación y facturación] 755ms  
+/enlaces -> /enlaces [Enlaces cortos] 771ms  
+
+## modera: ingresa -> /tablero; ingreso: consola Failed to load resource: the server responded with a status of 401 () ; POST /api/v1/sesion/refrescar 401 AP-SES-01 ; consola Failed to load resource: the server responded with a status of 422 () ; POST /api/v1/sesiones 422 AP-CU04-03
+/publicidad/moderacion -> /publicidad/moderacion [Moderación de piezas creativas] 770ms  
+/publicidad/chat -> /publicidad/chat [Denuncias del chat] 764ms  
+/tablero -> /tablero [Tablero] 760ms  
+
+## tesoreria: ingresa -> /tablero; ingreso: consola Failed to load resource: the server responded with a status of 401 () ; POST /api/v1/sesion/refrescar 401 AP-SES-01 ; consola Failed to load resource: the server responded with a status of 422 () ; POST /api/v1/sesiones 422 AP-CU04-03
+/operacion/recargas -> /operacion/recargas [Recargas de saldo] 768ms  
+/operacion/entregas -> /operacion/entregas [Entregas] 763ms  
+/operacion/custodia -> /operacion/custodia [Conciliación de custodia] 758ms  
+/tablero -> /tablero [Tablero] 757ms  
+/operacion/retiros -> /operacion/retiros [Retiros de saldo] 765ms  
+/operacion/desembolsos -> /operacion/desembolsos [Desembolsos] 764ms  
+/operacion/reversos -> /operacion/reversos [Reversos] 748ms  
+/operacion/cierres-diarios -> /operacion/cierres-diarios [Cierres diarios] 754ms  
+/grupos -> /grupos [Grupos] 766ms  
+/contabilidad -> /contabilidad [Períodos contables] 766ms  consola Failed to load resource: the server responded with a status of 422 () ; GET /api/v1/erp/periodos/vigente 422 AP-CU100-04
+/contabilidad/compras -> /contabilidad/compras [Compras y cuentas por pagar] 769ms  
+/contabilidad/cobros -> /contabilidad/cobros [Cuentas por cobrar] 767ms  

@@ -16,7 +16,7 @@ c.OPERADORES = {k: (f"SINT-T2-{i}{k[:3].upper()}", f"+5917000981{i}", rol) for i
     "cumplimiento": "OFICIAL_CUMPLIMIENTO", "contable": "CONTABILIDAD", "carga": "OPERADOR_PUBLICIDAD",
     "aprueba": "OPERADOR_PUBLICIDAD", "modera": "MODERADOR_CONTENIDO", "soporte": "SOPORTE", "tesoreria": "TESORERIA",
     "admin1": "ADMIN_PLATAFORMA", "admin2": "ADMIN_PLATAFORMA"}.items())}
-c.OPERADORES |= {"riesgo1": ("SINT-T2-RI1", "+59170009831", "RESPONSABLE_RIESGOS"), "riesgo2": ("SINT-T2-RI2", "+59170009832", "RESPONSABLE_RIESGOS")}
+c.OPERADORES |= {"riesgo1": ("SINT-T2-RI1", "+59170009831", "RESPONSABLE_RIESGOS"), "contable2": ("SINT-T2-CO2", "+59170009833", "CONTABILIDAD"), "riesgo2": ("SINT-T2-RI2", "+59170009832", "RESPONSABLE_RIESGOS")}
 EST = TMP / "t2-estado.json"; E = json.loads(EST.read_text()) if EST.exists() else {}
 RES, LAT = {}, {}
 
@@ -422,7 +422,7 @@ def listo(min_=250):
 def dicho(r): return "sin respuesta" if not r else f"{r['r'].estado} {r['r'].get('codigo') or r['r'].get('estado')}"
 def intento(fn):
     try: return fn()
-    except Exception as x: return type("X", (), {"estado": 0, "get": lambda self, q, d=None: type(x).__name__, "cuerpo": str(x)})()
+    except Exception as x: nom = type(x).__name__; return type("X", (), {"estado": 0, "get": lambda self, q, d=None: nom, "cuerpo": str(x)})()
 
 def r5():
     """Publicidad muere despues de pedir la retencion y antes de saber la respuesta."""
@@ -566,8 +566,9 @@ def muertes_2():
         o.append("cuota al final: " + str(c.sql(f"SELECT estado, monto_pagado, saldo_pendiente FROM aportes.obligacion_aporte WHERE id='{ob}'"))); print("   ", o[-1], flush=True)
     else: print("    pagar cuota: sin una cuota pendiente", flush=True)
     n = secrets.randbelow(10**8); hoy = time.strftime("%Y-%m-%d"); ter = ok(http("POST", "/erp/terceros", op("contable"), {"tipo": "AMBOS", "razonSocial": f"Tercero Sintetico {n}", "numeroDocumento": str(10**8 + n)}, idem=True), "tercero")["terceroComercialId"]
-    fa = ok(http("POST", "/erp/facturas-de-proveedor", op("contable"), {"terceroComercialId": ter, "numeroFactura": f"F-{n}", "fechaEmision": hoy, "fechaVencimiento": "2027-01-31", "monto": "100.00", "moneda": "BOB", "aprobar": True}, idem=True), "factura de proveedor")["facturaProveedorId"]
-    probar("pagar a un proveedor / erp", "erp", "erp.pago_a_proveedor", lambda: (f"/erp/facturas-de-proveedor/{fa}/pagos", {"monto": "40.00", "moneda": "BOB", "formaPago": "TRANSFERENCIA"}, str(uuid.uuid4())), op("tesoreria"))
+    fa = ok(http("POST", "/erp/facturas-de-proveedor", op("contable"), {"terceroComercialId": ter, "numeroFactura": f"F-{n}", "fechaEmision": hoy, "fechaVencimiento": "2027-01-31", "monto": "100.00", "moneda": "BOB"}, idem=True), "factura de proveedor")["facturaProveedorId"]
+    propia = http("POST", f"/erp/facturas-de-proveedor/{fa}/aprobacion", op("contable"), idem=True); ok(http("POST", f"/erp/facturas-de-proveedor/{fa}/aprobacion", op("contable2"), idem=True), "aprobar la factura"); o.append(f"quien carga no aprueba: {propia.estado} {propia.get('codigo')}"); print("   ", o[-1], flush=True)
+    probar("pagar a un proveedor / erp", "erp", "erp.pago_a_proveedor", lambda: (f"/erp/facturas-de-proveedor/{fa}/pagos", {"monto": "40.00", "moneda": "BOB", "formaPago": "TRANSFERENCIA", "numeroComprobante": f"T2-{n}"}, str(uuid.uuid4())), op("tesoreria"))
     cc = ok(http("POST", "/erp/cuentas-por-cobrar", op("tesoreria"), {"origenTipo": "VENTA_SERVICIO", "origenId": str(uuid.uuid4()), "terceroComercialId": ter, "monto": "100.00", "moneda": "BOB", "fechaVencimiento": "2027-01-31"}, idem=True), "cuenta por cobrar")["cuentaPorCobrarId"]
     probar("registrar un cobro / erp", "erp", "erp.cobro_cuenta_por_cobrar", lambda: (f"/erp/cuentas-por-cobrar/{cc}/cobros", {"monto": "30.00", "formaCobro": "TRANSFERENCIA"}, str(uuid.uuid4())), op("tesoreria"))
     return f"{len(o)} resultados"
@@ -645,8 +646,23 @@ def rn2():
     if d.estado < 300:
         ev = ok(http("POST", f"/sesiones/desafios/{d['desafioId']}/verificacion", td, {"factor": {"tipo": "TOTP", "valor": paso_libre(persona("dueno")["sem"])}}), "verificar")["evidencia"]; z = http("POST", R, td, {"monto": bob("7.00"), "evidenciaMfa": ev}, idem=True); q.append(f"codigo atado a 1.00 usado para 7.00: {z.estado} {z.get('codigo') or z.get('estado')}")
     q.append(f"disponible {b}"); return " · ".join(q)
+def adj():
+    """Adjuntos del chat: foto enviada y leida por las dos partes, ajena 404, tipo no admitido, almacen caido y servicio muerto entre la foto y el mensaje."""
+    s = E["socio"]["id"]; ch = ok(http("POST", "/conversaciones", tok("ana"), {"socioId": s}), "abrir chat")["conversacionId"]; C = f"/conversaciones/{ch}"; q = []; foto = c.png_sintetico(7)
+    sube = lambda b=foto, nom="f.png", t="image/png": http("POST", C + "/adjuntos", tok("ana"), multipart=({}, (nom, b, t)))
+    a = ok(sube(), "subir foto")["adjuntoId"]; m = ok(http("POST", C + "/mensajes", tok("ana"), {"idCliente": str(uuid.uuid4()), "tipo": "IMAGEN", "adjuntoId": a, "texto": "Mira"}), "enviar foto"); r = "/adjuntos/" + a + "/contenido"
+    ve = lambda n: http("GET", C + r, tok(n)); q.append(f"foto {len(foto)} bytes: la ve quien la mando {ve('ana').estado}, el negocio {ve('dueno').estado}, el cajero sin permiso de chat {ve('cajero').estado}, otra persona {ve('otra').estado}, sin sesion {http('GET', C + r).estado}")
+    q.append(f"la misma foto en otro mensaje {(lambda z: f'{z.estado} {z.get(chr(99)+chr(111)+chr(100)+chr(105)+chr(103)+chr(111))}')(http('POST', C + '/mensajes', tok('ana'), {'idCliente': str(uuid.uuid4()), 'tipo': 'IMAGEN', 'adjuntoId': a}))}")
+    z = sube(b"<html><script>1</script></html>", "f.png"); q.append(f"HTML disfrazado de PNG {z.estado} {z.get('codigo')}")
+    docker("pause", "aportaya-s3-doble"); z = intento(sube); v = intento(lambda: ve("ana")); q.append(f"almacen colgado: subir {z.estado} {z.get('codigo')}, ver {v.estado} {v.get('codigo')}"); docker("unpause", "aportaya-s3-doble"); time.sleep(2); z = sube(); n = 0
+    while z.estado >= 400 and n < 10: time.sleep(3); z = sube(); n += 1
+    q.append(f"vuelve: subir {z.estado}"); a2 = z.get("adjuntoId"); k = str(uuid.uuid4()); cu = {"idCliente": k, "tipo": "IMAGEN", "adjuntoId": a2}; RUTA_VIVA["conversaciones"] = lambda: C; docker("kill", "aportaya-conversaciones"); x = intento(lambda: http("POST", C + "/mensajes", tok("ana"), cu)); levantar("conversaciones", tok("ana"))
+    y = http("POST", C + "/mensajes", tok("ana"), cu); w = http("POST", C + "/mensajes", tok("ana"), cu); cu_ = c.uno(f"SELECT count(*) FROM conversaciones.mensaje_chat WHERE id_cliente='{k}'"); q.append(f"servicio muerto entre la foto y el mensaje: ve {x.estado}, reintento {y.estado}, otra vez {w.estado}, mensajes guardados {cu_}")
+    d = " · ".join(q)
+    if [ve("ana").estado, ve("dueno").estado] != [200, 200] or ve("otra").estado < 400 or cu_ != "1": raise Corte(d)
+    return d
 
-F = {"rp": rp, "rn2": rn2, "rn": rn, "r12b": r12, "r12": r12, "r13": r13, "m3": muertes_3, "m2": muertes_2, "mte": muerte_tarifas_entrega, "m": muertes, "mt": muerte_tarifas, "r10": r10, "r11": r11, "r5": r5, "r6": r6, "r7": r7, "r8": r8, "r9": r9, "inv": inv, "conf": confirmacion, "r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
+F = {"adj": adj, "rp": rp, "rn2": rn2, "rn": rn, "r12b": r12, "r12": r12, "r13": r13, "m3": muertes_3, "m2": muertes_2, "mte": muerte_tarifas_entrega, "m": muertes, "mt": muerte_tarifas, "r10": r10, "r11": r11, "r5": r5, "r6": r6, "r7": r7, "r8": r8, "r9": r9, "inv": inv, "conf": confirmacion, "r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
 for n in PEDIDOS:
     t0 = time.time()
     try: RES[n] = ("ANDA", F[n]())

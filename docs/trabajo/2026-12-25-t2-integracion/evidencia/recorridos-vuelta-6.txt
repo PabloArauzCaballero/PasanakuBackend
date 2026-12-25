@@ -47,3 +47,11 @@ asientos descuadrados: [['0']]
 [c] ANDA (32s) sin confirmar -> 422 AP-CU11-02; PAGADA; saldo ('1304.50', '80.00') -> ('1204.50', '80.00'); n.º 31 BILLETERA debe 100.00 = haber 100.00
 [rp] ANDA (60s) costo {'monto': '0.00', 'moneda': 'BOB'}; orden EN_PROCESO: repetir 201 EN_PROCESO misma=True, saldo ('1184.50', '100.00') -> ('1184.50', '100.00'); desembolso 200; repetir despues 201 PAGADA
 asientos descuadrados: [['0']]
+[adj] ANDA (156s) foto 8822 bytes: la ve quien la mando 200, el negocio 200, el cajero sin permiso de chat 404, otra persona 404, sin sesion 401 · la misma foto en otro mensaje 409 AP-CU152-06 · HTML disfrazado de PNG 422 AP-CU152-03 · almacen colgado: subir 0 TimeoutError, ver 0 TimeoutError · vuelve: subir 201 · servicio muerto entre la foto y el mensaje: ve 503, reintento 201, otra vez 200, mensajes guardados 1
+[adj] FALLA (45s) NameError: cannot access free variable 'x' where it is not associated with a value in enclosing scope
+    pagar cuota: sin una cuota pendiente
+    quien carga no aprueba: 422 AP-CU103-08
+    pagar a un proveedor / erp: TRABADA · al morir 502 AP-BOR-01 (esperando el candado: 1, filas 0); reintento 409 AP-CU00-02; otra vez 409 AP-CU00-02; saldo ('320.00', '0.00') -> ('320.00', '0.00')
+    registrar un cobro / erp: TRABADA · al morir 502 AP-BOR-01 (esperando el candado: 1, filas 0); reintento 409 AP-CU00-02; otra vez 409 AP-CU00-02; saldo ('320.00', '0.00') -> ('320.00', '0.00')
+[m2] ANDA (152s) 3 resultados
+[r12] ANDA (76s) publicidad muere: primero 502 AP-BOR-01 {'compras': 1, 'estado': 'PENDIENTE_RETENCION', 'retenciones': 1, 'vigentes': 1}; el primer reintento ya son los dos a la vez; dos a la vez, terminaron a los 72 s: 201 RETENIDA, 409 AP-CU00-02; reintento 201 RETENIDA (esperas 0); otra vez 201 RETENIDA; {'compras': 1, 'estado': 'RETENIDA', 'retenciones': 1, 'vigentes': 1}; disponible -80.0, retenido +80.0; stock 1/20 -> 2/20

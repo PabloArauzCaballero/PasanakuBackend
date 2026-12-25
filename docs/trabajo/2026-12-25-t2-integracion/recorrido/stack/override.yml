@@ -52,3 +52,6 @@ services:
   publicidad:
     environment:
       APORTAYA_PUBLICIDAD_ENTREGA_REINTENTO_AVISAR_DESDE: '2'
+  notificaciones:
+    environment:
+      NOTIFICACIONES_DESPACHO_HABILITADO: 'true'  # como TEST: sin esto los avisos no salen nunca
