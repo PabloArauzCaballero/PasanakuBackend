@@ -38,8 +38,8 @@ class ConsumidorDeHechosDelErpKafkaTest {
     private final ConsumidorDeHechosDelErpKafka consumidor = new ConsumidorDeHechosDelErpKafka(hechos);
 
     private static JsonNode pacto(String nombre) throws IOException {
-        return JSON.readTree(Path.of("..", "..", "contratos", "pactos", nombre + ".json")
-                .toFile());
+        return JSON.readTree(
+                Path.of("..", "..", "contratos", "pactos", nombre + ".json").toFile());
     }
 
     private static ConsumerRecord<String, String> registro(JsonNode pacto, JsonNode carga) {
@@ -63,6 +63,26 @@ class ConsumidorDeHechosDelErpKafkaTest {
         assertThat(recibido.getValue().total().monto()).isEqualByComparingTo("1250.50");
         assertThat(recibido.getValue().fecha()).isEqualTo(LocalDate.of(2026, 12, 25));
         verify(hechos).asentar(eq(OrigenAsiento.FACTURA_PROVEEDOR), any());
+    }
+
+    @Test
+    @DisplayName(
+            "pacto: los hechos y sus origenes son los mismos de los dos lados, y el ejemplo del cobro dice de que es")
+    void hechosDelPacto() throws IOException {
+        var pacto = pacto("erp-nucleo-financiero-hecho-contable");
+        var delPacto = new java.util.TreeMap<String, String>();
+        pacto.path("hechos")
+                .properties()
+                .forEach(h -> delPacto.put(h.getKey(), h.getValue().asText()));
+        var nuestros = new java.util.TreeMap<String, String>();
+        for (var t : HechoDelErp.Tipo.values()) {
+            nuestros.put(t.name(), t.origen().name());
+        }
+        assertThat(nuestros).isEqualTo(delPacto);
+
+        var cobro = ConsumidorDeHechosDelErpKafka.hecho(pacto.path("ejemploDeCobro"));
+        assertThat(cobro.regla()).contains(new HechoDelErp.Regla("BANCO_PROPIO", "POR_COBRAR_FACTURA_PUBLICIDAD"));
+        assertThat(cobro.cuentaGastoId()).isEmpty();
     }
 
     @Test

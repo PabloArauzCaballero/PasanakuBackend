@@ -16,7 +16,6 @@ import java.util.Optional;
 import java.util.TreeMap;
 import java.util.UUID;
 import org.jooq.DSLContext;
-import org.jooq.JSONB;
 import org.jooq.Record;
 import org.springframework.stereotype.Component;
 
@@ -41,7 +40,7 @@ public class HechosDelErpRepositorio {
                         INSERT INTO nucleo_financiero.hecho_contable_recibido
                             (hecho, origen_tipo, origen_id, fecha, moneda, conceptos, documento_tipo, documento_id,
                              cuenta_gasto_id, centro_costo_id, evento_id, correlacion_id)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, CAST(? AS uuid), CAST(? AS uuid), CAST(? AS uuid), ?, ?)
+                        VALUES (?, ?, ?, ?, ?, CAST(? AS jsonb), ?, CAST(? AS uuid), CAST(? AS uuid), CAST(? AS uuid), ?, ?)
                         ON CONFLICT DO NOTHING
                         """,
                         h.tipo().name(),
@@ -49,7 +48,7 @@ public class HechosDelErpRepositorio {
                         h.origenId(),
                         h.fecha(),
                         h.total().moneda().name(),
-                        JSONB.valueOf(conceptos(h)),
+                        conceptos(h),
                         h.documentoTipo().orElse(null),
                         h.documentoId().orElse(null),
                         h.cuentaGastoId().orElse(null),
