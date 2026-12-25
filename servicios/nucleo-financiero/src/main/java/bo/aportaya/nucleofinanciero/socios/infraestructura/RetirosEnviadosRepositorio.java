@@ -17,8 +17,8 @@ import org.springframework.stereotype.Component;
 public class RetirosEnviadosRepositorio {
 
     /**
-     * De mas antes que de menos: tambien el que a esa hora seguia en curso o se pago despues, aunque se haya mandado antes o no
-     * tenga hora de envio.
+     * De mas antes que de menos: tambien el que sigue en curso o se pago despues de esa hora, aunque se haya mandado antes o no
+     * tenga hora de envio. Uno mandado antes y rechazado no figura: esa plata volvio a la billetera, no salio.
      */
     public List<RetiroEnviado> desde(
             DSLContext dsl, UUID socioId, OffsetDateTime desde, Optional<Cursor> despuesDe, int limite) {

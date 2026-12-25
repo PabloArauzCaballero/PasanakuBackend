@@ -10,6 +10,10 @@
     "firma": {},
     "firmadaPor": {
       "type": "string"
+    },
+    "retiradaAlFirmar": {
+      "type": "string",
+      "description": "Solo en RETIRADA_POR_TENER_PARTE: quien estaba firmando cuando se vio."
     }
   },
   "required": [

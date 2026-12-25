@@ -170,7 +170,7 @@ public class LiberarRetiros {
     private void retirar(DSLContext dsl, Firmado f, ContextoSesion ctx) {
         UUID propuso = f.propuestaPor().orElseThrow();
         if (retiros.retirarPropuesta(dsl, f.retiro().ordenId(), propuso) == 1) {
-            anotar(dsl, f, "RETIRADA_POR_TENER_PARTE", propuso, ctx);
+            anotarRetiro(dsl, f, propuso, ctx);
         }
     }
 
@@ -189,6 +189,26 @@ public class LiberarRetiros {
                         "orden_retiro",
                         f.retiro().ordenId(),
                         Map.of("firma", firma, "firmadaPor", persona.toString(), "declaraSinParte", "true"),
+                        UUID.fromString(ctx.traza().id())));
+    }
+
+    /** La que deja de valer: de quien era y quien estaba firmando cuando se vio. No declara nada: dice lo contrario. */
+    private void anotarRetiro(DSLContext dsl, Firmado f, UUID propuso, ContextoSesion ctx) {
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "nucleo_financiero.liberacion_firmada",
+                        "orden_retiro",
+                        f.retiro().ordenId(),
+                        Map.of(
+                                "firma",
+                                "RETIRADA_POR_TENER_PARTE",
+                                "firmadaPor",
+                                propuso.toString(),
+                                "retiradaAlFirmar",
+                                ctx.usuarioId().toString(),
+                                "declaraSinParte",
+                                "false"),
                         UUID.fromString(ctx.traza().id())));
     }
 

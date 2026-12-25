@@ -142,10 +142,12 @@ class CU149FirmaConVinculoTest extends BaseDeRetiroDeSocio {
                         SELECT count(*)::int FROM nucleo_financiero.evento_dominio
                          WHERE tipo = 'nucleo_financiero.liberacion_firmada' AND agregado_id = ?
                            AND payload ->> 'firma' = 'RETIRADA_POR_TENER_PARTE' AND payload ->> 'firmadaPor' = ?
+                           AND payload ->> 'retiradaAlFirmar' = ? AND payload ->> 'declaraSinParte' = 'false'
                         """,
                         orden,
-                        ana.usuarioId().toString()))
-                .as("queda dicho que se retiro, y de quien era")
+                        ana.usuarioId().toString(),
+                        carla.usuarioId().toString()))
+                .as("queda dicho que se retiro, de quien era y quien estaba firmando; no como una declaracion")
                 .isOne();
         assertThat(liberar.proponer(List.of(orden, otra), true, beto))
                 .as("la de otra sigue propuesta")
