@@ -119,7 +119,9 @@ public class ListadosDePublicidadRepositorio {
                 SELECT p.id, p.anunciante_id, p.titulo, p.texto, p.url_recurso, p.tipo_recurso, p.estado_moderacion,
                        p.creada_en
                   FROM publicidad.pieza_creativa p
-                 WHERE p.estado_moderacion = ?
+                 WHERE NOT EXISTS (SELECT 1 FROM publicidad.publicacion_imagen i
+                                    WHERE i.pieza_creativa_id = p.id AND i.quitada_en IS NOT NULL)
+                   AND p.estado_moderacion = ?
                    AND (p.estado_moderacion <> 'PENDIENTE'
                         OR NOT EXISTS (SELECT 1 FROM publicidad.revision_creativa r WHERE r.pieza_creativa_id = p.id))"""
                                 + cursor

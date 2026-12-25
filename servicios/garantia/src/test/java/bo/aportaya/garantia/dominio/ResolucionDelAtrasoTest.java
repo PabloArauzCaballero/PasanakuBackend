@@ -21,7 +21,8 @@ class ResolucionDelAtrasoTest {
 
     private static ResolucionDelAtraso de(
             String estado, OffsetDateTime limite, String descargo, OffsetDateTime resuelto, String apelacion) {
-        return ResolucionDelAtraso.de(new Hechos(estado, limite, descargo, resuelto, apelacion), APELACION, AHORA);
+        OffsetDateTime limiteDeApelacion = resuelto == null ? null : resuelto.plus(APELACION);
+        return ResolucionDelAtraso.de(new Hechos(estado, limite, descargo, limiteDeApelacion, apelacion), AHORA);
     }
 
     @Test

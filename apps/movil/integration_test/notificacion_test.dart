@@ -8,7 +8,7 @@ import 'package:patrol/patrol.dart';
 import '_soporte.dart';
 
 void main() {
-  patrolTest('push de aporte recibido abre la pantalla y no expone el monto', (
+  recorrido('push de aporte recibido abre la pantalla y no expone el monto', (
     $,
   ) async {
     await arrancarApp($);

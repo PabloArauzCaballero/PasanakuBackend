@@ -50,6 +50,7 @@ normas: [Política comercial interna, Regla 90.2.1 (datos personales), Regla 91.
 | 2c | La clave ya identifica otra operación | 422 `AP-CU142-02` |
 | 2d | El texto queda vacío después de filtrar | 422 `AP-CU142-03` |
 | 4a | Lista o marca alguien que no es representante activo del socio | 404 (BOLA) |
+| 4c | Lo representa sin `SUGERENCIAS_VER` (listar) o `SUGERENCIAS_GESTIONAR` (marcar) | 403 `AP-CU150-02` |
 | 4b | Marca ids ajenos, inexistentes o ya `LEIDA` | 200 con `marcadas` = 0 para esos; no cambian |
 | — | Sin sesión / con otro rol | 401 / 403 |
 

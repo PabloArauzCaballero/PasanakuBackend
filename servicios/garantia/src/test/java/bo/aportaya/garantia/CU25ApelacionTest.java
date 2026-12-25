@@ -201,7 +201,7 @@ class CU25ApelacionTest extends BaseDeGarantia {
     @DisplayName("rechaza · apelar vencido el plazo de apelacion")
     void plazoVencido() {
         Caso c = conDescargoRechazado();
-        RELOJ.desplazar(PLAZO_DE_APELACION.plusHours(1));
+        RELOJ.desplazar(PLAZO_DE_APELACION.plusDays(1));
 
         seRechaza(
                 () -> transaccion.execute(

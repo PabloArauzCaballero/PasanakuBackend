@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { Icono } from '@aportaya/ui/icono/icono'
-import { NOMBRE_DE_ROL } from '../nucleo/roles'
+import { NOMBRE_DE_PLANTILLA } from '../nucleo/roles'
 import { SocioActivo } from '../nucleo/socio-activo'
 
 /** Quien representa a más de un negocio elige con cuál trabajar antes de ver nada (`listarMisSocios`). */
@@ -16,7 +16,7 @@ import { SocioActivo } from '../nucleo/socio-activo'
         <li>
           <button type="button" (click)="socio.elegir(s.socioId)">
             <ap-icono nombre="tarjeta" tamano="s6" />
-            <span class="textos"><strong>{{ s.razonSocial }}</strong><small>Tu rol: {{ roles[s.rol] }}</small></span>
+            <span class="textos"><strong>{{ s.razonSocial }}</strong><small>Tu rol: {{ roles[s.plantilla ?? s.rol] }}</small></span>
             <ap-icono nombre="chevronDerecha" tamano="s5" />
           </button>
         </li>
@@ -37,5 +37,5 @@ import { SocioActivo } from '../nucleo/socio-activo'
 })
 export class EleccionDeSocio {
   protected readonly socio = inject(SocioActivo)
-  protected readonly roles = NOMBRE_DE_ROL
+  protected readonly roles = NOMBRE_DE_PLANTILLA
 }

@@ -31,7 +31,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 /** CU-112 · quien modera decide sobre lo que leyo: si el negocio lo cambio mientras tanto, no se aprueba ni se rechaza nada. */
 class CU112VersionLeidaTest extends BaseDeSocios {
 
-    private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0};
+    private static final byte[] FOTO = ImagenSinMetadatosTest.jpeg(true);
 
     private CU112ModerarPieza cu112;
     private UUID socio;
@@ -71,7 +71,7 @@ class CU112VersionLeidaTest extends BaseDeSocios {
     @ValueSource(strings = {"APROBADA", "RECHAZADA"})
     @DisplayName("rechaza con 409 decidir sobre un titulo que cambio despues de leerlo, y no escribe nada")
     void cambioElTitulo(String decision) {
-        String leida = CU147ProductoCorregidoTest.version(pieza);
+        String leida = CU147ProductoCorregidoTest.huella(pieza);
         titulo("Otra cosa");
 
         assertThatThrownBy(
@@ -86,7 +86,7 @@ class CU112VersionLeidaTest extends BaseDeSocios {
         assertThat(contar("SELECT count(*) FROM publicidad.evento_dominio WHERE agregado_id = ?", pieza))
                 .isZero();
 
-        assertThat(decidir(CU147ProductoCorregidoTest.version(pieza), decision))
+        assertThat(decidir(CU147ProductoCorregidoTest.huella(pieza), decision))
                 .as("leida de nuevo, se decide")
                 .isEqualTo(decision);
     }
@@ -94,10 +94,10 @@ class CU112VersionLeidaTest extends BaseDeSocios {
     @Test
     @DisplayName("rechaza tambien si lo que cambio es la imagen, o si no dice que version leyo")
     void cambioLaImagen() {
-        String leida = CU147ProductoCorregidoTest.version(pieza);
-        cu147.imagen(socio, producto, PNG, portal(admin), false);
-        String conLaPrimera = CU147ProductoCorregidoTest.version(pieza);
-        cu147.imagen(socio, producto, PNG, portal(admin), false);
+        String leida = CU147ProductoCorregidoTest.huella(pieza);
+        cu147.imagen(socio, producto, FOTO, portal(admin), false);
+        String conLaPrimera = CU147ProductoCorregidoTest.huella(pieza);
+        cu147.imagen(socio, producto, FOTO, portal(admin), false);
 
         assertThat(decidir(leida, "APROBADA")).isEqualTo("AP-CU112-06");
         assertThat(decidir(conLaPrimera, "APROBADA")).isEqualTo("AP-CU112-06");
@@ -128,7 +128,7 @@ class CU112VersionLeidaTest extends BaseDeSocios {
     @Test
     @DisplayName("rechaza mostrar en la cola una pieza pendiente que ya tiene revision: nadie la puede decidir")
     void yaRevisadaNoVaEnLaCola() {
-        decidir(CU147ProductoCorregidoTest.version(pieza), "APROBADA");
+        decidir(CU147ProductoCorregidoTest.huella(pieza), "APROBADA");
         fixtura.execute("UPDATE publicidad.pieza_creativa SET estado_moderacion = 'PENDIENTE' WHERE id = ?", pieza);
         var cola = new ConsultarListadosDePublicidad(datos, new ListadosDePublicidadRepositorio());
 
@@ -141,7 +141,7 @@ class CU112VersionLeidaTest extends BaseDeSocios {
     @DisplayName(
             "concurrencia: titulo e imagen de un producto aprobado a la vez, los dos cambios quedan en una sola pieza")
     void tituloEImagenALaVez() throws Exception {
-        decidir(CU147ProductoCorregidoTest.version(pieza), "APROBADA");
+        decidir(CU147ProductoCorregidoTest.huella(pieza), "APROBADA");
         var largada = new CyclicBarrier(2);
         try (var hilos = Executors.newFixedThreadPool(2)) {
             for (var turno : hilos.invokeAll(List.<Callable<String>>of(
@@ -152,7 +152,7 @@ class CU112VersionLeidaTest extends BaseDeSocios {
                     },
                     () -> {
                         largada.await();
-                        cu147.imagen(socio, producto, PNG, portal(admin), false);
+                        cu147.imagen(socio, producto, FOTO, portal(admin), false);
                         return "imagen";
                     }))) {
                 turno.get();
@@ -186,7 +186,7 @@ class CU112VersionLeidaTest extends BaseDeSocios {
     @DisplayName("concurrencia: se edita y se aprueba a la vez, y nunca queda aprobado algo que no se leyo")
     void editarYAprobarALaVez(RepetitionInfo vuelta) throws Exception {
         String leido = uno("SELECT titulo FROM publicidad.pieza_creativa WHERE id = ?", pieza);
-        String version = CU147ProductoCorregidoTest.version(pieza);
+        String version = CU147ProductoCorregidoTest.huella(pieza);
         var largada = new CyclicBarrier(2);
         String decision;
         try (var hilos = Executors.newFixedThreadPool(2)) {
@@ -199,7 +199,7 @@ class CU112VersionLeidaTest extends BaseDeSocios {
                         largada.await();
                         // En la mitad de las vueltas la edicion sale un poco despues: asi se prueban los dos ordenes.
                         for (int i = 0; vuelta.getCurrentRepetition() % 2 == 0 && i < 15; i++) {
-                            CU147ProductoCorregidoTest.version(pieza);
+                            CU147ProductoCorregidoTest.huella(pieza);
                         }
                         titulo("Editado a la vez");
                         return "editado";

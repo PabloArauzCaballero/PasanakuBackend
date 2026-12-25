@@ -1,0 +1,50 @@
+{
+  "consumidor": "garantia",
+  "productor": "cumplimiento",
+  "version": 1,
+  "estado": "VIGENTE desde 2026-12-25. Version 1 (aditiva: ruta nueva). Consumidor: EfectoDeReclamosPorHttp (garantia). Productor: consultarSiUnReclamoFrenaLaDeuda en cumplimiento.yaml. Pruebas: EfectoDeReclamosPorHttpTest (garantia), FrenoDeReclamoPactoWebTest (cumplimiento, con los permisos que la semilla le da a SERVICIO_GARANTIA); la lectura contra PostgreSQL real esta en CU52FrenoDeReclamoTest.",
+  "descripcion": "Antes de restringir a un deudor (CU-27) garantia pregunta a cumplimiento si algun reclamo de esa persona lo impide (regla 91.4). La respuesta es solo si o no: no dice cuantos reclamos hay, cuales ni por que. Todo lo que no sea un 200 con `frena: false` de ESA persona frena: si cumplimiento no contesta, no se restringe (AP-CU27-07).",
+  "identidades": {
+    "SERVICIO_GARANTIA": "Authorization: Bearer <credencial de servicio de garantia, firmada por identidad>, con el permiso RECLAMO_FRENO_LEER; cualquier otra identidad recibe 403"
+  },
+  "interacciones": [
+    {
+      "id": "sin-reclamo-que-frene",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/reclamos/usuarios/b2700000-0000-4000-8000-000000000001/frena-deuda",
+        "identidad": "SERVICIO_GARANTIA",
+        "cabeceras": ["Authorization", "X-Request-Id"]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": { "usuarioId": "b2700000-0000-4000-8000-000000000001", "frena": false }
+      }
+    },
+    {
+      "id": "con-reclamo-que-frena",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/reclamos/usuarios/b2700000-0000-4000-8000-000000000002/frena-deuda",
+        "identidad": "SERVICIO_GARANTIA",
+        "cabeceras": ["Authorization", "X-Request-Id"]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": { "usuarioId": "b2700000-0000-4000-8000-000000000002", "frena": true }
+      }
+    },
+    {
+      "id": "otra-identidad",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/reclamos/usuarios/b2700000-0000-4000-8000-000000000001/frena-deuda",
+        "identidad": "SERVICIO_ORGANIZADOR",
+        "cabeceras": ["Authorization", "X-Request-Id"]
+      },
+      "respuesta": {
+        "estado": 403
+      }
+    }
+  ]
+}

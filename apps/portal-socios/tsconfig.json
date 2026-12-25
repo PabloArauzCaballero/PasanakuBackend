@@ -12,6 +12,9 @@
     "target": "ES2022",
     "module": "preserve",
     "paths": {
+      "@aportaya/chat-socios/*": [
+        "./../../packages/chat-socios/src/*"
+      ],
       "@aportaya/ui/*": [
         "./../../packages/ui/src/*"
       ],

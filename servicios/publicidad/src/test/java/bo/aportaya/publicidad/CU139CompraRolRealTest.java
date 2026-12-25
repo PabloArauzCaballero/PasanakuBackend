@@ -6,12 +6,12 @@ import static org.assertj.core.api.Assertions.tuple;
 
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
-import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras;
-import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio;
 import bo.aportaya.publicidad.infraestructura.MisComprasRepositorio;
+import bo.aportaya.publicidad.infraestructura.SucursalesRepositorio;
+import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.infraestructura.ProductosDelSocioRepositorio;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -41,9 +41,9 @@ class CU139CompraRolRealTest extends BaseDeCompras {
         var gestor = new DataSourceTransactionManager(fuente);
         datosDelServicio = new Datos(DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES));
         enElServicio = new TransactionTemplate(gestor);
-        cu139 = new CU139ComprarAAliado(
-                datosDelServicio, new CompraAAliadoRepositorio(), nucleo, gestor, Reloj.delSistema(), 7);
-        misCompras = new ConsultarMisCompras(datosDelServicio, new MisComprasRepositorio(), gestor);
+        // `cu139` ya entra con el rol real: lo arma BaseDeCompras sobre ComoElServicio.conRol.
+        misCompras = new ConsultarMisCompras(
+                datosDelServicio, new MisComprasRepositorio(), new SucursalesRepositorio(), gestor);
     }
 
     @Test
@@ -66,8 +66,9 @@ class CU139CompraRolRealTest extends BaseDeCompras {
         String titulo = tituloDe(oferta);
         var deAntes = comprar(UUID.randomUUID().toString(), oferta, "120.00");
         sinPieza(deAntes.compraId());
+        // Como el dueño del esquema, que es quien corre aplicar.sql.
         String correccion = correccion();
-        transaccion.executeWithoutResult(t -> dsl.execute(correccion));
+        dslFixtura.transaction(t -> t.dsl().execute(correccion));
         var deAhora = comprar(UUID.randomUUID().toString(), oferta, "120.00");
 
         for (String nuevo : new String[] {"Segundo titulo", "Tercer titulo"}) {
@@ -89,7 +90,7 @@ class CU139CompraRolRealTest extends BaseDeCompras {
                 .containsExactlyInAnyOrder(
                         tuple(deAntes.compraId(), titulo, "https://cdn.aportaya.bo/pieza.png"),
                         tuple(deAhora.compraId(), titulo, "https://cdn.aportaya.bo/pieza.png"),
-                        tuple(corregida.compraId(), "Tercer titulo", "socios/otra-imagen"));
+                        tuple(corregida.compraId(), "Tercer titulo", "https://cdn.aportaya.bo/otra.png"));
     }
 
     @Test
@@ -111,7 +112,7 @@ class CU139CompraRolRealTest extends BaseDeCompras {
         return enElServicio.execute(t -> datosDelServicio.conContexto(contextoDe(representante), d -> {
             d.execute("SET LOCAL lock_timeout = '2s'");
             return new ProductosDelSocioRepositorio()
-                    .editarContenido(d, socio, oferta, titulo, null, "socios/otra-imagen");
+                    .editarContenido(d, socio, oferta, titulo, null, "https://cdn.aportaya.bo/otra.png");
         }));
     }
 
@@ -144,8 +145,7 @@ class CU139CompraRolRealTest extends BaseDeCompras {
     @DisplayName("rls: el aliado confirma y la compra se paga; quien compro cancela la suya")
     void confirmarYCancelar() {
         var entregada = comprar(UUID.randomUUID().toString(), oferta, "120.00");
-        assertThat(cu139.confirmarEntrega(
-                                entregada.compraId(), UUID.randomUUID().toString(), contextoDe(representante))
+        assertThat(confirmar(entregada, UUID.randomUUID().toString(), representante)
                         .estado())
                 .isEqualTo("PAGADA");
 
@@ -166,9 +166,9 @@ class CU139CompraRolRealTest extends BaseDeCompras {
 
         assertThat(misCompras.listar(null, null, contextoDe(extrana)).items()).isEmpty();
         for (UUID ajeno : new UUID[] {extrana, deOtroNegocio, revocado, comprador}) {
-            assertThatThrownBy(() -> cu139.confirmarEntrega(
-                            compra.compraId(), UUID.randomUUID().toString(), contextoDe(ajeno)))
-                    .isInstanceOf(CU139ComprarAAliado.CompraNoEncontrada.class);
+            assertThatThrownBy(() -> confirmar(compra, UUID.randomUUID().toString(), ajeno))
+                    .isInstanceOfSatisfying(
+                            ErrorDeSocio.class, e -> assertThat(e.estado()).isEqualTo(404));
         }
         for (UUID ajeno : new UUID[] {extrana, representante}) {
             assertThatThrownBy(() ->
@@ -217,8 +217,8 @@ class CU139CompraRolRealTest extends BaseDeCompras {
         UUID usuario = fixtura.usuario();
         dslFixtura.execute(
                 """
-                INSERT INTO publicidad.representante_socio_comercial (socio_comercial_id, usuario_id, estado, registrado_por)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO publicidad.representante_socio_comercial (socio_comercial_id, usuario_id, estado, rol, registrado_por)
+                VALUES (?, ?, ?, 'ADMIN', ?)
                 """,
                 socioId,
                 usuario,

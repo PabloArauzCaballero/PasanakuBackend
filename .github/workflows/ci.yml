@@ -223,6 +223,10 @@ jobs:
           python3 -I scripts/test_catalogo_de_servicios.py
           python3 -I scripts/catalogo_de_servicios.py --verificar
 
+      # Un oyente de Kafka sin su cola de fallos se detiene entero al primer mensaje que no puede procesar.
+      - name: 6l · test_listar_topicos.py — cada oyente de Kafka con su cola de fallos
+        run: python3 -I scripts/test_listar_topicos.py
+
       # ADR-060: la config de Kong (despliegue/kong/*.yml) y la colección de humo (postman/kong/) se generan de
       # scripts/modelo.py. Un prefijo nuevo sin regenerar dejaría a Kong sin su route; `kong config parse` valida
       # el resultado con el mismo Kong que se despliega (DB-less, sin base ni red).
@@ -398,9 +402,13 @@ jobs:
           path: clientes/
           if-no-files-found: error
 
-  # ---------------------------------------------------------------- frontend --
-  frontend:
-    name: Frontend — Flutter y Angular (ADR-044)
+  # ------------------------------------------------------------ clientes-dart --
+  # build_runner sobre los clientes Dart tarda 9 minutos y lo repetian cuatro trabajos (frontend, goldens y los dos de macOS).
+  # Ahora corre una vez por corrida y los demas bajan el artifact `clientes-dart-<sha>`, que solo puede ser de esta corrida.
+  # Si el contenido de los clientes, el guion y Flutter no cambiaron, ni eso: sale de la cache. La clave es ese contenido,
+  # asi que un contrato distinto nunca reutiliza lo viejo. `clientes_dart_completos.py` da rojo si falta un generado.
+  clientes-dart:
+    name: Clientes Dart (build_runner)
     runs-on: ubuntu-latest
     needs: [detectar-cambios, contratos]
     if: ${{ !cancelled() && needs.detectar-cambios.outputs.frontend == 'true' && needs.contratos.result == 'success' }}
@@ -409,6 +417,46 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: clientes-openapi-${{ github.sha }}
+          path: clientes/
+      - name: d1 · los *.g.dart de un contenido identico
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: clientes/dart/**/*.g.dart
+          key: clientes-dart-g-flutter-3.44.8-${{ hashFiles('clientes/dart/**/*.dart', 'clientes/dart/**/*.yaml', 'apps/movil/scripts/generar-clientes.sh') }}
+      - uses: subosito/flutter-action@v2
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          flutter-version: 3.44.8
+          channel: stable
+          cache: true
+      - name: d2 · build_runner sobre cada cliente
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: bash apps/movil/scripts/generar-clientes.sh
+      - name: d3 · no falta ningun archivo generado
+        run: |
+          python3 -I scripts/ci/clientes_dart_completos.py --self-test
+          python3 -I scripts/ci/clientes_dart_completos.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clientes-dart-${{ github.sha }}
+          path: clientes/
+          if-no-files-found: error
+          overwrite: true
+
+  # ---------------------------------------------------------------- frontend --
+  # Tres trabajos: las piezas (lint, pruebas, builds y catalogo), los E2E del backoffice en tres partes, y `frontend`, que es el
+  # control obligatorio de la rama y solo da verde si todo lo anterior paso y las partes suman la suite entera.
+  frontend-piezas:
+    name: Frontend — lint, pruebas, builds y catálogo
+    runs-on: ubuntu-latest
+    needs: [detectar-cambios, clientes-dart]
+    if: ${{ !cancelled() && needs.detectar-cambios.outputs.frontend == 'true' && needs.clientes-dart.result == 'success' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: clientes-dart-${{ github.sha }}
           path: clientes/
       - uses: actions/setup-node@v4
         with:
@@ -419,13 +467,6 @@ jobs:
           channel: stable
           cache: true
 
-      - name: f0a · compartir clientes Dart con los trabajos de macOS
-        uses: actions/upload-artifact@v4
-        with:
-          name: clientes-dart-${{ github.sha }}
-          path: clientes/
-          if-no-files-found: error
-
       - name: f0b · el plan coincide con la maqueta
         run: python3 scripts/verificar_maqueta.py
 
@@ -434,23 +475,28 @@ jobs:
           corepack enable
           yarn install --immutable
 
-      - name: f0d · tokens, simulado y clientes Dart (build_runner)
+      - name: f0d · tokens, simulado y dependencias de la app (los clientes Dart ya vienen generados)
         run: |
+          python3 -I scripts/ci/clientes_dart_completos.py
           yarn workspace @aportaya/tokens build
           yarn workspace @aportaya/simulado build
           yarn workspace @aportaya/diseno-flutter build
-          yarn workspace @aportaya/movil build
+          (cd apps/movil && flutter pub get)
 
       - name: f1 · lint y tipos — angular-eslint, flutter analyze y el barrido de reglas propias
         run: |
           yarn lint
           yarn typecheck
 
-      - name: f2 · test:front — vitest (unidad, componente, contrato) + flutter test (unidad, widget, contrato)
-        run: yarn test:front
+      # La app va aparte: `app · pruebas` y `app · accesibilidad`, mas abajo, corren sus mismos guiones. Corrian dos veces en este
+      # trabajo (2065 pruebas, 5 minutos y medio). `scripts/ci/paquetes_de_f2.sh` da rojo si otro paquete queda afuera.
+      - name: f2 · test:front — todos los paquetes menos la app, que corre en su propio paso
+        run: |
+          bash scripts/ci/paquetes_de_f2.sh
+          yarn test:front --filter='!@aportaya/movil'
 
-      - name: f3 · test:a11y — vitest-axe + meetsGuideline
-        run: yarn test:a11y
+      - name: f3 · test:a11y — todos los paquetes menos la app, que corre en su propio paso
+        run: yarn test:a11y --filter='!@aportaya/movil'
 
       # H5.S2.M1 -- la app Flutter tenía sus cuatro verificaciones ESCONDIDAS dentro
       # de f1/f2/f3 de arriba (que corren `turbo run` sobre TODOS los workspaces a la
@@ -496,41 +542,6 @@ jobs:
           path: .playwright/web/**
           include-hidden-files: true
 
-      # H5.S1.M3 (madre H8.S1.M3) -- el kill-test #2 de este carril: antes de esto,
-      # el job `frontend` no corria NINGUN E2E del backoffice, y su
-      # `playwright.config.ts` decia que el servidor "se levanta a mano" -- algo que
-      # el CI, que no tiene manos, nunca podia hacer. `test:e2e` ahora levanta el
-      # mock (`@aportaya/simulado`) y `ng serve` el mismo desde `webServer` de
-      # Playwright (regla 70: un solo worker, ya fijado en el config), asi que este
-      # paso no necesita levantar nada por su cuenta.
-      - name: f6 · e2e del backoffice — el mock y el servidor los levanta Playwright, un worker
-        run: |
-          yarn workspace @aportaya/backoffice playwright install --with-deps chromium
-          yarn workspace @aportaya/backoffice test:e2e
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: backoffice-e2e-reporte
-          path: .playwright/backoffice/**
-      # H1.S2.M1 (trabajo 2026-12-02-kong-capturas-microservicios): las capturas no se versionan.
-      # Los E2E del backoffice las escriben en docs/evidencia/, docs/trabajo/**/evidencia/ y
-      # .playwright/backoffice/visual/ (oculta: de ahí include-hidden-files) y el REPORTE enlaza este
-      # artifact. Se excluye la carpeta cuyas PNG son referencias golden versionadas (pedido P-A1).
-      # actions/upload-artifact v7.0.2 verificado en su repo oficial (action.yml: node24; inputs name,
-      # path con exclusiones '!', include-hidden-files, if-no-files-found) el 2026-12-03.
-      - name: f6b · capturas del backoffice como artifact (no van al repo)
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: backoffice-capturas-${{ github.sha }}
-          path: |
-            docs/evidencia/**/*.png
-            docs/trabajo/**/evidencia/**/*.png
-            .playwright/backoffice/visual/**/*.png
-            !docs/trabajo/2026-10-11-alta-atlas-sesion-premium/**
-          include-hidden-files: true
-          if-no-files-found: warn
-
       # H4.S1.M3 -- el humo (`postman/humo/`, contra un backend real en
       # `localhost:8080`) todavia no tiene, en NINGUN job de este workflow, un
       # backend real vivo y expuesto: `frontend` no levanta Postgres ni `bootRun`
@@ -553,6 +564,95 @@ jobs:
             exit 0
           fi
           node scripts/humo.mjs
+
+  # ------------------------------------------------------------ frontend-e2e --
+  # Los E2E del backoffice, en tres corredores. Cada uno levanta su mock y su `ng serve` (los levanta Playwright) y usa un solo
+  # worker, como antes. `scripts/ci/correr_e2e_backoffice.sh` dice que corre cada parte y por que no alcanza con `--shard=n/3`.
+  frontend-e2e:
+    name: Frontend — E2E del backoffice (parte ${{ matrix.parte }} de 3)
+    runs-on: ubuntu-latest
+    needs: [detectar-cambios, contratos]
+    if: ${{ !cancelled() && needs.detectar-cambios.outputs.frontend == 'true' && needs.contratos.result == 'success' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: clientes-openapi-${{ github.sha }}
+          path: clientes/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: e0 · yarn install, tokens y simulado
+        run: |
+          corepack enable
+          yarn install --immutable
+          yarn workspace @aportaya/tokens build
+          yarn workspace @aportaya/simulado build
+          yarn workspace @aportaya/backoffice playwright install --with-deps chromium
+      - name: f6 · e2e del backoffice — el mock y el servidor los levanta Playwright, un worker
+        run: bash scripts/ci/correr_e2e_backoffice.sh ${{ matrix.parte }} resultado-e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-backoffice-${{ github.sha }}-parte-${{ matrix.parte }}
+          path: resultado-e2e/
+          if-no-files-found: error
+          overwrite: true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: backoffice-e2e-reporte-parte-${{ matrix.parte }}
+          path: .playwright/backoffice/**
+          include-hidden-files: true
+          overwrite: true
+      # H1.S2.M1 (trabajo 2026-12-02-kong-capturas-microservicios): las capturas no se versionan.
+      # Los E2E del backoffice las escriben en docs/evidencia/, docs/trabajo/**/evidencia/ y
+      # .playwright/backoffice/visual/ (oculta: de ahí include-hidden-files) y el REPORTE enlaza estos
+      # artifacts, uno por parte. Se excluye la carpeta cuyas PNG son referencias golden versionadas (pedido P-A1).
+      # actions/upload-artifact v7.0.2 verificado en su repo oficial (action.yml: node24; inputs name,
+      # path con exclusiones '!', include-hidden-files, if-no-files-found) el 2026-12-03.
+      - name: f6b · capturas del backoffice como artifact (no van al repo)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: backoffice-capturas-${{ github.sha }}-parte-${{ matrix.parte }}
+          path: |
+            docs/evidencia/**/*.png
+            docs/trabajo/**/evidencia/**/*.png
+            .playwright/backoffice/visual/**/*.png
+            !docs/trabajo/2026-10-11-alta-atlas-sesion-premium/**
+          include-hidden-files: true
+          if-no-files-found: warn
+          overwrite: true
+
+  # El control OBLIGATORIO de la rama: su nombre no se cambia. `always()`: con una pieza roja, cancelada o salteada tiene que
+  # correr y dar rojo; un control salteado GitHub lo cuenta como verde.
+  frontend:
+    name: Frontend — Flutter y Angular (ADR-044)
+    runs-on: ubuntu-latest
+    needs: [detectar-cambios, frontend-piezas, frontend-e2e]
+    if: ${{ always() && needs.detectar-cambios.outputs.frontend == 'true' }}
+    steps:
+      - name: fin · todas las piezas pasaron
+        env:
+          PIEZAS: ${{ needs.frontend-piezas.result }}
+          E2E: ${{ needs.frontend-e2e.result }}
+        run: |
+          echo "piezas: $PIEZAS · E2E: $E2E"
+          [ "$PIEZAS" = success ] && [ "$E2E" = success ]
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: e2e-backoffice-${{ github.sha }}-parte-*
+          path: resultado-e2e/
+      - name: fin · las tres partes de los E2E suman la suite entera
+        run: |
+          python3 scripts/ci/sumar_e2e.py --self-test
+          python3 scripts/ci/sumar_e2e.py resultado-e2e
 
   # -------------------------------------------------------------- app-goldens --
   # H5.S2.M2 (madre H8.S2.M2), decision D-A4. Las goldens de Flutter comparan
@@ -582,7 +682,7 @@ jobs:
           if [ -z "$BASE_SHA" ]; then
             echo "correr=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          if git diff --name-only "$BASE_SHA" "$GITHUB_SHA" | grep -qE '^(apps/portal-socios/|packages/(ui|tokens|simulado|dominio-cliente)/|servicios/(publicidad|nucleo-financiero|identidad)/src/main/resources/openapi/|yarn\.lock|\.github/workflows/ci\.yml)'; then
+          if git diff --name-only "$BASE_SHA" "$GITHUB_SHA" | grep -qE '^(apps/portal-socios/|packages/(ui|tokens|simulado|dominio-cliente|chat-socios)/|servicios/(publicidad|nucleo-financiero|identidad)/src/main/resources/openapi/|yarn\.lock|\.github/workflows/ci\.yml)'; then
             echo "correr=true" >> "$GITHUB_OUTPUT"
           else
             echo "correr=false" >> "$GITHUB_OUTPUT"; echo "Nada que alimente al portal cambió."
@@ -644,8 +744,8 @@ jobs:
   app-goldens:
     name: App — goldens (Linux)
     runs-on: ubuntu-latest
-    needs: [detectar-cambios, frontend]
-    if: ${{ !cancelled() && needs.detectar-cambios.outputs.mobile == 'true' && needs.frontend.result == 'success' }}
+    needs: [detectar-cambios, clientes-dart]
+    if: ${{ !cancelled() && needs.detectar-cambios.outputs.mobile == 'true' && needs.clientes-dart.result == 'success' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -667,7 +767,8 @@ jobs:
           yarn install --immutable
           yarn workspace @aportaya/tokens build
           yarn workspace @aportaya/diseno-flutter build
-          yarn workspace @aportaya/movil build
+          python3 -I scripts/ci/clientes_dart_completos.py
+          (cd apps/movil && flutter pub get)
 
       - name: goldens · diseno_flutter
         run: yarn workspace @aportaya/diseno-flutter test:goldens
@@ -699,8 +800,8 @@ jobs:
     # GitHub quedaban en fila y se cancelaban sin arrancar. Verificado en esa Mac con Xcode 26.6 y el
     # runtime iOS 26.5: patrol arranque_y_registro_test 1/1 en 30 s.
     runs-on: [self-hosted, ios-sim-mac]
-    needs: [detectar-cambios, frontend]
-    if: ${{ !cancelled() && needs.detectar-cambios.outputs.mobile == 'true' && needs.frontend.result == 'success' }}
+    needs: [detectar-cambios, frontend-piezas]
+    if: ${{ !cancelled() && needs.detectar-cambios.outputs.mobile == 'true' && needs.frontend-piezas.result == 'success' }}
     env:
       DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
     steps:
@@ -728,7 +829,8 @@ jobs:
           yarn install --immutable
           yarn workspace @aportaya/tokens build
           yarn workspace @aportaya/diseno-flutter build
-          yarn workspace @aportaya/movil build
+          python3 -I scripts/ci/clientes_dart_completos.py
+          (cd apps/movil && flutter pub get)
 
       - name: integracion · elegir y arrancar un simulador de iPhone
         run: |
@@ -802,8 +904,8 @@ jobs:
   release-ios:
     name: Release iOS (macOS)
     runs-on: macos-15
-    needs: [detectar-cambios, frontend]
-    if: ${{ !cancelled() && needs.detectar-cambios.outputs.mobile == 'true' && needs.frontend.result == 'success' }}
+    needs: [detectar-cambios, frontend-piezas]
+    if: ${{ !cancelled() && needs.detectar-cambios.outputs.mobile == 'true' && needs.frontend-piezas.result == 'success' }}
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
@@ -831,7 +933,8 @@ jobs:
           yarn install --immutable
           yarn workspace @aportaya/tokens build
           yarn workspace @aportaya/diseno-flutter build
-          yarn workspace @aportaya/movil build
+          python3 -I scripts/ci/clientes_dart_completos.py
+          (cd apps/movil && flutter pub get)
 
       # El gate corre ANTES que cualquier paso de compilacion (H3.S1.M1): si el
       # almacen seguro o la proteccion de pantalla no estan soportados en esta
@@ -1015,8 +1118,10 @@ jobs:
   pruebas:
     name: Los cinco corredores
     runs-on: ubuntu-latest
-    needs: [detectar-cambios, codigo]
-    if: ${{ !cancelled() && needs.detectar-cambios.outputs.backend == 'true' && needs.codigo.result == 'success' }}
+    # No espera a `codigo`: no usa nada de el (compila y genera jOOQ por su cuenta) y es el trabajo mas largo del CI, asi que
+    # esperarlo le sumaba 10 minutos a cada vuelta. `codigo` sigue siendo obligatorio por si mismo.
+    needs: [detectar-cambios]
+    if: ${{ needs.detectar-cambios.outputs.backend == 'true' }}
     # jOOQ se genera introspeccionando la base VIVA: sin PostgreSQL, `bootJar` y `test`
     # fallan SIEMPRE con «Connection refused», y el rojo no dice nada del codigo.
     services:

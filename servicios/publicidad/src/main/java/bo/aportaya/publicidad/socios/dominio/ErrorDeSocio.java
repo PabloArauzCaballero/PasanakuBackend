@@ -33,6 +33,14 @@ public class ErrorDeSocio extends RuntimeException {
         return new ErrorDeSocio(404, "AP-VAL-05", "No encontramos lo que buscas.");
     }
 
+    /** 403 a quien si esta vinculado, pero de antes de que hubiera roles: no puede nada hasta que le asignen uno. */
+    public static ErrorDeSocio sinRolAsignado() {
+        return new ErrorDeSocio(
+                403,
+                "AP-CU145-16",
+                "Tu acceso a este negocio necesita que te asignen un rol. Pediselo a quien lo administra.");
+    }
+
     public static ErrorDeSocio rolInsuficiente(String codigo) {
         return new ErrorDeSocio(403, codigo, "Tu rol en este socio no permite esta accion.");
     }
@@ -44,6 +52,12 @@ public class ErrorDeSocio extends RuntimeException {
 
     public static ErrorDeSocio conflicto(String codigo, String mensaje) {
         return new ErrorDeSocio(409, codigo, mensaje);
+    }
+
+    /** 409: otra persona cambio lo mismo desde que se leyo (RFC 9110 13.1.1). Nada se piso. */
+    public static ErrorDeSocio versionVieja(String codigo) {
+        return new ErrorDeSocio(
+                409, codigo, "Otra persona cambio esto mientras lo editabas. Volve a cargarlo para ver los cambios.");
     }
 
     public static ErrorDeSocio noDisponible(String codigo, String mensaje) {

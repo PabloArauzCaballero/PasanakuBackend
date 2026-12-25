@@ -12,6 +12,8 @@ import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio;
 import bo.aportaya.publicidad.infraestructura.MisComprasRepositorio;
 import bo.aportaya.publicidad.infraestructura.ResenaDeCompraRepositorio;
 import bo.aportaya.publicidad.infraestructura.SugerenciaAlSocioRepositorio;
+import bo.aportaya.publicidad.socios.aplicacion.RolesDelSocio;
+import bo.aportaya.publicidad.socios.infraestructura.VinculosDelSocioRepositorio;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.UUID;
@@ -41,9 +43,26 @@ abstract class FixturaDeResenas extends BaseDeCompras {
         var resenas = new ResenaDeCompraRepositorio();
         var sugerencias = new SugerenciaAlSocioRepositorio();
         var compras = new CompraAAliadoRepositorio();
-        cu141 = new CU141CalificarCompra(datos, resenas, sugerencias, compras, transacciones, Reloj.delSistema());
-        cu142 = new CU142SugerirAlSocio(datos, sugerencias, resenas, compras, transacciones, Reloj.delSistema());
-        misCompras = new ConsultarMisCompras(datos, new MisComprasRepositorio(), transacciones);
+        cu141 = new CU141CalificarCompra(
+                datos,
+                resenas,
+                sugerencias,
+                compras,
+                new RolesDelSocio(new VinculosDelSocioRepositorio()),
+                transacciones,
+                Reloj.delSistema());
+        cu142 = new CU142SugerirAlSocio(
+                datos,
+                sugerencias,
+                resenas,
+                new RolesDelSocio(new VinculosDelSocioRepositorio()),
+                transacciones,
+                Reloj.delSistema());
+        misCompras = new ConsultarMisCompras(
+                datos,
+                new MisComprasRepositorio(),
+                new bo.aportaya.publicidad.infraestructura.SucursalesRepositorio(),
+                transacciones);
     }
 
     /** Una compra de {@code comprador} a {@link #socio} en {@code estado}, cada una un segundo despues de la anterior. */
@@ -87,7 +106,7 @@ abstract class FixturaDeResenas extends BaseDeCompras {
     void representar(UUID socioId, UUID usuario, String estado) {
         dslFixtura.execute(
                 """
-                INSERT INTO publicidad.representante_socio_comercial (id, socio_comercial_id, usuario_id, estado, registrado_por, creado_en) VALUES (gen_random_uuid(), ?, ?, ?, ?, now())
+                INSERT INTO publicidad.representante_socio_comercial (id, socio_comercial_id, usuario_id, estado, rol, registrado_por, creado_en) VALUES (gen_random_uuid(), ?, ?, ?, 'ADMIN', ?, now())
                 """,
                 socioId,
                 usuario,
@@ -161,6 +180,8 @@ abstract class FixturaDeResenas extends BaseDeCompras {
     RuntimeException capturar(String sql, Object... parametros) {
         try {
             transaccion.execute(estado -> {
+                // Sin caso de uso no hay sesion: como sistema, para que rechace la regla y no la politica de fila.
+                dsl.execute("SELECT set_config('app.rol', 'sistema', true)");
                 dsl.execute(sql, parametros);
                 estado.setRollbackOnly();
                 return null;

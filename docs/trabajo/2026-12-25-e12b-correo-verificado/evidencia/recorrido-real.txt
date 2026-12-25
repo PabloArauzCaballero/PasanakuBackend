@@ -1,0 +1,21 @@
+Entorno: jar de identidad y de notificaciones con su rol real, PostgreSQL 16 recien sembrado, Kafka 3.8 sin creacion
+automatica de temas, backoffice en Chromium y Gmail FALSO local. No salio ningun correo real.
+
+1. Sin llave (asi esta hoy)
+   WARN CONTACTO_LLAVES vacia: los correos confirmados no se registran y los avisos por correo NO salen
+   canales: 0 · eventos: 0 · «El CORREO del destinatario no esta verificado.»: 3
+2. Se carga la llave y se reinicia. ap@correo.example habia confirmado ANTES
+   CORREO|ap@correo.example|t|ACTIVO · eventos con un correo en claro: 0 de 1
+3. Recuperacion con dos personas, completa (CU-196)
+   aviso -> vi@correo.example · Cambio de acceso en el backoffice de AportaYa
+   envios: 4 · ENVIADO: 4
+
+Error del doble, corregido: el Gmail falso devolvia siempre el mismo id de mensaje y la base rechazaba el segundo, asi que
+notificaciones reenviaba. Con ids distintos, como los de Gmail, cada envio salio una vez.
+
+Segunda corrida, con la version de llave y el dato asociado:
+   sin llave                      avisos suprimidos: 3
+   se carga la llave 1            ap@correo.example|ACTIVO · avisos viejos enviados: 0
+   se suma la 2 y pasa a vigente  eventos con version 1 y con version 2, los dos leidos
+                                  vi@correo.example|ACTIVO · pedido de recuperacion → aviso recibido, envios: 1, ENVIADO: 1
+   colas de fallos faltantes: ninguna, con los temas que da listar_topicos.py y la creacion automatica apagada

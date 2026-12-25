@@ -124,6 +124,21 @@ final class EmisorDeEvidenciaDeOperador implements AutoCloseable {
         return firmar(base(operador, UUID.randomUUID(), "ADMIN", AUD, true, 300), clave);
     }
 
+    /** CUENTA_DESTINO · la persona confirma donde cobra. Cada parametro que no cuadra es un caso invalido. */
+    String deCuenta(UUID persona, String proposito, String audiencia, String huella, boolean mfa, long segundosDeVida) {
+        return firmar(
+                base(persona, UUID.randomUUID(), proposito, audiencia, mfa, segundosDeVida)
+                        .claim("ligadura", huella),
+                clave);
+    }
+
+    String deCuentaConFirmaAjena(UUID persona, String huella) {
+        return firmar(
+                base(persona, UUID.randomUUID(), "CUENTA_DESTINO", AUD, true, 300)
+                        .claim("ligadura", huella),
+                claveAjena);
+    }
+
     private static JWTClaimsSet.Builder atada(JWTClaimsSet.Builder b, Firma f) {
         return b.claim("acto", f.acto())
                 .claim("recurso", f.entrega().toString())

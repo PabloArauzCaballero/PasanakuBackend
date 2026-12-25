@@ -159,9 +159,23 @@ public class EmisorDeInvitaciones implements InvitadorDeOperador {
      * el texto del portal de socios, no con el del backoffice (R0-H4).
      */
     public void enviarDespuesDelCommit(String destino, String urlBase, String token, Duration vigencia) {
-        String enlace = enlace(urlBase, token);
+        String enlace = enlaceDeSocio(urlBase, token);
         DespuesDelCommit.ejecutar(
                 "invitacion de socio", () -> correo.enviarInvitacionDeSocio(destino, enlace, vigencia));
+    }
+
+    /**
+     * E7 (C7) · el portal de socios abre la invitacion en {@code /invitacion}, no en {@code /acceso/invitacion} como el
+     * backoffice: con esa ruta el portal redirigia al ingreso y el token se perdia.
+     */
+    public static String enlaceDeSocio(String urlBase, String token) {
+        String base = urlBase.endsWith("/") ? urlBase.substring(0, urlBase.length() - 1) : urlBase;
+        return base + "/invitacion#token=" + token;
+    }
+
+    /** E7 (C8) · a quien ya entra con su clave y su segundo factor: un aviso sin credencial, despues del commit. */
+    public void avisarAccesoDeSocio(String destino, String urlBase) {
+        DespuesDelCommit.ejecutar("aviso de acceso de socio", () -> correo.enviarAvisoDeSocio(destino, urlBase));
     }
 
     @Override

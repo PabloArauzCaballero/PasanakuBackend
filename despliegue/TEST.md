@@ -833,12 +833,25 @@ Plan y evidencia: `docs/trabajo/2026-12-12-l4-config-despliegue/`.
 | Variable | La lee | ¿Secreta? | Valor en TEST | Sin ella / mal cargada |
 | --- | --- | --- | --- | --- |
 | `URL_BACKOFFICE` | `identidad` (`EmisorDeInvitaciones`) | no | la URL pública del backoffice de TEST, `https://…` (la misma que publica Traefik para el front `backoffice`) | **identidad no arranca** (sin `:-`, Coolify la pide): vacía, que no sea http(s) o en `localhost` → «aportaya.acceso.url-backoffice (URL_BACKOFFICE) …». Como identidad va en la primera ola, ningún otro servicio valida tokens. Antes, el enlace de invitación del operador salía con `http://localhost:4200` |
+| `PUBLICIDAD_ENTREGA_PEPPER` | `publicidad` (CU-167) | **sí** | 32 caracteres o más, al azar: `openssl rand -hex 32` | con `PERFIL_SPRING=production` **publicidad no arranca** y el error nombra la variable; en TEST (`local`) arranca, pero pedir o confirmar un código de entrega responde 503 `AP-CU167-05`: nadie puede entregar y las compras vuelven al cliente a los 7 días. Cambiarla solo anula los códigos vigentes (10 minutos) |
+| `SOCIOS_KYB_NIVEL_KYC_MINIMO` | `publicidad` (CU-143) | no | `BASICO`: el nivel que kyc otorga al aprobar documento, fotos y revisión | con `INTERMEDIO`, el valor por defecto, nadie puede ser representante legal y **ningún negocio nuevo se aprueba**: ningún proceso otorga ese nivel. publicidad arranca y lo avisa en su registro. Chequeo tras desplegar: buscar `SOCIOS_KYB_NIVEL_KYC_MINIMO pide` en el registro de publicidad; no tiene que aparecer |
+| `PORTAL_SOCIOS_URL` | `identidad` | no | la URL pública del portal del socio, `https://…` | el enlace de invitación al portal sale vacío |
 | `NOTIFICACIONES_CORREO_PROVEEDOR` | `notificaciones` (`ConfiguracionDeCorreo`) | no | `gmail_api` para que salga correo de verdad; por omisión `simulado` | `simulado`: no sale ningún correo y la fila `CORREO_GMAIL_API` no enruta (los avisos por CORREO no se crean). Un valor distinto de `simulado`/`gmail_api` → **notificaciones no arranca** |
 | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | `identidad` y, desde L4, también `notificaciones` | **sí** (las tres) | las mismas que ya usa identidad (cliente OAuth de Google con alcance `https://www.googleapis.com/auth/gmail.send`) | con `gmail_api` y alguna vacía → **notificaciones no arranca** y el error nombra la variable (nunca el valor). Refresh token revocado → los envíos quedan con `CREDENCIAL_RECHAZADA` y, tras 5 intentos, en cola muerta |
 | `GMAIL_FROM_EMAIL` | `identidad` y `notificaciones` | no | la cuenta de Gmail dueña del refresh token | con `gmail_api`, vacía o que no sea una dirección → **notificaciones no arranca** |
 | `NOTIFICACIONES_DESPACHO_HABILITADO` | `notificaciones` (`DespachoDeLaCola`, CU-83) | no | `true` (es el valor por omisión del compose) | `false`: nadie despacha `cola_envio` y **no sale ningún mensaje** por ningún canal (era el estado de TEST antes de L4) |
 | `PROMETHEUS_URL` | `auditoria` (`ConsultaPrometheus`) | no | `http://prometheus:9090` (por omisión: el Prometheus de este mismo compose) | vacía: los indicadores de operación salen «fuente no disponible» |
+| `<SERVICIO>_SERVICIO_TELEFONO`, `_CLAVE`, `_TOTP_SEMILLA` | `aportes`, `cumplimiento`, `entregas`, `erp`, `garantia`, `grupos`, `inversiones`, `kyc`, `nucleo-financiero`, `publicidad` y `transparencia` | **sí** (`_CLAVE` y `_TOTP_SEMILLA`) | las crea `despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh` | **ese servicio no arranca** y el error nombra la variable que falta. Como arrancan en olas, frena también a los que vienen después: comprobarlas antes de desplegar |
+| `EXIGIR_CUENTA_DE_SERVICIO` | los mismos once | no | no cargarla: por omisión es `true` | `false`: arrancan sin cuenta, como antes, y fallan recién al consultar a otro servicio. Solo para una emergencia en TEST: cada servicio sin cuenta lo advierte al arrancar. Con cualquier perfil que no sea `local` o `test` no tiene efecto |
 | `METRICAS_OTLP_HABILITADAS` | los 17 servicios (`DefaultsDeObservabilidad`) | no | `true` (por omisión desde L4) | `false`: Prometheus queda vacío y los indicadores de outbox dan cero/sin fuente |
+
+**Todo interruptor de sí o no que declara un `application.yml` vale exactamente `true` o `false`** (hoy, todos los del compose). Con un espacio de más, mayúsculas, `1`, `si` o vacío, el servicio **no
+arranca** y nombra la variable (`InterruptoresEstrictos`). Antes, según quién lo leyera, la misma variable quedaba encendida o
+apagada en silencio. Al arrancar, cada servicio deja en su log el valor efectivo: `interruptor <propiedad>=<valor>`.
+
+Antes de construir y de tocar la base, `reconstruir-si-cambio.sh` compara en Coolify las variables de las once cuentas con las
+que pide el compose. Si falta una **no despliega**, deja los nombres en `logs/autodespliegue.log` y lo que corre no se toca; al
+cargarla, la corrida siguiente despliega sola. Un despliegue a mano desde Coolify **no** pasa por este control.
 
 **Qué agrega el compose (L4).** Dos servicios en la red `aportaya-interna`, sin puertos publicados:
 `otel-collector` (contrib 0.115.1, config `despliegue/observabilidad/otel-collector.coolify.yml`: solo métricas, con
@@ -867,3 +880,29 @@ OTLP: `aportaya_outbox_pendientes`, `aportaya_outbox_fallidos`, `aportaya_outbox
    persona puede recibir el correo repetido.
 5. Apagar: `NOTIFICACIONES_CORREO_PROVEEDOR=simulado` y redesplegar. Los envíos por CORREO que ya estaban en cola
    terminan en cola muerta (`SIN_PROVEEDOR_PARA_CANAL`); no salen por el simulador.
+
+## El portal del socio, por primera vez (2026-12-25)
+
+El portal (`apps/portal-socios`) tiene su Dockerfile y su bloque en `scripts/generar_compose.py`, que escribe
+`despliegue/coolify/portal-socios.yml`. **Todavía no se desplegó.** El orden importa (ver «Dos cosas de Coolify que
+cuestan caro»):
+
+1. Cargar `PUBLICIDAD_ENTREGA_PEPPER` y `PORTAL_SOCIOS_URL` en las variables de `aportaya-api`. Poner `SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO`.
+2. Instalar en el host la versión nueva de `despliegue/host/reconstruir-si-cambio.sh`: construye `aportaya/portal-socios:test`.
+   A mano:
+
+   ```bash
+   cd /opt/aportaya/repo && /opt/aportaya/bin/generar-clientes.sh
+   docker build -f apps/portal-socios/docker/Dockerfile.portal-socios \
+     --build-arg CONF_NGINX=apps/portal-socios/docker/nginx.desplegado.conf -t aportaya/portal-socios:test .
+   ```
+3. Crear en Coolify la aplicación `aportaya-portal-socios` con ese compose y su dominio, el mismo de `PORTAL_SOCIOS_URL`.
+4. Comprobar: la página abre, `/api/v1/socios/mios` sin sesión responde 401 y en «Chats con clientes» dice «Mensajes en vivo».
+
+Las fotos de los productos de demostración se copian una vez al almacén, con el `mc` que ya apunta al MinIO de TEST:
+
+```bash
+for n in almacen tecnologia hogar; do
+  mc cp --attr Content-Type=image/png herramientas/iconos-3d/maestros/$n.png <alias>/aportaya-archivos/demo/$n
+done
+```

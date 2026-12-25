@@ -10,3 +10,9 @@ desde dev contra nueva: 0 lineas distintas
 desde test contra nueva: 0 lineas distintas
 humo en base nueva: OK=160 FALLA=0
 El completado de las compras viejas lo ejercita CU139CompraRolRealTest, que corre el mismo archivo sql/15_infra/correccion_126_pieza_de_la_compra.sql.
+
+== repetido sobre dev 09133123a  y test e0e600dbc ==
+dev-sql y test-sql, y encima el nuestro: exit 0; el nuestro dos veces sobre una base nueva: exit 0
+desde dev contra nueva: 0 lineas distintas de 22332
+desde test contra nueva: 0 lineas distintas
+semillas: exit 0; humo: OK=162 FALLA=0

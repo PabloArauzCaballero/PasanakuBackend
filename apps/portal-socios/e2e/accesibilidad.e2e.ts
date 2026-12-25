@@ -13,7 +13,7 @@ const AXE = path.resolve(__dirname, '../../../node_modules/axe-core/axe.min.js')
 const VISTAS: [string, string][] = [
   ['/analitica', 'Analítica y sentimiento'], ['/productos', 'Productos'], ['/importar', 'Importar catálogo'], ['/ventas', 'Ventas'],
   ['/billetera', 'Billetera'], ['/retirar', 'Retirar'], ['/resenas', 'Reseñas'], ['/sugerencias', 'Sugerencias'],
-  ['/perfil', 'Perfil del negocio'], ['/usuarios', 'Usuarios'],
+  ['/perfil', 'Perfil del negocio'], ['/usuarios', 'Usuarios'], ['/sucursales', 'Sucursales'], ['/chats', 'Chats con clientes'],
 ]
 
 async function axe(page: Page): Promise<string[]> {
@@ -37,7 +37,7 @@ async function tabHasta(page: Page, condicion: () => boolean, tope = 80): Promis
 
 test.describe('accesibilidad · backend simulado', () => {
   for (const tema of ['light', 'dark'] as const) {
-    test(`axe en las diez vistas y el acceso (${tema === 'light' ? 'claro' : 'oscuro'}): 0 serias o críticas`, async ({ page }) => {
+    test(`axe en las doce vistas y el acceso (${tema === 'light' ? 'claro' : 'oscuro'}): 0 serias o críticas`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: tema })
       const vigia = await prepararPortal(page)
       const halladas: string[] = []
@@ -45,6 +45,20 @@ test.describe('accesibilidad · backend simulado', () => {
         await page.goto(ruta)
         await esperarVista(page, titulo)
         halladas.push(...(await axe(page)).map((v) => `${ruta}: ${v}`))
+      }
+      // Los estados que no se ven al entrar: la entrega, el cajón de sucursal, las fotos y una conversación abierta.
+      const internos: [string, string, () => Promise<void>][] = [
+        ['/ventas', 'Ventas', async () => page.getByRole('button', { name: /^Confirmar entrega de/ }).click()],
+        ['/sucursales', 'Sucursales', async () => page.getByRole('button', { name: 'Editar Centro' }).click()],
+        ['/productos', 'Productos', async () => page.getByRole('button', { name: /^Fotos de Juego/ }).click()],
+        ['/chats', 'Chats con clientes', async () => page.getByText('Ana R.').first().click()],
+      ]
+      for (const [ruta, titulo, abrir] of internos) {
+        await page.goto(ruta)
+        await esperarVista(page, titulo)
+        await abrir()
+        await esperarAnimaciones(page)
+        halladas.push(...(await axe(page)).map((v) => `${ruta} (abierto): ${v}`))
       }
       await page.unrouteAll({ behavior: 'ignoreErrors' })
       await page.route('**/api/v1/sesion/refrescar', (r) => json(r, { codigo: 'AP-CU04-00', mensaje: 'sin sesión', trazaId: 't' }, 401))

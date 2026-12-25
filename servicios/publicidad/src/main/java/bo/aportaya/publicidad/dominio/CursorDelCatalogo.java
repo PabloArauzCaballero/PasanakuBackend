@@ -78,6 +78,11 @@ public record CursorDelCatalogo(OrdenDelCatalogo orden, String huella, List<Obje
         return new CursorDelCatalogo(OrdenDelCatalogo.MEJOR_CALIFICADOS, huella, List.of(promedio, cantidad, id));
     }
 
+    /** La posicion de la ultima fila de CERCANIA. */
+    public static CursorDelCatalogo porCercania(String huella, int metros, UUID id) {
+        return new CursorDelCatalogo(OrdenDelCatalogo.CERCANIA, huella, List.of(metros, id));
+    }
+
     /** El texto que viaja como {@code proximoCursor}. */
     public String codificar() {
         var partes = new ArrayList<String>();
@@ -126,6 +131,13 @@ public record CursorDelCatalogo(OrdenDelCatalogo orden, String huella, List<Obje
                     }
                     claves.add(cantidad);
                 }
+                case CERCANIA -> {
+                    int metros = Integer.parseInt(partes[3]);
+                    if (metros < 0) {
+                        throw invalido();
+                    }
+                    claves.add(metros);
+                }
             }
             claves.add(UUID.fromString(partes[partes.length - 1]));
             return new CursorDelCatalogo(ordenPedido, huellaPedida, claves);
@@ -148,11 +160,13 @@ public record CursorDelCatalogo(OrdenDelCatalogo orden, String huella, List<Obje
             BigDecimal precio,
             BigDecimal promedio,
             long cantidad,
+            int metros,
             UUID id) {
         return switch (orden) {
             case RECIENTES -> recientes(huella, desde, id);
             case PRECIO_ASC, PRECIO_DESC -> porPrecio(orden, huella, precio, id);
             case MEJOR_CALIFICADOS -> porCalificacion(huella, promedio, cantidad, id);
+            case CERCANIA -> porCercania(huella, metros, id);
         };
     }
 

@@ -92,7 +92,23 @@ class PagoAutomaticoWebTest {
 
         mvc.perform(get(RUTA, PARTICIPANTE).with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.activo").value(false));
+                .andExpect(jsonPath("$.activo").value(false))
+                .andExpect(jsonPath("$.disponible").value(false));
+    }
+
+    @Test
+    @DisplayName("422 AP-CU21-16: no se enciende mientras no cobre, y el mensaje dice que la cuota no se paga sola")
+    void noDisponible() throws Exception {
+        when(preferencia.fijar(eq(PARTICIPANTE), eq(true), any()))
+                .thenThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
+                        bo.aportaya.plataforma.dominio.CodigoError.de(21, 16), "Tu cuota no se cobra sola."));
+
+        mvc.perform(put(RUTA, PARTICIPANTE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"activo\":true}")
+                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR")))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU21-16"));
     }
 
     @Test

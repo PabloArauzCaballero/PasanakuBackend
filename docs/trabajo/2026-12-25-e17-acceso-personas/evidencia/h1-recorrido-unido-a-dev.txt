@@ -1,0 +1,24 @@
+Recuperacion de clave por correo, unida a dev 971a29d0a (2026-12-25)
+
+Recorrido por HTTP con identidad, notificaciones, auditoria, PostgreSQL 16 y Kafka reales. Doble declarado: el correo.
+PASS 0 desde un telefono desconocido: misma respuesta y ningun correo
+PASS 1 pedir responde 202 · {'mensaje': 'Si ese dato tiene una cuenta y ya entraste desde este telefono, te mandamos un codigo al correo confirmado. Revisa tambien la carpeta de no deseados.', 'vigenciaSegundos': 900, 'esperaParaReenviarSegundos': 120}
+PASS 2 confirmar cambia la clave · {'sesionesCerradas': 0, 'retirosDesde': '2026-12-26T10:08:32.030202Z'}
+PASS 3 entra con la clave nueva
+PASS 4 el retiro queda en espera · (422, {'codigo': 'AP-CU09-14', 'mensaje': 'Cambiaste tu clave hace poco. Por seguridad, esto se habilita pasado el plazo.', 'detalle': {'habilitadoDesde': '2026-12-26T10:08:32.030202Z'}, 'trazaId': '0f263461-4eb8-406e-ad82-9e361f3255c0'})
+PASS 4b el autenticador nuevo tambien espera · (422, 'AP-CU09-14')
+PASS 5 errado e inexistente: mismo rechazo · (422, 'AP-CU09-04', 'Ese codigo no es correcto o ya no sirve. Revisalo o pedi uno nuevo.')
+PASS 6 diez confirmaciones iguales a la vez: todas 200, un solo cambio · [200]
+PASS 7 la clave anterior no entra
+PASS 8 la sesion anterior no se renueva · 401
+PASS 9 la nueva si entra
+PASS 10 misma respuesta exista o no la cuenta
+   tiempo medio ms · telefono conocido 809 · desconocido 809 · cuenta inexistente 809
+PASS 11 sin telefono ni correo es 400 · AP-VAL-02
+PASS 12 aviso en la bandeja por Kafka, uno por cambio · 2
+PASS 13 bitacora de auditoria por Kafka, uno por cambio · 2
+   Cambiaste la contraseña el 25/12/2026 06:08 desde la app, con un código enviado a tu correo. Si no fuiste vos, recuperá el acceso ahora.
+PASS 14 ni el correo, ni el telefono, ni el codigo en el log
+
+identidad: test 269, web 238, integracion 524, 0 fallas. notificaciones: test 116, web 63, integracion 211, 0 fallas. check: BUILD SUCCESSFUL.
+app: test/identidad y test/unidad, 765 pasan.

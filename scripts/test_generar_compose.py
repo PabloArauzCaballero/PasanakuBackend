@@ -153,6 +153,53 @@ class ComposeGeneradoTest(unittest.TestCase):
         self.assertEqual(publicado["services"]["grupos"]["environment"]["GRUPOS_SERVICIO_CLAVE"], "${GRUPOS_SERVICIO_CLAVE:-}")
 
 
+class CuentasDeServicioTest(unittest.TestCase):
+    """Condicion 57 del pase: desplegado, ningun servicio arranca sin su cuenta de servicio. Sin ella arrancaba sano y fallaba despues
+    (kyc: Cumplimiento no podia aprobar a nadie)."""
+
+    # Su cuenta solo hace falta si se prenden las consultas: lo exige ConfiguracionDeConsultas, no esta guardia.
+    CON_REGLA_PROPIA = {"notificaciones"}
+
+    @classmethod
+    def setUpClass(cls):
+        subprocess.run([sys.executable, str(RAIZ / "scripts/generar_compose.py"), "--coolify"], check=True, capture_output=True)
+        cls.servicios = yaml.safe_load(gc.SALIDA_DESPLEGADO.read_text(encoding="utf-8"))["services"]
+        cls.con_cuenta = {}
+        for java in (RAIZ / "servicios").glob("*/src/main/java/**/*.java"):
+            texto = java.read_text(encoding="utf-8")
+            if "CredencialDeServicioConfigurada.de(" in texto:
+                cls.con_cuenta[java.relative_to(RAIZ / "servicios").parts[0]] = texto
+
+    def test_todos_la_exigen_en_el_desplegado(self):
+        exigidos = set(self.con_cuenta) - self.CON_REGLA_PROPIA
+        self.assertGreaterEqual(len(exigidos), 11)
+        for servicio in sorted(exigidos):
+            with self.subTest(servicio=servicio):
+                self.assertRegex(self.con_cuenta[servicio], r"semilla,\s*obligatoria\)", "no pasa `obligatoria`")
+                entorno = self.servicios[servicio]["environment"]
+                self.assertEqual(entorno.get("EXIGIR_CUENTA_DE_SERVICIO"), "${EXIGIR_CUENTA_DE_SERVICIO:-true}")
+                prefijo = servicio.upper().replace("-", "_") + "_SERVICIO_"
+                for variable in ("TELEFONO", "CLAVE", "TOTP_SEMILLA"):
+                    self.assertIn(prefijo + variable, entorno)
+
+
+class GuionDeCuentasDeServicioTest(unittest.TestCase):
+    def test_el_guion_que_crea_las_cuentas_conoce_todas_las_que_pide_el_compose(self):
+        # Paso con aportes: el compose pedia su cuenta, nadie la creaba y el servicio no arrancaba.
+        compose = (RAIZ / "docker-compose.coolify.yml").read_text(encoding="utf-8")
+        pedidas = set(re.findall(r"\$\{([A-Z_]+)_SERVICIO_TELEFONO", compose))
+        guion = (RAIZ / "despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh").read_text(encoding="utf-8")
+        cuentas = re.findall(r'^    ([a-z-]+)\)\s+echo "(SVC[A-Z]+) (\+591\d{8}) ([A-Z_]+) (SERVICIO_[A-Z_]+)"', guion, re.M)
+        self.assertGreaterEqual(len(pedidas), 11)
+        self.assertEqual(pedidas - {c[3] for c in cuentas}, set())
+        for columna in range(5):
+            valores = [c[columna] for c in cuentas]
+            self.assertEqual(len(valores), len(set(valores)), f"repetido en la columna {columna}")
+        por_omision = re.search(r"^POR_OMISION=\(([^)]*)\)", guion, re.M).group(1).split()
+        self.assertEqual({c[0] for c in cuentas if c[3] in pedidas} - set(por_omision), set())
+        self.assertTrue(all(len(c[1]) <= 12 for c in cuentas))
+
+
 class InfraDelHostTest(unittest.TestCase):
     """despliegue/host/infra-compose.yml: versionada, sin secretos, con reinicio y healthcheck en todo (N2)."""
 

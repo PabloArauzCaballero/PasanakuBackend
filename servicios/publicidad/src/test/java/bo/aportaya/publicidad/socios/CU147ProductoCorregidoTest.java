@@ -28,8 +28,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 /** CU-147 con CU-112 · un producto aprobado que se corrige se revisa otra vez, las veces que haga falta, y vuelve a venderse. */
 class CU147ProductoCorregidoTest extends BaseDeSocios {
 
-    private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0};
-
     private CU112ModerarPieza cu112;
     private UUID socio;
     private UUID admin;
@@ -55,7 +53,7 @@ class CU147ProductoCorregidoTest extends BaseDeSocios {
         return uno("SELECT estado_moderacion FROM publicidad.pieza_creativa WHERE id = ?", pieza);
     }
 
-    static String version(UUID pieza) {
+    static String huella(UUID pieza) {
         var p = fixtura.fetchOne(
                 "SELECT titulo, texto, url_recurso, tipo_recurso FROM publicidad.pieza_creativa WHERE id = ?", pieza);
         return VersionDePieza.de(
@@ -63,7 +61,7 @@ class CU147ProductoCorregidoTest extends BaseDeSocios {
     }
 
     private void moderar(String decision, String motivo) {
-        cu112.moderar(new EntradaRevision(pieza(), version(pieza()), decision, motivo), sesionDe(usuario()));
+        cu112.moderar(new EntradaRevision(pieza(), huella(pieza()), decision, motivo), sesionDe(usuario()));
     }
 
     private ProductoDelSocio reanudar() {
@@ -72,7 +70,7 @@ class CU147ProductoCorregidoTest extends BaseDeSocios {
 
     private ProductoDelSocio corregir(String que, String valor) {
         return switch (que) {
-            case "imagen" -> cu147.imagen(socio, producto, PNG, portal(admin), false);
+            case "imagen" -> cu147.imagen(socio, producto, png(), portal(admin), false);
             case "titulo" -> editar(new Datos(valor, null, null, null, null, null, null));
             default -> editar(new Datos(null, valor, null, null, null, null, null));
         };
@@ -169,7 +167,7 @@ class CU147ProductoCorregidoTest extends BaseDeSocios {
         UUID pieza = pieza();
         largada.await();
         try {
-            return cu112.moderar(new EntradaRevision(pieza, version(pieza), decision, motivo), moderador)
+            return cu112.moderar(new EntradaRevision(pieza, huella(pieza), decision, motivo), moderador)
                     .estadoModeracion();
         } catch (ErrorDeNegocio ganoElOtro) {
             return ganoElOtro.codigo().valor();
