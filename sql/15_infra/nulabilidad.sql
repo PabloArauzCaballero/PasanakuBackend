@@ -26,6 +26,7 @@ ALTER TABLE aportes.excepcion_conciliacion ALTER COLUMN moneda DROP NOT NULL;
 ALTER TABLE aportes.excepcion_conciliacion ALTER COLUMN resolucion DROP NOT NULL;
 ALTER TABLE aportes.excepcion_conciliacion ALTER COLUMN resuelta_en DROP NOT NULL;
 ALTER TABLE aportes.extracto_bancario ALTER COLUMN moneda DROP NOT NULL;
+ALTER TABLE aportes.historial_estado_reembolso ALTER COLUMN ejecutado_por DROP NOT NULL;
 ALTER TABLE aportes.historial_estado_webhook ALTER COLUMN error_procesamiento DROP NOT NULL;
 ALTER TABLE aportes.historial_estado_webhook ALTER COLUMN pago_id DROP NOT NULL;
 ALTER TABLE aportes.intento_pago ALTER COLUMN codigo_error DROP NOT NULL;
@@ -748,6 +749,8 @@ ALTER TABLE nucleo_financiero.descuadre_custodia ALTER COLUMN incidente_operativ
 ALTER TABLE nucleo_financiero.descuadre_custodia ALTER COLUMN plan_accion DROP NOT NULL;
 ALTER TABLE nucleo_financiero.descuadre_custodia ALTER COLUMN resuelto_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.descuadre_custodia ALTER COLUMN resuelto_por DROP NOT NULL;
+ALTER TABLE nucleo_financiero.devolucion_de_aporte ALTER COLUMN solicitud_retiro_id DROP NOT NULL;
+ALTER TABLE nucleo_financiero.devolucion_de_aporte ALTER COLUMN transaccion_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.discrepancia_proveedor ALTER COLUMN moneda DROP NOT NULL;
 ALTER TABLE nucleo_financiero.discrepancia_proveedor ALTER COLUMN monto_esperado DROP NOT NULL;
 ALTER TABLE nucleo_financiero.discrepancia_proveedor ALTER COLUMN monto_informado DROP NOT NULL;

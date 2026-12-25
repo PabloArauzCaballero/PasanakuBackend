@@ -192,6 +192,16 @@ public class PagarReparto {
                         UUID.fromString(ctx.traza().id())));
     }
 
+    /** La del grupo y las de esas personas, en orden de identificador: el mismo orden que el aporte y el reembolso. */
+    void tomarBilleteras(DSLContext dsl, UUID grupoId, Moneda moneda, List<UUID> usuarios) {
+        Stream.concat(
+                        Stream.of(billeteraDelGrupo(dsl, grupoId, moneda)),
+                        usuarios.stream().flatMap(u -> billeteras.cuentaOperativaDe(dsl, u, moneda).stream()))
+                .distinct()
+                .sorted()
+                .forEach(id -> cuentas.bloquear(dsl, id));
+    }
+
     UUID billeteraDelGrupo(DSLContext dsl, UUID grupoId, Moneda moneda) {
         return destinos.cuentaDeGrupoEn(dsl, grupoId, moneda.name())
                 .orElseThrow(() -> new ErrorDeNegocio(

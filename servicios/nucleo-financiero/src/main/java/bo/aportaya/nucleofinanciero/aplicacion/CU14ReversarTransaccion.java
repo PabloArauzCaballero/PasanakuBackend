@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.DevolucionDeAporteRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Vinculos;
@@ -59,6 +60,7 @@ public class CU14ReversarTransaccion {
     private final Reloj reloj;
     private final CargoDelReverso cargo;
     private final ContraAsientoDelReverso contra;
+    private final DevolucionDeAporteRepositorio devoluciones = new DevolucionDeAporteRepositorio();
 
     public CU14ReversarTransaccion(
             Datos datos,
@@ -97,6 +99,7 @@ public class CU14ReversarTransaccion {
                 return repetida(previa.get(), entrada, ctx);
             }
             exigirReversable(dsl, entrada.transaccionOriginalId());
+            exigirSinDevolverAlCierre(dsl, entrada.transaccionOriginalId());
             var creada = solicitudes.crear(
                     dsl,
                     entrada.transaccionOriginalId(),
@@ -179,6 +182,14 @@ public class CU14ReversarTransaccion {
         return original;
     }
 
+    /** AP-CU14-11 · R-BIL-51: la cuota ya volvio a su dueño (o es ese pago). Reversarla saldria de la plata de los demas. */
+    private void exigirSinDevolverAlCierre(DSLContext dsl, UUID transaccionId) {
+        if (devoluciones.yaSeCerro(dsl, transaccionId)) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(14, 11), "Esa plata ya se repartio al terminar el grupo: no se puede reversar.");
+        }
+    }
+
     private SalidaReverso ejecutar(
             DSLContext dsl, Solicitud solicitud, UUID autorizadaPor, ContextoSesion ctx, OffsetDateTime ahora) {
         var original = exigirReversable(dsl, solicitud.transaccionOriginalId());
@@ -191,6 +202,7 @@ public class CU14ReversarTransaccion {
                 .sorted()
                 .forEach(cuenta -> cuentas.bloquear(dsl, cuenta));
 
+        exigirSinDevolverAlCierre(dsl, original.id());
         // AP-CU14-07 · R-BIL-39: esa inversion ya se rescato; devolverla otra vez saldria del capital de otra persona.
         if (reversos.pasariaElCapitalInvertido(dsl, original.id())) {
             throw new ErrorDeNegocio(

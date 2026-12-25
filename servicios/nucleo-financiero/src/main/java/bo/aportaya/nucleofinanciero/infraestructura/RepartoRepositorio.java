@@ -143,27 +143,6 @@ public class RepartoRepositorio {
                 .map(f -> f.get(0, BigDecimal.class));
     }
 
-    /** Lo que esa persona puso en la billetera del grupo por sus cuotas, menos lo que se le reverso o reembolso. */
-    public BigDecimal aportado(DSLContext dsl, UUID grupoId, UUID usuarioId, UUID cuentaDelGrupo) {
-        return enLaCuentaDelGrupo(
-                dsl,
-                """
-                SELECT t.id FROM nucleo_financiero.transaccion_billetera t
-                 WHERE t.grupo_id = ? AND t.tipo = 'APORTE_A_GRUPO' AND t.estado = 'APLICADA' AND t.iniciada_por = ?
-                UNION
-                SELECT t.id FROM nucleo_financiero.transaccion_billetera t
-                  JOIN nucleo_financiero.movimiento_billetera m ON m.transaccion_id = t.id AND m.sentido = 'CREDITO'
-                  JOIN nucleo_financiero.cuenta_billetera c ON c.id = m.cuenta_billetera_id
-                 WHERE t.grupo_id = ? AND t.tipo = 'DEVOLUCION' AND t.estado = 'APLICADA' AND c.usuario_id = ?
-                   AND t.clave_idempotencia LIKE 'reembolso-ejecutado:%'
-                """,
-                cuentaDelGrupo,
-                grupoId,
-                usuarioId,
-                grupoId,
-                usuarioId);
-    }
-
     /** Los recargos por mora de quien espero: estan en la billetera del grupo y no son de este reparto. */
     public BigDecimal deQuienEspero(DSLContext dsl, UUID grupoId, UUID cuentaDelGrupo) {
         return enLaCuentaDelGrupo(

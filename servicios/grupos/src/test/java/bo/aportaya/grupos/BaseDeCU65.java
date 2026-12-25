@@ -85,7 +85,8 @@ abstract class BaseDeCU65 {
                         Dinero.de(aportado, BOB),
                         Dinero.de(deuda, BOB),
                         Dinero.de(deuda, BOB),
-                        Dinero.de(restantes, BOB)),
+                        Dinero.de(restantes, BOB),
+                        java.util.Optional.empty()),
                 sesionDe(participante)));
     }
 

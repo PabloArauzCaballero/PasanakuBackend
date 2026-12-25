@@ -105,7 +105,8 @@ abstract class RutasDelGrupo extends RutasDeEnlaceDeGrupo {
                 .orElseThrow(
                         () -> new org.springframework.security.access.AccessDeniedException("No participa del grupo"));
         var aportesLeidosEn = java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC);
-        var entrada = MapeoDeGrupos.entradaDeRetiro(participanteId, "", pagosParaIrse(participanteId), aportesLeidosEn);
+        var entrada = MapeoDeGrupos.entradaDeRetiro(
+                participanteId, "", java.util.Optional.empty(), pagosParaIrse(participanteId), aportesLeidosEn);
         return ResponseEntity.ok(MapeoDeMisRetiros.previa(previas.getObject().calcular(entrada, ctx)));
     }
 

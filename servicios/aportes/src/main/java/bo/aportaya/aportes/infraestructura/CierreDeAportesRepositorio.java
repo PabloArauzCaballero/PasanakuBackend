@@ -1,0 +1,62 @@
+package bo.aportaya.aportes.infraestructura;
+
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.UUID;
+import org.jooq.DSLContext;
+import org.springframework.stereotype.Component;
+
+/** Los pagos cuya cuota se devolvio al terminar el grupo (R-BIL-51) y los reembolsos que por eso no van a salir. */
+@Component
+public class CierreDeAportesRepositorio {
+
+    /**
+     * Marca durable (append-only, en {@code aportes.evento_consumido} con {@code id_evento = pagoId}), como la de R8-27: ningun
+     * reembolso de ese pago se puede ejecutar.
+     */
+    public static final String MARCA_PAGO_CERRADO = "aportes.aportes-cerrados.pago-devuelto";
+
+    public static boolean estaCerrado(DSLContext dsl, UUID pagoId) {
+        return dsl.fetchOne(
+                        "SELECT EXISTS (SELECT 1 FROM aportes.evento_consumido WHERE id_evento = ? AND consumidor = ?)",
+                        pagoId,
+                        MARCA_PAGO_CERRADO)
+                .get(0, Boolean.class);
+    }
+
+    /** Los reembolsos pedidos y sin aprobar de ese pago. Se llama con el candado de la obligacion. */
+    public List<UUID> solicitados(DSLContext dsl, UUID pagoId) {
+        return dsl.fetch(
+                        """
+                        SELECT r.id FROM aportes.reembolso r
+                         WHERE r.pago_id = ?
+                           AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_reembolso h
+                                          WHERE h.reembolso_id = r.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1),
+                                        r.estado) = 'SOLICITADO'
+                         ORDER BY r.id
+                        """,
+                        pagoId)
+                .map(f -> f.get(0, UUID.class));
+    }
+
+    /** Pasa a {@code RECHAZADO} por el sistema, si sigue en {@code desde}. {@code false} si ya habia cambiado. */
+    public boolean rechazar(DSLContext dsl, UUID reembolsoId, String desde, OffsetDateTime ahora) {
+        return dsl.execute(
+                        """
+                        INSERT INTO aportes.historial_estado_reembolso
+                            (id, reembolso_id, estado_anterior, estado_nuevo, ejecutado_por, fecha_hora)
+                        SELECT gen_random_uuid(), r.id, ?, 'RECHAZADO', NULL, ?::timestamptz
+                          FROM aportes.reembolso r
+                         WHERE r.id = ?
+                           AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_reembolso h
+                                          WHERE h.reembolso_id = r.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1),
+                                        r.estado) = ?
+                        ON CONFLICT (reembolso_id, estado_anterior) DO NOTHING
+                        """,
+                        desde,
+                        ahora,
+                        reembolsoId,
+                        desde)
+                == 1;
+    }
+}

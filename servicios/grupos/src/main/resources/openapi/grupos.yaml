@@ -16,7 +16,7 @@ info:
     3.5.0 (2026-12-25, compatible): solicitarRetiro suma AP-CU65-06 CUOTA_VENCIDA, con `monto` y `moneda` en `detalle`, y 503
     AP-CU65-07 si `aportes` no contesta; antes, sin respuesta, el retiro pasaba como si no debiera nada. traspasarCupo cuenta
     tambien la cuota vencida que esta en gracia. Se AGREGA consultarPreviaDeRetiro: lo que se le devolveria y desde cuando,
-    antes de pedirlo.
+    antes de pedirlo; `montoQueVio` y AP-CU65-08 hacen que confirme la cuenta que vio.
 
     3.2.0 (2026-12-25, compatible): se AGREGA listarMisRetirosDeGrupos: que pasa con lo que aporto quien se fue y desde
     cuando puede esperarlo (CU-65, CU-215).
@@ -612,6 +612,7 @@ paths:
           # AP-CU65-01 PARTICIPANTE_NO_ACTIVO · AP-CU65-02 POSICION_DEUDORA_SIN_PLAN
           # AP-CU65-03 RETIRO_RECHAZADO_POR_GRUPO · AP-CU65-04 TURNO_EN_CURSO (su turno se esta entregando)
           # AP-CU65-05 CUOTAS_POR_CONFIRMAR (un periodo recien abierto cuyas cuotas aportes todavia no confirmo)
+          # AP-CU65-08 CUENTA_CAMBIO: `montoQueVio` ya no es lo que se le devolveria
           # AP-CU65-06 CUOTA_VENCIDA (`detalle.monto` y `detalle.moneda`: lo que tiene que pagar para poder salir)
         '503':
           $ref: '#/components/responses/ServicioNoDisponible'
@@ -1526,6 +1527,11 @@ components:
             ruta. Si se envía y no es el participante de quien llama, la respuesta es 403.
         motivo:           { type: string, minLength: 10, maxLength: 400 }
         aceptaPlanDePago: { type: boolean, default: false }
+        montoQueVio:
+          $ref: '#/components/schemas/Dinero'
+          description: >-
+            3.5.0 · El `montoADevolver` que la persona vio en `consultarPreviaDeRetiro` antes de confirmar (0.00 si no habia). Si ya no es
+            el mismo, no se retira: AP-CU65-08, y se le muestra la cuenta de nuevo.
     SalidaRetiro:
       type: object
       additionalProperties: false

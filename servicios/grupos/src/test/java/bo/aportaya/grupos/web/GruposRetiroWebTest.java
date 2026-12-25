@@ -131,13 +131,16 @@ class GruposRetiroWebTest {
     void elTitularSeRetiraASiMismo() throws Exception {
         titularEnElGrupo();
 
-        retirar(Sesiones.como("PARTICIPANTE"), "{" + MOTIVO + "}")
+        retirar(
+                        Sesiones.como("PARTICIPANTE"),
+                        "{" + MOTIVO + ",\"montoQueVio\":{\"monto\":\"500.00\",\"moneda\":\"BOB\"}}")
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.posicion").value("ACREEDORA"));
 
         var entrada = ArgumentCaptor.forClass(CU65Retirarse.EntradaRetiro.class);
         verify(cu65).solicitar(entrada.capture(), any());
         assertThat(entrada.getValue().participanteId()).isEqualTo(PROPIO);
+        assertThat(entrada.getValue().montoQueVio()).contains(Dinero.de(new BigDecimal("500.00"), Moneda.BOB));
         verify(afuera).estadoDePagosSiResponde(PROPIO);
     }
 

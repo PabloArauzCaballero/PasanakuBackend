@@ -7,6 +7,7 @@ import bo.aportaya.nucleofinanciero.infraestructura.AporteAplicadoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.DevolucionDeAporteRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Vinculos;
@@ -17,6 +18,8 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
+import bo.aportaya.plataforma.mensajeria.EventoDominio;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -44,6 +47,8 @@ import org.springframework.transaction.annotation.Transactional;
  *       (indice unico {@code uq_tx_idem}) van en la misma transaccion.
  *   <li><b>Sin dinero inventado</b>: si la cuenta del grupo no tiene saldo para devolver, NO se escribe nada y el evento
  *       NO se marca (AP-CU12-01): el reproceso lo aplica cuando haya fondos; no se deja un grupo en negativo.
+ *   <li><b>Una devolucion por aporte</b> (R-BIL-51): si la cuota ya volvio al terminar el grupo o por un reverso, se rechaza
+ *       para siempre y se avisa por {@code nucleo_financiero.reembolso_rechazado}.
  *   <li><b>Alcance</b>: solo el canal {@code BILLETERA_MOVIL} paso por una billetera. En los demas canales el reembolso
  *       sale por el proveedor y aca no se inventa su contrapartida ({@link Resultado#CANAL_SIN_BILLETERA}). Si el canal
  *       dice billetera y el cobro todavia no se consumio, se rechaza para reintentarse (AP-CU24-06).
@@ -65,6 +70,8 @@ public class ConsumoDeReembolsos {
         APLICADO,
         DUPLICADO,
         YA_APLICADO,
+        /** La plata de ese aporte ya volvio por otro camino: definitivo, {@code aportes} deshace lo suyo. */
+        RECHAZADO,
         CANAL_SIN_BILLETERA
     }
 
@@ -82,6 +89,8 @@ public class ConsumoDeReembolsos {
     private final AsientoRepositorio asientos;
     private final CuentaContableRepositorio plan;
     private final Reloj reloj;
+    private final DevolucionDeAporteRepositorio devoluciones = new DevolucionDeAporteRepositorio();
+    private final Outbox outbox = new Outbox("nucleo_financiero");
     private final Consumidos consumidos = new Consumidos("nucleo_financiero");
 
     public ConsumoDeReembolsos(
@@ -150,6 +159,12 @@ public class ConsumoDeReembolsos {
             List.of(aporte.cuentaDelPagador(), aporte.cuentaDestino()).stream()
                     .sorted()
                     .forEach(id -> cuentas.bloquear(dsl, id));
+            // Con las billeteras tomadas: el cierre del grupo toma las mismas, asi que ya decidio o todavia no empezo.
+            if (devoluciones.yaSeCerro(dsl, aporte.transaccionId())
+                    || r.monto().monto().compareTo(devoluciones.vigente(dsl, aporte.transaccionId())) > 0) {
+                outbox.emitir(dsl, rechazo(r));
+                return Salida.sinEfecto(Resultado.RECHAZADO);
+            }
             var pagador = cuentas.ver(dsl, aporte.cuentaDelPagador()).orElseThrow();
             var destino = cuentas.ver(dsl, aporte.cuentaDestino()).orElseThrow();
             if (!pagador.operativa() || !destino.operativa()) {
@@ -204,8 +219,21 @@ public class ConsumoDeReembolsos {
                             Pata.credito(aporte.cuentaDelPagador(), r.monto(), glosa)),
                     new Vinculos(Optional.of(r.grupoId()), Optional.of(asiento.asientoId())),
                     ahora);
+            devoluciones.reembolsado(dsl, aporte.transaccionId(), r.monto(), transaccionId);
             return new Salida(Resultado.APLICADO, Optional.of(transaccionId), Optional.of(asiento.asientoId()));
         });
+    }
+
+    private static EventoDominio rechazo(ReembolsoEjecutado r) {
+        return new EventoDominio(
+                "nucleo_financiero.reembolso_rechazado",
+                "reembolso",
+                r.reembolsoId(),
+                Map.of(
+                        "reembolsoId", r.reembolsoId().toString(),
+                        "pagoId", r.pagoId().toString(),
+                        "motivo", "APORTE_YA_DEVUELTO"),
+                r.correlationId());
     }
 
     private String codigo(org.jooq.DSLContext dsl, UUID cuentaContableId) {

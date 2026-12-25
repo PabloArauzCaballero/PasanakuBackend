@@ -99,6 +99,16 @@ ALTER TABLE nucleo_financiero.descuadre_custodia
   ADD CONSTRAINT fk_descuadre_custodia_resuelto_por
   FOREIGN KEY (resuelto_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE nucleo_financiero.devolucion_de_aporte DROP CONSTRAINT IF EXISTS fk_devolucion_de_aporte_aporte_id;
+ALTER TABLE nucleo_financiero.devolucion_de_aporte
+  ADD CONSTRAINT fk_devolucion_de_aporte_aporte_id
+  FOREIGN KEY (aporte_id) REFERENCES nucleo_financiero.transaccion_billetera (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE nucleo_financiero.devolucion_de_aporte DROP CONSTRAINT IF EXISTS fk_devolucion_de_aporte_transaccion_id;
+ALTER TABLE nucleo_financiero.devolucion_de_aporte
+  ADD CONSTRAINT fk_devolucion_de_aporte_transaccion_id
+  FOREIGN KEY (transaccion_id) REFERENCES nucleo_financiero.transaccion_billetera (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE nucleo_financiero.estado_cuenta_billetera DROP CONSTRAINT IF EXISTS fk_estado_cuenta_billetera_cuenta_billetera_id;
 ALTER TABLE nucleo_financiero.estado_cuenta_billetera
   ADD CONSTRAINT fk_estado_cuenta_billetera_cuenta_billetera_id

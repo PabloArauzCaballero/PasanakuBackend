@@ -176,11 +176,11 @@
   {
    "nombre": "nucleo_financiero",
    "descripcion": "Billetera, Custodia y Dinero Electrónico. El saldo no se guarda: se deriva, y todos los días cuadra contra el banco.",
-   "tablas": 35,
-   "tablasDeNegocio": 32,
-   "columnas": 416,
-   "relaciones": 80,
-   "appendOnly": 8,
+   "tablas": 36,
+   "tablasDeNegocio": 33,
+   "columnas": 424,
+   "relaciones": 82,
+   "appendOnly": 9,
    "conDatosPersonales": 5,
    "servicio": "nucleo-financiero"
   },
@@ -1950,12 +1950,12 @@
     {
      "nombre": "ejecutado_por",
      "tipo": "UUID",
-     "nulable": false,
+     "nulable": true,
      "pk": false,
      "referencia": "usuario",
      "negocio": "Referencia por clave foránea a la entidad usuario.",
      "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, referencia a usuario.",
+     "sistema": "UUID, opcional, referencia a usuario.",
      "sensibilidad": "NINGUNA",
      "esquemaReferencia": "identidad"
     },
@@ -1988,9 +1988,9 @@
       "esquema": "identidad",
       "columnaDestino": "id",
       "restriccion": "fk_historial_estado_reembolso_ejecutado_por",
-      "alBorrar": "RESTRICT",
+      "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
-      "obligatoria": true
+      "obligatoria": false
      }
     ],
     "entrantes": []
@@ -59739,9 +59739,9 @@
       "esquema": "aportes",
       "columnaDestino": "id",
       "restriccion": "fk_historial_estado_reembolso_ejecutado_por",
-      "alBorrar": "RESTRICT",
+      "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
-      "obligatoria": true
+      "obligatoria": false
      },
      {
       "columna": "importado_por",
@@ -73979,6 +73979,145 @@
    ]
   },
   {
+   "tabla": "devolucion_de_aporte",
+   "esquema": "nucleo_financiero",
+   "tipo": "NEGOCIO",
+   "modulo": "10",
+   "nombreModulo": "Billetera, Custodia y Dinero Electrónico",
+   "servicio": "nucleo-financiero",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "La constancia de que la plata de un aporte volvió a quien lo puso, y por qué camino: un reembolso o la devolución al terminar el grupo.",
+    "negocio": "Una cuota se devuelve una sola vez, venga por donde venga. Lo que se devolvió de más saldría de la plata de los otros integrantes.",
+    "porQue": "El reembolso y el reparto del cierre los decide gente distinta en momentos distintos. Sin una fila por aporte, ninguno de los dos caminos se entera del otro."
+   },
+   "notaDeSistema": "Una sola fila CIERRE por aporte; después de ella la base no admite otro reembolso ni un reverso de ese aporte (R-BIL-51). No se edita ni se borra.",
+   "reglas": [
+    "uq_devolucion_de_aporte_cierre",
+    "uq_devolucion_de_aporte_transaccion",
+    "ck_devolucion_de_aporte_via"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "aporte_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "transaccion_billetera",
+     "negocio": "Referencia por clave foránea a la entidad transaccion_billetera.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a transaccion_billetera.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "nucleo_financiero"
+    },
+    {
+     "nombre": "via",
+     "tipo": "VARCHAR(15)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa via en el modelo de devolucion_de_aporte.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(15), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "monto",
+     "tipo": "DECIMAL(14,2)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Importe monetario principal de la transacción o concepto financiero.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(14,2), obligatoria, sensibilidad financiero.",
+     "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "transaccion_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "transaccion_billetera",
+     "negocio": "Referencia por clave foránea a la entidad transaccion_billetera.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a transaccion_billetera.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "nucleo_financiero"
+    },
+    {
+     "nombre": "solicitud_retiro_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de solicitud retiro en devolucion_de_aporte.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "creado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal UTC en que el registro fue creado en la base de datos.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "aporte_id",
+      "tabla": "transaccion_billetera",
+      "esquema": "nucleo_financiero",
+      "columnaDestino": "id",
+      "restriccion": "fk_devolucion_de_aporte_aporte_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "transaccion_id",
+      "tabla": "transaccion_billetera",
+      "esquema": "nucleo_financiero",
+      "columnaDestino": "id",
+      "restriccion": "fk_devolucion_de_aporte_transaccion_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de transaccion_billetera. Reglas nombradas: uq_devolucion_de_aporte_cierre, uq_devolucion_de_aporte_transaccion, ck_devolucion_de_aporte_via.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 1,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "discrepancia_proveedor",
    "esquema": "nucleo_financiero",
    "tipo": "NEGOCIO",
@@ -79450,6 +79589,26 @@
       "obligatoria": false
      },
      {
+      "columna": "aporte_id",
+      "tabla": "devolucion_de_aporte",
+      "esquema": "nucleo_financiero",
+      "columnaDestino": "id",
+      "restriccion": "fk_devolucion_de_aporte_aporte_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "transaccion_id",
+      "tabla": "devolucion_de_aporte",
+      "esquema": "nucleo_financiero",
+      "columnaDestino": "id",
+      "restriccion": "fk_devolucion_de_aporte_transaccion_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
       "columna": "transaccion_id",
       "tabla": "transferencia_p2p",
       "esquema": "nucleo_financiero",
@@ -79541,7 +79700,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de asiento_contable, grupos.grupo, identidad.dispositivo, identidad.sesion, identidad.usuario. La referencian cumplimiento.alerta_monitoreo_lft, cumplimiento.declaracion_origen_fondos, cumplimiento.registro_operacion_relevante, evaluacion_antifraude, movimiento_billetera, orden_recarga, orden_retiro, qr_transferencia, reparto_del_cierre, retencion_saldo, reverso_transaccion, solicitud_reverso, tarifas.cargo_comision, tarifas.costo_proveedor_operacion, tarifas.devolucion_comision, transferencia_p2p. Reglas nombradas: uq_tx_idem, uq_tx_inversion_origen, uq_tx_rescate_origen, uq_tx_compra_mercado_origen, uq_tx_compra_aliado_origen, uq_tx_entrega_origen, uq_tx_cobertura_origen, ck_transaccion_billetera_moneda, uq_transaccion_billetera_asiento, ix_transaccion_ocurrida.",
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de asiento_contable, grupos.grupo, identidad.dispositivo, identidad.sesion, identidad.usuario. La referencian cumplimiento.alerta_monitoreo_lft, cumplimiento.declaracion_origen_fondos, cumplimiento.registro_operacion_relevante, devolucion_de_aporte, evaluacion_antifraude, movimiento_billetera, orden_recarga, orden_retiro, qr_transferencia, reparto_del_cierre, retencion_saldo, reverso_transaccion, solicitud_reverso, tarifas.cargo_comision, tarifas.costo_proveedor_operacion, tarifas.devolucion_comision, transferencia_p2p. Reglas nombradas: uq_tx_idem, uq_tx_inversion_origen, uq_tx_rescate_origen, uq_tx_compra_mercado_origen, uq_tx_compra_aliado_origen, uq_tx_entrega_origen, uq_tx_cobertura_origen, ck_transaccion_billetera_moneda, uq_transaccion_billetera_asiento, ix_transaccion_ocurrida.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,

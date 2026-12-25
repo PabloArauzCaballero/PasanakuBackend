@@ -112,6 +112,7 @@ OVERRIDES = {
     # --- M10: billetera y custodia ---
     "transaccion_id": "transaccion_billetera",
     "transaccion_origen_id": "transaccion_billetera",
+    "aporte_id": "transaccion_billetera",
     "transaccion_original_id": "transaccion_billetera",
     "transaccion_reverso_id": "transaccion_billetera",
     "cuenta_billetera_origen_id": "cuenta_billetera",

@@ -1,4 +1,4 @@
-> **AVANCE: 6 / 7 — 85,7 %.**
+> **AVANCE: 11 / 12 — 91,7 %.**
 
 # Reporte — Con una cuota vencida nadie sale del grupo sin pagarla (E11)
 
@@ -14,6 +14,10 @@
 | H1.S1.M4 | El traspaso tampoco la saltea, ni siquiera en gracia | `*TraspasoKycDelEntranteWebTest*` | PASS |
 | H1.S1.M5 | Si alguien agrega otro camino que saque a una persona, una prueba falla | `*SalidasDelGrupo*` | PASS |
 | H1.S1.M7 | Antes de pedirlo, la persona ve cuánto se le devolvería y desde cuándo, con la misma cuenta que el pedido; no escribe y nadie ve la ajena | `*CU65RetiroConCuotaVencida*`, `*GruposRetiroWebTest*`, recorrido | PASS |
+| H2.S1.M1 y M2 | Una cuota se devuelve una sola vez, por reembolso, por reverso o al terminar el grupo, en cualquier orden y a la vez; lo impone la base | `*CU215UnaSolaDevolucion*` | PASS |
+| H2.S1.M3 | Si el libro no hizo un reembolso aprobado, `aportes` lo pasa a RECHAZADO y la cuota recupera lo pagado | `*CU19CierreDelGrupo*` | PASS |
+| H2.S1.M4 | Los reembolsos de antes de la regla quedan atados a su aporte al aplicar el esquema | `*CU215UnaSolaDevolucion*` | PASS |
+| H2.S1.M5 | Si la cuenta cambió desde que la persona la vio, no se retira y la ve de nuevo (AP-CU65-08) | `*CU65RetiroConCuotaVencida*` | PASS |
 
 ## A medias
 ### H1.S1.M6 — Regresión, controles y PR
@@ -40,9 +44,17 @@
   instante lo cubre el control que ya existía de cuotas sin confirmar.
 
 ## Desvíos del plan
+- H2 no estaba en el plan: R1 encontró que una cuota podía devolverse por el cierre y por un reembolso (300 de 200).
 - Se sumó la consulta previa (H1.S1.M7) y R-BIL-41 pasó a R-BIL-50, a pedido de la orquestadora.
 - El plan pedía revisar expulsión, cierre de cuenta y bloqueo. Expulsión y reemplazo no existen en `grupos`. El cierre de la billetera y el
   de la cuenta ya se rechazan mientras la persona siga en un grupo. El bloqueo no la saca del grupo. Por eso el control es una lista cerrada.
+
+## Lo que ya existía cuando se aplica la regla
+- **Reembolsos hechos antes:** el esquema los ata a su aporte por el pago que nombra su movimiento, así que el cierre los descuenta. Uno
+  cuyo pago no se pudiera leer quedaría sin fila: `evidencia/antes-de-desplegar.sql` los cuenta y tiene que dar cero.
+- **Grupos ya terminados:** todavía no se les repartió nada, porque el reparto nace en este paquete. Se cierran cuando se reparten.
+- **Un aporte que llega después del cierre** no está cerrado: se devuelve con un reembolso común.
+- **Quien no se fue** queda fuera de R-BIL-51: reembolsarle una cuota le vuelve a generar la deuda, como hoy.
 
 ## Riesgos residuales
 - Una cuota con el pago en proceso sigue contando como vencida hasta que se acredita: la persona espera unos segundos y vuelve a pedirlo.

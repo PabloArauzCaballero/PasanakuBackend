@@ -13,6 +13,7 @@ import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -84,6 +85,12 @@ public class CU65Retirarse {
             var ciclo = retiros.cicloDe(dsl, entrada.participanteId(), entrada.aportesLeidosEn());
             boolean arranco = ciclo.arranco();
             PosicionAlRetirarse posicion = EvaluacionDeRetiro.de(ciclo, entrada, ahora);
+
+            // Lo que la persona vio antes de confirmar: si la cuenta cambio, se le muestra de nuevo y decide otra vez.
+            if (entrada.montoQueVio().filter(v -> !v.equals(posicion.aFavor())).isPresent()) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(65, 8), "La cuenta cambio desde que la viste: revisala y volve a confirmar.");
+            }
 
             boolean inmediato = posicion.momentoDeLiquidacion() == PosicionAlRetirarse.Momento.INMEDIATO;
             UUID solicitud = retiros.solicitar(
@@ -187,7 +194,8 @@ public class CU65Retirarse {
             Dinero totalAportado,
             Dinero deudaVigente,
             Dinero vencido,
-            Dinero aportesRestantesDelCiclo) {}
+            Dinero aportesRestantesDelCiclo,
+            Optional<Dinero> montoQueVio) {}
 
     public record SalidaRetiro(UUID solicitudId, PosicionAlRetirarse posicion) {}
 }

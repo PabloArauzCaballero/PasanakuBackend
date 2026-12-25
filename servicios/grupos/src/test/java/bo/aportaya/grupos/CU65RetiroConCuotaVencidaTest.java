@@ -76,6 +76,24 @@ class CU65RetiroConCuotaVencidaTest extends BaseDeCicloCompleto {
     }
 
     @Test
+    @DisplayName(
+            "Dado quien confirma su retiro con una cuenta que ya cambió · Cuando lo pide · Entonces se rechaza con AP-CU65-08 y sigue en el grupo, y con la cuenta de ahora puede irse")
+    void laCuentaCambio() {
+        UUID grupo = iniciado();
+        Turno ultimo = turnos(grupo).get(2);
+        confirmarCuotas(ultimo, java.time.OffsetDateTime.now().minusMinutes(1));
+
+        var rechazo = catchThrowableOfType(
+                ErrorDeNegocio.class,
+                () -> pedirRetiroHabiendoVisto(ultimo, "200.00", "0.00", java.util.Optional.of("100.00")));
+        assertThat(rechazo.codigo().toString()).isEqualTo("AP-CU65-08");
+        assertThat(situacion(ultimo)).isEqualTo("ACTIVO/1/0");
+
+        pedirRetiroHabiendoVisto(ultimo, "200.00", "0.00", java.util.Optional.of("200.00"));
+        assertThat(situacion(ultimo)).isEqualTo("RETIRADO/0/1");
+    }
+
+    @Test
     @DisplayName("rechaza: la previa dice el mismo impedimento que el pedido, y nadie ve la de un compañero")
     void previaRechazada() {
         UUID grupo = iniciado();
@@ -107,7 +125,8 @@ class CU65RetiroConCuotaVencidaTest extends BaseDeCicloCompleto {
                         Dinero.de(aportado, Moneda.BOB),
                         Dinero.cero(Moneda.BOB),
                         Dinero.de(vencido, Moneda.BOB),
-                        Dinero.cero(Moneda.BOB)),
+                        Dinero.cero(Moneda.BOB),
+                        java.util.Optional.empty()),
                 ContextoSesion.de(
                         quien, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()))));
     }
