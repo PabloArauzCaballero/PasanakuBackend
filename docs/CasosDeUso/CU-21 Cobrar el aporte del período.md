@@ -485,4 +485,4 @@ Y repetir la misma clave, sin confirmacion o con una nueva, devuelve el mismo pa
 
 ## Ver también
 
-[[CU-12 Transferir saldo entre billeteras]] · [[CU-22 Liquidar y entregar el fondo]] · [[CU-51 Ejecutar el cierre diario]] · [[CU-59 Mantener el calendario de días no hábiles]] · [[CU-81 Programar recordatorios de aporte]] · [[CU-82 Procesar una respuesta entrante]] · [[CU-99 Dar de alta un proveedor de pago y enrutar el cobro]]
+[[CU-173 Resolver un pago por QR sin aplicar]] · [[CU-12 Transferir saldo entre billeteras]] · [[CU-22 Liquidar y entregar el fondo]] · [[CU-51 Ejecutar el cierre diario]] · [[CU-59 Mantener el calendario de días no hábiles]] · [[CU-81 Programar recordatorios de aporte]] · [[CU-82 Procesar una respuesta entrante]] · [[CU-99 Dar de alta un proveedor de pago y enrutar el cobro]]

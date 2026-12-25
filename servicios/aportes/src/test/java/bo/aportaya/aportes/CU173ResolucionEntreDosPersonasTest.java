@@ -164,7 +164,7 @@ class CU173ResolucionEntreDosPersonasTest extends BaseDePagosSinAplicar {
     }
 
     @Test
-    @DisplayName("limite: la bandeja muestra la propuesta sin revisar y pagina sin repetir ni saltar")
+    @DisplayName("cuadre: la bandeja muestra la propuesta sin revisar y pagina sin repetir ni saltar")
     void bandeja() {
         for (int i = 0; i < 5; i++) {
             aviso("eb-" + i, "ref-nadie-" + i, "10.00", T0);

@@ -24,10 +24,10 @@
   {
    "nombre": "aportes",
    "descripcion": "Aportes, Pagos QR y Conciliación. Que \"pagué\" signifique \"el banco lo confirmó\".",
-   "tablas": 26,
-   "tablasDeNegocio": 22,
-   "columnas": 252,
-   "relaciones": 40,
+   "tablas": 28,
+   "tablasDeNegocio": 24,
+   "columnas": 277,
+   "relaciones": 45,
    "appendOnly": 6,
    "conDatosPersonales": 1,
    "servicio": "aportes"
@@ -2874,6 +2874,16 @@
      },
      {
       "columna": "obligacion_id",
+      "tabla": "pago_sin_aplicar",
+      "esquema": "aportes",
+      "columnaDestino": "id",
+      "restriccion": "fk_pago_sin_aplicar_obligacion_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "obligacion_id",
       "tabla": "registro_incumplimiento",
       "esquema": "garantia",
       "columnaDestino": "id",
@@ -2914,7 +2924,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.cupo, grupos.grupo, grupos.participante, grupos.periodo, obligacion_aporte, plan_regularizacion, politica_mora. La referencian garantia.cobertura_incumplimiento, garantia.registro_incumplimiento, nucleo_financiero.transferencia_p2p, obligacion_aporte, orden_cobro, pago, tarifas.cargo_comision. Reglas nombradas: uq_obligacion_periodo_cupo.",
+   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.cupo, grupos.grupo, grupos.participante, grupos.periodo, obligacion_aporte, plan_regularizacion, politica_mora. La referencian garantia.cobertura_incumplimiento, garantia.registro_incumplimiento, nucleo_financiero.transferencia_p2p, obligacion_aporte, orden_cobro, pago_sin_aplicar, pago, tarifas.cargo_comision. Reglas nombradas: uq_obligacion_periodo_cupo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 6,
@@ -3405,6 +3415,16 @@
      },
      {
       "columna": "orden_cobro_id",
+      "tabla": "pago_sin_aplicar",
+      "esquema": "aportes",
+      "columnaDestino": "id",
+      "restriccion": "fk_pago_sin_aplicar_orden_cobro_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "orden_cobro_id",
       "tabla": "enlace_pago_notificado",
       "esquema": "notificaciones",
       "columnaDestino": "id",
@@ -3415,7 +3435,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de obligacion_aporte, proveedor_pago. La referencian enlace_pago_rapido, intento_pago, notificaciones.enlace_pago_notificado, qr_cobro. Reglas nombradas: uq_orden_cobro_idem, ck_orden_cobro_comision_aparte.",
+   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de obligacion_aporte, proveedor_pago. La referencian enlace_pago_rapido, intento_pago, notificaciones.enlace_pago_notificado, pago_sin_aplicar, qr_cobro. Reglas nombradas: uq_orden_cobro_idem, ck_orden_cobro_comision_aparte.",
    "clasificacion": {
     "personales": 0,
     "financieros": 3,
@@ -3505,6 +3525,11 @@
        "operationId": "darDeAltaProveedor"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-173",
+     "titulo": "Resolver un pago por QR sin aplicar",
+     "endpoints": []
     }
    ]
   },
@@ -3822,6 +3847,16 @@
      },
      {
       "columna": "pago_id",
+      "tabla": "pago_sin_aplicar",
+      "esquema": "aportes",
+      "columnaDestino": "id",
+      "restriccion": "fk_pago_sin_aplicar_pago_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "pago_id",
       "tabla": "webhook_pasarela",
       "esquema": "aportes",
       "columnaDestino": "id",
@@ -3852,7 +3887,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, intento_pago, obligacion_aporte, proveedor_pago. La referencian conciliacion, constancia_pago, disputa_pago, garantia.abono_recuperacion, historial_estado_pago, historial_estado_webhook, nucleo_financiero.orden_recarga, reembolso, webhook_pasarela. Reglas nombradas: uq_pago_idem.",
+   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, intento_pago, obligacion_aporte, proveedor_pago. La referencian conciliacion, constancia_pago, disputa_pago, garantia.abono_recuperacion, historial_estado_pago, historial_estado_webhook, nucleo_financiero.orden_recarga, pago_sin_aplicar, reembolso, webhook_pasarela. Reglas nombradas: uq_pago_idem.",
    "clasificacion": {
     "personales": 1,
     "financieros": 3,
@@ -3978,8 +4013,249 @@
        "operationId": "procesarRespuestaEntrante"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-173",
+     "titulo": "Resolver un pago por QR sin aplicar",
+     "endpoints": []
     }
    ]
+  },
+  {
+   "tabla": "pago_sin_aplicar",
+   "esquema": "aportes",
+   "tipo": "NEGOCIO",
+   "modulo": "03",
+   "nombreModulo": "Aportes, Pagos QR y Conciliación",
+   "servicio": "aportes",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Un pago que la pasarela confirmó con firma válida y que no se pudo acreditar a ninguna cuota: la orden no existe, el importe es otro, la cuota ya estaba pagada.",
+    "negocio": "Que ninguna plata que entró quede sin dueño. La persona pagó y tiene derecho a saber dónde está; Tesorería la ve y la resuelve.",
+    "porQue": "Antes el aviso quedaba descartado: la plata estaba en el banco y ningún registro lo decía. No sirve [[excepcion_conciliacion]], que nace de conciliar un pago que ya existe."
+   },
+   "notaDeSistema": "Una fila por aviso (webhook_id único). El importe es lo que confirmó la pasarela, no lo que pedía la orden; sin importe legible queda en NULL y no se asienta. Lo recibido no se edita: solo avanza de PENDIENTE a APLICADO o ANULADO, una vez (R-BIL-41).\n\n*Fuente: E6 (2026-12-25), condición 74 de producción.*",
+   "reglas": [
+    "ck_pago_sin_aplicar_importe",
+    "ck_pago_sin_aplicar_orden",
+    "ck_pago_sin_aplicar_cierre",
+    "uq_pago_sin_aplicar_pago"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "webhook_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de webhook en pago_sin_aplicar.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "proveedor_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "proveedor_pago",
+     "negocio": "Referencia por clave foránea a la entidad proveedor_pago.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a proveedor_pago, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "aportes"
+    },
+    {
+     "nombre": "orden_cobro_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "orden_cobro",
+     "negocio": "Referencia por clave foránea a la entidad orden_cobro.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a orden_cobro, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "aportes"
+    },
+    {
+     "nombre": "obligacion_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "obligacion_aporte",
+     "negocio": "Referencia por clave foránea a la entidad obligacion_aporte.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a obligacion_aporte, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "aportes"
+    },
+    {
+     "nombre": "usuario_pagador_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de usuario pagador en pago_sin_aplicar.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "referencia_proveedor",
+     "tipo": "VARCHAR(120)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa referencia proveedor en el modelo de pago_sin_aplicar.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(120), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "monto",
+     "tipo": "DECIMAL(14,2)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Importe monetario principal de la transacción o concepto financiero.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(14,2), opcional, sensibilidad financiero.",
+     "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(25)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Justificación declarada o causal que originó la creación, rechazo o transición del registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(25), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "pago_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "pago",
+     "negocio": "Referencia por clave foránea a la entidad pago.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a pago.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "aportes"
+    },
+    {
+     "nombre": "recibido_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de recibido en pago_sin_aplicar.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "resuelto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de resuelto en pago_sin_aplicar.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "proveedor_id",
+      "tabla": "proveedor_pago",
+      "esquema": "aportes",
+      "columnaDestino": "id",
+      "restriccion": "fk_pago_sin_aplicar_proveedor_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "orden_cobro_id",
+      "tabla": "orden_cobro",
+      "esquema": "aportes",
+      "columnaDestino": "id",
+      "restriccion": "fk_pago_sin_aplicar_orden_cobro_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "obligacion_id",
+      "tabla": "obligacion_aporte",
+      "esquema": "aportes",
+      "columnaDestino": "id",
+      "restriccion": "fk_pago_sin_aplicar_obligacion_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "pago_id",
+      "tabla": "pago",
+      "esquema": "aportes",
+      "columnaDestino": "id",
+      "restriccion": "fk_pago_sin_aplicar_pago_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ],
+    "entrantes": [
+     {
+      "columna": "pago_sin_aplicar_id",
+      "tabla": "resolucion_pago_sin_aplicar",
+      "esquema": "aportes",
+      "columnaDestino": "id",
+      "restriccion": "fk_resolucion_pago_sin_aplicar_pago_sin_aplicar_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ]
+   },
+   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de obligacion_aporte, orden_cobro, pago, proveedor_pago. La referencian resolucion_pago_sin_aplicar. Reglas nombradas: ck_pago_sin_aplicar_importe, ck_pago_sin_aplicar_orden, ck_pago_sin_aplicar_cierre, uq_pago_sin_aplicar_pago.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 1,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "plan_regularizacion",
@@ -4709,6 +4985,16 @@
      },
      {
       "columna": "proveedor_id",
+      "tabla": "pago_sin_aplicar",
+      "esquema": "aportes",
+      "columnaDestino": "id",
+      "restriccion": "fk_pago_sin_aplicar_proveedor_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "proveedor_id",
       "tabla": "webhook_pasarela",
       "esquema": "aportes",
       "columnaDestino": "id",
@@ -4759,7 +5045,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian entregas.orden_desembolso, extracto_bancario, nucleo_financiero.orden_recarga, nucleo_financiero.orden_retiro, orden_cobro, pago, tarifas.costo_proveedor_operacion, webhook_pasarela. Reglas nombradas: uq_proveedor_pago_clave.",
+   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian entregas.orden_desembolso, extracto_bancario, nucleo_financiero.orden_recarga, nucleo_financiero.orden_retiro, orden_cobro, pago_sin_aplicar, pago, tarifas.costo_proveedor_operacion, webhook_pasarela. Reglas nombradas: uq_proveedor_pago_clave.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -5349,6 +5635,165 @@
      ]
     }
    ]
+  },
+  {
+   "tabla": "resolucion_pago_sin_aplicar",
+   "esquema": "aportes",
+   "tipo": "NEGOCIO",
+   "modulo": "03",
+   "nombreModulo": "Aportes, Pagos QR y Conciliación",
+   "servicio": "aportes",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "La propuesta de una persona de Tesorería para resolver un pago sin aplicar, y quién la aprobó o la rechazó.",
+    "negocio": "Mover plata de alguien sin una segunda mirada es la forma más simple de desviarla o de equivocarse.",
+    "porQue": "Sin la propuesta guardada, la segunda persona no sabría qué está aprobando ni quedaría rastro de quién decidió."
+   },
+   "notaDeSistema": "Una sola propuesta PENDIENTE por pago (uq_resolucion_pago_sin_aplicar_viva). La base impide que quien propone revise. A dónde vuelve la plata que no va a la cuota no está decidido: no hay acción para eso.\n\n*Fuente: E6 (2026-12-25); R-SEG-04.*",
+   "reglas": [
+    "ck_resolucion_pago_sin_aplicar_cuatro_ojos",
+    "ck_resolucion_pago_sin_aplicar_revision",
+    "ck_resolucion_pago_sin_aplicar_rechazo",
+    "uq_resolucion_pago_sin_aplicar_viva"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "pago_sin_aplicar_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "pago_sin_aplicar",
+     "negocio": "Referencia por clave foránea a la entidad pago_sin_aplicar.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a pago_sin_aplicar, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "aportes"
+    },
+    {
+     "nombre": "accion",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa accion en el modelo de resolucion_pago_sin_aplicar.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(300)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Justificación declarada o causal que originó la creación, rechazo o transición del registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(300), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesta_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa propuesta por en el modelo de resolucion_pago_sin_aplicar.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesta_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de propuesta en resolucion_pago_sin_aplicar.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "revisada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa revisada por en el modelo de resolucion_pago_sin_aplicar.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "revisada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de revisada en resolucion_pago_sin_aplicar.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_rechazo",
+     "tipo": "VARCHAR(300)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa motivo rechazo en el modelo de resolucion_pago_sin_aplicar.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(300), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "pago_sin_aplicar_id",
+      "tabla": "pago_sin_aplicar",
+      "esquema": "aportes",
+      "columnaDestino": "id",
+      "restriccion": "fk_resolucion_pago_sin_aplicar_pago_sin_aplicar_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de pago_sin_aplicar. Reglas nombradas: ck_resolucion_pago_sin_aplicar_cuatro_ojos, ck_resolucion_pago_sin_aplicar_revision, ck_resolucion_pago_sin_aplicar_rechazo, uq_resolucion_pago_sin_aplicar_viva.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "shedlock",
@@ -12095,6 +12540,11 @@
     {
      "casoDeUso": "CU-159",
      "titulo": "Declarar un incidente operativo y llevarlo hasta resuelto",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-173",
+     "titulo": "Resolver un pago por QR sin aplicar",
      "endpoints": []
     },
     {
@@ -71200,6 +71650,11 @@
        "operationId": "listarVentasDelSocio"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-173",
+     "titulo": "Resolver un pago por QR sin aplicar",
+     "endpoints": []
     }
    ]
   },

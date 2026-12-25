@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 139
+total_casos: 140
 fecha: 2026-08-14
 ---
 
@@ -89,6 +89,7 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-17 Bloquear saldo por orden de autoridad]] | Cumplir un oficio | Autoridad · Legal | UIF · judicial |
 | [[CU-18 Registrar y verificar una cuenta bancaria de destino]] | Titularidad probada y número cifrado | Usuario | ASFI Seguridad · UIF |
 | [[CU-19 Reembolsar un pago y atender una disputa]] | Devolver con asiento y responder contracargos | Soporte · Supervisor | ASFI · reglas de marca |
+| [[CU-173 Resolver un pago por QR sin aplicar]] | Que ningún pago confirmado quede sin registro | Tesorería | Ley 393 · Ley 453 |
 
 ### Circuito de dinero del pasanaku
 
