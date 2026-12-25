@@ -123,6 +123,27 @@ void main() {
     },
   );
 
+  for (final (estado, codigo) in const [
+    (503, 'AP-CU00-03'), // se venció el plazo y no se sabe cómo terminó
+    (422, 'AP-CU999-99'), // uno que esta versión de la app no conoce
+    (500, 'AP-INT-500'),
+  ]) {
+    test('inválido: $estado $codigo no es «no se hizo»: queda en duda y retoma '
+        'la MISMA compra', () async {
+      final almacen = AlmacenEnMemoria();
+      final errores = <Object?>[];
+      final primera = await comprar(
+        almacen,
+        estado: estado,
+        codigo: codigo,
+        errores: errores,
+      );
+      expect(primera, isNotNull);
+      expect(errores.single, isNotNull);
+      expect(await comprar(almacen, estado: 201), primera);
+    });
+  }
+
   test('límite: mientras se procesa también se conserva', () async {
     final almacen = AlmacenEnMemoria();
     final primera = await comprar(
