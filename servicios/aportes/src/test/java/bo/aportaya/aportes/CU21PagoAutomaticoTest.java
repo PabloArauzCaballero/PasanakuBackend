@@ -2,9 +2,6 @@ package bo.aportaya.aportes;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.plataforma.dominio.Reloj;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.Executors;
 import org.junit.jupiter.api.DisplayName;
@@ -39,6 +36,7 @@ class CU21PagoAutomaticoTest extends BaseDePagoAutomatico {
     @DisplayName("reintento · no alcanza: no se cobra nada y se avisa; el mismo día no insiste, al día siguiente sí")
     void noAlcanza() {
         var o = encendida(fixtura.usuario(), 0);
+        conGraciaDe(o.id(), 3);
         correr();
         debito(o.id(), elPago(o.id()), false);
 
@@ -50,11 +48,75 @@ class CU21PagoAutomaticoTest extends BaseDePagoAutomatico {
         correr();
         assertThat(pagos(o.id())).as("un intento por dia").isEqualTo(1);
 
-        reloj = Reloj.fijo(Instant.now().plus(Duration.ofDays(1)));
+        enElDia(1);
         assertThat(correr().pedidas()).isEqualTo(1);
         assertThat(pagos(o.id())).isEqualTo(2);
         debito(o.id(), elPago(o.id()), true);
         assertThat(cuota(o.id())).isEqualTo("PAGADO");
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una cuota con pago automático, sin saldo y tres días de gracia · Cuando se intenta cada día hasta el último antes de la mora · Entonces se avisa solo el primer fallo y el del último día · Y después de la gracia no se intenta más")
+    void avisaElPrimeroYElUltimo() {
+        var o = encendida(fixtura.usuario(), 0);
+        conGraciaDe(o.id(), 3);
+        for (int dia = 0; dia <= 3; dia++) {
+            enElDia(dia);
+            assertThat(correr().pedidas()).as("dia " + dia).isEqualTo(1);
+            debito(o.id(), elPago(o.id()), false);
+        }
+        assertThat(avisos(o.id())).containsExactly("true/true", "true/false", "true/false", "true/true");
+
+        enElDia(4);
+        assertThat(correr().pedidas()).as("ya corresponde la mora").isZero();
+        assertThat(pagos(o.id())).isEqualTo(4);
+    }
+
+    @Test
+    @DisplayName(
+            "reintento · sin gracia hay un solo intento y un solo aviso; el rechazo de un pago a mano se avisa siempre")
+    void sinGraciaYAMano() {
+        var sola = encendida(fixtura.usuario(), 0);
+        conGraciaDe(sola.id(), 0);
+        correr();
+        debito(sola.id(), elPago(sola.id()), false);
+        assertThat(avisos(sola.id())).containsExactly("true/true");
+        enElDia(1);
+        assertThat(correr().pedidas()).isZero();
+
+        enElDia(0);
+        UUID persona = fixtura.usuario();
+        var o = encendida(persona, 0);
+        conGraciaDe(o.id(), 3);
+        correr();
+        debito(o.id(), elPago(o.id()), false);
+        for (int i = 0; i < 2; i++) {
+            pagarAMano(o, persona);
+            debito(o.id(), elPago(o.id()), false);
+        }
+        assertThat(avisos(o.id())).containsExactly("true/true", "false/true", "false/true");
+    }
+
+    @Test
+    @DisplayName("rechaza · si la persona paga a mano o lo apaga después del primer fallo, no se intenta más")
+    void pagoOApago() {
+        UUID persona = fixtura.usuario();
+        var pagada = encendida(persona, 0);
+        var apagada = encendida(fixtura.usuario(), 0);
+        conGraciaDe(pagada.id(), 3);
+        conGraciaDe(apagada.id(), 3);
+        correr();
+        debito(pagada.id(), elPago(pagada.id()), false);
+        debito(apagada.id(), elPago(apagada.id()), false);
+
+        pagarAMano(pagada, persona);
+        debito(pagada.id(), elPago(pagada.id()), true);
+        fijar(apagada.participanteId(), false, persona);
+        enElDia(1);
+        assertThat(correr().pedidas()).isZero();
+        assertThat(pagos(pagada.id())).isEqualTo(2);
+        assertThat(pagos(apagada.id())).isEqualTo(1);
     }
 
     @Test

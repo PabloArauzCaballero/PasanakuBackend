@@ -16,6 +16,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class PagoAutomaticoRepositorio {
 
+    /** Con que empieza la clave de un pago automatico; sigue el dia. La de una persona es un UUID y nunca empieza asi. */
+    public static final String CLAVE = "auto:";
+
     /** Una cuota con el pago automatico encendido, vencida (fecha limite de pago cumplida) y con saldo pendiente. */
     public record Candidata(
             UUID obligacionId, UUID participanteId, UUID periodoId, Dinero pendiente, UUID encendidoPor) {}
@@ -85,6 +88,33 @@ public class PagoAutomaticoRepositorio {
                         f.get("usuario_id", UUID.class)));
     }
 
+    /** Si un pago rechazado lo pidio el proceso, y si ese rechazo se le avisa a la persona. */
+    public record Rechazo(boolean automatico, boolean avisar) {}
+
+    /**
+     * Uno que pidio la persona se avisa siempre. De los automaticos de una cuota, el primero que falla y el del ultimo dia antes
+     * de la mora: los del medio se repiten cada dia y no le dicen nada nuevo. Se llama con el rechazo YA escrito.
+     */
+    public Rechazo rechazo(DSLContext dsl, UUID pagoId) {
+        return dsl.fetchOne(
+                        """
+                        SELECT a.automatico,
+                               NOT a.automatico
+                               OR a.clave_idempotencia = ? || o.fecha_fin_gracia::text
+                               OR NOT EXISTS (SELECT 1 FROM aportes.pago otro
+                                                JOIN aportes.historial_estado_pago h ON h.pago_id = otro.id
+                                               WHERE otro.obligacion_id = a.obligacion_id AND otro.id <> a.id
+                                                 AND otro.clave_idempotencia LIKE ? || '%' AND h.estado_nuevo = 'RECHAZADO')
+                               AS avisar
+                          FROM (SELECT p.id, p.obligacion_id, p.clave_idempotencia,
+                                       COALESCE(p.clave_idempotencia LIKE ? || '%', false) AS automatico
+                                  FROM aportes.pago p WHERE p.id = ?) a
+                          JOIN aportes.obligacion_aporte o ON o.id = a.obligacion_id
+                        """,
+                        CLAVE, CLAVE, CLAVE, pagoId)
+                .map(f -> new Rechazo(f.get("automatico", Boolean.class), f.get("avisar", Boolean.class)));
+    }
+
     public List<Candidata> vencidas(DSLContext dsl, LocalDate hoy) {
         return dsl.fetch(
                         """
@@ -96,12 +126,14 @@ public class PagoAutomaticoRepositorio {
                            AND o.tipo = 'APORTE_PERIODICO'
                            AND o.estado IN ('PENDIENTE', 'PAGADO_PARCIAL')
                            AND o.fecha_vencimiento <= ?
+                           AND o.fecha_fin_gracia >= ?
                            AND o.saldo_pendiente > 0
                         """
                                 + PagoEnProcesoRepositorio.SIN_PAGO_EN_PROCESO
                                 + """
                          ORDER BY o.fecha_vencimiento, o.id
                         """,
+                        hoy,
                         hoy)
                 .map(f -> new Candidata(
                         f.get("id", UUID.class),

@@ -1,4 +1,4 @@
-> **AVANCE: 5 / 5 — 100,0 %.** Queda apagado hasta que `grupos` tenga su ruta.
+> **AVANCE: 6 / 6 — 100,0 %.** Queda apagado hasta que `grupos` tenga su ruta.
 
 # Reporte — El pago automático de la cuota, de verdad
 
@@ -12,7 +12,8 @@
 | H1.S1.M2 | El débito se pide a nombre de la persona, y la cuota queda pagada recién con el débito | `CU21PagoAutomaticoTest` | PASS |
 | H1.S1.M3 | Si no alcanza, no se cobra nada, sale el aviso y se intenta al día siguiente. Un intento por día, también con dos réplicas | `CU21PagoAutomaticoTest` | PASS |
 | H1.S1.M4 | Interruptor apagado por omisión. Encendido sin la cuenta de servicio, el servicio no arranca | `ArranquePagoAutomaticoTest`, `TitularParaCobroPorHttpTest` | PASS |
-| H1.S1.M5 | Regresión de `aportes`: 689 pruebas, 0 fallas | los cinco corredores | PASS |
+| H1.S1.M5 | De cuatro intentos fallidos se avisan dos: el primero y el del último día de gracia. Después de la gracia no se intenta más; tampoco si la persona paga a mano o lo apaga | `CU21PagoAutomaticoTest` | PASS |
+| H1.S1.M6 | Regresión de `aportes`: 692 pruebas, 0 fallas | los cinco corredores | PASS |
 
 ## A medias
 ninguna.
@@ -45,7 +46,7 @@ ninguna microtarea de este plan. Para habilitarlo falta la ruta de `grupos` (ped
 
 ## Riesgos residuales
 - Con gracia de cero días hay un solo intento antes de la mora, el día que vence.
-- Un intento fallido por día es un aviso por día.
+- El evento dice si se avisa (`avisar`); respetarlo es de `notificaciones` (pedido a E12). Sin ese cambio saldría un aviso por día, así que va antes de encender el interruptor.
 
 ## Decisiones y ambigüedades
-- **Reintentar cada día durante la gracia, con un aviso por intento, es un supuesto.** Confirmar con el usuario.
+- Un intento por día hasta la mora, con aviso solo del primer fallo y del último intento: decisión provisional de la orquestadora, que la informa al usuario.

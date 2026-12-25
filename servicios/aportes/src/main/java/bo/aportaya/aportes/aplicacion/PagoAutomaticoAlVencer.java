@@ -17,10 +17,11 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * El pago automatico de la cuota: opcional, lo enciende la persona con su segundo factor, y se intenta el dia que vence y cada
- * dia siguiente mientras la cuota no este en mora (supuesto a confirmar). Cobra la cuota completa o nada.
+ * dia siguiente mientras dure la gracia. Cobra la cuota completa o nada.
  *
  * <p>Pide el debito a nombre de la PERSONA, como si lo hubiera tocado ella: {@code nucleo-financiero} decide si le alcanza, y
- * hasta entonces la cuota no figura pagada. Si no alcanza, el pago queda {@code RECHAZADO} y la persona recibe el aviso.
+ * hasta entonces la cuota no figura pagada. Si no alcanza, el pago queda {@code RECHAZADO}; se avisa el primer fallo y el del
+ * ultimo dia ({@link PagoAutomaticoRepositorio#rechazo}).
  *
  * <p>Un intento por cuota y por dia ({@link #claveDe}): otra replica u otra corrida devuelven el mismo pago. Cada cuota va en
  * su transaccion y el fallo de una no frena a las demas.
@@ -32,7 +33,7 @@ public class PagoAutomaticoAlVencer {
 
     /** Unica por cuota (la base la busca junto con la obligacion): alcanza con el dia. */
     public static String claveDe(LocalDate dia) {
-        return "auto:" + dia;
+        return PagoAutomaticoRepositorio.CLAVE + dia;
     }
 
     /** Que paso con cada cuota candidata: {@code pedidas} espera el debito, no es «cobradas». */

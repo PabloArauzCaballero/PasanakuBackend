@@ -7,8 +7,9 @@ Está apagado por omisión (`PAGO_AUTOMATICO_HABILITADO=false`). Apagado, encend
 1. La base, con la columna `aportes.preferencia_pago_automatico.encendido_por`.
 2. `grupos` con la ruta `consultarTitularParaCobro` (pacto `aportes-grupos-titular-para-cobro.json`).
 3. La cuenta de servicio de `aportes` en `identidad` (`APORTES_SERVICIO_TELEFONO`, `_CLAVE` y `_TOTP_SEMILLA`). Sin ella, `aportes` no arranca con el interruptor encendido.
-4. `aportes` con `PAGO_AUTOMATICO_HABILITADO=true`.
-5. La app que lo ofrece.
+4. `notificaciones` que respete el campo `avisar` de `aportes.aporte_compensado`. Sin eso, quien no tiene saldo recibe un aviso por día.
+5. `aportes` con `PAGO_AUTOMATICO_HABILITADO=true`.
+6. La app que lo ofrece.
 
 ## Cómo comprobar que cobra
 

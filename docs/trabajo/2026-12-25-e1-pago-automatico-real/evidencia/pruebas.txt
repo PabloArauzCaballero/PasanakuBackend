@@ -11,3 +11,9 @@ aplicar 2 rc=0
  encendido_por   | uuid   (opcional)
 
 == Generados y verificadores == rc=0 · clientes Dart y simulado sin desfase
+
+== Avisos solo del primer fallo y del ultimo intento (cambio posterior) ==
+./gradlew :servicios:aportes:{check,webTest,integrationTest,contractTest,sagaTest}
+unitarias 139 · web 156 · barrido 4 · integracion 387 · contrato 6 -> 0 fallas, 0 omitidas
+BUILD SUCCESSFUL in 3m 16s
+CU21PagoAutomaticoTest: 7 pruebas, 0 fallas

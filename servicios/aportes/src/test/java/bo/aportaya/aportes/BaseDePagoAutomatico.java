@@ -21,6 +21,9 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -82,19 +85,52 @@ abstract class BaseDePagoAutomatico extends BaseDeAportes {
     }
 
     protected Resultado correr() {
+        return new PagoAutomaticoAlVencer(
+                        new Datos(dsl),
+                        new PagoAutomaticoRepositorio(),
+                        conSaldo(),
+                        grupos,
+                        reloj,
+                        transaccion.getTransactionManager())
+                .correr(sistema());
+    }
+
+    private CU21PagarConSaldo conSaldo() {
         var datos = new Datos(dsl);
         var obligaciones = new ObligacionRepositorio();
         var pagos = new PagoRepositorio();
         var pedido =
                 new CU21CobrarAporte(datos, obligaciones, pagos, new Outbox("aportes"), mora(), Reloj.delSistema());
-        return new PagoAutomaticoAlVencer(
-                        datos,
-                        new PagoAutomaticoRepositorio(),
-                        new CU21PagarConSaldo(datos, obligaciones, pagos, pedido, SIN_ORDEN),
-                        grupos,
-                        reloj,
-                        transaccion.getTransactionManager())
-                .correr(sistema());
+        return new CU21PagarConSaldo(datos, obligaciones, pagos, pedido, SIN_ORDEN);
+    }
+
+    protected void pagarAMano(Obligacion o, UUID persona) {
+        transaccion.executeWithoutResult(t -> conSaldo()
+                .pagarConSaldo(UUID.randomUUID().toString(), o.id(), Optional.empty(), true, contextoDe(persona)));
+    }
+
+    protected void enElDia(int dia) {
+        reloj = Reloj.fijo(Instant.now().plus(Duration.ofDays(dia)));
+    }
+
+    /** La gracia de la cuota termina {@code dias} despues de su vencimiento. */
+    protected void conGraciaDe(UUID obligacion, int dias) {
+        dslFixtura.execute(
+                "UPDATE aportes.obligacion_aporte SET fecha_fin_gracia = fecha_vencimiento + ? WHERE id = ?",
+                dias,
+                obligacion);
+    }
+
+    /** {@code automatico/avisar} de cada rechazo de esa cuota, en orden. */
+    protected List<String> avisos(UUID obligacion) {
+        return dslFixtura
+                .fetch(
+                        """
+                        SELECT (payload->>'automatico') || '/' || (payload->>'avisar') FROM aportes.evento_dominio
+                         WHERE tipo = 'aportes.aporte_compensado' AND agregado_id = ? ORDER BY ocurrido_en
+                        """,
+                        obligacion)
+                .getValues(0, String.class);
     }
 
     private static ContextoSesion sistema() {

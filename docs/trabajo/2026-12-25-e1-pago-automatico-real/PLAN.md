@@ -8,14 +8,14 @@
 1. El trabajo de las 00:30 busca las cuotas que vencen hoy o ya vencieron, con el pago encendido, impagas y sin un pago en proceso.
 2. A `grupos` le pregunta, con la identidad de servicio, **quién es hoy la persona** de esa participación y si el período sigue abierto. No se guarda al encender: una participación puede cambiar de manos.
 3. Pide el débito a nombre de esa persona, igual que si lo hubiera tocado ella (#1052). **No pregunta el saldo**: quien decide es `nucleo-financiero`, al debitar. Así no hay un segundo saldo que pueda discrepar.
-4. Si no alcanza, el pago queda `RECHAZADO` y sale `aportes.aporte_compensado`, que `notificaciones` ya convierte en aviso. Al día siguiente se intenta de nuevo, hasta que la cuota pase a mora.
+4. Si no alcanza, el pago queda `RECHAZADO` y sale `aportes.aporte_compensado`, que `notificaciones` convierte en aviso (rama de E12). Se intenta una vez por día mientras dure la gracia; después, nunca más. El evento trae `avisar`: solo el primer fallo y el del último día.
 
 La clave es `auto:<fecha>`: un intento por cuota y por día, aunque corran dos réplicas.
 
 ## Alcance
 - IN: lo de arriba; el pacto con `grupos`; el interruptor de despliegue.
 - OUT: la ruta de `grupos` (es de E17: va contra un doble hasta que exista); las pantallas; pagar una cuota ya en mora.
-- Ambigüedades: reintentar cada día durante la gracia, con un aviso por intento. Es un supuesto: confirmar con el usuario.
+- Decisión provisional de la orquestadora (2026-12-25; ella la informa al usuario): un intento por día hasta la mora, con aviso solo del primer fallo y del último intento. Si la persona paga a mano o lo apaga, no se intenta más.
 
 ## H1 — La cuota se cobra sola, a nombre de la persona
 **CA:** Dada una persona con el pago encendido y saldo, cuando vence su cuota, entonces se pide un débito a su nombre y la cuota queda pagada con el débito hecho. **DoD:** pruebas con el rol real y regresión de `aportes`. **Estado:** HECHO
@@ -28,7 +28,8 @@ La clave es `auto:<fecha>`: un intento por cuota y por día, aunque corran dos r
 | H1.S1.M2 | Pedir el débito a nombre de la persona | `usuarioId` es el suyo; la cuota queda pagada recién con el débito | `:servicios:aportes:integrationTest --tests '*CU21PagoAutomatico*'` | HECHO (`evidencia/pruebas.txt`) |
 | H1.S1.M3 | No alcanza: aviso, y se reintenta al día siguiente | Un intento por día; dos réplicas, uno solo | idem | HECHO (`evidencia/pruebas.txt`) |
 | H1.S1.M4 | Interruptor de despliegue, apagado por omisión | Apagado, encender responde AP-CU21-16; encendido sin credencial, el servicio no arranca | `--tests '*ArranquePagoAutomatico*'` | HECHO (`evidencia/pruebas.txt`) |
-| H1.S1.M5 | Regresión de `aportes` | 0 fallas | los cinco corredores | HECHO (`evidencia/pruebas.txt`) |
+| H1.S1.M5 | Avisar solo el primer fallo y el del último día; nada después de la gracia | Con cuatro intentos fallidos salen dos avisos; un pago a mano rechazado se avisa siempre | `--tests '*CU21PagoAutomatico*'` | HECHO (`evidencia/pruebas.txt`) |
+| H1.S1.M6 | Regresión de `aportes` | 0 fallas | los cinco corredores | HECHO (`evidencia/pruebas.txt`) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

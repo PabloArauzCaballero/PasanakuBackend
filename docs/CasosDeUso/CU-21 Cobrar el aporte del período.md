@@ -177,7 +177,7 @@ export const ErroresCU21 = {
 | --- | --- | --- |
 | `aporte.confirmado` | Reputación, tablero del grupo y cancelación de recordatorios | `BILLETERA_OPERAR` |
 | `aporte.vencido` | Recargo y, superado el umbral, incumplimiento | — |
-| `aporte_compensado` | Aviso a la persona de que su aporte no se aplicó por falta de saldo | — (consume `nucleo_financiero.aporte_no_aplicado`) |
+| `aporte_compensado` | Aviso a la persona de que su aporte no se aplicó por falta de saldo. Trae `automatico` y `avisar`: de los intentos automáticos se avisa el primer fallo y el del último día de gracia; con `avisar` en `false` no se manda nada | — (consume `nucleo_financiero.aporte_no_aplicado`) |
 | `aportes.cuota_en_mora` | **P-16** (Pablo, 2026-12-03): cada cuota impaga pasa a `EN_MORA` (una vez) el día siguiente al fin de su gracia (trabajo diario, `disparador = VENCIMIENTO_DE_GRACIA`, R19-01) o al abrir un periodo posterior si ya estaba vencida (`APERTURA_DE_PERIODO`). Si un movimiento de saldo deja impaga una cuota con la gracia vencida (pago parcial `COBRO_PARCIAL`, reversa CU-14 `REVERSA_DE_APORTE`, reembolso CU-19 `REEMBOLSO`, compensación `COMPENSACION`), pasa a `EN_MORA` por el mismo punto (R19-07). Un solo aviso por cuota en toda su vida, aunque salga de la mora y vuelva a entrar. Este hecho abre el expediente de [[CU-25 Declarar el incumplimiento con descargo y evidencia]] en `garantia` (origen `AUTOMATICO_VENCIMIENTO`, con su plazo de descargo; R19-02). Pacto: `contratos/pactos/aportes-garantia-cuota-en-mora.json`. No sanciona ni toca importes | — (trabajo diario y `grupos.periodo_abierto`) |
 
 > **Cómo se mueve el dinero (carril I).** `aportes` no escribe el libro (invariante 12): al acreditar emite
@@ -226,6 +226,11 @@ Dada una cuota de Bs 100 y saldo que alcanza
 Cuando se paga
 Entonces responde EN_PROCESO y sigue pendiente
 Y recién con el débito queda PAGADO
+
+Dada una cuota con pago automático, sin saldo y tres días de gracia
+Cuando se intenta cada día hasta el último antes de la mora
+Entonces se avisa solo el primer fallo y el del último día
+Y después de la gracia no se intenta más
 
 Dada una cuota con la gracia vencida y un pago en proceso
 Cuando corre la mora
