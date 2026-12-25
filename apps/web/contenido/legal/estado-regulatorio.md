@@ -1,15 +1,15 @@
 ---
 ruta: /legal/estado-regulatorio
 titulo: "Estado regulatorio"
-bajada: "El estado real del trámite de licencia de AportaYa ante la ASFI, con la fecha de la última actualización."
-descripcion: "Estado regulatorio de AportaYa: solicitud de licencia en trámite ante la ASFI (Res. ASFI/540/2025)."
+bajada: "Qué autorización tiene hoy AportaYa, con la fecha de la última actualización."
+descripcion: "Estado regulatorio de AportaYa: todavía sin autorización de la ASFI (Res. ASFI/540/2025)."
 indexable: true
-actualizado: 2026-09-09
+actualizado: 2026-12-25
 ---
 
 ## Estado actual
 
-**Solicitud de licencia en trámite ante la ASFI.** AportaYa no opera hoy como entidad financiera autorizada. El marco aplicable es el Reglamento para Empresas de Tecnología Financiera (Resolución ASFI/540/2025 del 3 de julio de 2025), que crea la figura de certificado de adecuación y, después, licencia de funcionamiento.
+**Sin autorización de la ASFI todavía.** AportaYa no opera hoy como entidad financiera autorizada. El marco aplicable es el Reglamento para Empresas de Tecnología Financiera (Resolución ASFI/540/2025 del 3 de julio de 2025), que crea la figura de certificado de adecuación y, después, licencia de funcionamiento.
 
 ## Qué significa esto para vos
 

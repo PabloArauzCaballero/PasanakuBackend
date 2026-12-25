@@ -63,16 +63,16 @@ type Bloque = { icono: NombreDeTrazo; titulo: string; texto: string; naranja?: b
 export class Producto {
   protected readonly pasos: Bloque[] = [
     { icono: 'grupo', titulo: 'Armá el grupo', texto: 'Elegís el monto del aporte, cada cuánto se aporta y cuántos cupos hay. El reglamento queda escrito y todos lo aceptan antes de que entre el primer boliviano.' },
-    { icono: 'dado', titulo: 'Se sortea el orden', texto: 'Publicamos el hash de la semilla antes del sorteo y la semilla después. Cualquiera puede recomputar el orden y comprobar que salió así.' },
-    { icono: 'calendario', titulo: 'Aportá cada período', texto: 'Desde tu saldo, con QR o en efectivo en un punto de atención. Te avisamos antes de que venza, no después.' },
+    { icono: 'dado', titulo: 'El orden sale de la calificación', texto: 'Cobra primero quien tiene mejor calificación, con el mismo criterio para todos. Entre quienes todavía no tienen historial decide un sorteo que cualquiera puede comprobar.' },
+    { icono: 'calendario', titulo: 'Aportá cada período', texto: 'Desde tu saldo o con QR. Te avisamos antes de que venza, no después.' },
     { icono: 'regalo', titulo: 'Recibí tu entrega', texto: 'Cuando te toca, el fondo del período completo entra a tu billetera. De ahí lo retirás a tu cuenta cuando quieras.' },
   ]
   protected readonly billetera: Bloque[] = [
-    { icono: 'billetera', titulo: 'Recargá y retirá', texto: 'Recargás por QR, transferencia o efectivo, y retirás a tu cuenta bancaria cuando quieras. Retirar es un derecho, no un favor.' },
+    { icono: 'billetera', titulo: 'Recargá y retirá', texto: 'Recargás con QR y retirás a tu cuenta bancaria cuando quieras. Retirar es un derecho, no un favor.' },
     { icono: 'qr', titulo: 'Aportá con QR', texto: 'Escaneás y aportás en segundos. El pago se concilia contra el extracto del banco, no contra una captura de pantalla en el grupo.', naranja: true },
-    { icono: 'mensaje', titulo: 'Te avisamos a tiempo', texto: 'Recordatorio antes del vencimiento y confirmación cuando el aporte entra, por WhatsApp o notificación. Vos elegís qué te llega.' },
-    { icono: 'candado', titulo: 'Custodia separada', texto: 'El dinero de los participantes no se mezcla con el de la plataforma. El encaje se verifica todos los días: si no cuadra, salta.', custodia: true },
+    { icono: 'mensaje', titulo: 'Te avisamos a tiempo', texto: 'Recordatorio antes del vencimiento y confirmación cuando el aporte entra, en la app o por correo. Vos elegís qué te llega.' },
+    { icono: 'candado', titulo: 'Custodia separada', texto: 'El dinero de los participantes no se mezcla con el de la plataforma. Si lo guardado no alcanza para cubrir los saldos, no sale ningún retiro nuevo hasta resolverlo.', custodia: true },
     { icono: 'escudoCheck', titulo: 'Si alguien no paga', texto: 'La entrega de ese turno espera hasta que se complete lo que falta: AportaYa no pone la plata. A quien debe se le reclama la deuda, y tiene derecho a explicarse antes de cualquier sanción.' },
-    { icono: 'engranaje', titulo: 'Organizador automático', texto: 'Los cobros, los recordatorios y el cierre de cada período los hace el sistema. Si preferís un organizador de carne y hueso, no cobra comisión.' },
+    { icono: 'engranaje', titulo: 'Organizador automático', texto: 'Los cobros y los recordatorios los hace el sistema. Si preferís un organizador de carne y hueso, no cobra comisión.' },
   ]
 }

@@ -55,9 +55,9 @@ import { Icono } from '../../../layout/icono'
 export class TransparenciaInicio {
   protected readonly diez = Array.from({ length: 10 })
   protected readonly promesas = [
-    { titulo: 'El sorteo no se puede arreglar.', texto: 'El orden de los turnos queda fijado antes de conocerse, y después se publica cómo salió. Un solo sorteo por grupo.' },
+    { titulo: 'El orden no se elige a dedo.', texto: 'Sale de la calificación de cada uno y queda fijo cuando el grupo arranca: no lo mueve el organizador ni lo movemos nosotros. Entre quienes no tienen historial se sortea, y ese sorteo se puede volver a calcular.' },
     { titulo: 'Lo que ya pasó, no se toca.', texto: 'Cuando un período cierra, queda sellado. Modificar un dato viejo rompe el sello de todos los períodos siguientes.' },
-    { titulo: 'Si algo no cuadra, te lo decimos.', texto: 'El sistema revisa la historia del grupo todos los días y avisa exactamente qué período falla.' },
+    { titulo: 'Si algo no cuadra, se nota.', texto: 'La comprobación señala exactamente desde qué período falla. No hay forma de esconderlo.' },
     { titulo: 'Podés comprobarlo sin nosotros.', texto: 'Publicamos cómo se hace la cuenta y te llevás el historial completo en un archivo.' },
   ]
   protected readonly periodos = [

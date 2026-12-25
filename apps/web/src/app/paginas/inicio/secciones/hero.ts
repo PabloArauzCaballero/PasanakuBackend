@@ -28,7 +28,7 @@ import { Telefono } from './telefono'
           <div class="confianza">
             <span class="pastilla"><ap-icono nombre="subir" [tamano]="15" [grosor]="2.2" />Recargá y retirá cuando quieras</span>
             <span class="pastilla"><ap-icono nombre="check" [tamano]="15" [grosor]="2.2" />Cada movimiento, comprobable</span>
-            <span class="pastilla"><ap-icono nombre="escudo" [tamano]="15" [grosor]="2.2" />Sorteo verificable</span>
+            <span class="pastilla"><ap-icono nombre="escudo" [tamano]="15" [grosor]="2.2" />El orden no se elige a dedo</span>
           </div>
         </div>
         <ap-telefono />
