@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.aplicacion.CU135GobernarRoles.PedidoDeEdicion;
 import bo.aportaya.identidad.aplicacion.CU135GobernarRoles.Solicitud;
 import bo.aportaya.identidad.infraestructura.RolesPersonalizadosRepositorio.FilaDeSolicitud;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -22,6 +23,12 @@ final class PropuestaDeRol {
 
     static String serializar(String codigo, String nombre, String descripcion, Set<String> permisos) {
         return serializar(codigo, nombre, descripcion, permisos, Map.of());
+    }
+
+    /** La de una edicion: ademas del rol, quienes lo tienen al pedirla. Son los que reciben lo que se suma. */
+    static String deEdicion(String codigo, PedidoDeEdicion p, List<UUID> titulares) {
+        var ids = titulares.stream().map(UUID::toString).sorted().toList();
+        return serializar(codigo, p.nombre(), p.descripcion(), p.permisos(), Map.of("titulares", ids));
     }
 
     /** La de una asignacion: ademas del rol tal como se vio al pedirla, a quien, hasta cuando y por que. */
@@ -65,7 +72,9 @@ final class PropuestaDeRol {
                     fila.motivo(),
                     fila.propuestaPor(),
                     fila.propuestaEn(),
-                    AsignacionesPedidas.TIPO.equals(fila.tipo()) ? Optional.of(asignacionDe(m)) : Optional.empty());
+                    AsignacionesPedidas.TIPO.equals(fila.tipo()) ? Optional.of(asignacionDe(m)) : Optional.empty(),
+                    ((List<String>) m.getOrDefault("titulares", List.of()))
+                            .stream().map(UUID::fromString).toList());
         } catch (JsonProcessingException ilegible) {
             throw new IllegalStateException("La propuesta guardada de la solicitud no se puede leer", ilegible);
         }
