@@ -136,6 +136,11 @@ cumplimiento:
     # lote L3, sin fuente regulatoria: lo fija cumplimiento (regla 97.5.4). La coincidencia exacta y el NIT igual
     # cuentan siempre.
     umbral-similitud: 0.9
+    # Cada cuanto se criba a quien todavia no se comparo con las listas vigentes, y de a cuantos.
+    recorrido:
+      cada: PT2M
+      por-tanda: 200
+      tandas-por-corrida: 50
     # DOBLE DECLARADO de FuenteDeListas (regla 65, ambiguedad A2-11) hasta importar los datasets de las listas desde
     # su fuente (regla 97.5.3). Lo que coteje contra el doble queda marcado en `versiones_listas` con esta version.
     doble:

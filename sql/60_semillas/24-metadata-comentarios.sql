@@ -4607,6 +4607,7 @@ COMMENT ON COLUMN cumplimiento.cribado_contraparte.referencia_id IS '[NEGOCIO] l
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.usuario_id IS '[NEGOCIO] el representante, cuando se cribó también a la persona. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`, con índice B-tree.';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.resultado IS '[NEGOCIO] `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`. [SISTEMA] varchar(25), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.coincidencias IS '[NEGOCIO] cuántas coincidencias encontró; cero o más. [SISTEMA] smallint, obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.fuerza IS '[NEGOCIO] Atributo que representa fuerza en el modelo de `cribado_contraparte`. [SISTEMA] varchar(10), opcional.';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.versiones_listas IS '[NEGOCIO] qué versiones de las listas se consultaron. [SISTEMA] varchar(200), obligatoria (NOT NULL).';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.solicitado_por IS '[NEGOCIO] el servicio que lo pidió. [SISTEMA] varchar(40), obligatoria (NOT NULL).';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.resuelto_por IS '[NEGOCIO] el oficial que resolvió la coincidencia. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';

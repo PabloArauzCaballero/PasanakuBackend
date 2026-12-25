@@ -3,3 +3,9 @@
 DocumentoNormalizadoTest: 15 pares comparados en los dos sentidos, extension y complemento aparte, vacios, sin filtrar el numero.
 CotejoDeCribadosTest: 9 casos de fuerza, la mas fuerte manda, NIT con signos, y los casos previos de CU-143 sin cambios.
 Todos los nombres y numeros son sinteticos.
+
+./gradlew :servicios:cumplimiento:integrationTest contractTest testBarrido, publicidad CU143, barrido y contratos globales
+-> BUILD SUCCESSFUL
+CribadoDeBeneficiariosRepositorioTest (rol svc_cumplimiento, base real): limpio, a revisar y fuerte; lista nueva de a tandas;
+  listas caidas sin dar por limpio a nadie; dos recorridos a la vez, un cribado; resolver no avisa a otros servicios.
+sql/aplicar.sql sobre una base existente -> 0. Verificadores -> 0.

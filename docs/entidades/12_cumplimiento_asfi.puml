@@ -1012,11 +1012,12 @@ package "Prevencion AML: reglas, alertas, ROS y listas" {
 
   class CribadoContraparte <<AR>> {
     - id: UUID
-    - tipoContraparte: String <<PERSONA_JURIDICA | PERSONA_NATURAL>>
+    - tipoContraparte: String <<BENEFICIARIO_FINAL | PERSONA_JURIDICA | PERSONA_NATURAL>>
     - referenciaId: UUID <<por valor: el socio comercial (M14)>>
     - usuarioId: UUID <<el representante, si es persona natural>>
     - resultado: String <<SIN_COINCIDENCIA | COINCIDENCIA_POTENCIAL | CONFIRMADA | DESCARTADA>>
     - coincidencias: Integer
+    - fuerza: String <<A_REVISAR | FUERTE>>
     - versionesListas: String <<que versiones de listas se consultaron>>
     - solicitadoPor: String <<servicio que lo pidio>>
     - resueltoPor: UUID
@@ -2067,6 +2068,7 @@ entity "cribado_contraparte" as cribcon {
   # usuario_id : UUID <<FK, NULL, IDX>>
   resultado : VARCHAR(25) <<CK, IDX>>
   coincidencias : SMALLINT <<CK: >= 0>>
+  fuerza : VARCHAR(10) <<CK, NULL>>
   versiones_listas : VARCHAR(200)
   solicitado_por : VARCHAR(40)
   # resuelto_por : UUID <<FK, NULL>>
@@ -2077,7 +2079,8 @@ entity "cribado_contraparte" as cribcon {
 
 note bottom of cribcon
   MKT Ola 2 (CU-143, D11): cribado de una contraparte
-  (socio comercial y su representante) contra las listas.
+  (socio comercial y su representante), de una persona o
+  de un beneficiario final contra las listas.
   No guarda nombres ni documentos: solo el resultado y
   que versiones se consultaron. Una COINCIDENCIA_POTENCIAL
   la resuelve un oficial de cumplimiento (R-UIF-14).

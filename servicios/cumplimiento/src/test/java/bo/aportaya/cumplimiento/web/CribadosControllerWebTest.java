@@ -69,7 +69,15 @@ class CribadosControllerWebTest {
     private CU143ResolverCribado resolver;
 
     private static FichaDeCribado ficha(String resultado, int coincidencias, OffsetDateTime resuelto) {
-        return new FichaDeCribado(CRIBADO, SOCIO, resultado, coincidencias, "DOBLE-DECLARADO-A2-11", resuelto, CREADO);
+        return new FichaDeCribado(
+                CRIBADO,
+                "PERSONA_JURIDICA",
+                SOCIO,
+                resultado,
+                coincidencias,
+                "DOBLE-DECLARADO-A2-11",
+                resuelto,
+                CREADO);
     }
 
     private static MockHttpServletRequestBuilder cribarCon(String cuerpo) {

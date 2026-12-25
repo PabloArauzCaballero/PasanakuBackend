@@ -27,6 +27,7 @@
 | D4 | Confirma o descarta una persona de Cumplimiento; libera otra distinta | Orquestadora |
 | D5 | Mismo número con otra extensión o complemento: a revisar, nunca se descarta sola | Orquestadora |
 | D6 | Los datos se piden a su dueño al cribar, con identidad de servicio, y no se guardan | E18, patrón de CU-143 y regla 98.1 |
+| D7 | Lo pendiente se calcula (quién no tiene cribado con la versión vigente), no se anota: el mismo recorrido sirve para lo recién declarado y para una lista nueva | E18 |
 
 ## Ambigüedades
 | # | Pregunta | Supuesto | A quién |
@@ -38,16 +39,16 @@
 ## H1 — La misma comparación para personas, negocios y beneficiario final
 **CA:** dado el mismo documento escrito de formas distintas, cuando se compara, entonces coincide; y con otra extensión o complemento queda a revisar.
 **DoD:** `./gradlew :servicios:cumplimiento:test --tests '*cribados*'` → verde
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H1.S1 — Dominio
-**CA:** una sola función normaliza; la fuerza sale de documento, nombre y fecha. **DoD:** pruebas unitarias. **Estado:** TODO
+**CA:** una sola función normaliza; la fuerza sale de documento, nombre y fecha. **DoD:** pruebas unitarias. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Documento normalizado | Espacios, signos, extensión y complemento no cambian el número | `:servicios:cumplimiento:test --tests '*DocumentoNormalizado*'` → verde | HECHO |
 | H1.S1.M2 | Fuerza de la coincidencia | Tabla de casos fuerte, a revisar y ninguna | `:servicios:cumplimiento:test --tests '*CotejoDeCribados*'` → verde | HECHO |
-| H1.S1.M3 | Negocios y beneficiario final usan la misma función | CU-143 compara el NIT normalizado; el beneficiario final se criba al declararse | `:servicios:cumplimiento:integrationTest --tests '*CU143*' --tests '*CU03*'` → verde | TODO |
+| H1.S1.M3 | Negocios y beneficiario final usan la misma función | CU-143 compara el NIT normalizado; el beneficiario final declarado se criba solo, y otra vez con cada versión de lista | `:servicios:cumplimiento:integrationTest --tests '*cribados*'` → verde | HECHO |
 
 ## H2 — Cribar en el alta y al cambiar una lista
 **CA:** dada un alta limpia, cuando se publica una lista con esa persona, entonces Cumplimiento la ve pendiente sin que nadie lo pida.

@@ -120,10 +120,12 @@ public class CU143CribarContraparte {
             cribados.insertar(
                     dsl,
                     new CribadosRepositorio.Nuevo(
+                            "PERSONA_JURIDICA",
                             entrada.referenciaId(),
                             entrada.representanteUsuarioId(),
                             veredicto.resultado().name(),
                             veredicto.coincidencias(),
+                            veredicto.fuerzaGuardada(),
                             vigentes.versiones(),
                             SOLICITANTE,
                             claveGuardada,

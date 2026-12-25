@@ -79,7 +79,7 @@
    "descripcion": "Cumplimiento Regulatorio y Consumidor Financiero. Que una inspección se responda con consultas, no armando carpetas.",
    "tablas": 55,
    "tablasDeNegocio": 52,
-   "columnas": 642,
+   "columnas": 643,
    "relaciones": 112,
    "appendOnly": 5,
    "conDatosPersonales": 12,
@@ -18310,7 +18310,8 @@
    "reglas": [
     "ck_cribado_contraparte_resuelto",
     "ck_cribado_contraparte_persona",
-    "ck_cribado_contraparte_coincidencias_resultado"
+    "ck_cribado_contraparte_coincidencias_resultado",
+    "ck_cribado_contraparte_fuerza_coincidencia"
    ],
    "columnas": [
     {
@@ -18373,6 +18374,16 @@
      "negocio": "cuántas coincidencias encontró; cero o más.",
      "origenNegocio": "ficha",
      "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "fuerza",
+     "tipo": "VARCHAR(10)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa fuerza en el modelo de cribado_contraparte.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), opcional.",
      "sensibilidad": "NINGUNA"
     },
     {
@@ -18464,7 +18475,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. Reglas nombradas: ck_cribado_contraparte_resuelto, ck_cribado_contraparte_persona, ck_cribado_contraparte_coincidencias_resultado.",
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. Reglas nombradas: ck_cribado_contraparte_resuelto, ck_cribado_contraparte_persona, ck_cribado_contraparte_coincidencias_resultado, ck_cribado_contraparte_fuerza_coincidencia.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

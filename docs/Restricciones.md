@@ -2087,10 +2087,12 @@ ALTER TABLE cumplimiento.cribado_contraparte
         resultado NOT IN ('CONFIRMADA', 'DESCARTADA')
      OR (resuelto_por IS NOT NULL AND resuelto_en IS NOT NULL)),
   ADD CONSTRAINT ck_cribado_contraparte_persona CHECK (
-        tipo_contraparte <> 'PERSONA_NATURAL' OR usuario_id IS NOT NULL),
+        tipo_contraparte NOT IN ('PERSONA_NATURAL', 'BENEFICIARIO_FINAL') OR usuario_id IS NOT NULL),
   -- sin coincidencias <=> SIN_COINCIDENCIA: un resultado limpio con coincidencias es un resultado mentido (H6 de R0 #620)
   ADD CONSTRAINT ck_cribado_contraparte_coincidencias_resultado CHECK (
-        (resultado = 'SIN_COINCIDENCIA') = (coincidencias = 0));
+        (resultado = 'SIN_COINCIDENCIA') = (coincidencias = 0)),
+  -- la fuerza dice cuánto coincide: un cribado limpio no la tiene
+  ADD CONSTRAINT ck_cribado_contraparte_fuerza_coincidencia CHECK (fuerza IS NULL OR coincidencias > 0);
 
 -- R-UIF-14 · la decision de cumplimiento no se reescribe (H6 de R0 #620; regla 90.2.7): la unica
 -- transicion es COINCIDENCIA_POTENCIAL -> CONFIRMADA | DESCARTADA, con quien y cuando (el CHECK de
@@ -2104,10 +2106,10 @@ BEGIN
   IF NEW.resultado NOT IN ('CONFIRMADA', 'DESCARTADA') THEN
     RAISE EXCEPTION 'R-UIF-14: una coincidencia potencial solo se resuelve como CONFIRMADA o DESCARTADA (cribado %)', OLD.id;
   END IF;
-  IF (NEW.id, NEW.tipo_contraparte, NEW.referencia_id, NEW.usuario_id, NEW.coincidencias,
+  IF (NEW.id, NEW.tipo_contraparte, NEW.referencia_id, NEW.usuario_id, NEW.coincidencias, NEW.fuerza,
       NEW.versiones_listas, NEW.solicitado_por, NEW.clave_idempotencia, NEW.creado_en)
      IS DISTINCT FROM
-     (OLD.id, OLD.tipo_contraparte, OLD.referencia_id, OLD.usuario_id, OLD.coincidencias,
+     (OLD.id, OLD.tipo_contraparte, OLD.referencia_id, OLD.usuario_id, OLD.coincidencias, OLD.fuerza,
       OLD.versiones_listas, OLD.solicitado_por, OLD.clave_idempotencia, OLD.creado_en) THEN
     RAISE EXCEPTION 'R-UIF-14: al resolver el cribado % solo cambian resultado, resuelto_por y resuelto_en', OLD.id;
   END IF;

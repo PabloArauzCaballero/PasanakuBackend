@@ -34,6 +34,7 @@ abstract class BaseDeCribados {
     static final AtomicInteger TELEFONO = new AtomicInteger(31_000_000);
 
     static DSLContext dslFixtura;
+    static DSLContext dslServicio;
     static TransactionTemplate transaccion;
     static CU143CribarContraparte cribar;
     static CU143CribarContraparte cribarSinListas;
@@ -44,6 +45,7 @@ abstract class BaseDeCribados {
     static void armar() {
         DataSource fuente = ComoElServicio.conRol("svc_cumplimiento");
         DSLContext dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
+        dslServicio = dsl;
         dslFixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         Datos datos = new Datos(dsl);

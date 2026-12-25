@@ -62,6 +62,11 @@ public final class Cotejo {
 
     /** {@code fuerza} es la mayor entre todas las coincidencias. */
     public record Veredicto(Resultado resultado, int coincidencias, Fuerza fuerza) {
+        /** Como se guarda: vacia si no hubo coincidencias. */
+        public String fuerzaGuardada() {
+            return fuerza == Fuerza.NINGUNA ? null : fuerza.name();
+        }
+
         /** El veredicto de cotejar a dos partes en un mismo cribado: las coincidencias se suman. */
         public Veredicto sumar(Veredicto otro) {
             int total = coincidencias + otro.coincidencias;
