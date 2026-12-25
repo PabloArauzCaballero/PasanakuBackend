@@ -41,7 +41,9 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | `DOCUMENTO_HUELLA_CLAVE` 🔒 | 🔒 | E18, condición 125 (dicho por E18; el código todavía no está en GitHub) | Propia de cada ambiente, de 32 caracteres o más, y **la misma en `identidad` y en `kyc`**. Cargarla antes de desplegar | Arrancan, pero cada documento cargado mientras tanto queda sin comparar, y no se completa después. Con menos de 32, no arrancan |
 | `CRIBADO_PERSONAS_HABILITADO` | no | E18 | Nada: `false` en todos los ambientes, hasta que lo diga la orquestadora | Queda en `false`; en producción suena `ALR-42` a propósito |
 | `IDENTIDAD_INGRESOS_A_LA_VEZ` y `IDENTIDAD_INGRESOS_DE_SERVICIOS` | no | #1143 (incluye #1136) | Nada: 4 y 1 | Valen 4 y 1. Un valor que no entra en la memoria o en las conexiones no deja arrancar |
-| `NOTIFICACIONES_CORREO_TOPE_DIARIO` y `NOTIFICACIONES_CORREO_RESERVADO` | no | #1097, en `dev` | Nada: 500 y 200 | Valen 500 y 200 |
+| `NOTIFICACIONES_CORREO_TOPE_DIARIO`, `NOTIFICACIONES_CORREO_RESERVADO` y `NOTIFICACIONES_CORREO_ALARMAS` | no | #1163, en `dev` | **No cargarlas**; borrar el 500 y el 200 de antes | Valen 180, 80 y 40. Con `identidad` suman 490 de los 500 de la casilla |
+| `IDENTIDAD_CORREO_*` (13) y `IDENTIDAD_CORREOS_DE_ALARMAS` | no | #1163, en `dev` | No cargarlas | Topes por motivo, 310 por día en total |
+| `IDENTIDAD_EDAD_MINIMA` | no | #1163, en `dev` | No cargarla | Vale 18 |
 | `GRUPOS_PRECALENTAMIENTO_HABILITADO` | no | #1165, en `dev` | Nada: `true` | Queda en `true` |
 | `ALARMAS_BD_CLAVE` 🔒 | 🔒 | #1164 (E6) | 24 caracteres o más, antes de desplegar | Las alarmas que leen la base no se evalúan, y `alarmas` queda no sano |
 | `ALARMAS_SERVICIO_TELEFONO`, `ALARMAS_SERVICIO_CLAVE` 🔒 y `ALARMAS_SERVICIO_TOTP_SEMILLA` 🔒 | 🔒 | #1164 | Las escribe el guion de cuentas, con el esquema nuevo ya aplicado (paso 7) | Se calculan pero nadie recibe el aviso |

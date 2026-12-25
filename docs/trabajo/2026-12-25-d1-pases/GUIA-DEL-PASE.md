@@ -176,7 +176,7 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
 - **Avisos de seguridad por correo: `CONTACTO_LLAVES`, `CONTACTO_LLAVE_VIGENTE=1` y `NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api`.** Se cargan recién cuando la orquestadora
   confirme que el pase trae el reparto de correos por prioridad con tope diario (condición 103). Mientras no esté, **no se cargan y el pase no empieza**. Una sola
   variable alimenta a `identidad` y a `notificaciones`: no cargar valores distintos por servicio.
-- **Tope de correos:** `NOTIFICACIONES_CORREO_TOPE_DIARIO` vale 500 y `NOTIFICACIONES_CORREO_RESERVADO` 200 si no se cargan, y son los de una casilla `@gmail.com`. Si se cambia el tope, cambiar también `correo_tope` en `despliegue/alertas/reglas.yml`.
+- **Topes de correos: no se carga ninguno.** La casilla `@gmail.com` admite 500 por día, repartidos: 310 para los códigos de `identidad` (`IDENTIDAD_CORREO_*`) y 180 para los avisos (`NOTIFICACIONES_CORREO_TOPE_DIARIO`), con 80 reservados (`_RESERVADO`) y, dentro de ellos, 40 para alarmas (`NOTIFICACIONES_CORREO_ALARMAS`). **Si en Coolify quedó cargado el 500 o el 200 de antes, borrarlo:** pasaría el tope de la casilla. Si se cambia el de avisos, cambiar también `correo_tope` en `despliegue/alertas/reglas.yml`.
 - **`PUBLICIDAD_ENTREGA_PEPPER`** 🔒: al azar, de 32 caracteres o más. **Sin ella `publicidad` no arranca.** Va antes de desplegar, junto con `SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO`.
 - **`CRIBADO_PERSONAS_HABILITADO`** no se carga: queda en `false` hasta que lo diga la orquestadora.
 - **`CUENTA_LOGICA_BANCO_PROPIO_BOB=1.1.04`**, solo en TEST, con #1177 (ERP), que es obligatorio en este pase: la pantalla de anulaciones de #1175 depende de él. Va **antes de usar el ERP**; sin ella, los pagos a proveedores y los cobros quedan esperando. La cuenta es provisoria: la define Contabilidad.
@@ -187,16 +187,16 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
 - **`NOTIFICACIONES_CAMPANAS_HABILITADO` no se carga.** Los avisos comerciales siguen apagados hasta probar la cuenta de servicio de
   `notificaciones` y un envío real por Firebase y por Apple.
 
-**Las once cuentas de servicio.** Las crea este guion, con la versión del pase. Repetirlo no cambia las que ya están, y no muestra claves. Cambiar `NUMERO`:
+**Las cuentas de servicio.** Once hacen falta para arrancar. Las crea este guion, con la versión del pase. Repetirlo no cambia las que ya están, y no muestra claves. Cambiar `NUMERO`:
 
 ```bash
 git -C repo fetch -q origin refs/pull/NUMERO/head && git -C repo show FETCH_HEAD:despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh > /tmp/cuentas.sh
-bash /tmp/cuentas.sh | tail -14
+bash /tmp/cuentas.sh | tail -18
 for s in aportes cumplimiento entregas erp garantia grupos inversiones kyc nucleo-financiero publicidad transparencia; do [ -s /opt/aportaya/secretos/$s-cuenta-servicio-test.env ] || echo "SIN ARCHIVO $s"; done
 ```
 
 Cada una tiene que decir `cuenta=si clave=si asignado=si totp=si registrada=si`. Cargar en Coolify las tres variables de cada archivo de `/opt/aportaya/secretos/`. Una línea `SIN ARCHIVO` se acepta solo si las
-tres ya están en Coolify, y eso lo comprueba el paso 1-B. Si `aportes` dice `rol=falta`, **parar**: falta desplegar #1001. Si el pase trae #999, se suma la cuenta de `notificaciones`; antes, comprobar que su teléfono esté libre. Tiene que salir `0`:
+tres ya están en Coolify, y eso lo comprueba el paso 1-B. Si `aportes` dice `rol=falta`, **parar**: falta desplegar #1001. En `alarmas` y `notificaciones`, `rol=falta` es normal en este paso: el guion las saltea y se crean después, con el esquema nuevo. Si el pase trae #999, se suma la cuenta de `notificaciones`; antes, comprobar que su teléfono esté libre. Tiene que salir `0`:
 
 ```bash
 sql -tAc "SELECT count(*) FROM identidad.usuario WHERE telefono_e164 = '+59100009014' AND codigo_publico <> 'SVCNOTIFICA'"
@@ -348,6 +348,12 @@ apagados
 ```
 
 Con `PARAR`, **no empezar** y avisar a la orquestadora: hay que saber desde cuándo estuvo encendido y qué se movió. No apagarlo sin avisar.
+
+**Topes de correo viejos** (condición 158):
+
+```bash
+[ -s respaldos/valores-de-test.txt ] && ! grep -E '^(NOTIFICACIONES_CORREO_(TOPE_DIARIO|RESERVADO|ALARMAS)|IDENTIDAD_CORREO)' respaldos/valores-de-test.txt | grep -v '=(vacia)$' && echo SEGUIR || echo "PARAR: borrar en Coolify las que figuran y repetir el paso 1-D"
+```
 
 **Reemplazo, disolución y traspaso, sin cargar** (condición 185). El despliegue abre la entrada solo, así que se mira antes de cortar:
 
@@ -1322,7 +1328,7 @@ sql -c "SELECT rol_destinatario, creado_en, leido_en IS NOT NULL AS vista FROM n
 
 Tiene que decir `healthy`, y una persona de Sistemas tiene que **verla en la campana y marcarla como leída**: al menos una fila con `vista` en `t`. Si en cinco minutos no llegó, las demás tampoco llegan: cerrar la entrada y avisar a E6.
 
-3. **El correo**, recién con la campana comprobada y si ya está `POST /identidad/avisos/superusuarios` (E13, con la corrida 6): `ALARMAS_CORREO_HABILITADO=true`, redesplegar `alarmas`, repetir la prueba y confirmar que llegó a la casilla. Sin esa operación queda en `false`, y se anota que las alarmas llegan solo a la campana.
+3. **El correo**, recién con la campana comprobada (`POST /identidad/avisos/superusuarios` ya está en `dev`): `ALARMAS_CORREO_HABILITADO=true`, redesplegar `alarmas`, repetir la prueba y confirmar que llegó a la casilla. Sin esa operación queda en `false`, y se anota que las alarmas llegan solo a la campana.
 4. **Si el evaluador se calla:** `notificaciones` avisa a los 10 minutos (ALR-44). Con `ALARMAS_VIGIA_HABILITADO` sin cargar, queda encendido. Si se caen los dos a la vez, el vigía del servidor los levanta y lo anota en su bitácora, pero **no le avisa a nadie**: el día del pase, una persona mira esa bitácora.
 5. Una cola detenida (ALR-03) suena entre 16 y 18 minutos después de trabarse. Por eso el freno 3 no se reemplaza con la alarma.
 
