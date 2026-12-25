@@ -76,7 +76,7 @@
 #   AP-CU160-06  ADJUNTO_NO_DISPONIBLE       · ya se uso, es de otro ticket o de otra persona (409)
 #   AP-CU160-07  ALMACEN_NO_DISPONIBLE       · el almacen de archivos no respondio (503)
 #   AP-CU160-08  ID_CLIENTE_YA_USADO         · el idCliente ya nombra algo en otro ticket (422)
-#   AP-CU160-11  CASOS_DEL_DIA               · con la cuenta suspendida, llego al maximo de casos en 24 horas (429, Retry-After)
+#   AP-CU160-09  CASOS_DEL_DIA               · con la cuenta suspendida, llego al maximo de casos en 24 horas (429, Retry-After)
 #   AP-SEG-02    CUENTA_SUSPENDIDA           · con la cuenta suspendida, la operacion no esta en su lista o esta apagada (403)
 #
 # CU-161 · Atender los tickets de soporte (ADR-075). Toda ruta /conversaciones/soporte/atencion exige
@@ -97,7 +97,7 @@ info:
     0.3.0 (2026-12-25) · CUENTA SUSPENDIDA (CU-134, CU-160), aditivo y detras de un interruptor. Con la cuenta suspendida se puede
     consultar el horario, abrir, listar, ver, leer, contestar, marcar leido, ver una foto y pedir el boleto de soporte. Lo demas
     responde 403 AP-SEG-02; si es `listarMisTickets` la que lo responde, el soporte esta apagado para esas cuentas. Hay un maximo
-    de casos en 24 horas (429 AP-CU160-11); contestar no cuenta. `TicketEnAtencion` suma `cuentaSuspendida`, solo para quien
+    de casos en 24 horas (429 AP-CU160-09); contestar no cuenta. `TicketEnAtencion` suma `cuentaSuspendida`, solo para quien
     atiende: la persona no la recibe, y el motivo no viaja.
 
 

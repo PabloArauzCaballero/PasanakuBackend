@@ -40,10 +40,9 @@ public final class ErroresDeSoporte {
         return new LimiteDeEnvio(CodigoError.de(160, 4), reintentarEn);
     }
 
-    /** El 9 y el 10 son de la calificacion de la atencion. */
     public static LimiteDeEnvio casosDelDia(Duration reintentarEn) {
         return new LimiteDeEnvio(
-                CodigoError.de(160, 11),
+                CodigoError.de(160, 9),
                 "Llegaste al maximo de casos nuevos por hoy. Podes seguir escribiendo en los que ya abriste.",
                 reintentarEn);
     }

@@ -13,7 +13,7 @@ aviso para no hablar del motivo y un texto listo, que no se manda solo.
 |---|---|---|---|
 | H1.S1.M1 | Nueve rutas abiertas, todas de soporte, y ninguna más | `CuentaSuspendidaListaCerradaTest` | PASS |
 | H1.S1.M2 | Con el interruptor apagado, 403 AP-SEG-02. Encendido, siguen cerrados subir fotos, cerrar el caso, el chat del marketplace y la bandeja | `CuentaSuspendidaEnSoporteWebTest` | PASS |
-| H1.S1.M3 | Tope de casos en 24 horas: 429 AP-CU160-11 con `Retry-After`; contestar no cuenta; seis a la vez dejan entrar dos | `CU160CuentaSuspendidaTest` | PASS |
+| H1.S1.M3 | Tope de casos en 24 horas: 429 AP-CU160-09 con `Retry-After`; contestar no cuenta; seis a la vez dejan entrar dos | `CU160CuentaSuspendidaTest` | PASS |
 | H1.S1.M4 | La marca le llega al operador y nunca a la persona | `CU160CuentaSuspendidaTest` | PASS |
 | H1.S2.M1 | Aviso en la ficha del caso | `pantalla-de-ticket.spec.ts` | PASS |
 | H1.S2.M2 | «Usar este texto» no borra lo escrito ni manda nada | `pantalla-de-ticket.spec.ts` | PASS |

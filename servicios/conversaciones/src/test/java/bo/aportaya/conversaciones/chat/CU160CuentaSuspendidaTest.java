@@ -23,14 +23,14 @@ class CU160CuentaSuspendidaTest extends BaseDeSoporte {
 
     private void llegaAlTope(UUID persona) {
         assertThatThrownBy(() -> ticketDe(persona)).isInstanceOfSatisfying(LimiteDeEnvio.class, e -> {
-            assertThat(e.codigo().valor()).isEqualTo("AP-CU160-11");
+            assertThat(e.codigo().valor()).isEqualTo("AP-CU160-09");
             assertThat(e.reintentarEn()).isBetween(Duration.ofSeconds(1), Duration.ofHours(24));
         });
     }
 
     @Test
     @DisplayName(
-            "Dada una persona con la cuenta suspendida que ya abrió el máximo de casos del día · Cuando abre otro · Entonces recibe 429 AP-CU160-11 y puede seguir contestando los que tiene")
+            "Dada una persona con la cuenta suspendida que ya abrió el máximo de casos del día · Cuando abre otro · Entonces recibe 429 AP-CU160-09 y puede seguir contestando los que tiene")
     void topeDelDia() {
         UUID persona = usuario();
         suspendida = true;

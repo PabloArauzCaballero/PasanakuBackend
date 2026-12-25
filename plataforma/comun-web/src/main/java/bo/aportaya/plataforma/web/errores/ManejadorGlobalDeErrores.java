@@ -124,10 +124,7 @@ public class ManejadorGlobalDeErrores {
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ErrorApi> sinPermiso(AccessDeniedException e) {
         // Sin detalles: decir por que se niega ya es contar que el recurso existe.
-        boolean suspendida = e instanceof SesionRestringida;
-        String codigo = suspendida ? SesionRestringida.CODIGO : "AP-SEG-01";
-        String mensaje = suspendida ? SesionRestringida.MENSAJE : "No tenes acceso a este recurso.";
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ErrorApi.de(codigo, mensaje, Traza.actual()));
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(SesionRestringida.errorDe(e));
     }
 
     /** Demasiadas consultas del mismo actor: 429 con cuanto esperar. Sin eco de lo que preguntaba. */

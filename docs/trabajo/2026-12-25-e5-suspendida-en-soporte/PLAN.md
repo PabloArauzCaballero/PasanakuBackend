@@ -29,7 +29,7 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Las rutas abiertas son exactamente las de la lista | la prueba enumera todas | `CuentaSuspendidaListaCerradaTest` → PASS | HECHO |
 | H1.S1.M2 | Interruptor apagado | 403 AP-SEG-02 en todas | `CuentaSuspendidaEnSoporteWebTest` → PASS | HECHO |
-| H1.S1.M3 | Tope de casos por día | el cuarto da 429 AP-CU160-11 con Retry-After; contestar no cuenta; sin suspensión no hay tope | `CU160CuentaSuspendidaTest` → PASS | HECHO |
+| H1.S1.M3 | Tope de casos por día | el cuarto da 429 AP-CU160-09 con Retry-After; contestar no cuenta; sin suspensión no hay tope | `CU160CuentaSuspendidaTest` → PASS | HECHO |
 | H1.S1.M4 | La marca viaja al operador y nunca a la persona | true tras escribir suspendida, false tras escribir normal | `CU160CuentaSuspendidaTest` → PASS | HECHO |
 
 ### H1.S2 — Pantalla del operador

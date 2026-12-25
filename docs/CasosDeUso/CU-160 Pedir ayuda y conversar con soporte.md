@@ -42,7 +42,7 @@ normas: [ADR-075, Regla 90.1.3 (autorización por objeto), Regla 96.3.3 (idempot
 | 4e | El adjunto ya se usó o es de otra persona | 409 `AP-CU160-06` |
 | 4f | El almacén no responde | 503 `AP-CU160-07` |
 | 4g | Ese `idCliente` ya se usó en otro ticket | 422 `AP-CU160-08` |
-| 1c | Con la cuenta suspendida, ya abrió el máximo de casos en 24 horas (3, valor de prueba) | 429 `AP-CU160-11` con `Retry-After`; contestar los que ya tiene no cuenta |
+| 1c | Con la cuenta suspendida, ya abrió el máximo de casos en 24 horas (3, valor de prueba) | 429 `AP-CU160-09` con `Retry-After`; contestar los que ya tiene no cuenta |
 | 1d | Con la cuenta suspendida, quiere subir una foto, cerrar el caso o usar otra función; o el interruptor está apagado | 403 `AP-SEG-02` |
 | — | El ticket es de otra persona o no existe | 404, sin contar por qué |
 | — | Sin sesión / sin rol de participante | 401 / 403 |
@@ -77,7 +77,7 @@ export const ErroresCU160 = {
   ADJUNTO_NO_DISPONIBLE: 'AP-CU160-06',
   ALMACEN_NO_DISPONIBLE: 'AP-CU160-07',
   ID_CLIENTE_YA_USADO: 'AP-CU160-08',
-  CASOS_DEL_DIA: 'AP-CU160-11',
+  CASOS_DEL_DIA: 'AP-CU160-09',
 } as const
 ```
 
@@ -143,7 +143,7 @@ Entonces recibe 409 AP-CU160-03
 
 Dada una persona con la cuenta suspendida que ya abrió el máximo de casos del día
 Cuando abre otro
-Entonces recibe 429 AP-CU160-11 y puede seguir contestando los que tiene
+Entonces recibe 429 AP-CU160-09 y puede seguir contestando los que tiene
 
 Dada una persona que escribe en su caso con la cuenta suspendida
 Cuando un operador abre ese caso

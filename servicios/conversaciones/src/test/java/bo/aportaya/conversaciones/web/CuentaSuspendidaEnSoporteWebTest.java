@@ -93,7 +93,7 @@ class CuentaSuspendidaEnSoporteWebTest {
     }
 
     @Test
-    @DisplayName("encendido: lista, abre y contesta lo suyo; el tope del dia es 429 AP-CU160-11 con Retry-After")
+    @DisplayName("encendido: lista, abre y contesta lo suyo; el tope del dia es 429 AP-CU160-09 con Retry-After")
     void encendido() throws Exception {
         interruptor("true");
         when(pedir.listar(anyInt(), any(), any()))
@@ -111,7 +111,7 @@ class CuentaSuspendidaEnSoporteWebTest {
         mvc.perform(json(RUTA, ALTA).with(restringida))
                 .andExpect(status().isTooManyRequests())
                 .andExpect(header().string("Retry-After", "18000"))
-                .andExpect(jsonPath("$.codigo").value("AP-CU160-11"));
+                .andExpect(jsonPath("$.codigo").value("AP-CU160-09"));
         mvc.perform(json(UNO + "/mensajes", SoporteWebTest.MENSAJE).with(restringida))
                 .andExpect(status().isCreated());
     }
