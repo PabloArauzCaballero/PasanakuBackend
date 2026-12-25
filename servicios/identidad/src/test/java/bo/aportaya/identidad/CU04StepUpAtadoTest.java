@@ -10,7 +10,6 @@ import static org.mockito.Mockito.when;
 import bo.aportaya.identidad.aplicacion.CU04StepUp;
 import bo.aportaya.identidad.dominio.AtaduraDeEvidencia;
 import bo.aportaya.identidad.dominio.puertos.DesafioDeFactor;
-import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.EmisorDeAcceso;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -36,7 +35,7 @@ class CU04StepUpAtadoTest {
     void actoDeOtraAudiencia() {
         UUID operador = UUID.randomUUID();
         var factor = mock(DesafioDeFactor.class);
-        var accesos = mock(AccesoRepositorio.class);
+        var accesos = AccesosDePrueba.conCuentaActiva();
         when(accesos.factorActivo(any(), eq(operador))).thenReturn(Optional.of("TOTP"));
         var stepUp = new CU04StepUp(
                 mock(Datos.class),

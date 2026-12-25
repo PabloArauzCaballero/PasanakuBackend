@@ -4,9 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.identidad.dominio.LigaduraDeRetiro;
+import bo.aportaya.identidad.dominio.PuedeAutenticarse;
+import bo.aportaya.plataforma.web.seguridad.SesionRestringida;
 import com.nimbusds.jwt.SignedJWT;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -19,9 +24,19 @@ import org.springframework.security.access.AccessDeniedException;
 /** CU-134 (D-10) · con la cuenta suspendida se firma el pago de la cuota y nada mas, se haya pedido antes o despues. */
 class CU04CuentaSuspendidaFirmaTest extends BaseDeClaveOlvidada {
 
+    private static final Set<String> SIN_LIGADURA = Set.of("CAMBIO_CUENTA", "ADMIN");
+
+    /** Los estados que declara la base, uno por uno: uno nuevo entra solo a la prueba. */
+    static Stream<String> estados() {
+        String regla = dsl.fetchSingle(
+                        "SELECT pg_get_constraintdef(oid) FROM pg_constraint" + " WHERE conname = 'ck_usuario_estado'")
+                .get(0, String.class);
+        return Pattern.compile("'([A-Z_]+)'").matcher(regla).results().map(m -> m.group(1));
+    }
+
     /** Los que lista el dominio: un proposito nuevo entra solo a la prueba, y nace cerrado. */
     static Stream<String> todoLoDemas() {
-        return Stream.concat(LigaduraDeRetiro.PROPOSITOS.stream(), Stream.of("CAMBIO_CUENTA"))
+        return Stream.concat(LigaduraDeRetiro.PROPOSITOS.stream(), Stream.of("CAMBIO_CUENTA", "ADMIN"))
                 .filter(p -> !"PAGO_CUOTA".equals(p));
     }
 
@@ -42,7 +57,7 @@ class CU04CuentaSuspendidaFirmaTest extends BaseDeClaveOlvidada {
     }
 
     private UUID abrir(Persona quien, String proposito) {
-        Optional<LigaduraDeRetiro> ligadura = "CAMBIO_CUENTA".equals(proposito)
+        Optional<LigaduraDeRetiro> ligadura = SIN_LIGADURA.contains(proposito)
                 ? Optional.empty()
                 : LigaduraDeRetiro.de(
                         proposito,
@@ -95,5 +110,39 @@ class CU04CuentaSuspendidaFirmaTest extends BaseDeClaveOlvidada {
         assertThatThrownBy(() -> verificar(eva, deAna))
                 .isInstanceOf(bo.aportaya.plataforma.dominio.ErrorDeNegocio.class);
         assertThat(verificar(ana, deAna)).isNotBlank();
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("estados")
+    @DisplayName(
+            "rechaza · segun el estado de la cuenta: habilitada firma todo, suspendida solo su cuota, el resto nada")
+    void porEstado(String estado) {
+        for (String proposito : List.of("PAGO_CUOTA", "RETIRO", "CAMBIO_CUENTA", "ADMIN")) {
+            Persona ana = conFactor();
+            UUID deAntes = abrir(ana, proposito);
+            ponerEn(ana, estado);
+            boolean firma = PuedeAutenticarse.segun(Optional.of(estado))
+                    || ("SUSPENDIDO".equals(estado) && "PAGO_CUOTA".equals(proposito));
+            if (firma) {
+                assertThat(verificar(ana, deAntes)).as(proposito).isNotBlank();
+                assertThat(abrir(ana, proposito)).as(proposito).isNotNull();
+            } else {
+                assertThatThrownBy(() -> verificar(ana, deAntes))
+                        .as(proposito)
+                        .isInstanceOf(AccessDeniedException.class);
+                assertThatThrownBy(() -> abrir(ana, proposito)).as(proposito).isInstanceOf(AccessDeniedException.class);
+            }
+        }
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · a la suspendida se le dice que es por su cuenta; a los demas estados, el rechazo de siempre")
+    void elMotivo() {
+        Persona ana = conFactor();
+        ponerEn(ana, "SUSPENDIDO");
+        assertThatThrownBy(() -> abrir(ana, "RETIRO")).isInstanceOf(SesionRestringida.class);
+        ponerEn(ana, "BLOQUEADO_SEGURIDAD");
+        assertThatThrownBy(() -> abrir(ana, "RETIRO")).isNotInstanceOf(SesionRestringida.class);
     }
 }

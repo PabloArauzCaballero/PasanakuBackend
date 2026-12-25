@@ -33,7 +33,7 @@ class CU04EnfriamientoDelFactorTest {
         var factor = mock(DesafioDeFactor.class);
         when(factor.emitir(eq(usuario), any())).thenReturn(UUID.randomUUID());
         var datos = ContextoSinBase.datos();
-        accesos = mock(AccesoRepositorio.class);
+        accesos = AccesosDePrueba.conCuentaActiva();
         when(accesos.factorActivo(any(), eq(usuario))).thenReturn(Optional.of("TOTP"));
         stepUp = new CU04StepUp(
                 datos,

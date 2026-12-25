@@ -62,14 +62,14 @@ public class EsperaTrasRecuperarClave {
             Duration plazo,
             Instant ahora,
             ContextoSesion ctx) {
-        if (SIN_FRENO.contains(proposito)) {
-            return Optional.empty();
-        }
         // Como sistema: la decision no puede depender de lo que la persona alcanza a ver de sus propios codigos.
         return datos.conContexto(
                 ctx,
                 dsl -> Datos.comoSistema(dsl, () -> {
-                    SoloSuCuota.exigir(dsl, accesos, ctx.usuarioId(), proposito);
+                    FirmaSegunLaCuenta.exigir(dsl, accesos, ctx.usuarioId(), proposito);
+                    if (SIN_FRENO.contains(proposito)) {
+                        return Optional.empty();
+                    }
                     if (CON_MARCA.contains(proposito)) {
                         return accesos.primeraRecuperacionDeClaveDesde(
                                         dsl,

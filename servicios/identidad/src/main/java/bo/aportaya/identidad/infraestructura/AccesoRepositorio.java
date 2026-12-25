@@ -6,6 +6,7 @@ import static bo.aportaya.identidad.generado.Tables.FACTOR_MFA;
 import static bo.aportaya.identidad.generado.Tables.INTENTO_AUTENTICACION;
 import static bo.aportaya.identidad.generado.Tables.SESION;
 import static bo.aportaya.identidad.generado.Tables.SOLICITUD_RECUPERACION_ACCESO;
+import static bo.aportaya.identidad.generado.Tables.USUARIO;
 
 import java.time.Duration;
 import java.time.OffsetDateTime;
@@ -228,10 +229,12 @@ public class AccesoRepositorio {
         return new SesionAbierta(id, expira);
     }
 
-    /** Una medida de seguridad (CU-134) frena la cuenta. Se mira en la base: un acceso emitido antes no lo sabe. */
-    public boolean cuentaSuspendida(DSLContext dsl, UUID usuarioId) {
-        return dsl.fetchExists(
-                dsl.selectOne().from("identidad.usuario").where("id = ? AND estado = 'SUSPENDIDO'", usuarioId));
+    /** El estado que tiene la cuenta AHORA, de la base: un acceso emitido antes no sabe que cambio. */
+    public Optional<String> estadoDeLaCuenta(DSLContext dsl, UUID usuarioId) {
+        return dsl.select(USUARIO.ESTADO)
+                .from(USUARIO)
+                .where(USUARIO.ID.eq(usuarioId))
+                .fetchOptional(USUARIO.ESTADO);
     }
 
     public void bloquear(DSLContext dsl, UUID usuarioId, Duration duracion, OffsetDateTime ahora) {

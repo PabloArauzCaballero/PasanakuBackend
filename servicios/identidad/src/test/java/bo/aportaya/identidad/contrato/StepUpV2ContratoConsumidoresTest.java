@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import bo.aportaya.identidad.AccesosDePrueba;
 import bo.aportaya.identidad.ContextoSinBase;
 import bo.aportaya.identidad.aplicacion.CU04StepUp;
 import bo.aportaya.identidad.dominio.AtaduraDeEvidencia;
@@ -77,7 +78,7 @@ class StepUpV2ContratoConsumidoresTest {
         when(factor.emitir(any(), any())).thenReturn(UUID.randomUUID());
         when(factor.validar(any(), any(), eq(CODIGO))).thenReturn(true);
         datos = ContextoSinBase.datos();
-        accesos = mock(AccesoRepositorio.class);
+        accesos = AccesosDePrueba.conCuentaActiva();
         when(accesos.factorActivo(any(), eq(operador))).thenReturn(Optional.of("TOTP"));
         stepUp = bo.aportaya.identidad.DesafiosEnMemoria.stepUp(datos, accesos, factor, emisor, Duration.ofMinutes(5));
         entregas = new VerificadoresDeReferencia.Entregas(decodificadorDelConsumidor);
