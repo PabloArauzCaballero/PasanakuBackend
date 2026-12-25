@@ -277,9 +277,9 @@ class AlarmasContratoTest {
         Pattern nombre = Pattern.compile("^ ([a-z_]+\\.[a-z_]+)\\(");
         for (String funcion : Files.readString(raiz.resolve("sql/40_reglas/restricciones.sql"))
                 .split("CREATE OR REPLACE FUNCTION")) {
-            Matcher f = nombre.matcher(funcion);
-            if (f.find() && funcion.contains("$$ LANGUAGE sql STABLE")) {
-                tablas.add(f.group(1));
+            Matcher consulta = nombre.matcher(funcion);
+            if (consulta.find() && funcion.contains("$$ LANGUAGE sql STABLE")) {
+                tablas.add(consulta.group(1));
             }
         }
         return tablas;

@@ -59,6 +59,9 @@ class PermisosDeCumplimientoWebTest {
     private AccionesDeCumplimiento acciones;
 
     @MockitoBean
+    private OperacionesUifWeb operaciones;
+
+    @MockitoBean
     private TableroDeCumplimientoWeb tablero;
 
     @MockitoBean
