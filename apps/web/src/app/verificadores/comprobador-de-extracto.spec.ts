@@ -2,9 +2,11 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideZonelessChangeDetection } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { provideRouter, Router, UrlSerializer } from '@angular/router'
 import { ejemploDe } from '@aportaya/simulado'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { erroresInterceptor } from '../nucleo/errores.interceptor'
+import { DireccionesRotas } from '../nucleo/direcciones-rotas'
 import { GATEWAY } from '../nucleo/gateway'
 import { ComprobadorDeExtracto, huellaDe } from './comprobador-de-extracto'
 
@@ -18,12 +20,13 @@ describe('ComprobadorDeExtracto', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideZonelessChangeDetection(), provideHttpClient(withInterceptors([erroresInterceptor])), provideHttpClientTesting(), { provide: GATEWAY, useValue: 'http://gw/api/v1' }],
+      providers: [provideZonelessChangeDetection(), provideHttpClient(withInterceptors([erroresInterceptor])), provideHttpClientTesting(), { provide: GATEWAY, useValue: 'http://gw/api/v1' }, provideRouter([{ path: '**', children: [] }]), { provide: UrlSerializer, useClass: DireccionesRotas }],
     })
     http = TestBed.inject(HttpTestingController)
   })
   afterEach(() => window.history.replaceState(null, '', window.location.pathname))
 
+  const llegarCon = (codigo: string) => TestBed.inject(Router).navigateByUrl(`/comprobar-extracto#${codigo}`)
   const texto = () => (fixture.nativeElement as HTMLElement).textContent ?? ''
 
   function abrir(): void {
@@ -51,6 +54,28 @@ describe('ComprobadorDeExtracto', () => {
     entrada.dispatchEvent(new Event('change'))
     await expect.poll(texto).toContain(esperado)
   }
+
+  it('otro QR en la misma pestaña: comprueba el nuevo y también lo saca de la dirección', async () => {
+    abrir()
+    for (const codigo of [CODIGO, 'BP15T-5N9KZ-2RMM9-SNA0F']) {
+      await llegarCon(codigo)
+      await expect.poll(() => TestBed.inject(Router).url).toBe('/comprobar-extracto')
+      expect(window.location.hash).toBe('')
+      TestBed.tick()
+
+      const pedido = http.expectOne(URL_DE_COMPROBACION)
+      expect(pedido.request.body).toEqual({ codigo })
+      pedido.flush(ejemploDe('nucleo-financiero', 'comprobarExtracto', 'ok').cuerpo as object)
+      await fixture.whenStable()
+    }
+  })
+
+  it('pegado desde un PDF, con guion largo: se comprueba, no se rechaza por el largo', async () => {
+    abrir()
+    await escribir(CODIGO.replaceAll('-', '–'))
+    http.expectOne(URL_DE_COMPROBACION)
+    expect(texto()).not.toContain('20 letras y números. Fijate')
+  })
 
   it('auténtico: dice cuándo se emitió y de qué período, y avisa que el código no asegura los importes', async () => {
     abrir()
@@ -82,7 +107,7 @@ describe('ComprobadorDeExtracto', () => {
   })
 
   it('el código del QR se consulta solo y sale de la dirección', async () => {
-    window.history.replaceState(null, '', `#${CODIGO}`)
+    await llegarCon(CODIGO)
     abrir()
     await expect.poll(() => window.location.hash).toBe('')
     TestBed.tick()
@@ -93,7 +118,7 @@ describe('ComprobadorDeExtracto', () => {
   })
 
   it('un código incompleto se corrige en el campo, sin consultar; un QR roto no rompe la página', async () => {
-    window.history.replaceState(null, '', '#%E0%A4%A')
+    await llegarCon('%E0%A4%A')
     abrir()
     await escribir('AP15T')
 

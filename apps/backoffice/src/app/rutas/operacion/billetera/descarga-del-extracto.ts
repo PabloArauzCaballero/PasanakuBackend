@@ -39,10 +39,10 @@ type Errores = ErroresDelPeriodo & { motivo?: string }
     :host { display: grid; gap: var(--s3); min-width: 0; }
     h2 { margin: 0; font: var(--t-titulo-3); color: var(--text); }
     p { margin: 0; color: var(--text-2); font: var(--t-cuerpo-chico); }
-    form { display: grid; gap: var(--s4); }
+    form { display: grid; gap: var(--s4); grid-template-columns: minmax(0, 1fr); }
     .periodo { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
     .listo:empty { display: none; }
-    .traza { display: block; margin-top: var(--s1); }
+    .traza { display: block; margin-top: var(--s1); overflow-wrap: anywhere; }
   `,
 })
 export class DescargaDelExtracto {

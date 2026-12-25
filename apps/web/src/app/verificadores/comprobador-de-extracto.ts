@@ -1,5 +1,7 @@
 import { httpResource } from '@angular/common/http'
-import { afterNextRender, ChangeDetectionStrategy, Component, inject, signal } from '@angular/core'
+import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core'
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
+import { ActivatedRoute, Router } from '@angular/router'
 import type { SalidaComprobacionDeExtracto } from 'clientes/angular/nucleo-financiero'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
@@ -9,6 +11,9 @@ import { Fecha, formatearDia } from '@aportaya/ui/fecha/fecha'
 import { GATEWAY } from '../nucleo/gateway'
 
 type Cotejo = 'sin-archivo' | 'leyendo' | 'original' | 'modificado' | 'ilegible'
+
+/** Los mismos que ignora el servidor: al copiar de un PDF, el guion común suele volver largo. */
+const SEPARADORES = /[\s\p{Pd}\p{Cf}\u2212]/gu
 
 export async function huellaDe(archivo: Blob): Promise<string> {
   const resumen = await crypto.subtle.digest('SHA-256', await archivo.arrayBuffer())
@@ -78,6 +83,8 @@ export async function huellaDe(archivo: Blob): Promise<string> {
 })
 export class ComprobadorDeExtracto {
   private readonly gateway = inject(GATEWAY)
+  private readonly enrutador = inject(Router)
+  private readonly ruta = inject(ActivatedRoute)
   protected readonly dia = formatearDia
   protected readonly codigo = signal('')
   protected readonly error = signal<string | undefined>(undefined)
@@ -91,12 +98,16 @@ export class ComprobadorDeExtracto {
   })
 
   constructor() {
+    const alDestruir = inject(DestroyRef)
+    // Del enrutador y no de `window.location`: escanear otro QR con la página abierta solo cambia lo de después del `#`, y
+    // si se lo saca por fuera, el enrutador lo vuelve a poner en la dirección.
     afterNextRender(() => {
-      const delQr = decodificar(window.location.hash.slice(1))
-      if (!delQr) return
-      window.history.replaceState(window.history.state, '', window.location.pathname)
-      this.codigo.set(delQr)
-      this.comprobar()
+      this.ruta.fragment.pipe(takeUntilDestroyed(alDestruir)).subscribe((delQr) => {
+        if (!delQr) return
+        void this.enrutador.navigateByUrl(this.enrutador.url.split('#')[0]!, { replaceUrl: true })
+        this.codigo.set(delQr)
+        this.comprobar()
+      })
     })
   }
 
@@ -104,7 +115,7 @@ export class ComprobadorDeExtracto {
     const codigo = this.codigo().trim()
     this.cotejo.set('sin-archivo')
     this.ultimoCotejo++
-    if (codigo.replace(/[\s-]/g, '').length !== 20) {
+    if (codigo.replace(SEPARADORES, '').length !== 20) {
       this.error.set('El código tiene 20 letras y números. Fijate si falta o sobra alguno.')
       this.consulta.set(undefined)
       return
@@ -125,14 +136,5 @@ export class ComprobadorDeExtracto {
     }
     // Si mientras tanto eligió otro archivo u otro código, este resultado ya no es de lo que está mirando.
     if (turno === this.ultimoCotejo) this.cotejo.set(fin)
-  }
-}
-
-/** Un `%` suelto hace fallar a `decodeURIComponent`: un enlace roto no puede romper la página. */
-function decodificar(fragmento: string): string {
-  try {
-    return decodeURIComponent(fragmento)
-  } catch {
-    return ''
   }
 }
