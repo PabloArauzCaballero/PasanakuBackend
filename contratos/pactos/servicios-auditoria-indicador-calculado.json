@@ -8,7 +8,8 @@
  "agregado": "indicador",
  "cabeceras": [
   "event_id",
-  "correlation_id"
+  "correlation_id",
+  "occurred_at"
  ],
  "campos": {
   "codigo": "código de la definición (definicion_indicador)",
@@ -18,7 +19,8 @@
   "periodo": "AAAA | AAAA-MM | AAAA-MM-DD",
   "casos": "entero: la muestra",
   "provisorio": "booleano; ausente = definitivo",
-  "dimension": "GLOBAL"
+  "dimension": "GLOBAL",
+  "reconstruible": "booleano; ausente = false. true: si un recálculo da otro valor, auditoria guarda la corrección"
  },
  "consumidorExige": [
   "codigo",
@@ -36,11 +38,13 @@
   "periodo": "2026-09",
   "casos": 6,
   "provisorio": false,
-  "dimension": "GLOBAL"
+  "dimension": "GLOBAL",
+  "reconstruible": true
  },
  "garantias": [
-  "un indicador sin valor NO se emite (null no es cero)",
+  "un indicador sin valor NO se emite por aquí (null no es cero): va por <esquema>.indicador_sin_valor",
   "el mismo módulo, código y período dan el mismo agregado: un recálculo no duplica",
-  "auditoria ignora un código sin definición vigente (AP-CU98-02) y lo deja en bitácora"
+  "auditoria ignora un código sin definición vigente (AP-CU98-02) y lo deja en bitácora",
+  "un recálculo distinto de un indicador reconstruible se agrega como corrección; el valor anterior queda"
  ]
 }

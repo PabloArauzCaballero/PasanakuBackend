@@ -315,6 +315,7 @@ package "Reportes y Explotacion" {
     - variacionPeriodoAnterior: Decimal
     - provisorio: Boolean
     - casos: Integer
+    - cantidadCorrecciones: Integer
     - calculadoEn: DateTime
     --
     + recalcular()
@@ -322,6 +323,26 @@ package "Reportes y Explotacion" {
   }
 
   DefinicionIndicador "1" --> "0..*" IndicadorKPI : define
+
+  class IndicadorSinValor {
+    - id: UUID
+    - codigo: String
+    - periodo: String
+    - unidad: String
+    - motivo: MotivoSinValor
+    - reconstruible: Boolean
+    - calculadoEn: DateTime
+  }
+
+  enum MotivoSinValor {
+    SIN_DATOS
+    MUESTRA_INSUFICIENTE
+    NO_IMPLEMENTADO
+    FUENTE_NO_CONFIGURADA
+    SIN_HISTORIA
+  }
+
+  IndicadorSinValor --> MotivoSinValor
 }
 
 ' ============================================================
@@ -755,7 +776,7 @@ entity "indicador_kpi" as kpi {
   * id : UUID <<PK>>
   --
   # definicion_indicador_id : UUID <<FK, IDX>>
-  codigo : VARCHAR(40) <<UQ+dimension+dimension_id+periodo+definicion_indicador_id>>
+  codigo : VARCHAR(40) <<UQ+dimension+dimension_id+periodo+definicion_indicador_id+unidad+cantidad_correcciones>>
   nombre : VARCHAR(80)
   valor : DECIMAL(16,4)
   unidad : VARCHAR(15)
@@ -766,6 +787,7 @@ entity "indicador_kpi" as kpi {
   variacion_periodo_anterior : DECIMAL(8,4) <<NULL>>
   provisorio : BOOLEAN
   casos : INTEGER <<NULL>>
+  cantidad_correcciones : SMALLINT
   calculado_en : TIMESTAMPTZ
 }
 
@@ -783,11 +805,38 @@ note bottom of kpi
   incluye `definicion_indicador_id`: la serie vieja sigue disponible y el corte queda
   senalado, en vez de desaparecer bajo un UPDATE que nadie ve.
 
+  `unidad` es parte de la unicidad: en un importe es la moneda, y un indicador tiene una
+  fila por moneda del mismo periodo. Nunca se suman (regla 91.1.2).
+
+  `cantidad_correcciones` cuenta las veces que el dueno recalculo el periodo y dio otra cosa: 0 es
+  el primer valor. Se lee la mas alta y las anteriores quedan, porque alguien ya las vio.
+
   `definicion_indicador_id` ata el numero a la version de definicion con que se
   calculo: es lo
   que lo vuelve reproducible. El nombre lleva la tabla entera a proposito:
   `definicion_id` a secas ya esta tomado por `definicion_reporte`, en este mismo
   modulo, y la FK habria resuelto silenciosamente a la tabla equivocada.
+end note
+
+entity "indicador_sin_valor" as kpisinvalor {
+  * id : UUID <<PK>>
+  --
+  codigo : VARCHAR(40) <<UQ+periodo+unidad>>
+  periodo : VARCHAR(10)
+  unidad : VARCHAR(15) <<NULL>>
+  motivo : VARCHAR(25) <<CK>>
+  reconstruible : BOOLEAN
+  calculado_en : TIMESTAMPTZ
+}
+
+note bottom of kpisinvalor
+  Un hueco con su explicacion. `indicador_kpi` no admite un valor nulo, y un cero
+  diria que se midio y dio nada. Manda lo calculado mas tarde: si despues llega el valor,
+  manda el valor; si se reversaron todas las operaciones de un dia ya publicado, el hueco
+  retira el importe (`reconstruible`), sin borrar la fila. Por eso esta tabla se actualiza
+  y la otra no.
+
+  `unidad` es la moneda cuando el hueco es de una sola; vacia vale para todas.
 end note
 
 entity "umbral_operativo" as umbral {

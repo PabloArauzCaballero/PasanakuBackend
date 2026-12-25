@@ -2,7 +2,9 @@ package bo.aportaya.auditoria.infraestructura;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -23,6 +25,9 @@ public class IndicadorRepositorio {
     private static final org.jooq.Name TABLA = DSL.name("auditoria", "indicador_kpi");
     private static final org.jooq.Name DEFINICION = DSL.name("auditoria", "definicion_indicador");
 
+    private static final org.jooq.Field<String> UNIDAD = DSL.field("k.unidad", String.class);
+    private static final org.jooq.Field<Integer> CORRECCIONES = DSL.field("k.cantidad_correcciones", Integer.class);
+
     /** Un indicador tal como quedo guardado, con la definicion que lo explica. */
     public record Fila(
             String codigo,
@@ -38,9 +43,12 @@ public class IndicadorRepositorio {
             String sentidoMeta,
             String definicionVersion,
             int minimoCasos,
+            int cantidadCorrecciones,
             OffsetDateTime calculadoEn) {}
 
-    public record PuntoDeSerie(String periodo, BigDecimal valor) {}
+    /** Un valor guardado, con lo que hace falta para decidir si se puede mostrar y con que se puede comparar. */
+    public record PuntoDeSerie(
+            String periodo, BigDecimal valor, String definicionVersion, Optional<Integer> casos, int minimoCasos) {}
 
     /**
      * Los indicadores del periodo. Se ordenan por codigo y no por valor: el orden del
@@ -51,11 +59,11 @@ public class IndicadorRepositorio {
         // La union es interna a proposito: un indicador sin definicion vigente NO se
         // publica. CU-98 pone la definicion escrita como precondicion, y una fila que
         // se cuela sin ella es un numero que nadie sabe interpretar.
-        return dsl.select(
+        List<Fila> filas = dsl.select(
                         DSL.field("k.codigo", String.class).as("codigo"),
                         DSL.field("k.nombre", String.class).as("nombre"),
                         DSL.field("k.valor", BigDecimal.class).as("valor"),
-                        DSL.field("k.unidad", String.class).as("unidad"),
+                        UNIDAD.as("unidad"),
                         DSL.field("k.meta", BigDecimal.class).as("meta"),
                         DSL.field("k.variacion_periodo_anterior", BigDecimal.class)
                                 .as("variacion_periodo_anterior"),
@@ -66,60 +74,108 @@ public class IndicadorRepositorio {
                         DSL.field("d.sentido_meta", String.class).as("sentido_meta"),
                         DSL.field("d.version", String.class).as("version"),
                         DSL.field("d.minimo_casos", Integer.class).as("minimo_casos"),
+                        CORRECCIONES.as("cantidad_correcciones"),
                         DSL.field("k.calculado_en", OffsetDateTime.class).as("calculado_en"))
+                // La tabla es append-only: un indicador recalculado o corregido deja fila
+                // nueva. Se publica la ULTIMA por codigo y unidad —un importe tiene una fila por
+                // moneda—, y las anteriores siguen ahi para explicar el corte.
+                .distinctOn(DSL.field("k.codigo"), UNIDAD)
                 .from(DSL.table(TABLA).as("k"))
                 .join(DSL.table(DEFINICION).as("d"))
                 .on(DSL.field("k.definicion_indicador_id").eq(DSL.field("d.id")))
                 .where(DSL.field("k.periodo").eq(periodo))
                 .and(DSL.field("k.dimension").eq(dimension))
                 .and(condicionDeDimension(dimensionId))
-                // La tabla es append-only: un indicador recalculado deja fila nueva.
-                // Se publica la ULTIMA por codigo, y las anteriores siguen ahi para la
-                // serie y para explicar el corte.
-                .and(DSL.field("k.calculado_en")
-                        .eq(DSL.select(DSL.max(DSL.field("k2.calculado_en", java.time.OffsetDateTime.class)))
-                                .from(DSL.table(TABLA).as("k2"))
-                                .where(DSL.field("k2.codigo").eq(DSL.field("k.codigo")))
-                                .and(DSL.field("k2.periodo").eq(DSL.field("k.periodo")))
-                                .and(DSL.field("k2.dimension").eq(DSL.field("k.dimension")))))
-                .orderBy(DSL.field("k.codigo").asc())
+                .andNot(IndicadorSinValorRepositorio.RETIRADO)
+                .orderBy(
+                        DSL.field("k.codigo").asc(),
+                        UNIDAD.asc(),
+                        DSL.field("k.calculado_en").desc(),
+                        CORRECCIONES.desc())
                 .fetch()
                 .map(IndicadorRepositorio::aFila);
+        return soloLaVersionMasNueva(filas);
+    }
+
+    /** Si al cambiar la formula cambio la unidad, la fila de la version vieja no es otra moneda: es el numero viejo. */
+    private static List<Fila> soloLaVersionMasNueva(List<Fila> filas) {
+        Map<String, Fila> ultima = new HashMap<>();
+        filas.forEach(f -> ultima.merge(f.codigo(), f, (a, b) -> b.calculadoEn().isAfter(a.calculadoEn()) ? b : a));
+        return filas.stream()
+                .filter(f -> f.definicionVersion().equals(ultima.get(f.codigo()).definicionVersion()))
+                .toList();
     }
 
     /**
      * La serie de un indicador: los periodos anteriores al pedido, del mas viejo al
-     * mas nuevo.
+     * mas nuevo. Un punto por periodo: si se calculo con varias versiones de la definicion,
+     * la de {@code version}; si esa no esta, la ultima calculada.
      *
      * <p>Se compara `periodo` como texto a proposito. El formato es AAAA, AAAA-MM o
      * AAAA-MM-DD, y en los tres el orden lexicografico coincide con el cronologico —
-     * que es exactamente por lo que se eligio ese formato.
+     * que es exactamente por lo que se eligio ese formato. Coincide DENTRO de una
+     * granularidad: la tabla guarda dias, meses y años juntos, y «2026-10-31» es menor
+     * que «2026-11», asi que ademas se exige el mismo largo.
      */
     public List<PuntoDeSerie> serieDe(
-            DSLContext dsl, String codigo, String dimension, UUID dimensionId, String hastaPeriodo, int cuantos) {
+            DSLContext dsl,
+            String codigo,
+            String dimension,
+            UUID dimensionId,
+            String hastaPeriodo,
+            String version,
+            String unidad,
+            int cuantos) {
         if (cuantos <= 0) {
             return List.of();
         }
+        var periodo = DSL.field("k.periodo", String.class);
+        var laPedidaPrimero =
+                DSL.when(DSL.field("d.version", String.class).eq(version), 0).otherwise(1);
         List<PuntoDeSerie> descendente = dsl.select(
-                        DSL.field("periodo", String.class), DSL.field("valor", BigDecimal.class))
-                .from(DSL.table(TABLA))
-                .where(DSL.field("codigo").eq(codigo))
-                .and(DSL.field("dimension").eq(dimension))
+                        periodo.as("periodo"),
+                        DSL.field("k.valor", BigDecimal.class).as("valor"),
+                        DSL.field("d.version", String.class).as("version"),
+                        DSL.field("k.casos", Integer.class).as("casos"),
+                        DSL.field("d.minimo_casos", Integer.class).as("minimo_casos"))
+                .distinctOn(periodo)
+                .from(DSL.table(TABLA).as("k"))
+                .join(DSL.table(DEFINICION).as("d"))
+                .on(DSL.field("k.definicion_indicador_id").eq(DSL.field("d.id")))
+                .where(DSL.field("k.codigo").eq(codigo))
+                .and(DSL.field("k.dimension").eq(dimension))
                 .and(condicionDeDimension(dimensionId))
-                .and(DSL.field("periodo", String.class).lessThan(hastaPeriodo))
-                .orderBy(DSL.field("periodo").desc(), DSL.field("calculado_en").desc())
+                .andNot(IndicadorSinValorRepositorio.RETIRADO)
+                .and(UNIDAD.eq(unidad))
+                .and(periodo.lessThan(hastaPeriodo))
+                .and(DSL.length(periodo).eq(hastaPeriodo.length()))
+                .orderBy(
+                        periodo.desc(),
+                        laPedidaPrimero.asc(),
+                        DSL.field("k.calculado_en").desc(),
+                        CORRECCIONES.desc())
                 .limit(cuantos)
                 .fetch()
-                .map(f -> new PuntoDeSerie(f.get("periodo", String.class), f.get("valor", BigDecimal.class)));
+                .map(f -> new PuntoDeSerie(
+                        f.get("periodo", String.class),
+                        f.get("valor", BigDecimal.class),
+                        f.get("version", String.class),
+                        Optional.ofNullable(f.get("casos", Integer.class)),
+                        f.get("minimo_casos", Integer.class)));
 
         return descendente.reversed();
     }
 
-    /** El valor del periodo inmediatamente anterior, si existe. */
-    public Optional<BigDecimal> anteriorA(
-            DSLContext dsl, String codigo, String dimension, UUID dimensionId, String periodo) {
-        return serieDe(dsl, codigo, dimension, dimensionId, periodo, 1).stream()
-                .map(PuntoDeSerie::valor)
+    /** El valor guardado mas reciente anterior al periodo, si existe. Puede no ser el inmediato: lo dice su periodo. */
+    public Optional<PuntoDeSerie> anteriorA(
+            DSLContext dsl,
+            String codigo,
+            String dimension,
+            UUID dimensionId,
+            String periodo,
+            String version,
+            String unidad) {
+        return serieDe(dsl, codigo, dimension, dimensionId, periodo, version, unidad, 1).stream()
                 .findFirst();
     }
 
@@ -151,11 +207,34 @@ public class IndicadorRepositorio {
                 .fetchOptional(DSL.field("id", UUID.class));
     }
 
+    /** Lo ultimo guardado de un periodo GLOBAL, con esa definicion y esa unidad. */
+    public record Guardado(
+            BigDecimal valor, long casos, int cantidadCorrecciones, OffsetDateTime calculadoEn, boolean retirado) {}
+
+    public Optional<Guardado> ultimoGuardado(DSLContext dsl, Calculado c) {
+        return dsl.select(
+                        DSL.field("k.valor", BigDecimal.class),
+                        DSL.field("k.casos", Integer.class),
+                        CORRECCIONES,
+                        DSL.field("k.calculado_en", OffsetDateTime.class),
+                        DSL.field(IndicadorSinValorRepositorio.RETIRADO))
+                .from(DSL.table(TABLA).as("k"))
+                .where(DSL.field("k.definicion_indicador_id", UUID.class).eq(c.definicionId()))
+                .and(DSL.field("k.codigo", String.class).eq(c.codigo()))
+                .and(DSL.field("k.dimension", String.class).eq("GLOBAL"))
+                .and(DSL.field("k.periodo", String.class).eq(c.periodo()))
+                .and(UNIDAD.eq(c.unidad()))
+                .orderBy(CORRECCIONES.desc())
+                .limit(1)
+                .fetchOptional(f -> new Guardado(
+                        f.value1(), f.value2() == null ? 0 : f.value2(), f.value3(), f.value4(), f.value5()));
+    }
+
     /**
-     * Guarda un valor GLOBAL. Si ese periodo ya tiene valor con esa definicion, no lo pisa: la tabla es append-only y
-     * la unicidad (codigo, dimension, periodo, definicion) es del modelo. Devuelve si inserto.
+     * Guarda un valor GLOBAL sin pisar ninguno: la tabla es append-only y la unicidad (codigo, dimension, periodo,
+     * definicion, unidad, correcciones) es del modelo. Devuelve si inserto.
      */
-    public boolean guardar(DSLContext dsl, Calculado c) {
+    public boolean guardar(DSLContext dsl, Calculado c, int cantidadCorrecciones) {
         return dsl.insertInto(DSL.table(TABLA))
                         .set(DSL.field("definicion_indicador_id", UUID.class), c.definicionId())
                         .set(DSL.field("codigo", String.class), c.codigo())
@@ -166,6 +245,7 @@ public class IndicadorRepositorio {
                         .set(DSL.field("periodo", String.class), c.periodo())
                         .set(DSL.field("provisorio", Boolean.class), c.provisorio())
                         .set(DSL.field("casos", Integer.class), Math.toIntExact(c.casos()))
+                        .set(DSL.field("cantidad_correcciones", Integer.class), cantidadCorrecciones)
                         .set(DSL.field("calculado_en", OffsetDateTime.class), c.calculadoEn())
                         .onConflictDoNothing()
                         .execute()
@@ -197,6 +277,7 @@ public class IndicadorRepositorio {
                 f.get("sentido_meta", String.class),
                 f.get("version", String.class),
                 f.get("minimo_casos", Integer.class),
+                f.get("cantidad_correcciones", Integer.class),
                 f.get("calculado_en", OffsetDateTime.class));
     }
 }

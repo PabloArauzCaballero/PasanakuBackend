@@ -1788,7 +1788,31 @@ components:
         dimensionId: { type: string, format: uuid }
         indicadores:
           type: array
+          description: >-
+            Un importe trae una entrada por moneda, con el mismo `codigo` y distinta
+            `unidad`. No se suman.
           items: { $ref: '#/components/schemas/Indicador' }
+        sinValor:
+          type: array
+          description: >-
+            Los indicadores que no tienen valor en el periodo y se sabe por que. Uno
+            que no esta aca ni en `indicadores` todavia no fue informado por su dueño.
+          items: { $ref: '#/components/schemas/IndicadorSinValor' }
+    IndicadorSinValor:
+      type: object
+      additionalProperties: false
+      required: [codigo, motivo, calculadoEn]
+      properties:
+        codigo: { type: string, maxLength: 40 }
+        motivo:
+          type: string
+          enum: [SIN_DATOS, MUESTRA_INSUFICIENTE, NO_IMPLEMENTADO, FUENTE_NO_CONFIGURADA, SIN_HISTORIA]
+        corregido:
+          type: boolean
+          description: >-
+            Verdadero si antes se habia publicado un valor de ese periodo: sus operaciones
+            se reversaron.
+        calculadoEn: { type: string, format: date-time }
     Indicador:
       type: object
       additionalProperties: false
@@ -1817,11 +1841,14 @@ components:
         variacionPeriodoAnterior:
           type: string
           description: >-
-            Ausente en un indicador sin historia. Sin periodo anterior no hay
-            comparacion, y un cero fingido afirmaria que se mantuvo igual.
+            Contra el periodo inmediatamente anterior. Ausente si ese periodo no tiene
+            valor, se calculo con otra version de la definicion o esta por debajo de su
+            minimo de casos: un cero fingido afirmaria que se mantuvo igual.
         serie:
           type: array
-          description: Los periodos anteriores, del mas viejo al mas nuevo.
+          description: >-
+            Los periodos anteriores de la MISMA granularidad, del mas viejo al mas
+            nuevo. Un periodo sin foto, o por debajo de su minimo de casos, no viene.
           items:
             type: object
             additionalProperties: false
@@ -1829,6 +1856,12 @@ components:
             properties:
               periodo: { type: string }
               valor: { type: string }
+              definicionVersion:
+                type: string
+                maxLength: 20
+                description: >-
+                  Con que version se calculo ese punto. Si cambia de un punto a otro,
+                  ahi hay un corte: los dos valores no se comparan.
         familia:
           type: string
           enum: [NEGOCIO, RIESGO, CUMPLIMIENTO, OPERACION, FINANZAS]
@@ -1852,10 +1885,17 @@ components:
             promedio de tres personas identifica a las tres (R-SEG-03).
         casos:
           type: integer
-          description: Tamano de la muestra, para poder explicar la supresion.
+          description: >-
+            Tamano de la muestra. AUSENTE si el valor se suprimio: en un conteo, los
+            casos son el valor.
         minimoCasos:
           type: integer
           description: El piso que fija la definicion del indicador.
+        corregido:
+          type: boolean
+          description: >-
+            Verdadero si el dueño recalculo el periodo despues de publicarlo y dio otro
+            valor. `calculadoEn` es la fecha de la correccion.
         calculadoEn: { type: string, format: date-time }
 
     PaginaDeBitacora:

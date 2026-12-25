@@ -7999,7 +7999,7 @@
    "appendOnly": true,
    "negocio": {
     "queEs": "Los indicadores de negocio de la plataforma, por dimensión y período.",
-    "negocio": "Los cuatro códigos de ejemplo son exactamente los que definen la salud del negocio:\n- TASA_MOROSIDAD_GLOBAL: el indicador más importante. Si sube sostenidamente, el modelo no funciona.\n- GRUPOS_ACTIVOS y MONTO_ADMINISTRADO: escala.\n- TASA_CONCILIACION_AUTOMATICA: eficiencia operativa. Si baja, hay más trabajo manual y más riesgo.\n\nmeta y variacionPeriodoAnterior convierten el dato en gestión: no importa el valor absoluto, importa si va hacia donde tiene que ir. dimension (global / por grupo / por organizador) permite el mismo indicador a tres niveles, que es como se detecta que la morosidad global es aceptable pero está concentrada en los grupos de un organizador específico. provisorio acompaña al número y no se deduce al consultarlo. Un indicador calculado sobre un período cuyos cierres todavía no cuadraron es una opinión, y quien lo calculó es el único que sabe si cuadraron. Deducirlo al publicar obligaría a auditoría a mirar el esquema de nucleo-financiero, que no puede: por eso el dato viaja con la fila. casos es el tamaño de la muestra con la que se calculó. Sin él no se puede aplicar el mínimo de privacidad y el valor se publicaría identificando a las personas que lo componen: un promedio de tres personas identifica a las tres.",
+    "negocio": "Los cuatro códigos de ejemplo son exactamente los que definen la salud del negocio:\n- TASA_MOROSIDAD_GLOBAL: el indicador más importante. Si sube sostenidamente, el modelo no funciona.\n- GRUPOS_ACTIVOS y MONTO_ADMINISTRADO: escala.\n- TASA_CONCILIACION_AUTOMATICA: eficiencia operativa. Si baja, hay más trabajo manual y más riesgo.\n\nmeta y variacionPeriodoAnterior convierten el dato en gestión: no importa el valor absoluto, importa si va hacia donde tiene que ir. dimension (global / por grupo / por organizador) permite el mismo indicador a tres niveles, que es como se detecta que la morosidad global es aceptable pero está concentrada en los grupos de un organizador específico. provisorio acompaña al número y no se deduce al consultarlo. Un indicador calculado sobre un período cuyos cierres todavía no cuadraron es una opinión, y quien lo calculó es el único que sabe si cuadraron. Deducirlo al publicar obligaría a auditoría a mirar el esquema de nucleo-financiero, que no puede: por eso el dato viaja con la fila. casos es el tamaño de la muestra con la que se calculó. Sin él no se puede aplicar el mínimo de privacidad y el valor se publicaría identificando a las personas que lo componen: un promedio de tres personas identifica a las tres. unidad es la moneda cuando el indicador es un importe, y forma parte de la unicidad: un mismo indicador tiene una fila por moneda en el mismo período. No se suman. cantidad_correcciones cuenta cuántas veces el servicio dueño recalculó ese período y dio otra cosa; 0 es el primer valor. Se muestra la corrección más alta y las anteriores quedan guardadas, porque alguien ya pudo tomar una decisión con ellas.",
     "porQue": "Sin KPIs persistidos no hay serie temporal, y sin serie temporal no hay tendencia — solo fotos sueltas."
    },
    "reglas": [],
@@ -8137,6 +8137,16 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "cantidad_correcciones",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa cantidad correcciones en el modelo de indicador_kpi.",
+     "origenNegocio": "convencion",
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
      "nombre": "calculado_en",
      "tipo": "TIMESTAMPTZ",
      "nulable": false,
@@ -8189,6 +8199,105 @@
      ]
     }
    ]
+  },
+  {
+   "tabla": "indicador_sin_valor",
+   "esquema": "auditoria",
+   "tipo": "NEGOCIO",
+   "modulo": "09",
+   "nombreModulo": "Auditoría, Reportes y Cumplimiento",
+   "servicio": "auditoria",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Los períodos en que un indicador no tiene valor, con el motivo: no hubo datos, la muestra no alcanza, falta la fuente o esa foto ya no se puede reconstruir.",
+    "negocio": "Que un hueco en el tablero se explique. Mostrar cero diría que se midió y dio nada; no mostrar nada parece una falla de la pantalla.",
+    "porQue": "indicador_kpi no admite un valor nulo. Manda lo calculado más tarde: si se reversaron todas las operaciones de un día ya publicado, el hueco retira el importe del tablero sin borrarlo. Por eso esta tabla se actualiza y la otra solo agrega."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "codigo",
+     "tipo": "VARCHAR(40)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Código mnemotécnico o identificador legible para operadores y personas usuarias.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(40), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "periodo",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa periodo en el modelo de indicador_sin_valor.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "unidad",
+     "tipo": "VARCHAR(15)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa unidad en el modelo de indicador_sin_valor.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(15), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(25)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Justificación declarada o causal que originó la creación, rechazo o transición del registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(25), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "reconstruible",
+     "tipo": "BOOLEAN",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa reconstruible en el modelo de indicador_sin_valor.",
+     "origenNegocio": "convencion",
+     "sistema": "BOOLEAN, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "calculado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de calculado en indicador_sin_valor.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "politica_retencion",

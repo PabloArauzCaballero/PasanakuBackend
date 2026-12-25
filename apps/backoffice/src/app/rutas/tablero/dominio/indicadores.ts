@@ -53,34 +53,46 @@ export type Tarjeta = {
   variacion?: string
   casos?: number
   minimoCasos?: number
+  /** Por qué no hay valor, si el servicio dueño lo dijo. */
+  motivo?: MotivoSinValor
+  /** El dueño recalculó el período después de publicarlo. */
+  corregido?: boolean
 }
+
+export type MotivoSinValor = NonNullable<SalidaTablero['sinValor']>[number]['motivo']
 
 const MONEDAS = new Set(['BOB', 'USD'])
 
 export function tarjetas(salida: SalidaTablero | undefined, esperados: readonly Esperado[]): Tarjeta[] {
-  const porCodigo = new Map((salida?.indicadores ?? []).map((i) => [i.codigo, i]))
-  return esperados.map((e) => {
-    const i = porCodigo.get(e.codigo)
-    if (!i) return { codigo: e.codigo, nombre: e.nombre, grupo: e.grupo, estado: 'sinDatos' }
-    if (i.suprimidoPorPrivacidad || i.valor === undefined) {
-      return { codigo: e.codigo, nombre: e.nombre, grupo: e.grupo, estado: 'suprimido', minimoCasos: i.minimoCasos }
-    }
-    const esDinero = MONEDAS.has(i.unidad)
-    const exacto = esDinero ? montoExacto(i.valor) : undefined
-    return {
-      codigo: e.codigo,
-      nombre: e.nombre,
-      grupo: e.grupo,
-      estado: 'valor',
-      valor: exacto ?? i.valor,
-      // `ap-monto` exige dos decimales; si el valor trae decimales significativos de mas, no se redondea en silencio
-      // (regla 91): se muestra como texto con la moneda al lado.
-      moneda: exacto ? i.unidad : undefined,
-      texto: exacto ? undefined : esDinero ? `${decimal(i.valor)} ${i.unidad}` : conUnidad(i.valor, i.unidad),
-      variacion: variacionEnPalabras(i.variacionPeriodoAnterior),
-      casos: i.casos,
-    }
+  const motivos = new Map((salida?.sinValor ?? []).map((s) => [s.codigo, s]))
+  return esperados.flatMap((e) => {
+    // Un importe trae una entrada por moneda: una tarjeta cada una, nunca una suma.
+    const suyos = (salida?.indicadores ?? []).filter((i) => i.codigo === e.codigo)
+    if (!suyos.length) return [{ codigo: e.codigo, nombre: e.nombre, grupo: e.grupo, estado: 'sinDatos' as const, motivo: motivos.get(e.codigo)?.motivo, corregido: motivos.get(e.codigo)?.corregido || undefined }]
+    return suyos.map((i) => tarjeta(i, e))
   })
+}
+
+function tarjeta(i: IndicadorPublicado, e: Esperado): Tarjeta {
+  if (i.suprimidoPorPrivacidad || i.valor === undefined) {
+    return { codigo: e.codigo, nombre: e.nombre, grupo: e.grupo, estado: 'suprimido', minimoCasos: i.minimoCasos, moneda: MONEDAS.has(i.unidad) ? i.unidad : undefined }
+  }
+  const esDinero = MONEDAS.has(i.unidad)
+  const exacto = esDinero ? montoExacto(i.valor) : undefined
+  return {
+    codigo: e.codigo,
+    nombre: e.nombre,
+    grupo: e.grupo,
+    estado: 'valor',
+    valor: exacto ?? i.valor,
+    // `ap-monto` exige dos decimales; si el valor trae decimales significativos de mas, no se redondea en silencio
+    // (regla 91): se muestra como texto con la moneda al lado.
+    moneda: exacto ? i.unidad : undefined,
+    texto: exacto ? undefined : esDinero ? `${decimal(i.valor)} ${i.unidad}` : conUnidad(i.valor, i.unidad),
+    variacion: variacionEnPalabras(i.variacionPeriodoAnterior),
+    casos: i.casos,
+    corregido: i.corregido || undefined,
+  }
 }
 
 /**

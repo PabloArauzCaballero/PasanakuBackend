@@ -82,6 +82,8 @@ OPCIONALES = {}
 # SALVO que su DEFAULT sea una constante (COLUMNAS_AGREGADAS_CON_DEFECTO): desde
 # PostgreSQL 11 eso solo toca el catalogo, no reescribe la tabla ni falla por filas viejas.
 COLUMNAS_AGREGADAS_CON_DEFECTO = {
+    # 2026-12-25 · ADR-098: las veces que se corrigio un indicador. 0 en las filas de antes: nunca se corrigieron.
+    ("indicador_kpi", "cantidad_correcciones"),
     # 2026-12-04 · CORR-C H5: la marca que impide que el vencimiento libere una retencion
     # cuya entrega ya se confirmo (FALSE en las de antes: ninguna tenia entrega pendiente).
     ("retencion_saldo", "ejecucion_pendiente"),

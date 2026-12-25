@@ -318,8 +318,29 @@ viaja con la fila.
 el mínimo de privacidad y el valor se publicaría identificando a las personas que lo
 componen: un promedio de tres personas identifica a las tres.
 
+`unidad` es la moneda cuando el indicador es un importe, y forma parte de la unicidad:
+un mismo indicador tiene una fila por moneda en el mismo período. No se suman.
+
+`cantidad_correcciones` cuenta cuántas veces el servicio dueño recalculó ese período y dio otra
+cosa; 0 es el primer valor. Se muestra la corrección más alta y las anteriores quedan
+guardadas, porque alguien ya pudo tomar una decisión con ellas.
+
 **Por qué debe existir.** Sin KPIs persistidos no hay serie temporal, y sin serie
 temporal no hay tendencia — solo fotos sueltas.
+
+---
+
+### `IndicadorSinValor` / `indicador_sin_valor`
+
+**Qué es.** Los períodos en que un indicador no tiene valor, con el motivo: no hubo
+datos, la muestra no alcanza, falta la fuente o esa foto ya no se puede reconstruir.
+
+**Para qué sirve (negocio).** Que un hueco en el tablero se explique. Mostrar cero
+diría que se midió y dio nada; no mostrar nada parece una falla de la pantalla.
+
+**Por qué debe existir.** `indicador_kpi` no admite un valor nulo. Manda lo calculado más
+tarde: si se reversaron todas las operaciones de un día ya publicado, el hueco retira el
+importe del tablero sin borrarlo. Por eso esta tabla se actualiza y la otra solo agrega.
 
 ---
 

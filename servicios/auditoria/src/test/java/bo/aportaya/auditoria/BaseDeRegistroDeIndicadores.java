@@ -1,0 +1,93 @@
+package bo.aportaya.auditoria;
+
+import bo.aportaya.auditoria.aplicacion.CU98PublicarTablero.EntradaTablero;
+import bo.aportaya.auditoria.aplicacion.CU98PublicarTablero.Indicador;
+import bo.aportaya.auditoria.aplicacion.CU98PublicarTablero.SalidaTablero;
+import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores;
+import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.IndicadorCalculado;
+import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.IndicadorSinValor;
+import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.Resultado;
+import bo.aportaya.auditoria.dominio.FamiliasVisibles;
+import bo.aportaya.auditoria.infraestructura.IndicadorRepositorio;
+import bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio.Hueco;
+import bo.aportaya.plataforma.datos.Datos;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+
+/** Lo que comparten las pruebas del registro de indicadores: cada calculo es mas nuevo que el anterior. */
+abstract class BaseDeRegistroDeIndicadores extends BaseDeAuditoria {
+
+    protected final RegistroDeIndicadores registro = new RegistroDeIndicadores(
+            new Datos(dsl),
+            new IndicadorRepositorio(),
+            new bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio());
+
+    /** Cada calculo es un segundo mas nuevo que el anterior. */
+    protected static final AtomicInteger PASO = new AtomicInteger();
+
+    protected static final OffsetDateTime AHORA = OffsetDateTime.parse("2026-12-01T06:15:00Z");
+
+    protected static String codigoNuevo() {
+        return "T_" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(java.util.Locale.ROOT);
+    }
+
+    protected static IndicadorCalculado calculado(String codigo, String valor, String periodo) {
+        return calculado(codigo, valor, "BOB", periodo, 6, false);
+    }
+
+    protected static IndicadorCalculado calculado(
+            String codigo, String valor, String unidad, String periodo, long casos, boolean reconstruible) {
+        return new IndicadorCalculado(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                codigo,
+                "Saldo cargado",
+                new BigDecimal(valor),
+                unidad,
+                periodo,
+                casos,
+                false,
+                reconstruible,
+                AHORA.plusSeconds(PASO.incrementAndGet()));
+    }
+
+    protected void sinValor(String codigo, String periodo, String motivo) {
+        sinValor(codigo, periodo, null, motivo, false);
+    }
+
+    protected void sinValor(String codigo, String periodo, String unidad, String motivo, boolean reconstruible) {
+        transaccion.executeWithoutResult(t -> registro.registrarSinValor(new IndicadorSinValor(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                new Hueco(codigo, periodo, unidad, motivo, reconstruible, AHORA.plusSeconds(PASO.incrementAndGet())))));
+    }
+
+    protected static SalidaTablero tableroDe(String periodo, Set<String> familias) {
+        return transaccion.execute(t -> {
+            dsl.execute("SET LOCAL ROLE svc_auditoria");
+            return tableroCU.ejecutar(new EntradaTablero(periodo, "GLOBAL", Optional.empty(), 6), contexto(), familias);
+        });
+    }
+
+    protected static List<Indicador> publicados(String codigo, String periodo) {
+        return tableroDe(periodo, FamiliasVisibles.TODAS).indicadores().stream()
+                .filter(i -> i.codigo().equals(codigo))
+                .toList();
+    }
+
+    protected Resultado registrar(IndicadorCalculado e) {
+        return transaccion.execute(t -> registro.registrar(e));
+    }
+
+    protected int filas(String codigo) {
+        return ((Number) dslFixtura
+                        .fetchOne("SELECT count(*) FROM auditoria.indicador_kpi WHERE codigo = ?", codigo)
+                        .get(0))
+                .intValue();
+    }
+}

@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS auditoria.indicador_kpi (
   variacion_periodo_anterior         NUMERIC(8,4),
   provisorio                         BOOLEAN DEFAULT FALSE NOT NULL,
   casos                              INTEGER,
+  cantidad_correcciones              SMALLINT DEFAULT 0 NOT NULL,
   calculado_en                       TIMESTAMPTZ NOT NULL,
   CONSTRAINT pk_indicador_kpi PRIMARY KEY (id),
   CONSTRAINT ck_indicador_kpi_dimension CHECK (dimension IN ('GLOBAL', 'POR_GRUPO', 'POR_ORGANIZADOR'))
@@ -25,7 +26,7 @@ CREATE TABLE IF NOT EXISTS auditoria.indicador_kpi (
 COMMENT ON TABLE auditoria.indicador_kpi IS 'Módulo 09 — Auditoría, Reportes y Cumplimiento. [append-only] Los indicadores de negocio de la plataforma, por dimensión y período.';
 COMMENT ON COLUMN auditoria.indicador_kpi.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN auditoria.indicador_kpi.definicion_indicador_id IS 'FK, IDX';
-COMMENT ON COLUMN auditoria.indicador_kpi.codigo IS 'UQ+dimension+dimension_id+periodo+definicion_indicador_id';
+COMMENT ON COLUMN auditoria.indicador_kpi.codigo IS 'UQ+dimension+dimension_id+periodo+definicion_indicador_id+unidad+cantidad_correcciones';
 COMMENT ON COLUMN auditoria.indicador_kpi.dimension IS 'CK';
 COMMENT ON COLUMN auditoria.indicador_kpi.dimension_id IS 'NULL';
 COMMENT ON COLUMN auditoria.indicador_kpi.meta IS 'NULL';

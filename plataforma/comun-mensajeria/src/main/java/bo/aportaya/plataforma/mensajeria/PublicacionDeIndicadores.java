@@ -21,13 +21,20 @@ import org.springframework.transaction.support.TransactionTemplate;
  * ({@code <esquema>.indicador_calculado}); {@code auditoria} lo guarda en {@code indicador_kpi}.
  *
  * <p>Existe solo en los servicios que declaran un calculador (lo registra {@link ConfiguracionMensajeria}). Una
- * transaccion por periodo: si uno falla, los demas se publican igual y el que fallo se reintenta el dia siguiente o
- * en el proximo relleno (en {@code auditoria}, repetir un periodo no pisa nada).
+ * transaccion por periodo: si uno falla, los demas se publican igual y el que fallo se reintenta las noches
+ * siguientes (en {@code auditoria}, repetir un periodo no pisa nada).
  */
 public class PublicacionDeIndicadores {
 
     private static final Logger LOG = LoggerFactory.getLogger(PublicacionDeIndicadores.class);
     private static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-0000000000c9");
+
+    /**
+     * Cada noche se vuelve a publicar la ultima semana: un dia en que el servicio estuvo caido aparece al siguiente, sin
+     * que nadie lo pida. Lo que ya estaba guardado no cambia, y una foto del momento (un saldo de hoy) no se inventa hacia
+     * atras: sale SIN_HISTORIA y ese dia queda como hueco.
+     */
+    static final int DIAS_QUE_RECUPERA = 7;
 
     private final Datos datos;
     private final TransactionTemplate transaccion;
@@ -58,7 +65,7 @@ public class PublicacionDeIndicadores {
     @Scheduled(cron = "${aportaya.indicadores.cron:0 15 2 * * *}", zone = "America/La_Paz")
     @SchedulerLock(name = "indicadores-diarios", lockAtMostFor = "PT30M", lockAtLeastFor = "PT1M")
     public void diario() {
-        publicarTodos(PeriodoDeTablero.cerradosAl(reloj.hoy()));
+        publicarTodos(PeriodoDeTablero.cerradosEnLosUltimos(DIAS_QUE_RECUPERA, reloj.hoy()));
     }
 
     /** Relleno al arrancar (0 por omision): en dev y TEST, para que el tablero tenga serie con la base sembrada. */
@@ -84,6 +91,7 @@ public class PublicacionDeIndicadores {
                             c.nombre(),
                             periodo.codigo(),
                             false,
+                            c.reconstruible(),
                             UUID.fromString(ctx.traza().id()))) {
                         n++;
                     }

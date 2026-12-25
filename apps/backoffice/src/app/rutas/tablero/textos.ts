@@ -55,7 +55,15 @@ export const textosTablero = {
     enCurso: 'Elegiste un período que todavía no terminó: sus indicadores se publican cuando cierre.',
     provisorio: 'Algún indicador de este período es provisorio: puede cambiar.',
     sinDatos: 'Sin datos en el período',
-    sinDatosExplicacion: 'No hubo operaciones que medir, o el servicio dueño todavía no lo publicó.',
+    sinDatosExplicacion: 'El servicio dueño todavía no lo informó.',
+    motivos: {
+      SIN_DATOS: 'No hubo nada que medir en este período.',
+      MUESTRA_INSUFICIENTE: 'Hay muy pocos casos para publicarlo.',
+      NO_IMPLEMENTADO: 'Todavía no se puede calcular.',
+      FUENTE_NO_CONFIGURADA: 'La fuente de este dato no está disponible.',
+      SIN_HISTORIA: 'Es una foto del momento y no se tomó al cerrar el período. No se puede reconstruir.',
+    },
+    corregido: 'Corregido después de publicarse.',
     suprimido: 'Oculto por privacidad',
     suprimidoExplicacion: (minimo?: number) =>
       minimo ? `Hay menos de ${minimo} casos: mostrarlo identificaría a las personas.` : 'Hay muy pocos casos para mostrarlo sin identificar a las personas.',

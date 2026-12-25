@@ -60,7 +60,8 @@ def main() -> int:
         fallas.append("--sin-dlt deja colas muertas")
     # Casos conocidos (uno literal, uno de arreglo, uno de patron por constante, uno de patron literal).
     for esperado in ("aportaya.aportes.aporte_cobrado.DLT", "aportaya.entregas.desembolso_acreditado.DLT",
-                     "aportaya.identidad.rol_asignado.DLT", "aportaya.grupos.indicador_calculado.DLT"):
+                     "aportaya.identidad.rol_asignado.DLT", "aportaya.grupos.indicador_calculado.DLT",
+                     "aportaya.grupos.indicador_sin_valor.DLT"):
         if esperado not in todos:
             fallas.append(f"falta {esperado}")
     # R12-16: nombres de consumidor y marcas no son topicos; los eventos reales de notificaciones siguen.

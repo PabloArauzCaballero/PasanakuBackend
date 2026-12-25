@@ -127,10 +127,10 @@
         {
           "tipo": "KPI_PLATAFORMA",
           "nombre": "Indicadores de plataforma",
-          "descripcion": "Panel de indicadores del período con su meta y su variación respecto del período anterior.",
-          "consulta_base": "SELECT k.codigo, k.nombre, k.valor, k.unidad, k.meta, k.variacion_periodo_anterior, k.calculado_en FROM auditoria.indicador_kpi k WHERE k.periodo = :periodo AND k.dimension = 'GLOBAL' ORDER BY k.codigo",
+          "descripcion": "Panel de indicadores del período con su meta. La variación se ve en el tablero.",
+          "consulta_base": "SELECT DISTINCT ON (k.codigo) k.codigo, k.nombre, CASE WHEN d.minimo_casos > 0 AND COALESCE(k.casos, 0) < d.minimo_casos THEN NULL ELSE k.valor END AS valor, k.unidad, k.meta, CASE WHEN d.minimo_casos > 0 AND COALESCE(k.casos, 0) < d.minimo_casos THEN 'Oculto: menos de ' || d.minimo_casos || ' casos' END AS motivo, k.calculado_en FROM auditoria.indicador_kpi k JOIN auditoria.definicion_indicador d ON d.id = k.definicion_indicador_id WHERE k.periodo = :periodo AND k.dimension = 'GLOBAL' AND NOT EXISTS (SELECT 1 FROM auditoria.indicador_sin_valor s WHERE s.codigo = k.codigo AND s.periodo = k.periodo AND s.reconstruible AND (s.unidad IS NULL OR s.unidad = k.unidad) AND s.calculado_en > k.calculado_en) ORDER BY k.codigo, k.calculado_en DESC",
           "parametros_esperados": [{ "nombre": "periodo", "tipo": "TEXTO", "obligatorio": true }],
-          "columnas": ["codigo", "nombre", "valor", "unidad", "meta", "variacion_periodo_anterior", "calculado_en"],
+          "columnas": ["codigo", "nombre", "valor", "unidad", "meta", "motivo", "calculado_en"],
           "permiso_requerido": "AUDITORIA_LEER",
           "contiene_datos_sensibles": false,
           "cache_minutos": 60,

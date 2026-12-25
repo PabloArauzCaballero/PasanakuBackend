@@ -19,16 +19,17 @@ import { textosTablero } from './textos'
     <section class="bloque" [attr.aria-label]="nombre()">
       <h2><ap-icono [nombre]="icono()" tamano="s5" />{{ nombre() }}</h2>
       <ul class="grilla">
-        @for (k of tarjetas(); track k.codigo) {
+        @for (k of tarjetas(); track k.codigo + (k.moneda ?? '')) {
           <li [attr.data-indicador]="k.codigo">
             @switch (k.estado) {
               @case ('valor') {
                 <ap-tarjeta-kpi [etiqueta]="k.nombre" [valor]="k.moneda ? k.valor! : k.texto!" [moneda]="k.moneda" [variacion]="k.variacion" [icono]="icono()" />
                 @if (k.casos !== undefined) { <p class="casos">{{ t.casos(k.casos) }}</p> }
+                @if (k.corregido) { <p class="casos">{{ t.corregido }}</p> }
               }
               @case ('suprimido') {
-                <div class="sin-valor" role="group" [attr.aria-label]="k.nombre">
-                  <p class="rotulo"><ap-icono nombre="candado" tamano="s4" />{{ k.nombre }}</p>
+                <div class="sin-valor" role="group" [attr.aria-label]="conMoneda(k)">
+                  <p class="rotulo"><ap-icono nombre="candado" tamano="s4" />{{ conMoneda(k) }}</p>
                   <ap-chip-estado tono="neutro">{{ t.suprimido }}</ap-chip-estado>
                   <p class="explicacion">{{ t.suprimidoExplicacion(k.minimoCasos) }}</p>
                 </div>
@@ -37,7 +38,8 @@ import { textosTablero } from './textos'
                 <div class="sin-valor" role="group" [attr.aria-label]="k.nombre">
                   <p class="rotulo"><ap-icono nombre="sinResultados" tamano="s4" />{{ k.nombre }}</p>
                   <ap-chip-estado tono="neutro">{{ t.sinDatos }}</ap-chip-estado>
-                  <p class="explicacion">{{ t.sinDatosExplicacion }}</p>
+                  <p class="explicacion">{{ k.motivo ? t.motivos[k.motivo] : t.sinDatosExplicacion }}</p>
+                  @if (k.corregido) { <p class="explicacion">{{ t.corregido }}</p> }
                 </div>
               }
             }
@@ -62,4 +64,9 @@ export class GrupoDeIndicadores {
   readonly nombre = input.required<string>()
   readonly tarjetas = input.required<readonly Tarjeta[]>()
   protected readonly icono = computed(() => ICONO_DE_GRUPO[this.nombre()] ?? 'grafico')
+
+  /** Dos monedas ocultas del mismo indicador serían dos tarjetas iguales. */
+  protected conMoneda(k: Tarjeta): string {
+    return k.moneda ? `${k.nombre} (${k.moneda})` : k.nombre
+  }
 }
