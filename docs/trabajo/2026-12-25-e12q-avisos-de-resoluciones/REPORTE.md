@@ -42,6 +42,10 @@ esquema dos veces desde dev y desde test: diferencia 0 (solo cambian semillas)
 ## Desvíos del plan
 - Los eventos del reclamo se arman en `HechosDelReclamo`: `CU52AtenderReclamo` estaba en el límite de 300 líneas.
 
+- El barrido falló tres veces en `garantia`, que este trabajo no toca. La caché local de Gradle tenía una compilación a medias (14 clases de
+  394), de cuando corrieron dos ejecuciones a la vez. Con la caché borrada da 0. La primera versión de este reporte lo dio por bueno antes de
+  comprobarlo.
+
 ## Riesgos residuales
 - La app no tiene pantalla para una sanción ni para un expediente de cuenta: el aviso lleva a Ayuda y la persona tiene que escribir. Conviene hacerlas.
 - «Mirá cuál en tu perfil», del documento faltante, no se comprobó en la app.
