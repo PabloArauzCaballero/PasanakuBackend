@@ -2,6 +2,7 @@
 # T2 · levanta los 17 servicios REALES detras de Kong, desde una base vacia. Solo para una maquina de desarrollo descartable:
 # BORRA los contenedores aportaya-* y el volumen aportaya-datos-pg. Las claves se inventan aca y quedan en <TMP>, modo 600.
 #   uso: levantar.sh <TMP> [jars] [imagenes] [stack] [webs]      (sin pasos: los cuatro). Con todo construido, `stack` tarda ~2 min.
+#   SIN_COMISION=1 no carga el 2 % inventado (la pasada final va asi)
 #   despues: recorridos_t2.py <TMP> d e        alta del negocio (2 sucursales, cajero limitado a una), publicacion y compra
 #            dinero_p1.py <TMP> personas ...   escenarios de dinero
 #            webs.cjs                           backoffice en :4300, portal en :4301 (Kong en :8000)
@@ -55,7 +56,7 @@ umask 022
 dc up -d --no-build --no-deps $(ls servicios) gateway >"$TMP/up.log" 2>&1
 for _ in $(seq 120); do n=$(docker ps -a --format '{{.Names}} {{.Status}}' | grep '^aportaya-' | grep -vcE 's3-doble|\(healthy' || true); [ "$n" = 0 ] && break; sleep 1; done; log "servicios sin sanar: $n"
 docker run -d --name t2-aliado --network container:aportaya-inversiones --env-file "$TMP/secretos/aliado.env" -v "$PWD/herramientas:/h:ro" -w /h mirror.gcr.io/library/python:3.12-alpine python -B -m aliado_simulado.servidor --database /tmp/aliado.db >/dev/null
-sql <"$AQUI/comision-sintetica.sql"; log "comision sintetica del 2 % cargada"
+if [ -n "${SIN_COMISION:-}" ]; then log "sin comision sintetica: comprar y retirar son gratis, como en la semilla"; else sql <"$AQUI/comision-sintetica.sql"; log "comision sintetica del 2 % cargada"; fi
 python3 -B "$AQUI/../control.py" cuadre; python3 -B "$AQUI/../control.py" variables | tail -1; fi   # falla si el consumo de asientos no corre como en TEST
 if pide webs; then for w in backoffice:4300 portal-socios:4301; do a=${w%:*}; (cd "apps/$a" && npx ng build >"$TMP/ng-$a.log" 2>&1) || { tail -5 "$TMP/ng-$a.log"; exit 1; }; docker rm -f "t2-$a" >/dev/null 2>&1 || true
  docker run -d --name "t2-$a" --network aportaya-interna -p "${w#*:}:8080" -v "$PWD/apps/$a/dist/$a/browser:/usr/share/nginx/html:ro" -v "$PWD/apps/$a/docker/nginx.desplegado.conf:/etc/nginx/conf.d/default.conf:ro" mirror.gcr.io/library/nginx:1.27-alpine >/dev/null; done; fi
