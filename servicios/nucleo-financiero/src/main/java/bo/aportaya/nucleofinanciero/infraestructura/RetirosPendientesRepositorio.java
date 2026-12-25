@@ -45,7 +45,7 @@ public class RetirosPendientesRepositorio {
                         """
                         SELECT o.id, c.tipo = 'SOCIO_COMERCIAL' AS de_negocio, o.estado, o.monto_neto, o.moneda,
                                o.solicitada_en, o.ventana_enfriamiento_hasta,
-                               o.liberacion_propuesta_por, o.liberada_por, o.solicitada_por
+                               o.liberacion_propuesta_por, o.liberada_por, o.solicitada_por, c.socio_comercial_id
                           FROM nucleo_financiero.orden_retiro o
                           JOIN nucleo_financiero.cuenta_billetera c ON c.id = o.cuenta_billetera_id
                          WHERE o.id = ANY (?)
@@ -56,7 +56,8 @@ public class RetirosPendientesRepositorio {
                 .map(f -> new Firmado(
                         fila(f),
                         Optional.ofNullable(f.get("liberacion_propuesta_por", UUID.class)),
-                        Optional.ofNullable(f.get("solicitada_por", UUID.class))));
+                        Optional.ofNullable(f.get("solicitada_por", UUID.class)),
+                        Optional.ofNullable(f.get("socio_comercial_id", UUID.class))));
     }
 
     /** La primera firma. La precondicion va en la escritura: solo si nadie la propuso y todavia no salio. */
@@ -69,6 +70,18 @@ public class RetirosPendientesRepositorio {
                 """,
                 actor,
                 orden);
+    }
+
+    /** Quien la propuso tiene parte en el negocio: hay que proponerla de nuevo. Una ya liberada no se toca. */
+    public int retirarPropuesta(DSLContext dsl, UUID orden, UUID propuestaPor) {
+        return dsl.execute(
+                """
+                UPDATE nucleo_financiero.orden_retiro
+                   SET liberacion_propuesta_por = NULL, liberacion_propuesta_en = NULL
+                 WHERE id = ? AND estado = 'AUTORIZADA' AND liberada_por IS NULL AND liberacion_propuesta_por = ?
+                """,
+                orden,
+                propuestaPor);
     }
 
     /** La segunda, de otra persona. */
@@ -85,7 +98,7 @@ public class RetirosPendientesRepositorio {
     }
 
     /** @param propuestaPor quien puso la primera firma. */
-    public record Firmado(RetiroPendiente retiro, Optional<UUID> propuestaPor, Optional<UUID> pedidoPor) {}
+    public record Firmado(RetiroPendiente retiro, Optional<UUID> propuestaPor, Optional<UUID> pedidoPor, Optional<UUID> negocio) {}
 
     private static RetiroPendiente fila(Record f) {
         return new RetiroPendiente(
