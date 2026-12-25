@@ -7,13 +7,14 @@ import { erroresInterceptor } from './nucleo/errores.interceptor'
 import { timeoutInterceptor } from './nucleo/timeout.interceptor'
 import { trazaInterceptor } from './nucleo/traza.interceptor'
 import { GATEWAY, gatewayPorDefecto } from './nucleo/gateway'
+import { conRecargaPorVersionNueva } from './nucleo/version-nueva'
 import { proveerTutorialesDelSitio } from './tutoriales/proveer'
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
-    provideRouter(routes, withComponentInputBinding()),
+    provideRouter(routes, withComponentInputBinding(), conRecargaPorVersionNueva()),
     // Hidratación incremental: los verificadores se hidratan cuando se ven; el contenido no.
     provideClientHydration(withEventReplay(), withIncrementalHydration()),
     provideHttpClient(withFetch(), withInterceptors([trazaInterceptor, erroresInterceptor, timeoutInterceptor])),
