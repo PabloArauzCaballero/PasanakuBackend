@@ -34,11 +34,11 @@ ninguna
 Ningún uso necesitó una palabra nueva.
 
 ## Evidencia
+- E2E completos del backoffice: 663 en verde, uno de ellos al reintento (abajo, en riesgos).
 - [`evidencia/suites.txt`](./evidencia/suites.txt).
 - Artifact de capturas: Cierres diarios con una fecha vacía y otra normal, en 3 anchos y 2 temas, miradas; consola sin errores.
 
 ## No cubierto
-- Los E2E completos del backoffice todavía están corriendo; ver `evidencia/suites.txt`.
 - Captura de Facturas de compra: la sesión de prueba no tenía el acceso. El día correcto lo comprueba la prueba de la tabla.
 - La app Flutter, que tiene su propio formateador.
 
@@ -46,6 +46,7 @@ Ningún uso necesitó una palabra nueva.
 - Se agregó H1.S1.M5 al revisar los usos.
 
 ## Riesgos residuales
+- `accesibilidad.e2e.ts:15` es inestable: analiza el tablero antes de que termine de pintarse. Pasó al reintento; no se tocó.
 - Una fecha obligatoria que llega vacía ahora se ve «—» en vez de un año absurdo: el dato sigue faltando en el origen.
 
 ## Decisiones y ambigüedades
