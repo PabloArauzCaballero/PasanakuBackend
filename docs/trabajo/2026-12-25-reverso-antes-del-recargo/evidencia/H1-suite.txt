@@ -1,0 +1,8 @@
+./gradlew :servicios:garantia:{test,webTest,integrationTest,contractTest,testBarrido} spotlessCheck   -> BUILD SUCCESSFUL in 2m 25s
+test 128 fallas 0 · webTest 89 fallas 0 · integrationTest 222 fallas 0 · contractTest 8 fallas 0 · testBarrido 2 fallas 0
+
+Despues se renombro una clase y se sumo la prueba de 25 pares. Se volvio a correr lo tocado (RC=0):
+CU29ReversoAntesDelRecargoTest 8 fallas 0
+CUFondosConRecargoYaDevueltoTest 2 fallas 0
+CURecargoPorMoraTest 3 fallas 0
+CUReversoYRecargoALaVezTest 4 fallas 0
