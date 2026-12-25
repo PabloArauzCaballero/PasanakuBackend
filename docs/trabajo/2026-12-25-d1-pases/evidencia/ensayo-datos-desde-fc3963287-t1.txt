@@ -1,0 +1,14 @@
+Lo corrio T1 en su contenedor con ensayo/datos.sh y ensayo/dos-bases.sh (rama en 76faf0c8a); copiado de su mensaje (21:53 UTC). Datos sinteticos.
+
+1) e0e600dbc -> fc3963287 (#1167 solo): 523 tablas, 2.093 filas; esquema 11.630 ms
+   pierden filas: 0; cambian contenido: 0; ganan filas: 7; columnas borradas: 0; segunda pasada: 0 cambios; deriva: 0 lineas
+   asientos BOB 17000.00 | 17000.00, 0 descuadrados; vuelta atras 2.150 ms, 0 tablas distintas
+2) fc3963287 -> 9c52b00de (nuestro pase, si #1167 ya se desplego): 537 tablas, 2.358 filas; esquema 12.217 ms
+   pierden 0, cambian 0, ganan 7, borradas 0; segunda pasada: 0; deriva: 0; asientos igual; vuelta atras 2.188 ms, 0 distintas
+3) e0e600dbc -> 9c52b00de (nuestro pase, si no): esquema 12.957 ms
+   pierden 0, cambian 0, ganan 8, borradas 0; segunda pasada: 0; deriva: 0; asientos igual; vuelta atras 2.091 ms, 0 distintas
+4) dos-bases.sh
+   forma directo:    180e904c83accfeec7eed80ece6d8cac
+   forma dos saltos: 180e904c83accfeec7eed80ece6d8cac
+   PASS mismas filas en las dos (546 tablas)
+   tablas con menos filas que antes: (ninguna)

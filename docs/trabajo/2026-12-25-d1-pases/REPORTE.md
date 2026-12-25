@@ -83,7 +83,7 @@ La primera ida **falló** por dos errores de mis guiones, no del producto: `iden
 
 ### `test` cambió a las 21:28 UTC
 
-#1167 llevó a `test` el tramo 1 (`fc3963287`). No se sabe desde acá si se desplegó. La guía reconoce las dos situaciones; falta ensayar los datos desde esa versión.
+#1167 llevó a `test` el tramo 1 (`fc3963287`). No se sabe desde acá si se desplegó. La guía reconoce las dos situaciones. T1 ensayó los datos con `dev` 9c52b00de desde las dos versiones: ninguna fila perdida, sin deriva, el mayor cuadra, la vuelta atrás deja la base igual, y los dos caminos terminan en el mismo esquema y las mismas filas en 546 tablas (`evidencia/ensayo-datos-desde-fc3963287-t1.txt`). Son datos sintéticos: no dicen nada de filas raras que pueda haber en TEST. Falta levantar los servicios de `fc3963287`.
 
 ### Ensayo de datos con `dev` 7dffa87c8, corrido por T1
 

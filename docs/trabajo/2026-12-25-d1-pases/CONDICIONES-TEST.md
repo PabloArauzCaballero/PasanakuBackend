@@ -1,13 +1,13 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 21:52 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 21:54 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
-| 1. Ya fusionada en `dev` | 58 |
-| 2. Aprobada, esperando CI y fusión | 16 |
-| 3. Todavía sin aprobar | 43: 34 en revisión, 3 en trabajo y 6 esperando al usuario |
+| 1. Ya fusionada en `dev` | 59 |
+| 2. Aprobada, esperando CI y fusión | 26 |
+| 3. Todavía sin aprobar | 32: 23 en revisión, 3 en trabajo y 6 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 12 |
 | **Total** | **129** |
 
@@ -75,56 +75,56 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **133** · Un retiro de negocio autorizado y sin despachar se ve en Tesorería con su antigüedad (TEST); se despacha solo, con las mismas reglas que el de personas (PRODUCCIÓN) (#1129, dentro de #1152)
 - **136** · Garantía restringe por mora con los permisos reales: consulta de sí o no sobre reclamos abiertos, con permiso propio y rastro (#1120)
 - **152** · Varios envíos a la vez del mismo retiro de negocio no se traban entre sí (#1113) (#1113)
+- **159** · Al transferir se distingue a dos compañeros con el mismo nombre antes de confirmar (#1153; elegir de una lista (#1138) queda para después de TEST)
 - **164** · Los eventos de una misma tanda se publican en el orden en que se escribieron (#1130)
 
 ## 2. Aprobada, esperando CI y fusión
 
 - **1** · Segunda confirmación completa en `dev` (#1033, y la cuota: E17 `-h7` con la app `-h4` de E2 en un mismo PR)
-- **8** · #976 y el libro de asientos de E11 juntos (#1076 en 4711bc003, R5 y R2; sin unión)
+- **8** · #976 y el libro de asientos de E11 juntos (#1076 en 4711bc003, R5 y R2; última unión, dentro de #1168)
 - **18** · Sellado de grupos nuevos (#995 en 1a78aa9d5, R4)
+- **28** · La comisión devengada entra al mayor (#1177: R5, R6 y R7 completos; visto por mensaje a F1)
+- **30** · `CONSUMO_DE_SOCIOS_HABILITADO` encendido (#1177: R5, R6 y R7 completos; visto por mensaje a F1)
 - **32** · A `test` no llega #989 sin el PR chico de E14 (#1013) (#1074, que incluye #1013)
 - **34** · Datos del registro validados en el servidor (#1098, R4; dentro de la 6)
-- **35** · El bloqueo por claves malas no deja afuera a la dueña (#1163 en 99d306f56, R4; dentro de la 6. Falta que R6 levante su rechazo por escrito)
+- **35** · El bloqueo por claves malas no deja afuera a la dueña (#1163 en 99d306f56: R4, y R6 por mensaje a F1; dentro de la 6)
 - **36** · Alarma por operación sin asiento (dentro de la 8)
 - **45** · Un reverso que dejaría a alguien en negativo queda pendiente y visible en Tesorería (dentro de la 8)
 - **46** · Alarma si no queda ningún superusuario a quien avisar (dentro de la 8)
+- **53** · Si se deshace el pago de una compra, el negocio deja de verla cobrada (#1178 en 9acea03e6: R1, R2 y R7)
+- **54** · Si `tarifas` se corta al cotizar, el cobro al negocio se retoma solo (#1178 en 9acea03e6: R1, R2 y R7)
+- **88** · Una operación que cruza un umbral acumulado se completa y queda registrada para evaluar (E18 en 99ea7709f: R1, R4 y R6; visto por mensaje a F1)
+- **94** · Un presupuesto lo aprueba otra persona (#1177: R5, R6 y R7 completos; visto por mensaje a F1)
+- **97** · Un pago al negocio que quedó a mitad se retoma solo cuando `tarifas` vuelve (#1178 en 9acea03e6: R1, R2 y R7)
+- **104** · La liquidación de publicidad cubre solo meses terminados, y todo consumo queda facturado o pendiente (#1177: R5, R6 y R7 completos; visto por mensaje a F1)
 - **105** · Un reverso no lo pide ni lo autoriza quien participa en la operación (#1174 en c8a576eb2, R5; última unión)
+- **121-A** · Los cobros y pagos del ERP emiten su aviso y se muestran «sin asentar» (#1177: R5, R6 y R7 completos; visto por mensaje a F1)
 - **126** · Moderar aprueba la versión leída: si el contenido cambió, se rechaza y se vuelve a mostrar (#1109, R5; dentro de la 8)
 - **132** · La reversa directa de una compra entregada se rechaza salvo que nazca de un reclamo resuelto; la de un pago con QR queda apagada, por omisión (#1174 en c8a576eb2, R5; última unión)
-- **158** · Identidad tiene topes de correo propios (como la 35)
+- **158** · Identidad tiene topes de correo propios (#1163 en 99d306f56: R4, y R6 por mensaje a F1; dentro de la 6)
 - **185** · Disolver un grupo, reemplazar a un integrante y traspasar un cupo quedan apagados con sus propios interruptores, y un intento se rechaza después de instalar (#1155, R2; dentro de la 6)
-- **159** · Al transferir se distingue a dos compañeros con el mismo nombre antes de confirmar (#1153 en `dev`; #1138 en 4f4790230, R4)
 - **173** · Las alarmas las recibe una persona por la campana y por correo, y se avisa si el evaluador deja de correr (#1164 en d543fd64a, R3 y R4; la 8 la trae)
+- **194** · Tope único de duración en el servidor para cada salida de dinero (TEST); consultar y cerrar una operación por su clave, con respuesta exacta (PRODUCCIÓN) (#1170 en c7c480e1c: R7; visto por mensaje a F1)
+- **198** · La persona titular consulta, responde y apela una medida sobre su propia cuenta, probado con su rol real de base (934cf308f: R4; dentro de la 6)
 
 ## 3. Todavía sin aprobar
 
 **En revisión** (con PR o rama lista, o aprobado solo en parte):
 
 - **7** · #977 con sucursal validada y alta de proveedor completa (#977 ya en `dev`; falta confirmar el alta de proveedor completa)
-- **28** · La comisión devengada entra al mayor (#1156: R7 aprobó 91049fa22; por mensaje de la orquestadora, falta escrito)
-- **30** · `CONSUMO_DE_SOCIOS_HABILITADO` encendido (#1156: R7 aprobó 91049fa22; por mensaje de la orquestadora, falta escrito)
 - **48** · Dar de alta a personal con permisos críticos pide una segunda persona (#1068, y E13 `-h32`)
-- **53** · Si se deshace el pago de una compra, el negocio deja de verla cobrada (E3 (6b24a3641): R2 aprobó; por mensaje de la orquestadora, falta escrito; falta R1)
-- **54** · Si `tarifas` se corta al cotizar, el cobro al negocio se retoma solo (E3 (6b24a3641): R2 aprobó; por mensaje de la orquestadora, falta escrito; falta R1)
 - **56** · Quien aprueba sumar un permiso a un rol ve quiénes lo reciben, y si la lista cambió se vuelve a pedir (E13 `-h32`, sin PR)
 - **58** · Una dependencia caída no hace que Kong deje afuera a un servicio entero (#995 (E10), R4 conforme con el cambio de Kong; falta decir que la cierra)
 - **64-A** · Reemplazar a un integrante y disolver un grupo quedan apagados hasta estar completos; exigen expediente firme y personas distintas, y el backoffice muestra los grupos trabados (E7 (b9f1ae2f5), la revisa R4; puede pasar después si entra la 185)
 - **70** · Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte; no se revela el motivo si es de prevención de lavado (#1065 ya en `dev`; falta confirmar la parte de E17)
 - **78** · Cada rol sembrado puede terminar las tareas de su cargo en el backoffice, y no hay tarea que ningún rol pueda terminar (#1074 y E13 `-h13`; quedan 83 tareas que no cierran)
-- **88** · Una operación que cruza un umbral acumulado se completa y queda registrada para evaluar (E18, unida a `dev` (1dcae004f), sin PR)
 - **93** · Acreditar y conciliar piden permisos distintos (#1082, y E13 `-h32`)
-- **94** · Un presupuesto lo aprueba otra persona (`e14-firma-extra-20261225`, la revisa R7)
-- **97** · Un pago al negocio que quedó a mitad se retoma solo cuando `tarifas` vuelve (E3 (6b24a3641): R2 aprobó; por mensaje de la orquestadora, falta escrito; falta R1)
-- **104** · La liquidación de publicidad cubre solo meses terminados, y todo consumo queda facturado o pendiente (unión de E14: R7 aprobó e754bb290; por mensaje de la orquestadora, falta escrito, y la rama avanzó)
 - **116** · Los documentos de identidad los abre solo Cumplimiento (E13 `-h32` y E7, sin PR)
 - **120** · Solo quien atiende hoy un negocio lee sus chats; al perder el acceso deja de leerlos en segundos, y cada negocio ve solo los suyos (E7 (b9f1ae2f5), la revisa R4)
-- **121-A** · Los cobros y pagos del ERP emiten su aviso y se muestran «sin asentar» (`e14-firma-extra-20261225`, la revisa R7)
 - **181** · Un reintento de una salida de dinero devuelve el resultado de la primera, aunque otro servicio no responda o se haya cerrado la app (#1160 en `dev` y #1169; falta la app de E2 `-h4`)
 - **176** · En las listas del backoffice, abrir una ficha justo después de buscar siempre funciona (#1145, falta R6)
-- **194** · Tope único de duración en el servidor para cada salida de dinero (TEST); consultar y cerrar una operación por su clave, con respuesta exacta (PRODUCCIÓN) (#1170, la revisa R7)
 - **197** · Avisar a la persona cuando su reembolso se cierra porque la cuota ya fue revertida (E12 `-h23`, sin PR; puede pasar después)
-- **198** · La persona titular consulta, responde y apela una medida sobre su propia cuenta, probado con su rol real de base (E17 `-h17`, en curso)
-- **203** · Toda recarga cobrada por el proveedor termina acreditada una sola vez o visible para Tesorería con alarma y aviso, también si se confirma tarde (#1107), con un control que compara lo cobrado por el proveedor con lo acreditado o en revisión (#1107, E6; la revisan R1, R7 y T2)
+- **203** · Toda recarga cobrada por el proveedor termina acreditada una sola vez o visible para Tesorería con alarma y aviso, también si se confirma tarde (#1107), con un control que compara lo cobrado por el proveedor con lo acreditado o en revisión (E6 `-h29`)
 - **204** · Pasos previos del pase, con freno si fallan: topics de Kafka declarados creados antes de arrancar, cuentas de servicio resincronizadas y autenticando, eventos sin publicar bajando a cero, y el evaluador de alarmas programado y probado con una alarma real (los frenos ya están en la guía; falta #1164 y repetirlo en el ensayo final)
 - **209** · El borde distingue un servicio caído de una respuesta de error puntual, y un archivo inexistente se contesta como tal; probado con servicios reales (#995 y #1178)
 - **210** · El detalle de un integrante del grupo responde en la app, respetando quién puede ver el contacto y con qué consentimiento; un control impide lecturas sin transacción en todos los servicios (T1, en curso; la revisa R4)
