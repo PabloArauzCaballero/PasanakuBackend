@@ -60,6 +60,7 @@ def ida_y_vuelta():
     ver("0 irse y volver antes de iniciar", all(r_[0] == 201 and r_[3] in (200, 201) and r_[4].count("RETIRADO") == 1 and len(r_[4]) == 2 for r_ in res), f"(irse, posicion, pedir, aceptar, participaciones) {res}")
 def salir_antes():
     global antes3
+    c.esperar_cuotas_confirmadas(c.CTX["grupo"])
     gid = c.CTX["grupo"]; t3 = c.sql(f"SELECT t.cupo_id FROM grupos.turno t WHERE t.grupo_id = '{gid}' AND t.orden_asignado = 3")[0][0]; uid = c.uno(f"SELECT p.usuario_id FROM grupos.cupo k JOIN grupos.participante p ON p.id = k.participante_id WHERE k.id = '{t3}'")
     tk = next(tk for _, tk, u in c.CTX["miembros"] if u == uid); antes3 = saldo(uid); ini = c.uno(f"SELECT min(fecha_inicio) > (now() AT TIME ZONE 'America/La_Paz')::date FROM grupos.periodo WHERE grupo_id = '{gid}'"); pre = c.http("GET", f"/grupos/{gid}/retiros/previa", token=tk)
     z = c.http("POST", f"/grupos/{gid}/retiros", token=tk, idem=True, cuerpo={"motivo": "cambio de planes"}, etiqueta="irse con la cuota 1 pagada, antes de la fecha de inicio"); c.CTX["se_fue"] = (uid, t3)
