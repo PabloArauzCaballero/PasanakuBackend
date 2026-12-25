@@ -15,8 +15,12 @@ public final class TextoSinDatosPersonales {
 
     public static final String TAPADO = "•••";
 
+    /**
+     * El correo se busca solo donde empieza una palabra o donde termino la pieza anterior: probar en cada
+     * letra volvia cuadratico un texto largo sin arroba, y quien consume la cola se frenaba.
+     */
     private static final Pattern PIEZAS = Pattern.compile(
-            "(?<correo>[\\p{L}\\p{M}\\p{N}._%+-]++@[\\p{L}\\p{M}\\p{N}-]++(?:\\.[\\p{L}\\p{M}\\p{N}-]++)++)"
+            "(?:\\G|(?<![\\p{L}\\p{M}\\p{N}._%+-]))(?<correo>[\\p{L}\\p{M}\\p{N}._%+-]++@[\\p{L}\\p{M}\\p{N}-]++(?:\\.[\\p{L}\\p{M}\\p{N}-]++)++)"
                     + "|(?<id>[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\\b|\\b[0-9a-f]{40,}\\b)"
                     + "|(?<fecha>\\b(?:19|20)\\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])"
                     + "(?:T[0-9:.]+(?:Z|[+-]\\d{2}:?\\d{2})?)?(?![0-9/.-]?\\d))"

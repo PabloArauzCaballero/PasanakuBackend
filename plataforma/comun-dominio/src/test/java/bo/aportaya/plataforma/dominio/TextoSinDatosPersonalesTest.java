@@ -1,7 +1,9 @@
 package bo.aportaya.plataforma.dominio;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
+import java.time.Duration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -34,6 +36,7 @@ class TextoSinDatosPersonalesTest {
                 "carnet 1234567,5 vencido|carnet ••• vencido",
                 "llamar al +591 71234567|llamar al •••",
                 "llamar al 7123-4567|llamar al •••",
+                "7123 4567juana@correo.example.test|••••••",
                 "escribio juana.p@correo.example.test hoy|escribio ••• hoy"
             })
     @DisplayName("correcto: documento, cuenta, telefono y correo quedan tapados y el resto se lee")
@@ -72,5 +75,13 @@ class TextoSinDatosPersonalesTest {
                 .startsWith("•••")
                 .doesNotContain("1");
         assertThat(TextoSinDatosPersonales.de("a@" + "b.".repeat(50_000) + "c")).isEqualTo("•••");
+    }
+
+    @Test
+    @DisplayName("limite: el tiempo crece con el largo, no con su cuadrado, aunque no haya ninguna arroba")
+    void largoSinArroba() {
+        assertTimeoutPreemptively(
+                Duration.ofSeconds(5), () -> assertThat(TextoSinDatosPersonales.de("a.".repeat(500_000)))
+                        .hasSize(1_000_000));
     }
 }
