@@ -8,12 +8,18 @@
       "type": "string"
     },
     "estado": {},
+    "facturaPublicidadId": {
+      "type": "string"
+    },
+    "moneda": {},
     "montoTotal": {},
     "periodo": {}
   },
   "required": [
     "cuentaPublicitariaId",
     "estado",
+    "facturaPublicidadId",
+    "moneda",
     "montoTotal",
     "periodo"
   ],

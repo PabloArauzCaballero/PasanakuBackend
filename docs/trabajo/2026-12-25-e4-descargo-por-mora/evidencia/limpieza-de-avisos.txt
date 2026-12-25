@@ -1,0 +1,16 @@
+Limpieza de las pruebas con Kafka de notificaciones (2026-12-25, local, PostgreSQL y Kafka reales, sobre 319bbf1a0)
+
+Causa: @AfterAll limpia ANTES de que @DirtiesContext cierre los oyentes. Un aviso que se guarda entre el borrado de
+envio_notificacion/bandeja_entrada y el de notificacion deja la limpieza a medias.
+
+Carrera forzada con una clase temporal (no versionada): 150 avisos en curso y 3 s de corte antes de borrar bandeja_entrada.
+  Sin el arreglo: FAILED (executionError) en 1 de 1
+    SQL [delete from "notificaciones"."notificacion"]; ERROR: update or delete on table "notificacion" violates foreign
+    key constraint "fk_bandeja_entrada_notificacion_id" on table "bandeja_entrada"
+  Con el arreglo: PASS en 2 de 2
+
+CU80AvisosDelExpedienteKafkaTest y CU80BandejaSiempreTest juntas, 5 vueltas: 6 pruebas por vuelta, 0 omitidas, 0 fallas.
+:servicios:notificaciones:check integrationTest contractTest: rc=0, 539 pruebas, 0 omitidas, 0 fallas.
+
+Sin reintentos ni esperas fijas. La clase sigue releyendo lo que publicaron las anteriores (grupo nuevo): ya no puede
+ensuciar a la siguiente, porque los oyentes estan detenidos cuando se borra.

@@ -39,7 +39,8 @@ import org.springframework.test.web.servlet.MockMvc;
             bo.aportaya.identidad.aplicacion.CU134ConsultarParticipante.class,
             bo.aportaya.identidad.aplicacion.CU134GestionarMedida.class,
             bo.aportaya.identidad.aplicacion.CU134LiberarEntrega.class,
-            bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo.class
+            bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo.class,
+            bo.aportaya.identidad.aplicacion.CU181PermitirAvisosComerciales.class
         })
 class TutorialesWebTest {
 

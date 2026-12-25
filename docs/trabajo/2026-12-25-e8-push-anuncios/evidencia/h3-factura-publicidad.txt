@@ -1,0 +1,36 @@
+H3.S1.M6 y M8 · factura con lineas y cuenta por cobrar en erp. Commit local, sin subir.
+
+$ ./gradlew :servicios:erp:{test,webTest,integrationTest} :servicios:publicidad:{test,webTest,integrationTest}
+BUILD SUCCESSFUL in 2m 6s
+erp 15 + 52 + 134 · publicidad 110 + 183 + 250 · 0 fallas
+
+Los cinco puntos de la regla 91.6:
+1. Asientos: ninguno. Abrir la cuenta no asienta; el ingreso nace al cobrar (CU-104). Pendiente que Contabilidad decida
+   si corresponde devengarlo al facturar.
+2. Idempotencia: CU114CuentaPorFacturaDePublicidadTest. Mismo mensaje dos veces, misma factura en otro mensaje y dos a la
+   vez: una sola cuenta. La garantia es la clave unica de evento_consumido sobre el id de la factura.
+3. Cuadre: CU113CU114RolRealTest#lineasPorCampana. 3 x 0,0250 = 0,0750 -> total 0,08; 3 lineas que suman 0,08.
+   LineasDeFacturaTest: de 1 a 60 campanas, la suma de las lineas es siempre el total.
+4. Reversa: NO existe todavia (H3.S1.M7).
+5. Redondeo: total a medio centavo hacia arriba, una sola vez; reparto por piso y los centavos que sobran, de a uno, a las
+   campanas de mayor consumo; a igual consumo, por identificador.
+
+Al cierre de esta parte faltaba el recorrido por Kafka real; esta mas abajo.
+
+Recorrido por Kafka real · CU114FacturaPorKafkaTest (erp)
+Outbox y relevo reales de publicidad -> broker real -> proceso real de erp con el rol svc_erp -> PostgreSQL real.
+1a corrida, antes del arreglo: FALLA «Una factura publicada con erp apagado abre su cuenta cuando erp arranca». erp no
+   declaraba auto-offset-reset y usaba `latest`: lo publicado con el consumidor apagado se perdia sin aviso.
+2a corrida, con auto-offset-reset: earliest: 2 de 2. Tambien: la misma factura en otro mensaje deja una sola cuenta, y un
+   mensaje sin moneda no frena a los que siguen.
+erp completo: test 15, barrido 2, web 52, integracion 136, 0 fallas.
+No cubierto: el proceso de publicidad. La carga es el ejemplo del pacto; el lado productor lo verifica CU113CU114RolRealTest.
+
+--- Unión con #977 (c4701b605, que contiene #978 y dev) ---
+22 conflictos: README, planes, notas del modelo y archivos generados. En Restricciones.md van las reglas de los dos lados
+(R-PUB-17 a 34 y R-PUB-40 a 42); 72 tablas selladas. Regenerado sin deriva, clientes incluidos; compuertas en verde.
+Esquema y semillas dos veces sobre bases creadas con dev 971a29d0a, #977 y test e74ddb1b6: 0 errores; igual a una base nueva salvo el orden
+de columnas. Humo: 164 OK, 0 FALLA en tres bases.
+publicidad 736 · erp 212 · auditoria test 92 · tarifas test 83 · contractTest de todos: 0 fallas, 0 salteadas · verificar_rol_real.py: 0
+backoffice: 1856 specs, tipos y lint. No se repitieron los E2E ni la app: #998 no los cambia.
+Paso previo al despliegue (comprobantes repetidos): despliegue/TEST.md. La consulta se probó sobre el esquema que viene de test.
