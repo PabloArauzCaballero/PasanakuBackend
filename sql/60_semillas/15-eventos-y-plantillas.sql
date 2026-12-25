@@ -278,7 +278,8 @@ INSERT INTO plantilla_mensaje (codigo, evento_id, canal, descripcion, categoria_
   ('ENTREGA_NO_ENVIADA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'ENTREGA_NO_ENVIADA'), 'PUSH', 'No pudimos enviar tu entrega', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('RECARGA_NO_CONFIRMADA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'RECARGA_NO_CONFIRMADA'), 'PUSH', 'Tu recarga no se confirmó', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('ENTREGA_NO_ENVIADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'ENTREGA_NO_ENVIADA'), 'CORREO', 'No pudimos enviar tu entrega', 'UTILITY', 'APROBADA', NULL, TRUE),
-  ('RECARGA_NO_CONFIRMADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'RECARGA_NO_CONFIRMADA'), 'CORREO', 'Tu recarga no se confirmó', 'UTILITY', 'APROBADA', NULL, TRUE)
+  ('RECARGA_NO_CONFIRMADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'RECARGA_NO_CONFIRMADA'), 'CORREO', 'Tu recarga no se confirmó', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('ACCESO_DE_OTRO_OPERADOR_CAMBIADO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'ACCESO_DE_OPERADOR_CAMBIADO'), 'CORREO', 'Aviso a cumplimiento de que cambió el acceso de otra persona del equipo (CU-08, GU-05)', 'UTILITY', 'APROBADA', NULL, TRUE)
 ON CONFLICT (codigo) DO NOTHING;
 
 -- El texto es dato versionado: corregir una redacción es publicar la versión 2 y cerrar la 1, para que un envío viejo se pueda reproducir tal como salió.
@@ -654,5 +655,7 @@ AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{
 AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"monto": "money", "comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RETIRO_DEL_NEGOCIO_FALLIDO_CORREO'), 2, 'es-BO', 'El retiro del negocio no se pudo completar', '{{fecha}} · El retiro de {{monto}} no se pudo completar. El dinero está en el saldo del negocio. Revisá que la cuenta de destino esté activa y a nombre del negocio, y pedilo de nuevo. Comprobante {{comprobante}}.
 
-AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"monto": "money", "comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"monto": "money", "comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'ACCESO_DE_OPERADOR_CAMBIADO_CORREO'), 2, 'es-BO', 'Cambió tu acceso al backoffice de AportaYa', 'Cambió tu acceso al backoffice de AportaYa: {{accion}}. Si no fuiste vos ni lo pediste, avisale enseguida a quien administra los accesos. AportaYa nunca te va a pedir tu clave ni tu código.', '{"accion": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'ACCESO_DE_OTRO_OPERADOR_CAMBIADO_CORREO'), 1, 'es-BO', 'Cambió el acceso de otra persona del equipo', 'Cambió el acceso de otra persona del equipo: {{accion}}. Tu acceso sigue igual. Mirá quién y cuándo en el backoffice, en Sistemas → Bitácora de accesos. AportaYa nunca te va a pedir tu clave ni tu código.', '{"accion": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
 ON CONFLICT (plantilla_id, idioma, version) DO NOTHING;

@@ -73,6 +73,34 @@ class CU80AvisoDeAccesoTest extends BaseDeNotificaciones {
     }
 
     @Test
+    @DisplayName("correcto: al dueño le dice que cambió SU acceso; a cumplimiento, que cambió el de otra persona")
+    void cadaUnoSuTexto() {
+        enTransaccionQueSeDeshace(() -> {
+            UUID afectado = fixtura.usuario();
+            UUID oficial = fixtura.usuario();
+            for (UUID persona : List.of(afectado, oficial)) {
+                fixtura.canalVerificado(
+                        persona, "CORREO", "op-" + persona.toString().substring(0, 8) + "@ejemplo.test");
+            }
+
+            comoServicio(() -> avisos.registrar(UUID.randomUUID(), aviso(afectado, List.of(afectado, oficial))));
+
+            assertThat(resumenDe(afectado))
+                    .startsWith("Cambió tu acceso")
+                    .contains("rol asignado")
+                    .doesNotContain("otra persona");
+            assertThat(resumenDe(oficial))
+                    .startsWith("Cambió el acceso de otra persona del equipo")
+                    .contains("Bitácora de accesos")
+                    .doesNotContain(afectado.toString());
+        });
+    }
+
+    private static String resumenDe(UUID usuario) {
+        return (String) dsl.fetchValue("SELECT resumen FROM notificaciones.bandeja_entrada WHERE usuario_id = ?", usuario);
+    }
+
+    @Test
     @DisplayName(
             "Dado el aviso «alguien intentó abrir una cuenta con tus datos» para su dueño con correo verificado · Cuando notificaciones lo consume · Entonces el dueño recibe UNA notificación sin variables sin resolver, y la segunda entrega del mismo evento no crea otra")
     void avisoDeAltaAjena() {
