@@ -691,6 +691,22 @@ El flujo `solicitado → aprobado → ejecutado`, con `solicitadoPor` y `aprobad
 
 ## Esquema `auditoria`
 
+### `area_de_tablero`
+
+**Qué es.** Con qué área se comparte un tablero.
+
+**Para qué sirve.** Que todas las personas de un área abran el mismo tablero.
+
+**Por qué existe.** Se comparte con quien tiene el permiso del área, no con una lista de nombres: quien cambia de cargo deja de verlo en el momento.
+
+**Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `tablero`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `tablero_id` | UUID | Referencia por clave foránea a la entidad `tablero`. | UUID, obligatoria, referencia a `tablero`, restricción única. | NINGUNA |
+| `area` | VARCHAR(20) | Atributo que representa area en el modelo de `area_de_tablero`. | VARCHAR(20), obligatoria. | NINGUNA |
+
 ### `catalogo_operativo`
 
 **Qué es.** La definición persistida de un catálogo que Sistemas administra: código, nombre, responsable, versión, estado y procedencia. Distingue catálogos internos de fuentes oficiales mediante `origen`, `procedencia` y `base_normativa`.
@@ -733,7 +749,7 @@ Sin esta tabla la definición vive en el código, y entonces se pierde en cuanto
 
 > La columna se llama `definicion_indicador_id` y no `definicion_id` a propósito: > `definicion_id` ya está tomado por `definicion_reporte`, en este mismo módulo, y la > clave foránea habría resuelto en silencio a la tabla equivocada.
 
-**Casos de uso que la nombran.** CU-98 Publicar el tablero de indicadores (`publicarTablero`, `listarEndpointsDelDia`)
+**Casos de uso que la nombran.** CU-98 Publicar el tablero de indicadores (`publicarTablero`, `listarEndpointsDelDia`) · CU-240 Armar un tablero propio
 
 **Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `indicador_kpi`, `indicador_publicado`.
 
@@ -1297,6 +1313,45 @@ Es exactamente la situación que hay que resolver bien: alguien que debe plata p
 | `recibida_en` | TIMESTAMPTZ | Marca temporal o fecha de recibida en `solicitud_datos_personales`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `atendida_en` | TIMESTAMPTZ | Marca temporal o fecha de atendida en `solicitud_datos_personales`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
+### `tablero`
+
+**Qué es.** Un tablero que armó una persona del backoffice: su nombre, quién lo hizo y si mira el día, el mes o el año.
+
+**Para qué sirve.** Que cada cargo junte en una pantalla los números que mira todos los días, sin pedírselo a sistemas.
+
+**Por qué existe.** Guarda solo el armado. No tiene valores ni permisos: los números salen cada vez de donde salen los demás, así que compartir un tablero no le muestra a nadie algo que no podía ver.
+
+**Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `area_de_tablero`, `tarjeta_de_tablero`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `dueno_id` | UUID | Identificador de referencia para el concepto de dueno en `tablero`. | UUID, obligatoria, restricción única, índice b-tree. | NINGUNA |
+| `nombre` | VARCHAR(60) | Nombre descriptivo de la entidad para visualización y referencia en el sistema. | VARCHAR(60), obligatoria. | NINGUNA |
+| `granularidad` | VARCHAR(5) | Atributo que representa granularidad en el modelo de `tablero`. | VARCHAR(5), obligatoria. | NINGUNA |
+| `clave_idempotencia` | UUID | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | UUID, obligatoria. | NINGUNA |
+| `creado_en` | TIMESTAMPTZ | Marca temporal UTC en que el registro fue creado en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `actualizado_en` | TIMESTAMPTZ | Marca temporal UTC de la última modificación aplicada sobre este registro. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, obligatoria. | NINGUNA |
+
+### `tarjeta_de_tablero`
+
+**Qué es.** Un indicador dentro de un tablero: cuál, en qué lugar y con qué gráfico.
+
+**Para qué sirve.** Es lo que la persona elige al armarlo.
+
+**Por qué existe.** El indicador se guarda por su código del catálogo, nunca como fórmula o texto libre. Cada uno va una sola vez por tablero.
+
+**Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `tablero`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `tablero_id` | UUID | Referencia por clave foránea a la entidad `tablero`. | UUID, obligatoria, referencia a `tablero`, restricción única. | NINGUNA |
+| `orden` | SMALLINT | Atributo que representa orden en el modelo de `tarjeta_de_tablero`. | SMALLINT, obligatoria. | NINGUNA |
+| `codigo` | VARCHAR(40) | Código mnemotécnico o identificador legible para operadores y personas usuarias. | VARCHAR(40), obligatoria. | NINGUNA |
+| `forma` | VARCHAR(10) | Atributo que representa forma en el modelo de `tarjeta_de_tablero`. | VARCHAR(10), obligatoria. | NINGUNA |
+
 ### `ticket_soporte`
 
 **Qué es.** El canal formal de atención al usuario.
@@ -1567,7 +1622,7 @@ Dos campos merecen atención especial:
 
 **Por qué existe.** Sin bitácora, cualquier disputa se resuelve por la palabra de quien tiene acceso al sistema. Con bitácora encadenada, se resuelve con evidencia verificable.
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-03 Declaración PEP y beneficiario final · CU-04 Autenticar con MFA y registrar dispositivo (`iniciarEnrolamientoTotp`, `confirmarEnrolamientoTotp`, `autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-05 Aceptar contrato de adhesión y tarifario · CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`) · CU-08 Asignar y revocar roles de operador (`asignarRolDeOperador`, `asignarRolesUsuarioInterno`) · CU-09 Cambiar credenciales y solicitar la baja (`cambiarClave`, `completarInvitacion`, `consultarInvitacion`, `iniciarFactorDeInvitacion`, `pedirRecuperacion`, `aprobarRecuperacion`, `rechazarRecuperacion`) · CU-16 Cerrar billetera y devolver saldo (`consultarActividad`, `solicitarCierreBilletera`) · CU-17 Bloquear saldo por orden de autoridad (`bloquearPorAutoridad`) · CU-18 Registrar y verificar una cuenta bancaria de destino (`registrarCuentaDestino`, `consultarMiCuentaDeCobro`, `consultarDisponibilidad`, `designarCuentaPrincipal`, `verificarCuentaDestino`, `verificarCuentaDePrueba`, `verificarCuentaPorOperador`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-27 Restringir al deudor e incluirlo en la lista interna (`levantarRestriccion`, `apelarDescargo`, `restringirDeudor`) · CU-40 Evaluar límites antes de una operación (`consultarConsumoDeLimites`) · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`cribarContraparte`, `listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `obtenerCasoLft`, `decidirCasoLft`) · CU-45 Atender un requerimiento de autoridad · CU-46 Verificar el alcance de la licencia (`verificarAlcance`) · CU-47 Evaluar el riesgo del producto antes de lanzarlo · CU-48 Calibrar reglas de cumplimiento y triar sus alertas · CU-53 Elevar un reclamo a segunda instancia · CU-55 Gestionar un incidente de seguridad (`registrarIncidente`, `notificarTitulares`, `reportarIncidente`) · CU-57 Operar un punto de atención y arquear el efectivo · CU-58 Definir, programar y exportar un reporte (`listarDefinicionesDeReporte`, `listarEjecucionesDeReporte`, `descargarExportacion`, `ejecutarReporte`) · CU-59 Mantener el calendario de días no hábiles (`calcularPlazoHabil`, `calcularVencimientoLocal`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-63 Proponer y votar un acuerdo (`proponerAcuerdo`, `votarAcuerdo`) · CU-76 Reseñar a un participante y moderar la reseña (`moderarResena`) · CU-95 Definir una regla de automatización (`definirRegla`, `activarRegla`) · CU-96 Programar y ejecutar una tarea automatizada (`programarTarea`, `aprobarTarea`, `anotarEjecucion`) · CU-130 Gobernar la ficha de cada tabla del catálogo de datos (`obtenerResumenDelCatalogo`, `guardarFichaDeGobierno`) · CU-131 Revisar cada columna del catálogo de datos (`obtenerTablaDelCatalogo`, `revisarColumna`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso (`consultarExpedienteDeMedida`, `apelarMedidaDeCuenta`, `resolverApelacionDeMedida`, `decidirMedidaDeCuenta`, `presentarDescargoDeMedida`, `liberarEntregaRetenidaPorMedida`, `registrarNotificacionDeMedida`, `buscarParticipantes`, `abrirFichaDeParticipante`, `consultarMedidaVigente`, `proponerMedidaDeCuenta`, `revelarDatoDeParticipante`) · CU-135 Crear, editar y retirar roles personalizados con step-up y cuatro ojos · CU-136 Gobernar las cuentas de servicio con credencial de un solo uso · CU-159 Declarar un incidente operativo y llevarlo hasta resuelto
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-03 Declaración PEP y beneficiario final · CU-04 Autenticar con MFA y registrar dispositivo (`iniciarEnrolamientoTotp`, `confirmarEnrolamientoTotp`, `autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-05 Aceptar contrato de adhesión y tarifario · CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`) · CU-08 Asignar y revocar roles de operador (`asignarRolDeOperador`, `asignarRolesUsuarioInterno`) · CU-09 Cambiar credenciales y solicitar la baja (`cambiarClave`, `completarInvitacion`, `consultarInvitacion`, `iniciarFactorDeInvitacion`, `pedirRecuperacion`, `aprobarRecuperacion`, `rechazarRecuperacion`) · CU-16 Cerrar billetera y devolver saldo (`consultarActividad`, `solicitarCierreBilletera`) · CU-17 Bloquear saldo por orden de autoridad (`bloquearPorAutoridad`) · CU-18 Registrar y verificar una cuenta bancaria de destino (`registrarCuentaDestino`, `consultarMiCuentaDeCobro`, `consultarDisponibilidad`, `designarCuentaPrincipal`, `verificarCuentaDestino`, `verificarCuentaDePrueba`, `verificarCuentaPorOperador`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-27 Restringir al deudor e incluirlo en la lista interna (`levantarRestriccion`, `apelarDescargo`, `restringirDeudor`) · CU-40 Evaluar límites antes de una operación (`consultarConsumoDeLimites`) · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`cribarContraparte`, `listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `obtenerCasoLft`, `decidirCasoLft`) · CU-45 Atender un requerimiento de autoridad · CU-46 Verificar el alcance de la licencia (`verificarAlcance`) · CU-47 Evaluar el riesgo del producto antes de lanzarlo · CU-48 Calibrar reglas de cumplimiento y triar sus alertas · CU-53 Elevar un reclamo a segunda instancia · CU-55 Gestionar un incidente de seguridad (`registrarIncidente`, `notificarTitulares`, `reportarIncidente`) · CU-57 Operar un punto de atención y arquear el efectivo · CU-58 Definir, programar y exportar un reporte (`listarDefinicionesDeReporte`, `listarEjecucionesDeReporte`, `descargarExportacion`, `ejecutarReporte`) · CU-59 Mantener el calendario de días no hábiles (`calcularPlazoHabil`, `calcularVencimientoLocal`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-63 Proponer y votar un acuerdo (`proponerAcuerdo`, `votarAcuerdo`) · CU-76 Reseñar a un participante y moderar la reseña (`moderarResena`) · CU-95 Definir una regla de automatización (`definirRegla`, `activarRegla`) · CU-96 Programar y ejecutar una tarea automatizada (`programarTarea`, `aprobarTarea`, `anotarEjecucion`) · CU-130 Gobernar la ficha de cada tabla del catálogo de datos (`obtenerResumenDelCatalogo`, `guardarFichaDeGobierno`) · CU-131 Revisar cada columna del catálogo de datos (`obtenerTablaDelCatalogo`, `revisarColumna`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso (`consultarExpedienteDeMedida`, `apelarMedidaDeCuenta`, `resolverApelacionDeMedida`, `decidirMedidaDeCuenta`, `presentarDescargoDeMedida`, `liberarEntregaRetenidaPorMedida`, `registrarNotificacionDeMedida`, `buscarParticipantes`, `abrirFichaDeParticipante`, `consultarMedidaVigente`, `proponerMedidaDeCuenta`, `revelarDatoDeParticipante`) · CU-135 Crear, editar y retirar roles personalizados con step-up y cuatro ojos · CU-136 Gobernar las cuentas de servicio con credencial de un solo uso · CU-159 Declarar un incidente operativo y llevarlo hasta resuelto · CU-241 Compartir un tablero con un área
 
 **Sistema.** Vive en el esquema `comun`: todo servicio INSERTA su rastro y ninguno lee ni edita el de otro; el SELECT es de `rol_auditor` (excepción enumerada en `COMPARTIDAS_ESCRITURA`) y del servicio `auditoria`, que es quien la consulta (excepción enumerada en `COMPARTIDAS_LECTURA`). Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `grupos.grupo`, `identidad.usuario`.
 

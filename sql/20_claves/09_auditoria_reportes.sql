@@ -9,6 +9,11 @@
 -- saltear si ya está— es lo que hace que un ON DELETE cambiado en el
 -- modelo quede corregido al reaplicar.
 
+ALTER TABLE auditoria.area_de_tablero DROP CONSTRAINT IF EXISTS fk_area_de_tablero_tablero_id;
+ALTER TABLE auditoria.area_de_tablero
+  ADD CONSTRAINT fk_area_de_tablero_tablero_id
+  FOREIGN KEY (tablero_id) REFERENCES auditoria.tablero (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE comun.bitacora_evento DROP CONSTRAINT IF EXISTS fk_bitacora_evento_actor_usuario_id;
 ALTER TABLE comun.bitacora_evento
   ADD CONSTRAINT fk_bitacora_evento_actor_usuario_id
@@ -103,6 +108,11 @@ ALTER TABLE auditoria.solicitud_datos_personales DROP CONSTRAINT IF EXISTS fk_so
 ALTER TABLE auditoria.solicitud_datos_personales
   ADD CONSTRAINT fk_solicitud_datos_personales_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE auditoria.tarjeta_de_tablero DROP CONSTRAINT IF EXISTS fk_tarjeta_de_tablero_tablero_id;
+ALTER TABLE auditoria.tarjeta_de_tablero
+  ADD CONSTRAINT fk_tarjeta_de_tablero_tablero_id
+  FOREIGN KEY (tablero_id) REFERENCES auditoria.tablero (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE auditoria.ticket_soporte DROP CONSTRAINT IF EXISTS fk_ticket_soporte_asignado_a;
 ALTER TABLE auditoria.ticket_soporte

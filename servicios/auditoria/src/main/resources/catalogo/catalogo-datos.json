@@ -35,10 +35,10 @@
   {
    "nombre": "auditoria",
    "descripcion": "Auditoría, Reportes y Cumplimiento. Poder demostrar todo lo anterior ante un reclamo o un regulador.",
-   "tablas": 24,
-   "tablasDeNegocio": 20,
-   "columnas": 250,
-   "relaciones": 16,
+   "tablas": 27,
+   "tablasDeNegocio": 23,
+   "columnas": 266,
+   "relaciones": 18,
    "appendOnly": 4,
    "conDatosPersonales": 0,
    "servicio": "auditoria"
@@ -5697,6 +5697,78 @@
    ]
   },
   {
+   "tabla": "area_de_tablero",
+   "esquema": "auditoria",
+   "tipo": "NEGOCIO",
+   "modulo": "09",
+   "nombreModulo": "Auditoría, Reportes y Cumplimiento",
+   "servicio": "auditoria",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Con qué área se comparte un tablero.",
+    "negocio": "Que todas las personas de un área abran el mismo tablero.",
+    "porQue": "Se comparte con quien tiene el permiso del área, no con una lista de nombres: quien cambia de cargo deja de verlo en el momento."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tablero_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "tablero",
+     "negocio": "Referencia por clave foránea a la entidad tablero.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a tablero, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "auditoria"
+    },
+    {
+     "nombre": "area",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa area en el modelo de area_de_tablero.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "tablero_id",
+      "tabla": "tablero",
+      "esquema": "auditoria",
+      "columnaDestino": "id",
+      "restriccion": "fk_area_de_tablero_tablero_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de tablero.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "catalogo_operativo",
    "esquema": "auditoria",
    "tipo": "NEGOCIO",
@@ -6033,6 +6105,11 @@
        "operationId": "listarEndpointsDelDia"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-240",
+     "titulo": "Armar un tablero propio",
+     "endpoints": []
     }
    ]
   },
@@ -9417,6 +9494,228 @@
    ]
   },
   {
+   "tabla": "tablero",
+   "esquema": "auditoria",
+   "tipo": "NEGOCIO",
+   "modulo": "09",
+   "nombreModulo": "Auditoría, Reportes y Cumplimiento",
+   "servicio": "auditoria",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Un tablero que armó una persona del backoffice: su nombre, quién lo hizo y si mira el día, el mes o el año.",
+    "negocio": "Que cada cargo junte en una pantalla los números que mira todos los días, sin pedírselo a sistemas.",
+    "porQue": "Guarda solo el armado. No tiene valores ni permisos: los números salen cada vez de donde salen los demás, así que compartir un tablero no le muestra a nadie algo que no podía ver."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "dueno_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de dueno en tablero.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, restricción única, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "nombre",
+     "tipo": "VARCHAR(60)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Nombre descriptivo de la entidad para visualización y referencia en el sistema.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(60), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "granularidad",
+     "tipo": "VARCHAR(5)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa granularidad en el modelo de tablero.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(5), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "creado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal UTC en que el registro fue creado en la base de datos.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "actualizado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal UTC de la última modificación aplicada sobre este registro.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "version",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Número de versión para control de concurrencia optimista y auditoría de modificaciones.",
+     "origenNegocio": "convencion",
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": [
+     {
+      "columna": "tablero_id",
+      "tabla": "tarjeta_de_tablero",
+      "esquema": "auditoria",
+      "columnaDestino": "id",
+      "restriccion": "fk_tarjeta_de_tablero_tablero_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "tablero_id",
+      "tabla": "area_de_tablero",
+      "esquema": "auditoria",
+      "columnaDestino": "id",
+      "restriccion": "fk_area_de_tablero_tablero_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ]
+   },
+   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian area_de_tablero, tarjeta_de_tablero.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
+   "tabla": "tarjeta_de_tablero",
+   "esquema": "auditoria",
+   "tipo": "NEGOCIO",
+   "modulo": "09",
+   "nombreModulo": "Auditoría, Reportes y Cumplimiento",
+   "servicio": "auditoria",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Un indicador dentro de un tablero: cuál, en qué lugar y con qué gráfico.",
+    "negocio": "Es lo que la persona elige al armarlo.",
+    "porQue": "El indicador se guarda por su código del catálogo, nunca como fórmula o texto libre. Cada uno va una sola vez por tablero."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tablero_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "tablero",
+     "negocio": "Referencia por clave foránea a la entidad tablero.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a tablero, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "auditoria"
+    },
+    {
+     "nombre": "orden",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa orden en el modelo de tarjeta_de_tablero.",
+     "origenNegocio": "convencion",
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "codigo",
+     "tipo": "VARCHAR(40)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Código mnemotécnico o identificador legible para operadores y personas usuarias.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(40), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "forma",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa forma en el modelo de tarjeta_de_tablero.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "tablero_id",
+      "tabla": "tablero",
+      "esquema": "auditoria",
+      "columnaDestino": "id",
+      "restriccion": "fk_tarjeta_de_tablero_tablero_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de tablero.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "ticket_soporte",
    "esquema": "auditoria",
    "tipo": "NEGOCIO",
@@ -12366,6 +12665,11 @@
     {
      "casoDeUso": "CU-159",
      "titulo": "Declarar un incidente operativo y llevarlo hasta resuelto",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-241",
+     "titulo": "Compartir un tablero con un área",
      "endpoints": []
     }
    ]

@@ -1031,6 +1031,177 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /indicadores/disponibles:
+    get:
+      operationId: listarIndicadoresDisponibles  # CU-240
+      summary: Los indicadores que puede poner en un tablero quien pregunta
+      description: >-
+        Solo los de las areas que ya ve. Sin paginar porque es un catalogo cerrado y corto.
+      responses:
+        '200':
+          description: Los indicadores, por codigo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IndicadoresDisponibles' }
+        '403':
+          description: Sin permiso de tablero, o no es quien lo armo (AP-CU240-05 AJENO)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /indicadores/tableros:
+    get:
+      operationId: listarTableros  # CU-240
+      summary: Los tableros propios y los compartidos con sus areas
+      description: >-
+        Los propios primero. Trae el armado, nunca valores.
+      parameters:
+        - { name: pagina, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 1 } }
+        - { name: limite, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      responses:
+        '200':
+          description: Una pagina
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeTableros' }
+        '403':
+          description: Sin permiso de tablero, o no es quien lo armo (AP-CU240-05 AJENO)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+    post:
+      operationId: crearTablero  # CU-240
+      summary: Guarda un tablero nuevo
+      description: >-
+        Guarda el armado. Los valores salen siempre de `GET /indicadores`. Repetir la clave devuelve el mismo tablero.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaTableroNuevo' }
+      responses:
+        '201':
+          description: El tablero
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Tablero' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU240-02 INDICADOR_NO_DISPONIBLE · AP-CU240-04 DEMASIADOS_TABLEROS · AP-CU241-01 EL_AREA_NO_LO_VE
+        '403':
+          description: Sin permiso de tablero, o no es quien lo armo (AP-CU240-05 AJENO)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /indicadores/tableros/{tableroId}:
+    get:
+      operationId: verTablero  # CU-240
+      summary: Un tablero propio o compartido
+      description: >-
+        404 AP-CU240-01 si no existe o no se comparte con quien pregunta. Las tarjetas que no puede ver vienen marcadas.
+      parameters:
+        - { name: tableroId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: El tablero
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Tablero' }
+        '403':
+          description: Sin permiso de tablero, o no es quien lo armo (AP-CU240-05 AJENO)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+    put:
+      operationId: cambiarTablero  # CU-240
+      summary: Cambia un tablero propio
+      description: >-
+        Reemplaza nombre, periodo y tarjetas. 409 AP-CU240-03 si alguien lo cambio despues de leerlo.
+      parameters:
+        - { name: tableroId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaTableroCambiado' }
+      responses:
+        '200':
+          description: El tablero
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Tablero' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU240-02 INDICADOR_NO_DISPONIBLE · AP-CU240-04 DEMASIADOS_TABLEROS · AP-CU241-01 EL_AREA_NO_LO_VE
+        '403':
+          description: Sin permiso de tablero, o no es quien lo armo (AP-CU240-05 AJENO)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+    delete:
+      operationId: borrarTablero  # CU-240
+      summary: Borra un tablero propio
+      description: >-
+        Deja de verlo tambien el area con que se compartia. 409 AP-CU240-03 si cambio despues de leerlo.
+      parameters:
+        - { name: tableroId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: version, in: query, required: true, description: La version leida, schema: { type: integer, minimum: 1, maximum: 2147483646 } }
+      responses:
+        '204':
+          description: Borrado
+        '403':
+          description: Sin permiso de tablero, o no es quien lo armo (AP-CU240-05 AJENO)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /indicadores/tableros/{tableroId}/copias:
+    post:
+      operationId: copiarTablero  # CU-240
+      summary: Copia un tablero propio o compartido
+      description: >-
+        La copia es de quien la pide, sin compartir, y solo con los indicadores que puede ver.
+      parameters:
+        - { name: tableroId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '201':
+          description: La copia
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Tablero' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU240-02 INDICADOR_NO_DISPONIBLE (no puede ver ninguno) · AP-CU240-04 DEMASIADOS_TABLEROS
+        '403':
+          description: Sin permiso de tablero, o no es quien lo armo (AP-CU240-05 AJENO)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /indicadores/tableros/{tableroId}/areas:
+    put:
+      operationId: compartirTablero  # CU-241
+      summary: Elige con que areas se comparte un tablero propio
+      description: >-
+        La lista completa: vacia deja de compartirlo. Solo con areas que ya ven todos sus indicadores.
+      parameters:
+        - { name: tableroId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaCompartirTablero' }
+      responses:
+        '200':
+          description: El tablero
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Tablero' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU241-01 EL_AREA_NO_LO_VE
+        '403':
+          description: Sin permiso de tablero, o no es quien lo armo (AP-CU240-05 AJENO)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
 components:
   parameters:
     ClaveIdempotencia:
@@ -1042,6 +1213,84 @@ components:
         seguro, y la clave se valida ANTES de escribir (invariante 7).
       schema: { type: string, format: uuid }
   schemas:
+    GranularidadDeTablero: { type: string, enum: [DIA, MES, ANIO] }
+    FormaDeTarjeta: { type: string, enum: [CIFRA, LINEA, BARRAS, TABLA] }
+    AreaDeTablero: { type: string, enum: [FINANCIERO, COMERCIAL, SISTEMAS] }
+    EntradaTarjeta:
+      type: object
+      additionalProperties: false
+      required: [codigo, forma]
+      properties:
+        codigo: { type: string, maxLength: 40, pattern: '^[A-Z][A-Z0-9_]*$' }
+        forma: { $ref: '#/components/schemas/FormaDeTarjeta' }
+    EntradaTableroNuevo:
+      type: object
+      additionalProperties: false
+      required: [nombre, granularidad, tarjetas]
+      properties:
+        nombre: { type: string, minLength: 1, maxLength: 60, pattern: '.*\S.*' }
+        granularidad: { $ref: '#/components/schemas/GranularidadDeTablero' }
+        tarjetas: { type: array, minItems: 1, maxItems: 24, items: { $ref: '#/components/schemas/EntradaTarjeta' } }
+    EntradaTableroCambiado:
+      type: object
+      additionalProperties: false
+      required: [nombre, granularidad, tarjetas, version]
+      properties:
+        nombre: { type: string, minLength: 1, maxLength: 60, pattern: '.*\S.*' }
+        granularidad: { $ref: '#/components/schemas/GranularidadDeTablero' }
+        tarjetas: { type: array, minItems: 1, maxItems: 24, items: { $ref: '#/components/schemas/EntradaTarjeta' } }
+        version: { type: integer, minimum: 1, maximum: 2147483646 }
+    EntradaCompartirTablero:
+      type: object
+      additionalProperties: false
+      required: [areas, version]
+      properties:
+        areas: { type: array, maxItems: 10, items: { $ref: '#/components/schemas/AreaDeTablero' } }
+        version: { type: integer, minimum: 1, maximum: 2147483646 }
+    TarjetaDeTablero:
+      type: object
+      additionalProperties: false
+      required: [codigo, forma, sinPermiso]
+      properties:
+        codigo: { type: string }
+        forma: { $ref: '#/components/schemas/FormaDeTarjeta' }
+        sinPermiso: { type: boolean, description: Quien pregunta no puede ver este indicador }
+    Tablero:
+      type: object
+      additionalProperties: false
+      required: [id, nombre, granularidad, propio, tarjetas, areas, version, actualizadoEn]
+      properties:
+        id: { type: string, format: uuid }
+        nombre: { type: string }
+        granularidad: { $ref: '#/components/schemas/GranularidadDeTablero' }
+        propio: { type: boolean, description: Lo armo quien pregunta y puede cambiarlo }
+        tarjetas: { type: array, items: { $ref: '#/components/schemas/TarjetaDeTablero' } }
+        areas: { type: array, items: { $ref: '#/components/schemas/AreaDeTablero' } }
+        version: { type: integer }
+        actualizadoEn: { type: string, format: date-time }
+    PaginaDeTableros:
+      type: object
+      additionalProperties: false
+      required: [items, pagina, limite, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Tablero' } }
+        pagina: { type: integer }
+        limite: { type: integer }
+        total: { type: integer }
+    IndicadorDisponible:
+      type: object
+      additionalProperties: false
+      required: [codigo, familia, formula]
+      properties:
+        codigo: { type: string }
+        familia: { type: string }
+        formula: { type: string, description: Como se calcula, en palabras }
+    IndicadoresDisponibles:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/IndicadorDisponible' } }
     CatalogoDeDatos:
       type: object
       additionalProperties: false

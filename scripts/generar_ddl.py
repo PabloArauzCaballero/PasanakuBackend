@@ -1157,6 +1157,12 @@ BORRABLES = {
     # tabla: (esquema, quién la borra, por qué no hay nada que conservar)
     "cola_envio": ("notificaciones", "EnvioRepositorio.sacarDeLaCola/aColaMuerta (CU-83)",
                    "cola técnica: el envío queda en envio_notificacion y el agotado en cola_muerta"),
+    "tablero": ("auditoria", "TableroRepositorio.borrar (CU-240)",
+                "preferencia de pantalla: sin valores ni permisos; lo compartido queda en bitacora_evento"),
+    "tarjeta_de_tablero": ("auditoria", "TableroRepositorio.cambiar/borrar (CU-240)",
+                           "que indicadores muestra un tablero: se reemplazan enteros al guardarlo"),
+    "area_de_tablero": ("auditoria", "TableroRepositorio.compartir/borrar (CU-241)",
+                        "cada cambio de areas queda en bitacora_evento"),
 }
 
 

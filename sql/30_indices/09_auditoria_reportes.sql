@@ -93,6 +93,18 @@ CREATE INDEX IF NOT EXISTS ix_indicador_publicado_definicion_indicador_id
 CREATE UNIQUE INDEX IF NOT EXISTS uq_indicador_publicado_unidad_periodo_codigo
   ON auditoria.indicador_publicado (unidad, periodo, codigo);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_tablero_clave_idempotencia_dueno_id
+  ON auditoria.tablero (clave_idempotencia, dueno_id);
+
+CREATE INDEX IF NOT EXISTS ix_tablero_dueno_id
+  ON auditoria.tablero (dueno_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_tarjeta_de_tablero_codigo_tablero_id
+  ON auditoria.tarjeta_de_tablero (codigo, tablero_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_area_de_tablero_area_tablero_id
+  ON auditoria.area_de_tablero (area, tablero_id);
+
 DO $nnd$ BEGIN
   IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
               JOIN pg_namespace n ON n.oid = c.relnamespace

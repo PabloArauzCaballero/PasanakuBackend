@@ -83,6 +83,13 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU131-01': 'Esa columna ya no está en el catálogo de datos. Recargá la ficha de la tabla.',
   'AP-CU131-02': 'Para rechazar una columna hay que decir por qué.',
   'AP-CU131-03': 'Otra persona revisó esta columna antes que vos. Recargá la ficha para ver su decisión; lo que escribiste sigue acá.',
+  // CU-240 y CU-241 · tableros armados por la gente del backoffice.
+  'AP-CU240-01': 'Ese tablero ya no existe o dejó de compartirse con vos.',
+  'AP-CU240-02': 'Hay indicadores repetidos, que ya no existen o que no podés ver. Sacalos para guardar.',
+  'AP-CU240-03': 'El tablero cambió después de que lo abriste. Volvé a abrirlo; lo que armaste sigue acá.',
+  'AP-CU240-04': 'Ya llegaste al máximo de tableros. Borrá alguno para guardar otro.',
+  'AP-CU240-05': 'Solo quien armó el tablero puede cambiarlo. Podés hacer una copia.',
+  'AP-CU241-01': 'Esa área no puede ver todos los indicadores del tablero. Sacá los que no ve o elegí otra.',
   'AP-CU132-01': 'Ese parámetro o versión no existe en el catálogo. Actualizá la pantalla y revisá el código.',
   'AP-CU132-02': 'La propuesta no coincide con la unidad, nivel o moneda del parámetro. Revisá los campos señalados.',
   'AP-CU132-03': 'La aprobación tiene que hacerla otra persona desde su propia sesión.',

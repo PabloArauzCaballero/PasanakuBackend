@@ -12,7 +12,6 @@ import bo.aportaya.auditoria.aplicacion.OutboxPorServicio;
 import bo.aportaya.auditoria.aplicacion.SaludDeServicios;
 import bo.aportaya.auditoria.dominio.FamiliasVisibles;
 import bo.aportaya.auditoria.dominio.Publico;
-import bo.aportaya.auditoria.web.generado.IndicadoresApi;
 import bo.aportaya.auditoria.web.generado.modelo.CatalogoDeDatos;
 import bo.aportaya.auditoria.web.generado.modelo.EntradaFichaDeGobierno;
 import bo.aportaya.auditoria.web.generado.modelo.EntradaRevisionDeColumna;
@@ -57,7 +56,7 @@ import org.springframework.web.bind.annotation.RestController;
  * de ser el numero de la tabla.
  */
 @RestController
-public class IndicadoresController implements IndicadoresApi {
+public class IndicadoresController extends RutasDeTableros {
 
     private final CU98PublicarTablero cu98;
     private final EndpointsDelDia endpointsDelDia;

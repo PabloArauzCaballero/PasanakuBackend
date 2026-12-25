@@ -341,6 +341,34 @@ package "Reportes y Explotacion" {
 
   DefinicionIndicador "1" --> "0..*" IndicadorPublicado : define
 
+  class Tablero <<Pol>> {
+    - id: UUID
+    - duenoId: UUID
+    - nombre: String
+    - granularidad: String <<DIA | MES | ANIO>>
+    - claveIdempotencia: UUID
+    - creadoEn: Instant
+    - actualizadoEn: Instant
+    - version: Integer
+  }
+
+  class TarjetaDeTablero {
+    - id: UUID
+    - tableroId: UUID
+    - orden: Integer
+    - codigo: String
+    - forma: String <<CIFRA | LINEA | BARRAS | TABLA>>
+  }
+
+  class AreaDeTablero {
+    - id: UUID
+    - tableroId: UUID
+    - area: String <<FINANCIERO | COMERCIAL | SISTEMAS>>
+  }
+
+  Tablero "1" *-- "1..*" TarjetaDeTablero : muestra
+  Tablero "1" *-- "0..*" AreaDeTablero : se comparte con
+
   class IndicadorSinValor {
     - id: UUID
     - codigo: String
@@ -830,6 +858,39 @@ note bottom of kpipublicado
 
   Una sola fila por indicador, unidad y periodo, y APPEND-ONLY: que lo publicado no cambie lo
   garantiza la base. Un reverso tardio cuenta en el mes en que ocurre (ADR-098).
+end note
+
+entity "tablero" as tablero {
+  * id : UUID <<PK>>
+  --
+  dueno_id : UUID <<UQ+clave_idempotencia, IDX>>
+  nombre : VARCHAR(60)
+  granularidad : VARCHAR(5) <<CK>>
+  clave_idempotencia : UUID
+  creado_en : TIMESTAMPTZ
+  actualizado_en : TIMESTAMPTZ
+  version : INTEGER
+}
+
+entity "tarjeta_de_tablero" as tartab {
+  * id : UUID <<PK>>
+  --
+  # tablero_id : UUID <<FK, UQ+codigo>>
+  orden : SMALLINT
+  codigo : VARCHAR(40)
+  forma : VARCHAR(10) <<CK>>
+}
+
+entity "area_de_tablero" as aretab {
+  * id : UUID <<PK>>
+  --
+  # tablero_id : UUID <<FK, UQ+area>>
+  area : VARCHAR(20) <<CK>>
+}
+
+note bottom of tablero
+  El ARMADO de un tablero: que indicadores, en que orden y con que grafico. Nunca guarda valores
+  ni permisos: cada lectura pasa por CU-98, que decide que ve quien pregunta (ADR-098).
 end note
 
 entity "indicador_sin_valor" as kpisinvalor {

@@ -348,6 +348,41 @@ cuenta en el mes en que se reversó.
 
 ---
 
+### `Tablero` / `tablero` — Política configurable
+
+**Qué es.** Un tablero que armó una persona del backoffice: su nombre, quién lo hizo y si mira el día,
+el mes o el año.
+
+**Para qué sirve (negocio).** Que cada cargo junte en una pantalla los números que mira todos los días,
+sin pedírselo a sistemas.
+
+**Por qué debe existir.** Guarda solo el armado. No tiene valores ni permisos: los números salen cada vez
+de donde salen los demás, así que compartir un tablero no le muestra a nadie algo que no podía ver.
+
+---
+
+### `TarjetaDeTablero` / `tarjeta_de_tablero`
+
+**Qué es.** Un indicador dentro de un tablero: cuál, en qué lugar y con qué gráfico.
+
+**Para qué sirve (negocio).** Es lo que la persona elige al armarlo.
+
+**Por qué debe existir.** El indicador se guarda por su código del catálogo, nunca como fórmula o texto
+libre. Cada uno va una sola vez por tablero.
+
+---
+
+### `AreaDeTablero` / `area_de_tablero`
+
+**Qué es.** Con qué área se comparte un tablero.
+
+**Para qué sirve (negocio).** Que todas las personas de un área abran el mismo tablero.
+
+**Por qué debe existir.** Se comparte con quien tiene el permiso del área, no con una lista de nombres:
+quien cambia de cargo deja de verlo en el momento.
+
+---
+
 ### `IndicadorSinValor` / `indicador_sin_valor`
 
 **Qué es.** Los períodos en que un indicador no tiene valor, con el motivo: no hubo

@@ -1,0 +1,72 @@
+{
+  "servicio": "auditoria",
+  "operacion": "verTablero",
+  "metodo": "get",
+  "ruta": "/indicadores/tableros/{tableroId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "c43e8dfc-c1da-4ea8-85e4-135486192ca4",
+        "nombre": "nombre",
+        "granularidad": "DIA",
+        "propio": true,
+        "tarjetas": [
+          {
+            "codigo": "codigo",
+            "forma": "CIFRA",
+            "sinPermiso": true
+          }
+        ],
+        "areas": [
+          "FINANCIERO"
+        ],
+        "version": 1,
+        "actualizadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "c43e8dfc-c1da-4ea8-85e4-135486192ca4",
+        "nombre": "nombre",
+        "granularidad": "DIA",
+        "propio": false,
+        "tarjetas": [],
+        "areas": [],
+        "version": 0,
+        "actualizadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "c43e8dfc-c1da-4ea8-85e4-135486192ca4",
+        "nombre": "nombre",
+        "granularidad": "DIA",
+        "propio": true,
+        "tarjetas": [
+          {
+            "codigo": "codigo",
+            "forma": "CIFRA",
+            "sinPermiso": true
+          }
+        ],
+        "areas": [
+          "FINANCIERO"
+        ],
+        "version": 1,
+        "actualizadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU240-01",
+        "mensaje": "La operación fue rechazada por la regla AP-CU240-01.",
+        "detalle": {},
+        "trazaId": "traza-verTablero-rechazo"
+      }
+    }
+  }
+}
