@@ -94,6 +94,9 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · CU-189 (P2 de R3): las versiones que ya mandaron el error, para no marcarlo «reaparecido» de mas. NULL en
+    # las filas de antes: ahi cuenta la ultima version conocida.
+    ("grupo_error_cliente", "versiones_vistas"),
     # 2026-12-25 · CU-19: por que se cerro un reembolso sin devolver nada. NULL en las demas.
     ("historial_estado_reembolso", "motivo"),
     # 2026-12-25 · CU-65: lo que debia al irse. NULL en los retiros de antes.
@@ -1219,6 +1222,8 @@ BORRABLES = {
     # tabla: (esquema, quién la borra, por qué no hay nada que conservar)
     "cola_envio": ("notificaciones", "EnvioRepositorio.sacarDeLaCola/aColaMuerta (CU-83)",
                    "cola técnica: el envío queda en envio_notificacion y el agotado en cola_muerta"),
+    "sesion_error_cliente": ("auditoria", "ErroresDeClienteRepositorio.olvidarSesiones (CU-189)",
+                             "detalle técnico con plazo de conservación; el total queda en grupo_error_cliente"),
     "reaccion_chat": ("conversaciones", "ReaccionRepositorio.quitar (CU-154)",
                       "quien reaccionó quita la suya; que la puso y la quitó queda en evento_conversacion"),
 }

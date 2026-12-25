@@ -23,6 +23,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/conciliacion_en_list
 export 'package:aportaya_cliente_nucleofinanciero/src/model/confirmacion_de_compra.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/consumo_de_limite.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/consumo_de_limites.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/conteo_de_hechos.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/cuenta_bancaria_de_socio.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/cuenta_contable_resumida.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/cuenta_de_la_sesion.dart';
@@ -61,6 +62,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_verificacion
 export 'package:aportaya_cliente_nucleofinanciero/src/model/error.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/hecho_del_mayor.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/hechos_del_grupo.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/hechos_por_grupo.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/importe.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/item_recarga.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/linea_de_asiento_de_recarga.dart';
@@ -86,6 +88,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_retiros_de
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_retiros_pendientes.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_reversos.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_recargas.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/primer_hecho_del_grupo.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/reparto.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/retiro_de_socio.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/retiro_pendiente.dart';

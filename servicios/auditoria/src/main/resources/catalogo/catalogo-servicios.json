@@ -66,7 +66,7 @@
         "titulo": "auditoria",
         "version": "1.0.0",
         "descripcion": "Servicio auditoria. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 30
+        "rutas": 33
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -481,7 +481,7 @@
         "titulo": "nucleo-financiero",
         "version": "3.29.0",
         "descripcion": "Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 60
+        "rutas": 62
       },
       "fuentes": {
         "contrato": "openapi info",

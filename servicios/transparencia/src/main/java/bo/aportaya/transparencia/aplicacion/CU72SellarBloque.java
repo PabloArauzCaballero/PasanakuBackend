@@ -14,9 +14,11 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -54,6 +56,19 @@ public class CU72SellarBloque {
 
     @Transactional
     public SalidaBloque sellar(EntradaBloque entrada, ContextoSesion ctx) {
+        return sellar(entrada, false, ctx);
+    }
+
+    /**
+     * El sello de una ventana del mayor: ademas exige que nada de ella este ya sellado. El mayor devuelve los mismos
+     * asientos cada vez que se le pregunta por el mismo tiempo, asi que una ventana pisada los meteria en dos bloques.
+     */
+    @Transactional
+    public SalidaBloque sellarSinPisar(EntradaBloque entrada, ContextoSesion ctx) {
+        return sellar(entrada, true, ctx);
+    }
+
+    private SalidaBloque sellar(EntradaBloque entrada, boolean sinPisar, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         // AP-CU72-01 · R-BIL-12. El estado de la conciliacion vive en el nucleo
@@ -64,6 +79,13 @@ public class CU72SellarBloque {
                     CodigoError.de(72, 1),
                     "El periodo tiene " + entrada.excepcionesDeConciliacionAbiertas()
                             + " excepciones de conciliacion abiertas: un bloque con datos provisorios miente con firma.");
+        }
+
+        // Un sello a mano hasta una fecha futura daria por cubierto lo que todavia no paso, y los avisos automaticos de
+        // ese tiempo se descartarian como ya sellados.
+        if (entrada.hasta().isAfter(ahora)) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(72, 11), "El periodo termina en el futuro: solo se sella lo que ya ocurrio.");
         }
 
         // Los bordes del periodo se normalizan ANTES de firmarlos y de guardarlos, y con
@@ -88,12 +110,41 @@ public class CU72SellarBloque {
             long numero = ultimo.map(u -> u.numero() + 1).orElse(CadenaDeBloques.PRIMER_NUMERO);
             String hashAnterior = ultimo.map(CadenaRepositorio.Ultimo::hash).orElse(CadenaDeBloques.GENESIS);
 
+            // La cadena avanzo despues de que se eligio esta ventana (dos avisos a la vez, o un sello a mano que se
+            // pisa con
+            // otro). Sellar igual meteria los mismos asientos en dos bloques. Quien llama vuelve a leer la punta: el
+            // consumidor lo hace solo al reintentar.
+            if (sinPisar && ultimo.isPresent() && desde.isBefore(ultimo.get().hasta())) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(72, 3),
+                        "Parte de ese periodo ya esta sellada en el bloque "
+                                + ultimo.get().numero() + ".",
+                        Map.of(
+                                "numeroBloque",
+                                ultimo.get().numero(),
+                                "grupoId",
+                                entrada.grupoId().toString()));
+            }
+
+            // El orden de las hojas es parte de la raiz, y la verificacion las lee por (ocurrido_en, id). Se sella en
+            // ese
+            // mismo orden: por instante, y entre los del mismo instante por el id que se les va a dar.
+            var hechos = entrada.hechos().stream()
+                    .sorted(Comparator.comparing(
+                            h -> h.ocurridoEn().truncatedTo(ChronoUnit.MICROS).toInstant()))
+                    .toList();
+            var ids = Stream.generate(UUID::randomUUID)
+                    .limit(hechos.size())
+                    // Por texto y no por compareTo: UUID de Java compara con signo y PostgreSQL no.
+                    .sorted(Comparator.comparing(UUID::toString))
+                    .toList();
+
             // Las hojas se calculan sobre la forma canonica de cada hecho, no sobre lo
             // que el JSON del momento produzca: un hash solo sirve si dos
             // implementaciones producen el mismo.
-            var hojas = new ArrayList<String>(entrada.hechos().size());
-            var resumenes = new ArrayList<String>(entrada.hechos().size());
-            for (var hecho : entrada.hechos()) {
+            var hojas = new ArrayList<String>(hechos.size());
+            var resumenes = new ArrayList<String>(hechos.size());
+            for (var hecho : hechos) {
                 String canonico = ContenidoCanonico.serializar(hecho.campos());
                 hojas.add(CadenaDeBloques.sha256(canonico));
                 resumenes.add(canonico);
@@ -148,10 +199,11 @@ public class CU72SellarBloque {
                         java.util.Map.of("numeroBloque", numero, "hashAnterior", hashAnterior));
             }
 
-            for (int i = 0; i < entrada.hechos().size(); i++) {
-                var hecho = entrada.hechos().get(i);
+            for (int i = 0; i < hechos.size(); i++) {
+                var hecho = hechos.get(i);
                 cadenas.sellarRegistro(
                         dsl,
+                        ids.get(i),
                         bloqueId,
                         hecho.tipoEntidad(),
                         hecho.entidadId(),

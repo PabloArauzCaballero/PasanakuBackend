@@ -266,6 +266,8 @@ REVOKE DELETE ON identidad.rol_permiso FROM svc_identidad;  -- D3 (Pablo, 2026-1
 GRANT DELETE ON notificaciones.cola_envio TO svc_notificaciones;
 -- ReaccionRepositorio.quitar (CU-154): quien reaccionó quita la suya; que la puso y la quitó queda en evento_conversacion.
 GRANT DELETE ON conversaciones.reaccion_chat TO svc_conversaciones;
+-- ErroresDeClienteRepositorio.olvidarSesiones (CU-189): detalle técnico con plazo de conservación; el total queda en grupo_error_cliente.
+GRANT DELETE ON auditoria.sesion_error_cliente TO svc_auditoria;
 
 -- ADR-029 · catalogo: lo lee todo el mundo (SELECT ya otorgado), pero
 --   la escritura en caliente la tiene solo el servicio dueño del ciclo

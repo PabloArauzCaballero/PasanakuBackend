@@ -65,6 +65,9 @@ info:
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
 
+    3.24.0 (2026-12-25) · dos lecturas nuevas, solo para `SERVICIO_TRANSPARENCIA` y sin importes: `consultarPrimerHechoDelGrupo`
+    y `contarHechosPorGrupo` (CU-72). Compatible: no cambia ninguna otra operacion.
+
     3.23.0 (2026-12-25) · TRANSFERIR DICE POR QUE NO SE PUDO. Aditivo: no cambia ningun campo. `transferirSaldo` y
     `consultarDestinoDeTransferencia` responden AP-CU12-21 cuando el alias es de quien transfiere. `transferirSaldo` responde AP-CU12-22
     con importe cero. `concepto` no admite caracteres de control (400). Un cliente que no conozca los codigos nuevos muestra
@@ -1884,6 +1887,61 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /contabilidad/grupos/{grupoId}/hechos/primero:
+    get:
+      operationId: consultarPrimerHechoDelGrupo   # CU-72 de transparencia · lectura de servicio
+      summary: Cuando ocurrio el primer hecho sellable de un grupo
+      description: >-
+        Lectura de SOLO servicio para `transparencia`: el primer bloque de un grupo arranca aca. Mira los mismos asientos
+        que `/hechos` (no borrador, de origen PAGO, ENTREGA o COBERTURA). Sin asientos, `ocurridoEn` es nulo.
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: El instante del primer hecho, o nulo si todavia no hay ninguno
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PrimerHechoDelGrupo' }
+        '403':
+          description: Sin la identidad de servicio SERVICIO_TRANSPARENCIA
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU72-07 SOLO_SERVICIO (defensa en profundidad)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /contabilidad/hechos/conteo-por-grupo:
+    get:
+      operationId: contarHechosPorGrupo   # CU-72 de transparencia · lectura de servicio
+      summary: Cuantos hechos sellables tiene cada grupo
+      description: >-
+        Lectura de SOLO servicio para `transparencia`: su control diario compara este conteo con lo que tiene sellado y
+        encuentra lo que quedo afuera. Los mismos asientos que `/contabilidad/grupos/{grupoId}/hechos`, sin importes. Por
+        `grupoId` ascendente; la pagina siguiente se pide con el ultimo en `despuesDe`, y una pagina con menos de `limite`
+        es la ultima.
+      parameters:
+        - { name: antesDe, in: query, required: true, schema: { type: string, format: date-time } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: uuid } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 500, default: 500 } }
+      responses:
+        '200':
+          description: Los grupos con al menos un hecho
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ConteoDeHechos' }
+        '400':
+          description: Un parametro fuera de su dominio (AP-VAL)
+        '403':
+          description: Sin la identidad de servicio SERVICIO_TRANSPARENCIA
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU72-07 SOLO_SERVICIO (defensa en profundidad)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /contabilidad/grupos/{grupoId}/masa:
     get:
       operationId: consultarMasaDelGrupo   # CU-67 de garantia · lectura de servicio (dec8, decision de Pablo 2026-12-10)
@@ -3365,6 +3423,26 @@ components:
           type: array
           maxItems: 5000
           items: { $ref: '#/components/schemas/HechoDelMayor' }
+    ConteoDeHechos:
+      type: object
+      additionalProperties: false
+      required: [grupos]
+      properties:
+        grupos: { type: array, maxItems: 500, items: { $ref: '#/components/schemas/HechosPorGrupo' } }
+    HechosPorGrupo:
+      type: object
+      additionalProperties: false
+      required: [grupoId, hechos]
+      properties:
+        grupoId: { type: string, format: uuid }
+        hechos: { type: integer, minimum: 1 }
+    PrimerHechoDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [grupoId]
+      properties:
+        grupoId: { type: string, format: uuid }
+        ocurridoEn: { type: [string, 'null'], format: date-time, description: Nulo si el grupo todavia no tiene ninguno }
     HechoDelMayor:
       type: object
       additionalProperties: false

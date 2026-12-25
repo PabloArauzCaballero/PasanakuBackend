@@ -435,6 +435,119 @@ paths:
         '401':
           description: Firma ausente, invalida o fuera de la ventana de tiempo
 
+  /plataforma/errores-de-cliente/{errorId}:
+    get:
+      operationId: consultarErrorDeCliente       # CU-190
+      tags: [erroresDeCliente]
+      summary: Un error agrupado, con sus pasos de codigo, versiones y ultimos pedidos que fallaron
+      parameters:
+        - { name: errorId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: La ficha
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FichaDeErrorDeCliente' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+        '404':
+          description: AP-CU190-03 ERROR_INEXISTENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /plataforma/errores-de-cliente/{errorId}/estado:
+    post:
+      operationId: cambiarEstadoDeErrorDeCliente # CU-190
+      tags: [erroresDeCliente]
+      summary: Cambia el estado de un error agrupado, con el estado visto como precondicion
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - { name: errorId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaCambiarEstadoDeError' }
+      responses:
+        '200':
+          description: El error en su nuevo estado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FichaDeErrorDeCliente' }
+        '400':
+          description: Un campo fuera de su dominio (AP-VAL)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin INCIDENTE_GESTIONAR
+        '404':
+          description: AP-CU190-03 ERROR_INEXISTENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: AP-CU190-02 ERROR_CAMBIO_DE_ESTADO (otra persona lo movio, o reaparecio)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: AP-CU190-01 CAMBIO_NO_ADMITIDO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /plataforma/errores-de-cliente:
+    get:
+      operationId: listarErroresDeCliente        # CU-190 · Sistemas › Errores
+      tags: [erroresDeCliente]
+      summary: Los errores agrupados de la app y las webs, del mas reciente al mas viejo
+      description: >-
+        Orden determinista: ultimaVezEn descendente y despues id. sesiones cuenta las que todavia estan dentro del plazo
+        de conservacion; veces es el total de siempre. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+      parameters:
+        - { name: estado, in: query, required: false, schema: { $ref: '#/components/schemas/EstadoDeErrorDeCliente' } }
+        - { name: superficie, in: query, required: false, schema: { $ref: '#/components/schemas/SuperficieDeCliente' } }
+        - { name: pagina, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 1000, default: 1 } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+      responses:
+        '200':
+          description: La pagina pedida
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeErroresDeCliente' }
+        '400':
+          description: Un filtro fuera de su dominio (AP-VAL)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+    post:
+      operationId: registrarErrorDeCliente       # CU-189
+      tags: [erroresDeCliente]
+      summary: Recibe un error de la app, el sitio o el backoffice
+      description: >-
+        Sin sesion: un error puede ocurrir antes de ingresar. No hay campo para el mensaje del error, porque puede
+        llevar datos de la persona. El servidor vuelve a limpiar lo recibido y lo suma a su grupo. El cliente ignora la
+        respuesta: que falle el registro no puede afectar a la pantalla.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaErrorDeCliente' }
+      responses:
+        '202':
+          description: Recibido. No dice si se sumo o se descarto por tope
+        '400':
+          description: El cuerpo no cumple el esquema (AP-VAL)
+        '413':
+          description: El cuerpo supera 8 KB o no declara su largo
+        '429':
+          description: Demasiados errores en un minuto; Retry-After dice cuanto esperar
+
   /plataforma/incidentes:
     post:
       operationId: declararIncidente             # CU-159
@@ -1847,6 +1960,78 @@ components:
         activo: { type: boolean }
         motivo: { type: string, minLength: 5, maxLength: 500 }
 
+    SuperficieDeCliente: { type: string, enum: [APP_ANDROID, APP_IOS, APP_WEB, BACKOFFICE, SITIO] }
+    EstadoDeErrorDeCliente: { type: string, enum: [NUEVO, EN_CURSO, RESUELTO, REAPARECIO] }
+    EntradaCambiarEstadoDeError:
+      type: object
+      additionalProperties: false
+      required: [desde, hacia, nota]
+      properties:
+        desde: { $ref: '#/components/schemas/EstadoDeErrorDeCliente' }
+        hacia: { $ref: '#/components/schemas/EstadoDeErrorDeCliente' }
+        nota: { type: string, minLength: 5, maxLength: 1000, description: 'Que se hizo; queda en la bitacora' }
+    ErrorDeClienteAgrupado:
+      type: object
+      additionalProperties: false
+      required: [id, superficie, tipo, pantalla, estado, veces, sesiones, ultimaVersion, primeraVezEn, ultimaVezEn]
+      properties:
+        id: { type: string, format: uuid }
+        superficie: { $ref: '#/components/schemas/SuperficieDeCliente' }
+        tipo: { type: string, maxLength: 80 }
+        codigo: { type: string, maxLength: 20 }
+        pantalla: { type: string, maxLength: 120 }
+        estado: { $ref: '#/components/schemas/EstadoDeErrorDeCliente' }
+        veces: { type: integer, format: int64, minimum: 0 }
+        sesiones: { type: integer, format: int64, minimum: 0 }
+        ultimaVersion: { type: string, maxLength: 40 }
+        primeraVezEn: { type: string, format: date-time }
+        ultimaVezEn: { type: string, format: date-time }
+        resueltoEn: { type: string, format: date-time }
+    PaginaDeErroresDeCliente:
+      type: object
+      additionalProperties: false
+      required: [items, total, descartadosUltimaHora]
+      properties:
+        items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/ErrorDeClienteAgrupado' } }
+        total: { type: integer, format: int64, minimum: 0 }
+        descartadosUltimaHora: { type: integer, minimum: 0, description: Envios descartados por exceso; puede faltar algun error }
+    ErrorDeClienteEnVersion:
+      type: object
+      additionalProperties: false
+      required: [version, veces, sesiones, ultimaVezEn]
+      properties:
+        version: { type: string, maxLength: 40 }
+        veces: { type: integer, format: int64, minimum: 0 }
+        sesiones: { type: integer, format: int64, minimum: 0 }
+        ultimaVezEn: { type: string, format: date-time }
+    FichaDeErrorDeCliente:
+      type: object
+      additionalProperties: false
+      required: [error, pasos, versiones, trazas]
+      properties:
+        error: { $ref: '#/components/schemas/ErrorDeClienteAgrupado' }
+        pasos: { type: array, maxItems: 8, items: { type: string, maxLength: 300 } }
+        versiones: { type: array, maxItems: 20, items: { $ref: '#/components/schemas/ErrorDeClienteEnVersion' } }
+        trazas: { type: array, maxItems: 10, items: { type: string, maxLength: 36 }, description: 'x-request-id de pedidos que fallaron' }
+    EntradaErrorDeCliente:
+      type: object
+      additionalProperties: false
+      required: [superficie, version, plataforma, pantalla, tipo, pasos, sesionId, veces]
+      properties:
+        superficie: { $ref: '#/components/schemas/SuperficieDeCliente' }
+        version: { type: string, pattern: '^[0-9A-Za-z.+-]{1,40}$', description: Version del cliente }
+        plataforma: { type: string, pattern: '^[A-Za-z0-9 ._-]{1,40}$', description: 'Sistema o navegador y su version mayor' }
+        pantalla: { type: string, pattern: '^/[^\s]{0,299}$', description: 'Ruta de la pantalla; los identificadores se quitan' }
+        tipo: { type: string, pattern: '^[A-Za-z_$][A-Za-z0-9_$.<>]{0,79}$', description: 'Clase del error, nunca su mensaje' }
+        codigo: { type: string, pattern: '^AP-[A-Z0-9-]{2,17}$', description: 'Codigo de la API, si lo hubo' }
+        pasos:
+          type: array
+          maxItems: 8
+          items: { type: string, maxLength: 300 }
+          description: 'funcion (archivo:linea:columna); lo que no tenga esa forma se descarta'
+        sesionId: { type: string, format: uuid, description: 'Al azar en cada arranque; no es la sesion de identidad' }
+        correlacion: { type: string, pattern: '^[0-9a-fA-F-]{16,36}$', description: 'x-request-id del pedido que fallo' }
+        veces: { type: integer, minimum: 1, maximum: 1000, description: 'Cuantas veces ocurrio desde el ultimo envio' }
     EntradaRegistroFirmado:
       type: object
       additionalProperties: false

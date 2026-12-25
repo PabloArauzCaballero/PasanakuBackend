@@ -1,0 +1,6 @@
+sql/aplicar.sql dos veces sobre PostgreSQL 16 vacío: salida 0 y 0
+prueba_humo.sql: 159 líneas OK; una línea ERROR, R-BIL-01 en la línea 99 del guion, sobre una transacción armada descuadrada
+./gradlew :servicios:auditoria:spotlessCheck webTest integrationTest --continue -> BUILD SUCCESSFUL
+webTest 111/111 (ErroresDeClienteWebTest 10) · integrationTest 121/121 (CU189Test 8, con SET LOCAL ROLE svc_auditoria)
+ErrorDeClienteTest 16/16
+kong config parse: 3 configuraciones, parse successful
