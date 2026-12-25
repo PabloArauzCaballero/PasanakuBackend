@@ -1,0 +1,137 @@
+# Plan — Roles raíz, segregación de funciones y padrón enmascarado (E13)
+
+- Fecha: 2026-12-25 · Rama: `claude/e13-roles-segregacion-20261225` · Repos: este · Predecesor: #993 (E12) · ADR-095 · Revisa: R6
+- Resultado observable: cada área entra con su rol, ve los datos de otras personas enmascarados y nadie puede juntar dos funciones incompatibles, ni por pantalla ni por la base.
+- Kill-test: `CU08SegregacionEnLaBaseTest`, que corre con `svc_identidad`. Si un caso no se rechaza, esto no está hecho.
+
+## Alcance
+- IN: catálogo de roles, permisos y pares; asignación y excepciones; padrón, revelación y descargas; avisos a Sistemas; revisión de accesos; sus pantallas.
+- OUT: autenticador e invitación (E12), cuatro ojos de ERP (E14), registro de asientos (E15), servidores, TEST y fusiones.
+- Hallazgos, matriz y decisiones técnicas: [INVENTARIO-Y-MATRIZ.md](INVENTARIO-Y-MATRIZ.md).
+- Ambigüedades: D-1 a D-8 de ese documento, a confirmar con el usuario (`DECISION_REQUIRED`). Supuesto mientras tanto: la recomendación escrita ahí.
+
+## Entregas
+Orden pedido por la orquestadora el 2026-12-25. **Parte A** (primer pase, obligatoria antes de producción): H1.S2.M1 a M3, H1.S2.M6, H1.S3, H2.S1.M1,
+H2.S1.M2, H2.S1.M6, H3.S1.M1 a M3 y H1.S1.M4. **Parte B**: el resto, con D-1 a D-8 provisorias. No se le quita ninguna capacidad a los dos
+superadministradores sin el sí del usuario.
+
+## H0 — Inventario y propuesta
+**CA:** Dado el pedido, cuando la orquestadora lee la propuesta, entonces sabe qué hay, qué falta y qué tiene que decidir el usuario.
+**DoD:** documento y evidencia en la rama. **Estado:** HECHO
+
+### H0.S1 — Propuesta
+**CA:** hallazgos con ruta y dudas con recomendación. **DoD:** los tres archivos existen. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H0.S1.M1 | Inventario de roles, permisos y puertas | Cada hallazgo tiene archivo o conteo | `evidencia/*.txt` con la salida | HECHO |
+| H0.S1.M2 | Roles raíz, matriz y dudas | 14 roles, 11 reglas y 8 dudas con recomendación | leer `INVENTARIO-Y-MATRIZ.md` | HECHO |
+
+## H1 — Nadie junta funciones incompatibles
+**CA:** Dado un operador, cuando se le quiere dar un rol que completa un par, entonces el servidor y la base lo rechazan, salvo excepción vigente aprobada por otra persona.
+**DoD:** pruebas con `svc_identidad` y matriz negativa por rol en verde. **Estado:** TODO
+
+### H1.S1 — Catálogo
+**CA:** ningún rol de personal junta un par. **DoD:** prueba sobre la semilla. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | ADR-095 y casos de uso | La decisión y sus alternativas están escritas | `scripts` de control de la bóveda en verde | HECHO |
+| H1.S1.M2 | Permisos nuevos, pares y concesiones corregidas | Ningún rol interno junta un par | prueba de semilla en verde; segunda corrida inserta 0 | A MEDIAS |
+| H1.S1.M3 | Duplicados fuera de las asignaciones nuevas | No se ofrecen, y las asignaciones vigentes siguen valiendo | `integrationTest` de roles asignables | TODO |
+| H1.S1.M4 | Permisos de tablero por área, para E16 | Cada área lee el suyo; `AUDITORIA_LEER` sigue igual hasta que E16 cambie sus rutas | prueba de semilla | HECHO |
+
+### H1.S2 — Rechazo en servidor y base
+**CA:** ningún camino de escritura evita la regla. **DoD:** kill-test rechazado. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S2.M1 | Consulta de conflictos ya existentes | Lista los casos sin escribir nada | correrla sobre datos con un conflicto sembrado | HECHO |
+| H1.S2.M2 | Disparador en la base | La base rechaza cada caso del kill-test | `integrationTest` con rol real | HECHO |
+| H1.S2.M3 | Dos asignaciones simultáneas | Entra una sola | prueba de concurrencia real | HECHO |
+| H1.S2.M4 | Excepción temporal con segunda persona | Sin aprobación o vencida, se rechaza | `integrationTest` | TODO |
+| H1.S2.M6 | Dos personas para dar un rol `ALTO` o `CRITICO` | Con una sola persona queda pendiente | `integrationTest` | HECHO |
+| H1.S2.M7 | El despliegue y el arranque comprueban al dueño del control | Sin `BYPASSRLS`, el guion no escribe nada e identidad no levanta | `probar_duenio_del_esquema.sh` y `ArranqueControlDeAccesosTest` | HECHO |
+| H1.S2.M8 | Quien aprueba ve quiénes reciben un permiso y aprueba para esos | Si cambian los titulares, se rechaza, también con cambios simultáneos | `CU135QuienesRecibenTest` y capturas miradas | HECHO |
+| H1.S2.M9 | Medir un aviso no frena el hecho | Con la métrica rota, el acto ocurre | `CU134ControlesDeLecturaTest` y `MetricasPorInstanciaBarridoTest` | HECHO |
+| H1.S2.M5 | Pantalla de asignación y excepciones | Muestra el conflicto antes de enviar | prueba de pantalla y capturas miradas | TODO |
+
+### H1.S3 — Puertas por permiso
+**CA:** ninguna ruta interna pide un código de rol. **DoD:** barrido en verde. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S3.M1 | Barrido que detecta rutas que piden un rol | Falla con una ruta nueva de ese tipo | `RutasPorRolContratoTest` | HECHO |
+| H1.S3.M2 | Conciliar separado de acreditar | Tesorería recibe 403 al conciliar; Contabilidad, al acreditar | `webTest` de núcleo, acordado con su dueña | TODO |
+| H1.S3.M3 | Resto de las rutas, por servicio y con su dueña | La lista del barrido queda vacía | `testBarrido` | A MEDIAS |
+| H1.S3.M4 | Cuatro rutas de `organizador` piden permiso | Entran los mismos roles que antes, más los equivalentes que decidió la orquestadora | `RutasConvertidasContratoTest` y `webTest` | HECHO |
+| H1.S3.M5 | Ocho rutas de `cumplimiento` piden permiso | Entran los mismos roles que antes, más los equivalentes que decidió la orquestadora | `RutasConvertidasContratoTest` y `webTest` | HECHO |
+| H1.S3.M6 | Qué tarea no puede terminar cada rol, y cuál no puede terminar nadie | Un caso nuevo hace fallar la prueba; la lista solo se achica | `tareas-por-rol.spec.ts` | HECHO |
+
+### H1.S4 — Respuesta a una autoridad, con dos personas
+**CA:** Dado un requerimiento, cuando una persona prepara la respuesta, entonces solo otra la aprueba, y el plazo avisa antes de vencer.
+**DoD:** pruebas con `svc_cumplimiento` y capturas miradas. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S4.M1 | La base y el servicio exigen dos personas (R-UIF-15) | Se rechaza la misma persona, también directo en la base; los oficios viejos piden dos firmas nuevas | `CU45DosPersonasRolRealTest` | HECHO |
+| H1.S4.M2 | Pantalla de preparar y aprobar, con el plazo a la vista | Tres anchos y dos temas | `visual-requerimientos.e2e.ts` y capturas miradas | HECHO |
+| H1.S4.M3 | Alarma antes de que venza el plazo | La alarma existe con su guía | `testBarrido` | HECHO |
+
+## H2 — Se ve todo, enmascarado
+**CA:** Dado el administrador general, cuando abre cualquier pantalla, entonces carga y ningún dato personal o financiero viaja completo.
+**DoD:** barrido de respuestas y recorrido real. **Estado:** TODO
+
+### H2.S1 — Padrón y lectura general
+**CA:** padrón con búsqueda, filtros y páginas, sin dato completo en la red. **DoD:** pruebas web e integración. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Correo y teléfono del personal enmascarados | La respuesta no contiene el dato sembrado | `webTest` | HECHO |
+| H2.S1.M2 | Búsqueda que no permite adivinar | Un fragmento no encuentra; sin resultados queda rastro; hay límite | `integrationTest` | HECHO |
+| H2.S1.M6 | Tope de búsquedas por persona | Pasado el tope responde 429 | `integrationTest` | HECHO |
+| H2.S1.M3 | Descarga enmascarada y con rastro | El archivo no trae el dato y hay una fila por persona | `integrationTest` | TODO |
+| H2.S1.M4 | `LECTURA_GENERAL` | Abre las lecturas y recibe 403 en toda escritura | matriz negativa por rol | TODO |
+| H2.S1.M5 | Pantalla del padrón | Los cuatro estados, tres anchos y dos temas | capturas miradas | TODO |
+
+### H2.S2 — Revelar
+**CA:** ver un dato pide permiso, motivo y segundo factor, vence y avisa. **DoD:** pruebas. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H2.S2.M1 | Vencimiento de la revelación | Vencida, hay que volver a pedirla | `integrationTest` con reloj fijo | TODO |
+
+## H3 — Sistemas se entera siempre
+**CA:** Dado un cambio de acceso o una revelación, cuando ocurre, entonces cada superusuario recibe un correo, o aparece una alarma visible.
+**DoD:** recorrido con un servidor de correo local que falla y se recupera. **Estado:** TODO
+
+### H3.S1 — Correo obligatorio
+**CA:** no se puede apagar. **DoD:** pruebas de `notificaciones`. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Correo registrado como canal verificado | El aviso no queda suprimido | recorrido real identidad → Kafka → notificaciones | TODO |
+| H3.S1.M2 | Destinatarios de Sistemas en cada aviso | Invitación, rol, alta, baja y revelación les llegan | `integrationTest` | HECHO |
+| H3.S1.M3 | Reintento y alarma si no sale | El fallo agotado se ve en el backoffice | correo local caído | TODO |
+| H3.S1.M4 | Fallas críticas y pendientes, con E6 y E10 | Una alerta crítica llega una sola vez | duplicado del mismo evento | TODO |
+
+## H4 — Accesos revisados y usuarios de arranque
+**CA:** Dada una revisión, cuando se da de baja un acceso, entonces la sesión abierta deja de servir.
+**DoD:** recorrido con sesión viva. **Estado:** TODO
+
+### H4.S1 — Revisión y siembra
+**CA:** se sabe quién tiene qué y desde cuándo no lo usa. **DoD:** pruebas y recorrido. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Accesos sin uso y constancia de revisión | El informe los separa y guarda quién revisó | `integrationTest` | TODO |
+| H4.S1.M2 | Revocar corta siempre la sesión | La petición siguiente recibe 401 | recorrido real | TODO |
+| H4.S1.M3 | Siembra de los 14 roles raíz, sobre la de #993 | 14 invitados; la segunda corrida, 0 | `integrationTest` y correo local | TODO |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| Quitar permisos a `SUPER_ADMIN` deja a alguien sin entrar a algo | Alto | Primero existe el rol que toma la función; después se quita |
+| El disparador rechaza bases que ya tienen conflictos | Alto | H1.S2.M1 antes de activarlo |
+| Archivos de otras sesiones | Medio | Pedir el cambio a la dueña y seguir contra un doble |
+| #993 sin fusionar toca los mismos archivos de identidad | Medio | Apilar sobre su rama |

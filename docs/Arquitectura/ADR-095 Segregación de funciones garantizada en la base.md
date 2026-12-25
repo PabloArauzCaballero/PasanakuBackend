@@ -49,7 +49,7 @@ heredan. `SegregacionDeFuncionesTest` los nombra uno por uno.
 
 | Rol | Permiso que no hereda | Motivo |
 |---|---|---|
-| `SUPER_ADMIN` | `ORGANIZADOR_SANCION_APLICAR`, `ORGANIZADOR_APELACION_RESOLVER`, `AUTOMATIZACION_REGLA_DEFINIR`, `AUTOMATIZACION_REGLA_ACTIVAR` | Hoy no entra a esas rutas. Falta decidir qué permisos conservan los superadministradores |
+| `SUPER_ADMIN` | `ORGANIZADOR_SANCION_APLICAR`, `ORGANIZADOR_APELACION_RESOLVER`, `AUTOMATIZACION_REGLA_DEFINIR`, `AUTOMATIZACION_REGLA_ACTIVAR`, `OBLIGACIONES_GENERAR`, `PROVEEDOR_PAGO_REGISTRAR`, `PAGO_SIMULAR`, `INVERSIONES_PROCESAR`, `INVERSIONES_SINCRONIZAR`, `GRUPO_ADMINISTRADOR_SUSTITUIR` | Hoy no entra a esas rutas. Falta decidir qué permisos conservan los superadministradores |
 
 ## Motivo
 

@@ -172,7 +172,8 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('INVERSIONES_SINCRONIZAR', 'Traer del aliado el catálogo de inversión y los valores de cuota', 'producto_inversion', 'SINCRONIZAR', FALSE, 'ALTO', FALSE),
   ('FACTURA_EMITIR', 'Emitir una factura (CU-38)', 'factura', 'EMITIR', TRUE, 'CRITICO', TRUE),
   ('LIQUIDACION_COMISIONES_CERRAR', 'Cerrar la liquidación de comisiones de un período', 'liquidacion_comision', 'CERRAR', TRUE, 'CRITICO', TRUE),
-  ('GRUPO_ADMINISTRADOR_SUSTITUIR', 'Sustituir al administrador de un grupo', 'grupo', 'SUSTITUIR_ADMINISTRADOR', TRUE, 'CRITICO', TRUE)
+  ('GRUPO_ADMINISTRADOR_SUSTITUIR', 'Sustituir al administrador de un grupo', 'grupo', 'SUSTITUIR_ADMINISTRADOR', TRUE, 'CRITICO', TRUE),
+  ('CIERRE_DIARIO_EJECUTAR', 'Cerrar un día operativo con el recaudo y la custodia conciliada (CU-51)', 'cierre_diario', 'EJECUTAR', TRUE, 'ALTO', FALSE)
 ON CONFLICT (codigo) DO UPDATE SET nivel_riesgo = EXCLUDED.nivel_riesgo, exige_motivo = EXCLUDED.exige_motivo
   WHERE permiso.nivel_riesgo IS NULL;
 
@@ -511,7 +512,8 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'INVERSIONES_SINCRONIZAR')),
   ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'FACTURA_EMITIR')),
   ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'LIQUIDACION_COMISIONES_CERRAR')),
-  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'GRUPO_ADMINISTRADOR_SUSTITUIR'))
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'GRUPO_ADMINISTRADOR_SUSTITUIR')),
+  ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'CIERRE_DIARIO_EJECUTAR'))
 ON CONFLICT (rol_id, permiso_id) DO NOTHING;
 
 -- P-3 (decisión de Pablo, 2026-11-24): nadie reúne funciones incompatibles. El oficial de cumplimiento registra los bloqueos por autoridad y el supervisor los levanta; el operador de publicidad da de alta anunciantes y liquida, y el aprobador de publicidad aprueba campañas. La siembra es DO NOTHING, así que una base ya sembrada conservaría las concesiones viejas: estos DELETE las retiran y son re-ejecutables (la segunda corrida no borra nada).

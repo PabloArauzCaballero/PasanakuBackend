@@ -91,7 +91,7 @@ export const rutasOperacion: Routes = [
     canMatch: [requierePermiso('RECARGA_VER')],
   },
   {
-    // CU-50 · `listarConciliaciones` exige AUDITORIA_LEER; registrar (`conciliarCustodia`) exige el rol TESORERIA y la
+    // CU-50 · `listarConciliaciones` exige AUDITORIA_LEER; registrar (`conciliarCustodia`) exige CUSTODIA_CONCILIAR y la
     // pantalla lo vuelve a chequear antes de montar el formulario.
     path: 'custodia',
     loadComponent: () => import('./custodia/pantalla-de-conciliaciones').then((m) => m.PantallaDeConciliaciones),

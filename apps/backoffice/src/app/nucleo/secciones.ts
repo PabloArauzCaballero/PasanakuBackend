@@ -30,11 +30,12 @@ export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> =
     'ENTREGA_AUTORIZAR',
     'ENTREGA_EJECUTAR',
     'REVERSO_AUTORIZAR',
-    // Carril B · L1: conciliación de custodia (CU-50) y cierre diario (CU-51) los exige el servidor por código de rol
-    // (`@Permiso("TESORERIA")`, `@Permiso("CONTABILIDAD")`); el token trae esos códigos (EmitirAcceso: permisos + roles vigentes).
+    // Carril B · L1: conciliación de custodia (CU-50) y cierre diario (CU-51) los exige el servidor por permiso,
+    // igual que acreditar una recarga (CU-10).
     // AUDITORIA_LEER NO se agrega: abriría Operación al administrador de plataforma (ver secciones.spec y AMB-B4 del plan).
-    'TESORERIA',
-    'CONTABILIDAD',
+    'RECARGA_ACREDITAR',
+    'CUSTODIA_CONCILIAR',
+    'CIERRE_DIARIO_EJECUTAR',
   ],
   // Verificación de identidad, alertas, casos, actas, habilitación de organizadores.
   // Carril B · L2: las colas de UIF, requerimientos, actas, continuidad, riesgo e incidentes (CU-43/45/94/56/54/55) las abre el

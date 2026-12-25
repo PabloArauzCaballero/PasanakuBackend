@@ -64,11 +64,11 @@ describe('menú del backoffice', () => {
   })
 
   it('inválido: una sección cuyas pestañas no puede abrir ninguna no se dibuja, aunque tenga el permiso de sección', () => {
-    // `ver:operacion` por TESORERIA, sin AUDITORIA_LEER ni los permisos finos: ninguna pestaña de Operación abre.
-    expect(textos(sesion(['TESORERIA']))).toEqual([])
+    // `ver:operacion` por CUSTODIA_CONCILIAR, sin AUDITORIA_LEER ni los permisos finos: ninguna pestaña de Operación abre.
+    expect(textos(sesion(['CUSTODIA_CONCILIAR']))).toEqual([])
     // Con AUDITORIA_LEER abre custodia y cierres, que son de Operación: no aparece una «Contabilidad» que no tiene.
-    expect(textos(sesion(['TESORERIA', 'AUDITORIA_LEER']))).toEqual(['Operación'])
-    expect(cumple([{ permisos: [], roles: [] }], sesion(['TESORERIA']))).toBe(false)
+    expect(textos(sesion(['CUSTODIA_CONCILIAR', 'AUDITORIA_LEER']))).toEqual(['Operación'])
+    expect(cumple([{ permisos: [], roles: [] }], sesion(['CUSTODIA_CONCILIAR']))).toBe(false)
     expect(cumple([{ roles: ['PLATAFORMA'] }], sesion([], ''))).toBe(false)
   })
 

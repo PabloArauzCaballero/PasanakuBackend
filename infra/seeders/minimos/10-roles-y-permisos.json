@@ -1474,6 +1474,15 @@
           "requiere_mfa": true,
           "nivel_riesgo": "CRITICO",
           "exige_motivo": true
+        },
+        {
+          "codigo": "CIERRE_DIARIO_EJECUTAR",
+          "descripcion": "Cerrar un día operativo con el recaudo y la custodia conciliada (CU-51)",
+          "recurso": "cierre_diario",
+          "accion": "EJECUTAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
         }
       ],
       "comentario": "`requiere_mfa` marca los permisos que exigen segundo factor en el momento de usarlos, no solo al iniciar sesión: todo lo que mueve dinero, publica precios, edita catálogos o lee datos de terceros."
@@ -4824,6 +4833,16 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "GRUPO_ADMINISTRADOR_SUSTITUIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CIERRE_DIARIO_EJECUTAR"
           }
         }
       ]

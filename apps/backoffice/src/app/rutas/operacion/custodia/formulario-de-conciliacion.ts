@@ -12,7 +12,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const DIA = /^\d{4}-\d{2}-\d{2}$/
 
 /**
- * Contenedor Smart de CU-50 · Tesorería registra la conciliación de un día (`conciliarCustodia`).
+ * Contenedor Smart de CU-50 · Contabilidad registra la conciliación de un día (`conciliarCustodia`).
  * Orquesta la validación de dominio, la llamada al backend con Idempotency-Key y el ciclo de vida
  * de la transacción, delegando el pintado exclusivamente a componentes presentacionales (Dumb):
  * - `FormularioDeConciliacionVista` para captura y validaciones visuales

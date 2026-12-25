@@ -137,7 +137,13 @@ class SegregacionDeFuncionesTest {
                     "ORGANIZADOR_SANCION_APLICAR",
                     "ORGANIZADOR_APELACION_RESOLVER",
                     "AUTOMATIZACION_REGLA_DEFINIR",
-                    "AUTOMATIZACION_REGLA_ACTIVAR"));
+                    "AUTOMATIZACION_REGLA_ACTIVAR",
+                    "OBLIGACIONES_GENERAR",
+                    "PROVEEDOR_PAGO_REGISTRAR",
+                    "PAGO_SIMULAR",
+                    "INVERSIONES_PROCESAR",
+                    "INVERSIONES_SINCRONIZAR",
+                    "GRUPO_ADMINISTRADOR_SUSTITUIR"));
 
     @ParameterizedTest(name = "D6 · {0} hereda los permisos de {1}")
     @CsvSource({

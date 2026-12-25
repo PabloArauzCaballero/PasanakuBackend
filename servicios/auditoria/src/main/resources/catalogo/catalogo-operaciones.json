@@ -53528,7 +53528,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Fuerza la consulta al banco de una orden de recarga (tesoreria)",
-    "explicacionNegocio": "[CONTRATO] Tesoreria (que no tiene que ser la titular) fuerza la consulta al banco sin esperar a la consulta automatica. Nunca acredita por su cuenta: solo si el banco confirma el pago por el importe exacto. Es idempotente por la orden: si dos confirmaciones llegan juntas, una acredita y la otra encuentra la orden ya acreditada — la red duplica, y eso no puede duplicar el saldo. Si el banco todavia no confirma, responde 422 AP-CU10-05 y la orden sigue pendiente.",
+    "explicacionNegocio": "[CONTRATO] Exige RECARGA_ACREDITAR. Tesoreria (que no tiene que ser la titular) fuerza la consulta al banco sin esperar a la consulta automatica. Nunca acredita por su cuenta: solo si el banco confirma el pago por el importe exacto. Es idempotente por la orden: si dos confirmaciones llegan juntas, una acredita y la otra encuentra la orden ya acreditada — la red duplica, y eso no puede duplicar el saldo. Si el banco todavia no confirma, responde 422 AP-CU10-05 y la orden sigue pendiente.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `acreditarRecarga`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -58413,8 +58413,8 @@
     "operationId": "conciliarCustodia",
     "modulo": "nucleo-financiero",
     "cu": "CU-50",
-    "proposito": "Tesoreria concilia la custodia de un dia contra el dinero electronico emitido",
-    "explicacionNegocio": "El saldo emitido lo CALCULA el servidor (suma de saldo_total de las billeteras USUARIO, GRUPO y FONDO_GARANTIA en la moneda de la custodia, CU-50 paso 1): el cliente no lo manda. Tesoreria informa el saldo segun el extracto bancario y el transito. Exige el rol TESORERIA (mismo patron que acreditarRecarga). Reintentar con los mismos saldos devuelve la misma conciliacion; otros saldos para el mismo dia es AP-CU50-03.",
+    "proposito": "Contabilidad concilia la custodia de un dia contra el dinero electronico emitido",
+    "explicacionNegocio": "El saldo emitido lo CALCULA el servidor (suma de saldo_total de las billeteras USUARIO, GRUPO y FONDO_GARANTIA en la moneda de la custodia, CU-50 paso 1): el cliente no lo manda. Contabilidad informa el saldo segun el extracto bancario y el transito. Exige el permiso CUSTODIA_CONCILIAR, incompatible con acreditar recargas, pagar y desembolsar (R-SEG-21). Reintentar con los mismos saldos devuelve la misma conciliacion; otros saldos para el mismo dia es AP-CU50-03.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `conciliarCustodia`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -58571,7 +58571,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin el rol TESORERIA",
+        "condicion": "Sin el permiso CUSTODIA_CONCILIAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -58736,7 +58736,7 @@
     "modulo": "nucleo-financiero",
     "cu": "CU-50",
     "proposito": "Cerrar un dia operativo con el recaudo que informa aportes",
-    "explicacionNegocio": "Contabilidad pide la fecha; las cifras NO las manda el cliente: el recaudo, lo conciliado y las excepciones los informa aportes (GET /aportes/recaudo-diario, con el token de quien cierra, fuera de la transaccion) y si la custodia cuadro sale de las conciliaciones del dia (CU-50; sin conciliacion no cuadra). Idempotente por fecha: el dia ya cerrado devuelve el cierre que hay (200). Exige el rol CONTABILIDAD.",
+    "explicacionNegocio": "Contabilidad pide la fecha; las cifras NO las manda el cliente: el recaudo, lo conciliado y las excepciones los informa aportes (GET /aportes/recaudo-diario, con el token de quien cierra, fuera de la transaccion) y si la custodia cuadro sale de las conciliaciones del dia (CU-50; sin conciliacion no cuadra). Idempotente por fecha: el dia ya cerrado devuelve el cierre que hay (200). Exige el permiso CIERRE_DIARIO_EJECUTAR.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `ejecutarCierreDiario`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -58853,7 +58853,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin el rol CONTABILIDAD",
+        "condicion": "Sin el permiso CIERRE_DIARIO_EJECUTAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -58893,7 +58893,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Los asientos del mayor con sus lineas, del mas nuevo al mas viejo",
-    "explicacionNegocio": "Para Contabilidad y Auditoria. Los filtros se combinan (Y). Orden por `numero` descendente, que es unico: el cursor es el `numero` de la ultima fila. Solo lectura: un asiento se corrige con su contra-asiento, nunca aca. La lectura queda en `comun.registro_acceso_datos` (regla 90.2.7). Exige AUDITORIA_LEER o CONTABILIDAD.",
+    "explicacionNegocio": "Para Contabilidad y Auditoria. Los filtros se combinan (Y). Orden por `numero` descendente, que es unico: el cursor es el `numero` de la ultima fila. Solo lectura: un asiento se corrige con su contra-asiento, nunca aca. La lectura queda en `comun.registro_acceso_datos` (regla 90.2.7). Exige AUDITORIA_LEER.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `listarAsientos`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -59014,7 +59014,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin AUDITORIA_LEER ni CONTABILIDAD",
+        "condicion": "Sin AUDITORIA_LEER",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -59211,7 +59211,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin AUDITORIA_LEER ni CONTABILIDAD",
+        "condicion": "Sin AUDITORIA_LEER",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
