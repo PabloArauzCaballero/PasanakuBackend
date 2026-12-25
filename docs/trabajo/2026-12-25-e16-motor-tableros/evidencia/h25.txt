@@ -10,3 +10,10 @@ PactoPeriodoAbiertoTest: un usuarioId mal formado ya no rechaza el evento; el pe
 :servicios:aportes:check + integrationTest                 719 pruebas, 0 fallas
 apps/backoffice yarn typecheck / lint / test:front         TODO OK · 1990 pruebas, 0 fallas
 playwright tableros-por-rol + tableros-propios             24 de 24, sin reintentos; capturas miradas
+
+-h26, sobre -h25. P3 de R5: TASA_MORA pasó de contar cuotas en bolivianos a contar las de todas las monedas (-h24) con la misma
+versión. Ahora es v2: lo publicado con v1 no se toca y la línea se corta donde cambia.
+:servicios:auditoria:check + integrationTest  400 pruebas, 0 fallas · semillas dos veces: 65 definiciones las dos.
+
+Control de la condición 202 a 360, claro y oscuro, con datos, carga, vacío y error, capturas miradas:
+Mis tableros, Armar, Ver y Compartir: cumplen (sin contar la barra común, que arregla E10). 0 desbordes, 0 fallas de contraste.

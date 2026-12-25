@@ -3,7 +3,7 @@
 > **AVANCE: 49 / 64 — 76,6 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md)
-- Ramas: `claude/e16-motor-tableros-20261225` (documentos), y de código, sin PR: `-h2` `a3e3e6940`, `-h3` `00ed94ab0`, `-h5` `39c8d65c7` y `-h4` `90e255815` (PR #1096; R6 aprobó hasta `ac0655ea0`), aprobadas por R6; `-h6` `cbcdcc825` y `-h7` `0b0aa3ccd`, aprobadas por R5; `-h8` `b5927d606` (Tesorería), la revisa R2; `-h9` `37b559685` (evolución), sobre `-h8`, la revisa R5; `-h10` `eecb362b8` y `-h11` `a195226d3`, y siguen `-h12` a `-h19`. R6 aprobó hasta `-h17` (`dcb5959fb`) y R5 `-h18` (`1d58a6a05`); y `-h20` (`-h19` unida a `dev`, `e404c59a0`); `-h23` (`7cb4fe73f`, unida a `8c647da7f`) la aprobaron R5 y, en dinero, R7; falta R6. `-h24` (`924aa0e1a`) la leyó R7. `-h25` (`47c6754f7`) está sin revisar
+- Ramas: `claude/e16-motor-tableros-20261225` (documentos), y de código, sin PR: `-h2` `a3e3e6940`, `-h3` `00ed94ab0`, `-h5` `39c8d65c7` y `-h4` `90e255815` (PR #1096; R6 aprobó hasta `ac0655ea0`), aprobadas por R6; `-h6` `cbcdcc825` y `-h7` `0b0aa3ccd`, aprobadas por R5; `-h8` `b5927d606` (Tesorería), la revisa R2; `-h9` `37b559685` (evolución), sobre `-h8`, la revisa R5; `-h10` `eecb362b8` y `-h11` `a195226d3`, y siguen `-h12` a `-h19`. R6 aprobó hasta `-h17` (`dcb5959fb`) y R5 `-h18` (`1d58a6a05`); y `-h20` (`-h19` unida a `dev`, `e404c59a0`); `-h23` (`7cb4fe73f`, unida a `8c647da7f`) la aprobaron R5 y, en dinero, R7; falta R6. `-h24` (`924aa0e1a`) la leyó R7. `-h25` (`47c6754f7`) la aprobó R5; `-h26` le suma la versión nueva de la tasa de mora y está sin revisar
 - Peldaño de evidencia: `TESTED` en H1.S1, en lo cerrado de H1.S2 y en las descargas; el resto, sin código
 
 ## Completado
