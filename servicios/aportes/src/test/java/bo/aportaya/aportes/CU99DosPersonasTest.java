@@ -154,6 +154,26 @@ class CU99DosPersonasTest extends BaseDeAportes {
     }
 
     @Test
+    @DisplayName(
+            "limite: la siembra enciende uno del catalogo, que no tiene autor; uno que dio de alta una persona, no")
+    void laSiembra() {
+        UUID delCatalogo = fixtura.proveedor("catalogo", true, 1);
+        dslFixtura.execute("UPDATE aportes.proveedor_pago SET activo = false WHERE id = ?", delCatalogo);
+        dslFixtura.execute("UPDATE aportes.proveedor_pago SET activo = true WHERE id = ?", delCatalogo);
+        assertThat(activo(delCatalogo)).isTrue();
+
+        UUID deUnaPersona = alta("persona");
+        assertThatThrownBy(() -> dslFixtura.execute(
+                        "UPDATE aportes.proveedor_pago SET activo = true WHERE id = ?", deUnaPersona))
+                .hasStackTraceContaining("R-TAR-31");
+
+        dslFixtura.execute("UPDATE aportes.proveedor_pago SET activo = false WHERE id = ?", delCatalogo);
+        assertThatThrownBy(() -> transaccion.executeWithoutResult(
+                        t -> dsl.execute("UPDATE aportes.proveedor_pago SET activo = true WHERE id = ?", delCatalogo)))
+                .hasStackTraceContaining("R-TAR-31");
+    }
+
+    @Test
     @DisplayName("rechaza por R-TAR-31 insertar un proveedor ya activo, con el rol del servicio")
     void noNaceActivo() {
         assertThatThrownBy(() -> transaccion.executeWithoutResult(t -> dsl.execute(

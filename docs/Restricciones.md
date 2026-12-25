@@ -1728,8 +1728,8 @@ CREATE TRIGGER tg_tarifario_personas_no_se_borran
   EXECUTE FUNCTION fn_tar_segunda_persona('quién publicó y quién puso en vigencia no se borran');
 
 -- R-TAR-31 · dos personas: quien da de alta un proveedor de pago no lo activa, porque por ahi pasa la plata. Los de la
--- semilla nacen activos y sin autor; un servicio no puede insertar uno activo ni sin autor. Uno apagado sin autor (de
--- antes de esta columna) no se activa: se da de alta de nuevo.
+-- semilla nacen activos y sin autor; un servicio no puede insertar uno activo ni sin autor. Uno apagado sin autor (del
+-- catálogo, o de antes de esta columna) no lo activa ningún servicio: solo la siembra, como el proveedor simulado de prueba.
 CREATE OR REPLACE FUNCTION fn_tar_segunda_persona_de_proveedor() RETURNS trigger AS $$
 BEGIN
   IF TG_NARGS > 0 THEN RAISE EXCEPTION 'R-TAR-31: %', TG_ARGV[0]; END IF;
@@ -1745,6 +1745,9 @@ BEGIN
     RAISE EXCEPTION 'R-TAR-31: a un proveedor que espera lo rechaza otra persona que quien lo dio de alta, y dice por qué';
   END IF;
   IF NEW.activo AND NOT OLD.activo THEN
+    IF NEW.creado_por IS NULL AND NEW.activado_por IS NULL AND current_user NOT LIKE 'svc\_%' THEN
+      RETURN NEW;
+    END IF;
     IF NEW.creado_por IS NULL OR NEW.activado_por IS NULL OR NEW.activado_por = NEW.creado_por THEN
       RAISE EXCEPTION 'R-TAR-31: al proveedor lo activa otra persona que quien lo dio de alta';
     END IF;
