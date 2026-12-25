@@ -1,4 +1,4 @@
-> **AVANCE: 44 / 47 — 93,6 %.**
+> **AVANCE: 45 / 48 — 93,8 %.**
 
 # Reporte — Revisión R6: roles, ERP comercial y tableros
 
@@ -47,6 +47,7 @@
 | H3.S1.M38 | E14, dd83d2f8d | `:servicios:erp`, pruebas de contabilidad y Playwright | 276 de servidor, 572 de pantalla y 36 recorridos con backend simulado, 0 fallas; importes a cargo de R1 |
 | H3.S1.M39 | #1018, ec219af2a | `git merge-tree` | Mismo árbol que la fusión automática |
 | H3.S1.M40 | #1038, 9bb3ecab3 | `:servicios:nucleo-financiero`, arranque y unitarias | 7 y 161 pruebas, 0 fallas; aprobado |
+| H3.S1.M41 | Cargos con E13 y E14 juntas | `sembrar.sql` sobre la unión local y pruebas dirigidas | Ningún cargo reúne un par declarado; dos hallazgos previos a estas ramas, enviados a la orquestadora |
 
 ## A medias
 ninguna
@@ -63,7 +64,7 @@ La salida literal no se publica: el repositorio es público y hay correcciones e
 La rama base de T1 (#989), la suite completa de identidad, servicios completos levantados, gateway, pantallas, correos y tableros.
 
 ## Desvíos del plan
-Se agregaron H1.S1.M4, y H3.S1.M4 a M40 (M36, de E7, a pedido de la orquestadora). La aprobación de M19 se retiró en M20, y la de M26 en M31: no se habían ejecutado las pruebas de arranque de los servicios. La orquestadora pasó a R5 las partes 6 y 7 de E16. En M22, M23 y M24 la base local quedó con un esquema de otro commit: solo afecta a la generación de clases jOOQ; M23 y M25 se repitieron con el esquema correcto, M22 no depende de él y M24 no usa base. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
+Se agregaron H1.S1.M4, y H3.S1.M4 a M41 (M36, de E7, y M41 a pedido de la orquestadora). La aprobación de M19 se retiró en M20, y la de M26 en M31: no se habían ejecutado las pruebas de arranque de los servicios. La orquestadora pasó a R5 las partes 6 y 7 de E16. En M22, M23 y M24 la base local quedó con un esquema de otro commit: solo afecta a la generación de clases jOOQ; M23 y M25 se repitieron con el esquema correcto, M22 no depende de él y M24 no usa base. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
 
 ## Riesgos residuales
 Hay hallazgos sin corregir en `dev`, comunicados a la orquestadora. El detalle se agrega cuando estén corregidos.

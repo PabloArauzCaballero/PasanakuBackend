@@ -83,6 +83,7 @@ HECHO significa ataque ejecutado, no defensa correcta. El detalle se comparte so
 | H3.S1.M38 | E14, dd83d2f8d | Veredicto enviado | Ataques repetidos, suites, esquema y pantallas → aprobado | HECHO |
 | H3.S1.M39 | #1018, ec219af2a | Veredicto enviado | Comparación con la fusión automática → aprobado | HECHO |
 | H3.S1.M40 | #1038, 9bb3ecab3 | Veredicto enviado | Pruebas de arranque y barrido → aprobado | HECHO |
+| H3.S1.M41 | Cargos con E13 y E14 juntas | Informe enviado | Siembra real y ataque a un circuito → dos hallazgos previos, detalle reservado | HECHO |
 | H3.S1.M1 | Ejecutar el resto de E13 | Veredicto enviado | Suite de ataques de roles, padrón y correos | BLOQUEADO |
 | H3.S1.M2 | Ejecutar el resto de E14 | Veredicto enviado | Suite de ataques del ERP | BLOQUEADO |
 | H3.S1.M3 | Ejecutar el resto de E16 | Veredicto enviado | Suite de ataques de tableros | BLOQUEADO |
