@@ -89,7 +89,13 @@ public class DocumentosDelSocioRepositorio {
 
     /** Rastro de la lectura de un documento del expediente: el afectado es el representante (o quien lo subio). */
     public void registrarLectura(
-            DSLContext dsl, UUID consultor, UUID afectado, String ip, UUID documentoId, OffsetDateTime ahora) {
+            DSLContext dsl,
+            UUID consultor,
+            UUID afectado,
+            String ip,
+            UUID documentoId,
+            String motivo,
+            OffsetDateTime ahora) {
         dsl.insertInto(DSL.table(DSL.name("comun", "registro_acceso_datos")))
                 .set(DSL.field(DSL.name("usuario_consultor_id"), UUID.class), consultor)
                 .set(DSL.field(DSL.name("usuario_afectado_id"), UUID.class), afectado)
@@ -97,7 +103,8 @@ public class DocumentosDelSocioRepositorio {
                 .set(DSL.field(DSL.name("operacion"), String.class), "LECTURA")
                 .set(
                         DSL.field(DSL.name("justificacion"), String.class),
-                        "CU-143 revision del expediente KYB, documento " + documentoId)
+                        "CU-143 documento " + documentoId + ": "
+                                + (motivo == null ? "revision del expediente KYB" : motivo))
                 .set(DSL.field(DSL.name("cantidad_registros"), Integer.class), 1)
                 .set(
                         DSL.field(DSL.name("ip_origen"), String.class),

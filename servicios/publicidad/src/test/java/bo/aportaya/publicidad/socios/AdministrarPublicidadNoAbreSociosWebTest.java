@@ -57,6 +57,7 @@ class AdministrarPublicidadNoAbreSociosWebTest {
         "GET, /socios/expedientes/{id}",
         "MULTIPARTE, /socios/expedientes/{id}/documentos",
         "GET, /socios/expedientes/{id}/documentos/{id}/contenido",
+        "POST, /socios/expedientes/{id}/documentos/{id}/apertura",
         "PUT, /socios/expedientes/{id}/representante-legal",
         "POST, /socios/expedientes/{id}/cribado",
         "POST, /socios/expedientes/{id}/decision",

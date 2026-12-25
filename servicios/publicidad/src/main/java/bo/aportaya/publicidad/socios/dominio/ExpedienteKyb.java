@@ -72,7 +72,18 @@ public final class ExpedienteKyb {
             int tamanoBytes,
             String huella,
             String estado,
-            OffsetDateTime creadoEn) {}
+            OffsetDateTime creadoEn) {
+
+        private static final java.util.Set<String> DEL_NEGOCIO = java.util.Set.of("NIT", "MATRICULA_SEPREC");
+
+        /**
+         * Puede traer la cedula de una persona: lo abre solo cumplimiento, con motivo. Se nombra lo que NO es reservado: un
+         * tipo nuevo nace cerrado.
+         */
+        public boolean reservado() {
+            return !DEL_NEGOCIO.contains(tipo);
+        }
+    }
 
     public record Resumen(
             UUID socioId,

@@ -58,10 +58,10 @@ export const textosSocios = {
     sinArchivo: 'Ningún archivo elegido',
     muyGrande: 'El archivo pesa más de 10 MB. Comprimilo o escanealo con menos resolución.',
     subido: 'Documento guardado.',
-    reemplazado: 'Reemplazado',
-    vigente: 'Vigente',
+    reemplazado: 'Reemplazado', vigente: 'Vigente',
     descargar: (tipo: string) => `Descargar ${tipo}`,
-    noSeBajo: 'No pudimos descargar ese documento. Probá de nuevo.',
+    reservado: 'Lo abre Cumplimiento: puede traer datos de una persona', noSeBajo: 'No pudimos descargar ese documento. Probá de nuevo.',
+    abrir: (tipo: string) => `Abrir ${tipo}`,
   },
   tiposDeDocumento: {
     NIT: 'NIT',

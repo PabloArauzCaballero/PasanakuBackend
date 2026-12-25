@@ -1351,6 +1351,7 @@ paths:
   #   AP-CU143-15  INTERVINO_EN_EL_EXPEDIENTE     · quien cargo o envio, o es parte del negocio, no resuelve la coincidencia (cumplimiento) ni un posible vinculo (E7)
   #   AP-CU143-16  NADA_QUE_LIBERAR               · lo emite cumplimiento: solo se libera una coincidencia confirmada, y una vez (E7)
   #   AP-CU143-17  POSIBLE_VINCULO_YA_RESUELTO    · si alguien del equipo es el dueno se resuelve una vez (E7)
+  #   AP-CU143-18  DOCUMENTO_RESERVADO            · puede traer la cedula de una persona: lo abre cumplimiento, con motivo (E7)
   #   (AP-CU143-09 SOLO_SERVICIO · AP-CU143-10 CRIBADO_YA_RESUELTO · AP-CU143-11 NADA_QUE_RESOLVER los devuelve
   #    cumplimiento en `cribarContraparte` y `resolverCribado`; viven tambien aca porque CU-143 es de publicidad)
   #
@@ -1799,8 +1800,11 @@ paths:
   /socios/expedientes/{socioId}/documentos/{documentoId}/contenido:
     get:
       operationId: descargarDocumentoDeSocio       # CU-143 (1.4.0)
-      summary: El contenido de un documento del expediente, solo para el operador (lectura auditada)
-      description: Deja rastro de lectura (regla 90.2.7). Devuelve el archivo con su tipo real.
+      summary: El contenido de un documento del negocio, para el operador (lectura auditada)
+      description: >-
+        Solo NIT y MATRICULA_SEPREC. El poder y los sueltos pueden traer la cedula de una persona (`reservado`): 403
+        AP-CU143-18, tambien para el oficial, que los abre con motivo por `abrirDocumentoReservadoDeSocio`. Deja rastro de
+        lectura (regla 90.2.7). Devuelve el archivo con su tipo real.
       parameters:
         - $ref: '#/components/parameters/SocioId'
         - { name: documentoId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -1812,7 +1816,38 @@ paths:
             image/jpeg: { schema: { type: string, format: binary } }
             image/png: { schema: { type: string, format: binary } }
         '404': { description: No existe o no es de ese socio }
-        '403': { description: Sin PUBLICIDAD_ANUNCIANTES }
+        '403':
+          description: Sin PUBLICIDAD_ANUNCIANTES ni OFICIAL_CUMPLIMIENTO · AP-CU143-18 DOCUMENTO_RESERVADO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { description: 'Sin sesion' }
+
+  /socios/expedientes/{socioId}/documentos/{documentoId}/apertura:
+    post:
+      operationId: abrirDocumentoReservadoDeSocio  # CU-143 (E7)
+      summary: Cumplimiento abre un documento del expediente, con motivo
+      description: >-
+        Solo `OFICIAL_CUMPLIMIENTO`. El motivo va en el cuerpo y queda en el registro de accesos con quien, cuando y que
+        documento. No cambia nada del expediente.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - { name: documentoId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAperturaDeDocumento' }
+      responses:
+        '200':
+          description: El archivo
+          content:
+            application/pdf: { schema: { type: string, format: binary } }
+            image/jpeg: { schema: { type: string, format: binary } }
+            image/png: { schema: { type: string, format: binary } }
+        '400': { description: 'AP-VAL-01 · falta el motivo' }
+        '404': { description: No existe o no es de ese socio }
+        '403': { description: Sin OFICIAL_CUMPLIMIENTO }
         '401': { description: 'Sin sesion' }
 
   /socios/expedientes/{socioId}/representante-legal:
@@ -4106,7 +4141,7 @@ components:
     DocumentoDeSocio:
       type: object
       additionalProperties: false
-      required: [documentoId, tipo, tipoContenido, tamanoBytes, huellaSha256, estado, creadoEn]
+      required: [documentoId, tipo, tipoContenido, tamanoBytes, huellaSha256, estado, creadoEn, reservado]
       properties:
         documentoId: { type: string, format: uuid }
         tipo: { type: string, enum: [NIT, MATRICULA_SEPREC, PODER_REPRESENTANTE, OTRO] }
@@ -4115,6 +4150,13 @@ components:
         huellaSha256: { type: string, pattern: '^[0-9a-f]{64}$' }
         estado: { type: string, enum: [VIGENTE, REEMPLAZADO] }
         creadoEn: { type: string, format: date-time }
+        reservado: { type: boolean, description: 'Puede traer datos de una persona: se ve que esta y su estado; lo abre solo cumplimiento, con motivo' }
+    EntradaAperturaDeDocumento:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 10, maxLength: 200 }
     ExpedienteDeSocio:
       type: object
       additionalProperties: false

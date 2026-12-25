@@ -158,7 +158,8 @@ public final class MapeoDeExpedientes {
                 d.tamanoBytes(),
                 d.huella(),
                 DocumentoDeSocio.EstadoEnum.fromValue(d.estado()),
-                d.creadoEn());
+                d.creadoEn(),
+                d.reservado());
     }
 
     public static PaginaDeExpedientes pagina(ExpedientesDeSocio.Pagina p) {

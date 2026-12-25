@@ -173,6 +173,36 @@ class CU143DocumentosDelExpedienteTest extends BaseDeSocios {
 
     @Test
     @DisplayName(
+            "rechaza que el operador baje el poder o un documento suelto (403 AP-CU143-18); Cumplimiento los abre con motivo y queda escrito")
+    void losReservadosLosAbreCumplimiento() {
+        UUID operador = usuario();
+        UUID socio = expedienteCompleto(operador);
+        for (String tipo : java.util.List.of("PODER_REPRESENTANTE", "OTRO")) {
+            var doc = documentos.subir(socio, tipo, pdf(), UUID.randomUUID().toString(), sesionDe(operador));
+            assertThat(doc.reservado()).isTrue();
+            CU145PermisosDelUsuarioTest.rechaza(
+                    403, "AP-CU143-18", () -> documentos.descargar(socio, doc.id(), "10.0.0.7", sesionDe(operador)));
+            UUID oficial = usuario();
+            var abierto = documentos.abrirReservado(
+                    socio, doc.id(), "Comparar la cedula con la lista", "10.0.0.7", sesionDe(oficial));
+            assertThat(abierto.datos()).isEqualTo(pdf());
+            assertThat(uno(
+                            "SELECT justificacion FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?",
+                            oficial))
+                    .contains(doc.id().toString())
+                    .endsWith("Comparar la cedula con la lista");
+        }
+        assertThat(contar("SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?", operador))
+                .as("lo que no se abrio no figura como abierto")
+                .isZero();
+        assertThat(documentos
+                        .subir(socio, "NIT", pdf(), UUID.randomUUID().toString(), sesionDe(operador))
+                        .reservado())
+                .isFalse();
+    }
+
+    @Test
+    @DisplayName(
             "rechaza aprobar con la versión que se miró antes de que alguien reemplazara un documento (409 AP-CU143-13)")
     void reemplazarCambiaLaVersion() {
         UUID abre = usuario();

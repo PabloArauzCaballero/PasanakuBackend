@@ -12,7 +12,7 @@ const DIR = '../../.playwright/backoffice/visual/coincidencias'
 const coincidencia = { cribadoId: ID, socioId: SOCIO, razonSocial: 'Panadería Sintética SRL', sobre: 'BENEFICIARIO', nombre: 'Dueña Sintética', documentoEnmascarado: '***567', estado: 'POR_RESOLVER', intervine: false, listasSimuladas: true, desde: '2026-12-01T12:00:00Z' }
 const expediente = {
   socioId: SOCIO, razonSocial: 'Panadería Sintética SRL', nit: '1234567', estadoSocio: 'POSTULADO', estado: 'OBSERVADO', faltantes: ['CRIBADO_BENEFICIARIOS'], creadoEn: '2026-12-01T12:00:00Z',
-  documentos: [{ documentoId: '00000000-0000-4000-8000-000000000001', tipo: 'NIT', tipoContenido: 'application/pdf', tamanoBytes: 184_320, huellaSha256: 'a'.repeat(64), estado: 'VIGENTE', creadoEn: '2026-12-02T12:00:00Z' }],
+  documentos: [{ documentoId: '00000000-0000-4000-8000-000000000001', tipo: 'NIT', tipoContenido: 'application/pdf', tamanoBytes: 184_320, huellaSha256: 'a'.repeat(64), estado: 'VIGENTE', creadoEn: '2026-12-02T12:00:00Z', reservado: false }, { documentoId: '00000000-0000-4000-8000-000000000002', tipo: 'PODER_REPRESENTANTE', tipoContenido: 'application/pdf', tamanoBytes: 204_800, huellaSha256: 'b'.repeat(64), estado: 'VIGENTE', creadoEn: '2026-12-02T12:00:00Z', reservado: true }],
   representanteLegal: { usuarioId: 'u', nombre: 'Ana P.', kycAprobado: true },
   beneficiarios: [{ beneficiarioId: 'b-1', nombre: 'Dueña Sintética', documentoEnmascarado: '***567', criterio: 'PARTICIPACION', porcentaje: '60.00', expuestoPoliticamente: false, resultadoCribado: 'COINCIDENCIA_POTENCIAL' }],
 }
@@ -64,6 +64,11 @@ for (const [nombre, width, height] of [['movil', 360, 800], ['tablet', 768, 1024
       await expect(page.getByText('Elegí al menos un dato.')).toBeVisible()
       await page.evaluate(() => window.scrollTo(0, 0))
       await foto('decidir')
+      await page.getByRole('button', { name: 'Abrir Poder del representante' }).click()
+      await page.getByRole('dialog').getByRole('button', { name: 'Abrir documento' }).click()
+      await expect(page.getByText('Escribí para qué lo abrís')).toBeVisible()
+      await foto('abrir-reservado')
+      await page.getByRole('dialog').getByRole('button', { name: 'Volver' }).click()
       await page.route(`**/api/v1/socios/coincidencias/${ID}`, (r) => r.fulfill({ json: { ...coincidencia, estado: 'CONFIRMADA' } }))
       await navegarSinRecargar(page, '/cumplimiento/coincidencias')
       await navegarSinRecargar(page, `/cumplimiento/coincidencias/${ID}`)

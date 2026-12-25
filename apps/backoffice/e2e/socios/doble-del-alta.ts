@@ -12,7 +12,7 @@ import type { Page, Route } from '@playwright/test'
 export const SOCIO = '6e7a3f12-8b4c-4d2e-9f1a-0c5b7d9e2a41'
 export const OTRO = '7f8b4a23-9c5d-4e3f-8a2b-1d6c8e0f3b52'
 
-type Doc = { documentoId: string; tipo: string; tipoContenido: string; tamanoBytes: number; huellaSha256: string; estado: string; creadoEn: string }
+type Doc = { documentoId: string; tipo: string; tipoContenido: string; tamanoBytes: number; huellaSha256: string; estado: string; creadoEn: string; reservado: boolean }
 export type Fallas = Partial<Record<'bandeja' | 'cribado' | 'planilla' | 'version', number>>
 
 export function estadoInicial() {
@@ -138,7 +138,7 @@ export async function instalarDoble(page: Page, fallas: Fallas = {}, estado: Est
     if (metodo === 'POST' && ruta === `/socios/expedientes/${SOCIO}/documentos`) {
       const cuerpo = req.postDataBuffer()?.toString('latin1') ?? ''
       const tipo = /name="tipo"\r\n\r\n([A-Z_]+)/.exec(cuerpo)?.[1] ?? 'OTRO'
-      const doc = { documentoId: `00000000-0000-4000-8000-${String(estado.documentos.length + 1).padStart(12, '0')}`, tipo, tipoContenido: 'application/pdf', tamanoBytes: 2048, huellaSha256: 'a'.repeat(64), estado: 'VIGENTE', creadoEn: '2026-12-05T12:00:00Z' }
+      const doc = { documentoId: `00000000-0000-4000-8000-${String(estado.documentos.length + 1).padStart(12, '0')}`, tipo, tipoContenido: 'application/pdf', tamanoBytes: 2048, huellaSha256: 'a'.repeat(64), estado: 'VIGENTE', creadoEn: '2026-12-05T12:00:00Z', reservado: !['NIT', 'MATRICULA_SEPREC'].includes(tipo) }
       estado.documentos.push(doc)
       return json(route, 201, doc)
     }

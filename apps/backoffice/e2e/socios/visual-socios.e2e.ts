@@ -46,7 +46,7 @@ for (const v of VIEWPORTS) {
       const errores = await preparar(page, v, tema)
       const red = vigilarRed(page)
       const estado = estadoInicial()
-      estado.documentos.push({ documentoId: '00000000-0000-4000-8000-000000000001', tipo: 'NIT', tipoContenido: 'application/pdf', tamanoBytes: 184_320, huellaSha256: 'a'.repeat(64), estado: 'VIGENTE', creadoEn: '2026-12-02T12:00:00Z' })
+      estado.documentos.push({ documentoId: '00000000-0000-4000-8000-000000000001', tipo: 'NIT', tipoContenido: 'application/pdf', tamanoBytes: 184_320, huellaSha256: 'a'.repeat(64), estado: 'VIGENTE', creadoEn: '2026-12-02T12:00:00Z', reservado: false }, { documentoId: '00000000-0000-4000-8000-000000000009', tipo: 'OTRO', tipoContenido: 'image/png', tamanoBytes: 90_000, huellaSha256: 'c'.repeat(64), estado: 'VIGENTE', creadoEn: '2026-12-02T12:00:00Z', reservado: true })
       estado.representante = { usuarioId: 'u', nombre: 'Ana P.', kycAprobado: true }
       estado.beneficiarios = [{ beneficiarioId: 'b-1', nombre: 'Dueña Sintética', documentoEnmascarado: '***321', criterio: 'PARTICIPACION', porcentaje: '60.00', expuestoPoliticamente: true, resultadoCribado: 'COINCIDENCIA_POTENCIAL' }]
       estado.cuenta = { instrumentoId: 'i', entidadFinanciera: 'Banco Sintético', enmascarado: '****4321', titularNombre: 'Panadería Sintética SRL', moneda: 'BOB', estadoVerificacion: 'PENDIENTE', bloqueadoHasta: '2026-12-08T12:00:00Z' }

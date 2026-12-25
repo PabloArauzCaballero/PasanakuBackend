@@ -178,4 +178,32 @@ class DocumentoDeSocioWebTest {
                 .andExpect(header().string("Content-Disposition", "attachment; filename=\"documento-" + DOC + ".pdf\""))
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"));
     }
+
+    @Test
+    @DisplayName(
+            "abrir un reservado: solo el oficial, con motivo; el operador 403, el portal 403, sin sesión 401, sin motivo 400")
+    void abrirReservado() throws Exception {
+        when(documentos.abrirReservado(eq(SOCIO), eq(DOC), eq("Comparar la cedula"), anyString(), any()))
+                .thenReturn(new DocumentosDelExpediente.Contenido(BaseDeSocios.pdf(), "application/pdf"));
+        String con = "{\"motivo\":\"Comparar la cedula\"}";
+        var oficial = Sesiones.como("OFICIAL_CUMPLIMIENTO");
+        mvc.perform(apertura(con).with(oficial))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(content().bytes(BaseDeSocios.pdf()));
+        mvc.perform(apertura("{}").with(oficial)).andExpect(status().isBadRequest());
+        mvc.perform(apertura(con).with(Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_ANUNCIANTES")))
+                .andExpect(status().isForbidden());
+        mvc.perform(apertura(con).with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
+                .andExpect(status().isForbidden());
+        mvc.perform(apertura(con)).andExpect(status().isUnauthorized());
+    }
+
+    private static org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder apertura(String cuerpo) {
+        return org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(
+                        "/socios/expedientes/{socioId}/documentos/{documentoId}/apertura", SOCIO, DOC)
+                .header("Idempotency-Key", UUID.randomUUID())
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .content(cuerpo);
+    }
 }

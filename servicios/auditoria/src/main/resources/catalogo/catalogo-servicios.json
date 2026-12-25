@@ -556,7 +556,7 @@
         "titulo": "publicidad",
         "version": "5.0.0",
         "descripcion": "Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 87
+        "rutas": 88
       },
       "fuentes": {
         "contrato": "openapi info",

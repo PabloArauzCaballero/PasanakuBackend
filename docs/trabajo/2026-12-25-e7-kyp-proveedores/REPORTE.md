@@ -1,4 +1,4 @@
-> **AVANCE: 67 / 68 — 98,5 %.**
+> **AVANCE: 68 / 69 — 98,6 %.**
 
 Describe toda la rama de E7, no solo lo que entró en #977.
 
@@ -38,6 +38,7 @@ Describe toda la rama de E7, no solo lo que entró en #977.
 | H5.S8.M1–M3 | Quien del equipo se llama como la dueña de un negocio tiene su propio caso: lo resuelve otra persona con el documento, una vez; si no queda oficial libre, el supervisor. El homónimo que consulta primero no ocupa el lugar de la dueña | `CU143PosibleVinculoTest`, `NombreDePersonaTest` y recorrido, paso 19, con los dos oficiales llamándose igual | PASS |
 | H5.S8.M4 | Pantalla «Equipo y dueños de negocios», que también le avisa a la persona del caso | specs y `e2e/vinculos.e2e.ts`, 7 de 7 | PASS, capturas miradas |
 | H5.S8.M5 | El freno sale por Kafka y por una lectura de servicio, con versión y sin motivo | `CU143FrenoParaElDineroTest` y recorrido, paso 18 | PASS |
+| H5.S8.M6 | El poder y los documentos sueltos, que pueden traer una cédula, los abre solo Cumplimiento, con motivo y rastro; el operador ve que están y su estado | `CU143DocumentosDelExpedienteTest`, `DocumentoDeSocioWebTest`, `e2e/coincidencias.e2e.ts` | PASS, capturas miradas |
 | H5.S3.M8 | Control de rol real de T1 | `verificar_rol_real.py` | salida 0 |
 
 La matriz negativa del encargo, contra los servicios reales: otro negocio (403/404), subusuario sin permiso (403), sucursal
@@ -68,6 +69,7 @@ propios permisos (403 `AP-CU145-11`) y edición simultánea (una entra, la otra 
 | Mover dinero del negocio desde una sola sucursal | `AccesoDelSocio` quita los permisos de dinero; `AP-CU145-17` al darlos | `CU145PermisosDelUsuarioTest`, recorrido 12 |
 | Ver o tocar otro negocio | `RolesDelSocio.exigir` contra el vínculo en cada pedido; 404 | recorrido 10 |
 | Escalar permisos o invitar a alguien que puede más | `ApoyoDeUsuariosDelSocio`, `AP-CU145-11` | `CU145PermisosDelUsuarioTest`, recorrido 10 |
+| Que quien vende vea la cédula de una persona | `ExpedienteKyb.Documento.reservado`: solo NIT y matrícula quedan abiertos, un tipo nuevo nace cerrado | `losReservadosLosAbreCumplimiento`, `abrirReservado` |
 | Quien carga se aprueba a sí mismo | servicio y R-PUB-30 en la base | `CU143CargarExpedienteTest`, recorrido 6 |
 | Pasar el tope con dos altas a la vez | candado sobre la asignación, R-PUB-32 | `CU175PaquetesDeSocioTest` |
 | Revocado con sesión viva | el permiso se lee de la base en cada pedido y se cierra la sesión | recorrido 12 |
@@ -102,6 +104,9 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 - La app sigue mostrando «Escribir» en negocios cuyo paquete no incluye chat: nadie del negocio puede atenderlo.
 - Lector de pantalla con una persona; las pruebas automáticas de accesibilidad sí pasan.
 - Carga y rendimiento.
+
+- Quien aprueba el alta ya no puede leer el poder del representante. Que Cumplimiento lo revise antes de aprobar no lo exige nadie todavía (D16).
+- Abrir un documento reservado, contra los servicios reales: probado contra PostgreSQL y por HTTP simulado.
 
 ## Desvíos del plan
 - Por las pantallas reales apareció un defecto propio: guardar dos cosas seguidas mostraba «Otra persona cambió este
@@ -145,6 +150,7 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 | D12 | Persona vinculada sin rol | **De la orquestadora, lo confirma R4:** no entra; el rol lo elige una persona, nunca el sistema | Usuario |
 | D13 | Severidad de una persona expuesta que no lo declaró | ALTA, solo alerta: no bloquea ni recalifica a nadie | Cumplimiento |
 | D15 | Quién del equipo es dueño de un negocio | **De la orquestadora:** manda el documento; llamarse igual frena hasta que una persona lo resuelva, parecerse solo abre el caso | Usuario / Cumplimiento |
+| D16 | Quién revisa el poder del representante | Hoy alcanza con que esté presentado; lo abre solo Cumplimiento. Falta decidir si su visto bueno es obligatorio para aprobar | Usuario / Cumplimiento |
 | D14 | Coincidencia confirmada | **Provisorio, de la orquestadora:** frena al negocio y solo Cumplimiento lo libera, con motivo | Usuario / Cumplimiento |
 | D15 | ¿Puede liberar el mismo oficial que confirmó? | **Provisorio, de la orquestadora:** no; libera otra persona y ninguna de las dos aprueba. Sin segunda persona, sigue frenado | Cumplimiento |
 | D7 | ¿Atención confirma entregas? | No, como decidió E3; se puede dar a medida | Usuario |

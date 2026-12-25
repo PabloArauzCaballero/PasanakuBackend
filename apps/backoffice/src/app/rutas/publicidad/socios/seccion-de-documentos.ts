@@ -7,6 +7,7 @@ import { ListaDeOpciones } from '@aportaya/ui/lista-de-opciones/lista-de-opcione
 import { Progreso } from '@aportaya/ui/progreso/progreso'
 import { claveDeIdempotencia } from '../../../nucleo/idempotencia.interceptor'
 import { guardarArchivo } from '../../contabilidad/estados/guardar-archivo'
+import { AperturaDeDocumento } from './apertura-de-documento'
 import { TOPE_DE_ARCHIVO, accionesDeExpediente } from './dominio/expedientes'
 import { errorDe, errorGeneral, traducirRechazo, type Rechazo } from './dominio/rechazos'
 import type { DocumentoDeSocio, TipoDeDocumento } from './dominio/tipos'
@@ -26,7 +27,7 @@ const EXTENSION: Record<DocumentoDeSocio['tipoContenido'], string> = { 'applicat
 @Component({
   selector: 'ap-seccion-de-documentos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Boton, ChipEstado, ErrorDeEnvio, Fecha, ListaDeOpciones, Progreso],
+  imports: [AperturaDeDocumento, Boton, ChipEstado, ErrorDeEnvio, Fecha, ListaDeOpciones, Progreso],
   template: `
     <h2 class="titulo">{{ t.titulo }}</h2>
     @if (documentos().length === 0) {
@@ -39,12 +40,19 @@ const EXTENSION: Record<DocumentoDeSocio['tipoContenido'], string> = { 'applicat
             <span>{{ formato[d.tipoContenido] }} · {{ kb(d.tamanoBytes) }} KB</span>
             <ap-fecha [iso]="d.creadoEn" />
             <ap-chip-estado [tono]="d.estado === 'VIGENTE' ? 'ok' : 'apagado'">{{ d.estado === 'VIGENTE' ? t.vigente : t.reemplazado }}</ap-chip-estado>
-            <ap-boton variante="fantasma" tamano="sm" icono="descargar" [cargando]="bajando() === d.documentoId" [deshabilitado]="bajando() !== null" (pulsado)="descargar(d)">{{ t.descargar(tipos[d.tipo]) }}</ap-boton>
+            @if (!d.reservado) {
+              <ap-boton variante="fantasma" tamano="sm" icono="descargar" [cargando]="bajando() === d.documentoId" [deshabilitado]="bajando() !== null" (pulsado)="descargar(d)">{{ t.descargar(tipos[d.tipo]) }}</ap-boton>
+            } @else if (abreReservados()) {
+              <ap-boton variante="fantasma" tamano="sm" icono="candado" [deshabilitado]="bajando() !== null" (pulsado)="noSeBajo.set(false); pidiendo.set(d)">{{ t.abrir(tipos[d.tipo]) }}</ap-boton>
+            } @else { <span class="reservado">{{ t.reservado }}</span> }
           </li>
         }
       </ul>
     }
-    @if (noSeBajo()) { <p class="error" role="alert">{{ t.noSeBajo }}</p> }
+    @if (noSeBajo() && !pidiendo()) { <p class="error" role="alert">{{ t.noSeBajo }}</p> }
+    @if (abreReservados()) {
+      <ap-apertura-de-documento [documento]="pidiendo()" [abriendo]="bajando() !== null" [error]="noSeBajo() ? t.noSeBajo : ''" (cerrado)="pidiendo.set(null)" (conMotivo)="abrir($event)" />
+    }
     @if (editable()) {
       <div class="subida">
         <ap-lista-de-opciones [etiqueta]="t.tipo" [opciones]="opciones" [(valor)]="tipo" />
@@ -70,6 +78,7 @@ const EXTENSION: Record<DocumentoDeSocio['tipoContenido'], string> = { 'applicat
     .lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
     .lista li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s2) 0; border-bottom: var(--borde-fino) solid var(--border); }
     .reemplazado { color: var(--text-3); }
+    .reservado { color: var(--text-2); font: var(--t-cuerpo-chico); }
     .nombre { font-weight: 600; min-width: 12rem; }
     .subida { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); max-width: 36rem; }
     .archivo { display: grid; gap: var(--s1); }
@@ -86,6 +95,8 @@ export class SeccionDeDocumentos {
   readonly socioId = input.required<string>()
   readonly documentos = input.required<DocumentoDeSocio[]>()
   readonly editable = input(true)
+  /** Cumplimiento: puede abrir, con motivo, los que traen datos de una persona. El servidor lo vuelve a exigir. */
+  readonly abreReservados = input(false)
   /** Tras el 201: quien aloja vuelve a pedir el expediente (faltantes al día). */
   readonly subido = output<DocumentoDeSocio>()
 
@@ -109,13 +120,25 @@ export class SeccionDeDocumentos {
   protected readonly bajando = signal<string | null>(null)
   protected readonly noSeBajo = signal(false)
 
-  protected async descargar(d: DocumentoDeSocio): Promise<void> {
+  protected readonly pidiendo = signal<DocumentoDeSocio | null>(null)
+
+  protected descargar(d: DocumentoDeSocio): Promise<void> {
+    return this.bajar(d, () => this.acciones.descargarDocumento(this.socioId(), d.documentoId))
+  }
+
+  protected async abrir(motivo: string): Promise<void> {
+    const d = this.pidiendo()
+    if (!d || this.bajando()) return
+    await this.bajar(d, () => this.acciones.abrirReservado(this.socioId(), d.documentoId, motivo))
+    if (!this.noSeBajo()) this.pidiendo.set(null)
+  }
+
+  private async bajar(d: DocumentoDeSocio, traer: () => Promise<Blob>): Promise<void> {
     if (this.bajando()) return
     this.bajando.set(d.documentoId)
     this.noSeBajo.set(false)
     try {
-      const archivo = await this.acciones.descargarDocumento(this.socioId(), d.documentoId)
-      this.noSeBajo.set(!guardarArchivo(archivo, `${d.tipo.toLowerCase()}.${EXTENSION[d.tipoContenido]}`))
+      this.noSeBajo.set(!guardarArchivo(await traer(), `${d.tipo.toLowerCase()}.${EXTENSION[d.tipoContenido]}`))
     } catch {
       this.noSeBajo.set(true)
     } finally {

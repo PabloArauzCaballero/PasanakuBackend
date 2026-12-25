@@ -29,7 +29,8 @@ import org.springframework.stereotype.Service;
  * nunca por la extension: lo que no es PDF, JPEG ni PNG → 422 AP-CU143-03 y nada se guarda; > 10 MB → 413. El objeto se
  * sube al almacen ANTES de la transaccion (si el almacen no responde: 503 AP-CU143-08, nada en la base); la fila y el
  * reemplazo del VIGENTE anterior (R-PUB-13) van juntos en una transaccion. La misma clave devuelve el mismo documento.
- * La descarga es solo del operador y deja rastro de lectura en la misma transaccion (regla 90.2.7).
+ * La lectura deja rastro en la misma transaccion (regla 90.2.7): los del negocio los baja el operador; el poder y los sueltos
+ * pueden traer una cedula y los abre solo cumplimiento, con motivo.
  */
 @Service
 public class DocumentosDelExpediente {
@@ -134,12 +135,26 @@ public class DocumentosDelExpediente {
                 .orElseThrow(ErrorDeSocio::noEncontrado);
     }
 
+    /** Los del negocio (NIT, matricula). Uno que puede traer la cedula de una persona, 403: ver {@link #abrirReservado}. */
     public Contenido descargar(UUID socioId, UUID documentoId, String ip, ContextoSesion ctx) {
+        return leer(socioId, documentoId, null, ip, ctx);
+    }
+
+    /** Cumplimiento abre cualquiera, con el motivo escrito en el registro de accesos (regla 90.2.7). */
+    public Contenido abrirReservado(UUID socioId, UUID documentoId, String motivo, String ip, ContextoSesion ctx) {
+        return leer(socioId, documentoId, motivo.trim(), ip, ctx);
+    }
+
+    private Contenido leer(UUID socioId, UUID documentoId, String motivo, String ip, ContextoSesion ctx) {
         var guardado = tx.comoSistema(ctx, dsl -> {
             Ficha f = expedientes.ficha(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado);
             var g = documentos.deSocio(dsl, socioId, documentoId).orElseThrow(ErrorDeSocio::noEncontrado);
+            if (motivo == null && g.documento().reservado()) {
+                throw new ErrorDeSocio(
+                        403, "AP-CU143-18", "Ese documento puede traer datos de una persona: lo abre Cumplimiento.");
+            }
             UUID afectado = f.representanteLegalId() != null ? f.representanteLegalId() : g.subidoPor();
-            documentos.registrarLectura(dsl, ctx.usuarioId(), afectado, ip, documentoId, ahora());
+            documentos.registrarLectura(dsl, ctx.usuarioId(), afectado, ip, documentoId, motivo, ahora());
             return g;
         });
         try {

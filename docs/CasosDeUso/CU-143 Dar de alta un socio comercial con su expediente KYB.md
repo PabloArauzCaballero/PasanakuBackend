@@ -68,6 +68,7 @@ razón social o el NIT anula los cribados: cubrían a otra empresa.
 | 1b | La misma `Idempotency-Key` con otro cuerpo | 422 `AP-CU143-02` |
 | 2a | Archivo cuyo tipo real no es PDF, JPEG ni PNG (aunque diga `.pdf`) | 422 `AP-CU143-03`; nada se guarda |
 | 2b | Archivo de más de 10 MB | 413 |
+| 2c | El operador quiere bajar el poder o un documento suelto | 403 `AP-CU143-18`: ve que está presentado y su estado. Lo abre el oficial de Cumplimiento, con motivo y rastro (`abrirDocumentoReservadoDeSocio`). El NIT y la matrícula sí los baja |
 | 3a | El usuario no tiene el KYC aprobado | 409 `AP-CU143-04` |
 | 3b | identidad, cumplimiento o nucleo-financiero no responden en su timeout | 503 `AP-CU143-08`; nada cambia (falla cerrado) |
 | 4a | La declaración no respeta el orden, el umbral o suma más de 100 | 422 `AP-CU143-14` |
@@ -136,6 +137,7 @@ export const ErroresCU143 = {
   INTERVINO_EN_EL_EXPEDIENTE: 'AP-CU143-15',
   NADA_QUE_LIBERAR: 'AP-CU143-16',
   POSIBLE_VINCULO_YA_RESUELTO: 'AP-CU143-17',
+  DOCUMENTO_RESERVADO: 'AP-CU143-18',
 } as const
 ```
 
@@ -157,6 +159,7 @@ export const ErroresCU143 = {
 | `BENEFICIARIOS_INVALIDOS` | La declaración no cumple la cascada del D.S. 4904, art. 17 |
 | `INTERVINO_EN_EL_EXPEDIENTE` | Quien abrió, cargó o envió el expediente, o es parte del negocio, intenta resolver o liberar su coincidencia |
 | `NADA_QUE_LIBERAR` | La coincidencia no está confirmada o ya la liberó otra persona |
+| `DOCUMENTO_RESERVADO` | El poder o un documento suelto puede traer la cédula de una persona: lo abre Cumplimiento, con motivo |
 | `POSIBLE_VINCULO_YA_RESUELTO` | Otra persona ya dijo si quien es del equipo es la dueña declarada |
 
 ## Descomposición atómica

@@ -22,7 +22,8 @@
             "tamanoBytes": 1,
             "huellaSha256": "7777777777777777777777777777777777777777777777777777777777777777",
             "estado": "VIGENTE",
-            "creadoEn": "2026-01-15T10:30:00Z"
+            "creadoEn": "2026-01-15T10:30:00Z",
+            "reservado": true
           }
         ],
         "representanteLegal": {
@@ -43,6 +44,42 @@
         ],
         "motivoDecision": "motivoDecision",
         "abiertoPorMi": true,
+        "cargadoPorMi": true,
+        "version": 0,
+        "rubro": "rubro",
+        "emailContacto": "emailContacto",
+        "telefonoContacto": "telefonoContacto",
+        "beneficiarios": [
+          {
+            "beneficiarioId": "a1061eab-ca18-470b-8b1e-89a06b1eb5b6",
+            "nombre": "nombre",
+            "documentoEnmascarado": "documentoEnmascarado",
+            "criterio": "PARTICIPACION",
+            "porcentaje": "porcentaje",
+            "expuestoPoliticamente": true,
+            "resultadoCribado": "SIN_COINCIDENCIA"
+          }
+        ],
+        "umbralDeParticipacion": "umbralDeParticipacion",
+        "paquete": {
+          "paqueteId": "b86b4ca8-cb64-43ec-830f-8f4483d01094",
+          "nombre": "nombre"
+        },
+        "usuariosActivos": 0,
+        "listasSimuladas": true,
+        "coincidencias": [
+          {
+            "cribadoId": "136d9154-2256-4e3a-813b-1f6e35c41f8e",
+            "sobre": "NEGOCIO",
+            "nombre": "nombre",
+            "estado": "SIN_RESOLVER",
+            "vigente": true,
+            "hechaEn": "2026-01-15T10:30:00Z",
+            "resueltaEn": "2026-01-15T10:30:00Z",
+            "liberadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "pasoActual": "DATOS",
         "resueltoEn": "2026-01-15T10:30:00Z",
         "creadoEn": "2026-01-15T10:30:00Z"
       }
@@ -74,6 +111,21 @@
         "faltantes": [],
         "motivoDecision": "motivoDecision",
         "abiertoPorMi": false,
+        "cargadoPorMi": false,
+        "version": 0,
+        "rubro": "rubro",
+        "emailContacto": "emailContacto",
+        "telefonoContacto": "telefonoContacto",
+        "beneficiarios": [],
+        "umbralDeParticipacion": "umbralDeParticipacion",
+        "paquete": {
+          "paqueteId": "b86b4ca8-cb64-43ec-830f-8f4483d01094",
+          "nombre": "nombre"
+        },
+        "usuariosActivos": 0,
+        "listasSimuladas": false,
+        "coincidencias": [],
+        "pasoActual": "DATOS",
         "resueltoEn": "2026-01-15T10:30:00Z",
         "creadoEn": "2026-01-15T10:30:00Z"
       }
@@ -96,7 +148,8 @@
             "tamanoBytes": 1,
             "huellaSha256": "7777777777777777777777777777777777777777777777777777777777777777",
             "estado": "VIGENTE",
-            "creadoEn": "2026-01-15T10:30:00Z"
+            "creadoEn": "2026-01-15T10:30:00Z",
+            "reservado": true
           }
         ],
         "representanteLegal": {
@@ -117,6 +170,42 @@
         ],
         "motivoDecision": "motivoDecision",
         "abiertoPorMi": true,
+        "cargadoPorMi": true,
+        "version": 0,
+        "rubro": "rubro",
+        "emailContacto": "emailContacto",
+        "telefonoContacto": "telefonoContacto",
+        "beneficiarios": [
+          {
+            "beneficiarioId": "a1061eab-ca18-470b-8b1e-89a06b1eb5b6",
+            "nombre": "nombre",
+            "documentoEnmascarado": "documentoEnmascarado",
+            "criterio": "PARTICIPACION",
+            "porcentaje": "porcentaje",
+            "expuestoPoliticamente": true,
+            "resultadoCribado": "SIN_COINCIDENCIA"
+          }
+        ],
+        "umbralDeParticipacion": "umbralDeParticipacion",
+        "paquete": {
+          "paqueteId": "b86b4ca8-cb64-43ec-830f-8f4483d01094",
+          "nombre": "nombre"
+        },
+        "usuariosActivos": 0,
+        "listasSimuladas": true,
+        "coincidencias": [
+          {
+            "cribadoId": "136d9154-2256-4e3a-813b-1f6e35c41f8e",
+            "sobre": "NEGOCIO",
+            "nombre": "nombre",
+            "estado": "SIN_RESOLVER",
+            "vigente": true,
+            "hechaEn": "2026-01-15T10:30:00Z",
+            "resueltaEn": "2026-01-15T10:30:00Z",
+            "liberadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "pasoActual": "DATOS",
         "resueltoEn": "2026-01-15T10:30:00Z",
         "creadoEn": "2026-01-15T10:30:00Z"
       }
@@ -139,7 +228,8 @@
             "tamanoBytes": 1,
             "huellaSha256": "7777777777777777777777777777777777777777777777777777777777777777",
             "estado": "VIGENTE",
-            "creadoEn": "2026-01-15T10:30:00Z"
+            "creadoEn": "2026-01-15T10:30:00Z",
+            "reservado": true
           }
         ],
         "representanteLegal": {
@@ -160,6 +250,42 @@
         ],
         "motivoDecision": "motivoDecision",
         "abiertoPorMi": true,
+        "cargadoPorMi": true,
+        "version": 0,
+        "rubro": "rubro",
+        "emailContacto": "emailContacto",
+        "telefonoContacto": "telefonoContacto",
+        "beneficiarios": [
+          {
+            "beneficiarioId": "a1061eab-ca18-470b-8b1e-89a06b1eb5b6",
+            "nombre": "nombre",
+            "documentoEnmascarado": "documentoEnmascarado",
+            "criterio": "PARTICIPACION",
+            "porcentaje": "porcentaje",
+            "expuestoPoliticamente": true,
+            "resultadoCribado": "SIN_COINCIDENCIA"
+          }
+        ],
+        "umbralDeParticipacion": "umbralDeParticipacion",
+        "paquete": {
+          "paqueteId": "b86b4ca8-cb64-43ec-830f-8f4483d01094",
+          "nombre": "nombre"
+        },
+        "usuariosActivos": 0,
+        "listasSimuladas": true,
+        "coincidencias": [
+          {
+            "cribadoId": "136d9154-2256-4e3a-813b-1f6e35c41f8e",
+            "sobre": "NEGOCIO",
+            "nombre": "nombre",
+            "estado": "SIN_RESOLVER",
+            "vigente": true,
+            "hechaEn": "2026-01-15T10:30:00Z",
+            "resueltaEn": "2026-01-15T10:30:00Z",
+            "liberadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "pasoActual": "DATOS",
         "resueltoEn": "2026-01-15T10:30:00Z",
         "creadoEn": "2026-01-15T10:30:00Z"
       }

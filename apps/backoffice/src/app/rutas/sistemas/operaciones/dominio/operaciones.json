@@ -75128,6 +75128,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo creadoEn de la operación"
+        },
+        {
+          "nombre": "reservado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Puede traer datos de una persona: se ve que esta y su estado; lo abre solo cumplimiento, con motivo"
         }
       ]
     },
@@ -75139,7 +75146,8 @@
       "tamanoBytes": 1,
       "huellaSha256": "Ejemplo de texto",
       "estado": "VIGENTE",
-      "creadoEn": "2026-10-20T14:30:00Z"
+      "creadoEn": "2026-10-20T14:30:00Z",
+      "reservado": true
     },
     "decisiones": [
       {
@@ -75196,8 +75204,8 @@
     "operationId": "descargarDocumentoDeSocio",
     "modulo": "publicidad",
     "cu": null,
-    "proposito": "El contenido de un documento del expediente, solo para el operador (lectura auditada)",
-    "explicacionNegocio": "Deja rastro de lectura (regla 90.2.7). Devuelve el archivo con su tipo real.",
+    "proposito": "El contenido de un documento del negocio, para el operador (lectura auditada)",
+    "explicacionNegocio": "Solo NIT y MATRICULA_SEPREC. El poder y los sueltos pueden traer la cedula de una persona (`reservado`): 403 AP-CU143-18, tambien para el oficial, que los abre con motivo por `abrirDocumentoReservadoDeSocio`. Deja rastro de lectura (regla 90.2.7). Devuelve el archivo con su tipo real.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `descargarDocumentoDeSocio`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "ALTO",
@@ -75258,7 +75266,102 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin PUBLICIDAD_ANUNCIANTES",
+        "condicion": "Sin PUBLICIDAD_ANUNCIANTES ni OFICIAL_CUMPLIMIENTO · AP-CU143-18 DOCUMENTO_RESERVADO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe o no es de ese socio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-abrirDocumentoReservadoDeSocio",
+    "servicio": "publicidad",
+    "metodo": "POST",
+    "ruta": "/socios/expedientes/{socioId}/documentos/{documentoId}/apertura",
+    "operationId": "abrirDocumentoReservadoDeSocio",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Cumplimiento abre un documento del expediente, con motivo",
+    "explicacionNegocio": "Solo `OFICIAL_CUMPLIMIENTO`. El motivo va en el cuerpo y queda en el registro de accesos con quien, cuando y que documento. No cambia nada del expediente.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `abrirDocumentoReservadoDeSocio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `socio_comercial` al invocar `abrirDocumentoReservadoDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaAperturaDeDocumento",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 200",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": "Ejemplo de texto",
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El archivo",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "AP-VAL-01 · falta el motivo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin OFICIAL_CUMPLIMIENTO",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

@@ -23,7 +23,7 @@ const T = textosCoincidencias.detalle
       <ap-seccion-clave-valor [titulo]="coincidencia().nombre" [items]="quien()" />
     </section>
     <section class="tarjeta">
-      <ap-seccion-de-documentos [socioId]="expediente().socioId" [documentos]="expediente().documentos" [editable]="false" />
+      <ap-seccion-de-documentos [socioId]="expediente().socioId" [documentos]="expediente().documentos" [editable]="false" [abreReservados]="true" />
     </section>
   `,
   host: { style: 'display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4)' },
