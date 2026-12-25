@@ -5,6 +5,7 @@ import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
 import bo.aportaya.plataforma.web.clientes.ClienteDeServicio;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.Map;
@@ -96,5 +97,6 @@ public class NombreDelTitularPorHttp implements NombreDelTitular {
         return Optional.empty();
     }
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     private record Cuerpo(UUID usuarioId, String nombreCompleto) {}
 }

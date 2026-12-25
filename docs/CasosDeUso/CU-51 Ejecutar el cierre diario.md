@@ -37,6 +37,16 @@ normas: [Contabilidad, ASFI conciliación]
 6. Se cierra el día: se generan los [[saldo_diario_billetera]] y se emite
    `evento_dominio` `DIA_CERRADO`.
 
+**Qué saldo se guarda.** El de cada cuenta a la medianoche de La Paz en que terminó ese día: la suma de
+sus [[movimiento_billetera]] registrados hasta ahí, y lo que en ese momento seguía retenido. No es el
+saldo de cuando se hace el cierre. Entran todas las cuentas que existían ese día, también una que hoy está
+bloqueada. Un movimiento que se registra después, aunque hable de una fecha anterior, es del día en que se
+registró y no cambia un día cerrado.
+
+**En qué orden.** De a un día y sin saltear: los saldos se encadenan por hash. El primer cierre de todos
+lo elige Contabilidad; después, siempre el que sigue al último. Un día se puede cerrar desde las 00:05
+del siguiente.
+
 ## Flujos alternativos
 
 | # | Situación | Resultado |
@@ -44,6 +54,8 @@ normas: [Contabilidad, ASFI conciliación]
 | 2a | Hay excepciones abiertas | `cuadrado=false`; el día queda abierto y visible en tablero hasta resolverlas |
 | 5a | Descuadre de custodia | `cuadrado=false` aunque la conciliación de pagos esté perfecta |
 | — | Reapertura de un día cerrado | Requiere autorización; se registra `reabierto_en` y el motivo |
+| 6a | Se pide un día salteado o anterior al último cerrado | Se rechaza y dice qué día sigue |
+| 6b | Dos personas cierran el mismo día a la vez | Queda un cierre y las dos lo reciben |
 | 4a | Asiento sin confirmar | El cierre no procede: primero se resuelve el asiento |
 
 ## Postcondiciones
@@ -77,6 +89,7 @@ export const ErroresCU51 = {
   DIA_NO_TERMINADO: 'AP-CU51-06',
   MONEDAS_MEZCLADAS: 'AP-CU51-07',
   RECAUDO_NO_DISPONIBLE: 'AP-CU51-08',
+  DIA_FUERA_DE_ORDEN: 'AP-CU51-09',
 } as const
 ```
 
@@ -87,9 +100,10 @@ export const ErroresCU51 = {
 | `ASIENTOS_SIN_CONFIRMAR` | Quedan asientos en borrador |
 | `DIA_YA_CERRADO` | Requiere reapertura autorizada |
 | `FILTRO_DE_LISTADO_INVALIDO` | El listado de cierres recibió `antesDe` sin `antesDeId`, o al revés |
-| `DIA_NO_TERMINADO` | Se pide cerrar hoy o un día futuro (día de `America/La_Paz`) |
+| `DIA_NO_TERMINADO` | Se pide cerrar un día antes de las 00:05 del siguiente (hora de `America/La_Paz`) |
 | `MONEDAS_MEZCLADAS` | El recaudo del día trae más de una moneda y `cierre_diario` no modela moneda |
 | `RECAUDO_NO_DISPONIBLE` | `aportes` no informó el recaudo (caído, fuera de tiempo o fuera de contrato) |
+| `DIA_FUERA_DE_ORDEN` | No es el día que sigue al último cerrado; `detalle.siguiente` dice cuál es |
 
 **Listado de cierres (backoffice carril A · H8).** `GET /contabilidad/cierres-diarios`
 (`listarCierresDiarios`, `AUDITORIA_LEER`) vive en `openapi/nucleo-financiero.yaml`, porque
@@ -164,6 +178,19 @@ Entonces el cierre queda cuadrado con los totales de aportes, no con cifras del 
 Dado un día sin conciliación de custodia
 Cuando Contabilidad lo cierra
 Entonces el cierre queda NO cuadrado: lo que no se verificó no cuadra
+
+# Qué saldo guarda cada día
+Dada una cuenta con movimientos a las 23:59:59 y a las 00:00:00 de La Paz
+Cuando se cierran los dos días
+Entonces cada uno va a su día y el final de uno es el inicial del siguiente
+
+Dada plata retenida ese día y liberada después
+Cuando se cierra
+Entonces el día la muestra retenida
+
+Dado un día cerrado después de que se movió más plata
+Cuando la persona baja su extracto de ese día
+Entonces sale, y no dice que los saldos no coinciden
 
 # Listado de cierres (backoffice carril A)
 Dados dos días cerrados

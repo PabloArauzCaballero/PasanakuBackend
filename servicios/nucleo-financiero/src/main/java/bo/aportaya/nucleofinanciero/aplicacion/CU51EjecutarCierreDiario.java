@@ -3,7 +3,6 @@ package bo.aportaya.nucleofinanciero.aplicacion;
 import bo.aportaya.nucleofinanciero.dominio.SelloDelDia;
 import bo.aportaya.nucleofinanciero.infraestructura.CierreDiarioRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.ConciliacionRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -46,7 +45,6 @@ public class CU51EjecutarCierreDiario {
     private final Datos datos;
     private final CierreDiarioRepositorio cierres;
     private final ConciliacionRepositorio conciliaciones;
-    private final CuentaBilleteraRepositorio cuentas;
     private final Outbox outbox;
     private final Reloj reloj;
     private final bo.aportaya.nucleofinanciero.infraestructura.TesoreriaRepositorio tesoreria =
@@ -56,13 +54,11 @@ public class CU51EjecutarCierreDiario {
             Datos datos,
             CierreDiarioRepositorio cierres,
             ConciliacionRepositorio conciliaciones,
-            CuentaBilleteraRepositorio cuentas,
             Outbox outbox,
             Reloj reloj) {
         this.datos = datos;
         this.cierres = cierres;
         this.conciliaciones = conciliaciones;
-        this.cuentas = cuentas;
         this.outbox = outbox;
         this.reloj = reloj;
     }
@@ -72,6 +68,8 @@ public class CU51EjecutarCierreDiario {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
+            cierres.esperarTurno(dsl);
+
             // AP-CU51-04: el dia ya cerrado devuelve lo que hay. No es un error —el
             // planificador reintenta— y reescribir los saldos borraria la foto del
             // dia, que es justamente lo que el cierre existe para conservar.
@@ -80,6 +78,8 @@ public class CU51EjecutarCierreDiario {
                 return new SalidaCierre(
                         existente.get().id(), entrada.fecha(), existente.get().cuadrado(), 0, true, null);
             }
+
+            cierres.ultimoCerrado(dsl).ifPresent(ultimo -> exigirQueSeaElSiguiente(entrada.fecha(), ultimo));
 
             // AP-CU51-03.
             int asientosPendientes = cierres.asientosSinConfirmar(dsl, entrada.fecha());
@@ -105,27 +105,28 @@ public class CU51EjecutarCierreDiario {
                     ctx.usuarioId(),
                     ahora);
 
-            // Un saldo diario por cada cuenta activa: es la foto contra la que despues
-            // se emite cada extracto y se concilia la custodia.
-            for (UUID cuentaId : cierres.cuentasActivas(dsl)) {
-                var cuenta = cuentas.ver(dsl, cuentaId).orElseThrow();
+            // Lo que tenia cada cuenta a la medianoche de La Paz en que termino el dia: es contra lo que se compara el
+            // extracto. Un asiento con fecha de ese dia que se registra despues no lo cambia: es del dia en que se
+            // registro.
+            var fin = comienzoDe(entrada.fecha().plusDays(1));
+            for (var saldo : cierres.saldosDelDia(dsl, comienzoDe(entrada.fecha()), fin)) {
                 // F1.L1.M13: el sello cubre saldos, moneda y el sello del dia anterior (cadena).
                 String anterior = conciliaciones
-                        .selloAnterior(dsl, cuentaId, entrada.fecha())
+                        .selloAnterior(dsl, saldo.cuentaId(), entrada.fecha())
                         .orElse(null);
                 conciliaciones.cerrarSaldoDelDia(
                         dsl,
-                        cuentaId,
+                        saldo.cuentaId(),
                         entrada.fecha(),
-                        cuenta.disponible(),
-                        cuenta.retenido(),
-                        0,
+                        saldo.disponible(),
+                        saldo.retenido(),
+                        saldo.movimientos(),
                         SelloDelDia.sellar(
-                                cuentaId,
+                                saldo.cuentaId(),
                                 entrada.fecha(),
-                                cuenta.disponible().moneda().name(),
-                                cuenta.disponible().monto(),
-                                cuenta.retenido().monto(),
+                                saldo.disponible().moneda().name(),
+                                saldo.disponible().monto(),
+                                saldo.retenido().monto(),
                                 anterior),
                         anterior,
                         ahora);
@@ -156,6 +157,24 @@ public class CU51EjecutarCierreDiario {
                             : "Quedan " + entrada.excepcionesAbiertas()
                                     + " excepcion(es) de conciliacion abiertas o la custodia no cuadra.");
         });
+    }
+
+    /**
+     * AP-CU51-09. Los sellos de cada cuenta se encadenan dia a dia: cerrar uno anterior al ultimo cortaria la cadena, y saltear
+     * uno lo dejaria sin cerrar para siempre. El primer cierre de todos lo elige quien lo pide.
+     */
+    private static void exigirQueSeaElSiguiente(LocalDate fecha, LocalDate ultimo) {
+        LocalDate siguiente = ultimo.plusDays(1);
+        if (!fecha.equals(siguiente)) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(51, 9),
+                    "Los dias se cierran en orden: el ultimo cerrado es " + ultimo + " y sigue " + siguiente + ".",
+                    Map.of("siguiente", siguiente.toString()));
+        }
+    }
+
+    private static OffsetDateTime comienzoDe(LocalDate dia) {
+        return dia.atStartOfDay(Reloj.ZONA).toOffsetDateTime();
     }
 
     /**

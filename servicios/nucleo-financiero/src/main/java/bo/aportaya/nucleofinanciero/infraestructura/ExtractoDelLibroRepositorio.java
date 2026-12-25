@@ -5,6 +5,7 @@ import bo.aportaya.nucleofinanciero.dominio.SaldoAlCerrar;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.Reloj;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -95,8 +96,9 @@ public class ExtractoDelLibroRepositorio {
     /**
      * Lo que dice el cierre sellado de ese dia, si contradice al libro. Sin cierre no hay contra que comparar.
      *
-     * <p>El cierre guarda el saldo del momento en que corrio, que puede ser antes de medianoche o el dia siguiente: se
-     * compara contra el libro de ese momento ({@link SaldoAlCerrar}), no contra el del fin del dia.
+     * <p>El cierre guarda el saldo del fin de ese dia. Los de antes del 2026-12-25 guardaban el del momento en que corrian
+     * (condicion 238) y no se pueden corregir, porque estan sellados: se aceptan si el libro de ese momento los explica
+     * ({@link SaldoAlCerrar}).
      */
     public Optional<Dinero> cierreQueContradice(DSLContext dsl, UUID cuentaId, LocalDate fecha, Moneda moneda) {
         return Datos.comoSistema(dsl, () -> dsl.fetchOptional(
@@ -107,6 +109,16 @@ public class ExtractoDelLibroRepositorio {
                                 """,
                                 cuentaId,
                                 fecha)
+                        .filter(c -> c.get(0, BigDecimal.class)
+                                        .compareTo(saldoAntesDe(
+                                                        dsl,
+                                                        cuentaId,
+                                                        fecha.plusDays(1)
+                                                                .atStartOfDay(Reloj.ZONA)
+                                                                .toOffsetDateTime(),
+                                                        moneda)
+                                                .monto())
+                                != 0)
                         .filter(c -> !SaldoAlCerrar.explica(
                                 c.get(0, BigDecimal.class),
                                 saldoAntesDe(

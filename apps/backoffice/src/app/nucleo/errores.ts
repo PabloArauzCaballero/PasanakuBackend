@@ -5,8 +5,7 @@
 export type ErrorTraducido = { mensaje: string; trazaId?: string; codigo?: string; estado?: number; sinConexion?: boolean; tiempoAgotado?: boolean }
 
 const CATALOGO: Readonly<Record<string, string>> = {
-  // CU-01 flujo 4b · los controles del servidor al decidir un expediente
-  // (identidad.yaml, POST /identidad/verificaciones/{id}/decision).
+  // CU-01 flujo 4b · los controles del servidor al decidir un expediente (identidad.yaml).
   'AP-CU01-08': 'Ese expediente ya fue resuelto por otra persona. Actualizá la cola.',
   'AP-CU01-09': 'Faltan fotos. No se aprueba un expediente que no se puede mirar entero.',
   'AP-CU01-10': 'El documento no tiene fecha de vencimiento: no se puede comprobar que esté vigente.',
@@ -22,8 +21,7 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU04-14': 'Te enviamos un código a tu correo para activar tu autenticador.',
   'AP-CU04-15': 'No pudimos enviarte el correo. Esperá un momento y volvé a intentar.',
   'AP-CU04-16': 'Hay mucha gente entrando a la vez. Esperá unos segundos y probá de nuevo.',
-  // CU-68 · admisión y sustitución de administrador. Algunos números los reutilizan operaciones distintas del
-  // servidor (06, 08, 09 y 10): el texto cubre ambos sentidos y dice qué hacer en cada uno.
+  // CU-68 · el servidor reutiliza 06, 08, 09 y 10 en operaciones distintas: el texto cubre los dos sentidos.
   'AP-CU34-01': 'Todavía no se cumple el preaviso de este tarifario. Podrás ponerlo en vigencia cuando venza.',
   'AP-CU34-02': 'Este tarifario ya no se puede poner en vigencia: no existe, ya está vigente o fue sustituido. Actualizá la lista.',
   'AP-CU34-03': 'Este tarifario no tiene expediente de cambio aprobado: no se puede poner en vigencia.',
@@ -90,9 +88,10 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU50-06': 'No encontramos esa cuenta de custodia. Revisá el identificador.',
   'AP-CU51-03': 'Quedan asientos sin confirmar con esa fecha. Confirmalos antes de cerrar el día.',
   'AP-CU51-05': 'No pudimos seguir el historial de cierres. Volvé a la primera página.',
-  'AP-CU51-06': 'Ese día todavía no terminó en La Paz. Solo se cierran días pasados.',
+  'AP-CU51-06': 'Ese día todavía no se puede cerrar. Se cierra desde las 00:05 del día siguiente.',
   'AP-CU51-07': 'El recaudo de ese día trae más de una moneda y el cierre no la registra. Escalalo a Contabilidad.',
   'AP-CU51-08': 'Aportes no informó el recaudo de ese día: no se cierra a ciegas. Probá de nuevo en un momento.',
+  'AP-CU51-09': 'Los días se cierran en orden, sin saltear ninguno. Cerrá el que sigue al último cerrado.',
   'AP-CU14-04': 'No pudimos seguir el listado de reversos con ese filtro. Volvé a la primera página.',
   'AP-CU28-07': 'Ese filtro de desembolsos no es válido. Quitá los filtros y volvé a la primera página.',
   'AP-CU100-04': 'Hoy no cae dentro de ningún período contable: no hay un ejercicio abierto para este año.',

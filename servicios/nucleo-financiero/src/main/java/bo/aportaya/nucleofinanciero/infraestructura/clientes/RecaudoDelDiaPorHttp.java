@@ -3,6 +3,7 @@ package bo.aportaya.nucleofinanciero.infraestructura.clientes;
 import bo.aportaya.nucleofinanciero.dominio.puertos.RecaudoDelDia;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.web.clientes.ClienteDeServicio;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -17,6 +18,8 @@ import org.springframework.web.client.RestClient;
  * <p>Tiempo maximo de {@link ClienteDeServicio}, sin reintento y sin respuesta parcial: red caida, 4xx, 5xx,
  * JSON roto, otra fecha, una moneda desconocida o un importe negativo son vacio, y el dia NO se cierra
  * (FALLBACK declarado: denegar; no se usa ningun total conocido de antes).
+ *
+ * <p>Un campo de mas no es una respuesta ilegible: {@code aportes} manda {@code zonaHoraria}, que aca no se usa.
  */
 @Component
 public class RecaudoDelDiaPorHttp implements RecaudoDelDia {
@@ -39,6 +42,7 @@ public class RecaudoDelDiaPorHttp implements RecaudoDelDia {
         }
     }
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     private record TotalesDeUnaMoneda(
             String moneda,
             String totalRecaudado,
@@ -56,6 +60,7 @@ public class RecaudoDelDiaPorHttp implements RecaudoDelDia {
         }
     }
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     private record Respuesta(LocalDate fecha, List<TotalesDeUnaMoneda> porMoneda, Integer excepcionesAbiertas) {
 
         Resumen aResumen() {

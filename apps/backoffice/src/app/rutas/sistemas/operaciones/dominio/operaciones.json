@@ -69883,7 +69883,7 @@
     "modulo": "nucleo-financiero",
     "cu": "CU-50",
     "proposito": "Cerrar un dia operativo con el recaudo que informa aportes",
-    "explicacionNegocio": "Contabilidad pide la fecha; las cifras NO las manda el cliente: el recaudo, lo conciliado y las excepciones los informa aportes (GET /aportes/recaudo-diario, con el token de quien cierra, fuera de la transaccion) y si la custodia cuadro sale de las conciliaciones del dia (CU-50; sin conciliacion no cuadra). Idempotente por fecha: el dia ya cerrado devuelve el cierre que hay (200). Exige el rol CONTABILIDAD.",
+    "explicacionNegocio": "Contabilidad pide la fecha; las cifras NO las manda el cliente: el recaudo, lo conciliado y las excepciones los informa aportes (GET /aportes/recaudo-diario, con el token de quien cierra, fuera de la transaccion) y si la custodia cuadro sale de las conciliaciones del dia (CU-50; sin conciliacion no cuadra). Idempotente por fecha: el dia ya cerrado devuelve el cierre que hay (200). El saldo que se guarda es el de cada cuenta al terminar ese dia, no el de ahora. Los dias se cierran en orden y sin saltear. Exige el rol CONTABILIDAD.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `ejecutarCierreDiario`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",

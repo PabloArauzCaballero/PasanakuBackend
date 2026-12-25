@@ -174,5 +174,6 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
     @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
     private record Estado(Integer obligacionesAbiertas, String deudaVigente, String porAportar, String moneda) {}
 
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
     private record Actividad(int gruposActivos) {}
 }

@@ -196,7 +196,6 @@ abstract class BaseDeBilletera {
                 new Datos(dsl),
                 new CierreDiarioRepositorio(),
                 conciliaciones,
-                new CuentaBilleteraRepositorio(),
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema());
     }

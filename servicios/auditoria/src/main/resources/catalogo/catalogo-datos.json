@@ -79131,6 +79131,24 @@
      ]
     },
     {
+     "casoDeUso": "CU-51",
+     "titulo": "Ejecutar el cierre diario",
+     "endpoints": [
+      {
+       "servicio": "aportes",
+       "metodo": "GET",
+       "ruta": "/aportes/recaudo-diario",
+       "operationId": "consultarRecaudoDiario"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/cierres-diarios",
+       "operationId": "listarCierresDiarios"
+      }
+     ]
+    },
+    {
      "casoDeUso": "CU-53",
      "titulo": "Elevar un reclamo a segunda instancia",
      "endpoints": []
