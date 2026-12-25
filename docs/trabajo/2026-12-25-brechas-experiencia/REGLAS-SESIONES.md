@@ -377,6 +377,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 229 | TEST | Entra el control de los mensajes entre servicios ya aprobado en #1032 | F1, R4 |
 | 230 | A definir por E16 (TEST o PRODUCCIÓN) | Garantía comprueba por sí misma el vencimiento y la gracia antes de abrir un caso de mora | E16, R1, R4 |
 | 231 | DESCARTADA | Entrega del turno: autorizar y emitir a mano están retirados (410). Si se vuelven a encender, cumplen antes la separación de personas | E5, R5 |
+| 232 | PRODUCCIÓN | Una recarga sin respuesta del banco nunca se abandona sin caso, alarma y aviso | E6, R7 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
