@@ -2600,12 +2600,12 @@ CREATE OR REPLACE FUNCTION fn_seg_validar_anonimizacion() RETURNS trigger AS $$
 DECLARE v_retencion DATE;
 BEGIN
   SELECT retencion_hasta INTO v_retencion
-    FROM expediente_cliente WHERE usuario_id = NEW.usuario_id;
+    FROM cumplimiento.expediente_cliente WHERE usuario_id = NEW.usuario_id;
   IF NEW.estrategia = 'BORRADO_FISICO' AND v_retencion > current_date THEN
     RAISE EXCEPTION 'R-SEG-06: retención legal vigente hasta %; use seudonimización', v_retencion;
   END IF;
   RETURN NEW;
-END $$ LANGUAGE plpgsql SECURITY DEFINER;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
 
 DROP TRIGGER IF EXISTS tg_anonimizacion_retencion ON proceso_anonimizacion;
 CREATE TRIGGER tg_anonimizacion_retencion
