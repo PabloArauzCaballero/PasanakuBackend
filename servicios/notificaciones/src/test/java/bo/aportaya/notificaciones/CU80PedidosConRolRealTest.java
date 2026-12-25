@@ -7,6 +7,7 @@ import bo.aportaya.notificaciones.aplicacion.SolicitarAviso;
 import bo.aportaya.notificaciones.infraestructura.SupresionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -45,14 +46,7 @@ class CU80PedidosConRolRealTest extends BaseDeNotificaciones {
             "Dado alguien que pidio no recibir una categoria · Cuando quien administra un grupo consulta · Entonces se le dice que si"
                     + " para esa y que no para otra")
     void laBajaSeVeSinSerElTitular() {
-        String correo = "pedido-" + UUID.randomUUID() + "@ejemplo.invalid";
-        dslFixtura.execute(
-                """
-                INSERT INTO notificaciones.lista_supresion
-                    (id, identificador, canal, motivo, categoria, activa, agregado_en, permanente)
-                VALUES (gen_random_uuid(), ?, 'CORREO', 'QUEJA_SPAM', 'COMERCIAL', true, now(), false)
-                """,
-                correo);
+        String correo = darDeBaja("COMERCIAL");
         var consulta = new ConsultarSupresion(new Datos(dsl), new SupresionRepositorio());
         var organizador = contextoDe(fixtura.usuario());
 
@@ -61,5 +55,35 @@ class CU80PedidosConRolRealTest extends BaseDeNotificaciones {
 
         assertThat(comercial).isTrue();
         assertThat(transaccional).isFalse();
+    }
+
+    @Test
+    @DisplayName(
+            "Dado alguien que pidio no recibir nada · Cuando quien administra un grupo consulta por cualquier categoria · Entonces"
+                    + " se le dice que si")
+    void laBajaDeTodasValeParaCualquierCategoria() {
+        String correo = darDeBaja("TODAS");
+        var consulta = new ConsultarSupresion(new Datos(dsl), new SupresionRepositorio());
+        var organizador = contextoDe(fixtura.usuario());
+
+        for (String categoria : List.of("COMERCIAL", "TRANSACCIONAL", "COBRANZA")) {
+            Boolean suprimido = transaccion.execute(e -> consulta.estaSuprimido(correo, categoria, organizador));
+            assertThat(suprimido).as(categoria).isTrue();
+        }
+        Boolean otra = transaccion.execute(e -> consulta.estaSuprimido("otra-" + correo, "COMERCIAL", organizador));
+        assertThat(otra).isFalse();
+    }
+
+    private static String darDeBaja(String categoria) {
+        String correo = "pedido-" + UUID.randomUUID() + "@ejemplo.invalid";
+        dslFixtura.execute(
+                """
+                INSERT INTO notificaciones.lista_supresion
+                    (id, identificador, canal, motivo, categoria, activa, agregado_en, permanente)
+                VALUES (gen_random_uuid(), ?, 'CORREO', 'QUEJA_SPAM', ?, true, now(), false)
+                """,
+                correo,
+                categoria);
+        return correo;
     }
 }

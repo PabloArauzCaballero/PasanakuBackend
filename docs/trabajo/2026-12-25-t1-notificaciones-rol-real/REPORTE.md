@@ -1,4 +1,4 @@
-> **AVANCE: 4 / 4 — 100 %.**
+> **AVANCE: 5 / 5 — 100 %.**
 
 # Reporte — Todas las pruebas de notificaciones con el rol real del servicio (T1)
 
@@ -9,9 +9,10 @@
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
 | H1.S1.M1 | Las cinco bases usan la conexión común | `verificar_rol_real.py` | conexiones propias 0 |
-| H1.S1.M2 | Las 25 rojas de 210, resueltas: ninguna es de permisos del producto | `:servicios:notificaciones:integrationTest` | 212 pruebas, 0 rojas |
+| H1.S1.M2 | Las 25 rojas de 210, resueltas: ninguna es de permisos del producto | `:servicios:notificaciones:integrationTest` | 213 pruebas, 0 rojas |
 | H1.S1.M3 | 20 de 20 operaciones con prueba de rol real (antes 2) | `verificar_rol_real.py` | huecos 0, tope en 0 |
 | H1.S1.M4 | Sin la sesión de sistema, la suite da rojo | un aviso saboteado | 3 rojas |
+| H1.S1.M5 | Quien se dio de baja de TODAS las categorías figura dado de baja en cualquiera | `CU80PedidosConRolRealTest` | verde; sin el arreglo, rojo |
 
 ### Las 25 rojas
 | Causa | Cuántas | Qué se hizo |
@@ -24,20 +25,18 @@
 Ninguna.
 
 ## Pendiente
-| ID | Estado | Qué lo destraba |
-|---|---|---|
-| — | Fuera de alcance | `verificarSupresion` responde «no» para quien se dio de baja de TODAS las categorías. Es código de producción: lo toma quien diga la orquestadora |
+Ninguna de este plan.
 
 ## Evidencia
 ```text
 antes, con el rol real:  210 pruebas, 25 rojas
-despues:                 212 pruebas, 0 rojas
+despues:                 213 pruebas, 0 rojas
 :servicios:notificaciones:check  BUILD SUCCESSFUL
 notificaciones  operaciones= 20 con_rol_real= 20 huecos=  0 conexiones_sueltas= 0
 
 sabotaje (AvisoDeAccesoDeOperador sin sesion de sistema): 3 rojas en CU80AvisoDeAccesoTest
 
-baja con categoria TODAS y consulta por COMERCIAL:
+baja con categoria TODAS y consulta por COMERCIAL, sin el arreglo:
 CU80PedidosConRolRealTest · Expecting value to be true but was false
 ```
 - Artifact de capturas: ninguno: sin cambio visual.
@@ -47,10 +46,10 @@ CU80PedidosConRolRealTest · Expecting value to be true but was false
 
 ## Desvíos del plan
 - El plan se escribió después de convertir las pruebas.
+- La corrección de `ConsultarSupresion` se agregó por pedido de la orquestadora (condición 138), en un commit propio.
 
 ## Riesgos residuales
-- La consulta de supresión no manda mensajes: el envío sí respeta la baja de TODAS, en el código y en la base. Lo que falla es la
-  respuesta. Ninguna de nuestras pantallas la usa hoy.
+- Ninguno conocido. Mientras la consulta respondía mal, el envío sí respetaba la baja, en el código y en la base.
 
 ## Decisiones y ambigüedades
 - Ninguna.
