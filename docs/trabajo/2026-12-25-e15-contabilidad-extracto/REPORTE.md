@@ -1,10 +1,10 @@
-> **AVANCE: 9 / 28 — 32,1 %.**
+> **AVANCE: 16 / 40 — 40,0 %.**
 
 # Reporte — Contabilidad automática completa y extracto bancario (E15)
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Matriz: [MATRIZ.md](./MATRIZ.md)
-- Ramas: `claude/e15-contabilidad-extracto-20261225` (documentos) y `-h2` a `-h7` (un arreglo cada una). Sin PR: F1 da los turnos.
-- Peldaño del trabajo completo: `DISCOVERED`; el extracto y los reportes no empezaron. El de cada arreglo, en la tabla.
+- Ramas: `claude/e15-contabilidad-extracto-20261225` (documentos) y `-h2` a `-h11` (un arreglo cada una). En dev: #1043 (`-h4`) y #1053 (`-h9`). Con PR: #1075 (`-h3`, con #1029).
+- Peldaño del trabajo completo: `DISCOVERED`; el motor de reglas, el control diario y los reportes no empezaron. El de cada arreglo, en la tabla.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -12,32 +12,25 @@
 | H1.S1.M1 | #976, #991, #1006, #1007 y el libro de E11 compilan juntos | `testClasses` | PASS |
 | H1.S1.M2 | 15 asientos que proponen otros servicios, contra el plan real: 8 no entraban | `*CU24MatrizContableTest` | Ejecutado · `evidencia/matriz.txt` |
 | H1.S1.M3 | Matriz con huecos y dudas, entregada a la orquestadora y a R1 | mensajes | Entregada |
+| H2.S1.M2 y M3 | La entrega y la cobertura mueven la billetera del grupo, también las viejas | en dev, #1043 | PASS |
+| H2.S1.M4 y M5 | Cada asiento tiene su mes y un mes no se cierra con huecos; unido al cierre en tres pasos de E14 | suites de erp y núcleo: 1.476 pruebas | PASS · #1075 |
 | H4.S1.M1 | Extracto con saldo corrido: mes vacío, 23:59/00:00 y 5000 movimientos | `integrationTest --tests '*CU15*'` | PASS · `evidencia/extracto.txt` |
 | H4.S1.M2 | PDF y CSV; un concepto con fórmula sale neutralizado | mismo comando | PASS |
 | H4.S1.M3 | Código y comprobación pública sin datos de la persona | mismo comando y `webTest` | PASS |
 | H4.S1.M4 | Ajeno rechazado; con permiso y motivo, rastro | mismo comando, con el rol real | PASS |
 | H4.S1.M5 | Constancia inmutable y completa (R-CTB-21) | `rechaza por R-CTB-21` | PASS |
+| H4.S1.M6 | El extracto lleva el nombre del titular; sin él no sale | pruebas y recorrido real | PASS · `evidencia/recorrido-extracto.txt` |
+| H4.S1.M7 | Dice cuándo incluye días sin cerrar | `*CU15ComprobarExtractoTest` | PASS |
+| H4.S2.M3 | Descarga desde el backoffice, con motivo | `yarn test:front` 1.828 · `test:a11y` 107 | PASS |
 | H4.S2.M2 | Página web que comprueba un extracto | `yarn test:front` · `test:a11y` | PASS |
 
 ## A medias
-Todas están subidas, con pruebas dirigidas y controles del módulo en verde. Ninguna está aprobada por R1 sobre su punta ni fusionada.
+Todas están subidas, con pruebas dirigidas en verde. Ninguna está en dev.
 
 ### H2.S1.M1 — Comisión devengada (`-h2`, punta de la rama)
 - Qué anda: el evento real entra al mayor, una vez, y devuelto deja cero.
 - Qué no anda: nada conocido.
 - Qué falta exactamente: aprobación de R1 sobre la punta y turno de PR.
-- Dónde quedó: subida; peldaño `TESTED`.
-
-### H2.S1.M2 y M3 — Entrega y cobertura en la billetera (`-h4`, punta de la rama)
-- Qué anda: el caso reproducido, la cobertura, el orden inverso, la carrera y las entregas viejas.
-- Qué no anda: `deuda_abonada` no mueve billetera; hoy nadie la llama.
-- Qué falta exactamente: aprobación final de R1 (sobre 650650ec2 no encontró P0 ni P1) y regresión completa; la última fue sobre 5c0299782.
-- Dónde quedó: subida; peldaño `TESTED`.
-
-### H2.S1.M4 y M5 — Período contable (`-h3`, 9d2923c58)
-- Qué anda: asignación, mes cerrado, cierre simultáneo, asientos viejos ubicados por fecha y cierre frenado si hay sueltos (R-CTB-20). `CU24` 67 pruebas y `CU100` 21, 0 fallos.
-- Qué no anda: el ERP muestra ese rechazo sin mensaje propio (pedido a E14).
-- Qué falta exactamente: revisión de R1 y correr los cierres junto con la rama de E14.
 - Dónde quedó: subida; peldaño `TESTED`.
 
 ### H2.S1.M6 — Asientos de negocios (`-h6`, dcad30394)
@@ -64,11 +57,11 @@ Todas están subidas, con pruebas dirigidas y controles del módulo en verde. Ni
 - Qué falta exactamente: compilar Android e iOS (el código nativo no se compiló acá) y probar en un teléfono.
 - Dónde quedó: subida, apilada sobre `-h8` y `-h10`.
 
-### Condición 67 — Asientos cruzados que se trababan (PR #1053)
-- Qué anda: 120 operaciones cruzadas con el rol real sin trabas; antes, «deadlock detected». R1 lo aprobó.
-- Qué no anda: una operación con dos asientos de cuentas distintas no está cubierta.
-- Qué falta exactamente: CI en verde y fusión.
-- Dónde quedó: punta 386df0122.
+### H4.S1.M8 — Camino completo
+- Qué anda: con identidad, núcleo, tarifas, Kafka y el gateway: cargar, bajar los dos formatos, comprobar el código, los rechazos y la caída de identidad.
+- Qué no anda: nada conocido.
+- Qué falta exactamente: con los 17 servicios, pagar cuota, transferir y retirar antes de bajar; y la página pública en el navegador contra el servidor real.
+- Dónde quedó: `-h8`, 75197db70. R1 y R2 lo leyeron; falta R4.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -76,7 +69,9 @@ Todas están subidas, con pruebas dirigidas y controles del módulo en verde. Ni
 | H2.S1.M8 | TODO | Nada: `aportes` marca EJECUTADO al aprobar; tiene que esperar el aviso `reembolso_aplicado` de E6 |
 | H2b.S1 | TODO | Nada para el motor. Las cuentas, D1 a D10 de la matriz: Contabilidad |
 | H3.S1 | TODO | El PR del libro de E11 |
-| H4.S1 y H4.S2 | TODO | La pieza de CSV y PDF de E16, en revisión de R6 |
+| H4.S1.M9 | TODO | Nada: los seis P3 de R2 van después del pase |
+| H3.S1.M4 | TODO | Diseño aprobado por la orquestadora; medición en `evidencia/condicion-68-medicion.txt`. Va después del extracto |
+| H3.S1.M5 y M6 | TODO | Nada |
 | H5.S1 | TODO | El PR del libro de E11 |
 | H6.S1 | TODO | Lo anterior |
 
@@ -86,10 +81,12 @@ Salidas en `evidencia/matriz.txt` y `evidencia/primer-pase.txt`.
 dev hoy: cuota 500, entrega 500, reembolso 200 -> la billetera del grupo quedo en 300.00 (esperado 0.00)
 ```
 - Regla 91.6: asientos y sumas, en `primer-pase.txt`. Idempotencia: mismo evento, y otro evento por el mismo hecho, un solo asiento. Reversa de la comisión: cada cuenta en cero. Redondeo: estos arreglos no dividen importes.
-- Artifact de capturas: ninguno, sin cambio visual.
+- Capturas del backoffice, tres anchos y dos temas: miradas, sin publicar todavía; van como adjunto del PR.
 
 ## No cubierto
-- Kafka real, la cola muerta y los servicios juntos.
+- La cola muerta. Kafka real y servicios juntos: solo el extracto, con tres servicios.
+- Android e iOS: el código que guarda el archivo no se compiló.
+- El extracto abierto en Excel.
 - TEST: nadie corrió ahí las consultas ni confirmó `CONSUMO_DE_SOCIOS_HABILITADO`.
 - Las filas marcadas «L» en la matriz están leídas, no ejecutadas.
 
@@ -99,8 +96,8 @@ dev hoy: cuota 500, entrega 500, reembolso 200 -> la billetera del grupo quedo e
 - Dije que faltaba un auxiliar por persona. Ya existe: es `movimiento_billetera`. Lo que falta es comprobar cada día que su suma sea la del mayor.
 
 ## Riesgos residuales
-- El cierre del ERP lee los totales antes de cerrar: un asiento que entra en el medio queda en el mes cerrado sin estar en el total sellado. Avisado a E14.
-- Nada impide cerrar un mes que todavía no terminó. Avisado a E14.
+- Un asiento con fecha de un mes sellado y sin ningún mes abierto después se sumaría en ese mes. Hoy no puede pasar; es condición para encender el consumidor de hechos del ERP.
+- El nombre impreso queda en una tabla que no se edita ni se borra. R4 lo tiene en revisión.
 - Un grupo que ya volvió a gastar plata entregada no se puede completar solo. La consulta lo lista; la alarma falta (H3).
 - La cuenta por cobrar de comisiones no baja al cobrarlas.
 
@@ -111,4 +108,6 @@ dev hoy: cuota 500, entrega 500, reembolso 200 -> la billetera del grupo quedo e
 | Quién paga el costo del proveedor de pagos; operar en dólares | La empresa; no | El usuario |
 | Quién revisa la consulta y enciende `COMPLETAR_BILLETERAS_HABILITADO` | Una persona de Contabilidad | Contabilidad |
 | Hecho de un mes ya cerrado | Va al primer período abierto | Contabilidad |
+| Extracto con días sin cerrar: se emite con una leyenda | Sí, provisorio | El usuario |
+| Una persona con la cuenta suspendida baja su extracto | Hoy no; se recomienda que sí | La orquestadora |
 | D1 a D5, D7 y D8 de la matriz | Sin implementar | Contabilidad |

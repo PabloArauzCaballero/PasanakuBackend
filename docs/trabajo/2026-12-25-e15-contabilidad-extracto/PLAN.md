@@ -40,10 +40,10 @@
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | `-h2` · Comisión devengada entra al mayor | El evento real de `tarifas` queda REGISTRADO con el plan sembrado, y devuelto deja cero | `integrationTest --tests '*Comision*' --tests '*Matriz*'` | A MEDIAS |
-| H2.S1.M2 | `-h4` · La entrega baja la billetera del grupo | Cuota, entrega y reembolso: no se paga con plata entregada | `integrationTest --tests '*EntregaEnBilletera*'` | A MEDIAS |
-| H2.S1.M3 | `-h4` · Entregas viejas completadas sin editar | Una entrega con asiento y sin movimiento se completa una vez | la misma | A MEDIAS |
-| H2.S1.M4 | `-h3` · Período puesto por la base; un mes cerrado no recibe nada | Prueba con cierre simultáneo, en los dos órdenes | `integrationTest --tests '*CU24Periodo*'` | A MEDIAS |
-| H2.S1.M5 | `-h3` · Cierre y balance suman los asientos viejos; no se cierra con huecos | Totales por fecha y R-CTB-13 | la misma, y `:servicios:erp:integrationTest` | A MEDIAS |
+| H2.S1.M2 | `-h4` · La entrega baja la billetera del grupo | Cuota, entrega y reembolso: no se paga con plata entregada | `integrationTest --tests '*EntregaEnBilletera*'` | HECHO |
+| H2.S1.M3 | `-h4` · Entregas viejas completadas sin editar | Una entrega con asiento y sin movimiento se completa una vez | la misma | HECHO |
+| H2.S1.M4 | `-h3` · Período puesto por la base; un mes cerrado no recibe nada | Prueba con cierre simultáneo, en los dos órdenes | `integrationTest --tests '*CU24Periodo*'` | HECHO |
+| H2.S1.M5 | `-h3` · Cierre y balance suman los asientos viejos; no se cierra con huecos | Totales por fecha y R-CTB-20 | la misma, y `:servicios:erp:integrationTest` | HECHO |
 | H2.S1.M6 | `-h6` · Asientos de negocios encendidos, o el servicio no arranca | Guardia y compose | `test --tests '*GuardiaDeAsientosDeSocios*'` | A MEDIAS |
 | H2.S1.M7 | `-h7` · La cuota por QR reembolsada vuelve al saldo de la persona | Asiento y movimiento, una vez | `integrationTest --tests '*Reembolso*'` | A MEDIAS |
 | H2.S1.M8 | `aportes` dice EJECUTADO solo cuando la plata se movió | Aprobado sin devolver no figura ejecutado | pruebas de `aportes` y `nucleo-financiero` | TODO |
@@ -76,6 +76,9 @@
 | H3.S1.M1 | Comparar las cuatro cifras por día | Un faltante provocado aparece; un día sano, nada | `integrationTest --tests '*ControlDiario*'` | TODO |
 | H3.S1.M2 | Métrica y alarma, pactadas con E6 | La alarma salta con el faltante | `promtool test rules` | TODO |
 | H3.S1.M3 | Caso para Contabilidad | Un caso por hallazgo, sin duplicar | `integrationTest --tests '*CasoContable*'` | TODO |
+| H3.S1.M4 | Condición 68: el saldo contable avanza por línea y un control lo compara con el mayor | Asientos cruzados sin traba; una diferencia frena el cierre; el rol del servicio no escribe el saldo | `integrationTest --tests '*SaldoContable*'` | TODO |
+| H3.S1.M5 | Cobertura y desembolso en oyentes separados, si se reproduce la espera que vio E6 | Una entrega adelantada no impide leer su cobertura | prueba con Kafka real | TODO |
+| H3.S1.M6 | `tarifas`: el aviso de precio nuevo no consta como hecho hasta que el envío conste (con E12) | Sin envío, el aviso figura pendiente | `:servicios:tarifas:integrationTest` | TODO |
 
 ## H4 — Extracto como el de un banco
 **CA:** Dada una persona con movimientos, cuando descarga su extracto, entonces ve saldo inicial, cada movimiento con saldo corrido, totales y saldo final, que cierra al centavo con su saldo.
@@ -99,15 +102,19 @@
 | H4.S1.M3 | Código y comprobación pública | Uno inventado se rechaza; la respuesta no trae cuenta ni importes | `integrationTest --tests '*VerificarExtracto*'` | HECHO |
 | H4.S1.M4 | Solo la persona; el backoffice, con motivo de una lista | Ajena, rechazo; con motivo, rastro de exportación | `webTest` y prueba con el rol real | HECHO |
 | H4.S1.M5 | Registro inmutable de cada emisión (R-CTB-21) | La base rechaza una emisión sin formato, moneda o solicitante, y su edición | `integrationTest --tests '*CU15Rechazos*'` | HECHO |
+| H4.S1.M6 | El nombre del titular, pedido a identidad; sin él no se emite | Con identidad apagada, 503 y ninguna constancia | `*NombreDelTitularPacto*`, `*CUConsultarNombreConRolReal*` y recorrido real | HECHO |
+| H4.S1.M7 | Leyenda si el período incluye días sin cerrar | Falta un cierre, la dice; están todos, no | `integrationTest --tests '*CU15ComprobarExtracto*'` | HECHO |
+| H4.S1.M8 | Camino completo con los 17 servicios | Cargar, pagar cuota, transferir, retirar, bajar y comprobar en la página pública | recorrido real por el gateway | A MEDIAS |
+| H4.S1.M9 | Los seis P3 de R2 | Cada uno con su prueba | pruebas de la app, la web y el servidor | TODO |
 
 ### H4.S2 — App y web
-**CA:** descargar y compartir desde la app y la web. **DoD:** pruebas y capturas en tres anchos y dos temas. **Estado:** TODO
+**CA:** descargar y compartir desde la app y la web. **DoD:** pruebas y capturas en tres anchos y dos temas. **Estado:** A MEDIAS
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H4.S2.M1 | App: elegir mes o rango, descargar y compartir | Cuatro estados resueltos | `flutter test` | A MEDIAS |
 | H4.S2.M2 | Página web para comprobar un extracto | Auténtico, alterado e inexistente se distinguen | pruebas de la web | HECHO |
-| H4.S2.M3 | Backoffice: descargar el de otra persona con motivo | Sin motivo no se puede | `yarn test:front` | TODO |
+| H4.S2.M3 | Backoffice: descargar el de otra persona con motivo | Sin motivo no se puede | `yarn test:front` | HECHO |
 
 ## H5 — Reportes contables descargables
 **CA:** Dado un período, cuando Contabilidad descarga diario, mayor o sumas y saldos, entonces los totales son los del mayor.

@@ -1,0 +1,50 @@
+Recorrido real del extracto · 2026-12-25 · rama -h8 (75197db70), base descartable, personas sinteticas
+Servicios: identidad, nucleo-financiero, tarifas, Kafka, PgBouncer y Kong. Sin tokens, claves ni codigos completos.
+
+== recarga y extracto
+recarga 201 ['acreditara', 'cobroQr', 'estado', 'expiraEn', 'ordenRecargaId']
+ pago de prueba 1 200 mismo id 8adfcad1
+ pago de prueba 2 200 mismo id 8adfcad1
+CSV 200
+﻿AportaYa · Extracto de cuenta
+Titular;<nombre sintetico>
+Cuenta;****0001
+Moneda;Bolivianos (BOB)
+Período;del 01/12/2026 al 25/12/2026
+Emitido;"25/12/2026 05:47, hora de Bolivia"
+Cierre;incluye días que Contabilidad todavía no cerró.
+Aviso;los movimientos marcados como simulados son de prueba y no son dinero real.
+
+Fecha;Descripción;Referencia;Débito;Crédito;Saldo
+01/12/2026;Saldo inicial;;;;3589,50
+25/12/2026 05:47;[SIMULADO] Depósito a tu cuenta;8ADFCAD1-2C0E;;45,50;3635,00
+
+Total de débitos;0,00
+Total de créditos;45,50
+Saldo final;3635,00
+PDF 200
+saldo en la app {'monto': '3635.00', 'moneda': 'BOB'}
+
+== rechazos, rastro, comprobacion publica e identidad apagada
+emisiones antes 4 | rastro: FICHA_PARTICIPANTE/LECTURA 4 · HISTORIAL_PAGOS/EXPORTACION 1
+CSV 200
+Total de débitos;0,00
+Total de créditos;0,00
+Saldo final;3589,50
+PDF 200 application/pdf 15706 b'%PDF-'
+ajeno sin permiso 422 AP-CU15-03
+sin sesion 401
+operador sin motivo 422 AP-CU15-06
+operador con motivo 200 nombre
+rastro: FICHA_PARTICIPANTE/LECTURA 7 · HISTORIAL_PAGOS/EXPORTACION 2
+comprobar 200 ['autentico', 'desde', 'emitidoEn', 'hasta', 'huellaDelArchivo'] autentico True huella coincide True sin nombre True
+codigo inventado 200 {"autentico":false,"emitidoEn":null,"desde":null,"hasta":null,"huellaDelArchivo":null}
+ruta interna como persona 403 AP-SEG-01
+ruta interna como operador 403 AP-SEG-01
+ruta interna como nadie 401 None
+identidad apagada 503 AP-CU15-08 Retry-After 60 2.1s
+identidad apagada 503 AP-CU15-08 Retry-After 60 2.1s
+identidad apagada 503 AP-CU15-08 Retry-After 60 2.1s
+emisiones nuevas con identidad apagada: 0
+No pudimos preparar tu extracto en este momento. Intentá de nuevo más tarde.
+identidad de vuelta 401 None intentos 20
