@@ -83,11 +83,33 @@ public class SagaDeEntregaAutomaticaRepositorio {
     public void tocar(DSLContext dsl, UUID periodoId) {
         dsl.execute(
                 """
-                UPDATE entregas.estado_saga SET actualizado_en = now()
+                UPDATE entregas.estado_saga SET datos = datos - 'retenida', actualizado_en = now()
                  WHERE tipo_saga = ? AND clave_negocio = ? AND estado = 'INICIADA'
                 """,
                 TIPO,
                 periodoId.toString());
+    }
+
+    /** Sigue {@code INICIADA} y ademas dice por que espera. {@link #cerrar} la saca de la lista. */
+    public void retener(DSLContext dsl, UUID periodoId) {
+        dsl.execute(
+                """
+                UPDATE entregas.estado_saga
+                   SET datos = datos || '{"retenida": "TURNO_SIN_TITULAR"}'::jsonb, actualizado_en = now()
+                 WHERE tipo_saga = ? AND clave_negocio = ? AND estado = 'INICIADA'
+                """,
+                TIPO,
+                periodoId.toString());
+    }
+
+    public int retenidas(DSLContext dsl) {
+        return dsl.fetchOne(
+                        """
+                        SELECT count(*)::int FROM entregas.estado_saga
+                         WHERE tipo_saga = ? AND estado = 'INICIADA' AND datos ->> 'retenida' IS NOT NULL
+                        """,
+                        TIPO)
+                .get(0, Integer.class);
     }
 
     /** Las iniciadas que nadie toco desde {@code antesDe}, de la mas vieja a la mas nueva. */

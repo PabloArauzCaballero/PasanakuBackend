@@ -1,7 +1,10 @@
 package bo.aportaya.entregas.trabajos;
 
 import bo.aportaya.entregas.aplicacion.EntregaAutomatica;
+import io.micrometer.core.instrument.Gauge;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -19,19 +22,25 @@ public class BarridoDeEntregaAutomatica {
     private final EntregaAutomatica entregaAutomatica;
     private final Duration espera;
     private final int tanda;
+    private final AtomicInteger retenidas = new AtomicInteger();
 
     public BarridoDeEntregaAutomatica(
             EntregaAutomatica entregaAutomatica,
             @Value("${aportaya.entrega-automatica.espera-entre-intentos}") Duration espera,
-            @Value("${aportaya.entrega-automatica.tanda}") int tanda) {
+            @Value("${aportaya.entrega-automatica.tanda}") int tanda,
+            MeterRegistry metricas) {
         this.entregaAutomatica = entregaAutomatica;
         this.espera = espera;
         this.tanda = tanda;
+        Gauge.builder("aportaya.entregas.periodos_retenidos_sin_titular", retenidas, AtomicInteger::get)
+                .description("Periodos recaudados cuyo turno ya no tiene dueño: la plata espera en el grupo")
+                .register(metricas);
     }
 
     @Scheduled(fixedDelayString = "${aportaya.entrega-automatica.intervalo-del-barrido}")
     @SchedulerLock(name = "entregas.entrega-automatica.barrido", lockAtMostFor = "PT5M")
     public void barrer() {
         entregaAutomatica.barrer(espera, tanda);
+        retenidas.set(entregaAutomatica.retenidas());
     }
 }

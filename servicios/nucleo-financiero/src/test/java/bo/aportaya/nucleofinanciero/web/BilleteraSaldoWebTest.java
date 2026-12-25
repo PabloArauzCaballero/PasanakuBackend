@@ -214,4 +214,23 @@ class BilleteraSaldoWebTest {
         verifyNoInteractions(saldos);
         verifyNoInteractions(consultasDeMovimientos);
     }
+
+    @Test
+    @DisplayName(
+            "CU-134 · una cuenta suspendida (sesion restringida) ve su saldo: lo necesita para pagar lo que debe; mover plata, no")
+    void sesionRestringida() throws Exception {
+        when(saldos.ejecutar(any(), any(), org.mockito.ArgumentMatchers.anyBoolean(), any()))
+                .thenReturn(new ConsultarSaldo.Salida(
+                        CUENTA,
+                        bob("100.00"),
+                        bob("0.00"),
+                        OffsetDateTime.of(2026, 3, 15, 14, 30, 0, 0, ZoneOffset.UTC)));
+
+        mvc.perform(get("/billetera/{id}/saldo", CUENTA)
+                        .with(Sesiones.restringida("PARTICIPANTE", "BILLETERA_VER", "BILLETERA_OPERAR")))
+                .andExpect(status().isOk());
+        mvc.perform(get("/billetera/{id}/movimientos", CUENTA)
+                        .with(Sesiones.restringida("PARTICIPANTE", "BILLETERA_VER", "BILLETERA_OPERAR")))
+                .andExpect(status().isForbidden());
+    }
 }

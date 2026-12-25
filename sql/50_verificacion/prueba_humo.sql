@@ -183,9 +183,10 @@ $q$);
 -- 69 → 75 al sellar erp.enlace_asiento_documento, erp.aprobacion_factura_proveedor, erp.reconfirmacion_de_autor,
 -- erp.anulacion_de_documento, erp.resolucion_de_anulacion y erp.ejecucion_presupuestaria
 -- (ADR-096, 2026-12-25).
-SELECT CASE WHEN count(*) = 75
-            THEN 'OK    · R-AUD-01 las 75 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 74 tablas selladas' END
+-- 75 → 76 al sellar garantia.reverso_sin_recargo (R-GAR-19, 2026-12-25).
+SELECT CASE WHEN count(*) = 76
+            THEN 'OK    · R-AUD-01 las 76 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 76 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
@@ -414,6 +415,24 @@ SELECT pg_temp.debe_pasar('R-CTB-01 asiento contra período abierto aceptado', $
           'aa000000-0000-0000-0000-000000000010', 'BORRADOR')
 $q$);
 
+-- R-CTB-01 · el asiento sin período recibe el de su fecha; con ese cerrado, el siguiente abierto
+SELECT pg_temp.debe_pasar('R-CTB-01 asiento sin período recibe el que le toca', $q$
+  INSERT INTO periodo_contable (id, ejercicio_fiscal_id, mes, fecha_inicio, fecha_fin, estado)
+  VALUES ('aa000000-0000-0000-0000-000000000012',
+          'aa000000-0000-0000-0000-000000000001', 3, '2999-03-01', '2999-03-31', 'ABIERTO');
+  INSERT INTO asiento_contable (id, fecha, glosa, origen_tipo, origen_id, estado) VALUES
+    ('aa000000-0000-0000-0000-000000000021', '2999-01-31 23:59:59-04', 'ultimo segundo de enero', 'AJUSTE',
+     gen_random_uuid(), 'BORRADOR'),
+    ('aa000000-0000-0000-0000-000000000022', '2999-02-10 12:00:00-04', 'febrero ya cerro', 'AJUSTE',
+     gen_random_uuid(), 'BORRADOR');
+  DO $d$ BEGIN
+    IF (SELECT array_agg(right(periodo_contable_id::text, 2) ORDER BY id) FROM asiento_contable
+         WHERE id IN ('aa000000-0000-0000-0000-000000000021', 'aa000000-0000-0000-0000-000000000022'))
+       IS DISTINCT FROM ARRAY['10', '12'] THEN
+      RAISE EXCEPTION 'el período asignado no es el esperado';
+    END IF;
+  END $d$
+$q$);
 -- R-CTB-17 · un período cerrado no cambia más, y ninguno se cierra sin pasar por EN_CIERRE
 SELECT pg_temp.debe_fallar('R-CTB-17 reabrir un período cerrado', $q$
   UPDATE periodo_contable SET estado = 'ABIERTO' WHERE estado = 'CERRADO' $q$);

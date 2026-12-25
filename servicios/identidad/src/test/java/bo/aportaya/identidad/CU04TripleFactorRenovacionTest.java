@@ -16,7 +16,6 @@ import bo.aportaya.plataforma.dominio.SinContextoDeSesion;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -161,7 +160,7 @@ class CU04TripleFactorRenovacionTest extends BaseDeCU04 {
     }
 
     private UUID operadorConTotp() {
-        UUID usuario = fixtura.usuario("+5917" + ThreadLocalRandom.current().nextInt(10_000_000, 100_000_000));
+        UUID usuario = fixtura.usuario(TelefonosDePrueba.unico());
         CREADOS.add(usuario);
         fixtura.factor(usuario, "TOTP", true, true);
         return usuario;

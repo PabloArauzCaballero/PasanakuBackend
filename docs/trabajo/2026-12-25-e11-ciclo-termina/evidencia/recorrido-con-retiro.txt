@@ -1,0 +1,18 @@
+$ ciclo_central_recorrido.py --con-retiro   (17 servicios reales, Kafka, banco simulado)
+  periodo 3 recaudado=COMPLETO; saga=TURNO_SIN_TITULAR; entregas y ordenes del turno 3=[['0', '0']]
+  retiro 201 ACREEDORA; anunciado al irse=0; turno 2 ENTREGADA; periodo y turno 3 [['CERRADO', 'ANULADO']]; entregas del 3=0; grupo FINALIZADO
+| P1 | PASS | [real; buzon y S3 contra doble] alta 9c4d2cd1… APROBADA (BASICO/ACTIVO); invalidos: sin fotos 422 AP-CU01-09, participante 403; buzon: OTP equivocado 422 AP-CU01-09, OTP reusado 200 (idempotente); S3 fuera de la red -> no guarda, sin 500 (ver evidencia), recupera al volver |
+| P2 | PASS | [real; la persona viene de P1] creador con KYC aprobado, grupo d8962f00… ABIERTO_A_INSCRIPCION; invalido cupos=2 -> 400 |
+| P3 | PASS | [real; altas con buzon y S3 contra doble] cupos ocupados 3/4 (>= 75 %); invalido iniciar con menos -> 422 AP-CU69-16 |
+| P4a | PASS | CONFORMADO con 3 cupos y 3 periodos; sorteo antes de la primera cuota -> 404 AP-VAL-05 |
+| P5·apertura | PASS | periodo 1 ABIERTO tras el inicio, sin doble; invalido: periodo 2 PROGRAMADO -> 422 AP-CU21-04 |
+| P5 | PASS | [real, sin dobles salvo las pasarelas de dev del producto] periodo 1 ABIERTO; cuota 1 creada por grupo_iniciado, 3/3 obligaciones PAGADO en base; 3/3 aportes PAGADO; duplicado mismo pagoId esNuevo=False filas=1; 6 asientos, cuadran=True; invalidos: monto/canal dictados por el cliente 400 AP-VAL-02, sin clave 400; avisos QR_INTEROP=['PROCESADO', 'PROCESADO', 'PROCESADO', 'DUPLICADO', 422] |
+| P4b·verificacion publica | PASS | verifica=true, ordenCoincide=true |
+| P4b | PASS | el inicio dejo el sorteo REVELADO en el detalle, paquete 200, 3 turnos; invalidos: sorteo inexistente 422 (AP-CU60-01), ruta manual retirada 404, antes de la 1a cuota 404 AP-VAL-05 |
+| P6·cuenta | PASS | registro 201, verificacion 200 PENDIENTE, disponible=False (enfriamiento); invalido cuenta ajena -> 422 AP-CU18-01 |
+| P6 | PASS | manuales retiradas (410): fondear 410 AP-CU22-24, refondear 410 AP-CU22-25, autorizar 410 AP-CU22-23, ejecutar 410 AP-CU22-11, emitir 410 AP-CU28-25; entrega del turno ENTREGADA con 1 orden(es) [CONTRA el ACH_INTERBANCARIA SIMULADO, no contra un banco] |
+| Cuadre | PASS | descuadrados=0; mayor 300.00 == contrato 300.00 == pozo de entregas 300.00 |
+| P7·periodo 2 | PASS | periodo 2 ABIERTO por el trabajo programado real; grupos.periodo_abierto PUBLICADO -> aportes creo 3 cuotas SIN el endpoint manual (marca de consumido=1); mismo mensaje re-entregado por Kafka -> DUPLICADO, cuotas 3, generaciones 1; 3/3 cuota 2 PAGADO; duplicado mismo pagoId esNuevo=False filas=1; 6 asientos cuadran; cobrado 2.1.02 periodo 2=300.00 == esperado 300.00; invalido periodo 3 PROGRA
+| P8·nadie cobra el turno sin dueño | PASS | recaudado COMPLETO; TURNO_SIN_TITULAR; entregas y ordenes [['0', '0']] |
+| P8·alguien se va | PASS | retiro 201 ACREEDORA, sin devolucion anunciada al irse (0); periodo y turno [['CERRADO', 'ANULADO']]; entregas del turno 0; grupo FINALIZADO |
+Cuotas pagadas del grupo: Bs 800.00; entregado en los turnos 1 y 2: Bs 600.00; queda en el grupo, sin entregarse a nadie: Bs 200.00 (las dos cuotas del período 3).

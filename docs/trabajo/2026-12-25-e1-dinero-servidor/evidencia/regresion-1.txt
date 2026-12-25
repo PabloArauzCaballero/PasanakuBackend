@@ -1,0 +1,22 @@
+$ ./gradlew :servicios:nucleo-financiero:integrationTest  (corrida 3, completa)
+CU10ConsultaConcurrenciaTest > Dado un banco que no responde · Cuando corre la consulta · Entonces la orden sigue PENDIENTE, se espera antes de volver a preguntar y al responder se acredita una vez FAILED
+794 tests completed, 1 failed
+> Task :servicios:nucleo-financiero:integrationTest FAILED
+
+La unica falla era interferencia de un contexto Spring de prueba (sus trabajos programados tomaban la fila). Corregida; corrida dirigida:
+$ ./gradlew :servicios:nucleo-financiero:{test,testBarrido} :servicios:entregas:webTest :servicios:nucleo-financiero:integrationTest --tests *CU10ConsultaConcurrencia* --tests *CU12Pago* --tests *CU11Retiro*
+BUILD SUCCESSFUL in 1m 40s
+nucleo-financiero/build/test-results/test 158 pruebas 0 fallas
+  QrDeSocioWebTest: 3 pruebas, 0 fallas
+  LibroDeAsientosWebTest: 3 pruebas, 0 fallas
+  PagosDePruebaControllerWebTest: 4 pruebas, 0 fallas
+  MisRetirosWebTest: 3 pruebas, 0 fallas
+nucleo-financiero/build/test-results/webTest 179 pruebas 0 fallas
+nucleo-financiero/build/test-results/testBarrido 4 pruebas 0 fallas
+  CU11RetiroRechazadoTest: 9 pruebas, 0 fallas
+  CU12PagoPorQrRechazadoTest: 6 pruebas, 0 fallas
+  CU11RetiroDePuntaAPuntaTest: 7 pruebas, 0 fallas
+  CU12PagoANegocioPorQrTest: 5 pruebas, 0 fallas
+nucleo-financiero/build/test-results/integrationTest 39 pruebas 0 fallas
+  MiCuentaParaElRetiroPactoWebTest: 2 pruebas, 0 fallas
+entregas/build/test-results/webTest 117 pruebas 0 fallas

@@ -74,9 +74,8 @@ class CU69PoliticaVersionadaTest {
 
     @BeforeEach
     void caso() {
-        telefono = "+591" + String.format("%08d", Math.abs(UUID.randomUUID().hashCode() % 100000000));
-        emisor = fixtura.usuario(
-                "+591" + String.format("%08d", Math.abs(UUID.randomUUID().hashCode() % 100000000)));
+        telefono = TelefonosDePrueba.unico();
+        emisor = fixtura.usuario(TelefonosDePrueba.unico());
     }
 
     private EmitirTokenDeInvitacion.Emitido emitir(String canal) {

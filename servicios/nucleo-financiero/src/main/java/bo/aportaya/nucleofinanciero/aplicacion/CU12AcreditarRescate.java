@@ -1,10 +1,12 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
+import bo.aportaya.nucleofinanciero.infraestructura.CapitalInvertidoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio.Cuenta;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentasDeSistemaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
+import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Vinculos;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -34,6 +36,9 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>Idempotente por clave (R-BIL-06) y por hecho: un rescate se acredita una sola vez aunque llegue
  * con otra clave (R-BIL-24). La custodia no puede quedar en negativo: la base lo rechaza
  * ({@code ck_cuenta_saldo_no_negativo}) y aca se adelanta con {@code AP-CU12-01}.
+ *
+ * <p>Solo devuelve CAPITAL, y el de la orden que se rescata (R-BIL-39): la custodia es una cuenta comun y su total es de todos.
+ * El rendimiento no sale por aca: no hay todavia un movimiento que registre que el aliado lo entrego (ADR-094).
  */
 @Service
 public class CU12AcreditarRescate {
@@ -43,6 +48,7 @@ public class CU12AcreditarRescate {
     private final Datos datos;
     private final CuentaBilleteraRepositorio cuentas;
     private final CuentasDeSistemaRepositorio sistema;
+    private final CapitalInvertidoRepositorio capitales;
     private final LibroDeBilletera libro;
     private final Outbox outbox;
     private final Reloj reloj;
@@ -51,12 +57,14 @@ public class CU12AcreditarRescate {
             Datos datos,
             CuentaBilleteraRepositorio cuentas,
             CuentasDeSistemaRepositorio sistema,
+            CapitalInvertidoRepositorio capitales,
             LibroDeBilletera libro,
             Outbox outbox,
             Reloj reloj) {
         this.datos = datos;
         this.cuentas = cuentas;
         this.sistema = sistema;
+        this.capitales = capitales;
         this.libro = libro;
         this.outbox = outbox;
         this.reloj = reloj;
@@ -107,6 +115,8 @@ public class CU12AcreditarRescate {
                 orden.forEach(id -> cuentas.bloquear(dsl, id));
                 return null;
             });
+            // Con la custodia ya bloqueada, lo que queda de esta orden no cambia hasta el commit.
+            UUID ordenInversionId = exigirCapitalPropio(dsl, e, destino);
             Cuenta enCustodia =
                     Datos.comoSistema(dsl, () -> cuentas.ver(dsl, custodia)).orElseThrow();
             if (e.monto().esMayorQue(enCustodia.disponible())) {
@@ -115,8 +125,9 @@ public class CU12AcreditarRescate {
                         "La custodia de inversion no cubre el rescate: quedan " + enCustodia.disponible() + ".");
             }
 
-            UUID transaccionId = libro.registrar(
+            UUID transaccionId = libro.registrarVinculada(
                     dsl,
+                    UUID.randomUUID(),
                     ORIGEN,
                     ORIGEN,
                     e.referenciaRescateId(),
@@ -127,6 +138,7 @@ public class CU12AcreditarRescate {
                     List.of(
                             Pata.debito(custodia, e.monto(), "Rescate de inversion"),
                             Pata.credito(destino.id(), e.monto(), "Rescate de inversion")),
+                    new Vinculos(Optional.empty(), Optional.empty(), Optional.of(ordenInversionId)),
                     reloj.ahora().atOffset(ZoneOffset.UTC));
 
             outbox.emitir(
@@ -144,6 +156,24 @@ public class CU12AcreditarRescate {
                             UUID.fromString(ctx.traza().id())));
             return salida(dsl, transaccionId, destino.id(), false);
         });
+    }
+
+    /** El rescate sale de una inversion de la misma persona y no pasa de lo que queda de su capital (R-BIL-39). */
+    private UUID exigirCapitalPropio(DSLContext dsl, EntradaRescate e, Cuenta destino) {
+        var capital = e.ordenInversionId()
+                .flatMap(orden -> capitales.de(dsl, orden, e.monto().moneda()))
+                .filter(c -> destino.usuarioId().equals(c.titularId()))
+                .orElseThrow(() -> new ErrorDeNegocio(
+                        CodigoError.de(12, 17), "Ese rescate no dice de que inversion de esa persona sale."));
+        if (e.monto().esMayorQue(capital.queda())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(12, 18),
+                    "El rescate pasa el capital que queda de esa inversion.",
+                    Map.of(
+                            "queda", capital.queda().toString(),
+                            "pedido", e.monto().toString()));
+        }
+        return e.ordenInversionId().orElseThrow();
     }
 
     /** Mismo rescate, mismo importe y misma billetera: devuelve el comprobante. Otra cosa: la clave es de otra operacion. */
@@ -165,7 +195,11 @@ public class CU12AcreditarRescate {
     }
 
     public record EntradaRescate(
-            String claveIdempotencia, UUID cuentaBilleteraId, Dinero monto, UUID referenciaRescateId) {}
+            String claveIdempotencia,
+            UUID cuentaBilleteraId,
+            Dinero monto,
+            UUID referenciaRescateId,
+            Optional<UUID> ordenInversionId) {}
 
     public record SalidaRescate(UUID transaccionId, Dinero saldoDespues, boolean repetida) {}
 }

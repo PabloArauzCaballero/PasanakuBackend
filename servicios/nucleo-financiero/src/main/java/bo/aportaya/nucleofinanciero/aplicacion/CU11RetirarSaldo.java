@@ -56,7 +56,8 @@ public class CU11RetirarSaldo {
             @Value("${aportaya.custodia.cuenta-puente}") UUID cuentaPuenteDeCustodia,
             ProveedorDeRetiro proveedor,
             MeterRegistry metricas,
-            bo.aportaya.nucleofinanciero.dominio.puertos.MonitoreoDeRetiros monitoreo) {
+            bo.aportaya.nucleofinanciero.dominio.puertos.MonitoreoDeRetiros monitoreo,
+            AsientoEspejoDeSalida asientos) {
         this.datos = datos;
         this.ordenes = ordenes;
         this.proveedor = proveedor;
@@ -82,12 +83,21 @@ public class CU11RetirarSaldo {
                 retirosAutorizados,
                 retirosRechazados);
         this.resolucion = new ResolucionDeRetiro(
-                datos, cuentas, ordenes, retenciones, libro, outbox, reloj, cuentaPuenteDeCustodia, retirosRechazados);
+                datos,
+                cuentas,
+                ordenes,
+                retenciones,
+                libro,
+                outbox,
+                reloj,
+                cuentaPuenteDeCustodia,
+                retirosRechazados,
+                asientos);
     }
 
     @Transactional
     public SalidaRetiro solicitar(EntradaRetiro entrada, ContextoSesion ctx) {
-        return solicitud.solicitar(entrada, ctx);
+        return solicitud.solicitar(entrada, ctx, resolucion);
     }
 
     /** Consulta las ordenes EN_PROCESO que recorre la reconciliacion. */

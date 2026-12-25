@@ -64,6 +64,7 @@ public class CU24RegistrarAsiento {
 
         List<PartidaResuelta> resueltas =
                 entrada.partidas().stream().map(p -> resolver(dsl, p)).toList();
+        cuentas.bloquear(dsl, resueltas.stream().map(PartidaResuelta::cuentaId).toList());
 
         AsientoRepositorio.AsientoCreado asiento = asientos.crear(
                 dsl,
@@ -98,13 +99,12 @@ public class CU24RegistrarAsiento {
                                 "origenId", entrada.origenId().toString()),
                         UUID.fromString(ctx.traza().id())));
 
+        // Regla 90.2.1: sin importes. La linea lleva el usuario de la sesion, y juntos dicen cuanto movio una persona.
         BITACORA.info(
-                "CU-24 · Asiento contable registrado: id={}, numero={}, origenTipo={}, debe={}, haber={}",
+                "CU-24 · Asiento contable registrado: id={}, numero={}, origenTipo={}",
                 asiento.id(),
                 asiento.numero(),
-                entrada.origenTipo(),
-                totales.debe(),
-                totales.haber());
+                entrada.origenTipo());
         return new SalidaAsiento(asiento.id(), asiento.numero(), totales.debe(), totales.haber());
     }
 
@@ -122,6 +122,11 @@ public class CU24RegistrarAsiento {
                         Map.of("asientoId", asientoOriginalId)));
 
         List<AsientoRepositorio.MovimientoExistente> movimientos = asientos.movimientosDe(dsl, asientoOriginalId);
+        cuentas.bloquear(
+                dsl,
+                movimientos.stream()
+                        .map(AsientoRepositorio.MovimientoExistente::cuentaId)
+                        .toList());
         String glosaReversa = descripcionDe("Reversa: " + motivo);
 
         AsientoRepositorio.AsientoCreado reversa = asientos.crear(

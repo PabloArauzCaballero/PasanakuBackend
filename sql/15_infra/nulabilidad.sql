@@ -822,6 +822,7 @@ ALTER TABLE nucleo_financiero.transaccion_billetera ALTER COLUMN grupo_id DROP N
 ALTER TABLE nucleo_financiero.transaccion_billetera ALTER COLUMN hash_anterior DROP NOT NULL;
 ALTER TABLE nucleo_financiero.transaccion_billetera ALTER COLUMN iniciada_por DROP NOT NULL;
 ALTER TABLE nucleo_financiero.transaccion_billetera ALTER COLUMN ip_origen DROP NOT NULL;
+ALTER TABLE nucleo_financiero.transaccion_billetera ALTER COLUMN orden_inversion_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.transaccion_billetera ALTER COLUMN sesion_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.transferencia_p2p ALTER COLUMN grupo_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.transferencia_p2p ALTER COLUMN obligacion_id DROP NOT NULL;
@@ -911,6 +912,8 @@ ALTER TABLE tarifas.concepto_tarifa ALTER COLUMN valor_porcentual DROP NOT NULL;
 ALTER TABLE tarifas.costo_proveedor_operacion ALTER COLUMN liquidacion_ingresos_id DROP NOT NULL;
 ALTER TABLE tarifas.costo_proveedor_operacion ALTER COLUMN transaccion_id DROP NOT NULL;
 ALTER TABLE tarifas.cotizacion_comision ALTER COLUMN aceptada_en DROP NOT NULL;
+ALTER TABLE tarifas.cotizacion_comision ALTER COLUMN cotizada_por DROP NOT NULL;
+ALTER TABLE tarifas.cotizacion_comision ALTER COLUMN huella_pedido DROP NOT NULL;
 ALTER TABLE tarifas.cotizacion_comision ALTER COLUMN mostrada_al_usuario_en DROP NOT NULL;
 ALTER TABLE tarifas.cuenta_por_cobrar_comision ALTER COLUMN castigada_en DROP NOT NULL;
 ALTER TABLE tarifas.cuenta_por_cobrar_comision ALTER COLUMN gestion_cobranza_id DROP NOT NULL;

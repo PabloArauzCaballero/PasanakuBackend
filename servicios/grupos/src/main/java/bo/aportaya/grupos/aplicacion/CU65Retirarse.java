@@ -71,13 +71,33 @@ public class CU65Retirarse {
                 throw new ErrorDeNegocio(CodigoError.de(65, 1), "Ese participante ya no esta activo en el grupo.");
             }
 
-            boolean arranco = "EN_CURSO".equals(retiros.estadoDelGrupoDe(dsl, entrada.participanteId()));
+            // Como sistema: la persona lee sus turnos y no los escribe, y tomar la fila exige poder escribirla.
+            Datos.comoSistema(dsl, () -> {
+                retiros.tomarSusTurnos(dsl, entrada.participanteId());
+                return true;
+            });
+            var ciclo = retiros.cicloDe(dsl, entrada.participanteId(), entrada.aportesLeidosEn());
+            boolean arranco = ciclo.arranco();
+            // Mientras su turno se esta entregando no se sabe si es acreedor o deudor: la plata puede estar saliendo
+            // ahora.
+            if (ciclo.suTurnoEstaEnCurso()) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(65, 4),
+                        "Tu turno esta en curso: espera a que se entregue para pedir tu retiro.");
+            }
+            // Un periodo recien abierto cuyas cuotas aportes todavia no tenia: no figuran en ningun lado y se iria sin
+            // deberlas.
+            if (ciclo.cuotasSinConfirmar()) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(65, 5),
+                        "Acaba de abrir un periodo y todavia se estan registrando las cuotas: proba de nuevo mas tarde.");
+            }
             PosicionAlRetirarse posicion = PosicionAlRetirarse.calcular(
-                    entrada.yaCobroSuTurno(),
+                    ciclo.yaCobro(),
                     arranco,
                     entrada.totalAportado(),
                     entrada.deudaVigente(),
-                    entrada.aportesRestantesDelCiclo());
+                    entrada.aportesRestantesDelCiclo().mas(porAbrir(ciclo, entrada)));
 
             if (posicion.exigePlanDePago()) {
                 throw new ErrorDeNegocio(
@@ -164,6 +184,23 @@ public class CU65Retirarse {
         });
     }
 
+    /** Las cuotas de los periodos que no abrieron: quien ya cobro las debe igual. En otra moneda no se suman (91.1.2). */
+    private static Dinero porAbrir(RetiroRepositorio.Ciclo ciclo, EntradaRetiro entrada) {
+        var moneda =
+                bo.aportaya.plataforma.dominio.Moneda.valueOf(ciclo.moneda().trim());
+        if (ciclo.porAbrir().signum() > 0
+                && moneda != entrada.aportesRestantesDelCiclo().moneda()) {
+            throw new IllegalStateException("Los aportes y el grupo tienen monedas distintas: no se calcula el retiro");
+        }
+        return ciclo.porAbrir().signum() == 0
+                ? Dinero.cero(entrada.aportesRestantesDelCiclo().moneda())
+                : Dinero.de(
+                        ciclo.porAbrir()
+                                .setScale(2, java.math.RoundingMode.UNNECESSARY)
+                                .toPlainString(),
+                        moneda);
+    }
+
     private void emitirLiquidacion(
             org.jooq.DSLContext dsl, UUID solicitud, UUID participanteId, PosicionAlRetirarse posicion, UUID traza) {
         outbox.emitir(
@@ -182,10 +219,11 @@ public class CU65Retirarse {
                         traza));
     }
 
+    /** {@code aportesLeidosEn}: el instante ANTES de preguntarle a {@code aportes}; lo confirmado despues no esta incluido. */
     public record EntradaRetiro(
             UUID participanteId,
             String motivo,
-            boolean yaCobroSuTurno,
+            OffsetDateTime aportesLeidosEn,
             Dinero totalAportado,
             Dinero deudaVigente,
             Dinero aportesRestantesDelCiclo) {}

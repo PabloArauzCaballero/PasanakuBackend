@@ -1,0 +1,69 @@
+$ ./gradlew spotlessCheck :servicios:entregas:integrationTest :servicios:nucleo-financiero:integrationTest :servicios:{nucleo-financiero,entregas}:jacocoTestCoverageVerification --continue   (commit 3cafac47)
+265 tests completed, 1 failed
+> Task :servicios:entregas:integrationTest
+> Task :servicios:entregas:integrationTest FAILED
+> Task :servicios:entregas:jacocoTestCoverageVerification
+> Task :servicios:entregas:spotlessJavaCheck FAILED
+> Task :servicios:nucleo-financiero:integrationTest
+> Task :servicios:nucleo-financiero:jacocoTestCoverageVerification
+BUILD FAILED in 6m 20s
+CU18MiCuentaConRolRealTest > rls · con svc_entregas cada persona ve su cuenta de cobro, enmascarada y con moneda, y nunca la de otra FAILED
+  ArranqueProduccionTest$ConAdaptadorReal: 1 pruebas, 0 fallas
+  ArranqueProduccionTest$ConDobleLocalForzado: 1 pruebas, 0 fallas
+  ArranqueRecargaQrTest$EnProduccionPorOmision: 1 pruebas, 0 fallas
+  ArranqueRecargaQrTest$EnTest: 1 pruebas, 0 fallas
+  ArranqueRecargaQrTest: 1 pruebas, 0 fallas
+  ArranqueSimulacionesTest: 15 pruebas, 0 fallas
+  ArranqueTest: 1 pruebas, 0 fallas
+  CU10ConsultaConcurrenciaTest: 6 pruebas, 0 fallas
+  CU10ConsultaDeRecargaTest: 4 pruebas, 0 fallas
+  CU10SimulacionEscenariosTest: 10 pruebas, 0 fallas
+  CU10SimulacionSaldoMaximoTest: 1 pruebas, 0 fallas
+  CU11CondicionesTest: 3 pruebas, 0 fallas
+  CU11ConsultarRetiroTest: 5 pruebas, 0 fallas
+  CU11CostoDelRetiroTest: 4 pruebas, 0 fallas
+  CU11DespachoDeRetirosTest: 9 pruebas, 0 fallas
+  CU11EncajePorMonedaYTransicionTest: 3 pruebas, 0 fallas
+  CU11IdempotenciaTest: 5 pruebas, 0 fallas
+  CU11MetricasTest: 2 pruebas, 0 fallas
+  CU11ProveedorSimuladoTest: 9 pruebas, 0 fallas
+  CU11ProveedorTest: 1 pruebas, 0 fallas
+  CU11RechazosTest: 13 pruebas, 0 fallas
+  CU11RetiroConSesionCerradaTest: 2 pruebas, 0 fallas
+  CU11RetiroConStepUpLigadoTest: 4 pruebas, 0 fallas
+  CU11RetiroDePuntaAPuntaTest: 7 pruebas, 0 fallas
+  CU11RetiroRechazadoTest: 9 pruebas, 0 fallas
+  CU11ServidorRealTest: 5 pruebas, 0 fallas
+  CU11Test: 12 pruebas, 0 fallas
+  CU12ConcurrenciaTest: 1 pruebas, 0 fallas
+  CU12DobleGastoTest: 3 pruebas, 0 fallas
+  CU12IdempotenciaTest: 5 pruebas, 0 fallas
+  CU12PagoANegocioPorQrTest: 5 pruebas, 0 fallas
+  CU12PagoPorQrRechazadoTest: 6 pruebas, 0 fallas
+  CU12ProyeccionTest: 4 pruebas, 0 fallas
+  CU12QrRechazosTest: 7 pruebas, 0 fallas
+  CU12QrTest: 5 pruebas, 0 fallas
+  CU12RechazosTest: 11 pruebas, 0 fallas
+  CU12RescateTest: 10 pruebas, 0 fallas
+  CU12SegundoFactorDelPagoTest: 9 pruebas, 0 fallas
+  CU12Test: 10 pruebas, 0 fallas
+  CU24ComisionEventosTest: 3 pruebas, 0 fallas
+  CU24EntregaConReposicionTest: 1 pruebas, 0 fallas
+  CU24EntregasEventosTest: 3 pruebas, 0 fallas
+  CU24EventosReinicioTest: 2 pruebas, 0 fallas
+  CU24EventosTest: 7 pruebas, 0 fallas
+  CU24FondoDevueltoEventosTest: 3 pruebas, 0 fallas
+  CU24LibroDeAsientosTest: 4 pruebas, 0 fallas
+  CU24MayorInviolableTest: 6 pruebas, 0 fallas
+  CU24MonedaTest: 7 pruebas, 0 fallas
+  CU24MovimientosDelFondoEventosTest: 9 pruebas, 0 fallas
+  CU24RechazosTest: 7 pruebas, 0 fallas
+  CU24SaldoDerivadoTest: 3 pruebas, 0 fallas
+  CU24SemillasTest: 3 pruebas, 0 fallas
+  CU24Test: 6 pruebas, 0 fallas
+  CU148PagoAlSocioTest: 7 pruebas, 0 fallas
+nucleo-financiero/build/test-results/integrationTest -> 803 pruebas, 0 fallas, 0 omitidas
+  ArranqueTest: 1 pruebas, 0 fallas
+entregas/build/test-results/integrationTest -> 265 pruebas, 1 fallas, 0 omitidas
+
+Los dos rojos eran de la prueba nueva de entregas (formato, y la mascara esperada tenia dos asteriscos de menos: ******8899). Corregida y vuelta a correr:
