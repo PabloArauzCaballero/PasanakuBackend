@@ -237,6 +237,16 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 89 | PRODUCCIÓN | Una base con el esquema de `main` se actualiza a `dev` completa y sin perder filas | D1 |
 | 90 | TEST | Repetir un retiro en proceso devuelve el mismo retiro, sin apartar saldo de más | E1 |
 | 91 | TEST | El portal muestra la cuenta de retiro del negocio | E1 |
+| 92 | PRODUCCIÓN | El saldo máximo por nivel de verificación se aplica a cargas y transferencias entrantes, nunca a un cobro de turno ni a una devolución | E18 |
+| 93 | TEST | Acreditar una recarga y conciliar la custodia son de personas distintas | E13 |
+| 94 | TEST | Un presupuesto lo aprueba una persona distinta de quien lo cargó | E14 |
+| 95 | PRODUCCIÓN | Tarifario, reglas automáticas y cobros del ERP exigen una segunda persona | E13, E14 |
+| 96 | TEST | Salen los avisos de turno acreditado, grupo completo y sorteo realizado | E12 |
+| 97 | TEST | El pago al negocio se retoma solo cuando vuelve un servicio caído | E3 |
+| 98 | PRODUCCIÓN | Una operación sin tarifa definida falla con error claro | E1 |
+| 99 | TEST y PRODUCCIÓN | Corrida de CI completa y forzada sobre el commit exacto que pasa | F1, D1 |
+| 100 | TEST | Hay tipo de cambio vigente y se avisa antes de que venza | D1, E18 |
+| 101 | TEST | Los hallazgos viejos del escaneo de secretos están clasificados uno por uno | R4 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
