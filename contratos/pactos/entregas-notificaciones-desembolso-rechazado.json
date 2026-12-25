@@ -1,0 +1,40 @@
+{
+ "productor": "entregas",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-28: el banco no acepto el envio y no queda otro intento. notificaciones avisa ENTREGA_NO_ENVIADA: que paso, que el dinero sigue guardado y que corregir. Productor: DesembolsoRechazado.",
+ "topico": "aportaya.entregas.desembolso_rechazado",
+ "tipo": "entregas.desembolso_rechazado",
+ "agregado": "orden_desembolso",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "entregaId": "uuid",
+  "usuarioId": "uuid del beneficiario; vacio si no se conoce (aditivo)",
+  "codigoError": "ReintentoDeDesembolso; a la persona se le dice en palabras",
+  "definitivo": "true | false",
+  "monto": "importe, cadena decimal con dos decimales",
+  "moneda": "ISO-4217 del importe (regla 91.1.2) (aditivo)"
+ },
+ "consumidorExige": [
+  "usuarioId",
+  "codigoError",
+  "monto",
+  "moneda"
+ ],
+ "ejemplo": {
+  "entregaId": "ea000000-0000-4000-8000-000000000411",
+  "usuarioId": "ea000000-0000-4000-8000-000000000412",
+  "codigoError": "CUENTA_CERRADA",
+  "definitivo": "true",
+  "monto": "6000.00",
+  "moneda": "BOB"
+ },
+ "garantias": [
+  "un aviso por orden: el mismo evento dos veces no avisa dos veces",
+  "sin persona no se avisa a nadie: no se adivina"
+ ]
+}
