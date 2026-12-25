@@ -98,6 +98,10 @@ val generarClienteDart = tasks.register<GenerateTask>("generarClienteDart") {
     generatorName.set("dart-dio")
     inputSpec.set(rutaDelContrato)
     outputDir.set(clienteDart.asFile.absolutePath)
+    // Una sola plantilla propia, `query_param`: la de fabrica manda un DateTime con el `toString()` de Dart («2026-12-25
+    // 04:00:00Z», con espacio) y el servidor contesta 400. El contrato dice si es un dia (`date`) o un momento (`date-time`).
+    templateDir.set(rootProject.layout.projectDirectory.dir("buildSrc/plantillas-openapi/dart").asFile.absolutePath)
+    inputs.dir(rootProject.layout.projectDirectory.dir("buildSrc/plantillas-openapi/dart"))
     additionalProperties.set(
         mapOf(
             "pubName" to "aportaya_cliente_${paquete}",

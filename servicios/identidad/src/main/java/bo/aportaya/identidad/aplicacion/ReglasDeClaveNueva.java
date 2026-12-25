@@ -48,6 +48,7 @@ final class ReglasDeClaveNueva {
             case ALTA -> "R-SEG-11: primer acceso del operador";
             case CLAVE -> "R-SEG-11: credencial de operador restablecida";
             case FACTOR -> "R-SEG-11: factor de operador reinscrito";
+            case ENROLAR -> "R-SEG-11: primer autenticador del operador";
         };
     }
 }
