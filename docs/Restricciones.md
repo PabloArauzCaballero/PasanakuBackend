@@ -1813,7 +1813,8 @@ BEGIN
   RETURN v_usuario;
 END $$ LANGUAGE plpgsql STABLE;
 
--- R-UIF-03 · acumulado desde el reinicio de la ventana
+-- R-UIF-03 · acumulado desde el reinicio de la ventana. El día y el mes de una operación son los de La Paz, no los de la
+-- zona horaria de la base.
 DROP FUNCTION IF EXISTS fn_uif_acumulado(UUID, UUID, DATE);
 CREATE OR REPLACE FUNCTION fn_uif_acumulado(
     p_usuario UUID, p_umbral UUID, p_fecha DATE, p_secuencia BIGINT,
@@ -1824,7 +1825,7 @@ BEGIN
   -- El corte de la ventana, en este único lugar: cuenta toda operación posterior a la última que alcanzó el umbral,
   -- aunque sea del mismo día o del mismo instante. La secuencia del libro es el orden de las operaciones: cada una entra
   -- en una sola acumulación y ninguna queda afuera.
-  SELECT t.secuencia, t.ocurrida_en::date INTO v_ultima, v_dia
+  SELECT t.secuencia, (t.ocurrida_en AT TIME ZONE 'America/La_Paz')::date INTO v_ultima, v_dia
     FROM registro_operacion_relevante r
     JOIN transaccion_billetera t ON t.id = r.transaccion_id
    WHERE r.usuario_id = p_usuario AND r.umbral_reporte_id = p_umbral AND t.secuencia < p_secuencia
@@ -1845,11 +1846,11 @@ BEGIN
       FROM cuenta_billetera c JOIN movimiento_billetera m ON m.cuenta_billetera_id = c.id
      WHERE c.usuario_id = p_usuario
   ), en_ventana AS MATERIALIZED (
-    SELECT t.id, t.tipo, t.ocurrida_en, t.secuencia, t.monto_total, t.moneda, t.ocurrida_en::date AS dia
+    SELECT t.id, t.tipo, t.ocurrida_en, t.secuencia, t.monto_total, t.moneda, (t.ocurrida_en AT TIME ZONE 'America/La_Paz')::date AS dia
       FROM suyas s JOIN transaccion_billetera t ON t.id = s.transaccion_id
      WHERE t.estado = 'APLICADA'
        AND t.secuencia > COALESCE(v_ultima, 0) AND t.secuencia <= p_secuencia
-       AND t.ocurrida_en::date BETWEEN v_inicio AND p_fecha
+       AND (t.ocurrida_en AT TIME ZONE 'America/La_Paz')::date BETWEEN v_inicio AND p_fecha
   ), tipos AS MATERIALIZED (
     SELECT d.tipo FROM (SELECT DISTINCT v.tipo FROM en_ventana v) d WHERE fn_uif_concepto(d.tipo) = v_u.concepto_operacion
   ), propias AS MATERIALIZED (
@@ -1885,18 +1886,18 @@ BEGIN
   -- Dos operaciones simultáneas se ven entre sí porque la cadena de hash del libro las confirma de a una.
 
   SELECT monto_usd, tipo_cambio INTO v_usd, v_tc
-    FROM fn_fx_a_usd(v_tx.monto_total, v_tx.moneda, v_tx.ocurrida_en::date);
+    FROM fn_fx_a_usd(v_tx.monto_total, v_tx.moneda, (v_tx.ocurrida_en AT TIME ZONE 'America/La_Paz')::date);
 
   FOR v_u IN
       SELECT * FROM umbral_reporte_uif
        WHERE activo
          AND concepto_operacion = fn_uif_concepto(v_tx.tipo)
-         AND vigente_desde <= v_tx.ocurrida_en::date
-         AND (vigente_hasta IS NULL OR vigente_hasta >= v_tx.ocurrida_en::date)
+         AND vigente_desde <= (v_tx.ocurrida_en AT TIME ZONE 'America/La_Paz')::date
+         AND (vigente_hasta IS NULL OR vigente_hasta >= (v_tx.ocurrida_en AT TIME ZONE 'America/La_Paz')::date)
   LOOP
     IF v_u.es_acumulado THEN
       SELECT monto, desde, inicio_id INTO v_acum, v_desde, v_inicio
-        FROM fn_uif_acumulado(v_usuario, v_u.id, v_tx.ocurrida_en::date, v_tx.secuencia);
+        FROM fn_uif_acumulado(v_usuario, v_u.id, (v_tx.ocurrida_en AT TIME ZONE 'America/La_Paz')::date, v_tx.secuencia);
     ELSE
       v_acum := v_usd; v_desde := NULL; v_inicio := NULL;
     END IF;
@@ -1923,12 +1924,12 @@ BEGIN
     VALUES (
         v_usuario, p_transaccion, v_u.id, v_inicio,
         v_u.formulario, v_u.concepto_operacion, v_u.es_acumulado,
-        v_desde, CASE WHEN v_u.es_acumulado THEN v_tx.ocurrida_en::date END,
+        v_desde, CASE WHEN v_u.es_acumulado THEN (v_tx.ocurrida_en AT TIME ZONE 'America/La_Paz')::date END,
         v_tx.monto_total, v_tx.moneda, v_acum, v_tc,
         v_usd, v_u.umbral_usd, FALSE,
         CASE WHEN v_u.formulario = 'PCC-01'
              THEN 'Declaracion de origen y destino pendiente (art. 52 par. II)' END,
-        to_char(v_tx.ocurrida_en, 'YYYY-MM'), v_tx.ocurrida_en, now())
+        to_char(v_tx.ocurrida_en AT TIME ZONE 'America/La_Paz', 'YYYY-MM'), v_tx.ocurrida_en, now())
     ON CONFLICT (transaccion_id, umbral_reporte_id) DO NOTHING;
 
     GET DIAGNOSTICS v_filas = ROW_COUNT;
@@ -1944,7 +1945,7 @@ ALTER TABLE registro_operacion_relevante
 -- El motor se invoca al aplicar la transacción, cuando ya existen sus movimientos
 -- El control nunca decide si la operación de la persona se completa: si no se puede evaluar, por la causa que sea, la
 -- operación sigue y queda la constancia de que falta evaluarla (R-UIF-03, CU-10 5a). La constancia dice qué transacción y
--- el código del motivo, sin persona ni importe. La cuenta la alarma ALR-05 y la resuelve fn_uif_reevaluar_pendientes().
+-- el código del motivo, sin persona ni importe. La cuenta la alarma ALR-07 y la resuelve fn_uif_reevaluar_pendientes().
 CREATE OR REPLACE FUNCTION fn_uif_anotar_pendiente(p_transaccion UUID, p_accion TEXT, p_motivo TEXT) RETURNS void AS $$
 BEGIN
   INSERT INTO bitacora_evento (entidad, entidad_id, accion, origen, correlation_id, motivo, fecha_hora)

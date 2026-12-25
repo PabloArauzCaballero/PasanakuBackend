@@ -20,7 +20,7 @@ Cumplimiento. El formulario que exige declaración nace con el motivo «declarac
 | H0.S1.M6 | La ventana siguiente empieza en la operación posterior a la que alcanzó el umbral, por la secuencia del libro | `integrationTest --tests '*CU41VentanaSiguiente*'` | PASS, `evidencia/H0.S1.M6-ventana.txt` |
 | H0.S1.M7 | La secuencia del libro es el orden en que se confirman las transacciones; varias a la vez quedan todas contadas | `integrationTest --tests '*CU41VentanaSiguiente*'` | PASS, `evidencia/H0.S1.M7-orden-y-pendientes.txt` |
 | H0.S1.M8 | Si no se puede evaluar, la operación se completa y queda pendiente con su constancia | `integrationTest --tests '*CU41ControlNoFrena*'` | PASS, el mismo |
-| H0.S1.M9 | Alarma ALR-05 para Cumplimiento, con su procedimiento | `ensayo_alarmas.sh` | PASS, el mismo |
+| H0.S1.M9 | Alarma ALR-07 para Cumplimiento, con su procedimiento | `ensayo_alarmas.sh` | PASS, el mismo |
 | H0.S1.M10 | El costo del control no crece con las operaciones ajenas; ocho a la vez de tipos mezclados quedan exactas | `integrationTest --tests '*AcumuladoDeUnaPersona*' --tests '*CU41MuchasALaVez*'` | PASS, `evidencia/H0.S1.M10-costo.txt` |
 
 ## A medias
@@ -69,7 +69,7 @@ No cambia ningún importe, asiento ni redondeo: cambia lo que se escribe en el r
 ## Riesgos residuales
 - La evaluación corre dentro de la transacción, con el turno del libro tomado. Con 64 personas distintas a la vez y 5
   conexiones el servidor confirma 136 operaciones por segundo; sin ella, 444. La entrega 2 la saca de la transacción.
-- El reintento de las pendientes lo corre una persona según `ALR-05`; la entrega 2 lo hace solo.
+- El reintento de las pendientes lo corre una persona según `ALR-07`; la entrega 2 lo hace solo.
 - La secuencia del libro puede saltar números, como ya pasaba con una transacción deshecha.
 
 ## Decisiones y ambigüedades

@@ -172,7 +172,7 @@ class AlarmasContratoTest {
             "reserva: la alarma del control de operaciones solo cuenta; no nombra personas, operaciones ni importes")
     void elControlDeOperacionesNoIdentifica() {
         var regla = reglas().stream()
-                .filter(r -> "ALR-05".equals(r.get("id")))
+                .filter(r -> "ALR-07".equals(r.get("id")))
                 .findFirst()
                 .orElseThrow();
         String evidencia = String.valueOf(regla.get("evidencia"));

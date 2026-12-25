@@ -62,7 +62,7 @@ queda un registro para Cumplimiento.
 | H0.S1.M6 | La ventana siguiente empieza en la operación posterior a la que alcanzó el umbral | El mismo día y en el mismo instante: 1.000 y 5.000 → 2 registros; 1.000 y 400 → 1; ninguna operación queda sin contar ni cuenta dos veces | `integrationTest --tests '*CU41VentanaSiguiente*'` → verde | HECHO |
 | H0.S1.M7 | La secuencia del libro es el orden en que se confirman las transacciones | Cuatro de 5.000 a la vez, 25 vueltas → 4 registros siempre; diez de 250 a la vez → 2; una con fecha anterior también se mide | `integrationTest --tests '*CU41VentanaSiguiente*'` → verde | HECHO |
 | H0.S1.M8 | El control no decide si la operación se completa | Con el control sin poder evaluar, la operación se completa, queda la constancia y al reintentar aparece un solo registro | `integrationTest --tests '*CU41ControlNoFrena*'` → verde | HECHO |
-| H0.S1.M9 | Alarma ALR-05 | Suena con una constancia abierta, no se repite y se resuelve | `bash despliegue/ensayos/alarmas/ensayo_alarmas.sh` → PASS | HECHO |
+| H0.S1.M9 | Alarma ALR-07 | Suena con una constancia abierta, no se repite y se resuelve | `bash despliegue/ensayos/alarmas/ensayo_alarmas.sh` → PASS | HECHO |
 | H0.S1.M10 | El acumulado parte de las operaciones de la persona | Lee casi las mismas páginas con 100 y con 20.000 operaciones ajenas; ocho a la vez de tipos mezclados, 200 vueltas, sin perdidas, repetidas ni fallidas | `integrationTest --tests '*AcumuladoDeUnaPersona*' --tests '*CU41MuchasALaVez*'` → verde | HECHO |
 
 ## H1 — Las operaciones reales generan su registro

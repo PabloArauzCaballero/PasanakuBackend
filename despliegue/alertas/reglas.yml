@@ -103,7 +103,7 @@ reglas:
                           WHERE k.cuenta_custodia_id = c.id
                             AND k.ejecutada_en > now() - make_interval(hours => :conciliacion_horas)) LIMIT 5
 
-  - id: ALR-05
+  - id: ALR-07
     nombre: control_de_operaciones
     descripcion: >-
       Hay operaciones que se completaron y que el control de cumplimiento todavia no pudo evaluar. La evidencia es un
@@ -112,7 +112,7 @@ reglas:
     responsable_rol: OFICIAL_CUMPLIMIENTO
     escalamiento_rol: ADMIN_PLATAFORMA
     evento_notificable: OPERACION_CONTROL_INCOMPLETO
-    runbook: docs/operacion/alarmas/ALR-05-control-de-operaciones.md
+    runbook: docs/operacion/alarmas/ALR-07-control-de-operaciones.md
     detector: |
       SELECT count(*) FROM (
         SELECT entidad_id FROM comun.bitacora_evento WHERE entidad = 'operacion_sin_evaluar'

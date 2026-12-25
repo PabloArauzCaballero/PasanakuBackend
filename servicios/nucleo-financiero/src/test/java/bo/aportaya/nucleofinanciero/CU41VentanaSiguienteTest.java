@@ -3,7 +3,10 @@ package bo.aportaya.nucleofinanciero;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.YearMonth;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
@@ -17,6 +20,8 @@ import org.junit.jupiter.params.provider.CsvSource;
  * libro. Con el rol de base {@code svc_nucleo_financiero} y por el camino real del libro.
  */
 class CU41VentanaSiguienteTest extends EscenarioDelUmbral {
+
+    private static final ZoneId LA_PAZ = ZoneId.of("America/La_Paz");
 
     @ParameterizedTest(name = "{0}: {1} y despues {2} → registros {3}")
     @DisplayName("la ventana siguiente empieza en la operacion posterior a la que alcanzo el umbral, el mismo dia")
@@ -79,6 +84,23 @@ class CU41VentanaSiguienteTest extends EscenarioDelUmbral {
         operar("RECARGA", "600.00", ayer);
         operar("RECARGA", "400.00");
         assertThat(acumuladosRegistrados()).isEqualTo(3);
+    }
+
+    @Test
+    @DisplayName("el dia y el mes que se informan son los de La Paz, tambien cerca de la medianoche")
+    void diaDeLaPaz() {
+        // Las 22:00 del ultimo dia del mes pasado en La Paz: en otra zona ya es el mes siguiente.
+        LocalDate dia = LocalDate.now(LA_PAZ).withDayOfMonth(1).minusDays(1);
+        operar("RECARGA", "1000.00", dia.atTime(22, 0).atZone(LA_PAZ).toOffsetDateTime());
+        var registro = dslFixtura.fetchOne(
+                """
+                SELECT ventana_desde, ventana_hasta, periodo_remision FROM cumplimiento.registro_operacion_relevante
+                 WHERE usuario_id = ? AND es_acumulada
+                """,
+                persona);
+        assertThat(registro.get("ventana_hasta", LocalDate.class)).isEqualTo(dia);
+        assertThat(registro.get("periodo_remision", String.class))
+                .isEqualTo(YearMonth.from(dia).toString());
     }
 
     @ParameterizedTest(name = "{0} de {1} a la vez → {2} registros")

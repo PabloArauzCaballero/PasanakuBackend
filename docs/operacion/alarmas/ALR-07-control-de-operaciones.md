@@ -1,6 +1,6 @@
-# ALR-05 · Control de operaciones incompleto
+# ALR-07 · Control de operaciones incompleto
 
-Regla: `despliegue/alertas/reglas.yml` (`ALR-05`, severidad CRITICA). Responsable: rol `OFICIAL_CUMPLIMIENTO`.
+Regla: `despliegue/alertas/reglas.yml` (`ALR-07`, severidad CRITICA). Responsable: rol `OFICIAL_CUMPLIMIENTO`.
 Escala a: `ADMIN_PLATAFORMA`. Evento de aviso: `OPERACION_CONTROL_INCOMPLETO`.
 
 **Reserva.** El aviso dice cuántas, nunca de quién ni cuáles. No se copia a un chat, un ticket ni un correo, y no se
@@ -30,7 +30,7 @@ habla del tema con la persona.
 
 ```bash
 python despliegue/alertas/evaluar_alarmas.py --psql "<comando psql>" --registro alarmas.jsonl
-# ALR-05 RESUELTA: el conteo en cero
+# ALR-07 RESUELTA: el conteo en cero
 ```
 
 ## Escalamiento
