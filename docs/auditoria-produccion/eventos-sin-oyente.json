@@ -201,14 +201,6 @@
   }
  },
  "oyentes_sin_emisor": {
-  "aportes.pago_sin_aplicar": {
-   "duena": "E1 · aportes",
-   "que_falta": "Lo emite una rama de E1 que todavía no entró. El oyente espera: avisa que un pago entró y no se pudo aplicar."
-  },
-  "aportes.pago_sin_aplicar_resuelto": {
-   "duena": "E1 · aportes",
-   "que_falta": "Lo emite la misma rama de E1. El oyente espera: avisa cómo se resolvió ese pago."
-  },
   "organizador.habilitacion_revocada": {
    "duena": "E11 · grupos",
    "que_falta": "grupos sustituiría al administrador; ADR-072 redujo organizador y ya no lo emite."

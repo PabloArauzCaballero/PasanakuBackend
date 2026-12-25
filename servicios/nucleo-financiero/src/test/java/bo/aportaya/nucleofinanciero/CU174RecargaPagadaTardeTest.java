@@ -153,6 +153,9 @@ class CU174RecargaPagadaTardeTest extends BaseDeRecargaSinAcreditar {
         assertThat(registrado(orden)).isEqualTo(motivo + "|" + cobrado + "|PENDIENTE");
         assertThat(porAplicar().subtract(antes)).isEqualByComparingTo(cobrado);
         assertThat(saldo()).isZero();
+        assertThat(avisosSinAcreditar(orden))
+                .as("la persona se entera una vez, aunque el banco lo repita")
+                .isEqualTo(titular.usuarioId() + "|" + cobrado + "|BOB");
         assertThat(consulta().consultar(sistema, 10).consultadas())
                 .as("lo que espera a Tesoreria no se vuelve a preguntar")
                 .isZero();
@@ -169,6 +172,7 @@ class CU174RecargaPagadaTardeTest extends BaseDeRecargaSinAcreditar {
         assertThatThrownBy(() -> flujo.confirmar(orden, sistema)).isInstanceOf(ErrorDeNegocio.class);
 
         assertThat(registrado(orden)).isEqualTo("SEGUNDO_PAGO|80.00|PENDIENTE");
+        assertThat(avisosSinAcreditar(orden)).isEqualTo(titular.usuarioId() + "|80.00|BOB");
         assertThat(saldo()).isEqualTo(80);
     }
 

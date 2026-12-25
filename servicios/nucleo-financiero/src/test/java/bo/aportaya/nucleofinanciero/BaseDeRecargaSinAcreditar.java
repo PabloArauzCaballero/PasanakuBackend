@@ -155,6 +155,27 @@ abstract class BaseDeRecargaSinAcreditar extends BaseDeBilletera {
                 orden);
     }
 
+    /** Los avisos «recibimos tu recarga y la estamos revisando» de esa orden. */
+    protected String avisosSinAcreditar(UUID orden) {
+        return texto(
+                """
+                SELECT coalesce(string_agg(concat_ws('|', payload ->> 'usuarioId', payload ->> 'monto', payload ->> 'moneda'), ','), '')
+                  FROM nucleo_financiero.evento_dominio
+                 WHERE tipo = 'nucleo_financiero.recarga_sin_acreditar' AND payload ->> 'ordenId' = ?""",
+                orden.toString());
+    }
+
+    /** Lo que cuenta ALR-54, con el rol que la consulta. */
+    protected int alarmaDeRecargas() {
+        return dslFixtura.transactionResult(c -> {
+            c.dsl().execute("SET LOCAL ROLE rol_alarmas");
+            return ((Number) c.dsl()
+                            .fetchValue(
+                                    "SELECT coalesce(sum(cuantos), 0) FROM aportes.fn_ops_plata_sin_acreditar(0) WHERE origen = 'RECARGA'"))
+                    .intValue();
+        });
+    }
+
     /** Haber menos debe de «pagos por aplicar»: lo que el mayor dice que les debemos por plata sin acreditar. */
     protected BigDecimal porAplicar() {
         return (BigDecimal) dsl.fetchValue(
