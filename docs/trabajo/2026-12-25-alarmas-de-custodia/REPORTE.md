@@ -26,6 +26,9 @@ Ninguna.
 [ensayo.txt](./evidencia/ensayo.txt): libro vacío, cuadrado con comisión, cuota cubierta por el fondo, fondo sobregirado, pago del moroso en camino, falta un centavo, sobra un centavo y
 contraasiento. Artifact de capturas: ninguno, sin cambio visual.
 
+[esquema-sobre-base-existente.txt](./evidencia/esquema-sobre-base-existente.txt): el esquema de toda la cadena (#1092, #1094 y esta) se aplica sobre una base de dev y una
+de test con datos. R1 encontró que no se podía: `incidente_operativo.origen_evento` y `origen_id` no estaban en `COLUMNAS_AGREGADAS`.
+
 **Seguridad (90.6).** Amenaza: que la alarma revele importes o abra las cuentas. Control: la función devuelve cuántas monedas, y `rol_alarmas` no
 puede leer las cuentas (prueba de E16, `CU24DiferenciaDeCustodiaTest`). Riesgo residual: ninguno conocido.
 
