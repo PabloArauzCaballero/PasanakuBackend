@@ -4409,7 +4409,8 @@ REVOKE ALL ON FUNCTION fn_ops_hechos_contables_en_espera() FROM PUBLIC;
 CREATE OR REPLACE FUNCTION fn_ctb_masas_separadas() RETURNS trigger AS $$
 DECLARE v_de_la_gente BOOLEAN; v_de_la_empresa BOOLEAN; v_origen TEXT;
 BEGIN
-  SELECT origen_tipo INTO v_origen FROM asiento_contable WHERE id = NEW.asiento_id;
+  -- Se toma el asiento: dos transacciones que le agregan una línea a la vez al mismo borrador se ven una a la otra.
+  SELECT origen_tipo INTO v_origen FROM asiento_contable WHERE id = NEW.asiento_id FOR NO KEY UPDATE;
   SELECT COALESCE(bool_or(c.codigo ~ '^(1\.1\.0[123]|2\.1)(\.|$)'), FALSE), COALESCE(bool_or(c.codigo ~ '^1\.1\.04(\.|$)'), FALSE)
     INTO v_de_la_gente, v_de_la_empresa
     FROM movimiento_contable m JOIN cuenta_contable c ON c.id = m.cuenta_id
@@ -4421,6 +4422,8 @@ BEGIN
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
 
+-- El de la primera versión, que miraba el asiento: si queda, llama a esta función y no se confirma ningún asiento.
+DROP TRIGGER IF EXISTS tg_asiento_masas_separadas ON asiento_contable;
 CREATE CONSTRAINT TRIGGER tg_movimiento_masas_separadas
   AFTER INSERT ON movimiento_contable
   DEFERRABLE INITIALLY DEFERRED
