@@ -442,6 +442,14 @@ Tiene que salir: `0` en todas (las entregas sin asiento solo se anotan, y se avi
   2. El conteo: «entregas sin asiento», arriba, y la consulta de devoluciones, abajo.
   3. El interruptor: cargarlo en `true` en Coolify, **sin redesplegar**. Empieza a regir con el despliegue del paso 6, ya con la 28 adentro.
   4. La comprobación, en el paso 7. Si había comisiones apartadas, antes se reprocesan en el paso 6-C.
+  5. Lo que quede sin asentar porque Kafka ya no lo guarda. Anotarlo ahora y repetirlo en el paso 7:
+
+```bash
+atrasados() { git -C repo fetch -q origin claude/d1-pases-20261225 && git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/asientos-atrasados.sql | sql -X; }
+atrasados | tee respaldos/asientos-atrasados-antes.txt
+```
+
+  Antes del pase puede dar filas: la mayoría se asienta sola al encender el interruptor.
 - **Avisar a Contabilidad, y hacer el pase antes del 31 de diciembre si se puede:** lo de diciembre que se asiente en enero queda en enero.
 - `asientos=false`: **ponerla en `true` en Coolify, en ese orden. Es obligatorio en TEST** (condición 19). Con `false`, las entregas, las coberturas y las comisiones no llegan al mayor. Al encenderla:
   - Se asientan solas, una sola vez, también las atrasadas. **Aparecen de golpe y con la fecha de ese día**, no con la del hecho: algo de noviembre asentado en enero queda en enero. El total es correcto; el mes, no.
@@ -1184,6 +1192,8 @@ sin_publicar | tee respaldos/eventos-despues-1.txt; sleep 300; sin_publicar > re
 ```
 
 Con `PARAR`, repetir una vez. Si el mismo servicio no baja, seguir `docs/operacion/alarmas/ALR-03-cola-detenida.md`. **Nunca marcar eventos como publicados a mano.** Antes de cerrar el pase tienen que estar todos en `0`.
+
+**Cuando el 3 dé `SEGUIR`, mirar lo que quedó sin asentar** (no es un freno): `atrasados | tee respaldos/asientos-atrasados-despues.txt`. Con `(0 rows)`, no hay nada que hacer. Si quedan filas, esperar diez minutos y repetir. Las que sigan se resuelven **otro día**, con el visto de Contabilidad, siguiendo `docs/operacion/asentar-atrasados.md` (#1172, de T1). Puede contar de más algún hecho ya asentado; reenviarlo no lo duplica. **Nunca cargarlos a mano:** quedarían dos veces.
 
 **4 · Los retiros de negocios, apagados** (condición 206). No alcanza con el valor por omisión: se mira el servicio ya levantado, lo que recibió y lo que leyó. Con la función `apagados` del paso 1-D:
 

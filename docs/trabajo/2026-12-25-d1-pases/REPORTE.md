@@ -61,6 +61,10 @@
 **Qué cambia en los datos con este `dev`:** los textos de `auditoria.definicion_reporte` se actualizan, y se agregan filas de catálogo
 en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van a cambiar más: por eso se repite.
 
+### Asientos atrasados
+
+`consultas/asientos-atrasados.sql`, de T1 (#1172, 566c93736), sobre los esquemas de `test` y de `dev` 7dffa87c8 con cuatro avisos sintéticos: cuenta los dos publicados con asiento y deja afuera el que no tiene partidas y el que no salió; al marcar uno como atendido, queda uno. La herramienta que los reenvía no la corrí.
+
 ### Eventos sin publicar
 
 `consultas/eventos-sin-publicar.sql` y la función `bajando` de la guía, sobre el esquema de `dev` 7dffa87c8 con eventos sintéticos: recorre los 17 servicios; iguales, `PARAR`; todos bajan, `SEGUIR`; en cero, `SEGUIR`; uno baja y otro no, `PARAR`; sin salida, `PARAR`. Los pasos de las alarmas se escribieron leyendo #1164 (16df5db8e): **no se ejecutaron**.
