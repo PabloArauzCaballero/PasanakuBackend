@@ -1,4 +1,4 @@
-> **AVANCE: 8 / 9 — 88.9 %.**
+> **AVANCE: 9 / 10 — 90,0 %.**
 
 # Reporte — Las alarmas críticas llegan por correo a los superusuarios
 
@@ -14,6 +14,7 @@
 | H1.S1.M8 | El rol nuevo no abre pantallas | `yarn turbo run test:front --filter=@aportaya/backoffice` | 1842, 0 fallas |
 | H1.S1.M9 | Una alarma reservada de Cumplimiento sale en un correo aparte, sin decir cuál es | `./gradlew :servicios:notificaciones:integrationTest` | 272, 0 fallas |
 | H1.S1.M3 | HTTP, Kafka, base y correo a un doble de Gmail | recorrido local | [evidencia](./evidencia/recorrido.txt) |
+| H1.S1.M10 | El contrato con Gmail en sus tres niveles, **contra un doble** | `CorreoPorGmailTest`, `CU83CorreoPorGmailTest`, `CU83TopeDeCorreoTest` | 11, 4 y 2, 0 fallas |
 
 ## A medias
 Ninguna.

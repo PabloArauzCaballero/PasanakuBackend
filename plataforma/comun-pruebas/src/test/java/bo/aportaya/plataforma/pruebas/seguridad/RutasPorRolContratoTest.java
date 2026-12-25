@@ -217,6 +217,8 @@ class RutasPorRolContratoTest {
         try (Stream<Path> todos = Files.walk(raiz.resolve("servicios"))) {
             return todos.filter(p -> p.toString().endsWith(".java"))
                     .filter(p -> p.toString().contains("/src/main/java/"))
+                    // Lo generado esta solo si ya se compilo: contarlo daria un resultado en cada maquina.
+                    .filter(p -> !p.toString().contains("/build/"))
                     .sorted()
                     .toList();
         } catch (IOException e) {
