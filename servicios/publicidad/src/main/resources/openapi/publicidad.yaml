@@ -1383,6 +1383,7 @@ paths:
   #   AP-CU145-13  TOPE_DE_USUARIOS               · el paquete no admite mas usuarios (R-PUB-32, E7)
   #   AP-CU145-14  SUCURSAL_DESCONOCIDA           · la sucursal no es de este negocio (E7)
   #   AP-CU145-15  DEMASIADOS_ENVIOS          · ya se le mandaron hoy las invitaciones que permite la politica (E7)
+  #   AP-CU145-16  SIN_ROL_ASIGNADO           · 403: el vinculo es de antes de los roles; hay que volver a invitar a la persona con uno
   #
   # CU-175 · Definir los paquetes y habilitarle uno a un negocio (E7)
   #   AP-CU175-01  PAQUETE_NO_DISPONIBLE          · no existe o esta retirado

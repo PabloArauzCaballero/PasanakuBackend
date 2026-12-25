@@ -1,6 +1,6 @@
 # Reporte — E3 · Marketplace: servidor y portal del proveedor
 
-> **AVANCE: 61 / 64 — 95,3 %.**
+> **AVANCE: 64 / 67 — 95,5 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225`
 - Peldaño de evidencia alcanzado: `TESTED`. El pago se probó contra un doble declarado de núcleo y el portal contra un
@@ -58,17 +58,19 @@
 | H8.S1.M16 | El reintento de una compra manda los mismos bytes; un 409 de núcleo ya no la cierra | `--tests '*CuerpoDeLaRetencion*'` | PASS en tres procesos distintos |
 | H8.S1.M17 | Volver a confirmar una compra ya hecha devuelve la compra | `--tests '*CompraPorHttpReal*'` | PASS; sin el arreglo, 409 AP-CU00-01 |
 | H8.S1.M18 | Dos avisos de liberación a la vez durante la compra devuelven el stock una vez | `--tests '*ComprasAMedias*'` | PASS |
+| H8.S1.M19 | Pacto de publicidad con núcleo por la compra y la cuenta del negocio, lado consumidor | `contractTest` | PASS, 17 interacciones; con la confirmación vacía fallan |
+| H8.S1.M20 | Si publicidad muere a mitad de una compra, el reintento la retoma al minuto (antes, 409 por 24 horas) | `--tests '*Retomable*'`, `--tests '*CompraPorHttpReal*'` | PASS: antes de registrarla, antes y después de apartar el saldo, y después de hacerla; con el pedido original vivo y dos reintentos a la vez |
+| H8.S1.M21 | A quien quedó vinculado sin rol se le dice qué pedir (403 AP-CU145-16) | `--tests '*CU167QuienConfirma*'` | PASS |
 | H5.S1.M1 | Regresión, barrido y verificadores | ver Evidencia | PASS |
 | H5.S1.M2 | Este reporte y el PR a `dev` | `gh api …/pulls` | PASS |
 
 ## A medias
 ### H6.S1.M12 — La compra contra el núcleo real de E1
-- Qué anda: T2 y E4 compraron con los servicios reales sobre `3b9c6bf41` y la rama de E1: compra confirmada, código, entrega
-  y pago al negocio, con su asiento cuadrado (80 = 80). Repetir devuelve la misma compra, y un cajero de otra sucursal no la ve.
-- Qué no anda: en esa prueba, comprar sin confirmar daba AP-CU139-10. Ya se corrigió y se probó contra
-  el código de núcleo de E1, sin levantar los dos servicios juntos.
-- Qué falta exactamente: repetir el recorrido sobre el commit final, con una confirmación vencida y reiniciando publicidad
-  entre el pedido de retención y su respuesta. Lo hacen T2 y R2. **Núcleo se despliega antes que publicidad.**
+- Qué anda: con los servicios reales, sobre `d6e7bb5c2` y `08dfbeee3`, T2 y R2 compraron, entregaron y pagaron; sin evidencia da
+  AP-CU13-12, vencida da AP-CU13-13, y repetir con otra devuelve la original. El pago del negocio, 80 = 80 en su asiento.
+- Qué no anda: T2 mató publicidad entre el pedido de retención y su respuesta, y la compra quedó en 409 por 24 horas. Corregido en
+  H8.S1.M20, probado por HTTP real con el núcleo simulado.
+- Qué falta exactamente: que T2 repita ese corte con los servicios reales sobre el commit final. **Núcleo se despliega antes que publicidad.**
 - Dónde quedó: en la rama; compila y pasa sus pruebas.
 
 ## Pendiente
@@ -81,10 +83,11 @@
 ```text
 $ ./gradlew :servicios:publicidad:{check,integrationTest,webTest} :plataforma:comun-web:{check,integrationTest}
 BUILD SUCCESSFUL in 4m 18s
-integrationTest tests 356 fallos 0 omitidos 0
+integrationTest tests 360 fallos 0 omitidos 0
 test tests 128 fallos 0 omitidos 0
 testBarrido tests 2 fallos 0 omitidos 0
 webTest tests 179 fallos 0 omitidos 0
+idempotencia en auditoria, entregas, erp, garantia, notificaciones, tarifas y transparencia: 50 pruebas, fallos 0
 identidad: integrationTest 468 · test 260 · webTest 230 · testBarrido 3, fallos 0
 flutter test: +2534 ~1: All tests passed!   (~1: una prueba que el proyecto ya omite)
 verificar_boveda, criterios, seguridad, matriz_negativa, narrativas, rol_real: salida 0
@@ -151,6 +154,7 @@ Riesgo residual: la imagen pública queda hasta una hora en cachés después de 
 - Inconsistencia posible: con núcleo caído, una compra confirmada o cancelada queda a medias hasta el próximo intento (de 1 a 30 minutos).
 
 ## No cubierto
+- El lado productor del pacto `publicidad-nucleo-financiero`: lo escribe E1. Tiene que estar antes de exigir la confirmación en TEST.
 - El recorrido completo con núcleo, Kafka, Kong y conversaciones reales a la vez, ni la traza que los cruza.
 - Los asientos y el cuadre contra el mayor de una compra confirmada con código.
 - El despliegue en TEST: no se accedió al servidor, por instrucción.
@@ -167,6 +171,8 @@ Riesgo residual: la imagen pública queda hasta una hora en cachés después de 
 - La demo usa ilustraciones propias en lugar de fotos de un tercero.
 
 ## Riesgos residuales y deuda
+- Reversar una compra ya pagada (CU-14) corrige el dinero y el mayor, pero publicidad la sigue mostrando `PAGADA`: el negocio la ve cobrada. Lo encontró T2; va en el PR siguiente.
+- Si la persona compra con otra clave mientras la primera está cortada, son dos compras y se apartan dos saldos: la app tiene que conservar la clave (E4).
 - **F8 · importante, fuera de alcance**: la entrega de anuncios falla con el rol real de base. Va en la tanda siguiente.
 - **F10 · de E5**: las fotos del chat no cargan en un entorno desplegado, porque su enlace apunta a una dirección interna.
 - El backoffice muestra la clave del objeto al moderar. Ya existe `GET /publicidad/piezas-creativas/{id}/contenido` para mostrar la foto.

@@ -33,6 +33,14 @@ public class ErrorDeSocio extends RuntimeException {
         return new ErrorDeSocio(404, "AP-VAL-05", "No encontramos lo que buscas.");
     }
 
+    /** 403 a quien si esta vinculado, pero de antes de que hubiera roles: no puede nada hasta que le asignen uno. */
+    public static ErrorDeSocio sinRolAsignado() {
+        return new ErrorDeSocio(
+                403,
+                "AP-CU145-16",
+                "Tu acceso a este negocio necesita que te asignen un rol. Pediselo a quien lo administra.");
+    }
+
     public static ErrorDeSocio rolInsuficiente(String codigo) {
         return new ErrorDeSocio(403, codigo, "Tu rol en este socio no permite esta accion.");
     }

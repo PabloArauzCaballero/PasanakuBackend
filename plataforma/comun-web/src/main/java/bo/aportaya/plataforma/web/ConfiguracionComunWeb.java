@@ -71,12 +71,31 @@ public class ConfiguracionComunWeb {
                     bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion sesion,
                     @org.springframework.beans.factory.annotation.Qualifier("handlerExceptionResolver")
                             org.springframework.web.servlet.HandlerExceptionResolver errores,
-                    @Value("${aportaya.idempotencia.campos-que-autorizan:}") java.util.Set<String> autorizan) {
-        var registro = new org.springframework.boot.web.servlet.FilterRegistrationBean<>(
-                new FiltroDeIdempotenciaPersistida(idempotencia, datos, aparte, sesion, errores, autorizan));
+                    @Value("${aportaya.idempotencia.campos-que-autorizan:}") java.util.Set<String> autorizan,
+                    @Value("${aportaya.idempotencia.operaciones-retomables:}") java.util.Set<String> retomables,
+                    @Value("${aportaya.idempotencia.en-proceso:PT1M}") Duration enProceso) {
+        var registro =
+                new org.springframework.boot.web.servlet.FilterRegistrationBean<>(new FiltroDeIdempotenciaPersistida(
+                        idempotencia,
+                        datos,
+                        aparte,
+                        sesion,
+                        errores,
+                        new bo.aportaya.plataforma.web.idempotencia.AjustesDeIdempotencia(
+                                autorizan, retomables, enProceso)));
         // Despues de la cadena de seguridad (-100): necesita saber quien opera. Orden fijo y no «el que toque».
         registro.setOrder(FiltroDeIdempotenciaPersistida.ORDEN);
         return registro;
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "aportaya.idempotencia.persistida", havingValue = "true")
+    public bo.aportaya.plataforma.web.idempotencia.OperacionesRetomablesExisten operacionesRetomablesExisten(
+            @Value("${aportaya.idempotencia.operaciones-retomables:}") java.util.Set<String> retomables,
+            org.springframework.beans.factory.ObjectProvider<
+                            org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping>
+                    rutas) {
+        return new bo.aportaya.plataforma.web.idempotencia.OperacionesRetomablesExisten(retomables, rutas);
     }
 
     /**

@@ -70,6 +70,23 @@ class CU167QuienConfirmaTest extends BaseDeCompras {
 
     @Test
     @DisplayName(
+            "rechaza a quien quedó vinculado sin rol: 403 AP-CU145-16 que le dice qué pedir, y el código sigue sin usar")
+    void sinRolAsignado() {
+        Vista compra = comprar(clave(), oferta, "120.00");
+        String codigo = codigoDe(compra);
+        UUID antiguo = miembro(socio, null);
+        assertThatThrownBy(() -> cu139.confirmarEntrega(compra.compraId(), codigo, clave(), contextoDe(antiguo)))
+                .isInstanceOfSatisfying(ErrorDeSocio.class, e -> {
+                    assertThat(e.estado()).isEqualTo(403);
+                    assertThat(e.codigo()).isEqualTo("AP-CU145-16");
+                    assertThat(e.getMessage()).contains("te asignen un rol");
+                });
+        assertThat(estado(compra.compraId())).isEqualTo("RETENIDA");
+        assertThat(nucleo.pagos).isEmpty();
+    }
+
+    @Test
+    @DisplayName(
             "Dado un usuario limitado a una sucursal · Cuando mira las ventas o confirma una entrega de otra · Entonces no la ve, recibe 404 y el código sigue sin usar")
     void deOtraSucursal() {
         UUID suya = sucursal(socio, "ACTIVA");
