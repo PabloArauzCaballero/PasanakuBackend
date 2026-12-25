@@ -32,14 +32,6 @@ append_only: false
 | `aplica_automatico` | BOOLEAN | — | no | — |
 | `vigente_desde` | TIMESTAMPTZ | — | no | — |
 
-## Reglas del catálogo
-
-> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
-
-| Regla | Tipo | Columnas |
-| --- | :-: | --- |
-| `ck_politica_mora_tasa_legal` | CHECK | `tipo_recargo`, `valor_recargo` |
-
 ## Claves foráneas salientes
 
 | Columna | Referencia a | Módulo | Opcional | Relación |

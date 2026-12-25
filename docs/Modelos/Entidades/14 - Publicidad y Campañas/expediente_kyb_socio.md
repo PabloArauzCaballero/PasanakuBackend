@@ -7,7 +7,7 @@ clase: ExpedienteKybSocio
 modulo: "14 — Publicidad y Campañas"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 14
+columnas: 13
 fk_salientes: 3
 fk_entrantes: 0
 append_only: false
@@ -34,7 +34,6 @@ append_only: false
 | `clave_idempotencia` | VARCHAR(100) | UQ | no | UQ |
 | `creado_en` | TIMESTAMPTZ | — | no | — |
 | `actualizado_en` | TIMESTAMPTZ | — | no | — |
-| `version` | INTEGER | — | sí | NULL |
 
 ## Reglas del catálogo
 

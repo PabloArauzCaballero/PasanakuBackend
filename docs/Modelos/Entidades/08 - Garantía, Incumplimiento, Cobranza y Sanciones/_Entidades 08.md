@@ -3,21 +3,21 @@ tags:
   - moc
   - modulo/08-garantia-incumplimiento-cobranza-y-sanciones
 modulo: "08 — Garantía, Incumplimiento, Cobranza y Sanciones"
-entidades: 29
+entidades: 39
 ---
 
 # 08 — Garantía, Incumplimiento, Cobranza y Sanciones · entidades
 
-Las **29 tablas** de este módulo. Justificación de negocio en [[08_garantia_incumplimiento]].
+Las **39 tablas** de este módulo. Justificación de negocio en [[08_garantia_incumplimiento]].
 
 [[_Entidades|← Todas las entidades]] · [[Index]]
 
 | Tabla | Columnas | FK sal. | FK ent. |
 | --- | --: | --: | --: |
-| [[fondo_garantia]] | 13 | 2 | 3 |
-| [[movimiento_fondo]] | 12 | 3 | 2 |
+| [[fondo_garantia]] | 14 | 3 | 3 |
+| [[movimiento_fondo]] | 11 | 3 | 2 |
 | [[devolucion_fondo]] | 9 | 2 | 0 |
-| [[registro_incumplimiento]] | 30 | 9 | 10 |
+| [[registro_incumplimiento]] | 30 | 9 | 11 |
 | [[evidencia_incumplimiento]] | 10 | 2 | 0 |
 | [[historial_estado_incumplimiento]] | 9 | 2 | 0 |
 | [[descargo_participante]] | 10 | 3 | 0 |
@@ -31,9 +31,9 @@ Las **29 tablas** de este módulo. Justificación de negocio en [[08_garantia_in
 | [[promesa_pago]] | 10 | 2 | 0 |
 | [[acuerdo_quita]] | 10 | 3 | 0 |
 | [[cobertura_incumplimiento]] | 16 | 7 | 2 |
-| [[deuda_participante]] | 18 | 5 | 3 |
+| [[deuda_participante]] | 18 | 5 | 4 |
 | [[subrogacion]] | 8 | 2 | 0 |
-| [[abono_recuperacion]] | 14 | 5 | 0 |
+| [[abono_recuperacion]] | 13 | 5 | 0 |
 | [[castigo_deuda]] | 9 | 3 | 0 |
 | [[politica_sancion]] | 8 | 1 | 3 |
 | [[matriz_sancion]] | 10 | 1 | 1 |

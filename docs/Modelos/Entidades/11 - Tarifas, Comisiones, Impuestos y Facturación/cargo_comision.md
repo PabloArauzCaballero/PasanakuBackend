@@ -39,7 +39,6 @@ append_only: false
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
-| `uq_cargo_comision_cobrado` | UNIQUE parcial | `devengo_id` |
 | `uq_cargo_deduccion` | UNIQUE | `deduccion_entrega_id` |
 
 ## Claves foráneas salientes

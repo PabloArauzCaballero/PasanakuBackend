@@ -2,12 +2,12 @@
 tags:
   - moc
   - indice
-entidades: 368
+entidades: 327
 ---
 
 # Índice de entidades
 
-Las **368 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son claves foráneas salientes y entrantes.
+Las **327 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son claves foráneas salientes y entrantes.
 
 [[Index|← Índice general]] · [[_Relaciones|Relaciones →]]
 
@@ -17,13 +17,13 @@ Las **368 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 
 | Tabla | Columnas | Sal. | Ent. | Notas |
 | --- | --: | --: | --: | --- |
-| [[usuario]] | 18 | 0 | 261 | muy conectada |
+| [[usuario]] | 18 | 0 | 219 | muy conectada |
 | [[direccion_usuario]] | 8 | 1 | 0 | — |
 | [[perfil_financiero]] | 8 | 1 | 0 | — |
 | [[credencial_acceso]] | 8 | 1 | 0 | — |
 | [[historial_credencial]] | 4 | 1 | 0 | — |
 | [[politica_token]] | 12 | 0 | 0 | — |
-| [[token_verificacion]] | 31 | 4 | 10 | muy conectada |
+| [[token_verificacion]] | 31 | 4 | 11 | muy conectada |
 | [[intento_validacion_token]] | 7 | 1 | 0 | — |
 | [[factor_mfa]] | 9 | 1 | 0 | — |
 | [[dispositivo]] | 11 | 1 | 4 | — |
@@ -31,30 +31,19 @@ Las **368 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | [[intento_autenticacion]] | 10 | 1 | 0 | — |
 | [[bloqueo_cuenta]] | 7 | 2 | 0 | — |
 | [[restriccion_usuario]] | 10 | 2 | 0 | — |
+| [[documento_identidad]] | 15 | 1 | 1 | — |
+| [[verificacion_kyc]] | 16 | 3 | 2 | — |
 | [[alcance_invitacion]] | 10 | 1 | 0 | — |
-| [[referencia_personal]] | 7 | 1 | 0 | — |
-| [[rol]] | 10 | 1 | 4 | — |
-| [[solicitud_cambio_rol]] | 11 | 3 | 0 | — |
-| [[cuenta_servicio]] | 12 | 4 | 0 | — |
+| [[referencia_personal]] | 8 | 1 | 0 | — |
+| [[rol]] | 7 | 0 | 2 | — |
 | [[permiso]] | 8 | 0 | 1 | — |
-| [[par_incompatible]] | 4 | 2 | 0 | — |
 | [[usuario_interno]] | 7 | 1 | 0 | — |
-| [[rol_permiso]] | 3 | 2 | 0 | — |
+| [[rol_permiso]] | 2 | 2 | 0 | — |
 | [[asignacion_rol]] | 10 | 3 | 0 | — |
 | [[consentimiento]] | 10 | 1 | 0 | — |
 | [[preferencia_notificacion]] | 12 | 1 | 0 | — |
 | [[reputacion_usuario]] | 11 | 1 | 0 | — |
 | [[solicitud_baja]] | 6 | 1 | 0 | — |
-| [[progreso_tutorial]] | 11 | 1 | 0 | — |
-| [[politica_medida_cuenta]] | 10 | 1 | 1 | — |
-| [[expediente_medida_cuenta]] | 27 | 5 | 3 | muy conectada |
-| [[evidencia_medida_cuenta]] | 7 | 2 | 0 | — |
-| [[historial_estado_medida_cuenta]] | 7 | 2 | 0 | — |
-| [[apelacion_medida_cuenta]] | 10 | 3 | 0 | — |
-| [[evidencia_step_up_consumida]] | 6 | 1 | 0 | — |
-| [[desafio_step_up]] | 13 | 1 | 0 | — |
-| [[tope_de_consulta]] | 5 | 1 | 0 | — |
-| [[solicitud_recuperacion_acceso]] | 15 | 4 | 0 | — |
 
 ## 02 — Grupos, Cupos, Turnos y Gobernanza
 
@@ -62,32 +51,31 @@ Las **368 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 
 | Tabla | Columnas | Sal. | Ent. | Notas |
 | --- | --: | --: | --: | --- |
-| [[grupo]] | 27 | 1 | 44 | muy conectada |
+| [[grupo]] | 27 | 1 | 49 | muy conectada |
 | [[alta_grupo]] | 7 | 0 | 0 | — |
-| [[configuracion_grupo]] | 8 | 3 | 0 | — |
+| [[configuracion_grupo]] | 9 | 3 | 0 | — |
 | [[reglamento_grupo]] | 10 | 2 | 1 | — |
 | [[aceptacion_reglamento]] | 7 | 3 | 0 | — |
 | [[historial_estado_grupo]] | 7 | 2 | 0 | — |
-| [[participante]] | 13 | 3 | 24 | muy conectada |
+| [[participante]] | 13 | 3 | 26 | muy conectada |
 | [[cupo]] | 8 | 2 | 7 | muy conectada |
-| [[traspaso_cupo]] | 11 | 4 | 0 | — |
-| [[solicitud_retiro]] | 10 | 2 | 0 | — |
-| [[solicitud_ingreso]] | 15 | 4 | 0 | — |
+| [[traspaso_cupo]] | 10 | 4 | 0 | — |
+| [[solicitud_retiro]] | 9 | 2 | 0 | — |
+| [[solicitud_ingreso]] | 14 | 4 | 0 | — |
 | [[decision_ingreso]] | 16 | 0 | 0 | — |
 | [[sustitucion_administrador]] | 10 | 0 | 0 | — |
 | [[enlace_grupo]] | 8 | 2 | 1 | — |
 | [[invitacion]] | 16 | 3 | 0 | — |
-| [[periodo]] | 13 | 1 | 6 | — |
-| [[turno]] | 10 | 3 | 2 | — |
+| [[periodo]] | 11 | 1 | 7 | muy conectada |
+| [[turno]] | 9 | 3 | 5 | muy conectada |
 | [[sorteo_turnos]] | 14 | 2 | 0 | — |
 | [[snapshot_sorteo]] | 10 | 0 | 0 | — |
-| [[calificacion_turno]] | 13 | 3 | 0 | — |
 | [[dia_no_habil]] | 5 | 1 | 0 | — |
 | [[postulacion_emparejamiento]] | 11 | 1 | 1 | — |
 | [[criterio_emparejamiento]] | 8 | 0 | 1 | — |
 | [[propuesta_grupo]] | 10 | 2 | 1 | — |
 | [[propuesta_postulacion]] | 4 | 2 | 0 | — |
-| [[acuerdo]] | 16 | 2 | 7 | muy conectada |
+| [[acuerdo]] | 15 | 2 | 8 | muy conectada |
 | [[voto_participante]] | 7 | 2 | 0 | — |
 
 ## 03 — Aportes, Pagos QR y Conciliación
@@ -97,32 +85,28 @@ Las **368 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | Tabla | Columnas | Sal. | Ent. | Notas |
 | --- | --: | --: | --: | --- |
 | [[politica_mora]] | 10 | 1 | 2 | — |
-| [[obligacion_aporte]] | 22 | 7 | 7 | muy conectada |
-| [[preferencia_pago_automatico]] | 4 | 1 | 0 | — |
+| [[obligacion_aporte]] | 22 | 7 | 8 | muy conectada |
 | [[plan_regularizacion]] | 7 | 2 | 2 | — |
-| [[proveedor_pago]] | 13 | 0 | 8 | muy conectada |
-| [[orden_cobro]] | 14 | 2 | 4 | — |
+| [[proveedor_pago]] | 12 | 0 | 8 | muy conectada |
+| [[orden_cobro]] | 11 | 2 | 4 | — |
 | [[qr_cobro]] | 9 | 1 | 0 | — |
 | [[enlace_pago_rapido]] | 6 | 2 | 0 | — |
 | [[intento_pago]] | 10 | 1 | 1 | — |
-| [[pago]] | 18 | 4 | 9 | muy conectada |
+| [[pago]] | 19 | 4 | 10 | muy conectada |
+| [[comprobante_manual]] | 9 | 3 | 0 | — |
 | [[constancia_pago]] | 7 | 1 | 0 | — |
-| [[reembolso]] | 12 | 3 | 1 | — |
-| [[historial_estado_pago]] | 6 | 1 | 0 | — |
-| [[historial_estado_webhook]] | 7 | 1 | 0 | — |
-| [[historial_estado_reembolso]] | 6 | 2 | 0 | — |
-| [[disputa_pago]] | 11 | 1 | 0 | — |
-| [[extracto_bancario]] | 11 | 2 | 1 | — |
+| [[reembolso]] | 10 | 3 | 0 | — |
+| [[disputa_pago]] | 10 | 1 | 0 | — |
+| [[extracto_bancario]] | 10 | 2 | 1 | — |
 | [[movimiento_bancario]] | 9 | 1 | 2 | — |
-| [[conciliacion]] | 9 | 3 | 1 | — |
-| [[excepcion_conciliacion]] | 11 | 2 | 0 | — |
+| [[conciliacion]] | 8 | 3 | 1 | — |
+| [[excepcion_conciliacion]] | 10 | 2 | 0 | — |
 | [[webhook_pasarela]] | 13 | 2 | 0 | — |
-| [[webhook_clave]] | 4 | 0 | 0 | — |
-| [[tipo_cambio]] | 8 | 0 | 0 | — |
+| [[tipo_cambio]] | 7 | 0 | 0 | — |
 | [[cuenta_contable]] | 12 | 3 | 12 | muy conectada |
 | [[asiento_contable]] | 11 | 4 | 12 | append-only, muy conectada |
 | [[movimiento_contable]] | 7 | 2 | 0 | append-only |
-| [[cierre_diario]] | 11 | 1 | 1 | — |
+| [[cierre_diario]] | 10 | 1 | 1 | — |
 
 ## 04 — Entregas de Fondo
 
@@ -130,21 +114,19 @@ Las **368 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 
 | Tabla | Columnas | Sal. | Ent. | Notas |
 | --- | --: | --: | --: | --- |
-| [[entrega_fondo]] | 23 | 8 | 11 | muy conectada |
-| [[deduccion_entrega]] | 10 | 1 | 1 | — |
+| [[entrega_fondo]] | 23 | 8 | 9 | muy conectada |
+| [[deduccion_entrega]] | 9 | 1 | 1 | — |
 | [[regla_entrega]] | 8 | 0 | 1 | — |
 | [[validacion_pre_entrega]] | 10 | 3 | 0 | — |
-| [[cuenta_bancaria_beneficiario]] | 17 | 1 | 3 | — |
-| [[orden_desembolso]] | 16 | 3 | 1 | — |
+| [[cuenta_bancaria_beneficiario]] | 16 | 1 | 2 | — |
+| [[orden_desembolso]] | 12 | 3 | 1 | — |
 | [[intento_desembolso]] | 9 | 1 | 0 | — |
 | [[confirmacion_recepcion]] | 10 | 2 | 0 | — |
-| [[incidencia_entrega]] | 15 | 3 | 0 | — |
+| [[incidencia_entrega]] | 14 | 3 | 0 | — |
 | [[historial_estado_entrega]] | 7 | 2 | 0 | — |
-| [[fondeo_entrega]] | 15 | 3 | 0 | — |
-| [[evidencia_step_up_entrega]] | 7 | 2 | 0 | — |
-| [[pedido_refondeo]] | 5 | 2 | 0 | — |
-| [[turno_del_grupo]] | 8 | 0 | 0 | — |
-| [[verificacion_cuenta_destino]] | 10 | 3 | 1 | — |
+| [[fondeo_entrega]] | 16 | 2 | 0 | — |
+| [[oferta_turno]] | 15 | 4 | 1 | — |
+| [[cesion_derecho]] | 17 | 4 | 0 | — |
 
 ## 05 — Notificaciones y Comunicaciones
 
@@ -154,11 +136,9 @@ Las **368 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | --- | --: | --: | --: | --- |
 | [[evento_notificable]] | 12 | 0 | 3 | — |
 | [[plantilla_mensaje]] | 9 | 1 | 1 | — |
-| [[version_plantilla]] | 17 | 1 | 1 | — |
-| [[proveedor_mensajeria]] | 11 | 0 | 2 | — |
-| [[cambio_proveedor]] | 13 | 1 | 0 | — |
-| [[evidencia_step_up_mensajeria]] | 7 | 1 | 0 | — |
-| [[canal_vinculado]] | 13 | 1 | 2 | — |
+| [[version_plantilla]] | 11 | 1 | 1 | — |
+| [[proveedor_mensajeria]] | 11 | 0 | 1 | — |
+| [[canal_vinculado]] | 12 | 1 | 2 | — |
 | [[lista_supresion]] | 8 | 0 | 0 | — |
 | [[notificacion]] | 11 | 2 | 5 | — |
 | [[envio_notificacion]] | 22 | 4 | 3 | — |
@@ -169,7 +149,7 @@ Las **368 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | [[respuesta_entrante]] | 8 | 2 | 0 | — |
 | [[programacion_recordatorio]] | 9 | 2 | 0 | — |
 | [[bandeja_entrada]] | 9 | 2 | 0 | — |
-| [[aviso_interno]] | 10 | 1 | 0 | — |
+| [[aviso_interno]] | 9 | 1 | 0 | — |
 
 ## 06 — Transparencia y Reputación
 
@@ -177,7 +157,7 @@ Las **368 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 
 | Tabla | Columnas | Sal. | Ent. | Notas |
 | --- | --: | --: | --: | --- |
-| [[modelo_scoring]] | 12 | 0 | 4 | — |
+| [[modelo_scoring]] | 12 | 0 | 3 | — |
 | [[peso_factor]] | 7 | 1 | 0 | — |
 | [[regla_impacto_evento]] | 8 | 1 | 0 | — |
 | [[evento_reputacion]] | 15 | 4 | 1 | append-only |
@@ -187,9 +167,6 @@ Las **368 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | [[certificado_reputacion]] | 10 | 2 | 0 | — |
 | [[insignia_logro]] | 6 | 0 | 1 | — |
 | [[insignia_otorgada]] | 6 | 2 | 0 | — |
-| [[logro_de_grupo]] | 6 | 1 | 0 | — |
-| [[etapa]] | 7 | 1 | 1 | — |
-| [[desbloqueo_etapa]] | 6 | 1 | 0 | — |
 | [[metrica_grupo]] | 9 | 2 | 0 | — |
 | [[bloque_transparencia]] | 11 | 1 | 1 | — |
 | [[registro_sellado]] | 7 | 1 | 0 | append-only |
@@ -203,7 +180,7 @@ Las **368 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 
 | Tabla | Columnas | Sal. | Ent. | Notas |
 | --- | --: | --: | --: | --- |
-| [[organizador]] | 16 | 1 | 3 | — |
+| [[organizador]] | 15 | 1 | 6 | — |
 | [[evaluacion_desempeno]] | 13 | 1 | 2 | — |
 | [[metrica_organizador]] | 7 | 1 | 0 | — |
 | [[sancion_organizador]] | 9 | 3 | 1 | — |
@@ -218,10 +195,10 @@ Las **368 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 
 | Tabla | Columnas | Sal. | Ent. | Notas |
 | --- | --: | --: | --: | --- |
-| [[fondo_garantia]] | 13 | 2 | 3 | — |
-| [[movimiento_fondo]] | 12 | 3 | 2 | append-only |
+| [[fondo_garantia]] | 14 | 3 | 3 | — |
+| [[movimiento_fondo]] | 11 | 3 | 2 | append-only |
 | [[devolucion_fondo]] | 9 | 2 | 0 | — |
-| [[registro_incumplimiento]] | 30 | 9 | 10 | append-only, muy conectada |
+| [[registro_incumplimiento]] | 30 | 9 | 11 | append-only, muy conectada |
 | [[evidencia_incumplimiento]] | 10 | 2 | 0 | — |
 | [[historial_estado_incumplimiento]] | 9 | 2 | 0 | append-only |
 | [[descargo_participante]] | 10 | 3 | 0 | — |
@@ -235,9 +212,9 @@ Las **368 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | [[promesa_pago]] | 10 | 2 | 0 | — |
 | [[acuerdo_quita]] | 10 | 3 | 0 | — |
 | [[cobertura_incumplimiento]] | 16 | 7 | 2 | muy conectada |
-| [[deuda_participante]] | 18 | 5 | 3 | muy conectada |
+| [[deuda_participante]] | 18 | 5 | 4 | muy conectada |
 | [[subrogacion]] | 8 | 2 | 0 | — |
-| [[abono_recuperacion]] | 14 | 5 | 0 | append-only |
+| [[abono_recuperacion]] | 13 | 5 | 0 | append-only |
 | [[castigo_deuda]] | 9 | 3 | 0 | — |
 | [[politica_sancion]] | 8 | 1 | 3 | — |
 | [[matriz_sancion]] | 10 | 1 | 1 | — |
@@ -266,15 +243,10 @@ Las **368 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | [[definicion_indicador]] | 11 | 0 | 1 | — |
 | [[indicador_kpi]] | 14 | 1 | 0 | — |
 | [[umbral_operativo]] | 6 | 0 | 0 | — |
-| [[catalogo_operativo]] | 12 | 0 | 1 | — |
-| [[elemento_catalogo_operativo]] | 14 | 2 | 0 | — |
 | [[solicitud_datos_personales]] | 10 | 2 | 1 | — |
 | [[proceso_anonimizacion]] | 8 | 2 | 0 | — |
 | [[ticket_soporte]] | 13 | 2 | 1 | — |
 | [[incidente_operativo]] | 13 | 0 | 3 | — |
-| [[disponibilidad_servicio_dia]] | 7 | 0 | 0 | — |
-| [[despliegue_registrado]] | 11 | 0 | 0 | — |
-| [[respaldo_registrado]] | 11 | 0 | 0 | — |
 
 ## 10 — Billetera, Custodia y Dinero Electrónico
 
@@ -283,16 +255,15 @@ Las **368 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | Tabla | Columnas | Sal. | Ent. | Notas |
 | --- | --: | --: | --: | --- |
 | [[politica_billetera]] | 11 | 1 | 1 | — |
-| [[cuenta_billetera]] | 18 | 4 | 15 | muy conectada |
+| [[cuenta_billetera]] | 17 | 4 | 15 | muy conectada |
 | [[saldo_diario_billetera]] | 9 | 1 | 0 | append-only |
-| [[transaccion_billetera]] | 20 | 5 | 16 | append-only, muy conectada |
+| [[transaccion_billetera]] | 20 | 5 | 15 | append-only, muy conectada |
 | [[movimiento_billetera]] | 10 | 2 | 0 | append-only |
-| [[retencion_saldo]] | 14 | 3 | 2 | — |
-| [[reverso_transaccion]] | 10 | 3 | 1 | — |
-| [[solicitud_reverso]] | 11 | 4 | 0 | — |
-| [[instrumento_fondeo]] | 17 | 1 | 2 | — |
+| [[retencion_saldo]] | 12 | 3 | 2 | — |
+| [[reverso_transaccion]] | 10 | 3 | 0 | — |
+| [[instrumento_fondeo]] | 16 | 1 | 2 | — |
 | [[evidencia_mfa_consumida]] | 5 | 1 | 0 | — |
-| [[orden_recarga]] | 20 | 5 | 0 | — |
+| [[orden_recarga]] | 18 | 5 | 0 | — |
 | [[orden_retiro]] | 21 | 7 | 1 | muy conectada |
 | [[transferencia_p2p]] | 11 | 5 | 0 | — |
 | [[cuenta_custodia]] | 14 | 0 | 2 | — |
@@ -304,7 +275,7 @@ Las **368 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | [[respuesta_idempotente]] | 9 | 1 | 0 | — |
 | [[regla_antifraude]] | 10 | 1 | 0 | — |
 | [[evaluacion_antifraude]] | 11 | 3 | 0 | — |
-| [[bloqueo_saldo]] | 16 | 4 | 1 | — |
+| [[bloqueo_saldo]] | 15 | 3 | 1 | — |
 | [[estado_cuenta_billetera]] | 13 | 1 | 0 | — |
 | [[certificado_saldo]] | 10 | 2 | 0 | — |
 | [[solicitud_cierre_billetera]] | 10 | 3 | 0 | — |
@@ -318,16 +289,13 @@ Las **368 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | Tabla | Columnas | Sal. | Ent. | Notas |
 | --- | --: | --: | --: | --- |
 | [[catalogo_hecho_generador]] | 8 | 0 | 1 | — |
-| [[tarifario]] | 16 | 2 | 9 | muy conectada |
+| [[tarifario]] | 15 | 2 | 9 | muy conectada |
 | [[politica_redondeo]] | 6 | 0 | 1 | — |
-| [[concepto_tarifa]] | 22 | 4 | 3 | — |
+| [[concepto_tarifa]] | 22 | 4 | 4 | muy conectada |
 | [[regla_tarifa]] | 12 | 1 | 0 | — |
-| [[segmento_comercial]] | 6 | 0 | 1 | — |
+| [[segmento_comercial]] | 6 | 0 | 2 | — |
 | [[asignacion_tarifario]] | 11 | 5 | 0 | — |
 | [[tarifa_congelada_grupo]] | 8 | 3 | 0 | — |
-| [[parametro_financiero]] | 5 | 0 | 2 | — |
-| [[version_parametro]] | 18 | 1 | 1 | — |
-| [[parametro_congelado_grupo]] | 6 | 2 | 0 | — |
 | [[simulacion_tarifa]] | 8 | 2 | 0 | — |
 | [[cambio_tarifario]] | 12 | 3 | 0 | — |
 | [[cotizacion_comision]] | 15 | 2 | 1 | — |
@@ -335,7 +303,7 @@ Las **368 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | [[cargo_comision]] | 12 | 4 | 0 | — |
 | [[campana_promocional]] | 11 | 1 | 1 | — |
 | [[aplicacion_promocion]] | 5 | 2 | 0 | — |
-| [[devolucion_comision]] | 14 | 5 | 2 | — |
+| [[devolucion_comision]] | 12 | 4 | 2 | — |
 | [[cuenta_por_cobrar_comision]] | 10 | 3 | 0 | — |
 | [[impuesto]] | 9 | 1 | 1 | — |
 | [[calculo_impuesto]] | 8 | 2 | 0 | — |
@@ -344,7 +312,7 @@ Las **368 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | [[evento_significativo_sin]] | 14 | 1 | 1 | — |
 | [[factura_electronica]] | 26 | 5 | 2 | — |
 | [[nota_credito_debito]] | 9 | 2 | 0 | — |
-| [[liquidacion_ingresos]] | 18 | 2 | 1 | — |
+| [[liquidacion_ingresos]] | 17 | 2 | 1 | — |
 | [[costo_proveedor_operacion]] | 12 | 3 | 0 | — |
 
 ## 12 — Cumplimiento Regulatorio y Consumidor Financiero
@@ -356,11 +324,11 @@ Las **368 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | [[matriz_riesgo_lft]] | 10 | 1 | 2 | — |
 | [[factor_riesgo_evaluado]] | 8 | 2 | 0 | — |
 | [[calificacion_riesgo_cliente]] | 13 | 3 | 2 | — |
-| [[debida_diligencia]] | 14 | 4 | 0 | — |
+| [[debida_diligencia]] | 14 | 5 | 0 | — |
 | [[perfil_transaccional]] | 12 | 1 | 1 | — |
 | [[desvio_perfil]] | 12 | 3 | 0 | — |
 | [[declaracion_pep]] | 12 | 2 | 0 | — |
-| [[beneficiario_final]] | 9 | 1 | 0 | — |
+| [[beneficiario_final]] | 8 | 1 | 0 | — |
 | [[declaracion_origen_fondos]] | 12 | 3 | 1 | — |
 | [[revision_periodica_kyc]] | 8 | 3 | 0 | — |
 | [[expediente_cliente]] | 9 | 2 | 0 | — |
@@ -370,7 +338,7 @@ Las **368 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | [[umbral_reporte_uif]] | 13 | 0 | 1 | — |
 | [[registro_operacion_relevante]] | 25 | 6 | 1 | append-only |
 | [[catalogo_reporte_regulatorio]] | 10 | 0 | 1 | — |
-| [[reporte_regulatorio]] | 16 | 4 | 2 | — |
+| [[reporte_regulatorio]] | 15 | 4 | 2 | — |
 | [[envio_regulatorio]] | 10 | 2 | 1 | — |
 | [[observacion_regulatoria]] | 13 | 2 | 0 | — |
 | [[requerimiento_autoridad]] | 14 | 3 | 0 | — |
@@ -378,7 +346,7 @@ Las **368 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | [[aceptacion_contrato]] | 9 | 4 | 0 | — |
 | [[documento_publicado]] | 9 | 1 | 0 | — |
 | [[punto_reclamo]] | 7 | 1 | 1 | — |
-| [[reclamo_cliente]] | 27 | 5 | 2 | — |
+| [[reclamo_cliente]] | 25 | 5 | 2 | — |
 | [[instancia_reclamo]] | 9 | 1 | 0 | — |
 | [[evento_riesgo_operativo]] | 18 | 2 | 2 | append-only |
 | [[control_interno]] | 10 | 1 | 1 | — |
@@ -389,7 +357,7 @@ Las **368 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | [[oficial_cumplimiento]] | 8 | 1 | 0 | — |
 | [[capacitacion_cumplimiento]] | 10 | 1 | 0 | — |
 | [[licencia_regulatoria]] | 14 | 1 | 1 | — |
-| [[entorno_prueba_regulado]] | 12 | 1 | 0 | — |
+| [[entorno_prueba_regulado]] | 11 | 1 | 0 | — |
 | [[comite_gobierno]] | 6 | 0 | 1 | — |
 | [[acta_comite]] | 11 | 2 | 3 | append-only |
 | [[politica_interna]] | 13 | 2 | 1 | — |
@@ -405,7 +373,6 @@ Las **368 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | [[reporte_operacion_sospechosa]] | 10 | 2 | 2 | — |
 | [[lista_restrictiva_externa]] | 5 | 0 | 1 | — |
 | [[coincidencia_lista]] | 8 | 3 | 0 | — |
-| [[cribado_contraparte]] | 12 | 2 | 0 | — |
 
 ## 13 — Contabilidad Financiera y ERP
 
@@ -431,6 +398,7 @@ Las **368 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | [[asiento_plantilla]] | 7 | 1 | 1 | — |
 | [[linea_plantilla_asiento]] | 6 | 2 | 0 | — |
 | [[estado_financiero_generado]] | 7 | 2 | 0 | append-only |
+| [[cribado_contraparte]] | 12 | 2 | 0 | — |
 
 ## 14 — Publicidad y Campañas
 
@@ -438,42 +406,31 @@ Las **368 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 
 | Tabla | Columnas | Sal. | Ent. | Notas |
 | --- | --: | --: | --: | --- |
-| [[socio_comercial]] | 14 | 2 | 13 | muy conectada |
-| [[anunciante]] | 8 | 1 | 2 | — |
+| [[socio_comercial]] | 9 | 1 | 1 | — |
+| [[anunciante]] | 7 | 2 | 2 | — |
 | [[cuenta_publicitaria]] | 7 | 1 | 2 | — |
 | [[campana_publicitaria]] | 11 | 2 | 1 | — |
 | [[segmento_audiencia]] | 6 | 1 | 1 | — |
 | [[espacio_publicitario]] | 6 | 0 | 1 | — |
 | [[conjunto_anuncios]] | 10 | 3 | 1 | — |
-| [[pieza_creativa]] | 8 | 1 | 4 | — |
-| [[publicacion_comercial]] | 13 | 3 | 5 | muy conectada |
-| [[compra_a_aliado]] | 18 | 5 | 4 | muy conectada |
-| [[sucursal_socio]] | 13 | 1 | 1 | — |
-| [[publicacion_imagen]] | 7 | 2 | 0 | — |
-| [[publicacion_guardada]] | 5 | 2 | 0 | — |
-| [[codigo_de_entrega]] | 8 | 1 | 0 | — |
-| [[representante_socio_comercial]] | 9 | 3 | 2 | — |
-| [[permiso_usuario_socio]] | 7 | 3 | 0 | — |
-| [[sucursal_usuario_socio]] | 7 | 3 | 0 | — |
-| [[beneficiario_final_socio]] | 12 | 2 | 0 | — |
-| [[actuacion_expediente_kyb]] | 5 | 2 | 0 | — |
-| [[paquete_socio]] | 17 | 2 | 2 | — |
-| [[paquete_socio_categoria]] | 5 | 2 | 0 | — |
-| [[paquete_asignado_socio]] | 8 | 3 | 0 | — |
-| [[expediente_kyb_socio]] | 14 | 3 | 0 | — |
+| [[pieza_creativa]] | 8 | 1 | 3 | — |
+| [[publicacion_comercial]] | 13 | 3 | 3 | — |
+| [[compra_a_aliado]] | 15 | 3 | 3 | — |
+| [[representante_socio_comercial]] | 7 | 3 | 0 | — |
+| [[expediente_kyb_socio]] | 13 | 3 | 0 | — |
 | [[documento_socio_comercial]] | 11 | 2 | 0 | — |
 | [[importacion_catalogo]] | 15 | 3 | 1 | — |
 | [[fila_importacion_catalogo]] | 7 | 2 | 0 | — |
 | [[termino_sentimiento]] | 6 | 0 | 0 | — |
-| [[categoria_comercial]] | 7 | 0 | 2 | — |
-| [[resena_compra]] | 17 | 5 | 1 | — |
-| [[denuncia_resena]] | 8 | 2 | 0 | — |
+| [[categoria_comercial]] | 7 | 0 | 1 | — |
+| [[resena_compra]] | 16 | 5 | 1 | — |
+| [[denuncia_resena]] | 7 | 2 | 0 | — |
 | [[sugerencia_socio]] | 11 | 3 | 0 | — |
 | [[compra_a_aliado_operacion]] | 5 | 1 | 0 | — |
 | [[revision_creativa]] | 6 | 2 | 0 | — |
 | [[anuncio]] | 6 | 2 | 1 | — |
-| [[impresion_anuncio]] | 7 | 2 | 2 | append-only |
-| [[clic_anuncio]] | 7 | 2 | 1 | append-only |
+| [[impresion_anuncio]] | 6 | 2 | 2 | append-only |
+| [[clic_anuncio]] | 6 | 2 | 1 | append-only |
 | [[conversion_anuncio]] | 6 | 2 | 0 | append-only |
 | [[factura_publicidad]] | 9 | 3 | 0 | append-only |
 

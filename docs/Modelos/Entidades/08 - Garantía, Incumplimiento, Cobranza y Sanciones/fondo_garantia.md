@@ -7,8 +7,8 @@ clase: FondoGarantia
 modulo: "08 — Garantía, Incumplimiento, Cobranza y Sanciones"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 13
-fk_salientes: 2
+columnas: 14
+fk_salientes: 3
 fk_entrantes: 3
 append_only: false
 ---
@@ -24,6 +24,7 @@ append_only: false
 | `id` | UUID | PK | no | PK |
 | `ambito` | VARCHAR(20) | — | no | CK |
 | `grupo_id` | UUID | FK UQ | sí | FK, NULL, UQ parcial |
+| `politica_cobertura_id` | UUID | FK | no | FK |
 | `cuenta_contable_id` | UUID | FK | no | FK, M3 |
 | `moneda` | CHAR(3) | — | no | — |
 | `saldo_disponible` | DECIMAL(16,2) | — | no | CK: >= 0 |

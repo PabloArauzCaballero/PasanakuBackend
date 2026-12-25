@@ -40,7 +40,6 @@ append_only: false
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
-| `ck_cribado_contraparte_coincidencias_resultado` | CHECK | `coincidencias`, `resultado` |
 | `ck_cribado_contraparte_persona` | CHECK | `tipo_contraparte`, `usuario_id` |
 | `ck_cribado_contraparte_resuelto` | CHECK | `resuelto_en`, `resuelto_por`, `resultado` |
 

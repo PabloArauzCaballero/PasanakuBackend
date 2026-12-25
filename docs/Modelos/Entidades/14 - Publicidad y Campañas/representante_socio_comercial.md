@@ -6,9 +6,9 @@ tabla: representante_socio_comercial
 clase: RepresentanteSocioComercial
 modulo: "14 — Publicidad y Campañas"
 clave_primaria: [id]
-columnas: 9
+columnas: 7
 fk_salientes: 3
-fk_entrantes: 2
+fk_entrantes: 0
 append_only: false
 ---
 
@@ -25,10 +25,8 @@ append_only: false
 | `usuario_id` | UUID | FK IDX | no | FK, IDX |
 | `estado` | VARCHAR(10) | — | no | CK |
 | `rol` | VARCHAR(10) | — | sí | CK, NULL |
-| `alcance_sucursales` | VARCHAR(10) | — | sí | CK, NULL |
 | `registrado_por` | UUID | FK | no | FK |
 | `creado_en` | TIMESTAMPTZ | — | no | — |
-| `version` | INTEGER | — | sí | NULL |
 
 ## Reglas del catálogo
 
@@ -46,16 +44,9 @@ append_only: false
 | `socio_comercial_id` | [[socio_comercial]] | 14 | no | [[representante_socio_comercial.socio_comercial_id → socio_comercial]] |
 | `usuario_id` | [[usuario]] | ↗ 01 | no | [[representante_socio_comercial.usuario_id → usuario]] |
 
-## Referenciada por
-
-| Entidad | Columna | Módulo | Relación |
-| --- | --- | :-: | --- |
-| [[permiso_usuario_socio]] | `representante_socio_comercial_id` | 14 | [[permiso_usuario_socio.representante_socio_comercial_id → representante_socio_comercial]] |
-| [[sucursal_usuario_socio]] | `representante_socio_comercial_id` | 14 | [[sucursal_usuario_socio.representante_socio_comercial_id → representante_socio_comercial]] |
-
 ## Entidades vecinas
 
-[[permiso_usuario_socio]] · [[socio_comercial]] · [[sucursal_usuario_socio]] · [[usuario]]
+[[socio_comercial]] · [[usuario]]
 
 ## Notas del modelo
 

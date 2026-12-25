@@ -6,7 +6,7 @@ tabla: deduccion_entrega
 clase: DeduccionEntrega
 modulo: "04 — Entregas de Fondo"
 clave_primaria: [id]
-columnas: 10
+columnas: 9
 fk_salientes: 1
 fk_entrantes: 1
 append_only: false
@@ -29,15 +29,6 @@ append_only: false
 | `es_obligatoria` | BOOLEAN | — | no | — |
 | `aplicada_en` | TIMESTAMPTZ | — | no | — |
 | `revertida_en` | TIMESTAMPTZ | — | sí | NULL |
-| `clave_idempotencia` | VARCHAR(100) | — | sí | NULL |
-
-## Reglas del catálogo
-
-> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
-
-| Regla | Tipo | Columnas |
-| --- | :-: | --- |
-| `uq_deduccion_entrega_clave` | UNIQUE | `entrega_id`, `clave_idempotencia` |
 
 ## Claves foráneas salientes
 

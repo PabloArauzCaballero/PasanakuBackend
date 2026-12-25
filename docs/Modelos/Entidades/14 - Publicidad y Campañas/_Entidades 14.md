@@ -3,18 +3,18 @@ tags:
   - moc
   - modulo/14-publicidad-y-campanas
 modulo: "14 — Publicidad y Campañas"
-entidades: 38
+entidades: 31
 ---
 
 # 14 — Publicidad y Campañas · entidades
 
-Las **38 tablas** de este módulo. Justificación de negocio en [[14_publicidad_campanas]].
+Las **31 tablas** de este módulo. Justificación de negocio en [[14_publicidad_campanas]].
 
 [[_Entidades|← Todas las entidades]] · [[Index]]
 
 | Tabla | Columnas | FK sal. | FK ent. |
 | --- | --: | --: | --: |
-| [[socio_comercial]] | 14 | 2 | 13 |
+| [[socio_comercial]] | 14 | 2 | 10 |
 | [[anunciante]] | 8 | 1 | 2 |
 | [[cuenta_publicitaria]] | 7 | 1 | 2 |
 | [[campana_publicitaria]] | 11 | 2 | 1 |
@@ -28,20 +28,13 @@ Las **38 tablas** de este módulo. Justificación de negocio en [[14_publicidad_
 | [[publicacion_imagen]] | 7 | 2 | 0 |
 | [[publicacion_guardada]] | 5 | 2 | 0 |
 | [[codigo_de_entrega]] | 8 | 1 | 0 |
-| [[representante_socio_comercial]] | 9 | 3 | 2 |
-| [[permiso_usuario_socio]] | 7 | 3 | 0 |
-| [[sucursal_usuario_socio]] | 7 | 3 | 0 |
-| [[beneficiario_final_socio]] | 12 | 2 | 0 |
-| [[actuacion_expediente_kyb]] | 5 | 2 | 0 |
-| [[paquete_socio]] | 17 | 2 | 2 |
-| [[paquete_socio_categoria]] | 5 | 2 | 0 |
-| [[paquete_asignado_socio]] | 8 | 3 | 0 |
-| [[expediente_kyb_socio]] | 14 | 3 | 0 |
+| [[representante_socio_comercial]] | 7 | 3 | 0 |
+| [[expediente_kyb_socio]] | 13 | 3 | 0 |
 | [[documento_socio_comercial]] | 11 | 2 | 0 |
 | [[importacion_catalogo]] | 15 | 3 | 1 |
 | [[fila_importacion_catalogo]] | 7 | 2 | 0 |
 | [[termino_sentimiento]] | 6 | 0 | 0 |
-| [[categoria_comercial]] | 7 | 0 | 2 |
+| [[categoria_comercial]] | 7 | 0 | 1 |
 | [[resena_compra]] | 17 | 5 | 1 |
 | [[denuncia_resena]] | 8 | 2 | 0 |
 | [[sugerencia_socio]] | 11 | 3 | 0 |

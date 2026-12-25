@@ -29,7 +29,7 @@ append_only: true
 | `moneda` | CHAR(3) | — | no | — |
 | `monto_total` | DECIMAL(16,2) | — | no | CK: > 0 |
 | `grupo_id` | UUID | FK IDX | sí | FK, NULL, IDX |
-| `asiento_contable_id` | UUID | FK UQ | sí | FK, NULL, M3 |
+| `asiento_contable_id` | UUID | FK | sí | FK, NULL, M3 |
 | `sesion_id` | UUID | FK | sí | FK, NULL, M1 |
 | `dispositivo_id` | UUID | FK | sí | FK, NULL, M1 |
 | `iniciada_por` | UUID | FK | sí | FK, NULL |
@@ -49,10 +49,7 @@ append_only: true
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
-| `ck_transaccion_billetera_moneda` | CHECK | `moneda` |
 | `ix_transaccion_ocurrida` | INDEX | `ocurrida_en` |
-| `uq_transaccion_billetera_asiento` | UNIQUE | `asiento_contable_id` |
-| `uq_tx_compra_aliado_origen` | UNIQUE parcial | `origen_id` |
 | `uq_tx_compra_mercado_origen` | UNIQUE parcial | `origen_id` |
 | `uq_tx_idem` | UNIQUE | expresión |
 | `uq_tx_inversion_origen` | UNIQUE parcial | `origen_id` |

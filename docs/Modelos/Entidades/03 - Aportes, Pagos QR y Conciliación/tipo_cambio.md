@@ -7,7 +7,7 @@ clase: TipoCambio
 modulo: "03 — Aportes, Pagos QR y Conciliación"
 estereotipo: Objeto de valor
 clave_primaria: [id]
-columnas: 8
+columnas: 7
 fk_salientes: 0
 fk_entrantes: 0
 append_only: false
@@ -27,16 +27,7 @@ append_only: false
 | `fecha` | DATE | IDX | no | IDX |
 | `tipo_cambio` | DECIMAL(12,6) | — | no | CK: > 0 |
 | `fuente` | VARCHAR(15) | — | no | CK |
-| `fuente_url` | VARCHAR(500) | — | sí | NULL |
 | `cargado_en` | TIMESTAMPTZ | — | no | — |
-
-## Reglas del catálogo
-
-> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
-
-| Regla | Tipo | Columnas |
-| --- | :-: | --- |
-| `ck_tipo_cambio_url_del_bcb` | CHECK | `fuente`, `fuente_url` |
 
 ## Notas del modelo
 

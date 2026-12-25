@@ -30,7 +30,7 @@ append_only: true
 | `grupo_id` | UUID | FK IDX | sí | FK, NULL, IDX |
 | `periodo_contable_id` | UUID | FK IDX | sí | FK, NULL, IDX, M13 |
 | `estado` | VARCHAR(15) | — | no | CK |
-| `asiento_reversa_id` | UUID | FK UQ | sí | FK, NULL |
+| `asiento_reversa_id` | UUID | FK | sí | FK, NULL |
 | `registrado_por` | UUID | FK | sí | FK, NULL |
 
 ## Reglas del catálogo
@@ -41,7 +41,6 @@ append_only: true
 | --- | :-: | --- |
 | `ck_asiento_reversa_distinta` | CHECK | `asiento_reversa_id`, `id` |
 | `ck_asiento_reversado_enlazado` | CHECK | `asiento_reversa_id`, `estado` |
-| `uq_asiento_contable_reversa_unica` | UNIQUE | `asiento_reversa_id` |
 
 ## Claves foráneas salientes
 

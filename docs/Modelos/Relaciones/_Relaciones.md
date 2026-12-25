@@ -2,13 +2,13 @@
 tags:
   - moc
   - indice
-relaciones_fk: 726
-cross_modulo: 348
+relaciones_fk: 667
+cross_modulo: 347
 ---
 
 # Índice de relaciones (claves foráneas)
 
-Las **726 claves foráneas** del modelo. **348** cruzan módulos.
+Las **667 claves foráneas** del modelo. **347** cruzan módulos.
 
 [[Index|← Índice general]] · [[_Entidades|Entidades →]]
 
@@ -39,13 +39,14 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[asiento_contable]] | `periodo_contable_id` | [[periodo_contable]] | 03 → 13 | sí | [[asiento_contable.periodo_contable_id → periodo_contable\|ver]] |
 | [[asiento_contable]] | `registrado_por` | [[usuario]] | 03 → 01 | sí | [[asiento_contable.registrado_por → usuario\|ver]] |
 | [[cierre_diario]] | `cerrado_por` | [[usuario]] | 03 → 01 | no | [[cierre_diario.cerrado_por → usuario\|ver]] |
+| [[comprobante_manual]] | `revisado_por` | [[usuario]] | 03 → 01 | sí | [[comprobante_manual.revisado_por → usuario\|ver]] |
+| [[comprobante_manual]] | `segunda_revision_por` | [[usuario]] | 03 → 01 | sí | [[comprobante_manual.segunda_revision_por → usuario\|ver]] |
 | [[conciliacion]] | `conciliado_por` | [[usuario]] | 03 → 01 | sí | [[conciliacion.conciliado_por → usuario\|ver]] |
 | [[cuenta_contable]] | `grupo_id` | [[grupo]] | 03 → 02 | sí | [[cuenta_contable.grupo_id → grupo\|ver]] |
 | [[cuenta_contable]] | `participante_id` | [[participante]] | 03 → 02 | sí | [[cuenta_contable.participante_id → participante\|ver]] |
 | [[enlace_pago_rapido]] | `token_id` | [[token_verificacion]] | 03 → 01 | no | [[enlace_pago_rapido.token_id → token_verificacion\|ver]] |
 | [[excepcion_conciliacion]] | `asignada_a` | [[usuario]] | 03 → 01 | sí | [[excepcion_conciliacion.asignada_a → usuario\|ver]] |
 | [[extracto_bancario]] | `importado_por` | [[usuario]] | 03 → 01 | no | [[extracto_bancario.importado_por → usuario\|ver]] |
-| [[historial_estado_reembolso]] | `ejecutado_por` | [[usuario]] | 03 → 01 | no | [[historial_estado_reembolso.ejecutado_por → usuario\|ver]] |
 | [[obligacion_aporte]] | `cupo_id` | [[cupo]] | 03 → 02 | no | [[obligacion_aporte.cupo_id → cupo\|ver]] |
 | [[obligacion_aporte]] | `grupo_id` | [[grupo]] | 03 → 02 | no | [[obligacion_aporte.grupo_id → grupo\|ver]] |
 | [[obligacion_aporte]] | `participante_id` | [[participante]] | 03 → 02 | no | [[obligacion_aporte.participante_id → participante\|ver]] |
@@ -54,9 +55,11 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[plan_regularizacion]] | `aprobado_por` | [[usuario]] | 03 → 01 | no | [[plan_regularizacion.aprobado_por → usuario\|ver]] |
 | [[plan_regularizacion]] | `participante_id` | [[participante]] | 03 → 02 | no | [[plan_regularizacion.participante_id → participante\|ver]] |
 | [[politica_mora]] | `grupo_id` | [[grupo]] | 03 → 02 | sí | [[politica_mora.grupo_id → grupo\|ver]] |
-| [[preferencia_pago_automatico]] | `participante_id` | [[participante]] | 03 → 02 | no | [[preferencia_pago_automatico.participante_id → participante\|ver]] |
 | [[reembolso]] | `aprobado_por` | [[usuario]] | 03 → 01 | sí | [[reembolso.aprobado_por → usuario\|ver]] |
 | [[reembolso]] | `solicitado_por` | [[usuario]] | 03 → 01 | no | [[reembolso.solicitado_por → usuario\|ver]] |
+| [[cesion_derecho]] | `participante_destino_id` | [[participante]] | 04 → 02 | no | [[cesion_derecho.participante_destino_id → participante\|ver]] |
+| [[cesion_derecho]] | `participante_origen_id` | [[participante]] | 04 → 02 | no | [[cesion_derecho.participante_origen_id → participante\|ver]] |
+| [[cesion_derecho]] | `turno_id` | [[turno]] | 04 → 02 | no | [[cesion_derecho.turno_id → turno\|ver]] |
 | [[confirmacion_recepcion]] | `token_confirmacion_id` | [[token_verificacion]] | 04 → 01 | sí | [[confirmacion_recepcion.token_confirmacion_id → token_verificacion\|ver]] |
 | [[cuenta_bancaria_beneficiario]] | `usuario_id` | [[usuario]] | 04 → 01 | no | [[cuenta_bancaria_beneficiario.usuario_id → usuario\|ver]] |
 | [[entrega_fondo]] | `autorizada_por` | [[usuario]] | 04 → 01 | sí | [[entrega_fondo.autorizada_por → usuario\|ver]] |
@@ -66,16 +69,16 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[entrega_fondo]] | `grupo_id` | [[grupo]] | 04 → 02 | no | [[entrega_fondo.grupo_id → grupo\|ver]] |
 | [[entrega_fondo]] | `periodo_id` | [[periodo]] | 04 → 02 | no | [[entrega_fondo.periodo_id → periodo\|ver]] |
 | [[entrega_fondo]] | `turno_id` | [[turno]] | 04 → 02 | no | [[entrega_fondo.turno_id → turno\|ver]] |
-| [[evidencia_step_up_entrega]] | `usuario_id` | [[usuario]] | 04 → 01 | no | [[evidencia_step_up_entrega.usuario_id → usuario\|ver]] |
-| [[fondeo_entrega]] | `fondeada_por` | [[usuario]] | 04 → 01 | sí | [[fondeo_entrega.fondeada_por → usuario\|ver]] |
 | [[fondeo_entrega]] | `turno_id` | [[turno]] | 04 → 02 | no | [[fondeo_entrega.turno_id → turno\|ver]] |
 | [[historial_estado_entrega]] | `ejecutado_por` | [[usuario]] | 04 → 01 | sí | [[historial_estado_entrega.ejecutado_por → usuario\|ver]] |
 | [[incidencia_entrega]] | `asignada_a` | [[usuario]] | 04 → 01 | sí | [[incidencia_entrega.asignada_a → usuario\|ver]] |
-| [[incidencia_entrega]] | `reportada_por` | [[usuario]] | 04 → 01 | sí | [[incidencia_entrega.reportada_por → usuario\|ver]] |
+| [[incidencia_entrega]] | `reportada_por` | [[usuario]] | 04 → 01 | no | [[incidencia_entrega.reportada_por → usuario\|ver]] |
+| [[oferta_turno]] | `cupo_id` | [[cupo]] | 04 → 02 | no | [[oferta_turno.cupo_id → cupo\|ver]] |
+| [[oferta_turno]] | `grupo_id` | [[grupo]] | 04 → 02 | no | [[oferta_turno.grupo_id → grupo\|ver]] |
+| [[oferta_turno]] | `participante_origen_id` | [[participante]] | 04 → 02 | no | [[oferta_turno.participante_origen_id → participante\|ver]] |
+| [[oferta_turno]] | `turno_id` | [[turno]] | 04 → 02 | no | [[oferta_turno.turno_id → turno\|ver]] |
 | [[orden_desembolso]] | `proveedor_id` | [[proveedor_pago]] | 04 → 03 | no | [[orden_desembolso.proveedor_id → proveedor_pago\|ver]] |
-| [[pedido_refondeo]] | `pedido_por` | [[usuario]] | 04 → 01 | no | [[pedido_refondeo.pedido_por → usuario\|ver]] |
 | [[validacion_pre_entrega]] | `omitida_por` | [[usuario]] | 04 → 01 | sí | [[validacion_pre_entrega.omitida_por → usuario\|ver]] |
-| [[verificacion_cuenta_destino]] | `verificada_por` | [[usuario]] | 04 → 01 | no | [[verificacion_cuenta_destino.verificada_por → usuario\|ver]] |
 | [[aviso_interno]] | `usuario_id` | [[usuario]] | 05 → 01 | sí | [[aviso_interno.usuario_id → usuario\|ver]] |
 | [[bandeja_entrada]] | `usuario_id` | [[usuario]] | 05 → 01 | no | [[bandeja_entrada.usuario_id → usuario\|ver]] |
 | [[canal_vinculado]] | `usuario_id` | [[usuario]] | 05 → 01 | no | [[canal_vinculado.usuario_id → usuario\|ver]] |
@@ -89,7 +92,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[evento_reputacion]] | `participante_id` | [[participante]] | 06 → 02 | sí | [[evento_reputacion.participante_id → participante\|ver]] |
 | [[evento_reputacion]] | `usuario_id` | [[usuario]] | 06 → 01 | no | [[evento_reputacion.usuario_id → usuario\|ver]] |
 | [[insignia_otorgada]] | `usuario_id` | [[usuario]] | 06 → 01 | no | [[insignia_otorgada.usuario_id → usuario\|ver]] |
-| [[logro_de_grupo]] | `grupo_id` | [[grupo]] | 06 → 02 | no | [[logro_de_grupo.grupo_id → grupo\|ver]] |
 | [[metrica_grupo]] | `grupo_id` | [[grupo]] | 06 → 02 | no | [[metrica_grupo.grupo_id → grupo\|ver]] |
 | [[metrica_grupo]] | `periodo_id` | [[periodo]] | 06 → 02 | sí | [[metrica_grupo.periodo_id → periodo\|ver]] |
 | [[puntaje_reputacion]] | `usuario_id` | [[usuario]] | 06 → 01 | no | [[puntaje_reputacion.usuario_id → usuario\|ver]] |
@@ -166,7 +168,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[bitacora_evento]] | `suplantando_a_usuario_id` | [[usuario]] | 09 → 01 | sí | [[bitacora_evento.suplantando_a_usuario_id → usuario\|ver]] |
 | [[ejecucion_reporte]] | `grupo_id` | [[grupo]] | 09 → 02 | sí | [[ejecucion_reporte.grupo_id → grupo\|ver]] |
 | [[ejecucion_reporte]] | `solicitado_por` | [[usuario]] | 09 → 01 | no | [[ejecucion_reporte.solicitado_por → usuario\|ver]] |
-| [[elemento_catalogo_operativo]] | `actualizado_por` | [[usuario]] | 09 → 01 | sí | [[elemento_catalogo_operativo.actualizado_por → usuario\|ver]] |
 | [[proceso_anonimizacion]] | `usuario_id` | [[usuario]] | 09 → 01 | no | [[proceso_anonimizacion.usuario_id → usuario\|ver]] |
 | [[registro_acceso_datos]] | `usuario_afectado_id` | [[usuario]] | 09 → 01 | no | [[registro_acceso_datos.usuario_afectado_id → usuario\|ver]] |
 | [[registro_acceso_datos]] | `usuario_consultor_id` | [[usuario]] | 09 → 01 | no | [[registro_acceso_datos.usuario_consultor_id → usuario\|ver]] |
@@ -175,7 +176,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[ticket_soporte]] | `asignado_a` | [[usuario]] | 09 → 01 | sí | [[ticket_soporte.asignado_a → usuario\|ver]] |
 | [[ticket_soporte]] | `usuario_id` | [[usuario]] | 09 → 01 | no | [[ticket_soporte.usuario_id → usuario\|ver]] |
 | [[bloqueo_saldo]] | `levantada_por` | [[usuario]] | 10 → 01 | sí | [[bloqueo_saldo.levantada_por → usuario\|ver]] |
-| [[bloqueo_saldo]] | `registrado_por` | [[usuario]] | 10 → 01 | sí | [[bloqueo_saldo.registrado_por → usuario\|ver]] |
 | [[certificado_saldo]] | `solicitado_por` | [[usuario]] | 10 → 01 | no | [[certificado_saldo.solicitado_por → usuario\|ver]] |
 | [[conciliacion_custodia]] | `cierre_diario_id` | [[cierre_diario]] | 10 → 03 | sí | [[conciliacion_custodia.cierre_diario_id → cierre_diario\|ver]] |
 | [[conciliacion_custodia]] | `ejecutada_por` | [[usuario]] | 10 → 01 | sí | [[conciliacion_custodia.ejecutada_por → usuario\|ver]] |
@@ -186,7 +186,7 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[descuadre_custodia]] | `resuelto_por` | [[usuario]] | 10 → 01 | sí | [[descuadre_custodia.resuelto_por → usuario\|ver]] |
 | [[evaluacion_antifraude]] | `revisada_por` | [[usuario]] | 10 → 01 | sí | [[evaluacion_antifraude.revisada_por → usuario\|ver]] |
 | [[evidencia_mfa_consumida]] | `usuario_id` | [[usuario]] | 10 → 01 | no | [[evidencia_mfa_consumida.usuario_id → usuario\|ver]] |
-| [[instrumento_fondeo]] | `usuario_id` | [[usuario]] | 10 → 01 | sí | [[instrumento_fondeo.usuario_id → usuario\|ver]] |
+| [[instrumento_fondeo]] | `usuario_id` | [[usuario]] | 10 → 01 | no | [[instrumento_fondeo.usuario_id → usuario\|ver]] |
 | [[movimiento_custodia]] | `movimiento_bancario_id` | [[movimiento_bancario]] | 10 → 03 | sí | [[movimiento_custodia.movimiento_bancario_id → movimiento_bancario\|ver]] |
 | [[orden_recarga]] | `pago_id` | [[pago]] | 10 → 03 | sí | [[orden_recarga.pago_id → pago\|ver]] |
 | [[orden_recarga]] | `proveedor_id` | [[proveedor_pago]] | 10 → 03 | sí | [[orden_recarga.proveedor_id → proveedor_pago\|ver]] |
@@ -199,8 +199,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[retencion_saldo]] | `liberada_por` | [[usuario]] | 10 → 01 | sí | [[retencion_saldo.liberada_por → usuario\|ver]] |
 | [[reverso_transaccion]] | `autorizada_por` | [[usuario]] | 10 → 01 | no | [[reverso_transaccion.autorizada_por → usuario\|ver]] |
 | [[solicitud_cierre_billetera]] | `aprobada_por` | [[usuario]] | 10 → 01 | sí | [[solicitud_cierre_billetera.aprobada_por → usuario\|ver]] |
-| [[solicitud_reverso]] | `autorizada_por` | [[usuario]] | 10 → 01 | sí | [[solicitud_reverso.autorizada_por → usuario\|ver]] |
-| [[solicitud_reverso]] | `solicitada_por` | [[usuario]] | 10 → 01 | no | [[solicitud_reverso.solicitada_por → usuario\|ver]] |
 | [[transaccion_billetera]] | `asiento_contable_id` | [[asiento_contable]] | 10 → 03 | sí | [[transaccion_billetera.asiento_contable_id → asiento_contable\|ver]] |
 | [[transaccion_billetera]] | `dispositivo_id` | [[dispositivo]] | 10 → 01 | sí | [[transaccion_billetera.dispositivo_id → dispositivo\|ver]] |
 | [[transaccion_billetera]] | `grupo_id` | [[grupo]] | 10 → 02 | sí | [[transaccion_billetera.grupo_id → grupo\|ver]] |
@@ -226,9 +224,8 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[devengo_comision]] | `grupo_id` | [[grupo]] | 11 → 02 | sí | [[devengo_comision.grupo_id → grupo\|ver]] |
 | [[devengo_comision]] | `participante_id` | [[participante]] | 11 → 02 | sí | [[devengo_comision.participante_id → participante\|ver]] |
 | [[devengo_comision]] | `usuario_obligado_id` | [[usuario]] | 11 → 01 | no | [[devengo_comision.usuario_obligado_id → usuario\|ver]] |
-| [[devolucion_comision]] | `autorizada_por` | [[usuario]] | 11 → 01 | sí | [[devolucion_comision.autorizada_por → usuario\|ver]] |
+| [[devolucion_comision]] | `autorizada_por` | [[usuario]] | 11 → 01 | no | [[devolucion_comision.autorizada_por → usuario\|ver]] |
 | [[devolucion_comision]] | `reclamo_id` | [[reclamo_cliente]] | 11 → 12 | sí | [[devolucion_comision.reclamo_id → reclamo_cliente\|ver]] |
-| [[devolucion_comision]] | `solicitada_por` | [[usuario]] | 11 → 01 | sí | [[devolucion_comision.solicitada_por → usuario\|ver]] |
 | [[devolucion_comision]] | `transaccion_id` | [[transaccion_billetera]] | 11 → 10 | sí | [[devolucion_comision.transaccion_id → transaccion_billetera\|ver]] |
 | [[evento_significativo_sin]] | `registrado_por` | [[usuario]] | 11 → 01 | sí | [[evento_significativo_sin.registrado_por → usuario\|ver]] |
 | [[factura_electronica]] | `usuario_id` | [[usuario]] | 11 → 01 | no | [[factura_electronica.usuario_id → usuario\|ver]] |
@@ -264,11 +261,10 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[contrato_adhesion]] | `aprobado_por` | [[usuario]] | 12 → 01 | sí | [[contrato_adhesion.aprobado_por → usuario\|ver]] |
 | [[contrato_tercero]] | `responsable_id` | [[usuario]] | 12 → 01 | sí | [[contrato_tercero.responsable_id → usuario\|ver]] |
 | [[control_interno]] | `responsable_id` | [[usuario]] | 12 → 01 | sí | [[control_interno.responsable_id → usuario\|ver]] |
-| [[cribado_contraparte]] | `resuelto_por` | [[usuario]] | 12 → 01 | sí | [[cribado_contraparte.resuelto_por → usuario\|ver]] |
-| [[cribado_contraparte]] | `usuario_id` | [[usuario]] | 12 → 01 | sí | [[cribado_contraparte.usuario_id → usuario\|ver]] |
 | [[debida_diligencia]] | `aprobada_por` | [[usuario]] | 12 → 01 | sí | [[debida_diligencia.aprobada_por → usuario\|ver]] |
 | [[debida_diligencia]] | `segunda_revision_por` | [[usuario]] | 12 → 01 | sí | [[debida_diligencia.segunda_revision_por → usuario\|ver]] |
 | [[debida_diligencia]] | `usuario_id` | [[usuario]] | 12 → 01 | no | [[debida_diligencia.usuario_id → usuario\|ver]] |
+| [[debida_diligencia]] | `verificacion_kyc_id` | [[verificacion_kyc]] | 12 → 01 | sí | [[debida_diligencia.verificacion_kyc_id → verificacion_kyc\|ver]] |
 | [[declaracion_origen_fondos]] | `transaccion_id` | [[transaccion_billetera]] | 12 → 10 | sí | [[declaracion_origen_fondos.transaccion_id → transaccion_billetera\|ver]] |
 | [[declaracion_origen_fondos]] | `usuario_id` | [[usuario]] | 12 → 01 | no | [[declaracion_origen_fondos.usuario_id → usuario\|ver]] |
 | [[declaracion_origen_fondos]] | `verificada_por` | [[usuario]] | 12 → 01 | sí | [[declaracion_origen_fondos.verificada_por → usuario\|ver]] |
@@ -276,6 +272,8 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[declaracion_pep]] | `verificada_por` | [[usuario]] | 12 → 01 | sí | [[declaracion_pep.verificada_por → usuario\|ver]] |
 | [[designacion_regulatoria]] | `usuario_id` | [[usuario]] | 12 → 01 | no | [[designacion_regulatoria.usuario_id → usuario\|ver]] |
 | [[desvio_perfil]] | `usuario_id` | [[usuario]] | 12 → 01 | no | [[desvio_perfil.usuario_id → usuario\|ver]] |
+| [[cribado_contraparte]] | `resuelto_por` | [[usuario]] | 12 → 01 | sí | [[cribado_contraparte.resuelto_por → usuario\|ver]] |
+| [[cribado_contraparte]] | `usuario_id` | [[usuario]] | 12 → 01 | sí | [[cribado_contraparte.usuario_id → usuario\|ver]] |
 | [[documento_publicado]] | `publicado_por` | [[usuario]] | 12 → 01 | sí | [[documento_publicado.publicado_por → usuario\|ver]] |
 | [[envio_regulatorio]] | `enviado_por` | [[usuario]] | 12 → 01 | sí | [[envio_regulatorio.enviado_por → usuario\|ver]] |
 | [[evaluacion_riesgo_producto]] | `aprobada_por` | [[usuario]] | 12 → 01 | sí | [[evaluacion_riesgo_producto.aprobada_por → usuario\|ver]] |
@@ -334,106 +332,63 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[partida_presupuestaria]] | `cuenta_contable_id` | [[cuenta_contable]] | 13 → 03 | no | [[partida_presupuestaria.cuenta_contable_id → cuenta_contable\|ver]] |
 | [[presupuesto]] | `aprobado_por` | [[usuario]] | 13 → 01 | sí | [[presupuesto.aprobado_por → usuario\|ver]] |
 | [[tercero_comercial]] | `cuenta_contable_id` | [[cuenta_contable]] | 13 → 03 | sí | [[tercero_comercial.cuenta_contable_id → cuenta_contable\|ver]] |
-| [[actuacion_expediente_kyb]] | `realizada_por` | [[usuario]] | 14 → 01 | no | [[actuacion_expediente_kyb.realizada_por → usuario\|ver]] |
-| [[beneficiario_final_socio]] | `declarado_por` | [[usuario]] | 14 → 01 | no | [[beneficiario_final_socio.declarado_por → usuario\|ver]] |
 | [[campana_publicitaria]] | `aprobada_por` | [[usuario]] | 14 → 01 | sí | [[campana_publicitaria.aprobada_por → usuario\|ver]] |
 | [[clic_anuncio]] | `usuario_id` | [[usuario]] | 14 → 01 | sí | [[clic_anuncio.usuario_id → usuario\|ver]] |
-| [[compra_a_aliado]] | `comprada_por` | [[usuario]] | 14 → 01 | no | [[compra_a_aliado.comprada_por → usuario\|ver]] |
-| [[compra_a_aliado]] | `entregada_por` | [[usuario]] | 14 → 01 | sí | [[compra_a_aliado.entregada_por → usuario\|ver]] |
-| [[denuncia_resena]] | `denunciada_por` | [[usuario]] | 14 → 01 | no | [[denuncia_resena.denunciada_por → usuario\|ver]] |
-| [[documento_socio_comercial]] | `subido_por` | [[usuario]] | 14 → 01 | no | [[documento_socio_comercial.subido_por → usuario\|ver]] |
-| [[expediente_kyb_socio]] | `abierto_por` | [[usuario]] | 14 → 01 | no | [[expediente_kyb_socio.abierto_por → usuario\|ver]] |
-| [[expediente_kyb_socio]] | `resuelto_por` | [[usuario]] | 14 → 01 | sí | [[expediente_kyb_socio.resuelto_por → usuario\|ver]] |
 | [[factura_publicidad]] | `cuenta_por_cobrar_id` | [[cuenta_por_cobrar]] | 14 → 13 | sí | [[factura_publicidad.cuenta_por_cobrar_id → cuenta_por_cobrar\|ver]] |
 | [[factura_publicidad]] | `factura_electronica_id` | [[factura_electronica]] | 14 → 11 | sí | [[factura_publicidad.factura_electronica_id → factura_electronica\|ver]] |
-| [[importacion_catalogo]] | `cargada_por` | [[usuario]] | 14 → 01 | no | [[importacion_catalogo.cargada_por → usuario\|ver]] |
-| [[importacion_catalogo]] | `confirmada_por` | [[usuario]] | 14 → 01 | sí | [[importacion_catalogo.confirmada_por → usuario\|ver]] |
 | [[impresion_anuncio]] | `usuario_id` | [[usuario]] | 14 → 01 | sí | [[impresion_anuncio.usuario_id → usuario\|ver]] |
-| [[paquete_asignado_socio]] | `asignado_por` | [[usuario]] | 14 → 01 | sí | [[paquete_asignado_socio.asignado_por → usuario\|ver]] |
-| [[paquete_socio]] | `actualizado_por` | [[usuario]] | 14 → 01 | sí | [[paquete_socio.actualizado_por → usuario\|ver]] |
-| [[paquete_socio]] | `creado_por` | [[usuario]] | 14 → 01 | sí | [[paquete_socio.creado_por → usuario\|ver]] |
-| [[permiso_usuario_socio]] | `otorgado_por` | [[usuario]] | 14 → 01 | no | [[permiso_usuario_socio.otorgado_por → usuario\|ver]] |
-| [[permiso_usuario_socio]] | `revocado_por` | [[usuario]] | 14 → 01 | sí | [[permiso_usuario_socio.revocado_por → usuario\|ver]] |
-| [[publicacion_guardada]] | `usuario_id` | [[usuario]] | 14 → 01 | no | [[publicacion_guardada.usuario_id → usuario\|ver]] |
-| [[representante_socio_comercial]] | `registrado_por` | [[usuario]] | 14 → 01 | no | [[representante_socio_comercial.registrado_por → usuario\|ver]] |
-| [[representante_socio_comercial]] | `usuario_id` | [[usuario]] | 14 → 01 | no | [[representante_socio_comercial.usuario_id → usuario\|ver]] |
-| [[resena_compra]] | `escrita_por` | [[usuario]] | 14 → 01 | no | [[resena_compra.escrita_por → usuario\|ver]] |
-| [[resena_compra]] | `respondida_por` | [[usuario]] | 14 → 01 | sí | [[resena_compra.respondida_por → usuario\|ver]] |
 | [[revision_creativa]] | `revisada_por` | [[usuario]] | 14 → 01 | no | [[revision_creativa.revisada_por → usuario\|ver]] |
 | [[segmento_audiencia]] | `creado_por` | [[usuario]] | 14 → 01 | no | [[segmento_audiencia.creado_por → usuario\|ver]] |
-| [[socio_comercial]] | `representante_legal_id` | [[usuario]] | 14 → 01 | sí | [[socio_comercial.representante_legal_id → usuario\|ver]] |
 | [[socio_comercial]] | `verificado_por` | [[usuario]] | 14 → 01 | sí | [[socio_comercial.verificado_por → usuario\|ver]] |
-| [[sucursal_usuario_socio]] | `otorgado_por` | [[usuario]] | 14 → 01 | no | [[sucursal_usuario_socio.otorgado_por → usuario\|ver]] |
-| [[sucursal_usuario_socio]] | `revocado_por` | [[usuario]] | 14 → 01 | sí | [[sucursal_usuario_socio.revocado_por → usuario\|ver]] |
-| [[sugerencia_socio]] | `sugerida_por` | [[usuario]] | 14 → 01 | no | [[sugerencia_socio.sugerida_por → usuario\|ver]] |
 
 ## 01 — Identidad, Usuarios y Seguridad
 
 > [[_Relaciones 01|índice del módulo]]
 
+| [[compra_a_aliado]] | `comprada_por` | [[usuario]] | 14 → 01 | no | [[compra_a_aliado.comprada_por → usuario\|ver]] |
+| [[denuncia_resena]] | `denunciada_por` | [[usuario]] | 14 → 01 | no | [[denuncia_resena.denunciada_por → usuario\|ver]] |
+| [[documento_socio_comercial]] | `subido_por` | [[usuario]] | 14 → 01 | no | [[documento_socio_comercial.subido_por → usuario\|ver]] |
+| [[expediente_kyb_socio]] | `abierto_por` | [[usuario]] | 14 → 01 | no | [[expediente_kyb_socio.abierto_por → usuario\|ver]] |
+| [[expediente_kyb_socio]] | `resuelto_por` | [[usuario]] | 14 → 01 | sí | [[expediente_kyb_socio.resuelto_por → usuario\|ver]] |
 | Relación | Destino | Cruza | Opcional |
 | --- | --- | :-: | :-: |
+| [[importacion_catalogo]] | `cargada_por` | [[usuario]] | 14 → 01 | no | [[importacion_catalogo.cargada_por → usuario\|ver]] |
+| [[importacion_catalogo]] | `confirmada_por` | [[usuario]] | 14 → 01 | sí | [[importacion_catalogo.confirmada_por → usuario\|ver]] |
 | [[alcance_invitacion.token_id → token_verificacion]] | [[token_verificacion]] | — | no |
-| [[apelacion_medida_cuenta.apelante_id → usuario]] | [[usuario]] | — | no |
-| [[apelacion_medida_cuenta.expediente_medida_cuenta_id → expediente_medida_cuenta]] | [[expediente_medida_cuenta]] | — | no |
-| [[apelacion_medida_cuenta.resuelta_por → usuario]] | [[usuario]] | — | sí |
 | [[asignacion_rol.otorgada_por → usuario]] | [[usuario]] | — | no |
 | [[asignacion_rol.rol_id → rol]] | [[rol]] | — | no |
 | [[asignacion_rol.usuario_id → usuario]] | [[usuario]] | — | no |
 | [[bloqueo_cuenta.liberada_por → usuario]] | [[usuario]] | — | sí |
 | [[bloqueo_cuenta.usuario_id → usuario]] | [[usuario]] | — | no |
 | [[consentimiento.usuario_id → usuario]] | [[usuario]] | — | no |
+| [[socio_comercial]] | `representante_legal_id` | [[usuario]] | 14 → 01 | sí | [[socio_comercial.representante_legal_id → usuario\|ver]] |
 | [[credencial_acceso.usuario_id → usuario]] | [[usuario]] | — | no |
-| [[cuenta_servicio.creada_por → usuario]] | [[usuario]] | — | no |
-| [[cuenta_servicio.revocada_por → usuario]] | [[usuario]] | — | sí |
-| [[cuenta_servicio.rol_id → rol]] | [[rol]] | — | no |
-| [[cuenta_servicio.usuario_id → usuario]] | [[usuario]] | — | no |
-| [[desafio_step_up.usuario_id → usuario]] | [[usuario]] | — | no |
 | [[direccion_usuario.usuario_id → usuario]] | [[usuario]] | — | no |
 | [[dispositivo.usuario_id → usuario]] | [[usuario]] | — | no |
-| [[evidencia_medida_cuenta.aportada_por → usuario]] | [[usuario]] | — | no |
-| [[evidencia_medida_cuenta.expediente_medida_cuenta_id → expediente_medida_cuenta]] | [[expediente_medida_cuenta]] | — | no |
-| [[evidencia_step_up_consumida.usuario_id → usuario]] | [[usuario]] | — | no |
-| [[expediente_medida_cuenta.decidida_por → usuario]] | [[usuario]] | — | sí |
-| [[expediente_medida_cuenta.entrega_liberada_por → usuario]] | [[usuario]] | — | sí |
-| [[expediente_medida_cuenta.politica_medida_cuenta_id → politica_medida_cuenta]] | [[politica_medida_cuenta]] | — | no |
-| [[expediente_medida_cuenta.propuesta_por → usuario]] | [[usuario]] | — | no |
-| [[expediente_medida_cuenta.usuario_id → usuario]] | [[usuario]] | — | no |
+| [[documento_identidad.usuario_id → usuario]] | [[usuario]] | — | no |
 | [[factor_mfa.usuario_id → usuario]] | [[usuario]] | — | no |
 | [[historial_credencial.usuario_id → usuario]] | [[usuario]] | — | no |
-| [[historial_estado_medida_cuenta.ejecutado_por → usuario]] | [[usuario]] | — | sí |
-| [[historial_estado_medida_cuenta.expediente_medida_cuenta_id → expediente_medida_cuenta]] | [[expediente_medida_cuenta]] | — | no |
 | [[intento_autenticacion.usuario_id → usuario]] | [[usuario]] | — | sí |
 | [[intento_validacion_token.token_id → token_verificacion]] | [[token_verificacion]] | — | no |
-| [[par_incompatible.permiso_a_id → None]] | [[None]] | ↗ | no |
-| [[par_incompatible.permiso_b_id → None]] | [[None]] | ↗ | no |
 | [[perfil_financiero.usuario_id → usuario]] | [[usuario]] | — | no |
-| [[politica_medida_cuenta.aprobada_por → usuario]] | [[usuario]] | — | sí |
 | [[preferencia_notificacion.usuario_id → usuario]] | [[usuario]] | — | no |
-| [[progreso_tutorial.usuario_id → usuario]] | [[usuario]] | — | no |
 | [[referencia_personal.usuario_id → usuario]] | [[usuario]] | — | no |
 | [[reputacion_usuario.usuario_id → usuario]] | [[usuario]] | — | no |
 | [[restriccion_usuario.levantada_por → usuario]] | [[usuario]] | — | sí |
 | [[restriccion_usuario.usuario_id → usuario]] | [[usuario]] | — | no |
-| [[rol.creado_por → usuario]] | [[usuario]] | — | sí |
 | [[rol_permiso.permiso_id → permiso]] | [[permiso]] | — | no |
 | [[rol_permiso.rol_id → rol]] | [[rol]] | — | no |
 | [[sesion.dispositivo_id → dispositivo]] | [[dispositivo]] | — | no |
 | [[sesion.usuario_id → usuario]] | [[usuario]] | — | no |
 | [[solicitud_baja.usuario_id → usuario]] | [[usuario]] | — | no |
-| [[solicitud_cambio_rol.propuesta_por → usuario]] | [[usuario]] | — | no |
-| [[solicitud_cambio_rol.resuelta_por → usuario]] | [[usuario]] | — | sí |
-| [[solicitud_cambio_rol.rol_id → rol]] | [[rol]] | — | sí |
-| [[solicitud_recuperacion_acceso.decidida_por → usuario]] | [[usuario]] | — | sí |
-| [[solicitud_recuperacion_acceso.solicitada_por → usuario]] | [[usuario]] | — | sí |
-| [[solicitud_recuperacion_acceso.token_id → token_verificacion]] | [[token_verificacion]] | — | sí |
-| [[solicitud_recuperacion_acceso.usuario_id → usuario]] | [[usuario]] | — | no |
 | [[token_verificacion.dispositivo_id → dispositivo]] | [[dispositivo]] | — | sí |
 | [[token_verificacion.politica_id → politica_sancion]] | [[politica_sancion]] | ↗ | no |
 | [[token_verificacion.rotado_de_id → token_verificacion]] | [[token_verificacion]] | — | sí |
 | [[token_verificacion.usuario_id → usuario]] | [[usuario]] | — | sí |
-| [[tope_de_consulta.usuario_id → usuario]] | [[usuario]] | — | no |
 | [[usuario_interno.usuario_id → usuario]] | [[usuario]] | — | no |
+| [[verificacion_kyc.documento_id → documento_identidad]] | [[documento_identidad]] | — | sí |
+| [[verificacion_kyc.revisada_por → usuario]] | [[usuario]] | — | sí |
+| [[verificacion_kyc.usuario_id → usuario]] | [[usuario]] | — | no |
 
 ## 02 — Grupos, Cupos, Turnos y Gobernanza
 
@@ -446,9 +401,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[aceptacion_reglamento.token_firma_id → token_verificacion]] | [[token_verificacion]] | ↗ | sí |
 | [[acuerdo.grupo_id → grupo]] | [[grupo]] | — | no |
 | [[acuerdo.propuesto_por → usuario]] | [[usuario]] | ↗ | no |
-| [[calificacion_turno.cupo_id → cupo]] | [[cupo]] | — | no |
-| [[calificacion_turno.grupo_id → grupo]] | [[grupo]] | — | no |
-| [[calificacion_turno.participante_id → participante]] | [[participante]] | — | no |
 | [[configuracion_grupo.grupo_id → grupo]] | [[grupo]] | — | no |
 | [[configuracion_grupo.politica_mora_id → politica_mora]] | [[politica_mora]] | ↗ | sí |
 | [[configuracion_grupo.politica_sancion_id → politica_sancion]] | [[politica_sancion]] | ↗ | sí |
@@ -503,6 +455,9 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[asiento_contable.periodo_contable_id → periodo_contable]] | [[periodo_contable]] | ↗ | sí |
 | [[asiento_contable.registrado_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[cierre_diario.cerrado_por → usuario]] | [[usuario]] | ↗ | no |
+| [[comprobante_manual.pago_id → pago]] | [[pago]] | — | no |
+| [[comprobante_manual.revisado_por → usuario]] | [[usuario]] | ↗ | sí |
+| [[comprobante_manual.segunda_revision_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[conciliacion.conciliado_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[conciliacion.movimiento_bancario_id → movimiento_bancario]] | [[movimiento_bancario]] | — | sí |
 | [[conciliacion.pago_id → pago]] | [[pago]] | — | no |
@@ -517,10 +472,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[excepcion_conciliacion.conciliacion_id → conciliacion]] | [[conciliacion]] | — | no |
 | [[extracto_bancario.importado_por → usuario]] | [[usuario]] | ↗ | no |
 | [[extracto_bancario.proveedor_id → proveedor_pago]] | [[proveedor_pago]] | — | no |
-| [[historial_estado_pago.pago_id → pago]] | [[pago]] | — | no |
-| [[historial_estado_reembolso.ejecutado_por → usuario]] | [[usuario]] | ↗ | no |
-| [[historial_estado_reembolso.reembolso_id → reembolso]] | [[reembolso]] | — | no |
-| [[historial_estado_webhook.pago_id → pago]] | [[pago]] | — | sí |
 | [[intento_pago.orden_cobro_id → orden_cobro]] | [[orden_cobro]] | — | no |
 | [[movimiento_bancario.extracto_id → extracto_bancario]] | [[extracto_bancario]] | — | no |
 | [[movimiento_contable.asiento_id → asiento_contable]] | [[asiento_contable]] | — | no |
@@ -541,7 +492,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[plan_regularizacion.aprobado_por → usuario]] | [[usuario]] | ↗ | no |
 | [[plan_regularizacion.participante_id → participante]] | [[participante]] | ↗ | no |
 | [[politica_mora.grupo_id → grupo]] | [[grupo]] | ↗ | sí |
-| [[preferencia_pago_automatico.participante_id → participante]] | [[participante]] | ↗ | no |
 | [[qr_cobro.orden_cobro_id → orden_cobro]] | [[orden_cobro]] | — | no |
 | [[reembolso.aprobado_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[reembolso.pago_id → pago]] | [[pago]] | — | no |
@@ -555,6 +505,10 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 
 | Relación | Destino | Cruza | Opcional |
 | --- | --- | :-: | :-: |
+| [[cesion_derecho.oferta_turno_id → oferta_turno]] | [[oferta_turno]] | — | no |
+| [[cesion_derecho.participante_destino_id → participante]] | [[participante]] | ↗ | no |
+| [[cesion_derecho.participante_origen_id → participante]] | [[participante]] | ↗ | no |
+| [[cesion_derecho.turno_id → turno]] | [[turno]] | ↗ | no |
 | [[confirmacion_recepcion.entrega_id → entrega_fondo]] | [[entrega_fondo]] | — | no |
 | [[confirmacion_recepcion.token_confirmacion_id → token_verificacion]] | [[token_verificacion]] | ↗ | sí |
 | [[cuenta_bancaria_beneficiario.usuario_id → usuario]] | [[usuario]] | ↗ | no |
@@ -567,28 +521,24 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[entrega_fondo.grupo_id → grupo]] | [[grupo]] | ↗ | no |
 | [[entrega_fondo.periodo_id → periodo]] | [[periodo]] | ↗ | no |
 | [[entrega_fondo.turno_id → turno]] | [[turno]] | ↗ | no |
-| [[evidencia_step_up_entrega.entrega_id → entrega_fondo]] | [[entrega_fondo]] | — | no |
-| [[evidencia_step_up_entrega.usuario_id → usuario]] | [[usuario]] | ↗ | no |
 | [[fondeo_entrega.entrega_id → entrega_fondo]] | [[entrega_fondo]] | — | no |
-| [[fondeo_entrega.fondeada_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[fondeo_entrega.turno_id → turno]] | [[turno]] | ↗ | no |
 | [[historial_estado_entrega.ejecutado_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[historial_estado_entrega.entrega_id → entrega_fondo]] | [[entrega_fondo]] | — | no |
 | [[incidencia_entrega.asignada_a → usuario]] | [[usuario]] | ↗ | sí |
 | [[incidencia_entrega.entrega_id → entrega_fondo]] | [[entrega_fondo]] | — | no |
-| [[incidencia_entrega.reportada_por → usuario]] | [[usuario]] | ↗ | sí |
+| [[incidencia_entrega.reportada_por → usuario]] | [[usuario]] | ↗ | no |
 | [[intento_desembolso.orden_desembolso_id → orden_desembolso]] | [[orden_desembolso]] | — | no |
+| [[oferta_turno.cupo_id → cupo]] | [[cupo]] | ↗ | no |
+| [[oferta_turno.grupo_id → grupo]] | [[grupo]] | ↗ | no |
+| [[oferta_turno.participante_origen_id → participante]] | [[participante]] | ↗ | no |
+| [[oferta_turno.turno_id → turno]] | [[turno]] | ↗ | no |
 | [[orden_desembolso.cuenta_destino_id → cuenta_bancaria_beneficiario]] | [[cuenta_bancaria_beneficiario]] | — | no |
 | [[orden_desembolso.entrega_id → entrega_fondo]] | [[entrega_fondo]] | — | no |
 | [[orden_desembolso.proveedor_id → proveedor_pago]] | [[proveedor_pago]] | ↗ | no |
-| [[pedido_refondeo.entrega_id → entrega_fondo]] | [[entrega_fondo]] | — | no |
-| [[pedido_refondeo.pedido_por → usuario]] | [[usuario]] | ↗ | no |
 | [[validacion_pre_entrega.entrega_id → entrega_fondo]] | [[entrega_fondo]] | — | no |
 | [[validacion_pre_entrega.omitida_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[validacion_pre_entrega.regla_id → regla_entrega]] | [[regla_entrega]] | — | no |
-| [[verificacion_cuenta_destino.cuenta_destino_id → cuenta_bancaria_beneficiario]] | [[cuenta_bancaria_beneficiario]] | — | no |
-| [[verificacion_cuenta_destino.revisa_a_id → verificacion_cuenta_destino]] | [[verificacion_cuenta_destino]] | — | sí |
-| [[verificacion_cuenta_destino.verificada_por → usuario]] | [[usuario]] | ↗ | no |
 
 ## 05 — Notificaciones y Comunicaciones
 
@@ -599,7 +549,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[aviso_interno.usuario_id → usuario]] | [[usuario]] | ↗ | sí |
 | [[bandeja_entrada.notificacion_id → notificacion]] | [[notificacion]] | — | no |
 | [[bandeja_entrada.usuario_id → usuario]] | [[usuario]] | ↗ | no |
-| [[cambio_proveedor.proveedor_id → proveedor_mensajeria]] | [[proveedor_mensajeria]] | — | no |
 | [[canal_vinculado.usuario_id → usuario]] | [[usuario]] | ↗ | no |
 | [[cola_envio.envio_id → envio_notificacion]] | [[envio_notificacion]] | — | no |
 | [[cola_muerta.envio_id → envio_notificacion]] | [[envio_notificacion]] | — | no |
@@ -611,7 +560,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[envio_notificacion.proveedor_id → proveedor_mensajeria]] | [[proveedor_mensajeria]] | — | no |
 | [[envio_notificacion.version_plantilla_id → version_plantilla]] | [[version_plantilla]] | — | no |
 | [[evento_entrega_mensaje.envio_id → envio_notificacion]] | [[envio_notificacion]] | — | no |
-| [[evidencia_step_up_mensajeria.cambio_id → None]] | [[None]] | ↗ | no |
 | [[notificacion.evento_id → evento_notificable]] | [[evento_notificable]] | — | no |
 | [[notificacion.usuario_id → usuario]] | [[usuario]] | ↗ | no |
 | [[plantilla_mensaje.evento_id → evento_notificable]] | [[evento_notificable]] | — | no |
@@ -631,15 +579,12 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[certificado_reputacion.snapshot_id → snapshot_reputacion]] | [[snapshot_reputacion]] | — | no |
 | [[certificado_reputacion.usuario_id → usuario]] | [[usuario]] | ↗ | no |
 | [[componente_score.puntaje_id → puntaje_reputacion]] | [[puntaje_reputacion]] | — | no |
-| [[desbloqueo_etapa.etapa_id → etapa]] | [[etapa]] | — | no |
-| [[etapa.modelo_id → modelo_scoring]] | [[modelo_scoring]] | — | no |
 | [[evento_reputacion.grupo_id → grupo]] | [[grupo]] | ↗ | sí |
 | [[evento_reputacion.participante_id → participante]] | [[participante]] | ↗ | sí |
 | [[evento_reputacion.revertido_por_id → evento_reputacion]] | [[evento_reputacion]] | — | sí |
 | [[evento_reputacion.usuario_id → usuario]] | [[usuario]] | ↗ | no |
 | [[insignia_otorgada.insignia_id → insignia_logro]] | [[insignia_logro]] | — | no |
 | [[insignia_otorgada.usuario_id → usuario]] | [[usuario]] | ↗ | no |
-| [[logro_de_grupo.grupo_id → grupo]] | [[grupo]] | ↗ | no |
 | [[metrica_grupo.grupo_id → grupo]] | [[grupo]] | ↗ | no |
 | [[metrica_grupo.periodo_id → periodo]] | [[periodo]] | ↗ | sí |
 | [[peso_factor.modelo_id → modelo_scoring]] | [[modelo_scoring]] | — | no |
@@ -777,8 +722,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[ejecucion_reporte.definicion_id → definicion_reporte]] | [[definicion_reporte]] | — | no |
 | [[ejecucion_reporte.grupo_id → grupo]] | [[grupo]] | ↗ | sí |
 | [[ejecucion_reporte.solicitado_por → usuario]] | [[usuario]] | ↗ | no |
-| [[elemento_catalogo_operativo.actualizado_por → usuario]] | [[usuario]] | ↗ | sí |
-| [[elemento_catalogo_operativo.catalogo_operativo_id → catalogo_operativo]] | [[catalogo_operativo]] | — | no |
 | [[exportacion_reporte.ejecucion_id → ejecucion_reporte]] | [[ejecucion_reporte]] | — | no |
 | [[ficha_gobierno_tabla.politica_retencion_id → politica_retencion]] | [[politica_retencion]] | — | sí |
 | [[indicador_kpi.definicion_indicador_id → definicion_indicador]] | [[definicion_indicador]] | — | no |
@@ -800,7 +743,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | --- | --- | :-: | :-: |
 | [[bloqueo_saldo.cuenta_billetera_id → cuenta_billetera]] | [[cuenta_billetera]] | — | no |
 | [[bloqueo_saldo.levantada_por → usuario]] | [[usuario]] | ↗ | sí |
-| [[bloqueo_saldo.registrado_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[bloqueo_saldo.retencion_id → retencion_saldo]] | [[retencion_saldo]] | — | sí |
 | [[certificado_saldo.cuenta_billetera_id → cuenta_billetera]] | [[cuenta_billetera]] | — | no |
 | [[certificado_saldo.solicitado_por → usuario]] | [[usuario]] | ↗ | no |
@@ -821,7 +763,7 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[evaluacion_antifraude.revisada_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[evaluacion_antifraude.transaccion_id → transaccion_billetera]] | [[transaccion_billetera]] | — | sí |
 | [[evidencia_mfa_consumida.usuario_id → usuario]] | [[usuario]] | ↗ | no |
-| [[instrumento_fondeo.usuario_id → usuario]] | [[usuario]] | ↗ | sí |
+| [[instrumento_fondeo.usuario_id → usuario]] | [[usuario]] | ↗ | no |
 | [[movimiento_billetera.cuenta_billetera_id → cuenta_billetera]] | [[cuenta_billetera]] | — | no |
 | [[movimiento_billetera.transaccion_id → transaccion_billetera]] | [[transaccion_billetera]] | — | no |
 | [[movimiento_custodia.cuenta_custodia_id → cuenta_custodia]] | [[cuenta_custodia]] | — | no |
@@ -853,10 +795,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[solicitud_cierre_billetera.aprobada_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[solicitud_cierre_billetera.cuenta_billetera_id → cuenta_billetera]] | [[cuenta_billetera]] | — | no |
 | [[solicitud_cierre_billetera.orden_retiro_id → orden_retiro]] | [[orden_retiro]] | — | sí |
-| [[solicitud_reverso.autorizada_por → usuario]] | [[usuario]] | ↗ | sí |
-| [[solicitud_reverso.reverso_transaccion_id → reverso_transaccion]] | [[reverso_transaccion]] | — | sí |
-| [[solicitud_reverso.solicitada_por → usuario]] | [[usuario]] | ↗ | no |
-| [[solicitud_reverso.transaccion_original_id → transaccion_billetera]] | [[transaccion_billetera]] | — | no |
 | [[transaccion_billetera.asiento_contable_id → asiento_contable]] | [[asiento_contable]] | ↗ | sí |
 | [[transaccion_billetera.dispositivo_id → dispositivo]] | [[dispositivo]] | ↗ | sí |
 | [[transaccion_billetera.grupo_id → grupo]] | [[grupo]] | ↗ | sí |
@@ -911,10 +849,9 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[devengo_comision.participante_id → participante]] | [[participante]] | ↗ | sí |
 | [[devengo_comision.tarifario_id → tarifario]] | [[tarifario]] | — | no |
 | [[devengo_comision.usuario_obligado_id → usuario]] | [[usuario]] | ↗ | no |
-| [[devolucion_comision.autorizada_por → usuario]] | [[usuario]] | ↗ | sí |
+| [[devolucion_comision.autorizada_por → usuario]] | [[usuario]] | ↗ | no |
 | [[devolucion_comision.devengo_id → devengo_comision]] | [[devengo_comision]] | — | no |
 | [[devolucion_comision.reclamo_id → reclamo_cliente]] | [[reclamo_cliente]] | ↗ | sí |
-| [[devolucion_comision.solicitada_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[devolucion_comision.transaccion_id → transaccion_billetera]] | [[transaccion_billetera]] | ↗ | sí |
 | [[evento_significativo_sin.registrado_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[factura_electronica.datos_facturacion_id → datos_facturacion]] | [[datos_facturacion]] | — | no |
@@ -927,8 +864,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[liquidacion_ingresos.cerrada_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[nota_credito_debito.devolucion_comision_id → devolucion_comision]] | [[devolucion_comision]] | — | sí |
 | [[nota_credito_debito.factura_id → factura_electronica]] | [[factura_electronica]] | — | no |
-| [[parametro_congelado_grupo.parametro_id → parametro_financiero]] | [[parametro_financiero]] | — | no |
-| [[parametro_congelado_grupo.version_parametro_id → version_parametro]] | [[version_parametro]] | — | no |
 | [[regla_tarifa.concepto_tarifa_id → concepto_tarifa]] | [[concepto_tarifa]] | — | no |
 | [[simulacion_tarifa.ejecutada_por → usuario]] | [[usuario]] | ↗ | no |
 | [[simulacion_tarifa.tarifario_id → tarifario]] | [[tarifario]] | — | no |
@@ -937,7 +872,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[tarifa_congelada_grupo.tarifario_id → tarifario]] | [[tarifario]] | — | no |
 | [[tarifario.aprobado_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[tarifario.tarifario_anterior_id → tarifario]] | [[tarifario]] | — | sí |
-| [[version_parametro.parametro_id → parametro_financiero]] | [[parametro_financiero]] | — | no |
 
 ## 12 — Cumplimiento Regulatorio y Consumidor Financiero
 
@@ -980,12 +914,11 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[contrato_adhesion.aprobado_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[contrato_tercero.responsable_id → usuario]] | [[usuario]] | ↗ | sí |
 | [[control_interno.responsable_id → usuario]] | [[usuario]] | ↗ | sí |
-| [[cribado_contraparte.resuelto_por → usuario]] | [[usuario]] | ↗ | sí |
-| [[cribado_contraparte.usuario_id → usuario]] | [[usuario]] | ↗ | sí |
 | [[debida_diligencia.aprobada_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[debida_diligencia.calificacion_riesgo_id → calificacion_riesgo_cliente]] | [[calificacion_riesgo_cliente]] | — | sí |
 | [[debida_diligencia.segunda_revision_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[debida_diligencia.usuario_id → usuario]] | [[usuario]] | ↗ | no |
+| [[debida_diligencia.verificacion_kyc_id → verificacion_kyc]] | [[verificacion_kyc]] | ↗ | sí |
 | [[declaracion_origen_fondos.transaccion_id → transaccion_billetera]] | [[transaccion_billetera]] | ↗ | sí |
 | [[declaracion_origen_fondos.usuario_id → usuario]] | [[usuario]] | ↗ | no |
 | [[declaracion_origen_fondos.verificada_por → usuario]] | [[usuario]] | ↗ | sí |
@@ -1051,6 +984,8 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[reporte_regulatorio.aprobado_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[reporte_regulatorio.catalogo_reporte_id → catalogo_reporte_regulatorio]] | [[catalogo_reporte_regulatorio]] | — | no |
 | [[reporte_regulatorio.generado_por → usuario]] | [[usuario]] | ↗ | sí |
+| [[cribado_contraparte.resuelto_por → usuario]] | [[usuario]] | ↗ | sí |
+| [[cribado_contraparte.usuario_id → usuario]] | [[usuario]] | ↗ | sí |
 | [[reporte_regulatorio.revisado_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[requerimiento_autoridad.bloqueo_saldo_id → bloqueo_saldo]] | [[bloqueo_saldo]] | ↗ | sí |
 | [[requerimiento_autoridad.respondido_por → usuario]] | [[usuario]] | ↗ | sí |
@@ -1111,30 +1046,34 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 
 | Relación | Destino | Cruza | Opcional |
 | --- | --- | :-: | :-: |
-| [[actuacion_expediente_kyb.realizada_por → usuario]] | [[usuario]] | ↗ | no |
-| [[actuacion_expediente_kyb.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
 | [[anunciante.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | sí |
 | [[anuncio.conjunto_anuncios_id → conjunto_anuncios]] | [[conjunto_anuncios]] | — | no |
 | [[anuncio.pieza_creativa_id → pieza_creativa]] | [[pieza_creativa]] | — | no |
-| [[beneficiario_final_socio.declarado_por → usuario]] | [[usuario]] | ↗ | no |
-| [[beneficiario_final_socio.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
 | [[campana_publicitaria.aprobada_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[campana_publicitaria.cuenta_publicitaria_id → cuenta_publicitaria]] | [[cuenta_publicitaria]] | — | no |
 | [[clic_anuncio.impresion_id → impresion_anuncio]] | [[impresion_anuncio]] | — | no |
 | [[clic_anuncio.usuario_id → usuario]] | [[usuario]] | ↗ | sí |
-| [[codigo_de_entrega.compra_a_aliado_id → compra_a_aliado]] | [[compra_a_aliado]] | — | no |
-| [[compra_a_aliado.comprada_por → usuario]] | [[usuario]] | ↗ | no |
-| [[compra_a_aliado.entregada_por → usuario]] | [[usuario]] | ↗ | sí |
-| [[compra_a_aliado.publicacion_comercial_id → publicacion_comercial]] | [[publicacion_comercial]] | — | no |
-| [[compra_a_aliado.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
-| [[compra_a_aliado.sucursal_socio_id → sucursal_socio]] | [[sucursal_socio]] | — | sí |
-| [[compra_a_aliado_operacion.compra_a_aliado_id → compra_a_aliado]] | [[compra_a_aliado]] | — | no |
 | [[conjunto_anuncios.campana_publicitaria_id → campana_publicitaria]] | [[campana_publicitaria]] | — | no |
 | [[conjunto_anuncios.espacio_publicitario_id → espacio_publicitario]] | [[espacio_publicitario]] | — | no |
 | [[conjunto_anuncios.segmento_audiencia_id → segmento_audiencia]] | [[segmento_audiencia]] | — | no |
 | [[conversion_anuncio.clic_id → clic_anuncio]] | [[clic_anuncio]] | — | sí |
 | [[conversion_anuncio.impresion_id → impresion_anuncio]] | [[impresion_anuncio]] | — | sí |
 | [[cuenta_publicitaria.anunciante_id → anunciante]] | [[anunciante]] | — | no |
+| [[factura_publicidad.cuenta_por_cobrar_id → cuenta_por_cobrar]] | [[cuenta_por_cobrar]] | ↗ | sí |
+| [[factura_publicidad.cuenta_publicitaria_id → cuenta_publicitaria]] | [[cuenta_publicitaria]] | — | no |
+| [[factura_publicidad.factura_electronica_id → factura_electronica]] | [[factura_electronica]] | ↗ | sí |
+| [[impresion_anuncio.anuncio_id → anuncio]] | [[anuncio]] | — | no |
+| [[impresion_anuncio.usuario_id → usuario]] | [[usuario]] | ↗ | sí |
+| [[pieza_creativa.anunciante_id → anunciante]] | [[anunciante]] | — | no |
+| [[revision_creativa.pieza_creativa_id → pieza_creativa]] | [[pieza_creativa]] | — | no |
+| [[revision_creativa.revisada_por → usuario]] | [[usuario]] | ↗ | no |
+| [[segmento_audiencia.creado_por → usuario]] | [[usuario]] | ↗ | no |
+| [[socio_comercial.verificado_por → usuario]] | [[usuario]] | ↗ | sí |
+
+| [[compra_a_aliado.comprada_por → usuario]] | [[usuario]] | ↗ | no |
+| [[compra_a_aliado.publicacion_comercial_id → publicacion_comercial]] | [[publicacion_comercial]] | — | no |
+| [[compra_a_aliado.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
+| [[compra_a_aliado_operacion.compra_a_aliado_id → compra_a_aliado]] | [[compra_a_aliado]] | — | no |
 | [[denuncia_resena.denunciada_por → usuario]] | [[usuario]] | ↗ | no |
 | [[denuncia_resena.resena_compra_id → resena_compra]] | [[resena_compra]] | — | no |
 | [[documento_socio_comercial.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
@@ -1142,34 +1081,14 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[expediente_kyb_socio.abierto_por → usuario]] | [[usuario]] | ↗ | no |
 | [[expediente_kyb_socio.resuelto_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[expediente_kyb_socio.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
-| [[factura_publicidad.cuenta_por_cobrar_id → cuenta_por_cobrar]] | [[cuenta_por_cobrar]] | ↗ | sí |
-| [[factura_publicidad.cuenta_publicitaria_id → cuenta_publicitaria]] | [[cuenta_publicitaria]] | — | no |
-| [[factura_publicidad.factura_electronica_id → factura_electronica]] | [[factura_electronica]] | ↗ | sí |
 | [[fila_importacion_catalogo.importacion_catalogo_id → importacion_catalogo]] | [[importacion_catalogo]] | — | no |
 | [[fila_importacion_catalogo.publicacion_comercial_id → publicacion_comercial]] | [[publicacion_comercial]] | — | sí |
 | [[importacion_catalogo.cargada_por → usuario]] | [[usuario]] | ↗ | no |
 | [[importacion_catalogo.confirmada_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[importacion_catalogo.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
-| [[impresion_anuncio.anuncio_id → anuncio]] | [[anuncio]] | — | no |
-| [[impresion_anuncio.usuario_id → usuario]] | [[usuario]] | ↗ | sí |
-| [[paquete_asignado_socio.asignado_por → usuario]] | [[usuario]] | ↗ | sí |
-| [[paquete_asignado_socio.paquete_socio_id → paquete_socio]] | [[paquete_socio]] | — | no |
-| [[paquete_asignado_socio.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
-| [[paquete_socio.actualizado_por → usuario]] | [[usuario]] | ↗ | sí |
-| [[paquete_socio.creado_por → usuario]] | [[usuario]] | ↗ | sí |
-| [[paquete_socio_categoria.categoria_id → categoria_comercial]] | [[categoria_comercial]] | — | no |
-| [[paquete_socio_categoria.paquete_socio_id → paquete_socio]] | [[paquete_socio]] | — | no |
-| [[permiso_usuario_socio.otorgado_por → usuario]] | [[usuario]] | ↗ | no |
-| [[permiso_usuario_socio.representante_socio_comercial_id → representante_socio_comercial]] | [[representante_socio_comercial]] | — | no |
-| [[permiso_usuario_socio.revocado_por → usuario]] | [[usuario]] | ↗ | sí |
-| [[pieza_creativa.anunciante_id → anunciante]] | [[anunciante]] | — | no |
 | [[publicacion_comercial.categoria_id → categoria_comercial]] | [[categoria_comercial]] | — | sí |
 | [[publicacion_comercial.pieza_creativa_id → pieza_creativa]] | [[pieza_creativa]] | — | no |
 | [[publicacion_comercial.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
-| [[publicacion_guardada.publicacion_comercial_id → publicacion_comercial]] | [[publicacion_comercial]] | — | no |
-| [[publicacion_guardada.usuario_id → usuario]] | [[usuario]] | ↗ | no |
-| [[publicacion_imagen.pieza_creativa_id → pieza_creativa]] | [[pieza_creativa]] | — | no |
-| [[publicacion_imagen.publicacion_comercial_id → publicacion_comercial]] | [[publicacion_comercial]] | — | no |
 | [[representante_socio_comercial.registrado_por → usuario]] | [[usuario]] | ↗ | no |
 | [[representante_socio_comercial.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
 | [[representante_socio_comercial.usuario_id → usuario]] | [[usuario]] | ↗ | no |
@@ -1178,16 +1097,7 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[resena_compra.publicacion_comercial_id → publicacion_comercial]] | [[publicacion_comercial]] | — | no |
 | [[resena_compra.respondida_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[resena_compra.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
-| [[revision_creativa.pieza_creativa_id → pieza_creativa]] | [[pieza_creativa]] | — | no |
-| [[revision_creativa.revisada_por → usuario]] | [[usuario]] | ↗ | no |
-| [[segmento_audiencia.creado_por → usuario]] | [[usuario]] | ↗ | no |
 | [[socio_comercial.representante_legal_id → usuario]] | [[usuario]] | ↗ | sí |
-| [[socio_comercial.verificado_por → usuario]] | [[usuario]] | ↗ | sí |
-| [[sucursal_socio.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
-| [[sucursal_usuario_socio.otorgado_por → usuario]] | [[usuario]] | ↗ | no |
-| [[sucursal_usuario_socio.representante_socio_comercial_id → representante_socio_comercial]] | [[representante_socio_comercial]] | — | no |
-| [[sucursal_usuario_socio.revocado_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[sugerencia_socio.compra_a_aliado_id → compra_a_aliado]] | [[compra_a_aliado]] | — | no |
 | [[sugerencia_socio.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
 | [[sugerencia_socio.sugerida_por → usuario]] | [[usuario]] | ↗ | no |
-

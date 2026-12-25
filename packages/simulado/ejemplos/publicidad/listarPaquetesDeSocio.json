@@ -1,0 +1,75 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarPaquetesDeSocio",
+  "metodo": "get",
+  "ruta": "/socios/paquetes",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "paqueteId": "bb4441dc-5338-4462-887c-f5be0e7cf63e",
+            "codigo": "codigo",
+            "nombre": "nombre",
+            "descripcion": "descripcion",
+            "maxProductos": 1,
+            "maxSucursales": 1,
+            "maxUsuarios": 1,
+            "incluyeChat": true,
+            "incluyePublicidad": true,
+            "incluyeImportacion": true,
+            "todasLasCategorias": true,
+            "categorias": [
+              "categorias[0]"
+            ],
+            "estado": "ACTIVO",
+            "version": 1,
+            "negocios": 0
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "paqueteId": "bb4441dc-5338-4462-887c-f5be0e7cf63e",
+            "codigo": "codigo",
+            "nombre": "nombre",
+            "descripcion": "descripcion",
+            "maxProductos": 1,
+            "maxSucursales": 1,
+            "maxUsuarios": 1,
+            "incluyeChat": true,
+            "incluyePublicidad": true,
+            "incluyeImportacion": true,
+            "todasLasCategorias": true,
+            "categorias": [
+              "categorias[0]"
+            ],
+            "estado": "ACTIVO",
+            "version": 1,
+            "negocios": 0
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU165-01",
+        "mensaje": "Paquete no disponible",
+        "detalle": {},
+        "trazaId": "traza-listarPaquetesDeSocio-rechazo"
+      }
+    }
+  }
+}

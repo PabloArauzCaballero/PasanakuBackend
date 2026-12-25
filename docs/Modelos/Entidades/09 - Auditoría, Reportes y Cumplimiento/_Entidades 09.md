@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/09-auditoria-reportes-y-cumplimiento
 modulo: "09 — Auditoría, Reportes y Cumplimiento"
-entidades: 21
+entidades: 16
 ---
 
 # 09 — Auditoría, Reportes y Cumplimiento · entidades
 
-Las **21 tablas** de este módulo. Justificación de negocio en [[09_auditoria_reportes]].
+Las **16 tablas** de este módulo. Justificación de negocio en [[09_auditoria_reportes]].
 
 [[_Entidades|← Todas las entidades]] · [[Index]]
 
@@ -26,12 +26,7 @@ Las **21 tablas** de este módulo. Justificación de negocio en [[09_auditoria_r
 | [[definicion_indicador]] | 11 | 0 | 1 |
 | [[indicador_kpi]] | 14 | 1 | 0 |
 | [[umbral_operativo]] | 6 | 0 | 0 |
-| [[catalogo_operativo]] | 12 | 0 | 1 |
-| [[elemento_catalogo_operativo]] | 14 | 2 | 0 |
 | [[solicitud_datos_personales]] | 10 | 2 | 1 |
 | [[proceso_anonimizacion]] | 8 | 2 | 0 |
 | [[ticket_soporte]] | 13 | 2 | 1 |
 | [[incidente_operativo]] | 13 | 0 | 3 |
-| [[disponibilidad_servicio_dia]] | 7 | 0 | 0 |
-| [[despliegue_registrado]] | 11 | 0 | 0 |
-| [[respaldo_registrado]] | 11 | 0 | 0 |

@@ -7,7 +7,7 @@ clase: Tarifario
 modulo: "11 — Tarifas, Comisiones, Impuestos y Facturación"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 16
+columnas: 15
 fk_salientes: 2
 fk_entrantes: 9
 append_only: false
@@ -36,7 +36,6 @@ append_only: false
 | `tarifario_anterior_id` | UUID | FK | sí | FK, NULL |
 | `aprobado_por` | UUID | FK | sí | FK, NULL |
 | `acta_aprobacion` | VARCHAR(80) | — | sí | NULL |
-| `clave_idempotencia` | VARCHAR(100) | UQ | sí | NULL |
 
 ## Reglas del catálogo
 
@@ -44,10 +43,8 @@ append_only: false
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
-| `ck_tarifario_moneda_base` | CHECK | `moneda_base` |
 | `ck_tarifario_publicado` | CHECK | `estado`, `hash_documento`, `publicado_en`, `url_publicacion` |
 | `ex_tarifario_vigente` | EXCLUDE | `codigo`, `vigente_desde`, `vigente_hasta` |
-| `uq_tarifario_clave` | UNIQUE | `clave_idempotencia` |
 
 ## Claves foráneas salientes
 

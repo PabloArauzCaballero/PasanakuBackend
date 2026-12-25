@@ -40,9 +40,9 @@ append_only: false
 
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
-| [[calificacion_turno]] | `cupo_id` | 02 | [[calificacion_turno.cupo_id → cupo]] |
 | [[entrega_fondo]] | `cupo_id` | ↗ 04 | [[entrega_fondo.cupo_id → cupo]] |
 | [[obligacion_aporte]] | `cupo_id` | ↗ 03 | [[obligacion_aporte.cupo_id → cupo]] |
+| [[oferta_turno]] | `cupo_id` | ↗ 04 | [[oferta_turno.cupo_id → cupo]] |
 | [[reemplazo_participante]] | `cupo_id` | ↗ 08 | [[reemplazo_participante.cupo_id → cupo]] |
 | [[registro_incumplimiento]] | `cupo_id` | ↗ 08 | [[registro_incumplimiento.cupo_id → cupo]] |
 | [[traspaso_cupo]] | `cupo_id` | 02 | [[traspaso_cupo.cupo_id → cupo]] |
@@ -50,7 +50,7 @@ append_only: false
 
 ## Entidades vecinas
 
-[[calificacion_turno]] · [[entrega_fondo]] · [[grupo]] · [[obligacion_aporte]] · [[participante]] · [[reemplazo_participante]] · [[registro_incumplimiento]] · [[traspaso_cupo]] · [[turno]]
+[[entrega_fondo]] · [[grupo]] · [[obligacion_aporte]] · [[oferta_turno]] · [[participante]] · [[reemplazo_participante]] · [[registro_incumplimiento]] · [[traspaso_cupo]] · [[turno]]
 
 ## Notas del modelo
 

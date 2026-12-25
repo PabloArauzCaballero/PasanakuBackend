@@ -23,7 +23,7 @@ Las **29 tablas** de este módulo. Justificación de negocio en [[11_tarifas_com
 | [[asignacion_tarifario]] | 11 | 5 | 0 |
 | [[tarifa_congelada_grupo]] | 8 | 3 | 0 |
 | [[parametro_financiero]] | 5 | 0 | 2 |
-| [[version_parametro]] | 18 | 1 | 1 |
+| [[version_parametro]] | 15 | 1 | 1 |
 | [[parametro_congelado_grupo]] | 6 | 2 | 0 |
 | [[simulacion_tarifa]] | 8 | 2 | 0 |
 | [[cambio_tarifario]] | 12 | 3 | 0 |
