@@ -36,6 +36,7 @@ ninguno
 
 ## Riesgos residuales
 - El reparto de lo incobrable no cumple lo decidido (ADR-056 A5). No se corrigió: el modelo espera a Cumplimiento. Está en la sección 3 del documento.
+- El cierre no cuadra después de una cobertura y `deuda_abonada` no mueve la billetera del fondo (los dos, hallazgos de R1). También en la sección 3, sin corregir.
 
 ## Decisiones y ambigüedades
 - Se niega también en desarrollo y en TEST. Quien construya una pieza la prueba con sus propias pruebas y, al terminar la última, borra la guarda.

@@ -38,6 +38,10 @@ con el código.
 
 - **El reparto de lo incobrable** (`CierreDelCiclo`). Hoy lo divide entre todos los que aportaron, incluido quien no pagó. Lo decidido (ADR-056 A5) es: primero se compensa con lo
   que el fondo le iba a devolver al propio moroso; el resto, en partes iguales **solo entre los que cumplieron**; el moroso no recibe devolución mientras deba.
+- **El cierre no cuadra después de una cobertura** (`CierreDelCicloDelFondo`). Exige que el saldo del libro sea igual al disponible del fondo, pero el asiento de la cobertura deja en
+  el fondo la deuda del moroso. Ejecutado por R1: después de cubrir 50, el libro da 60,00 y la billetera del fondo 10,00. Hay que comparar 2.1.03 menos 1.2.02; si no, un fondo que cubrió algo no se
+  cierra nunca.
+- **`garantia.deuda_abonada` solo asienta.** Lo que paga el moroso tiene que mover también la billetera del fondo, en la misma transacción que el asiento.
 - **La devolución del grupo perfecto (CU-29) y el cierre del ciclo** son dos caminos para el mismo fondo. Antes de encender hay que probar que un grupo no puede pasar por los dos.
 
 ## 4. Antes de encenderlo en cualquier entorno
