@@ -673,7 +673,7 @@
           }
         },
         {
-          "name": "notificaciones · /notificaciones sin token -> 401 de Kong",
+          "name": "notificaciones · /campanas-push sin token -> 401 de Kong",
           "event": [
             {
               "listen": "test",
@@ -691,14 +691,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/v1/notificaciones",
+              "raw": "{{base_url}}/api/v1/campanas-push",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "notificaciones"
+                "campanas-push"
               ]
             }
           }

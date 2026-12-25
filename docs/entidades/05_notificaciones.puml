@@ -426,6 +426,67 @@ package "Interaccion y accion directa" {
     + marcarLeido()
   }
 
+  ' --- Campanas push (CU-180 a CU-182, ADR-086) ---
+  class CampanaPush <<AR>> {
+    - id: UUID
+    - nombre: String
+    - titulo: String
+    - cuerpo: String
+    - ruta: String
+    - publico: String <<TODOS | ANDROID | IOS | TOCARON_ANTES>>
+    - objetivo: String <<INFORMAR | PAGAR_APORTE>>
+    - estado: String <<BORRADOR | EN_REVISION | APROBADA | ENVIANDO | PAUSADA | ENVIADA | RECHAZADA | CANCELADA>>
+    - programadaPara: DateTime
+    - creadaPor: UUID
+    - creadaEn: DateTime
+    - edicion: Integer
+    - revisadaPor: UUID
+    - revisadaEn: DateTime
+    - motivoRechazo: String
+    - preparadaEn: DateTime
+    - finalizadaEn: DateTime
+    - claveIdempotencia: UUID
+    --
+    + enviarARevision()
+    + aprobar(revisor)
+    + pausar()
+  }
+
+  class DestinatarioCampana {
+    - id: UUID
+    - campanaId: UUID
+    - usuarioId: UUID
+    - estado: String <<PENDIENTE | RECLAMADO | ACEPTADO | FALLIDO | OMITIDO>>
+    - motivo: String
+    - intentos: Integer
+    - reservadoHasta: DateTime
+    - aceptadoEn: DateTime
+    - tocadoEn: DateTime
+    - convertidoEn: DateTime
+  }
+
+  class PermisoMarketing {
+    - id: UUID
+    - usuarioId: UUID
+    - canal: TipoCanal
+    - otorgado: Boolean
+    - versionTexto: String
+    - ocurridoEn: DateTime
+  }
+
+  class PoliticaMarketing {
+    - id: UUID
+    - descansoDesde: Time
+    - descansoHasta: Time
+    - maximoEnvios: Integer
+    - ventanaDias: Integer
+    - provisoria: Boolean
+    - definidaPor: UUID
+    - vigenteDesde: DateTime
+    --
+    + permiteAhora(hora): Boolean
+  }
+
   class ServicioNotificaciones <<Svc>> {
     --
     + emitir(evento, usuario, contexto): Notificacion
@@ -793,6 +854,64 @@ entity "aviso_interno" as avint {
   clave_idempotencia : VARCHAR(100) <<NULL>>
 }
 
+entity "campana_push" as camp {
+  * id : UUID <<PK>>
+  --
+  nombre : VARCHAR(80)
+  titulo : VARCHAR(50)
+  cuerpo : VARCHAR(150)
+  ruta : VARCHAR(120)
+  publico : VARCHAR(20) <<CK>>
+  objetivo : VARCHAR(20) <<CK>>
+  estado : VARCHAR(15) <<CK, IDX>>
+  programada_para : TIMESTAMPTZ <<NULL, IDX>>
+  # creada_por : UUID <<FK, M1>>
+  creada_en : TIMESTAMPTZ <<IDX>>
+  edicion : INTEGER
+  # revisada_por : UUID <<FK, NULL, M1>>
+  revisada_en : TIMESTAMPTZ <<NULL>>
+  motivo_rechazo : VARCHAR(300) <<NULL>>
+  preparada_en : TIMESTAMPTZ <<NULL>>
+  finalizada_en : TIMESTAMPTZ <<NULL>>
+  clave_idempotencia : UUID <<UQ>>
+}
+
+entity "destinatario_campana" as destcamp {
+  * id : UUID <<PK>>
+  --
+  # campana_id : UUID <<FK, IDX>>
+  # usuario_id : UUID <<FK, IDX, UQ+campana_id, M1>>
+  estado : VARCHAR(12) <<CK, IDX>>
+  motivo : VARCHAR(40) <<NULL>>
+  intentos : SMALLINT
+  reservado_hasta : TIMESTAMPTZ <<NULL>>
+  aceptado_en : TIMESTAMPTZ <<NULL>>
+  tocado_en : TIMESTAMPTZ <<NULL>>
+  convertido_en : TIMESTAMPTZ <<NULL>>
+}
+
+entity "permiso_marketing" as permmkt {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, UQ+canal, M1>>
+  canal : VARCHAR(15) <<CK>>
+  otorgado : BOOLEAN
+  version_texto : VARCHAR(20)
+  ocurrido_en : TIMESTAMPTZ
+}
+
+entity "politica_marketing" as polmkt {
+  * id : UUID <<PK>>
+  --
+  descanso_desde : TIME
+  descanso_hasta : TIME
+  maximo_envios : SMALLINT <<CK: > 0>>
+  ventana_dias : SMALLINT <<CK: > 0>>
+  provisoria : BOOLEAN
+  # definida_por : UUID <<FK, NULL, M1>>
+  vigente_desde : TIMESTAMPTZ <<UQ>>
+}
+
 evt ||--o{ plant : "se comunica con"
 evt ||--o{ notif : "origina"
 evt ||--o{ prog : "se programa en"
@@ -810,6 +929,7 @@ canal ||--o{ respin : "origina"
 envio ||--o{ evtent : "reporta"
 envio ||--o| cola : "espera en"
 envio ||--o{ dlq : "cae en"
+camp ||--o{ destcamp : "se envia a"
 
 note top of notif
   <b>Deduplicacion</b>

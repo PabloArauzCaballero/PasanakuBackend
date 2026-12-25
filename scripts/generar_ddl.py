@@ -119,6 +119,8 @@ COLUMNAS_AGREGADAS = {
     ("ticket_atencion", "referencia_verificada"),
     # El vencimiento que ya se le aviso al equipo; NULL si ninguno. Los vencidos de antes se avisan una vez.
     ("ticket_atencion", "vencimiento_avisado"),
+    # ADR-086 · el permiso de avisos comerciales es por canal; lo ya guardado no tiene canal y queda NULL.
+    ("consentimiento", "canal"),
     # 2026-12-12 · L10 (cuatro ojos visibles): quien rechaza una version de parametro, cuando y por que. NULL en las
     # filas de antes: no existia flujo de rechazo, ninguna quedo RECHAZADA.
     ("version_parametro", "rechazado_por"),
@@ -363,6 +365,7 @@ VALORES = {
     # --- organismos y envíos regulatorios ---
     ("envio_regulatorio", "organismo"): ORGANISMO,
     ("observacion_regulatoria", "organismo"): ORGANISMO,
+    ("consentimiento", "canal"): ["CORREO", "IN_APP", "LLAMADA_VOZ", "PUSH", "SMS", "WHATSAPP"],
     ("envio_regulatorio", "canal"):
         ["PORTAL_WEB", "SERVICIO_WEB", "CORREO", "MEDIO_FISICO"],
     ("envio_regulatorio", "estado"):

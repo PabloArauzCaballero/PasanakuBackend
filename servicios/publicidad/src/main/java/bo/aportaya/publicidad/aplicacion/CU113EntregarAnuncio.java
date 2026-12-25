@@ -35,6 +35,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CU113EntregarAnuncio {
 
+    /** El proceso del sistema con que corre este caso de uso. */
+    private static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-000000000a19");
+
     private final Datos datos;
     private final EntregaRepositorio entregas;
     private final CampanaRepositorio campanas;
@@ -50,6 +53,15 @@ public class CU113EntregarAnuncio {
         this.reloj = reloj;
     }
 
+    /**
+     * {@code impresion_anuncio} y {@code clic_anuncio} llevan politica de fila por el espectador: con el contexto de quien
+     * opera, la base rechaza la impresion ajena y esconde lo ya gastado. La autorizacion la resolvio el controlador (el
+     * permiso y {@link PropiedadDeAnunciante}); aca se trabaja como proceso del sistema, con la traza de la peticion.
+     */
+    private static ContextoSesion comoProceso(ContextoSesion ctx) {
+        return ContextoSesion.deSistema(PROCESO, ctx.traza());
+    }
+
     /** Programa un anuncio: la pieza tiene que estar aprobada (R-PUB-04). */
     @Transactional
     public UUID programar(UUID conjuntoId, UUID piezaId, ContextoSesion ctx) {
@@ -59,7 +71,7 @@ public class CU113EntregarAnuncio {
     @Transactional
     public Salida entregar(Entrada entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        return datos.conContexto(ctx, dsl -> {
+        return datos.conContexto(comoProceso(ctx), dsl -> {
             // Reintento con la misma clave: la impresion ya cobrada, sin cobrar de nuevo (regla 91.1.4, R-PUB-15).
             if (entrada.claveIdempotencia() != null) {
                 var previa = entregas.impresionDeLaClave(dsl, entrada.claveIdempotencia());
@@ -143,7 +155,7 @@ public class CU113EntregarAnuncio {
     @Transactional
     public SalidaClic registrarClic(UUID impresionId, String clave, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        return datos.conContexto(ctx, dsl -> {
+        return datos.conContexto(comoProceso(ctx), dsl -> {
             if (clave != null) {
                 var previo = entregas.clicDeLaClave(dsl, clave);
                 if (previo.isPresent()) {
@@ -178,7 +190,7 @@ public class CU113EntregarAnuncio {
     @Transactional
     public UUID registrarConversion(UUID clicId, UUID impresionId, String tipo, UUID referenciaId, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        return datos.conContexto(ctx, dsl -> {
+        return datos.conContexto(comoProceso(ctx), dsl -> {
             UUID id = entregas.registrarConversion(dsl, clicId, impresionId, tipo, referenciaId, ahora);
             outbox.emitir(
                     dsl,

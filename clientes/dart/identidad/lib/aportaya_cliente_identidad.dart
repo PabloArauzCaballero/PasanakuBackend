@@ -63,6 +63,7 @@ export 'package:aportaya_cliente_identidad/src/model/entrada_medida_de_cuenta.da
 export 'package:aportaya_cliente_identidad/src/model/entrada_nombres_de_usuarios_internos.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_notificacion_de_medida.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_pedir_recuperacion.dart';
+export 'package:aportaya_cliente_identidad/src/model/entrada_permiso_de_avisos.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_registro.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_renovacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_resolucion_de_apelacion.dart';

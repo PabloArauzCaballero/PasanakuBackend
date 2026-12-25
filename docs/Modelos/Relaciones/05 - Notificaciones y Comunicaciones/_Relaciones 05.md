@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/05-notificaciones-y-comunicaciones
 modulo: "05 — Notificaciones y Comunicaciones"
-relaciones_fk: 22
+relaciones_fk: 28
 ---
 
 # 05 — Notificaciones y Comunicaciones · relaciones
 
-Las **22 claves foráneas** que salen de las tablas de este módulo.
+Las **28 claves foráneas** que salen de las tablas de este módulo.
 
 [[_Relaciones|← Todas las relaciones]] · [[Index]]
 
@@ -17,9 +17,13 @@ Las **22 claves foráneas** que salen de las tablas de este módulo.
 | [[aviso_interno.usuario_id → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[bandeja_entrada.notificacion_id → notificacion]] | [[notificacion]] | — | no |
 | [[bandeja_entrada.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[campana_push.creada_por → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[campana_push.revisada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[canal_vinculado.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[cola_envio.envio_id → envio_notificacion]] | [[envio_notificacion]] | — | no |
 | [[cola_muerta.envio_id → envio_notificacion]] | [[envio_notificacion]] | — | no |
+| [[destinatario_campana.campana_id → campana_promocional]] | [[campana_promocional]] | ↗ 11 | no |
+| [[destinatario_campana.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[enlace_pago_notificado.notificacion_id → notificacion]] | [[notificacion]] | — | no |
 | [[enlace_pago_notificado.orden_cobro_id → orden_cobro]] | [[orden_cobro]] | ↗ 03 | no |
 | [[enlace_pago_notificado.token_id → token_verificacion]] | [[token_verificacion]] | ↗ 01 | no |
@@ -30,7 +34,9 @@ Las **22 claves foráneas** que salen de las tablas de este módulo.
 | [[evento_entrega_mensaje.envio_id → envio_notificacion]] | [[envio_notificacion]] | — | no |
 | [[notificacion.evento_id → evento_notificable]] | [[evento_notificable]] | — | no |
 | [[notificacion.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[permiso_marketing.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[plantilla_mensaje.evento_id → evento_notificable]] | [[evento_notificable]] | — | no |
+| [[politica_marketing.definida_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[programacion_recordatorio.evento_id → evento_notificable]] | [[evento_notificable]] | — | no |
 | [[programacion_recordatorio.grupo_id → grupo]] | [[grupo]] | ↗ 02 | sí |
 | [[respuesta_entrante.canal_vinculado_id → canal_vinculado]] | [[canal_vinculado]] | — | no |

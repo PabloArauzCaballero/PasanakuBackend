@@ -1811,6 +1811,55 @@ paths:
         '204': { description: "Sin avance en ese tutorial, haya habido o no" }
         '401': { $ref: '#/components/responses/NoAutenticado' }
 
+  /identidad/permiso-de-avisos:
+    get:
+      operationId: verPermisoDeAvisos   # CU-181
+      summary: Si la persona de la sesion permite los avisos comerciales en su telefono, y el texto que se le muestra
+      description: >-
+        Exige PARTICIPANTE. `otorgado` es falso mientras no lo haya permitido. El texto y su version los da el servidor:
+        la app los muestra tal cual y devuelve la version al permitir.
+      responses:
+        '200':
+          description: El permiso propio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PermisoDeAvisos' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { description: Sin el permiso de la operacion }
+    put:
+      operationId: permitirAvisos   # CU-181
+      summary: La persona permite los avisos comerciales en su telefono
+      description: >-
+        Exige PARTICIPANTE. Guarda la constancia (version y huella del texto, fecha y origen). Repetirlo no agrega nada.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaPermisoDeAvisos' }
+      responses:
+        '200':
+          description: El permiso propio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PermisoDeAvisos' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { description: Sin el permiso de la operacion }
+        '409': { description: AP-CU181-02 · el texto cambio y hay que volver a leerlo }
+    delete:
+      operationId: retirarPermisoDeAvisos   # CU-181
+      summary: La persona deja de recibir avisos comerciales
+      description: >-
+        Exige PARTICIPANTE. No pide nada mas: retirarlo es tan facil como darlo. Si no lo habia dado, responde igual.
+      responses:
+        '200':
+          description: El permiso propio, ya retirado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PermisoDeAvisos' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { description: Sin el permiso de la operacion }
   /permisos:
     get:
       operationId: listarPermisos
@@ -2277,6 +2326,21 @@ components:
         seguro, y la clave se valida ANTES de escribir (invariante 7).
       schema: { type: string, format: uuid }
   schemas:
+    PermisoDeAvisos:
+      type: object
+      additionalProperties: false
+      required: [otorgado, texto, versionTexto]
+      properties:
+        otorgado: { type: boolean }
+        texto: { type: string, description: Lo que se le muestra a la persona, tal cual. }
+        versionTexto: { type: string }
+        desde: { type: string, format: date-time, description: 'Desde cuando lo permite. Ausente si no lo permite.' }
+    EntradaPermisoDeAvisos:
+      type: object
+      additionalProperties: false
+      required: [versionTexto]
+      properties:
+        versionTexto: { type: string, minLength: 1, maxLength: 20, description: La version del texto que leyo. }
     ProgresoDeTutorial:
       type: object
       required: [tutorialId, version, estado, indice, iniciadoEn, ultimaInteraccion]

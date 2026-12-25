@@ -549,6 +549,7 @@ ALTER TABLE identidad.asignacion_rol ALTER COLUMN vigente_hasta DROP NOT NULL;
 ALTER TABLE identidad.bloqueo_cuenta ALTER COLUMN desbloquea_en DROP NOT NULL;
 ALTER TABLE identidad.bloqueo_cuenta ALTER COLUMN liberada_en DROP NOT NULL;
 ALTER TABLE identidad.bloqueo_cuenta ALTER COLUMN liberada_por DROP NOT NULL;
+ALTER TABLE identidad.consentimiento ALTER COLUMN canal DROP NOT NULL;
 ALTER TABLE identidad.consentimiento ALTER COLUMN revocado_en DROP NOT NULL;
 ALTER TABLE identidad.credencial_acceso ALTER COLUMN expira_en DROP NOT NULL;
 ALTER TABLE identidad.cuenta_servicio ALTER COLUMN motivo_revocacion DROP NOT NULL;
@@ -713,6 +714,11 @@ ALTER TABLE notificaciones.canal_vinculado ALTER COLUMN ventana_conversacion_has
 ALTER TABLE notificaciones.canal_vinculado ALTER COLUMN verificado_en DROP NOT NULL;
 ALTER TABLE notificaciones.cola_envio ALTER COLUMN bloqueada_hasta DROP NOT NULL;
 ALTER TABLE notificaciones.cola_muerta ALTER COLUMN reprocesado_en DROP NOT NULL;
+ALTER TABLE notificaciones.destinatario_campana ALTER COLUMN aceptado_en DROP NOT NULL;
+ALTER TABLE notificaciones.destinatario_campana ALTER COLUMN convertido_en DROP NOT NULL;
+ALTER TABLE notificaciones.destinatario_campana ALTER COLUMN motivo DROP NOT NULL;
+ALTER TABLE notificaciones.destinatario_campana ALTER COLUMN reservado_hasta DROP NOT NULL;
+ALTER TABLE notificaciones.destinatario_campana ALTER COLUMN tocado_en DROP NOT NULL;
 ALTER TABLE notificaciones.enlace_pago_notificado ALTER COLUMN primer_click_en DROP NOT NULL;
 ALTER TABLE notificaciones.envio_notificacion ALTER COLUMN canal_vinculado_id DROP NOT NULL;
 ALTER TABLE notificaciones.envio_notificacion ALTER COLUMN codigo_error DROP NOT NULL;
@@ -724,6 +730,7 @@ ALTER TABLE notificaciones.envio_notificacion ALTER COLUMN proximo_reintento_en 
 ALTER TABLE notificaciones.evento_entrega_mensaje ALTER COLUMN codigo_error DROP NOT NULL;
 ALTER TABLE notificaciones.notificacion ALTER COLUMN finalizada_en DROP NOT NULL;
 ALTER TABLE notificaciones.plantilla_mensaje ALTER COLUMN id_plantilla_proveedor DROP NOT NULL;
+ALTER TABLE notificaciones.politica_marketing ALTER COLUMN definida_por DROP NOT NULL;
 ALTER TABLE notificaciones.programacion_recordatorio ALTER COLUMN grupo_id DROP NOT NULL;
 ALTER TABLE notificaciones.programacion_recordatorio ALTER COLUMN repetir_cada DROP NOT NULL;
 ALTER TABLE notificaciones.respuesta_entrante ALTER COLUMN accion_ejecutada DROP NOT NULL;

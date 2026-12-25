@@ -37,6 +37,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CU114LiquidarPublicidad {
 
+    /** El proceso del sistema con que corre este caso de uso. */
+    private static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-000000000a1a");
+
     private final Datos datos;
     private final FacturacionRepositorio facturacion;
     private final AnuncianteRepositorio anunciantes;
@@ -56,10 +59,19 @@ public class CU114LiquidarPublicidad {
         this.reloj = reloj;
     }
 
+    /**
+     * {@code impresion_anuncio} y {@code clic_anuncio} llevan politica de fila por el espectador: con el contexto de quien
+     * opera, la base rechaza la impresion ajena y esconde lo ya gastado. La autorizacion la resolvio el controlador (el
+     * permiso y {@link PropiedadDeAnunciante}); aca se trabaja como proceso del sistema, con la traza de la peticion.
+     */
+    private static ContextoSesion comoProceso(ContextoSesion ctx) {
+        return ContextoSesion.deSistema(PROCESO, ctx.traza());
+    }
+
     @Transactional
     public Salida liquidar(Entrada entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        return datos.conContexto(ctx, dsl -> {
+        return datos.conContexto(comoProceso(ctx), dsl -> {
             var cuenta = anunciantes
                     .cuentaBloqueada(dsl, entrada.cuentaPublicitariaId())
                     .orElseThrow(
@@ -117,7 +129,8 @@ public class CU114LiquidarPublicidad {
     @Transactional(readOnly = true)
     public BigDecimal consumoDelPeriodo(UUID cuentaId, String periodo, ContextoSesion ctx) {
         return datos.conContexto(
-                ctx, dsl -> facturacion.consumo(dsl, cuentaId, periodo).aFacturar());
+                comoProceso(ctx),
+                dsl -> facturacion.consumo(dsl, cuentaId, periodo).aFacturar());
     }
 
     public record Entrada(

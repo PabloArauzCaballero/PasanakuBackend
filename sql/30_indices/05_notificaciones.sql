@@ -157,3 +157,33 @@ CREATE INDEX IF NOT EXISTS ix_aviso_interno_leido_en
 
 CREATE INDEX IF NOT EXISTS ix_aviso_interno_creado_en
   ON notificaciones.aviso_interno (creado_en);
+
+CREATE INDEX IF NOT EXISTS ix_campana_push_estado
+  ON notificaciones.campana_push (estado);
+
+CREATE INDEX IF NOT EXISTS ix_campana_push_programada_para
+  ON notificaciones.campana_push (programada_para);
+
+CREATE INDEX IF NOT EXISTS ix_campana_push_creada_en
+  ON notificaciones.campana_push (creada_en);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_campana_push_clave_idempotencia
+  ON notificaciones.campana_push (clave_idempotencia);
+
+CREATE INDEX IF NOT EXISTS ix_destinatario_campana_campana_id
+  ON notificaciones.destinatario_campana (campana_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_destinatario_campana_campana_id_usuario_id
+  ON notificaciones.destinatario_campana (campana_id, usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_destinatario_campana_usuario_id
+  ON notificaciones.destinatario_campana (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_destinatario_campana_estado
+  ON notificaciones.destinatario_campana (estado);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_permiso_marketing_canal_usuario_id
+  ON notificaciones.permiso_marketing (canal, usuario_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_politica_marketing_vigente_desde
+  ON notificaciones.politica_marketing (vigente_desde);

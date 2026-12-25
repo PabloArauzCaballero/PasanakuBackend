@@ -122,6 +122,7 @@ public class NotificacionRepositorio {
     /** El evento notificable y su politica: categoria, prioridad y si es obligatorio. */
     public Optional<Evento> evento(DSLContext dsl, UUID eventoId) {
         Record fila = dsl.select(
+                        DSL.field("tipo", String.class),
                         DSL.field("categoria", String.class),
                         DSL.field("prioridad", String.class),
                         DSL.field("es_obligatorio", Boolean.class),
@@ -134,6 +135,7 @@ public class NotificacionRepositorio {
                 .fetchOne();
         return Optional.ofNullable(fila)
                 .map(f -> new Evento(
+                        f.get("tipo", String.class),
                         f.get("categoria", String.class),
                         f.get("prioridad", String.class),
                         f.get("es_obligatorio", Boolean.class),
@@ -162,6 +164,15 @@ public class NotificacionRepositorio {
                 .from(DSL.table(DSL.name("notificaciones", "evento_consumido")))
                 .where(DSL.field("id_evento", UUID.class).eq(pagoId))
                 .and(DSL.field("consumidor", String.class).eq(marca)));
+    }
+
+    /** De quien es el hecho de esas claves de deduplicacion; vacio si no se preparo ningun aviso. */
+    public Optional<UUID> usuarioDelHecho(DSLContext dsl, String prefijo) {
+        return Optional.ofNullable(dsl.select(DSL.field("usuario_id", UUID.class))
+                .from(DSL.table(DSL.name("notificaciones", "notificacion")))
+                .where(DSL.field("clave_deduplicacion", String.class).startsWith(prefijo))
+                .limit(1)
+                .fetchOne(0, UUID.class));
     }
 
     /** El evento notificable activo de ese tipo del catalogo (por ejemplo {@code APORTE_ACREDITADO}). */
@@ -264,10 +275,12 @@ public class NotificacionRepositorio {
     public record CanalDestino(UUID id, String identificador) {}
 
     /**
+     * @param tipo el codigo del hecho en el catalogo ({@code APORTE_ACREDITADO}).
      * @param canalesPermitidos los canales por los que este evento PUEDE salir (catalogo, en orden).
      * @param cadenaRespaldo el orden de los canales externos: sale por el primero que se pueda; los demas son respaldo.
      */
     public record Evento(
+            String tipo,
             String categoria,
             String prioridad,
             boolean esObligatorio,
