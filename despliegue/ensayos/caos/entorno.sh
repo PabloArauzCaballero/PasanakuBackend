@@ -13,7 +13,7 @@ infra() {
   local extra=()
   docker image inspect "${D3_IMAGEN_MINIO:-datacenter-staging-minio:latest}" >/dev/null 2>&1 \
     || extra=(-f despliegue/ensayos/caos/sin-minio.yml)
-  ( cd "$RAIZ" && docker compose -p "$PROYECTO_INFRA" --env-file "$ENVF" -f despliegue/ensayos/arranque/infra.yml "${extra[@]}" "$@" )
+  ( cd "$RAIZ" && docker compose -p "$PROYECTO_INFRA" --env-file "$ENVF" -f despliegue/ensayos/arranque/infra.yml -f despliegue/ensayos/caos/infra-caos.yml "${extra[@]}" "$@" )
 }
 app() {
   ( cd "$RAIZ" && docker compose -p "$PROYECTO_APP" --env-file "$ENVF" -f docker-compose.coolify.yml \

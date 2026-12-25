@@ -1,0 +1,14 @@
+# Cambios SOLO a la infra desechable del ensayo (no a los servicios, que van con los limites de TEST):
+#   - Kafka: 640 MB no alcanzan cuando las herramientas de medicion (kafka-consumer-groups, kafka-get-offsets) corren dentro
+#     del mismo contenedor: el broker murio por OOM a mitad del ensayo.
+#   - restart: para que una caida del demonio o un OOM no deje la infra apagada, como `restart:` de despliegue/compose.
+services:
+  kafka:
+    mem_limit: 1200m
+    restart: unless-stopped
+  postgres:
+    restart: unless-stopped
+  pgbouncer:
+    restart: unless-stopped
+  redis:
+    restart: unless-stopped
