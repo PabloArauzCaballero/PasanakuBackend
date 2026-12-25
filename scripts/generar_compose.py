@@ -202,6 +202,7 @@ DE_DESARROLLO = {
     "RETIRO_DESEMBOLSO_MODO": "prueba",
     "TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR": "true",
     "COMPRA_EXIGIR_SEGUNDO_FACTOR": "true",
+    "CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR": "true",
     "QR_NEGOCIO_DE_PRUEBA_SOCIO": "5a5d0000-0000-4000-8000-0000000000a1",
     "PORTAL_SOCIOS_URL": "http://localhost:4300",
     # Cumplimiento · doble declarado de listas (R0 #639 H2): solo el perfil local lo habilita (`habilitado`); estos dos
@@ -567,6 +568,8 @@ DE_ENTORNO = {
     # con false el servicio NO arranca (GuardiaDeSimulaciones).
     "TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR": "${TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR:-false}",
     "COMPRA_EXIGIR_SEGUNDO_FACTOR": "${COMPRA_EXIGIR_SEGUNDO_FACTOR:-false}",
+    # entregas 6.0.0 · sin valor en Coolify, EXIGE el codigo. Solo TEST puede ponerlo en false mientras la app (E2) no lo mande.
+    "CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR": "${CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR:-true}",
     "QR_NEGOCIO_DE_PRUEBA_SOCIO": "${QR_NEGOCIO_DE_PRUEBA_SOCIO:-}",
     # CU-145: la URL publica del portal del socio en TEST (la pone quien opera el entorno).
     "PORTAL_SOCIOS_URL": "${PORTAL_SOCIOS_URL:-}",
@@ -585,7 +588,7 @@ DE_ENTORNO = {
     "EXPEDIENTE_AUTOMATICO_HABILITADO": "${EXPEDIENTE_AUTOMATICO_HABILITADO:-true}",
     "EXPEDIENTE_AVISAR_DE_NUEVO_HABILITADO": "${EXPEDIENTE_AVISAR_DE_NUEVO_HABILITADO:-true}",
     "EXPEDIENTE_AVISOS_DE_PLAZO_HABILITADO": "${EXPEDIENTE_AVISOS_DE_PLAZO_HABILITADO:-true}",
-    "EXIGIR_CUENTA_DE_SERVICIO": "${EXIGIR_CUENTA_DE_SERVICIO:-false}",
+    "EXIGIR_CUENTA_DE_SERVICIO": "${EXIGIR_CUENTA_DE_SERVICIO:-true}",
     # identidad · D39: codigo por correo para operadores, SOLO TEST. Opcional (`:-false`): produccion no lo carga.
     "IDENTIDAD_FACTOR_CORREO_OPERADOR": "${IDENTIDAD_FACTOR_CORREO_OPERADOR:-false}",
     # identidad · CU-197: correos de personas, solo en el entorno (docs/operacion/ingreso-al-backoffice.md). Opcional.

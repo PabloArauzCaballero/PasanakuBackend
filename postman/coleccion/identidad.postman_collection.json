@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · identidad",
-    "description": "# AportaYa · identidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**78 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · identidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**80 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -485,7 +485,7 @@
           ],
           "variable": []
         },
-        "description": "## Iniciar el enrolamiento del segundo factor TOTP del titular de la sesion\n\nEl titular sale del token (`sub`), nunca del cuerpo: no hay cuerpo. Genera una semilla, la guarda cifrada (AES-256-GCM, con version de llave) y la devuelve UNA sola vez para que la app de autenticacion la lea. El factor queda inactivo hasta confirmarlo con un codigo. Repetir antes de confirmar reemplaza el pendiente. Si el titular ya tiene un TOTP confirmado, se rechaza: cambiarlo no se hace por aca.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `iniciarEnrolamientoTotp` |\n| **Ruta** | `POST /api/v1/sesion/factores/totp` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `201`, `401`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU04-09` | Factor ya enrolado |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Iniciar el enrolamiento del segundo factor TOTP del titular de la sesion\n\nEl titular sale del token (`sub`), nunca del cuerpo: no hay cuerpo. Genera una semilla, la guarda cifrada (AES-256-GCM, con version de llave) y la devuelve UNA sola vez para que la app de autenticacion la lea. El factor queda inactivo hasta confirmarlo con un codigo. Repetir antes de confirmar reemplaza el pendiente. Si el titular ya tiene un TOTP confirmado, se rechaza: cambiarlo no se hace por aca.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `iniciarEnrolamientoTotp` |\n| **Ruta** | `POST /api/v1/sesion/factores/totp` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `201`, `401`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU04-09` | Factor ya enrolado |\n| `AP-CU09-14` | Cuenta en espera |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -624,7 +624,7 @@
           ],
           "variable": []
         },
-        "description": "## Rotar el TOTP confirmado probando el codigo del autenticador actual\n\nStep-up en linea: el titular presenta un codigo vigente de su TOTP actual (un paso de 30 s, sin reuso). Si alcanza, se genera una semilla nueva, cifrada, que se devuelve UNA sola vez como en `iniciarEnrolamientoTotp`. El TOTP actual sigue valiendo hasta que el nuevo se confirma en `confirmarEnrolamientoTotp`; ahi el anterior se desactiva en la misma transaccion. Mientras corre el enfriamiento de una reinscripcion asistida (ADR-038 §5) se rechaza con AP-CU04-11. Cada codigo incorrecto se conserva aunque la rotacion revierta y aplica la politica de intentos y bloqueo del ingreso. Una cuenta bloqueada no rota su factor.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `iniciarRotacionTotp` |\n| **Ruta** | `POST /api/v1/sesion/factores/totp/rotacion` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `201`, `401`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU04-04` | Codigo invalido |\n| `AP-CU04-06` | Factor no enrolado |\n| `AP-CU04-11` | Factor en enfriamiento |\n| `AP-CU04-02` | Cuenta bloqueada |\n| `AP-CU04-05` | Demasiados intentos |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Rotar el TOTP confirmado probando el codigo del autenticador actual\n\nStep-up en linea: el titular presenta un codigo vigente de su TOTP actual (un paso de 30 s, sin reuso). Si alcanza, se genera una semilla nueva, cifrada, que se devuelve UNA sola vez como en `iniciarEnrolamientoTotp`. El TOTP actual sigue valiendo hasta que el nuevo se confirma en `confirmarEnrolamientoTotp`; ahi el anterior se desactiva en la misma transaccion. Mientras corre el enfriamiento de una reinscripcion asistida (ADR-038 §5) se rechaza con AP-CU04-11. Cada codigo incorrecto se conserva aunque la rotacion revierta y aplica la politica de intentos y bloqueo del ingreso. Una cuenta bloqueada no rota su factor.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `iniciarRotacionTotp` |\n| **Ruta** | `POST /api/v1/sesion/factores/totp/rotacion` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `201`, `401`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU04-04` | Codigo invalido |\n| `AP-CU04-06` | Factor no enrolado |\n| `AP-CU04-11` | Factor en enfriamiento |\n| `AP-CU04-02` | Cuenta bloqueada |\n| `AP-CU04-05` | Demasiados intentos |\n| `AP-CU09-14` | Cuenta en espera |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"codigoActual\": \"111111\"\n}",
@@ -1154,6 +1154,157 @@
       ]
     },
     {
+      "name": "pedirClaveOlvidada · Pedir el codigo para elegir una clave nueva (la persona, sin sesion)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/cuenta/clave-olvidada",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "cuenta",
+            "clave-olvidada"
+          ],
+          "variable": []
+        },
+        "description": "## Pedir el codigo para elegir una clave nueva (la persona, sin sesion)\n\nPublica. Exactamente uno de `telefonoE164` o `correo`; ninguno o los dos es 400 AP-VAL-02. Responde 202 con el MISMO cuerpo exista o no la cuenta, tenga o no un correo confirmado, sea o no de personal interno y se haya o no llegado al tope. Manda un codigo de un solo uso al correo que la cuenta ya habia confirmado SOLO si `huellaDispositivo` es de un dispositivo donde esa persona ya habia ingresado; desde otro corresponde la via asistida. Un codigo nuevo invalida el anterior. `pedidoId` lo genera el cliente: repetir el mismo no manda otro codigo.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `pedirClaveOlvidada` |\n| **Ruta** | `POST /api/v1/cuenta/clave-olvidada` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Respuestas** | `202` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pedidoId\": \"0b9f0c52-7d0e-4c58-9a51-3a1f4a7d9e10\",\n  \"telefonoE164\": \"+59178123456\",\n  \"huellaDispositivo\": \"huellaDispositivo-de-prueba\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [202];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "confirmarClaveOlvidada · Presentar el codigo y elegir la clave nueva",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/cuenta/clave-olvidada/confirmacion",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "cuenta",
+            "clave-olvidada",
+            "confirmacion"
+          ],
+          "variable": []
+        },
+        "description": "## Presentar el codigo y elegir la clave nueva\n\nPublica por codigo. En una sola transaccion cambia la clave, cierra TODAS las sesiones, levanta el freno por intentos y consume el codigo. No abre sesion: la persona ingresa con la clave nueva. Un codigo errado, vencido, usado o de un pedido que no existe responde el mismo AP-CU09-04. Una clave que no cumple la politica NO gasta el codigo. Repetir la misma confirmacion ya hecha responde lo mismo, sin repetir el efecto.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `confirmarClaveOlvidada` |\n| **Ruta** | `POST /api/v1/cuenta/clave-olvidada/confirmacion` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU09-02` | Clave debil |\n| `AP-CU09-03` | Clave reutilizada |\n| `AP-CU09-04` | Token invalido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pedidoId\": \"0b9f0c52-7d0e-4c58-9a51-3a1f4a7d9e10\",\n  \"codigo\": \"00000000\",\n  \"claveNueva\": \"clave-nueva-de-prueba\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "pedirRecuperacion · Pedir la recuperacion de la clave o del factor de un operador",
       "request": {
         "method": "POST",
@@ -1524,7 +1675,7 @@
           ],
           "variable": []
         },
-        "description": "## Abrir un desafio de segundo factor para una operacion sensible\n\nPaso 1 del step-up (docs/auditoria-produccion/contratos/step-up-jwt.md). Lleva sesion: el desafio es de quien lo abre y de nadie mas. Lo abre el participante, el operador o el usuario de un socio (PORTAL_SOCIO, retiro de la billetera del socio). Mientras corre la espera de una reinscripcion del factor (ADR-038 §5) responde AP-CU04-11 y, desde 2.7.0, `detalle.habilitadoDesde` (ISO-8601, UTC; opcional): desde cuando se puede confirmar.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `abrirDesafioDeStepUp` |\n| **Ruta** | `POST /api/v1/sesiones/desafios` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU04-06` | Factor no enrolado |\n| `AP-CU04-11` | Factor en enfriamiento |\n| `AP-CU04-12` | Atadura invalida |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Abrir un desafio de segundo factor para una operacion sensible\n\nPaso 1 del step-up (docs/auditoria-produccion/contratos/step-up-jwt.md). Lleva sesion: el desafio es de quien lo abre y de nadie mas. Lo abre el participante, el operador o el usuario de un socio (PORTAL_SOCIO, retiro de la billetera del socio). Mientras corre la espera de una reinscripcion del factor (ADR-038 §5) responde AP-CU04-11 y, desde 2.7.0, `detalle.habilitadoDesde` (ISO-8601, UTC; opcional): desde cuando se puede confirmar.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `abrirDesafioDeStepUp` |\n| **Ruta** | `POST /api/v1/sesiones/desafios` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU04-06` | Factor no enrolado |\n| `AP-CU04-11` | Factor en enfriamiento |\n| `AP-CU04-12` | Atadura invalida |\n| `AP-CU09-14` | Cuenta en espera |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"proposito\": \"RETIRO\"\n}",

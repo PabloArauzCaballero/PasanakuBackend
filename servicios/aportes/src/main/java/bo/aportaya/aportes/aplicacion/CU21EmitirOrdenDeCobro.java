@@ -3,6 +3,7 @@ package bo.aportaya.aportes.aplicacion;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio;
 import bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio.Orden;
+import bo.aportaya.aportes.infraestructura.PagoEnProcesoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -41,6 +42,7 @@ public class CU21EmitirOrdenDeCobro {
     private final Reloj reloj;
     private final ObligacionRepositorio obligaciones;
     private final ComisionDePasanaku comision;
+    private final PagoEnProcesoRepositorio enProceso = new PagoEnProcesoRepositorio();
 
     public CU21EmitirOrdenDeCobro(
             Datos datos,
@@ -101,6 +103,11 @@ public class CU21EmitirOrdenDeCobro {
             var obligacion = obligaciones
                     .ver(dsl, e.obligacionId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(21, 1), "Esa obligacion no existe."));
+            if (enProceso.hayEn(dsl, obligacion.id())) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(21, 18),
+                        "Ya hay un pago de esta cuota en proceso. Espera a que se confirme antes de pagarla por QR.");
+            }
             var cotizacion = comision.cotizar(new ComisionDePasanaku.Pedido(
                             obligacion.periodoId(), obligacion.grupoId(), e.monto(), claveDeLaCotizacion(e, emitida)))
                     .orElseThrow(() -> new ErrorDeNegocio(

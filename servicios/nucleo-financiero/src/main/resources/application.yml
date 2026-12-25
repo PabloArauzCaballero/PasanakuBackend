@@ -53,6 +53,8 @@ aportaya:
       bob: ${SALDO_MAXIMO_BILLETERA_BOB}
       usd: ${SALDO_MAXIMO_BILLETERA_USD}
   servicios:
+    # true = no arranca sin su cuenta de servicio completa. Asi se despliega; apagado solo en desarrollo.
+    credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
     # A quien se le pregunta. Un servicio no lee la base de otro (invariante 11):
     # pregunta por su contrato, y fuera de la transaccion (invariante 6).
     tarifas: ${URL_TARIFAS:http://tarifas:8080}

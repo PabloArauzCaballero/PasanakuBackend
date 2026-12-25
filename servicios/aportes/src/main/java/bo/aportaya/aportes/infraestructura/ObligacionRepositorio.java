@@ -201,7 +201,8 @@ public class ObligacionRepositorio {
                            AND o.fecha_fin_gracia < ?
                            AND NOT EXISTS (SELECT 1 FROM aportes.obligacion_aporte r
                                             WHERE r.obligacion_origen_id = o.id AND r.tipo = 'RECARGO_MORA')
-                        """,
+                        """
+                                + PagoEnProcesoRepositorio.SIN_PAGO_EN_PROCESO,
                         hoy)
                 .map(f -> f.get(0, UUID.class));
     }
@@ -213,10 +214,7 @@ public class ObligacionRepositorio {
     public static final List<String> ESTADOS_ABIERTOS =
             List.of("PENDIENTE", "PROGRAMADO", "PAGADO_PARCIAL", "VENCIDO", "EN_MORA");
 
-    /**
-     * B-39 · la vista de quien paga: el saldo pendiente sale de la columna generada {@code saldo_pendiente}
-     * (esperado + recargo - pagado - condonado - cubierto), con su moneda. No se recalcula aca.
-     */
+    /** B-39 · la vista de quien paga: el saldo sale de la columna generada {@code saldo_pendiente}, no se recalcula aca. */
     public Optional<ObligacionAPagar> vista(DSLContext dsl, UUID obligacionId) {
         return dsl.select(camposDeLaVista())
                 .from(DSL.table(DSL.name("aportes", "obligacion_aporte")))
@@ -257,7 +255,8 @@ public class ObligacionRepositorio {
                 DSL.field("saldo_pendiente", BigDecimal.class),
                 DSL.field("moneda", String.class),
                 DSL.field("estado", String.class),
-                DSL.field("fecha_vencimiento", LocalDate.class));
+                DSL.field("fecha_vencimiento", LocalDate.class),
+                PagoEnProcesoRepositorio.TIENE_UN_PAGO_EN_PROCESO);
     }
 
     private static ObligacionAPagar aVista(Record f) {
@@ -269,7 +268,8 @@ public class ObligacionRepositorio {
                 f.get("tipo", String.class),
                 Dinero.de(f.get("saldo_pendiente", BigDecimal.class), Moneda.valueOf(f.get("moneda", String.class))),
                 f.get("estado", String.class),
-                f.get("fecha_vencimiento", LocalDate.class));
+                f.get("fecha_vencimiento", LocalDate.class),
+                f.get(PagoEnProcesoRepositorio.TIENE_UN_PAGO_EN_PROCESO));
     }
 
     public record Obligacion(
