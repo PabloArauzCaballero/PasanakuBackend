@@ -1,0 +1,43 @@
+### 2026-12-09-dec3-alta-atlas
+   | H1.S1.M4 | H10.S2.M2 alta completa | fases 1–4 hasta el límite de la cámara | captura por fase | A MEDIAS · **dec8 lote6 (2026-12-10):** re-evaluada, sin cambio de estado: exige cámara real; no hay doble válido (regla 65: no se presenta cifra ni captura de sustituto). Queda A MEDIAS con las cuatro respuestas ya escritas arriba. |
+   | H1.S1.M8 | H6.S3.M8 rendimiento gama media | captura overlay en Android gama media | — | A MEDIAS · **dec8 lote6 (2026-12-10):** re-evaluada, sin cambio de estado: exige Android de gama media; no hay doble válido (regla 65: no se presenta cifra ni captura de sustituto). Queda A MEDIAS con las cuatro respuestas ya escritas arriba. |
+### 2026-12-09-dec3-atlas-campania
+   | H2.S2.M2 | Filas H2.S1.M1, H6.S3.M8, H10.S2.M1-M5 (teléfono/AVD/cuenta de ensayo) | clasificar con evidencia | reporte | A MEDIAS — no hay AVD ni teléfono en el contenedor; ver REPORTE · **2026-12-10 (dec8 lote4):** exige AVD/teléfono/cuenta de ensayo (hardware): sin cambios. Sigue A MEDIAS · dec9-lote8 2026-12-10: sin cambio; AVD/teléfono/cuenta de ensayo son hardware. |
+### 2026-12-09-dec3-cierres
+   | H1.S1.M8 | kong H6.S1.M10 (intermitente de invitacion.e2e) | causa demostrada | trace del CI | A MEDIAS · 2026-12-11 (lote20, 4.ª vuelta): 149 corridas fallidas de ci.yml revisadas; único rojo real = run 47517719090 (sin trace, 1.ª captura tras setViewportSize tablet/dark, 2 workers). Suite completa en condiciones CI (frío, 2 workers, --retries=0 --trace on) 9/9 verde, 8 con carga de CPU. Qué anda: reproducción CI-
+### 2026-12-09-dec3-correcciones-c
+   | H1.S1.M6 | kong H6.S1.M10 intermitente | triage | `--repeat-each` del e2e | A MEDIAS · 2026-12-11 (lote20, 4.ª vuelta): 149 corridas fallidas de ci.yml revisadas; único rojo real = run 47517719090 (sin trace, 1.ª captura tras setViewportSize tablet/dark, 2 workers). Suite completa en condiciones CI (frío, 2 workers, --retries=0 --trace on) 9/9 verde, 8 con carga de CPU. Qué anda: reproducción CI-like sin rojo. Qué 
+### 2026-12-09-dec4-endurecimiento
+   | H1.S1.M2 | Cerrar las filas que el stack destraba | cada fila HECHO o simulada 65 | salida en `evidencia/` | A MEDIAS — dec11 lote12: el arnés H14 se sustituyó por el recorrido vigente del ciclo central (18/18 PASS) y cerraron H3.S1.M4, H12.S1.M2, H14.S1.M4, H14.S1.M5, H16.S1.M2 y H6.S3.M4; sigue abierta H14.S1.M1 por F10–F13 y F20–F21 (decisiones de negocio, H15). Espejo: se cierra cuando cierre su origen. |
+### 2026-12-10-dec5-atlas
+   | H1.S1.M4 | H6.S3.M8 rendimiento gama media | captura overlay en Android | — | A MEDIAS · re-triage 2026-12-11 (dec11 lote13), hardware físico: 1) Qué anda: el analizador del informe de cuadros contra un doble (`python3 scripts/analizar_informe_de_cuadros.py --self-test`: correcto 1 · límite 3 · inválido 7) y `apps/movil/test/rendimiento/informe_de_cuadros_doble_test.dart`; además la app web corre completa contra el
+### 2026-12-10-dec5-rediseno
+   | H1.S1.M8 | H9.S1.M1 galería final | galería (no se publicó: decide Pablo qué compartir) | artifact privado | A MEDIAS (dec6 publicó la galería final como artifact privado; falta solo que Pablo la comparta y la abra en un teléfono) · dec8-lote7 2026-12-10: sin cambios: compartir la galería y abrirla en un teléfono lo hace Pablo · dec9-lote8 2026-12-10: sin cambio; compartir la galería y abrirla en un teléfono lo hac
+### 2026-12-10-dec6-corr-h3b
+   | H3.S3.M8 | Opinión de Cumplimiento sobre el fondo segregado (captación) y la cobertura con subrogación sin expediente | — | — | BLOQUEADO — DECISION_REQUIRED (decisión de negocio y regulatoria: la opinión escrita la emite Cumplimiento, no se puede simular ni inferir; regla 97.5.4). Dueño: Cumplimiento / Pablo. Las filas M1–M7 se cerraron sin depender de ella (parámetros sintéticos declarados). |
+### 2026-12-10-dec6-rediseno-resto
+   | H1.S1.M7 | H5.S3.M1 perfil (doble declarado, real = iPhone) | doble en verde | suite de la app | A MEDIAS (exige dispositivo) · **dec8 lote6 (2026-12-10):** re-evaluada, sin cambio de estado: exige iPhone (perfil); no hay doble válido (regla 65: no se presenta cifra ni captura de sustituto). Queda A MEDIAS con las cuatro respuestas ya escritas arriba. |
+   | H1.S1.M8 | H9.S1.M1 galería final | galería publicada | artifact privado | A MEDIAS (falta abrirla en un teléfono real) · **dec8 lote6 (2026-12-10):** re-evaluada, sin cambio de estado: exige abrir la galería en un teléfono real; no hay doble válido (regla 65: no se presenta cifra ni captura de sustituto). Queda A MEDIAS con las cuatro respuestas ya escritas arriba. · dec9-lote8 2026-12-10: sin cambio; abrirla en u
+### 2026-12-10-dec7-atlas-premium
+   | H1.S1.M6 | H6.S2.M3, H6.S3.M8, H10.S2.M2, H10.S2.M4 | cuatro filas con dispositivo físico | `plan_status.py` | A MEDIAS — dispositivo (regla 65: dobles de dec5/dec6 ya cubren el contrato; no hay otro doble válido) · 2026-12-10 (dec8 lote2): sin cambio — las cuatro filas exigen dispositivo físico (teléfono/AVD/iPhone), supuesto permitido por la tanda; el doble ya cubre el contrato (dec5/dec6) |
+### 2026-12-10-dec7-atlas
+   | H1.S1.M3 | H10.S2.M2 alta: pose y componentes de fase contra doble | 61/61 | `evidencia/alta-dobles-flutter.txt` | A MEDIAS · **2026-12-10 (dec8-lote9):** con Flutter 3.44.8 instalado, tokens y clientes Dart generados (`generar-clientes.sh`), las dos suites que no cargaban pasan (`fotos_de_identidad_test`, `estructura_del_alta_test`: 10/10) y `flutter test test/identidad` da 228/228 (`dec8-lote9/evidencia/atlas-flu
+### 2026-12-10-dec7-corr-h3
+   | H1.S1.M1 | H3.S8.M3 comisión sin descuentos/exenciones, línea aparte | `CU36ResolverPrecio` no admite descuento/exención | `:servicios:tarifas:test --tests '*Comision*'` | A MEDIAS · el rechazo de descuentos y exenciones está demostrado (`CU36Test` 9/9); falta la línea de comisión aparte en el QR (ver REPORTE) |
+### 2026-12-11-dispositivo-en-mac
+   | H1.S2.M2 | t05 rendimiento en el simulador o AVD | `FILA|…|PASS` con cuadros medidos | `evidencia/t05-rendimiento.txt` | A MEDIAS — Qué anda: el script corre profile/release con `flutter drive` (antes `flutter test --profile` no existía y t05/t01-release no arrancaban en ningún equipo); en debug, t05 en el AVD Android 16 entra con la cuenta sintética y mide 122 cuadros. Qué no anda: en profile sobre el AVD el login
+### 2026-12-12-l11-mensajeria
+   | H3.S4.M1 | Prueba visual claro/oscuro, 3 viewports | capturas mirabas | Playwright | A MEDIAS |
+### 2026-12-12-l5-visuales-rotos
+   | H1.S5.M1 | typecheck + eslint + ng test afectado | verdes (salvo `entrada-estricta.spec.ts`, ajeno) | comandos con salida pegada | A MEDIAS (root `yarn typecheck` sin `dart`: ENVIRONMENT; resto verde) |
+### 2026-12-12-l7-servicios-slo-ficha
+   | H4.S1.M5 | (agregada en ejecución) E2E de la ficha contra auditoria REAL en el stack | la ficha de kyc llega del servicio levantado | `yarn playwright test -c playwright.real.config.ts` con el stack | BLOQUEADO — sin daemon de Docker en el contenedor. SIMULACION-65: aceptado|limite|invalido — doble declarado del contrato `obtenerFichaDeServicio` + `consultarSaludDeServicios`: aceptado (ficha kyc con −500 %), limite
+### 2026-12-12-l8-mapa-de-flujos-grafo
+   | H3.S1.M9 | Capturas publicadas como adjunto del PR o artifact de CI (regla 40) | las 8 capturas enlazadas desde el REPORTE | enlace en el PR | A MEDIAS |
+### 2026-12-13-cierre-backoffice
+   | H1.S1.M3 | Corregir bloqueos demostrados de CI | Gates del resultado pasan | CI del PR de integración | EN CURSO |
+### 2026-12-16-ci-verde-para-mergear
+   | H1.S1.M3 | `despliegue/Dockerfile` recibe `ARG REGISTRO=docker.io` y CI pasa `--build-arg REGISTRO=mirror.gcr.io` | build local con `REGISTRO=mirror.gcr.io` resuelve las dos bases por el mismo digest | `docker buildx build --check` / `docker pull mirror.gcr.io/library/eclipse-temurin@sha256:...` OK | A MEDIAS: digests confirmados en el espejo; el docker build no se pudo correr aca (sin daemon), lo ejercita CI |
+   | H1.S4.M1 | push y CI de #960 | todos los checks requeridos success | check-runs pegados | EN CURSO: push hecho, esperando CI |
+### 2026-12-16-l6-rutas-sin-sesion-declaradas
+   | H1.S1.M4 | Formato y CI de #960 | `spotlessCheck` en verde; en CI, `contractTest` ya no nombra rutas de `auditoria` | `./gradlew :plataforma:comun-pruebas:spotlessCheck` → exit 0 · log del job «Los cinco corredores» | A MEDIAS — spotless en verde; el CI no corrió el corredor: Docker Hub rechaza `postgres:16` (429 y credencial), ver `evidencia/M4-formato-y-ci.txt` |
