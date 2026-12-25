@@ -33,6 +33,8 @@ llega por otro camino.
    y no le debe su acceso solo a quien pide. Rige igual en el alta, y nadie decide sumarle permisos a un rol que tiene. Un pedido vence a
    los siete días. Por ahora lo garantiza el servicio: `EscritoresDeAccesosBarridoTest` enumera cada lugar que da un rol. Llevarlo a la
    base es el paso siguiente.
+   Si lo que se pide es sumarle un permiso a un rol, quien aprueba ve a todas las personas que lo recibirían; si esa lista cambió, se
+   pide de nuevo. Se comprueba con el candado del punto 3 tomado: nadie recibe el rol en el medio.
 9. **La excepción es la asignación del segundo rol, con vencimiento.** Al vencer cae ese rol. Los pares sin excepción posible los rechaza
    la base aunque haya una aprobación.
 10. **Las rutas internas piden permisos, no roles.** Un código de rol en `@Permiso` no lo ven los pares. Un barrido lee las rutas del

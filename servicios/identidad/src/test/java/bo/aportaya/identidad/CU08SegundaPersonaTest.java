@@ -2,13 +2,11 @@ package bo.aportaya.identidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.identidad.aplicacion.CU135GobernarRoles.PedidoDeEdicion;
 import bo.aportaya.identidad.aplicacion.GobiernoDeAccesos.PedidoDeAsignacion;
 import bo.aportaya.identidad.web.generado.modelo.EntradaAltaUsuarioInterno;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.DisplayName;
@@ -127,12 +125,6 @@ class CU08SegundaPersonaTest extends BaseDeDosPersonas {
             assertThat(columna("SELECT count(*)::int FROM identidad.usuario WHERE correo = ?", entrada.getCorreo()))
                     .isEqualTo(0);
         });
-    }
-
-    private static PedidoDeEdicion edicionQueSuma(UUID rol, UUID permiso) {
-        Set<String> permisos = new java.util.TreeSet<>(accesos.permisosDelRol(semilla, rol));
-        permisos.add((String) columna("SELECT codigo FROM identidad.permiso WHERE id = ?", permiso));
-        return new PedidoDeEdicion("Rol de prueba", null, permisos, MOTIVO, EVIDENCIA);
     }
 
     private static String codigoDe(UUID rol) {

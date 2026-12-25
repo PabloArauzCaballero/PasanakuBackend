@@ -2,9 +2,11 @@ package bo.aportaya.identidad.dominio;
 
 import bo.aportaya.plataforma.dominio.CodigoError;
 import java.time.Duration;
+import java.time.OffsetDateTime;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.regex.Pattern;
 
 /**
@@ -68,10 +70,18 @@ public final class ReglasDeRolPersonalizado {
 
     /** Cuatro ojos si algun permiso del conjunto es {@code ALTO} o {@code CRITICO} segun el catalogo. */
     public static boolean exigeCuatroOjos(Set<String> permisos, Map<String, String> riesgoPorPermiso) {
-        return permisos.stream()
-                .map(riesgoPorPermiso::get)
-                .filter(java.util.Objects::nonNull)
-                .anyMatch(RIESGO_DE_CUATRO_OJOS::contains);
+        return !deRiesgoAlto(permisos, riesgoPorPermiso).isEmpty();
+    }
+
+    /** Los permisos del conjunto que obligan a que decida otra persona. */
+    public static Set<String> deRiesgoAlto(Set<String> permisos, Map<String, String> riesgoPorPermiso) {
+        Set<String> altos = new TreeSet<>(permisos);
+        altos.removeIf(p -> !RIESGO_DE_CUATRO_OJOS.contains(riesgoPorPermiso.getOrDefault(p, "")));
+        return altos;
+    }
+
+    public static boolean solicitudVencida(OffsetDateTime pedidaEn, OffsetDateTime ahora) {
+        return pedidaEn.plus(VIGENCIA_DE_LA_SOLICITUD).isBefore(ahora);
     }
 
     public static boolean motivoValido(String motivo) {
