@@ -108,7 +108,12 @@ void main() {
           switch (fixture) {
             case _Fixture.principal:
               expect(find.text('Tu billetera'), findsOneWidget);
-              for (final etiqueta in ['Aportar', 'Recargar', 'Retirar']) {
+              for (final etiqueta in [
+                'Cargar',
+                'Pagar',
+                'Retirar',
+                'Aportar',
+              ]) {
                 final texto = find.text(etiqueta);
                 expect(texto, findsOneWidget);
                 expect(

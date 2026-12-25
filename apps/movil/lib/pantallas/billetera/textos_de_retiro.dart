@@ -16,7 +16,7 @@ abstract final class TextosDeRetiro {
       'Registrá tu cuenta bancaria una sola vez. Es la misma donde cobrás tu turno.';
   static const registrarCuenta = 'Registrar mi cuenta';
   static const verMiCuenta = 'Ver mi cuenta';
-  static const cambiarCuenta = 'Cambiar cuenta';
+  static const cambiarCuenta = 'Cambiar';
   static const enRevision = 'En revisión';
 
   static const motivoSinMonto = 'Escribí cuánto querés retirar.';
@@ -53,13 +53,15 @@ abstract final class TextosDeRetiro {
       'Todavía no sabemos en qué quedó. Actualizá en un momento.';
 
   static const recibis = 'Recibís';
+  static String recibisEn(String importe, String cuenta) =>
+      'Recibís $importe en $cuenta';
   static const costo = 'Costo del retiro';
   static const cuenta = 'Cuenta';
   static const fecha = 'Solicitado el';
   static const resuelto = 'Resuelto el';
   static const numero = 'Número de retiro';
   static const actualizar = 'Actualizar';
-  static const volver = 'Volver a mi billetera';
+  static const volver = 'Volver a Inicio';
   static const noEncontrado = 'No encontramos ese retiro';
   static const noEncontradoDetalle =
       'Puede que ya no exista o que no sea tuyo. Tus retiros están en Retirar.';

@@ -1,4 +1,5 @@
 import 'package:aportaya_movil/dominio/cliente.dart';
+import 'package:aportaya_movil/dominio/cu12_cobro_por_qr.dart';
 import 'package:aportaya_movil/dominio/tutoriales/modelo.dart';
 import 'package:aportaya_movil/navegacion/rutas.dart';
 import 'package:aportaya_movil/pantallas/billetera/pantalla_recargar.dart';
@@ -17,7 +18,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
+import '../capturas/ayudas_de_captura.dart' show cargarFuentesReales;
 import '../comun.dart';
+import '../comun_retiro.dart';
 import '../rendimiento/red_simulada.dart' show sesionConUsuario;
 
 /// Inicio con el enrutador REAL: Cargar, Pagar y Retirar están siempre, y tocarlas lleva a la
@@ -26,6 +29,8 @@ const _usuario = '00000000-0000-4000-8000-0000000000a1';
 const _cuenta = '334cc0fa-e284-49fa-82e3-7570015d12af';
 
 void main() {
+  // Con las fuentes reales: la de prueba es más alta y mediría otra pantalla.
+  setUpAll(cargarFuentesReales);
   late void Function(String) leerQr;
 
   Future<GoRouter> abrir(
@@ -190,4 +195,46 @@ void main() {
       expect(t.takeException(), isNull);
     },
   );
+
+  // Con la barra de pestañas y el botón puestos: en 360 × 740 la tecla «0» quedó una vez debajo del
+  // pie y «50» se escribía «5». Los importes no admiten eso.
+  for (final (nombre, ruta) in [
+    ('Cargar', '/billetera/recargar'),
+    ('Retirar', '/billetera/retirar'),
+    ('Pagar sin importe en el QR', '/billetera/pagar/confirmar'),
+  ]) {
+    testWidgets(
+      '360 × 740 · $nombre: todas las teclas se alcanzan sin desplazar',
+      (t) async {
+        final r = await abrir(
+          t,
+          verificada: true,
+          extra: (a) {
+            conRetiroDisponible(a);
+            a.onPost(
+              '/billetera/qr/lecturas',
+              (s) => s.reply(200, {
+                'qrId': _cuenta,
+                'clase': 'INTERNO',
+                'modalidad': 'ESTATICO',
+                'destinatario': '****4321',
+                'concepto': 'Almuerzo',
+                'negocio': {'socioId': _cuenta, 'nombre': 'Pollos Doña Rosa'},
+              }),
+            );
+          },
+        );
+        ProviderScope.containerOf(
+          t.element(find.byType(Scaffold).first),
+        ).read(qrPorPagarProvider.notifier).tomar('PSNK1.x.y');
+        r.push<void>(ruta).ignore();
+        await asentar(t);
+        await teclearMonto(t, '1.050,00');
+        expect(
+          t.widget<TextField>(find.byType(TextField)).controller!.text,
+          '1050,00',
+        );
+      },
+    );
+  }
 }

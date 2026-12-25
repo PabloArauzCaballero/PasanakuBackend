@@ -7,8 +7,6 @@ abstract final class TextosDePrueba {
   static const simularCarga = 'Simular carga';
   static const simularCargaInicio =
       'Cargá saldo de prueba sin pagar ningún QR.';
-  static const simularCargaDetalle =
-      'Escribí un monto y acreditalo como si el banco ya hubiera confirmado el pago.';
   static const confirmarSimulacion = 'Confirmar y simular';
   static const sinSimulador = 'Este servidor no simula pagos. Seguí con el QR.';
 

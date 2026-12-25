@@ -121,7 +121,9 @@ void main() {
         ordenes.single.headers['Idempotency-Key'],
         cotizaciones.single.headers['Idempotency-Key'],
       );
-      expect(find.text('Tu recarga se acreditó.'), findsWidgets);
+      expect(find.text('Tu recarga se acreditó.'), findsOneWidget);
+      expect(find.text('Tu saldo ahora'), findsOneWidget);
+      expect(find.textContaining('1.290,00'), findsOneWidget);
       await t.pumpWidget(const SizedBox());
     },
   );

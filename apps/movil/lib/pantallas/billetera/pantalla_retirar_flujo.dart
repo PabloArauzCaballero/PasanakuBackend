@@ -133,4 +133,53 @@ mixin _FlujoDelRetiro on ConsumerState<PantallaRetirar> {
         ? () => _enviarConEvidencia(evidencia)
         : null,
   );
+
+  /// Primero ver cuánto llega; recién con eso a la vista, confirmar.
+  Widget _continuar(
+    AsyncValue<CuentaDeRetiro?> cuenta,
+    bool cotizando,
+    DateTime ahora,
+  ) {
+    final motivo = _motivoDeBloqueo(cuenta, ahora);
+    final boton = Boton(
+      texto: _cotizada == null
+          ? TextosDeRetiro.verCuantoRecibis
+          : TextosBilletera.enviarConMfa,
+      variante: BotonVariante.primario,
+      expandido: true,
+      cargando: cotizando,
+      motivoDeBloqueo: motivo,
+      onPressed: motivo != null
+          ? null
+          : _cotizada == null
+          ? _cotizar
+          : _pedirCodigo,
+    );
+    if (_cotizada == null) return boton;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _loQueSeAutoriza(),
+        const SizedBox(height: Espacio.s2),
+        boton,
+      ],
+    );
+  }
+
+  /// Cuánto llega y a qué cuenta, al lado de lo que lo autoriza: el botón y el código (vinculación
+  /// dinámica: quien paga ve importe y destino en cada paso).
+  Widget _loQueSeAutoriza() {
+    final neto = _cotizada?.cotizacion.neto;
+    final cuenta = _cuenta;
+    if (neto == null || cuenta == null) return const SizedBox.shrink();
+    return Text(
+      TextosDeRetiro.recibisEn(
+        formatearMonto(monto: neto.monto, moneda: neto.moneda.value),
+        '${cuenta.entidadFinanciera} ${cuenta.enmascarado}'.trim(),
+      ),
+      textAlign: TextAlign.center,
+      style: Tipo.cuerpoFuerte.copyWith(color: Tokens.of(context).text),
+    );
+  }
 }

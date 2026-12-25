@@ -18,6 +18,7 @@ import '../../dominio/cu10_cotizar_recarga.dart';
 import '../../dominio/cu10_recargar_saldo.dart';
 import '../../dominio/proteccion_de_pantalla_dinero.dart';
 import '../../proveedores/pagos_de_prueba.dart';
+import 'a_la_vista.dart';
 import 'cobro_de_recarga.dart';
 import 'desglose_de_cotizacion.dart';
 import 'simular_carga.dart';
@@ -45,7 +46,6 @@ class _PantallaRecargarState extends ConsumerState<PantallaRecargar>
   @override
   Widget build(BuildContext context) {
     final estado = ref.watch(recargarSaldoProvider);
-    final notifier = ref.read(recargarSaldoProvider.notifier);
     final cotizando = ref.watch(cotizarRecargaProvider);
     // La cotización vale solo para el importe que se cotizó (H5.S1.M5).
     final cotizada = cotizando.value?.monto == _monto ? cotizando.value : null;
@@ -84,21 +84,15 @@ class _PantallaRecargarState extends ConsumerState<PantallaRecargar>
                           ),
                           const SizedBox(height: Espacio.s6),
                           if (cotizada != null) ...[
-                            DesgloseDeCotizacion(
-                              cotizacion: cotizada.cotizacion,
-                              base: TextosDeRecarga.aPagar,
-                              comision: TextosDeRecarga.comision,
-                              impuesto: TextosDeRecarga.impuesto,
-                              sinCosto: TextosDeRecarga.sinCosto,
-                            ),
-                            const SizedBox(height: Espacio.s4),
-                          ],
-                          if (pagosDePruebaCompilados &&
-                              ref.watch(pagosDePruebaProvider)) ...[
-                            SimularCarga(
-                              cuentaId: widget.cuentaId,
-                              monto: _monto,
-                              cotizada: cotizada,
+                            ALaVista(
+                              key: ValueKey(cotizada.monto),
+                              child: DesgloseDeCotizacion(
+                                cotizacion: cotizada.cotizacion,
+                                base: TextosDeRecarga.aPagar,
+                                comision: TextosDeRecarga.comision,
+                                impuesto: TextosDeRecarga.impuesto,
+                                sinCosto: TextosDeRecarga.sinCosto,
+                              ),
                             ),
                             const SizedBox(height: Espacio.s4),
                           ],
@@ -122,29 +116,7 @@ class _PantallaRecargarState extends ConsumerState<PantallaRecargar>
                             top: Espacio.s3,
                             bottom: Espacio.s4,
                           ),
-                          child: Boton(
-                            texto: cotizada == null
-                                ? TextosDeRecarga.verElCosto
-                                : TextosBilletera.generarQr,
-                            variante: BotonVariante.primario,
-                            expandido: true,
-                            cargando: estado.isLoading || cotizando.isLoading,
-                            motivoDeBloqueo: TextosBilletera.motivoRecarga,
-                            onPressed: _monto == null
-                                ? null
-                                : cotizada == null
-                                ? () => ref
-                                      .read(cotizarRecargaProvider.notifier)
-                                      .cotizar(
-                                        cuentaId: widget.cuentaId,
-                                        monto: _monto!,
-                                      )
-                                : () => notifier.enviar(
-                                    cuentaId: widget.cuentaId,
-                                    monto: _monto!,
-                                    cotizacionId: cotizada.cotizacionId,
-                                  ),
-                          ),
+                          child: _pie(cotizada),
                         ),
                       ),
               ),
@@ -152,6 +124,43 @@ class _PantallaRecargarState extends ConsumerState<PantallaRecargar>
           ),
         ),
       ),
+    );
+  }
+
+  Widget _pie(CotizacionDeRecarga? cotizada) {
+    final cotizando = ref.watch(cotizarRecargaProvider).isLoading;
+    final enviando = ref.watch(recargarSaldoProvider).isLoading;
+    final monto = _monto;
+    final principal = Boton(
+      texto: cotizada == null
+          ? TextosDeRecarga.verElCosto
+          : TextosBilletera.generarQr,
+      variante: BotonVariante.primario,
+      expandido: true,
+      cargando: enviando || cotizando,
+      motivoDeBloqueo: TextosBilletera.motivoRecarga,
+      onPressed: monto == null
+          ? null
+          : cotizada == null
+          ? () => ref
+                .read(cotizarRecargaProvider.notifier)
+                .cotizar(cuentaId: widget.cuentaId, monto: monto)
+          : () => ref
+                .read(recargarSaldoProvider.notifier)
+                .enviar(
+                  cuentaId: widget.cuentaId,
+                  monto: monto,
+                  cotizacionId: cotizada.cotizacionId,
+                ),
+    );
+    if (!pagosDePruebaCompilados || !ref.watch(pagosDePruebaProvider)) {
+      return principal;
+    }
+    return SimularCarga(
+      cuentaId: widget.cuentaId,
+      monto: monto,
+      cotizada: cotizada,
+      principal: principal,
     );
   }
 }

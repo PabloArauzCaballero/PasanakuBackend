@@ -163,7 +163,7 @@ void main() {
       await b.montar();
       expect(b.lecturas.single, {'contenido': _contenido});
       expect(find.text('Pollos Doña Rosa'), findsOneWidget);
-      expect(find.text('Cuenta ****4321'), findsOneWidget);
+      expect(find.text('Cuenta ****4321\nAlmuerzo'), findsOneWidget);
       expect(find.text('Pagar Bs 45,00'), findsOneWidget);
       expect(b.pagos, isEmpty, reason: 'leer el QR no paga');
       final antes = b.saldosLeidos;
@@ -238,8 +238,8 @@ void main() {
     (t) async {
       final b = _Banco(t);
       await b.montar(leido: _leido(negocio: null));
-      expect(find.text('Negocio sin nombre'), findsWidgets);
-      expect(find.textContaining('preguntale a quien cobra'), findsOneWidget);
+      expect(find.text('Cobro sin nombre'), findsWidgets);
+      expect(find.textContaining('Preguntale a quien cobra'), findsOneWidget);
     },
   );
 

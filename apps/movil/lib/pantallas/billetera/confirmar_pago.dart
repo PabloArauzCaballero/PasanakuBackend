@@ -104,13 +104,13 @@ class _ConfirmarPagoState extends ConsumerState<ConfirmarPago> {
         billetera.value?.cuentaId ??
         ref.watch(cuentaPropiaProvider).value?.cuentaId;
     return CuerpoConPie(
-      relleno: const EdgeInsets.symmetric(vertical: Espacio.s4),
+      relleno: const EdgeInsets.symmetric(vertical: Espacio.s2),
       cuerpo: [
         TarjetaDelCobro(
           cobro: _cobro,
           alVencer: () => setState(() => _vencido = true),
         ),
-        const SizedBox(height: Espacio.s4),
+        const SizedBox(height: Espacio.s3),
         if (_cobro.monto == null) ...[
           IgnorePointer(
             // Con un pago en curso o en duda el importe no se toca: sería OTRO pago.
@@ -132,6 +132,12 @@ class _ConfirmarPagoState extends ConsumerState<ConfirmarPago> {
             alCargar: () => _cargar(cuentaId!),
             alReintentar: () => _releerSaldo(cuentaId),
           ),
+        // Con el importe a mano va acá y no en el pie: un pie que crece al escribir el primer
+        // dígito deja la tecla «0» tapada.
+        if (_cobro.monto == null) ...[
+          const SizedBox(height: Espacio.s3),
+          const _AlInstante(),
+        ],
       ],
       pie: Padding(
         padding: const EdgeInsets.symmetric(vertical: Espacio.s3),
@@ -142,12 +148,8 @@ class _ConfirmarPagoState extends ConsumerState<ConfirmarPago> {
             if (pago.hasError) ...[
               FalloDelPago(error: pago.error!, enDuda: enDuda),
               const SizedBox(height: Espacio.s3),
-            ] else ...[
-              Text(
-                TextosDePago.seDebitaAlInstante,
-                textAlign: TextAlign.center,
-                style: Tipo.ayuda.copyWith(color: Tokens.of(context).text2),
-              ),
+            ] else if (_cobro.monto != null) ...[
+              const _AlInstante(),
               const SizedBox(height: Espacio.s2),
             ],
             Boton(
@@ -179,4 +181,15 @@ class _ConfirmarPagoState extends ConsumerState<ConfirmarPago> {
       ),
     );
   }
+}
+
+class _AlInstante extends StatelessWidget {
+  const _AlInstante();
+
+  @override
+  Widget build(BuildContext context) => Text(
+    TextosDePago.seDebitaAlInstante,
+    textAlign: TextAlign.center,
+    style: Tipo.ayuda.copyWith(color: Tokens.of(context).text2),
+  );
 }

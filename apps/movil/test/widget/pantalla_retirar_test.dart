@@ -124,7 +124,7 @@ void main() {
     (tester) async {
       final cuerpos = await montar(tester, cuentaDeCobroJson);
       expect(find.text('Banco de prueba · •••• 4321'), findsOneWidget);
-      expect(find.text('Verificada'), findsOneWidget);
+      expect(find.text('Cambiar'), findsOneWidget);
       soloElMonto();
       await teclearMonto(tester, '50');
       await tester.pump();
@@ -135,7 +135,11 @@ void main() {
       );
       await tester.tap(boton('Ver cuánto recibís'));
       await asentar(tester);
-      expect(find.textContaining('49,00'), findsOneWidget);
+      // Al lado del botón que autoriza: cuánto llega y a qué cuenta.
+      expect(
+        find.text('Recibís Bs 49,00 en Banco de prueba •••• 4321'),
+        findsOneWidget,
+      );
       expect(find.text('Comisión'), findsOneWidget);
       await tester.tap(boton('Confirmar con tu segundo factor'));
       await asentar(tester);

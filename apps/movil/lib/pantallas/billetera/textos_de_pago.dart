@@ -5,15 +5,16 @@ abstract final class TextosDePago {
   static const leyendo = 'Leyendo el cobro';
   static const vasAPagarA = 'Vas a pagar a';
   static const cuentaDelNegocio = 'Cuenta';
-  static const sinNombre = 'Negocio sin nombre';
+  static const sinNombre = 'Cobro sin nombre';
+  static const sinNombreAviso = 'Confirmá a quién le pagás';
   static String sinNombreDetalle(String cuenta) =>
-      'El QR no trae el nombre. Antes de pagar, preguntale a quien cobra si su cuenta es $cuenta.';
+      'El QR no trae el nombre. Preguntale a quien cobra si su cuenta es $cuenta.';
   static const concepto = 'Concepto';
   static const importe = 'Importe';
   static const cuantoVasAPagar = '¿Cuánto vas a pagar?';
   static const importeLibre =
       'Este QR no trae importe: escribí el que te digan.';
-  static const venceEn = 'El cobro vence en';
+  static const venceEn = 'Vencimiento:';
   static const vencido = 'Este cobro venció';
   static const vencidoDetalle =
       'No se pagó nada. Pedile a quien cobra un QR nuevo.';

@@ -29,19 +29,22 @@ class TarjetaDelCobro extends StatelessWidget {
         Tarjeta(
           child: Column(
             children: [
-              ExcludeSemantics(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: t.brandBg,
-                    shape: BoxShape.circle,
-                  ),
-                  child: SizedBox.square(
-                    dimension: Tactil.minimo + Espacio.s2,
-                    child: Icon(IconosDeMarca.tienda, color: t.brandTexto),
+              // Sin importe en el QR falta lugar para escribirlo: el ícono es lo que sobra.
+              if (monto != null) ...[
+                ExcludeSemantics(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: t.brandBg,
+                      shape: BoxShape.circle,
+                    ),
+                    child: SizedBox.square(
+                      dimension: Tactil.minimo + Espacio.s2,
+                      child: Icon(IconosDeMarca.tienda, color: t.brandTexto),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: Espacio.s3),
+                const SizedBox(height: Espacio.s3),
+              ],
               Text(TextosDePago.vasAPagarA, style: nota),
               const SizedBox(height: Espacio.s1),
               Text(
@@ -50,11 +53,13 @@ class TarjetaDelCobro extends StatelessWidget {
                 style: Tipo.titulo2.copyWith(color: t.text),
               ),
               Text(
-                '${TextosDePago.cuentaDelNegocio} ${cobro.cuentaEnmascarada}',
+                [
+                  '${TextosDePago.cuentaDelNegocio} ${cobro.cuentaEnmascarada}',
+                  ?cobro.concepto,
+                ].join(monto == null ? ' · ' : '\n'),
+                textAlign: TextAlign.center,
                 style: nota,
               ),
-              if (cobro.concepto case final concepto?)
-                Text(concepto, textAlign: TextAlign.center, style: nota),
               if (monto != null) ...[
                 const SizedBox(height: Espacio.s4),
                 FittedBox(
@@ -81,7 +86,7 @@ class TarjetaDelCobro extends StatelessWidget {
         if (nombre == null) ...[
           const SizedBox(height: Espacio.s3),
           Alerta(
-            titulo: TextosDePago.sinNombre,
+            titulo: TextosDePago.sinNombreAviso,
             detalle: TextosDePago.sinNombreDetalle(cobro.cuentaEnmascarada),
             tono: Tono.aviso,
           ),

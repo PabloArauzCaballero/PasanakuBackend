@@ -75,8 +75,11 @@ presentacionDe(EtapaDeRetiro etapa) => switch (etapa) {
 /// Un retiro y en qué está: solicitado, en proceso o acreditado; o por qué no llegó. Muestra el
 /// neto y el costo tal como los devolvió el servidor: nada se calcula acá.
 class ComprobanteDeRetiro extends StatelessWidget {
-  const ComprobanteDeRetiro({super.key, required this.retiro});
+  const ComprobanteDeRetiro({super.key, required this.retiro, this.accion});
   final RetiroPropio retiro;
+
+  /// Algo para hacer con el retiro, entre su estado y sus datos.
+  final Widget? accion;
 
   @override
   Widget build(BuildContext context) {
@@ -115,6 +118,10 @@ class ComprobanteDeRetiro extends StatelessWidget {
           ),
         ),
         const SizedBox(height: Espacio.s5),
+        if (accion case final accion?) ...[
+          accion,
+          const SizedBox(height: Espacio.s4),
+        ],
         Tarjeta(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

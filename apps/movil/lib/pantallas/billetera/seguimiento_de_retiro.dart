@@ -1,6 +1,7 @@
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
+import 'package:aportaya_diseno/atomos/texto_grande.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
 import 'package:aportaya_diseno/organismos/estado_vacio.dart';
@@ -81,47 +82,58 @@ class SeguimientoDeRetiroVista extends ConsumerWidget {
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(vertical: Espacio.s4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ComprobanteDeRetiro(retiro: conocido),
-                  if (pagosDePruebaCompilados &&
-                      ref.watch(pagosDePruebaProvider) &&
-                      !conocido.etapa.esFinal) ...[
-                    const SizedBox(height: Espacio.s4),
-                    DesembolsoDePrueba(retiro: retiro),
-                  ],
-                ],
+              child: ComprobanteDeRetiro(
+                retiro: conocido,
+                accion:
+                    pagosDePruebaCompilados &&
+                        ref.watch(pagosDePruebaProvider) &&
+                        !conocido.etapa.esFinal
+                    ? DesembolsoDePrueba(retiro: retiro)
+                    : null,
               ),
             ),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: Espacio.s4),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (!conocido.etapa.esFinal) ...[
-                  Boton(
-                    texto: TextosDeRetiro.actualizar,
-                    icono: IconosDeMarca.reintentar,
-                    variante: BotonVariante.secundario,
-                    expandido: true,
-                    onPressed: () => ref.read(proveedor.notifier).actualizar(),
-                  ),
-                  const SizedBox(height: Espacio.s2),
-                ],
-                Boton(
-                  texto: TextosDeRetiro.volver,
-                  variante: BotonVariante.primario,
-                  expandido: true,
-                  onPressed: () => context.go('/billetera/inicio'),
-                ),
-              ],
-            ),
+            child: _pie(context, ref, conocido),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _pie(BuildContext context, WidgetRef ref, RetiroPropio conocido) {
+    final volver = Boton(
+      texto: TextosDeRetiro.volver,
+      variante: BotonVariante.primario,
+      expandido: true,
+      onPressed: () => context.go('/billetera/inicio'),
+    );
+    if (conocido.etapa.esFinal) return volver;
+    final actualizar = Boton(
+      texto: TextosDeRetiro.actualizar,
+      icono: IconosDeMarca.reintentar,
+      variante: BotonVariante.secundario,
+      expandido: true,
+      onPressed: () =>
+          ref.read(seguimientoDeRetiroProvider(retiro).notifier).actualizar(),
+    );
+    if (esTextoGrande(context)) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          actualizar,
+          const SizedBox(height: Espacio.s2),
+          volver,
+        ],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: actualizar),
+        const SizedBox(width: Espacio.s2),
+        Expanded(child: volver),
+      ],
     );
   }
 }

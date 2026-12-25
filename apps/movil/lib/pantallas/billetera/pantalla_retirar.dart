@@ -1,6 +1,7 @@
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/campo_monto_grande.dart';
+import 'package:aportaya_diseno/dinero/formatear.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
 import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
@@ -19,6 +20,7 @@ import '../../dominio/proteccion_de_pantalla_dinero.dart';
 import '../../proveedores/sesion.dart';
 import '../pasanaku/cobro/dominio/proveedores_del_cobro.dart';
 import '../pasanaku/cobro/pantalla_mi_cuenta_de_cobro.dart';
+import 'a_la_vista.dart';
 import 'cuenta_para_retirar.dart';
 import 'desglose_de_cotizacion.dart';
 import 'panel_del_segundo_factor.dart';
@@ -95,6 +97,13 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
     return CuerpoConPie(
       cuerpo: [
         const SizedBox(height: Espacio.s3),
+        CuentaParaRetirar(
+          cuenta: cuenta,
+          ahora: ahora(),
+          alIrAMiCuenta: _irAMiCuenta,
+          alReintentar: _releerCuenta,
+        ),
+        const SizedBox(height: Espacio.s4),
         CampoMontoGrande(
           etiqueta: TextosBilletera.montoARetirar,
           tecladoPropio: true,
@@ -103,43 +112,46 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
             _cambioElRetiro();
           },
         ),
-        const SizedBox(height: Espacio.s5),
-        CuentaParaRetirar(
-          cuenta: cuenta,
-          ahora: ahora(),
-          alIrAMiCuenta: _irAMiCuenta,
-          alReintentar: _releerCuenta,
-        ),
         if (_cotizada case final c?) ...[
           const SizedBox(height: Espacio.s4),
-          DesgloseDeCotizacion(
-            cotizacion: c.cotizacion,
-            base: TextosDeRetiro.retiras,
-            comision: TextosDeRetiro.comision,
-            impuesto: TextosDeRetiro.impuesto,
-            sinCosto: TextosDeRetiro.sinCosto,
+          ALaVista(
+            key: ValueKey(c.contenido),
+            child: DesgloseDeCotizacion(
+              cotizacion: c.cotizacion,
+              base: TextosDeRetiro.retiras,
+              comision: TextosDeRetiro.comision,
+              impuesto: TextosDeRetiro.impuesto,
+              sinCosto: TextosDeRetiro.sinCosto,
+            ),
           ),
         ],
         const SizedBox(height: Espacio.s4),
         if (enCurso) ...[
           KeyedSubtree(
             key: _panel,
-            child: PanelDelSegundoFactor(
-              estado: factor,
-              ahora: ahora,
-              alConfirmar: (codigo) => ref
-                  .read(segundoFactorDeRetiroProvider.notifier)
-                  .verificar(
-                    cuentaId: widget.cuentaId,
-                    codigo: codigo,
-                    ahora: ahora(),
-                  ),
-              alPedirOtroCodigo: _pedirCodigo,
-              alCambiarElRetiro: ref
-                  .read(segundoFactorDeRetiroProvider.notifier)
-                  .reiniciar,
-              alActivarElFactor: () =>
-                  context.push('/identidad/segundo-factor'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _loQueSeAutoriza(),
+                const SizedBox(height: Espacio.s3),
+                PanelDelSegundoFactor(
+                  estado: factor,
+                  ahora: ahora,
+                  alConfirmar: (codigo) => ref
+                      .read(segundoFactorDeRetiroProvider.notifier)
+                      .verificar(
+                        cuentaId: widget.cuentaId,
+                        codigo: codigo,
+                        ahora: ahora(),
+                      ),
+                  alPedirOtroCodigo: _pedirCodigo,
+                  alCambiarElRetiro: ref
+                      .read(segundoFactorDeRetiroProvider.notifier)
+                      .reiniciar,
+                  alActivarElFactor: () =>
+                      context.push('/identidad/segundo-factor'),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: Espacio.s4),
@@ -170,29 +182,6 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
                   ? _reintentar(envio, factor.evidencia)
                   : _continuar(cuenta, cotizando.isLoading, ahora()),
             ),
-    );
-  }
-
-  /// Primero ver cuánto llega; recién con eso a la vista, confirmar.
-  Widget _continuar(
-    AsyncValue<CuentaDeRetiro?> cuenta,
-    bool cotizando,
-    DateTime ahora,
-  ) {
-    final motivo = _motivoDeBloqueo(cuenta, ahora);
-    return Boton(
-      texto: _cotizada == null
-          ? TextosDeRetiro.verCuantoRecibis
-          : TextosBilletera.enviarConMfa,
-      variante: BotonVariante.primario,
-      expandido: true,
-      cargando: cotizando,
-      motivoDeBloqueo: motivo,
-      onPressed: motivo != null
-          ? null
-          : _cotizada == null
-          ? _cotizar
-          : _pedirCodigo,
     );
   }
 }

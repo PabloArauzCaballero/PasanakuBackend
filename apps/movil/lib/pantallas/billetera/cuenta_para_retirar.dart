@@ -6,7 +6,6 @@ import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
-import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -61,23 +60,17 @@ class CuentaParaRetirar extends StatelessWidget {
               onPressed: alIrAMiCuenta,
             ),
           )
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TarjetaDeCuentaDestino(cuenta: c, ahora: ahora),
-              const SizedBox(height: Espacio.s1),
-              Align(
-                alignment: Alignment.centerRight,
-                child: Boton(
-                  key: const ValueKey('ver-mi-cuenta'),
-                  texto: c.estado == EstadoDeInstrumento.verificado
-                      ? TextosDeRetiro.cambiarCuenta
-                      : TextosDeRetiro.verMiCuenta,
-                  variante: BotonVariante.enlace,
-                  onPressed: alIrAMiCuenta,
-                ),
-              ),
-            ],
+        : TarjetaDeCuentaDestino(
+            cuenta: c,
+            ahora: ahora,
+            accion: Boton(
+              key: const ValueKey('ver-mi-cuenta'),
+              texto: c.estado == EstadoDeInstrumento.verificado
+                  ? TextosDeRetiro.cambiarCuenta
+                  : TextosDeRetiro.verMiCuenta,
+              variante: BotonVariante.enlace,
+              onPressed: alIrAMiCuenta,
+            ),
           ),
   );
 }
