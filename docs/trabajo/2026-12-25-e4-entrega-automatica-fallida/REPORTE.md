@@ -1,4 +1,4 @@
-> **AVANCE: 14 / 15 — 93,3 %.**
+> **AVANCE: 15 / 15 — 100,0 %.**
 
 # Reporte — Una entrega automática no se da por perdida ante un error pasajero (condición 181)
 
@@ -16,13 +16,10 @@
 | H1.S1.M6 | Con la orden emitida y el cierre perdido, el reintento deja una sola orden | ídem | PASS |
 | H2.S1.M1 a M6 | Tesorería pide volver a intentar una fallida y otra persona, de Riesgos, lo confirma; no se paga dos veces y cada acto queda en la bitácora | suite de `entregas` | PASS, 550 pruebas, [`retoma.txt`](./evidencia/retoma.txt) |
 | H3.S1.M1 y M2 | «Entregas detenidas» en el backoffice, con sus estados, su motivo y un botón solo para quien puede | `entregas-detenidas.spec.ts` | PASS, 14 |
+| H3.S1.M3 | Mirada en tres anchos y dos temas, con teclado y foco; la etapa entera de frontend del CI en verde | `entregas-detenidas.e2e.ts` y etapa de frontend | PASS, 7 y [`pantalla.txt`](./evidencia/pantalla.txt) |
 
 ## A medias
-### H3.S1.M3 — Mirada en tres anchos y dos temas
-- Qué anda: el recorrido con teclado y foco, y 18 capturas sin desborde y con contraste medido (`entregas-detenidas.e2e.ts`, 7 PASS).
-- Qué no anda: nada conocido.
-- Qué falta exactamente: la etapa entera de frontend sobre esta rama.
-- Dónde quedó: en la rama; compila.
+Ninguna.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -30,7 +27,7 @@
 | ninguna | — | — |
 
 ## Evidencia
-- [`evidencia/reintento.txt`](./evidencia/reintento.txt) y [`evidencia/retoma.txt`](./evidencia/retoma.txt).
+- [`reintento.txt`](./evidencia/reintento.txt), [`retoma.txt`](./evidencia/retoma.txt) y [`pantalla.txt`](./evidencia/pantalla.txt).
 - Capturas: no se versionan; van como artifact del CI (`entregas-detenidas.e2e.ts`).
 
 ### Dinero (regla 91.6)
@@ -57,7 +54,9 @@
 - Las entregas que ya quedaron `FALLIDA` por un error pasajero no se recuperan solas: hay que retomarlas entre dos personas.
 - La alarma depende de las reglas de E6 sobre `periodos_atascados` y `periodos_fallidos`.
 - Después de una caída larga, una entrega puede tardar hasta una hora más en salir.
+- Un pedido de retoma no se puede retirar ni rechazar (R4, P3): si el motivo está mal, queda sin confirmar, y así no paga nada.
 
 ## Decisiones y ambigüedades
 - «Tope» se tomó como tope de la espera (1 hora) y de los intentos en silencio (6). A confirmar con la orquestadora.
-- Pedir y confirmar no piden segundo factor, porque no eligen monto ni destino. R1 está de acuerdo; falta R4.
+- Pedir y confirmar no piden segundo factor, aunque la semilla marca esos permisos con `requiere_mfa`: no eligen monto ni destino, y el
+  sistema repite todas las barreras del pago. R1 y R4 están de acuerdo.

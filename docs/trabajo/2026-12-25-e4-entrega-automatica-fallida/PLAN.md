@@ -50,16 +50,16 @@
 
 ## H3 — Tesorería y Riesgos lo hacen desde el backoffice
 **CA:** Dada una entrega detenida, cuando la persona entra a «Entregas», entonces ve cuál es, por qué, y pide o confirma según su permiso.
-**DoD:** pruebas de pantalla, accesibilidad y capturas miradas. **Estado:** TODO
+**DoD:** pruebas de pantalla, accesibilidad y capturas miradas. **Estado:** HECHO
 
 ### H3.S1 — «Entregas detenidas»
-**CA:** ídem hito. **DoD:** ídem. **Estado:** TODO
+**CA:** ídem hito. **DoD:** ídem. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H3.S1.M1 | Lista con sus estados | cargando, con datos, vacía, error y sin permiso | `entregas-detenidas.spec.ts` | HECHO |
 | H3.S1.M2 | Pedir con motivo y confirmar | cada botón solo con su permiso; sin doble envío; el motivo no se pierde ante un error | ídem | HECHO |
-| H3.S1.M3 | Mirada en tres anchos y dos temas | sin desbordes, con teclado y foco | capturas y `test:a11y` | A MEDIAS |
+| H3.S1.M3 | Mirada en tres anchos y dos temas | sin desbordes, con teclado y foco | capturas y `test:a11y` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
