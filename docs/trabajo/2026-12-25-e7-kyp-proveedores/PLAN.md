@@ -1,0 +1,132 @@
+# Plan — E7 · KYP del proveedor: alta, paquetes, accesos y subusuarios
+
+- Fecha: 2026-12-25 · Repos afectados: PasanakuBackend · Predecesor: `2026-12-05-marketplace-socios` (Ola 2)
+- Rama: `claude/e7-kyp-proveedores-20261225`
+- «Proveedor» = el negocio que vende en el marketplace (`socio_comercial` en el código).
+- Resultado observable: un operador da de alta un negocio con un solo asistente, otro lo aprueba, se le
+  habilita un paquete, su administrador entra por invitación con segundo factor y crea subusuarios con
+  permisos por acción y por sucursal, sin que un negocio vea ni toque lo de otro.
+- Kill-test: con los servicios reales levantados, un correo **sin cuenta previa** termina con sesión en el
+  portal de **su** negocio, y recibe 404 en cualquier otro.
+
+## Diagnóstico: dónde se corta hoy
+
+| # | Corte | Evidencia en el código | Efecto |
+|---|---|---|---|
+| C1 | El backoffice **no tiene alta**: la bandeja no ofrece «nuevo» y ningún cliente llama a `abrirExpedienteDeSocio` | `rutas/publicidad/socios/bandeja-de-socios.ts`, `dominio/expedientes.ts` | El flujo no puede ni empezar |
+| C2 | La ficha **no permite designar representante** (solo muestra «el negocio tiene que designarlo»); la API pide un UUID | `ficha-de-socio.ts`, `EntradaRepresentanteLegal` | Nunca se cumple `REPRESENTANTE_LEGAL` |
+| C3 | El **cribado falla siempre**: exige representante, pero publicidad no manda su nombre y cumplimiento responde 422 `AP-CU143-12`, que se traduce a 503 «no respondió» | `CribadoPorHttp.java`, `CU143CribarContraparte.java:89` | Ningún expediente se puede aprobar |
+| C4 | Un NIT o domicilio mal cargado **no se corrige**: no hay edición | contrato `/socios/expedientes` | Expediente muerto |
+| C5 | Las credenciales exigen **un producto ya cargado** (`AP-CU145-02`) antes del primer administrador | `UsuariosDelSocioRepositorio.versionInicialLista` | Contradice el orden pedido |
+| C6 | Invitar un correo **sin cuenta** responde 501 → 503 | `InvitacionesDeSocio.CuentaNuevaPendiente` (L3-A7) | Un negocio nuevo no puede recibir acceso |
+| C7 | El correo apunta a `/acceso/invitacion`, y el portal solo tiene `/invitacion`: la ruta desconocida redirige y **pierde el token** | `EmisorDeInvitaciones.enlace`, `apps/portal-socios/src/app/app.routes.ts` | Aun recibiendo el correo, no se puede entrar |
+| C8 | A quien ya tiene segundo factor no se le manda nada, y la pantalla dice «Invitación enviada» | `Invitado(…, invitacionEnviada=false)` se descarta | La persona no se entera |
+| C9 | No hay reenvío ni estado de la invitación | contrato 1.4.0 | Una invitación vencida no tiene salida |
+
+`PORTAL_SOCIO` solo en el rol `ANUNCIANTE` **no** corta el ingreso: identidad asigna ese rol al invitar
+(`asegurarRol`). El corte real es C6/C7. Las suites pasaban porque publicidad prueba contra dobles que
+aceptan lo que los servicios reales rechazan (C3, C6).
+
+## Estándares consultados y cómo cambiaron el diseño
+
+| Fuente | Qué dice | Qué cambió |
+|---|---|---|
+| D.S. 4904 (Bolivia), art. 17 — <https://bolivia.infoleyes.com/norma/8011/decreto-supremo-4904> (leído 2026-12-25) | Beneficiario final en cascada: a) participación ≥ **20 %**; b) control por otros medios; c) máximo cargo gerencial | `criterio` codificado y umbral 20 en configuración, no el 25 % que GAFI da de ejemplo |
+| GAFI, R.10 y R.24 (el PDF oficial respondió 403; visto solo por fuentes secundarias, p. ej. <https://www.openownership.org/en/blog/fatf-recommendation-24-global-standards-on-beneficial-ownership-are-rising/>) | La información del beneficiario final se verifica | Los beneficiarios también se criban; sin eso no se aprueba |
+| OWASP Authorization Cheat Sheet — <https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html> | Denegar por omisión, validar en cada pedido, preferir atributos y relaciones a solo roles | Permiso por acción + sucursal leído de la base en **cada** pedido; el rol queda como plantilla |
+| OWASP Multi-Tenant Cheat Sheet — <https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html> | El tenant del cliente no es confiable; se verifica la membresía y se falla cerrado | `socioId` de la URL siempre contra el vínculo activo; ajeno = 404 |
+| NIST SP 800-162 — <https://nvlpubs.nist.gov/nistpubs/specialpublications/nist.sp.800-162.pdf> | Decidir por atributos de sujeto, objeto y operación | Un punto único de decisión: `AccesoDelSocio.exigir(permiso, sucursal)` |
+| RFC 9110 §13.1.1 — <https://www.rfc-editor.org/rfc/rfc9110.txt> y RFC 6585 §3 | Escritura condicional contra el «lost update» | `version` obligatoria en cada edición; vieja → 409 `VERSION_DESACTUALIZADA`. 409 y no 412: es el código que el proyecto ya usa para conflicto de estado |
+
+## Alcance
+- IN: `rutas/publicidad/socios` y sus rutas; en publicidad: expedientes, usuarios del socio, paquetes y
+  autorización; en identidad: usuarios de socio; en el portal: `rutas/usuarios` y `rutas/acceso`; contratos y SQL.
+- OUT: productos, sucursales, compras, galería, guardados y el resto del portal (E3); `nucleo/menu.ts` (E5);
+  `ElevacionASuperAdmin`, `EmitirAcceso`, `RenovarSesion`, `UsuarioRepositorio` (S2, #970); servidor de TEST.
+
+### Ambigüedades y decisiones pendientes
+| # | Pregunta | Supuesto tomado | Confirma |
+|---|---|---|---|
+| D1 | Contenido y **precio** de cada paquete | Se siembra **un** paquete `GENERAL` sin topes, igual a lo que hoy puede todo negocio. Los demás se crean desde el backoffice. No existe campo de precio | Usuario |
+| D2 | «Que no se choquen» | Aislamiento entre negocios; versión en cada edición; autoría por persona; nadie comparte usuario; una persona en varios negocios | Usuario |
+| D3 | Orden credenciales/catálogo: el pedido del 2026-12-05 exigía catálogo antes | Manda el pedido nuevo: alcanza con aprobado + paquete | Usuario |
+| D4 | Datos para una cuenta nueva (L3-A7) | Los declara quien invita (teléfono y fecha de nacimiento), como GU-17 con los operadores; solo si el correo no tiene cuenta | Usuario / legal |
+| D5 | Umbral 20 % y si alcanza el nivel de KYC exigido | Configuración | Cumplimiento |
+| D6 | «Quien carga no aprueba» | No aprueba nadie que haya cargado **algo** del expediente, no solo quien lo abrió | Usuario |
+
+## H1 — Reproducción real
+**CA:** Dado el código sin cambios y los servicios reales, cuando se recorre el flujo, entonces cada corte queda con su respuesta literal.
+**DoD:** `evidencia/01-reproduccion.txt`.
+### H1.S1 — Recorrido contra servicios reales
+**CA:** igual al hito. **DoD:** igual al hito.
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Recorrer el alta por HTTP contra el código original | C3, C5, C6 con su código literal | `evidencia/01-reproduccion.txt` | EN CURSO |
+
+## H2 — Modelo, reglas y contratos
+**CA:** Dada una base existente, cuando se aplica el esquema dos veces, entonces no cambia nada la segunda y nadie pierde acceso.
+**DoD:** `aplicar.sql` ×2, semillas ×2, humo, `verificar_boveda.py`.
+### H2.S1 — Esquema
+**CA:** las tablas y reglas existen y rechazan lo inválido. **DoD:** generador sin diff y humo en verde.
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Tablas de beneficiarios, actuaciones, paquetes, permisos y sucursales por usuario; `version` | Existen con comentario | `generar_ddl.py` + `aplicar.sql` | TODO |
+| H2.S1.M2 | R-PUB-15..18: quien carga no aprueba, topes del paquete, un paquete vigente, permisos coherentes | La base rechaza sin pasar por Java | pruebas de integración | TODO |
+| H2.S1.M3 | Migrar vínculos y negocios actuales | Cada rol queda con sus permisos equivalentes; cada negocio activo con `GENERAL` | prueba de migración | TODO |
+| H2.S1.M4 | Contratos `publicidad` e `identidad` | Genera servidor y clientes | `compileJava` | TODO |
+
+## H3 — Servidor
+**CA:** Dada la matriz negativa completa, cuando se ejecuta, entonces cada caso se rechaza con su código y no cambia nada.
+**DoD:** pruebas de publicidad e identidad en verde.
+### H3.S1 — Expediente
+**CA:** un expediente se completa, corrige, criba y resuelve. **DoD:** `*CU143*`.
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Editar datos con versión | Cambiar NIT o razón social invalida el cribado; versión vieja 409 | `*CU143*` | TODO |
+| H3.S1.M2 | Representante por correo, con su nombre al cribado (C2, C3) | cumplimiento real responde 201 | recorrido real | TODO |
+| H3.S1.M3 | Beneficiarios finales y su cribado | La cascada del art. 17 se valida | `*CU143*` | TODO |
+| H3.S1.M4 | Quien cargó no aprueba (D6) | 403 `AP-CU143-06` | `*CU143*` | TODO |
+### H3.S2 — Paquetes
+**CA:** el tope se cumple aunque dos personas carguen a la vez. **DoD:** `*Paquetes*`.
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H3.S2.M1 | Catálogo de paquetes con versión | Crear, editar y retirar | `*Paquetes*` | TODO |
+| H3.S2.M2 | Asignación con historia | Uno vigente por negocio, solo si está aprobado | `*Paquetes*` | TODO |
+| H3.S2.M3 | Interfaz para E3 | `LimitesDelPaquete` y `AccesoDelSocio.exigir` publicados | mensaje a la orquestadora | TODO |
+### H3.S3 — Accesos y subusuarios
+**CA:** nadie otorga lo que no tiene. **DoD:** `*CU145*` en los dos servicios.
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H3.S3.M1 | Identidad: cuenta nueva, búsqueda, estado, reenvío, enlace correcto (C6–C9) | Un correo sin cuenta recibe un enlace que abre | `*CU145*` identidad | TODO |
+| H3.S3.M2 | Permisos por acción y sucursal, plantillas y a medida | Sin permiso 403, ajeno 404 | `*CU145*` publicidad | TODO |
+| H3.S3.M3 | Anti-escalada, último administrador **con acceso activo**, versión | 403 / 409 | `*CU145*` publicidad | TODO |
+
+## H4 — Pantallas
+**CA:** Dado el asistente, cuando se sale y se vuelve, entonces retoma en el primer paso pendiente.
+**DoD:** specs, lint, typecheck y capturas miradas en 3 anchos × 2 temas.
+### H4.S1 — Backoffice y portal
+**CA:** cuatro estados resueltos en cada vista. **DoD:** igual al hito.
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Asistente único con pasos y estado | Se recorre entero con teclado | specs backoffice | TODO |
+| H4.S1.M2 | Paquetes en el backoffice | Crear, editar y asignar | specs backoffice | TODO |
+| H4.S1.M3 | Portal: usuarios y permisos | Invitar, editar, reenviar, revocar, conflicto de versión | specs portal | TODO |
+| H4.S1.M4 | Capturas miradas y corregidas | Sin P0/P1 propios | artifact | TODO |
+
+## H5 — Verificación y entrega
+**CA:** Dados los servicios reales, cuando se corre el recorrido completo, entonces termina con un subusuario operando.
+**DoD:** `evidencia/`, `REPORTE.md`, PR a `dev`.
+### H5.S1 — Recorrido y gates
+**CA:** igual al hito. **DoD:** igual al hito.
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H5.S1.M1 | Recorrido real con matriz negativa | Los siete casos del encargo | `evidencia/` | TODO |
+| H5.S1.M2 | Gates del CI en local | Verde o declarado | `evidencia/` | TODO |
+| H5.S1.M3 | Reporte y PR | PR abierto, sin fusionar | URL | TODO |
+
+## Riesgos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| E3 cambia productos y portal en paralelo | Conflictos | La base exige los topes; la interfaz se publica pronto |
+| El modelo de sucursales es de E3 | Alcance por sucursal sin validar contra su tabla | Puerto con doble declarado que falla cerrado (regla 65) |
+| El menú del portal decide por rol | Un usuario a medida ve entradas que el servidor rechaza | Se expone `permisos` en `listarMisSocios` y se avisa a E3 |
