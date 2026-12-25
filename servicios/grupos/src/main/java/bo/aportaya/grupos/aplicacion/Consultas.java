@@ -7,6 +7,7 @@ import bo.aportaya.grupos.dominio.PoliticaDelGrupo;
 import bo.aportaya.grupos.infraestructura.CalendarioDeAportesRepositorio;
 import bo.aportaya.grupos.infraestructura.CompaneroRepositorio;
 import bo.aportaya.grupos.infraestructura.ConsultasRepositorio;
+import bo.aportaya.grupos.infraestructura.TitularParaCobroRepositorio;
 import bo.aportaya.grupos.infraestructura.TurnoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -32,6 +33,7 @@ public class Consultas {
     private final TurnoRepositorio turnos = new TurnoRepositorio();
     private final CalendarioDeAportesRepositorio calendarios;
     private final CompaneroRepositorio companeros = new CompaneroRepositorio();
+    private final TitularParaCobroRepositorio cobros = new TitularParaCobroRepositorio();
 
     public Consultas(Datos datos, ConsultasRepositorio consultas, CalendarioDeAportesRepositorio calendarios) {
         this.datos = datos;
@@ -240,29 +242,16 @@ public class Consultas {
     /** {@code rotulo} vacio si no es del titular o el periodo no es de su grupo (B-58). */
     public record Admisibilidad(boolean esDelUsuario, boolean periodoAbierto, Optional<Rotulo> rotulo) {}
 
-    /**
-     * CU-21 · de quien es HOY esa participacion y si el periodo admite el pago, para cobrar de madrugada la cuota de quien
-     * encendio el pago automatico. Vacio si no existe, si el periodo es de otro grupo o si la persona no firmo o ya no participa.
-     * Lista cerrada: un estado nuevo no se cobra hasta que alguien lo decida.
-     */
+    /** CU-21 · de quien es HOY esa participacion y si el periodo admite el pago, para el cobro automatico de su cuota. */
     @Transactional(readOnly = true)
     public Optional<TitularParaCobro> titularParaCobro(UUID participanteId, UUID periodoId, ContextoSesion ctx) {
         ContextoSesion interno =
                 ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
-        return datos.conContexto(interno, dsl -> dsl.fetchOptional(
-                        """
-                                SELECT p.usuario_id, g.nombre, q.numero FROM grupos.participante p
-                                  JOIN grupos.periodo q ON q.grupo_id = p.grupo_id
-                                  JOIN grupos.grupo g ON g.id = p.grupo_id
-                                 WHERE p.id = ? AND q.id = ?
-                                   AND p.estado IN ('ACTIVO', 'EN_MORA', 'SUSPENDIDO')
-                                """,
-                        participanteId,
-                        periodoId)
-                .map(f -> new TitularParaCobro(
-                        f.get(0, UUID.class),
+        return datos.conContexto(interno, dsl -> cobros.titular(dsl, participanteId, periodoId)
+                .map(t -> new TitularParaCobro(
+                        t.usuarioId(),
                         consultas.periodoAdmitePago(dsl, periodoId),
-                        new Rotulo(f.get(1, String.class), f.get(2, Integer.class)))));
+                        new Rotulo(t.grupoNombre(), t.periodoNumero()))));
     }
 
     public record TitularParaCobro(UUID usuarioId, boolean periodoAbierto, Rotulo rotulo) {}
