@@ -1,4 +1,4 @@
-> **AVANCE: 2 / 7 — 28,6 %.**
+> **AVANCE: 3 / 8 — 37,5 %.**
 
 # Reporte — Corrida 5: cuatro cambios en un solo PR
 
@@ -10,12 +10,13 @@
 |---|---|---|---|
 | H1.S1.M1 | Un merge por cada cambio, con un solo conflicto resuelto | `git log --merges` | PASS, [`union.txt`](./evidencia/union.txt) |
 | H1.S1.M2 | Regenerado sin deriva | generadores y 8 verificadores | PASS, [`union.txt`](./evidencia/union.txt) |
+| H1.S1.M5 | Sumadas la corrida 4 y #1161 | verificadores | PASS; solo chocaron cifras en documentos (ahora 257 restricciones) |
 
 ## A medias
 ### H1.S1.M3 — Backend entero
-- Qué anda: las suites arrancaron sobre la unión.
-- Qué no anda: nada conocido; todavía no hay resultado.
-- Qué falta exactamente: que terminen los 17 servicios y la plataforma, y corregir lo que falle.
+- Qué anda: la mitad de los servicios terminó sin fallas del código, sobre la unión anterior.
+- Qué no anda: en `identidad`, una prueba falló por clases generadas con el esquema viejo de esta máquina; hay que repetirla.
+- Qué falta exactamente: correr los 17 servicios sobre la unión nueva. Se pausó porque F1 pidió antes la etapa de frontend de los tramos 2B y 4.
 - Dónde quedó: rama subida, sin PR.
 
 ### H1.S1.M7 — El diálogo dice qué entrega es
@@ -28,7 +29,7 @@
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H1.S1.M4 | TODO | Corre sola cuando termina el backend |
-| H1.S1.M5 | TODO | Que E1 cierre la corrida 4 |
+| H1.S1.M8 | TODO | Que R4 apruebe los registros de nginx de D1 |
 | H1.S1.M6 | TODO | El turno de CI de F1 |
 
 ## Evidencia
