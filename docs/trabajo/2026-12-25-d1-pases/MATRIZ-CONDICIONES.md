@@ -36,9 +36,9 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 25 | Separación de funciones sostenida por la base (parte A de E13) | Abierta | Ramas E13, sin fusionar. Antes de activarla: consulta de personas con permisos incompatibles, y al menos un administrador con acceso | E13, operador | Producción; la consulta, TEST |
 | 26 | Los tres primeros puntos de E16 sobre indicadores | Abierta | No encontré la rama publicada | E16 | Producción |
 | 27 | Representantes de negocio activos sin rol | Abierta | Consulta en la descripción de #977 y en la guía, paso 3 | Operador, E3 | TEST |
-| 28 | La comisión devengada entra al mayor | Abierta | En `dev` la comisión usa la cuenta `4.1`, que es un título, y la base la rechaza (leído). E15 une 28 y 30 a `dev` en una sola rama, para R1. La guía para si falta | E15 | TEST |
+| 28 | La comisión devengada entra al mayor | Abierta | En `dev` la comisión usa la cuenta `4.1`, que es un título, y la base la rechaza (leído). E15 `-h18` (75067d36a) trae la 28 y la 30, unida a `dev`; faltan sus pruebas y la revisión. La guía para si falta | E15 | TEST |
 | 29 | Un mes cerrado no acepta asientos | Abierta | Según la matriz de E15; no lo reproduje | E15 | TEST |
-| 30 | `CONSUMO_DE_SOCIOS_HABILITADO` encendido | Abierta | E15 pasa la omisión a `true` y agrega la guardia (`-h6`, `dcad30394`, sin revisar). Si en Coolify hay un `false` cargado, hay que quitarlo antes | E15, operador | TEST |
+| 30 | `CONSUMO_DE_SOCIOS_HABILITADO` encendido | Abierta | E15 pasa la omisión a `true` y agrega la guardia (`-h18`, `75067d36a`, sin revisar). Si en Coolify hay un `false` cargado, hay que quitarlo antes | E15, operador | TEST |
 | 31 | Tras una entrega, la billetera del grupo coincide con el mayor | Preparada | #1043 está en `dev`. Con movimientos repetidos el esquema falla, y la consulta de la guía los detecta antes. Falta correrla en el servidor | E15, operador | TEST |
 | 32 | A `test` no llega #989 sin el PR chico de E14 (#1013) | Abierta | #989 ya está en `dev` (`19f4dba49`). #1013 todavía no: mientras tanto, este `dev` no puede ir a `test` | E14, D1 | TEST |
 | 33 | Recuperar la clave sin haber ingresado | Abierta | **Código en `dev` con #1080** (25/12, 17:28 UTC); falta verlo en TEST. E17 no publicó rama todavía | E17 | TEST |

@@ -71,7 +71,7 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | Variable | Qué tiene que decir |
 |---|---|
 | `CONSUMO_DE_ASIENTOS_HABILITADO` | **`true`, obligatorio** (si no se carga, el compose ya pone `true`). En `false`, las entregas, las coberturas y las comisiones quedan sin asiento (condición 19). En producción, ver `RIESGOS-MAIN.md`, sección 13 |
-| `CONSUMO_DE_SOCIOS_HABILITADO` | **`true`. Hay que cargarla**: la omisión es `false`, y así la compra en la tienda y el retiro del negocio quedan sin asiento (condición 30) |
+| `CONSUMO_DE_SOCIOS_HABILITADO` | **`true`.** Con E15 `-h18` en el pase, la omisión ya es `true`; con un `false` cargado y los asientos encendidos, `nucleo-financiero` no arranca (condición 30) |
 | `CUENTA_LOGICA_*` | No tener valores viejos `9.1.xx`, `9.2.xx` ni `4.1`. Si los hay, borrarlos |
 | `APORTAYA_CORS_ORIGENES` | No estar vacía ni ser `*`. Si no, el gateway no arranca |
 | `SALDO_MAXIMO_BILLETERA_BOB` y `_USD` | Tener valor. Si no, el servicio de dinero no arranca |

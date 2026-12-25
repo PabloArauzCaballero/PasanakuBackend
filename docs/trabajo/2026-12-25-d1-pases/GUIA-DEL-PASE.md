@@ -453,7 +453,7 @@ Tiene que salir: `0` en todas (las entregas sin asiento solo se anotan, y se avi
 
   - Si «esperan en total» no da `0`, **no encender**: Tesorería mira antes cuántas son y por cuánto en cada moneda.
   - Si alguna fila que empieza con «mal» no da `0`, **parar** y avisar a la orquestadora: ya hay algo que no cuadra.
-- `socios=false`: **ponerla en `true` en Coolify antes de desplegar.** No alcanza con borrarla: sin cargar vale `false`. Con el código nuevo y `false`, el servicio de dinero
+- `socios=false`: **ponerla en `true` en Coolify antes de desplegar.** La versión nueva no arranca con `false` y los asientos encendidos (condición 30, a propósito). Con el código nuevo y `false`, el servicio de dinero
   no arranca. Avisar a la orquestadora que estaba apagada: hay compras y retiros de negocios sin asiento. Contarlos así, antes y un día después del
   pase; si después del pase quedan, avisar a E15:
 
