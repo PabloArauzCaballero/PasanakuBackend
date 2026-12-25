@@ -7,6 +7,9 @@ que nadie se enterara. Lo gratuito tambien se siembra, con metodo GRATUITO.
 Los hechos salen del codigo de cada servicio que llama a `/comisiones/cotizaciones`: las constantes que declara para cotizar y
 las que envia en sus pactos con tarifas. Un servicio que cotiza y no declara ninguno tambien falla: no se puede comprobar.
 
+El control previo al despliegue (despliegue/diagnosticos/tarifario_sin_operaciones.sql) mira esas mismas operaciones en la base
+del ambiente: su lista tiene que ser la del codigo.
+
 Condicion 146: la pagina publica muestra el costo con el mismo tarifario con que se cobra. Si alguien cambia uno solo, falla.
 """
 
@@ -102,12 +105,28 @@ def distinto_tarifario(raiz: Path) -> list[str]:
     return fallas
 
 
+CONTROL_PREVIO = Path("despliegue/diagnosticos/tarifario_sin_operaciones.sql")
+
+
+def control_previo_desfasado(raiz: Path, cotizados: set[str]) -> list[str]:
+    archivo = raiz / CONTROL_PREVIO
+    if not archivo.exists():
+        return []
+    lista = re.search(r"ARRAY\[([^\]]*)\]", archivo.read_text(encoding="utf-8"))
+    mirados = set(re.findall(r"'([A-Z_]+)'", lista.group(1))) if lista else set()
+    return [
+        f"{CONTROL_PREVIO.name}: {'le falta' if h in cotizados else 'le sobra'} «{h}»"
+        for h in sorted(cotizados ^ mirados)
+    ]
+
+
 def revisar(raiz: Path) -> tuple[list[str], int]:
     con_tarifa = conceptos_activos(
         json.loads((raiz / SEMILLA).read_text(encoding="utf-8"))
     )
     fallas: list[str] = distinto_tarifario(raiz)
     comprobados = 0
+    cotizados: set[str] = set()
     for principal in sorted(raiz.glob("servicios/*/src/main/java")):
         servicio = principal.parts[-4]
         if servicio == "tarifas":
@@ -117,6 +136,7 @@ def revisar(raiz: Path) -> tuple[list[str], int]:
             fallas.append(
                 f"{servicio}: cotiza en tarifas y no se encontro que operaciones: declaralas como HECHO_GENERADOR"
             )
+        cotizados |= set(hechos)
         for hecho, archivo in sorted(hechos.items()):
             comprobados += 1
             if hecho not in con_tarifa:
@@ -137,7 +157,16 @@ def revisar(raiz: Path) -> tuple[list[str], int]:
                 fallas.append(
                     f"{pacto.name}: «{hecho}» no tiene un concepto activo en {SEMILLA}"
                 )
-    return fallas, comprobados
+    return fallas + control_previo_desfasado(raiz, cotizados), comprobados
+
+
+def con_control_previo(lista: str, cotizados: set[str]) -> list[str]:
+    """Para la autoprueba: un control previo con esa lista."""
+    with tempfile.TemporaryDirectory() as d:
+        archivo = Path(d) / CONTROL_PREVIO
+        archivo.parent.mkdir(parents=True)
+        archivo.write_text(f"unnest(ARRAY[{lista}])", encoding="utf-8")
+        return control_previo_desfasado(Path(d), cotizados)
 
 
 def autoprueba() -> int:
@@ -186,6 +215,9 @@ def autoprueba() -> int:
 
     llama = f'uri("{RUTA}"); '
     casos = [
+        ("control previo al dia", con_control_previo("'A', 'B'", {"A", "B"}), 0),
+        ("al control previo le falta una", con_control_previo("'A'", {"A", "B"}), 1),
+        ("al control previo le sobra una", con_control_previo("'A', 'C'", {"A"}), 1),
         ("se muestra lo que se cobra", con_tarifarios("${COD:GENERAL}", "GENERAL"), 0),
         ("se muestra otro tarifario", con_tarifarios("GENERAL", "VIEJO"), 1),
         (
