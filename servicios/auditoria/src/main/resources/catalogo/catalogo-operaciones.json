@@ -65715,7 +65715,7 @@
       {
         "codigo": "AP-CU40-01",
         "http": null,
-        "condicion": "SIN_LIMITE_CONFIGURADO · AP-CU40-02 LIMITE_EXCEDIDO",
+        "condicion": "SIN_LIMITE_CONFIGURADO · AP-CU40-02 LIMITE_EXCEDIDO: `detalle` trae `disponible` (cadena, dos decimales) y",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
