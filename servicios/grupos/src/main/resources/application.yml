@@ -120,6 +120,13 @@ aportaya:
     traspaso-de-cupo:
       # CU-64: ceder el cupo a otro integrante. APAGADO hasta recorrerlo contra los servicios que le pagan al nuevo titular.
       habilitado: ${TRASPASO_DE_CUPO_HABILITADO:false}
+    precalentamiento:
+      # Al arrancar, recorre una vez las lecturas de crear un grupo para que no las pague la primera persona (504 en TEST,
+      # 2026-12-25). Apagado por omision; lo enciende el despliegue. Insiste porque los demas servicios arrancan despues:
+      # 40 vueltas cada 15 s son 10 minutos, y en TEST el ultimo arranco 6 minutos despues que grupos.
+      habilitado: ${GRUPOS_PRECALENTAMIENTO_HABILITADO:false}
+      intentos: 40
+      espera: PT15S
     sustitucion:
       # DECISION PENDIENTE (negocio y cumplimiento): al revocarse la habilitacion del organizador, sustituye al
       # administrador una PERSONA de backoffice (false, supuesto vigente) o el proceso con una regla sintetica (true)?
