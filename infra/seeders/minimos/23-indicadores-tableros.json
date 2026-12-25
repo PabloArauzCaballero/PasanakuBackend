@@ -528,6 +528,17 @@
           "fuente": "nucleo-financiero · nucleo_financiero.discrepancia_proveedor",
           "minimo_casos": 0,
           "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
+          "codigo": "ENTREGADO_A_PARTICIPANTES",
+          "version": "v1",
+          "familia": "FINANZAS",
+          "dueno_familia": "Tesorería",
+          "sentido_meta": "MAYOR_ES_MEJOR",
+          "formula": "Suma del DEBE de los asientos de entrega (origen ENTREGA), sin lo que volvió al fondo de garantía y menos sus contra-asientos, en el período",
+          "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable, por asiento_contable.origen_tipo",
+          "minimo_casos": 5,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
         }
       ]
     }

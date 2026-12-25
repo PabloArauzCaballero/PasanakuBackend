@@ -29,6 +29,7 @@ export const ESPERADOS_FINANCIERO: readonly Esperado[] = [
   { codigo: 'APORTES_COBRADOS', nombre: 'Aportes cobrados', grupo: 'Dinero entrante' },
   { codigo: 'PENDIENTES_COBRADOS_PROPIO', nombre: 'Pendientes cobrados (pagó tarde)', grupo: 'Dinero entrante' },
   { codigo: 'PENDIENTES_COBRADOS_RECUPERADO', nombre: 'Recuperado de lo cubierto', grupo: 'Dinero entrante' },
+  { codigo: 'ENTREGADO_A_PARTICIPANTES', nombre: 'Entregado a participantes', grupo: 'Dinero saliente' },
   { codigo: 'SALDO_RETIRADO', nombre: 'Saldo retirado', grupo: 'Dinero saliente' },
   { codigo: 'RETIROS_PENDIENTES', nombre: 'Retiros pendientes', grupo: 'Dinero saliente' },
   { codigo: 'DIFERENCIAS_CON_PROVEEDOR', nombre: 'Diferencias con el proveedor', grupo: 'Dinero saliente' },

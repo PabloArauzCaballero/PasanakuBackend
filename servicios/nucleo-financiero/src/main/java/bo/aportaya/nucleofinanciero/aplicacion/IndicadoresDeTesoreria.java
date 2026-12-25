@@ -31,6 +31,8 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
 
     private static final String CUSTODIA = "1.1.01";
 
+    private static final String FONDO_DE_GARANTIA = "2.1.03";
+
     private final SaldosDelMayorRepositorio saldos;
     private final Reloj reloj;
 
@@ -46,6 +48,7 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
         for (Moneda moneda : Moneda.values()) {
             calculados.add(saldo(dsl, periodo, moneda, "DINERO_DE_CLIENTES", "Dinero de clientes", DE_CLIENTES));
             calculados.add(saldo(dsl, periodo, moneda, "DINERO_EN_CUSTODIA", "Dinero en custodia", CUSTODIA));
+            calculados.add(entregado(dsl, periodo, moneda));
         }
         calculados.add(cobertura(dsl, periodo));
         calculados.add(retirosPendientes(dsl, cierre));
@@ -67,6 +70,18 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
                                 Medicion.de(s.monto(), s.asientos()),
                                 null),
                         nombre)
+                .soloParaElLibro();
+    }
+
+    /** El mayor sabe de que grupo salio, no a que persona fue: sin poder contarlas, va solo para el libro. */
+    private Calculado entregado(DSLContext dsl, PeriodoDeTablero periodo, Moneda moneda) {
+        Saldo s = saldos.entregado(dsl, periodo.rango(), moneda, FONDO_DE_GARANTIA);
+        return Calculado.reconstruible(
+                        Indicador.publicar(
+                                new Definicion("ENTREGADO_A_PARTICIPANTES", Unidad.DINERO, 0, false),
+                                Medicion.de(s.monto(), s.asientos()),
+                                null),
+                        "Entregado a participantes")
                 .soloParaElLibro();
     }
 

@@ -31,7 +31,10 @@ class CUIndicadoresDeTesoreriaTest extends BaseDeAportes {
     @BeforeEach
     void cuentas() {
         for (String[] c : new String[][] {
-            {"1.1.01", "ACTIVO", "DEUDORA"}, {"2.1.01", "PASIVO", "ACREEDORA"}, {"2.1.02", "PASIVO", "ACREEDORA"}
+            {"1.1.01", "ACTIVO", "DEUDORA"},
+            {"2.1.01", "PASIVO", "ACREEDORA"},
+            {"2.1.02", "PASIVO", "ACREEDORA"},
+            {"2.1.03", "PASIVO", "ACREEDORA"}
         }) {
             if (contar("SELECT count(*) FROM nucleo_financiero.cuenta_contable WHERE codigo = ?", c[0]) == 0) {
                 contable.cuentaDeMovimiento(c[0], c[1], c[2]);
@@ -172,7 +175,51 @@ class CUIndicadoresDeTesoreriaTest extends BaseDeAportes {
         assertThat(calcular("1901-07-01"))
                 .filteredOn(Calculado::soloLibro)
                 .extracting(c -> c.indicador().codigo())
-                .containsOnly("DINERO_DE_CLIENTES", "DINERO_EN_CUSTODIA", "COBERTURA_DE_CUSTODIA")
-                .hasSize(5);
+                .containsOnly(
+                        "DINERO_DE_CLIENTES",
+                        "DINERO_EN_CUSTODIA",
+                        "ENTREGADO_A_PARTICIPANTES",
+                        "COBERTURA_DE_CUSTODIA")
+                .hasSize(7);
+    }
+
+    /** El asiento de CU-23 (o su contra-asiento): del grupo salen 500, 450 a quien le toca y 50 que repone al fondo. */
+    private UUID entrega(String fecha, UUID reversaA) {
+        UUID id = UUID.randomUUID();
+        boolean alReves = reversaA != null;
+        transaccion.executeWithoutResult(t -> {
+            dsl.execute(
+                    """
+                    INSERT INTO nucleo_financiero.asiento_contable
+                           (id, fecha, glosa, origen_tipo, origen_id, estado, asiento_reversa_id)
+                    VALUES (?, CAST(? AS timestamptz), 'Prueba de tablero', 'ENTREGA', gen_random_uuid(), ?, ?)
+                    """,
+                    id,
+                    fecha + " 12:00:00-04",
+                    alReves ? "REVERSADO" : "CONFIRMADO",
+                    reversaA);
+            for (String[] l : new String[][] {
+                {"2.1.02", "500.00", "0.00"}, {"1.1.01", "0.00", "450.00"}, {"2.1.03", "0.00", "50.00"}
+            }) {
+                linea(id, l[0], alReves ? l[2] : l[1], alReves ? l[1] : l[2]);
+            }
+        });
+        return id;
+    }
+
+    @Test
+    @DisplayName(
+            "entregado: cuenta lo que salió a quien le toca, sin lo que repuso el fondo; un reverso resta en su día")
+    void entregadoAParticipantes() {
+        UUID una = entrega("1902-04-01", null);
+        entrega("1902-04-01", null);
+        entrega("1902-04-09", una);
+
+        assertThat(valor(calcular("1902-04-01"), "ENTREGADO_A_PARTICIPANTES")).isEqualByComparingTo("900.00");
+        assertThat(valor(calcular("1902-04-09"), "ENTREGADO_A_PARTICIPANTES")).isEqualByComparingTo("-450.00");
+        assertThat(valor(calcular("1902-04"), "ENTREGADO_A_PARTICIPANTES")).isEqualByComparingTo("450.00");
+        assertThat(valor(calcular("1902-05"), "ENTREGADO_A_PARTICIPANTES"))
+                .as("sin entregas no hay valor")
+                .isNull();
     }
 }
