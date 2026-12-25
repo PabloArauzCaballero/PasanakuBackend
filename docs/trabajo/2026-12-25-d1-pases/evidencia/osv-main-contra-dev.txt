@@ -1,0 +1,132 @@
+main paquetes 1267 vulnerables 39
+dev paquetes 1267 vulnerables 8
+
+## Aparecen al pasar de main a dev (0)
+
+## Desaparecen (111)
+| CRITICAL | org.apache.tomcat.embed:tomcat-embed-core 10.1.60 | prod | GHSA-hjgg-fgrg-v37h CVE-2026-118028 | Apache Tomcat - RewriteValve [F]/[G]/[R] rule matches do not stop processing |
+| CRITICAL | org.springframework:spring-webflux 6.2.19 | prod | GHSA-9qf2-26p9-2q2q CVE-2026-47892 | Spring Framework Header Predicate Bypass in WebFlux Functional Endpoints |
+| CRITICAL | org.springframework:spring-webflux 6.2.19 | prod | GHSA-j9f9-w8pj-32f8 CVE-2026-47890 | Spring Framework Server Sent Event stream corruption while rendering fragments |
+| CRITICAL | cross-spawn 7.0.6 | npm | GHSA-ghv9-86vm-4v8m CVE-2026-137199 | cross-spawn: Command injection on Windows when spawning batch files |
+| CRITICAL | handlebars 4.7.9 | npm | GHSA-8r5x-fm3f-whwj CVE-2026-106446 | Handlebars: JavaScript Injection via AST Type Confusion in compile (bypass of CVE-2026-339 |
+| CRITICAL | handlebars 4.7.9 | npm | GHSA-p8wg-vrv2-v86f CVE-2026-106445 | Handlebars: JavaScript Injection via Own Property Check Bypass |
+| CRITICAL | vite 8.3.5 | npm | GHSA-p4f5-76q4-ffq7 CVE-2026-140097 | Vite: Network-exposed development server permits remote code execution |
+| HIGH | at.yawk.lz4:lz4-java 1.11.1 | prod | GHSA-mcr4-qmvw-px4g CVE-2026-106451 | yawkat LZ4 Java: Native library extraction to a shared temporary directory is vulnerable t |
+| HIGH | com.fasterxml.jackson.core:jackson-core 2.21.5 | prod | GHSA-7hhh-6rmp-j9qf CVE-2026-89425 | jackson-core: UTF8DataInputJsonParser._reportInvalidToken() missing maxErrorTokenLength li |
+| HIGH | com.fasterxml.jackson.core:jackson-core 2.21.5 | prod | GHSA-p6pp-m3f8-5c89 CVE-2026-89407 |  jackson-core: ReDoS: quadratic backtracking in NumberInput.PATTERN_FLOAT via looksLikeVal |
+| HIGH | com.fasterxml.jackson.core:jackson-databind 2.21.5 | prod | GHSA-cxp5-3px4-pw24 CVE-2026-91777 | jackson-databind quadratic forward-reference completion  |
+| HIGH | com.fasterxml.jackson.core:jackson-databind 2.21.5 | prod | GHSA-q4xh-88c3-wmh7 CVE-2026-68497 | jackson-databind: Duration XMLGregorianCalendar Unbounded Number Parse DoS |
+| HIGH | com.fasterxml.jackson.core:jackson-databind 2.21.5 | prod | GHSA-wv8q-qhhj-9h54 CVE-2026-91776 | jackson-databind retains every unknown raw type ID  |
+| HIGH | com.google.guava:guava 33.4.8-jre | prod | GHSA-xxph-c9ww-hj94 CVE-2026-102554 | Google Guava: CompactHashMap/CompactHashSet/MapMakerInternalMap deserialization triggers u |
+| HIGH | org.springframework.cloud:spring-cloud-context 4.3.3 | prod | GHSA-9w5v-hq8q-c6h7 CVE-2026-59284 | Spring Cloud Commons writable /actuator/env endpoint lacks a property-key allow list |
+| HIGH | org.springframework:spring-webflux 6.2.19 | prod | GHSA-vw3r-pj6g-mjg8 CVE-2026-47893 | Spring WebFlux WebSocket handshake exceptions may expose request headers |
+| HIGH | org.xerial.snappy:snappy-java 1.1.10.7 | prod | GHSA-gwq9-9ffj-mvrv CVE-2026-93451 | snappy-java: Heap buffer overflow in Snappy.uncompress*Array typed-array methods |
+| HIGH | org.xerial.snappy:snappy-java 1.1.10.7 | prod | GHSA-pm27-vjq7-f5fv CVE-2026-93452 | snappy-java Snappy.compress can write beyond the destination buffer |
+| HIGH | org.xerial.snappy:snappy-java 1.1.10.7 | prod | GHSA-q233-g92q-qxp6 CVE-2026-108106 | snappy-java: Unbounded memory allocation from attacker-declared uncompressed lengtha |
+| HIGH | body-parser 2.3.0 | npm | GHSA-27r3-jxmh-p828 CVE-2026-111181 | body-parser vulnerable to Denial of Service via trailing bytes after a compressed request  |
+| HIGH | brace-expansion 5.0.9 | npm | GHSA-6j4f-fj2g-mc7p CVE-2026-102276 | brace-expansion: DoS via uncontrolled recursion in parseCommaParts causing stack exhaustio |
+| HIGH | brace-expansion 5.0.9 | npm | GHSA-qhr7-859c-m2p7 CVE-2026-102278 | brace-expansion: DoS via uncontrolled recursion on nested brace groups causing stack exhau |
+| HIGH | cross-spawn 7.0.6 | npm | GHSA-m6qr-m48x-3xhh CVE-2026-137198 | cross-spawn: Argument injection on Windows via backslashes before a double quote |
+| HIGH | cross-spawn 7.0.6 | npm | GHSA-w3gc-668g-rf8f CVE-2026-137197 | cross-spawn: Command injection on Windows when the command is not a plain program name or  |
+| HIGH | domutils 4.0.2 | npm | GHSA-42h4-gpjh-8xhf CVE-2026-145165 | domutils: Many nodes from deeply nested or wide documents cause excessive CPU use in remov |
+| HIGH | domutils 4.0.2 | npm | GHSA-67qx-9g9r-35qr CVE-2026-145164 | domutils: Nested feed items multiply media objects in getFeed() |
+| HIGH | fast-uri 3.1.6 | npm | GHSA-58mr-gqgx-xq4g CVE-2026-84394 | fast-uri vulnerable to host confusion via an unclosed bracket in the URI authority |
+| HIGH | fast-uri 3.1.6 | npm | GHSA-qw65-cvwx-89v3 CVE-2026-84292 | fast-uri vulnerable to authority injection via an unvalidated port in serialize |
+| HIGH | parse5 8.0.1 | npm | GHSA-wp8c-jm64-5g84 CVE-2026-133245 | parse5: denial of service through incorrect low-surrogate pairing |
+| HIGH | probe-image-size 7.4.0 | npm | GHSA-gvwc-5hr5-44p8 CVE-2026-134164 | probe-image-size EXIF sub-IFD fan-out blocks the event loop (9.6 KB JPEG, 23 s) |
+| HIGH | source-map-js 1.2.1 | npm | GHSA-68fv-2mgg-jv7q CVE-2026-93749 | source-map-js allows event-loop denial of service through indexed source-map section offse |
+| HIGH | tar 7.5.22 | npm | GHSA-25mm-r35j-6hgm CVE-2026-140252 | node-tar UnpackSync never completes sync-stream extraction after any failing entry (PEND/U |
+| HIGH | tar 7.5.22 | npm | GHSA-343g-5v7x-x325 CVE-2026-140118 | node-tar: Uncapped linkpath drives quadratic getDirs in async path reservation causing unc |
+| HIGH | tar 7.5.22 | npm | GHSA-3wwj-8j6r-q339 CVE-2026-140250 | node-tar: Symlink containment bypass via chained symlinks lets tar.x() create links that r |
+| HIGH | tar 7.5.22 | npm | GHSA-4pf9-5fpx-xmr6 CVE-2026-140249 | node-tar: Symlink target escapes the extraction directory through an in-archive symlink ch |
+| HIGH | tar 7.5.22 | npm | GHSA-5qxq-cgm8-6j7r CVE-2026-140119 | node-tar async extract: deep symlink linkpath reaches quadratic getDirs, causing uncatchab |
+| HIGH | tar 7.5.22 | npm | GHSA-6wwr-g865-f46r CVE-2026-140248 | node-tar: Nested symlink target can escape node-tar extraction root |
+| HIGH | tar 7.5.22 | npm | GHSA-72fp-85cc-g945 CVE-2026-140241 | node-tar crashes the process with an uncaught exception on a 4-byte zstd magic header when |
+| HIGH | tar 7.5.22 | npm | GHSA-7c32-79xj-j3jp CVE-2026-140240 | node-tar: A small archive exhausts memory or CPU through path-reservation bookkeeping |
+| HIGH | tar 7.5.22 | npm | GHSA-9239-v992-p74f CVE-2026-140229 | node-tar: Denial of service via unbounded memory allocation bypassing maxDecompressionRati |
+| HIGH | tar 7.5.22 | npm | GHSA-98v3-7xjr-fg83 CVE-2026-140251 | node-tar async extraction deadlocks permanently when an entry's linkpath is a hierarchical |
+| HIGH | tar 7.5.22 | npm | GHSA-9hmx-4f52-v64x CVE-2026-140231 | node-tar: Decompression within the ratio limit is buffered in memory without backpressure, |
+| HIGH | tar 7.5.22 | npm | GHSA-ffhw-4r4q-5cwv CVE-2026-140239 | node-tar: Global PAX extended header injects attacker-controlled linkpath into tar.Parser  |
+| HIGH | tar 7.5.22 | npm | GHSA-gvrf-jx37-rjv5 CVE-2026-140247 | node-tar: Symlink linkpath escape check is lexical: '..' after an in-archive symlink creat |
+| HIGH | tar 7.5.22 | npm | GHSA-hqgx-p3r3-2cfg CVE-2026-140246 | node-tar: SymbolicLink extraction escapes the extraction directory on non-Windows hosts vi |
+| HIGH | tar 7.5.22 | npm | GHSA-jmj2-9c5q-vw73 CVE-2026-140245 | node-tar: Symlink linkpath containment bypass via entry paths ending in '/.' |
+| HIGH | tar 7.5.22 | npm | GHSA-mhqm-9wj8-w7r4 CVE-2026-140244 | node-tar: Symlink containment bypass via nested symlink + '..' (lexical linkpath check) |
+| HIGH | tar 7.5.22 | npm | GHSA-mpg7-vg3p-wc3m CVE-2026-140238 | node-tar: Newline injection in PAX extended-header records enables entry-attribute forgery |
+| HIGH | tar 7.5.22 | npm | GHSA-ph3c-p786-j4rp CVE-2026-140242 | node-tar: Non-finite PAX size (Infinity) bypasses validation, causing extraction entry los |
+| HIGH | tar 7.5.22 | npm | GHSA-qv2w-fc3h-pm27 CVE-2026-140236 | node-tar: Archive framing differential from PAX size still being applied to GNU/PAX meta e |
+| HIGH | tar 7.5.22 | npm | GHSA-rgjp-p5j7-w36x CVE-2026-140235 | node-tar parses PAX extended headers by newline-splitting instead of length-delimiting, ca |
+| HIGH | tar 7.5.22 | npm | GHSA-wpwg-r92p-fjjh CVE-2026-140234 | node-tar: Incomplete NUL-byte truncation in ustar, GNU, and PAX names causes name differen |
+| HIGH | tar 7.5.22 | npm | GHSA-xm6h-2993-3ch9 CVE-2026-140230 | node-tar PathReservations.getDirs() quadratic memory amplification via unbounded symlink l |
+| HIGH | undici 8.10.0 | npm | GHSA-2m5v-pch6-74hx CVE-2026-109383 | undici vulnerable to TLS certificate validation bypass via dropped tls options in Agent |
+| HIGH | undici 8.10.0 | npm | GHSA-4w7w-5xrc-9h26 CVE-2026-109829 | undici vulnerable to cache poisoning and cross-user disclosure via cross-origin redirects |
+| HIGH | undici 8.10.0 | npm | GHSA-qrxm-fqhp-jwvm CVE-2026-87018 | undici vulnerable to Denial of Service via TLS 1.2 certificate-changing renegotiation |
+| HIGH | undici 8.10.0 | npm | GHSA-rfgv-xxqx-mfg5 CVE-2026-19534 | undici vulnerable to Denial of Service via unrequested WebSocket subprotocol |
+| HIGH | undici 8.10.0 | npm | GHSA-vp8m-p9jh-q5pm CVE-2026-85152 | undici vulnerable to cross-origin cache poisoning via missing origin isolation in intercep |
+| HIGH | undici 8.10.0 | npm | GHSA-w293-vg96-wgc3 CVE-2026-84961 | undici vulnerable to TLS certificate validation bypass via dropped connect options in Bala |
+| HIGH | undici 8.10.0 | npm | GHSA-xjj6-f33q-929c CVE-2026-109869 | undici vulnerable to Denial of Service via unhandled error on excessive content-encodings |
+| HIGH | zod 4.6.5 | npm | GHSA-mrhx-c7xc-m3w5 CVE-2023-54404 | Zod can exhaust memory while validating oversized constrained collections |
+| MODERATE | at.yawk.lz4:lz4-java 1.11.1 | prod | GHSA-4v53-57pg-c464 CVE-2026-106452 | yawkat LZ4 Java: LZ4BlockInputStream allocates an unvalidated compressed length from the s |
+| MODERATE | at.yawk.lz4:lz4-java 1.11.1 | prod | GHSA-6cx8-rjf8-pr8g CVE-2026-106453 | yawkat LZ4 Java: LZ4DecompressorWithLength allocates the unvalidated size from the 4-byte  |
+| MODERATE | at.yawk.lz4:lz4-java 1.11.1 | prod | GHSA-gm45-99xc-r7wv CVE-2026-106450 | yawkat LZ4 Java: LZ4FrameInputStream reallocates block buffers for every frame, allowing C |
+| MODERATE | com.fasterxml.jackson.core:jackson-databind 2.21.5 | prod | GHSA-gx83-3vf8-gh7j CVE-2026-83557 | jackson-databind: Comparable missing from DefaultBaseTypeLimitingValidator's unsafe base t |
+| MODERATE | com.fasterxml.jackson.core:jackson-databind 2.21.5 | prod | GHSA-wjgm-6hv5-3cvf CVE-2026-19032 | jackson-databind: Path Deserialization Missing Scheme Allowlist for FileSystemProvider Res |
+| MODERATE | io.projectreactor:reactor-core 3.7.19 | prod | GHSA-5jp2-w3vg-5w3x CVE-2026-47863 | Reactor Core Flux.bufferTimeout fair-backpressure race can permanently hang pipelines |
+| MODERATE | io.projectreactor:reactor-core 3.7.19 | prod | GHSA-p9xf-3946-vr35 CVE-2026-47857 | Reactor Core Flux.windowTimeout fair-backpressure index wraparound can permanently hang st |
+| MODERATE | org.xerial.snappy:snappy-java 1.1.10.7 | prod | GHSA-xqrx-qh46-34m7 CVE-2026-116590 | snappy-java: JVM crash from unchecked ranges in Snappy.arrayCopy and SnappyOutputStream.ra |
+| MODERATE | @hono/node-server 2.1.5 | npm | GHSA-jpvv-r467-5p4w CVE-2026-126210 | @hono/node-server: Backslash in the request path is parsed as a path separator, bypassing  |
+| MODERATE | @hono/node-server 2.1.5 | npm | GHSA-qv5m-9pm6-hqp3 CVE-2026-126343 | @hono/node-server: Unhandled `ECONNRESET` on the socket during an asynchronous WebSocket u |
+| MODERATE | brace-expansion 5.0.9 | npm | GHSA-q2hr-2g5m-vwhr CVE-2026-102277 | brace-expansion: Quadratic-time expansion of the `{a},b}` rewrite causes CPU denial of ser |
+| MODERATE | css-what 8.0.0 | npm | GHSA-2xp8-p559-r942 CVE-2026-141400 | css-what: Deeply nested selectors overflow the parser call stack |
+| MODERATE | css-what 8.0.0 | npm | GHSA-4x64-245j-54h4 CVE-2026-141401 | css-what accepts and re-emits raw CSS structural delimiters in selectors (scope-escape / C |
+| MODERATE | css-what 8.0.0 | npm | GHSA-9j36-46c5-8qff CVE-2026-141399 | css-what: Serializing deeply nested selector ASTs exhausts the call stack |
+| MODERATE | domutils 4.0.2 | npm | GHSA-5pwf-qwq7-cwxj CVE-2026-145166 | domutils: Deeply nested documents overflow the call stack in findOne(), existsOne() and ge |
+| MODERATE | domutils 4.0.2 | npm | GHSA-f3vc-4w2g-4762 CVE-2026-145167 | domutils: Deeply nested documents overflow the call stack during text extraction |
+| MODERATE | domutils 4.0.2 | npm | GHSA-pvqx-4ghw-x6gp CVE-2026-145158 | domutils: Comparing the positions of deeply nested nodes takes quadratic time |
+| MODERATE | domutils 4.0.2 | npm | GHSA-qx47-vpjg-465w CVE-2026-145168 | domutils: Deeply nested documents make find() and findAll() take quadratic time |
+| MODERATE | fast-uri 3.1.6 | npm | GHSA-hrr3-gc8f-f4qj CVE-2026-86472 | fast-uri vulnerable to inconsistent host case normalization via percent-encoded octets |
+| MODERATE | fast-uri 3.1.6 | npm | GHSA-w74x-v6f9-j3xg CVE-2026-110306 | fast-uri vulnerable to URI scheme spoofing via percent-encoded scheme decoding |
+| MODERATE | fast-uri 3.1.6 | npm | GHSA-wjr9-j795-jxcr CVE-2026-110180 | fast-uri vulnerable to host confusion via unchecked WHATWG host canonicalization |
+| MODERATE | handlebars 4.7.9 | npm | GHSA-xw65-4hp5-5hc7 CVE-2026-106444 | Handlebars: JavaScript Injection via Unsafe Inline Embedding of Precompiled Templates |
+| MODERATE | hono 4.13.14 | npm | GHSA-46wx-v44x-9hh2 CVE-2026-126355 | Hono: `csrf()` does not check requests sent by hyperlink auditing (`text/ping`) |
+| MODERATE | hono 4.13.14 | npm | GHSA-4h7h-rv7c-7m2v CVE-2026-126356 | Hono: `validator('form')` skips validation for `multipart/form-data` requests with extra p |
+| MODERATE | hono 4.13.14 | npm | GHSA-4m76-xfj5-7975 CVE-2026-126357 | Hono: `mount()` and `app.mount()` can forward a path that bypasses middleware scoped insid |
+| MODERATE | hono 4.13.14 | npm | GHSA-h7mg-cq63-vhpq CVE-2026-126358 | Hono: RegExpRouter skips wildcard middleware for some route sets and for paths with an enc |
+| MODERATE | minimatch 10.2.6 | npm | GHSA-c859-jr93-m5j4 CVE-2026-140006 | minimatch: minimatch.escape() output matches more or less than the literal input |
+| MODERATE | minimatch 10.2.6 | npm | GHSA-g3hv-75wg-m249 CVE-2026-118764 | minimatch has potential denial of service via globparts amplification |
+| MODERATE | qs 6.16.0 | npm | GHSA-6pq8-jhm2-2vcw CVE-2026-110816 | qs : qs.stringify with arrayFormat 'comma' throws an uncaught TypeError on array elements  |
+| MODERATE | semver 7.8.5 | npm | GHSA-rfgr-cjwv-66j6 CVE-2026-137201 | node-semver has Regular Expression Denial of Service (ReDoS) in range parsing |
+| MODERATE | tar 7.5.22 | npm | GHSA-p96f-8xj2-g85p CVE-2026-140237 | node-tar: ReadEntry pending PAX size reapplication permits metadata-body file smuggling  |
+| MODERATE | undici 8.10.0 | npm | GHSA-2jfj-6hjv-fm6j CVE-2026-84933 | undici vulnerable to cross-user cookie disclosure via Set-Cookie caching in shared caches |
+| MODERATE | undici 8.10.0 | npm | GHSA-3wwx-pv8p-q78v CVE-2026-85024 | undici vulnerable to Denial of Service via unhandled error in WebSocket permessage-deflate |
+| MODERATE | undici 8.10.0 | npm | GHSA-3xpg-4rpp-hhhm CVE-2026-84890 | undici vulnerable to Denial of Service via unbounded decompression of compressed responses |
+| MODERATE | undici 8.10.0 | npm | GHSA-4qv8-2p9j-2685 CVE-2026-109924 | undici vulnerable to Denial of Service via unbounded memory in the EventSource parser |
+| MODERATE | undici 8.10.0 | npm | GHSA-55wc-3pg8-jfw6 CVE-2026-87029 | undici vulnerable to Denial of Service via unhandled exception in the decompress intercept |
+| MODERATE | undici 8.10.0 | npm | GHSA-9fm3-97px-rjf6 CVE-2026-109932 | undici WebSocket client vulnerable to Denial of Service via unbounded automatic PONG buffe |
+| MODERATE | undici 8.10.0 | npm | GHSA-f72v-6w45-q472 CVE-2026-109841 | undici vulnerable to Subresource Integrity bypass via non-lowercase algorithm tokens |
+| MODERATE | undici 8.10.0 | npm | GHSA-pmjh-fq2x-6v4x CVE-2026-18149 | undici vulnerable to Denial of Service via orphaned RetryHandler response body |
+| MODERATE | undici 8.10.0 | npm | GHSA-rx4f-c7p8-82vq CVE-2026-85014 | undici vulnerable to Denial of Service via WebSocketStream unclean close |
+| LOW | at.yawk.lz4:lz4-java 1.11.1 | prod | GHSA-343h-94h5-c4wr CVE-2026-106449 | yawkat LZ4 Java: LZ4BlockInputStream with stopOnEmptyBlock=false recurses once per empty b |
+| LOW | fast-uri 3.1.6 | npm | GHSA-333x-w4r6-6crp CVE-2026-110725 | fast-uri vulnerable to scheme injection via an unescaped first-segment colon in suffix ref |
+| LOW | fast-uri 3.1.6 | npm | GHSA-xhq7-xmqj-769h CVE-2026-110095 | fast-uri vulnerable to improper path equivalence in relative reference normalization |
+| LOW | hono 4.13.14 | npm | GHSA-3gg2-335m-rxc6 CVE-2026-126359 | Hono: `css` helper does not escape a closing tag split between the template and an interpo |
+| LOW | hono 4.13.14 | npm | GHSA-fchq-xxfc-3c5m CVE-2026-154431 | Hono: AWS Lambda adapters put the `Host` header into the request URL without a check, lead |
+| LOW | probe-image-size 7.4.0 | npm | GHSA-5v8x-rm7w-m4c7 CVE-2026-134166 | probe-image-size WebP stream parser buffers an attacker-declared EXIF chunk without limit |
+| LOW | probe-image-size 7.4.0 | npm | GHSA-7pqp-3q23-mwr8 CVE-2026-134165 | probe-image-size AVIF stream parser buffers an attacker-declared ftyp box without limit |
+| LOW | undici 8.10.0 | npm | GHSA-2gqq-gqf2-x968 CVE-2026-84947 | undici vulnerable to response truncation via oversized chunked responses in the dump inter |
+| LOW | undici 8.10.0 | npm | GHSA-8436-99hf-9mmv CVE-2026-85008 | undici vulnerable to caching and replay of unsafe HTTP method responses |
+| LOW | undici 8.10.0 | npm | GHSA-r53p-7pc4-xj5r CVE-2026-18540 | undici vulnerable to downstream response splitting via retry interceptor |
+
+## En las dos (13)
+| CRITICAL | org.apache.kafka:kafka-clients 3.9.2 | prod | GHSA-7xcv-9qfj-9q57 CVE-2026-111115 | Apache Kafka: Broker OutOfMemoryError via tagged-field allocation amplification in flexibl |
+| CRITICAL | org.apache.kafka:kafka-clients 3.9.2 | prod | GHSA-ppj6-m59w-vr92 CVE-2026-111108 | Apache Kafka generated protocol readers allow excessive array preallocation |
+| CRITICAL | org.springframework.boot:spring-boot-actuator-autoconfigure 3.5.16 | prod | GHSA-qrf8-rpgm-gx6r CVE-2026-59414 | Spring Boot request matchers may allow authorization bypass through trailing-slash path no |
+| CRITICAL | org.springframework.boot:spring-boot-autoconfigure 3.5.16 | prod | GHSA-qrf8-rpgm-gx6r CVE-2026-59414 | Spring Boot request matchers may allow authorization bypass through trailing-slash path no |
+| CRITICAL | org.springframework:spring-webmvc 6.2.19 | prod | GHSA-cqhh-73qg-8434 CVE-2026-59313 | Spring MVC functional Server-Sent Events stream corruption |
+| CRITICAL | org.springframework:spring-webmvc 6.2.19 | prod | GHSA-j9f9-w8pj-32f8 CVE-2026-47890 | Spring Framework Server Sent Event stream corruption while rendering fragments |
+| CRITICAL | org.springframework:spring-webmvc 6.2.19 | prod | GHSA-pc63-qcmh-9cmg CVE-2026-47884 | Spring Framework Improper Path Limitation in XsltView |
+| HIGH | org.springframework:spring-beans 6.2.19 | prod | GHSA-96vf-qc2m-7q49 CVE-2026-59282 | Spring Framework denial of service via unbounded list growth in data binding |
+| HIGH | org.springframework:spring-web 6.2.19 | prod | GHSA-53cv-4frm-9p27 CVE-2026-47889 | Spring Framework Jetty reactive adapter drops the SameSite response-cookie attribute |
+| MODERATE | org.springframework.security:spring-security-core 6.5.11 | prod | GHSA-vj7f-9q44-g5xv CVE-2026-59276 | Spring Security uses non-constant-time comparisons for security-sensitive values |
+| MODERATE | org.springframework.security:spring-security-web 6.5.11 | prod | GHSA-jvvm-h938-83p5 CVE-2026-59273 | Spring Security ELRequestMatcher permits code execution through unrestricted SpEL evaluati |
+| MODERATE | org.springframework.security:spring-security-web 6.5.11 | prod | GHSA-vj7f-9q44-g5xv CVE-2026-59276 | Spring Security uses non-constant-time comparisons for security-sensitive values |
+| MODERATE | org.springframework:spring-web 6.2.19 | prod | GHSA-549f-4rpc-3rw9 CVE-2026-59281 | Spring Framework Cross-site Scripting via EscapedErrors |

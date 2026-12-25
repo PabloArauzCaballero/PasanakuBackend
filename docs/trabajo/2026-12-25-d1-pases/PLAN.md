@@ -17,9 +17,9 @@
 ### H1.S1 — Matriz y riesgos
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Matriz de las 21 condiciones | 21 filas, cada una con evidencia propia | `grep -cE '^\| [0-9]+ \|' MATRIZ-CONDICIONES.md` → 21 | TODO |
-| H1.S1.M2 | Riesgos de `main`: landing | dice qué se publicaría y cómo evitarlo | `git diff origin/main origin/dev -- landing` citado en RIESGOS-MAIN.md | TODO |
-| H1.S1.M3 | Riesgos de `main`: 40 commits de dependencias | dice qué retrocede y qué avisos de seguridad cambia | comparación de versiones en `evidencia/` | TODO |
+| H1.S1.M1 | Matriz de las 21 condiciones | 21 filas, cada una con evidencia propia | `grep -cE '^\| [0-9]+ \|' MATRIZ-CONDICIONES.md` → 21 | HECHO |
+| H1.S1.M2 | Riesgos de `main`: landing | dice qué se publicaría y cómo evitarlo | `git diff origin/main origin/dev -- landing` citado en RIESGOS-MAIN.md | HECHO |
+| H1.S1.M3 | Riesgos de `main`: 40 commits de dependencias | dice qué retrocede y qué avisos de seguridad cambia | comparación de versiones en `evidencia/` | HECHO |
 | H1.S1.M4 | Primer informe a la orquestadora | mensaje entregado | respuesta de `send_message` | TODO |
 
 ## H2 — Pase ensayado de verdad
