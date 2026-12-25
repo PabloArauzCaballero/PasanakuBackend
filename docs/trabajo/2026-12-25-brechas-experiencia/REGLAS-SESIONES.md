@@ -390,6 +390,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 242 | PRODUCCIÓN | El mismo largo mínimo de contraseña al abrir la cuenta, recuperarla y cambiarla, sin obligar a quien ya tiene una | E12, E4, R6 |
 | 243 | TEST | La declaración de cargo público se envía y la pantalla dice cómo quedó | E4, R2, R4 |
 | 244 | TEST | «Tus dispositivos» no ofrece lo que no hace y lleva a cambiar la contraseña | E4, R2 |
+| 245 | TEST | La pantalla de una recarga sin QR muestra cómo terminó | E2, R1 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
