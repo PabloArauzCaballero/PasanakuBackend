@@ -31,7 +31,7 @@ ninguna
 
 ## Riesgos residuales
 - Un grupo en dólares no tiene recargo por mora hasta que exista una política en dólares. Se registra en el log.
-- Si alguien cambió a mano el valor o el tope de la política global, no se completa sola: queda sin moneda y sin recargos hasta cargarla.
+- Si alguien cambió a mano el valor o el tope de la política global, no se completa sola: queda sin moneda y sin recargos hasta cargarla. Antes de desplegar en cada ambiente hay que correr `despliegue/diagnosticos/politicas_de_mora_sin_moneda.sql`: dice SEGUIR o PARAR (P2 de R5). En TEST y producción **no se corrió**.
 
 ## Decisiones y ambigüedades
 - El tope sembrado de 100 se toma como bolivianos. A confirmar con Pablo.

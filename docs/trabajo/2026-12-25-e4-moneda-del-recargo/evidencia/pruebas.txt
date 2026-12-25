@@ -5,3 +5,12 @@ Esquema, dos veces cada una:
    base de dev (1129bedfa) ya sembrada, con su politica sin la columna -> PORCENTUAL 2.00 tope 100.00 BOB
    base nueva                                                          -> PORCENTUAL 2.00 tope 100.00 BOB
    diferencias de esquema entre las dos: 0 · humo en la nueva: 159 OK, 0 FALLA
+
+Consulta previa politicas_de_mora_sin_moneda.sql:
+-- con una politica global distinta de la sembrada
+3d9f5476-1a19-4935-b3bd-dd6835a9ab38|GLOBAL||PORCENTUAL|1.50|80.00|2026-12-25 12:11:02.42818-04
+PARAR
+-- base nueva
+psql: error: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed: FATAL:  database "limpia_" does not exist
+-- con el rol de un servicio (no ve todo)
+psql:<stdin>:19: ERROR:  permission denied for schema grupos
