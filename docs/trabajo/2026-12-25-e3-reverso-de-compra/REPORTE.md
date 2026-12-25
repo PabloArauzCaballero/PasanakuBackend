@@ -38,7 +38,8 @@ ninguna dentro de este plan
 
 ## Evidencia
 ```text
-publicidad: integrationTest 372 · webTest 180 · test 128 · contractTest 17 · testBarrido 2, fallos 0
+publicidad: integrationTest 372 · webTest 203 · test 128 · contractTest 17 · testBarrido 2, fallos 0
+tarifas: integrationTest 227 · webTest 114 · test 83 · testBarrido 2, fallos 0
 portal: 157 passed (Vitest) · 61 passed (Playwright)
 aplicar.sql dos veces: salida 0 y 0 · verificar_boveda, criterios, seguridad, matriz_negativa, narrativas: salida 0
 ```
