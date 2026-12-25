@@ -143,7 +143,7 @@ public class BitacoraRepositorio {
                  WHERE (?::varchar IS NULL OR entidad = ?::varchar)
                    AND (?::varchar IS NULL OR accion = ?::varchar)
                    AND (?::uuid IS NULL
-                        OR (actor_usuario_id = ?::uuid AND entidad NOT IN ('cribado_contraparte', 'freno_de_salidas')))
+                        OR (actor_usuario_id = ?::uuid AND entidad NOT IN ('cribado_contraparte', 'freno_de_salidas', 'control_de_personas')))
                    AND (?::timestamptz IS NULL OR fecha_hora >= ?::timestamptz)
                    AND (?::timestamptz IS NULL OR fecha_hora <= ?::timestamptz)
                    AND (?::timestamptz IS NULL OR (fecha_hora, id) < (?::timestamptz, ?::uuid))
@@ -187,7 +187,8 @@ public class BitacoraRepositorio {
      * solo en cumplimiento, que sabe a quien no mostrarselo. Queda la fila, para que la cadena se vea entera. Tampoco se
      * encuentran filtrando por actor: seria decirlo.
      */
-    private static final Set<String> RESERVADAS = Set.of("cribado_contraparte", "freno_de_salidas");
+    private static final Set<String> RESERVADAS =
+            Set.of("cribado_contraparte", "freno_de_salidas", "control_de_personas");
 
     private static final UUID SIN_DETALLE = new UUID(0, 0);
 

@@ -8,7 +8,9 @@ import bo.aportaya.cumplimiento.cribados.dominio.HuellaDeCoincidencias;
 import bo.aportaya.cumplimiento.cribados.dominio.NombreNormalizado;
 import bo.aportaya.cumplimiento.cribados.dominio.PersonasDeIdentidad;
 import bo.aportaya.cumplimiento.cribados.dominio.PersonasDeIdentidad.Persona;
+import bo.aportaya.cumplimiento.cribados.dominio.SituacionDelControl;
 import bo.aportaya.cumplimiento.cribados.infraestructura.BitacoraDeCribados;
+import bo.aportaya.cumplimiento.cribados.infraestructura.ControlDePersonasRepositorio;
 import bo.aportaya.cumplimiento.cribados.infraestructura.CribadosRepositorio;
 import bo.aportaya.cumplimiento.cribados.infraestructura.FrenosRepositorio;
 import bo.aportaya.cumplimiento.cribados.infraestructura.FrenosRepositorio.Causa;
@@ -22,6 +24,7 @@ import bo.aportaya.plataforma.dominio.Traza;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,6 +57,7 @@ public class CribarPersonas {
     private final FrenoDeSalidas freno;
     private final FrenosRepositorio frenos;
     private final BitacoraDeCribados bitacora;
+    private final ControlDePersonasRepositorio control;
     private final FuenteDeListas listas;
     private final PersonasDeIdentidad identidad;
     private final DocumentosEnKyc kyc;
@@ -72,6 +76,7 @@ public class CribarPersonas {
             FrenoDeSalidas freno,
             FrenosRepositorio frenos,
             BitacoraDeCribados bitacora,
+            ControlDePersonasRepositorio control,
             FuenteDeListas listas,
             PersonasDeIdentidad identidad,
             DocumentosEnKyc kyc,
@@ -87,6 +92,7 @@ public class CribarPersonas {
         this.freno = freno;
         this.frenos = frenos;
         this.bitacora = bitacora;
+        this.control = control;
         this.listas = listas;
         this.identidad = identidad;
         this.kyc = kyc;
@@ -116,7 +122,10 @@ public class CribarPersonas {
             Set<UUID> sinComparar = kyc.sinComparar(personas.keySet());
             hechas += enBase(dsl -> {
                 int n = 0;
-                for (Pedida p : pendientes) {
+                // De a una persona y siempre en el mismo orden que el recorrido: dos corridas a la vez no se traban.
+                for (Pedida p : pendientes.stream()
+                        .sorted(Comparator.comparing(x -> x.usuarioId().toString()))
+                        .toList()) {
                     Persona persona = personas.get(p.usuarioId());
                     if (persona != null) {
                         var cribado = c.cribado(persona, p.verificacionId().toString(), sinComparar);
@@ -177,13 +186,38 @@ public class CribarPersonas {
         return miradas;
     }
 
-    /** En el alta frena cualquier coincidencia; con la cuenta ya abierta, solo una fuerte. */
+    /** Con el visto de dos personas: frena, de a tandas, a quien el recorrido habia contado. @return a cuantas */
+    public int aplicar() {
+        int frenadas = 0;
+        for (int tanda = 0; tanda < tandasPorCorrida; tanda++) {
+            int n = enBase(dsl -> {
+                if (!aplica(dsl)) {
+                    return 0;
+                }
+                var estas = control.sinFrenar(dsl, porTanda);
+                estas.forEach(
+                        x -> freno.poner(dsl, x.usuarioId(), Causa.COINCIDENCIA, x.cribadoId(), UUID.randomUUID()));
+                return estas.size();
+            });
+            frenadas += n;
+            if (n < porTanda) {
+                break;
+            }
+        }
+        return frenadas;
+    }
+
+    private boolean aplica(DSLContext dsl) {
+        return control.estado(dsl).filter(SituacionDelControl.Estado::aplica).isPresent();
+    }
+
+    /** En el alta frena cualquier coincidencia; con la cuenta ya abierta, solo una fuerte, y si el control ya se aplica (R-UIF-25). */
     private void guardar(DSLContext dsl, CribadosRepositorio.Nuevo cribado, boolean esAlta) {
         cribados.insertar(dsl, cribado).ifPresent(id -> {
             if (cribado.decisionPrevia().isPresent()) {
                 bitacora.descarteAplicado(dsl, id, cribado.decisionPrevia().get(), ahora());
             } else if (cribado.coincidencias() > 0
-                    && (esAlta || Cotejo.Fuerza.FUERTE.name().equals(cribado.fuerza()))) {
+                    && (esAlta || Cotejo.Fuerza.FUERTE.name().equals(cribado.fuerza()) && aplica(dsl))) {
                 freno.poner(dsl, cribado.usuarioId(), Causa.COINCIDENCIA, id, UUID.randomUUID());
             }
         });

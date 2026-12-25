@@ -48,6 +48,9 @@ class AutorizacionNegativaWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.cumplimiento.cribados.aplicacion.ControlDePersonas controlDePersonas;
+
+    @MockitoBean
     private OperacionesUifWeb operacionesUif;
 
     @MockitoBean

@@ -575,6 +575,25 @@ levantarlo pida dos personas.
 
 ---
 
+### `ControlDePersonas` / `control_de_personas`
+
+**Qué es.** Si el cribado de personas está encendido y qué efecto tiene. Es una sola fila.
+
+**Para qué sirve (negocio).** Que Cumplimiento vea cuántas personas que ya operaban coinciden antes de que el control las
+alcance, y que esa decisión la tomen dos personas.
+
+**Por qué debe existir.** El interruptor vive en la configuración del servicio; quién decidió aplicarlo y cuándo, no: eso se
+guarda y no se deshace.
+
+**A nivel de sistema.**
+
+- `encendido`, `exigido` y `encendido_desde`: los anota el servicio al arrancar. Apagado donde es exigido, suena `ALR-42`.
+- `modo`: `SOLO_CUENTA` o `APLICA`. A quien se da de alta con el control encendido se lo controla en los dos.
+- `propuesto_por`, `propuesto_en`, `aprobado_por` y `aprobado_en`: las dos personas de la decisión (`R-UIF-25`).
+- `actualizado_en`: el último arranque.
+
+---
+
 ### `RecorridoDeLista` / `recorrido_de_lista`
 
 **Qué es.** El avance de volver a cribar a todas las personas cuando cambia una versión de las listas.

@@ -55,6 +55,9 @@ class CribadosRepresentanteWebTest {
     private CU143ResolverCribado resolver;
 
     @MockitoBean
+    private bo.aportaya.cumplimiento.cribados.aplicacion.ControlDePersonas control;
+
+    @MockitoBean
     private LiberarSalidas liberar;
 
     private static MockHttpServletRequestBuilder cribarCon(String cuerpo) {

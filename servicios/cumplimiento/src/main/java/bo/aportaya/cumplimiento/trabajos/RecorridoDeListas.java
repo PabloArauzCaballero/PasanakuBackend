@@ -46,6 +46,7 @@ public class RecorridoDeListas {
         intentar("beneficiarios finales", pendientes::beneficiarios);
         if (conPersonas) {
             intentar("todas las personas", personas::todas);
+            intentar("coincidencias por aplicar", personas::aplicar);
         }
     }
 

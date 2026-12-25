@@ -1,4 +1,4 @@
-> **AVANCE: 18 / 33 — 54,5 %.**
+> **AVANCE: 21 / 33 — 63,6 %.**
 
 # Reporte — Cribado de personas contra listas (condición 125, E18)
 
@@ -27,22 +27,21 @@
 | H3.S2.M1 | Otras áreas no pueden leer la causa: motivo único, bitácora sin detalle y tablas solo del sistema | `:servicios:auditoria:integrationTest`, `*SalidasFrenadas*`, `*TurnoRetenido*` | PASS, `evidencia/H4.S1.M2.txt` |
 | H3.S2.M2 | Nadie ve, resuelve ni libera lo suyo, y se le contesta que no existe | `*FrenoDeSalidas*`, `*CU06FrenoRechazos*` | PASS, el mismo |
 | H4.S1.M2 | Lo que nace después del reporte de su mes se cuenta, se lista y hace sonar `ALR-40`; el reporte no cambia (R-UIF-24) | `*FueraDeReporte*`, `ensayo_alarmas.sh`, visual | PASS, el mismo |
+| H3.S2.M4 | Nace apagado; encendido sin listas, identidad o kyc el servicio no arranca y dice cuál falta; apagado donde es exigido suena `ALR-42` | `*GuardiaDelControlDePersonas*`, `ensayo_alarmas.sh` | PASS, `evidencia/H3.S2.M4-M5-M9.txt` |
+| H3.S2.M5 | A quien ya operaba solo se lo cuenta; dos personas deciden aplicarlo y frena de a tandas; una aprobación anterior no frena (R-UIF-25) | `*PrimerRecorrido*`, `*ControlDePersonasWeb*` | PASS, el mismo |
+| H3.S2.M9 | Las altas y el recorrido de la lista, a la vez y sobre las mismas personas, no se traban | `*PrimerRecorrido*` (concurrencia) | PASS, el mismo |
 
 Además, sobre el trabajo anterior: una prueba de que una operación confirmada tarde hace registrar la posterior ya medida.
 
 ## A medias
-### H3.S2.M4 — Interruptor
-- Qué anda: el cribado de personas nace apagado; el oyente y el recorrido dependen de la misma variable y lo dicen al arrancar.
-- Qué no anda: se puede encender aunque falten las listas, identidad o kyc, y apagado en producción no suena ninguna alarma.
-- Qué falta exactamente: la comprobación al encender, que diga cuál falta; la alarma; la prueba de la posición apagada.
-- Dónde quedó: `ConsumidorDeVerificacionesKafka`, `RecorridoDeListas` y `application.yml` de cumplimiento; compila y pasa su suite.
+ninguna
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H2.S1.M1, M5, M6 | TODO | La base que dé F1 después de #1080 y #1097 |
 | H3.S1.M5 | TODO | Nada: es lo siguiente |
-| H3.S2.M3, M5 a M9, M11 | TODO | Nada: es lo siguiente |
+| H3.S2.M3, M6 a M8, M11 | TODO | Nada: es lo siguiente |
 | H3.S2.M10 | TODO | Acordar con E17 la 107 y la medida de CU-134 |
 | H4 | TODO | Nada: va después de H3 |
 | Fuente de las listas | DECISION_REQUIRED | Cumplimiento, por la orquestadora |
@@ -55,6 +54,7 @@ Además, sobre el trabajo anterior: una prueba de que una operación confirmada 
 - `evidencia/H3.S1.M6.txt`
 - `evidencia/H3.S1.M7.txt`
 - `evidencia/H4.S1.M2.txt`
+- `evidencia/H3.S2.M4-M5-M9.txt`
 - Artifact de capturas: pendiente de publicar con el PR (30 capturas del control de operaciones, miradas por muestra).
 
 ## No cubierto
@@ -91,6 +91,11 @@ Además, sobre el trabajo anterior: una prueba de que una operación confirmada 
   `outbox` detenido, y si no se puede aplicar queda en la cola de fallos.
 - El umbral de parecido de nombres (0,9) es una propuesta: lo fija Cumplimiento.
 
+- La unión con `dev` (#1052) tiene que conservar la marca del rechazo definitivo de una cuota también para este freno: rechazada,
+  compensada, freno levantado y evento repetido no puede debitar. Va con su prueba el día de la unión.
+
 ## Decisiones y ambigüedades
+- Reportes generados antes del control de registros fuera de reporte: decide la fecha. Antes de activarlo hay que contar cuántos hay.
+- A Cumplimiento: si un reporte rechazado u observado sigue contando sus registros como informados.
 - Si falta la extensión de un lado, la coincidencia queda a revisar. A confirmar con Cumplimiento.
 - Las decisiones provisorias D1 a D3 las lleva la orquestadora a Cumplimiento.

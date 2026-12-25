@@ -1,0 +1,31 @@
+cumplimiento test: 77 pruebas, 0 fallas
+cumplimiento webTest: 152 pruebas, 0 fallas
+cumplimiento integrationTest: 520 pruebas, 0 fallas
+cumplimiento contractTest: 6 pruebas, 0 fallas
+  PASS concurrencia: las altas y el recorrido de la lista sobre las mismas personas, a la vez, no se traban
+  PASS a quien se da de alta con el control encendido se lo controla siempre; una aprobacion anterior no frena
+  PASS solo cuenta; lo proponen y aprueban dos personas; entonces frena a las fuertes, de a tandas y una vez
+  PASS apagado no propone, y al volver a encenderlo el corte es nuevo; ya aplicado, la base no deja volver atras
+  PASS encendido sin fuentes no arranca y dice cuales faltan
+  PASS encendido con las tres, arranca; apagado arranca sin ninguna, y es exigido salvo en local, pruebas o TEST
+  PASS proponer y aprobar: 204; la misma persona en las dos: 409 AP-CU143-14
+  PASS PARTICIPANTE
+  PASS SERVICIO_PUBLICIDAD
+  PASS SOPORTE
+  PASS TESORERIA
+  PASS ADMIN_PLATAFORMA
+  PASS sin haber arrancado nunca encendido se ve APAGADO
+  PASS el oficial ve el estado y las cantidades; quien lo propuso no se dice
+  PASS sin token 401; fundamento corto 400
+  PASS BFLA: SERVICIO_PUBLICIDAD no resuelve (no puede declararse limpio): 403
+
+$ bash despliegue/ensayos/alarmas/ensayo_alarmas.sh
+   [ALR-42] control_de_personas_apagado: DISPARADA (1) -> responsable (1 destinatario/s) · procedimiento docs/operacion/alarmas/ALR-42-control-de-personas-apagado.md
+   [ALR-42] control_de_personas_apagado: RESUELTA tras 3.3 s
+   15:44:41 DISPARADA ALR-42 CRITICA  conteo=1 avisado_a=OFICIAL_CUMPLIMIENTO procedimiento=docs/operacion/alarmas/ALR-42-control-de-personas-apagado.md
+   15:44:45 RESUELTA  ALR-42 duracion=3.3 s
+fallas: 0
+ENSAYO DE ALARMAS: PASS
+
+comun-pruebas:contractTest y testBarrido de cumplimiento y auditoria: BUILD SUCCESSFUL
+9 verificadores: 0 · humo de la base: 0 FALLA · auditoria: 4 suites sin fallas

@@ -45,7 +45,8 @@ class AlarmasContratoTest {
             "conciliacion_vencida",
             "control_de_operaciones",
             "recorrido_a_medias",
-            "registros_fuera_de_reporte");
+            "registros_fuera_de_reporte",
+            "control_de_personas_apagado");
     private static final Pattern ESCRITURA =
             Pattern.compile("(?i)\\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|copy)\\b");
     private static final Pattern PARAMETRO = Pattern.compile("(?<![:\\w]):([a-z_]+)\\b");
@@ -176,7 +177,7 @@ class AlarmasContratoTest {
     @Test
     @DisplayName("reserva: las alarmas de cumplimiento solo cuentan; no nombran personas, operaciones ni importes")
     void lasDeCumplimientoNoIdentifican() {
-        for (String id : List.of("ALR-07", "ALR-08", "ALR-40")) {
+        for (String id : List.of("ALR-07", "ALR-08", "ALR-40", "ALR-42")) {
             soloCuenta(reglas().stream()
                     .filter(r -> id.equals(r.get("id")))
                     .findFirst()

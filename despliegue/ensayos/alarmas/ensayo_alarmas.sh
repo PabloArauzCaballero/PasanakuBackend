@@ -4,10 +4,10 @@
 #   bash C:/Users/Usuario/.claude/ram-guard/heavy.sh bash despliegue/ensayos/alarmas/ensayo_alarmas.sh
 #
 # PostgreSQL desechable en Docker (127.0.0.1:${PUERTO}, 5439 por omision), con el esquema real.
-# Fases: (0) en orden no suena nada; (1) se inyectan los siete incidentes y suenan las siete,
+# Fases: (0) en orden no suena nada; (1) se inyectan los ocho incidentes y suenan las ocho,
 # cada una con su responsable por rol y el cuerpo de notificacion que `notificaciones` espera;
 # (2) una alarma abierta no se repite en el registro; (3) se responde segun el procedimiento y las
-# siete se resuelven, con su duracion; (4) sin nadie a quien avisar la alarma falla en voz alta.
+# ocho se resuelven, con su duracion; (4) sin nadie a quien avisar la alarma falla en voz alta.
 # Todo dato es sintetico. Sale con 0 solo si las seis fases se cumplen.
 set -u
 
@@ -92,7 +92,7 @@ SQL
 alarmas; RC=$?
 [ "$RC" = 0 ] && echo "   OK rc=0" || falla "F1: con todo en orden la salida debia ser 0 y fue $RC"
 
-paso "F2 INYECCION de los siete incidentes"
+paso "F2 INYECCION de los ocho incidentes"
 T_INYECCION=$(ms)
 sql <<'SQL'
 -- Dos cuentas de custodia activas (datos sinteticos; numero cifrado = relleno, no una cuenta real).
@@ -134,6 +134,8 @@ INSERT INTO cumplimiento.registro_operacion_relevante (usuario_id, transaccion_i
 VALUES (uuid_in(md5('s2:persona')::cstring), uuid_in(md5('s2:tx40')::cstring), uuid_in(md5('s2:umbral')::cstring), 'PCC-01', 'CARGA_BILLETERA', false, 1, 'USD',
         1, 1, 1, 1, true, 'sintetico', '2001-01', timestamptz '2001-01-10', now());
 COMMIT;
+-- ALR-42 control de personas apagado en un ambiente donde es exigido.
+INSERT INTO cumplimiento.control_de_personas (encendido, exigido, modo, actualizado_en) VALUES (false, true, 'SOLO_CUENTA', now());
 -- ALR-03 cola detenida: un evento pendiente hace una hora y otro TOMADO por un relevo que murio.
 INSERT INTO nucleo_financiero.evento_dominio (tipo, agregado, agregado_id, payload, correlation_id, ocurrido_en, estado)
 VALUES ('s2.inyectado', 'asiento', uuid_in(md5('s2:ev1')::cstring), '{}', uuid_in(md5('s2:c1')::cstring), now() - interval '1 hour', 'PENDIENTE');
@@ -145,7 +147,7 @@ alarmas --json > "$TMP/f2.txt" 2>&1; RC=$?
 T_DETECTA1=$(ms)
 grep '^\[ALR\|^AVISO' "$TMP/f2.txt" | sed 's/^/   /'
 [ "$RC" = 3 ] || falla "F2: debian sonar alarmas (rc=3) y la salida fue $RC"
-for r in ALR-01 ALR-02 ALR-03 ALR-04 ALR-07 ALR-08 ALR-40; do
+for r in ALR-01 ALR-02 ALR-03 ALR-04 ALR-07 ALR-08 ALR-40 ALR-42; do
   grep -q "\[$r\].*DISPARADA" "$TMP/f2.txt" || falla "F2: la regla $r NO sono"
 done
 echo "   deteccion (inyeccion -> alarma): $(( T_DETECTA1 - T_INYECCION )) ms"
@@ -161,7 +163,8 @@ roles = {"ALR-01": ("responsable", "TESORERIA"), "ALR-02": ("responsable", "SOPO
          "ALR-03": ("escalamiento", "RESPONSABLE_SEGURIDAD"), "ALR-04": ("responsable", "TESORERIA"),
          "ALR-07": ("responsable", "OFICIAL_CUMPLIMIENTO"),
          "ALR-08": ("responsable", "OFICIAL_CUMPLIMIENTO"),
-         "ALR-40": ("responsable", "OFICIAL_CUMPLIMIENTO")}
+         "ALR-40": ("responsable", "OFICIAL_CUMPLIMIENTO"),
+         "ALR-42": ("responsable", "OFICIAL_CUMPLIMIENTO")}
 malo = 0
 for a in alarmas:
     nivel, rol = roles[a["regla"]]
@@ -173,15 +176,15 @@ for a in alarmas:
     print(f"   {a['regla']} {a['severidad']:8} nivel={a['nivel']:12} rol={a['avisado_a_rol']:22} runbook existe={(repo / a['runbook']).is_file()} cuerpo valido={ok}")
     malo += 0 if ok else 1
 print(f"   EntradaNotificacion exige {sorted(esperadas)}; alarmas registradas: {len(alarmas)}")
-sys.exit(1 if malo or len(alarmas) != 7 else 0)
+sys.exit(1 if malo or len(alarmas) != 8 else 0)
 PY
 
 paso "F4 una alarma abierta NO se repite en el registro (se informa como vigente)"
 alarmas > "$TMP/f4.txt" 2>&1; RC=$?
 grep '^\[ALR' "$TMP/f4.txt" | sed 's/^/   /'
 [ "$RC" = 3 ] || falla "F4: debian seguir sonando (rc=3), rc=$RC"
-[ "$(grep -c 'alarma_disparada' "$REGISTRO")" = 7 ] || falla "F4: el registro se duplico"
-[ "$(grep -c 'VIGENTE' "$TMP/f4.txt")" = 7 ] || falla "F4: las siete debian figurar como vigentes"
+[ "$(grep -c 'alarma_disparada' "$REGISTRO")" = 8 ] || falla "F4: el registro se duplico"
+[ "$(grep -c 'VIGENTE' "$TMP/f4.txt")" = 8 ] || falla "F4: las ocho debian figurar como vigentes"
 
 paso "F5 RESPUESTA segun los procedimientos (docs/operacion/alarmas/*) y resolucion"
 T_RESP0=$(ms)
@@ -204,6 +207,8 @@ UPDATE cumplimiento.persona_por_cribar SET cribada_en = now() WHERE verificacion
 INSERT INTO cumplimiento.registro_en_reporte (reporte_regulatorio_id, registro_operacion_id, incluido_en)
 SELECT p.id, r.id, now() FROM cumplimiento.reporte_regulatorio p, cumplimiento.registro_operacion_relevante r
  WHERE p.periodo = '2001-01' AND r.periodo_remision = '2001-01';
+-- ALR-42 (procedimiento: encenderlo y reiniciar el servicio).
+UPDATE cumplimiento.control_de_personas SET encendido = true, encendido_desde = now();
 -- ALR-03 (procedimiento: reiniciar el relevo; NUNCA marcar a mano): el relevo vuelve y publica lo pendiente.
 UPDATE nucleo_financiero.evento_dominio SET estado = 'PUBLICADO', publicado_en = now() WHERE tipo = 's2.inyectado';
 UPDATE aportes.evento_dominio SET estado = 'PUBLICADO', publicado_en = now(), tomado_en = NULL, tomado_por = NULL WHERE tipo = 's2.inyectado';
@@ -211,8 +216,8 @@ SQL
 alarmas > "$TMP/f5.txt" 2>&1; RC=$?
 T_RESP1=$(ms)
 grep '^\[ALR' "$TMP/f5.txt" | sed 's/^/   /'
-[ "$RC" = 0 ] || falla "F5: respondidas las siete la salida debia ser 0 y fue $RC"
-[ "$(grep -c 'alarma_resuelta' "$REGISTRO")" = 7 ] || falla "F5: faltan resoluciones en el registro"
+[ "$RC" = 0 ] || falla "F5: respondidas las ocho la salida debia ser 0 y fue $RC"
+[ "$(grep -c 'alarma_resuelta' "$REGISTRO")" = 8 ] || falla "F5: faltan resoluciones en el registro"
 echo "   respuesta + verificacion: $(( T_RESP1 - T_RESP0 )) ms"
 
 paso "F6 sin nadie a quien avisar la alarma FALLA en voz alta (rc=4), no calla"

@@ -1,0 +1,66 @@
+package bo.aportaya.cumplimiento.cribados;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
+import bo.aportaya.cumplimiento.cribados.aplicacion.ControlDePersonas;
+import bo.aportaya.cumplimiento.cribados.dominio.DocumentosEnKyc;
+import bo.aportaya.cumplimiento.cribados.dominio.FuenteDeListas;
+import bo.aportaya.cumplimiento.cribados.dominio.PersonasDeIdentidad;
+import bo.aportaya.cumplimiento.cribados.infraestructura.FuenteDeListasDoble;
+import bo.aportaya.cumplimiento.cribados.infraestructura.FuenteDeListasNoConfigurada;
+import bo.aportaya.cumplimiento.cribados.infraestructura.GuardiaDelControlDePersonas;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.mock.env.MockEnvironment;
+
+/** El interruptor: encendido exige las tres fuentes; apagado arranca, y donde es exigido queda dicho. */
+class GuardiaDelControlDePersonasTest {
+
+    private final ControlDePersonas control = mock(ControlDePersonas.class);
+    private final PersonasDeIdentidad sinIdentidad = mock(PersonasDeIdentidad.class);
+    private final DocumentosEnKyc sinKyc = mock(DocumentosEnKyc.class);
+    private final DoblesDelCribado fuentes = new DoblesDelCribado();
+
+    private void arrancar(
+            boolean encendido,
+            FuenteDeListas listas,
+            PersonasDeIdentidad identidad,
+            DocumentosEnKyc kyc,
+            String... perfiles) {
+        var entorno = new MockEnvironment();
+        entorno.setActiveProfiles(perfiles);
+        new GuardiaDelControlDePersonas(control, listas, identidad, kyc, entorno, encendido).run(null);
+    }
+
+    @Test
+    @DisplayName("encendido sin fuentes no arranca y dice cuales faltan")
+    void faltan() {
+        assertThatThrownBy(() -> arrancar(true, new FuenteDeListasNoConfigurada(), sinIdentidad, sinKyc, "production"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContainingAll("la fuente de listas", "identidad", "kyc");
+        assertThatThrownBy(() -> arrancar(true, new FuenteDeListasDoble(true, "V", ""), fuentes, sinKyc, "production"))
+                .hasMessageContaining("falta kyc.");
+        verify(control, never()).alArrancar(anyBoolean(), anyBoolean(), any());
+    }
+
+    @Test
+    @DisplayName(
+            "encendido con las tres, arranca; apagado arranca sin ninguna, y es exigido salvo en local, pruebas o TEST")
+    void arranca() {
+        arrancar(true, new FuenteDeListasDoble(true, "V", ""), fuentes, fuentes, "production");
+        verify(control).alArrancar(eq(true), eq(true), any());
+        arrancar(false, new FuenteDeListasNoConfigurada(), sinIdentidad, sinKyc, "otro-nombre");
+        verify(control).alArrancar(eq(false), eq(true), any());
+        arrancar(false, new FuenteDeListasNoConfigurada(), sinIdentidad, sinKyc, "staging");
+        verify(control).alArrancar(eq(false), eq(false), any());
+        assertThat(ControlDePersonas.loQueFalta(new FuenteDeListasDoble(true, "V", ""), fuentes, fuentes))
+                .isEmpty();
+    }
+}

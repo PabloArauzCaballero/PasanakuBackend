@@ -93,6 +93,22 @@ class CU06FrenoRechazosTest extends BaseDeCribados {
         assertThat(dslFixtura.execute(LIBERAR, null, espera)).isEqualTo(1);
     }
 
+    @Test
+    @DisplayName("rechaza que el control se aplique con una sola persona (R-UIF-25)")
+    void aplicarSola() {
+        controlEncendido(false);
+        UUID sola = usuario();
+        assertThatThrownBy(() -> dslFixtura.execute(
+                        """
+                        UPDATE cumplimiento.control_de_personas SET modo = 'APLICA', propuesto_por = ?, propuesto_en = now(),
+                               aprobado_por = ?, aprobado_en = now()
+                        """,
+                        sola,
+                        sola))
+                .hasMessageContaining("ck_control_de_personas_dos");
+        controlEncendido(true);
+    }
+
     private void descarteDe(String huella, String previa, String resultado, String despues) {
         assertThatThrownBy(() -> dslFixtura.execute(
                         """

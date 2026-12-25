@@ -1898,6 +1898,29 @@ CREATE TRIGGER tg_freno_de_salidas_liberar
   BEFORE UPDATE ON cumplimiento.freno_de_salidas
   FOR EACH ROW EXECUTE FUNCTION cumplimiento.fn_uif_liberar_freno();
 
+-- R-UIF-25 · con qué efecto se criba a las personas: una sola fila, y pasar de contar a aplicar exige dos personas.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_control_de_personas_unica ON cumplimiento.control_de_personas ((true));
+ALTER TABLE cumplimiento.control_de_personas DROP CONSTRAINT IF EXISTS ck_control_de_personas_dos;
+ALTER TABLE cumplimiento.control_de_personas DROP CONSTRAINT IF EXISTS ck_control_de_personas_dos;
+ALTER TABLE cumplimiento.control_de_personas
+  ADD CONSTRAINT ck_control_de_personas_dos CHECK (
+        modo = 'SOLO_CUENTA' AND aprobado_por IS NULL AND aprobado_en IS NULL
+     OR modo = 'APLICA' AND propuesto_por IS NOT NULL AND aprobado_por IS NOT NULL AND aprobado_en IS NOT NULL
+        AND propuesto_por <> aprobado_por);
+CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_modo_del_control() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' OR OLD.modo = 'APLICA' AND (NEW.modo, NEW.propuesto_por, NEW.aprobado_por)
+     IS DISTINCT FROM (OLD.modo, OLD.propuesto_por, OLD.aprobado_por) THEN
+    RAISE EXCEPTION 'R-UIF-25: el control de personas ya se aplica; no vuelve a solo contar';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_control_de_personas_modo ON cumplimiento.control_de_personas;
+CREATE TRIGGER tg_control_de_personas_modo
+  BEFORE UPDATE OR DELETE ON cumplimiento.control_de_personas
+  FOR EACH ROW EXECUTE FUNCTION cumplimiento.fn_uif_modo_del_control();
+
 -- R-UIF-24 · los registros que nacieron después de generarse el reporte de su mes y no están en ninguno. Un reporte de antes de
 -- este control no tiene anotado qué incluyó: ahí decide la fecha. Corre con los permisos de quien pregunta.
 CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_registros_fuera_de_reporte()

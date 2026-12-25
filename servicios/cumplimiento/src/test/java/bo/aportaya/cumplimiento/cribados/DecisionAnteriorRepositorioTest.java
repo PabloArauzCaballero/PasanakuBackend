@@ -48,6 +48,7 @@ class DecisionAnteriorRepositorioTest extends BaseDeCribados {
                         freno,
                         frenos,
                         bitacora,
+                        control,
                         new FuenteDeListasDoble(true, "D-" + UUID.randomUUID(), registros),
                         fuentes,
                         fuentes,

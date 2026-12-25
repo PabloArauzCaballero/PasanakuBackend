@@ -1264,6 +1264,7 @@ paths:
   #   AP-CU143-11  NADA_QUE_RESOLVER    · solo se resuelve una COINCIDENCIA_POTENCIAL
   #   AP-CU143-13  COINCIDENCIA_SIN_DESCARTAR · no se liberan salidas sin descartar antes (R-UIF-22)
   #   AP-CU143-14  MISMA_PERSONA · libera alguien distinto de quien descarto (R-UIF-22)
+  #   AP-CU143-15  NADA_QUE_DECIDIR · el control de personas no esta para proponer ni aprobar (R-UIF-25)
   #   AP-CU143-12  REPRESENTANTE_SIN_DATOS · con representante legal debe venir su nombre (422)
   # =====================================================================================================
 
@@ -1382,6 +1383,70 @@ paths:
         '404': { description: No existe o no puso ningun freno }
         '409':
           description: AP-CU143-13 COINCIDENCIA_SIN_DESCARTAR · AP-CU143-14 MISMA_PERSONA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403': { description: Sin permiso de oficial de cumplimiento }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /cribados/personas/control:
+    get:
+      operationId: consultarControlDePersonas     # CU-06
+      summary: Si se criba a las personas, con que efecto y cuantas coinciden
+      description: >-
+        Solo cantidades y fechas: no dice quienes ni con que coinciden (R-UIF-25).
+      responses:
+        '200':
+          description: El control del momento
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ControlDePersonasVista' }
+        '403': { description: Sin permiso de oficial de cumplimiento }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /cribados/personas/control/propuesta:
+    post:
+      operationId: proponerControlDePersonas
+      summary: Proponer que el control empiece a frenar a quien ya operaba
+      description: >-
+        Exige que el recorrido haya terminado de contar. Lo aprueba otra persona (R-UIF-25).
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaLiberacionDeSalidas' }
+      responses:
+        '204': { description: Hecho }
+        '409':
+          description: AP-CU143-14 MISMA_PERSONA · AP-CU143-15 NADA_QUE_DECIDIR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403': { description: Sin permiso de oficial de cumplimiento }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /cribados/personas/control/aprobacion:
+    post:
+      operationId: aprobarControlDePersonas
+      summary: Aprobar lo que propuso otra persona
+      description: >-
+        Desde ahi se frena, de a tandas, a quien tenga una coincidencia fuerte sin resolver. No vuelve atras (R-UIF-25).
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaLiberacionDeSalidas' }
+      responses:
+        '204': { description: Hecho }
+        '409':
+          description: AP-CU143-14 MISMA_PERSONA · AP-CU143-15 NADA_QUE_DECIDIR
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -2418,6 +2483,22 @@ components:
         versionesListas: { type: string, maxLength: 200 }
         resueltoEn: { type: [string, 'null'], format: date-time }
         creadoEn: { type: string, format: date-time }
+    ControlDePersonasVista:
+      type: object
+      additionalProperties: false
+      required: [estado, personas, fuertes, aRevisar, sinDocumento, esperando, recorridoCompleto, propuesto]
+      properties:
+        estado: { type: string, enum: [APAGADO, SOLO_CUENTA, APLICA] }
+        encendidoDesde: { type: string, format: date-time }
+        propuesto: { type: boolean, description: Hay una propuesta esperando a otra persona }
+        propuestoEn: { type: string, format: date-time }
+        personas: { type: integer, minimum: 0, description: Cribadas al menos una vez }
+        fuertes: { type: integer, minimum: 0 }
+        aRevisar: { type: integer, minimum: 0 }
+        sinDocumento: { type: integer, minimum: 0, description: Sin un documento que se pueda comparar; no estan limpias }
+        esperando: { type: integer, minimum: 0, description: Altas que todavia no se cribaron }
+        esperandoDesde: { type: string, format: date-time }
+        recorridoCompleto: { type: boolean }
     EntradaLiberacionDeSalidas:
       type: object
       additionalProperties: false

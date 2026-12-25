@@ -189,6 +189,21 @@ reglas:
       SELECT 'fuera_de_reporte' AS motivo, (SELECT count(*) FROM cumplimiento.fn_uif_registros_fuera_de_reporte()) AS cuantas,
              (SELECT min(registrada_en)::date FROM cumplimiento.fn_uif_registros_fuera_de_reporte()) AS desde
 
+  - id: ALR-42
+    nombre: control_de_personas_apagado
+    descripcion: >-
+      El control de Cumplimiento sobre las personas esta apagado en un ambiente donde es exigido (R-UIF-25). No se puede operar
+      con dinero real asi. Donde no es exigido no suena.
+    severidad: CRITICA
+    responsable_rol: OFICIAL_CUMPLIMIENTO
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_CONTROL_APAGADO
+    runbook: docs/operacion/alarmas/ALR-42-control-de-personas-apagado.md
+    detector: |
+      SELECT count(*) FROM cumplimiento.control_de_personas WHERE exigido AND NOT encendido
+    evidencia: |
+      SELECT 'control_apagado' AS motivo, (SELECT count(*) FROM cumplimiento.control_de_personas WHERE exigido AND NOT encendido) AS cuantas
+
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.
 outbox:

@@ -1,0 +1,65 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "consultarControlDePersonas",
+  "metodo": "get",
+  "ruta": "/cribados/personas/control",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "estado": "APAGADO",
+        "encendidoDesde": "2026-01-15T10:30:00Z",
+        "propuesto": true,
+        "propuestoEn": "2026-01-15T10:30:00Z",
+        "personas": 0,
+        "fuertes": 0,
+        "aRevisar": 0,
+        "sinDocumento": 0,
+        "esperando": 0,
+        "esperandoDesde": "2026-01-15T10:30:00Z",
+        "recorridoCompleto": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "estado": "APAGADO",
+        "encendidoDesde": "2026-01-15T10:30:00Z",
+        "propuesto": false,
+        "propuestoEn": "2026-01-15T10:30:00Z",
+        "personas": 0,
+        "fuertes": 0,
+        "aRevisar": 0,
+        "sinDocumento": 0,
+        "esperando": 0,
+        "esperandoDesde": "2026-01-15T10:30:00Z",
+        "recorridoCompleto": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "estado": "APAGADO",
+        "encendidoDesde": "2026-01-15T10:30:00Z",
+        "propuesto": true,
+        "propuestoEn": "2026-01-15T10:30:00Z",
+        "personas": 0,
+        "fuertes": 0,
+        "aRevisar": 0,
+        "sinDocumento": 0,
+        "esperando": 0,
+        "esperandoDesde": "2026-01-15T10:30:00Z",
+        "recorridoCompleto": true
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU40-01",
+        "mensaje": "Sin limite configurado",
+        "detalle": {},
+        "trazaId": "traza-consultarControlDePersonas-rechazo"
+      }
+    }
+  }
+}

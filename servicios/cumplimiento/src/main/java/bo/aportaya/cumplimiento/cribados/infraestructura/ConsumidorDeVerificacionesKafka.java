@@ -1,6 +1,7 @@
 package bo.aportaya.cumplimiento.cribados.infraestructura;
 
 import bo.aportaya.cumplimiento.cribados.aplicacion.FrenoDeSalidas;
+import bo.aportaya.cumplimiento.cribados.dominio.SituacionDelControl;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -9,6 +10,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -34,6 +36,7 @@ public class ConsumidorDeVerificacionesKafka {
     private final TransactionTemplate transaccion;
     private final PersonasPorCribarRepositorio esperas;
     private final FrenoDeSalidas freno;
+    private final ControlDePersonasRepositorio control;
     private final Reloj reloj;
 
     public ConsumidorDeVerificacionesKafka(
@@ -41,11 +44,13 @@ public class ConsumidorDeVerificacionesKafka {
             TransactionTemplate transaccion,
             PersonasPorCribarRepositorio esperas,
             FrenoDeSalidas freno,
+            ControlDePersonasRepositorio control,
             Reloj reloj) {
         this.datos = datos;
         this.transaccion = transaccion;
         this.esperas = esperas;
         this.freno = freno;
+        this.control = control;
         this.reloj = reloj;
     }
 
@@ -55,11 +60,17 @@ public class ConsumidorDeVerificacionesKafka {
         if (h == null || h.value() == null) {
             throw new IllegalArgumentException("Falta la cabecera correlation_id");
         }
-        procesar(UUID.fromString(new String(h.value(), StandardCharsets.UTF_8)), registro.value());
+        Header cuando = registro.headers().lastHeader("occurred_at");
+        procesar(
+                UUID.fromString(new String(h.value(), StandardCharsets.UTF_8)),
+                cuando == null || cuando.value() == null
+                        ? reloj.ahora()
+                        : Instant.parse(new String(cuando.value(), StandardCharsets.UTF_8)),
+                registro.value());
     }
 
     /** Separado del borde para probarlo sin Kafka. Devuelve si dejo a alguien en espera. */
-    public boolean procesar(UUID correlacion, String cuerpo) {
+    public boolean procesar(UUID correlacion, Instant ocurrida, String cuerpo) {
         JsonNode e;
         try {
             e = JSON.readTree(cuerpo);
@@ -76,6 +87,14 @@ public class ConsumidorDeVerificacionesKafka {
         UUID verificacionId = UUID.fromString(e.path("verificacionId").asText());
         ContextoSesion ctx = ContextoSesion.deSistema(PROCESO, new Traza(correlacion.toString()));
         return Boolean.TRUE.equals(transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
+            // Una aprobacion de antes de encenderlo es de alguien que ya opera: la alcanza el recorrido, que empieza
+            // solo contando.
+            if (control.estado(dsl)
+                    .flatMap(SituacionDelControl.Estado::desde)
+                    .filter(desde -> !ocurrida.isBefore(desde.toInstant()))
+                    .isEmpty()) {
+                return false;
+            }
             var espera =
                     esperas.pedir(dsl, usuarioId, verificacionId, reloj.ahora().atOffset(ZoneOffset.UTC));
             espera.ifPresent(id -> freno.porAlta(dsl, usuarioId, id, correlacion));

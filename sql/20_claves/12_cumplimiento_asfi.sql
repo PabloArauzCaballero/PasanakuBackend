@@ -179,6 +179,16 @@ ALTER TABLE cumplimiento.contrato_tercero
   ADD CONSTRAINT fk_contrato_tercero_responsable_id
   FOREIGN KEY (responsable_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE cumplimiento.control_de_personas DROP CONSTRAINT IF EXISTS fk_control_de_personas_aprobado_por;
+ALTER TABLE cumplimiento.control_de_personas
+  ADD CONSTRAINT fk_control_de_personas_aprobado_por
+  FOREIGN KEY (aprobado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.control_de_personas DROP CONSTRAINT IF EXISTS fk_control_de_personas_propuesto_por;
+ALTER TABLE cumplimiento.control_de_personas
+  ADD CONSTRAINT fk_control_de_personas_propuesto_por
+  FOREIGN KEY (propuesto_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE cumplimiento.control_interno DROP CONSTRAINT IF EXISTS fk_control_interno_responsable_id;
 ALTER TABLE cumplimiento.control_interno
   ADD CONSTRAINT fk_control_interno_responsable_id

@@ -15,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ConsultarCribado;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143CribarContraparte;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ResolverCribado;
+import bo.aportaya.cumplimiento.cribados.aplicacion.ControlDePersonas;
 import bo.aportaya.cumplimiento.cribados.aplicacion.LiberarSalidas;
 import bo.aportaya.cumplimiento.cribados.dominio.FichaDeCribado;
 import bo.aportaya.cumplimiento.cribados.dominio.FuenteDeListas;
@@ -69,6 +70,9 @@ class CribadosControllerWebTest {
 
     @MockitoBean
     private CU143ResolverCribado resolver;
+
+    @MockitoBean
+    private ControlDePersonas control;
 
     @MockitoBean
     private LiberarSalidas liberar;
@@ -130,14 +134,6 @@ class CribadosControllerWebTest {
             mvc.perform(consultarCribado().with(sesion)).andExpect(status().isForbidden());
             mvc.perform(resolverCon(RESOLUCION).with(sesion)).andExpect(status().isForbidden());
         }
-        sinTocarCasosDeUso();
-    }
-
-    @Test
-    @DisplayName("BFLA: SERVICIO_PUBLICIDAD no resuelve (no puede declararse limpio): 403")
-    void publicidadNoResuelve() throws Exception {
-        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("SERVICIO_PUBLICIDAD")))
-                .andExpect(status().isForbidden());
         sinTocarCasosDeUso();
     }
 

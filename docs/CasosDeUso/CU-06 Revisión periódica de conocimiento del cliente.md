@@ -37,6 +37,9 @@ normas: [UIF EBR]
    persona en [[persona_por_cribar]], y una versión nueva de las listas se aplica a todas y guarda su avance en
    [[recorrido_de_lista]]. Con una fuente caída la persona sigue en espera; nunca queda por limpia. Mientras se
    resuelve puede regir un [[freno_de_salidas]], que levantan dos personas (`R-UIF-22`).
+   A quien ya operaba cuando se encendió el control solo se lo cuenta, hasta que dos personas deciden aplicarlo
+   ([[control_de_personas]], `R-UIF-25`); la misma persona no puede las dos cosas (409 `AP-CU143-14`), y sin nada que decidir
+   responde 409 `AP-CU143-15`.
    Una coincidencia ya descartada no se vuelve a revisar mientras no cambie nada (`R-UIF-23`); cada vez que se aplica queda
    anotada con la decisión de la que sale.
 4. Se recalculan los [[factor_riesgo_evaluado]] con la [[matriz_riesgo_lft]]
@@ -117,13 +120,13 @@ export const ErroresCU06 = {
 
 ## Restricciones aplicables
 
-`R-UIF-09` · `R-UIF-11` · `R-UIF-22` · `R-UIF-23` · `R-LIM-01` · `R-AUD-04`
+`R-UIF-09` · `R-UIF-11` · `R-UIF-22` · `R-UIF-23` · `R-UIF-25` · `R-LIM-01` · `R-AUD-04`
 
 ## Evidencia que deja
 
 [[revision_periodica_kyc]] · [[desvio_perfil]] · [[factor_riesgo_evaluado]] ·
 [[calificacion_riesgo_cliente]] · [[expediente_cliente]] · [[cribado_contraparte]] ·
-[[persona_por_cribar]] · [[freno_de_salidas]] · [[recorrido_de_lista]]
+[[persona_por_cribar]] · [[freno_de_salidas]] · [[recorrido_de_lista]] · [[control_de_personas]]
 
 ## Criterios de aceptación
 

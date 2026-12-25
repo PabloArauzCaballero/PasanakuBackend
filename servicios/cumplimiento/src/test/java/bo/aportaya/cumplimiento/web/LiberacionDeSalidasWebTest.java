@@ -47,6 +47,9 @@ class LiberacionDeSalidasWebTest {
     private CU143ResolverCribado resolver;
 
     @MockitoBean
+    private bo.aportaya.cumplimiento.cribados.aplicacion.ControlDePersonas control;
+
+    @MockitoBean
     private LiberarSalidas liberar;
 
     private static MockHttpServletRequestBuilder liberarCon(String cuerpo) {

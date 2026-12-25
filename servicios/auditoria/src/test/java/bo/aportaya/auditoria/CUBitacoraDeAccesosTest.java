@@ -130,7 +130,7 @@ class CUBitacoraDeAccesosTest extends BaseDeAuditoria {
             "reserva: un control sobre personas se ve sin quien, sobre que ni por que, y no aparece filtrando por actor")
     void loReservado() {
         UUID actor = fixtura.usuarioConId(UUID.randomUUID());
-        for (String entidad : java.util.List.of("cribado_contraparte", "freno_de_salidas")) {
+        for (String entidad : java.util.List.of("cribado_contraparte", "freno_de_salidas", "control_de_personas")) {
             UUID evento = UUID.randomUUID();
             dslFixtura.execute(
                     """

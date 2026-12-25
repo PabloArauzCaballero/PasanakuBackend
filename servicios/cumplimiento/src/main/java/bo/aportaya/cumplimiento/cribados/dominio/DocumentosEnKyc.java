@@ -15,6 +15,11 @@ public interface DocumentosEnKyc {
     /** @param posicion la del documento en la lista que se pregunto */
     record Coincidencia(int posicion, UUID usuarioId, DocumentoNormalizado.Comparacion comparacion) {}
 
+    /** {@code false}: en este ambiente no hay con que preguntarle a kyc. */
+    default boolean configurado() {
+        return true;
+    }
+
     List<Coincidencia> coincidencias(List<DocumentoNormalizado> deLasListas);
 
     /** De esas personas, las que no tienen un documento que se pueda comparar. */

@@ -24,7 +24,11 @@ En el backoffice, Cumplimiento → Operaciones UIF → Control: la lista muestra
 ## Recuperación
 
 La Oficialía de Cumplimiento decide cómo se informan: rectificar el reporte de ese mes o sumarlos al siguiente. La alarma se
-resuelve cuando cada registro figura en algún reporte.
+resuelve cuando cada registro figura en algún reporte. **Hoy ninguna pantalla los suma a otro reporte**: ese camino se construye
+cuando Cumplimiento defina la decisión, y hasta entonces la alarma sigue abierta.
+
+El evaluador tiene que correr con el usuario administrador de la base, como dice su uso: con un rol de servicio no ve las filas y
+daría cero.
 
 ## Validación
 

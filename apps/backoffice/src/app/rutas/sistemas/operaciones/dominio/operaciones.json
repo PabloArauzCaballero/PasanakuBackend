@@ -18633,6 +18633,378 @@
     }
   },
   {
+    "id": "cumplimiento-consultarControlDePersonas",
+    "servicio": "cumplimiento",
+    "metodo": "GET",
+    "ruta": "/cribados/personas/control",
+    "operationId": "consultarControlDePersonas",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "Si se criba a las personas, con que efecto y cuantas coinciden",
+    "explicacionNegocio": "Solo cantidades y fechas: no dice quienes ni con que coinciden (R-UIF-25).",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `consultarControlDePersonas`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "control_interno",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `control_interno` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "prueba_control",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `prueba_control` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "control_de_personas",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `control_de_personas` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "ControlDePersonasVista",
+      "campos": [
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: APAGADO, SOLO_CUENTA, APLICA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "encendidoDesde",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo encendidoDesde de la operación"
+        },
+        {
+          "nombre": "propuesto",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Hay una propuesta esperando a otra persona"
+        },
+        {
+          "nombre": "propuestoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo propuestoEn de la operación"
+        },
+        {
+          "nombre": "personas",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Cribadas al menos una vez"
+        },
+        {
+          "nombre": "fuertes",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo fuertes de la operación"
+        },
+        {
+          "nombre": "aRevisar",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo aRevisar de la operación"
+        },
+        {
+          "nombre": "sinDocumento",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Sin un documento que se pueda comparar; no estan limpias"
+        },
+        {
+          "nombre": "esperando",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Altas que todavia no se cribaron"
+        },
+        {
+          "nombre": "esperandoDesde",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo esperandoDesde de la operación"
+        },
+        {
+          "nombre": "recorridoCompleto",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo recorridoCompleto de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "estado": "APAGADO",
+      "encendidoDesde": "2026-10-20T14:30:00Z",
+      "propuesto": true,
+      "propuestoEn": "2026-10-20T14:30:00Z",
+      "personas": 0,
+      "fuertes": 0,
+      "aRevisar": 0,
+      "sinDocumento": 0,
+      "esperando": 0,
+      "esperandoDesde": "2026-10-20T14:30:00Z",
+      "recorridoCompleto": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El control del momento",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso de oficial de cumplimiento",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "cumplimiento-proponerControlDePersonas",
+    "servicio": "cumplimiento",
+    "metodo": "POST",
+    "ruta": "/cribados/personas/control/propuesta",
+    "operationId": "proponerControlDePersonas",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "Proponer que el control empiece a frenar a quien ya operaba",
+    "explicacionNegocio": "Exige que el recorrido haya terminado de contar. Lo aprueba otra persona (R-UIF-25).",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `proponerControlDePersonas`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "control_interno",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `control_interno` al invocar `proponerControlDePersonas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "prueba_control",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `prueba_control` al invocar `proponerControlDePersonas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "control_de_personas",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `control_de_personas` al invocar `proponerControlDePersonas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaLiberacionDeSalidas",
+      "campos": [
+        {
+          "nombre": "fundamento",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 1000",
+          "descripcion": "Queda en la bitacora de cumplimiento"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "fundamento": "Ejemplo de texto"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Hecho",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso de oficial de cumplimiento",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU143-14 MISMA_PERSONA · AP-CU143-15 NADA_QUE_DECIDIR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "cumplimiento-aprobarControlDePersonas",
+    "servicio": "cumplimiento",
+    "metodo": "POST",
+    "ruta": "/cribados/personas/control/aprobacion",
+    "operationId": "aprobarControlDePersonas",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "Aprobar lo que propuso otra persona",
+    "explicacionNegocio": "Desde ahi se frena, de a tandas, a quien tenga una coincidencia fuerte sin resolver. No vuelve atras (R-UIF-25).",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `aprobarControlDePersonas`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "control_interno",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `control_interno` al invocar `aprobarControlDePersonas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "prueba_control",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `prueba_control` al invocar `aprobarControlDePersonas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "control_de_personas",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `control_de_personas` al invocar `aprobarControlDePersonas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaLiberacionDeSalidas",
+      "campos": [
+        {
+          "nombre": "fundamento",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 1000",
+          "descripcion": "Queda en la bitacora de cumplimiento"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "fundamento": "Ejemplo de texto"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Hecho",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso de oficial de cumplimiento",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU143-14 MISMA_PERSONA · AP-CU143-15 NADA_QUE_DECIDIR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "entregas-registrarCuentaDestino",
     "servicio": "entregas",
     "metodo": "POST",

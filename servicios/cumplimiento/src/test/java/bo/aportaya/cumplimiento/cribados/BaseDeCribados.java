@@ -8,6 +8,7 @@ import bo.aportaya.cumplimiento.cribados.aplicacion.FrenoDeSalidas;
 import bo.aportaya.cumplimiento.cribados.aplicacion.LiberarSalidas;
 import bo.aportaya.cumplimiento.cribados.dominio.FichaDeCribado;
 import bo.aportaya.cumplimiento.cribados.infraestructura.BitacoraDeCribados;
+import bo.aportaya.cumplimiento.cribados.infraestructura.ControlDePersonasRepositorio;
 import bo.aportaya.cumplimiento.cribados.infraestructura.CribadosRepositorio;
 import bo.aportaya.cumplimiento.cribados.infraestructura.FrenosRepositorio;
 import bo.aportaya.cumplimiento.cribados.infraestructura.FuenteDeListasDoble;
@@ -21,6 +22,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -51,6 +53,7 @@ abstract class BaseDeCribados {
     static LiberarSalidas liberar;
     static FrenoDeSalidas freno;
     static BitacoraDeCribados bitacora;
+    static ControlDePersonasRepositorio control;
     static FrenosRepositorio frenos;
 
     @BeforeAll
@@ -67,6 +70,8 @@ abstract class BaseDeCribados {
         cribarSinListas = new CU143CribarContraparte(
                 datos, repositorio, new FuenteDeListasDoble(false, "DOBLE-PRUEBA", REGISTROS), Reloj.delSistema(), 0.9);
         bitacora = new BitacoraDeCribados();
+        control = new ControlDePersonasRepositorio();
+        controlEncendido(true);
         consultar = new CU143ConsultarCribado(datos, repositorio, bitacora, Reloj.delSistema());
         var casos = new CasoLftRepositorio();
         frenos = new FrenosRepositorio();
@@ -91,6 +96,24 @@ abstract class BaseDeCribados {
     }
 
     // ---- armado
+
+    /** El control, encendido desde hace un dia; {@code aplica}: ya con el visto de dos personas. */
+    static void controlEncendido(boolean aplica) {
+        dslFixtura.execute("ALTER TABLE cumplimiento.control_de_personas DISABLE TRIGGER tg_control_de_personas_modo");
+        dslFixtura.execute("DELETE FROM cumplimiento.control_de_personas");
+        dslFixtura.execute("ALTER TABLE cumplimiento.control_de_personas ENABLE TRIGGER tg_control_de_personas_modo");
+        dslFixtura.execute(
+                """
+                INSERT INTO cumplimiento.control_de_personas
+                    (encendido, exigido, modo, encendido_desde, propuesto_por, propuesto_en, aprobado_por, aprobado_en, actualizado_en)
+                VALUES (true, false, ?, now() - interval '1 day', ?::uuid, ?::timestamptz, ?::uuid, ?::timestamptz, now())
+                """,
+                aplica ? "APLICA" : "SOLO_CUENTA",
+                aplica ? usuario() : null,
+                aplica ? OffsetDateTime.now() : null,
+                aplica ? usuario() : null,
+                aplica ? OffsetDateTime.now() : null);
+    }
 
     /** La cuenta de servicio de publicidad: identidad le abre la misma sesion que a un operador. */
     static ContextoSesion publicidad() {

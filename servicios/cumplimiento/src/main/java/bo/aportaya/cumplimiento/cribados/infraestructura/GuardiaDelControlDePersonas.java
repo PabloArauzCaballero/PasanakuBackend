@@ -1,0 +1,64 @@
+package bo.aportaya.cumplimiento.cribados.infraestructura;
+
+import bo.aportaya.cumplimiento.cribados.aplicacion.ControlDePersonas;
+import bo.aportaya.cumplimiento.cribados.dominio.DocumentosEnKyc;
+import bo.aportaya.cumplimiento.cribados.dominio.FuenteDeListas;
+import bo.aportaya.cumplimiento.cribados.dominio.PersonasDeIdentidad;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Traza;
+import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
+import org.springframework.stereotype.Component;
+
+/**
+ * Al arrancar: si se pide cribar personas y falta con que, el servicio NO arranca y dice que falta; encenderlo a medias dejaria a
+ * toda persona nueva sin poder sacar dinero. Apagado arranca igual, y queda anotado: donde es exigido suena la alarma ALR-42.
+ * Que una fuente este caida un rato no es esto: ahi se reintenta y suena ALR-08.
+ */
+@Component
+public class GuardiaDelControlDePersonas implements ApplicationRunner {
+
+    private static final UUID PROCESO = UUID.fromString("00000000-0000-0000-0000-000000000126");
+
+    private final ControlDePersonas control;
+    private final FuenteDeListas listas;
+    private final PersonasDeIdentidad identidad;
+    private final DocumentosEnKyc kyc;
+    private final boolean encendido;
+    private final boolean exigido;
+
+    public GuardiaDelControlDePersonas(
+            ControlDePersonas control,
+            FuenteDeListas listas,
+            PersonasDeIdentidad identidad,
+            DocumentosEnKyc kyc,
+            Environment entorno,
+            @Value("${cumplimiento.cribado.personas.habilitado}") boolean encendido) {
+        this.control = control;
+        this.listas = listas;
+        this.identidad = identidad;
+        this.kyc = kyc;
+        this.encendido = encendido;
+        // Lista blanca: un perfil que no se conoce cuenta como produccion. Sin perfil es una prueba o una maquina de
+        // desarrollo.
+        this.exigido = entorno.getActiveProfiles().length > 0
+                && !entorno.acceptsProfiles(Profiles.of("local", "test", "staging"));
+    }
+
+    @Override
+    public void run(ApplicationArguments argumentos) {
+        var faltan = ControlDePersonas.loQueFalta(listas, identidad, kyc);
+        if (encendido && !faltan.isEmpty()) {
+            throw new IllegalStateException(
+                    "No se puede encender el cribado de personas: falta " + String.join(", ", faltan) + ".");
+        }
+        control.alArrancar(
+                encendido,
+                exigido,
+                ContextoSesion.deSistema(PROCESO, new Traza(UUID.randomUUID().toString())));
+    }
+}

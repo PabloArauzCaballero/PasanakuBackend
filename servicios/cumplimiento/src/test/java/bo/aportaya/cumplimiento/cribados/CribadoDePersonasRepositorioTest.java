@@ -48,6 +48,7 @@ class CribadoDePersonasRepositorioTest extends BaseDeCribados {
                 freno,
                 frenos,
                 bitacora,
+                control,
                 new FuenteDeListasDoble(true, version, registros),
                 fuentes,
                 fuentes,
@@ -74,9 +75,11 @@ class CribadoDePersonasRepositorioTest extends BaseDeCribados {
                         transaccion,
                         new PersonasPorCribarRepositorio(),
                         freno,
+                        control,
                         Reloj.delSistema())
                 .procesar(
                         UUID.randomUUID(),
+                        java.time.Instant.now(),
                         """
                         {"decision":"%s","nivelKyc":"BASICO","resueltaEn":"2026-12-25T12:00:00Z","revisadaPor":"%s",
                          "usuarioId":"%s","verificacionId":"%s"}
@@ -156,6 +159,7 @@ class CribadoDePersonasRepositorioTest extends BaseDeCribados {
                 freno,
                 frenos,
                 bitacora,
+                control,
                 new FuenteDeListasDoble(false, version, LISTA),
                 fuentes,
                 fuentes,
@@ -252,9 +256,14 @@ class CribadoDePersonasRepositorioTest extends BaseDeCribados {
     @DisplayName("rechaza un aviso ilegible o sin decision")
     void avisoIlegible() {
         var oyente = new ConsumidorDeVerificacionesKafka(
-                new Datos(dslServicio), transaccion, new PersonasPorCribarRepositorio(), freno, Reloj.delSistema());
+                new Datos(dslServicio),
+                transaccion,
+                new PersonasPorCribarRepositorio(),
+                freno,
+                control,
+                Reloj.delSistema());
         for (String malo : List.of("no es json", "{}", "{\"decision\":\"APROBADA\",\"usuarioId\":\"x\"}")) {
-            assertThatThrownBy(() -> oyente.procesar(UUID.randomUUID(), malo))
+            assertThatThrownBy(() -> oyente.procesar(UUID.randomUUID(), java.time.Instant.now(), malo))
                     .isInstanceOf(IllegalArgumentException.class);
         }
     }

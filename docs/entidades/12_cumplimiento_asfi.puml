@@ -1018,6 +1018,13 @@ package "Prevencion AML: reglas, alertas, ROS y listas" {
     - cribadaEn: DateTime
   }
 
+  class ControlDePersonas <<AR>> {
+    - id: UUID
+    - encendido: boolean
+    - exigido: boolean
+    - modo: String <<SOLO_CUENTA | APLICA>>
+  }
+
   class FrenoDeSalidas <<AR>> {
     - id: UUID
     - usuarioId: UUID <<por valor: la persona (M1)>>
@@ -2174,6 +2181,27 @@ note bottom of frenosal
   sistema al cribarla sin coincidencias; el de una coincidencia,
   una persona distinta de quien la descarto (R-UIF-22).
   Reservado: la persona no lo ve ni se le dice.
+end note
+
+entity "control_de_personas" as controlper {
+  * id : UUID <<PK>>
+  --
+  encendido : BOOLEAN
+  exigido : BOOLEAN
+  modo : VARCHAR(12) <<CK>>
+  encendido_desde : TIMESTAMPTZ <<NULL>>
+  # propuesto_por : UUID <<FK, NULL>>
+  propuesto_en : TIMESTAMPTZ <<NULL>>
+  # aprobado_por : UUID <<FK, NULL>>
+  aprobado_en : TIMESTAMPTZ <<NULL>>
+  actualizado_en : TIMESTAMPTZ
+}
+
+note bottom of controlper
+  Si se criba a las personas y con que efecto. Una sola fila.
+  SOLO_CUENTA: a quien ya operaba no se lo frena; se ve cuantos
+  coinciden. APLICA exige dos personas y no vuelve atras
+  (R-UIF-25). exigido: ambiente donde no puede estar apagado.
 end note
 
 entity "recorrido_de_lista" as recorlista {
