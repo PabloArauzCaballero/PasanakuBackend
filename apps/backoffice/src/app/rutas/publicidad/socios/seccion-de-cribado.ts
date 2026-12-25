@@ -38,12 +38,12 @@ const TONO: Record<ResultadoDeCribado, Tono> = { SIN_COINCIDENCIA: 'ok', DESCART
     }
   `,
   styles: `
-    :host { display: grid; gap: var(--s3); justify-items: start; }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); justify-items: start; }
     .titulo { font: var(--t-titulo-3); margin: 0; }
     .subtitulo { font: var(--t-cuerpo-fuerte); margin: 0; }
     .nota { color: var(--text-2); margin: 0; font: var(--t-cuerpo-chico); }
     .fila { margin: 0; }
-    ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+    ul { list-style: none; width: 100%; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
     li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
   `,
 })

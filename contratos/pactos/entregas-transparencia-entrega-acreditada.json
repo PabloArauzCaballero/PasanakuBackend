@@ -18,6 +18,7 @@
     "referenciaProveedor": "referencia del pago en el proveedor (no la lee transparencia)",
     "monto": "importe exacto en texto (no lo lee transparencia)",
     "moneda": "ISO-4217 (no la lee transparencia)",
+    "usuarioId": "uuid de la persona que cobro, para que notificaciones le avise (desde 2026-12-25; no lo lee transparencia); no va si no se sabe",
     "asiento": "propuesta de asiento para el mayor (no la lee transparencia)"
   },
   "consumidorExige": ["entregaId", "grupoId", "acreditadoEn"],
@@ -28,6 +29,7 @@
     "referenciaProveedor": "REF-EJEMPLO-1",
     "monto": "1500.00",
     "moneda": "BOB",
+    "usuarioId": "d0000000-0000-4000-8000-000000000031",
     "asiento": {}
   },
   "garantias": [

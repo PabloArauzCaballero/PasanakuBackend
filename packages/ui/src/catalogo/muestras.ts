@@ -27,7 +27,7 @@ export const TURNOS: Turno[] = [
 export const ETAPAS: Etapa[] = [
   { nombre: 'Recordatorio', desdeIso: '2026-09-05T12:00:00Z', descripcion: 'Aviso amable el día del vencimiento.' },
   { nombre: 'Mora', desdeIso: '2026-09-07T12:00:00Z', descripcion: 'Se suma el recargo por día, según el reglamento del grupo.' },
-  { nombre: 'Garantía', descripcion: 'A los 10 días se cubre con el fondo de garantía.' },
+  { nombre: 'Garantía', descripcion: 'La entrega del turno sigue esperando ese aporte.' },
   { nombre: 'Cobranza', descripcion: 'Pasa a gestión de cobro.' },
 ]
 

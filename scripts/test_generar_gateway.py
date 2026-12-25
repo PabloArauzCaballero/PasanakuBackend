@@ -10,6 +10,7 @@ que es lo que la entrada publica tiene que reflejar. La validacion de Kong
 Kong de verdad (evidencia H3.S2.* y H3.S3.*).
 """
 
+import json
 import pathlib
 import re
 import shlex
@@ -1089,6 +1090,14 @@ class GenerarGatewayTest(unittest.TestCase):
                          "0b1c2d3e-0000-4000-8000-00000000beeg", "0b1c2d3e00004000800000000000beef0",
                          "a" * 5000, "' OR 1=1 --", "0b1c2d3e_0000_4000_8000_00000000beef"):
             self.assertFalse(acepta(invalido), invalido[:40])
+
+    def test_la_app_nueva_y_el_borde_dicen_el_mismo_contrato(self):
+        """Si uno se sube sin el otro, o nadie ve el aviso de actualizar, o lo ve quien ya actualizo."""
+        dart = (gg.RAIZ / "apps/movil/lib/dominio/verificacion_contrato.dart").read_text(encoding="utf-8")
+        compilada = re.search(r"versionDeContratoCompilada = '([^']+)'", dart).group(1)
+        for config in (self.local, self.test, self.desplegado):
+            ruta = next(r for r in config["routes"] if r["name"] == "gateway--version")
+            self.assertEqual(json.loads(ruta["plugins"][0]["config"]["body"])["contrato"], compilada)
 
     def test_es_deterministico(self):
         self.assertEqual(gg.emitir("local"), gg.emitir("local"))

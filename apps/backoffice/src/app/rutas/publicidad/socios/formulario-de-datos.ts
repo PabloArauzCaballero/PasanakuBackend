@@ -43,7 +43,7 @@ const leer = (e: ExpedienteDeSocio | null): Record<Clave, string> =>
     </form>
   `,
   styles: `
-    :host { display: grid; gap: var(--s3); min-width: 0; }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); min-width: 0; }
     .campos { display: grid; gap: var(--s3) var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); max-width: 48rem; }
     .ancho { grid-column: 1 / -1; }
     .nota { margin: 0; color: var(--text-2); font: var(--t-cuerpo-chico); }
