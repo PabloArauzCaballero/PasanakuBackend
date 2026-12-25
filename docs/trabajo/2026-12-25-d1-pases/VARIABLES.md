@@ -105,7 +105,7 @@ Además de todo lo anterior, con claves **propias**, nunca las de TEST:
 | `PERFIL_SPRING` | `production` | Con `local` quedan abiertas las simulaciones de pago |
 | `DINERO_REAL_HABILITADO` | `false` | El compose ya trae `false` |
 | `APORTES_PASARELA_MODO` | `simulada` | Con `real` y el interruptor apagado, no arranca |
-| `SOCIOS_RETIROS_HABILITADOS`, `SOCIOS_RETIROS_DICTAMEN_L11` | `false` | — |
+| `SOCIOS_RETIROS_HABILITADOS`, `SOCIOS_RETIROS_DICTAMEN_L11` | `false`. La primera, hasta que #1181 esté dentro y probado con dos equipos distintos retirando a la vez | — |
 | `ADMISION_HUMANA_OBLIGATORIA` | **`true`** | La omisión del compose es `false`: entraría gente sin revisión |
 | `APORTES_WEBHOOK_SECRETO` 🔒 | 32 caracteres o más | aportes no arranca |
 | `URL_BACKOFFICE` | La dirección `https://` de producción | Identidad no arranca |

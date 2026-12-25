@@ -7,9 +7,9 @@ puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a �
 |---|---|
 | 1. Ya fusionada en `dev` | 67 |
 | 2. Aprobada, esperando CI y fusión | 34 |
-| 3. Todavía sin aprobar | 32: 25 en revisión, 1 en trabajo y 6 esperando al usuario |
+| 3. Todavía sin aprobar | 34: 27 en revisión, 1 en trabajo y 6 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 13 |
-| **Total** | **146** |
+| **Total** | **148** |
 
 **Capacidad de TEST:** con la casilla actual, unos 7 grupos completos de 4 personas por día, si nadie usa autenticador (28 códigos por grupo; contado por E17 en el código, no medido). Con autenticador no se gasta correo: quien prueba lo
 activa antes de empezar.
@@ -152,6 +152,8 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **270** · El asiento de una transferencia entre personas, comprobado en ejecución (E15; frena TEST. Faltan el arreglo, los vistos y sus dos piezas para la guía)
 - **275** · Comparación de todas las ramas contra lo que entra, repetida sobre la última unión (D1; falta sobre la última unión armada)
 - **276** · Al quitar un acceso o un permiso, quien lo tenía deja de usarlo enseguida (E13, desde la -h32; revisan R5 y R4)
+- **277** · El negocio ve y contesta los mensajes de sus clientes en su bandeja (E7, con E3; revisa R2 y prueba T2)
+- **279** · Tesorería abre la pantalla de pagos a proveedores y paga; Contabilidad registra; nadie paga lo que registró (E14; revisan R6 y R1)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
 
