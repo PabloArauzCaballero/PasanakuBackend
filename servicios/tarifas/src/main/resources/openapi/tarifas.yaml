@@ -1169,5 +1169,3 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
-
-# cambio de prueba
