@@ -117,10 +117,17 @@ public final class EmisorDeEvidenciaDePrueba implements AutoCloseable {
         return firmar(constructorBase(usuarioId, jti).claim("ligadura", huella), clave);
     }
 
+    /** 3.0.0: la evidencia ligada de otro acto que mueve saldo. */
+    public String ligada(String proposito, UUID usuarioId, UUID jti, String huella) {
+        return firmar(
+                constructorBase(usuarioId, jti).claim("proposito", proposito).claim("ligadura", huella), clave);
+    }
+
     /** Ligada a lo que corresponde, pero vencida hace un segundo. */
-    public String ligadaVencida(UUID usuarioId, String huella) {
+    public String ligadaVencida(String proposito, UUID usuarioId, String huella) {
         return firmar(
                 constructorBase(usuarioId, UUID.randomUUID())
+                        .claim("proposito", proposito)
                         .claim("ligadura", huella)
                         .expirationTime(Date.from(Instant.now().minusSeconds(1))),
                 clave);

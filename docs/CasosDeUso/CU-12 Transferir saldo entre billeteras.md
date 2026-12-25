@@ -46,6 +46,10 @@ normas: [UIF art. 53 inc. g, límites BCB]
    [[CU-42 Detectar umbral y registrar ROG]].
 5. Se notifica a ambas partes.
 
+## Confirmación con segundo factor (3.0.0)
+
+Transferir y pagar por QR se confirman siempre con segundo factor, sin importar el monto (decisión del usuario, 2026-12-25). Antes de confirmar, la app pide el `destinoDeConfirmacion` (`POST /billetera/transferencias/destino` o la lectura del QR) y lo liga en el desafío de identidad (`TRANSFERENCIA` o `PAGO_QR`) junto con la billetera, el importe, la moneda y la clave. La evidencia se gasta en la transacción del movimiento.
+
 ## Pago a un negocio por su QR (2.2.0)
 
 1. El negocio (ADMIN o VENTAS, socio ACTIVO) emite su QR: estático para el mostrador o dinámico con importe.
@@ -124,8 +128,8 @@ export const ErroresCU12 = {
 | `NEGOCIO_NO_VERIFICABLE` | `publicidad` no pudo decir si el negocio puede cobrar: no se paga |
 | `NEGOCIO_NO_HABILITADO` | El negocio del QR no existe o no está activo |
 | `REPARTO_NO_VERIFICABLE` | `tarifas` no contestó la comisión del pago al negocio: no se paga |
-| `SEGUNDO_FACTOR_REQUERIDO` | Pagar por QR sin evidencia de segundo factor |
-| `SEGUNDO_FACTOR_INVALIDO` | La evidencia venció, ya se usó, o confirma otro QR, importe, billetera, clave o acto |
+| `SEGUNDO_FACTOR_REQUERIDO` | Pagar por QR o transferir sin evidencia de segundo factor |
+| `SEGUNDO_FACTOR_INVALIDO` | La evidencia venció, ya se usó, o confirma otro destino, importe, billetera, clave o acto |
 
 ## Descomposición atómica
 
@@ -245,6 +249,12 @@ Dado un QR de una persona o de un negocio
 Cuando quien paga lo confirma con su segundo factor
 Entonces se paga una vez y la evidencia queda gastada
 Y repetir la misma clave devuelve el mismo pago sin pedir otra
+
+# Segundo factor de la transferencia (nucleo-financiero 3.0.0): siempre, sin importar el monto
+Dada una transferencia a otra persona
+Cuando quien la envía la confirma con su segundo factor
+Entonces se hace una vez y la evidencia queda gastada
+Y repetir la misma clave devuelve la misma transferencia sin pedir otra
 ```
 
 ## Ver también

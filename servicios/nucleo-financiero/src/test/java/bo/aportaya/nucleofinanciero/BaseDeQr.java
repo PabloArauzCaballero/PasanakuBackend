@@ -1,6 +1,6 @@
 package bo.aportaya.nucleofinanciero;
 
-import bo.aportaya.nucleofinanciero.aplicacion.AutorizacionDePagoQr;
+import bo.aportaya.nucleofinanciero.aplicacion.AutorizacionDePago;
 import bo.aportaya.nucleofinanciero.aplicacion.CobroPorQr;
 import bo.aportaya.nucleofinanciero.aplicacion.PagarAPersonaPorQr;
 import bo.aportaya.nucleofinanciero.aplicacion.QrInterno;
@@ -66,8 +66,13 @@ abstract class BaseDeQr extends BaseDeBilletera {
                         Duration.ofMinutes(15)),
                 transaccion.getTransactionManager());
         // El segundo factor es el doble de desarrollo: el real se ejercita en CU12SegundoFactorDelPagoTest, por HTTP.
-        var autorizacion = new AutorizacionDePagoQr(
-                new SegundoFactorLocal(), new EvidenciaMfaConsumidaRepositorio(), () -> ahora.get());
+        var autorizacion = new AutorizacionDePago(
+                new SegundoFactorLocal(),
+                new EvidenciaMfaConsumidaRepositorio(),
+                () -> ahora.get(),
+                true,
+                true,
+                new io.micrometer.core.instrument.simple.SimpleMeterRegistry());
         var personas = TransaccionalDePrueba.conTransaccion(
                 new PagarAPersonaPorQr(
                         new Datos(dsl),
