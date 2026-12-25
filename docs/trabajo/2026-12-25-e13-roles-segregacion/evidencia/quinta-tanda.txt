@@ -15,4 +15,4 @@ Corrida real de la bitacora: auditoria, entregas, cumplimiento, aportes e identi
   18 tipos de fila. Campos guardados: estados, identificadores y nombres de catalogo; texto libre en motivo y fundamento.
   Fallaron 21 pruebas (auditoria 9, cumplimiento 1, identidad 11). La de cumplimiento era un error propio: tapaba parte
   de un identificador pegado a un texto; corregido. Las otras: la base compartida y sin semillas. Con su base propia pasan
-  auditoria, cumplimiento, entregas y aportes; las 11 de identidad no se repitieron en -h18, que no toca ese servicio.
+  auditoria, cumplimiento, entregas y aportes; identidad completa se repitio en -h18 con su base: integration 536 0, testBarrido 4 0.
