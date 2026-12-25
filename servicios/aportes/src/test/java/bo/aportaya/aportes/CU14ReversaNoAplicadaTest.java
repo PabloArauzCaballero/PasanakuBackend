@@ -8,6 +8,7 @@ import bo.aportaya.aportes.aplicacion.CU19RechazarReembolso;
 import bo.aportaya.aportes.aplicacion.CU19ReembolsarPago.EntradaReembolso;
 import bo.aportaya.aportes.consumo.ConsumidorDeTransaccionesReversadasKafka;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
+import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
 import bo.aportaya.aportes.infraestructura.RechazoDeReembolsoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -118,6 +119,7 @@ class CU14ReversaNoAplicadaTest extends BaseDeReversaDeAporte {
         var rechazo = new CU19RechazarReembolso(
                 new Datos(dsl),
                 new PagoRepositorio(),
+                new ObligacionRepositorio(),
                 new RechazoDeReembolsoRepositorio(),
                 new AuditoriaRepositorio(),
                 Reloj.delSistema());
