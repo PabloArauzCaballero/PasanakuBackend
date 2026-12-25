@@ -1,5 +1,4 @@
 import 'package:aportaya_cliente_publicidad/aportaya_cliente_publicidad.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../dominio/operacion_a_confirmar.dart';
@@ -10,6 +9,7 @@ import '../../../proveedores/idempotencia.dart';
 import '../../../proveedores/sesion.dart';
 import 'compra_en_duda.dart';
 import 'errores_de_la_tienda.dart';
+import 'mandar_compra.dart';
 import 'mis_compras.dart';
 import 'resultado_de_compra.dart';
 
@@ -98,18 +98,11 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
         ),
       );
       salio = true;
-      final r = await ref
-          .read(dioProvider)
-          .post<Map<String, dynamic>>(
-            '/publicidad/compras',
-            data: {
-              ...entrada.toJson(),
-              'sucursalId': ?sucursalId,
-              'evidenciaMfa': evidencia,
-            },
-            options: Options(headers: {'Idempotency-Key': clave}),
-          );
-      final compra = SalidaCompra.fromJson(r.data!);
+      final compra = await mandarCompra(ref, clave, {
+        ...entrada.toJson(),
+        'sucursalId': ?sucursalId,
+        'evidenciaMfa': evidencia,
+      });
       // Mientras se procesa, la clave se conserva: comprar de nuevo retoma esta misma compra.
       if (compra.estado != SalidaCompraEstadoEnum.PENDIENTE_RETENCION) {
         claves.cerrar(formulario);

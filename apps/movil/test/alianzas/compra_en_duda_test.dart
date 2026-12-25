@@ -5,6 +5,7 @@ import 'package:aportaya_movil/dominio/error_de_red.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/compra_en_duda.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/cu139_comprar_a_aliado.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/errores_de_la_tienda.dart';
+import 'package:aportaya_movil/pantallas/alianzas/dominio/mandar_compra.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/resultado_de_compra.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:dio/dio.dart';
@@ -80,6 +81,7 @@ void main() {
         almacenSeguroProvider.overrideWithValue(almacen),
         dioProvider.overrideWithValue(d.dio),
         sesionProvider.overrideWithValue(sesion),
+        esperaDeLaCompraProvider.overrideWithValue(Duration.zero),
         relojDeSesionProvider.overrideWithValue(() => ahora.add(despues)),
       ],
     );

@@ -80,6 +80,7 @@ abstract final class TextosDeLaTienda {
   static const compraSinConfirmar =
       'Hace poco intentaste comprar esto y no llegamos a saber si se hizo. Mirá «Mis compras» '
       'antes de seguir.';
+  static const terminando = 'Estamos terminando tu compra. No cierres la app.';
   static const hacerOtra = 'Hacer otra compra';
   static const compraYaMandada =
       'Esta compra ya se mandó y puede estar hecha. Mirala en «Mis compras» antes de comprar de '

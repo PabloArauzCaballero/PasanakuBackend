@@ -4,6 +4,7 @@ import 'package:aportaya_diseno/errores.dart';
 import '../../../proveedores/idempotencia.dart' show respuestaDelRechazo;
 import 'compra_en_duda.dart';
 import 'errores_de_la_tienda.dart';
+import 'mandar_compra.dart';
 
 /// Por qué un 201 no es una compra hecha, o `null` si la compra existe y sigue su camino.
 String? mensajeSiNoSeCompro(SalidaCompraEstadoEnum estado) => switch (estado) {
@@ -25,6 +26,13 @@ String? mensajeSiNoSeCompro(SalidaCompraEstadoEnum estado) => switch (estado) {
 Object falloAlComprar(Object e) {
   if (respuestaDelRechazo(e)?.codigo == 'AP-CU00-01') {
     return const CompraYaMandada();
+  }
+  if (sigueEnProceso(e)) {
+    return const ErrorDeLaTienda(
+      mensaje:
+          'Tu compra todavía se está terminando. Tocá «Comprar» de nuevo en un minuto: es la misma '
+          'y no se te va a cobrar dos veces.',
+    );
   }
   return switch (errorDeLaTienda(e)) {
     ErrorPresentable(sinConexion: true, :final trazaId) => ErrorDeLaTienda(

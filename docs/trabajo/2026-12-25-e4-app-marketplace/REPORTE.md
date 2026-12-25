@@ -1,4 +1,4 @@
-> **AVANCE: 36 / 37 — 97,3 %.**
+> **AVANCE: 37 / 38 — 97,4 %.**
 
 # Reporte — La tienda de la app como un marketplace (E4)
 
@@ -29,6 +29,7 @@
 | H6.S1.M1 | Toda compra pide el código con la hoja de E2; equivocarse o volver no compra ni pierde lo elegido | recorrido en Chromium: [evidencia](./evidencia/servidor-real-con-hoja-de-e2.txt) | 201 RETENIDA, después PAGADA |
 | H6.S1.M11 | Volver después de un corte recupera la misma compra; una que no terminó se retoma desde su seguimiento | `retomar_compra_test` y [recorrido contra #977](./evidencia/servidor-real-retomar.txt) | PASS; una sola retención |
 | H6.S1.M13 | La barra del audio avanza mientras suena y el archivo temporal se borra aunque se salga antes | `reproductor_test` | PASS, contra un doble del reproductor |
+| H6.S1.M14 | Si el servidor todavía procesa la compra, la app lo dice, espera y reintenta sola con la misma clave | `retomar_compra_test` | PASS, contra un doble |
 
 ## A medias
 Ninguna.

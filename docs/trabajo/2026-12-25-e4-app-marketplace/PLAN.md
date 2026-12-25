@@ -159,6 +159,7 @@ Mientras faltan las piezas de otros se trabaja contra dobles del contrato en tre
 | H6.S1.M11 | Volver después de un corte recupera ESA compra, no hace otra ni queda trabada (recorrido real, R2, R5) | Misma clave siempre; otra solo tras ver «Mis compras» o con «Hacer otra compra» | `flutter test test/alianzas/retomar_compra_test.dart` y recorrido real contra #977 | HECHO |
 | H6.S1.M12 | Apagar la convivencia que deja comprar sin confirmación (pedido de la orquestadora; necesita #977 en `dev`) | Con la configuración por omisión, comprar sin evidencia se rechaza | prueba de nucleo sin evidencia, más `generar_compose.py` sin deriva | TODO |
 | H6.S1.M13 | El audio avanza mientras suena y no deja archivos (R5) | La posición cambia sin cambiar de fase; irse mientras se guarda no deja nada | `flutter test test/conversaciones/unidad/reproductor_test.dart` | HECHO |
+| H6.S1.M14 | «Se está procesando» no es un error (E3): espera y reintenta sola con la misma clave | 409 `AP-CU00-02` se reintenta hasta algo más de un minuto; si no termina, lo dice | `flutter test test/alianzas/retomar_compra_test.dart` | HECHO |
 
 Dependen de: E2 (componente), E1 (contrato de la confirmación para la compra) y E3 (4.0.0 con la numeración nueva).
 

@@ -1,6 +1,7 @@
 import 'package:aportaya_cliente_publicidad/aportaya_cliente_publicidad.dart';
 import 'package:aportaya_diseno/atomos/monto.dart';
 import 'package:aportaya_diseno/dinero/formatear.dart';
+import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moviles/hoja_de_confirmacion.dart';
 import 'package:aportaya_diseno/moviles/mostrar_snackbar.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
@@ -12,6 +13,7 @@ import 'aviso_de_la_compra.dart';
 import 'compra_protegida.dart';
 import 'dominio/confirmacion_de_compra.dart';
 import 'dominio/cu139_comprar_a_aliado.dart';
+import 'dominio/mandar_compra.dart';
 import 'dominio/oferta.dart';
 import 'dominio/revisar_compra_en_duda.dart';
 import 'dominio/sucursal.dart';
@@ -155,6 +157,13 @@ class _HojaDeCompraState extends ConsumerState<HojaDeCompra> {
             ),
           const SizedBox(height: Espacio.s3),
           RetencionEnBreve(importe: importe),
+          if (compra.isLoading && ref.watch(terminandoLaCompraProvider)) ...[
+            const SizedBox(height: Espacio.s3),
+            const Alerta(
+              key: ValueKey('compra-terminando'),
+              titulo: TextosDeLaTienda.terminando,
+            ),
+          ],
           if (error != null) ...[
             const SizedBox(height: Espacio.s3),
             AvisoDeLaCompra(

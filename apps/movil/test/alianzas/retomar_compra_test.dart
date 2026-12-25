@@ -21,6 +21,9 @@ class _Servidor {
   String estado = 'RETENIDA';
   bool cortar = false;
   bool sinLista = false;
+
+  /// Cuántas veces contesta «se está procesando» antes de devolverla.
+  int enProceso = 0;
   List<Map<String, dynamic>> sucursales = const [];
   final claves = <String>[];
   final compras = <String, ({String pedido, Map<String, dynamic> compra})>{};
@@ -86,6 +89,21 @@ class _Servidor {
             cortar = false;
             return h.reject(
               DioException.connectionError(requestOptions: o, reason: 'corte'),
+              true,
+            );
+          }
+          if (enProceso > 0) {
+            enProceso--;
+            return h.reject(
+              DioException.badResponse(
+                statusCode: 409,
+                requestOptions: o,
+                response: Response(
+                  requestOptions: o,
+                  statusCode: 409,
+                  data: rechazo('AP-CU00-02'),
+                ),
+              ),
               true,
             );
           }
@@ -243,6 +261,49 @@ void main() {
       await t.tap(find.byKey(const ValueKey('compra-hacer-otra')));
       await asentar(t);
       expect(servidor.compras, hasLength(2));
+    },
+  );
+
+  testWidgets('correcto: si se está procesando espera y la termina sola', (
+    t,
+  ) async {
+    final servidor = _Servidor()..enProceso = 2;
+    await abrir(t, servidor);
+    await t.tap(find.byKey(const ValueKey('tienda-comprar')));
+    await asentar(t);
+    await t.tap(find.text('Comprar por Bs 85,00'));
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.byKey(const ValueKey('compra-terminando')), findsOneWidget);
+    expect(find.byKey(const ValueKey('compra-error')), findsNothing);
+    for (var i = 0; i < 12; i++) {
+      await t.pump(const Duration(seconds: 1));
+    }
+    await asentar(t);
+    expect(find.text('Plata apartada'), findsOneWidget);
+    expect(servidor.claves, hasLength(3));
+    expect(servidor.claves.toSet(), hasLength(1));
+    expect(evidencias, 1);
+  });
+
+  testWidgets(
+    'límite: si no termina en algo más de un minuto, lo dice y guarda la clave',
+    (t) async {
+      final servidor = _Servidor()..enProceso = 1000;
+      await abrir(t, servidor);
+      await t.tap(find.byKey(const ValueKey('tienda-comprar')));
+      await asentar(t);
+      await t.tap(find.text('Comprar por Bs 85,00'));
+      for (var i = 0; i < 90; i++) {
+        await t.pump(const Duration(seconds: 1));
+      }
+      expect(find.textContaining('todavía se está terminando'), findsOneWidget);
+      expect(servidor.claves, hasLength(16));
+      servidor.enProceso = 0;
+      await t.tap(find.text('Comprar por Bs 85,00'));
+      await asentar(t);
+      expect(servidor.claves.toSet(), hasLength(1));
+      expect(find.text('Plata apartada'), findsOneWidget);
     },
   );
 
