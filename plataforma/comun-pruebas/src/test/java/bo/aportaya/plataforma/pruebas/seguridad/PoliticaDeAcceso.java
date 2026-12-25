@@ -54,6 +54,12 @@ final class PoliticaDeAcceso {
                                     "HmacSHA256",
                                     "la pasarela no tiene JWT nuestro; la firma HMAC es la autenticacion")),
                     Map.entry(
+                            "registrarErrorDeCliente",
+                            new ControlCompensatorio(
+                                    "servicios/auditoria/src/main/java/bo/aportaya/auditoria/aplicacion/TopeDeRecepcion.java",
+                                    "recibidos >= total || suyos >= porSesion",
+                                    "el error que mas importa es el que no deja ingresar (CU-189): sin sesion lo limitan los topes")),
+                    Map.entry(
                             "recibirAvisoDelProveedorDeDesembolso",
                             new ControlCompensatorio(
                                     "servicios/entregas/src/main/java/bo/aportaya/entregas/dominio/FirmaDelAvisoDeDesembolso.java",

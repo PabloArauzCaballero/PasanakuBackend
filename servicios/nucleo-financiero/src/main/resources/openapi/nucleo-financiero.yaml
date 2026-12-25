@@ -103,6 +103,8 @@ info:
     A UN GRUPO NO SE LE TRANSFIERE: el destino `GRUPO` responde AP-CU12-24 en las dos operaciones. Esa plata entraba al pozo sin
     imputarse a la cuota de nadie. El valor queda en el enum, obsoleto, para que un cliente viejo reciba el motivo y no un 400.
     Repetir la clave de una ya hecha sigue devolviendo la original.
+    3.1.0 (2026-12-25) · dos lecturas nuevas, solo para `SERVICIO_TRANSPARENCIA` y sin importes: `consultarPrimerHechoDelGrupo`
+    y `contarHechosPorGrupo` (CU-72). Compatible: no cambia ninguna otra operacion.
 
 
     3.0.0 (2026-12-25) · PAGAR POR QR, TRANSFERIR Y COMPRAR PIDEN SIEMPRE SEGUNDO FACTOR (decision del usuario, sin importar

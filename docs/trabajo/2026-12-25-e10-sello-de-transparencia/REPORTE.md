@@ -67,4 +67,4 @@ ninguna
 - `integrationTest` de transparencia ahora arma los jar del núcleo y de aportes: tarda más.
 
 ## Decisiones y ambigüedades
-- El inicio sale del mayor y no de la creación del grupo. A confirmar por E1, dueña del núcleo: se agregan dos lecturas (contrato 2.2.0).
+- El inicio sale del mayor y no de la creación del grupo. A confirmar por E1, dueña del núcleo: se agregan dos lecturas (contrato 3.1.0).
