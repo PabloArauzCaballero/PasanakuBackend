@@ -114,13 +114,9 @@ class _AppAportaYaState extends ConsumerState<AppAportaYa>
     });
   }
 
-  /// Un enlace `aportaya://` (o cualquier ruta) que el SO entrega con la app abierta, por
-  /// `flutter/navigation` → `pushRouteInformation`.
-  ///
-  /// Mientras se hidrata la sesión no hay enrutador, solo la apertura de marca: el enlace se
-  /// guarda y es la ubicación inicial del enrutador. Con enrutador, se le entrega con `go`, que es lo mismo
-  /// que hace go_router con un enlace del SO, sin depender de que su `Router` ya esté
-  /// escuchando (docs/trabajo/2026-12-05-deep-link-intermitente).
+  /// Un enlace que el SO entrega con la app abierta (`pushRouteInformation`). Sin enrutador
+  /// todavía, se guarda y es su ubicación inicial; con enrutador va con `go`, sin depender de
+  /// que su `Router` ya escuche (docs/trabajo/2026-12-05-deep-link-intermitente).
   @override
   Future<bool> didPushRouteInformation(RouteInformation routeInformation) {
     final enrutador = _enrutador;
