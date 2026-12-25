@@ -170,7 +170,10 @@ public class CU04StepUp {
         Instant ahora = reloj.ahora();
         // ADR-038 §5: el factor recien reinscrito entra, pero no habilita acciones con step-up.
         OffsetDateTime desde = ahora.atOffset(ZoneOffset.UTC).minus(enfriamientoDelFactor);
-        if (datos.conContexto(ctx, dsl -> accesos.factorReinscritoDesde(dsl, ctx.usuarioId(), desde))) {
+        // La persona no ve sus solicitudes de recuperacion: leidas con su rol salian vacias y la espera nunca se
+        // aplicaba.
+        if (datos.conContexto(
+                ctx, dsl -> Datos.comoSistema(dsl, () -> accesos.factorReinscritoDesde(dsl, ctx.usuarioId(), desde)))) {
             throw new ErrorDeNegocio(
                     CodigoError.de(4, 11),
                     "Tu factor se acaba de reinscribir. Esta accion se habilita pasado el plazo de seguridad.");
@@ -185,19 +188,24 @@ public class CU04StepUp {
                 ? desafio.emitir(ctx.usuarioId(), tipo, destino)
                 : desafio.emitir(ctx.usuarioId(), tipo);
         Instant vence = ahora.plus(VIDA_DEL_DESAFIO);
-        datos.conContexto(ctx, dsl -> {
-            desafios.abrir(
-                    dsl,
-                    id,
-                    ctx.usuarioId(),
-                    proposito,
-                    tipo,
-                    ahora,
-                    vence,
-                    atadura.orElse(null),
-                    ligadura.map(LigaduraDeRetiro::huella).orElse(null));
-            return null;
-        });
+        // La politica de fila de desafio_step_up solo admite al sistema: la persona no lee ni escribe sus desafios. Lo
+        // escribe
+        // el proceso, solo lo que dura la sentencia y siempre a nombre de quien esta en la sesion (como los codigos).
+        datos.conContexto(
+                ctx,
+                dsl -> Datos.comoSistema(dsl, () -> {
+                    desafios.abrir(
+                            dsl,
+                            id,
+                            ctx.usuarioId(),
+                            proposito,
+                            tipo,
+                            ahora,
+                            vence,
+                            atadura.orElse(null),
+                            ligadura.map(LigaduraDeRetiro::huella).orElse(null));
+                    return null;
+                }));
         return new Desafio(id, vence, tipo);
     }
 
@@ -227,7 +235,10 @@ public class CU04StepUp {
         // Un solo uso, acierte o no: reintentar sobre el mismo desafio es lo que la fuerza bruta necesita. REV-13 B3:
         // solo lo consume SU DUENO; otro usuario que conozca el id no lo quema. El UPDATE condicional de la base decide
         // (de dos presentaciones simultaneas, entre replicas tambien, gana una).
-        Abierto a = datos.conContexto(ctx, dsl -> desafios.consumir(dsl, desafioId, ctx.usuarioId(), reloj.ahora()))
+        Abierto a = datos.conContexto(
+                        ctx,
+                        dsl -> Datos.comoSistema(
+                                dsl, () -> desafios.consumir(dsl, desafioId, ctx.usuarioId(), reloj.ahora())))
                 .orElseThrow(
                         () -> new ErrorDeNegocio(CodigoError.de(4, 8), "Ese desafio ya se uso, vencio o no es tuyo."));
         if (!desafio.validar(ctx.usuarioId(), a.tipoDeFactor(), valor)) {

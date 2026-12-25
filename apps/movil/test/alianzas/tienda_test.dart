@@ -1,11 +1,12 @@
 import 'package:aportaya_diseno/atomos/boton.dart';
-import 'package:aportaya_diseno/atomos/esqueleto.dart';
 import 'package:aportaya_diseno/organismos/estado_error.dart';
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
+import 'package:aportaya_movil/pantallas/alianzas/grilla_de_publicaciones.dart';
 import 'package:aportaya_movil/pantallas/alianzas/pantalla_publicacion.dart';
 import 'package:aportaya_movil/pantallas/alianzas/pantalla_tienda.dart';
+import 'package:aportaya_movil/pantallas/alianzas/pie_del_catalogo.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -14,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../comun.dart';
+import 'doble_de_la_tienda.dart' show responderSegun;
 
 /// CORR-C H4 · la tienda de aliados contra el contrato `listarCatalogoDeAliados` /
 /// `verPublicacionDeAliado` (publicidad 1.1.0). El servidor es un DOBLE del contrato con la
@@ -104,14 +106,14 @@ void main() {
     );
     await _montar(t, dio);
     await t.pump(const Duration(milliseconds: 100));
-    expect(find.byType(Esqueleto), findsOneWidget);
+    expect(find.byType(EsqueletoDeGrilla), findsOneWidget);
     await t.pump(const Duration(seconds: 2)); // el doble responde al segundo
     await asentar(t);
-    expect(find.byType(Esqueleto), findsNothing);
+    expect(find.byType(EsqueletoDeGrilla), findsNothing);
   });
 
   testWidgets(
-    'con datos: cada oferta con su aliado, su precio en Bs y la entrega',
+    'con datos: cada oferta con su precio en Bs, su título y su comercio',
     (t) async {
       final (:dio, :adaptador) = dioSimulado();
       adaptador.onGet(
@@ -129,10 +131,9 @@ void main() {
       expect(find.text('Canasta'), findsOneWidget);
       expect(find.text('Bs 1.250,00'), findsOneWidget);
       expect(find.text('Bs 40,00'), findsOneWidget);
-      expect(find.text('De Aliado de demostración 1'), findsNWidgets(2));
-      expect(find.text('Entrega estimada: 2 días'), findsNWidgets(2));
+      expect(find.text('Aliado de demostración 1'), findsNWidgets(2));
       expect(
-        find.text('Ver más ofertas'),
+        find.byType(PieDelCatalogo),
         findsNothing,
         reason: 'sin cursor no hay más',
       );
@@ -209,45 +210,34 @@ void main() {
   );
 
   testWidgets(
-    'límite: «Ver más» suma la página siguiente; si falla, lo ya cargado queda',
+    'límite: la página siguiente se pide sola; si falla, lo cargado queda y se reintenta',
     (t) async {
-      final (:dio, :adaptador) = dioSimulado();
-      adaptador.onGet(
-        '/publicidad/catalogo',
-        (s) => s.reply(
-          200,
-          _pagina([_pub(_p1, 'Canasta', '85.00')], proximoId: _p1),
-        ),
-      );
+      final (:dio, adaptador: _) = dioSimulado();
+      var fallos = 1;
+      responderSegun(dio, '/publicidad/catalogo', (o) {
+        if (o.queryParameters['despuesDeId'] != _p1) {
+          return (
+            200,
+            _pagina([_pub(_p1, 'Canasta', '85.00')], proximoId: _p1),
+          );
+        }
+        if (fallos-- > 0) return (500, {'codigo': 'AP-INT-01', 'trazaId': 't'});
+        return (200, _pagina([_pub(_p3, 'Auriculares', '320.00')]));
+      });
       await _montar(t, dio);
       await asentar(t);
-      adaptador.onGet(
-        '/publicidad/catalogo',
-        (s) => s.reply(500, {'codigo': 'AP-INT-01', 'trazaId': 't'}),
-      );
-      await t.tap(find.byKey(const ValueKey('tienda-ver-mas')));
-      await asentar(t);
       expect(find.text('Canasta'), findsOneWidget);
-      expect(
-        find.text(
-          'No pudimos traer más ofertas. Probá de nuevo en un momento.',
-        ),
-        findsOneWidget,
-      );
-      adaptador.onGet(
-        '/publicidad/catalogo',
-        (s) => s.reply(200, _pagina([_pub(_p3, 'Auriculares', '320.00')])),
-      );
+      expect(find.text('No pudimos traer más ofertas.'), findsOneWidget);
       await t.tap(find.byKey(const ValueKey('tienda-ver-mas')));
       await asentar(t);
       expect(find.text('Canasta'), findsOneWidget);
       expect(find.text('Auriculares'), findsOneWidget);
-      expect(find.text('Ver más ofertas'), findsNothing);
+      expect(find.byType(PieDelCatalogo), findsNothing);
     },
   );
 
   testWidgets(
-    'detalle: precio, aliado, imagen de respaldo y «Comprar con mi saldo» habilitado',
+    'detalle: precio, aliado, imagen de respaldo y «Comprar con saldo» habilitado',
     (t) async {
       final semantica = t.ensureSemantics();
       final (:dio, :adaptador) = dioSimulado();

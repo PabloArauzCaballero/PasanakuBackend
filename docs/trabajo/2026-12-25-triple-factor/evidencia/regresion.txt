@@ -1,0 +1,15 @@
+$ ./gradlew :servicios:identidad:{test,webTest,contractTest,testBarrido,integrationTest} --rerun  (integrationTest con Testcontainers, dockerd local)
+test: tests=260 skipped=0 failures=0 errors=0
+webTest: tests=227 skipped=0 failures=0 errors=0
+contractTest: tests=22 skipped=0 failures=0 errors=0
+testBarrido: tests=3 skipped=0 failures=0 errors=0
+integrationTest: tests=457 skipped=0 failures=0 errors=0
+CU04TripleFactorRenovacionTest tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-25T00:29:22.634Z"
+CU04TripleFactorTest tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-25T00:29:23.918Z"
+CU04RenovacionTest tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-25T00:29:14.195Z"
+
+$ ./gradlew :servicios:identidad:integrationTest -Paportaya.pruebas.rol=svc_identidad --tests "*CU04TripleFactor*" --tests "*CU04Renovacion*"
+BUILD SUCCESSFUL in 19s
+CU04TripleFactorRenovacionTest tests="5" skipped="0" failures="0" errors="0"
+
+Corrida previa descartada (ENVIRONMENT): integrationTest sin daemon Docker -> 194 completadas, 86 fallos, 86/86 con "Could not find a valid Docker environment" o su cascada; 0 por asercion. Se levanto dockerd y se repitio: verde.

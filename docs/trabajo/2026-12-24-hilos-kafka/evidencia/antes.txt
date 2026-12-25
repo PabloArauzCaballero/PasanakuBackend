@@ -1,0 +1,139 @@
+> Task :plataforma:comun-mensajeria:integrationTest
+
+31008:
+Created /tmp/volcado447420792090468378/hilos.txt
+
+> Task :plataforma:comun-mensajeria:integrationTest
+
+ArranqueHilosKafkaTest > un portador y ocho oyentes: HTTP y salud siguen respondiendo > spring.threads.virtual.enabled=true FAILED
+    java.lang.AssertionError: timeout esperando: el servicio arranco (maximo PT1M30S)
+    --- bitacora ---
+    	sasl.jaas.config = null
+    	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+    	sasl.kerberos.min.time.before.relogin = 60000
+    	sasl.kerberos.service.name = null
+    	sasl.kerberos.ticket.renew.jitter = 0.05
+    	sasl.kerberos.ticket.renew.window.factor = 0.8
+    	sasl.login.callback.handler.class = null
+    	sasl.login.class = null
+    	sasl.login.connect.timeout.ms = null
+    	sasl.login.read.timeout.ms = null
+    	sasl.login.refresh.buffer.seconds = 300
+    	sasl.login.refresh.min.period.seconds = 60
+    	sasl.login.refresh.window.factor = 0.8
+    	sasl.login.refresh.window.jitter = 0.05
+    	sasl.login.retry.backoff.max.ms = 10000
+    	sasl.login.retry.backoff.ms = 100
+    	sasl.mechanism = GSSAPI
+    	sasl.oauthbearer.clock.skew.seconds = 30
+    	sasl.oauthbearer.expected.audience = null
+    	sasl.oauthbearer.expected.issuer = null
+    	sasl.oauthbearer.header.urlencode = false
+    	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+    	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+    	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+    	sasl.oauthbearer.jwks.endpoint.url = null
+    	sasl.oauthbearer.scope.claim.name = scope
+    	sasl.oauthbearer.sub.claim.name = sub
+    	sasl.oauthbearer.token.endpoint.url = null
+    	security.protocol = PLAINTEXT
+    	security.providers = null
+    	send.buffer.bytes = 131072
+    	session.timeout.ms = 45000
+    	socket.connection.setup.timeout.max.ms = 30000
+    	socket.connection.setup.timeout.ms = 10000
+    	ssl.cipher.suites = null
+    	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+    	ssl.endpoint.identification.algorithm = https
+    	ssl.engine.factory.class = null
+    	ssl.key.password = null
+    	ssl.keymanager.algorithm = SunX509
+    	ssl.keystore.certificate.chain = null
+    	ssl.keystore.key = null
+    	ssl.keystore.location = null
+    	ssl.keystore.password = null
+    	ssl.keystore.type = JKS
+    	ssl.protocol = TLSv1.3
+    	ssl.provider = null
+    	ssl.secure.random.implementation = null
+    	ssl.trustmanager.algorithm = PKIX
+    	ssl.truststore.certificates = null
+    	ssl.truststore.location = null
+    	ssl.truststore.password = null
+    	ssl.truststore.type = JKS
+    	value.deserializer = class org.apache.kafka.common.serialization.StringDeserializer
+
+    2026-12-25T01:28:47.902Z  INFO 31008 --- [           main] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+    2026-12-25T01:28:47.907Z  INFO 31008 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.9.2
+    2026-12-25T01:28:47.907Z  INFO 31008 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: 5e9866f43ab8e7e4
+    2026-12-25T01:28:47.907Z  INFO 31008 --- [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1798162127907
+    2026-12-25T01:28:47.911Z  INFO 31008 --- [           main] o.a.k.c.c.i.ClassicKafkaConsumer         : [Consumer clientId=consumer-ensayo-tres-4, groupId=ensayo-tres] Subscribed to topic(s): ensayo.tres
+    --- hilos ---
+    ase/java.lang.ref.ReferenceQueue.remove0(ReferenceQueue.java:143)
+          java.base/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:218)
+          java.base/jdk.internal.ref.CleanerImpl.run(CleanerImpl.java:140)
+          java.base/java.lang.Thread.run(Thread.java:1583)
+          java.base/jdk.internal.misc.InnocuousThread.run(InnocuousThread.java:186)
+
+    #17 "container-0"
+          java.base/java.lang.Thread.sleep0(Native Method)
+          java.base/java.lang.Thread.sleep(Thread.java:509)
+          org.apache.catalina.core.StandardServer.await(StandardServer.java:518)
+          org.springframework.boot.web.embedded.tomcat.TomcatWebServer$1.run(TomcatWebServer.java:219)
+
+    #18 "Cleaner-0"
+          java.base/jdk.internal.misc.Unsafe.park(Native Method)
+          java.base/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:269)
+          java.base/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1886)
+          java.base/java.lang.ref.ReferenceQueue.await(ReferenceQueue.java:71)
+          java.base/java.lang.ref.ReferenceQueue.remove0(ReferenceQueue.java:143)
+          java.base/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:218)
+          java.base/jdk.internal.ref.CleanerImpl.run(CleanerImpl.java:140)
+          java.base/java.lang.Thread.run(Thread.java:1583)
+          java.base/jdk.internal.misc.InnocuousThread.run(InnocuousThread.java:186)
+
+    #21 "http-nio-40611-Poller"
+          java.base/sun.nio.ch.EPoll.wait(Native Method)
+          java.base/sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:121)
+          java.base/sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:130)
+          java.base/sun.nio.ch.SelectorImpl.select(SelectorImpl.java:142)
+          org.apache.tomcat.util.net.NioEndpoint$Poller.run(NioEndpoint.java:773)
+          java.base/java.lang.Thread.run(Thread.java:1583)
+
+    #22 "http-nio-40611-Acceptor"
+          java.base/sun.nio.ch.Net.accept(Native Method)
+          java.base/sun.nio.ch.ServerSocketChannelImpl.implAccept(ServerSocketChannelImpl.java:433)
+          java.base/sun.nio.ch.ServerSocketChannelImpl.accept(ServerSocketChannelImpl.java:399)
+          org.apache.tomcat.util.net.NioEndpoint.serverSocketAccept(NioEndpoint.java:535)
+          org.apache.tomcat.util.net.NioEndpoint.serverSocketAccept(NioEndpoint.java:70)
+          org.apache.tomcat.util.net.Acceptor.run(Acceptor.java:127)
+          java.base/java.lang.Thread.run(Thread.java:1583)
+
+    #31 "kafka-coordinator-heartbeat-thread | ensayo-seis"
+          java.base/java.lang.Object.wait0(Native Method)
+          java.base/java.lang.Object.wait(Object.java:366)
+          org.apache.kafka.clients.consumer.internals.AbstractCoordinator$HeartbeatThread.run(AbstractCoordinator.java:1527)
+
+    #38 "Attach Listener"
+          java.base/java.lang.Thread.getStackTrace(Thread.java:2451)
+          java.base/jdk.internal.vm.ThreadDumper.dumpThread(ThreadDumper.java:165)
+          java.base/jdk.internal.vm.ThreadDumper.lambda$dumpThreads$0(ThreadDumper.java:158)
+          java.base/java.util.stream.ReferencePipeline$2$1.accept(R
+        at bo.aportaya.plataforma.mensajeria.hilos.ArranqueHilosKafkaTest.esperarArranque(ArranqueHilosKafkaTest.java:60)
+        at bo.aportaya.plataforma.mensajeria.hilos.ArranqueHilosKafkaTest.httpRespondeConOyentes(ArranqueHilosKafkaTest.java:35)
+
+2 tests completed, 1 failed
+
+> Task :plataforma:comun-mensajeria:integrationTest FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':plataforma:comun-mensajeria:integrationTest'.
+> There were failing tests. See the report at: file:///home/user/PasanakuBackend/plataforma/comun-mensajeria/build/reports/tests/integrationTest/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 2m 26s
+21 actionable tasks: 2 executed, 19 up-to-date

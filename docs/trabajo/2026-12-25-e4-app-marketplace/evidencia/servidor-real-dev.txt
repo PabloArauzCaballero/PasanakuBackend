@@ -1,0 +1,43 @@
+Código Dart de la app contra el servidor de dev a113bf50c (stack local; S3 es un doble; datos sintéticos).
+
+== dev tal cual
+· listar: OK Juego de ollas de demostración BOB 460.50 | Teléfono de demostración BOB 1250.00 | Auriculares de demostración BOB 320.00 | Bolsa de verduras de demostración BOB 40.00 | Canasta familiar de demostración BOB 85.00 | Taza de demostración BOB 45.00
+· botón Guardados visible: false
+· categorías: OK 14
+· ficha: OK Bolsa de verduras de demostración 40.00 fotos=1 guardada=null disponible=true
+· ficha inexistente: OK null (ya no está a la venta)
+· perfil del vendedor: OK PerfilPublicoDeSocio
+· sucursales: OK []
+· guardados: ERROR 501 null «Esto todavía no está disponible en la tienda. Ya estamos terminándolo: probá más adelante.»
+· filtro por ubicación: OK HTTP 200, el servidor lo ignora
+· saldo antes: OK {cuentaId: f6c2507c-a67d-4e8c-8b7a-e7a2f0f6899d, disponible: {monto: 600.00, moneda: BOB}, retenido: {monto: 0.00, moneda: BOB}, alCorteDe: 2026-12-25T01:57:37.774052Z, titularId: 09abb8d9-e084-4f8f-93a0-882bb774a73e}
+· comprar con precio viejo: ERROR 422 AP-CU139-01 «El precio de esta oferta cambió. Revisalo antes de comprar.»
+· comprar: ERROR 500 AP-INT-01 «Algo salió mal de nuestro lado. Probá de nuevo en un momento.»
+· saldo con la compra apartada: OK {cuentaId: f6c2507c-a67d-4e8c-8b7a-e7a2f0f6899d, disponible: {monto: 600.00, moneda: BOB}, retenido: {monto: 0.00, moneda: BOB}, alCorteDe: 2026-12-25T01:57:38.169889Z, titularId: 09abb8d9-e084-4f8f-93a0-882bb774a73e}
+· mis compras: ERROR StateError Bad state: No element
+· código de entrega: ERROR LateError LateInitializationError: Local 'id' has not been initialized.
+· cancelar: ERROR LateError LateInitializationError: Local 'id' has not been initialized.
+· saldo después de cancelar: OK {cuentaId: f6c2507c-a67d-4e8c-8b7a-e7a2f0f6899d, disponible: {monto: 600.00, moneda: BOB}, retenido: {monto: 0.00, moneda: BOB}, alCorteDe: 2026-12-25T01:57:38.262643Z, titularId: 09abb8d9-e084-4f8f-93a0-882bb774a73e}
+· mensaje al vendedor: OK secuencia=2 bandeja=1 origen=c47a0000-0000-4000-8000-0000000000d2
+00:02 +1: All tests passed!
+
+== Postgres
+2026-12-25 01:57:38.108 UTC [1595] ERROR:  new row violates row-level security policy for table "compra_a_aliado"
+
+== con la política RLS de E3 aplicada en la base descartable
+· saldo antes: OK {cuentaId: f6c2507c-a67d-4e8c-8b7a-e7a2f0f6899d, disponible: {monto: 560.00, moneda: BOB}, retenido: {monto: 40.00, moneda: BOB}, alCorteDe: 2026-12-25T01:58:50.447321Z, titularId: 09abb8d9-e084-4f8f-93a0-882bb774a73e}
+· comprar con precio viejo: ERROR 422 AP-CU139-01 «El precio de esta oferta cambió. Revisalo antes de comprar.»
+· comprar: OK estado=RETENIDA monto=40.00
+· saldo con la compra apartada: OK {cuentaId: f6c2507c-a67d-4e8c-8b7a-e7a2f0f6899d, disponible: {monto: 520.00, moneda: BOB}, retenido: {monto: 80.00, moneda: BOB}, alCorteDe: 2026-12-25T01:58:50.689478Z, titularId: 09abb8d9-e084-4f8f-93a0-882bb774a73e}
+· mis compras: OK 2 · RETENIDA vence=null puedeRetirar=false
+· cancelar: OK LIBERADA
+· saldo después de cancelar: OK {cuentaId: f6c2507c-a67d-4e8c-8b7a-e7a2f0f6899d, disponible: {monto: 560.00, moneda: BOB}, retenido: {monto: 40.00, moneda: BOB}, alCorteDe: 2026-12-25T01:58:51.149053Z, titularId: 09abb8d9-e084-4f8f-93a0-882bb774a73e}
+
+== misma Idempotency-Key dos veces
+    -> 200 {"cuentaId": "f6c2507c-a67d-4e8c-8b7a-e7a2f0f6899d", "moneda": "BOB", "estado": "ACTIVA"}
+  1ª POST /publicidad/compras X-Request-Id=fe827d48-25b8-4305-8ee8-9db4b5f1798f Idempotency-Key=22329bcc-214d-4960-b57a-8c45ea8dc3c6
+    -> 201 {"compraId": "dfe9fc37-2ade-430f-b7ab-9371d05204b7", "publicacionId": "c47a0000-0000-4000-8000-0000000000d2", "estado": "RETENIDA", "monto": {"monto": "40.00", "moneda": "BOB"}, "venceEn": "2027-01-01T01:58:51.493973Z"}
+  2ª POST /publicidad/compras X-Request-Id=7f38cba5-e799-481c-9fd7-2608457ed3fb Idempotency-Key=22329bcc-214d-4960-b57a-8c45ea8dc3c6
+    -> 201 {"monto": {"monto": "40.00", "moneda": "BOB"}, "estado": "RETENIDA", "venceEn": "2027-01-01T01:58:51.493973Z", "compraId": "dfe9fc37-2ade-430f-b7ab-9371d05204b7", "publicacionId": "c47a0000-0000-4000-8000-0000000000d2"}
+    -> 200 {"compraId": "dfe9fc37-2ade-430f-b7ab-9371d05204b7", "publicacionId": "c47a0000-0000-4000-8000-0000000000d2", "estado": "LIBERADA", "monto": {"monto": "40.00", "moneda": "BOB"}, "venceEn": "2027-01-01T01:58:51.493973Z"}
+compras por estado: LIBERADA 1 (40.00) · RETENIDA 2 (80.00); retenciones: iguales; cuenta: total 600.00 = retenido 80.00 + disponible 520.00

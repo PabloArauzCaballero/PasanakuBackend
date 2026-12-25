@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { describe, expect, it } from 'vitest';
-import { CABECERAS_DE_SEGURIDAD, PLAZO_DEL_GATEWAY_MS, cabecerasParaElGateway } from './seguridad-del-servidor';
+import { CABECERAS_DE_SEGURIDAD, PLAZO_DEL_GATEWAY_MS, cabecerasParaElGateway, guardadoDe } from './seguridad-del-servidor';
 
 describe('F1.L6.M08 · cabeceras de seguridad del SSR', () => {
   it('correcto: trae CSP con frame-ancestors none, HSTS, nosniff y Referrer-Policy', () => {
@@ -51,4 +51,15 @@ describe('F1.L6.M08 · un gateway colgado corta por timeout', () => {
       colgado.close();
     }
   });
+});
+
+describe('qué guarda el navegador de cada archivo del sitio', () => {
+  it.each(['/x/browser/main-Q6VCL2V7.js', '/x/browser/chunk-_jlkjtWZ.js', '/x/browser/styles-V4IP55M2.css', '/x/browser/media/bricolage-600-AB12CD34.woff2'])(
+    'con huella, un año: %s',
+    (ruta) => expect(guardadoDe(ruta)).toBe('public, max-age=31536000, immutable'),
+  );
+  it.each(['/x/browser/robots.txt', '/x/browser/index.html', '/x/browser/descargar/index.html', '/x/browser/favicon.ico', '/x/browser/marca-simbolos.svg', '/x/browser/chunk-corto.js'])(
+    'sin huella, se pregunta siempre: %s',
+    (ruta) => expect(guardadoDe(ruta)).toBe('no-cache'),
+  );
 });

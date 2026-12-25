@@ -13,6 +13,9 @@ fecha: 2026-08-16
 > NestJS. Aquel ADR escribió su propia condición de reversión; esta es esa condición
 > cumplida.
 
+> [!warning] Enmendado por [[ADR-076 Sin hilos virtuales y arranque sin broker]] (2026-12-24)
+> En Java 21 los hilos virtuales quedan apagados en todos los servicios.
+
 ## Contexto
 
 [[ADR-014 Arquitectura de servicios]] parte el backend en catorce desplegables. Esa
@@ -117,7 +120,7 @@ el trámite que el proyecto tiene por delante.
 - [ ] Cada adaptador externo tiene una interfaz de dominio y un doble de prueba.
 - [ ] `java --version` es 21 y coincide con el `toolchain` declarado en Gradle y
       con la imagen base del `Dockerfile`.
-- [ ] `spring.threads.virtual.enabled=true` en todos los servicios.
+- [ ] `spring.threads.virtual.enabled=false` en todos los servicios ([[ADR-076 Sin hilos virtuales y arranque sin broker]]).
 
 ## Ver también
 
