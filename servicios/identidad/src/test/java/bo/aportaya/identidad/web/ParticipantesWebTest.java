@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -116,6 +117,37 @@ class ParticipantesWebTest {
                                 + "\"evidenciaMfa\":\"evidencia-vencida-de-prueba\"}"))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU134-03"));
+    }
+
+    @Test
+    @DisplayName("mi medida: con la sesion restringida, 200 con los plazos y sin motivo ni responsable; sin medida, un campo")
+    void miMedida() throws Exception {
+        var expediente = vista("EN_DESCARGO").expediente();
+        when(consulta.laMia(any()))
+                .thenReturn(Optional.of(new CU134ConsultarParticipante.MiMedida(expediente, true)))
+                .thenReturn(Optional.empty());
+
+        mvc.perform(get("/identidad/medidas-cuenta/mia").with(Sesiones.restringida("PARTICIPANTE", "PARTICIPANTE")))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.hayMedida").value(true))
+                .andExpect(jsonPath("$.expedienteId").value(expediente.id().toString()))
+                .andExpect(jsonPath("$.descargoPresentado").value(true))
+                .andExpect(jsonPath("$.motivo").doesNotExist())
+                .andExpect(jsonPath("$.propuestaPor").doesNotExist());
+        mvc.perform(get("/identidad/medidas-cuenta/mia").with(Sesiones.restringida("PARTICIPANTE", "PARTICIPANTE")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.hayMedida").value(false))
+                .andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    @DisplayName("mi medida: 401 sin sesion y 403 con un permiso de operador; no se consulta nada")
+    void miMedidaSinPermiso() throws Exception {
+        mvc.perform(get("/identidad/medidas-cuenta/mia")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/identidad/medidas-cuenta/mia").with(Sesiones.como("SOPORTE", "PARTICIPANTES_LEER")))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(consulta);
     }
 
     @Test

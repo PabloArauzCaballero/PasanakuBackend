@@ -484,6 +484,14 @@ Cuando la lectura se sirve
 Entonces el rastro queda a nombre del operador de la sesión
 Y el rastro no contiene el correo ni el teléfono leídos
 
+Dada una cuenta suspendida con el plazo de descargo abierto
+Cuando la persona consulta su medida
+Entonces ve la causal, el estado y hasta cuándo puede contestar, y nunca el motivo ni quién lo decidió
+
+Dada una cuenta frenada por algo que no se le puede contar
+Cuando la persona consulta su medida
+Entonces la respuesta es la misma que si no tuviera ninguna
+
 Dado un operador que abre la ficha de un participante
 Cuando la lectura se sirve
 Entonces no se escribe nada en la bitácora de escritura

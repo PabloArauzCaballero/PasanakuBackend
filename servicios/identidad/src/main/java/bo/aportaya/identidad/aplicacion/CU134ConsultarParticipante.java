@@ -164,6 +164,14 @@ public class CU134ConsultarParticipante {
         return datos.conContexto(ctx, dsl -> medidas.vigenteQueRetiene(dsl, usuarioId, ahora()));
     }
 
+    /** El expediente de la persona y si ya contesto. Es de {@link CU134ConsultarMiMedida}. */
+    public record MiMedida(RegistroDeMedida.Expediente expediente, boolean descargoPresentado) {}
+
+    @Transactional(readOnly = true)
+    public Optional<MiMedida> laMia(ContextoSesion ctx) {
+        return new CU134ConsultarMiMedida(datos, medidas).ejecutar(ctx);
+    }
+
     static void exigirJustificacion(String justificacion) {
         if (justificacion == null || justificacion.strip().length() < 10) {
             throw new ErrorDeNegocio(

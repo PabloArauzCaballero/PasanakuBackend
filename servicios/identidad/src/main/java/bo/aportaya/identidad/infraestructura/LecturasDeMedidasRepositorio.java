@@ -107,6 +107,25 @@ public abstract class LecturasDeMedidasRepositorio {
                 .fetch(LecturasDeMedidasRepositorio::expediente);
     }
 
+    /**
+     * El expediente abierto de la persona que ya le corresponde conocer: el que tiene la cuenta frenada o, si ninguno, el
+     * ultimo que se le aviso. Una propuesta sin avisar no aparece: la persona se entera por su aviso, no antes.
+     */
+    public Optional<Expediente> enCursoDelTitular(DSLContext dsl, UUID usuarioId) {
+        var aplicada = EXPEDIENTE_MEDIDA_CUENTA.CAUTELAR.isTrue().or(EXPEDIENTE_MEDIDA_CUENTA.FIRME_EN.isNotNull());
+        return dsl.selectFrom(EXPEDIENTE_MEDIDA_CUENTA)
+                .where(EXPEDIENTE_MEDIDA_CUENTA.USUARIO_ID.eq(usuarioId))
+                .and(EXPEDIENTE_MEDIDA_CUENTA.CERRADA_EN.isNull())
+                .and(aplicada.or(EXPEDIENTE_MEDIDA_CUENTA.NOTIFICADA_EN.isNotNull()))
+                .orderBy(
+                        DSL.when(aplicada, 0).otherwise(1),
+                        EXPEDIENTE_MEDIDA_CUENTA.PROPUESTA_EN.desc(),
+                        EXPEDIENTE_MEDIDA_CUENTA.ID)
+                .limit(1)
+                .fetchOptional()
+                .map(LecturasDeMedidasRepositorio::expediente);
+    }
+
     /** Toma solo filas con una transición disponible, sin esperar el lote de otra réplica. */
     public List<Expediente> abiertosConPlazoVencido(DSLContext dsl, OffsetDateTime ahora) {
         var apelacion = DSL.selectOne()

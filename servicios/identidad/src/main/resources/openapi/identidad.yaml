@@ -11,7 +11,7 @@
 openapi: 3.1.0
 info:
   title: identidad
-  version: 2.8.0   # 2.8.0 = E12 (aditivo; CU-194 a CU-197): permiso de primer enrolamiento en `autenticar`, codigos de respaldo (`regenerarCodigosDeRespaldo`) y estado y reenvio de la invitacion del operador. 2.7.0 = PAGO_QR, TRANSFERENCIA y COMPRA (ver abajo). 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
+  version: 2.17.0   # 2.17.0 (provisorio) = `consultarMiMedidaDeCuenta` (CU-134, aditivo). 2.8.0 = E12 (aditivo; CU-194 a CU-197): permiso de primer enrolamiento en `autenticar`, codigos de respaldo (`regenerarCodigosDeRespaldo`) y estado y reenvio de la invitacion del operador. 2.7.0 = PAGO_QR, TRANSFERENCIA y COMPRA (ver abajo). 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
   description: >-
     Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -2015,6 +2015,29 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU134-02 · AP-CU134-04 CAUSAL_FUERA_DE_CATALOGO · AP-CU134-05 CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO
 
+  /identidad/medidas-cuenta/mia:
+    get:
+      tags: [Participantes]
+      operationId: consultarMiMedidaDeCuenta      # CU-134 (regla 91.4)
+      summary: Lo que la persona necesita para defenderse de la medida sobre SU cuenta
+      description: >-
+        El titular sale del token. La alcanza una sesion restringida (cuenta suspendida). Trae la causal, el estado y los
+        plazos; NUNCA el motivo escrito, las evidencias ni quien decidio. Si la cuenta no tiene medida, si esta frenada por
+        algo que no es de CU-134 o por una causal que no se puede contar, la respuesta es la misma: `hayMedida: false` y nada
+        mas. `estado` puede sumar valores: el que no se conozca se trata como desconocido. El descargo y la apelacion van por
+        `/identidad/medidas-cuenta/{expedienteId}/descargo` y `.../apelacion`.
+      responses:
+        '200':
+          description: La medida, o que no hay ninguna que mostrar
+          headers:
+            Cache-Control:
+              description: Es un dato de la persona; no se guarda en ningun cache.
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MiMedidaDeCuenta' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
   /identidad/medidas-cuenta/{expedienteId}:
     get:
       tags: [Participantes]
@@ -3615,6 +3638,19 @@ components:
         estado:         { type: string, maxLength: 25 }
         motivo:         { type: string, maxLength: 500 }
         ocurridoEn:     { type: string, format: date-time }
+    MiMedidaDeCuenta:
+      type: object
+      additionalProperties: false
+      required: [hayMedida]
+      properties:
+        hayMedida:          { type: boolean, description: 'En false no viene ningun otro campo' }
+        expedienteId:       { type: string, format: uuid }
+        causal:             { type: string, maxLength: 40 }
+        estado:             { type: string, maxLength: 25 }
+        descargoHasta:      { type: string, format: date-time }
+        apelarHasta:        { type: string, format: date-time }
+        vigenteHasta:       { type: string, format: date-time }
+        descargoPresentado: { type: boolean, description: 'Si ya contesto: tras el descargo el estado sigue EN_DESCARGO' }
     ExpedienteDeMedida:
       type: object
       additionalProperties: false

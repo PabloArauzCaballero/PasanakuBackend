@@ -20,6 +20,7 @@ import bo.aportaya.identidad.web.generado.modelo.ExpedienteDeMedida;
 import bo.aportaya.identidad.web.generado.modelo.FichaDeParticipante;
 import bo.aportaya.identidad.web.generado.modelo.HitoDeMedida;
 import bo.aportaya.identidad.web.generado.modelo.MedidaVigente;
+import bo.aportaya.identidad.web.generado.modelo.MiMedidaDeCuenta;
 import bo.aportaya.identidad.web.generado.modelo.PaginaDeParticipantes;
 import bo.aportaya.identidad.web.generado.modelo.ParticipanteResumen;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -160,6 +161,26 @@ abstract class RutasDeParticipantes implements IdentidadApi {
         return medidas.consultar(expedienteId, ctx, OrigenDeLaPeticion.ip())
                 .map(v -> ResponseEntity.ok(expediente(v)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @Override
+    @Permiso("PARTICIPANTE")
+    @PermitidoEnRestriccion
+    public ResponseEntity<MiMedidaDeCuenta> consultarMiMedidaDeCuenta() {
+        var salida = consulta.laMia(sesion.actual())
+                .map(m -> new MiMedidaDeCuenta()
+                        .hayMedida(true)
+                        .expedienteId(m.expediente().id())
+                        .causal(m.expediente().causal())
+                        .estado(m.expediente().estado())
+                        .descargoHasta(m.expediente().fechaLimiteDescargo())
+                        .apelarHasta(m.expediente().fechaLimiteApelacion())
+                        .vigenteHasta(m.expediente().vigenteHasta())
+                        .descargoPresentado(m.descargoPresentado()))
+                .orElseGet(() -> new MiMedidaDeCuenta().hayMedida(false));
+        return ResponseEntity.ok()
+                .header(org.springframework.http.HttpHeaders.CACHE_CONTROL, "no-store")
+                .body(salida);
     }
 
     @Override

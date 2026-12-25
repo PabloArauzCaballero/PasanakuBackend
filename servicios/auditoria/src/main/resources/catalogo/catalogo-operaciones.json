@@ -42081,6 +42081,192 @@
     }
   },
   {
+    "id": "identidad-consultarMiMedidaDeCuenta",
+    "servicio": "identidad",
+    "metodo": "GET",
+    "ruta": "/identidad/medidas-cuenta/mia",
+    "operationId": "consultarMiMedidaDeCuenta",
+    "modulo": "Participantes",
+    "cu": "CU-134",
+    "proposito": "Lo que la persona necesita para defenderse de la medida sobre SU cuenta",
+    "explicacionNegocio": "El titular sale del token. La alcanza una sesion restringida (cuenta suspendida). Trae la causal, el estado y los plazos; NUNCA el motivo escrito, las evidencias ni quien decidio. Si la cuenta no tiene medida, si esta frenada por algo que no es de CU-134 o por una causal que no se puede contar, la respuesta es la misma: `hayMedida: false` y nada mas. `estado` puede sumar valores: el que no se conozca se trata como desconocido. El descargo y la apelacion van por `/identidad/medidas-cuenta/{expedienteId}/descargo` y `.../apelacion`.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `consultarMiMedidaDeCuenta`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "bloqueo_cuenta",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `bloqueo_cuenta` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "cuenta_servicio",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `cuenta_servicio` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "politica_medida_cuenta",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_medida_cuenta` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "MiMedidaDeCuenta",
+      "campos": [
+        {
+          "nombre": "hayMedida",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "En false no viene ningun otro campo"
+        },
+        {
+          "nombre": "expedienteId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo expedienteId de la operación"
+        },
+        {
+          "nombre": "causal",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 40",
+          "descripcion": "Campo causal de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 25",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "descargoHasta",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo descargoHasta de la operación"
+        },
+        {
+          "nombre": "apelarHasta",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo apelarHasta de la operación"
+        },
+        {
+          "nombre": "vigenteHasta",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo vigenteHasta de la operación"
+        },
+        {
+          "nombre": "descargoPresentado",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Si ya contesto: tras el descargo el estado sigue EN_DESCARGO"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "hayMedida": true,
+      "expedienteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "causal": "Ejemplo de texto",
+      "estado": "Ejemplo de texto",
+      "descargoHasta": "2026-10-20T14:30:00Z",
+      "apelarHasta": "2026-10-20T14:30:00Z",
+      "vigenteHasta": "2026-10-20T14:30:00Z",
+      "descargoPresentado": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La medida, o que no hay ninguna que mostrar",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-01",
+        "http": null,
+        "condicion": "JUSTIFICACION_INSUFICIENTE · AP-CU134-02 ACTUA_SOBRE_SI_MISMO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-03",
+        "http": null,
+        "condicion": "SEGUNDO_FACTOR_REQUERIDO · AP-CU134-04 CAUSAL_FUERA_DE_CATALOGO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-05",
+        "http": null,
+        "condicion": "CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-07",
+        "http": null,
+        "condicion": "PLAZO_DESCARGO_ABIERTO · AP-CU134-08 MISMA_PERSONA · AP-CU134-10 · AP-CU134-11 RECLAMO_EN_CURSO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-09",
+        "http": null,
+        "condicion": "APELACION_DUPLICADA · AP-CU134-10 EXPEDIENTE_PRESCRITO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-11",
+        "http": null,
+        "condicion": "RECLAMO_EN_CURSO · AP-CU134-12 ENTREGA_NO_RETENIDA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-04",
+        "http": null,
+        "condicion": "CAUSAL_FUERA_DE_CATALOGO · AP-CU134-05 CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-02",
+        "http": null,
+        "condicion": "ACTUA_SOBRE_SI_MISMO · AP-CU134-03 · AP-CU134-10 · AP-CU134-12 ENTREGA_NO_RETENIDA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "identidad-consultarExpedienteDeMedida",
     "servicio": "identidad",
     "metodo": "GET",
