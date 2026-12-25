@@ -116,13 +116,13 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 2.1.0
+  version: 2.3.0
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
 
-    2.1.0 (2026-12-25) · aditivo: `GET /reclamos/usuarios/{usuarioId}/frena-deuda` (`consultarSiUnReclamoFrenaLaDeuda`), la
+    2.3.0 (2026-12-25) · aditivo: `GET /reclamos/usuarios/{usuarioId}/frena-deuda` (`consultarSiUnReclamoFrenaLaDeuda`), la
     pregunta de `garantia` antes de restringir (CU-27), con permiso propio. Ninguna operacion existente cambia.
 
     2.0.0 (2026-12-10) · dec6 L4 H1.S3.M2, INCOMPATIBLE: cuatro ojos reales en la diligencia (R-UIF-10). `EntradaDiligencia`

@@ -108,7 +108,7 @@ viaja como cadena decimal con su `moneda` (desde el contrato 1.1.0, EJEC-7b · B
 trae `moneda` OPCIONAL y se guarda en `reclamo_cliente.moneda`; un monto sin moneda se acepta y queda `null`
 (ambigüedad A-7: no se supone BOB), y una moneda sin monto no se guarda.
 
-**Freno de una restricción (2.1.0).** `GET /reclamos/usuarios/{usuarioId}/frena-deuda`
+**Freno de una restricción (2.3.0).** `GET /reclamos/usuarios/{usuarioId}/frena-deuda`
 (`consultarSiUnReclamoFrenaLaDeuda`, `RECLAMO_FRENO_LEER`) la consulta `garantia` antes de restringir
 (CU-27): contesta sí o no, sin decir cuáles son los reclamos, y cada consulta queda en `registro_acceso_datos`.
 
