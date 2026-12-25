@@ -15,7 +15,7 @@ La lista se carga por identificador de persona, nunca datos; la confirma otra pe
 Supuestos míos, a confirmar con Cumplimiento:
 - «Cumplimiento» es el rol `OFICIAL_CUMPLIMIENTO`. Los analistas no entran.
 - A las 24 h sin constancia, una persona se muestra como «no le llegó». Es configurable y no es un plazo legal.
-- Con todos avisados el incidente queda notificado solo. Si alguno no se pudo avisar, lo cierra una persona, con el conteo a la vista.
+- Se cierra solo si les llegó a todos y son los declarados. Si no, lo piden y confirman dos personas (orquestadora; lo confirma Cumplimiento).
 
 ## H1 — «Notificado» significa que les llegó
 **CA:** no hay forma de marcarlo sin entregas. **DoD:** la tabla. **Estado:** HECHO
@@ -41,18 +41,27 @@ Supuestos míos, a confirmar con Cumplimiento:
 | H1.S3.M3 | Las pruebas de `notificaciones` con Kafka limpian con el proceso detenido (agregada: fallaron dos en la regresión) | tres corridas seguidas sin fallos | `integrationTest --rerun` tres veces → verde | HECHO |
 
 ## H2 — Que el aviso sirva y llegue a todos (pedido de la orquestadora, 2026-12-25)
-**CA:** la persona lee qué tipo de datos se alcanzaron, desde cuándo, qué hacer y dónde consultar; a quien no tiene canal le avisa una persona y queda constancia aparte. **DoD:** la tabla. **Estado:** A MEDIAS
+**CA:** la persona lee qué tipo de datos se alcanzaron, desde cuándo, qué hacer y dónde consultar; a quien no tiene canal le avisa una persona y queda constancia aparte. **DoD:** la tabla. **Estado:** HECHO
 ### H2.S1 — Texto, correo y otro medio
-**CA:** igual que el hito. **DoD:** la tabla. **Estado:** A MEDIAS
+**CA:** igual que el hito. **DoD:** la tabla. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | Tipos de datos y fecha en la lista, confirmados por las dos personas, y en el aviso | un tipo desconocido se rechaza; el texto más largo entra en la bandeja | `AvisoALosAfectadosRepositorioTest` de los dos servicios y `AvisoEntraEnLaBandejaTest` → verde | HECHO |
 | H2.S1.M2 | Con la cuenta bloqueada, el correo aceptado es constancia; el push no | prueba con los dos canales | igual → verde | HECHO |
 | H2.S1.M3 | Aviso por otro medio: quién, cuándo y cómo, contado aparte | no se puede cambiar ni registrar dos veces | `CU55AvisoALosAfectadosTest` → verde | HECHO |
 | H2.S1.M4 | Pantalla | capturas miradas | `test:front`, `test:a11y`, `aviso-a-afectados.e2e.ts` → verde | HECHO |
-| H2.S1.M5 | Repetir el recorrido con servicios reales y la regresión completa | sin fallos | `evidencia/recorrido.txt` nuevo | A MEDIAS |
+| H2.S1.M5 | Repetir el recorrido con servicios reales y la regresión completa | sin fallos | `evidencia/recorrido.txt` nuevo | HECHO |
 
-H2.S1.M5: andan las suites de los dos servicios y del backoffice. Falta correr otra vez el recorrido real (el guardado es anterior a este cambio), el esquema dos veces, el barrido y los siete controles. Se interrumpió por la condición 162, que es de TEST.
+## H3 — Que «notificado» no mienta con dos listas ni con números distintos (revisión de R3 y orquestadora, 2026-12-25)
+**CA:** no se cierra con una lista sin confirmar, ni solo si los declarados no son los de las listas. **DoD:** la tabla. **Estado:** HECHO
+### H3.S1 — Cierre con dos personas
+**CA:** igual que el hito. **DoD:** la tabla. **Estado:** HECHO
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Con una lista sin confirmar no se cierra ni solo ni a mano; al confirmar más gente se reabre | cada camino con su prueba | `CierreDelAvisoRepositorioTest` → verde | HECHO |
+| H3.S1.M2 | Lo piden y confirman dos personas, con motivo, sobre los mismos números, y queda en la bitácora | si los números cambian, se rechaza | igual, y `CU55AvisoALosAfectadosTest.criterio9` → verde | HECHO |
+| H3.S1.M3 | La base impide el alta ya avisada, descartar a uno confirmado, mover la fila y reescribir la lista | cada escritura se rechaza | `CierreDelAvisoRepositorioTest.loQueImpideLaBase` → verde | HECHO |
+| H3.S1.M4 | Pantalla: los dos números, el motivo y el pedido | capturas miradas | `test:front`, `test:a11y`, `aviso-a-afectados.e2e.ts` → verde | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

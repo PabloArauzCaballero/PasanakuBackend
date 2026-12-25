@@ -149,25 +149,30 @@ class CierreDelAvisoRepositorioTest extends BaseDeAfectados {
         UUID incidente = incidente(true, 1);
         List<UUID> personas = personas(2);
         UUID lista = cargar(incidente, List.of(personas.get(0)));
-        String alta = "INSERT INTO cumplimiento.titular_afectado"
-                + " (lista_afectados_incidente_id, incidente_seguridad_id, usuario_id, descartado, avisado_en) VALUES ";
-        assertThat(rechazaLaBase(alta + "(?, ?, ?, false, now())", lista, incidente, personas.get(1)))
-                .contains("R-SEG-21");
-        assertThat(rechazaLaBase(alta + "(?, ?, ?, false, NULL)", lista, incidente(true), personas.get(1)))
+        String yaAvisado =
+                """
+                INSERT INTO cumplimiento.titular_afectado
+                    (lista_afectados_incidente_id, incidente_seguridad_id, usuario_id, descartado, avisado_en)
+                VALUES (?, ?, ?, false, now())""";
+        String alta =
+                """
+                INSERT INTO cumplimiento.titular_afectado
+                    (lista_afectados_incidente_id, incidente_seguridad_id, usuario_id, descartado) VALUES (?, ?, ?, false)""";
+        assertThat(rechazaLaBase(yaAvisado, lista, incidente, personas.get(1))).contains("R-SEG-21");
+        assertThat(rechazaLaBase(alta, lista, incidente(true), personas.get(1)))
                 .as("de otro incidente")
                 .contains("R-SEG-21");
 
         resolver(incidente, lista, true, quienConfirma);
-        String deLaLista = " WHERE lista_afectados_incidente_id = ?";
         for (String cambio : List.of(
-                "UPDATE cumplimiento.titular_afectado SET descartado = true" + deLaLista,
-                "UPDATE cumplimiento.titular_afectado SET usuario_id = gen_random_uuid()" + deLaLista,
-                "UPDATE cumplimiento.titular_afectado SET incidente_seguridad_id = gen_random_uuid()" + deLaLista,
+                "UPDATE cumplimiento.titular_afectado SET descartado = true WHERE lista_afectados_incidente_id = ?",
+                "UPDATE cumplimiento.titular_afectado SET usuario_id = gen_random_uuid() WHERE lista_afectados_incidente_id = ?",
+                "UPDATE cumplimiento.titular_afectado SET incidente_seguridad_id = gen_random_uuid() WHERE lista_afectados_incidente_id = ?",
                 "UPDATE cumplimiento.lista_afectados_incidente SET estado = 'DESCARTADA' WHERE id = ?",
                 "UPDATE cumplimiento.lista_afectados_incidente SET cantidad = 9 WHERE id = ?")) {
             assertThat(rechazaLaBase(cambio, lista)).as(cambio).contains("R-SEG-21");
         }
-        assertThat(rechazaLaBase(alta + "(?, ?, ?, false, NULL)", lista, incidente, personas.get(1)))
+        assertThat(rechazaLaBase(alta, lista, incidente, personas.get(1)))
                 .as("ya confirmada")
                 .contains("R-SEG-21");
     }
