@@ -1,10 +1,10 @@
 # Reporte — E3 · Marketplace: servidor y portal del proveedor
 
-> **AVANCE: 66 / 68 — 97,1 %.**
+> **AVANCE: 69 / 71 — 97,2 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225`
-- Peldaño de evidencia alcanzado: `TESTED`. El pago se probó contra un doble declarado de núcleo y el portal contra un
-  backend simulado: falta el recorrido con todos los servicios reales.
+- Peldaño de evidencia alcanzado: `TESTED`. El alta de un negocio, la compra y la entrega se recorrieron con los 17
+  servicios reales; el portal se probó contra un backend simulado.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -61,6 +61,9 @@
 | H8.S1.M19 | Pacto de publicidad con núcleo por la compra y la cuenta del negocio, lado consumidor | `contractTest` | PASS, 17 interacciones; con la confirmación vacía fallan |
 | H8.S1.M20 | Si publicidad muere a mitad de una compra, el reintento la retoma al minuto (antes, 409 por 24 horas) | `--tests '*Retomable*'`, `--tests '*CompraPorHttpReal*'` | PASS: antes de registrarla, antes y después de apartar el saldo, y después de hacerla; con el pedido original vivo y dos reintentos a la vez |
 | H8.S1.M21 | A quien quedó vinculado sin rol se le dice qué pedir (403 AP-CU145-16) | `--tests '*CU167QuienConfirma*'` | PASS |
+| H8.S1.M22 | El beneficiario final se criba con su nombre y su documento, también con pasaporte | `--tests '*CU143Pacto*'` en publicidad y en cumplimiento | PASS; antes, 503 AP-CU143-08 y ningún negocio nuevo se aprobaba |
+| H8.S1.M23 | Un negocio nuevo se aprueba con los servicios reales | recorrido `d` y `e` de T2 | PASS, ver `evidencia/alta-de-negocio-real.txt` |
+| H8.S1.M24 | publicidad avisa al arrancar si se exige un nivel de identidad que nadie puede alcanzar | `:servicios:publicidad:test --tests '*ConfiguracionDeSocios*'` | PASS; guía en `despliegue/TEST.md` |
 | H5.S1.M1 | Regresión, barrido y verificadores | ver Evidencia | PASS |
 | H5.S1.M2 | Este reporte y el PR a `dev` | `gh api …/pulls` | PASS |
 | H6.S1.M12 | La compra contra el núcleo real, también si publicidad muere a mitad | recorrido con servicios reales de T2 y R2 sobre `d4613912c` | PASS: 3 de 3 cortes, una compra y una retención; AP-CU13-12 y AP-CU13-13; asiento 80 = 80 |
@@ -164,8 +167,7 @@ Riesgo residual: la imagen pública queda hasta una hora en cachés después de 
 
 ## No cubierto
 - El lado productor del pacto `publicidad-nucleo-financiero`: lo escribe E1. Tiene que estar antes de exigir la confirmación en TEST.
-- El recorrido completo con núcleo, Kafka, Kong y conversaciones reales a la vez, ni la traza que los cruza.
-- Los asientos y el cuadre contra el mayor de una compra confirmada con código.
+- El chat del negocio con conversaciones real (falta el aviso de miembros de E7) y la traza que cruza los servicios.
 - El despliegue en TEST: no se accedió al servidor, por instrucción.
 - Lector de pantalla real, y el portal en Firefox y Safari.
 - Leer el QR con la cámara: se escriben los dígitos o se usa un lector que escribe el texto.
@@ -180,6 +182,9 @@ Riesgo residual: la imagen pública queda hasta una hora en cachés después de 
 - La demo usa ilustraciones propias en lugar de fotos de un tercero.
 
 ## Riesgos residuales y deuda
+- **Antes de desplegar sin la rama de E7**: poner `SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO`. El valor por defecto, `INTERMEDIO`, no lo otorga ningún proceso y nadie puede ser representante legal. Ya pasa en `dev`.
+- Un producto aprobado que el negocio corrige no puede volver a la venta. Ya pasaba en `dev`; el arreglo está escrito y va en un PR aparte (E16).
+- Si el negocio edita un producto que todavía nadie revisó, quien modera puede aprobar un contenido distinto del que leyó. Ya pasaba en `dev`; va en el PR siguiente.
 - Reversar una compra ya pagada (CU-14) corrige el dinero y el mayor, pero publicidad la sigue mostrando `PAGADA`: el negocio la ve cobrada. Lo encontró T2; va en el PR siguiente.
 - Si la persona compra con otra clave mientras la primera está cortada, son dos compras y se apartan dos saldos: la app tiene que conservar la clave (E4).
 - **F8 · importante, fuera de alcance**: la entrega de anuncios falla con el rol real de base. Va en la tanda siguiente.

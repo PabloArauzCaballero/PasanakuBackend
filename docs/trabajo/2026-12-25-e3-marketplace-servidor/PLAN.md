@@ -192,7 +192,8 @@
 | H8.S1.M21 | A quien quedó vinculado sin rol se le dice qué pedir | 403 AP-CU145-16, y la entrega no se confirma | `--tests '*CU167QuienConfirma*'` → verde | HECHO |
 | H8.S1.M15 | La app móvil compila con el contrato 4.0.0 | análisis y pruebas de la app en verde con el renombre de E4 | `flutter analyze` y `yarn workspace @aportaya/movil test:suite` → verde | HECHO |
 | H8.S1.M22 | El beneficiario final se criba con su nombre y su documento, sin pasar por representante | dado un beneficiario sin cuenta, cumplimiento lo coteja y guarda el resultado, también con pasaporte | `:servicios:cumplimiento:integrationTest --tests '*CU143Pacto*'` y `:servicios:publicidad:integrationTest --tests '*CU143*'` → verde | HECHO |
-| H8.S1.M23 | Un negocio nuevo llega a aprobado con los servicios reales | expediente, documentos, beneficiario, cribado, cuenta y decisión de otra persona, sin dobles de cumplimiento, identidad ni núcleo | recorrido `d` de T2 → `negocio activo` | EN CURSO |
+| H8.S1.M23 | Un negocio nuevo llega a aprobado con los servicios reales | expediente, documentos, beneficiario, cribado, cuenta y decisión de otra persona, con cumplimiento, identidad y núcleo reales | recorrido `d` de T2 → `negocio activo` | HECHO |
+| H8.S1.M24 | publicidad avisa al arrancar si se exige un nivel de identidad que nadie puede alcanzar | con `INTERMEDIO` arranca y avisa; con `BASICO` no avisa | `:servicios:publicidad:test --tests '*ConfiguracionDeSocios*'` → verde | HECHO |
 
 ## H5 — Cierre
 **CA:** el PR a `dev` queda abierto con los gates en verde. **DoD:** los comandos de la tabla. **Estado:** HECHO
@@ -213,6 +214,7 @@
 - ATENCION perdió `VENTAS_ENTREGAR` en la plantilla de E7: confirmaba, cobraba y recién entonces recibía 403.
 - Se agregaron H8.S1.M8 a M18 por los rojos del CI, las pruebas de T2 y E4, y la revisión de R4.
 - Se agregaron H8.S1.M22 y M23 por el P1 de T2: ningún negocio nuevo podía aprobarse. Toca cumplimiento (2.1.0): acepta el documento tal como se declaró.
+- Se agregó H8.S1.M24, pedido por la orquestadora. El producto aprobado que no vuelve a la venta (T2, ya estaba en `dev`) va en un PR aparte de E16.
 - El reclamo de entrega (D4) no entra acá: el usuario lo definió y va en un trabajo aparte, después de este PR.
 - Los nombres de algunas pruebas cambiaron para seguir `verificar_criterios.py`; los filtros reales están en `REPORTE.md`.
 

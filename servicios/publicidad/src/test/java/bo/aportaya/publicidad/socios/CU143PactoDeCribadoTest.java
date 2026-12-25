@@ -44,8 +44,7 @@ class CU143PactoDeCribadoTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName(
-            "Dado un expediente con todos sus beneficiarios limpios · Cuando se criba · Entonces sale el negocio con su representante")
+    @DisplayName("reintento del cribado con los beneficiarios ya limpios: sale solo el negocio, con su representante")
     void elNegocioVaConSuRepresentante() throws Exception {
         UUID operador = usuario();
         UUID socio = expedienteCompleto(operador);
