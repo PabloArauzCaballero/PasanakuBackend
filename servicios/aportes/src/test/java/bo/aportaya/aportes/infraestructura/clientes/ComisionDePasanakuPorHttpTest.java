@@ -46,6 +46,8 @@ class ComisionDePasanakuPorHttpTest extends BaseDeComisionPorHttp {
                             .toString());
             JsonNode enviado = JSON.readTree(tarifas.cuerpos.get(0));
             assertThat(enviado).isEqualTo(i.at("/peticion/cuerpo"));
+            // tarifas resume los bytes: el orden no puede depender del arranque, o el reintento recibe 409.
+            assertThat(tarifas.cuerpos.get(0)).contains("\"montoBase\":{\"monto\":\"500.00\",\"moneda\":\"BOB\"}");
             assertThat(enviado.has("descuento")).isFalse();
             assertThat(enviado.has("segmentoCodigo")).isFalse();
         }

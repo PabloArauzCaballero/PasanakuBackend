@@ -1,4 +1,4 @@
-> **AVANCE: 13 / 13 — 100,0 %.**
+> **AVANCE: 14 / 14 — 100,0 %.**
 
 # Reporte — Lo que tarifas rechazaba: el negocio cobra su venta y la cuota emite su QR
 
@@ -20,6 +20,7 @@
 | H1.S2.M4 | Una cotización vencida sin orden emitida no traba esa clave | `--tests '*CU21CotizacionVencida*'` | PASS · `evidencia/pruebas.txt` |
 | H1.S3.M2 | PR #991 abierto; R1 encontró un P1 y un P2, corregidos | — | Falta su nueva revisión |
 | H1.S3.M3 | Recorrido real de E4, con identidad, publicidad, nucleo, tarifas y conversaciones: compra de 45,00 = 43,50 del comercio + 1,50 de comisión; con `tarifas` apagado, se paga sola al volver; una en `PAGO_FALLIDO` se paga sola con el trabajo de E3 | Informe de E4 a esta sesión | PASS sobre `b029a5846` |
+| H1.S3.M4 | P1 de T2: después de un reinicio, `tarifas` tomaba el reintento de un cobro por otro pedido y el negocio no cobraba hasta 24 horas. El cuerpo sale ahora siempre con los mismos bytes | `:servicios:nucleo-financiero:integrationTest --tests '*CU13ContraTarifasReal*'` | FAIL antes, PASS después · `evidencia/reinicio.txt` |
 | H1.S3.M1 | Sin regresiones en los tres servicios | `check`, `integrationTest`, cobertura y `scripts/verificar_*.py` | PASS · `evidencia/pruebas.txt` |
 
 ## A medias
@@ -67,6 +68,8 @@ No se perdió nada: el saldo de la persona sigue retenido y marcado, sin vencer.
 - La orquestadora pidió que las compras trabadas se completen solas. Eso vive en `publicidad`, ajena a esta sesión: lo hace E3 con el diseño que le pasé.
 
 ## Riesgos residuales
+- Otros cuatro clientes con clave arman el cuerpo en un orden que cambia con cada arranque (los buscó R1): `LibroPorHttp` de inversiones, `BilleteraPorHttp` y `AccesosDeIdentidadPorHttp` de publicidad y `TokensDeInvitacionPorHttp` de grupos. Hoy no fallan, porque `nucleo-financiero` e `identidad` no comparan el cuerpo. Hay que ordenarlos antes de encender esa comparación ahí: va en un PR aparte.
+- Las respuestas que `tarifas` guardó antes de este arreglo pueden seguir contestando 409 hasta que venzan sus 24 horas.
 - **Nombres que no coinciden** (lo halló T2): `nucleo-financiero` cotiza `RETIRO_ACREDITADO` y `RECARGA`; el catálogo de `tarifas` tiene `RETIRO_EJECUTADO` y `RECARGA_ACREDITADA`, y `COMPRA_A_ALIADO` no existe ahí. Hoy es gratuito y no se pierde nada, pero cuando se les ponga precio no se cobraría, porque «sin concepto» se lee como gratis. Queda para el PR siguiente.
 - Una compra cuya comisión resultó inválida (AP-CU13-06, por una tarifa mal cargada) no se retoma sola al corregir la tarifa: a decidir con E3.
 - Si `tarifas` se cae justo después de cotizar y antes de guardar su respuesta, esa clave queda «en proceso» hasta 24 horas y ese pago espera. No se paga dos veces ni se pierde: sale en un reintento posterior.
