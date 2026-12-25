@@ -28,6 +28,10 @@ class DocumentoNormalizadoTest {
         "AB123456,        ab-123456,      MISMO_NUMERO",
         "1234567 LP,      1234568 LP,     DISTINTO",
         "1234567,         12345671,       DISTINTO",
+        "1234567,         123456789A,     DISTINTO",
+        "AB1234567,       CD1234567,      DISTINTO",
+        "XZ9871,          xz-9871,        MISMO_NUMERO",
+        "1234567,         12345671A,      MISMO_NUMERO",
         "AB123456,        123456,         DISTINTO"
     })
     void compara(String uno, String otro, Comparacion esperada) {
