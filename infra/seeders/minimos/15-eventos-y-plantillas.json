@@ -2475,6 +2475,19 @@
           "activa": true
         },
         {
+          "codigo": "ALARMA_RESERVADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "ALARMA_CRITICA_DEL_SISTEMA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Hay una alarma reservada de Cumplimiento sin atender: sin código ni cantidad (condición 173)",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
           "codigo": "ACCESO_DE_OPERADOR_CAMBIADO_CORREO",
           "evento_id": {
             "$ref": "evento_notificable",
@@ -6245,6 +6258,23 @@
           "cuerpo": "Hay novedades en las alarmas críticas de AportaYa: {{alarmas}}. El detalle y qué hacer en cada caso están en la campana del backoffice, con el mismo código. Este correo no lleva datos de personas ni importes.",
           "variables": {
             "alarmas": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ALARMA_RESERVADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Alarmas reservadas de Cumplimiento en AportaYa",
+          "cuerpo": "{{aviso}}",
+          "variables": {
+            "aviso": "string"
           },
           "botones": null,
           "url_encabezado_media": null,

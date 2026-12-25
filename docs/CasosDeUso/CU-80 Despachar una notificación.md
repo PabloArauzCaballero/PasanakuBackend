@@ -187,6 +187,10 @@ Dada la alarma de prueba
 Cuando notificaciones consume el pedido
 Entonces el correo dice que es una prueba
 
+Dada una alarma reservada de Cumplimiento junto con otra
+Cuando notificaciones consume el pedido
+Entonces sale en un correo aparte que no dice cuál es
+
 # Aviso de cambio de acceso de operador (CU-08 → CU-80)
 Dado un aviso de acceso de operador pedido por identidad para un destinatario con correo verificado
 Cuando notificaciones lo consume

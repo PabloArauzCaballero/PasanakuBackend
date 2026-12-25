@@ -30,6 +30,10 @@ public class AvisoDeAlarmas {
     public static final String TIPO_DEL_EVENTO = "identidad.aviso_a_superusuarios_solicitado";
     static final String EVENTO_NOTIFICABLE = "ALARMA_CRITICA_DEL_SISTEMA";
     static final String PLANTILLA = "ALARMA_CRITICA_DEL_SISTEMA_CORREO";
+    static final String PLANTILLA_RESERVADA = "ALARMA_RESERVADA_CORREO";
+    /** No es ninguna alarma: el evaluador la usa para decir que hay una reservada, sin su codigo. Va en un correo aparte. */
+    private static final String RESERVADA = "ALR-00";
+
     static final String CANAL = "CORREO";
     static final String CONSUMIDOR = "notificaciones.aviso_de_alarmas";
     static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-000000000173");
@@ -92,20 +96,40 @@ public class AvisoDeAlarmas {
         if (evento == null) {
             return false;
         }
-        String alarmas = legible(aviso.alarmas());
+        var reservadas = aviso.alarmas().stream()
+                .filter(a -> RESERVADA.equals(a.codigo()))
+                .toList();
+        var comunes =
+                aviso.alarmas().stream().filter(a -> !reservadas.contains(a)).toList();
         for (UUID destinatario : aviso.destinatarios()) {
-            despacho.ejecutar(
-                    new EntradaDespacho(
-                            evento,
-                            destinatario,
-                            CANAL,
-                            PLANTILLA,
-                            Map.of("alarmas", alarmas),
-                            true,
-                            eventoId + ":" + destinatario),
-                    ctx);
+            String clave = eventoId + ":" + destinatario;
+            if (!comunes.isEmpty()) {
+                mandar(evento, destinatario, PLANTILLA, Map.of("alarmas", legible(comunes)), clave, ctx);
+            }
+            if (!reservadas.isEmpty()) {
+                var texto = Map.of("aviso", sinRevelar(reservadas));
+                mandar(evento, destinatario, PLANTILLA_RESERVADA, texto, clave + ":reservada", ctx);
+            }
         }
         return true;
+    }
+
+    private void mandar(
+            UUID evento,
+            UUID quien,
+            String plantilla,
+            Map<String, String> datosDelTexto,
+            String clave,
+            ContextoSesion ctx) {
+        despacho.ejecutar(new EntradaDespacho(evento, quien, CANAL, plantilla, datosDelTexto, true, clave), ctx);
+    }
+
+    /** Fuera de Cumplimiento no se dice cual es ni cuantas hay. */
+    static String sinRevelar(List<Alarma> reservadas) {
+        boolean resueltas = reservadas.stream().allMatch(a -> "RESUELTA".equals(a.situacion()));
+        return resueltas
+                ? "Ya no hay alarmas reservadas de Cumplimiento sin atender."
+                : "Hay una alarma reservada de Cumplimiento sin atender.";
     }
 
     /** «ALR-16 (empezó), ALR-07 (se resolvió)». La prueba a pedido se dice prueba: que nadie salga corriendo. */

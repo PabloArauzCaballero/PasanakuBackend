@@ -20,6 +20,8 @@ import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * CU-80 · condicion 173: el correo de las alarmas criticas a los superusuarios. Base real, rol del servicio y catalogo sembrado
@@ -107,6 +109,39 @@ class CU80AvisoDeAlarmasTest extends BaseDeNotificaciones {
             assertThat((String) dsl.fetchValue(
                             "SELECT resumen FROM notificaciones.bandeja_entrada WHERE usuario_id = ?", uno))
                     .contains("ALR-99 (es una prueba: no pasó nada)");
+        });
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "DISPARADA,Hay una alarma reservada de Cumplimiento sin atender.",
+        "SIGUE,Hay una alarma reservada de Cumplimiento sin atender.",
+        "RESUELTA,Ya no hay alarmas reservadas de Cumplimiento sin atender."
+    })
+    @DisplayName(
+            "Dada una alarma reservada de Cumplimiento junto con otra · Cuando notificaciones consume el pedido · Entonces sale en un correo aparte que no dice cuál es")
+    void laReservadaNoSeRevela(String situacion, String texto) {
+        enTransaccionQueSeDeshace(() -> {
+            UUID uno = conCorreo();
+            var pedido = new Aviso(
+                    List.of(new Alarma("ALR-16", "DISPARADA", false), new Alarma("ALR-00", situacion, false)),
+                    List.of(uno),
+                    UUID.randomUUID());
+
+            comoServicio(() -> avisos.registrar(UUID.randomUUID(), pedido));
+
+            var correos = dsl.fetch(
+                    """
+                    SELECT v.asunto, e.contenido_enviado FROM notificaciones.envio_notificacion e
+                      JOIN notificaciones.notificacion n ON n.id = e.notificacion_id
+                      JOIN notificaciones.version_plantilla v ON v.id = e.version_plantilla_id
+                     WHERE n.usuario_id = ? ORDER BY v.asunto
+                    """,
+                    uno);
+            assertThat(correos).hasSize(2);
+            assertThat(correos.get(0).get(1, String.class)).contains("ALR-16").doesNotContain("ALR-00", "reservada");
+            assertThat(correos.get(1).get(0, String.class)).isEqualTo("Alarmas reservadas de Cumplimiento en AportaYa");
+            assertThat(correos.get(1).get(1, String.class)).isEqualTo(texto);
         });
     }
 
