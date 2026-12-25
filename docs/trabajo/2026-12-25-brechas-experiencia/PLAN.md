@@ -6,8 +6,9 @@
 
 ## Alcance
 - IN: repartir, revisar, devolver correcciones y fusionar a `dev`.
-- OUT: `test`, `main`, el servidor de TEST y los PR de otras sesiones (#969, #970, #971).
-- Autorización del usuario: fusionar a `dev` los PR con revisión aprobada y CI en verde.
+- IN desde las 04:55 UTC, por orden del usuario: pase a `test` y después a `main`, uno solo, con `dev` completo (H4).
+- OUT: el servidor de TEST y los PR de otras sesiones.
+- Autorización del usuario: fusionar a `dev` los PR con revisión aprobada y CI en verde; después `test` y `main`.
 - Ambigüedad: la cuenta de retiro se asume igual a la de cobro; confirmar con el usuario.
 - Dependencias entre ejecutoras: cada una trabaja contra un doble del contrato (correcto, límite e inválido, regla 65) hasta que exista el real.
 - El detalle de cada lote vive en el `PLAN.md` de su rama.
@@ -66,6 +67,48 @@
 | H2.S1.M4 | Registro de errores de app y webs | PR aprobado y fusionado | `git log origin/dev` → muestra la fusión del PR | EN CURSO |
 | H2.S1.M5 | Pantalla del libro de asientos (después de E1) | PR aprobado y fusionado | `git log origin/dev` → muestra la fusión del PR | EN CURSO |
 | H2.S1.M6 | Prueba general con el rol real de base en todos los servicios: E1 y E3 hallaron que las políticas de fila bloquean QR y compras, y las pruebas no lo ven porque corren como dueño de la base. **Primera de la tanda** | cada operación de una persona funciona con su `svc_*` y la ajena se rechaza | `./gradlew integrationTest` con roles `svc_*` → verde | EN CURSO |
+
+## H3 — Auditoría contra el pedido original y pasada final
+**CA:** Dado el pedido original de 11 puntos y lo agregado después, cuando se audita y se prueba cada flujo en tres escenarios, entonces no queda nada pedido sin hacer ni P0 o P1 abierto.
+**DoD:** todas las filas en HECHO.
+**Estado:** EN CURSO
+
+### H3.S1 — Auditoría y matriz
+**CA:** cada frase del pedido tiene un veredicto con evidencia.
+**DoD:** todas sus filas en HECHO.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | A1: auditoría del pedido original | Cada frase con veredicto y evidencia | `AUDITORIA.md` de A1 sin filas vacías | EN CURSO |
+| H3.S1.M2 | A1: matriz de flujos por tres escenarios | Cada flujo con camino feliz, peor caso y límite | `MATRIZ.md` de A1 sin celdas vacías | TODO |
+
+### H3.S2 — Pasada final sobre `dev` completo
+**CA:** cada celda de la matriz se ejecutó contra servicios reales.
+**DoD:** todas sus filas en HECHO.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H3.S2.M1 | Dinero: tres escenarios por flujo | 0 P0 y 0 P1 abiertos | salida de cada celda en la evidencia de su sesión | TODO |
+| H3.S2.M2 | Marketplace, proveedores y links | 0 P0 y 0 P1 abiertos | ídem | TODO |
+| H3.S2.M3 | Soporte, avisos, autenticador y operación | 0 P0 y 0 P1 abiertos | ídem | TODO |
+| H3.S2.M4 | Repetir lo corregido y la regresión | todas las celdas en PASS | segunda corrida de la matriz | TODO |
+
+## H4 — Pase a `test` y a `main`
+**CA:** Dado `dev` completo y H3 cerrado, cuando se fusiona, entonces TEST queda comprobado y después producción.
+**DoD:** todas las filas en HECHO.
+**Estado:** TODO
+
+### H4.S1 — Pases
+**CA:** las 21 condiciones cerradas o declaradas como decisión del usuario.
+**DoD:** todas sus filas en HECHO.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Pase a `test` | PR de D1 fusionado | `git log origin/test` contiene el pase | TODO |
+| H4.S1.M2 | Pase a `main` | PR de D1 fusionado | `git log origin/main` contiene el pase | TODO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

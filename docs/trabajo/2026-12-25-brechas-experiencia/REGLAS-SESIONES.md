@@ -132,3 +132,11 @@ Sigue abierto: vencimiento y devengo de la factura de publicidad, asientos por d
 - A `dev` sigue fusionando F1, con aprobación de la revisora y CI en verde. A `test` y a `main` fusiona solo la orquestadora. Ninguna otra sesión.
 - La orden no afloja la calidad: las condiciones de arriba se cumplen antes de fusionar a `test`; las marcadas «producción», antes de fusionar a `main`.
 - Fusionar a `test` puede desplegar solo y el cambio de esquema borra una columna: antes, respaldo probado en el servidor. Fusionar a `main` publica la landing si cambió `landing/**`: antes, sin datos de ejemplo.
+
+## Pedido del usuario del 2026-12-25 (05:07 UTC)
+
+1. Revisar a fondo si todo lo del pedido original está hecho. Puede empezar ya: sesión A1.
+2. Al terminar, pasada final ultraestricta: cada flujo en tres escenarios (camino feliz, peor escenario y escenario límite), con el código robusto en todos.
+
+- La pasada final corre sobre `dev` completo, contra servicios reales, y va ANTES del pase a `test`. Ninguna sesión prueba lo que ella misma escribió.
+- Todo P0 y P1 se corrige y se vuelve a probar; el ciclo se repite hasta que una vuelta entera termine sin ninguno.
