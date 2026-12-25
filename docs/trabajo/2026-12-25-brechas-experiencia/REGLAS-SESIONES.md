@@ -337,6 +337,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 189 | PRODUCCIÓN | Cada servicio usa su propia credencial del almacén de archivos, limitada a su carpeta | D1, E14 |
 | 190 | PRODUCCIÓN | El conflicto de interés con un negocio incluye a beneficiarios finales y representantes reemplazados; requisito para encender sus retiros | E7, E3 |
 | 191 | PRODUCCIÓN | Las búsquedas de personas viajan en el cuerpo, nunca en la dirección ni en los registros de acceso | E17, E13 |
+| 192 | PRODUCCIÓN | La app dice «Tu turno está en proceso» cuando el cobro se atrasa, exista o no la entrega, sin motivo interno | E4 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
