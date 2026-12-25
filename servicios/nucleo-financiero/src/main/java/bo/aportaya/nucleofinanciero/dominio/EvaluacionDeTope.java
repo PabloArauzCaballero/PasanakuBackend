@@ -32,8 +32,7 @@ public final class EvaluacionDeTope {
     }
 
     /** @param queda lo que todavia se puede mover, si lo que freno fue un importe. */
-    public record Resultado(
-            boolean permitido, List<Tope> evaluados, String motivoRechazo, Optional<Dinero> queda) {
+    public record Resultado(boolean permitido, List<Tope> evaluados, String motivoRechazo, Optional<Dinero> queda) {
 
         Resultado(boolean permitido, List<Tope> evaluados, String motivoRechazo) {
             this(permitido, evaluados, motivoRechazo, Optional.empty());

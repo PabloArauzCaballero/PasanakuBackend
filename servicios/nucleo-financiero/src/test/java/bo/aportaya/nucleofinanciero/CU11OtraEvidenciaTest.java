@@ -15,7 +15,8 @@ class CU11OtraEvidenciaTest extends BaseConRolReal {
     }
 
     @Test
-    @DisplayName("reintento · hecho o rechazado, la misma clave con otra evidencia devuelve el mismo retiro y no gasta la nueva")
+    @DisplayName(
+            "reintento · hecho o rechazado, la misma clave con otra evidencia devuelve el mismo retiro y no gasta la nueva")
     void elMismo() {
         UUID destino = cuentaDeCobroLista();
         UUID clave = UUID.randomUUID();
@@ -26,7 +27,9 @@ class CU11OtraEvidenciaTest extends BaseConRolReal {
 
         for (String estado : new String[] {"AUTORIZADA", "PAGADA", "RECHAZADA"}) {
             dslFixtura.execute(
-                    "UPDATE nucleo_financiero.orden_retiro SET estado = ? WHERE id = ?", estado, UUID.fromString(orden));
+                    "UPDATE nucleo_financiero.orden_retiro SET estado = ? WHERE id = ?",
+                    estado,
+                    UUID.fromString(orden));
             var otra = retirar(destino, "100.00", clave, evidencia(destino, "100.00", clave));
             assertThat(otra.estado()).as(estado + otra.crudo()).isBetween(200, 201);
             assertThat(otra.json().path("ordenRetiroId").asText()).as(estado).isEqualTo(orden);
