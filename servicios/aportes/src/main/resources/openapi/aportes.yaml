@@ -12,8 +12,10 @@
 # CU-21 · Cobrar el aporte del periodo
 #   AP-CU21-01  OBLIGACION_NO_VIGENTE · la obligacion no admite pago en su estado
 #   AP-CU21-02  MONTO_NO_COINCIDE     · el monto no cuadra con lo que se debe
-#   AP-CU21-03  SALDO_INSUFICIENTE    · lo evalua nucleo-financiero al debitar; aportes
-#                                       lo declara para que el cliente lo conozca
+#   AP-CU21-03  SALDO_INSUFICIENTE    · no alcanza para el pendiente; se le pregunta a nucleo-financiero ANTES de cobrar
+#   AP-CU21-15  SALDO_NO_VERIFICABLE  · nucleo-financiero no contesto: no se cobra, se puede reintentar
+#   AP-CU21-13  CONFIRMACION_REQUERIDA · RESERVADO para la confirmacion con segundo factor; hoy no se emite
+#   AP-CU21-14  CONFIRMACION_INVALIDA  · RESERVADO para la confirmacion con segundo factor; hoy no se emite
 #   AP-CU21-04  PERIODO_CERRADO       · el periodo del grupo ya no admite cobros
 #
 # CU-19 · Reembolsar un pago y atender una disputa
@@ -156,6 +158,7 @@ paths:
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
         # AP-CU21-01 OBLIGACION_NO_VIGENTE · AP-CU21-04 PERIODO_CERRADO
         # AP-CU21-06 OBLIGACION_AJENA · AP-CU21-07 NO_VERIFICABLE
+        # AP-CU21-03 SALDO_INSUFICIENTE · AP-CU21-15 SALDO_NO_VERIFICABLE: no se registro ningun pago
 
   /pagos/{pagoId}/reembolsos:
     post:

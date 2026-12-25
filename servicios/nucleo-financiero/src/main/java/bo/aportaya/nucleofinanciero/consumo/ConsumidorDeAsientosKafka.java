@@ -1,7 +1,9 @@
 package bo.aportaya.nucleofinanciero.consumo;
 
+import bo.aportaya.nucleofinanciero.aplicacion.AsentarConBilletera;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos.EventoRecibido;
+import bo.aportaya.nucleofinanciero.dominio.HechoConBilletera;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
@@ -37,9 +39,11 @@ public class ConsumidorDeAsientosKafka {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private final ConsumoDeAsientos consumo;
+    private final AsentarConBilletera conBilletera;
 
-    public ConsumidorDeAsientosKafka(ConsumoDeAsientos consumo) {
+    public ConsumidorDeAsientosKafka(ConsumoDeAsientos consumo, AsentarConBilletera conBilletera) {
         this.consumo = consumo;
+        this.conBilletera = conBilletera;
     }
 
     @KafkaListener(
@@ -66,9 +70,12 @@ public class ConsumidorDeAsientosKafka {
             groupId = "${spring.application.name}-asientos")
     public void alRecibir(ConsumerRecord<String, String> registro) {
         var evento = leer(registro);
-        var salida = consumo.procesar(evento);
+        // La entrega y la cobertura ademas mueven la billetera, en la misma transaccion que su asiento.
+        String resultado = HechoConBilletera.delEvento(evento.tipo()).isPresent()
+                ? conBilletera.procesar(evento).resultado().name()
+                : consumo.procesar(evento).resultado().name();
         // Identificadores, nunca importes ni datos de personas (regla 90.2).
-        BITACORA.info("evento {} ({}) -> {}", evento.eventoId(), evento.tipo(), salida.resultado());
+        BITACORA.info("evento {} ({}) -> {}", evento.eventoId(), evento.tipo(), resultado);
     }
 
     static EventoRecibido leer(ConsumerRecord<String, String> registro) {
