@@ -168,6 +168,9 @@ class GuionDeCuentasDeServicioTest(unittest.TestCase):
         por_omision = re.search(r"^POR_OMISION=\(([^)]*)\)", guion, re.M).group(1).split()
         self.assertEqual({c[0] for c in cuentas if c[3] in pedidas} - set(por_omision), set())
         self.assertTrue(all(len(c[1]) <= 12 for c in cuentas))
+        # --comprobar pide un token por cada cuenta que el compose entrega: ni una menos, ni una que nadie recibe.
+        sin_variables = re.search(r"^SIN_VARIABLES=\(([^)]*)\)", guion, re.M).group(1).split()
+        self.assertEqual(set(sin_variables), {c[0] for c in cuentas if c[3] not in pedidas})
 
 
 class InfraDelHostTest(unittest.TestCase):

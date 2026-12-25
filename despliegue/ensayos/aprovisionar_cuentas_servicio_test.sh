@@ -66,6 +66,8 @@
 # Fuera de TEST no sirve ni debe correrse: aborta si identidad no corre con el perfil `local`.
 
 POR_OMISION=(grupos entregas inversiones garantia kyc organizador nucleo-financiero erp cumplimiento publicidad transparencia aportes)
+# Tiene cuenta, pero su contenedor no la recibe (el compose no declara sus variables): --comprobar no la pide si no se la nombra.
+SIN_VARIABLES=(organizador)
 
 # servicio -> codigo publico (<= 12) · telefono SINTETICO NO ASIGNABLE (en Bolivia ningun numero empieza con 0 despues
 # del +591; cumple el patron ^\+591\d{8}$ del login) · prefijo de variables · rol.
@@ -208,6 +210,11 @@ main() {
   local entrada=""; [ "$fuente" = coolify ] && entrada="$(cat)"
   local nombrados="${#servicios[@]}"
   [ "$nombrados" -gt 0 ] || servicios=("${POR_OMISION[@]}")
+  if [ "$modo" = comprobar ] && [ "$nombrados" = 0 ]; then
+    local -a pedidas=(); local n
+    for n in "${servicios[@]}"; do [[ " ${SIN_VARIABLES[*]} " == *" $n "* ]] || pedidas+=("$n"); done
+    servicios=("${pedidas[@]}")
+  fi
 
   local PG="${PG_CONTENEDOR:-aportaya-postgres}" ENV_PG="${PG_ENV:-/opt/aportaya/postgres/.env}" BASE="${PG_BASE:-pasanaku}"
   local PY="${PYTHON_BIN:-python3}" DIR="${SECRETOS_DIR:-/opt/aportaya/secretos}"
