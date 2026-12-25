@@ -66,6 +66,11 @@ class CUIngresoAlFondoTest extends BaseDeGarantia {
         return contar("SELECT count(*)::int FROM garantia.evento_consumido WHERE id_evento = ?", evento);
     }
 
+    private static IngresoAlFondo.TransaccionReversada reversoDe(UUID original, UUID reverso, String origen) {
+        return new IngresoAlFondo.TransaccionReversada(
+                UUID.randomUUID(), UUID.randomUUID(), original, reverso, java.util.Optional.of(origen));
+    }
+
     @Test
     @DisplayName("cuadre: un recargo de Bs 25 suma 25 al saldo disponible del fondo del grupo, deja un movimiento"
             + " RECARGO_MORA con el saldo resultante, y NO cuenta como aporte del participante")
@@ -222,8 +227,7 @@ class CUIngresoAlFondoTest extends BaseDeGarantia {
         anotar(e);
         UUID reverso = UUID.randomUUID();
 
-        var r = new IngresoAlFondo.TransaccionReversada(
-                UUID.randomUUID(), UUID.randomUUID(), e.transaccionId(), reverso);
+        var r = reversoDe(e.transaccionId(), reverso, "OBLIGACION_APORTE");
         assertThat(revertir(r)).isEqualTo(Resultado.REVERTIDO);
 
         assertThat(saldoDisponible(f.fondoId())).isEqualByComparingTo("200.00");
@@ -248,8 +252,7 @@ class CUIngresoAlFondoTest extends BaseDeGarantia {
         var f = fondoCon("200.00");
         var e = alFondo(f.grupoId(), "25.00", Moneda.BOB);
         anotar(e);
-        var r = new IngresoAlFondo.TransaccionReversada(
-                UUID.randomUUID(), UUID.randomUUID(), e.transaccionId(), UUID.randomUUID());
+        var r = reversoDe(e.transaccionId(), UUID.randomUUID(), "OBLIGACION_APORTE");
 
         revertir(r);
         assertThat(revertir(r)).isEqualTo(Resultado.DUPLICADO);
@@ -265,10 +268,8 @@ class CUIngresoAlFondoTest extends BaseDeGarantia {
         var e = alFondo(f.grupoId(), "25.00", Moneda.BOB);
         anotar(e);
         UUID reverso = UUID.randomUUID();
-        var r = new IngresoAlFondo.TransaccionReversada(
-                UUID.randomUUID(), UUID.randomUUID(), e.transaccionId(), reverso);
-        var otro = new IngresoAlFondo.TransaccionReversada(
-                UUID.randomUUID(), UUID.randomUUID(), e.transaccionId(), reverso);
+        var r = reversoDe(e.transaccionId(), reverso, "OBLIGACION_APORTE");
+        var otro = reversoDe(e.transaccionId(), reverso, "OBLIGACION_APORTE");
 
         assertThat(revertir(r)).isEqualTo(Resultado.REVERTIDO);
         assertThat(revertir(otro)).isEqualTo(Resultado.DUPLICADO);
@@ -281,8 +282,7 @@ class CUIngresoAlFondoTest extends BaseDeGarantia {
     @DisplayName("compatibilidad: el reverso de una transacción que no es un recargo anotado no toca ningún fondo ni"
             + " marca el evento")
     void reversoAjeno() {
-        var r = new IngresoAlFondo.TransaccionReversada(
-                UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
+        var r = reversoDe(UUID.randomUUID(), UUID.randomUUID(), "RECARGA");
 
         assertThat(revertir(r)).isEqualTo(Resultado.NO_ES_DEL_FONDO);
         assertThat(marcas(r.eventoId())).isZero();
