@@ -122,6 +122,17 @@
 | H4.S4.M6 | Devolución del fondo de garantía (`garantia.fondo_devuelto`) con el interruptor false→true: acredita la billetera de cada persona una sola vez + mayor + persona sin billetera → cola de error | con false nada se mueve; con true cada quien recibe su parte una vez por su importe, el fondo baja lo mismo, mayor cuadra, reinicio no repite | consulta `devoluciones-sin-aplicar.sql` (D1) + SQL | TODO — pedido de D1; requiere armar un grupo con fondo y cerrarlo (setup pesado) y decidir si corre en banco-p1 o en el dev 09133123a (ver desvío). Mismo flag que M2 (confirmado). |
 | H4.S4.M7 | Comisión devengada/devuelta con el interruptor + **condición 28** (comisión apunta a cuenta de título) | el evento de comisión a 4.1 es rechazado por la base; devuelto entero y dos parciales del mismo devengo | SQL plan + trigger + runtime | A MEDIAS — **condición 28 CONFIRMADA por código+datos+base** (DISCOVERED+): tarifas asienta H INGRESO_COMISIONES=`4.1`, que en el plan dev es `es_cuenta_de_movimiento=FALSE` (TÍTULO); los imputables son `4.1.01`/`4.1.02`. La base lo hace cumplir con el trigger `tg_movimiento_cuenta_de_movimiento` en `movimiento_contable`; asientos COMISION=0. Mismo flag que M2 (ConsumidorDeComisionDevueltaKafka, confirmado). **Falta:** runtime del rechazo (inyectar un comision_devengada a 4.1 con el consumidor prendido) y los casos entero/parciales + reproceso/cuenta-corregida (dependen de la rama 28/30 de E15, "cuando pase la punta"). Evidencia `scratchpad/ciclo_central/d11-comision-cond28.txt`. |
 
+### H4.S4.M8 — Actualización con datos vivos a dev 09133123a (opción c de la orquestadora)
+**CA:** el esquema de 09133123a se aplica sobre la base viva sin perder datos, los servicios nuevos arrancan, y saldos/mayor/conteos coinciden antes y después.
+**DoD:** backup verificado + snapshot antes/después + salida de aplicar esquema + servicios healthy.
+**Estado:** A MEDIAS
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H4.S4.M8a | Fase esquema: aplicar 09133123a sobre la base viva (expand), preservando datos | 538 tablas, nada perdido, idempotente | `upgrade-esquema.txt` + snapshots | HECHO — VERIFIED: backup full verificado (10728 obj, 19 esquemas); `aportaya/esquema:0913` (aplicar-esquema.sh, expand regla 97.3) sobre la base viva → 538 tablas, crea las 4 tablas nuevas del marketplace (#1120), 2ª corrida idempotente (0 columnas agregadas). DATOS INTACTOS: asientos 104→104, movimientos 211→211, cuadre 0/0, usuarios 136→136, billeteras 141→141, siembra D13 ddb8f357 2524.00/5 movs sin cambio. |
+| H4.S4.M8b | Fase servicios: construir imágenes 09133123a (jOOQ sobre la base ya expandida) y levantarlas encima | servicios nuevos healthy, saldos/mayor/conteos = snapshot | build + `compose up -d` + comparar | TODO — pendiente el build (largo). Mientras, el código viejo corre sobre el esquema nuevo (expand, compat hacia atrás): stack sano. |
+| H4.S4.M8c | Seis escenarios de lo que entró hoy + fondo devuelto + comisiones (E15) | cada flujo con veredicto | HTTP | TODO — tras M8b; comisiones dependen de la rama de E15 |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
