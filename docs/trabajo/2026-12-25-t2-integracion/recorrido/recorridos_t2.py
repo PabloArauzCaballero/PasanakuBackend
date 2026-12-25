@@ -567,9 +567,9 @@ def r12():
     """El corte de r5 con el arreglo de E3: tras el minuto, DOS reintentos a la vez con la misma clave. Una compra, una retencion, una unidad."""
     suc = listo(); k, ev = pedido_de_compra(suc); a0, s0 = saldo("ana"), stock(); tok("ana"); t0 = time.time()
     docker("pause", NF); h, r = en_hilo(lambda: intento(lambda: comprar(suc, clave=k, ev=ev))); time.sleep(1.5); docker("kill", PU); docker("unpause", NF); h.join(40); time.sleep(4); medio = cuentas_de(k); arriba(PU)
-    pasos = [f"{time.time() - t0:.0f} s: {comprar(suc, clave=k, ev=ev).estado}"]
+    pasos = [f"{time.time() - t0:.0f} s: {dicho({'r': comprar(suc, clave=k, ev=ev)})}"] if time.time() - t0 < 55 else ["el primer reintento ya son los dos a la vez"]
     while time.time() - t0 < 62: time.sleep(1)
-    dos = [en_hilo(lambda: intento(lambda: comprar(suc, clave=k, ev=ev))) for _ in range(2)]; [x[0].join(60) for x in dos]; pasos.append("dos a la vez a los 62 s: " + ", ".join(dicho(x[1]) for x in dos))
+    dos = [en_hilo(lambda: intento(lambda: comprar(suc, clave=k, ev=ev))) for _ in range(2)]; [x[0].join(60) for x in dos]; pasos.append(f"dos a la vez, terminaron a los {time.time() - t0:.0f} s: " + ", ".join(dicho(x[1]) for x in dos))
     return una_sola("publicidad muere", k, ev, suc, a0, s0, dicho(r) + f" {medio}; " + "; ".join(pasos))
 def r13():
     """Cancelar una compra y publicidad muere en el medio: vuelve el dinero y el stock una sola vez."""
@@ -592,7 +592,7 @@ def muertes_3():
         print("   ", o[-1], flush=True)
     return f"{len(o)} resultados"
 
-F = {"r12": r12, "r13": r13, "m3": muertes_3, "m2": muertes_2, "mte": muerte_tarifas_entrega, "m": muertes, "mt": muerte_tarifas, "r10": r10, "r11": r11, "r5": r5, "r6": r6, "r7": r7, "r8": r8, "r9": r9, "inv": inv, "conf": confirmacion, "r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
+F = {"r12b": r12, "r12": r12, "r13": r13, "m3": muertes_3, "m2": muertes_2, "mte": muerte_tarifas_entrega, "m": muertes, "mt": muerte_tarifas, "r10": r10, "r11": r11, "r5": r5, "r6": r6, "r7": r7, "r8": r8, "r9": r9, "inv": inv, "conf": confirmacion, "r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
 for n in PEDIDOS:
     t0 = time.time()
     try: RES[n] = ("ANDA", F[n]())
