@@ -8,6 +8,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
@@ -141,11 +142,6 @@ public class CodigosDeDesafioEnBase implements CodigosDeDesafio {
 
     @Override
     public boolean entregado(UUID usuarioId, Instant ahora) {
-        return entregadoDesde(usuarioId, Instant.EPOCH, ahora);
-    }
-
-    @Override
-    public boolean entregadoDesde(UUID usuarioId, Instant desde, Instant ahora) {
         return Datos.comoSistema(
                 dsl,
                 () -> dsl.fetchExists(dsl.selectOne()
@@ -153,12 +149,23 @@ public class CodigosDeDesafioEnBase implements CodigosDeDesafio {
                         .where(
                                 """
                                 usuario_id = ? AND proposito = ? AND estado = 'ENVIADO' AND expira_en > ?::timestamptz
-                                AND enviado_en > ?::timestamptz
                                 """,
                                 usuarioId,
                                 PROPOSITO,
-                                utc(ahora),
-                                utc(desde))));
+                                utc(ahora))));
+    }
+
+    @Override
+    public Optional<Instant> ultimoSinUsar(UUID usuarioId) {
+        return Datos.comoSistema(dsl, () -> dsl.fetchOptional(
+                        """
+                                SELECT max(enviado_en) FROM identidad.token_verificacion
+                                 WHERE usuario_id = ? AND proposito = ? AND estado <> 'CONSUMIDO'
+                                """,
+                        usuarioId,
+                        PROPOSITO)
+                .map(fila -> fila.get(0, OffsetDateTime.class))
+                .map(OffsetDateTime::toInstant));
     }
 
     @Override

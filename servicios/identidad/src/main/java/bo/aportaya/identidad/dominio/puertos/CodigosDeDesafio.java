@@ -2,6 +2,7 @@ package bo.aportaya.identidad.dominio.puertos;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -23,8 +24,8 @@ public interface CodigosDeDesafio {
     /** {@code true} si el ultimo codigo vivo de la persona salio por el canal y el proveedor lo acepto. */
     boolean entregado(UUID usuarioId, Instant ahora);
 
-    /** {@code true} si hay un codigo vivo que salio por el canal despues de {@code desde}. */
-    boolean entregadoDesde(UUID usuarioId, Instant desde, Instant ahora);
+    /** Cuando salio el ultimo codigo de esa persona que no se uso bien: el vivo, el errado o el vencido. */
+    Optional<Instant> ultimoSinUsar(UUID usuarioId);
 
     /**
      * Presenta un valor. El codigo vivo se consume en este intento (aciertes o no: reintentar sobre el mismo es lo que la

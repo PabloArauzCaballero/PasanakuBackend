@@ -15,8 +15,8 @@ casilla hasta 24 horas y **tampoco salen los códigos de ingreso**.
   `aportaya.notificaciones.correo.enviados_24h`.
 - Con el tope lleno, envíos con `codigo_error = 'TOPE_DIARIO_DEL_CORREO'`: están esperando, no se perdieron.
 
-La casilla la comparten dos servicios y cada uno cuenta lo suyo: 330 `notificaciones` y 150 `identidad` (alta 50, recuperar la
-clave 30, ingreso 40, personal e invitaciones 30). La suma queda por debajo de 500. El registro de `identidad` dice
+La casilla la comparten dos servicios y cada uno cuenta lo suyo: 180 `notificaciones` y 300 `identidad` (confirmar dinero 200,
+alta 35, personal e invitaciones 30, ingreso 20, recuperar la clave 15). La suma queda por debajo de 500. El registro de `identidad` dice
 `Cupo de envios de PARTE: van N de TOPE`.
 
 ## Diagnóstico
@@ -30,6 +30,9 @@ La evidencia lista los cinco avisos que más correos usaron.
 - **`identidad ALTA desde la red …`:** muchas altas desde una misma conexión. En Bolivia el celular, una feria o una oficina
   comparten la misma dirección: antes de pensar en un abuso, mirar si es eso. Si lo es, subir `IDENTIDAD_CORREO_ALTA_POR_RED`.
   Se guarda una huella de la red; no se puede volver a la IP.
+- **`identidad DINERO` arriba:** al llenarse, quien no tiene autenticador no puede confirmar pagos ni retiros por un rato; se le
+  avisa y su operación queda sin hacer. Pedir a las personas que activen el autenticador, que no gasta correo. Si unas pocas
+  cuentas gastan casi todo, tratarlo como incidente.
 - **`identidad RECUPERACION` o `INGRESO` arriba:** pueden ser cuentas tomadas. Tratarlo como incidente.
 - **Reparto normal:** hay más personas. El tope quedó chico.
 

@@ -31,8 +31,13 @@ import org.springframework.web.client.ResourceAccessException;
 /** Condicion 158 · el contador comun de los correos de identidad, contra PostgreSQL real y con el rol REAL del servicio. */
 class CupoDeCorreosRepositorioTest extends BaseDeAccesoDeOperador {
 
-    /** alta 10 · recuperacion 2 · ingreso 8 · interno 4 = 24; por persona 5, por red 7. */
-    private static final RepartoDeCorreos CHICO = new RepartoDeCorreos(10, 2, 8, 4, 5, 7, 80);
+    private static final int POR_PERSONA = 5;
+
+    /** alta 10 · recuperacion 2 · ingreso 8 · dinero 6 · interno 4 = 30; por red 7. */
+    private static final RepartoDeCorreos CHICO = PiezasDeOperador.reparto(10, 2, 8, 6, 4, POR_PERSONA, 7);
+
+    /** Los numeros de application.yml, salvo el tope por persona de las otras partes. */
+    private static final RepartoDeCorreos EL_REAL = PiezasDeOperador.reparto(35, 15, 20, 200, 30, 10, 20);
 
     private final AtomicReference<Instant> hora = new AtomicReference<>(Instant.now());
 
@@ -67,8 +72,9 @@ class CupoDeCorreosRepositorioTest extends BaseDeAccesoDeOperador {
             alta(replica(), "198.51.100." + i);
             recuperar(persona());
             replica().paraIngresar(persona());
+            replica().paraConfirmarDinero(persona());
         }
-        assertThat(contar("SELECT count(*) FROM identidad.envio_de_correo")).isEqualTo(10 + 2 + 8);
+        assertThat(contar("SELECT count(*) FROM identidad.envio_de_correo")).isEqualTo(10 + 2 + 8 + 6);
     }
 
     private final List<UUID> creadas = new ArrayList<>();
@@ -109,7 +115,7 @@ class CupoDeCorreosRepositorioTest extends BaseDeAccesoDeOperador {
         for (int i = 0; i < 20; i++) {
             suyos += replica().paraIngresar(uno).hay() ? 1 : 0;
         }
-        assertThat(suyos).isEqualTo(CHICO.porPersona());
+        assertThat(suyos).isEqualTo(POR_PERSONA);
         assertThat(replica().paraIngresar(uno).motivo()).isEqualTo(Motivo.PERSONA);
         assertThat(replica().paraIngresar(otro).hay()).isTrue();
     }
@@ -138,7 +144,7 @@ class CupoDeCorreosRepositorioTest extends BaseDeAccesoDeOperador {
         assertThat(salieron).isEqualTo(CHICO.total());
         assertThat(contar("SELECT count(*) FROM identidad.envio_de_correo")).isEqualTo(CHICO.total());
         assertThat(contar("SELECT count(*) FROM identidad.envio_de_correo WHERE parte = 'ALTA'"))
-                .isLessThanOrEqualTo(CHICO.alta());
+                .isLessThanOrEqualTo(CHICO.de(Parte.ALTA));
     }
 
     @Test
@@ -146,7 +152,7 @@ class CupoDeCorreosRepositorioTest extends BaseDeAccesoDeOperador {
     void laVentanaSeCorre() {
         Instant antesDeMedianoche = Instant.parse("2026-12-26T03:59:00Z");
         hora.set(antesDeMedianoche);
-        for (int i = 0; i < CHICO.alta(); i++) {
+        for (int i = 0; i < CHICO.de(Parte.ALTA); i++) {
             assertThat(alta(replica(), "198.51.100." + i).hay()).isTrue();
         }
         hora.set(antesDeMedianoche.plus(Duration.ofMinutes(2)));
@@ -185,7 +191,7 @@ class CupoDeCorreosRepositorioTest extends BaseDeAccesoDeOperador {
         assertThat(replica().paraIngresar(ana).hay()).isTrue();
 
         UUID beto = persona();
-        for (int i = 0; i < CHICO.porPersona(); i++) {
+        for (int i = 0; i < POR_PERSONA; i++) {
             replica()
                     .devolver(
                             replica().paraIngresar(beto).reserva(),
@@ -215,18 +221,67 @@ class CupoDeCorreosRepositorioTest extends BaseDeAccesoDeOperador {
             hora.updateAndGet(h -> h.plusSeconds(61));
             comoServicio(() -> factor.emitir(ana, "CORREO", "ana@ejemplo.test"));
         }
-        assertThat(salidas.enviados).hasSize(CHICO.porPersona());
+        assertThat(salidas.enviados).hasSize(POR_PERSONA);
         hora.updateAndGet(h -> h.minus(Duration.ofMinutes(12)));
         assertThat(comoServicio(
                         () -> factor.validar(ana, "CORREO", salidas.ultimo().codigo())))
                 .isTrue();
 
-        // Usado el codigo, el siguiente no espera el minuto.
+        // Bien usado, el siguiente no espera el minuto; errado, si: un codigo malo no compra otro correo.
         UUID beto = persona();
         comoServicio(() -> factor.emitir(beto, "CORREO", "beto@ejemplo.test"));
-        comoServicio(() -> factor.validar(beto, "CORREO", "000000"));
+        comoServicio(() -> factor.validar(beto, "CORREO", salidas.ultimo().codigo()));
         int antes = salidas.enviados.size();
         comoServicio(() -> factor.emitir(beto, "CORREO", "beto@ejemplo.test"));
         assertThat(salidas.enviados).hasSize(antes + 1);
+        comoServicio(() -> factor.validar(beto, "CORREO", "000000"));
+        var sinCodigo = comoServicio(() -> factor.emitirPorCorreo(beto, "beto@ejemplo.test", true));
+        assertThat(sinCodigo.id()).isNull();
+        assertThat(sinCodigo.desde()).isBetween(hora.get(), hora.get().plusSeconds(60));
+        assertThat(salidas.enviados).hasSize(antes + 1);
+    }
+
+    @Test
+    @DisplayName(
+            "limite · diez cuentas que gastan todo lo que pueden no dejan a otra persona sin confirmar su operacion")
+    void diezCuentasNoAlcanzan() {
+        var salidas = new CorreoEnMemoria();
+        var cupo = PiezasDeOperador.cupo(new Datos(dsl), gestor(), hora::get, EL_REAL);
+        var factor = new DesafioLocal(
+                salidas,
+                new CodigosDeDesafioEnBase(dsl, new SecretoDeInvitacion(PiezasDeOperador.PEPPER)),
+                cupo,
+                hora::get);
+        List<UUID> diez = new ArrayList<>();
+        for (int i = 0; i < 10; i++) {
+            diez.add(persona());
+        }
+        for (int vuelta = 0; vuelta < 30; vuelta++) {
+            hora.updateAndGet(h -> h.plusSeconds(61));
+            for (UUID cuenta : diez) {
+                comoServicio(() -> factor.emitirPorCorreo(cuenta, "cuenta@ejemplo.test", true));
+                comoServicio(() -> factor.validar(cuenta, "CORREO", "000000"));
+                comoServicio(() -> factor.emitir(cuenta, "CORREO", "cuenta@ejemplo.test"));
+            }
+        }
+        assertThat(contar("SELECT count(*) FROM identidad.envio_de_correo WHERE parte = 'DINERO'"))
+                .isEqualTo(10 * 10);
+        int antes = salidas.enviados.size();
+        UUID ana = persona();
+        assertThat(comoServicio(() -> factor.emitirPorCorreo(ana, "ana@ejemplo.test", true))
+                        .id())
+                .isNotNull();
+        assertThat(salidas.enviados).hasSize(antes + 1);
+    }
+
+    @Test
+    @DisplayName("rechaza · una cuenta sin aprobar no gasta de los correos para confirmar dinero")
+    void sinAprobar() {
+        UUID nueva = persona();
+        dsl.execute("UPDATE identidad.usuario SET estado = 'PENDIENTE_VERIFICACION' WHERE id = ?", nueva);
+        assertThat(replica().paraConfirmarDinero(nueva).hay()).isTrue();
+        assertThat(replica().paraConfirmarDinero(persona()).hay()).isTrue();
+        assertThat(contar("SELECT count(*) FROM identidad.envio_de_correo WHERE parte = 'DINERO'"))
+                .isEqualTo(1);
     }
 }

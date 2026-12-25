@@ -6,6 +6,8 @@ import bo.aportaya.identidad.aplicacion.CodigosDeRespaldo;
 import bo.aportaya.identidad.aplicacion.EmisorDeInvitaciones;
 import bo.aportaya.identidad.aplicacion.RegistroDeEnvios;
 import bo.aportaya.identidad.dominio.RepartoDeCorreos;
+import bo.aportaya.identidad.dominio.RepartoDeCorreos.Parte;
+import bo.aportaya.identidad.dominio.RepartoDeCorreos.Tope;
 import bo.aportaya.identidad.dominio.puertos.CorreoDeCuenta;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.CodigosDeRespaldoRepositorio;
@@ -21,6 +23,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.datos.TransaccionAparte;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.transaction.PlatformTransactionManager;
 
@@ -35,7 +38,21 @@ public final class PiezasDeOperador {
 
     /** Lugar de sobra, para una suite que comparte la base. */
     public static final RepartoDeCorreos DE_SOBRA =
-            new RepartoDeCorreos(100_000, 100_000, 100_000, 100_000, 1_000, 100_000, 80);
+            reparto(100_000, 100_000, 100_000, 100_000, 100_000, 1_000, 100_000);
+
+    /** Un reparto a medida: {@code porPersona} vale para todas las partes. */
+    public static RepartoDeCorreos reparto(
+            int alta, int recuperacion, int ingreso, int dinero, int interno, int porPersona, int porRed) {
+        return new RepartoDeCorreos(
+                Map.of(
+                        Parte.ALTA, new Tope(alta, alta),
+                        Parte.RECUPERACION, new Tope(recuperacion, porPersona),
+                        Parte.INGRESO, new Tope(ingreso, porPersona),
+                        Parte.DINERO, new Tope(dinero, porPersona),
+                        Parte.INTERNO, new Tope(interno, porPersona)),
+                porRed,
+                80);
+    }
 
     /** El contador real; quien lo use con el rol del servicio le pasa un {@link GestorComoServicio}. */
     public static CupoDeCorreosEnBase cupo(

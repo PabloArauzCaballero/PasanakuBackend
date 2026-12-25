@@ -21,10 +21,12 @@ info:
     `Retry-After`: hay mas calculos a la vez de los que entran en la memoria. No se hizo nada y se puede repetir igual.
 
 
-    2.20.0 (2026-12-25) · ADITIVO, dos codigos de error nuevos: los correos que manda identidad comparten un cupo por 24 horas
+    2.20.0 (2026-12-25) · ADITIVO, tres codigos de error nuevos: los correos que manda identidad comparten un cupo por 24 horas
     corridas. `solicitarVerificacionCorreo` puede responder 422 `AP-CU01-15` (desde esa red ya se pidieron los del dia) o
     `AP-CU01-16` (entre todos ya salieron los del dia), con `detalle.desde`: el instante en que se libera un lugar. La respuesta
-    es la misma tenga o no cuenta el correo. Una app que no los conoce muestra su mensaje general.
+    es la misma tenga o no cuenta el correo. `abrirDesafioDeStepUp` puede responder 422 `AP-CU04-17` si el codigo por correo no
+    salio: no se hizo nada y `detalle.desde` dice cuando pedir otro (un minuto entre envios, y un tope por persona y por dia).
+    Con autenticador no pasa. Una app que no los conoce muestra su mensaje general.
 
     2.9.0 (2026-12-25) · ADITIVO: `abrirDesafioDeStepUp` admite `CUENTA_DESTINO` (registrar la cuenta donde se cobra, o elegir la
     principal). Lleva `ligadura` OBLIGATORIA: los cinco campos los entrega entregas 6.0.0 (`prepararCuentaDestino`,
@@ -706,6 +708,7 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
           # AP-CU04-06 FACTOR_NO_ENROLADO · AP-CU04-11 FACTOR_EN_ENFRIAMIENTO · AP-CU04-12 ATADURA_INVALIDA (step-up v2)
+          # AP-CU04-17 SIN_CODIGO_POR_AHORA: el codigo por correo no salio; `detalle.desde` dice cuando pedir otro
           # AP-CU09-14 CUENTA_EN_ESPERA (la clave se recupero hace menos de lo que pide el plazo; detalle.habilitadoDesde)
 
   /sesiones/desafios/{desafioId}/verificacion:

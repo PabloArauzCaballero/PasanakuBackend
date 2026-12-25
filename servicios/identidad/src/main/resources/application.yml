@@ -158,17 +158,26 @@ aportaya:
       client-secret: ${GMAIL_CLIENT_SECRET:}
       refresh-token: ${GMAIL_REFRESH_TOKEN:}
       from-email: ${GMAIL_FROM_EMAIL:}
-    # Condicion 158 · cuantos correos manda identidad en 24 horas corridas, entre todas las replicas. La suma de las cuatro
-    # partes mas NOTIFICACIONES_CORREO_TOPE_DIARIO tiene que quedar por debajo del limite de la casilla que comparten (500).
-    # SINTETICO, a confirmar con el uso real.
+    # Cuantos correos manda identidad en 24 horas corridas, entre todas las replicas. La suma de los `total` mas
+    # NOTIFICACIONES_CORREO_TOPE_DIARIO tiene que quedar por debajo del limite de la casilla que comparten (500). Con otra
+    # casilla se cambian estos numeros, sin tocar codigo. SINTETICO, a confirmar con el uso real.
     cupo:
-      alta: ${IDENTIDAD_CORREO_ALTA:50}
-      recuperacion: ${IDENTIDAD_CORREO_RECUPERACION:30}
-      ingreso: ${IDENTIDAD_CORREO_INGRESO:40}
-      interno: ${IDENTIDAD_CORREO_INTERNO:30}            # reservado: codigos del personal e invitaciones
-      por-persona: ${IDENTIDAD_CORREO_POR_PERSONA:15}    # de una misma parte: una sola cuenta no la agota
-      # Una red de celular o una oficina la comparten muchas personas con la misma IP.
-      alta-por-red: ${IDENTIDAD_CORREO_ALTA_POR_RED:20}
+      alta:
+        total: ${IDENTIDAD_CORREO_ALTA:35}
+        # Una red de celular, una feria o una oficina la comparten muchas personas con la misma direccion.
+        por-red: ${IDENTIDAD_CORREO_ALTA_POR_RED:20}
+      recuperacion:
+        total: ${IDENTIDAD_CORREO_RECUPERACION:15}
+        por-persona: ${IDENTIDAD_CORREO_RECUPERACION_POR_PERSONA:3}
+      ingreso:
+        total: ${IDENTIDAD_CORREO_INGRESO:20}
+        por-persona: ${IDENTIDAD_CORREO_INGRESO_POR_PERSONA:4}
+      dinero:                          # el codigo que confirma una operacion; quien tiene autenticador no lo usa
+        total: ${IDENTIDAD_CORREO_DINERO:200}
+        por-persona: ${IDENTIDAD_CORREO_DINERO_POR_PERSONA:10}
+      interno:                         # reservado: codigos del personal e invitaciones
+        total: ${IDENTIDAD_CORREO_INTERNO:30}
+        por-persona: ${IDENTIDAD_CORREO_INTERNO_POR_PERSONA:10}
       aviso-por-ciento: 80
   verificacion-correo:
     # Decision P2 (2026-12-04): codigo de correo FIJO solo en TEST, para probar el alta con cualquier correo.

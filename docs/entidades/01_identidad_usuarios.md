@@ -356,9 +356,9 @@ vale para siempre.
 
 ### `EnvioDeCorreo` / `envio_de_correo`
 
-**Qué es.** Un lugar ocupado en el cupo de correos que identidad manda directo por la casilla compartida: el código del alta, el de recuperar la clave, el de ingreso y las invitaciones.
+**Qué es.** Un lugar ocupado en el cupo de correos que identidad manda directo por la casilla compartida: el código del alta, el de recuperar la clave, el de ingreso, el que confirma una operación de dinero y las invitaciones.
 
-**Para qué sirve (negocio).** Que nadie pueda gastar los correos del día de todos. Pasado su tope se frena esa parte, y los códigos de ingreso del personal y las invitaciones siguen saliendo porque tienen un lugar reservado.
+**Para qué sirve (negocio).** Que nadie pueda gastar los correos del día de todos. Pasado su tope se frena esa parte. Confirmar dinero tiene la suya, que no usa nada más, y los códigos del personal y las invitaciones tienen un lugar reservado. Una sola cuenta no puede gastar la parte de todos.
 
 **Por qué debe existir.** La casilla admite un número fijo de correos cada 24 horas corridas; si se pasa, deja de mandar todos. Un tope por destinatario no alcanza, y uno en memoria vale por réplica.
 

@@ -15,6 +15,7 @@ import java.net.http.HttpTimeoutException;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import org.jooq.DSLContext;
@@ -35,6 +36,7 @@ public class CupoDeCorreosEnBase implements CupoDeCorreos {
 
     static final Duration VENTANA = Duration.ofHours(24);
     private static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-000000000158");
+    private static final Set<String> APROBADAS = Set.of("ACTIVO", "SUSPENDIDO");
     private static final Logger LOG = LoggerFactory.getLogger(CupoDeCorreosEnBase.class);
 
     private static final String USO =
@@ -121,6 +123,17 @@ public class CupoDeCorreosEnBase implements CupoDeCorreos {
             boolean interno = Datos.comoSistema(
                     dsl, () -> usuarios.perfilDe(dsl, usuarioId).esOperador());
             return pedir(dsl, interno ? Parte.INTERNO : Parte.INGRESO, usuarioId, null);
+        });
+    }
+
+    /** Solo una cuenta aprobada gasta de esa parte; la suspendida entra porque paga su cuota. Las demas usan la del ingreso. */
+    @Override
+    public Lugar paraConfirmarDinero(UUID usuarioId) {
+        return enPropia(dsl -> {
+            boolean aprobada = Datos.comoSistema(dsl, () -> usuarios.estadoDe(dsl, usuarioId))
+                    .filter(APROBADAS::contains)
+                    .isPresent();
+            return pedir(dsl, aprobada ? Parte.DINERO : Parte.INGRESO, usuarioId, null);
         });
     }
 

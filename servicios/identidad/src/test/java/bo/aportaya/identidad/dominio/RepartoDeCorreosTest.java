@@ -3,6 +3,7 @@ package bo.aportaya.identidad.dominio;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.identidad.PiezasDeOperador;
 import bo.aportaya.identidad.dominio.RepartoDeCorreos.Motivo;
 import bo.aportaya.identidad.dominio.RepartoDeCorreos.Parte;
 import bo.aportaya.identidad.dominio.RepartoDeCorreos.Uso;
@@ -13,8 +14,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class RepartoDeCorreosTest {
 
-    /** 60 + 20 + 40 + 30 = 150. */
-    private final RepartoDeCorreos reparto = new RepartoDeCorreos(60, 20, 40, 30, 15, 20, 80);
+    /** 60 + 20 + 40 + 30 + 30 = 180. */
+    private final RepartoDeCorreos reparto = PiezasDeOperador.reparto(60, 20, 40, 30, 30, 15, 20);
 
     @ParameterizedTest(name = "{0} con {1} de su parte y {2} en total: {3}")
     @CsvSource({
@@ -22,12 +23,14 @@ class RepartoDeCorreosTest {
         "ALTA, 60, 60, PARTE",
         "RECUPERACION, 20, 20, PARTE",
         "INGRESO, 40, 40, PARTE",
-        "ALTA, 10, 150, TOTAL",
-        "INTERNO, 0, 120, ENTRA",
-        "INTERNO, 29, 149, ENTRA",
+        "DINERO, 29, 149, ENTRA",
+        "DINERO, 30, 30, PARTE",
+        "ALTA, 10, 180, TOTAL",
+        "INTERNO, 0, 150, ENTRA",
+        "INTERNO, 29, 179, ENTRA",
         "INTERNO, 30, 30, ENTRA",
-        "INTERNO, 149, 149, ENTRA",
-        "INTERNO, 30, 150, TOTAL"
+        "INTERNO, 179, 179, ENTRA",
+        "INTERNO, 30, 180, TOTAL"
     })
     void porParte(Parte parte, int deLaParte, int total, String esperado) {
         assertThat(reparto.rechazo(parte, new Uso(total, deLaParte, 0, 0))
@@ -57,9 +60,9 @@ class RepartoDeCorreosTest {
     @Test
     @DisplayName("invalido · un tope en cero o un porcentaje imposible no arranca")
     void noArranca() {
-        assertThatThrownBy(() -> new RepartoDeCorreos(60, 20, 40, 0, 15, 20, 80))
+        assertThatThrownBy(() -> PiezasDeOperador.reparto(60, 20, 40, 30, 0, 15, 20))
                 .isInstanceOf(IllegalStateException.class);
-        assertThatThrownBy(() -> new RepartoDeCorreos(60, 20, 40, 30, 15, 20, 101))
+        assertThatThrownBy(() -> new RepartoDeCorreos(reparto.partes(), 20, 101))
                 .isInstanceOf(IllegalStateException.class);
     }
 }

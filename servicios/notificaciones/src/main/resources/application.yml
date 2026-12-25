@@ -103,14 +103,14 @@ aportaya:
       # Por request HTTP (token y envio). CU-83 corta la llamada entera en `envios.tiempo-maximo-del-proveedor`.
       tiempo-maximo: PT2S
       # Correos en 24 horas corridas que manda ESTE servicio. La casilla es una sola y la comparte con identidad, que
-      # cuenta los suyos (`aportaya.correo.cupo`, 150): la suma tiene que quedar por debajo de lo que admite Google, que publica 500 por dia para una cuenta
+      # cuenta los suyos (`aportaya.correo.cupo`, 300): la suma tiene que quedar por debajo de lo que admite Google, que publica 500 por dia para una cuenta
       # @gmail.com (support.google.com/mail/answer/22839) y 2.000 en 24 horas para Google Workspace pago
-      # (support.google.com/a/answer/166852); leido el 2026-12-25. 330 + 150 = 480 entra en las dos. Al pasarse, Google corta la casilla
+      # (support.google.com/a/answer/166852); leido el 2026-12-25. 180 + 300 = 480 entra en las dos. Al pasarse, Google corta la casilla
       # hasta 24 horas, codigos de ingreso incluidos.
-      tope-diario: ${NOTIFICACIONES_CORREO_TOPE_DIARIO:330}
+      tope-diario: ${NOTIFICACIONES_CORREO_TOPE_DIARIO:180}
       # De ese tope, lo que solo usa la seguridad de la cuenta. Los codigos e invitaciones de identidad tienen su propio cupo y ya no
       # salen de aca. SINTETICO, a confirmar con el uso real.
-      reservado-para-seguridad: ${NOTIFICACIONES_CORREO_RESERVADO:100}
+      reservado-para-seguridad: ${NOTIFICACIONES_CORREO_RESERVADO:80}
       aviso-por-ciento: 70           # del tope: escribe en el registro y dispara la alarma ALR-05 (decision del 2026-12-25)
       gmail:
         client-id: ${GMAIL_CLIENT_ID:}

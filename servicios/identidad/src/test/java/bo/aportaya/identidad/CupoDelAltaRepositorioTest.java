@@ -24,7 +24,7 @@ class CupoDelAltaRepositorioTest extends BaseDeCorreoDelAlta {
     private RepartoDeCorreos reparto;
 
     static RepartoDeCorreos reparto() {
-        return new RepartoDeCorreos(30, 5, 5, 5, 5, 20, 80);
+        return PiezasDeOperador.reparto(30, 5, 5, 5, 5, 5, 20);
     }
 
     private final ContextoSesion contexto = contexto();

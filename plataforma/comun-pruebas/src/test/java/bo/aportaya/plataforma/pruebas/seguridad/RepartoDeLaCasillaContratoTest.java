@@ -33,7 +33,7 @@ class RepartoDeLaCasillaContratoTest {
             "correo_identidad_recuperacion",
             "IDENTIDAD_CORREO_INGRESO",
             "correo_identidad_ingreso",
-            "IDENTIDAD_CORREO_INTERNO",
+            "IDENTIDAD_CORREO_DINERO", "correo_identidad_dinero", "IDENTIDAD_CORREO_INTERNO",
             "correo_identidad_interno");
 
     private static Path raiz;

@@ -13,6 +13,9 @@ public interface CupoDeCorreos {
     /** El codigo del segundo factor. El del personal interno sale de la parte reservada. */
     Lugar paraIngresar(UUID usuarioId);
 
+    /** El codigo con que una persona confirma una operacion de dinero. Su parte es la mas grande y no la usa nada mas. */
+    Lugar paraConfirmarDinero(UUID usuarioId);
+
     /** Una invitacion del personal o de un socio. {@code usuarioId} puede faltar. */
     Lugar paraInvitar(UUID usuarioId);
 

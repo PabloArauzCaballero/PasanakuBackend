@@ -1,23 +1,34 @@
 package bo.aportaya.identidad.infraestructura;
 
 import bo.aportaya.identidad.dominio.RepartoDeCorreos;
-import org.springframework.beans.factory.annotation.Value;
+import bo.aportaya.identidad.dominio.RepartoDeCorreos.Parte;
+import bo.aportaya.identidad.dominio.RepartoDeCorreos.Tope;
+import java.util.EnumMap;
+import java.util.Locale;
+import java.util.Map;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 
-/** Los topes del cupo de correos. Un valor imposible impide arrancar (regla 90.3.4). */
+/** Los topes del cupo de correos. Un valor que falta o imposible impide arrancar (regla 90.3.4). */
 @Configuration
 class ConfiguracionDelCupoDeCorreos {
 
+    private static final String RAIZ = "aportaya.correo.cupo.";
+
     @Bean
-    RepartoDeCorreos repartoDeCorreos(
-            @Value("${aportaya.correo.cupo.alta}") int alta,
-            @Value("${aportaya.correo.cupo.recuperacion}") int recuperacion,
-            @Value("${aportaya.correo.cupo.ingreso}") int ingreso,
-            @Value("${aportaya.correo.cupo.interno}") int interno,
-            @Value("${aportaya.correo.cupo.por-persona}") int porPersona,
-            @Value("${aportaya.correo.cupo.alta-por-red}") int porRed,
-            @Value("${aportaya.correo.cupo.aviso-por-ciento}") int avisoPorCiento) {
-        return new RepartoDeCorreos(alta, recuperacion, ingreso, interno, porPersona, porRed, avisoPorCiento);
+    RepartoDeCorreos repartoDeCorreos(Environment entorno) {
+        Map<Parte, Tope> partes = new EnumMap<>(Parte.class);
+        for (Parte parte : Parte.values()) {
+            String nombre = parte.name().toLowerCase(Locale.ROOT);
+            int total = numero(entorno, nombre + ".total");
+            // Al pedir el codigo del alta todavia no hay cuenta: ahi cuentan el correo y la red.
+            partes.put(parte, new Tope(total, parte == Parte.ALTA ? total : numero(entorno, nombre + ".por-persona")));
+        }
+        return new RepartoDeCorreos(partes, numero(entorno, "alta.por-red"), numero(entorno, "aviso-por-ciento"));
+    }
+
+    private static int numero(Environment entorno, String nombre) {
+        return entorno.getRequiredProperty(RAIZ + nombre, Integer.class);
     }
 }

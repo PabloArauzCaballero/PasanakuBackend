@@ -62,6 +62,7 @@ class DesafioPorCorreoTest {
         } while (segundo.equals(primero)); // uno en un millon: se pide otro
 
         assertThat(desafio.validar(usuario, "CORREO", primero)).isFalse();
+        hora = hora.plusSeconds(61);
         desafio.emitir(usuario, "CORREO", DESTINO);
         assertThat(desafio.validar(usuario, "CORREO", correo.ultimo().codigo())).isTrue();
     }

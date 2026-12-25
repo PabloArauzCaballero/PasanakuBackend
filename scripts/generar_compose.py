@@ -281,11 +281,12 @@ DE_DESARROLLO = {
     # identidad · codigo de correo fijo (P2, solo local/test): en desarrollo, vacio = aleatorio.
     "CODIGO_CORREO_FIJO": "",
     # identidad · cuantos correos manda en 24 horas (condicion 158). Con NOTIFICACIONES_CORREO_TOPE_DIARIO, menos de 500.
-    "IDENTIDAD_CORREO_ALTA": "50",
-    "IDENTIDAD_CORREO_RECUPERACION": "30",
-    "IDENTIDAD_CORREO_INGRESO": "40",
+    "IDENTIDAD_CORREO_ALTA": "35",
+    "IDENTIDAD_CORREO_RECUPERACION": "15",
+    "IDENTIDAD_CORREO_INGRESO": "20",
+    "IDENTIDAD_CORREO_DINERO": "200",
+    "IDENTIDAD_CORREO_DINERO_POR_PERSONA": "10",
     "IDENTIDAD_CORREO_INTERNO": "30",
-    "IDENTIDAD_CORREO_POR_PERSONA": "15",
     "IDENTIDAD_CORREO_ALTA_POR_RED": "20",
     # identidad · ingresos a la vez: menos que sus conexiones, y 64 MiB cada uno fuera de Java.
     "IDENTIDAD_INGRESOS_A_LA_VEZ": "4",
@@ -294,8 +295,8 @@ DE_DESARROLLO = {
     "URL_BACKOFFICE": "http://localhost:4200",
     # notificaciones · L4: en desarrollo el correo es el simulado y el despachador queda como estaba (apagado).
     "NOTIFICACIONES_CORREO_PROVEEDOR": "simulado",
-    "NOTIFICACIONES_CORREO_TOPE_DIARIO": "330",
-    "NOTIFICACIONES_CORREO_RESERVADO": "100",
+    "NOTIFICACIONES_CORREO_TOPE_DIARIO": "180",
+    "NOTIFICACIONES_CORREO_RESERVADO": "80",
     "NOTIFICACIONES_DESPACHO_HABILITADO": "false",
     # grupos · interruptores de decision pendiente: en desarrollo conservan el comportamiento de TEST.
     "ADMISION_HUMANA_OBLIGATORIA": "false",
@@ -463,13 +464,14 @@ DE_ENTORNO = {
     "GMAIL_FROM_EMAIL": "${GMAIL_FROM_EMAIL}",
     # identidad · P2 (2026-12-04): codigo de correo fijo SOLO en TEST; vacio = aleatorio. Con production no se lee.
     "CODIGO_CORREO_FIJO": "${CODIGO_CORREO_FIJO:-}",
-    # identidad · cuantos correos manda en 24 horas (condicion 158). Las cuatro partes mas NOTIFICACIONES_CORREO_TOPE_DIARIO
+    # identidad · cuantos correos manda en 24 horas (condicion 158). Las cinco partes mas NOTIFICACIONES_CORREO_TOPE_DIARIO
     # tienen que quedar por debajo del limite de la casilla que comparten.
-    "IDENTIDAD_CORREO_ALTA": "${IDENTIDAD_CORREO_ALTA:-50}",
-    "IDENTIDAD_CORREO_RECUPERACION": "${IDENTIDAD_CORREO_RECUPERACION:-30}",
-    "IDENTIDAD_CORREO_INGRESO": "${IDENTIDAD_CORREO_INGRESO:-40}",
+    "IDENTIDAD_CORREO_ALTA": "${IDENTIDAD_CORREO_ALTA:-35}",
+    "IDENTIDAD_CORREO_RECUPERACION": "${IDENTIDAD_CORREO_RECUPERACION:-15}",
+    "IDENTIDAD_CORREO_INGRESO": "${IDENTIDAD_CORREO_INGRESO:-20}",
+    "IDENTIDAD_CORREO_DINERO": "${IDENTIDAD_CORREO_DINERO:-200}",
+    "IDENTIDAD_CORREO_DINERO_POR_PERSONA": "${IDENTIDAD_CORREO_DINERO_POR_PERSONA:-10}",
     "IDENTIDAD_CORREO_INTERNO": "${IDENTIDAD_CORREO_INTERNO:-30}",
-    "IDENTIDAD_CORREO_POR_PERSONA": "${IDENTIDAD_CORREO_POR_PERSONA:-15}",
     "IDENTIDAD_CORREO_ALTA_POR_RED": "${IDENTIDAD_CORREO_ALTA_POR_RED:-20}",
     # identidad · ingresos a la vez: menos que sus conexiones (SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE) y 64 MiB cada uno
     # fuera de Java. Si no entran, identidad no arranca y lo dice.
@@ -481,8 +483,8 @@ DE_ENTORNO = {
     # notificaciones · L4: proveedor de CORREO. `simulado` por omision (no sale nada); `gmail_api` manda por la API de
     # Gmail con las mismas GMAIL_* de identidad, y sin ellas notificaciones no arranca.
     "NOTIFICACIONES_CORREO_PROVEEDOR": "${NOTIFICACIONES_CORREO_PROVEEDOR:-simulado}",
-    "NOTIFICACIONES_CORREO_TOPE_DIARIO": "${NOTIFICACIONES_CORREO_TOPE_DIARIO:-330}",
-    "NOTIFICACIONES_CORREO_RESERVADO": "${NOTIFICACIONES_CORREO_RESERVADO:-100}",
+    "NOTIFICACIONES_CORREO_TOPE_DIARIO": "${NOTIFICACIONES_CORREO_TOPE_DIARIO:-180}",
+    "NOTIFICACIONES_CORREO_RESERVADO": "${NOTIFICACIONES_CORREO_RESERVADO:-80}",
     # notificaciones · L4: el despachador de cola_envio (CU-83) nace ENCENDIDO en el desplegado; sin el no sale ningun
     # mensaje. Se apaga con NOTIFICACIONES_DESPACHO_HABILITADO=false.
     "NOTIFICACIONES_DESPACHO_HABILITADO": "${NOTIFICACIONES_DESPACHO_HABILITADO:-true}",

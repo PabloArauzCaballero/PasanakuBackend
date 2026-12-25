@@ -12,6 +12,11 @@ public final class CupoLibre implements CupoDeCorreos {
     }
 
     @Override
+    public Lugar paraConfirmarDinero(UUID usuarioId) {
+        return Lugar.reservado(UUID.randomUUID());
+    }
+
+    @Override
     public Lugar paraInvitar(UUID usuarioId) {
         return Lugar.reservado(UUID.randomUUID());
     }

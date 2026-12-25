@@ -7,6 +7,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -19,6 +20,8 @@ public final class CodigosEnMemoria implements CodigosDeDesafio {
     private record Fila(UUID id, String codigo, Instant expira, Instant entregadoEn) {}
 
     private final Map<UUID, Fila> vivos = new HashMap<>();
+    /** Cuando salio el ultimo que se presento mal: ese tambien hace esperar. */
+    private final Map<UUID, Instant> errados = new HashMap<>();
 
     @Override
     public UUID guardar(UUID usuarioId, String codigo, Instant ahora, Duration vigencia) {
@@ -39,13 +42,8 @@ public final class CodigosEnMemoria implements CodigosDeDesafio {
 
     @Override
     public boolean entregado(UUID usuarioId, Instant ahora) {
-        return entregadoDesde(usuarioId, Instant.EPOCH, ahora);
-    }
-
-    @Override
-    public boolean entregadoDesde(UUID usuarioId, Instant desde, Instant ahora) {
         var f = vivos.get(usuarioId);
-        return f != null && f.entregadoEn() != null && f.entregadoEn().isAfter(desde) && ahora.isBefore(f.expira());
+        return f != null && f.entregadoEn() != null && ahora.isBefore(f.expira());
     }
 
     @Override
@@ -54,8 +52,19 @@ public final class CodigosEnMemoria implements CodigosDeDesafio {
         if (f == null || !ahora.isBefore(f.expira())) {
             return false;
         }
-        return MessageDigest.isEqual(
+        boolean coincide = MessageDigest.isEqual(
                 f.codigo().getBytes(StandardCharsets.UTF_8),
                 (presentado == null ? "" : presentado).getBytes(StandardCharsets.UTF_8));
+        if (!coincide && f.entregadoEn() != null) {
+            errados.put(usuarioId, f.entregadoEn());
+        }
+        return coincide;
+    }
+
+    @Override
+    public Optional<Instant> ultimoSinUsar(UUID usuarioId) {
+        return Optional.ofNullable(vivos.get(usuarioId))
+                .map(Fila::entregadoEn)
+                .or(() -> Optional.ofNullable(errados.get(usuarioId)));
     }
 }

@@ -229,7 +229,7 @@ class CU09ClaveOlvidadaPedidoTest extends BaseDeClaveOlvidada {
             "rechaza · sin lugar en el cupo de correos responde igual, no manda y el codigo anterior sigue sirviendo")
     void sinLugarEnElCupo() {
         dsl.execute("DELETE FROM identidad.envio_de_correo");
-        reparto = new bo.aportaya.identidad.dominio.RepartoDeCorreos(1, 1, 1, 1, 9, 9, 80);
+        reparto = PiezasDeOperador.reparto(1, 1, 1, 1, 1, 9, 9);
         armar(Runnable::run);
         Persona ana = persona();
         UUID primero = pedirCodigo(ana.telefono(), CONOCIDO);
