@@ -10,13 +10,14 @@ Los guiones viven **fuera del repo** (scratchpad), por ser repo público y conte
 
 ## Contrato del harness común (un solo runner)
 
-1. **Un comando por flujo:** `guion_<flujo>.py <TMP> [--base-nueva]`. Con `--base-nueva` el runner
-   baja y reconstruye el stack (`ciclo_central_stack.sh --bajar` + build) antes de correr; sin la bandera,
-   usa el stack vivo (para iteración rápida).
-2. **Tres escenarios por flujo, obligatorios:** `feliz`, `peor`, `limite` (partición de equivalencia +
+1. **Un comando por flujo:** `guion_<flujo>.py <TMP>`. **Base VIVA con prefijo propio por corrida**
+   (política de la orquestadora): cada flujo crea sus personas con su prefijo y no depende de otros ni del
+   orden. **La base nueva se levanta UNA sola vez al empezar la corrida final** (no por flujo).
+2. **Cuadre ANTES y DESPUÉS de cada flujo** (no solo al final): se pega el cuadre de entrada y de salida;
+   el flujo es responsable solo de su delta.
+3. **Tres escenarios por flujo, obligatorios:** `feliz`, `peor`, `limite` (partición de equivalencia +
    valores límite + adversario). Cada uno imprime `PASA`/`NO PASA` con el comando/observación que lo sostiene.
-3. **Cuadre al final, siempre:** descuadrados del mayor = 0 y billeteras negativas = 0 (consulta pegada).
-   Un flujo con cuadre ≠ 0/0 es `NO PASA` aunque los escenarios pasen.
+   Un flujo con cuadre que cambia (descuadrados≠0 o negativos≠0) es `NO PASA` aunque los escenarios pasen.
 4. **Prohibido tocar tablas** salvo **adelantar relojes** (enfriamientos, plazos, ventanas), declarado
    en la salida como perturbación sintética reversible. Nada de `UPDATE` sobre el mayor ni sobre estados.
 5. **Aislamiento:** personas y prefijo propios (`p1-`); no leer ni pisar lo de otra sesión.
@@ -39,7 +40,8 @@ A1 ya tiene lógica HTTP verificada para varios; T2 tiene los suyos. «Nuevo» =
 | D9 · Fondo de garantía y disolución | A1 | 2 coberturas con fondo para 1, disolver con entrega en curso, dueño caído | — | **nuevo** |
 | D10 · Reversos | A1 | mismo operador, doble autorización, ya reversado, ana llama; plata gastada/período cerrado | `retiro_uif` reversa (CU-14) | lógica base lista; falta harness |
 | D11 · Libro y control de asientos | A1 | operación sin asiento (alarma), asiento tarde, rol Sistemas directo; 0/1/100k, CSV `=` | — | **nuevo** |
-| D12 · Inversiones | A1 | 2 invierten, rescate con ganancia, 2 rescates a la vez | — | **nuevo** |
+| D12 · Inversiones | A1 | **cerrado al público**: solo probar que está CERRADO (no se puede invertir) y que lo que YA existía se puede ver y no se pierde | `ciclo`/lectura | **nuevo** (alcance recortado por la orquestadora) |
+| G4 · Reembolso de un aporte | **T2** (Dinero) | — | — | de T2 (conoce la 172); no es de A1 |
 | D13 · Extracto, bloqueo y cierre | A1 | bloquear durante retiro, cerrar con plata, extracto ajeno; sin movimientos/5000/parcial | — | **nuevo** (parcial en celdas-dev) |
 
 ## Orden propuesto por A1 (sujeto a lo que diga T2)
@@ -49,11 +51,11 @@ A1 ya tiene lógica HTTP verificada para varios; T2 tiene los suyos. «Nuevo» =
 
 ## Coordinación con T2 (pendiente)
 
-Antes de escribir D3/D6/D7 (que la matriz le da a T2 y A1 ya tocó), confirmar con T2 qué ya tiene con
-guion para no duplicar y fijar el **mismo ambiente** (contenedor y prefijo). **Bloqueo declarado:** falta el
-session_id de T2; se lo pedí a la orquestadora.
+T2 = `session_017i5ct9NfrEwf4crjoW9RQS` (lo dio la orquestadora). Antes de escribir D3/D6/D7 (que la matriz
+le da a T2 y A1 ya tocó) y G4, le pregunto a T2 qué ya tiene con guion para no duplicar y fijar el **mismo
+ambiente** (contenedor y prefijo). Mensaje a T2: enviado.
 
 ## Caveat
 
-El harness y D1 se validan primero sobre el stack vivo; el `--base-nueva` (ciclo completo sobre base limpia)
-se corre al final de cada flujo. Nada de esto se declara `HECHO` sin la salida PASA/NO PASA + cuadre pegada (regla 30/40).
+Todo corre sobre base viva con prefijo propio y cuadre antes/después; la base nueva se levanta una sola vez
+al empezar la corrida final (no por flujo). Nada se declara `HECHO` sin la salida PASA/NO PASA + cuadre pegada (regla 30/40).
