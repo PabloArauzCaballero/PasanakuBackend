@@ -1,4 +1,4 @@
-> **AVANCE: 25 / 29 — 86,2 %.** Falta terminar la regresión completa.
+> **AVANCE: 29 / 31 — 93,5 %.** Falta terminar la regresión completa.
 
 # Reporte — Permisos reales de base en todos los servicios (T1)
 
@@ -16,8 +16,8 @@ a su dueña, sin corregir.
 |---|---|---|---|
 | H1.S1.M1 | Pieza común `ComoElServicio`: conexión con el rol del servicio, la del dueño y la sesión de personal | `./gradlew :plataforma:comun-pruebas:integrationTest` | PASS |
 | H1.S1.M2 | Relevamiento de los 12 servicios antes de corregir | `integrationTest --continue` | `evidencia/relevamiento.txt` |
-| H2.S1 (menos M9 y M12) | Las suites corren con su rol y pasan | `./gradlew :servicios:<x>:integrationTest` | PASS, `evidencia/verificacion.txt` |
-| H2.S2 (menos M4 y M10) | Defectos del producto corregidos (tabla siguiente) | las suites de cada servicio | PASS |
+| H2.S1 (menos M9) | Las suites corren con su rol y pasan | `./gradlew :servicios:<x>:integrationTest` | PASS, `evidencia/verificacion.txt` |
+| H2.S2 (menos M10) | Defectos del producto corregidos (tabla siguiente) | las suites de cada servicio | PASS |
 | H3.S1.M1 y M2 | Casos de los 5 servicios ajenos reproducidos y enviados | `evidencia/ajenos.txt` | 7 mensajes entregados (E1, E3, E5, E6, E7, E8, E12) |
 | H4.S1.M1 a M3 | Control en CI con autoprueba, y ADR-093 | `python3 scripts/verificar_rol_real.py --self-test` | PASS |
 
@@ -30,6 +30,8 @@ a su dueña, sin corregir.
 | garantia | No podía apelar su sanción; la restringida figuraba como no restringida; quien administra el grupo no podía proponer un reemplazo | Validar y seguir como sistema |
 | erp | Pagar una factura de proveedor y cobrar una cuenta fallaban siempre (operación de personal) | Candado consultivo en lugar de `FOR UPDATE` sobre una tabla que no admite cambios |
 | kyc | Corregir el vencimiento de su documento respondía que no había expediente | Validar y seguir como sistema |
+| publicidad | Comprar a un aliado fallaba siempre; quien administra un negocio no lo veía ni podía invitar | Reglas de fila de E3 y E7: se lee lo propio y se escribe como sistema después de autorizar |
+| auditoria (R-SEG-06) | Con retención legal vigente, la base aceptaba borrar todos los datos | La regla compara con el valor que la tabla usa, y CU-07 responde AP-CU07-03 |
 | auditoria | Pedir la supresión de sus datos fallaba siempre | El control de retención legal lee el expediente con permiso propio (`SECURITY DEFINER`) |
 | cumplimiento | El detector de operaciones inusuales leía cero reglas (tarea del sistema) | Política de solo lectura para el sistema |
 
@@ -37,10 +39,10 @@ En aportes, entregas, organizador, tarifas y transparencia los fallos eran de la
 
 ## A medias
 
-### H2.S1.M9, H2.S1.M12, H2.S2.M4 y H2.S2.M10 — tarifas y auditoria
-- Qué anda: las dos suites pasaron con su rol real antes del último cambio.
+### H2.S1.M9 y H2.S2.M10 — tarifas
+- Qué anda: la suite pasó con su rol real, y la prueba de organizador también.
 - Qué no anda: nada conocido.
-- Qué falta exactamente: repetir tarifas con la prueba nueva y auditoria con la versión final de `fn_seg_validar_anonimizacion`.
+- Qué falta exactamente: repetir tarifas con la prueba nueva, que antes no compilaba.
 - Dónde quedó: en esta rama, dentro de la regresión completa que está corriendo.
 
 ## Pendiente
@@ -52,6 +54,7 @@ dueñas y están en «No cubierto».
 
 - `evidencia/relevamiento.txt`: los fallos con el rol real antes de corregir.
 - `evidencia/defectos-en-rojo.txt`: segunda ronda en rojo (garantia, cumplimiento, grupos).
+- `evidencia/rojo-publicidad-y-retencion.txt`: compra, negocio y retención legal antes de corregir.
 - `evidencia/ajenos.txt`: casos de los servicios con ejecutora.
 - `evidencia/verificacion.txt`: suites finales, SQL y controles.
 - Artifact de capturas: ninguno, sin cambio visual.
@@ -80,9 +83,10 @@ No cambió ningún importe, asiento ni redondeo: cambió con qué sesión se esc
 ## No cubierto
 
 - **Los cinco servicios ajenos siguen con defectos** hasta que entren los PR de sus dueñas. El más grave: con el rol real
-  ninguna persona puede iniciar el segundo factor (`desafio_step_up`), y por eso tampoco un retiro que lo pida.
+  ninguna persona puede iniciar el segundo factor (`desafio_step_up`), y por eso tampoco un retiro que lo pida. E1 lo
+  corrige en #982.
 - **46 de 308 operaciones** de los doce servicios todavía no tienen prueba con rol real. Son del personal, entre
-  servicios o públicas. Los otros cinco suman 194 de 240. El tope impide que esos números crezcan.
+  servicios o públicas. Los otros cinco suman 184 de 240. El tope impide que esos números crezcan.
 - Los fallos de identidad (130) no se clasificaron uno por uno, y la corrida de publicidad se cortó por una prueba trabada.
 - El control de CI es estático: comprueba que la operación se ejercite en una prueba con el rol real, no qué afirma.
 - La prueba cambia de rol al conectar. No ejercita el inicio de sesión con clave de cada servicio ni PgBouncer.
@@ -91,7 +95,8 @@ No cambió ningún importe, asiento ni redondeo: cambió con qué sesión se esc
 ## Desvíos del plan
 
 - El plan pedía entregar en PR chicos, por grupos. Solo hay una rama autorizada, así que es un PR con commits separados
-  por servicio.
+  por servicio. Las reglas de publicidad y la retención legal también van acá, aunque se pidieron en PR propios.
+- publicidad estaba fuera de alcance; entró por pedido de la orquestadora, con los arreglos de E3 y E7.
 - H2.S2 se agregó durante el trabajo, a medida que aparecieron los defectos.
 
 ## Riesgos residuales
@@ -109,4 +114,5 @@ No cambió ningún importe, asiento ni redondeo: cambió con qué sesión se esc
 - **Decidido (ADR-093):** la persona lee sus filas, el servicio escribe como sistema después de validar la titularidad.
   Es el criterio que ya usaba la casa.
 - **Decidido:** el control usa un tope por servicio que solo puede bajar, en lugar de exigir las 548 operaciones hoy.
+- **A confirmar con cumplimiento:** si `BORRADO_PARCIAL` también debe frenarse con retención vigente. Supuesto tomado: no.
 - **A confirmar con Pablo:** si se corrigen los retiros que hayan quedado a medias en TEST.

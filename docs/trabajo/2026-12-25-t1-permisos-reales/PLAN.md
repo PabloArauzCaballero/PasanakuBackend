@@ -23,7 +23,9 @@
 - `verificar_matriz_negativa.py` ya exige una prueba negativa por operación, pero no mira con qué rol corre.
 
 ## Ambigüedades registradas
-- Ninguna de negocio al abrir. Si un rechazo puede ser una regla deseada, se registra y no se abre el permiso.
+- **A confirmar con cumplimiento:** ¿un `BORRADO_PARCIAL` también debe frenarse con retención vigente? Supuesto: no, porque
+  borra solo lo que el catálogo de retención ya liberó.
+- Ninguna otra de negocio al abrir. Si un rechazo puede ser una regla deseada, se registra y no se abre el permiso.
 
 ## H1 — El mecanismo común, con un par de servicios
 **CA:** Dado un servicio, cuando corre su suite de integración, entonces el código bajo prueba usa `svc_*` y solo las
@@ -60,7 +62,7 @@ fixturas usan al dueño.
 | H2.S1.M9 | tarifas | Suite con `svc_tarifas`, roto corregido | `./gradlew :servicios:tarifas:integrationTest` | A MEDIAS: falta correrla con la prueba nueva, ya corregida |
 | H2.S1.M10 | cumplimiento | Suite con `svc_cumplimiento`, roto corregido | `./gradlew :servicios:cumplimiento:integrationTest` | HECHO |
 | H2.S1.M11 | erp | Suite con `svc_erp`, roto corregido | `./gradlew :servicios:erp:integrationTest` | HECHO |
-| H2.S1.M12 | auditoria | Suite con `svc_auditoria`, roto corregido | `./gradlew :servicios:auditoria:integrationTest` | A MEDIAS: paso; se repite por el cambio final del SQL |
+| H2.S1.M12 | auditoria | Suite con `svc_auditoria`, roto corregido | `./gradlew :servicios:auditoria:integrationTest` | HECHO |
 
 ### H2.S2 — Defectos del producto encontrados al relevar (agregados al plan durante el trabajo)
 **CA:** la persona (o el personal) puede completar la operación con el rol real, y lo ajeno se rechaza.
@@ -71,13 +73,15 @@ fixturas usan al dueño.
 | H2.S2.M1 | inversiones: ordenar, ver, sincronizar y rescatar una inversión daba 42501 a toda persona | La persona invierte y rescata; otra persona no la ve | `./gradlew :servicios:inversiones:integrationTest` | HECHO |
 | H2.S2.M2 | grupos: al retirarse, la persona quedaba ACTIVA con su cupo libre y su liquidación emitida | Queda RETIRADA y un segundo pedido se rechaza | `./gradlew :servicios:grupos:integrationTest --tests '*CU65*'` | HECHO |
 | H2.S2.M3 | erp: pagar una factura y cobrar una cuenta daba 42501 por un `FOR UPDATE` sobre tabla append-only | Se registran, y dos pagos simultáneos no se pasan del saldo | `./gradlew :servicios:erp:integrationTest --tests '*CU10[34]*'` | HECHO |
-| H2.S2.M4 | auditoria: pedir la supresión de datos daba 42501 en el trigger de retención | La solicitud se registra y la retención legal se respeta | `./gradlew :servicios:auditoria:integrationTest --tests '*CU07*'` | A MEDIAS: paso; se repite por el cambio final del SQL |
+| H2.S2.M4 | auditoria: pedir la supresión de datos daba 42501 en el trigger de retención | La solicitud se registra y la retención legal se respeta | `./gradlew :servicios:auditoria:integrationTest --tests '*CU07*'` | HECHO |
 | H2.S2.M5 | kyc: corregir la fecha de vencimiento del documento propio respondía «no hay un expediente abierto» | La fecha propia se guarda; la ajena es 403 | `./gradlew :servicios:kyc:integrationTest --tests '*CU02Expediente*'` | HECHO |
 | H2.S2.M6 | garantia: quien administra el grupo no podía proponer un reemplazo (404 sobre su propio expediente) | Propone, aprueba y ejecuta; otro grupo recibe 404 | `./gradlew :servicios:garantia:integrationTest --tests '*CU66*'` | HECHO |
 | H2.S2.M7 | Pruebas de lecturas de la persona sin cobertura con rol real (grupos y aportes) | Lo propio se ve y lo ajeno no | `./gradlew :servicios:grupos:integrationTest --tests '*LecturasDeLaPersona*'` | HECHO |
 | H2.S2.M8 | garantia: apelar la propia sanción daba 42501, y a la persona restringida se le informaba que no lo estaba | Apela y ve su restricción; la ajena se rechaza | `./gradlew :servicios:garantia:integrationTest --tests '*CU2[5-7]*'` | HECHO |
 | H2.S2.M9 | cumplimiento: el detector de operaciones inusuales leía cero reglas como sistema | Con una regla vigente, alerta | `./gradlew :servicios:cumplimiento:integrationTest` | HECHO |
 | H2.S2.M10 | organizador y tarifas: operaciones de la persona sin prueba con rol real | Aprobar una tarea y leer el tarifario corren con `svc_*` | `./gradlew :servicios:organizador:integrationTest :servicios:tarifas:integrationTest --tests '*RolReal*'` | A MEDIAS: organizador paso; falta tarifas |
+| H2.S2.M11 | publicidad (pedido de la orquestadora): comprar a un aliado y administrar un negocio daban 42501 o 404 | Lo propio funciona; otra persona, otro negocio y un vínculo revocado se rechazan | `./gradlew :servicios:publicidad:integrationTest --tests '*RolReal*'` | HECHO |
+| H2.S2.M12 | auditoria (P1 de R4): la retención legal vigente no frenaba un borrado total | La base lo rechaza y CU-07 responde AP-CU07-03 | `./gradlew :servicios:auditoria:integrationTest --tests '*CU07*'` | HECHO |
 
 ## H3 — Los servicios con ejecutora
 **CA:** su dueña tiene el caso reproducido. **DoD:** mensaje enviado y evidencia en disco. **Estado:** TODO
