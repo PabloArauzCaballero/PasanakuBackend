@@ -92,6 +92,11 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · CU-19 y CU-33 (R-BIL-52, R-TAR-25): quien rechazo una devolucion pedida y por que. NULL en las demas.
+    ("historial_estado_reembolso", "motivo"),
+    ("devolucion_comision", "rechazada_por"),
+    ("devolucion_comision", "motivo_rechazo"),
+    ("devolucion_comision", "rechazada_en"),
     # 2026-12-25 · CU-14 (R-BIL-27): quien rechazo una solicitud de reverso y por que. NULL en las que no se rechazaron.
     ("solicitud_reverso", "rechazada_por"),
     ("solicitud_reverso", "motivo_rechazo"),

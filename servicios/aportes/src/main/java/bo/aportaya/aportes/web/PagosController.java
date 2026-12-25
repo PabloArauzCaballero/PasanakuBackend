@@ -1,6 +1,7 @@
 package bo.aportaya.aportes.web;
 
 import bo.aportaya.aportes.aplicacion.CU100RecibirWebhookPasarela;
+import bo.aportaya.aportes.aplicacion.CU19RechazarReembolso;
 import bo.aportaya.aportes.aplicacion.CU19ReembolsarPago;
 import bo.aportaya.aportes.aplicacion.CU99EnrutarProveedor;
 import bo.aportaya.aportes.aplicacion.ConsultarPlataformaDePagos;
@@ -9,6 +10,7 @@ import bo.aportaya.aportes.web.generado.PagosApi;
 import bo.aportaya.aportes.web.generado.modelo.EntradaDisputa;
 import bo.aportaya.aportes.web.generado.modelo.EntradaEnrutamiento;
 import bo.aportaya.aportes.web.generado.modelo.EntradaProveedor;
+import bo.aportaya.aportes.web.generado.modelo.EntradaRechazo;
 import bo.aportaya.aportes.web.generado.modelo.EntradaReembolso;
 import bo.aportaya.aportes.web.generado.modelo.PaginaDeReembolsosPendientes;
 import bo.aportaya.aportes.web.generado.modelo.ProveedorDePagoResumen;
@@ -237,12 +239,28 @@ public class PagosController implements PagosApi {
                 .toList());
     }
 
+    private static final String AUTORIZA = "REVERSO_AUTORIZAR";
+
     private ObjectProvider<ReembolsosPendientes> pendientes;
+    private ObjectProvider<CU19RechazarReembolso> rechazo;
 
     /** Por setter: el constructor no cambia. */
     @Autowired
-    void conPendientes(ObjectProvider<ReembolsosPendientes> pendientes) {
+    void conPendientes(ObjectProvider<ReembolsosPendientes> pendientes, ObjectProvider<CU19RechazarReembolso> rechazo) {
         this.pendientes = pendientes;
+        this.rechazo = rechazo;
+    }
+
+    /** Quien lo pidio es un participante: entra por la alternativa y solo retira el suyo. */
+    @Override
+    @Permiso(AUTORIZA)
+    @PermisoAlternativo("BILLETERA_OPERAR")
+    public ResponseEntity<Void> rechazarReembolso(UUID reembolsoId, EntradaRechazo cuerpo) {
+        Traza.marcarCasoDeUso("CU-19", reembolsoId.toString());
+        var ctx = sesion.actual();
+        boolean delCargo = sesion.permisos().contains(AUTORIZA) || AUTORIZA.equals(ctx.rol());
+        rechazo.getObject().rechazar(reembolsoId, cuerpo.getMotivo(), delCargo, ctx);
+        return ResponseEntity.noContent().build();
     }
 
     @Override

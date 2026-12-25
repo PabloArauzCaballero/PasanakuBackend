@@ -488,6 +488,7 @@ CREATE TRIGGER tg_beneficiario_sustituido_inmutable
 | R-BIL-38 | La retención de un retiro la cierra solo su orden: liberada únicamente si la orden está RECHAZADA, ejecutada únicamente si está PAGADA, y no vence mientras la orden esté viva | Nada del retiro se libera ni se gasta dos veces (F1.L4.M21, regla 91.1.5) | [[CU-13 Retener y liberar saldo]] |
 | R-BIL-39 | Un rescate de inversión dice de qué orden sale y nunca acredita más que el capital de esa orden que todavía está en la custodia, contando los reversos | El rescate de una persona no se paga con capital de otra | [[CU-125 Liquidar el rescate y acreditar al titular]] |
 | R-BIL-46 | Quien tiene una billetera en una transacción no pide ni autoriza su reverso, ni rechaza el que pidió otra persona; el titular de una billetera bloqueada no levanta el bloqueo. Lo del negocio y lo del grupo (sus miembros viven en `publicidad` y `grupos`) lo exige el servicio, que sin respuesta no opera | Nadie decide sobre su propia plata (R-SEG-04, regla 91.4; condición 105) | [[CU-14 Reversar una transacción]] · [[CU-17 Bloquear saldo por orden de autoridad]] |
+| R-BIL-52 | Un reembolso rechazado dice por qué, y de ese estado no sale | Rechazo con rastro y sin vuelta atrás (condición 160) | [[CU-19 Reembolsar un pago y atender una disputa]] |
 
 ```sql
 -- R-BIL-01 · partida doble interna (diferido: se valida al COMMIT)
@@ -1326,6 +1327,14 @@ CREATE UNIQUE INDEX uq_historial_estado_pago_salida
   ON historial_estado_pago (pago_id, estado_anterior);
 CREATE UNIQUE INDEX uq_historial_estado_reembolso_salida
   ON historial_estado_reembolso (reembolso_id, estado_anterior);
+
+-- R-BIL-52 · un reembolso rechazado dice por qué, y de ese estado no sale (condición 160). Que lo ejecuten y lo rechacen a la
+-- vez lo resuelve uq_historial_estado_reembolso_salida: de SOLICITADO se sale una sola vez.
+ALTER TABLE historial_estado_reembolso DROP CONSTRAINT IF EXISTS ck_historial_estado_reembolso_rechazo;
+ALTER TABLE historial_estado_reembolso
+  ADD CONSTRAINT ck_historial_estado_reembolso_rechazo CHECK (
+      estado_anterior <> 'RECHAZADO' AND (estado_nuevo <> 'RECHAZADO' OR motivo IS NOT NULL)
+  );
 -- R-BIL-36 · el aviso de la pasarela se cierra una sola vez (F1.L1.M08, parte webhook): se sale de RECIBIDO por un
 -- solo estado, y dos procesamientos simultaneos del mismo aviso chocan aca, no en un if previo.
 CREATE UNIQUE INDEX uq_historial_estado_webhook_salida
@@ -1583,6 +1592,7 @@ ALTER TABLE limite_operativo_billetera
 | R-TAR-22 | Quien solicita la devolución de una comisión no la autoriza: dos personas, dos peticiones | Cuatro ojos reales (P-13) · dec7 H1.S1.M3 | [[CU-33 Devolver comisión y emitir nota de crédito]] |
 | R-TAR-23 | Una cotización es de quien la pidió: con la misma clave, otra cuenta obtiene la suya, y la misma cuenta con otro importe, hecho o tarifario se rechaza | Idempotencia (regla 91.1.4) · revisión de #991, 2026-12-25 | [[CU-30 Cotizar la comisión antes de operar]] |
 | R-TAR-24 | Quien pagó una comisión no pide ni autoriza su devolución | Nadie decide sobre su propia plata (R-SEG-04, regla 91.4; condición 105) | [[CU-33 Devolver comisión y emitir nota de crédito]] |
+| R-TAR-25 | Una devolución de comisión rechazada dice quién y por qué, no tiene quien la autorice y no cambia más | Rechazo con rastro y sin vuelta atrás (condición 160) | [[CU-33 Devolver comisión y emitir nota de crédito]] |
 
 ```sql
 -- R-TAR-01 · un solo tarifario vigente por código y rango
@@ -1743,6 +1753,25 @@ DROP TRIGGER IF EXISTS tg_devolucion_ajena ON devolucion_comision;
 CREATE TRIGGER tg_devolucion_ajena
   BEFORE INSERT OR UPDATE ON devolucion_comision
   FOR EACH ROW EXECUTE FUNCTION tarifas.fn_tar_devolucion_ajena();
+
+-- R-TAR-25 · una devolución rechazada dice quién y por qué, y no cambia más (condición 160). Se puede pedir otra.
+ALTER TABLE devolucion_comision DROP CONSTRAINT IF EXISTS ck_devolucion_comision_rechazo;
+ALTER TABLE devolucion_comision
+  ADD CONSTRAINT ck_devolucion_comision_rechazo CHECK (
+      (estado = 'RECHAZADA') = (rechazada_por IS NOT NULL)
+      AND (estado <> 'RECHAZADA'
+           OR (motivo_rechazo IS NOT NULL AND rechazada_en IS NOT NULL AND autorizada_por IS NULL))
+  );
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_devolucion_rechazada_final() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION 'R-TAR-25: la devolucion % esta rechazada y no cambia', OLD.id;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_devolucion_rechazada_final ON devolucion_comision;
+CREATE TRIGGER tg_devolucion_rechazada_final
+  BEFORE UPDATE ON devolucion_comision
+  FOR EACH ROW WHEN (OLD.estado = 'RECHAZADA')
+  EXECUTE FUNCTION tarifas.fn_tar_devolucion_rechazada_final();
 
 -- R-TAR-12 · consumidor final: precio con impuestos incluidos
 ALTER TABLE concepto_tarifa

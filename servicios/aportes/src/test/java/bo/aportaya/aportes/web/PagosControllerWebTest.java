@@ -315,4 +315,54 @@ class PagosControllerWebTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items").isEmpty());
     }
+
+    @MockitoBean
+    private bo.aportaya.aportes.aplicacion.CU19RechazarReembolso rechazar;
+
+    @Test
+    @DisplayName("rechazo: 204 con el permiso; sin token 401, sin permiso 403, motivo corto o campo de mas 400")
+    void rechazo() throws Exception {
+        var ruta = "/pagos/reembolsos/00000000-0000-4000-8000-0000000000aa/rechazo";
+        var bien = "{\"motivo\":\"No corresponde: estaba bien cobrado.\"}";
+        var conPermiso = Sesiones.enSesion(
+                Sesiones.USUARIO, java.util.UUID.randomUUID(), "RESPONSABLE_RIESGOS", "REVERSO_AUTORIZAR");
+        mvc.perform(post(ruta).contentType(MediaType.APPLICATION_JSON).content(bien))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post(ruta)
+                        .with(Sesiones.como("AUDITOR", "AUDITORIA_LEER"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(bien))
+                .andExpect(status().isForbidden());
+        for (String mal : new String[] {"{\"motivo\":\"no va\"}", bien.replace("}", ",\"autorizadaPor\":\"x\"}")}) {
+            mvc.perform(post(ruta)
+                            .with(conPermiso)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(mal))
+                    .andExpect(status().isBadRequest());
+        }
+        org.mockito.Mockito.verifyNoInteractions(rechazar);
+        mvc.perform(post(ruta)
+                        .with(conPermiso)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(bien))
+                .andExpect(status().isNoContent());
+        org.mockito.Mockito.verify(rechazar)
+                .rechazar(
+                        org.mockito.ArgumentMatchers.any(),
+                        org.mockito.ArgumentMatchers.any(),
+                        org.mockito.ArgumentMatchers.eq(true),
+                        org.mockito.ArgumentMatchers.any());
+        // Un participante entra a retirar el suyo, y el caso de uso se entera de que no es del cargo.
+        mvc.perform(post(ruta)
+                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(bien))
+                .andExpect(status().isNoContent());
+        org.mockito.Mockito.verify(rechazar)
+                .rechazar(
+                        org.mockito.ArgumentMatchers.any(),
+                        org.mockito.ArgumentMatchers.any(),
+                        org.mockito.ArgumentMatchers.eq(false),
+                        org.mockito.ArgumentMatchers.any());
+    }
 }

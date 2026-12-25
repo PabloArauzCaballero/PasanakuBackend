@@ -1088,6 +1088,7 @@ COMMENT ON COLUMN aportes.historial_estado_reembolso.estado_anterior IS '[NEGOCI
 COMMENT ON COLUMN aportes.historial_estado_reembolso.estado_nuevo IS '[NEGOCIO] Atributo que representa estado nuevo en el modelo de `historial_estado_reembolso`. [SISTEMA] varchar(15), obligatoria (NOT NULL).';
 COMMENT ON COLUMN aportes.historial_estado_reembolso.ejecutado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN aportes.historial_estado_reembolso.fecha_hora IS '[NEGOCIO] Marca temporal o fecha de hora en `historial_estado_reembolso`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN aportes.historial_estado_reembolso.motivo IS '[NEGOCIO] Justificación declarada o causal que originó la creación, rechazo o transición del registro. [SISTEMA] varchar(300), opcional.';
 COMMENT ON TABLE aportes.disputa_pago IS '[NEGOCIO] El reclamo formal sobre un pago: contracargo, desconocimiento del cargo, monto incorrecto.. Los contracargos son una realidad de cualquier sistema con tarjetas, y tienen **plazo legal de respuesta** (`fechaLimiteRespuesta`). Perder ese plazo significa perder la plata automáticamente, sin importar quién tenga razón. Esta entidad existe en buena medida para que ese reloj sea visible y accionable.
 
 `evidencias` acumula lo que se va a presentar: la constancia, el registro de escaneo del QR, la confirmación de recepción. [SISTEMA] Esquema `aportes`, servicio dueño `aportes`.';
@@ -3650,6 +3651,9 @@ COMMENT ON COLUMN tarifas.devolucion_comision.estado IS '[NEGOCIO] Estado operat
 COMMENT ON COLUMN tarifas.devolucion_comision.solicitada_en IS '[NEGOCIO] Marca temporal o fecha de solicitada en `devolucion_comision`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN tarifas.devolucion_comision.ejecutada_en IS '[NEGOCIO] Marca temporal o fecha de ejecutada en `devolucion_comision`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN tarifas.devolucion_comision.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] varchar(100), opcional.';
+COMMENT ON COLUMN tarifas.devolucion_comision.rechazada_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN tarifas.devolucion_comision.motivo_rechazo IS '[NEGOCIO] Atributo que representa motivo rechazo en el modelo de `devolucion_comision`. [SISTEMA] varchar(300), opcional.';
+COMMENT ON COLUMN tarifas.devolucion_comision.rechazada_en IS '[NEGOCIO] Marca temporal o fecha de rechazada en `devolucion_comision`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE tarifas.cuenta_por_cobrar_comision IS '[NEGOCIO] Los dos finales alternativos del devengo: se devuelve o queda por cobrar.. La devolución tipifica el motivo —entrega anulada, error de tarifa, reclamo procedente, falla de servicio— porque cada uno alimenta un indicador distinto: los errores de tarifa son deuda técnica, las fallas de servicio son riesgo operativo, y los reclamos procedentes son el indicador que mira el defensor del consumidor financiero.
 
 La cuenta por cobrar conecta con la gestión de cobranza (M8), reutilizando toda la maquinaria que ya existe para la mora de aportes. [SISTEMA] Esquema `tarifas`, servicio dueño `tarifas`.';
