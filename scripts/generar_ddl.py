@@ -96,6 +96,8 @@ COLUMNAS_AGREGADAS = {
     ("cribado_contraparte", "fuerza"),
     # 2026-12-25 · condicion 125: si se pudo comparar el documento de la persona. NULL en lo que no es una persona.
     ("cribado_contraparte", "documento_comparado"),
+    # 2026-12-25 · R-UIF-24: que formulario cubre el reporte. NULL en los de antes: lo dice el codigo de su catalogo.
+    ("reporte_regulatorio", "formulario"),
     # 2026-12-25 · R-UIF-23: con que coincidio (resumen con clave) y que decision anterior se aplico. NULL en los de antes.
     ("cribado_contraparte", "huella_coincidencias"),
     ("cribado_contraparte", "decision_previa_id"),

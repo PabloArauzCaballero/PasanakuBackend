@@ -77,11 +77,11 @@
   {
    "nombre": "cumplimiento",
    "descripcion": "Cumplimiento Regulatorio y Consumidor Financiero. Que una inspección se responda con consultas, no armando carpetas.",
-   "tablas": 58,
-   "tablasDeNegocio": 55,
-   "columnas": 664,
-   "relaciones": 114,
-   "appendOnly": 5,
+   "tablas": 59,
+   "tablasDeNegocio": 56,
+   "columnas": 669,
+   "relaciones": 116,
+   "appendOnly": 6,
    "conDatosPersonales": 13,
    "servicio": "cumplimiento"
   },
@@ -26078,6 +26078,107 @@
    ]
   },
   {
+   "tabla": "registro_en_reporte",
+   "esquema": "cumplimiento",
+   "tipo": "NEGOCIO",
+   "modulo": "12",
+   "nombreModulo": "Cumplimiento Regulatorio y Consumidor Financiero",
+   "servicio": "cumplimiento",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "Qué registros de operaciones entraron en cada reporte regulatorio.",
+    "negocio": "Saber qué se informó y qué no. Un registro puede nacer después de generarse el reporte de su mes.",
+    "porQue": "El registro es append-only y no puede guardar en qué reporte entró. Sin esta tabla, lo que quedó afuera no se ve."
+   },
+   "notaDeSistema": "Append-only; se escribe en la transacción que genera el reporte. fn_uif_registros_fuera_de_reporte lista lo que no está en ninguno (R-UIF-24), y lo usan la pantalla de control y la alarma ALR-40.\n\n*Fuente: CU-41, CU-43; servicios/cumplimiento/.../ReporteRegulatorioRepositorio.java.*",
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "reporte_regulatorio_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "reporte_regulatorio",
+     "negocio": "Referencia por clave foránea a la entidad reporte_regulatorio.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a reporte_regulatorio, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "cumplimiento"
+    },
+    {
+     "nombre": "registro_operacion_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "registro_operacion_relevante",
+     "negocio": "Referencia por clave foránea a la entidad registro_operacion_relevante.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a registro_operacion_relevante, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "cumplimiento"
+    },
+    {
+     "nombre": "incluido_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de incluido en registro_en_reporte.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "reporte_regulatorio_id",
+      "tabla": "reporte_regulatorio",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_registro_en_reporte_reporte_regulatorio_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "registro_operacion_id",
+      "tabla": "registro_operacion_relevante",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_registro_en_reporte_registro_operacion_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de registro_operacion_relevante, reporte_regulatorio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-43",
+     "titulo": "Remitir los reportes mensuales a la UIF",
+     "endpoints": []
+    }
+   ]
+  },
+  {
    "tabla": "registro_operacion_relevante",
    "esquema": "cumplimiento",
    "tipo": "NEGOCIO",
@@ -26435,10 +26536,20 @@
       "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
       "obligatoria": false
+     },
+     {
+      "columna": "registro_operacion_id",
+      "tabla": "registro_en_reporte",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_registro_en_reporte_registro_operacion_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
      }
     ]
    },
-   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de catalogo.umbral_reporte_uif, declaracion_origen_fondos, identidad.usuario, nucleo_financiero.transaccion_billetera, registro_operacion_relevante, reporte_regulatorio. La referencian registro_operacion_relevante. Reglas nombradas: ck_operelev_ventana, ck_operelev_tipo_cambio, ck_operelev_declaracion, ck_operelev_periodo, uq_operelev_tx_umbral, ix_operelev_periodo, ix_operelev_usuario_fecha.",
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de catalogo.umbral_reporte_uif, declaracion_origen_fondos, identidad.usuario, nucleo_financiero.transaccion_billetera, registro_operacion_relevante, reporte_regulatorio. La referencian registro_en_reporte, registro_operacion_relevante. Reglas nombradas: ck_operelev_ventana, ck_operelev_tipo_cambio, ck_operelev_declaracion, ck_operelev_periodo, uq_operelev_tx_umbral, ix_operelev_periodo, ix_operelev_usuario_fecha.",
    "clasificacion": {
     "personales": 0,
     "financieros": 3,
@@ -27261,6 +27372,16 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "formulario",
+     "tipo": "VARCHAR(10)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa formulario en el modelo de reporte_regulatorio.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
      "nombre": "fecha_corte",
      "tipo": "DATE",
      "nulable": false,
@@ -27417,6 +27538,16 @@
      },
      {
       "columna": "reporte_regulatorio_id",
+      "tabla": "registro_en_reporte",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_registro_en_reporte_reporte_regulatorio_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "reporte_regulatorio_id",
       "tabla": "envio_regulatorio",
       "esquema": "cumplimiento",
       "columnaDestino": "id",
@@ -27427,7 +27558,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de catalogo_reporte_regulatorio, identidad.usuario. La referencian envio_regulatorio, registro_operacion_relevante. Reglas nombradas: ck_reporte_regulatorio_moneda, ck_reporte_en_cero, uq_reporte_catalogo_periodo, ck_reporte_segregacion, ix_reporte_vencidos.",
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de catalogo_reporte_regulatorio, identidad.usuario. La referencian envio_regulatorio, registro_en_reporte, registro_operacion_relevante. Reglas nombradas: ck_reporte_regulatorio_moneda, ck_reporte_en_cero, uq_reporte_catalogo_periodo, ck_reporte_segregacion, ix_reporte_vencidos.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,

@@ -653,3 +653,15 @@ listas se consultaron.
 | Designación del oficial de cumplimiento | [[oficial_cumplimiento]] |
 
 Ninguna de esas respuestas requiere armar nada: son consultas.
+
+### `RegistroEnReporte` / `registro_en_reporte`
+
+**Qué es.** Qué registros de operaciones entraron en cada reporte regulatorio.
+
+**Para qué sirve (negocio).** Saber qué se informó y qué no. Un registro puede nacer después de generarse el reporte de su mes.
+
+**Por qué debe existir.** El registro es append-only y no puede guardar en qué reporte entró. Sin esta tabla, lo que quedó afuera no se ve.
+
+**A nivel de sistema.** Append-only; se escribe en la transacción que genera el reporte. `fn_uif_registros_fuera_de_reporte` lista lo que no está en ninguno (`R-UIF-24`), y lo usan la pantalla de control y la alarma `ALR-40`.
+
+*Fuente: CU-41, CU-43; `servicios/cumplimiento/.../ReporteRegulatorioRepositorio.java`.*

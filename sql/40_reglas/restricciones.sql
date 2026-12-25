@@ -1883,9 +1883,12 @@ BEGIN
   IF OLD.causa = 'COINCIDENCIA' THEN
     SELECT c.resultado, c.resuelto_por INTO v_resultado, v_resuelto_por
       FROM cumplimiento.cribado_contraparte c WHERE c.id = OLD.origen_id;
-    IF v_resultado IS DISTINCT FROM 'DESCARTADA' OR NEW.liberado_por IS NULL OR NEW.liberado_por = v_resuelto_por THEN
+    IF v_resultado IS DISTINCT FROM 'DESCARTADA' OR NEW.liberado_por IS NULL OR NEW.liberado_por = v_resuelto_por
+       OR NEW.liberado_por = OLD.usuario_id THEN
       RAISE EXCEPTION 'R-UIF-22: el freno % lo libera otra persona, despues de descartar la coincidencia', OLD.id;
     END IF;
+  ELSIF NOT EXISTS (SELECT 1 FROM cumplimiento.persona_por_cribar p WHERE p.id = OLD.origen_id AND p.cribada_en IS NOT NULL) THEN
+    RAISE EXCEPTION 'R-UIF-22: el control de alta % termina cuando se criba a la persona', OLD.id;
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
@@ -1894,6 +1897,23 @@ DROP TRIGGER IF EXISTS tg_freno_de_salidas_liberar ON cumplimiento.freno_de_sali
 CREATE TRIGGER tg_freno_de_salidas_liberar
   BEFORE UPDATE ON cumplimiento.freno_de_salidas
   FOR EACH ROW EXECUTE FUNCTION cumplimiento.fn_uif_liberar_freno();
+
+-- R-UIF-24 · los registros que nacieron después de generarse el reporte de su mes y no están en ninguno. Un reporte de antes de
+-- este control no tiene anotado qué incluyó: ahí decide la fecha. Corre con los permisos de quien pregunta.
+CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_registros_fuera_de_reporte()
+RETURNS TABLE (registro_id UUID, formulario VARCHAR, periodo TEXT, registrada_en TIMESTAMPTZ, reporte_generado_en TIMESTAMPTZ) AS $$
+  SELECT r.id, r.formulario, trim(r.periodo_remision), r.registrada_en, max(p.generado_en)
+    FROM cumplimiento.registro_operacion_relevante r
+    JOIN cumplimiento.reporte_regulatorio p ON p.periodo = trim(r.periodo_remision)
+    JOIN cumplimiento.catalogo_reporte_regulatorio c ON c.id = p.catalogo_reporte_id
+   WHERE r.formulario LIKE COALESCE(p.formulario, c.codigo)
+     AND NOT EXISTS (SELECT 1 FROM cumplimiento.registro_en_reporte e WHERE e.registro_operacion_id = r.id)
+     AND NOT EXISTS (SELECT 1 FROM cumplimiento.reporte_regulatorio v
+                       JOIN cumplimiento.catalogo_reporte_regulatorio k ON k.id = v.catalogo_reporte_id
+                      WHERE v.formulario IS NULL AND v.periodo = p.periodo AND r.formulario LIKE k.codigo
+                        AND r.registrada_en <= v.generado_en)
+   GROUP BY r.id, r.formulario, r.periodo_remision, r.registrada_en
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
 
 -- R-UIF-21 · lo que debía generar formulario y no lo tiene. Es la comparación independiente del motor: no usa su código,
 -- mide de nuevo cada operación evaluada contra el umbral que regía ese día (art. 52 y 53: ventana en días calendario que
@@ -2098,6 +2118,9 @@ CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_cribado_transicion() RETURNS trig
 BEGIN
   IF OLD.resultado <> 'COINCIDENCIA_POTENCIAL' THEN
     RAISE EXCEPTION 'R-UIF-14: el cribado % ya esta %; no cambia mas', OLD.id, OLD.resultado;
+  END IF;
+  IF NEW.resuelto_por = OLD.usuario_id THEN
+    RAISE EXCEPTION 'R-UIF-14: nadie resuelve su propia coincidencia (cribado %)', OLD.id;
   END IF;
   IF NEW.resultado NOT IN ('CONFIRMADA', 'DESCARTADA') THEN
     RAISE EXCEPTION 'R-UIF-14: una coincidencia potencial solo se resuelve como CONFIRMADA o DESCARTADA (cribado %)', OLD.id;
@@ -2481,6 +2504,9 @@ BEGIN
     ELSIF r.esq = 'publicidad' AND r.t = 'compra_a_aliado' THEN
       -- El titular es quien compro, no la billetera: el duenio de una cuenta se resolveria leyendo nucleo_financiero.
       cond := 'comprada_por = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema()';
+    ELSIF r.t IN ('salidas_de_persona', 'pagos_a_persona') THEN
+      -- Condicion 125 (deber de reserva): ni la persona ni quien opera; solo el sistema, que decide sin mostrarlo.
+      cond := 'fn_seg_es_sistema()';
     ELSIF NOT (r.t = ANY (visibles_por_titular) OR r.t = ANY (lectura_por_titular)) THEN
       cond := 'fn_seg_rol_privilegiado() OR fn_seg_es_sistema()';  -- denegar por omisión
     ELSIF r.por_usuario THEN

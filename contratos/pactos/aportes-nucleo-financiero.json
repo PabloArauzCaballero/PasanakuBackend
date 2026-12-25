@@ -13,8 +13,8 @@
     "grupoId": "uuid",
     "monto": "cadena decimal con dos decimales",
     "moneda": "ISO-4217",
-    "motivo": "SALDO_INSUFICIENTE, o CUENTA_NO_DISPONIBLE si de esa billetera no sale dinero (no dice por que). Los dos son definitivos",
-    "codigo": "AP-CU12-01 o AP-CU12-03, segun el motivo"
+    "motivo": "DEBITO_NO_APLICADO: unico valor, definitivo. No distingue la causa (antes: SALDO_INSUFICIENTE)",
+    "codigo": "AP-CU12-01"
   },
   "consumidorExige": ["pagoId", "obligacionId", "motivo"],
   "ejemplo": {
@@ -23,7 +23,7 @@
     "grupoId": "c0000000-0000-4000-8000-000000000003",
     "monto": "500.00",
     "moneda": "BOB",
-    "motivo": "SALDO_INSUFICIENTE",
+    "motivo": "DEBITO_NO_APLICADO",
     "codigo": "AP-CU12-01"
   },
   "garantias": [

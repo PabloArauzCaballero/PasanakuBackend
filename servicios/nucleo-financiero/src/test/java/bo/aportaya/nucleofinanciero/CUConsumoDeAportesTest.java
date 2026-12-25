@@ -193,7 +193,7 @@ class CUConsumoDeAportesTest extends BaseDeAportes {
         // llega despues NO resucita el aporte: reprocesar el mismo evento es un duplicado.
         var sinFondos = aporte("0.00");
         var llegaPrimero = cobrado(sinFondos, "400.00");
-        assertThat(procesar(llegaPrimero).resultado()).isEqualTo(Resultado.RECHAZADO_POR_SALDO);
+        assertThat(procesar(llegaPrimero).resultado()).isEqualTo(Resultado.NO_APLICADO);
         assertThat(transacciones(sinFondos.obligacion())).isZero();
         assertThat(asientosDeAportes(sinFondos.grupo())).isZero();
         assertThat(marcas(llegaPrimero.eventoId())).isEqualTo(1);

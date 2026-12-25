@@ -155,7 +155,8 @@ public class AuditoriaController implements AuditoriaApi {
                 antesDe,
                 antesDeId,
                 sesion.actual(),
-                OrigenDeLaPeticion.ip());
+                OrigenDeLaPeticion.ip(),
+                veLoReservado());
         return ResponseEntity.ok(pagina);
     }
 
@@ -163,7 +164,7 @@ public class AuditoriaController implements AuditoriaApi {
     @Permiso("AUDITORIA_LEER")
     public ResponseEntity<EventoBitacora> consultarEventoBitacora(UUID id) {
         return bitacoraCasoDeUso
-                .buscarPorId(id, sesion.actual(), OrigenDeLaPeticion.ip())
+                .buscarPorId(id, sesion.actual(), OrigenDeLaPeticion.ip(), veLoReservado())
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
@@ -196,5 +197,10 @@ public class AuditoriaController implements AuditoriaApi {
         }
 
         return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
+    }
+
+    /** El deber de reserva: el detalle de los controles sobre personas es de Cumplimiento, no de toda la auditoria. */
+    private boolean veLoReservado() {
+        return sesion.permisos().contains("OPERACIONES_RELEVANTES_VER");
     }
 }

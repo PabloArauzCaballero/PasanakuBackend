@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import bo.aportaya.nucleofinanciero.aplicacion.AplicarSalidasDePersona.Resultado;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAportes;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
@@ -35,13 +36,12 @@ class SalidasFrenadasRepositorioTest extends BaseDeSalidasFrenadas {
                     .isEqualTo("AP-CU13-20");
         }
         var cuota = cobrado(a, "100.00", "BOB", "BILLETERA_MOVIL");
-        assertThat(comoServicio(() -> procesar(cuota)).resultado())
-                .isEqualTo(ConsumoDeAportes.Resultado.RECHAZADO_POR_CUENTA);
+        assertThat(comoServicio(() -> procesar(cuota)).resultado()).isEqualTo(ConsumoDeAportes.Resultado.NO_APLICADO);
         assertThat(contar(
                         """
                         SELECT count(*)::int FROM nucleo_financiero.evento_dominio
                          WHERE tipo = 'nucleo_financiero.aporte_no_aplicado' AND agregado_id = ?
-                           AND payload ->> 'motivo' = 'CUENTA_NO_DISPONIBLE'
+                           AND payload ->> 'motivo' = 'DEBITO_NO_APLICADO'
                         """,
                         a.obligacion()))
                 .isEqualTo(1);
@@ -89,11 +89,15 @@ class SalidasFrenadasRepositorioTest extends BaseDeSalidasFrenadas {
             assertThat(frenada.get(i).getMessage().toLowerCase(java.util.Locale.ROOT))
                     .doesNotContain("lista", "cumplimiento", "control", "uif", "coincid", "fren", "bloque");
         }
-        // Con la sesion de la persona la fila no se ve.
-        int visibles = comoServicio(() -> new Datos(dsl).conContexto(contextoDe(a.usuario()), d -> d.fetchOne(
-                        "SELECT count(*)::int FROM nucleo_financiero.salidas_de_persona")
-                .get(0, Integer.class)));
-        assertThat(visibles).isZero();
+        // Con la sesion de la persona o de quien opera, la fila no se ve.
+        for (String rol : List.of("PARTICIPANTE", "BACKOFFICE")) {
+            var sesion =
+                    ContextoSesion.de(a.usuario(), rol, contextoDe(a.usuario()).traza());
+            int visibles = comoServicio(() -> new Datos(dsl).conContexto(sesion, d -> d.fetchOne(
+                            "SELECT count(*)::int FROM nucleo_financiero.salidas_de_persona")
+                    .get(0, Integer.class)));
+            assertThat(visibles).as(rol).isZero();
+        }
     }
 
     @Test

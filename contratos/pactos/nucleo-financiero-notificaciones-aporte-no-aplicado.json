@@ -17,7 +17,7 @@
   "grupoId": "f0000000-0000-4000-8000-000000000003",
   "monto": "25.00",
   "moneda": "BOB",
-  "motivo": "SALDO_INSUFICIENTE",
+  "motivo": "DEBITO_NO_APLICADO",
   "codigo": "AP-CU12-01"
  },
  "garantias": [

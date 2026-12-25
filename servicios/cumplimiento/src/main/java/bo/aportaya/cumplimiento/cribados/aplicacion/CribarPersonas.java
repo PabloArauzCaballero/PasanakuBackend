@@ -123,8 +123,8 @@ public class CribarPersonas {
                         boolean esAlta = !frenos.yaPasoElAlta(dsl, p.usuarioId());
                         guardar(dsl, cribado, esAlta);
                         // Primero el freno de la coincidencia y despues se suelta el del alta: no queda un hueco.
-                        freno.liberar(dsl, p.usuarioId(), p.id(), Optional.empty(), UUID.randomUUID());
                         esperas.hecha(dsl, p.id(), ahora());
+                        freno.liberar(dsl, p.usuarioId(), p.id(), Optional.empty(), UUID.randomUUID());
                         n++;
                     }
                 }

@@ -94,7 +94,8 @@ class CUBitacoraDeAccesosTest extends BaseDeAuditoria {
                                 null,
                                 null,
                                 contexto(),
-                                "10.0.0.8"));
+                                "10.0.0.8",
+                                false));
 
         assertThat(pagina.getItems())
                 .anySatisfy(e -> assertThat(e.getEntidadId()).isEqualTo(usuario));
@@ -111,7 +112,17 @@ class CUBitacoraDeAccesosTest extends BaseDeAuditoria {
         var consulta = new ConsultarBitacora(new Datos(dsl), new BitacoraRepositorio(), new ObjectMapper());
 
         transaccion.execute(t -> consulta.listar(
-                "usuario_interno", "CAMBIO_PERMISOS", actor, null, null, 100, null, null, contexto(), "10.0.0.8"));
+                "usuario_interno",
+                "CAMBIO_PERMISOS",
+                actor,
+                null,
+                null,
+                100,
+                null,
+                null,
+                contexto(),
+                "10.0.0.8",
+                false));
 
         // dos eventos del mismo actor: una sola fila (una por persona listada)
         assertThat((Long) dslFixtura.fetchValue(
@@ -121,7 +132,66 @@ class CUBitacoraDeAccesosTest extends BaseDeAuditoria {
                 .isEqualTo(1L);
 
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> transaccion.execute(t -> consulta.listar(
-                        "usuario_interno", "CAMBIO_PERMISOS", actor, null, null, 100, null, null, contexto(), null)))
+                        "usuario_interno",
+                        "CAMBIO_PERMISOS",
+                        actor,
+                        null,
+                        null,
+                        100,
+                        null,
+                        null,
+                        contexto(),
+                        null,
+                        false)))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    @DisplayName(
+            "reserva: un control sobre personas se ve sin quien, que ni por que; con el permiso de Cumplimiento, completo")
+    void loReservado() {
+        UUID actor = fixtura.usuarioConId(UUID.randomUUID());
+        UUID cribado = UUID.randomUUID();
+        for (String entidad : java.util.List.of("cribado_contraparte", "freno_de_salidas")) {
+            dslFixtura.execute(
+                    """
+                    INSERT INTO comun.bitacora_evento
+                        (id, entidad, entidad_id, accion, actor_usuario_id, actor_rol, origen, correlation_id, valor_nuevo, motivo,
+                         fecha_hora)
+                    VALUES (gen_random_uuid(), ?, ?, 'CAMBIO_ESTADO', ?, 'BACKOFFICE', 'PANEL_ADMIN', gen_random_uuid(),
+                            '{"fundamento":"texto reservado"}', 'motivo reservado', now())
+                    """,
+                    entidad,
+                    cribado,
+                    actor);
+            var consulta = new ConsultarBitacora(new Datos(dsl), new BitacoraRepositorio(), new ObjectMapper());
+            for (boolean deCumplimiento : new boolean[] {false, true}) {
+                var fila = transaccion
+                        .execute(t -> consulta.listar(
+                                entidad,
+                                null,
+                                null,
+                                null,
+                                null,
+                                100,
+                                null,
+                                null,
+                                contexto(),
+                                "10.0.0.8",
+                                deCumplimiento))
+                        .getItems()
+                        .stream()
+                        .filter(e -> cribado.equals(e.getEntidadId()))
+                        .findFirst()
+                        .orElseThrow();
+                assertThat(fila.getMotivo() != null).isEqualTo(deCumplimiento);
+                assertThat(fila.getValorNuevo() != null).isEqualTo(deCumplimiento);
+                assertThat(fila.getActorUsuarioId() != null).isEqualTo(deCumplimiento);
+                var una = transaccion
+                        .execute(t -> consulta.buscarPorId(fila.getId(), contexto(), "10.0.0.8", deCumplimiento))
+                        .orElseThrow();
+                assertThat(una.getMotivo() != null).isEqualTo(deCumplimiento);
+            }
+        }
     }
 }

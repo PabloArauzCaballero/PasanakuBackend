@@ -16304,7 +16304,7 @@
     "modulo": "cumplimiento",
     "cu": null,
     "proposito": "Formularios que faltan y operaciones que no se pudieron medir",
-    "explicacionNegocio": "Compara lo que debia generar formulario con lo generado (R-UIF-21) en los ultimos dias configurados, y lista lo que sigue sin medir (R-UIF-20) desde que rigen los umbrales; lo anterior solo se cuenta. Los totales son de todo lo revisado; cada lista trae las 50 primeras. No nombra personas ni importes. Exige OPERACIONES_RELEVANTES_VER.",
+    "explicacionNegocio": "Compara lo que debia generar formulario con lo generado (R-UIF-21) en los ultimos dias configurados, y lista lo que sigue sin medir (R-UIF-20) desde que rigen los umbrales; lo anterior solo se cuenta. Tambien lista los registros de un mes ya reportado que no estan en ningun reporte (R-UIF-24), de cualquier antiguedad. Los totales son de todo lo revisado; cada lista trae las 50 primeras. No nombra personas ni importes. Exige OPERACIONES_RELEVANTES_VER.",
     "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `consultarControlDeOperaciones`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "ALTO",
@@ -16396,6 +16396,20 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo sinMedir de la operación"
+        },
+        {
+          "nombre": "totalFueraDeReporte",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo totalFueraDeReporte de la operación"
+        },
+        {
+          "nombre": "fueraDeReporte",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fueraDeReporte de la operación"
         }
       ]
     },
@@ -16411,6 +16425,10 @@
         {}
       ],
       "sinMedir": [
+        {}
+      ],
+      "totalFueraDeReporte": 0,
+      "fueraDeReporte": [
         {}
       ]
     },

@@ -32,4 +32,13 @@ public interface FormulariosDeOperaciones {
 
     record SinMedir(
             UUID transaccionId, String estado, String moneda, LocalDate fecha, OffsetDateTime recibidaEn, int total) {}
+
+    /** De un mes ya reportado y en ningun reporte (R-UIF-24). */
+    public record FueraDeReporte(
+            UUID registroId,
+            String formulario,
+            String periodo,
+            OffsetDateTime registradaEn,
+            OffsetDateTime reporteGeneradoEn,
+            int total) {}
 }

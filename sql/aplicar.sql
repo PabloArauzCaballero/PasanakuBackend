@@ -314,6 +314,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/12_cumplimiento_asfi/operacion_evaluada_uif.sql
 \ir 10_tablas/12_cumplimiento_asfi/catalogo_reporte_regulatorio.sql
 \ir 10_tablas/12_cumplimiento_asfi/reporte_regulatorio.sql
+\ir 10_tablas/12_cumplimiento_asfi/registro_en_reporte.sql
 \ir 10_tablas/12_cumplimiento_asfi/envio_regulatorio.sql
 \ir 10_tablas/12_cumplimiento_asfi/observacion_regulatoria.sql
 \ir 10_tablas/12_cumplimiento_asfi/requerimiento_autoridad.sql

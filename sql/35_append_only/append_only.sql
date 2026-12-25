@@ -288,6 +288,11 @@ CREATE TRIGGER tg_registro_acceso_datos_append_only
   BEFORE UPDATE OR DELETE ON comun.registro_acceso_datos
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_registro_en_reporte_append_only ON cumplimiento.registro_en_reporte;
+CREATE TRIGGER tg_registro_en_reporte_append_only
+  BEFORE UPDATE OR DELETE ON cumplimiento.registro_en_reporte
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_registro_incumplimiento_append_only ON garantia.registro_incumplimiento;
 CREATE TRIGGER tg_registro_incumplimiento_append_only
   BEFORE UPDATE OR DELETE ON garantia.registro_incumplimiento

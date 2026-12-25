@@ -94,9 +94,8 @@ public class ConsumoDeAportes {
         DUPLICADO,
         YA_APLICADO,
         CANAL_SIN_BILLETERA,
-        /** Rechazos DEFINITIVOS: no se movio nada y se publico {@code aporte_no_aplicado} para compensar. */
-        RECHAZADO_POR_SALDO,
-        RECHAZADO_POR_CUENTA
+        /** Rechazo DEFINITIVO: no se movio nada y se publico {@code aporte_no_aplicado} para compensar. */
+        NO_APLICADO
     }
 
     public record Salida(Resultado resultado, Optional<UUID> transaccionId, Optional<UUID> asientoId) {
@@ -211,15 +210,14 @@ public class ConsumoDeAportes {
                     CodigoError.de(12, 3), hacia.billetera + " esta " + destino.estado() + ".", detalle(aporte));
         }
         if (!origen.salidasHabilitadas()) {
-            return AvisosDeAportes.rechazarPorCuenta(outbox, dsl, aporte);
+            return AvisosDeAportes.rechazar(outbox, dsl, aporte);
         }
         // El saldo sale del LIBRO, no de la cache: lo que autoriza un debito es lo que el libro dice ahora.
         if (!porQr && monto.esMayorQue(origen.disponible()) && !origen.permiteNegativo()) {
             // Rechazo DEFINITIVO (no se arregla reprocesando): se compensa. Nada se escribio todavia, asi que se
             // publica el
             // hecho en la misma transaccion que la marca de consumo y `aportes` revierte el pago (saga, regla 98.3).
-            AvisosDeAportes.rechazarPorSaldo(outbox, dsl, aporte);
-            return Salida.sinEfecto(Resultado.RECHAZADO_POR_SALDO);
+            return AvisosDeAportes.rechazar(outbox, dsl, aporte);
         }
 
         // 3. El asiento PRIMERO (apunta a la transaccion que va a existir) y la transaccion con el asiento ya enlazado.

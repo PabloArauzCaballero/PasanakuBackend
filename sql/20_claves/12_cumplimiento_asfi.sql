@@ -489,6 +489,16 @@ ALTER TABLE cumplimiento.reclamo_cliente
   ADD CONSTRAINT fk_reclamo_cliente_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE cumplimiento.registro_en_reporte DROP CONSTRAINT IF EXISTS fk_registro_en_reporte_registro_operacion_id;
+ALTER TABLE cumplimiento.registro_en_reporte
+  ADD CONSTRAINT fk_registro_en_reporte_registro_operacion_id
+  FOREIGN KEY (registro_operacion_id) REFERENCES cumplimiento.registro_operacion_relevante (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.registro_en_reporte DROP CONSTRAINT IF EXISTS fk_registro_en_reporte_reporte_regulatorio_id;
+ALTER TABLE cumplimiento.registro_en_reporte
+  ADD CONSTRAINT fk_registro_en_reporte_reporte_regulatorio_id
+  FOREIGN KEY (reporte_regulatorio_id) REFERENCES cumplimiento.reporte_regulatorio (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE cumplimiento.registro_operacion_relevante DROP CONSTRAINT IF EXISTS fk_registro_operacion_relevante_declaracion_origen_fondos_id;
 ALTER TABLE cumplimiento.registro_operacion_relevante
   ADD CONSTRAINT fk_registro_operacion_relevante_declaracion_origen_fondos_id

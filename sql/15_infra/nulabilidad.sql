@@ -317,6 +317,7 @@ ALTER TABLE cumplimiento.reporte_operacion_sospechosa ALTER COLUMN aprobado_por 
 ALTER TABLE cumplimiento.reporte_operacion_sospechosa ALTER COLUMN enviado_en DROP NOT NULL;
 ALTER TABLE cumplimiento.reporte_operacion_sospechosa ALTER COLUMN numero_radicado DROP NOT NULL;
 ALTER TABLE cumplimiento.reporte_regulatorio ALTER COLUMN aprobado_por DROP NOT NULL;
+ALTER TABLE cumplimiento.reporte_regulatorio ALTER COLUMN formulario DROP NOT NULL;
 ALTER TABLE cumplimiento.reporte_regulatorio ALTER COLUMN generado_en DROP NOT NULL;
 ALTER TABLE cumplimiento.reporte_regulatorio ALTER COLUMN generado_por DROP NOT NULL;
 ALTER TABLE cumplimiento.reporte_regulatorio ALTER COLUMN hash_archivo DROP NOT NULL;

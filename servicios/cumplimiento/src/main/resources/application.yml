@@ -136,6 +136,10 @@ cumplimiento:
     # lote L3, sin fuente regulatoria: lo fija cumplimiento (regla 97.5.4). La coincidencia exacta y el NIT igual
     # cuentan siempre.
     umbral-similitud: 0.9
+    # Condicion 125: cribar personas en el alta y con cada lista nueva. Apagado hasta que existan las rutas de identidad y kyc: con
+    # ellas ausentes nadie se cribaria y toda alta quedaria sin poder sacar dinero. Es obligatorio encenderlo antes de PRODUCCION.
+    personas:
+      habilitado: ${CRIBADO_PERSONAS_HABILITADO:false}
     # R-UIF-23: la clave del resumen de cada coincidencia. Sale del almacen de secretos. Vacia, no se guarda el resumen y ningun
     # descarte anterior se reutiliza: todo se revisa de nuevo. Cambiarla tiene ese mismo efecto, una vez.
     huella:

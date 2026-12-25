@@ -35,6 +35,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class CribadosController implements CribadosApi {
 
     private final CU143CribarContraparte cribar;
+    private static final String OFICIAL = "OFICIAL_CUMPLIMIENTO";
+
     private final CU143ConsultarCribado consultar;
     private final CU143ResolverCribado resolver;
     private final LiberarSalidas liberar;
@@ -58,9 +60,13 @@ public class CribadosController implements CribadosApi {
     @PermisoAlternativo("OFICIAL_CUMPLIMIENTO")
     public ResponseEntity<Cribado> consultarCribado(UUID cribadoId) {
         return consultar
-                .ejecutar(cribadoId, sesion.actual())
+                .ejecutar(cribadoId, !esDeCumplimiento(), sesion.actual())
                 .map(ficha -> ResponseEntity.ok(aContrato(ficha)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    private boolean esDeCumplimiento() {
+        return OFICIAL.equals(sesion.actual().rol()) || sesion.permisos().contains(OFICIAL);
     }
 
     @Override

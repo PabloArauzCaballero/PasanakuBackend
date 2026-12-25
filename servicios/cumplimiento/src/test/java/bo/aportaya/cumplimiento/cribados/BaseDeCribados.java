@@ -146,7 +146,7 @@ abstract class BaseDeCribados {
     }
 
     static Optional<FichaDeCribado> leer(UUID cribadoId) {
-        Optional<FichaDeCribado> leida = transaccion.execute(t -> consultar.ejecutar(cribadoId, publicidad()));
+        Optional<FichaDeCribado> leida = transaccion.execute(t -> consultar.ejecutar(cribadoId, true, publicidad()));
         return leida;
     }
 

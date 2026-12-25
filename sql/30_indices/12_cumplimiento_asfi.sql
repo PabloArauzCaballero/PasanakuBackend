@@ -160,6 +160,12 @@ CREATE INDEX IF NOT EXISTS ix_reporte_regulatorio_estado
 CREATE INDEX IF NOT EXISTS ix_reporte_regulatorio_fecha_limite
   ON cumplimiento.reporte_regulatorio (fecha_limite);
 
+CREATE INDEX IF NOT EXISTS ix_registro_en_reporte_reporte_regulatorio_id
+  ON cumplimiento.registro_en_reporte (reporte_regulatorio_id);
+
+CREATE INDEX IF NOT EXISTS ix_registro_en_reporte_registro_operacion_id
+  ON cumplimiento.registro_en_reporte (registro_operacion_id);
+
 CREATE INDEX IF NOT EXISTS ix_envio_regulatorio_reporte_regulatorio_id
   ON cumplimiento.envio_regulatorio (reporte_regulatorio_id);
 

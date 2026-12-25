@@ -1,6 +1,7 @@
 package bo.aportaya.cumplimiento.web;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -194,7 +195,8 @@ class CribadosControllerWebTest {
     @Test
     @DisplayName("consultar: publicidad y el oficial leen 200; inexistente 404")
     void consultar() throws Exception {
-        when(consultar.ejecutar(eq(CRIBADO), any())).thenReturn(Optional.of(ficha("SIN_COINCIDENCIA", 0, null)));
+        when(consultar.ejecutar(eq(CRIBADO), anyBoolean(), any()))
+                .thenReturn(Optional.of(ficha("SIN_COINCIDENCIA", 0, null)));
 
         mvc.perform(consultarCribado().with(Sesiones.como("SERVICIO_PUBLICIDAD")))
                 .andExpect(status().isOk())
@@ -203,7 +205,7 @@ class CribadosControllerWebTest {
                 .andExpect(status().isOk());
 
         Mockito.reset(consultar);
-        when(consultar.ejecutar(any(), any())).thenReturn(Optional.empty());
+        when(consultar.ejecutar(any(), anyBoolean(), any())).thenReturn(Optional.empty());
         mvc.perform(consultarCribado().with(Sesiones.como("SERVICIO_PUBLICIDAD")))
                 .andExpect(status().isNotFound());
     }

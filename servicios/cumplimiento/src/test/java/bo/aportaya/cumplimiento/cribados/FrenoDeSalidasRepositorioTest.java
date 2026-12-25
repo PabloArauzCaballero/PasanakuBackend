@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ResolverCribado.Conflicto;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CribarPersonas;
 import bo.aportaya.cumplimiento.cribados.aplicacion.FrenoDeSalidas;
+import bo.aportaya.cumplimiento.cribados.dominio.FichaDeCribado;
 import bo.aportaya.cumplimiento.cribados.infraestructura.ConsumidorDeVerificacionesKafka;
 import bo.aportaya.cumplimiento.cribados.infraestructura.CribadosRepositorio;
 import bo.aportaya.cumplimiento.cribados.infraestructura.FuenteDeListasDoble;
@@ -19,7 +20,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -252,6 +255,29 @@ class FrenoDeSalidasRepositorioTest extends BaseDeCribados {
                         .minusSeconds(3600));
         cribado(LISTA, atrasado).todas();
         assertThat(avisos(persona)).containsExactly(false, true, false);
+    }
+
+    @Test
+    @DisplayName("quien trabaja en Cumplimiento no ve, no resuelve ni libera lo suyo: para esa persona no existe")
+    void loPropio() {
+        UUID persona = conCuentaAbierta("Persona Sintetica Listada", "1234567 LP");
+        cribado(LISTA).todas();
+        UUID suyo = ultimoCribado(persona);
+        assertThat(enTransaccion(() -> consultar.ejecutar(suyo, false, oficial(persona))))
+                .isEmpty();
+        assertThat(enTransaccion(() -> resolver.ejecutar(suyo, "DESCARTADA", "no soy yo, de verdad", oficial(persona))))
+                .isEmpty();
+        resolverCon(suyo, "DESCARTADA", usuario());
+        assertThat(enTransaccion(() -> liberar.ejecutar(suyo, "homonimo verificado", oficial(persona))))
+                .isEmpty();
+        assertThat(avisos(persona)).containsExactly(false, true, false);
+        // Quien consulta por los socios tampoco ve el de una persona.
+        assertThat(enTransaccion(() -> consultar.ejecutar(suyo, true, publicidad())))
+                .isEmpty();
+    }
+
+    private static Optional<FichaDeCribado> enTransaccion(Supplier<Optional<FichaDeCribado>> acto) {
+        return transaccion.execute(t -> acto.get());
     }
 
     @Test

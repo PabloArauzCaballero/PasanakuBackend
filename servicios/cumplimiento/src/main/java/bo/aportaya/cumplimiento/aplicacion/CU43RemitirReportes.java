@@ -123,6 +123,7 @@ public class CU43RemitirReportes {
                     catalogo.id(),
                     ctx.usuarioId(),
                     entrada.periodo(),
+                    entrada.filtroDeFormulario(),
                     corte,
                     limite,
                     pendientes.size(),
@@ -132,10 +133,14 @@ public class CU43RemitirReportes {
                     hash,
                     ahora);
 
-            // HUECO: `registro_operacion_relevante.reporte_regulatorio_id` no se puede
-            // escribir nunca —la tabla es append-only (R-AUD-01)—, asi que el enlace
-            // entre reporte y registros se deriva del periodo. Lo que impide reportar
-            // dos veces el mismo mes es uq_reporte_catalogo_periodo.
+            // `registro_operacion_relevante` es append-only: lo que entro se anota aparte (R-UIF-24).
+            reportes.incluir(
+                    dsl,
+                    reporteId,
+                    pendientes.stream()
+                            .map(OperacionRelevanteRepositorio.Pendiente::id)
+                            .toList(),
+                    ahora);
 
             outbox.emitir(
                     dsl,

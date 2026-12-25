@@ -39,6 +39,8 @@
 | D17 | En `entregas` la espera usa el estado, el código y el texto de la retención que ya existía: quien opera ve la entrega retenida y no la causa | E18 |
 | D18 | Para saber si coincide lo mismo se guarda un resumen con clave (`R-UIF-23`), no nombres ni documentos. Sin la clave, todo se revisa de nuevo. Quien vuelve a verificar su identidad se revisa siempre | E18 |
 | D19 | El control de alta rige hasta el primer cribado hecho por una identidad aprobada, aunque un recorrido la haya alcanzado antes. Quien ya tenía cuenta antes de este cambio pasa por él una vez, la próxima que verifique su identidad | E18 |
+| D20 | No entra a `dev` sin las rutas de identidad y kyc. En producción no se enciende sin una causa común funcionando ni sin el plazo detenido (condición 142) | Orquestadora |
+| D21 | A quien está cribado se le contesta que ese cribado no existe: decirle que no puede ya le avisa | E18 |
 | D16 | El plazo detenido se repite a diario, también el reanudado reciente, con el mismo `decididoEn`. La hora de cada decisión es siempre posterior a la anterior de esa persona, aunque los relojes difieran | E4 y E18 |
 | D10 | Nombre y nacimiento se leen de `identidad` por páginas, con identidad de servicio y rastro por persona; no se guardan | E18 |
 
@@ -101,6 +103,23 @@
 | H3.S1.M7 | Decisión anterior que sigue valiendo | Misma coincidencia y mismos datos: no frena y queda anotado; si cambia algo, vence o sube el riesgo, se revisa | `:servicios:cumplimiento:integrationTest --tests '*DecisionAnterior*'` → verde | HECHO |
 | H3.S1.M8 | Evento neutro del plazo | Sale al frenar y al liberar, sin causa; se repite a diario con la misma hora de decisión | `:servicios:nucleo-financiero:integrationTest --tests '*PlazosDePersonas*'` → verde | HECHO |
 
+### H3.S2 — Primera vuelta de revisión (R1, R4 y la orquestadora)
+**CA:** nada delata la causa, nadie decide sobre lo suyo y el control no frena a quien no corresponde. **DoD:** pruebas de cada fila.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H3.S2.M1 | Lo que otras áreas pueden leer | Un solo motivo al compensar la cuota; la bitácora sin quién, qué ni por qué para quien no es de Cumplimiento; las dos tablas, solo el sistema | `:servicios:auditoria:integrationTest --tests '*CUBitacora*'` y `*SalidasFrenadas*` → verde | HECHO |
+| H3.S2.M2 | Lo propio | Quien está cribado no lo ve, no lo resuelve ni lo libera, y no se le dice que existe; la base también lo impide | `:servicios:cumplimiento:integrationTest --tests '*Freno*'` → verde | HECHO |
+| H3.S2.M3 | Quien comparte grupo o negocio | Tampoco ve, resuelve ni libera; lo impide la base | `integrationTest --tests '*Freno*'` → verde | TODO |
+| H3.S2.M4 | Interruptor | Nace apagado; no enciende sin listas, identidad y kyc, y dice cuál falta; apagado en producción, alarma visible | pruebas de las dos posiciones y `ensayo_alarmas.sh` → verde | A MEDIAS |
+| H3.S2.M5 | Quien ya opera | El primer recorrido solo cuenta; se aplica por tandas con el visto de dos personas; una aprobación anterior no frena | `integrationTest --tests '*PrimerRecorrido*'` → verde | TODO |
+| H3.S2.M6 | Espera por una fuente caída | Antigüedad visible para Cumplimiento y alarma; la persona nueva lo sabe antes de cargar dinero, sin motivo | pruebas del módulo → verde | TODO |
+| H3.S2.M7 | Inversión con el importe ya apartado | Decidido, escrito y probado | `integrationTest --tests '*SalidasFrenadas*'` → verde | TODO |
+| H3.S2.M8 | La app conoce los rechazos nuevos | AP-CU11-22 y AP-CU13-20 son definitivos y no piden reintentar | pruebas de `apps/movil` → verde | TODO |
+| H3.S2.M9 | Candados en un solo orden | Dos corridas a la vez no se traban | `integrationTest --tests '*CribadoDePersonas*'` → verde | TODO |
+| H3.S2.M10 | Causa común | La 107 y la medida de CU-134 usan el mismo rechazo; ni el perfil ni los tiempos los distinguen | prueba de R4 sobre las tres causas | TODO |
+
 ## H4 — Lo que ve Cumplimiento
 **CA:** una persona de Cumplimiento resuelve una coincidencia desde el backoffice. **DoD:** pruebas de `apps/backoffice` y visual → verde
 **Estado:** TODO
@@ -112,7 +131,7 @@
 |---|---|---|---|---|
 | H4.S1.M3 | Permisos propios del cribado | Ver y resolver piden su permiso; con solo el cargo, 403; nadie firma por otro | `:servicios:cumplimiento:webTest` e `integrationTest --tests '*CU06Freno*'` → verde | TODO |
 | H4.S1.M1 | Resolver un cribado | Lista, detalle y decisión con fundamento | pruebas del módulo y visual → verde | TODO |
-| H4.S1.M2 | Registros posteriores al reporte de su mes (condición 148) | El control los cuenta, se listan con mes y antigüedad, suena una alarma sin importes ni nombres, y el reporte ya generado no cambia | `integrationTest --tests '*FormulariosDeOperaciones*'` → verde | TODO |
+| H4.S1.M2 | Registros posteriores al reporte de su mes (condición 148) | El control los cuenta, se listan con mes y antigüedad, suena una alarma sin importes ni nombres, y el reporte ya generado no cambia | `integrationTest --tests '*FueraDeReporte*'` y `ensayo_alarmas.sh` → verde | HECHO |
 
 ## Orden
 H2.S1.M1, M5 y M6 tocan `identidad` y `kyc`: salen de la base que dé F1 después de #1080 y #1097. Mientras tanto, el lado de

@@ -65,6 +65,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_reportes_regul
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_requerimientos.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/prueba_de_continuidad_en_lista.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/reclamo_en_bandeja.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/registro_fuera_de_reporte.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/reporte_regulatorio_en_lista.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/requerimiento_en_lista.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/salida_aceptacion.dart';

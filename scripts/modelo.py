@@ -566,6 +566,8 @@ APPEND_ONLY = {
     # EJEC10 (B-12, B3): cada transicion de una entrega es un hecho; se corrige con otra fila, nunca con UPDATE.
     "historial_estado_entrega",
     "registro_operacion_relevante", "evento_riesgo_operativo",
+    # 2026-12-25 · R-UIF-24: que registros entraron en cada reporte; se escribe al generarlo y no cambia.
+    "registro_en_reporte",
     "acta_comite",
     # --- M13: contabilidad financiera y ERP ---
     "factura_proveedor", "pago_a_proveedor", "cuenta_por_cobrar",
@@ -736,6 +738,7 @@ OVERRIDES = {
     "cuenta_destino_id": "cuenta_bancaria_beneficiario",
     "revisa_a_id": "verificacion_cuenta_destino",
     "decision_previa_id": "cribado_contraparte",
+    "registro_operacion_id": "registro_operacion_relevante",
     "extracto_id": "extracto_bancario", "documento_id": "documento_identidad",
     "kyc_reforzado_id": "verificacion_kyc", "rotado_de_id": "token_verificacion",
     "token_id": "token_verificacion", "token_firma_id": "token_verificacion",

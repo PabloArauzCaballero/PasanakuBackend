@@ -16,12 +16,13 @@ class CU06FrenoRechazosTest extends BaseDeCribados {
 
     private UUID cribado;
     private UUID primera;
+    private UUID persona;
 
     @BeforeEach
     void coincidenciaConFreno() {
         cribado = UUID.randomUUID();
         primera = usuario();
-        UUID persona = usuario();
+        persona = usuario();
         dslFixtura.execute(
                 """
                 INSERT INTO cumplimiento.cribado_contraparte
@@ -59,9 +60,37 @@ class CU06FrenoRechazosTest extends BaseDeCribados {
     void mismaPersona() {
         resolverCon(cribado, "DESCARTADA", primera);
         rechaza(primera);
+        rechaza(persona);
         rechaza(null);
         assertThat(dslFixtura.execute(LIBERAR, usuario(), cribado)).isEqualTo(1);
         rechaza(usuario());
+    }
+
+    @Test
+    @DisplayName("rechaza que alguien resuelva su propia coincidencia (R-UIF-14)")
+    void resolverLoPropio() {
+        assertThatThrownBy(() -> dslFixtura.execute(
+                        "UPDATE cumplimiento.cribado_contraparte SET resultado = 'DESCARTADA', resuelto_por = ?, resuelto_en = now() WHERE id = ?",
+                        persona,
+                        cribado))
+                .hasMessageContaining("R-UIF-14");
+    }
+
+    @Test
+    @DisplayName("rechaza terminar el control de alta sin haber cribado a la persona (R-UIF-22)")
+    void altaSinCribar() {
+        UUID espera = dslFixtura
+                .fetchOne(
+                        "INSERT INTO cumplimiento.persona_por_cribar (usuario_id, verificacion_id, pedido_en) VALUES (?, gen_random_uuid(), now()) RETURNING id",
+                        persona)
+                .get(0, UUID.class);
+        dslFixtura.execute(
+                "INSERT INTO cumplimiento.freno_de_salidas (usuario_id, causa, origen_id, puesto_en) VALUES (?, 'CONTROL_DE_ALTA', ?, now())",
+                persona,
+                espera);
+        assertThatThrownBy(() -> dslFixtura.execute(LIBERAR, null, espera)).hasMessageContaining("R-UIF-22");
+        dslFixtura.execute("UPDATE cumplimiento.persona_por_cribar SET cribada_en = now() WHERE id = ?", espera);
+        assertThat(dslFixtura.execute(LIBERAR, null, espera)).isEqualTo(1);
     }
 
     private void descarteDe(String huella, String previa, String resultado, String despues) {

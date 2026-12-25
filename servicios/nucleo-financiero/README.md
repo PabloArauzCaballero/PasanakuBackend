@@ -88,7 +88,7 @@ rechaza, no se inventa); saldo desde el LIBRO. Si falta una billetera (`AP-CU12-
 escribe nada y el evento NO se marca consumido: el reproceso lo aplica cuando la causa se resuelva. Si NO hay saldo (`AP-CU12-01`)
 el rechazo es DEFINITIVO: no se escribe en el libro ni en el mayor, el evento SE marca consumido y se publica
 `nucleo_financiero.aporte_no_aplicado` (pacto `contratos/pactos/aportes-nucleo-financiero.json`) para que `aportes` revierta el pago
-(`CU21CompensarAporte`, idempotente por pago). Igual si de esa billetera no sale dinero (`AP-CU12-03`, motivo `CUENTA_NO_DISPONIBLE`). Canales distintos de `BILLETERA_MOVIL` no salen de una billetera: se marcan consumidos
+(`CU21CompensarAporte`, idempotente por pago). Igual si de esa billetera no sale dinero. El motivo es uno solo, `DEBITO_NO_APLICADO`. Canales distintos de `BILLETERA_MOVIL` no salen de una billetera: se marcan consumidos
 y se avisa en el registro.
 
 ### Apertura de billeteras (carril Q)

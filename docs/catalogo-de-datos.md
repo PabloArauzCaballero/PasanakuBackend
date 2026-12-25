@@ -3241,6 +3241,25 @@ Tenerlos como tablas convierte "sí, capacitamos" en un reporte con nombres y fe
 | `empezado_en` | TIMESTAMPTZ | sin fin, está a medias. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `terminado_en` | TIMESTAMPTZ | sin fin, está a medias. | TIMESTAMPTZ, opcional. | NINGUNA |
 
+### `registro_en_reporte`
+
+**Qué es.** Qué registros de operaciones entraron en cada reporte regulatorio.
+
+**Para qué sirve.** Saber qué se informó y qué no. Un registro puede nacer después de generarse el reporte de su mes.
+
+**Por qué existe.** El registro es append-only y no puede guardar en qué reporte entró. Sin esta tabla, lo que quedó afuera no se ve.
+
+**Casos de uso que la nombran.** CU-43 Remitir los reportes mensuales a la UIF
+
+**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `registro_operacion_relevante`, `reporte_regulatorio`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `reporte_regulatorio_id` | UUID | Referencia por clave foránea a la entidad `reporte_regulatorio`. | UUID, obligatoria, referencia a `reporte_regulatorio`, índice b-tree. | NINGUNA |
+| `registro_operacion_id` | UUID | Referencia por clave foránea a la entidad `registro_operacion_relevante`. | UUID, obligatoria, referencia a `registro_operacion_relevante`, índice b-tree. | NINGUNA |
+| `incluido_en` | TIMESTAMPTZ | Marca temporal o fecha de incluido en `registro_en_reporte`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `registro_operacion_relevante`
 
 **Qué es.** El registro de toda operación que activa una obligación de reporte por umbral.
@@ -3257,7 +3276,7 @@ Tres columnas que parecen detalle y son el núcleo del cumplimiento:
 
 **Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`) · CU-12 Transferir saldo entre billeteras (`resolverAlias`, `resolverAliasPorCuerpo`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-41 Detectar umbral y registrar formulario PCC-01 · CU-42 Detectar umbral y registrar ROG · CU-43 Remitir los reportes mensuales a la UIF
 
-**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `catalogo.umbral_reporte_uif`, `declaracion_origen_fondos`, `identidad.usuario`, `nucleo_financiero.transaccion_billetera`, `registro_operacion_relevante`, `reporte_regulatorio`. La referencian `registro_operacion_relevante`. Reglas nombradas: `ck_operelev_ventana`, `ck_operelev_tipo_cambio`, `ck_operelev_declaracion`, `ck_operelev_periodo`, `uq_operelev_tx_umbral`, `ix_operelev_periodo`, `ix_operelev_usuario_fecha`.
+**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `catalogo.umbral_reporte_uif`, `declaracion_origen_fondos`, `identidad.usuario`, `nucleo_financiero.transaccion_billetera`, `registro_operacion_relevante`, `reporte_regulatorio`. La referencian `registro_en_reporte`, `registro_operacion_relevante`. Reglas nombradas: `ck_operelev_ventana`, `ck_operelev_tipo_cambio`, `ck_operelev_declaracion`, `ck_operelev_periodo`, `uq_operelev_tx_umbral`, `ix_operelev_periodo`, `ix_operelev_usuario_fecha`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -3391,7 +3410,7 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 
 **Casos de uso que la nombran.** CU-43 Remitir los reportes mensuales a la UIF · CU-52 Atender un reclamo en plazo (`listarBandejaDeReclamos`, `ingresarReclamoPropio`, `consultarEfectoDeReclamos`, `consultarReclamo`, `responderReclamo`) · CU-54 Registrar un evento de riesgo operativo (`registrarRiesgoOperativo`)
 
-**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `catalogo_reporte_regulatorio`, `identidad.usuario`. La referencian `envio_regulatorio`, `registro_operacion_relevante`. Reglas nombradas: `ck_reporte_regulatorio_moneda`, `ck_reporte_en_cero`, `uq_reporte_catalogo_periodo`, `ck_reporte_segregacion`, `ix_reporte_vencidos`.
+**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `catalogo_reporte_regulatorio`, `identidad.usuario`. La referencian `envio_regulatorio`, `registro_en_reporte`, `registro_operacion_relevante`. Reglas nombradas: `ck_reporte_regulatorio_moneda`, `ck_reporte_en_cero`, `uq_reporte_catalogo_periodo`, `ck_reporte_segregacion`, `ix_reporte_vencidos`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -3401,6 +3420,7 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 | `revisado_por` | UUID | Identificador del usuario u operador que realizó la revisión técnica o de gobierno. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `aprobado_por` | UUID | Identificador del usuario con facultades que autorizó la operación. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `periodo` | VARCHAR(10) | Atributo que representa periodo en el modelo de `reporte_regulatorio`. | VARCHAR(10), obligatoria. | NINGUNA |
+| `formulario` | VARCHAR(10) | Atributo que representa formulario en el modelo de `reporte_regulatorio`. | VARCHAR(10), opcional. | NINGUNA |
 | `fecha_corte` | DATE | Marca temporal o fecha de corte en `reporte_regulatorio`. | DATE, obligatoria. | NINGUNA |
 | `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria, índice b-tree. | NINGUNA |
 | `cantidad_registros` | INTEGER | Atributo que representa cantidad registros en el modelo de `reporte_regulatorio`. | INTEGER, obligatoria. | NINGUNA |

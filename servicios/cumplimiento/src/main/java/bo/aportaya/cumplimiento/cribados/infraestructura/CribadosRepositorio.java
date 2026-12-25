@@ -154,6 +154,15 @@ public class CribadosRepositorio {
                 == 1;
     }
 
+    /** Si esa persona es la cribada: nadie ve, resuelve ni libera lo suyo (R-UIF-14 y R-UIF-22). */
+    public boolean esSobre(DSLContext dsl, UUID id, UUID persona) {
+        return dsl.fetchOne(
+                        "SELECT EXISTS (SELECT 1 FROM cumplimiento.cribado_contraparte WHERE id = ? AND usuario_id = ?)",
+                        id,
+                        persona)
+                .get(0, Boolean.class);
+    }
+
     /** Quien resolvio el cribado (vacio si nadie): para reconocer el reintento del mismo oficial (R0-H8). */
     public Optional<UUID> resueltoPor(DSLContext dsl, UUID id) {
         return dsl.fetchOptional(

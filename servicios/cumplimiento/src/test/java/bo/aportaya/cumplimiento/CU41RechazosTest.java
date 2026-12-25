@@ -257,6 +257,16 @@ class CU41RechazosTest extends BaseDeCumplimiento {
                 .isEqualTo(1);
     }
 
+    @Test
+    @DisplayName("rechaza por R-UIF-24")
+    void rechazaRUIF24() {
+        // Lo que entro en un reporte no se cambia ni se borra: taparia un registro que quedo afuera.
+        assertThat(
+                        contar(
+                                "SELECT count(*)::int FROM pg_trigger WHERE tgname = 'tg_registro_en_reporte_append_only' AND tgenabled = 'O'"))
+                .isEqualTo(1);
+    }
+
     private static final String OPERACION_EVALUADA =
             """
             INSERT INTO cumplimiento.operacion_evaluada_uif

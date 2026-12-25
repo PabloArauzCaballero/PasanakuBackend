@@ -1,0 +1,29 @@
+Regresion despues de la primera vuelta de revision (H3.S2.M1, H3.S2.M2) y de la condicion 148 (H4.S1.M2)
+$ ./gradlew spotlessCheck y las suites de abajo, testBarrido de cada servicio y el global, y :plataforma:comun-pruebas:contractTest
+salida 0
+cumplimiento: test 75 (fallas 0, salteadas 0) · integrationTest 515 (fallas 0, salteadas 0) · webTest 143 (fallas 0, salteadas 0) · contractTest 6 (fallas 0, salteadas 0)
+auditoria: test 92 (fallas 0, salteadas 0) · integrationTest 121 (fallas 0, salteadas 0) · webTest 101 (fallas 0, salteadas 0) · contractTest 0 (fallas 0, salteadas 0)
+entregas: test 85 (fallas 0, salteadas 0) · integrationTest 270 (fallas 0, salteadas 0) · webTest 117 (fallas 0, salteadas 0) · contractTest 8 (fallas 0, salteadas 0)
+nucleo-financiero: test 172 (fallas 0, salteadas 0) · integrationTest 953 (fallas 0, salteadas 0) · webTest 188 (fallas 0, salteadas 0) · contractTest 21 (fallas 0, salteadas 0)
+PASS limite: el reporte de otro formulario del mismo mes no hace faltar nada
+PASS limite: un mes informado en cero tambien; el reporte de otro formulario no cuenta; al entrar en otro, se resuelve
+PASS un reporte de antes de este control: lo anterior a el se da por incluido, lo posterior no
+PASS nace despues del reporte: se cuenta y se lista con su mes; el reporte generado no cambia
+PASS rechaza terminar el control de alta sin haber cribado a la persona (R-UIF-22)
+PASS rechaza dar por resuelta una coincidencia distinta, vencida, sin decision anterior o con otro resultado (R-UIF-23)
+PASS rechaza que lo levante quien la descarto, o nadie, y que cambie despues de levantado (R-UIF-22)
+PASS rechaza levantar el freno con la coincidencia sin resolver o confirmada (R-UIF-22)
+PASS rechaza que alguien resuelva su propia coincidencia (R-UIF-14)
+PASS rechaza · D9 fila 27: listar la bitacora deja 1 fila de rastro por actor listado; sin origen no se lee
+PASS reserva: un control sobre personas se ve sin quien, que ni por que; con el permiso de Cumplimiento, completo
+PASS duplicado: el mismo evento entregado dos veces deja una sola fila
+PASS consultable: la bitacora filtrada por entidad devuelve el cambio de acceso
+PASS correcto: el cambio queda en la bitacora con actor, motivo y hash de la cadena
+
+$ PYTHON=python3 bash despliegue/ensayos/alarmas/ensayo_alarmas.sh
+ALR-40: en orden → DISPARADA (1) → VIGENTE → RESUELTA. fallas: 0
+
+$ apps/backoffice: typecheck, lint, test:a11y (108) y test:front (1841)
+salida 0
+$ playwright test visual-operaciones-uif --trace off --workers=1
+30 passed. Miradas: control incompleto en movil oscuro, tablet claro y escritorio claro.

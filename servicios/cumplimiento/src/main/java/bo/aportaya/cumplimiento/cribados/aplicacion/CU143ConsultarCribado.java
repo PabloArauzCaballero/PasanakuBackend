@@ -33,10 +33,16 @@ public class CU143ConsultarCribado {
         this.reloj = reloj;
     }
 
+    /**
+     * {@code soloNegocios}: quien no es de Cumplimiento ve los de socios y nada mas. Quien esta en el cribado no lo ve: para esa
+     * persona no existe, porque decirle que no puede ya le avisa.
+     */
     @Transactional
-    public Optional<FichaDeCribado> ejecutar(UUID cribadoId, ContextoSesion ctx) {
+    public Optional<FichaDeCribado> ejecutar(UUID cribadoId, boolean soloNegocios, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
-            Optional<FichaDeCribado> ficha = cribados.porId(dsl, cribadoId);
+            Optional<FichaDeCribado> ficha = cribados.porId(dsl, cribadoId)
+                    .filter(f -> !soloNegocios || "PERSONA_JURIDICA".equals(f.tipo()))
+                    .filter(f -> !cribados.esSobre(dsl, cribadoId, ctx.usuarioId()));
             ficha.ifPresent(
                     f -> bitacora.lectura(dsl, cribadoId, ctx, reloj.ahora().atOffset(ZoneOffset.UTC)));
             return ficha;

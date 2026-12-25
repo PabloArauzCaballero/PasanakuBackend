@@ -192,7 +192,7 @@ class CUConsumoDeAportesRechazosTest extends BaseDeAportes {
         var a = aporte("300.00");
         var e = cobrado(a, "500.00");
 
-        assertThat(procesar(e).resultado()).isEqualTo(Resultado.RECHAZADO_POR_SALDO);
+        assertThat(procesar(e).resultado()).isEqualTo(Resultado.NO_APLICADO);
 
         assertThat(transacciones(a.obligacion())).isZero();
         assertThat(asientosDeAportes(a.grupo())).isZero();

@@ -73,6 +73,7 @@ class CribadoDePuntaAPuntaRepositorioTest extends BaseDeCribados {
                 "spring.kafka.bootstrap-servers", () -> BaseDePrueba.kafka().getBootstrapServers());
         registro.add("aportaya.outbox.habilitado", () -> "true"); // comun-pruebas lo apaga por omision
         registro.add("cumplimiento.cribado.recorrido.cada", () -> "PT1S");
+        registro.add("cumplimiento.cribado.personas.habilitado", () -> "true");
         registro.add("cumplimiento.cribado.doble.habilitado", () -> "true");
         registro.add("cumplimiento.cribado.doble.registros", () -> "Persona Sintetica Listada|1234567 LP");
         registro.add("CUMPLIMIENTO_SERVICIO_CLAVE", () -> "");

@@ -13,6 +13,7 @@ import java.time.ZoneOffset;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.common.header.Header;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -21,7 +22,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Condicion 125 · una identidad aprobada en {@code kyc} deja a la persona en espera de su cribado. Solo anota y la frena
  * hasta que se la criba: no llama a nadie, asi una dependencia caida no traba el topico. Idempotente por {@code verificacion_id}: repetir no agrega nada.
  */
+/* Apagado por omision: sin identidad ni kyc nadie se cribaria y toda alta quedaria frenada. */
 @Component
+@ConditionalOnProperty(name = "cumplimiento.cribado.personas.habilitado", havingValue = "true")
 public class ConsumidorDeVerificacionesKafka {
 
     private static final ObjectMapper JSON = new ObjectMapper();

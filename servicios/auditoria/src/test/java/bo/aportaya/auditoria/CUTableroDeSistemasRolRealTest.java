@@ -105,9 +105,9 @@ class CUTableroDeSistemasRolRealTest extends BaseDeAuditoria {
         long antes = rastros();
         var bitacora = new ConsultarBitacora(new Datos(dsl), new BitacoraRepositorio(), MAPPER);
 
-        Optional<?> leido = transaccion.execute(t -> bitacora.buscarPorId(evento, contexto(), "10.0.0.8"));
+        Optional<?> leido = transaccion.execute(t -> bitacora.buscarPorId(evento, contexto(), "10.0.0.8", false));
         Optional<?> inexistente =
-                transaccion.execute(t -> bitacora.buscarPorId(UUID.randomUUID(), contexto(), "10.0.0.8"));
+                transaccion.execute(t -> bitacora.buscarPorId(UUID.randomUUID(), contexto(), "10.0.0.8", false));
 
         assertThat(leido).isPresent();
         assertThat(inexistente).isEmpty();

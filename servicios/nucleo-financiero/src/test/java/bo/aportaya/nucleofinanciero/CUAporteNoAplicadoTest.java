@@ -41,7 +41,7 @@ class CUAporteNoAplicadoTest extends BaseDeAportes {
 
         var salida = procesar(e);
 
-        assertThat(salida.resultado()).isEqualTo(Resultado.RECHAZADO_POR_SALDO);
+        assertThat(salida.resultado()).isEqualTo(Resultado.NO_APLICADO);
         assertThat(salida.transaccionId()).isEmpty();
         assertThat(salida.asientoId()).isEmpty();
         // Cuadre desde el libro y el mayor: nada se movio.
@@ -65,7 +65,7 @@ class CUAporteNoAplicadoTest extends BaseDeAportes {
         assertThat(p.get("grupo")).isEqualTo(a.grupo().toString());
         assertThat(new BigDecimal(p.get("monto").toString())).isEqualByComparingTo("500.00");
         assertThat(p.get("moneda")).isEqualTo("BOB");
-        assertThat(p.get("motivo")).isEqualTo("SALDO_INSUFICIENTE");
+        assertThat(p.get("motivo")).isEqualTo("DEBITO_NO_APLICADO");
         assertThat(p.get("codigo")).isEqualTo("AP-CU12-01");
         assertThat(p.get("correlation_id")).isEqualTo(e.correlationId());
         System.out.println("COMPENSA | aporte_no_aplicado pago=" + e.pagoId() + " | libro 300.00 -> "
@@ -80,7 +80,7 @@ class CUAporteNoAplicadoTest extends BaseDeAportes {
         var a = aporte("300.00");
         var e = cobrado(a, "500.00");
 
-        assertThat(procesar(e).resultado()).isEqualTo(Resultado.RECHAZADO_POR_SALDO);
+        assertThat(procesar(e).resultado()).isEqualTo(Resultado.NO_APLICADO);
         assertThat(procesar(e).resultado()).isEqualTo(Resultado.DUPLICADO);
         assertThat(avisos(a.obligacion())).isEqualTo(1);
 
@@ -98,8 +98,8 @@ class CUAporteNoAplicadoTest extends BaseDeAportes {
         var a = aporte("300.00");
         var e = cobrado(a, "500.00");
 
-        assertThat(procesar(e).resultado()).isEqualTo(Resultado.RECHAZADO_POR_SALDO);
-        assertThat(procesar(reenviado(e)).resultado()).isEqualTo(Resultado.RECHAZADO_POR_SALDO);
+        assertThat(procesar(e).resultado()).isEqualTo(Resultado.NO_APLICADO);
+        assertThat(procesar(reenviado(e)).resultado()).isEqualTo(Resultado.NO_APLICADO);
 
         assertThat(contar(
                         """

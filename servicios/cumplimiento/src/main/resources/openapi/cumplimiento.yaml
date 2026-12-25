@@ -958,7 +958,8 @@ paths:
       summary: Formularios que faltan y operaciones que no se pudieron medir
       description: >-
         Compara lo que debia generar formulario con lo generado (R-UIF-21) en los ultimos dias configurados, y lista lo que
-        sigue sin medir (R-UIF-20) desde que rigen los umbrales; lo anterior solo se cuenta. Los totales son de todo lo revisado; cada lista trae las 50 primeras. No nombra personas
+        sigue sin medir (R-UIF-20) desde que rigen los umbrales; lo anterior solo se cuenta. Tambien lista los registros de un mes ya
+        reportado que no estan en ningun reporte (R-UIF-24), de cualquier antiguedad. Los totales son de todo lo revisado; cada lista trae las 50 primeras. No nombra personas
         ni importes. Exige OPERACIONES_RELEVANTES_VER.
       responses:
         '200':
@@ -1986,7 +1987,7 @@ components:
     ControlDeOperaciones:
       type: object
       additionalProperties: false
-      required: [desde, hasta, vigenciaDesde, totalAnteriores, totalSinFormulario, totalSinMedir, sinFormulario, sinMedir]
+      required: [desde, hasta, vigenciaDesde, totalAnteriores, totalSinFormulario, totalSinMedir, sinFormulario, sinMedir, totalFueraDeReporte, fueraDeReporte]
       properties:
         desde: { type: string, format: date }
         hasta: { type: string, format: date }
@@ -2009,6 +2010,22 @@ components:
           type: array
           maxItems: 50
           items: { $ref: '#/components/schemas/OperacionSinMedir' }
+        totalFueraDeReporte: { type: integer, minimum: 0 }
+        fueraDeReporte:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/RegistroFueraDeReporte' }
+    RegistroFueraDeReporte:
+      type: object
+      additionalProperties: false
+      description: Un registro que nacio despues de generarse el reporte de su mes y no esta en ninguno (R-UIF-24).
+      required: [registroId, formulario, periodo, registradaEn, reporteGeneradoEn]
+      properties:
+        registroId: { type: string, format: uuid }
+        formulario: { type: string }
+        periodo: { type: string, pattern: '^\d{4}-\d{2}$' }
+        registradaEn: { type: string, format: date-time }
+        reporteGeneradoEn: { type: string, format: date-time }
     OperacionSinFormulario:
       type: object
       additionalProperties: false

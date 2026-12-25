@@ -232,6 +232,7 @@ REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_organizador;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_tarifas;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_transparencia;
+REVOKE UPDATE, DELETE ON cumplimiento.registro_en_reporte FROM svc_cumplimiento;
 REVOKE UPDATE, DELETE ON garantia.registro_incumplimiento FROM svc_garantia;
 REVOKE UPDATE, DELETE ON cumplimiento.registro_operacion_relevante FROM svc_cumplimiento;
 REVOKE UPDATE, DELETE ON transparencia.registro_sellado FROM svc_transparencia;

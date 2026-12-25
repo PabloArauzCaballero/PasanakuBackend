@@ -138,4 +138,21 @@ class TurnoRetenidoRepositorioTest extends BaseDeSagaAutomatica {
         assertThat(comoServicio(() -> PagosAPersonaRepositorio.habilitados(dsl, persona)))
                 .isFalse();
     }
+
+    @Test
+    @DisplayName("reserva: con la sesion de la persona o de quien opera, la fila no se ve")
+    void nadieLaVe() {
+        UUID persona = conTurno().usuario();
+        aplicar(UUID.randomUUID(), persona, false, AYER);
+        for (String rol : java.util.List.of("PARTICIPANTE", "BACKOFFICE")) {
+            var sesion = bo.aportaya.plataforma.dominio.ContextoSesion.de(
+                    persona,
+                    rol,
+                    new bo.aportaya.plataforma.dominio.Traza(UUID.randomUUID().toString()));
+            int visibles = comoServicio(() -> new Datos(dsl)
+                    .conContexto(sesion, d -> d.fetchOne("SELECT count(*)::int FROM entregas.pagos_a_persona")
+                            .get(0, Integer.class)));
+            assertThat(visibles).as(rol).isZero();
+        }
+    }
 }

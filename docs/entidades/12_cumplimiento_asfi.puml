@@ -1426,6 +1426,7 @@ entity "reporte_regulatorio" as repreg {
   # revisado_por : UUID <<FK, NULL>>
   # aprobado_por : UUID <<FK, NULL>>
   periodo : VARCHAR(10)
+  formulario : VARCHAR(10) <<NULL>>
   fecha_corte : DATE
   estado : VARCHAR(15) <<CK, IDX>>
   cantidad_registros : INTEGER
@@ -1437,6 +1438,20 @@ entity "reporte_regulatorio" as repreg {
   fecha_limite : DATE <<IDX>>
   generado_en : TIMESTAMPTZ <<NULL>>
 }
+
+entity "registro_en_reporte" as regenrep {
+  * id : UUID <<PK>>
+  --
+  # reporte_regulatorio_id : UUID <<FK, IDX>>
+  # registro_operacion_id : UUID <<FK, IDX>>
+  incluido_en : TIMESTAMPTZ
+}
+
+note bottom of regenrep
+  Que registros entraron en cada reporte, escrito al generarlo.
+  Append-only. Lo que nace despues para un mes ya reportado no
+  esta en ninguno, y el control lo muestra (R-UIF-24).
+end note
 
 entity "envio_regulatorio" as envreg {
   * id : UUID <<PK>>
@@ -1920,6 +1935,8 @@ casolft ||--o{ alertalft : "agrupa"
 opreleva }o--o| repreg : "se reporta en"
 catreg ||--o{ repreg : "define"
 repreg ||--o{ envreg : "se envia en"
+repreg ||--o{ regenrep : "incluye"
+opreleva ||--o{ regenrep : "entra en"
 envreg ||--o{ obsreg : "recibe"
 contadh ||--o{ aceptcont : "se acepta en"
 ptoreclamo ||--o{ reclamo : "recibe"

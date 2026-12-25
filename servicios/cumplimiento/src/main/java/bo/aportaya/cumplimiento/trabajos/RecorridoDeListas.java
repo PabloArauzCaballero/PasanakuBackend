@@ -7,6 +7,7 @@ import bo.aportaya.cumplimiento.cribados.dominio.FuentesDelCribado.NoDisponible;
 import java.util.function.IntSupplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -20,8 +21,16 @@ public class RecorridoDeListas {
 
     private final CribarPendientes pendientes;
     private final CribarPersonas personas;
+    private final boolean conPersonas;
 
-    public RecorridoDeListas(CribarPendientes pendientes, CribarPersonas personas) {
+    public RecorridoDeListas(
+            CribarPendientes pendientes,
+            CribarPersonas personas,
+            @Value("${cumplimiento.cribado.personas.habilitado}") boolean conPersonas) {
+        this.conPersonas = conPersonas;
+        if (!conPersonas) {
+            LOG.warn("cribado de personas APAGADO: solo se criban socios y beneficiarios finales");
+        }
         this.pendientes = pendientes;
         this.personas = personas;
     }
@@ -31,9 +40,13 @@ public class RecorridoDeListas {
             fixedDelayString = "${cumplimiento.cribado.recorrido.cada}")
     public void correr() {
         // Cada parte por separado: que falle una no deja sin hacer las otras. Primero, quien esta esperando su alta.
-        intentar("personas en espera", personas::pedidas);
+        if (conPersonas) {
+            intentar("personas en espera", personas::pedidas);
+        }
         intentar("beneficiarios finales", pendientes::beneficiarios);
-        intentar("todas las personas", personas::todas);
+        if (conPersonas) {
+            intentar("todas las personas", personas::todas);
+        }
     }
 
     private static void intentar(String que, IntSupplier parte) {

@@ -172,6 +172,23 @@ reglas:
       SELECT 'recorrido_sin_terminar', (SELECT count(*) FROM (SELECT terminado_en, empezado_en FROM cumplimiento.recorrido_de_lista ORDER BY empezado_en DESC LIMIT 1) r
              WHERE r.terminado_en IS NULL AND r.empezado_en < now() - make_interval(hours => :cribado_recorrido_horas))
 
+  - id: ALR-40
+    nombre: registros_fuera_de_reporte
+    descripcion: >-
+      Hay registros de un mes ya reportado que no estan en ningun reporte (R-UIF-24). Va aparte de ALR-07 porque puede seguir
+      abierta hasta que Cumplimiento decida como informarlos. La evidencia es un conteo y desde que dia, sin nombres,
+      importes ni operaciones.
+    severidad: CRITICA
+    responsable_rol: OFICIAL_CUMPLIMIENTO
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_FUERA_DE_REPORTE
+    runbook: docs/operacion/alarmas/ALR-40-registros-fuera-de-reporte.md
+    detector: |
+      SELECT count(*) FROM cumplimiento.fn_uif_registros_fuera_de_reporte()
+    evidencia: |
+      SELECT 'fuera_de_reporte' AS motivo, (SELECT count(*) FROM cumplimiento.fn_uif_registros_fuera_de_reporte()) AS cuantas,
+             (SELECT min(registrada_en)::date FROM cumplimiento.fn_uif_registros_fuera_de_reporte()) AS desde
+
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.
 outbox:

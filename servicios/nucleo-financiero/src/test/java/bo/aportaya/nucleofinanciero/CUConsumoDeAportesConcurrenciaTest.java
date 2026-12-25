@@ -40,7 +40,7 @@ class CUConsumoDeAportesConcurrenciaTest extends BaseDeAportes {
 
         var resultados = enParalelo(() -> intentar(uno), () -> intentar(otro));
 
-        assertThat(resultados).containsExactlyInAnyOrder("APLICADO", "RECHAZADO_POR_SALDO");
+        assertThat(resultados).containsExactlyInAnyOrder("APLICADO", "NO_APLICADO");
         assertThat(transacciones(a.obligacion())).isEqualTo(1);
         assertThat(saldoDelLibro(a.billetera())).isEqualByComparingTo("100.00");
         assertThat(saldoDelLibro(a.billeteraDelGrupo())).isEqualByComparingTo("500.00");

@@ -21,19 +21,10 @@ final class AvisosDeAportes {
      * dinero se hubiera movido, y el contenedor de Kafka terminaba descartando el evento tras agotar los reintentos. El
      * evento queda marcado como consumido (el reproceso no repite el aviso) y {@code aportes} lo compensa de forma
      * idempotente por {@code pagoId}.
+     *
+     * <p>El motivo es UNO solo, falte saldo o no pueda salir dinero de esa billetera: queda en la bitacora, que lee mucha gente.
      */
-    static void rechazarPorSaldo(Outbox outbox, DSLContext dsl, AporteCobrado aporte) {
-        rechazar(outbox, dsl, aporte, "SALDO_INSUFICIENTE", CodigoError.de(12, 1));
-    }
-
-    /** Igual que sin saldo, con el motivo comun a cualquier billetera que no opera: no dice cual es la causa. */
-    static ConsumoDeAportes.Salida rechazarPorCuenta(Outbox outbox, DSLContext dsl, AporteCobrado aporte) {
-        rechazar(outbox, dsl, aporte, "CUENTA_NO_DISPONIBLE", CodigoError.de(12, 3));
-        return ConsumoDeAportes.Salida.sinEfecto(ConsumoDeAportes.Resultado.RECHAZADO_POR_CUENTA);
-    }
-
-    private static void rechazar(
-            Outbox outbox, DSLContext dsl, AporteCobrado aporte, String motivo, CodigoError codigo) {
+    static ConsumoDeAportes.Salida rechazar(Outbox outbox, DSLContext dsl, AporteCobrado aporte) {
         outbox.emitir(
                 dsl,
                 new EventoDominio(
@@ -46,9 +37,10 @@ final class AvisosDeAportes {
                                 "grupoId", aporte.grupoId().toString(),
                                 "monto", aporte.monto().toString(),
                                 "moneda", aporte.monto().moneda().name(),
-                                "motivo", motivo,
-                                "codigo", codigo.valor()),
+                                "motivo", "DEBITO_NO_APLICADO",
+                                "codigo", CodigoError.de(12, 1).valor()),
                         aporte.correlationId()));
+        return ConsumoDeAportes.Salida.sinEfecto(ConsumoDeAportes.Resultado.NO_APLICADO);
     }
 
     /** La cuenta del plan a la que apunta la billetera puente de custodia; sin ella no se asienta (AP-CU24-02). */
