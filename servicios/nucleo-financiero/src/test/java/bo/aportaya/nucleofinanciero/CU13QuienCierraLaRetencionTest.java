@@ -45,13 +45,14 @@ class CU13QuienCierraLaRetencionTest extends BaseDeBilletera {
         dslFixtura.execute(
                 """
                 INSERT INTO nucleo_financiero.retencion_saldo
-                    (id, cuenta_billetera_id, motivo, referencia_tipo, monto, estado, expira_en, creada_en)
-                VALUES (?, ?, ?, ?, 300.00, 'VIGENTE', now() + ?::interval, now())
+                    (id, cuenta_billetera_id, motivo, referencia_tipo, referencia_id, monto, estado, expira_en, creada_en)
+                VALUES (?, ?, ?, ?, ?, 200.00, 'VIGENTE', now() + ?::interval, now())
                 """,
                 id,
                 cuenta,
                 motivo,
                 referencia,
+                referencia == null ? null : UUID.randomUUID(),
                 vence);
         return id;
     }
@@ -114,7 +115,7 @@ class CU13QuienCierraLaRetencionTest extends BaseDeBilletera {
 
     @ParameterizedTest
     @ValueSource(strings = {"APORTE_PROGRAMADO", "COMISION_PENDIENTE"})
-    @DisplayName("permite al titular cerrar las de sus propias operaciones, como antes")
+    @DisplayName("rechaza solo esas: las de sus propias operaciones el titular las cierra como antes")
     void lasDemasSiguenIgual(String motivo) {
         assertThat(cerrar(retener(motivo, null, "1 day"), "LIBERADA", titular)).isEqualTo(1);
     }
@@ -169,8 +170,9 @@ class CU13QuienCierraLaRetencionTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("permite el vencimiento programado de antifraude, disputa e inversion")
+    @DisplayName("rechaza que una de autoridad con fecha pasada venza, y no frena el vencimiento de las demas")
     void elVencimientoSigueAndando() {
+        UUID deAutoridad = retener("ORDEN_AUTORIDAD", null, "-1 hour");
         UUID[] vencidas = {
             retener("ANTIFRAUDE", null, "-1 hour"),
             retener("DISPUTA", null, "-1 hour"),
@@ -181,5 +183,6 @@ class CU13QuienCierraLaRetencionTest extends BaseDeBilletera {
         for (UUID vencida : vencidas) {
             assertThat(estadoDe(vencida)).isEqualTo("LIBERADA");
         }
+        assertThat(estadoDe(deAutoridad)).isEqualTo("VIGENTE");
     }
 }

@@ -129,7 +129,8 @@ class CU13CierreDeCompraAAliadoTest extends BaseDePagoAlAliado {
         assertThat(estadoDe(aLiberar)).isEqualTo("LIBERADA");
         assertThat(estadoDe(aEjecutar)).isEqualTo("EJECUTADA");
         assertThat(estadoDe(retencion)).as("la de la compra no se toca").isEqualTo("VIGENTE");
-        System.out.println("F1BIS | no regresion: titular /cierre COMISION_PENDIENTE -> LIBERADA, APORTE_PROGRAMADO -> EJECUTADA");
+        System.out.println(
+                "F1BIS | no regresion: titular /cierre COMISION_PENDIENTE -> LIBERADA, APORTE_PROGRAMADO -> EJECUTADA");
     }
 
     UUID retenerPorElTitular(String motivo, String monto) {
