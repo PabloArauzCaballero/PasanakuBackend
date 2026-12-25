@@ -158,6 +158,7 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
                 new RastroDeClaveOlvidada(new Outbox("identidad")),
                 Ids.seguros(),
                 reloj,
+                new bo.aportaya.identidad.dominio.TurnosDeCalculo(17, 1, 1_000, Duration.ofMinutes(1)),
                 8,
                 5,
                 ESPERA,

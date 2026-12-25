@@ -45,6 +45,30 @@ class CU11RetiroSimultaneoTest extends BaseConRolReal {
         assertThat(consumidas()).isEqualTo(1);
     }
 
+    @RepeatedTest(5)
+    @DisplayName(
+            "concurrencia · la misma clave a la vez, unos con la evidencia buena y otros con una mala: una orden y ninguno se traba")
+    void buenosYMalosALaVez() throws Exception {
+        UUID destino = cuentaDeCobroLista();
+        UUID clave = UUID.randomUUID();
+        String buena = evidencia(destino, "100.00", clave);
+        String deOtroImporte = evidencia(destino, "99.00", clave);
+        var tareas = new ArrayList<Callable<Http>>();
+        for (int i = 0; i < 8; i++) {
+            String esta = i % 2 == 0 ? buena : deOtroImporte;
+            tareas.add(() -> retirar(destino, "100.00", clave, esta));
+        }
+        try (var hilos = Executors.newFixedThreadPool(8)) {
+            for (var f : hilos.invokeAll(tareas)) {
+                assertThat(f.get().estado() == 201
+                                || "AP-CU11-07".equals(f.get().codigo()))
+                        .as(f.get().crudo())
+                        .isTrue();
+            }
+        }
+        assertThat(saldos(billetera)).isEqualTo("900.00/100.00");
+    }
+
     @Test
     @DisplayName("compensa · un retiro rechazado no gasta la evidencia: con saldo, la misma sirve")
     void rechazadoNoLaGasta() {

@@ -35,6 +35,8 @@ void main() {
     'AP-CU04-07':
         'Ese tipo de segundo factor no sirve para tu cuenta. Pedí ayuda a soporte.',
     'AP-CU04-08': 'No pudimos mantener tu sesión. Volvé a entrar.',
+    'AP-CU04-16':
+        'Hay mucha gente entrando a la vez. Esperá unos segundos y probá de nuevo.',
   };
   const generico =
       'Algo salió mal de nuestro lado. Probá de nuevo en un momento.';

@@ -118,9 +118,11 @@ class AppendOnlyTest extends BaseDeAportes {
         assertThat(reversar(pago)).isFalse();
 
         assertThat(estado(pago)).isEqualTo("REVERSADO");
-        assertThat(contar("SELECT count(*)::int FROM aportes.historial_estado_pago WHERE pago_id = ?", pago))
+        assertThat(contar(
+                        "SELECT count(*)::int FROM aportes.historial_estado_pago WHERE pago_id = ? AND estado_anterior = 'ACREDITADO'",
+                        pago))
                 .isEqualTo(1);
-        assertThat(contar("SELECT count(*)::int FROM aportes.pago WHERE id = ? AND estado = 'ACREDITADO'", pago))
+        assertThat(contar("SELECT count(*)::int FROM aportes.pago WHERE id = ? AND estado = 'EN_PROCESO'", pago))
                 .as("la fila de alta del pago queda como se escribio")
                 .isEqualTo(1);
     }
@@ -145,7 +147,9 @@ class AppendOnlyTest extends BaseDeAportes {
         }
 
         assertThat(resultados).containsExactlyInAnyOrder(true, false);
-        assertThat(contar("SELECT count(*)::int FROM aportes.historial_estado_pago WHERE pago_id = ?", pago))
+        assertThat(contar(
+                        "SELECT count(*)::int FROM aportes.historial_estado_pago WHERE pago_id = ? AND estado_anterior = 'ACREDITADO'",
+                        pago))
                 .isEqualTo(1);
     }
 

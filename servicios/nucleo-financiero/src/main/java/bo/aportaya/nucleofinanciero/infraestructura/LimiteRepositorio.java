@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
+import bo.aportaya.nucleofinanciero.dominio.VentanaDeLimite.Rango;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -8,6 +9,7 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.impl.DSL;
@@ -73,6 +75,56 @@ public class LimiteRepositorio {
         return new Consumo(
                 Dinero.de(fila.get("monto_acumulado", BigDecimal.class), moneda),
                 fila.get("cantidad_acumulada", Integer.class));
+    }
+
+    /** Lo que se cuenta del libro. RETIRO no: cuenta desde que se pide, antes de llegar al libro ({@link ConsumoDeRetirosRepositorio}). */
+    private static final Set<String> SALEN_DEL_LIBRO = Set.of("RECARGA", "TRANSFERENCIA");
+
+    /**
+     * Deja escrito lo que el libro movio en la ventana por ese concepto, sin lo reversado. Siempre, y no solo la primera vez: la fila
+     * es por limite y cada nivel de diligencia tiene los suyos, asi que al volver a un nivel anterior habria un numero viejo.
+     */
+    public void escribirDesdeElLibro(
+            DSLContext dsl, UUID cuentaId, Limite limite, String concepto, Rango rango, OffsetDateTime ahora) {
+        if (!SALEN_DEL_LIBRO.contains(concepto)) {
+            return;
+        }
+        Datos.comoSistema(
+                dsl,
+                () -> dsl.execute(
+                        """
+                        INSERT INTO nucleo_financiero.consumo_limite
+                            (id, cuenta_billetera_id, limite_id, ventana_inicio, ventana_fin, monto_acumulado,
+                             cantidad_acumulada, actualizado_en)
+                        SELECT gen_random_uuid(), ?, ?, ?::timestamptz, ?::timestamptz, COALESCE(SUM(m.monto), 0), count(*),
+                               ?::timestamptz
+                          FROM nucleo_financiero.movimiento_billetera m
+                          JOIN nucleo_financiero.transaccion_billetera t ON t.id = m.transaccion_id
+                         WHERE m.cuenta_billetera_id = ? AND t.estado = 'APLICADA'
+                           AND t.ocurrida_en BETWEEN ?::timestamptz AND ?::timestamptz
+                           AND CASE ?
+                                 WHEN 'RECARGA' THEN t.tipo = 'RECARGA' AND m.sentido = 'CREDITO'
+                                 ELSE m.sentido = 'DEBITO'
+                                      AND (t.tipo = 'TRANSFERENCIA_P2P'
+                                           OR (t.tipo = 'COMPRA_A_ALIADO'
+                                               AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.retencion_saldo r
+                                                                WHERE r.id = t.origen_id))) END
+                           AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.transaccion_billetera r
+                                            WHERE r.origen_id = t.id AND r.tipo = 'REVERSO')
+                        ON CONFLICT (cuenta_billetera_id, limite_id, ventana_inicio) DO UPDATE
+                           SET monto_acumulado = EXCLUDED.monto_acumulado,
+                               cantidad_acumulada = EXCLUDED.cantidad_acumulada,
+                               actualizado_en = EXCLUDED.actualizado_en
+                        """,
+                        cuentaId,
+                        limite.id(),
+                        rango.inicio(),
+                        rango.fin(),
+                        ahora,
+                        cuentaId,
+                        rango.inicio(),
+                        rango.fin(),
+                        concepto));
     }
 
     /**

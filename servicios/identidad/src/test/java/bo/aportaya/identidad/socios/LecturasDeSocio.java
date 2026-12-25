@@ -35,4 +35,49 @@ abstract class LecturasDeSocio {
                 DSL.table("identidad.sesion"),
                 DSL.field("usuario_id").eq(usuario).and(DSL.field("revocada_en").isNull()));
     }
+
+    // ---- fixtura sintetica
+
+    protected static void personalInterno(UUID usuario) {
+        dsl.execute(
+                """
+                INSERT INTO identidad.usuario_interno (id, usuario_id, departamento, cargo, debe_cambiar_contrasena)
+                VALUES (gen_random_uuid(), ?, 'Sistemas', 'Analista', true)
+                """,
+                usuario);
+    }
+
+    protected static void totpConfirmado(UUID usuario) {
+        dsl.execute(
+                """
+                INSERT INTO identidad.factor_mfa
+                    (id, usuario_id, tipo, secreto_cifrado, version_llave, activo, es_principal, confirmado_en)
+                VALUES (gen_random_uuid(), ?, 'TOTP', 'cifrado', 1, true, true, now())
+                """,
+                usuario);
+    }
+
+    protected static UUID sesionAbierta(UUID usuario) {
+        UUID dispositivo = UUID.randomUUID();
+        dsl.execute(
+                """
+                INSERT INTO identidad.dispositivo
+                    (id, usuario_id, huella, plataforma, modelo, version_app, es_confiable, ultimo_uso_en)
+                VALUES (?, ?, ?, 'ANDROID', 'prueba', '1.0', true, now())
+                """,
+                dispositivo,
+                usuario,
+                "huella-" + UUID.randomUUID());
+        UUID id = UUID.randomUUID();
+        dsl.execute(
+                """
+                INSERT INTO identidad.sesion
+                    (id, usuario_id, dispositivo_id, iniciada_en, ultima_actividad_en, expira_en, ip_origen)
+                VALUES (?, ?, ?, now(), now(), now() + interval '12 hours', '127.0.0.1'::inet)
+                """,
+                id,
+                usuario,
+                dispositivo);
+        return id;
+    }
 }

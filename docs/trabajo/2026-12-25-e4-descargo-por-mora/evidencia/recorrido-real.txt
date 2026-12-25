@@ -1,0 +1,35 @@
+Recorrido con servicios reales en local, 2026-12-25 04:44 a 04:55 (La Paz). Datos sintéticos.
+Reales: PostgreSQL, Kafka, Kong, identidad, grupos, garantia, notificaciones (rama de E12 unida en una copia descartable) y la app
+en Chromium. DOBLE: `aportes`; el mensaje de su pacto (aportes-garantia-cuota-en-mora.json) se publicó a mano en Kafka real.
+
+1) Cuota en mora -> expediente -> aviso guardado -> constancia, misma traza 7c4f959a-3475-4049-ba23-d8c29077e38d
+ garantia        cuota en mora ... -> ABIERTO
+ notificaciones  aportaya.garantia.incumplimiento_declarado ... -> AVISADO
+ garantia        aviso DESCARGO_HABILITADO del expediente ... -> REGISTRADO
+ abierto 04:44:12.20 | aviso guardado 04:44:12.65 | constancia 04:44:13.28 | límite 2027-01-04 23:59:59-04
+
+2) En la app: «Tus grupos» -> Ver el caso -> Contar qué pasó -> Enviar
+ garantia.descargo_participante: PRESENTADO, con el número de comprobante
+ El operador lo rechaza -> segunda constancia (DESCARGO_RESUELTO) -> la app ofrece «Pedir otra revisión» -> PRESENTADA
+ Quien rechazó intenta resolver la apelación -> 422 AP-CU25-09 · otra persona la acepta -> SUBSANADO
+
+3) Otra persona, sobre ese expediente
+ GET  /incumplimientos/mios/{id}                  -> 404 AP-CU25-02
+ POST /incumplimientos/{id}/descargo              -> 422 AP-CU25-02 «no existe»
+ POST /incumplimientos/{id}/descargo/apelacion    -> 404 AP-CU25-02
+ GET  /incumplimientos/mios                       -> 200, lista vacía
+ GET  /incumplimientos/sin-aviso (participante)   -> 403
+
+4) notificaciones apagado (caída del dependido)
+ El expediente se abre, publicado 2 veces (el original y uno más), 0 constancias: el plazo no corre.
+ Al volver: incumplimiento_declarado -> AVISADO, el segundo -> YA_AVISADO; 1 constancia, 1 aviso en la bandeja.
+
+5) Cuenta suspendida (sesión real de identidad con alcance RESTRINGIDO)
+ leer lo propio 200 · presentar descargo 201 · apelar 201
+
+6) Backoffice compilado contra garantia real (2026-12-25 05:44, La Paz), entrando con clave y código del autenticador
+ Expediente abierto con notificaciones apagado y su fecha corrida cuatro días hacia atrás en la base.
+ «Expedientes sin aviso» lo muestra: 21 dic 2026 · hace 4 días. «Avisar de nuevo» -> POST 200, dice que se pidió, el foco vuelve al botón.
+ Pedirlo otra vez -> POST 200, dice que hoy ya se había pedido. En la base: 1 línea de historial por día.
+ NO SE COMPLETÓ el final (que el caso salga de la lista al constar el aviso): la versión e0e63a411c de E12 no guarda ningún aviso,
+ el resumen pasa los 300 caracteres de bandeja_entrada. Avisado a E12; se repite con su corrección.
