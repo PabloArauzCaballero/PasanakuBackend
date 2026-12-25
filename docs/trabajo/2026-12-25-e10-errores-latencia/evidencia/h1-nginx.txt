@@ -1,0 +1,31 @@
+== nginx.conf
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+ok    la página se pregunta siempre
+ok    una ruta de la app también
+ok    el ícono, sin huella, se pregunta
+ok    el código, un año
+ok    el código, comprimido
+ok    el código de la versión anterior no está, y no se guarda
+ok    un nombre parecido a una huella no alcanza
+ok    el código conserva X-Frame-Options
+ok    el código conserva X-Content-Type-Options
+ok    el código conserva Referrer-Policy
+ok    el código conserva Strict-Transport-Security
+al preguntar de nuevo por el código: 304
+TODO OK
+== nginx.desplegado.conf
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+ok    la página se pregunta siempre
+ok    una ruta de la app también
+ok    el ícono, sin huella, se pregunta
+ok    el código, un año
+ok    el código, comprimido
+ok    el código de la versión anterior no está, y no se guarda
+ok    un nombre parecido a una huella no alcanza
+ok    el código conserva X-Frame-Options
+ok    el código conserva X-Content-Type-Options
+ok    el código conserva Referrer-Policy
+ok    el código conserva Strict-Transport-Security
+ok    la API no se guarda nunca, ni con error
+al preguntar de nuevo por el código: 304
+TODO OK

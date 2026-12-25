@@ -1,14 +1,15 @@
-> **AVANCE: 29 / 31 — 93,5 %.** Falta terminar la regresión completa.
+> **AVANCE: 39 / 39 — 100,0 %.**
 
 # Reporte — Permisos reales de base en todos los servicios (T1)
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/t1-permisos-reales-20261225` · Decisión: ADR-093
-- Peldaño de evidencia alcanzado: TESTED; la regresión completa está corriendo
+- Peldaño de evidencia alcanzado: REGRESSION_VERIFIED en local: regresión completa de los 17 servicios en verde. No se probó en el servidor de TEST
 
 En los doce servicios sin ejecutora, las pruebas de integración ya corren con el rol con que corre el servicio
 desplegado (`svc_*`), y no con el dueño de la base. Eso mostró operaciones que en TEST le fallan a una persona aunque la
-suite estaba en verde. Las de esos doce servicios están corregidas. Las de los otros cinco están reproducidas y enviadas
-a su dueña, sin corregir.
+suite estaba en verde. Las de esos doce servicios están corregidas. De los otros cinco se
+corrigieron solo la compra a un aliado y el acceso al negocio, en `publicidad`; el resto está reproducido y enviado a su
+dueña.
 
 ## Completado
 
@@ -16,9 +17,11 @@ a su dueña, sin corregir.
 |---|---|---|---|
 | H1.S1.M1 | Pieza común `ComoElServicio`: conexión con el rol del servicio, la del dueño y la sesión de personal | `./gradlew :plataforma:comun-pruebas:integrationTest` | PASS |
 | H1.S1.M2 | Relevamiento de los 12 servicios antes de corregir | `integrationTest --continue` | `evidencia/relevamiento.txt` |
-| H2.S1 (menos M9) | Las suites corren con su rol y pasan | `./gradlew :servicios:<x>:integrationTest` | PASS, `evidencia/verificacion.txt` |
-| H2.S2 (menos M10) | Defectos del producto corregidos (tabla siguiente) | las suites de cada servicio | PASS |
+| H2.S1.M1 a M12 | Las suites corren con su rol y pasan | `./gradlew :servicios:<x>:integrationTest` | PASS, `evidencia/verificacion.txt` |
+| H2.S2.M1 a M12 | Defectos del producto corregidos (tabla siguiente) | las suites de cada servicio | PASS |
 | H3.S1.M1 y M2 | Casos de los 5 servicios ajenos reproducidos y enviados | `evidencia/ajenos.txt` | 7 mensajes entregados (E1, E3, E5, E6, E7, E8, E12) |
+| H5.S1.M1 a M6 | Las 46 operaciones propias pendientes: 33 ya tenían prueba y el control no la veía, 11 pruebas nuevas, 2 no tocan la base | `python3 scripts/verificar_rol_real.py` | 374 de 548 |
+| H5.S2.M1 y M2 | 51 operaciones ajenas con sesión de una persona, con resultado en su rol real; una falla (quitar una reacción, enviada a E5) | `evidencia/ajenos.txt` | 50 funcionan, 1 en su dueña |
 | H4.S1.M1 a M3 | Control en CI con autoprueba, y ADR-093 | `python3 scripts/verificar_rol_real.py --self-test` | PASS |
 
 ### Qué estaba roto y se corrigió
@@ -39,11 +42,7 @@ En aportes, entregas, organizador, tarifas y transparencia los fallos eran de la
 
 ## A medias
 
-### H2.S1.M9 y H2.S2.M10 — tarifas
-- Qué anda: la suite pasó con su rol real, y la prueba de organizador también.
-- Qué no anda: nada conocido.
-- Qué falta exactamente: repetir tarifas con la prueba nueva, que antes no compilaba.
-- Dónde quedó: en esta rama, dentro de la regresión completa que está corriendo.
+ninguna
 
 ## Pendiente
 
@@ -85,8 +84,8 @@ No cambió ningún importe, asiento ni redondeo: cambió con qué sesión se esc
 - **Los cinco servicios ajenos siguen con defectos** hasta que entren los PR de sus dueñas. El más grave: con el rol real
   ninguna persona puede iniciar el segundo factor (`desafio_step_up`), y por eso tampoco un retiro que lo pida. E1 lo
   corrige en #982.
-- **46 de 308 operaciones** de los doce servicios todavía no tienen prueba con rol real. Son del personal, entre
-  servicios o públicas. Los otros cinco suman 184 de 240. El tope impide que esos números crezcan.
+- **174 de 548 operaciones** todavía no tienen prueba propia con rol real: 2 de los doce servicios, que leen Prometheus y no
+  tocan la base, y 172 de los otros cinco. El tope impide que esos números crezcan.
 - Los fallos de identidad (130) no se clasificaron uno por uno, y la corrida de publicidad se cortó por una prueba trabada.
 - El control de CI es estático: comprueba que la operación se ejercite en una prueba con el rol real, no qué afirma.
 - La prueba cambia de rol al conectar. No ejercita el inicio de sesión con clave de cada servicio ni PgBouncer.
@@ -98,6 +97,8 @@ No cambió ningún importe, asiento ni redondeo: cambió con qué sesión se esc
   por servicio. Las reglas de publicidad y la retención legal también van acá, aunque se pidieron en PR propios.
 - publicidad estaba fuera de alcance; entró por pedido de la orquestadora, con los arreglos de E3 y E7.
 - H2.S2 se agregó durante el trabajo, a medida que aparecieron los defectos.
+
+- La regresión completa encontró tres archivos que llegaban al tope de 300 líneas. Se acortaron sin tocar aserciones.
 
 ## Riesgos residuales
 

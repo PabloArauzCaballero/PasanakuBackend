@@ -11,6 +11,7 @@ import bo.aportaya.grupos.infraestructura.EmparejamientoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
@@ -107,5 +108,60 @@ class CU69LecturasDeLaPersonaRolRealTest extends BaseDeCU60 {
 
         assertThat(en(() -> detalle.comparten(grupo, companero, sesion(yo)))).isTrue();
         assertThat(en(() -> detalle.comparten(grupo, yo, sesion(ajena)))).isFalse();
+    }
+
+    @Test
+    @DisplayName("rls · mi actividad: cuenta mis grupos activos; preguntar por otra persona con mi sesion da cero")
+    void miActividad() {
+        assertThat(en(() -> consultas.gruposActivosDe(yo, sesion(yo)))).isEqualTo(1);
+        assertThat(en(() -> consultas.gruposActivosDe(ajena, sesion(ajena)))).isZero();
+        assertThat(en(() -> consultas.gruposActivosDe(yo, sesion(ajena)))).isZero();
+        assertThat(en(() -> consultas.gruposActivosDe(yo, ComoElServicio.operador(sesion(ajena)))))
+                .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("rls · publicidad pregunta con su identidad de servicio si una persona creo un grupo")
+    void creoUnGrupo() {
+        dslFixtura.execute(
+                """
+                INSERT INTO grupos.alta_grupo (grupo_id, creador_id, clave_idempotencia, huella_solicitud, fondo_por_periodo)
+                VALUES (?, ?, gen_random_uuid(), repeat('a', 64), '0.00')
+                """,
+                grupo,
+                yo);
+        var publicidad = ComoElServicio.operador(sesion(UUID.randomUUID()));
+
+        assertThat(en(() -> consultas.creoUnGrupo(yo, publicidad))).isTrue();
+        assertThat(en(() -> consultas.creoUnGrupo(ajena, publicidad))).isFalse();
+    }
+
+    @Test
+    @DisplayName("rls · el paquete de un sorteo es publico: sale con el orden publicado; un sorteo inexistente, vacio")
+    void paqueteDelSorteo() {
+        UUID cupo = dslFixtura
+                .fetchOne("SELECT id FROM grupos.cupo WHERE participante_id = ?", miParticipante)
+                .get(0, UUID.class);
+        UUID sorteo = dslFixtura
+                .fetchOne(
+                        """
+                        INSERT INTO grupos.sorteo_turnos
+                            (grupo_id, algoritmo, estado, hash_semilla_previo, fecha_compromiso, semilla_servidor, semilla_publica,
+                             resultado, ejecutado_por, fecha_ejecucion)
+                        VALUES (?, 'SINTETICO', 'REVELADO', repeat('b', 64), now() - interval '1 hour', 'servidor-sintetico', 'semilla-sintetica',
+                                jsonb_build_array(?::text), ?, now())
+                        RETURNING id
+                        """,
+                        grupo,
+                        cupo,
+                        yo)
+                .get(0, UUID.class);
+        var publico = ContextoSesion.deSistema(
+                UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+
+        assertThat(en(() -> consultas.paqueteDelSorteo(sorteo, publico)))
+                .hasValueSatisfying(p -> assertThat(p.ordenPublicado()).hasSize(1));
+        assertThat(en(() -> consultas.paqueteDelSorteo(UUID.randomUUID(), publico)))
+                .isEmpty();
     }
 }

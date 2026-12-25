@@ -28,7 +28,6 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeDominio;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -56,7 +55,7 @@ class CU02RevisionTest {
     private static DSLContext dsl;
     private static DSLContext dslFixtura;
     private static TransactionTemplate transaccion;
-    private static RevisionRepositorio repositorio;
+    private static LecturaDeOperador operador;
     private static final ObjectMapper JSON = new ObjectMapper();
 
     /** La IP de la peticion, que va a la bitacora de lectura (H4.S3.M5). Sintetica. */
@@ -68,7 +67,7 @@ class CU02RevisionTest {
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
         dslFixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
-        repositorio = new RevisionRepositorio();
+        operador = new LecturaDeOperador(dsl, transaccion);
         ExpedientesDePrueba.usar(dslFixtura);
     }
 
@@ -89,13 +88,6 @@ class CU02RevisionTest {
                 almacen,
                 datos,
                 reloj);
-    }
-
-    /** Un repositorio suelto, con la sesion del portal de riesgo: sin sesion la politica de fila no deja ver nada. */
-    private static <T> T comoOperador(java.util.function.Function<DSLContext, T> consulta) {
-        var operador = ContextoSesion.de(
-                UUID.randomUUID(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
-        return transaccion.execute(t -> new Datos(dsl).conContexto(operador, consulta));
     }
 
     @Test
@@ -132,20 +124,15 @@ class CU02RevisionTest {
                 .anyMatch(it -> it.verificacionId().equals(otraVerificacion)
                         && it.documento() == null
                         && it.fotos().isEmpty());
-        assertThatThrownBy(() -> comoOperador(contexto -> repositorio.claveDeFoto(contexto, verificacion, "ANVERSO")))
+        assertThatThrownBy(() -> operador.foto(verificacion, "ANVERSO"))
                 .isInstanceOf(ErrorDeDominio.class)
                 .hasMessageContaining("no esta cargada");
-        assertThat(CU02RevisionTest.<String>comoOperador(
-                        contexto -> repositorio.claveDeFoto(contexto, verificacion, "REVERSO")))
-                .isEqualTo(reverso);
-        assertThat(CU02RevisionTest.<String>comoOperador(
-                        contexto -> repositorio.claveDeFoto(contexto, verificacion, "SELFIE")))
-                .isEqualTo(selfie);
-        assertThatThrownBy(() -> comoOperador(contexto -> repositorio.claveDeFoto(contexto, verificacion, "LADO")))
+        assertThat(operador.foto(verificacion, "REVERSO")).isEqualTo(reverso);
+        assertThat(operador.foto(verificacion, "SELFIE")).isEqualTo(selfie);
+        assertThatThrownBy(() -> operador.foto(verificacion, "LADO"))
                 .isInstanceOf(ErrorDeDominio.class)
                 .hasMessageContaining("no existe");
-        assertThatThrownBy(
-                        () -> comoOperador(contexto -> repositorio.claveDeFoto(contexto, UUID.randomUUID(), "SELFIE")))
+        assertThatThrownBy(() -> operador.foto(UUID.randomUUID(), "SELFIE"))
                 .isInstanceOf(ErrorDeDominio.class)
                 .hasMessageContaining("expediente no existe");
     }
@@ -283,12 +270,12 @@ class CU02RevisionTest {
             return null;
         });
 
-        var deLaAprobacion = JSON.readTree(aviso(vAprobada));
+        var deLaAprobacion = JSON.readTree(ExpedientesDePrueba.aviso(vAprobada));
         assertThat(deLaAprobacion.get("decision").asText()).isEqualTo("APROBADA");
         assertThat(deLaAprobacion.get("nivelKyc").asText()).isEqualTo("COMPLETO");
         assertThat(deLaAprobacion.get("usuarioId").asText()).isEqualTo(aprobado.toString());
         assertThat(deLaAprobacion.get("revisadaPor").asText()).isEqualTo(revisor.toString());
-        var delRechazo = JSON.readTree(aviso(vRechazada));
+        var delRechazo = JSON.readTree(ExpedientesDePrueba.aviso(vRechazada));
         assertThat(delRechazo.get("decision").asText()).isEqualTo("RECHAZADA");
         assertThat(delRechazo.get("nivelKyc").asText()).isEqualTo("NINGUNO");
         assertThat(avisos(AvisoDeVerificacionResuelta.TIPO, vAprobada)).isEqualTo(1);
@@ -297,21 +284,7 @@ class CU02RevisionTest {
         // no.
         assertThat(dslFixtura.fetchValue("SELECT estado FROM kyc.documento_identidad WHERE usuario_id = ?", aprobado))
                 .hasToString("APROBADA");
-        var registro = new RegistroRepositorio();
-        assertThat(CU02RevisionTest.<java.util.Optional<String>>comoOperador(
-                        d -> registro.hashDelDocumento(d, aprobado)))
-                .isPresent();
-        assertThat(CU02RevisionTest.<java.util.Optional<String>>comoOperador(
-                        d -> registro.hashDelDocumento(d, rechazado)))
-                .isEmpty();
-    }
-
-    private static String aviso(UUID verificacion) {
-        return dslFixtura
-                .fetchValue(
-                        "SELECT payload::text FROM kyc.evento_dominio WHERE tipo = ? AND agregado_id = ?",
-                        AvisoDeVerificacionResuelta.TIPO,
-                        verificacion)
-                .toString();
+        assertThat(operador.hashDelDocumento(aprobado)).isPresent();
+        assertThat(operador.hashDelDocumento(rechazado)).isEmpty();
     }
 }

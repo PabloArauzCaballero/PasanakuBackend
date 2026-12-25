@@ -1,28 +1,12 @@
 {
  "aportes": {
-  "operaciones": [
-   "consultarAportadoPorParticipante",
-   "consultarExcepcionesDelGrupo",
-   "consultarObligacionParaDeclaracion",
-   "consultarPuntualidadDelGrupo",
-   "consultarRecaudoDiario",
-   "contarMorosos",
-   "generarObligacionesDelPeriodo"
-  ],
+  "operaciones": [],
   "conexiones": []
  },
  "auditoria": {
   "operaciones": [
-   "consultarEventoBitacora",
    "consultarOutboxPorServicio",
-   "consultarSaludDeServicios",
-   "listarDefinicionesDeReporte",
-   "listarEjecucionesDeReporte",
-   "listarEndpointsDelDia",
-   "listarTablasDelCatalogo",
-   "obtenerFichaDeServicio",
-   "obtenerResumenDelCatalogo",
-   "obtenerTablaDelCatalogo"
+   "listarEndpointsDelDia"
   ],
   "conexiones": []
  },
@@ -62,56 +46,23 @@
   ]
  },
  "cumplimiento": {
-  "operaciones": [
-   "aprobarYEnviarReporte",
-   "generarReporteRegulatorio",
-   "listarActasDeComite",
-   "listarEventosDeRiesgo",
-   "listarIncidentesDeSeguridad",
-   "listarPruebasDeContinuidad",
-   "listarReportesRegulatorios",
-   "listarRequerimientosDeAutoridad",
-   "registrarPruebaDeContinuidad",
-   "registrarRequerimientoDeAutoridad",
-   "responderRequerimientoDeAutoridad",
-   "sesionarComite"
-  ],
+  "operaciones": [],
   "conexiones": []
  },
  "entregas": {
-  "operaciones": [
-   "consultarRecibidoPorParticipante",
-   "listarDesembolsos",
-   "recibirAvisoDelProveedorDeDesembolso"
-  ],
+  "operaciones": [],
   "conexiones": []
  },
  "erp": {
-  "operaciones": [
-   "consultarPeriodoVigente"
-  ],
+  "operaciones": [],
   "conexiones": []
  },
  "garantia": {
-  "operaciones": [
-   "consultarAtrasosDelGrupo",
-   "consultarExpediente",
-   "listarDescargosPendientes"
-  ],
+  "operaciones": [],
   "conexiones": []
  },
  "grupos": {
-  "operaciones": [
-   "consultarActividad",
-   "consultarCalendarioDeAportes",
-   "consultarGrupoDeBackoffice",
-   "consultarMisLimites",
-   "consultarPaqueteDelSorteo",
-   "consultarSiCompartenGrupo",
-   "consultarSiCreoUnGrupo",
-   "listarBandejaDeAdmisiones",
-   "listarGruposDeBackoffice"
-  ],
+  "operaciones": [],
   "conexiones": [
    "ArranqueCalendarioDeAportesTest"
   ]
@@ -124,7 +75,6 @@
    "aprobarSolicitudDeRol",
    "asignarRolDeOperador",
    "buscarParticipantes",
-   "cambiarClave",
    "cambiarMiFotoDePerfil",
    "cerrarSesion",
    "completarInvitacion",
@@ -140,7 +90,6 @@
    "crearUsuarioInterno",
    "darDeBajaUsuarioInterno",
    "desbloquearUsuarioInterno",
-   "exportarUsuariosInternos",
    "informeDeAccesos",
    "iniciarFactorDeInvitacion",
    "iniciarRotacionTotp",
@@ -269,7 +218,6 @@
    "listarConciliaciones",
    "listarMovimientosBilletera",
    "listarMovimientosDeSocio",
-   "listarRecargas",
    "listarRetirosDeSocio",
    "listarReversos",
    "marcarEjecucionPendiente",
@@ -281,7 +229,6 @@
    "solicitarRecarga",
    "solicitarRetiroDeSocio",
    "verRecarga",
-   "verRecargaParaOperacion",
    "verificarCuentaBancariaDeSocio"
   ],
   "conexiones": [
@@ -306,7 +253,6 @@
    "consultarRepresentacion",
    "consultarSocioComercial",
    "crearProductoDelSocio",
-   "denunciarResena",
    "descargarDocumentoDeSocio",
    "descargarPlantillaDeCatalogo",
    "descartarImportacionDeCatalogo",
@@ -320,26 +266,19 @@
    "listarCatalogoDelSocio",
    "listarCategoriasDeLaTienda",
    "listarExpedientesDeSocio",
-   "listarMisSugerencias",
    "listarPiezasCreativas",
    "listarProductosDelSocio",
-   "listarResenasDePublicacion",
-   "listarResenasDeSocio",
    "listarResenasDelPortal",
    "listarSugerenciasDelPortal",
-   "listarSugerenciasDelSocio",
    "marcarSugerenciaLeida",
-   "marcarSugerenciasLeidas",
    "moderarPiezaCreativa",
    "postularSocioComercial",
    "rechazarCampana",
    "resolverExpedienteDeSocio",
-   "responderResena",
    "responderResenaDesdeElPortal",
    "solicitarCribadoDeSocio",
    "subirDocumentoDeSocio",
    "subirImagenDeProducto",
-   "sugerirAlSocio",
    "verExpedienteDeSocio",
    "verImportacionDeCatalogo",
    "verPerfilDelPortal",
@@ -358,9 +297,7 @@
   "conexiones": []
  },
  "transparencia": {
-  "operaciones": [
-   "listarBloques"
-  ],
+  "operaciones": [],
   "conexiones": []
  }
 }
