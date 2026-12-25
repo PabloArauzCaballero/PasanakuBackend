@@ -77,6 +77,9 @@ abstract class BaseDeOperacionesWeb {
     protected CU15EmitirExtracto cu15;
 
     @MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.InteresEnLaBilletera interesEnLaBilletera;
+
+    @MockitoBean
     protected CU17BloquearPorAutoridad cu17;
 
     @MockitoBean

@@ -69,6 +69,19 @@ class RespuestasAOtrosServicios {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
+    /** Si la persona es o fue del grupo. Grupo inexistente: 404 sin cuerpo. */
+    ResponseEntity<bo.aportaya.grupos.web.generado.modelo.PertenenciaAlGrupo> consultarPertenencia(
+            UUID grupoId, UUID usuarioId, ContextoSesion ctx) {
+        return consultas
+                .pertenece(grupoId, usuarioId, ctx)
+                .map(pertenece -> new bo.aportaya.grupos.web.generado.modelo.PertenenciaAlGrupo()
+                        .grupoId(grupoId)
+                        .usuarioId(usuarioId)
+                        .pertenece(pertenece))
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
     /** En cuantos grupos vivos participa. Cero significa que puede cerrar su billetera. */
     ResponseEntity<ActividadEnGrupos> consultarActividad(UUID usuarioId, ContextoSesion ctx) {
         var respuesta = new ActividadEnGrupos();

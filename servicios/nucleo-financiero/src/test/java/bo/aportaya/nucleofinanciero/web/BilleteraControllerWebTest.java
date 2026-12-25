@@ -95,6 +95,9 @@ class BilleteraControllerWebTest {
     private CU15EmitirExtracto cu15;
 
     @MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.InteresEnLaBilletera interesEnLaBilletera;
+
+    @MockitoBean
     private CU17BloquearPorAutoridad cu17;
 
     @MockitoBean
@@ -188,7 +191,7 @@ class BilleteraControllerWebTest {
         @Test
         @DisplayName("con REVERSO_AUTORIZAR, solicitar el reverso pasa y responde 201 sin mover saldo")
         void solicitarConSuPermiso() throws Exception {
-            when(cu14.solicitar(any(), any()))
+            when(cu14.solicitar(any(), any(), any()))
                     .thenReturn(new CU14ReversarTransaccion.SalidaSolicitud(TRANSACCION, "SOLICITADA"));
             mvc.perform(
                             post("/billetera/reversos")
@@ -207,7 +210,7 @@ class BilleteraControllerWebTest {
                                     """))
                     .andExpect(status().isCreated())
                     .andExpect(jsonPath("$.estado").value("SOLICITADA"));
-            verify(cu14, org.mockito.Mockito.never()).autorizar(any(), any());
+            verify(cu14, org.mockito.Mockito.never()).autorizar(any(), any(), any());
         }
     }
 

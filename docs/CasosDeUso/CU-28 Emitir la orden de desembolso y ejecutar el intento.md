@@ -87,7 +87,7 @@ normas: [ASFI conciliación, BCB pagos, contabilidad]
 
 - **Cuenta destino que deja de estar apta con la orden en vuelo (R10-18, `R-DES-07`).** Antes de acreditar o de
   reintentar se vuelve a mirar la cuenta: si ya no está apta, la orden queda `RETENIDA` (no se acredita ni se
-  reintenta; incidencia del sistema). Un operador distinto de quien la emitió, con su segundo factor, la anula
+  reintenta; incidencia del sistema). Un operador distinto de quien la emitió y de quien cobra la entrega, con su segundo factor, la anula
   (`POST /desembolsos/{ordenId}/anulacion` → `CANCELADA`) y la entrega admite otra orden. No se anula una `RETENIDA`
   con pago informado (AP-CU28-16): se resuelve por la incidencia.
 - **Anular una orden que llegó al proveedor (R10-23, nunca dos pagos).** Si la `RETENIDA` tiene un intento abierto
@@ -147,6 +147,8 @@ export const ErroresCU28 = {
   PAGO_SIN_CONCILIAR: 'AP-CU28-22',
   PERIODO_NO_RECAUDADO:   'AP-CU28-23',
   RECAUDO_NO_CONFIRMADO:  'AP-CU28-24',
+  // 25: EMISION_RETIRADA (410), declarada en openapi/entregas.yaml
+  BENEFICIARIO_NO_DECIDE: 'AP-CU28-26',
 } as const
 ```
 
@@ -169,6 +171,7 @@ export const ErroresCU28 = {
 | `ORDEN_NO_RETENIDA` | Anular una orden que no está RETENIDA, o que cambió mientras se anulaba |
 | `ORDEN_PAGADA_NO_SE_ANULA` | El proveedor informó que la orden se pagó: no se anula (habilitaría un segundo pago) |
 | `EMISOR_NO_ANULA` | Quien emitió la orden no la anula (R-SEG-04) |
+| `BENEFICIARIO_NO_DECIDE` | Quien cobra la entrega no anula su orden de desembolso (R-DES-07, condición 105) |
 | `MOTIVO_DE_ANULACION_INVALIDO` | Motivo de anulación vacío o fuera de largo |
 | `STEP_UP_ANULACION_REQUERIDO` | Anular sin `evidenciaMfa` (fin de la convivencia) |
 | `STEP_UP_ANULACION_INVALIDO` | `evidenciaMfa` de anulación inválida, ya usada o atada a otro recurso que la orden |
@@ -290,6 +293,10 @@ Dada una orden RETENIDA sin pago informado
 Cuando otro operador, distinto de quien la emitió, la anula con su segundo factor
 Entonces la orden queda CANCELADA y su incidencia resuelta
 Y la entrega vuelve a admitir una orden hacia una cuenta apta
+
+Dada una orden RETENIDA sin pago informado
+Cuando la anula quien cobra la entrega
+Entonces se rechaza con AP-CU28-26 y la orden sigue RETENIDA
 
 Dada una orden enviada al proveedor
 Cuando el proveedor contesta TIMEOUT

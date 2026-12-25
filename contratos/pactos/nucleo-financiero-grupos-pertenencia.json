@@ -1,0 +1,78 @@
+{
+  "consumidor": "nucleo-financiero",
+  "productor": "grupos",
+  "version": 1,
+  "descripcion": "Condicion 105 (R-BIL-41). Antes de pedir o autorizar un reverso (CU-14) y de levantar un bloqueo (CU-17) sobre la billetera de un grupo, nucleo-financiero le pregunta a grupos si esa persona es de ese grupo. El productor publica consultarPertenencia (solo SERVICIO_NUCLEO_FINANCIERO, respuesta minima). El consumidor es el cliente REAL PertenenciaAGruposPorHttp; su prueba sirve estos ejemplos desde un servidor HTTP del JDK y compara los campos con el OpenAPI real de grupos. El lado productor lo cubren PertenenciaAlGrupoWebTest (HTTP, permiso y 404) y PertenenciaAlGrupoRepositorioTest (PostgreSQL real con svc_grupos). Toda respuesta que no sea un 200 legible de ESE grupo y ESA persona es 'no se sabe': la operacion no se hace (AP-CU14-08, AP-CU17-08).",
+  "identidades": {
+    "SERVICIO_NUCLEO_FINANCIERO": "Authorization: Bearer <token de servicio de nucleo-financiero, emitido por identidad>; sin credencial no sale la peticion"
+  },
+  "interacciones": [
+    {
+      "id": "pertenece",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/grupos/{grupoId}/personas/{usuarioId}/pertenencia",
+        "identidad": "SERVICIO_NUCLEO_FINANCIERO"
+      },
+      "respuesta": {
+        "estado": 200,
+        "campos": [
+          "grupoId",
+          "usuarioId",
+          "pertenece"
+        ],
+        "ejemplo": {
+          "grupoId": "d1050000-0000-4000-8000-000000000001",
+          "usuarioId": "d1050000-0000-4000-8000-000000000002",
+          "pertenece": true
+        }
+      }
+    },
+    {
+      "id": "no-pertenece",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/grupos/{grupoId}/personas/{usuarioId}/pertenencia",
+        "identidad": "SERVICIO_NUCLEO_FINANCIERO"
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "grupoId": "d1050000-0000-4000-8000-000000000001",
+          "usuarioId": "d1050000-0000-4000-8000-000000000002",
+          "pertenece": false
+        }
+      }
+    },
+    {
+      "id": "grupo-inexistente",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/grupos/{grupoId}/personas/{usuarioId}/pertenencia",
+        "identidad": "SERVICIO_NUCLEO_FINANCIERO"
+      },
+      "respuesta": {
+        "estado": 404,
+        "cuerpo": "vacio",
+        "consecuencia": "no se sabe: la operacion no se hace"
+      }
+    },
+    {
+      "id": "otra-persona",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/grupos/{grupoId}/personas/{usuarioId}/pertenencia",
+        "identidad": "SERVICIO_NUCLEO_FINANCIERO"
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "grupoId": "d1050000-0000-4000-8000-000000000001",
+          "usuarioId": "d1050000-0000-4000-8000-0000000000ff",
+          "pertenece": false
+        },
+        "consecuencia": "respuesta sobre OTRA persona: se descarta, es no se sabe"
+      }
+    }
+  ]
+}

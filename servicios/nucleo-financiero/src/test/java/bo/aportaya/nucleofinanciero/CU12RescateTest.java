@@ -198,7 +198,7 @@ class CU12RescateTest extends BaseDeInversiones {
                         salida.transaccionId(),
                         "ERROR_OPERATIVO",
                         "El aliado informo el rescate dos veces por error de conciliacion"),
-                contextoDe(usuario),
+                contextoDe(fixtura.usuario()),
                 fixtura.usuario());
         assertThat(reverso.generaObligacionDeRestitucion()).isFalse();
         assertThat(sistemaFx.saldoDelLibro(cuenta)).isEqualByComparingTo("0.00");

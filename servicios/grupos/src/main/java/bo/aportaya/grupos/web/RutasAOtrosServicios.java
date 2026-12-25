@@ -120,6 +120,15 @@ abstract class RutasAOtrosServicios extends RutasDelGrupo {
         return respuestas.consultarTitularDelParticipante(participanteId, sesion.actual());
     }
 
+    /** Condicion 105: solo la identidad de servicio de nucleo-financiero pregunta quien es de un grupo (regla 98.6). */
+    @Override
+    @Permiso("SERVICIO_NUCLEO_FINANCIERO")
+    public ResponseEntity<bo.aportaya.grupos.web.generado.modelo.PertenenciaAlGrupo> consultarPertenencia(
+            UUID grupoId, UUID usuarioId) {
+        Traza.marcarCasoDeUso("CU-14", grupoId.toString());
+        return respuestas.consultarPertenencia(grupoId, usuarioId, sesion.actual());
+    }
+
     /** Deprecada (ADR-059): solo sirve a los sorteos historicos, que conservan su orden. */
     @Override
     @Deprecated(since = "2026-12-02")

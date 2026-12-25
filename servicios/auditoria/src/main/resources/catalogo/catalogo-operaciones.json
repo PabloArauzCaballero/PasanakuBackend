@@ -20305,7 +20305,7 @@
     "modulo": "entregas",
     "cu": null,
     "proposito": "Anular una orden RETENIDA para que la entrega admita otra",
-    "explicacionNegocio": "Una orden queda RETENIDA cuando su cuenta destino dejo de estar apta (no verificada, sin referencia del verificador, en enfriamiento o de otro titular) con la orden en vuelo: no se acredita ni se reintenta, y traba la entrega (una orden viva por entrega, R-DES-01). Anularla la pasa a CANCELADA y libera la entrega. Acto de OPERADOR con ENTREGA_EJECUTAR, segundo factor (`evidenciaMfa`, acto ANULAR_DESEMBOLSO, atado a la ORDEN —2.8.0, REV-13 B6: `recurso` = `ordenId`; antes, la entrega— y al monto de la orden; opcional durante la convivencia de `aportaya.step-up.operadores.exigido-desde`) y cuatro ojos: no la anula quien la emitio (R-SEG-04, tambien en la base). No se anula una RETENIDA con pago informado por el proveedor: la plata salio y anularla habilitaria un segundo pago; se resuelve por la incidencia. 2.7.0 (R10-23): si la orden LLEGO al proveedor (intento PENDIENTE o TIMEOUT) se le pide la cancelacion; sin su confirmacion la orden queda ANULACION_PENDIENTE (202) y la entrega no admite otra orden, y si la rechaza sigue RETENIDA (409 AP-CU28-21). Idempotente: repetir la anulacion de la misma persona devuelve la orden anulada (200, esNueva=false) o vuelve a preguntarle al proveedor si sigue pendiente. No genera asiento: el de un desembolso solo viaja al acreditarse.",
+    "explicacionNegocio": "Una orden queda RETENIDA cuando su cuenta destino dejo de estar apta (no verificada, sin referencia del verificador, en enfriamiento o de otro titular) con la orden en vuelo: no se acredita ni se reintenta, y traba la entrega (una orden viva por entrega, R-DES-01). Anularla la pasa a CANCELADA y libera la entrega. Acto de OPERADOR con ENTREGA_EJECUTAR, segundo factor (`evidenciaMfa`, acto ANULAR_DESEMBOLSO, atado a la ORDEN —2.8.0, REV-13 B6: `recurso` = `ordenId`; antes, la entrega— y al monto de la orden; opcional durante la convivencia de `aportaya.step-up.operadores.exigido-desde`) y cuatro ojos: no la anula quien la emitio (R-SEG-04, tambien en la base), ni quien cobra la entrega (422 AP-CU28-26, condicion 105). No se anula una RETENIDA con pago informado por el proveedor: la plata salio y anularla habilitaria un segundo pago; se resuelve por la incidencia. 2.7.0 (R10-23): si la orden LLEGO al proveedor (intento PENDIENTE o TIMEOUT) se le pide la cancelacion; sin su confirmacion la orden queda ANULACION_PENDIENTE (202) y la entrega no admite otra orden, y si la rechaza sigue RETENIDA (409 AP-CU28-21). Idempotente: repetir la anulacion de la misma persona devuelve la orden anulada (200, esNueva=false) o vuelve a preguntarle al proveedor si sigue pendiente. No genera asiento: el de un desembolso solo viaja al acreditarse.",
     "explicacionSistema": "Servicio `entregas`; contrato `servicios/entregas/src/main/resources/openapi/entregas.yaml`, operación `anularOrdenDesembolso`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -32288,6 +32288,109 @@
         "codigo": "HTTP_404",
         "http": 404,
         "condicion": "El participante no existe; sin cuerpo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "creacion-y-sorteo-grupo",
+      "nombre": "Crear el grupo, llenarlo y fijar el orden de cobro",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "grupos-consultarPertenencia",
+    "servicio": "grupos",
+    "metodo": "GET",
+    "ruta": "/grupos/{grupoId}/personas/{usuarioId}/pertenencia",
+    "operationId": "consultarPertenencia",
+    "modulo": "grupos",
+    "cu": null,
+    "proposito": "Si una persona participa u organiza un grupo, o lo hizo · SOLO SERVICIO",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] La usa `nucleo-financiero` para que nadie pida ni autorice un reverso, ni levante un bloqueo, sobre la billetera de un grupo propio (condicion 105). Exige la identidad de servicio `SERVICIO_NUCLEO_FINANCIERO`; una persona recibe 403. Cuenta quien esta o estuvo adentro, en cualquier estado; no cuenta quien solo postulo o fue invitado. Respuesta minima (96.5.3). Un grupo inexistente es 404 sin cuerpo: quien pregunta no lo toma por «no pertenece».",
+    "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `consultarPertenencia`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "grupos",
+        "tabla": "grupo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `grupo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarPertenencia",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro grupoId"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro usuarioId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PertenenciaAlGrupo",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "pertenece",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pertenece de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "ejemplo-uuid",
+      "usuarioId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "pertenece": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Si pertenece o pertenecio",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El grupo no existe; sin cuerpo",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -76244,7 +76347,7 @@
     "modulo": "tarifas",
     "cu": null,
     "proposito": "Autorizar la devolucion de una comision y emitir la nota de credito",
-    "explicacionNegocio": "Segundo acto: lo hace OTRA persona, con su propio token (REVERSO_AUTORIZAR). Recien aca se devuelve y se emite la nota de credito (la factura NUNCA se edita, R-TAR-10). Quien solicito la misma devolucion es 422 AP-CU33-04. Es idempotente por estado: autorizar otra vez una ya ejecutada devuelve la misma respuesta (mismo devolucionId y nota) sin devolver ni emitir nada otra vez, por eso no lleva Idempotency-Key. Se vuelve a comprobar el tope contra lo ya devuelto: 422 AP-CU33-01.",
+    "explicacionNegocio": "Segundo acto: lo hace OTRA persona, con su propio token (REVERSO_AUTORIZAR). Recien aca se devuelve y se emite la nota de credito (la factura NUNCA se edita, R-TAR-10). Quien solicito la misma devolucion es 422 AP-CU33-04. Quien pago la comision no la pide ni la autoriza: 422 AP-CU33-06. Es idempotente por estado: autorizar otra vez una ya ejecutada devuelve la misma respuesta (mismo devolucionId y nota) sin devolver ni emitir nada otra vez, por eso no lleva Idempotency-Key. Se vuelve a comprobar el tope contra lo ya devuelto: 422 AP-CU33-01.",
     "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `autorizarDevolucionDeComision`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",

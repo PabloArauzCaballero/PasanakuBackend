@@ -41,7 +41,8 @@ class ReversoCuatroOjosWebTest extends BaseDeOperacionesWeb {
             """;
 
     private void pendienteDe(UUID solicitante) {
-        when(cu14.solicitadaPor(eq(SOLICITUD), any())).thenReturn(solicitante);
+        when(cu14.verSolicitud(eq(SOLICITUD), any()))
+                .thenReturn(new CU14ReversarTransaccion.PorAutorizar(solicitante, UUID.randomUUID()));
     }
 
     private org.springframework.test.web.servlet.ResultActions autorizar(
@@ -66,13 +67,13 @@ class ReversoCuatroOjosWebTest extends BaseDeOperacionesWeb {
     @DisplayName("correcto: otra persona, con su token, autoriza la solicitud y el reverso se ejecuta (201)")
     void otraPersonaAutoriza() throws Exception {
         pendienteDe(PIDE);
-        when(cu14.autorizar(eq(SOLICITUD), any()))
+        when(cu14.autorizar(eq(SOLICITUD), any(), any()))
                 .thenReturn(new CU14ReversarTransaccion.SalidaReverso(UUID.randomUUID(), UUID.randomUUID(), false));
 
         autorizar(Sesiones.enSesion(AUTORIZA, UUID.randomUUID(), "RESPONSABLE_RIESGOS", "REVERSO_AUTORIZAR"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.generaObligacionDeRestitucion").value(false));
-        verify(cu14).autorizar(eq(SOLICITUD), any());
+        verify(cu14).autorizar(eq(SOLICITUD), any(), any());
     }
 
     @Test
@@ -82,7 +83,7 @@ class ReversoCuatroOjosWebTest extends BaseDeOperacionesWeb {
         autorizar(Sesiones.enSesion(PIDE, UUID.randomUUID(), "RESPONSABLE_RIESGOS", "REVERSO_AUTORIZAR"))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU14-02"));
-        verify(cu14, never()).autorizar(any(), any());
+        verify(cu14, never()).autorizar(any(), any(), any());
     }
 
     @Test
@@ -106,14 +107,14 @@ class ReversoCuatroOjosWebTest extends BaseDeOperacionesWeb {
         pendienteDe(PIDE);
         autorizar(Sesiones.de(AUTORIZA, "RESPONSABLE_RIESGOS", "REVERSO_AUTORIZAR"))
                 .andExpect(status().isUnauthorized());
-        verify(cu14, never()).autorizar(any(), any());
+        verify(cu14, never()).autorizar(any(), any(), any());
     }
 
     @Test
     @DisplayName("limite: autorizar de nuevo una solicitud ya ejecutada responde 422 y no ejecuta otra vez")
     void segundaAutorizacion() throws Exception {
         pendienteDe(PIDE);
-        when(cu14.autorizar(eq(SOLICITUD), any()))
+        when(cu14.autorizar(eq(SOLICITUD), any(), any()))
                 .thenThrow(new ErrorDeNegocio(CodigoError.de(14, 5), "Esa solicitud de reverso ya fue resuelta."));
         autorizar(Sesiones.enSesion(AUTORIZA, UUID.randomUUID(), "RESPONSABLE_RIESGOS", "REVERSO_AUTORIZAR"))
                 .andExpect(status().isUnprocessableEntity())

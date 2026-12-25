@@ -60,6 +60,8 @@ normas: [Ley 393 (conservación e integridad), ASFI riesgo operativo]
 | 2a | No hay segundo aprobador | La reversa no se ejecuta: la solicitud queda `SOLICITADA` |
 | 2b | Quien pidió intenta autorizar su propia solicitud | `AP-CU14-02`; nada se mueve (`R-BIL-27`) |
 | 2c | Se autoriza dos veces la misma solicitud | `AP-CU14-05`; el reverso existe una sola vez |
+| 2e | Quien pide o quien autoriza tiene una billetera en la transacción, propia o de su negocio | `AP-CU14-07`; nada se mueve (`R-BIL-41`) |
+| 2f | No se puede comprobar si el negocio de la transacción es suyo | `AP-CU14-08`; nada se mueve |
 | 2d | El asiento ya tiene un contra-asiento que no es su inverso exacto | `AP-CU14-06`; nada se escribe |
 | 1a | Se intenta reversar dos veces | Rechazo por unicidad (`R-BIL-15`) |
 | — | Se reversa un débito de inversión, un rescate o el pago de una compra del mercado | Es el mismo espejo: cada pata vuelve en sentido contrario (la custodia de inversión o el vendedor devuelven lo recibido), la original queda íntegra y, si la contraparte ya gastó, se genera la obligación de restitución. Probado en `CU13InversionTest`, `CU13MercadoTest` y `CU12RescateTest` (casos `compensa`) |
@@ -98,6 +100,8 @@ export const ErroresCU14 = {
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU14-04',
   SOLICITUD_NO_PENDIENTE: 'AP-CU14-05',
   CONTRA_ASIENTO_NO_INVERSO: 'AP-CU14-06',
+  BENEFICIARIO_NO_DECIDE: 'AP-CU14-07',
+  INTERES_NO_VERIFICABLE: 'AP-CU14-08',
 } as const
 ```
 
@@ -109,6 +113,8 @@ export const ErroresCU14 = {
 | `FILTRO_DE_LISTADO_INVALIDO` | El listado recibió un estado desconocido, o `antesDe` sin `antesDeId` (o al revés) |
 | `SOLICITUD_NO_PENDIENTE` | La solicitud no existe o ya fue resuelta: autorizarla de nuevo no ejecuta otra vez |
 | `CONTRA_ASIENTO_NO_INVERSO` | El asiento ya tiene un contra-asiento (escrito por otro camino) que no es su inverso exacto: no se adopta, nada se escribe y la solicitud sigue pendiente hasta que se corrija el mayor (R7-18) |
+| `BENEFICIARIO_NO_DECIDE` | Quien pide o quien autoriza tiene una billetera en la transacción: propia, de su negocio o de un grupo que integra, integró o creó (R-BIL-41) |
+| `INTERES_NO_VERIFICABLE` | `publicidad` o `grupos` no contestó si el negocio o el grupo es de esa persona: no se reversa hasta saberlo |
 
 **Listado de reversos (backoffice carril A · H8).** `GET /contabilidad/reversos` (`listarReversos`,
 `AUDITORIA_LEER`) filtra por `estados` (sin filtro: todos) y pagina por `(solicitadaEn, id)` del más
@@ -188,6 +194,24 @@ Dada una solicitud de reverso creada por la persona A
 Cuando A intenta autorizarla
 Entonces se rechaza con AP-CU14-02
 Y no se mueve saldo
+
+Dada una persona con una billetera en la transacción
+Cuando pide su reverso
+Entonces se rechaza con AP-CU14-07 y no queda solicitud
+
+Dada una solicitud de reverso hecha por otra persona
+Cuando la autoriza quien tiene una billetera en la transacción
+Entonces se rechaza con AP-CU14-07 y no se mueve saldo
+
+Dado un pago a un negocio
+Cuando un miembro del negocio pide o autoriza su reverso
+Entonces se rechaza con AP-CU14-07 y no se mueve saldo
+Y si no se puede saber si es miembro se rechaza con AP-CU14-08
+
+Dada una transacción que toca la billetera de un grupo
+Cuando un integrante del grupo pide o autoriza su reverso
+Entonces se rechaza con AP-CU14-07
+Y si no se puede saber si lo integra se rechaza con AP-CU14-08
 
 # Listado de reversos (backoffice carril A)
 Dados reversos en estado SOLICITADO y EJECUTADO

@@ -186,6 +186,8 @@ class CU11CostoDelRetiroTest extends BaseDeBilletera {
         SalidaRetiro s = pedir(e, "m23-reversa", "400.00", "5.00");
         transaccion.execute(t -> retiroCU.instruirPago(s.ordenRetiroId(), e.ctx()));
         var pago = transaccion.execute(t -> retiroCU.confirmarPago(s.ordenRetiroId(), e.ctx()));
+        // Quien retiro no pide el reverso de su propio retiro (R-BIL-41).
+        var pide = Reversos.otraPersona(e.ctx(), fixtura.usuario());
         UUID solicitud = transaccion
                 .execute(x -> reversoCU.solicitar(
                         new EntradaReverso(
@@ -193,11 +195,14 @@ class CU11CostoDelRetiroTest extends BaseDeBilletera {
                                 pago.transaccionId(),
                                 "ERROR_OPERATIVO",
                                 "Retiro pagado a una cuenta equivocada, se devuelve el importe a la persona"),
-                        e.ctx()))
+                        bo.aportaya.nucleofinanciero.dominio.Ajenos.NINGUNO,
+                        pide))
                 .solicitudId();
 
-        var reverso = transaccion.execute(
-                x -> reversoCU.autorizar(solicitud, Reversos.otraPersona(e.ctx(), fixtura.usuario())));
+        var reverso = transaccion.execute(x -> reversoCU.autorizar(
+                solicitud,
+                bo.aportaya.nucleofinanciero.dominio.Ajenos.NINGUNO,
+                Reversos.otraPersona(e.ctx(), fixtura.usuario())));
 
         assertThat(contar(
                         "SELECT count(*)::int FROM nucleo_financiero.movimiento_billetera WHERE transaccion_id = ?",

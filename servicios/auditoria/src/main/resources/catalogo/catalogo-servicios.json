@@ -291,7 +291,7 @@
         "titulo": "grupos",
         "version": "3.0.0",
         "descripcion": "Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 42
+        "rutas": 43
       },
       "fuentes": {
         "contrato": "openapi info",

@@ -6,6 +6,7 @@ import bo.aportaya.grupos.dominio.PaqueteDeSorteo;
 import bo.aportaya.grupos.dominio.PoliticaDelGrupo;
 import bo.aportaya.grupos.infraestructura.CalendarioDeAportesRepositorio;
 import bo.aportaya.grupos.infraestructura.ConsultasRepositorio;
+import bo.aportaya.grupos.infraestructura.PertenenciaAlGrupoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
@@ -87,6 +88,17 @@ public class Consultas {
         ContextoSesion interno =
                 ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
         return datos.conContexto(interno, dsl -> consultas.usuarioDelParticipante(dsl, participanteId));
+    }
+
+    /**
+     * Si la persona es o fue de un grupo (condicion 105): lo pregunta {@code nucleo-financiero} con su identidad de servicio.
+     * Con rol de sistema: una fila que la sesion no ve no puede leerse como «no pertenece». Vacio solo si el grupo no existe.
+     */
+    @Transactional(readOnly = true)
+    public Optional<Boolean> pertenece(UUID grupoId, UUID usuarioId, ContextoSesion ctx) {
+        ContextoSesion interno =
+                ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
+        return datos.conContexto(interno, dsl -> PertenenciaAlGrupoRepositorio.pertenece(dsl, grupoId, usuarioId));
     }
 
     @Transactional(readOnly = true)

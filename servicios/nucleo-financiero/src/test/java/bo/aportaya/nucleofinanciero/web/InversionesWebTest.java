@@ -88,6 +88,9 @@ class InversionesWebTest {
     private CU15EmitirExtracto cu15;
 
     @MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.InteresEnLaBilletera interesEnLaBilletera;
+
+    @MockitoBean
     private CU17BloquearPorAutoridad cu17;
 
     @MockitoBean

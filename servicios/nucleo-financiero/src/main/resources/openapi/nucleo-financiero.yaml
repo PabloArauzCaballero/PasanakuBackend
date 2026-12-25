@@ -1062,6 +1062,7 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU14-01 TRANSACCION_NO_REVERSABLE · AP-CU14-02 MOTIVO_INSUFICIENTE
+          # AP-CU14-07 BENEFICIARIO_NO_DECIDE · AP-CU14-08 INTERES_NO_VERIFICABLE
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1089,6 +1090,8 @@ paths:
           # AP-CU14-01 TRANSACCION_NO_REVERSABLE · AP-CU14-02 FALTA_AUTORIZACION (misma persona)
           # AP-CU14-03 SALDO_INSUFICIENTE_PARA_REVERSO · AP-CU14-05 SOLICITUD_NO_PENDIENTE
           # AP-CU14-06 CONTRA_ASIENTO_NO_INVERSO (el asiento ya tiene un contra-asiento que no es su inverso exacto)
+          # AP-CU14-07 BENEFICIARIO_NO_DECIDE (quien pidio o quien autoriza tiene una billetera en la transaccion,
+          # propia o de su negocio) · AP-CU14-08 INTERES_NO_VERIFICABLE (no se pudo saber: no se reversa)
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1237,6 +1240,8 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU17-04 MISMA_PERSONA_LEVANTA · AP-CU17-05 BLOQUEO_NO_VIGENTE
+          # AP-CU17-07 BENEFICIARIO_NO_DECIDE (la billetera bloqueada es de quien levanta, o de su negocio)
+          # AP-CU17-08 INTERES_NO_VERIFICABLE (no se pudo saber de quien es: no se levanta)
         '401':
           $ref: '#/components/responses/NoAutenticado'
         '403':

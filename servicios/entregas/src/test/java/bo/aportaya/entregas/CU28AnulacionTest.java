@@ -74,6 +74,28 @@ class CU28AnulacionTest extends EscenarioDeDesembolso {
     }
 
     @Test
+    @DisplayName("Dada una orden RETENIDA sin pago informado · Cuando la anula quien cobra la entrega · Entonces se"
+            + " rechaza con AP-CU28-26 y la orden sigue RETENIDA")
+    void quienCobraNoAnula() {
+        Caso c = caso(true, true);
+        SalidaOrden o = retenida(c, "anula-suya", false);
+        UUID cobra = (UUID) dslFixtura.fetchValue("SELECT entregas.fn_ent_usuario_beneficiario(?)", c.entregaId());
+        ContextoSesion suya = new ContextoSesion(cobra, tesoreria.rol(), tesoreria.traza(), tesoreria.dispositivo());
+
+        rechaza(() -> anular(o.ordenId(), MOTIVO, suya), "AP-CU28-26");
+
+        assertThat(estadoDe(o.ordenId())).isEqualTo("RETENIDA");
+        // La base tambien, sea quien sea el que escribe.
+        assertThat(rechazaLaBase(
+                        """
+                        UPDATE entregas.orden_desembolso
+                           SET estado = 'CANCELADA', anulada_por = '%s', anulada_en = now(), motivo_anulacion = '%s'
+                         WHERE id = '%s'"""
+                                .formatted(cobra, MOTIVO, o.ordenId())))
+                .contains("R-DES-07");
+    }
+
+    @Test
     @DisplayName("Dada una orden RETENIDA sin pago informado · Cuando otro operador, distinto de quien la emitió, la"
             + " anula con su segundo factor · Entonces la orden queda CANCELADA y su incidencia resuelta · Y la entrega"
             + " vuelve a admitir una orden hacia una cuenta apta")

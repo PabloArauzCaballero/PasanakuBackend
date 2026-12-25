@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero.web;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion;
+import bo.aportaya.nucleofinanciero.aplicacion.InteresEnLaBilletera;
 import bo.aportaya.nucleofinanciero.web.generado.BilleteraApi;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaReverso;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaReverso;
@@ -11,6 +12,7 @@ import bo.aportaya.plataforma.web.seguridad.CuatroOjos;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -29,13 +31,19 @@ abstract class RutasDeReversosDeLaBilletera extends RutasDeConsumoDeLimitesDeLaB
     private SesionDeLaPeticion sesionDelReverso;
     private CuatroOjos cuatroOjos;
     private CU14ReversarTransaccion cu14;
+    private InteresEnLaBilletera interes;
 
     /** Por setter: el constructor de {@link BilleteraController} no cambia y Spring lo inyecta antes de atender. */
     @Autowired
-    void conReversos(SesionDeLaPeticion sesion, CuatroOjos cuatroOjos, CU14ReversarTransaccion cu14) {
+    void conReversos(
+            SesionDeLaPeticion sesion,
+            CuatroOjos cuatroOjos,
+            CU14ReversarTransaccion cu14,
+            InteresEnLaBilletera interes) {
         this.sesionDelReverso = sesion;
         this.cuatroOjos = cuatroOjos;
         this.cu14 = cu14;
+        this.interes = interes;
     }
 
     @Override
@@ -44,13 +52,17 @@ abstract class RutasDeReversosDeLaBilletera extends RutasDeConsumoDeLimitesDeLaB
         Traza.marcarCasoDeUso("CU-14", cuerpo.getTransaccionOriginalId().toString());
         // El solicitante es el actor del token; exige sesion para que la firma sea de una persona.
         cuatroOjos.actor();
+        var ctx = sesionDelReverso.actual();
+        // R-BIL-41: a publicidad y a grupos se les pregunta antes de abrir la transaccion.
+        var ajenos = interes.ajenosAlReverso(cuerpo.getTransaccionOriginalId(), Set.of(ctx.usuarioId()), ctx);
         var salida = cu14.solicitar(
                 new CU14ReversarTransaccion.EntradaReverso(
                         idempotencyKey.toString(),
                         cuerpo.getTransaccionOriginalId(),
                         cuerpo.getTipo().getValue(),
                         cuerpo.getMotivo()),
-                sesionDelReverso.actual());
+                ajenos,
+                ctx);
         var respuesta = new SalidaSolicitudReverso();
         respuesta.setSolicitudId(salida.solicitudId());
         respuesta.setEstado(SalidaSolicitudReverso.EstadoEnum.fromValue(salida.estado()));
@@ -62,10 +74,13 @@ abstract class RutasDeReversosDeLaBilletera extends RutasDeConsumoDeLimitesDeLaB
     public ResponseEntity<SalidaReverso> autorizarReverso(UUID solicitudId) {
         Traza.marcarCasoDeUso("CU-14", solicitudId.toString());
         var ctx = sesionDelReverso.actual();
-        UUID solicitante = cu14.solicitadaPor(solicitudId, ctx);
+        var solicitud = cu14.verSolicitud(solicitudId, ctx);
+        UUID solicitante = solicitud.solicitadaPor();
         // AP-CU14-02: otra persona, con su propio token (R-SEG-04, R-BIL-27).
         cuatroOjos.segundaFirma(ActorAutenticado.registrado(solicitante, null), CodigoError.de(14, 2));
-        var salida = cu14.autorizar(solicitudId, ctx);
+        var ajenos =
+                interes.ajenosAlReverso(solicitud.transaccionOriginalId(), Set.of(solicitante, ctx.usuarioId()), ctx);
+        var salida = cu14.autorizar(solicitudId, ajenos, ctx);
         return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeBilletera.reverso(salida));
     }
 }

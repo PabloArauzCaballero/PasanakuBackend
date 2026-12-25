@@ -1277,6 +1277,65 @@ CREATE TRIGGER tg_retencion_de_retiro
   BEFORE UPDATE OF estado ON retencion_saldo
   FOR EACH ROW EXECUTE FUNCTION fn_bil_retencion_de_retiro();
 
+-- R-BIL-41 · quien tiene una billetera en la transacción no decide su reverso (condición 105). Se suma a los cuatro ojos
+-- (R-BIL-27) y vale para quien pide y para quien autoriza, sea quien sea el que escribe. SECURITY DEFINER de alcance mínimo:
+-- contesta una sola pregunta, sin depender de las políticas de fila de la sesión. Los miembros de un negocio y de un grupo no
+-- están en esta base (98.1): los comprueba el servicio.
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_tiene_billetera_en(p_transaccion UUID, p_persona UUID)
+RETURNS BOOLEAN AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM nucleo_financiero.movimiento_billetera m
+      JOIN nucleo_financiero.cuenta_billetera c ON c.id = m.cuenta_billetera_id
+     WHERE m.transaccion_id = p_transaccion AND c.usuario_id = p_persona);
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_solicitud_sin_interes() RETURNS trigger AS $$
+BEGIN
+  IF nucleo_financiero.fn_bil_tiene_billetera_en(NEW.transaccion_original_id, NEW.solicitada_por)
+     OR nucleo_financiero.fn_bil_tiene_billetera_en(NEW.transaccion_original_id, NEW.autorizada_por) THEN
+    RAISE EXCEPTION 'R-BIL-41: quien tiene una billetera en la transaccion % no pide ni autoriza su reverso',
+      NEW.transaccion_original_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_solicitud_reverso_sin_interes ON solicitud_reverso;
+DROP TRIGGER IF EXISTS tg_solicitud_reverso_sin_interes ON solicitud_reverso;
+CREATE TRIGGER tg_solicitud_reverso_sin_interes
+  BEFORE INSERT OR UPDATE ON solicitud_reverso
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_solicitud_sin_interes();
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_reverso_sin_interes() RETURNS trigger AS $$
+BEGIN
+  IF nucleo_financiero.fn_bil_tiene_billetera_en(NEW.transaccion_original_id, NEW.autorizada_por) THEN
+    RAISE EXCEPTION 'R-BIL-41: quien tiene una billetera en la transaccion % no autoriza su reverso',
+      NEW.transaccion_original_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_reverso_transaccion_sin_interes ON reverso_transaccion;
+DROP TRIGGER IF EXISTS tg_reverso_transaccion_sin_interes ON reverso_transaccion;
+CREATE TRIGGER tg_reverso_transaccion_sin_interes
+  BEFORE INSERT ON reverso_transaccion
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_reverso_sin_interes();
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_levanta_otra_persona() RETURNS trigger AS $$
+BEGIN
+  IF NEW.levantada_por IS NOT NULL AND EXISTS (
+       SELECT 1 FROM nucleo_financiero.cuenta_billetera
+        WHERE id = NEW.cuenta_billetera_id AND usuario_id = NEW.levantada_por) THEN
+    RAISE EXCEPTION 'R-BIL-41: el titular de la billetera no levanta su propio bloqueo %', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_bloqueo_saldo_levanta_otra ON bloqueo_saldo;
+DROP TRIGGER IF EXISTS tg_bloqueo_saldo_levanta_otra ON bloqueo_saldo;
+CREATE TRIGGER tg_bloqueo_saldo_levanta_otra
+  BEFORE INSERT OR UPDATE ON bloqueo_saldo
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_levanta_otra_persona();
+
 
 -- ---------------------------------------------------------------------
 -- R-LIM — Límites operativos
@@ -1498,6 +1557,24 @@ DROP TRIGGER IF EXISTS tg_devolucion_maxima ON devolucion_comision;
 CREATE TRIGGER tg_devolucion_maxima
   BEFORE INSERT OR UPDATE ON devolucion_comision
   FOR EACH ROW EXECUTE FUNCTION fn_tar_validar_devolucion();
+
+-- R-TAR-24 · quien pagó la comisión no decide su devolución (condición 105). Se suma a R-TAR-22. SECURITY DEFINER de alcance
+-- mínimo: contesta sin depender de las políticas de fila de la sesión.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_devolucion_ajena() RETURNS trigger AS $$
+DECLARE v_obligado UUID;
+BEGIN
+  SELECT usuario_obligado_id INTO v_obligado FROM tarifas.devengo_comision WHERE id = NEW.devengo_id;
+  IF v_obligado IN (NEW.solicitada_por, NEW.autorizada_por) THEN
+    RAISE EXCEPTION 'R-TAR-24: quien pago la comision % no pide ni autoriza su devolucion', NEW.devengo_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_devolucion_ajena ON devolucion_comision;
+DROP TRIGGER IF EXISTS tg_devolucion_ajena ON devolucion_comision;
+CREATE TRIGGER tg_devolucion_ajena
+  BEFORE INSERT OR UPDATE ON devolucion_comision
+  FOR EACH ROW EXECUTE FUNCTION tarifas.fn_tar_devolucion_ajena();
 
 -- R-TAR-12 · consumidor final: precio con impuestos incluidos
 ALTER TABLE concepto_tarifa DROP CONSTRAINT IF EXISTS ck_concepto_precio_final;
@@ -3951,7 +4028,7 @@ BEGIN
 END $$ LANGUAGE plpgsql STABLE SET search_path = entregas;
 
 -- R-DES-02 en la base: al crear la orden y en cada paso hacia la plata (enviar, reintentar, acreditar). Y R-SEG-04
--- en la anulacion (R10-18): solo se anula una orden RETENIDA, y no la anula quien la emitio. R10-23: una orden que
+-- en la anulacion (R10-18): solo se anula una orden RETENIDA, y no la anula quien la emitio ni quien cobra la entrega. R10-23: una orden que
 -- llego al proveedor (intento PENDIENTE o TIMEOUT) no pasa a CANCELADA sin la referencia de la cancelacion que el
 -- proveedor confirmo, ni con un pago informado: nunca dos pagos. R10-33: tampoco pasa a RECHAZADA (que libera la
 -- entrega y deja emitir otra orden): con un intento PENDIENTE o TIMEOUT la orden queda RETENIDA hasta conciliar.
@@ -3974,6 +4051,10 @@ BEGIN
     SELECT ejecutada_por INTO v_ejecutor FROM entrega_fondo WHERE id = NEW.entrega_id;
     IF NEW.anulada_por IS NOT DISTINCT FROM v_ejecutor THEN
       RAISE EXCEPTION 'R-SEG-04: quien emitio la orden % no la anula', NEW.id;
+    END IF;
+    -- Condicion 105: tampoco quien cobra la entrega.
+    IF NEW.anulada_por = entregas.fn_ent_usuario_beneficiario(NEW.entrega_id) THEN
+      RAISE EXCEPTION 'R-DES-07: quien cobra la entrega no anula su orden %', NEW.id;
     END IF;
     IF NEW.estado = 'CANCELADA' AND NEW.referencia_proveedor IS NOT NULL THEN
       RAISE EXCEPTION 'R-DES-07: el proveedor informo el pago de la orden %: no se anula', NEW.id;
