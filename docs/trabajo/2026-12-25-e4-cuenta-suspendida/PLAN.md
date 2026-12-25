@@ -42,7 +42,8 @@
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S3.M1 | Mirarla en tres anchos y dos temas | Sin desbordes | capturas | HECHO |
-| H1.S3.M2 | Recorrido con E17 y E1 reales | Suspender, responder, pagar y volver | `evidencia/` | BLOQUEADO: falta que E17 publique «mi medida» y que E1 -h21 esté en la unión; mientras, simulado en los tres niveles (correcto, límite, inválido) |
+| H1.S3.M2 | Recorrido contra el DOBLE de `GET /identidad/medidas-cuenta/mia` y de lo que abre E1, en tres niveles: correcto (medida con plazo), límite (sin medida, plazo vencido, pago cerrado) e inválido (503, 403, 404, forma desconocida) | Entrar, responder, apelar y ver las cuotas, sin un error suelto | `flutter test test/cuenta_suspendida` → 13 PASS | HECHO |
+| H1.S3.M3 | Repetir el recorrido con E17 y E1 reales: el doble no reemplaza esta integración | Suspender, responder, pagar y volver | `evidencia/` | TODO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

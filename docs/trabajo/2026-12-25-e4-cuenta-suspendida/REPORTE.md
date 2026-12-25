@@ -1,4 +1,4 @@
-> **AVANCE: 7 / 9 — 77,8 %.**
+> **AVANCE: 8 / 10 — 80,0 %.**
 
 # Reporte — La pantalla de una cuenta suspendida (E4, condición 70)
 
@@ -14,6 +14,7 @@
 | H1.S2.M3 | Responder y apelar; un corte conserva el texto y reintentar usa la misma clave | ídem | PASS |
 | H1.S2.M4 | Las cuotas se ofrecen solo si el servidor las abre | ídem | PASS |
 | H1.S3.M1 | Mirada en 360, 768 y 1280 px, claro y oscuro; 320 px con la letra al doble | capturas, 30 | PASS |
+| H1.S3.M2 | Recorrido contra el doble en tres niveles: correcto, límite e inválido | `flutter test test/cuenta_suspendida` | PASS, 13, contra un doble |
 
 Regresión de la app: front 2134, goldens 492, accesibilidad 32, lint y analyze sin observaciones.
 
@@ -24,7 +25,7 @@ Ninguna.
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H1.S2.M5 | TODO | «Ver cómo va» para un pago en proceso: el dato llega con la -h4 de E2 |
-| H1.S3.M2 | BLOQUEADO | Que E17 publique `GET /identidad/medidas-cuenta/mia` y que E1 -h21 esté en la unión |
+| H1.S3.M3 | TODO | Que E17 publique `GET /identidad/medidas-cuenta/mia` y que E1 -h21 esté en la unión |
 
 ## Evidencia
 - Capturas: en el contenedor, sin versionar. Se publican como adjunto del PR.
