@@ -35,6 +35,7 @@
 | `-h31` (`-h30` y `-h16` de E5) | 243671f1e | La bandeja única, y las observaciones de R6 sobre `-h29`, que había rechazado | **Aprobada** |
 | `-h32` (sobre `-h31`, con el `-h16` nuevo de E5) | 6dba41eb8 | Revocar o quitar un permiso cierra las sesiones; rechazo de reembolsos y comisiones en la bandeja | Pedida |
 | `-h33` (sobre `-h32`, con E5 en b224b895e) | 7d98c8e87 | Vencimiento de los pedidos, antigüedad en la bandeja y siembra de TEST corregida | Pedida |
+| `claude/e13-roles-test-20261225` (`-h23` y `-h13`, sobre #1162) | 644fd0352 | **La unión para TEST.** Probada entera en el servidor y en el frente; falta Flutter. `evidencia/decima-tanda.txt` | Pedida |
 | `claude/e13-aviso-superusuarios-20261225` (sobre `dev`, para TEST) | 3fec37e42 | Las alarmas críticas llegan por correo a los superusuarios (condición 173) | **Aprobada** por R4; falta la unión que dé F1 |
 | `-h19` (sobre `-h18`) | 18b1c09a4 | Preparada: no decide una identidad quien no ve el documento | No se integra hasta que decida el usuario |
 
@@ -171,6 +172,9 @@ R-SEG-21: conflicto; el usuario … reuniría ENTREGA_EJECUTAR con ENTREGA_AUTOR
   retiró porque D1 hizo uno equivalente.
 
 ## Riesgos residuales
+
+- **Kafka detenido:** cerrar una sesión tarda hasta 15 minutos en valer en los demás servicios (con Kafka sano, menos de un segundo). Aceptado por la coordinación, a confirmar por el usuario. Paso para Operaciones: `docs/operacion/kafka-down.md`, «Cerrar una sesión mientras Kafka está detenido».
+- **En TEST nadie puede contestar la apelación de un incumplimiento** desde una pantalla: `QUE-BLOQUEA-TEST.md`.
 - Con las tres segundas personas, el pedido y la aprobación los tiene el mismo cargo: hacen falta dos personas con ese cargo para completar cualquiera.
 - Con Kafka detenido, una sesión cerrada puede seguir usándose hasta 15 minutos.
 - El entorno de TEST necesita `-h33`: de `-h26` a `-h32` su siembra falla.
