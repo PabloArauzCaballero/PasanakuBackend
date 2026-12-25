@@ -37,3 +37,33 @@ SET
 (1 row)
 
 ROLLBACK
+
+# 4 · recargo de QUIEN ESPERO (va al grupo), reembolsado en dos partes: el fondo no se toca
+billetera del fondo / fondo en garantia, al empezar: 65.00 90.00
+recargo de QUIEN ESPERO · billetera del grupo: 3025.00
+la persona paga el recargo -> 201 
+cobrado el recargo de 25: 65.00 90.00
+La persona pide reembolsar 10.00 -> 201 
+Beto aprueba -> 200 
+reembolsados 10.00 (billetera del fondo / fondo en garantia): 65.00 90.00
+La persona pide reembolsar 15.00 -> 201 
+Beto aprueba -> 200 
+reembolsados 15.00 (billetera del fondo / fondo en garantia): 65.00 90.00
+billetera del grupo al final: 3025.00
+avisos: GRUPO|15.00 ; GRUPO|10.00
+movimientos en garantia por este cobro: 0
+
+(descontados 25.0 del caso anterior al arreglo)
+COINCIDEN
+
+# 5 · otra vez el que va al fondo
+billetera del fondo / fondo en garantia, al empezar: 65.00 90.00
+la persona paga el recargo -> 201 
+cobrado el recargo de 25: 90.00 115.00
+La persona pide reembolsar 25.00 -> 201 
+Beto aprueba -> 200 
+reembolsados 25.00 (billetera del fondo / fondo en garantia): 65.00 90.00
+RECARGO_MORA|25.00|115.00|TRANSACCION_BILLETERA
+AJUSTE_CONTABLE|25.00|90.00|REEMBOLSO
+(descontados 25.0 del caso anterior al arreglo)
+COINCIDEN

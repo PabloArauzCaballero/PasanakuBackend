@@ -198,6 +198,11 @@ public class ReversoRepositorio {
         public boolean esReversable() {
             return "APLICADA".equals(estado);
         }
+
+        /** La devolucion que hace CU-19 (la del fondo al cerrar el grupo tiene otro origen). */
+        public boolean esReembolsoDeUnAporte() {
+            return "DEVOLUCION".equals(tipo) && "OBLIGACION_APORTE".equals(origenTipo);
+        }
     }
 
     public record Movimiento(UUID cuentaId, String sentido, Dinero monto, String glosa) {

@@ -6,7 +6,7 @@
 
 ## Alcance
 - IN: `nucleo-financiero` (`ConsumoDeReembolsos` avisa lo que aplicó), `garantia` (lo consume), el pacto entre los dos, y un diagnóstico de solo lectura.
-- OUT: `aportes` (CU-19 no cambia), corregir datos, revertir con CU-14 una devolución ya hecha.
+- OUT: `aportes` (CU-19 no cambia), corregir datos.
 
 ## Hechos (con ruta)
 | Hecho | Dónde |
@@ -36,5 +36,7 @@
 | H1.S1.M5 | Consulta de fondos ya afectados | Encuentra uno sembrado y no marca los sanos | consulta corrida | HECHO |
 | H1.S1.M6 | Recorrido con servicios reales, ya arreglado | Los dos saldos coinciden | recorrido | HECHO |
 | H1.S1.M7 | Guardias, reporte y PR | Todo en verde | guardias | HECHO |
+| H1.S1.M8 | El destino sale de la billetera que recibió el cobro (R1, P1) | El recargo de quien esperó no toca el fondo | pruebas en los dos servicios y recorrido | HECHO |
+| H1.S1.M9 | Impedir la reversa de un reembolso (R1, P2) | AP-CU14-01 y nada se mueve | `CUReembolsoDeRecargoTest` | HECHO |
 
 SIMULACION-65: no aplica doble: se usa la dependencia real. Casos `aceptado` (reembolso total y parcial), `limite` (antes que el recargo, repetido, a la vez) e `invalido` (otra moneda, más que el recargo).

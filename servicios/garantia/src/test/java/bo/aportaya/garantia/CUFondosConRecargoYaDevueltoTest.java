@@ -130,7 +130,12 @@ class CUFondosConRecargoYaDevueltoTest extends BaseDeRecargoYReverso {
                 "FONDO_GARANTIA")));
         nucleoReembolso(sano, devolucion);
 
-        assertThat(afectados(dslFixtura)).contains(afectado.fondo()).doesNotContain(sano.fondo());
+        var deQuienEspero = caso(); // nucleo lo cobro para el grupo: garantia nunca lo anoto y no le falta nada
+        nucleoReembolso(deQuienEspero, UUID.randomUUID());
+
+        assertThat(afectados(dslFixtura))
+                .contains(afectado.fondo())
+                .doesNotContain(sano.fondo(), deQuienEspero.fondo());
     }
 
     @Test

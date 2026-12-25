@@ -12,6 +12,8 @@ BEGIN TRANSACTION READ ONLY;
 -- Con un rol al que RLS le esconda filas, falla en vez de responder un cero falso.
 SET LOCAL row_security = off;
 
+-- El recargo de quien espero tambien es RECARGO_MORA en nucleo, pero fue a la billetera del grupo: garantia no lo anoto, y
+-- por eso el cruce con movimiento_fondo lo deja afuera.
 WITH devoluciones AS (
   SELECT r.transaccion_original_id AS original_id, r.transaccion_reverso_id AS salida_id,
          'REVERSO_TRANSACCION' AS camino, NULL::numeric AS importe, r.ejecutada_en AS devuelto_en
