@@ -68,6 +68,33 @@ void main() {
   }
 
   group('correcto', () {
+    // En la web, un Navigator durante la apertura reescribe la dirección y el enlace con el
+    // que se entró se pierde antes de que el enrutador lo lea.
+    testWidgets('mientras abre, nadie toca la dirección con la que se entró', (
+      tester,
+    ) async {
+      final avisos = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.navigation,
+        (m) async {
+          avisos.add(m.method);
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.navigation,
+          null,
+        ),
+      );
+      tester.platformDispatcher.defaultRouteNameTestValue = '/g/$codigoA';
+      addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+      await tester.pumpWidget(app(_AlmacenLento()));
+      await tester.pump();
+      expect(find.byType(Navigator), findsNothing);
+      expect(avisos, isEmpty);
+    });
+
     testWidgets('con la portada abierta, el enlace del SO abre la invitación', (
       tester,
     ) async {
@@ -172,4 +199,10 @@ class _AlmacenQueEspera extends AlmacenEnMemoria {
     await _puerta.future;
     return super.leer(clave);
   }
+}
+
+/// La sesión todavía se está leyendo: es el momento de la apertura.
+class _AlmacenLento extends AlmacenEnMemoria {
+  @override
+  Future<String?> leer(String clave) => Completer<String?>().future;
 }

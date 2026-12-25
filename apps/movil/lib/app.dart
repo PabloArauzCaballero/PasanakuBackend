@@ -181,7 +181,9 @@ class _AppAportaYaState extends ConsumerState<AppAportaYa>
           supportedLocales: idiomasDeLaApp,
           localizationsDelegates: delegadosDeIdioma,
           theme: temaDesde(Tokens.claro, Brightness.light),
-          home: Scaffold(body: AperturaDeMarca(alTerminar: () {})),
+          // `builder` y no `home`: con `home` hay un Navigator, y en la web borra de la barra el
+          // enlace con el que se abrió la app antes de que el enrutador llegue a leerlo.
+          builder: (_, _) => Scaffold(body: AperturaDeMarca(alTerminar: () {})),
         ),
       );
     }
