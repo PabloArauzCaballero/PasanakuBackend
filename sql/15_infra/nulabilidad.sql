@@ -841,7 +841,6 @@ ALTER TABLE publicidad.beneficiario_final_socio ALTER COLUMN listas_simuladas DR
 ALTER TABLE publicidad.beneficiario_final_socio ALTER COLUMN porcentaje DROP NOT NULL;
 ALTER TABLE publicidad.beneficiario_final_socio ALTER COLUMN resultado_cribado DROP NOT NULL;
 ALTER TABLE publicidad.beneficiario_final_socio ALTER COLUMN sustituido_en DROP NOT NULL;
-ALTER TABLE publicidad.beneficiario_final_socio ALTER COLUMN usuario_dueno_id DROP NOT NULL;
 ALTER TABLE publicidad.campana_publicitaria ALTER COLUMN aprobada_por DROP NOT NULL;
 ALTER TABLE publicidad.campana_publicitaria ALTER COLUMN fecha_fin DROP NOT NULL;
 ALTER TABLE publicidad.clic_anuncio ALTER COLUMN clave_idempotencia DROP NOT NULL;
@@ -898,6 +897,9 @@ ALTER TABLE publicidad.paquete_socio_categoria ALTER COLUMN retirada_en DROP NOT
 ALTER TABLE publicidad.permiso_usuario_socio ALTER COLUMN revocado_en DROP NOT NULL;
 ALTER TABLE publicidad.permiso_usuario_socio ALTER COLUMN revocado_por DROP NOT NULL;
 ALTER TABLE publicidad.pieza_creativa ALTER COLUMN texto DROP NOT NULL;
+ALTER TABLE publicidad.posible_vinculo_negocio ALTER COLUMN motivo DROP NOT NULL;
+ALTER TABLE publicidad.posible_vinculo_negocio ALTER COLUMN resuelto_en DROP NOT NULL;
+ALTER TABLE publicidad.posible_vinculo_negocio ALTER COLUMN resuelto_por DROP NOT NULL;
 ALTER TABLE publicidad.publicacion_comercial ALTER COLUMN categoria_id DROP NOT NULL;
 ALTER TABLE publicidad.publicacion_comercial ALTER COLUMN stock_total DROP NOT NULL;
 ALTER TABLE publicidad.publicacion_comercial ALTER COLUMN vigente_hasta DROP NOT NULL;

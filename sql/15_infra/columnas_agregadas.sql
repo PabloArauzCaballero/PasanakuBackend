@@ -132,8 +132,6 @@ ALTER TABLE publicidad.anunciante ADD COLUMN IF NOT EXISTS usuario_dueno_id UUID
 COMMENT ON COLUMN publicidad.anunciante.usuario_dueno_id IS 'NULL, IDX, M1';
 ALTER TABLE publicidad.beneficiario_final_socio ADD COLUMN IF NOT EXISTS listas_simuladas BOOLEAN;
 COMMENT ON COLUMN publicidad.beneficiario_final_socio.listas_simuladas IS 'si ese resultado salió de listas inventadas para pruebas; vacío con resultado se lee como que sí.';
-ALTER TABLE publicidad.beneficiario_final_socio ADD COLUMN IF NOT EXISTS usuario_dueno_id UUID;
-COMMENT ON COLUMN publicidad.beneficiario_final_socio.usuario_dueno_id IS 'el usuario de la plataforma que resultó ser esa persona; no resuelve nada de este negocio (R-PUB-35).';
 ALTER TABLE publicidad.clic_anuncio ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN publicidad.clic_anuncio.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS cancelacion_pedida_en TIMESTAMPTZ;

@@ -839,6 +839,7 @@ POR_MODULO = {
     ("14", "representante_legal_id"): "usuario",
     ("14", "representante_id"): "usuario",
     ("14", "usuario_dueno_id"): "usuario",
+    ("14", "persona_id"): "usuario",
 }
 
 ACTOR_A_USUARIO = re.compile(

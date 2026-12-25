@@ -146,6 +146,15 @@ CREATE INDEX IF NOT EXISTS ix_sucursal_usuario_socio_sucursal_id
 CREATE INDEX IF NOT EXISTS ix_beneficiario_final_socio_socio_comercial_id
   ON publicidad.beneficiario_final_socio (socio_comercial_id);
 
+CREATE INDEX IF NOT EXISTS ix_posible_vinculo_negocio_socio_comercial_id
+  ON publicidad.posible_vinculo_negocio (socio_comercial_id);
+
+CREATE INDEX IF NOT EXISTS ix_posible_vinculo_negocio_beneficiario_final_socio_id
+  ON publicidad.posible_vinculo_negocio (beneficiario_final_socio_id);
+
+CREATE INDEX IF NOT EXISTS ix_posible_vinculo_negocio_persona_id
+  ON publicidad.posible_vinculo_negocio (persona_id);
+
 CREATE INDEX IF NOT EXISTS ix_cribado_de_socio_socio_comercial_id
   ON publicidad.cribado_de_socio (socio_comercial_id);
 

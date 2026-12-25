@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/14-publicidad-y-campanas
 modulo: "14 — Publicidad y Campañas"
-relaciones_fk: 84
+relaciones_fk: 87
 ---
 
 # 14 — Publicidad y Campañas · relaciones
 
-Las **84 claves foráneas** que salen de las tablas de este módulo.
+Las **87 claves foráneas** que salen de las tablas de este módulo.
 
 [[_Relaciones|← Todas las relaciones]] · [[Index]]
 
@@ -21,7 +21,6 @@ Las **84 claves foráneas** que salen de las tablas de este módulo.
 | [[anuncio.pieza_creativa_id → pieza_creativa]] | [[pieza_creativa]] | — | no |
 | [[beneficiario_final_socio.declarado_por → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[beneficiario_final_socio.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
-| [[beneficiario_final_socio.usuario_dueno_id → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[campana_publicitaria.aprobada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[campana_publicitaria.cuenta_publicitaria_id → cuenta_publicitaria]] | [[cuenta_publicitaria]] | — | no |
 | [[clic_anuncio.impresion_id → impresion_anuncio]] | [[impresion_anuncio]] | — | no |
@@ -71,6 +70,10 @@ Las **84 claves foráneas** que salen de las tablas de este módulo.
 | [[permiso_usuario_socio.representante_socio_comercial_id → representante_socio_comercial]] | [[representante_socio_comercial]] | — | no |
 | [[permiso_usuario_socio.revocado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[pieza_creativa.anunciante_id → anunciante]] | [[anunciante]] | — | no |
+| [[posible_vinculo_negocio.beneficiario_final_socio_id → beneficiario_final_socio]] | [[beneficiario_final_socio]] | — | no |
+| [[posible_vinculo_negocio.persona_id → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[posible_vinculo_negocio.resuelto_por → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[posible_vinculo_negocio.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
 | [[publicacion_comercial.categoria_id → categoria_comercial]] | [[categoria_comercial]] | — | sí |
 | [[publicacion_comercial.pieza_creativa_id → pieza_creativa]] | [[pieza_creativa]] | — | no |
 | [[publicacion_comercial.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |

@@ -112,7 +112,7 @@ info:
     dos representantes en silencio; una vieja responde 409 AP-CU143-13. Sin convivencia: el unico consumidor es el
     backoffice, que se publica junto. Aditivo: permiso `CUENTA_BANCARIA_GESTIONAR`, aparte de retirar, y la interna
     `consultarPermisosDeDinero`. Una coincidencia confirmada frena al negocio hasta que cumplimiento la libere (R-PUB-35):
-    `coincidencias` en `ExpedienteDeSocio`, dos `faltantes` nuevos y `frenan` en la bandeja. Los paquetes pasan a CU-175 (antes CU-165), con sus codigos AP-CU175-xx.
+    `coincidencias` en `ExpedienteDeSocio`, dos `faltantes` nuevos y `frenan` en la bandeja. Quien del equipo se llama como un dueno tiene un caso (`listarPosiblesVinculos`, `resolverPosibleVinculo`). Los paquetes pasan a CU-175 (antes CU-165), con sus codigos AP-CU175-xx.
 
 
     4.0.0 (2026-12-25) · MARKETPLACE E3 (CU-139, CU-140, CU-147, CU-167, CU-168, CU-169). INCOMPATIBLE en una operacion:
@@ -1348,8 +1348,9 @@ paths:
   #   AP-CU143-12  REPRESENTANTE_SIN_NOMBRE       · lo emite cumplimiento si le llega una persona sin nombre (publicidad siempre lo manda, E7)
   #   AP-CU143-13  VERSION_DESACTUALIZADA         · otra persona cambio el expediente mientras se editaba (E7)
   #   AP-CU143-14  BENEFICIARIOS_INVALIDOS        · la declaracion no cumple la cascada del D.S. 4904, art. 17 (E7)
-  #   AP-CU143-15  INTERVINO_EN_EL_EXPEDIENTE     · lo emite cumplimiento: quien cargo o envio no resuelve la coincidencia (E7)
+  #   AP-CU143-15  INTERVINO_EN_EL_EXPEDIENTE     · quien cargo o envio, o es parte del negocio, no resuelve la coincidencia (cumplimiento) ni un posible vinculo (E7)
   #   AP-CU143-16  NADA_QUE_LIBERAR               · lo emite cumplimiento: solo se libera una coincidencia confirmada, y una vez (E7)
+  #   AP-CU143-17  POSIBLE_VINCULO_YA_RESUELTO    · si alguien del equipo es el dueno se resuelve una vez (E7)
   #   (AP-CU143-09 SOLO_SERVICIO · AP-CU143-10 CRIBADO_YA_RESUELTO · AP-CU143-11 NADA_QUE_RESOLVER los devuelve
   #    cumplimiento en `cribarContraparte` y `resolverCribado`; viven tambien aca porque CU-143 es de publicidad)
   #
@@ -1529,11 +1530,81 @@ paths:
         '403': { description: Sin OFICIAL_CUMPLIMIENTO }
         '401': { description: 'Sin sesion' }
 
+  /socios/posibles-vinculos:
+    get:
+      operationId: listarPosiblesVinculos          # CU-143 (E7): del equipo, quien podria ser dueno de un negocio
+      summary: Las personas del equipo que se llaman como el dueno declarado de un negocio, o parecido; la mas vieja primero
+      description: >-
+        `OFICIAL_CUMPLIMIENTO`, o `SUPERVISOR_CUMPLIMIENTO` si no queda un oficial libre. Trae los casos abiertos y los de quien
+        consulta, tambien resueltos (`esSobreMi`): es su aviso. Un caso por persona y dueno: el de una no ocupa el lugar de la otra.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - $ref: '#/components/parameters/CursorOpaco'
+      responses:
+        '200':
+          description: Pagina con desempate estable por id
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDePosiblesVinculos' }
+        '400':
+          description: AP-VAL-02 · cursor ilegible
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: AP-CU143-08 · no se pudo consultar quien es
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403': { description: Sin OFICIAL_CUMPLIMIENTO ni SUPERVISOR_CUMPLIMIENTO }
+        '401': { description: 'Sin sesion' }
+
+  /socios/posibles-vinculos/{vinculoId}/resolucion:
+    post:
+      operationId: resolverPosibleVinculo          # CU-143 (E7)
+      summary: Dice si la persona del equipo es la duena declarada, despues de comparar el documento
+      description: >-
+        Una sola vez; la misma decision de la misma persona, repetida, contesta lo mismo. No la toma la persona del caso, ni quien
+        cargo o envio el alta, ni alguien del negocio, ni quien tiene un caso propio ahi sin descartar. `MISMA_PERSONA`: no decide
+        nada de ningun negocio que declare ese documento. Queda en la bitacora.
+      parameters:
+        - { name: vinculoId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolucionDeVinculo' }
+      responses:
+        '200':
+          description: El caso resuelto
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PosibleVinculo' }
+        '400': { description: 'AP-VAL-01 · motivo o decision invalidos' }
+        '404': { description: No existe }
+        '409':
+          description: AP-CU143-17 POSIBLE_VINCULO_YA_RESUELTO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin el rol · AP-CU143-15 INTERVINO_EN_EL_EXPEDIENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: AP-CU143-08 · no se pudo comprobar quien es
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { description: 'Sin sesion' }
+
   /socios/interno/{socioId}/participacion/{usuarioId}:
     get:
       operationId: consultarParticipacionEnExpediente   # CU-143 (E7, interna): cuatro ojos de la coincidencia
       summary: "[CONTRATO · SOLO SERVICIO] Si esa persona abrio, cargo o envio el expediente, o es parte del negocio"
-      description: Solo `SERVICIO_CUMPLIMIENTO`, antes de resolver o liberar una coincidencia. Parte del negocio (R-PUB-35) = dueno declarado, representante legal o usuario activo; al dueno se lo reconoce por el nombre. Sin expediente → 404; identidad no responde → 503.
+      description: Solo `SERVICIO_CUMPLIMIENTO`, antes de resolver o liberar una coincidencia. Parte del negocio (R-PUB-35) = dueno declarado, representante legal o usuario activo; al dueno se lo reconoce por el documento, y llamarse igual frena hasta que se resuelva (`resolverPosibleVinculo`). Sin expediente → 404; identidad no responde → 503.
       parameters:
         - $ref: '#/components/parameters/SocioId'
         - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -4124,6 +4195,36 @@ components:
         laConfirme: { type: boolean, description: true = quien consulta la confirmo y por eso no la libera }
         listasSimuladas: { type: boolean }
         desde: { type: string, format: date-time, description: Cuando se hizo el control }
+    PaginaDePosiblesVinculos:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/PosibleVinculo' } }
+        proximoCursor: { type: [string, 'null'], maxLength: 200 }
+    PosibleVinculo:
+      type: object
+      additionalProperties: false
+      required: [vinculoId, socioId, razonSocial, persona, dueno, documentoEnmascarado, parecido, estado, esSobreMi, yaDecidio, desde]
+      properties:
+        vinculoId: { type: string, format: uuid }
+        socioId: { type: string, format: uuid }
+        razonSocial: { type: string }
+        persona: { type: string, description: La persona del equipo }
+        dueno: { type: string, description: El dueno declarado }
+        documentoEnmascarado: { type: string, description: El del dueno }
+        parecido: { type: string, enum: [IGUAL, PARECIDO], description: IGUAL = mientras este abierto esa persona no decide sobre el negocio. PARECIDO = no la frena }
+        estado: { type: string, enum: [ABIERTO, MISMA_PERSONA, OTRA_PERSONA] }
+        esSobreMi: { type: boolean, description: 'true = el caso es de quien consulta: lo ve y no lo resuelve' }
+        yaDecidio: { type: boolean, description: Esa persona ya resolvio algo de este negocio }
+        desde: { type: string, format: date-time }
+    EntradaResolucionDeVinculo:
+      type: object
+      additionalProperties: false
+      required: [decision, motivo]
+      properties:
+        decision: { type: string, enum: [MISMA_PERSONA, OTRA_PERSONA] }
+        motivo: { type: string, minLength: 10, maxLength: 500, description: Con que documento se comparo; sin copiar el numero }
     ParticipacionEnExpediente:
       type: object
       additionalProperties: false

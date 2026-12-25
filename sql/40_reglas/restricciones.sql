@@ -5255,7 +5255,9 @@ CREATE CONSTRAINT TRIGGER tg_beneficiario_final_socio_suma
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_beneficiarios_suman_cien();
 
 -- R-PUB-35 · quien es parte del negocio (E7, CU-143): su representante legal, el de hoy o el de un control anterior; quien
--- tiene un vinculo activo; y quien se supo que es su dueno, aunque despues se haya declarado a otro.
+-- tiene un vinculo activo; y su dueno, aunque despues se haya declarado a otro. La identidad de un dueno es su documento:
+-- lo que cumplimiento concluyo sobre una persona y un documento vale en todo negocio que lo declare. Llamarse igual frena
+-- solo en ese negocio y hasta que alguien lo resuelva; parecerse no frena.
 CREATE OR REPLACE FUNCTION publicidad.es_parte_del_negocio(p_socio UUID, p_usuario UUID) RETURNS BOOLEAN AS $$
   SELECT EXISTS (SELECT 1 FROM publicidad.socio_comercial s
                   WHERE s.id = p_socio AND s.representante_legal_id = p_usuario)
@@ -5263,9 +5265,58 @@ CREATE OR REPLACE FUNCTION publicidad.es_parte_del_negocio(p_socio UUID, p_usuar
                   WHERE c.socio_comercial_id = p_socio AND c.representante_id = p_usuario)
       OR EXISTS (SELECT 1 FROM publicidad.representante_socio_comercial r
                   WHERE r.socio_comercial_id = p_socio AND r.usuario_id = p_usuario AND r.estado = 'ACTIVO')
-      OR EXISTS (SELECT 1 FROM publicidad.beneficiario_final_socio b
-                  WHERE b.socio_comercial_id = p_socio AND b.usuario_dueno_id = p_usuario)
+      OR EXISTS (SELECT 1 FROM publicidad.posible_vinculo_negocio v
+                   JOIN publicidad.beneficiario_final_socio visto ON visto.id = v.beneficiario_final_socio_id
+                   JOIN publicidad.beneficiario_final_socio b ON b.documento = visto.documento
+                  WHERE v.persona_id = p_usuario AND b.socio_comercial_id = p_socio
+                    AND (v.estado = 'MISMA_PERSONA'
+                         OR (v.estado = 'ABIERTO' AND v.parecido = 'IGUAL' AND v.socio_comercial_id = p_socio)))
 $$ LANGUAGE sql STABLE;
+
+-- R-PUB-35 · el caso de una persona del equipo frente a un dueno declarado: nace abierto, se resuelve una vez y no lo
+-- resuelve ella, ni alguien del negocio, ni quien tiene un caso propio ahi sin descartar.
+ALTER TABLE publicidad.posible_vinculo_negocio DROP CONSTRAINT IF EXISTS ck_posible_vinculo_negocio_resuelto;
+ALTER TABLE publicidad.posible_vinculo_negocio
+  ADD CONSTRAINT ck_posible_vinculo_negocio_resuelto CHECK (
+      (estado = 'ABIERTO' AND resuelto_por IS NULL AND resuelto_en IS NULL AND motivo IS NULL)
+   OR (estado <> 'ABIERTO' AND resuelto_por IS NOT NULL AND resuelto_en IS NOT NULL
+       AND motivo IS NOT NULL AND length(btrim(motivo)) >= 10 AND resuelto_por <> persona_id));
+CREATE UNIQUE INDEX IF NOT EXISTS uq_posible_vinculo_negocio
+  ON publicidad.posible_vinculo_negocio (beneficiario_final_socio_id, persona_id);
+CREATE INDEX IF NOT EXISTS ix_posible_vinculo_negocio_abiertos
+  ON publicidad.posible_vinculo_negocio (abierto_en, id) WHERE estado = 'ABIERTO';
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_posible_vinculo() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'ABIERTO' OR NOT EXISTS (
+         SELECT 1 FROM publicidad.beneficiario_final_socio b
+          WHERE b.id = NEW.beneficiario_final_socio_id AND b.socio_comercial_id = NEW.socio_comercial_id) THEN
+      RAISE EXCEPTION 'R-PUB-35: un posible vinculo nace abierto y sobre un dueno de ese negocio'
+        USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF OLD.estado <> 'ABIERTO' OR NEW.estado = 'ABIERTO'
+     OR (to_jsonb(NEW) - 'estado' - 'resuelto_por' - 'motivo' - 'resuelto_en')
+        <> (to_jsonb(OLD) - 'estado' - 'resuelto_por' - 'motivo' - 'resuelto_en') THEN
+    RAISE EXCEPTION 'R-PUB-35: el posible vinculo % se resuelve una vez y no se reescribe', OLD.id
+      USING ERRCODE = 'check_violation';
+  END IF;
+  IF publicidad.es_parte_del_negocio(OLD.socio_comercial_id, NEW.resuelto_por)
+     OR EXISTS (SELECT 1 FROM publicidad.posible_vinculo_negocio v
+                 WHERE v.socio_comercial_id = OLD.socio_comercial_id AND v.persona_id = NEW.resuelto_por
+                   AND v.estado <> 'OTRA_PERSONA') THEN
+    RAISE EXCEPTION 'R-PUB-35: el posible vinculo % lo resuelve alguien sin relacion con el negocio', OLD.id
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_posible_vinculo_negocio ON publicidad.posible_vinculo_negocio;
+CREATE TRIGGER tg_posible_vinculo_negocio
+  BEFORE INSERT OR UPDATE ON publicidad.posible_vinculo_negocio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_posible_vinculo();
 
 -- R-PUB-35 · un negocio con una coincidencia confirmada que cumplimiento no libero.
 CREATE OR REPLACE FUNCTION publicidad.negocio_frenado(p_socio UUID) RETURNS BOOLEAN AS $$

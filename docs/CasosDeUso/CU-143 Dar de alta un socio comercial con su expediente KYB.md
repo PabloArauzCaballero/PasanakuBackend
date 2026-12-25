@@ -76,6 +76,11 @@ razón social o el NIT anula los cribados: cubrían a otra empresa.
 | 6a.2 | El oficial abrió, cargó o envió ese expediente, o es dueño, representante o usuario activo del negocio | 403 `AP-CU143-15`; la resuelve otra persona. Si no se puede saber quién intervino, 503 y nada cambia |
 | 6a.3 | El oficial la confirma | El negocio queda frenado (R-PUB-35): no se aprueba ni vende. Cambiar al dueño, al representante o los datos no la borra: el control nuevo se suma y quien aprueba ve los dos |
 | 6a.4 | El oficial levanta el freno (`liberarCribado`) | Con motivo y evidencia, y otra persona que la que la confirmó (si no, 403 `AP-CU143-15`); la coincidencia sigue confirmada y liberada, con quién y cuándo. Sin segunda persona, el negocio sigue frenado. Sin confirmar, o ya liberada por otro, 409 `AP-CU143-16` |
+| 6a.5 | Quien va a decidir se llama igual que un dueño declarado (sin contar tildes, orden ni partículas) | No decide todavía: 403, y se abre un caso (`posible_vinculo_negocio`) que resuelve otra persona de Cumplimiento con el documento (`resolverPosibleVinculo`). Si es otra persona, puede decidir; si es la misma, no decide nada de ningún negocio que declare ese documento |
+| 6a.6 | Se llama parecido (un nombre y un apellido, con errores de tipeo) | Puede decidir y se abre el caso para revisarlo |
+| 6a.7 | Dos personas del equipo se llaman como la dueña | Dos casos: el de una no resuelve ni bloquea el de la otra. Cada una ve el suyo |
+| 6a.8 | El caso lo intenta resolver su propia persona, quien cargó el alta, alguien del negocio o quien tiene un caso propio ahí | 403 `AP-CU143-15`. Si no queda un oficial libre, lo resuelve el supervisor de Cumplimiento |
+| 6a.9 | El caso ya lo resolvió otra persona | 409 `AP-CU143-17` |
 | 6b | `cribarContraparte` pedido con un token de persona | 403 `AP-CU143-09` |
 | 6c | El oficial resuelve dos veces la misma coincidencia | 409 `AP-CU143-10` |
 | 6d | Se pide resolver un cribado sin coincidencia | 409 `AP-CU143-11` |
@@ -95,7 +100,7 @@ Publicidad 1.4.0, prefijo `/socios`: `abrirExpedienteDeSocio`, `listarExpediente
 `verExpedienteDeSocio`, `subirDocumentoDeSocio`, `descargarDocumentoDeSocio`,
 `designarRepresentanteLegal`, `solicitarCribadoDeSocio`, `resolverExpedienteDeSocio`
 (`PUBLICIDAD_ANUNCIANTES`). Publicidad 3.0.0 (E7) suma `editarExpedienteDeSocio`,
-`declararBeneficiariosFinales` y `enviarExpedienteARevision`, todos con la `version` leída. `listarCoincidenciasDeSocios` y `verCoincidenciaDeSocio` (`OFICIAL_CUMPLIMIENTO`).
+`declararBeneficiariosFinales` y `enviarExpedienteARevision`, todos con la `version` leída. `listarCoincidenciasDeSocios` y `verCoincidenciaDeSocio` (`OFICIAL_CUMPLIMIENTO`); `listarPosiblesVinculos` y `resolverPosibleVinculo` (también `SUPERVISOR_CUMPLIMIENTO`).
 Cumplimiento 3.0.0, prefijo `/cribados`: `cribarContraparte` (`SERVICIO_PUBLICIDAD`), `consultarCribado`,
 `resolverCribado`, `pedirDatosDeCribado` y `liberarCribado` (`OFICIAL_CUMPLIMIENTO`). Sus pruebas viven en ese servicio (`CU143DecidirCoincidenciaTest`):
 un oficial ajeno al expediente descarta y queda quién, cuándo, por qué y con qué evidencia; si pide datos, la
@@ -130,6 +135,7 @@ export const ErroresCU143 = {
   BENEFICIARIOS_INVALIDOS: 'AP-CU143-14',
   INTERVINO_EN_EL_EXPEDIENTE: 'AP-CU143-15',
   NADA_QUE_LIBERAR: 'AP-CU143-16',
+  POSIBLE_VINCULO_YA_RESUELTO: 'AP-CU143-17',
 } as const
 ```
 
@@ -151,6 +157,7 @@ export const ErroresCU143 = {
 | `BENEFICIARIOS_INVALIDOS` | La declaración no cumple la cascada del D.S. 4904, art. 17 |
 | `INTERVINO_EN_EL_EXPEDIENTE` | Quien abrió, cargó o envió el expediente, o es parte del negocio, intenta resolver o liberar su coincidencia |
 | `NADA_QUE_LIBERAR` | La coincidencia no está confirmada o ya la liberó otra persona |
+| `POSIBLE_VINCULO_YA_RESUELTO` | Otra persona ya dijo si quien es del equipo es la dueña declarada |
 
 ## Descomposición atómica
 
@@ -162,9 +169,10 @@ export const ErroresCU143 = {
 | Molécula | `KycPorHttp`, `CribadoPorHttp`, `CuentaDelNegocioPorHttp` | Clientes con timeout y circuit breaker; fallan cerrado |
 | Átomo | `BeneficiarioFinal`, `PasoDelAlta` | La cascada de beneficiarios y en qué paso está el alta |
 | Organismo | `CU143AltaDeSocioConKyb` | Abre y resuelve, con la activación en la misma transacción |
-| Átomo | `NombreDePersona` | Reconoce a un dueño declarado entre el personal: las mismas palabras, al menos dos |
+| Átomo | `NombreDePersona` | Cuánto se parece un nombre al de un dueño declarado: igual, parecido o nada |
 | Molécula | `ControlesEnListasRepositorio` | Todos los controles del negocio, no solo el vigente |
 | Organismo | `PartesDelNegocio` | Si quien va a decidir es dueño, representante o usuario del negocio |
+| Organismo | `PosiblesVinculos` | La bandeja y la resolución de quién del equipo es dueño de un negocio |
 | Organismo | `CargarExpediente`, `CribarExpediente` | Editar, representante, beneficiarios, revisión y cribados |
 | Página | Backoffice «Socios · expedientes» | Bandeja, ficha, documentos, cribado y decisión |
 
@@ -189,7 +197,7 @@ por tipo) · `R-PUB-30` (quien cargó no aprueba) · `R-PUB-34` (beneficiarios f
 ## Evidencia que deja
 
 [[expediente_kyb_socio]] · [[actuacion_expediente_kyb]] · [[beneficiario_final_socio]] · [[cribado_de_socio]] ·
-[[documento_socio_comercial]] · [[cribado_contraparte]] ·
+[[posible_vinculo_negocio]] · [[documento_socio_comercial]] · [[cribado_contraparte]] ·
 [[socio_comercial]] · [[representante_socio_comercial]].
 
 ## Criterios de aceptación
@@ -230,6 +238,10 @@ Entonces queda designado con su KYC, y si nadie tiene ese correo recibe 404
 Dado un negocio y su beneficiaria con coincidencia
 Cuando el oficial abre la bandeja
 Entonces ve las dos, sin el documento entero
+
+Dado una persona del equipo que se llama igual que la dueña declarada
+Cuando consulta antes que la dueña verdadera
+Entonces cada una tiene su propio caso y ninguna decide hasta que Cumplimiento lo resuelva
 ```
 
 ## Ver también

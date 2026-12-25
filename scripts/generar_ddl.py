@@ -97,9 +97,7 @@ COLUMNAS_AGREGADAS = {
     ("cribado_contraparte", "listas_simuladas"),
     ("expediente_kyb_socio", "listas_simuladas"),
     ("beneficiario_final_socio", "listas_simuladas"),
-    # 2026-12-25 · E7 (CU-143): el usuario que resulto ser ese dueno, y la liberacion de una coincidencia confirmada. NULL en
-    # los de antes: nadie los habia comparado y no habia como liberar.
-    ("beneficiario_final_socio", "usuario_dueno_id"),
+    # 2026-12-25 · E7 (CU-143): la liberacion de una coincidencia confirmada. NULL en los de antes: no habia como liberar.
     ("cribado_contraparte", "liberado_por"),
     ("cribado_contraparte", "liberado_en"),
     ("cribado_contraparte", "motivo_liberacion"),

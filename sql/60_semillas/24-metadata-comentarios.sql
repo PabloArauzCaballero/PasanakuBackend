@@ -5035,8 +5035,7 @@ COMMENT ON TABLE publicidad.beneficiario_final_socio IS '[NEGOCIO] una persona n
 - `listas_simuladas`: si ese resultado salió de listas inventadas para pruebas; vacío con resultado se lee como que sí.
 - `declarado_por`: el operador que la cargó.
 - `declarado_en`: cuándo.
-- `sustituido_en`: cuándo dejó de valer; vacío mientras es parte de la declaración vigente.
-- `usuario_dueno_id`: el usuario de la plataforma que resultó ser esa persona; no resuelve nada de este negocio (R-PUB-35). [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+- `sustituido_en`: cuándo dejó de valer; vacío mientras es parte de la declaración vigente. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
 COMMENT ON COLUMN publicidad.beneficiario_final_socio.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN publicidad.beneficiario_final_socio.socio_comercial_id IS '[NEGOCIO] el negocio. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `socio_comercial`, con índice B-tree.';
 COMMENT ON COLUMN publicidad.beneficiario_final_socio.nombre IS '[NEGOCIO] nombre completo, como figura en su documento. Dato personal: no va a bitácoras. [SISTEMA] varchar(150), obligatoria (NOT NULL).';
@@ -5050,7 +5049,29 @@ COMMENT ON COLUMN publicidad.beneficiario_final_socio.listas_simuladas IS '[NEGO
 COMMENT ON COLUMN publicidad.beneficiario_final_socio.declarado_por IS '[NEGOCIO] el operador que la cargó. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN publicidad.beneficiario_final_socio.declarado_en IS '[NEGOCIO] cuándo. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN publicidad.beneficiario_final_socio.sustituido_en IS '[NEGOCIO] cuándo dejó de valer; vacío mientras es parte de la declaración vigente. [SISTEMA] timestamptz, opcional.';
-COMMENT ON COLUMN publicidad.beneficiario_final_socio.usuario_dueno_id IS '[NEGOCIO] el usuario de la plataforma que resultó ser esa persona; no resuelve nada de este negocio (R-PUB-35). [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON TABLE publicidad.posible_vinculo_negocio IS '[NEGOCIO] la duda, sobre una persona del equipo, de si es la dueña declarada de un negocio.
+
+**Para qué sirve**: que nadie decida sobre su propio negocio, sin que un homónimo quede acusado ni ocupe el lugar de la dueña verdadera: cada persona tiene su propio caso frente a cada dueño (R-PUB-35).. a un dueño se lo declara con nombre y documento, y del equipo la plataforma no guarda el documento. El nombre alcanza para sospechar, no para concluir: concluye otra persona de Cumplimiento, con el documento.
+
+- `socio_comercial_id`: el negocio.
+- `beneficiario_final_socio_id`: la dueña declarada; el caso vale para toda declaración con ese mismo documento.
+- `persona_id`: la persona del equipo.
+- `parecido`: `IGUAL` (todas las palabras del nombre más corto están en el otro; no decide hasta que se resuelva) o `PARECIDO` (coinciden un nombre y un apellido, con tolerancia a errores de tipeo; solo abre el caso).
+- `estado`: `ABIERTO`, `MISMA_PERSONA` u `OTRA_PERSONA`; se resuelve una vez.
+- `abierto_en`: cuándo se detectó.
+- `resuelto_por`: quién lo resolvió; nunca la persona del caso ni alguien con un caso propio en ese negocio.
+- `motivo`: con qué se comparó.
+- `resuelto_en`: cuándo. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.posible_vinculo_negocio.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN publicidad.posible_vinculo_negocio.socio_comercial_id IS '[NEGOCIO] el negocio. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `socio_comercial`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.posible_vinculo_negocio.beneficiario_final_socio_id IS '[NEGOCIO] la dueña declarada; el caso vale para toda declaración con ese mismo documento. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `beneficiario_final_socio`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.posible_vinculo_negocio.persona_id IS '[NEGOCIO] la persona del equipo. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.posible_vinculo_negocio.parecido IS '[NEGOCIO] `IGUAL` (todas las palabras del nombre más corto están en el otro; no decide hasta que se resuelva) o `PARECIDO` (coinciden un nombre y un apellido, con tolerancia a errores de tipeo; solo abre el caso). [SISTEMA] varchar(10), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.posible_vinculo_negocio.estado IS '[NEGOCIO] `ABIERTO`, `MISMA_PERSONA` u `OTRA_PERSONA`; se resuelve una vez. [SISTEMA] varchar(15), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.posible_vinculo_negocio.abierto_en IS '[NEGOCIO] cuándo se detectó. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.posible_vinculo_negocio.resuelto_por IS '[NEGOCIO] quién lo resolvió; nunca la persona del caso ni alguien con un caso propio en ese negocio. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.posible_vinculo_negocio.motivo IS '[NEGOCIO] con qué se comparó. [SISTEMA] varchar(500), opcional.';
+COMMENT ON COLUMN publicidad.posible_vinculo_negocio.resuelto_en IS '[NEGOCIO] cuándo. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE publicidad.cribado_de_socio IS '[NEGOCIO] cada control en listas que se le hizo al negocio, a su representante o a un beneficiario final.
 
 **Para qué sirve**: que una coincidencia no desaparezca. Sin resolver, o confirmada y sin liberar, frena al negocio aunque después cambien el dueño, el representante o los datos (R-PUB-35).. el expediente guarda un solo resultado, el del control vigente. Cambiar a la persona lo reemplazaba, y con eso alcanzaba para aprobar a un negocio con una coincidencia confirmada.

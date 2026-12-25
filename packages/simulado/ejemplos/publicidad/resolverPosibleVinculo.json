@@ -1,0 +1,90 @@
+{
+  "servicio": "publicidad",
+  "operacion": "resolverPosibleVinculo",
+  "metodo": "post",
+  "ruta": "/socios/posibles-vinculos/{vinculoId}/resolucion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "vinculoId": "34aa9b72-3bef-4462-8f45-ff107099ffd4",
+        "socioId": "b7074085-8f51-40d1-8856-e0544658e156",
+        "razonSocial": "razonSocial",
+        "persona": "persona",
+        "dueno": "dueno",
+        "documentoEnmascarado": "documentoEnmascarado",
+        "parecido": "IGUAL",
+        "estado": "ABIERTO",
+        "esSobreMi": true,
+        "yaDecidio": true,
+        "desde": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "vinculoId": "34aa9b72-3bef-4462-8f45-ff107099ffd4",
+        "socioId": "b7074085-8f51-40d1-8856-e0544658e156",
+        "razonSocial": "razonSocial",
+        "persona": "persona",
+        "dueno": "dueno",
+        "documentoEnmascarado": "documentoEnmascarado",
+        "parecido": "IGUAL",
+        "estado": "ABIERTO",
+        "esSobreMi": false,
+        "yaDecidio": false,
+        "desde": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "vinculoId": "34aa9b72-3bef-4462-8f45-ff107099ffd4",
+        "socioId": "b7074085-8f51-40d1-8856-e0544658e156",
+        "razonSocial": "razonSocial",
+        "persona": "persona",
+        "dueno": "dueno",
+        "documentoEnmascarado": "documentoEnmascarado",
+        "parecido": "IGUAL",
+        "estado": "ABIERTO",
+        "esSobreMi": true,
+        "yaDecidio": true,
+        "desde": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "vinculoId": "34aa9b72-3bef-4462-8f45-ff107099ffd4",
+        "socioId": "b7074085-8f51-40d1-8856-e0544658e156",
+        "razonSocial": "razonSocial",
+        "persona": "persona",
+        "dueno": "dueno",
+        "documentoEnmascarado": "documentoEnmascarado",
+        "parecido": "IGUAL",
+        "estado": "ABIERTO",
+        "esSobreMi": true,
+        "yaDecidio": true,
+        "desde": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU143-17",
+        "mensaje": "Posible vinculo ya resuelto",
+        "detalle": {},
+        "trazaId": "traza-resolverPosibleVinculo-rechazo"
+      }
+    }
+  }
+}

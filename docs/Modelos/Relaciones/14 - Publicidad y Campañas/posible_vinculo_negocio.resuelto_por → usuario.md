@@ -4,8 +4,8 @@ tags:
   - fk
   - modulo/14-publicidad-y-campanas
   - cross-modulo
-origen: beneficiario_final_socio
-columna: usuario_dueno_id
+origen: posible_vinculo_negocio
+columna: resuelto_por
 destino: usuario
 modulo_origen: "14"
 modulo_destino: "01"
@@ -14,15 +14,15 @@ opcional: true
 cardinalidad: "no declarada en el diagrama"
 ---
 
-# beneficiario_final_socio.usuario_dueno_id → usuario
+# posible_vinculo_negocio.resuelto_por → usuario
 
-> **[[beneficiario_final_socio]]** `.usuario_dueno_id` → **[[usuario]]**
+> **[[posible_vinculo_negocio]]** `.resuelto_por` → **[[usuario]]**
 
 | | |
 | --- | --- |
-| Entidad origen | [[beneficiario_final_socio]] (módulo 14) |
+| Entidad origen | [[posible_vinculo_negocio]] (módulo 14) |
 | Entidad destino | [[usuario]] (módulo 01) |
-| Columna | `usuario_dueno_id` — UUID |
+| Columna | `resuelto_por` — UUID |
 | Cardinalidad | no declarada en el diagrama |
 | Obligatoria | no (admite NULL) |
 | Uno a uno | no |

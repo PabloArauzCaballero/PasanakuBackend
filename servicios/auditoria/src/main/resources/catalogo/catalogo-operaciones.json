@@ -72878,6 +72878,329 @@
     }
   },
   {
+    "id": "publicidad-listarPosiblesVinculos",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/socios/posibles-vinculos",
+    "operationId": "listarPosiblesVinculos",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Las personas del equipo que se llaman como el dueno declarado de un negocio, o parecido; la mas vieja primero",
+    "explicacionNegocio": "`OFICIAL_CUMPLIMIENTO`, o `SUPERVISOR_CUMPLIMIENTO` si no queda un oficial libre. Trae los casos abiertos y los de quien consulta, tambien resueltos (`esSobreMi`): es su aviso. Un caso por persona y dueno: el de una no ocupa el lugar de la otra.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarPosiblesVinculos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `socio_comercial` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarPosiblesVinculos",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDePosiblesVinculos",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoCursor",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo proximoCursor de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoCursor": "valor"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina con desempate estable por id",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "AP-VAL-02 · cursor ilegible",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin OFICIAL_CUMPLIMIENTO ni SUPERVISOR_CUMPLIMIENTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU143-08 · no se pudo consultar quien es",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-resolverPosibleVinculo",
+    "servicio": "publicidad",
+    "metodo": "POST",
+    "ruta": "/socios/posibles-vinculos/{vinculoId}/resolucion",
+    "operationId": "resolverPosibleVinculo",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Dice si la persona del equipo es la duena declarada, despues de comparar el documento",
+    "explicacionNegocio": "Una sola vez; la misma decision de la misma persona, repetida, contesta lo mismo. No la toma la persona del caso, ni quien cargo o envio el alta, ni alguien del negocio, ni quien tiene un caso propio ahi sin descartar. `MISMA_PERSONA`: no decide nada de ningun negocio que declare ese documento. Queda en la bitacora.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `resolverPosibleVinculo`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `socio_comercial` al invocar `resolverPosibleVinculo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaResolucionDeVinculo",
+      "campos": [
+        {
+          "nombre": "decision",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: MISMA_PERSONA, OTRA_PERSONA",
+          "descripcion": "Campo decision de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 500",
+          "descripcion": "Con que documento se comparo; sin copiar el numero"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PosibleVinculo",
+      "campos": [
+        {
+          "nombre": "vinculoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vinculoId de la operación"
+        },
+        {
+          "nombre": "socioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo socioId de la operación"
+        },
+        {
+          "nombre": "razonSocial",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo razonSocial de la operación"
+        },
+        {
+          "nombre": "persona",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La persona del equipo"
+        },
+        {
+          "nombre": "dueno",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "El dueno declarado"
+        },
+        {
+          "nombre": "documentoEnmascarado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "El del dueno"
+        },
+        {
+          "nombre": "parecido",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: IGUAL, PARECIDO",
+          "descripcion": "IGUAL = mientras este abierto esa persona no decide sobre el negocio. PARECIDO = no la frena"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ABIERTO, MISMA_PERSONA, OTRA_PERSONA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "esSobreMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "true = el caso es de quien consulta: lo ve y no lo resuelve"
+        },
+        {
+          "nombre": "yaDecidio",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Esa persona ya resolvio algo de este negocio"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo desde de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "decision": "MISMA_PERSONA",
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "vinculoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "razonSocial": "Ejemplo de texto",
+      "persona": "Ejemplo de texto",
+      "dueno": "Ejemplo de texto",
+      "documentoEnmascarado": "Ejemplo de texto",
+      "parecido": "IGUAL",
+      "estado": "ABIERTO",
+      "esSobreMi": true,
+      "yaDecidio": true,
+      "desde": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El caso resuelto",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "AP-VAL-01 · motivo o decision invalidos",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el rol · AP-CU143-15 INTERVINO_EN_EL_EXPEDIENTE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU143-17 POSIBLE_VINCULO_YA_RESUELTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU143-08 · no se pudo comprobar quien es",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "publicidad-consultarParticipacionEnExpediente",
     "servicio": "publicidad",
     "metodo": "GET",
@@ -72886,7 +73209,7 @@
     "modulo": "publicidad",
     "cu": null,
     "proposito": "[CONTRATO · SOLO SERVICIO] Si esa persona abrio, cargo o envio el expediente, o es parte del negocio",
-    "explicacionNegocio": "Solo `SERVICIO_CUMPLIMIENTO`, antes de resolver o liberar una coincidencia. Parte del negocio (R-PUB-35) = dueno declarado, representante legal o usuario activo; al dueno se lo reconoce por el nombre. Sin expediente → 404; identidad no responde → 503.",
+    "explicacionNegocio": "Solo `SERVICIO_CUMPLIMIENTO`, antes de resolver o liberar una coincidencia. Parte del negocio (R-PUB-35) = dueno declarado, representante legal o usuario activo; al dueno se lo reconoce por el documento, y llamarse igual frena hasta que se resuelva (`resolverPosibleVinculo`). Sin expediente → 404; identidad no responde → 503.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `consultarParticipacionEnExpediente`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",

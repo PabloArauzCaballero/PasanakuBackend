@@ -1,4 +1,4 @@
-> **AVANCE: 62 / 63 — 98,4 %.**
+> **AVANCE: 66 / 68 — 97,1 %.**
 
 Describe toda la rama de E7, no solo lo que entró en #977.
 
@@ -79,7 +79,7 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 ## No cubierto
 - La pantalla del freno, contra los servicios reales: se miró con backend simulado; el mismo camino por HTTP sí es real (paso 18).
 - Un dueño que además es personal se reconoce por el nombre (al menos dos palabras iguales): del personal no hay documento
-  guardado. Con un nombre distinto al declarado no se lo reconoce; un homónimo queda afuera y decide otra persona.
+  guardado. Con un nombre distinto al declarado no se lo reconoce; desde H5.S8 un homónimo tiene su propio caso, lo resuelve otra persona con el documento, y no afecta a la dueña verdadera.
 - Una coincidencia que aparece con el negocio ya aprobado lo saca de la tienda, pero no hay un control periódico de listas que la busque.
 - Que `nucleo-financiero` use `consultarPermisosDeDinero`: es de E1. Hasta entonces, quien solo tiene «retirar» o solo
   «cuenta bancaria» puede mirar la billetera y nada más (falla cerrado).

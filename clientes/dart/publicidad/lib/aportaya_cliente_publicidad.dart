@@ -61,6 +61,7 @@ export 'package:aportaya_cliente_publicidad/src/model/entrada_producto_del_socio
 export 'package:aportaya_cliente_publicidad/src/model/entrada_rechazo.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_representante_legal.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_resena.dart';
+export 'package:aportaya_cliente_publicidad/src/model/entrada_resolucion_de_vinculo.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_respuesta_resena.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_revision.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_rol_del_socio.dart';
@@ -99,6 +100,7 @@ export 'package:aportaya_cliente_publicidad/src/model/pagina_de_expedientes_item
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_guardados.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_mis_compras.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_piezas.dart';
+export 'package:aportaya_cliente_publicidad/src/model/pagina_de_posibles_vinculos.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_productos_del_socio.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_resenas.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_sugerencias.dart';
@@ -114,6 +116,7 @@ export 'package:aportaya_cliente_publicidad/src/model/permisos_de_dinero.dart';
 export 'package:aportaya_cliente_publicidad/src/model/persona_sin_rol.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pieza_en_lista.dart';
 export 'package:aportaya_cliente_publicidad/src/model/plantilla_de_acceso.dart';
+export 'package:aportaya_cliente_publicidad/src/model/posible_vinculo.dart';
 export 'package:aportaya_cliente_publicidad/src/model/precio_del_catalogo.dart';
 export 'package:aportaya_cliente_publicidad/src/model/producto_del_socio.dart';
 export 'package:aportaya_cliente_publicidad/src/model/publicacion_del_catalogo.dart';

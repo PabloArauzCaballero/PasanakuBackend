@@ -6,9 +6,9 @@ tabla: beneficiario_final_socio
 clase: BeneficiarioFinalSocio
 modulo: "14 — Publicidad y Campañas"
 clave_primaria: [id]
-columnas: 14
-fk_salientes: 3
-fk_entrantes: 0
+columnas: 13
+fk_salientes: 2
+fk_entrantes: 1
 append_only: false
 ---
 
@@ -33,7 +33,6 @@ append_only: false
 | `declarado_por` | UUID | FK | no | FK |
 | `declarado_en` | TIMESTAMPTZ | — | no | — |
 | `sustituido_en` | TIMESTAMPTZ | — | sí | NULL |
-| `usuario_dueno_id` | UUID | FK | sí | FK, NULL |
 
 ## Reglas del catálogo
 
@@ -50,11 +49,16 @@ append_only: false
 | --- | --- | :-: | :-: | --- |
 | `declarado_por` | [[usuario]] | ↗ 01 | no | [[beneficiario_final_socio.declarado_por → usuario]] |
 | `socio_comercial_id` | [[socio_comercial]] | 14 | no | [[beneficiario_final_socio.socio_comercial_id → socio_comercial]] |
-| `usuario_dueno_id` | [[usuario]] | ↗ 01 | sí | [[beneficiario_final_socio.usuario_dueno_id → usuario]] |
+
+## Referenciada por
+
+| Entidad | Columna | Módulo | Relación |
+| --- | --- | :-: | --- |
+| [[posible_vinculo_negocio]] | `beneficiario_final_socio_id` | 14 | [[posible_vinculo_negocio.beneficiario_final_socio_id → beneficiario_final_socio]] |
 
 ## Entidades vecinas
 
-[[socio_comercial]] · [[usuario]]
+[[posible_vinculo_negocio]] · [[socio_comercial]] · [[usuario]]
 
 ## Notas del modelo
 

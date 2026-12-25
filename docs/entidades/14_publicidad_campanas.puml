@@ -395,7 +395,19 @@ package "Creatividad y moderacion" {
     - declaradoPor: UUID
     - declaradoEn: DateTime
     - sustituidoEn: DateTime
-    - usuarioDuenoId: UUID
+  }
+
+  class PosibleVinculoNegocio {
+    - id: UUID
+    - socioComercialId: UUID
+    - beneficiarioFinalSocioId: UUID
+    - personaId: UUID
+    - parecido: String <<IGUAL | PARECIDO>>
+    - estado: String <<ABIERTO | MISMA_PERSONA | OTRA_PERSONA>>
+    - abiertoEn: DateTime
+    - resueltoPor: UUID
+    - motivo: String
+    - resueltoEn: DateTime
   }
 
   class CribadoDeSocio {
@@ -957,7 +969,20 @@ entity "beneficiario_final_socio" as benfin {
   # declarado_por : UUID <<FK>>
   declarado_en : TIMESTAMPTZ
   sustituido_en : TIMESTAMPTZ <<NULL>>
-  # usuario_dueno_id : UUID <<FK, NULL>>
+}
+
+entity "posible_vinculo_negocio" as posvin {
+  * id : UUID <<PK>>
+  --
+  # socio_comercial_id : UUID <<FK, IDX>>
+  # beneficiario_final_socio_id : UUID <<FK, IDX>>
+  # persona_id : UUID <<FK, IDX>>
+  parecido : VARCHAR(10) <<CK>>
+  estado : VARCHAR(15) <<CK>>
+  abierto_en : TIMESTAMPTZ
+  # resuelto_por : UUID <<FK, NULL>>
+  motivo : VARCHAR(500) <<NULL>>
+  resuelto_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "cribado_de_socio" as cribsoc {
@@ -1266,6 +1291,8 @@ compali ||--o{ sugsoc : "habilita"
 sociocom ||--o| expkyb : "se verifica con"
 sociocom ||--o{ docsoc : "respalda con"
 sociocom ||--o{ benfin : "lo controla"
+sociocom ||--o{ posvin : "podria ser de alguien del equipo"
+benfin ||--o{ posvin : "se parece a"
 sociocom ||--o{ cribsoc : "se controla en listas"
 sociocom ||--o{ actkyb : "quien cargo que"
 sociocom ||--o{ paqasi : "opera con"
@@ -1360,6 +1387,12 @@ note bottom of benfin
   art. 17): participacion, control por otros medios o
   maximo cargo gerencial. Una declaracion nueva sustituye
   a la anterior, que no se borra (R-PUB-34).
+end note
+
+note bottom of posvin
+  E7: si alguien del equipo es el dueno declarado. Uno
+  por persona y dueno; lo resuelve otra persona de
+  cumplimiento, con el documento (R-PUB-35).
 end note
 
 note bottom of cribsoc

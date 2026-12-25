@@ -549,7 +549,27 @@ cargo gerencial. Una declaración nueva sustituye a la anterior, que se conserva
 - `declarado_por`: el operador que la cargó.
 - `declarado_en`: cuándo.
 - `sustituido_en`: cuándo dejó de valer; vacío mientras es parte de la declaración vigente.
-- `usuario_dueno_id`: el usuario de la plataforma que resultó ser esa persona; no resuelve nada de este negocio (R-PUB-35).
+
+### `posible_vinculo_negocio`
+
+**Qué es**: la duda, sobre una persona del equipo, de si es la dueña declarada de un negocio.
+
+**Para qué sirve**: que nadie decida sobre su propio negocio, sin que un homónimo quede acusado ni ocupe el lugar
+de la dueña verdadera: cada persona tiene su propio caso frente a cada dueño (R-PUB-35).
+
+**Por qué debe existir**: a un dueño se lo declara con nombre y documento, y del equipo la plataforma no guarda el
+documento. El nombre alcanza para sospechar, no para concluir: concluye otra persona de Cumplimiento, con el documento.
+
+- `socio_comercial_id`: el negocio.
+- `beneficiario_final_socio_id`: la dueña declarada; el caso vale para toda declaración con ese mismo documento.
+- `persona_id`: la persona del equipo.
+- `parecido`: `IGUAL` (todas las palabras del nombre más corto están en el otro; no decide hasta que se resuelva) o
+  `PARECIDO` (coinciden un nombre y un apellido, con tolerancia a errores de tipeo; solo abre el caso).
+- `estado`: `ABIERTO`, `MISMA_PERSONA` u `OTRA_PERSONA`; se resuelve una vez.
+- `abierto_en`: cuándo se detectó.
+- `resuelto_por`: quién lo resolvió; nunca la persona del caso ni alguien con un caso propio en ese negocio.
+- `motivo`: con qué se comparó.
+- `resuelto_en`: cuándo.
 
 ### `cribado_de_socio`
 

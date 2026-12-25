@@ -3,18 +3,18 @@ tags:
   - moc
   - modulo/14-publicidad-y-campanas
 modulo: "14 — Publicidad y Campañas"
-entidades: 39
+entidades: 40
 ---
 
 # 14 — Publicidad y Campañas · entidades
 
-Las **39 tablas** de este módulo. Justificación de negocio en [[14_publicidad_campanas]].
+Las **40 tablas** de este módulo. Justificación de negocio en [[14_publicidad_campanas]].
 
 [[_Entidades|← Todas las entidades]] · [[Index]]
 
 | Tabla | Columnas | FK sal. | FK ent. |
 | --- | --: | --: | --: |
-| [[socio_comercial]] | 14 | 2 | 14 |
+| [[socio_comercial]] | 14 | 2 | 15 |
 | [[anunciante]] | 8 | 1 | 2 |
 | [[cuenta_publicitaria]] | 7 | 1 | 2 |
 | [[campana_publicitaria]] | 11 | 2 | 1 |
@@ -31,7 +31,8 @@ Las **39 tablas** de este módulo. Justificación de negocio en [[14_publicidad_
 | [[representante_socio_comercial]] | 10 | 3 | 2 |
 | [[permiso_usuario_socio]] | 7 | 3 | 0 |
 | [[sucursal_usuario_socio]] | 7 | 3 | 0 |
-| [[beneficiario_final_socio]] | 14 | 3 | 0 |
+| [[beneficiario_final_socio]] | 13 | 2 | 1 |
+| [[posible_vinculo_negocio]] | 10 | 4 | 0 |
 | [[cribado_de_socio]] | 14 | 4 | 0 |
 | [[actuacion_expediente_kyb]] | 5 | 2 | 0 |
 | [[paquete_socio]] | 17 | 2 | 2 |

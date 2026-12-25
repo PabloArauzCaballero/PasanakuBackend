@@ -76,6 +76,13 @@ export const rutasCumplimiento: Routes = [
     title: 'Resolver la coincidencia · AportaYa',
   },
   {
+    // CU-143, flujos 6a.5 a 6a.9 · quién del equipo podría ser dueño de un negocio.
+    path: 'vinculos',
+    canMatch: [guardiaDe('vinculos')],
+    loadComponent: () => import('./vinculos/bandeja-de-vinculos').then((m) => m.BandejaDeVinculos),
+    title: 'Equipo y dueños de negocios · AportaYa',
+  },
+  {
     path: 'alertas',
     // `full`: si no, su `canMatch` corre por prefijo sobre `alertas/:id` y redirige antes de probar la ruta del detalle.
     pathMatch: 'full',

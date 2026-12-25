@@ -1,0 +1,66 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarPosiblesVinculos",
+  "metodo": "get",
+  "ruta": "/socios/posibles-vinculos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "vinculoId": "70ddeb0b-0e71-459d-8eac-3e967f4fc0a8",
+            "socioId": "edfc5af8-47d0-4864-8a2c-529c35cc635c",
+            "razonSocial": "razonSocial",
+            "persona": "persona",
+            "dueno": "dueno",
+            "documentoEnmascarado": "documentoEnmascarado",
+            "parecido": "IGUAL",
+            "estado": "ABIERTO",
+            "esSobreMi": true,
+            "yaDecidio": true,
+            "desde": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "vinculoId": "70ddeb0b-0e71-459d-8eac-3e967f4fc0a8",
+            "socioId": "edfc5af8-47d0-4864-8a2c-529c35cc635c",
+            "razonSocial": "razonSocial",
+            "persona": "persona",
+            "dueno": "dueno",
+            "documentoEnmascarado": "documentoEnmascarado",
+            "parecido": "IGUAL",
+            "estado": "ABIERTO",
+            "esSobreMi": true,
+            "yaDecidio": true,
+            "desde": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU143-08",
+        "mensaje": "Dependencia no disponible",
+        "detalle": {},
+        "trazaId": "traza-listarPosiblesVinculos-rechazo"
+      }
+    }
+  }
+}

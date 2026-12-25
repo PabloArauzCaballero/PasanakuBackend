@@ -40,6 +40,65 @@ class CoincidenciasDeSocioWebTest {
     @MockitoBean
     private bo.aportaya.publicidad.socios.aplicacion.CoincidenciasDeSocio coincidencias;
 
+    @MockitoBean
+    private bo.aportaya.publicidad.socios.aplicacion.PosiblesVinculos vinculos;
+
+    @Test
+    @DisplayName(
+            "posibles vínculos: los ven y resuelven el oficial y el supervisor; el resto 403, sin sesión 401, motivo corto 400, sin el documento entero")
+    void posiblesVinculos() throws Exception {
+        UUID caso = UUID.randomUUID();
+        var vista = new bo.aportaya.publicidad.socios.aplicacion.PosiblesVinculos.Vista(
+                new bo.aportaya.publicidad.socios.dominio.PosibleVinculo(
+                        caso,
+                        SOCIO,
+                        "Comercio de prueba",
+                        UUID.randomUUID(),
+                        "Persona Duena",
+                        "1000001",
+                        bo.aportaya.publicidad.socios.dominio.NombreDePersona.Parecido.IGUAL,
+                        bo.aportaya.publicidad.socios.dominio.PosibleVinculo.Estado.ABIERTO,
+                        null,
+                        false,
+                        java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC)),
+                "Persona Duena",
+                false);
+        when(vinculos.listar(any(), any(), any()))
+                .thenReturn(new bo.aportaya.publicidad.socios.aplicacion.PosiblesVinculos.Pagina(
+                        List.of(vista), java.util.Optional.empty()));
+        when(vinculos.resolver(any(), any(), any(), any())).thenReturn(vista);
+        String cuerpo = "{\"decision\":\"OTRA_PERSONA\",\"motivo\":\"Comparada la cedula\"}";
+        for (String rol : List.of("OFICIAL_CUMPLIMIENTO", "SUPERVISOR_CUMPLIMIENTO")) {
+            mvc.perform(get("/socios/posibles-vinculos").with(Sesiones.como(rol)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.items[0].documentoEnmascarado").value("***001"))
+                    .andExpect(jsonPath("$.items[0].parecido").value("IGUAL"));
+            mvc.perform(conCuerpo(post("/socios/posibles-vinculos/{vinculoId}/resolucion", caso), cuerpo)
+                            .with(Sesiones.como(rol)))
+                    .andExpect(status().isOk());
+        }
+        var comercial = Sesiones.como(OPERADOR, "PUBLICIDAD_ANUNCIANTES");
+        mvc.perform(get("/socios/posibles-vinculos").with(comercial)).andExpect(status().isForbidden());
+        mvc.perform(conCuerpo(post("/socios/posibles-vinculos/{vinculoId}/resolucion", caso), cuerpo)
+                        .with(comercial))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/socios/posibles-vinculos")).andExpect(status().isUnauthorized());
+        mvc.perform(conCuerpo(post("/socios/posibles-vinculos/{vinculoId}/resolucion", caso), cuerpo))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(conCuerpo(
+                                post("/socios/posibles-vinculos/{vinculoId}/resolucion", caso),
+                                "{\"decision\":\"OTRA_PERSONA\",\"motivo\":\"no\"}")
+                        .with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+                .andExpect(status().isBadRequest());
+    }
+
+    private static org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder conCuerpo(
+            org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder pedido, String cuerpo) {
+        return pedido.header("Idempotency-Key", UUID.randomUUID())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(cuerpo);
+    }
+
     @Test
     @DisplayName(
             "coincidencias: la bandeja es del oficial y la participación de cumplimiento; el resto 403, sin sesión 401, y el oficial mira la ficha sin poder cambiarla")

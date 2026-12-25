@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.socios.infraestructura;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -9,8 +10,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class PartesDelNegocioRepositorio {
 
-    /** Un dueno declarado del que todavia no se sabe que usuario es. */
-    public record DuenoSinIdentificar(UUID id, String nombre) {}
+    /** Un dueno declarado con el que todavia no se comparo a esa persona. */
+    public record DuenoSinComparar(UUID id, String nombre, String documento) {
+        @Override
+        public String toString() {
+            return "DuenoSinComparar[" + id + "]";
+        }
+    }
 
     public boolean esParte(DSLContext dsl, UUID socioId, UUID usuarioId) {
         return dsl.fetchOne("SELECT publicidad.es_parte_del_negocio(?::uuid, ?::uuid) AS es_parte", socioId, usuarioId)
@@ -18,23 +24,38 @@ public class PartesDelNegocioRepositorio {
     }
 
     /** Tambien los ya sustituidos: quien dejo de figurar para poder decidir sigue sin poder. */
-    public List<DuenoSinIdentificar> duenosSinIdentificar(DSLContext dsl, UUID socioId) {
+    public List<DuenoSinComparar> duenosSinComparar(DSLContext dsl, UUID socioId, UUID personaId) {
         return dsl.fetch(
                         """
-                        SELECT id, nombre FROM publicidad.beneficiario_final_socio
-                         WHERE socio_comercial_id = ?::uuid AND usuario_dueno_id IS NULL
+                        SELECT b.id, b.nombre, b.documento FROM publicidad.beneficiario_final_socio b
+                         WHERE b.socio_comercial_id = ?::uuid
+                           AND NOT EXISTS (
+                               SELECT 1 FROM publicidad.posible_vinculo_negocio v
+                                 JOIN publicidad.beneficiario_final_socio visto ON visto.id = v.beneficiario_final_socio_id
+                                WHERE v.persona_id = ?::uuid AND v.socio_comercial_id = b.socio_comercial_id
+                                  AND visto.documento = b.documento)
+                         ORDER BY b.declarado_en, b.id
                         """,
-                        socioId)
-                .map(f -> new DuenoSinIdentificar(f.get("id", UUID.class), f.get("nombre", String.class)));
+                        socioId,
+                        personaId)
+                .map(f -> new DuenoSinComparar(
+                        f.get("id", UUID.class), f.get("nombre", String.class), f.get("documento", String.class)));
     }
 
-    public void identificar(DSLContext dsl, UUID beneficiarioId, UUID usuarioId) {
+    /** Dos pedidos a la vez abren uno solo. */
+    public void abrirCaso(
+            DSLContext dsl, UUID socioId, UUID beneficiarioId, UUID personaId, String parecido, OffsetDateTime ahora) {
         dsl.execute(
                 """
-                UPDATE publicidad.beneficiario_final_socio SET usuario_dueno_id = ?::uuid
-                 WHERE id = ?::uuid AND usuario_dueno_id IS NULL
+                INSERT INTO publicidad.posible_vinculo_negocio
+                    (socio_comercial_id, beneficiario_final_socio_id, persona_id, parecido, estado, abierto_en)
+                VALUES (?::uuid, ?::uuid, ?::uuid, ?, 'ABIERTO', ?::timestamptz)
+                ON CONFLICT DO NOTHING
                 """,
-                usuarioId,
-                beneficiarioId);
+                socioId,
+                beneficiarioId,
+                personaId,
+                parecido,
+                ahora);
     }
 }

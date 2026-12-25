@@ -76,7 +76,7 @@ export const textosCoincidencias = {
     datos: 'Elegí al menos un dato.',
     fundamento: 'Escribí el motivo, entre 10 y 1000 caracteres.',
     evidencia: 'Escribí qué revisaste, entre 5 y 500 caracteres.',
-    intervine: 'Cargaste este alta o sos parte del negocio: la coincidencia la resuelve otra persona.',
+    intervine: 'Cargaste este alta, sos parte del negocio o te llamás como uno de sus dueños: la coincidencia la resuelve otra persona. Si es por el nombre, lo ves en «Equipo y dueños de negocios».',
     laConfirmaste: 'Vos confirmaste esta coincidencia: la libera otra persona de Cumplimiento. Mientras tanto, el negocio sigue frenado.',
     yaLiberada: 'Otra persona ya liberó a este negocio. Volvé a la lista.',
     yaResuelta: 'Otra persona ya resolvió esta coincidencia. Volvé a la lista.',

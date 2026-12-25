@@ -7,6 +7,7 @@ import bo.aportaya.publicidad.socios.aplicacion.CU175PaquetesDeSocio;
 import bo.aportaya.publicidad.socios.aplicacion.CargarExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.CoincidenciasDeSocio;
 import bo.aportaya.publicidad.socios.aplicacion.CribarExpediente;
+import bo.aportaya.publicidad.socios.aplicacion.PosiblesVinculos;
 import bo.aportaya.publicidad.web.generado.modelo.CoincidenciaDeSocio;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaBeneficiariosFinales;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaDeVersion;
@@ -15,12 +16,15 @@ import bo.aportaya.publicidad.web.generado.modelo.EntradaEdicionDePaquete;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaPaquete;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaPaqueteDelSocio;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaRepresentanteLegal;
+import bo.aportaya.publicidad.web.generado.modelo.EntradaResolucionDeVinculo;
 import bo.aportaya.publicidad.web.generado.modelo.ExpedienteDeSocio;
 import bo.aportaya.publicidad.web.generado.modelo.ListaDePaquetes;
 import bo.aportaya.publicidad.web.generado.modelo.PaginaDeCoincidencias;
+import bo.aportaya.publicidad.web.generado.modelo.PaginaDePosiblesVinculos;
 import bo.aportaya.publicidad.web.generado.modelo.Paquete;
 import bo.aportaya.publicidad.web.generado.modelo.PaqueteDelSocio;
 import bo.aportaya.publicidad.web.generado.modelo.ParticipacionEnExpediente;
+import bo.aportaya.publicidad.web.generado.modelo.PosibleVinculo;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,17 +41,20 @@ public abstract class RutasDeKypDelSocio extends RutasDelPortalDelSocio {
     private ObjectProvider<CribarExpediente> cribar;
     private ObjectProvider<CU175PaquetesDeSocio> paquetes;
     private ObjectProvider<CoincidenciasDeSocio> coincidencias;
+    private ObjectProvider<PosiblesVinculos> vinculos;
 
     @Autowired
     public void conKyp(
             ObjectProvider<CargarExpediente> cargar,
             ObjectProvider<CribarExpediente> cribar,
             ObjectProvider<CU175PaquetesDeSocio> paquetes,
-            ObjectProvider<CoincidenciasDeSocio> coincidencias) {
+            ObjectProvider<CoincidenciasDeSocio> coincidencias,
+            ObjectProvider<PosiblesVinculos> vinculos) {
         this.cargar = cargar;
         this.cribar = cribar;
         this.paquetes = paquetes;
         this.coincidencias = coincidencias;
+        this.vinculos = vinculos;
     }
 
     @Override
@@ -65,6 +72,30 @@ public abstract class RutasDeKypDelSocio extends RutasDelPortalDelSocio {
         Traza.marcarCasoDeUso("CU-143", "coincidencia");
         return ResponseEntity.ok(
                 MapeoDeCoincidencias.coincidencia(coincidencias.getObject().ver(cribadoId, sesion.actual())));
+    }
+
+    @Override
+    @Permiso("OFICIAL_CUMPLIMIENTO")
+    @PermisoAlternativo("SUPERVISOR_CUMPLIMIENTO")
+    public ResponseEntity<PaginaDePosiblesVinculos> listarPosiblesVinculos(Integer limite, String cursor) {
+        Traza.marcarCasoDeUso("CU-143", "posibles-vinculos");
+        return ResponseEntity.ok(
+                MapeoDeCoincidencias.vinculos(vinculos.getObject().listar(limite, cursor, sesion.actual())));
+    }
+
+    @Override
+    @Permiso("OFICIAL_CUMPLIMIENTO")
+    @PermisoAlternativo("SUPERVISOR_CUMPLIMIENTO")
+    public ResponseEntity<PosibleVinculo> resolverPosibleVinculo(
+            UUID vinculoId, UUID idempotencyKey, EntradaResolucionDeVinculo e) {
+        Traza.marcarCasoDeUso("CU-143", "resolver-vinculo");
+        return ResponseEntity.ok(MapeoDeCoincidencias.vinculo(vinculos.getObject()
+                .resolver(
+                        vinculoId,
+                        bo.aportaya.publicidad.socios.dominio.PosibleVinculo.Estado.valueOf(
+                                e.getDecision().getValue()),
+                        e.getMotivo(),
+                        sesion.actual())));
     }
 
     @Override

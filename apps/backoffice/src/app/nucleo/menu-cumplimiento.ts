@@ -21,7 +21,7 @@ export const ENTRADA_DE_CUMPLIMIENTO: Entrada = {
       ruta: '/cumplimiento/verificaciones',
       texto: 'Verificaciones',
       icono: 'verificado',
-      grupo: [cum('verificaciones', 'Verificación de identidad', 'verificado'), cum('cuentas-destino', 'Cuentas destino', 'banco'), cum('coincidencias', 'Coincidencias de negocios', 'escudo')],
+      grupo: [cum('verificaciones', 'Verificación de identidad', 'verificado'), cum('cuentas-destino', 'Cuentas destino', 'banco'), cum('coincidencias', 'Coincidencias de negocios', 'escudo'), cum('vinculos', 'Equipo y dueños de negocios', 'persona')],
     },
     cum('alertas', 'Alertas de monitoreo', 'alerta'),
     cum('casos', 'Casos de investigación', 'carpeta'),

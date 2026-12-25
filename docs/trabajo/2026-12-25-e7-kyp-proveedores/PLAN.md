@@ -211,6 +211,19 @@ M7 de H5.S3 se destrabó con la decisión D10: BASICO, el nivel que kyc otorga.
 | H5.S7.M7 | El oficial ve los frenados y los libera; quien aprueba ve la coincidencia | Tres anchos, dos temas | specs y `e2e/coincidencias.e2e.ts` | HECHO |
 | H5.S7.M8 | Todo eso contra los servicios reales | Confirmar, cambiar de dueño, intentar aprobar, liberar | recorrido, paso 18 | HECHO |
 
+### H5.S8 — Homónimos y freno para la plata (agregada: dos P2 de R5 y pedido de E1)
+**CA:** Dado alguien del equipo que se llama como la dueña de un negocio, cuando consulta antes que ella, entonces cada una
+tiene su propio caso, no decide hasta que otra persona lo resuelva con el documento, y nadie queda trabado sin salida.
+**DoD:** pruebas dirigidas y regresión de publicidad en verde · pantalla en tres anchos y dos temas mirada.
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H5.S8.M1 | Un caso por persona y dueño, con el documento como identidad; se quita la atadura por nombre | El homónimo que consulta primero no ocupa el lugar de la dueña | `CU143PosibleVinculoTest` | HECHO |
+| H5.S8.M2 | Comparación sin tildes, orden ni partículas, y con errores de tipeo | Igual frena hasta resolver; parecido solo abre el caso | `NombreDePersonaTest` | HECHO |
+| H5.S8.M3 | Lo resuelve otra persona, una vez, también en la base; el supervisor puede si no queda oficial libre | 403, 409 y R-PUB-35 | `CU143PosibleVinculoTest`, `CoincidenciasDeSocioWebTest` | HECHO |
+| H5.S8.M4 | Pantalla «Equipo y dueños de negocios», con aviso a quien es del caso | Tres anchos, dos temas | `bandeja-de-vinculos.spec.ts`, `e2e/vinculos.e2e.ts` | HECHO |
+| H5.S8.M5 | El freno llega a quien mueve plata: dos eventos y `frenado` en la consulta de permisos | Frenar y liberar avisan una vez, con versión creciente | `CU143FrenoParaElDineroTest` y pactos | TODO |
+
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

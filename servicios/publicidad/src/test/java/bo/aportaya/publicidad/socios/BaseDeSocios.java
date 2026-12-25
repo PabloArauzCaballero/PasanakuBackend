@@ -137,7 +137,7 @@ abstract class BaseDeSocios extends FixturaDeSocios {
         accesos = new DoblesDeSocios.Accesos(identidad);
         expedientes = new ExpedientesDeSocio(
                 tx, expedientesRepo, cargaRepo, controlesRepo, paquetesRepo, accesos, nucleo, config);
-        partes = new PartesDelNegocio(tx, partesRepo, accesos);
+        partes = new PartesDelNegocio(tx, partesRepo, accesos, Reloj.delSistema());
         cargar = new CargarExpediente(
                 tx, expedientesRepo, cargaRepo, controlesRepo, expedientes, accesos, config, Reloj.delSistema());
         cribar = new CribarExpediente(

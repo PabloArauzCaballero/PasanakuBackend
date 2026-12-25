@@ -1,0 +1,51 @@
+/** CU-143, flujos 6a.5 a 6a.9 · textos de quién del equipo podría ser dueño de un negocio. */
+export const textosVinculos = {
+  titulo: 'Equipo y dueños de negocios',
+  proposito: 'Personas del equipo que se llaman como el dueño declarado de un negocio, o parecido. El nombre no alcanza para saberlo: compará el documento.',
+  tabla: 'Posibles vínculos',
+  vacio: 'No hay casos para revisar',
+  explicacionVacio: 'Aparece uno cuando alguien del equipo quiere decidir sobre un negocio y se llama como uno de sus dueños.',
+  columnas: { persona: 'Del equipo', dueno: 'Dueño declarado', razonSocial: 'Negocio', parecido: 'Nombre', estado: 'Estado', desde: 'Desde' },
+  parecido: { IGUAL: 'Igual', PARECIDO: 'Parecido' },
+  estado: { ABIERTO: 'Por resolver', MISMA_PERSONA: 'Es la misma persona', OTRA_PERSONA: 'Es otra persona' },
+  mio: 'Sos vos',
+  aviso: {
+    ABIERTO: 'Tu nombre es igual o parecido al del dueño de un negocio. Lo resuelve otra persona de Cumplimiento; no tenés que hacer nada.',
+    resuelto: 'Otra persona de Cumplimiento ya resolvió tu caso. Lo ves en la lista.',
+  },
+  resolver: 'Resolver',
+  dialogo: {
+    titulo: '¿Es la misma persona?',
+    persona: 'Del equipo',
+    dueno: 'Dueño declarado',
+    documento: 'Documento del dueño',
+    negocio: 'Negocio',
+    efecto: {
+      IGUAL: 'Se llaman igual: hasta que lo resuelvas, no decide nada de este negocio.',
+      PARECIDO: 'Se llaman parecido: por ahora puede decidir sobre este negocio.',
+    },
+    yaDecidio: 'Ya decidió algo de este negocio. Si es la misma persona, pedí que se revise esa decisión.',
+    pregunta: 'Después de comparar el documento',
+    opciones: {
+      OTRA_PERSONA: 'Es otra persona: puede decidir sobre el negocio',
+      MISMA_PERSONA: 'Es la misma: no decide nada de sus negocios',
+    },
+    motivo: 'Qué comparaste',
+    motivoAyuda: 'Qué documento miraste y cuándo. No copies el número. No se puede cambiar después.',
+    guardar: 'Guardar decisión',
+    cancelar: 'Volver',
+  },
+  errores: {
+    decision: 'Elegí una opción.',
+    motivo: 'Escribí qué comparaste, entre 10 y 500 caracteres.',
+    noPodes: 'Cargaste este alta, sos parte del negocio o también te llamás como un dueño: lo resuelve otra persona.',
+    yaResuelto: 'Otra persona ya lo resolvió. Cerrá y actualizá la lista.',
+    noSePudo: 'No pudimos comprobar los datos, así que no guardamos nada. Probá de nuevo en unos minutos.',
+    sinPermiso: 'Lo resuelve el oficial o el supervisor de Cumplimiento.',
+    sinConfirmar: 'No sabemos si se guardó. Tocá de nuevo: si ya estaba guardado, no se repite.',
+  },
+  hecho: {
+    OTRA_PERSONA: 'Guardado: es otra persona y ya puede decidir sobre el negocio.',
+    MISMA_PERSONA: 'Guardado: es la misma persona y no decide nada de sus negocios.',
+  },
+}
