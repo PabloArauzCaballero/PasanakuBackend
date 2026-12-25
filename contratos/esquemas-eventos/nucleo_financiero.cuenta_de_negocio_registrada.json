@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "nucleo_financiero.cuenta_de_negocio_registrada",
+  "description": "Carga de aportaya.nucleo_financiero.cuenta_de_negocio_registrada. Extraido de: servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/socios/aplicacion/CU149CuentaDelNegocioDeSocio.java",
+  "type": "object",
+  "properties": {
+    "instrumentoId": {
+      "type": "string"
+    },
+    "motivo": {},
+    "registradaPor": {
+      "type": "string"
+    },
+    "socioComercialId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "instrumentoId",
+    "motivo",
+    "registradaPor",
+    "socioComercialId"
+  ],
+  "additionalProperties": false
+}

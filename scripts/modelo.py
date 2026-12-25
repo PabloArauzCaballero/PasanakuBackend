@@ -556,6 +556,8 @@ APPEND_ONLY = {
     "saldo_diario_billetera", "devengo_comision", "discrepancia_proveedor",
     # R-CTB-21 (ADR-097) · cada extracto entregado prueba que se entrego: corregirlo es emitir otro.
     "estado_cuenta_billetera",
+    # R-BIL-51 · por donde volvio cada movimiento: borrarla o editarla permite devolverlo otra vez.
+    "devolucion_de_movimiento",
     # H2.S2.M2 (carril PR2): el jti de la evidencia step-up se consume una sola vez
     # (INSERT ... ON CONFLICT DO NOTHING); un UPDATE la convertiria en reusable.
     "evidencia_mfa_consumida",

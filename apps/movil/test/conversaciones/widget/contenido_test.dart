@@ -63,11 +63,12 @@ void main() {
   }
 
   testWidgets(
-    'la foto se pide por verAdjunto y, si no carga, ofrece reintentar',
+    'la foto se baja con la sesión y, si no carga, ofrece reintentar',
     (t) async {
       await montar(t);
-      expect(api.llamadas, contains('verAdjunto'));
-      // En pruebas no hay red: la imagen falla y se ve el respaldo accionable.
+      expect(api.llamadas, contains('verContenidoDeAdjunto'));
+      expect(api.llamadas, isNot(contains('verAdjunto')));
+      // Los bytes del doble no son una imagen: se ve el respaldo accionable.
       expect(find.text(TextosDelChat.fotoNoCargo), findsOneWidget);
     },
   );
@@ -79,15 +80,29 @@ void main() {
       expect(find.byTooltip('Reproducir audio de 0:42'), findsOneWidget);
       await t.tap(find.byTooltip('Reproducir audio de 0:42'));
       await t.pumpAndSettle();
-      expect(reproductor.urls, hasLength(1));
+      expect(reproductor.cargados, [(3, 'audio/mp4')]);
       expect(find.text('0:21 / 0:42'), findsOneWidget);
       await t.tap(find.byTooltip('Pausar audio de 0:42'));
       await t.pumpAndSettle();
       expect(reproductor.pausas, 1);
+      final bajadas = api.llamadas.length;
+      await t.tap(find.byTooltip('Reproducir audio de 0:42'));
+      await t.pumpAndSettle();
+      expect(reproductor.veces, 2);
+      expect(api.llamadas, hasLength(bajadas), reason: 'no se baja otra vez');
     },
   );
 
-  testWidgets('si verAdjunto falla, el audio lo dice y vuelve a «reproducir»', (
+  testWidgets('si el archivo no se puede reproducir, lo dice', (t) async {
+    await montar(t);
+    reproductor.falla = StateError('formato');
+    await t.tap(find.byTooltip('Reproducir audio de 0:42'));
+    await t.pumpAndSettle();
+    expect(find.text(TextosDelChat.audioNoSuena), findsOneWidget);
+    expect(find.byTooltip('Reproducir audio de 0:42'), findsOneWidget);
+  });
+
+  testWidgets('si la bajada falla, el audio lo dice y vuelve a «reproducir»', (
     t,
   ) async {
     await montar(t);

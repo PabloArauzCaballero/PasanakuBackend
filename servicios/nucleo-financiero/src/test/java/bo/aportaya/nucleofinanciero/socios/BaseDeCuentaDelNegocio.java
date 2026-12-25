@@ -62,6 +62,7 @@ abstract class BaseDeCuentaDelNegocio extends BaseDeSocios {
                 new HuellaDeCuenta(pimienta),
                 new RegistroDeIdempotencia(),
                 Reloj.delSistema(),
+                new bo.aportaya.plataforma.mensajeria.Outbox("nucleo_financiero"),
                 Duration.ofHours(72));
     }
 

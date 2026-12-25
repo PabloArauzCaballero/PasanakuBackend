@@ -188,7 +188,16 @@ class LibroTitularEnLosEventosTest extends BaseDeContraAsiento {
     private UUID pedir(UUID usuario, UUID cuenta, UUID instrumento, String clave) {
         return transaccion
                 .execute(t -> retiroCU.solicitar(
-                        new EntradaRetiro(clave + cuenta, cuenta, bob("400.00"), bob("0.00"), instrumento, true, true),
+                        new EntradaRetiro(
+                                clave + cuenta,
+                                cuenta,
+                                bob("400.00"),
+                                bob("0.00"),
+                                instrumento,
+                                true,
+                                true,
+                                java.util.Optional.empty(),
+                                true),
                         contextoDe(usuario)))
                 .ordenRetiroId();
     }
