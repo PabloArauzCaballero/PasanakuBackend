@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 135: 1 cerrada, 23 preparadas, 111 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 137: 1 cerrada, 24 preparadas, 112 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -144,6 +144,8 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 130 | La base también limita qué retenciones puede liberar la titular | Abierta | Escrita y probada con SQL directo (`R-BIL-51`), encima de #1105. Falta revisión; va después de TEST | D1 | Producción |
 | 131 | Endurecimiento de funciones y roles de la base, con verificación en la prueba de humo del esquema | Abierta | #1116 (08166ea86). Humo 161 de 161 desde cero, `test` y `dev`; R4 la vuelve a mirar. Va junto con #1071 | D1, revisa R4 | TEST |
 | 132 | Devolver un pago hecho con QR queda detrás de un interruptor, apagado por omisión | Abierta | E5 `-h14`, detrás de #1088; no lo reproduje. Encenderlo lo decide el usuario | E5 | Producción |
+| 144 | Todos los canales de mensajes y sus colas de error existen antes de levantar los servicios | Preparada | #1097 está en `dev` y `test_listar_topicos.py` da OK. La guía compara nombre por nombre y frena (paso 5-B); probado con un Kafka como el de TEST. Falta hacerlo en el servidor | E10, D1 | TEST |
+| 145 | El simulador de costos de `/tarifas`, en la web pública, muestra el costo real | Abierta | Lo arregla E12; no lo reproduje. La web se publica en TEST; no hay despliegue de producción definido | E12 | TEST |
 
 ## Fuera de la lista, y también frena
 

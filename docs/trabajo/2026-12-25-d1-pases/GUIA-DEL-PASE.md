@@ -29,6 +29,8 @@ Quien opere TEST: **no aprobar reembolsos de cuotas en grupos que ya entregaron*
 - [ ] El paquete de E11 (`-h9`, `-h12` y `-h14`, en un solo PR) está en el pase. #1048 ya está en `dev`, y sin ese paquete cada retiro de un integrante deja plata en la billetera del grupo. Si falta, no empezar.
 - [ ] La rama `-h4` de E2 está en el pase (ver el aviso de arriba). #1056 sola no alcanza para #1052.
 - [ ] El APK nuevo sale junto con el servidor (#1056).
+- [ ] **Bloque de la cuota, las tres juntas o ninguna:** #1052, la rama `-h7` de E17 (trae #1059 y #1060) y la app `-h4` de E2. Con solo una parte, nadie puede pagar su cuota desde la app.
+- [ ] `python3 -I scripts/test_listar_topicos.py`, sobre el commit exacto del pase, termina en `OK` (condición 144). Si no, **no empezar**.
 - [ ] #1037 (código para transferir y comprar) y #1049 (aviso de versión nueva) están **los dos** en el pase, y el APK nuevo se puede descargar. Si falta uno, no empezar.
 - [ ] La orquestadora confirmó que las condiciones de TEST están cerradas y que el PR del pase tiene el CI en verde.
 - [ ] Se sabe quién decide si hay que volver atrás, y está disponible.
@@ -124,8 +126,7 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
   una app instalada vieja **no va a poder transferir ni comprar** hasta actualizarla, y no se mueve plata. La app misma le muestra «Hay una versión
   nueva de AportaYa. Actualizala». Repartir la app nueva recién después del pase.
 - **`CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` también va en `true`.** Ojo: al revés que las otras dos, **si no se carga ya vale `true`**.
-- **`CUOTA_EXIGIR_SEGUNDO_FACTOR` va en `true`, cargada a mano**, si el pase trae la confirmación de cuotas de E17 y la app `-h7` de E2. Es parte de la condición, no un ajuste opcional. Si falta la app, no se sigue con el pase:
-  la app vieja no podría pagar cuotas con saldo.
+- **`CUOTA_EXIGIR_SEGUNDO_FACTOR` se carga en `false` y pasa a `true` en el paso 7-H**, con la app nueva ya instalada. Ese rato es la única excepción: el pase no se da por cerrado mientras siga en `false`.
 - **Avisos de seguridad por correo: `CONTACTO_LLAVES`, `CONTACTO_LLAVE_VIGENTE=1` y `NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api`.** Se cargan recién cuando la orquestadora
   confirme que el pase trae el reparto de correos por prioridad con tope diario (condición 103). Mientras no esté, **no se cargan y el pase no empieza**. Una sola
   variable alimenta a `identidad` y a `notificaciones`: no cargar valores distintos por servicio.
@@ -711,6 +712,7 @@ Van **antes** de los servicios. Si falta la cola de error de un canal, un solo m
 
 ```bash
 rm -rf /opt/aportaya/pase-nuevo && mkdir /opt/aportaya/pase-nuevo
+git -C /opt/aportaya/repo fetch -q origin test
 git -C /opt/aportaya/repo archive FETCH_HEAD | tar -x -C /opt/aportaya/pase-nuevo
 bash /opt/aportaya/pase-nuevo/despliegue/host/crear-topicos.sh aportaya-kafka
 ```
@@ -718,6 +720,15 @@ bash /opt/aportaya/pase-nuevo/despliegue/host/crear-topicos.sh aportaya-kafka
 Entran solos los del paquete de E11 (`aporte_cerrado`, `reembolso_rechazado`, `reparto_del_cierre` y `reparto_pagado`) y los de la condición 121, porque la lista sale del código.
 
 Tiene que salir la misma cantidad dos veces: `existentes: N de N`. Tarda unos siete minutos, y se puede repetir.
+
+**Freno, antes de levantar un solo servicio** (condición 144). El conteo no alcanza: un canal viejo de más taparía uno que falta. Compara nombre por nombre, incluidas todas las colas de error:
+
+```bash
+{ python3 /opt/aportaya/pase-nuevo/scripts/listar_topicos.py; echo aportaya.identidad.revocacion; } | sort -u > respaldos/canales-esperados.txt
+docker exec aportaya-kafka kafka-topics --bootstrap-server kafka:9092 --list | sort -u > respaldos/canales-existentes.txt
+wc -l < respaldos/canales-esperados.txt; comm -23 respaldos/canales-esperados.txt respaldos/canales-existentes.txt > respaldos/canales-que-faltan.txt
+if [ "$(wc -l < respaldos/canales-esperados.txt)" -gt 100 ] && [ ! -s respaldos/canales-que-faltan.txt ]; then echo SEGUIR; else head -20 respaldos/canales-que-faltan.txt; echo PARAR; fi
+```
 
 ## Paso 6 · Construir y desplegar
 
@@ -789,9 +800,15 @@ Sin el portal, el negocio no puede confirmar entregas ni contestar el chat.
 
 ## Paso 6-C · Sellado de los grupos que quedaron pendientes
 
-Los sellos que fallaron antes del pase quedaron apartados. Se reprocesan una sola vez, siguiendo
-`docs/operacion/reproceso-cola-muerta.md`, cuando `nucleo-financiero` y `transparencia` estén sanos. Si el pase no trae #995, en ese
-comando hay que reemplazar `-e SPRING_MAIN_WEB_APPLICATION_TYPE=none` por `-e SERVER_PORT=-1`; como está escrito no arranca.
+Los sellos que fallaron antes del pase quedaron apartados. Se reprocesan una sola vez, cuando `nucleo-financiero` y `transparencia` estén sanos, con el guion que trae #995:
+
+```bash
+SERVICIO=CAMBIAR CANAL=aportaya.CAMBIAR.CAMBIAR
+bash /opt/aportaya/pase-nuevo/despliegue/host/reprocesar-cola-muerta.sh "$SERVICIO" "$CANAL"; echo "salida $?"
+```
+
+`SERVICIO` es uno que está corriendo y lee ese canal; el nombre completo del canal va en `CANAL`. **Antes de usarlo con la cola de los sellos, ensayarlo con una cola vacía.** Es un freno: si el ensayo no da `salida 0`, el pase no se da por bueno. Con `3` quedaron mensajes que ya se intentaron
+tres veces; con otro número no reprocesó nada y dice por qué. Usa hasta 512 MB mientras corre. El detalle está en `docs/operacion/reproceso-cola-muerta.md`.
 
 ## Paso 7 · Comprobar
 
@@ -990,6 +1007,14 @@ Va **después** de desplegar, cuando las fotos nuevas ya se guardan limpias. Imp
 ```
 
 Pasarle los totales a la orquestadora. **No borrar nada:** si se eliminan las versiones viejas lo decide el usuario con ese número. No frena el pase.
+
+## Paso 7-H · Encender la confirmación de la cuota (freno para cerrar el pase)
+
+Con la app nueva ya instalada en el teléfono de prueba:
+
+1. En Coolify, `CUOTA_EXIGIR_SEGUNDO_FACTOR=true`, y redesplegar `grupos`, `aportes` e `identidad`, en ese orden.
+2. Desde la app nueva, pagar una cuota con saldo: tiene que pedir el código, y pagarse con él.
+3. **Si no se puede encender, el pase no está cerrado.** Avisar a la orquestadora.
 
 ## Paso 8 · Volver a prender lo automático
 

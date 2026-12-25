@@ -6,7 +6,7 @@ test = {l.split('|')[1].strip(): l.split('|')[2].strip() for l in m.split('\n') 
 FUSIONADA = {'4': '#982', '5': '#996', '6': '#1034', '9': '#1007', '10': '#1034 y #1036', '17': '#1002', '20': '#994', '31': '#1043', '67': '#1053', '90': '#1063', '91': '#1063', '109': '#1084', '51': '#1048', '73': '#1048', '77': '#1072', '101': '#1077'}
 APROBADA = {'34': '#1098', '1': '#1033, #1056 y #977', '11': '#1070', '15': '#1070', '18': '#995', '29': '#1075', '36': '#979 y #1026', '40': '#1052', '43': '#1069', '44': '#1045', '45': '#1041 y #1042', '46': '#1026',
             '49': '#1040', '55': '#1029 y #1075', '79': '#1057', '83': '#1057', '103': '#1083, dentro de #1097', '62': '#1097', '80': '#1097', '57': '#1099 y #1051', '72': '#1054', '32': '#1074, que incluye #1013'}
-SERVIDOR = {'2': 'cargar las dos variables', '3': 'recorrido de T2', '19': 'mirar la variable', '22': 'pasada final de A1 y T2', '23': 'crear el portal en Coolify', '27': 'asignar los roles', '41': 'mirar el permiso',
+SERVIDOR = {'144': 'crear y comparar los canales, paso 5-B', '2': 'cargar las dos variables', '3': 'recorrido de T2', '19': 'mirar la variable', '22': 'pasada final de A1 y T2', '23': 'crear el portal en Coolify', '27': 'asignar los roles', '41': 'mirar el permiso',
             '59': 'cargar las dos variables', '99': 'lanzar la corrida completa'}
 SIN = {k: '' for k in test if k not in FUSIONADA and k not in APROBADA and k not in SERVIDOR}
 ENVIADAS = {'7': '#977', '16': '#977', '33': '#1080', '48': '#1068', '58': '#1018', '65': '#1073, falta la app', '66-A': '#1065', '70': '#1065', '93': '#1082', '96': '#1089',
