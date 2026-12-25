@@ -100,7 +100,7 @@ class CU13RetencionesVencidasTest extends BaseDePagoAlAliado {
 
     @Test
     @DisplayName(
-            "Dada una compra sin entregar · Cuando pasan sus siete días · Entonces el saldo vuelve entero, con un solo aviso, y repetir no hace nada")
+            "reintento · una compra sin entregar: pasados sus siete dias el saldo vuelve entero, con un solo aviso, y repetir no hace nada")
     void vuelve() {
         assertThat(saldos()).isEqualTo("380.00 / 120.00");
 
@@ -249,7 +249,7 @@ class CU13RetencionesVencidasTest extends BaseDePagoAlAliado {
     }
 
     @Test
-    @DisplayName("limite · lo acumulado sale de a tandas: doscientas por corrida, las mas viejas primero")
+    @DisplayName("cuadre · lo acumulado sale de a tandas: doscientas por corrida, las mas viejas primero")
     void deATandas() {
         dslFixtura.execute(
                 """
