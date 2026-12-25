@@ -56,7 +56,11 @@ cp "$HOSTD/reconstruir-si-cambio.sh" "$HOSTD/imagenes.sh" "$HOSTD/volver-a.sh" "
 chmod +x "$H/bin/"*.sh
 
 # Coolify de mentira y el job de esquema del que se toman las credenciales (sinteticas).
-printf '#!/bin/sh\necho "VALOR=https://sitio.invalid"\n' >"$T/coolify/php"
+# Contesta CORS siempre; las cuentas, con lo que haya en /cuentas (sin el archivo: Coolify no responde).
+cat >"$T/coolify/php" <<'PHP'
+#!/bin/sh
+case "$*" in *_SERVICIO_*) cat /cuentas ;; *) echo "VALOR=https://sitio.invalid" ;; esac
+PHP
 if docker inspect coolify >/dev/null 2>&1; then docker start coolify >/dev/null; else docker run -d --name coolify alpine:3.20 sleep 1000000 >/dev/null; fi
 chmod +x "$T/coolify/php"
 docker cp "$T/coolify/php" coolify:/usr/bin/php
@@ -93,6 +97,49 @@ correr
 exigir "desplegado" igual "$(cat "$H/ultimo-construido")" "$UNO"
 exigir "etiqueta sha ademas de :test" docker image inspect "aportaya/aportes:sha-${UNO:0:12}"
 exigir "ancla creada con coolify.managed=false" igual "$(docker ps -a --filter label=aportaya.ancla --format '{{.Label "coolify.managed"}}' | sort -u)" false
+
+caso "cuentas de servicio: si falta una, no se construye ni se toca nada"
+cuentas() { printf '%s\n' "$@" >"$T/coolify/cuentas"; docker cp "$T/coolify/cuentas" coolify:/cuentas >/dev/null; }
+printf 'x: "${EXIGIR_CUENTA_DE_SERVICIO:-true}"\n' >"$ORIGEN/docker-compose.coolify.yml"
+for v in TELEFONO CLAVE TOTP_SEMILLA; do
+  printf 'a: "${APORTES_SERVICIO_%s:-}"\nb: "${ERP_SERVICIO_%s:-}"\n' "$v" "$v" >>"$ORIGEN/docker-compose.coolify.yml"
+done
+commit servicios/aportes/version aportes-1; CON_CUENTAS=$SHA
+CASI=(CON_VALOR={APORTES,ERP}_SERVICIO_{TELEFONO,CLAVE}  CON_VALOR=APORTES_SERVICIO_TOTP_SEMILLA)
+sin_tocar() {
+  exigir "$1: no desplego" igual "$(cat "$H/ultimo-construido")" "$UNO"
+  exigir "$1: ni construyo ni respaldo ni toco el esquema" bash -c "! grep -qE 'construyendo|respaldo|desplegando' '$REG'"
+  exigir "$1: no queda como sha fallido" bash -c "[ ! -s '$H/ultimo-fallido' ]"
+}
+cuentas "${CASI[@]}" CUENTAS_LEIDAS; correr
+exigir "nombra la que falta, y solo esa" en_log "cuentas de servicio: ERP_SERVICIO_TOTP_SEMILLA; no se toco"
+sin_tocar "falta una"
+: >"$REG"; cuentas "PHP Fatal error"; correr
+exigir "si Coolify no contesta, lo dice" en_log "no se pudieron leer de Coolify"
+sin_tocar "Coolify no contesta"
+: >"$REG"; cuentas "${CASI[@]}" CON_VALOR=ERP_SERVICIO_TOTP_SEMILLA CUENTAS_LEIDAS; correr
+exigir "con todas, la corrida siguiente despliega sola" igual "$(cat "$H/ultimo-construido")" "$CON_CUENTAS"
+UNO=$CON_CUENTAS
+: >"$REG"; cuentas EXIGENCIA_APAGADA CUENTAS_LEIDAS
+commit servicios/identidad/version identidad-apagada; correr
+exigir "apagada, pero con un perfil que no es de prueba: frena igual" en_log "SIN DESPLEGAR.*faltan en Coolify"
+sin_tocar "apagada fuera de prueba"
+: >"$REG"; cuentas EXIGENCIA_APAGADA PERFIL_DE_PRUEBA CUENTAS_LEIDAS
+correr
+exigir "con la exigencia apagada despliega y avisa" en_log "AVISO: EXIGIR_CUENTA_DE_SERVICIO=false"
+exigir "y quedo desplegado" igual "$(cat "$H/ultimo-construido")" "$SHA"
+UNO=$SHA
+TODAS=("${CASI[@]}" CON_VALOR=ERP_SERVICIO_TOTP_SEMILLA)
+printf 'u: "${KYC_ARCHIVOS_USUARIO}"\nc: "${KYC_ARCHIVOS_CLAVE}"\n' >>"$ORIGEN/docker-compose.coolify.yml"
+: >"$REG"; cuentas "${TODAS[@]}" CON_VALOR=KYC_ARCHIVOS_USUARIO CUENTAS_LEIDAS
+commit servicios/identidad/version identidad-archivos; correr
+exigir "tambien exige la cuenta del almacen de archivos" en_log "cuentas de servicio: KYC_ARCHIVOS_CLAVE; no se toco"
+sin_tocar "falta la del almacen"
+: >"$REG"; cuentas EXIGENCIA_APAGADA PERFIL_DE_PRUEBA CON_VALOR=KYC_ARCHIVOS_USUARIO CUENTAS_LEIDAS; correr
+sin_tocar "la del almacen se exige aunque la otra exigencia este apagada"
+: >"$REG"; cuentas "${TODAS[@]}" CON_VALOR=KYC_ARCHIVOS_{USUARIO,CLAVE} CUENTAS_LEIDAS; correr
+exigir "con la del almacen, despliega" igual "$(cat "$H/ultimo-construido")" "$SHA"
+UNO=$SHA
 
 caso "lock de Gradle pasajero: se espera y reintenta sin marcar nada"
 docker run -d --name "corre-aportes-$$" aportaya/aportes:test >/dev/null   # "lo que esta corriendo"

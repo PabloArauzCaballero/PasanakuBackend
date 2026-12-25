@@ -153,6 +153,58 @@ class ComposeGeneradoTest(unittest.TestCase):
         self.assertEqual(publicado["services"]["grupos"]["environment"]["GRUPOS_SERVICIO_CLAVE"], "${GRUPOS_SERVICIO_CLAVE:-}")
 
 
+class CuentasDeServicioTest(unittest.TestCase):
+    """Condicion 57 del pase: desplegado, ningun servicio arranca sin su cuenta de servicio. Sin ella arrancaba sano y fallaba despues
+    (kyc: Cumplimiento no podia aprobar a nadie)."""
+
+    # Su cuenta solo hace falta si se prenden las consultas: lo exige ConfiguracionDeConsultas, no esta guardia.
+    CON_REGLA_PROPIA = {"notificaciones"}
+
+    @classmethod
+    def setUpClass(cls):
+        subprocess.run([sys.executable, str(RAIZ / "scripts/generar_compose.py"), "--coolify"], check=True, capture_output=True)
+        cls.servicios = yaml.safe_load(gc.SALIDA_DESPLEGADO.read_text(encoding="utf-8"))["services"]
+        cls.con_cuenta = {}
+        for java in (RAIZ / "servicios").glob("*/src/main/java/**/*.java"):
+            texto = java.read_text(encoding="utf-8")
+            if "CredencialDeServicioConfigurada.de(" in texto:
+                cls.con_cuenta[java.relative_to(RAIZ / "servicios").parts[0]] = texto
+
+    def test_todos_la_exigen_en_el_desplegado(self):
+        exigidos = set(self.con_cuenta) - self.CON_REGLA_PROPIA
+        self.assertGreaterEqual(len(exigidos), 11)
+        for servicio in sorted(exigidos):
+            with self.subTest(servicio=servicio):
+                self.assertRegex(self.con_cuenta[servicio], r"semilla,\s*obligatoria\)", "no pasa `obligatoria`")
+                entorno = self.servicios[servicio]["environment"]
+                self.assertEqual(entorno.get("EXIGIR_CUENTA_DE_SERVICIO"), "${EXIGIR_CUENTA_DE_SERVICIO:-true}")
+                prefijo = servicio.upper().replace("-", "_") + "_SERVICIO_"
+                for variable in ("TELEFONO", "CLAVE", "TOTP_SEMILLA"):
+                    self.assertIn(prefijo + variable, entorno)
+
+
+class CuentasDelAlmacenTest(unittest.TestCase):
+    """Condicion 117: cada servicio entra al almacen de archivos con su cuenta, sin caer a la de otro."""
+
+    def test_correcto_cada_servicio_con_la_suya_y_la_principal_con_nadie(self):
+        servicios = yaml.safe_load((RAIZ / "docker-compose.coolify.yml").read_text(encoding="utf-8"))["services"]
+        usan = {n: s["environment"] for n, s in servicios.items() if "ARCHIVOS_URL" in (s.get("environment") or {})}
+        self.assertEqual(sorted(usan), ["conversaciones", "identidad", "kyc", "publicidad"])
+        for nombre, ambiente in usan.items():
+            for que in ("USUARIO", "CLAVE"):
+                self.assertEqual(ambiente[f"ARCHIVOS_{que}"], "${" + f"{nombre.upper()}_ARCHIVOS_{que}" + "}")
+
+    def test_limite_un_nombre_con_guion_y_una_variable_que_no_es_de_cuenta(self):
+        self.assertEqual(gc.cuenta_del_almacen("nucleo-financiero", "ARCHIVOS_CLAVE"), "${NUCLEO_FINANCIERO_ARCHIVOS_CLAVE}")
+        self.assertIsNone(gc.cuenta_del_almacen("kyc", "ARCHIVOS_URL"))
+
+    def test_invalido_un_servicio_del_compose_que_el_guion_no_conoce(self):
+        guion = (RAIZ / "despliegue/host/cuentas-del-almacen.sh").read_text(encoding="utf-8")
+        conocidos = {c.split(":")[0] for c in re.search(r'^CUENTAS="([^"]*)"', guion, re.M).group(1).split()}
+        pedidos = set(re.findall(r"\$\{([A-Z_]+)_ARCHIVOS_CLAVE", (RAIZ / "docker-compose.coolify.yml").read_text(encoding="utf-8")))
+        self.assertEqual({c.upper().replace("-", "_") for c in conocidos}, pedidos)
+
+
 class InfraDelHostTest(unittest.TestCase):
     """despliegue/host/infra-compose.yml: versionada, sin secretos, con reinicio y healthcheck en todo (N2)."""
 

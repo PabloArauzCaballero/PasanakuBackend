@@ -404,8 +404,6 @@ DE_ENTORNO = {
     # viven en la red `aportaya-interna`, igual que el compose local.
     "ARCHIVOS_URL": "http://minio:9000",
     "ARCHIVOS_BUCKET": "aportaya-archivos",
-    "ARCHIVOS_USUARIO": "${ARCHIVOS_USUARIO}",
-    "ARCHIVOS_CLAVE": "${ARCHIVOS_CLAVE}",
     "SEGURIDAD_PIMIENTA": "${SEGURIDAD_PIMIENTA}",
     # Llaves del secreto TOTP (identidad, F1.S3.M2). Se cargan en Coolify desde el almacen de
     # secretos; sin ellas identidad NO arranca (regla 90.3.4). Nunca un valor en el repositorio.
@@ -568,7 +566,7 @@ DE_ENTORNO = {
     "MODELO_A_HABILITADO": "${MODELO_A_HABILITADO:-false}",
     # garantia · expediente automatico de CU-25 (P-16, EJEC-19b R19-02): ENCENDIDO desde EJEC-19d (grupos expone el titular).
     "EXPEDIENTE_AUTOMATICO_HABILITADO": "${EXPEDIENTE_AUTOMATICO_HABILITADO:-true}",
-    "EXIGIR_CUENTA_DE_SERVICIO": "${EXIGIR_CUENTA_DE_SERVICIO:-false}",
+    "EXIGIR_CUENTA_DE_SERVICIO": "${EXIGIR_CUENTA_DE_SERVICIO:-true}",
     # identidad · D39: codigo por correo para operadores, SOLO TEST. Opcional (`:-false`): produccion no lo carga.
     "IDENTIDAD_FACTOR_CORREO_OPERADOR": "${IDENTIDAD_FACTOR_CORREO_OPERADOR:-false}",
     # identidad · CU-197: correos de personas, solo en el entorno (docs/operacion/ingreso-al-backoffice.md). Opcional.
@@ -1103,6 +1101,14 @@ SOLO_LOCAL = {
 }
 
 
+def cuenta_del_almacen(servicio, variable):
+    """Desplegado, cada servicio entra al almacen de archivos con SU cuenta (condicion 117), que crea
+    `despliegue/host/cuentas-del-almacen.sh` y solo alcanza su carpeta. Sin omision: nunca cae a la cuenta de otro."""
+    if variable not in ("ARCHIVOS_USUARIO", "ARCHIVOS_CLAVE"):
+        return None
+    return "${" + servicio.upper().replace("-", "_") + "_" + variable + "}"
+
+
 def valor_de_entorno(valor):
     """El valor de una variable de entorno como TEXTO de YAML, entre comillas dobles (H3.S2.M9, P-F6-1).
 
@@ -1169,7 +1175,7 @@ def main():
             # Con `is not None` y no con `or`: una cadena vacia es un valor legitimo
             # —la clave de firma que se genera sola— y `or` la trataria como ausente.
             if desplegado:
-                valor = COMUNES_DESPLEGADO.get(variable)
+                valor = cuenta_del_almacen(servicio, variable) or COMUNES_DESPLEGADO.get(variable)
                 if valor is None:
                     valor = DE_ENTORNO.get(variable)
             else:

@@ -19,6 +19,35 @@ for intento in $(seq 1 60); do
   sleep 2
 done
 
+# FRENAR antes de tocar nada si a quien aplica el esquema le falta BYPASSRLS.
+#
+# Las tablas tienen seguridad por fila forzada, tambien para su dueno. Sin ese permiso las semillas fallan DESPUES
+# de cambiar las tablas, y la base queda a medias: ni sirve el codigo viejo ni el nuevo puede asignar roles, y
+# ningun cliente nuevo quedaria activo. No hace falta superusuario: ALTER ROLE <usuario> BYPASSRLS.
+# No poder preguntar (clave equivocada, base inexistente) es otro problema y se dice distinto.
+if ! permiso=$(psql -tAc 'select rolsuper or rolbypassrls from pg_roles where rolname = current_user'); then
+  echo "esquema: FRENADO, no se cambio nada. No pude consultar ${PGDATABASE} como ${PGUSER}: el error esta arriba"
+  exit 5
+fi
+if [ "${permiso}" != "t" ]; then
+  echo "esquema: FRENADO, no se cambio nada. A ${PGUSER} le falta BYPASSRLS"
+  echo "esquema: quien administra PostgreSQL corre: ALTER ROLE ${PGUSER} BYPASSRLS"
+  exit 4
+fi
+
+# Los controles de roles incompatibles corren con los permisos del DUENO de la funcion, que puede no ser quien aplica
+# hoy. Si a ese dueno le falta BYPASSRLS, todo parece bien y ninguna asignacion de rol funciona.
+revisar_duenos() { # mensaje
+  local ordenes
+  ordenes=$(psql -v ON_ERROR_STOP=1 -tAc "select distinct format('ALTER ROLE %I BYPASSRLS;', r.rolname) from pg_proc p join pg_roles r on r.oid = p.proowner
+    where p.prosecdef and p.proname like 'fn\_seg\_%\_sin\_conflicto' and not (r.rolsuper or r.rolbypassrls) order by 1") || return 1
+  [ -z "${ordenes}" ] && return 0
+  echo "esquema: $1. Quien administra PostgreSQL corre:"
+  echo "${ordenes}" | sed 's/^/esquema:   /'
+  return 1
+}
+revisar_duenos "FRENADO, no se cambio nada: el dueno de los controles de roles no tiene BYPASSRLS" || exit 6
+
 # EXPANDIR antes de aplicar (regla 97.3: expandir, migrar, contraer).
 #
 # Los CREATE TABLE son `IF NOT EXISTS`: sobre una base que ya tiene la tabla NO agregan las
@@ -137,4 +166,6 @@ fi
 tablas=$(psql -tAc "select count(*) from information_schema.tables where table_schema not in ('pg_catalog','information_schema')")
 echo "esquema: ${tablas} tablas en ${PGDATABASE}"
 [ "${tablas}" -ge 300 ] || { echo "esquema: se esperaban 300+ tablas, hay ${tablas}"; exit 1; }
+# Otra vez, porque aplicar pudo crear la funcion recien ahora.
+revisar_duenos "aplicado, pero NO SIRVE: ninguna asignacion de rol va a funcionar" || exit 6
 echo "esquema: listo"

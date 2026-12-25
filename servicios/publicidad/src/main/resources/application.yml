@@ -29,6 +29,8 @@ aportaya:
     persistida: true
   esquema: publicidad
   servicios:
+    # true = no arranca sin su cuenta de servicio completa. Asi se despliega; apagado solo en desarrollo.
+    credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
     # CORR-C H5: la compra a un aliado retiene y paga por el contrato de la billetera (regla 98.1.1).
     nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
     # Donde publicidad entra con su cuenta de servicio (ADR-024, unico emisor).
@@ -69,6 +71,7 @@ aportaya:
     # Sin valor por omision (regla 90.3.4), igual que identidad y kyc: el compose generado la carga siempre.
     clave: ${ARCHIVOS_CLAVE}
     bucket: ${ARCHIVOS_BUCKET:aportaya-archivos}
+    carpeta: socios    # lo unico que alcanza su cuenta del almacen (CuentaDelAlmacen)
   socios:
     kyb:
       # CU-143 (A2-1): documentos que el expediente exige para APROBAR. Lista a confirmar con legal; es configuracion,

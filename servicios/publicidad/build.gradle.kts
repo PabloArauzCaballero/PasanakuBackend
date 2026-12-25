@@ -24,6 +24,8 @@ dependencies {
     implementation(project(":plataforma:comun-datos"))
     implementation(project(":plataforma:comun-web"))
     implementation(project(":plataforma:comun-mensajeria"))
+    // Comprueba al arrancar que la cuenta del almacen solo alcance la carpeta de este servicio (condicion 117).
+    implementation(project(":plataforma:comun-archivos"))
 
     implementation(libs.spring.boot.web)
     implementation(libs.spring.boot.actuator)

@@ -50,6 +50,28 @@ if [ "${1:-}" = "--verificar-cors" ]; then
   exit 0
 fi
 
+# Sin su cuenta de servicio, un servicio no arranca (EXIGIR_CUENTA_DE_SERVICIO) y frena a los que lo esperan: se comprueba
+# ANTES de construir, de tocar la base y de bajar nada. La lista sale del compose del commit que se va a desplegar, para que
+# un servicio nuevo no se quede afuera. De Coolify salen NOMBRES de variables con valor, nunca un valor.
+leer_cuentas_de_coolify() {
+  docker exec coolify php artisan tinker --execute='foreach(\App\Models\Application::find(13)->environment_variables()->get() as $v){ $x=trim((string)$v->value); if($x!=="" && (str_contains($v->key,"_SERVICIO_") || str_contains($v->key,"_ARCHIVOS_"))) echo "CON_VALOR=".$v->key."\n"; if($v->key==="EXIGIR_CUENTA_DE_SERVICIO" && strtolower($x)==="false") echo "EXIGENCIA_APAGADA\n"; if($v->key==="PERFIL_SPRING" && in_array($x,["local","test"],true)) echo "PERFIL_DE_PRUEBA\n"; } echo "CUENTAS_LEIDAS\n";' 2>/dev/null
+}
+# Dice que falta y sale 1; callado y 0 si se puede desplegar. Si no se puede leer Coolify, no se despliega.
+revisar_cuentas() { # compose
+  local pedidas leidas faltan
+  grep -q 'EXIGIR_CUENTA_DE_SERVICIO' "$1" 2>/dev/null || return 0
+  pedidas=$(grep -oE '\$\{[A-Z_]+_(SERVICIO_(TELEFONO|CLAVE|TOTP_SEMILLA)|ARCHIVOS_(USUARIO|CLAVE))' "$1" | cut -c3- | sort -u)
+  leidas=$(leer_cuentas_de_coolify)
+  grep -qx 'CUENTAS_LEIDAS' <<< "$leidas" || { echo "no se pudieron leer de Coolify las cuentas de servicio"; return 1; }
+  # Con otro perfil los servicios ignoran esa variable (CuentaDeServicioObligatoriaEnProduccion): saltear el control seria caer.
+  if grep -qx 'EXIGENCIA_APAGADA' <<< "$leidas" && grep -qx 'PERFIL_DE_PRUEBA' <<< "$leidas"; then
+    marca "AVISO: EXIGIR_CUENTA_DE_SERVICIO=false; se despliega sin comprobar las cuentas de servicio"
+    pedidas=$(grep '_ARCHIVOS_' <<< "$pedidas" || true)
+  fi
+  faltan=$(comm -23 <(echo "$pedidas") <(sed -n 's/^CON_VALOR=//p' <<< "$leidas" | sort -u) | paste -sd' ')
+  [ -z "$faltan" ] || { echo "faltan en Coolify variables de cuentas de servicio: $faltan"; return 1; }
+}
+
 # Una construccion a la vez. Hoy lo garantiza systemd —no arranca una segunda instancia
 # del servicio mientras la primera corre—, pero este script tambien se corre a mano para
 # forzar un despliegue, y dos construcciones simultaneas sobre el mismo arbol de trabajo
@@ -155,6 +177,11 @@ CAMBIOS=$(git diff --name-only "${ANTERIOR:-HEAD}" "$REMOTO" 2>/dev/null || echo
 # Este clon no es lugar de trabajo; lo que pisa `-f` se regenera en esta misma corrida.
 if ! git checkout -q -f "$REMOTO" || [ "$(git rev-parse HEAD)" != "$REMOTO" ]; then
   marca "FALLA el checkout de ${REMOTO:0:7}; el arbol sigue en $(git rev-parse --short HEAD)"
+  exit 1
+fi
+# Como CORS: falta una variable, no un commit. No se marca fallido y la corrida siguiente despliega sola al cargarla.
+if ! CUENTAS_ERROR=$(revisar_cuentas docker-compose.coolify.yml); then
+  marca "SIN DESPLEGAR ${REMOTO:0:7} — $CUENTAS_ERROR; no se toco nada de lo que corre (despliegue/TEST.md)"
   exit 1
 fi
 # L6 (2026-12-12): registro del despliegue y del respaldo en auditoria (/plataforma). Registrar es evidencia, no un
