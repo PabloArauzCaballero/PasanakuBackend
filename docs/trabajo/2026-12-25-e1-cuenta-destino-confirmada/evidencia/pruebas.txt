@@ -1,0 +1,31 @@
+# Regresión: ./gradlew :servicios:{entregas,identidad,auditoria}:{check,webTest,integrationTest,contractTest,sagaTest}
+# La primera corrida falló en testBarrido de entregas: una prueba web llegaba a 372 líneas (límite 300). Se partió en dos y se repitieron check y webTest.
+BUILD SUCCESSFUL in 36s
+entregas/build/test-results/test -> 92 pruebas, 0 fallas, 0 omitidas
+entregas/build/test-results/testBarrido -> 2 pruebas, 0 fallas, 0 omitidas
+entregas/build/test-results/integrationTest -> 272 pruebas, 0 fallas, 0 omitidas
+entregas/build/test-results/webTest -> 121 pruebas, 0 fallas, 0 omitidas
+entregas/build/test-results/contractTest -> 6 pruebas, 0 fallas, 0 omitidas
+identidad/build/test-results/test -> 262 pruebas, 0 fallas, 0 omitidas
+identidad/build/test-results/testBarrido -> 3 pruebas, 0 fallas, 0 omitidas
+identidad/build/test-results/integrationTest -> 475 pruebas, 0 fallas, 0 omitidas
+identidad/build/test-results/webTest -> 227 pruebas, 0 fallas, 0 omitidas
+identidad/build/test-results/contractTest -> 22 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/test -> 92 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/testBarrido -> 2 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/integrationTest -> 120 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/webTest -> 101 pruebas, 0 fallas, 0 omitidas
+
+# Dirigidas
+  CU18CuentaConfirmadaTest: 7 pruebas, 0 fallas
+entregas/build/test-results/integrationTest -> 272 pruebas, 0 fallas, 0 omitidas
+  CuentaPorConfirmarWebTest: 4 pruebas, 0 fallas
+entregas/build/test-results/webTest -> 121 pruebas, 0 fallas, 0 omitidas
+  LigaduraDeCuentaTest: 2 pruebas, 0 fallas
+  GuardiaDeConfirmacionDeCuentaTest: 5 pruebas, 0 fallas
+entregas/build/test-results/test -> 92 pruebas, 0 fallas, 0 omitidas
+  CU04StepUpPorPropositoTest: 11 pruebas, 0 fallas
+identidad/build/test-results/integrationTest -> 475 pruebas, 0 fallas, 0 omitidas
+
+# Esquema: aplicado dos veces sobre una base con el esquema anterior -> rc=0 y rc=0; el CHECK de desafio_step_up admite CUENTA_DESTINO
+# Verificadores del repositorio: todos rc=0 · clientes Dart y simulado sin desfase

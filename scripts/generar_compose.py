@@ -195,6 +195,7 @@ DE_DESARROLLO = {
     "TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR": "true",
     "COMPRA_EXIGIR_SEGUNDO_FACTOR": "true",
     "CUOTA_EXIGIR_SEGUNDO_FACTOR": "true",
+    "CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR": "true",
     # Hasta que grupos despliegue consultarTitularParaCobro: encendido antes, ofrece un pago automatico que no cobra.
     "PAGO_AUTOMATICO_HABILITADO": "false",
     "QR_COMISION_EN_EL_LOCAL": "CERO",
@@ -545,6 +546,8 @@ DE_ENTORNO = {
     "TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR": "${TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR:-false}",
     "COMPRA_EXIGIR_SEGUNDO_FACTOR": "${COMPRA_EXIGIR_SEGUNDO_FACTOR:-false}",
     "CUOTA_EXIGIR_SEGUNDO_FACTOR": "${CUOTA_EXIGIR_SEGUNDO_FACTOR:-false}",
+    # entregas 6.0.0 · sin valor en Coolify, EXIGE el codigo. Solo TEST puede ponerlo en false mientras la app (E2) no lo mande.
+    "CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR": "${CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR:-true}",
     "PAGO_AUTOMATICO_HABILITADO": "${PAGO_AUTOMATICO_HABILITADO:-false}",
     # El pago con QR en el local no le cobra comision al negocio (decision del usuario, 2026-12-25). TARIFARIO la tomaria de tarifas.
     "QR_COMISION_EN_EL_LOCAL": "${QR_COMISION_EN_EL_LOCAL:-CERO}",

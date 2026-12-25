@@ -11,10 +11,16 @@
 openapi: 3.1.0
 info:
   title: identidad
-  version: 2.8.0   # 2.8.0 = PAGO_CUOTA, PAGO_AUTOMATICO y COMPRA_EN_MERCADO (ver abajo). 2.7.0 = PAGO_QR, TRANSFERENCIA y COMPRA (ver abajo). 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
+  version: 2.9.0   # 2.9.0 = CUENTA_DESTINO (ver abajo). 2.8.0 = PAGO_CUOTA, PAGO_AUTOMATICO y COMPRA_EN_MERCADO (ver abajo). 2.7.0 = PAGO_QR, TRANSFERENCIA y COMPRA (ver abajo). 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
   description: >-
     Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    2.9.0 (2026-12-25) · ADITIVO: `abrirDesafioDeStepUp` admite `CUENTA_DESTINO` (registrar la cuenta donde se cobra, o elegir la
+    principal). Lleva `ligadura` OBLIGATORIA: los cinco campos los entrega entregas 6.0.0 (`prepararCuentaDestino`,
+    `prepararCuentaPrincipal`) y se copian sin tocarlos; la evidencia va dirigida a `aportaya-entregas`. Se despliega ANTES que
+    entregas 6.0.0.
 
 
     2.8.0 (2026-12-25) · ADITIVO: `abrirDesafioDeStepUp` admite `PAGO_CUOTA` (la cuota pagada con saldo; `instrumentoDestinoId` =
@@ -2556,7 +2562,7 @@ components:
       example:
         proposito: RETIRO
       properties:
-        proposito: { type: string, enum: [RETIRO, PAGO_QR, TRANSFERENCIA, COMPRA, PAGO_CUOTA, PAGO_AUTOMATICO, COMPRA_EN_MERCADO, CAMBIO_CUENTA, ADMIN] }
+        proposito: { type: string, enum: [RETIRO, PAGO_QR, TRANSFERENCIA, COMPRA, PAGO_CUOTA, PAGO_AUTOMATICO, COMPRA_EN_MERCADO, CUENTA_DESTINO, CAMBIO_CUENTA, ADMIN] }
         audiencia:
           type: string
           enum: [aportaya-entregas, aportaya-nucleo-financiero, aportaya-identidad]
@@ -2619,7 +2625,7 @@ components:
       description: >-
         F1.L4.M17 (desde 2.1.0, aditivo): con `proposito: RETIRO` y, desde 2.7.0, con PAGO_QR, TRANSFERENCIA y COMPRA (ahi
         es obligatoria e `instrumentoDestinoId` es el `destinoDeConfirmacion` de nucleo-financiero), PAGO_CUOTA (la obligacion), PAGO_AUTOMATICO (el participante) y
-        COMPRA_EN_MERCADO (la oferta). Liga la evidencia a UN retiro: la cuenta de la
+        COMPRA_EN_MERCADO (la oferta); con CUENTA_DESTINO (2.9.0), los cinco los entrega entregas. Liga la evidencia a UN retiro: la cuenta de la
         billetera, el instrumento de destino, el monto exacto con su moneda y la clave de idempotencia con que se va a
         enviar. Identidad firma la huella SHA-256 de esos cinco valores en el claim `ligadura` y `nucleo-financiero` la
         recalcula con el retiro que ejecuta (contratos/pactos/nucleo-financiero-identidad-step-up-ligado-al-retiro.json): la evidencia obtenida para un

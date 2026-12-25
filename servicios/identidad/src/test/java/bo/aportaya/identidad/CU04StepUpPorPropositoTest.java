@@ -74,7 +74,8 @@ class CU04StepUpPorPropositoTest extends BaseDeReplicasDeIdentidad {
                 "COMPRA",
                 "PAGO_CUOTA",
                 "PAGO_AUTOMATICO",
-                "COMPRA_EN_MERCADO"
+                "COMPRA_EN_MERCADO",
+                "CUENTA_DESTINO"
             })
     @DisplayName(
             "rls · con svc_identidad la evidencia sale con su proposito y con la huella del pacto, y sirve una vez")
@@ -98,12 +99,9 @@ class CU04StepUpPorPropositoTest extends BaseDeReplicasDeIdentidad {
         assertThat(claims.getStringClaim("proposito")).isEqualTo(proposito);
         assertThat(claims.getStringClaim("ligadura")).isEqualTo(ligadura.huella());
         assertThat(claims.getSubject()).isEqualTo(usuario.toString());
-        // La cuota la verifica aportes; una evidencia suya no entra en nucleo-financiero, ni al reves.
+        // Cada servicio verifica lo suyo: una evidencia para uno no entra en otro.
         assertThat(claims.getAudience())
-                .containsExactly(
-                        proposito.matches("PAGO_CUOTA|PAGO_AUTOMATICO")
-                                ? "aportaya-aportes"
-                                : "aportaya-nucleo-financiero");
+                .containsExactly(vector.path("audiencia").asText("aportaya-nucleo-financiero"));
         assertThatThrownBy(() -> comoServicio(() -> identidad.stepUp().verificar(desafio.id(), codigo, como(usuario))))
                 .isInstanceOf(ErrorDeNegocio.class);
     }
@@ -114,9 +112,9 @@ class CU04StepUpPorPropositoTest extends BaseDeReplicasDeIdentidad {
         UUID usuario = persona();
         var stepUp = replica(Reloj.delSistema()).stepUp();
         var deUnRetiro = delVector("RETIRO", pacto().path("vector"));
-        for (String proposito :
-                new String[] {"PAGO_QR", "TRANSFERENCIA", "COMPRA", "PAGO_CUOTA", "PAGO_AUTOMATICO", "COMPRA_EN_MERCADO"
-                }) {
+        for (String proposito : new String[] {
+            "PAGO_QR", "TRANSFERENCIA", "COMPRA", "PAGO_CUOTA", "PAGO_AUTOMATICO", "COMPRA_EN_MERCADO", "CUENTA_DESTINO"
+        }) {
             assertThatThrownBy(() -> comoServicio(() -> stepUp.abrir(proposito, como(usuario))))
                     .isInstanceOfSatisfying(
                             ErrorDeNegocio.class,
@@ -180,6 +178,6 @@ class CU04StepUpPorPropositoTest extends BaseDeReplicasDeIdentidad {
         for (String p : LigaduraDeRetiro.PROPOSITOS) {
             huellas.add(delVector(p, pacto().path("vector")).huella());
         }
-        assertThat(huellas).hasSize(7);
+        assertThat(huellas).hasSize(8);
     }
 }
