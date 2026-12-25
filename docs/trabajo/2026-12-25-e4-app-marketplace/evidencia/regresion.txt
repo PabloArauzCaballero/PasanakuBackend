@@ -22,3 +22,9 @@ TODO OK
 == movil typecheck
 No issues found!
 == diseno lint / typecheck: exit 0 / exit 0
+
+Después de esa corrida cambió solo el filtro de ubicación (detecta un servidor que lo ignora) y se fusionó origin/dev
+(backoffice y docs). Se repitió lo dirigido, no la suite completa:
+== flutter test test/alianzas test/conversaciones test/widget/tienda_en_la_barra_test.dart test/unidad/textos_en_espanol_test.dart
+00:49 +421: All tests passed!
+== verificar_frontend.py movil: TODO OK · dart analyze lib test: No issues found!
