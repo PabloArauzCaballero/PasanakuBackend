@@ -124,6 +124,15 @@ abstract final class TextosDeTickets {
     ),
   };
 
+  static const encuesta = '¿Cómo te atendimos?';
+  static const encuestaFalta = 'Elegí de una a cinco estrellas.';
+  static const encuestaComentario = 'Contanos más (opcional)';
+  static const encuestaAyuda = 'Lo lee el equipo de soporte.';
+  static const encuestaEnviar = 'Enviar calificación';
+  static const encuestaGracias = 'Gracias por contarnos';
+  static String encuestaDiste(int n) =>
+      'Calificaste la atención con $n de 5 ${n == 1 ? 'estrella' : 'estrellas'}.';
+
   static const _dias = {
     'LUNES': 'lunes',
     'MARTES': 'martes',

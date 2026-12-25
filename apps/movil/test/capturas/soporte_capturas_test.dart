@@ -145,6 +145,24 @@ void main() {
           _api,
           (t) => t.tap(find.text(TextosDeTickets.cerrar)),
         ),
+        '20-encuesta': (
+          '/soporte/tickets/$idTicket',
+          () => _api()
+            ..ticket = ticketDePrueba(
+              estado: EstadoDeTicket.cerrado,
+              sePuedeCalificar: true,
+            ),
+          (t) => t.tap(find.text(TextosDeTickets.encuestaEnviar)),
+        ),
+        '21-encuesta-hecha': (
+          '/soporte/tickets/$idTicket',
+          () => _api()
+            ..ticket = ticketDePrueba(
+              estado: EstadoDeTicket.cerrado,
+              puntaje: 4,
+            ),
+          null,
+        ),
         '18-entrega-contestar': (
           '/soporte/tickets/$idTicket',
           () => ApiFalsa()
