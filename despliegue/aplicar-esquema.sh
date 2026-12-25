@@ -35,6 +35,19 @@ if [ "${permiso}" != "t" ]; then
   exit 4
 fi
 
+# Los controles de roles incompatibles corren con los permisos del DUENO de la funcion, que puede no ser quien aplica
+# hoy. Si a ese dueno le falta BYPASSRLS, todo parece bien y ninguna asignacion de rol funciona.
+revisar_duenos() { # mensaje
+  local ordenes
+  ordenes=$(psql -v ON_ERROR_STOP=1 -tAc "select distinct format('ALTER ROLE %I BYPASSRLS;', r.rolname) from pg_proc p join pg_roles r on r.oid = p.proowner
+    where p.prosecdef and p.proname like 'fn\_seg\_%\_sin\_conflicto' and not (r.rolsuper or r.rolbypassrls) order by 1") || return 1
+  [ -z "${ordenes}" ] && return 0
+  echo "esquema: $1. Quien administra PostgreSQL corre:"
+  echo "${ordenes}" | sed 's/^/esquema:   /'
+  return 1
+}
+revisar_duenos "FRENADO, no se cambio nada: el dueno de los controles de roles no tiene BYPASSRLS" || exit 6
+
 # EXPANDIR antes de aplicar (regla 97.3: expandir, migrar, contraer).
 #
 # Los CREATE TABLE son `IF NOT EXISTS`: sobre una base que ya tiene la tabla NO agregan las
@@ -153,12 +166,6 @@ fi
 tablas=$(psql -tAc "select count(*) from information_schema.tables where table_schema not in ('pg_catalog','information_schema')")
 echo "esquema: ${tablas} tablas en ${PGDATABASE}"
 [ "${tablas}" -ge 300 ] || { echo "esquema: se esperaban 300+ tablas, hay ${tablas}"; exit 1; }
-# Los controles de roles incompatibles corren con los permisos del DUENO de la funcion, que puede no ser quien aplica
-# hoy. Si a ese dueno le falta BYPASSRLS, todo parece bien y ninguna asignacion de rol funciona.
-ciegos=$(psql -v ON_ERROR_STOP=1 -tAc "select string_agg(distinct r.rolname, ', ') from pg_proc p join pg_roles r on r.oid = p.proowner
-  where p.prosecdef and p.proname like 'fn\_seg\_%\_sin\_conflicto' and not (r.rolsuper or r.rolbypassrls)")
-if [ -n "${ciegos}" ]; then
-  echo "esquema: aplicado, pero NO SIRVE: ninguna asignacion de rol va a funcionar. Falta: ALTER ROLE ${ciegos} BYPASSRLS"
-  exit 6
-fi
+# Otra vez, porque aplicar pudo crear la funcion recien ahora.
+revisar_duenos "aplicado, pero NO SIRVE: ninguna asignacion de rol va a funcionar" || exit 6
 echo "esquema: listo"
