@@ -36,9 +36,9 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 25 | Separación de funciones sostenida por la base (parte A de E13) | Abierta | Ramas E13, sin fusionar. Antes de activarla: consulta de personas con permisos incompatibles, y al menos un administrador con acceso | E13, operador | Producción; la consulta, TEST |
 | 26 | Los tres primeros puntos de E16 sobre indicadores | Abierta | No encontré la rama publicada | E16 | Producción |
 | 27 | Representantes de negocio activos sin rol | Abierta | Consulta en la descripción de #977 y en la guía, paso 3 | Operador, E3 | TEST |
-| 28 | La comisión devengada entra al mayor | Abierta | En `dev` la comisión usa la cuenta `4.1`, que es un título, y la base la rechaza (leído). E15 `-h18` (75067d36a) trae la 28 y la 30, unida a `dev`; faltan sus pruebas y la revisión. La guía para si falta | E15 | TEST |
+| 28 | La comisión devengada entra al mayor | Abierta | En `dev` la comisión usa la cuenta `4.1`, que es un título, y la base la rechaza (leído). E15 `-h18` trae la 28 y la 30: #1156 (91049fa2), sin aprobar. La guía para si falta | E15 | TEST |
 | 29 | Un mes cerrado no acepta asientos | Abierta | Según la matriz de E15; no lo reproduje | E15 | TEST |
-| 30 | `CONSUMO_DE_SOCIOS_HABILITADO` encendido | Abierta | E15 pasa la omisión a `true` y agrega la guardia (`-h18`, `75067d36a`, sin revisar). Si en Coolify hay un `false` cargado, hay que quitarlo antes | E15, operador | TEST |
+| 30 | `CONSUMO_DE_SOCIOS_HABILITADO` encendido | Abierta | E15 pasa la omisión a `true` y agrega la guardia (#1156, `91049fa2`, sin aprobar). Si en Coolify hay un `false` cargado, hay que quitarlo antes | E15, operador | TEST |
 | 31 | Tras una entrega, la billetera del grupo coincide con el mayor | Preparada | #1043 está en `dev`. Con movimientos repetidos el esquema falla, y la consulta de la guía los detecta antes. Falta correrla en el servidor | E15, operador | TEST |
 | 32 | A `test` no llega #989 sin el PR chico de E14 (#1013) | Abierta | #989 ya está en `dev` (`19f4dba49`). #1013 todavía no: mientras tanto, este `dev` no puede ir a `test` | E14, D1 | TEST |
 | 33 | Recuperar la clave sin haber ingresado | Abierta | **Código en `dev` con #1080** (25/12, 17:28 UTC); falta verlo en TEST. E17 no publicó rama todavía | E17 | TEST |
@@ -203,7 +203,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 180 | Lista de reembolsos y reversos en el backoffice, con estado, motivo y dos personas (junto con la 160) | Abierta | No lo reproduje | E11 | Producción |
 | 188 | Quien integra o integró un negocio en los últimos 12 meses no firma la liberación de sus retiros | Abierta | No lo reproduje | E1 | Producción |
 | 190 | El conflicto de interés con un negocio incluye a beneficiarios finales y representantes reemplazados; requisito para encender sus retiros | Abierta | No lo reproduje | E7, E3 | Producción |
-| 191 | Las búsquedas de personas y la ubicación en el catálogo viajan en el cuerpo, nunca en la dirección ni en los registros de acceso | Abierta | Los registros de los tres sitios: `claude/d1-pases-20261225-h25` (046165af9), probado, falta R4; entra en TEST. El resto, E17, E13, E3 y E4 | E17, E13, E3, E4, D1 | Producción |
+| 191 | Las búsquedas de personas y la ubicación en el catálogo viajan en el cuerpo, nunca en la dirección ni en los registros de acceso | Abierta | Los registros de los tres sitios y de Kong: `claude/d1-pases-20261225-h25` (fcdcf09bd), probado; R4 aprobó 046165af9 y falta que confirme lo agregado; entra en TEST. La ubicación queda cubierta con esto: la app ya la redondea a cerca de 1 km (E4, por mensaje). Las búsquedas de personas, E17 y E13 | E17, E13, D1 | Producción |
 | 192 | La app dice «Tu turno está en proceso» cuando el cobro se atrasa, exista o no la entrega, sin motivo interno | Abierta | No lo reproduje | E4 | Producción |
 | 193 | Un pago a proveedor cargado con un dato equivocado se corrige entre dos personas, sin perder rastro ni duplicar el comprobante; requisito para encender esos pagos | Abierta | No lo reproduje | E14 | Producción |
 

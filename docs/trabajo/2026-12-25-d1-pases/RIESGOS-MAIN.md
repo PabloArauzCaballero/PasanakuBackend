@@ -59,7 +59,7 @@ Son 20 cambios de dependabot y sus 20 fusiones. No hay código de producto. Al u
 
 **En curso**, en la rama `claude/d1-pases-20261225-h4`: el gateway de producción responde 404 a pagar una factura de proveedor y a
 registrar un cobro. En TEST siguen andando y el resto del ERP no cambia. Para habilitarlas se quitan de
-`despliegue/kong/rutas-solo-test.yml`, con decisión registrada. Corta lo que entra por el gateway, que es la única entrada pública.
+`despliegue/kong/rutas-solo-test.yml`, con decisión registrada. La lectura de pagos del ERP también queda cerrada en el gateway mientras el ERP esté apagado (acordado con la orquestadora). Corta lo que entra por el gateway, que es la única entrada pública.
 
 ## 5. Avisos de seguridad abiertos
 
@@ -163,8 +163,8 @@ Sin estos puntos no se abre producción.
 
 ## 11-B. Registros con datos de la dirección (condición 191)
 
-- [ ] Los tres sitios traen el registro sin la consulta, y el proxy de Coolify no la escribe. Las comprobaciones son las del paso 7 de la guía de TEST.
-- [ ] Las búsquedas de personas y la ubicación del catálogo ya no viajan en la dirección (E17, E13, E3 y E4).
+- [ ] Los tres sitios y Kong traen el registro sin la consulta, y el proxy de Coolify no la escribe. Las comprobaciones son las del paso 7 de la guía de TEST.
+- [ ] Las búsquedas de personas ya no viajan en la dirección (E17 y E13). La ubicación del catálogo viaja redondeada a cerca de 1 km y no queda en los registros.
 - [ ] Toda base restaurada o copiada recibe otra vez el esquema antes de usarse, y `consultas/permisos-de-la-base.sql` dice `SEGUIR`.
 
 ## 12. Reversos deshechos

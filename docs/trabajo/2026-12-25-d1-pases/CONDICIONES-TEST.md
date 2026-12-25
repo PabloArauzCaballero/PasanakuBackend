@@ -1,6 +1,6 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 18:34 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 18:42 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
@@ -91,8 +91,8 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **7** · #977 con sucursal validada y alta de proveedor completa (#977 ya en `dev`; falta confirmar el alta de proveedor completa)
 - **8** · #976 y el libro de asientos de E11 juntos (#1076; choca con `dev`)
 - **16** · Convivencia de #977 apagada (#977 ya en `dev`; la omisión pasa a `true` con #1033)
-- **28** · La comisión devengada entra al mayor (E15 `-h18`, sin PR)
-- **30** · `CONSUMO_DE_SOCIOS_HABILITADO` encendido (E15 `-h18`, sin PR)
+- **28** · La comisión devengada entra al mayor (#1156)
+- **30** · `CONSUMO_DE_SOCIOS_HABILITADO` encendido (#1156)
 - **35** · El bloqueo por claves malas no deja afuera a la dueña (E17 `-h8`, sin PR)
 - **42** · La devolución a quien deja un grupo se paga de verdad (E11 `-h15`, sin PR)
 - **48** · Dar de alta a personal con permisos críticos pide una segunda persona (#1068, y E13 `-h32`)

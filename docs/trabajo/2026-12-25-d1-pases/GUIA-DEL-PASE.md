@@ -1197,10 +1197,12 @@ docker ps -a --format '{{.Names}} {{.Image}} {{.CreatedAt}}' | grep -E 'aportaya
 docker ps -a --format '{{.Names}} {{.Image}}' | grep -iE 'loki|promtail|alloy|vector|fluent' || echo "sin copiador de registros"
 docker ps -q | xargs docker inspect --format '{{.HostConfig.LogConfig.Type}}' | sort | uniq -c
 docker inspect coolify-proxy --format '{{json .Config.Cmd}}' | grep -oiE 'accesslog[^", ]*' || echo "proxy sin registro de accesos en su arranque"
+docker ps -q --filter ancestor=aportaya/kong:test | head -1 | xargs -r docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' | grep '^KONG_LOG_LEVEL=' || echo "gateway sin nivel de registro"
 ```
 
 - Un contenedor de los sitios creado antes del pase guarda registros viejos, aunque esté detenido: avisar, con su nombre.
 - Tiene que decir `sin copiador de registros` y todo en `json-file` o `local`. Con `journald`, `syslog` u otro, los registros también quedan fuera del contenedor: avisar.
+- El gateway tiene que decir `KONG_LOG_LEVEL=crit`. Con ese nivel, un servicio caído se busca en su registro de accesos: `502` o `503`, con la dirección a la que llamó y el rid. La ruta no aparece en esas líneas: se encuentra con el rid en el registro del servicio, si llegó.
 - Si el proxy muestra `accesslog`, avisar: por omisión escribe la dirección entera. Mirar también en Coolify, Servers > Proxy > Configuration, por si está en un archivo aparte.
 
 **Devoluciones, una sola vez y cuadradas.** Con la función del paso 3:
