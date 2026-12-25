@@ -23,13 +23,13 @@ const campana = (n: number, nombre: string, estado: string) => ({
 })
 const PAGINA = { items: [campana(1, 'Útiles escolares sintéticos', 'EN_REVISION'), campana(2, 'Ferretería sintética de fin de año', 'EN_REVISION')], proximoFecha: null, proximoId: null }
 
-async function abrir(page: Page, permiso: string): Promise<string[]> {
+async function abrir(page: Page, permiso: string, llega = true): Promise<string[]> {
   const errores: string[] = []
   page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()) })
   page.on('pageerror', (e) => errores.push(e.message))
   await page.route((u) => u.pathname.endsWith('/api/v1/publicidad/campanas'), (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(PAGINA) }))
   await abrirSesionDePruebaYNavegar(page, ['ver:publicidad', permiso], 'oficial', '/publicidad/campanas')
-  await expect(page.getByText('Útiles escolares sintéticos')).toBeVisible()
+  if (llega) await expect(page.getByText('Útiles escolares sintéticos')).toBeVisible()
   return errores
 }
 
@@ -41,6 +41,9 @@ test('quien administra publicidad crea y sigue campañas, y no las revisa', asyn
   const errores = await abrir(page, 'PUBLICIDAD_ADMINISTRAR')
   await expect(page.getByRole('button', { name: 'Crear campaña' })).toBeVisible()
   await expect(page.getByRole('button', { name: /Revisar/ })).toHaveCount(0)
+  const menu = page.getByRole('navigation')
+  await expect(menu.getByRole('link', { name: 'Publicidad' }).first()).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Socios' })).toHaveCount(0)
   await recorrer(page, 'administrar')
   expect(errores, 'consola sin errores').toEqual([])
 })
@@ -51,4 +54,11 @@ test('quien aprueba revisa campañas, y no las crea', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Crear campaña' })).toHaveCount(0)
   await recorrer(page, 'aprobar')
   expect(errores, 'consola sin errores').toEqual([])
+})
+
+test('quien solo modera no llega a campañas: vuelve al tablero y el menú no se las ofrece', async ({ page }) => {
+  await abrir(page, 'PUBLICIDAD_MODERAR', false)
+  await page.waitForURL(/\/tablero/)
+  await expect(page.getByRole('link', { name: 'Campañas', exact: true })).toHaveCount(0)
+  await recorrer(page, 'sin-permiso')
 })

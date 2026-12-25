@@ -1,9 +1,9 @@
-> **AVANCE: 8 / 29 — 27,6 %.**
+> **AVANCE: 11 / 34 — 32,4 %.**
 
 # Reporte — E8: push que dice lo que pasó, campañas con medición y anuncios
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e8-push-anuncios-20261225`
-- Peldaño alcanzado: H1 en `TESTED` contra un proveedor de push doble. Nada llegó a un teléfono. H2 a H4, sin empezar.
+- Peldaño alcanzado: H1 en `TESTED`, con capturas miradas, contra un proveedor de push doble. Nada llegó a un teléfono. De H3 hay un arreglo local; el resto de H2 a H4 está sin empezar.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -14,27 +14,32 @@
 | H1.S1.M4 | La franja de envío rige en hora de La Paz | `VentanaDeEnvioTest` | PASS |
 | H1.S1.M5 | Lo mismo con el rol `svc_notificaciones` | `PushPorHechoRolRealResilienciaTest` | PASS |
 | H1.S2.M1 | Crear y listar campañas aceptan el permiso de quien gestiona | `:servicios:publicidad:webTest` | PASS |
+| H1.S1.M6 | La app abre los diez destinos que manda el servidor y rechaza desconocidos o manipulados | `flutter test test/unidad/ruta_del_aviso_test.dart` | PASS |
+| H1.S2.M4 | El permiso del administrador no abre altas, expedientes, usuarios ni cuentas de socios | `webTest --tests '*AdministrarPublicidad*'` | PASS, 26 rutas en 403 |
+| H1.S2.M5 | Capturas por permiso, en tres anchos y dos temas | `visual-campanas-por-permiso.e2e.ts` | PASS, miradas |
 | H1.S2.M2 | El administrador ve Publicidad; no aprueba ni modera | `matriz-de-roles.spec` + siembra dos veces | PASS |
 | H1.S2.M3 | Quien crea ve sus campañas, sin «Revisar» | `pantalla-de-campanas.spec` | PASS |
 
 ## A medias
-### H1.S1.M6 — La app abre los destinos de los avisos
-- Qué anda: el servidor manda la ruta y una prueba cierra la lista de destinos posibles.
-- Qué no anda: `rutaDelAviso` solo acepta cuatro destinos; los demás, incluido el chat, se descartan y el toque solo abre la app.
-- Qué falta exactamente: sumar los destinos en `apps/movil/lib/navegacion/ruta_del_aviso.dart` y su prueba.
-- Dónde quedó: pedido a E2, dueña del archivo. Sin cambios en la app.
+### H3.S1.M5 — P0: la entrega y la liquidación de anuncios fallan con el rol real de la base
+- Qué anda: con `svc_publicidad`, impresión, clic, conversión, tope diario y consumo dan lo correcto. Las 4 pruebas fallan sin el arreglo y la suite de `publicidad` pasa (537).
+- Qué no anda: en `dev` sigue roto. La base rechaza la impresión y el consumo del mes se lee en 0,00, así que la liquidación facturaría de menos.
+- Qué falta exactamente: subir el arreglo en el PR de anuncios.
+- Dónde quedó: commit local, compila. No está en este PR.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H2, H3, H4 (20 microtareas) | TODO | nada externo; siguen en esta rama y en PR separados |
+| H2, H3, H4 (22 microtareas sin empezar) | TODO | nada externo; siguen en esta rama y en PR separados |
 
 ## Evidencia
-- `evidencia/h1.txt`. Artifact de capturas: ninguno; el cambio visual es una lista que ahora ve un rol más y un botón que se oculta.
+- `evidencia/h1.txt`. Artifact de capturas: `backoffice-capturas-<sha>` del CI de #978.
+- Fuentes para H2 y H3: [entrega en FCM](https://firebase.google.com/docs/cloud-messaging/understand-delivery) («recibido» solo en Android), [App Review 4.5.4](https://developer.apple.com/app-store/review/guidelines/) (consentimiento y baja dentro de la app) y [norma MRC móvil](https://mediaratingcouncil.org/sites/default/files/Standards/062816%20Mobile%20Viewable%20Guidelines%20Final.pdf) (50 % visible durante 1 s).
 
 ## No cubierto
 - FCM y APNs reales y un teléfono: no hay credenciales.
-- La lista de campañas con el permiso nuevo no se miró en capturas.
+- Las capturas usan un doble de `publicidad`; el permiso real lo prueban las pruebas web.
+- Tocar un aviso real en la app: se probó la validación de la ruta, no el toque.
 - El orden entre el push y la bandeja en la app: la app todavía no lee la bandeja del servidor (H4.S1.M4).
 
 ## Desvíos del plan
@@ -45,5 +50,6 @@
 - Con el horario corregido, los avisos no obligatorios entre las 17:00 y las 21:00 salen en el día y los de 4:00 a 8:00 esperan. Es lo que la configuración ya decía.
 
 ## Decisiones y ambigüedades
-- `ADMIN_PLATAFORMA` y `SUPER_ADMIN` reciben `PUBLICIDAD_ANUNCIANTES`, que también habilita el alta de socios comerciales. Confirmar con el usuario.
-- Los avisos de deuda, sanción o restricción no lo dicen en la pantalla bloqueada. Confirmar con el usuario.
+- `ADMIN_PLATAFORMA` y `SUPER_ADMIN` reciben `PUBLICIDAD_ADMINISTRAR`, que no abre nada de socios.
+- Deuda, sanción, restricción, entrega de la bolsa y transferencia recibida van en neutro en la pantalla bloqueada (acordado con la orquestadora y R3).
+- `menu.ts` es de E5: la orquestadora autorizó cambiar tres `requiere`.

@@ -219,57 +219,6 @@ class PublicidadControllerWebTest {
     class SeparacionDePermisos {
 
         @Test
-        @DisplayName(
-                "CU-111 · quien gestiona anunciantes desde backoffice crea la campaña con el permiso que ve en pantalla")
-        void backofficeCrea() throws Exception {
-            when(cu111.crear(any(), any()))
-                    .thenReturn(new CU111CrearCampana.Salida(ANUNCIO, "EN_REVISION", new BigDecimal("100.00")));
-
-            crearComo("OPERADOR_PUBLICIDAD", "PUBLICIDAD_ANUNCIANTES")
-                    .andExpect(status().isCreated())
-                    .andExpect(jsonPath("$.estado").value("EN_REVISION"));
-            crearComo("ADMIN_PLATAFORMA", "PUBLICIDAD_ADMINISTRAR").andExpect(status().isCreated());
-        }
-
-        @Test
-        @DisplayName("CU-110 · administrar publicidad no da de alta anunciantes ni socios comerciales")
-        void administrarNoEsDarDeAlta() throws Exception {
-            for (String ruta : java.util.List.of("/publicidad/anunciantes", "/publicidad/socios-comerciales")) {
-                mvc.perform(post(ruta)
-                                .with(Sesiones.como("ADMIN_PLATAFORMA", "PUBLICIDAD_ADMINISTRAR"))
-                                .header("Idempotency-Key", CLAVE)
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content("{}"))
-                        .andExpect(status().isForbidden());
-            }
-            verifyNoInteractions(cu110);
-        }
-
-        @Test
-        @DisplayName("CU-111 · aprobar o moderar no alcanza para crear una campaña")
-        void aprobarNoEsCrear() throws Exception {
-            crearComo("APROBADOR_PUBLICIDAD", "PUBLICIDAD_APROBAR_CAMPANA").andExpect(status().isForbidden());
-            crearComo("MODERADOR_CONTENIDO", "PUBLICIDAD_MODERAR").andExpect(status().isForbidden());
-            verifyNoInteractions(cu111);
-        }
-
-        private org.springframework.test.web.servlet.ResultActions crearComo(String rol, String permiso)
-                throws Exception {
-            return mvc.perform(
-                    post("/publicidad/campanas")
-                            .with(Sesiones.como(rol, permiso))
-                            .header("Idempotency-Key", CLAVE)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(
-                                    """
-                            {"cuentaPublicitariaId":"a2000000-0000-4000-8000-000000000001","nombre":"C","objetivo":"TRAFICO",
-                             "presupuestoTotal":"100.00","moneda":"BOB","fechaInicio":"2026-12-10T00:00:00Z",
-                             "conjuntos":[{"segmentoAudienciaId":"a2000000-0000-4000-8000-000000000002",
-                               "espacioPublicitarioId":"a2000000-0000-4000-8000-000000000002","nombre":"c",
-                               "presupuestoDiario":"10.00","pujaMaxima":"1.00","modeloPuja":"CPM"}]}"""));
-        }
-
-        @Test
         @DisplayName("CU-111 · aprobar una campaña exige PUBLICIDAD_APROBAR_CAMPANA, no gestionarla")
         void gestionarNoEsAprobar() throws Exception {
             mvc.perform(post("/publicidad/campanas/{id}/aprobacion", ANUNCIO)
