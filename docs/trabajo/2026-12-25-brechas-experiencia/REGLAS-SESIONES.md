@@ -302,6 +302,8 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 154 | PRODUCCIÓN | El recargo por mora figura en el contrato y el reglamento con cifra, gracia y tope; espera decisión del usuario y legal | E4 |
 | 155 | PRODUCCIÓN | Un solo método de cálculo del IVA para todas las facturas, confirmado por Contabilidad | E1, E14, E8 |
 | 156 | PRODUCCIÓN | El tope del recargo por mora guarda su moneda | E4 |
+| 157 | PRODUCCIÓN | La persona suspendida ve de su expediente solo lo que le corresponde para defenderse | E17 |
+| 158 | TEST | Los correos de identidad comparten un tope diario, con parte reservada para el ingreso del personal | E17, E6 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
