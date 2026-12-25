@@ -33,6 +33,8 @@ aportaya:
     # Cumplimiento. Se controla en el servidor (AP-CU01-14); 0 = pausa de altas sin tocar cuentas existentes.
     max-personas: ${PILOTO_MAX_PERSONAS:100}
   identidad:
+    # CU-01: la edad para abrir una cuenta. Se puede pedir mas; por debajo de 18 el servicio no arranca (R-SEG-31).
+    edad-minima: ${IDENTIDAD_EDAD_MINIMA:18}
     # F1.L4.M13: el alta y el codigo de correo tardan lo mismo exista o no la cuenta (el piso de la respuesta), y quien
     # ya tiene una cuenta recibe como mucho este numero de avisos por dia («alguien intento abrir una cuenta con tus datos»).
     sin-enumeracion:
@@ -154,7 +156,17 @@ aportaya:
       espera: PT5S
       margen-de-memoria-mib: 300     # clases, hilos y conexiones: lo que Java usa ademas de -Xmx
     intentos-maximos: 5
-    duracion-bloqueo: PT30M
+    duracion-bloqueo: PT30M       # solo el personal interno; a una persona no se le bloquea la cuenta (CU-04 §2a)
+    ingreso:
+      # CU-04 §2a: tras `intentos-maximos` fallos seguidos desde un mismo lugar se espera esto, y el doble con cada uno mas.
+      primera-espera: PT1M
+      espera-maxima: PT1H
+      # Fallos desde telefonos no conocidos, sumando todos los lugares, a partir de los cuales hace falta ademas un codigo.
+      # NIST SP 800-63B-4 §3.2.2 pone el limite en 100; por encima de 100 identidad no arranca.
+      techo-de-ajenos: 20
+      ventana: PT24H
+      # Codigos malos con la clave buena, sumando todos los lugares, a partir de los cuales no se evalua ninguno mas en la ventana.
+      codigos-malos: 10
     vigencia-sesion: PT8H
   correo:
     proveedor: ${NOTIFICATION_EMAIL_PROVIDER:local}
@@ -163,6 +175,33 @@ aportaya:
       client-secret: ${GMAIL_CLIENT_SECRET:}
       refresh-token: ${GMAIL_REFRESH_TOKEN:}
       from-email: ${GMAIL_FROM_EMAIL:}
+    # Cuantos correos manda identidad en 24 horas corridas, entre todas las replicas. La suma de los `total` mas
+    # NOTIFICACIONES_CORREO_TOPE_DIARIO tiene que quedar por debajo del limite de la casilla que comparten (500). Con otra
+    # casilla se cambian estos numeros, sin tocar codigo. SINTETICO, a confirmar con el uso real.
+    cupo:
+      alta:
+        total: ${IDENTIDAD_CORREO_ALTA:35}
+        # Una red de celular, una feria o una oficina la comparten muchas personas con la misma direccion.
+        por-red: ${IDENTIDAD_CORREO_ALTA_POR_RED:20}
+      recuperacion:
+        total: ${IDENTIDAD_CORREO_RECUPERACION:15}
+        por-persona: ${IDENTIDAD_CORREO_RECUPERACION_POR_PERSONA:3}
+      ingreso:
+        total: ${IDENTIDAD_CORREO_INGRESO:20}
+        por-persona: ${IDENTIDAD_CORREO_INGRESO_POR_PERSONA:4}
+      dinero:                          # el codigo que confirma una operacion; quien tiene autenticador no lo usa
+        total: ${IDENTIDAD_CORREO_DINERO:200}
+        por-persona: ${IDENTIDAD_CORREO_DINERO_POR_PERSONA:10}
+      socio:                           # invitaciones y avisos del portal de negocios: los pide alguien de afuera
+        total: ${IDENTIDAD_CORREO_SOCIO:10}
+        por-persona: ${IDENTIDAD_CORREO_SOCIO_POR_PERSONA:2}
+        por-negocio: ${IDENTIDAD_CORREO_SOCIO_POR_NEGOCIO:4}
+      # Reservado para el personal: sus codigos e invitaciones. Usa ademas lo que no usaron el alta y los negocios; nunca lo de
+      # dinero, recuperacion ni ingreso.
+      interno:
+        total: ${IDENTIDAD_CORREO_INTERNO:30}
+        por-persona: ${IDENTIDAD_CORREO_INTERNO_POR_PERSONA:10}
+      aviso-por-ciento: 80
   verificacion-correo:
     # Decision P2 (2026-12-04): codigo de correo FIJO solo en TEST, para probar el alta con cualquier correo.
     # Solo lo leen los perfiles local/test (ConfiguracionDeCodigoDeCorreo); con production no tiene efecto.

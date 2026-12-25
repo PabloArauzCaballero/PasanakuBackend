@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.dominio.puertos;
 
+import java.time.Instant;
 import java.util.UUID;
 
 /**
@@ -21,6 +22,26 @@ public interface DesafioDeFactor {
      */
     default UUID emitir(UUID usuarioId, String tipoDeFactor, String destino) {
         return emitir(usuarioId, tipoDeFactor);
+    }
+
+    /**
+     * El codigo por correo para algo que la persona pidio con su sesion abierta: a ella se le puede decir si no salio y desde
+     * cuando volver a pedirlo. {@code deDinero}: confirma una operacion, y gasta de la parte de correos que es solo para eso.
+     */
+    default Emision emitirPorCorreo(UUID usuarioId, String destino, boolean deDinero) {
+        return Emision.salio(emitir(usuarioId, "CORREO", destino));
+    }
+
+    /** Con {@code id}, hay un codigo que sirve. Sin {@code id}, no hay ninguno: {@code desde} dice cuando volver a pedirlo. */
+    record Emision(UUID id, Instant desde) {
+
+        public static Emision salio(UUID id) {
+            return new Emision(id, null);
+        }
+
+        public static Emision noSalio(Instant desde) {
+            return new Emision(null, desde);
+        }
     }
 
     /**

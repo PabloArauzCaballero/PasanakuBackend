@@ -19,8 +19,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Los correos que salieron en las ultimas 24 horas y si entra uno mas. Google cuenta una ventana que se corre, no el dia del
  * calendario, y corta el envio de TODA la casilla hasta 24 horas: por eso el tope se cuida aca, antes de llegar al suyo.
  *
- * <p>{@code reservado} es la parte que solo usa la seguridad de la cuenta. Ahi entran tambien los codigos de ingreso y las
- * invitaciones, que manda {@code identidad} por la misma casilla y este servicio no ve.
+ * <p>{@code reservado} es la parte que solo usa la seguridad de la cuenta. Los codigos de ingreso y las invitaciones los manda
+ * {@code identidad} por la misma casilla y los cuenta ella: los dos topes sumados quedan por debajo del de Google.
  *
  * <p>{@code paraAlarmas} es la parte de las alarmas del sistema: una alarma que va y viene no deja sin avisos a las personas, y
  * un dia de muchos avisos no deja a nadie sin enterarse de una alarma.

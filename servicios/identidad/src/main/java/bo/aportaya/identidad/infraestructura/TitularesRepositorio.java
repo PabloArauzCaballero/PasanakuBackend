@@ -17,11 +17,23 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class TitularesRepositorio {
 
-    public record Titular(UUID usuarioId, String nombres, String apellidos, String telefono, String correo) {}
+    public record Titular(
+            UUID usuarioId,
+            String nombres,
+            String apellidos,
+            String telefono,
+            String correo,
+            java.time.LocalDate fechaNacimiento) {}
 
     /** Solo los que existen: lo mismo que la cola mostraba con su JOIN a {@code usuario}. */
     public List<Titular> de(DSLContext dsl, Collection<UUID> usuarioIds) {
-        return dsl.select(USUARIO.ID, USUARIO.NOMBRES, USUARIO.APELLIDOS, USUARIO.TELEFONO_E164, USUARIO.CORREO)
+        return dsl.select(
+                        USUARIO.ID,
+                        USUARIO.NOMBRES,
+                        USUARIO.APELLIDOS,
+                        USUARIO.TELEFONO_E164,
+                        USUARIO.CORREO,
+                        USUARIO.FECHA_NACIMIENTO)
                 .from(USUARIO)
                 .where(USUARIO.ID.in(usuarioIds))
                 .fetch(f -> new Titular(
@@ -29,6 +41,7 @@ public class TitularesRepositorio {
                         f.get(USUARIO.NOMBRES),
                         f.get(USUARIO.APELLIDOS),
                         f.get(USUARIO.TELEFONO_E164),
-                        f.get(USUARIO.CORREO)));
+                        f.get(USUARIO.CORREO),
+                        f.get(USUARIO.FECHA_NACIMIENTO)));
     }
 }

@@ -342,6 +342,68 @@ void main() {
     expect(c.read(altaProvider).error, contains('vencido'));
     expect(c.read(altaProvider).trazaId, 'traza-vencimiento');
   });
+  test('el rechazo por la edad devuelve el alta a los datos', () async {
+    final (:dio, :adaptador) = dioSimulado();
+    adaptador.onPost(
+      '/usuarios',
+      (s) => s.reply(422, {
+        'codigo': 'AP-CU01-18',
+        'mensaje': 'menor',
+        'trazaId': 'traza-edad',
+      }),
+      data: Matchers.any,
+    );
+    adaptador.onPost(
+      '/usuarios/verificaciones/correo',
+      (s) => s.reply(202, {
+        'verificacionId': 'dddddddd-0000-4000-8000-000000000003',
+        'destinoEnmascarado': 'ro***@example.com',
+        'expiraEn': '2026-10-07T20:10:00Z',
+      }),
+      data: Matchers.any,
+    );
+    final c = ProviderContainer(
+      retry: (retryCount, error) => null,
+      overrides: [
+        almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
+        dioProvider.overrideWithValue(dio),
+      ],
+    );
+    addTearDown(c.dispose);
+    c
+        .read(altaProvider.notifier)
+        .actualizarDatos(
+          DatosPersonales(
+            nombres: 'Rosa',
+            apellidos: 'Quispe',
+            fechaNacimiento: DateTime.utc(1990, 5, 20),
+            telefono: '+59178123456',
+            numeroDocumento: '1234567',
+            lugarExpedicion: 'LP',
+            fechaExpiracion: DateTime.utc(2030, 5, 20),
+            correo: 'rosa@example.com',
+          ),
+        );
+    c.read(altaProvider.notifier).elegirContrasena('Clave123');
+    await c.read(altaProvider.notifier).solicitarCodigoCorreo();
+    c.read(altaProvider.notifier).confirmarCelular();
+    final vigentes = contratosVigentesDePrueba();
+    c.read(contratoProvider.notifier)
+      ..fijarVigentes([for (final v in vigentes) ContratoVigente.fromJson(v)])
+      ..alternarContrato(true)
+      ..alternarTarifario(true)
+      ..alternarTratamientoDatos(true);
+    for (var i = 0; i < PasoAlta.values.length - 1; i++) {
+      c.read(altaProvider.notifier).siguiente();
+    }
+
+    final resultado = await c.read(altaProvider.notifier).enviarAlServidor();
+
+    expect(resultado.campoError, CampoDeErrorApi.fechaNacimiento);
+    expect(c.read(altaProvider).paso, PasoAlta.datos);
+    expect(c.read(altaProvider).error, contains('edad'));
+    expect(c.read(altaProvider).trazaId, 'traza-edad');
+  });
 
   test(
     'confirmar código restaura borrador y paso pendiente si el onboarding estaba incompleto',

@@ -13,8 +13,8 @@ import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
  */
 const CINCO = ['ANVERSO', 'REVERSO', 'SELFIE', 'PERFIL_IZQUIERDO', 'PERFIL_DERECHO']
 const EXPEDIENTES = [
-  { verificacionId: '0f6199ea-0000-4000-8000-000000000001', usuarioId: '0f6199ea-0000-4000-8000-0000000000a1', nombreCompleto: 'Juana Sintética Quispe', telefono: '+59170000101', correo: 'juana@ejemplo.invalid', documento: 'CI SC', estado: 'EN_REVISION', iniciadaEn: '2026-10-20T13:10:00Z', fechaExpiracionDocumento: '2031-08-08', documentoVigente: true, fotos: CINCO },
-  { verificacionId: '0f6199ea-0000-4000-8000-000000000002', usuarioId: '0f6199ea-0000-4000-8000-0000000000a2', nombreCompleto: 'Mario Ejemplo Choque', telefono: '+59170000102', documento: 'CI LP', estado: 'EN_REVISION', iniciadaEn: '2026-10-22T09:00:00Z', fechaExpiracionDocumento: '2024-01-31', documentoVigente: false, fotos: ['ANVERSO', 'REVERSO', 'SELFIE'] },
+  { verificacionId: '0f6199ea-0000-4000-8000-000000000001', usuarioId: '0f6199ea-0000-4000-8000-0000000000a1', nombreCompleto: 'Juana Sintética Quispe', telefono: '+59170000101', correo: 'juana@ejemplo.invalid', fechaNacimiento: '1990-05-20', edad: 36, documento: 'CI SC', estado: 'EN_REVISION', iniciadaEn: '2026-10-20T13:10:00Z', fechaExpiracionDocumento: '2031-08-08', documentoVigente: true, fotos: CINCO },
+  { verificacionId: '0f6199ea-0000-4000-8000-000000000002', usuarioId: '0f6199ea-0000-4000-8000-0000000000a2', nombreCompleto: 'Mario Ejemplo Choque', telefono: '+59170000102', fechaNacimiento: '2010-03-14', edad: 16, documento: 'CI LP', estado: 'EN_REVISION', iniciadaEn: '2026-10-22T09:00:00Z', fechaExpiracionDocumento: '2024-01-31', documentoVigente: false, fotos: ['ANVERSO', 'REVERSO', 'SELFIE'] },
   { verificacionId: '0f6199ea-0000-4000-8000-000000000003', usuarioId: '0f6199ea-0000-4000-8000-0000000000a3', nombreCompleto: 'Lucía Prueba Vargas', telefono: '+59170000103', correo: 'lucia@ejemplo.invalid', documento: 'PASAPORTE', estado: 'PENDIENTE', iniciadaEn: '2026-10-27T18:30:00Z', documentoVigente: false, fotos: [] },
   { verificacionId: '0f6199ea-0000-4000-8000-000000000004', usuarioId: '0f6199ea-0000-4000-8000-0000000000a4', nombreCompleto: 'Pedro Ficticio Rojas', telefono: '+59170000104', correo: 'pedro@ejemplo.invalid', documento: 'CI CB', estado: 'APROBADA', iniciadaEn: '2026-10-10T10:00:00Z', resueltaEn: '2026-10-11T15:20:00Z', fechaExpiracionDocumento: '2029-02-01', documentoVigente: true, fotos: CINCO },
   { verificacionId: '0f6199ea-0000-4000-8000-000000000005', usuarioId: '0f6199ea-0000-4000-8000-0000000000a5', nombreCompleto: 'Ana Inventada Flores', telefono: '+59170000105', documento: 'CI OR', estado: 'RECHAZADA', iniciadaEn: '2026-10-09T10:00:00Z', resueltaEn: '2026-10-09T16:00:00Z', motivoRechazo: 'La selfie no coincide con la foto del anverso.', fechaExpiracionDocumento: '2030-06-15', documentoVigente: true, fotos: CINCO },
@@ -84,6 +84,18 @@ test('límite e inválido: el menú fija «Plataforma»; un expediente sin fotos
   await expect(page.getByRole('button', { name: 'Aprobar' })).toBeDisabled()
   await navegarSinRecargar(page, '/cumplimiento/verificaciones/no-existe')
   await expect(page.getByText('Este expediente no está en la cola de verificación.')).toBeVisible()
+  expect(problemas).toEqual([])
+})
+
+test('límite: a quien revisa se le muestra la edad, y un menor de edad queda señalado antes de decidir', async ({ page }) => {
+  const { problemas } = await prepararDoble(page)
+  await iniciarSesionDePrueba(page, PERMISOS, 'PLATAFORMA')
+  await navegarSinRecargar(page, '/cumplimiento/verificaciones/0f6199ea-0000-4000-8000-000000000001?vista=resumen')
+  await expect(page.getByText('36 años')).toBeVisible()
+  await navegarSinRecargar(page, '/cumplimiento/verificaciones/0f6199ea-0000-4000-8000-000000000002?vista=resumen')
+  await expect(page.getByText('16 años · menor de edad')).toBeVisible()
+  await navegarSinRecargar(page, '/cumplimiento/verificaciones/0f6199ea-0000-4000-8000-000000000002?vista=decision')
+  await expect(page.getByText('La persona es menor de edad')).toBeVisible()
   expect(problemas).toEqual([])
 })
 

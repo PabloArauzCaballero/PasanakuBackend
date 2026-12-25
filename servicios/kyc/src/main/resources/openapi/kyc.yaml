@@ -13,7 +13,7 @@
 openapi: 3.1.0
 info:
   title: kyc
-  version: 1.1.0   # 1.1.0 = F1.L4.M13 (aditivo, interno): `titularId` opcional en DisponibilidadDeDocumento · F1.L4.M20: 409 AP-CU01-08 en subirDocumento (antes 422) y recaptura que abre una verificacion nueva
+  version: 1.2.0   # 1.2.0 = CU-02 (aditivo): `fechaNacimiento` y `edad` en ExpedienteEnRevision. 1.1.0 = F1.L4.M13 (aditivo, interno): `titularId` opcional en DisponibilidadDeDocumento · F1.L4.M20: 409 AP-CU01-08 en subirDocumento (antes 422) y recaptura que abre una verificacion nueva
   description: >-
     Servicio kyc: el expediente de identidad (documento, fotos, verificacion y revision humana) y el
     borrador del alta. Un caso de uso = una operacion, con el codigo CU en el operationId.
@@ -677,6 +677,8 @@ components:
         nombreCompleto: { type: string }
         telefono:      { type: string, description: 'Telefono E.164 de la persona para localizar el expediente en el backoffice.' }
         correo:        { type: string, description: 'Correo declarado por la persona para contacto del operador de verificacion. Ausente en cuentas antiguas sin correo.' }
+        fechaNacimiento: { type: string, format: date, description: 'La que declaro la persona, para compararla con el documento. Ausente si no consta.' }
+        edad:           { type: integer, description: 'Anos cumplidos hoy en La Paz, calculados por el servidor. Negativa si la fecha es futura.' }
         documento:      { type: string, description: 'Tipo y lugar de expedicion; el numero NUNCA viaja.' }
         estado:         { type: string, enum: [PENDIENTE, EN_REVISION, APROBADA, RECHAZADA] }
         iniciadaEn:     { type: string, format: date-time }
