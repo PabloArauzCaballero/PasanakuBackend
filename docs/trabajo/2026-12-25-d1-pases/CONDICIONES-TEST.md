@@ -1,13 +1,13 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 23:15 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 23:17 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
 | 1. Ya fusionada en `dev` | 66 |
-| 2. Aprobada, esperando CI y fusión | 33 |
-| 3. Todavía sin aprobar | 27: 20 en revisión, 1 en trabajo y 6 esperando al usuario |
+| 2. Aprobada, esperando CI y fusión | 34 |
+| 3. Todavía sin aprobar | 26: 19 en revisión, 1 en trabajo y 6 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 13 |
 | **Total** | **139** |
 
@@ -90,8 +90,8 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **1** · Segunda confirmación completa en `dev` (#1033, y la cuota: E17 `-h7` con la app `-h4` de E2 en un mismo PR)
 - **8** · #976 y el libro de asientos de E11 juntos (#1076 en 4711bc003, R5 y R2; última unión, dentro de #1168)
 - **18** · Sellado de grupos nuevos (#995 en 1a78aa9d5, R4)
-- **28** · La comisión devengada entra al mayor (#1177: R5, R6 y R7 en 7f590752d; R7 también en 10aa38612, y R6 mira sus dos pantallas nuevas)
-- **30** · `CONSUMO_DE_SOCIOS_HABILITADO` encendido (#1177: R5, R6 y R7 en 7f590752d; R7 también en 10aa38612, y R6 mira sus dos pantallas nuevas)
+- **28** · La comisión devengada entra al mayor (#1177: R5, R6 y R7 en 7f590752d; la punta que entra es 578fd82f1, con las pantallas de E14 y la 217: faltan sus vistos)
+- **30** · `CONSUMO_DE_SOCIOS_HABILITADO` encendido (#1177: R5, R6 y R7 en 7f590752d; la punta que entra es 578fd82f1, con las pantallas de E14 y la 217: faltan sus vistos)
 - **32** · A `test` no llega #989 sin el PR chico de E14 (#1013) (#1074, que incluye #1013)
 - **36** · Alarma por operación sin asiento (dentro de la 8)
 - **45** · Un reverso que dejaría a alguien en negativo queda pendiente y visible en Tesorería (dentro de la 8)
@@ -100,26 +100,27 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **53** · Si se deshace el pago de una compra, el negocio deja de verla cobrada (#1178 en 9acea03e6: R1, R2 y R7; dentro de la 9)
 - **54** · Si `tarifas` se corta al cotizar, el cobro al negocio se retoma solo (#1178 en 9acea03e6: R1, R2 y R7; dentro de la 9)
 - **56** · Quien aprueba sumar un permiso a un rol ve quiénes lo reciben, y si la lista cambió se vuelve a pedir (#1175 en 6fff11535: R4 y R6; dentro de la 9)
-- **58** · Una dependencia caída no hace que Kong deje afuera a un servicio entero (#995, 1a78aa9d5: R4 cumplida, ejecutada; dentro de la 9 (6732add15) como f0d2fa3be)
+- **58** · Una dependencia caída no hace que Kong deje afuera a un servicio entero (#995, 1a78aa9d5: R4 cumplida, ejecutada; dentro de la 9 (1c25e8e20) como f0d2fa3be)
 - **78** · Cada rol sembrado puede terminar las tareas de su cargo en el backoffice, y no hay tarea que ningún rol pueda terminar (#1175 en 6fff11535: R4 y R6; dentro de la 9)
 - **88** · Una operación que cruza un umbral acumulado se completa y queda registrada para evaluar (E18 en 99ea7709f: R1, R4 y R6; visto por mensaje a F1; dentro de la 9)
 - **93** · Acreditar y conciliar piden permisos distintos (#1175 en 6fff11535: R4 y R6; dentro de la 9)
-- **94** · Un presupuesto lo aprueba otra persona (#1177: R5, R6 y R7 en 7f590752d; R7 también en 10aa38612, y R6 mira sus dos pantallas nuevas)
+- **94** · Un presupuesto lo aprueba otra persona (#1177: R5, R6 y R7 en 7f590752d; la punta que entra es 578fd82f1, con las pantallas de E14 y la 217: faltan sus vistos)
 - **97** · Un pago al negocio que quedó a mitad se retoma solo cuando `tarifas` vuelve (#1178 en 9acea03e6: R1, R2 y R7; dentro de la 9)
-- **104** · La liquidación de publicidad cubre solo meses terminados, y todo consumo queda facturado o pendiente (#1177: R5, R6 y R7 en 7f590752d; R7 también en 10aa38612, y R6 mira sus dos pantallas nuevas)
+- **104** · La liquidación de publicidad cubre solo meses terminados, y todo consumo queda facturado o pendiente (#1177: R5, R6 y R7 en 7f590752d; la punta que entra es 578fd82f1, con las pantallas de E14 y la 217: faltan sus vistos)
 - **105** · Un reverso no lo pide ni lo autoriza quien participa en la operación (#1174 en c8a576eb2, R5, R7 y R3; última unión)
-- **121-A** · Los cobros y pagos del ERP emiten su aviso y se muestran «sin asentar» (#1177: R5, R6 y R7 en 7f590752d; R7 también en 10aa38612, y R6 mira sus dos pantallas nuevas)
+- **121-A** · Los cobros y pagos del ERP emiten su aviso y se muestran «sin asentar» (#1177: R5, R6 y R7 en 7f590752d; la punta que entra es 578fd82f1, con las pantallas de E14 y la 217: faltan sus vistos)
 - **126** · Moderar aprueba la versión leída: si el contenido cambió, se rechaza y se vuelve a mostrar (#1109, R5; dentro de la 8)
 - **132** · La reversa directa de una compra entregada se rechaza salvo que nazca de un reclamo resuelto; la de un pago con QR queda apagada, por omisión (#1174 en c8a576eb2, R5, R7 y R3; última unión)
 - **173** · Las alarmas las recibe una persona por la campana y por correo, y se avisa si el evaluador deja de correr (#1164 en d543fd64a, R3 y R4; la 8 la trae)
 - **194** · Tope único de duración en el servidor para cada salida de dinero (TEST); consultar y cerrar una operación por su clave, con respuesta exacta (PRODUCCIÓN) (#1170 en c7c480e1c: R7; visto por mensaje a F1; dentro de la 9)
 - **203** · Toda recarga cobrada por el proveedor termina acreditada una sola vez o visible para Tesorería con alarma y aviso, también si se confirma tarde (#1107), con un control que compara lo cobrado por el proveedor con lo acreditado o en revisión (#1186 en 32b835128: R1 y R7, y T2 en ejecución; vistos por mensaje; última unión)
-- **210** · El detalle de un integrante del grupo responde en la app, respetando quién puede ver el contacto y con qué consentimiento; un control impide lecturas sin transacción en todos los servicios (#1179 en 67534df86: R4 el servidor, R2 la app; dentro de la 9 (6732add15))
+- **210** · El detalle de un integrante del grupo responde en la app, respetando quién puede ver el contacto y con qué consentimiento; un control impide lecturas sin transacción en todos los servicios (#1179 en 67534df86: R4 el servidor, R2 la app; dentro de la 9 (1c25e8e20))
 - **214** · Cumplimiento resuelve una apelación desde el backoffice, con otra persona, y quien apeló ve el resultado en la app; probado con servicios reales (E16 en 17fee4237: R4 el servidor, R2 la pantalla; vistos por mensaje; última unión)
 - **219** · Los reembolsos de cuota cumplen la misma separación de personas que los reversos y las comisiones (6f9a3f239, R5, a falta de CI; visto por mensaje de la orquestadora. Va dentro de d430fcbb1 (la 38), que R5 y R1 aprobaron; falta R7; última unión)
 - **227** · Pagar la cuota con saldo funciona aunque la persona esté en muchos grupos (arreglo de Pablo en #1183) (#1184 en 2c4fbde7e: R1 y R7, visto por mensaje de F1; falta su CI; última unión)
 - **229** · Producción no arranca con el registro contable apagado (#1032) (#1032 en bdf2e2d70, R4; última unión)
 - **234** · Simular recargas y retiros se ve en la web y en el menú de TEST, y no existe en producción (#1014 y #1023) (#1014 en a0e97c1e3, R1, y #1023 en 7466e00e1, R3, que choca con `dev`: lo rehace E5 y vuelve a revisión; última unión)
+- **244** · «Tus dispositivos» en la app, en su forma mínima, con el camino a cambiar la contraseña (E4 en f69440212: R2; visto por mensaje de F1; última unión)
 
 ## 3. Todavía sin aprobar
 
@@ -135,14 +136,13 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **209** · El borde distingue un servicio caído de una respuesta de error puntual, y un archivo inexistente se contesta como tal; probado con servicios reales (falta un segundo arreglo de T1, después de #1182)
 - **215** · La campana de la app muestra los avisos de la persona, los conserva al cerrar y cuenta bien los no leídos (E8 y V1; revisa R2)
 - **216** · Un control contra listas simuladas se muestra como simulado en el alta y en Cumplimiento, y producción no arranca con ellas (E7; revisan R4 y R2)
-- **217** · Un hecho contable que queda en espera o es rechazado avisa con una alarma a una persona, no solo en el registro (E6 y E14; revisan R3 y R7)
+- **217** · Un hecho contable que queda en espera o es rechazado avisa con una alarma a una persona, no solo en el registro (dentro de 578fd82f1 (ERP, E14); falta R5)
 - **218** · Lo que ve un usuario del negocio en la analítica respeta las sucursales que tiene asignadas (E7; revisa R4)
 - **225** · El detalle de un grupo iniciado dice «En curso» y los indicadores lo cuentan (servidor de E11 en 7bf800bba; la pantalla de E2 (0d7ca0e32), sin subir)
 - **228** · La pantalla de saldo no hace una llamada por grupo (E1; medida, falta la regresión)
-- **238** · El cierre diario se completa cada día y hay extractos (E15; revisan R7 y R1, y E4 repite)
-- **239** · «Cambiar contraseña» funciona en la app, de punta a punta (E4 en 4f0820f48; revisan R2 y R6)
-- **243** · La declaración de «Verificación adicional» se envía y la pantalla dice cómo quedó (E4 en 58c2b35cc; revisan R2 y R4)
-- **244** · «Tus dispositivos» en la app, en su forma mínima, con el camino a cambiar la contraseña (E4 en f69440212; revisa R2)
+- **238** · El cierre diario se completa cada día y hay extractos (E15 en b09415008; revisan R7 y R1, y E4 repite)
+- **239** · «Cambiar contraseña» funciona en la app, de punta a punta (E4, con un ajuste de pantalla en curso; revisan R2 y R6)
+- **243** · La declaración de «Verificación adicional» se envía y la pantalla dice cómo quedó (E4, con un ajuste de pantalla en curso; revisan R2 y R4)
 - **245** · La pantalla de una recarga sin QR muestra cómo terminó (E2; revisa R1)
 - **250** · Los plazos de una compra se cumplen solos, probado con el reloj adelantado (E1; revisan R1 y R7)
 
