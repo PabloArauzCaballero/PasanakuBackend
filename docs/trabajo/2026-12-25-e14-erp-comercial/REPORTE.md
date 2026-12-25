@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 54 / 58 — 93,1 %.**
+> **AVANCE: 54 / 61 — 88,5 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -63,7 +63,7 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H2.S2.M12 · firma extra | TODO | El importe desde el que se pide: lo decide el usuario (DECISION_REQUIRED) |
+| H2.S2.M12, M39, M40 y H2.S3.M16 · firma extra | TODO | El nombre del permiso, de E13, y un número de regla, de la orquestadora. Se dividió en cuatro al definirse el alcance |
 | H2.S2.M31 · nota de crédito | TODO | La parte de E15 en dev; la cuenta y el saldo a favor los decide Contabilidad |
 | H2.S3.M5 · ficha con su asiento | TODO | #1076, que trae la pantalla del asiento |
 | H2.S3.M12 · adjunto y borrador | TODO | Nada |
@@ -125,6 +125,7 @@ La rama `-h5` necesita que #1018 entre antes: sin su lista, el control de pagos 
 - Al unir -h6 con #998, `AP-CU104-05` pasa a `AP-CU104-07`: esos dos números ya los usa la rama de publicidad.
 
 ## Decisiones y ambigüedades
+- Firma extra en compras: desde Bs 5.000, provisorio. Lo fijó la orquestadora porque el usuario no contestó; a confirmar con el usuario.
 - Al anular un cobro se dice si el dinero nunca entró o si se devolvió, con el número de la devolución. Es el mismo criterio del pago; a confirmar con Contabilidad.
 - El IVA de una compra se guardará como lo diga la factura, sin calcularlo: lo decidieron E1 y la orquestadora (condición 155).
 - «ERP completo» prevalece sobre «contable esencial»: lo respondió el usuario el 2026-08-14 y lo pide de nuevo hoy.
