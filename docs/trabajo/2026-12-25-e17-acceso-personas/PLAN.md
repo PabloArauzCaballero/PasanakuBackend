@@ -71,21 +71,21 @@
 
 **CA:** Dado un pedido de alta con una persona menor, una fecha imposible o un nombre vacío, cuando llega al servidor, entonces no se crea nada y se señala el campo.
 **DoD:** pruebas de servicio y de base con rol real.
-**Estado:** TODO
+**Estado:** EN CURSO (rama `-h5`, #1098: hecho y aprobado por R4; falta el CI)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Punto de partida | Observado con el servicio real | notas de la sesión, sin publicar el detalle | TODO |
-| H2.S1.M2 | Validación en el servidor, edad mínima como parámetro | 18 cumplidos hoy entra; un día menos no; 29 de febrero resuelto | `test --tests '*DatosDeLaPersona*'` | TODO |
-| H2.S1.M3 | Restricción en la base para filas nuevas | La base rechaza sin pasar por la aplicación y no toca filas viejas | `integrationTest --tests '*DatosDeLaPersonaEnLaBase*'` | TODO |
-| H2.S1.M4 | La edad a la vista de quien revisa la identidad | El backoffice muestra la edad y marca a menores | spec del backoffice y captura | TODO |
+| H2.S1.M1 | Punto de partida | Observado con el servicio real | notas de la sesión, sin publicar el detalle | HECHO |
+| H2.S1.M2 | Validación en el servidor, edad mínima como parámetro | 18 cumplidos hoy entra; un día menos no; 29 de febrero resuelto | `test --tests '*DatosDeLaPersona*'` | HECHO |
+| H2.S1.M3 | Restricción en la base para filas nuevas | La base rechaza sin pasar por la aplicación y no toca filas viejas | `integrationTest --tests '*CU01DatosDeLaPersona*'` | HECHO |
+| H2.S1.M4 | La edad a la vista de quien revisa la identidad | El backoffice muestra la edad y marca a menores | spec del backoffice y captura | HECHO |
 | H2.S1.M5 | Consulta de solo lectura de cuentas mal cargadas (rama `-h3`) | Encuentra las sembradas y no escribe | `psql -f` → conteo esperado | HECHO |
 
 ## H3 — Protección de intentos por dispositivo y origen (P1)
 
 **CA:** Dada una cuenta con intentos fallidos ajenos, cuando su dueña entra desde su dispositivo conocido, entonces entra.
 **DoD:** pruebas de concurrencia con rol real.
-**Estado:** TODO
+**Estado:** EN CURSO (rama `-h8`; condición 35)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -109,8 +109,19 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M9 | La cuota propia queda fuera de la espera | Cuota propia pasa; la de otro y la de un grupo posterior a recuperar, no | `integrationTest --tests '*EsperaTrasRecuperarClaveTest'` | TODO |
+| H1.S1.M9 | La cuota propia queda fuera de la espera | Cuota propia pasa; la de otro y la de un grupo posterior a recuperar, no | `integrationTest --tests '*CuotaTrasRecuperarClave*'` y recorrido con cuatro servicios (rama `-h7`) | HECHO |
 | H1.S1.M10 | Toda ruta que saca plata pide segundo factor o está exceptuada con su motivo | Una ruta nueva sin declarar hace fallar la prueba | `test --tests '*SalidasDeDinero*'` | TODO |
+
+## Agregado después del plan
+
+| ID | Trabajo | Estado |
+|---|---|---|
+| Condición 112 | Alta o cambio del segundo factor desde una sesión abierta: clave, código a un contacto confirmado, aviso y espera | TODO (PRODUCCIÓN) |
+| Condición 122 | Ejecutar el cierre de billetera con dos personas y todos los frenos de nuevo | TODO (PRODUCCIÓN) |
+| `GET /identidad/medidas-cuenta/mia` | Lo que ve una cuenta suspendida, sin el motivo (rama `-h9`) | TODO |
+| `consultarTitularParaCobro` | Lectura de grupos para el cobro automático de #1061 | TODO |
+
+Estas filas no entran en el porcentaje: todavía no tienen microtareas.
 
 ## Estándares consultados (2026-12-25)
 
