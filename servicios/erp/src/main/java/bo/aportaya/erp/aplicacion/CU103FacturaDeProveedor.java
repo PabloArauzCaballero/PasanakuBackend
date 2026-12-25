@@ -1,6 +1,7 @@
 package bo.aportaya.erp.aplicacion;
 
 import bo.aportaya.erp.infraestructura.ComprasRepositorio;
+import bo.aportaya.erp.infraestructura.OrdenesDeCompraRepositorio;
 import bo.aportaya.erp.infraestructura.PeriodoRepositorio;
 import bo.aportaya.erp.infraestructura.PresupuestoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -39,6 +40,7 @@ public class CU103FacturaDeProveedor {
 
     private final Datos datos;
     private final ComprasRepositorio compras;
+    private final OrdenesDeCompraRepositorio ordenes;
     private final PeriodoRepositorio periodos;
     private final PresupuestoRepositorio presupuestos;
     private final Outbox outbox;
@@ -47,12 +49,14 @@ public class CU103FacturaDeProveedor {
     public CU103FacturaDeProveedor(
             Datos datos,
             ComprasRepositorio compras,
+            OrdenesDeCompraRepositorio ordenes,
             PeriodoRepositorio periodos,
             PresupuestoRepositorio presupuestos,
             Outbox outbox,
             Reloj reloj) {
         this.datos = datos;
         this.compras = compras;
+        this.ordenes = ordenes;
         this.periodos = periodos;
         this.presupuestos = presupuestos;
         this.outbox = outbox;
@@ -74,22 +78,8 @@ public class CU103FacturaDeProveedor {
                         "El proveedor esta " + tercero.estado() + ": no se le registran facturas.");
             }
 
-            // Si la factura cita una orden, el monto no puede excederla: aprobar una
-            // orden por X y recibir una factura por 3X vacia el sentido de aprobarla.
             if (entrada.ordenCompraId() != null) {
-                var orden = compras.orden(dsl, entrada.ordenCompraId())
-                        .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(103, 3), "Esa orden no existe."));
-                if (orden.aprobadaPor() == null) {
-                    throw new ErrorDeNegocio(CodigoError.de(103, 3), "La orden de compra citada no esta aprobada.");
-                }
-                if (entrada.monto().compareTo(orden.montoTotal()) > 0) {
-                    throw new ErrorDeNegocio(
-                            CodigoError.de(103, 4),
-                            "La factura (%s) excede la orden aprobada (%s)."
-                                    .formatted(
-                                            entrada.monto().toPlainString(),
-                                            orden.montoTotal().toPlainString()));
-                }
+                TopeDeLaOrden.comprobar(ordenes, dsl, entrada);
             }
 
             // AP-CU103-01 · R-CTB-01. Una factura con fecha dentro de un periodo cerrado
@@ -208,6 +198,13 @@ public class CU103FacturaDeProveedor {
                 throw new ErrorDeNegocio(
                         CodigoError.de(103, 2),
                         "Quien aprobo la factura no puede ademas autorizar su pago (R-CTB-05).");
+            }
+
+            // AP-CU103-07 · R-CTB-12: el saldo solo tiene sentido en la moneda de la factura.
+            if (!factura.moneda().equals(entrada.moneda())) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(103, 7),
+                        "La factura es en %s: no se paga en %s.".formatted(factura.moneda(), entrada.moneda()));
             }
 
             BigDecimal pagadoNuevo = factura.montoPagado().add(entrada.monto());

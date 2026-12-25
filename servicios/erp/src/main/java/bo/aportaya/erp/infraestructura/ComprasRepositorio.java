@@ -63,58 +63,6 @@ public class ComprasRepositorio {
                         f.get("id", UUID.class), f.get("tipo", String.class), f.get("estado", String.class)));
     }
 
-    public UUID crearOrden(
-            DSLContext dsl,
-            UUID terceroId,
-            UUID centroCostoId,
-            String numero,
-            String descripcion,
-            BigDecimal monto,
-            String moneda) {
-
-        UUID id = UUID.randomUUID();
-        dsl.insertInto(DSL.table(DSL.name("erp", "orden_compra")))
-                .set(DSL.field("id", UUID.class), id)
-                .set(DSL.field("tercero_comercial_id", UUID.class), terceroId)
-                .set(DSL.field("centro_costo_id", UUID.class), centroCostoId)
-                .set(DSL.field("numero", String.class), numero)
-                .set(DSL.field("descripcion", String.class), descripcion)
-                .set(DSL.field("monto_total", BigDecimal.class), monto)
-                .set(DSL.field("moneda", String.class), moneda)
-                // Nace en BORRADOR: aprobar es un acto separado, con firma.
-                .set(DSL.field("estado", String.class), "BORRADOR")
-                .execute();
-        return id;
-    }
-
-    public boolean aprobarOrden(DSLContext dsl, UUID ordenId, UUID aprobadaPor) {
-        return dsl.update(DSL.table(DSL.name("erp", "orden_compra")))
-                        .set(DSL.field("estado", String.class), "APROBADA")
-                        .set(DSL.field("aprobada_por", UUID.class), aprobadaPor)
-                        .where(DSL.field("id", UUID.class)
-                                .eq(ordenId)
-                                .and(DSL.field("estado", String.class).eq("BORRADOR")))
-                        .execute()
-                == 1;
-    }
-
-    public Optional<Orden> orden(DSLContext dsl, UUID id) {
-        return dsl.select(
-                        DSL.field("id", UUID.class),
-                        DSL.field("tercero_comercial_id", UUID.class),
-                        DSL.field("monto_total", BigDecimal.class),
-                        DSL.field("estado", String.class),
-                        DSL.field("aprobada_por", UUID.class))
-                .from(DSL.table(DSL.name("erp", "orden_compra")))
-                .where(DSL.field("id", UUID.class).eq(id))
-                .fetchOptional(f -> new Orden(
-                        f.get("id", UUID.class),
-                        f.get("tercero_comercial_id", UUID.class),
-                        f.get("monto_total", BigDecimal.class),
-                        f.get("estado", String.class),
-                        f.get("aprobada_por", UUID.class)));
-    }
-
     /**
      * Alta de la factura, **ya con su aprobacion si la tiene**.
      *
@@ -176,6 +124,7 @@ public class ComprasRepositorio {
                         DSL.field("id", UUID.class),
                         DSL.field("tercero_comercial_id", UUID.class),
                         DSL.field("monto", BigDecimal.class),
+                        DSL.field("moneda", String.class),
                         DSL.field("estado", String.class),
                         DSL.field("aprobada_por", UUID.class))
                 .from(DSL.table(DSL.name("erp", "factura_proveedor")))
@@ -194,6 +143,7 @@ public class ComprasRepositorio {
                 factura.get("id", UUID.class),
                 factura.get("tercero_comercial_id", UUID.class),
                 factura.get("monto", BigDecimal.class),
+                factura.get("moneda", String.class),
                 pagado,
                 factura.get("estado", String.class),
                 factura.get("aprobada_por", UUID.class)));
@@ -270,8 +220,12 @@ public class ComprasRepositorio {
 
     public record Tercero(UUID id, String tipo, String estado) {}
 
-    public record Orden(UUID id, UUID terceroId, BigDecimal montoTotal, String estado, UUID aprobadaPor) {}
-
     public record Factura(
-            UUID id, UUID terceroId, BigDecimal monto, BigDecimal montoPagado, String estado, UUID aprobadaPor) {}
+            UUID id,
+            UUID terceroId,
+            BigDecimal monto,
+            String moneda,
+            BigDecimal montoPagado,
+            String estado,
+            UUID aprobadaPor) {}
 }

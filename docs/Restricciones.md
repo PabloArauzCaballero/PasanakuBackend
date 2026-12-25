@@ -61,7 +61,7 @@ fn_<dominio>_<accion>  función
 | `R-GAR` | Garantía, incumplimiento y cobranza | 14 |
 | `R-DES` | Desembolsos y entregas | 6 |
 | `R-ORG` | Organizador y automatización | 7 |
-| `R-CTB` | Contabilidad financiera y ERP | 11 |
+| `R-CTB` | Contabilidad financiera y ERP | 14 |
 | `R-PUB` | Publicidad y campañas | 6 |
 | `R-INV` | Inversiones voluntarias | 10 |
 | `R-CHT` | Conversaciones del marketplace | 7 |
@@ -4447,6 +4447,9 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-11 | Un pago a proveedor por factura y clave de idempotencia: reintentar el mismo pago no lo duplica | Control interno · idempotencia de dinero (regla 91.1.4) | [[CU-103 Registrar y pagar una factura de proveedor]] |
 | R-CTB-21 | Cada extracto emitido dice quién lo pidió, en qué moneda y formato, y guarda la huella de su código de comprobación; no se edita | ASFI Consumidor Financiero · Control interno | [[CU-15 Emitir extracto y certificado de saldo]] |
 | R-CTB-30 | Una factura de publicidad tiene una sola cuenta por cobrar, la abra el evento o una persona | Idempotencia de dinero (regla 91.1.4) | [[CU-104 Cobrar una cuenta por cobrar]] · [[CU-114 Liquidar y facturar el gasto publicitario]] |
+| R-CTB-12 | Un pago a proveedor va en la moneda de su factura, y una factura, en la de su orden | Regla 91.1.2 (importe con moneda) · NIIF | [[CU-103 Registrar y pagar una factura de proveedor]] |
+| R-CTB-13 | Las facturas de una orden de compra son de su proveedor y juntas no superan lo aprobado | Control interno | [[CU-103 Registrar y pagar una factura de proveedor]] |
+| R-CTB-14 | Quien crea una orden de compra no la aprueba, y su autor no se cambia | Control interno · segregación | [[CU-102 Dar de alta un tercero comercial y su orden de compra]] |
 
 ```sql
 -- R-CTB-01 · un período por ejercicio y mes, y nada se asienta en uno cerrado
@@ -4719,6 +4722,76 @@ ALTER TABLE estado_cuenta_billetera
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cuenta_por_cobrar_factura_publicidad
   ON cuenta_por_cobrar (origen_id)
   WHERE origen_tipo = 'FACTURA_PUBLICIDAD';
+-- R-CTB-12 · el pago va en la moneda de su factura
+-- El saldo es una resta de importes, y solo tiene sentido dentro de una misma moneda (regla 91.1.2).
+CREATE OR REPLACE FUNCTION fn_ctb_moneda_del_pago() RETURNS trigger AS $$
+DECLARE
+  v_moneda CHAR(3);
+BEGIN
+  SELECT moneda INTO v_moneda FROM factura_proveedor WHERE id = NEW.factura_proveedor_id;
+  IF v_moneda IS DISTINCT FROM NEW.moneda THEN
+    RAISE EXCEPTION 'R-CTB-12: la factura % es en % y el pago en %',
+      NEW.factura_proveedor_id, v_moneda, NEW.moneda;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_pago_proveedor_moneda
+  BEFORE INSERT ON pago_a_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_moneda_del_pago();
+
+-- R-CTB-13 · las facturas de una orden no superan juntas lo aprobado
+-- La orden se bloquea ANTES de sumar, para que dos facturas a la vez se evaluen una detras de otra.
+CREATE OR REPLACE FUNCTION fn_ctb_tope_de_la_orden() RETURNS trigger AS $$
+DECLARE
+  v_orden orden_compra%ROWTYPE;
+  v_facturado NUMERIC;
+BEGIN
+  IF NEW.orden_compra_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+  SELECT * INTO v_orden FROM orden_compra WHERE id = NEW.orden_compra_id FOR UPDATE;
+  IF v_orden.tercero_comercial_id IS DISTINCT FROM NEW.tercero_comercial_id THEN
+    RAISE EXCEPTION 'R-CTB-13: la orden % es de otro proveedor', NEW.orden_compra_id;
+  END IF;
+  IF v_orden.estado IN ('BORRADOR', 'CANCELADA') THEN
+    RAISE EXCEPTION 'R-CTB-13: la orden % está %; no admite facturas', NEW.orden_compra_id, v_orden.estado;
+  END IF;
+  IF v_orden.moneda <> NEW.moneda THEN
+    RAISE EXCEPTION 'R-CTB-12: la orden % es en % y la factura en %',
+      NEW.orden_compra_id, v_orden.moneda, NEW.moneda;
+  END IF;
+  SELECT coalesce(sum(monto), 0) INTO v_facturado
+    FROM factura_proveedor WHERE orden_compra_id = NEW.orden_compra_id AND estado <> 'ANULADA';
+  IF v_facturado + NEW.monto > v_orden.monto_total THEN
+    RAISE EXCEPTION 'R-CTB-13: la orden % aprobó %, ya se facturó % y la factura es de %',
+      NEW.orden_compra_id, v_orden.monto_total, v_facturado, NEW.monto;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_factura_proveedor_tope_orden
+  BEFORE INSERT ON factura_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_tope_de_la_orden();
+
+-- R-CTB-14 · quien crea una orden de compra no la aprueba
+-- `creada_por` es opcional por las ordenes de antes. Una orden sin autor no se aprueba: no hay como probar que son dos.
+CREATE OR REPLACE FUNCTION fn_ctb_segregacion_orden() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND NEW.creada_por IS DISTINCT FROM OLD.creada_por THEN
+    RAISE EXCEPTION 'R-CTB-14: el autor de la orden % no se cambia', OLD.id;
+  END IF;
+  IF NEW.aprobada_por IS NOT NULL
+     AND (TG_OP = 'INSERT' OR NEW.aprobada_por IS DISTINCT FROM OLD.aprobada_por)
+     AND (NEW.creada_por IS NULL OR NEW.creada_por = NEW.aprobada_por) THEN
+    RAISE EXCEPTION 'R-CTB-14: la orden % la aprueba otra persona que quien la creó', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_orden_compra_segregacion
+  BEFORE INSERT OR UPDATE ON orden_compra
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_segregacion_orden();
 ```
 
 ---

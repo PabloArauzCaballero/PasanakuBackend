@@ -1,0 +1,40 @@
+$ ./gradlew :servicios:erp:spotlessCheck :servicios:erp:test :servicios:erp:webTest :servicios:erp:integrationTest
+BUILD SUCCESSFUL in 1m
+test: 17 pruebas, 0 fallas, 0 salteadas
+webTest: 54 pruebas, 0 fallas, 0 salteadas
+integrationTest: 160 pruebas, 0 fallas, 0 salteadas
+
+CU103AprobacionYComprobanteTest
+  OK  rechaza por R-CTB-15: una factura de antes, sin quien la cargo, no se aprueba; la ya aprobada se paga
+  OK  rechaza por R-CTB-16: el pago en efectivo, y el que no trae comprobante
+  OK  rechaza por R-CTB-05: quien cargo la factura no la paga, aunque la haya aprobado otra persona
+  OK  rechaza por R-CTB-15: quien pidio la orden o dio de alta al proveedor no aprueba su factura
+  OK  «ab-120» y «AB 120»: repetido = true
+  OK  «00120» y «120»: repetido = true
+  OK  «A0120» y «A120»: repetido = false
+  OK  «120» y «1200»: repetido = false
+  OK  concurrencia: dos aprobaciones a la vez dejan una sola, con un solo hecho contable (x10)
+  OK  Dada una factura cargada por Ana · Cuando Ana intenta aprobarla · Entonces el sistema devuelve APROBACION_NO_ADMITIDA y la factura sigue sin aprobar
+  OK  rechaza por R-CTB-15: cargar y aprobar en el mismo acto
+  OK  100.00 USD
+  OK  99.996 BOB
+  OK  0.00 BOB
+
+CU100CierreEnTresPasosTest
+  OK  compensacion: si el libro no responde, el periodo vuelve a ABIERTO y admite asientos otra vez
+  OK  Dado un período que todavía no terminó · Cuando Contabilidad solicita el cierre · Entonces el sistema devuelve PERIODO_SIN_TERMINAR y el período sigue abierto
+  OK  Dado un período que se está cerrando · Cuando llega un asiento mientras se leen los totales · Entonces la base lo rechaza y lo sellado es lo que tiene el libro
+  OK  concurrencia: otro cierre se adelanta mientras se leen los totales, uno sella y el otro recibe CIERRE_DESPLAZADO
+  OK  reintento: un cierre que se corto a la mitad se retoma y sella una sola vez
+  OK  rechaza por R-CTB-17
+  OK  rechaza por R-CTB-17 reabrir un período cerrado
+
+$ psql -f sql/50_verificacion/prueba_humo.sql
+165 OK, 0 FALLA
+
+$ sql/aplicar.sql dos veces sobre una base de dev con un mes cerrado y otro abierto: rc 0 y 0; el cerrado no se reabre (R-CTB-17)
+
+$ yarn ng test (contabilidad y nucleo)
+      Tests  505 passed (505)
+$ yarn playwright test visual-cierre-de-periodo --repeat-each=2
+  24 passed (35.9s)

@@ -1,0 +1,5 @@
+# Antes del cambio, rol svc_erp: ./gradlew :servicios:erp:integrationTest --tests '*CU103ControlesDeCompraRolReal*'
+5 tests completed, 5 failed
+BUILD FAILED
+rc=1
+# Los controles que faltaban están en R-CTB-12, R-CTB-13 y R-CTB-14.

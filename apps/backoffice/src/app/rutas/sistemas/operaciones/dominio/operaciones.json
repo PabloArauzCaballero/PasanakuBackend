@@ -23198,6 +23198,12 @@
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de ordenes: cursor a medias o estado desconocido",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-05",
+        "http": null,
+        "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-14: la orden la aprueba otra persona que quien la creo",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -23504,6 +23510,12 @@
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de ordenes: cursor a medias o estado desconocido",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-05",
+        "http": null,
+        "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-14: la orden la aprueba otra persona que quien la creo",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -23637,6 +23649,12 @@
         "codigo": "AP-CU102-04",
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de ordenes: cursor a medias o estado desconocido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-05",
+        "http": null,
+        "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-14: la orden la aprueba otra persona que quien la creo",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -24028,6 +24046,12 @@
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de facturas: cursor a medias o estado desconocido",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-07",
+        "http": null,
+        "condicion": "MONEDA_DISTINTA · R-CTB-12: el pago va en la moneda de la factura y esta en la de la orden",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -24214,6 +24238,12 @@
         "codigo": "AP-CU103-06",
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de facturas: cursor a medias o estado desconocido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-07",
+        "http": null,
+        "condicion": "MONEDA_DISTINTA · R-CTB-12: el pago va en la moneda de la factura y esta en la de la orden",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

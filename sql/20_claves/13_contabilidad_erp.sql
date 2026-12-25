@@ -144,6 +144,11 @@ ALTER TABLE erp.orden_compra
   ADD CONSTRAINT fk_orden_compra_centro_costo_id
   FOREIGN KEY (centro_costo_id) REFERENCES erp.centro_costo (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE erp.orden_compra DROP CONSTRAINT IF EXISTS fk_orden_compra_creada_por;
+ALTER TABLE erp.orden_compra
+  ADD CONSTRAINT fk_orden_compra_creada_por
+  FOREIGN KEY (creada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE erp.orden_compra DROP CONSTRAINT IF EXISTS fk_orden_compra_tercero_comercial_id;
 ALTER TABLE erp.orden_compra
   ADD CONSTRAINT fk_orden_compra_tercero_comercial_id

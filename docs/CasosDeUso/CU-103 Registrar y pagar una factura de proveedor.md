@@ -55,6 +55,8 @@ normas: [Ley 393 (libros y conservación), Código de Comercio, SIN]
 | :-: | --- | --- |
 | 4a | `autorizado_por` del pago es la misma persona que `aprobada_por` de la factura | El sistema rechaza el pago (`R-SEG-04`) |
 | 1a | El período contable de la fecha de emisión está `CERRADO` | Se rechaza el registro; la factura se asienta en el período abierto vigente con nota |
+| 1b | La factura cita una orden y, con las anteriores, supera lo aprobado | Se rechaza y dice cuánto queda por facturar (`R-CTB-13`) |
+| 4d | El pago llega en otra moneda que la factura | Se rechaza (`R-CTB-12`): no hay conversión en un pago a proveedor |
 | — | Pago parcial de una factura | La factura queda `PAGADA_PARCIAL`; admite más de un `pago_a_proveedor` |
 | 4b | El mismo pago se repite con la misma `Idempotency-Key` (red, cliente o cola reintentan) | Responde lo mismo que el original, sin registrar otro pago ni otro evento (`R-CTB-11`) |
 | 4c | La misma `Idempotency-Key` llega con otro monto, otra forma de pago u otro autorizante | Se rechaza (`CLAVE_DE_IDEMPOTENCIA_REUTILIZADA`): responder con el pago viejo haría creer que el nuevo se hizo |
@@ -98,6 +100,7 @@ export const ErroresCU103 = {
   MONTO_PAGO_MAYOR_AL_SALDO: 'AP-CU103-04',
   CLAVE_DE_IDEMPOTENCIA_REUTILIZADA: 'AP-CU103-05',
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU103-06',
+  MONEDA_DISTINTA: 'AP-CU103-07',
 } as const
 ```
 
@@ -106,9 +109,10 @@ export const ErroresCU103 = {
 | `PERIODO_CERRADO` | La fecha de emisión cae en un período ya cerrado |
 | `MISMO_APROBADOR_Y_PAGADOR` | `pago_a_proveedor.autorizado_por` = `factura_proveedor.aprobada_por` |
 | `FACTURA_DUPLICADA` | Ya existe una factura con el mismo `numero_factura` para ese tercero (`UQ`) |
-| `MONTO_PAGO_MAYOR_AL_SALDO` | El pago excede `saldo_pendiente` |
+| `MONTO_PAGO_MAYOR_AL_SALDO` | El pago excede `saldo_pendiente`, o la factura excede lo que queda por facturar de su orden (`R-CTB-13`) |
 | `CLAVE_DE_IDEMPOTENCIA_REUTILIZADA` | La `Idempotency-Key` ya registró otro pago de esa factura (otro monto, forma o autorizante) |
 | `FILTRO_DE_LISTADO_INVALIDO` | En el listado del backoffice: cursor a medias (`antesDe` sin `antesDeId` o al revés) o un estado fuera del catálogo |
+| `MONEDA_DISTINTA` | El pago no va en la moneda de la factura, o la factura no va en la de su orden (`R-CTB-12`) |
 
 **Listado del backoffice (carril A).** `GET /erp/facturas-de-proveedor` (`listarFacturasDeProveedor`) es la cola de cuentas por pagar, de la emisión más reciente a la más antigua (cursor `(fechaEmision, id)`). Lo pagado, el saldo y el estado se **derivan de `pago_a_proveedor`**, igual que al pagar: la factura es append-only y sus columnas `monto_pagado` y `estado` se quedan como nacieron. `aprobadaPorLaSesion` la resuelve el servidor contra el sujeto del token (R-CTB-05): el cliente no compara identidades. Tesorería la lee con `CONTABILIDAD_ERP_PAGAR` porque paga desde ella. Exige `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR`, `CONTABILIDAD_ERP_PAGAR` o `CONTABILIDAD_ERP_REPORTES`. Pagina por cursor keyset con desempate por id (`limite` 1..100, 25 por omisión); un filtro inválido es `AP-CU103-06` y no una lista vacía.
 
@@ -138,7 +142,7 @@ export const ErroresCU103 = {
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-01` · `R-CTB-04` · `R-CTB-05` · `R-CTB-11`
+`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-01` · `R-CTB-04` · `R-CTB-05` · `R-CTB-11` · `R-CTB-12` · `R-CTB-13`
 
 ## Evidencia que deja
 

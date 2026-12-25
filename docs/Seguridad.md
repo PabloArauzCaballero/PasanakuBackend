@@ -277,6 +277,7 @@ psql -f sql/aplicar.sql                    # el esquema y las 242 restricciones 
 psql -f sql/aplicar.sql                    # el esquema y las 233 restricciones aplican en limpio
 psql -f sql/aplicar.sql                    # el esquema y las 231 restricciones aplican en limpio
 psql -f sql/aplicar.sql                    # el esquema y las 234 restricciones aplican en limpio
+psql -f sql/aplicar.sql                    # el esquema y las 233 restricciones aplican en limpio
 psql -f sql/50_verificacion/prueba_humo.sql  # cero FALLA
 ```
 

@@ -13,6 +13,7 @@ import bo.aportaya.erp.infraestructura.CobranzasRepositorio;
 import bo.aportaya.erp.infraestructura.ComprasRepositorio;
 import bo.aportaya.erp.infraestructura.ListadosDeErpRepositorio;
 import bo.aportaya.erp.infraestructura.ListadosDeTercerosRepositorio;
+import bo.aportaya.erp.infraestructura.OrdenesDeCompraRepositorio;
 import bo.aportaya.erp.infraestructura.PeriodoRepositorio;
 import bo.aportaya.erp.infraestructura.PresupuestoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -79,8 +80,9 @@ abstract class BaseDeErp {
         periodoCU = new CU100AbrirCerrarPeriodo(
                 datos, periodos, libro, outbox, Reloj.delSistema(), transaccion.getTransactionManager());
         presupuestoCU = new CU101Presupuestar(datos, presupuestos, outbox, Reloj.delSistema());
-        terceroCU = new CU102AltaDeTercero(datos, compras, outbox);
-        facturaCU = new CU103FacturaDeProveedor(datos, compras, periodos, presupuestos, outbox, Reloj.delSistema());
+        terceroCU = new CU102AltaDeTercero(datos, compras, new OrdenesDeCompraRepositorio(), outbox);
+        facturaCU = new CU103FacturaDeProveedor(
+                datos, compras, new OrdenesDeCompraRepositorio(), periodos, presupuestos, outbox, Reloj.delSistema());
         cobroCU = new CU104CobrarCuenta(datos, cobranzas, outbox, Reloj.delSistema());
         depreciacionCU = new CU105DepreciarActivo(datos, activos, periodos, outbox, Reloj.delSistema());
         estadoCU = new CU106GenerarEstadoFinanciero(

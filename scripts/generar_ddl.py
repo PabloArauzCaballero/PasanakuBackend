@@ -125,6 +125,9 @@ COLUMNAS_AGREGADAS = {
     ("grupo_error_cliente", "versiones_vistas"),
     # ADR-086 · el permiso de avisos comerciales es por canal; lo ya guardado no tiene canal y queda NULL.
     ("consentimiento", "canal"),
+    # 2026-12-25 · E14 (R-CTB-14): quien pide la compra, para que no sea quien la aprueba. NULL en las ordenes de antes: una
+    # vieja en BORRADOR no se puede aprobar (no se sabe quien la pidio), se carga de nuevo.
+    ("orden_compra", "creada_por"),
     # 2026-12-12 · L10 (cuatro ojos visibles): quien rechaza una version de parametro, cuando y por que. NULL en las
     # filas de antes: no existia flujo de rechazo, ninguna quedo RECHAZADA.
     ("version_parametro", "rechazado_por"),
