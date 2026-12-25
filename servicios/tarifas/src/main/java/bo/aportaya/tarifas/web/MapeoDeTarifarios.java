@@ -1,9 +1,14 @@
 package bo.aportaya.tarifas.web;
 
+import bo.aportaya.tarifas.aplicacion.CU34PublicarTarifario;
 import bo.aportaya.tarifas.aplicacion.ConsultarTarifarios;
 import bo.aportaya.tarifas.web.generado.modelo.CambioDeTarifario;
+import bo.aportaya.tarifas.web.generado.modelo.EntradaPublicacion;
+import bo.aportaya.tarifas.web.generado.modelo.SalidaPublicacion;
 import bo.aportaya.tarifas.web.generado.modelo.SimulacionDeTarifario;
 import bo.aportaya.tarifas.web.generado.modelo.TarifarioEnLista;
+import java.math.BigDecimal;
+import java.util.UUID;
 
 /** Del historial de tarifarios de la aplicacion al contrato de {@code GET /tarifas/tarifarios}. */
 final class MapeoDeTarifarios {
@@ -51,5 +56,42 @@ final class MapeoDeTarifarios {
         r.setUsuariosImpactados(s.usuariosImpactados());
         r.setEjecutadaEn(s.ejecutadaEn());
         return r;
+    }
+
+    /** Lo que llego al publicar, con quien aprueba ya resuelto de su sesion. */
+    static CU34PublicarTarifario.EntradaPublicacion aPublicar(EntradaPublicacion cuerpo, UUID aprobadoPor) {
+        return new CU34PublicarTarifario.EntradaPublicacion(
+                cuerpo.getTarifarioBaseId(),
+                cuerpo.getNombre(),
+                cuerpo.getTipoCambio().getValue(),
+                cuerpo.getDiasPreaviso(),
+                aprobadoPor,
+                cuerpo.getActaComite(),
+                cuerpo.getUrlPublicacion().toString(),
+                cuerpo.getHashDocumento(),
+                cuerpo.getCanalAviso(),
+                Boolean.TRUE.equals(cuerpo.getPermiteRescisionSinCosto()),
+                // El escenario y el resultado de la simulacion de impacto no
+                // viajan en el contrato. Van vacios y queda declarado: es un
+                // hueco de contrato, no una simulacion que dio cero.
+                "{}",
+                "{}",
+                cuerpo.getDeltaIngresoEstimado() == null
+                        ? BigDecimal.ZERO
+                        : new BigDecimal(cuerpo.getDeltaIngresoEstimado()),
+                cuerpo.getUsuariosImpactados() == null ? 0 : cuerpo.getUsuariosImpactados(),
+                // Opcional (contrato 1.1.0): si contradice la moneda del tarifario base, 400 AP-VAL-01.
+                cuerpo.getMoneda() == null ? null : cuerpo.getMoneda().getValue());
+    }
+
+    static SalidaPublicacion publicada(CU34PublicarTarifario.SalidaPublicacion salida) {
+        var respuesta = new SalidaPublicacion();
+        respuesta.setTarifarioNuevoId(salida.tarifarioNuevoId());
+        respuesta.setCambioId(salida.cambioId());
+        respuesta.setVersion(salida.version());
+        respuesta.setEstado(SalidaPublicacion.EstadoEnum.fromValue(salida.estado()));
+        respuesta.setEntraEnVigencia(salida.entraEnVigencia());
+        respuesta.setRequierePreaviso(salida.requierePreaviso());
+        return respuesta;
     }
 }

@@ -7,7 +7,7 @@ clase: OperacionEvaluadaUif
 modulo: "12 — Cumplimiento Regulatorio y Consumidor Financiero"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 16
+columnas: 18
 fk_salientes: 0
 fk_entrantes: 0
 append_only: false
@@ -30,6 +30,8 @@ append_only: false
 | `monto` | DECIMAL(16,2) | — | no | CK: > 0 |
 | `moneda` | CHAR(3) | — | no | — |
 | `tipo_cambio_aplicado` | DECIMAL(12,6) | — | sí | NULL |
+| `cotizacion_fecha` | DATE | — | sí | NULL |
+| `cotizacion_fuente` | VARCHAR(15) | — | sí | NULL |
 | `monto_equivalente_usd` | DECIMAL(16,2) | — | sí | NULL |
 | `fecha_operacion` | DATE | IDX | no | IDX |
 | `ocurrida_en` | TIMESTAMPTZ | — | no | — |
@@ -44,6 +46,7 @@ append_only: false
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
+| `ck_opevaluif_con_cotizacion` | CHECK | `cotizacion_fecha`, `cotizacion_fuente`, `estado`, `fecha_operacion`, `moneda` |
 | `ck_opevaluif_estado_coherente` | CHECK | `estado`, `evaluada_en`, `monto_equivalente_usd`, `tipo_cambio_aplicado`, `usuario_id` |
 
 ## Notas del modelo

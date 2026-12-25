@@ -1799,6 +1799,7 @@ ALTER TABLE limite_operativo_billetera
 | R-TAR-25 | Una devolución de comisión rechazada dice quién y por qué, no tiene quien la autorice y no cambia más | Rechazo con rastro y sin vuelta atrás (condición 160) | [[CU-33 Devolver comisión y emitir nota de crédito]] |
 | R-TAR-29 | Un porcentaje de una tarifa y la alícuota de un impuesto son una fracción entre 0 y 1: 0.0030 es 0,30 %. La base no acepta 30 ni un negativo | Unidad única por columna · condición 147, 2026-12-25 | [[CU-30 Cotizar la comisión antes de operar]] |
 | R-TAR-32 | Un impuesto tiene una sola fila por código para cada día: se cambia cerrando la anterior | Una sola vigencia por código | Siembra de catálogos; [[CU-30 Cotizar la comisión antes de operar]] |
+| R-TAR-28 | Una cotización cargada a mano la pide una persona y la autoriza otra, con su fuente; hay una sola viva por día y, resuelta, no cambia | Cuatro ojos (regla 90.1.2) · condición 102 | [[CU-30 Cotizar la comisión antes de operar]] |
 
 ```sql
 -- R-TAR-01 · un solo tarifario vigente por código y rango
@@ -2411,6 +2412,47 @@ ALTER TABLE factura_electronica
   ADD CONSTRAINT ck_factura_offline_evento CHECK (
       estado_fiscal <> 'EMITIDA_OFFLINE' OR evento_significativo_id IS NOT NULL
   );
+
+-- R-TAR-28 · la cotización cargada a mano: dos personas, fuente a la vista, una viva por día, y resuelta no se toca
+ALTER TABLE cotizacion_manual
+  ADD CONSTRAINT ck_cotizacion_manual_dos_personas CHECK (resuelta_por IS NULL OR resuelta_por <> pedida_por);
+ALTER TABLE cotizacion_manual
+  ADD CONSTRAINT ck_cotizacion_manual_fuente CHECK (
+      char_length(btrim(fuente_nombre)) >= 3 AND fuente_url ~ '^https://[^[:space:]]+$'
+  );
+ALTER TABLE cotizacion_manual
+  ADD CONSTRAINT ck_cotizacion_manual_resuelta CHECK (
+      CASE estado
+        WHEN 'PEDIDA' THEN resuelta_por IS NULL AND resuelta_en IS NULL AND motivo_rechazo IS NULL
+        WHEN 'AUTORIZADA' THEN resuelta_por IS NOT NULL AND resuelta_en IS NOT NULL AND motivo_rechazo IS NULL
+        ELSE resuelta_por IS NOT NULL AND resuelta_en IS NOT NULL AND motivo_rechazo IS NOT NULL
+             AND char_length(btrim(motivo_rechazo)) BETWEEN 10 AND 500
+      END);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cotizacion_manual_viva
+  ON cotizacion_manual (fecha) WHERE estado IN ('PEDIDA', 'AUTORIZADA');
+
+CREATE OR REPLACE FUNCTION fn_tar_cotizacion_manual_inmutable() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-TAR-28: una cotización manual no se borra';
+  END IF;
+  IF OLD.estado <> 'PEDIDA' OR NEW.estado = 'PEDIDA'
+     OR (NEW.id, NEW.fecha, NEW.bolivianos_por_dolar, NEW.fuente_nombre, NEW.fuente_url, NEW.pedida_por, NEW.pedida_en,
+         NEW.clave_idempotencia)
+        IS DISTINCT FROM
+        (OLD.id, OLD.fecha, OLD.bolivianos_por_dolar, OLD.fuente_nombre, OLD.fuente_url, OLD.pedida_por, OLD.pedida_en,
+         OLD.clave_idempotencia) THEN
+    RAISE EXCEPTION 'R-TAR-28: la cotización manual % no cambia salvo al resolverla; se pide otra', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_cotizacion_manual_inmutable
+  BEFORE UPDATE OR DELETE ON cotizacion_manual
+  FOR EACH ROW EXECUTE FUNCTION fn_tar_cotizacion_manual_inmutable();
+
+-- La oficial y una manual del mismo día conviven: la unicidad pasó a incluir la fuente. Se retira la anterior.
+DROP INDEX IF EXISTS catalogo.uq_tipo_cambio_moneda_destino_fecha_moneda_origen;
 
 -- R-TAR-14 · cuatro ojos en la versión de un parámetro financiero
 ALTER TABLE version_parametro

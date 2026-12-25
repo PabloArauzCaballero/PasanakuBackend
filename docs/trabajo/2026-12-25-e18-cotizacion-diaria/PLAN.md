@@ -20,7 +20,7 @@
   - Compra, venta u oficial única: se usa la oficial única que publica la portada del BCB. A confirmar: Cumplimiento.
   - Vigencia de 5 días: provisoria. A confirmar: Cumplimiento.
   - Una operación de la madrugada se mide con la última oficial publicada hasta ese momento, que puede ser la del día anterior. A confirmar: Cumplimiento.
-  - Roles de Tesorería que piden y autorizan: consultado a D1.
+  - Roles: piden y autorizan quienes tienen `TESORERIA_OPERAR` (hoy TESORERIA y FINANCE_MANAGER), siempre dos personas. D1 no tiene nada decidido. A confirmar: orquestadora y E13.
 
 ## H1 — Medir con la oficial vigente
 **CA:** Dada una operación en bolivianos, cuando hay una oficial de hasta 5 días, entonces se mide con ella y queda guardado cuál fue; si no la hay, queda pendiente y se mide sola cuando llega.
@@ -32,11 +32,11 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Función de conversión con el redondeo declarado | Divide por la oficial, al par, a 2 decimales; rechaza cero o negativa | `:servicios:cumplimiento:test --tests '*CotizacionDelDolar*'` → verde | TODO |
-| H1.S1.M2 | Elegir la cotización | La más nueva hasta el día de la operación y dentro de la vigencia; el mismo día, la oficial antes que la manual | `integrationTest --tests '*CotizacionDeUmbrales*'` → verde | TODO |
-| H1.S1.M3 | Guardar con qué se midió | Tasa, fecha y fuente en cada medición; la base rechaza una medición en bolivianos sin ellas | el mismo → verde | TODO |
-| H1.S1.M4 | Vencida o ausente queda pendiente y se recupera | A los 5 días mide, a los 6 no; al cargarla se mide sola | el mismo → verde | TODO |
-| H1.S1.M5 | CU-41 y CU-42 usan los dólares ya medidos | Ninguno multiplica ni divide | `:servicios:cumplimiento:integrationTest` → verde | TODO |
+| H1.S1.M1 | Función de conversión con el redondeo declarado | Divide por la oficial, al par, a 2 decimales; rechaza cero o negativa | `:servicios:cumplimiento:test --tests '*CotizacionDelDolar*'` → verde | HECHO |
+| H1.S1.M2 | Elegir la cotización | La más nueva hasta el día de la operación y dentro de la vigencia; el mismo día, la oficial antes que la manual | `integrationTest --tests '*CotizacionDeUmbrales*'` → verde | HECHO |
+| H1.S1.M3 | Guardar con qué se midió | Tasa, fecha y fuente en cada medición; la base rechaza una medición en bolivianos sin ellas | el mismo → verde | HECHO |
+| H1.S1.M4 | Vencida o ausente queda pendiente y se recupera | A los 5 días mide, a los 6 no; al cargarla se mide sola | el mismo → verde | HECHO |
+| H1.S1.M5 | CU-41 y CU-42 usan los dólares ya medidos | Ninguno multiplica ni divide | `:servicios:cumplimiento:integrationTest` → verde | HECHO |
 
 ## H2 — Carga manual por dos personas
 **CA:** Dado un día sin oficial, cuando una persona de Tesorería pide una cotización con su fuente y otra la autoriza, entonces rige para ese día hasta que llegue la oficial.
@@ -48,10 +48,10 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Una oficial y una manual del mismo día conviven | La oficial que llega después entra y gana; la manual no se borra | `:servicios:tarifas:integrationTest --tests '*Cotizacion*'` → verde | TODO |
-| H2.S1.M2 | Pedir | Exige fecha, valor y fuente a la vista; con oficial de ese día se rechaza | el mismo → verde | TODO |
-| H2.S1.M3 | Autorizar o rechazar | Otra persona; dos a la vez resuelven una sola vez; repetir no duplica | el mismo → verde | TODO |
-| H2.S1.M4 | Permisos | Sin token, otro rol o la misma persona no pueden | `:servicios:tarifas:webTest` → verde | TODO |
+| H2.S1.M1 | Una oficial y una manual del mismo día conviven | La oficial que llega después entra y gana; la manual no se borra | `:servicios:tarifas:integrationTest --tests '*Cotizacion*'` → verde | HECHO |
+| H2.S1.M2 | Pedir | Exige fecha, valor y fuente a la vista; con oficial de ese día se rechaza | el mismo → verde | HECHO |
+| H2.S1.M3 | Autorizar o rechazar | Otra persona; dos a la vez resuelven una sola vez; repetir no duplica | el mismo → verde | HECHO |
+| H2.S1.M4 | Permisos | Sin token, otro rol o la misma persona no pueden | `:servicios:tarifas:webTest` → verde | HECHO |
 | H2.S1.M5 | Pantalla | Pedir, ver la fuente y autorizar, en tres anchos y dos temas | pruebas y capturas miradas del backoffice | TODO |
 
 ## H3 — Aviso antes de vencer
@@ -64,7 +64,10 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Regla y guía | Suena a los 3 días y calla a los 2 | `despliegue/ensayos/alarmas/ensayo_alarmas.sh` → PASS | TODO |
+| H3.S1.M1 | Regla y guía | Suena a los 3 días y calla a los 2 | `despliegue/ensayos/alarmas/ensayo_alarmas.sh` → PASS | DESCARTADO |
+
+H3.S1.M1 se descarta: la ALR-25 de E6 (condición 100) ya vigila la misma cotización, a los 3 días, con aviso a Tesorería. Se le pidió que
+su texto nombre también las operaciones sin medir.
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

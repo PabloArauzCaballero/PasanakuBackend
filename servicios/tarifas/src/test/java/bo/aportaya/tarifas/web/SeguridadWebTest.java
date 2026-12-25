@@ -36,6 +36,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private ParametrosWeb parametrosWeb;
 
     @MockitoBean
+    private CotizacionesDelDolarWeb cotizacionesDelDolarWeb;
+
+    @MockitoBean
     private CU30CotizarComision cu30CotizarComision;
 
     @MockitoBean

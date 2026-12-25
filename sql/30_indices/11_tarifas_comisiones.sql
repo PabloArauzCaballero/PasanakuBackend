@@ -52,6 +52,15 @@ CREATE INDEX IF NOT EXISTS ix_version_parametro_estado
 CREATE UNIQUE INDEX IF NOT EXISTS uq_version_parametro_clave_idempotencia
   ON tarifas.version_parametro (clave_idempotencia);
 
+CREATE INDEX IF NOT EXISTS ix_cotizacion_manual_fecha
+  ON tarifas.cotizacion_manual (fecha);
+
+CREATE INDEX IF NOT EXISTS ix_cotizacion_manual_estado
+  ON tarifas.cotizacion_manual (estado);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cotizacion_manual_clave_idempotencia
+  ON tarifas.cotizacion_manual (clave_idempotencia);
+
 CREATE INDEX IF NOT EXISTS ix_parametro_congelado_grupo_grupo_id
   ON tarifas.parametro_congelado_grupo (grupo_id);
 

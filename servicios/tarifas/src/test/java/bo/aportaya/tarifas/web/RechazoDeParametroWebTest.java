@@ -44,6 +44,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 @Import(ParametrosWeb.class)
 @MockitoBean(
         types = {
+            CotizacionesDelDolarWeb.class,
             ConsultarCostosDeProveedor.class,
             ConsultarTarifarioVigente.class,
             ConsultarTarifarios.class,

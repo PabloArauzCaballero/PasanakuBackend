@@ -261,6 +261,18 @@ quede rastro (DECISIONES, tanda 6).
 
 ---
 
+### `CotizacionManual` / `cotizacion_manual`
+
+**Qué es.** El pedido de cargar a mano cuántos bolivianos vale un dólar un día en que falta la cotización oficial.
+
+**Para qué sirve (negocio).** Si la página del Banco Central no responde varios días, las operaciones en bolivianos quedan sin medir contra los umbrales. Tesorería puede cargar el valor publicado, con su fuente a la vista.
+
+**Por qué debe existir.** Un valor cargado a mano decide qué se informa. Por eso lo pide una persona y lo autoriza otra, y queda quién, cuándo y de dónde salió.
+
+**A nivel de sistema.** `estado` ∈ PEDIDA/AUTORIZADA/RECHAZADA; resuelta no se toca (R-TAR-28). Al autorizarla se escribe en `catalogo.tipo_cambio` con `fuente = 'MANUAL'`, en la misma transacción. Una sola pedida o autorizada por día. No sirve para cobrar comisiones: esas usan solo la oficial (CU-30).
+
+*Fuente: condición 102; `servicios/tarifas/.../CargarCotizacionManual.java`.*
+
 ### `VersionParametro` / `version_parametro`
 
 **Qué es.** Un valor de un parámetro, con su vigencia, su procedencia, quién lo propuso y quién —otra persona— lo
