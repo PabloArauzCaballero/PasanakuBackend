@@ -70,9 +70,8 @@ public final class MedidasDeImagen {
             String trozo = new String(d, i, 4, StandardCharsets.US_ASCII);
             int largo = b.getInt(i + 4);
             int en = i + 8;
-            // Sin animados: sus cuadros traen trozos adentro y una foto de producto no los necesita. Y todo largo tiene
-            // que
-            // entrar en lo que queda: uno negativo hacia retroceder el recorrido y el hilo no terminaba nunca.
+            // Sin animados: traen trozos adentro y una foto de producto no los necesita.
+            // Todo largo entra en lo que queda: uno negativo retrocedia y el hilo no terminaba nunca.
             if (trozo.startsWith("ANM") || largo < 0 || largo > d.length - en || !medidas(b, trozo, en)) {
                 return false;
             }

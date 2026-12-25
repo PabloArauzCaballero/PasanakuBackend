@@ -115,9 +115,8 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
         cuerpo.put("referenciaId", a.compraId().toString());
         cuerpo.put("expiraEn", a.expiraEn().toInstant().toString());
         socio.ifPresent(s -> cuerpo.put("socioComercialId", s.toString()));
-        // Sin evidencia no va el campo: vacio es un 400 de esquema. Si se admite o falta confirmar (AP-CU13-12) lo
-        // decide
-        // nucleo, que es quien tiene la exigencia.
+        // Sin evidencia no va el campo: vacio es un 400 de esquema.
+        // Si la compra se admite igual o falta confirmarla (AP-CU13-12) lo decide nucleo, que tiene la exigencia.
         a.evidenciaMfa().filter(e -> !e.isBlank()).ifPresent(e -> {
             var confirmacion = new LinkedHashMap<String, Object>();
             confirmacion.put("publicacionId", a.publicacionId().toString());
@@ -227,10 +226,8 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
             return Resultado.NO_DISPONIBLE;
         }
         return switch (codigo) {
-            // Tarifas no contesto o tiene mal cargada la comision, falta una cuenta de sistema, o nucleo no reconocio a
-            // este servicio: se arregla
-            // del
-            // otro lado y la misma operacion despues sale bien. Como rechazo, el negocio no cobraba nunca.
+            // Tarifas no contesto o tiene mal cargada la comision, falta una cuenta de sistema o el permiso de este
+            // servicio. Se arregla del otro lado y la misma operacion sale bien; como rechazo, el negocio no cobraba.
             case "AP-CU13-06", "AP-CU13-07", "AP-CU13-11", "AP-CU13-09", "AP-SEG-01" -> Resultado.NO_DISPONIBLE;
             case "AP-CU13-01" -> Resultado.SALDO_INSUFICIENTE;
             case "AP-CU13-03" -> Resultado.YA_CERRADA;
