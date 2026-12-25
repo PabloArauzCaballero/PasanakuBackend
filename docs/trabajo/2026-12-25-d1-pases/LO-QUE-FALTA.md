@@ -1,6 +1,6 @@
 # Lo que falta aprobar para TEST: 28
 
-Generado el 25/12, 22:46 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
+Generado el 25/12, 22:48 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
 | # | Condición | Dueña | Revisora | Unión | Qué falta |
 |---|---|---|---|---|---|
@@ -12,8 +12,8 @@ Generado el 25/12, 22:46 UTC, mirado contra GitHub ese día, con las correccione
 | 120 | Solo quien atiende hoy un negocio lee sus chats | E7 | R4 | última | Escrita en dc28cc37d, sin subir: espera el permiso del usuario |
 | 216 | Un control contra listas simuladas se muestra como simulado en el alta y en Cumplimiento, y producción no arranca con ellas | E7 | R4 y R2 | última | Escrita en ff485599b, sin subir: espera el permiso del usuario |
 | 218 | Lo que ve un usuario del negocio en la analítica respeta las sucursales que tiene asignadas | E7 | R4 | última | Escrita en 873594312, sin subir: espera el permiso del usuario |
-| 58 | Una dependencia caída no hace que Kong deje afuera a un servicio entero | E10 | R4 ya dio conforme | 9 (222cefc12), copiado en f0d2fa3be, mismo cambio | Que E10 y R4 digan por escrito que la cierra |
-| 209 | El borde distingue un servicio caído de una respuesta de error puntual, y un archivo inexistente se contesta como tal | E10 y T1 | R4 | #1182, pedido para la 9; el resto, última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8) |
+| 58 | Una dependencia caída no hace que Kong deje afuera a un servicio entero | E10 | R4 ya dio conforme | 9 (4452dfc2a), copiado en f0d2fa3be, mismo cambio | Que E10 y R4 digan por escrito que la cierra |
+| 209 | El borde distingue un servicio caído de una respuesta de error puntual, y un archivo inexistente se contesta como tal | E10 y T1 | R4 | #1182, dentro de la 9 (4452dfc2a); el resto, última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8) |
 | 38 | Una devolución de cuota pagada por QR no puede figurar hecha sin mover la plata | E5 | R5, R7 y R1 | última (d430fcbb1, contiene la 219); **frena** | Los tres vistos, y T2 en ejecución. La función completa va después de TEST |
 | 238 | El cierre diario se completa cada día y hay extractos | E15 | R7 y R1; E4 repite | última; **frena** | Los dos arreglos juntos (E15), los vistos, y el detalle para cerrar los días atrasados |
 | 203 | Toda recarga cobrada por el proveedor termina acreditada una sola vez o visible para Tesorería con alarma y aviso, también si se confirma ta | E6 | R1, R7 y T2 | última (#1186, 3a3b02238) | En revisión |
@@ -30,7 +30,7 @@ Generado el 25/12, 22:46 UTC, mirado contra GitHub ese día, con las correccione
 | 239 | «Cambiar contraseña» funciona en la app, de punta a punta | E4 | R2 y R6 | última; **frena** | El arreglo y los vistos |
 | 240 | No se abre un expediente por mora a quien ya pagó o tiene la cuota reprogramada | E6 | R1 | última (#1188), si llega con visto | E6 rehace el arreglo. No frena: si no llega, pasa a producción (orquestadora) |
 | 7 | #977 con sucursal validada y alta de proveedor completa | E7 y T2 | R2 | ya en `dev`; depende de la 216 y la 218 | T2 la recorre sobre la 8+9. Se completa recién con la 216 desplegada. En local, 121 de 122 comprobaciones; la que falta es la 218 |
-| 70 | Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte | E17 | R4 | ya en `dev` | Que E17 confirme su parte |
+| 70 | Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte | E17 y E4; E2 y E5 | R4 | sin definir | El servidor, casi (E17 lo completa); la app no tiene pantalla. Falta que la orquestadora defina qué se exige en TEST, y que el usuario decida si se puede pedir ayuda estando suspendido |
 | 204 | Pasos previos del pase, con freno si fallan: topics de Kafka declarados creados antes de arrancar, cuentas de servicio resincronizadas y aut | D1 y T1 | orquestadora | la guía, y la 8 | Entrar la 8 (alarmas) y repetir los frenos en el ensayo final |
 
 **Pueden entrar, sin frenar** (orquestadora): los tableros propios de E16 (`-h26`, 60294bd29), con R5 y R7 conformes (F1); falta el visto de R6 sobre ese commit; y los anuncios de E8 (7bf190961), con revisión. Si no llegan a la última unión, van inmediatamente después de TEST.

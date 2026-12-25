@@ -10,8 +10,8 @@ FILAS = '''
 120 | E7 | R4 | última | Escrita en dc28cc37d, sin subir: espera el permiso del usuario
 216 | E7 | R4 y R2 | última | Escrita en ff485599b, sin subir: espera el permiso del usuario
 218 | E7 | R4 | última | Escrita en 873594312, sin subir: espera el permiso del usuario
-58 | E10 | R4 ya dio conforme | 9 (222cefc12), copiado en f0d2fa3be, mismo cambio | Que E10 y R4 digan por escrito que la cierra
-209 | E10 y T1 | R4 | #1182, pedido para la 9; el resto, última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8)
+58 | E10 | R4 ya dio conforme | 9 (4452dfc2a), copiado en f0d2fa3be, mismo cambio | Que E10 y R4 digan por escrito que la cierra
+209 | E10 y T1 | R4 | #1182, dentro de la 9 (4452dfc2a); el resto, última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8)
 38 | E5 | R5, R7 y R1 | última (d430fcbb1, contiene la 219); **frena** | Los tres vistos, y T2 en ejecución. La función completa va después de TEST
 238 | E15 | R7 y R1; E4 repite | última; **frena** | Los dos arreglos juntos (E15), los vistos, y el detalle para cerrar los días atrasados
 203 | E6 | R1, R7 y T2 | última (#1186, 3a3b02238) | En revisión
@@ -28,7 +28,7 @@ FILAS = '''
 239 | E4 | R2 y R6 | última; **frena** | El arreglo y los vistos
 240 | E6 | R1 | última (#1188), si llega con visto | E6 rehace el arreglo. No frena: si no llega, pasa a producción (orquestadora)
 7 | E7 y T2 | R2 | ya en `dev`; depende de la 216 y la 218 | T2 la recorre sobre la 8+9. Se completa recién con la 216 desplegada. En local, 121 de 122 comprobaciones; la que falta es la 218
-70 | E17 | R4 | ya en `dev` | Que E17 confirme su parte
+70 | E17 y E4; E2 y E5 | R4 | sin definir | El servidor, casi (E17 lo completa); la app no tiene pantalla. Falta que la orquestadora defina qué se exige en TEST, y que el usuario decida si se puede pedir ayuda estando suspendido
 204 | D1 y T1 | orquestadora | la guía, y la 8 | Entrar la 8 (alarmas) y repetir los frenos en el ensayo final
 '''.strip().split('\n')
 F = [[c.strip() for c in l.split(' | ')] for l in FILAS]; assert all(len(f) == 5 for f in F), [f for f in F if len(f) != 5]
