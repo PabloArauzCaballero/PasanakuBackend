@@ -14,15 +14,21 @@ import java.util.UUID;
  * {@code identidad} lleva el claim {@code ligadura} = {@link #huella()} de la cuenta, el destino, el monto, la moneda y la
  * clave de idempotencia; aqui se recalcula con lo que el servidor realmente va a ejecutar y se compara.
  *
+ * <p>Desde 3.0.0 la misma forma confirma los otros actos que mueven saldo ({@link Proposito}); en ellos {@code destinoId} es un
+ * {@link DestinoDeConfirmacion}. El nombre de la clase se conserva: es el del pacto.
+ *
  * <p>El algoritmo es un contrato entre servicios (contratos/pactos/nucleo-financiero-identidad-step-up-ligado-al-retiro.json) y tiene un vector de
  * prueba fijo en los dos lados: cambiarlo en uno solo rompe el pacto, no la compilacion.
  */
-public record LigaduraDeRetiro(UUID cuentaId, UUID destinoId, Dinero monto, String clave) {
+public record LigaduraDeRetiro(Proposito proposito, UUID cuentaId, UUID destinoId, Dinero monto, String clave) {
 
-    /** Version del texto canonico. Cambiar el orden o el formato exige una version nueva y convivencia (regla 98.1.3). */
-    static final String VERSION = "retiro-v1";
+    /** La de un retiro, como desde F1.L4.M17. */
+    public LigaduraDeRetiro(UUID cuentaId, UUID destinoId, Dinero monto, String clave) {
+        this(Proposito.RETIRO, cuentaId, destinoId, monto, clave);
+    }
 
     public LigaduraDeRetiro {
+        Objects.requireNonNull(proposito, "proposito");
         Objects.requireNonNull(cuentaId, "cuentaId");
         Objects.requireNonNull(destinoId, "destinoId");
         Objects.requireNonNull(monto, "monto");
@@ -33,7 +39,7 @@ public record LigaduraDeRetiro(UUID cuentaId, UUID destinoId, Dinero monto, Stri
     String canonico() {
         return String.join(
                 "|",
-                VERSION,
+                proposito.version(),
                 cuentaId.toString(),
                 destinoId.toString(),
                 monto.monto().setScale(2, RoundingMode.UNNECESSARY).toPlainString(),

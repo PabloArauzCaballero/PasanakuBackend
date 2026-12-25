@@ -486,6 +486,7 @@ CREATE TRIGGER tg_beneficiario_sustituido_inmutable
 | R-BIL-35 | Un instrumento de fondeo es de una persona o de un socio, nunca de los dos ni de ninguno, y la cuenta del negocio es de un solo socio | Retiro a cuenta verificada (regla 91.3.3) · ADR-065 | [[CU-149 Retirar el saldo del socio]] |
 | R-BIL-37 | La comisión de Pasanaku en una orden de cobro es una línea aparte dentro del mismo QR: nunca negativa, nunca toda la orden (la cuota al pozo, `monto_exacto - monto_comision`, queda positiva: no sale del pozo) y, si es mayor que cero, trae la cotización de `tarifas` que la fijó | RN-18 · D21 (comisión única, sin descuentos ni exenciones, nunca del pozo) · regla 91.1 | [[CU-21 Cobrar el aporte del período]] |
 | R-BIL-38 | La retención de un retiro la cierra solo su orden: liberada únicamente si la orden está RECHAZADA, ejecutada únicamente si está PAGADA, y no vence mientras la orden esté viva | Nada del retiro se libera ni se gasta dos veces (F1.L4.M21, regla 91.1.5) | [[CU-13 Retener y liberar saldo]] |
+| R-BIL-39 | Un rescate de inversión dice de qué orden sale y nunca acredita más que el capital de esa orden que todavía está en la custodia, contando los reversos | El rescate de una persona no se paga con capital de otra | [[CU-125 Liquidar el rescate y acreditar al titular]] |
 
 ```sql
 -- R-BIL-01 · partida doble interna (diferido: se valida al COMMIT)
@@ -698,8 +699,11 @@ END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
 
 REVOKE ALL ON FUNCTION aportes.fn_webhook_mantener_particiones(DATE, INT, INT, BOOLEAN) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION aportes.fn_webhook_mantener_particiones(DATE, INT, INT, BOOLEAN) TO svc_aportes;
-CREATE UNIQUE INDEX uq_cotizacion_idem
-  ON cotizacion_comision (referencia_id, clave_idempotencia);
+-- R-TAR-23 · la clave es de quien cotiza: otra cuenta con la misma referencia y la misma clave tiene SU cotizacion, no
+-- recibe la ajena ni la traba. El indice anterior no miraba la cuenta.
+DROP INDEX IF EXISTS tarifas.uq_cotizacion_idem;
+CREATE UNIQUE INDEX uq_cotizacion_idem_por_cuenta
+  ON cotizacion_comision (cotizada_por, referencia_id, clave_idempotencia) NULLS NOT DISTINCT;
 CREATE UNIQUE INDEX uq_token_verificacion_idem ON token_verificacion (
     COALESCE(usuario_id, '00000000-0000-0000-0000-000000000000'::uuid),
     clave_idempotencia);
@@ -865,6 +869,12 @@ CREATE UNIQUE INDEX uq_tx_compra_mercado_origen
 -- CORR-C H5 · una compra a un aliado (su retencion) se paga una sola vez.
 CREATE UNIQUE INDEX uq_tx_compra_aliado_origen
   ON transaccion_billetera (origen_id) WHERE tipo = 'COMPRA_A_ALIADO';
+-- Una entrega sale de la billetera del grupo una sola vez, llegue el aviso que llegue.
+CREATE UNIQUE INDEX uq_tx_entrega_origen
+  ON transaccion_billetera (origen_id) WHERE tipo = 'ENTREGA_DE_FONDO';
+-- Y una cobertura sale del fondo hacia el grupo una sola vez.
+CREATE UNIQUE INDEX uq_tx_cobertura_origen
+  ON transaccion_billetera (origen_id) WHERE tipo = 'COBERTURA_GARANTIA';
 
 -- R-BIL-25 · una custodia de inversion activa por moneda
 --
@@ -878,6 +888,94 @@ CREATE UNIQUE INDEX uq_cuenta_custodia_inversion_moneda
 CREATE UNIQUE INDEX uq_cuenta_obligacion_aliados_moneda
   ON cuenta_billetera (moneda)
   WHERE tipo = 'OBLIGACION_ALIADOS' AND estado <> 'CERRADA';
+
+-- R-BIL-39 · el rescate de una inversion sale del capital de ESA inversion
+--
+-- La custodia es una sola cuenta por moneda (R-BIL-25): su saldo es de todos los que invirtieron. Comparar el rescate
+-- contra ese total deja que la ganancia de una persona, que el aliado todavia no entrego, se pague con el capital de otra.
+-- La orden de inversion es el `origen_id` de la transaccion INVERSION.
+--
+-- Un reverso (CU-14) NO cambia el estado del original: agrega otra transaccion y su fila en `reverso_transaccion`. Por eso se
+-- sigue esa cadena: cada reverso deshace el efecto de lo que reversa, y reversar un reverso lo vuelve a poner. Reversar una
+-- inversion ya rescatada se rechaza (se pagaria dos veces) y reversar un rescate devuelve ese capital a la orden.
+--
+-- El candado consultivo es por orden: rescates y reversos simultaneos se turnan y cada uno ve lo que hizo el otro.
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_capital_en_custodia(p_orden UUID, p_moneda TEXT) RETURNS NUMERIC AS $$
+  WITH RECURSIVE efecto AS (
+    SELECT t.id, CASE WHEN t.tipo = 'INVERSION' THEN t.monto_total ELSE -t.monto_total END AS monto
+      FROM nucleo_financiero.transaccion_billetera t
+     WHERE t.estado = 'APLICADA' AND t.moneda = p_moneda
+       AND ((t.tipo = 'INVERSION' AND t.origen_id = p_orden)
+         OR (t.tipo = 'RESCATE_INVERSION' AND t.orden_inversion_id = p_orden))
+    UNION ALL
+    SELECT r.transaccion_reverso_id, -e.monto
+      FROM efecto e
+      JOIN nucleo_financiero.reverso_transaccion r ON r.transaccion_original_id = e.id
+     WHERE r.transaccion_reverso_id IS NOT NULL AND r.estado <> 'RECHAZADO'
+  )
+  SELECT COALESCE(SUM(monto), 0) FROM efecto
+$$ LANGUAGE sql SET search_path = pg_catalog, pg_temp;
+
+-- La orden de inversion de una transaccion, aunque sea el reverso (de un reverso...) de una inversion o de un rescate.
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_orden_de_inversion(p_transaccion UUID) RETURNS UUID AS $$
+  WITH RECURSIVE origen AS (
+    SELECT p_transaccion AS id
+    UNION
+    SELECT r.transaccion_original_id
+      FROM origen o JOIN nucleo_financiero.reverso_transaccion r ON r.transaccion_reverso_id = o.id
+  )
+  SELECT CASE WHEN t.tipo = 'INVERSION' THEN t.origen_id ELSE t.orden_inversion_id END
+    FROM origen o JOIN nucleo_financiero.transaccion_billetera t ON t.id = o.id
+   WHERE t.tipo IN ('INVERSION', 'RESCATE_INVERSION')
+$$ LANGUAGE sql SET search_path = pg_catalog, pg_temp;
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_exigir_capital_propio(p_orden UUID, p_moneda TEXT) RETURNS void AS $$
+DECLARE
+  v_queda NUMERIC;
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('orden_inversion:' || p_orden::text, 0));
+  v_queda := nucleo_financiero.fn_bil_capital_en_custodia(p_orden, p_moneda);
+  IF v_queda < 0 THEN
+    RAISE EXCEPTION 'R-BIL-39: la orden de inversion % devolveria % mas que su capital', p_orden, -v_queda;
+  END IF;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_rescate_dentro_del_capital() RETURNS trigger AS $$
+DECLARE
+  v_orden UUID;
+BEGIN
+  v_orden := CASE WHEN NEW.tipo = 'INVERSION' THEN NEW.origen_id ELSE NEW.orden_inversion_id END;
+  IF v_orden IS NULL THEN
+    -- Los rescates anteriores a esta regla no dicen su orden: se pueden reversar, no crear.
+    IF TG_OP = 'INSERT' THEN
+      RAISE EXCEPTION 'R-BIL-39: el rescate % no dice de que orden de inversion sale', NEW.id;
+    END IF;
+    RETURN NULL;
+  END IF;
+  PERFORM nucleo_financiero.fn_bil_exigir_capital_propio(v_orden, NEW.moneda);
+  RETURN NULL;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+CREATE TRIGGER tg_transaccion_rescate_dentro_del_capital
+  AFTER INSERT OR UPDATE OF estado ON transaccion_billetera
+  FOR EACH ROW WHEN (NEW.tipo IN ('INVERSION', 'RESCATE_INVERSION'))
+  EXECUTE FUNCTION nucleo_financiero.fn_bil_rescate_dentro_del_capital();
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_reverso_dentro_del_capital() RETURNS trigger AS $$
+DECLARE
+  v_orden UUID;
+BEGIN
+  v_orden := nucleo_financiero.fn_bil_orden_de_inversion(NEW.transaccion_original_id);
+  IF v_orden IS NOT NULL THEN
+    PERFORM nucleo_financiero.fn_bil_exigir_capital_propio(v_orden, t.moneda)
+       FROM nucleo_financiero.transaccion_billetera t WHERE t.id = NEW.transaccion_original_id;
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+CREATE TRIGGER tg_reverso_dentro_del_capital
+  AFTER INSERT OR UPDATE OF transaccion_reverso_id, estado ON reverso_transaccion
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_reverso_dentro_del_capital();
 
 -- R-BIL-26 · una retencion de inversion o de compra nombra lo que la motiva
 ALTER TABLE retencion_saldo
@@ -1402,6 +1500,7 @@ ALTER TABLE limite_operativo_billetera
 | R-TAR-20 | Un cargo se cobra en la moneda de su devengo: un cobro en otra moneda no cae en ninguna liquidación por moneda | Regla 91.1.2 y P-27 (REV-7 R7-32) | [[CU-31 Devengar y cobrar la comisión]] |
 | R-TAR-21 | Una versión de tarifario por clave de idempotencia: reintentar la publicación no clona otra versión ni emite otro evento | Idempotencia (regla 91.1.4, 91.2.4) · dec7 H1.S1.M4 | [[CU-34 Publicar un tarifario nuevo con preaviso]] |
 | R-TAR-22 | Quien solicita la devolución de una comisión no la autoriza: dos personas, dos peticiones | Cuatro ojos reales (P-13) · dec7 H1.S1.M3 | [[CU-33 Devolver comisión y emitir nota de crédito]] |
+| R-TAR-23 | Una cotización es de quien la pidió: con la misma clave, otra cuenta obtiene la suya, y la misma cuenta con otro importe, hecho o tarifario se rechaza | Idempotencia (regla 91.1.4) · revisión de #991, 2026-12-25 | [[CU-30 Cotizar la comisión antes de operar]] |
 
 ```sql
 -- R-TAR-01 · un solo tarifario vigente por código y rango
@@ -3591,6 +3690,7 @@ CREATE TRIGGER tg_notificacion_supresion
 | R-GAR-16 | El descargo, su historial y su evidencia los lee solo el titular del expediente o quien lo gestiona; el imputado presenta su descargo pero no lo resuelve: el estado lo cambia un rol privilegiado o el sistema, y nunca queda el imputado como quien resolvió | Debido proceso (regla 91.4, 91.2.5) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 | R-GAR-17 | La apelación de un descargo rechazado no la resuelve el imputado ni quien resolvió ese descargo (cuatro ojos reales) | Debido proceso (regla 91.4, 91.2.5; F1.S2.M1) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 | R-GAR-18 | Todo importe de las tablas de garantía que sobreviven al modelo A (deuda, subrogación, abono de recuperación, movimiento del fondo, castigo y quita) es mayor o igual que cero: el signo lo da el tipo o la cuenta, no el número | Dinero (regla 91.2.2; F1.L2.M11) | [[CU-29 Devolver los aportes del fondo de garantía]] |
+| R-GAR-19 | El reverso que llega antes que su recargo queda registrado una sola vez por transacción original, y solo lo ve el sistema | Exactitud del dinero (regla 91.1.4, 98.3.4) | [[CU-29 Devolver los aportes del fondo de garantía]] |
 
 ```sql
 -- R-GAR-01 · notificar es lo que hace correr el plazo, y el plazo se persiste
@@ -3694,6 +3794,17 @@ BEGIN
       ADD CONSTRAINT ck_abono_recuperacion_clave CHECK (clave_idempotencia IS NOT NULL) NOT VALID;
   END IF;
 END $$;
+
+-- R-GAR-19 · el reverso que llegó antes que su recargo. Solo lo escribe y lo lee el sistema (el consumidor de eventos): ni
+-- una persona ni el backoffice tienen nada que hacer acá. Append-only: ver scripts/modelo.py.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_reverso_sin_recargo_original
+  ON reverso_sin_recargo (transaccion_original_id);
+ALTER TABLE reverso_sin_recargo ENABLE ROW LEVEL SECURITY;
+ALTER TABLE reverso_sin_recargo FORCE ROW LEVEL SECURITY;
+CREATE POLICY pol_reverso_sin_recargo_lectura ON reverso_sin_recargo
+  FOR SELECT TO rol_aplicacion USING (fn_seg_es_sistema());
+CREATE POLICY pol_reverso_sin_recargo_alta ON reverso_sin_recargo
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
 
 -- R-GAR-16 · el descargo y su expediente (REV1-R3-03, regla 91.4). Las tres tablas hijas del expediente no tenían RLS:
 -- con svc_garantia y el contexto del imputado se podía `UPDATE descargo_participante SET estado = 'ACEPTADO'` (se

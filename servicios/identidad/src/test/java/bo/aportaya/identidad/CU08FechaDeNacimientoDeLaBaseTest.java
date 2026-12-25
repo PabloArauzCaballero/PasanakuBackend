@@ -9,7 +9,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -25,9 +24,7 @@ class CU08FechaDeNacimientoDeLaBaseTest extends BaseDeGobiernoCU08 {
                         "T-" + id.toString().substring(0, 8).toUpperCase(java.util.Locale.ROOT))
                 .set(USUARIO.NOMBRES, "Prueba")
                 .set(USUARIO.APELLIDOS, "Sintetica")
-                .set(
-                        USUARIO.TELEFONO_E164,
-                        "+5917" + ThreadLocalRandom.current().nextInt(1_000_000, 9_999_999))
+                .set(USUARIO.TELEFONO_E164, TelefonosDePrueba.unico())
                 .set(USUARIO.ESTADO, "ACTIVO")
                 .set(USUARIO.NIVEL_KYC, "NINGUNO")
                 .set(USUARIO.IDIOMA, "ES_BO")

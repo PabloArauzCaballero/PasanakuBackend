@@ -88,7 +88,7 @@ class MiCobroWebTest {
         UUID entrega = UUID.randomUUID();
         var cobro = new ConsultarMiCobro.MiCobro(
                 GRUPO,
-                Optional.of(new MiCuenta(UUID.randomUUID(), "****8899", "Banco", "VERIFICADA", null)),
+                Optional.of(new MiCuenta(UUID.randomUUID(), "****8899", "Banco", "VERIFICADA", "BOB", null)),
                 Optional.of(new MiEntrega(
                         entrega,
                         "PROGRAMADA",

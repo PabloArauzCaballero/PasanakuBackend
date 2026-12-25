@@ -288,7 +288,7 @@ package "Entrada y salida de dinero" {
     - id: UUID
     - jti: UUID <<UQ, consumo de un solo uso del JWT de evidencia step-up>>
     - usuarioId: UUID
-    - proposito: String <<RETIRO | CAMBIO_CUENTA | ADMIN>>
+    - proposito: String <<RETIRO | PAGO_QR | TRANSFERENCIA | COMPRA | CAMBIO_CUENTA | ADMIN>>
     - consumidaEn: DateTime
   }
 
@@ -683,6 +683,7 @@ entity "transaccion_billetera" as txbill {
   # iniciada_por : UUID <<FK, NULL>>
   origen_tipo : VARCHAR(30) <<CK>>
   origen_id : UUID <<IDX, polimorfica>>
+  orden_inversion_id : UUID <<NULL, IDX, polimorfica>>
   canal : VARCHAR(15) <<CK>>
   ip_origen : INET <<NULL>>
   clave_idempotencia : VARCHAR(100)

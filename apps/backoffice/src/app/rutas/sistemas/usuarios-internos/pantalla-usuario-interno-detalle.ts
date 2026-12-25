@@ -9,6 +9,7 @@ import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pant
 import { Migas } from '@aportaya/ui/migas/migas'
 import { SeccionClaveValor, type ClaveValor } from '@aportaya/ui/seccion-clave-valor/seccion-clave-valor'
 import { Sesion } from '../../../nucleo/sesion'
+import { EstadoDeInvitacion } from '../../acceso/invitacion/estado-de-invitacion'
 import type { SalidaAsignacionDeRol, UsuarioInternoFicha } from '../dominio/gobierno-de-accesos'
 import { usuarioInterno } from '../dominio/usuarios-internos'
 import { PERMISOS_DE_GESTION_DE_PERSONAL } from '../personal-y-accesos'
@@ -26,7 +27,7 @@ import { ModalCompletarFecha } from './modal-completar-fecha'
 @Component({
   selector: 'ap-pantalla-usuario-interno-detalle',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, CabeceraDeSeccion, ChipEstado, EstadoDePantalla, GestorDeUsuarioInterno, Migas, ModalAsignarRol, ModalCompletarFecha, RouterLink, SeccionClaveValor],
+  imports: [Alerta, Boton, CabeceraDePagina, CabeceraDeSeccion, ChipEstado, EstadoDeInvitacion, EstadoDePantalla, GestorDeUsuarioInterno, Migas, ModalAsignarRol, ModalCompletarFecha, RouterLink, SeccionClaveValor],
   template: `
     <section class="pantalla">
       <ap-migas [migas]="[{ texto: 'Usuarios internos', ruta: '/sistemas/usuarios-internos' }, { texto: titulo() }]" />
@@ -66,6 +67,7 @@ import { ModalCompletarFecha } from './modal-completar-fecha'
               <ap-chip-estado [tono]="u.estado === 'ACTIVO' ? 'ok' : u.estado === 'BAJA_LABORAL' ? 'neutro' : 'aviso'">{{ etiquetaDeEstado(u.estado) }}</ap-chip-estado>
               <ap-chip-estado [tono]="u.tieneSegundoFactor ? 'ok' : 'error'">Segundo factor {{ u.tieneSegundoFactor ? 'configurado' : 'pendiente' }}</ap-chip-estado>
             </div>
+            @if (!u.tieneSegundoFactor && u.estado === 'ACTIVO') { <ap-estado-de-invitacion [usuarioId]="u.id" [gestiona]="gestiona()" /> }
             <ap-seccion-clave-valor titulo="Datos de organización" [items]="datos()" />
             <section aria-labelledby="titulo-roles">
               <ap-cabecera-de-seccion idTitulo="titulo-roles" icono="escudo" [titulo]="t.rolesAsignados" />

@@ -28,7 +28,6 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -50,7 +49,7 @@ class CU04FactorPorCorreoDeOperadorTest extends BaseDeCU04 {
                 correo,
                 new CodigosDeDesafioEnBase(dsl, new SecretoDeInvitacion("pepper-de-prueba-de-al-menos-32-caracteres")),
                 Reloj.delSistema());
-        var correos = new CorreoDeAccesoRepositorio(proteccion);
+        var correos = PiezasDeOperador.correos();
         encendido = new CU04Autenticar(
                 datos,
                 new UsuarioRepositorio(),
@@ -60,7 +59,8 @@ class CU04FactorPorCorreoDeOperadorTest extends BaseDeCU04 {
                 correos,
                 new Outbox("identidad"),
                 Reloj.delSistema(),
-                new FactorPorCorreoDeOperador(true));
+                new FactorPorCorreoDeOperador(true),
+                PiezasDeOperador.acceso());
         stepUpEncendido = stepUp(datos, desafio, correos, new FactorPorCorreoDeOperador(true));
         stepUpApagado = stepUp(datos, desafio, correos, FactorPorCorreoDeOperador.APAGADO);
     }
@@ -170,14 +170,14 @@ class CU04FactorPorCorreoDeOperadorTest extends BaseDeCU04 {
 
     @Test
     @DisplayName(
-            "Dado el interruptor APAGADO (como en produccion) y un operador con correo verificado y sin TOTP · Cuando ingresa · Entonces AP-CU04-06 y no se manda correo, igual que hoy")
-    void apagadoIgualQueHoy() {
+            "Dado el interruptor APAGADO (como en produccion) y un operador con correo verificado y sin TOTP · Cuando ingresa · Entonces solo puede activar su autenticador (AP-CU04-14) y no se abre sesion")
+    void apagadoSoloActivaElAutenticador() {
         Operador op = operadorConCorreo();
 
         ResultadoDeAutenticacion resultado = ingresar(cu04, op, Optional.empty());
 
-        assertThat(resultado.codigo()).map(c -> c.valor()).contains("AP-CU04-06");
-        assertThat(enviadosA(op.correo())).isEmpty();
+        assertThat(resultado.codigo()).map(c -> c.valor()).contains("AP-CU04-14");
+        assertThat(enviadosA(op.correo())).hasSize(1);
         assertThat(sesionesDe(op.id())).isZero();
     }
 
@@ -267,7 +267,7 @@ class CU04FactorPorCorreoDeOperadorTest extends BaseDeCU04 {
     }
 
     private static String telefono() {
-        return "+5917" + ThreadLocalRandom.current().nextInt(1_000_000, 9_999_999);
+        return TelefonosDePrueba.unico();
     }
 
     private ResultadoDeAutenticacion ingresar(CU04Autenticar caso, Operador op, Optional<String> codigo) {
