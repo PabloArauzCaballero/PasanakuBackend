@@ -139,10 +139,10 @@ En `dev` hay poco de lo pedido: la tienda de la app, el QR del autenticador al i
 
 | Prio | Hueco | Propuesta |
 |---|---|---|
-| **P0** | **Quien olvida su clave no puede volver a entrar** (ejecutado): `sesion_pie.dart` no navega y el servidor solo recupera operadores | E12 y E2 |
-| P1 | Un menor puede abrir billetera por la API (ejecutado) | E12 |
-| P1 | Un tercero puede bloquear la cuenta de otra persona (ejecutado) | E12 |
-| P1 | Ninguna alarma avisa de una operación sin asiento (leído) | E6 |
+| **P0** | **Quien olvida su clave no puede volver a entrar** (ejecutado): `sesion_pie.dart` no navega y el servidor solo recupera operadores | E17 |
+| P1 | Validación de los datos del alta en el servidor (ejecutado) | E17 |
+| P1 | Ajustar el freno por claves malas (ejecutado) | E17 |
+| P1 | Ninguna alarma avisa de una operación sin asiento (leído) | E6 con E15 |
 | P1 | Nadie avisa a la persona de un retiro, una recarga o una transferencia | E8 con E1 |
 | P1 | El negocio no recibe aviso de una venta, ni la persona de su entrega o cancelación | E3 y E8 |
 | P1 | Bandeja de retiros en el backoffice (R-4) | E1 y E11 |

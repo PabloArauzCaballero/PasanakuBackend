@@ -219,13 +219,13 @@ Para no pisarse: cada sesión usa su propio contenedor, sus propias personas y s
 |---|---|---|---|
 | O1-F | Alta con correo, documento y 5 fotos; un operador aprueba | Cuenta activa con billetera; aviso | CU01Test, CU02RevisionTest; guion del ciclo |
 | O1-P | Correo ya usado; dos altas a la vez con el mismo documento; almacén caído al subir; cerrar la app en la foto 3; el operador aprueba sin fotos | No revela si el correo existe; una cuenta; retoma donde quedó; rechazo | CU01CorreoDeCuentaAjenaTest, CU01CuentaYaExisteTest |
-| O1-L | 17 años y 364 días · 18 justos · documento que vence hoy · nombre de 1 letra, con ñ y de 100 · foto en el tope | Menor: rechazado también por la API. Regla dicha en palabras | A1: **FAIL, un menor de 15 abre billetera por la API** |
+| O1-L | 17 años y 364 días · 18 justos · documento que vence hoy · nombre de 1 letra, con ñ y de 100 · foto en el tope | Rechazo en la app y en el servidor. Regla dicha en palabras | A1: **FAIL, falta validación en el servidor** |
 
 ## O2 · Ingreso y sesión — daño 2
 | ID | Pasos y datos | Resultado esperado | Prueba |
 |---|---|---|---|
 | O2-F | Entrar, salir, volver a entrar | Sesión nueva; la vieja no sirve | CU04Test; A1 |
-| O2-P | Diez claves malas de un tercero, y entra la dueña desde su teléfono; usar el token cerrado para transferir; token alterado; refresco robado usado dos veces | Se frena al tercero sin dejar afuera a la dueña; 401; se cierra todo | CU04RenovacionTest, CU04SinEnumeracionTest; A1: **FAIL, la dueña queda bloqueada** |
+| O2-P | Diez claves malas de un tercero, y entra la dueña desde su teléfono; usar el token cerrado para transferir; token alterado; refresco robado usado dos veces | Se frena al tercero sin dejar afuera a la dueña; 401; se cierra todo | CU04RenovacionTest, CU04SinEnumeracionTest; A1: **FAIL** |
 | O2-L | Sesión que vence mientras se escribe un pago · 14:59 y 15:01 min sin uso · código al borde de 30 s | No se pierde lo escrito ni se paga doble | CU04InactividadTest |
 
 ## O3 · Recuperar el acceso de una persona — daño 2
