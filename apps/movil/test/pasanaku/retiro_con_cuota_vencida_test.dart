@@ -32,6 +32,18 @@ Map<String, Object?> _obligacion({
   'vence': vence,
 };
 
+Map<String, Object?> _rechazo(String codigo, [Object? detalle]) => {
+  'codigo': codigo,
+  'mensaje': 'texto del servidor que no se muestra',
+  'trazaId': 't-1',
+  'detalle': ?detalle,
+};
+
+final _debe = (
+  422,
+  _rechazo('AP-CU65-06', {'monto': '150.50', 'moneda': 'BOB'}),
+);
+
 /// Lo que pasa cuando alguien pide salir de un grupo y todavía no puede. El backend es un doble
 /// que contesta con la forma del contrato.
 void main() {
@@ -41,6 +53,7 @@ void main() {
   Future<void> abrir(
     WidgetTester t, {
     List<Map<String, Object?>> cuotas = const [],
+    (int, Map<String, Object?>)? previa,
   }) async {
     t.view.physicalSize = const Size(412, 915);
     t.view.devicePixelRatio = 1;
@@ -49,6 +62,19 @@ void main() {
     final doble = dioSimulado();
     adaptador = doble.adaptador
       ..onGet(_rutaDeCuotas, (s) => s.reply(200, {'items': cuotas}));
+    for (final g in [_grupo, _otroGrupo]) {
+      adaptador.onGet(
+        '/grupos/$g/retiros/previa',
+        (s) => previa == null
+            ? s.reply(200, {
+                'posicion': 'ACREEDORA',
+                'momento': 'AL_CIERRE',
+                'montoADevolver': {'monto': '200.00', 'moneda': 'BOB'},
+                'desde': '2027-02-01',
+              })
+            : s.reply(previa.$1, previa.$2),
+      );
+    }
     final enrutador = GoRouter(
       initialLocation: '/retiro/$_grupo',
       routes: [
@@ -101,32 +127,42 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  Map<String, Object?> rechazo(String codigo, [Object? detalle]) => {
-    'codigo': codigo,
-    'mensaje': 'texto del servidor que no se muestra',
-    'trazaId': 't-1',
-    'detalle': ?detalle,
-  };
+  testWidgets('ve cuánto se le devolvería y desde cuándo antes de confirmar', (
+    t,
+  ) async {
+    await abrir(t);
+    expect(find.text('Hasta Bs 200,00'), findsOneWidget);
+    expect(find.textContaining('previsto para el 1 feb 2027'), findsOneWidget);
+    await t.enterText(find.byType(TextField).first, 'Me mudo de ciudad');
+    await t.pump();
+    await t.tap(find.text('Solicitar el retiro'));
+    await t.pumpAndSettle();
+    // La hoja repite la misma cuenta.
+    expect(find.text('Hasta Bs 200,00'), findsNWidgets(2));
+    expect(find.textContaining('No se puede deshacer'), findsOneWidget);
+  });
 
   testWidgets(
-    'con una cuota ya marcada vencida lo dice antes de llenar el formulario, con la suma',
+    'inválido: si no se pudo calcular cómo quedaría, no se puede pedir a ciegas',
+    (t) async {
+      await abrir(t, previa: (503, _rechazo('AP-CU65-07')));
+      await t.enterText(find.byType(TextField).first, 'Me mudo de ciudad');
+      await t.pump();
+      await t.tap(find.text('Solicitar el retiro'), warnIfMissed: false);
+      await t.pumpAndSettle();
+      expect(find.text('¿Pedir tu retiro?'), findsNothing);
+      expect(find.text('No pudimos calcular cómo quedarías'), findsOneWidget);
+      expect(find.text('Volver a intentar'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'con una cuota vencida lo dice antes de llenar el formulario, con el importe del servidor',
     (t) async {
       await abrir(
         t,
-        cuotas: [
-          _obligacion(estado: 'EN_MORA'),
-          _obligacion(
-            estado: 'VENCIDO',
-            monto: '50.50',
-            vence: '2026-12-10',
-            id: 'c6900000-0000-4000-8000-000000000202',
-          ),
-          _obligacion(
-            estado: 'PENDIENTE',
-            vence: '2099-01-01',
-            id: 'c6900000-0000-4000-8000-000000000203',
-          ),
-        ],
+        cuotas: [_obligacion(estado: 'EN_MORA')],
+        previa: _debe,
       );
       expect(find.text('Primero pagá tu cuota vencida'), findsOneWidget);
       expect(find.textContaining('150,50'), findsOneWidget);
@@ -142,7 +178,7 @@ void main() {
       expect(find.byType(TextField), findsOneWidget);
       alPedirlo(
         422,
-        rechazo('AP-CU65-06', {'monto': '100.00', 'moneda': 'BOB'}),
+        _rechazo('AP-CU65-06', {'monto': '100.00', 'moneda': 'BOB'}),
       );
       await pedir(t);
       expect(find.text('Primero pagá tu cuota vencida'), findsOneWidget);
@@ -160,7 +196,11 @@ void main() {
   testWidgets(
     'hablar con soporte abre el ticket con el grupo, sin el importe en la URL',
     (t) async {
-      await abrir(t, cuotas: [_obligacion(estado: 'EN_MORA')]);
+      await abrir(
+        t,
+        cuotas: [_obligacion(estado: 'EN_MORA')],
+        previa: _debe,
+      );
       await t.tap(find.text('Hablar con soporte'));
       await t.pumpAndSettle();
       expect(visitadas, [
@@ -175,7 +215,7 @@ void main() {
       await abrir(t, cuotas: [_obligacion(estado: 'PENDIENTE')]);
       alPedirlo(
         422,
-        rechazo('AP-CU65-06', {'monto': '100.00', 'moneda': 'BOB'}),
+        _rechazo('AP-CU65-06', {'monto': '100.00', 'moneda': 'BOB'}),
       );
       await pedir(t);
       adaptador.onGet(
@@ -199,7 +239,10 @@ void main() {
 
   testWidgets('quien ya cobró ve cuánto le falta aportar', (t) async {
     await abrir(t);
-    alPedirlo(422, rechazo('AP-CU65-02', {'monto': '300.00', 'moneda': 'BOB'}));
+    alPedirlo(
+      422,
+      _rechazo('AP-CU65-02', {'monto': '300.00', 'moneda': 'BOB'}),
+    );
     await pedir(t);
     expect(find.text('Todavía no podés salir del grupo'), findsOneWidget);
     expect(find.textContaining('Bs 300,00'), findsOneWidget);
@@ -210,7 +253,7 @@ void main() {
     'inválido: si no se pudieron revisar las cuotas, no se pidió nada',
     (t) async {
       await abrir(t);
-      alPedirlo(503, rechazo('AP-CU65-07'));
+      alPedirlo(503, _rechazo('AP-CU65-07'));
       await pedir(t);
       expect(find.textContaining('no pedimos tu retiro'), findsOneWidget);
       expect(find.text('Volver a intentar'), findsOneWidget);
@@ -222,7 +265,7 @@ void main() {
     t,
   ) async {
     await abrir(t);
-    alPedirlo(422, rechazo('AP-CU65-06', {'monto': '9.00', 'moneda': 'BOB'}));
+    alPedirlo(422, _rechazo('AP-CU65-06', {'monto': '9.00', 'moneda': 'BOB'}));
     await pedir(t);
     final contexto = t.element(find.byType(PantallaRetiro));
     contexto.go('/');

@@ -1,7 +1,6 @@
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/campo.dart';
-import 'package:aportaya_diseno/atomos/casilla.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/organismos/estado_error.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
@@ -17,7 +16,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
 
 import 'aporte/dominio/proveedores_de_obligaciones.dart';
+import 'como_quedarias.dart';
 import 'dominio/cu65_solicitar_retiro.dart';
+import 'dominio/previa_de_retiro.dart';
 import 'impedimento_para_salir.dart';
 import 'retiro_pedido.dart';
 import 'textos.dart';
@@ -40,7 +41,6 @@ class PantallaRetiro extends ConsumerStatefulWidget {
 
 class _PantallaRetiroState extends ConsumerState<PantallaRetiro> {
   final _motivo = TextEditingController();
-  bool _aceptaPlan = false;
 
   @override
   void dispose() {
@@ -48,24 +48,28 @@ class _PantallaRetiroState extends ConsumerState<PantallaRetiro> {
     super.dispose();
   }
 
-  bool get _conParticipacion => widget.participanteId.isNotEmpty;
-
   /// Vuelve al formulario, con el motivo que ya escribió, si el servidor ya no ve deuda.
   void _volverAPedirlo() {
-    if (_conParticipacion) {
-      ref.invalidate(obligacionesAbiertasProvider(widget.participanteId));
-    }
+    ref.invalidate(obligacionesAbiertasProvider(widget.participanteId));
+    ref.invalidate(previaDeRetiroProvider(widget.grupoId));
     ref.invalidate(solicitarRetiroProvider);
   }
 
   /// Retirarse no se deshace: la hoja repite la consecuencia antes de enviar.
-  void _confirmar() => HojaDeConfirmacion.mostrar<void>(
+  void _confirmar(PreviaDeRetiro previa) => HojaDeConfirmacion.mostrar<void>(
     context,
     hoja: HojaDeConfirmacion(
       titulo: TextosDeTramitesDelGrupo.retiroConfirmarTitulo,
-      detalle: const Alerta(
-        titulo: TextosDeTramitesDelGrupo.retiroTitulo,
-        detalle: TextosDeTramitesDelGrupo.retiroExplicacion,
+      detalle: Alerta(
+        titulo: switch (ComoQuedarias.importeDe(previa)) {
+          null => TextosDeTramitesDelGrupo.siTeRetirasAhora,
+          final i => TextosDeTramitesDelGrupo.teDevolvemos(
+            i,
+            exacto: previa.momento == PreviaDeRetiroMomentoEnum.AL_INSTANTE,
+          ),
+        },
+        detalle:
+            '${ComoQuedarias.detalleDe(previa)}\n${TextosDeTramitesDelGrupo.retiroConsecuencia}',
         tono: Tono.aviso,
       ),
       textoConfirmar: TextosDeTramitesDelGrupo.retiroConfirmarBoton,
@@ -78,7 +82,6 @@ class _PantallaRetiroState extends ConsumerState<PantallaRetiro> {
               grupoId: widget.grupoId,
               participanteId: widget.participanteId,
               motivo: _motivo.text.trim(),
-              aceptaPlanDePago: _aceptaPlan,
             );
       },
     ),
@@ -88,13 +91,10 @@ class _PantallaRetiroState extends ConsumerState<PantallaRetiro> {
   Widget build(BuildContext context) {
     final estado = ref.watch(solicitarRetiroProvider);
     final resultado = estado.value;
-    final abiertas = _conParticipacion
-        ? ref.watch(obligacionesAbiertasProvider(widget.participanteId))
-        : null;
-    // Si no se pudieron leer las cuotas se deja pedir: quien decide es el servidor.
+    final previa = ref.watch(previaDeRetiroProvider(widget.grupoId));
     final impedimento =
         Impedimento.delRechazo(estado.error) ??
-        Impedimento.deLasCuotas(abiertas?.value);
+        Impedimento.delRechazo(previa.error);
     final motivoCorto = _motivo.text.trim().length < 10;
     return Scaffold(
       // Cabecera grande que se compacta al desplazar (ADR-053, H4.S2.M6).
@@ -122,7 +122,7 @@ class _PantallaRetiroState extends ConsumerState<PantallaRetiro> {
                     hijo: Boton(
                       texto: TextosDeTramitesDelGrupo.volverAPedirlo,
                       expandido: true,
-                      cargando: abiertas?.isLoading ?? false,
+                      cargando: previa.isLoading,
                       onPressed: _volverAPedirlo,
                     ),
                   ),
@@ -138,6 +138,8 @@ class _PantallaRetiroState extends ConsumerState<PantallaRetiro> {
                       explicacion: TextosDeTramitesDelGrupo.retiroExplicacion,
                       peligro: true,
                     ),
+                    ComoQuedarias(grupoId: widget.grupoId),
+                    const SizedBox(height: Espacio.s4),
                     Tarjeta(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -147,12 +149,6 @@ class _PantallaRetiroState extends ConsumerState<PantallaRetiro> {
                             controlador: _motivo,
                             lineas: 3,
                             onChanged: (_) => setState(() {}),
-                          ),
-                          const SizedBox(height: Espacio.s3),
-                          Casilla(
-                            etiqueta: TextosPasanaku.aceptoPlanDePago,
-                            valor: _aceptaPlan,
-                            onChanged: (v) => setState(() => _aceptaPlan = v),
                           ),
                         ],
                       ),
@@ -171,10 +167,14 @@ class _PantallaRetiroState extends ConsumerState<PantallaRetiro> {
                       variante: BotonVariante.peligro,
                       expandido: true,
                       cargando: estado.isLoading,
-                      motivoDeBloqueo: motivoCorto
+                      motivoDeBloqueo: !previa.hasValue
+                          ? TextosDeTramitesDelGrupo.primeroLaCuenta
+                          : motivoCorto
                           ? TextosDeTramitesDelGrupo.motivoCorto
                           : null,
-                      onPressed: motivoCorto ? null : _confirmar,
+                      onPressed: motivoCorto || !previa.hasValue
+                          ? null
+                          : () => _confirmar(previa.requireValue),
                     ),
                   ),
                 ),

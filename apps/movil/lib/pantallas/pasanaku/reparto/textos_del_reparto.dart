@@ -44,7 +44,7 @@ abstract final class TextosDelReparto {
       'Ya está calculado. Te avisamos cuando entre a tu saldo.',
     EnQueEsta.esperaAlCierre =>
       'Te lo devolvemos cuando el grupo termine'
-          '${fecha == null ? '' : ', no antes del $fecha'}. Si alguien se atrasa, esa fecha se corre. '
+          '${fecha == null ? '' : ', previsto para el $fecha; si alguien se atrasa, se corre'}. '
           'El importe final puede ser menor, nunca mayor.',
     EnQueEsta.pagado =>
       fecha == null ? 'Ya entró a tu saldo.' : 'Entró a tu saldo el $fecha.',

@@ -6,10 +6,30 @@ abstract final class TextosDeTramitesDelGrupo {
 
   static const retiroTitulo = 'Pedir tu retiro del grupo';
   static const retiroExplicacion =
-      'Al pedirlo se calcula cómo quedás con el grupo: a tu favor, con deuda o en cero.';
+      'Tu cupo queda libre y tu turno se pierde. Mirá abajo cómo quedarías antes de confirmar.';
+
+  static const retiroConsecuencia =
+      'Tu cupo queda libre y tu turno se pierde. No se puede deshacer.';
 
   static const retiroConfirmarTitulo = '¿Pedir tu retiro?';
   static const retiroConfirmarBoton = 'Sí, pedir el retiro';
+
+  // Cómo quedaría, antes de confirmar (CU-65).
+  static const siTeRetirasAhora = 'Si te retirás ahora';
+  static const calculando = 'Calculando cómo quedarías';
+  static const noSePudoCalcular = 'No pudimos calcular cómo quedarías';
+  static const primeroLaCuenta =
+      'Primero tenemos que poder mostrarte cómo quedarías.';
+  static String teDevolvemos(String importe, {required bool exacto}) =>
+      exacto ? importe : 'Hasta $importe';
+  static const nadaQueDevolver =
+      'No debés nada y no queda nada por devolverte.';
+  static const devolucionSinArrancar =
+      'Es lo que aportaste. El grupo todavía no arrancó, así que se te devuelve completo.';
+  static String devolucionAlCierre(String? desde) =>
+      'Es lo que aportaste. Se te devuelve a tu saldo cuando el grupo termine'
+      '${desde == null ? '' : ', previsto para el $desde; si alguien se atrasa, se corre'}. '
+      'El importe final puede ser menor, nunca mayor.';
 
   // No se sale debiendo una cuota vencida (CU-65, AP-CU65-06).
   static const cuotaVencidaTitulo = 'Primero pagá tu cuota vencida';
