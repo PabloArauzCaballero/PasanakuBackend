@@ -171,7 +171,7 @@ def d():
     TOK.pop("dueno", None); td = tok("dueno")
     if not any(i["socioId"] == s for i in (lambda j: j if isinstance(j, list) else j.get("items", j.get("socios", [])))(ok(http("GET", "/socios/mios", td), "mis socios").cuerpo)): raise Corte("el dueno no ve su negocio en /socios/mios")
     suc = [ok(http("POST", f"/socios/{s}/sucursales", td, {"nombre": f"Sucursal {l}", "direccion": f"Avenida {l}", "ciudad": "Santa Cruz", "latitud": "-17.783300", "longitud": "-63.182100", "horario": [{"dia": 1, "abre": "09:00", "cierra": "18:00"}]}, idem=True), "crear sucursal " + l)["sucursalId"] for l in "AB"]
-    tercera = http("POST", f"/socios/{s}/sucursales", td, {"nombre": "Sucursal C", "direccion": "Avenida C", "ciudad": "Santa Cruz", "latitud": "-17.783300", "longitud": "-63.182100", "horario": []}, idem=True)
+    tercera = http("POST", f"/socios/{s}/sucursales", td, {"nombre": "Sucursal C", "direccion": "Avenida C", "ciudad": "Santa Cruz", "latitud": "-17.783300", "longitud": "-63.182100", "horario": [{"dia": 1, "abre": "09:00", "cierra": "18:00"}]}, idem=True)
     E["socio"] = {"id": s, "suc": suc}; E.pop("prod", None); guardar()
     cajero = persona("cajero")
     u = ok(http("POST", f"/socios/{s}/usuarios", td, {"correo": cajero["correo"], "nombre": cajero["nombre"], "rol": "A_MEDIDA", "permisos": ["VENTAS_ENTREGAR"], "todasLasSucursales": False, "sucursales": [suc[0]]}, idem=True), "invitar subusuario")
@@ -182,10 +182,26 @@ def d():
     malos = [k for k, z in neg.items() if z not in (403, 404)]
     if malos: raise Corte(f"el subusuario limitado pudo o dio otro error: {neg}")
     aviso = "" if tercera.estado >= 400 else " · OJO: el tope de 2 sucursales del paquete NO se aplica (la tercera dio 201)"
-    return f"quien cargo no aprueba ({propio.estado} {propio.get('codigo')}); negocio activo, 2 sucursales; subusuario {neg}{aviso}"
+    return f"tercera sucursal {tercera.estado} {tercera.get('codigo')}; quien cargo no aprueba ({propio.estado} {propio.get('codigo')}); negocio activo, 2 sucursales; subusuario {neg}{aviso}"
 
-def comprar(suc, monto="80.00", clave=None):
-    return http("POST", "/publicidad/compras", tok("ana"), {"publicacionId": E["prod"], "cuentaBilleteraId": E["ana"]["cta"], "montoEsperado": bob(monto), "sucursalId": suc}, idem=clave or True)
+def comprar(suc, monto="80.00", clave=None, ev="nueva", prod=None):
+    """Con segunda confirmacion (E1 3.0.0 + E3 4.0.0). ev: 'nueva' la pide; None no manda; otro valor va tal cual."""
+    clave = clave or str(uuid.uuid4()); prod = prod or E["prod"]
+    if ev == "nueva":
+        d = ok(http("POST", "/billetera/compras/destino", tok("ana"), {"publicacionId": prod}), "destino de la compra")
+        ev = evidencia("ana", d["destinoDeConfirmacion"], monto, clave, "COMPRA")
+    cu = {"publicacionId": prod, "cuentaBilleteraId": E["ana"]["cta"], "montoEsperado": bob(monto), "sucursalId": suc}
+    if ev: cu["evidenciaMfa"] = ev
+    return http("POST", "/publicidad/compras", tok("ana"), cu, idem=clave)
+def confirmacion():
+    """Compra sin evidencia, con la de otra clave, y con la buena repetida."""
+    suc = E["socio"]["suc"][0]; a0 = saldo("ana"); sin = comprar(suc, ev=None)
+    k = str(uuid.uuid4()); d = ok(http("POST", "/billetera/compras/destino", tok("ana"), {"publicacionId": E["prod"]}), "destino"); ev = evidencia("ana", d["destinoDeConfirmacion"], "80.00", k, "COMPRA")
+    otra = comprar(suc, ev=ev); a1 = saldo("ana"); buena = comprar(suc, clave=k, ev=ev); rep = comprar(suc, clave=k, ev=ev); a2 = saldo("ana")
+    d = f"sin evidencia {sin.estado} {sin.get('codigo')}; de otra compra {otra.estado} {otra.get('codigo')}; buena {buena.estado} {buena.get('codigo') or buena.get('estado')}; repetida {rep.estado}; saldo {a0} -> {a1} -> {a2}"
+    if sin.estado < 400 or otra.estado < 400 or a0 != a1 or buena.estado != 201 or round(float(a1[0]) - float(a2[0]), 2) != 80: raise Corte(d)
+    return d
+
 def e():
     if "socio" not in E: raise Corte("sin negocio (fallo d)")
     s, suc = E["socio"]["id"], E["socio"]["suc"]; td = tok("dueno"); persona("ana"); notas = []
@@ -206,7 +222,7 @@ def e():
     if not any(i["conversacionId"] == ch for i in bj["elementos"]): raise Corte("el mensaje no llega a la bandeja del negocio")
     ok(http("POST", f"/conversaciones/{ch}/mensajes", tok("dueno"), {"idCliente": str(uuid.uuid4()), "tipo": "TEXTO", "texto": "Si, pasa cuando quieras"}), "responder")
     antes = saldo("ana"); co = ok(comprar(suc[1]), "comprar en la sucursal B")
-    notas.append(f"compra SIN segunda confirmacion -> {co.estado} {co['estado']}")
+    notas.append(f"compra confirmada -> {co['estado']}")
     cod = ok(http("POST", f"/publicidad/compras/{co['compraId']}/codigo-de-entrega", tok("ana")), "codigo de entrega")["codigo"]
     lv = http("GET", f"/socios/{s}/ventas", tok("cajero")); ve = lv.estado == 200 and any(i["compraId"] == co["compraId"] for i in lv["items"])
     mal = http("POST", f"/socios/{s}/ventas/{co['compraId']}/entrega", tok("cajero"), {"codigo": cod}, idem=True)
@@ -217,7 +233,7 @@ def e():
     notas.append(f"compra {est}; ana {antes} -> {d_}; negocio disponible {bi['disponible']['monto']}")
     a1 = asiento_del_pago(co["compraId"]); notas.append("asiento: " + (a1 or "NO APARECE por compraId en 30 s"))
     E["compra"] = co["compraId"]; guardar()
-    if est != "PAGADA" or mal.estado < 300 or not a1: raise Corte(" · ".join(notas))
+    if est != "PAGADA" or mal.estado < 300 or ve or not a1: raise Corte(" · ".join(notas))
     return " · ".join(notas)
 
 def f():
@@ -245,7 +261,8 @@ def r3():
     """Doble toque: 6 pedidos simultaneos con la misma clave, en compra y en pago QR."""
     if float(saldo("ana")[0]) < 170: recargar("ana", "300.00")
     k = str(uuid.uuid4()); a0 = saldo("ana"); T = tok("ana")
-    with cf.ThreadPoolExecutor(6) as x: rs = list(x.map(lambda _: comprar(E["socio"]["suc"][0], clave=k), range(6)))
+    dd = ok(http("POST", "/billetera/compras/destino", T, {"publicacionId": E["prod"]}), "destino"); evc = evidencia("ana", dd["destinoDeConfirmacion"], "80.00", k, "COMPRA")
+    with cf.ThreadPoolExecutor(6) as x: rs = list(x.map(lambda _: comprar(E["socio"]["suc"][0], clave=k, ev=evc), range(6)))
     a1 = saldo("ana"); ids = {r.get("compraId") for r in rs if r.estado in (200, 201)}; baja = round(float(a0[0]) - float(a1[0]), 2)
     if baja != 80 or len(ids) != 1: raise Corte(f"compra x6: estados {[r.estado for r in rs]}, compras {len(ids)}, bajo {baja}")
     l = ok(http("POST", "/pagos-de-prueba/qr-de-negocio", T, {"monto": bob("10.00")}), "QR"); q = ok(http("POST", "/billetera/qr/lecturas", T, {"contenido": l["contenido"]}), "leer"); k = str(uuid.uuid4()); ev = evidencia("ana", q["destinoDeConfirmacion"], "10.00", k, "PAGO_QR"); b0 = saldo("ana"); T = tok("ana")
@@ -284,12 +301,12 @@ def r1():
     if float(saldo("ana")[0]) < 250: recargar("ana", "300.00")
     suc = E["socio"]["suc"][1]; s = E["socio"]["id"]; td = tok("dueno"); a0 = saldo("ana")
     co = ok(comprar(suc), "comprar con nucleo sano"); cod = ok(http("POST", f"/publicidad/compras/{co['compraId']}/codigo-de-entrega", tok("ana")), "codigo")["codigo"]
-    k = str(uuid.uuid4()); docker("pause", "aportaya-nucleo-financiero")
+    k = str(uuid.uuid4()); dd = ok(http("POST", "/billetera/compras/destino", tok("ana"), {"publicacionId": E["prod"]}), "destino"); evk = evidencia("ana", dd["destinoDeConfirmacion"], "80.00", k, "COMPRA"); docker("pause", "aportaya-nucleo-financiero")
     try:
-        x = comprar(suc, clave=k); y = http("POST", f"/socios/{s}/ventas/{co['compraId']}/entrega", td, {"codigo": cod}, idem=True)
+        x = comprar(suc, clave=k, ev=evk); y = http("POST", f"/socios/{s}/ventas/{co['compraId']}/entrega", td, {"codigo": cod}, idem=True)
     finally: docker("unpause", "aportaya-nucleo-financiero")
     sano("aportaya-nucleo-financiero"); time.sleep(12)
-    z = comprar(suc, clave=k)
+    z = comprar(suc, clave=k, ev=evk)
     est = c.esperar(f"SELECT estado FROM publicidad.compra_a_aliado WHERE id='{co['compraId']}'", lambda v: v == "PAGADA", 100)
     a1 = saldo("ana"); total = round(float(a0[0]) - float(a1[0]), 2); hechas = 1 + (z.estado in (200, 201) and z.get("estado") in ("RETENIDA", "PAGADA"))
     d = f"caido: comprar {x.estado} {x.get('codigo')}, entregar {y.estado} {y.get('codigo') or y.get('estado')}; al volver: misma clave {z.estado} {z.get('codigo') or z.get('estado')}, entrega {est}; bajo {total} por {hechas} compra(s)"
@@ -320,7 +337,7 @@ def k():
     return f"operador 200 con la imagen por el servicio; otra persona {p[0]}"
 
 
-F = {"r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
+F = {"conf": confirmacion, "r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
 for n in PEDIDOS:
     t0 = time.time()
     try: RES[n] = ("ANDA", F[n]())
