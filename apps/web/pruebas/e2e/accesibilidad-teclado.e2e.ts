@@ -35,6 +35,9 @@ test('inicio · SOLO teclado: «Saltar al contenido» primero y lleva el foco al
   await page.keyboard.press('Tab')
   expect((await foco(page)).nombre, 'tras saltar, el siguiente Tab cae DENTRO del contenido, no vuelve a la cabecera').not.toMatch(/^(AportaYa, inicio|Cómo funciona|Tarifas)$/)
   await page.goto('/')
+  // La cabecera trae este botón recién cuando el navegador queda libre (`@defer (on idle)` en `cabecera.ts`). El orden que se
+  // mide es el de la cabecera completa: si se tabula antes de que llegue, el recorrido pasa de «Guía» a «Crear mi grupo».
+  await expect(page.getByRole('banner').getByRole('button', { name: 'Cómo funciona esta pantalla' })).toBeVisible()
   await page.keyboard.press('Tab')
   const menu = await tabularHasta(page, (f) => f.nombre === 'Crear mi grupo')
   expect(menu.map((p) => p.nombre)).toEqual(['AportaYa, inicio', 'Cómo funciona', 'Tarifas', 'Transparencia', 'Seguridad', 'Preguntas', 'Guía', 'Cómo funciona esta pantalla', 'Crear mi grupo'])
