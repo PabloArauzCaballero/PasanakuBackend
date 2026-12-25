@@ -4,7 +4,7 @@ Hasta la primera entrega usa los pasos de scripts/ciclo_central_recorrido.py; de
 
     retiro_vencida.py <TMP del stack> [grupo ya terminado] [usuario que se retiro]     con esos dos, solo el reparto; sale 0 solo si todo da lo esperado
 
-REEMBOLSOS=<guion que llama a docker compose con sus archivos, y acepta EXTRA=otro archivo>: ademas, a quien se fue le devuelven una cuota ANTES del
+GANA_REEMBOLSO=1: el reembolso llega primero. REEMBOLSOS=<guion que llama a docker compose con sus archivos, y acepta EXTRA=otro archivo>: ademas, a quien se fue le devuelven una cuota ANTES del
 cierre, la otra A LA VEZ que el reparto (los dos avisos esperan con el libro apagado) y la pide otra vez DESPUES; y el grupo termina con el reparto
 apagado, que se enciende luego. En total tiene que recibir sus 200 una sola vez.
 
@@ -92,15 +92,20 @@ else:
     docker("stop", "aportaya-nucleo-financiero")        # a proposito: el aviso del reparto sale con el libro apagado
     abrir(gid, per3, "fecha_entrega_prevista", 1); fin = c.esperar(f"SELECT estado FROM grupos.grupo WHERE id = '{gid}'", lambda v: v == "FINALIZADO", 240, 5)
 if DC:
-    time.sleep(70); sin = c.uno(f"SELECT count(*) {AVISO()}"); grupos_con()      # termino con el reparto apagado; recien ahora se enciende
+    time.sleep(70); sin = c.uno(f"SELECT count(*) {AVISO()}")
+    if os.environ.get("GANA_REEMBOLSO"):       # terminado el grupo, el reembolso llega al libro antes que el reparto
+        y2 = aprobar(x2.get("reembolsoId"), "gana"); docker("start", "aportaya-nucleo-financiero"); sano("aportaya-nucleo-financiero"); time.sleep(15); docker("stop", "aportaya-nucleo-financiero")
+    grupos_con()      # termino con el reparto apagado; recien ahora se enciende
 c.esperar(f"SELECT count(*) {AVISO()} AND estado = 'PUBLICADO'", lambda v: v == "1", 660, 3); sin_libro = (antes3, del_grupo(gid)); time.sleep(5)
-if DC: y2 = aprobar(x2.get("reembolsoId"), "a la vez"); time.sleep(8)
+if DC and not os.environ.get("GANA_REEMBOLSO"): y2 = aprobar(x2.get("reembolsoId"), "a la vez"); time.sleep(8)
 docker("start", "aportaya-nucleo-financiero"); sano("aportaya-nucleo-financiero"); t0 = time.time()
 c.esperar(f"SELECT count(*) FROM nucleo_financiero.reparto_del_cierre WHERE grupo_id = '{gid}' AND estado = 'PAGADO'", lambda v: v and int(v) >= 1, 300, 3); tardo = time.time() - t0
 f1, q1, s1 = filas(), del_grupo(gid), saldo(uid3)
 if DC:
     while time.time() - t0 < 90 and not (del_grupo(gid) == "0.00" and c.Decimal(saldo(uid3)) - c.Decimal(antes3) == 200): time.sleep(3)
     time.sleep(20); f1, q1, s1 = filas(), del_grupo(gid), saldo(uid3); x3, x4 = pedir(g1, "despues"), pedir(g2, "despues"); time.sleep(5)
+    cuotas = [x[0] for x in c.sql(f"SELECT o.estado FROM aportes.obligacion_aporte o JOIN aportes.pago g ON g.obligacion_id = o.id WHERE g.id IN ('{g1}', '{g2}') ORDER BY g.id = '{g2}'")]
+    ver("3c la cuota reembolsada de quien se fue", cuotas[0] == "ANULADO", f"la devuelta antes del cierre: {cuotas[0]}; la otra: {cuotas[1]}")
     est = c.sql(f"SELECT g.id = '{g1}', e.estado, e.monto FROM aportes.reembolso e JOIN aportes.pago g ON g.id = e.pago_id WHERE g.id IN ('{g1}', '{g2}') ORDER BY e.fecha_solicitud")
     ver("3b a la vez y despues: 200 una sola vez", sin == "0" and fin == "FINALIZADO" and q1 == "0.00" and c.Decimal(s1) - c.Decimal(antes3) == 200 and x3.estado >= 400 and x4.estado >= 400 and saldo(uid3) == s1,
         f"termino con el reparto apagado (avisos {sin}); aprobar con el libro apagado {r(y2)[:2]}; al volver el libro: reparto {f1}, reembolsos {est}; su saldo {antes3} -> {s1}; grupo {q1}; pedir despues {r(x3)[:2]} y {r(x4)[:2]}")
