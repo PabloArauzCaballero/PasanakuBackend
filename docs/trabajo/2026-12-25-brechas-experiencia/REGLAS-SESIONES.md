@@ -392,6 +392,8 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 244 | TEST | «Tus dispositivos» no ofrece lo que no hace y lleva a cambiar la contraseña | E4, R2 |
 | 245 | TEST | La pantalla de una recarga sin QR muestra cómo terminó | E2, R1 |
 | 246 | PRODUCCIÓN | Un día se puede cerrar cuadrado: la custodia se concilia contra el saldo de ese día | E15, R7, Contabilidad |
+| 247 | PRODUCCIÓN | Un pedido sobre datos personales se cierra solo con constancia de lo hecho | E18, R4 |
+| 248 | PRODUCCIÓN | El borrado o la anonimización se ejecuta en cada servicio y respeta lo que hay que conservar | por repartir, R4 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
