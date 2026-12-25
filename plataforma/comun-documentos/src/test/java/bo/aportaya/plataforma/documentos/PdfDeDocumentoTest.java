@@ -37,7 +37,7 @@ class PdfDeDocumentoTest {
             List.of(new Columna("Descripción", Tipo.TEXTO), new Columna("Importe", Tipo.NUMERO));
 
     private static PdfDeDocumento nuevo(int paginas) {
-        return new PdfDeDocumento(new TurnosDePdf(), UUID.randomUUID(), paginas, System::nanoTime);
+        return new PdfDeDocumento(new TurnosDePdf(System::nanoTime), UUID.randomUUID(), paginas, System::nanoTime);
     }
 
     private static byte[] escribir(Documento d, Filas filas) {
