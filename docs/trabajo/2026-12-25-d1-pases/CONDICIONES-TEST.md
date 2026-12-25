@@ -6,8 +6,8 @@ puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a �
 | Grupo | Cuántas |
 |---|---|
 | 1. Ya fusionada en `dev` | 65 |
-| 2. Aprobada, esperando CI y fusión | 29 |
-| 3. Todavía sin aprobar | 29: 22 en revisión, 1 en trabajo y 6 esperando al usuario |
+| 2. Aprobada, esperando CI y fusión | 30 |
+| 3. Todavía sin aprobar | 28: 21 en revisión, 1 en trabajo y 6 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 13 |
 | **Total** | **136** |
 
@@ -113,6 +113,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **194** · Tope único de duración en el servidor para cada salida de dinero (TEST); consultar y cerrar una operación por su clave, con respuesta exacta (PRODUCCIÓN) (#1170 en c7c480e1c: R7; visto por mensaje a F1; dentro de la 9)
 - **210** · El detalle de un integrante del grupo responde en la app, respetando quién puede ver el contacto y con qué consentimiento; un control impide lecturas sin transacción en todos los servicios (#1179 en 67534df86: R4 el servidor, R2 la app; falta que entre en la 9)
 - **219** · Los reembolsos de cuota cumplen la misma separación de personas que los reversos y las comisiones (6f9a3f239, R5, a falta de CI; visto por mensaje de la orquestadora; última unión)
+- **227** · Pagar la cuota con saldo funciona aunque la persona esté en muchos grupos (arreglo de Pablo en #1183) (#1184 en 2c4fbde7e: R1 y R7, visto por mensaje de F1; falta su CI; última unión)
 - **229** · Producción no arranca con el registro contable apagado (#1032) (#1032 en bdf2e2d70, R4; última unión)
 - **234** · Simular recargas y retiros se ve en la web y en el menú de TEST, y no existe en producción (#1014 y #1023) (#1014 en a0e97c1e3, R1, y #1023 en 7466e00e1, R3, que choca con `dev`: lo rehace E5 y vuelve a revisión; última unión)
 
@@ -137,11 +138,10 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **217** · Un hecho contable que queda en espera o es rechazado avisa con una alarma a una persona, no solo en el registro (E6 y E14; revisan R3 y R7)
 - **218** · Lo que ve un usuario del negocio en la analítica respeta las sucursales que tiene asignadas (E7; revisa R4)
 - **225** · El detalle de un grupo iniciado dice «En curso» y los indicadores lo cuentan (servidor de E11 en 7bf800bba; la pantalla de E2 (0d7ca0e32), sin subir)
-- **227** · Pagar la cuota con saldo funciona aunque la persona esté en muchos grupos (arreglo de Pablo en #1183) (#1184, de Pablo, hacia `dev`)
 - **228** · La pantalla de saldo no hace una llamada por grupo (E1; medida, falta la regresión)
 - **238** · El cierre diario se completa cada día y hay extractos (E15; revisan R7 y R1, y E4 repite)
 - **239** · «Cambiar contraseña» funciona en la app, de punta a punta (E4; revisan R2 y R6)
-- **240** · No se abre un expediente por mora a quien ya pagó o tiene la cuota reprogramada (#1188 en 128a4e35b, E6; revisa R1)
+- **240** · No se abre un expediente por mora a quien ya pagó o tiene la cuota reprogramada (#1188, E6 lo rehace; revisa R1)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
 

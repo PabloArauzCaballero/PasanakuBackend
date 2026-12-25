@@ -95,6 +95,7 @@ APROBADA = {'1': '#1033, y la cuota: E17 `-h7` con la app `-h4` de E2 en un mism
             '93': '#1175 en 6fff11535: R4 y R6; dentro de la 9',
             '210': '#1179 en 67534df86: R4 el servidor, R2 la app; falta que entre en la 9',
             '219': '6f9a3f239, R5, a falta de CI; visto por mensaje de la orquestadora; última unión',
+            '227': '#1184 en 2c4fbde7e: R1 y R7, visto por mensaje de F1; falta su CI; última unión',
             '229': '#1032 en bdf2e2d70, R4; última unión',
             '234': '#1014 en a0e97c1e3, R1, y #1023 en 7466e00e1, R3, que choca con `dev`: lo rehace E5 y vuelve a revisión; última unión'}
 SERVIDOR = {'64-A': 'la cubre la 185, ya en `dev`; T2 comprueba en ejecución que estén apagados. El resto es la 237, de producción',
@@ -129,11 +130,10 @@ ENVIADAS = {'38': 'E5; revisan R5 y R7',
             '217': 'E6 y E14; revisan R3 y R7',
             '218': 'E7; revisa R4',
             '202': 'V1 publicada; E2 a medias y E10 escrita, las dos sin subir',
-            '227': '#1184, de Pablo, hacia `dev`',
             '228': 'E1; medida, falta la regresión',
             '239': 'E4; revisan R2 y R6',
             '225': 'servidor de E11 en 7bf800bba; la pantalla de E2 (0d7ca0e32), sin subir',
-            '240': '#1188 en 128a4e35b, E6; revisa R1'}
+            '240': '#1188, E6 lo rehace; revisa R1'}
 SIN.update({k: v for k, v in ENVIADAS.items() if k in SIN})
 USUARIO = {'127': 'E9, `local/e9-subidas`',
             '63': 'E8 `-h5`',

@@ -23,11 +23,10 @@ FILAS = '''
 127 | E9 | R3 | última | En el mismo commit que la 111
 217 | E6 y E14 | R5 | última, **obligatoria** | Hecha en 56a63aaeb; falta R5
 225 | E11 y E2 | R2 (R7 si toca indicadores de plata) | última, si llega | Servidor de E11 en 7bf800bba. Pantalla de E2 en 0d7ca0e32, sin subir: espera el permiso del usuario. No frena (orquestadora)
-202 | V1; E2 (dinero en la app); E10 (webs) | R1, R2 y R6 | última | V1 publicada (dfc28e5fe): sacarle la carpeta de una skill. Extracto de E15 en 5999c53de. E2, local sin subir (51a91b5e6): falta Pagar la cuota, mirar 412 y 768 y regenerar imágenes de referencia. E10, local sin subir (ca1d5d9bb): faltan sus pantallas de escritorio. Ficha de tabla de E16 en 16b8adbb6: falta R6. ERP de E14, mirado: falta que 3fba12321 entre en una unión. El resto, en CONTROL-VISUAL.md. E4: nada pendiente. E8: nada pendiente
-227 | Pablo (#1184), con E1 | R7; R1 ya aprobó | última (#1184, 2c4fbde7e) | R7 y su CI
+202 | V1; E2 (dinero en la app); E10 (webs) | R1, R2 y R6 | última | V1 publicada (dfc28e5fe): sacarle la carpeta de una skill. Extracto de E15 en 5999c53de. E2, local sin subir (51a91b5e6): falta Pagar la cuota, mirar 412 y 768 y regenerar imágenes de referencia. E10, local sin subir (ca1d5d9bb): faltan sus pantallas de escritorio. Ficha de tabla de E16 en 16b8adbb6: falta R6. ERP de E14, mirado: 3fba12321 va en la última unión; falta R6. El resto, en CONTROL-VISUAL.md. E4: nada pendiente. E8: nada pendiente
 228 | E1 | R1 | última | Medida: de 5,05 a 0,34 segundos con 16 grupos. Falta la regresión
 239 | E4 | R2 y R6 | última; **frena** | El arreglo y los vistos
-240 | E6 | R1 | última (#1188, 128a4e35b) | R1 y su CI
+240 | E6 | R1 | última (#1188) | E6 rehace el arreglo: 128a4e35b no va
 7 | E7 y T2 | R2 | ya en `dev`; depende de la 216 y la 218 | T2 la recorre sobre la 8+9. Se completa recién con la 216 desplegada. En local, 121 de 122 comprobaciones; la que falta es la 218
 70 | E17 | R4 | ya en `dev` | Que E17 confirme su parte
 204 | D1 y T1 | orquestadora | la guía, y la 8 | Entrar la 8 (alarmas) y repetir los frenos en el ensayo final
