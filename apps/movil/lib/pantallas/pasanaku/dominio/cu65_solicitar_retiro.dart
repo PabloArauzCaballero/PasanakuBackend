@@ -21,7 +21,7 @@ class SolicitarRetiro extends AsyncNotifier<SalidaRetiro?> {
     required String grupoId,
     required String participanteId,
     required String motivo,
-    bool aceptaPlanDePago = false,
+    PreviaDeRetiro? loQueVio,
   }) async {
     if (state.isLoading) return;
     state = const AsyncLoading<SalidaRetiro?>();
@@ -36,7 +36,8 @@ class SolicitarRetiro extends AsyncNotifier<SalidaRetiro?> {
         entradaRetiro: EntradaRetiro(
           participanteId: participanteId,
           motivo: motivo,
-          aceptaPlanDePago: aceptaPlanDePago,
+          // Si la cuenta ya no es esta, el servidor no retira (AP-CU65-08).
+          montoQueVio: loQueVio?.montoADevolver,
         ),
       );
       idempotencia.cerrar(formularioId(grupoId));
