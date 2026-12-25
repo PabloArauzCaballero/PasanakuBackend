@@ -81,15 +81,7 @@ public class CU08AsignarRol {
                                 Map.of("parIncompatible", par));
                     });
 
-            UUID asignacionId = accesos.asignar(
-                    dsl,
-                    entrada.usuarioId(),
-                    entrada.rolId(),
-                    entrada.ambito(),
-                    entrada.ambitoId(),
-                    ctx.usuarioId(),
-                    entrada.vigenteHasta(),
-                    ahora);
+            UUID asignacionId = escribir(dsl, entrada, ctx, ahora);
 
             // La asignacion QUEDA ESCRITA aunque falte el TOTP: asignacion_rol no
             // tiene columna de estado y no se inventa una. Lo que no va a poder es
@@ -102,6 +94,29 @@ public class CU08AsignarRol {
 
             return new SalidaAsignacion(asignacionId, Set.copyOf(resultantes), faltaMfa, entrada.vigenteHasta());
         });
+    }
+
+    /**
+     * Dos asignaciones a la vez pasan las dos la comprobacion de arriba: la segunda la rechaza la base (R-SEG-21). Es la
+     * misma regla y sale con el mismo codigo, no como una falla interna.
+     */
+    private UUID escribir(DSLContext dsl, EntradaAsignacion entrada, ContextoSesion ctx, OffsetDateTime ahora) {
+        try {
+            return accesos.asignar(
+                    dsl,
+                    entrada.usuarioId(),
+                    entrada.rolId(),
+                    entrada.ambito(),
+                    entrada.ambitoId(),
+                    ctx.usuarioId(),
+                    entrada.vigenteHasta(),
+                    ahora);
+        } catch (RuntimeException rechazo) {
+            if (String.valueOf(rechazo.getMessage()).contains("R-SEG-21")) {
+                throw new ErrorDeNegocio(CodigoError.de(8, 3), "Nadie autoriza y ejecuta la misma operacion.");
+            }
+            throw rechazo;
+        }
     }
 
     /** Quien otorgo que a quien, con que justificacion (CU-08 flujo 3, GU-07). */

@@ -241,7 +241,7 @@ incompatible sube `version`.
 
 ## Restricciones aplicables
 
-`R-SEG-04` · `R-SEG-07` · `R-SEG-08` · `R-SEG-10` · `R-SEG-12` · `R-SEG-18` · `R-AUD-01` · `R-AUD-04`
+`R-SEG-04` · `R-SEG-07` · `R-SEG-08` · `R-SEG-10` · `R-SEG-12` · `R-SEG-18` · `R-SEG-21` · `R-AUD-01` · `R-AUD-04`
 
 ## Evidencia que deja
 
