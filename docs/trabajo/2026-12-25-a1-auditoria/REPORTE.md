@@ -1,6 +1,6 @@
 # Reporte — A1: auditoría del pedido original y pasada final
 
-> **AVANCE: 10 / 14 — 71,4 % de las microtareas de A1.** Auditoría y matriz entregadas; celdas de mayor daño ejecutadas contra `dev`; **vuelta adelantada P1 dinero** sobre `dev 6bbe43ddd` + pila aprobada. **No es la pasada final.** De mi lote P1 (retirar, pagar a negocio, pagar cuota, umbral): cuota y umbral verificados; retiro parcial (cotización + controles; el feliz depende del step-up que cubre T2); pagar a negocio sin ejecutar (no hay catálogo de tienda sembrado).
+> **AVANCE: 11 / 14 — 78,6 % de las microtareas de A1.** Auditoría y matriz entregadas; celdas de mayor daño ejecutadas contra `dev`; **vuelta adelantada P1 dinero** sobre `dev 6bbe43ddd` + pila aprobada. **No es la pasada final.** Cuota verificada; retiro parcial (comisión 0 confirmada); hallazgo del tope de saldo por nivel. **Dos correcciones EN CURSO, a la espera de insumos de otras sesiones:** (1) el caso UIF real de E18 (umbral 1.000 USD/3d por trigger de base) exige cuenta de nivel alto y el detalle del trigger → pedidos a E18; (2) la compra exige la punta #977 y la guía de E3. El primer «umbral» que probé (tope de núcleo) no era el caso de E18; de ahí salió el hallazgo del saldo por nivel.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/a1-auditoria-20261225`
 - Peldaño de evidencia: la auditoría es `DISCOVERED` (lectura de código); las celdas ejecutadas son `VERIFIED` por observación en runtime. Primera tanda contra `dev d3d7f9ca5`; vuelta P1 dinero contra el banco `dev 6bbe43ddd` + pila (#993/#1053/#1007), worktree `wip/a1-banco-p1-20261225`, 17 servicios + Kong + NGINX reales (almacén S3 y correo, dobles; datos sintéticos).
@@ -33,8 +33,14 @@
 ### H4.S2.M2 — Pagar a negocio (vuelta P1)
 - **Qué anda:** nada ejecutado todavía; el contrato está localizado.
 - **Qué no anda / falta:** `POST /publicidad/compras` exige `publicacionId` de una oferta de tienda y **no hay ninguna sembrada** (0); el stack no trae un aliado con catálogo. Hay que armar el lado del aliado (negocio + publicación) para comprar.
-- **Qué falta exactamente:** crear/sembrar un aliado con una publicación, luego comprar (`RETENIDA`), confirmar entrega (`PAGADA`) y liberar; el tope aplicable es el del concepto `TRANSFERENCIA`.
-- **Dónde quedó:** sin código propio; contrato nombrado en `evidencia/p1-dinero/resumen.md`. Coordinado con T2, que tiene `CU139CompraRolRealTest`.
+- **Qué falta exactamente:** crear/sembrar un aliado con una publicación, luego comprar (`RETENIDA`), confirmar entrega (`PAGADA`) y liberar; el tope aplicable es el del concepto `TRANSFERENCIA`. La orquestadora pidió armarlo sobre la punta de E3 (#977, `ae0f18540`+) como guion reutilizable, en 3 escenarios (feliz; límite: última unidad / dos compradores a la vez / saldo justo; peor: negocio suspendido en el medio / servicio caído / código vencido).
+- **Dónde quedó:** sin código propio; contrato nombrado en `evidencia/p1-dinero/resumen.md`. A la espera de la guía de E3 (`session_017i5ctBURBSwpPCPX8k6REh`) y de decidir si el banco se rebasa a la punta #977. T2 está con los retiros.
+
+### H4.S3.M2 — Umbral UIF real de E18 (corrección)
+- **Qué anda:** el tipo de cambio `catalogo.tipo_cambio` está sembrado; el camino de elevación de nivel por KYC está localizado (`/usuarios/{id}/kyc`, `/kyc/diligencias-reforzadas/comprobacion`).
+- **Qué no anda / falta:** el mecanismo de E18 es un **trigger de base** que rechaza la operación que alcanza **1.000 USD acumulados en 3 días por persona y concepto** (en el banco actual, sin el arreglo de E18, la operación se rechaza entera: ese es el bug). Mi primer «umbral» (tope de núcleo del catálogo) no era ese caso.
+- **Qué falta exactamente:** (1) de E18: cuál es el trigger y su tabla, cómo elevar el nivel de la cuenta por verificación real (1.000 USD ≈ 6.960 BOB queda por encima del tope de núcleo SIMPLIFICADA de 6.000/mes, así que sin nivel alto no se llega a cruzar), cómo hacer un aporte de monto que cruce, y cómo obtener la evidencia step-up del retiro; (2) su rama con el arreglo, para el «después». Mi hueco asignado: **retiro y aporte por HTTP** (E18 esos los probó solo en el libro), además de la **carga por webhook** (plata a medias).
+- **Dónde quedó:** plan con el detalle (H4.S3); dudas enviadas a E18. Sin guion todavía.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |

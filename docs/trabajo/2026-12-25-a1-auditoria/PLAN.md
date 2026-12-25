@@ -74,13 +74,16 @@
 **CA:** Confirmado por HTTP real si la operación que cruza el tope por ventana se rechaza, qué ve la persona y si queda plata a medias, en carga/transferencia/cuota/compra/retiro.
 **DoD:** salida literal por operación; resultado SOLO a la orquestadora y a E18 (no al repo).
 **Estado:** EN CURSO
-- Hallazgo del mecanismo: el rechazo es el **tope duro de núcleo** (`catalogo.limite_operativo_billetera` + `EvaluacionDeTope` + `consumo_limite` con `FOR UPDATE`), no el umbral de cumplimiento (UMBRAL_ACUMULADO_10D = 10000 USD, acción ALERTAR, «no la frena»). Topes en BOB por concepto y nivel KYC.
+- Primer enfoque (tope de núcleo) NO era el caso de E18 — corregido por la orquestadora. Queda como hallazgo aparte el SALDO_MAXIMO por nivel (núcleo+cumplimiento).
+- **Caso REAL de E18 (a reproducir por HTTP):** umbral **UIF = 1.000 USD acumulados en 3 días, por persona y por concepto** (trigger de base dentro de la transacción del movimiento). En el banco (sin el arreglo de E18) la operación que ALCANZA el umbral **se rechaza entera** (bug). Con su arreglo se completa y queda UN registro (PCC-01 en carga/retiro, ROG-03 en transferencia/aporte), respuesta a la persona igual que cualquier operación.
+- Datos: tipo de cambio sintético 0,143678 → 1000 USD ≈ 6960 BOB; **persona NUEVA por caso** (acumula entre corridas); **cuenta de NIVEL ALTO por el camino real de verificación** (no edición de base), para que el tope de núcleo no corte antes.
+- **Mi hueco asignado (lo que E18 NO probó por HTTP): RETIRO y APORTE** cruzando el umbral. Casos: partir de 600 USD movidos; 2.ª operación 399,99 / 400,00 / 400,01 / 9000; dos de 600 a la vez; BOB y USD a la vez. Foco: **carga por webhook** (pasarela ya cobró cuando la base rechaza → plata a medias).
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H4.S3.M1 | Recarga y transferencia acumuladas cruzan el tope | rechazo observado + sin plata a medias | guion `pruebas_umbral.py` | HECHO (recarga OPERACION y acumulado por ventana: rechazo limpio al crear la orden, antes de cobrar, sin plata a medias, mensaje claro; transferencia: pide step-up, saldo intacto; cuadre 0. Detalle fuera del repo → orquestadora + E18) |
-| H4.S3.M1b | Revisar tope de saldo por nivel de diligencia | observado si se respeta | lectura + ejecución | A MEDIAS (observé que un control de cumplimiento por nivel no se aplica en la recarga; reportado a la orquestadora y al dueño, sin método en el repo) |
-| H4.S3.M2 | Cuota, compra y retiro cruzan el tope | rechazo observado + sin plata a medias | mismo guion | TODO (se cubre al ejecutar las celdas de compra y retiro; la cuota real no cruza el tope APORTE) |
+| H4.S3.M1b | Revisar tope de saldo por nivel de diligencia | observado si se respeta | lectura + ejecución | HECHO (hallazgo: control por nivel no aplicado en recarga; reportado a orquestadora + E18, sin método en el repo) |
+| H4.S3.M2 | Caso UIF de E18 por HTTP: carga (webhook), retiro y aporte cruzando 1.000 USD/3d con cuenta de nivel alto | rechazo entero observado (bug) + qué ve la persona + plata a medias | guion nuevo | EN CURSO — BLOQUEADO por insumos de E18: (1) cuál es el trigger y su tabla; (2) cómo elevar el nivel de la cuenta por el camino real de verificación (sin nivel alto, 1.000 USD ≈ 6.960 BOB queda por encima del tope de núcleo SIMPLIFICADA de 6.000/mes y no se llega a cruzar); (3) cómo hacer un aporte de monto que cruce; (4) cómo obtener la evidencia step-up del retiro. Pedidos a E18. El «después» además necesita su rama con el arreglo (aún no subida) |
 
 ### H4.S2 — Ejecución del lote de A1
 **CA:** retirar, pagar a negocio, pagar cuota, cada uno feliz/peor/límite, con saldo=libro, sin doble cobro y qué ve la persona.
