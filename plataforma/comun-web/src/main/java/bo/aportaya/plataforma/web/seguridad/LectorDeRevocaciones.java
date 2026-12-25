@@ -42,6 +42,8 @@ public class LectorDeRevocaciones implements SmartLifecycle {
     private static final Duration ESPERA_DE_POLL = Duration.ofMillis(500);
     private static final Duration ESPERA_DE_METADATOS = Duration.ofSeconds(5);
     private static final Duration PAUSA_TRAS_ERROR = Duration.ofSeconds(2);
+    private static final Duration PAUSA_MAXIMA = Duration.ofSeconds(10);
+    private static final int AVISAR_CADA = 30; // con la pausa en su tope, un aviso cada cinco minutos
     private static final Duration CADA_PURGA = Duration.ofMinutes(1);
 
     private final Supplier<Consumer<String, String>> fabrica;
@@ -53,6 +55,7 @@ public class LectorDeRevocaciones implements SmartLifecycle {
     private volatile boolean corriendo;
     private volatile Consumer<String, String> consumidor;
     private Thread hilo;
+    private int fallosSeguidos;
     private Map<TopicPartition, Long> finales = Map.of();
     private Instant ultimaPurga = Instant.EPOCH;
 
@@ -104,7 +107,9 @@ public class LectorDeRevocaciones implements SmartLifecycle {
             try (Consumer<String, String> c = fabrica.get()) {
                 consumidor = c;
                 while (corriendo) {
-                    if (asignar(c)) {
+                    boolean asignado = asignar(c);
+                    fallosSeguidos = 0;
+                    if (asignado) {
                         leerHastaDetenerse(c);
                     } else {
                         dormir(redescubrir);
@@ -114,10 +119,14 @@ public class LectorDeRevocaciones implements SmartLifecycle {
                 return;
             } catch (RuntimeException caido) {
                 // Kafka no responde: la lista conserva lo que sabe (y si estaba al dia, sigue al dia — ADR-030 §3).
-                BITACORA.warn(
-                        "lector de revocaciones: {} — se reintenta",
-                        caido.getClass().getSimpleName());
-                dormir(PAUSA_TRAS_ERROR);
+                if (fallosSeguidos % AVISAR_CADA == 0) {
+                    BITACORA.warn(
+                            "lector de revocaciones: {} — se reintenta",
+                            caido.getClass().getSimpleName());
+                }
+                fallosSeguidos++;
+                Duration pausa = PAUSA_TRAS_ERROR.multipliedBy(Math.min(fallosSeguidos, 5));
+                dormir(pausa.compareTo(PAUSA_MAXIMA) > 0 ? PAUSA_MAXIMA : pausa);
             } finally {
                 consumidor = null;
             }

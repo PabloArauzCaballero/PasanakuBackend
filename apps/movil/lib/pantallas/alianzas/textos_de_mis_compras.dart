@@ -9,21 +9,73 @@ abstract final class TextosDeMisCompras {
   static const vacioDetalle =
       'Cuando compres una oferta con tu saldo, la vas a seguir desde acá hasta que te llegue.';
   static const irALaTienda = 'Ir a la tienda';
-  static const verMas = 'Ver más compras';
-  static const verMasFallo =
-      'No pudimos traer más compras. Probá de nuevo en un momento.';
+  static const cargandoMas = 'Cargando más compras';
+  static const verMasFallo = 'No pudimos traer más compras.';
   static const calificar = 'Calificar';
   static const yaCalificaste = 'Ya la calificaste. ¡Gracias!';
-  static const esperandoEntrega =
-      'Vas a poder calificarla cuando el comercio la entregue.';
+
+  // Seguimiento de una compra
+  static const pedido = 'Tu compra';
+  static const noEstaTitulo = 'No encontramos esta compra';
+  static const noEstaDetalle =
+      'Volvé a «Mis compras» para ver las que hiciste.';
+  static const volver = 'Ir a mis compras';
+  static String compradaEl(String fecha) => 'Comprada el $fecha';
+  static const verOferta = 'Ver la oferta';
+  static const pasoAPagar = 'Apartando tu plata';
+  static const pasoAPagarDetalle =
+      'Todavía no está confirmada. Deslizá hacia abajo para ver cómo sigue.';
+  static const pasoApartada = 'Plata apartada';
+  static const pasoApartadaDetalle =
+      'Salió de tu saldo disponible, pero el comercio todavía no la cobró.';
+  static const pasoRetiro = 'Retirala';
+  static const pasoRetiroDetalle =
+      'Revisá tu compra y recién ahí mostrá el código de entrega.';
+  static const pasoRetiroPorMensaje =
+      'Escribile al comercio para acordar dónde y cuándo te la entrega.';
+  static const pasoEntrega = 'Entrega confirmada';
+  static String entregadaEl(String fecha, {required bool pagada}) =>
+      pagada ? 'El $fecha. El comercio ya cobró.' : 'El $fecha.';
+  static String vuelve(String fecha) =>
+      'Si no hay entrega antes del $fecha, la plata vuelve sola a tu saldo.';
+  static const rechazadaDetalle =
+      'No se movió plata: tu saldo está como antes. Podés volver a intentar desde la oferta.';
+  static const liberadaDetalle =
+      'La plata volvió entera a tu saldo disponible.';
+
+  // Código de entrega (CU-167)
+  static const mostrarCodigo = 'Mostrar código de entrega';
+  static const codigoTitulo = 'Código de entrega';
+  static const codigoCuando =
+      'Mostralo solo con la compra en la mano: con este código el comercio cobra. '
+      'No lo mandes por mensaje.';
+  static const codigoCargando = 'Pidiendo tu código';
+  static const codigoVence = 'Vence en';
+  static const codigoVencido = 'Este código venció. Pedí otro para retirar.';
+  static const codigoOtro = 'Pedir otro código';
+  static const codigoQr =
+      'Código QR de entrega para que lo escanee el comercio';
+  static const codigoCerrar = 'Listo';
+  static const codigoListo = 'Entrega confirmada. ¡Que la disfrutes!';
+
+  // Cancelar
+  static const cancelar = 'Cancelar la compra';
+  static const cancelarTitulo = '¿Querés cancelar esta compra?';
+  static String cancelarDetalle(String importe) =>
+      'Te devolvemos $importe a tu saldo disponible. El comercio deja de guardarte el producto.';
+  static const cancelarConfirmar = 'Sí, cancelar la compra';
+  static const cancelarNo = 'No, seguir con la compra';
+  static const cancelada = 'Compra cancelada. La plata ya volvió a tu saldo.';
+  static const cancelarFallo =
+      'No pudimos cancelar la compra. Probá de nuevo en un momento.';
 
   static String estado(MiCompraEstadoEnum e) => switch (e) {
     MiCompraEstadoEnum.PENDIENTE_RETENCION => 'Procesando',
-    MiCompraEstadoEnum.RETENIDA => 'Esperando la entrega',
+    MiCompraEstadoEnum.RETENIDA => 'Para retirar',
     MiCompraEstadoEnum.RECHAZADA => 'No se pudo comprar',
     MiCompraEstadoEnum.ENTREGA_CONFIRMADA => 'Entregada',
     MiCompraEstadoEnum.PAGADA => 'Entregada y pagada',
-    MiCompraEstadoEnum.LIBERADA => 'Cancelada, saldo devuelto',
+    MiCompraEstadoEnum.LIBERADA => 'Cancelada, plata devuelta',
     MiCompraEstadoEnum.PAGO_FALLIDO => 'Entregada, pago en revisión',
   };
 

@@ -25,10 +25,11 @@ void _doble(dynamic adaptador) {
     (s) => s.reply(
       200,
       pagina([
-        publicacion(1),
+        publicacion(1, guardada: false),
         publicacion(
           2,
           titulo: 'Yerba mate sintética de 1 kg',
+          guardada: true,
           monto: '32.50',
           promedio: null,
           resenas: 0,
