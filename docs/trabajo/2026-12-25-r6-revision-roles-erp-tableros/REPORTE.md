@@ -1,4 +1,4 @@
-> **AVANCE: 61 / 64 — 95,3 %.**
+> **AVANCE: 75 / 78 — 96,2 %.**
 
 # Reporte — Revisión R6: roles, ERP comercial y tableros
 
@@ -64,6 +64,20 @@
 | H3.S1.M55 | E13 -h15, 954bd59af | tarifas 32, organizador 34, grupos 74, identidad 13, cumplimiento 18, comun-pruebas 70 y 11, 0 fallas; ataque con el rol real de base | Aprobada |
 | H3.S1.M56 | E13 -h16, condición 116, 41c120afc | kyc 25, 76 y 106, comun-pruebas 70 y 11, 0 fallas | Aprobada por R6; falta R4 |
 | H3.S1.M57 | E14 -h6, d907a8184 | ERP 19, 212 y 59; 283 de pantalla y 15 recorridos simulados, 0 fallas; muestra de capturas revisada | Aprobada por R6; importes R1 |
+| H3.S1.M58 | Condición 104 de E14, importes, 21595388b | modelo propio: 80.000 historias, unas 300.000 facturas, ningún cobro de más; CU-114 46 de integración, 0 fallas | Aprobada |
+| H3.S1.M59 | E14 -h6, importes, d907a8184 | cobros a la vez, importes inválidos y presupuesto por centro, contra base real | Aprobada |
+| H3.S1.M60 | E13 -h15 1b10c18fd y -h20 01eb73241 | -h15: 32, 55, 18, 70 y 11; -h20: 69, 160, 184, 7, 70 y 11; 0 fallas | Aprobadas |
+| H3.S1.M61 | E13 -h18, hasta 4793d86eb | auditoría 121 y 101, comun-dominio 139, cumplimiento 27, entregas 26, 0 fallas; ataque propio de textos y valores | Aprobada; ca8a60863 se había rechazado |
+| H3.S1.M62 | #1078 de E11, 59dcdde74, en lugar de R1 | todos los órdenes de llegada de 2, 3 y 4 avisos; grupos 43, 154 y 10, 0 fallas | Aprobada |
+| H3.S1.M63 | #1081 de E1, ba753c659 y unión 2a9b72914 | ba753c659: 5 y 22, 0 fallas; la unión, solo leída | Aprobadas |
+| H3.S1.M64 | E7, reemplazos (64-A), 8c067005a | garantía 129, 239 y 95, 0 fallas; ataque original repetido | Aprobada solo esa parte |
+| H3.S1.M65 | #1088 de E5, f15955991 | 156, 30, 33, 120 y 14, 0 fallas; ataque propio repetido | Aprobada; 9c48d2701 se había rechazado |
+| H3.S1.M66 | #1061 de E1, 4ab0eb354, en lugar de R1 | aportes 221 y 140, 0 fallas; ataque propio repetido | Aprobada; 7c27cee2b se había rechazado |
+| H3.S1.M67 | E16 #1096, 90e255815 | comun-documentos 75, 0 fallas | Aprobada |
+| H3.S1.M68 | Unión de E14 178b2ba82 | ERP 19, 201 y 59; núcleo 929; humo 169; esquema sobre dev con 0 diferencias en 11.272 elementos | Aprobada |
+| H3.S1.M69 | #1082 de E13 unida, 282f9922f | 98 permisos y 310 asignaciones sin pérdidas; 13 pares, ningún cargo con los dos lados; CU-08 100, 0 fallas | Aprobada |
+| H3.S1.M70 | E18, segunda entrega, 958cae3c y eeabc58c3 | 60 historias con 300 formularios, ninguno de más ni de menos; cumplimiento 60, 470 y 141; núcleo 628; 0 fallas | Aprobadas; falta R4 |
+| H3.S1.M71 | Condición 121 de E15, 938392c84 | 25 facturas en desorden y con seis hilos, 0 diferencias; núcleo 221 y 194, 0 fallas | Aprobada; importes R1 |
 
 ## A medias
 ninguna
@@ -80,7 +94,7 @@ La salida literal no se publica: el repositorio es público y hay correcciones e
 La rama base de T1 (#989), la suite completa de identidad, servicios completos levantados, gateway, pantallas, correos y tableros.
 
 ## Desvíos del plan
-Se agregaron H1.S1.M4, y H3.S1.M4 a M57 (M36, de E7, M41, M44 y M45 a pedido de la orquestadora). La aprobación de M19 se retiró en M20, y la de M26 en M31: no se habían ejecutado las pruebas de arranque de los servicios. La orquestadora pasó a R5 las partes 6 y 7 de E16. En M22, M23 y M24 la base local quedó con un esquema de otro commit: solo afecta a la generación de clases jOOQ; M23 y M25 se repitieron con el esquema correcto, M22 no depende de él y M24 no usa base. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
+Se agregaron H1.S1.M4, y H3.S1.M4 a M71 (M36 y M64, de E7, M41, M44, M45, M58, M59, M62 y M66 a pedido de la orquestadora). La aprobación de M19 se retiró en M20, y la de M26 en M31: no se habían ejecutado las pruebas de arranque de los servicios. La orquestadora pasó a R5 las partes 6 y 7 de E16. En M22, M23 y M24 la base local quedó con un esquema de otro commit: solo afecta a la generación de clases jOOQ; M23 y M25 se repitieron con el esquema correcto, M22 no depende de él y M24 no usa base. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
 
 ## Riesgos residuales
 Hay hallazgos sin corregir en `dev`, comunicados a la orquestadora. El detalle se agrega cuando estén corregidos.

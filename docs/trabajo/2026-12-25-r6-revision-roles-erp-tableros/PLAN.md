@@ -100,6 +100,20 @@ HECHO significa ataque ejecutado, no defensa correcta. El detalle se comparte so
 | H3.S1.M55 | E13 -h15, 954bd59af | Veredicto enviado: Aprobada | tarifas 32, organizador 34, grupos 74, identidad 13, cumplimiento 18, comun-pruebas 70 y 11, 0 fallas; ataque con el rol real de base | HECHO |
 | H3.S1.M56 | E13 -h16, condición 116, 41c120afc | Veredicto enviado: Aprobada por R6; falta R4 | kyc 25, 76 y 106, comun-pruebas 70 y 11, 0 fallas | HECHO |
 | H3.S1.M57 | E14 -h6, d907a8184 | Veredicto enviado: Aprobada por R6; importes R1 | ERP 19, 212 y 59; 283 de pantalla y 15 recorridos simulados, 0 fallas; muestra de capturas revisada | HECHO |
+| H3.S1.M58 | Condición 104 de E14, importes, 21595388b | Veredicto enviado: Aprobada | modelo propio: 80.000 historias, unas 300.000 facturas, ningún cobro de más; CU-114 46 de integración, 0 fallas | HECHO |
+| H3.S1.M59 | E14 -h6, importes, d907a8184 | Veredicto enviado: Aprobada | cobros a la vez, importes inválidos y presupuesto por centro, contra base real | HECHO |
+| H3.S1.M60 | E13 -h15 1b10c18fd y -h20 01eb73241 | Veredicto enviado: Aprobadas | -h15: 32, 55, 18, 70 y 11; -h20: 69, 160, 184, 7, 70 y 11; 0 fallas | HECHO |
+| H3.S1.M61 | E13 -h18, hasta 4793d86eb | Veredicto enviado: Aprobada; ca8a60863 se había rechazado | auditoría 121 y 101, comun-dominio 139, cumplimiento 27, entregas 26, 0 fallas; ataque propio de textos y valores | HECHO |
+| H3.S1.M62 | #1078 de E11, 59dcdde74, en lugar de R1 | Veredicto enviado: Aprobada | todos los órdenes de llegada de 2, 3 y 4 avisos; grupos 43, 154 y 10, 0 fallas | HECHO |
+| H3.S1.M63 | #1081 de E1, ba753c659 y unión 2a9b72914 | Veredicto enviado: Aprobadas | ba753c659: 5 y 22, 0 fallas; la unión, solo leída | HECHO |
+| H3.S1.M64 | E7, reemplazos (64-A), 8c067005a | Veredicto enviado: Aprobada solo esa parte | garantía 129, 239 y 95, 0 fallas; ataque original repetido | HECHO |
+| H3.S1.M65 | #1088 de E5, f15955991 | Veredicto enviado: Aprobada; 9c48d2701 se había rechazado | 156, 30, 33, 120 y 14, 0 fallas; ataque propio repetido | HECHO |
+| H3.S1.M66 | #1061 de E1, 4ab0eb354, en lugar de R1 | Veredicto enviado: Aprobada; 7c27cee2b se había rechazado | aportes 221 y 140, 0 fallas; ataque propio repetido | HECHO |
+| H3.S1.M67 | E16 #1096, 90e255815 | Veredicto enviado: Aprobada | comun-documentos 75, 0 fallas | HECHO |
+| H3.S1.M68 | Unión de E14 178b2ba82 | Veredicto enviado: Aprobada | ERP 19, 201 y 59; núcleo 929; humo 169; esquema sobre dev con 0 diferencias en 11.272 elementos | HECHO |
+| H3.S1.M69 | #1082 de E13 unida, 282f9922f | Veredicto enviado: Aprobada | 98 permisos y 310 asignaciones sin pérdidas; 13 pares, ningún cargo con los dos lados; CU-08 100, 0 fallas | HECHO |
+| H3.S1.M70 | E18, segunda entrega, 958cae3c y eeabc58c3 | Veredicto enviado: Aprobadas; falta R4 | 60 historias con 300 formularios, ninguno de más ni de menos; cumplimiento 60, 470 y 141; núcleo 628; 0 fallas | HECHO |
+| H3.S1.M71 | Condición 121 de E15, 938392c84 | Veredicto enviado: Aprobada; importes R1 | 25 facturas en desorden y con seis hilos, 0 diferencias; núcleo 221 y 194, 0 fallas | HECHO |
 | H3.S1.M1 | Ejecutar el resto de E13 | Veredicto enviado | Suite de ataques de roles, padrón y correos | BLOQUEADO |
 | H3.S1.M2 | Ejecutar el resto de E14 | Veredicto enviado | Suite de ataques del ERP | BLOQUEADO |
 | H3.S1.M3 | Ejecutar el resto de E16 | Veredicto enviado | Suite de ataques de tableros | BLOQUEADO |
