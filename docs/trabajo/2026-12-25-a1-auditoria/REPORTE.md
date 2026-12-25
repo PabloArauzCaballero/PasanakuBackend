@@ -52,8 +52,8 @@
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| Transferencia / aporte / cobro de turno / pago a negocio / devolución cruzando el umbral | TODO | Esta misma pila `eeabc58c`+#1095; en curso, por orden de la orquestadora (transferencia primero) |
-| Topes de retiro de #1095 (cupo diario, reversa suma, 00:00 un solo día) | TODO | Pila `eeabc58c`+#1095 ya levantada; en curso tras transferencia/aporte |
+| Transferencia / aporte / cobro de turno cruzando el umbral | TODO | **Hallazgo:** el destino de transferencia solo se resuelve por `grupos.participante.alias` (ACTIVO) vía grupos; un usuario de `alta()` no es destino válido (422 AP-CU12-02) hasta ser participante de un grupo. Exigen montar el flujo de grupo (crear→enlace→solicitud→aceptar→firmar reglamento). Umbral transferencia: `TRANSFERENCIA_BILLETERA ROG-03 g` (ventana aparte). Decisión de orden consultada a la orquestadora |
+| Topes de retiro de #1095 (cupo diario T, reversa suma, 00:00 un solo día, misma Idempotency-Key no gasta cupo, retiro de negocio) | TODO | Reusa el flujo de retiro ya verificado (no necesita grupo); pila `eeabc58c`+#1095 UP. Siguiente |
 | Ejecución de P2 y P3 | TODO | Las sesiones probadoras que la orquestadora asigne |
 | Segunda vuelta tras corregir los hallazgos | TODO | Que las dueñas corrijan (E17, E6+E15, E10+E6, E1, aportes) |
 
