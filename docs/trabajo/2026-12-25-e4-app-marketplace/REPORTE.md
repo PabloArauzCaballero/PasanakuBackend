@@ -87,7 +87,7 @@ Están en «Cambios al plan» del PLAN: dos cambios chicos en `packages/diseno_f
 ## Riesgos residuales y deuda
 - Con un servidor sin 3.0.0 la app funciona: no ofrece guardar ni código, y la entrega se acuerda por mensaje. El
   filtro de ubicación detecta que el servidor lo ignoró y dice que todavía no está disponible (`guardados_test`); la
-  pantalla «Guardados» muestra un error. Conviene desplegar primero el servidor.
+  entrada a «Guardados» no aparece. Conviene desplegar primero el servidor.
 - Los campos nuevos se leen a mano (`dominio/lectura_de_la_tienda.dart`) hasta que 3.0.0 llegue a `dev` y se regenere el cliente.
 - P3, preexistente, en `CarruselDeCategorias`: con letra al doble, «Tecnología» se corta en dos renglones.
 - El contrato no tiene «ver una compra»: una compra vieja se busca página por página.

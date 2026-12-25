@@ -89,6 +89,11 @@ void main() {
         await montarTienda(t, dio);
         await asentar(t);
         expect(boton, findsNothing);
+        expect(
+          find.byKey(const ValueKey('tienda-guardados')),
+          findsNothing,
+          reason: 'tampoco la entrada a la lista',
+        );
       },
     );
 
@@ -146,15 +151,35 @@ void main() {
       expect(find.text('Todavía no guardaste nada'), findsOneWidget);
     });
 
-    testWidgets('inválido: 501 dice que todavía no está', (t) async {
+    testWidgets('correcto: si el servidor lo ofrece, está a un toque', (
+      t,
+    ) async {
+      catalogo(guardada: false);
       adaptador.onGet(
         '/publicidad/guardados',
-        (s) => s.reply(501, rechazo('AP-INT-501')),
+        (s) => s.reply(200, {'items': <Object>[], 'proximoCursor': null}),
       );
-      await montarTienda(t, dio, inicial: '/alianzas/tienda/guardados');
+      await montarTienda(t, dio);
       await asentar(t);
-      expect(find.textContaining('todavía no está disponible'), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('tienda-guardados')));
+      await asentar(t);
+      expect(find.text('Todavía no guardaste nada'), findsOneWidget);
     });
+
+    for (final estado in [404, 501]) {
+      testWidgets('inválido: $estado dice que todavía no está', (t) async {
+        adaptador.onGet(
+          '/publicidad/guardados',
+          (s) => s.reply(estado, rechazo('AP-INT-$estado')),
+        );
+        await montarTienda(t, dio, inicial: '/alianzas/tienda/guardados');
+        await asentar(t);
+        expect(
+          find.textContaining('todavía no está disponible'),
+          findsOneWidget,
+        );
+      });
+    }
   });
 
   group('ubicación', () {
