@@ -10,7 +10,9 @@ CREATE TABLE IF NOT EXISTS conversaciones.boleto_tiempo_real (
   emitido_en                         TIMESTAMPTZ DEFAULT now() NOT NULL,
   vence_en                           TIMESTAMPTZ NOT NULL,
   consumido_en                       TIMESTAMPTZ,
-  CONSTRAINT pk_boleto_tiempo_real PRIMARY KEY (id)
+  ambito                             VARCHAR(20),
+  CONSTRAINT pk_boleto_tiempo_real PRIMARY KEY (id),
+  CONSTRAINT ck_boleto_tiempo_real_ambito CHECK (ambito IN ('CHAT', 'SOPORTE_OPERADOR', 'SOPORTE_PERSONA'))
 );
 
 COMMENT ON TABLE conversaciones.boleto_tiempo_real IS 'Módulo 17 — Conversaciones del marketplace. Un boleto de un solo uso y 60 segundos para autenticar la conexión WebSocket.';

@@ -143,6 +143,43 @@ class CU152AdjuntosTest extends BaseDelChat {
     }
 
     @Test
+    @DisplayName("rechaza al extrano y al adjunto de otra conversacion; al participante le da los bytes, con rastro")
+    void contenido() {
+        UUID cliente = usuario();
+        UUID atencion = usuario();
+        UUID conversacion = conversacion(cliente, atencion);
+        UUID otra = conversacion(cliente, usuario());
+        byte[] original = jpeg(4096);
+        UUID foto = cuAdjuntos
+                .subir(conversacion, archivo(original), null, como(cliente))
+                .adjuntoId();
+        assertThatThrownBy(() -> cuAdjuntos.contenido(conversacion, foto, "203.0.113.7", como(atencion)))
+                .as("subida y todavia no enviada: solo la ve quien la subio")
+                .isInstanceOf(ErroresDelChat.NoEncontrado.class);
+        cu152.enviarComo(
+                conversacion,
+                new MensajeAEnviar(UUID.randomUUID(), "IMAGEN", null, foto, null, null, null),
+                como(cliente));
+
+        var c = cuAdjuntos.contenido(conversacion, foto, "203.0.113.7", como(atencion));
+
+        assertThat(c.datos()).hasBinaryContent(original);
+        assertThat(c.tipo()).isEqualTo("image/jpeg");
+        assertThat(contar(
+                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND justificacion = ?",
+                        atencion,
+                        "verAdjunto " + foto))
+                .isEqualTo(1);
+        assertThatThrownBy(() -> cuAdjuntos.contenido(conversacion, foto, "203.0.113.8", como(usuario())))
+                .isInstanceOf(ErroresDelChat.NoEncontrado.class);
+        assertThatThrownBy(() -> cuAdjuntos.contenido(otra, foto, "203.0.113.8", como(cliente)))
+                .isInstanceOf(ErroresDelChat.NoEncontrado.class);
+        almacen.caer();
+        assertThatThrownBy(() -> cuAdjuntos.contenido(conversacion, foto, "203.0.113.8", como(cliente)))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU152-07"));
+    }
+
+    @Test
     @DisplayName("rechaza al extrano en verAdjunto con 404; al participante le da una URL de 5 minutos con rastro")
     void verConRastro() {
         UUID cliente = usuario();

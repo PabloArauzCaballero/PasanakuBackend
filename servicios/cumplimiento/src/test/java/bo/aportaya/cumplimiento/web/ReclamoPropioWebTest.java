@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -13,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import bo.aportaya.cumplimiento.aplicacion.CU52AtenderReclamo;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarBandejaDeReclamos;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarEfectoDelReclamo;
+import bo.aportaya.cumplimiento.aplicacion.ConsultarMisReclamos;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.time.OffsetDateTime;
@@ -48,6 +50,9 @@ class ReclamoPropioWebTest {
 
     @MockitoBean
     private CU52AtenderReclamo cu52;
+
+    @MockitoBean
+    private ConsultarMisReclamos mios;
 
     private org.springframework.test.web.servlet.ResultActions pedir(String cuerpo) throws Exception {
         return mvc.perform(post("/reclamos/propios")
@@ -114,5 +119,52 @@ class ReclamoPropioWebTest {
                         .content(CUERPO))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(cu52);
+    }
+
+    @Test
+    @DisplayName("mis reclamos: la persona sale del token, el cursor solo si hay mas y nunca viaja quien lo atiende")
+    void misReclamos() throws Exception {
+        var mio = new ConsultarMisReclamos.MiReclamo(
+                ID,
+                "REC-2026-abcd1234",
+                "SERVICIO",
+                "la app",
+                "Texto",
+                new java.math.BigDecimal("18.5"),
+                "BOB",
+                "EN_ANALISIS",
+                PLAZO.minusDays(7),
+                PLAZO,
+                false,
+                false,
+                null,
+                null,
+                null);
+        var items = java.util.List.of(mio);
+        when(mios.listar(org.mockito.ArgumentMatchers.anyInt(), any(), any(), any()))
+                .thenReturn(new ConsultarMisReclamos.Pagina(items, true))
+                .thenReturn(new ConsultarMisReclamos.Pagina(items, false));
+        var pedido = get("/reclamos/propios").with(Sesiones.como("PARTICIPANTE"));
+
+        mvc.perform(pedido)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].montoReclamado").value("18.50"))
+                .andExpect(jsonPath("$.items[0].responsableId").doesNotExist())
+                .andExpect(jsonPath("$.proximoId").value(ID.toString()));
+        mvc.perform(pedido).andExpect(jsonPath("$.proximoId").isEmpty());
+
+        var ctx = ArgumentCaptor.forClass(bo.aportaya.plataforma.dominio.ContextoSesion.class);
+        verify(mios, org.mockito.Mockito.times(2)).listar(eq(20), any(), any(), ctx.capture());
+        assertThat(ctx.getValue().usuarioId()).isEqualTo(Sesiones.USUARIO);
+    }
+
+    @Test
+    @DisplayName("mis reclamos: sin sesion 401, sin permiso 403, limite fuera de rango 400")
+    void misReclamosNegativas() throws Exception {
+        mvc.perform(get("/reclamos/propios")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/reclamos/propios").with(Sesiones.sinPermisos())).andExpect(status().isForbidden());
+        mvc.perform(get("/reclamos/propios?limite=51").with(Sesiones.como("PARTICIPANTE")))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(mios);
     }
 }

@@ -1,0 +1,162 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "cambiarPrioridadDeTicket",
+  "metodo": "post",
+  "ruta": "/conversaciones/soporte/atencion/tickets/{ticketId}/prioridad",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "ticketId": "a94fb9a0-a12a-4466-8865-7dc64a7a7e06",
+        "codigo": "codigo",
+        "personaId": "b036309e-c190-4ec0-81a6-3e5e71c63f5e",
+        "categoria": "ACCESO",
+        "asunto": "asunto",
+        "prioridad": "BAJA",
+        "estado": "ABIERTO",
+        "asignadoAMi": true,
+        "operador": {
+          "operadorId": "220d8ce4-d5e7-4f76-87ea-d392f7f4ec5a",
+          "alias": "alias",
+          "soyYo": true
+        },
+        "referencia": {
+          "tipo": "MOVIMIENTO",
+          "id": "226322d4-bf65-4bac-8d06-e978e1c8ee80"
+        },
+        "ultimaSecuencia": 0,
+        "version": 0,
+        "noLeidos": 0,
+        "abiertoEn": "2026-01-15T10:30:00Z",
+        "ultimoMovimientoEn": "2026-01-15T10:30:00Z",
+        "vencePrimeraRespuestaEn": "2026-01-15T10:30:00Z",
+        "primeraRespuestaEn": "2026-01-15T10:30:00Z",
+        "venceResolucionEn": "2026-01-15T10:30:00Z",
+        "proximoVencimientoEn": "2026-01-15T10:30:00Z",
+        "vencido": true,
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "cerradoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "ticketId": "a94fb9a0-a12a-4466-8865-7dc64a7a7e06",
+        "codigo": "codigo",
+        "personaId": "b036309e-c190-4ec0-81a6-3e5e71c63f5e",
+        "categoria": "ACCESO",
+        "asunto": "asunto",
+        "prioridad": "BAJA",
+        "estado": "ABIERTO",
+        "asignadoAMi": false,
+        "operador": {
+          "operadorId": "220d8ce4-d5e7-4f76-87ea-d392f7f4ec5a",
+          "alias": "alias",
+          "soyYo": false
+        },
+        "referencia": {
+          "tipo": "MOVIMIENTO",
+          "id": "226322d4-bf65-4bac-8d06-e978e1c8ee80"
+        },
+        "ultimaSecuencia": 0,
+        "version": 0,
+        "noLeidos": 0,
+        "abiertoEn": "2026-01-15T10:30:00Z",
+        "ultimoMovimientoEn": "2026-01-15T10:30:00Z",
+        "vencePrimeraRespuestaEn": "2026-01-15T10:30:00Z",
+        "primeraRespuestaEn": "2026-01-15T10:30:00Z",
+        "venceResolucionEn": "2026-01-15T10:30:00Z",
+        "proximoVencimientoEn": "2026-01-15T10:30:00Z",
+        "vencido": false,
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "cerradoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "ticketId": "a94fb9a0-a12a-4466-8865-7dc64a7a7e06",
+        "codigo": "codigo",
+        "personaId": "b036309e-c190-4ec0-81a6-3e5e71c63f5e",
+        "categoria": "ACCESO",
+        "asunto": "asunto",
+        "prioridad": "BAJA",
+        "estado": "ABIERTO",
+        "asignadoAMi": true,
+        "operador": {
+          "operadorId": "220d8ce4-d5e7-4f76-87ea-d392f7f4ec5a",
+          "alias": "alias",
+          "soyYo": true
+        },
+        "referencia": {
+          "tipo": "MOVIMIENTO",
+          "id": "226322d4-bf65-4bac-8d06-e978e1c8ee80"
+        },
+        "ultimaSecuencia": 0,
+        "version": 0,
+        "noLeidos": 0,
+        "abiertoEn": "2026-01-15T10:30:00Z",
+        "ultimoMovimientoEn": "2026-01-15T10:30:00Z",
+        "vencePrimeraRespuestaEn": "2026-01-15T10:30:00Z",
+        "primeraRespuestaEn": "2026-01-15T10:30:00Z",
+        "venceResolucionEn": "2026-01-15T10:30:00Z",
+        "proximoVencimientoEn": "2026-01-15T10:30:00Z",
+        "vencido": true,
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "cerradoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "ticketId": "a94fb9a0-a12a-4466-8865-7dc64a7a7e06",
+        "codigo": "codigo",
+        "personaId": "b036309e-c190-4ec0-81a6-3e5e71c63f5e",
+        "categoria": "ACCESO",
+        "asunto": "asunto",
+        "prioridad": "BAJA",
+        "estado": "ABIERTO",
+        "asignadoAMi": true,
+        "operador": {
+          "operadorId": "220d8ce4-d5e7-4f76-87ea-d392f7f4ec5a",
+          "alias": "alias",
+          "soyYo": true
+        },
+        "referencia": {
+          "tipo": "MOVIMIENTO",
+          "id": "226322d4-bf65-4bac-8d06-e978e1c8ee80"
+        },
+        "ultimaSecuencia": 0,
+        "version": 0,
+        "noLeidos": 0,
+        "abiertoEn": "2026-01-15T10:30:00Z",
+        "ultimoMovimientoEn": "2026-01-15T10:30:00Z",
+        "vencePrimeraRespuestaEn": "2026-01-15T10:30:00Z",
+        "primeraRespuestaEn": "2026-01-15T10:30:00Z",
+        "venceResolucionEn": "2026-01-15T10:30:00Z",
+        "proximoVencimientoEn": "2026-01-15T10:30:00Z",
+        "vencido": true,
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "cerradoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU161-03",
+        "mensaje": "Transicion no admitida",
+        "detalle": {},
+        "trazaId": "traza-cambiarPrioridadDeTicket-rechazo"
+      }
+    }
+  }
+}

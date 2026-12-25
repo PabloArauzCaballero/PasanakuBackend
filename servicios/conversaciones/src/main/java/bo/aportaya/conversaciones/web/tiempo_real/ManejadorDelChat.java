@@ -8,6 +8,7 @@ import bo.aportaya.conversaciones.aplicacion.tiempo_real.EnvioPorSocket;
 import bo.aportaya.conversaciones.aplicacion.tiempo_real.LecturaEnVivo;
 import bo.aportaya.conversaciones.dominio.Lado;
 import bo.aportaya.conversaciones.dominio.puertos.DependenciaNoDisponible;
+import bo.aportaya.conversaciones.dominio.tiempo_real.AmbitoDeBoleto;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.web.errores.LimiteDeUsoExcedido;
 import jakarta.annotation.PreDestroy;
@@ -118,6 +119,10 @@ public class ManejadorDelChat extends TextWebSocketHandler {
                 }
                 return;
             }
+            if (conexion.ambito() != AmbitoDeBoleto.CHAT && !"pong".equals(entrante.tipo())) {
+                disciplina.invalido(conexion, "AP-RT-01", "Este canal solo recibe avisos");
+                return;
+            }
             switch (entrante.tipo()) {
                 case "enviar" -> enviar(conexion, entrante);
                 case "leido" -> leido(conexion, entrante);
@@ -143,7 +148,8 @@ public class ManejadorDelChat extends TextWebSocketHandler {
             conexion.cerrar(ConexionEnVivo.BOLETO_INVALIDO);
             return;
         }
-        if (!autorizacion.disponible()) {
+        boolean soloAvisos = identidad.get().ambito() != AmbitoDeBoleto.CHAT;
+        if (!soloAvisos && !autorizacion.disponible()) {
             // Sin los puertos de L1 no se puede autorizar nada: falla cerrado (despues de validar el boleto, para que
             // un boleto invalido responda 4401 siempre igual).
             conexion.cerrar(CloseStatus.SERVER_ERROR);
@@ -154,9 +160,15 @@ public class ManejadorDelChat extends TextWebSocketHandler {
             conexion.cerrar(ConexionEnVivo.DEMASIADAS);
             return;
         }
-        conexion.autenticar(usuario, identidad.get().sesionId(), autorizacion.sociosQueAtiende(usuario));
+        conexion.ambito(identidad.get().ambito());
+        conexion.autenticar(
+                usuario, identidad.get().sesionId(), soloAvisos ? List.of() : autorizacion.sociosQueAtiende(usuario));
         conexion.cancelarTareas();
         conexion.enviar(Marcos.listo(usuario));
+        if (soloAvisos) {
+            // Un boleto de soporte no abre el chat: se reanuda pidiendo por REST desde la ultima secuencia.
+            reanudar = List.of();
+        }
         if (reanudar.size() > maximoReanudar) {
             conexion.enviar(Marcos.error("AP-CU153-04", null, "Demasiadas conversaciones para reanudar"));
             reanudar = reanudar.subList(0, maximoReanudar);

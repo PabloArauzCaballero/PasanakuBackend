@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -236,6 +237,24 @@ class MensajesWebTest {
         mvc.perform(pedido)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.url").value("https://archivos.ejemplo.invalid/x"));
+        mvc.perform(pedido).andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("verContenidoDeAdjunto: los bytes con su tipo, su largo y sin cache; 404 sin decir por que")
+    void verContenido() throws Exception {
+        byte[] bytes = {1, 2, 3, 4};
+        when(adjuntos.contenido(eq(C), eq(M), any(), any()))
+                .thenReturn(new Vistas.Contenido(new java.io.ByteArrayInputStream(bytes), 4, "audio/mp4"))
+                .thenThrow(ErroresDelChat.noEncontrado());
+        var pedido = get("/conversaciones/" + C + "/adjuntos/" + M + "/contenido")
+                .with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE"));
+        mvc.perform(pedido)
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("audio/mp4"))
+                .andExpect(content().bytes(bytes))
+                .andExpect(header().string("Content-Length", "4"))
+                .andExpect(header().string("Cache-Control", "no-store"));
         mvc.perform(pedido).andExpect(status().isNotFound());
     }
 }

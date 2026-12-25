@@ -10,6 +10,7 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.plataforma.web.errores.LimiteDeUsoExcedido;
 import java.time.Duration;
 import java.util.List;
@@ -35,13 +36,30 @@ final class DoblesDeL1 {
 
     private DoblesDeL1() {}
 
+    /**
+     * L1 lee y escribe con el rol de sistema dentro de su transaccion ({@code TransaccionDelChat}). El doble hace del otro
+     * lado, asi que entra como dueno; el codigo bajo prueba de este lote (L2) entra con {@code svc_conversaciones}.
+     */
+    private static final class Dueno {
+        static final DSLContext DSL_DEL_OTRO_LADO;
+        static final TransactionTemplate TX;
+
+        static {
+            var fuente = ComoElServicio.dueno();
+            DSL_DEL_OTRO_LADO = org.jooq.impl.DSL.using(
+                    new org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy(fuente),
+                    org.jooq.SQLDialect.POSTGRES);
+            TX = new TransactionTemplate(new org.springframework.jdbc.datasource.DataSourceTransactionManager(fuente));
+        }
+    }
+
     /** Lado de la persona: cliente de la conversacion, o miembro ADMIN/ATENCION activo del socio en la replica. */
     static final class Acceso implements AccesoAConversaciones {
         private final DSLContext dsl;
         final AtomicBoolean caido = new AtomicBoolean(false);
 
-        Acceso(DSLContext dsl) {
-            this.dsl = dsl;
+        Acceso() {
+            this.dsl = Dueno.DSL_DEL_OTRO_LADO;
         }
 
         @Override
@@ -58,7 +76,7 @@ final class DoblesDeL1 {
             if (actor.equals(c.get(0, UUID.class))) {
                 return Optional.of(Lado.CLIENTE);
             }
-            return new Miembros(dsl)
+            return new Miembros()
                     .rolActivo(c.get(1, UUID.class), actor)
                     .filter(RolDeSocio::atiendeChats)
                     .map(r -> Lado.SOCIO);
@@ -69,8 +87,8 @@ final class DoblesDeL1 {
     static final class Miembros implements MiembrosDelSocio {
         private final DSLContext dsl;
 
-        Miembros(DSLContext dsl) {
-            this.dsl = dsl;
+        Miembros() {
+            this.dsl = Dueno.DSL_DEL_OTRO_LADO;
         }
 
         @Override
@@ -105,10 +123,10 @@ final class DoblesDeL1 {
         private final Outbox outbox = new Outbox("conversaciones");
         final AtomicBoolean limite = new AtomicBoolean(false);
 
-        Envio(DSLContext dsl, TransactionTemplate transaccion) {
-            this.dsl = dsl;
-            this.transaccion = transaccion;
-            this.acceso = new Acceso(dsl);
+        Envio() {
+            this.dsl = Dueno.DSL_DEL_OTRO_LADO;
+            this.transaccion = Dueno.TX;
+            this.acceso = new Acceso();
         }
 
         @Override

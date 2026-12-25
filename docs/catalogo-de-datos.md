@@ -1602,6 +1602,29 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 | `estado` | VARCHAR(10) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(10), obligatoria, índice b-tree. | NINGUNA |
 | `creado_en` | TIMESTAMPTZ | Marca temporal UTC en que el registro fue creado en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `adjunto_ticket`
+
+**Qué es.** Una foto subida a un ticket.
+
+**Para qué sirve.** Mostrar un comprobante o una pantalla.
+
+**Por qué existe.** El archivo vive en el almacén (ADR-034); acá queda su dueño, su huella y su estado.
+
+**Sistema.** Vive en el esquema `conversaciones`; la escribe y la lee solo el servicio `conversaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `mensaje_ticket`, `ticket_atencion`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `ticket_atencion_id` | UUID | Referencia por clave foránea a la entidad `ticket_atencion`. | UUID, obligatoria, referencia a `ticket_atencion`, índice b-tree. | NINGUNA |
+| `mensaje_ticket_id` | UUID | Referencia por clave foránea a la entidad `mensaje_ticket`. | UUID, opcional, referencia a `mensaje_ticket`, restricción única. | NINGUNA |
+| `subido_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, obligatoria, referencia a `usuario`, índice b-tree. | NINGUNA |
+| `clave_objeto` | VARCHAR(500) | Atributo que representa clave objeto en el modelo de `adjunto_ticket`. | VARCHAR(500), obligatoria, sensibilidad secreto. | SECRETO |
+| `tipo_detectado` | VARCHAR(60) | Atributo que representa tipo detectado en el modelo de `adjunto_ticket`. | VARCHAR(60), obligatoria. | NINGUNA |
+| `bytes` | BIGINT | Atributo que representa bytes en el modelo de `adjunto_ticket`. | BIGINT, obligatoria. | NINGUNA |
+| `hash_archivo` | CHAR(64) | Resumen criptográfico SHA-256 para verificación inmutable de archivo. | CHAR(64), obligatoria, sensibilidad derivado. | DERIVADO |
+| `estado` | VARCHAR(10) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(10), obligatoria, índice b-tree. | NINGUNA |
+| `creado_en` | TIMESTAMPTZ | Marca temporal UTC en que el registro fue creado en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `boleto_tiempo_real`
 
 **Qué es.** Un boleto de un solo uso y 60 segundos para autenticar la conexión WebSocket.
@@ -1621,6 +1644,7 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 | `emitido_en` | TIMESTAMPTZ | Marca temporal o fecha de emitido en `boleto_tiempo_real`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `vence_en` | TIMESTAMPTZ | Marca temporal o fecha de vence en `boleto_tiempo_real`. | TIMESTAMPTZ, obligatoria, índice b-tree. | NINGUNA |
 | `consumido_en` | TIMESTAMPTZ | Marca temporal o fecha de consumido en `boleto_tiempo_real`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `ambito` | VARCHAR(20) | Atributo que representa ambito en el modelo de `boleto_tiempo_real`. | VARCHAR(20), opcional. | NINGUNA |
 
 ### `carpeta_chat`
 
@@ -1752,6 +1776,26 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 | `ultimo_error` | TEXT | — | TEXT, opcional. | NINGUNA |
 | `proximo_intento_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
 
+### `evento_ticket`
+
+**Qué es.** El historial del ticket: apertura, toma, reasignación, prioridad, estado, notas y mensajes.
+
+**Para qué sirve.** Responder quién hizo qué y cuándo.
+
+**Por qué existe.** Una atención sobre la plata de alguien tiene que poder reconstruirse.
+
+**Sistema.** Vive en el esquema `conversaciones`; la escribe y la lee solo el servicio `conversaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `ticket_atencion`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `ticket_atencion_id` | UUID | Referencia por clave foránea a la entidad `ticket_atencion`. | UUID, obligatoria, referencia a `ticket_atencion`, índice b-tree. | NINGUNA |
+| `version` | BIGINT | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | BIGINT, obligatoria, restricción única. | NINGUNA |
+| `tipo` | VARCHAR(20) | Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. | VARCHAR(20), obligatoria. | NINGUNA |
+| `actor_id` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
+| `datos` | JSONB | Atributo que representa datos en el modelo de `evento_ticket`. | JSONB, obligatoria. | NINGUNA |
+| `ocurrido_en` | TIMESTAMPTZ | Marca temporal o fecha de ocurrido en `evento_ticket`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `mensaje_chat`
 
 **Qué es.** Un mensaje de texto, imagen, instantánea, audio, ubicación o de sistema, con su secuencia dentro de la conversación.
@@ -1798,6 +1842,27 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 | `usuario_id` | UUID | Referencia al usuario titular de la cuenta o actor principal de la operación. | UUID, obligatoria, referencia a `usuario`, restricción única, índice b-tree. | NINGUNA |
 | `ocultado_en` | TIMESTAMPTZ | Marca temporal o fecha de ocultado en `mensaje_oculto`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `mensaje_ticket`
+
+**Qué es.** Lo que se dijeron la persona y soporte.
+
+**Para qué sirve.** Conversar sin perder ni repetir mensajes.
+
+**Por qué existe.** Es la evidencia de qué se le respondió a la persona.
+
+**Sistema.** Vive en el esquema `conversaciones`; la escribe y la lee solo el servicio `conversaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `ticket_atencion`. La referencian `adjunto_ticket`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `ticket_atencion_id` | UUID | Referencia por clave foránea a la entidad `ticket_atencion`. | UUID, obligatoria, referencia a `ticket_atencion`, índice b-tree. | NINGUNA |
+| `secuencia` | BIGINT | Atributo que representa secuencia en el modelo de `mensaje_ticket`. | BIGINT, obligatoria, restricción única. | NINGUNA |
+| `autor_id` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, obligatoria, referencia a `usuario`, índice b-tree. | NINGUNA |
+| `lado` | VARCHAR(10) | Atributo que representa lado en el modelo de `mensaje_ticket`. | VARCHAR(10), obligatoria. | NINGUNA |
+| `id_cliente` | UUID | Atributo que representa id cliente en el modelo de `mensaje_ticket`. | UUID, obligatoria, restricción única. | NINGUNA |
+| `texto` | VARCHAR(4000) | Atributo que representa texto en el modelo de `mensaje_ticket`. | VARCHAR(4000), opcional. | NINGUNA |
+| `enviado_en` | TIMESTAMPTZ | Marca temporal o fecha de enviado en `mensaje_ticket`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `miembro_socio_chat`
 
 **Qué es.** Réplica local de los miembros de cada socio y su rol (`ADMIN`, `VENTAS`, `ATENCION`).
@@ -1817,6 +1882,42 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 | `activo` | BOOLEAN | Indicador booleano que determina si el registro se encuentra actualmente operativo. | BOOLEAN, obligatoria. | NINGUNA |
 | `version_origen` | BIGINT | Atributo que representa version origen en el modelo de `miembro_socio_chat`. | BIGINT, obligatoria. | NINGUNA |
 | `actualizado_en` | TIMESTAMPTZ | Marca temporal UTC de la última modificación aplicada sobre este registro. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
+### `nota_ticket`
+
+**Qué es.** Una nota interna del equipo sobre un ticket.
+
+**Para qué sirve.** Pasarse contexto entre operadores.
+
+**Por qué existe.** Vive aparte del hilo para que ninguna consulta de mensajes la pueda devolver por error.
+
+**Sistema.** Vive en el esquema `conversaciones`; la escribe y la lee solo el servicio `conversaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `ticket_atencion`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `ticket_atencion_id` | UUID | Referencia por clave foránea a la entidad `ticket_atencion`. | UUID, obligatoria, referencia a `ticket_atencion`, índice b-tree. | NINGUNA |
+| `autor_id` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, obligatoria, referencia a `usuario`, índice b-tree. | NINGUNA |
+| `id_cliente` | UUID | Atributo que representa id cliente en el modelo de `nota_ticket`. | UUID, obligatoria, restricción única. | NINGUNA |
+| `texto` | VARCHAR(2000) | Atributo que representa texto en el modelo de `nota_ticket`. | VARCHAR(2000), obligatoria. | NINGUNA |
+| `creada_en` | TIMESTAMPTZ | Marca temporal UTC en que la entidad fue creada en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
+### `operador_soporte`
+
+**Qué es.** Quién usa la bandeja de soporte, con el alias que ven sus compañeros.
+
+**Para qué sirve.** Elegir a quién reasignar un ticket.
+
+**Por qué existe.** El permiso de otra persona vive en identidad; abrir la bandeja con `TICKET_ATENDER` en el token es la prueba local de que lo tiene.
+
+**Sistema.** Vive en el esquema `conversaciones`; la escribe y la lee solo el servicio `conversaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `operador_id` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, obligatoria, referencia a `usuario`, restricción única. | NINGUNA |
+| `alias` | VARCHAR(40) | Atributo que representa alias en el modelo de `operador_soporte`. | VARCHAR(40), opcional. | NINGUNA |
+| `ultima_actividad_en` | TIMESTAMPTZ | Marca temporal o fecha de ultima actividad en `operador_soporte`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
 ### `participante_conversacion`
 
@@ -1890,6 +1991,45 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 | `lock_until` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `locked_at` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `locked_by` | VARCHAR(255) | — | VARCHAR(255), obligatoria. | NINGUNA |
+
+### `ticket_atencion`
+
+**Qué es.** El pedido de ayuda de una persona a soporte, con su categoría, prioridad, estado, responsable y vencimientos.
+
+**Para qué sirve.** Que la persona siga su problema con un código y que el equipo sepa qué vence antes (CU-160, CU-161).
+
+**Por qué existe.** Es la raíz de autorización: lo ve la persona que lo abrió y quien tiene `TICKET_ATENDER`; nadie más. No es un reclamo formal, que vive en `cumplimiento` (CU-52).
+
+**Sistema.** Vive en el esquema `conversaciones`; la escribe y la lee solo el servicio `conversaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `adjunto_ticket`, `evento_ticket`, `mensaje_ticket`, `nota_ticket`. Reglas nombradas: `ck_ticket_atencion_no_a_si_mismo`, `ck_ticket_atencion_coherente`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `codigo` | VARCHAR(12) | Código mnemotécnico o identificador legible para operadores y personas usuarias. | VARCHAR(12), obligatoria, restricción única. | NINGUNA |
+| `persona_id` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, obligatoria, referencia a `usuario`, índice b-tree. | NINGUNA |
+| `id_cliente` | UUID | Atributo que representa id cliente en el modelo de `ticket_atencion`. | UUID, obligatoria, restricción única. | NINGUNA |
+| `categoria` | VARCHAR(20) | Atributo que representa categoria en el modelo de `ticket_atencion`. | VARCHAR(20), obligatoria. | NINGUNA |
+| `asunto` | VARCHAR(120) | Atributo que representa asunto en el modelo de `ticket_atencion`. | VARCHAR(120), obligatoria. | NINGUNA |
+| `prioridad` | VARCHAR(10) | Atributo que representa prioridad en el modelo de `ticket_atencion`. | VARCHAR(10), obligatoria. | NINGUNA |
+| `estado` | VARCHAR(20) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(20), obligatoria, índice b-tree. | NINGUNA |
+| `asignado_a` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`, índice b-tree. | NINGUNA |
+| `referencia_tipo` | VARCHAR(20) | Atributo que representa referencia tipo en el modelo de `ticket_atencion`. | VARCHAR(20), opcional. | NINGUNA |
+| `referencia_id` | UUID | Identificador de referencia para el concepto de referencia en `ticket_atencion`. | UUID, opcional. | NINGUNA |
+| `referencia_verificada` | BOOLEAN | Atributo que representa referencia verificada en el modelo de `ticket_atencion`. | BOOLEAN, opcional. | NINGUNA |
+| `vencimiento_avisado` | TIMESTAMPTZ | Atributo que representa vencimiento avisado en el modelo de `ticket_atencion`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `ultima_secuencia` | BIGINT | Atributo que representa ultima secuencia en el modelo de `ticket_atencion`. | BIGINT, obligatoria. | NINGUNA |
+| `ultima_version` | BIGINT | Atributo que representa ultima version en el modelo de `ticket_atencion`. | BIGINT, obligatoria. | NINGUNA |
+| `leido_persona` | BIGINT | Atributo que representa leido persona en el modelo de `ticket_atencion`. | BIGINT, obligatoria. | NINGUNA |
+| `leido_soporte` | BIGINT | Atributo que representa leido soporte en el modelo de `ticket_atencion`. | BIGINT, obligatoria. | NINGUNA |
+| `abierto_en` | TIMESTAMPTZ | Marca temporal o fecha de abierto en `ticket_atencion`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `ultimo_movimiento_en` | TIMESTAMPTZ | Marca temporal o fecha de ultimo movimiento en `ticket_atencion`. | TIMESTAMPTZ, obligatoria, índice b-tree. | NINGUNA |
+| `vence_primera_respuesta_en` | TIMESTAMPTZ | Marca temporal o fecha de vence primera respuesta en `ticket_atencion`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `primera_respuesta_en` | TIMESTAMPTZ | Marca temporal o fecha de primera respuesta en `ticket_atencion`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vence_resolucion_en` | TIMESTAMPTZ | Marca temporal o fecha de vence resolucion en `ticket_atencion`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `proximo_vencimiento_en` | TIMESTAMPTZ | Marca temporal o fecha de proximo vencimiento en `ticket_atencion`. | TIMESTAMPTZ, opcional, índice b-tree. | NINGUNA |
+| `pausado_desde` | TIMESTAMPTZ | Atributo que representa pausado desde en el modelo de `ticket_atencion`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `resuelto_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelto en `ticket_atencion`. | TIMESTAMPTZ, opcional, índice b-tree. | NINGUNA |
+| `cerrado_en` | TIMESTAMPTZ | Marca temporal o fecha de cerrado en `ticket_atencion`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ## Esquema `cumplimiento`
 

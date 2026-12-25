@@ -12,7 +12,7 @@ import bo.aportaya.conversaciones.web.tiempo_real.ManejadorDelChat;
 import bo.aportaya.conversaciones.web.tiempo_real.SocketsEnVivo;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.plataforma.web.seguridad.ListaDeRevocaciones;
 import java.util.HashMap;
 import java.util.Map;
@@ -33,11 +33,9 @@ import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
-import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Una replica del canal en vivo levantada de verdad (Tomcat en puerto aleatorio, PostgreSQL real) con las piezas de
@@ -111,8 +109,7 @@ final class ServidorDeSocket implements AutoCloseable {
 
         @Bean
         DataSource fuente() {
-            var c = BaseDePrueba.contenedor();
-            return new DriverManagerDataSource(c.getJdbcUrl(), c.getUsername(), c.getPassword());
+            return ComoElServicio.conRol("svc_conversaciones");
         }
 
         @Bean
@@ -141,18 +138,18 @@ final class ServidorDeSocket implements AutoCloseable {
         }
 
         @Bean
-        DoblesDeL1.Acceso acceso(DSLContext dsl) {
-            return new DoblesDeL1.Acceso(dsl);
+        DoblesDeL1.Acceso acceso() {
+            return new DoblesDeL1.Acceso();
         }
 
         @Bean
-        DoblesDeL1.Miembros miembros(DSLContext dsl) {
-            return new DoblesDeL1.Miembros(dsl);
+        DoblesDeL1.Miembros miembros() {
+            return new DoblesDeL1.Miembros();
         }
 
         @Bean
-        DoblesDeL1.Envio envio(DSLContext dsl, PlatformTransactionManager transacciones) {
-            return new DoblesDeL1.Envio(dsl, new TransactionTemplate(transacciones));
+        DoblesDeL1.Envio envio() {
+            return new DoblesDeL1.Envio();
         }
     }
 }

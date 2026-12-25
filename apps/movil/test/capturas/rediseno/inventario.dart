@@ -49,6 +49,7 @@ class PantallaDeCaptura {
 }
 
 // Ids sintéticos: los ejemplos del contrato los aceptan todos (el adaptador matchea por patrón).
+const _ticket = '00000000-0000-4000-8000-0000000000a1';
 const _grupo = 'ed65a0cc-a1e4-425c-8c81-b2908f49b328';
 const _participante = '55555555-5555-4555-8555-555555555555';
 const _sorteo = '22222222-2222-4222-8222-222222222222';
@@ -242,6 +243,7 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
     '/pasanaku/obligaciones/$_obligacion/aportar',
     patron: '/pasanaku/obligaciones/:obligacionId/aportar',
   ),
+  PantallaDeCaptura('grupos', 'mis-reclamos', '/pasanaku/reclamos'),
   PantallaDeCaptura('grupos', 'reclamo-nuevo', '/pasanaku/reclamos/nuevo'),
   PantallaDeCaptura('grupos', 'escanear', '/pasanaku/escanear'),
   PantallaDeCaptura(
@@ -272,6 +274,14 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
   // Notificaciones y ayuda
   PantallaDeCaptura('sistema', 'notificaciones', '/notificaciones/bandeja'),
   PantallaDeCaptura('sistema', 'ayuda', '/soporte/ayuda'),
+  PantallaDeCaptura('sistema', 'mis-tickets', '/soporte/tickets'),
+  PantallaDeCaptura('sistema', 'ticket-nuevo', '/soporte/tickets/nuevo'),
+  PantallaDeCaptura(
+    'sistema',
+    'ticket',
+    '/soporte/tickets/$_ticket',
+    patron: '/soporte/tickets/:ticketId',
+  ),
   // Mensajes (chat del cliente) y tienda de alianzas: rutas declaradas en
   // `pantallas/conversaciones/rutas.dart` y `pantallas/alianzas/rutas.dart`. Las
   // anidadas de la tienda se declaran relativas (`patron`), tal como las ve go_router.
