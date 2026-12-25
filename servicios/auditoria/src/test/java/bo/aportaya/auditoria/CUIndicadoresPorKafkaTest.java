@@ -100,8 +100,10 @@ class CUIndicadoresPorKafkaTest {
 
     private List<String> guardados(String periodo) {
         return base.queryForList(
-                "SELECT unidad || ' ' || trim_scale(valor) || ' ' || cantidad_correcciones FROM auditoria.indicador_kpi"
-                        + " WHERE codigo = ? AND periodo = ? ORDER BY unidad, cantidad_correcciones",
+                """
+                SELECT unidad || ' ' || trim_scale(valor) || ' ' || cantidad_correcciones FROM auditoria.indicador_kpi
+                 WHERE codigo = ? AND periodo = ? ORDER BY unidad, cantidad_correcciones
+                """,
                 String.class,
                 CODIGO,
                 periodo);
