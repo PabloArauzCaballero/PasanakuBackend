@@ -15,7 +15,7 @@
 | H1.S1.M5 | Alarma de prueba a pedido (ALR-43), que se apaga sola a los 5 minutos | mismo comando | PASS |
 | H1.S1.M6 | Las críticas de una misma vuelta van en un solo correo, de a 20: al dispararse, a las 24 horas y al resolverse. La prueba va marcada como prueba | mismo comando | PASS |
 | H1.S1.M7 | Recorrido con procesos reales | [recorrido-real.txt](./evidencia/recorrido-real.txt) | PASS |
-| H1.S1.M8 | Una alarma `reservada` llega entera solo a Cumplimiento. Si a las 4 horas sigue sonando, a ADMIN_PLATAFORMA y al correo les llega un único «hay una alarma reservada de Cumplimiento sin atender», sin código ni cantidad; el log tampoco los dice. Toda regla declara `reservada`; si falta, se la trata como reservada | `python3 -B despliegue/alertas/test_avisos.py`; `AlarmasContratoTest` | PASS, 53; contrato en verde |
+| H1.S1.M8 | Una alarma `reservada` llega entera solo a Cumplimiento. Si a las 4 horas sigue sonando, a ADMIN_PLATAFORMA y al correo les llega «hay una alarma reservada de Cumplimiento sin atender», sin código ni cantidad (uno solo para todas, con los mismos recordatorios que cualquier alarma: hasta 6); el log tampoco los dice. Toda regla declara `reservada`; si falta, se la trata como reservada | `python3 -B despliegue/alertas/test_avisos.py`; `AlarmasContratoTest` | PASS, 53; contrato en verde |
 | H1.S1.M9 | El primer aviso de un episodio siempre sale por correo, aunque `notificaciones` también haya estado caído, y se avisa que volvió. Que falle el correo no calla los recordatorios de la campana ni hace sonar ALR-44, y el primer correo se reintenta. Al arrancar se esperan 10 minutos antes de acusar al evaluador | `test_avisos.py`; `:servicios:notificaciones:integrationTest` | PASS, 53 / 237 |
 
 ## A medias

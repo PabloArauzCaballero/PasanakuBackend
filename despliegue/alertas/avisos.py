@@ -16,7 +16,8 @@ Garantias:
     que falle solo el correo se informa aparte y no la corta;
   * ni el aviso ni el log llevan importes, nombres ni identificadores de personas;
   * una alarma `reservada` (las de Cumplimiento) se cuenta entera solo a los roles de Cumplimiento. Si pasan `recordatorio_horas` y
-    sigue sonando, a ADMIN_PLATAFORMA y al correo de superusuarios les llega un unico aviso generico: que hay alguna, sin cual ni cuantas.
+    sigue sonando, a ADMIN_PLATAFORMA y al correo de superusuarios les llega que hay alguna, sin cual ni
+    cuantas. Es uno solo para todas las reservadas, y se recuerda como cualquier otra alarma.
     Tampoco el log dice cual es. La regla que no declara `reservada` se trata como reservada.
 
 Limite declarado: si `identidad` o `notificaciones` estan caidos, la alarma no llega a la campana hasta que vuelvan. Si solo cae este

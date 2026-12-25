@@ -194,7 +194,7 @@ class CU80VigiaDeAlarmasTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("límite: si solo estuvo caído este servicio, al volver no acusa al evaluador")
+    @DisplayName("rechaza acusar al evaluador cuando el que estuvo caído fue este servicio")
     void soloEstuvoCaidoEsteServicio() {
         senal();
         pasan(Duration.ofMinutes(40));

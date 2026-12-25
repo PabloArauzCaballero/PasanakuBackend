@@ -26050,6 +26050,14 @@
       },
       {
         "esquema": "garantia",
+        "tabla": "devolucion_sin_saldo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `devolucion_sin_saldo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
         "tabla": "constancia_aviso_expediente",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `constancia_aviso_expediente` para obtener datos vigentes.",
