@@ -238,3 +238,7 @@ Se cambian con `TIPO_CAMBIO_BCB_URL` y `TIPO_CAMBIO_BCB_CRON`; las omisiones ya 
 Antes de abrir, tiene que haber una cotización vigente con su fuente. Si la descarga no anda, Tesorería la carga desde el backoffice. Se mira con la consulta «Tipo de cambio» del paso 3 de la guía.
 
 Orden de la 102: esquema, `tarifas`, `cumplimiento`. El despliegue completo lo respeta; solo importa si se despliega a mano. La rama de E18 todavía suma un cambio: revisar esta sección cuando cierre.
+
+## 22. Los expedientes por mora (condiciones 230 y 240, E16 y E6)
+
+Van juntas, en una sola rama, en la primera tanda después de TEST. Orden: `aportes` y después `garantia`. Al revés no se puede declarar ningún expediente por atraso hasta que esté `aportes`. El despliegue completo no lo sufre; importa si se despliega a mano.

@@ -242,7 +242,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 220 | El saldo y los retiros de un negocio son solo para quien tiene todas sus sucursales; requisito para encender los retiros de negocios | Abierta | No lo reproduje | E7, R4 | Producción |
 | 221 | El portal reconoce el aviso de «retiro igual» y pide confirmación; requisito para encender los retiros de negocios | Abierta | No lo reproduje | E3, E1, R7 | Producción |
 | 229 | Producción no arranca con el registro contable apagado (#1032) | Abierta | R4 lo aprobó en bdf2e2d70; falta que entre | F1, R4 | TEST |
-| 230 | Garantía comprueba por sí misma el vencimiento y la gracia antes de abrir un caso de mora | Abierta | Es de producción, salvo que entre junto con la 240 (F1). E16 en 16b79c9b2 | E16, R1, R4 | Producción |
+| 230 | Garantía comprueba por sí misma el vencimiento y la gracia antes de abrir un caso de mora | Abierta | Va con la 240, en una sola rama, en la primera tanda después de TEST. E16 en 16b79c9b2 | E16, R1, R4 | Producción |
 | 232 | Una recarga sin respuesta del banco nunca se abandona sin caso, alarma y aviso | Abierta | No lo reproduje | E6, R7 | Producción |
 | 233 | El banco devuelve un pago ya confirmado: asiento, plata de vuelta, turno y aviso (#1064 y #1078) | Abierta | No lo reproduje | E15, R1, R7 | Producción |
 | 234 | Simular recargas y retiros se ve en la web y en el menú de TEST, y no existe en producción (#1014 y #1023) | Abierta | No lo reproduje | E1, E10, E13, D1 | TEST |
@@ -251,7 +251,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 237 | Requisito para encender reemplazo o disolución: el resto de la 64-A (expediente firme, personas distintas y lista de grupos trabados) | Abierta | No lo reproduje; se apaga en TEST con la 185 | E7, R4 | Producción |
 | 238 | El cierre diario se completa cada día y hay extractos | Abierta | No lo reproduje; arreglo de E15 en la última unión. Falta saber cómo se cierran los días atrasados | E15, R7, R1, E4 | TEST |
 | 239 | «Cambiar contraseña» funciona en la app, de punta a punta | Abierta | No lo reproduje | E4, R2, R6 | TEST |
-| 240 | No se abre un expediente por mora a quien ya pagó o tiene la cuota reprogramada | Abierta | #1188, que reemplaza a #1019. No lo reproduje. No frena TEST: si no llega con visto, es de producción (orquestadora, 25/12) | E6, R1 | TEST |
+| 240 | No se abre un expediente por mora a quien ya pagó o tiene la cuota reprogramada | Abierta | #1188, que E6 rehace. Sale de TEST (orquestadora, 25/12): va con la 230, en una sola rama, en la primera tanda después | E6, E16, R1 | Producción |
 | 241 | Quien tiene la cuenta suspendida ve en la app qué pasa, hasta cuándo, cuánto debe y cómo responder, y puede pagar sus cuotas | Abierta | El servidor, casi (E17); la app no tiene pantalla propia. En TEST entra si llega y no frena | E17, E4, E2, R1, R4 | Producción |
 | 242 | El mismo largo mínimo de contraseña al abrir la cuenta, recuperarla y cambiarla, sin obligar a quien ya tiene una | Abierta | No lo reproduje | E12, E4, R6 | Producción |
 | 243 | La declaración de «Verificación adicional» se envía desde la app y se confirma | Abierta | No lo reproduje | E4, R2, R4 | TEST |
