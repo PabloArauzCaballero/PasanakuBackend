@@ -111,7 +111,7 @@ class CU19PorDevolverTest extends BaseDeReversaDeAporte {
     }
 
     @Test
-    @DisplayName("la pagada con saldo sigue igual: vuelve sola, la cuota se vuelve a deber y no queda por devolver")
+    @DisplayName("cuadre: la pagada con saldo sigue igual: vuelve sola, la cuota se vuelve a deber y no queda por devolver")
     void conSaldo() {
         Caso c = pagadaPor("BILLETERA_MOVIL");
         UUID reembolso = pedir(c, "500.00");
@@ -137,7 +137,7 @@ class CU19PorDevolverTest extends BaseDeReversaDeAporte {
     }
 
     @Test
-    @DisplayName("si la plata vuelve por la reversa, lo que estaba por devolver se cierra y la cuota queda pendiente una sola vez")
+    @DisplayName("cuadre: si la plata vuelve por la reversa, lo que estaba por devolver se cierra y la cuota queda pendiente una sola vez")
     void vuelvePorLaReversa() {
         Caso c = pagadaPor("QR_INTEROPERABLE");
         UUID reembolso = pedir(c, "200.00");
@@ -153,7 +153,7 @@ class CU19PorDevolverTest extends BaseDeReversaDeAporte {
     }
 
     @Test
-    @DisplayName("si la plata vuelve al terminar el grupo, lo que estaba por devolver se cierra sin tocar la cuota")
+    @DisplayName("cuadre: si la plata vuelve al terminar el grupo, lo que estaba por devolver se cierra sin tocar la cuota")
     void vuelveAlCierre() {
         Caso c = pagadaPor("QR_INTEROPERABLE");
         UUID reembolso = pedir(c, "200.00");
@@ -176,7 +176,7 @@ class CU19PorDevolverTest extends BaseDeReversaDeAporte {
     }
 
     @Test
-    @DisplayName("la lista va del más viejo al más nuevo y sigue sin repetir ni saltear")
+    @DisplayName("cuadre: la lista va del más viejo al más nuevo y sigue sin repetir ni saltear")
     void porPaginas() {
         UUID uno = pedir(pagadaPor("QR_INTEROPERABLE"), "10.00");
         UUID dos = pedir(pagadaPor("QR_INTEROPERABLE"), "20.00");
@@ -197,7 +197,7 @@ class CU19PorDevolverTest extends BaseDeReversaDeAporte {
     }
 
     @Test
-    @DisplayName("la alarma cuenta lo que lleva más de las horas pedidas, y nada más reciente")
+    @DisplayName("cuadre: la alarma cuenta lo que lleva más de las horas pedidas, y nada más reciente")
     void alarma() {
         int antes = enLaAlarma(0);
         int viejos = enLaAlarma(24);

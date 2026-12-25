@@ -39,7 +39,12 @@ class AlarmasContratoTest {
             List.of("sintomas", "diagnostico", "acciones seguras", "recuperacion", "validacion", "escalamiento");
     private static final Set<String> SEVERIDADES = Set.of("CRITICA", "ALTA", "NORMAL");
     private static final Set<String> TIPOS_ESPERADOS = Set.of(
-            "brecha_de_caja", "atraso_de_aportes", "cola_detenida", "conciliacion_vencida", "correo_cerca_del_tope");
+            "brecha_de_caja",
+            "atraso_de_aportes",
+            "cola_detenida",
+            "conciliacion_vencida",
+            "correo_cerca_del_tope",
+            "reembolsos_por_devolver");
     private static final Pattern ESCRITURA =
             Pattern.compile("(?i)\\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|copy)\\b");
     private static final Pattern PARAMETRO = Pattern.compile("(?<![:\\w]):([a-z_]+)\\b");
@@ -64,14 +69,13 @@ class AlarmasContratoTest {
     }
 
     @Test
-    @DisplayName(
-            "estan las cinco alarmas: brecha de caja, atraso, cola detenida, conciliacion vencida y correo cerca del tope")
-    void estanLasCinco() {
+    @DisplayName("estan todas las alarmas esperadas, cada una con su identificador")
+    void estanTodas() {
         assertThat(reglas().stream().map(r -> (String) r.get("nombre")).collect(Collectors.toSet()))
                 .isEqualTo(TIPOS_ESPERADOS);
         assertThat(reglas().stream().map(r -> (String) r.get("id")).distinct().count())
                 .as("ids unicos")
-                .isEqualTo(5);
+                .isEqualTo(TIPOS_ESPERADOS.size());
     }
 
     @Test
@@ -136,6 +140,12 @@ class AlarmasContratoTest {
         Set<String> declarados = ((Map<?, ?>) config.get("parametros"))
                 .keySet().stream().map(String::valueOf).collect(Collectors.toSet());
         Set<String> tablas = tablasDelEsquema();
+        // Las funciones de conteo de rol_alarmas (fn_ops_*) viven en el esquema de las funciones de regla.
+        Matcher f = Pattern.compile("CREATE (?:OR REPLACE )?FUNCTION (fn_ops_[a-z_]+)")
+                .matcher(Files.readString(raiz.resolve("sql/40_reglas/restricciones.sql")));
+        while (f.find()) {
+            tablas.add("aportes." + f.group(1));
+        }
         List<String> faltas = new ArrayList<>();
         for (Map<String, Object> r : reglas()) {
             for (String clave : List.of("detector", "evidencia")) {

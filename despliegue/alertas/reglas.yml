@@ -128,6 +128,24 @@ reglas:
        WHERE e.canal = 'CORREO' AND e.enviado_en > now() - interval '24 hours'
        GROUP BY v.tipo ORDER BY count(*) DESC LIMIT 5
 
+  - id: ALR-49
+    nombre: reembolsos_por_devolver
+    aviso: "Hay reembolsos aprobados que todavía no se devolvieron. Tesorería tiene que resolverlos."
+    enlace: /operacion/reembolsos-por-devolver
+    descripcion: >-
+      Hace mas de 24 horas que se aprobo el reembolso de una cuota que no se pago con saldo, y la plata todavia no volvio a la
+      persona (CU-19). Nadie la devuelve sola: queda aprobado, nunca figura hecho.
+    cuenta_casos: true
+    severidad: ALTA
+    responsable_rol: TESORERIA
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_REEMBOLSO_POR_DEVOLVER
+    runbook: docs/operacion/alarmas/ALR-49-reembolsos-por-devolver.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_reembolsos_por_devolver(24)
+    evidencia: |
+      SELECT cuantos, desde FROM aportes.fn_ops_reembolsos_por_devolver(24)
+
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.
 outbox:
