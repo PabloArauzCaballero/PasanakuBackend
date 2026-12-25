@@ -11,10 +11,10 @@
 | H1.S1.M1–M2 | Cinco eventos de `nucleo-financiero` dicen de quién es la plata y en qué moneda, y cumplen sus pactos | `LibroTitularEnLosEventosTest` | PASS |
 | H1.S2.M1 | Textos que solo piden datos que llegan | semilla dos veces y `LecturaDeMovimientosTest` | PASS |
 | H1.S2.M2–M3 | Recarga, transferencia, retiro pedido, enviado y fallido, y cuenta de retiro nueva: un aviso en la app y uno en el teléfono | `AvisosDeMovimientosRepositorioTest` | PASS |
-| H1.S2.M4 | Un hecho de más de 24 horas se marca y no sale | `CU80AvisosDeMovimientosTest` | PASS |
+| H1.S2.M4 | Un hecho de más de 24 horas queda en la app con su fecha y no sale al teléfono ni al correo; los de seguridad salen igual | `CU80AvisosDeMovimientosTest` | PASS |
 | H1.S2.M5 | Salen a las 03:00 y aunque la persona haya pedido no recibir nada | `AvisosDeMovimientosRepositorioTest` | PASS |
 | H1.S2.M6 | Pantalla bloqueada sin importe ni datos; el retiro pregunta «¿No fuiste vos?» y abre soporte | `AvisoEnPantallaBloqueadaTest`, `CU80AvisosDeMovimientosTest` | PASS |
-| H1.S2.M7 | Con Kafka real: publicado con el servicio apagado, avisa el reciente y no el de hace una semana | `CU80AvisosDeMovimientosKafkaTest` | PASS |
+| H1.S2.M7 | Con Kafka real: publicado con el servicio apagado, quedan en la app el reciente y el de hace una semana, cada uno con su fecha | `CU80AvisosDeMovimientosKafkaTest` | PASS |
 | H2.S1.M1–M3 | Los seis pasos de una compra y el pago por QR en el local, según lo acordado con E3 | las mismas | PASS contra dobles declarados |
 | H3.S1.M1–M2 | Regresión, controles y CU-80 al día | ver Evidencia | PASS |
 
@@ -52,6 +52,7 @@ semilla 2 rc=0 50|157|168
 - Cambio de cuenta bancaria **de un negocio**: `nucleo-financiero` no publica ese hecho.
 
 ## Desvíos del plan
+- La orquestadora cambió la regla de antigüedad: antes, un hecho viejo no dejaba ningún aviso.
 - E3 mejoró el contrato: sin importes, con seis hechos en vez de cuatro.
 - Se agregó el pago por QR en el local.
 
@@ -61,6 +62,7 @@ semilla 2 rc=0 50|157|168
 - El extractor de esquemas deja ver otros archivos atrasados de otros servicios. No se tocaron.
 
 ## Decisiones y ambigüedades
-- **24 horas de antigüedad máxima es un valor sintético**, a confirmar con el usuario.
+- **24 horas de antigüedad máxima es un valor provisorio**, a confirmar con el usuario.
+- En la pantalla bloqueada un aviso de seguridad atrasado no dice la fecha: el texto es fijo. La fecha está en la app y en el correo.
 - El aviso de transferencia no dice de quién viene, y el de retiro fallido no muestra el motivo del banco.
 - «¿No fuiste vos?» abre la ayuda. E5 lo va a llevar directo a un pedido urgente de seguridad.

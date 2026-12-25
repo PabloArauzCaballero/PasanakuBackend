@@ -5572,10 +5572,11 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Pediste un retiro",
-          "cuerpo": "Pediste retirar {{monto}} de tu billetera. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.",
+          "cuerpo": "{{fecha}} · Pediste retirar {{monto}} de tu billetera. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.",
           "variables": {
             "monto": "money",
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": [
             {
@@ -5596,10 +5597,11 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Pediste un retiro",
-          "cuerpo": "Pediste retirar {{monto}} de tu billetera. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.",
+          "cuerpo": "{{fecha}} · Pediste retirar {{monto}} de tu billetera. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.",
           "variables": {
             "monto": "money",
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": [
             {
@@ -5620,10 +5622,11 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Pediste un retiro",
-          "cuerpo": "Pediste retirar {{monto}} de tu billetera. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · Pediste retirar {{monto}} de tu billetera. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "monto": "money",
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -5638,10 +5641,11 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Registraste una cuenta para retirar",
-          "cuerpo": "Se registró la cuenta {{cuenta}} de {{entidad}} para recibir tu dinero. ¿No fuiste vos? Avisanos ahora desde Ayuda.",
+          "cuerpo": "{{fecha}} · Se registró la cuenta {{cuenta}} de {{entidad}} para recibir tu dinero. ¿No fuiste vos? Avisanos ahora desde Ayuda.",
           "variables": {
             "cuenta": "string",
-            "entidad": "string"
+            "entidad": "string",
+            "fecha": "string"
           },
           "botones": [
             {
@@ -5662,10 +5666,11 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Registraste una cuenta para retirar",
-          "cuerpo": "Se registró la cuenta {{cuenta}} de {{entidad}} para recibir tu dinero. ¿No fuiste vos? Avisanos ahora desde Ayuda.",
+          "cuerpo": "{{fecha}} · Se registró la cuenta {{cuenta}} de {{entidad}} para recibir tu dinero. ¿No fuiste vos? Avisanos ahora desde Ayuda.",
           "variables": {
             "cuenta": "string",
-            "entidad": "string"
+            "entidad": "string",
+            "fecha": "string"
           },
           "botones": [
             {
@@ -5686,10 +5691,11 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Registraste una cuenta para retirar",
-          "cuerpo": "Se registró la cuenta {{cuenta}} de {{entidad}} para recibir tu dinero. ¿No fuiste vos? Avisanos ahora desde Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · Se registró la cuenta {{cuenta}} de {{entidad}} para recibir tu dinero. ¿No fuiste vos? Avisanos ahora desde Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "cuenta": "string",
-            "entidad": "string"
+            "entidad": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -5704,9 +5710,10 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Entrega confirmada",
-          "cuerpo": "El negocio confirmó que te entregó tu compra {{comprobante}}. ¿No la recibiste? Avisanos ahora desde Ayuda.",
+          "cuerpo": "{{fecha}} · El negocio confirmó que te entregó tu compra {{comprobante}}. ¿No la recibiste? Avisanos ahora desde Ayuda.",
           "variables": {
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -5721,9 +5728,10 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Entrega confirmada",
-          "cuerpo": "El negocio confirmó que te entregó tu compra {{comprobante}}. ¿No la recibiste? Avisanos ahora desde Ayuda.",
+          "cuerpo": "{{fecha}} · El negocio confirmó que te entregó tu compra {{comprobante}}. ¿No la recibiste? Avisanos ahora desde Ayuda.",
           "variables": {
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -5738,9 +5746,10 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Entrega confirmada",
-          "cuerpo": "El negocio confirmó que te entregó tu compra {{comprobante}}. ¿No la recibiste? Avisanos ahora desde Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · El negocio confirmó que te entregó tu compra {{comprobante}}. ¿No la recibiste? Avisanos ahora desde Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -5755,9 +5764,10 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Cancelaste una compra",
-          "cuerpo": "Cancelaste tu compra {{comprobante}}. El dinero volvió a tu billetera.",
+          "cuerpo": "{{fecha}} · Cancelaste tu compra {{comprobante}}. El dinero volvió a tu billetera.",
           "variables": {
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -5772,9 +5782,10 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Cancelaste una compra",
-          "cuerpo": "Cancelaste tu compra {{comprobante}}. El dinero volvió a tu billetera.",
+          "cuerpo": "{{fecha}} · Cancelaste tu compra {{comprobante}}. El dinero volvió a tu billetera.",
           "variables": {
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -5789,9 +5800,10 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Cancelaste una compra",
-          "cuerpo": "Cancelaste tu compra {{comprobante}}. El dinero volvió a tu billetera.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · Cancelaste tu compra {{comprobante}}. El dinero volvió a tu billetera.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -5806,9 +5818,10 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Te devolvimos una compra",
-          "cuerpo": "Tu compra {{comprobante}} no se entregó a tiempo. El dinero volvió a tu billetera.",
+          "cuerpo": "{{fecha}} · Tu compra {{comprobante}} no se entregó a tiempo. El dinero volvió a tu billetera.",
           "variables": {
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -5823,9 +5836,10 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Te devolvimos una compra",
-          "cuerpo": "Tu compra {{comprobante}} no se entregó a tiempo. El dinero volvió a tu billetera.",
+          "cuerpo": "{{fecha}} · Tu compra {{comprobante}} no se entregó a tiempo. El dinero volvió a tu billetera.",
           "variables": {
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -5840,9 +5854,10 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Te devolvimos una compra",
-          "cuerpo": "Tu compra {{comprobante}} no se entregó a tiempo. El dinero volvió a tu billetera.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · Tu compra {{comprobante}} no se entregó a tiempo. El dinero volvió a tu billetera.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -5857,9 +5872,10 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Tenés una venta por entregar",
-          "cuerpo": "Tenés una venta por entregar y el saldo ya está apartado. Al entregarla, pedile el código a quien compró. Compra {{comprobante}}.",
+          "cuerpo": "{{fecha}} · Tenés una venta por entregar y el saldo ya está apartado. Al entregarla, pedile el código a quien compró. Compra {{comprobante}}.",
           "variables": {
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -5874,9 +5890,10 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Tenés una venta por entregar",
-          "cuerpo": "Tenés una venta por entregar y el saldo ya está apartado. Al entregarla, pedile el código a quien compró. Compra {{comprobante}}.",
+          "cuerpo": "{{fecha}} · Tenés una venta por entregar y el saldo ya está apartado. Al entregarla, pedile el código a quien compró. Compra {{comprobante}}.",
           "variables": {
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -5891,9 +5908,10 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Tenés una venta por entregar",
-          "cuerpo": "Tenés una venta por entregar y el saldo ya está apartado. Al entregarla, pedile el código a quien compró. Compra {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · Tenés una venta por entregar y el saldo ya está apartado. Al entregarla, pedile el código a quien compró. Compra {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -5908,9 +5926,10 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Cobraste una venta",
-          "cuerpo": "Cobraste una venta: tu parte ya está en el saldo del negocio. Compra {{comprobante}}.",
+          "cuerpo": "{{fecha}} · Cobraste una venta: tu parte ya está en el saldo del negocio. Compra {{comprobante}}.",
           "variables": {
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -5925,9 +5944,10 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Cobraste una venta",
-          "cuerpo": "Cobraste una venta: tu parte ya está en el saldo del negocio. Compra {{comprobante}}.",
+          "cuerpo": "{{fecha}} · Cobraste una venta: tu parte ya está en el saldo del negocio. Compra {{comprobante}}.",
           "variables": {
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -5942,9 +5962,10 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Cobraste una venta",
-          "cuerpo": "Cobraste una venta: tu parte ya está en el saldo del negocio. Compra {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · Cobraste una venta: tu parte ya está en el saldo del negocio. Compra {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -5959,9 +5980,10 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Se anuló una venta",
-          "cuerpo": "Se anuló una venta: no la entregues. El saldo volvió a quien compró. Compra {{comprobante}}.",
+          "cuerpo": "{{fecha}} · Se anuló una venta: no la entregues. El saldo volvió a quien compró. Compra {{comprobante}}.",
           "variables": {
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -5976,9 +5998,10 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Se anuló una venta",
-          "cuerpo": "Se anuló una venta: no la entregues. El saldo volvió a quien compró. Compra {{comprobante}}.",
+          "cuerpo": "{{fecha}} · Se anuló una venta: no la entregues. El saldo volvió a quien compró. Compra {{comprobante}}.",
           "variables": {
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -5993,9 +6016,10 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Se anuló una venta",
-          "cuerpo": "Se anuló una venta: no la entregues. El saldo volvió a quien compró. Compra {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · Se anuló una venta: no la entregues. El saldo volvió a quien compró. Compra {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -6010,10 +6034,11 @@
           "version": 2,
           "idioma": "es-BO",
           "asunto": "Recarga acreditada",
-          "cuerpo": "Acreditamos {{monto}} en tu billetera. Comprobante {{comprobante}}.",
+          "cuerpo": "{{fecha}} · Acreditamos {{monto}} en tu billetera. Comprobante {{comprobante}}.",
           "variables": {
             "monto": "money",
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": [
             {
@@ -6034,10 +6059,11 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Recarga acreditada",
-          "cuerpo": "Acreditamos {{monto}} en tu billetera. Comprobante {{comprobante}}.",
+          "cuerpo": "{{fecha}} · Acreditamos {{monto}} en tu billetera. Comprobante {{comprobante}}.",
           "variables": {
             "monto": "money",
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": [
             {
@@ -6058,10 +6084,11 @@
           "version": 2,
           "idioma": "es-BO",
           "asunto": "Recarga acreditada",
-          "cuerpo": "Acreditamos {{monto}} en tu billetera. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · Acreditamos {{monto}} en tu billetera. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "monto": "money",
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -6076,10 +6103,11 @@
           "version": 2,
           "idioma": "es-BO",
           "asunto": "Recibiste una transferencia",
-          "cuerpo": "Recibiste {{monto}} en tu billetera. Comprobante {{comprobante}}.",
+          "cuerpo": "{{fecha}} · Recibiste {{monto}} en tu billetera. Comprobante {{comprobante}}.",
           "variables": {
             "monto": "money",
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": [
             {
@@ -6100,10 +6128,11 @@
           "version": 2,
           "idioma": "es-BO",
           "asunto": "Recibiste una transferencia",
-          "cuerpo": "Recibiste {{monto}} en tu billetera. Comprobante {{comprobante}}.",
+          "cuerpo": "{{fecha}} · Recibiste {{monto}} en tu billetera. Comprobante {{comprobante}}.",
           "variables": {
             "monto": "money",
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": [
             {
@@ -6124,10 +6153,11 @@
           "version": 2,
           "idioma": "es-BO",
           "asunto": "Recibiste una transferencia",
-          "cuerpo": "Recibiste {{monto}} en tu billetera. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · Recibiste {{monto}} en tu billetera. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "monto": "money",
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -6142,10 +6172,11 @@
           "version": 2,
           "idioma": "es-BO",
           "asunto": "Retiro enviado",
-          "cuerpo": "Enviamos tu retiro de {{monto}} a tu cuenta. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.",
+          "cuerpo": "{{fecha}} · Enviamos tu retiro de {{monto}} a tu cuenta. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.",
           "variables": {
             "monto": "money",
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": [
             {
@@ -6166,10 +6197,11 @@
           "version": 2,
           "idioma": "es-BO",
           "asunto": "Retiro enviado",
-          "cuerpo": "Enviamos tu retiro de {{monto}} a tu cuenta. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.",
+          "cuerpo": "{{fecha}} · Enviamos tu retiro de {{monto}} a tu cuenta. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.",
           "variables": {
             "monto": "money",
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": [
             {
@@ -6190,10 +6222,11 @@
           "version": 2,
           "idioma": "es-BO",
           "asunto": "Retiro enviado",
-          "cuerpo": "Enviamos tu retiro de {{monto}} a tu cuenta. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · Enviamos tu retiro de {{monto}} a tu cuenta. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "monto": "money",
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -6208,10 +6241,11 @@
           "version": 2,
           "idioma": "es-BO",
           "asunto": "Tu retiro no se pudo completar",
-          "cuerpo": "Tu retiro de {{monto}} no se completó y el dinero volvió a tu billetera. Comprobante {{comprobante}}.",
+          "cuerpo": "{{fecha}} · Tu retiro de {{monto}} no se completó y el dinero volvió a tu billetera. Comprobante {{comprobante}}.",
           "variables": {
             "monto": "money",
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": [
             {
@@ -6232,10 +6266,11 @@
           "version": 2,
           "idioma": "es-BO",
           "asunto": "Tu retiro no se pudo completar",
-          "cuerpo": "Tu retiro de {{monto}} no se completó y el dinero volvió a tu billetera. Comprobante {{comprobante}}.",
+          "cuerpo": "{{fecha}} · Tu retiro de {{monto}} no se completó y el dinero volvió a tu billetera. Comprobante {{comprobante}}.",
           "variables": {
             "monto": "money",
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": [
             {
@@ -6256,10 +6291,11 @@
           "version": 2,
           "idioma": "es-BO",
           "asunto": "Tu retiro no se pudo completar",
-          "cuerpo": "Tu retiro de {{monto}} no se completó y el dinero volvió a tu billetera. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · Tu retiro de {{monto}} no se completó y el dinero volvió a tu billetera. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "monto": "money",
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -6274,9 +6310,10 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Estamos revisando un pago",
-          "cuerpo": "La entrega de una venta quedó confirmada y estamos revisando su pago. No tenés que hacer nada. Compra {{comprobante}}.",
+          "cuerpo": "{{fecha}} · La entrega de una venta quedó confirmada y estamos revisando su pago. No tenés que hacer nada. Compra {{comprobante}}.",
           "variables": {
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -6291,9 +6328,10 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Estamos revisando un pago",
-          "cuerpo": "La entrega de una venta quedó confirmada y estamos revisando su pago. No tenés que hacer nada. Compra {{comprobante}}.",
+          "cuerpo": "{{fecha}} · La entrega de una venta quedó confirmada y estamos revisando su pago. No tenés que hacer nada. Compra {{comprobante}}.",
           "variables": {
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -6308,9 +6346,10 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Estamos revisando un pago",
-          "cuerpo": "La entrega de una venta quedó confirmada y estamos revisando su pago. No tenés que hacer nada. Compra {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · La entrega de una venta quedó confirmada y estamos revisando su pago. No tenés que hacer nada. Compra {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -6325,9 +6364,10 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Recibiste un pago en tu local",
-          "cuerpo": "Te pagaron con QR en el local y ya está en el saldo del negocio. Comprobante {{comprobante}}.",
+          "cuerpo": "{{fecha}} · Te pagaron con QR en el local y ya está en el saldo del negocio. Comprobante {{comprobante}}.",
           "variables": {
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -6342,9 +6382,10 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Recibiste un pago en tu local",
-          "cuerpo": "Te pagaron con QR en el local y ya está en el saldo del negocio. Comprobante {{comprobante}}.",
+          "cuerpo": "{{fecha}} · Te pagaron con QR en el local y ya está en el saldo del negocio. Comprobante {{comprobante}}.",
           "variables": {
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -6359,9 +6400,10 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Recibiste un pago en tu local",
-          "cuerpo": "Te pagaron con QR en el local y ya está en el saldo del negocio. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · Te pagaron con QR en el local y ya está en el saldo del negocio. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
-            "comprobante": "string"
+            "comprobante": "string",
+            "fecha": "string"
           },
           "botones": null,
           "url_encabezado_media": null,

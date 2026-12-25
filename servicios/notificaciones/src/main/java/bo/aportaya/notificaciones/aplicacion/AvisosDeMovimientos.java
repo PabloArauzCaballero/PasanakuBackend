@@ -26,14 +26,16 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>La marca de consumido y los avisos van en UNA transaccion: el mismo evento dos veces deja un solo aviso (98.3.4). El
  * catalogo los declara obligatorios: no los frena la ventana de envio ni una baja.
  *
- * <p><b>Antiguedad.</b> El grupo de consumo lee desde el principio para no perder lo publicado con el servicio apagado;
- * por eso un hecho mas viejo que {@code antiguedad-maxima} se marca y NO se avisa: «pediste un retiro» de hace una semana
- * asusta y no sirve. El movimiento sigue en el extracto.
+ * <p><b>Antiguedad.</b> El grupo de consumo lee desde el principio para no perder lo publicado con el servicio apagado.
+ * El aviso queda SIEMPRE en la app, con la fecha del hecho; pasada {@code antiguedad-maxima} ya no se manda al telefono ni al
+ * correo, porque un «se acredito tu recarga» de hace una semana confunde. Los de seguridad salen igual: enterarse tarde de
+ * una cuenta de retiro que nadie registro sigue sirviendo.
  */
 @Service
 public class AvisosDeMovimientos {
 
     static final String CONSUMIDOR = "notificaciones.movimientos";
+    private static final String SEGURIDAD = "SEGURIDAD";
     private static final String VENTA_NUEVA = "VENTA_NUEVA";
     /** Quien compro siempre recibe uno de estos cuando la compra deja de estar por entregarse. */
     private static final List<String> FINALES_DE_UNA_COMPRA =
@@ -89,14 +91,12 @@ public class AvisosDeMovimientos {
                 // Un evento anterior al pacto no dice de quien es: no se adivina.
                 return Resultado.SIN_DESTINATARIO;
             }
-            if (movimiento.ocurridoEn().isBefore(reloj.ahora().minus(antiguedadMaxima))) {
-                return Resultado.VENCIDO;
-            }
             if (superado(dsl, movimiento)) {
                 return Resultado.SUPERADO;
             }
-            movimiento.avisos().forEach(aviso -> despachar(dsl, movimiento.agregadoId(), aviso, ctx));
-            return Resultado.AVISADO;
+            boolean viejo = movimiento.ocurridoEn().isBefore(reloj.ahora().minus(antiguedadMaxima));
+            movimiento.avisos().forEach(aviso -> despachar(dsl, movimiento.agregadoId(), aviso, viejo, ctx));
+            return viejo ? Resultado.AVISADO_TARDE : Resultado.AVISADO;
         });
     }
 
@@ -110,15 +110,15 @@ public class AvisosDeMovimientos {
     }
 
     /** Un aviso por canal permitido; CU-80 deja la bandeja y manda por el primer externo que se pueda. */
-    private void despachar(DSLContext dsl, UUID agregado, Aviso aviso, ContextoSesion ctx) {
+    private void despachar(DSLContext dsl, UUID agregado, Aviso aviso, boolean viejo, ContextoSesion ctx) {
         UUID evento = notificaciones
                 .eventoPorTipo(dsl, aviso.tipo())
                 .orElseThrow(() -> new IllegalStateException(
                         "El catalogo no tiene el evento notificable " + aviso.tipo() + " activo"));
-        List<String> permitidos = notificaciones
-                .evento(dsl, evento)
-                .map(NotificacionRepositorio.Evento::canalesPermitidos)
-                .orElse(List.of());
+        var politica = notificaciones.evento(dsl, evento).orElseThrow();
+        List<String> permitidos = viejo && !SEGURIDAD.equals(politica.categoria())
+                ? List.of(Canal.IN_APP.name())
+                : politica.canalesPermitidos();
         String hecho = aviso.tipo() + ":" + agregado + ":" + aviso.usuarioId() + ":";
         for (Canal canal : CANALES) {
             if (permitidos.contains(canal.name())) {
@@ -141,7 +141,8 @@ public class AvisosDeMovimientos {
     public enum Resultado {
         AVISADO,
         SUPERADO,
-        VENCIDO,
+        /** Paso la antiguedad maxima: queda en la app y solo lo de seguridad sale ademas por fuera. */
+        AVISADO_TARDE,
         SIN_DESTINATARIO,
         YA_PROCESADO
     }

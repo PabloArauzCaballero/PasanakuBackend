@@ -127,7 +127,7 @@ class LecturaDeMovimientosTest {
         var movimiento = leer(pacto.path("topico").asText(), pacto.path("ejemplo"));
 
         assertThat(movimiento.avisos()).hasSize(2).allSatisfy(a -> assertThat(a.variables())
-                .containsOnlyKeys("comprobante"));
+                .containsOnlyKeys("comprobante", "fecha"));
         sePuedenEscribir(movimiento);
     }
 

@@ -46,7 +46,8 @@ aportaya:
     # E12 (2026-12-25): la persona se entera cuando su plata se mueve y en cada paso de una compra.
     avisos-de-movimientos:
       habilitado: true
-      # SINTÉTICO, a confirmar: un hecho mas viejo que esto se marca y no se avisa (el grupo lee desde el principio).
+      # SINTÉTICO, a confirmar: un hecho mas viejo queda en la app con su fecha y no sale al telefono ni al correo, salvo
+      # los de seguridad (el grupo lee desde el principio).
       antiguedad-maxima: PT24H
       max-avisos-por-hecho: 21      # quien compro y hasta 20 del negocio (pacto compra-actualizada)
     # D-16 (decisión TÉCNICA de la orquestadora, CONFIRMADA por Pablo el 2026-12-03; R12-25): GRUPO_COMPLETO, SORTEO_REALIZADO y

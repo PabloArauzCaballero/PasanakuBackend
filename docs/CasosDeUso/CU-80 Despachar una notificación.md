@@ -264,7 +264,8 @@ Y el retiro pedido y la cuenta de retiro nueva preguntan «¿No fuiste vos?» y 
 
 Dado un movimiento de hace más de la antigüedad máxima
 Cuando notificaciones lo consume al encenderse
-Entonces queda consumido y no sale ningún aviso
+Entonces el aviso queda en la app con la fecha del hecho y no sale al teléfono ni al correo
+Y el de seguridad sale igual
 
 Dado una venta por entregar que llega después de que esa compra se canceló, venció o se entregó
 Cuando notificaciones la consume

@@ -20,7 +20,7 @@
 
 ## Decisiones
 - El dueño agrega el titular a su evento, en vez de que `notificaciones` lo consulte: esas lecturas no existen y están apagadas.
-- Un aviso de más de 24 horas se marca consumido y no sale: el movimiento ya está en el extracto.
+- El aviso queda siempre en la app con su fecha. Pasadas 24 horas no sale al teléfono ni al correo, salvo los de seguridad.
 - «¿No fuiste vos?» sale al **pedir** el retiro, cuando todavía se puede frenar, y también cuando sale la plata.
 
 ## H1 — Avisos de dinero
@@ -39,7 +39,7 @@
 | H1.S2.M1 | Plantillas nuevas y eventos `RETIRO_SOLICITADO` y `CUENTA_DE_RETIRO_REGISTRADA` | ninguna pide un dato que no llega | semilla dos veces; prueba que renderiza todas → verde | HECHO |
 | H1.S2.M2 | Consumidores de recarga, transferencia y retiro | aviso en la bandeja y envío al teléfono | `AvisosDeMovimientosRepositorioTest` y `CU80AvisosDeMovimientosTest` → verde | HECHO |
 | H1.S2.M3 | Consumidor de cuenta de retiro registrada | aviso al titular | el mismo → verde | HECHO |
-| H1.S2.M4 | Vencimiento por antigüedad | uno de más de 24 h no sale y queda marcado | el mismo → verde | HECHO |
+| H1.S2.M4 | Vencimiento por antigüedad | uno de más de 24 h queda en la app; solo el de seguridad sale | el mismo → verde | HECHO |
 | H1.S2.M5 | De noche y sin poder apagarse | sale a las 03:00 y con la baja pedida | el mismo → verde | HECHO |
 | H1.S2.M6 | Textos de pantalla bloqueada | sin importe ni datos | `AvisoEnPantallaBloqueadaTest` → verde | HECHO |
 | H1.S2.M7 | Con Kafka real y servicio apagado antes | se avisa al encender | `CU80AvisosDeMovimientosKafkaTest` → verde | HECHO |

@@ -47,20 +47,34 @@ class CU80AvisosDeMovimientosTest extends BaseDeMovimientos {
 
     @Test
     @DisplayName(
-            "Dado un movimiento de hace más de la antigüedad máxima · Cuando notificaciones lo consume al encenderse · Entonces queda consumido y no sale ningún aviso")
-    void losViejosNoSalen() {
-        UUID persona = fixtura.usuario();
+            "Dado un movimiento de hace más de la antigüedad máxima · Cuando notificaciones lo consume al encenderse · Entonces el aviso queda en la app con la fecha del hecho y no sale al teléfono ni al correo · Y el de seguridad sale igual")
+    void losViejosQuedanEnLaApp() {
+        proveedorDePush();
+        String recarga = "nucleo_financiero.recarga_acreditada";
         var justo = DE_NOCHE.minus(Duration.ofHours(24));
-        UUID viejo = UUID.randomUUID();
+        UUID aTiempo = personaConTelefono();
+        UUID tarde = personaConTelefono();
+        UUID deSeguridad = personaConTelefono();
 
-        assertThat(llega(RETIRO, UUID.randomUUID(), UUID.randomUUID(), justo, dinero("usuarioId", persona)))
+        // Limite: a las 24 horas justas todavia sale; un segundo despues, solo en la app.
+        assertThat(llega(recarga, UUID.randomUUID(), UUID.randomUUID(), justo, dinero("usuarioId", aTiempo)))
                 .isEqualTo(Resultado.AVISADO);
-        assertThat(llega(RETIRO, viejo, UUID.randomUUID(), justo.minusSeconds(1), dinero("usuarioId", persona)))
-                .isEqualTo(Resultado.VENCIDO);
-        assertThat(llega(RETIRO, viejo, UUID.randomUUID(), justo.minusSeconds(1), dinero("usuarioId", persona)))
-                .isEqualTo(Resultado.YA_PROCESADO);
+        for (UUID persona : new UUID[] {tarde, deSeguridad}) {
+            String tema = persona.equals(tarde) ? recarga : RETIRO;
+            assertThat(llega(
+                            tema,
+                            UUID.randomUUID(),
+                            UUID.randomUUID(),
+                            justo.minusSeconds(1),
+                            dinero("usuarioId", persona)))
+                    .isEqualTo(Resultado.AVISADO_TARDE);
+            // DE_NOCHE son las 03:00 del 25; menos un dia y un segundo, en hora de Bolivia.
+            assertThat(bandeja(persona)).singleElement().asString().contains("24/12/2026 02:59");
+        }
 
-        assertThat(bandeja(persona)).hasSize(1);
+        assertThat(enviosPorPush(aTiempo)).isEqualTo(1);
+        assertThat(enviosPorPush(tarde)).isZero();
+        assertThat(enviosPorPush(deSeguridad)).isEqualTo(1);
     }
 
     @Test

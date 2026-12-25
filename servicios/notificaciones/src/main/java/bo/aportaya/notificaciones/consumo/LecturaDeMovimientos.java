@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -58,11 +59,19 @@ final class LecturaDeMovimientos {
                     case VENTA_EN_LOCAL -> deVentaEnLocal(cuerpo);
                     default -> throw new IllegalArgumentException("Topico sin aviso: " + registro.topic());
                 };
+        Instant ocurridoEn = ocurridoEn(registro);
         return new Movimiento(
                 UUID.fromString(ConsumidorDeAvisosDelCicloKafka.cabecera(registro, "event_id")),
                 agregado,
-                ocurridoEn(registro),
-                avisos);
+                ocurridoEn,
+                avisos.stream().map(a -> conFecha(a, ocurridoEn)).toList());
+    }
+
+    /** Todos dicen cuando paso: el aviso se guarda aunque llegue tarde. */
+    private static Aviso conFecha(Aviso aviso, Instant ocurridoEn) {
+        Map<String, String> variables = new HashMap<>(aviso.variables());
+        variables.put("fecha", VariablesDelAviso.fechaYHora(ocurridoEn));
+        return new Aviso(aviso.tipo(), aviso.usuarioId(), variables);
     }
 
     /** Sin titular (evento anterior al pacto, o la billetera de un socio) no hay a quien avisar: lista vacia. */

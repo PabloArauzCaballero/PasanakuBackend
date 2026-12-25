@@ -18,7 +18,7 @@ import org.springframework.test.context.TestPropertySource;
 
 /**
  * De punta a punta con Kafka real y el rol {@code svc_notificaciones}: un retiro pedido y otro de hace una semana se
- * publican ANTES de encender el servicio. Al encenderlo, la persona se entera del primero y no del segundo.
+ * publican ANTES de encender el servicio. Al encenderlo, los dos quedan en la app, cada uno con su fecha.
  */
 @TestPropertySource(properties = "spring.application.name=notificaciones-movimientos")
 class CU80AvisosDeMovimientosKafkaTest extends BaseDeAvisosPorKafka {
@@ -37,14 +37,18 @@ class CU80AvisosDeMovimientosKafkaTest extends BaseDeAvisosPorKafka {
     @Test
     @DisplayName(
             "rls: Dados un retiro recien pedido y uno de hace una semana, publicados con el servicio apagado · Cuando"
-                    + " se enciende · Entonces la persona tiene un solo aviso, el del reciente, y los dos quedan consumidos")
-    void avisaSoloElReciente() {
+                    + " se enciende · Entonces la persona tiene los dos en la app y cada uno dice cuando fue")
+    void avisaLosDosConSuFecha() {
         esperarHasta("los dos retiros consumidos", () -> consumidos(RECIENTE) + consumidos(VIEJO), 2);
 
         assertThat(contar(
                         "SELECT count(*)::int FROM notificaciones.bandeja_entrada WHERE usuario_id = ? AND titulo = 'Pediste un retiro'",
                         persona))
-                .isEqualTo(1);
+                .isEqualTo(2);
+        assertThat(contar(
+                        "SELECT count(DISTINCT left(resumen, 10))::int FROM notificaciones.bandeja_entrada WHERE usuario_id = ?",
+                        persona))
+                .isEqualTo(2);
     }
 
     private static int consumidos(UUID evento) {

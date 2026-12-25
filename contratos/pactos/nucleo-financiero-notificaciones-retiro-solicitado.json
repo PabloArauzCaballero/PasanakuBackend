@@ -32,7 +32,7 @@
  },
  "garantias": [
   "un aviso por hecho: el mismo evento dos veces no avisa dos veces",
-  "un hecho de mas de la antiguedad maxima se marca y no se avisa",
+  "un hecho de mas de la antiguedad maxima queda en la app y, si no es de seguridad, no sale al telefono ni al correo",
   "sin titular (evento anterior a este pacto) no se avisa a nadie"
  ]
 }
