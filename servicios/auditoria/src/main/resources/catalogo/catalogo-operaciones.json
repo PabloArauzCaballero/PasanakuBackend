@@ -17563,17 +17563,23 @@
         },
         {
           "nombre": "exigeDiligenciaReforzada",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo exigeDiligenciaReforzada de la operación"
+          "tipo": [
+            "boolean",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Siempre vacio."
         },
         {
           "nombre": "nivelRiesgo",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: BAJO, MEDIO, ALTO",
-          "descripcion": "Campo nivelRiesgo de la operación"
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Siempre vacio."
         }
       ]
     },
@@ -17593,14 +17599,14 @@
     },
     "payloadRespuesta": {
       "declaracionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "exigeDiligenciaReforzada": true,
-      "nivelRiesgo": "BAJO"
+      "exigeDiligenciaReforzada": "valor",
+      "nivelRiesgo": "valor"
     },
     "decisiones": [
       {
         "codigo": "EXITO",
         "http": 200,
-        "condicion": "Declaracion registrada y cliente recalificado",
+        "condicion": "Declaracion registrada",
         "siguiente": "Respuesta de la operación"
       },
       {

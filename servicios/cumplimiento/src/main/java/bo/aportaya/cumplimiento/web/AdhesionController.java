@@ -154,8 +154,7 @@ final class AdhesionController {
 
         var respuesta = new SalidaPep();
         respuesta.setDeclaracionId(salida.declaracionId());
-        respuesta.setExigeDiligenciaReforzada(salida.exigeDiligenciaReforzada());
-        respuesta.setNivelRiesgo(SalidaPep.NivelRiesgoEnum.fromValue(salida.nivelRiesgo()));
+        // El nivel y la diligencia son analisis interno: a quien declara solo se le confirma el registro.
         return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
     }
 
