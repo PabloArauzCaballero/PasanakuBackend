@@ -31,6 +31,7 @@ public class ReversosPendientes {
         TENES_PARTE,
         COMPRA_ENTREGADA,
         PAGO_CON_QR,
+        CUOTA_CON_QR,
         YA_DEVUELTA
     }
 

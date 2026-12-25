@@ -29,7 +29,7 @@ aportes            740 pruebas, 0 fallas
 tarifas            440 pruebas, 0 fallas
 grupos             881 pruebas, 0 fallas
 entregas           515 pruebas, 0 fallas
-nucleo-financiero 1494 pruebas, 0 fallas
+nucleo-financiero 1495 pruebas, 0 fallas
 backoffice unitarias  327 archivos, 2055 pruebas, 0 fallas
 backoffice E2E        678 passed (25.1m), antes de los ajustes de R3; después, e2e/operacion: 18 passed
 regenerar.sh, segunda corrida: Todo al dia: no cambio ningun archivo generado.
@@ -70,4 +70,6 @@ Desde dev: 1 permiso (DELETE en reaccion_chat), que dev sumó después de la bas
   actualización. Ningún código los escribía.
 
 ## Decisiones y ambigüedades
+- La reversa a mano de una cuota pagada con QR queda apagada (`AP-CU14-13`, `REVERSO_DE_CUOTA_CON_QR_HABILITADO=false`). Decisión
+  provisoria de la orquestadora: falta registrar que la persona vuelve a deber y el usuario decide a dónde vuelve la plata.
 - Separar el aviso al caso de origen y el pedido de reverso en otras ramas lo decidió E5. A confirmar con la orquestadora.

@@ -70,7 +70,7 @@ info:
 
 
     3.30.0 (2026-12-25) · CAMBIA LO QUE SE ACEPTA (condicion 132). `solicitarReverso` y `autorizarReverso` rechazan el pago de una
-    compra entregada (AP-CU14-11: el caso se registra en soporte) y un pago con QR (AP-CU14-12). Antes se aceptaban. Una solicitud de antes
+    compra entregada (AP-CU14-11: el caso se registra en soporte) y un pago con QR (AP-CU14-12), tambien el de una cuota (AP-CU14-13). Antes se aceptaban. Una solicitud de antes
     sobre esos pagos ya no se ejecuta; se cierra con `rechazarReverso`. No cambian los campos.
 
 
@@ -1214,6 +1214,7 @@ paths:
           # AP-CU14-01 TRANSACCION_NO_REVERSABLE · AP-CU14-02 MOTIVO_INSUFICIENTE
           # AP-CU14-08 BENEFICIARIO_NO_DECIDE · AP-CU14-09 INTERES_NO_VERIFICABLE
           # AP-CU14-11 COMPRA_ENTREGADA_SIN_REVERSA · AP-CU14-12 PAGO_CON_QR_SIN_REVERSA (condicion 132)
+          # AP-CU14-13 CUOTA_CON_QR_SIN_REVERSA (apagada mientras REVERSO_DE_CUOTA_CON_QR_HABILITADO sea false)
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1247,6 +1248,7 @@ paths:
           # propia o de su negocio) · AP-CU14-09 INTERES_NO_VERIFICABLE (no se pudo saber: no se reversa)
           # AP-CU14-10 SOLICITUD_CADUCADA (quien la pidio tiene parte: se cerro sola; se pide de nuevo)
           # AP-CU14-11 COMPRA_ENTREGADA_SIN_REVERSA · AP-CU14-12 PAGO_CON_QR_SIN_REVERSA (condicion 132)
+          # AP-CU14-13 CUOTA_CON_QR_SIN_REVERSA (apagada mientras REVERSO_DE_CUOTA_CON_QR_HABILITADO sea false)
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2706,7 +2708,7 @@ components:
         yaDevuelto: { type: string, pattern: '^\d+\.\d{2}$', description: Lo que ya volvio de esa transaccion por cualquier via (R-BIL-51) }
         queda: { type: string, pattern: '^\d+\.\d{2}$', description: Lo que todavia se puede devolver }
         dejaRestitucion: { type: boolean, description: Ya no hay saldo para devolverlo; al autorizar no se mueve plata y queda una deuda a la vista }
-        impedimento: { type: string, enum: [LA_PEDISTE, TENES_PARTE, COMPRA_ENTREGADA, PAGO_CON_QR, YA_DEVUELTA], description: Por que quien mira no puede autorizarla }
+        impedimento: { type: string, enum: [LA_PEDISTE, TENES_PARTE, COMPRA_ENTREGADA, PAGO_CON_QR, CUOTA_CON_QR, YA_DEVUELTA], description: Por que quien mira no puede autorizarla }
         contraAsiento: { type: array, maxItems: 100, description: Vacio si la transaccion original no tiene asiento, items: { $ref: '#/components/schemas/LineaDelContraAsiento' } }
     LineaDelContraAsiento:
       type: object

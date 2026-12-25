@@ -77,7 +77,7 @@ class CU14UnaSolaDevolucionTest extends BaseDeReparto {
         var lista = new ReversosPendientes(
                 new Datos(dsl),
                 new ReversosPendientesRepositorio(),
-                new ReversaDirecta(new Datos(dsl), new PagosSinReversaDirectaRepositorio(), false),
+                new ReversaDirecta(new Datos(dsl), new PagosSinReversaDirectaRepositorio(), false, false),
                 new ReversoRepositorio(),
                 new CuentaBilleteraRepositorio(),
                 new DevolucionRepositorio());

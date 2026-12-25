@@ -1,4 +1,4 @@
-export type Impedimento = 'LA_PEDISTE' | 'TENES_PARTE' | 'COMPRA_ENTREGADA' | 'PAGO_CON_QR' | 'SIN_SOLICITANTE' | 'NO_QUEDA' | 'YA_DEVUELTA'
+export type Impedimento = 'LA_PEDISTE' | 'TENES_PARTE' | 'COMPRA_ENTREGADA' | 'PAGO_CON_QR' | 'SIN_SOLICITANTE' | 'NO_QUEDA' | 'YA_DEVUELTA' | 'CUOTA_CON_QR'
 
 const MOTIVOS: Readonly<Record<string, string>> = {
   ANULACION: 'Anulación',
@@ -42,6 +42,7 @@ export const textosPorAutorizar = {
     TENES_PARTE: 'Tenés parte en esta operación: la firma otra persona.',
     COMPRA_ENTREGADA: 'Es de una compra ya entregada: no se reversa desde acá. Rechazala y registrá el caso en Soporte.',
     PAGO_CON_QR: 'Los pagos con QR todavía no se reversan. Rechazala.',
+    CUOTA_CON_QR: 'Todavía no se puede reversar una cuota pagada con QR. Rechazala y abrí un caso para Finanzas.',
     SIN_SOLICITANTE: 'No quedó quién la pidió: no se puede autorizar.',
     YA_DEVUELTA: 'Ya se devolvió por otro lado, entera o en parte: no se puede autorizar. Rechazala.',
     NO_QUEDA: 'Este importe es más de lo que queda por devolver.',

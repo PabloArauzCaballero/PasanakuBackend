@@ -58,6 +58,7 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU14-10': 'Quien pidió este reverso tiene parte en la operación: la solicitud se cerró. Hay que pedirlo de nuevo.',
   'AP-CU14-11': 'Es de una compra ya entregada y no se reversa desde acá. Registrá el caso en Soporte. No se movió nada.',
   'AP-CU14-12': 'Los pagos con QR todavía no se reversan. No se movió nada.',
+  'AP-CU14-13': 'Todavía no se puede reversar una cuota pagada con QR. Abrí un caso para Finanzas. No se movió nada.',
   'AP-CU19-03': 'Ese reembolso ya se resolvió. Actualizá la lista.',
   'AP-CU19-04': 'Este reembolso lo pediste vos: lo tiene que autorizar otra persona.',
   'AP-CU19-08': 'Contá por qué, con al menos 20 letras.',
