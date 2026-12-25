@@ -17569,15 +17569,15 @@
           "nombre": "nit",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Patrón: ^\\d{5,15}$",
-          "descripcion": "Campo nit de la operación"
+          "validacion": "@NotNull / Requerido; Patrón: ^[A-Za-z0-9-]{4,20}$",
+          "descripcion": "El NIT de la empresa. Cuando la contraparte es un beneficiario final (2.1.0), su documento tal como se declaro, tambien si es un pasaporte: `razonSocial` lleva su nombre y no va representante. No se persiste"
         },
         {
           "nombre": "representanteUsuarioId",
           "tipo": "['string', 'null'] (uuid)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Si viene, se coteja tambien al representante legal: exige `representanteNombre` (si falta → 422 AP-CU143-12). No se persiste"
+          "descripcion": "La cuenta del representante (tiene que existir en identidad). Si viene, se lo coteja tambien: exige `representanteNombre` (si falta → 422 AP-CU143-12). No se persiste"
         },
         {
           "nombre": "representanteNombre",

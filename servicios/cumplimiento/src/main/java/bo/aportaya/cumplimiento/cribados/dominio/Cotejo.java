@@ -1,7 +1,10 @@
 package bo.aportaya.cumplimiento.cribados.dominio;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * El cotejo de una contraparte contra una instantanea de las listas (CU-143).
@@ -16,6 +19,9 @@ import java.util.Objects;
  * (deber de reserva).
  */
 public final class Cotejo {
+
+    private static final Pattern SIN_SIGNOS = Pattern.compile("[^A-Za-z0-9]");
+    private static final Pattern NUMERO = Pattern.compile("\\d{5,}");
 
     private Cotejo() {}
 
@@ -59,7 +65,7 @@ public final class Cotejo {
         }
         int coincidencias = 0;
         for (Registro registro : listas.registros()) {
-            boolean mismoNit = nit != null && !nit.isBlank() && nit.equals(registro.nit());
+            boolean mismoNit = mismoDocumento(nit, registro.nit());
             boolean mismoNombre = !nombre.estaVacio()
                     && (nombre.equals(registro.nombre())
                             || nombre.similitudParaCotejo(registro.nombre()) >= umbralDeSimilitud);
@@ -69,5 +75,28 @@ public final class Cotejo {
         }
         return new Veredicto(
                 coincidencias == 0 ? Resultado.SIN_COINCIDENCIA : Resultado.COINCIDENCIA_POTENCIAL, coincidencias);
+    }
+
+    /**
+     * El mismo documento aunque cambien los guiones o las mayusculas («AB-1234» y «ab1234»), o aunque uno traiga el
+     * complemento o la extension y el otro solo el numero («1234567-1A» y «1234567»). Dos documentos con letras
+     * distintas no son el mismo.
+     */
+    static boolean mismoDocumento(String uno, String otro) {
+        if (uno == null || otro == null) {
+            return false;
+        }
+        String a = SIN_SIGNOS.matcher(uno).replaceAll("").toUpperCase(Locale.ROOT);
+        String b = SIN_SIGNOS.matcher(otro).replaceAll("").toUpperCase(Locale.ROOT);
+        if (a.isEmpty() || b.isEmpty()) {
+            return false;
+        }
+        return a.equals(b) || b.equals(numeroDe(uno)) || a.equals(numeroDe(otro));
+    }
+
+    /** La primera corrida de cinco digitos o mas; vacio si no hay. */
+    private static String numeroDe(String documento) {
+        Matcher numero = NUMERO.matcher(documento);
+        return numero.find() ? numero.group() : "";
     }
 }

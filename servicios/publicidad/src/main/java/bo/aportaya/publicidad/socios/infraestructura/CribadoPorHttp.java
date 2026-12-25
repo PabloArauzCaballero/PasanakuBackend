@@ -48,12 +48,12 @@ public class CribadoPorHttp implements CribadoDeCumplimiento {
         Map<String, Object> cuerpo = new LinkedHashMap<>();
         cuerpo.put("tipoContraparte", "PERSONA_JURIDICA");
         cuerpo.put("referenciaId", pedido.socioId().toString());
-        cuerpo.put("razonSocial", pedido.razonSocial());
-        cuerpo.put("nit", pedido.nit());
-        cuerpo.put("representanteUsuarioId", pedido.personaId().toString());
-        cuerpo.put("representanteNombre", pedido.personaNombre());
-        if (pedido.personaDocumento() != null) {
-            cuerpo.put("representanteDocumento", pedido.personaDocumento());
+        cuerpo.put("razonSocial", pedido.nombre());
+        cuerpo.put("nit", pedido.documento());
+        if (pedido.representante() != null) {
+            cuerpo.put(
+                    "representanteUsuarioId", pedido.representante().usuarioId().toString());
+            cuerpo.put("representanteNombre", pedido.representante().nombre());
         }
         JsonNode r;
         try {

@@ -102,7 +102,10 @@ class ClientesDelExpedientePorHttpTest {
             var c = cribado(s)
                     .cribar(
                             new CribadoDeCumplimiento.Pedido(
-                                    SOCIO, "Comercio de prueba", "1234567", USUARIO, "Persona Sintetica", "1000001"),
+                                    SOCIO,
+                                    "Comercio de prueba",
+                                    "1234567",
+                                    new CribadoDeCumplimiento.Representante(USUARIO, "Persona Sintetica")),
                             "clave-1");
             assertThat(c).contains(new CribadoDeCumplimiento.Cribado(CRIBADO, "COINCIDENCIA_POTENCIAL"));
             assertThat(s.clave.get()).isEqualTo("clave-1");
@@ -111,7 +114,7 @@ class ClientesDelExpedientePorHttpTest {
             // Sin el nombre, cumplimiento rechaza el cribado (AP-CU143-12): asi fallaban todos (E7, C3).
             assertThat(s.cuerpoRecibido.get())
                     .contains("\"representanteNombre\":\"Persona Sintetica\"")
-                    .contains("\"representanteDocumento\":\"1000001\"");
+                    .contains("\"representanteUsuarioId\":\"" + USUARIO + "\"");
         }
     }
 
@@ -119,14 +122,13 @@ class ClientesDelExpedientePorHttpTest {
     @DisplayName(
             "cribado límite: DESCARTADA es un resultado válido; inválido: otro socio, resultado desconocido, 500 o timeout → vacío")
     void cribadoBordes() throws Exception {
-        var pedido = new CribadoDeCumplimiento.Pedido(
-                SOCIO, "Comercio de prueba", "1234567", USUARIO, "Persona Sintetica", null);
+        var pedido = new CribadoDeCumplimiento.Pedido(SOCIO, "Persona Sintetica", "1000001", null);
         try (var s = new ServidorHttpDePrueba(
                 200,
                 "{\"cribadoId\":\"" + CRIBADO + "\",\"referenciaId\":\"" + SOCIO + "\",\"resultado\":\"DESCARTADA\"}",
                 0)) {
             assertThat(cribado(s).cribar(pedido, "k")).isPresent();
-            assertThat(s.cuerpoRecibido.get()).doesNotContain("representanteDocumento");
+            assertThat(s.cuerpoRecibido.get()).doesNotContain("representante");
         }
         try (var s = new ServidorHttpDePrueba(
                 200,

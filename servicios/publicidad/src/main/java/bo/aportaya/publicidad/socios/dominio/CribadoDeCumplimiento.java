@@ -8,21 +8,25 @@ import java.util.UUID;
  * se persisten alla; la clave de idempotencia es la del pedido (la repetida devuelve el mismo cribado). Vacio = no
  * respondio (falla cerrado: 503 AP-CU143-08 y nada cambia).
  *
- * <p>La persona es el representante o un beneficiario final: cumplimiento coteja su nombre y su documento junto con la
- * empresa. Sin nombre lo rechaza (AP-CU143-12), y por eso ningun cribado real salia (E7, C3).
+ * <p>Con {@code representante} se coteja tambien a esa persona: cumplimiento guarda su id, que tiene que ser el de una
+ * cuenta, y exige su nombre (AP-CU143-12; E7, C3). Un beneficiario final no tiene cuenta: va como la contraparte misma,
+ * con SU nombre y SU documento, y sin representante. El pacto es
+ * {@code contratos/pactos/publicidad-cumplimiento-cribar-contraparte.json}.
  */
 public interface CribadoDeCumplimiento {
 
-    record Pedido(
-            UUID socioId,
-            String razonSocial,
-            String nit,
-            UUID personaId,
-            String personaNombre,
-            String personaDocumento) {
+    /** {@code documento}: el NIT del negocio, o el documento del beneficiario tal como se declaro. */
+    record Pedido(UUID socioId, String nombre, String documento, Representante representante) {
         @Override
         public String toString() {
             return "Pedido[" + socioId + "]";
+        }
+    }
+
+    record Representante(UUID usuarioId, String nombre) {
+        @Override
+        public String toString() {
+            return "Representante[" + usuarioId + "]";
         }
     }
 

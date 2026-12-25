@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * DOBLES DECLARADOS (regla 65) de los colaboradores de CU-143 que no son de publicidad: identidad
@@ -45,6 +46,9 @@ final class DoblesDeSocios {
         /** Corre dentro de {@code cribar}, en la ventana de la llamada remota (para intercalar otra operacion). */
         Runnable durante = () -> {};
 
+        /** Como la clave foranea del real: el representante tiene que ser una cuenta de identidad (P1 de T2). */
+        Predicate<UUID> esUnaCuenta = id -> true;
+
         final Map<String, Cribado> porClave = new HashMap<>();
         final List<Pedido> pedidos = new ArrayList<>();
         /** El resultado de una persona puntual, por su documento (los beneficiarios finales). */
@@ -57,12 +61,17 @@ final class DoblesDeSocios {
             }
             pedidos.add(pedido);
             durante.run();
-            if (pedido.personaNombre() == null || pedido.personaNombre().isBlank()) {
+            var representante = pedido.representante();
+            if (representante != null
+                    && (representante.nombre() == null || representante.nombre().isBlank())) {
                 return Optional.empty(); // como el real: sin nombre, 422 AP-CU143-12 (E7, C3)
             }
-            String r = pedido.personaDocumento() == null
+            if (representante != null && !esUnaCuenta.test(representante.usuarioId())) {
+                return Optional.empty();
+            }
+            String r = representante != null
                     ? resultado
-                    : porDocumento.getOrDefault(pedido.personaDocumento(), "SIN_COINCIDENCIA");
+                    : porDocumento.getOrDefault(pedido.documento(), "SIN_COINCIDENCIA");
             return Optional.of(porClave.computeIfAbsent(clave, c -> new Cribado(UUID.randomUUID(), r)));
         }
     }
