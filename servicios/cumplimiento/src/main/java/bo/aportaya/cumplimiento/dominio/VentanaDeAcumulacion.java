@@ -23,7 +23,7 @@ public final class VentanaDeAcumulacion {
 
     private VentanaDeAcumulacion() {}
 
-    /** Una operacion ya medida en dolares; la lista que se recorre va en el orden del libro. */
+    /** Una operacion ya medida en dolares; la lista que se recorre va por fecha y, dentro del dia, como ocurrieron. */
     public record Operacion(UUID transaccionId, LocalDate fecha, BigDecimal montoUsd) {}
 
     /**
@@ -39,7 +39,7 @@ public final class VentanaDeAcumulacion {
     /**
      * Mide cada operacion contra su ventana.
      *
-     * @param operaciones en orden, de una sola persona y de los conceptos que suman juntos
+     * @param operaciones por fecha (si no, se rechazan), de una sola persona y de los conceptos que suman juntos
      * @param registradas transaccion → registro que ya existe para este umbral
      * @param umbralUsd el umbral que regia el dia de esa operacion; vacio si no regia ninguno
      */
@@ -53,6 +53,10 @@ public final class VentanaDeAcumulacion {
         Optional<UUID> cierre = Optional.empty();
         for (int i = 0; i < operaciones.size(); i++) {
             Operacion actual = operaciones.get(i);
+            if (i > 0 && actual.fecha().isBefore(operaciones.get(i - 1).fecha())) {
+                // Fuera de orden la ventana sumaria de mas y se reiniciaria antes de tiempo: faltarian registros.
+                throw new IllegalArgumentException("las operaciones se miden ordenadas por fecha");
+            }
             LocalDate primerDia = actual.fecha().minusDays(ventanaDias - 1L);
             int desde = inicio;
             while (operaciones.get(desde).fecha().isBefore(primerDia)) {

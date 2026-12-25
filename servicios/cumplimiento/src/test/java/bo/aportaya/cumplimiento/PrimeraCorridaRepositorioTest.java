@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Random;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -19,17 +18,18 @@ class PrimeraCorridaRepositorioTest extends EscenarioDeUmbrales {
     @DisplayName("anuncia exactamente los formularios que despues se crean, y al terminar no anuncia ninguno mas")
     void anunciaLosQueCrea() throws IOException {
         int ajenos = anunciados();
-        var azar = new Random(125);
         for (int persona = 0; persona < 25; persona++) {
             usuario = fixtura.usuario();
             cuenta = uif.cuentaBilletera(usuario, "USD");
             for (int i = 0; i < 12; i++) {
-                String monto = (azar.nextInt(4) == 0 ? 900 + azar.nextInt(3000) : 50 + azar.nextInt(500)) + ".00";
-                confirmar(TIPOS[azar.nextInt(TIPOS.length)], monto, i * 2 / 3);
+                // Variado y siempre igual: montos chicos y, uno de cada cuatro, cerca o por encima del umbral.
+                int n = persona * 7919 + i * 104729;
+                String monto = (n % 4 == 0 ? 900 + n % 3001 : 50 + n % 503) + ".00";
+                confirmar(TIPOS[n / 4 % TIPOS.length], monto, i * 2 / 3);
             }
         }
         int esperados = anunciados() - ajenos;
-        assertThat(esperados).as("el azar cruza umbrales de verdad").isGreaterThan(25);
+        assertThat(esperados).as("se cruzan umbrales de verdad").isGreaterThan(25);
 
         int antes = contar(REGISTROS);
         var corrida = puestaAlDia();
