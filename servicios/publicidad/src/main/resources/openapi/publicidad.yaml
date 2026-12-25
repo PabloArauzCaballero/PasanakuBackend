@@ -407,8 +407,7 @@ paths:
           content:
             image/*:
               schema: { type: string, format: binary }
-        '404': { description: 'No existe o no esta aprobada' }
-        '503': { description: 'El almacen no respondio' }
+        '404': { description: 'No existe o no esta aprobada; o AP-CU147-08, el almacen no la entrego (sin cache)' }
 
   /publicidad/piezas-creativas/{piezaId}/contenido:
     get:
@@ -423,8 +422,7 @@ paths:
           content:
             image/*:
               schema: { type: string, format: binary }
-        '404': { description: 'No existe o no tiene un archivo propio' }
-        '503': { description: 'El almacen no respondio' }
+        '404': { description: 'No existe o no tiene un archivo propio; o AP-CU147-08, el almacen no la entrego' }
         '403': { description: 'Sin permiso de moderacion' }
         '401': { description: 'Sin sesion' }
 
@@ -1382,6 +1380,8 @@ paths:
   #   AP-CU147-03  CATEGORIA_DESCONOCIDA          · codigo de categoria inexistente o inactivo
   #   AP-CU147-04  ROL_INSUFICIENTE               · ATENCION no gestiona productos
   #   AP-CU147-05  IMAGEN_NO_ADMITIDA             · tipo real fuera de JPEG/PNG/WebP, o > 5 MB
+  #   AP-CU147-08  FOTO_NO_DISPONIBLE             · 404 sin cache: la foto existe y el almacen no la entrego (4.1.0)
+  #   AP-CU147-09  FOTO_NO_GUARDADA               · 503: el almacen no recibio la foto; no cambia nada (4.1.0)
   #
   # CU-150 · Ver la analitica y el sentimiento del socio
   #   AP-CU150-01  RANGO_INVALIDO                 · desde > hasta, o mas de 366 dias
@@ -2597,8 +2597,7 @@ paths:
           content:
             image/*:
               schema: { type: string, format: binary }
-        '404': { description: 'No existe o es de otro socio' }
-        '503': { description: 'El almacen no respondio' }
+        '404': { description: 'No existe o es de otro socio; o AP-CU147-08, el almacen no la entrego' }
         '403': { description: 'AP-CU147-04 ROL_INSUFICIENTE' }
         '401': { description: 'Sin sesion' }
 

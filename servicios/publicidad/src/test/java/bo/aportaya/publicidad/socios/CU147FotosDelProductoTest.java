@@ -103,6 +103,21 @@ class CU147FotosDelProductoTest extends BaseDeSocios {
     }
 
     @Test
+    @DisplayName(
+            "rechaza sumar una foto con el almacén caído: 503 AP-CU147-09, nada cambia y la misma clave la termina")
+    void almacenCaido() {
+        String clave = clave();
+        almacen.caido = true;
+        assertThatThrownBy(() -> agregar(clave)).isInstanceOfSatisfying(ErrorDeSocio.class, e -> {
+            assertThat(e.estado()).isEqualTo(503);
+            assertThat(e.codigo()).isEqualTo("AP-CU147-09");
+        });
+        assertThat(fotos.listar(socio, producto, portal(ventas), false)).hasSize(1);
+        almacen.caido = false;
+        assertThat(agregar(clave)).hasSize(2);
+    }
+
+    @Test
     @DisplayName("rechaza la décima adicional (AP-CU147-06, R-PUB-18) y, al quitar una, reusa su lugar")
     void hastaNueve() {
         List<FotoDelProducto> todas = List.of();

@@ -6,9 +6,13 @@ import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.BilleteraNoDisponib
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.CompraNoEncontrada;
 import bo.aportaya.publicidad.aplicacion.CU167EntregarConCodigo.CodigoNoDisponible;
 import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio.AlmacenNoDisponible;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -21,6 +25,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 @Order(Ordered.HIGHEST_PRECEDENCE)
 class ErroresDeCompras {
+
+    private static final Logger BITACORA = LoggerFactory.getLogger(ErroresDeCompras.class);
 
     @ExceptionHandler(CompraNoEncontrada.class)
     ResponseEntity<ErrorApi> noEncontrada(CompraNoEncontrada e) {
@@ -35,10 +41,18 @@ class ErroresDeCompras {
                 .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
     }
 
-    /** El almacen de imagenes no respondio (CU-147): 503, para que nadie guarde en cache un 404 de una foto que existe. */
+    /**
+     * AP-CU147-08: la foto existe y ahora no se puede traer. Es 404 y no 503 porque el gateway saca de servicio a quien
+     * contesta 503 seguido, y sin fotos la tienda tiene que seguir andando. {@code no-store}: nadie guarda ese 404. Guardar
+     * una foto si contesta 503 (AP-CU147-09). El tipo va fijo porque un visor de imagenes no acepta JSON.
+     */
     @ExceptionHandler(AlmacenNoDisponible.class)
-    ResponseEntity<Void> almacenNoDisponible(AlmacenNoDisponible e) {
-        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
+    ResponseEntity<ErrorApi> fotoNoDisponible(AlmacenNoDisponible e) {
+        BITACORA.warn("foto no disponible: el almacen no la entrego");
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .cacheControl(CacheControl.noStore())
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(ErrorApi.de("AP-CU147-08", "La foto no esta disponible en este momento.", Traza.actual()));
     }
 
     @ExceptionHandler(BilleteraNoDisponible.class)

@@ -53,6 +53,7 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU147-04': 'Tu rol no puede gestionar productos.',
   'AP-CU147-05': 'La imagen tiene que ser JPEG, PNG o WebP, abrirse bien y no pasar de 25 megapíxeles.',
   'AP-CU147-06': 'El producto ya tiene el máximo de 10 fotos. Quitá una para sumar otra.',
+  'AP-CU147-09': 'No pudimos guardar la foto. Lo demás sigue como estaba: probá de nuevo en un momento.',
   'AP-CU147-07': 'Las fotos cambiaron mientras tanto. Ya las actualizamos: ordenalas de nuevo.',
   'AP-CU148-01': 'Tu rol no puede ver las ventas ni la billetera del negocio.',
   'AP-CU148-02': 'No pudimos confirmar que representás a este negocio. Probá de nuevo en un momento.',

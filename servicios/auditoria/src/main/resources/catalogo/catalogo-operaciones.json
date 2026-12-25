@@ -63920,13 +63920,7 @@
       {
         "codigo": "HTTP_404",
         "http": 404,
-        "condicion": "No existe o no esta aprobada",
-        "siguiente": "Rechazo: el flujo no avanza"
-      },
-      {
-        "codigo": "HTTP_503",
-        "http": 503,
-        "condicion": "El almacen no respondio",
+        "condicion": "No existe o no esta aprobada; o AP-CU147-08, el almacen no la entrego (sin cache)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -64007,13 +64001,7 @@
       {
         "codigo": "HTTP_404",
         "http": 404,
-        "condicion": "No existe o no tiene un archivo propio",
-        "siguiente": "Rechazo: el flujo no avanza"
-      },
-      {
-        "codigo": "HTTP_503",
-        "http": 503,
-        "condicion": "El almacen no respondio",
+        "condicion": "No existe o no tiene un archivo propio; o AP-CU147-08, el almacen no la entrego",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -78543,13 +78531,7 @@
       {
         "codigo": "HTTP_404",
         "http": 404,
-        "condicion": "No existe o es de otro socio",
-        "siguiente": "Rechazo: el flujo no avanza"
-      },
-      {
-        "codigo": "HTTP_503",
-        "http": 503,
-        "condicion": "El almacen no respondio",
+        "condicion": "No existe o es de otro socio; o AP-CU147-08, el almacen no la entrego",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

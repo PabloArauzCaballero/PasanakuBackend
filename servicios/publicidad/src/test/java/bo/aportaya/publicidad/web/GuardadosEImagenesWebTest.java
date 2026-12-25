@@ -34,6 +34,7 @@ import bo.aportaya.publicidad.aplicacion.ImagenesDeLaTienda;
 import bo.aportaya.publicidad.aplicacion.ImagenesDeLaTienda.Imagen;
 import bo.aportaya.publicidad.aplicacion.PropiedadDeAnunciante;
 import bo.aportaya.publicidad.socios.aplicacion.CU168Sucursales;
+import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio.AlmacenNoDisponible;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -174,6 +175,21 @@ class GuardadosEImagenesWebTest {
                 .andExpect(header().string("Cache-Control", "max-age=3600, public"));
         mvc.perform(get("/publicidad/imagenes/" + ID)).andExpect(status().isNotFound());
         mvc.perform(get("/publicidad/imagenes/no-es-uuid")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName(
+            "con el almacén caído la foto es 404 AP-CU147-08 sin caché, nunca 503, aunque el visor pida solo imágenes")
+    void fotoSinAlmacen() throws Exception {
+        when(imagenes.publica(ID)).thenThrow(new AlmacenNoDisponible("caido", null));
+        when(imagenes.deModeracion(eq(ID), any())).thenThrow(new AlmacenNoDisponible("caido", null));
+        mvc.perform(get(IMAGEN).accept("image/avif", "image/webp"))
+                .andExpect(status().isNotFound())
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.codigo").value("AP-CU147-08"));
+        mvc.perform(get(CONTENIDO).with(Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_MODERAR")))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.codigo").value("AP-CU147-08"));
     }
 
     @Test
