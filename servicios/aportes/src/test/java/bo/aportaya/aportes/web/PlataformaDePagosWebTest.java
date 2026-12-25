@@ -40,6 +40,9 @@ class PlataformaDePagosWebTest {
     private CU19ReembolsarPago cu19;
 
     @MockitoBean
+    private bo.aportaya.aportes.aplicacion.CU173ResolverPagoSinAplicar cu173;
+
+    @MockitoBean
     private CU99EnrutarProveedor cu99;
 
     @MockitoBean

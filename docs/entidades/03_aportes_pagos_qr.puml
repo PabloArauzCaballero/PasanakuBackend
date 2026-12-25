@@ -449,6 +449,44 @@ package "Conciliacion" {
     + escalar()
   }
 
+  ' E6 (2026-12-25, condicion 74): lo que la pasarela confirmo y no se pudo acreditar a la cuota.
+  class PagoSinAplicar {
+    - id: UUID
+    - webhookId: UUID <<el aviso firmado; uno por aviso>>
+    - proveedorId: UUID
+    - ordenCobroId: UUID <<null si la orden no existe>>
+    - obligacionId: UUID
+    - usuarioPagadorId: UUID
+    - referenciaProveedor: String
+    - monto: Decimal
+    - moneda: String
+    - motivo: String
+    - estado: String <<PENDIENTE | APLICADO | ANULADO>>
+    - pagoId: UUID
+    - recibidoEn: DateTime
+    - resueltoEn: DateTime
+    --
+    + aplicarALaCuota(): Pago
+    + anular()
+  }
+
+  class ResolucionPagoSinAplicar {
+    - id: UUID
+    - pagoSinAplicarId: UUID
+    - accion: String <<APLICAR_A_LA_CUOTA | ANULAR>>
+    - motivo: String
+    - estado: String <<PENDIENTE | APROBADA | RECHAZADA>>
+    - propuestaPor: UUID
+    - propuestaEn: DateTime
+    - revisadaPor: UUID
+    - revisadaEn: DateTime
+    - motivoRechazo: String
+    - claveIdempotencia: UUID
+    --
+    + aprobar()
+    + rechazar(motivo)
+  }
+
   class WebhookPasarela {
     - id: UUID
     - proveedorId: UUID
@@ -616,6 +654,9 @@ Pago --> CanalPago
 IntentoPago --> EstadoTransaccion
 Conciliacion --> EstadoConciliacion
 ExcepcionConciliacion --> TipoExcepcion
+PagoSinAplicar "*" --> "1" ProveedorPago
+PagoSinAplicar "*" --> "0..1" OrdenCobro
+ResolucionPagoSinAplicar "*" --> "1" PagoSinAplicar
 
 note right of WebhookPasarela
   <b>Idempotencia (RF-15)</b>
@@ -969,6 +1010,40 @@ entity "excepcion_conciliacion" as excep {
   resuelta_en : TIMESTAMPTZ <<NULL>>
 }
 
+' E6 (2026-12-25, condicion 74): plata confirmada que no se pudo acreditar, y como la resuelven dos personas.
+entity "pago_sin_aplicar" as pagsa {
+  * id : UUID <<PK>>
+  --
+  webhook_id : UUID <<UQ, un aviso de la pasarela deja a lo sumo un pago sin aplicar>>
+  # proveedor_id : UUID <<FK, IDX>>
+  # orden_cobro_id : UUID <<FK, IDX, NULL>>
+  # obligacion_id : UUID <<FK, IDX, NULL>>
+  usuario_pagador_id : UUID <<NULL>>
+  referencia_proveedor : VARCHAR(120) <<NULL>>
+  monto : DECIMAL(14,2) <<NULL>>
+  moneda : CHAR(3) <<NULL>>
+  motivo : VARCHAR(25) <<CK: ORDEN_INEXISTENTE|SIN_PAGADOR|IMPORTE_ILEGIBLE|IMPORTE_DISTINTO|ORDEN_YA_PAGADA|CUOTA_CERRADA|PAGO_EN_PROCESO>>
+  estado : VARCHAR(10) <<CK: PENDIENTE|APLICADO|ANULADO, IDX>>
+  # pago_id : UUID <<FK, NULL>>
+  recibido_en : TIMESTAMPTZ
+  resuelto_en : TIMESTAMPTZ <<NULL>>
+}
+
+entity "resolucion_pago_sin_aplicar" as respsa {
+  * id : UUID <<PK>>
+  --
+  # pago_sin_aplicar_id : UUID <<FK, IDX>>
+  accion : VARCHAR(20) <<CK: APLICAR_A_LA_CUOTA|ANULAR>>
+  motivo : VARCHAR(300)
+  estado : VARCHAR(10) <<CK: PENDIENTE|APROBADA|RECHAZADA, IDX>>
+  propuesta_por : UUID
+  propuesta_en : TIMESTAMPTZ
+  revisada_por : UUID <<NULL>>
+  revisada_en : TIMESTAMPTZ <<NULL>>
+  motivo_rechazo : VARCHAR(300) <<NULL>>
+  clave_idempotencia : UUID <<UQ>>
+}
+
 entity "webhook_pasarela" as webh {
   * id : UUID <<PK>>
   --
@@ -1092,6 +1167,11 @@ pago ||--o{ disp : "disputa"
 pago ||--o| conc : "concilia"
 conc }o--o| movban : "cruza con"
 conc ||--o{ excep : "levanta"
+prov ||--o{ pagsa : "confirma"
+orden |o--o{ pagsa : "no se pudo acreditar"
+oblig |o--o{ pagsa : "no la admitio"
+pago |o--o| pagsa : "termina en"
+pagsa ||--o{ respsa : "se resuelve con"
 extracto ||--o{ movban : "contiene"
 webh }o--o| pago : "genera"
 webh ||--o{ histwebh : "transiciona"

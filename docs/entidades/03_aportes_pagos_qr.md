@@ -514,6 +514,32 @@ entidad no hay qué bloquear.
 
 ---
 
+### `PagoSinAplicar` / `pago_sin_aplicar`
+
+**Qué es.** Un pago que la pasarela confirmó con firma válida y que no se pudo acreditar a ninguna cuota: la orden no existe, el importe es otro, la cuota ya estaba pagada.
+
+**Para qué sirve (negocio).** Que ninguna plata que entró quede sin dueño. La persona pagó y tiene derecho a saber dónde está; Tesorería la ve y la resuelve.
+
+**Por qué debe existir.** Antes el aviso quedaba descartado: la plata estaba en el banco y ningún registro lo decía. No sirve [[excepcion_conciliacion]], que nace de conciliar un pago que ya existe.
+
+**A nivel de sistema.** Una fila por aviso (`webhook_id` único). El importe es lo que confirmó la pasarela, no lo que pedía la orden; sin importe legible queda en `NULL` y no se asienta. Lo recibido no
+se edita: solo avanza de `PENDIENTE` a `APLICADO` o `ANULADO`, una vez (`R-BIL-41`).
+
+*Fuente: E6 (2026-12-25), condición 74 de producción.*
+
+### `ResolucionPagoSinAplicar` / `resolucion_pago_sin_aplicar`
+
+**Qué es.** La propuesta de una persona de Tesorería para resolver un pago sin aplicar, y quién la aprobó o la rechazó.
+
+**Para qué sirve (negocio).** Mover plata de alguien sin una segunda mirada es la forma más simple de desviarla o de equivocarse.
+
+**Por qué debe existir.** Sin la propuesta guardada, la segunda persona no sabría qué está aprobando ni quedaría rastro de quién decidió.
+
+**A nivel de sistema.** Una sola propuesta `PENDIENTE` por pago (`uq_resolucion_pago_sin_aplicar_viva`). La base impide que quien propone revise. A dónde vuelve la plata que no va a la cuota no está
+decidido: no hay acción para eso.
+
+*Fuente: E6 (2026-12-25); R-SEG-04.*
+
 ### `WebhookPasarela` / `webhook_pasarela`
 
 **Qué es.** Cada notificación que la pasarela envía al sistema, guardada en crudo

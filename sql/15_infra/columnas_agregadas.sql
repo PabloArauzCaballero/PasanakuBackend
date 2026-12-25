@@ -135,6 +135,8 @@ ALTER TABLE nucleo_financiero.cuenta_billetera ADD COLUMN IF NOT EXISTS socio_co
 COMMENT ON COLUMN nucleo_financiero.cuenta_billetera.socio_comercial_id IS 'NULL, IDX, polimorfica';
 ALTER TABLE nucleo_financiero.instrumento_fondeo ADD COLUMN IF NOT EXISTS socio_comercial_id UUID;
 COMMENT ON COLUMN nucleo_financiero.instrumento_fondeo.socio_comercial_id IS 'NULL, IDX, polimorfica';
+ALTER TABLE nucleo_financiero.orden_recarga ADD COLUMN IF NOT EXISTS ultima_consulta_en TIMESTAMPTZ;
+COMMENT ON COLUMN nucleo_financiero.orden_recarga.ultima_consulta_en IS 'NULL';
 ALTER TABLE nucleo_financiero.retencion_saldo ADD COLUMN IF NOT EXISTS ejecucion_pendiente BOOLEAN DEFAULT FALSE NOT NULL;
 ALTER TABLE nucleo_financiero.retencion_saldo ADD COLUMN IF NOT EXISTS socio_comercial_id UUID;
 COMMENT ON COLUMN nucleo_financiero.retencion_saldo.socio_comercial_id IS 'NULL, IDX, polimorfica';

@@ -25,6 +25,12 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
       negocio:
         'Muestra en qué etapa está cada grupo de pasanaku. Permite saber si un grupo ya completó sus miembros, si el sorteo de números se realizó de forma limpia y transparente, y si los turnos de entrega se están cumpliendo sin atrasos.',
     },
+    '/operacion/pagos-sin-aplicar': {
+      sistemas:
+        'Lista los cobros confirmados que no se pudieron acreditar a una cuota (CU-173) o a un saldo (CU-174). Cada uno tiene su asiento contra «pagos por aplicar»; resolverlo exige una propuesta y la aprobación de otra persona, y deshace ese asiento con un contra-asiento.',
+      negocio:
+        'Plata que entró de verdad y no llegó a su cuota o a su saldo: alguien pagó dos veces, pagó otro importe o superó un tope. Nadie la pierde de vista hasta que dos personas deciden qué hacer.',
+    },
     '/operacion/reclamos': {
       sistemas:
         'Bandeja de atención de reclamos (CU-52) conectada al servicio de atención al cliente. Controla los plazos hábiles obligatorios establecidos por la normativa de protección al consumidor financiero. Si un reclamo no se atiende antes del vencimiento legal, se escala automáticamente.',

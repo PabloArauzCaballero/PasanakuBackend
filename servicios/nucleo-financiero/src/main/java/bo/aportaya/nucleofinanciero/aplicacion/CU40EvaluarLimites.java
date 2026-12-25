@@ -87,6 +87,11 @@ public class CU40EvaluarLimites {
         return salida.aplicados();
     }
 
+    /** Igual que {@link #exigirDentroDe}, pero contesta en vez de lanzar: quien llama tiene algo que escribir si no cabe. */
+    public boolean cabeDentroDe(DSLContext dsl, EntradaLimites entrada, ContextoSesion ctx, Instant momento) {
+        return evaluar(dsl, entrada, ctx, true, momento).permitido();
+    }
+
     private SalidaLimites evaluar(
             DSLContext dsl, EntradaLimites entrada, ContextoSesion ctx, boolean bloqueando, Instant momento) {
         // El dia y el mes son los de La Paz. Que limite rige se mira con la fecha de la base (UTC), que es la que pone
@@ -163,7 +168,7 @@ public class CU40EvaluarLimites {
 
     /** Suma la operacion al acumulado. Se llama DESPUES de escribir el movimiento. */
     public void acumularDentroDe(DSLContext dsl, UUID cuentaId, List<LimiteAplicado> aplicados, Dinero monto) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        OffsetDateTime ahora = ahora();
         for (LimiteAplicado limite : aplicados) {
             limites.acumular(dsl, cuentaId, limite.limiteId(), limite.inicio(), limite.fin(), monto, ahora);
         }

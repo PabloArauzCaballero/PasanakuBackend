@@ -47,6 +47,7 @@ abstract class BaseDeAportes {
 
     protected static CU21CobrarAporte cobroCU;
     protected static bo.aportaya.aportes.aplicacion.AcreditacionDeOrdenDeCobro acreditacionDeOrden;
+    protected static bo.aportaya.aportes.aplicacion.PagosSinAplicar sinAplicar;
     protected static CU19ReembolsarPago reembolsoCU;
     protected static CU99EnrutarProveedor proveedorCU;
     protected static CU100RecibirWebhookPasarela webhookCU;
@@ -74,6 +75,12 @@ abstract class BaseDeAportes {
                 datos, obligaciones, pagos, outbox, BaseDeCalendario.mora(Reloj.delSistema()), Reloj.delSistema());
         acreditacionDeOrden = new bo.aportaya.aportes.aplicacion.AcreditacionDeOrdenDeCobro(
                 new bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio(), obligaciones, cobroCU, outbox);
+        sinAplicar = new bo.aportaya.aportes.aplicacion.PagosSinAplicar(
+                new bo.aportaya.aportes.infraestructura.PagoSinAplicarRepositorio(),
+                new bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio(),
+                acreditacionDeOrden,
+                cobroCU,
+                outbox);
         reembolsoCU = new CU19ReembolsarPago(
                 datos,
                 pagos,
@@ -97,7 +104,8 @@ abstract class BaseDeAportes {
                 secretoFijo,
                 Reloj.delSistema(),
                 new InterpreteDeWebhookJson(new ObjectMapper()),
-                acreditacionDeOrden);
+                acreditacionDeOrden,
+                sinAplicar);
     }
 
     protected ContextoSesion contextoDe(UUID usuarioId) {

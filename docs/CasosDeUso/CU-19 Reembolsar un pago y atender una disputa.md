@@ -233,4 +233,4 @@ Entonces la cuota vuelve a figurar pagada, una sola vez, y se puede devolver de 
 
 ## Ver también
 
-[[CU-14 Reversar una transacción]] · [[CU-33 Devolver comisión y emitir nota de crédito]] · [[CU-52 Atender un reclamo en plazo]] · [[CU-54 Registrar un evento de riesgo operativo]] · [[CU-99 Dar de alta un proveedor de pago y enrutar el cobro]]
+[[CU-173 Resolver un pago por QR sin aplicar]] · [[CU-14 Reversar una transacción]] · [[CU-33 Devolver comisión y emitir nota de crédito]] · [[CU-52 Atender un reclamo en plazo]] · [[CU-54 Registrar un evento de riesgo operativo]] · [[CU-99 Dar de alta un proveedor de pago y enrutar el cobro]]

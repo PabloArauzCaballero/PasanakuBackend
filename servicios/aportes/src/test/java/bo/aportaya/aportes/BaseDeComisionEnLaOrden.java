@@ -32,7 +32,6 @@ abstract class BaseDeComisionEnLaOrden extends BaseDeAportes {
 
     @AfterEach
     void limpiar() {
-        dslFixtura.execute("DELETE FROM aportes.orden_cobro");
         fixtura.limpiar();
     }
 
@@ -64,7 +63,8 @@ abstract class BaseDeComisionEnLaOrden extends BaseDeAportes {
                 codigo -> Optional.of(SECRETO_DE_PRUEBA),
                 Reloj.fijo(ahora),
                 new InterpreteDeWebhookJson(new ObjectMapper()),
-                acreditacionDeOrden);
+                acreditacionDeOrden,
+                sinAplicar);
         return transaccion.execute(
                 t -> cu.recibir(new CU100RecibirWebhookPasarela.Entrada("QR_TEST", cuerpo, firma, ts)));
     }

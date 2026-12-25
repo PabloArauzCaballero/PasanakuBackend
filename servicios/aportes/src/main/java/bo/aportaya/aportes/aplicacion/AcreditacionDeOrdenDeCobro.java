@@ -1,6 +1,7 @@
 package bo.aportaya.aportes.aplicacion;
 
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte.EntradaCobro;
+import bo.aportaya.aportes.dominio.MotivoSinAplicar;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio;
 import bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio.Orden;
@@ -27,7 +28,9 @@ import org.springframework.stereotype.Component;
  *
  * <p>El cobro lleva la clave {@code orden:<id>}: aunque el webhook se procese dos veces, el pago es uno solo.
  * Se rechaza ANTES de marcar la orden pagada si la obligación no admite el monto (un cobro que no se puede aplicar no
- * deja la orden en PAGADA a medias).
+ * deja la orden en PAGADA a medias). Lo que no se acredita no se pierde: quien llama lo registra ({@link PagosSinAplicar}).
+ *
+ * <p>Una orden VENCIDA se acredita igual si la cuota se sigue debiendo: la persona pago y la plata entro.
  *
  * <p><b>La linea de comision (H3.S8.M3, D21).</b> Lo que la pasarela confirma es el TOTAL del QR (cuota + comision de
  * Pasanaku). A la obligacion se le acredita SOLO la cuota ({@link Orden#cuota()}): la comision nunca entra al pozo. Si la
@@ -38,7 +41,11 @@ import org.springframework.stereotype.Component;
 @Component
 public class AcreditacionDeOrdenDeCobro {
 
-    public record Resultado(boolean aplicada, UUID pagoId, String motivo) {}
+    public record Resultado(boolean aplicada, UUID pagoId, MotivoSinAplicar motivo) {
+        static Resultado sinAplicar(MotivoSinAplicar motivo) {
+            return new Resultado(false, null, motivo);
+        }
+    }
 
     private final OrdenCobroRepositorio ordenes;
     private final ObligacionRepositorio obligaciones;
@@ -61,26 +68,34 @@ public class AcreditacionDeOrdenDeCobro {
     }
 
     public Resultado aplicar(DSLContext dsl, Orden orden, Optional<Dinero> pagado, OffsetDateTime ahora) {
-        if (pagado.isEmpty()
-                || pagado.get().monto().compareTo(orden.monto()) != 0
+        if (pagado.isEmpty()) {
+            return Resultado.sinAplicar(MotivoSinAplicar.IMPORTE_ILEGIBLE);
+        }
+        // Con el candado de la cuota: dos QR de la misma cuota pagados a la vez se ponen en fila, y el segundo la ve
+        // cerrada
+        // en vez de chocar y deshacer todo su aviso.
+        var obligacion = obligaciones.bloquear(dsl, orden.obligacionId());
+        if ("PAGADA".equals(ordenes.porId(dsl, orden.id()).orElseThrow().estado())) {
+            return Resultado.sinAplicar(MotivoSinAplicar.ORDEN_YA_PAGADA);
+        }
+        if (pagado.get().monto().compareTo(orden.monto()) != 0
                 || !pagado.get().moneda().name().equals(orden.moneda())) {
-            return new Resultado(false, null, "el monto o la moneda no coinciden con la orden");
+            return Resultado.sinAplicar(MotivoSinAplicar.IMPORTE_DISTINTO);
         }
         if (orden.usuarioPagadorId() == null) {
-            return new Resultado(false, null, "la orden no declara quien paga");
+            return Resultado.sinAplicar(MotivoSinAplicar.SIN_PAGADOR);
         }
-        var obligacion = obligaciones.ver(dsl, orden.obligacionId());
+        if (obligacion.isPresent() && enProceso.hayEn(dsl, orden.obligacionId())) {
+            return Resultado.sinAplicar(MotivoSinAplicar.PAGO_EN_PROCESO);
+        }
         if (obligacion.isEmpty()
                 || "PAGADO".equals(obligacion.get().estado())
                 || "ANULADO".equals(obligacion.get().estado())
-                // Ya la esta pagando con su saldo: como hasta ahora con una cuota pagada, este dinero lo concilia una
-                // persona.
-                || enProceso.hayEn(dsl, orden.obligacionId())
                 || cuota(orden).esMayorQue(obligacion.get().saldo().pendiente())) {
-            return new Resultado(false, null, "la obligacion no admite este pago");
+            return Resultado.sinAplicar(MotivoSinAplicar.CUOTA_CERRADA);
         }
-        if (!ordenes.marcarPagadaSiVigente(dsl, orden.id(), ahora)) {
-            return new Resultado(false, null, "la orden esta vencida o ya no esta abierta");
+        if (!ordenes.marcarPagada(dsl, orden.id())) {
+            return Resultado.sinAplicar(MotivoSinAplicar.ORDEN_YA_PAGADA);
         }
         var ctx = ContextoSesion.de(
                 orden.usuarioPagadorId(),
