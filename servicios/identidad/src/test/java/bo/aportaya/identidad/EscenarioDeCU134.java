@@ -55,8 +55,8 @@ abstract class EscenarioDeCU134 {
         Datos datos = new Datos(dsl);
         EvidenciaDeStepUp stepUp = (actor, evidencia, acto, recurso) -> EVIDENCIA.equals(evidencia);
         var repo = new MedidasDeCuentaRepositorio();
-        consulta =
-                new CU134ConsultarParticipante(datos, new ParticipantesRepositorio(), repo, stepUp, Reloj.delSistema());
+        consulta = new CU134ConsultarParticipante(
+                datos, new ParticipantesRepositorio(), repo, stepUp, Reloj.delSistema(), Avisos.deIdentidad(), 120, 30);
         medidas = new CU134GestionarMedida(
                 datos, repo, new AccesosRepositorio(), stepUp, new Outbox("identidad"), Reloj.delSistema());
         dsl.execute(

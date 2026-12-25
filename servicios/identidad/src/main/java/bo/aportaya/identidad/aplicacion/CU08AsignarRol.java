@@ -12,7 +12,6 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.HashMap;
@@ -44,13 +43,13 @@ public class CU08AsignarRol {
     private final Reloj reloj;
 
     public CU08AsignarRol(
-            Datos datos, AccesosRepositorio accesos, AccesoRepositorio factores, Outbox outbox, Reloj reloj) {
+            Datos datos, AccesosRepositorio accesos, AccesoRepositorio factores, AvisoDeAcceso aviso, Reloj reloj) {
         this.datos = datos;
         this.accesos = accesos;
         this.factores = factores;
         // Repositorio sin estado: se arma aca para no cambiar la firma que usan las pruebas de CU-08.
         this.gobierno = new GobiernoDeAccesosRepositorio();
-        this.bitacora = new BitacoraDeAccesos(outbox, gobierno);
+        this.bitacora = new BitacoraDeAccesos(aviso);
         this.reloj = reloj;
     }
 

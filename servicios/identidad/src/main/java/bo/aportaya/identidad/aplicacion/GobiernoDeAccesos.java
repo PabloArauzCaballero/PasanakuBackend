@@ -16,7 +16,6 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
@@ -58,7 +57,7 @@ public class GobiernoDeAccesos {
             CU08AsignarRol asignar,
             CU08RevocarRol revocar,
             ReglasDeGobierno reglas,
-            Outbox outbox,
+            AvisoDeAcceso aviso,
             Reloj reloj) {
         this.datos = datos;
         this.accesos = accesos;
@@ -67,7 +66,7 @@ public class GobiernoDeAccesos {
         this.asignar = asignar;
         this.revocar = revocar;
         this.reglas = reglas;
-        this.bitacora = new BitacoraDeAccesos(outbox, gobierno);
+        this.bitacora = new BitacoraDeAccesos(aviso);
         this.reloj = reloj;
     }
 
