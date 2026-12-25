@@ -1,6 +1,6 @@
 # Reporte — Promover dev a main
 
-> **AVANCE: 5 / 7 — 71,4 %.** #972 tiene exactamente el árbol de dev (576a385b). Con #973 y #974 en dev, ya pasan OSV, Trivy y bootJar. «Los cinco corredores» falló por un test intermitente del CU-10 que ya está en dev (los planificadores de contextos Spring en caché comparten la base; reproducido localmente). Faltan los jobs de iOS y la re-ejecución. No se mergeó nada a main.
+> **AVANCE: 5 / 7 — 71,4 %.** #972 tiene exactamente el árbol de dev (576a385b). Con #973 y #974 en dev, ya pasan OSV, Trivy y bootJar. «Los cinco corredores» falló por un test intermitente del CU-10 que ya está en dev (los planificadores de contextos Spring en caché comparten la base; reproducido localmente). Faltan los jobs de iOS. No se re-ejecuta: se espera que entre #992 (arreglo del aislamiento) para mergear dev en #972 y leer el CI nuevo. No se mergeó nada a main.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/promocion-dev-a-main-20261225` (PR #972 → main), `claude/promocion-plan-20261225` (este plan → dev)
 - Peldaño de evidencia: promoción en `WRITTEN` (CI pendiente). Arreglo del guard en `TESTED` (7 corridas locales del script real).
