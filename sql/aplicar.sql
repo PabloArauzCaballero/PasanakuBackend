@@ -385,6 +385,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/14_publicidad_campanas/sucursal_usuario_socio.sql
 \ir 10_tablas/14_publicidad_campanas/beneficiario_final_socio.sql
 \ir 10_tablas/14_publicidad_campanas/posible_vinculo_negocio.sql
+\ir 10_tablas/14_publicidad_campanas/representante_legal_anterior.sql
 \ir 10_tablas/14_publicidad_campanas/coincidencia_por_aclarar.sql
 \ir 10_tablas/14_publicidad_campanas/cribado_de_socio.sql
 \ir 10_tablas/14_publicidad_campanas/actuacion_expediente_kyb.sql

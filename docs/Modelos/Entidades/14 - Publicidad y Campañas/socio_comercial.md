@@ -9,7 +9,7 @@ estereotipo: Raíz de agregado
 clave_primaria: [id]
 columnas: 14
 fk_salientes: 2
-fk_entrantes: 16
+fk_entrantes: 17
 append_only: false
 ---
 
@@ -67,6 +67,7 @@ append_only: false
 | [[paquete_asignado_socio]] | `socio_comercial_id` | 14 | [[paquete_asignado_socio.socio_comercial_id → socio_comercial]] |
 | [[posible_vinculo_negocio]] | `socio_comercial_id` | 14 | [[posible_vinculo_negocio.socio_comercial_id → socio_comercial]] |
 | [[publicacion_comercial]] | `socio_comercial_id` | 14 | [[publicacion_comercial.socio_comercial_id → socio_comercial]] |
+| [[representante_legal_anterior]] | `socio_comercial_id` | 14 | [[representante_legal_anterior.socio_comercial_id → socio_comercial]] |
 | [[representante_socio_comercial]] | `socio_comercial_id` | 14 | [[representante_socio_comercial.socio_comercial_id → socio_comercial]] |
 | [[resena_compra]] | `socio_comercial_id` | 14 | [[resena_compra.socio_comercial_id → socio_comercial]] |
 | [[sucursal_socio]] | `socio_comercial_id` | 14 | [[sucursal_socio.socio_comercial_id → socio_comercial]] |
@@ -74,7 +75,7 @@ append_only: false
 
 ## Entidades vecinas
 
-[[actuacion_expediente_kyb]] · [[anunciante]] · [[beneficiario_final_socio]] · [[coincidencia_por_aclarar]] · [[compra_a_aliado]] · [[cribado_de_socio]] · [[documento_socio_comercial]] · [[expediente_kyb_socio]] · [[importacion_catalogo]] · [[paquete_asignado_socio]] · [[posible_vinculo_negocio]] · [[publicacion_comercial]] · [[representante_socio_comercial]] · [[resena_compra]] · [[sucursal_socio]] · [[sugerencia_socio]] · [[usuario]]
+[[actuacion_expediente_kyb]] · [[anunciante]] · [[beneficiario_final_socio]] · [[coincidencia_por_aclarar]] · [[compra_a_aliado]] · [[cribado_de_socio]] · [[documento_socio_comercial]] · [[expediente_kyb_socio]] · [[importacion_catalogo]] · [[paquete_asignado_socio]] · [[posible_vinculo_negocio]] · [[publicacion_comercial]] · [[representante_legal_anterior]] · [[representante_socio_comercial]] · [[resena_compra]] · [[sucursal_socio]] · [[sugerencia_socio]] · [[usuario]]
 
 ## Ver también
 

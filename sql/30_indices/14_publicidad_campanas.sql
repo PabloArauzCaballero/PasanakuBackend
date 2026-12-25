@@ -155,6 +155,9 @@ CREATE INDEX IF NOT EXISTS ix_posible_vinculo_negocio_beneficiario_final_socio_i
 CREATE INDEX IF NOT EXISTS ix_posible_vinculo_negocio_persona_id
   ON publicidad.posible_vinculo_negocio (persona_id);
 
+CREATE INDEX IF NOT EXISTS ix_representante_legal_anterior_socio_comercial_id
+  ON publicidad.representante_legal_anterior (socio_comercial_id);
+
 CREATE INDEX IF NOT EXISTS ix_coincidencia_por_aclarar_socio_comercial_id
   ON publicidad.coincidencia_por_aclarar (socio_comercial_id);
 

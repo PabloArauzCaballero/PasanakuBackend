@@ -410,6 +410,13 @@ package "Creatividad y moderacion" {
     - resueltoEn: DateTime
   }
 
+  class RepresentanteLegalAnterior {
+    - id: UUID
+    - socioComercialId: UUID
+    - representanteId: UUID
+    - reemplazadoEn: DateTime
+  }
+
   class CoincidenciaPorAclarar {
     - id: UUID
     - socioComercialId: UUID
@@ -996,6 +1003,14 @@ entity "posible_vinculo_negocio" as posvin {
   resuelto_en : TIMESTAMPTZ <<NULL>>
 }
 
+entity "representante_legal_anterior" as repant {
+  * id : UUID <<PK>>
+  --
+  # socio_comercial_id : UUID <<FK, IDX>>
+  # representante_id : UUID <<FK>>
+  reemplazado_en : TIMESTAMPTZ
+}
+
 entity "coincidencia_por_aclarar" as poracl {
   * id : UUID <<PK>>
   --
@@ -1318,6 +1333,12 @@ sociocom ||--o{ posvin : "podria ser de alguien del equipo"
 benfin ||--o{ posvin : "se parece a"
 sociocom ||--o{ cribsoc : "se controla en listas"
 sociocom ||--o{ poracl : "la frena sin control"
+sociocom ||--o{ repant : "quien lo represento"
+note bottom of repant
+  E7 (condicion 190): lo escribe la base cada vez
+  que cambia el representante. Solo se agrega: quien
+  lo fue sigue siendo parte del negocio (R-PUB-35).
+end note
 sociocom ||--o{ actkyb : "quien cargo que"
 sociocom ||--o{ paqasi : "opera con"
 paqsoc ||--o{ paqasi : "se habilita en"

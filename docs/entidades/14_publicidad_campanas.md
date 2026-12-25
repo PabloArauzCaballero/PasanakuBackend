@@ -571,6 +571,19 @@ documento. El nombre alcanza para sospechar, no para concluir: concluye otra per
 - `motivo`: con qué se comparó.
 - `resuelto_en`: cuándo.
 
+### `representante_legal_anterior`
+
+**Qué es**: quién fue representante legal de un negocio y ya no lo es. Solo se agrega: no se edita ni se borra.
+
+**Para qué sirve**: que haber dejado de representar a un negocio no alcance para decidir sobre él (R-PUB-35).
+
+**Por qué debe existir**: `socio_comercial` guarda solo el representante de hoy; el anterior se perdía si nunca había pasado
+por un control en listas.
+
+- `socio_comercial_id`: el negocio.
+- `representante_id`: la persona reemplazada. No se llama `usuario_id` a propósito: esa columna haría que cada uno vea solo lo suyo.
+- `reemplazado_en`: cuándo dejó de representarlo.
+
 ### `coincidencia_por_aclarar`
 
 **Qué es**: el aviso de que Cumplimiento confirmó una coincidencia de un negocio y acá no hay un control que la respalde.

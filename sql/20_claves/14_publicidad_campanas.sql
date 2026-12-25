@@ -359,6 +359,16 @@ ALTER TABLE publicidad.publicacion_imagen
   ADD CONSTRAINT fk_publicacion_imagen_publicacion_comercial_id
   FOREIGN KEY (publicacion_comercial_id) REFERENCES publicidad.publicacion_comercial (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE publicidad.representante_legal_anterior DROP CONSTRAINT IF EXISTS fk_representante_legal_anterior_representante_id;
+ALTER TABLE publicidad.representante_legal_anterior
+  ADD CONSTRAINT fk_representante_legal_anterior_representante_id
+  FOREIGN KEY (representante_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE publicidad.representante_legal_anterior DROP CONSTRAINT IF EXISTS fk_representante_legal_anterior_socio_comercial_id;
+ALTER TABLE publicidad.representante_legal_anterior
+  ADD CONSTRAINT fk_representante_legal_anterior_socio_comercial_id
+  FOREIGN KEY (socio_comercial_id) REFERENCES publicidad.socio_comercial (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE publicidad.representante_socio_comercial DROP CONSTRAINT IF EXISTS fk_representante_socio_comercial_registrado_por;
 ALTER TABLE publicidad.representante_socio_comercial
   ADD CONSTRAINT fk_representante_socio_comercial_registrado_por

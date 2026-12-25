@@ -5073,6 +5073,17 @@ COMMENT ON COLUMN publicidad.posible_vinculo_negocio.abierto_en IS '[NEGOCIO] cu
 COMMENT ON COLUMN publicidad.posible_vinculo_negocio.resuelto_por IS '[NEGOCIO] quién lo resolvió; nunca la persona del caso ni alguien con un caso propio en ese negocio. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN publicidad.posible_vinculo_negocio.motivo IS '[NEGOCIO] con qué se comparó. [SISTEMA] varchar(500), opcional.';
 COMMENT ON COLUMN publicidad.posible_vinculo_negocio.resuelto_en IS '[NEGOCIO] cuándo. [SISTEMA] timestamptz, opcional.';
+COMMENT ON TABLE publicidad.representante_legal_anterior IS '[NEGOCIO] quién fue representante legal de un negocio y ya no lo es. Solo se agrega: no se edita ni se borra.
+
+**Para qué sirve**: que haber dejado de representar a un negocio no alcance para decidir sobre él (R-PUB-35).. `socio_comercial` guarda solo el representante de hoy; el anterior se perdía si nunca había pasado por un control en listas.
+
+- `socio_comercial_id`: el negocio.
+- `representante_id`: la persona reemplazada. No se llama `usuario_id` a propósito: esa columna haría que cada uno vea solo lo suyo.
+- `reemplazado_en`: cuándo dejó de representarlo. [SISTEMA] Esquema `publicidad`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.representante_legal_anterior.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN publicidad.representante_legal_anterior.socio_comercial_id IS '[NEGOCIO] el negocio. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `socio_comercial`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.representante_legal_anterior.representante_id IS '[NEGOCIO] la persona reemplazada. No se llama `usuario_id` a propósito: esa columna haría que cada uno vea solo lo suyo. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.representante_legal_anterior.reemplazado_en IS '[NEGOCIO] cuándo dejó de representarlo. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON TABLE publicidad.coincidencia_por_aclarar IS '[NEGOCIO] el aviso de que Cumplimiento confirmó una coincidencia de un negocio y acá no hay un control que la respalde.
 
 **Para qué sirve**: frenar al negocio de inmediato, sin cobrar ni retirar, mientras se aclara (R-PUB-35).. si `publicidad` se corta justo después de pedir el control, el aviso llega y no hay dónde aplicarlo. Fabricar un control dejaba altas pendientes para siempre; no hacer nada dejaba operar al negocio.

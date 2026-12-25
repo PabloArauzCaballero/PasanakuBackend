@@ -75506,6 +75506,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "representante_legal_anterior",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `representante_legal_anterior` al invocar `designarRepresentanteLegal`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",

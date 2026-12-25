@@ -202,7 +202,7 @@ por tipo) · `R-PUB-30` (quien cargó no aprueba) · `R-PUB-34` (beneficiarios f
 
 ## Evidencia que deja
 
-[[expediente_kyb_socio]] · [[actuacion_expediente_kyb]] · [[coincidencia_por_aclarar]] · [[beneficiario_final_socio]] · [[cribado_de_socio]] ·
+[[expediente_kyb_socio]] · [[actuacion_expediente_kyb]] · [[coincidencia_por_aclarar]] · [[representante_legal_anterior]] · [[beneficiario_final_socio]] · [[cribado_de_socio]] ·
 [[posible_vinculo_negocio]] · [[documento_socio_comercial]] · [[cribado_contraparte]] ·
 [[socio_comercial]] · [[representante_socio_comercial]].
 

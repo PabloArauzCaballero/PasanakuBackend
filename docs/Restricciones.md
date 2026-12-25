@@ -5278,7 +5278,7 @@ CREATE CONSTRAINT TRIGGER tg_beneficiario_final_socio_suma
   AFTER INSERT OR UPDATE ON publicidad.beneficiario_final_socio DEFERRABLE INITIALLY DEFERRED
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_beneficiarios_suman_cien();
 
--- R-PUB-35 · quien es parte del negocio (E7, CU-143): su representante legal, el de hoy o el de un control anterior; quien
+-- R-PUB-35 · quien es parte del negocio (E7, CU-143): su representante legal, el de hoy o cualquiera anterior; quien
 -- tiene un vinculo activo; y su dueno, aunque despues se haya declarado a otro. La identidad de un dueno es su documento:
 -- lo que cumplimiento concluyo sobre una persona y un documento vale en todo negocio que lo declare. Llamarse igual frena
 -- solo en ese negocio y hasta que alguien lo resuelva; parecerse no frena.
@@ -5289,6 +5289,8 @@ CREATE OR REPLACE FUNCTION publicidad.es_parte_del_negocio(p_socio UUID, p_usuar
                   WHERE c.socio_comercial_id = p_socio AND c.representante_id = p_usuario)
       OR EXISTS (SELECT 1 FROM publicidad.representante_socio_comercial r
                   WHERE r.socio_comercial_id = p_socio AND r.usuario_id = p_usuario AND r.estado = 'ACTIVO')
+      OR EXISTS (SELECT 1 FROM publicidad.representante_legal_anterior a
+                  WHERE a.socio_comercial_id = p_socio AND a.representante_id = p_usuario)
       OR EXISTS (SELECT 1 FROM publicidad.posible_vinculo_negocio v
                    JOIN publicidad.beneficiario_final_socio visto ON visto.id = v.beneficiario_final_socio_id
                    JOIN publicidad.beneficiario_final_socio b ON b.documento = visto.documento
@@ -5296,6 +5298,20 @@ CREATE OR REPLACE FUNCTION publicidad.es_parte_del_negocio(p_socio UUID, p_usuar
                     AND (v.estado = 'MISMA_PERSONA'
                          OR (v.estado = 'ABIERTO' AND v.parecido = 'IGUAL' AND v.socio_comercial_id = p_socio)))
 $$ LANGUAGE sql STABLE;
+
+-- R-PUB-35 · el representante reemplazado queda anotado en la misma escritura, venga de donde venga el cambio.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_representante_reemplazado() RETURNS trigger AS $$
+BEGIN
+  INSERT INTO publicidad.representante_legal_anterior (socio_comercial_id, representante_id, reemplazado_en)
+  VALUES (OLD.id, OLD.representante_legal_id, now());
+  RETURN NULL;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+CREATE TRIGGER tg_representante_reemplazado
+  AFTER UPDATE OF representante_legal_id ON publicidad.socio_comercial
+  FOR EACH ROW WHEN (OLD.representante_legal_id IS NOT NULL
+                     AND NEW.representante_legal_id IS DISTINCT FROM OLD.representante_legal_id)
+  EXECUTE FUNCTION publicidad.fn_pub_representante_reemplazado();
 
 -- R-PUB-35 · el caso de una persona del equipo frente a un dueno declarado: nace abierto, se resuelve una vez y no lo
 -- resuelve ella, ni alguien del negocio, ni quien tiene un caso propio ahi sin descartar.

@@ -1,12 +1,14 @@
-> **AVANCE: 0 / 5 — 0,0 %.**
+> **AVANCE: 1 / 5 — 20,0 %.**
 
 # Reporte — Quién es o fue parte de un negocio (condición 190)
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e7-kyp-proveedores-20261225`
-- Peldaño de evidencia alcanzado: `DISCOVERED`. Hay diseño y no hay código.
+- Peldaño de evidencia alcanzado: `TESTED` en el registro de representantes; el resto es diseño, sin código.
 
 ## Completado
-ninguna.
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S1.M2 | Cada representante legal reemplazado queda registrado, lo escribe la base en el mismo cambio, no se borra, y esa persona no decide sobre el negocio | `:servicios:publicidad:integrationTest` | PASS, `CU143RepresentanteReemplazadoTest` |
 
 ## A medias
 ninguna.
@@ -14,24 +16,30 @@ ninguna.
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H1.S1.M1 | TODO | Que R4 apruebe el diseño |
-| H1.S1.M2 | TODO | Que R4 apruebe el diseño |
-| H1.S1.M3 | TODO | El diseño aprobado y la operación `consultarVinculoConElNegocio` de E3 subida |
+| H1.S1.M1 | TODO | Que R4 apruebe la segunda versión del diseño |
+| H1.S1.M3 | TODO | M1, y la operación `consultarVinculoConElNegocio` de E3 subida |
 | H1.S1.M4 | TODO | Lo mismo que M3 |
 | H1.S1.M5 | TODO | Lo anterior, más el puerto de E1 en `nucleo-financiero` |
 
 ## Evidencia
-Los hechos del plan salen de leer el código y el esquema; no se ejecutó nada.
+```text
+$ gradlew :servicios:publicidad:{check,integrationTest,contractTest} :plataforma:comun-pruebas:testBarrido
+  -> una falla: un archivo de prueba llegó a 300 líneas. Se movió la prueba a su archivo y pasaron testBarrido y las pruebas del cambio.
+$ psql -f sql/aplicar.sql   (dos veces)   -> 0 · 0; humo sin FALLA
+```
 - Artifact de capturas: ninguno, sin cambio visual.
 
 ## No cubierto
-Todo: no hay código que probar.
+- El cambio de representante con servicios reales, y TEST.
+- Todo lo pendiente: no hay código que probar.
 
 ## Desvíos del plan
-ninguna.
+- R4 encontró que el primer diseño suponía recuperable el número de documento, y no lo es. Se rehízo el punto 2 y se agregaron pruebas.
+- La columna se llama `representante_id` y no `usuario_id`: con ese nombre la base la restringía a la propia persona y la regla no la habría visto.
 
 ## Riesgos residuales
-- Hasta que se haga, un representante legal reemplazado antes de su primer control en listas no queda registrado, y a un dueño reemplazado se lo reconoce solo por el nombre.
+- **Requisito declarado para PRODUCCIÓN:** un representante reemplazado antes de este cambio y antes de su primer control en listas no se puede recuperar.
+- Hasta hacer M1 y M3, a un dueño reemplazado se lo reconoce solo por el nombre.
 
 ## Decisiones y ambigüedades
-Las tres preguntas abiertas, con su supuesto y quién las confirma, están en el plan («Preguntas para R4»).
+Están en el plan («Decisiones»). Abierta: si puede firmar quien no tiene documento cargado. La define Cumplimiento.

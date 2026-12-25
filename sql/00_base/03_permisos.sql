@@ -236,6 +236,7 @@ REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_transparencia;
 REVOKE UPDATE, DELETE ON garantia.registro_incumplimiento FROM svc_garantia;
 REVOKE UPDATE, DELETE ON cumplimiento.registro_operacion_relevante FROM svc_cumplimiento;
 REVOKE UPDATE, DELETE ON transparencia.registro_sellado FROM svc_transparencia;
+REVOKE UPDATE, DELETE ON publicidad.representante_legal_anterior FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON auditoria.respaldo_registrado FROM svc_auditoria;
 REVOKE UPDATE, DELETE ON garantia.reverso_sin_recargo FROM svc_garantia;
 REVOKE UPDATE, DELETE ON nucleo_financiero.saldo_diario_billetera FROM svc_nucleo_financiero;
