@@ -22,6 +22,8 @@ salir», no seguir**: ir a «Si algo sale mal».
 
 Quien opere TEST: **no aprobar reembolsos de cuotas en grupos que ya entregaron**, hasta que entre el arreglo de E15.
 
+**No encender las inversiones con el aliado (`INVERSIONES_ALIADO_MODO`) ni los retiros de negocios (`SOCIOS_RETIROS_HABILITADOS`)** en TEST. Se comprueba en el paso 1-D, y otra vez en el paso 7.
+
 ## Antes de empezar
 
 - [ ] **Lo primero: la corrida completa del CI**, abajo, dice `SEGUIR`. El verde normal de `dev` no alcanza, porque saltea lo que no cambió.
@@ -302,6 +304,24 @@ docker exec coolify php artisan tinker --execute='$ver=explode(" ","PERFIL_SPRIN
 ```
 
 Una variable que no figura toma el valor por omisión del código. Pasarle el archivo a T2 y a la orquestadora: no tiene claves ni datos personales, porque de lo que no está en la lista no muestra el valor.
+
+**Dos interruptores que tienen que seguir apagados.** Mira lo que hoy corre en TEST, no lo cargado en Coolify, y solo muestra esos dos:
+
+```bash
+apagados() {
+  local mal=0 par s v c x
+  for par in inversiones:INVERSIONES_ALIADO_MODO:deshabilitado nucleo-financiero:SOCIOS_RETIROS_HABILITADOS:false; do
+    IFS=: read -r s v x <<<"$par"; c=$(docker ps --format '{{.Names}}' | grep "^$s-" | head -1)
+    if [ -z "$c" ]; then echo "$v: no encuentro $s"; mal=1; continue; fi
+    val=$(docker inspect "$c" --format '{{range .Config.Env}}{{println .}}{{end}}' | sed -n "s/^$v=//p")
+    if [ "${val:-$x}" = "$x" ]; then echo "$v: apagado"; else echo "$v: ENCENDIDO"; mal=1; fi
+  done
+  [ $mal = 0 ] && echo SEGUIR || echo PARAR
+}
+apagados
+```
+
+Con `PARAR`, **no empezar** y avisar a la orquestadora: hay que saber desde cuándo estuvo encendido y qué se movió. No apagarlo sin avisar.
 
 ## Paso 2 · Frenar lo automático
 
@@ -677,6 +697,28 @@ git -C repo fetch -q origin claude/e11-libro-asientos-20261225-h14
 
 Con filas no frena: es plata que le falta a un grupo, y la resuelve Tesorería. Nada se corrige solo.
 
+**Cuotas que figuran pagadas y cuyo cobro el libro rechazó o no tiene.** Son solo cantidades. La función se usa también en el paso 7:
+
+```bash
+cuotas_sin_cobro() { sql -tA <<'Q'
+WITH libro AS (SELECT clave_idempotencia FROM nucleo_financiero.transaccion_billetera WHERE estado IN ('APLICADA', 'REVERSADA') AND clave_idempotencia LIKE 'aporte-cobrado:%'),
+rechazo AS (SELECT DISTINCT payload->>'pagoId' AS pago FROM nucleo_financiero.evento_dominio WHERE tipo = 'nucleo_financiero.aporte_no_aplicado'),
+cobro AS (SELECT p.id, p.obligacion_id, p.canal IN ('BILLETERA_MOVIL', 'QR_INTEROPERABLE') AS por_libro, r.pago IS NOT NULL AS rechazado
+  FROM aportes.pago p LEFT JOIN rechazo r ON r.pago = p.id::text
+ WHERE p.estado = 'ACREDITADO' AND NOT EXISTS (SELECT 1 FROM libro l WHERE l.clave_idempotencia = 'aporte-cobrado:' || p.id)),
+cuota AS (SELECT id, monto_pagado FROM aportes.obligacion_aporte WHERE estado IN ('PAGADO', 'PAGADO_PARCIAL'))
+SELECT 'cuotas pagadas, cobro rechazado por el libro' AS que, count(DISTINCT q.id) FROM cuota q JOIN cobro c ON c.obligacion_id = q.id WHERE c.rechazado
+UNION ALL SELECT 'cuotas pagadas, cobro que el libro no tiene', count(DISTINCT q.id) FROM cuota q JOIN cobro c ON c.obligacion_id = q.id WHERE c.por_libro AND NOT c.rechazado
+UNION ALL SELECT 'cuotas pagadas, sin pagos que alcancen', count(*) FROM cuota q WHERE q.monto_pagado > (SELECT COALESCE(sum(p.monto), 0) FROM aportes.pago p WHERE p.obligacion_id = q.id AND p.estado = 'ACREDITADO')
+UNION ALL SELECT 'solo informa: pagadas por un canal que no pasa por el libro', count(DISTINCT q.id) FROM cuota q JOIN cobro c ON c.obligacion_id = q.id WHERE NOT c.por_libro AND NOT c.rechazado;
+Q
+}
+cuotas_sin_cobro | tee respaldos/cuotas-sin-cobro-antes.txt
+```
+
+Con TEST andando, un pago recién hecho puede aparecer unos segundos: si no da `0`, repetir al minuto. Las tres primeras filas que sigan sin dar `0` **no frenan el despliegue, pero sí el cierre**:
+avisar ya a la orquestadora y a E11, que deciden cómo se corrige cada una. **Nunca a mano en la base.** La cuarta solo informa: esos canales entran por la conciliación.
+
 **Personas aprobadas con la cuenta trabada** (condición 165, de T1). Son solo cantidades; pasárselas a T1:
 
 ```bash
@@ -1009,6 +1051,15 @@ nombra: sin espacios, mayúsculas ni comillas.
 - [ ] **Dar un rol** a una persona de prueba del personal desde el backoffice. Si es un rol de riesgo alto, tiene que pedir una segunda persona.
 
 Ninguna puede mostrar un error inesperado. Por último, repetir tres consultas del paso 3: asientos descuadrados en `0`; tipo de cambio, con `BOB a USD` en `SEGUIR`; y ancho de las columnas de avisos, en `255`.
+
+**Cuotas pagadas con su cobro en el libro, y los dos interruptores apagados.** En la misma terminal del paso 3 (si se cerró, volver a pegar las dos funciones, de los pasos 1-D y 3):
+
+```bash
+cuotas_sin_cobro | tee respaldos/cuotas-sin-cobro-despues.txt | awk -F'|' '{print} !/^solo informa/ {n++; if ($2!="0") m++} END {print (n==3 && !m) ? "SEGUIR" : "PARAR"}'
+apagados
+```
+
+Las dos tienen que decir `SEGUIR`. Con `PARAR` en la primera, **el pase no se da por cerrado**. Repetirla también al terminar el paso 8, con todo prendido de nuevo.
 
 **Cada entrega con su asiento.** Repetirla después de la entrega de prueba, y al día siguiente:
 

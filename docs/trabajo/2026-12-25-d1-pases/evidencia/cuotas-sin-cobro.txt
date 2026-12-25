@@ -1,0 +1,30 @@
+Funcion cuotas_sin_cobro, extraida de la guia. Datos sinteticos: 1 rechazada, 3 sin cobro en el libro, 1 sin pago, 1 en efectivo, 4 sanas o ya compensadas.
+Base «cuotas»: esquema de test (e74ddb1b6). Base «cuotasd»: esquema de dev desde cero. No se corrio en el servidor.
+== cuotas
+cuotas pagadas, cobro rechazado por el libro|1
+cuotas pagadas, cobro que el libro no tiene|3
+cuotas pagadas, sin pagos que alcancen|1
+solo informa: pagadas por un canal que no pasa por el libro|1
+PARAR
+-- sin los casos malos
+cuotas pagadas, cobro rechazado por el libro|0
+cuotas pagadas, cobro que el libro no tiene|0
+cuotas pagadas, sin pagos que alcancen|0
+solo informa: pagadas por un canal que no pasa por el libro|1
+SEGUIR
+-- base que no responde
+PARAR
+== cuotasd
+cuotas pagadas, cobro rechazado por el libro|1
+cuotas pagadas, cobro que el libro no tiene|3
+cuotas pagadas, sin pagos que alcancen|1
+solo informa: pagadas por un canal que no pasa por el libro|1
+PARAR
+-- sin los casos malos
+cuotas pagadas, cobro rechazado por el libro|0
+cuotas pagadas, cobro que el libro no tiene|0
+cuotas pagadas, sin pagos que alcancen|0
+solo informa: pagadas por un canal que no pasa por el libro|1
+SEGUIR
+-- base que no responde
+PARAR
