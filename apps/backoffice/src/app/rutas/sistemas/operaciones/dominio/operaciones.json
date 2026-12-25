@@ -2876,7 +2876,7 @@
     "modulo": "aportes",
     "cu": null,
     "proposito": "Lo que aportes afirma de una obligacion para declarar un incumplimiento (saldo y dias de mora)",
-    "explicacionNegocio": "Lo que `garantia` necesita para declarar un incumplimiento sin que el cliente afirme el monto ni los dias de mora (regla 98.1.1 y 91.1.5: el dueno del dato es aportes). `saldoPendiente` es el generado de la obligacion (esperado + recargo - pagado - condonado - cubierto), cadena decimal exacta; `diasMora` es el que aportes guarda. La moneda viaja al lado del importe (regla 91.1.2). Exige la identidad de servicio SERVICIO_GARANTIA (ADR-024). Una obligacion inexistente es 404. Version 2.2.0 del contrato (aditiva).",
+    "explicacionNegocio": "Lo que `garantia` necesita para declarar un incumplimiento sin que el cliente afirme el monto ni los dias de mora (regla 98.1.1 y 91.1.5: el dueno del dato es aportes). `saldoPendiente` es el generado de la obligacion (esperado + recargo - pagado - condonado - cubierto), cadena decimal exacta; `diasMora` son los dias desde el fin de la gracia hasta hoy, contados al contestar; cero si la gracia no termino o no se debe nada. Una cuota anulada, exonerada o condonada no se debe: saldo cero. La moneda viaja al lado del importe (regla 91.1.2). Exige la identidad de servicio SERVICIO_GARANTIA (ADR-024). Una obligacion inexistente es 404. Version 2.2.0 del contrato (aditiva).",
     "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `consultarObligacionParaDeclaracion`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",

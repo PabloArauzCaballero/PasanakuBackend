@@ -131,19 +131,26 @@ public class RecaudoDiarioRepositorio {
                         f.get("aportado", BigDecimal.class)));
     }
 
-    /** La obligacion tal como la afirma aportes para declarar un incumplimiento (dec9 lote5, H3.S1.M1). */
+    /**
+     * La obligacion tal como la afirma aportes para declarar un incumplimiento (dec9 lote5, H3.S1.M1). Los dias de mora se
+     * cuentan a {@code hoy}, desde el fin de la gracia. Una cuota {@code ANULADO} (la de quien se retiro) conserva su saldo
+     * en la fila, pero ya no se debe: se contesta cero.
+     */
     public java.util.Optional<bo.aportaya.aportes.aplicacion.ConsultarObligacionParaDeclaracion.Obligacion>
-            obligacionParaDeclaracion(DSLContext dsl, java.util.UUID obligacionId) {
+            obligacionParaDeclaracion(DSLContext dsl, java.util.UUID obligacionId, java.time.LocalDate hoy) {
         return dsl
                 .fetch(
                         """
-                SELECT id, grupo_id, periodo_id, cupo_id, participante_id,
-                       CASE WHEN estado IN ('PENDIENTE', 'PAGADO_PARCIAL', 'VENCIDO', 'EN_MORA')
-                            THEN saldo_pendiente ELSE 0.00 END AS saldo_pendiente,
-                       moneda, dias_mora, estado,
-                       fecha_fin_gracia
-                  FROM aportes.obligacion_aporte WHERE id = ?
+                SELECT o.id, o.grupo_id, o.periodo_id, o.cupo_id, o.participante_id, o.moneda, o.estado, o.fecha_fin_gracia,
+                       d.saldo,
+                       CASE WHEN d.saldo > 0 THEN GREATEST(CAST(? AS date) - o.fecha_fin_gracia, 0) ELSE 0 END AS dias
+                  FROM aportes.obligacion_aporte o
+                 CROSS JOIN LATERAL (
+                       SELECT CASE WHEN o.estado IN ('PENDIENTE', 'PAGADO_PARCIAL', 'VENCIDO', 'EN_MORA')
+                                   THEN o.saldo_pendiente ELSE 0.00 END AS saldo) d
+                 WHERE o.id = ?
                 """,
+                        hoy,
                         obligacionId)
                 .stream()
                 .findFirst()
@@ -153,9 +160,9 @@ public class RecaudoDiarioRepositorio {
                         f.get("periodo_id", java.util.UUID.class),
                         f.get("cupo_id", java.util.UUID.class),
                         f.get("participante_id", java.util.UUID.class),
-                        f.get("saldo_pendiente", BigDecimal.class),
+                        f.get("saldo", BigDecimal.class),
                         f.get("moneda", String.class).trim(),
-                        f.get("dias_mora", Integer.class),
+                        f.get("dias", Integer.class),
                         f.get("estado", String.class),
                         f.get("fecha_fin_gracia", java.time.LocalDate.class)));
     }

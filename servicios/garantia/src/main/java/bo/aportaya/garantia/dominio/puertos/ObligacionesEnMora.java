@@ -32,8 +32,8 @@ public interface ObligacionesEnMora {
 
         /**
          * La unica regla para señalar a alguien por una cuota (CU-25, precondicion 1), por la ruta y por el aviso
-         * automatico. {@code diasMora} no sirve para decidirlo: aportes no lo actualiza cuando la cuota pasa a mora, y en
-         * una vencida de verdad es 0.
+         * automatico. {@code diasMora} es solo el numero que se
+         * guarda: no decide.
          */
         public boolean estaEnMora(LocalDate hoy) {
             return !saldoPendiente.esCero() && terminoLaGracia(hoy);

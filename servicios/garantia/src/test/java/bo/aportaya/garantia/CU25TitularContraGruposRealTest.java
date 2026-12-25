@@ -85,7 +85,11 @@ class CU25TitularContraGruposRealTest extends BaseDeGarantia {
     }
 
     private Resultado procesar(CuotaEnMora cuota, TitularDelParticipantePorHttp titulares) {
-        var apertura = new AperturaAutomaticaDelExpediente(new Datos(dsl), expedienteCU);
+        var apertura = new AperturaAutomaticaDelExpediente(
+                new Datos(dsl),
+                expedienteCU,
+                new bo.aportaya.garantia.infraestructura.ExpedienteRepositorio(),
+                bo.aportaya.plataforma.dominio.Reloj.delSistema());
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_garantia");
             return new ExpedientePorCuotaEnMora(

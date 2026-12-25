@@ -48,6 +48,13 @@ final class GruposReal {
     static Path bitacora;
 
     static void levantar() throws Exception {
+        publicarLaClave();
+        puertoDeGrupos = puertoLibre();
+        arrancarGrupos();
+    }
+
+    /** El JWKS local con el que un servicio real verifica los tokens que firma esta prueba. */
+    static void publicarLaClave() throws Exception {
         clave = KeyPairGenerator.getInstance("RSA").generateKeyPair();
         var publica = (RSAPublicKey) clave.getPublic();
         String json = "{\"keys\":[{\"kty\":\"RSA\",\"alg\":\"RS256\",\"use\":\"sig\",\"kid\":\"k1\",\"n\":\""
@@ -62,8 +69,6 @@ final class GruposReal {
             x.close();
         });
         jwks.start();
-        puertoDeGrupos = puertoLibre();
-        arrancarGrupos();
     }
 
     static void apagarTodo() throws Exception {
@@ -162,7 +167,8 @@ final class GruposReal {
         String lista = String.join(
                 ",", java.util.Arrays.stream(permisos).map(p -> "\"" + p + "\"").toList());
         String cuerpo = B64.encodeToString(
-                ("{\"iss\":\"aportaya-identidad\",\"aud\":[\"aportaya-grupos\"],\"sub\":\"" + UUID.randomUUID()
+                ("{\"iss\":\"aportaya-identidad\",\"aud\":[\"aportaya-grupos\",\"aportaya-aportes\"],\"sub\":\""
+                                + UUID.randomUUID()
                                 + "\",\"rol\":\"" + rol
                                 + "\",\"permisos\":[" + lista + "],\"dispositivo\":\"dispositivo-de-prueba\",\"iat\":"
                                 + Instant.now().getEpochSecond() + ",\"exp\":"

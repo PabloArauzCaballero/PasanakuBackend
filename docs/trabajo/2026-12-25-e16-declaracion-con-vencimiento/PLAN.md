@@ -31,6 +31,10 @@
 | H1.S1.M6 | Sin la fecha, no se declara | 503 AP-CU25-12 | `ObligacionesEnMoraPorHttpTest` → verde | HECHO |
 | H1.S1.M7 | Contratos, derivados y CU-25 | verificadores en verde | scripts del CI | HECHO |
 | H1.S1.M8 | Regresión | 0 fallas | `:servicios:aportes` y `:servicios:garantia`, `check` e `integrationTest` | HECHO |
+| H1.S1.M9 | Unir con la 240 (E6): una sola regla para la ruta y para el aviso | `Lectura.estaEnMora` decide en los dos | suites de los dos servicios → verde | HECHO |
+| H1.S1.M10 | Solo se informa saldo de lo que se debe, por lista de estados exigibles (revisión) | anulada, exonerada y las demás dan 0.00 | `CU67ObligacionParaDeclaracionTest` → verde | HECHO |
+| H1.S1.M11 | Repetir una declaración ya hecha devuelve ese expediente aunque se haya pagado (revisión) | mismo expediente, sin 422 | `CU25DeclararConLaObligacionDeSuDuenoTest` → verde | HECHO |
+| H1.S1.M12 | `garantia` con `aportes` real al lado | debe → expediente; pagó, se retiró, exonerada, reprogramada, en gracia → no; caído → reintento | `CU25MoraContraAportesRealTest` → verde | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

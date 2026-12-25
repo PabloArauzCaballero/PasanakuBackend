@@ -5,6 +5,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
@@ -17,6 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
  * afirme esos numeros (dec9 lote5, H3.S1.M1; regla 98.1.1). Solo la identidad de servicio {@code SERVICIO_GARANTIA} (o el
  * propio backend): la ruta lo exige con {@code @Permiso} y esta clase lo repite por el rol del contexto (AP-CU25-21).
  * Solo cifras: ningun dato de la persona.
+ *
+ * <p>Los dias se cuentan al contestar, desde el fin de la gracia hasta hoy (la misma cuenta que el aviso
+ * {@code aportes.cuota_en_mora}): la columna {@code dias_mora} nace en cero y nadie la actualiza.
  */
 @Service
 public class ConsultarObligacionParaDeclaracion {
@@ -25,10 +29,12 @@ public class ConsultarObligacionParaDeclaracion {
 
     private final Datos datos;
     private final RecaudoDiarioRepositorio recaudos;
+    private final Reloj reloj;
 
-    public ConsultarObligacionParaDeclaracion(Datos datos, RecaudoDiarioRepositorio recaudos) {
+    public ConsultarObligacionParaDeclaracion(Datos datos, RecaudoDiarioRepositorio recaudos, Reloj reloj) {
         this.datos = datos;
         this.recaudos = recaudos;
+        this.reloj = reloj;
     }
 
     /** Vacio si la obligacion no existe. */
@@ -38,7 +44,7 @@ public class ConsultarObligacionParaDeclaracion {
             throw new ErrorDeNegocio(
                     CodigoError.de(25, 21), "Esta operacion solo la ejecuta el servicio " + SERVICIO_GARANTIA + ".");
         }
-        return datos.conContexto(ctx, dsl -> recaudos.obligacionParaDeclaracion(dsl, obligacionId));
+        return datos.conContexto(ctx, dsl -> recaudos.obligacionParaDeclaracion(dsl, obligacionId, reloj.hoy()));
     }
 
     public record Obligacion(
