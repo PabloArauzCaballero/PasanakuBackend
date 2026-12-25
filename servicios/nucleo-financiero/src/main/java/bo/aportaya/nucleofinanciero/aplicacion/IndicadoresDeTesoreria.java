@@ -2,6 +2,7 @@ package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.infraestructura.SaldosDelMayorRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.SaldosDelMayorRepositorio.Saldo;
+import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Indicador;
 import bo.aportaya.plataforma.dominio.Indicador.Definicion;
 import bo.aportaya.plataforma.dominio.Indicador.Medicion;
@@ -59,12 +60,6 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
     private static final String SIN_COBRAR = "1.2.01";
 
     /**
-     * Lo que los morosos le deben al fondo de garantia. Garantia lo anota contra 2.1.03 en cada recargo y en cada cobertura: sube lo
-     * ajeno sin que entre nada, asi que no se espera en custodia.
-     */
-    private static final String DEUDA_AL_FONDO = "1.2.02";
-
-    /**
      * Cada cuenta ajena, por su nombre, para decir cual quedo en negativo: un fondo sobregirado se arregla distinto que un faltante en
      * el banco.
      */
@@ -104,7 +99,12 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
             calculados.add(saldo(dsl, periodo, moneda, "DINERO_DE_NEGOCIOS", "Dinero de negocios", NEGOCIOS));
             calculados.add(retenido(dsl, periodo, moneda));
             calculados.add(saldo(
-                    dsl, periodo, moneda, "DEUDA_AL_FONDO", "Lo que los morosos le deben al fondo", DEUDA_AL_FONDO));
+                    dsl,
+                    periodo,
+                    moneda,
+                    "DEUDA_AL_FONDO",
+                    "Lo que los morosos le deben al fondo",
+                    SaldosDelMayorRepositorio.DEUDA_AL_FONDO));
             for (Ajena ajena : Ajena.values()) {
                 calculados.add(soloLibro(
                         "NEGATIVO_" + ajena.name(), ajena.nombre, saldos.negativo(dsl, cierre, moneda, ajena.cuenta)));
@@ -209,8 +209,8 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
     }
 
     /**
-     * Lo que hay menos lo que tiene que haber: lo ajeno y lo retenido, sin lo que los morosos le deben al fondo. Lo que sobra tampoco esta bien: puede tapar un faltante del
-     * mismo tamaño.
+     * Lo que hay menos lo que tiene que haber: lo ajeno y lo retenido. Nada en negativo le resta a otro. Lo que sobra
+     * tampoco esta bien: puede tapar un faltante del mismo tamaño.
      */
     private Calculado diferencia(
             DSLContext dsl, PeriodoDeTablero periodo, Moneda moneda, String codigo, String nombre, String... respaldo) {
@@ -218,19 +218,19 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
         Saldo hay = saldos.al(dsl, cierre, moneda, respaldo);
         Saldo deuda = saldos.debido(dsl, cierre, moneda, AJENO);
         Saldo retenido = retenidoAl(dsl, cierre, moneda);
-        Saldo noEntro = saldos.al(dsl, cierre, moneda, DEUDA_AL_FONDO);
         return Calculado.reconstruible(
                         Indicador.publicar(
                                 new Definicion(codigo, Unidad.DINERO, 0, false),
                                 Medicion.de(
-                                        hay.monto()
-                                                .menos(deuda.monto())
-                                                .menos(retenido.monto())
-                                                .mas(noEntro.monto()),
+                                        hay.monto().menos(deuda.monto()).menos(comoMinimoCero(retenido.monto())),
                                         Math.max(hay.asientos(), Math.max(deuda.asientos(), retenido.asientos()))),
                                 null),
                         nombre)
                 .soloParaElLibro();
+    }
+
+    private static Dinero comoMinimoCero(Dinero monto) {
+        return monto.esNegativo() ? Dinero.cero(monto.moneda()) : monto;
     }
 
     /** Lo que va en camino no puede crecer sin que nadie lo vea: cuantos dias hace que entro lo mas viejo que sigue ahi. */

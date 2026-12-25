@@ -18,6 +18,11 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class SaldosDelMayorRepositorio {
 
+    /** Cuentas por cobrar por subrogacion: garantia la anota siempre contra {@link #FONDO_DE_GARANTIA}. */
+    public static final String DEUDA_AL_FONDO = "1.2.02";
+
+    private static final String FONDO_DE_GARANTIA = "2.1.03";
+
     /** Un saldo y cuantos asientos lo formaron. Sin ninguno, no hay saldo que mostrar. */
     public record Saldo(Dinero monto, long asientos) {}
 
@@ -46,15 +51,26 @@ public class SaldosDelMayorRepositorio {
     public Saldo debido(DSLContext dsl, LocalDate dia, Moneda moneda, String... cuentas) {
         Dinero total = Dinero.cero(moneda);
         for (String cuenta : cuentas) {
-            Dinero saldo = al(dsl, dia, moneda, cuenta).monto();
+            Dinero saldo = enPlata(dsl, dia, moneda, cuenta).monto();
             total = saldo.monto().signum() > 0 ? total.mas(saldo) : total;
         }
         return new Saldo(total, al(dsl, dia, moneda, cuentas).asientos());
     }
 
+    /**
+     * Lo que esa cuenta tiene en plata. El fondo de garantia incluye lo que los morosos le deben, que todavia no entro: se le resta a el
+     * y a nadie mas, porque es plata que le falta al fondo y no a las personas.
+     */
+    private Saldo enPlata(DSLContext dsl, LocalDate dia, Moneda moneda, String cuenta) {
+        Saldo s = al(dsl, dia, moneda, cuenta);
+        return FONDO_DE_GARANTIA.equals(cuenta)
+                ? new Saldo(s.monto().menos(al(dsl, dia, moneda, DEUDA_AL_FONDO).monto()), s.asientos())
+                : s;
+    }
+
     /** Por cuanto quedo en negativo esa cuenta; cero si no lo esta. */
     public Saldo negativo(DSLContext dsl, LocalDate dia, Moneda moneda, String cuenta) {
-        Saldo s = al(dsl, dia, moneda, cuenta);
+        Saldo s = enPlata(dsl, dia, moneda, cuenta);
         return s.monto().monto().signum() < 0 ? s : new Saldo(Dinero.cero(moneda), s.asientos());
     }
 

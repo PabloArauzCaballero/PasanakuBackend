@@ -469,7 +469,7 @@
           "familia": "FINANZAS",
           "dueno_familia": "Tesorería",
           "sentido_meta": "MAYOR_ES_MEJOR",
-          "formula": "Saldo al cierre del período de las cuentas 2.1.01, 2.1.02 y 2.1.03: lo que se debe a personas, grupos y fondo de garantía",
+          "formula": "Saldo al cierre del período de las cuentas 2.1.01, 2.1.02 y 2.1.03: lo que se debe a personas, grupos y fondo de garantía. Al fondo se le resta lo que le deben los morosos (1.2.02), y ninguna en negativo le resta a otra",
           "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
           "minimo_casos": 5,
           "vigente_desde": "2025-01-01T00:00:00-04:00"
@@ -601,7 +601,7 @@
           "familia": "FINANZAS",
           "dueno_familia": "Tesorería",
           "sentido_meta": "MAYOR_ES_MEJOR",
-          "formula": "Saldo al cierre del período de la cuenta 2.1.03, solo si quedó en negativo; si no, cero",
+          "formula": "Saldo al cierre del período de la cuenta 2.1.03 menos la 1.2.02 (lo que deben los morosos), solo si quedó en negativo; si no, cero",
           "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
           "minimo_casos": 5,
           "vigente_desde": "2025-01-01T00:00:00-04:00"
@@ -656,7 +656,7 @@
           "familia": "FINANZAS",
           "dueno_familia": "Tesorería",
           "sentido_meta": "MAYOR_ES_MEJOR",
-          "formula": "Lo que ya está en custodia (1.1.01) menos todo lo ajeno al cierre (2.1.01 a 2.1.04 y 2.3.02) y menos lo cobrado que sigue ahí (COMISIONES_RETENIDAS), más lo que los morosos le deben al fondo y no entró (DEUDA_AL_FONDO). Una cuenta ajena en negativo cuenta como cero. Es lo que queda sin explicar: negativo falta; positivo sobra y puede tapar un faltante",
+          "formula": "Lo que ya está en custodia (1.1.01) menos todo lo ajeno al cierre (2.1.01 a 2.1.04 y 2.3.02) y menos lo cobrado que sigue ahí (COMISIONES_RETENIDAS). Al fondo (2.1.03) se le resta lo que le deben los morosos (1.2.02). Nada en negativo le resta a otro. Es lo que queda sin explicar: negativo falta; positivo sobra y puede tapar un faltante",
           "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
           "minimo_casos": 5,
           "vigente_desde": "2025-01-01T00:00:00-04:00"
@@ -667,7 +667,7 @@
           "familia": "FINANZAS",
           "dueno_familia": "Tesorería",
           "sentido_meta": "MAYOR_ES_MEJOR",
-          "formula": "Lo que ya está en custodia más lo que va en camino (1.1.01 y 1.1.02) menos todo lo ajeno al cierre (2.1.01 a 2.1.04 y 2.3.02) y menos lo cobrado que sigue ahí (COMISIONES_RETENIDAS), más lo que los morosos le deben al fondo y no entró (DEUDA_AL_FONDO). Una cuenta ajena en negativo cuenta como cero. Es lo que queda sin explicar: negativo falta; positivo sobra y puede tapar un faltante",
+          "formula": "Lo que ya está en custodia más lo que va en camino (1.1.01 y 1.1.02) menos todo lo ajeno al cierre (2.1.01 a 2.1.04 y 2.3.02) y menos lo cobrado que sigue ahí (COMISIONES_RETENIDAS). Al fondo (2.1.03) se le resta lo que le deben los morosos (1.2.02). Nada en negativo le resta a otro. Es lo que queda sin explicar: negativo falta; positivo sobra y puede tapar un faltante",
           "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
           "minimo_casos": 5,
           "vigente_desde": "2025-01-01T00:00:00-04:00"

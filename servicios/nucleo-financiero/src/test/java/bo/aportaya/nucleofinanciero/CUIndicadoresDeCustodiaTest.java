@@ -106,6 +106,7 @@ class CUIndicadoresDeCustodiaTest extends BaseDeIndicadoresDeTesoreria {
 
             asiento("1892-02-01", "1.1.01", "2.1.01", "1000.00", null);
             asiento("1892-02-01", "2.1.01", "2.1.02", "300.00", null);
+            asiento("1892-02-01", "1.1.01", "2.1.03", "200.00", null);
             asiento("1892-02-02", "1.2.02", "2.1.03", "5.00", null);
             assertThat(contandoElCamino("1892-02-02")).as("recargo").isEqualByComparingTo("0");
 
@@ -173,6 +174,33 @@ class CUIndicadoresDeCustodiaTest extends BaseDeIndicadoresDeTesoreria {
             assertThat(contandoElCamino("1892-06-04"))
                     .as("la custodia queda en -10 y se deben 130")
                     .isEqualByComparingTo("-140.00");
+        });
+    }
+
+    @Test
+    @DisplayName(
+            "cuadre: la deuda del moroso solo explica lo que le falta al fondo, no lo que les falta a las personas")
+    void laDeudaNoTapaOtroFaltante() {
+        transaccion.executeWithoutResult(t -> {
+            t.setRollbackOnly();
+            crearSiFalta(new FixturaDeNucleoFinanciero(dsl), "1.2.02", "ACTIVO", "DEUDORA");
+            asiento("1892-07-01", "1.1.01", "2.1.01", "1000.00", null);
+            asiento("1892-07-01", "2.1.01", "2.1.02", "300.00", null);
+            asiento("1892-07-02", "1.2.02", "2.1.03", "5.00", null);
+            assertThat(contandoElCamino("1892-07-02")).as("recargo").isEqualByComparingTo("0");
+
+            asiento("1892-07-03", "2.1.03", "2.1.02", "100.00", null);
+            asiento("1892-07-03", "1.2.02", "2.1.03", "100.00", null);
+            asiento("1892-07-04", "2.1.02", "1.1.01", "400.00", null);
+            var c = calcular("1892-07-04");
+            assertThat(valor(c, "DIFERENCIA_CON_LO_EN_CAMINO"))
+                    .as("el fondo cubrio sin plata: se deben 700 y hay 600")
+                    .isEqualByComparingTo("-100.00");
+            assertThat(valor(c, "NEGATIVO_FONDO")).isEqualByComparingTo("-100.00");
+            assertThat(valor(c, "DINERO_DE_CLIENTES")).isEqualByComparingTo("700.00");
+
+            asiento("1892-07-05", "1.1.02", "1.2.02", "105.00", null);
+            assertThat(contandoElCamino("1892-07-05")).as("pago el moroso").isEqualByComparingTo("0");
         });
     }
 
