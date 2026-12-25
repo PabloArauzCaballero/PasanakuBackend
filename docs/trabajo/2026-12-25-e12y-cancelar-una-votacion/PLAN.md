@@ -7,7 +7,7 @@
 ## Alcance
 - IN: `cancelarAcuerdo` y el voto en `grupos`; el freno por abuso de Soporte o Riesgos (H2).
 - OUT: encender disolución, reemplazo o traspaso; cancelar una gestión de `garantia`.
-- Ambigüedades registradas: el voto de quien propuso también cuenta como voto. Supuesto: sí («mientras no tenga votos»). Confirmar con la orquestadora.
+- Ambigüedades registradas: el voto de quien propuso también cuenta como voto. Decisión provisoria de la orquestadora (2026-12-25): sí; la confirma el usuario antes de producción.
 
 ## H1 — Cancelar no pisa votos
 **CA:** Dada una votación abierta, cuando la quiere cancelar otra persona o ya tiene un voto, entonces sigue abierta.
@@ -50,6 +50,7 @@
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H2.S2.M1 | Buscar la votación y frenarla | Cuatro estados, sin doble envío | `yarn test:front` y capturas miradas | TODO |
+| H2.S2.M2 | La app avisa a quien propuso, antes de votar, que después no va a poder cancelar | El aviso se ve antes de confirmar el voto, y solo a quien propuso | `flutter test` y capturas miradas | TODO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

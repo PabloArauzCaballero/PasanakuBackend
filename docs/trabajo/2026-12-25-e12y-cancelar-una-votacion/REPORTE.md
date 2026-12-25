@@ -1,6 +1,6 @@
 # Reporte — Quién puede cancelar una votación (condición 195)
 
-> **AVANCE: 4 / 8 — 50 %.**
+> **AVANCE: 4 / 9 — 44,4 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e12-autenticador-20261225-h28` · Destino: PRODUCCIÓN
 - Peldaño de evidencia alcanzado: H1 `TESTED` · H2 sin empezar.
@@ -20,7 +20,7 @@ ninguna
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H2.S1.M1 a M3 | TODO | Nada; es lo que sigue |
-| H2.S2.M1 | TODO | Lo anterior |
+| H2.S2.M1 y M2 | TODO | Lo anterior |
 
 ## Evidencia
 [evidencia/pruebas.txt](./evidencia/pruebas.txt): las dos pruebas de simultaneidad fallan sin el candado. Sin cambio visual.
@@ -35,4 +35,4 @@ ninguna
 - Hasta que exista el freno de H2, una votación abusiva con votos solo termina por resultado o por vencimiento. Hoy no pasa: disolución y traspaso están apagados.
 
 ## Decisiones y ambigüedades
-- El voto de quien propuso también cuenta como voto y le impide cancelar. Es la lectura literal de «mientras no tenga votos»; a confirmar con la orquestadora.
+- El voto de quien propuso también cuenta como voto y le impide cancelar. Es la lectura literal de «mientras no tenga votos»; decisión provisoria de la orquestadora, que la confirma con el usuario antes de producción. La app tiene que avisarlo antes de votar (H2.S2.M2).
