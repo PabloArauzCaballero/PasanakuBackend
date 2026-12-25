@@ -47,18 +47,28 @@ class Idempotencia
   void trasElFallo(String formularioId, Object error) {
     if (esRechazoDefinitivo(error)) cerrar(formularioId);
   }
+
+  /// Lo mismo para el desafío del segundo factor, que tiene su propia clave.
+  void trasElDesafio(String formularioId, Object error) {
+    if (esRechazoDefinitivo(error) || _rechazadoCon(error, codigosDelDesafio)) {
+      cerrar(formularioId);
+    }
+  }
 }
 
 /// `true` solo si el servidor dijo, con un código que el contrato define, que **no lo hizo**
 /// ([codigosDeRechazoDefinitivo]). Un código desconocido, un error sin código, un conflicto, una
 /// sesión vencida, un 5xx o la falta de respuesta dejan el resultado en duda.
-bool esRechazoDefinitivo(Object error) {
+bool esRechazoDefinitivo(Object error) =>
+    _rechazadoCon(error, codigosDeRechazoDefinitivo);
+
+bool _rechazadoCon(Object error, Set<String> codigos) {
   final r = respuestaDelRechazo(error);
   return r != null &&
       r.estado >= 400 &&
       r.estado < 500 &&
       !const {401, 403, 408, 425, 429}.contains(r.estado) &&
-      codigosDeRechazoDefinitivo.contains(r.codigo);
+      codigos.contains(r.codigo);
 }
 
 /// El estado y el código con que respondió el servidor, venga el error crudo de la red o ya

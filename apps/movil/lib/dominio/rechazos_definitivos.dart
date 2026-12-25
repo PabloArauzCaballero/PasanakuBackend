@@ -11,12 +11,10 @@
 /// - los de [codigosQueNoResuelven];
 /// - `AP-CU139-09`: la billetera no respondió; `AP-SES-*`, `AP-SEG-*` y `AP-LIM-*`: no hablan de
 ///   la operación.
+/// - los de [codigosDelDesafio]: hablan del código que se escribió, no de la operación.
 const codigosDeRechazoDefinitivo = <String>{
   // Lo que mandó la app no pasó la validación: no llegó a ejecutarse.
   'AP-VAL-01', 'AP-VAL-02', 'AP-VAL-03', 'AP-VAL-04',
-  // Segundo factor (identidad). El desafío consumido no se reusa.
-  'AP-CU04-02', 'AP-CU04-04', 'AP-CU04-05', 'AP-CU04-06', 'AP-CU04-08',
-  'AP-CU04-11', 'AP-CU04-12',
   // Cargar saldo.
   'AP-CU10-01', 'AP-CU10-02', 'AP-CU10-03', 'AP-CU10-04', 'AP-CU10-05',
   'AP-CU10-06', 'AP-CU10-07', 'AP-CU10-08',
@@ -44,9 +42,13 @@ const codigosDeRechazoDefinitivo = <String>{
   'AP-CU21-11',
   // Comprar en la tienda, calificar y sugerir.
   'AP-CU139-01', 'AP-CU139-02', 'AP-CU139-03', 'AP-CU139-04', 'AP-CU139-05',
-  'AP-CU139-10',
+  'AP-CU139-06', 'AP-CU139-10', 'AP-CU139-11',
+  // La compra, rechazada por el segundo factor: no se apartó saldo.
+  'AP-CU13-12', 'AP-CU13-13',
   'AP-CU141-01', 'AP-CU141-02', 'AP-CU141-03',
   'AP-CU142-01', 'AP-CU142-03',
+  // Soporte: llegó al máximo de tickets sin cerrar.
+  'AP-CU160-01',
 };
 
 /// «No pude verificarlo»: ese intento no hizo nada, pero algunos servicios lo dicen ANTES de mirar
@@ -61,4 +63,16 @@ const codigosQueNoResuelven = <String>{
   'AP-CU21-08',
   'AP-CU21-09',
   'AP-CU21-12',
+};
+
+/// Rechazos del segundo factor (identidad). El desafío consumido no se reusa y suelta SU clave,
+/// pero un código mal escrito no dice nada de un pago anterior: nunca resuelven una operación.
+const codigosDelDesafio = <String>{
+  'AP-CU04-02',
+  'AP-CU04-04',
+  'AP-CU04-05',
+  'AP-CU04-06',
+  'AP-CU04-08',
+  'AP-CU04-11',
+  'AP-CU04-12',
 };
