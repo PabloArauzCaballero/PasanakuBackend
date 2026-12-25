@@ -1,0 +1,10 @@
+$ mkdir apps/movil/test/nueva && bash apps/movil/scripts/test_front.sh
+test:front: test/nueva no esta en ninguna lista de scripts/test_front.sh. Sumala a CORREN o, si corre en otro lado, a APARTE con el motivo.
+EXIT 1
+$ mv apps/movil/test/dominio apps/movil/test/dominio2 && bash apps/movil/scripts/test_front.sh
+test:front: test/dominio2 no esta en ninguna lista de scripts/test_front.sh. (...)
+test:front: test/dominio ya no existe; sacala de scripts/test_front.sh.
+EXIT 1
+$ yarn test:front --reporter compact        (en apps/movil, sobre dev b95f22c96)
++1998: All tests passed!
+EXIT 0

@@ -83,5 +83,6 @@ public final class LecturaDeEntrega {
             String numeroEnmascarado,
             String entidadFinanciera,
             String estado,
+            String moneda,
             OffsetDateTime bloqueadaHasta) {}
 }

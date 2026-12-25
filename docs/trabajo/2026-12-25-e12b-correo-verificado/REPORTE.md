@@ -2,7 +2,7 @@
 
 # Reporte — Que los avisos por correo lleguen (E12 · 2)
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: **solo local**, sobre `claude/e12-autenticador-20261225`. Sin PR ni revisión.
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e12-autenticador-20261225-h3`, sobre `dev` con #993.
 - Peldaño: `VERIFIED` contra un Gmail falso local.
 
 Quien confirmó su correo ahora recibe los avisos de seguridad de su cuenta, también si lo confirmó antes de este cambio. Hace
@@ -27,7 +27,7 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| PR y revisión | TODO | Que #988 entre a `dev` y se autorice la rama |
+| Correo real en TEST | TODO | Cargar `CONTACTO_LLAVES` y las credenciales de Gmail en Coolify |
 
 ## Evidencia
 Saltos: identidad (outbox) → Kafka → notificaciones → Gmail. Duplicado y réplicas en paralelo: en las pruebas. Seguridad: el

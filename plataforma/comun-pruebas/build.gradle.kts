@@ -20,6 +20,27 @@ dependencies {
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
+// Las pruebas de este modulo son las reglas de TODO el monorepo: recorren el codigo de los servicios, no sus clases.
+// Sin declararlo, `contractTest` quedaba UP-TO-DATE con una ruta recien agregada sin permiso. Lo comun a cualquier
+// modulo (sql, contratos, semillas) ya lo declara `aportaya.base`. Los modelos generados que tambien se miran salen de
+// los OpenAPI y de buildSrc, que estan aca: no se declara `build/`, que es de otras tareas.
+tasks.withType<Test>().configureEach {
+    val raiz = rootProject.layout.projectDirectory
+    listOf("servicios", "plataforma").forEach { carpeta ->
+        inputs.files(raiz.dir(carpeta).asFileTree.matching { include("*/src/**", "*/README.md", "*/build.gradle.kts") })
+            .withPropertyName("codigoDe_$carpeta")
+            .withPathSensitivity(PathSensitivity.RELATIVE)
+    }
+    inputs.files(raiz.dir("buildSrc").asFileTree.matching { include("*.kts", "src/**", "plantillas-openapi/**") })
+        .withPropertyName("convencionesDeGradle")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+    listOf("scripts", "despliegue", "docs/operacion").forEach { carpeta ->
+        inputs.files(raiz.dir(carpeta).asFileTree.matching { exclude("**/__pycache__/**") })
+            .withPropertyName("guionesY_" + carpeta.replace('/', '_'))
+            .withPathSensitivity(PathSensitivity.RELATIVE)
+    }
+}
+
 // Piso de cobertura — TRINQUETE, fijado con evidencia (ADR-026, ADR-043).
 // Medido con `./gradlew test webTest integrationTest && ./gradlew jacocoTestReport`,
 // redondeado hacia abajo y con dos puntos de margen: no puede bajar, y un

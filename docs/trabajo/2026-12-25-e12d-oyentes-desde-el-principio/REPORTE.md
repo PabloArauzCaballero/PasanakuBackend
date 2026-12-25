@@ -26,14 +26,14 @@ ninguna
 
 ## Evidencia
 ```text
-servicio         pruebas fallos errores salteadas   (unidad, web, contrato, barrido e integracion)
-entregas         475 0 0 0
-transparencia    348 0 0 0
-publicidad       514 0 0 0
-auditoria        309 0 0 0
+servicio         pruebas fallos errores salteadas   (unidad, web, contrato, barrido e integracion; con dev 04113f779)
+entregas         478 0 0 0
+transparencia    349 0 0 0
+publicidad       524 0 0 0
+auditoria        316 0 0 0
 garantia         451 0 0 0   (con #1002 integrado)
 notificaciones   396 0 0 0
-identidad        1018 0 0 0
+identidad        1029 0 0 0
 comun-pruebas    check → BUILD SUCCESSFUL (con los dos barridos corregidos)
 ```
 - Artifact de capturas: ninguno: sin cambio visual.

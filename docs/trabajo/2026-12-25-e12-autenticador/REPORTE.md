@@ -56,7 +56,8 @@ siembra: {CORREO_NO_SALIO=35} → {REINTENTADO=35} → {YA_EXISTIA=35}
 
 ## Desvíos del plan
 - Al integrar `dev` (#989 y #990), la siembra de operadores pasó de un hilo virtual a uno de plataforma, como exige ADR-076.
-  Identidad completa sobre el árbol integrado: 1017 pruebas, 0 fallos.
+  Después se integraron #1037 (E1) y #1043 (E15); `identidad.yaml` pasó a 2.8.0 porque la 2.7.0 la usa #1037.
+  Identidad completa sobre el árbol integrado (d421a8a2c): 1026 pruebas, 0 fallos.
 - **Revisión de R4 (P1-1).** La primera versión dejaba cambiar el autenticador con un código de respaldo: quien tuviera la clave y
   la hoja ponía su teléfono y firmaba en el acto. Ahora el respaldo solo sirve para entrar y el cambio pasa por otra persona.
 - **Condición de R4.** Prueba de la espera de 24 horas con sesión `OPERADOR`; sin #982 esa prueba falla.
