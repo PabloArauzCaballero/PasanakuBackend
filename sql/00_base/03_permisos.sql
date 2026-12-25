@@ -382,10 +382,10 @@ BEGIN
       EXECUTE format('ALTER FUNCTION %s SECURITY DEFINER', f.fn);
     END IF;
   END LOOP;
-  -- Lo mismo para una funcion SECURITY DEFINER de cualquier otro esquema. Las de una extension no se tocan.
+  -- Lo mismo para toda otra funcion que sea SECURITY DEFINER o traiga su propio orden. Las de una extension no se tocan.
   FOR f IN SELECT p.oid::regprocedure AS fn, (SELECT substr(c, 13) FROM unnest(p.proconfig) c WHERE c LIKE 'search_path=%') AS propia
              FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-            WHERE p.prosecdef AND n.nspname !~ '^pg_' AND n.nspname NOT IN ('aportes', 'information_schema')
+            WHERE (p.prosecdef OR EXISTS (SELECT 1 FROM unnest(p.proconfig) c WHERE c LIKE 'search_path=%')) AND n.nspname !~ '^pg_' AND n.nspname NOT IN ('aportes', 'information_schema')
               AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = p.oid AND d.deptype = 'e') LOOP
     CONTINUE WHEN f.propia ~ '(^|, )pg_temp$';
     EXECUTE format('ALTER FUNCTION %s SET search_path = %s', f.fn,
