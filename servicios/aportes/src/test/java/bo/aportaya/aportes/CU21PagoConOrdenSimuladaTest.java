@@ -54,7 +54,8 @@ class CU21PagoConOrdenSimuladaTest extends BaseDeAportes {
     }
 
     private String referenciaDelPago(UUID pagoId) {
-        return (String) dsl.fetchOne("SELECT referencia_proveedor FROM aportes.pago WHERE id = ?", pagoId)
+        return (String) dslFixtura
+                .fetchOne("SELECT referencia_proveedor FROM aportes.pago WHERE id = ?", pagoId)
                 .get(0);
     }
 

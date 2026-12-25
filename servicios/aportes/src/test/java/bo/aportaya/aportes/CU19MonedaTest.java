@@ -87,7 +87,7 @@ class CU19MonedaTest extends BaseDeAportes {
                 new EntradaReembolso(pago, Dinero.de("40.00", Moneda.USD), "DUPLICADO", "moneda-xyz"),
                 contextoDe(usuario)));
         // F1.L1.M08 · el reembolso es append-only: la moneda invalida se prueba en el alta, no con UPDATE.
-        assertThatThrownBy(() -> transaccion.execute(t -> dsl.execute(
+        assertThatThrownBy(() -> transaccionDelDueno.execute(t -> dslFixtura.execute(
                         """
                         INSERT INTO aportes.reembolso
                             (id, pago_id, monto, moneda, motivo, estado, solicitado_por, fecha_solicitud)

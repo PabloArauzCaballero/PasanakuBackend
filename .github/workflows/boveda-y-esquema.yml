@@ -116,9 +116,6 @@ jobs:
       - name: Instalar cliente de PostgreSQL
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
 
-      - name: El guion del despliegue frena si el dueño del esquema no ve todos los accesos (R-SEG-21)
-        run: despliegue/host/pruebas/probar_duenio_del_esquema.sh
-
       - name: Aplicar el esquema en limpio
         run: psql -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql
 

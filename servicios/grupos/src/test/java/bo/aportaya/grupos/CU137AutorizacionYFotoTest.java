@@ -77,7 +77,7 @@ class CU137AutorizacionYFotoTest extends BaseDeCU137 {
     void rechazaQuinientosConDosCupos() {
         UUID grupo = grupoAbierto(4, del1Al(4), Set.of());
         List<UUID> u = listoParaIniciar(grupo);
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 UPDATE grupos.cupo SET participante_id =
                        (SELECT participante_id FROM grupos.cupo WHERE grupo_id = ? AND numero = 3)
@@ -144,7 +144,7 @@ class CU137AutorizacionYFotoTest extends BaseDeCU137 {
         // Alguien que recibio el cupo 4 despues del inicio: integrante ACTIVO sin foto propia.
         UUID nuevo = fixtura.usuario();
         UUID participanteNuevo = UUID.randomUUID();
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO grupos.participante
                   (id, grupo_id, usuario_id, estado, es_organizador, fecha_ingreso,
@@ -154,7 +154,7 @@ class CU137AutorizacionYFotoTest extends BaseDeCU137 {
                 participanteNuevo,
                 grupo,
                 nuevo);
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE grupos.cupo SET participante_id = ? WHERE grupo_id = ? AND numero = 4",
                 participanteNuevo,
                 grupo);

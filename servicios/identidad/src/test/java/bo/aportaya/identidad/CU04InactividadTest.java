@@ -9,7 +9,6 @@ import bo.aportaya.plataforma.dominio.Ids;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.Duration;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -47,7 +46,7 @@ class CU04InactividadTest extends BaseDeCU04 {
     }
 
     private static String telefono() {
-        return "+59176" + ThreadLocalRandom.current().nextInt(100_000, 1_000_000);
+        return TelefonosDePrueba.unico();
     }
 
     /** La sesion se abre como participante y DESPUES se le da un rol GLOBAL: R-SEG-10 mira el alta de la sesion. */
