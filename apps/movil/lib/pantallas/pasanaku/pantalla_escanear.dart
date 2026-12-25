@@ -11,18 +11,28 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
 
+import '../../dominio/cu12_cobro_por_qr.dart';
 import '../../dominio/puertos/visor_qr.dart';
+import '../../navegacion/acceso_a_rutas.dart' show rutaDeConfirmarPago;
 import '../../navegacion/lectura_de_qr.dart';
 import '../../proveedores/ajustes_del_sistema.dart';
+import '../../proveedores/pagos_de_prueba.dart';
 import '../../proveedores/visor_qr.dart';
-import 'marco_de_escaneo.dart';
-import 'textos_invitacion.dart';
+import '../billetera/qr_de_negocio_de_prueba.dart';
 
-/// Escanear el QR de una invitación. **Solo lleva a la pantalla de unirse**, donde la
-/// persona confirma: escanear no acredita ni mueve nada. Lo que dice el QR no se guarda
-/// ni se registra. Si la cámara no anda, se puede copiar y pegar el enlace.
+import 'aviso_de_camara.dart';
+import 'textos_invitacion.dart';
+import 'visor_de_escaneo.dart';
+
+/// El escáner de los QR de AportaYa: la invitación a un grupo y el cobro de un negocio.
+/// **Solo lleva a la pantalla donde la persona confirma**: escanear no paga, no acredita ni
+/// mueve nada. Lo que dice el QR no se guarda ni se registra, y el de un cobro no va en la URL.
+/// Si la cámara no anda, se puede copiar y pegar el enlace o el código.
+///
+/// Con [paraPagar] (el «Pagar» de Inicio) los textos hablan del cobro; lee los mismos QR.
 class PantallaEscanear extends ConsumerStatefulWidget {
-  const PantallaEscanear({super.key});
+  const PantallaEscanear({super.key, this.paraPagar = false});
+  final bool paraPagar;
 
   @override
   ConsumerState<PantallaEscanear> createState() => _PantallaEscanearState();
@@ -47,13 +57,9 @@ class _PantallaEscanearState extends ConsumerState<PantallaEscanear> {
   /// avisa una sola vez y se vuelve a abrir el cerrojo pasado un momento.
   void _alLeer(String texto) {
     if (!_cerrojo.tomar()) return;
-    final ruta = rutaDeInvitacionDesdeQr(texto);
-    if (ruta != null) {
-      context.pushReplacement(ruta);
-      return;
-    }
+    if (_abrir(texto)) return;
     setState(() {
-      _rechazo = TextosInvitacion.escanearRechazo;
+      _rechazo = _motivoDe(texto, escaneado: true);
       _qrRechazado = true;
     });
     Future<void>.delayed(const Duration(seconds: 2), () {
@@ -64,13 +70,34 @@ class _PantallaEscanearState extends ConsumerState<PantallaEscanear> {
   }
 
   void _usarEnlace() {
-    final ruta = rutaDeInvitacionDesdeQr(_enlace.text);
-    if (ruta == null) {
-      setState(() => _rechazo = TextosInvitacion.enlaceInvalido);
-      return;
-    }
-    context.pushReplacement(ruta);
+    if (_abrir(_enlace.text)) return;
+    setState(() => _rechazo = _motivoDe(_enlace.text, escaneado: false));
   }
+
+  /// Abre lo que dice el QR si es de AportaYa; `false` si no se reconoce.
+  bool _abrir(String texto) {
+    final cobro = cobroDesdeQr(texto);
+    if (cobro != null) {
+      ref.read(qrPorPagarProvider.notifier).tomar(cobro);
+      // Esta pantalla está fuera de las pestañas y la confirmación vive en la de Inicio: se
+      // vuelve a Inicio y se apila ahí, así «volver» deja a la persona en su billetera.
+      GoRouter.of(context)
+        ..go('/billetera/inicio')
+        ..push(rutaDeConfirmarPago);
+      return true;
+    }
+    final invitacion = rutaDeInvitacionDesdeQr(texto);
+    if (invitacion == null) return false;
+    context.pushReplacement(invitacion);
+    return true;
+  }
+
+  String _motivoDe(String texto, {required bool escaneado}) =>
+      esQrDeOtraRed(texto)
+      ? TextosInvitacion.qrDeOtraRed
+      : escaneado
+      ? TextosInvitacion.escanearRechazo
+      : TextosInvitacion.enlaceInvalido;
 
   /// El visor avisa que la cámara no anda. No se puede cambiar el estado en medio del
   /// `build`, así que se anota después del cuadro y el visor sale de la pantalla: el
@@ -84,22 +111,9 @@ class _PantallaEscanearState extends ConsumerState<PantallaEscanear> {
     return const SizedBox.shrink();
   }
 
-  Widget _avisoDeCamara(ProblemaDeCamara problema) => Alerta(
-    titulo: TextosInvitacion.camaraDenegadaTitulo,
-    detalle: switch (problema) {
-      ProblemaDeCamara.denegado => TextosInvitacion.camaraDenegadaDetalle,
-      ProblemaDeCamara.noDisponible =>
-        TextosInvitacion.camaraNoDisponibleDetalle,
-      ProblemaDeCamara.otro => TextosInvitacion.camaraOtroDetalle,
-    },
-    tono: Tono.aviso,
-    accion: problema == ProblemaDeCamara.denegado
-        ? TextButton(
-            onPressed: () => ref.read(ajustesDelSistemaProvider).abrir(),
-            child: const Text(TextosInvitacion.abrirAjustes),
-          )
-        : null,
-  );
+  String get _titulo => widget.paraPagar
+      ? TextosInvitacion.tituloEscanearPagar
+      : TextosInvitacion.tituloEscanear;
 
   @override
   Widget build(BuildContext context) {
@@ -107,7 +121,7 @@ class _PantallaEscanearState extends ConsumerState<PantallaEscanear> {
     return Scaffold(
       // Cabecera grande que se compacta al desplazar (ADR-053, H4.S2.M6).
       body: PantallaConCabecera(
-        titulo: TextosInvitacion.tituloEscanear,
+        titulo: _titulo,
         cuerpo: SafeArea(
           top: false,
           child: SingleChildScrollView(
@@ -115,40 +129,25 @@ class _PantallaEscanearState extends ConsumerState<PantallaEscanear> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(TextosInvitacion.escanearAyuda),
+                Text(
+                  widget.paraPagar
+                      ? TextosInvitacion.escanearAyudaPagar
+                      : TextosInvitacion.escanearAyuda,
+                ),
                 const SizedBox(height: Espacio.s3),
                 if (_problemaDeCamara case final problema?)
-                  _avisoDeCamara(problema)
+                  AvisoDeCamara(
+                    problema: problema,
+                    alAbrirAjustes: () =>
+                        ref.read(ajustesDelSistemaProvider).abrir(),
+                  )
                 else
-                  // Un visor cuadrado: el QR es cuadrado y así el marco calza en
-                  // cualquier ancho, sin estirarse en tableta.
-                  Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 360),
-                      child: AspectRatio(
-                        aspectRatio: 1,
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(Radios.xl),
-                          child: Semantics(
-                            label: TextosInvitacion.tituloEscanear,
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                construirVisor(
-                                  alLeer: _alLeer,
-                                  problema: _alFallarLaCamara,
-                                ),
-                                ExcludeSemantics(
-                                  child: MarcoDeEscaneo(
-                                    pista: TextosInvitacion.escanearPista,
-                                    rechazado: _qrRechazado,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
+                  VisorDeEscaneo(
+                    etiqueta: _titulo,
+                    rechazado: _qrRechazado,
+                    visor: construirVisor(
+                      alLeer: _alLeer,
+                      problema: _alFallarLaCamara,
                     ),
                   ),
                 if (_rechazo != null) ...[
@@ -157,6 +156,12 @@ class _PantallaEscanearState extends ConsumerState<PantallaEscanear> {
                     liveRegion: true,
                     child: Alerta(titulo: _rechazo!, tono: Tono.error),
                   ),
+                ],
+                if (pagosDePruebaCompilados &&
+                    widget.paraPagar &&
+                    ref.watch(pagosDePruebaProvider)) ...[
+                  const SizedBox(height: Espacio.s4),
+                  QrDeNegocioDePrueba(alGenerar: _alLeer),
                 ],
                 const SizedBox(height: Espacio.s6),
                 // La salida para cuando la cámara no sirve: aparte del visor, con su

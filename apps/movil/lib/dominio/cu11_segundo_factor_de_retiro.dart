@@ -23,7 +23,7 @@ export 'cu11_estado_del_segundo_factor.dart';
 /// 3. `POST /sesiones/desafios/{id}/verificacion` → `evidencia`.
 /// 4. Recién entonces `POST /billetera/retiros` con `evidenciaMfa`.
 ///
-/// El código y la evidencia viven solo en memoria: nunca van a un log, a una URL ni al disco (regla 90.2).
+/// El código y la evidencia viven solo en memoria: nunca a un log, a una URL ni al disco (90.2).
 class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
   static String formularioDelDesafio(String cuentaId) =>
       'cu11-desafio-$cuentaId';
@@ -36,9 +36,16 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
 
   identidad.DefaultApi get _api => identidad.DefaultApi(ref.read(dioProvider));
 
-  static String _contenido(String monto, String destino) => '$monto|$destino';
+  /// Lo que cambia si se confirma otra operación (`SegundoFactorDePago`): de qué formulario es la
+  /// clave que se liga, cuál es el del desafío y en qué moneda.
+  String formularioDeLaOperacion(String cuentaId) =>
+      RetirarSaldo.formularioId(cuentaId);
+  String formularioDeEsteDesafio(String cuentaId) =>
+      formularioDelDesafio(cuentaId);
+  identidad.LigaduraDeRetiroMonedaEnum get moneda =>
+      identidad.LigaduraDeRetiroMonedaEnum.BOB;
 
-  /// Abre el desafío ligado a este retiro. La misma clave que usará `RetirarSaldo` va en la ligadura.
+  /// Abre el desafío ligado a esta operación, con la misma clave con que se va a enviar.
   Future<void> abrir({
     required String cuentaId,
     required String monto,
@@ -50,20 +57,20 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
     }
     final exacto = montoConDosDecimales(monto);
     if (exacto == null) return;
-    final contenido = _contenido(exacto, instrumentoDestinoId);
+    final contenido = RetirarSaldo.contenidoDe(exacto, instrumentoDestinoId);
     final idempotencia = ref.read(idempotenciaProvider.notifier);
     // Un desafío anterior (reenvío, vencido, equivocado) ya no se puede reusar: otro desafío, otra clave.
     // Si el intento anterior solo falló por red, no hay `desafioId` y la clave se conserva.
     if (state.desafioId != null) {
-      idempotencia.cerrar(formularioDelDesafio(cuentaId));
+      idempotencia.cerrar(formularioDeEsteDesafio(cuentaId));
     }
     state = const EstadoDelSegundoFactor(fase: FaseDelSegundoFactor.abriendo);
     final claveDelRetiro = idempotencia.claveDe(
-      RetirarSaldo.formularioId(cuentaId),
+      formularioDeLaOperacion(cuentaId),
       contenido: contenido,
     );
     final claveDelDesafio = idempotencia.claveDe(
-      formularioDelDesafio(cuentaId),
+      formularioDeEsteDesafio(cuentaId),
       contenido: contenido,
     );
     try {
@@ -75,11 +82,12 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
             cuentaBilleteraId: cuentaId,
             instrumentoDestinoId: instrumentoDestinoId,
             monto: exacto,
-            moneda: identidad.LigaduraDeRetiroMonedaEnum.BOB,
+            moneda: moneda,
             claveIdempotencia: claveDelRetiro,
           ),
         ),
       );
+      if (!ref.mounted) return;
       final d = r.data!;
       state = EstadoDelSegundoFactor(
         fase: FaseDelSegundoFactor.esperandoCodigo,
@@ -90,7 +98,8 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
       );
     } catch (e) {
       final error = errorDeDominio(e);
-      idempotencia.trasElFallo(formularioDelDesafio(cuentaId), e);
+      idempotencia.trasElFallo(formularioDeEsteDesafio(cuentaId), e);
+      if (!ref.mounted) return;
       state = EstadoDelSegundoFactor(
         falla: fallaDelSegundoFactor(error),
         error: error,
@@ -135,7 +144,8 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
         ),
       );
       // El desafío quedó consumido: un desafío nuevo lleva otra clave.
-      idempotencia.cerrar(formularioDelDesafio(cuentaId));
+      idempotencia.cerrar(formularioDeEsteDesafio(cuentaId));
+      if (!ref.mounted) return;
       state = EstadoDelSegundoFactor(
         fase: FaseDelSegundoFactor.verificado,
         desafioId: id,
@@ -147,10 +157,11 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
     } catch (e) {
       final error = errorDeDominio(e);
       if (esRechazoDefinitivo(e)) {
-        idempotencia.cerrar(formularioDelDesafio(cuentaId));
+        idempotencia.cerrar(formularioDeEsteDesafio(cuentaId));
       }
       // Sin conexión: no se sabe si el servidor lo alcanzó a consumir; la persona puede
       // reintentar el mismo código o pedir uno nuevo.
+      if (!ref.mounted) return;
       state = antes.conFalla(
         fallaDelSegundoFactor(error),
         error: error,
@@ -177,7 +188,7 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
     final ligada = state.ligadura;
     if (ligada == null) return;
     final exacto = monto == null ? null : montoConDosDecimales(monto);
-    if (exacto == null || _contenido(exacto, destino) != ligada) {
+    if (exacto == null || RetirarSaldo.contenidoDe(exacto, destino) != ligada) {
       state = const EstadoDelSegundoFactor();
     }
   }

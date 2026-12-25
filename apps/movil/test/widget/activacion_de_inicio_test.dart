@@ -129,7 +129,7 @@ void main() {
       expect(find.text('0 de 3 listos'), findsOneWidget);
       expect(find.text('Verificá tu identidad'), findsOneWidget);
       expect(find.text('Entrá a tu primer grupo'), findsOneWidget);
-      expect(find.text('Recargá tu billetera'), findsOneWidget);
+      expect(find.text('Cargá saldo'), findsOneWidget);
     });
 
     testWidgets('correcto: con identidad aprobada y un grupo queda 2 de 3', (

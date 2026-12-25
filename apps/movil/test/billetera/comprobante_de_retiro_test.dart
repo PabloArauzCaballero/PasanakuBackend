@@ -1,45 +1,72 @@
-import 'package:aportaya_cliente_nucleofinanciero/aportaya_cliente_nucleofinanciero.dart';
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_movil/dominio/cu11_mis_retiros.dart';
 import 'package:aportaya_movil/pantallas/billetera/comprobante_de_retiro.dart';
 import 'package:aportaya_movil/pantallas/billetera/textos.dart';
+import 'package:aportaya_movil/pantallas/billetera/textos_de_retiro.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _app(Widget hijo, Brightness b) => MaterialApp(
   theme: temaDesde(b == Brightness.dark ? Tokens.oscuro : Tokens.claro, b),
-  home: Scaffold(body: Center(child: hijo)),
+  home: Scaffold(body: SingleChildScrollView(child: hijo)),
 );
 
-SalidaRetiro _retiro({String neto = '495.00', String costo = '5.00'}) =>
-    SalidaRetiro(
-      ordenRetiroId: 'orden-sintetica',
-      estado: SalidaRetiroEstadoEnum.PENDIENTE,
-      costoRetiro: Dinero(monto: costo, moneda: DineroMonedaEnum.BOB),
-      montoNeto: Dinero(monto: neto, moneda: DineroMonedaEnum.BOB),
-      retencionId: 'retencion-sintetica',
+RetiroPropio _retiro({String estado = 'EN_PROCESO', String costo = '5.00'}) =>
+    RetiroPropio(
+      ordenId: 'orden-sintetica',
+      etapa: EtapaDeRetiro.desde(estado),
+      costo: costo,
+      neto: '495.00',
+      moneda: 'BOB',
+      entidadFinanciera: 'Banco de prueba',
+      enmascarado: '•••• 4321',
     );
 
-/// El retiro instruido se lee como «en camino», no como «listo» (regla 91.3), y muestra el
-/// neto y el costo tal como los devolvió el servidor. Datos sintéticos.
+/// Un retiro se cuenta por lo que dijo el servidor: solo PAGADA es «acreditado» (regla 91.3). El
+/// neto y el costo salen tal como llegaron. Datos sintéticos.
 void main() {
   for (final b in Brightness.values) {
     testWidgets('correcto: dice dónde está, el neto y el costo (${b.name})', (
       tester,
     ) async {
-      tester.view.physicalSize = const Size(360, 720);
+      tester.view.physicalSize = const Size(360, 1000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        _app(ComprobanteDeRetiro(resultado: _retiro()), b),
-      );
+      await tester.pumpWidget(_app(ComprobanteDeRetiro(retiro: _retiro()), b));
       await tester.pumpAndSettle();
-      expect(find.text(TextosBilletera.retiroInstruido), findsOneWidget);
-      expect(find.text(TextosBilletera.retiroInstruidoDetalle), findsOneWidget);
+      expect(find.text(TextosDeRetiro.enProceso), findsOneWidget);
+      expect(find.text(TextosDeRetiro.enProcesoDetalle), findsOneWidget);
       expect(find.textContaining('495,00'), findsOneWidget);
       expect(find.textContaining('5,00'), findsWidgets);
-      expect(find.text(TextosBilletera.pasoEnCamino), findsOneWidget);
+      expect(find.text(TextosDeRetiro.pasoSolicitado), findsOneWidget);
+      expect(find.text(TextosDeRetiro.pasoEnProceso), findsOneWidget);
+      expect(find.text(TextosDeRetiro.pasoAcreditado), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final (estado, titulo) in [
+    ('PENDIENTE', TextosDeRetiro.solicitado),
+    ('AUTORIZADA', TextosDeRetiro.solicitado),
+    ('EN_PROCESO', TextosDeRetiro.enProceso),
+    ('PAGADA', TextosDeRetiro.acreditado),
+    ('RECHAZADA', TextosDeRetiro.rechazado),
+    ('REVERSADA', TextosDeRetiro.devuelto),
+    ('ALGO_NUEVO', TextosDeRetiro.desconocido),
+  ]) {
+    testWidgets('estado $estado → «$titulo»', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          ComprobanteDeRetiro(retiro: _retiro(estado: estado)),
+          Brightness.light,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(titulo), findsOneWidget);
+      if (estado != 'PAGADA') {
+        expect(find.text(TextosDeRetiro.acreditado), findsNothing);
+      }
     });
   }
 
@@ -48,7 +75,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _app(
-        ComprobanteDeRetiro(resultado: _retiro(costo: '0.00')),
+        ComprobanteDeRetiro(retiro: _retiro(costo: '0.00')),
         Brightness.light,
       ),
     );

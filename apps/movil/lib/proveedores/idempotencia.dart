@@ -3,14 +3,17 @@ import 'dart:math';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../dominio/errores.dart' show ErrorDeApi;
+import '../dominio/rechazos_definitivos.dart';
+
 /// Una clave de idempotencia por **intento de negocio** (F1.L6.M12).
 ///
 /// - El intento es el formulario más su **contenido normalizado** (importe, destino…):
 ///   reenviar lo mismo (doble toque, mala señal, timeout) reusa la clave y el
 ///   servidor no duplica; corregir el importe es otro intento y lleva otra clave.
-/// - Ante un **rechazo definitivo** (4xx) la clave se libera: el servidor no hizo
-///   nada y la persona tiene que poder corregir y reenviar.
-/// - Ante la **duda** (timeout, sin respuesta, 5xx) la clave se conserva: si el
+/// - Ante un **rechazo definitivo** (un código que el contrato define) la clave se libera: el
+///   servidor no hizo nada y la persona tiene que poder corregir y reenviar.
+/// - Ante la **duda** (todo lo demás: timeout, 5xx, 409, un código desconocido) la clave se conserva: si el
 ///   servidor alcanzó a procesar, el reintento con la misma clave no duplica.
 /// - Ante el éxito se cierra: la próxima vez es otra operación.
 class Idempotencia
@@ -46,14 +49,32 @@ class Idempotencia
   }
 }
 
-/// `true` solo si el servidor respondió y dijo que no (4xx), salvo los 4xx que
-/// significan «probá de nuevo» (408, 425, 429): ahí el resultado sigue en duda.
+/// `true` solo si el servidor dijo, con un código que el contrato define, que **no lo hizo**
+/// ([codigosDeRechazoDefinitivo]). Un código desconocido, un error sin código, un conflicto, una
+/// sesión vencida, un 5xx o la falta de respuesta dejan el resultado en duda.
 bool esRechazoDefinitivo(Object error) {
-  if (error is! DioException) return false;
-  final estado = error.response?.statusCode;
-  if (estado == null) return false;
-  if (estado == 408 || estado == 425 || estado == 429) return false;
-  return estado >= 400 && estado < 500;
+  final r = respuestaDelRechazo(error);
+  return r != null &&
+      r.estado >= 400 &&
+      r.estado < 500 &&
+      !const {401, 403, 408, 425, 429}.contains(r.estado) &&
+      codigosDeRechazoDefinitivo.contains(r.codigo);
+}
+
+/// El estado y el código con que respondió el servidor, venga el error crudo de la red o ya
+/// traducido; `null` si no hubo respuesta.
+({int estado, String? codigo})? respuestaDelRechazo(Object error) {
+  if (error is ErrorDeApi) return (estado: error.estado, codigo: error.codigo);
+  if (error is! DioException) return null;
+  final r = error.response;
+  final estado = r?.statusCode;
+  if (estado == null) return null;
+  final cuerpo = r!.data;
+  final codigo = switch (cuerpo) {
+    {'codigo': final String c} => c,
+    _ => error.error is ErrorDeApi ? (error.error! as ErrorDeApi).codigo : null,
+  };
+  return (estado: estado, codigo: codigo);
 }
 
 final idempotenciaProvider =

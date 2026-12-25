@@ -85,7 +85,7 @@ void main() {
             reason: 'una accion quedo con el texto cortado',
           );
           expect(find.text('Aportar'), findsOneWidget);
-          expect(find.text('Recargar'), findsOneWidget);
+          expect(find.text('Cargar'), findsOneWidget);
           expect(find.text('Retirar'), findsOneWidget);
         }
         // ignore: avoid_print
