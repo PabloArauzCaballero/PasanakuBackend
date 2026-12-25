@@ -57,9 +57,9 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Lista con sus estados | cargando, con datos, vacía, error y sin permiso | `entregas-detenidas.spec.ts` | TODO |
-| H3.S1.M2 | Pedir con motivo y confirmar | cada botón solo con su permiso; sin doble envío; el motivo no se pierde ante un error | ídem | TODO |
-| H3.S1.M3 | Mirada en tres anchos y dos temas | sin desbordes, con teclado y foco | capturas y `test:a11y` | TODO |
+| H3.S1.M1 | Lista con sus estados | cargando, con datos, vacía, error y sin permiso | `entregas-detenidas.spec.ts` | HECHO |
+| H3.S1.M2 | Pedir con motivo y confirmar | cada botón solo con su permiso; sin doble envío; el motivo no se pierde ante un error | ídem | HECHO |
+| H3.S1.M3 | Mirada en tres anchos y dos temas | sin desbordes, con teclado y foco | capturas y `test:a11y` | A MEDIAS |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

@@ -26,6 +26,9 @@ describe('rutasOperacion · permisos del contrato (lote L1)', () => {
     ['desembolsos', 'ENTREGA_EJECUTAR'],
     ['entregas', 'ENTREGA_EJECUTAR'],
     ['entregas', 'ENTREGA_AUTORIZAR'],
+    ['entregas-detenidas', 'ENTREGA_EJECUTAR'],
+    ['entregas-detenidas', 'ENTREGA_AUTORIZAR'],
+    ['entregas-detenidas', 'AUDITORIA_LEER'],
   ])('%s monta con %s', (path, permiso) => {
     expect(pasa(path, [permiso])).toBe(true)
   })
@@ -39,6 +42,7 @@ describe('rutasOperacion · permisos del contrato (lote L1)', () => {
     const guarda = (rutasOperacion.find((r) => r.path === 'desembolsos')!.canMatch as CanMatchFn[])[0]!
     expect(TestBed.runInInjectionContext(() => guarda({}, [], {} as never))).toBeInstanceOf(UrlTree)
     expect(pasa('custodia', ['RECLAMO_VER'])).toBe(false)
+    expect(pasa('entregas-detenidas', ['RECLAMO_VER'])).toBe(false)
   })
 
   it('las recargas (bandeja y ficha) no montan con otro permiso: redirigen al tablero', () => {
