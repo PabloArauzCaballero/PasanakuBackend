@@ -2117,6 +2117,18 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU21-13",
+        "http": null,
+        "condicion": "CONFIRMACION_REQUERIDA · RESERVADO para la confirmacion con segundo factor; hoy no se emite",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU21-14",
+        "http": null,
+        "condicion": "CONFIRMACION_INVALIDA · RESERVADO para la confirmacion con segundo factor; hoy no se emite",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU21-04",
         "http": null,
         "condicion": "PERIODO_CERRADO · el periodo del grupo ya no admite cobros",

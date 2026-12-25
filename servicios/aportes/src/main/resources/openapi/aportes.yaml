@@ -14,7 +14,8 @@
 #   AP-CU21-02  MONTO_NO_COINCIDE     · el monto no cuadra con lo que se debe
 #   AP-CU21-03  SALDO_INSUFICIENTE    · no alcanza para el pendiente; se le pregunta a nucleo-financiero ANTES de cobrar
 #   AP-CU21-15  SALDO_NO_VERIFICABLE  · nucleo-financiero no contesto: no se cobra, se puede reintentar
-#                                       (13 y 14 quedan para la confirmacion con segundo factor)
+#   AP-CU21-13  CONFIRMACION_REQUERIDA · RESERVADO para la confirmacion con segundo factor; hoy no se emite
+#   AP-CU21-14  CONFIRMACION_INVALIDA  · RESERVADO para la confirmacion con segundo factor; hoy no se emite
 #   AP-CU21-04  PERIODO_CERRADO       · el periodo del grupo ya no admite cobros
 #
 # CU-19 · Reembolsar un pago y atender una disputa
