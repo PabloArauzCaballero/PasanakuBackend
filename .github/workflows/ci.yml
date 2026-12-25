@@ -172,6 +172,13 @@ jobs:
           python3 scripts/verificar_matriz_negativa.py --self-test
           python3 scripts/verificar_matriz_negativa.py
 
+      # ADR-093: el usuario del contenedor omite permisos y politicas de fila. Una operacion nueva sale con su prueba
+      # corriendo como el svc_* de su servicio, o este paso falla y dice cual falta.
+      - name: 6b3 · verificar_rol_real.py — cada operación, probada con el rol real de su servicio
+        run: |
+          python3 scripts/verificar_rol_real.py --self-test
+          python3 scripts/verificar_rol_real.py
+
       - name: 6c · verificar_carriles.py
         run: python3 scripts/verificar_carriles.py
 
@@ -559,7 +566,7 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ -z "$BASE_SHA" ] || [ "${BASE_SHA//0/}" = "" ]; then
             echo "correr=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          if git diff --name-only "$BASE_SHA" "$GITHUB_SHA" | grep -qE '^(apps/portal-socios/|packages/(ui|tokens|simulado|dominio-cliente)/|servicios/(publicidad|nucleo-financiero|identidad)/src/main/resources/openapi/|yarn\.lock|\.github/workflows/ci\.yml)'; then
+          if git diff --name-only "$BASE_SHA" "$GITHUB_SHA" | grep -qE '^(apps/portal-socios/|packages/(ui|tokens|simulado|dominio-cliente|chat-socios)/|servicios/(publicidad|nucleo-financiero|identidad)/src/main/resources/openapi/|yarn\.lock|\.github/workflows/ci\.yml)'; then
             echo "correr=true" >> "$GITHUB_OUTPUT"
           else
             echo "correr=false" >> "$GITHUB_OUTPUT"; echo "Nada que alimente al portal cambió."

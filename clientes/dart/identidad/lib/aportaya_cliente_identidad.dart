@@ -91,6 +91,7 @@ export 'package:aportaya_cliente_identidad/src/model/pagina_de_accesos.dart';
 export 'package:aportaya_cliente_identidad/src/model/pagina_de_participantes.dart';
 export 'package:aportaya_cliente_identidad/src/model/participante_resumen.dart';
 export 'package:aportaya_cliente_identidad/src/model/permiso_catalogo.dart';
+export 'package:aportaya_cliente_identidad/src/model/persona_para_socio.dart';
 export 'package:aportaya_cliente_identidad/src/model/progreso_de_tutorial.dart';
 export 'package:aportaya_cliente_identidad/src/model/rol_catalogo.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_asignacion_de_rol.dart';

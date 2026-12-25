@@ -22,12 +22,17 @@ public class CU02ActualizarFechaExpiracion {
         this.datos = datos;
     }
 
+    /**
+     * El controlador ya exigio que {@code usuarioId} sea quien tiene la sesion. Se escribe como sistema porque la persona
+     * lee su expediente y no lo escribe (politica de fila): con su propia sesion la fila bloqueada no aparecia y
+     * respondia «no hay un expediente abierto» (ADR-093).
+     */
     @Transactional
     public void ejecutar(UUID usuarioId, LocalDate fecha, ContextoSesion actor, LocalDate hoy) {
         if (fecha == null || fecha.isBefore(hoy)) {
             throw new ErrorDeNegocio(CodigoError.de(1, 11), "Ingresá una fecha de vencimiento vigente.");
         }
-        datos.conContexto(actor, dsl -> {
+        datos.conContexto(actor.comoSistema(), dsl -> {
             revisiones.actualizarFechaExpiracion(dsl, usuarioId, fecha);
             return null;
         });

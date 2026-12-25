@@ -114,7 +114,7 @@ class CU53Test extends BaseDeCumplimiento {
     void criterio3() {
         UUID reclamo = reclamoRespondido();
         // Se envejece la respuesta: el plazo de la norma para elevar ya vencio.
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE cumplimiento.reclamo_cliente SET fecha_respuesta = now() - interval '90 days' WHERE id = ?",
                 reclamo);
 

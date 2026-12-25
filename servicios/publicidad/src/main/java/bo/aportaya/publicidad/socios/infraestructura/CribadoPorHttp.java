@@ -5,7 +5,7 @@ import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import bo.aportaya.publicidad.socios.dominio.CribadoDeCumplimiento;
 import com.fasterxml.jackson.databind.JsonNode;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -45,13 +45,15 @@ public class CribadoPorHttp implements CribadoDeCumplimiento {
         if (token.isEmpty()) {
             return Optional.empty();
         }
-        Map<String, Object> cuerpo = new HashMap<>();
+        Map<String, Object> cuerpo = new LinkedHashMap<>();
         cuerpo.put("tipoContraparte", "PERSONA_JURIDICA");
         cuerpo.put("referenciaId", pedido.socioId().toString());
         cuerpo.put("razonSocial", pedido.razonSocial());
         cuerpo.put("nit", pedido.nit());
-        if (pedido.representanteUsuarioId() != null) {
-            cuerpo.put("representanteUsuarioId", pedido.representanteUsuarioId().toString());
+        cuerpo.put("representanteUsuarioId", pedido.personaId().toString());
+        cuerpo.put("representanteNombre", pedido.personaNombre());
+        if (pedido.personaDocumento() != null) {
+            cuerpo.put("representanteDocumento", pedido.personaDocumento());
         }
         JsonNode r;
         try {

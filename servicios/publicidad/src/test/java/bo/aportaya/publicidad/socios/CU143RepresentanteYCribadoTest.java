@@ -32,17 +32,17 @@ class CU143RepresentanteYCribadoTest extends BaseDeSocios {
         UUID socio = abrir(operador);
         UUID basico = usuario();
         identidad.niveles.put(basico, "BASICO");
-        assertThatThrownBy(() -> cu143.designarRepresentante(socio, basico, sesionDe(operador)))
+        assertThatThrownBy(() -> designar(socio, basico, sesionDe(operador)))
                 .isInstanceOfSatisfying(ErrorDeSocio.class, x -> {
                     assertThat(x.estado()).isEqualTo(409);
                     assertThat(x.codigo()).isEqualTo("AP-CU143-04");
                 });
-        assertThatThrownBy(() -> cu143.designarRepresentante(socio, UUID.randomUUID(), sesionDe(operador)))
+        assertThatThrownBy(() -> designar(socio, UUID.randomUUID(), sesionDe(operador)))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, x -> assertThat(x.estado()).isEqualTo(404));
         UUID justo = usuario();
         identidad.niveles.put(justo, "INTERMEDIO"); // limite: exactamente el minimo configurado
-        var vista = cu143.designarRepresentante(socio, justo, sesionDe(operador));
+        var vista = designar(socio, justo, sesionDe(operador));
         assertThat(vista.ficha().representanteLegalId()).isEqualTo(justo);
         assertThat(vista.ficha().kycAprobado()).isTrue();
         assertThat(vista.faltantes()).doesNotContain("REPRESENTANTE_LEGAL", "KYC_REPRESENTANTE");
@@ -54,7 +54,7 @@ class CU143RepresentanteYCribadoTest extends BaseDeSocios {
         UUID operador = usuario();
         UUID socio = abrir(operador);
         identidad.caida = true;
-        assertThatThrownBy(() -> cu143.designarRepresentante(socio, usuario(), sesionDe(operador)))
+        assertThatThrownBy(() -> designar(socio, usuario(), sesionDe(operador)))
                 .isInstanceOfSatisfying(ErrorDeSocio.class, x -> {
                     assertThat(x.estado()).isEqualTo(503);
                     assertThat(x.codigo()).isEqualTo("AP-CU143-08");
@@ -69,16 +69,16 @@ class CU143RepresentanteYCribadoTest extends BaseDeSocios {
     void cribadoSinRepresentanteOCaido() {
         UUID operador = usuario();
         UUID socio = abrir(operador);
-        assertThatThrownBy(() -> cu143.solicitarCribado(socio, UUID.randomUUID().toString(), sesionDe(operador)))
+        assertThatThrownBy(() -> cribar(socio, UUID.randomUUID().toString(), sesionDe(operador)))
                 .isInstanceOfSatisfying(ErrorDeSocio.class, x -> {
                     assertThat(x.codigo()).isEqualTo("AP-CU143-05");
                     assertThat(x.detalle()).containsKey("faltantes");
                 });
         UUID rep = usuario();
         identidad.niveles.put(rep, "COMPLETO");
-        cu143.designarRepresentante(socio, rep, sesionDe(operador));
+        designar(socio, rep, sesionDe(operador));
         cumplimiento.caida = true;
-        assertThatThrownBy(() -> cu143.solicitarCribado(socio, UUID.randomUUID().toString(), sesionDe(operador)))
+        assertThatThrownBy(() -> cribar(socio, UUID.randomUUID().toString(), sesionDe(operador)))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, x -> assertThat(x.estado()).isEqualTo(503));
         assertThat(uno("SELECT cribado_id FROM publicidad.expediente_kyb_socio WHERE socio_comercial_id = ?", socio))
@@ -93,11 +93,11 @@ class CU143RepresentanteYCribadoTest extends BaseDeSocios {
         UUID socio = abrir(operador);
         UUID rep = usuario();
         identidad.niveles.put(rep, "COMPLETO");
-        cu143.designarRepresentante(socio, rep, sesionDe(operador));
+        designar(socio, rep, sesionDe(operador));
         cumplimiento.resultado = "COINCIDENCIA_POTENCIAL";
         String clave = UUID.randomUUID().toString();
-        var una = cu143.solicitarCribado(socio, clave, sesionDe(operador));
-        var otra = cu143.solicitarCribado(socio, clave, sesionDe(operador));
+        var una = cribar(socio, clave, sesionDe(operador));
+        var otra = cribar(socio, clave, sesionDe(operador));
         assertThat(una.ficha().estado()).isEqualTo("OBSERVADO");
         assertThat(otra.ficha().cribadoId()).isEqualTo(una.ficha().cribadoId());
         assertThat(una.faltantes()).contains("CRIBADO");
@@ -114,9 +114,9 @@ class CU143RepresentanteYCribadoTest extends BaseDeSocios {
         UUID b = usuario();
         identidad.niveles.put(a, "COMPLETO");
         identidad.niveles.put(b, "COMPLETO");
-        cu143.designarRepresentante(socio, a, sesionDe(operador));
-        cumplimiento.durante = () -> cu143.designarRepresentante(socio, b, sesionDe(operador));
-        assertThatThrownBy(() -> cu143.solicitarCribado(socio, UUID.randomUUID().toString(), sesionDe(operador)))
+        designar(socio, a, sesionDe(operador));
+        cumplimiento.durante = () -> designar(socio, b, sesionDe(operador));
+        assertThatThrownBy(() -> cribar(socio, UUID.randomUUID().toString(), sesionDe(operador)))
                 .isInstanceOfSatisfying(ErrorDeSocio.class, x -> {
                     assertThat(x.estado()).isEqualTo(409);
                     assertThat(x.codigo()).isEqualTo("AP-CU143-05");
@@ -127,7 +127,7 @@ class CU143RepresentanteYCribadoTest extends BaseDeSocios {
         assertThat(uno("SELECT representante_legal_id FROM publicidad.socio_comercial WHERE id = ?", socio))
                 .isEqualTo(b.toString());
         cumplimiento.durante = () -> {};
-        var ok = cu143.solicitarCribado(socio, UUID.randomUUID().toString(), sesionDe(operador)); // de nuevo, ya de B
+        var ok = cribar(socio, UUID.randomUUID().toString(), sesionDe(operador)); // de nuevo, ya de B
         assertThat(ok.ficha().cribadoId()).isNotNull();
         assertThat(ok.faltantes()).doesNotContain("CRIBADO");
         System.out.println("CARRERA | cribado de A descartado (409), re-cribado de B guardado");
@@ -143,7 +143,7 @@ class CU143RepresentanteYCribadoTest extends BaseDeSocios {
         UUID b = usuario();
         identidad.niveles.put(a, "COMPLETO");
         identidad.niveles.put(b, "COMPLETO");
-        cu143.designarRepresentante(socio, a, sesionDe(operador));
+        designar(socio, a, sesionDe(operador));
         var c = bo.aportaya.plataforma.pruebas.BaseDePrueba.contenedor();
         var enVuelo = java.sql.DriverManager.getConnection(c.getJdbcUrl(), c.getUsername(), c.getPassword());
         enVuelo.setAutoCommit(false);
@@ -194,12 +194,13 @@ class CU143RepresentanteYCribadoTest extends BaseDeSocios {
         UUID socio = abrir(operador);
         UUID rep = usuario();
         identidad.niveles.put(rep, "COMPLETO");
-        cu143.designarRepresentante(socio, rep, sesionDe(operador));
+        designar(socio, rep, sesionDe(operador));
         cumplimiento.resultado = "COINCIDENCIA_POTENCIAL";
-        UUID cribadoId = cu143.solicitarCribado(socio, UUID.randomUUID().toString(), sesionDe(operador))
+        UUID cribadoId = cribar(socio, UUID.randomUUID().toString(), sesionDe(operador))
                 .ficha()
                 .cribadoId();
-        var consumidor = new ConsumidorDeCribadosKafka(datos, expedientesRepo, transacciones, Reloj.delSistema());
+        var consumidor =
+                new ConsumidorDeCribadosKafka(datos, expedientesRepo, cargaRepo, transacciones, Reloj.delSistema());
         UUID evento = UUID.randomUUID();
         String cuerpo =
                 "{\"cribadoId\":\"" + cribadoId + "\",\"referenciaId\":\"" + socio + "\",\"resultado\":\"DESCARTADA\"}";
@@ -217,7 +218,8 @@ class CU143RepresentanteYCribadoTest extends BaseDeSocios {
     @Test
     @DisplayName("rechaza un cribado_resuelto con un resultado fuera del contrato (R-UIF-14 lo resuelve cumplimiento)")
     void eventoInvalido() {
-        var consumidor = new ConsumidorDeCribadosKafka(datos, expedientesRepo, transacciones, Reloj.delSistema());
+        var consumidor =
+                new ConsumidorDeCribadosKafka(datos, expedientesRepo, cargaRepo, transacciones, Reloj.delSistema());
         assertThatThrownBy(() -> consumidor.procesar(
                         UUID.randomUUID(),
                         UUID.randomUUID(),
@@ -235,7 +237,7 @@ class CU143RepresentanteYCribadoTest extends BaseDeSocios {
         UUID socio = expedienteCompleto(abre);
         UUID otro = usuario();
         identidad.niveles.put(otro, "INTERMEDIO");
-        cu143.designarRepresentante(socio, otro, sesionDe(abre));
+        designar(socio, otro, sesionDe(abre));
         assertThat(uno(
                         """
                         SELECT coalesce(cribado_id::text, '-') || '|' || coalesce(resultado_cribado, '-') || '|' || estado
@@ -243,18 +245,16 @@ class CU143RepresentanteYCribadoTest extends BaseDeSocios {
                         """,
                         socio))
                 .isEqualTo("-|-|EN_REVISION");
-        assertThatThrownBy(() -> cu143.resolver(socio, "APROBAR", null, sesionDe(usuario())))
+        assertThatThrownBy(() -> resolver(socio, "APROBAR", null, sesionDe(usuario())))
                 .isInstanceOfSatisfying(ErrorDeSocio.class, x -> {
                     assertThat(x.estado()).isEqualTo(409);
                     assertThat(x.codigo()).isEqualTo("AP-CU143-05");
                     assertThat(x.detalle().get("faltantes")).isEqualTo(java.util.List.of("CRIBADO"));
                 });
         // Con el cribado del representante vigente se vuelve a poder aprobar; re-designar al MISMO no lo invalida.
-        cu143.solicitarCribado(socio, UUID.randomUUID().toString(), sesionDe(abre));
-        cu143.designarRepresentante(socio, otro, sesionDe(abre));
-        assertThat(cu143.resolver(socio, "APROBAR", null, sesionDe(usuario()))
-                        .ficha()
-                        .estado())
+        cribar(socio, UUID.randomUUID().toString(), sesionDe(abre));
+        designar(socio, otro, sesionDe(abre));
+        assertThat(resolver(socio, "APROBAR", null, sesionDe(usuario())).ficha().estado())
                 .isEqualTo("APROBADO");
     }
 
@@ -264,8 +264,8 @@ class CU143RepresentanteYCribadoTest extends BaseDeSocios {
     void cribadoNoPisaLaObservacionDelOperador() {
         UUID abre = usuario();
         UUID socio = expedienteCompleto(abre);
-        cu143.resolver(socio, "OBSERVAR", "Falta aclarar el domicilio", sesionDe(usuario()));
-        cu143.solicitarCribado(socio, UUID.randomUUID().toString(), sesionDe(abre));
+        resolver(socio, "OBSERVAR", "Falta aclarar el domicilio", sesionDe(usuario()));
+        cribar(socio, UUID.randomUUID().toString(), sesionDe(abre));
         assertThat(uno(
                         """
                         SELECT estado || '|' || motivo_decision || '|' || resultado_cribado

@@ -46,6 +46,12 @@ public class ErrorDeSocio extends RuntimeException {
         return new ErrorDeSocio(409, codigo, mensaje);
     }
 
+    /** 409: otra persona cambio lo mismo desde que se leyo (RFC 9110 13.1.1). Nada se piso. */
+    public static ErrorDeSocio versionVieja(String codigo) {
+        return new ErrorDeSocio(
+                409, codigo, "Otra persona cambio esto mientras lo editabas. Volve a cargarlo para ver los cambios.");
+    }
+
     public static ErrorDeSocio noDisponible(String codigo, String mensaje) {
         return new ErrorDeSocio(503, codigo, mensaje);
     }

@@ -101,7 +101,7 @@ class CU52EfectoDelReclamoTest extends BaseDeCumplimiento {
         assertThat(enPlazo.casos().get(0).fechaRespuesta()).isNotNull();
 
         // Se envejece la respuesta: el plazo que la norma da para elevar ya paso.
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE cumplimiento.reclamo_cliente SET fecha_respuesta = now() - interval '90 days' WHERE id = ?",
                 reclamo);
 
@@ -119,7 +119,7 @@ class CU52EfectoDelReclamoTest extends BaseDeCumplimiento {
         responder(sinMonto, "DESFAVORABLE");
         var elevadaSinMonto = transaccion.execute(
                 t -> instanciaCU.elevar(new EntradaInstancia(sinMonto, "REGULADOR", "EXP-S2-1", true), ctx));
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE cumplimiento.reclamo_cliente SET fecha_respuesta = now() - interval '90 days' WHERE id = ?",
                 sinMonto);
 

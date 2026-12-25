@@ -35,7 +35,7 @@ class CUIndicadoresDeTurnosTest extends BaseDeCU60 {
         var cupos = fixtura.cuposOcupados(grupo, 3);
         var periodos = fixtura.periodos(grupo, 3, new BigDecimal("1500.00"));
         for (int i = 0; i < 3; i++) {
-            dsl.execute(
+            dslFixtura.execute(
                     "UPDATE grupos.periodo SET fecha_entrega_prevista = ? WHERE id = ?",
                     desde.plusDays(i),
                     periodos.get(i));
@@ -44,7 +44,7 @@ class CUIndicadoresDeTurnosTest extends BaseDeCU60 {
     }
 
     private void estado(UUID turno, String estado) {
-        dsl.execute("UPDATE grupos.turno SET estado = ? WHERE id = ?", estado, turno);
+        dslFixtura.execute("UPDATE grupos.turno SET estado = ? WHERE id = ?", estado, turno);
     }
 
     private IndicadoresDeTurnosRepositorio.Turnos cobrados(LocalDate desde, LocalDate hasta) {

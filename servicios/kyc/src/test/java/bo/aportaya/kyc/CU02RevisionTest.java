@@ -29,7 +29,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeDominio;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.ByteArrayInputStream;
 import java.time.Duration;
@@ -41,7 +41,6 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -54,8 +53,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  */
 class CU02RevisionTest {
     private static DSLContext dsl;
+    private static DSLContext dslFixtura;
     private static TransactionTemplate transaccion;
-    private static RevisionRepositorio repositorio;
+    private static LecturaDeOperador operador;
     private static final ObjectMapper JSON = new ObjectMapper();
 
     /** La IP de la peticion, que va a la bitacora de lectura (H4.S3.M5). Sintetica. */
@@ -63,13 +63,12 @@ class CU02RevisionTest {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_kyc");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
+        dslFixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
-        repositorio = new RevisionRepositorio();
-        ExpedientesDePrueba.usar(dsl);
+        operador = new LecturaDeOperador(dsl, transaccion);
+        ExpedientesDePrueba.usar(dslFixtura);
     }
 
     static CU02RevisarExpediente caso(
@@ -97,13 +96,13 @@ class CU02RevisionTest {
         UUID usuario = titulares.conocido(persona(), "Ana", "Quispe", "ana@example.test");
         UUID verificacion = expediente(usuario, "PENDIENTE", true);
         String reverso = clave(usuario, "reverso");
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE kyc.documento_identidad SET url_anverso = ?, url_reverso = ? WHERE usuario_id = ?",
                 "local://documentos/relleno",
                 reverso,
                 usuario);
         String selfie = clave(usuario, "selfie");
-        dsl.execute("UPDATE kyc.verificacion_kyc SET url_selfie = ? WHERE id = ?", selfie, verificacion);
+        dslFixtura.execute("UPDATE kyc.verificacion_kyc SET url_selfie = ? WHERE id = ?", selfie, verificacion);
         UUID sinDocumento = titulares.conocido(persona(), "Luis", "Mamani");
         UUID otraVerificacion = expediente(sinDocumento, "EN_REVISION", false);
         var caso = caso(dsl, titulares, mock(AlmacenDeArchivos.class), Reloj.delSistema());
@@ -125,15 +124,15 @@ class CU02RevisionTest {
                 .anyMatch(it -> it.verificacionId().equals(otraVerificacion)
                         && it.documento() == null
                         && it.fotos().isEmpty());
-        assertThatThrownBy(() -> repositorio.claveDeFoto(dsl, verificacion, "ANVERSO"))
+        assertThatThrownBy(() -> operador.foto(verificacion, "ANVERSO"))
                 .isInstanceOf(ErrorDeDominio.class)
                 .hasMessageContaining("no esta cargada");
-        assertThat(repositorio.claveDeFoto(dsl, verificacion, "REVERSO")).isEqualTo(reverso);
-        assertThat(repositorio.claveDeFoto(dsl, verificacion, "SELFIE")).isEqualTo(selfie);
-        assertThatThrownBy(() -> repositorio.claveDeFoto(dsl, verificacion, "LADO"))
+        assertThat(operador.foto(verificacion, "REVERSO")).isEqualTo(reverso);
+        assertThat(operador.foto(verificacion, "SELFIE")).isEqualTo(selfie);
+        assertThatThrownBy(() -> operador.foto(verificacion, "LADO"))
                 .isInstanceOf(ErrorDeDominio.class)
                 .hasMessageContaining("no existe");
-        assertThatThrownBy(() -> repositorio.claveDeFoto(dsl, UUID.randomUUID(), "SELFIE"))
+        assertThatThrownBy(() -> operador.foto(UUID.randomUUID(), "SELFIE"))
                 .isInstanceOf(ErrorDeDominio.class)
                 .hasMessageContaining("expediente no existe");
     }
@@ -171,7 +170,7 @@ class CU02RevisionTest {
         UUID usuario = persona();
         UUID verificacion = expediente(usuario, "PENDIENTE", true);
         String anverso = clave(usuario, "anverso");
-        dsl.execute("UPDATE kyc.documento_identidad SET url_anverso = ? WHERE usuario_id = ?", anverso, usuario);
+        dslFixtura.execute("UPDATE kyc.documento_identidad SET url_anverso = ? WHERE usuario_id = ?", anverso, usuario);
         ClaveObjeto objeto = ClaveObjeto.de(anverso);
         AlmacenDeArchivos almacen = mock(AlmacenDeArchivos.class);
         when(almacen.urlTemporal(objeto, Duration.ofMinutes(10))).thenReturn("https://foto-temporal");
@@ -216,7 +215,8 @@ class CU02RevisionTest {
                 .findFirst()
                 .orElseThrow();
         assertThat(rechazado.motivoRechazo()).isEqualTo("Foto ilegible");
-        assertThat(dsl.fetchOne("SELECT revisada_por FROM kyc.verificacion_kyc WHERE id = ?", verificacion)
+        assertThat(dslFixtura
+                        .fetchOne("SELECT revisada_por FROM kyc.verificacion_kyc WHERE id = ?", verificacion)
                         .get(0, UUID.class))
                 .isEqualTo(revisor);
 
@@ -229,7 +229,7 @@ class CU02RevisionTest {
                 }))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("ya fue resuelto");
-        assertThat(dsl.fetchValue("SELECT estado FROM kyc.verificacion_kyc WHERE id = ?", verificacion))
+        assertThat(dslFixtura.fetchValue("SELECT estado FROM kyc.verificacion_kyc WHERE id = ?", verificacion))
                 .isEqualTo("RECHAZADA");
         assertThat(avisos(AvisoDeVerificacionResuelta.TIPO, verificacion))
                 .as("el segundo intento se revierte entero, sin un segundo aviso")
@@ -255,7 +255,7 @@ class CU02RevisionTest {
         // Aprobar exige las cinco fotos y un documento vigente (AP-CU01-09/10/11); rechazar no exige nada de eso.
         UUID vAprobada = expedienteCompleto(aprobado, "2030-01-01");
         UUID vRechazada = expediente(rechazado, "EN_REVISION", false);
-        dsl.execute("UPDATE kyc.verificacion_kyc SET nivel_solicitado = 'AVANZADO' WHERE id = ?", vAprobada);
+        dslFixtura.execute("UPDATE kyc.verificacion_kyc SET nivel_solicitado = 'AVANZADO' WHERE id = ?", vAprobada);
         UUID revisor = persona();
         ContextoSesion contexto = contexto(revisor);
         var caso = caso(
@@ -270,30 +270,21 @@ class CU02RevisionTest {
             return null;
         });
 
-        var deLaAprobacion = JSON.readTree(aviso(vAprobada));
+        var deLaAprobacion = JSON.readTree(ExpedientesDePrueba.aviso(vAprobada));
         assertThat(deLaAprobacion.get("decision").asText()).isEqualTo("APROBADA");
         assertThat(deLaAprobacion.get("nivelKyc").asText()).isEqualTo("COMPLETO");
         assertThat(deLaAprobacion.get("usuarioId").asText()).isEqualTo(aprobado.toString());
         assertThat(deLaAprobacion.get("revisadaPor").asText()).isEqualTo(revisor.toString());
-        var delRechazo = JSON.readTree(aviso(vRechazada));
+        var delRechazo = JSON.readTree(ExpedientesDePrueba.aviso(vRechazada));
         assertThat(delRechazo.get("decision").asText()).isEqualTo("RECHAZADA");
         assertThat(delRechazo.get("nivelKyc").asText()).isEqualTo("NINGUNO");
         assertThat(avisos(AvisoDeVerificacionResuelta.TIPO, vAprobada)).isEqualTo(1);
         assertThat(avisos(AvisoDeVerificacionResuelta.TIPO, vRechazada)).isEqualTo(1);
         // El documento se resuelve con el expediente: aprobar lo aprueba y su hash es el que lee el cotejo; rechazar
         // no.
-        assertThat(dsl.fetchValue("SELECT estado FROM kyc.documento_identidad WHERE usuario_id = ?", aprobado))
+        assertThat(dslFixtura.fetchValue("SELECT estado FROM kyc.documento_identidad WHERE usuario_id = ?", aprobado))
                 .hasToString("APROBADA");
-        var registro = new RegistroRepositorio();
-        assertThat(registro.hashDelDocumento(dsl, aprobado)).isPresent();
-        assertThat(registro.hashDelDocumento(dsl, rechazado)).isEmpty();
-    }
-
-    private static String aviso(UUID verificacion) {
-        return dsl.fetchValue(
-                        "SELECT payload::text FROM kyc.evento_dominio WHERE tipo = ? AND agregado_id = ?",
-                        AvisoDeVerificacionResuelta.TIPO,
-                        verificacion)
-                .toString();
+        assertThat(operador.hashDelDocumento(aprobado)).isPresent();
+        assertThat(operador.hashDelDocumento(rechazado)).isEmpty();
     }
 }

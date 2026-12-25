@@ -137,4 +137,13 @@ final class ExpedientesDePrueba {
                         .eq(tipo)
                         .and(org.jooq.impl.DSL.field("agregado_id").eq(verificacion)));
     }
+
+    /** El contenido del aviso de resolucion que quedo en el outbox. */
+    static String aviso(UUID verificacion) {
+        return dsl.fetchValue(
+                        "SELECT payload::text FROM kyc.evento_dominio WHERE tipo = ? AND agregado_id = ?",
+                        bo.aportaya.kyc.aplicacion.AvisoDeVerificacionResuelta.TIPO,
+                        verificacion)
+                .toString();
+    }
 }

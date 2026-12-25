@@ -70,9 +70,10 @@ public class ConfiguracionComunWeb {
                     bo.aportaya.plataforma.datos.TransaccionAparte aparte,
                     bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion sesion,
                     @org.springframework.beans.factory.annotation.Qualifier("handlerExceptionResolver")
-                            org.springframework.web.servlet.HandlerExceptionResolver errores) {
+                            org.springframework.web.servlet.HandlerExceptionResolver errores,
+                    @Value("${aportaya.idempotencia.campos-que-autorizan:}") java.util.Set<String> autorizan) {
         var registro = new org.springframework.boot.web.servlet.FilterRegistrationBean<>(
-                new FiltroDeIdempotenciaPersistida(idempotencia, datos, aparte, sesion, errores));
+                new FiltroDeIdempotenciaPersistida(idempotencia, datos, aparte, sesion, errores, autorizan));
         // Despues de la cadena de seguridad (-100): necesita saber quien opera. Orden fijo y no «el que toque».
         registro.setOrder(FiltroDeIdempotenciaPersistida.ORDEN);
         return registro;

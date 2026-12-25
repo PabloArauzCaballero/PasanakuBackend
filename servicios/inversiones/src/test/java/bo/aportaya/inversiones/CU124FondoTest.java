@@ -88,7 +88,7 @@ class CU124FondoTest extends BaseDeRescates {
     void baseRechazaDobleDisponibilidad() {
         UUID posicion = fondo1000();
         tx.en(() -> datos.conContexto(
-                ctx,
+                ctx.comoSistema(),
                 d -> rescates.crear(
                         d,
                         posicion,
@@ -100,7 +100,7 @@ class CU124FondoTest extends BaseDeRescates {
                         null,
                         java.time.OffsetDateTime.now())));
         assertThatThrownBy(() -> tx.en(() -> datos.conContexto(
-                        ctx,
+                        ctx.comoSistema(),
                         d -> rescates.crear(
                                 d,
                                 posicion,
