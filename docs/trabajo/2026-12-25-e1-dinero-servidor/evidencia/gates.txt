@@ -16,3 +16,7 @@ $ python3 scripts/verificar_maqueta.py
 TODO OK
 $ regenerar postman, catalogos, gateway, compose, DDL, simulado y clientes Dart; git status --porcelain sobre ellos
 (solo clientes/dart/nucleo-financiero, incluido en el commit)
+
+$ yarn workspace @aportaya/simulado test:front   (el CI encontro 4 fallas propias: dos ejemplos escritos a mano sin los campos nuevos y dos pruebas que listan las rutas de QR; corregidas)
+ Test Files  7 passed (7)
+      Tests  605 passed (605)

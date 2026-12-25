@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import bo.aportaya.nucleofinanciero.dominio.ContenidoDeQr;
 import bo.aportaya.nucleofinanciero.dominio.DestinoDeConfirmacion;
@@ -67,7 +68,7 @@ abstract class BaseDeNegocioPorQr extends BaseConRolReal {
         String cuerpo = monto == null
                 ? "{\"modalidad\":\"ESTATICO\"}"
                 : "{\"modalidad\":\"DINAMICO\",\"monto\":{\"monto\":\"" + monto + "\",\"moneda\":\"BOB\"}}";
-        return enviar(quien, "/billeteras-de-socio/" + socio + "/qr", null, cuerpo, "PORTAL_SOCIO");
+        return enviar(quien, post("/billeteras-de-socio/" + socio + "/qr"), null, cuerpo, "PORTAL_SOCIO");
     }
 
     protected String qr(String monto) {

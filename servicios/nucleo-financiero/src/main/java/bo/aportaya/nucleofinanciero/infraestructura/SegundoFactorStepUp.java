@@ -107,6 +107,12 @@ public class SegundoFactorStepUp implements SegundoFactor {
                 .map(jti -> new Evidencia(java.util.Optional.of(jti)));
     }
 
+    @Override
+    public java.util.Optional<Evidencia> evidenciaDeRetiro(UUID usuarioId, String factor, LigaduraDeRetiro ligadura) {
+        return jtiValido(usuarioId, factor, PROPOSITO_RETIRO, ligadura, exigirLigadura)
+                .map(jti -> new Evidencia(java.util.Optional.of(jti)));
+    }
+
     private java.util.Optional<UUID> jtiValido(
             UUID usuarioId, String factor, String proposito, LigaduraDeRetiro esperada, boolean ligaduraObligatoria) {
         if (factor == null || factor.isBlank()) {

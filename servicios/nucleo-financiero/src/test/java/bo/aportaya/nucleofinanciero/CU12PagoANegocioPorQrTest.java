@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion;
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion.EntradaReverso;
@@ -104,10 +105,15 @@ class CU12PagoANegocioPorQrTest extends BaseDeNegocioPorQr {
             "Dado un entorno de prueba con su negocio de prueba activo · Cuando se pide su QR · Entonces se paga por el mismo camino que el de cualquier negocio · Y si el negocio no está activo no se emite")
     void negocioDePrueba() {
         otros.contesta("/publicidad/socios/" + NEGOCIO_DE_PRUEBA, 404, "{}");
-        String ruta = "/pagos-de-prueba/qr-de-negocio";
-        assertThat(enviar(persona, ruta, null, "{}").codigo()).isEqualTo("AP-CU12-13");
+        assertThat(enviar(persona, post("/pagos-de-prueba/qr-de-negocio"), null, "{}")
+                        .codigo())
+                .isEqualTo("AP-CU12-13");
         activo(NEGOCIO_DE_PRUEBA);
-        var emitido = enviar(persona, ruta, null, "{\"monto\":{\"monto\":\"12.00\",\"moneda\":\"BOB\"}}");
+        var emitido = enviar(
+                persona,
+                post("/pagos-de-prueba/qr-de-negocio"),
+                null,
+                "{\"monto\":{\"monto\":\"12.00\",\"moneda\":\"BOB\"}}");
         assertThat(emitido.estado()).as(emitido.crudo()).isEqualTo(201);
         assertThat(emitido.json().path("modalidad").asText()).isEqualTo("DINAMICO");
         String contenido = emitido.json().path("contenido").asText();

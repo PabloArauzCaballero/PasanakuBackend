@@ -1,0 +1,178 @@
+{
+  "consumidor": "nucleo-financiero",
+  "productor": "tarifas",
+  "version": 1,
+  "estado": "VIGENTE en dev. Consumidor: CotizadorPorHttp, llamado por PagarANegocioPorQr y CotizarOperacion. Productor: cotizarComision en tarifas.yaml (CU-30), sin cambio de contrato. Pruebas: CU12PactoTarifasTest (nucleo-financiero: manda exactamente esto) y CotizarPagoPorQrYRetiroPactoWebTest (tarifas: el controlador real responde exactamente esto). Contra la tarifas real como proceso aparte: CU12ContraTarifasRealTest.",
+  "descripcion": "Al pagar por QR en un local y al retirar, nucleo-financiero le pide a tarifas la comision con el token de la PERSONA. La Idempotency-Key es un UUID v3 derivado de la operacion, el mismo en cada reintento. Si tarifas no contesta o rechaza, no se paga (AP-CU12-14) ni se retira (AP-CU11-01).",
+  "identidades": {
+    "PERSONA_CON_BILLETERA": "Bearer <token de la persona, reenviado por nucleo>; con BILLETERA_OPERAR",
+    "PERSONA_SIN_BILLETERA": "Bearer <token de la persona>, sin BILLETERA_OPERAR"
+  },
+  "interacciones": [
+    {
+      "id": "pago-por-qr",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/comisiones/cotizaciones",
+        "identidad": "PERSONA_CON_BILLETERA",
+        "cabeceras": [
+          "Authorization",
+          "Idempotency-Key"
+        ],
+        "claveIdempotencia": "d5100000-0000-4000-8000-0000000000bf",
+        "cuerpo": {
+          "codigoTarifario": "GENERAL",
+          "hechoGenerador": "COMPRA_A_ALIADO",
+          "referenciaTipo": "TRANSACCION_BILLETERA",
+          "referenciaId": "d5100000-0000-4000-8000-0000000000b1",
+          "montoBase": {
+            "monto": "120.00",
+            "moneda": "BOB"
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 201,
+        "ejemplo": {
+          "cotizacionId": "d5100000-0000-4000-8000-0000000000b3",
+          "montoComision": {
+            "monto": "5.31",
+            "moneda": "BOB"
+          },
+          "montoImpuesto": {
+            "monto": "0.69",
+            "moneda": "BOB"
+          },
+          "montoTotal": {
+            "monto": "6.00",
+            "moneda": "BOB"
+          },
+          "desglose": [
+            {
+              "concepto": "COMISION",
+              "detalle": "ejemplo sintetico",
+              "monto": {
+                "monto": "5.31",
+                "moneda": "BOB"
+              }
+            }
+          ],
+          "validaHasta": "2026-12-25T12:15:00Z",
+          "esNueva": true
+        }
+      }
+    },
+    {
+      "id": "retiro-con-costo",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/comisiones/cotizaciones",
+        "identidad": "PERSONA_CON_BILLETERA",
+        "cabeceras": [
+          "Authorization",
+          "Idempotency-Key"
+        ],
+        "claveIdempotencia": "d5100000-0000-4000-8000-0000000000cf",
+        "cuerpo": {
+          "codigoTarifario": "GENERAL",
+          "hechoGenerador": "RETIRO_ACREDITADO",
+          "referenciaTipo": "ORDEN_RETIRO",
+          "referenciaId": "d5100000-0000-4000-8000-0000000000c1",
+          "montoBase": {
+            "monto": "100.00",
+            "moneda": "BOB"
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 201,
+        "ejemplo": {
+          "cotizacionId": "d5100000-0000-4000-8000-0000000000c3",
+          "montoComision": {
+            "monto": "2.65",
+            "moneda": "BOB"
+          },
+          "montoImpuesto": {
+            "monto": "0.35",
+            "moneda": "BOB"
+          },
+          "montoTotal": {
+            "monto": "3.00",
+            "moneda": "BOB"
+          },
+          "desglose": [
+            {
+              "concepto": "COMISION",
+              "detalle": "ejemplo sintetico",
+              "monto": {
+                "monto": "2.65",
+                "moneda": "BOB"
+              }
+            }
+          ],
+          "validaHasta": "2026-12-25T12:15:00Z",
+          "esNueva": true
+        }
+      }
+    },
+    {
+      "id": "clave-que-no-es-uuid",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/comisiones/cotizaciones",
+        "identidad": "PERSONA_CON_BILLETERA",
+        "cabeceras": [
+          "Authorization",
+          "Idempotency-Key"
+        ],
+        "claveIdempotencia": "comision-d5100000",
+        "cuerpo": {
+          "codigoTarifario": "GENERAL",
+          "hechoGenerador": "COMPRA_A_ALIADO",
+          "referenciaTipo": "TRANSACCION_BILLETERA",
+          "referenciaId": "d5100000-0000-4000-8000-0000000000b1",
+          "montoBase": {
+            "monto": "120.00",
+            "moneda": "BOB"
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 400,
+        "codigo": "AP-VAL-02",
+        "efectoEnElConsumidor": "no se paga: AP-CU12-14"
+      }
+    },
+    {
+      "id": "sin-permiso",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/comisiones/cotizaciones",
+        "identidad": "PERSONA_SIN_BILLETERA",
+        "cabeceras": [
+          "Authorization",
+          "Idempotency-Key"
+        ],
+        "claveIdempotencia": "d5100000-0000-4000-8000-0000000000bf",
+        "cuerpo": {
+          "codigoTarifario": "GENERAL",
+          "hechoGenerador": "COMPRA_A_ALIADO",
+          "referenciaTipo": "TRANSACCION_BILLETERA",
+          "referenciaId": "d5100000-0000-4000-8000-0000000000b1",
+          "montoBase": {
+            "monto": "120.00",
+            "moneda": "BOB"
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 403,
+        "efectoEnElConsumidor": "no se paga: AP-CU12-14"
+      }
+    }
+  ],
+  "garantias": [
+    "la misma Idempotency-Key devuelve la misma cotizacion: un reintento no paga otro precio",
+    "dos pedidos simultaneos con la misma clave: el segundo recibe 409 AP-CU00-02 (en proceso), y nucleo espera y vuelve a preguntar con la misma clave"
+  ]
+}

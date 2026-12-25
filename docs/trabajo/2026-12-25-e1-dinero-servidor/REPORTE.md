@@ -3,7 +3,7 @@
 # Reporte — E1: dinero en el servidor
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e1-dinero-servidor-20261225-h2` (PR 1), sobre `dev`
-- Peldaño de evidencia: `VERIFIED_FUNCTIONAL_ONLY` por servicio, contra dobles HTTP de los servicios vecinos. No hubo un entorno con todos los servicios juntos.
+- Peldaño de evidencia: `TESTED`. Se probó por HTTP y con el rol real, contra la `tarifas` real como proceso aparte y dobles de los demás vecinos. T2 recorrió una versión anterior con los 17 servicios juntos; falta repetirlo sobre esta.
 
 ## Completado
 Comando de cada fila: `./gradlew :servicios:<servicio>:<tarea> --tests '<clase>'`. Salida: `evidencia/regresion-1.txt` y `evidencia/regresion-2.txt`.
@@ -17,12 +17,13 @@ Comando de cada fila: `./gradlew :servicios:<servicio>:<tarea> --tests '<clase>'
 | H3.S1 | Desembolso simulado solo en perfiles de prueba y con flag. Con el flag en otro perfil, el servicio no arranca | `ArranqueSimulaciones`, `PagosDePruebaControllerWeb` | PASS |
 | H4.S1 | Pagar por QR a un negocio verificado, al instante, con asiento e idempotencia; siempre con segundo factor, también entre personas | `CU12PagoANegocioPorQr`, `CU12PagoPorQrRechazado`, `CU12SegundoFactorDelPago` | PASS |
 | H5.S1 | Libro de asientos para operadores: por operación, fecha y cuenta, paginado, con rastro de lectura | `CU24LibroDeAsientos`, `LibroDeAsientosWeb` | PASS |
-| H6.S1.M1 | Regresión: `nucleo-financiero` 803 de integración, 158 unitarias y 179 web; `entregas` 265 de integración y 117 web; cobertura sobre el mínimo en los dos | `evidencia/regresion-*.txt` | PASS |
+| H6.S1.M1 | Regresión después de la revisión: `nucleo-financiero` 852 de integración, 161 unitarias, 179 web y 4 de barrido, sin fallas (`evidencia/regresion-3.txt`); `entregas` 265 de integración y 117 web; cobertura sobre el mínimo en los dos | `evidencia/regresion-*.txt` | PASS |
+| Revisión de R1 y T2 | Los hallazgos de la tabla «Corregido en la revisión» | `CU11RetiroSimultaneo`, `CU12ClaveCompartida`, `CU12PactoTarifas`, `CU12ContraTarifasReal`, `CU24AsientosConRolReal` | PASS |
 
 ## A medias
 ### H6.S1.M2 — Generados
 - Qué anda: gateway, compose, Postman, catálogos (también `operaciones.json` y `flujos.json` del backoffice, autorizados por la orquestadora), ejemplos del simulado y clientes Dart.
-- Qué no anda: `registrar_esquemas.py extraer --verificar` informa 32 esquemas con deriva. Ya estaban en `dev`; el único mío (`qr_pagado`) quedó al día.
+- Qué no anda: `registrar_esquemas.py extraer --verificar` informa 32 esquemas con deriva. Ya estaban en `dev`; el único mío (`qr_pagado`) quedó al día en la corrección de la revisión; la primera versión de este reporte lo daba por hecho y no lo estaba.
 - Qué falta exactamente: que cada servicio regenere los suyos.
 - Dónde quedó: esta rama, compila.
 
@@ -46,10 +47,23 @@ Comando de cada fila: `./gradlew :servicios:<servicio>:<tarea> --tests '<clase>'
 | P1 | Con el encaje roto, un retiro ya pagado no se podía cerrar | `CU11InstruirRetiro` |
 | Pruebas | Dos pruebas de recarga fallaban cada tanto: un trabajo programado de otro contexto les tomaba la orden | `src/test/resources/config/application.properties` |
 
+## Corregido en la revisión
+| Gravedad | Quién | Qué pasaba | Qué pasa ahora |
+|---|---|---|---|
+| P0 | R1, T2, E2 | Ningún pago por QR a un negocio salía: la clave que se mandaba a `tarifas` no era un UUID | Clave UUID estable por pago |
+| P0 | E1 | Con cualquier tarifa cargada, `nucleo-financiero` no podía leer la respuesta de `tarifas`: ni retiro ni pago | Ignora los campos que no usa. También va en #991 |
+| P1 | R1 | Dos toques al retirar: el segundo recibía un rechazo | Los dos reciben la misma orden; la confirmación se gasta una vez |
+| P1 | R1 | Una clave ya usada en una transferencia marcaba como usado el QR de otro | Se rechaza (AP-CU12-06) y el QR queda intacto |
+| P1 | R1 | El registro escribía importes junto al identificador de la persona | Solo identificadores |
+| P1 | T2 | Con varios toques al pagar, algunos leían «no se te cobró nada» aunque se cobró | Todos reciben el comprobante; ante la duda, no se afirma que no se cobró |
+| P1 | E1 | Con costo, dos toques al retirar: `tarifas` contesta «en proceso» o «ya estaba aceptada» y se tomaba como rechazo | Se espera y se sigue: cuatro toques, una orden |
+
+Los dobles de `tarifas` ahora rechazan lo mismo que ella (sin token, clave que no es UUID, dos iguales a la vez), y `CU12ContraTarifasReal` la usa de verdad.
+
 ## Evidencia de dinero (regla 91.6)
 Salida literal y consultas en `evidencia/dinero-91-6.txt`.
 
-1. **Asientos.** Retiro de 300.00: debe 300.00 al saldo de la persona, haber 300.00 de custodia. Con costo: 100.00 = 98.00 de custodia + 2.00 de ingreso. Pago a un negocio de 150.00: debe a la persona, haber al negocio.
+1. **Asientos.** Retiro de 300.00: debe 300.00 al saldo de la persona, haber 300.00 de custodia. Con costo: 100.00 = 98.00 de custodia + 2.00 de ingreso. Pago a un negocio de 150.00: debe a la persona, haber al negocio. Con la `tarifas` real y comisión: 120.00 = 114.00 del negocio + 6.00 de ingreso.
 2. **Idempotencia.** El mismo retiro terminado dos veces: una transacción y un asiento. El mismo pago por QR dos veces, y ocho a la vez: uno solo.
 3. **Cuadre.** Retiro más reversa: las dos cuentas del mayor en 0.00.
 4. **Reversa.** CU-14 escribe el contra-asiento exacto y la orden queda REVERSADA.
@@ -75,11 +89,12 @@ Riesgo residual: la evidencia del pago por QR usa en este PR el propósito `RETI
 - **Saltos.** Retiro: nucleo → entregas (cuenta) y tarifas (costo). Pago a un negocio: nucleo → publicidad (¿activo?) y tarifas (comisión). Todos fuera de la transacción, con tiempo máximo y circuito.
 - **Contrato.** Con `entregas`, las dos mitades del pacto. Con `publicidad`, solo la mitad consumidora: la productora es de publicidad.
 - **Duplicado.** El mismo pedido dos veces y en paralelo, y dos réplicas del despacho a la vez: un solo efecto.
+- **Contrato con `tarifas`.** Las dos mitades del pacto `nucleo-financiero-tarifas-pago-por-qr-y-retiro.json`.
 - **Dependido caído.** Se probó con un servidor local que tarda, contesta 500 o está apagado: el retiro y el pago se rechazan sin tocar el saldo.
 - **Qué queda inconsistente.** Si el proveedor no contesta, la orden queda EN_PROCESO con el saldo retenido y el despacho vuelve a preguntar cada 30 segundos.
 
 ## No cubierto
-- Los servicios reales corriendo juntos (entregas, publicidad, tarifas, identidad, Kafka): se usaron dobles HTTP.
+- Los servicios reales corriendo juntos con esta versión. Con una anterior, T2 cargó, retiró y pagó por QR con los 17 servicios. Acá `entregas`, `publicidad` e `identidad` son dobles.
 - Un proveedor de desembolso real: no hay ninguno contratado (P-15). Para conectarlo hará falta el número de cuenta, que hoy está cifrado en `entregas` y no sale de ahí.
 - El servidor de TEST: no se tocó.
 - Una traza distribuida de punta a punta y pruebas de carga.
@@ -87,7 +102,7 @@ Riesgo residual: la evidencia del pago por QR usa en este PR el propósito `RETI
 ## Qué hay que configurar en TEST
 - `RETIRO_DESEMBOLSO_MODO=prueba` para poder terminar un retiro.
 - `QR_NEGOCIO_DE_PRUEBA_SOCIO=<id de un socio ACTIVO>` para el QR de prueba.
-- El parámetro `ENFRIAMIENTO_DE_CUENTA_DESTINO` de `tarifas` (en días, admite fracción): mientras no pase, la cuenta nueva no recibe retiros.
+- El parámetro `ENFRIAMIENTO_DE_CUENTA_DESTINO` de `tarifas` (en días, admite fracción): mientras no pase, la cuenta nueva no recibe retiros. **Hoy no tiene valor cargado: sin él la verificación de la cuenta responde 422 y nadie puede retirar** (lo halló T2). El número lo decide el usuario.
 
 ## Desvíos del plan
 - El destino del retiro se guarda como copia enmascarada en `instrumento_fondeo`, para que el historial muestre a dónde fue.
@@ -95,6 +110,7 @@ Riesgo residual: la evidencia del pago por QR usa en este PR el propósito `RETI
 - Se entrega en dos PR, como piden las reglas de la tanda.
 
 ## Riesgos residuales
+- La cotización reutilizable por otra cuenta (P1 de R1 en `tarifas`) se corrige en #991, que debe entrar antes que este PR.
 - El puerto viejo `ProveedorDeRetiro`, `instruirPago` y `ReconciliacionDeRetiros` siguen en el código, sin uso: deuda para otro trabajo.
 - Cada retiro deja una línea en el rastro de lectura de la cuenta de cobro.
 - El retiro del saldo de un socio no lo despacha este trabajo: sigue detrás de su bandera.
