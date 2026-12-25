@@ -45,7 +45,7 @@ class CU21CompensaRechazosTest extends BaseDeCompensacion {
                 new EntradaReembolso(
                         conReembolso.pago(), bob("100.00"), "DUPLICADO", "reemb-" + java.util.UUID.randomUUID()),
                 contextoDe(fixtura.usuario())));
-        transaccion.execute(t -> reembolsoCU.aprobar(pedido.reembolsoId(), contextoDe(fixtura.usuario())));
+        transaccion.execute(t -> aprobacionCU.aprobar(pedido.reembolsoId(), contextoDe(fixtura.usuario())));
         var a1 = aviso(conReembolso);
         assertThat(compensar(a1).resultado()).isEqualTo(Resultado.NO_COMPENSABLE);
         assertThat(estadoDelPago(conReembolso.pago())).isEqualTo("ACREDITADO");

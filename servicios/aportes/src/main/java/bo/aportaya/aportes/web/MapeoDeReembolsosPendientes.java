@@ -35,7 +35,11 @@ final class MapeoDeReembolsosPendientes {
         r.setMontoDelPago(p.montoDelPago().toString());
         r.setOtrosReembolsos(f.otros().toString());
         r.setQueda(f.queda().toString());
-        r.setImpedimento(f.loPidio() ? ReembolsoPendiente.ImpedimentoEnum.LA_PEDISTE : null);
+        if (f.loPidio()) {
+            r.setImpedimento(ReembolsoPendiente.ImpedimentoEnum.LA_PEDISTE);
+        } else if (f.loPago()) {
+            r.setImpedimento(ReembolsoPendiente.ImpedimentoEnum.TENES_PARTE);
+        }
         return r;
     }
 }

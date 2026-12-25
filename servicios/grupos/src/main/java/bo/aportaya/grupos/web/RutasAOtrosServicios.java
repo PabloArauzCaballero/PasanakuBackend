@@ -113,9 +113,10 @@ abstract class RutasAOtrosServicios extends RutasDelGrupo {
         return respuestas.consultarSiAdministroElGrupo(grupoId, sesion.actual());
     }
 
-    /** EJEC-19d: de que usuario es un participante; solo la identidad de servicio de garantia (regla 98.6). */
+    /** EJEC-19d y R-BIL-57: de que usuario es un participante; solo garantia y aportes, con su identidad de servicio (98.6). */
     @Override
     @Permiso("SERVICIO_GARANTIA")
+    @PermisoAlternativo("SERVICIO_APORTES")
     public ResponseEntity<TitularDelParticipante> consultarTitularDelParticipante(UUID participanteId) {
         Traza.marcarCasoDeUso("CU-25", participanteId.toString());
         return respuestas.consultarTitularDelParticipante(participanteId, sesion.actual());

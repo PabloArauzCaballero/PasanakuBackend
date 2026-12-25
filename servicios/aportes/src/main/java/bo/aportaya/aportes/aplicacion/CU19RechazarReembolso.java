@@ -10,9 +10,11 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.ZoneOffset;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * CU-19 · un reembolso pedido que no se va a hacer (condicion 160). Lo rechaza otra persona del cargo, o lo retira quien lo pidio;
@@ -30,6 +32,8 @@ public class CU19RechazarReembolso {
     private final RechazoDeReembolsoRepositorio rechazos;
     private final AuditoriaRepositorio auditoria;
     private final Reloj reloj;
+    private final InteresEnElReembolso interes;
+    private final TransactionTemplate transaccion;
 
     public CU19RechazarReembolso(
             Datos datos,
@@ -37,29 +41,41 @@ public class CU19RechazarReembolso {
             ObligacionRepositorio obligaciones,
             RechazoDeReembolsoRepositorio rechazos,
             AuditoriaRepositorio auditoria,
-            Reloj reloj) {
+            Reloj reloj,
+            InteresEnElReembolso interes,
+            PlatformTransactionManager transacciones) {
         this.datos = datos;
         this.pagos = pagos;
         this.obligaciones = obligaciones;
         this.rechazos = rechazos;
         this.auditoria = auditoria;
         this.reloj = reloj;
+        this.interes = interes;
+        this.transaccion = new TransactionTemplate(transacciones);
     }
 
     /** {@code delCargo}: tiene el permiso de autorizar. Sin el, solo retira el suyo: el ajeno se contesta como inexistente. */
-    @Transactional
     public void rechazar(UUID reembolsoId, String motivo, boolean delCargo, ContextoSesion ctx) {
         String limpio = motivo == null ? "" : motivo.strip();
         if (limpio.length() < MOTIVO_MINIMO) {
             throw new ErrorDeNegocio(
                     CodigoError.de(19, 8), "El motivo del rechazo tiene que explicar que paso, no resumirlo.");
         }
+        // R-BIL-57: igual que al aprobar. Quien no es del cargo solo retira el suyo y no necesita esta pregunta.
+        Optional<UUID> titular = delCargo ? interes.titularDeLaCuota(reembolsoId, ctx) : Optional.empty();
+        transaccion.executeWithoutResult(t -> cerrar(reembolsoId, limpio, delCargo, titular, ctx));
+    }
+
+    private void cerrar(UUID reembolsoId, String limpio, boolean delCargo, Optional<UUID> titular, ContextoSesion ctx) {
         var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         datos.conContexto(ctx, dsl -> {
             var reembolso = pagos.verReembolso(dsl, reembolsoId)
                     .filter(r -> delCargo || r.solicitadoPor().equals(ctx.usuarioId()))
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(19, 3), "Ese reembolso no existe."));
             boolean suyo = reembolso.solicitadoPor().equals(ctx.usuarioId());
+            if (!suyo) {
+                interes.exigirQueNoTengaParte(dsl, reembolso.pagoId(), titular, ctx.usuarioId());
+            }
             // El mismo candado que autorizar, reversar y cerrar: se resuelven de a uno, en el mismo orden (R8-23).
             obligaciones.bloquear(
                     dsl, pagos.ver(dsl, reembolso.pagoId()).orElseThrow().obligacionId());

@@ -70,7 +70,7 @@ class AuditoriaCriticaTest extends BaseDeAportes {
 
         UUID aprobadorId = fixtura.usuario();
         ContextoSesion ctxAprobador = contextoDe(aprobadorId);
-        transaccion.execute(t -> reembolsoCU.aprobar(solicitud.reembolsoId(), ctxAprobador));
+        transaccion.execute(t -> aprobacionCU.aprobar(solicitud.reembolsoId(), ctxAprobador));
 
         assertThat(contar(
                         """
