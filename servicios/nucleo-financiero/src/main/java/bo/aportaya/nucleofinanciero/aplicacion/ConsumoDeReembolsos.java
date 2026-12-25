@@ -3,6 +3,7 @@ package bo.aportaya.nucleofinanciero.aplicacion;
 import bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento.EntradaAsiento;
 import bo.aportaya.nucleofinanciero.dominio.OrigenAsiento;
 import bo.aportaya.nucleofinanciero.dominio.Partida;
+import bo.aportaya.nucleofinanciero.dominio.puertos.CuentasLogicas;
 import bo.aportaya.nucleofinanciero.infraestructura.AporteAplicadoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
@@ -47,9 +48,11 @@ import org.springframework.transaction.annotation.Transactional;
  *       NO se marca (AP-CU12-01): el reproceso lo aplica cuando haya fondos; no se deja un grupo en negativo.
  *   <li><b>Se avisa lo que se devolvio</b> ({@code reembolso_aplicado}, misma transaccion): si lo cobrado fue un recargo por
  *       mora, el dinero sale de la billetera del FONDO y garantia tiene que descontarlo del suyo.
- *   <li><b>Alcance</b>: solo el canal {@code BILLETERA_MOVIL} paso por una billetera. En los demas canales el reembolso
- *       sale por el proveedor y aca no se inventa su contrapartida ({@link Resultado#CANAL_SIN_BILLETERA}). Si el canal
- *       dice billetera y el cobro todavia no se consumio, se rechaza para reintentarse (AP-CU24-06).
+ *   <li><b>La cuota pagada por QR</b> tambien vuelve al saldo de la persona ({@code D grupos / H usuarios}): entro desde un
+ *       banco, pero esta en la custodia. Antes el evento se descartaba: {@code aportes} decia EJECUTADO y nadie devolvia nada.
+ *       <i>Provisorio: el destino lo confirma el usuario.</i>
+ *   <li><b>Alcance</b>: en cualquier otro canal no se inventa una contrapartida ({@link Resultado#CANAL_SIN_BILLETERA}). Si
+ *       el cobro todavia no se consumio, se rechaza para reintentarse (AP-CU24-06).
  * </ul>
  */
 @Service
@@ -84,6 +87,7 @@ public class ConsumoDeReembolsos {
     private final CU24RegistrarAsiento cu24;
     private final AsientoRepositorio asientos;
     private final CuentaContableRepositorio plan;
+    private final CuentasLogicas logicas;
     private final Outbox outbox;
     private final Reloj reloj;
     private final Consumidos consumidos = new Consumidos("nucleo_financiero");
@@ -96,6 +100,7 @@ public class ConsumoDeReembolsos {
             CU24RegistrarAsiento cu24,
             AsientoRepositorio asientos,
             CuentaContableRepositorio plan,
+            CuentasLogicas logicas,
             Outbox outbox,
             Reloj reloj) {
         this.datos = datos;
@@ -105,6 +110,7 @@ public class ConsumoDeReembolsos {
         this.cu24 = cu24;
         this.asientos = asientos;
         this.plan = plan;
+        this.logicas = logicas;
         this.outbox = outbox;
         this.reloj = reloj;
     }
@@ -117,7 +123,8 @@ public class ConsumoDeReembolsos {
             if (!consumidos.registrar(dsl, r.eventoId(), CONSUMIDOR)) {
                 return Salida.sinEfecto(Resultado.DUPLICADO);
             }
-            if (!CANAL_BILLETERA.equals(r.canal())) {
+            boolean porQr = ConsumoDeAportes.CANAL_QR.equals(r.canal());
+            if (!CANAL_BILLETERA.equals(r.canal()) && !porQr) {
                 return Salida.sinEfecto(Resultado.CANAL_SIN_BILLETERA);
             }
             if (r.monto().esCero() || r.monto().esNegativo()) {
@@ -152,11 +159,28 @@ public class ConsumoDeReembolsos {
                         Map.of("pagoId", r.pagoId().toString()));
             }
 
+            // La cuota por QR entro desde un banco y su otra pata es la custodia: la plata vuelve al saldo de la
+            // persona, no a
+            // la custodia, que nunca la solto.
+            UUID quienRecibe = porQr
+                    ? aportes.billeteraDelTitular(dsl, aporte.transaccionId())
+                            .orElseThrow(() -> new ErrorDeNegocio(
+                                    CodigoError.de(12, 2),
+                                    "La persona no tiene billetera donde recibir el reembolso: se reintenta.",
+                                    Map.of("pagoId", r.pagoId().toString())))
+                    : aporte.cuentaDelPagador();
+            String cuentaDeQuienRecibe = porQr
+                    ? logicas.codigoDe(
+                                    ConsumoDeAportes.SALDO_USUARIOS, r.monto().moneda())
+                            .orElseThrow(() -> new ErrorDeNegocio(
+                                    CodigoError.de(24, 2),
+                                    "El saldo de las personas no tiene cuenta del plan en esa moneda.",
+                                    Map.of("moneda", r.monto().moneda().name())))
+                    : codigo(dsl, delPagador.cuentaId());
+
             // Las dos billeteras, bloqueadas en orden de identificador (como CU-12: sin abrazo mortal).
-            List.of(aporte.cuentaDelPagador(), aporte.cuentaDestino()).stream()
-                    .sorted()
-                    .forEach(id -> cuentas.bloquear(dsl, id));
-            var pagador = cuentas.ver(dsl, aporte.cuentaDelPagador()).orElseThrow();
+            List.of(quienRecibe, aporte.cuentaDestino()).stream().sorted().forEach(id -> cuentas.bloquear(dsl, id));
+            var pagador = cuentas.ver(dsl, quienRecibe).orElseThrow();
             var destino = cuentas.ver(dsl, aporte.cuentaDestino()).orElseThrow();
             if (!pagador.operativa() || !destino.operativa()) {
                 throw new ErrorDeNegocio(
@@ -188,7 +212,7 @@ public class ConsumoDeReembolsos {
                                             BigDecimal.ZERO,
                                             r.monto().moneda()),
                                     new Partida(
-                                            codigo(dsl, delPagador.cuentaId()),
+                                            cuentaDeQuienRecibe,
                                             BigDecimal.ZERO,
                                             monto,
                                             r.monto().moneda())),
@@ -207,7 +231,7 @@ public class ConsumoDeReembolsos {
                     sinTitular,
                     List.of(
                             Pata.debito(aporte.cuentaDestino(), r.monto(), glosa),
-                            Pata.credito(aporte.cuentaDelPagador(), r.monto(), glosa)),
+                            Pata.credito(quienRecibe, r.monto(), glosa)),
                     new Vinculos(Optional.of(r.grupoId()), Optional.of(asiento.asientoId())),
                     ahora);
             outbox.emitir(dsl, AvisoDeReembolsoAplicado.de(r, aporte, delDestino.haber(), transaccionId));

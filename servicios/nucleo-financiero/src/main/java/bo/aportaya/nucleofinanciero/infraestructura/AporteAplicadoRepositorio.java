@@ -50,4 +50,20 @@ public class AporteAplicadoRepositorio {
                     cuenta.apply("CREDITO")));
         });
     }
+
+    /** La billetera, en la moneda del cobro, de la persona a cuyo nombre se cobro la cuota. */
+    public Optional<UUID> billeteraDelTitular(DSLContext dsl, UUID transaccionId) {
+        return Datos.comoSistema(dsl, () -> dsl
+                .fetch(
+                        """
+                                SELECT b.id FROM nucleo_financiero.transaccion_billetera t
+                                  JOIN nucleo_financiero.cuenta_billetera b
+                                    ON b.usuario_id = t.iniciada_por AND b.moneda = t.moneda AND b.tipo = 'USUARIO'
+                                 WHERE t.id = ? AND b.estado <> 'CERRADA'
+                                """,
+                        transaccionId)
+                .stream()
+                .findFirst()
+                .map(f -> f.get(0, UUID.class)));
+    }
 }
