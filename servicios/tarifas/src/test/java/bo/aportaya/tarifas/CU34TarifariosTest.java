@@ -110,7 +110,9 @@ class CU34TarifariosTest extends BaseDeTarifas {
             assertThat(c.tipoCambio()).isEqualTo("INCREMENTO");
             assertThat(c.requierePreaviso()).isTrue();
             assertThat(c.diasPreaviso()).isEqualTo(30);
-            assertThat(c.usuariosNotificados()).isEqualTo(340);
+            // 340 es a cuantos alcanza (la simulacion); avisados, todavia ninguno: publicar no es avisar.
+            assertThat(c.usuariosNotificados()).isZero();
+            assertThat(c.fechaAviso()).isEmpty();
         });
         assertThat(nueva.simulacion()).hasValueSatisfying(s -> {
             assertThat(s.deltaIngresoEstimado()).isEqualByComparingTo("1200.00");

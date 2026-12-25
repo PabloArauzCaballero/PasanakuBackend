@@ -159,13 +159,44 @@ public class CambioTarifarioRepositorio {
                 .execute();
     }
 
+    /** Publicado y todavia sin avisar: la fecha del aviso la pone {@link #anotarAviso} cuando consta que la gente lo tiene. */
+    public void anotarPublicacion(DSLContext dsl, UUID cambioId, String canal, OffsetDateTime ahora) {
+        dsl.update(DSL.table(DSL.name("tarifas", "cambio_tarifario")))
+                .set(DSL.field("canal_aviso", String.class), canal)
+                .set(DSL.field("publicado_en", OffsetDateTime.class), ahora)
+                .where(DSL.field("id", UUID.class).eq(cambioId))
+                .execute();
+    }
+
+    /** {@code false} si ya tenia fecha: un segundo aviso no mueve el preaviso. */
+    public boolean anotarAvisoGuardado(DSLContext dsl, UUID cambioId, int notificados, OffsetDateTime guardadoEn) {
+        return dsl.update(DSL.table(DSL.name("tarifas", "cambio_tarifario")))
+                        .set(DSL.field("fecha_aviso", OffsetDateTime.class), guardadoEn)
+                        .set(DSL.field("usuarios_notificados", Integer.class), notificados)
+                        .where(DSL.field("id", UUID.class).eq(cambioId))
+                        .and(DSL.field("fecha_aviso").isNull())
+                        .execute()
+                == 1;
+    }
+
+    /** Solo para mas tarde: la gente ya leyo una fecha y no puede encontrarse el precio nuevo antes. */
+    public void correrVigencia(DSLContext dsl, UUID tarifarioId, OffsetDateTime desde) {
+        dsl.update(DSL.table(DSL.name("catalogo", "tarifario")))
+                .set(DSL.field("vigente_desde", OffsetDateTime.class), desde)
+                .where(DSL.field("id", UUID.class).eq(tarifarioId))
+                .and(DSL.field("estado", String.class).eq("EN_PREAVISO"))
+                .and(DSL.field("vigente_desde", OffsetDateTime.class).lt(desde))
+                .execute();
+    }
+
     public Optional<Cambio> cambioDe(DSLContext dsl, UUID tarifarioNuevoId) {
         return dsl.select(
                         DSL.field("id", UUID.class),
                         DSL.field("tipo_cambio", String.class),
                         DSL.field("requiere_preaviso", Boolean.class),
                         DSL.field("dias_preaviso", Short.class),
-                        DSL.field("fecha_aviso", OffsetDateTime.class))
+                        DSL.field("fecha_aviso", OffsetDateTime.class),
+                        DSL.field("publicado_en", OffsetDateTime.class))
                 .from(DSL.table(DSL.name("tarifas", "cambio_tarifario")))
                 .where(DSL.field("tarifario_nuevo_id", UUID.class).eq(tarifarioNuevoId))
                 .fetchOptional(f -> new Cambio(
@@ -173,7 +204,8 @@ public class CambioTarifarioRepositorio {
                         f.get("tipo_cambio", String.class),
                         f.get("requiere_preaviso", Boolean.class),
                         f.get("dias_preaviso", Short.class),
-                        f.get("fecha_aviso", OffsetDateTime.class)));
+                        f.get("fecha_aviso", OffsetDateTime.class),
+                        f.get("publicado_en", OffsetDateTime.class)));
     }
 
     public UUID guardarSimulacion(
@@ -210,5 +242,10 @@ public class CambioTarifarioRepositorio {
             OffsetDateTime vigenteDesde) {}
 
     public record Cambio(
-            UUID id, String tipoCambio, boolean requierePreaviso, short diasPreaviso, OffsetDateTime fechaAviso) {}
+            UUID id,
+            String tipoCambio,
+            boolean requierePreaviso,
+            short diasPreaviso,
+            OffsetDateTime fechaAviso,
+            OffsetDateTime publicadoEn) {}
 }

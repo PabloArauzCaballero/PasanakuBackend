@@ -106,9 +106,8 @@ public class CU34PublicarTarifario {
             }
 
             boolean requierePreaviso = EntradaEnVigencia.exigePreaviso(entrada.tipoCambio());
-            // Una reduccion puede entrar sin preaviso, pero igual se publica y se
-            // registra: bajar el precio sin decirlo tambien deja al usuario sin saber
-            // que le cobran.
+            // Una reduccion puede entrar sin preaviso, pero igual se publica y se registra: bajar el precio sin decirlo
+            // tambien deja al usuario sin saber que le cobran.
             int dias = requierePreaviso ? entrada.diasPreaviso() : 0;
             var vigencia = new EntradaEnVigencia(ahora, dias, requierePreaviso);
 
@@ -141,7 +140,13 @@ public class CU34PublicarTarifario {
                     entrada.aprobadoPor(),
                     entrada.actaComite(),
                     ahora);
-            tarifarios.anotarAviso(dsl, cambioId, entrada.canalAviso(), entrada.usuariosImpactados(), ahora);
+            if (requierePreaviso) {
+                // El preaviso no corre desde aca: corre desde que consta que la gente tiene el aviso
+                // (AvisoDeTarifario).
+                tarifarios.anotarPublicacion(dsl, cambioId, entrada.canalAviso(), ahora);
+            } else {
+                tarifarios.anotarAviso(dsl, cambioId, entrada.canalAviso(), entrada.usuariosImpactados(), ahora);
+            }
             tarifarios.cambiarEstado(dsl, nuevoId, "BORRADOR", "EN_PREAVISO");
 
             outbox.emitir(
@@ -151,6 +156,7 @@ public class CU34PublicarTarifario {
                             "tarifario",
                             nuevoId,
                             Map.of(
+                                    "tarifarioId", nuevoId.toString(),
                                     "codigo", base.codigo(),
                                     "version", Integer.toString(base.version() + 1),
                                     "entraEnVigencia", vigencia.momento().toString(),
@@ -191,14 +197,18 @@ public class CU34PublicarTarifario {
 
             var vigencia = new EntradaEnVigencia(cambio.fechaAviso(), cambio.diasPreaviso(), cambio.requierePreaviso());
             // AP-CU34-01 · R-TAR-08.
-            if (cambio.requierePreaviso() && (cambio.fechaAviso() == null || !vigencia.cumplidoEn(ahora))) {
+            if (cambio.requierePreaviso() && cambio.fechaAviso() == null) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(34, 1),
+                        "Todavia no consta que se haya avisado a la gente: el preaviso no empezo.");
+            }
+            if (cambio.requierePreaviso() && !vigencia.cumplidoEn(ahora)) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(34, 1),
                         "El preaviso de " + cambio.diasPreaviso() + " dias todavia no se cumple.");
             }
 
-            // El anterior se cierra ANTES: si no, el EXCLUDE de R-TAR-01 rechaza el
-            // nuevo por solapamiento, que es exactamente lo que tiene que hacer.
+            // El anterior se cierra ANTES: si no, el EXCLUDE de R-TAR-01 rechaza el nuevo por solapamiento, como debe.
             tarifarios.sustituir(dsl, entradaAnterior(dsl, tarifarioNuevoId), ahora);
             if (!tarifarios.cambiarEstado(dsl, tarifarioNuevoId, nuevo.estado(), "VIGENTE")) {
                 throw new ErrorDeNegocio(

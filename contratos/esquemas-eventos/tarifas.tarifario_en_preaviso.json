@@ -9,12 +9,16 @@
     "entraEnVigencia": {
       "type": "string"
     },
+    "tarifarioId": {
+      "type": "string"
+    },
     "version": {}
   },
   "required": [
     "codigo",
     "diasPreaviso",
     "entraEnVigencia",
+    "tarifarioId",
     "version"
   ],
   "additionalProperties": false
