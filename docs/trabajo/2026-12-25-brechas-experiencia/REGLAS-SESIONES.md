@@ -358,7 +358,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 210 | TEST | El detalle de un integrante del grupo responde en la app, respetando quién puede ver el contacto y con qué consentimiento; un control impide lecturas sin transacción en todos los servicios | T1, R4, E8 |
 | 211 | PRODUCCIÓN | El teléfono de un integrante se comparte solo con la forma de permiso que elija el usuario, escrita en el reglamento y en la política; hasta entonces, apagado | T1, R4 |
 | 212 | PRODUCCIÓN | Una defensa, una apelación o una medida sin aviso confirmado que nadie atiende hace sonar un aviso a Cumplimiento por antigüedad | E6, E17, A1 |
-| 213 | PRODUCCIÓN | Cada tope de pedidos del borde tiene decidido y probado qué hace si su almacén no contesta, con mensaje claro y alarma | E10, E6, R4 |
+| 213 | PRODUCCIÓN | Con Redis caído el borde cierra según el ADR-060 (J-06), contesta 503 con un mensaje claro y avisa con una alarma | E10, E6, R4 |
 | 214 | TEST | Cumplimiento resuelve una apelación desde el backoffice, con otra persona, y quien apeló ve el resultado en la app; probado con servicios reales | E16, R6, R4, A1 |
 | 215 | TEST | La campana de la app muestra los avisos de la persona, los conserva al cerrar y cuenta bien los no leídos | E8, V1, R2 |
 | 216 | TEST | Un control contra listas simuladas se muestra como simulado en el alta y en Cumplimiento, y producción no arranca con ellas | E7, R4, R2, D1 |
