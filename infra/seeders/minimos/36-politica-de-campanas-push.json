@@ -1,7 +1,7 @@
 {
   "descripcion": "Política inicial de los avisos comerciales por push (ADR-086): horario de descanso y tope por persona.",
   "entorno": "minimo",
-  "estado": "Valores confirmados por el usuario el 2026-12-25, comunicados por la orquestadora de la sesión. Se cambian desde el backoffice con una fila nueva.",
+  "estado": "⚠ PROVISORIO — valores propuestos el 2026-12-25 (docs/trabajo/2026-12-25-e8-push-anuncios), sin fuente normativa. Se informaron al usuario, que no los objetó ni los confirmó uno por uno. Se confirman o cambian desde el backoffice con una fila nueva.",
   "bloques": [
     {
       "tabla": "politica_marketing",
@@ -13,7 +13,7 @@
           "descanso_hasta": "09:00",
           "maximo_envios": 2,
           "ventana_dias": 7,
-          "provisoria": false,
+          "provisoria": true,
           "definida_por": null,
           "vigente_desde": "2026-12-25T00:00:00-04:00"
         }

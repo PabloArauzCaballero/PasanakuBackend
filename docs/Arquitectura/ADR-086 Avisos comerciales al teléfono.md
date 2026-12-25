@@ -29,7 +29,7 @@ ya tenía el adaptador de Firebase y Apple y los avisos de la cuenta; no tenía 
 4. **Una fila por persona y campaña**, reclamada con `SKIP LOCKED` y una reserva con vencimiento. Si el proceso muere entre
    la respuesta del proveedor y su anotación, no se reintenta a ciegas: se prefiere un aviso de menos a uno repetido.
 5. **Descanso y tope** en `politica_marketing`, que solo agrega filas. Los valores sembrados (20:00 a 09:00, 2 cada 7 días)
-   los confirmó el usuario el 2026-12-25 (comunicado por la orquestadora).
+   son **provisorios**: se informaron al usuario, que no los objetó, pero nadie los confirmó expresamente.
 6. **Se mide lo que se puede medir.** «Aceptado» no es «recibido». «Recibido y visto» va siempre sin medición.
 7. **La conversión se cuenta cuando el mayor aplica el pago**, no cuando se cobra, porque un cobro puede compensarse.
 8. **El texto es igual para todos** y el destino sale de una lista cerrada de pantallas que no mueven dinero.

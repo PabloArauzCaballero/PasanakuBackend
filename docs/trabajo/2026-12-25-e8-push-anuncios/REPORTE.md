@@ -66,7 +66,7 @@
 ## Decisiones y ambigüedades
 - **Falta que Legal confirme** el texto del permiso (versión 1). Cambiarlo es una versión nueva.
 - Del retiro queda la fecha, no el origen (IP y equipo): la base solo deja escribir la fecha.
-- Descanso (20:00 a 09:00) y tope (2 cada 7 días): confirmados, según la orquestadora.
+- **Falta confirmar expresamente** el descanso (20:00 a 09:00) y el tope (2 cada 7 días). Se informaron al usuario, que no los objetó. La pantalla los muestra como provisorios.
 - `ADMIN_PLATAFORMA` y `SUPER_ADMIN` reciben `PUBLICIDAD_ADMINISTRAR`, que no abre nada de socios.
 - Deuda, sanción, restricción, entrega de la bolsa y transferencia recibida van en neutro en la pantalla bloqueada (acordado con la orquestadora y R3).
 - `menu.ts` es de E5: la orquestadora autorizó cambiar tres `requiere`.

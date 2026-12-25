@@ -20,7 +20,7 @@
 ### Ambigüedades y supuestos
 - El administrador recibe `PUBLICIDAD_ADMINISTRAR`, un permiso nuevo que no abre altas ni cuentas de socios (pedido de la orquestadora y de R3).
 - El consentimiento de marketing vive en `identidad.consentimiento` (tipo `MARKETING`), en un PR propio (pedido de la orquestadora).
-- Límite de frecuencia y horario de descanso de marketing: confirmados el 2026-12-25 (20:00 a 09:00, 2 cada 7 días), según la orquestadora.
+- Límite de frecuencia y horario de descanso de marketing: provisorios (20:00 a 09:00, 2 cada 7 días). Informados al usuario; falta confirmación expresa.
 - Factura de publicidad ya cobrada: qué hacer con el importe (propuesta: saldo a favor). La orquestadora se lo lleva al usuario; mientras, se rechaza.
 - El asiento del ingreso nace al cobrar (CU-104). Para Contabilidad: si además se devenga al facturar.
 - Conversión de una campaña push: definición provisoria en ADR-086. Confirmar con el usuario.
