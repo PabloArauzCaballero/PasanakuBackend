@@ -1,4 +1,4 @@
-> **AVANCE: 5 / 5 — 100 %.**
+> **AVANCE: 6 / 6 — 100 %.**
 
 # Reporte — Que núcleo no pueda correr sin asientos y en silencio
 
@@ -13,6 +13,7 @@
 | H1.S1.M3 | `aportaya_mayor_consumo_encendido{consumo}` vale 1 o 0 | imagen real → recolector → Prometheus | PASS |
 | H1.S1.M4 | `CUENTAS_LOGICAS_APTO_PRODUCCION` se lee del entorno, con omisión `false` | `docker-compose.coolify.yml` generado; arranques con y sin la variable | PASS |
 | H1.S1.M5 | Suite del servicio, cobertura y guardias | ver Evidencia | PASS |
+| H1.S1.M6 | Un valor con espacios («true ») ya no pasa por encendido, y un perfil que no se reconoce (`prod`) cuenta como producción | `InterruptoresTest` compara con Spring; la guarda anterior falla 7 casos; imagen real | PASS |
 
 ## A medias
 ninguna
@@ -36,7 +37,7 @@ Started Aplicacion
 aportaya_mayor_consumo_encendido consumo=aportes nucleo-financiero = 1
 aportaya_mayor_consumo_encendido consumo=asientos nucleo-financiero = 0
 ```
-Suite (`test`, `webTest`, `contractTest`, `integrationTest` y `jacocoTestCoverageVerification` de `nucleo-financiero`): `BUILD SUCCESSFUL in 4m 46s`.
+Suite (`check` de `comun-web`; `test`, `webTest`, `contractTest`, `integrationTest` y `jacocoTestCoverageVerification` de `nucleo-financiero`): `BUILD SUCCESSFUL in 5m 42s`.
 - Artifact de capturas: ninguno, sin cambio visual.
 
 ### Seguridad (90.6)
@@ -60,7 +61,8 @@ No cambia ningún asiento, importe, clave de idempotencia ni redondeo: solo deci
 - TEST corre con `PERFIL_SPRING=local`, así que no cambia de comportamiento.
 
 ## Decisiones y ambigüedades
-- Se compara con el texto `true`, como hace Spring al crear los consumidores: `on` o `1` cuentan como apagado.
+- Se compara con el texto `true`, como hace Spring al crear los consumidores: `on`, `1` o un espacio de más cuentan como apagado. La primera versión recortaba el valor: lo encontró R4.
+- `local`, `test` y `staging` son los únicos perfiles donde se admite el libro apagado. Sin perfil, tampoco arranca.
 - El consumo de socios no se vigila: nace apagado por decisión.
 - Confirmar los códigos `CUENTA_LOGICA_*`: Contabilidad (ambigüedad A5, ya abierta).
 - El comentario de `application.yml` sobre esta guarda quedó corto; lo ajusta la dueña del servicio, que ya tiene ese archivo en cambio.

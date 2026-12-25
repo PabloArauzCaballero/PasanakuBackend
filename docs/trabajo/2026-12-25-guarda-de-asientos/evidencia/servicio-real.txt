@@ -19,3 +19,27 @@ El consumo de asientos esta apagado (CONSUMO_DE_ASIENTOS_HABILITADO): la plata s
 Started Aplicacion
 aportaya_mayor_consumo_encendido consumo=aportes nucleo-financiero = 1
 aportaya_mayor_consumo_encendido consumo=asientos nucleo-financiero = 0
+
+== Segunda vuelta (hallazgos de R4)
+== produccion, CONSUMO_DE_ASIENTOS_HABILITADO="true " (con un espacio)
+Application run failed
+El consumo de asientos esta apagado (CONSUMO_DE_ASIENTOS_HABILITADO): la plata se mueve y el libro contable no se entera. En produccion no se arranca asi: ponelo en true.
+   en el contenedor: [CONSUMO_DE_ASIENTOS_HABILITADO=true ]
+== perfil "prod", asientos apagados
+Application run failed
+El consumo de asientos esta apagado (CONSUMO_DE_ASIENTOS_HABILITADO): la plata se mueve y el libro contable no se entera. En produccion no se arranca asi: ponelo en true.
+== produccion, todo confirmado
+Started Aplicacion
+
+== con la guarda como estaba
+GuardiaDeCuentasLogicasTest > rechaza un perfil que no reconoce con los asientos apagados: cuenta como produccion > [1] perfiles=prod FAILED
+GuardiaDeCuentasLogicasTest > rechaza un perfil que no reconoce con los asientos apagados: cuenta como produccion > [2] perfiles=Production FAILED
+GuardiaDeCuentasLogicasTest > rechaza un perfil que no reconoce con los asientos apagados: cuenta como produccion > [3] perfiles=otro FAILED
+GuardiaDeCuentasLogicasTest > rechaza arrancar en produccion con los aportes en un valor que Spring no toma por encendido > [5] valor= true FAILED
+GuardiaDeCuentasLogicasTest > rechaza arrancar en produccion con los aportes en un valor que Spring no toma por encendido > [6] valor=true  FAILED
+GuardiaDeCuentasLogicasTest > rechaza arrancar en produccion con los asientos apagados, tambien si el valor parece encendido y Spring no lo toma > [5] valor= true FAILED
+GuardiaDeCuentasLogicasTest > rechaza arrancar en produccion con los asientos apagados, tambien si el valor parece encendido y Spring no lo toma > [6] valor=true  FAILED
+> Task :servicios:nucleo-financiero:test FAILED
+BUILD FAILED in 12s
+== corregida
+BUILD SUCCESSFUL in 11s
