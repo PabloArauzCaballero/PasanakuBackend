@@ -59,10 +59,8 @@ public final class Outbox {
                         DSL.val(comoJson(evento.carga())),
                         DSL.val(comoJson(metadatos)),
                         DSL.val(evento.correlationId()),
-                        // `now()` es el inicio de la transaccion: todos sus eventos empataban, y uno que espero un
-                        // bloqueo
-                        // quedaba con hora anterior al que lo hizo esperar. Esta es la hora de la escritura: da el
-                        // orden.
+                        // La hora de la escritura, no la del inicio de la transaccion (`now()`): con esa,
+                        // todos sus eventos empataban y el orden se perdia.
                         DSL.field("clock_timestamp()"),
                         DSL.val("PENDIENTE"),
                         DSL.val((short) 0))
