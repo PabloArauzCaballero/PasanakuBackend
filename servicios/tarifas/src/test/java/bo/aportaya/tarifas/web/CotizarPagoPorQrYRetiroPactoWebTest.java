@@ -9,7 +9,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
@@ -113,7 +115,7 @@ class CotizarPagoPorQrYRetiroPactoWebTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @ValueSource(strings = {"pago-por-qr", "retiro-con-costo"})
+    @ValueSource(strings = {"pago-por-qr", "retiro-con-costo", "recarga-con-costo"})
     @DisplayName("pacto · correcto: la peticion es aceptada y la respuesta es exactamente el ejemplo")
     void correcto(String id) throws Exception {
         JsonNode i = interaccion(id);
@@ -147,5 +149,36 @@ class CotizarPagoPorQrYRetiroPactoWebTest {
         pedir(sin.path("peticion"), "OTRO_PERMISO")
                 .andExpect(status().is(sin.at("/respuesta/estado").asInt()));
         verifyNoInteractions(cu30);
+    }
+
+    private ResultActions aceptar(JsonNode i, String... permisos) throws Exception {
+        return mvc.perform(post(i.at("/peticion/ruta").asText()).with(Sesiones.como("PARTICIPANTE", permisos)))
+                .andExpect(status().is(i.at("/respuesta/estado").asInt()));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"aceptar", "aceptar-otra-vez"})
+    @DisplayName("pacto · correcto: aceptar contesta 200 las dos veces; `aceptada=false` dice que ya lo estaba")
+    void aceptacion(String id) throws Exception {
+        JsonNode i = interaccion(id);
+        when(cu30.aceptar(any(), any()))
+                .thenReturn(i.at("/respuesta/ejemplo/aceptada").asBoolean());
+
+        var cuerpo =
+                aceptar(i, "BILLETERA_OPERAR").andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+
+        assertThat(JSON.readTree(cuerpo)).isEqualTo(i.at("/respuesta/ejemplo"));
+    }
+
+    @Test
+    @DisplayName("pacto · invalido: la cotizacion de otra cuenta no se acepta (422 AP-CU30-02)")
+    void aceptarLaAjena() throws Exception {
+        JsonNode i = interaccion("aceptar-la-de-otra-cuenta");
+        // Que CU-30 la niega de verdad, con la base, lo prueba CU30CotizacionAjenaTest.
+        when(cu30.aceptar(any(), any()))
+                .thenThrow(new ErrorDeNegocio(CodigoError.de(30, 2), "Esa cotizacion no existe."));
+
+        aceptar(i, "BILLETERA_OPERAR")
+                .andExpect(jsonPath("$.codigo").value(i.at("/respuesta/codigo").asText()));
     }
 }
