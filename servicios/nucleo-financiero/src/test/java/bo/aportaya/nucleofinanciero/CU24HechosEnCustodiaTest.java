@@ -65,6 +65,10 @@ class CU24HechosEnCustodiaTest extends BaseDeCustodia {
     void cadaHechoSolo(String nombre, String[] lineas) {
         desdeCero(d -> {
             enCero(d, DE_LA_EMPRESA);
+            // Con saldos previos: una entrega sola dejaria a los grupos en negativo, que es otro aviso.
+            for (String ajena : new String[] {"2.1.01", "2.1.02", "2.1.03", "2.1.04", "2.3.02"}) {
+                asiento(d, "1.1.01", ajena, "1000.00");
+            }
             asiento(d, lineas);
             assertThat(alarma(d).subList(2, 4)).as(nombre).containsExactly(0, 0);
 
@@ -83,6 +87,7 @@ class CU24HechosEnCustodiaTest extends BaseDeCustodia {
     void laSecuenciaDelMoroso() {
         desdeCero(d -> {
             asiento(d, "D 1.1.01 1000", "H 2.1.01 1000");
+            asiento(d, "D 1.1.01 50", "H 2.1.03 50");
             asiento(d, "D 2.1.01 300", "H 2.1.02 300");
             sinAviso(d, "recargo", "D 1.2.02 5", "H 2.1.03 5");
             sinAviso(d, "cobertura", "D 2.1.03 100", "H 2.1.02 100", "D 1.2.02 100", "H 2.1.03 100");

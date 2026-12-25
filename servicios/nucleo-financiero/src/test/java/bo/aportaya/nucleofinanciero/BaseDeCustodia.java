@@ -92,6 +92,12 @@ abstract class BaseDeCustodia extends BaseDeCU24 {
         }
     }
 
+    /** Cuantas cuentas ajenas quedaron en negativo, y cuales. */
+    static List<Object> enNegativo(DSLContext d) {
+        return d.fetchSingle("SELECT en_negativo, cuentas_en_negativo FROM aportes.fn_ops_diferencia_de_custodia()")
+                .intoList();
+    }
+
     /** Lo que ve la alarma: faltan, sobran, y lo mismo contando lo que va en camino. */
     static List<Object> alarma(DSLContext d) {
         d.execute("SET LOCAL ROLE rol_alarmas");

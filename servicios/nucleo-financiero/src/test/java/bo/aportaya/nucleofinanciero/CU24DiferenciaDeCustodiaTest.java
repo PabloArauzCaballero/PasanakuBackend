@@ -84,6 +84,48 @@ class CU24DiferenciaDeCustodiaTest extends BaseDeCustodia {
     }
 
     @Test
+    @DisplayName(
+            "cuadre: el fondo de garantía en negativo no tapa el centavo que les falta a las personas, y dice qué cuenta es")
+    void unNegativoNoCompensa() {
+        desdeCero(d -> {
+            asiento(d, "1.1.01", "2.1.01", "1000.00");
+            asiento(d, "2.1.01", "1.1.01", "0.01");
+            assertThat(alarma(d)).containsExactly(0, 0, 0, 0);
+
+            asiento(d, "2.1.03", "1.1.01", "0.01");
+            assertThat(alarma(d)).as("se deben 999,99 y hay 999,98").containsExactly(1, 0, 1, 0);
+            assertThat(enNegativo(d)).containsExactly(1, "2.1.03 BOB");
+
+            asiento(d, "1.1.01", "4.9.99", "0.02");
+            assertThat(alarma(d)).as("sobra un centavo: no falta plata").containsExactly(0, 1, 0, 1);
+            assertThat(enNegativo(d)).as("y el negativo se sigue viendo").containsExactly(1, "2.1.03 BOB");
+        });
+    }
+
+    @Test
+    @DisplayName("cuadre: la custodia en negativo empeora el faltante, y el negativo de una moneda no toca a la otra")
+    void custodiaEnNegativoYDosMonedas() {
+        desdeCero(d -> {
+            asiento(d, "4.9.99", "1.1.01", "10.00");
+            assertThat(alarma(d)).as("custodia en -10 y no se debe nada").containsExactly(1, 0, 1, 0);
+            assertThat(enNegativo(d)).as("la custodia no es ajena").containsExactly(0, null);
+            asiento(d, "1.1.01", "4.9.99", "10.00");
+
+            // El saldo se pone a mano: con el plan de hoy, una cuenta en dolares no se puede asentar contra estas.
+            d.execute(
+                    "UPDATE nucleo_financiero.cuenta_contable SET moneda = 'USD', saldo = -5 WHERE codigo = '2.1.03'");
+            asiento(d, "1.1.01", "2.1.01", "1000.00");
+            assertThat(alarma(d))
+                    .as("bolivianos cuadra; en dólares no se debe nada")
+                    .containsExactly(0, 0, 0, 0);
+            assertThat(enNegativo(d)).containsExactly(1, "2.1.03 USD");
+
+            asiento(d, "4.9.99", "1.1.01", "0.01");
+            assertThat(alarma(d)).as("falta en bolivianos, una sola moneda").containsExactly(1, 0, 1, 0);
+        });
+    }
+
+    @Test
     @DisplayName("rechaza a quien no es la alarma, y la alarma no puede leer las cuentas")
     void soloLaAlarma() {
         assertThatThrownBy(() -> DSL.using(ComoElServicio.conRol("svc_nucleo_financiero"), SQLDialect.POSTGRES)
