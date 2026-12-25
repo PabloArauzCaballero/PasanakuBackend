@@ -53,6 +53,7 @@
 
 ## Decisiones y ambigüedades
 - **Falta que Contabilidad decida** el plazo de vencimiento de la factura de publicidad (sin él, `erp` no la consume) y si el ingreso se devenga al facturar.
+- Las preguntas para Contabilidad están en [decision-contabilidad-publicidad.md](./decision-contabilidad-publicidad.md). Cobrar no genera asiento hoy, también en `dev`: nadie consume `erp.cobro_registrado`.
 - La cuenta por cobrar nace sin tercero: `publicidad` y `erp` no comparten todavía la identidad comercial del anunciante.
 - `ADMIN_PLATAFORMA` y `SUPER_ADMIN` reciben `PUBLICIDAD_ADMINISTRAR`, que no abre nada de socios.
 - Deuda, sanción, restricción, entrega de la bolsa y transferencia recibida van en neutro en la pantalla bloqueada (acordado con la orquestadora y R3).
