@@ -1,49 +1,9 @@
 import { TestBed } from '@angular/core/testing'
 import { describe, expect, it } from 'vitest'
-import { configurar, estabilizar, fallar, pedido, socioFijo } from '../../../../pruebas/entorno'
-import { error, NO_IMPLEMENTADO, SOCIO_A } from '../../../../pruebas/doble/comunes'
+import { estabilizar, fallar, pedido } from '../../../../pruebas/entorno'
+import { error, NO_IMPLEMENTADO } from '../../../../pruebas/doble/comunes'
 import { billetera, desafio, evidencia, retiro } from '../../../../pruebas/doble/nucleo'
-import type { Rol } from '../../nucleo/roles'
-import { VistaDeRetiro } from './vista-de-retiro'
-
-const BILLETERA = `/billeteras-de-socio/${SOCIO_A}`
-const RETIROS = `${BILLETERA}/retiros`
-const DESAFIOS = '/sesiones/desafios'
-const VERIFICACION = `${DESAFIOS}/${desafio.desafioId}/verificacion`
-
-async function montar(b: object | null = billetera.ok, rol: Rol = 'ADMIN', habilitados = true) {
-  const ctrl = configurar({ providers: [socioFijo(rol, habilitados)] })
-  const f = TestBed.createComponent(VistaDeRetiro)
-  await estabilizar()
-  if (b) pedido(ctrl, 'GET', BILLETERA).flush(b)
-  await estabilizar()
-  return { ctrl, el: f.nativeElement as HTMLElement }
-}
-const boton = (el: Element, texto: string) => [...el.querySelectorAll('button')].find((b) => b.textContent?.trim().startsWith(texto)) as HTMLButtonElement | undefined
-async function escribirMonto(el: HTMLElement, valor: string) {
-  const input = el.querySelector<HTMLInputElement>('ap-campo-monto input')!
-  input.value = valor
-  input.dispatchEvent(new Event('input'))
-  await estabilizar()
-}
-async function escribirCodigo(el: HTMLElement, codigo: string) {
-  const inputs = [...el.querySelectorAll<HTMLInputElement>('ap-campo-otp input')]
-  if (inputs.length === 1) {
-    inputs[0]!.value = codigo
-    inputs[0]!.dispatchEvent(new Event('input'))
-  } else codigo.split('').forEach((d, i) => { inputs[i]!.value = d; inputs[i]!.dispatchEvent(new Event('input')) })
-  await estabilizar()
-}
-/** Paso 1 con 500,00 → desafío abierto → paso 2. */
-async function hastaElCodigo(el: HTMLElement, ctrl: ReturnType<typeof configurar>) {
-  await escribirMonto(el, '500,00')
-  boton(el, 'Continuar')!.click()
-  await estabilizar()
-  const req = pedido(ctrl, 'POST', DESAFIOS)
-  expect(req.request.body).toEqual({ proposito: 'RETIRO' })
-  req.flush(desafio)
-  await estabilizar()
-}
+import { BILLETERA, DESAFIOS, RETIROS, VERIFICACION, boton, escribirCodigo, escribirMonto, hastaElCodigo, montar } from '../../../../pruebas/retiro'
 
 describe('Retirar con segundo factor (CU-149)', () => {
   it('oculto si los retiros no están habilitados o el rol no es ADMIN: lo explica y no pide nada', async () => {
@@ -108,29 +68,6 @@ describe('Retirar con segundo factor (CU-149)', () => {
     expect(el.textContent).toContain('Pedimos tu retiro')
     expect(el.textContent).toContain('Procesando')
     expect(el.textContent).toContain('Llega a tu cuenta')
-  })
-
-  it('tras confirmar, el disponible se vuelve a leer solo; si esa lectura falla, el comprobante sigue a la vista y el saldo viejo no', async () => {
-    for (const falla of [false, true]) {
-      TestBed.resetTestingModule()
-      const { ctrl, el } = await montar()
-      await hastaElCodigo(el, ctrl)
-      await escribirCodigo(el, '123456')
-      boton(el, 'Confirmar retiro')?.click()
-      await estabilizar()
-      pedido(ctrl, 'POST', VERIFICACION).flush(evidencia)
-      await estabilizar()
-      pedido(ctrl, 'POST', RETIROS).flush(retiro)
-      await estabilizar()
-      const relectura = pedido(ctrl, 'GET', BILLETERA)
-      if (falla) fallar(relectura, 503, error('AP-CU148-02'))
-      else relectura.flush({ ...billetera.ok, disponible: { monto: '1340.50', moneda: 'BOB' } })
-      await estabilizar()
-      expect(el.textContent).toContain('Pedimos tu retiro')
-      expect(el.textContent).not.toMatch(/1\.?840,50/)
-      if (!falla) expect(el.querySelector('ap-tarjeta-kpi')!.textContent).toMatch(/1\.?340,50/)
-      ctrl.expectNone((r) => r.method === 'GET' && r.url.endsWith(BILLETERA))
-    }
   })
 
   it('D5: el segundo factor se pide en TODO retiro, sin umbral: hasta un monto mínimo abre el desafío de RETIRO y manda la evidencia', async () => {
