@@ -128,7 +128,7 @@ const seoEstadoRegulatorio: MetaDeRuta = {
   descripcion: 'Estado regulatorio de AportaYa: todavía sin autorización de la ASFI (Res. ASFI/540/2025).',
   actualizado: '2026-12-25',
   jsonLd: [
-    paginaWeb({ titulo: 'Estado regulatorio', descripcion: 'El estado real del trámite de licencia de AportaYa ante la ASFI.', ruta: '/legal/estado-regulatorio', actualizado: '2026-12-25' }),
+    paginaWeb({ titulo: 'Estado regulatorio', descripcion: 'Qué autorización tiene hoy AportaYa.', ruta: '/legal/estado-regulatorio', actualizado: '2026-12-25' }),
     migaDePan([INICIO, { nombre: 'Legal', ruta: '/legal/estado-regulatorio' }, { nombre: 'Estado regulatorio', ruta: '/legal/estado-regulatorio' }]),
   ],
 }
