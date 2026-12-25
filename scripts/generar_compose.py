@@ -202,6 +202,7 @@ DE_DESARROLLO = {
     "PORTAL_SOCIOS_URL": "http://localhost:4300",
     # Cumplimiento · doble declarado de listas (R0 #639 H2): solo el perfil local lo habilita (`habilitado`); estos dos
     # valores son sus datos SINTETICOS de desarrollo.
+    "DILIGENCIAS_REPUBLICAR_AL_ARRANCAR": "false",
     "CRIBADO_DOBLE_DISPONIBLE": "true",
     "CRIBADO_DOBLE_REGISTROS": "Empresa Sintetica Restringida SRL|9990001;Comercial Ficticia de Prueba SA|",
     # MKT Ola 2 (CU-143, CU-147): configuracion NO secreta del socio; mismos valores que el application.yml de publicidad.
@@ -556,6 +557,7 @@ DE_ENTORNO = {
     # CU-145: la URL publica del portal del socio en TEST (la pone quien opera el entorno).
     "PORTAL_SOCIOS_URL": "${PORTAL_SOCIOS_URL:-}",
     # Cumplimiento · el doble de listas NO se habilita en TEST (R0 #639 H2): sin fuente real el cribado falla cerrado (503).
+    "DILIGENCIAS_REPUBLICAR_AL_ARRANCAR": "${DILIGENCIAS_REPUBLICAR_AL_ARRANCAR:-false}",
     "CRIBADO_DOBLE_DISPONIBLE": "${CRIBADO_DOBLE_DISPONIBLE:-false}",
     "CRIBADO_DOBLE_REGISTROS": "${CRIBADO_DOBLE_REGISTROS:-}",
     # CU-143 / CU-147: lista de documentos que el expediente exige (a confirmar con legal), nivel de KYC del representante

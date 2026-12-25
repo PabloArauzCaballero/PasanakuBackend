@@ -23,14 +23,14 @@ import org.junit.jupiter.api.Test;
 class EventosReservadosContratoTest {
 
     private static final Pattern EMITIDO =
-            Pattern.compile("new EventoDominio\\(\\s*\"(cumplimiento\\.[a-z_]+)\"", Pattern.DOTALL);
+            Pattern.compile("(?:new EventoDominio\\(\\s*|TIPO = )\"(cumplimiento\\.[a-z_]+)\"", Pattern.DOTALL);
     private static final Pattern TEMA_RESERVADO =
             Pattern.compile("umbral|uif|operacion|pep|sospech|limites|perfil|kyc|alerta|decidido|triad");
     /** Los unicos que dicen de quien son, con los unicos campos que pueden llevar. Sumar uno es una decision, no un olvido. */
     private static final Map<String, Set<String>> CON_PERSONA = Map.of(
             "cumplimiento.consentimiento_registrado", Set.of("usuarioId", "finalidad"),
             "cumplimiento.contrato_aceptado", Set.of("usuarioId", "contratoId", "version"),
-            "cumplimiento.diligencia_elevada", Set.of("usuarioId", "nivel"),
+            "cumplimiento.diligencia_elevada", Set.of("usuarioId", "nivel", "elevadaEn"),
             "cumplimiento.diligencia_observada", Set.of("usuarioId", "faltantes"));
 
     /** El extractor no puede armar su esquema; su carga son datos de la prueba de continuidad, sin personas. */

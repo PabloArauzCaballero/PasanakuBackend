@@ -94,6 +94,10 @@ management:
 # Umbrales y plazos de cumplimiento. Estan aca y no en el codigo porque son
 # decisiones de negocio: se mueven sin desplegar (invariante 10).
 cumplimiento:
+  diligencias:
+    # Condicion 106 · puesta al dia: al arrancar vuelve a publicar la ultima diligencia completa de cada persona, para que
+    # nucleo-financiero alcance las aprobadas antes de escucharlas. Repetirla no cambia nada; se enciende una vez y se apaga.
+    republicar-al-arrancar: ${DILIGENCIAS_REPUBLICAR_AL_ARRANCAR:false}
   riesgos:
     # Cuanto tiene un plan de accion para regularizarse antes de escalar.
     dias-de-regularizacion: 30

@@ -1,6 +1,7 @@
 package bo.aportaya.cumplimiento.infraestructura;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -104,6 +105,47 @@ public class DiligenciaRepositorio {
                 .where(DSL.field("id", UUID.class).eq(diligenciaId))
                 .execute();
     }
+
+    /**
+     * La ultima diligencia completa de cada persona, de a tramos por persona. Solo los niveles que tienen topes: CONTINUA es
+     * seguimiento, no un nivel de billetera.
+     *
+     * <p>{@code aMano}: despues de aprobada cambio algo que hoy la frenaria —un caso abierto, otra diligencia sin aprobar o una
+     * declaracion PEP—. No se eleva sola: la resuelve Cumplimiento.
+     */
+    public List<Completa> ultimasCompletas(DSLContext dsl, Optional<UUID> despuesDe, int cuantas) {
+        return dsl.fetch(
+                        """
+                        SELECT d.id, d.usuario_id, d.tipo, d.completada_en,
+                               EXISTS (SELECT 1 FROM cumplimiento.caso_investigacion_lft x
+                                        WHERE x.usuario_id = d.usuario_id AND x.cerrado_en IS NULL)
+                               OR EXISTS (SELECT 1 FROM cumplimiento.debida_diligencia x
+                                           WHERE x.usuario_id = d.usuario_id AND x.id <> d.id AND x.estado <> 'COMPLETA'
+                                             AND x.iniciada_en >= d.iniciada_en)
+                               OR EXISTS (SELECT 1 FROM cumplimiento.declaracion_pep x
+                                           WHERE x.usuario_id = d.usuario_id AND x.es_pep AND x.declarada_en > d.completada_en
+                                             AND (x.hasta IS NULL OR x.hasta >= current_date)) AS a_mano
+                          FROM (SELECT DISTINCT ON (usuario_id) id, usuario_id, tipo, iniciada_en, completada_en
+                                  FROM cumplimiento.debida_diligencia
+                                 WHERE estado = 'COMPLETA' AND completada_en IS NOT NULL
+                                   AND tipo IN ('SIMPLIFICADA', 'ESTANDAR', 'AMPLIADA', 'REFORZADA')
+                                   AND (?::uuid IS NULL OR usuario_id > ?::uuid)
+                                 ORDER BY usuario_id, completada_en DESC, id
+                                 LIMIT ?) d
+                         ORDER BY d.usuario_id
+                        """,
+                        despuesDe.orElse(null),
+                        despuesDe.orElse(null),
+                        cuantas)
+                .map(f -> new Completa(
+                        f.get("id", UUID.class),
+                        f.get("usuario_id", UUID.class),
+                        f.get("tipo", String.class),
+                        f.get("completada_en", OffsetDateTime.class),
+                        f.get("a_mano", Boolean.class)));
+    }
+
+    public record Completa(UUID id, UUID usuarioId, String nivel, OffsetDateTime completadaEn, boolean aMano) {}
 
     /** Lee una diligencia para cambiarla (FOR UPDATE): dos segundas revisiones simultaneas no se pisan. */
     public Optional<ParaRevisar> paraRevisar(DSLContext dsl, UUID diligenciaId) {
