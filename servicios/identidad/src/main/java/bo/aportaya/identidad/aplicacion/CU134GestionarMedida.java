@@ -2,6 +2,8 @@ package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.ActoDeGobierno;
 import bo.aportaya.identidad.dominio.CausalDeMedida;
+import bo.aportaya.identidad.dominio.LoQueLeeLaPersona;
+import bo.aportaya.identidad.dominio.LoQueLeeLaPersona.Texto;
 import bo.aportaya.identidad.dominio.PermisosEfectivos;
 import bo.aportaya.identidad.dominio.PlazosDeMedida;
 import bo.aportaya.identidad.dominio.RegistroDeMedida;
@@ -71,13 +73,25 @@ public class CU134GestionarMedida {
             boolean cautelar,
             String motivo,
             List<Evidencia> evidencias,
-            Optional<OffsetDateTime> vigenteHasta) {}
+            Optional<OffsetDateTime> vigenteHasta,
+            Optional<LoQueLeeLaPersona.Hechos> hechos) {}
 
     public record Vista(
             Expediente expediente,
             List<RegistroDeMedida.Hito> lineaDeTiempo,
             Optional<Apelacion> apelacion,
-            String estadoCuenta) {}
+            String estadoCuenta,
+            List<Texto> textos) {
+
+        Vista paraLaTitular() {
+            return new Vista(
+                    expediente.paraLaTitular(textos),
+                    List.of(),
+                    apelacion,
+                    estadoCuenta,
+                    LoQueLeeLaPersona.visibles(textos));
+        }
+    }
 
     @Transactional
     public Vista proponer(UUID usuarioId, Propuesta p, String clave, ContextoSesion ctx) {
@@ -134,6 +148,7 @@ public class CU134GestionarMedida {
                 medidas.agregarEvidencia(
                         dsl, id, "EVIDENCIA_OPERADOR", ev.descripcion(), ev.referenciaId(), ctx.usuarioId(), ahora);
             }
+            p.hechos().ifPresent(h -> ReglasDelTexto.escribir(efectos, dsl, id, h, ctx, ahora));
             if (cautelar) {
                 efectos.aplicarMedida(dsl, usuarioId, causal, p.medida(), ctx, ahora);
             }
@@ -148,8 +163,9 @@ public class CU134GestionarMedida {
         OffsetDateTime ahora = ahora();
         return datos.conContexto(ctx, dsl -> {
             Expediente e = efectos.abierto(dsl, expedienteId);
-            if (e.notificadaEn() == null) {
+            if (e.fechaLimiteDescargo() == null) {
                 efectos.noPrescrito(e, ahora);
+                ReglasDelTexto.exigirAvisable(efectos.textos.de(dsl, e.id()), entregadaEn);
                 var plazos = medidas.politica(dsl, e.politicaId()).plazos();
                 OffsetDateTime limite =
                         PlazosDeMedida.limiteDescargo(entregadaEn, plazos, efectos.calendario(dsl, entregadaEn));
@@ -172,13 +188,19 @@ public class CU134GestionarMedida {
                 medidas.agregarEvidencia(
                         dsl, e.id(), "EVIDENCIA_AFECTADO", ev.descripcion(), ev.referenciaId(), ctx.usuarioId(), ahora);
             }
-            return efectos.vista(dsl, expedienteId);
+            return efectos.vista(dsl, expedienteId, ctx);
         });
     }
 
+    /** {@code razones}: por que se confirma, escrito para la persona; el {@code fundamento} es interno. */
     @Transactional
     public Vista decidir(
-            UUID expedienteId, String resultado, String fundamento, String evidenciaMfa, ContextoSesion ctx) {
+            UUID expedienteId,
+            String resultado,
+            String fundamento,
+            Optional<String> razones,
+            String evidenciaMfa,
+            ContextoSesion ctx) {
         efectos.exigirSegundoFactor(ctx, evidenciaMfa, ActoDeGobierno.DECIDIR_MEDIDA, expedienteId);
         OffsetDateTime ahora = ahora();
         return datos.conContexto(ctx, dsl -> {
@@ -188,8 +210,13 @@ public class CU134GestionarMedida {
                 throw new ErrorDeNegocio(CodigoError.de(134, 8), "Quien propuso la medida no la decide (R-SEG-13).");
             }
             efectos.noPrescrito(e, ahora);
-            if (e.notificadaEn() == null
-                    || (ahora.isBefore(e.fechaLimiteDescargo()) && !medidas.tieneDescargo(dsl, e.id()))) {
+            var textos = efectos.textos.de(dsl, e.id());
+            if ("CONFIRMADA".equals(resultado)) {
+                ReglasDelTexto.exigirDefensaPosible(textos, razones);
+            }
+            if (e.fechaLimiteDescargo() == null
+                    || (ahora.isBefore(e.fechaLimiteDescargo())
+                            && !medidas.tieneDescargoDesde(dsl, e.id(), ReglasDelTexto.ultimoAprobado(textos)))) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(134, 7),
                         "Todavia corre el plazo de descargo: no se decide sin escuchar a la persona.");
@@ -201,6 +228,7 @@ public class CU134GestionarMedida {
                 medidas.transicion(dsl, e, "DESESTIMADA", ctx.usuarioId(), "Decision: desestimada", ahora);
                 efectos.revertir(dsl, e, ctx.usuarioId(), ctx, ahora);
             } else {
+                razones.ifPresent(r -> efectos.textos.escribirRazones(dsl, e.id(), r.strip(), ctx.usuarioId(), ahora));
                 medidas.transicion(dsl, e, "DECIDIDA", ctx.usuarioId(), "Decision: confirmada", ahora);
             }
             efectos.emitir(dsl, "identidad.medida_cuenta_decidida", e.id(), e.usuarioId(), ctx);
@@ -225,39 +253,7 @@ public class CU134GestionarMedida {
             medidas.apelar(dsl, e.id(), ctx.usuarioId(), argumento, ahora, limite);
             medidas.transicion(dsl, e, "EN_APELACION", ctx.usuarioId(), "Apelacion presentada", ahora);
             efectos.emitir(dsl, "identidad.medida_cuenta_apelada", e.id(), e.usuarioId(), ctx);
-            return efectos.vista(dsl, expedienteId);
-        });
-    }
-
-    @Transactional
-    public Vista resolver(
-            UUID expedienteId, String resultado, String resolucion, String evidenciaMfa, ContextoSesion ctx) {
-        efectos.exigirSegundoFactor(ctx, evidenciaMfa, ActoDeGobierno.RESOLVER_MEDIDA, expedienteId);
-        OffsetDateTime ahora = ahora();
-        return datos.conContexto(ctx, dsl -> {
-            Expediente e = efectos.abierto(dsl, expedienteId);
-            CU134ConsultarParticipante.noSobreSiMismo(ctx, e.usuarioId());
-            if (ctx.usuarioId().equals(e.propuestaPor()) || ctx.usuarioId().equals(e.decididaPor())) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(134, 8),
-                        "La apelacion la resuelve quien no propuso ni decidio la medida (R-SEG-13).");
-            }
-            var apelacion = medidas.apelacion(dsl, e.id())
-                    .filter(a -> "PRESENTADA".equals(a.estado()))
-                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(134, 9), "No hay apelacion pendiente."));
-            if (efectos.vencioApelacion(apelacion, ahora)) {
-                efectos.aceptarPorVencimiento(dsl, e, apelacion, ctx, ahora);
-                return efectos.vista(dsl, expedienteId);
-            }
-            medidas.resolverApelacion(dsl, apelacion.id(), resultado, ctx.usuarioId(), resolucion, ahora);
-            if ("ACEPTADA".equals(resultado)) {
-                medidas.transicion(dsl, e, "REVOCADA", ctx.usuarioId(), "Apelacion aceptada", ahora);
-                efectos.revertir(dsl, e, ctx.usuarioId(), ctx, ahora);
-                efectos.emitir(dsl, "identidad.medida_cuenta_revocada", e.id(), e.usuarioId(), ctx);
-            } else {
-                efectos.quedaFirme(dsl, e, ctx, ahora);
-            }
-            return efectos.vista(dsl, expedienteId);
+            return efectos.vista(dsl, expedienteId, ctx);
         });
     }
 
@@ -266,14 +262,16 @@ public class CU134GestionarMedida {
     public Optional<Vista> consultar(UUID expedienteId, ContextoSesion ctx, String ipOrigen) {
         OffsetDateTime ahora = ahora();
         return datos.conContexto(
-                ctx, dsl -> medidas.consultar(dsl, expedienteId).map(e -> {
+                ctx, dsl -> medidas.consultar(dsl, expedienteId)
+                        .filter(e -> !e.usuarioId().equals(ctx.usuarioId()) || e.laPersonaYaSabe())
+                        .map(e -> {
                     if (!e.usuarioId().equals(ctx.usuarioId())
                             && !PermisosEfectivos.de(accesos.asignacionesDe(dsl, ctx.usuarioId()), ahora)
                                     .contains("PARTICIPANTES_LEER")) {
                         throw new AccessDeniedException("expediente ajeno");
                     }
                     RastroDeMedida.siEsAjena(dsl, ctx, e.usuarioId(), ipOrigen, ahora);
-                    return efectos.vista(dsl, expedienteId);
+                    return efectos.vista(dsl, expedienteId, ctx);
                 }));
     }
 

@@ -8,6 +8,7 @@ import bo.aportaya.identidad.dominio.RegistroDeMedida.Expediente;
 import bo.aportaya.identidad.dominio.puertos.EvidenciaDeStepUp;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.MedidasDeCuentaRepositorio;
+import bo.aportaya.identidad.infraestructura.TextosDeMedidaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CalendarioHabil;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -38,6 +39,7 @@ final class EfectosDeMedida {
     private final EvidenciaDeStepUp evidencias;
     private final Outbox outbox;
     private final Datos datos;
+    final TextosDeMedidaRepositorio textos = new TextosDeMedidaRepositorio();
 
     EfectosDeMedida(
             MedidasDeCuentaRepositorio medidas,
@@ -145,9 +147,13 @@ final class EfectosDeMedida {
                 .orElseThrow(() -> new IllegalStateException("Sin plazo vigente para resolver apelaciones CU-134"));
     }
 
+    private static ErrorDeNegocio noExiste() {
+        return new ErrorDeNegocio(CodigoError.de(134, 10), "No existe ese expediente.");
+    }
+
     Expediente abierto(DSLContext dsl, UUID id) {
         Expediente e = medidas.paraActualizar(dsl, id)
-                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(134, 10), "No existe ese expediente."));
+                .orElseThrow(EfectosDeMedida::noExiste);
         if (e.cerradaEn() != null) {
             throw new ErrorDeNegocio(CodigoError.de(134, 10), "Ese expediente ya esta cerrado.");
         }
@@ -165,6 +171,9 @@ final class EfectosDeMedida {
         if (!e.usuarioId().equals(ctx.usuarioId())) {
             throw new AccessDeniedException("solo el titular presenta descargo o apelacion");
         }
+        if (!e.laPersonaYaSabe()) {
+            throw noExiste();
+        }
     }
 
     CalendarioHabil calendario(DSLContext dsl, OffsetDateTime desde) {
@@ -179,7 +188,14 @@ final class EfectosDeMedida {
                 e,
                 medidas.lineaDeTiempo(dsl, id),
                 medidas.apelacion(dsl, id),
-                medidas.estadoDeCuenta(dsl, e.usuarioId()).orElse("ACTIVO"));
+                medidas.estadoDeCuenta(dsl, e.usuarioId()).orElse("ACTIVO"),
+                textos.de(dsl, id));
+    }
+
+    /** La titular lee la version recortada, tambien si trabaja en la casa. */
+    CU134GestionarMedida.Vista vista(DSLContext dsl, UUID id, ContextoSesion ctx) {
+        CU134GestionarMedida.Vista completa = vista(dsl, id);
+        return completa.expediente().usuarioId().equals(ctx.usuarioId()) ? completa.paraLaTitular() : completa;
     }
 
     void emitir(DSLContext dsl, String tipo, UUID expedienteId, UUID usuarioId, ContextoSesion ctx) {

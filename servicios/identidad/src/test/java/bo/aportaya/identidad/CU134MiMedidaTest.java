@@ -42,10 +42,6 @@ class CU134MiMedidaTest extends EscenarioDeCU134 {
         return proponer(analista, sobre, causal, "SUSPENSION_TEMPORAL", cautelar).expediente().id();
     }
 
-    private static void avisar(UUID expediente, UUID analista) {
-        transaccion.execute(e -> medidas.notificar(expediente, OffsetDateTime.now(), como(analista)));
-    }
-
     private static void contestar(UUID expediente, UUID titular) {
         transaccion.execute(
                 e -> medidas.descargo(expediente, "Presento mis comprobantes de pago.", List.of(), como(titular)));

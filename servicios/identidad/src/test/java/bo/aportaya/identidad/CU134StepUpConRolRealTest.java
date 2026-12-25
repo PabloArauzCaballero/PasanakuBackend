@@ -16,6 +16,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeAll;
@@ -107,7 +108,7 @@ class CU134StepUpConRolRealTest extends EscenarioDeCU134 {
         UUID id = proponer(analista, participante, "FRAUDE_CON_EVIDENCIA", "SUSPENSION_TEMPORAL", true)
                 .expediente()
                 .id();
-        transaccion.execute(e -> medidas.notificar(id, OffsetDateTime.now(), como(analista)));
+        avisar(id, analista);
         transaccion.execute(e -> medidas.descargo(
                 id, "Presento mi descargo con los comprobantes de mis pagos.", List.of(), como(participante)));
         UUID jti = UUID.randomUUID();
@@ -116,6 +117,7 @@ class CU134StepUpConRolRealTest extends EscenarioDeCU134 {
                 id,
                 "CONFIRMADA",
                 "La evidencia del sistema y el descargo se ponderaron y sostienen la medida propuesta.",
+                Optional.of(RAZONES),
                 jti.toString(),
                 como(responsable)));
 

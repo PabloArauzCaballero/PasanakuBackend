@@ -1303,6 +1303,21 @@ entity "evidencia_medida_cuenta" as evimed {
   registrada_en : TIMESTAMPTZ
 }
 
+entity "texto_de_medida_cuenta" as txtmed {
+  * id : UUID <<PK>>
+  --
+  # expediente_medida_cuenta_id : UUID <<FK, IDX>>
+  tipo : VARCHAR(10) <<CK: HECHOS|RAZONES>>
+  relacion_con_cumplimiento : VARCHAR(12) <<CK: NINGUNA|TIENE|NO_SE_SABE>>
+  texto : TEXT <<NULL>>
+  # escrito_por : UUID <<FK>>
+  escrito_en : TIMESTAMPTZ
+  revision : VARCHAR(10) <<NULL, CK: APROBADO|DEVUELTO>>
+  observacion : VARCHAR(500) <<NULL>>
+  # revisado_por : UUID <<FK, NULL>>
+  revisado_en : TIMESTAMPTZ <<NULL>>
+}
+
 entity "historial_estado_medida_cuenta" as histmed {
   * id : UUID <<PK>>
   --
@@ -1420,6 +1435,7 @@ usuario ||--o| usuint : "perfil interno"
 usuario ||--o{ expmed : "es objeto de"
 polmed ||--o{ expmed : "fija los plazos de"
 expmed ||--o{ evimed : "se sustenta en"
+expmed ||--o{ txtmed : "le explica a la persona"
 expmed ||--o{ histmed : "registra"
 expmed ||--o| apemed : "se apela en"
 

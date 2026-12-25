@@ -1,7 +1,9 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.CausalDeMedida;
+import bo.aportaya.identidad.dominio.LoQueLeeLaPersona;
 import bo.aportaya.identidad.infraestructura.MedidasDeCuentaRepositorio;
+import bo.aportaya.identidad.infraestructura.TextosDeMedidaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import java.util.Optional;
@@ -10,7 +12,7 @@ import java.util.Optional;
  * CU-134 (regla 91.4) · lo que la persona necesita para defenderse de la medida sobre SU cuenta: que expediente es, por que
  * causal, en que punto esta y hasta cuando puede contestar.
  *
- * <p>Lo que no se cuenta: el motivo escrito, las evidencias ni quien decidio. Y si la cuenta esta frenada por otra cosa, o por
+ * <p>Lo que lee sale de {@link LoQueLeeLaPersona}: nunca el motivo escrito, las evidencias ni quien decidio. Y si la cuenta esta frenada por otra cosa, o por
  * una causal que no esta en {@link #seDice}, la respuesta es la misma que si no hubiera ninguna medida: decir «hay algo que no
  * te podemos contar» ya es contarlo.
  */
@@ -39,6 +41,12 @@ final class CU134ConsultarMiMedida {
     Optional<CU134ConsultarParticipante.MiMedida> ejecutar(ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> medidas.enCursoDelTitular(dsl, ctx.usuarioId())
                 .filter(e -> seDice(e.causal()))
-                .map(e -> new CU134ConsultarParticipante.MiMedida(e, medidas.tieneDescargo(dsl, e.id()))));
+                .map(e -> {
+                    var textos = new TextosDeMedidaRepositorio().de(dsl, e.id());
+                    return new CU134ConsultarParticipante.MiMedida(
+                            e.paraLaTitular(textos),
+                            medidas.tieneDescargoDesde(dsl, e.id(), ReglasDelTexto.ultimoAprobado(textos)),
+                            LoQueLeeLaPersona.visibles(textos));
+                }));
     }
 }

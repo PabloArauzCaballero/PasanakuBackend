@@ -317,6 +317,8 @@ export const ErroresCU134 = {
   EXPEDIENTE_PRESCRITO:       'AP-CU134-10',
   RECLAMO_EN_CURSO:           'AP-CU134-11',
   ENTREGA_NO_RETENIDA:        'AP-CU134-12',
+  SIN_TEXTO_PARA_LA_PERSONA:  'AP-CU134-13',
+  TEXTO_NO_CORRESPONDE:       'AP-CU134-14',
 } as const
 ```
 
@@ -334,6 +336,8 @@ export const ErroresCU134 = {
 | `EXPEDIENTE_PRESCRITO` | Venció `prescribe_en_dias` sin decisión: no se reabre por el mismo hecho |
 | `RECLAMO_EN_CURSO` | Hay un reclamo en revisión contra la medida: no queda firme mientras tanto (regla 91.4) |
 | `ENTREGA_NO_RETENIDA` | Se intenta liberar la entrega de un expediente que no llegó a firme (liberar dos veces es idempotente: devuelve el expediente sin otro evento) |
+| `SIN_TEXTO_PARA_LA_PERSONA` | Se registra el aviso, o se confirma la medida, sin un texto revisado para la persona; o el acuse es de un aviso anterior al último texto |
+| `TEXTO_NO_CORRESPONDE` | Hay otro texto esperando revisión, la medida ya se decidió, o se escribe un texto propio en un caso que va con el texto general |
 
 ## Descomposición atómica
 

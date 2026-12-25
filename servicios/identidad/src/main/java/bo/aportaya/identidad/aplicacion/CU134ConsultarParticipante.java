@@ -165,7 +165,10 @@ public class CU134ConsultarParticipante {
     }
 
     /** El expediente de la persona y si ya contesto. Es de {@link CU134ConsultarMiMedida}. */
-    public record MiMedida(RegistroDeMedida.Expediente expediente, boolean descargoPresentado) {}
+    public record MiMedida(
+            RegistroDeMedida.Expediente expediente,
+            boolean descargoPresentado,
+            List<LoQueLeeLaPersona.Texto> textos) {}
 
     @Transactional(readOnly = true)
     public Optional<MiMedida> laMia(ContextoSesion ctx) {

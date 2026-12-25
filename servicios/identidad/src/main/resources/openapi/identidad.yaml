@@ -21,6 +21,13 @@ info:
     `Retry-After`: hay mas calculos a la vez de los que entran en la memoria. No se hizo nada y se puede repetir igual.
 
 
+    2.21.0 (2026-12-25) · ADITIVO en la forma, con DOS cambios de comportamiento en CU-134. (1) Lo que la titular lee de su
+    expediente (`consultarExpedienteDeMedida`, `presentarDescargoDeMedida`, `apelarMedidaDeCuenta` y `consultarMiMedidaDeCuenta`)
+    ya no trae el motivo, el fundamento ni la linea de tiempo internos: trae `textosParaLaPersona`, escritos para ella y revisados
+    por otra persona, o un texto general. `causal` puede ser `SIN_DETALLE`. El personal sigue viendo todo. (2) No se registra el
+    aviso ni se confirma una medida sin esos textos: `AP-CU134-13`. Un expediente abierto antes de esta version se completa con
+    `escribirHechosDeMedida`. El backoffice tiene que mandar `hechosParaLaPersona` y `razonesParaLaPersona`.
+
     2.20.0 (2026-12-25) · ADITIVO, tres codigos de error nuevos: los correos que manda identidad comparten un cupo por 24 horas
     corridas. `solicitarVerificacionCorreo` puede responder 422 `AP-CU01-15` (desde esa red ya se pidieron los del dia) o
     `AP-CU01-16` (entre todos ya salieron los del dia), con `detalle.desde`: el instante en que se libera un lugar. La respuesta
@@ -1986,6 +1993,7 @@ paths:
   #   AP-CU134-07 PLAZO_DESCARGO_ABIERTO     · AP-CU134-08 MISMA_PERSONA
   #   AP-CU134-09 APELACION_DUPLICADA        · AP-CU134-10 EXPEDIENTE_PRESCRITO
   #   AP-CU134-11 RECLAMO_EN_CURSO        · AP-CU134-12 ENTREGA_NO_RETENIDA
+  #   AP-CU134-13 SIN_TEXTO_PARA_LA_PERSONA · AP-CU134-14 TEXTO_NO_CORRESPONDE
   # El termino buscado y la justificacion viajan en el cuerpo, nunca en la URL (regla 90.2.2).
   # ---------------------------------------------------------------------------------
   /identidad/participantes/busquedas:
@@ -2101,7 +2109,7 @@ paths:
       summary: Lo que la persona necesita para defenderse de la medida sobre SU cuenta
       description: >-
         El titular sale del token. La alcanza una sesion restringida (cuenta suspendida). Trae la causal, el estado y los
-        plazos; NUNCA el motivo escrito, las evidencias ni quien decidio. Si la cuenta no tiene medida, si esta frenada por
+        plazos, un motivo en palabras claras y lo que se escribio para ella; NUNCA el motivo interno, las evidencias ni quien decidio. Si la cuenta no tiene medida, si esta frenada por
         algo que no es de CU-134 o por una causal que no se puede contar, la respuesta es la misma: `hayMedida: false` y nada
         mas. `estado` puede sumar valores: el que no se conozca se trata como desconocido. El descargo y la apelacion van por
         `/identidad/medidas-cuenta/{expedienteId}/descargo` y `.../apelacion`.
@@ -2122,6 +2130,10 @@ paths:
       tags: [Participantes]
       operationId: consultarExpedienteDeMedida
       summary: Expediente con su linea de tiempo y sus plazos (operador o titular) (CU-134)
+      description: >-
+        El personal con permiso ve todo y queda el rastro de su lectura. La titular ve la version escrita para ella: `motivo` es
+        un texto claro del catalogo o el general, `lineaDeTiempo` viene vacia y no trae `fundamentoDecision`. Una medida
+        propuesta que todavia no se le aviso responde 404, igual que una que no existe.
       parameters:
         - { name: expedienteId, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
@@ -2186,6 +2198,59 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU134-10 EXPEDIENTE_PRESCRITO
+
+  /identidad/medidas-cuenta/{expedienteId}/hechos:
+    post:
+      tags: [Participantes]
+      operationId: escribirHechosDeMedida
+      summary: Escribe los hechos que va a leer la persona, o una aclaracion (CU-134)
+      description: >-
+        Sirve para un expediente que no los tiene y para aclarar los ya avisados. Espera la revision de otra persona; al
+        aprobarse, se avisa de nuevo y el plazo de descargo vuelve a empezar. Repetir el mismo pedido no crea otro texto.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - { name: expedienteId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HechosParaLaPersona' }
+      responses:
+        '200':
+          description: El expediente, con el texto esperando revision
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpedienteDeMedida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU134-02 · AP-CU134-10 · AP-CU134-13 SIN_TEXTO_PARA_LA_PERSONA · AP-CU134-14 TEXTO_NO_CORRESPONDE
+
+  /identidad/medidas-cuenta/{expedienteId}/hechos/revision:
+    post:
+      tags: [Participantes]
+      operationId: revisarHechosDeMedida
+      summary: Otra persona aprueba o devuelve el texto antes de que se avise (CU-134)
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - { name: expedienteId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRevisionDeHechos' }
+      responses:
+        '200':
+          description: El expediente, con el texto revisado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpedienteDeMedida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU134-02 · AP-CU134-08 MISMA_PERSONA · AP-CU134-10 · AP-CU134-14 TEXTO_NO_CORRESPONDE
 
   /identidad/medidas-cuenta/{expedienteId}/decision:
     post:
@@ -3775,9 +3840,39 @@ components:
         causal:       { type: string, enum: [CUENTA_COMPROMETIDA, FRAUDE_CON_EVIDENCIA, ABUSO_CONTRA_PARTICIPANTES, CUENTA_DUPLICADA_O_DE_TERCERO] }
         medida:       { type: string, enum: [BLOQUEO_CAUTELAR, SUSPENSION_TEMPORAL] }
         cautelar:     { type: boolean }
-        motivo:       { type: string, minLength: 30, maxLength: 500 }
+        motivo:       { type: string, minLength: 30, maxLength: 500, description: Nota interna. La persona no la lee }
+        hechosParaLaPersona: { $ref: '#/components/schemas/HechosParaLaPersona' }
         evidencias:   { type: array, minItems: 1, maxItems: 20, items: { $ref: '#/components/schemas/EvidenciaDeMedida' } }
         vigenteHasta: { type: string, format: date-time }
+    HechosParaLaPersona:
+      type: object
+      additionalProperties: false
+      description: >-
+        Lo va a leer la persona: que paso y cuando. Sin nombres de otras personas, sin quien aviso y sin nada de Cumplimiento.
+      required: [relacionConCumplimiento]
+      properties:
+        relacionConCumplimiento:
+          type: string
+          enum: [NINGUNA, TIENE, NO_SE_SABE]
+          description: Con TIENE o NO_SE_SABE la persona lee el texto general y `texto` no va
+        texto: { type: string, minLength: 50, maxLength: 2000 }
+    EntradaRevisionDeHechos:
+      type: object
+      additionalProperties: false
+      required: [aprobado]
+      properties:
+        aprobado:    { type: boolean }
+        observacion: { type: string, maxLength: 500, description: Que hay que corregir. Obligatoria si se devuelve }
+    TextoParaLaPersona:
+      type: object
+      additionalProperties: false
+      required: [tipo, escritoEn]
+      properties:
+        tipo:        { type: string, enum: [HECHOS, RAZONES] }
+        texto:       { type: string, maxLength: 2000, description: Sin valor si la persona lee el texto general }
+        escritoEn:   { type: string, format: date-time }
+        revision:    { type: string, maxLength: 10, description: 'APROBADO o DEVUELTO; sin valor si espera revision' }
+        observacion: { type: string, maxLength: 500 }
     EntradaNotificacionDeMedida:
       type: object
       additionalProperties: false
@@ -3798,7 +3893,12 @@ components:
       required: [resultado, fundamento, evidenciaMfa]
       properties:
         resultado:  { type: string, enum: [CONFIRMADA, DESESTIMADA] }
-        fundamento: { type: string, minLength: 50, maxLength: 4000 }
+        fundamento: { type: string, minLength: 50, maxLength: 4000, description: Nota interna. La persona no la lee }
+        razonesParaLaPersona:
+          type: string
+          minLength: 50
+          maxLength: 2000
+          description: Por que se confirma, escrito para ella. Obligatorio al confirmar un caso que se le explica; no va si lee el texto general
         evidenciaMfa: { type: string, minLength: 20, maxLength: 4096, description: 'Evidencia de step-up de quien actua, un solo uso (R-SEG-12)' }
     EntradaResolucionDeApelacion:
       type: object
@@ -3831,7 +3931,9 @@ components:
       properties:
         hayMedida:          { type: boolean, description: 'En false no viene ningun otro campo' }
         expedienteId:       { type: string, format: uuid }
-        causal:             { type: string, maxLength: 40 }
+        causal:             { type: string, maxLength: 40, description: '`SIN_DETALLE` si la persona lee el texto general' }
+        motivo:             { type: string, maxLength: 500, description: El motivo en palabras claras, o el texto general }
+        textos:             { type: array, maxItems: 100, items: { $ref: '#/components/schemas/TextoParaLaPersona' } }
         estado:             { type: string, maxLength: 25 }
         descargoHasta:      { type: string, format: date-time }
         apelarHasta:        { type: string, format: date-time }
@@ -3861,6 +3963,7 @@ components:
         apelacionEstado:      { type: string, enum: [PRESENTADA, ACEPTADA, RECHAZADA, ACEPTADA_POR_VENCIMIENTO] }
         fechaLimiteResolucionApelacion: { type: string, format: date-time, description: 'Plazo de la segunda instancia, fijado cuando se recibe la apelación (CU-134)' }
         lineaDeTiempo:        { type: array, maxItems: 100, items: { $ref: '#/components/schemas/HitoDeMedida' } }
+        textosParaLaPersona:  { type: array, maxItems: 100, items: { $ref: '#/components/schemas/TextoParaLaPersona' } }
     MedidaVigente:
       type: object
       additionalProperties: false

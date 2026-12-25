@@ -1,8 +1,10 @@
 package bo.aportaya.identidad.web;
 
 import bo.aportaya.identidad.aplicacion.CU134ConsultarParticipante;
+import bo.aportaya.identidad.aplicacion.CU134ExplicarMedida;
 import bo.aportaya.identidad.aplicacion.CU134GestionarMedida;
 import bo.aportaya.identidad.aplicacion.CU134LiberarEntrega;
+import bo.aportaya.identidad.aplicacion.CU134ResolverApelacion;
 import bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo;
 import bo.aportaya.identidad.web.generado.IdentidadApi;
 import bo.aportaya.identidad.web.generado.modelo.ContactoEnGrupo;
@@ -18,7 +20,7 @@ import org.springframework.http.ResponseEntity;
  * {@code /identidad} (prefijo reservado de este servicio en scripts/modelo.py) y por eso es parte de {@link IdentidadApi},
  * que atiende {@link IdentidadController}; queda en su propia clase.
  */
-abstract class RutasDeContactoEnGrupo extends RutasDeParticipantes {
+abstract class RutasDeContactoEnGrupo extends RutasDeLaMedida {
 
     private final ConsultarContactoEnGrupo contactos;
     private final SesionDeLaPeticion sesion;
@@ -29,8 +31,10 @@ abstract class RutasDeContactoEnGrupo extends RutasDeParticipantes {
             CU134ConsultarParticipante consulta,
             CU134GestionarMedida medidas,
             CU134LiberarEntrega liberacion,
+            CU134ExplicarMedida textos,
+            CU134ResolverApelacion apelaciones,
             HttpServletRequest peticion) {
-        super(consulta, medidas, liberacion, sesion, peticion);
+        super(consulta, medidas, liberacion, textos, apelaciones, sesion, peticion);
         this.contactos = contactos;
         this.sesion = sesion;
     }

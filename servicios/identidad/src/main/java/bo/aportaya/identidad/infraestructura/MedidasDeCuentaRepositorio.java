@@ -109,7 +109,16 @@ public class MedidasDeCuentaRepositorio extends LecturasDeMedidasRepositorio {
                 .set(EXPEDIENTE_MEDIDA_CUENTA.NOTIFICADA_EN, entregadaEn)
                 .set(EXPEDIENTE_MEDIDA_CUENTA.FECHA_LIMITE_DESCARGO, limite)
                 .where(EXPEDIENTE_MEDIDA_CUENTA.ID.eq(id))
-                .and(EXPEDIENTE_MEDIDA_CUENTA.NOTIFICADA_EN.isNull())
+                .and(EXPEDIENTE_MEDIDA_CUENTA.FECHA_LIMITE_DESCARGO.isNull())
+                .execute();
+    }
+
+    /** Hay un texto nuevo para la persona: el plazo corre de nuevo desde que se le avise. */
+    public void pedirAvisoNuevo(DSLContext dsl, UUID id) {
+        dsl.update(EXPEDIENTE_MEDIDA_CUENTA)
+                .setNull(EXPEDIENTE_MEDIDA_CUENTA.FECHA_LIMITE_DESCARGO)
+                .where(EXPEDIENTE_MEDIDA_CUENTA.ID.eq(id))
+                .and(EXPEDIENTE_MEDIDA_CUENTA.DECIDIDA_EN.isNull())
                 .execute();
     }
 

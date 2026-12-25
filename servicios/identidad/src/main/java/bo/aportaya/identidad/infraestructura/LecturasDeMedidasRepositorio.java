@@ -83,6 +83,17 @@ public abstract class LecturasDeMedidasRepositorio {
                         .and(EVIDENCIA_MEDIDA_CUENTA.TIPO.eq("DESCARGO")));
     }
 
+    /** Si la persona contesto despues de {@code desde}: lo que dijo antes de una aclaracion no la responde. */
+    public boolean tieneDescargoDesde(DSLContext dsl, UUID expedienteId, OffsetDateTime desde) {
+        return dsl.fetchExists(
+                EVIDENCIA_MEDIDA_CUENTA,
+                EVIDENCIA_MEDIDA_CUENTA
+                        .EXPEDIENTE_MEDIDA_CUENTA_ID
+                        .eq(expedienteId)
+                        .and(EVIDENCIA_MEDIDA_CUENTA.TIPO.eq("DESCARGO"))
+                        .and(EVIDENCIA_MEDIDA_CUENTA.REGISTRADA_EN.ge(desde)));
+    }
+
     public Optional<Expediente> consultar(DSLContext dsl, UUID id) {
         return dsl.selectFrom(EXPEDIENTE_MEDIDA_CUENTA)
                 .where(EXPEDIENTE_MEDIDA_CUENTA.ID.eq(id))

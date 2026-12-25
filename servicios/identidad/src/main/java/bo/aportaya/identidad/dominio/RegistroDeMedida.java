@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.dominio;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -33,7 +34,39 @@ public final class RegistroDeMedida {
             OffsetDateTime vigenteHasta,
             OffsetDateTime prescribeEn,
             OffsetDateTime firmeEn,
-            OffsetDateTime cerradaEn) {}
+            OffsetDateTime cerradaEn) {
+
+        /** La cuenta ya esta frenada o ya se le aviso: antes de eso, para ella no existe. */
+        public boolean laPersonaYaSabe() {
+            return cautelar || firmeEn != null || notificadaEn != null;
+        }
+
+        /** Sin el motivo ni el fundamento internos, ni quien propuso o decidio. */
+        public Expediente paraLaTitular(List<LoQueLeeLaPersona.Texto> textos) {
+            return new Expediente(
+                    id,
+                    usuarioId,
+                    politicaId,
+                    LoQueLeeLaPersona.causal(causal, textos),
+                    medida,
+                    cautelar,
+                    LoQueLeeLaPersona.motivo(causal, textos),
+                    estado,
+                    estadoCuentaPrevio,
+                    null,
+                    propuestaEn,
+                    notificadaEn,
+                    fechaLimiteDescargo,
+                    null,
+                    resultadoDecision,
+                    null,
+                    fechaLimiteApelacion,
+                    vigenteHasta,
+                    prescribeEn,
+                    firmeEn,
+                    cerradaEn);
+        }
+    }
 
     public record Hito(String estadoAnterior, String estado, String motivo, OffsetDateTime ocurridoEn) {}
 

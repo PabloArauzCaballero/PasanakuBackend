@@ -612,6 +612,11 @@ ALTER TABLE identidad.solicitud_recuperacion_acceso ALTER COLUMN enfriamiento_ha
 ALTER TABLE identidad.solicitud_recuperacion_acceso ALTER COLUMN motivo_decision DROP NOT NULL;
 ALTER TABLE identidad.solicitud_recuperacion_acceso ALTER COLUMN solicitada_por DROP NOT NULL;
 ALTER TABLE identidad.solicitud_recuperacion_acceso ALTER COLUMN token_id DROP NOT NULL;
+ALTER TABLE identidad.texto_de_medida_cuenta ALTER COLUMN observacion DROP NOT NULL;
+ALTER TABLE identidad.texto_de_medida_cuenta ALTER COLUMN revisado_en DROP NOT NULL;
+ALTER TABLE identidad.texto_de_medida_cuenta ALTER COLUMN revisado_por DROP NOT NULL;
+ALTER TABLE identidad.texto_de_medida_cuenta ALTER COLUMN revision DROP NOT NULL;
+ALTER TABLE identidad.texto_de_medida_cuenta ALTER COLUMN texto DROP NOT NULL;
 ALTER TABLE identidad.token_verificacion ALTER COLUMN clicks DROP NOT NULL;
 ALTER TABLE identidad.token_verificacion ALTER COLUMN consumido_en DROP NOT NULL;
 ALTER TABLE identidad.token_verificacion ALTER COLUMN dispositivo_id DROP NOT NULL;

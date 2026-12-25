@@ -33,7 +33,7 @@ class CU134ExpedienteAjenoTest extends EscenarioDeCU134 {
         UUID expediente = proponer(analista, titular, "FRAUDE_CON_EVIDENCIA", "SUSPENSION_TEMPORAL", true)
                 .expediente()
                 .id();
-        transaccion.execute(e -> medidas.notificar(expediente, OffsetDateTime.now(), como(analista)));
+        avisar(expediente, analista);
         int antes = evidencias(expediente);
 
         assertThatThrownBy(() ->
