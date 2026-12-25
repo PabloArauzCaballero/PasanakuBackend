@@ -20,6 +20,7 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
+import bo.aportaya.plataforma.pruebas.web.SesionDeCargo;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -30,6 +31,8 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -75,7 +78,8 @@ class CustodiaControllerWebTest {
     }
 
     @Test
-    @DisplayName("201: TESORERIA concilia y el saldo emitido de la respuesta sale de custodia + transito - diferencia")
+    @DisplayName(
+            "201: con CUSTODIA_CONCILIAR se concilia y el saldo emitido de la respuesta sale de custodia + transito - diferencia")
     void concilia() throws Exception {
         when(cu50.conciliarDesdeTesoreria(eq(CUSTODIA), eq(FECHA), any(), any(), any()))
                 .thenReturn(new SalidaConciliacion(
@@ -85,7 +89,7 @@ class CustodiaControllerWebTest {
                         .header("Idempotency-Key", CLAVE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(CUERPO)
-                        .with(Sesiones.como("TESORERIA")))
+                        .with(Sesiones.como("CUSTODIA_CONCILIAR")))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.conciliacionId").value(CONCILIACION.toString()))
                 .andExpect(jsonPath("$.saldoEmitido.monto").value("1000.00"))
@@ -108,12 +112,40 @@ class CustodiaControllerWebTest {
     }
 
     @Test
+    @DisplayName("201: el cargo CONTABILIDAD concilia con lo que le da la siembra")
+    void contabilidadConcilia() throws Exception {
+        when(cu50.conciliarDesdeTesoreria(any(), any(), any(), any(), any()))
+                .thenReturn(
+                        new SalidaConciliacion(CONCILIACION, new BigDecimal("1.0250"), true, bob("25.00"), "CUADRADA"));
+
+        conciliar("CONTABILIDAD").andExpect(status().isCreated());
+    }
+
+    @ParameterizedTest(name = "403: {0} no concilia la custodia")
+    @ValueSource(strings = {"TESORERIA", "FINANCE_MANAGER", "ADMIN_PLATAFORMA", "SUPER_ADMIN", "AUDITOR_INTERNO"})
+    @DisplayName("quien acredita, paga o administra no declara la custodia que lo respalda")
+    void otrosCargosNoConcilian(String cargo) throws Exception {
+        conciliar(cargo)
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("AP-SEG-01"));
+        verifyNoInteractions(cu50);
+    }
+
+    private org.springframework.test.web.servlet.ResultActions conciliar(String cargo) throws Exception {
+        return mvc.perform(post("/custodia/conciliaciones")
+                .header("Idempotency-Key", CLAVE)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(CUERPO)
+                .with(SesionDeCargo.de(cargo)));
+    }
+
+    @Test
     @DisplayName("400: sin Idempotency-Key la conciliacion no llega al caso de uso")
     void sinClave() throws Exception {
         mvc.perform(post("/custodia/conciliaciones")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(CUERPO)
-                        .with(Sesiones.como("TESORERIA")))
+                        .with(Sesiones.como("CUSTODIA_CONCILIAR")))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(cu50);
     }
@@ -128,7 +160,7 @@ class CustodiaControllerWebTest {
                         .header("Idempotency-Key", CLAVE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(CUERPO)
-                        .with(Sesiones.como("TESORERIA")))
+                        .with(Sesiones.como("CUSTODIA_CONCILIAR")))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU50-03"));
     }

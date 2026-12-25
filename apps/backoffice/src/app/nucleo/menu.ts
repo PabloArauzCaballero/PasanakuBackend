@@ -70,7 +70,7 @@ export const MENU: readonly Grupo[] = [
               { ruta: '/operacion/desembolsos', texto: 'Desembolsos', icono: 'entrega', requiere: [OPERACION, p('ENTREGA_EJECUTAR', 'AUDITORIA_LEER')] }] },
           { ruta: '/operacion/reversos', texto: 'Reversos', icono: 'deshacer', requiere: [OPERACION, p('AUDITORIA_LEER')] },
           { ruta: '/operacion/reclamos', texto: 'Reclamos', icono: 'mensaje', requiere: [OPERACION, p('RECLAMO_VER')] },
-          // Custodia y cierre diario siguen en Operación: los abre `ver:operacion` (TESORERIA, CONTABILIDAD). En la entrada
+          // Custodia y cierre diario siguen en Operación: los abre `ver:operacion` (sus permisos de conciliar y cerrar). En la entrada
           // Contabilidad le mostraban esa sección a roles sin `ver:contabilidad` (el administrador de plataforma).
           { ruta: '/operacion/custodia', texto: 'Conciliación de custodia', icono: 'banco', requiere: [OPERACION, p('AUDITORIA_LEER')] },
           { ruta: '/operacion/cierres-diarios', texto: 'Cierres diarios', icono: 'reloj', requiere: [OPERACION, p('AUDITORIA_LEER')] },

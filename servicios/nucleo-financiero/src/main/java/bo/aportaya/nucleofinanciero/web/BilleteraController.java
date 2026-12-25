@@ -141,7 +141,7 @@ public class BilleteraController extends RutasDeRetirosPropios {
     // Acreditar es confirmar que la plata llego: no lo hace quien la pide (91.3). Hasta que
     // exista el webhook de la pasarela para recargas, lo confirma tesoreria.
     @Override
-    @Permiso("TESORERIA")
+    @Permiso("RECARGA_ACREDITAR")
     public ResponseEntity<SalidaAcreditacion> acreditarRecarga(UUID ordenId, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-10", ordenId.toString());
         return fondeo.acreditarRecarga(ordenId, sesion.actual());

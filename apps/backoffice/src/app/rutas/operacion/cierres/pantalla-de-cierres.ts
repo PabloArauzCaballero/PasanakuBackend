@@ -89,7 +89,7 @@ export class PantallaDeCierres {
   protected readonly COLUMNAS = COLUMNAS
   protected readonly EXPORTABLES = EXPORTABLES
   protected readonly identidad = (r: CierreDiarioEnLista) => r.cierreId
-  protected readonly puedeCerrar = computed(() => this.sesion.puede('CONTABILIDAD'))
+  protected readonly puedeCerrar = computed(() => this.sesion.puede('CIERRE_DIARIO_EJECUTAR'))
   protected readonly formularioAbierto = signal(false)
   protected readonly dia = formatearDia
   protected readonly l = crearListadoPorCursor({

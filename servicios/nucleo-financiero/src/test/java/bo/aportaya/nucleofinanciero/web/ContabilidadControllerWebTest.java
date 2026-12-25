@@ -14,11 +14,14 @@ import bo.aportaya.nucleofinanciero.aplicacion.ConsultarTesoreria;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
+import bo.aportaya.plataforma.pruebas.web.SesionDeCargo;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -56,11 +59,11 @@ class ContabilidadControllerWebTest {
     }
 
     @Test
-    @DisplayName("201: CONTABILIDAD cierra el dia y recibe si cuadro")
+    @DisplayName("201: con CIERRE_DIARIO_EJECUTAR se cierra el dia y recibe si cuadro")
     void cierra() throws Exception {
         when(cierres.cerrar(eq(DIA), any())).thenReturn(new SalidaCierre(CIERRE, DIA, true, 0, false, null));
 
-        cerrar("CONTABILIDAD")
+        cerrar("CIERRE_DIARIO_EJECUTAR")
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.cierreId").value(CIERRE.toString()))
                 .andExpect(jsonPath("$.cuadrado").value(true))
@@ -72,7 +75,7 @@ class ContabilidadControllerWebTest {
     void yaCerrado() throws Exception {
         when(cierres.cerrar(eq(DIA), any())).thenReturn(new SalidaCierre(CIERRE, DIA, true, 0, true, null));
 
-        cerrar("CONTABILIDAD")
+        cerrar("CIERRE_DIARIO_EJECUTAR")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.yaExistia").value(true));
     }
@@ -101,9 +104,21 @@ class ContabilidadControllerWebTest {
         when(cierres.cerrar(any(), any()))
                 .thenThrow(new ErrorDeNegocio(CodigoError.de(51, 8), "aportes no informo el recaudo."));
 
-        cerrar("CONTABILIDAD")
+        cerrar("CIERRE_DIARIO_EJECUTAR")
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU51-08"));
+    }
+
+    @ParameterizedTest(name = "403: {0} no cierra el dia")
+    @ValueSource(strings = {"TESORERIA", "FINANCE_MANAGER", "ADMIN_PLATAFORMA", "SUPER_ADMIN"})
+    void otrosCargosNoCierran(String cargo) throws Exception {
+        mvc.perform(post("/contabilidad/cierres-diarios")
+                        .header("Idempotency-Key", CLAVE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"fecha\":\"2026-03-10\"}")
+                        .with(SesionDeCargo.de(cargo)))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(cierres);
     }
 
     @Test
@@ -113,7 +128,7 @@ class ContabilidadControllerWebTest {
                         .header("Idempotency-Key", CLAVE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"fecha\":\"2026-03-10\",\"totalRecaudado\":\"1.00\"}")
-                        .with(Sesiones.como("CONTABILIDAD")))
+                        .with(Sesiones.como("CIERRE_DIARIO_EJECUTAR")))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(cierres);
     }

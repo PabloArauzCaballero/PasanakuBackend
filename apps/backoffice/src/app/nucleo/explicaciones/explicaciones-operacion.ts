@@ -39,7 +39,7 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
     },
     '/operacion/custodia': {
       sistemas:
-        'Ejecución y consulta de la conciliación diaria de custodia (CU-50). Compara el saldo de la cuenta bancaria fiduciaria contra el total de dinero electrónico emitido en las billeteras. Requiere rol `TESORERIA` para registrar extractos y bloquea retiros si existe desbalance mayor a cero.',
+        'Ejecución y consulta de la conciliación diaria de custodia (CU-50). Compara el saldo de la cuenta bancaria fiduciaria contra el total de dinero electrónico emitido en las billeteras. Registrar un extracto exige `CUSTODIA_CONCILIAR`, que no puede tener quien acredita recargas o paga, y bloquea retiros si existe desbalance mayor a cero.',
       negocio:
         'La prueba máxima de honestidad de AportaYa. Todos los días a primera hora, se compara el dinero que los usuarios tienen en su app contra el dinero que está en la cuenta protegida del banco. Si falta un solo peso, la plataforma frena desembolsos inmediatamente hasta encontrar el error.',
     },
