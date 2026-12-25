@@ -1701,7 +1701,7 @@
           ],
           "variable": []
         },
-        "description": "## Crea una campana en borrador\n\nExige PUSH_CAMPANA_GESTIONAR. No sale nada hasta que otra persona la apruebe.\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `crearCampanaPush` |\n| **Ruta** | `POST /api/v1/campanas-push` |\n| **Permiso** | `PUSH_CAMPANA_GESTIONAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `401`, `403`, `409`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Crea una campana en borrador\n\nExige PUSH_CAMPANA_GESTIONAR. No sale nada hasta que otra persona la apruebe.\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `crearCampanaPush` |\n| **Ruta** | `POST /api/v1/campanas-push` |\n| **Permiso** | `PUSH_CAMPANA_GESTIONAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `401`, `403`, `409`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU180-02` | Texto o fecha invalidos |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"nombre\": \"nombre-de-prueba\",\n  \"titulo\": \"titulo-de-prueba\",\n  \"cuerpo\": \"cuerpo-de-prueba\",\n  \"ruta\": \"ruta-de-prueba\",\n  \"publico\": \"TODOS\",\n  \"objetivo\": \"INFORMAR\",\n  \"programadaPara\": \"{{momento_ahora}}\"\n}",
@@ -1917,7 +1917,7 @@
           ],
           "variable": []
         },
-        "description": "## Cambia el descanso y el tope\n\nExige PUSH_CAMPANA_APROBAR. Rige desde este momento; la anterior queda guardada. Al cambiarla deja de ser provisoria.\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `definirPoliticaDeCampanas` |\n| **Ruta** | `PUT /api/v1/campanas-push/politica` |\n| **Permiso** | `PUSH_CAMPANA_APROBAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Cambia el descanso y el tope\n\nExige PUSH_CAMPANA_APROBAR. Rige desde este momento; la anterior queda guardada. Al cambiarla deja de ser provisoria.\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `definirPoliticaDeCampanas` |\n| **Ruta** | `PUT /api/v1/campanas-push/politica` |\n| **Permiso** | `PUSH_CAMPANA_APROBAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU181-01` | Politica invalida |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"descansoDesde\": \"a12a:a1\",\n  \"descansoHasta\": \"a12a:a1\",\n  \"maximoEnvios\": 1,\n  \"ventanaDias\": 1\n}",
@@ -2573,7 +2573,7 @@
             }
           ]
         },
-        "description": "## La devuelve con un motivo\n\nExige PUSH_CAMPANA_APROBAR.\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `rechazarCampanaPush` |\n| **Ruta** | `POST /api/v1/campanas-push/{campanaId}/rechazo` |\n| **Permiso** | `PUSH_CAMPANA_APROBAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `401`, `403`, `404`, `409`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## La devuelve con un motivo\n\nExige PUSH_CAMPANA_APROBAR.\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `rechazarCampanaPush` |\n| **Ruta** | `POST /api/v1/campanas-push/{campanaId}/rechazo` |\n| **Permiso** | `PUSH_CAMPANA_APROBAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `401`, `403`, `404`, `409`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU180-05` | Falta el motivo |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"edicion\": 1,\n  \"motivo\": \"motivo-de-prueba\"\n}",

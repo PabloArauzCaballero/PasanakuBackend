@@ -72,7 +72,7 @@ Mientras tanto se prueba contra un doble declarado del proveedor.
 
 ## Cómo se verifica
 
-- `CU180YCU182CampanaPushTest`, `CU181EnviarCampanaPushTest` y `CU181PermisoYConversionTest`: PostgreSQL real con el rol
+- `CU180CampanaPushTest`, `CU181EnviarCampanaPushTest` y `CU181PermisoTest`: PostgreSQL real con el rol
   `svc_notificaciones`, dos réplicas, corte a la mitad, descanso, tope y conversión.
 - `CampanasPushWebTest`: 401 y 403 por operación. `visual-avisos.e2e.ts`: tres anchos y dos temas.
 

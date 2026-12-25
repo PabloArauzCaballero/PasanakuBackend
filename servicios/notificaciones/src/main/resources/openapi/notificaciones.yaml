@@ -649,6 +649,7 @@ paths:
           description: AP-CU180-06 · la campana cambio de estado o de edicion
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU180-02 TEXTO_O_FECHA_INVALIDOS
 
   /campanas-push/publicos:
     get:
@@ -707,6 +708,7 @@ paths:
           description: Sin el permiso de la operacion
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU181-01 POLITICA_INVALIDA
 
   /campanas-push/{campanaId}:
     get:
@@ -913,6 +915,7 @@ paths:
           description: AP-CU180-06 · la campana cambio de estado o de edicion
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU180-05 FALTA_EL_MOTIVO
 
   /campanas-push/{campanaId}/prueba:
     post:

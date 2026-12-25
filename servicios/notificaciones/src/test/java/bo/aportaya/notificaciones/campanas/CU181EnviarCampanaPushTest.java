@@ -23,7 +23,8 @@ class CU181EnviarCampanaPushTest extends BaseDeCampanas {
     }
 
     @Test
-    @DisplayName("Correcto: cada persona la recibe una vez, con su texto y su pantalla, y la campana termina")
+    @DisplayName(
+            "Dada una campaña aprobada · Cuando se envía · Entonces cada persona la recibe una vez, con su texto y su pantalla, y la campaña termina")
     void correcto() {
         for (int i = 0; i < 12; i++) {
             alcanzable();
@@ -42,7 +43,8 @@ class CU181EnviarCampanaPushTest extends BaseDeCampanas {
     }
 
     @Test
-    @DisplayName("Correcto: dos replicas a la vez no le mandan a nadie dos veces")
+    @DisplayName(
+            "Dado dos réplicas enviando la misma campaña · Cuando terminan · Entonces cada persona la recibió una sola vez")
     void dosReplicas() throws Exception {
         for (int i = 0; i < 30; i++) {
             alcanzable();
@@ -72,7 +74,7 @@ class CU181EnviarCampanaPushTest extends BaseDeCampanas {
     }
 
     @Test
-    @DisplayName("Limite: si el proceso muere con el lote en la mano, otro lo retoma y nadie queda sin aviso")
+    @DisplayName("compensacion: si el proceso muere con el lote en la mano, otro lo retoma y nadie queda sin aviso")
     void reanudable() {
         for (int i = 0; i < 5; i++) {
             alcanzable();
@@ -94,7 +96,8 @@ class CU181EnviarCampanaPushTest extends BaseDeCampanas {
     }
 
     @Test
-    @DisplayName("Limite: pausar frena lo que falta y reanudar sigue donde quedo")
+    @DisplayName(
+            "Dada una campaña que se está enviando · Cuando se la pausa y después se la reanuda · Entonces lo que faltaba espera y sigue donde quedó")
     void pausa() {
         for (int i = 0; i < 6; i++) {
             alcanzable();
@@ -113,7 +116,8 @@ class CU181EnviarCampanaPushTest extends BaseDeCampanas {
     }
 
     @Test
-    @DisplayName("Invalido: sin permiso, con el permiso retirado o con baja comercial no sale nada")
+    @DisplayName(
+            "Dado una persona sin permiso de marketing vigente · Cuando sale una campaña para todos · Entonces esa persona no la recibe")
     void sinPermiso() {
         telefono(persona(), "ANDROID");
         UUID seRetiro = alcanzable();
@@ -133,7 +137,7 @@ class CU181EnviarCampanaPushTest extends BaseDeCampanas {
     }
 
     @Test
-    @DisplayName("Limite: quien retira el permiso con la campana ya empezada no la recibe")
+    @DisplayName("Dada una campaña ya empezada · Cuando una persona retira su permiso · Entonces no la recibe")
     void retiroEnElMedio() {
         UUID p = alcanzable();
         var c = aprobada(contenido("TODOS", null));
@@ -147,7 +151,7 @@ class CU181EnviarCampanaPushTest extends BaseDeCampanas {
     }
 
     @Test
-    @DisplayName("Limite: un permiso viejo que llega tarde no revive el que se retiro")
+    @DisplayName("fuera de orden: un permiso viejo que llega tarde no revive el que se retiro")
     void eventoTardio() {
         UUID p = alcanzable();
         permiso(p, false, MEDIODIA);
@@ -158,7 +162,8 @@ class CU181EnviarCampanaPushTest extends BaseDeCampanas {
     }
 
     @Test
-    @DisplayName("Limite: el tope deja pasar hasta el maximo y omite el siguiente; vencida la ventana, vuelve")
+    @DisplayName(
+            "Dado una persona que ya recibió el máximo del período · Cuando sale otra campaña · Entonces queda OMITIDO y no la recibe")
     void tope() {
         alcanzable();
         for (int i = 0; i < 3; i++) {
@@ -176,7 +181,8 @@ class CU181EnviarCampanaPushTest extends BaseDeCampanas {
     }
 
     @Test
-    @DisplayName("Limite: en el descanso no sale nada y a la manana siguiente sigue sola")
+    @DisplayName(
+            "Dado el horario de descanso · Cuando hay una campaña por salir · Entonces no sale nada y a la mañana siguiente sigue sola")
     void descanso() {
         alcanzable();
         aprobada(contenido("TODOS", null));
@@ -191,7 +197,7 @@ class CU181EnviarCampanaPushTest extends BaseDeCampanas {
     }
 
     @Test
-    @DisplayName("Limite: programada, no empieza antes de su hora")
+    @DisplayName("Dada una campaña con fecha · Cuando todavía no llegó su hora · Entonces no empieza")
     void programada() {
         alcanzable();
         aprobada(contenido("TODOS", reloj.ahora().plusSeconds(3600).atOffset(ZoneOffset.UTC)));
@@ -202,7 +208,7 @@ class CU181EnviarCampanaPushTest extends BaseDeCampanas {
     }
 
     @Test
-    @DisplayName("Invalido: un telefono que ya no existe se cierra; el proveedor caido se reintenta y para en el tope")
+    @DisplayName("reintento: un telefono que ya no existe se cierra; el proveedor caido se reintenta y para en el tope")
     void proveedorQueNoAcepta() {
         alcanzable();
         var c = aprobada(contenido("TODOS", null));
@@ -227,7 +233,8 @@ class CU181EnviarCampanaPushTest extends BaseDeCampanas {
     }
 
     @Test
-    @DisplayName("Correcto: el publico elegido es el que recibe")
+    @DisplayName(
+            "Dado un público elegido · Cuando sale la campaña · Entonces la reciben solo las personas de ese público")
     void publico() {
         alcanzable();
         UUID conIphone = persona();

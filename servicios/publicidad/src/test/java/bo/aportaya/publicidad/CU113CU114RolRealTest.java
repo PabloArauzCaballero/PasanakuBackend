@@ -27,7 +27,7 @@ class CU113CU114RolRealTest extends EscenarioDeCampana {
     }
 
     @Test
-    @DisplayName("CU-113 · correcto: la impresion de un espectador se registra y se cobra una sola vez por clave")
+    @DisplayName("rls · CU-113 · correcto: la impresion de un espectador se registra y se cobra una sola vez por clave")
     void entrega() {
         var enAire = campanaEnAire("500.00", "50.00", "20.00", "CPM");
         UUID espectador = fixtura.usuario();
@@ -50,7 +50,7 @@ class CU113CU114RolRealTest extends EscenarioDeCampana {
     }
 
     @Test
-    @DisplayName("CU-113 · limite: el tope diario cuenta lo que gastaron OTROS espectadores")
+    @DisplayName("rls · CU-113 · limite: el tope diario cuenta lo que gastaron OTROS espectadores")
     void topeDiario() {
         campanaEnAire("500.00", "0.03", "20.00", "CPM");
         comoServicio(() -> entregaCU.entregar(new Entrada(espacioId, fixtura.usuario()), operaciones));
@@ -62,7 +62,7 @@ class CU113CU114RolRealTest extends EscenarioDeCampana {
     }
 
     @Test
-    @DisplayName("CU-113 · el clic y la conversion sobre la impresion de otra persona se registran")
+    @DisplayName("rls · CU-113 · el clic y la conversion sobre la impresion de otra persona se registran")
     void clicYConversion() {
         campanaEnAire("500.00", "50.00", "3.00", "CPC");
         var impresion = comoServicio(() -> entregaCU.entregar(new Entrada(espacioId, fixtura.usuario()), operaciones));
@@ -77,7 +77,7 @@ class CU113CU114RolRealTest extends EscenarioDeCampana {
     }
 
     @Test
-    @DisplayName("CU-114 · el consumo del periodo suma las impresiones de los espectadores, no cero")
+    @DisplayName("rls · CU-114 · el consumo del periodo suma las impresiones de los espectadores, no cero")
     void consumo() {
         campanaEnAire("500.00", "50.00", "20.00", "CPM");
         comoServicio(() -> entregaCU.entregar(new Entrada(espacioId, fixtura.usuario()), operaciones));
@@ -90,7 +90,7 @@ class CU113CU114RolRealTest extends EscenarioDeCampana {
 
     @Test
     @DisplayName(
-            "CU-114 · liquidar factura lo consumido y cuadra con las impresiones; repetir el periodo no factura dos veces")
+            "rls · CU-114 · liquidar factura lo consumido y cuadra con las impresiones; repetir el periodo no factura dos veces")
     void liquidacion() {
         campanaEnAire("500.00", "50.00", "20.00", "CPM");
         for (int i = 0; i < 3; i++) {

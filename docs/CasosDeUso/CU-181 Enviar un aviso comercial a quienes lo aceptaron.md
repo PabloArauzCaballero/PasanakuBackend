@@ -65,6 +65,10 @@ export const ErroresCU181 = {
 | `POLITICA_INVALIDA` | El descanso empieza y termina a la misma hora, o el tope está fuera de rango |
 | `EL_TEXTO_CAMBIO` | Se permite con una versión del texto que ya no es la vigente |
 
+## Contrato · `openapi/identidad.yaml`
+
+`/identidad/permiso-de-avisos` (ver, permitir, retirar): la persona decide en `identidad` y `notificaciones` se entera por evento.
+
 ## Descomposición atómica
 
 | Nivel | Pieza | Responsabilidad |
@@ -88,7 +92,7 @@ export const ErroresCU181 = {
 
 ## Restricciones aplicables
 
-`R-SEG-04`
+`R-AUD-01` (la política de avisos solo agrega filas)
 
 ## Evidencia que deja
 
@@ -112,6 +116,54 @@ Entonces cada persona la recibió una sola vez
 Dado una persona que ya recibió el máximo del período
 Cuando sale otra campaña
 Entonces queda OMITIDO y no la recibe
+
+Dada una campaña aprobada
+Cuando se envía
+Entonces cada persona la recibe una vez, con su texto y su pantalla, y la campaña termina
+
+Dada una campaña que se está enviando
+Cuando se la pausa y después se la reanuda
+Entonces lo que faltaba espera y sigue donde quedó
+
+Dada una campaña ya empezada
+Cuando una persona retira su permiso
+Entonces no la recibe
+
+Dado el horario de descanso
+Cuando hay una campaña por salir
+Entonces no sale nada y a la mañana siguiente sigue sola
+
+Dada una campaña con fecha
+Cuando todavía no llegó su hora
+Entonces no empieza
+
+Dado un público elegido
+Cuando sale la campaña
+Entonces la reciben solo las personas de ese público
+
+Dada la política sembrada como provisoria
+Cuando alguien la cambia
+Entonces queda decidida y la anterior no se borra
+
+Dado una persona que nunca decidió
+Cuando se consulta su permiso
+Entonces está apagado, y retirarlo responde que no estaba
+
+Dado el texto vigente del permiso
+Cuando la persona lo acepta dos veces
+Entonces queda una constancia con su versión y su huella, y un solo evento
+
+Dado una persona que retiró el permiso
+Cuando lo vuelve a dar
+Entonces la constancia anterior queda sellada con su fecha y hay una nueva
+
+Dado una persona que decide sobre sus avisos
+Cuando se guarda
+Entonces no cambia nada de otra persona ni de sus otros consentimientos
+
+Dado un cambio de permiso
+Cuando se publica
+Entonces el evento lleva exactamente los campos del pacto con notificaciones
 ```
 
 ## Ver también

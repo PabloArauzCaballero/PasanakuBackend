@@ -108,9 +108,13 @@ Dado un aviso que se editó después de que lo leyeron
 Cuando se aprueba la edición anterior
 Entonces responde 409 LA_CAMPANA_CAMBIO
 
-Dado un aviso con una variable en el texto
-Cuando se lo guarda
+Dado un texto vacío, largo o con una variable, un destino que mueve dinero o una fecha pasada
+Cuando se guarda el aviso
 Entonces responde 422 TEXTO_O_FECHA_INVALIDOS y no se crea
+
+Dado un aviso guardado
+Cuando quien lo escribió pide una prueba
+Entonces sale solo a su teléfono y no cuenta en los resultados
 ```
 
 ## Ver también
