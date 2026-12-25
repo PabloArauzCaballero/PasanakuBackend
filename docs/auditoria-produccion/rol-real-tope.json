@@ -11,39 +11,8 @@
   "conexiones": []
  },
  "conversaciones": {
-  "operaciones": [
-   "bloquearConversacion",
-   "borrarCarpeta",
-   "borrarMensaje",
-   "cambiarPreferenciasDeChat",
-   "cambiarPreferenciasDeConversacion",
-   "crearCarpeta",
-   "denunciarMensaje",
-   "desbloquearConversacion",
-   "editarCarpeta",
-   "emitirBoletoDeTiempoReal",
-   "enviarMensaje",
-   "iniciarConversacion",
-   "listarBandejaDelSocio",
-   "listarCarpetasDelSocio",
-   "listarDenunciasDeMensajes",
-   "listarEventosDeConversacion",
-   "listarMensajes",
-   "listarMisConversaciones",
-   "marcarLectura",
-   "moverConversacionACarpeta",
-   "quitarReaccion",
-   "reaccionarAMensaje",
-   "resolverDenunciaDeMensaje",
-   "subirAdjunto",
-   "verAdjunto",
-   "verPreferenciasDeChat"
-  ],
-  "conexiones": [
-   "BaseDeTiempoReal",
-   "BaseDelChat",
-   "ServidorDeSocket"
-  ]
+  "operaciones": [],
+  "conexiones": []
  },
  "cumplimiento": {
   "operaciones": [],

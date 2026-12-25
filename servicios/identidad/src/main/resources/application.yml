@@ -93,6 +93,11 @@ aportaya:
       margen: PT2M
   invitaciones:
     clave: ${INVITACIONES_CLAVE:}
+  contacto:
+    # Con que se cifra el correo confirmado que se le pasa a notificaciones. Las MISMAS en los dos servicios. Vacia: no se
+    # publica (lo avisa al arrancar) y los avisos por correo no salen; al cargarla se publican tambien los de antes.
+    llaves: ${CONTACTO_LLAVES:}            # <version>:<llave>[,...]: para rotar se suma la nueva y se cambia la vigente
+    version-vigente: ${CONTACTO_LLAVE_VIGENTE:}
   seguridad:
     # Fuera de la base a proposito: filtrar la tabla de credenciales no alcanza si
     # la pimienta no esta ahi. Si falta la variable, el proceso NO levanta.

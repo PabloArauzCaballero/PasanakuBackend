@@ -30,10 +30,9 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * CU-10 · Recargar saldo.
  *
- * <p>Dos actos separados y a proposito: **solicitar** crea la orden y devuelve el QR;
- * **acreditar** suma el saldo cuando el proveedor confirma. El saldo no se mueve
- * cuando la persona dice que pago, sino cuando el dinero llego. Acreditar al pedir
- * seria regalar saldo a quien abandona el pago a medias.
+ * <p>Dos actos separados y a proposito: **solicitar** crea la orden y devuelve el QR; **acreditar** suma el saldo cuando
+ * el proveedor confirma. El saldo no se mueve cuando la persona dice que pago, sino cuando el dinero llego. Acreditar al
+ * pedir seria regalar saldo a quien abandona el pago a medias.
  *
  * <p>{@code AGENTE} no existe: [[ADR-039]] retiro el efectivo del alcance el 20 de
  * agosto de 2026, y el unico ingreso de fondos es electronico.
@@ -263,6 +262,7 @@ public class CU10RecargarSaldo {
                             orden.id(),
                             Map.of(
                                     "cuentaBilleteraId", cuenta.id().toString(),
+                                    "usuarioId", cuenta.usuarioId().toString(),
                                     "transaccionId", transaccionId.toString(),
                                     "asientoId", asientoId.toString(),
                                     "monto", orden.acreditado().toString(),

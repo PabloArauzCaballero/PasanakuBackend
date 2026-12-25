@@ -445,6 +445,12 @@ def _termina_404() -> list[dict]:
     ]
 
 
+# La app compara este valor con el que trae compilado (`versionDeContratoCompilada`, apps/movil). Si no coinciden, le dice a la
+# persona que hay una version nueva y que la actualice. Se sube, en los dos lados a la vez, cuando una app vieja deja de poder
+# operar. 2: transferir y comprar exigen el codigo de confirmacion.
+CONTRATO_DE_LA_APP = "2"
+
+
 def _bloqueo_de_separadores() -> dict:
     alternativas = "|".join(re.escape(x) for x in SEPARADORES_CODIFICADOS)
     return {
@@ -570,7 +576,7 @@ def configuracion(entorno: str) -> dict:
                 "config": {
                     "status_code": 200,
                     "content_type": "application/json",
-                    "body": '{"servicio":"gateway","estado":"en linea"}',
+                    "body": f'{{"servicio":"gateway","estado":"en linea","contrato":"{CONTRATO_DE_LA_APP}"}}',
                 },
             }],
         }],

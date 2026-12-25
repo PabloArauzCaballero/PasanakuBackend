@@ -847,7 +847,8 @@ paths:
         Lo pregunta `aportes` ANTES de registrar un pago (B15/B5). `esDelUsuario` es si el
         participante es la persona de la sesion: pagar la obligacion de otro no es un favor, es
         un registro falso. `periodoAbierto` es falso para un periodo CERRADO, LIQUIDADO o
-        CANCELADO; PROGRAMADO y EN_GRACIA siguen admitiendo el pago.
+        CANCELADO; PROGRAMADO y EN_GRACIA siguen admitiendo el pago. Admite la sesion restringida de
+        una cuenta suspendida (CU-134, D-6): su cuota sigue siendo exigible y la puede pagar.
       parameters:
         - name: participanteId
           in: query
