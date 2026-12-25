@@ -86,6 +86,13 @@ aportaya:
     intervalo-del-barrido: PT1M     # cada cuanto se retoman las sagas que esperan
     espera-entre-intentos: PT5M     # cuanto se deja pasar entre dos intentos de la misma saga
     tanda: 50                       # sagas por barrido
+  # Condicion 170: a quien le toca cobrar y no tiene cuenta. Corre con la entrega automatica encendida (necesita los turnos).
+  cobro-sin-cuenta:
+    cron: "0 40 9-19 * * *"           # cada hora, de dia (America/La_Paz)
+    dias-antes: 5                     # SINTETICO, a confirmar: contra el ultimo dia para pagar la cuota de ese periodo
+    dias-hasta-el-recordatorio: 3     # pedido de la orquestadora; despues no se insiste
+    tanda: 200
+    entre-miradas: PT50M              # un mismo periodo se mira una vez por vuelta
   cuentas:
     # Diez destinos distintos para la misma persona son un patron, no una comodidad.
     maximo-por-usuario: 3
