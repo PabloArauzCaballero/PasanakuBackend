@@ -341,6 +341,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 193 | PRODUCCIÓN | Un pago a proveedor cargado con un dato equivocado se corrige entre dos personas, sin perder rastro ni duplicar el comprobante; requisito para encender esos pagos | E14 |
 | 194 | TEST: tope · PRODUCCIÓN: cierre de clave | Tope único de duración en el servidor para cada salida de dinero (TEST); consultar y cerrar una operación por su clave, con respuesta exacta (PRODUCCIÓN) | E1, con E2, E3 y E9 |
 | 195 | PRODUCCIÓN | Una votación la cancela solo quien la propuso y sin votos emitidos; requisito para encender disolución y reemplazo | E12 |
+| 196 | PRODUCCIÓN | Antes de cada salida de dinero de un negocio se consulta el freno a Cumplimiento en el momento; sin respuesta, no sale. Requisito para encender retiros de negocios | E7, con E1 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
