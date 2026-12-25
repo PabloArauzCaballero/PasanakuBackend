@@ -15,8 +15,8 @@
 
 ## A medias
 ### H1.S1.M6 — CI completo de #972 con el arreglo
-- Qué anda: #973 abierto a dev; #972 integra ese commit (9375d26a = dev + 11 líneas de `sin_capturas.sh`).
-- Qué no anda: todavía no hay resultado del CI de 9375d26a, y #973 no está en dev, así que el árbol de #972 difiere de dev en ese archivo.
+- Qué anda: #973 abierto a dev; #972 integra ese commit (9375d26a = dev + 11 líneas de `sin_capturas.sh`), y en CI «Detectar impacto del cambio» ya da success.
+- Qué no anda: OSV-Scanner en rojo. Las versiones son las mismas del OSV verde de #960, pero las 4 excepciones de `.github/osv-scanner.toml` vencieron el 2026-12-21 y el 21–22 de diciembre se publicaron avisos nuevos: 235 vulnerabilidades en total. Le pega a dev igual; resolverlo es una decisión de seguridad. Además, #973 no está en dev, así que el árbol de #972 difiere de dev en un archivo. Quedan jobs corriendo.
 - Qué falta exactamente: leer los check-runs de 9375d26a y nombrar la causa de cada rojo; que #973 entre a dev.
 - Dónde quedó: ramas `claude/promocion-dev-a-main-20261225` (9375d26a) y `claude/sin-capturas-promocion-20261225` (19899620).
 
@@ -45,6 +45,7 @@ $ git log --no-merges --format="%an" origin/dev..origin/main | sort | uniq -c
 - El plan va a dev en una rama aparte (`claude/promocion-plan-20261225`) para que el árbol de #972 sea exactamente el de dev.
 
 ## Riesgos residuales
+- OSV-Scanner va a fallar en cualquier PR que toque dependencias (dev, test o main) hasta que se migre a Spring 7 / Kafka 4, se actualicen los paquetes npm con aviso nuevo o se renueven las excepciones con su justificación. Lo decide Pablo.
 - Los 20 bumps de dependabot que solo estaban en main se descartan; dependabot los va a volver a proponer contra la main nueva.
 - test queda detrás de main mientras #940 y #961 sigan abiertos.
 
