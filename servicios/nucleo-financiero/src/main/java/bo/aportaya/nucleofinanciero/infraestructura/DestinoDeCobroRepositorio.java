@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
 import bo.aportaya.nucleofinanciero.dominio.puertos.CuentaDeCobro.Cuenta;
+import bo.aportaya.plataforma.datos.Datos;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -31,8 +32,17 @@ public class DestinoDeCobroRepositorio {
     public boolean espejar(DSLContext dsl, UUID usuarioId, Cuenta cuenta, OffsetDateTime ahora) {
         boolean verificada = cuenta.verificada();
         String estado = verificada ? "VERIFICADO" : "RECHAZADA".equals(cuenta.estado()) ? "RECHAZADO" : "PENDIENTE";
-        return dsl.execute(
-                        """
+        // De a uno por cuenta: la tabla tiene dos unicos y ON CONFLICT solo cubre el id, asi que dos altas simultaneas
+        // de la
+        // misma cuenta chocaban en el otro (409 de la base).
+        dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0::bigint))", "destino_de_cobro|" + cuenta.id());
+        // Como sistema: la fila de otra persona no se ve con la sesion, y la base responde 42501 en vez de «es de
+        // otro». Quien
+        // es la persona sale de su sesion, y el WHERE no deja pisar la ajena.
+        return Datos.comoSistema(
+                        dsl,
+                        () -> dsl.execute(
+                                """
                         INSERT INTO nucleo_financiero.instrumento_fondeo AS i
                             (id, usuario_id, tipo, entidad_financiera, hash_identificador, enmascarado, titular_nombre,
                              titular_documento, titular_coincide, moneda, es_principal, estado_verificacion,
@@ -46,21 +56,21 @@ public class DestinoDeCobroRepositorio {
                                bloqueado_hasta = excluded.bloqueado_hasta
                          WHERE i.usuario_id = excluded.usuario_id AND i.metodo_verificacion = excluded.metodo_verificacion
                         """,
-                        cuenta.id(),
-                        usuarioId,
-                        cuenta.entidadFinanciera(),
-                        huella(cuenta.id()),
-                        cuenta.enmascarado(),
-                        TITULAR,
-                        DOCUMENTO,
-                        // entregas no registra una cuenta que no sea de la persona (R-SEG-02) y un operador la
-                        // verifica.
-                        verificada,
-                        cuenta.moneda(),
-                        estado,
-                        METODO,
-                        verificada ? ahora : null,
-                        cuenta.disponibleDesde().orElse(null))
+                                cuenta.id(),
+                                usuarioId,
+                                cuenta.entidadFinanciera(),
+                                huella(cuenta.id()),
+                                cuenta.enmascarado(),
+                                TITULAR,
+                                DOCUMENTO,
+                                // entregas no registra una cuenta que no sea de la persona (R-SEG-02) y un operador la
+                                // verifica.
+                                verificada,
+                                cuenta.moneda(),
+                                estado,
+                                METODO,
+                                verificada ? ahora : null,
+                                cuenta.disponibleDesde().orElse(null)))
                 == 1;
     }
 
