@@ -254,7 +254,9 @@ class MensajesWebTest {
                 .andExpect(content().contentType("audio/mp4"))
                 .andExpect(content().bytes(bytes))
                 .andExpect(header().string("Content-Length", "4"))
-                .andExpect(header().string("Cache-Control", "no-store"));
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                .andExpect(header().string("Content-Security-Policy", "default-src 'none'; sandbox"));
         mvc.perform(pedido).andExpect(status().isNotFound());
     }
 }

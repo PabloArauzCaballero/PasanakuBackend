@@ -1,0 +1,45 @@
+# Reporte — Las fotos y los audios del chat se ven
+
+> **AVANCE: 4 / 4 — 100 %.**
+
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e5-soporte-20261225-h25`
+- Peldaño de evidencia alcanzado: `TESTED`. Falta la prueba con la app y todos los servicios juntos.
+
+## Completado
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S1.M1 | `conversaciones` 0.4.0 tiene la ruta que la app ya pedía | `scripts/regenerar.sh` | PASS, segunda corrida sin cambios |
+| H1.S1.M2 | La foto y el audio llegan enteros a las dos partes | `:servicios:conversaciones:integrationTest` | PASS |
+| H1.S1.M3 | Una persona ajena y quien dejó el negocio reciben 404 | ídem | PASS |
+| H1.S1.M4 | El tipo es el detectado al subir y el navegador no ejecuta nada | `:servicios:conversaciones:webTest` | PASS |
+
+## A medias
+ninguna
+
+## Pendiente
+ninguna
+
+## Evidencia
+```text
+./gradlew :servicios:conversaciones:check :servicios:conversaciones:integrationTest :servicios:auditoria:test
+BUILD SUCCESSFUL in 5m 1s
+```
+- Artifact de capturas: ninguno, sin cambio visual.
+
+## Seguridad
+- Amenaza: que alguien de afuera abra la foto de una conversación con solo tener su dirección.
+- Control: `CU152Adjuntos.leible` comprueba en cada pedido que la persona participa y que el adjunto es de esa conversación; la lectura deja rastro. Los topes, 10 MB la foto y 5 MB el audio, se aplican al subir.
+- Prueba: `CU152AdjuntosTest` y `CU152AdjuntosMinioRealTest`.
+- Riesgo residual: un archivo ya descargado queda en el teléfono de quien lo abrió.
+
+## No cubierto
+- La app contra el servicio corriendo: lo prueba el equipo de TEST con una foto y un audio.
+
+## Desvíos del plan
+ninguno
+
+## Riesgos residuales
+- `verAdjunto` sigue existiendo hasta que ningún cliente lo use.
+
+## Decisiones y ambigüedades
+- Al traer el commit chocó solo el plan de soporte; quedó el texto que ya estaba en la unión.

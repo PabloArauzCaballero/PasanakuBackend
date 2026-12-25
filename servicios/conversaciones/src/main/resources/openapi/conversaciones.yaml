@@ -88,10 +88,14 @@
 openapi: 3.1.0
 info:
   title: conversaciones
-  version: 0.3.0
+  version: 0.4.0
   description: >-
     Servicio conversaciones (ADR-070): chat en tiempo real entre un cliente y un socio del marketplace.
     Un caso de uso = una o mas operaciones, con el codigo CU en el comentario del operationId.
+
+
+    0.4.0 (2026-12-25) · FOTOS Y AUDIOS DEL CHAT POR EL SERVICIO (CU-152), aditivo: `verContenidoDeAdjunto` entrega los bytes a
+    quien participa de la conversacion. Es lo que ya pide la app. `verAdjunto` no cambia.
 
 
     0.3.0 (2026-12-25) · CUENTA SUSPENDIDA (CU-134, CU-160), aditivo y detras de un interruptor. Con la cuenta suspendida se puede

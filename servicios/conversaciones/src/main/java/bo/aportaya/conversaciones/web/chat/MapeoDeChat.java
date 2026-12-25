@@ -156,13 +156,14 @@ public final class MapeoDeChat {
         return salida;
     }
 
-    /** Sin cache en ningun lado y sin que el navegador adivine otro tipo: es un archivo de una persona. */
+    /** Sin cache en ningun lado y sin que el navegador adivine otro tipo ni ejecute nada: es un archivo de una persona. */
     public static ResponseEntity<Resource> binario(InputStream datos, long bytes, String tipo) {
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(tipo))
                 .contentLength(bytes)
                 .cacheControl(CacheControl.noStore())
                 .header("X-Content-Type-Options", "nosniff")
+                .header("Content-Security-Policy", "default-src 'none'; sandbox")
                 .body(new InputStreamResource(datos));
     }
 }
