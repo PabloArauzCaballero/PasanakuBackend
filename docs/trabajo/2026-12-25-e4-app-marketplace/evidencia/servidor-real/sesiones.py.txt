@@ -1,0 +1,23 @@
+"""Deja la sesión de la persona y del comercio, sintéticas, en archivos fuera del repo. Solo base de dev."""
+import sys,os,pathlib
+S=pathlib.Path(os.environ['TRABAJO']);X=S/'ciclo_central/secretos'
+os.environ['CICLO_SECRETOS']=str(X);os.environ['CICLO_PYLIB']=str(S/'ciclo_central/pylib')
+sys.path.insert(0,str(S/'dev/scripts'));import clave_dev;import ciclo_central_recorrido as r
+r.B=r.Bitacora(S/'ingreso.txt');p=r.preparar()
+clave_dev.CUENTAS=['SINT-SOC-ADM'];sys.path.insert(0,str(S/'ciclo_central/pylib'))
+r.sql(clave_dev.sentencias(clave_dev.hashear(p['clave'],r.PIMIENTA_LOCAL),p['huella']))
+for tel,n in(('+59171000002','token'),):
+  t,_=r.ingresar(tel,p['clave'],p['huella'],etiqueta=n);f=X/n;f.write_text(t);os.chmod(f,0o600)
+print('tokens listos')
+import base64,hashlib,secrets,subprocess,json
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+env=lambda k:subprocess.run(['docker','exec','aportaya-identidad','printenv',k],capture_output=True,text=True).stdout.strip()
+v=env('MFA_LLAVE_VIGENTE');ll=dict(x.split(':',1) for x in env('MFA_LLAVES').split(','))[v]
+sem=r.leer_o_crear('negocio-totp',lambda:base64.b32encode(secrets.token_bytes(20)).decode().rstrip('='));iv=secrets.token_bytes(12)
+cif='enc:v1:'+base64.urlsafe_b64encode(iv+AESGCM(hashlib.sha256(ll.encode()).digest()).encrypt(iv,sem.encode(),None)).decode().rstrip('=')
+r.sql(f"""INSERT INTO identidad.factor_mfa (usuario_id,tipo,secreto_cifrado,version_llave,activo,es_principal,confirmado_en)
+SELECT u.id,'TOTP','{cif}',{v},TRUE,TRUE,now() FROM identidad.usuario u WHERE u.codigo_publico='SINT-SOC-ADM'
+AND NOT EXISTS (SELECT 1 FROM identidad.factor_mfa f WHERE f.usuario_id=u.id AND f.tipo='TOTP' AND f.activo);""")
+r.sql("INSERT INTO identidad.asignacion_rol (usuario_id,rol_id,ambito,ambito_id,otorgada_por,otorgada_en) SELECT u.id,x.id,'GLOBAL',NULL,o.id,now() FROM identidad.usuario u,identidad.rol x,identidad.usuario o WHERE u.codigo_publico='SINT-SOC-ADM' AND x.codigo='ANUNCIANTE' AND o.codigo_publico='SVCAPROVISIO' AND NOT EXISTS (SELECT 1 FROM identidad.asignacion_rol a WHERE a.usuario_id=u.id AND a.rol_id=x.id)")
+t,_=r.ingresar('+59170009200',p['clave'],p['huella'],semilla=sem,etiqueta='negocio WEB')
+(X/'token_negocio').write_text(t)

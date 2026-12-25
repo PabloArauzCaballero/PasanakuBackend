@@ -94,9 +94,21 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
             },
             options: Options(headers: {'Idempotency-Key': clave}),
           );
-      _confirmada = null;
-      claves.cerrar(formulario);
-      state = AsyncData(SalidaCompra.fromJson(r.data!));
+      final compra = SalidaCompra.fromJson(r.data!);
+      // Mientras se procesa, la clave se conserva: comprar de nuevo retoma esta misma compra.
+      if (compra.estado != SalidaCompraEstadoEnum.PENDIENTE_RETENCION) {
+        claves.cerrar(formulario);
+        _confirmada = null;
+      }
+      // Repetir una clave devuelve la compra anterior con 201, sea cual sea su estado: un 201 no
+      // quiere decir que se compró.
+      final noSeCompro = mensajeSiNoSeCompro(compra.estado);
+      state = noSeCompro == null
+          ? AsyncData(compra)
+          : AsyncError(
+              ErrorDeLaTienda(mensaje: noSeCompro),
+              StackTrace.current,
+            );
       // La plata pasó de disponible a apartada, y hay una compra más.
       ref
         ..invalidate(saldoProvider)
@@ -133,6 +145,19 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
     ));
   }
 }
+
+/// Por qué un 201 no es una compra hecha, o `null` si la compra existe y sigue su camino.
+String? mensajeSiNoSeCompro(SalidaCompraEstadoEnum estado) => switch (estado) {
+  SalidaCompraEstadoEnum.RECHAZADA =>
+    'No se pudo hacer la compra y no se movió plata. Revisá tu saldo disponible y probá de nuevo.',
+  SalidaCompraEstadoEnum.LIBERADA =>
+    'Esa compra ya se cerró y la plata volvió a tu saldo. Si todavía lo querés, comprá de nuevo.',
+  SalidaCompraEstadoEnum.PENDIENTE_RETENCION ||
+  SalidaCompraEstadoEnum.RETENIDA ||
+  SalidaCompraEstadoEnum.ENTREGA_CONFIRMADA ||
+  SalidaCompraEstadoEnum.PAGADA ||
+  SalidaCompraEstadoEnum.PAGO_FALLIDO => null,
+};
 
 /// La billetera todavía no está activa: no es una falla del servidor, es un estado.
 class SinBilleteraActiva implements Exception {

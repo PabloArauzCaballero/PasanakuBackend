@@ -121,9 +121,11 @@ ENV SERVICIO=${SERVICIO}
 # 2.8.4ubuntu0.1. Lo confirma el paso 17b2 del CI.
 # libc6 y libc-bin, igual: Trivy (2026-12-09) marca CVE-2026-136270 (HIGH, OUTPUT_CHARSET sin sanear) en
 # 2.39-0ubuntu8.9; el parche es 2.39-0ubuntu8.13. Lo confirma el paso 17b2 del CI.
+# login y passwd, igual: Trivy (2026-12-25) marca CVE-2026-150246 (HIGH, shadow-utils --prefix) en
+# 1:4.13+dfsg1-4ubuntu3.2; el parche es 4ubuntu3.4 (noble-security). Lo confirma el paso 17b2 del CI.
 RUN groupadd --system app && useradd --system --gid app app \
     && apt-get update \
-    && apt-get install -y --no-install-recommends wget libssl3t64 libbrotli1 apt libapt-pkg6.0t64 libc6 libc-bin \
+    && apt-get install -y --no-install-recommends wget libssl3t64 libbrotli1 apt libapt-pkg6.0t64 libc6 libc-bin login passwd \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 

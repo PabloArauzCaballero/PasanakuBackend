@@ -45,7 +45,7 @@ class CodigoDeEntrega {
   String toString() => 'CodigoDeEntrega(***)';
 }
 
-/// CU-160 · pide el código de una compra (`POST …/codigo-de-entrega`). Vive en memoria mientras la
+/// CU-167 · pide el código de una compra (`POST …/codigo-de-entrega`). Vive en memoria mientras la
 /// hoja está abierta y nada más: el servidor solo guarda su hash, así que cada vez se pide uno
 /// nuevo, que **anula** el anterior. Va SIN clave de idempotencia a propósito: el contrato la
 /// rechaza, porque la respuesta quedaría guardada en claro.

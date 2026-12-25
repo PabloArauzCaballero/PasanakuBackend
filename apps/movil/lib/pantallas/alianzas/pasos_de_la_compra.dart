@@ -34,7 +34,9 @@ class PasosDeLaCompra extends StatelessWidget {
         listos == 0
             ? TextosDeMisCompras.pasoAPagar
             : TextosDeMisCompras.pasoApartada,
-        TextosDeMisCompras.pasoApartadaDetalle,
+        listos == 0
+            ? TextosDeMisCompras.pasoAPagarDetalle
+            : TextosDeMisCompras.pasoApartadaDetalle,
       ),
       (
         TextosDeMisCompras.pasoRetiro,
@@ -51,6 +53,7 @@ class PasosDeLaCompra extends StatelessWidget {
                   entregada.toUtc().toIso8601String(),
                   conHora: false,
                 ),
+                pagada: compra.estado == MiCompraEstadoEnum.PAGADA,
               ),
       ),
     ];

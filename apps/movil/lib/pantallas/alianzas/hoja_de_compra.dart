@@ -1,3 +1,4 @@
+import 'package:aportaya_cliente_publicidad/aportaya_cliente_publicidad.dart';
 import 'package:aportaya_diseno/atomos/monto.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/dinero/formatear.dart';
@@ -41,8 +42,10 @@ class _HojaDeCompraState extends ConsumerState<HojaDeCompra> {
 
   /// Compra en la sucursal elegida. Con varias hay que elegir una: no se adivina dónde quiere
   /// ir. Sin ninguna, la entrega se acuerda por mensaje.
-  void _comprar(List<Sucursal> sucursales, String? elegida) {
-    if (sucursales.length > 1 && elegida == null) {
+  void _comprar(AsyncValue<List<Sucursal>> traidas, String? elegida) {
+    final sucursales = traidas.value ?? const <Sucursal>[];
+    // Sin saber qué sucursales hay no se compra: después no se puede cambiar dónde se retira.
+    if (traidas.hasError || (sucursales.length > 1 && elegida == null)) {
       return setState(() => _faltaElegir = true);
     }
     ref
@@ -57,14 +60,17 @@ class _HojaDeCompraState extends ConsumerState<HojaDeCompra> {
         );
   }
 
-  /// Compra hecha: se cierra la hoja y se abre su seguimiento, que es donde dice qué sigue
-  /// (dónde y con qué código retirar). Sin una hoja más en el medio.
-  void _verla(String compraId) {
+  /// La compra existe: se cierra la hoja y se abre su seguimiento, que es donde dice qué sigue
+  /// (dónde y con qué código retirar). El aviso dice en qué está; solo RETENIDA es «hecha».
+  void _verla(SalidaCompra compra) {
     final rutas = GoRouter.of(context);
-    final aviso = TextosDeLaTienda.listo(widget.oferta.socioNombre);
+    final aviso = TextosDeLaTienda.avisoDe(
+      compra.estado,
+      widget.oferta.socioNombre,
+    );
     mostrarSnackbar(context, aviso);
     Navigator.of(context).pop();
-    rutas.push(rutaDeMiCompra(compraId));
+    rutas.push(rutaDeMiCompra(compra.compraId));
   }
 
   @override
@@ -74,7 +80,7 @@ class _HojaDeCompraState extends ConsumerState<HojaDeCompra> {
     final importe = formatearMonto(monto: o.precio, moneda: o.moneda);
     ref.listen(comprarAAliadoProvider, (_, ahora) {
       final hecha = ahora.asData?.value;
-      if (hecha != null) _verla(hecha.compraId);
+      if (hecha != null) _verla(hecha);
     });
     final t = Tokens.of(context);
     final error = compra.hasError ? compra.error : null;
@@ -119,11 +125,13 @@ class _HojaDeCompraState extends ConsumerState<HojaDeCompra> {
                     setState(() => _faltaElegir = false);
                   },
           ),
-          if (_faltaElegir)
+          if (_faltaElegir && !traidas.isLoading)
             Semantics(
               liveRegion: true,
               child: Text(
-                TextosDeRetiro.faltaElegir,
+                traidas.hasError
+                    ? TextosDeRetiro.faltanSucursales
+                    : TextosDeRetiro.faltaElegir,
                 key: const ValueKey('compra-falta-sucursal'),
                 style: Tipo.cuerpoChico.copyWith(color: t.errTexto),
               ),
@@ -145,7 +153,7 @@ class _HojaDeCompraState extends ConsumerState<HojaDeCompra> {
       // Mientras llegan las sucursales no se compra: podría haber que elegir una.
       onConfirmar: compra.isLoading || traidas.isLoading
           ? null
-          : () => _comprar(sucursales, elegida),
+          : () => _comprar(traidas, elegida),
     );
   }
 
