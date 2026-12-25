@@ -241,4 +241,24 @@ class PdfDeDocumentoTest {
         assertThatThrownBy(() -> escribir(extracto(), f -> f.accept(List.of("x"))))
                 .hasMessageContaining("1 celdas y hay 2 columnas");
     }
+
+    @Test
+    @DisplayName(
+            "inválido: con dos en marcha, el tercero se rechaza sin escribir; al terminar o fallar se libera el turno")
+    void aLaVez() {
+        var tercero = new ByteArrayOutputStream();
+
+        escribir(
+                extracto(),
+                uno -> escribir(extracto(), dos -> assertThatThrownBy(
+                                () -> new PdfDeDocumento().escribir(extracto(), filas(1), tercero))
+                        .isInstanceOf(DemasiadosDocumentosALaVez.class)));
+
+        assertThat(tercero.size()).isZero();
+        for (int i = 0; i <= PdfDeDocumento.MAXIMO_A_LA_VEZ; i++) {
+            assertThatThrownBy(() -> escribir(extracto(), f -> f.accept(List.of("x", "mal"))))
+                    .hasMessageContaining("no es un numero");
+        }
+        assertThat(escribir(extracto(), filas(1))).isNotEmpty();
+    }
 }

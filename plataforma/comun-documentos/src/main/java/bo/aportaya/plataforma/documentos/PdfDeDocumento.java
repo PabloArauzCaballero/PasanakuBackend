@@ -9,6 +9,7 @@ import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Semaphore;
 import org.apache.pdfbox.pdmodel.documentinterchange.logicalstructure.PDStructureElement;
 import org.apache.pdfbox.pdmodel.documentinterchange.taggedpdf.PDTableAttributeObject;
 import org.apache.pdfbox.pdmodel.documentinterchange.taggedpdf.StandardStructureTypes;
@@ -27,6 +28,11 @@ public final class PdfDeDocumento implements EscritorDeDocumento {
      * servicios viven en 512 MB (ADR-098). Lo que sea mas largo va en CSV, que no junta nada en memoria.
      */
     public static final int MAXIMO_DE_PAGINAS = 100;
+
+    /** Cuantos se generan a la vez en el servicio, sin importar cuantas instancias de esta clase haya. */
+    public static final int MAXIMO_A_LA_VEZ = 2;
+
+    private static final Semaphore TURNOS = new Semaphore(MAXIMO_A_LA_VEZ);
 
     private static final int COLUMNAS_A_LO_ANCHO = 6;
     private static final float TITULO = 14f;
@@ -47,8 +53,23 @@ public final class PdfDeDocumento implements EscritorDeDocumento {
         this.maximoDePaginas = maximoDePaginas;
     }
 
+    /**
+     * @throws DocumentoDemasiadoLargo si no entra en el tope: no se escribe nada, tampoco un saldo final a medias
+     * @throws DemasiadosDocumentosALaVez si no hay turno; no espera, para no dejar pedidos colgados
+     */
     @Override
     public Resumen escribir(Documento documento, Filas filas, OutputStream salida) {
+        if (!TURNOS.tryAcquire()) {
+            throw new DemasiadosDocumentosALaVez();
+        }
+        try {
+            return generar(documento, filas, salida);
+        } finally {
+            TURNOS.release();
+        }
+    }
+
+    private Resumen generar(Documento documento, Filas filas, OutputStream salida) {
         var medida = new SalidaMedida(salida);
         try (var lienzo =
                 new LienzoPdf(documento.titulo(), documento.columnas().size() > COLUMNAS_A_LO_ANCHO, maximoDePaginas)) {

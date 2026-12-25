@@ -6,6 +6,6 @@ public class DocumentoDemasiadoLargo extends RuntimeException {
     private static final long serialVersionUID = 1L;
 
     public DocumentoDemasiadoLargo(int maximo) {
-        super("El documento supera las " + maximo + " paginas: acota el periodo o bajalo en CSV.");
+        super("El documento supera las " + maximo + " paginas: partilo por meses o bajalo completo en CSV.");
     }
 }
