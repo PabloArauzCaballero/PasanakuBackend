@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 63 / 67 — 94,0 %.**
+> **AVANCE: 64 / 70 — 91,4 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -64,7 +64,8 @@
 | H2.S3.M16 | La pantalla pide la firma, avisa, dice si no hay tope y deja cambiarlo entre dos | `compra-grande.spec`, `visual-compra-grande` | PASS con red simulada, [evidencia/firma-extra.txt](./evidencia/firma-extra.txt) |
 | H2.S2.M43 | El último tope confirmado cancela el programado; las dos personas lo ven antes | `CU211TopeDeCompraTest`, 296fdb6a7 | PASS, [evidencia/firma-extra.txt](./evidencia/firma-extra.txt) |
 | H2.S2.M44 | La liquidación de publicidad, unida con #998 | rama `claude/e14-liquidacion-publicidad-20261225` 1718fdb43, con su propio reporte y evidencia | PASS |
-| H2.S3.M12 | Lo escrito de una factura sigue al cerrar el formulario o recargar la página, por persona y por orden | `borrador-de-factura.spec`, 2.084 pruebas del backoffice; `visual-altas`, 10, con el almacenamiento real del navegador. Rama `claude/e14-borrador-factura-20261225` b9ec192ef | PASS, capturas miradas |
+| H2.S3.M12 | Lo escrito de una factura sigue al cerrar el formulario; sólo en memoria, por persona y por orden | `borrador-de-factura.spec`, 2.084 pruebas del backoffice; `visual-altas`, 10, comprueba que nada queda en el navegador. Rama `claude/e14-borrador-factura-20261225` ed3d76333 | PASS |
+| H2.S2.M45 | El ERP, #1018, la 104 y #1156 unidos sobre los tramos 2A y 2B | rama `claude/e14-union-erp-20261225` a2e586a3c | PASS, [evidencia/union-erp.txt](./evidencia/union-erp.txt) |
 
 ## A medias
 ninguna
@@ -74,8 +75,9 @@ ninguna
 |---|---|---|
 | H2.S2.M31 · nota de crédito | TODO | La parte de E15 en dev; la cuenta y el saldo a favor los decide Contabilidad |
 | H2.S3.M5 · ficha con su asiento | TODO | #1076, que trae la pantalla del asiento |
-| H2.S3.M17 · adjuntar el archivo de la factura | BLOQUEADO | Decidir con qué credencial entra el ERP al almacén: la actual también abre las fotos de los documentos de identidad |
-| H2.S2.M45 · unión con #1018 y el tramo 2B | EN CURSO | La base definitiva, de F1. Ensayada sobre 66075949f |
+| H2.S3.M17 · adjuntar el archivo de la factura | TODO | Nada: D1 ya creó la credencial de `factura/` (f6dcf8342). No va a TEST |
+| H2.S2.M46 · saldo y moneda exigidos por la base | TODO | Nada. Antes de encender pagos en producción |
+| H2.S2.M47 y H2.S3.M18 · pago cargado con un dato equivocado (condición 193) | TODO | Nada |
 | Entregas 2 a 7 | Sin descomponer: no cuentan en el total | Terminar la entrega 1 y las respuestas del usuario |
 
 ## Evidencia
@@ -97,6 +99,7 @@ Salida literal en [evidencia/lecturas.txt](./evidencia/lecturas.txt).
 - La segunda aprobación se probó con el rol real de la base y contra un doble del libro; no con el servicio del libro levantado. Sus pantallas se vieron con red simulada.
 
 ## Desvíos del plan
+El borrador se hizo primero en el almacenamiento del navegador; la orquestadora pidió que quedara sólo en memoria y se cambió.
 `:servicios:erp:testBarrido` no se corría: se usaba el de `comun-pruebas`, que no mira el ERP. R5 encontró el rojo. Se partieron los archivos largos y ahora se corre el de todos los módulos.
 El tope de Bs 5.000 no se cargó: nadie tiene todavía el permiso de segunda aprobación y las compras grandes quedarían trabadas. Lo carga quien lo reciba, con la confirmación de otra persona.
 H2.S2.M13 cambió de criterio: E15 asienta en el primer período abierto, así que lo que hay que sostener es el total sellado.
@@ -108,8 +111,6 @@ Se agregaron H2.S2.M15 a M17: salieron de la revisión de R6 y de la orquestador
 Una función de la base que usa el pago no la veía el servicio desplegado. Se corrigió antes de publicar un PR, y las pruebas de `erp` corren ahora con la ruta de esquemas real.
 
 ## Riesgos residuales
-El borrador de una factura queda en el navegador de esa computadora hasta que se carga o se vacía. Lleva número, fechas e importes; ningún dato de una persona.
-
 **La segunda aprobación está programada y apagada.** Hasta que E13 siembre el permiso, haya al menos dos personas con él y carguen el tope, alcanza con una aprobación. La pantalla lo dice. E13 ya sembró el permiso, sin cargo, y lo sumó al menú (`claude/e13-roles-segregacion-20261225-h32` 6dba41eb8); qué cargo lo recibe lo decide el usuario.
 
 «1234567-1» y «12345671» se toman por el mismo documento (P2 de R6). Si el complemento distingue a dos personas lo tiene que confirmar quien conozca el formato; hasta entonces, la pantalla muestra de quién es la ficha encontrada.

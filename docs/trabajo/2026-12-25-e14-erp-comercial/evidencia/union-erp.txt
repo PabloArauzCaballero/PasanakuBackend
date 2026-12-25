@@ -1,0 +1,8 @@
+Unión del ERP comercial, rama claude/e14-union-erp-20261225, punta a2e586a3c064ce180978533502093f1619595f7b (2026-12-25).
+Piezas: tramos 2A y 2B (f5308c0f2), a84b32761 (con -h7, -h8, #1074, #1013, #1029), #1018 (ec219af2a), 104 (1718fdb43), #1156 (91049fa22).
+gradlew spotless, check de todo el repositorio sin suites (paso 3 del CI) -> BUILD SUCCESSFUL
+integrationTest de erp y nucleo-financiero -> BUILD SUCCESSFUL
+esquema dos veces en base nueva -> rc=0 · prueba_humo.sql -> OK=186 FALLA=0
+controles de Python del CI, incluidos 6b4 y 6b7 -> todos pasan
+Sobre e754bb290, antes de los dos últimos merges: publicidad y sus contratos -> BUILD SUCCESSFUL; yarn lint y test:front -> 9 paquetes, 0 fallas
+Sin correr: app móvil y diseño Flutter (no hay Flutter acá), E2E del CI, recorrido con los servicios reales después de unir.
