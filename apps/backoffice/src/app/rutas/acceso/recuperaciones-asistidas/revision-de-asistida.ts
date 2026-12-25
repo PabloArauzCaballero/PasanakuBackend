@@ -19,6 +19,11 @@ const TEXTOS: Record<FirmaAsistida, { titulo: (n: string) => string; confirmar: 
     confirmar: 'Aprobar',
     consecuencia: 'Empieza la espera y se avisa por todos los canales de la cuenta, para que la dueña pueda frenarlo. Al cumplirse, la persona elige su contraseña con un código en su correo nuevo.',
   },
+  reapertura: {
+    titulo: (n) => `Volver a aceptar pedidos por la cuenta de ${n}`,
+    confirmar: 'Reabrir',
+    consecuencia: 'El próximo pedido llega a la bandeja y exige igual que dos personas la vean en vivo.',
+  },
   rechazo: {
     titulo: (n) => `Rechazar el pedido por la cuenta de ${n}`,
     confirmar: 'Rechazar pedido',
@@ -38,10 +43,11 @@ const TEXTOS: Record<FirmaAsistida, { titulo: (n: string) => string; confirmar: 
         <a class="enlace" [routerLink]="['/cumplimiento/participantes', pedido().usuarioId]">Abrir su ficha para comparar</a>
       </header>
       @if (pedido().correoNuevoDeOtraCuenta) { <ap-alerta tono="error" titulo="El correo nuevo es de otra cuenta">Así no se puede verificar ni aprobar. Rechazalo para que la persona pida con otro correo.</ap-alerta> }
-      @if (pedido().fueraDePlazo) { <ap-alerta tono="error" titulo="Pasó el plazo de siete días">Ya se avisó a quien supervisa. No se libera solo: hay que aprobarlo o rechazarlo.</ap-alerta> }
-      @if (pedido().enVivoDesde) {
-        <ap-alerta tono="error" titulo="Se frenó dos veces: hay que verla en vivo">No sabemos si la frena la dueña o quien tiene su teléfono. Citala por videollamada o en una oficina, y firmá recién después de verla con su carnet. La otra persona del equipo hace lo mismo. Mientras tanto, de esa cuenta no sale plata.</ap-alerta>
-      } @else if (pedido().vecesFrenada) {
+      @if (pedido().viaCerrada) { <ap-alerta tono="aviso" titulo="Esta cuenta no acepta pedidos nuevos">Se rechazó en vivo, así que los pedidos sin sesión por esta cuenta no llegan a la bandeja. Reabrila solo después de ver a la dueña con su carnet.</ap-alerta> }
+      @if (pedido().fueraDePlazo && abierto()) { <ap-alerta tono="error" titulo="Pasó el plazo de siete días">Ya se avisó a quien supervisa. No se libera solo: hay que aprobarlo o rechazarlo.</ap-alerta> }
+      @if (pedido().enVivoDesde && abierto()) {
+        <ap-alerta tono="error" titulo="Se frenó dos veces: hay que verla en vivo">No sabemos si la frena la dueña o quien tiene su teléfono. Citala por videollamada o en una oficina, y firmá recién después de verla con su carnet. La otra persona del equipo hace lo mismo. Cuando la primera firme, la salida de plata de esa cuenta queda en pausa, como mucho siete días.</ap-alerta>
+      } @else if (pedido().vecesFrenada && abierto()) {
         <ap-alerta tono="aviso" titulo="Ya se frenó un pedido por esta cuenta">Fue desde una sesión abierta: pudo ser la dueña o quien tenga su teléfono. Lo que decide son las fotos.</ap-alerta>
       }
       @if (pedido().otrosPedidosVivos) { <ap-alerta tono="aviso" titulo="Hay más de un pedido por esta cuenta">{{ pedido().otrosPedidosVivos === 1 ? 'Queda otro' : 'Quedan otros ' + pedido().otrosPedidosVivos }} sin terminar.</ap-alerta> }
@@ -58,6 +64,7 @@ const TEXTOS: Record<FirmaAsistida, { titulo: (n: string) => string; confirmar: 
       <div class="acciones">
         @if (firma(); as f) { <ap-boton variante="primario" (pulsado)="abierta.set(f)">{{ f === 'verificacion' ? 'Verificar identidad' : 'Aprobar' }}</ap-boton> }
         @if (abierto()) { <ap-boton variante="peligro" (pulsado)="abierta.set('rechazo')">Rechazar</ap-boton> }
+        @if (puedeReabrir()) { <ap-boton (pulsado)="abierta.set('reapertura')">Volver a aceptar pedidos</ap-boton> }
         <ap-boton variante="fantasma" (pulsado)="cerrar.emit()">Volver a la bandeja</ap-boton>
       </div>
     </section>
@@ -82,6 +89,7 @@ export class RevisionDeAsistida {
   protected readonly abierta = signal<FirmaAsistida | null>(null)
   protected readonly nombre = computed(() => `${this.pedido().nombres} ${this.pedido().apellidos}`)
   protected readonly abierto = computed(() => ['EN_REVISION', 'VERIFICADA', 'APROBADA', 'EMITIDA'].includes(this.pedido().estado))
+  protected readonly puedeReabrir = computed(() => !!this.pedido().viaCerrada && this.sesion.puede(PERMISO_DE_APROBAR))
   protected readonly loVerifiqueYo = computed(() => this.pedido().estado === 'VERIFICADA' && this.pedido().verificadaPor === this.sesion.sujeto())
   /** La firma que le toca a esta persona, si alguna. */
   protected readonly firma = computed<FirmaAsistida | null>(() => {

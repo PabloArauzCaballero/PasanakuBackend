@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart' show XFile;
 
 import '../../../dominio/cliente.dart';
 import '../../../dominio/errores.dart' show ErrorDeRed;
+import '../../../proveedores/huella_de_dispositivo.dart';
 import '../../../proveedores/sesion.dart';
 import 'cu09_clave_olvidada.dart' show PedidoDeClave;
 import 'modelos_de_recuperacion_asistida.dart';
@@ -48,6 +49,9 @@ class RecuperacionConAyuda {
         correo: porCorreo ? identificador : null,
         correoNuevo: correoNuevo,
         perdioAutenticador: perdioAutenticador,
+        huellaDispositivo: await _ref
+            .read(huellaDeDispositivoProvider)
+            .obtener(),
       ),
     );
     final s = _dato(r.data);

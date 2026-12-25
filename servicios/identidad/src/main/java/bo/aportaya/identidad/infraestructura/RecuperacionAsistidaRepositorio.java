@@ -25,7 +25,9 @@ public class RecuperacionAsistidaRepositorio {
             String hashCodigo,
             OffsetDateTime expiraEn,
             String ip,
-            boolean perdioAutenticador) {
+            boolean perdioAutenticador,
+            String huellaIdentificador,
+            String huellaDispositivo) {
         @Override
         public String toString() {
             return "Nuevo[id=" + id + "]";
@@ -75,12 +77,35 @@ public class RecuperacionAsistidaRepositorio {
                 .where("ip_origen = ?::inet AND solicitada_en > ?::timestamptz", ip, ahora.minusDays(1)));
     }
 
+    /**
+     * Los pedidos por el mismo telefono o correo de la cuenta. Se cuentan por su huella y no por la cuenta: si solo se
+     * contaran los que existen, el tope diria cuales existen.
+     */
+    public int pedidosDelDiaPor(DSLContext dsl, String huellaIdentificador, OffsetDateTime ahora) {
+        return dsl.fetchCount(dsl.selectOne()
+                .from("identidad.recuperacion_asistida")
+                .where(
+                        "huella_identificador = ? AND solicitada_en > ?::timestamptz",
+                        huellaIdentificador,
+                        ahora.minusDays(1)));
+    }
+
+    public int pedidosDelDiaDelAparato(DSLContext dsl, String huellaDispositivo, OffsetDateTime ahora) {
+        return dsl.fetchCount(dsl.selectOne()
+                .from("identidad.recuperacion_asistida")
+                .where(
+                        "huella_dispositivo = ? AND solicitada_en > ?::timestamptz",
+                        huellaDispositivo,
+                        ahora.minusDays(1)));
+    }
+
     public boolean crear(DSLContext dsl, Nuevo nuevo, OffsetDateTime ahora) {
         return dsl.execute(
                         """
                         INSERT INTO identidad.recuperacion_asistida (id, usuario_id, estado, correo_nuevo, hash_codigo,
-                        codigo_expira_en, codigo_intentos, fotos_subidas, solicitada_en, ip_origen, perdio_autenticador)
-                        VALUES (?, ?, 'CORREO_POR_CONFIRMAR', ?, ?, ?::timestamptz, 0, 0, ?::timestamptz, ?::inet, ?)
+                        codigo_expira_en, codigo_intentos, fotos_subidas, solicitada_en, ip_origen, perdio_autenticador,
+                        huella_identificador, huella_dispositivo, retenida_segundos)
+                        VALUES (?, ?, 'CORREO_POR_CONFIRMAR', ?, ?, ?::timestamptz, 0, 0, ?::timestamptz, ?::inet, ?, ?, ?, 0)
                         ON CONFLICT DO NOTHING
                         """,
                         nuevo.id(),
@@ -90,7 +115,9 @@ public class RecuperacionAsistidaRepositorio {
                         nuevo.expiraEn(),
                         ahora,
                         nuevo.ip(),
-                        nuevo.perdioAutenticador())
+                        nuevo.perdioAutenticador(),
+                        nuevo.huellaIdentificador(),
+                        nuevo.huellaDispositivo())
                 == 1;
     }
 
@@ -165,14 +192,17 @@ public class RecuperacionAsistidaRepositorio {
         return dsl.execute(
                         """
                         UPDATE identidad.recuperacion_asistida r SET estado = 'EN_REVISION', enviada_en = ?::timestamptz,
-                        en_vivo_desde = (SELECT ?::timestamptz WHERE EXISTS (
-                              SELECT 1 FROM identidad.recuperacion_asistida o WHERE o.usuario_id = r.usuario_id
-                                AND o.id <> r.id AND o.en_vivo_desde > ?::timestamptz AND o.estado <> 'COMPLETADA'))
-                        WHERE id = ? AND estado = 'FOTOS_PENDIENTES' AND clave_anverso IS NOT NULL
+                        en_vivo_desde = CASE WHEN h.hay THEN ?::timestamptz END, en_vivo_heredado = h.hay
+                        FROM (SELECT EXISTS (SELECT 1 FROM identidad.recuperacion_asistida o
+                              JOIN identidad.recuperacion_asistida este ON este.id = ? AND este.usuario_id = o.usuario_id
+                              WHERE o.id <> este.id AND o.en_vivo_desde > ?::timestamptz AND NOT o.en_vivo_heredado
+                                AND o.estado <> 'COMPLETADA') AS hay) h
+                        WHERE r.id = ? AND r.estado = 'FOTOS_PENDIENTES' AND clave_anverso IS NOT NULL
                           AND clave_reverso IS NOT NULL AND clave_selfie IS NOT NULL
                         """,
                         ahora,
                         ahora,
+                        id,
                         memoria,
                         id)
                 == 1;

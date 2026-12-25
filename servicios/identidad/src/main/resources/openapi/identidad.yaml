@@ -392,6 +392,37 @@ paths:
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
           # AP-CU09-09 · AP-CU09-11 · AP-CU09-12
 
+  /recuperaciones-asistidas/{id}/reapertura:
+    post:
+      operationId: reabrirRecuperacionAsistida
+      summary: Volver a aceptar pedidos sin sesion por esa cuenta
+      description: >-
+        Rechazar un pedido en vivo cierra la via sin sesion de esa cuenta. La reabre quien vio a la duena en vivo. Exige
+        `RECUPERACION_PERSONA_APROBAR`, segundo factor y `comprobadaEnVivo`. Repetirlo responde lo mismo.
+      security:
+        - bearerAuth: []
+      tags: [RecuperacionesAsistidas]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDecisionDeRecuperacion' }
+      responses:
+        '200':
+          description: El expediente actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecuperacionAsistida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin el permiso
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU09-09 · AP-CU09-11 · AP-CU09-12
   /sesion/factores/totp:
     post:
       operationId: iniciarEnrolamientoTotp     # CU-04 (F1.S3.M2)
@@ -1016,7 +1047,7 @@ paths:
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
           # AP-CU04-06 FACTOR_NO_ENROLADO · AP-CU04-11 FACTOR_EN_ENFRIAMIENTO · AP-CU04-12 ATADURA_INVALIDA (step-up v2)
           # AP-CU09-14 CUENTA_EN_ESPERA (la clave se recupero hace menos de lo que pide el plazo; detalle.habilitadoDesde),
-          #            o hay una recuperacion en revision en vivo (detalle.motivo = REVISION_EN_VIVO, sin fecha)
+          #            o el equipo comprobo la identidad de quien pide recuperarla; a lo sumo 7 dias en 90 por cuenta
 
   /sesiones/desafios/{desafioId}/verificacion:
     post:
@@ -2826,6 +2857,7 @@ components:
           type: boolean
           default: false
           description: Si perdio tambien su aplicacion de codigos. Al completar, la anterior deja de servir.
+        huellaDispositivo: { type: string, minLength: 1, maxLength: 128, pattern: '^[A-Za-z0-9._:-]+$', description: 'Solo para el tope por aparato.' }
     EntradaCodigoDeRecuperacion:
       type: object
       additionalProperties: false
@@ -2903,6 +2935,7 @@ components:
         motivoRechazo: { type: string, maxLength: 200, nullable: true }
         esperaHasta: { type: string, format: date-time, nullable: true }
         enVivoDesde: { type: string, format: date-time, nullable: true, description: 'Se freno dos veces - cada firma exige `comprobadaEnVivo`.' }
+        viaCerrada: { type: boolean, description: 'Rechazado en vivo - la cuenta no acepta pedidos sin sesion hasta reabrirla.' }
         fueraDePlazo: { type: boolean, description: 'En vivo y sin resolver pasado el plazo - ya se aviso a quien supervisa.' }
         correoDeContacto: { type: string, maxLength: 150, nullable: true, description: 'Solo con `enVivoDesde` - para citarla.' }
     SalidaRecuperacionesAsistidas:

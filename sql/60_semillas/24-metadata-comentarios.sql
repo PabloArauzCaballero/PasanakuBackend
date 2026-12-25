@@ -491,6 +491,8 @@ COMMENT ON COLUMN identidad.recuperacion_asistida.id IS '[NEGOCIO] Identificador
 COMMENT ON COLUMN identidad.recuperacion_asistida.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`, con índice B-tree.';
 COMMENT ON COLUMN identidad.recuperacion_asistida.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
 COMMENT ON COLUMN identidad.recuperacion_asistida.correo_nuevo IS '[NEGOCIO] Atributo que representa correo nuevo en el modelo de `recuperacion_asistida`. [SISTEMA] varchar(150), obligatoria (NOT NULL), con índice B-tree, sensibilidad PERSONAL.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.huella_identificador IS '[NEGOCIO] Atributo que representa huella identificador en el modelo de `recuperacion_asistida`. [SISTEMA] varchar(64), obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.huella_dispositivo IS '[NEGOCIO] Atributo que representa huella dispositivo en el modelo de `recuperacion_asistida`. [SISTEMA] varchar(64), opcional, con índice B-tree.';
 COMMENT ON COLUMN identidad.recuperacion_asistida.hash_codigo IS '[NEGOCIO] Resumen criptográfico SHA-256 para verificación inmutable de codigo. [SISTEMA] varchar(255), obligatoria (NOT NULL), sensibilidad DERIVADO.';
 COMMENT ON COLUMN identidad.recuperacion_asistida.codigo_expira_en IS '[NEGOCIO] Marca temporal o fecha de codigo expira en `recuperacion_asistida`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN identidad.recuperacion_asistida.codigo_intentos IS '[NEGOCIO] Código normalizado o mnemotécnico de intentos. [SISTEMA] smallint, obligatoria (NOT NULL).';
@@ -514,7 +516,13 @@ COMMENT ON COLUMN identidad.recuperacion_asistida.motivo_rechazo IS '[NEGOCIO] A
 COMMENT ON COLUMN identidad.recuperacion_asistida.espera_hasta IS '[NEGOCIO] Atributo que representa espera hasta en el modelo de `recuperacion_asistida`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN identidad.recuperacion_asistida.frenada_en IS '[NEGOCIO] Marca temporal o fecha de frenada en `recuperacion_asistida`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN identidad.recuperacion_asistida.en_vivo_desde IS '[NEGOCIO] Atributo que representa en vivo desde en el modelo de `recuperacion_asistida`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.en_vivo_heredado IS '[NEGOCIO] Atributo que representa en vivo heredado en el modelo de `recuperacion_asistida`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN identidad.recuperacion_asistida.escalada_en IS '[NEGOCIO] Marca temporal o fecha de escalada en `recuperacion_asistida`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.retenida_desde IS '[NEGOCIO] Atributo que representa retenida desde en el modelo de `recuperacion_asistida`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.retenida_segundos IS '[NEGOCIO] Atributo que representa retenida segundos en el modelo de `recuperacion_asistida`. [SISTEMA] integer, obligatoria (NOT NULL).';
+COMMENT ON COLUMN identidad.recuperacion_asistida.retenida_hasta IS '[NEGOCIO] Atributo que representa retenida hasta en el modelo de `recuperacion_asistida`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.canal_reabierto_en IS '[NEGOCIO] Marca temporal o fecha de canal reabierto en `recuperacion_asistida`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.canal_reabierto_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN identidad.recuperacion_asistida.verificada_en_vivo IS '[NEGOCIO] Atributo que representa verificada en vivo en el modelo de `recuperacion_asistida`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN identidad.recuperacion_asistida.aprobada_en_vivo IS '[NEGOCIO] Atributo que representa aprobada en vivo en el modelo de `recuperacion_asistida`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN identidad.recuperacion_asistida.token_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `token_verificacion`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `token_verificacion`, restricción UNIQUE, sensibilidad SECRETO.';

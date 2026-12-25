@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.puertos.CorreoDeVerificacion;
+import bo.aportaya.identidad.infraestructura.CierreDeRecuperacionesRepositorio;
 import bo.aportaya.identidad.infraestructura.ClaveOlvidadaRepositorio;
 import bo.aportaya.identidad.infraestructura.ClaveOlvidadaRepositorio.Politica;
 import bo.aportaya.identidad.infraestructura.ProteccionDeVerificacionCorreo;
@@ -53,8 +54,8 @@ public class CU09RecuperarConAyuda {
     private final CorreoDeVerificacion correo;
     private final SubidaDeFotoAsistida subidas;
     private final Reloj reloj;
-    private final int pedidosPorDia;
-    private final int pedidosPorOrigen;
+    private final TopesDeRecuperacionAsistida topes;
+    private final CierreDeRecuperacionesRepositorio cierres;
     private final Duration memoriaDelFreno;
     private final Duration vigenciaDelPedido;
     private final PisoDeRespuesta piso;
@@ -72,8 +73,8 @@ public class CU09RecuperarConAyuda {
             CorreoDeVerificacion correo,
             SubidaDeFotoAsistida subidas,
             Reloj reloj,
-            @Value("${aportaya.acceso.recuperacion.asistidas-por-correo-y-dia:3}") int pedidosPorDia,
-            @Value("${aportaya.acceso.recuperacion.asistidas-por-origen-y-dia:200}") int pedidosPorOrigen,
+            TopesDeRecuperacionAsistida topes,
+            CierreDeRecuperacionesRepositorio cierres,
             @Value("${aportaya.acceso.recuperacion.memoria-del-freno:P90D}") Duration memoriaDelFreno,
             @Value("${aportaya.acceso.recuperacion.vigencia-del-pedido:P7D}") Duration vigenciaDelPedido,
             @Value("${aportaya.identidad.sin-enumeracion.piso-ms:0}") long pisoMs) {
@@ -88,14 +89,19 @@ public class CU09RecuperarConAyuda {
         this.correo = correo;
         this.subidas = subidas;
         this.reloj = reloj;
-        this.pedidosPorDia = pedidosPorDia;
-        this.pedidosPorOrigen = pedidosPorOrigen;
+        this.topes = topes;
+        this.cierres = cierres;
         this.memoriaDelFreno = memoriaDelFreno;
         this.vigenciaDelPedido = vigenciaDelPedido;
         this.piso = new PisoDeRespuesta(pisoMs);
     }
 
-    public record Solicitud(UUID pedidoId, String identificador, String correoNuevo, boolean perdioAutenticador) {
+    public record Solicitud(
+            UUID pedidoId,
+            String identificador,
+            String correoNuevo,
+            boolean perdioAutenticador,
+            String huellaDispositivo) {
         @Override
         public String toString() {
             return "Solicitud[pedidoId=" + pedidoId + "]";
@@ -118,21 +124,31 @@ public class CU09RecuperarConAyuda {
             Politica politica = enTransaccion(ctx, dsl -> codigos.politica(dsl, ahora));
             String destino = proteccion.normalizar(s.correoNuevo());
             String codigo = nuevoCodigo(politica.digitos());
+            String delIdentificador = secretos.firmar(
+                    "recuperacion-asistida-identificador",
+                    s.identificador().strip().toLowerCase(java.util.Locale.ROOT));
+            String delAparato = s.huellaDispositivo() == null
+                    ? null
+                    : secretos.firmar("recuperacion-asistida-aparato", s.huellaDispositivo());
             boolean creado = enTransaccion(ctx, dsl -> {
-                if (pedidos.pedidosDelDiaA(dsl, destino, ahora) >= pedidosPorDia
-                        || pedidos.pedidosDelDiaDesde(dsl, origen.ip(), ahora) >= pedidosPorOrigen) {
+                if (topes.superados(dsl, destino, origen.ip(), delIdentificador, delAparato, ahora)) {
                     return false;
                 }
                 return pedidos.crear(
                         dsl,
                         new RecuperacionAsistidaRepositorio.Nuevo(
                                 s.pedidoId(),
-                                cuentaDe(dsl, s.identificador()).orElse(null),
+                                cuentaDe(dsl, s.identificador())
+                                        // Cerrada por el equipo: el recorrido es el de una cuenta que no existe.
+                                        .filter(cuenta -> !cierres.viaCerrada(dsl, cuenta))
+                                        .orElse(null),
                                 destino,
                                 huella("correo-nuevo", s.pedidoId(), codigo),
                                 ahora.plusSeconds(politica.vigenciaSegundos()),
                                 origen.ip(),
-                                s.perdioAutenticador()),
+                                s.perdioAutenticador(),
+                                delIdentificador,
+                                delAparato),
                         ahora);
             });
             if (creado) {

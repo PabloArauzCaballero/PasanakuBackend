@@ -132,6 +132,8 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
                 codigos,
                 expedientes,
                 new bo.aportaya.identidad.infraestructura.VinculoDeCorreoRepositorio(),
+                new bo.aportaya.identidad.infraestructura.CierreDeRecuperacionesRepositorio(),
+                new bo.aportaya.identidad.infraestructura.RetencionPorRecuperacionRepositorio(),
                 accesos,
                 proteccion,
                 envio,

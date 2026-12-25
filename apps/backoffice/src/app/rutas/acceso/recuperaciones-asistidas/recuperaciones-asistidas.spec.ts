@@ -95,8 +95,21 @@ describe('RevisionDeAsistida', () => {
 
   it('límite: frenado dos veces, pide verla en vivo, dice a dónde escribirle y la firma lo declara', () => {
     const { el } = crear({ vecesFrenada: 1, enVivoDesde: '2026-12-25T10:00:00Z', fueraDePlazo: true, correoDeContacto: 'persona@ejemplo.test' }, [VERIFICAR])
-    for (const t of ['Pasó el plazo de siete días', 'hay que verla en vivo', 'persona@ejemplo.test', 'no sale plata']) expect(el.textContent).toContain(t)
+    for (const t of ['Pasó el plazo de siete días', 'hay que verla en vivo', 'persona@ejemplo.test', 'queda en pausa']) expect(el.textContent).toContain(t)
     expect(el.textContent).not.toContain('Ya se frenó un pedido por esta cuenta')
+  })
+
+  it('límite: tras un rechazo en vivo avisa que la vía quedó cerrada, y solo quien aprueba la reabre', () => {
+    const cerrada = { estado: 'RECHAZADA', enVivoDesde: '2026-12-25T10:00:00Z', viaCerrada: true, fueraDePlazo: true }
+    const { el } = crear(cerrada, [APROBAR])
+    expect(el.textContent).toContain('Esta cuenta no acepta pedidos nuevos')
+    expect(el.textContent).toContain('Volver a aceptar pedidos')
+    expect(el.textContent).not.toContain('Pasó el plazo')
+  })
+
+  it('límite: quien solo verifica no la reabre', () => {
+    const { el } = crear({ estado: 'RECHAZADA', enVivoDesde: '2026-12-25T10:00:00Z', viaCerrada: true }, [VERIFICAR])
+    expect(el.textContent).not.toContain('Volver a aceptar pedidos')
   })
 
   it('límite: con un solo permiso no se ofrece la otra firma', () => {

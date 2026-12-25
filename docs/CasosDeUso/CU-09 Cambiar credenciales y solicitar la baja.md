@@ -69,10 +69,12 @@ normas: [ASFI Seguridad de la Información, ASFI Consumidor Financiero, Protecci
    rechazar uno aunque ya esté aprobado. Un freno solo dice que salió de una sesión de la cuenta: puede ser la
    dueña o quien tenga su teléfono. Por eso el primero cancela y el segundo no: el pedido pierde las firmas que tenía y
    pasa a dos personas que comprueban la identidad **en vivo** (lo exige la base). Desde ahí esa sesión no lo alcanza ni
-   ve cómo sigue, quien pidió ve que lo van a citar, y no sale plata de la cuenta hasta que se resuelva: ver, cargar y
-   pagar la cuota propia siguen disponibles. Ese caso no vence solo: a los siete días se avisa, cada día, a quien
-   supervisa. Hay topes
-   de pedidos por origen y por correo, y de subidas de fotos por pedido. El correo que se reemplaza recibe un aviso. Las
+   ve cómo sigue, y quien pidió ve que lo van a citar. Ese caso no vence solo: a los siete días se avisa, cada día, a
+   quien supervisa. **Pedir una recuperación nunca retiene plata**: la salida se frena recién cuando una persona del
+   equipo comprobó la identidad, se suelta apenas el pedido se cancela, se rechaza o termina, y suma como mucho siete días
+   en noventa por cuenta. Ver, cargar y pagar la cuota propia siguen disponibles. Rechazar un pedido en vivo cierra los
+   demás y también la vía sin sesión de esa cuenta, hasta que el equipo ve a la dueña y la reabre. Hay topes
+   de pedidos por correo nuevo, por cuenta, por aparato y por origen, y de subidas de fotos por pedido. El correo que se reemplaza recibe un aviso. Las
    fotos se dan de baja a los 90 días de terminado el pedido (plazo a confirmar con Cumplimiento).
 5. Tras recuperar, la cuenta entra en **ventana de enfriamiento**: durante las horas
    que fija [[politica_billetera]] no se puede retirar ni cambiar el instrumento de

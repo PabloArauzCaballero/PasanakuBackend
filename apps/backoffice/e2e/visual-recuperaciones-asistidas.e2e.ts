@@ -14,7 +14,7 @@ const VIEWPORTS = [
 const TEMAS = ['light', 'dark'] as const
 const DIR = '../../.playwright/backoffice/visual/asistidas'
 const RUTA = '/acceso/recuperaciones-asistidas'
-const PERMISOS = ['RECUPERACION_PERSONA_VERIFICAR']
+const PERMISOS = ['RECUPERACION_PERSONA_VERIFICAR', 'RECUPERACION_PERSONA_APROBAR']
 const PEDIDO = {
   id: '0c900000-0000-4000-8000-0000000000b1', usuarioId: '0c900000-0000-4000-8000-0000000000a1', nombres: 'Persona', apellidos: 'Sintética',
   estado: 'EN_REVISION', enviadaEn: '2026-12-20T10:00:00Z', correoNuevoDeOtraCuenta: false, perdioAutenticador: true, vecesFrenada: 1, otrosPedidosVivos: 1,
@@ -25,6 +25,7 @@ const FOTO = '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200"><
 const ESTADOS = [
   { nombre: 'datos', status: 200, cuerpo: { items: [PEDIDO] }, espera: /Persona Sintética/ },
   { nombre: 'en-vivo', status: 200, cuerpo: { items: [EN_VIVO] }, espera: /Persona Sintética/ },
+  { nombre: 'cerrada', status: 200, cuerpo: { items: [{ ...EN_VIVO, estado: 'RECHAZADA', viaCerrada: true, rechazadaEn: '2026-12-23T10:00:00Z', motivoRechazo: 'No se presentó a la cita (dato sintético)' }] }, espera: /Persona Sintética/ },
   { nombre: 'vacio', status: 200, cuerpo: { items: [] }, espera: /No hay pedidos con este filtro|Ningún registro de esta página coincide/ },
   { nombre: 'error', status: 503, cuerpo: { codigo: 'AP-0000', mensaje: 'x', trazaId: 'traza-visual' }, espera: /intentar/ },
 ] as const
@@ -63,6 +64,12 @@ for (const v of VIEWPORTS) {
           await page.getByRole('button', { name: 'Verificar identidad' }).click()
           await expect(page.getByRole('button', { name: 'La vi en vivo: es ella' })).toBeVisible()
           await page.screenshot({ path: `${DIR}/en-vivo-firma.${v.nombre}.${tema}.png`, animations: 'disabled' })
+        }
+        if (e.nombre === 'cerrada') {
+          await page.getByRole('button', { name: 'Revisar el pedido de Persona Sintética' }).click()
+          await expect(page.getByRole('img', { name: /Foto de Persona/ })).toHaveCount(3)
+          await expect(page.getByRole('button', { name: 'Volver a aceptar pedidos' })).toBeVisible()
+          await page.screenshot({ path: `${DIR}/cerrada-revision.${v.nombre}.${tema}.png`, fullPage: true, animations: 'disabled' })
         }
         expect(errores, 'consola sin errores inesperados').toEqual([])
       })

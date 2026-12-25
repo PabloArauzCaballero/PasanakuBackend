@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.infraestructura.CierreDeRecuperacionesRepositorio;
+import bo.aportaya.identidad.infraestructura.RetencionPorRecuperacionRepositorio;
 import bo.aportaya.plataforma.archivos.AlmacenDeArchivos;
 import bo.aportaya.plataforma.archivos.ClaveObjeto;
 import bo.aportaya.plataforma.datos.Datos;
@@ -32,6 +33,7 @@ public class VencerRecuperacionesAsistidas {
     private final Datos datos;
     private final TransactionTemplate transaccion;
     private final CierreDeRecuperacionesRepositorio pedidos;
+    private final RetencionPorRecuperacionRepositorio retencion;
     private final RastroDeRecuperacionAsistida rastro;
     private final AlmacenDeArchivos almacen;
     private final Reloj reloj;
@@ -42,6 +44,7 @@ public class VencerRecuperacionesAsistidas {
             Datos datos,
             TransactionTemplate transaccion,
             CierreDeRecuperacionesRepositorio pedidos,
+            RetencionPorRecuperacionRepositorio retencion,
             RastroDeRecuperacionAsistida rastro,
             AlmacenDeArchivos almacen,
             Reloj reloj,
@@ -51,6 +54,7 @@ public class VencerRecuperacionesAsistidas {
         this.datos = datos;
         this.transaccion = transaccion;
         this.pedidos = pedidos;
+        this.retencion = retencion;
         this.rastro = rastro;
         this.almacen = almacen;
         this.reloj = reloj;
@@ -63,6 +67,7 @@ public class VencerRecuperacionesAsistidas {
         ContextoSesion ctx = ContextoSesion.deSistema(CU09PedirClaveOlvidada.PROCESO, traza);
         var terminados = enTransaccion(ctx, dsl -> {
             pedidos.vencer(dsl, ahora().minus(vigencia));
+            retencion.cerrarTerminadas(dsl, ahora());
             escalar(dsl, ctx);
             return pedidos.fotosParaDarDeBaja(dsl, ahora().minus(conservacion));
         });

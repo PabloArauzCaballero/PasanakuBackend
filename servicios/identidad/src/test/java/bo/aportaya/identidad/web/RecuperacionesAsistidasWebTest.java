@@ -58,6 +58,7 @@ class RecuperacionesAsistidasWebTest {
         }
         mvc.perform(decidir("verificacion", "RECUPERACION_PERSONA_VERIFICAR")).andExpect(status().isOk());
         mvc.perform(decidir("aprobacion", "RECUPERACION_PERSONA_APROBAR")).andExpect(status().isOk());
+        mvc.perform(decidir("reapertura", "RECUPERACION_PERSONA_APROBAR")).andExpect(status().isOk());
     }
 
     @Test
@@ -65,6 +66,7 @@ class RecuperacionesAsistidasWebTest {
     void unPermisoNoSirveParaElOtro() throws Exception {
         mvc.perform(decidir("aprobacion", "RECUPERACION_PERSONA_VERIFICAR")).andExpect(status().isForbidden());
         mvc.perform(decidir("verificacion", "RECUPERACION_PERSONA_APROBAR")).andExpect(status().isForbidden());
+        mvc.perform(decidir("reapertura", "RECUPERACION_PERSONA_VERIFICAR")).andExpect(status().isForbidden());
         verify(decision, never()).aprobar(any(), any(), anyBoolean(), any(), any());
         verify(decision, never()).verificar(any(), any(), anyBoolean(), any(), any());
     }
@@ -72,7 +74,7 @@ class RecuperacionesAsistidasWebTest {
     @Test
     @DisplayName("invalido: sin sesion 401; con otro permiso, o la persona misma, 403")
     void sinPermiso() throws Exception {
-        for (String accion : List.of("verificacion", "aprobacion", "rechazo")) {
+        for (String accion : List.of("verificacion", "aprobacion", "rechazo", "reapertura")) {
             mvc.perform(post(BASE + "/" + ID + "/" + accion)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(CUERPO))

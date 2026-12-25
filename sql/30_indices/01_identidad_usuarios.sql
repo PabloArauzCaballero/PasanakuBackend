@@ -212,6 +212,12 @@ CREATE INDEX IF NOT EXISTS ix_recuperacion_asistida_usuario_id
 CREATE INDEX IF NOT EXISTS ix_recuperacion_asistida_correo_nuevo
   ON identidad.recuperacion_asistida (correo_nuevo);
 
+CREATE INDEX IF NOT EXISTS ix_recuperacion_asistida_huella_identificador
+  ON identidad.recuperacion_asistida (huella_identificador);
+
+CREATE INDEX IF NOT EXISTS ix_recuperacion_asistida_huella_dispositivo
+  ON identidad.recuperacion_asistida (huella_dispositivo);
+
 DO $nnd$ BEGIN
   IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
               JOIN pg_namespace n ON n.oid = c.relnamespace

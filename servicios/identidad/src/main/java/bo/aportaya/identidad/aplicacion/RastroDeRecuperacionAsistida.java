@@ -28,7 +28,8 @@ public class RastroDeRecuperacionAsistida {
         APROBADA("identidad.persona_clave_asistida_aprobada"),
         RECHAZADA("identidad.persona_clave_asistida_rechazada"),
         FRENADA("identidad.persona_clave_asistida_frenada"),
-        EN_VIVO("identidad.persona_clave_asistida_en_vivo");
+        EN_VIVO("identidad.persona_clave_asistida_en_vivo"),
+        VIA_REABIERTA("identidad.persona_clave_asistida_via_reabierta");
 
         private final String tipo;
 

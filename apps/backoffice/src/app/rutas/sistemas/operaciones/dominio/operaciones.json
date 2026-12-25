@@ -33574,6 +33574,13 @@
           "descripcion": "Se freno dos veces - cada firma exige `comprobadaEnVivo`."
         },
         {
+          "nombre": "viaCerrada",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Rechazado en vivo - la cuenta no acepta pedidos sin sesion hasta reabrirla."
+        },
+        {
           "nombre": "fueraDePlazo",
           "tipo": "boolean",
           "requerido": false,
@@ -33616,6 +33623,7 @@
       "motivoRechazo": "Ejemplo de texto",
       "esperaHasta": "2026-10-20T14:30:00Z",
       "enVivoDesde": "2026-10-20T14:30:00Z",
+      "viaCerrada": true,
       "fueraDePlazo": true,
       "correoDeContacto": "Ejemplo de texto"
     },
@@ -33865,6 +33873,13 @@
           "descripcion": "Se freno dos veces - cada firma exige `comprobadaEnVivo`."
         },
         {
+          "nombre": "viaCerrada",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Rechazado en vivo - la cuenta no acepta pedidos sin sesion hasta reabrirla."
+        },
+        {
           "nombre": "fueraDePlazo",
           "tipo": "boolean",
           "requerido": false,
@@ -33907,6 +33922,7 @@
       "motivoRechazo": "Ejemplo de texto",
       "esperaHasta": "2026-10-20T14:30:00Z",
       "enVivoDesde": "2026-10-20T14:30:00Z",
+      "viaCerrada": true,
       "fueraDePlazo": true,
       "correoDeContacto": "Ejemplo de texto"
     },
@@ -34156,6 +34172,13 @@
           "descripcion": "Se freno dos veces - cada firma exige `comprobadaEnVivo`."
         },
         {
+          "nombre": "viaCerrada",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Rechazado en vivo - la cuenta no acepta pedidos sin sesion hasta reabrirla."
+        },
+        {
           "nombre": "fueraDePlazo",
           "tipo": "boolean",
           "requerido": false,
@@ -34198,6 +34221,306 @@
       "motivoRechazo": "Ejemplo de texto",
       "esperaHasta": "2026-10-20T14:30:00Z",
       "enVivoDesde": "2026-10-20T14:30:00Z",
+      "viaCerrada": true,
+      "fueraDePlazo": true,
+      "correoDeContacto": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El expediente actualizado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-reabrirRecuperacionAsistida",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/recuperaciones-asistidas/{id}/reapertura",
+    "operationId": "reabrirRecuperacionAsistida",
+    "modulo": "RecuperacionesAsistidas",
+    "cu": null,
+    "proposito": "Volver a aceptar pedidos sin sesion por esa cuenta",
+    "explicacionNegocio": "Rechazar un pedido en vivo cierra la via sin sesion de esa cuenta. La reabre quien vio a la duena en vivo. Exige `RECUPERACION_PERSONA_APROBAR`, segundo factor y `comprobadaEnVivo`. Repetirlo responde lo mismo.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `reabrirRecuperacionAsistida`.",
+    "permiso": "PARTICIPANTE",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `usuario` al invocar `reabrirRecuperacionAsistida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDecisionDeRecuperacion",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 200",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "comprobadaEnVivo",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Quien firma vio a la persona en vivo. Lo exige una recuperacion asistida que se freno dos veces (AP-CU09-20)."
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 2000",
+          "descripcion": "Evidencia step-up (propósito ADMIN, un solo uso) de quien decide. Obligatoria al aprobar (AP-CU08-09); opcional al rechazar."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "RecuperacionAsistida",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "nombres",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Campo nombres de la operación"
+        },
+        {
+          "nombre": "apellidos",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Campo apellidos de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: EN_REVISION, VERIFICADA, APROBADA, RECHAZADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "enviadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo enviadaEn de la operación"
+        },
+        {
+          "nombre": "correoNuevoDeOtraCuenta",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "El correo nuevo ya es de otra cuenta; asi no se puede aprobar."
+        },
+        {
+          "nombre": "perdioAutenticador",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Declaro que perdio su aplicacion de codigos; al completar deja de servir."
+        },
+        {
+          "nombre": "vecesFrenada",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Cuantos pedidos por esta cuenta se frenaron desde una sesion abierta. No dice quien lo hizo."
+        },
+        {
+          "nombre": "otrosPedidosVivos",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Otros pedidos sin terminar por la misma cuenta."
+        },
+        {
+          "nombre": "verificadaPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo verificadaPor de la operación"
+        },
+        {
+          "nombre": "verificadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo verificadaEn de la operación"
+        },
+        {
+          "nombre": "motivoVerificacion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo motivoVerificacion de la operación"
+        },
+        {
+          "nombre": "aprobadaPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo aprobadaPor de la operación"
+        },
+        {
+          "nombre": "aprobadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo aprobadaEn de la operación"
+        },
+        {
+          "nombre": "motivoAprobacion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo motivoAprobacion de la operación"
+        },
+        {
+          "nombre": "rechazadaPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo rechazadaPor de la operación"
+        },
+        {
+          "nombre": "rechazadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo rechazadaEn de la operación"
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo motivoRechazo de la operación"
+        },
+        {
+          "nombre": "esperaHasta",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo esperaHasta de la operación"
+        },
+        {
+          "nombre": "enVivoDesde",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Se freno dos veces - cada firma exige `comprobadaEnVivo`."
+        },
+        {
+          "nombre": "viaCerrada",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Rechazado en vivo - la cuenta no acepta pedidos sin sesion hasta reabrirla."
+        },
+        {
+          "nombre": "fueraDePlazo",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "En vivo y sin resolver pasado el plazo - ya se aviso a quien supervisa."
+        },
+        {
+          "nombre": "correoDeContacto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 150",
+          "descripcion": "Solo con `enVivoDesde` - para citarla."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto",
+      "comprobadaEnVivo": true,
+      "evidenciaMfa": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombres": "Ejemplo de texto",
+      "apellidos": "Ejemplo de texto",
+      "estado": "EN_REVISION",
+      "enviadaEn": "2026-10-20T14:30:00Z",
+      "correoNuevoDeOtraCuenta": true,
+      "perdioAutenticador": true,
+      "vecesFrenada": 0,
+      "otrosPedidosVivos": 0,
+      "verificadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "verificadaEn": "2026-10-20T14:30:00Z",
+      "motivoVerificacion": "Ejemplo de texto",
+      "aprobadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "aprobadaEn": "2026-10-20T14:30:00Z",
+      "motivoAprobacion": "Ejemplo de texto",
+      "rechazadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "rechazadaEn": "2026-10-20T14:30:00Z",
+      "motivoRechazo": "Ejemplo de texto",
+      "esperaHasta": "2026-10-20T14:30:00Z",
+      "enVivoDesde": "2026-10-20T14:30:00Z",
+      "viaCerrada": true,
       "fueraDePlazo": true,
       "correoDeContacto": "Ejemplo de texto"
     },
@@ -35591,6 +35914,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Si perdio tambien su aplicacion de codigos. Al completar, la anterior deja de servir."
+        },
+        {
+          "nombre": "huellaDispositivo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Patrón: ^[A-Za-z0-9._:-]+$; Máx: 128",
+          "descripcion": "Solo para el tope por aparato."
         }
       ]
     },
@@ -35600,7 +35930,8 @@
       "telefonoE164": "Ejemplo de texto",
       "correo": "Ejemplo de texto",
       "correoNuevo": "Ejemplo de texto",
-      "perdioAutenticador": true
+      "perdioAutenticador": true,
+      "huellaDispositivo": "Ejemplo de texto"
     },
     "payloadRespuesta": null,
     "decisiones": [

@@ -91,6 +91,19 @@ public class RecuperacionesAsistidasController implements RecuperacionesAsistida
     }
 
     @Override
+    @Permiso(APROBAR)
+    public ResponseEntity<RecuperacionAsistida> reabrirRecuperacionAsistida(
+            UUID id, EntradaDecisionDeRecuperacion cuerpo) {
+        Traza.marcarCasoDeUso("CU-09", id.toString());
+        return ResponseEntity.ok(decision.reabrir(
+                id,
+                cuerpo.getMotivo(),
+                Boolean.TRUE.equals(cuerpo.getComprobadaEnVivo()),
+                cuerpo.getEvidenciaMfa(),
+                sesion.actual()));
+    }
+
+    @Override
     @Permiso(VERIFICAR)
     @PermisoAlternativo(APROBAR)
     public ResponseEntity<RecuperacionAsistida> rechazarRecuperacionAsistida(

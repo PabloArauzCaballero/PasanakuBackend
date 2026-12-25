@@ -29,8 +29,8 @@ import org.springframework.stereotype.Component;
 public class EsperaTrasRecuperarClave {
 
     static final Set<String> SIN_FRENO = Set.of("ADMIN");
-    private static final bo.aportaya.identidad.infraestructura.CierreDeRecuperacionesRepositorio EN_REVISION =
-            new bo.aportaya.identidad.infraestructura.CierreDeRecuperacionesRepositorio();
+    private static final bo.aportaya.identidad.infraestructura.RetencionPorRecuperacionRepositorio RETENCION =
+            new bo.aportaya.identidad.infraestructura.RetencionPorRecuperacionRepositorio();
 
     private final AccesoRepositorio accesos;
     private final Reloj reloj;
@@ -71,14 +71,9 @@ public class EsperaTrasRecuperarClave {
 
     private static void exigirCumplida(
             DSLContext dsl, AccesoRepositorio accesos, UUID persona, Duration plazo, Instant ahora) {
-        // Con la recuperacion en revision en vivo no se sabe quien tiene la cuenta: no sale plata hasta que termine.
-        // Sin fecha: termina cuando dos personas lo resuelven, no cuando pasa un plazo.
-        if (EN_REVISION.revisionEnVivoDesde(dsl, persona).isPresent()) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(9, 14),
-                    "Por seguridad, esto queda en pausa hasta que el equipo termine de revisar tu cuenta.",
-                    Map.of("motivo", "REVISION_EN_VIVO"));
-        }
+        RETENCION.hasta(dsl, persona, ahora.atOffset(ZoneOffset.UTC)).ifPresent(hasta -> {
+            throw enEspera("Por seguridad, esto queda en pausa mientras el equipo revisa tu cuenta.", hasta);
+        });
         var recuperada = accesos.ultimaRecuperacionDeClaveDesde(
                 dsl, persona, ahora.atOffset(ZoneOffset.UTC).minus(plazo));
         if (recuperada.isEmpty()) {

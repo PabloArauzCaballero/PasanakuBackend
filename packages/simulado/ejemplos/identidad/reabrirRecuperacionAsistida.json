@@ -1,0 +1,142 @@
+{
+  "servicio": "identidad",
+  "operacion": "reabrirRecuperacionAsistida",
+  "metodo": "post",
+  "ruta": "/recuperaciones-asistidas/{id}/reapertura",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "3d267121-7444-403d-8962-211cb16ac15e",
+        "usuarioId": "69f46a31-57cd-4c3b-8e39-960ac1c2666c",
+        "nombres": "nombres",
+        "apellidos": "apellidos",
+        "estado": "EN_REVISION",
+        "enviadaEn": "2026-01-15T10:30:00Z",
+        "correoNuevoDeOtraCuenta": true,
+        "perdioAutenticador": true,
+        "vecesFrenada": 0,
+        "otrosPedidosVivos": 0,
+        "verificadaPor": "085da77f-0939-45f5-8164-028a11974d74",
+        "verificadaEn": "2026-01-15T10:30:00Z",
+        "motivoVerificacion": "motivoVerificacion",
+        "aprobadaPor": "3435c78d-2e90-44c1-8aa5-734c62c67c4e",
+        "aprobadaEn": "2026-01-15T10:30:00Z",
+        "motivoAprobacion": "motivoAprobacion",
+        "rechazadaPor": "3be06e10-b2f9-4146-8919-4f56eed98f56",
+        "rechazadaEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo",
+        "esperaHasta": "2026-01-15T10:30:00Z",
+        "enVivoDesde": "2026-01-15T10:30:00Z",
+        "viaCerrada": true,
+        "fueraDePlazo": true,
+        "correoDeContacto": "correoDeContacto"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "3d267121-7444-403d-8962-211cb16ac15e",
+        "usuarioId": "69f46a31-57cd-4c3b-8e39-960ac1c2666c",
+        "nombres": "nombres",
+        "apellidos": "apellidos",
+        "estado": "EN_REVISION",
+        "enviadaEn": "2026-01-15T10:30:00Z",
+        "correoNuevoDeOtraCuenta": false,
+        "perdioAutenticador": false,
+        "vecesFrenada": 0,
+        "otrosPedidosVivos": 0,
+        "verificadaPor": "085da77f-0939-45f5-8164-028a11974d74",
+        "verificadaEn": "2026-01-15T10:30:00Z",
+        "motivoVerificacion": "motivoVerificacion",
+        "aprobadaPor": "3435c78d-2e90-44c1-8aa5-734c62c67c4e",
+        "aprobadaEn": "2026-01-15T10:30:00Z",
+        "motivoAprobacion": "motivoAprobacion",
+        "rechazadaPor": "3be06e10-b2f9-4146-8919-4f56eed98f56",
+        "rechazadaEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo",
+        "esperaHasta": "2026-01-15T10:30:00Z",
+        "enVivoDesde": "2026-01-15T10:30:00Z",
+        "viaCerrada": false,
+        "fueraDePlazo": false,
+        "correoDeContacto": "correoDeContacto"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "3d267121-7444-403d-8962-211cb16ac15e",
+        "usuarioId": "69f46a31-57cd-4c3b-8e39-960ac1c2666c",
+        "nombres": "nombres",
+        "apellidos": "apellidos",
+        "estado": "EN_REVISION",
+        "enviadaEn": "2026-01-15T10:30:00Z",
+        "correoNuevoDeOtraCuenta": true,
+        "perdioAutenticador": true,
+        "vecesFrenada": 0,
+        "otrosPedidosVivos": 0,
+        "verificadaPor": "085da77f-0939-45f5-8164-028a11974d74",
+        "verificadaEn": "2026-01-15T10:30:00Z",
+        "motivoVerificacion": "motivoVerificacion",
+        "aprobadaPor": "3435c78d-2e90-44c1-8aa5-734c62c67c4e",
+        "aprobadaEn": "2026-01-15T10:30:00Z",
+        "motivoAprobacion": "motivoAprobacion",
+        "rechazadaPor": "3be06e10-b2f9-4146-8919-4f56eed98f56",
+        "rechazadaEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo",
+        "esperaHasta": "2026-01-15T10:30:00Z",
+        "enVivoDesde": "2026-01-15T10:30:00Z",
+        "viaCerrada": true,
+        "fueraDePlazo": true,
+        "correoDeContacto": "correoDeContacto"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "id": "3d267121-7444-403d-8962-211cb16ac15e",
+        "usuarioId": "69f46a31-57cd-4c3b-8e39-960ac1c2666c",
+        "nombres": "nombres",
+        "apellidos": "apellidos",
+        "estado": "EN_REVISION",
+        "enviadaEn": "2026-01-15T10:30:00Z",
+        "correoNuevoDeOtraCuenta": true,
+        "perdioAutenticador": true,
+        "vecesFrenada": 0,
+        "otrosPedidosVivos": 0,
+        "verificadaPor": "085da77f-0939-45f5-8164-028a11974d74",
+        "verificadaEn": "2026-01-15T10:30:00Z",
+        "motivoVerificacion": "motivoVerificacion",
+        "aprobadaPor": "3435c78d-2e90-44c1-8aa5-734c62c67c4e",
+        "aprobadaEn": "2026-01-15T10:30:00Z",
+        "motivoAprobacion": "motivoAprobacion",
+        "rechazadaPor": "3be06e10-b2f9-4146-8919-4f56eed98f56",
+        "rechazadaEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo",
+        "esperaHasta": "2026-01-15T10:30:00Z",
+        "enVivoDesde": "2026-01-15T10:30:00Z",
+        "viaCerrada": true,
+        "fueraDePlazo": true,
+        "correoDeContacto": "correoDeContacto"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU09-09",
+        "mensaje": "Autoaprobacion",
+        "detalle": {},
+        "trazaId": "traza-reabrirRecuperacionAsistida-rechazo"
+      }
+    }
+  }
+}

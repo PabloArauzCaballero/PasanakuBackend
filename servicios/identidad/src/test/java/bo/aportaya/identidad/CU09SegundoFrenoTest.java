@@ -93,16 +93,11 @@ class CU09SegundoFrenoTest extends BaseDeRecuperacionAsistida {
     }
 
     @Test
-    @DisplayName(
-            "rechaza · mientras el equipo lo resuelve no sale plata, y pasado el plazo tampoco: avisa a quien supervisa")
-    void noSeLiberaSolo() {
+    @DisplayName("rechaza · el caso en vivo no se cierra solo: pasado el plazo avisa cada dia a quien supervisa")
+    void noSeResuelveSolo() {
         Persona duenia = persona();
-        fixtura.factor(duenia.id(), "TOTP", true, true);
-        assertThat(abre(duenia)).isEqualTo("OK");
         Pedido p = frenadoDosVeces(duenia);
-        assertThat(abre(duenia)).isEqualTo("AP-CU09-14");
         UUID supervisor = quienSupervisa();
-
         avanzar(Duration.ofDays(6));
         trabajoDiario();
         assertThat(alarmas(duenia)).isZero();
@@ -121,10 +116,6 @@ class CU09SegundoFrenoTest extends BaseDeRecuperacionAsistida {
         trabajoDiario();
         assertThat(alarmas(duenia)).isEqualTo(2);
         assertThat(estadoPara(p)).isEqualTo("EN_VIVO");
-        assertThat(abre(duenia)).isEqualTo("AP-CU09-14");
-
-        servicio.execute(t -> equipo.rechazar(p.id(), "No es la misma persona", operador(ana)));
-        assertThat(abre(duenia)).as("resuelto, vuelve a la normalidad").isEqualTo("OK");
     }
 
     @Test
@@ -202,21 +193,53 @@ class CU09SegundoFrenoTest extends BaseDeRecuperacionAsistida {
 
     @Test
     @DisplayName(
+            "rechaza · tras un rechazo en vivo la via sin sesion queda cerrada, con la misma respuesta, hasta reabrirla")
+    void viaCerrada() {
+        Persona duenia = persona();
+        Pedido p = frenadoDosVeces(duenia);
+        Pedido enParalelo = enRevision(duenia);
+        servicio.execute(t -> equipo.rechazar(p.id(), "No se presento a la cita", operador(ana)));
+        assertThat(estadoPara(enParalelo)).as("los demas se cierran").isEqualTo("VENCIDA");
+
+        Pedido ignorado = enRevision(duenia);
+        assertThat(estadoPara(ignorado)).as("quien pide no se entera").isEqualTo("EN_REVISION");
+        assertThat(ids()).as("el equipo no lo ve").doesNotContain(ignorado.id());
+
+        rechaza("AP-CU09-20", () -> reabrir(p, beto, false));
+        rechaza("AP-CU09-09", () -> reabrir(p, duenia.id(), true));
+        assertThat(reabrir(p, beto, true).getViaCerrada()).isFalse();
+        assertThat(reabrir(p, beto, true).getViaCerrada())
+                .as("repetirlo es igual")
+                .isFalse();
+        assertThat(cuantos(
+                        "SELECT count(*) FROM identidad.evento_dominio WHERE agregado_id = ? AND tipo = ?",
+                        duenia.id(),
+                        "identidad.persona_clave_asistida_via_reabierta"))
+                .isEqualTo(1);
+        assertThat(estadoPara(enRevision(duenia))).isEqualTo("EN_VIVO");
+    }
+
+    private bo.aportaya.identidad.web.generado.modelo.RecuperacionAsistida reabrir(
+            Pedido p, UUID quien, boolean vista) {
+        return servicio.execute(
+                t -> equipo.reabrir(p.id(), "La vi en la oficina con su carnet", vista, "evidencia", operador(quien)));
+    }
+
+    @Test
+    @DisplayName(
             "rechaza · empezar otro pedido no saltea la comprobacion en vivo; pasados noventa dias, vuelve a empezar")
     void empezarDeNuevoNoLoSaltea() {
         Persona duenia = persona();
-        Pedido p = frenadoDosVeces(duenia);
-        servicio.execute(t -> equipo.rechazar(p.id(), "No se presento a la cita", operador(ana)));
+        frenadoDosVeces(duenia);
         Pedido otro = enRevision(duenia);
         assertThat(estadoPara(otro)).isEqualTo("EN_VIVO");
         rechaza("AP-CU09-20", () -> verificar(otro.id(), ana));
-        servicio.execute(t -> equipo.rechazar(otro.id(), "Tampoco se presento", operador(ana)));
         avanzar(Duration.ofDays(91));
+        trabajoDiario();
         Pedido lejano = enRevision(duenia);
-        assertThat(estadoPara(lejano)).isEqualTo("EN_REVISION");
-        assertThat(frena(duenia))
-                .extracting(Freno::frenadas, Freno::pasoAlEquipo)
-                .containsExactly(1, false);
+        assertThat(estadoPara(lejano))
+                .as("la memoria no la renueva quien insiste")
+                .isEqualTo("EN_REVISION");
     }
 
     @Test

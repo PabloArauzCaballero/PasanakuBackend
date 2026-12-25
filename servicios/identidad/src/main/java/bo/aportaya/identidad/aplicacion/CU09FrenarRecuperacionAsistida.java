@@ -2,6 +2,7 @@ package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.CierreDeRecuperacionesRepositorio;
+import bo.aportaya.identidad.infraestructura.RetencionPorRecuperacionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -22,6 +23,7 @@ public class CU09FrenarRecuperacionAsistida {
     private final Datos datos;
     private final CierreDeRecuperacionesRepositorio pedidos;
     private final AccesoRepositorio accesos;
+    private final RetencionPorRecuperacionRepositorio retencion;
     private final RastroDeRecuperacionAsistida rastro;
     private final Reloj reloj;
     private final Duration memoria;
@@ -31,6 +33,7 @@ public class CU09FrenarRecuperacionAsistida {
             Datos datos,
             CierreDeRecuperacionesRepositorio pedidos,
             AccesoRepositorio accesos,
+            RetencionPorRecuperacionRepositorio retencion,
             RastroDeRecuperacionAsistida rastro,
             Reloj reloj,
             @Value("${aportaya.acceso.recuperacion.memoria-del-freno:P90D}") Duration memoria,
@@ -38,6 +41,7 @@ public class CU09FrenarRecuperacionAsistida {
         this.datos = datos;
         this.pedidos = pedidos;
         this.accesos = accesos;
+        this.retencion = retencion;
         this.rastro = rastro;
         this.reloj = reloj;
         this.memoria = memoria;
@@ -70,6 +74,7 @@ public class CU09FrenarRecuperacionAsistida {
                     List<UUID> alcanzadas = otraVez
                             ? pedidos.pasarARevisionEnVivo(dsl, ctx.usuarioId(), ahora)
                             : pedidos.frenar(dsl, ctx.usuarioId(), ahora);
+                    retencion.cerrarTerminadas(dsl, ahora);
                     alcanzadas.forEach(id -> rastro.registrar(
                             dsl,
                             otraVez

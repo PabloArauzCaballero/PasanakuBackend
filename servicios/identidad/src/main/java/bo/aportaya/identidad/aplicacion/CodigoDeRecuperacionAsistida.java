@@ -1,10 +1,12 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
+import bo.aportaya.identidad.infraestructura.CierreDeRecuperacionesRepositorio;
 import bo.aportaya.identidad.infraestructura.ClaveOlvidadaRepositorio;
 import bo.aportaya.identidad.infraestructura.ProteccionDeVerificacionCorreo;
 import bo.aportaya.identidad.infraestructura.RecuperacionAsistidaRepositorio;
 import bo.aportaya.identidad.infraestructura.RecuperacionAsistidaRepositorio.Pedido;
+import bo.aportaya.identidad.infraestructura.RetencionPorRecuperacionRepositorio;
 import bo.aportaya.identidad.infraestructura.VinculoDeCorreoRepositorio;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import java.security.SecureRandom;
@@ -25,6 +27,8 @@ public class CodigoDeRecuperacionAsistida {
     private final ClaveOlvidadaRepositorio codigos;
     private final RecuperacionAsistidaRepositorio pedidos;
     private final VinculoDeCorreoRepositorio correos;
+    private final CierreDeRecuperacionesRepositorio cierres;
+    private final RetencionPorRecuperacionRepositorio retencion;
     private final AccesoRepositorio accesos;
     private final ProteccionDeVerificacionCorreo proteccion;
     private final EnvioDeClaveOlvidada envio;
@@ -35,6 +39,8 @@ public class CodigoDeRecuperacionAsistida {
             ClaveOlvidadaRepositorio codigos,
             RecuperacionAsistidaRepositorio pedidos,
             VinculoDeCorreoRepositorio correos,
+            CierreDeRecuperacionesRepositorio cierres,
+            RetencionPorRecuperacionRepositorio retencion,
             AccesoRepositorio accesos,
             ProteccionDeVerificacionCorreo proteccion,
             EnvioDeClaveOlvidada envio,
@@ -42,6 +48,8 @@ public class CodigoDeRecuperacionAsistida {
         this.codigos = codigos;
         this.pedidos = pedidos;
         this.correos = correos;
+        this.cierres = cierres;
+        this.retencion = retencion;
         this.accesos = accesos;
         this.proteccion = proteccion;
         this.envio = envio;
@@ -148,6 +156,8 @@ public class CodigoDeRecuperacionAsistida {
             correos.quitarAutenticador(dsl, usuario);
         }
         pedidos.completar(dsl, p.id(), ahora);
+        cierres.cerrarLosDemas(dsl, usuario, p.id());
+        retencion.cerrarTerminadas(dsl, ahora);
         return new Cierre(true, anterior);
     }
 }

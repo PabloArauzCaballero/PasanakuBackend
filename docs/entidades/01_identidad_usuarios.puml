@@ -1389,6 +1389,8 @@ entity "recuperacion_asistida" as recasi {
   # usuario_id : UUID <<FK, NULL, IDX>>
   estado : VARCHAR(20) <<CK: CORREO_POR_CONFIRMAR|FOTOS_PENDIENTES|EN_REVISION|VERIFICADA|APROBADA|RECHAZADA|FRENADA|EMITIDA|COMPLETADA|VENCIDA>>
   correo_nuevo : VARCHAR(150) <<IDX>>
+  huella_identificador : VARCHAR(64) <<IDX>>
+  huella_dispositivo : VARCHAR(64) <<NULL, IDX>>
   hash_codigo : VARCHAR(255)
   codigo_expira_en : TIMESTAMPTZ
   codigo_intentos : SMALLINT <<CK: >= 0>>
@@ -1412,7 +1414,13 @@ entity "recuperacion_asistida" as recasi {
   espera_hasta : TIMESTAMPTZ <<NULL>>
   frenada_en : TIMESTAMPTZ <<NULL>>
   en_vivo_desde : TIMESTAMPTZ <<NULL>>
+  en_vivo_heredado : BOOLEAN
   escalada_en : TIMESTAMPTZ <<NULL>>
+  retenida_desde : TIMESTAMPTZ <<NULL>>
+  retenida_segundos : INTEGER <<CK: >= 0>>
+  retenida_hasta : TIMESTAMPTZ <<NULL>>
+  canal_reabierto_en : TIMESTAMPTZ <<NULL>>
+  # canal_reabierto_por : UUID <<FK, NULL>>
   verificada_en_vivo : BOOLEAN
   aprobada_en_vivo : BOOLEAN
   # token_id : UUID <<FK, NULL, UQ>>

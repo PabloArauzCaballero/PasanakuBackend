@@ -109,9 +109,9 @@ abstract final class TextosDeAsistida {
   static const enManosDelEquipo = 'Lo va a resolver el equipo';
   static String enManosDelEquipoDetalle(String? cuando) =>
       'Es la segunda vez que se frena. Falta que dos personas comprueben en vivo quién es: '
-      'tienen ${cuando == null ? 'siete días' : 'hasta el $cuando'}. Mientras tanto podés ver tu '
-      'cuenta, cargar saldo y pagar tu cuota, pero no sacar plata. Si sos vos, escribinos por '
-      'soporte.';
+      'tienen ${cuando == null ? 'siete días' : 'hasta el $cuando'}. Podés seguir usando tu '
+      'cuenta. Mientras la revisan, sacar plata puede quedar en pausa: ver, cargar saldo y '
+      'pagar tu cuota, no. Si sos vos, escribinos por soporte.';
   static const cambiarClave = 'Cambiar mi contraseña';
   static const nadaTitulo = 'Tu cuenta está tranquila';
   static const nadaDetalle = 'Nadie está pidiendo recuperarla con otro correo.';

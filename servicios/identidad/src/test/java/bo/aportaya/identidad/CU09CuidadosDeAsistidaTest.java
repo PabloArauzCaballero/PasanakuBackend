@@ -155,9 +155,10 @@ class CU09CuidadosDeAsistidaTest extends BaseDeRecuperacionAsistida {
         dsl.execute(
                 """
                 INSERT INTO identidad.recuperacion_asistida (id, estado, correo_nuevo, hash_codigo, codigo_expira_en,
-                codigo_intentos, fotos_subidas, perdio_autenticador, solicitada_en, ip_origen)
+                codigo_intentos, fotos_subidas, perdio_autenticador, solicitada_en, ip_origen,
+                huella_identificador, retenida_segundos)
                 SELECT gen_random_uuid(), 'CORREO_POR_CONFIRMAR', 'x' || n || '@ejemplo.test', 'h', now(), 0, 0, false,
-                       ?::timestamptz, ?::inet FROM generate_series(1, 1000) n
+                       ?::timestamptz, ?::inet, 'h' || n, 0 FROM generate_series(1, 1000) n
                 """,
                 ahora(),
                 ip);
@@ -167,7 +168,8 @@ class CU09CuidadosDeAsistidaTest extends BaseDeRecuperacionAsistida {
                         UUID.randomUUID(),
                         TelefonosDePrueba.unico(),
                         "otro-" + UUID.randomUUID() + "@ejemplo.test",
-                        false),
+                        false,
+                        null),
                 desde);
         assertThat(r.vigenciaSegundos()).isEqualTo(900);
         assertThat(correo.enviados).hasSize(antes);

@@ -12,11 +12,11 @@ export type { RecuperacionAsistida }
 /** CU-09 §4b · dos firmas de dos personas distintas; el servidor y la base lo exigen, acá solo se ofrece lo que cada una puede. */
 export const PERMISO_DE_VERIFICAR = 'RECUPERACION_PERSONA_VERIFICAR'
 export const PERMISO_DE_APROBAR = 'RECUPERACION_PERSONA_APROBAR'
-export type FirmaAsistida = 'verificacion' | 'aprobacion' | 'rechazo'
+export type FirmaAsistida = 'verificacion' | 'aprobacion' | 'rechazo' | 'reapertura'
 export const CARAS = ['ANVERSO', 'REVERSO', 'SELFIE'] as const
 export type CaraAsistida = (typeof CARAS)[number]
 
-const ACTOS = { verificacion: 'VERIFICAR_RECUPERACION_DE_PERSONA', aprobacion: 'APROBAR_RECUPERACION_DE_PERSONA' } as const
+const ACTOS = { verificacion: 'VERIFICAR_RECUPERACION_DE_PERSONA', aprobacion: 'APROBAR_RECUPERACION_DE_PERSONA', reapertura: 'APROBAR_RECUPERACION_DE_PERSONA' } as const
 
 /** Verificar y aprobar se firman atados a ESE pedido; rechazar no firma nada. */
 export const ataduraDeAsistida = (id: string, firma: FirmaAsistida): AtaduraSinMonto | null =>
@@ -41,9 +41,10 @@ export function crearDecidirAsistida(): (id: string, firma: FirmaAsistida, entra
   const gateway = inject(GATEWAY)
   return (id, firma, entrada) => {
     const pedido = encodeURIComponent(id)
-    // Las tres rutas escritas enteras: el barrido de contratos las compara contra identidad.yaml.
+    // Las rutas escritas enteras: el barrido de contratos las compara contra identidad.yaml.
     if (firma === 'verificacion') return http.post<RecuperacionAsistida>(`${gateway}/recuperaciones-asistidas/${pedido}/verificacion`, entrada)
     if (firma === 'aprobacion') return http.post<RecuperacionAsistida>(`${gateway}/recuperaciones-asistidas/${pedido}/aprobacion`, entrada)
+    if (firma === 'reapertura') return http.post<RecuperacionAsistida>(`${gateway}/recuperaciones-asistidas/${pedido}/reapertura`, entrada)
     return http.post<RecuperacionAsistida>(`${gateway}/recuperaciones-asistidas/${pedido}/rechazo`, entrada)
   }
 }

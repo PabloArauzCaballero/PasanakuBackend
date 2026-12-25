@@ -204,6 +204,11 @@ ALTER TABLE identidad.recuperacion_asistida
   ADD CONSTRAINT fk_recuperacion_asistida_aprobada_por
   FOREIGN KEY (aprobada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE identidad.recuperacion_asistida DROP CONSTRAINT IF EXISTS fk_recuperacion_asistida_canal_reabierto_por;
+ALTER TABLE identidad.recuperacion_asistida
+  ADD CONSTRAINT fk_recuperacion_asistida_canal_reabierto_por
+  FOREIGN KEY (canal_reabierto_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE identidad.recuperacion_asistida DROP CONSTRAINT IF EXISTS fk_recuperacion_asistida_rechazada_por;
 ALTER TABLE identidad.recuperacion_asistida
   ADD CONSTRAINT fk_recuperacion_asistida_rechazada_por

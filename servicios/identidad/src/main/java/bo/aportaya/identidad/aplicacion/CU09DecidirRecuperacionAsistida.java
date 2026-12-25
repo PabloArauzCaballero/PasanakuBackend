@@ -2,9 +2,11 @@ package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.ActoDeGobierno;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
+import bo.aportaya.identidad.infraestructura.CierreDeRecuperacionesRepositorio;
 import bo.aportaya.identidad.infraestructura.CredencialRepositorio;
 import bo.aportaya.identidad.infraestructura.FirmasDeRecuperacionRepositorio;
 import bo.aportaya.identidad.infraestructura.FirmasDeRecuperacionRepositorio.ParaDecidir;
+import bo.aportaya.identidad.infraestructura.RetencionPorRecuperacionRepositorio;
 import bo.aportaya.identidad.web.generado.modelo.RecuperacionAsistida;
 import bo.aportaya.identidad.web.generado.modelo.SalidaRecuperacionesAsistidas;
 import bo.aportaya.plataforma.archivos.AlmacenDeArchivos;
@@ -38,6 +40,8 @@ public class CU09DecidirRecuperacionAsistida {
     private final ReglasDeGobierno reglas;
     private final AccesoRepositorio accesos;
     private final CredencialRepositorio credenciales;
+    private final CierreDeRecuperacionesRepositorio cierres;
+    private final RetencionPorRecuperacionRepositorio retencion;
     private final AlmacenDeArchivos almacen;
     private final Reloj reloj;
     private final Duration espera;
@@ -49,6 +53,8 @@ public class CU09DecidirRecuperacionAsistida {
             ReglasDeGobierno reglas,
             AccesoRepositorio accesos,
             CredencialRepositorio credenciales,
+            CierreDeRecuperacionesRepositorio cierres,
+            RetencionPorRecuperacionRepositorio retencion,
             AlmacenDeArchivos almacen,
             Reloj reloj,
             @Value("${aportaya.acceso.recuperacion.enfriamiento:PT24H}") Duration espera) {
@@ -58,6 +64,8 @@ public class CU09DecidirRecuperacionAsistida {
         this.reglas = reglas;
         this.accesos = accesos;
         this.credenciales = credenciales;
+        this.cierres = cierres;
+        this.retencion = retencion;
         this.almacen = almacen;
         this.reloj = reloj;
         this.espera = espera;
@@ -128,6 +136,8 @@ public class CU09DecidirRecuperacionAsistida {
             if (!firmas.verificar(dsl, id, ctx.usuarioId(), motivo, enVivo, ahora())) {
                 throw noDecidible();
             }
+            // Recien ahora, con la identidad comprobada por el equipo, se retiene la salida de plata.
+            retencion.abrir(dsl, id, ahora());
             rastro.registrar(
                     dsl, RastroDeRecuperacionAsistida.Paso.VERIFICADA, id, p.usuarioId(), motivo, ctx, ahora());
             return firmas.porId(dsl, id).orElseThrow();
@@ -177,7 +187,30 @@ public class CU09DecidirRecuperacionAsistida {
             if (!firmas.rechazar(dsl, id, ctx.usuarioId(), motivo, ahora())) {
                 throw noDecidible();
             }
+            if (p.enVivo()) {
+                cierres.cerrarLosDemas(dsl, p.usuarioId(), id);
+            }
+            retencion.cerrarTerminadas(dsl, ahora());
             rastro.registrar(dsl, RastroDeRecuperacionAsistida.Paso.RECHAZADA, id, p.usuarioId(), motivo, ctx, ahora());
+            return firmas.porId(dsl, id).orElseThrow();
+        });
+    }
+
+    /**
+     * Rechazar uno en vivo cierra la via sin sesion de esa cuenta. La reabre quien vio a la duena, con su segundo factor; el
+     * proximo pedido exige igual las dos comprobaciones.
+     */
+    @Transactional
+    public RecuperacionAsistida reabrir(
+            UUID id, String motivo, boolean enVivo, String evidenciaMfa, ContextoSesion ctx) {
+        reglas.exigirStepUp(ctx, evidenciaMfa, ActoDeGobierno.APROBAR_RECUPERACION_DE_PERSONA, id);
+        return comoEquipo(ctx, dsl -> {
+            ParaDecidir p = decidible(tomar(dsl, id), ctx);
+            exigirEnVivo(p, enVivo);
+            if (cierres.reabrirVia(dsl, p.usuarioId(), ctx.usuarioId(), ahora())) {
+                rastro.registrar(
+                        dsl, RastroDeRecuperacionAsistida.Paso.VIA_REABIERTA, id, p.usuarioId(), motivo, ctx, ahora());
+            }
             return firmas.porId(dsl, id).orElseThrow();
         });
     }

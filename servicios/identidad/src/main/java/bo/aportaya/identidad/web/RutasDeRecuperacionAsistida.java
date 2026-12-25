@@ -64,7 +64,8 @@ abstract class RutasDeRecuperacionAsistida extends RutasDeClaveOlvidada {
                         cuerpo.getPedidoId(),
                         hayTelefono ? cuerpo.getTelefonoE164() : cuerpo.getCorreo(),
                         cuerpo.getCorreoNuevo(),
-                        Boolean.TRUE.equals(cuerpo.getPerdioAutenticador())),
+                        Boolean.TRUE.equals(cuerpo.getPerdioAutenticador()),
+                        cuerpo.getHuellaDispositivo()),
                 origenDelPedido());
         return ResponseEntity.accepted()
                 .header(HttpHeaders.CACHE_CONTROL, "no-store")

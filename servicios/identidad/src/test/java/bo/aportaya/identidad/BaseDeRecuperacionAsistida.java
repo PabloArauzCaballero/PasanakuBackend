@@ -81,8 +81,8 @@ abstract class BaseDeRecuperacionAsistida extends BaseDeClaveOlvidada {
                 correo,
                 new bo.aportaya.identidad.aplicacion.SubidaDeFotoAsistida(datos, servicio, expedientes, almacen, 5),
                 reloj,
-                3,
-                1000,
+                new bo.aportaya.identidad.aplicacion.TopesDeRecuperacionAsistida(expedientes, 3, 50, 5, 1000),
+                new bo.aportaya.identidad.infraestructura.CierreDeRecuperacionesRepositorio(),
                 Duration.ofDays(90),
                 Duration.ofDays(7),
                 0);
@@ -93,6 +93,8 @@ abstract class BaseDeRecuperacionAsistida extends BaseDeClaveOlvidada {
                 mock(ReglasDeGobierno.class),
                 new bo.aportaya.identidad.infraestructura.AccesoRepositorio(),
                 new bo.aportaya.identidad.infraestructura.CredencialRepositorio(),
+                new bo.aportaya.identidad.infraestructura.CierreDeRecuperacionesRepositorio(),
+                new bo.aportaya.identidad.infraestructura.RetencionPorRecuperacionRepositorio(),
                 almacen,
                 reloj,
                 ESPERA);
@@ -100,6 +102,7 @@ abstract class BaseDeRecuperacionAsistida extends BaseDeClaveOlvidada {
                 datos,
                 new bo.aportaya.identidad.infraestructura.CierreDeRecuperacionesRepositorio(),
                 new bo.aportaya.identidad.infraestructura.AccesoRepositorio(),
+                new bo.aportaya.identidad.infraestructura.RetencionPorRecuperacionRepositorio(),
                 rastro,
                 reloj,
                 Duration.ofDays(90),
@@ -108,6 +111,7 @@ abstract class BaseDeRecuperacionAsistida extends BaseDeClaveOlvidada {
                 datos,
                 servicio,
                 new bo.aportaya.identidad.infraestructura.CierreDeRecuperacionesRepositorio(),
+                new bo.aportaya.identidad.infraestructura.RetencionPorRecuperacionRepositorio(),
                 rastro,
                 almacen,
                 reloj,
@@ -126,7 +130,8 @@ abstract class BaseDeRecuperacionAsistida extends BaseDeClaveOlvidada {
     protected Pedido correoConfirmado(String identificador, String correoNuevo) {
         UUID id = UUID.randomUUID();
         ayuda.solicitar(
-                new CU09RecuperarConAyuda.Solicitud(id, identificador, correoNuevo, perdioAutenticador), origen());
+                new CU09RecuperarConAyuda.Solicitud(id, identificador, correoNuevo, perdioAutenticador, null),
+                origen());
         String credencial =
                 ayuda.confirmarCorreo(id, correo.ultimo().codigo(), origen()).orElseThrow();
         return new Pedido(id, credencial, correoNuevo);
