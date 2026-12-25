@@ -915,6 +915,17 @@ Quien tenía aprobado un límite mayor todavía no lo tiene en su billetera. Con
 2. Repetir la consulta del paso 3: tiene que dar lo mismo, salvo por los retiros nuevos.
 3. **Volver la variable a `false`** y redesplegar.
 
+## Paso 7-G · Contar fotos viejas con ubicación (no cambia nada, si el pase trae la rama de fotos de E9)
+
+Va **después** de desplegar, cuando las fotos nuevas ya se guardan limpias. Imprime solo totales por carpeta. **Sin ensayar por D1:** el guion todavía no está subido.
+
+```bash
+( export ARCHIVOS_URL=http://minio:9000 ARCHIVOS_USUARIO=$(docker exec aportaya-minio printenv MINIO_ROOT_USER) ARCHIVOS_CLAVE=$(docker exec aportaya-minio printenv MINIO_ROOT_PASSWORD)
+  git -C repo show origin/test:scripts/contar_fotos_con_ubicacion.py | docker run --rm -i --network aportaya-interna -e ARCHIVOS_URL -e ARCHIVOS_USUARIO -e ARCHIVOS_CLAVE python:3-alpine python - ) | tee respaldos/fotos-con-ubicacion.txt
+```
+
+Pasarle los totales a la orquestadora. **No borrar nada:** si se eliminan las versiones viejas lo decide el usuario con ese número. No frena el pase.
+
 ## Paso 8 · Volver a prender lo automático
 
 ```bash

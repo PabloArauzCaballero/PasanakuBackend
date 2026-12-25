@@ -127,7 +127,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 114 | Las operaciones de dinero a mano exigen dos personas | Abierta | Lo lleva E11; no lo reproduje | E11 | Producción |
 | 115 | El extracto, la retención y el cierre de billetera funcionan con el rol real de la base y con sus frenos | Abierta | Lo lleva T1; #1091. No lo reproduje | T1 | TEST |
 | 116 | Los documentos de identidad los abre solo Cumplimiento | Abierta | Lo llevan E13 y E7; E13 `-h16`, sin PR. No lo reproduje | E13, E7 | TEST |
-| 117 | Cada servicio que guarda archivos usa su propia cuenta del almacén, con permiso solo sobre su carpeta | Abierta | #1100, sin revisar. Probada contra un almacén real. Entra después de TEST | D1 | Producción |
+| 117 | Cada servicio que guarda archivos usa su propia cuenta del almacén, con permiso solo sobre su carpeta | Abierta | #1100, sin revisar. Probada contra un almacén real. Falta sumarle la carpeta `paginas-de-enlaces/`, nueva en la rama de E9. Entra después de TEST | D1 | Producción |
 | 118 | Un producto aprobado que se corrige puede volver a revisarse y no queda sin venta | Abierta | Lo lleva E16; no lo reproduje | E16 | TEST |
 | 119 | Los topes diario y mensual se aplican a todas las salidas de dinero | Abierta | Lo lleva E1, con puesta al día contada en el despliegue; #1095. No lo reproduje | E1 | TEST |
 | 120 | Los miembros de un negocio atienden sus chats, y pierden el acceso al ser quitados | Abierta | Lo lleva E7; no lo reproduje | E7 | TEST |
