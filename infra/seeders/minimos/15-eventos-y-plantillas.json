@@ -51,6 +51,19 @@
           "activo": true
         },
         {
+          "tipo": "INTENTOS_DE_INGRESO",
+          "descripcion": "Varios intentos de ingreso con una contraseña equivocada",
+          "categoria": "SEGURIDAD",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
           "tipo": "TELEFONO_CAMBIADO",
           "descripcion": "El teléfono de la cuenta fue modificado — se avisa al número anterior",
           "categoria": "SEGURIDAD",
@@ -896,6 +909,45 @@
           },
           "canal": "CORREO",
           "descripcion": "Tu contraseña cambió",
+          "categoria_proveedor": "AUTHENTICATION",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "INTENTOS_DE_INGRESO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "INTENTOS_DE_INGRESO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Intentos de entrar a tu cuenta",
+          "categoria_proveedor": "AUTHENTICATION",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "INTENTOS_DE_INGRESO_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "INTENTOS_DE_INGRESO"
+          },
+          "canal": "PUSH",
+          "descripcion": "Intentos de entrar a tu cuenta",
+          "categoria_proveedor": "AUTHENTICATION",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "INTENTOS_DE_INGRESO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "INTENTOS_DE_INGRESO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Intentos de entrar a tu cuenta",
           "categoria_proveedor": "AUTHENTICATION",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -2777,6 +2829,69 @@
           "variables": {
             "fecha_hora": "datetime",
             "dispositivo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "INTENTOS_DE_INGRESO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Intentos de entrar a tu cuenta",
+          "cuerpo": "Alguien probó varias veces entrar a tu cuenta con una contraseña equivocada. La última fue el {{fecha_hora}}. Tu cuenta sigue funcionando en tus teléfonos de siempre. Si no fuiste vos, no compartas ningún código y cambiá tu contraseña.",
+          "variables": {
+            "fecha_hora": "datetime"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/seguridad/contrasena"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "INTENTOS_DE_INGRESO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Intentos de entrar a tu cuenta",
+          "cuerpo": "Alguien probó varias veces entrar a tu cuenta con una contraseña equivocada. La última fue el {{fecha_hora}}. Tu cuenta sigue funcionando en tus teléfonos de siempre. Si no fuiste vos, no compartas ningún código y cambiá tu contraseña.",
+          "variables": {
+            "fecha_hora": "datetime"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/seguridad/contrasena"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "INTENTOS_DE_INGRESO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Intentos de entrar a tu cuenta",
+          "cuerpo": "Alguien probó varias veces entrar a tu cuenta con una contraseña equivocada. La última fue el {{fecha_hora}}. Tu cuenta sigue funcionando en tus teléfonos de siempre. Si no fuiste vos, no compartas ningún código y cambiá tu contraseña.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha_hora": "datetime"
           },
           "botones": null,
           "url_encabezado_media": null,

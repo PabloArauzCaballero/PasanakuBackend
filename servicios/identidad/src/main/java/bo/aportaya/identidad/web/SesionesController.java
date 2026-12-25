@@ -114,7 +114,7 @@ public class SesionesController implements SesionesApi {
             var emitido = refresco.emitir(
                     resultado.usuarioId().orElseThrow(),
                     resultado.sesionId().orElseThrow(),
-                    Optional.ofNullable(peticion.getRemoteAddr()).orElse("0.0.0.0"),
+                    OrigenDeLaPeticion.real(peticion),
                     Optional.ofNullable(peticion.getHeader("User-Agent")).orElse("desconocido"),
                     Traza.actual());
             if (web) {
@@ -196,7 +196,7 @@ public class SesionesController implements SesionesApi {
                 cuerpo.getCredencial() != null ? cuerpo.getCredencial().toCharArray() : new char[0],
                 cuerpo.getHuellaDispositivo(),
                 cuerpo.getPlataforma() != null ? cuerpo.getPlataforma().getValue() : "ANDROID",
-                Optional.ofNullable(peticion.getRemoteAddr()).orElse("0.0.0.0"),
+                OrigenDeLaPeticion.real(peticion),
                 Optional.ofNullable(peticion.getHeader("User-Agent")).orElse("desconocido"),
                 Traza.actual(),
                 Optional.ofNullable(cuerpo.getFactor())

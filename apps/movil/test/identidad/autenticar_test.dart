@@ -272,6 +272,53 @@ void main() {
     },
   );
 
+  test(
+    'límite: al tercer rechazo seguido se sugiere esperar o recuperar la clave; '
+    'un ingreso que avanza vuelve a cero',
+    () async {
+      final (:dio, :adaptador) = dioSimulado();
+      const comun = 'El celular o la contraseña no coinciden.';
+      adaptador.onPost(
+        ruta,
+        (s) => s.reply(422, {
+          'codigo': 'AP-CU04-01',
+          'mensaje': 'mensaje',
+          'trazaId': 't',
+        }),
+        data: Matchers.any,
+      );
+      final c = contenedorCon(dio);
+      addTearDown(c.dispose);
+      final n = c.read(sesionIdentidadProvider.notifier);
+      n.actualizarCredenciales(
+        identificador: '+59178123456',
+        contrasena: 'Secreta123',
+      );
+      for (var i = 0; i < 2; i++) {
+        await n.enviarCredenciales();
+        expect(c.read(sesionIdentidadProvider).error, comun);
+      }
+      await n.enviarCredenciales();
+      expect(
+        c.read(sesionIdentidadProvider).error,
+        '$comun ${TextosIdentidad.siSigueSinCoincidir}',
+      );
+
+      adaptador.onPost(
+        ruta,
+        (s) => s.reply(422, {
+          'codigo': 'AP-CU04-03',
+          'mensaje': 'mensaje',
+          'trazaId': 't',
+        }),
+        data: Matchers.any,
+      );
+      expect(await n.enviarCredenciales(), isTrue);
+      expect(c.read(sesionIdentidadProvider).paso, PasoSesion.mfa);
+      expect(c.read(sesionIdentidadProvider).rechazosSeguidos, 0);
+    },
+  );
+
   test('la huella de dispositivo es estable entre intentos', () async {
     final (:dio, :adaptador) = dioSimulado();
     final enviadas = <String>[];
