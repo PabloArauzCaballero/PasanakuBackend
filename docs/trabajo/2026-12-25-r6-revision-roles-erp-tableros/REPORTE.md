@@ -1,4 +1,4 @@
-> **AVANCE: 90 / 93 — 96,8 %.**
+> **AVANCE: 95 / 98 — 96,9 %.**
 
 # Reporte — Revisión R6: roles, ERP comercial y tableros
 
@@ -93,6 +93,11 @@
 | H3.S1.M84 | testBarrido de todos los módulos y E14 a84b32761 | a84b32761: erp 291, 62, 20 y 2; barrido de todos los módulos también en f010979ba, eb5f97b5a y af371d9d6; 0 fallas | Aprobada a84b32761, en lugar de 1d660531d (barrido del servicio en rojo; yo corría solo el general); dinero R1 |
 | H3.S1.M85 | E13 -h31, 243671f1e | 5.423 pruebas de siete servicios y contratos, 0 fallas; barrido de todos los módulos; humo 168 OK; deriva 0 en 12.087; backoffice 1.979 y 20 visuales; ataque propio con el rol real | Aprobada; reemplaza a -h29, rechazada. Dos P2 de pantalla enviados. La unión con -h23 vuelve a revisión |
 | H3.S1.M86 | E16, buscador (condición 176), 79510d0b5 | Navegador real, con y sin el arreglo; ui 263, backoffice 1.842, 17 E2E de tableros, 0 fallas en las pruebas de la rama | Rechazada; el motivo se envió por mensaje a E16 y a la orquestadora |
+| H3.S1.M87 | E16 tableros -h17, dcb5959fb | Servicios y contratos 0 fallas, humo 159 OK, deriva 0 en 11.845, backoffice 1.844; ataque propio al mayor: 0.9999 con Bs 0,01 de menos; 18 de 19 E2E, el que falla es la condición 176, que ya está en dev | Aprobada; reemplaza a fa79aab02 |
+| H3.S1.M88 | E6 #1151, e9028d489, d1f3db3ef y d2b7070fb | 1.864 pruebas y tipos; ataque propio en la cadena de red y en navegador | Aprobada d2b7070fb; e9028d489 aprobada y reemplazada a pedido de la orquestadora, d1f3db3ef no |
+| H3.S1.M89 | E15 #1075, unión 66075949f | 3.546 pruebas de cinco servicios, 0 fallas; humo 171 OK; deriva 0 en 12.300; 50 facturas con avisos y altas a la vez: una cuenta cada una | Aprobada la unión; el contenido de #998, #999 y #1114 es de sus revisores |
+| H3.S1.M90 | E16 #1145, condición 176, e3ffe7218 | ui 266 y 9, backoffice 1.842, 28 E2E de la rama, 0 fallas; recorrido propio en navegador repetido | Aprobada; reemplaza a 79510d0b5, rechazada en M86 |
+| H3.S1.M91 | #1075, unión que se fusiona, f5308c0f2 | 3.743 pruebas de cinco servicios, 0 fallas; humo 173 OK; deriva 0 en 12.300; permisos por rol iguales a la suma de las partes (285); backoffice 1.928 y 38 E2E | Visto en permisos y pantalla; dinero R1. Las suites corrieron en 18581895b, que solo difiere en el formato de una prueba de la app |
 
 ## A medias
 ninguna
@@ -109,7 +114,7 @@ La salida literal no se publica: el repositorio es público y hay correcciones e
 La rama base de T1 (#989), la suite completa de identidad, servicios completos levantados, gateway, pantallas, correos y tableros.
 
 ## Desvíos del plan
-Se agregaron H1.S1.M4, y H3.S1.M4 a M86 (M36 y M64, de E7, M41, M44, M45, M58, M59, M62 y M66 a pedido de la orquestadora). La aprobación de M19 se retiró en M20, y la de M26 en M31: no se habían ejecutado las pruebas de arranque de los servicios. La orquestadora pasó a R5 las partes 6 y 7 de E16. En M22, M23 y M24 la base local quedó con un esquema de otro commit: solo afecta a la generación de clases jOOQ; M23 y M25 se repitieron con el esquema correcto, M22 no depende de él y M24 no usa base. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
+Se agregaron H1.S1.M4, y H3.S1.M4 a M91 (M36 y M64, de E7, M41, M44, M45, M58, M59, M62 y M66 a pedido de la orquestadora). La aprobación de M19 se retiró en M20, y la de M26 en M31: no se habían ejecutado las pruebas de arranque de los servicios. La orquestadora pasó a R5 las partes 6 y 7 de E16. En M22, M23 y M24 la base local quedó con un esquema de otro commit: solo afecta a la generación de clases jOOQ; M23 y M25 se repitieron con el esquema correcto, M22 no depende de él y M24 no usa base. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
 
 ## Riesgos residuales
 Hay hallazgos sin corregir en `dev`, comunicados a la orquestadora. El detalle se agrega cuando estén corregidos.
