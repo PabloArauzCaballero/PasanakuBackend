@@ -307,7 +307,12 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 159 | PRODUCCIÓN | Al transferir se distingue a dos compañeros con el mismo nombre antes de confirmar | E1, E2 |
 | 160 | PRODUCCIÓN | Un reembolso o una devolución de comisión se puede rechazar con motivo | E5, E11 |
 | 161 | TEST | Los esquemas de eventos coinciden con lo publicado y el CI lo controla | T1 |
+| 162 | TEST | Quien tenía el pago automático encendido recibe un aviso obligatorio, una sola vez, de que se apagó | E12 |
+| 163 | PRODUCCIÓN | Las compras de la empresa desde el importe fijado llevan una firma extra, y el importe lo cambian dos personas | E14 |
+| 164 | TEST | Los eventos de una misma tanda se publican en el orden en que se escribieron | T1 |
+| 165 | TEST | El resultado de una verificación de identidad se aplica aunque llegue antes que su inicio, o queda visible para reprocesar | T1 |
+| 166 | PRODUCCIÓN | Un evento que falla no es pasado por los siguientes del mismo agregado, sin frenar a los demás | T1 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
-Códigos de restricción repartidos: R-CTB-12 a 18 E14, 19 a 29 E15, 30 a 34 E8, 40 a 49 E11, 50 a 54 E14; R-PUB-17 a 34 E3 y E7, 40 a 49 E8, 50 a 54 E14; R-NOT-05 a 09 E6, 10 a 19 E8.
+Códigos de restricción repartidos: R-CTB-12 a 18 E14, 19 a 29 E15, 30 a 34 E8, 40 a 49 E11, 50 a 59 E14; R-PUB-17 a 34 E3 y E7, 40 a 49 E8, 50 a 54 E14; R-NOT-05 a 09 E6, 10 a 19 E8.
