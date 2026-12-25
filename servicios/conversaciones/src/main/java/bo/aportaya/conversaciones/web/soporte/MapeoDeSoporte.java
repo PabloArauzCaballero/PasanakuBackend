@@ -80,6 +80,7 @@ public final class MapeoDeSoporte {
         t.setVenceResolucionEn(v.venceResolucionEn());
         t.setProximoVencimientoEn(v.proximoVencimientoEn());
         t.setVencido(v.vencido());
+        t.setReferenciaVerificada(v.referenciaVerificada());
         t.setResueltoEn(c.resueltoEn());
         t.setCerradoEn(c.cerradoEn());
         return t;

@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.conversaciones.aplicacion.chat.CU152Adjuntos.ArchivoSubido;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU160Conversar.Lado;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU160PedirAyuda.Pedido;
+import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte;
 import bo.aportaya.conversaciones.dominio.chat.ErroresDelChat;
 import java.time.Duration;
 import java.util.List;
@@ -99,6 +100,27 @@ class CU160PedirAyudaTest extends BaseDeSoporte {
         var despues = bandeja.ver(t, IP, como(operador));
         assertThat(despues.comun().estado()).isEqualTo("EN_ATENCION");
         assertThat(Duration.between(antes, despues.venceResolucionEn())).isEqualTo(Duration.ofHours(1));
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un ticket abierto desde un movimiento · Cuando su servicio dueño no confirma que es de la persona"
+                    + " · Entonces se abre igual y el operador lo ve sin verificar")
+    void operacionAdjunta() {
+        UUID persona = usuario();
+        UUID operador = usuario();
+        UUID suya = UUID.randomUUID();
+        suyas.add(suya);
+        assertThat(verificada(persona, operador, new VistasDeSoporte.Referencia("MOVIMIENTO", suya)))
+                .isTrue();
+        assertThat(verificada(persona, operador, new VistasDeSoporte.Referencia("MOVIMIENTO", UUID.randomUUID())))
+                .isFalse();
+        assertThat(verificada(persona, operador, null)).as("sin operacion").isNull();
+    }
+
+    private Boolean verificada(UUID persona, UUID operador, VistasDeSoporte.Referencia ref) {
+        var t = pedir.abrir(new Pedido(UUID.randomUUID(), "PAGOS", "asunto", "texto", ref), como(persona));
+        return bandeja.ver(t.id(), IP, como(operador)).referenciaVerificada();
     }
 
     @Test

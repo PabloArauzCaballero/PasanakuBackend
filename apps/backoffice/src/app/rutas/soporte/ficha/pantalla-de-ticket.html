@@ -51,7 +51,7 @@
             <div><dt>Abierto</dt><dd><ap-fecha [iso]="k.abiertoEn" /></dd></div>
             <div><dt>Primera respuesta</dt><dd>@if (k.primeraRespuestaEn; as p) { <ap-fecha [iso]="p" /> } @else { Vence <ap-fecha [iso]="k.vencePrimeraRespuestaEn" /> }</dd></div>
             @if (k.proximoVencimientoEn) { <div><dt>Resolver antes de</dt><dd><ap-fecha [iso]="k.venceResolucionEn" /></dd></div> }
-            @if (k.referencia; as r) { <div><dt>{{ referencia() }} que indicó</dt><dd><ap-codigo-copiable [valor]="r.id" nombre="identificador de la operación" /></dd></div> }
+            @if (k.referencia; as r) { <div><dt>{{ referencia() }} que indicó</dt><dd><ap-codigo-copiable [valor]="r.id" nombre="identificador de la operación" /><p class="suave">{{ k.referenciaVerificada ? t.operacionSuya : t.operacionSinVerificar }}</p></dd></div> }
           </dl>
           @if (puedeVerPersona()) { <a [routerLink]="['/cumplimiento/participantes', k.personaId]">Abrir la ficha de la persona</a> }
         </ap-tarjeta>

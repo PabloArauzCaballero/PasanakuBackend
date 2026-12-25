@@ -92,6 +92,8 @@ export const textosDeSoporte = {
     responder: 'Tu respuesta a la persona',
     ayudaResponder: 'La persona la recibe en la app. No escribas claves ni datos de otra persona.',
     enviar: 'Enviar a la persona',
+    operacionSuya: 'Comprobamos que es de esta persona.',
+    operacionSinVerificar: 'Sin verificar: no pudimos comprobar que sea de esta persona. Confirmalo antes de hablar de ella.',
     verFoto: 'Ver foto',
     anteriores: 'Ver mensajes anteriores',
     persona: 'Persona',

@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS conversaciones.ticket_atencion (
   asignado_a                         UUID,
   referencia_tipo                    VARCHAR(20),
   referencia_id                      UUID,
+  referencia_verificada              BOOLEAN,
   ultima_secuencia                   BIGINT NOT NULL,
   ultima_version                     BIGINT NOT NULL,
   leido_persona                      BIGINT NOT NULL,

@@ -1626,8 +1626,8 @@ components:
       additionalProperties: false
       required: [tipo, id]
       description: >-
-        La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio
-        dueno de esa operacion.
+        La operacion desde la que se pidio ayuda. Al abrir se le pregunta a su servicio dueno si es de esa persona; si
+        no se puede confirmar, el ticket se abre igual y quien atiende lo ve en `referenciaVerificada`.
       properties:
         tipo: { type: string, enum: [MOVIMIENTO, GRUPO, COMPRA] }
         id: { type: string, format: uuid }
@@ -1744,6 +1744,11 @@ components:
         venceResolucionEn: { type: string, format: date-time }
         proximoVencimientoEn: { type: string, format: date-time, description: Ausente en pausa, resuelto o cerrado }
         vencido: { type: boolean }
+        referenciaVerificada:
+          type: boolean
+          description: >-
+            Solo si hay `referencia`. false es «no se pudo confirmar» (el dueno no contesto, o es una operacion vieja), no
+            «es de otra persona».
         resueltoEn: { type: string, format: date-time }
         cerradoEn: { type: string, format: date-time }
     PaginaDeBandeja:

@@ -24,7 +24,7 @@ export function estadoInicial() {
   return {
     tickets: [
       ticket(T2, 'No reconozco un ingreso a mi cuenta desde otro teléfono', { categoria: 'SEGURIDAD', prioridad: 'URGENTE', vencido: true, proximoVencimientoEn: dentroDe(-0.6) }),
-      ticket(T1, 'Pagué mi aporte y no aparece', { prioridad: 'ALTA', proximoVencimientoEn: dentroDe(0.7), referencia: { tipo: 'MOVIMIENTO', id: '00000000-0000-4000-8000-0000000000c1' } }),
+      ticket(T1, 'Pagué mi aporte y no aparece', { prioridad: 'ALTA', proximoVencimientoEn: dentroDe(0.7), referencia: { tipo: 'MOVIMIENTO', id: '00000000-0000-4000-8000-0000000000c1' }, referenciaVerificada: false }),
       ticket(T3, 'Consulta por la tienda', { categoria: 'TIENDA', estado: 'EN_ATENCION', operador: BETO, noLeidos: 0, prioridad: 'BAJA' }),
     ],
     mensajes: new Map<string, ReturnType<typeof mensaje>[]>([[T1, [mensaje(1, 'PERSONA', 'Hice el pago por QR ayer a la tarde. El banco me lo descontó pero acá sigue pendiente.')]]]),

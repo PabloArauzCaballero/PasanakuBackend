@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing'
 import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import { boton, esperar, texto } from '../../publicidad/publicidad.apoyo'
@@ -70,6 +71,18 @@ describe('PantallaDeTicket · CU-161', () => {
     await contestarRefresco(http, f, mio({ version: 3 }), [], [nota('Revisar con pagos')])
     expect(f.nativeElement.querySelector('ap-panel-interno')!.textContent).toContain('Revisar con pagos')
     expect(f.nativeElement.querySelector('ap-hilo-del-ticket')!.textContent).not.toContain('Revisar con pagos')
+  })
+
+  it('la operación adjunta dice si se comprobó que es de la persona', async () => {
+    for (const suya of [true, false]) {
+      const { http, f } = await abrir()
+      contestarFicha(http, mio({ referencia: { tipo: 'MOVIMIENTO', id: '00000000-0000-4000-8000-0000000000c1' }, referenciaVerificada: suya }))
+      await esperar(f)
+      expect(texto(f).includes('Comprobamos que es de esta persona.')).toBe(suya)
+      expect(texto(f).includes('Sin verificar')).toBe(!suya)
+      f.destroy()
+      TestBed.resetTestingModule()
+    }
   })
 
   it('inválido · 404 (inexistente o propio): error accionable, sin datos', async () => {
