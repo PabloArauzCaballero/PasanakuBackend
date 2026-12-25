@@ -60,4 +60,13 @@ class PeriodoDeTableroTest {
                 .isInstanceOf(NullPointerException.class);
         assertThatThrownBy(() -> new PeriodoDeTablero("2026", null)).isInstanceOf(NullPointerException.class);
     }
+
+    @Test
+    @DisplayName("correcto y límite: el anterior conserva la granularidad y cruza el fin de mes, de año y el bisiesto")
+    void anterior() {
+        assertThat(PeriodoDeTablero.de("2026-11-15").anterior().codigo()).isEqualTo("2026-11-14");
+        assertThat(PeriodoDeTablero.de("2028-03-01").anterior().codigo()).isEqualTo("2028-02-29");
+        assertThat(PeriodoDeTablero.de("2027-01").anterior().codigo()).isEqualTo("2026-12");
+        assertThat(PeriodoDeTablero.de("2027").anterior().codigo()).isEqualTo("2026");
+    }
 }

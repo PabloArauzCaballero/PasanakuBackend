@@ -83,7 +83,7 @@ class IndicadoresControllerWebTest {
                 Optional.of(new BigDecimal("5.00")),
                 Optional.of(false),
                 Optional.of(new BigDecimal("0.75")),
-                List.of(new CU98PublicarTablero.PuntoDeSerie("2025-12", new BigDecimal("6.10"))),
+                List.of(new CU98PublicarTablero.PuntoDeSerie("2025-12", new BigDecimal("6.10"), "v1")),
                 suprimido,
                 suprimido ? Optional.empty() : Optional.of(240),
                 30,

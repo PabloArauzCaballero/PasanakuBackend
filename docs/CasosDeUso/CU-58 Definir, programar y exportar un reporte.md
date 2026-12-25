@@ -215,6 +215,10 @@ Entonces cada reporte trae los parámetros que acepta, leídos como los lee el m
 Dada una definición con parámetros en la forma vieja (un objeto)
 Cuando el backoffice lista el catálogo de reportes
 Entonces se lista sin parámetros y el catálogo no falla
+
+Dado un indicador con menos casos que su mínimo
+Cuando se corre el reporte de indicadores sembrado
+Entonces el valor y la variación salen vacíos y dice por qué
 ```
 
 ## Ver también

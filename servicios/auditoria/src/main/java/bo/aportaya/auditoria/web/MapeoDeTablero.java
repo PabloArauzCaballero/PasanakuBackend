@@ -52,7 +52,8 @@ final class MapeoDeTablero {
 
     private static List<IndicadorSerieInner> mapearSerie(List<CU98PublicarTablero.PuntoDeSerie> serie) {
         return serie.stream()
-                .map(punto -> new IndicadorSerieInner(punto.periodo(), comoCadena(punto.valor())))
+                .map(punto -> new IndicadorSerieInner(punto.periodo(), comoCadena(punto.valor()))
+                        .definicionVersion(punto.definicionVersion()))
                 .toList();
     }
 

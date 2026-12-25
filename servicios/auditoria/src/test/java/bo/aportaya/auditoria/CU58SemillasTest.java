@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
 import bo.aportaya.auditoria.dominio.ParametrosDeReporte;
+import bo.aportaya.auditoria.infraestructura.EjecutorDeConsulta;
 import bo.aportaya.auditoria.infraestructura.ReporteRepositorio;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -54,7 +55,7 @@ class CU58SemillasTest extends BaseDeAuditoria {
         return Files.readString(p.resolve("sql/60_semillas/19-reportes-y-retencion.sql"), StandardCharsets.UTF_8);
     }
 
-    private static void sembrar() throws IOException {
+    static void sembrar() throws IOException {
         dslFixtura.execute("SET search_path TO auditoria, comun, public");
         dslFixtura.execute(semilla());
     }
@@ -119,7 +120,31 @@ class CU58SemillasTest extends BaseDeAuditoria {
         assertThatCode(() -> ParametrosDeReporte.validar(cartera, Map.of())).doesNotThrowAnyException();
     }
 
-    private static UUID idDe(String tipo) {
+    @Test
+    @DisplayName(
+            "Dado un indicador con menos casos que su mínimo · Cuando se corre el reporte de indicadores sembrado · Entonces el valor y la variación salen vacíos y dice por qué")
+    void elReporteDeIndicadoresNoSacaLoQueLaPantallaOculta() throws IOException {
+        sembrar();
+        UUID definicion = fixtura.definicion("REPORTE_OCULTO_49", "RIESGO", "MENOR_ES_MEJOR", 5, "v1");
+        fixtura.indicador(definicion, "REPORTE_OCULTO_49", "2049-01", "91.0000", "90.0000", 3, false);
+        UUID visible = fixtura.definicion("REPORTE_VISIBLE_49", "RIESGO", "MENOR_ES_MEJOR", 5, "v1");
+        fixtura.indicador(visible, "REPORTE_VISIBLE_49", "2049-01", "12.0000", null, 5, false);
+
+        var reporte =
+                new ReporteRepositorio().definicion(dsl, idDe("KPI_PLATAFORMA")).orElseThrow();
+        var filas = transaccion.execute(estado -> new EjecutorDeConsulta(5)
+                .correr(dsl, reporte.consultaBase(), reporte.esperados(), Map.of("periodo", "2049-01"))
+                .filas());
+
+        assertThat(filas).hasSize(2);
+        assertThat(String.join("|", filas.get(0)))
+                .startsWith("REPORTE_OCULTO_49")
+                .doesNotContain("91.0000")
+                .contains("menos de 5 casos");
+        assertThat(filas.get(1)).contains("12.0000");
+    }
+
+    static UUID idDe(String tipo) {
         return dslFixtura
                 .fetchOne(
                         "SELECT id FROM auditoria.definicion_reporte WHERE tipo = ? AND nombre = ANY(?)", tipo, (Object)

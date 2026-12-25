@@ -8,6 +8,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -91,20 +92,15 @@ public class CU98PublicarTablero {
             Dimension dimension,
             UUID dimensionId) {
 
-        // La variacion guardada manda; si el calculo no la dejo, se deriva del periodo
-        // anterior. Nunca se inventa un cero.
-        Optional<BigDecimal> variacion = fila.variacion().isPresent()
-                ? fila.variacion()
-                : Variacion.entre(
-                        fila.valor(),
-                        indicadores.anteriorA(dsl, fila.codigo(), dimension.name(), dimensionId, entrada.periodo()));
-
         // Sin meta no hay semaforo. `Optional` vacio y no `false`: decir «no cumple»
         // sobre un indicador que nadie se comprometio a mover es inventar un rojo.
         Optional<Boolean> cumpleMeta = fila.meta()
                 .map(meta -> SentidoDeMeta.valueOf(fila.sentidoMeta()).cumple(fila.valor(), meta));
 
-        boolean suprimido = suprimirPorMinimo(fila);
+        boolean suprimido = suprimirPorMinimo(fila.casos(), fila.minimoCasos());
+
+        Optional<BigDecimal> variacion =
+                suprimido ? Optional.empty() : variacionDe(dsl, fila, entrada, dimension, dimensionId);
 
         List<PuntoDeSerie> serie = suprimido
                 // Si el valor se suprime, la serie tambien: publicarla seria dar el
@@ -117,9 +113,13 @@ public class CU98PublicarTablero {
                                 dimension.name(),
                                 dimensionId,
                                 entrada.periodo(),
+                                fila.definicionVersion(),
                                 entrada.periodosDeSerie())
                         .stream()
-                        .map(punto -> new PuntoDeSerie(punto.periodo(), punto.valor()))
+                        // El minimo vale para CADA punto: que el periodo pedido alcance no
+                        // habilita a mostrar uno viejo que no alcanzaba.
+                        .filter(punto -> !suprimirPorMinimo(punto.casos(), punto.minimoCasos()))
+                        .map(punto -> new PuntoDeSerie(punto.periodo(), punto.valor(), punto.definicionVersion()))
                         .toList();
 
         return new Indicador(
@@ -129,10 +129,11 @@ public class CU98PublicarTablero {
                 fila.unidad(),
                 fila.meta(),
                 suprimido ? Optional.empty() : cumpleMeta,
-                suprimido ? Optional.empty() : variacion,
+                variacion,
                 serie,
                 suprimido,
-                fila.casos(),
+                // En un conteo, los casos SON el valor: decirlos seria mostrar lo que se oculto.
+                suprimido ? Optional.empty() : fila.casos(),
                 fila.minimoCasos(),
                 fila.provisorio(),
                 fila.familia(),
@@ -148,11 +149,36 @@ public class CU98PublicarTablero {
      * resuelve suprimiendo**: publicar un valor cuyo tamano de muestra se desconoce es
      * apostar con datos de personas.
      */
-    private static boolean suprimirPorMinimo(IndicadorRepositorio.Fila fila) {
-        if (fila.minimoCasos() <= 0) {
+    private static boolean suprimirPorMinimo(Optional<Integer> casos, int minimoCasos) {
+        if (minimoCasos <= 0) {
             return false;
         }
-        return fila.casos().map(casos -> casos < fila.minimoCasos()).orElse(true);
+        return casos.map(c -> c < minimoCasos).orElse(true);
+    }
+
+    /**
+     * La variacion contra el periodo inmediatamente anterior. La guardada manda; si el calculo no la dejo, se deriva.
+     * Nunca se inventa un cero, y no hay comparacion si el anterior falta, si se calculo con otra version de la
+     * definicion o si esta por debajo de su minimo (restando se deduciria).
+     */
+    private Optional<BigDecimal> variacionDe(
+            org.jooq.DSLContext dsl,
+            IndicadorRepositorio.Fila fila,
+            EntradaTablero entrada,
+            Dimension dimension,
+            UUID dimensionId) {
+        var anterior = indicadores.anteriorA(
+                dsl, fila.codigo(), dimension.name(), dimensionId, entrada.periodo(), fila.definicionVersion());
+        String inmediato = PeriodoDeTablero.de(entrada.periodo()).anterior().codigo();
+        boolean comparable = anterior.filter(a -> a.periodo().equals(inmediato))
+                .filter(a -> a.definicionVersion().equals(fila.definicionVersion()))
+                .filter(a -> !suprimirPorMinimo(a.casos(), a.minimoCasos()))
+                .isPresent();
+        if (!comparable) {
+            return Optional.empty();
+        }
+        return fila.variacion()
+                .or(() -> Variacion.entre(fila.valor(), anterior.map(IndicadorRepositorio.PuntoDeSerie::valor)));
     }
 
     /** Las tres que admite {@code ck_indicador_kpi_dimension}. Manda la tabla. */
@@ -173,7 +199,7 @@ public class CU98PublicarTablero {
     }
 
     /** Un punto de la serie, en el lenguaje del caso de uso y no en el de la consulta. */
-    public record PuntoDeSerie(String periodo, BigDecimal valor) {}
+    public record PuntoDeSerie(String periodo, BigDecimal valor, String definicionVersion) {}
 
     public record EntradaTablero(String periodo, String dimension, Optional<UUID> dimensionId, int periodosDeSerie) {}
 

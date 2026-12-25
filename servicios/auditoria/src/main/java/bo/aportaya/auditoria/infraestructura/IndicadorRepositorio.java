@@ -40,7 +40,9 @@ public class IndicadorRepositorio {
             int minimoCasos,
             OffsetDateTime calculadoEn) {}
 
-    public record PuntoDeSerie(String periodo, BigDecimal valor) {}
+    /** Un valor guardado, con lo que hace falta para decidir si se puede mostrar y con que se puede comparar. */
+    public record PuntoDeSerie(
+            String periodo, BigDecimal valor, String definicionVersion, Optional<Integer> casos, int minimoCasos) {}
 
     /**
      * Los indicadores del periodo. Se ordenan por codigo y no por valor: el orden del
@@ -89,37 +91,64 @@ public class IndicadorRepositorio {
 
     /**
      * La serie de un indicador: los periodos anteriores al pedido, del mas viejo al
-     * mas nuevo.
+     * mas nuevo. Un punto por periodo: si se calculo con varias versiones de la definicion,
+     * la de {@code version}; si esa no esta, la ultima calculada.
      *
      * <p>Se compara `periodo` como texto a proposito. El formato es AAAA, AAAA-MM o
      * AAAA-MM-DD, y en los tres el orden lexicografico coincide con el cronologico —
-     * que es exactamente por lo que se eligio ese formato.
+     * que es exactamente por lo que se eligio ese formato. Coincide DENTRO de una
+     * granularidad: la tabla guarda dias, meses y años juntos, y «2026-10-31» es menor
+     * que «2026-11», asi que ademas se exige el mismo largo.
      */
     public List<PuntoDeSerie> serieDe(
-            DSLContext dsl, String codigo, String dimension, UUID dimensionId, String hastaPeriodo, int cuantos) {
+            DSLContext dsl,
+            String codigo,
+            String dimension,
+            UUID dimensionId,
+            String hastaPeriodo,
+            String version,
+            int cuantos) {
         if (cuantos <= 0) {
             return List.of();
         }
+        var periodo = DSL.field("k.periodo", String.class);
+        var laPedidaPrimero =
+                DSL.when(DSL.field("d.version", String.class).eq(version), 0).otherwise(1);
         List<PuntoDeSerie> descendente = dsl.select(
-                        DSL.field("periodo", String.class), DSL.field("valor", BigDecimal.class))
-                .from(DSL.table(TABLA))
-                .where(DSL.field("codigo").eq(codigo))
-                .and(DSL.field("dimension").eq(dimension))
+                        periodo.as("periodo"),
+                        DSL.field("k.valor", BigDecimal.class).as("valor"),
+                        DSL.field("d.version", String.class).as("version"),
+                        DSL.field("k.casos", Integer.class).as("casos"),
+                        DSL.field("d.minimo_casos", Integer.class).as("minimo_casos"))
+                .distinctOn(periodo)
+                .from(DSL.table(TABLA).as("k"))
+                .join(DSL.table(DEFINICION).as("d"))
+                .on(DSL.field("k.definicion_indicador_id").eq(DSL.field("d.id")))
+                .where(DSL.field("k.codigo").eq(codigo))
+                .and(DSL.field("k.dimension").eq(dimension))
                 .and(condicionDeDimension(dimensionId))
-                .and(DSL.field("periodo", String.class).lessThan(hastaPeriodo))
-                .orderBy(DSL.field("periodo").desc(), DSL.field("calculado_en").desc())
+                .and(periodo.lessThan(hastaPeriodo))
+                .and(DSL.length(periodo).eq(hastaPeriodo.length()))
+                .orderBy(
+                        periodo.desc(),
+                        laPedidaPrimero.asc(),
+                        DSL.field("k.calculado_en").desc())
                 .limit(cuantos)
                 .fetch()
-                .map(f -> new PuntoDeSerie(f.get("periodo", String.class), f.get("valor", BigDecimal.class)));
+                .map(f -> new PuntoDeSerie(
+                        f.get("periodo", String.class),
+                        f.get("valor", BigDecimal.class),
+                        f.get("version", String.class),
+                        Optional.ofNullable(f.get("casos", Integer.class)),
+                        f.get("minimo_casos", Integer.class)));
 
         return descendente.reversed();
     }
 
-    /** El valor del periodo inmediatamente anterior, si existe. */
-    public Optional<BigDecimal> anteriorA(
-            DSLContext dsl, String codigo, String dimension, UUID dimensionId, String periodo) {
-        return serieDe(dsl, codigo, dimension, dimensionId, periodo, 1).stream()
-                .map(PuntoDeSerie::valor)
+    /** El valor guardado mas reciente anterior al periodo, si existe. Puede no ser el inmediato: lo dice su periodo. */
+    public Optional<PuntoDeSerie> anteriorA(
+            DSLContext dsl, String codigo, String dimension, UUID dimensionId, String periodo, String version) {
+        return serieDe(dsl, codigo, dimension, dimensionId, periodo, version, 1).stream()
                 .findFirst();
     }
 

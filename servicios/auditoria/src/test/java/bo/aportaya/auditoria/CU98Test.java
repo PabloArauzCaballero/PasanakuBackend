@@ -68,8 +68,8 @@ class CU98Test extends BaseDeAuditoria {
 
         assertThat(indicador.suprimidoPorPrivacidad()).isTrue();
         assertThat(indicador.valor()).isEmpty();
-        // El motivo se puede explicar con numeros: 3 casos contra un minimo de 5.
-        assertThat(indicador.casos()).contains(3);
+        // El motivo se explica con el minimo. Cuantos casos eran no se dice: en un conteo, ESE es el valor.
+        assertThat(indicador.casos()).isEmpty();
         assertThat(indicador.minimoCasos()).isEqualTo(5);
         // Y la serie tambien se calla: publicarla seria dar el valor por la puerta de
         // atras, y la supresion quedaria decorativa.
