@@ -1,9 +1,9 @@
 # Las condiciones del pase, con evidencia comprobada
 
-Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 89 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001), `main` = `38e5fe977`.
+Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 91 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 91: 1 cerrada, 10 preparadas, 80 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 93: 1 cerrada, 10 preparadas, 82 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -100,6 +100,8 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 87 | Los plazos de disputas con el proveedor de pago y de contingencia fiscal están vigilados | Abierta | No lo reproduje | E1, E5, E15 | Producción |
 | 88 | Una operación que cruza un umbral acumulado se completa y queda registrada para evaluar | Abierta | No lo reproduje | E18 | TEST |
 | 89 | Una base con el esquema de `main` se actualiza hasta `dev` sin cortarse y sin perder filas | Abierta | Lo reprodujo T1. Arreglo escrito en `-h17`, sin probar. Entre `main` y `dev` hay 164 restricciones nuevas o cambiadas sobre tablas existentes (`evidencia/restricciones-main-dev.txt`) | D1, revisa R4 | Producción |
+| 90 | Repetir un retiro en proceso devuelve el mismo retiro, sin error y sin saldo apartado de más | Abierta | No lo reproduje. E1 en `-h16`; T2 repite los casos | E1, revisa R1 | TEST |
+| 91 | El portal muestra la cuenta para retirar | Abierta | No lo reproduje. E1 en `-h16`; T2 repite los casos | E1, revisa R1 | TEST |
 
 ## Fuera de la lista, y también frena
 
