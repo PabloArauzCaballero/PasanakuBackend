@@ -112,7 +112,7 @@ class CU14ReversaDirectaTest extends BaseDeNegocioPorQr {
 
         var rechazo = operador(
                 post("/billetera/reversos/{id}/rechazo", pendiente),
-                "{\"motivo\":\"Va por el reclamo de la compra, no por aca.\"}");
+                "{\"motivo\":\"El caso queda registrado en soporte.\"}");
         assertThat(rechazo.estado()).as(rechazo.crudo()).isEqualTo(200);
         assertThat(estadoDe(pendiente)).isEqualTo("RECHAZADA");
     }
@@ -172,6 +172,7 @@ class CU14ReversaDirectaTest extends BaseDeNegocioPorQr {
         UUID pago = compraEntregada();
         assertThat(saldos(billetera)).isEqualTo("940.00/0.00");
 
+        assertThat(pide(pago).crudo()).contains("registra el caso en Soporte");
         noSeReversa(pago, "AP-CU14-11", "940.00/0.00");
     }
 

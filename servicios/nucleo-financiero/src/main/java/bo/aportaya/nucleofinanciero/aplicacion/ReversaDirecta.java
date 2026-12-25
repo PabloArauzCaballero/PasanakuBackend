@@ -11,12 +11,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Condicion 132 · que transacciones reversa una persona a mano (CU-14 por la ruta). La de una compra entregada va por un reclamo;
+ * Condicion 132 · que transacciones reversa una persona a mano (CU-14 por la ruta). La de una compra entregada se registra en soporte;
  * la de un pago con QR esta apagada hasta que se decida como se hace. Vale al pedir y al autorizar: una solicitud de antes
  * tampoco se ejecuta, pero se puede rechazar.
  *
  * <p>Es una puerta de la ruta, no del reverso: {@link CU14ReversarTransaccion} sigue sabiendo reversarlas, porque lo va a usar la
- * reversa que nazca de un reclamo resuelto a favor.
+ * reversa que nazca de un reclamo resuelto a favor, cuando ese reclamo exista.
  */
 @Service
 public class ReversaDirecta {
@@ -39,7 +39,7 @@ public class ReversaDirecta {
         if (datos.conContexto(ctx, dsl -> pagos.esCompraEntregada(dsl, transaccionId))) {
             throw new ErrorDeNegocio(
                     CodigoError.de(14, 11),
-                    "Es el pago de una compra ya entregada: se devuelve con un reclamo de la compra, no desde aca.");
+                    "Es el pago de una compra ya entregada y no se reversa desde aca: registra el caso en Soporte. No se movio nada.");
         }
         if (!pagoConQrHabilitado && datos.conContexto(ctx, dsl -> pagos.esPagoConQr(dsl, transaccionId))) {
             throw new ErrorDeNegocio(

@@ -1,7 +1,7 @@
 # Plan — La reversa directa no vale para compras entregadas ni pagos con QR (condición 132)
 
 - Fecha: 2026-12-25 · Repos afectados: PasanakuBackend (`nucleo-financiero`) · Predecesor: `2026-12-25-e5-beneficiario-no-decide` (#1088)
-- Resultado observable: pedir o autorizar a mano la reversa de una compra entregada responde que va por un reclamo; la de un pago
+- Resultado observable: pedir o autorizar a mano la reversa de una compra entregada responde que el caso se registra en Soporte; la de un pago
   con QR responde que todavía no se hace. En los dos casos no se mueve nada.
 - Kill-test: dos personas del cargo reversan por la ruta un pago con QR.
 
@@ -16,7 +16,7 @@
 ## Alcance
 - IN: la compuerta en pedir y autorizar, con su código y mensaje; el interruptor del pago con QR, apagado.
 - OUT: la excepción del reclamo a favor, hasta que `-h3` entre; permisos; pantallas.
-- Ambigüedades: un pago con QR entre dos personas también cuenta como pago con QR. A confirmar: orquestadora.
+- Ambigüedades: un pago con QR entre dos personas también cuenta como pago con QR. Confirmado por la orquestadora: cerrado por ahora.
 
 ## H1 — La reversa directa se cierra donde corresponde
 **CA:** Dado un pago con QR o una compra entregada, cuando alguien pide o autoriza su reversa, entonces se rechaza con su motivo y

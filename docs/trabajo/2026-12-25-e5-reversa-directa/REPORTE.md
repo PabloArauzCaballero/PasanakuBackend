@@ -19,7 +19,7 @@ Ninguna.
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H1.S1.M5 | DESCARTADO de este trabajo | Definir el reclamo de una compra ya pagada al negocio. El que existe (CU-162) es de compras todavía retenidas |
+| H1.S1.M5 | DESCARTADO de este trabajo; condición 134, para producción. Hasta entonces una compra entregada no tiene devolución manual | Definir el reclamo de una compra ya pagada al negocio. El que existe (CU-162) es de compras todavía retenidas |
 
 ## Evidencia
 ```text
@@ -53,5 +53,5 @@ personas. Los caminos que devuelven dinero solos tienen el suyo y sus pruebas es
 - Con el interruptor apagado, un pago con QR hecho por error no se puede devolver por esta vía.
 
 ## Decisiones y ambigüedades
-- Un pago con QR entre dos personas se trata como pago con QR. A confirmar: orquestadora.
+- Un pago con QR entre dos personas se trata como pago con QR. Confirmado por la orquestadora: cerrado por ahora.
 - El interruptor (`REVERSO_DE_PAGO_CON_QR_HABILITADO`) nace apagado en todos los entornos. Encenderlo lo decide la persona dueña.

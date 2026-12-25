@@ -50,14 +50,14 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.10.0
+  version: 3.12.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
 
-    3.10.0 (2026-12-25) · CAMBIA LO QUE SE ACEPTA (condicion 132). `solicitarReverso` y `autorizarReverso` rechazan el pago de una
-    compra entregada (AP-CU14-11: va por un reclamo) y un pago con QR (AP-CU14-12). Antes se aceptaban. Una solicitud de antes
+    3.12.0 (2026-12-25) · CAMBIA LO QUE SE ACEPTA (condicion 132). `solicitarReverso` y `autorizarReverso` rechazan el pago de una
+    compra entregada (AP-CU14-11: el caso se registra en soporte) y un pago con QR (AP-CU14-12). Antes se aceptaban. Una solicitud de antes
     sobre esos pagos ya no se ejecuta; se cierra con `rechazarReverso`. No cambian los campos.
 
 
@@ -1089,7 +1089,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU14-01 TRANSACCION_NO_REVERSABLE · AP-CU14-02 MOTIVO_INSUFICIENTE
           # AP-CU14-08 BENEFICIARIO_NO_DECIDE · AP-CU14-09 INTERES_NO_VERIFICABLE
-          # AP-CU14-11 COMPRA_VA_POR_RECLAMO · AP-CU14-12 PAGO_CON_QR_SIN_REVERSA (condicion 132)
+          # AP-CU14-11 COMPRA_ENTREGADA_SIN_REVERSA · AP-CU14-12 PAGO_CON_QR_SIN_REVERSA (condicion 132)
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1121,7 +1121,7 @@ paths:
           # AP-CU14-08 BENEFICIARIO_NO_DECIDE (quien pidio o quien autoriza tiene una billetera en la transaccion,
           # propia o de su negocio) · AP-CU14-09 INTERES_NO_VERIFICABLE (no se pudo saber: no se reversa)
           # AP-CU14-10 SOLICITUD_CADUCADA (quien la pidio tiene parte: se cerro sola; se pide de nuevo)
-          # AP-CU14-11 COMPRA_VA_POR_RECLAMO · AP-CU14-12 PAGO_CON_QR_SIN_REVERSA (condicion 132)
+          # AP-CU14-11 COMPRA_ENTREGADA_SIN_REVERSA · AP-CU14-12 PAGO_CON_QR_SIN_REVERSA (condicion 132)
         '401':
           $ref: '#/components/responses/NoAutenticado'
 

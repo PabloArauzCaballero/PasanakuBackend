@@ -108,7 +108,7 @@ export const ErroresCU14 = {
   BENEFICIARIO_NO_DECIDE: 'AP-CU14-08',
   INTERES_NO_VERIFICABLE: 'AP-CU14-09',
   SOLICITUD_CADUCADA: 'AP-CU14-10',
-  COMPRA_VA_POR_RECLAMO: 'AP-CU14-11',
+  COMPRA_ENTREGADA_SIN_REVERSA: 'AP-CU14-11',
   PAGO_CON_QR_SIN_REVERSA: 'AP-CU14-12',
 } as const
 ```
@@ -125,7 +125,7 @@ export const ErroresCU14 = {
 | `BENEFICIARIO_NO_DECIDE` | Quien pide o quien autoriza tiene una billetera en la transacción: propia, de su negocio o de un grupo que integra, integró o creó (R-BIL-46) |
 | `INTERES_NO_VERIFICABLE` | `publicidad` o `grupos` no contestó si el negocio o el grupo es de esa persona: no se reversa hasta saberlo |
 | `SOLICITUD_CADUCADA` | Al autorizar se vio que quien la pidió tiene parte: la solicitud se cerró sola y se pide de nuevo |
-| `COMPRA_VA_POR_RECLAMO` | La transacción es el pago de una compra ya entregada: se devuelve con un reclamo de la compra |
+| `COMPRA_ENTREGADA_SIN_REVERSA` | La transacción es el pago de una compra ya entregada: no se reversa a mano, el caso se registra en Soporte |
 | `PAGO_CON_QR_SIN_REVERSA` | Es un pago con QR: no se reversa a mano mientras `REVERSO_DE_PAGO_CON_QR_HABILITADO` esté apagado |
 
 **Listado de reversos (backoffice carril A · H8).** `GET /contabilidad/reversos` (`listarReversos`,
