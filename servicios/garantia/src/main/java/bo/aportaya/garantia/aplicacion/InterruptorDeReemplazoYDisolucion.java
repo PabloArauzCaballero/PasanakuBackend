@@ -2,8 +2,6 @@ package bo.aportaya.garantia.aplicacion;
 
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -12,19 +10,17 @@ import org.springframework.stereotype.Component;
  * titular al cupo y cerrar una disolucion todavia no le paga a nadie (condicion 64-B). Apagado, pedir, aprobar y
  * ejecutar se rechazan ANTES de leer o escribir nada. Leer lo ya iniciado y cancelarlo NO pasan por aca.
  *
- * <p>Solo el texto {@code true} enciende: si la variable falta, esta vacia o mal escrita, queda apagado. El arranque deja dicho como quedo.
+ * <p>Solo el texto {@code true} enciende: si la variable falta o esta vacia, queda apagado. Al arrancar,
+ * {@code InterruptoresEstrictos} (comun-web) deja escrito como quedo y no deja arrancar con un valor mal escrito.
  */
 @Component
 public class InterruptorDeReemplazoYDisolucion {
-
-    private static final Logger BITACORA = LoggerFactory.getLogger(InterruptorDeReemplazoYDisolucion.class);
 
     private final boolean habilitado;
 
     public InterruptorDeReemplazoYDisolucion(
             @Value("${aportaya.garantia.reemplazo-y-disolucion.habilitado:false}") String habilitado) {
         this.habilitado = "true".equalsIgnoreCase(habilitado.strip());
-        BITACORA.info("REEMPLAZO_Y_DISOLUCION_HABILITADO={} en garantia", this.habilitado);
     }
 
     public boolean habilitado() {

@@ -4,8 +4,6 @@ import bo.aportaya.grupos.dominio.TipoDeAcuerdo;
 import bo.aportaya.grupos.dominio.TraspasoAdmisible;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -18,13 +16,11 @@ import org.springframework.stereotype.Component;
  *   <li><b>Traspaso de cupo</b> (CU-64): cambia quien cobra el turno y nadie lo recorrio contra quien paga.
  * </ul>
  *
- * <p>Solo el texto {@code true} enciende: si la variable falta, esta vacia o mal escrita, queda apagado. El arranque
- * deja dicho como quedo cada uno.
+ * <p>Solo el texto {@code true} enciende: si la variable falta o esta vacia, queda apagado. Al arrancar,
+ * {@code InterruptoresEstrictos} (comun-web) deja escrito como quedo y no deja arrancar con un valor mal escrito.
  */
 @Component
 public class InterruptoresDeGrupos {
-
-    private static final Logger BITACORA = LoggerFactory.getLogger(InterruptoresDeGrupos.class);
 
     private final boolean disolucion;
     private final boolean traspaso;
@@ -34,8 +30,6 @@ public class InterruptoresDeGrupos {
             @Value("${aportaya.grupos.traspaso-de-cupo.habilitado:false}") String traspaso) {
         this.disolucion = "true".equalsIgnoreCase(disolucion.strip());
         this.traspaso = "true".equalsIgnoreCase(traspaso.strip());
-        BITACORA.info("REEMPLAZO_Y_DISOLUCION_HABILITADO={} en grupos", this.disolucion);
-        BITACORA.info("TRASPASO_DE_CUPO_HABILITADO={} en grupos", this.traspaso);
     }
 
     boolean traspasoHabilitado() {
