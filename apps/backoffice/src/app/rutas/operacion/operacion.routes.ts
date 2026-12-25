@@ -98,6 +98,13 @@ export const rutasOperacion: Routes = [
     canMatch: [requierePermiso('AUDITORIA_LEER')],
   },
   {
+    // CU-173 y CU-174 · las dos listas exigen TESORERIA_OPERAR o AUDITORIA_LEER; resolver, TESORERIA_OPERAR y dos personas.
+    path: 'pagos-sin-aplicar',
+    loadComponent: () => import('./pagos-sin-aplicar/pantalla-de-pagos-sin-aplicar').then((m) => m.PantallaDePagosSinAplicar),
+    title: 'Pagos sin aplicar · AportaYa',
+    canMatch: [requiereAlguno('TESORERIA_OPERAR', 'AUDITORIA_LEER')],
+  },
+  {
     // CU-50 · `listarConciliaciones` exige AUDITORIA_LEER; registrar (`conciliarCustodia`) exige CUSTODIA_CONCILIAR y la
     // pantalla lo vuelve a chequear antes de montar el formulario.
     path: 'custodia',

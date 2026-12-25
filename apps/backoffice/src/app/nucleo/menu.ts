@@ -64,8 +64,9 @@ export const MENU: readonly Grupo[] = [
         texto: 'Operación',
         prefijos: ['/operacion', '/admisiones', '/grupos'],
         pantallas: [
-          { ruta: '/operacion/recargas', texto: 'Recargas y retiros', icono: 'moneda', grupo: [ // La plata que entra (CU-10) y la que espera para salir (CU-11).
+          { ruta: '/operacion/recargas', texto: 'Recargas y retiros', icono: 'moneda', grupo: [ // La plata que entra (CU-10, CU-173, CU-174) y la que espera para salir (CU-11).
               { ruta: '/operacion/recargas', texto: 'Recargas de saldo', icono: 'moneda', requiere: [OPERACION, p('RECARGA_VER')] },
+              { ruta: '/operacion/pagos-sin-aplicar', texto: 'Pagos sin aplicar', icono: 'moneda', requiere: [OPERACION, p('TESORERIA_OPERAR', 'AUDITORIA_LEER')] },
               { ruta: '/operacion/retiros-pendientes', texto: 'Retiros pendientes', icono: 'reloj', requiere: [OPERACION, p('AUDITORIA_LEER')] }] },
           { ruta: '/operacion/entregas', texto: 'Entregas', icono: 'entrega', grupo: [ // Del pozo al pago (CU-22 + CU-28); agrupadas: máx. ocho pestañas.
               { ruta: '/operacion/entregas', texto: 'Entregas automáticas', icono: 'entrega', requiere: [OPERACION, p('ENTREGA_EJECUTAR', 'ENTREGA_AUTORIZAR')] },

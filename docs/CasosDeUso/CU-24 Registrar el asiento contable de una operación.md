@@ -177,6 +177,10 @@ Dado un evento de reversa de una cobertura ya asentada
 Cuando se consume
 Entonces nace un contra-asiento enlazado al original y el original queda intacto
 
+Dado un pago confirmado que no se pudo acreditar
+Cuando el libro lo consume
+Entonces queda como plata que se le debe a alguien, y al resolverlo un contra-asiento lo deja en cero
+
 Dado un evento de devolución del fondo de garantía con su asiento propuesto
 Cuando se consume dos veces
 Entonces existe un solo asiento que saca la reserva del fondo y cuadra

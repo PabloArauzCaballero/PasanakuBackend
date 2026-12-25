@@ -39,6 +39,7 @@ parametros:
   proveedor_minimo: 5       # llamadas en 30 min para que el % signifique algo   (provisorio)
   compras_trabadas_maximo: 0  # compras con dinero apartado que hay que revisar (provisorio)
   dinero_minutos: 15        # minutos que un pedido de dinero puede esperar a nucleo (provisorio)
+  sin_acreditar_minutos: 5  # minutos que puede esperar una plata cobrada y no sumada antes de avisar (provisorio)
   pendiente_horas: 24       # horas que un pendiente de Tesoreria puede seguir abierto antes de avisar (orquestadora, 2026-12-25)
   compra_minutos: 30        # minutos que una compra puede quedar a medio pedir (provisorio)
   aviso_minutos: 15         # minutos que un aviso de seguridad puede tardar en salir (provisorio)
@@ -281,8 +282,8 @@ reglas:
     aviso: "Hay un servicio que no da señales: puede estar caído."
     enlace: /sistemas/servicios
     descripcion: >-
-      Un servicio de los que tienen que estar corriendo lleva mas de 10 minutos sin mandar metricas (o nunca mando), o Prometheus
-      no responde. La lista sale de `outbox.esquemas`: no depende de haberlo visto antes, asi que una caida larga no se «resuelve» sola.
+      Un servicio de los que tienen que estar corriendo dejo de mandar metricas hace unos 15 minutos (o nunca mando), o Prometheus
+      no responde. Son 15 y no 10 porque el colector repite 5 minutos el ultimo dato. La lista sale de `outbox.esquemas`: no depende de haberlo visto antes, asi que una caida larga no se «resuelve» sola.
     cuenta_casos: true
     severidad: CRITICA
     reservada: false
@@ -412,6 +413,25 @@ reglas:
       SELECT cuantos FROM aportes.fn_ops_devoluciones_sin_resolver(:pendiente_horas)
     evidencia: |
       SELECT cuantos, desde FROM aportes.fn_ops_devoluciones_sin_resolver(:pendiente_horas)
+
+  - id: ALR-55
+    nombre: plata_sin_acreditar
+    aviso: "El banco cobró pagos que no se pudieron sumar a la recarga o a la cuota de la persona. Tesorería tiene que resolverlos."
+    enlace: /operacion/pagos-sin-aplicar
+    descripcion: >-
+      Hace mas de :sin_acreditar_minutos minutos que entro plata de una persona y no se pudo acreditar (tope superado, otro importe,
+      cuenta u orden cerrada, segundo pago). Esta registrada y con su asiento; espera que dos personas decidan (CU-173, CU-174).
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: TESORERIA
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_PLATA_SIN_ACREDITAR
+    runbook: docs/operacion/alarmas/ALR-55-plata-sin-acreditar.md
+    detector: |
+      SELECT coalesce(sum(cuantos), 0) FROM aportes.fn_ops_plata_sin_acreditar(:sin_acreditar_minutos)
+    evidencia: |
+      SELECT origen, cuantos, desde FROM aportes.fn_ops_plata_sin_acreditar(:sin_acreditar_minutos)
 
   - id: ALR-14
     nombre: asientos_sin_sellar

@@ -39,7 +39,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /** Las paginas de {@code /pagos}: reembolsos, disputas, enrutado de proveedores y el webhook. */
 @RestController
-public class PagosController implements PagosApi {
+public class PagosController extends RutasDePagosSinAplicar {
 
     private final CU19ReembolsarPago cu19;
     private final CU19AprobarReembolso aprobacion;

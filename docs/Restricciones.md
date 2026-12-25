@@ -4,7 +4,7 @@ tags:
   - restricciones
 titulo: "Catálogo de restricciones — AportaYa"
 motor: PostgreSQL 15+
-total_restricciones: 173
+total_restricciones: 174
 fecha: 2026-10-14
 ---
 
@@ -509,6 +509,8 @@ ALTER TABLE incidente_operativo ADD CONSTRAINT ck_incidente_operativo_origen_com
 | R-BIL-50 | Al terminar un grupo hay un solo pago por turno y uno por retiro; figura pagado únicamente con su transacción, y cada persona ve solo los suyos | Nadie cobra dos veces ni figura pagado sin estarlo (CU-215) | [[CU-215 Repartir lo que queda al terminar el grupo]] |
 | R-BIL-51 | Por cada movimiento original, lo devuelto por todas las vías juntas (reembolso, reverso, cierre del grupo y las que se agreguen) nunca supera su importe; lo que se devolvió al cierre no admite ninguna otra devolución | Lo devuelto de más saldría de la plata de otra persona (CU-14, CU-19, CU-215) | [[CU-14 Reversar una transacción]] |
 | R-BIL-52 | Un grupo que terminó tiene un solo cierre, y lo que queda en su billetera sin dueño figura con su importe | Ninguna plata se queda en un grupo terminado sin que se vea (CU-215) | [[CU-215 Repartir lo que queda al terminar el grupo]] |
+| R-BIL-41 | Un pago confirmado que no se pudo aplicar deja una sola fila por aviso, no se edita y se resuelve una vez; si lo resuelven personas, quien propone no aprueba | Ningún pago sin registro (regla 91.1, 91.3) · R-SEG-04 | [[CU-173 Resolver un pago por QR sin aplicar]] |
+| R-BIL-42 | Una recarga cobrada que no se pudo acreditar deja una sola fila por cobro del banco, no se edita y se resuelve una vez entre dos personas | Ningún pago sin registro (regla 91.1, 91.3) · R-SEG-04 | [[CU-174 Resolver una recarga sin acreditar]] |
 | R-BIL-53 | Un reverso no se deshace, sea de lo que sea; solo podría si su tipo entra a una lista cerrada, hoy vacía | Billetera, libro y servicio dueño no vuelven atrás juntos: la plata cambiaría de lado y lo demás no (CU-14) | [[CU-14 Reversar una transacción]] |
 | R-BIL-56 | Un reembolso que rechaza una persona dice por qué, y de ese estado no sale | Rechazo con rastro y sin vuelta atrás (condición 160) | [[CU-19 Reembolsar un pago y atender una disputa]] |
 | R-BIL-57 | Quien pagó una cuota no aprueba su reembolso ni rechaza el que pidió otra persona. De quién es la cuota, cuando el pago fue automático, lo sabe `grupos` y lo comprueba el servicio | Segregación de funciones · la plata la autoriza quien no la recibe | [[CU-19 Reembolsar un pago y atender una disputa]] |
@@ -1397,6 +1399,134 @@ CREATE UNIQUE INDEX uq_proveedor_pago_clave
 ALTER TABLE bloqueo_saldo
   ADD CONSTRAINT ck_bloqueo_saldo_cuatro_ojos
   CHECK (levantada_por IS NULL OR registrado_por IS NULL OR levantada_por <> registrado_por);
+
+-- R-BIL-41 · la plata que la pasarela confirmó y no se pudo acreditar (E6, condición 74). Lo recibido es un hecho: no se
+-- edita ni se borra. Sale de PENDIENTE una sola vez, y a la cuota solo con el pago que la acreditó.
+ALTER TABLE pago_sin_aplicar
+  ADD CONSTRAINT ck_pago_sin_aplicar_importe CHECK (
+        (monto IS NULL AND moneda IS NULL AND motivo = 'IMPORTE_ILEGIBLE')
+     OR (monto > 0 AND moneda IN ('BOB', 'USD') AND motivo <> 'IMPORTE_ILEGIBLE')),
+  ADD CONSTRAINT ck_pago_sin_aplicar_orden CHECK (
+        (orden_cobro_id IS NULL AND motivo IN ('ORDEN_INEXISTENTE', 'IMPORTE_DISTINTO', 'IMPORTE_ILEGIBLE'))
+     OR (orden_cobro_id IS NOT NULL AND motivo <> 'ORDEN_INEXISTENTE')),
+  ADD CONSTRAINT ck_pago_sin_aplicar_cierre CHECK (
+        (estado = 'PENDIENTE' AND resuelto_en IS NULL AND pago_id IS NULL)
+     OR (estado = 'APLICADO' AND resuelto_en IS NOT NULL AND pago_id IS NOT NULL)
+     OR (estado = 'ANULADO' AND resuelto_en IS NOT NULL AND pago_id IS NULL));
+CREATE UNIQUE INDEX uq_pago_sin_aplicar_pago
+  ON pago_sin_aplicar (pago_id) WHERE pago_id IS NOT NULL;
+
+CREATE OR REPLACE FUNCTION fn_bil_sellar_pago_sin_aplicar() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-BIL-41: un pago sin aplicar no se borra';
+  ELSIF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'PENDIENTE' THEN
+      RAISE EXCEPTION 'R-BIL-41: un pago sin aplicar nace PENDIENTE';
+    END IF;
+  ELSIF OLD.estado <> 'PENDIENTE' THEN
+    RAISE EXCEPTION 'R-BIL-41: el pago sin aplicar % ya esta resuelto', OLD.id;
+  ELSIF to_jsonb(NEW) - ARRAY['estado', 'pago_id', 'resuelto_en']
+        IS DISTINCT FROM to_jsonb(OLD) - ARRAY['estado', 'pago_id', 'resuelto_en'] THEN
+    RAISE EXCEPTION 'R-BIL-41: lo recibido no se edita, solo se resuelve';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+CREATE TRIGGER tg_pago_sin_aplicar_sellado
+  BEFORE INSERT OR UPDATE OR DELETE ON pago_sin_aplicar
+  FOR EACH ROW EXECUTE FUNCTION fn_bil_sellar_pago_sin_aplicar();
+
+ALTER TABLE resolucion_pago_sin_aplicar
+  ADD CONSTRAINT ck_resolucion_pago_sin_aplicar_cuatro_ojos CHECK (revisada_por IS NULL OR revisada_por <> propuesta_por),
+  ADD CONSTRAINT ck_resolucion_pago_sin_aplicar_revision CHECK (
+        (estado = 'PENDIENTE' AND revisada_por IS NULL AND revisada_en IS NULL)
+     OR (estado <> 'PENDIENTE' AND revisada_por IS NOT NULL AND revisada_en IS NOT NULL)),
+  ADD CONSTRAINT ck_resolucion_pago_sin_aplicar_rechazo CHECK (estado <> 'RECHAZADA' OR motivo_rechazo IS NOT NULL);
+CREATE UNIQUE INDEX uq_resolucion_pago_sin_aplicar_viva
+  ON resolucion_pago_sin_aplicar (pago_sin_aplicar_id) WHERE estado = 'PENDIENTE';
+
+CREATE OR REPLACE FUNCTION fn_bil_sellar_resolucion_de_pago() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-BIL-41: una resolucion no se borra';
+  ELSIF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'PENDIENTE' THEN
+      RAISE EXCEPTION 'R-BIL-41: una resolucion nace PENDIENTE';
+    END IF;
+  ELSIF OLD.estado <> 'PENDIENTE' THEN
+    RAISE EXCEPTION 'R-BIL-41: esa resolucion ya esta revisada';
+  ELSIF to_jsonb(NEW) - ARRAY['estado', 'revisada_por', 'revisada_en', 'motivo_rechazo']
+        IS DISTINCT FROM to_jsonb(OLD) - ARRAY['estado', 'revisada_por', 'revisada_en', 'motivo_rechazo'] THEN
+    RAISE EXCEPTION 'R-BIL-41: de una resolucion solo se escribe su revision';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+CREATE TRIGGER tg_resolucion_pago_sin_aplicar_sellada
+  BEFORE INSERT OR UPDATE OR DELETE ON resolucion_pago_sin_aplicar
+  FOR EACH ROW EXECUTE FUNCTION fn_bil_sellar_resolucion_de_pago();
+
+-- R-BIL-42 · la recarga que el banco cobró y no se pudo sumar al saldo (E6, condición 123). Mismas reglas que R-BIL-41, en
+-- el esquema de la billetera: un servicio no escribe en el de otro.
+ALTER TABLE nucleo_financiero.recarga_sin_acreditar
+  ADD CONSTRAINT ck_recarga_sin_acreditar_cierre CHECK (
+        (estado = 'PENDIENTE' AND resuelta_en IS NULL AND transaccion_id IS NULL)
+     OR (estado = 'ACREDITADA' AND resuelta_en IS NOT NULL AND transaccion_id IS NOT NULL)
+     OR (estado = 'ANULADA' AND resuelta_en IS NOT NULL AND transaccion_id IS NULL));
+CREATE UNIQUE INDEX uq_recarga_sin_acreditar_transaccion
+  ON nucleo_financiero.recarga_sin_acreditar (transaccion_id) WHERE transaccion_id IS NOT NULL;
+
+CREATE OR REPLACE FUNCTION fn_bil_sellar_recarga_sin_acreditar() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-BIL-42: una recarga sin acreditar no se borra';
+  ELSIF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'PENDIENTE' THEN
+      RAISE EXCEPTION 'R-BIL-42: una recarga sin acreditar nace PENDIENTE';
+    END IF;
+  ELSIF OLD.estado <> 'PENDIENTE' THEN
+    RAISE EXCEPTION 'R-BIL-42: la recarga sin acreditar % ya esta resuelta', OLD.id;
+  ELSIF to_jsonb(NEW) - ARRAY['estado', 'transaccion_id', 'resuelta_en']
+        IS DISTINCT FROM to_jsonb(OLD) - ARRAY['estado', 'transaccion_id', 'resuelta_en'] THEN
+    RAISE EXCEPTION 'R-BIL-42: lo recibido no se edita, solo se resuelve';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+CREATE TRIGGER tg_recarga_sin_acreditar_sellada
+  BEFORE INSERT OR UPDATE OR DELETE ON nucleo_financiero.recarga_sin_acreditar
+  FOR EACH ROW EXECUTE FUNCTION fn_bil_sellar_recarga_sin_acreditar();
+
+ALTER TABLE nucleo_financiero.resolucion_recarga_sin_acreditar
+  ADD CONSTRAINT ck_resolucion_recarga_cuatro_ojos CHECK (revisada_por IS NULL OR revisada_por <> propuesta_por),
+  ADD CONSTRAINT ck_resolucion_recarga_revision CHECK (
+        (estado = 'PENDIENTE' AND revisada_por IS NULL AND revisada_en IS NULL)
+     OR (estado <> 'PENDIENTE' AND revisada_por IS NOT NULL AND revisada_en IS NOT NULL)),
+  ADD CONSTRAINT ck_resolucion_recarga_rechazo CHECK (estado <> 'RECHAZADA' OR motivo_rechazo IS NOT NULL);
+CREATE UNIQUE INDEX uq_resolucion_recarga_sin_acreditar_viva
+  ON nucleo_financiero.resolucion_recarga_sin_acreditar (recarga_sin_acreditar_id) WHERE estado = 'PENDIENTE';
+
+CREATE OR REPLACE FUNCTION fn_bil_sellar_resolucion_de_recarga() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-BIL-42: una resolucion no se borra';
+  ELSIF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'PENDIENTE' THEN
+      RAISE EXCEPTION 'R-BIL-42: una resolucion nace PENDIENTE';
+    END IF;
+  ELSIF OLD.estado <> 'PENDIENTE' THEN
+    RAISE EXCEPTION 'R-BIL-42: esa resolucion ya esta revisada';
+  ELSIF to_jsonb(NEW) - ARRAY['estado', 'revisada_por', 'revisada_en', 'motivo_rechazo']
+        IS DISTINCT FROM to_jsonb(OLD) - ARRAY['estado', 'revisada_por', 'revisada_en', 'motivo_rechazo'] THEN
+    RAISE EXCEPTION 'R-BIL-42: de una resolucion solo se escribe su revision';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+CREATE TRIGGER tg_resolucion_recarga_sellada
+  BEFORE INSERT OR UPDATE OR DELETE ON nucleo_financiero.resolucion_recarga_sin_acreditar
+  FOR EACH ROW EXECUTE FUNCTION fn_bil_sellar_resolucion_de_recarga();
+
+-- Las vencidas que todavía se le preguntan al banco: pocas entre muchas ya cerradas.
+CREATE INDEX ix_orden_recarga_por_preguntar
+  ON nucleo_financiero.orden_recarga (expira_en) WHERE estado IN ('PENDIENTE', 'EXPIRADA');
 
 -- R-BIL-33 · una transacción, su asiento (R7-14, EJEC-7). El 1:1 entre billetera y mayor no
 -- puede depender de que hoy haya solo dos escritores (ConsumoDeAportes y CU-14): si dos
@@ -6521,6 +6651,11 @@ RETURNS TABLE (tipo TEXT, consumidor TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS
     SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.aportes-cobrados'
       FROM aportes.evento_dominio e WHERE e.tipo = 'aportes.aporte_cobrado'
     UNION ALL
+    -- CU-173: el asiento de lo que entro y no se pudo aplicar a una cuota, y el que lo deshace.
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.asientos-de-eventos'
+      FROM aportes.evento_dominio e WHERE e.tipo IN ('aportes.pago_por_aplicar_registrado', 'aportes.pago_por_aplicar_reversada')
+       AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
+    UNION ALL
     SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.reembolsos-ejecutados'
       FROM aportes.evento_dominio e WHERE e.tipo = 'aportes.reembolso_ejecutado'
     UNION ALL
@@ -6557,6 +6692,20 @@ RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
      AND NOT EXISTS (SELECT 1 FROM garantia.movimiento_fondo m
                       WHERE m.fondo_id = d.fondo_id AND m.tipo = 'AJUSTE_CONTABLE'
                         AND m.referencia_tipo = d.camino AND m.referencia_id = d.transaccion_devolucion_id)
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-55 · plata que el banco cobro y no se pudo sumar: recargas (CU-174) y cuotas (CU-173) que esperan a Tesoreria.
+CREATE OR REPLACE FUNCTION fn_ops_plata_sin_acreditar(p_minutos INTEGER)
+RETURNS TABLE (origen TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT 'RECARGA', count(*), min(r.recibida_en)
+    FROM nucleo_financiero.recarga_sin_acreditar r
+   WHERE r.estado = 'PENDIENTE' AND r.recibida_en < now() - make_interval(mins => p_minutos)
+  HAVING count(*) > 0
+  UNION ALL
+  SELECT 'CUOTA', count(*), min(p.recibido_en)
+    FROM aportes.pago_sin_aplicar p
+   WHERE p.estado = 'PENDIENTE' AND p.recibido_en < now() - make_interval(mins => p_minutos)
+  HAVING count(*) > 0
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
 -- ALR-19 · reversos autorizados que no se pudieron hacer porque la plata ya se habia gastado (AP-CU14-03): quedan sin transaccion de
@@ -6663,6 +6812,7 @@ RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
 REVOKE ALL ON FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION fn_ops_plata_sin_acreditar(INTEGER) FROM PUBLIC;
 REVOKE ALL ON FUNCTION fn_ops_devoluciones_sin_resolver(INTEGER) FROM PUBLIC;
 REVOKE ALL ON FUNCTION fn_ops_administradores_sin_correo() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_administradores_sin_correo() TO rol_alarmas;
@@ -6679,6 +6829,7 @@ GRANT EXECUTE ON FUNCTION fn_ops_avisos_de_seguridad_sin_salir(INTEGER) TO rol_a
 REVOKE ALL ON FUNCTION fn_ops_compras_a_medio_pedir(INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_compras_a_medio_pedir(INTEGER) TO rol_alarmas;
 GRANT EXECUTE ON FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(INTEGER) TO rol_alarmas;
+GRANT EXECUTE ON FUNCTION fn_ops_plata_sin_acreditar(INTEGER) TO rol_alarmas;
 GRANT EXECUTE ON FUNCTION fn_ops_devoluciones_sin_resolver(INTEGER) TO rol_alarmas;
 -- ALR-21, 22 y 23 · incidentes que abrio el sistema (R-AUD-17) y nadie resolvio todavia, por el hecho que los abrio.
 CREATE OR REPLACE FUNCTION fn_ops_incidentes_detectados()

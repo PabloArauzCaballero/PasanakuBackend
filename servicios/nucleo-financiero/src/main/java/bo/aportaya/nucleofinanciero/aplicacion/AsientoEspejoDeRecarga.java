@@ -10,6 +10,7 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
@@ -38,6 +39,7 @@ import org.springframework.stereotype.Component;
 public class AsientoEspejoDeRecarga {
 
     static final String SALDO_USUARIOS = ConsumoDeAportes.SALDO_USUARIOS;
+    private static final String PAGOS_POR_APLICAR = "PAGOS_POR_APLICAR";
 
     private final CU24RegistrarAsiento cu24;
     private final CuentaBilleteraRepositorio cuentas;
@@ -62,27 +64,77 @@ public class AsientoEspejoDeRecarga {
      */
     public UUID asentar(
             DSLContext dsl, UUID cuentaPuente, UUID ordenId, UUID transaccionId, Dinero monto, ContextoSesion ctx) {
-        String deCustodia = plan.codigoDe(
+        String deUsuarios = logicas.codigoDe(SALDO_USUARIOS, monto.moneda())
+                .orElseThrow(() -> sinMapeo(
+                        "El saldo de las personas no tiene cuenta del plan en " + monto.moneda() + ".", monto));
+        return escribir(
+                dsl,
+                OrigenAsiento.BILLETERA,
+                transaccionId,
+                deCustodia(dsl, cuentaPuente, monto),
+                deUsuarios,
+                monto,
+                "Recarga de saldo, orden " + ordenId,
+                ctx);
+    }
+
+    /** Sin esa cuenta la recarga no se puede acreditar: se sabe antes de intentarlo. */
+    boolean tieneCuenta(Moneda moneda) {
+        return logicas.codigoDe(SALDO_USUARIOS, moneda).isPresent();
+    }
+
+    /**
+     * La plata entro y no es de ningun saldo todavia: Debe custodia, Haber {@code PAGOS_POR_APLICAR} (pasivo). Vacio si esa
+     * moneda no tiene la cuenta: el registro se conserva igual (R-BIL-42).
+     */
+    Optional<UUID> asentarPorAplicar(
+            DSLContext dsl, UUID cuentaPuente, UUID ordenId, UUID registroId, Dinero monto, ContextoSesion ctx) {
+        return logicas.codigoDe(PAGOS_POR_APLICAR, monto.moneda())
+                .map(porAplicar -> escribir(
+                        dsl,
+                        OrigenAsiento.PAGO,
+                        registroId,
+                        deCustodia(dsl, cuentaPuente, monto),
+                        porAplicar,
+                        monto,
+                        "Recarga cobrada sin acreditar, orden " + ordenId,
+                        ctx));
+    }
+
+    void deshacer(DSLContext dsl, UUID asientoId, String motivo, ContextoSesion ctx) {
+        cu24.reversar(dsl, asientoId, motivo, ctx);
+    }
+
+    private String deCustodia(DSLContext dsl, UUID cuentaPuente, Dinero monto) {
+        return plan.codigoDe(
                         dsl,
                         cuentas.cuentaContableDe(dsl, cuentaPuente)
                                 .orElseThrow(() -> sinMapeo(
                                         "La billetera puente de custodia no apunta a una cuenta del plan.", monto)))
                 .orElseThrow(() -> sinMapeo("La cuenta del plan de la custodia no existe.", monto));
-        String deUsuarios = logicas.codigoDe(SALDO_USUARIOS, monto.moneda())
-                .orElseThrow(() -> sinMapeo(
-                        "El saldo de las personas no tiene cuenta del plan en " + monto.moneda() + ".", monto));
-        var asiento = cu24.ejecutar(
-                dsl,
-                new EntradaAsiento(
-                        OrigenAsiento.BILLETERA,
-                        transaccionId,
-                        List.of(
-                                new Partida(deCustodia, monto.monto(), BigDecimal.ZERO, monto.moneda()),
-                                new Partida(deUsuarios, BigDecimal.ZERO, monto.monto(), monto.moneda())),
-                        "Recarga de saldo, orden " + ordenId,
-                        Optional.empty()),
-                ctx);
-        return asiento.asientoId();
+    }
+
+    private UUID escribir(
+            DSLContext dsl,
+            OrigenAsiento origen,
+            UUID origenId,
+            String alDebe,
+            String alHaber,
+            Dinero monto,
+            String glosa,
+            ContextoSesion ctx) {
+        return cu24.ejecutar(
+                        dsl,
+                        new EntradaAsiento(
+                                origen,
+                                origenId,
+                                List.of(
+                                        new Partida(alDebe, monto.monto(), BigDecimal.ZERO, monto.moneda()),
+                                        new Partida(alHaber, BigDecimal.ZERO, monto.monto(), monto.moneda())),
+                                glosa,
+                                Optional.empty()),
+                        ctx)
+                .asientoId();
     }
 
     private static ErrorDeNegocio sinMapeo(String mensaje, Dinero monto) {

@@ -45,6 +45,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private bo.aportaya.aportes.aplicacion.HechosDeGrupos hechosDeGrupos;
 
     @MockitoBean
+    private bo.aportaya.aportes.aplicacion.CU173ResolverPagoSinAplicar cu173;
+
+    @MockitoBean
     private CU99EnrutarProveedor cu99EnrutarProveedor;
 
     @MockitoBean

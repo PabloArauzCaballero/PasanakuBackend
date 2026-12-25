@@ -69,6 +69,10 @@ class CustodiaClasificadaTest {
             "COMISIONES_POR_COBRAR",
             "INGRESO_COMISIONES",
             "IMPUESTO_POR_PAGAR",
+            // 2.1.04, y la funcion ya la suma como ajena: la plata entro a la custodia y se le debe a alguien (CU-173,
+            // CU-174).
+            "PAGOS_POR_APLICAR",
+            "CUSTODIA_DE_PAGOS", // 1.1.01, la custodia misma
             "DEDUCCION_AJUSTE_ACORDADO",
             "DEDUCCION_APORTE_PROPIO_DEL_PERIODO",
             "DEDUCCION_COMISION_PLATAFORMA",

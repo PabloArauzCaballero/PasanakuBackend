@@ -108,6 +108,11 @@ info:
     `listarOperacionesDeUnaPersona` y `verOperacionConfirmada` para `cumplimiento` (CU-41, CU-42). Evento nuevo `nucleo_financiero.transaccion_aplicada`: solo el identificador de la
     transaccion. Ningun consumidor existente cambia. ORDEN DE DESPLIEGUE: base, nucleo-financiero y cumplimiento.
 
+    3.31.0 (2026-12-25) · CU-174, compatible: `listarRecargasSinAcreditar`, `proponerResolucionDeRecarga`,
+    `aprobarResolucionDeRecarga` y `rechazarResolucionDeRecarga`. Una recarga pagada despues de vencer ahora se acredita:
+    `acreditarRecarga` responde 200 donde antes respondia AP-CU10-05. Ningun esquema existente cambia.
+
+
     3.25.0 (2026-12-25) · E6 (aditivo): un reverso autorizado que no se pudo hacer porque la plata ya se habia gastado se informa
     `PENDIENTE_DE_RESTITUCION`, y no como ejecutado; `ejecutadaEn` es nula mientras no se devuelva.
 
@@ -517,7 +522,7 @@ paths:
       description: >-
         [CONTRATO] Exige RECARGA_ACREDITAR. Tesoreria (que no tiene que ser la titular) fuerza la consulta al banco sin esperar a la
         consulta automatica. Nunca acredita por su cuenta: solo si el banco confirma el pago por el importe
-        exacto. Es idempotente por la orden: si dos confirmaciones llegan juntas, una acredita y la otra
+        exacto; que haya vencido no lo impide (CU-174). Es idempotente por la orden: si dos confirmaciones llegan juntas, una acredita y la otra
         encuentra la orden ya acreditada — la red duplica, y eso no puede duplicar el saldo. Si el banco
         todavia no confirma, responde 422 AP-CU10-05 y la orden sigue pendiente.
       parameters:
@@ -537,6 +542,103 @@ paths:
           # AP-CU10-05 ORDEN_EXPIRADA
         '401':
           $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/recargas-sin-acreditar:
+    get:
+      operationId: listarRecargasSinAcreditar    # CU-174
+      summary: Las recargas que el banco cobro y no se pudieron sumar al saldo
+      description: >-
+        De la mas nueva a la mas vieja. Para la pagina siguiente, `despuesDe` con el ultimo identificador. Sin nombre, documento ni
+        cuenta de nadie: solo identificadores. Exige TESORERIA_OPERAR o AUDITORIA_LEER.
+      parameters:
+        - name: estado
+          in: query
+          schema: { type: string, enum: [PENDIENTE, ACREDITADA, ANULADA], default: PENDIENTE }
+        - name: despuesDe
+          in: query
+          schema: { type: string, format: uuid }
+        - name: limite
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+      responses:
+        '200':
+          description: Una pagina de recargas sin acreditar
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecargasSinAcreditar' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/recargas-sin-acreditar/{recargaSinAcreditarId}/resoluciones:
+    post:
+      operationId: proponerResolucionDeRecarga   # CU-174
+      summary: Proponer como se resuelve una recarga sin acreditar
+      description: >-
+        Primer acto: no mueve nada. ACREDITAR suma al saldo lo que el banco cobro. ANULAR es para cuando el extracto del banco
+        muestra que esa plata no entro. Lo ejecuta otra persona al aprobarlo.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - name: recargaSinAcreditarId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolucionDeRecarga' }
+      responses:
+        '201':
+          description: Propuesta registrada (o la misma, si la clave se repite)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResolucionDeRecarga' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU174-01 · AP-CU174-02
+
+  /billetera/recargas-sin-acreditar/resoluciones/{resolucionId}/aprobacion:
+    post:
+      operationId: aprobarResolucionDeRecarga    # CU-174
+      summary: Aprobar y ejecutar la propuesta de otra persona
+      description: No salta un tope. Si la billetera sigue sin admitir el importe, AP-CU174-04 y la recarga sigue pendiente.
+      parameters:
+        - name: resolucionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204': { description: Aprobada y ejecutada }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU174-01 · AP-CU174-02 · AP-CU174-03 · AP-CU174-04 (la propuesta sigue sin revisar)
+
+  /billetera/recargas-sin-acreditar/resoluciones/{resolucionId}/rechazo:
+    post:
+      operationId: rechazarResolucionDeRecarga   # CU-174
+      summary: Rechazar la propuesta de otra persona
+      description: La recarga sigue pendiente y se puede proponer otra cosa.
+      parameters:
+        - name: resolucionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRechazoDeResolucion' }
+      responses:
+        '204': { description: Rechazada }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU174-01 · AP-CU174-02 · AP-CU174-03
 
   /recargas-de-prueba/{ordenId}/pago:
     post:
@@ -568,7 +670,7 @@ paths:
           description: El ambiente no tiene proveedor de prueba
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU10-05 la orden no tiene QR de prueba, ya vencio o no es del titular
+          # AP-CU10-05 la orden no tiene QR de prueba o no es del titular
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2781,6 +2883,55 @@ components:
       description: El socio comercial (id de publicidad, por valor). Nunca el NIT ni la cuenta (regla 90.2.2).
       schema: { type: string, format: uuid }
   schemas:
+    RecargasSinAcreditar:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/RecargaSinAcreditar' }
+    RecargaSinAcreditar:
+      type: object
+      additionalProperties: false
+      required: [id, ordenId, monto, referencia, motivo, estado, pagadaEn, recibidaEn]
+      properties:
+        id:         { type: string, format: uuid }
+        ordenId:    { type: string, format: uuid }
+        monto:      { $ref: '#/components/schemas/Dinero' }
+        referencia: { type: string, maxLength: 80, description: la del cobro en el banco }
+        motivo:
+          type: string
+          enum: [IMPORTE_DISTINTO, LIMITE_SUPERADO, BILLETERA_NO_OPERATIVA, ORDEN_CERRADA, SEGUNDO_PAGO, SIN_CUENTA_CONTABLE]
+        estado:     { type: string, enum: [PENDIENTE, ACREDITADA, ANULADA] }
+        pagadaEn:   { type: string, format: date-time, description: cuando pago la persona }
+        recibidaEn: { type: string, format: date-time, description: cuando se supo }
+        resueltaEn: { type: string, format: date-time }
+        propuesta:  { $ref: '#/components/schemas/ResolucionDeRecarga' }
+    ResolucionDeRecarga:
+      type: object
+      additionalProperties: false
+      required: [id, accion, motivo, propuestaPor, propuestaEn]
+      properties:
+        id:           { type: string, format: uuid }
+        accion:       { type: string, enum: [ACREDITAR, ANULAR] }
+        motivo:       { type: string, maxLength: 300 }
+        propuestaPor: { type: string, format: uuid, description: para no ofrecerle la aprobacion a la misma persona }
+        propuestaEn:  { type: string, format: date-time }
+    EntradaResolucionDeRecarga:
+      type: object
+      additionalProperties: false
+      required: [accion, motivo]
+      properties:
+        accion: { type: string, enum: [ACREDITAR, ANULAR] }
+        motivo: { type: string, minLength: 20, maxLength: 300 }
+    EntradaRechazoDeResolucion:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 10, maxLength: 300 }
     SalidaExtracto:
       type: object
       additionalProperties: false

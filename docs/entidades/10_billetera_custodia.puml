@@ -813,6 +813,7 @@ entity "orden_recarga" as orecarga {
   solicitada_en : TIMESTAMPTZ
   acreditada_en : TIMESTAMPTZ <<NULL>>
   expira_en : TIMESTAMPTZ <<NULL>>
+  ultima_consulta_en : TIMESTAMPTZ <<NULL>>
   qr_contenido : VARCHAR(512) <<NULL>>
   qr_origen : VARCHAR(10) <<CK, NULL>>
 }
@@ -1119,6 +1120,39 @@ entity "discrepancia_proveedor" as discprov {
   detectada_en : TIMESTAMPTZ
 }
 
+' E6 (2026-12-25, condicion 123): plata de una recarga que el banco cobro y no se pudo sumar al saldo.
+entity "recarga_sin_acreditar" as recsa {
+  * id : UUID <<PK>>
+  --
+  # orden_recarga_id : UUID <<FK, IDX>>
+  # cuenta_billetera_id : UUID <<FK, IDX>>
+  transaccion_proveedor : VARCHAR(80) <<UQ, un cobro del banco deja a lo sumo una fila>>
+  monto : DECIMAL(16,2) <<CK: > 0>>
+  moneda : CHAR(3)
+  motivo : VARCHAR(25) <<CK: IMPORTE_DISTINTO|LIMITE_SUPERADO|BILLETERA_NO_OPERATIVA|ORDEN_CERRADA|SEGUNDO_PAGO|SIN_CUENTA_CONTABLE>>
+  estado : VARCHAR(10) <<CK: PENDIENTE|ACREDITADA|ANULADA, IDX>>
+  # asiento_contable_id : UUID <<FK, NULL>>
+  # transaccion_id : UUID <<FK, NULL>>
+  pagada_en : TIMESTAMPTZ
+  recibida_en : TIMESTAMPTZ
+  resuelta_en : TIMESTAMPTZ <<NULL>>
+}
+
+entity "resolucion_recarga_sin_acreditar" as resrsa {
+  * id : UUID <<PK>>
+  --
+  # recarga_sin_acreditar_id : UUID <<FK, IDX>>
+  accion : VARCHAR(20) <<CK: ACREDITAR|ANULAR>>
+  motivo : VARCHAR(300)
+  estado : VARCHAR(10) <<CK: PENDIENTE|APROBADA|RECHAZADA, IDX>>
+  propuesta_por : UUID
+  propuesta_en : TIMESTAMPTZ
+  revisada_por : UUID <<NULL>>
+  revisada_en : TIMESTAMPTZ <<NULL>>
+  motivo_rechazo : VARCHAR(300) <<NULL>>
+  clave_idempotencia : UUID <<UQ>>
+}
+
 entity "qr_transferencia" as qrtransf {
   * id : UUID <<PK>>
   --
@@ -1155,6 +1189,8 @@ solrev |o--o| revtx : "se ejecuta como"
 txbill ||--o| p2p : "materializa"
 txbill ||--o{ evalfraude : "se evalua en"
 instr ||--o{ orecarga : "acredita desde"
+orecarga ||--o{ recsa : "cobrada sin acreditar"
+recsa ||--o{ resrsa : "se resuelve con"
 instr ||--o{ oretiro : "paga hacia"
 ctacust ||--o{ movcust : "registra"
 ctacust ||--o{ concust : "se concilia en"
