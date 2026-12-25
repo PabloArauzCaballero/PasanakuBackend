@@ -1,0 +1,63 @@
+PostgreSQL 16 · 400 000 movimientos (1 por minuto, 9 meses) · 320 000 asientos · 640 000 líneas · consultas tomadas del código
+== resumen sin asiento 30 days
+Execution Time: 481.651 ms
+== contar asientos 30 days
+Execution Time: 141.512 ms
+== resumen sin asiento 270 days
+Execution Time: 1074.061 ms
+== contar asientos 270 days
+Execution Time: 989.388 ms
+== pagina sin asiento 270 d
+Execution Time: 33.694 ms
+== libro primera pagina
+Execution Time: 0.323 ms
+== libro tipo RECARGA
+Execution Time: 0.874 ms
+== libro tipo sin ninguno (peor caso)
+Execution Time: 1855.997 ms
+== no cuadran 270 d (ninguno)
+Execution Time: 1511.710 ms
+== exportar 5001
+Execution Time: 39.644 ms
+
+--- plan del resumen (270 días)
+== resumen sin asiento 270 days
+GroupAggregate (actual time=1071.099..1071.104 rows=1 loops=1)
+  Group Key: t.tipo, (COALESCE(o.tipo, t.tipo)), t.moneda
+  ->  Sort (actual time=1049.977..1058.831 rows=77760 loops=1)
+        Sort Key: t.tipo, (COALESCE(o.tipo, t.tipo)), t.moneda
+        Sort Method: external merge  Disk: 4192kB
+        ->  Nested Loop Left Join (actual time=299.478..1021.238 rows=77760 loops=1)
+              Join Filter: ((t.tipo)::text = 'REVERSO'::text)
+              ->  Index Scan using ix_transaccion_billetera_ocurrida_en on transaccion_billetera t (actual time=299.465..862.769 rows=77760 loops=1)
+                    Index Cond: ((ocurrida_en >= (now() - '270 days'::interval)) AND (ocurrida_en < now()))
+                    Filter: (((estado)::text = ANY ('{APLICADA,REVERSADA}'::text[])) AND (COALESCE(asiento_contable_id, (SubPlan 1), CASE tipo WHEN 'DEVOLUCION'::text THEN (SubPlan 2) WHEN 'REVERSO'::text THEN (SubPlan 3) ELSE NULL::uuid END) IS NULL))
+                    Rows Removed by Filter: 311039
+                    SubPlan 1
+                      ->  Limit (actual time=0.003..0.003 rows=0 loops=155520)
+                            ->  Sort (actual time=0.002..0.002 rows=0 loops=155520)
+                                  Sort Key: a.numero
+                                  Sort Method: quicksort  Memory: 25kB
+                                  ->  Index Scan using ix_asiento_contable_origen_id on asiento_contable a (actual time=0.002..0.002 rows=0 loops=155520)
+                                        Index Cond: (origen_id = t.id)
+                                        Filter: (asiento_reversa_id IS NULL)
+                    SubPlan 2
+                      ->  Limit (never executed)
+                            ->  Sort (never executed)
+                                  Sort Key: a_1.numero
+                                  ->  Index Scan using ix_asiento_contable_origen_id on asiento_contable a_1 (never executed)
+                                        Index Cond: (origen_id = t.origen_id)
+                                        Filter: ((asiento_reversa_id IS NULL) AND ((origen_tipo)::text = 'AJUSTE'::text))
+                    SubPlan 3
+                      ->  Limit (never executed)
+                            ->  Sort (never executed)
+                                  Sort Key: r.numero
+                                  ->  Nested Loop (never executed)
+                                        ->  Index Scan using ix_asiento_contable_origen_id on asiento_contable a_2 (never executed)
+                                              Index Cond: (origen_id = t.origen_id)
+                                        ->  Index Scan using uq_asiento_contable_reversa_unica on asiento_contable r (never executed)
+                                              Index Cond: (asiento_reversa_id = a_2.id)
+              ->  Index Scan using pk_transaccion_billetera on transaccion_billetera o (actual time=0.002..0.002 rows=0 loops=77760)
+                    Index Cond: (id = t.origen_id)
+Planning Time: 0.826 ms
+Execution Time: 1074.061 ms
