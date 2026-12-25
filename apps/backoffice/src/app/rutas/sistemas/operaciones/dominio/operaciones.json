@@ -14114,6 +14114,99 @@
     }
   },
   {
+    "id": "cumplimiento-consultarSiUnReclamoFrenaLaDeuda",
+    "servicio": "cumplimiento",
+    "metodo": "GET",
+    "ruta": "/reclamos/usuarios/{usuarioId}/frena-deuda",
+    "operationId": "consultarSiUnReclamoFrenaLaDeuda",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "Si algun reclamo de la persona frena restringirla por su deuda (servicio a servicio)",
+    "explicacionNegocio": "La consulta `garantia` ANTES de restringir a un deudor (debido proceso, regla 91.4). Contesta SOLO si o no: ni cuantos reclamos hay, ni cuales, ni por que. La regla es la de `/efecto` (`bloqueaDeudaEjecutable`). Ante un caso que no se puede interpretar, frena.\nPermiso propio `RECLAMO_FRENO_LEER`, que solo tiene la credencial de `garantia`: no abre `/efecto`, la bandeja ni la ficha. Cada consulta queda en el registro de acceso a datos. Una persona que no existe no se distingue de una sin reclamos.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `consultarSiUnReclamoFrenaLaDeuda`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "matriz_riesgo_lft",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `matriz_riesgo_lft` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarSiUnReclamoFrenaLaDeuda",
+      "campos": [
+        {
+          "nombre": "usuarioId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro usuarioId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "FrenoDeReclamo",
+      "campos": [
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "frena",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Verdadero si algun reclamo impide volver ejecutable la deuda"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "usuarioId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "frena": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Si frena o no",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso RECLAMO_FRENO_LEER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "cumplimiento-listarBandejaDeReclamos",
     "servicio": "cumplimiento",
     "metodo": "GET",
