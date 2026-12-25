@@ -35,10 +35,13 @@ import org.springframework.http.ResponseEntity;
         types = bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado.class)
 class BilleteraMovimientosWebTest extends BaseDeOperacionesWeb {
 
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private bo.aportaya.nucleofinanciero.aplicacion.RetencionConfirmada retenciones;
+
     @Test
     @DisplayName("retención · 201 con disponible y retenido; la clave llega al caso de uso")
     void retener() throws Exception {
-        when(cu13.retener(any(), eq(CLAVE), any()))
+        when(retenciones.retener(any(), eq(CLAVE), any(), any()))
                 .thenReturn(new CU13RetenerSaldo.SalidaRetencion(RETENCION, bob("400.00"), bob("100.00"), null));
 
         mvc.perform(operar(
@@ -106,7 +109,7 @@ class BilleteraMovimientosWebTest extends BaseDeOperacionesWeb {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.codigo").value("AP-VAL-01"))
                 .andExpect(jsonPath("$.detalle['monto.monto']").exists());
-        verifyNoInteractions(movimientos, cu13);
+        verifyNoInteractions(movimientos, cu13, retenciones);
     }
 
     @Test
