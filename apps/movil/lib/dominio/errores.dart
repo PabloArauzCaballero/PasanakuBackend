@@ -11,7 +11,7 @@ export 'contexto_de_error.dart';
 
 export 'error_de_red.dart';
 
-export 'errores_catalogados.dart' show campoDelDetalle;
+export 'errores_catalogados.dart' show campoDelDetalle, fechaDelDetalle;
 
 const Map<String, String> _catalogo = {
   'AP-CU01-01':
@@ -101,7 +101,9 @@ String mensajeDe(
   int? estado,
   ContextoErrorApi contexto = ContextoErrorApi.general,
   String? campoDelServidor,
+  DateTime? fechaDelServidor,
 }) {
+  if (codigo == 'AP-CU15-10') return todaviaSinCuenta(fechaDelServidor);
   if (codigo == 'AP-CU01-03' && campoDelServidor != null) {
     final porCampo = cuentaYaExistePorCampo[campoDelServidor];
     if (porCampo != null) return porCampo;
@@ -154,11 +156,13 @@ class ErrorDeApi implements Exception, ErrorPresentable {
     required this.estado,
     this.contexto = ContextoErrorApi.general,
     this.campoDelServidor,
+    this.fechaDelServidor,
   }) : mensaje = mensajeDe(
          codigo,
          estado: estado,
          contexto: contexto,
          campoDelServidor: campoDelServidor,
+         fechaDelServidor: fechaDelServidor,
        );
 
   final String codigo;
@@ -166,6 +170,9 @@ class ErrorDeApi implements Exception, ErrorPresentable {
   /// El dato que el backend señala en `detalle.campo` (`telefono`, `documento`,
   /// `correo`), si señala uno.
   final String? campoDelServidor;
+
+  /// El día que explica el rechazo (`detalle.abiertaEl`), si el backend lo manda.
+  final DateTime? fechaDelServidor;
   @override
   final String trazaId;
   final int estado;

@@ -138,6 +138,19 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(caso.value), findsOneWidget, reason: caso.key);
     }
+    await montar(
+      tester,
+      entrega,
+      (p, f) async => throw ErrorDeApi(
+        codigo: 'AP-CU15-10',
+        trazaId: 't',
+        estado: 422,
+        fechaDelServidor: DateTime(2026, 12, 25),
+      ),
+    );
+    await tester.tap(find.text(TextosDelExtracto.descargarPdf));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('La abriste el 25/12/2026.'), findsOneWidget);
     expect(entrega.entregados, isEmpty);
   });
 
@@ -199,6 +212,35 @@ void main() {
           isA<ErrorDeApi>().having((e) => e.codigo, 'codigo', 'AP-CU15-05'),
         ),
       );
+    });
+
+    test('si la cuenta todavía no existía dice qué día se abrió', () async {
+      for (final (detalle, mensaje) in const [
+        (
+          ',"detalle":{"abiertaEl":"2026-12-25"}',
+          'Todavía no tenías cuenta en esas fechas. La abriste el 25/12/2026.',
+        ),
+        (
+          '',
+          'Todavía no tenías cuenta en esas fechas. Elegí un período más reciente.',
+        ),
+        (
+          ',"detalle":{"abiertaEl":"ayer"}',
+          'Todavía no tenías cuenta en esas fechas. Elegí un período más reciente.',
+        ),
+      ]) {
+        final (contenedor, _) = await con(
+          422,
+          '{"codigo":"AP-CU15-10","mensaje":"x","trazaId":"t"$detalle}',
+        );
+        await expectLater(
+          contenedor.read(descargarExtractoProvider)(
+            _parametros,
+            FormatoDeExtracto.pdf,
+          ),
+          throwsA(isA<ErrorDeApi>().having((e) => e.mensaje, 'texto', mensaje)),
+        );
+      }
     });
   });
 }
