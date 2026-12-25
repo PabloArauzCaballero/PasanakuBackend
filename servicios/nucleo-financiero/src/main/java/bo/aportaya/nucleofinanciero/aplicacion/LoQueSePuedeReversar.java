@@ -29,6 +29,7 @@ final class LoQueSePuedeReversar {
         if (reversos.yaFueReversada(dsl, original.id())) {
             throw new ErrorDeNegocio(CodigoError.de(14, 1), "Esa transaccion ya fue reversada.");
         }
+        ReversoDeUnReverso.exigirQueNoLoSea(dsl, reversos, original);
         return original;
     }
 

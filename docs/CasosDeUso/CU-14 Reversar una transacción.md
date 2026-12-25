@@ -70,6 +70,7 @@ normas: [Ley 393 (conservación e integridad), ASFI riesgo operativo]
 | 2k | Al autorizarla, quien la pidió tiene parte (o pasó a tenerla) | `AP-CU14-10`: la solicitud queda `CADUCADA`, nada se mueve y otra persona la pide de nuevo |
 | 2l | Se pide o se autoriza a mano la reversa de una compra entregada o de un pago con QR | `AP-CU14-11` o `AP-CU14-12`; nada se mueve. Una solicitud pendiente de esas se puede rechazar |
 | 2m | Se pide o se autoriza a mano la reversa de una cuota pagada con QR | `AP-CU14-13`; nada se mueve y el caso va a Finanzas. Una pagada con saldo se reversa como siempre |
+| 2n | Se quiere deshacer un reverso, de lo que sea | `AP-CU14-01`, al pedir y al autorizar, y lo frena la base (`R-BIL-53`); nada se mueve. El mensaje dice qué hacer: registrar la operación, pagar la cuota o pedir el reembolso de nuevo |
 | 1a | Se intenta reversar dos veces | Rechazo por unicidad (`R-BIL-15`) |
 | — | Se reversa un débito de inversión, un rescate o el pago de una compra del mercado | Es el mismo espejo: cada pata vuelve en sentido contrario (la custodia de inversión o el vendedor devuelven lo recibido), la original queda íntegra y, si la contraparte ya gastó, se genera la obligación de restitución. Probado en `CU13InversionTest`, `CU13MercadoTest` y `CU12RescateTest` (casos `compensa`) |
 | — | Contracargo del proveedor | Además del reverso, se abre disputa y se evalúa cargo al usuario según contrato |
@@ -121,7 +122,7 @@ export const ErroresCU14 = {
 
 | Error | Cuándo se devuelve |
 | --- | --- |
-| `TRANSACCION_NO_REVERSABLE` | No está aplicada, ya fue reversada (R-BIL-15) o ya se devolvió por otra vía (R-BIL-51) |
+| `TRANSACCION_NO_REVERSABLE` | No está aplicada, ya fue reversada (R-BIL-15), ya se devolvió por otra vía (R-BIL-51) o es un reverso (R-BIL-53) |
 | `FALTA_AUTORIZACION` | Quien autoriza no puede ser quien solicita (R-SEG-04, R-BIL-27) |
 | `SALDO_INSUFICIENTE_PARA_REVERSO` | Se generó obligación de restitución en su lugar |
 | `FILTRO_DE_LISTADO_INVALIDO` | El listado recibió un estado desconocido, o `antesDe` sin `antesDeId` (o al revés) |
@@ -322,9 +323,9 @@ Dado un aporte cuyo grupo ya gastó el dinero
 Cuando se reversa
 Entonces se genera la restitución y ni la billetera ni el mayor se mueven
 
-Dado un reverso ya ejecutado
-Cuando se reversa el reverso
-Entonces el mayor y la billetera vuelven al efecto de la operación original
+Dado el reverso de cualquier operación
+Cuando se pide o se autoriza deshacerlo
+Entonces se rechaza con AP-CU14-01, dice qué hacer y no se mueve nada
 
 # Una sola devolución entre todas las vías (R-BIL-51)
 Dada una cuota ya reembolsada, entera o en parte

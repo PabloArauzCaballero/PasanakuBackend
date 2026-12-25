@@ -491,6 +491,7 @@ CREATE TRIGGER tg_beneficiario_sustituido_inmutable
 | R-BIL-50 | Al terminar un grupo hay un solo pago por turno y uno por retiro; figura pagado únicamente con su transacción, y cada persona ve solo los suyos | Nadie cobra dos veces ni figura pagado sin estarlo (CU-215) | [[CU-215 Repartir lo que queda al terminar el grupo]] |
 | R-BIL-51 | Por cada movimiento original, lo devuelto por todas las vías juntas (reembolso, reverso, cierre del grupo y las que se agreguen) nunca supera su importe; lo que se devolvió al cierre no admite ninguna otra devolución | Lo devuelto de más saldría de la plata de otra persona (CU-14, CU-19, CU-215) | [[CU-14 Reversar una transacción]] |
 | R-BIL-52 | Un grupo que terminó tiene un solo cierre, y lo que queda en su billetera sin dueño figura con su importe | Ninguna plata se queda en un grupo terminado sin que se vea (CU-215) | [[CU-215 Repartir lo que queda al terminar el grupo]] |
+| R-BIL-53 | Un reverso no se deshace, sea de lo que sea; solo podría si su tipo entra a una lista cerrada, hoy vacía | Billetera, libro y servicio dueño no vuelven atrás juntos: la plata cambiaría de lado y lo demás no (CU-14) | [[CU-14 Reversar una transacción]] |
 | R-BIL-56 | Un reembolso que rechaza una persona dice por qué, y de ese estado no sale | Rechazo con rastro y sin vuelta atrás (condición 160) | [[CU-19 Reembolsar un pago y atender una disputa]] |
 
 ```sql
@@ -4189,6 +4190,24 @@ DO $$ BEGIN
     GRANT EXECUTE ON FUNCTION fn_ops_devoluciones_de_mas() TO rol_alarmas;
   END IF;
 END $$;
+
+-- R-BIL-53 · un reverso no se deshace. Los que ya existan quedan como estan. Un tipo entra a la lista de permitidos recien cuando
+-- una prueba muestra que billetera, libro y servicio dueño vuelven atras juntos; hoy ninguno la tiene y la lista esta vacia.
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_reverso_queda() RETURNS trigger AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM nucleo_financiero.transaccion_billetera t
+              WHERE t.id = NEW.transaccion_original_id AND t.tipo = 'REVERSO') THEN
+    RAISE EXCEPTION 'R-BIL-53: un reverso no se deshace; se registra la operacion de nuevo';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_reverso_de_cuota_queda ON reverso_transaccion;
+DROP FUNCTION IF EXISTS nucleo_financiero.fn_bil_reverso_de_cuota_queda();
+DROP FUNCTION IF EXISTS nucleo_financiero.fn_bil_cuota_de_un_reverso(UUID);
+CREATE TRIGGER tg_reverso_queda
+  BEFORE INSERT OR UPDATE OF transaccion_original_id ON reverso_transaccion
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_reverso_queda();
 
 -- R-BIL-52 · un solo cierre por grupo (CU-215)
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cierre_de_grupo_grupo

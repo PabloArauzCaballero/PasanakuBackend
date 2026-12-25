@@ -3,15 +3,19 @@ package bo.aportaya.entregas.web;
 import bo.aportaya.entregas.aplicacion.CU22EntregarPozoCompleto;
 import bo.aportaya.entregas.aplicacion.ConsultarEntregas;
 import bo.aportaya.entregas.aplicacion.ConsultarMiCobro;
+import bo.aportaya.entregas.aplicacion.RetomarEntregaFallida;
 import bo.aportaya.entregas.web.generado.EntregasApi;
 import bo.aportaya.entregas.web.generado.modelo.EjecutarEntregaRequest;
 import bo.aportaya.entregas.web.generado.modelo.EntradaAutorizacionEntrega;
 import bo.aportaya.entregas.web.generado.modelo.EntradaFondeoDelPozo;
+import bo.aportaya.entregas.web.generado.modelo.EntradaRetomaDeEntrega;
 import bo.aportaya.entregas.web.generado.modelo.MiCobro;
 import bo.aportaya.entregas.web.generado.modelo.PaginaDeEntregas;
+import bo.aportaya.entregas.web.generado.modelo.PaginaDeEntregasDetenidas;
 import bo.aportaya.entregas.web.generado.modelo.SalidaAutorizacion;
 import bo.aportaya.entregas.web.generado.modelo.SalidaEjecucionEntrega;
 import bo.aportaya.entregas.web.generado.modelo.SalidaFondeoDelPozo;
+import bo.aportaya.entregas.web.generado.modelo.SalidaRetomaDeEntrega;
 import bo.aportaya.entregas.web.generado.modelo.VistaDeEntrega;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.OperacionRetirada;
@@ -40,6 +44,7 @@ public class EntregasController implements EntregasApi {
     private final ConsultarEntregas consultas;
     private final ConsultarMiCobro miCobro;
     private final SesionDeLaPeticion sesion;
+    private final RetomarEntregaFallida retomas;
 
     @org.springframework.beans.factory.annotation.Autowired
     private org.springframework.beans.factory.ObjectProvider<bo.aportaya.entregas.aplicacion.ConsultarRecibidoDelGrupo>
@@ -49,7 +54,9 @@ public class EntregasController implements EntregasApi {
             CU22EntregarPozoCompleto pozo,
             ConsultarEntregas consultas,
             ConsultarMiCobro miCobro,
-            SesionDeLaPeticion sesion) {
+            SesionDeLaPeticion sesion,
+            RetomarEntregaFallida retomas) {
+        this.retomas = retomas;
         this.miCobro = miCobro;
         this.pozo = pozo;
         this.consultas = consultas;
@@ -99,6 +106,31 @@ public class EntregasController implements EntregasApi {
                 ip(),
                 sesion.actual());
         return ResponseEntity.ok(MapeoDeEntregas.vista(v));
+    }
+
+    @Override
+    @Permiso("ENTREGA_AUTORIZAR")
+    @PermisoAlternativo({"ENTREGA_EJECUTAR", "AUDITORIA_LEER"})
+    public ResponseEntity<PaginaDeEntregasDetenidas> listarEntregasDetenidas(UUID despuesDe, Integer limite) {
+        Traza.marcarCasoDeUso("CU-22", "detenidas");
+        int tope = limite == null ? 25 : limite;
+        return ResponseEntity.ok(MapeoDeEntregas.detenidas(retomas.detenidas(despuesDe, tope, sesion.actual()), tope));
+    }
+
+    @Override
+    @Permiso("ENTREGA_EJECUTAR")
+    public ResponseEntity<SalidaRetomaDeEntrega> pedirRetomaDeEntrega(UUID periodoId, EntradaRetomaDeEntrega cuerpo) {
+        Traza.marcarCasoDeUso("CU-22", periodoId.toString());
+        retomas.pedir(periodoId, cuerpo.getMotivo(), sesion.actual());
+        return ResponseEntity.ok(new SalidaRetomaDeEntrega(periodoId, SalidaRetomaDeEntrega.EstadoEnum.PEDIDA));
+    }
+
+    @Override
+    @Permiso("ENTREGA_AUTORIZAR")
+    public ResponseEntity<SalidaRetomaDeEntrega> confirmarRetomaDeEntrega(UUID periodoId) {
+        Traza.marcarCasoDeUso("CU-22", periodoId.toString());
+        retomas.confirmar(periodoId, sesion.actual());
+        return ResponseEntity.ok(new SalidaRetomaDeEntrega(periodoId, SalidaRetomaDeEntrega.EstadoEnum.REABIERTA));
     }
 
     // B-34 · lo del beneficiario y nada mas: la persona sale del token y grupos confirma su participacion.
