@@ -25,3 +25,9 @@ nucleo-financiero/build/test-results/testBarrido -> 4 pruebas, 0 fallas, 0 omiti
 aportes            unitarias 126 · web 153 · barrido 4 · integracion 353 -> 0 fallas, 0 omitidas
 nucleo-financiero  unitarias 161 · web 169 · barrido 4 · integracion 747 -> 0 fallas, 0 omitidas
 BUILD SUCCESSFUL in 5m 31s
+
+== Repetida apilada sobre #991, en la union anterior (68cd2fc75, que ademas traia #1007) ==
+aportes            unitarias 126 · web 153 · barrido 4 · integracion 358 -> 0 fallas, 0 omitidas
+nucleo-financiero  unitarias 162 · web 169 · barrido 4 · integracion 765 -> 0 fallas, 0 omitidas
+tarifas            web 107 -> 0 fallas
+Sobre la union de esta rama (sin #1007) la suite completa la corre el CI.
