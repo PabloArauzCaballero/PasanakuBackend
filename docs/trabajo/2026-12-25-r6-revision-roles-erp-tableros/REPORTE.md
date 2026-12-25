@@ -1,4 +1,4 @@
-> **AVANCE: 22 / 25 — 88,0 %.**
+> **AVANCE: 23 / 26 — 88,5 %.**
 
 # Reporte — Revisión R6: roles, ERP comercial y tableros
 
@@ -25,6 +25,7 @@
 | H3.S1.M16 | Días recuperados de E16 aprobados en 39c8d65c7 | `:servicios:auditoria` y `:servicios:kyc`, pruebas dirigidas | 34 y 3 pruebas, 0 fallas |
 | H3.S1.M17 | Lote nuevo de E14 revisado en de9df1ef2 | `:servicios:erp:integrationTest` y dos sesiones de base | No aprobado; 160 pruebas suyas sin fallas; detalle enviado a su dueña |
 | H3.S1.M18 | Unión de E13 aprobada en 727121b83 | `contractTest` de `comun-pruebas` y dirigidas de identidad | 57 pruebas, 0 fallas |
+| H3.S1.M19 | E13 aprobada en 576f65b6f | Ataques con `svc_identidad`, dirigidas de identidad y Playwright | 14 pruebas suyas y 36 recorridos, 0 fallas; pantallas con backend simulado |
 
 ## A medias
 ninguna
@@ -41,7 +42,7 @@ La salida literal no se publica: el repositorio es público y hay correcciones e
 La rama base de T1 (#989), la suite completa de identidad, servicios completos levantados, gateway, pantallas, correos y tableros.
 
 ## Desvíos del plan
-Se agregaron H1.S1.M4, y H3.S1.M4 a M18. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
+Se agregaron H1.S1.M4, y H3.S1.M4 a M19. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
 
 ## Riesgos residuales
 Hay hallazgos sin corregir en `dev`, comunicados a la orquestadora. El detalle se agrega cuando estén corregidos.
