@@ -122,6 +122,23 @@ Y pasado el plazo sí
 Dado una cuenta de socio sin autenticador
 Cuando ingresa
 Entonces no recibe el permiso del personal interno
+
+# Confirmar el correo de la cuenta (2026-12-25): sin eso no le llega ningún aviso de seguridad y nadie lo nota
+Dado un operador con una cuenta vieja que nunca confirmó su correo
+Cuando entra, pide el código y lo escribe
+Entonces su correo queda confirmado y registrado para los avisos
+
+Dado un operador que confirma su correo
+Cuando escribe un código incorrecto varias veces
+Entonces cada uno cuenta y el código se bloquea, sin confirmar nada
+
+Dado un operador que pide el código de su correo
+Cuando el correo no sale o la cuenta no tiene correo
+Entonces se lo dice y puede volver a pedirlo
+
+Dado dos operadores
+Cuando uno presenta el código que le llegó al otro
+Entonces se rechaza y ninguno queda confirmado
 ```
 
 ## Ver también

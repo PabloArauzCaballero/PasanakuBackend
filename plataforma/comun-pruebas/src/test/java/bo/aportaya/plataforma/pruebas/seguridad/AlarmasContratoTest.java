@@ -39,7 +39,8 @@ class AlarmasContratoTest {
             List.of("sintomas", "diagnostico", "acciones seguras", "recuperacion", "validacion", "escalamiento");
     private static final Set<String> SEVERIDADES = Set.of("CRITICA", "ALTA", "NORMAL");
     private static final Set<String> TIPOS_ESPERADOS = Set.of(
-            "brecha_de_caja", "atraso_de_aportes", "cola_detenida", "conciliacion_vencida", "correo_cerca_del_tope");
+            "brecha_de_caja", "atraso_de_aportes", "cola_detenida", "conciliacion_vencida", "correo_cerca_del_tope",
+            "administrador_sin_correo");
     private static final Pattern ESCRITURA =
             Pattern.compile("(?i)\\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|copy)\\b");
     private static final Pattern PARAMETRO = Pattern.compile("(?<![:\\w]):([a-z_]+)\\b");
@@ -65,13 +66,13 @@ class AlarmasContratoTest {
 
     @Test
     @DisplayName(
-            "estan las cinco alarmas: brecha de caja, atraso, cola detenida, conciliacion vencida y correo cerca del tope")
-    void estanLasCinco() {
+            "estan las seis alarmas: caja, atraso, cola detenida, conciliacion, correo cerca del tope y administrador sin correo")
+    void estanLasSeis() {
         assertThat(reglas().stream().map(r -> (String) r.get("nombre")).collect(Collectors.toSet()))
                 .isEqualTo(TIPOS_ESPERADOS);
         assertThat(reglas().stream().map(r -> (String) r.get("id")).distinct().count())
                 .as("ids unicos")
-                .isEqualTo(5);
+                .isEqualTo(6);
     }
 
     @Test

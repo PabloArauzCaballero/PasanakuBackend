@@ -31,7 +31,12 @@ public class IndicadoresDeIdentidad implements CalculadorDeIndicadores {
         return List.of(
                 conteo("USUARIOS_NUEVOS", "Usuarios nuevos", repositorio.registrados(dsl, desde, hasta)),
                 // OPERACION (tablero de sistemas, D5): quienes usaron la plataforma en el periodo.
-                conteo("USUARIOS_ACTIVOS_HOY", "Usuarios activos", repositorio.activos(dsl, desde, hasta)));
+                conteo("USUARIOS_ACTIVOS_HOY", "Usuarios activos", repositorio.activos(dsl, desde, hasta)),
+                // Foto de hoy, no del periodo: tiene que ser cero (alarma ALR-06).
+                conteo(
+                        "ADMINISTRADORES_SIN_CORREO",
+                        "Administradores sin correo confirmado",
+                        repositorio.administradoresSinCorreo(dsl)));
     }
 
     private static Calculado conteo(String codigo, String nombre, long cuantos) {
