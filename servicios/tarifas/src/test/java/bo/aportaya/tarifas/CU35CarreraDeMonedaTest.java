@@ -135,7 +135,8 @@ class CU35CarreraDeMonedaTest extends BaseDeTarifas {
 
             SalidaLiquidacion salida = hiloA.get(ESPERA_MAXIMA_SEGUNDOS, TimeUnit.SECONDS);
 
-            BigDecimal costoGuardado = (BigDecimal) dsl.fetchOne(
+            BigDecimal costoGuardado = (BigDecimal) dslFixtura
+                    .fetchOne(
                             "SELECT total_costo_proveedores FROM tarifas.liquidacion_ingresos WHERE periodo = ?",
                             periodo)
                     .get(0);

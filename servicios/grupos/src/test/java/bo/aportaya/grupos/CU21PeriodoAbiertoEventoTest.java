@@ -109,7 +109,7 @@ class CU21PeriodoAbiertoEventoTest extends BaseDeInicio {
 
     private UUID iniciado(LocalDate fechaInicio) {
         UUID grupo = grupoAbierto(4, del1Al(3), Set.of());
-        dsl.execute("UPDATE grupos.grupo SET fecha_inicio = ? WHERE id = ?", fechaInicio, grupo);
+        dslFixtura.execute("UPDATE grupos.grupo SET fecha_inicio = ? WHERE id = ?", fechaInicio, grupo);
         transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_grupos");
             return inicio.iniciar(grupo, UUID.randomUUID(), de(organizador));
@@ -130,7 +130,8 @@ class CU21PeriodoAbiertoEventoTest extends BaseDeInicio {
     }
 
     private JsonNode carga(UUID periodo) {
-        String json = dsl.fetchOne(
+        String json = dslFixtura
+                .fetchOne(
                         "SELECT payload::text FROM grupos.evento_dominio WHERE agregado_id = ? AND tipo = ? LIMIT 1",
                         periodo,
                         TIPO)
@@ -152,12 +153,14 @@ class CU21PeriodoAbiertoEventoTest extends BaseDeInicio {
     }
 
     private UUID periodo(UUID grupo, int numero) {
-        return dsl.fetchOne("SELECT id FROM grupos.periodo WHERE grupo_id = ? AND numero = ?", grupo, (short) numero)
+        return dslFixtura
+                .fetchOne("SELECT id FROM grupos.periodo WHERE grupo_id = ? AND numero = ?", grupo, (short) numero)
                 .get(0, UUID.class);
     }
 
     private LocalDate fechaInicio(UUID grupo, int numero) {
-        return dsl.fetchOne("SELECT fecha_inicio FROM grupos.periodo WHERE grupo_id = ? AND numero = ?", grupo, (short)
+        return dslFixtura
+                .fetchOne("SELECT fecha_inicio FROM grupos.periodo WHERE grupo_id = ? AND numero = ?", grupo, (short)
                         numero)
                 .get(0, LocalDate.class);
     }

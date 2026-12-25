@@ -93,9 +93,10 @@ public class CU122ConfirmarPosicion {
     /** Consulta al aliado si hace falta y avanza lo que corresponda. */
     public VistaOrden sincronizar(UUID ordenId, ContextoSesion ctx) {
         propia(ordenId, ctx);
-        return avanzar(ordenId, ctx);
+        return avanzar(ordenId, ctx.comoSistema());
     }
 
+    /** Escribe: se llama con el contexto de sistema y con la propiedad de la orden ya validada (ADR-093). */
     VistaOrden avanzar(UUID ordenId, ContextoSesion ctx) {
         String anterior = null;
         for (int paso = 0; paso < PASOS_MAXIMOS; paso++) {

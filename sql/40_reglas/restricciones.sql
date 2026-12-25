@@ -2258,6 +2258,10 @@ DECLARE
   -- factor, sus tokens y sus aceptaciones. Con `cond_escritura := cond` (regimen anterior) un participante podia
   -- `UPDATE verificacion_kyc SET estado='APROBADA'` sobre la suya y ponerse un rol: la escritura es del sistema y de los
   -- privilegiados, como la de `organizador`.
+  --
+  -- ADR-093 (inversiones): la persona LEE sus ordenes, posiciones, rescates, comprobantes, intereses y el
+  -- estado en el libro de cada movimiento (su reporte fiscal). Sin esto ninguna podia ver ni ordenar una inversion. No los escribe: fabricarse una posicion o darla por
+  -- liquidada es cosa del servicio como sistema, despues de validar la propiedad.
   lectura_por_titular TEXT[] := ARRAY['organizador','participante','movimiento_billetera','solicitud_ingreso',
                                       'snapshot_reputacion','registro_incumplimiento',
                                       'asignacion_rol','verificacion_kyc','reputacion_usuario','perfil_financiero',
@@ -2482,6 +2486,13 @@ BEGIN
       'USING (fn_seg_rol_privilegiado()) WITH CHECK (fn_seg_rol_privilegiado())',
       nombre, rel);
   END LOOP;
+  -- ADR-093 · el detector de operaciones inusuales corre como sistema (consumidor de Kafka) y LEE las reglas activas. Con
+  -- sólo la política reservada leía cero reglas: no levantaba ninguna alerta y daba el evento por procesado. Sólo SELECT:
+  -- crear o calibrar una regla sigue siendo de cumplimiento.
+  DROP POLICY IF EXISTS pol_regla_monitoreo_lft_sistema ON regla_monitoreo_lft;
+  CREATE POLICY pol_regla_monitoreo_lft_sistema ON regla_monitoreo_lft
+    FOR SELECT TO rol_aplicacion
+    USING (fn_seg_es_sistema());
   -- B-34 (EJEC10, 2026-12-02) · la regla 90.2.7 exige rastro de TODA lectura de
   -- datos financieros, también la de la propia persona (su cobro). Con sólo la
   -- política reservada, el rastro de una lectura propia no se podía escribir y la
@@ -2590,16 +2601,21 @@ ALTER TABLE incidente_seguridad
   );
 
 -- R-SEG-06 · no anonimizar antes de tiempo
+-- SECURITY DEFINER: la retención vive en `cumplimiento.expediente_cliente` y quien dispara el trigger es `svc_auditoria`, que no lee
+-- esa tabla por diseño (invariante 11). Sin esto toda supresión de datos fallaba con 42501 (ADR-093). Solo contesta si la
+-- retención legal sigue vigente: no devuelve la fila.
 CREATE OR REPLACE FUNCTION fn_seg_validar_anonimizacion() RETURNS trigger AS $$
 DECLARE v_retencion DATE;
 BEGIN
-  SELECT retencion_hasta INTO v_retencion
-    FROM expediente_cliente WHERE usuario_id = NEW.usuario_id;
-  IF NEW.estrategia = 'BORRADO_FISICO' AND v_retencion > current_date THEN
+  SELECT max(retencion_hasta) INTO v_retencion
+    FROM cumplimiento.expediente_cliente WHERE usuario_id = NEW.usuario_id;
+  -- Decia 'BORRADO_FISICO', un valor que la tabla no admite: la regla no frenaba nada. Si 'BORRADO_PARCIAL' tambien debe
+  -- frenarse es decision de cumplimiento (pendiente): borra solo lo que el catalogo de retencion ya libero.
+  IF NEW.estrategia = 'BORRADO_TOTAL' AND v_retencion > current_date THEN
     RAISE EXCEPTION 'R-SEG-06: retención legal vigente hasta %; use seudonimización', v_retencion;
   END IF;
   RETURN NEW;
-END $$ LANGUAGE plpgsql;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
 
 DROP TRIGGER IF EXISTS tg_anonimizacion_retencion ON proceso_anonimizacion;
 CREATE TRIGGER tg_anonimizacion_retencion

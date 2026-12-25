@@ -43,7 +43,7 @@ class CU40CaidaDelDuenoTest extends BaseDeCumplimiento {
         cuenta = uif.cuentaBilletera(usuario, "BOB");
         ctx = ContextoSesion.de(
                 usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
-        dsl.execute("DELETE FROM catalogo.limite_operativo_billetera WHERE concepto LIKE 'RETIRO%'");
+        dslFixtura.execute("DELETE FROM catalogo.limite_operativo_billetera WHERE concepto LIKE 'RETIRO%'");
     }
 
     private CU40EvaluarLimites contra(DependidoDeEnsayo nucleo) {
