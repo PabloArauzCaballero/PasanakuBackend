@@ -12,22 +12,22 @@
 ## Alcance
 - IN: el adaptador, el código nuevo en contrato y bóveda, el texto de la app, la métrica.
 - OUT: la regla de alarma (la agrega E6 en `despliegue/alertas`, que su rama está cambiando), `kyc`.
-- Ambigüedades: el código es provisorio (AP-CU18-18); F1 da el final al unir #1073.
+- Ambigüedades: el código es AP-CU18-19; el 17 y el 18 son de #1073.
 
 ## H1 — La persona recibe el motivo verdadero
-**CA:** Dado que `kyc` no puede contestar, cuando una persona registra su cuenta, entonces recibe 503 con AP-CU18-18, no se crea
+**CA:** Dado que `kyc` no puede contestar, cuando una persona registra su cuenta, entonces recibe 503 con AP-CU18-19, no se crea
 ninguna cuenta y no se le dice que el titular no coincide.
 **DoD:** suites de `entregas` y prueba de la app en verde; controles del CI.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 ### H1.S1 — Servidor y app
 **CA:** «no» solo sale de una respuesta de `kyc`.
 **DoD:** las pruebas de abajo.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | El adaptador distingue «no» de «no se sabe» | 401, 403, 429, 500, ilegible, caída y sin credencial no dan `false` | `TitularPorHttpTest` → PASS | EN CURSO |
-| H1.S1.M2 | La ruta responde 503 y no toca la cuenta | caso de uso sin llamar, `Retry-After` presente | `CuentasBancariasControllerWebTest` → PASS | TODO |
-| H1.S1.M3 | Métrica por causa, sin datos de la persona | el contador sube con su causa | `TitularPorHttpTest` → PASS | TODO |
-| H1.S1.M4 | Texto de la app, sin señalar un campo | el mensaje no pide corregir nada | prueba de `campos_de_cuenta` → PASS | TODO |
+| H1.S1.M1 | El adaptador distingue «no» de «no se sabe» | 401, 403, 429, 500, ilegible, caída y sin credencial no dan `false` | `TitularPorHttpTest` → PASS | HECHO |
+| H1.S1.M2 | La ruta responde 503 y no toca la cuenta | caso de uso sin llamar, `Retry-After` presente | `CuentasBancariasControllerWebTest` → PASS | HECHO |
+| H1.S1.M3 | Métrica por causa, sin datos de la persona | el contador sube con su causa | `TitularPorHttpTest` → PASS | HECHO |
+| H1.S1.M4 | Texto de la app, sin señalar un campo | el mensaje no pide corregir nada | prueba de `campos_de_cuenta` → PASS | HECHO |

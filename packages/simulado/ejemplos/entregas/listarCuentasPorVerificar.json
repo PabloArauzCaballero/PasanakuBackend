@@ -55,8 +55,8 @@
     "rechazo": {
       "estado": 422,
       "cuerpo": {
-        "codigo": "AP-CU18-17",
-        "mensaje": "La operación fue rechazada por la regla AP-CU18-17.",
+        "codigo": "AP-CU18-11",
+        "mensaje": "Solo operador",
         "detalle": {},
         "trazaId": "traza-listarCuentasPorVerificar-rechazo"
       }

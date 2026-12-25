@@ -234,12 +234,12 @@ void main() {
     );
 
     test(
-      'límite: 503 AP-CU18-18 dice que no se pudo comprobar y no señala un campo',
+      'límite: 503 AP-CU18-19 dice que no se pudo comprobar y no señala un campo',
       () async {
         final (:dio, :adaptador) = dioSimulado();
         adaptador.onPost(
           '/cuentas-bancarias',
-          (s) => s.reply(503, _error('AP-CU18-18')),
+          (s) => s.reply(503, _error('AP-CU18-19')),
           data: Matchers.any,
         );
         await expectLater(
@@ -255,12 +255,12 @@ void main() {
           ),
           throwsA(
             isA<ErrorDeApi>()
-                .having((e) => e.codigo, 'codigo', 'AP-CU18-18')
+                .having((e) => e.codigo, 'codigo', 'AP-CU18-19')
                 .having((e) => e.mensaje, 'mensaje', contains('más tarde'))
                 .having((e) => e.mensaje, 'mensaje', isNot(contains('nombre'))),
           ),
         );
-        expect(campoDelRechazo('AP-CU18-18'), isNull);
+        expect(campoDelRechazo('AP-CU18-19'), isNull);
       },
     );
   });

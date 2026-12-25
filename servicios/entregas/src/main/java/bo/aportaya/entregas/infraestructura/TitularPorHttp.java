@@ -25,7 +25,7 @@ import org.springframework.web.client.RestClientResponseException;
  * Le pregunta a {@code identidad} si el titular declarado es el de la billetera.
  *
  * <p>Cuando no contesta, la cuenta <b>no se registra</b>: es denegar por omision (invariante 9). Pero no es un «no
- * coincide»: sale {@link ServicioNoDisponible} (AP-CU18-18, 503) y sube el contador {@value #SIN_COMPROBAR}, con su causa,
+ * coincide»: sale {@link ServicioNoDisponible} (AP-CU18-19, 503) y sube el contador {@value #SIN_COMPROBAR}, con su causa,
  * para la alarma.
  *
  * <p>Con tiempo maximo y circuit breaker ({@link ClienteConCircuito}); con el circuito abierto sale lo mismo sin esperar la
@@ -118,7 +118,7 @@ public class TitularPorHttp implements TitularDeLaBilletera {
         BITACORA.error("verificar titularidad: no se pudo comprobar causa={}", causa);
         metricas.counter(SIN_COMPROBAR, "causa", causa).increment();
         return new ServicioNoDisponible(
-                CodigoError.de(18, 18),
+                CodigoError.de(18, 19),
                 "No pudimos comprobar el titular ahora. Tu cuenta no se registro ni cambio: proba de nuevo mas tarde.",
                 REINTENTAR_EN_SEGUNDOS);
     }

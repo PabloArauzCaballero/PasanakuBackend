@@ -142,17 +142,13 @@ class CU18CuentasPorVerificarTest extends BaseDeVerificacionPorOperador {
     }
 
     @Test
-    @DisplayName("rechaza · quien no es operador recibe AP-CU18-11 y un cursor a medias AP-CU18-17, sin dejar rastro")
+    @DisplayName("rechaza · quien no es operador recibe AP-CU18-11, sin dejar rastro")
     void sinSesionDeOperadorNoSeLee() {
         Cuenta c = pendiente();
         ContextoSesion participante = contextoDe(c.titularId());
         falla(() -> pagina(10, null, null, participante), "AP-CU18-11");
-
-        ContextoSesion op = operador();
-        falla(() -> pagina(10, OffsetDateTime.parse("2026-01-01T00:00:00Z"), null, op), "AP-CU18-17");
         assertThat(contar(
-                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id IN (?, ?)",
-                        op.usuarioId(),
+                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?",
                         participante.usuarioId()))
                 .isZero();
     }

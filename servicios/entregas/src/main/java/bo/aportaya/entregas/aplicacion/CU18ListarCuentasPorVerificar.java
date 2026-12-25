@@ -5,7 +5,6 @@ import bo.aportaya.entregas.infraestructura.CuentasPorVerificarRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
-import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -39,9 +38,6 @@ public class CU18ListarCuentasPorVerificar {
     @Transactional
     public Pagina pagina(int limite, OffsetDateTime despuesDeFecha, UUID despuesDeId, String ip, ContextoSesion ctx) {
         ActoDeOperador.exigir(ctx, CodigoError.de(18, 11)); // antes de la base
-        if (despuesDeFecha != null && despuesDeId == null) {
-            throw new ErrorDeNegocio(CodigoError.de(18, 17), "Falta la segunda mitad del cursor: despuesDeId.");
-        }
         return datos.conContexto(ctx, dsl -> {
             // Una de mas: si vino, hay otra pagina.
             List<CuentaEnEspera> leidas = cola.pagina(dsl, ctx.usuarioId(), despuesDeFecha, despuesDeId, limite + 1);

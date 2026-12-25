@@ -171,7 +171,7 @@ class TitularPorHttpTest {
         double antes = contadas(causa);
         assertThatThrownBy(() -> adaptador.esElMismo(PARTICIPANTE, "Ana Quispe", "1234567"))
                 .isInstanceOfSatisfying(ServicioNoDisponible.class, e -> {
-                    assertThat(e.codigo().valor()).isEqualTo("AP-CU18-18");
+                    assertThat(e.codigo().valor()).isEqualTo("AP-CU18-19");
                     assertThat(e.getMessage()).doesNotContain("coincide", "Ana Quispe", "1234567");
                 });
         assertThat(contadas(causa)).isEqualTo(antes + 1);

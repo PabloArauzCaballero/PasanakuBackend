@@ -146,14 +146,14 @@ class CuentasBancariasControllerWebTest {
 
         @Test
         @DisplayName(
-                "CU-18 · AP-CU18-18: si no se pudo comprobar el titular, 503 para reintentar y no se toca la cuenta")
+                "CU-18 · AP-CU18-19: si no se pudo comprobar el titular, 503 para reintentar y no se toca la cuenta")
         void titularSinComprobar() throws Exception {
-            var sinComprobar = new ServicioNoDisponible(CodigoError.de(18, 18), "No pudimos comprobar el titular.", 60);
+            var sinComprobar = new ServicioNoDisponible(CodigoError.de(18, 19), "No pudimos comprobar el titular.", 60);
             when(titular.esElMismo(any(), any(), any())).thenThrow(sinComprobar);
 
             registrar(CUERPO)
                     .andExpect(status().isServiceUnavailable())
-                    .andExpect(jsonPath("$.codigo").value("AP-CU18-18"));
+                    .andExpect(jsonPath("$.codigo").value("AP-CU18-19"));
             verify(cu18, never()).registrar(any(), any());
         }
 
