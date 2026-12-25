@@ -14,7 +14,6 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
@@ -84,8 +83,8 @@ public class ConfirmarMiCorreo {
     public CodigoPedido enviarCodigo(UUID clave, String ip, String agente, ContextoSesion ctx) {
         String correo = suCorreo(ctx);
         OffsetDateTime ahora = ahora();
-        var preparada = transaccion.execute(t -> verificaciones.preparar(
-                correo, clave, ip, agente, ahora, ctx, dsl -> lugarDelPersonal(ctx.usuarioId())));
+        var preparada = transaccion.execute(
+                t -> verificaciones.preparar(correo, clave, ip, agente, ahora, ctx, ctx.usuarioId()));
         if (!preparada.nueva()) {
             return CodigoPedido.de(preparada.salida());
         }
@@ -120,21 +119,6 @@ public class ConfirmarMiCorreo {
             return null;
         });
         return estado(ctx);
-    }
-
-    /** Sale de la parte del personal: que las altas hayan llenado la suya no le impide a un operador confirmar su correo. */
-    private UUID lugarDelPersonal(UUID operador) {
-        if (!codigos.seEnviaPorCorreo()) {
-            return null;
-        }
-        var lugar = cupo.paraIngresar(operador);
-        if (!lugar.hay()) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(1, 7),
-                    "Por ahora no podemos mandar mas correos. Intenta mas tarde.",
-                    Map.of("desde", lugar.desde().toString()));
-        }
-        return lugar.reserva();
     }
 
     private <T> T enTransaccion(ContextoSesion ctx, Function<DSLContext, T> acto) {
