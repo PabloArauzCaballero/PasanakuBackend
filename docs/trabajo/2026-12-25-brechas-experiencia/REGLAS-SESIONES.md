@@ -257,6 +257,15 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 109 | TEST | El chat en vivo está probado con el rol real de la base | T1 |
 | 110 | TEST | Solo un pago confirmado acredita una cuota, también con avisos repetidos o en desorden | E6 |
 | 111 | TEST | Las fotos de usuarios y negocios se guardan sin metadatos | E9, E3 |
+| 112 | PRODUCCIÓN | Enrolar o cambiar el segundo factor exige clave y código al contacto confirmado, con aviso y espera | E17 |
+| 113 | TEST | Los topes de gasto de anuncios se aplican en la base y lo facturado no los pasa | E8 |
+| 114 | PRODUCCIÓN | Las operaciones de dinero hechas a mano exigen comprobante y una segunda persona | E11, E13 |
+| 115 | TEST | Extracto, retención y cierre de billetera probados con el rol real de la base | T1 |
+| 116 | TEST | Los documentos de identidad los abre solo Cumplimiento, con motivo y bitácora | E13, E7 |
+| 117 | PRODUCCIÓN | Cada servicio usa su propia cuenta del almacén de archivos | D1 |
+| 118 | TEST | Un producto aprobado que se corrige puede volver a revisarse | E16 |
+| 119 | TEST | Los topes diario y mensual se aplican a todas las salidas de dinero | E1 |
+| 120 | TEST | Los miembros de un negocio atienden sus chats, y pierden el acceso al ser quitados | E7 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
