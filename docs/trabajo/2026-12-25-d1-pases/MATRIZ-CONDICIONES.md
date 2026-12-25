@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 139: 1 cerrada, 24 preparadas, 114 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 142: 1 cerrada, 24 preparadas, 117 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -148,6 +148,9 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 145 | El simulador de costos de `/tarifas`, en la web pública, muestra el costo real | Abierta | Lo arregla E12; no lo reproduje. La web se publica en TEST; no hay despliegue de producción definido | E12 | TEST |
 | 135 | Un movimiento no se devuelve más de una vez ni por más de su importe, y lo ya excedido queda a la vista de una persona | Abierta | E11 `-h14` (6b53b8cf7), sin PR. Consultas en la guía; falta ensayarlo con el servicio viejo encendido | E11 | TEST |
 | 158 | Identidad tiene topes de correo propios | Abierta | Lo lleva E17; faltan sus variables para la guía | E17 | TEST |
+| 162 | `notificaciones` puede leer el aviso cuando se apagan los pagos automáticos | Abierta | Lo lleva E12, encima de #1114; #1052 ya está en `dev` | E12, T2 | TEST |
+| 171 | `identidad` tiene margen de memoria y de conexiones para los ingresos simultáneos | Abierta | #1136 (D1), la memoria. Falta la parte de E17 y repetir el ensayo con las dos | D1, E17 | TEST |
+| 125-B | Tarifario vigente completo antes de desplegar #1121, y aviso de un precio nuevo con su constancia (137) | Abierta | Consultas previas en `RIESGOS-MAIN.md` | E1, E15, E12 | Producción |
 
 ## Fuera de la lista, y también frena
 

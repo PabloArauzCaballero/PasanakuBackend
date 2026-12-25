@@ -31,6 +31,9 @@ Quien opere TEST: **no aprobar reembolsos de cuotas en grupos que ya entregaron*
 - [ ] El APK nuevo sale junto con el servidor (#1056).
 - [ ] **Bloque de la cuota, las tres juntas o ninguna:** #1052, la rama `-h7` de E17 (trae #1059 y #1060) y la app `-h4` de E2. Con solo una parte, nadie puede pagar su cuota desde la app.
 - [ ] `python3 -I scripts/test_listar_topicos.py`, sobre el commit exacto del pase, termina en `OK` (condición 144). Si no, **no empezar**.
+- [ ] **Memoria de `identidad` (condición 171):** #1136 y el cambio de E17 están **los dos** en el pase. Si falta uno, no empezar.
+- [ ] #1058 y #1128 están en el pase (ya están en `dev`). Son los topes de CPU que Pablo aplicó en vivo; sin ellos se pierden al desplegar.
+- [ ] #1114 y la condición 162 de E12 están **las dos**, o ninguna: `notificaciones` tiene que poder leer el aviso cuando #1052 apague los pagos automáticos.
 - [ ] #1037 (código para transferir y comprar) y #1049 (aviso de versión nueva) están **los dos** en el pase, y el APK nuevo se puede descargar. Si falta uno, no empezar.
 - [ ] La orquestadora confirmó que las condiciones de TEST están cerradas y que el PR del pase tiene el CI en verde.
 - [ ] Se sabe quién decide si hay que volver atrás, y está disponible.
@@ -71,6 +74,17 @@ git -C repo fetch -q origin refs/pull/NUMERO/head && corrida "$(git -C repo rev-
 ```
 
 Tiene que salir `SEGUIR`. Un control salteado cuenta como falla; el único que se admite es «Punta a punta — solo en main». Si después entra un commit más al pase, hay que lanzar otra corrida.
+
+**Cómo está TEST de verdad, no solo qué dice la rama.** Hay topes cambiados a mano en el servidor. Se guardan para compararlos después:
+
+```bash
+docker ps --format '{{.Names}}' | xargs docker inspect --format '{{.Name}} cpu={{.HostConfig.NanoCpus}} memoria={{.HostConfig.Memory}} reinicios={{.RestartCount}} imagen={{.Config.Image}}' | sort | tee respaldos/topes-antes.txt
+nproc; free -m
+[ "$(free -m | awk '/^Mem:/{print $7}')" -ge 1536 ] && echo SEGUIR || echo PARAR
+```
+
+La última línea mira la memoria disponible con TEST andando. El pase sube 512 MB el tope de `identidad`; los 1.536 MB son ese aumento más un margen que puse yo. Los topes declarados de la aplicación suman 11.008 MB, más 1.536 de Kafka y 1.024 de
+los sitios; PostgreSQL, PgBouncer, MinIO y Redis no tienen tope. En el ensayo, los 17 servicios con su base, Kafka y Kong usaron de verdad unos 6.000 MB. Si dice `PARAR`, avisar antes de seguir.
 
 **Qué versión corre hoy TEST.** Puede ser la de antes de #1001 o la de #1001. Hay que anotarla, porque es a la que se vuelve si algo falla:
 
@@ -131,7 +145,7 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
   confirme que el pase trae el reparto de correos por prioridad con tope diario (condición 103). Mientras no esté, **no se cargan y el pase no empieza**. Una sola
   variable alimenta a `identidad` y a `notificaciones`: no cargar valores distintos por servicio.
 - **Tope de correos:** `NOTIFICACIONES_CORREO_TOPE_DIARIO` vale 500 y `NOTIFICACIONES_CORREO_RESERVADO` 200 si no se cargan, y son los de una casilla `@gmail.com`. Si se cambia el tope, cambiar también `correo_tope` en `despliegue/alertas/reglas.yml`.
-- **`ALARMAS_EN_CAMINO_RESPALDA=true`, si el pase trae #1123.** La pasarela simulada nunca liquida, y sin esto la alarma `ALR-33` suena siempre. En producción no se carga.
+- **`CRIBADO_HUELLA_CLAVE`** 🔒, si el pase trae la condición 125 (E18): propia de cada ambiente y distinta de las demás, de 32 caracteres o más. Más corta, `cumplimiento` no arranca; vacía, arranca y vuelve a revisar todo.
 - **`NOTIFICACIONES_CAMPANAS_HABILITADO` no se carga.** Los avisos comerciales siguen apagados hasta probar la cuenta de servicio de
   `notificaciones` y un envío real por Firebase y por Apple.
 
@@ -144,12 +158,17 @@ for s in aportes cumplimiento entregas erp garantia grupos inversiones kyc nucle
 ```
 
 Cada una tiene que decir `cuenta=si clave=si asignado=si totp=si registrada=si`. Cargar en Coolify las tres variables de cada archivo de `/opt/aportaya/secretos/`. Una línea `SIN ARCHIVO` se acepta solo si las
-tres ya están en Coolify, y eso lo comprueba el paso 1-B. Si `aportes` dice `rol=falta`, **parar**: falta desplegar #1001.
+tres ya están en Coolify, y eso lo comprueba el paso 1-B. Si `aportes` dice `rol=falta`, **parar**: falta desplegar #1001. Si el pase trae #999, se suma la cuenta de `notificaciones`; antes, comprobar que su teléfono esté libre. Tiene que salir `0`:
 
-**`clave=si` no alcanza: puede ser otra clave.** Si aparece `ERROR: … la base tiene otros valores`, correr `bash /tmp/cuentas.sh --resincronizar SERVICIO`. Deja en la base los del archivo, no borra nada y cierra las sesiones
+```bash
+sql -tAc "SELECT count(*) FROM identidad.usuario WHERE telefono_e164 = '+59100009014' AND codigo_publico <> 'SVCNOTIFICA'"
+```
+
+**`clave=si` no alcanza: puede ser otra clave.** Si aparece `ERROR: … la base tiene otros valores`, correr `bash /tmp/cuentas.sh --resincronizar SERVICIO`, que solo dice qué cambiaría. Para hacerlo se agrega `--confirmar --por CODIGO --motivo "TEXTO"`: `CODIGO` es el código público de quien lo corre, y queda en la auditoría. Deja en la base los del archivo, no borra nada y cierra las sesiones
 de ese servicio: **no entra hasta que Coolify tenga los mismos valores y se redespliegue**. Por eso se hace con la entrada cerrada (después del paso 4), y no ahora.
 
-**`SEGURIDAD_PIMIENTA` y `MFA_LLAVES` no se cambian en un pase.** Con otra pimienta ninguna persona puede entrar, y eso no lo arregla ningún guion.
+> ## ⛔ `SEGURIDAD_PIMIENTA` Y `MFA_LLAVES`: NO TOCAR
+> Con otra pimienta **ninguna persona puede entrar**, y no lo arregla ningún guion. Con otra llave dejan de servir todos los autenticadores. No se cambian ni se regeneran en un pase.
 
 ## Paso 1-B · Probar la lectura de Coolify (no cambia nada)
 
@@ -924,6 +943,17 @@ sql -tAc "SELECT 'entregas sin asiento: ' || count(*) FROM entregas.entrega_fond
 Tiene que salir `0`, o el mismo número que antes del pase (paso 3), si había entregas viejas. Si sube, mirar que `consumo-de-asientos` diga `true` en `nucleo-financiero`; el
 asiento tarda unos segundos. Con eso apagado las entregas no bajan del libro ni de la billetera del grupo.
 
+**Topes de cada contenedor.** Ninguno puede quedar por debajo de lo que tenía en vivo, y ninguno reiniciado:
+
+```bash
+docker ps --format '{{.Names}}' | xargs docker inspect --format '{{.Name}} cpu={{.HostConfig.NanoCpus}} memoria={{.HostConfig.Memory}} reinicios={{.RestartCount}}' | sort | tee respaldos/topes-despues.txt | grep -v 'reinicios=0'
+grep identidad respaldos/topes-despues.txt
+```
+
+La primera no tiene que mostrar nada. `identidad` tiene que decir `cpu=2000000000 memoria=1073741824`.
+
+**Avisos y expedientes viejos.** En el primer arranque, los oyentes nuevos (#1102) procesan también lo que quedó guardado en Kafka. Puede verse un pico de avisos o expedientes: no es una falla.
+
 **Un token por cada cuenta de servicio** (freno, antes de reabrir). Con lo que recibió cada contenedor:
 
 ```bash
@@ -951,6 +981,9 @@ sql -c "SELECT count(DISTINCT l.usuario_id) AS personas, count(*) AS restriccion
 ```bash
 sql -tAc 'SELECT aportes.fn_ops_devoluciones_de_mas()'
 ```
+
+**Para Tesorería, si el pase trae el paquete de E11:** antes de saldar a mano una restitución, mirar que esa cuota no se haya reembolsado; si no, la persona cobra dos veces. Quien se fue de un grupo y volvió antes del pase tiene aportes
+que no dicen con cuál participación fueron: al terminar el grupo aparecen en «Grupos por revisar».
 
 **Medición de operaciones, si el pase trae la entrega de E18.** Corre cada dos minutos, de a 10.000 operaciones. Cuando termine de ponerse al día, repetir la consulta del paso 3: `TOTAL` tiene que dar `0`, salvo por operaciones
 nuevas. Si no baja a `0`, no dar por bueno el pase y avisar a E18 y a Cumplimiento.

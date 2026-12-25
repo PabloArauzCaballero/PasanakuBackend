@@ -1,15 +1,15 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 14:23 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 15:35 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
 | 1. Ya fusionada en `dev` | 16 |
 | 2. Aprobada, esperando CI y fusión | 22 |
-| 3. Todavía sin aprobar | 48: 32 en revisión, 7 en trabajo y 9 esperando al usuario |
+| 3. Todavía sin aprobar | 50: 34 en revisión, 7 en trabajo y 9 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 10 |
-| **Total** | **96** |
+| **Total** | **98** |
 
 En el grupo 2, a varias les cambió la punta después de la aprobación (por unir `dev`): la revisora tiene que confirmarla.
 
@@ -93,6 +93,8 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **119** · Los topes diario y mensual se aplican a todas las salidas de dinero (#1095)
 - **131** · Endurecimiento de funciones y roles de la base, con verificación en la prueba de humo del esquema (#1116)
 - **135** · Un movimiento no se devuelve más de una vez ni por más de su importe, y lo ya excedido queda a la vista de una persona (E11 `-h14`, sin PR)
+- **162** · `notificaciones` puede leer el aviso cuando se apagan los pagos automáticos (E12, sin PR)
+- **171** · `identidad` tiene margen de memoria y de conexiones para los ingresos simultáneos (#1136 y la rama de E17)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
 

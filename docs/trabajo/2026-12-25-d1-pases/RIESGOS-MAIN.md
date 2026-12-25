@@ -113,6 +113,10 @@ SELECT count(*) FROM nucleo_financiero.retencion_saldo r WHERE r.estado = 'VIGEN
    AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.bloqueo_saldo b WHERE b.retencion_id = r.id);
 ```
 
+- **Memoria de `identidad`** (condición 171): 1024 MB con 10 conexiones por réplica exige también el tope de E17. No desplegar una mitad sola.
+- **Tarifa de compra en la tienda** (#1121): antes de desplegar, mirar que el tarifario `GENERAL` **vigente** tenga el concepto `COM_COMPRA`. La semilla lo agrega solo a la versión 1, y sin él se rechazan todas las ventas. La
+  consulta la escribe E1; si falta, una persona carga una versión nueva. No se inventa ningún precio.
+- **Aviso de un precio nuevo** (condición 137, E15 y E12): `tarifas` y `notificaciones` salen juntas. Antes, `despliegue/diagnosticos/tarifarios_con_aviso_sin_constancia.sql`, que solo lee; con alguna fila decide Cumplimiento.
 - **Medición de operaciones** (E18): antes del esquema, Cumplimiento ve los dos cuadros del paso 3 de la guía y los acepta por escrito. Sin eso no se despliega. Después, `TOTAL` tiene que dar `0`.
 
 ## 9. Recargas con dinero real (condición 123)
