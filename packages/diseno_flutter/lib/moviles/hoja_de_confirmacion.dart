@@ -143,9 +143,10 @@ class HojaDeConfirmacion extends StatelessWidget {
                 Flexible(
                   child: accionesFijas
                       // El borde desvanecido dice «hay más abajo» sobre el botón fijo; con
-                      // el detalle entero a la vista cae en su aire y no tapa nada.
-                      ? DesvanecidoInferior(
+                      // el detalle entero a la vista no está.
+                      ? DesvanecidoSiHayMas(
                           alto: Espacio.s5,
+                          aire: Espacio.s5,
                           child: SingleChildScrollView(
                             physics: const BouncingScrollPhysics(),
                             padding: const EdgeInsets.only(bottom: Espacio.s5),

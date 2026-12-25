@@ -153,6 +153,17 @@ Pedida por la orquestadora («visuales antes de TEST») y por E2. Lista cerrada 
 | H5.S3.M4 | Títulos sin palabras partidas con letra al doble | «Notificaciones», «Guardados» y «Movimientos» enteras | `flutter test test/widget/titulo_entero_test.dart` → verde | HECHO |
 | H5.S3.M2 | Compra sin foto en tono de marca | No sale en amarillo junto al estado | captura `mis-compras` mirada | HECHO |
 
+### H5.S4 — Hallazgos de E8 y E2, aprobados por la orquestadora
+**CA:** Los accesos de la tienda no se corren, ninguna palabra se parte y ningún renglón queda tapado sin motivo.
+**DoD:** suites completas del paquete y la app → verde.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H5.S4.M1 | Guardados aparece a la izquierda de los otros accesos | Mensajes y Mis compras no cambian de lugar al llegar el catálogo | `flutter test test/alianzas/guardados_test.dart` → verde | HECHO |
+| H5.S4.M2 | `CuentaRegresiva` y `EstadoDeTramite` sin palabras partidas | Enteras a 360 con letra al doble en sus otros usos | `flutter test test/widget/titulo_entero_test.dart` → verde | HECHO |
+| H5.S4.M3 | El desvanecido de la hoja sale solo si queda texto por ver | Con el detalle a la vista no tapa nada | `flutter test test/widget/desvanecido_inferior_test.dart` → verde | HECHO |
+
 ## H3 — Skill impeccable en el repositorio
 **CA:** Dada una sesión nueva, cuando busca la skill, entonces encuentra solo texto, con licencia y procedencia.
 **DoD:** `find .claude/skills/impeccable -type f` sin scripts ni hooks.

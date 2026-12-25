@@ -1,4 +1,4 @@
-> **AVANCE: 40 / 40 — 100 %.**
+> **AVANCE: 43 / 43 — 100 %.**
 
 # Reporte — V1: base visual común y pantallas de tienda, compras, chat y permiso de avisos
 
@@ -31,6 +31,7 @@
 | H5.S2.M6 | Suite, puertas, lint y tipos | ver pruebas.txt, tercera vuelta | App 2893 PASS y 2 omitidas; paquete 636 PASS con imágenes; lint y tipos 0 |
 | H5.S3 | P2-1 y P2-2 de R2: aviso arriba del detalle, compra sin foto en tono de marca | `flutter test test/alianzas test/conversaciones` | PASS, 486 |
 | H5.S3.M3 y M4 | Vacíos y errores dejan la acción a la vista con alto justo; títulos sin palabras partidas | `flutter test test/widget/estados_con_alto_justo_test.dart test/widget/titulo_entero_test.dart` | PASS, 17; con el código anterior fallan |
+| H5.S4 | Tienda: guardados aparece sin correr a los otros accesos. Cuenta regresiva y resultados de trámite sin palabras partidas. Desvanecido de la hoja solo si queda texto | suites completas, aceptando imágenes que se descartaron | PASS: paquete 638, app 2894 y 2 omitidas |
 | H3.S1.M1 | Skill impeccable, solo texto, con licencia y procedencia | `find .claude/skills/impeccable -type f ! -name '*.md' ! -name LICENSE` | Vacío |
 
 ## A medias
@@ -44,6 +45,7 @@ ninguna del plan. Abierto y fuera de él: los P2 y P3 de la crítica, y de R2: e
 - Artifact de capturas: página privada de arriba. Ninguna captura nueva entró al repositorio.
 
 ## No cubierto
+- E8 miró `dfc28e5fe` en la app web contra los servicios reales (360, 412 y tablet; claro y oscuro): nada que la frene. Lo de H5.S4 es posterior y falta repetirlo ahí. Quedan para después de TEST: salto de 8 px al cargar la tienda, encabezados distintos entre Mensajes y Mis compras, y «Ver tus casos» suelto en Grupos.
 - Teléfono real, emulador, TalkBack, VoiceOver y teclado real del sistema.
 - Flujo contra los servicios reales: es otra prueba y se informa aparte.
 - El dibujo 3D en una app instalada: acá no hay SDK de Android para armarla.

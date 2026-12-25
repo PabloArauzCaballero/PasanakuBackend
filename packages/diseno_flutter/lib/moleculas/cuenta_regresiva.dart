@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../atomos/iconos_de_marca.dart';
+import '../atomos/texto_grande.dart';
 import '../tokens/tokens.dart';
 
 /// Cuenta regresiva hasta [vence] (p. ej. el vencimiento de un QR de cobro).
@@ -119,28 +120,38 @@ class _CuentaRegresivaState extends State<CuentaRegresiva> {
         ? CuentaRegresiva.aproximado(_resto)
         : CuentaRegresiva.reloj(_resto);
     final color = vencida ? t.errTexto : t.text;
+    final etiqueta = Text(
+      widget.etiqueta,
+      style: Tipo.cuerpoChico.copyWith(color: t.text2),
+    );
+    // Lo que cambia cada segundo no se lee; lo lee la región viva de abajo.
+    final tiempo = ExcludeSemantics(
+      child: Text(
+        visible,
+        style: Tipo.cuerpoFuerte.copyWith(
+          color: color,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+    );
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(IconosDeMarca.enEspera, size: Espacio.s5, color: t.text2),
         const SizedBox(width: Espacio.s2),
-        Flexible(
-          child: Text(
-            widget.etiqueta,
-            style: Tipo.cuerpoChico.copyWith(color: t.text2),
-          ),
-        ),
-        const SizedBox(width: Espacio.s2),
-        // Lo que cambia cada segundo no se lee; lo lee la región viva de abajo.
-        ExcludeSemantics(
-          child: Text(
-            visible,
-            style: Tipo.cuerpoFuerte.copyWith(
-              color: color,
-              fontFeatures: const [FontFeature.tabularFigures()],
+        // Con letra grande el tiempo va abajo: al lado, la etiqueta se partía por la palabra.
+        if (esTextoGrande(context))
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [etiqueta, tiempo],
             ),
-          ),
-        ),
+          )
+        else ...[
+          Flexible(child: etiqueta),
+          const SizedBox(width: Espacio.s2),
+          tiempo,
+        ],
         Semantics(
           liveRegion: true,
           label: '${widget.etiqueta}: ${CuentaRegresiva.anuncio(_resto)}',
