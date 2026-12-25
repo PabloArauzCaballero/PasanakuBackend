@@ -45,3 +45,11 @@ Capturas miradas: el menú aparece según el permiso y «Socios» no se ofrece a
 «Presupuesto» queda cortada por el desplazamiento horizontal de la tabla compartida (ya existía).
 $ flutter test test/unidad test/navegacion   (después de generar los .g.dart del contenedor)
 00:36 +493: All tests passed!
+
+--- CI en rojo sobre fd8ff2a7d: f2-posiciones-y-roles.e2e.ts (ADMIN_PLATAFORMA) ---
+La prueba enumeraba el menú anterior a D-2. No había corrido el E2E completo del backoffice, por eso no lo vi antes.
+Vale D-2 (confirmado por la orquestadora): se suma Publicidad a esa fila y dos pruebas nuevas fijan el límite.
+$ yarn playwright test e2e/f2-posiciones-y-roles.e2e.ts
+12 passed (ADMIN_PLATAFORMA y SUPER_ADMIN administran Publicidad y no aprueban, no moderan ni dan de alta)
+$ gradlew :servicios:publicidad:webTest --tests '*PermisosDeCampanas*'
+BUILD SUCCESSFUL (aprobar, rechazar y moderar con PUBLICIDAD_ADMINISTRAR responden 403)
