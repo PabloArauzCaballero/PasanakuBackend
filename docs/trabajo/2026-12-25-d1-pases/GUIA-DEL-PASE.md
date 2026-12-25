@@ -1030,6 +1030,15 @@ La primera no tiene que mostrar nada. `identidad` tiene que decir `cpu=200000000
 
 **Avisos y expedientes viejos.** En el primer arranque, los oyentes nuevos (#1102) procesan también lo que quedó guardado en Kafka. Puede verse un pico de avisos o expedientes: no es una falla.
 
+**Confirmación para transferir y comprar** (freno, antes de reabrir). Lo que recibió cada contenedor; una variable vieja en `false` gana aunque el código nuevo pida confirmar:
+
+```bash
+seg() { grep -hE '^(TRANSFERENCIA|COMPRA)_EXIGIR_SEGUNDO_FACTOR=' | sort -u; }
+for c in $(docker ps --format '{{.Names}}'); do docker inspect "$c" --format '{{range .Config.Env}}{{println .}}{{end}}'; done | seg | tee /dev/stderr | awk -F= '$2=="true"{b++} $2!="true"{m++} END{print (b==2 && !m) ? "SEGUIR" : "PARAR"}'
+```
+
+Si dice `PARAR`, poner las dos en `true` en Coolify, redesplegar y repetir. La de la cuota se enciende aparte, en el paso 7-H.
+
 **Un token por cada cuenta de servicio** (freno, antes de reabrir). Con lo que recibió cada contenedor:
 
 ```bash
