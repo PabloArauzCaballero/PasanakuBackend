@@ -1,0 +1,10 @@
+-h14 170149e02
+nucleo-financiero integrationTest: TOTAL 762 mal 0; backoffice 1840 passed; captura del tablero mirada
+sembrar.sql dos veces: 59 indicadores en ambas
+
+-h15 fa79aab02
+nucleo-financiero integrationTest: TOTAL 764 mal 0; backoffice 1844 passed; typecheck y lint con salida 0
+Sin el minimo cero: "el fondo de garantia en negativo..." FAILED [se deben 999,99 y hay 999,98]
+tableros-por-rol.e2e.ts -g financiero: 6 passed. Antes fallo de verdad: en el celular la pagina se desbordaba 76 px por el texto
+para lectores de pantalla del grafico cuando el nombre es largo. Corregido en packages/ui: 255 passed (255).
+verificar_seguridad, verificar_criterios, verificar_boveda: salida 0

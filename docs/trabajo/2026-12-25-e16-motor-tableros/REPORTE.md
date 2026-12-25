@@ -1,6 +1,6 @@
 # Reporte — Motor de tableros del negocio (E16)
 
-> **AVANCE: 33 / 53 — 62,3 %.**
+> **AVANCE: 35 / 55 — 63,6 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md)
 - Ramas: `claude/e16-motor-tableros-20261225` (documentos), y de código, sin PR: `-h2` `a3e3e6940`, `-h3` `00ed94ab0`, `-h5` `39c8d65c7` y `-h4` `90e255815` (PR #1096; R6 aprobó hasta `ac0655ea0`), aprobadas por R6; `-h6` `cbcdcc825` y `-h7` `0b0aa3ccd`, aprobadas por R5; `-h8` `b5927d606` (Tesorería), la revisa R2; `-h9` `37b559685` (evolución), sobre `-h8`, la revisa R5; `-h10` `eecb362b8` y `-h11` `a195226d3`, sin revisar
@@ -37,6 +37,8 @@
 | H1.S3.M11 | La cobertura en dos números y su diferencia en plata, que también marca lo que sobra (`-h12`, `b482f8352`) | `*CUIndicadoresDeTesoreria*`, backoffice y `tableros-por-rol.e2e.ts` | 757, 1.840 y capturas miradas; sin revisar todavía |
 | H1.S3.M12 | Una comisión retenida ya no tapa un faltante: se ve lo que queda sin explicar (`-h13`, `2ddd81375`) | `*CUIndicadoresDeCustodia*`, backoffice y `tableros-por-rol.e2e.ts` | 758 y 1.840, 0 fallas; sin contar lo retenido, falla |
 | H1.S3.M13 | Un moroso que paga o al que el fondo le cubre la cuota ya no aparece como faltante, y se ve hace cuántos días espera lo que va en camino (`-h13`, `fc7a05dd8`) | `*CUIndicadoresDeCustodia*`, backoffice y `tableros-por-rol.e2e.ts` | 759 y 1.840, 0 fallas; sin el arreglo, falla; `evidencia/h13-custodia.txt` |
+| H1.S3.M5 | Dirección y Contabilidad ven ingresos, gastos y resultado con lo asentado (`-h14`, `170149e02`) | `*CUIndicadoresDeResultado*` | 762 y 1.840, 0 fallas; `evidencia/h14-h15.txt` |
+| H1.S3.M14 | Un fondo de garantía sobregirado ya no tapa lo que les falta a las personas, y se ve por cuánto está en negativo (`-h15`, `fa79aab02`) | `*CUIndicadoresDeCustodia*`, backoffice y `tableros-por-rol.e2e.ts` | 764 y 1.844, 0 fallas; sin el arreglo, falla; ídem |
 | H1.S3.M2, M3, M6 | Cada número muestra su evolución, el mismo mes del año pasado y desde cuándo hay datos (`-h9`) | `tableros-por-rol.e2e.ts`, `packages/ui`, `*CUOcultamiento*` | `evidencia/h9-evolucion.txt` |
 | H1.S3.M4 | Del número a su lista, solo si el cargo puede abrirla (`-h10`) | `tableros-por-rol.e2e.ts -g lista` | `evidencia/h10-h11.txt` |
 | H1.S3.M8 | Un importe que es casi todo de una persona no se publica a las áreas (`-h11`) | `*CUAtaque*`, `*CUOcultamiento*` | ídem |
@@ -49,7 +51,7 @@ ninguna
 |---|---|---|
 | H1.S1.M4, áreas por cargo | TODO | Los permisos de E13 en `dev`. Es obligatorio antes de producción |
 | H1.S2.M6 y M9 | TODO | Nada |
-| H1.S2.M13, usuario en el evento de período abierto | TODO | Que #1048 de E11 entre a `dev` |
+| H1.S2.M13, usuario en el evento de período abierto | TODO | Nada: #1048 ya está en `dev` |
 | Resto de H1.S3, H2 y H3 | TODO | Lo anterior |
 
 ## Evidencia
@@ -59,13 +61,15 @@ Artifact de capturas: ninguno. Se generan con el comando de arriba en `.playwrig
 La función para la alarma está en `claude/e16-alarma-custodia-20261225`.
 
 ## No cubierto
+- «Resultado con lo asentado» no es la ganancia definitiva: faltan los gastos que el ERP todavía no asienta. Si un cierre de año mueve ingresos a resultados, habrá que excluirlo.
+- La cuenta de custodia mira totales por cuenta: dentro de 2.1.02 un grupo en negativo todavía puede tapar a otro, y lo mismo entre personas en 2.1.01.
 - «Sin explicar, con lo ya en custodia» queda en falta después de que paga un moroso: ningún asiento pasa 1.1.02 a 1.1.01. Lo tiene que definir Contabilidad.
 - Una cuenta en dólares con otro código, puesta por configuración, queda fuera de la cuenta de custodia (P3 de R1).
 - El gráfico no se probó con un lector de pantalla real ni en el celular con el dedo: sí con teclado, con axe y en capturas.
 - La suite completa de `auditoria` corrió antes de sumar las dos pruebas de rol real; después se corrieron las dirigidas.
 - El CI no corrió. Del backoffice se corrieron las pruebas de configuración, explicaciones y tableros, no todas.
 - Las pruebas visuales usan respuestas simuladas. La del tablero se corrió para Finanzas; Comercial y Sistemas no se repitieron.
-- Ningún indicador que vean las áreas se compone de otros ni tiene desgloses: esas defensas del ADR-098 se escriben con los primeros que los tengan (H1.S3.M5).
+- Ningún indicador que vean las áreas se compone de otros ni tiene desgloses: esas defensas del ADR-098 se escriben con los primeros que los tengan (H1.S3.M15).
 - El orden de llegada de mensajes de distintos períodos no se probó con varias particiones de Kafka; las decisiones de un indicador se toman de a una.
 - Si la base se cae mientras `auditoria` lee la cola: no se probó.
 - El límite de 60 segundos del PDF se mira en cada fila: una consulta trabada antes de dar la primera la corta el tope de la base, y ningún servicio usa todavía esta pieza.

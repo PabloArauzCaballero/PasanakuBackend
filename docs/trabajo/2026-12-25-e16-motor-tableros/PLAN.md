@@ -95,7 +95,9 @@
 | H1.S3.M2 | Gráfico de evolución accesible en `packages/ui` (`-h9`) | Un hueco corta la línea, se recorre con el teclado y la tabla trae lo mismo, en los dos temas | `yarn ng test` de `packages/ui` → `evidencia/h9-evolucion.txt` | HECHO |
 | H1.S3.M3 | Pantalla de Finanzas con evolución y comparación (`-h9`) | Cada número muestra su línea, el período anterior y el mismo mes del año pasado | `tableros-por-rol.e2e.ts` y capturas en tres anchos → `evidencia/h9-evolucion.txt` | HECHO |
 | H1.S3.M4 | Clic que lleva a la lista, según permiso (`-h10`) | Sin permiso no hay enlace, y escribir la dirección no abre la lista | `tableros-por-rol.e2e.ts -g lista` y `listas.spec.ts` → `evidencia/h10-h11.txt` | HECHO |
-| H1.S3.M5 | Los indicadores que componen a otro, y los desgloses, se ocultan juntos | Con una sola parte oculta, el total o la parte siguiente también se oculta | prueba de integración | TODO |
+| H1.S3.M5 | Los compuestos: ingresos, gastos y resultado, solo para el libro (`-h14`) | El resultado coincide con la consulta directa; sin una de las dos partes no se publica; las áreas no ven ninguno | `:servicios:nucleo-financiero:integrationTest --tests '*CUIndicadoresDeResultado*'` → `evidencia/h14-h15.txt` | HECHO |
+| H1.S3.M14 | Una cuenta ajena en negativo no tapa el faltante de otra y se ve cuál es; los importes con signo muestran el período anterior (P2 de R6 y pedido de R1, `-h15`) | Se deben 999,99, el fondo está en −0,01 y hay 999,98: faltan 0,01 y se ve el fondo en negativo | `:servicios:nucleo-financiero:integrationTest --tests '*CUIndicadoresDeCustodia*'` y `tableros-por-rol.e2e.ts` → `evidencia/h14-h15.txt` | HECHO |
+| H1.S3.M15 | Los desgloses se ocultan con su total (sale de M5: hoy no hay ninguno, se escribe con el primero) | Con una sola parte oculta, también se oculta el total o la parte siguiente | prueba de integración | TODO |
 | H1.S3.M6 | La pantalla dice desde qué período hay datos (`-h9`) | La fecha es la del primer valor que ESE cargo puede ver | `:servicios:auditoria:integrationTest --tests '*CUOcultamiento*'` y prueba de la pantalla | HECHO |
 
 ## H2 — Armador

@@ -17,6 +17,7 @@ Reglas para todos: el dinero sale del mayor, por moneda y sin convertir. Los imp
 | DINERO_EN_CUSTODIA | Saldo de la cuenta de custodia al cierre (1.1.01) | mayor | nuevo |
 | DINERO_POR_LIQUIDAR | Lo cobrado que va en camino a la custodia (1.1.02) | mayor | nuevo |
 | DIAS_EN_CAMINO | Días desde que entró lo más viejo que sigue en 1.1.02; sale primero lo que entró primero | mayor | nuevo |
+| NEGATIVO_PERSONAS, _GRUPOS, _FONDO, _SIN_IDENTIFICAR, _NEGOCIOS | Por cuánto quedó en negativo cada cuenta ajena; solo se dibuja si pasa | mayor | nuevo |
 | DEUDA_AL_FONDO | Lo que los morosos le deben al fondo de garantía (1.2.02) | mayor | nuevo |
 | DINERO_DE_NEGOCIOS | Lo que se les debe a los negocios (2.3.02) | mayor | nuevo |
 | COBERTURA_DE_CUSTODIA | Custodia más lo que va en camino, dividido todo lo ajeno: clientes, saldos sin identificar y negocios | mayor | nuevo |
