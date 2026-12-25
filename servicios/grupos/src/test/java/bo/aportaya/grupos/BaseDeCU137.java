@@ -20,7 +20,8 @@ abstract class BaseDeCU137 extends BaseDeInicio {
     }
 
     protected UUID usuarioDelCupo(UUID grupo, int numero) {
-        return dsl.fetchOne(
+        return dslFixtura
+                .fetchOne(
                         """
                         SELECT p.usuario_id FROM grupos.cupo c JOIN grupos.participante p ON p.id = c.participante_id
                          WHERE c.grupo_id = ? AND c.numero = ?
@@ -32,7 +33,7 @@ abstract class BaseDeCU137 extends BaseDeInicio {
 
     /** Fija la fecha de ingreso de quien ocupa el cupo {@code numero}: los empates se deciden por ella. */
     protected void ingresoDe(UUID grupo, int numero, String instante) {
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 UPDATE grupos.participante SET fecha_ingreso = CAST(? AS timestamptz)
                  WHERE id = (SELECT participante_id FROM grupos.cupo WHERE grupo_id = ? AND numero = ?)
@@ -51,7 +52,8 @@ abstract class BaseDeCU137 extends BaseDeInicio {
 
     /** Los usuarios en el orden de cobro asignado (turno 1 primero), con su criterio. */
     protected List<String> ordenDeCobro(UUID grupo) {
-        return dsl.fetch(
+        return dslFixtura
+                .fetch(
                         """
                         SELECT p.usuario_id, t.criterio_asignacion FROM grupos.turno t
                           JOIN grupos.cupo c ON c.id = t.cupo_id JOIN grupos.participante p ON p.id = c.participante_id

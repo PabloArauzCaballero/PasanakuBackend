@@ -52,7 +52,8 @@ class CU19RecaudoTrasReembolsoTest extends BaseDeAportes {
                         Optional.empty(),
                         true),
                 ctx));
-        UUID periodo = dsl.fetchOne("SELECT periodo_id FROM aportes.obligacion_aporte WHERE id = ?", obligacion.id())
+        UUID periodo = dslFixtura
+                .fetchOne("SELECT periodo_id FROM aportes.obligacion_aporte WHERE id = ?", obligacion.id())
                 .get(0, UUID.class);
         var consulta = new ConsultarRecaudoDelPeriodo(new Datos(dsl), new RecaudoRepositorio(), Reloj.delSistema());
 

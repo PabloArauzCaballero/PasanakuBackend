@@ -7,6 +7,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.tarifas.aplicacion.CU32EmitirFactura.EntradaFactura;
 import bo.aportaya.tarifas.aplicacion.CU32EmitirFactura.SalidaFactura;
 import java.util.UUID;
@@ -64,7 +65,9 @@ class CU32Test extends BaseDeTarifas {
         // Dos pasos a proposito: la llamada al tercero va FUERA de la transaccion.
         var consulta = facturaCU.consultarAlServicio();
         return transaccion.execute(t -> facturaCU.emitir(
-                new EntradaFactura(c.devengoId(), bob("3.45"), "https://f.test/x.pdf"), consulta, c.ctx()));
+                new EntradaFactura(c.devengoId(), bob("3.45"), "https://f.test/x.pdf"),
+                consulta,
+                ComoElServicio.operador(c.ctx())));
     }
 
     @Test
@@ -179,7 +182,7 @@ class CU32Test extends BaseDeTarifas {
 
         SalidaFactura salida = emitir(c);
 
-        var fila = dsl.fetchOne(
+        var fila = dslFixtura.fetchOne(
                 """
                 SELECT f.monto_total AS facturado, d.monto_total AS devengado
                   FROM tarifas.factura_electronica f

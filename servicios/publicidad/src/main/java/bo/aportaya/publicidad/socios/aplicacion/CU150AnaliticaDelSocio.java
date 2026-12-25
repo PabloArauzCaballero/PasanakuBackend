@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.socios.aplicacion;
 
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -128,7 +129,8 @@ public class CU150AnaliticaDelSocio {
                             sug.get("e3", Long.class),
                             sug.get("e4", Long.class),
                             sug.get("e5", Long.class)),
-                    opiniones.ventasConfirmadas(dsl, socioId, inicio, fin));
+                    // Un conteo de compras de otras personas, con el rol ya resuelto arriba: solo devuelve un numero.
+                    Datos.comoSistema(dsl, () -> opiniones.ventasConfirmadas(dsl, socioId, inicio, fin)));
         });
     }
 

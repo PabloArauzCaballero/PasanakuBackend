@@ -28,7 +28,7 @@ class CU48Test extends BaseDeCumplimiento {
     void escenario() {
         codigo = "RM-FRAC-" + UUID.randomUUID().toString().substring(0, 8);
         oficial = ContextoSesion.de(
-                fixtura.usuario(), "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+                fixtura.usuario(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
     private EntradaRegla regla(String expresion, String severidad, String accion) {

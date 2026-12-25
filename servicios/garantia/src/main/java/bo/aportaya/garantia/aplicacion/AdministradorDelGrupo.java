@@ -117,9 +117,10 @@ public class AdministradorDelGrupo {
             return datos.conContexto(ctx, dsl -> gestion.grupoDelReemplazo(dsl, reemplazoId));
         }
 
+        /** Como sistema: el expediente es de otra persona. Solo sale el id del grupo, y despues se valida contra grupos. */
         @Transactional(readOnly = true)
         public Optional<UUID> grupoDelExpediente(UUID expedienteId, ContextoSesion ctx) {
-            return datos.conContexto(ctx, dsl -> gestion.grupoDelExpediente(dsl, expedienteId));
+            return datos.conContexto(ctx.comoSistema(), dsl -> gestion.grupoDelExpediente(dsl, expedienteId));
         }
 
         @Transactional(readOnly = true)

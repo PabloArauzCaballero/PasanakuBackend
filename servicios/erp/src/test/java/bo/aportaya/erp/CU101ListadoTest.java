@@ -42,7 +42,8 @@ class CU101ListadoTest extends BaseDeErp {
     }
 
     private UUID periodo(int mes) {
-        return dsl.fetchOne(
+        return dslFixtura
+                .fetchOne(
                         "SELECT id FROM erp.periodo_contable WHERE ejercicio_fiscal_id = ? AND mes = ?",
                         ejercicioId,
                         (short) mes)

@@ -92,7 +92,7 @@ class CU132ConciliacionTest extends BaseDeAportes {
     }
 
     private BigDecimal suma(String consulta) {
-        return dsl.fetchOne(consulta).get(0, BigDecimal.class);
+        return dslFixtura.fetchOne(consulta).get(0, BigDecimal.class);
     }
 
     @Test

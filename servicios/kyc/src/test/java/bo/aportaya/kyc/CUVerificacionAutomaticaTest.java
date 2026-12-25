@@ -17,7 +17,7 @@ import bo.aportaya.plataforma.archivos.AlmacenDeArchivos;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.UUID;
 import java.util.function.Function;
 import javax.sql.DataSource;
@@ -27,7 +27,6 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -40,6 +39,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 class CUVerificacionAutomaticaTest {
 
     private static DSLContext dsl;
+    private static DSLContext dslFixtura;
     private static TransactionTemplate transaccion;
     private static CU02RevisarExpediente revision;
     private static RevisionRepositorio revisiones;
@@ -47,12 +47,11 @@ class CUVerificacionAutomaticaTest {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_kyc");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
+        dslFixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
-        ExpedientesDePrueba.usar(dsl);
+        ExpedientesDePrueba.usar(dslFixtura);
         datos = new Datos(dsl);
         revisiones = new RevisionRepositorio();
         revision =
@@ -66,7 +65,8 @@ class CUVerificacionAutomaticaTest {
     }
 
     private static String estado(UUID verificacion) {
-        return String.valueOf(dsl.fetchOne("SELECT estado FROM kyc.verificacion_kyc WHERE id = ?", verificacion)
+        return String.valueOf(dslFixtura
+                .fetchOne("SELECT estado FROM kyc.verificacion_kyc WHERE id = ?", verificacion)
                 .get(0));
     }
 

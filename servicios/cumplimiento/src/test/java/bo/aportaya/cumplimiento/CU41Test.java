@@ -32,7 +32,7 @@ class CU41Test extends BaseDeCumplimiento {
         // El umbral de la semilla: carga de billetera, USD 1.000 acumulados en 3 dias.
         umbralId = uif.umbral("PCC-01", "CARGA_BILLETERA", true, "1000.00", 3);
         ctx = ContextoSesion.de(
-                usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+                usuario, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
     /** Una carga con la declaracion del titular ya tomada: el registro nace completo. */

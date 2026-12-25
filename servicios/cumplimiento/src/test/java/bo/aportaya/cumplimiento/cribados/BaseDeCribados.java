@@ -12,7 +12,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -22,7 +22,6 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -43,11 +42,9 @@ abstract class BaseDeCribados {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_cumplimiento");
         DSLContext dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        dslFixtura = DSL.using(fuente, SQLDialect.POSTGRES);
+        dslFixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         Datos datos = new Datos(dsl);
         CribadosRepositorio repositorio = new CribadosRepositorio();
@@ -63,16 +60,15 @@ abstract class BaseDeCribados {
 
     // ---- armado
 
+    /** La cuenta de servicio de publicidad: identidad le abre la misma sesion que a un operador. */
     static ContextoSesion publicidad() {
         return ContextoSesion.de(
-                UUID.randomUUID(),
-                "SERVICIO_PUBLICIDAD",
-                new Traza(UUID.randomUUID().toString()));
+                usuario(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
     static ContextoSesion oficial(UUID usuario) {
         return ContextoSesion.de(
-                usuario, "OFICIAL_CUMPLIMIENTO", new Traza(UUID.randomUUID().toString()));
+                usuario, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
     /** Un usuario real (sintetico): {@code resuelto_por} tiene FK a {@code identidad.usuario}. */
