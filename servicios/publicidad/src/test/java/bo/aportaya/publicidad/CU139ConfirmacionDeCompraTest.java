@@ -11,6 +11,7 @@ import bo.aportaya.publicidad.dominio.BilleteraDeCompras.Resultado;
 import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.UUID;
+import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -53,7 +54,35 @@ class CU139ConfirmacionDeCompraTest extends BaseDeCompras {
     @DisplayName(
             "rechaza una compra sin la confirmación con segundo factor: AP-CU13-12, sin saldo apartado ni stock tomado")
     void sinEvidencia() {
-        rechazada(UUID.randomUUID().toString(), null, "AP-CU13-12");
+        String clave = UUID.randomUUID().toString();
+        for (String falta : new String[] {null, " "}) {
+            assertThatThrownBy(() -> comprarCon(clave, falta))
+                    .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU13-12"));
+        }
+        assertThat(dslFixtura.fetchCount(
+                        DSL.table("publicidad.compra_a_aliado"), DSL.condition("clave_idempotencia = ?", clave)))
+                .as("no queda ninguna compra")
+                .isZero();
+        assertThat(stockReservado(oferta)).isZero();
+        assertThat(nucleo.clavesDeRetencion).as("a nucleo ni se le pregunta").isEmpty();
+        nucleo.evidencias.put(EVIDENCIA, new Ligada(oferta, clave, "120.00"));
+        assertThat(comprarCon(clave, EVIDENCIA).estado())
+                .as("la misma clave sirve al confirmar")
+                .isEqualTo("RETENIDA");
+    }
+
+    @Test
+    @DisplayName(
+            "reintento sin confirmación de una compra pendiente: AP-CU13-12 y la compra sigue pendiente, no se cierra")
+    void pendienteSinEvidencia() {
+        String clave = UUID.randomUUID().toString();
+        nucleo.evidencias.put(EVIDENCIA, new Ligada(oferta, clave, "120.00"));
+        nucleo.exigeConfirmacion = false;
+        nucleo.alRetener = Resultado.NO_DISPONIBLE;
+        assertThatThrownBy(() -> comprarCon(clave, EVIDENCIA)).isInstanceOf(BilleteraNoDisponible.class);
+        assertThatThrownBy(() -> comprarCon(clave, null))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU13-12"));
+        assertThat(estadoPorClave(clave)).isEqualTo("PENDIENTE_RETENCION");
     }
 
     @Test
@@ -129,7 +158,7 @@ class CU139ConfirmacionDeCompraTest extends BaseDeCompras {
         nucleo.alRetener = Resultado.SALDO_INSUFICIENTE;
         String clave = UUID.randomUUID().toString();
         for (int vez = 0; vez < 2; vez++) {
-            assertThatThrownBy(() -> comprarCon(clave, null))
+            assertThatThrownBy(() -> comprarCon(clave, EVIDENCIA))
                     .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU139-04"));
         }
         assertThat(nucleo.clavesDeRetencion)

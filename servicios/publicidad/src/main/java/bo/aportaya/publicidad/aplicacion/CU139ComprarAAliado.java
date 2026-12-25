@@ -100,7 +100,17 @@ public class CU139ComprarAAliado {
     }
 
     private Compra comprarCompra(EntradaCompra e, String clave, ContextoSesion ctx) {
-        Compra compra = enTransaccion(ctx, dsl -> alta.registrarOReanudar(dsl, e, clave, ctx));
+        Compra compra = enTransaccion(ctx, dsl -> {
+            Compra registrada = alta.registrarOReanudar(dsl, e, clave, ctx);
+            // Falta confirmarla: se deshace el alta, sin compra ni stock tomado, y la misma clave sirve al confirmar.
+            // Una
+            // que ya estaba pendiente sigue asi: nucleo pudo haber apartado su saldo.
+            if ("PENDIENTE_RETENCION".equals(registrada.estado())
+                    && e.evidenciaMfa().filter(v -> !v.isBlank()).isEmpty()) {
+                throw RechazoDeCompra.por(BilleteraDeCompras.Resultado.SIN_CONFIRMACION.name());
+            }
+            return registrada;
+        });
         if ("RECHAZADA".equals(compra.estado())) {
             throw RechazoDeCompra.por(compra.motivoCierre().orElse("")); // la misma respuesta que la primera vez
         }

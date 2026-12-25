@@ -1357,7 +1357,7 @@ paths:
   #   (AP-CU145-06 SOLO_SERVICIO · AP-CU145-07 CORREO_DE_PERSONAL_INTERNO · AP-CU145-08 CLAVE_DE_OTRA_OPERACION los
   #    devuelve identidad en `invitarUsuarioDeSocio`; publicidad traduce el 07 al cliente como 422 con ese mismo codigo)
   #   AP-CU145-09  FALTAN_DATOS_DE_LA_PERSONA     · el correo no tiene cuenta: hacen falta telefono y nacimiento (E7)
-  #   AP-CU145-10  TELEFONO_DE_OTRA_CUENTA        · ese telefono ya es de otra cuenta (E7)
+  #   AP-CU145-10  DATOS_NO_ACEPTADOS             · no se abrio la cuenta con esos datos (no dice cual) (E7)
   #   AP-CU145-11  PERMISO_NO_OTORGABLE           · nadie da lo que no tiene, ni toca a quien tiene mas (E7)
   #   AP-CU145-12  VERSION_DESACTUALIZADA         · otra persona cambio a ese usuario mientras se editaba (E7)
   #   AP-CU145-13  TOPE_DE_USUARIOS               · el paquete no admite mas usuarios (R-PUB-32, E7)

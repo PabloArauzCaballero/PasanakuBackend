@@ -105,7 +105,7 @@ export const noEsCero = (monto: string | undefined): boolean => !!monto && /[1-9
     }
   `,
   styles: `
-    :host { display: grid; gap: var(--s5); }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
     .encabezado { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s3); }
     .retirar { display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--area-tactil); padding: 0 var(--s5); border-radius: var(--r-md); background: var(--verde-solido); color: var(--sobre-verde-solido); font: var(--t-cuerpo-fuerte); text-decoration: none; }
     .retirar:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }

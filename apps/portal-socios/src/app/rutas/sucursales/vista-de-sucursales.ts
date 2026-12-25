@@ -45,7 +45,7 @@ import { FormularioDeSucursal } from './formulario-de-sucursal'
     <ap-formulario-de-sucursal [sucursal]="elegida()" [(abierto)]="editando" (guardada)="alGuardar($event)" />
   `,
   styles: `
-    :host { display: grid; gap: var(--s4); }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
     .encabezado { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s3); }
     .pila { display: grid; gap: var(--s1); min-width: 0; }
     .nombre { font: var(--t-cuerpo-fuerte); color: var(--text); overflow-wrap: anywhere; }

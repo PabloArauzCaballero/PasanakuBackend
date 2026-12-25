@@ -92,7 +92,7 @@ const FILTROS: Segmento[] = [
     <ap-dialogo-de-confirmacion [titulo]="'¿Retirar «' + (aRetirar()?.titulo ?? '') + '»?'" descripcion="Deja de verse en la tienda y no se puede volver a publicar. Las compras ya hechas siguen su curso." textoDeConfirmar="Retirar producto" [destructivo]="true" [cargando]="!!ocupado()" [(abierto)]="confirmando" (confirmar)="retirarConfirmado()" />
   `,
   styles: `
-    :host { display: grid; gap: var(--s4); }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
     ap-selector-segmentado { max-width: 100%; overflow-x: auto; }
     .encabezado { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s3); }
     .botones { display: flex; flex-wrap: wrap; gap: var(--s2); }

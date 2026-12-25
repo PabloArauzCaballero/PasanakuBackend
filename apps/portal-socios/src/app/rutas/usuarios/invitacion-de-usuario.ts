@@ -13,7 +13,7 @@ import { faltaDe, type Acceso, type MiAlcance } from './dominio/permisos'
 import { EditorDeAcceso } from './editor-de-acceso'
 
 type CampoDeInvitacion = 'nombre' | 'correo' | 'telefono' | 'fechaNacimiento'
-const POR_CODIGO: Partial<Record<string, CampoDeInvitacion>> = { 'AP-CU145-01': 'correo', 'AP-CU145-07': 'correo', 'AP-CU145-10': 'telefono' }
+const POR_CODIGO: Partial<Record<string, CampoDeInvitacion>> = { 'AP-CU145-01': 'correo', 'AP-CU145-07': 'correo' }
 
 /**
  * CU-145 · invitar a una persona al portal. Identidad le manda el enlace por correo; el correo no se vuelve a mostrar después

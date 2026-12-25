@@ -7,18 +7,11 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.SinContextoDeSesion;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import jakarta.servlet.FilterChain;
-import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletException;
-import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.Part;
-import java.io.BufferedReader;
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -252,50 +245,6 @@ public class FiltroDeIdempotenciaPersistida extends OncePerRequestFilter {
             return MessageDigest.getInstance("SHA-256");
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-256 no disponible", e);
-        }
-    }
-
-    /** El cuerpo ya se leyo para calcular la huella: se lo vuelve a ofrecer al controlador. */
-    private static final class PeticionRepetible extends HttpServletRequestWrapper {
-
-        private final byte[] cuerpo;
-
-        PeticionRepetible(HttpServletRequest peticion, byte[] cuerpo) {
-            super(peticion);
-            this.cuerpo = cuerpo;
-        }
-
-        @Override
-        public ServletInputStream getInputStream() {
-            ByteArrayInputStream origen = new ByteArrayInputStream(cuerpo);
-            return new ServletInputStream() {
-                @Override
-                public boolean isFinished() {
-                    return origen.available() == 0;
-                }
-
-                @Override
-                public boolean isReady() {
-                    return true;
-                }
-
-                @Override
-                public void setReadListener(ReadListener oyente) {
-                    throw new UnsupportedOperationException("lectura asincrona no soportada");
-                }
-
-                @Override
-                public int read() {
-                    return origen.read();
-                }
-            };
-        }
-
-        @Override
-        public BufferedReader getReader() {
-            String codificacion = getCharacterEncoding();
-            Charset juego = codificacion == null ? StandardCharsets.UTF_8 : Charset.forName(codificacion);
-            return new BufferedReader(new InputStreamReader(getInputStream(), juego));
         }
     }
 }

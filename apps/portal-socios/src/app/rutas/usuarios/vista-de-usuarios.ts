@@ -75,7 +75,7 @@ import { InvitacionDeUsuario } from './invitacion-de-usuario'
     <ap-dialogo-de-confirmacion [titulo]="'¿Revocar el acceso de ' + (elegido()?.nombre ?? '') + '?'" descripcion="Deja de poder entrar al portal de tu negocio en este momento, aunque tenga la sesión abierta. Si trabaja en otro negocio, ahí no cambia nada. Para volver a darle acceso, lo invitás de nuevo." textoDeConfirmar="Revocar acceso" [destructivo]="true" [cargando]="ocupado() === 'revocacion'" [(abierto)]="revocando" (confirmar)="revocar()" />
   `,
   styles: `
-    :host { display: grid; gap: var(--s4); }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
     .encabezado { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s3); }
     .nombre { display: block; font: var(--t-cuerpo-fuerte); color: var(--text); }
     .sub { display: block; font: var(--t-ayuda); color: var(--text-3); }
@@ -113,7 +113,7 @@ export class VistaDeUsuarios {
   protected readonly sinCambios = computed(() => !!this.elegido() && mismoAcceso(this.acceso(), accesoDelUsuario(this.elegido()!)))
   protected readonly columnas: Columna<Usuario>[] = [
     { clave: 'nombre', titulo: 'Persona' }, { clave: 'rol', titulo: 'Qué puede hacer' }, { clave: 'estado', titulo: 'Acceso' },
-    { clave: 'creadoEn', titulo: 'Desde' }, { clave: 'representanteId', titulo: 'Acciones' },
+    { clave: 'creadoEn', titulo: 'Desde' }, { clave: 'representanteId', titulo: 'Acciones', fijaDerecha: true },
   ]
 
   protected detalle(u: Usuario): string {
