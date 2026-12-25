@@ -96,6 +96,7 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 | H2.S3.M12 | Adjuntar el archivo de la factura, y no perder el borrador al cerrar | Se ve el adjunto en la ficha; al volver, lo escrito sigue | prueba de la pantalla → verde | TODO |
 | H2.S3.M13 | «Sin asentar» en facturas, pagos y cobros mientras no haya asiento | Sin enlace lo dice; con enlace no | pruebas de `contabilidad/` y `visual-gasto-y-cobro.e2e.ts` → verde | HECHO |
 | H2.S3.M14 | La cuenta con un cobro dice a quién acudir si está mal | Con cobros lo dice; sin cobros no | `pantalla-de-cobros.spec.ts` → verde | HECHO |
+| H2.S3.M15 | Listado de los estados financieros generados, con rastro de lectura y descarga; entra junto con E13 -h23 | Auditoría los encuentra y descarga sin generar; cada lectura deja su fila | `CU106ListadoTest`, `ErpPeriodosWebTest` y `visual-estados-generados.e2e.ts` → verde | HECHO |
 
 ### H2.S4 — Cierre
 **CA:** el recorrido completo cuadra. **DoD:** REPORTE con la regla 91.6. **Estado:** TODO

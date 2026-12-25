@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 44 / 52 — 84,6 %.**
+> **AVANCE: 45 / 53 — 84,9 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -46,6 +46,7 @@
 | H2.S4.M1 | Los dos servicios juntos, con el libro apagado y vuelto a prender: un asiento por documento, avisos repetidos sin efecto, contra-asiento al anular, debe = haber | [salida](./evidencia/h9-dos-servicios.txt), rama -h9 | PASS. También: el reverso que llega antes que el alta, y un aviso perdido que se recupera con el reenvío |
 | H2.S3.M13 | «Sin asentar» en facturas, pagos y cuentas por cobrar; en tablet, «Pagada en parte» y «Cobrada en parte» ya no quedan tapadas por las acciones | `visual-gasto-y-cobro.e2e.ts` (red simulada), 3 anchos × 2 temas | PASS: 29 recorridos visuales; 2017 pruebas de pantalla |
 | H2.S3.M14 | Con un cobro registrado, la fila dice que no se anula desde ahí y que se avise a Contabilidad | `pantalla-de-cobros.spec.ts` y `visual-gasto-y-cobro.e2e.ts`, rama -h8 17498b358 | PASS: 286 pruebas de contabilidad, 6 visuales |
+| H2.S3.M15 | Los estados financieros generados se listan y se descargan sin generarlos; cada lectura y cada descarga queda en la bitácora | `CU106ListadoTest`, `ErpPeriodosWebTest`, `visual-estados-generados.e2e.ts` (red simulada), rama -h10 | PASS: 2024 pruebas de pantalla, 3 anchos × 2 temas con sus cuatro estados |
 
 ## A medias
 ninguna
