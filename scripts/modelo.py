@@ -200,10 +200,10 @@ LECTURA_DE_REPORTES = {
 # no es dueño de ningun esquema y no escribe en ningun lado. El outbox de cada servicio se agrega en generar_ddl.py.
 LECTOR_DE_ALARMAS = "rol_alarmas"
 LECTURA_DE_ALARMAS = {
-    "aportes.obligacion_aporte": ("saldo_pendiente", "estado", "fecha_fin_gracia"),
+    "aportes.obligacion_aporte": ("saldo_pendiente", "estado", "fecha_fin_gracia", "grupo_id", "moneda"),
     "nucleo_financiero.conciliacion_custodia": ("cuenta_custodia_id", "fecha", "ejecutada_en", "saldo_custodia",
-                                                "saldo_dinero_electronico"),
-    "nucleo_financiero.cuenta_custodia": ("id", "estado"),
+                                                "saldo_dinero_electronico", "diferencia"),
+    "nucleo_financiero.cuenta_custodia": ("id", "estado", "tipo", "moneda"),
 }
 LECTURA_DEL_OUTBOX_PARA_ALARMAS = ("estado", "ocurrido_en", "tomado_en")
 
