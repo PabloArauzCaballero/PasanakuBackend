@@ -103,7 +103,7 @@ class CU13RechazosTest extends BaseDeBilletera {
         UUID cuenta = billeteraCon("1000.00", usuario);
         ContextoSesion ctx = contextoDe(usuario);
         SalidaRetencion a = transaccion.execute(
-                e -> retencionCU.retener(EntradaRetencion.simple(cuenta, bob("200.00"), "DISPUTA"), ctx));
+                e -> retencionCU.retener(EntradaRetencion.simple(cuenta, bob("200.00"), "COMISION_PENDIENTE"), ctx));
         transaccion.execute(e -> retencionCU.retener(EntradaRetencion.simple(cuenta, bob("300.00"), "DISPUTA"), ctx));
 
         assertThat(contar("SELECT saldo_retenido::int FROM nucleo_financiero.cuenta_billetera WHERE id = ?", cuenta))

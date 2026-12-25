@@ -172,7 +172,8 @@ class CU13InversionTest extends BaseDeInversiones {
                 .satisfies(
                         e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU13-05"));
 
-        transaccion.execute(t -> retencionCU.liberar(retencion, contextoDe(usuario)));
+        // R-BIL-51: la de una orden de inversion la libera el sistema, no el titular.
+        transaccion.execute(t -> retencionCU.liberar(retencion, ContextoSesion.deSistema(usuario, servicio.traza())));
         assertThatThrownBy(() -> debitar("deb-8b", retencion, "300.00", servicio))
                 .satisfies(
                         e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU13-03"));

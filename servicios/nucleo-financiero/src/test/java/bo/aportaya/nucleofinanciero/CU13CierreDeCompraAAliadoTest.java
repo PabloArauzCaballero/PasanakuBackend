@@ -116,9 +116,9 @@ class CU13CierreDeCompraAAliadoTest extends BaseDePagoAlAliado {
 
     @Test
     @DisplayName(
-            "concurrencia: una retención de otro motivo (DISPUTA, APORTE_PROGRAMADO) se sigue cerrando por /cierre del titular, LIBERADA y EJECUTADA (no regresión de F1-bis)")
+            "concurrencia: una retención de otro motivo (COMISION_PENDIENTE, APORTE_PROGRAMADO) se sigue cerrando por /cierre del titular, LIBERADA y EJECUTADA (no regresión de F1-bis)")
     void otrosMotivosSiguenCerrandosePorCierre() {
-        UUID aLiberar = retenerPorElTitular("DISPUTA", "10.00");
+        UUID aLiberar = retenerPorElTitular("COMISION_PENDIENTE", "10.00");
         UUID aEjecutar = retenerPorElTitular("APORTE_PROGRAMADO", "20.00");
 
         var liberada = transaccion.execute(t -> retencionCU.liberar(aLiberar, contextoDe(usuario)));
@@ -129,7 +129,7 @@ class CU13CierreDeCompraAAliadoTest extends BaseDePagoAlAliado {
         assertThat(estadoDe(aLiberar)).isEqualTo("LIBERADA");
         assertThat(estadoDe(aEjecutar)).isEqualTo("EJECUTADA");
         assertThat(estadoDe(retencion)).as("la de la compra no se toca").isEqualTo("VIGENTE");
-        System.out.println("F1BIS | no regresion: titular /cierre DISPUTA -> LIBERADA, APORTE_PROGRAMADO -> EJECUTADA");
+        System.out.println("F1BIS | no regresion: titular /cierre COMISION_PENDIENTE -> LIBERADA, APORTE_PROGRAMADO -> EJECUTADA");
     }
 
     UUID retenerPorElTitular(String motivo, String monto) {

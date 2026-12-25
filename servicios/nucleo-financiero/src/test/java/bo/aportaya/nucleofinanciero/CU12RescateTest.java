@@ -119,7 +119,7 @@ class CU12RescateTest extends BaseDeInversiones {
                 """
                 INSERT INTO nucleo_financiero.retencion_saldo
                     (id, cuenta_billetera_id, motivo, monto, estado, expira_en, creada_en)
-                VALUES (?, ?, 'ORDEN_AUTORIDAD', ?, 'VIGENTE', now() + interval '1 day', now())
+                VALUES (?, ?, 'ENTREGA_EN_CURSO', ?, 'VIGENTE', now() + interval '1 day', now())
                 """,
                 inmovilizada,
                 custodia,

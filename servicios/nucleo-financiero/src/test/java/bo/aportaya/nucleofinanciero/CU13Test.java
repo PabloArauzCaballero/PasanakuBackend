@@ -113,7 +113,7 @@ class CU13Test extends BaseDeBilletera {
         UUID cuenta = billeteraCon("1000.00", usuario);
         ContextoSesion ctx = contextoDe(usuario);
         SalidaRetencion retencion = transaccion.execute(
-                e -> retencionCU.retener(EntradaRetencion.simple(cuenta, bob("400.00"), "DISPUTA"), ctx));
+                e -> retencionCU.retener(EntradaRetencion.simple(cuenta, bob("400.00"), "COMISION_PENDIENTE"), ctx));
 
         SalidaCierre primera = transaccion.execute(e -> retencionCU.liberar(retencion.retencionId(), ctx));
 
