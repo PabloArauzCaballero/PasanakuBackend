@@ -215,6 +215,15 @@ class PdfDeDocumentoTest {
                 .hasMessage("El numero de la celda 2 de la fila 1 no entra en su columna.");
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1})
+    @DisplayName("sin un tope de paginas valido no hay PDF: falla antes de generar nada")
+    void sinTopeNoHayPdf(int tope) {
+        assertThatThrownBy(() -> PdfDeDocumento.para(UUID.randomUUID(), tope))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("tope de paginas");
+    }
+
     @Test
     @DisplayName("inválido: pasar el tope de páginas corta en el acto con un error; nunca sale un extracto incompleto")
     void topeDePaginas() {

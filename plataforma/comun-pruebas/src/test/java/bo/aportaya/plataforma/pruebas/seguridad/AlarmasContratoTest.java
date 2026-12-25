@@ -58,7 +58,8 @@ class AlarmasContratoTest {
             "sin_superusuario",
             "compras_a_medio_pedir",
             "restituciones_pendientes",
-            "requerimiento_por_vencer");
+            "requerimiento_por_vencer",
+            "correo_cerca_del_tope");
     private static final Pattern ESCRITURA =
             Pattern.compile("(?i)\\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|copy)\\b");
     private static final Pattern PARAMETRO = Pattern.compile("(?<![:\\w]):([a-z_]+)\\b");

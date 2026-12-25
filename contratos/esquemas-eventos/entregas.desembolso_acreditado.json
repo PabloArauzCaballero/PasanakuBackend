@@ -21,7 +21,10 @@
       "type": "string"
     },
     "numeroDePago": {},
-    "referenciaProveedor": {}
+    "referenciaProveedor": {},
+    "usuarioId": {
+      "type": "string"
+    }
   },
   "required": [
     "acreditadoEn",

@@ -19,6 +19,7 @@
     "monto": "importe exacto en texto (no lo lee transparencia)",
     "moneda": "ISO-4217 (no la lee transparencia)",
     "numeroDePago": "entero desde 1; mayor que 1 si el banco devolvio un pago anterior de esa entrega (no lo lee transparencia)",
+    "usuarioId": "uuid de la persona que cobro, para que notificaciones le avise (desde 2026-12-25; no lo lee transparencia); no va si no se sabe",
     "asiento": "propuesta de asiento para el mayor (no la lee transparencia)"
   },
   "consumidorExige": ["entregaId", "grupoId", "acreditadoEn"],
@@ -30,6 +31,7 @@
     "monto": "1500.00",
     "moneda": "BOB",
     "numeroDePago": 1,
+    "usuarioId": "d0000000-0000-4000-8000-000000000031",
     "asiento": {}
   },
   "garantias": [

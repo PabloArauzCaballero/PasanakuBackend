@@ -112,6 +112,15 @@ aportaya:
       proveedor: ${NOTIFICACIONES_CORREO_PROVEEDOR:simulado}
       # Por request HTTP (token y envio). CU-83 corta la llamada entera en `envios.tiempo-maximo-del-proveedor`.
       tiempo-maximo: PT2S
+      # Correos en 24 horas corridas por la casilla de Gmail, de TODO AportaYa. Google publica 500 por dia para una cuenta
+      # @gmail.com (support.google.com/mail/answer/22839) y 2.000 en 24 horas para Google Workspace pago
+      # (support.google.com/a/answer/166852); leido el 2026-12-25. 500 sirve para las dos. Al pasarse, Google corta la casilla
+      # hasta 24 horas, codigos de ingreso incluidos.
+      tope-diario: ${NOTIFICACIONES_CORREO_TOPE_DIARIO:500}
+      # De ese tope, lo que solo usa la seguridad de la cuenta. Incluye los codigos e invitaciones que manda identidad por la
+      # misma casilla, que este servicio no cuenta. SINTETICO, a confirmar con el uso real.
+      reservado-para-seguridad: ${NOTIFICACIONES_CORREO_RESERVADO:200}
+      aviso-por-ciento: 70           # del tope: escribe en el registro y dispara la alarma ALR-05 (decision del 2026-12-25)
       gmail:
         client-id: ${GMAIL_CLIENT_ID:}
         client-secret: ${GMAIL_CLIENT_SECRET:}

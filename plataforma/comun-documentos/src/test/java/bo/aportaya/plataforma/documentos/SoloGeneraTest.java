@@ -5,8 +5,10 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.tngtech.archunit.core.domain.JavaClass;
-import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.junit.AnalyzeClasses;
+import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchRule;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -15,6 +17,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** PDFBox entro solo para generar (ADR-098): interpretar un PDF ajeno es otra superficie de ataque y otra decision. */
+@AnalyzeClasses(packages = "bo.aportaya.plataforma.documentos", importOptions = ImportOption.DoNotIncludeTests.class)
 class SoloGeneraTest {
 
     /**
@@ -45,19 +48,11 @@ class SoloGeneraTest {
 
     private static final String ESTRUCTURA = "org.apache.pdfbox.pdmodel.documentinterchange.";
 
-    @Test
-    @DisplayName("el código de producción usa solo las clases de PDFBox que escriben; ninguna que abra un PDF")
-    void noAbrePdf() {
-        var produccion = new ClassFileImporter()
-                .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
-                .importPackages("bo.aportaya.plataforma.documentos");
-        assertThat(produccion).isNotEmpty();
-
-        noClasses()
-                .should()
-                .dependOnClassesThat(describe("no estan en la lista de lo permitido", SoloGeneraTest::ajena))
-                .check(produccion);
-    }
+    /** El código de producción usa solo las clases de PDFBox que escriben; ninguna que abra un PDF. */
+    @ArchTest
+    static final ArchRule NO_ABRE_PDF = noClasses()
+            .should()
+            .dependOnClassesThat(describe("no estan en la lista de lo permitido", SoloGeneraTest::ajena));
 
     private static boolean ajena(JavaClass clase) {
         String nombre = clase.getName();

@@ -269,6 +269,14 @@ Entonces usa el adaptador anterior sin llamar a Gmail
 Dado un rechazo 503 de Gmail
 Cuando se reintenta el envio
 Entonces conserva el mismo Message-ID y supera PROVEEDOR_NO_DISPONIBLE
+
+Dado el tope diario del correo lleno para lo obligatorio
+Cuando se despacha
+Entonces la seguridad sale igual y lo obligatorio espera en la cola sin gastar intentos ni ir a la cola muerta
+
+Dado que Gmail corta por cuota
+Cuando se despacha muchas veces
+Entonces el aviso sigue en la cola, sin gastar intentos ni bajar la salud del proveedor
 ```
 
 ## Ver también

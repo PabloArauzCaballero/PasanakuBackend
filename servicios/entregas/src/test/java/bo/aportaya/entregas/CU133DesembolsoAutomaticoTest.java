@@ -102,6 +102,17 @@ class CU133DesembolsoAutomaticoTest extends BaseDeSagaAutomatica {
         System.out.println("EVIDENCIA asiento · SUMA debe=" + debe + " haber=" + haber + " neto de la entrega=6000.00");
         assertThat(debe).isEqualByComparingTo(haber).isEqualByComparingTo("6000.00");
         assertThat(eventos("entregas.desembolso_acreditado", orden)).isEqualTo(1);
+        assertThat(dslFixtura.fetchValue(
+                        """
+                        SELECT e.payload->>'usuarioId' = t.titular_usuario_id::text
+                          FROM entregas.evento_dominio e
+                          JOIN entregas.entrega_fondo f ON f.id = (e.payload->>'entregaId')::uuid
+                          JOIN entregas.turno_del_grupo t ON t.turno_id = f.turno_id
+                         WHERE e.tipo = 'entregas.desembolso_acreditado' AND e.agregado_id = ?
+                        """,
+                        orden))
+                .as("a quien avisarle que cobro")
+                .isEqualTo(true);
         System.out.println(
                 "EVIDENCIA saga · entrega=" + entrega + " orden=" + orden + " estado_saga=COMPLETADA paso=4");
     }
