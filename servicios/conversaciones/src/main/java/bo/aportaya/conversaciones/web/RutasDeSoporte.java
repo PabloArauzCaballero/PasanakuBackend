@@ -1,6 +1,5 @@
 package bo.aportaya.conversaciones.web;
 
-import bo.aportaya.conversaciones.aplicacion.chat.CU152Adjuntos.ArchivoSubido;
 import bo.aportaya.conversaciones.aplicacion.soporte.AdjuntosDelTicket;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU160Conversar;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU160Conversar.Lado;
@@ -8,7 +7,6 @@ import bo.aportaya.conversaciones.aplicacion.soporte.CU160PedirAyuda;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU160PedirAyuda.Pedido;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.Referencia;
 import bo.aportaya.conversaciones.aplicacion.tiempo_real.CU153EmitirBoleto;
-import bo.aportaya.conversaciones.dominio.soporte.ErroresDeSoporte;
 import bo.aportaya.conversaciones.dominio.tiempo_real.AmbitoDeBoleto;
 import bo.aportaya.conversaciones.web.generado.modelo.AdjuntoDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.AtencionDeSoporte;
@@ -21,7 +19,7 @@ import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeMensajesDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeTickets;
 import bo.aportaya.conversaciones.web.generado.modelo.Ticket;
 import bo.aportaya.conversaciones.web.soporte.MapeoDeSoporte;
-import bo.aportaya.conversaciones.web.tiempo_real.RutaDelSocket;
+import bo.aportaya.conversaciones.web.soporte.RespuestasDelTicket;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.UUID;
@@ -39,9 +37,7 @@ import org.springframework.web.multipart.MultipartFile;
 abstract class RutasDeSoporte extends RutasDeTiempoReal {
 
     private ObjectProvider<CU160PedirAyuda> pedir;
-    private ObjectProvider<CU160Conversar> conversar;
-    private ObjectProvider<AdjuntosDelTicket> adjuntosDeTicket;
-    private ObjectProvider<CU153EmitirBoleto> boletos;
+    private RespuestasDelTicket hilo;
 
     @Autowired
     void conSoporte(
@@ -50,9 +46,8 @@ abstract class RutasDeSoporte extends RutasDeTiempoReal {
             ObjectProvider<AdjuntosDelTicket> adjuntosDeTicket,
             ObjectProvider<CU153EmitirBoleto> boletos) {
         this.pedir = pedir;
-        this.conversar = conversar;
-        this.adjuntosDeTicket = adjuntosDeTicket;
-        this.boletos = boletos;
+        this.hilo = new RespuestasDelTicket(
+                conversar, adjuntosDeTicket, boletos, this::sesion, RutasDeMensajes::ipDeLaPeticion);
     }
 
     @Override
@@ -105,7 +100,7 @@ abstract class RutasDeSoporte extends RutasDeTiempoReal {
     @Permiso("PARTICIPANTE")
     public ResponseEntity<MensajeDeTicket> escribirEnMiTicket(UUID ticketId, EntradaMensajeDeTicket e) {
         Traza.marcarCasoDeUso("CU-160", ticketId.toString());
-        return escribir(ticketId, Lado.PERSONA, e);
+        return hilo.escribir(ticketId, Lado.PERSONA, e);
     }
 
     @Override
@@ -113,84 +108,36 @@ abstract class RutasDeSoporte extends RutasDeTiempoReal {
     public ResponseEntity<PaginaDeMensajesDeTicket> listarMensajesDeMiTicket(
             UUID ticketId, Long antesDeSecuencia, Long despuesDeSecuencia, Integer limite) {
         Traza.marcarCasoDeUso("CU-160", ticketId.toString());
-        return mensajes(ticketId, Lado.PERSONA, antesDeSecuencia, despuesDeSecuencia, limite);
+        return hilo.mensajes(ticketId, Lado.PERSONA, antesDeSecuencia, despuesDeSecuencia, limite);
     }
 
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<AdjuntoDeTicket> subirAdjuntoAMiTicket(UUID ticketId, MultipartFile archivo) {
         Traza.marcarCasoDeUso("CU-160", ticketId.toString());
-        return subir(ticketId, Lado.PERSONA, archivo);
+        return hilo.subir(ticketId, Lado.PERSONA, archivo);
     }
 
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<Resource> verAdjuntoDeMiTicket(UUID ticketId, UUID adjuntoId) {
         Traza.marcarCasoDeUso("CU-160", ticketId.toString());
-        return verAdjunto(ticketId, adjuntoId, Lado.PERSONA);
+        return hilo.verAdjunto(ticketId, adjuntoId, Lado.PERSONA);
     }
 
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<Void> marcarLeidoMiTicket(UUID ticketId, EntradaLectura e) {
         Traza.marcarCasoDeUso("CU-160", ticketId.toString());
-        return leer(ticketId, Lado.PERSONA, e);
+        return hilo.leer(ticketId, Lado.PERSONA, e);
     }
 
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<BoletoDeTiempoReal> emitirBoletoDeSoporte() {
         Traza.marcarCasoDeUso("CU-160", "boleto");
-        return boleto(AmbitoDeBoleto.SOPORTE_PERSONA);
+        return hilo.boleto(AmbitoDeBoleto.SOPORTE_PERSONA);
     }
 
     // ---------------------------------------------------------------- comun a los dos lados
-
-    final ResponseEntity<MensajeDeTicket> escribir(UUID ticketId, Lado lado, EntradaMensajeDeTicket e) {
-        var v = conversar
-                .getObject()
-                .escribir(ticketId, lado, e.getIdCliente(), e.getTexto(), e.getAdjuntoId(), sesion().actual());
-        return ResponseEntity.status(v.repetido() ? HttpStatus.OK : HttpStatus.CREATED)
-                .body(MapeoDeSoporte.mensaje(v));
-    }
-
-    final ResponseEntity<PaginaDeMensajesDeTicket> mensajes(
-            UUID ticketId, Lado lado, Long antes, Long despues, Integer limite) {
-        return ResponseEntity.ok(MapeoDeSoporte.mensajes(conversar
-                .getObject()
-                .listar(ticketId, lado, antes, despues, limite, ipDeLaPeticion(), sesion().actual())));
-    }
-
-    final ResponseEntity<AdjuntoDeTicket> subir(UUID ticketId, Lado lado, MultipartFile archivo) {
-        byte[] contenido;
-        try {
-            contenido = archivo.getBytes();
-        } catch (java.io.IOException ilegible) {
-            throw ErroresDeSoporte.adjuntoNoAdmitido("no se pudo leer el archivo");
-        }
-        var v = adjuntosDeTicket
-                .getObject()
-                .subir(ticketId, lado, new ArchivoSubido(archivo.getSize(), contenido), sesion().actual());
-        return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeSoporte.adjunto(v));
-    }
-
-    final ResponseEntity<Resource> verAdjunto(UUID ticketId, UUID adjuntoId, Lado lado) {
-        return MapeoDeSoporte.foto(
-                adjuntosDeTicket.getObject().ver(ticketId, adjuntoId, lado, ipDeLaPeticion(), sesion().actual()));
-    }
-
-    final ResponseEntity<Void> leer(UUID ticketId, Lado lado, EntradaLectura e) {
-        conversar.getObject().leer(ticketId, lado, e.getHastaSecuencia(), sesion().actual());
-        return ResponseEntity.noContent().build();
-    }
-
-    final ResponseEntity<BoletoDeTiempoReal> boleto(AmbitoDeBoleto ambito) {
-        var emitido = boletos.getObject().emitir(sesion().actual(), sesion().idDeLaSesion(), ambito);
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(new BoletoDeTiempoReal(
-                        emitido.boleto(),
-                        emitido.venceEn(),
-                        BoletoDeTiempoReal.RutaEnum.fromValue(RutaDelSocket.RUTA_PUBLICA),
-                        BoletoDeTiempoReal.SubprotocoloEnum.fromValue(RutaDelSocket.SUBPROTOCOLO)));
-    }
 }

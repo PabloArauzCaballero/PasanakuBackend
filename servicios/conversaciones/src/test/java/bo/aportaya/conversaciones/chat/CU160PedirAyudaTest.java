@@ -102,6 +102,14 @@ class CU160PedirAyudaTest extends BaseDeSoporte {
     }
 
     @Test
+    @DisplayName("rls: el horario se consulta con el rol del servicio, y dice si ahora se atiende")
+    void horario() {
+        assertThat(pedir.atencion().abiertoAhora()).as("lunes 9:00").isTrue();
+        reloj.avanzar(Duration.ofHours(12));
+        assertThat(pedir.atencion().abiertoAhora()).as("lunes 21:00").isFalse();
+    }
+
+    @Test
     @DisplayName("Dado un ticket cerrado · Cuando la persona escribe · Entonces recibe 409 AP-CU160-03")
     void cerrado() {
         UUID persona = usuario();

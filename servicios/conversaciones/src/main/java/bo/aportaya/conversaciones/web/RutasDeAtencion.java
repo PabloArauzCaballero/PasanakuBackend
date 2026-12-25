@@ -1,8 +1,11 @@
 package bo.aportaya.conversaciones.web;
 
+import bo.aportaya.conversaciones.aplicacion.soporte.AdjuntosDelTicket;
+import bo.aportaya.conversaciones.aplicacion.soporte.CU160Conversar;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU160Conversar.Lado;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU161Atender;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU161Bandeja;
+import bo.aportaya.conversaciones.aplicacion.tiempo_real.CU153EmitirBoleto;
 import bo.aportaya.conversaciones.dominio.soporte.FiltroDeBandeja;
 import bo.aportaya.conversaciones.dominio.tiempo_real.AmbitoDeBoleto;
 import bo.aportaya.conversaciones.web.generado.modelo.AdjuntoDeTicket;
@@ -28,6 +31,7 @@ import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeNotas;
 import bo.aportaya.conversaciones.web.generado.modelo.PrioridadDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.TicketEnAtencion;
 import bo.aportaya.conversaciones.web.soporte.MapeoDeSoporte;
+import bo.aportaya.conversaciones.web.soporte.RespuestasDelTicket;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.List;
@@ -47,11 +51,19 @@ abstract class RutasDeAtencion extends RutasDeSoporte {
 
     private ObjectProvider<CU161Bandeja> bandeja;
     private ObjectProvider<CU161Atender> atender;
+    private RespuestasDelTicket hilo;
 
     @Autowired
-    void conAtencion(ObjectProvider<CU161Bandeja> bandeja, ObjectProvider<CU161Atender> atender) {
+    void conAtencion(
+            ObjectProvider<CU161Bandeja> bandeja,
+            ObjectProvider<CU161Atender> atender,
+            ObjectProvider<CU160Conversar> conversar,
+            ObjectProvider<AdjuntosDelTicket> adjuntos,
+            ObjectProvider<CU153EmitirBoleto> boletos) {
         this.bandeja = bandeja;
         this.atender = atender;
+        this.hilo =
+                new RespuestasDelTicket(conversar, adjuntos, boletos, this::sesion, RutasDeMensajes::ipDeLaPeticion);
     }
 
     @Override
@@ -93,35 +105,35 @@ abstract class RutasDeAtencion extends RutasDeSoporte {
     public ResponseEntity<PaginaDeMensajesDeTicket> listarMensajesEnAtencion(
             UUID ticketId, Long antesDeSecuencia, Long despuesDeSecuencia, Integer limite) {
         Traza.marcarCasoDeUso("CU-161", ticketId.toString());
-        return mensajes(ticketId, Lado.SOPORTE, antesDeSecuencia, despuesDeSecuencia, limite);
+        return hilo.mensajes(ticketId, Lado.SOPORTE, antesDeSecuencia, despuesDeSecuencia, limite);
     }
 
     @Override
     @Permiso("TICKET_ATENDER")
     public ResponseEntity<MensajeDeTicket> responderTicket(UUID ticketId, EntradaMensajeDeTicket e) {
         Traza.marcarCasoDeUso("CU-161", ticketId.toString());
-        return escribir(ticketId, Lado.SOPORTE, e);
+        return hilo.escribir(ticketId, Lado.SOPORTE, e);
     }
 
     @Override
     @Permiso("TICKET_ATENDER")
     public ResponseEntity<AdjuntoDeTicket> subirAdjuntoEnAtencion(UUID ticketId, MultipartFile archivo) {
         Traza.marcarCasoDeUso("CU-161", ticketId.toString());
-        return subir(ticketId, Lado.SOPORTE, archivo);
+        return hilo.subir(ticketId, Lado.SOPORTE, archivo);
     }
 
     @Override
     @Permiso("TICKET_ATENDER")
     public ResponseEntity<Resource> verAdjuntoEnAtencion(UUID ticketId, UUID adjuntoId) {
         Traza.marcarCasoDeUso("CU-161", ticketId.toString());
-        return verAdjunto(ticketId, adjuntoId, Lado.SOPORTE);
+        return hilo.verAdjunto(ticketId, adjuntoId, Lado.SOPORTE);
     }
 
     @Override
     @Permiso("TICKET_ATENDER")
     public ResponseEntity<Void> marcarLeidoEnAtencion(UUID ticketId, EntradaLectura e) {
         Traza.marcarCasoDeUso("CU-161", ticketId.toString());
-        return leer(ticketId, Lado.SOPORTE, e);
+        return hilo.leer(ticketId, Lado.SOPORTE, e);
     }
 
     @Override
@@ -199,6 +211,6 @@ abstract class RutasDeAtencion extends RutasDeSoporte {
     @Permiso("TICKET_ATENDER")
     public ResponseEntity<BoletoDeTiempoReal> emitirBoletoDeAtencion() {
         Traza.marcarCasoDeUso("CU-161", "boleto");
-        return boleto(AmbitoDeBoleto.SOPORTE_OPERADOR);
+        return hilo.boleto(AmbitoDeBoleto.SOPORTE_OPERADOR);
     }
 }
