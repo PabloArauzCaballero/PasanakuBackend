@@ -81,6 +81,9 @@ info:
     `claveIdempotencia` = la `Idempotency-Key` de la retencion. Sin ella AP-CU13-12; si no vale, AP-CU13-13; no se aparta nada.
     Repetir la misma clave devuelve la misma retencion. Ningun cliente usaba ese motivo; no tiene interruptor.
     El motivo de la version menor: el resto del contrato no cambia y nadie llama a esa variante.
+    3.0.1 (2026-12-25) · CORRECCION. `SalidaRetiro.estado` suma EN_PROCESO y REVERSADA: repetir con la misma clave un retiro que
+    ya habia avanzado respondia 500, y ahora devuelve su recibo. `BilleteraDeSocio.cuentaBancaria`, prometida desde 1.10.0,
+    llega completa a quien tiene el rol ADMIN en el socio; antes llegaba siempre nula y el portal no dejaba retirar.
 
 
     3.0.0 (2026-12-25) · PAGAR POR QR, TRANSFERIR Y COMPRAR PIDEN SIEMPRE SEGUNDO FACTOR (decision del usuario, sin importar
@@ -2543,7 +2546,7 @@ components:
       required: [ordenRetiroId, estado, costoRetiro, montoNeto, retencionId]
       properties:
         ordenRetiroId: { type: string, format: uuid }
-        estado:        { type: string, enum: [PENDIENTE, AUTORIZADA, PAGADA, RECHAZADA] }
+        estado:        { type: string, enum: [PENDIENTE, AUTORIZADA, EN_PROCESO, PAGADA, RECHAZADA, REVERSADA] }
         costoRetiro:   { $ref: '#/components/schemas/Dinero' }
         montoNeto:     { $ref: '#/components/schemas/Dinero' }
         retencionId:   { type: string, format: uuid }
@@ -3416,7 +3419,9 @@ components:
         porLiberar: { $ref: '#/components/schemas/Dinero' }
         enRetiro: { $ref: '#/components/schemas/Dinero' }
         retirosHabilitados: { type: boolean, description: La bandera del entorno (D4); el portal oculta el boton si es false }
-        cuentaBancaria: { oneOf: [ { $ref: '#/components/schemas/CuentaBancariaDeSocio' }, { type: 'null' } ] }
+        cuentaBancaria:
+          description: Donde se paga el retiro. Nula si no hay ninguna, o si quien consulta no es ADMIN del socio.
+          oneOf: [ { $ref: '#/components/schemas/CuentaBancariaDeSocio' }, { type: 'null' } ]
         calculadoEn: { type: string, format: date-time }
     MovimientoDeSocio:
       type: object
