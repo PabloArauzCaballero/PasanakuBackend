@@ -72,7 +72,10 @@
 | H3.S2.M12 | La cabecera del sitio no se mueve cuando llega la ayuda (#1027) | nada se mueve ni se desborda, en 5 anchos y 2 temas | `cabecera-estable`: 6 de 7 mal con el código viejo, 7 de 7 bien con el nuevo; capturas miradas | HECHO |
 | H3.S2.M13 | El guion del esquema frena sin `BYPASSRLS` (#1028) | la base queda idéntica | `ensayo/permiso-esquema.sh` | HECHO |
 | H3.S2.M14 | Alta de cliente completa y rol a personal, después del pase | 0 pasos mal | `ensayo/alta.py` | HECHO |
-| H3.S2.M15 | Grafana con dirección https e ingreso, preparado sin publicar | se entra solo con clave; Prometheus y Loki no se ven desde afuera | ensayo en Docker | TODO |
+| H3.S2.M15 | Grafana con dirección https e ingreso, preparado sin publicar | se entra solo con clave; Prometheus y Loki no se ven desde afuera | `probar_grafana.sh`: 27 comprobaciones, 0 fallas (#1030) | HECHO |
+| H3.S2.M16 | Ningún servicio desplegado arranca sin su cuenta (#1038) | los once, con y sin cuenta | `ensayo/cuentas-de-servicio.sh` | HECHO |
+| H3.S2.M17 | Ningún texto público promete cobertura del fondo (#1039) | sin promesas en lo compilado | búsqueda en `dist` y capturas miradas | HECHO |
+| H3.S2.M18 | Transferir y comprar sin código se rechaza, con comando para la guía | 422 y saldo igual | ensayo sobre el banco, cuando entre #1037 | BLOQUEADO |
 
 ## H4 — Pases abiertos
 **CA:** Dado el aviso de la orquestadora, cuando se abre cada PR, entonces no tiene conflictos y su CI está en verde.

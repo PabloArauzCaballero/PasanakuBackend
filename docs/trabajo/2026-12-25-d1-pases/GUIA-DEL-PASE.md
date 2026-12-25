@@ -36,11 +36,17 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
 
 **Todavía no redesplegar desde Coolify.** La más importante es `URL_BACKOFFICE`: sin ella nadie puede entrar.
 
+- **`TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` van en `true`.** Rigen al reabrir, junto con la app web nueva. Quien tenga
+  una app instalada vieja **no va a poder transferir ni comprar** hasta actualizarla: recibe un error y no se mueve plata. Avisarlo ese día y
+  repartir la app nueva recién después del pase.
+- **`NOTIFICACIONES_CAMPANAS_HABILITADO` no se carga.** Los avisos comerciales siguen apagados hasta probar la cuenta de servicio de
+  `notificaciones` y un envío real por Firebase y por Apple.
+
 ## Paso 2 · Frenar lo automático
 
 ```bash
 systemctl stop aportaya-autodespliegue.timer
-systemctl stop aportaya-vigia.timer 2>/dev/null; mkdir -p vigia && touch vigia/mantenimiento
+systemctl stop aportaya-vigia.timer 2>/dev/null; mkdir -p vigia respaldos && touch vigia/mantenimiento
 systemctl is-active aportaya-autodespliegue.service aportaya-autodespliegue.timer
 pgrep -af 'GradleDaemon|gradlew'
 df -h /var/lib/docker
@@ -60,10 +66,11 @@ Tiene que salir: `1`.
 ## Paso 2-B · Mirar la base (no cambia nada)
 
 ```bash
-sql -c "SELECT current_user AS usuario, rolsuper AS superusuario, rolbypassrls AS bypassrls FROM pg_roles WHERE rolname = current_user"
+sql -c "SELECT current_user AS usuario, rolsuper AS superusuario, rolbypassrls AS bypassrls, rolcreaterole AS crea_roles, rolcreatedb AS crea_bases FROM pg_roles WHERE rolname = current_user" | tee respaldos/permisos-antes-del-pase.txt
 docker inspect -f 'init={{.HostConfig.Init}} control={{json .Config.Healthcheck}}' $PG
 ```
 
+- Queda anotado en `respaldos/permisos-antes-del-pase.txt` qué permisos tenía el usuario antes de empezar.
 - **Usuario:** `superusuario` o `bypassrls` tiene que decir `t`. Si las dos dicen `f`, **parar**: la base rechazaría las semillas, no se podrían
   asignar roles y ningún cliente nuevo quedaría activo. No hace falta dar superusuario: alcanza con que quien administra PostgreSQL corra `ALTER ROLE <usuario> BYPASSRLS`.
 - **Control de salud:** si `init` no dice `true` y el `Timeout` es de `3000000000` o menos, hay riesgo de que
@@ -98,7 +105,7 @@ Tiene que salir: `0` en todas, `asientos=true socios=true`, y `2` personas de co
 | Asientos descuadrados | **Parar.** Hay que explicarlo antes de tocar nada |
 | Rescates de inversión viejos | **Parar.** Se resuelven uno por uno con el archivo `antes-de-desplegar.sql` de #1004 |
 | Cuentas con datos reales | Seguir y avisar: se corrigen con un guion versionado, no a mano |
-| Representantes sin rol | Seguir y anotar la cantidad: después del pase hay que volver a invitarlos con un rol |
+| Representantes sin rol | Seguir y anotar la cantidad: **dejan de entrar** hasta que alguien les asigne un rol desde Accesos. Hacerlo apenas termine el pase |
 | Tarifas cargadas | **Parar** y avisar: no se carga ninguna antes del arreglo de comisiones |
 
 - `asientos=false`: borrar esa variable en Coolify. Con `false` las entregas quedan sin asiento.
@@ -163,6 +170,15 @@ git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/retiros-q
 hacer. Si no, **el pase sigue**, pero hay que guardar la lista y avisar: cada caso lo decide una persona. Repetir el pedido de retiro no sirve,
 y no se corrige a mano en la base.
 
+**Cuentas con datos de registro inválidos** (consulta de E17):
+
+```bash
+git -C repo fetch -q origin claude/e17-acceso-personas-20261225-h3
+git -C repo show FETCH_HEAD:despliegue/diagnosticos/altas_con_datos_invalidos.sql | sql -X
+```
+
+Tiene que salir: `ROLLBACK` al final. Si hay cantidades, el pase sigue: avisar **cuántas** y de qué tipo. Los identificadores no se copian.
+
 **Cuentas de servicio y fondo de garantía:**
 
 ```bash
@@ -173,8 +189,9 @@ done
 echo "modelo A: $(docker exec "$(docker ps --format '{{.Names}}' | grep ^garantia- | head -1)" printenv MODELO_A_HABILITADO)"
 ```
 
-- Tiene que salir: ninguna línea `FALTA`. No muestra valores. Si falta alguna, anotarla y avisar: ese servicio arranca, pero no puede consultar a los
-  otros. **Si falta una de `KYC`, Cumplimiento no puede aprobar a ningún cliente nuevo: parar.**
+- Tiene que salir: ninguna línea `FALTA`. No muestra valores. **Si falta alguna, parar:** con el código nuevo ese servicio no arranca. Se crean con
+  `despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh` y se cargan en Coolify antes del pase. Si se corta a mitad, `EXIGIR_CUENTA_DE_SERVICIO=false`
+  deja arrancar como antes.
 - `modelo A` tiene que estar vacío o en `false`. Con `true`, `garantia` no arranca: borrar la variable en Coolify.
 
 ## Paso 4 · Cerrar la entrada y hacer el respaldo
@@ -335,7 +352,8 @@ Tiene que salir: `0` dos veces.
 **Que todo esté en verde no alcanza.** Con las cuentas de prueba `SINT-E2E-*`, desde la app y el backoffice:
 
 - [ ] Entrar, y ver el saldo.
-- [ ] Transferir entre las dos cuentas: tiene que pedir la segunda confirmación.
+- [ ] Transferir entre las dos cuentas y comprar en la tienda: tiene que pedir el código las dos veces.
+- [ ] Intentar transferir y comprar **sin código**: tiene que rechazarlo y el saldo no cambia. D1 entrega el comando cuando entre #1037.
 - [ ] Iniciar un grupo.
 - [ ] Activar un autenticador.
 - [ ] En el backoffice: entrar y abrir el libro de asientos.
@@ -425,8 +443,7 @@ Medido en Docker, en una máquina de 4 núcleos, con una base chica y sintética
 | Construcción de imágenes, que también es corte | No la medí en el servidor. Reservar al menos 1 hora |
 | Vuelta atrás | 3 minutos 1 segundo, con las imágenes viejas ya construidas. Si hay que reconstruirlas, se suma ese tiempo |
 
-**Faltan consultas para el paso 3:** devoluciones de retiro anunciadas y no pagadas (E11) y
-cuentas con datos de registro mal cargados (E17). También faltan las de quienes ya activaron el pago automático (E1) y las de grupos terminados y retiros (E11). Se suman antes del pase.
+**Faltan consultas para el paso 3:** devoluciones de retiro anunciadas y no pagadas (E11). También faltan las de quienes ya activaron el pago automático (E1) y las de grupos terminados y retiros (E11). Se suman antes del pase.
 
 **No ensayado:** el servidor, Coolify, Traefik, los certificados, los guiones del servidor que no están en el repositorio, el portal y
 los datos reales de TEST. **El reinicio de PostgreSQL visto en el ensayo ya tiene causa**: el control de salud de Docker, cuando la base queda bloqueada, puede

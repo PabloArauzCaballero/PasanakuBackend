@@ -1,9 +1,9 @@
 # Las condiciones del pase, con evidencia comprobada
 
-Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 56 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8`, `main` = `38e5fe977`.
+Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 65 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8`, `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 56: 1 cerrada, 6 preparadas, 49 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 65: 1 cerrada, 8 preparadas, 56 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -65,6 +65,15 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 54 | Si `tarifas` se corta al cotizar, el cobro al negocio se retoma solo | Abierta | No lo reproduje | E3 | TEST |
 | 55 | El cierre de mes nunca sella un total distinto al del libro | Abierta | El disparador ya está en `dev`; no lo probé | E14 | TEST |
 | 56 | Quien aprueba sumar un permiso a un rol ve quiénes lo reciben, y si la lista cambió se vuelve a pedir | Abierta | No lo reproduje | E13 | TEST |
+| 57 | Desplegado, un servicio no arranca sin su cuenta de servicio y dice qué variable falta | Preparada | Los once en el banco: sin cuenta no arranca ninguno, con cuenta los once sanos (`evidencia/cuentas-de-servicio.txt`). #1038, sin revisar por R6 | D1 | TEST |
+| 58 | Una dependencia caída no hace que Kong deje afuera a un servicio entero | Abierta | Coordinado con #1018: no chocan en la lógica | E10 | TEST |
+| 59 | Transferir y comprar exigen segundo factor en TEST | Abierta | Es la condición 2. Las variables van en `true` en el paso 1. Falta ensayarlo cuando entre #1037 | D1, E1 | TEST |
+| 60 | La baja de cuenta que pide la persona se completa | Abierta | Hoy nadie la atiende, según la orquestadora | E17 | Producción |
+| 61 | Ningún texto público promete cobertura del fondo mientras esté apagado | Preparada | Landing, sitio, app y catálogo corregidos en #1039, sin revisar por R4. Falta publicar la landing: lo decide el usuario | D1 | Producción |
+| 62 | Quien espera cobrar recibe un aviso cuando falta un aporte | Abierta | No lo reproduje | E12 | TEST |
+| 63 | La persona puede leer sus avisos dentro de la app | Abierta | No lo reproduje | E8 | TEST |
+| 64 | Un grupo con alguien que nunca paga tiene salida desde el backoffice, con saldos y libro cuadrados | Abierta | No lo reproduje | E7, A1 | TEST |
+| 65 | Registrar o cambiar la cuenta destino de una persona pide código | Abierta | No lo reproduje | E1 | TEST |
 
 ## Fuera de la lista, y también frena
 
