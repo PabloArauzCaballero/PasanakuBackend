@@ -1,0 +1,20 @@
+.pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
+.vistas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); }
+ap-mi-alias { min-width: 0; }
+/* Los selectores de `ap-barra-de-filtros` sin su buscador: el contrato no busca por texto y un campo que no filtra engaña. */
+.filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s3); }
+.filtros ap-lista-de-opciones { flex: 1 1 calc(var(--s7) * 3); max-width: calc(var(--s7) * 5.5); min-width: 0; }
+.novedades { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); color: var(--info-texto); font: var(--t-cuerpo-chico); }
+.novedades:empty { display: none; }
+.lista { display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); min-height: var(--area-tactil); padding: var(--s3) var(--s4); border: var(--borde-fino) solid var(--border); border-radius: var(--r-md); background: var(--surface); color: var(--text); text-decoration: none; }
+.fila:hover { background: var(--surface-2); }
+.fila:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
+.quien { display: grid; gap: var(--s1); flex: 1 1 calc(var(--s7) * 6); min-width: 0; }
+.asunto { font-weight: 600; overflow-wrap: anywhere; }
+.detalle, .pie { color: var(--text-2); font: var(--t-cuerpo-chico); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.mas { display: flex; justify-content: center; padding-top: var(--s4); }
+.mas:empty { display: none; }
+.error { color: var(--err-texto); font: var(--t-cuerpo-chico); }
+.pie { margin: 0; }
