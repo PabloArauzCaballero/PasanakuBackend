@@ -141,7 +141,7 @@
 | H6.S1.M9 | P2-11 · código y claves solo para el sistema | con la sesión de la persona se leen 0 filas | `--tests '*CU140SoloVerificados*'` → verde | HECHO |
 | H6.S1.M10 | P2-12 · solo vende un negocio verificado | sin expediente aprobado no se muestra ni se le compra | mismo comando → verde | HECHO |
 | H6.S1.M11 | En producción no arranca sin `PUBLICIDAD_ENTREGA_PEPPER` | el proceso termina con error que nombra la variable | arranque del jar con `production` → salida 1 | HECHO |
-| H6.S1.M12 | La compra contra el núcleo real de E1 | el 201 y los dos 422 salen de núcleo, no del doble | compra con los dos servicios levantados → 201, AP-CU13-12, AP-CU13-13 | A MEDIAS: T2 y E4 lo recorrieron sobre 3b9c6bf41; falta repetirlo sobre el commit final |
+| H6.S1.M12 | La compra contra el núcleo real de E1 | el 201 y los dos 422 salen de núcleo, no del doble | compra con los dos servicios levantados → 201, AP-CU13-12, AP-CU13-13 | A MEDIAS: T2 y R2 la recorrieron con los servicios reales sobre d6e7bb5c2 y 08dfbeee3; falta repetirla con H8.S1.M20 |
 | H6.S1.M13 | Compras entregadas y trabadas en `PAGO_FALLIDO` | se pagan una sola vez aunque las retomen varios a la vez; un rechazo definitivo no se reintenta | `--tests '*ComprasAMedias*'` → verde | HECHO |
 | H6.S1.M14 | Cuentas de demostración del portal con su rol | en una base nueva, las tres cuentas traen `ANUNCIANTE` | siembra en base nueva → 3 cuentas | HECHO |
 | H6.S1.M15 | Métrica de compras trabadas para la alarma de Operaciones | cuenta las que ya no se arreglan solas | `--tests '*ComprasAMedias*'` → verde | HECHO |
@@ -187,6 +187,8 @@
 | H8.S1.M17 | Volver a confirmar una compra hecha la devuelve | la original; con otro importe, producto o sucursal, 409 | `integrationTest --tests '*CompraPorHttpReal*'` → verde | HECHO |
 | H8.S1.M18 | Dos avisos de liberación a la vez durante la compra | el stock vuelve una vez | `--tests '*ComprasAMedias*'` → verde | HECHO |
 | H8.S1.M19 | Pacto de publicidad con núcleo por la compra, lado consumidor | las cinco llamadas, con la confirmación y sus rechazos | `./gradlew :servicios:publicidad:contractTest` → verde | HECHO |
+| H8.S1.M20 | Si publicidad muere a mitad de una compra, el reintento la retoma al minuto | una compra, una retención y una unidad; quien perdió la reserva no escribe | `:plataforma:comun-web:integrationTest --tests '*Retomable*'` y `:servicios:publicidad:integrationTest --tests '*CompraPorHttpReal*'` → verde | HECHO |
+| H8.S1.M21 | A quien quedó vinculado sin rol se le dice qué pedir | 403 AP-CU145-16, y la entrega no se confirma | `--tests '*CU167QuienConfirma*'` → verde | HECHO |
 | H8.S1.M15 | La app móvil compila con el contrato 4.0.0 | análisis y pruebas de la app en verde con el renombre de E4 | `flutter analyze` y `yarn workspace @aportaya/movil test:suite` → verde | HECHO |
 
 ## H5 — Cierre

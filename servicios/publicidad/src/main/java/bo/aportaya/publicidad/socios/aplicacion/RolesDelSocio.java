@@ -35,6 +35,9 @@ public class RolesDelSocio {
         if (operadorAdmitido && vinculos.existeSocio(dsl, socioId)) {
             return AccesoDelSocio.de(RolDelSocio.OPERADOR);
         }
+        if (vinculos.activoSinRol(dsl, socioId, ctx.usuarioId())) {
+            throw ErrorDeSocio.sinRolAsignado();
+        }
         throw ErrorDeSocio.noEncontrado();
     }
 

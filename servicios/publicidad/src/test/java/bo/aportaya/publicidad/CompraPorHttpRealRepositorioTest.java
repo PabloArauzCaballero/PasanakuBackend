@@ -8,9 +8,15 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.ArrayList;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -93,6 +99,107 @@ class CompraPorHttpRealRepositorioTest extends BaseDeCompras {
                 .isEqualTo("AP-CU139-08");
         assertThat(NUCLEO.retenciones).hasSize(antes);
         assertThat(stockReservado(oferta)).isEqualTo(1);
+    }
+
+    /**
+     * Lo de adentro corre con el primer pedido detenido: para los demas esta muerto. Despues sigue, que es el caso peor:
+     * no habia muerto, tardaba. Cubre las dos cosas con un solo efecto.
+     */
+    @ParameterizedTest(name = "reintento con publicidad muerta a mitad de la compra (saldo ya apartado: {0})")
+    @ValueSource(booleans = {false, true})
+    void muereAMitad(boolean yaApartado) throws Exception {
+        String clave = UUID.randomUUID().toString();
+        int antes = NUCLEO.retenciones.size();
+        var enPlazo = new AtomicReference<HttpResponse<String>>();
+        var alVencer = new ArrayList<HttpResponse<String>>();
+        Runnable reintentos = () -> {
+            NUCLEO.enElMedio = () -> {};
+            NUCLEO.yaApartado = () -> {};
+            enPlazo.set(pedir(clave, "c-1"));
+            assertThat(segundosDeReserva(clave)).isBetween(1, 60);
+            venceLaReserva(clave);
+            var dos = Stream.of("c-2", "c-3")
+                    .map(e -> CompletableFuture.supplyAsync(() -> pedir(clave, e)))
+                    .toList();
+            dos.forEach(d -> alVencer.add(d.join()));
+        };
+        if (yaApartado) {
+            NUCLEO.yaApartado = reintentos;
+        } else {
+            NUCLEO.enElMedio = reintentos;
+        }
+        var lento = pedir(clave, "c-1");
+
+        assertThat(codigoDe(enPlazo.get())).as("dentro del plazo").isEqualTo("AP-CU00-02");
+        assertThat(alVencer.stream().filter(r -> r.statusCode() == 201)).isNotEmpty();
+        assertThat(alVencer).allSatisfy(r -> assertThat(r.statusCode()).isIn(201, 409));
+        var hecha =
+                alVencer.stream().filter(r -> r.statusCode() == 201).findFirst().orElseThrow();
+        assertThat(JSON.readTree(hecha.body()).path("estado").asText()).isEqualTo("RETENIDA");
+        assertThat(lento.headers().firstValue("Idempotency-Replayed"))
+                .as("perdio la reserva: contesta lo que quedo guardado, no lo suyo")
+                .contains("true");
+        assertThat(JSON.readTree(lento.body())).isEqualTo(JSON.readTree(hecha.body()));
+        unaSolaCompra(clave, antes);
+        assertThat(segundosDeReserva(clave)).as("la respuesta se guarda un dia").isGreaterThan(80_000);
+    }
+
+    @Test
+    @DisplayName("reintento con publicidad muerta antes de registrar la compra, o después de hacerla: una sola compra")
+    void muereEnLasPuntas() throws Exception {
+        String hecha = UUID.randomUUID().toString();
+        int antes = NUCLEO.retenciones.size();
+        var primera = pedir(hecha, "c-1");
+        dslFixtura.execute(
+                "UPDATE publicidad.respuesta_idempotente SET codigo_http = 202, cuerpo_respuesta = '{}' WHERE clave_idempotencia = ?",
+                hecha);
+        venceLaReserva(hecha);
+        assertThat(JSON.readTree(pedir(hecha, "c-2").body())).isEqualTo(JSON.readTree(primera.body()));
+        unaSolaCompra(hecha, antes);
+
+        String sinEmpezar = UUID.randomUUID().toString();
+        dslFixtura.execute(
+                """
+                INSERT INTO publicidad.respuesta_idempotente
+                    (id, usuario_id, operacion, clave_idempotencia, hash_solicitud, codigo_http, cuerpo_respuesta, registrada_en, expira_en)
+                SELECT gen_random_uuid(), usuario_id, operacion, ?, hash_solicitud, 202, '{}', now() - interval '2 minutes', now() - interval '1 minute'
+                  FROM publicidad.respuesta_idempotente WHERE clave_idempotencia = ?
+                """,
+                sinEmpezar,
+                hecha);
+        assertThat(pedir(sinEmpezar, "c-3").statusCode()).isEqualTo(201);
+        assertThat(NUCLEO.retenciones).as("son dos compras distintas").hasSize(antes + 2);
+    }
+
+    private void unaSolaCompra(String clave, int retencionesAntes) {
+        assertThat(contar("SELECT count(*)::int FROM publicidad.compra_a_aliado WHERE clave_idempotencia = ?", clave))
+                .isEqualTo(1);
+        assertThat(NUCLEO.retenciones).hasSize(retencionesAntes + 1);
+        assertThat(stockReservado(oferta)).isEqualTo(1);
+    }
+
+    private void venceLaReserva(String clave) {
+        dslFixtura.execute(
+                "UPDATE publicidad.respuesta_idempotente SET registrada_en = now() - interval '2 minutes', expira_en = now() - interval '1 minute' WHERE clave_idempotencia = ?",
+                clave);
+    }
+
+    private int segundosDeReserva(String clave) {
+        return contar(
+                "SELECT extract(epoch FROM expira_en - now())::int FROM publicidad.respuesta_idempotente WHERE clave_idempotencia = ?",
+                clave);
+    }
+
+    private static String codigoDe(HttpResponse<String> r) throws Exception {
+        return JSON.readTree(r.body()).path("codigo").asText();
+    }
+
+    private HttpResponse<String> pedir(String clave, String evidencia) {
+        try {
+            return comprarPorHttp(comprador, clave, oferta, "120.00", null, evidencia);
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private HttpResponse<String> comprarPorHttp(

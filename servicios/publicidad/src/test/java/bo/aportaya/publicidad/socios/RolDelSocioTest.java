@@ -125,6 +125,11 @@ class RolDelSocioTest {
             }
 
             @Override
+            public boolean activoSinRol(DSLContext dsl, UUID socioId, UUID usuarioId) {
+                return false;
+            }
+
+            @Override
             public boolean existeSocio(DSLContext dsl, UUID socioId) {
                 return existe;
             }
