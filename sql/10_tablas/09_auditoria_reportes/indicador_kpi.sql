@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS auditoria.indicador_kpi (
   variacion_periodo_anterior         NUMERIC(8,4),
   provisorio                         BOOLEAN DEFAULT FALSE NOT NULL,
   casos                              INTEGER,
+  personas                           INTEGER,
   cantidad_correcciones              SMALLINT DEFAULT 0 NOT NULL,
   calculado_en                       TIMESTAMPTZ NOT NULL,
   CONSTRAINT pk_indicador_kpi PRIMARY KEY (id),

@@ -10,6 +10,7 @@ import bo.aportaya.plataforma.dominio.Indicador.Motivo;
 import bo.aportaya.plataforma.dominio.Indicador.Unidad;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.mensajeria.CalculadorDeIndicadores;
+import bo.aportaya.plataforma.mensajeria.MinimosDeIndicadores;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -29,12 +30,15 @@ import org.springframework.stereotype.Component;
 @Component
 public class IndicadoresDeGarantia implements CalculadorDeIndicadores {
 
+    private final MinimosDeIndicadores minimos;
+
     /** Desde cuando se acumula: antes no hay operacion (el escenario mas viejo sembrado es de 2025). */
     private static final LocalDate ORIGEN = LocalDate.of(2000, 1, 1);
 
     private final IndicadoresDeGarantiaRepositorio repositorio;
 
-    public IndicadoresDeGarantia(IndicadoresDeGarantiaRepositorio repositorio) {
+    public IndicadoresDeGarantia(IndicadoresDeGarantiaRepositorio repositorio, MinimosDeIndicadores minimos) {
+        this.minimos = minimos;
         this.repositorio = repositorio;
     }
 
@@ -49,22 +53,28 @@ public class IndicadoresDeGarantia implements CalculadorDeIndicadores {
         var fondos = repositorio.saldoDeLosFondos(dsl, hasta);
 
         return List.of(
-                dinero("IMPAGOS_CUBIERTOS", "Impagos cubiertos", cubiertoEnPeriodo),
-                dinero("PENDIENTES_COBRADOS_RECUPERADO", "Recuperado de lo cubierto", recuperadoEnPeriodo),
-                recuperacion(cubiertoAcumulado, recuperadoAcumulado),
-                cobertura(fondos, cubiertoAcumulado, recuperadoAcumulado));
+                dinero("IMPAGOS_CUBIERTOS", "Impagos cubiertos", cubiertoEnPeriodo)
+                        .con(repositorio.personasCubiertas(dsl, periodo, minimos.de("IMPAGOS_CUBIERTOS"))),
+                dinero("PENDIENTES_COBRADOS_RECUPERADO", "Recuperado de lo cubierto", recuperadoEnPeriodo)
+                        .con(repositorio.personasQueDevolvieron(
+                                dsl, periodo, minimos.de("PENDIENTES_COBRADOS_RECUPERADO"))),
+                recuperacion(cubiertoAcumulado, recuperadoAcumulado)
+                        .con(repositorio.personasDeLaRecuperacion(dsl, periodo, minimos.de("RECUPERACION_CUBIERTO"))),
+                cobertura(fondos, cubiertoAcumulado, recuperadoAcumulado)
+                        .con(repositorio.personasDeLaCobertura(dsl, periodo, minimos.de("COBERTURA_FONDO"))));
     }
 
+    /** Lo reversado sale de la suma, asi que recalcular el periodo da su valor verdadero y corrige lo publicado. */
     private static Calculado dinero(String codigo, String nombre, List<Suma> sumas) {
         var definicion = new Definicion(codigo, Unidad.DINERO, 0, false);
         if (sumas.isEmpty()) {
-            return new Calculado(Indicador.sinValor(definicion, Motivo.SIN_DATOS), nombre);
+            return Calculado.reconstruible(Indicador.sinValor(definicion, Motivo.SIN_DATOS), nombre);
         }
         if (sumas.size() > 1) {
-            return new Calculado(Indicador.sinValor(definicion, Motivo.NO_IMPLEMENTADO), nombre);
+            return Calculado.reconstruible(Indicador.sinValor(definicion, Motivo.NO_IMPLEMENTADO), nombre);
         }
         Suma s = sumas.get(0);
-        return new Calculado(
+        return Calculado.reconstruible(
                 Indicador.publicar(definicion, Medicion.de(Dinero.de(s.total(), s.moneda()), s.casos()), null), nombre);
     }
 

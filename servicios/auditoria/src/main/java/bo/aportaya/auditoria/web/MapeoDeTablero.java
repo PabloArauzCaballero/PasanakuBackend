@@ -40,7 +40,7 @@ final class MapeoDeTablero {
                 Indicador.FamiliaEnum.fromValue(indicador.familia()),
                 indicador.duenoFamilia(),
                 indicador.definicionVersion(),
-                indicador.suprimidoPorPrivacidad(),
+                indicador.oculto().isPresent(),
                 indicador.calculadoEn());
 
         indicador.valor().map(MapeoDeTablero::comoCadena).ifPresent(cuerpo::setValor);
@@ -52,6 +52,10 @@ final class MapeoDeTablero {
                 .variacionPeriodoAnterior()
                 .map(MapeoDeTablero::comoCadena)
                 .ifPresent(cuerpo::setVariacionPeriodoAnterior);
+        indicador
+                .oculto()
+                .map(m -> Indicador.MotivoOcultoEnum.fromValue(m.name()))
+                .ifPresent(cuerpo::setMotivoOculto);
         cuerpo.setCorregido(indicador.corregido());
         cuerpo.setSerie(mapearSerie(indicador.serie()));
         return cuerpo;

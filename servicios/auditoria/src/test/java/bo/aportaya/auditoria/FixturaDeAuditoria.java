@@ -177,6 +177,7 @@ class FixturaDeAuditoria {
             String meta,
             Integer casos,
             boolean provisorio) {
+        UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(KPI))
                 .columns(
                         DSL.field("id", UUID.class),
@@ -192,7 +193,7 @@ class FixturaDeAuditoria {
                         DSL.field("casos", Integer.class),
                         DSL.field("calculado_en", OffsetDateTime.class))
                 .values(
-                        UUID.randomUUID(),
+                        id,
                         definicionId,
                         codigo,
                         codigo.toLowerCase(java.util.Locale.ROOT).replace('_', ' '),
@@ -205,5 +206,16 @@ class FixturaDeAuditoria {
                         casos,
                         OffsetDateTime.now())
                 .execute();
+        // Como la migracion con los valores de antes: visibles si llegaban al minimo de casos.
+        dsl.execute(
+                """
+                INSERT INTO auditoria.indicador_visible (indicador_kpi_id, publico, visible_desde)
+                SELECT ?, p.publico, now()
+                  FROM auditoria.definicion_indicador d CROSS JOIN (VALUES ('LIBRO'), ('AREAS')) AS p (publico)
+                 WHERE d.id = ? AND ? >= d.minimo_casos
+                """,
+                id,
+                definicionId,
+                casos);
     }
 }

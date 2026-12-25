@@ -10,12 +10,14 @@ import bo.aportaya.plataforma.dominio.Indicador.Definicion;
 import bo.aportaya.plataforma.dominio.Indicador.Medicion;
 import bo.aportaya.plataforma.dominio.Indicador.Unidad;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.mensajeria.CalculadorDeIndicadores.Calculado;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -31,12 +33,17 @@ class PublicadorDeIndicadoresTest {
                 null);
     }
 
+    private static Calculado de(Indicador indicador, String nombre) {
+        return Calculado.reconstruible(indicador, nombre)
+                .con(new PersonasDetras(6, List.of("2026-09-03"), 5, false, false));
+    }
+
     @Test
     @DisplayName(
             "correcto: un indicador con valor se emite como <modulo>.indicador_calculado, con la moneda como unidad")
     void emite() {
         var e = PublicadorDeIndicadores.evento(
-                        "nucleo_financiero", cargado("1500.00", 3), "Saldo cargado", "2026-10", true, true, CORRELACION)
+                        "nucleo_financiero", de(cargado("1500.00", 3), "Saldo cargado"), "2026-10", true, CORRELACION)
                 .orElseThrow();
 
         assertThat(e.tipo()).isEqualTo("nucleo_financiero.indicador_calculado");
@@ -53,12 +60,11 @@ class PublicadorDeIndicadoresTest {
     @Test
     @DisplayName("límite: el mismo código y período dan el mismo agregado (un recálculo pisa, no duplica)")
     void agregadoDeterminista() {
-        var a = PublicadorDeIndicadores.evento("x_y", cargado("1.00", 1), "N", "2026", false, true, CORRELACION)
+        var a = PublicadorDeIndicadores.evento("x_y", de(cargado("1.00", 1), "N"), "2026", false, CORRELACION)
                 .orElseThrow();
-        var b = PublicadorDeIndicadores.evento("x_y", cargado("9.00", 4), "N", "2026", false, true, CORRELACION)
+        var b = PublicadorDeIndicadores.evento("x_y", de(cargado("9.00", 4), "N"), "2026", false, CORRELACION)
                 .orElseThrow();
-        var otroPeriodo = PublicadorDeIndicadores.evento(
-                        "x_y", cargado("9.00", 4), "N", "2025", false, true, CORRELACION)
+        var otroPeriodo = PublicadorDeIndicadores.evento("x_y", de(cargado("9.00", 4), "N"), "2025", false, CORRELACION)
                 .orElseThrow();
 
         assertThat(a.agregadoId()).isEqualTo(b.agregadoId()).isNotEqualTo(otroPeriodo.agregadoId());
@@ -67,8 +73,7 @@ class PublicadorDeIndicadoresTest {
     @Test
     @DisplayName("límite: sin datos no se emite nada — nunca un cero")
     void sinDatosNoEmite() {
-        assertThat(PublicadorDeIndicadores.evento(
-                        "x_y", cargado("0.00", 0), "N", "2026-10-15", true, true, CORRELACION))
+        assertThat(PublicadorDeIndicadores.evento("x_y", de(cargado("0.00", 0), "N"), "2026-10-15", true, CORRELACION))
                 .isEmpty();
     }
 
@@ -89,19 +94,19 @@ class PublicadorDeIndicadoresTest {
     @DisplayName("inválido: período fuera de AAAA[-MM[-DD]] o nombre vacío/largo se rechazan")
     void rechazos() {
         assertThatThrownBy(() -> PublicadorDeIndicadores.evento(
-                        "x_y", cargado("1.00", 1), "N", "2026/10", true, true, CORRELACION))
+                        "x_y", de(cargado("1.00", 1), "N"), "2026/10", true, CORRELACION))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() ->
-                        PublicadorDeIndicadores.evento("x_y", cargado("1.00", 1), "", "2026", true, true, CORRELACION))
+                        PublicadorDeIndicadores.evento("x_y", de(cargado("1.00", 1), ""), "2026", true, CORRELACION))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> PublicadorDeIndicadores.evento(
-                        "x_y", cargado("1.00", 1), "n".repeat(81), "2026", true, true, CORRELACION))
-                .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> PublicadorDeIndicadores.evento(
-                        "x_y", cargado("1.00", 1), null, "2026", true, true, CORRELACION))
+                        "x_y", de(cargado("1.00", 1), "n".repeat(81)), "2026", true, CORRELACION))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() ->
-                        PublicadorDeIndicadores.evento("x_y", cargado("1.00", 1), "N", null, true, true, CORRELACION))
+                        PublicadorDeIndicadores.evento("x_y", de(cargado("1.00", 1), null), "2026", true, CORRELACION))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() ->
+                        PublicadorDeIndicadores.evento("x_y", de(cargado("1.00", 1), "N"), null, true, CORRELACION))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
@@ -120,7 +125,7 @@ class PublicadorDeIndicadoresTest {
                         entry("unidad", "BOB"));
         assertThat(e.agregadoId())
                 .isEqualTo(PublicadorDeIndicadores.evento(
-                                "x_y", cargado("1.00", 1), "N", "2026-10-15", false, true, CORRELACION)
+                                "x_y", de(cargado("1.00", 1), "N"), "2026-10-15", false, CORRELACION)
                         .orElseThrow()
                         .agregadoId());
     }
@@ -132,24 +137,20 @@ class PublicadorDeIndicadoresTest {
         JsonNode pacto = pacto();
         JsonNode ejemplo = pacto.path("ejemplo");
         var e = PublicadorDeIndicadores.evento(
-                        "nucleo_financiero",
-                        cargado("1500.00", 6),
-                        "Saldo cargado",
-                        "2026-09",
-                        false,
-                        true,
-                        CORRELACION)
+                        "nucleo_financiero", de(cargado("1500.00", 6), "Saldo cargado"), "2026-09", false, CORRELACION)
                 .orElseThrow();
 
         pacto.path("campos").fieldNames().forEachRemaining(c -> assertThat(e.carga())
                 .containsKey(c));
-        for (String campo : java.util.List.of("codigo", "nombre", "valor", "unidad", "periodo", "dimension")) {
+        for (String campo : List.of("codigo", "nombre", "valor", "unidad", "periodo", "dimension")) {
             assertThat(String.valueOf(e.carga().get(campo)))
                     .isEqualTo(ejemplo.path(campo).asText());
         }
         assertThat(((Number) e.carga().get("casos")).longValue())
                 .isEqualTo(ejemplo.path("casos").asLong());
         assertThat(e.carga()).containsEntry("provisorio", false);
+        assertThat(new ObjectMapper().valueToTree(e.carga()).<JsonNode>path("partesOcultas"))
+                .isEqualTo(ejemplo.path("partesOcultas"));
         assertThat(e.tipo()).endsWith(".indicador_calculado");
     }
 
@@ -160,5 +161,16 @@ class PublicadorDeIndicadoresTest {
             raiz = raiz.getParent();
         }
         return new ObjectMapper().readTree(Files.readString(raiz.resolve(archivo), StandardCharsets.UTF_8));
+    }
+
+    @Test
+    @DisplayName("sin personas contadas no viaja ninguna cantidad inventada: el campo no está")
+    void sinPersonas() {
+        var e = PublicadorDeIndicadores.evento(
+                        "x_y", new Calculado(cargado("1.00", 1), "N"), "2026", false, CORRELACION)
+                .orElseThrow();
+
+        assertThat(e.carga())
+                .doesNotContainKeys("personas", "partesOcultas", "personasEnPartesOcultas", "esSaldo", "deImportes");
     }
 }

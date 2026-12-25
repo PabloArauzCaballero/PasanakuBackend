@@ -6,6 +6,7 @@ import bo.aportaya.inversiones.aplicacion.IndicadoresDeInversion;
 import bo.aportaya.inversiones.infraestructura.IndicadoresDeInversionRepositorio;
 import bo.aportaya.plataforma.dominio.Indicador;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
+import bo.aportaya.plataforma.mensajeria.MinimosDeIndicadores;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -14,6 +15,9 @@ import org.junit.jupiter.api.Test;
 
 /** Tableros · H4.S1.M6 — saldo invertido al cierre, reconstruible por fecha. Se mide el DELTA de cada prueba. */
 class CUIndicadoresDeInversionTest extends BaseDeInversiones {
+
+    private static final MinimosDeIndicadores MINIMOS =
+            new MinimosDeIndicadores(java.util.Map.of("SALDO_INVERTIDO", 5));
 
     private final IndicadoresDeInversionRepositorio repositorio = new IndicadoresDeInversionRepositorio();
 
@@ -68,8 +72,8 @@ class CUIndicadoresDeInversionTest extends BaseDeInversiones {
     @Test
     @DisplayName("límite: antes de toda posición no hay saldo invertido (SIN_DATOS), nunca un cero")
     void sinDatos() {
-        var c = tx.en(() -> datos.conContexto(
-                sistema(), d -> new IndicadoresDeInversion(repositorio).calcular(d, PeriodoDeTablero.de("1990"))));
+        var c = tx.en(() -> datos.conContexto(sistema(), d -> new IndicadoresDeInversion(repositorio, MINIMOS)
+                .calcular(d, PeriodoDeTablero.de("1990"))));
 
         assertThat(c.get(0).indicador().codigo()).isEqualTo("SALDO_INVERTIDO");
         assertThat(c.get(0).indicador().valor()).isNull();
@@ -85,7 +89,7 @@ class CUIndicadoresDeInversionTest extends BaseDeInversiones {
         // Fixtura: ningun flujo real crea posiciones USD todavia (el aliado no informa la moneda del producto).
         dslFixtura.execute("update inversiones.posicion_inversion set moneda = 'USD' where id = ?", usd);
 
-        var c = tx.en(() -> datos.conContexto(sistema(), d -> new IndicadoresDeInversion(repositorio)
+        var c = tx.en(() -> datos.conContexto(sistema(), d -> new IndicadoresDeInversion(repositorio, MINIMOS)
                 .calcular(
                         d,
                         PeriodoDeTablero.de(
@@ -96,5 +100,27 @@ class CUIndicadoresDeInversionTest extends BaseDeInversiones {
                 .as("con dos monedas no hay un saldo honesto en una sola: regla 91.1.2")
                 .isNull();
         assertThat(c.get(0).indicador().motivo()).isEqualTo(Indicador.Motivo.NO_IMPLEMENTADO);
+    }
+
+    private long personasDel(LocalDate dia) {
+        return tx.en(() -> datos.conContexto(sistema(), d -> repositorio.personas(d, PeriodoDeTablero.dia(dia), 5)))
+                .total();
+    }
+
+    @Test
+    @DisplayName(
+            "privacidad: dos posiciones de la misma persona son una persona, y un día sin movimientos no tiene ninguna")
+    void personas() {
+        conSaldo("5000.00");
+        LocalDate dia = constitucion(posicionConfirmada(PRODUCTO_DPF, "600.00"));
+        long conUna = personasDel(dia);
+
+        posicionConfirmada(PRODUCTO_DPF, "700.00");
+
+        assertThat(conUna).isPositive();
+        assertThat(personasDel(dia)).isEqualTo(conUna);
+        // Hay quien tiene saldo ese dia, pero nadie lo movio: restando dos cierres no se deduce a nadie, y no se
+        // cuenta.
+        assertThat(personasDel(dia.plusYears(50))).isZero();
     }
 }

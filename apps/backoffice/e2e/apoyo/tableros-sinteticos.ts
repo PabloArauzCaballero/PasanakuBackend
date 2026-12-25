@@ -11,7 +11,7 @@ import type { Page, Route } from '@playwright/test'
 
 const AHORA = '2026-10-17T06:15:00Z'
 
-type Ind = { codigo: string; valor?: string; unidad: string; familia: string; suprimido?: boolean; variacion?: string; corregido?: boolean }
+type Ind = { codigo: string; valor?: string; unidad: string; familia: string; suprimido?: boolean; oculto?: 'IMPORTE_DIARIO' | 'SE_DEDUCE'; variacion?: string; corregido?: boolean }
 
 function indicador(i: Ind) {
   return {
@@ -22,7 +22,7 @@ function indicador(i: Ind) {
     duenoFamilia: 'Responsable sintético',
     definicionVersion: 'v1',
     suprimidoPorPrivacidad: i.suprimido ?? false,
-    ...(i.suprimido ? { minimoCasos: 5 } : { valor: i.valor, casos: 120 }),
+    ...(i.suprimido ? { minimoCasos: 5, motivoOculto: i.oculto ?? 'POCAS_PERSONAS' } : { valor: i.valor, casos: 120 }),
     ...(i.variacion ? { variacionPeriodoAnterior: i.variacion } : {}),
     corregido: i.corregido ?? false,
     calculadoEn: AHORA,
@@ -37,9 +37,9 @@ export const FINANCIERO = salida([
   { codigo: 'PENDIENTES_COBRADOS_PROPIO', valor: '7350.0000', unidad: 'BOB', familia: 'FINANZAS', variacion: '-4.00' },
   { codigo: 'SALDO_RETIRADO', valor: '96200.0000', unidad: 'BOB', familia: 'FINANZAS', corregido: true },
   { codigo: 'SALDO_INVERTIDO', valor: '15000.0000', unidad: 'BOB', familia: 'FINANZAS', variacion: '0.00' },
-  { codigo: 'TASA_MORA', valor: '3.4500', unidad: 'PORCENTAJE', familia: 'RIESGO' },
+  { codigo: 'TASA_MORA', unidad: 'PORCENTAJE', familia: 'RIESGO', suprimido: true, oculto: 'SE_DEDUCE' },
   { codigo: 'IMPAGOS_CUBIERTOS', unidad: 'BOB', familia: 'RIESGO', suprimido: true },
-  { codigo: 'INTERESES_MORA_COBRADOS', valor: '310.5000', unidad: 'BOB', familia: 'FINANZAS' },
+  { codigo: 'INTERESES_MORA_COBRADOS', unidad: 'BOB', familia: 'FINANZAS', suprimido: true, oculto: 'IMPORTE_DIARIO' },
   { codigo: 'COMISIONES_COBRADAS', valor: '2750.0000', unidad: 'BOB', familia: 'FINANZAS' },
   { codigo: 'TURNOS_NORMALES', valor: '48', unidad: 'CONTEO', familia: 'FINANZAS' },
   { codigo: 'TURNOS_CIERRE_CICLO', valor: '6', unidad: 'CONTEO', familia: 'FINANZAS' },

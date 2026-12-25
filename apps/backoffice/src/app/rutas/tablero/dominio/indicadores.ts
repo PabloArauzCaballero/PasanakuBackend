@@ -53,12 +53,15 @@ export type Tarjeta = {
   variacion?: string
   casos?: number
   minimoCasos?: number
+  /** Por qué se ocultó un valor que sí existe. */
+  oculto?: MotivoOculto
   /** Por qué no hay valor, si el servicio dueño lo dijo. */
   motivo?: MotivoSinValor
   /** El dueño recalculó el período después de publicarlo. */
   corregido?: boolean
 }
 
+export type MotivoOculto = `${NonNullable<IndicadorPublicado['motivoOculto']>}`
 export type MotivoSinValor = NonNullable<SalidaTablero['sinValor']>[number]['motivo']
 
 const MONEDAS = new Set(['BOB', 'USD'])
@@ -75,7 +78,15 @@ export function tarjetas(salida: SalidaTablero | undefined, esperados: readonly 
 
 function tarjeta(i: IndicadorPublicado, e: Esperado): Tarjeta {
   if (i.suprimidoPorPrivacidad || i.valor === undefined) {
-    return { codigo: e.codigo, nombre: e.nombre, grupo: e.grupo, estado: 'suprimido', minimoCasos: i.minimoCasos, moneda: MONEDAS.has(i.unidad) ? i.unidad : undefined }
+    return {
+      codigo: e.codigo,
+      nombre: e.nombre,
+      grupo: e.grupo,
+      estado: 'suprimido',
+      minimoCasos: i.minimoCasos,
+      oculto: i.motivoOculto ?? 'POCAS_PERSONAS',
+      moneda: MONEDAS.has(i.unidad) ? i.unidad : undefined,
+    }
   }
   const esDinero = MONEDAS.has(i.unidad)
   const exacto = esDinero ? montoExacto(i.valor) : undefined

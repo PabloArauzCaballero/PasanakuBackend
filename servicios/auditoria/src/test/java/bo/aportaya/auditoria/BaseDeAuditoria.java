@@ -67,7 +67,8 @@ abstract class BaseDeAuditoria {
         tableroCU = new CU98PublicarTablero(
                 new Datos(dsl),
                 new IndicadorRepositorio(),
-                new bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio());
+                new bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio(),
+                Reloj.delSistema());
         derechosCU = new CU07EjercerDerechos(
                 new Datos(dsl),
                 new SolicitudDatosRepositorio(),

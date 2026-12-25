@@ -4,11 +4,13 @@ import bo.aportaya.auditoria.aplicacion.CU98PublicarTablero.EntradaTablero;
 import bo.aportaya.auditoria.aplicacion.CU98PublicarTablero.Indicador;
 import bo.aportaya.auditoria.aplicacion.CU98PublicarTablero.SalidaTablero;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores;
+import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.Detras;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.IndicadorCalculado;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.IndicadorSinValor;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.Resultado;
 import bo.aportaya.auditoria.dominio.FamiliasVisibles;
-import bo.aportaya.auditoria.infraestructura.IndicadorRepositorio;
+import bo.aportaya.auditoria.dominio.Publico;
+import bo.aportaya.auditoria.infraestructura.IndicadorGuardadoRepositorio;
 import bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio.Hueco;
 import bo.aportaya.plataforma.datos.Datos;
 import java.math.BigDecimal;
@@ -24,8 +26,10 @@ abstract class BaseDeRegistroDeIndicadores extends BaseDeAuditoria {
 
     protected final RegistroDeIndicadores registro = new RegistroDeIndicadores(
             new Datos(dsl),
-            new IndicadorRepositorio(),
-            new bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio());
+            new IndicadorGuardadoRepositorio(),
+            new bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio(),
+            new bo.aportaya.auditoria.infraestructura.IndicadorVisibleRepositorio(),
+            bo.aportaya.plataforma.dominio.Reloj.delSistema());
 
     /** Cada calculo es un segundo mas nuevo que el anterior. */
     protected static final AtomicInteger PASO = new AtomicInteger();
@@ -53,7 +57,8 @@ abstract class BaseDeRegistroDeIndicadores extends BaseDeAuditoria {
                 casos,
                 false,
                 reconstruible,
-                AHORA.plusSeconds(PASO.incrementAndGet()));
+                AHORA.plusSeconds(PASO.incrementAndGet()),
+                Detras.SIN_CONTAR);
     }
 
     protected void sinValor(String codigo, String periodo, String motivo) {
@@ -70,7 +75,8 @@ abstract class BaseDeRegistroDeIndicadores extends BaseDeAuditoria {
     protected static SalidaTablero tableroDe(String periodo, Set<String> familias) {
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_auditoria");
-            return tableroCU.ejecutar(new EntradaTablero(periodo, "GLOBAL", Optional.empty(), 6), contexto(), familias);
+            return tableroCU.ejecutar(
+                    new EntradaTablero(periodo, "GLOBAL", Optional.empty(), 6), contexto(), familias, Publico.AREAS);
         });
     }
 

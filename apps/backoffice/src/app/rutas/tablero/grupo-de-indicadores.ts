@@ -31,7 +31,7 @@ import { textosTablero } from './textos'
                 <div class="sin-valor" role="group" [attr.aria-label]="conMoneda(k)">
                   <p class="rotulo"><ap-icono nombre="candado" tamano="s4" />{{ conMoneda(k) }}</p>
                   <ap-chip-estado tono="neutro">{{ t.suprimido }}</ap-chip-estado>
-                  <p class="explicacion">{{ t.suprimidoExplicacion(k.minimoCasos) }}</p>
+                  <p class="explicacion">{{ t.ocultoPor[k.oculto!](k.minimoCasos) }}</p>
                 </div>
               }
               @default {

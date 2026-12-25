@@ -3,12 +3,15 @@ package bo.aportaya.auditoria.consumo;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.Detras;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.junit.jupiter.api.DisplayName;
@@ -62,6 +65,24 @@ class ConsumidorDeIndicadoresKafkaTest {
     }
 
     @Test
+    @DisplayName("límite: un servicio que todavía no cuenta personas se lee, y queda dicho que no las contó")
+    void sinPersonas() {
+        assertThat(ConsumidorDeIndicadoresKafka.leer(registro(BUENO)).detras()).isEqualTo(Detras.SIN_CONTAR);
+    }
+
+    @Test
+    @DisplayName("inválido: personas sin sus partes, o que no son un número, se rechazan")
+    void personasMalFormadas() {
+        for (String mal : List.of(
+                "\"personas\":6}",
+                "\"personas\":\"seis\",\"partesOcultas\":[],\"personasEnPartesOcultas\":0}",
+                "\"personas\":6,\"partesOcultas\":\"2026-09-03\",\"personasEnPartesOcultas\":5}")) {
+            assertThatThrownBy(() -> ConsumidorDeIndicadoresKafka.leer(registro(BUENO.replace("}", "," + mal))))
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+    }
+
+    @Test
     @DisplayName("pacto con los servicios · consumidor: lee el ejemplo del pacto y todo lo que exige viene en él")
     void pactoConLosServicios() throws IOException {
         JsonNode pacto = pacto();
@@ -73,6 +94,7 @@ class ConsumidorDeIndicadoresKafkaTest {
         assertThat(e.valor()).isEqualByComparingTo(ejemplo.path("valor").asText());
         assertThat(e.unidad()).isEqualTo(ejemplo.path("unidad").asText());
         assertThat(e.casos()).isEqualTo(ejemplo.path("casos").asLong());
+        assertThat(e.detras()).isEqualTo(new Detras(6L, Set.of("2026-09-03"), 5, false, false));
         for (JsonNode campo : pacto.path("consumidorExige")) {
             assertThat(ejemplo.has(campo.asText())).as(campo.asText()).isTrue();
         }

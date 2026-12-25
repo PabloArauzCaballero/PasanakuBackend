@@ -9,6 +9,7 @@ import bo.aportaya.plataforma.dominio.Indicador.Unidad;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.mensajeria.CalculadorDeIndicadores;
+import bo.aportaya.plataforma.mensajeria.MinimosDeIndicadores;
 import java.util.List;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
@@ -23,25 +24,33 @@ import org.springframework.stereotype.Component;
 @Component
 public class IndicadoresFinancieros implements CalculadorDeIndicadores {
 
+    private final MinimosDeIndicadores minimos;
+
     private static final Moneda MONEDA = Moneda.BOB;
 
     private final IndicadoresDelMayorRepositorio mayor;
 
-    public IndicadoresFinancieros(IndicadoresDelMayorRepositorio mayor) {
+    public IndicadoresFinancieros(IndicadoresDelMayorRepositorio mayor, MinimosDeIndicadores minimos) {
+        this.minimos = minimos;
         this.mayor = mayor;
     }
 
     @Override
     public List<Calculado> calcular(DSLContext dsl, PeriodoDeTablero periodo) {
-        var rango = periodo.rango();
         return List.of(
-                dinero("SALDO_CARGADO", "Saldo cargado", mayor.porTipoDeTransaccion(dsl, "RECARGA", rango, MONEDA)),
-                dinero("SALDO_RETIRADO", "Saldo retirado", mayor.porTipoDeTransaccion(dsl, "RETIRO", rango, MONEDA)),
+                porTipo(dsl, periodo, "RECARGA", "SALDO_CARGADO", "Saldo cargado"),
+                porTipo(dsl, periodo, "RETIRO", "SALDO_RETIRADO", "Saldo retirado"),
+                porTipo(dsl, periodo, "RECARGO_MORA", "INTERESES_MORA_COBRADOS", "Intereses por mora cobrados"),
                 dinero(
-                        "INTERESES_MORA_COBRADOS",
-                        "Intereses por mora cobrados",
-                        mayor.porTipoDeTransaccion(dsl, "RECARGO_MORA", rango, MONEDA)),
-                dinero("COMISIONES_COBRADAS", "Comisiones cobradas", mayor.ingresosPorComision(dsl, rango, MONEDA)));
+                                "COMISIONES_COBRADAS",
+                                "Comisiones cobradas",
+                                mayor.ingresosPorComision(dsl, periodo.rango(), MONEDA))
+                        .con(mayor.personasPorComision(dsl, periodo, MONEDA, minimos.de("COMISIONES_COBRADAS"))));
+    }
+
+    private Calculado porTipo(DSLContext dsl, PeriodoDeTablero periodo, String tipo, String codigo, String nombre) {
+        return dinero(codigo, nombre, mayor.porTipoDeTransaccion(dsl, tipo, periodo.rango(), MONEDA))
+                .con(mayor.personasPorTipo(dsl, tipo, periodo, MONEDA, minimos.de(codigo)));
     }
 
     private static Calculado dinero(String codigo, String nombre, Total total) {

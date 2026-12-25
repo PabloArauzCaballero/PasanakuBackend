@@ -78,7 +78,7 @@ describe('tarjetas · null no es cero', () => {
       salida(indicador('SALDO_CARGADO', { suprimidoPorPrivacidad: true, valor: undefined, minimoCasos: 5 })),
       ESPERADOS_FINANCIERO.slice(0, 1),
     )
-    expect(t).toMatchObject({ estado: 'suprimido', minimoCasos: 5 })
+    expect(t).toMatchObject({ estado: 'suprimido', minimoCasos: 5, oculto: 'POCAS_PERSONAS' })
     expect(t!.valor).toBeUndefined()
   })
 

@@ -65,8 +65,13 @@ export const textosTablero = {
     },
     corregido: 'Corregido después de publicarse.',
     suprimido: 'Oculto por privacidad',
-    suprimidoExplicacion: (minimo?: number) =>
-      minimo ? `Hay menos de ${minimo} casos: mostrarlo identificaría a las personas.` : 'Hay muy pocos casos para mostrarlo sin identificar a las personas.',
+    ocultoPor: {
+      POCAS_PERSONAS: (minimo?: number) =>
+        minimo ? `Hay menos de ${minimo} personas detrás: mostrarlo las identificaría.` : 'Hay muy pocas personas detrás: mostrarlo las identificaría.',
+      IMPORTE_DIARIO: () => 'Los importes de un día los ven Tesorería, Contabilidad y Auditoría. Elegí un mes cerrado.',
+      TODAVIA_CAMBIA: () => 'Se muestra una semana después del cierre, cuando ya no cambia.',
+      SE_DEDUCE: () => 'Restando lo que ya se publicó se descubriría un período oculto.',
+    },
     casos: (n: number) => (n === 1 ? 'Sobre 1 caso' : `Sobre ${n} casos`),
     embudo: {
       titulo: 'Embudo de alta',

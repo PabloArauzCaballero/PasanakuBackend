@@ -2,7 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { ApplicationRef, provideZonelessChangeDetection } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
-import { IndicadorFamiliaEnum, SalidaTableroDimensionEnum, type Indicador, type SalidaTablero } from 'clientes/angular/auditoria'
+import { IndicadorFamiliaEnum, SalidaTableroDimensionEnum, type Indicador, type SalidaTablero, IndicadorMotivoOcultoEnum } from 'clientes/angular/auditoria'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { GATEWAY } from '../../nucleo/gateway'
 import { erroresInterceptor } from '../../nucleo/errores.interceptor'
@@ -84,7 +84,19 @@ describe('TableroPorRol · los cuatro estados y null no es cero', () => {
 
     const tarjeta = (fixture.nativeElement as HTMLElement).querySelector('[data-indicador="TASA_MORA"]')!
     expect(tarjeta.textContent).toContain('Oculto por privacidad')
-    expect(tarjeta.textContent).toContain('menos de 20 casos')
+    expect(tarjeta.textContent).toContain('menos de 20 personas')
+  })
+
+  it.each([
+    [IndicadorMotivoOcultoEnum.ImporteDiario, 'Elegí un mes cerrado'],
+    [IndicadorMotivoOcultoEnum.SeDeduce, 'se descubriría un período oculto'],
+  ])('límite: oculto por %s explica ese motivo y no habla de pocas personas', async (motivoOculto, texto) => {
+    const fixture = await montar('financiero')
+    await responder(fixture, salida(indicador('TASA_MORA', { valor: undefined, suprimidoPorPrivacidad: true, motivoOculto, minimoCasos: 20 })))
+
+    const tarjeta = (fixture.nativeElement as HTMLElement).querySelector('[data-indicador="TASA_MORA"]')!
+    expect(tarjeta.textContent).toContain(texto)
+    expect(tarjeta.textContent).not.toContain('menos de 20')
   })
 
   it('límite: el comercial dibuja el embudo con el número de cada paso al lado de su barra', async () => {

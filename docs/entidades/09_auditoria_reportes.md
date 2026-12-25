@@ -330,6 +330,19 @@ temporal no hay tendencia — solo fotos sueltas.
 
 ---
 
+### `IndicadorVisible` / `indicador_visible`
+
+**Qué es.** A qué público se le muestra cada valor de un indicador, y desde cuándo. Hay dos:
+los cargos que ya ven cada movimiento en el libro contable, y las demás áreas.
+
+**Para qué sirve (negocio).** Que ningún tablero, reporte o descarga delate lo que hizo una
+persona, tampoco restando: si un día quedó oculto, el mes que lo descubriría se retiene.
+
+**Por qué debe existir.** La decisión se toma una sola vez, al guardar, y todas las salidas la
+leen. Solo agrega: lo que alguien ya vio no se puede volver a ocultar.
+
+---
+
 ### `IndicadorSinValor` / `indicador_sin_valor`
 
 **Qué es.** Los períodos en que un indicador no tiene valor, con el motivo: no hubo

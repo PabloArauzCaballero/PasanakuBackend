@@ -1,6 +1,7 @@
 package bo.aportaya.grupos.aplicacion;
 
 import bo.aportaya.grupos.infraestructura.IndicadoresComercialesRepositorio;
+import bo.aportaya.grupos.infraestructura.PersonasDeGruposRepositorio;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Indicador;
 import bo.aportaya.plataforma.dominio.Indicador.Definicion;
@@ -11,6 +12,7 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.CalculadorDeIndicadores;
+import bo.aportaya.plataforma.mensajeria.MinimosDeIndicadores;
 import java.util.List;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
@@ -23,11 +25,20 @@ import org.springframework.stereotype.Component;
 @Component
 public class IndicadoresComerciales implements CalculadorDeIndicadores {
 
+    private final MinimosDeIndicadores minimos;
+
     private final IndicadoresComercialesRepositorio repositorio;
+    private final PersonasDeGruposRepositorio personas;
     private final Reloj reloj;
 
-    public IndicadoresComerciales(IndicadoresComercialesRepositorio repositorio, Reloj reloj) {
+    public IndicadoresComerciales(
+            IndicadoresComercialesRepositorio repositorio,
+            PersonasDeGruposRepositorio personas,
+            Reloj reloj,
+            MinimosDeIndicadores minimos) {
+        this.minimos = minimos;
         this.repositorio = repositorio;
+        this.personas = personas;
         this.reloj = reloj;
     }
 
@@ -58,18 +69,25 @@ public class IndicadoresComerciales implements CalculadorDeIndicadores {
                 conteo("GRUPOS_NUEVOS", "Grupos nuevos", repositorio.creados(dsl, desde, hasta)),
                 conteo("GRUPOS_COMPLETOS", "Grupos completos", repositorio.conformados(dsl, desde, hasta)),
                 new Calculado(
-                        Indicador.publicar(
-                                new Definicion("DIAS_LLENADO_GRUPO", Unidad.DIAS, 0, false),
-                                new Medicion(llenado.total(), null, null, llenado.casos()),
-                                null),
-                        "Días hasta llenar un grupo"),
+                                Indicador.publicar(
+                                        new Definicion("DIAS_LLENADO_GRUPO", Unidad.DIAS, 0, false),
+                                        new Medicion(llenado.total(), null, null, llenado.casos()),
+                                        null),
+                                "Días hasta llenar un grupo")
+                        .con(personas.gruposConformados(dsl, periodo, minimos.de("DIAS_LLENADO_GRUPO"))),
                 new Calculado(
-                        Indicador.publicar(
-                                new Definicion("RETENCION_60D", Unidad.PORCENTAJE, 0, false),
-                                Medicion.tasa(retencion.numerador(), retencion.denominador()),
-                                null),
-                        "Retención a 60 días"),
-                new Calculado(volumenHoy, "Volumen comprometido"));
+                                Indicador.publicar(
+                                        new Definicion("RETENCION_60D", Unidad.PORCENTAJE, 0, false),
+                                        Medicion.tasa(retencion.numerador(), retencion.denominador()),
+                                        null),
+                                "Retención a 60 días")
+                        .con(personas.deGruposFinalizados(dsl, periodo, minimos.de("RETENCION_60D"))),
+                new Calculado(volumenHoy, "Volumen comprometido")
+                        .con(
+                                vigente
+                                        ? personas.delVolumenComprometido(
+                                                dsl, periodo, Moneda.BOB.name(), minimos.de("VOLUMEN_COMPROMETIDO"))
+                                        : null));
     }
 
     private static Calculado conteo(String codigo, String nombre, long cuantos) {

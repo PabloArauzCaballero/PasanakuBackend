@@ -12,6 +12,7 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.mensajeria.MinimosDeIndicadores;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -28,8 +29,18 @@ import org.junit.jupiter.api.Test;
  */
 class CUIndicadoresDeGarantiaTest extends BaseDeGarantia {
 
+    private static final MinimosDeIndicadores MINIMOS = new MinimosDeIndicadores(java.util.Map.of(
+            "IMPAGOS_CUBIERTOS",
+            5,
+            "PENDIENTES_COBRADOS_RECUPERADO",
+            5,
+            "RECUPERACION_CUBIERTO",
+            20,
+            "COBERTURA_FONDO",
+            5));
+
     private final IndicadoresDeGarantiaRepositorio repositorio = new IndicadoresDeGarantiaRepositorio();
-    private final IndicadoresDeGarantia calculador = new IndicadoresDeGarantia(repositorio);
+    private final IndicadoresDeGarantia calculador = new IndicadoresDeGarantia(repositorio, MINIMOS);
 
     @AfterEach
     void limpiar() {
@@ -265,5 +276,23 @@ class CUIndicadoresDeGarantiaTest extends BaseDeGarantia {
                 .containsExactly(Moneda.BOB, Moneda.USD);
         assertThat(recuperado.get(0).total()).isEqualByComparingTo("100.00");
         assertThat(recuperado.get(1).total()).isEqualByComparingTo("25.00");
+    }
+
+    @Test
+    @DisplayName("privacidad: cada cobertura suma la persona que incumplió, y los cuatro indicadores dicen cuántas hay")
+    void personas() {
+        long antes = calcular(hoy().toString()).get(0).personas().total();
+
+        cubrir("5000.00", true);
+        cubrir("5000.00", true);
+        cubrir("5000.00", false);
+
+        var calculados = calcular(hoy().toString());
+        assertThat(calculados.get(0).personas().total() - antes).isEqualTo(2);
+        assertThat(calculados).allSatisfy(c -> assertThat(c.personas()).isNotNull());
+        assertThat(calculados).extracting(c -> c.personas().esSaldo()).containsExactly(false, false, true, true);
+        assertThat(calculados.get(2).personas().total())
+                .as("el minimo va en cada importe: los cubiertos no salvan a los pocos que devolvieron")
+                .isLessThanOrEqualTo(calculados.get(1).personas().total());
     }
 }

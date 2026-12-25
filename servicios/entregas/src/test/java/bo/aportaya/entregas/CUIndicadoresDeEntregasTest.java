@@ -8,8 +8,10 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.mensajeria.MinimosDeIndicadores;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.AfterEach;
@@ -18,6 +20,9 @@ import org.junit.jupiter.api.Test;
 
 /** Tableros · H4.S1.M5 — entregas pendientes y tiempo hasta el desembolso, reconstruidos con el historial. */
 class CUIndicadoresDeEntregasTest extends BaseDeEntregas {
+
+    private static final MinimosDeIndicadores MINIMOS =
+            new MinimosDeIndicadores(java.util.Map.of("TIEMPO_TURNO_DESEMBOLSO", 5));
 
     private static final ZoneId LA_PAZ = ZoneId.of("America/La_Paz");
     private final IndicadoresDeEntregasRepositorio repositorio = new IndicadoresDeEntregasRepositorio();
@@ -95,8 +100,8 @@ class CUIndicadoresDeEntregasTest extends BaseDeEntregas {
     @Test
     @DisplayName("límite: cero pendientes se publica (cero real); el tiempo sin entregas en el período no tiene valor")
     void ceroRealYSinDatos() {
-        var calculados =
-                leer(x -> new IndicadoresDeEntregas(repositorio).calcular(x, PeriodoDeTablero.de("1990-01-01")));
+        var calculados = leer(
+                x -> new IndicadoresDeEntregas(repositorio, MINIMOS).calcular(x, PeriodoDeTablero.de("1990-01-01")));
 
         assertThat(calculados.get(0).indicador().codigo()).isEqualTo("ENTREGAS_PENDIENTES");
         assertThat(calculados.get(0).indicador().valor()).isEqualByComparingTo("0");
@@ -112,5 +117,41 @@ class CUIndicadoresDeEntregasTest extends BaseDeEntregas {
         entrega(d, "ANULADA");
 
         assertThat(leer(x -> repositorio.pendientes(x, d)).cuantas()).isEqualTo(antes);
+    }
+
+    @Test
+    @DisplayName(
+            "privacidad: dos entregas a la misma persona en grupos distintos cuentan una; sin titular conocido, ninguna")
+    void personas() {
+        LocalDate d = diaLejano();
+        UUID una = entrega(d, "PROGRAMADA");
+        UUID otra = entrega(d, "PROGRAMADA");
+        UUID sinTitular = entrega(d, "PROGRAMADA");
+        for (UUID e : List.of(una, otra, sinTitular)) {
+            entregada(e, d);
+        }
+        assertThat(leer(x -> repositorio.personas(x, PeriodoDeTablero.dia(d), 5))
+                        .total())
+                .isEqualTo(3);
+
+        dslFixtura.execute(
+                """
+                UPDATE entregas.turno_del_grupo SET titular_usuario_id =
+                       (SELECT t.titular_usuario_id FROM entregas.turno_del_grupo t
+                          JOIN entregas.entrega_fondo e ON e.turno_id = t.turno_id WHERE e.id = ?)
+                 WHERE turno_id = (SELECT turno_id FROM entregas.entrega_fondo WHERE id = ?)
+                """,
+                una,
+                otra);
+        dslFixtura.execute(
+                """
+                UPDATE entregas.turno_del_grupo SET titular_usuario_id = NULL
+                 WHERE turno_id = (SELECT turno_id FROM entregas.entrega_fondo WHERE id = ?)
+                """,
+                sinTitular);
+
+        assertThat(leer(x -> repositorio.personas(x, PeriodoDeTablero.dia(d), 5))
+                        .total())
+                .isEqualTo(1);
     }
 }

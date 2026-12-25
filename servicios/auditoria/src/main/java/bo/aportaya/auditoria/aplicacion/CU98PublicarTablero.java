@@ -1,8 +1,11 @@
 package bo.aportaya.auditoria.aplicacion;
 
 import bo.aportaya.auditoria.dominio.FamiliasVisibles;
+import bo.aportaya.auditoria.dominio.Publico;
 import bo.aportaya.auditoria.dominio.SentidoDeMeta;
 import bo.aportaya.auditoria.dominio.Variacion;
+import bo.aportaya.auditoria.dominio.VisibilidadDeIndicador;
+import bo.aportaya.auditoria.dominio.VisibilidadDeIndicador.MotivoOculto;
 import bo.aportaya.auditoria.infraestructura.IndicadorRepositorio;
 import bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -10,6 +13,8 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.mensajeria.PublicacionDeIndicadores;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -43,8 +48,11 @@ public class CU98PublicarTablero {
     private final Datos datos;
     private final IndicadorRepositorio indicadores;
     private final IndicadorSinValorRepositorio huecos;
+    private final Reloj reloj;
 
-    public CU98PublicarTablero(Datos datos, IndicadorRepositorio indicadores, IndicadorSinValorRepositorio huecos) {
+    public CU98PublicarTablero(
+            Datos datos, IndicadorRepositorio indicadores, IndicadorSinValorRepositorio huecos, Reloj reloj) {
+        this.reloj = reloj;
         this.datos = datos;
         this.indicadores = indicadores;
         this.huecos = huecos;
@@ -52,7 +60,7 @@ public class CU98PublicarTablero {
 
     @Transactional(readOnly = true)
     public SalidaTablero ejecutar(EntradaTablero entrada, ContextoSesion ctx) {
-        return ejecutar(entrada, ctx, FamiliasVisibles.TODAS);
+        return ejecutar(entrada, ctx, FamiliasVisibles.TODAS, Publico.AREAS);
     }
 
     /**
@@ -60,7 +68,7 @@ public class CU98PublicarTablero {
      * si el tablero es provisorio: lo que no se ve no condiciona la lectura de lo que si.
      */
     @Transactional(readOnly = true)
-    public SalidaTablero ejecutar(EntradaTablero entrada, ContextoSesion ctx, Set<String> familias) {
+    public SalidaTablero ejecutar(EntradaTablero entrada, ContextoSesion ctx, Set<String> familias, Publico publico) {
         Dimension dimension = Dimension.de(entrada.dimension());
 
         if (dimension != Dimension.GLOBAL && entrada.dimensionId().isEmpty()) {
@@ -72,9 +80,9 @@ public class CU98PublicarTablero {
 
         return datos.conContexto(ctx, dsl -> {
             List<Indicador> publicados =
-                    indicadores.delPeriodo(dsl, entrada.periodo(), dimension.name(), dimensionId).stream()
+                    indicadores.delPeriodo(dsl, entrada.periodo(), dimension.name(), dimensionId, publico).stream()
                             .filter(fila -> familias.contains(fila.familia()))
-                            .map(fila -> publicar(dsl, fila, entrada, dimension, dimensionId))
+                            .map(fila -> publicar(dsl, fila, entrada, dimension, dimensionId, publico))
                             .toList();
 
             // Provisorio es del tablero entero y no de cada tarjeta: si un solo
@@ -106,17 +114,18 @@ public class CU98PublicarTablero {
             IndicadorRepositorio.Fila fila,
             EntradaTablero entrada,
             Dimension dimension,
-            UUID dimensionId) {
+            UUID dimensionId,
+            Publico publico) {
 
         // Sin meta no hay semaforo. `Optional` vacio y no `false`: decir «no cumple»
         // sobre un indicador que nadie se comprometio a mover es inventar un rojo.
         Optional<Boolean> cumpleMeta = fila.meta()
                 .map(meta -> SentidoDeMeta.valueOf(fila.sentidoMeta()).cumple(fila.valor(), meta));
 
-        boolean suprimido = suprimirPorMinimo(fila.casos(), fila.minimoCasos());
+        boolean suprimido = !fila.visible();
 
         Optional<BigDecimal> variacion =
-                suprimido ? Optional.empty() : variacionDe(dsl, fila, entrada, dimension, dimensionId);
+                suprimido ? Optional.empty() : variacionDe(dsl, fila, entrada, dimension, dimensionId, publico);
 
         List<PuntoDeSerie> serie = suprimido
                 // Si el valor se suprime, la serie tambien: publicarla seria dar el
@@ -131,11 +140,12 @@ public class CU98PublicarTablero {
                                 entrada.periodo(),
                                 fila.definicionVersion(),
                                 fila.unidad(),
-                                entrada.periodosDeSerie())
+                                entrada.periodosDeSerie(),
+                                publico)
                         .stream()
-                        // El minimo vale para CADA punto: que el periodo pedido alcance no
-                        // habilita a mostrar uno viejo que no alcanzaba.
-                        .filter(punto -> !suprimirPorMinimo(punto.casos(), punto.minimoCasos()))
+                        // Cada punto tiene su decision: que el periodo pedido se vea no
+                        // habilita a mostrar uno viejo que quedo oculto.
+                        .filter(IndicadorRepositorio.PuntoDeSerie::visible)
                         .map(punto -> new PuntoDeSerie(punto.periodo(), punto.valor(), punto.definicionVersion()))
                         .toList();
 
@@ -148,7 +158,7 @@ public class CU98PublicarTablero {
                 suprimido ? Optional.empty() : cumpleMeta,
                 variacion,
                 serie,
-                suprimido,
+                suprimido ? Optional.of(motivoDe(fila, entrada.periodo(), publico)) : Optional.empty(),
                 // En un conteo, los casos SON el valor: decirlos seria mostrar lo que se oculto.
                 suprimido ? Optional.empty() : fila.casos(),
                 fila.minimoCasos(),
@@ -161,31 +171,40 @@ public class CU98PublicarTablero {
                 fila.calculadoEn());
     }
 
-    /**
-     * Un promedio de tres personas identifica a las tres (`R-SEG-03`).
-     *
-     * <p>Sin {@code casos} no se puede saber si la muestra alcanza, y **la duda se
-     * resuelve suprimiendo**: publicar un valor cuyo tamano de muestra se desconoce es
-     * apostar con datos de personas.
-     */
-    private static boolean suprimirPorMinimo(Optional<Integer> casos, int minimoCasos) {
-        if (minimoCasos <= 0) {
-            return false;
-        }
-        return casos.map(c -> c < minimoCasos).orElse(true);
+    /** Un promedio de tres personas identifica a las tres ({@code R-SEG-03}). Si se ve ya esta decidido; aca se explica. */
+    private MotivoOculto motivoDe(IndicadorRepositorio.Fila fila, String codigoDelPeriodo, Publico publico) {
+        var periodo = PeriodoDeTablero.de(codigoDelPeriodo);
+        boolean importe = IndicadorRepositorio.esImporte(fila.unidad());
+        var yaNoCambia = periodo.rango().fin().plusDays(PublicacionDeIndicadores.DIAS_QUE_RECUPERA);
+        return VisibilidadDeIndicador.motivo(
+                publico,
+                new VisibilidadDeIndicador.Valor(
+                        periodo,
+                        importe,
+                        false,
+                        fila.minimoCasos(),
+                        fila.personas().map(Integer::longValue).orElse(null),
+                        Set.of(),
+                        0,
+                        false,
+                        importe
+                                && fila.cantidadCorrecciones() == 0
+                                && !reloj.hoy().isAfter(yaNoCambia),
+                        null));
     }
 
     /**
      * La variacion contra el periodo inmediatamente anterior. La guardada manda; si el calculo no la dejo, se deriva.
      * Nunca se inventa un cero, y no hay comparacion si el anterior falta, si se calculo con otra version de la
-     * definicion o si esta por debajo de su minimo (restando se deduciria).
+     * definicion o si quedo oculto (restando se deduciria).
      */
     private Optional<BigDecimal> variacionDe(
             org.jooq.DSLContext dsl,
             IndicadorRepositorio.Fila fila,
             EntradaTablero entrada,
             Dimension dimension,
-            UUID dimensionId) {
+            UUID dimensionId,
+            Publico publico) {
         var anterior = indicadores.anteriorA(
                 dsl,
                 fila.codigo(),
@@ -193,11 +212,12 @@ public class CU98PublicarTablero {
                 dimensionId,
                 entrada.periodo(),
                 fila.definicionVersion(),
-                fila.unidad());
+                fila.unidad(),
+                publico);
         String inmediato = PeriodoDeTablero.de(entrada.periodo()).anterior().codigo();
         boolean comparable = anterior.filter(a -> a.periodo().equals(inmediato))
                 .filter(a -> a.definicionVersion().equals(fila.definicionVersion()))
-                .filter(a -> !suprimirPorMinimo(a.casos(), a.minimoCasos()))
+                .filter(IndicadorRepositorio.PuntoDeSerie::visible)
                 .isPresent();
         if (!comparable) {
             return Optional.empty();
@@ -248,7 +268,7 @@ public class CU98PublicarTablero {
             Optional<Boolean> cumpleMeta,
             Optional<BigDecimal> variacionPeriodoAnterior,
             List<PuntoDeSerie> serie,
-            boolean suprimidoPorPrivacidad,
+            Optional<MotivoOculto> oculto,
             Optional<Integer> casos,
             int minimoCasos,
             boolean provisorio,

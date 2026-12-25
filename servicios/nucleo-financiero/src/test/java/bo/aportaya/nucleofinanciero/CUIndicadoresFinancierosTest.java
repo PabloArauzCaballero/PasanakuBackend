@@ -11,6 +11,7 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.mensajeria.MinimosDeIndicadores;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.mensajeria.PublicacionDeIndicadores;
 import bo.aportaya.plataforma.mensajeria.PublicadorDeIndicadores;
@@ -27,6 +28,9 @@ import org.junit.jupiter.api.Test;
  * contenedor se comparten entre clases, asi que se compara el DELTA que deja cada prueba.
  */
 class CUIndicadoresFinancierosTest extends BaseDeAportes {
+
+    private static final MinimosDeIndicadores MINIMOS = new MinimosDeIndicadores(java.util.Map.of(
+            "SALDO_CARGADO", 5, "SALDO_RETIRADO", 5, "INTERESES_MORA_COBRADOS", 5, "COMISIONES_COBRADAS", 5));
 
     private static final ZoneId LA_PAZ = ZoneId.of("America/La_Paz");
     private final IndicadoresDelMayorRepositorio mayor = new IndicadoresDelMayorRepositorio();
@@ -135,8 +139,8 @@ class CUIndicadoresFinancierosTest extends BaseDeAportes {
     @Test
     @DisplayName("límite: un período sin operaciones no tiene valor (SIN_DATOS), nunca un cero")
     void sinDatos() {
-        var calculados =
-                transaccion.execute(t -> new Datos(dsl).conContexto(sistema(), d -> new IndicadoresFinancieros(mayor)
+        var calculados = transaccion.execute(
+                t -> new Datos(dsl).conContexto(sistema(), d -> new IndicadoresFinancieros(mayor, MINIMOS)
                         .calcular(d, PeriodoDeTablero.de("2001-01-01"))));
 
         assertThat(calculados)
@@ -163,7 +167,7 @@ class CUIndicadoresFinancierosTest extends BaseDeAportes {
             + " valor")
     void publicaPorOutbox() {
         procesar(cobrado(aporte("1000.00"), "200.00"));
-        var calculador = new IndicadoresFinancieros(mayor) {
+        var calculador = new IndicadoresFinancieros(mayor, MINIMOS) {
             @Override
             public List<Calculado> calcular(org.jooq.DSLContext d, PeriodoDeTablero p) {
                 // El indicador de aportes no esta en el catalogo financiero: se prueba la cañeria con uno que SI tiene
@@ -211,5 +215,37 @@ class CUIndicadoresFinancierosTest extends BaseDeAportes {
                         """,
                         hoy().codigo()))
                 .isGreaterThanOrEqualTo(1);
+    }
+
+    private long personasDeHoy() {
+        return transaccion
+                .execute(t -> new Datos(dsl)
+                        .conContexto(sistema(), d -> mayor.personasPorTipo(d, "APORTE_A_GRUPO", hoy(), Moneda.BOB, 5)))
+                .total();
+    }
+
+    @Test
+    @DisplayName("privacidad: dos aportes de la misma persona son dos casos y una sola persona")
+    void personasYNoOperaciones() {
+        var casosAntes = aportesDeHoy().casos();
+        var personasAntes = personasDeHoy();
+        var a = aporte("1000.00");
+
+        procesar(cobrado(a, "100.00"));
+        procesar(cobrado(a, "50.00"));
+
+        assertThat(aportesDeHoy().casos() - casosAntes).isEqualTo(2);
+        assertThat(personasDeHoy() - personasAntes).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("privacidad: los cuatro indicadores dicen cuántas personas hay detrás, también en un mes")
+    void todosCuentanPersonas() {
+        var mes = PeriodoDeTablero.de(hoy().codigo().substring(0, 7));
+
+        var calculados = transaccion.execute(t -> new Datos(dsl)
+                .conContexto(sistema(), d -> new IndicadoresFinancieros(mayor, MINIMOS).calcular(d, mes)));
+
+        assertThat(calculados).allSatisfy(c -> assertThat(c.personas()).isNotNull());
     }
 }

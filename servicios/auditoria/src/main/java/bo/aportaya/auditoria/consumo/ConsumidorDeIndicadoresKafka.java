@@ -1,6 +1,7 @@
 package bo.aportaya.auditoria.consumo;
 
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores;
+import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.Detras;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.IndicadorCalculado;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.IndicadorSinValor;
 import bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio.Hueco;
@@ -14,6 +15,7 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeParseException;
+import java.util.HashSet;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.common.header.Header;
@@ -116,10 +118,31 @@ public class ConsumidorDeIndicadoresKafka {
                     cuerpo.get("casos").asLong(),
                     cuerpo.path("provisorio").asBoolean(false),
                     cuerpo.path("reconstruible").asBoolean(false),
-                    calculadoEn(mensaje));
+                    calculadoEn(mensaje),
+                    detras(cuerpo));
         } catch (JsonProcessingException | IllegalArgumentException ilegible) {
             throw new IllegalArgumentException("El evento no se puede leer: " + ilegible.getMessage(), ilegible);
         }
+    }
+
+    /** Un servicio que todavia no cuenta personas no manda el campo: se guarda igual, y si hay un minimo no se muestra. */
+    private static Detras detras(JsonNode cuerpo) {
+        if (!cuerpo.hasNonNull("personas")) {
+            return Detras.SIN_CONTAR;
+        }
+        if (!cuerpo.get("personas").canConvertToInt()
+                || !cuerpo.path("personasEnPartesOcultas").canConvertToInt()
+                || !cuerpo.path("partesOcultas").isArray()) {
+            throw new IllegalArgumentException("El evento cuenta personas de una forma que no se entiende");
+        }
+        var ocultas = new HashSet<String>();
+        cuerpo.get("partesOcultas").forEach(p -> ocultas.add(p.asText()));
+        return new Detras(
+                cuerpo.get("personas").asLong(),
+                ocultas,
+                cuerpo.get("personasEnPartesOcultas").asLong(),
+                cuerpo.path("esSaldo").asBoolean(false),
+                cuerpo.path("deImportes").asBoolean(false));
     }
 
     private static String texto(JsonNode cuerpo, String campo) {
