@@ -45,7 +45,7 @@ Ninguna.
 
 ## Evidencia
 ```text
-auditoria: test 96, integrationTest 125, webTest 101, testBarrido 2                       -> 0 fallas
+auditoria: test 96, integrationTest 126, webTest 101, testBarrido 2                       -> 0 fallas
 transparencia: test 61, integrationTest 207, webTest 76, contractTest 4, testBarrido 2    -> 0 fallas
 tarifas: test 83, integrationTest 225, webTest 114, testBarrido 2                         -> 0 fallas
 comun-pruebas: test 70, integrationTest 22, contractTest 26, testBarrido 10               -> 0 fallas
@@ -67,10 +67,12 @@ guardias del repositorio                                                        
 ## Desvíos del plan
 - El control de comun-pruebas confundía un texto entre comillas con una tabla: ahora ignora lo que va entre comillas. Sigue revisando las tablas de verdad.
 
+- **Corregido tras la revisión de R3:** `auditoria` se salteaba lo publicado antes de escuchar por primera vez, y un aviso que sale una sola vez se perdía. Ahora lee desde el principio; lo prueba `CU159AntesDeArrancarKafkaTest`, en rojo sin el cambio. Suma `commons-codec`, solo para pruebas, igual que `notificaciones`.
+
 ## Riesgos residuales
 - **Falsas alarmas del extracto:** la versión actual resta las retenciones de hoy a un cierre viejo. E15 lo corrige en su -h8: conviene que entre antes.
 - Quien recibe el aviso en Tesorería no puede cerrar el incidente: lo cierra Sistemas (`INCIDENTE_GESTIONAR`).
-- Al desplegar: correr `despliegue/host/crear-topicos.sh`.
+- Al desplegar: correr `despliegue/host/crear-topicos.sh`. En su primer arranque `auditoria` lee también los avisos viejos que Kafka conserve: puede abrir incidentes de días anteriores.
 
 ## Decisiones y ambigüedades
 | Tema | Supuesto | Quién confirma |
