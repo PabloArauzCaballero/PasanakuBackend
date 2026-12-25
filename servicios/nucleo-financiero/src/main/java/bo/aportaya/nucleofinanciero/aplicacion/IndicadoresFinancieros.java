@@ -36,7 +36,10 @@ public class IndicadoresFinancieros implements CalculadorDeIndicadores {
         for (Moneda moneda : Moneda.values()) {
             calculados.add(porTipo(dsl, periodo, moneda, "RECARGA", "SALDO_CARGADO", "Saldo cargado"));
             calculados.add(porTipo(dsl, periodo, moneda, "RETIRO", "SALDO_RETIRADO", "Saldo retirado"));
-            calculados.add(porTipo(dsl, periodo, moneda, "APORTE_A_GRUPO", "APORTES_COBRADOS", "Aportes cobrados"));
+            // Contiene a lo que se pago tarde (PENDIENTES_COBRADOS_PROPIO, de aportes), que las areas ya ven: restando
+            // quedaria lo de quienes pagaron a tiempo, que pueden ser muy pocos (ADR-098).
+            calculados.add(porTipo(dsl, periodo, moneda, "APORTE_A_GRUPO", "APORTES_COBRADOS", "Aportes cobrados")
+                    .soloParaElLibro());
             calculados.add(porTipo(
                     dsl, periodo, moneda, "RECARGO_MORA", "INTERESES_MORA_COBRADOS", "Intereses por mora cobrados"));
             calculados.add(dinero(

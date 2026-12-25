@@ -20,7 +20,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tableros · H1.S3.M1 — los saldos de Tesoreria contra una consulta directa al mayor. Los asientos son sinteticos y de 1901:
+ * Tableros · H1.S3.M1 — los saldos de Tesoreria contra una consulta directa al mayor. Los asientos son sinteticos y de 1890 a 1902:
  * el contenedor se comparte, y antes de esa fecha no hay nada.
  */
 class CUIndicadoresDeTesoreriaTest extends BaseDeAportes {
@@ -32,13 +32,18 @@ class CUIndicadoresDeTesoreriaTest extends BaseDeAportes {
     void cuentas() {
         for (String[] c : new String[][] {
             {"1.1.01", "ACTIVO", "DEUDORA"},
+            {"1.1.02", "ACTIVO", "DEUDORA"},
             {"2.1.01", "PASIVO", "ACREEDORA"},
             {"2.1.02", "PASIVO", "ACREEDORA"},
             {"2.1.03", "PASIVO", "ACREEDORA"}
         }) {
-            if (contar("SELECT count(*) FROM nucleo_financiero.cuenta_contable WHERE codigo = ?", c[0]) == 0) {
-                contable.cuentaDeMovimiento(c[0], c[1], c[2]);
-            }
+            crearSiFalta(c);
+        }
+    }
+
+    private void crearSiFalta(String... c) {
+        if (contar("SELECT count(*) FROM nucleo_financiero.cuenta_contable WHERE codigo = ?", c[0]) == 0) {
+            contable.cuentaDeMovimiento(c[0], c[1], c[2]);
         }
     }
 
@@ -126,13 +131,56 @@ class CUIndicadoresDeTesoreriaTest extends BaseDeAportes {
     }
 
     @Test
+    @DisplayName(
+            "cuadre: comprar no mejora la cobertura; si falta plata en custodia, se ve; y lo que está en camino cuenta")
+    void coberturaConNegocios() {
+        // Se deshace al terminar: otras pruebas de esta base esperan ser las que siembran 2.3.02, y estos saldos no son
+        // suyos.
+        transaccion.executeWithoutResult(t -> {
+            t.setRollbackOnly();
+            crearSiFalta("2.1.04", "PASIVO", "ACREEDORA");
+            crearSiFalta("2.3.02", "PASIVO", "ACREEDORA");
+            crearSiFalta("5.9.99", "EGRESO", "DEUDORA");
+            coberturaPasoAPaso();
+        });
+    }
+
+    private void coberturaPasoAPaso() {
+        asiento("1890-02-01", "1.1.01", "2.1.01", "1000.00", null);
+        assertThat(cobertura("1890-02-01")).isEqualByComparingTo("1");
+
+        asiento("1890-02-02", "2.1.01", "2.3.02", "300.00", null);
+        assertThat(cobertura("1890-02-02")).as("la compra").isEqualByComparingTo("1");
+        assertThat(valor(calcular("1890-02-02"), "DINERO_DE_NEGOCIOS")).isEqualByComparingTo("300.00");
+
+        asiento("1890-02-03", "5.9.99", "1.1.01", "300.00", null);
+        assertThat(cobertura("1890-02-03")).as("faltan 300 en custodia").isEqualByComparingTo("0.7");
+
+        asiento("1890-02-04", "1.1.01", "2.1.04", "300.00", null);
+        assertThat(cobertura("1890-02-04"))
+                .as("lo recibido sin identificar también se debe: 1000 de 1300")
+                .isEqualByComparingTo("0.7692");
+
+        asiento("1890-02-05", "1.1.02", "2.1.03", "500.00", null);
+        assertThat(cobertura("1890-02-05"))
+                .as("lo cobrado que va en camino respalda: 1500 de 1800")
+                .isEqualByComparingTo("0.8333");
+        assertThat(valor(calcular("1890-02-05"), "DINERO_POR_LIQUIDAR")).isEqualByComparingTo("500.00");
+        assertThat(valor(calcular("1890-02-05"), "DINERO_EN_CUSTODIA")).isEqualByComparingTo("1000.00");
+    }
+
+    private BigDecimal cobertura(String dia) {
+        return valor(calcular(dia), "COBERTURA_DE_CUSTODIA");
+    }
+
+    @Test
     @DisplayName("límite: antes del primer asiento no hay saldo ni cobertura (SIN_DATOS), y nunca un cero")
     void sinDatos() {
         var c = calcular("1900-01-01");
 
         assertThat(c)
                 .filteredOn(x -> x.indicador().codigo().startsWith("DINERO"))
-                .hasSize(4)
+                .hasSize(8)
                 .allSatisfy(x -> {
                     assertThat(x.indicador().valor()).isNull();
                     assertThat(x.indicador().motivo()).isEqualTo(Motivo.SIN_DATOS);
@@ -178,12 +226,14 @@ class CUIndicadoresDeTesoreriaTest extends BaseDeAportes {
                 .containsOnly(
                         "DINERO_DE_CLIENTES",
                         "DINERO_EN_CUSTODIA",
+                        "DINERO_POR_LIQUIDAR",
+                        "DINERO_DE_NEGOCIOS",
                         "ENTREGADO_A_PARTICIPANTES",
                         "COBERTURA_DE_CUSTODIA")
-                .hasSize(7);
+                .hasSize(11);
     }
 
-    /** El asiento de CU-23 (o su contra-asiento): del grupo salen 500, 450 a quien le toca y 50 que repone al fondo. */
+    /** El asiento de CU-23 (o su contra-asiento): del grupo salen 500, 430 a quien le toca, 50 al fondo y 20 de otra deduccion. */
     private UUID entrega(String fecha, UUID reversaA) {
         UUID id = UUID.randomUUID();
         boolean alReves = reversaA != null;
@@ -199,7 +249,10 @@ class CUIndicadoresDeTesoreriaTest extends BaseDeAportes {
                     alReves ? "REVERSADO" : "CONFIRMADO",
                     reversaA);
             for (String[] l : new String[][] {
-                {"2.1.02", "500.00", "0.00"}, {"1.1.01", "0.00", "450.00"}, {"2.1.03", "0.00", "50.00"}
+                {"2.1.02", "500.00", "0.00"},
+                {"1.1.01", "0.00", "430.00"},
+                {"2.1.03", "0.00", "50.00"},
+                {"2.1.01", "0.00", "20.00"}
             }) {
                 linea(id, l[0], alReves ? l[2] : l[1], alReves ? l[1] : l[2]);
             }
@@ -208,16 +261,15 @@ class CUIndicadoresDeTesoreriaTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName(
-            "entregado: cuenta lo que salió a quien le toca, sin lo que repuso el fondo; un reverso resta en su día")
+    @DisplayName("entregado: cuenta lo que salió a quien le toca, sin ninguna deducción; un reverso resta en su día")
     void entregadoAParticipantes() {
         UUID una = entrega("1902-04-01", null);
         entrega("1902-04-01", null);
         entrega("1902-04-09", una);
 
-        assertThat(valor(calcular("1902-04-01"), "ENTREGADO_A_PARTICIPANTES")).isEqualByComparingTo("900.00");
-        assertThat(valor(calcular("1902-04-09"), "ENTREGADO_A_PARTICIPANTES")).isEqualByComparingTo("-450.00");
-        assertThat(valor(calcular("1902-04"), "ENTREGADO_A_PARTICIPANTES")).isEqualByComparingTo("450.00");
+        assertThat(valor(calcular("1902-04-01"), "ENTREGADO_A_PARTICIPANTES")).isEqualByComparingTo("860.00");
+        assertThat(valor(calcular("1902-04-09"), "ENTREGADO_A_PARTICIPANTES")).isEqualByComparingTo("-430.00");
+        assertThat(valor(calcular("1902-04"), "ENTREGADO_A_PARTICIPANTES")).isEqualByComparingTo("430.00");
         assertThat(valor(calcular("1902-05"), "ENTREGADO_A_PARTICIPANTES"))
                 .as("sin entregas no hay valor")
                 .isNull();
