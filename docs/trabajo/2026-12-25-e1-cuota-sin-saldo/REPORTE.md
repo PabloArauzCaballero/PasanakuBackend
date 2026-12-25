@@ -1,9 +1,9 @@
-> **AVANCE: 4 / 5 — 80,0 %.** Falta la regresión completa, que está corriendo.
+> **AVANCE: 5 / 5 — 100,0 %.**
 
 # Reporte — Pagar una cuota con un saldo que no alcanza
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e1-dinero-servidor-20261225-h10`, sobre `dev`
-- Peldaño de evidencia: `TESTED`, por HTTP y con el rol real de la base
+- Peldaño de evidencia: `TESTED`, por HTTP y con el rol real de la base, con la regresión de los dos servicios en verde
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -12,10 +12,10 @@
 | H1.S1.M2 | Con 99,99 o 0,00 se rechaza (AP-CU21-03) y no queda ningún pago; con 100,00 se paga. Si `nucleo-financiero` no contesta, no se cobra (AP-CU21-15). Repetir un pago hecho devuelve el mismo sin volver a preguntar | idem | PASS · `evidencia/pruebas.txt` |
 | H1.S1.M3 | Pacto entre los dos servicios, probado de los dos lados | `*SaldoDeQuienPagaPorHttp*`, `*CuentaPropiaWeb*` | PASS · `evidencia/pruebas.txt` |
 | H1.S1.M4 | Una cuenta suspendida puede leer su saldo, porque sigue pagando lo que debe | `*BilleteraSaldoWeb*`, `*CuentaPropiaWeb*` | PASS · `evidencia/pruebas.txt` |
+| H1.S1.M5 | Regresión de los dos servicios: 1.717 pruebas, 0 fallas | `check webTest integrationTest` y cobertura | PASS · `evidencia/pruebas.txt` |
 
 ## A medias
-### H1.S1.M5 — Regresión de los dos servicios
-- Qué anda: las pruebas dirigidas, las unitarias y las web. Qué no anda: nada en rojo. Qué falta exactamente: que termine la suite de integración completa. Dónde quedó: esta rama, compila.
+ninguna.
 
 ## Pendiente
 ninguna microtarea.

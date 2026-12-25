@@ -24,4 +24,4 @@
 | H1.S1.M2 | Comprobar el saldo antes de cobrar | 99,99 y 0,00 rechazan (AP-CU21-03); 100,00 paga; sin respuesta, AP-CU21-15; el reintento no vuelve a preguntar | idem en verde | HECHO (`evidencia/pruebas.txt`) |
 | H1.S1.M3 | Pacto `aportes` → `nucleo-financiero`, las dos mitades | Los ejemplos se cumplen | `:servicios:aportes:test --tests '*SaldoDeQuienPaga*'` y `:servicios:nucleo-financiero:webTest --tests '*CuentaPropia*'` | HECHO (`evidencia/pruebas.txt`) |
 | H1.S1.M4 | Una cuenta suspendida puede leer su saldo para pagar lo que debe | 200 en esas dos lecturas; 403 en los movimientos | `:servicios:nucleo-financiero:webTest --tests '*BilleteraSaldo*'` | HECHO (`evidencia/pruebas.txt`) |
-| H1.S1.M5 | Regresión de los dos servicios | 0 fallas | `check webTest integrationTest` | EN CURSO: corre después de la de #991 |
+| H1.S1.M5 | Regresión de los dos servicios | 0 fallas | `check webTest integrationTest` | HECHO (`evidencia/pruebas.txt`) |
