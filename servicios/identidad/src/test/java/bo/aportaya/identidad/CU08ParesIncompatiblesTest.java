@@ -17,11 +17,11 @@ class CU08ParesIncompatiblesTest extends BaseDeCU08 {
 
     @Test
     @DisplayName(
-            "Dado el catalogo sembrado de pares incompatibles · Cuando se lo consulta · Entonces trae los seis pares de P-3 y cada uno produce rechazo")
+            "Dado el catalogo sembrado de pares incompatibles · Cuando se lo consulta · Entonces trae los seis pares de P-3 y los cinco de ADR-095, y cada uno produce rechazo")
     void cadaParDelCatalogoRechaza() {
         List<Par> pares = accesos.paresIncompatibles(dsl);
 
-        assertThat(pares).hasSize(6);
+        assertThat(pares).hasSize(11);
         for (Par par : pares) {
             assertThat(SegregacionDeFunciones.conflicto(Set.of(par.otro(), par.uno()), pares))
                     .as("par %s", par)
