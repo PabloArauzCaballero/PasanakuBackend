@@ -13,3 +13,7 @@ $ psql -f despliegue/diagnosticos/personas_con_permisos_incompatibles.sql   (S1,
 
 Salto de esquema desde -h33, aplicado dos veces, contra una base nueva: diferencias: 0
 Boveda: pasos 26 rojos 1 (verificar_dinero_del_erp.py; el mismo rojo sale en -h33 sin este commit)
+
+Prueba de humo con el caso que pidio R4 (b61a68ece), base nueva cada vez:
+vacia ok=169 falla=0 · sembrada y dev ok=169 falla=0
+con un permiso creado despues de sembrar: ok=168 falla=1 -> FALLA · R-SEG-32 sin par con el auditor: E13_TARDE
