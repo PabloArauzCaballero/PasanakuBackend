@@ -109,7 +109,7 @@ INSERT INTO nucleo_financiero.evento_dominio (tipo, agregado, agregado_id, paylo
 VALUES ('s2.inyectado', 'asiento', uuid_in(md5('s2:ev1')::cstring), '{}', uuid_in(md5('s2:c1')::cstring), now() - interval '1 hour', 'PENDIENTE');
 INSERT INTO aportes.evento_dominio (tipo, agregado, agregado_id, payload, correlation_id, ocurrido_en, estado, tomado_en, tomado_por)
 VALUES ('s2.inyectado', 'pago', uuid_in(md5('s2:ev2')::cstring), '{}', uuid_in(md5('s2:c2')::cstring), now() - interval '2 hours', 'TOMADO', now() - interval '2 hours', 'relevo-que-murio');
--- ALR-44 caso retenido: un aviso que fallo y otro posterior del MISMO caso esperandolo. El tercero tambien fallo, pero no
+-- ALR-54 caso retenido: un aviso que fallo y otro posterior del MISMO caso esperandolo. El tercero tambien fallo, pero no
 -- retiene a nadie: es ALR-03 y no cuenta aca.
 INSERT INTO grupos.evento_dominio (tipo, agregado, agregado_id, payload, correlation_id, ocurrido_en, estado, ultimo_error)
 VALUES ('s2.inyectado', 'grupo', uuid_in(md5('s2:ev3')::cstring), '{}', uuid_in(md5('s2:c3')::cstring), now() - interval '3 hours', 'FALLIDO', 'no se pudo'),
@@ -121,10 +121,10 @@ alarmas --json > "$TMP/f2.txt" 2>&1; RC=$?
 T_DETECTA1=$(ms)
 grep '^\[ALR\|^AVISO' "$TMP/f2.txt" | sed 's/^/   /'
 [ "$RC" = 3 ] || falla "F2: debian sonar alarmas (rc=3) y la salida fue $RC"
-for r in ALR-01 ALR-02 ALR-03 ALR-04 ALR-44; do
+for r in ALR-01 ALR-02 ALR-03 ALR-04 ALR-54; do
   grep -q "\[$r\].*DISPARADA" "$TMP/f2.txt" || falla "F2: la regla $r NO sono"
 done
-[ "$(grep '"regla": "ALR-44"' "$REGISTRO" | grep -c '"conteo": 1[,}]')" = 1 ] || falla "F2: ALR-44 debia contar UN caso retenido"
+[ "$(grep '"regla": "ALR-54"' "$REGISTRO" | grep -c '"conteo": 1[,}]')" = 1 ] || falla "F2: ALR-54 debia contar UN caso retenido"
 echo "   deteccion (inyeccion -> alarma): $(( T_DETECTA1 - T_INYECCION )) ms"
 
 paso "F3 el responsable por rol, el escalamiento y el cuerpo de la notificacion"
@@ -136,7 +136,7 @@ entrada = yaml.safe_load((repo / "servicios/notificaciones/src/main/resources/op
 esperadas = set(entrada["required"])
 roles = {"ALR-01": ("responsable", "TESORERIA"), "ALR-02": ("responsable", "SOPORTE"),
          "ALR-03": ("escalamiento", "RESPONSABLE_SEGURIDAD"), "ALR-04": ("responsable", "TESORERIA"),
-         "ALR-44": ("escalamiento", "RESPONSABLE_SEGURIDAD")}
+         "ALR-54": ("escalamiento", "RESPONSABLE_SEGURIDAD")}
 malo = 0
 for a in alarmas:
     nivel, rol = roles[a["regla"]]
@@ -173,7 +173,7 @@ UPDATE aportes.obligacion_aporte SET monto_pagado = monto_esperado, estado = 'PA
 -- ALR-03 (procedimiento: reiniciar el relevo; NUNCA marcar a mano): el relevo vuelve y publica lo pendiente.
 UPDATE nucleo_financiero.evento_dominio SET estado = 'PUBLICADO', publicado_en = now() WHERE tipo = 's2.inyectado';
 UPDATE aportes.evento_dominio SET estado = 'PUBLICADO', publicado_en = now(), tomado_en = NULL, tomado_por = NULL WHERE tipo = 's2.inyectado';
--- ALR-44 (procedimiento: corregir la causa; el relevo publica en orden y el caso se destraba).
+-- ALR-54 (procedimiento: corregir la causa; el relevo publica en orden y el caso se destraba).
 UPDATE grupos.evento_dominio SET estado = 'PUBLICADO', publicado_en = now() WHERE tipo = 's2.inyectado';
 SQL
 alarmas > "$TMP/f5.txt" 2>&1; RC=$?

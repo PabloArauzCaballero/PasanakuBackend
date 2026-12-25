@@ -1,6 +1,6 @@
-# ALR-44 · Un aviso que no sale retiene a su caso
+# ALR-54 · Un aviso que no sale retiene a su caso
 
-Regla: `despliegue/alertas/reglas.yml` (`ALR-44`, severidad CRITICA: sale también por correo). Responsable: rol `ADMIN_PLATAFORMA`.
+Regla: `despliegue/alertas/reglas.yml` (`ALR-54`, severidad CRITICA: sale también por correo). Responsable: rol `ADMIN_PLATAFORMA`.
 Escala a: `RESPONSABLE_SEGURIDAD`. Evento de aviso: `OPERACION_COLA_DETENIDA`.
 
 Los avisos de un mismo caso (el mismo `agregado_id`) salen siempre en orden. Si uno falla, los posteriores de ese caso esperan;
@@ -83,7 +83,7 @@ SELECT a.evento_id, a.motivo, a.confirmado_en FROM <esquema>.evento_apartado a
 
 ```bash
 python despliegue/alertas/evaluar_alarmas.py --psql "<comando psql>" --registro alarmas.jsonl
-# ALR-44 RESUELTA cuando ningún caso espera
+# ALR-54 RESUELTA cuando ningún caso espera
 ```
 
 ## Escalamiento

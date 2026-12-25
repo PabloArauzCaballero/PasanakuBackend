@@ -11,7 +11,7 @@ import org.springframework.context.ConfigurableApplicationContext;
 /**
  * 166 · el punto de invocacion de {@link ApartadoDeEventos}, SIN exponer nada por HTTP: la misma imagen del servicio,
  * como proceso de una vez, igual que {@link ReprocesoPorArranque}. Termina con 0 si lo hizo y con 3 si no se podia. El
- * procedimiento esta en {@code docs/operacion/alarmas/ALR-44-caso-retenido.md}.
+ * procedimiento esta en {@code docs/operacion/alarmas/ALR-54-caso-retenido.md}.
  */
 public class ApartadoPorArranque implements ApplicationRunner {
 

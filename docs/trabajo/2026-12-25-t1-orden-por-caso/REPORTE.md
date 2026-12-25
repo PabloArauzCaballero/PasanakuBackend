@@ -15,7 +15,7 @@
 | H1.S2.M2 | El índice se crea sin frenar escrituras; uno que quedó inválido se rehace | guion con un escritor continuo | 3,6 ms la escritura más lenta, contra 135 ms sin `CONCURRENTLY` |
 | H1.S2.M3 | Consulta medida con 1 M de publicados y 1.000 casos retenidos | `evidencia/medicion.txt` | hoy ~3 ms · nueva ~4,6 ms |
 | H1.S3.M1 | Apartar con motivo y dos personas, y deshacerlo; corrido también como proceso real contra `kyc` con su rol | `evidencia/apartado-real.txt` | salidas 0, 0, 3, 0, 0 |
-| H1.S3.M2 | Alarma ALR-44 y su procedimiento | `ensayo_alarmas.sh` | PASS, 0 fallas |
+| H1.S3.M2 | Alarma ALR-54 y su procedimiento | `ensayo_alarmas.sh` | PASS, 0 fallas |
 
 ## A medias
 ninguna
@@ -26,6 +26,7 @@ ninguna
 ## Evidencia
 ```text
 comun-mensajeria: check verde (test, integrationTest, testBarrido y cobertura)
+test, webTest y contractTest de TODO el repositorio: verde
 servicios completos:  kyc 75/0 · grupos 434/0 · notificaciones 262/0 (pruebas/rojas); auditoria: check verde
 sabotajes:            8 de 8 en rojo (evidencia/sabotajes.txt)
 una base de 470f42a27 se actualiza dos veces por los dos caminos, sin perder filas, y queda igual que una nueva.
@@ -48,7 +49,7 @@ una base de b5a47bbe8 se actualiza dos veces por los dos caminos, sin perder fil
 - Lo apartado no vuelve solo y no dispara alarma: el procedimiento trae la consulta para revisarlo en cada guardia.
 
 ## Decisiones y ambigüedades
-- El número ALR-44 es provisorio: los reparte F1 y está pedido.
+- El número ALR-54 lo asignó F1.
 - El umbral es `cola_minutos` (15), sintético como los demás: lo fija operaciones.
 - Deshacer pide motivo y una sola persona: devuelve las cosas a como estaban. Si se quieren dos, lo dice la orquestadora.
 - La siguiente fase posible es una pantalla de backoffice, donde cada persona entra con su sesión.

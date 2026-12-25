@@ -128,7 +128,7 @@ reglas:
        WHERE e.canal = 'CORREO' AND e.enviado_en > now() - interval '24 hours'
        GROUP BY v.tipo ORDER BY count(*) DESC LIMIT 5
 
-  - id: ALR-44
+  - id: ALR-54
     nombre: caso_retenido
     descripcion: >-
       Un aviso que falla hace mas de :cola_minutos minutos retiene a los posteriores de su mismo caso: salen en
@@ -137,7 +137,7 @@ reglas:
     responsable_rol: ADMIN_PLATAFORMA
     escalamiento_rol: RESPONSABLE_SEGURIDAD
     evento_notificable: OPERACION_COLA_DETENIDA
-    runbook: docs/operacion/alarmas/ALR-44-caso-retenido.md
+    runbook: docs/operacion/alarmas/ALR-54-caso-retenido.md
     detector: "@casos_retenidos"
     evidencia: "@casos_retenidos_por_esquema"
 
@@ -150,7 +150,7 @@ outbox:
     (estado = 'PENDIENTE' AND ocurrido_en < now() - make_interval(mins => :cola_minutos))
     OR (estado = 'TOMADO' AND tomado_en < now() - make_interval(mins => :cola_minutos))
     OR estado = 'FALLIDO'
-  # ALR-44: el aviso `r` ya fallo, sigue sin salir, y hay otro posterior de su mismo agregado esperandolo.
+  # ALR-54: el aviso `r` ya fallo, sigue sin salir, y hay otro posterior de su mismo agregado esperandolo.
   retiene: >-
     r.estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO') AND r.ultimo_error IS NOT NULL
     AND r.ocurrido_en < now() - make_interval(mins => :cola_minutos)
