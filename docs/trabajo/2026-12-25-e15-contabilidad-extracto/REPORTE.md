@@ -1,9 +1,9 @@
-> **AVANCE: 20 / 43 — 46,5 %.**
+> **AVANCE: 22 / 43 — 51,2 %.**
 
 # Reporte — Contabilidad automática completa y extracto bancario (E15)
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Matriz: [MATRIZ.md](./MATRIZ.md)
-- Ramas: `claude/e15-contabilidad-extracto-20261225` (documentos) y `-h2` a `-h14` (un arreglo cada una). En dev: #1043 (`-h4`) y #1053 (`-h9`). Con PR: #1075 (`-h3`, con #1029).
+- Ramas: `claude/e15-contabilidad-extracto-20261225` (documentos) y `-h2` a `-h15` (un arreglo cada una). En dev: #1043 (`-h4`) y #1053 (`-h9`). Con PR: #1075 (`-h3`, con #1029).
 - Peldaño del trabajo completo: `DISCOVERED`; el motor de reglas, el control diario y los reportes no empezaron. El de cada arreglo, en la tabla.
 
 ## Completado
@@ -24,6 +24,8 @@
 | H4.S1.M8 | Una persona carga, paga su cuota, transfiere, retira y baja su extracto; el saldo es el de la app y el del libro, y la página pública lo comprueba | recorrido real con los 17 servicios | PASS · `evidencia/recorrido-17-servicios.txt` |
 | H3.S1.M4 | El saldo contable avanza por línea; un control diario lo compara y una diferencia frena el cierre (`-h13`) | suites de erp y núcleo: 1.510 | PASS · `evidencia/condicion-68.txt` · en revisión |
 | H2b.S1.M4 | Facturas, pagos, ventas y cobros del ERP llegan al libro una vez, o esperan a la vista (`-h14`) | suites de erp y núcleo: 1.535 | PASS · `evidencia/condicion-121.txt` · en revisión |
+| H2b.S1.M6 | Una factura aprobada en el ERP termina enlazada a su asiento, con Kafka real | recorrido de E14 | PASS · `evidencia/condicion-121.txt`, punto 8 |
+| H3.S1.M5 | Una entrega adelantada no impide leer su cobertura (`-h15`) | `*EntregaAdelantada*`, broker real | PASS · `evidencia/entrega-adelantada.txt` · en revisión |
 | H4.S1.M11 | La constancia no guarda el nombre; el código se lee con cualquier guion | `*CU15*` y unitarias | PASS · en revisión |
 | H4.S2.M3 | Descarga desde el backoffice, con motivo | `yarn test:front` 1.828 · `test:a11y` 107 | PASS |
 | H4.S2.M2 | Página web que comprueba un extracto | `yarn test:front` · `test:a11y` | PASS |
@@ -69,8 +71,7 @@ Todas están subidas, con pruebas dirigidas en verde. Ninguna está en dev.
 | H3.S1 | TODO | El PR del libro de E11 |
 | H4.S1.M10 | BLOQUEADO | La respuesta del usuario (decisión de negocio). El cambio está escrito y probado en `-h12`, 22c36cbff |
 | H4.S1.M9 | TODO | Nada: los P3 de R1 y R2 van después del pase |
-| H2b.S1.M6 | TODO | La rama de E14 con los hechos nuevos (d6dc2e668) |
-| H3.S1.M5 y M6 | TODO | Nada |
+| H3.S1.M6 | TODO | Nada |
 | H5.S1 | TODO | El PR del libro de E11 |
 | H6.S1 | TODO | Lo anterior |
 
@@ -83,7 +84,7 @@ dev hoy: cuota 500, entrega 500, reembolso 200 -> la billetera del grupo quedo e
 - Capturas del backoffice, tres anchos y dos temas: miradas, sin publicar todavía; van como adjunto del PR.
 
 ## No cubierto
-- Los hechos del ERP por Kafka real, con el ERP emitiendo. El guion del recorrido del extracto tampoco se corrió todavía.
+- El guion del recorrido del extracto no se corrió todavía.
 - La cola muerta. Con los servicios juntos se recorrió el extracto, no los demás arreglos.
 - Android e iOS: el código que guarda el archivo no se compiló.
 - El extracto abierto en Excel.

@@ -1,0 +1,5 @@
+Entrega que llega antes que su cobertura · rama -h15 (3f82db068), sobre #1075 · broker real, casos de uso dobles
+Antes: CU24EntregaAdelantadaKafkaTest en rojo. Se asento la cobertura recien cuando la entrega agoto sus 8 reintentos; la entrega,
+en la cola muerta. Asentados: [garantia.cobertura_aplicada]
+Despues, con un oyente propio para la entrega (mismo grupo): verde dos veces. Asentados: [cobertura_aplicada, desembolso_acreditado]
+Limite: si la cobertura tarda mas que todos los reintentos de la entrega, la entrega igual termina en la cola muerta.

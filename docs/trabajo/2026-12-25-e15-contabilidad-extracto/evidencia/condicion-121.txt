@@ -21,4 +21,10 @@ Condicion 121 · R-CTB-23 y R-CTB-24 · rama -h14 (9da7a8c25), sobre #1075 · 20
    rechazados por la base (R-CTB-24).
 7) Punta 938392c84: el aviso de reverso dice de que documento es, y un repetido ya asentado vuelve a avisar con el mismo asiento.
    Una cuenta nueva sin clasificar como de la gente o de la empresa da rojo. CU24*, consumidor y barridos: verdes.
-E14 dice haber corrido los dos servicios con Kafka real sobre 9da7a8c25, sin fallas. La salida no esta aca: H2b.S1.M6 sigue abierta.
+   Suite completa sobre 938392c84: 1.538 pruebas, 0 fallas. Sobre 23a7a68dc (R-CTB-24 por linea, pactos): 1.539, 0 fallas.
+8) Los dos servicios con Kafka real: lo corrio E14 sobre 938392c84. Leida su salida
+   (docs/trabajo/2026-12-25-e14-erp-comercial/evidencia/h9-dos-servicios.txt, rama claude/e14-erp-comercial-20261225):
+   13 asientos, 13 enlaces, debe = haber, 0 repetidos; con el libro apagado en el medio, un aviso perdido y un reverso adelantado.
+9) P1 de R6, confirmado: pasar de 938392c84 a 23a7a68dc dejaba un disparador viejo y no se confirmaba ningun asiento.
+   Arreglado en eb5f97b5a. Probado: base con 938392c84, esquema nuevo dos veces (rc=0), humo sin fallas, un asiento confirmado.
+   Dos lineas simultaneas en un borrador, una de cada lado: la segunda espera y se rechaza (CU24MasasSeparadasTest).
