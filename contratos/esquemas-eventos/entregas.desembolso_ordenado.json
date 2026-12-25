@@ -13,13 +13,21 @@
     },
     "monto": {
       "type": "string"
+    },
+    "periodoId": {
+      "type": "string"
+    },
+    "usuarioId": {
+      "type": "string"
     }
   },
   "required": [
     "cuentaEnmascarada",
     "entregaId",
     "intentoId",
-    "monto"
+    "monto",
+    "periodoId",
+    "usuarioId"
   ],
   "additionalProperties": false
 }

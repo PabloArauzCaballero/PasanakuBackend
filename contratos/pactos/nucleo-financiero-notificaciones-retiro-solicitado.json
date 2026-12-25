@@ -1,0 +1,41 @@
+{
+ "productor": "nucleo-financiero",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-11: notificaciones avisa RETIRO_SOLICITADO con «¿No fuiste vos?», cuando todavia se puede frenar. Productor: SolicitudDeRetiro.",
+ "topico": "aportaya.nucleo_financiero.retiro_solicitado",
+ "tipo": "nucleo_financiero.retiro_solicitado",
+ "agregado": "orden_retiro",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "cuentaBilleteraId": "uuid",
+  "usuarioId": "uuid de quien pidio el retiro (aditivo)",
+  "monto": "importe, cadena decimal con dos decimales",
+  "neto": "importe, cadena decimal con dos decimales",
+  "moneda": "ISO-4217 del importe (regla 91.1.2) (aditivo)",
+  "titularTipo": "PERSONA | NEGOCIO: de quien es el saldo; el del negocio se avisa a quien lo pidio, con sus propios textos (aditivo)"
+ },
+ "consumidorExige": [
+  "usuarioId",
+  "monto",
+  "moneda",
+  "titularTipo"
+ ],
+ "ejemplo": {
+  "cuentaBilleteraId": "ea000000-0000-4000-8000-000000000021",
+  "usuarioId": "ea000000-0000-4000-8000-000000000022",
+  "monto": "400.00",
+  "neto": "395.00",
+  "moneda": "BOB",
+  "titularTipo": "PERSONA"
+ },
+ "garantias": [
+  "un aviso por hecho: el mismo evento dos veces no avisa dos veces",
+  "un hecho de mas de la antiguedad maxima queda en la app y, si no es de seguridad, no sale al telefono ni al correo",
+  "sin titular (evento anterior a este pacto) no se avisa a nadie"
+ ]
+}

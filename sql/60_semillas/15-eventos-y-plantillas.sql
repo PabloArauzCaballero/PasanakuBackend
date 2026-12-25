@@ -25,7 +25,17 @@ INSERT INTO evento_notificable (tipo, descripcion, categoria, es_obligatorio, pr
   ('ENTREGA_ACREDITADA', 'Cobraste tu turno: la bolsa está acreditada', 'TRANSACCIONAL', TRUE, 'CRITICA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
   ('REVERSO_APLICADO', 'Se reversó una operación de tu billetera', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('COMISION_COBRADA', 'Se cobró una comisión y se emitió el documento tributario', 'TRANSACCIONAL', TRUE, 'NORMAL', TRUE, TRUE, 60, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('FACTURA_EMITIDA', 'Tu factura electrónica está disponible', 'TRANSACCIONAL', TRUE, 'NORMAL', TRUE, TRUE, 1440, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
+  ('FACTURA_EMITIDA', 'Tu factura electrónica está disponible', 'TRANSACCIONAL', TRUE, 'NORMAL', TRUE, TRUE, 1440, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('COMPRA_ENTREGADA', 'El negocio confirmó la entrega de una compra', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('COMPRA_CANCELADA', 'Quien compró canceló y el saldo volvió', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('COMPRA_DEVUELTA', 'La compra venció sin entrega y el saldo volvió', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('VENTA_NUEVA', 'El negocio tiene una compra por entregar', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('VENTA_COBRADA', 'El negocio entregó y cobró una venta', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('VENTA_ANULADA', 'Una venta del negocio se canceló o venció sin entrega', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('VENTA_PAGO_EN_REVISION', 'El pago de una venta entregada quedó en revisión', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('VENTA_EN_LOCAL', 'Alguien pagó con QR en el local', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('RETIRO_DEL_NEGOCIO_EJECUTADO', 'El retiro del negocio salió hacia su cuenta', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 5, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('RETIRO_DEL_NEGOCIO_FALLIDO', 'El retiro del negocio fue rechazado y el dinero volvió a su saldo', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
 ON CONFLICT (tipo) DO NOTHING;
 
 -- Cobranza: sí se agrupan y sí cuentan contra el tope de contactos por semana de la estrategia de cobranza (archivo 18).

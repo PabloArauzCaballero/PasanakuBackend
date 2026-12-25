@@ -256,6 +256,22 @@ Dado un desembolso acreditado de neto cero con saldo cero
 Cuando notificaciones lo consume
 Entonces el aviso sale con los importes en cero y su moneda
 
+# Avisos de movimientos (E12, 2026-12-25): recarga, transferencia recibida, retiro pedido, enviado y fallido, cuenta de retiro
+# nueva (de la persona o del negocio), aporte que no quedó o se revirtió, turno que le tocó y cada paso de una compra. El evento dice de quién es; no los frena el horario ni una baja, y no se pueden apagar.
+Dado un retiro pedido, enviado o fallido
+Cuando notificaciones lo consume a cualquier hora
+Entonces quien lo pidió tiene un solo aviso, con el importe dentro de la app y sin él en la pantalla bloqueada
+Y el retiro pedido y la cuenta de retiro nueva preguntan «¿No fuiste vos?» y llevan a soporte
+
+Dado un movimiento de hace más de la antigüedad máxima
+Cuando notificaciones lo consume al encenderse
+Entonces el aviso queda en la app con la fecha del hecho y no sale al teléfono ni al correo
+Y el de seguridad sale igual
+
+Dado una venta por entregar que llega después de que esa compra se canceló, venció o se entregó
+Cuando notificaciones la consume
+Entonces no avisa al negocio que tiene que entregarla
+
 # Alta del token del dispositivo (push): el emisor lee el canal PUSH de canal_vinculado, y este es el único camino que lo escribe
 Dado un participante autenticado con un token de dispositivo nuevo
 Cuando registra su canal push
