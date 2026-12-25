@@ -15,7 +15,9 @@ public enum AlcanceDeCuenta {
     /** Recuperacion aprobada de la clave: solo cambia la clave. */
     CLAVE("RECUPERACION_OPERADOR_CLAVE", true, false, false),
     /** Reinscripcion aprobada del factor: pide la clave actual y reemplaza solo el TOTP. */
-    FACTOR("REINSCRIPCION_FACTOR", false, true, true);
+    FACTOR("REINSCRIPCION_FACTOR", false, true, true),
+    /** CU-194: primer enrolamiento desde el ingreso, con la clave y el correo ya comprobados. No viaja por correo. */
+    ENROLAR("ENROLAMIENTO_FACTOR", false, false, true);
 
     private final String proposito;
     private final boolean pideClaveNueva;

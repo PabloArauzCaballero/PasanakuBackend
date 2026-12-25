@@ -15,8 +15,8 @@ import org.springframework.stereotype.Component;
  * repositorio arma la respuesta y el contrato la publica.
  *
  * <p>Los estados que cuentan como deuda salen del CHECK de la tabla, no de una lista
- * paralela: EN_MORA y VENCIDO son deuda; PENDIENTE y PROGRAMADO son futuro, no atraso, igual que lo que falta
- * de una PAGADO_PARCIAL (vencida la gracia, esa pasa a EN_MORA).
+ * paralela: EN_MORA y VENCIDO son deuda; PENDIENTE y PROGRAMADO son futuro, no atraso. De una
+ * PAGADO_PARCIAL falta su saldo: tambien es futuro (vencida ya figura EN_MORA).
  */
 @Component
 public class EstadoDelParticipanteRepositorio {
@@ -28,7 +28,8 @@ public class EstadoDelParticipanteRepositorio {
               COALESCE(SUM(o.saldo_pendiente) FILTER (
                         WHERE o.estado IN ('EN_MORA', 'VENCIDO')), 0)                 AS deuda_vigente,
               COALESCE(SUM(o.saldo_pendiente) FILTER (
-                        WHERE o.estado IN ('PENDIENTE', 'PROGRAMADO', 'PAGADO_PARCIAL')), 0) AS por_aportar,
+                        WHERE o.estado IN ('PENDIENTE', 'PROGRAMADO',
+                                            'PAGADO_PARCIAL')), 0)                    AS por_aportar,
               COUNT(*) FILTER (WHERE o.estado IN ('EN_MORA', 'VENCIDO'))::int         AS obligaciones_en_mora,
               COUNT(*) FILTER (WHERE o.estado IN ('PENDIENTE', 'PROGRAMADO',
                                                   'EN_MORA', 'VENCIDO',

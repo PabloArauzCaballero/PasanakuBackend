@@ -363,6 +363,13 @@ img,svg{max-width:100%}
 .barra nav a[aria-current="true"],.barra nav a[aria-current="page"]{background:rgba(var(--brand-rgb),.12);color:var(--brand-texto)}
 .barra .acciones{display:flex;align-items:center;gap:var(--s2);margin-left:auto}
 .barra nav+.acciones{margin-left:var(--s3)}
+/* La ayuda llega tarde y con su texto no entra en la fila en ningún ancho (a 1440 px se pasaba 27 px): acá va el ícono,
+   con el nombre completo para el lector de pantalla y el globo para el mouse y el teclado. El lugar se reserva siempre,
+   también en las páginas sin guía, para que nada se mueva cuando llega. */
+.barra .acciones .boton{flex:none}
+.barra .ayuda{display:inline-flex;flex:none;width:var(--area-tactil);height:var(--area-tactil)}
+.barra .ayuda button{width:var(--area-tactil)}
+.barra .ayuda .texto{position:absolute;width:0.0625rem;height:0.0625rem;clip-path:inset(50%)}
 
 /* El desenfoque de fondo obliga a releer el fondo en cada cuadro de scroll:
    solo donde sobra potencia, nunca en teléfonos. */
@@ -492,6 +499,13 @@ img,svg{max-width:100%}
   /* --sp lo escribe main.js: progreso 0→1 de la sección, suavizado por cuadro */
   transform:rotateY(calc((var(--sp,.5) - .5) * -14deg)) rotateX(calc((var(--sp,.5) - .5) * 5deg));
   transform-style:preserve-3d;will-change:transform;
+}
+/* Los datos de la pantalla son inventados y se dice a la vista (como en la landing). */
+.rotulo-ejemplo{
+  position:absolute;top:calc(100% + var(--s2));left:var(--s5);
+  font-family:var(--font-d);font-size:0.75rem;font-weight:700;white-space:nowrap;
+  padding:0.25rem 0.6875rem;border-radius:var(--r-pill);
+  background:var(--surface);border:0.0625rem solid var(--border);color:var(--text-2);
 }
 .pantalla{background:var(--crema);border-radius:2rem;overflow:hidden;height:40.25rem;
   display:flex;flex-direction:column;position:relative}

@@ -27,6 +27,7 @@ class ConsumidorDeCuotasEnMoraKafkaTest {
         var r = new ConsumerRecord<>("aportaya.aportes.cuota_en_mora", 0, 0L, "clave", cuerpo);
         r.headers().add("event_id", UUID.randomUUID().toString().getBytes(StandardCharsets.UTF_8));
         r.headers().add("correlation_id", UUID.randomUUID().toString().getBytes(StandardCharsets.UTF_8));
+        r.headers().add("occurred_at", "2026-12-20T03:00:00Z".getBytes(StandardCharsets.UTF_8));
         return r;
     }
 

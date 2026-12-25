@@ -23,7 +23,8 @@
     },
     "pagoId": {
       "type": "string"
-    }
+    },
+    "usuarioId": {}
   },
   "required": [
     "automatico",
@@ -33,7 +34,8 @@
     "monto",
     "motivo",
     "obligacionId",
-    "pagoId"
+    "pagoId",
+    "usuarioId"
   ],
   "additionalProperties": false
 }

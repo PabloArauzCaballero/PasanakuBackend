@@ -82,14 +82,14 @@ info:
 
     4.0.0 (2026-12-25) · PAGAR LA CUOTA CON SALDO PIDE SIEMPRE SEGUNDO FACTOR (decision del usuario). CAMBIO INCOMPATIBLE (regla
     98.1.3), por eso major: `pagarCuotaConSaldo` sin confirmacion se rechaza (AP-CU21-13) y no cobra nada. COMO SE CONFIRMA: desafio
-    de identidad 2.8.0 con `proposito` PAGO_CUOTA y `ligadura`: `cuentaBilleteraId` = la billetera de quien paga,
+    de identidad 2.11.0 con `proposito` PAGO_CUOTA y `ligadura`: `cuentaBilleteraId` = la billetera de quien paga,
     `instrumentoDestinoId` = la obligacion, `monto` = su pendiente, `moneda` y `claveIdempotencia` = la `Idempotency-Key` del pago.
     Vencida, de otra persona, otro acto, otra obligacion, otro importe u otra clave: AP-CU21-14; si cambio el pendiente, hay que
     volver a leer la cuota y confirmar de nuevo. Repetir un pago hecho con la misma clave devuelve el original sin pedirla. El
     pago automatico no la pide en cada cuota: ENCENDERLO (`fijarMiPagoAutomatico`) la pide una vez, con `proposito`
     PAGO_AUTOMATICO; apagarlo no. CONVIVENCIA: solo en perfiles de prueba,
     `CUOTA_EXIGIR_SEGUNDO_FACTOR=false` admite que falte mientras se actualiza la app; en produccion ese valor impide arrancar.
-    ORDEN DE DESPLIEGUE: base, identidad 2.8.0, aportes, app. Consumidor: app movil.
+    ORDEN DE DESPLIEGUE: base, identidad 2.11.0, aportes, app. Consumidor: app movil.
 
 
     3.0.0 (2026-12-25) · «PAGADA» SOLO CUANDO LA PLATA SE MOVIO. CAMBIO DE SEMANTICA (regla 98.1.3), por eso major; la forma es

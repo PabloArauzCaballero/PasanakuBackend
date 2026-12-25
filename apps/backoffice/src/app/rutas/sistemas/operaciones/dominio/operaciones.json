@@ -30740,9 +30740,9 @@
     "ruta": "/grupos/obligaciones/admisibilidad",
     "operationId": "consultarAdmisibilidadDePago",
     "modulo": "grupos",
-    "cu": null,
+    "cu": "CU-134",
     "proposito": "Si quien pregunta puede pagar esa obligacion, y si el periodo sigue abierto",
-    "explicacionNegocio": "Lo pregunta `aportes` ANTES de registrar un pago (B15/B5). `esDelUsuario` es si el participante es la persona de la sesion: pagar la obligacion de otro no es un favor, es un registro falso. `periodoAbierto` es falso para un periodo CERRADO, LIQUIDADO o CANCELADO; PROGRAMADO y EN_GRACIA siguen admitiendo el pago.",
+    "explicacionNegocio": "Lo pregunta `aportes` ANTES de registrar un pago (B15/B5). `esDelUsuario` es si el participante es la persona de la sesion: pagar la obligacion de otro no es un favor, es un registro falso. `periodoAbierto` es falso para un periodo CERRADO, LIQUIDADO o CANCELADO; PROGRAMADO y EN_GRACIA siguen admitiendo el pago. Admite la sesion restringida de una cuenta suspendida (CU-134, D-6): su cuota sigue siendo exigible y la puede pagar.",
     "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `consultarAdmisibilidadDePago`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "ALTO",
@@ -32391,6 +32391,117 @@
     }
   },
   {
+    "id": "grupos-consultarTitularDelTurno",
+    "servicio": "grupos",
+    "metodo": "GET",
+    "ruta": "/grupos/turnos/{turnoId}/titular",
+    "operationId": "consultarTitularDelTurno",
+    "modulo": "grupos",
+    "cu": "CU-22",
+    "proposito": "Quien es hoy el dueño de un turno, antes de pagarlo (CU-22, CU-28)",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] La usa `entregas` al fondear el pozo y otra vez justo antes de ordenar el pago: su copia de los turnos conserva a quien se retiro, y pagarle seria darle la bolsa y ademas la devolucion de lo que aporto. Exige la identidad de servicio `SERVICIO_ENTREGAS`; una persona recibe 403. Respuesta minima (96.5.3): el participante, sin nombre, alias ni motivo. `tieneTitular` falso es una respuesta («nadie»), no una falla. Un turno inexistente es 404 sin cuerpo.",
+    "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `consultarTitularDelTurno`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "grupos",
+        "tabla": "grupo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `grupo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "turno",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `turno` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "sorteo_turnos",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `sorteo_turnos` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarTitularDelTurno",
+      "campos": [
+        {
+          "nombre": "turnoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro turnoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "TitularDelTurno",
+      "campos": [
+        {
+          "nombre": "turnoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo turnoId de la operación"
+        },
+        {
+          "nombre": "tieneTitular",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Falso si se retiro"
+        },
+        {
+          "nombre": "participanteId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo si `tieneTitular`"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "turnoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "turnoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "tieneTitular": true,
+      "participanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El dueño del turno, o que no lo tiene",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El turno no existe; sin cuerpo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "creacion-y-sorteo-grupo",
+      "nombre": "Crear el grupo, llenarlo y fijar el orden de cobro",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "grupos-consultarPaqueteDelSorteo",
     "servicio": "grupos",
     "metodo": "GET",
@@ -32994,6 +33105,13 @@
           "descripcion": "Campo dispositivoConfiable de la operación"
         },
         {
+          "nombre": "enrolamiento",
+          "tipo": "PermisoDeEnrolamiento",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "CU-194: permiso opaco, corto y de un solo uso para activar el primer autenticador. No es un token de acceso: solo lo aceptan, en el cuerpo, las operaciones de `/cuenta/invitacion`."
+        },
+        {
           "nombre": "tokenAcceso",
           "tipo": "string",
           "requerido": false,
@@ -33026,6 +33144,10 @@
       "expiraEn": "2026-10-20T14:30:00Z",
       "requiereFactorAdicional": true,
       "dispositivoConfiable": true,
+      "enrolamiento": {
+        "token": {},
+        "venceEn": {}
+      },
       "tokenAcceso": "Ejemplo de texto",
       "tokenRefresco": "Ejemplo de texto"
     },
@@ -33372,12 +33494,20 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "true si el titular tiene un TOTP activo y confirmado."
+        },
+        {
+          "nombre": "codigosDeRespaldoDisponibles",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "CU-195: cuantos quedan sin usar."
         }
       ]
     },
     "payloadEjemplo": null,
     "payloadRespuesta": {
-      "confirmado": true
+      "confirmado": true,
+      "codigosDeRespaldoDisponibles": 0
     },
     "decisiones": [
       {
@@ -33512,6 +33642,101 @@
     }
   },
   {
+    "id": "identidad-regenerarCodigosDeRespaldo",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/sesion/factores/respaldo",
+    "operationId": "regenerarCodigosDeRespaldo",
+    "modulo": "identidad",
+    "cu": null,
+    "proposito": "Generar codigos de respaldo nuevos y anular los anteriores",
+    "explicacionNegocio": "El titular sale del token. Exige un codigo vigente de su autenticador (no admite uno de respaldo) y aplica la politica de intentos y bloqueo del ingreso. Devuelve los codigos UNA sola vez; en la base queda solo su hash.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `regenerarCodigosDeRespaldo`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "sesion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `sesion` al invocar `regenerarCodigosDeRespaldo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaConfirmacionTotp",
+      "campos": [
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[0-9]{6}$",
+          "descripcion": "Campo codigo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaCodigosDeRespaldo",
+      "campos": [
+        {
+          "nombre": "codigos",
+          "tipo": "CodigosDeRespaldo",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "CU-195: codigos de un solo uso. Se muestran una sola vez; vacio si la cuenta no los lleva."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "codigo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "codigos": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Codigos nuevos",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "identidad-confirmarEnrolamientoTotp",
     "servicio": "identidad",
     "metodo": "POST",
@@ -33581,6 +33806,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo confirmadoEn de la operación"
+        },
+        {
+          "nombre": "codigosDeRespaldo",
+          "tipo": "CodigosDeRespaldo",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "CU-195: codigos de un solo uso. Se muestran una sola vez; vacio si la cuenta no los lleva."
         }
       ]
     },
@@ -33589,7 +33821,10 @@
     },
     "payloadRespuesta": {
       "factorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "confirmadoEn": "2026-10-20T14:30:00Z"
+      "confirmadoEn": "2026-10-20T14:30:00Z",
+      "codigosDeRespaldo": [
+        {}
+      ]
     },
     "decisiones": [
       {
@@ -33690,7 +33925,7 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Máx: 10",
-          "descripcion": "ALTA, CLAVE o FACTOR"
+          "descripcion": "ALTA, CLAVE, FACTOR o ENROLAR"
         },
         {
           "nombre": "nombres",
@@ -33972,7 +34207,7 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Máx: 10",
-          "descripcion": "ALTA, CLAVE o FACTOR"
+          "descripcion": "ALTA, CLAVE, FACTOR o ENROLAR"
         },
         {
           "nombre": "sesionesCerradas",
@@ -33980,6 +34215,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Mín: 0",
           "descripcion": "Campo sesionesCerradas de la operación"
+        },
+        {
+          "nombre": "codigosDeRespaldo",
+          "tipo": "CodigosDeRespaldo",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "CU-195: codigos de un solo uso. Se muestran una sola vez; vacio si la cuenta no los lleva."
         }
       ]
     },
@@ -33992,7 +34234,10 @@
     },
     "payloadRespuesta": {
       "alcance": "Ejemplo de texto",
-      "sesionesCerradas": 0
+      "sesionesCerradas": 0,
+      "codigosDeRespaldo": [
+        {}
+      ]
     },
     "decisiones": [
       {
@@ -37455,6 +37700,290 @@
     }
   },
   {
+    "id": "identidad-consultarInvitacionDeOperador",
+    "servicio": "identidad",
+    "metodo": "GET",
+    "ruta": "/usuarios-internos/{id}/invitacion",
+    "operationId": "consultarInvitacionDeOperador",
+    "modulo": "identidad",
+    "cu": null,
+    "proposito": "Saber si la invitacion del operador salio, se uso o vencio",
+    "explicacionNegocio": "Saber si la invitacion del operador salio, se uso o vencio",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `consultarInvitacionDeOperador`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `usuario` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "alcance_invitacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `alcance_invitacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarInvitacionDeOperador",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro id"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "EstadoDeInvitacionDeOperador",
+      "campos": [
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: SIN_INVITACION, SIN_CONFIRMAR, ENVIADA, ACEPTADA",
+          "descripcion": "SIN_CONFIRMAR es que el proveedor de correo no confirmo haber aceptado el mensaje. ENVIADA es que lo acepto: no prueba que la persona lo haya leido."
+        },
+        {
+          "nombre": "destinoEnmascarado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 40",
+          "descripcion": "Campo destinoEnmascarado de la operación"
+        },
+        {
+          "nombre": "emitidaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo emitidaEn de la operación"
+        },
+        {
+          "nombre": "enviadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo enviadaEn de la operación"
+        },
+        {
+          "nombre": "venceEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo venceEn de la operación"
+        },
+        {
+          "nombre": "puedeReenviar",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo puedeReenviar de la operación"
+        },
+        {
+          "nombre": "reenviarDesde",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Presente si hay que esperar para reenviar."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "id": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "estado": "SIN_INVITACION",
+      "destinoEnmascarado": "Ejemplo de texto",
+      "emitidaEn": "2026-10-20T14:30:00Z",
+      "enviadaEn": "2026-10-20T14:30:00Z",
+      "venceEn": "2026-10-20T14:30:00Z",
+      "puedeReenviar": true,
+      "reenviarDesde": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Estado de la ultima invitacion",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Dar de alta a un operador, otorgarle y quitarle roles",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-reenviarInvitacionDeOperador",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/usuarios-internos/{id}/invitacion",
+    "operationId": "reenviarInvitacionDeOperador",
+    "modulo": "identidad",
+    "cu": null,
+    "proposito": "Mandar otra invitacion al correo registrado y anular la anterior",
+    "explicacionNegocio": "Solo mientras la persona no definio su clave. El destino es siempre el correo registrado: no se puede indicar otro. Hay una espera entre envios y un tope diario (politica INVITACION_OPERADOR). El cooldown hace que repetir el pedido no mande dos correos.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `reenviarInvitacionDeOperador`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `usuario` al invocar `reenviarInvitacionDeOperador`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "alcance_invitacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `alcance_invitacion` al invocar `reenviarInvitacionDeOperador`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaReenvioDeInvitacion",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 200",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "EstadoDeInvitacionDeOperador",
+      "campos": [
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: SIN_INVITACION, SIN_CONFIRMAR, ENVIADA, ACEPTADA",
+          "descripcion": "SIN_CONFIRMAR es que el proveedor de correo no confirmo haber aceptado el mensaje. ENVIADA es que lo acepto: no prueba que la persona lo haya leido."
+        },
+        {
+          "nombre": "destinoEnmascarado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 40",
+          "descripcion": "Campo destinoEnmascarado de la operación"
+        },
+        {
+          "nombre": "emitidaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo emitidaEn de la operación"
+        },
+        {
+          "nombre": "enviadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo enviadaEn de la operación"
+        },
+        {
+          "nombre": "venceEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo venceEn de la operación"
+        },
+        {
+          "nombre": "puedeReenviar",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo puedeReenviar de la operación"
+        },
+        {
+          "nombre": "reenviarDesde",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Presente si hay que esperar para reenviar."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "estado": "SIN_INVITACION",
+      "destinoEnmascarado": "Ejemplo de texto",
+      "emitidaEn": "2026-10-20T14:30:00Z",
+      "enviadaEn": "2026-10-20T14:30:00Z",
+      "venceEn": "2026-10-20T14:30:00Z",
+      "puedeReenviar": true,
+      "reenviarDesde": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Estado de la invitacion nueva",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Dar de alta a un operador, otorgarle y quitarle roles",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "identidad-asignarRolesUsuarioInterno",
     "servicio": "identidad",
     "metodo": "PUT",
@@ -37701,6 +38230,12 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU08-10",
+        "http": null,
+        "condicion": "CUENTA_NO_ACTIVA · AP-CU08-17 INVITACION_YA_USADA · AP-CU08-18 ESPERAR_PARA_REENVIAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -38188,6 +38723,12 @@
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU08-10",
+        "http": null,
+        "condicion": "CUENTA_NO_ACTIVA · AP-CU08-17 INVITACION_YA_USADA · AP-CU08-18 ESPERAR_PARA_REENVIAR",
+        "siguiente": "FIN"
       },
       {
         "codigo": "AP-CU08-01",
@@ -54395,7 +54936,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Acredita al titular un rescate de inversion desde la custodia",
-    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] Lo pide `inversiones` (DR-INV-05). Acreditar es confirmar que la plata volvio, y eso no lo hace quien la espera (91.3): exige la identidad de servicio `SERVICIO_INVERSIONES`, no la del titular. Mueve el importe de la custodia de inversion a la billetera del titular en una transaccion que cuadra; la custodia no puede quedar en negativo. Idempotente por `Idempotency-Key` y por rescate (R-BIL-24).",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] Lo pide `inversiones` (DR-INV-05). Acreditar es confirmar que la plata volvio, y eso no lo hace quien la espera (91.3): exige la identidad de servicio `SERVICIO_INVERSIONES`, no la del titular. Mueve el importe de la custodia de inversion a la billetera del titular en una transaccion que cuadra; la custodia no puede quedar en negativo. Idempotente por `Idempotency-Key` y por rescate (R-BIL-24). Acredita solo CAPITAL de la orden que dice `ordenInversionId`, que tiene que ser de esa persona (R-BIL-39): el rendimiento no sale por aca.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `acreditarRescate`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -54459,6 +55000,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo referenciaId de la operación"
+        },
+        {
+          "nombre": "ordenInversionId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La orden de inversion de la que sale el capital (2.3.0). Sin ella, AP-CU12-17."
         }
       ]
     },
@@ -54487,7 +55035,8 @@
         "monto": {},
         "moneda": {}
       },
-      "referenciaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      "referenciaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "ordenInversionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
     },
     "payloadRespuesta": {
       "transaccionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -54642,7 +55191,7 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, AUTORIZADA, PAGADA, RECHAZADA",
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, AUTORIZADA, EN_PROCESO, PAGADA",
           "descripcion": "Campo estado de la operación"
         },
         {
@@ -57617,6 +58166,12 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU12-17",
+        "http": null,
+        "condicion": "INVERSION_NO_IDENTIFICADA · AP-CU12-18 EXCEDE_EL_CAPITAL (2.3.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU12-01",
         "http": null,
         "condicion": "SALDO_INSUFICIENTE · AP-CU12-02 destino o titular · AP-CU12-07..10 del QR",
@@ -59565,7 +60120,7 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo cuentaBancaria de la operación"
+          "descripcion": "Donde se paga el retiro. Nula si no hay ninguna, o si quien consulta no es ADMIN del socio."
         },
         {
           "nombre": "calculadoEn",
@@ -67162,7 +67717,7 @@
     "modulo": "publicidad",
     "cu": null,
     "proposito": "Anunciantes con su cuenta publicitaria, del mas nuevo al mas viejo",
-    "explicacionNegocio": "Para la pantalla publicidad/anunciantes. Cursor (creadoEn, id) descendente. Trae la razon social de facturacion (dato comercial que la pantalla necesita) y la cuenta publicitaria con su limite; no trae datos personales del organizador ni del socio. Exige PUBLICIDAD_ANUNCIANTES.",
+    "explicacionNegocio": "Para la pantalla publicidad/anunciantes. Cursor (creadoEn, id) descendente. Trae la razon social de facturacion (dato comercial que la pantalla necesita) y la cuenta publicitaria con su limite; no trae datos personales del organizador ni del socio. Exige PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarAnunciantes`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -67484,7 +68039,7 @@
     "modulo": "publicidad",
     "cu": null,
     "proposito": "Campanas, la que empieza antes primero",
-    "explicacionNegocio": "Cola de aprobacion de publicidad/campanas. Sin estados devuelve EN_REVISION. Cursor (fechaInicio, id). Importes como Dinero con su moneda. Exige PUBLICIDAD_APROBAR_CAMPANA: es la vista de Operaciones, no la del anunciante.",
+    "explicacionNegocio": "Cola de aprobacion de publicidad/campanas. Sin estados devuelve EN_REVISION. Cursor (fechaInicio, id). Importes como Dinero con su moneda. Exige PUBLICIDAD_APROBAR_CAMPANA, o PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR para que quien las crea desde backoffice las siga: es la vista de Operaciones, no la del anunciante.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarCampanas`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -67617,7 +68172,7 @@
     "modulo": "publicidad",
     "cu": "CU-111",
     "proposito": "CU-111 · Crea la campana con sus conjuntos y la manda a revision",
-    "explicacionNegocio": "Exige PUBLICIDAD_CAMPANA_GESTIONAR para el anunciante autenticado (el mismo permiso que declara el codigo).",
+    "explicacionNegocio": "Exige PUBLICIDAD_CAMPANA_GESTIONAR para el anunciante autenticado, sobre sus cuentas, o PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR desde backoffice.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `crearCampana`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -68202,7 +68757,7 @@
     "modulo": "publicidad",
     "cu": "CU-112",
     "proposito": "CU-112 · El anunciante sube una pieza, que nace PENDIENTE",
-    "explicacionNegocio": "Exige PUBLICIDAD_ANUNCIANTES para el anunciante autenticado.",
+    "explicacionNegocio": "Exige PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR desde backoffice, o PUBLICIDAD_CAMPANA_GESTIONAR para el anunciante autenticado.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `subirPiezaCreativa`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -69070,7 +69625,7 @@
     "modulo": "publicidad",
     "cu": "CU-114",
     "proposito": "CU-114 · Lo consumido en un mes, sin emitir nada",
-    "explicacionNegocio": "Exige PUBLICIDAD_ANUNCIANTES. Sin efecto, asi que no exige clave: es lo que mira Contabilidad antes de correr la liquidacion.",
+    "explicacionNegocio": "Exige PUBLICIDAD_ANUNCIANTES, PUBLICIDAD_ADMINISTRAR o PUBLICIDAD_CAMPANA_GESTIONAR. Sin efecto, asi que no exige clave: es lo que mira Contabilidad antes de correr la liquidacion.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `consumoDelPeriodo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "ALTO",

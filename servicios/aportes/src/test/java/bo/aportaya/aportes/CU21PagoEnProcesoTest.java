@@ -112,6 +112,12 @@ class CU21PagoEnProcesoTest extends BaseDePagoConSaldoPorHttp {
         assertThat(eventos("aportes.aporte_compensado", obligacion))
                 .as("de aca sale el aviso a la persona")
                 .isEqualTo(1);
+        assertThat(dslFixtura
+                        .fetchOne(
+                                "SELECT payload->>'usuarioId' FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_compensado' AND agregado_id = ?",
+                                obligacion)
+                        .get(0, String.class))
+                .isEqualTo(persona.toString());
         assertThat(pagar(clave).json().path("estadoPago").asText()).isEqualTo("RECHAZADO");
         assertThat(debitado(pago, obligacion))
                 .as("contradiccion: no se da por pagada")
