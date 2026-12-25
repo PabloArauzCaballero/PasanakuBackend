@@ -2,7 +2,7 @@
 
 - Fecha: 2026-12-25 · Repos afectados: PasanakuBackend · Predecesor: ninguno
 - Resultado observable: quien pide una respuesta en un formato que la ruta no da recibe 406 `AP-VAL-04` en JSON.
-- Kill-test: pedir una ruta con un `Accept` que no puede dar y recibir algo distinto de 406.
+- Kill-test: `TipoDeRespuestaWebTest` en rojo.
 
 ## Alcance
 - IN: `plataforma/comun-web` y una prueba en cada servicio que devuelve archivos. OUT: publicidad (la hace E3) y el contrato de las rutas.

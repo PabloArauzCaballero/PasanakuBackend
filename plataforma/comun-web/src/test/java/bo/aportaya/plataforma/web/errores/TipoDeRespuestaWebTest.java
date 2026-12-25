@@ -16,8 +16,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /**
- * Lo que el cliente dice que acepta ({@code Accept}) nunca vuelve una respuesta en un 5xx: ni al pedir algo que la ruta no
- * da, ni cuando el que tiene que salir es un error, cuyo cuerpo tambien se negociaba.
+ * El tipo de respuesta no admitido es 406, y un error sale en JSON con su codigo, acepte lo que acepte el cliente.
  */
 @PruebaWeb(ControladorDeEnsayo.class)
 class TipoDeRespuestaWebTest {

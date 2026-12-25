@@ -17,9 +17,8 @@ import org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExc
 /**
  * El cuerpo de un error sale siempre en JSON, acepte lo que acepte el cliente.
  *
- * <p>Spring negocia tambien el cuerpo que devuelve un {@code @ExceptionHandler}: si el cliente solo acepta otro formato no
- * puede escribirlo, el manejador falla y una regla de negocio (422) termina en 500. El tipo se fija aca, una vez, y no en
- * cada manejador: vale tambien para los que cada servicio declara y para los que se escriban despues.
+ * <p>El contrato de errores tiene un solo formato y no se negocia. El tipo se fija aca, una vez, y no en cada manejador:
+ * vale tambien para los que cada servicio declara y para los que se escriban despues.
  */
 @Configuration
 public class ErroresSiempreEnJson implements WebMvcConfigurer {

@@ -22,7 +22,7 @@ ninguna
 ```text
 comun-web:check y webTest de los 17 servicios: BUILD SUCCESSFUL, 2386 pruebas, 0 rojas
 5 sabotajes, 5 en rojo
-por el gateway, con servicios reales: 406 AP-VAL-04 en JSON, y los pedidos normales siguen en 200
+con servicios reales y el gateway: 406 AP-VAL-04 en JSON
 ```
 - Artifact de capturas: ninguno, sin cambio visual.
 
@@ -31,7 +31,7 @@ por el gateway, con servicios reales: 406 AP-VAL-04 en JSON, y los pedidos norma
 - publicidad tiene su propio manejador (E3); cuando esto esté en `dev`, E3 quita el suyo.
 
 ## Desvíos del plan
-- `ErroresSiempreEnJson` no estaba en el pedido: sin él, el 406 no alcanzaba a los errores de negocio.
+- `ErroresSiempreEnJson` no estaba en el pedido: fija en un solo lugar el formato de los errores.
 
 ## Riesgos residuales
 - El contrato de las rutas no declara el 406.

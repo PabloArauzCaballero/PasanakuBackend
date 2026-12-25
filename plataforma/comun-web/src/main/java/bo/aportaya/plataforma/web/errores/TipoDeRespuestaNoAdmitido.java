@@ -11,7 +11,7 @@ import org.springframework.web.HttpMediaTypeNotAcceptableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-/** El cliente pide la respuesta en un formato que la ruta no da, o lo escribe mal: es 406, no un fallo del servidor. */
+/** El cliente pide la respuesta en un formato que la ruta no da: es 406. */
 @RestControllerAdvice
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class TipoDeRespuestaNoAdmitido {
