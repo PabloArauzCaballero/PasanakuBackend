@@ -19,19 +19,19 @@
 ## H1 — Las dos rutas de L6 quedan declaradas con su control real
 **CA:** Dado el contrato de `auditoria`, cuando corre la matriz de autorización, entonces `registrarDespliegue` y `registrarRespaldo` figuran como públicas que escriben, con el archivo y el patrón donde se exige la firma, y la matriz verifica que ese patrón existe.
 **DoD:** `contractTest` de `comun-pruebas` sin fallos que nombren rutas de `auditoria` · kill-test del patrón · CI de #960.
-**Estado:** TODO
+**Estado:** HECHO — S1 2026-12-25: H1.S1 completa y CI de #960 verde (run 49915618003, `../2026-12-25-s1-ci-filas/evidencia/filas-l5-l8.txt`)
 
 ### H1.S1 — Declaración y verificación
 **CA:** las dos entradas apuntan al código que de verdad exige la firma, no a una clase que podría quedar sin uso.
 **DoD:** salidas en `evidencia/`.
-**Estado:** TODO
+**Estado:** HECHO — S1 2026-12-25: M1–M4 HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Línea base: correr la matriz antes del cambio | Quedan a la vista los 3 fallos y cuáles nombran a L6 | `./gradlew :plataforma:comun-pruebas:contractTest --tests '*MatrizDeAutorizacionContratoTest'` → 3 FAILED | HECHO — `evidencia/M1-linea-base.txt` |
 | H1.S1.M2 | Agregar las dos entradas a `PUBLICAS_QUE_ESCRIBEN`, con archivo `RegistrarOperacionDePlataforma.java` y patrón `FirmaDeRegistro\.firmaValida` | Solo queda en rojo la prueba de `AMBITO` (previa) | mismo comando → 1 FAILED, ninguno nombra `auditoria` | HECHO — `evidencia/M2-con-declaracion.txt` |
 | H1.S1.M3 | Kill-test del control: sin la llamada a `firmaValida`, la matriz cae | Quitar temporalmente la llamada hace fallar «control compensatorio»; se restaura | mismo comando con la línea comentada → FAILED que nombra `registrarDespliegue`; `git diff` vacío en `servicios/` al final | HECHO — `evidencia/M3-kill-test.txt` |
-| H1.S1.M4 | Formato y CI de #960 | `spotlessCheck` en verde; en CI, `contractTest` ya no nombra rutas de `auditoria` | `./gradlew :plataforma:comun-pruebas:spotlessCheck` → exit 0 · log del job «Los cinco corredores» | A MEDIAS — spotless en verde; el CI no corrió el corredor: Docker Hub rechaza `postgres:16` (429 y credencial), ver `evidencia/M4-formato-y-ci.txt` |
+| H1.S1.M4 | Formato y CI de #960 | `spotlessCheck` en verde; en CI, `contractTest` ya no nombra rutas de `auditoria` | `./gradlew :plataforma:comun-pruebas:spotlessCheck` → exit 0 · log del job «Los cinco corredores» | HECHO — S1 2026-12-25: en el CI del HEAD de #960 (c7b05dd0, run 49915618003) el job «Los cinco corredores» (153849037956) corrió `./gradlew contractTest` → `:plataforma:comun-pruebas:contractTest` y BUILD SUCCESSFUL in 1m 25s, sin fallos que nombren `auditoria` (`../2026-12-25-s1-ci-filas/evidencia/filas-l5-l8.txt`) · spotless en verde (`evidencia/M4-formato-y-ci.txt`) · (antes) A MEDIAS por Docker Hub 429 |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

@@ -21,8 +21,8 @@ DoD: diff, inventario de PR y resultados de gates registrados.
 |---|---|---|---|---|
 | H1.S1.M1 | Abrir PR propio | PR de dos pasos hacia dev existente | GitHub devuelve URL #955 | HECHO |
 | H1.S1.M2 | Integrar ramas según dependencias | Sin conflictos pendientes | git diff --check → sin errores; 15 ramas incorporadas | HECHO |
-| H1.S1.M3 | Corregir bloqueos demostrados de CI | Gates del resultado pasan | CI del PR de integración | EN CURSO |
-| H1.S1.M4 | Actualizar tareas | Estados coinciden con GitHub | comparación tareas.json y PR | TODO |
+| H1.S1.M3 | Corregir bloqueos demostrados de CI | Gates del resultado pasan | CI del PR de integración | HECHO — S1 2026-12-25: #956 quedó contenido en #960; el HEAD c7b05dd0 de #960 dio 18 success + 2 skipped, 0 failure (run 49915618003) y #960 se mergeó en dev el 2026-12-25 (`../2026-12-25-s1-ci-filas/evidencia/960-check-runs.txt`, `../2026-12-25-s1-ci-filas/evidencia/cierre-backoffice.txt`). Los arreglos de CI están en `../2026-12-16-ci-verde-para-mergear/` |
+| H1.S1.M4 | Actualizar tareas | Estados coinciden con GitHub | comparación tareas.json y PR | HECHO — S1 2026-12-25: `../2026-12-12-backoffice-aportaya/tareas.json` ya no dice «en revisión»: los 15 PR que cita (#941–#954, #956) están merged=true (15/15); las 2 filas PENDIENTE quedan con su destino (#961 a TEST, S3) (`../2026-12-25-s1-ci-filas/evidencia/cierre-backoffice.txt`) |
 
 ## H2 — Completar funcionalidades pendientes
 CA: SUPER_ADMIN usa contraseña, correo y autenticador; módulos usan primitivas compartidas.
@@ -34,9 +34,9 @@ DoD: pruebas del backend y frontend afectado.
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Completar triple factor | Tres factores exigidos por el servidor | pruebas de autenticación | TODO |
-| H2.S1.M2 | Migrar visuales por módulo | Primitivas compartidas en módulos del checkpoint | capturas inspeccionadas y pruebas UI | TODO |
-| H2.S1.M3 | Resolver pendientes pequeños | Guías enlazadas y código muerto retirado | regresión afectada | TODO |
+| H2.S1.M1 | Completar triple factor | Tres factores exigidos por el servidor | pruebas de autenticación | TODO — movida el 2026-12-25 a la sesión S2 (session_017i5ct8neDMmvjLKgN9Rboj, rama `claude/s2-triple-factor-20261225`), que la lleva en su propio plan `docs/trabajo/2026-12-25-*` de esa rama; el estado real se lee allí |
+| H2.S1.M2 | Migrar visuales por módulo | Primitivas compartidas en módulos del checkpoint | capturas inspeccionadas y pruebas UI | TODO — movida el 2026-12-25 a la sesión S3 (session_017i5ct6yWWjG1BLrDbnH486, rama `claude/s3-backoffice-visuales-20261225`), en su propio plan `docs/trabajo/2026-12-25-*` de esa rama |
+| H2.S1.M3 | Resolver pendientes pequeños | Guías enlazadas y código muerto retirado | regresión afectada | TODO — movida el 2026-12-25 a la sesión S3 (session_017i5ct6yWWjG1BLrDbnH486, rama `claude/s3-backoffice-visuales-20261225`), en su propio plan `docs/trabajo/2026-12-25-*` de esa rama |
 
 ## H3 — Verificar entrega real
 CA: recorridos contra servicios reales y TEST demostrados.
@@ -48,7 +48,7 @@ DoD: reporte versionado y resultados enlazados.
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Verificar integración real | Alta y firma con correo/TOTP completadas | recorrido TEST con evidencia | TODO |
+| H3.S1.M1 | Verificar integración real | Alta y firma con correo/TOTP completadas | recorrido TEST con evidencia | BLOQUEADO — DECISION_REQUIRED (S1 2026-12-25): exige el código en TEST; la promoción #961 (→test) es una acción sobre un entorno compartido que decide Pablo/el usuario. Al promover: recorrido de alta y firma con correo/TOTP en TEST |
 | H3.S1.M2 | Entregar cambios | Commits remotos y reporte disponibles | GitHub y REPORTE.md | TODO |
 
 ## Riesgos
