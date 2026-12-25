@@ -30,7 +30,7 @@ public class LibroDoble implements LibroDelTitular {
 
     public record Asiento(String concepto, String cuentaDebe, String cuentaHaber, BigDecimal monto) {}
 
-    private record Retencion(UUID cuenta, BigDecimal monto, boolean abierta) {}
+    private record Retencion(UUID cuenta, UUID orden, BigDecimal monto, boolean abierta) {}
 
     public static final String CUSTODIA = "custodia-inversiones";
 
@@ -38,6 +38,7 @@ public class LibroDoble implements LibroDelTitular {
     private final Map<UUID, BigDecimal> libro = new ConcurrentHashMap<>();
     private final Map<UUID, BigDecimal> enPozos = new ConcurrentHashMap<>();
     private final Map<UUID, Retencion> retenciones = new ConcurrentHashMap<>();
+    private final Map<UUID, BigDecimal> capitalPorOrden = new ConcurrentHashMap<>();
     private final Map<String, UUID> porClave = new ConcurrentHashMap<>();
     private final Map<String, AtomicInteger> llamadasPorClave = new ConcurrentHashMap<>();
     private final List<Asiento> asientos = new CopyOnWriteArrayList<>();
@@ -121,7 +122,7 @@ public class LibroDoble implements LibroDelTitular {
             throw new SaldoInsuficiente();
         }
         UUID id = UUID.randomUUID();
-        retenciones.put(id, new Retencion(cuenta, monto.monto(), true));
+        retenciones.put(id, new Retencion(cuenta, referencia, monto.monto(), true));
         porClave.put(clave, id);
         return id;
     }
@@ -133,7 +134,7 @@ public class LibroDoble implements LibroDelTitular {
         exigir("liberar");
         Retencion r = retenciones.get(retencionId);
         if (r != null && r.abierta()) {
-            retenciones.put(retencionId, new Retencion(r.cuenta(), r.monto(), false));
+            retenciones.put(retencionId, new Retencion(r.cuenta(), r.orden(), r.monto(), false));
         }
     }
 
@@ -149,8 +150,9 @@ public class LibroDoble implements LibroDelTitular {
         if (r == null || !r.abierta() || r.monto().compareTo(monto.monto()) != 0) {
             throw new LibroNoDisponible("La retencion no esta abierta o no coincide");
         }
-        retenciones.put(retencionId, new Retencion(r.cuenta(), r.monto(), false));
+        retenciones.put(retencionId, new Retencion(r.cuenta(), r.orden(), r.monto(), false));
         libro.merge(r.cuenta(), monto.monto().negate(), BigDecimal::add);
+        capitalPorOrden.merge(r.orden(), monto.monto(), BigDecimal::add);
         asientos.add(new Asiento("DEBITO_INVERSION", CUSTODIA, "billetera:" + r.cuenta(), monto.monto()));
         UUID tx = UUID.randomUUID();
         porClave.put(clave, tx);
@@ -158,13 +160,19 @@ public class LibroDoble implements LibroDelTitular {
     }
 
     @Override
-    public synchronized UUID acreditarRescate(UUID cuenta, Dinero monto, String clave, UUID referencia) {
+    public synchronized UUID acreditarRescate(UUID cuenta, Dinero monto, String clave, UUID referencia, UUID orden) {
         contar(clave);
         exigirDisponible();
         exigir("acreditar");
         if (porClave.containsKey(clave)) {
             return porClave.get(clave);
         }
+        // Igual que el libro real (R-BIL-39): nadie recupera mas que lo que queda de SU orden en la custodia.
+        BigDecimal queda = capitalPorOrden.getOrDefault(orden, BigDecimal.ZERO).subtract(monto.monto());
+        if (queda.signum() < 0) {
+            throw new SobreElCapital();
+        }
+        capitalPorOrden.put(orden, queda);
         libro.merge(cuenta, monto.monto(), BigDecimal::add);
         asientos.add(new Asiento("CREDITO_RESCATE", "billetera:" + cuenta, CUSTODIA, monto.monto()));
         UUID tx = UUID.randomUUID();
