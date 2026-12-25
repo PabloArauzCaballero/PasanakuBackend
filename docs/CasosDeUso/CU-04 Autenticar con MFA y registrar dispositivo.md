@@ -66,7 +66,7 @@ normas: [ASFI Seguridad de la Información, ISO/IEC 27001 A.5.15-A.5.18, ISO/IEC
 | :-: | --- | --- |
 | 2a | **Persona**: varias claves equivocadas | Nadie bloquea su cuenta. Tras 5 fallos seguidos desde un mismo lugar, ese lugar espera 1 minuto, y el doble con cada fallo más, hasta 1 hora. El lugar es su teléfono, si ya entró en él; si no, el teléfono ajeno o su red. Un teléfono conocido no paga por los fallos ajenos |
 | 2b | **Persona**: 20 fallos en 24 horas sumando los teléfonos no conocidos | Desde un teléfono no conocido hace falta además un código (su autenticador o el correo confirmado). Se pide siempre, esté bien o mal la clave, y el código sale solo si estaba bien. Quien no tiene ninguno de los dos entra desde un teléfono conocido, recupera la clave o espera |
-| 2c | Los dos anteriores | La dueña recibe un aviso al empezar y otro al llegar al techo. Ninguna respuesta dice si la cuenta existe ni si está en espera: una cuenta inexistente recorre el mismo camino. Recuperar la clave pone la cuenta en cero |
+| 2c | Los dos anteriores | La dueña recibe un aviso al empezar y otro al llegar al techo. Ninguna respuesta dice si la cuenta existe ni si está en espera: una cuenta inexistente recorre el mismo camino. Pasado el techo, además, tardan lo mismo. Recuperar la clave pone la cuenta en cero |
 | 2d | **Personal interno**: N intentos fallidos consecutivos | Se crea [[bloqueo_cuenta]] con motivo y vencimiento |
 | 4a | Fuerza bruta sobre el token | La política corta por `intentos_maximos`; se emite alerta de seguridad |
 | 3a | Dispositivo nuevo + retiro inmediato | [[evaluacion_antifraude]] eleva el puntaje y puede exigir revisión manual (`R-BIL-09`) |

@@ -3,6 +3,8 @@ package bo.aportaya.identidad.web;
 import bo.aportaya.identidad.aplicacion.CU04Autenticar;
 import bo.aportaya.identidad.aplicacion.EmitirAcceso;
 import bo.aportaya.identidad.aplicacion.EntradaAutenticacion;
+import bo.aportaya.identidad.aplicacion.FrenoDeIngreso;
+import bo.aportaya.identidad.aplicacion.PisoDeRespuesta;
 import bo.aportaya.identidad.aplicacion.RenovarSesion;
 import bo.aportaya.identidad.dominio.AtaduraDeEvidencia;
 import bo.aportaya.identidad.dominio.PoliticaDeIntentos;
@@ -68,6 +70,7 @@ public class SesionesController implements SesionesApi {
     private final HttpServletRequest peticion;
     private final RenovarSesion refresco;
     private final CookieDeRefresco cookie;
+    private final PisoDeRespuesta piso;
 
     public SesionesController(
             CU04Autenticar cu04,
@@ -79,7 +82,9 @@ public class SesionesController implements SesionesApi {
             CookieDeRefresco cookie,
             @Value("${aportaya.acceso.intentos-maximos}") int intentosMaximos,
             @Value("${aportaya.acceso.duracion-bloqueo}") Duration duracionDelBloqueo,
-            @Value("${aportaya.acceso.vigencia-sesion}") Duration vigenciaDeSesion) {
+            @Value("${aportaya.acceso.vigencia-sesion}") Duration vigenciaDeSesion,
+            @Value("${aportaya.identidad.sin-enumeracion.piso-ms:0}") long pisoMs) {
+        this.piso = new PisoDeRespuesta(pisoMs);
         this.cu04 = cu04;
         this.stepUp = stepUp;
         this.sesion = sesion;
@@ -98,7 +103,12 @@ public class SesionesController implements SesionesApi {
         // El telefono es dato personal: no va al MDC ni a ningun log (regla 90.2.1). Se marca el caso, no la persona.
         Traza.marcarCasoDeUso("CU-04", "ingreso");
 
+        long inicio = piso.iniciar();
         ResultadoDeAutenticacion resultado = cu04.ejecutar(mapear(cuerpo), politica);
+        if (FrenoDeIngreso.ocultaSiLaClaveEstaba(resultado)) {
+            // Ya sin transaccion ni conexion: la clave buena hace mas trabajo que la mala, y no se tiene que notar.
+            piso.completar(inicio);
+        }
 
         if (!resultado.exitoso()) {
             throw new ErrorDeNegocio(resultado.codigo().orElseThrow(), resultado.mensaje());

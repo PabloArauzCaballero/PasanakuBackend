@@ -88,7 +88,8 @@ public class FrenoDeIngreso {
                 .orElse(inicio);
         Fallos f = intentos.contar(dsl, usuario, entrada.identificador(), entrada.huella(), entrada.ip(), desde);
         Duration plazo = espera.tras(f.propios());
-        // Sin plazo no hay espera, aunque este pedido haya empezado antes que el ultimo fallo (esperaba su turno en el candado).
+        // Sin plazo no hay espera, aunque este pedido haya empezado antes que el ultimo fallo (esperaba su turno en el
+        // candado).
         boolean enEspera = !plazo.isZero()
                 && f.ultimo().map(u -> ahora.isBefore(u.plus(plazo))).orElse(false);
         return new Estado(f, enEspera, !f.conocido() && f.ajenos() >= techo);
@@ -99,9 +100,7 @@ public class FrenoDeIngreso {
         if (!estado.pideCodigo()) {
             return noCoinciden();
         }
-        return entrada.factorPresentado().isEmpty()
-                ? pideCodigo()
-                : ResultadoDeAutenticacion.rechazado(CodigoError.de(4, 4), "Ese codigo ya no sirve. Pedi uno nuevo.");
+        return entrada.factorPresentado().isEmpty() ? pideCodigo() : codigoQueNoSirve();
     }
 
     static ResultadoDeAutenticacion noCoinciden() {
@@ -109,7 +108,16 @@ public class FrenoDeIngreso {
     }
 
     private static ResultadoDeAutenticacion pideCodigo() {
-        return ResultadoDeAutenticacion.faltaSegundoFactor(false);
+        return ResultadoDeAutenticacion.hacenFaltaClaveYCodigo();
+    }
+
+    /** Las dos respuestas de pasado el techo: el codigo que falta y el codigo que no sirve. */
+    public static boolean ocultaSiLaClaveEstaba(ResultadoDeAutenticacion resultado) {
+        return resultado.equals(pideCodigo()) || resultado.equals(codigoQueNoSirve());
+    }
+
+    private static ResultadoDeAutenticacion codigoQueNoSirve() {
+        return ResultadoDeAutenticacion.rechazado(CodigoError.de(4, 4), "Ese codigo ya no sirve. Pedi uno nuevo.");
     }
 
     /** Tras un fallo que se evaluo: la duena se entera una vez al empezar la espera y otra al llegar al techo. */
