@@ -50,6 +50,7 @@ abstract class BaseDeCribados {
     static CU143ResolverCribado resolver;
     static LiberarSalidas liberar;
     static FrenoDeSalidas freno;
+    static BitacoraDeCribados bitacora;
     static FrenosRepositorio frenos;
 
     @BeforeAll
@@ -65,7 +66,7 @@ abstract class BaseDeCribados {
                 datos, repositorio, new FuenteDeListasDoble(true, "DOBLE-PRUEBA", REGISTROS), Reloj.delSistema(), 0.9);
         cribarSinListas = new CU143CribarContraparte(
                 datos, repositorio, new FuenteDeListasDoble(false, "DOBLE-PRUEBA", REGISTROS), Reloj.delSistema(), 0.9);
-        BitacoraDeCribados bitacora = new BitacoraDeCribados();
+        bitacora = new BitacoraDeCribados();
         consultar = new CU143ConsultarCribado(datos, repositorio, bitacora, Reloj.delSistema());
         var casos = new CasoLftRepositorio();
         frenos = new FrenosRepositorio();

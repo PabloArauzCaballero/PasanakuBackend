@@ -49,10 +49,12 @@ class FrenoDeSalidasRepositorioTest extends BaseDeCribados {
                 new PersonasPorCribarRepositorio(),
                 freno,
                 frenos,
+                bitacora,
                 new FuenteDeListasDoble(true, "F-" + UUID.randomUUID(), registros),
                 fuentes,
                 fuentes,
                 Reloj.delSistema(),
+                "clave-sintetica-de-treinta-y-dos-o-mas",
                 0.9,
                 200,
                 50);

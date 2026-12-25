@@ -629,8 +629,9 @@ PARTICIONADAS = {
 # idempotente, igual que la evolucion del outbox (ADR-027). Solo se AMPLIA: ninguna
 # fila existente queda invalida.
 CK_AMPLIADOS = {
-    # 2026-12-25 · condicion 125: tambien se criba al beneficiario final (tipo BENEFICIARIO_FINAL).
-    "cribado_contraparte": ["tipo_contraparte"],
+    # 2026-12-25 · condicion 125: tambien se criba al beneficiario final (tipo BENEFICIARIO_FINAL), y una coincidencia ya
+    # descartada que no cambio queda como DESCARTE_VIGENTE.
+    "cribado_contraparte": ["tipo_contraparte", "resultado"],
     # 2026-12-25 · ADR-094: RENDIR acredita la ganancia que el aliado entrego. Sin esta entrada la base ya aplicada la rechaza.
     "instruccion_libro": ["tipo"],
     # 2026-12-25: el usuario confirma con segundo factor cada pago por QR, transferencia y compra: propositos PAGO_QR,
@@ -734,6 +735,7 @@ OVERRIDES = {
     "cuenta_id": "cuenta_contable", "cuenta_contable_id": "cuenta_contable",
     "cuenta_destino_id": "cuenta_bancaria_beneficiario",
     "revisa_a_id": "verificacion_cuenta_destino",
+    "decision_previa_id": "cribado_contraparte",
     "extracto_id": "extracto_bancario", "documento_id": "documento_identidad",
     "kyc_reforzado_id": "verificacion_kyc", "rotado_de_id": "token_verificacion",
     "token_id": "token_verificacion", "token_firma_id": "token_verificacion",

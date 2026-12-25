@@ -606,7 +606,7 @@ listas se consultaron.
 - `tipo_contraparte`: `PERSONA_JURIDICA` o `PERSONA_NATURAL`.
 - `referencia_id`: la contraparte por valor (el socio comercial de publicidad), sin FK entre servicios.
 - `usuario_id`: el representante, cuando se cribó también a la persona.
-- `resultado`: `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`.
+- `resultado`: `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA`, `DESCARTADA` o `DESCARTE_VIGENTE` (coincide con lo mismo que una persona ya descartó, en `decision_previa_id`, y nada cambió).
 - `coincidencias`: cuántas coincidencias encontró; cero o más.
 - `versiones_listas`: qué versiones de las listas se consultaron.
 - `solicitado_por`: el servicio que lo pidió.

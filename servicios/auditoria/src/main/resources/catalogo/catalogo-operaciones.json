@@ -18022,7 +18022,7 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Valores: SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA, DESCARTADA",
-          "descripcion": "Campo resultado de la operación"
+          "descripcion": "DESCARTE_VIGENTE solo en personas (R-UIF-23); un socio nunca lo recibe"
         },
         {
           "nombre": "coincidencias",
@@ -18221,7 +18221,7 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Valores: SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA, DESCARTADA",
-          "descripcion": "Campo resultado de la operación"
+          "descripcion": "DESCARTE_VIGENTE solo en personas (R-UIF-23); un socio nunca lo recibe"
         },
         {
           "nombre": "coincidencias",
@@ -18375,7 +18375,7 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Valores: SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA, DESCARTADA",
-          "descripcion": "Campo resultado de la operación"
+          "descripcion": "DESCARTE_VIGENTE solo en personas (R-UIF-23); un socio nunca lo recibe"
         },
         {
           "nombre": "coincidencias",
@@ -18529,7 +18529,7 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Valores: SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA, DESCARTADA",
-          "descripcion": "Campo resultado de la operación"
+          "descripcion": "DESCARTE_VIGENTE solo en personas (R-UIF-23); un socio nunca lo recibe"
         },
         {
           "nombre": "coincidencias",

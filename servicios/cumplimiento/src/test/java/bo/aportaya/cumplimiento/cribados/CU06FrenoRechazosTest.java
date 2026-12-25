@@ -63,4 +63,41 @@ class CU06FrenoRechazosTest extends BaseDeCribados {
         assertThat(dslFixtura.execute(LIBERAR, usuario(), cribado)).isEqualTo(1);
         rechaza(usuario());
     }
+
+    private void descarteDe(String huella, String previa, String resultado, String despues) {
+        assertThatThrownBy(() -> dslFixtura.execute(
+                        """
+                        INSERT INTO cumplimiento.cribado_contraparte
+                            (tipo_contraparte, referencia_id, usuario_id, resultado, coincidencias, documento_comparado,
+                             versiones_listas, solicitado_por, clave_idempotencia, creado_en, huella_coincidencias,
+                             decision_previa_id)
+                        SELECT tipo_contraparte, referencia_id, usuario_id, ?, 1, true, 'V2', 'PRUEBA', gen_random_uuid()::text,
+                               resuelto_en + ?::interval, ?, CASE WHEN ? THEN id END
+                          FROM cumplimiento.cribado_contraparte WHERE id = ?
+                        """,
+                        resultado,
+                        despues,
+                        huella,
+                        previa != null,
+                        cribado))
+                .hasMessageContaining("R-UIF-23");
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza dar por resuelta una coincidencia distinta, vencida, sin decision anterior o con otro resultado (R-UIF-23)")
+    void descarteQueNoRige() {
+        dslFixtura.execute("DELETE FROM cumplimiento.freno_de_salidas WHERE origen_id = ?", cribado);
+        dslFixtura.execute(
+                "ALTER TABLE cumplimiento.cribado_contraparte DISABLE TRIGGER tg_cribado_contraparte_transicion");
+        dslFixtura.execute(
+                "UPDATE cumplimiento.cribado_contraparte SET huella_coincidencias = 'h1' WHERE id = ?", cribado);
+        dslFixtura.execute(
+                "ALTER TABLE cumplimiento.cribado_contraparte ENABLE TRIGGER tg_cribado_contraparte_transicion");
+        resolverCon(cribado, "DESCARTADA", primera);
+        descarteDe("h2", "si", "DESCARTE_VIGENTE", "1 day");
+        descarteDe("h1", "si", "DESCARTE_VIGENTE", "12 months");
+        descarteDe("h1", null, "DESCARTE_VIGENTE", "1 day");
+        descarteDe("h1", "si", "COINCIDENCIA_POTENCIAL", "1 day");
+    }
 }

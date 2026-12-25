@@ -2319,7 +2319,7 @@ La aceptación guarda IP, dispositivo, token de firma y hash de evidencia: eso e
 - `tipo_contraparte`: `PERSONA_JURIDICA` o `PERSONA_NATURAL`.
 - `referencia_id`: la contraparte por valor (el socio comercial de publicidad), sin FK entre servicios.
 - `usuario_id`: el representante, cuando se cribó también a la persona.
-- `resultado`: `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`.
+- `resultado`: `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA`, `DESCARTADA` o `DESCARTE_VIGENTE` (coincide con lo mismo que una persona ya descartó, en `decision_previa_id`, y nada cambió).
 - `coincidencias`: cuántas coincidencias encontró; cero o más.
 - `versiones_listas`: qué versiones de las listas se consultaron.
 - `solicitado_por`: el servicio que lo pidió.
@@ -2330,7 +2330,7 @@ La aceptación guarda IP, dispositivo, token de firma y hash de evidencia: eso e
 
 **Casos de uso que la nombran.** CU-06 Revisión periódica de conocimiento del cliente · CU-143 Dar de alta un socio comercial con su expediente KYB
 
-**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. Reglas nombradas: `ck_cribado_contraparte_resuelto`, `ck_cribado_contraparte_persona`, `ck_cribado_contraparte_coincidencias_resultado`, `ck_cribado_contraparte_fuerza_coincidencia`, `ck_cribado_contraparte_documento`.
+**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cribado_contraparte`, `identidad.usuario`. La referencian `cribado_contraparte`. Reglas nombradas: `ck_cribado_contraparte_resuelto`, `ck_cribado_contraparte_persona`, `ck_cribado_contraparte_coincidencias_resultado`, `ck_cribado_contraparte_fuerza_coincidencia`, `ck_cribado_contraparte_documento`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -2338,10 +2338,12 @@ La aceptación guarda IP, dispositivo, token de firma y hash de evidencia: eso e
 | `tipo_contraparte` | VARCHAR(20) | `PERSONA_JURIDICA` o `PERSONA_NATURAL`. | VARCHAR(20), obligatoria. | NINGUNA |
 | `referencia_id` | UUID | la contraparte por valor (el socio comercial de publicidad), sin FK entre servicios. | UUID, obligatoria, índice b-tree. | NINGUNA |
 | `usuario_id` | UUID | el representante, cuando se cribó también a la persona. | UUID, opcional, referencia a `usuario`, índice b-tree. | NINGUNA |
-| `resultado` | VARCHAR(25) | `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`. | VARCHAR(25), obligatoria, índice b-tree. | NINGUNA |
+| `resultado` | VARCHAR(25) | `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA`, `DESCARTADA` o `DESCARTE_VIGENTE` (coincide con lo mismo que una persona ya descartó, en `decision_previa_id`, y nada cambió). | VARCHAR(25), obligatoria, índice b-tree. | NINGUNA |
 | `coincidencias` | SMALLINT | cuántas coincidencias encontró; cero o más. | SMALLINT, obligatoria. | NINGUNA |
 | `fuerza` | VARCHAR(10) | Atributo que representa fuerza en el modelo de `cribado_contraparte`. | VARCHAR(10), opcional. | NINGUNA |
 | `documento_comparado` | BOOLEAN | Atributo que representa documento comparado en el modelo de `cribado_contraparte`. | BOOLEAN, opcional, sensibilidad personal. | PERSONAL |
+| `huella_coincidencias` | VARCHAR(64) | Atributo que representa huella coincidencias en el modelo de `cribado_contraparte`. | VARCHAR(64), opcional. | NINGUNA |
+| `decision_previa_id` | UUID | Referencia por clave foránea a la entidad `cribado_contraparte`. | UUID, opcional, referencia a `cribado_contraparte`. | NINGUNA |
 | `versiones_listas` | VARCHAR(200) | qué versiones de las listas se consultaron. | VARCHAR(200), obligatoria. | NINGUNA |
 | `solicitado_por` | VARCHAR(40) | el servicio que lo pidió. | VARCHAR(40), obligatoria. | NINGUNA |
 | `resuelto_por` | UUID | el oficial que resolvió la coincidencia. | UUID, opcional, referencia a `usuario`. | NINGUNA |

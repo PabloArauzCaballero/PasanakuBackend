@@ -97,6 +97,7 @@ class OperacionesPorKafkaRepositorioTest extends BaseDeCumplimiento {
         registro.add("cumplimiento.umbrales-uif.cada", () -> "PT2S");
         registro.add("aportaya.kafka.reintentos.espera-inicial", () -> "PT0.2S");
         registro.add("CUMPLIMIENTO_SERVICIO_CLAVE", () -> "");
+        registro.add("CRIBADO_HUELLA_CLAVE", () -> "");
         registro.add("aportaya.jwt.jwks-uri", () -> "http://identidad:8080/.well-known/jwks.json");
         registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");
     }

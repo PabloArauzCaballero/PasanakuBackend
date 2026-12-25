@@ -79,8 +79,8 @@
    "descripcion": "Cumplimiento Regulatorio y Consumidor Financiero. Que una inspección se responda con consultas, no armando carpetas.",
    "tablas": 58,
    "tablasDeNegocio": 55,
-   "columnas": 662,
-   "relaciones": 113,
+   "columnas": 664,
+   "relaciones": 114,
    "appendOnly": 5,
    "conDatosPersonales": 13,
    "servicio": "cumplimiento"
@@ -18305,7 +18305,7 @@
    "negocio": {
     "queEs": "El cribado de una contraparte (hoy: un socio comercial y su representante legal) contra las listas restrictivas vigentes (MKT Ola 2, CU-143, D11).",
     "negocio": "Que un socio no quede activo sin haber sido contrastado con las listas, y que una coincidencia potencial la resuelva un oficial de cumplimiento y no una regla automática.",
-    "porQue": "coincidencia_lista es de personas usuarias; un socio es una empresa. La fila no guarda nombres ni documentos: solo el resultado, cuántas coincidencias hubo y qué versiones de las listas se consultaron.\n\n- tipo_contraparte: PERSONA_JURIDICA o PERSONA_NATURAL.\n- referencia_id: la contraparte por valor (el socio comercial de publicidad), sin FK entre servicios.\n- usuario_id: el representante, cuando se cribó también a la persona.\n- resultado: SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA o DESCARTADA.\n- coincidencias: cuántas coincidencias encontró; cero o más.\n- versiones_listas: qué versiones de las listas se consultaron.\n- solicitado_por: el servicio que lo pidió.\n- resuelto_por: el oficial que resolvió la coincidencia.\n- resuelto_en: cuándo se resolvió.\n- clave_idempotencia: la clave del pedido; reintentar devuelve el mismo cribado.\n- creado_en: cuándo se cribó."
+    "porQue": "coincidencia_lista es de personas usuarias; un socio es una empresa. La fila no guarda nombres ni documentos: solo el resultado, cuántas coincidencias hubo y qué versiones de las listas se consultaron.\n\n- tipo_contraparte: PERSONA_JURIDICA o PERSONA_NATURAL.\n- referencia_id: la contraparte por valor (el socio comercial de publicidad), sin FK entre servicios.\n- usuario_id: el representante, cuando se cribó también a la persona.\n- resultado: SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA, DESCARTADA o DESCARTE_VIGENTE (coincide con lo mismo que una persona ya descartó, en decision_previa_id, y nada cambió).\n- coincidencias: cuántas coincidencias encontró; cero o más.\n- versiones_listas: qué versiones de las listas se consultaron.\n- solicitado_por: el servicio que lo pidió.\n- resuelto_por: el oficial que resolvió la coincidencia.\n- resuelto_en: cuándo se resolvió.\n- clave_idempotencia: la clave del pedido; reintentar devuelve el mismo cribado.\n- creado_en: cuándo se cribó."
    },
    "reglas": [
     "ck_cribado_contraparte_resuelto",
@@ -18362,7 +18362,7 @@
      "tipo": "VARCHAR(25)",
      "nulable": false,
      "pk": false,
-     "negocio": "SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA o DESCARTADA.",
+     "negocio": "SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA, DESCARTADA o DESCARTE_VIGENTE (coincide con lo mismo que una persona ya descartó, en decision_previa_id, y nada cambió).",
      "origenNegocio": "ficha",
      "sistema": "VARCHAR(25), obligatoria, índice b-tree.",
      "sensibilidad": "NINGUNA"
@@ -18396,6 +18396,28 @@
      "origenNegocio": "convencion",
      "sistema": "BOOLEAN, opcional, sensibilidad personal.",
      "sensibilidad": "PERSONAL"
+    },
+    {
+     "nombre": "huella_coincidencias",
+     "tipo": "VARCHAR(64)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa huella coincidencias en el modelo de cribado_contraparte.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(64), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "decision_previa_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "cribado_contraparte",
+     "negocio": "Referencia por clave foránea a la entidad cribado_contraparte.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a cribado_contraparte.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "cumplimiento"
     },
     {
      "nombre": "versiones_listas",
@@ -18474,6 +18496,16 @@
       "obligatoria": false
      },
      {
+      "columna": "decision_previa_id",
+      "tabla": "cribado_contraparte",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_cribado_contraparte_decision_previa_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
       "columna": "resuelto_por",
       "tabla": "usuario",
       "esquema": "identidad",
@@ -18484,9 +18516,20 @@
       "obligatoria": false
      }
     ],
-    "entrantes": []
+    "entrantes": [
+     {
+      "columna": "decision_previa_id",
+      "tabla": "cribado_contraparte",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_cribado_contraparte_decision_previa_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ]
    },
-   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. Reglas nombradas: ck_cribado_contraparte_resuelto, ck_cribado_contraparte_persona, ck_cribado_contraparte_coincidencias_resultado, ck_cribado_contraparte_fuerza_coincidencia, ck_cribado_contraparte_documento.",
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cribado_contraparte, identidad.usuario. La referencian cribado_contraparte. Reglas nombradas: ck_cribado_contraparte_resuelto, ck_cribado_contraparte_persona, ck_cribado_contraparte_coincidencias_resultado, ck_cribado_contraparte_fuerza_coincidencia, ck_cribado_contraparte_documento.",
    "clasificacion": {
     "personales": 1,
     "financieros": 0,

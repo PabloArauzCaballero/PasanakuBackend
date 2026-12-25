@@ -2103,10 +2103,10 @@ BEGIN
     RAISE EXCEPTION 'R-UIF-14: una coincidencia potencial solo se resuelve como CONFIRMADA o DESCARTADA (cribado %)', OLD.id;
   END IF;
   IF (NEW.id, NEW.tipo_contraparte, NEW.referencia_id, NEW.usuario_id, NEW.coincidencias, NEW.fuerza, NEW.documento_comparado,
-      NEW.versiones_listas, NEW.solicitado_por, NEW.clave_idempotencia, NEW.creado_en)
+      NEW.versiones_listas, NEW.solicitado_por, NEW.clave_idempotencia, NEW.creado_en, NEW.huella_coincidencias, NEW.decision_previa_id)
      IS DISTINCT FROM
      (OLD.id, OLD.tipo_contraparte, OLD.referencia_id, OLD.usuario_id, OLD.coincidencias, OLD.fuerza, OLD.documento_comparado,
-      OLD.versiones_listas, OLD.solicitado_por, OLD.clave_idempotencia, OLD.creado_en) THEN
+      OLD.versiones_listas, OLD.solicitado_por, OLD.clave_idempotencia, OLD.creado_en, OLD.huella_coincidencias, OLD.decision_previa_id) THEN
     RAISE EXCEPTION 'R-UIF-14: al resolver el cribado % solo cambian resultado, resuelto_por y resuelto_en', OLD.id;
   END IF;
   RETURN NEW;
@@ -2116,6 +2116,51 @@ DROP TRIGGER IF EXISTS tg_cribado_contraparte_transicion ON cumplimiento.cribado
 CREATE TRIGGER tg_cribado_contraparte_transicion
   BEFORE UPDATE ON cumplimiento.cribado_contraparte
   FOR EACH ROW EXECUTE FUNCTION cumplimiento.fn_uif_cribado_transicion();
+
+-- R-UIF-23 · el descarte anterior que todavía rige para esa persona y esas coincidencias, o NULL si hay que revisar de nuevo.
+-- Los doce meses son provisorios: los fija Cumplimiento.
+CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_descarte_vigente(p_usuario UUID, p_huella TEXT, p_ahora TIMESTAMPTZ)
+RETURNS UUID AS $$
+  SELECT c.id
+    FROM cumplimiento.cribado_contraparte c
+   WHERE c.usuario_id = p_usuario AND c.tipo_contraparte = 'PERSONA_NATURAL'
+     AND c.resultado = 'DESCARTADA' AND c.huella_coincidencias = p_huella
+     AND c.resuelto_en <= p_ahora AND c.resuelto_en > p_ahora - INTERVAL '12 months'
+     -- la segunda persona ya devolvió las salidas de ese cribado, si las tenía frenadas
+     AND NOT EXISTS (SELECT 1 FROM cumplimiento.freno_de_salidas f WHERE f.origen_id = c.id AND f.liberado_en IS NULL)
+     AND NOT EXISTS (SELECT 1 FROM cumplimiento.cribado_contraparte x
+                      WHERE x.usuario_id = p_usuario AND x.resultado = 'CONFIRMADA')
+     -- volvió a verificar su identidad después de aquel cribado: sus datos pueden ser otros
+     AND NOT EXISTS (SELECT 1 FROM cumplimiento.persona_por_cribar p
+                      WHERE p.usuario_id = p_usuario AND p.pedido_en > c.creado_en)
+     AND NOT EXISTS (
+           SELECT 1 FROM cumplimiento.calificacion_riesgo_cliente q
+            WHERE q.usuario_id = p_usuario AND q.vigente_desde > c.resuelto_en
+              AND array_position(ARRAY['BAJO','MEDIO','ALTO'], q.nivel::text) > COALESCE((
+                    SELECT array_position(ARRAY['BAJO','MEDIO','ALTO'], a.nivel::text)
+                      FROM cumplimiento.calificacion_riesgo_cliente a
+                     WHERE a.usuario_id = p_usuario AND a.vigente_desde <= c.resuelto_en
+                     ORDER BY a.vigente_desde DESC LIMIT 1), 0))
+   ORDER BY c.resuelto_en DESC, c.id LIMIT 1
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
+-- R-UIF-23 · aplicar un descarte anterior lo comprueba la base, aunque el código no lo haga.
+CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_aplicar_descarte() RETURNS trigger AS $$
+BEGIN
+  IF (NEW.resultado = 'DESCARTE_VIGENTE') <> (NEW.decision_previa_id IS NOT NULL) THEN
+    RAISE EXCEPTION 'R-UIF-23: la decision anterior acompana a DESCARTE_VIGENTE y solo a ese resultado';
+  END IF;
+  IF NEW.resultado = 'DESCARTE_VIGENTE' AND NEW.decision_previa_id IS DISTINCT FROM
+     cumplimiento.fn_uif_descarte_vigente(NEW.usuario_id, NEW.huella_coincidencias, NEW.creado_en) THEN
+    RAISE EXCEPTION 'R-UIF-23: ese descarte anterior ya no rige; la coincidencia la revisa una persona';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_cribado_contraparte_descarte ON cumplimiento.cribado_contraparte;
+CREATE TRIGGER tg_cribado_contraparte_descarte
+  BEFORE INSERT ON cumplimiento.cribado_contraparte
+  FOR EACH ROW EXECUTE FUNCTION cumplimiento.fn_uif_aplicar_descarte();
 
 
 -- ---------------------------------------------------------------------

@@ -2396,7 +2396,7 @@ components:
       properties:
         cribadoId: { type: string, format: uuid }
         referenciaId: { type: string, format: uuid }
-        resultado: { type: string, enum: [SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA, DESCARTADA] }
+        resultado: { type: string, enum: [SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA, DESCARTADA, DESCARTE_VIGENTE], description: DESCARTE_VIGENTE solo en personas (R-UIF-23); un socio nunca lo recibe }
         coincidencias: { type: integer, minimum: 0 }
         versionesListas: { type: string, maxLength: 200 }
         resueltoEn: { type: [string, 'null'], format: date-time }

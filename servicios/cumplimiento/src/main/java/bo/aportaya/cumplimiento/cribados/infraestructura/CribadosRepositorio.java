@@ -28,7 +28,63 @@ public class CribadosRepositorio {
             String versionesListas,
             String solicitadoPor,
             String clave,
-            OffsetDateTime ahora) {}
+            OffsetDateTime ahora,
+            Optional<String> huella,
+            Optional<UUID> decisionPrevia) {
+
+        public Nuevo(
+                String tipo,
+                UUID referenciaId,
+                UUID usuarioId,
+                String resultado,
+                int coincidencias,
+                String fuerza,
+                Boolean documentoComparado,
+                String versionesListas,
+                String solicitadoPor,
+                String clave,
+                OffsetDateTime ahora) {
+            this(
+                    tipo,
+                    referenciaId,
+                    usuarioId,
+                    resultado,
+                    coincidencias,
+                    fuerza,
+                    documentoComparado,
+                    versionesListas,
+                    solicitadoPor,
+                    clave,
+                    ahora,
+                    Optional.empty(),
+                    Optional.empty());
+        }
+
+        /** El mismo cribado, resuelto por un descarte anterior que todavia rige. */
+        public Nuevo conDescarte(UUID decision) {
+            return new Nuevo(
+                    tipo,
+                    referenciaId,
+                    usuarioId,
+                    "DESCARTE_VIGENTE",
+                    coincidencias,
+                    fuerza,
+                    documentoComparado,
+                    versionesListas,
+                    solicitadoPor,
+                    clave,
+                    ahora,
+                    huella,
+                    Optional.of(decision));
+        }
+    }
+
+    /** R-UIF-23 · el descarte anterior que rige para esas mismas coincidencias; lo decide la base. */
+    public Optional<UUID> descarteVigente(DSLContext dsl, UUID usuarioId, String huella, OffsetDateTime ahora) {
+        return Optional.ofNullable(dsl.fetchOne(
+                        "SELECT cumplimiento.fn_uif_descarte_vigente(?, ?, ?::timestamptz)", usuarioId, huella, ahora)
+                .get(0, UUID.class));
+    }
 
     public Optional<FichaDeCribado> porClave(DSLContext dsl, String clave) {
         return dsl.fetchOptional(
@@ -59,8 +115,8 @@ public class CribadosRepositorio {
                 """
                         INSERT INTO cumplimiento.cribado_contraparte
                             (id, tipo_contraparte, referencia_id, usuario_id, resultado, coincidencias, fuerza, documento_comparado,
-                             versiones_listas, solicitado_por, clave_idempotencia, creado_en)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?::boolean, ?, ?, ?, ?::timestamptz)
+                             versiones_listas, solicitado_por, clave_idempotencia, creado_en, huella_coincidencias, decision_previa_id)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?::boolean, ?, ?, ?, ?::timestamptz, ?, ?::uuid)
                         ON CONFLICT (clave_idempotencia) DO NOTHING
                         """,
                 id,
@@ -74,7 +130,9 @@ public class CribadosRepositorio {
                 nuevo.versionesListas(),
                 nuevo.solicitadoPor(),
                 nuevo.clave(),
-                nuevo.ahora());
+                nuevo.ahora(),
+                nuevo.huella().orElse(null),
+                nuevo.decisionPrevia().orElse(null));
         return escritas == 1 ? Optional.of(id) : Optional.empty();
     }
 

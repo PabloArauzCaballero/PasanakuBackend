@@ -4,9 +4,11 @@ import bo.aportaya.cumplimiento.cribados.dominio.Cotejo;
 import bo.aportaya.cumplimiento.cribados.dominio.DocumentosEnKyc;
 import bo.aportaya.cumplimiento.cribados.dominio.DocumentosEnKyc.Coincidencia;
 import bo.aportaya.cumplimiento.cribados.dominio.FuenteDeListas;
+import bo.aportaya.cumplimiento.cribados.dominio.HuellaDeCoincidencias;
 import bo.aportaya.cumplimiento.cribados.dominio.NombreNormalizado;
 import bo.aportaya.cumplimiento.cribados.dominio.PersonasDeIdentidad;
 import bo.aportaya.cumplimiento.cribados.dominio.PersonasDeIdentidad.Persona;
+import bo.aportaya.cumplimiento.cribados.infraestructura.BitacoraDeCribados;
 import bo.aportaya.cumplimiento.cribados.infraestructura.CribadosRepositorio;
 import bo.aportaya.cumplimiento.cribados.infraestructura.FrenosRepositorio;
 import bo.aportaya.cumplimiento.cribados.infraestructura.FrenosRepositorio.Causa;
@@ -51,10 +53,12 @@ public class CribarPersonas {
     private final PersonasPorCribarRepositorio esperas;
     private final FrenoDeSalidas freno;
     private final FrenosRepositorio frenos;
+    private final BitacoraDeCribados bitacora;
     private final FuenteDeListas listas;
     private final PersonasDeIdentidad identidad;
     private final DocumentosEnKyc kyc;
     private final Reloj reloj;
+    private final HuellaDeCoincidencias huellas;
     private final double umbralDeSimilitud;
     private final int porTanda;
     private final int tandasPorCorrida;
@@ -67,10 +71,12 @@ public class CribarPersonas {
             PersonasPorCribarRepositorio esperas,
             FrenoDeSalidas freno,
             FrenosRepositorio frenos,
+            BitacoraDeCribados bitacora,
             FuenteDeListas listas,
             PersonasDeIdentidad identidad,
             DocumentosEnKyc kyc,
             Reloj reloj,
+            @Value("${cumplimiento.cribado.huella.clave}") String claveDeHuella,
             @Value("${cumplimiento.cribado.umbral-similitud}") double umbralDeSimilitud,
             @Value("${cumplimiento.cribado.recorrido.por-tanda}") int porTanda,
             @Value("${cumplimiento.cribado.recorrido.tandas-por-corrida}") int tandasPorCorrida) {
@@ -80,10 +86,12 @@ public class CribarPersonas {
         this.esperas = esperas;
         this.freno = freno;
         this.frenos = frenos;
+        this.bitacora = bitacora;
         this.listas = listas;
         this.identidad = identidad;
         this.kyc = kyc;
         this.reloj = reloj;
+        this.huellas = new HuellaDeCoincidencias(claveDeHuella);
         this.umbralDeSimilitud = umbralDeSimilitud;
         this.porTanda = porTanda;
         this.tandasPorCorrida = tandasPorCorrida;
@@ -154,7 +162,7 @@ public class CribarPersonas {
                 Set<UUID> ya = esperas.yaCribadas(dsl, ids, c.versiones());
                 pagina.stream()
                         .filter(p -> !ya.contains(p.usuarioId()))
-                        .forEach(p -> guardar(dsl, c.cribado(p, "LISTA", sinComparar), false));
+                        .forEach(p -> guardar(dsl, conDescarteVigente(dsl, c.cribado(p, "LISTA", sinComparar)), false));
                 return true;
             });
             if (!mia) {
@@ -172,11 +180,21 @@ public class CribarPersonas {
     /** En el alta frena cualquier coincidencia; con la cuenta ya abierta, solo una fuerte. */
     private void guardar(DSLContext dsl, CribadosRepositorio.Nuevo cribado, boolean esAlta) {
         cribados.insertar(dsl, cribado).ifPresent(id -> {
-            if (cribado.coincidencias() > 0
+            if (cribado.decisionPrevia().isPresent()) {
+                bitacora.descarteAplicado(dsl, id, cribado.decisionPrevia().get(), ahora());
+            } else if (cribado.coincidencias() > 0
                     && (esAlta || Cotejo.Fuerza.FUERTE.name().equals(cribado.fuerza()))) {
                 freno.poner(dsl, cribado.usuarioId(), Causa.COINCIDENCIA, id, UUID.randomUUID());
             }
         });
+    }
+
+    /** R-UIF-23 · solo al cambiar una lista: quien vuelve a verificar su identidad se revisa siempre. */
+    private CribadosRepositorio.Nuevo conDescarteVigente(DSLContext dsl, CribadosRepositorio.Nuevo cribado) {
+        return cribado.huella()
+                .flatMap(h -> cribados.descarteVigente(dsl, cribado.usuarioId(), h, cribado.ahora()))
+                .map(cribado::conDescarte)
+                .orElse(cribado);
     }
 
     private OffsetDateTime ahora() {
@@ -216,12 +234,15 @@ public class CribarPersonas {
 
         CribadosRepositorio.Nuevo cribado(Persona p, String motivo, Set<UUID> sinComparar) {
             Map<Integer, Comparacion> documentos = porPersona.getOrDefault(p.usuarioId(), Map.of());
-            var veredicto = Cotejo.cotejar(
-                    NombreNormalizado.de(p.nombreCompleto()),
+            var nombre = NombreNormalizado.de(p.nombreCompleto());
+            var nacimiento = p.nacimiento().orElse(null);
+            var coincidentes = Cotejo.coincidentes(
+                    nombre,
                     i -> documentos.getOrDefault(i, Comparacion.DISTINTO),
-                    p.nacimiento().orElse(null),
+                    nacimiento,
                     vigentes,
                     umbralDeSimilitud);
+            var veredicto = Cotejo.Veredicto.de(coincidentes);
             String clave = p.usuarioId() + ":" + motivo + ":" + vigentes.versiones();
             return new CribadosRepositorio.Nuevo(
                     "PERSONA_NATURAL",
@@ -234,7 +255,9 @@ public class CribarPersonas {
                     vigentes.versiones(),
                     CribarPendientes.SOLICITANTE,
                     "PERSONA:" + UUID.nameUUIDFromBytes(clave.getBytes(StandardCharsets.UTF_8)),
-                    ahora());
+                    ahora(),
+                    huellas.de(nombre, nacimiento, coincidentes),
+                    Optional.empty());
         }
     }
 }

@@ -4617,10 +4617,12 @@ COMMENT ON COLUMN cumplimiento.cribado_contraparte.id IS '[NEGOCIO] Identificado
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.tipo_contraparte IS '[NEGOCIO] `PERSONA_JURIDICA` o `PERSONA_NATURAL`. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.referencia_id IS '[NEGOCIO] la contraparte por valor (el socio comercial de publicidad), sin FK entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.usuario_id IS '[NEGOCIO] el representante, cuando se cribó también a la persona. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`, con índice B-tree.';
-COMMENT ON COLUMN cumplimiento.cribado_contraparte.resultado IS '[NEGOCIO] `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`. [SISTEMA] varchar(25), obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.resultado IS '[NEGOCIO] `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA`, `DESCARTADA` o `DESCARTE_VIGENTE` (coincide con lo mismo que una persona ya descartó, en `decision_previa_id`, y nada cambió). [SISTEMA] varchar(25), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.coincidencias IS '[NEGOCIO] cuántas coincidencias encontró; cero o más. [SISTEMA] smallint, obligatoria (NOT NULL).';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.fuerza IS '[NEGOCIO] Atributo que representa fuerza en el modelo de `cribado_contraparte`. [SISTEMA] varchar(10), opcional.';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.documento_comparado IS '[NEGOCIO] Atributo que representa documento comparado en el modelo de `cribado_contraparte`. [SISTEMA] boolean, opcional, sensibilidad PERSONAL.';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.huella_coincidencias IS '[NEGOCIO] Atributo que representa huella coincidencias en el modelo de `cribado_contraparte`. [SISTEMA] varchar(64), opcional.';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.decision_previa_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `cribado_contraparte`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `cribado_contraparte`.';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.versiones_listas IS '[NEGOCIO] qué versiones de las listas se consultaron. [SISTEMA] varchar(200), obligatoria (NOT NULL).';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.solicitado_por IS '[NEGOCIO] el servicio que lo pidió. [SISTEMA] varchar(40), obligatoria (NOT NULL).';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.resuelto_por IS '[NEGOCIO] el oficial que resolvió la coincidencia. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';

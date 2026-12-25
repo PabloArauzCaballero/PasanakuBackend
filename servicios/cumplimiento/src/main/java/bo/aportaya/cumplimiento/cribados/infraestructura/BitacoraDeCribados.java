@@ -52,6 +52,24 @@ public class BitacoraDeCribados {
                 ahora);
     }
 
+    /** R-UIF-23 · cada vez que un descarte anterior se aplica a un cribado nuevo, y cual fue. Lo hace el sistema. */
+    public void descarteAplicado(DSLContext dsl, UUID cribadoId, UUID decisionPrevia, OffsetDateTime ahora) {
+        dsl.execute(
+                """
+                INSERT INTO comun.bitacora_evento
+                    (id, entidad, entidad_id, accion, actor_rol, origen, correlation_id, valor_nuevo, motivo, fecha_hora)
+                VALUES (?, ?, ?, 'CREACION', 'SISTEMA', 'TAREA_PROGRAMADA', ?,
+                        jsonb_build_object('resultado', 'DESCARTE_VIGENTE', 'decision_previa_id', ?::text),
+                        'R-UIF-23: rige el descarte anterior', ?::timestamptz)
+                """,
+                UUID.randomUUID(),
+                ENTIDAD,
+                cribadoId,
+                UUID.randomUUID(),
+                decisionPrevia.toString(),
+                ahora);
+    }
+
     /** La segunda persona que libero las salidas, con su fundamento, en la misma transaccion. */
     public void liberacion(
             DSLContext dsl, UUID cribadoId, String fundamento, ContextoSesion ctx, OffsetDateTime ahora) {

@@ -204,6 +204,7 @@ DE_DESARROLLO = {
     # valores son sus datos SINTETICOS de desarrollo.
     "DILIGENCIAS_REPUBLICAR_AL_ARRANCAR": "false",
     "CRIBADO_DOBLE_DISPONIBLE": "true",
+    "CRIBADO_HUELLA_CLAVE": "huella-local-no-es-la-de-produccion-0001",
     "CRIBADO_DOBLE_REGISTROS": "Empresa Sintetica Restringida SRL|9990001;Comercial Ficticia de Prueba SA|",
     # MKT Ola 2 (CU-143, CU-147): configuracion NO secreta del socio; mismos valores que el application.yml de publicidad.
     # Vacio en SOCIOS_URL_IMAGENES = sin ruta publica de imagenes (imagenUrl null).
@@ -559,6 +560,7 @@ DE_ENTORNO = {
     # Cumplimiento · el doble de listas NO se habilita en TEST (R0 #639 H2): sin fuente real el cribado falla cerrado (503).
     "DILIGENCIAS_REPUBLICAR_AL_ARRANCAR": "${DILIGENCIAS_REPUBLICAR_AL_ARRANCAR:-false}",
     "CRIBADO_DOBLE_DISPONIBLE": "${CRIBADO_DOBLE_DISPONIBLE:-false}",
+    "CRIBADO_HUELLA_CLAVE": "${CRIBADO_HUELLA_CLAVE}",
     "CRIBADO_DOBLE_REGISTROS": "${CRIBADO_DOBLE_REGISTROS:-}",
     # CU-143 / CU-147: lista de documentos que el expediente exige (a confirmar con legal), nivel de KYC del representante
     # y base publica de las imagenes de producto. Se pueden pisar desde Coolify; no son secretos.

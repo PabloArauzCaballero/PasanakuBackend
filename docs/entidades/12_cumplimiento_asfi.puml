@@ -1046,7 +1046,7 @@ package "Prevencion AML: reglas, alertas, ROS y listas" {
     - tipoContraparte: String <<BENEFICIARIO_FINAL | PERSONA_JURIDICA | PERSONA_NATURAL>>
     - referenciaId: UUID <<por valor: el socio comercial (M14)>>
     - usuarioId: UUID <<el representante, si es persona natural>>
-    - resultado: String <<SIN_COINCIDENCIA | COINCIDENCIA_POTENCIAL | CONFIRMADA | DESCARTADA>>
+    - resultado: String <<SIN_COINCIDENCIA | COINCIDENCIA_POTENCIAL | CONFIRMADA | DESCARTADA | DESCARTE_VIGENTE>>
     - coincidencias: Integer
     - fuerza: String <<A_REVISAR | FUERTE>>
     - documentoComparado: Boolean <<si es una persona: si se pudo comparar su documento>>
@@ -2102,6 +2102,8 @@ entity "cribado_contraparte" as cribcon {
   coincidencias : SMALLINT <<CK: >= 0>>
   fuerza : VARCHAR(10) <<CK, NULL>>
   documento_comparado : BOOLEAN <<NULL>>
+  huella_coincidencias : VARCHAR(64) <<NULL>>
+  # decision_previa_id : UUID <<FK, NULL>>
   versiones_listas : VARCHAR(200)
   solicitado_por : VARCHAR(40)
   # resuelto_por : UUID <<FK, NULL>>
@@ -2117,6 +2119,10 @@ note bottom of cribcon
   No guarda nombres ni documentos: solo el resultado y
   que versiones se consultaron. Una COINCIDENCIA_POTENCIAL
   la resuelve un oficial de cumplimiento (R-UIF-14).
+  DESCARTE_VIGENTE: coincide con lo mismo que una persona ya
+  descarto (decision_previa_id) y nada cambio (R-UIF-23).
+  huella_coincidencias: resumen con clave de lo comparado; no
+  permite saber con quien coincidio.
 end note
 
 entity "persona_por_cribar" as persporcrib {

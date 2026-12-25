@@ -96,6 +96,9 @@ COLUMNAS_AGREGADAS = {
     ("cribado_contraparte", "fuerza"),
     # 2026-12-25 · condicion 125: si se pudo comparar el documento de la persona. NULL en lo que no es una persona.
     ("cribado_contraparte", "documento_comparado"),
+    # 2026-12-25 · R-UIF-23: con que coincidio (resumen con clave) y que decision anterior se aplico. NULL en los de antes.
+    ("cribado_contraparte", "huella_coincidencias"),
+    ("cribado_contraparte", "decision_previa_id"),
     # 2026-12-25 · CU-41: a que se destinan los fondos (art. 52, origen y destino). NULL en las declaraciones de antes, que
     # solo traian el origen.
     ("declaracion_origen_fondos", "destino"),

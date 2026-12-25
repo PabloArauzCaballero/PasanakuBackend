@@ -184,6 +184,11 @@ ALTER TABLE cumplimiento.control_interno
   ADD CONSTRAINT fk_control_interno_responsable_id
   FOREIGN KEY (responsable_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS fk_cribado_contraparte_decision_previa_id;
+ALTER TABLE cumplimiento.cribado_contraparte
+  ADD CONSTRAINT fk_cribado_contraparte_decision_previa_id
+  FOREIGN KEY (decision_previa_id) REFERENCES cumplimiento.cribado_contraparte (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS fk_cribado_contraparte_resuelto_por;
 ALTER TABLE cumplimiento.cribado_contraparte
   ADD CONSTRAINT fk_cribado_contraparte_resuelto_por
