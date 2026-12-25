@@ -711,6 +711,16 @@ git -C repo fetch -q origin claude/e11-libro-asientos-20261225-h17
 
 Sin filas, no hay ninguno. Con filas no frena el despliegue: avisar a Tesorería y a E11, para que una persona mire cada caso.
 
+**Reversos deshechos, de cualquier movimiento** (de R5; incluye los de cuotas). Solo lee y da cantidades. Se corre antes del pase:
+
+```bash
+git -C repo fetch -q origin claude/d1-pases-20261225
+( umask 077; git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/reversos-deshechos.sql | sql -X | tee respaldos/reversos-deshechos-antes.txt )
+```
+
+Sin filas, nada que hacer. Con filas no frena el pase: van a Contabilidad, y nada se corrige a mano. Si `mayor_no_se_entero` es mayor que `0`, avisarle que hay que comparar esa billetera con el mayor. Si el movimiento es
+un aporte o una devolución, revisar también la cuota, aunque esa columna dé `0`.
+
 **Cuotas que figuran pagadas y cuyo cobro el libro rechazó o no tiene** (condición 179). Son solo cantidades. La función se usa también en el paso 7:
 
 ```bash

@@ -160,3 +160,8 @@ lado. Probá de nuevo en un momento». La condición 186 (E2) lo corrige para la
 - [ ] Los dos avisos se probaron antes en TEST, con cuentas de prueba. Hoy el envío real por push figura como pendiente en la guía de TEST.
 
 Sin estos puntos no se abre producción.
+
+## 12. Reversos deshechos
+
+Antes del pase a producción, correr también `consultas/reversos-deshechos.sql` con un usuario que pueda leer `nucleo_financiero`. Solo lee y da cantidades. No frena el pase: si devuelve filas, las revisa Contabilidad, igual que en
+la guía de TEST.
