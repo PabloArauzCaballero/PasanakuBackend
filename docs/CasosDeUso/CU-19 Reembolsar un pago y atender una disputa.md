@@ -131,6 +131,7 @@ export const ErroresCU19 = {
 | `MISMO_SOLICITANTE` | Quien aprueba es quien solicitó (`R-SEG-04`) |
 | `PROVEEDOR_SIN_SOPORTE` | El proveedor no admite reembolso automático; hay que ir por el procedimiento manual |
 | `CUOTA_DEVUELTA_AL_CIERRE` | La cuota se devuelve con el reparto al terminar el grupo |
+| `CURSOR_INCOMPLETO` | Al listar los reembolsos por devolver, llega una sola parte del cursor |
 | `DISPUTA_DUPLICADA` | Ya existe disputa abierta para ese pago y tipo |
 
 ## Descomposición atómica
