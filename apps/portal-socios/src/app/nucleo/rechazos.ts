@@ -16,7 +16,7 @@ export const RECHAZOS_DEFINITIVOS: ReadonlySet<string> = new Set([
   'AP-CU149-01', 'AP-CU149-02', 'AP-CU149-03', 'AP-CU149-06',
   'AP-CU167-02', 'AP-CU167-03', 'AP-CU167-04', 'AP-CU167-06',
   'AP-CU168-01', 'AP-CU168-02', 'AP-CU168-03', 'AP-CU168-04',
-  'AP-CU175-05',
+  'AP-CU175-05', 'AP-CU175-06',
 ])
 
 /** Hablan de la ruta o el formato (`AP-VAL-03` a `05`), de la sesión, del permiso, del límite de uso, del segundo factor, de algo que no se pudo verificar o de otro retiro igual (`AP-CU11-25`): no dicen nada de la operación. */
