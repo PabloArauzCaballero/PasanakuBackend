@@ -48,46 +48,52 @@ public final class ImpuestosDelImporte {
 
     /** El importe ya los contiene: es lo que paga la persona, y se saca cuanto es impuesto. */
     public static Resultado contenidosEn(Dinero total, List<Vigente> impuestos) {
-        List<Linea> lineas = new ArrayList<>();
-        Dinero neto = total;
-        for (Vigente i : impuestos) {
-            BigDecimal monto = total.monto().multiply(i.alicuota());
-            if (i.metodo() == Metodo.SOBRE_PRECIO) {
-                monto = monto.divide(BigDecimal.ONE.add(i.alicuota()), PRECISION, RoundingMode.HALF_UP);
-            }
-            Linea linea = new Linea(i, alCentavo(monto, total));
-            lineas.add(linea);
-            neto = neto.menos(linea.monto());
+        BigDecimal neto = total.monto()
+                .multiply(BigDecimal.ONE.subtract(suma(impuestos, Metodo.INCLUIDO_EN_PRECIO)))
+                .divide(BigDecimal.ONE.add(suma(impuestos, Metodo.SOBRE_PRECIO)), PRECISION, RoundingMode.HALF_UP);
+        var lineas = lineas(neto, total.monto(), total, impuestos);
+        Dinero queda = total;
+        for (Linea l : lineas) {
+            queda = queda.menos(l.monto());
         }
-        return new Resultado(neto, total, List.copyOf(lineas));
+        return new Resultado(queda, total, lineas);
     }
 
     /** El importe es el neto: se calcula cuanto hay que sumarle para que, facturado, queden justo los impuestos. */
     public static Resultado sumadosA(Dinero neto, List<Vigente> impuestos) {
-        BigDecimal porDentro = BigDecimal.ZERO;
-        BigDecimal porFuera = BigDecimal.ZERO;
-        for (Vigente i : impuestos) {
-            if (i.metodo() == Metodo.INCLUIDO_EN_PRECIO) {
-                porDentro = porDentro.add(i.alicuota());
-            } else {
-                porFuera = porFuera.add(i.alicuota());
-            }
+        BigDecimal total = neto.monto()
+                .multiply(BigDecimal.ONE.add(suma(impuestos, Metodo.SOBRE_PRECIO)))
+                .divide(
+                        BigDecimal.ONE.subtract(suma(impuestos, Metodo.INCLUIDO_EN_PRECIO)),
+                        PRECISION,
+                        RoundingMode.HALF_UP);
+        var lineas = lineas(neto.monto(), total, neto, impuestos);
+        Dinero facturado = neto;
+        for (Linea l : lineas) {
+            facturado = facturado.mas(l.monto());
         }
-        if (porDentro.compareTo(BigDecimal.ONE) >= 0) {
+        return new Resultado(neto, facturado, lineas);
+    }
+
+    /** Las dos cuentas usan la misma base: el total para lo que va por dentro y el neto para lo que va por fuera. */
+    private static List<Linea> lineas(BigDecimal neto, BigDecimal total, Dinero moneda, List<Vigente> impuestos) {
+        List<Linea> lineas = new ArrayList<>();
+        for (Vigente i : impuestos) {
+            BigDecimal base = i.metodo() == Metodo.INCLUIDO_EN_PRECIO ? total : neto;
+            lineas.add(new Linea(i, alCentavo(base.multiply(i.alicuota()), moneda)));
+        }
+        return List.copyOf(lineas);
+    }
+
+    private static BigDecimal suma(List<Vigente> impuestos, Metodo metodo) {
+        BigDecimal suma = impuestos.stream()
+                .filter(i -> i.metodo() == metodo)
+                .map(Vigente::alicuota)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        if (metodo == Metodo.INCLUIDO_EN_PRECIO && suma.compareTo(BigDecimal.ONE) >= 0) {
             throw new IllegalArgumentException("Los impuestos por dentro no pueden llegar al total");
         }
-        BigDecimal total = neto.monto()
-                .multiply(BigDecimal.ONE.add(porFuera))
-                .divide(BigDecimal.ONE.subtract(porDentro), PRECISION, RoundingMode.HALF_UP);
-        List<Linea> lineas = new ArrayList<>();
-        Dinero suma = neto;
-        for (Vigente i : impuestos) {
-            BigDecimal base = i.metodo() == Metodo.INCLUIDO_EN_PRECIO ? total : neto.monto();
-            Linea linea = new Linea(i, alCentavo(base.multiply(i.alicuota()), neto));
-            lineas.add(linea);
-            suma = suma.mas(linea.monto());
-        }
-        return new Resultado(neto, suma, List.copyOf(lineas));
+        return suma;
     }
 
     private static Dinero alCentavo(BigDecimal monto, Dinero deEstaMoneda) {

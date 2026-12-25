@@ -69,7 +69,7 @@ class FacturasControllerWebTest {
                         bo.aportaya.plataforma.dominio.Dinero.de("10.50", bo.aportaya.plataforma.dominio.Moneda.BOB),
                         java.util.List.of(iva)));
         String ruta = "/facturas/impuestos?fecha=2026-05-31&monto=10.50&moneda=BOB&incluidos=true";
-        for (String permiso : new String[] {"CONTABILIDAD", "SERVICIO_PUBLICIDAD"}) {
+        for (String permiso : new String[] {"CONTABILIDAD", "SERVICIO_PUBLICIDAD", "SERVICIO_ERP"}) {
             mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(ruta)
                             .with(Sesiones.como(permiso, permiso)))
                     .andExpect(status().isOk())

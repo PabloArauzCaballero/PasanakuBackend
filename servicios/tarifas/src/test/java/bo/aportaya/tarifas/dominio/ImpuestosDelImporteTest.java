@@ -77,6 +77,43 @@ class ImpuestosDelImporteTest {
         }
     }
 
+    @ParameterizedTest(name = "IVA {0}, IT {1}")
+    @CsvSource({
+        "INCLUIDO_EN_PRECIO, SOBRE_PRECIO",
+        "SOBRE_PRECIO, SOBRE_PRECIO",
+        "INCLUIDO_EN_PRECIO, INCLUIDO_EN_PRECIO"
+    })
+    @DisplayName(
+            "cuadre: ida y vuelta: lo que se suma al neto es lo que se saca del total, salvo el centavo del redondeo")
+    void idaYVuelta(Metodo iva, Metodo it) {
+        var dos = List.of(impuesto("IVA", "0.13", iva), impuesto("IT", "0.03", it));
+        for (int centavos = 0; centavos <= 200_000; centavos += 7) {
+            var ida = ImpuestosDelImporte.sumadosA(Dinero.de(BigDecimal.valueOf(centavos, 2), Moneda.BOB), dos);
+            var vuelta = ImpuestosDelImporte.contenidosEn(ida.total(), dos);
+            for (int i = 0; i < dos.size(); i++) {
+                assertThat(vuelta.lineas().get(i).monto().monto())
+                        .as("%s · linea %s", ida.total(), i)
+                        .isCloseTo(
+                                ida.lineas().get(i).monto().monto(),
+                                org.assertj.core.data.Offset.offset(new BigDecimal("0.01")));
+            }
+        }
+    }
+
+    @Test
+    @DisplayName(
+            "cuadre: IVA por dentro e IT por fuera sobre 100,00: el total es 118,39 y de el salen los mismos 15,39 y 3,00")
+    void comoEstaCargadoHoy() {
+        var dos = List.of(
+                impuesto("IVA", "0.13", Metodo.INCLUIDO_EN_PRECIO), impuesto("IT", "0.03", Metodo.SOBRE_PRECIO));
+        var ida = ImpuestosDelImporte.sumadosA(bob("100.00"), dos);
+        var vuelta = ImpuestosDelImporte.contenidosEn(ida.total(), dos);
+
+        assertThat(ida.total()).isEqualTo(bob("118.39"));
+        assertThat(vuelta.lineas()).isEqualTo(ida.lineas());
+        assertThat(vuelta.neto()).isEqualTo(bob("100.00"));
+    }
+
     @Test
     @DisplayName("rechaza: una alicuota cargada como 13 en vez de 0.13")
     void alicuotaComoPorcentaje() {

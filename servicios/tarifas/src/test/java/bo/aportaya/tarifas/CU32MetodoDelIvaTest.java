@@ -9,12 +9,14 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.tarifas.aplicacion.CU30CotizarComision.EntradaCotizacion;
 import bo.aportaya.tarifas.aplicacion.CU32EmitirFactura.EntradaFactura;
 import bo.aportaya.tarifas.aplicacion.ConsultarImpuestos;
 import bo.aportaya.tarifas.dominio.ImpuestosDelImporte.Resultado;
 import bo.aportaya.tarifas.infraestructura.TarifarioRepositorio;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,6 +35,7 @@ class CU32MetodoDelIvaTest extends BaseDeTarifas {
     private UUID tarifario;
     private UUID concepto;
     private UUID usuario;
+    private String unico;
     private ContextoSesion contadora;
 
     @BeforeEach
@@ -40,7 +43,7 @@ class CU32MetodoDelIvaTest extends BaseDeTarifas {
         fixtura.limpiar();
         facturacion.impuesto("IVA", "0.13", "INCLUIDO_EN_PRECIO", "2026-01-01", ULTIMO_POR_DENTRO.toString());
         facturacion.impuesto("IVA", "0.13", "SOBRE_PRECIO", PRIMERO_POR_FUERA.toString(), null);
-        String unico = UUID.randomUUID().toString().substring(0, 8);
+        unico = UUID.randomUUID().toString().substring(0, 8);
         tarifario = fixtura.tarifarioVigente("TAR-" + unico);
         concepto = fixtura.conceptoPorcentual(
                 tarifario,
@@ -129,10 +132,31 @@ class CU32MetodoDelIvaTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("rechaza cobrarlo dos veces: si dos versiones se pisan, manda la mas nueva")
-    void versionesQueSePisan() {
-        facturacion.impuesto("IVA", "0.13", "SOBRE_PRECIO", "2026-07-01", null);
+    @DisplayName("rechaza por R-TAR-26")
+    void rechazaRTAR26() {
+        // Dos versiones del mismo impuesto que se pisan: la base no las admite, ni para siempre ni por un dia.
+        assertThatThrownBy(() -> facturacion.impuesto("IVA", "0.13", "INCLUIDO_EN_PRECIO", "2026-07-01", null))
+                .hasMessageContaining("ex_impuesto_vigencia");
+        assertThatThrownBy(() -> facturacion.impuesto(
+                        "IVA", "0.13", "SOBRE_PRECIO", ULTIMO_POR_DENTRO.toString(), ULTIMO_POR_DENTRO.toString()))
+                .hasMessageContaining("ex_impuesto_vigencia");
+    }
 
-        assertThat(impuestosDe("10.50", LocalDate.of(2026, 7, 2)).lineas()).hasSize(1);
+    @Test
+    @DisplayName("rechaza cotizar una comision gravada sin el IVA de hoy cargado: no sale con impuesto cero")
+    void sinIvaNoSeCotiza() {
+        dslFixtura.execute(
+                "UPDATE catalogo.impuesto SET vigente_hasta = vigente_desde WHERE codigo = 'IVA' AND vigente_hasta IS NULL");
+
+        var pedido = new EntradaCotizacion(
+                "cot-" + unico,
+                "TAR-" + unico,
+                "HECHO-" + unico,
+                "ENTREGA_FONDO",
+                UUID.randomUUID(),
+                bob("10000.00"),
+                Optional.empty());
+        assertThatThrownBy(() -> transaccion.execute(t -> cotizacionCU.cotizar(pedido, contextoDe(usuario))))
+                .hasMessageContaining("Falta cargar el IVA");
     }
 }
