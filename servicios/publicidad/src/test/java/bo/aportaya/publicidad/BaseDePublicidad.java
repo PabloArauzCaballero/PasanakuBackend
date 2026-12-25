@@ -56,9 +56,9 @@ abstract class BaseDePublicidad {
 
     @BeforeAll
     static void armar() {
-        DataSource fuente = ComoElServicio.dueno();
+        DataSource fuente = ComoElServicio.conRol("svc_publicidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        dslFixtura = DSL.using(fuente, SQLDialect.POSTGRES);
+        dslFixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         fixtura = new FixturaDePublicidad(dslFixtura);
         consumidos = new Consumidos("publicidad");
@@ -68,7 +68,6 @@ abstract class BaseDePublicidad {
         var anunciantes = new AnuncianteRepositorio();
         var campanas = new CampanaRepositorio();
         var creativas = new CreativaRepositorio();
-        var entregas = new EntregaRepositorio();
         var facturacion = new FacturacionRepositorio();
 
         // D25 (2026-12-10): publicidad ya no consulta a `organizador`; el duenio del anunciante es su `usuario_id`.
@@ -86,9 +85,19 @@ abstract class BaseDePublicidad {
         campanaCU = new CU111CrearCampana(datos, campanas, anunciantes, outbox, Reloj.delSistema());
         moderacionCU = new CU112ModerarPieza(
                 datos, creativas, outbox, Reloj.delSistema(), transaccion.getTransactionManager());
-        entregaCU = new CU113EntregarAnuncio(
-                datos, entregas, new CandidatosRepositorio(), campanas, anunciantes, outbox, Reloj.delSistema());
+        entregaCU = entregaCon(Reloj.delSistema());
         liquidacionCU = new CU114LiquidarPublicidad(datos, facturacion, anunciantes, outbox, Reloj.fijo(MES_CERRADO));
+    }
+
+    /** La entrega con otro reloj, para los bordes del dia. */
+    static CU113EntregarAnuncio entregaCon(Reloj reloj) {
+        var datos = new Datos(dsl);
+        var entregas = new EntregaRepositorio();
+        var campanas = new CampanaRepositorio();
+        var anunciantes = new AnuncianteRepositorio();
+        var outbox = new Outbox("publicidad");
+        return new CU113EntregarAnuncio(
+                datos, entregas, new CandidatosRepositorio(), campanas, anunciantes, outbox, reloj);
     }
 
     protected ContextoSesion contextoDe(UUID usuarioId) {

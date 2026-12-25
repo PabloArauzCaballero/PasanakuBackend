@@ -44,5 +44,12 @@ Lo ya cobrado por encima del límite antes del cambio sale en la factura de ese 
   del día con el conjunto bloqueado: si no alcanza se guarda con costo cero. Prueba: seis toques simultáneos, los seis guardados, 5,00 cobrado.
   Un toque cuenta en el día en que se toca, el mismo que usa la factura; antes contaba en el de la vista.
 - P2, el mes retrocede: ya corregido por la revisión de R1.
-- P2, varios toques sobre la misma vista: decisión de negocio pendiente. Hoy se cobra cada uno, con el tope del día como techo.
-publicidad: integrationTest 393 · test 132 · testBarrido 2 · webTest 202 · contractTest 17. 0 fallas, 0 salteadas.
+- P2, varios toques sobre la misma vista: decidido, se cobra uno (R-PUB-44). El servidor deja en cero los siguientes y la base lo impide con
+  el índice único uq_clic_anuncio_vista_cobrada. Los toques ya cobrados antes no se tocan.
+$ integrationTest --tests '*CU113Topes*'   12 de 12. Las carreras largan todas juntas, con 40 hilos y PostgreSQL real:
+  120 toques de 1,00 con 50,00 por día      → 120 guardados, 50 cobrados, 50,00 en la campaña y en el mes
+  20 toques sobre la misma vista            → 20 guardados, 1 cobrado; un segundo cargo escrito a mano: lo rechaza la base
+  30 s antes y 30 s después de medianoche en La Paz → cada toque cuenta en el día en que se toca
+Base que ya existe (dev 9046448f5 y test e74ddb1b6) con dos toques cobrados de la misma vista: esquema dos veces, 0 errores. Humo: 164 OK, 0 FALLA.
+Desde este cambio TODA la integración de publicidad corre con svc_publicidad, no con el dueño de la base (pedido de T1).
+publicidad: integrationTest 395 · test 132 · testBarrido 2 · webTest 202 · contractTest 17. 0 fallas, 0 salteadas.

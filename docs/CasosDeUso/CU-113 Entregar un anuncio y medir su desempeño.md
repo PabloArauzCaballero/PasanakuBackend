@@ -117,7 +117,7 @@ anuncio. El día es el del toque.
 
 ## Restricciones aplicables
 
-`R-AUD-01` (impresión, clic y conversión son append-only) · `R-PUB-04` · `R-PUB-15` (una impresión por clave de idempotencia) · `R-PUB-16` (un clic por clave).
+`R-AUD-01` (impresión, clic y conversión son append-only) · `R-PUB-04` · `R-PUB-15` (una impresión por clave de idempotencia) · `R-PUB-16` (un clic por clave) · `R-PUB-44` (cada vista servida cobra a lo sumo un toque).
 
 ## Evidencia que deja
 

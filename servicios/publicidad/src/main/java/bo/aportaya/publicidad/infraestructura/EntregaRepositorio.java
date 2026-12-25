@@ -94,6 +94,14 @@ public class EntregaRepositorio {
                 .fetchOptional(r -> new ClicCobrado(r.get("id", UUID.class), r.get("costo", BigDecimal.class)));
     }
 
+    /** Si a esa vista ya se le cobro un toque (R-PUB-44). Se pregunta con el conjunto bloqueado. */
+    public boolean yaSeCobroUnToque(DSLContext dsl, UUID impresionId) {
+        return !dsl.fetch(
+                        "SELECT 1 FROM publicidad.clic_anuncio WHERE impresion_id = ? AND costo > 0 LIMIT 1",
+                        impresionId)
+                .isEmpty();
+    }
+
     /** Vacio si la clave ya habia cobrado un clic (R-PUB-16). */
     public Optional<UUID> registrarClic(
             DSLContext dsl,

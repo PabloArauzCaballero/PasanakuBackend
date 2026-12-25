@@ -5342,6 +5342,25 @@ CREATE TRIGGER tg_compra_a_aliado_entrega_con_codigo
   BEFORE UPDATE OF estado ON publicidad.compra_a_aliado
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_entrega_con_codigo();
 
+-- R-PUB-44 · un solo toque cobrado por vista servida
+-- La base pone la vista en `vista_cobrada` cuando el toque cuesta, y el índice no deja otra. Los toques de antes quedan en
+-- NULL: podía haber varios cobrados sobre la misma vista, y `clic_anuncio` es de solo agregar.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_vista_cobrada() RETURNS trigger AS $$
+BEGIN
+  NEW.vista_cobrada := CASE WHEN NEW.costo > 0 THEN NEW.impresion_id END;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_clic_anuncio_vista_cobrada ON clic_anuncio;
+DROP TRIGGER IF EXISTS tg_clic_anuncio_vista_cobrada ON clic_anuncio;
+CREATE TRIGGER tg_clic_anuncio_vista_cobrada
+  BEFORE INSERT ON clic_anuncio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_vista_cobrada();
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_clic_anuncio_vista_cobrada
+  ON clic_anuncio (vista_cobrada)
+  WHERE vista_cobrada IS NOT NULL;
+
 -- R-PUB-40 · las líneas de la factura suman su total, en su moneda
 -- Diferido: la factura y sus líneas se escriben en sentencias distintas de la misma transacción. Se dispara al
 -- insertar cualquiera de las dos, así una línea agregada después a una factura emitida tampoco pasa.

@@ -9811,7 +9811,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 **Casos de uso que la nombran.** CU-113 Entregar un anuncio y medir su desempeño (`programarAnuncio`, `registrarConversion`, `entregarAnuncio`, `registrarClic`) · CU-114 Liquidar y facturar el gasto publicitario (`consumoDelPeriodo`, `liquidarPeriodo`)
 
-**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `impresion_anuncio`. La referencian `conversion_anuncio`. Reglas nombradas: `uq_clic_clave`.
+**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `impresion_anuncio`. La referencian `conversion_anuncio`. Reglas nombradas: `uq_clic_clave`, `uq_clic_anuncio_vista_cobrada`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -9822,6 +9822,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `costo` | DECIMAL(10,4) | Atributo que representa costo en el modelo de `clic_anuncio`. | DECIMAL(10,4), obligatoria. | NINGUNA |
 | `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
 | `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), opcional. | NINGUNA |
+| `vista_cobrada` | UUID | Atributo que representa vista cobrada en el modelo de `clic_anuncio`. | UUID, opcional. | NINGUNA |
 
 ### `codigo_de_entrega`
 

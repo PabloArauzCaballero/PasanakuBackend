@@ -836,6 +836,7 @@ ALTER TABLE publicidad.campana_publicitaria ALTER COLUMN aprobada_por DROP NOT N
 ALTER TABLE publicidad.campana_publicitaria ALTER COLUMN fecha_fin DROP NOT NULL;
 ALTER TABLE publicidad.clic_anuncio ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE publicidad.clic_anuncio ALTER COLUMN usuario_id DROP NOT NULL;
+ALTER TABLE publicidad.clic_anuncio ALTER COLUMN vista_cobrada DROP NOT NULL;
 ALTER TABLE publicidad.codigo_de_entrega ALTER COLUMN anulado_en DROP NOT NULL;
 ALTER TABLE publicidad.codigo_de_entrega ALTER COLUMN usado_en DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN cancelacion_pedida_en DROP NOT NULL;

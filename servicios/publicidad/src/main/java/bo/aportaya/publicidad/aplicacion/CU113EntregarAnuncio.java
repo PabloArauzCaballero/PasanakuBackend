@@ -41,7 +41,7 @@ public class CU113EntregarAnuncio {
     /** El proceso del sistema con que corre este caso de uso. */
     private static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-000000000a19");
 
-    /** Un toque que no entra en lo del dia: la persona llega igual al anuncio y a quien anuncia no se le cobra. */
+    /** Un toque que no se cobra: la persona llega igual al anuncio y a quien anuncia no se le cobra. */
     private static final BigDecimal SIN_COSTO = BigDecimal.ZERO;
 
     private final Datos datos;
@@ -181,9 +181,12 @@ public class CU113EntregarAnuncio {
             var origen = entregas.origenDeLaImpresion(dsl, impresionId)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(113, 1), "Esa impresion no existe."));
             BigDecimal costo = SubastaDelEspacio.costoDeClic(origen.modeloPuja(), origen.pujaMaxima());
-            // El dia es un tope tambien para el toque de algo mostrado antes: se guarda, y no se cobra lo que no
-            // alcanza.
-            if (costo.compareTo(enCarrera.quedaHoy(dsl, origen.conjuntoId(), reloj.hoy())) > 0) {
+            // Lo del dia y un cobro por vista (R-PUB-44) valen tambien para el toque de algo mostrado antes: se guarda
+            // igual y
+            // no se cobra. Primero lo que queda: bloquea el conjunto, y lo segundo se lee ya sin carrera.
+            if (costo.signum() > 0
+                    && (costo.compareTo(enCarrera.quedaHoy(dsl, origen.conjuntoId(), reloj.hoy())) > 0
+                            || entregas.yaSeCobroUnToque(dsl, impresionId))) {
                 costo = SIN_COSTO;
             }
             var nuevo = entregas.registrarClic(dsl, impresionId, ctx.usuarioId(), costo, origen.moneda(), clave, ahora);
