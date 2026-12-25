@@ -32,9 +32,25 @@ class CU24MasasSeparadasTest extends BaseDeHechosDelErp {
         assertThatThrownBy(() -> asientoCuadrado(usuarios, propio, "1.00", "mezcla"))
                 .satisfies(e -> assertThat(raizDe(e)).contains("R-CTB-24"));
 
+        // Un borrador al que las lineas le llegan en otra transaccion tampoco puede mezclarlas.
+        UUID borrador = UUID.randomUUID();
+        dsl.execute(
+                "INSERT INTO nucleo_financiero.asiento_contable (id, fecha, glosa, origen_tipo, origen_id, estado) VALUES (?, now(), 'borrador', 'AJUSTE', gen_random_uuid(), 'BORRADOR')",
+                borrador);
+        linea(borrador, propio);
+        assertThatThrownBy(() -> linea(borrador, custodia))
+                .satisfies(e -> assertThat(raizDe(e)).contains("R-CTB-24"));
+
         asientoCuadrado(custodia, usuarios, "1.00", "la gente carga su billetera");
         asientoCuadrado(propio, ingreso, "1.00", "la empresa cobra");
         assertThat(asientosDe(pago)).isEmpty();
+    }
+
+    private static void linea(UUID asiento, UUID cuenta) {
+        dsl.execute(
+                "INSERT INTO nucleo_financiero.movimiento_contable (asiento_id, cuenta_id, debe, haber, moneda, descripcion) VALUES (?, ?, 1, 0, 'BOB', 'x')",
+                asiento,
+                cuenta);
     }
 
     /** El codigo real, que es lo que mira la regla: otra prueba pudo haberla creado. */
