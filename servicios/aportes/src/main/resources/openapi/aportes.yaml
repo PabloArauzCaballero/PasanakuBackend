@@ -791,7 +791,8 @@ paths:
         Lo que `garantia` necesita para declarar un incumplimiento sin que el cliente afirme el monto ni los dias de mora
         (regla 98.1.1 y 91.1.5: el dueno del dato es aportes). `saldoPendiente` es el generado de la obligacion (esperado +
         recargo - pagado - condonado - cubierto), cadena decimal exacta; `diasMora` son los dias
-        desde el fin de la gracia hasta hoy, contados al contestar; cero si no esta en mora o no tiene saldo. La moneda
+        desde el fin de la gracia hasta hoy, contados al contestar; cero si la gracia no termino
+        o no se debe nada. Una cuota anulada, exonerada o condonada no se debe: saldo cero. La moneda
         viaja al lado del importe (regla 91.1.2). Exige la identidad de servicio SERVICIO_GARANTIA (ADR-024). Una
         obligacion inexistente es 404. Version 2.2.0 del contrato (aditiva).
       parameters:
@@ -1170,7 +1171,7 @@ components:
     ObligacionParaDeclaracion:
       type: object
       additionalProperties: false
-      required: [obligacionId, grupoId, periodoId, cupoId, participanteId, saldoPendiente, moneda, diasMora, estado]
+      required: [obligacionId, grupoId, periodoId, cupoId, participanteId, saldoPendiente, moneda, diasMora, estado, finDeGracia]
       properties:
         obligacionId:   { type: string, format: uuid }
         grupoId:        { type: string, format: uuid }
@@ -1181,6 +1182,7 @@ components:
         moneda:         { type: string, enum: [BOB, USD] }
         diasMora:       { type: integer, minimum: 0 }
         estado:         { type: string }
+        finDeGracia:    { type: string, format: date, description: 'Ultimo dia en que la cuota se puede pagar sin mora, hora de Bolivia.' }
     AportadoDelGrupo:
       type: object
       additionalProperties: false

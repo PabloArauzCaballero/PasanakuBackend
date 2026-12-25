@@ -29,4 +29,5 @@
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | `aportes` cuenta los días al contestar | 1 el día siguiente a la gracia, 20 a los 20 días, 0 sin mora | `:servicios:aportes:integrationTest --tests '*CU25DiasDeMora*'` → verde | HECHO |
-| H1.S2.M2 | `garantia` no lee como «ya no se debe» una respuesta que se contradice | En mora, con saldo y 0 días: sin respuesta | `:servicios:garantia:test --tests '*ObligacionesEnMoraPorHttp*'` → verde | HECHO |
+| H1.S2.M2 | Una sola regla para saber si una cuota está en mora: queda saldo y terminó la gracia (la de `claude/e16-mora-sin-vencer-20261225`, unida acá) | En gracia se reintenta; si deja de estarlo mientras se abre, se anula | `:servicios:garantia:integrationTest --tests '*CU25*'` → verde | HECHO |
+| H1.S2.M3 | La cuota anulada de quien se retiró no se debe | `aportes` contesta saldo 0 aunque la fila lo conserve | `:servicios:aportes:integrationTest --tests '*CU25DiasDeMora*'` → verde | HECHO |

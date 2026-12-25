@@ -101,6 +101,7 @@ class ObligacionesEnMoraPorHttpTest {
         assertThat(r.lectura().get().saldoPendiente().monto()).isEqualByComparingTo("790.00");
         assertThat(r.lectura().get().saldoPendiente().moneda().name()).isEqualTo("BOB");
         assertThat(r.lectura().get().diasMora()).isEqualTo(7);
+        assertThat(r.lectura().get().finDeGracia()).isEqualTo("2026-12-03");
         assertThat(r.lectura().get().participanteId().toString())
                 .isEqualTo(e.get("participanteId").asText());
         assertThat(autorizacion.get()).isEqualTo("Bearer token-de-servicio-garantia");
@@ -133,19 +134,6 @@ class ObligacionesEnMoraPorHttpTest {
                 .isFalse();
         apagar();
 
-        // En mora, con saldo y cero dias: se contradice. Leerlo como «ya no esta en mora» callaria el expediente.
-        var contradice = (com.fasterxml.jackson.databind.node.ObjectNode) e.deepCopy();
-        contradice.put("diasMora", 0);
-        Resultado r =
-                contra(200, JSON.writeValueAsString(contradice), 0, SERVICIO).de(id);
-        assertThat(r.lectura().isPresent()).isFalse();
-        assertThat(r.inexistente()).isFalse();
-        apagar();
-        contradice.put("estado", "REPROGRAMADO");
-        r = contra(200, JSON.writeValueAsString(contradice), 0, SERVICIO).de(id);
-        assertThat(r.lectura().get().diasMora()).isZero();
-        apagar();
-
         var negativo = (com.fasterxml.jackson.databind.node.ObjectNode) e.deepCopy();
         negativo.put("saldoPendiente", "-1.00");
         assertThat(contra(200, JSON.writeValueAsString(negativo), 0, SERVICIO)
@@ -153,6 +141,25 @@ class ObligacionesEnMoraPorHttpTest {
                         .lectura()
                         .isPresent())
                 .isFalse();
+    }
+
+    @Test
+    @DisplayName("LIMITE · sin el fin de la gracia, o ilegible, es «sin respuesta»: nunca se lee como vencida")
+    void sinElFinDeLaGracia() throws Exception {
+        JsonNode e = ejemplo();
+        UUID id = UUID.fromString(e.get("obligacionId").asText());
+        var sin = (com.fasterxml.jackson.databind.node.ObjectNode) e.deepCopy();
+        sin.remove("finDeGracia");
+        var ilegible = (com.fasterxml.jackson.databind.node.ObjectNode) e.deepCopy();
+        ilegible.put("finDeGracia", "ayer");
+
+        for (JsonNode cuerpo : new JsonNode[] {sin, ilegible}) {
+            Resultado r =
+                    contra(200, JSON.writeValueAsString(cuerpo), 0, SERVICIO).de(id);
+            assertThat(r.lectura().isPresent()).isFalse();
+            assertThat(r.inexistente()).isFalse();
+            apagar();
+        }
     }
 
     @Test

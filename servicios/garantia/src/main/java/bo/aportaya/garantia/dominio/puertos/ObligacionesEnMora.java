@@ -1,6 +1,7 @@
 package bo.aportaya.garantia.dominio.puertos;
 
 import bo.aportaya.plataforma.dominio.Dinero;
+import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -21,7 +22,23 @@ public interface ObligacionesEnMora {
             UUID cupoId,
             UUID participanteId,
             Dinero saldoPendiente,
-            int diasMora) {}
+            int diasMora,
+            LocalDate finDeGracia) {
+
+        /** El ultimo dia de gracia todavia se puede pagar: recien al siguiente la cuota esta atrasada. */
+        public boolean terminoLaGracia(LocalDate hoy) {
+            return hoy.isAfter(finDeGracia);
+        }
+
+        /**
+         * La unica regla para señalar a alguien por una cuota (CU-25, precondicion 1), por la ruta y por el aviso
+         * automatico. {@code diasMora} es solo el numero que se
+         * guarda: no decide.
+         */
+        public boolean estaEnMora(LocalDate hoy) {
+            return !saldoPendiente.esCero() && terminoLaGracia(hoy);
+        }
+    }
 
     /** Una lectura, la certeza de que la obligacion no existe, o la falta de respuesta del dueno. */
     record Resultado(Optional<Lectura> lectura, boolean inexistente) {

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.aportes.aplicacion.ConsultarObligacionParaDeclaracion;
 import bo.aportaya.aportes.aplicacion.ConsultarObligacionParaDeclaracion.Obligacion;
+import bo.aportaya.aportes.infraestructura.CuotasDelRetiradoRepositorio;
 import bo.aportaya.aportes.infraestructura.RecaudoDiarioRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -52,15 +53,41 @@ class CU25DiasDeMoraQueLeeGarantiaTest extends BaseDeMoraAlAbrir {
     }
 
     @Test
-    @DisplayName("rechaza contar mora donde no la hay: en el ultimo dia de gracia, pagada o reprogramada son cero dias")
+    @DisplayName(
+            "rechaza contar mora donde no la hay: en el ultimo dia de gracia o con la fecha corrida son cero dias, "
+                    + "nunca negativos")
     void ceroDiasSinMora() {
         UUID cuota = cuotasDelUno(grupoConPeriodoUnoGenerado(1)).get(0);
         assertThat(leida(cuota, GRACIA_1).diasMora()).isZero();
+        assertThat(leida(cuota, GRACIA_1.minusDays(3)).diasMora()).isZero();
         vencer(el(GRACIA_1.plusDays(1)));
 
-        dslFixtura.execute("UPDATE aportes.obligacion_aporte SET estado = 'REPROGRAMADO' WHERE id = ?", cuota);
-        assertThat(leida(cuota, GRACIA_1.plusDays(9)).diasMora()).isZero();
-        pagada(cuota);
-        assertThat(leida(cuota, GRACIA_1.plusDays(9)).diasMora()).isZero();
+        dslFixtura.execute(
+                "UPDATE aportes.obligacion_aporte SET fecha_vencimiento = ?, fecha_fin_gracia = ? WHERE id = ?",
+                LIMITE_2,
+                GRACIA_2,
+                cuota);
+        var corrida = leida(cuota, GRACIA_1.plusDays(9));
+        assertThat(corrida.diasMora()).isZero();
+        assertThat(corrida.finDeGracia()).isEqualTo(GRACIA_2);
+    }
+
+    @Test
+    @DisplayName("rechaza decir que se debe la cuota de quien se retiro: queda anulada con su saldo en la fila, y se "
+            + "contesta cero y sin dias")
+    void laAnuladaNoSeDebe() {
+        UUID cuota = cuotasDelUno(grupoConPeriodoUnoGenerado(1)).get(0);
+        vencer(el(GRACIA_1.plusDays(1)));
+        assertThat(leida(cuota, GRACIA_1.plusDays(2)).saldoPendiente()).isEqualByComparingTo("500.00");
+
+        assertThat(new CuotasDelRetiradoRepositorio().anular(dslFixtura, cuota)).isTrue();
+
+        assertThat(contar("SELECT saldo_pendiente::int FROM aportes.obligacion_aporte WHERE id = ?", cuota))
+                .as("la fila conserva el saldo")
+                .isEqualTo(500);
+        var anulada = leida(cuota, GRACIA_1.plusDays(9));
+        assertThat(anulada.estado()).isEqualTo("ANULADO");
+        assertThat(anulada.saldoPendiente()).isEqualByComparingTo("0.00");
+        assertThat(anulada.diasMora()).isZero();
     }
 }

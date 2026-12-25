@@ -1,0 +1,38 @@
+# Plan — CU-25: declarar con la fecha de la cuota
+
+- Fecha: 2026-12-25 · Repos afectados: PasanakuBackend (`aportes`, `garantia`) · Predecesor: ninguno
+- Base: `dev` 9c52b00de · Rama: `claude/e16-mora-sin-vencer-20261225` · Destino: PRODUCCIÓN
+- Resultado observable: un expediente por cuota atrasada solo se abre si la gracia de esa cuota terminó y queda saldo (CU-25, precondición 1).
+- Kill-test: declarar una cuota el último día de su gracia y que se abra.
+
+## Alcance
+- IN: el fin de la gracia en la respuesta que `aportes` ya da a `garantia`; la comprobación en `garantia`, por la ruta y por el aviso automático; pactos, pruebas, contrato y CU-25.
+- OUT: `dias_mora` de aportes, que no se actualiza al pasar a mora; los tipos de incumplimiento que no son por cuota atrasada.
+- Ambigüedades: CU-25 no distingue tipos. Supuesto: la fecha y el saldo se exigen para los tres tipos de atraso y para todo lo de origen AUTOMATICO_VENCIMIENTO; fraude, abandono y los demás siguen igual. A confirmar con Pablo.
+- Ambigüedad resuelta: una prueba daba por válido declarar con saldo cero. Nació el 2026-12-10 como caso límite de la lectura de cifras; ni ese trabajo ni CU-25 lo justifican, y CU-25 pide «la obligación impaga». Se corrige la prueba.
+
+## H1 — Garantía comprueba la fecha por sí misma
+**CA:** Dada una cuota cuya gracia no terminó, o sin saldo, cuando se la declara por cualquiera de los dos caminos, entonces no se abre ningún expediente.
+**DoD:** suites de `aportes` y `garantia` completas en verde.
+**Estado:** HECHO
+
+### H1.S1 — Dato, regla y papeles
+**CA:** la fecha viaja, se exige y está documentada.
+**DoD:** las microtareas de abajo.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | `aportes` responde el fin de la gracia | el pacto lo lleva en los dos lados | `ObligacionParaDeclaracionPactoWebTest`, `ObligacionesEnMoraPorHttpTest` | HECHO |
+| H1.S1.M2 | Prueba negativa en rojo | falla sin la regla | `CU25DeclararCuotaExigibleTest` → rojo | HECHO |
+| H1.S1.M3 | La ruta rechaza sin vencer, en gracia y sin saldo | AP-CU25-16 y nada escrito | misma prueba → verde | HECHO |
+| H1.S1.M4 | El aviso automático tampoco abre antes de tiempo | se reintenta y nada escrito | `CU25AvisoViejoTest` → verde | HECHO |
+| H1.S1.M5 | Límites en hora de Bolivia | vencimiento y último de gracia no; el siguiente sí | misma prueba → verde | HECHO |
+| H1.S1.M6 | Sin la fecha, no se declara | 503 AP-CU25-12 | `ObligacionesEnMoraPorHttpTest` → verde | HECHO |
+| H1.S1.M7 | Contratos, derivados y CU-25 | verificadores en verde | scripts del CI | HECHO |
+| H1.S1.M8 | Regresión | 0 fallas | `:servicios:aportes` y `:servicios:garantia`, `check` e `integrationTest` | HECHO |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| Garantía se publica antes que aportes | no se puede declarar (503) | aportes primero; el aviso automático se reintenta |

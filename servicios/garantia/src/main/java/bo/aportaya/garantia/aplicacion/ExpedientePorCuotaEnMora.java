@@ -43,7 +43,7 @@ public class ExpedientePorCuotaEnMora {
     /**
      * El aviso puede tener dias: garantia estuvo apagada, o escucha por primera vez y lee la historia. Por eso se pregunta
      * cuanto se debe HOY: a quien ya pago no se le abre un expediente, y el importe y los dias de mora son los de hoy. Despues
-     * de abrir se pregunta otra vez, por si el pago entro en el medio.
+     * de abrir se pregunta otra vez, por si en el medio se pago, se anulo o se le corrio la fecha.
      */
     public Resultado procesar(CuotaEnMora e) {
         var avance = apertura.avanceDe(e);
@@ -53,30 +53,34 @@ public class ExpedientePorCuotaEnMora {
             return Resultado.DUPLICADO;
         }
         if (avance == Avance.NUEVO) {
-            var deuda = enMoraHoy(e);
-            if (deuda.isEmpty()) {
+            var lectura = leer(e);
+            if (lectura.isEmpty() || lectura.get().saldoPendiente().esCero()) {
                 return Resultado.YA_NO_SE_DEBE;
+            }
+            var deuda = lectura.get();
+            if (!deuda.terminoLaGracia(reloj.hoy())) {
+                throw new GraciaEnCurso(e.obligacionId().toString());
             }
             var usuario = titulares
                     .usuarioDe(e.participanteId())
                     .orElseThrow(() -> new TitularNoResuelto(e.participanteId().toString()));
-            var resultado = apertura.abrir(e.alDia(deuda.get().saldoPendiente(), reloj.hoy()), usuario);
+            var resultado = apertura.abrir(e.alDia(deuda.saldoPendiente(), reloj.hoy()), usuario);
             if (resultado != Resultado.ABIERTO) {
                 return resultado;
             }
         }
-        return enMoraHoy(e).isPresent() ? apertura.confirmar(e) : apertura.anular(e);
+        boolean sigueEnMora = leer(e).filter(d -> d.estaEnMora(reloj.hoy())).isPresent();
+        return sigueEnMora ? apertura.confirmar(e) : apertura.anular(e);
     }
 
-    /** Vacio: pagada, condonada, inexistente, o con saldo pero reprogramada (sin dias de mora). */
-    private Optional<Lectura> enMoraHoy(CuotaEnMora e) {
+    /** Lo que aportes dice hoy de la cuota; vacio si no existe. */
+    private Optional<Lectura> leer(CuotaEnMora e) {
         var hoy = obligaciones.de(e.obligacionId());
         if (hoy.inexistente()) {
             return Optional.empty();
         }
-        var deuda = hoy.lectura()
-                .orElseThrow(() -> new DeudaSinConfirmar(e.obligacionId().toString()));
-        return deuda.saldoPendiente().esCero() || deuda.diasMora() <= 0 ? Optional.empty() : Optional.of(deuda);
+        return Optional.of(hoy.lectura()
+                .orElseThrow(() -> new DeudaSinConfirmar(e.obligacionId().toString())));
     }
 
     /** Aportes no contesto: se reintenta. Que no conteste nunca se lee como «no debe» ni como «debe». */
@@ -84,6 +88,16 @@ public class ExpedientePorCuotaEnMora {
         public DeudaSinConfirmar(String obligacionId) {
             super("Aportes no confirmo la deuda de la obligacion " + obligacionId
                     + ": el expediente queda para el reintento.");
+        }
+    }
+
+    /**
+     * El aviso llego y, segun aportes, la cuota todavia se puede pagar. No se señala a nadie y tampoco se descarta el
+     * aviso, que no se repite: se reintenta, por si los relojes de los dos servicios difieren alrededor de medianoche.
+     */
+    public static final class GraciaEnCurso extends IllegalStateException {
+        public GraciaEnCurso(String obligacionId) {
+            super("La gracia de la obligacion " + obligacionId + " no termino: el expediente queda para el reintento.");
         }
     }
 

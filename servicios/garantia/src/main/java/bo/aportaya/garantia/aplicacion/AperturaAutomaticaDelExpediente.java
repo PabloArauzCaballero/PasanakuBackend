@@ -175,7 +175,7 @@ public class AperturaAutomaticaDelExpediente {
         return Resultado.ABIERTO;
     }
 
-    /** El pago entro mientras se abria. Se cierra como error nuestro: no cuenta como atraso ni como reincidencia. */
+    /** La cuota dejo de deberse (o de estar vencida) mientras se abria. Se cierra como error nuestro: no cuenta como atraso ni como reincidencia. */
     @Transactional
     public Resultado anular(CuotaEnMora e) {
         return datos.conContexto(contexto(e), dsl -> {
@@ -195,7 +195,7 @@ public class AperturaAutomaticaDelExpediente {
                     expediente.id(),
                     actual,
                     EstadoDelExpediente.ANULADO_POR_ERROR,
-                    "Improcedente: la cuota se pago mientras se abria el expediente",
+                    "Improcedente: la cuota dejo de estar en mora mientras se abria el expediente",
                     expediente.montoInvolucrado(),
                     null,
                     true,

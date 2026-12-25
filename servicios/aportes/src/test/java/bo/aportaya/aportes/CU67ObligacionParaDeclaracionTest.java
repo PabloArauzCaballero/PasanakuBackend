@@ -54,6 +54,10 @@ class CU67ObligacionParaDeclaracionTest extends BaseDeAportes {
         assertThat(salida.get().saldoPendiente()).isEqualByComparingTo("790.00");
         assertThat(salida.get().moneda()).isEqualTo("BOB");
         assertThat(salida.get().diasMora()).isEqualTo(5);
+        assertThat(salida.get().finDeGracia())
+                .isEqualTo(dslFixtura
+                        .fetchOne("SELECT fecha_fin_gracia FROM aportes.obligacion_aporte WHERE id = ?", o.id())
+                        .get(0, java.time.LocalDate.class));
         assertThat(salida.get().grupoId()).isEqualTo(o.grupoId());
         assertThat(salida.get().participanteId()).isEqualTo(o.participanteId());
     }

@@ -84,6 +84,11 @@ normas: [Debido proceso, ASFI Consumidor Financiero, gobernanza del grupo]
   archivada y decisión motivada.
 - El expediente completo se puede exhibir sin reconstruir nada.
 
+> **La cuota tiene que ser exigible** (2026-12-25, garantia 5.4.0): por un atraso (`APORTE_ATRASADO`, `APORTE_IMPAGO`,
+> `APORTE_PARCIAL`) o por vencimiento automático, `garantia` comprueba por sí misma que terminó la gracia, contando el día en
+> hora de Bolivia, y que queda saldo; si no, `AP-CU25-16` y nada se escribe. El último día de gracia todavía se puede pagar.
+> La fecha la da `aportes` (`finDeGracia`). Los demás tipos no dependen de esa fecha (*a confirmar con Pablo*).
+
 > **Condición 66 · leer lo propio y no correr el plazo a ciegas** (2026-12-25): la persona lee sus expedientes con
 > `GET /incumplimientos/mios` y `GET /incumplimientos/mios/{id}`; uno ajeno o inexistente es 404 `AP-CU25-02`. El plazo de
 > descargo y el de apelación corren desde que `notificaciones` confirma que guardó el aviso
@@ -186,6 +191,10 @@ Dada una obligación vencida con recordatorios acusados
 Cuando se declara el incumplimiento
 Entonces el registro queda PRESUNTO con fecha_limite_descargo guardada
 Y existen evidencias automáticas con es_inmutable en true
+
+Dada una cuota cuya gracia no terminó o que ya no tiene saldo
+Cuando se la declara por atraso
+Entonces se rechaza con AP-CU25-16 y no se abre ningún expediente
 
 Dado un registro presunto sin ningún recordatorio acusado
 Cuando se intenta declararlo

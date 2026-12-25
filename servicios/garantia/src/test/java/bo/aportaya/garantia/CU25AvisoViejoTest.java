@@ -36,8 +36,15 @@ class CU25AvisoViejoTest extends BaseDeGarantia {
     }
 
     private static ObligacionesEnMora debiendo(CuotaEnMora c, Dinero saldo) {
+        return debiendo(
+                c,
+                saldo,
+                bo.aportaya.plataforma.dominio.Reloj.delSistema().hoy().minusDays(1));
+    }
+
+    private static ObligacionesEnMora debiendo(CuotaEnMora c, Dinero saldo, java.time.LocalDate finDeGracia) {
         return id -> ObligacionesEnMora.Resultado.de(new ObligacionesEnMora.Lectura(
-                id, c.grupoId(), c.periodoId(), c.cupoId(), c.participanteId(), saldo, c.diasMora()));
+                id, c.grupoId(), c.periodoId(), c.cupoId(), c.participanteId(), saldo, c.diasMora(), finDeGracia));
     }
 
     private Caso caso() {
@@ -100,6 +107,25 @@ class CU25AvisoViejoTest extends BaseDeGarantia {
 
         assertThat(expedientes(cuota.obligacionId())).isZero();
         assertThat(avisos(c.usuario())).isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza abrir mientras la gracia corre, tambien su ultimo dia: se reintenta y se abre al dia siguiente")
+    void laGraciaNoTermino() {
+        var c = caso();
+        var cuota = cuota(c, UUID.randomUUID());
+        var hoy = bo.aportaya.plataforma.dominio.Reloj.delSistema().hoy();
+
+        for (var fin : new java.time.LocalDate[] {hoy, hoy.plusDays(1)}) {
+            assertThatThrownBy(() -> procesar(cuota, c, debiendo(cuota, cuota.montoPendiente(), fin)))
+                    .isInstanceOf(ExpedientePorCuotaEnMora.GraciaEnCurso.class);
+        }
+        assertThat(expedientes(cuota.obligacionId())).isZero();
+        assertThat(avisos(c.usuario())).isZero();
+
+        assertThat(procesar(cuota, c, debiendo(cuota, cuota.montoPendiente(), hoy.minusDays(1))))
+                .isEqualTo(Resultado.ABIERTO);
     }
 
     @Test
@@ -210,22 +236,20 @@ class CU25AvisoViejoTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("rechaza abrir con saldo pero sin días de mora: la cuota se reprogramó")
-    void reprogramada() {
+    @DisplayName("compensa: si a la cuota se le corre la fecha mientras se abre, el expediente queda anulado")
+    void reprogramadaEnElMedio() {
         var c = caso();
         var cuota = cuota(c, UUID.randomUUID());
-        procesar(
-                cuota,
-                c,
-                id -> ObligacionesEnMora.Resultado.de(new ObligacionesEnMora.Lectura(
-                        id,
-                        cuota.grupoId(),
-                        cuota.periodoId(),
-                        cuota.cupoId(),
-                        cuota.participanteId(),
-                        cuota.montoPendiente(),
-                        0)));
-        assertThat(expedientes(cuota.obligacionId())).isZero();
+        var hoy = bo.aportaya.plataforma.dominio.Reloj.delSistema().hoy();
+        var respuestas = new java.util.concurrent.atomic.AtomicInteger();
+
+        assertThat(procesar(cuota, c, id -> debiendo(
+                                cuota,
+                                cuota.montoPendiente(),
+                                respuestas.getAndIncrement() == 0 ? hoy.minusDays(1) : hoy.plusDays(10))
+                        .de(id)))
+                .isEqualTo(Resultado.ANULADO);
+        assertThat(anulados(cuota)).isEqualTo(1);
     }
 
     private int anulados(CuotaEnMora cuota) {
