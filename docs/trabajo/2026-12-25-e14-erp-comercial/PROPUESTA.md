@@ -61,7 +61,7 @@ E15 el mecanismo que usan todas las demás.
    paquete, con el precio cargado por una persona y aprobado por otra. Sin precio cargado, no se factura.
 5. **¿La empresa tiene una cuenta bancaria propia, separada de la que guarda la plata de los usuarios?** Recomiendo que sí y que
    el ERP use solo esa. Alcanza con decirnos el banco; el número no va en este chat.
-6. **¿A partir de qué monto una compra necesita además tu aprobación?** Recomiendo dos personas distintas en toda compra y tu
-   firma por encima de un tope que fijes vos. Hasta tenerlo, rigen las dos personas.
+6. **¿A partir de qué monto una compra necesita además tu aprobación?** Recomiendo personas distintas para cargar, aprobar y
+   pagar en toda compra, y una firma extra por encima de un tope que fijes vos. Hasta tenerlo, la firma extra se pide siempre.
 7. **¿Las facturas salen ya con validez ante Impuestos?** Recomiendo empezar con un documento interno que diga claramente que no
    es factura fiscal, y bloquear la emisión en producción hasta tener la autorización.

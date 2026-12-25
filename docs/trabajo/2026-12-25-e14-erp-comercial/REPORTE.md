@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 8 / 24 — 33,3 %.**
+> **AVANCE: 12 / 24 — 50,0 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -16,6 +16,10 @@
 | H2.S2.M4 | Quien crea una orden no la aprueba (R-CTB-14) | mismo comando | PASS, misma evidencia |
 | H2.S1.M2 | Pacto del hecho contable y del aviso del libro, en los tres niveles | `:servicios:erp:test` y `integrationTest` | PASS: [asiento-contra-doble.txt](./evidencia/asiento-contra-doble.txt) |
 | H2.S2.M8 | La factura aprobada y el pago informan un solo hecho, y el aviso repetido deja un solo enlace | mismo comando | PASS **contra un doble del libro**, misma evidencia |
+| H2.S2.M3 | La factura nace registrada y la aprueba otra persona; ni quien la carga ni quien la aprueba la paga (R-CTB-05, R-CTB-15) | `:servicios:erp:test`, `webTest`, `integrationTest` | PASS: [entrega1-tres-personas-y-cierre.txt](./evidencia/entrega1-tres-personas-y-cierre.txt) |
+| H2.S2.M6 | El pago lleva su comprobante, que no se repite, y no va en efectivo (R-CTB-16) | mismo comando | PASS, misma evidencia |
+| H2.S2.M14 | Compras nuevas solo en bolivianos, en el servicio y en la base (R-CTB-12), y con dos decimales | mismo comando | PASS, misma evidencia |
+| H2.S2.M13 | El mes deja de recibir asientos antes de sellar sus totales, y se cierra después de su último día (R-CTB-17) | mismo comando | PASS **contra un doble del libro**, misma evidencia |
 
 ## A medias
 ninguna
@@ -23,13 +27,14 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| Resto de H2.S2, H2.S3 y H2.S4 (16 microtareas) | TODO | H2.S2: que R6 cierre las condiciones del ADR-096. H2.S3: el menú, de E5, y que entre el PR del libro de E11. H2.S4: el motor de E15 |
+| Resto de H2.S2, H2.S3 y H2.S4 (12 microtareas) | TODO | H2.S2: nada, se sigue programando. H2.S3: el menú, de E5, y que entre el PR del libro de E11. H2.S4: el motor de E15 |
 | Entregas 2 a 7 | Sin descomponer: no cuentan en el total | Terminar la entrega 1 y las respuestas del usuario |
 
 ## Evidencia
 PR: [#1013](https://github.com/PabloArauzCaballero/PasanakuBackend/pull/1013), con los tres controles de compra. Depende de #989.
 Salida literal en [evidencia/lecturas.txt](./evidencia/lecturas.txt).
-- Artifact de capturas: ninguno: sin cambio visual
+- Rama `claude/e14-erp-comercial-20261225-h3`, commit `de9df1ef2`, sin PR todavía.
+- Artifact de capturas: ninguno todavía. Se sacaron 36 (tres anchos y dos temas) y se miraron las representativas; se publican con el CI del PR
 
 ## No cubierto
 - Los problemas 1, 2 y 5 a 11 salen de leer el código, sin reproducir. El 3, el 4 y el 6 (órdenes) se reprodujeron y se corrigieron.
@@ -37,7 +42,12 @@ Salida literal en [evidencia/lecturas.txt](./evidencia/lecturas.txt).
 - No se generaron asientos todavía: faltan las cinco evidencias de la regla 91.6.
 - Las ramas de E1, E7, E8 y E11 se leyeron en parte y siguen cambiando.
 
+- Las pantallas se probaron con respuestas simuladas, no con los servicios reales.
+- El cierre espera a los asientos que ya estaban entrando solo cuando entre el cambio de E15 en la base. Hasta entonces, un asiento sin confirmar al empezar el cierre puede quedar fuera del total.
+
 ## Desvíos del plan
+H2.S2.M13 cambió de criterio: E15 asienta en el primer período abierto, así que lo que hay que sostener es el total sellado.
+Las capturas mostraron tres defectos que se corrigieron: el vencimiento se veía un día antes, un importe sin formato y el estado tapado en tablet.
 La reproducción mostró que, con el rol real de la base, pagar una factura fallaba siempre. T1 ya lo había arreglado en #989: se integró su rama en vez de repetirlo.
 Se agregaron H2.S2.M9 a M14: salieron de las revisiones de R6 y R1.
 
