@@ -66,6 +66,17 @@ superadministradores sin el sí del usuario.
 | H1.S3.M3 | Resto de las rutas, por servicio y con su dueña | La lista del barrido queda vacía | `testBarrido` | A MEDIAS |
 | H1.S3.M4 | Cuatro rutas de `organizador` piden permiso | Entran los mismos roles que antes, más los equivalentes que decidió la orquestadora | `RutasConvertidasContratoTest` y `webTest` | HECHO |
 | H1.S3.M5 | Ocho rutas de `cumplimiento` piden permiso | Entran los mismos roles que antes, más los equivalentes que decidió la orquestadora | `RutasConvertidasContratoTest` y `webTest` | HECHO |
+| H1.S3.M6 | Qué tarea no puede terminar cada rol, y cuál no puede terminar nadie | Un caso nuevo hace fallar la prueba; la lista solo se achica | `tareas-por-rol.spec.ts` | HECHO |
+
+### H1.S4 — Respuesta a una autoridad, con dos personas
+**CA:** Dado un requerimiento, cuando una persona prepara la respuesta, entonces solo otra la aprueba, y el plazo avisa antes de vencer.
+**DoD:** pruebas con `svc_cumplimiento` y capturas miradas. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S4.M1 | La base y el servicio exigen dos personas (R-UIF-15) | Se rechaza la misma persona, también directo en la base; los oficios viejos piden dos firmas nuevas | `CU45DosPersonasRolRealTest` | HECHO |
+| H1.S4.M2 | Pantalla de preparar y aprobar, con el plazo a la vista | Tres anchos y dos temas | `visual-requerimientos.e2e.ts` y capturas miradas | HECHO |
+| H1.S4.M3 | Alarma antes de que venza el plazo | La alarma existe con su guía | `testBarrido` | HECHO |
 
 ## H2 — Se ve todo, enmascarado
 **CA:** Dado el administrador general, cuando abre cualquier pantalla, entonces carga y ningún dato personal o financiero viaja completo.
