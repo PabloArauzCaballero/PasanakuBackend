@@ -27,6 +27,15 @@ public class TransaccionDeSocios {
         return transaccion.execute(t -> datos.conContexto(ctx, trabajo));
     }
 
+    /**
+     * Igual que {@link #en}, con el rol de sistema: para leer o escribir lo que la politica de fila reserva a su titular (los
+     * vinculos de un negocio, las compras que recibio). {@code trabajo} TIENE que autorizar primero, con el rol de la
+     * persona en ese negocio: el usuario del contexto no cambia.
+     */
+    public <T> T comoSistema(ContextoSesion ctx, Function<DSLContext, T> trabajo) {
+        return en(ctx, dsl -> Datos.comoSistema(dsl, () -> trabajo.apply(dsl)));
+    }
+
     /** Si la falla de la base es la violacion de ESA unicidad (SQLSTATE 23505 con el nombre de la restriccion). */
     public static boolean violo(RuntimeException e, String restriccion) {
         Throwable t = e;

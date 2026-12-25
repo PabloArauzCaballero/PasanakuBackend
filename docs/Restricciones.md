@@ -2316,7 +2316,12 @@ DECLARE
                                       'asignacion_rol','verificacion_kyc','reputacion_usuario','perfil_financiero',
                                       'factor_mfa','token_verificacion','aceptacion_contrato',
                                       'orden_inversion','posicion_inversion','rescate_inversion',
-                                      'comprobante_inversion','distribucion_interes','instruccion_libro'];
+                                      'comprobante_inversion','distribucion_interes','instruccion_libro',
+                                      -- E3 (F3/F4): quien compra LEE sus compras y quien representa a un negocio LEE
+                                      -- su vinculo. Caian en «denegar por omision» tambien para el titular: con
+                                      -- svc_publicidad nadie podia comprar y el portal no veia ningun negocio. Escribir
+                                      -- sigue siendo del sistema, despues de que el caso de uso autorizo.
+                                      'compra_a_aliado','representante_socio_comercial'];
   cond TEXT;
   cond_escritura TEXT;
 BEGIN
@@ -2354,6 +2359,9 @@ BEGIN
            || 'SELECT 1 FROM identidad.alcance_invitacion a JOIN identidad.usuario u '
            || 'ON u.telefono_e164=a.telefono_destino WHERE a.token_id=token_verificacion.id '
            || 'AND u.id=fn_seg_usuario_actual()))';
+    ELSIF r.esq = 'publicidad' AND r.t = 'compra_a_aliado' THEN
+      -- El titular es quien compro, no la billetera: el duenio de una cuenta se resolveria leyendo nucleo_financiero.
+      cond := 'comprada_por = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema()';
     ELSIF NOT (r.t = ANY (visibles_por_titular) OR r.t = ANY (lectura_por_titular)) THEN
       cond := 'fn_seg_rol_privilegiado() OR fn_seg_es_sistema()';  -- denegar por omisión
     ELSIF r.por_usuario THEN

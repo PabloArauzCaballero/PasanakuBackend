@@ -40,7 +40,7 @@ public class VentasDelSocio {
         }
         int n = Cursor.limite(limite, 20, 50);
         Optional<Cursor> desde = Cursor.leer(cursor);
-        return tx.en(ctx, dsl -> {
+        return tx.comoSistema(ctx, dsl -> {
             if (!roles.resolver(dsl, socioId, ctx, false).veVentas()) {
                 throw ErrorDeSocio.rolInsuficiente("AP-CU150-02");
             }
