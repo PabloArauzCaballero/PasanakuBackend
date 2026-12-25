@@ -23,10 +23,10 @@ import { FormularioDeSucursal } from './formulario-de-sucursal'
   template: `
     <div class="encabezado">
       <ap-cabecera-de-pagina eyebrow="Cuenta" titulo="Sucursales" descripcion="Dónde atendés y dónde retiran tus clientes. La tienda ordena los productos por cercanía a ellas." />
-      @if (administra()) { <ap-boton variante="primario" icono="mas" (pulsado)="abrir(null)">Nueva sucursal</ap-boton> }
+      @if (abreNuevas()) { <ap-boton variante="primario" icono="mas" (pulsado)="abrir(null)">Nueva sucursal</ap-boton> }
     </div>
     @if (aviso(); as a) { <ap-alerta tono="ok">{{ a }}</ap-alerta> }
-    <ap-estado-de-pantalla [recurso]="sucursales" [vacio]="sinItems" [mensajeVacio]="mensajeVacio()" [accionVacio]="administra() ? 'Crear la primera sucursal' : undefined" (actuarEnVacio)="abrir(null)" etiquetaDeCarga="Cargando las sucursales" (reintentar)="sucursales.reload()">
+    <ap-estado-de-pantalla [recurso]="sucursales" [vacio]="sinItems" [mensajeVacio]="mensajeVacio()" [accionVacio]="abreNuevas() ? 'Crear la primera sucursal' : undefined" (actuarEnVacio)="abrir(null)" etiquetaDeCarga="Cargando las sucursales" (reintentar)="sucursales.reload()">
       <ng-template #plantillaError let-e><ap-error-de-lectura [error]="e" (reintentar)="sucursales.reload()" /></ng-template>
       <ap-tabla-de-datos titulo="Sucursales del negocio" [tituloVisible]="false" [columnas]="columnas()" [filas]="filas()" [identidad]="porId" [cabecera]="true" textoRegistros="Sucursales">
         <ng-template #celda let-s let-c="columna">
@@ -57,7 +57,9 @@ export class VistaDeSucursales {
   private readonly url = crearUrlDelSocio()
   private readonly socio = inject(SocioActivo)
   readonly sucursales = httpResource<Lista>(() => this.url('/sucursales'))
-  protected readonly administra = computed(() => this.socio.rol() === 'ADMIN')
+  /** Quien trabaja en algunas sucursales edita las suyas; abrir una nueva es de quien trabaja en todas (CU-168). */
+  protected readonly abreNuevas = computed(() => this.administra() && this.socio.todasLasSucursales())
+  protected readonly administra = computed(() => this.socio.tiene('SUCURSALES_GESTIONAR'))
   protected readonly filas = computed<Sucursal[]>(() => (this.sucursales.hasValue() ? this.sucursales.value().items : []))
   protected readonly elegida = signal<Sucursal | null>(null)
   protected readonly editando = signal(false)
@@ -66,7 +68,7 @@ export class VistaDeSucursales {
   protected readonly porId = (s: Sucursal): string => s.sucursalId
   protected readonly resumen = resumenDelHorario
   protected readonly mensajeVacio = computed(() =>
-    this.administra()
+    this.abreNuevas()
       ? 'Todavía no cargaste sucursales. Sin una, tus productos no aparecen por cercanía y el cliente no sabe dónde retirar.'
       : 'Tu negocio todavía no cargó sucursales. Pedíselo a quien lo administra.',
   )

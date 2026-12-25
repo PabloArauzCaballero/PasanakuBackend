@@ -18,6 +18,7 @@ import { crearApiDelSocio } from '../../nucleo/api-del-socio'
 import { ClaveDeOperacion } from '../../nucleo/clave-de-operacion'
 import type { ErrorTraducido } from '../../nucleo/errores'
 import { GATEWAY } from '../../nucleo/gateway'
+import { SocioActivo } from '../../nucleo/socio-activo'
 import type { Plano } from '../../nucleo/plano'
 import { crearUrlDelSocio } from '../../nucleo/url-del-socio'
 import { ESTADO_DE_PRODUCTO, LIMITE_DE_LISTA, MODERACION, rotuloDe } from '../comun/estados'
@@ -45,16 +46,16 @@ const FILTROS: Segmento[] = [
   template: `
     <div class="encabezado">
       <ap-cabecera-de-pagina eyebrow="Negocio" titulo="Productos" descripcion="Lo que vendés en la tienda: precio, stock y si está a la venta." />
-      <div class="botones">
+      @if (edita()) { <div class="botones">
         <a class="secundario" routerLink="/importar"><ap-icono nombre="subir" tamano="s5" />Importar planilla</a>
         <ap-boton variante="primario" icono="mas" (pulsado)="abrir(null)">Nuevo producto</ap-boton>
-      </div>
+      </div> }
     </div>
     <ap-selector-segmentado etiqueta="Mostrar productos" [segmentos]="filtros" [(elegido)]="estado" />
     @if (aviso(); as a) { <ap-alerta [tono]="a.tono">{{ a.texto }}</ap-alerta> }
-    <ap-estado-de-pantalla [recurso]="productos" [vacio]="sinItems" [motivoVacio]="estado() ? 'porFiltro' : 'sinDatos'" [mensajeVacio]="mensajeVacio()" [accionVacio]="estado() ? undefined : 'Crear tu primer producto'" (actuarEnVacio)="abrir(null)" etiquetaDeCarga="Cargando los productos" (reintentar)="productos.reload()">
+    <ap-estado-de-pantalla [recurso]="productos" [vacio]="sinItems" [motivoVacio]="estado() ? 'porFiltro' : 'sinDatos'" [mensajeVacio]="mensajeVacio()" [accionVacio]="estado() || !edita() ? undefined : 'Crear tu primer producto'" (actuarEnVacio)="abrir(null)" etiquetaDeCarga="Cargando los productos" (reintentar)="productos.reload()">
       <ng-template #plantillaError let-e><ap-error-de-lectura [error]="e" (reintentar)="productos.reload()" /></ng-template>
-      <ap-tabla-de-datos titulo="Productos del negocio" [tituloVisible]="false" [columnas]="columnas" [filas]="filas()" [identidad]="porId" [cabecera]="true" textoRegistros="Productos">
+      <ap-tabla-de-datos titulo="Productos del negocio" [tituloVisible]="false" [columnas]="columnas()" [filas]="filas()" [identidad]="porId" [cabecera]="true" textoRegistros="Productos">
         <ng-template #celda let-p let-c="columna">
           @switch (c.clave) {
             @case ('titulo') {
@@ -72,8 +73,8 @@ const FILTROS: Segmento[] = [
             @case ('stock') { @if (p.stock === null || p.stock === undefined) { Sin límite } @else { <span class="pila">{{ p.stock }} <span class="sub">{{ p.stockReservado ?? 0 }} reservados</span></span> } }
             @case ('publicacionId') {
               <span class="acciones">
-                @if (p.estado !== 'RETIRADA') { <ap-boton tamano="sm" variante="fantasma" icono="editar" [deshabilitado]="!!ocupado()" (pulsado)="abrir(p)">Editar<span class="oculto"> {{ p.titulo }}</span></ap-boton>
-                  <ap-boton tamano="sm" variante="fantasma" icono="imagen" [deshabilitado]="!!ocupado()" (pulsado)="verFotos(p)">Fotos<span class="oculto"> de {{ p.titulo }}</span></ap-boton> }
+                @if (edita() && p.estado !== 'RETIRADA') { <ap-boton tamano="sm" variante="fantasma" icono="editar" [deshabilitado]="!!ocupado()" (pulsado)="abrir(p)">Editar<span class="oculto"> {{ p.titulo }}</span></ap-boton>
+                  <ap-boton tamano="sm" variante="fantasma" icono="imagen" [deshabilitado]="!!ocupado()" (pulsado)="abrir(p, fotosAbiertas)">Fotos<span class="oculto"> de {{ p.titulo }}</span></ap-boton> }
                 @for (a of acciones(p); track a.accion) {
                   <ap-boton tamano="sm" [variante]="a.destructiva ? 'fantasma' : 'secundario'" [icono]="a.icono" [cargando]="ocupado() === p.publicacionId + a.accion" [deshabilitado]="!!ocupado() || !!a.bloqueo" (pulsado)="pedir(p, a)">{{ a.texto }}<span class="oculto"> {{ p.titulo }}</span></ap-boton>
                   @if (a.bloqueo) { <span class="sub">{{ a.bloqueo }}</span> }
@@ -128,7 +129,11 @@ export class VistaDeProductos {
 
   protected readonly sinItems = (p: Pagina): boolean => p.items.length === 0
   protected readonly porId = (p: Producto): string => p.publicacionId
-  protected readonly acciones = accionesDe
+  private readonly socio = inject(SocioActivo)
+  /** Mirar, editar y poner a la venta son permisos distintos (CU-147). */
+  protected readonly edita = computed(() => this.socio.tiene('PRODUCTOS_EDITAR'))
+  private readonly publica = computed(() => this.socio.tiene('PRODUCTOS_PUBLICAR'))
+  protected readonly acciones = (p: Producto): readonly AccionPosible[] => (this.publica() ? accionesDe(p) : [])
   protected readonly estadoDe = (p: Producto) => rotuloDe(ESTADO_DE_PRODUCTO, p.estado)
   protected readonly moderacionDe = (p: Producto) => rotuloDe(MODERACION, p.estadoModeracion)
   protected readonly nombreDeCategoria = (codigo: string | null | undefined): string =>
@@ -136,24 +141,19 @@ export class VistaDeProductos {
   protected readonly mensajeVacio = computed(() =>
     this.estado()
       ? 'No hay productos en este estado. Elegí «Todos» para ver el resto.'
+      : !this.edita() ? 'Tu negocio todavía no cargó productos. Pedíselo a quien los edita.'
       : 'Todavía no cargaste productos. Creá el primero acá o importá tu catálogo desde una planilla.',
   )
-  protected readonly columnas: Columna<Producto>[] = [
+  protected readonly columnas = computed<Columna<Producto>[]>(() => [
     { clave: 'titulo', titulo: 'Producto' }, { clave: 'estado', titulo: 'Estado' },
     { clave: 'precio', titulo: 'Precio', numerica: true }, { clave: 'stock', titulo: 'Stock', numerica: true },
-    { clave: 'publicacionId', titulo: 'Acciones' },
-  ]
+    ...(this.edita() || this.publica() ? [{ clave: 'publicacionId', titulo: 'Acciones' } as Columna<Producto>] : []),
+  ])
 
-  protected abrir(p: Producto | null): void {
+  protected abrir(p: Producto | null, cajon = this.formularioAbierto): void {
     this.elegido.set(p)
     this.aviso.set(null)
-    this.formularioAbierto.set(true)
-  }
-
-  protected verFotos(p: Producto): void {
-    this.elegido.set(p)
-    this.aviso.set(null)
-    this.fotosAbiertas.set(true)
+    cajon.set(true)
   }
 
   protected alGuardar(r: { producto: Producto; nuevo: boolean; aModeracion: boolean }): void {

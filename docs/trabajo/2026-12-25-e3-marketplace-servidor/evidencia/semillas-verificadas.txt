@@ -1,0 +1,20 @@
+== siembra 1
+minimos exit=0
+dev exit=0
+socios 4
+publicaciones 7
+expedientes 4
+paquetes asignados 4
+sucursales 5
+fotos 3
+socios ACTIVOS con publicaciones y sin expediente APROBADO (tiene que dar 0): 0
+== siembra 2
+minimos exit=0
+dev exit=0
+socios 4
+publicaciones 7
+expedientes 4
+paquetes asignados 4
+sucursales 5
+fotos 3
+socios ACTIVOS con publicaciones y sin expediente APROBADO (tiene que dar 0): 0

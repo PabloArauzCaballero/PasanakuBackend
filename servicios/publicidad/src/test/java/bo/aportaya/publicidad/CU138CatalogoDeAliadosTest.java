@@ -192,9 +192,8 @@ class CU138CatalogoDeAliadosTest extends BaseDeLaTienda {
         assertThat(fila.calificacion().cantidad()).isEqualTo(4);
         assertThat(fila.calificacion().suma()).isEqualTo(17);
         assertThat(fila.calificacion().promedio()).contains("4.3");
-        assertThat(ids(deCu140(new FixturaDeLaTienda.Pedido().socio(s).calificacion(5))))
-                .isEmpty();
-        var deCu140 = deCu140(new FixturaDeLaTienda.Pedido().socio(s).calificacion(4));
+        assertThat(ids(deCu140(new Pedido().socio(s).calificacion(5)))).isEmpty();
+        var deCu140 = deCu140(new Pedido().socio(s).calificacion(4));
         // Las fotos vienen solo en el detalle (contrato 3.0.0); todo lo demas es la misma fila.
         assertThat(deCu140.items())
                 .usingRecursiveFieldByFieldElementComparatorIgnoringFields("fotos")
@@ -218,9 +217,8 @@ class CU138CatalogoDeAliadosTest extends BaseDeLaTienda {
             publicacion(socio, pieza, "10.00", "PUBLICADA", AHORA.minusDays(4).plusMinutes(i), null);
         }
         var primera = pagina(1, Optional.empty(), Optional.empty());
-        var porCursor = deCu140(new FixturaDeLaTienda.Pedido()
-                .cursor(primera.proximoCursor().orElseThrow())
-                .limite(1));
+        var porCursor = deCu140(
+                new Pedido().cursor(primera.proximoCursor().orElseThrow()).limite(1));
         var porFecha = pagina(1, primera.proximoFecha(), primera.proximoId());
         assertThat(ids(porCursor))
                 .hasSize(1)
@@ -228,7 +226,7 @@ class CU138CatalogoDeAliadosTest extends BaseDeLaTienda {
                 .isEqualTo(ids(porFecha));
     }
 
-    private CU138ConsultarCatalogoDeAliados.Pagina deCu140(FixturaDeLaTienda.Pedido pedido) {
+    private CU138ConsultarCatalogoDeAliados.Pagina deCu140(Pedido pedido) {
         return transaccion.execute(e -> tienda.pagina(pedido.armar(), contextoDe(UUID.randomUUID())));
     }
 

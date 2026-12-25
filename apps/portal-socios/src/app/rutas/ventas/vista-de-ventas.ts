@@ -1,5 +1,5 @@
 import { httpResource } from '@angular/common/http'
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, signal, inject } from '@angular/core'
 import type { PaginaDeVentasDelSocio } from 'clientes/angular/publicidad'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
@@ -17,6 +17,7 @@ import { crearUrlDelSocio } from '../../nucleo/url-del-socio'
 import { ESTADO_DE_VENTA, LIMITE_DE_LISTA, rotuloDe } from '../comun/estados'
 import { ErrorDeLectura } from '../comun/error-de-lectura'
 import { VerMas } from '../comun/ver-mas'
+import { SocioActivo } from '../../nucleo/socio-activo'
 import { ConfirmacionDeEntrega, type EntregaConfirmada } from './confirmacion-de-entrega'
 import { seEntrega, vencida, type Venta } from './dominio/entrega'
 
@@ -56,7 +57,7 @@ const FILTROS: Segmento[] = [
               @if (vencida(v)) { <span class="sub">Venció el plazo: el dinero vuelve al cliente.</span> }
               @else if (seEntrega(v) && v.venceEn) { <span class="sub">Entregá antes del <ap-fecha [iso]="v.venceEn" /></span> }
               @else if (v.estado === 'ENTREGA_CONFIRMADA') { <span class="sub">El pago se está completando.</span> }
-              @if (seEntrega(v)) { <ap-boton tamano="sm" variante="primario" icono="entrega" (pulsado)="entregar(v)">Confirmar entrega<span class="oculto"> de {{ v.titulo }}</span></ap-boton> }</span>
+              @if (entrega() && seEntrega(v)) { <ap-boton tamano="sm" variante="primario" icono="entrega" (pulsado)="entregar(v)">Confirmar entrega<span class="oculto"> de {{ v.titulo }}</span></ap-boton> }</span>
             }
             @case ('monto') { <ap-monto [monto]="v.monto.monto" [moneda]="v.monto.moneda" /> }
             @case ('comprador') { {{ v.comprador || 'Cliente' }} }
@@ -100,6 +101,9 @@ export class VistaDeVentas {
     { clave: 'monto', titulo: 'Monto', numerica: true },
   ]
   protected readonly seEntrega = seEntrega
+  private readonly socio = inject(SocioActivo)
+  /** Ver las ventas y confirmar entregas son permisos distintos (CU-167). */
+  protected readonly entrega = computed(() => this.socio.tiene('VENTAS_ENTREGAR'))
   protected readonly vencida = vencida
   protected readonly elegida = signal<Venta | null>(null)
   protected readonly confirmando = signal(false)

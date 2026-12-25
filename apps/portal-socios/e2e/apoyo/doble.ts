@@ -99,6 +99,9 @@ export async function prepararPortal(page: Page, opciones: { rol?: Rol; nivel?: 
 
 /** Espera a que las animaciones finitas (la entrada de la vista, 220 ms) terminen: axe y las capturas miden el reposo. */
 export async function esperarAnimaciones(page: Page): Promise<void> {
+  // Un clic vuelve antes de que la vista pinte: sin estos dos cuadros la animación de entrada todavía no existe y se mide a
+  // medio aparecer (axe leía el contraste de un cajón transparente).
+  await page.evaluate(() => new Promise((listo) => requestAnimationFrame(() => requestAnimationFrame(() => listo(null)))))
   await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined))))
 }
 

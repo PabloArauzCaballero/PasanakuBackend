@@ -18,7 +18,7 @@ export const AREAS: readonly { area: string; filas: readonly Fila[] }[] = [
   ] },
   { area: 'Ventas y dinero', filas: [
     { permiso: 'VENTAS_VER', texto: 'Ver las ventas' },
-    { permiso: 'VENTAS_ENTREGAR', texto: 'Confirmar entregas' },
+    { permiso: 'VENTAS_ENTREGAR', texto: 'Confirmar entregas', requiere: 'VENTAS_VER' },
     { permiso: 'BILLETERA_VER', texto: 'Ver la billetera' },
     { permiso: 'BILLETERA_RETIRAR', texto: 'Retirar dinero', requiere: 'BILLETERA_VER' },
   ] },
