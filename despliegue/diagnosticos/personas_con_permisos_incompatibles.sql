@@ -4,7 +4,7 @@
 --
 -- El esquema se aplica igual aunque haya filas: el control mira asignaciones nuevas, no las que ya estan. Cada fila se
 -- corrige revocando UNO de los dos roles desde el backoffice, con su motivo.
--- Los pares del auditor (R-SEG-32) los trae la semilla: quien ya audita y ademas opera recien aparece despues de sembrar.
+-- S5 mira al auditor por su rol y no por los pares, que los trae la semilla: asi se lo ve ANTES del primer pase con R-SEG-32.
 -- Si S3 da 1 o 0, no se le revoca a esa persona el rol con ACCESOS_ADMINISTRAR hasta que haya otra.
 
 BEGIN TRANSACTION READ ONLY;
@@ -50,5 +50,29 @@ SELECT count(DISTINCT ar.usuario_id) AS administradores_de_accesos
 
 \echo 'S4 · el dueño del esquema ve todas las filas (tiene que decir t; correr con el MISMO usuario que aplica el esquema)'
 SELECT rolsuper OR rolbypassrls AS ve_todas_las_filas FROM pg_roles WHERE rolname = current_user;
+
+\echo 'S5 · personas que auditan y ademas operan, aprueban o administran (R-SEG-32). Resolver antes de aplicar'
+SELECT ar.usuario_id, r.codigo AS rol_que_opera, count(*) AS permisos_que_operan,
+       'revocar este rol o el de auditor, desde Personal y accesos y con motivo' AS que_hacer
+  FROM identidad.asignacion_rol ar
+  JOIN identidad.rol r ON r.id = ar.rol_id
+  JOIN identidad.rol_permiso rp ON rp.rol_id = r.id AND (rp.vigente_hasta IS NULL OR rp.vigente_hasta > now())
+  JOIN identidad.permiso p ON p.id = rp.permiso_id
+ WHERE ar.revocada_en IS NULL
+   AND (ar.vigente_hasta IS NULL OR ar.vigente_hasta > now())
+   -- La misma lista que la semilla y que prueba_humo.sql: cambian juntas.
+   AND p.codigo <> 'AUDITORIA_INTERNA_EJERCER'
+   AND p.accion NOT IN ('ACCEDER', 'COMPARTIR', 'EXPORTAR', 'LEER', 'LEER_TERCEROS', 'VER')
+   AND p.accion NOT LIKE 'VER\_%'
+   AND p.codigo NOT IN ('BILLETERA_OPERAR', 'GRUPO_ADMINISTRAR', 'GRUPO_CREAR', 'INVERSION_OPERAR', 'PORTAL_SOCIO',
+                        'PUBLICIDAD_CAMPANA_GESTIONAR')
+   AND EXISTS (SELECT 1
+                 FROM identidad.asignacion_rol au
+                 JOIN identidad.rol ra ON ra.id = au.rol_id AND ra.codigo IN ('AUDITOR_INTERNO', 'AUDITOR_READONLY')
+                WHERE au.usuario_id = ar.usuario_id
+                  AND au.revocada_en IS NULL
+                  AND (au.vigente_hasta IS NULL OR au.vigente_hasta > now()))
+ GROUP BY ar.usuario_id, r.codigo
+ ORDER BY 1, 2;
 
 ROLLBACK;

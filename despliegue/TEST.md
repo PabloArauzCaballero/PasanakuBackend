@@ -130,7 +130,7 @@ Cómo activarlo: en Coolify, recurso del stack de TEST → variables → `CODIGO
 → redesplegar **solo** identidad. Cómo apagarlo: borrar la variable (o dejarla vacía) y redesplegar.
 El valor elegido se comparte por el canal del equipo, nunca en el repositorio ni en un PR.
 
-## Antes de aplicar un esquema que trae `R-SEG-21` (ADR-095)
+## Antes de aplicar un esquema que trae `R-SEG-21` o `R-SEG-32` (ADR-095)
 
 Paso **obligatorio** del pase, en TEST y en producción. La consulta solo lee:
 
@@ -145,6 +145,9 @@ psql -X -v ON_ERROR_STOP=1 -f despliegue/diagnosticos/personas_con_permisos_inco
 4. **S4** tiene que decir `t`, corrida con el mismo usuario que aplica el esquema. Con `f` **no se aplica**: la base se negaría a
    asignar cualquier rol, también el que recibe una persona al terminar su verificación de identidad. `aplicar-esquema.sh` lo
    frena antes de tocar nada, e identidad lo vuelve a comprobar al arrancar y no levanta.
+5. **S5** tiene que salir vacía. Lista a quien audita y además opera, aprueba o administra accesos. El primer pase entra igual y no le quita
+   nada, pero si queda así, una siembra posterior que sume un permiso que opera a uno de sus roles **se rechaza y frena el despliegue**.
+   Se revoca uno de los dos roles antes, desde el backoffice y con motivo.
 
 ## Operador de TEST con código por correo (D39, 2026-12-11)
 
