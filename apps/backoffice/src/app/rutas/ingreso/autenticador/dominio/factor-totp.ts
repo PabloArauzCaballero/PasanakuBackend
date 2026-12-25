@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http'
 import { inject, Injectable } from '@angular/core'
 import { map, of, tap, type Observable } from 'rxjs'
-import type { SalidaConfirmacionTotp, SalidaEstadoFactorTotp, SalidaInicioEnrolamientoTotp } from 'clientes/angular/identidad'
+import type { SalidaCodigosDeRespaldo, SalidaConfirmacionTotp, SalidaEstadoFactorTotp, SalidaInicioEnrolamientoTotp } from 'clientes/angular/identidad'
 import { GATEWAY } from '../../../../nucleo/gateway'
 import { Sesion } from '../../../../nucleo/sesion'
 
@@ -16,17 +16,21 @@ export type PuertoDeFactorTotp = {
   estado: () => Observable<SalidaEstadoFactorTotp>
   iniciar: () => Observable<SalidaInicioEnrolamientoTotp>
   confirmar: (factorId: string, codigo: string) => Observable<SalidaConfirmacionTotp>
+  /** `codigoActual`: the current TOTP or, if the phone is gone, a backup code (CU-195). */
   rotar: (codigoActual: string) => Observable<SalidaInicioEnrolamientoTotp>
+  regenerarRespaldos: (codigo: string) => Observable<SalidaCodigosDeRespaldo>
 }
 
 export function crearFactorTotp(): PuertoDeFactorTotp {
   const http = inject(HttpClient)
-  const base = `${inject(GATEWAY)}/sesion/factores/totp`
+  const gateway = inject(GATEWAY)
+  const base = `${gateway}/sesion/factores/totp`
   return {
     estado: () => http.get<SalidaEstadoFactorTotp>(base),
     iniciar: () => http.post<SalidaInicioEnrolamientoTotp>(base, null),
     confirmar: (factorId, codigo) => http.post<SalidaConfirmacionTotp>(`${base}/${encodeURIComponent(factorId)}/confirmacion`, { codigo }),
     rotar: (codigoActual) => http.post<SalidaInicioEnrolamientoTotp>(`${base}/rotacion`, { codigoActual }),
+    regenerarRespaldos: (codigo) => http.post<SalidaCodigosDeRespaldo>(`${gateway}/sesion/factores/respaldo`, { codigo }),
   }
 }
 

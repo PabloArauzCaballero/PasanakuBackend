@@ -21,7 +21,7 @@ import type { PedirPorCursor } from '../../../nucleo/tabla/cursor'
 import { cursorDe, pedirJson } from '../../operacion/dominio/bandeja-por-cursor'
 
 export type { SalidaConsultaInvitacion, SalidaInicioEnrolamientoTotp, SalidaCompletarInvitacion, SalidaCambioDeClave, SalidaPedidoDeRecuperacion, SolicitudDeRecuperacion }
-export type AlcanceDeInvitacion = 'ALTA' | 'CLAVE' | 'FACTOR'
+export type AlcanceDeInvitacion = 'ALTA' | 'CLAVE' | 'FACTOR' | 'ENROLAR'
 export type AlcanceDeRecuperacion = 'CLAVE' | 'FACTOR'
 export type EstadoDeRecuperacion = 'PENDIENTE' | 'APROBADA' | 'RECHAZADA' | 'EMITIDA' | 'COMPLETADA' | 'VENCIDA'
 

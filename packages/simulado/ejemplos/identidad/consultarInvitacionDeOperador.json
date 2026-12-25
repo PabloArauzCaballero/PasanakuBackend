@@ -1,0 +1,53 @@
+{
+  "servicio": "identidad",
+  "operacion": "consultarInvitacionDeOperador",
+  "metodo": "get",
+  "ruta": "/usuarios-internos/{id}/invitacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "estado": "SIN_INVITACION",
+        "destinoEnmascarado": "destinoEnmascarado",
+        "emitidaEn": "2026-01-15T10:30:00Z",
+        "enviadaEn": "2026-01-15T10:30:00Z",
+        "venceEn": "2026-01-15T10:30:00Z",
+        "puedeReenviar": true,
+        "reenviarDesde": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "estado": "SIN_INVITACION",
+        "destinoEnmascarado": "destinoEnmascarado",
+        "emitidaEn": "2026-01-15T10:30:00Z",
+        "enviadaEn": "2026-01-15T10:30:00Z",
+        "venceEn": "2026-01-15T10:30:00Z",
+        "puedeReenviar": false,
+        "reenviarDesde": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "estado": "SIN_INVITACION",
+        "destinoEnmascarado": "destinoEnmascarado",
+        "emitidaEn": "2026-01-15T10:30:00Z",
+        "enviadaEn": "2026-01-15T10:30:00Z",
+        "venceEn": "2026-01-15T10:30:00Z",
+        "puedeReenviar": true,
+        "reenviarDesde": "2026-01-15T10:30:00Z"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU01-03",
+        "mensaje": "Cuenta ya existe",
+        "detalle": {},
+        "trazaId": "traza-consultarInvitacionDeOperador-rechazo"
+      }
+    }
+  }
+}
