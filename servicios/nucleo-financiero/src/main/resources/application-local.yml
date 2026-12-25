@@ -6,9 +6,8 @@ aportaya:
   cors:
     origenes: "http://localhost:5173,http://localhost:3000"  # front local; nunca *
   mfa:
-    # Solo tiene efecto en local/test (SegundoFactorLocal lo lee bajo @Profile).
-    # false = cualquier sesion autenticada con el campo presente alcanza; el valor
-    # por omision sigue siendo exigirlo incluso en local, a proposito.
+    # false = se valida la evidencia step-up REAL de identidad, como en produccion.
+    # true  = SegundoFactorLocal: cualquier evidencia no vacia alcanza. Solo local/test.
     doble-local: false
   recarga:
     qr:

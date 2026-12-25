@@ -1,12 +1,18 @@
 package bo.aportaya.nucleofinanciero;
 
+import bo.aportaya.nucleofinanciero.aplicacion.AutorizacionDePagoQr;
+import bo.aportaya.nucleofinanciero.aplicacion.CobroPorQr;
+import bo.aportaya.nucleofinanciero.aplicacion.PagarAPersonaPorQr;
 import bo.aportaya.nucleofinanciero.aplicacion.QrInterno;
 import bo.aportaya.nucleofinanciero.aplicacion.QrInterno.ComprobanteQr;
 import bo.aportaya.nucleofinanciero.aplicacion.QrInterno.EntradaPagoQr;
 import bo.aportaya.nucleofinanciero.aplicacion.QrInterno.EntradaQr;
+import bo.aportaya.nucleofinanciero.dominio.puertos.DirectorioDeNegocios;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.EvidenciaMfaConsumidaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.QrRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.SegundoFactorLocal;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -33,6 +39,7 @@ abstract class BaseDeQr extends BaseDeBilletera {
 
     protected final AtomicReference<Instant> ahora = new AtomicReference<>(Instant.now());
     protected QrInterno qrs;
+    protected CobroPorQr cobros;
     protected UUID cobra;
     protected UUID paga;
     protected ContextoSesion quienCobra;
@@ -53,13 +60,27 @@ abstract class BaseDeQr extends BaseDeBilletera {
                         new Datos(dsl),
                         new CuentaBilleteraRepositorio(),
                         new QrRepositorio(),
-                        new LibroDeBilletera(),
-                        transferenciaCU,
                         new Outbox("nucleo_financiero"),
                         () -> ahora.get(),
                         CLAVE_DE_PRUEBA,
                         Duration.ofMinutes(15)),
                 transaccion.getTransactionManager());
+        // El segundo factor es el doble de desarrollo: el real se ejercita en CU12SegundoFactorDelPagoTest, por HTTP.
+        var autorizacion = new AutorizacionDePagoQr(
+                new SegundoFactorLocal(), new EvidenciaMfaConsumidaRepositorio(), () -> ahora.get());
+        var personas = TransaccionalDePrueba.conTransaccion(
+                new PagarAPersonaPorQr(
+                        new Datos(dsl),
+                        qrs,
+                        new CuentaBilleteraRepositorio(),
+                        new QrRepositorio(),
+                        new LibroDeBilletera(),
+                        transferenciaCU,
+                        autorizacion,
+                        new Outbox("nucleo_financiero"),
+                        () -> ahora.get()),
+                transaccion.getTransactionManager());
+        cobros = new CobroPorQr(qrs, personas, null, id -> new DirectorioDeNegocios.NoHabilitado(), autorizacion);
     }
 
     @AfterEach
@@ -81,8 +102,15 @@ abstract class BaseDeQr extends BaseDeBilletera {
     }
 
     protected ComprobanteQr pagar(String contenido, String monto, String clave, ContextoSesion quien, UUID origen) {
-        return qrs.pagar(
-                new EntradaPagoQr(contenido, origen, Optional.ofNullable(monto).map(BaseDeQr::bob), clave), quien);
+        return cobros.pagar(
+                        new EntradaPagoQr(
+                                contenido,
+                                origen,
+                                Optional.ofNullable(monto).map(BaseDeQr::bob),
+                                clave,
+                                Optional.of("segundo-factor-de-prueba")),
+                        quien)
+                .comprobante();
     }
 
     protected int total(UUID cuenta) {
