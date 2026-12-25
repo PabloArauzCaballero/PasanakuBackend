@@ -30,10 +30,14 @@ import org.springframework.stereotype.Service;
 @Service
 public class CotizarOperacion {
 
-    /** Las operaciones gravadas, con el hecho generador del tarifario y la numeracion de sus codigos de error. */
+    /**
+     * Las operaciones gravadas, con su hecho generador y la numeracion de sus codigos de error. El hecho es el del CATALOGO de
+     * {@code tarifas} (infra/seeders/minimos/04-tarifario.json): con otro nombre, un precio cargado ahi no se cobraba y nadie se
+     * enteraba, porque «sin concepto» se lee como gratis.
+     */
     public enum Operacion {
-        RECARGA("RECARGA", 10, 5, 6),
-        RETIRO("RETIRO_ACREDITADO", 11, 1, 10);
+        RECARGA("RECARGA_ACREDITADA", 10, 5, 6),
+        RETIRO("RETIRO_EJECUTADO", 11, 1, 10);
 
         private final String hecho;
         private final int casoDeUso;

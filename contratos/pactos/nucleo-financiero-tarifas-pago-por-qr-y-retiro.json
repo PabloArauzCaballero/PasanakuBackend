@@ -75,7 +75,7 @@
         "claveIdempotencia": "d5100000-0000-4000-8000-0000000000cf",
         "cuerpo": {
           "codigoTarifario": "GENERAL",
-          "hechoGenerador": "RETIRO_ACREDITADO",
+          "hechoGenerador": "RETIRO_EJECUTADO",
           "referenciaTipo": "ORDEN_RETIRO",
           "referenciaId": "d5100000-0000-4000-8000-0000000000c1",
           "montoBase": {

@@ -77,6 +77,9 @@ aportaya:
       # otro el proceso NO arranca (GuardiaDeSimulaciones).
       modo: ${RETIRO_DESEMBOLSO_MODO:proveedor}
   qr:
+    # Lo que se le cobra al negocio por un pago con QR en su local: CERO (decision del usuario, 2026-12-25) o TARIFARIO (lo que
+    # diga tarifas para una compra a un aliado). Otro valor impide arrancar.
+    comision-en-el-local: ${QR_COMISION_EN_EL_LOCAL:CERO}
     negocio-de-prueba:
       # El socio ACTIVO que hace de local en /pagos-de-prueba/qr-de-negocio. Vacio = la ruta no existe (404). Solo local/test.
       socio: ${QR_NEGOCIO_DE_PRUEBA_SOCIO:}
