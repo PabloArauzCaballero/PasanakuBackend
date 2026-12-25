@@ -149,7 +149,7 @@ abstract class BaseDeCampanas {
                 3);
     }
 
-    /** La primera y unica: la base no deja agregar otra sin una propuesta aprobada (R-NOT-05). */
+    /** La primera y unica: la base no deja agregar otra sin una propuesta aprobada (R-NOT-10). */
     void politica(int maximo) {
         fixtura.execute("TRUNCATE notificaciones.politica_marketing");
         fixtura.execute(

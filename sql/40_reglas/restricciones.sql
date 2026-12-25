@@ -3577,7 +3577,7 @@ CREATE TRIGGER tg_notificacion_supresion
   BEFORE INSERT ON notificacion
   FOR EACH ROW EXECUTE FUNCTION fn_not_validar_supresion();
 
--- R-NOT-05 · cuatro ojos para el descanso y el tope de los avisos comerciales
+-- R-NOT-10 · cuatro ojos para el descanso y el tope de los avisos comerciales
 ALTER TABLE propuesta_politica_marketing DROP CONSTRAINT IF EXISTS ck_propuesta_politica_revision;
 ALTER TABLE propuesta_politica_marketing DROP CONSTRAINT IF EXISTS ck_propuesta_politica_cuatro_ojos;
 ALTER TABLE propuesta_politica_marketing DROP CONSTRAINT IF EXISTS ck_propuesta_politica_descanso;
@@ -3603,7 +3603,7 @@ BEGIN
         IS DISTINCT FROM
         (OLD.id, OLD.descanso_desde, OLD.descanso_hasta, OLD.maximo_envios, OLD.ventana_dias, OLD.propuesta_por,
          OLD.propuesta_en, OLD.clave_idempotencia) THEN
-    RAISE EXCEPTION 'R-NOT-05: la propuesta % no se edita ni se vuelve a decidir', OLD.id;
+    RAISE EXCEPTION 'R-NOT-10: la propuesta % no se edita ni se vuelve a decidir', OLD.id;
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
@@ -3636,7 +3636,7 @@ BEGIN
           AND p.propuesta_por = NEW.definida_por AND p.revisada_por = NEW.aprobada_por
           AND (p.descanso_desde, p.descanso_hasta, p.maximo_envios, p.ventana_dias)
             = (NEW.descanso_desde, NEW.descanso_hasta, NEW.maximo_envios, NEW.ventana_dias)) THEN
-    RAISE EXCEPTION 'R-NOT-05: la política de avisos comerciales sale de una propuesta aprobada por otra persona';
+    RAISE EXCEPTION 'R-NOT-10: la política de avisos comerciales sale de una propuesta aprobada por otra persona';
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql;

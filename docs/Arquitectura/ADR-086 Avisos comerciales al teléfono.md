@@ -33,7 +33,7 @@ ya tenía el adaptador de Firebase y Apple y los avisos de la cuenta; no tenía 
    confirmar», no se repite y cuenta para el tope. Un error del proveedor (5xx) se reintenta hasta tres veces, con la
    misma clave de reemplazo, y también cuenta. Solo un rechazo seguro libera el cupo de la persona.
 5. **Descanso y tope** en `politica_marketing`, que solo agrega filas: 20:00 a 09:00 y 2 cada 7 días (la orquestadora
-   informó el 2026-12-25 que el usuario los confirmó). **Se cambian entre dos personas** (R-NOT-05): una propone, otra
+   informó el 2026-12-25 que el usuario los confirmó). **Se cambian entre dos personas** (R-NOT-10): una propone, otra
    aprueba, y la base no deja regir una política que no salga de una propuesta aprobada con esos mismos valores.
    El aviso comercial **vence al empezar el próximo descanso** (`ttl` en Android, `apns-expiration` en iOS): un teléfono
    apagado no lo recibe de madrugada. Los avisos de dinero y de seguridad no llevan ese vencimiento.

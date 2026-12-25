@@ -11,7 +11,7 @@ import org.jooq.Record;
 import org.springframework.stereotype.Component;
 
 /**
- * {@code propuesta_politica_marketing}. Quien propone no aprueba: va en la escritura y ademas lo exige la base (R-NOT-05),
+ * {@code propuesta_politica_marketing}. Quien propone no aprueba: va en la escritura y ademas lo exige la base (R-NOT-10),
  * que tampoco deja regir una politica que no salga de una propuesta aprobada con esos mismos valores.
  */
 @Component

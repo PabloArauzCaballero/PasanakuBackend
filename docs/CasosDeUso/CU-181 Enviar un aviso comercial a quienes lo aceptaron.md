@@ -107,7 +107,7 @@ export const ErroresCU181 = {
 
 ## Restricciones aplicables
 
-`R-AUD-01` (la política de avisos solo agrega filas) · `R-NOT-05`
+`R-AUD-01` (la política de avisos solo agrega filas) · `R-NOT-10`
 
 ## Evidencia que deja
 

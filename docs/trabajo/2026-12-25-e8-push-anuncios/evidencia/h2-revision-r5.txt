@@ -6,7 +6,7 @@ aviso de dinero o de seguridad                              sin vencimiento     
 proveedor que entrega y no contesta, tope 2, 9 campanas     8 avisos a la misma persona   2; queda "sin confirmar" y cuenta
 permiso retirado con el hecho sin llegar                    el aviso salia                identidad decide, una consulta por lote
 identidad caida                                             (no se consultaba)            no sale nada; sigue sola al volver
-descanso 12:00-12:01 y tope 30, una sola persona            regia                         R-NOT-05 en la base: rige con otra persona
+descanso 12:00-12:01 y tope 30, una sola persona            regia                         R-NOT-10 en la base: rige con otra persona
 retiro con el reloj atrasado                                se ignoraba para siempre      hora posterior a la decision previa
 falla al medir una conversion                               deshacia el aviso de dinero   consumidor y transaccion aparte
 corte del proceso + campana cancelada                       la persona afuera siempre     el cupo vence con la ventana

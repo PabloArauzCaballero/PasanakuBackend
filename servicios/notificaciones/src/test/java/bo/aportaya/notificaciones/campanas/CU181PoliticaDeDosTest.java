@@ -21,7 +21,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** CU-181 · el descanso y el tope se cambian entre dos (R-NOT-05), con el rol {@code svc_notificaciones}. */
+/** CU-181 · el descanso y el tope se cambian entre dos (R-NOT-10), con el rol {@code svc_notificaciones}. */
 class CU181PoliticaDeDosTest extends BaseDeCampanas {
 
     /** Lo que R5 pudo hacer con una sola persona: un minuto de descanso y treinta avisos por dia. */
@@ -80,7 +80,7 @@ class CU181PoliticaDeDosTest extends BaseDeCampanas {
     }
 
     @Test
-    @DisplayName("rechaza · R-NOT-05 · la base no deja regir una politica de una sola persona, ni otra que la aprobada")
+    @DisplayName("rechaza · R-NOT-10 · la base no deja regir una politica de una sola persona, ni otra que la aprobada")
     void laBaseTambien() {
         var p = propuesta(autora);
         String directa =
@@ -94,9 +94,9 @@ class CU181PoliticaDeDosTest extends BaseDeCampanas {
         UUID otro = revisor.usuarioId();
         // Sin propuesta; con la propuesta sin aprobar; y firmada por la misma persona.
         assertThatThrownBy(() -> en(dsl -> dsl.execute(directa, 30, null, null, null)))
-                .hasStackTraceContaining("R-NOT-05");
+                .hasStackTraceContaining("R-NOT-10");
         assertThatThrownBy(() -> en(dsl -> dsl.execute(directa, 30, autor, otro, p.id())))
-                .hasStackTraceContaining("R-NOT-05");
+                .hasStackTraceContaining("R-NOT-10");
         assertThatThrownBy(
                         () -> en(
                                 dsl -> dsl.execute(
@@ -105,13 +105,13 @@ class CU181PoliticaDeDosTest extends BaseDeCampanas {
         // Cambiar lo propuesto despues de que alguien lo leyo.
         assertThatThrownBy(() -> en(
                         dsl -> dsl.execute("UPDATE notificaciones.propuesta_politica_marketing SET ventana_dias = 90")))
-                .hasStackTraceContaining("R-NOT-05");
+                .hasStackTraceContaining("R-NOT-10");
         assertThat(rige()).isEqualTo(2);
 
         enTransaccion(() -> politica.aprobar(p.id(), revisor));
         // Aprobada, pero con otro numero.
         assertThatThrownBy(() -> en(dsl -> dsl.execute(directa, 29, autor, otro, p.id())))
-                .hasStackTraceContaining("R-NOT-05");
+                .hasStackTraceContaining("R-NOT-10");
     }
 
     @Test

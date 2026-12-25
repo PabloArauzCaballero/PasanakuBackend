@@ -3510,7 +3510,7 @@ ALTER TABLE etapa
 | R-NOT-02 | Tope de mensajes por destinatario y día | Buenas prácticas · protección del canal | [[CU-81 Programar recordatorios de aporte]] |
 | R-NOT-03 | Una supresión vigente corta los envíos comerciales | Consumidor financiero | [[CU-82 Procesar una respuesta entrante]] |
 | R-NOT-04 | Un aviso interno por clave de idempotencia: reintentar la emisión no crea otro aviso | Idempotencia (regla 91.1.4, 91.2.4) · dec7 H1.S1.M4 | [[CU-80 Despachar una notificación]] |
-| R-NOT-05 | El horario de descanso y el tope de avisos comerciales se cambian entre dos personas: quien propone no aprueba, y rige exactamente lo aprobado | Control interno · cuatro ojos | [[CU-181 Enviar un aviso comercial a quienes lo aceptaron]] |
+| R-NOT-10 | El horario de descanso y el tope de avisos comerciales se cambian entre dos personas: quien propone no aprueba, y rige exactamente lo aprobado | Control interno · cuatro ojos | [[CU-181 Enviar un aviso comercial a quienes lo aceptaron]] |
 
 ```sql
 -- R-NOT-01 · idempotencia del envío, amparada en la notificación (R-BIL-06)
@@ -3573,7 +3573,7 @@ CREATE TRIGGER tg_notificacion_supresion
   BEFORE INSERT ON notificacion
   FOR EACH ROW EXECUTE FUNCTION fn_not_validar_supresion();
 
--- R-NOT-05 · cuatro ojos para el descanso y el tope de los avisos comerciales
+-- R-NOT-10 · cuatro ojos para el descanso y el tope de los avisos comerciales
 ALTER TABLE propuesta_politica_marketing
   ADD CONSTRAINT ck_propuesta_politica_revision CHECK (
         (estado = 'PENDIENTE') = (revisada_por IS NULL)
@@ -3596,7 +3596,7 @@ BEGIN
         IS DISTINCT FROM
         (OLD.id, OLD.descanso_desde, OLD.descanso_hasta, OLD.maximo_envios, OLD.ventana_dias, OLD.propuesta_por,
          OLD.propuesta_en, OLD.clave_idempotencia) THEN
-    RAISE EXCEPTION 'R-NOT-05: la propuesta % no se edita ni se vuelve a decidir', OLD.id;
+    RAISE EXCEPTION 'R-NOT-10: la propuesta % no se edita ni se vuelve a decidir', OLD.id;
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
@@ -3627,7 +3627,7 @@ BEGIN
           AND p.propuesta_por = NEW.definida_por AND p.revisada_por = NEW.aprobada_por
           AND (p.descanso_desde, p.descanso_hasta, p.maximo_envios, p.ventana_dias)
             = (NEW.descanso_desde, NEW.descanso_hasta, NEW.maximo_envios, NEW.ventana_dias)) THEN
-    RAISE EXCEPTION 'R-NOT-05: la política de avisos comerciales sale de una propuesta aprobada por otra persona';
+    RAISE EXCEPTION 'R-NOT-10: la política de avisos comerciales sale de una propuesta aprobada por otra persona';
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
