@@ -173,6 +173,8 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
 - **Tope de correos:** `NOTIFICACIONES_CORREO_TOPE_DIARIO` vale 500 y `NOTIFICACIONES_CORREO_RESERVADO` 200 si no se cargan, y son los de una casilla `@gmail.com`. Si se cambia el tope, cambiar también `correo_tope` en `despliegue/alertas/reglas.yml`.
 - **`PUBLICIDAD_ENTREGA_PEPPER`** 🔒: al azar, de 32 caracteres o más. **Sin ella `publicidad` no arranca.** Va antes de desplegar, junto con `SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO`.
 - **`CRIBADO_PERSONAS_HABILITADO`** no se carga: queda en `false` hasta que lo diga la orquestadora.
+- **`ALARMAS_BD_CLAVE`** 🔒, con #1164 (E6): 24 caracteres o más, **antes de desplegar**. El paso del esquema la usa para darle clave a la cuenta de base de las alarmas.
+- **`ALARMAS_VIGIA_HABILITADO` no se carga:** por omisión vale `true`. Si está en `false`, borrarla.
 - **`CRIBADO_HUELLA_CLAVE`** 🔒, si el pase trae la condición 125 (E18): propia de cada ambiente y distinta de las demás, de 32 caracteres o más. Más corta, `cumplimiento` no arranca; vacía, arranca y vuelve a revisar todo.
 - **`DOCUMENTO_HUELLA_CLAVE`** 🔒, si el pase trae la condición 125 (E18): propia de cada ambiente, de 32 caracteres o más, una sola carga que leen `identidad` y `kyc`. **Tiene que estar antes de desplegar:** vacía los servicios arrancan, pero los documentos que se carguen mientras tanto no se comparan nunca. `kyc` se despliega antes que `identidad`.
 - **`NOTIFICACIONES_CAMPANAS_HABILITADO` no se carga.** Los avisos comerciales siguen apagados hasta probar la cuenta de servicio de
@@ -1158,7 +1160,7 @@ for u in https://$B/ https://backoffice.$B/ https://app.$B/ https://api.$B/api/v
 curl -s -o /dev/null -w '%{http_code} sin sesion\n' https://api.$B/api/v1/usuarios/yo/perfil
 ```
 
-Tiene que salir: nada en la primera línea (esperar hasta 10 minutos), cuatro `200` y un `401`.
+Tiene que salir: nada en la primera línea (esperar hasta 10 minutos), cuatro `200` y un `401`. Única excepción: `alarmas` figura sin salud hasta tener su cuenta, más abajo, y mientras tanto el vigía del servidor puede reiniciarla.
 
 Si algo da `502` o `503` y el servicio figura sano, esperar un minuto y repetir: el gateway tarda hasta ese tiempo en ver un servicio recreado.
 
@@ -1219,8 +1221,9 @@ sql -c "SELECT rol_destinatario, creado_en, leido_en IS NOT NULL AS vista FROM n
 
 Tiene que decir `healthy`, y una persona de Sistemas tiene que **verla en la campana y marcarla como leída**: al menos una fila con `vista` en `t`. Si en cinco minutos no llegó, las demás tampoco llegan: cerrar la entrada y avisar a E6.
 
-3. **El correo**, si ya está `POST /identidad/avisos/superusuarios` (E13): `ALARMAS_CORREO_HABILITADO=true`, redesplegar, repetir la prueba y confirmar que llegó a la casilla. Sin esa operación queda en `false`, y se anota que las alarmas llegan solo a la campana.
-4. **Si el evaluador se calla:** `notificaciones` avisa a los 10 minutos (ALR-44). Con `ALARMAS_VIGIA_HABILITADO` sin cargar, queda encendido.
+3. **El correo**, recién con la campana comprobada y si ya está `POST /identidad/avisos/superusuarios` (E13, con la corrida 6): `ALARMAS_CORREO_HABILITADO=true`, redesplegar `alarmas`, repetir la prueba y confirmar que llegó a la casilla. Sin esa operación queda en `false`, y se anota que las alarmas llegan solo a la campana.
+4. **Si el evaluador se calla:** `notificaciones` avisa a los 10 minutos (ALR-44). Con `ALARMAS_VIGIA_HABILITADO` sin cargar, queda encendido. Si se caen los dos a la vez, el vigía del servidor los levanta y lo anota en su bitácora, pero **no le avisa a nadie**: el día del pase, una persona mira esa bitácora.
+5. Una cola detenida (ALR-03) suena entre 16 y 18 minutos después de trabarse. Por eso el freno 3 no se reemplaza con la alarma.
 
 **Avisar a todo el personal, apenas se reabre:** cerrar sesión en el backoffice y volver a entrar. Quien siga con la sesión de antes va a ver rechazos
 en algunas pantallas hasta que se renueve sola, hasta 14 minutos. No es una falla del pase.
