@@ -8,6 +8,8 @@ Falla (exit 1) si:
     `listar_topicos.oyentes()` no sabe leer: hay que ensenarle, no ignorarlo);
   * un `topicPattern` no coincide con ningun topico publicado (el patron o la lista estan mal);
   * un topico consumido no tiene su DLT en la salida por omision, o `--sin-dlt` deja alguna;
+  * un `@KafkaListener` no declara desde donde lee un grupo nuevo (`auto-offset-reset`): con el `latest` de Kafka, encender el
+    servicio por primera vez pierde lo publicado antes. Se admite otro valor solo escrito en el propio oyente (`properties`);
   * R12-16: sale un topico que es en realidad un nombre de consumidor o una marca de `evento_consumido`
     (p. ej. `aportaya.notificaciones.pago_cobrado_visto`), o se pierde un evento real del mismo servicio.
 Con el broker de TEST (`auto.create=false`), una DLT que falta detiene la particion al primer mensaje fallido.
@@ -44,6 +46,13 @@ def main() -> int:
             fallas.append(f"{o['archivo']}: @KafkaListener sin topico ni patron legible")
         for expresion in o["sin_leer"]:
             fallas.append(f"{o['archivo']}: no se pudo leer el topico {expresion!r}; quedaria sin cola muerta")
+    fallas += lt.sin_punto_de_partida()
+    for texto, esperado in (("spring:\n  kafka:\n    consumer:\n      auto-offset-reset: earliest  # nota\n", "earliest"),
+                            ("spring:\n  kafka:\n    consumer:\n      group-id: x\n", None),
+                            ("otro:\n  kafka:\n    consumer:\n      auto-offset-reset: earliest\n", None),
+                            ("spring:\n  kafka:\n    # auto-offset-reset: earliest\n", None)):
+        if lt._del_yml(texto) != esperado:
+            fallas.append(f"_del_yml leyo {lt._del_yml(texto)!r} y se esperaba {esperado!r}")
     publicados = {"aportaya." + t for t in lt.tipos_de_evento()}
     for o in oyentes:
         for p in o["patrones"]:

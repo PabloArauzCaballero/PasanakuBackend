@@ -152,8 +152,44 @@ def oyentes() -> list[dict]:
                         if const:
                             patrones.append(_java(const.group(1)))
                 hallados.append({"archivo": archivo.relative_to(R).as_posix(), "topicos": topicos, "patrones": patrones,
-                                 "sin_leer": sin_leer})
+                                 "sin_leer": sin_leer, "cuerpo": cuerpo})
     return hallados
+
+
+_DESDE_DONDE = re.compile(r"auto\.offset\.reset\s*[=:]\s*(\w+)")
+
+
+def _del_yml(texto: str) -> str | None:
+    """`spring.kafka.consumer.auto-offset-reset` de un application.yml, por sangria (sin dependencias: corre con `-I`)."""
+    camino: list[tuple[int, str]] = []
+    for linea in texto.splitlines():
+        m = re.match(r"^( *)([\w.-]+):\s*([^#]*)", linea)
+        if not m:
+            continue
+        sangria = len(m.group(1))
+        camino = [(n, c) for n, c in camino if n < sangria] + [(sangria, m.group(2))]
+        if ".".join(c for _, c in camino) == "spring.kafka.consumer.auto-offset-reset":
+            return m.group(3).strip().strip("\"'") or None
+    return None
+
+
+def sin_punto_de_partida() -> list[str]:
+    """Los @KafkaListener que no declaran desde donde lee un grupo nuevo: ni en `properties` ni en su application.yml.
+
+    Sin declararlo vale el `latest` de Kafka: la primera vez que se enciende, el servicio pierde lo ya publicado.
+    """
+    faltan = []
+    for o in oyentes():
+        if _DESDE_DONDE.search(o["cuerpo"]):
+            continue
+        servicio = (R / o["archivo"]).parents
+        main = next((p for p in servicio if p.name == "main"), None)
+        yml = main / "resources" / "application.yml" if main else None
+        valor = _del_yml(yml.read_text(encoding="utf-8")) if yml and yml.is_file() else None
+        if valor != "earliest":
+            faltan.append(f"{o['archivo']}: lee {o['topicos'] or o['patrones']} y su application.yml dice "
+                          f"{valor or 'nada'} (se espera spring.kafka.consumer.auto-offset-reset: earliest)")
+    return faltan
 
 
 def consumidos(publicados: set[str]) -> set[str]:
