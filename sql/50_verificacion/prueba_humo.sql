@@ -528,7 +528,8 @@ $q$);
 -- R-NOT-10 · el descanso y el tope de los avisos comerciales se cambian entre dos personas
 SELECT pg_temp.debe_pasar('alta de la primera política de avisos comerciales', $q$
   INSERT INTO politica_marketing (descanso_desde, descanso_hasta, maximo_envios, ventana_dias, provisoria, vigente_desde)
-  VALUES ('20:00', '09:00', 2, 7, FALSE, '2026-01-01')
+  SELECT '20:00', '09:00', 2, 7, FALSE, '2026-01-01'
+   WHERE NOT EXISTS (SELECT 1 FROM politica_marketing)  -- con la semilla puesta ya hay una, y otra se rechaza
 $q$);
 
 SELECT pg_temp.debe_fallar('R-NOT-10 política de avisos sin una propuesta aprobada', $q$
