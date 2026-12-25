@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 136
+total_casos: 137
 fecha: 2026-08-14
 ---
 
@@ -247,6 +247,7 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-158 Denunciar un mensaje y moderarlo]] | Denuncia con decisión de una persona y rastro de lectura | Participante · Moderador | D16 · Regla 90.2.7 |
 | [[CU-159 Declarar un incidente operativo y llevarlo hasta resuelto]] | Incidente con etapa vigente y bitácora de cada paso | Sistemas | Regla 96.3 |
 | [[CU-189 Registrar un error de la app o de las webs]] | Error agrupado, sin datos de la persona | Sistema | Regla 90.2 |
+| [[CU-190 Atender los errores de la app y de las webs]] | Error con estado vigente y bitácora de cada cambio | Sistemas | Regla 96.3 |
 
 ### Inversiones voluntarias
 

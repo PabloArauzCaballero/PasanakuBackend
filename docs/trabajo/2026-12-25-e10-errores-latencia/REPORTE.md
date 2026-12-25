@@ -1,4 +1,4 @@
-> **AVANCE: 13 / 26 — 50,0 %.**
+> **AVANCE: 18 / 26 — 69,2 %.**
 
 # Reporte — Errores de los clientes, pendientes y latencia (E10)
 
@@ -15,6 +15,9 @@
 | H1.S1.M7 | Sin conexión, abrir una sección avisa y ofrece reintentar (P2 de R3) | Chromium sin conexión | PASS · [salida](./evidencia/h2-clientes-web.txt) |
 | H2.S1 | `auditoria` recibe, limpia, agrupa y vence los errores de los clientes | `webTest integrationTest` | PASS 111 y 121, con `svc_auditoria` · [salida](./evidencia/h2-servidor.txt) |
 | H2.S2.M1 | Backoffice y sitio registran lo que ninguna pantalla atrapó | Chromium y Vitest | PASS · [salida](./evidencia/h2-clientes-web.txt) |
+| H2.S2.M2 | La app registra sus errores, sin el mensaje ni la ruta abierta | `test:front` | PASS 1.630 · [salida](./evidencia/h2-app-y-h3.txt) |
+| H2.S2.M3 | Las métricas llegan al Collector del despliegue | recorrido entero | PASS · [salida](./evidencia/h2-recorrido-entero.txt) |
+| H3.S1 | Sistemas › Errores: lista, ficha, cambio de estado con nota y rastro, y «reapareció» solo desde una versión nueva | suites y Playwright | PASS · [salida](./evidencia/h2-app-y-h3.txt) |
 
 ## A medias
 ninguna
@@ -23,16 +26,16 @@ ninguna
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H1.S2 (app web) | TODO | Que entre el #980 de E2, dueña de ese archivo |
-| H2.S2.M2 y M3 (app y métricas) | TODO | Nada: es lo próximo |
-| H3 a H5 | TODO | Siguen en los próximos PR |
+| H4 y H5 | TODO | Siguen en los próximos PR |
 
 ## Evidencia
-- Pruebas y su salida: [h1-pruebas.txt](./evidencia/h1-pruebas.txt). Artifact de capturas: ninguno, sin cambio visual.
+- Pruebas y su salida: [h1-pruebas.txt](./evidencia/h1-pruebas.txt). Capturas: miradas en local; no se subieron a ningún lado todavía. Las genera `e2e/sistemas-errores.e2e.ts`.
 - Prototipo de la app web, medido en local con 150 ms y 4 Mbit/s, sin subir: primera visita de 17,4 a 9,0 s y segunda de 2,8 a 2,1 s; captura del primer cuadro idéntica byte a byte. Más de la mitad de la mejora sale de no bajar fuentes sobrantes (18 Poppins de `widgetbook` y seis grosores de Lucide).
 
 ## No cubierto
-- El recorrido entero navegador → Kong → `auditoria` → base: cada tramo se probó por separado, y el de Chromium contra un servidor doble.
-- Las métricas `aportaya.errores_cliente.*` vistas en Prometheus.
+- La captura en un teléfono real; en la app se probó con dobles de red.
+- La entrada «Errores» del menú: `menu.ts` es de E5 y se le pidió. Hasta entonces se llega por la dirección.
+- La versión en la app web: falta pasar `VERSION_APP` en su Dockerfile, que E2 tiene abierto en el #980; hoy manda `sin-version`.
 - TEST: no se midió ni se tocó. El borde de TEST se imitó con un nginx con HTTP/2 y gzip.
 - Firefox y Safari: los mensajes con que avisan que falta un módulo se probaron como texto, no en esos navegadores.
 - La primera visita al backoffice no mejora (1.477 contra 1.483 ms): sigue bajando 59 archivos.
@@ -44,6 +47,7 @@ ninguna
 - El guardián `sin-acciones-ajenas.spec.ts` del sitio ahora admite una escritura, con archivo y ruta exactos: el registro de errores.
 
 ## Riesgos residuales
+- Con la base caída, cada envío ocupa al servidor 30 s antes de fallar. Lo acotan los topes de frecuencia; se revisa en H5.
 - Los códigos compilados abrevian nombres y sin su build no se leen los pasos.
 - Dos fallas de la misma clase en la misma pantalla y archivo quedan en un grupo.
 - Si un despliegue quedara con dos versiones atendiendo a la vez, un pedido puede caer en la que no tiene el archivo: da 404 sin guardar y la página se recarga una vez. Más allá de eso se ve el error.

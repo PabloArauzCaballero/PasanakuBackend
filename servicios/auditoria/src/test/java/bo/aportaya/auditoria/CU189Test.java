@@ -99,7 +99,7 @@ class CU189Test extends BaseDeAuditoria {
     }
 
     @Test
-    @DisplayName("Dado un error resuelto · Cuando vuelve a ocurrir · Entonces queda en REAPARECIO")
+    @DisplayName("Dado un error resuelto · Cuando vuelve desde una version nueva · Entonces queda en REAPARECIO")
     void reaparece() {
         var caso = caso(30, 200, 100);
         UUID id = comoServicio(caso, error("/pagos", UUID.randomUUID(), "1.0.0", 1))
@@ -108,6 +108,20 @@ class CU189Test extends BaseDeAuditoria {
         comoServicio(caso, error("/pagos", UUID.randomUUID(), "1.1.0", 1));
         assertThat(grupo(id).get("estado", String.class)).isEqualTo("REAPARECIO");
         assertThat(grupo(id).get("version", Integer.class)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un error resuelto · Cuando lo manda alguien que sigue con la version vieja · Entonces suma y sigue"
+                    + " RESUELTO")
+    void versionVieja() {
+        var caso = caso(30, 200, 100);
+        UUID id = comoServicio(caso, error("/pagos", UUID.randomUUID(), "1.0.0", 1))
+                .orElseThrow();
+        dslFixtura.execute("update auditoria.grupo_error_cliente set estado = 'RESUELTO' where id = ?", id);
+        comoServicio(caso, error("/pagos", UUID.randomUUID(), "1.0.0", 1));
+        assertThat(grupo(id).get("estado", String.class)).isEqualTo("RESUELTO");
+        assertThat(grupo(id).get("veces", Long.class)).isEqualTo(2);
     }
 
     @Test

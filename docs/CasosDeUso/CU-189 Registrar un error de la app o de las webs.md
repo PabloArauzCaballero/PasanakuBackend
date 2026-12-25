@@ -38,7 +38,8 @@ normas: [Regla 90.2 — datos personales fuera de los registros; regla 96.3 — 
 | 1a | Un campo de más o fuera de su forma | 400, sin efecto |
 | 1b | Más de 8 KB, o sin largo declarado | 413, sin leer el cuerpo |
 | 1c | Demasiados errores en un minuto | 429 con `Retry-After`, sin efecto |
-| 3a | El grupo estaba `RESUELTO` | Pasa a `REAPARECIO` en la misma sentencia |
+| 3a | El grupo estaba `RESUELTO` y lo manda una versión nueva | Pasa a `REAPARECIO` en la misma sentencia |
+| 3c | Estaba `RESUELTO` y lo manda una versión que ya lo había mandado | Suma y sigue `RESUELTO`: esa persona todavía no actualizó |
 | 3b | Ya nacieron demasiados grupos en la última hora | Se descarta y se cuenta; los conocidos siguen sumando |
 | 4a | El grupo ya tiene su tope de sesiones | No se agrega la sesión; el total sí suma |
 | — | El registro falla o no hay red | El cliente lo ignora; la pantalla sigue igual |
@@ -106,8 +107,12 @@ Cuando llega dos veces desde dos sesiones
 Entonces hay un grupo NUEVO con el total y dos sesiones
 
 Dado un error resuelto
-Cuando vuelve a ocurrir
+Cuando vuelve desde una version nueva
 Entonces queda en REAPARECIO
+
+Dado un error resuelto
+Cuando lo manda alguien que sigue con la version vieja
+Entonces suma y sigue RESUELTO
 
 Dado un detalle vencido
 Cuando corre el olvido con el rol del servicio
@@ -116,4 +121,4 @@ Entonces se borra y el total del grupo queda
 
 ## Ver también
 
-[[ADR-090 Registro propio de errores de los clientes]] · [[grupo_error_cliente]] · [[sesion_error_cliente]]
+[[CU-190 Atender los errores de la app y de las webs]] · [[ADR-090 Registro propio de errores de los clientes]] · [[grupo_error_cliente]] · [[sesion_error_cliente]]

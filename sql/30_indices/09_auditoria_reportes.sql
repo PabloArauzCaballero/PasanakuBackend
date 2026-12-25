@@ -138,8 +138,8 @@ CREATE INDEX IF NOT EXISTS ix_grupo_error_cliente_estado
 CREATE INDEX IF NOT EXISTS ix_grupo_error_cliente_ultima_vez_en
   ON auditoria.grupo_error_cliente (ultima_vez_en);
 
-CREATE UNIQUE INDEX IF NOT EXISTS uq_sesion_error_cliente_sesion_id_version_app_grupo_er_68daed
-  ON auditoria.sesion_error_cliente (sesion_id, version_app, grupo_error_cliente_id);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_sesion_error_cliente_grupo_error_cliente_id_version_0c3f89
+  ON auditoria.sesion_error_cliente (grupo_error_cliente_id, version_app, sesion_id);
 
 CREATE INDEX IF NOT EXISTS ix_sesion_error_cliente_ultima_vez_en
   ON auditoria.sesion_error_cliente (ultima_vez_en);

@@ -21,8 +21,8 @@ append_only: false
 | Columna | Tipo | Clave | Nulo | Anotaciones |
 | --- | --- | --- | :-: | --- |
 | `id` | UUID | PK | no | PK |
-| `grupo_error_cliente_id` | UUID | FK UQ | no | FK, UQ+sesion_id+version_app |
-| `sesion_id` | UUID | — | no | — |
+| `grupo_error_cliente_id` | UUID | FK | no | FK |
+| `sesion_id` | UUID | UQ | no | UQ+grupo_error_cliente_id+version_app |
 | `version_app` | VARCHAR(40) | — | no | — |
 | `plataforma` | VARCHAR(40) | — | no | — |
 | `correlacion` | VARCHAR(36) | — | sí | NULL |

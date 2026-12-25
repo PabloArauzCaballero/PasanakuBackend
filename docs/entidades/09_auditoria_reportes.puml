@@ -925,8 +925,8 @@ entity "grupo_error_cliente" as gruperr {
 entity "sesion_error_cliente" as seserr {
   * id : UUID <<PK>>
   --
-  # grupo_error_cliente_id : UUID <<FK, UQ+sesion_id+version_app>>
-  sesion_id : UUID
+  # grupo_error_cliente_id : UUID <<FK>>
+  sesion_id : UUID <<UQ+grupo_error_cliente_id+version_app>>
   version_app : VARCHAR(40)
   plataforma : VARCHAR(40)
   correlacion : VARCHAR(36) <<NULL>>

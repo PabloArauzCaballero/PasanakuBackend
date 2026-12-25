@@ -2,6 +2,7 @@ package bo.aportaya.auditoria.web;
 
 import bo.aportaya.auditoria.aplicacion.CU159GestionarIncidente;
 import bo.aportaya.auditoria.aplicacion.CU189RegistrarErrorDeCliente;
+import bo.aportaya.auditoria.aplicacion.CU190AtenderErroresDeClientes;
 import bo.aportaya.auditoria.aplicacion.ConsultarOperacionDePlataforma;
 import bo.aportaya.auditoria.aplicacion.FirmaRechazada;
 import bo.aportaya.auditoria.aplicacion.RegistrarOperacionDePlataforma;
@@ -45,8 +46,9 @@ public class PlataformaController extends RutasDeErroresDeCliente {
             ConsultarOperacionDePlataforma consultar,
             CU159GestionarIncidente cu159,
             CU189RegistrarErrorDeCliente cu189,
+            CU190AtenderErroresDeClientes cu190,
             SesionDeLaPeticion sesion) {
-        super(cu189, cu159, sesion);
+        super(cu189, cu190, cu159, sesion);
         this.registrar = registrar;
         this.consultar = consultar;
         this.sesion = sesion;

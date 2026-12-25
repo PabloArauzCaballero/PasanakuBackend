@@ -17,7 +17,8 @@ CREATE TABLE IF NOT EXISTS auditoria.sesion_error_cliente (
 
 COMMENT ON TABLE auditoria.sesion_error_cliente IS 'Módulo 09 — Auditoría, Reportes y Cumplimiento. Cuántas veces vio un error una sesión y desde qué versión. sesionId es un número al azar que el cliente inventa en cada arranque; no es la sesión de identidad ni se puede unir con una persona.';
 COMMENT ON COLUMN auditoria.sesion_error_cliente.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
-COMMENT ON COLUMN auditoria.sesion_error_cliente.grupo_error_cliente_id IS 'FK, UQ+sesion_id+version_app';
+COMMENT ON COLUMN auditoria.sesion_error_cliente.grupo_error_cliente_id IS 'FK';
+COMMENT ON COLUMN auditoria.sesion_error_cliente.sesion_id IS 'UQ+grupo_error_cliente_id+version_app';
 COMMENT ON COLUMN auditoria.sesion_error_cliente.correlacion IS 'NULL';
 COMMENT ON COLUMN auditoria.sesion_error_cliente.veces IS 'CK: >= 0';
 COMMENT ON COLUMN auditoria.sesion_error_cliente.ultima_vez_en IS 'IDX';

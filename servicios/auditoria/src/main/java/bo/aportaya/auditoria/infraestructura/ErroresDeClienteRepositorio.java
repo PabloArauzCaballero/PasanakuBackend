@@ -14,7 +14,10 @@ import org.springframework.stereotype.Component;
 @Component
 public class ErroresDeClienteRepositorio {
 
-    /** Suma al grupo si ya existe. Un grupo resuelto que vuelve pasa a REAPARECIO en la misma sentencia. */
+    /**
+     * Suma al grupo si ya existe. Un grupo resuelto pasa a REAPARECIO en la misma sentencia, pero solo si lo manda una
+     * version que no lo habia mandado: quien todavia no actualizo sigue viendo el error viejo, y eso no es que volvio.
+     */
     public Optional<UUID> sumar(DSLContext dsl, String huella, ErrorDeCliente e, OffsetDateTime ahora) {
         return dsl.fetchOptional(
                         """
@@ -23,9 +26,14 @@ public class ErroresDeClienteRepositorio {
                                ultima_vez_en = greatest(ultima_vez_en, ?::timestamptz),
                                ultima_version = ?,
                                muestra = case when ? = '' then muestra else ? end,
-                               version = case when estado = 'RESUELTO' then version + 1 else version end,
-                               estado = case when estado = 'RESUELTO' then 'REAPARECIO' else estado end
-                         where huella = ?
+                               version = version + case when vuelve.si then 1 else 0 end,
+                               resuelto_en = case when vuelve.si then null else resuelto_en end,
+                               estado = case when vuelve.si then 'REAPARECIO' else estado end
+                          from (select g.id as de, g.estado = 'RESUELTO' and not exists (
+                                         select 1 from auditoria.sesion_error_cliente s
+                                          where s.grupo_error_cliente_id = g.id and s.version_app = ?) as si
+                                  from auditoria.grupo_error_cliente g where g.huella = ? for update) vuelve
+                         where id = vuelve.de
                         returning id
                         """,
                         e.veces(),
@@ -33,6 +41,7 @@ public class ErroresDeClienteRepositorio {
                         e.version(),
                         e.muestra(),
                         e.muestra(),
+                        e.version(),
                         huella)
                 .map(r -> r.get("id", UUID.class));
     }

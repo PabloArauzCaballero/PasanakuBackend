@@ -5,9 +5,11 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.auditoria.aplicacion.CU159GestionarIncidente;
@@ -16,6 +18,7 @@ import bo.aportaya.auditoria.aplicacion.ConsultarOperacionDePlataforma;
 import bo.aportaya.auditoria.aplicacion.RegistrarOperacionDePlataforma;
 import bo.aportaya.auditoria.dominio.ErrorDeCliente;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
+import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import bo.aportaya.plataforma.web.errores.LimiteDeUsoExcedido;
 import java.time.Duration;
 import org.junit.jupiter.api.DisplayName;
@@ -53,6 +56,9 @@ class ErroresDeClienteWebTest {
 
     @MockitoBean
     private CU189RegistrarErrorDeCliente cu189;
+
+    @MockitoBean
+    private bo.aportaya.auditoria.aplicacion.CU190AtenderErroresDeClientes cu190;
 
     private ResultActions enviar(String cuerpo) throws Exception {
         return mvc.perform(post("/plataforma/errores-de-cliente")
@@ -101,5 +107,107 @@ class ErroresDeClienteWebTest {
     void demasiados() throws Exception {
         when(cu189.registrar(any(), any())).thenThrow(new LimiteDeUsoExcedido(Duration.ofSeconds(20)));
         enviar(VALIDO).andExpect(status().isTooManyRequests()).andExpect(header().exists("Retry-After"));
+    }
+
+    private static final java.util.UUID ID = java.util.UUID.fromString("00000000-0000-4000-8000-0000000000d1");
+    private static final String CLAVE = "a0000000-0000-4000-8000-0000000000c1";
+    private static final String CAMBIO = "{\"desde\":\"NUEVO\",\"hacia\":\"EN_CURSO\",\"nota\":\"lo estoy mirando\"}";
+
+    private static bo.aportaya.auditoria.dominio.GrupoDeErrores.Ficha unaFicha() {
+        var cuando = java.time.OffsetDateTime.parse("2026-12-25T10:00:00Z");
+        return new bo.aportaya.auditoria.dominio.GrupoDeErrores.Ficha(
+                new bo.aportaya.auditoria.dominio.GrupoDeErrores(
+                        ID,
+                        "SITIO",
+                        "TypeError",
+                        java.util.Optional.empty(),
+                        "/a",
+                        "EN_CURSO",
+                        5,
+                        2,
+                        "1.0.0",
+                        cuando,
+                        cuando,
+                        java.util.Optional.empty()),
+                java.util.List.of("abrir (main.js:1:2)"),
+                java.util.List.of(),
+                java.util.List.of());
+    }
+
+    private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder cambiar() {
+        return post("/plataforma/errores-de-cliente/{id}/estado", ID)
+                .header("Idempotency-Key", CLAVE)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(CAMBIO);
+    }
+
+    @Test
+    @DisplayName("CU-190 · leer y mover con su permiso: 200")
+    void atiende() throws Exception {
+        when(cu190.ficha(any(), any())).thenReturn(unaFicha());
+        when(cu190.cambiarEstado(any(), any(), any(), any(), any())).thenReturn(unaFicha());
+        when(cu190.listar(
+                        any(),
+                        any(),
+                        org.mockito.ArgumentMatchers.anyInt(),
+                        org.mockito.ArgumentMatchers.anyInt(),
+                        any()))
+                .thenReturn(new bo.aportaya.auditoria.dominio.GrupoDeErrores.Pagina(
+                        java.util.List.of(unaFicha().grupo()), 1));
+        mvc.perform(get("/plataforma/errores-de-cliente?estado=EN_CURSO")
+                        .with(Sesiones.como("ADMIN_PLATAFORMA", "TABLERO_SISTEMAS_VER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].sesiones").value(2));
+        mvc.perform(get("/plataforma/errores-de-cliente/{id}", ID)
+                        .with(Sesiones.como("AUDITOR_INTERNO", "AUDITORIA_LEER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.pasos[0]").value("abrir (main.js:1:2)"));
+        mvc.perform(cambiar().with(Sesiones.como("SYSTEMS_ADMIN", "INCIDENTE_GESTIONAR")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.error.estado").value("EN_CURSO"));
+    }
+
+    @Test
+    @DisplayName("CU-190 · sin sesion 401 y con otro permiso 403, en las tres rutas")
+    void matrizNegativa() throws Exception {
+        for (var pedido : java.util.List
+                .<java.util.function.Supplier<
+                                org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder>>
+                        of(
+                                () -> get("/plataforma/errores-de-cliente"),
+                                () -> get("/plataforma/errores-de-cliente/{id}", ID),
+                                this::cambiar)) {
+            mvc.perform(pedido.get()).andExpect(status().isUnauthorized());
+            mvc.perform(pedido.get().with(Sesiones.como("TESORERIA", "TABLERO_FINANCIERO_VER")))
+                    .andExpect(status().isForbidden());
+        }
+        verifyNoInteractions(cu190);
+    }
+
+    @Test
+    @DisplayName("CU-190 · quien solo puede mirar no puede cambiar el estado: 403")
+    void soloMirar() throws Exception {
+        mvc.perform(post("/plataforma/errores-de-cliente/{id}/estado", ID)
+                        .header("Idempotency-Key", CLAVE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CAMBIO)
+                        .with(Sesiones.como("ADMIN_PLATAFORMA", "TABLERO_SISTEMAS_VER")))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(cu190);
+    }
+
+    @Test
+    @DisplayName("CU-190 · un filtro o una nota fuera de su forma: 400")
+    void filtroInvalido() throws Exception {
+        mvc.perform(get("/plataforma/errores-de-cliente?limite=500")
+                        .with(Sesiones.como("ADMIN_PLATAFORMA", "TABLERO_SISTEMAS_VER")))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/plataforma/errores-de-cliente/{id}/estado", ID)
+                        .header("Idempotency-Key", CLAVE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CAMBIO.replace("lo estoy mirando", "x"))
+                        .with(Sesiones.como("SYSTEMS_ADMIN", "INCIDENTE_GESTIONAR")))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(cu190);
     }
 }

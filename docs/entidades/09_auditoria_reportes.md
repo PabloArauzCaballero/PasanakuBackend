@@ -603,8 +603,8 @@ clase del error), `codigo` de la API si lo hay y `pantalla` con los identificado
 cuántas ocurrió y `muestra` guarda los últimos pasos del código, nunca el mensaje del error.
 
 **Para qué sirve (negocio).** Es la lista de Sistemas › Errores: qué le falla a la gente, desde qué versión y en
-qué estado está (`NUEVO`, `EN_CURSO`, `RESUELTO`, `REAPARECIO`). Un error resuelto que vuelve pasa solo a
-`REAPARECIO`.
+qué estado está (`NUEVO`, `EN_CURSO`, `RESUELTO`, `REAPARECIO`). Un error resuelto que vuelve desde una
+versión que no lo había mandado pasa solo a `REAPARECIO`.
 
 **Por qué debe existir.** Hasta ahora un error del cliente no llegaba a ningún lado: se conocía cuando alguien
 reclamaba. No guarda texto libre a propósito, porque el mensaje de un error puede llevar datos de la persona (ADR-090).

@@ -5636,6 +5636,394 @@
     "flujo": null
   },
   {
+    "id": "auditoria-consultarErrorDeCliente",
+    "servicio": "auditoria",
+    "metodo": "GET",
+    "ruta": "/plataforma/errores-de-cliente/{errorId}",
+    "operationId": "consultarErrorDeCliente",
+    "modulo": "erroresDeCliente",
+    "cu": null,
+    "proposito": "Un error agrupado, con sus pasos de codigo, versiones y ultimos pedidos que fallaron",
+    "explicacionNegocio": "Un error agrupado, con sus pasos de codigo, versiones y ultimos pedidos que fallaron",
+    "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `consultarErrorDeCliente`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarErrorDeCliente",
+      "campos": [
+        {
+          "nombre": "errorId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro errorId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "FichaDeErrorDeCliente",
+      "campos": [
+        {
+          "nombre": "error",
+          "tipo": "ErrorDeClienteAgrupado",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo error de la operación"
+        },
+        {
+          "nombre": "pasos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pasos de la operación"
+        },
+        {
+          "nombre": "versiones",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo versiones de la operación"
+        },
+        {
+          "nombre": "trazas",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "x-request-id de pedidos que fallaron"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "errorId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "error": {
+        "id": {},
+        "superficie": {},
+        "tipo": {},
+        "codigo": {},
+        "pantalla": {},
+        "estado": {},
+        "veces": {},
+        "sesiones": {},
+        "ultimaVersion": {},
+        "primeraVezEn": {},
+        "ultimaVezEn": {},
+        "resueltoEn": {}
+      },
+      "pasos": [
+        "Ejemplo de texto"
+      ],
+      "versiones": [
+        {}
+      ],
+      "trazas": [
+        "Ejemplo de texto"
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La ficha",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU190-03 ERROR_INEXISTENTE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "auditoria-cambiarEstadoDeErrorDeCliente",
+    "servicio": "auditoria",
+    "metodo": "POST",
+    "ruta": "/plataforma/errores-de-cliente/{errorId}/estado",
+    "operationId": "cambiarEstadoDeErrorDeCliente",
+    "modulo": "erroresDeCliente",
+    "cu": null,
+    "proposito": "Cambia el estado de un error agrupado, con el estado visto como precondicion",
+    "explicacionNegocio": "Cambia el estado de un error agrupado, con el estado visto como precondicion",
+    "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `cambiarEstadoDeErrorDeCliente`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "auditoria",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaCambiarEstadoDeError",
+      "campos": [
+        {
+          "nombre": "desde",
+          "tipo": "EstadoDeErrorDeCliente",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: NUEVO, EN_CURSO, RESUELTO, REAPARECIO",
+          "descripcion": "Campo desde de la operación"
+        },
+        {
+          "nombre": "hacia",
+          "tipo": "EstadoDeErrorDeCliente",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: NUEVO, EN_CURSO, RESUELTO, REAPARECIO",
+          "descripcion": "Campo hacia de la operación"
+        },
+        {
+          "nombre": "nota",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 1000",
+          "descripcion": "Que se hizo; queda en la bitacora"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "FichaDeErrorDeCliente",
+      "campos": [
+        {
+          "nombre": "error",
+          "tipo": "ErrorDeClienteAgrupado",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo error de la operación"
+        },
+        {
+          "nombre": "pasos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pasos de la operación"
+        },
+        {
+          "nombre": "versiones",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo versiones de la operación"
+        },
+        {
+          "nombre": "trazas",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "x-request-id de pedidos que fallaron"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "desde": "NUEVO",
+      "hacia": "NUEVO",
+      "nota": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "error": {
+        "id": {},
+        "superficie": {},
+        "tipo": {},
+        "codigo": {},
+        "pantalla": {},
+        "estado": {},
+        "veces": {},
+        "sesiones": {},
+        "ultimaVersion": {},
+        "primeraVezEn": {},
+        "ultimaVezEn": {},
+        "resueltoEn": {}
+      },
+      "pasos": [
+        "Ejemplo de texto"
+      ],
+      "versiones": [
+        {}
+      ],
+      "trazas": [
+        "Ejemplo de texto"
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El error en su nuevo estado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Un campo fuera de su dominio (AP-VAL)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin INCIDENTE_GESTIONAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU190-03 ERROR_INEXISTENTE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU190-02 ERROR_CAMBIO_DE_ESTADO (otra persona lo movio, o reaparecio)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "AP-CU190-01 CAMBIO_NO_ADMITIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "auditoria-listarErroresDeCliente",
+    "servicio": "auditoria",
+    "metodo": "GET",
+    "ruta": "/plataforma/errores-de-cliente",
+    "operationId": "listarErroresDeCliente",
+    "modulo": "erroresDeCliente",
+    "cu": null,
+    "proposito": "Los errores agrupados de la app y las webs, del mas reciente al mas viejo",
+    "explicacionNegocio": "Orden determinista: ultimaVezEn descendente y despues id. sesiones cuenta las que todavia estan dentro del plazo de conservacion; veces es el total de siempre. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.",
+    "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `listarErroresDeCliente`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarErroresDeCliente",
+      "campos": [
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro estado"
+        },
+        {
+          "nombre": "superficie",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro superficie"
+        },
+        {
+          "nombre": "pagina",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro pagina"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeErroresDeCliente",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "total",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo total de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "estado": "1",
+      "superficie": "1",
+      "pagina": "1",
+      "limite": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "total": 0
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La pagina pedida",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Un filtro fuera de su dominio (AP-VAL)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
     "id": "auditoria-registrarErrorDeCliente",
     "servicio": "auditoria",
     "metodo": "POST",
@@ -5666,7 +6054,7 @@
       "campos": [
         {
           "nombre": "superficie",
-          "tipo": "string",
+          "tipo": "SuperficieDeCliente",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Valores: APP_ANDROID, APP_IOS, APP_WEB, BACKOFFICE",
           "descripcion": "Campo superficie de la operación"
