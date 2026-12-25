@@ -71023,7 +71023,7 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
-        "codigo": "AP-CU113-05",
+        "codigo": "AP-CU113-04",
         "http": 422,
         "condicion": "LIMITE_MENSUAL_ALCANZADO · R-PUB-02: el cargo pasa el limite mensual de la cuenta (422)",
         "siguiente": "Rechazo: el flujo no avanza"
@@ -71183,7 +71183,7 @@
         "siguiente": "FIN"
       },
       {
-        "codigo": "AP-CU113-05",
+        "codigo": "AP-CU113-04",
         "http": 422,
         "condicion": "LIMITE_MENSUAL_ALCANZADO · R-PUB-02: el cargo pasa el limite mensual de la cuenta (422)",
         "siguiente": "Rechazo: el flujo no avanza"
@@ -71331,7 +71331,7 @@
         "siguiente": "FIN"
       },
       {
-        "codigo": "AP-CU113-05",
+        "codigo": "AP-CU113-04",
         "http": 422,
         "condicion": "LIMITE_MENSUAL_ALCANZADO · R-PUB-02: el cargo pasa el limite mensual de la cuenta (422)",
         "siguiente": "Rechazo: el flujo no avanza"
@@ -71480,7 +71480,7 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
-        "codigo": "AP-CU113-05",
+        "codigo": "AP-CU113-04",
         "http": 422,
         "condicion": "LIMITE_MENSUAL_ALCANZADO · R-PUB-02: el cargo pasa el limite mensual de la cuenta (422)",
         "siguiente": "Rechazo: el flujo no avanza"
@@ -73931,7 +73931,7 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
-        "codigo": "AP-CU113-05",
+        "codigo": "AP-CU113-04",
         "http": 422,
         "condicion": "LIMITE_MENSUAL_ALCANZADO · R-PUB-02: el cargo pasa el limite mensual de la cuenta (422)",
         "siguiente": "Rechazo: el flujo no avanza"
@@ -74050,7 +74050,7 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
-        "codigo": "AP-CU113-05",
+        "codigo": "AP-CU113-04",
         "http": 422,
         "condicion": "LIMITE_MENSUAL_ALCANZADO · R-PUB-02: el cargo pasa el limite mensual de la cuenta (422)",
         "siguiente": "Rechazo: el flujo no avanza"
@@ -74181,7 +74181,7 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
-        "codigo": "AP-CU113-05",
+        "codigo": "AP-CU113-04",
         "http": 422,
         "condicion": "LIMITE_MENSUAL_ALCANZADO · R-PUB-02: el cargo pasa el limite mensual de la cuenta (422)",
         "siguiente": "Rechazo: el flujo no avanza"

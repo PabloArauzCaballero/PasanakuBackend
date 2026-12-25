@@ -3,10 +3,16 @@ package bo.aportaya.publicidad;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.aplicacion.CU113EntregarAnuncio.Entrada;
 import bo.aportaya.publicidad.aplicacion.CU113EntregarAnuncio.Salida;
+import bo.aportaya.publicidad.aplicacion.CU114LiquidarPublicidad;
 import java.math.BigDecimal;
+import java.time.YearMonth;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -96,6 +102,76 @@ class CU113TopesDeGastoTest extends EscenarioDeCampana {
 
         assertThatThrownBy(() -> transaccion.execute(t -> campanaCU.aprobar(nueva.campanaPublicitariaId(), aprobadora)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("excede lo disponible del mes"));
+    }
+
+    @Test
+    @DisplayName(
+            "concurrencia · R-PUB-02 · ocho vistas a la vez de dos campanas de la misma cuenta: entra una y el limite no se pasa")
+    void elLimiteMensualAguantaLaCarrera() throws Exception {
+        campanaEnAire("1.00", "1.00", "20.00", "CPM");
+        UUID otroEspacio =
+                fixtura.espacio("ESP-" + UUID.randomUUID().toString().substring(0, 8), "BANNER_INICIO", 3, true);
+        var otra = transaccion.execute(
+                t -> campanaCU.crear(campana("1.00", "1.00", "20.00", "CPM", otroEspacio), operaciones));
+        transaccion.execute(t -> campanaCU.aprobar(otra.campanaPublicitariaId(), aprobadora));
+        UUID conjunto = dsl.fetchOne(
+                        "SELECT id FROM publicidad.conjunto_anuncios WHERE campana_publicitaria_id = ?",
+                        otra.campanaPublicitariaId())
+                .get(0, UUID.class);
+        transaccion.execute(t -> entregaCU.programar(conjunto, fixtura.piezaAprobada(anuncianteId), operaciones));
+        limiteMensual("0.03");
+        var largada = new CountDownLatch(1);
+        var mostradas = new AtomicInteger();
+
+        try (var piscina = Executors.newFixedThreadPool(8)) {
+            for (int i = 0; i < 8; i++) {
+                UUID espacio = i % 2 == 0 ? espacioId : otroEspacio;
+                piscina.submit(() -> {
+                    largada.await();
+                    var vista = transaccion.execute(t -> entregaCU.entregar(new Entrada(espacio, null), operaciones));
+                    return vista.impresionId() == null ? 0 : mostradas.incrementAndGet();
+                });
+            }
+            largada.countDown();
+        }
+
+        assertThat(mostradas).hasValue(1);
+        assertThat(consumidoDelMes()).isEqualByComparingTo("0.02");
+        assertThat(cobradoEnVistas()).isEqualByComparingTo("0.02");
+    }
+
+    @Test
+    @DisplayName(
+            "cuadre: lo gastado, la suma de las vistas y la factura coinciden, y la factura no pasa el limite mensual")
+    void laFacturaNoPasaElLimite() {
+        var enAire = campanaEnAire("1.00", "1.00", "15.00", "CPM");
+        limiteMensual("0.05");
+        while (mostrar().impresionId() != null) {
+            assertThat(consumidoDelMes()).isLessThanOrEqualTo(new BigDecimal("0.05"));
+        }
+
+        assertThat(consumidoDelMes()).isEqualByComparingTo("0.0450");
+        assertThat(consumido(enAire.campanaId())).isEqualByComparingTo("0.0450");
+        assertThat(cobradoEnVistas()).isEqualByComparingTo("0.0450");
+        // Se redondea una sola vez, al facturar: 0,0450 son 0,05, que es justo el limite.
+        String mes = YearMonth.now(Reloj.ZONA).toString();
+        var factura = transaccion.execute(t ->
+                liquidacionCU.liquidar(new CU114LiquidarPublicidad.Entrada(cuentaId, mes, null, null), operaciones));
+        assertThat(factura.montoTotal()).isEqualByComparingTo("0.05");
+    }
+
+    private BigDecimal cobradoEnVistas() {
+        return dslFixtura
+                .fetchOne(
+                        """
+                        SELECT COALESCE(SUM(i.costo), 0) FROM publicidad.impresion_anuncio i
+                          JOIN publicidad.anuncio a ON a.id = i.anuncio_id
+                          JOIN publicidad.conjunto_anuncios cj ON cj.id = a.conjunto_anuncios_id
+                          JOIN publicidad.campana_publicitaria c ON c.id = cj.campana_publicitaria_id
+                         WHERE c.cuenta_publicitaria_id = ?
+                        """,
+                        cuentaId)
+                .get(0, BigDecimal.class);
     }
 
     private Salida mostrar() {

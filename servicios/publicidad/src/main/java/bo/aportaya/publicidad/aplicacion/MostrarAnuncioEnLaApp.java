@@ -70,7 +70,7 @@ public class MostrarAnuncioEnLaApp {
     public void tocar(UUID impresionId, ContextoSesion ctx) {
         var mostrado = exigirSuyo(impresionId, ctx);
         if (mostrado.socioId().isEmpty()) {
-            throw new ErrorDeNegocio(CodigoError.de(113, 4), "Ese anuncio no abre nada: no se cuentan toques.");
+            throw new ErrorDeNegocio(CodigoError.de(113, 5), "Ese anuncio no abre nada: no se cuentan toques.");
         }
         entrega.registrarClic(impresionId, "app|" + impresionId, ctx);
     }
