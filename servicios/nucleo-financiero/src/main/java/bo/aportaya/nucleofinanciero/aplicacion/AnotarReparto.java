@@ -1,7 +1,7 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
+import bo.aportaya.nucleofinanciero.dominio.PagoDeReparto.Tipo;
 import bo.aportaya.nucleofinanciero.infraestructura.RepartoRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.RepartoRepositorio.Tipo;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;

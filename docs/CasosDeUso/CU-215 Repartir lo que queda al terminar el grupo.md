@@ -47,7 +47,7 @@ normas: [ASFI Consumidor Financiero, contabilidad, transparencia]
 
 ## Contrato · `openapi/nucleo-financiero.yaml`
 
-`GET /billetera/repartos` (`listarMisRepartos`), lo propio; `GET /tesoreria/repartos` (`listarRepartosPorRevisar`), los pendientes de todos los grupos.
+`GET /billetera/repartos` (`listarMisRepartos`), lo propio; `GET /contabilidad/repartos` (`listarRepartosPorRevisar`), los pendientes de todos los grupos.
 
 | Error | Cuándo se devuelve |
 | --- | --- |

@@ -50,10 +50,15 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.1.0
+  version: 3.5.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    3.5.0 (2026-12-25) · LO QUE QUEDA AL TERMINAR UN GRUPO (CU-215), aditivo. `listarMisRepartos`: lo que la persona va a recibir
+    o recibio de un grupo que termino. `listarRepartosPorRevisar`: lo que no se pudo pagar, para Tesoreria, con su motivo y rastro
+    de lectura. Ninguna operacion existente cambia. De 3.2.0 a 3.4.0 son de otros trabajos en curso.
 
 
     3.1.0 (2026-12-25) · EL RESCATE DE UNA INVERSION SALE DE SU PROPIO CAPITAL (R-BIL-39, ADR-094). `acreditarRescate` recibe
@@ -968,6 +973,27 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /billetera/repartos:
+    get:
+      operationId: listarMisRepartos
+      summary: Lo que me corresponde de los grupos que terminaron, lo mas nuevo primero
+      description: >-
+        CU-215 · solo lo propio. PENDIENTE = todavia no se pago, con su motivo; se vuelve a intentar solo. PAGADO = ya esta en la
+        billetera. `proximo` ausente = no hay mas.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - { name: despuesDe, in: query, required: false, description: El repartoId de la ultima fila recibida, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay nada)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeRepartos' }
+        '403':
+          description: Sin BILLETERA_VER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /billetera/transferencias:
     post:
       operationId: transferirSaldo             # CU-12
@@ -1494,6 +1520,27 @@ paths:
           # AP-CU24-08 FILTRO_DE_LISTADO_INVALIDO
         '403':
           description: Sin AUDITORIA_LEER ni CONTABILIDAD
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /contabilidad/repartos:
+    get:
+      operationId: listarRepartosPorRevisar
+      summary: Los pagos pendientes de grupos que terminaron, el mas viejo primero
+      description: >-
+        CU-215 · para Tesoreria. Solo lectura: se pagan solos cuando se resuelve el motivo. La lectura queda en
+        `comun.registro_acceso_datos` (regla 90.2.7). `proximo` ausente = no hay mas.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: despuesDe, in: query, required: false, description: El repartoId de la ultima fila recibida, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay nada)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeRepartos' }
+        '403':
+          description: Sin TESORERIA_OPERAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2770,6 +2817,27 @@ components:
         cuentaNombre: { type: string }
         debe: { type: string, pattern: '^\d+\.\d{2}$' }
         haber: { type: string, pattern: '^\d+\.\d{2}$' }
+    Reparto:
+      type: object
+      additionalProperties: false
+      required: [repartoId, grupoId, tipo, monto, estado, creadoEn]
+      properties:
+        repartoId: { type: string, format: uuid }
+        grupoId: { type: string, format: uuid }
+        usuarioId: { type: string, format: uuid, description: Quien lo recibe. Solo en la lista de Tesoreria. }
+        tipo: { type: string, enum: [COMPLETA_BOLSA, DEVOLUCION], description: COMPLETA_BOLSA = cobro menos que la bolsa. DEVOLUCION = se retiro y vuelve lo que aporto. }
+        monto: { $ref: '#/components/schemas/Dinero' }
+        estado: { type: string, enum: [PENDIENTE, PAGADO] }
+        motivoDeEspera: { type: string, enum: [SIN_PLATA_EN_EL_GRUPO, SIN_BILLETERA] }
+        creadoEn: { type: string, format: date-time }
+        pagadoEn: { type: string, format: date-time }
+    PaginaDeRepartos:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Reparto' } }
+        proximo: { type: string, format: uuid }
     PaginaDeAsientos:
       type: object
       additionalProperties: false

@@ -5,6 +5,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.AnotarReparto.GrupoTerminado;
 import bo.aportaya.nucleofinanciero.aplicacion.AnotarReparto.Retirado;
 import bo.aportaya.nucleofinanciero.aplicacion.AnotarReparto.TurnoCobrado;
 import bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento;
+import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRepartos;
 import bo.aportaya.nucleofinanciero.aplicacion.PagarReparto;
 import bo.aportaya.nucleofinanciero.dominio.puertos.CuentasLogicas;
 import bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio;
@@ -12,6 +13,7 @@ import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentasDeSistemaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.DestinoRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.LibroDeAsientosRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.RepartoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -29,6 +31,7 @@ abstract class BaseDeReparto extends BaseDeEntregas {
 
     protected static AnotarReparto anotar;
     protected static PagarReparto pagar;
+    protected static ConsultarRepartos consultas;
 
     @BeforeAll
     static void armarReparto() {
@@ -50,6 +53,8 @@ abstract class BaseDeReparto extends BaseDeEntregas {
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema());
         anotar = new AnotarReparto(new Datos(dsl), repartos, pagar);
+        consultas =
+                new ConsultarRepartos(new Datos(dsl), repartos, new LibroDeAsientosRepositorio(), Reloj.delSistema());
     }
 
     /** Otra persona del mismo grupo, con su cuota y su billetera. */

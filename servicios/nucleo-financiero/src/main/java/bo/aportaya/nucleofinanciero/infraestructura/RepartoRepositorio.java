@@ -1,5 +1,8 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
+import bo.aportaya.nucleofinanciero.dominio.PagoDeReparto;
+import bo.aportaya.nucleofinanciero.dominio.PagoDeReparto.Espera;
+import bo.aportaya.nucleofinanciero.dominio.PagoDeReparto.Tipo;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
@@ -14,30 +17,6 @@ import org.springframework.stereotype.Component;
 /** CU-215 · los pagos que corresponden al terminar un grupo, y lo que el libro dice de ese grupo. */
 @Component
 public class RepartoRepositorio {
-
-    public enum Tipo {
-        /** El turno cobro menos que la bolsa completa: {@code referenciaId} es su entrega. */
-        COMPLETA_BOLSA,
-        /** Se retiro sin haber cobrado: {@code referenciaId} es su solicitud de retiro. */
-        DEVOLUCION
-    }
-
-    public enum Espera {
-        SIN_PLATA_EN_EL_GRUPO,
-        SIN_BILLETERA
-    }
-
-    public record Pago(
-            UUID id,
-            UUID grupoId,
-            Tipo tipo,
-            UUID referenciaId,
-            UUID usuarioId,
-            Dinero monto,
-            String estado,
-            Optional<Espera> espera,
-            OffsetDateTime creadoEn,
-            Optional<OffsetDateTime> pagadoEn) {}
 
     /** {@code false} si ya estaba anotado: hay uno solo por entrega y uno por retiro (R-BIL-41). */
     public boolean anotar(
@@ -74,12 +53,12 @@ public class RepartoRepositorio {
             """;
 
     /** Los pendientes de un grupo en el orden en que se pagan, sin tomarlos: para saber que billeteras tomar antes. */
-    public List<Pago> pendientes(DSLContext dsl, UUID grupoId) {
+    public List<PagoDeReparto> pendientes(DSLContext dsl, UUID grupoId) {
         return dsl.fetch(PENDIENTES, grupoId).map(RepartoRepositorio::pago);
     }
 
     /** Los mismos, tomados. Se llama con las billeteras ya tomadas. */
-    public List<Pago> tomarPendientes(DSLContext dsl, UUID grupoId) {
+    public List<PagoDeReparto> tomarPendientes(DSLContext dsl, UUID grupoId) {
         return dsl.fetch(PENDIENTES + " FOR UPDATE", grupoId).map(RepartoRepositorio::pago);
     }
 
@@ -112,6 +91,37 @@ public class RepartoRepositorio {
                 "UPDATE nucleo_financiero.reparto_del_cierre SET motivo_espera = ? WHERE id = ? AND estado = 'PENDIENTE'",
                 motivo.name(),
                 id);
+    }
+
+    /** Los de una persona, del mas nuevo al mas viejo, desde el siguiente a ese. La politica de fila lo vuelve a exigir. */
+    public List<PagoDeReparto> de(DSLContext dsl, UUID usuarioId, Optional<UUID> despuesDe, int limite) {
+        return dsl.fetch(
+                        """
+                        SELECT * FROM nucleo_financiero.reparto_del_cierre
+                         WHERE usuario_id = ? AND (?::uuid IS NULL OR (creado_en, id) <
+                               (SELECT u.creado_en, u.id FROM nucleo_financiero.reparto_del_cierre u WHERE u.id = ?))
+                         ORDER BY creado_en DESC, id DESC LIMIT ?
+                        """,
+                        usuarioId,
+                        despuesDe.orElse(null),
+                        despuesDe.orElse(null),
+                        limite)
+                .map(RepartoRepositorio::pago);
+    }
+
+    /** Los que no se pudieron pagar, de todos los grupos, del mas viejo al mas nuevo. */
+    public List<PagoDeReparto> porRevisar(DSLContext dsl, Optional<UUID> despuesDe, int limite) {
+        return dsl.fetch(
+                        """
+                        SELECT * FROM nucleo_financiero.reparto_del_cierre
+                         WHERE estado = 'PENDIENTE' AND (?::uuid IS NULL OR (creado_en, id) >
+                               (SELECT u.creado_en, u.id FROM nucleo_financiero.reparto_del_cierre u WHERE u.id = ?))
+                         ORDER BY creado_en, id LIMIT ?
+                        """,
+                        despuesDe.orElse(null),
+                        despuesDe.orElse(null),
+                        limite)
+                .map(RepartoRepositorio::pago);
     }
 
     /**
@@ -190,8 +200,8 @@ public class RepartoRepositorio {
                 .get(0, BigDecimal.class);
     }
 
-    private static Pago pago(Record f) {
-        return new Pago(
+    private static PagoDeReparto pago(Record f) {
+        return new PagoDeReparto(
                 f.get("id", UUID.class),
                 f.get("grupo_id", UUID.class),
                 Tipo.valueOf(f.get("tipo", String.class)),

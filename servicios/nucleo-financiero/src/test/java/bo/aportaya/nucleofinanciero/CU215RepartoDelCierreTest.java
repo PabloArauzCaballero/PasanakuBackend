@@ -9,6 +9,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
@@ -196,6 +197,37 @@ class CU215RepartoDelCierreTest extends BaseDeReparto {
         repartir(aviso(c, "900.00"));
 
         assertThat(saldoDelLibro(c.c().billetera()).subtract(antes)).isEqualByComparingTo("100.00");
+    }
+
+    @Test
+    @DisplayName("rls: cada persona lee lo suyo por la consulta, y Tesoreria lo pendiente de todos dejando rastro")
+    void lecturas() {
+        var c = cicloConRetiro();
+        entregar(entrega(UUID.randomUUID(), c.a().grupo(), "50.00", "0.00"));
+        repartir(aviso(c, "100.00"));
+
+        var deB = conRolReal(() -> consultas.mios(Optional.empty(), 20, contextoDe(c.b().usuario())));
+        assertThat(deB.items()).singleElement().satisfies(p -> assertThat(p.estado())
+                .isEqualTo("PAGADO"));
+        assertThat(conRolReal(() -> consultas.mios(Optional.empty(), 20, contextoDe(c.a().usuario())))
+                        .items())
+                .isEmpty();
+
+        UUID tesorera = fixtura.usuario();
+        var vistos = new java.util.ArrayList<UUID>();
+        Optional<UUID> desde = Optional.empty();
+        do {
+            var cursor = desde;
+            var pagina = conRolReal(() -> consultas.porRevisar(cursor, 1, "127.0.0.1", operadorDe(tesorera)));
+            pagina.items().forEach(p -> vistos.add(p.usuarioId()));
+            desde = pagina.proximo();
+        } while (desde.isPresent());
+        assertThat(vistos).contains(c.c().usuario()).doesNotContain(c.b().usuario());
+        assertThat(contar(
+                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?",
+                        tesorera,
+                        c.c().usuario()))
+                .isEqualTo(1);
     }
 
     private static long cuentaComo(UUID usuario, String consulta, UUID grupo) {

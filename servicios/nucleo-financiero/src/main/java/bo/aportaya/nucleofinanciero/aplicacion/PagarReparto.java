@@ -2,6 +2,9 @@ package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento.EntradaAsiento;
 import bo.aportaya.nucleofinanciero.dominio.OrigenAsiento;
+import bo.aportaya.nucleofinanciero.dominio.PagoDeReparto;
+import bo.aportaya.nucleofinanciero.dominio.PagoDeReparto.Espera;
+import bo.aportaya.nucleofinanciero.dominio.PagoDeReparto.Tipo;
 import bo.aportaya.nucleofinanciero.dominio.Partida;
 import bo.aportaya.nucleofinanciero.dominio.puertos.CuentasLogicas;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
@@ -11,9 +14,6 @@ import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Vinculos;
 import bo.aportaya.nucleofinanciero.infraestructura.RepartoRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.RepartoRepositorio.Espera;
-import bo.aportaya.nucleofinanciero.infraestructura.RepartoRepositorio.Pago;
-import bo.aportaya.nucleofinanciero.infraestructura.RepartoRepositorio.Tipo;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -119,7 +119,7 @@ public class PagarReparto {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         boolean alcanza = true;
         int pagados = 0;
-        for (Pago p : repartos.tomarPendientes(dsl, grupoId)) {
+        for (PagoDeReparto p : repartos.tomarPendientes(dsl, grupoId)) {
             alcanza = alcanza && !p.monto().esMayorQue(queda);
             var destino = billeteraDe(dsl, p);
             if (!alcanza) {
@@ -137,7 +137,8 @@ public class PagarReparto {
         return pagados;
     }
 
-    private void mover(DSLContext dsl, Pago p, UUID delGrupo, UUID destino, ContextoSesion ctx, OffsetDateTime ahora) {
+    private void mover(
+            DSLContext dsl, PagoDeReparto p, UUID delGrupo, UUID destino, ContextoSesion ctx, OffsetDateTime ahora) {
         boolean bolsa = p.tipo() == Tipo.COMPLETA_BOLSA;
         String glosa = bolsa ? "Lo que faltaba de tu bolsa" : "Lo que aportaste al grupo del que te retiraste";
         UUID transaccionId = UUID.randomUUID();
@@ -199,7 +200,7 @@ public class PagarReparto {
                         Map.of("grupoId", grupoId.toString())));
     }
 
-    private Optional<UUID> billeteraDe(DSLContext dsl, Pago p) {
+    private Optional<UUID> billeteraDe(DSLContext dsl, PagoDeReparto p) {
         return billeteras.cuentaOperativaDe(dsl, p.usuarioId(), p.monto().moneda());
     }
 
