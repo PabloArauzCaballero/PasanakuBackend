@@ -7,7 +7,7 @@ que nadie se enterara. Lo gratuito tambien se siembra, con metodo GRATUITO.
 Los hechos salen del codigo de cada servicio que llama a `/comisiones/cotizaciones`: las constantes que declara para cotizar y
 las que envia en sus pactos con tarifas. Un servicio que cotiza y no declara ninguno tambien falla: no se puede comprobar.
 
-El control previo al despliegue (despliegue/diagnosticos/tarifario_sin_operaciones.sql) mira esas mismas operaciones en la base
+El control previo al despliegue (despliegue/diagnosticos/tarifario_vigente_incompleto.sql) mira esas mismas operaciones en la base
 del ambiente: su lista tiene que ser la del codigo.
 
 Condicion 146: la pagina publica muestra el costo con el mismo tarifario con que se cobra. Si alguien cambia uno solo, falla.
@@ -105,7 +105,7 @@ def distinto_tarifario(raiz: Path) -> list[str]:
     return fallas
 
 
-CONTROL_PREVIO = Path("despliegue/diagnosticos/tarifario_sin_operaciones.sql")
+CONTROL_PREVIO = Path("despliegue/diagnosticos/tarifario_vigente_incompleto.sql")
 
 
 def control_previo_desfasado(raiz: Path, cotizados: set[str]) -> list[str]:

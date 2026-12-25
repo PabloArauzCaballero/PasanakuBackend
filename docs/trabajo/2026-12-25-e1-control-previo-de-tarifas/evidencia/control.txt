@@ -1,31 +1,51 @@
-# version 1 completa (con la semilla de la condicion 98)
-psql:/tmp/t.sql:43: NOTICE:  TARIFARIO: la version 1 tiene la tarifa de todas las operaciones que se cotizan
+## completa
+ version | estado | falta 
+---------+--------+-------
+(0 rows)
+ resultado | tarifarios_que_rigen 
+-----------+----------------------
+ SEGUIR    |                    1
+(1 row)
 rc=0
-# version 1 sin COM_COMPRA (la semilla de dev de hoy)
-psql:/tmp/t.sql:43: ERROR:  TARIFARIO: a la version 1 del tarifario GENERAL le falta la tarifa de: COMPRA_A_ALIADO
-HINT:  Publicar una version nueva con esas operaciones antes de desplegar. Si son gratuitas, con metodo GRATUITO.
-CONTEXT:  PL/pgSQL function inline_code_block line 25 at RAISE
-rc=3
-# la version 1 la tiene pero rige la 2, sin COM_COMPRA (el caso de R5)
-psql:/tmp/t.sql:43: ERROR:  TARIFARIO: a la version 2 del tarifario GENERAL le falta la tarifa de: COMPRA_A_ALIADO
-HINT:  Publicar una version nueva con esas operaciones antes de desplegar. Si son gratuitas, con metodo GRATUITO.
-CONTEXT:  PL/pgSQL function inline_code_block line 25 at RAISE
-rc=3
-# sin tarifario
-psql:/tmp/t.sql:43: ERROR:  TARIFARIO: hay 0 tarifarios GENERAL vigentes y tiene que haber uno
-CONTEXT:  PL/pgSQL function inline_code_block line 12 at RAISE
-rc=3
-$ python3 scripts/verificar_tarifas.py --self-test
-  OK    control previo al dia
-  OK    al control previo le falta una
-  OK    al control previo le sobra una
-  OK    se muestra lo que se cobra
-  OK    se muestra otro tarifario
-  OK    con su concepto pasa
-  OK    sin concepto falla
-  OK    concepto apagado falla
-  OK    hecho mal escrito falla
-  OK    constante usada en costoDe
-  OK    constante que no se resuelve
-  OK    cotiza y no dice que
-  OK    quien no cotiza no cuenta
+## v1 completa y v2 en preaviso sin ninguna tarifa (el caso de R5)
+ version |   estado    |       falta        
+---------+-------------+--------------------
+       2 | EN_PREAVISO | APORTE_ACREDITADO
+       2 | EN_PREAVISO | COMPRA_A_ALIADO
+       2 | EN_PREAVISO | RECARGA_ACREDITADA
+       2 | EN_PREAVISO | RETIRO_EJECUTADO
+(4 rows)
+ resultado | tarifarios_que_rigen 
+-----------+----------------------
+ PARAR     |                    1
+(1 row)
+rc=0
+## rige la v2, copiada antes de la semilla nueva: sin COM_COMPRA
+ version | estado  |      falta      
+---------+---------+-----------------
+       2 | VIGENTE | COMPRA_A_ALIADO
+(1 row)
+ resultado | tarifarios_que_rigen 
+-----------+----------------------
+ PARAR     |                    1
+(1 row)
+rc=0
+## no rige ninguno
+ version | estado | falta 
+---------+--------+-------
+(0 rows)
+ resultado | tarifarios_que_rigen 
+-----------+----------------------
+ PARAR     |                    0
+(1 row)
+rc=0
+## rigen dos, completos (sin la exclusion de la base, que hoy lo impide)
+ version | estado | falta 
+---------+--------+-------
+(0 rows)
+ resultado | tarifarios_que_rigen 
+-----------+----------------------
+ PARAR     |                    2
+(1 row)
+## con un rol sin permiso
+psql: error: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed: FATAL:  role "svc_aportes" is not permitted to log in

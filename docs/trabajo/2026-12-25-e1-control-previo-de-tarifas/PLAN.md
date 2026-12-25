@@ -9,7 +9,8 @@
 - El catálogo tiene un hecho activo que ningún servicio cotiza (CICLO_INICIADO): mirar «todos los activos» frenaría siempre.
 
 ## Diseño
-1. Una consulta de solo lectura, con las otras de `despliegue/diagnosticos`. Termina en 3 si falta algo. No propone ningún precio.
+1. Una consulta de solo lectura, con las otras de `despliegue/diagnosticos`, en el formato que pidió D1: una fila por operación que falta y al final `SEGUIR` o `PARAR`. No propone ningún precio.
+   Mira también la versión en preaviso (P2 de R5 en #1134): si nace incompleta, frenaría las ventas el día que empiece a regir.
 2. Mira solo las operaciones que se cotizan. Su lista la compara con el código `verificar_tarifas.py`, en CI.
 3. No frena el arranque de `tarifas`: un catálogo incompleto dejaría sin cobrar todo lo demás.
 
@@ -24,5 +25,5 @@
 **CA:** ídem. **DoD:** ídem. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | La consulta | Completa: 0. Versión 1 o 2 sin COM_COMPRA, o sin tarifario: 3 y el nombre | `psql -f tarifario_sin_operaciones.sql` en cuatro bases | HECHO |
+| H1.S1.M1 | La consulta | Completa: SEGUIR. Vigente o en preaviso incompleta, dos que rigen o ninguna: PARAR, con lo que falta | `psql -f tarifario_vigente_incompleto.sql` en cinco casos | HECHO |
 | H1.S1.M2 | La lista al día | Si falta o sobra una operación, CI falla | `verificar_tarifas.py --self-test` | HECHO |

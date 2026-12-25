@@ -8,7 +8,7 @@
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S1.M1 | Con la tarifa completa termina en 0. Con la versión 1 sin COM_COMPRA, con la versión 2 sin ella (el caso de R5) o sin tarifario, termina en 3 y dice qué falta | `psql -X -v ON_ERROR_STOP=1 -f despliegue/diagnosticos/tarifario_sin_operaciones.sql` | PASS ([salida](./evidencia/control.txt)) |
+| H1.S1.M1 | Completa da SEGUIR. La vigente sin COM_COMPRA, una en preaviso incompleta (el caso de R5), dos que rigen o ninguna dan PARAR, con lo que falta | `psql -X -v ON_ERROR_STOP=1 -f despliegue/diagnosticos/tarifario_vigente_incompleto.sql` | PASS ([salida](./evidencia/control.txt)) |
 | H1.S1.M2 | CI falla si la lista de la consulta no es la de las operaciones que los servicios cotizan | `python3 scripts/verificar_tarifas.py --self-test` | PASS, 13 casos |
 
 ## A medias
@@ -27,6 +27,8 @@ Engancharla en el pase a producción: D1.
 ninguno
 
 ## Riesgos residuales y deuda
+- La consulta termina en 0 aunque diga PARAR: hay que leer la última línea.
+- `ponerVigente` no comprueba que la versión esté completa: si se carga una incompleta después del despliegue, nadie avisa.
 - Necesita un rol que lea `catalogo` y `tarifas` sin políticas de fila; con otro, falla en vez de contestar mal.
 
 ## Decisiones y ambigüedades
