@@ -7,7 +7,7 @@ puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a �
 |---|---|
 | 1. Ya fusionada en `dev` | 11 |
 | 2. Aprobada, esperando CI y fusión | 22 |
-| 3. Todavía sin aprobar | 46: 31 en revisión, 8 en trabajo y 7 esperando al usuario |
+| 3. Todavía sin aprobar | 46: 32 en revisión, 7 en trabajo y 7 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 9 |
 | **Total** | **88** |
 
@@ -86,6 +86,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **113** · Los topes de gasto de los anuncios se cumplen (#998)
 - **115** · El extracto, la retención y el cierre de billetera funcionan con el rol real de la base y con sus frenos (#1091)
 - **116** · Los documentos de identidad los abre solo Cumplimiento (E13 `-h16`, sin PR)
+- **118** · Un producto aprobado que se corrige puede volver a revisarse y no queda sin venta (#1101)
 - **119** · Los topes diario y mensual se aplican a todas las salidas de dinero (#1095)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
@@ -104,7 +105,6 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **62** · Quien espera cobrar recibe un aviso cuando falta un aporte
 - **64-A** · Reemplazar a un integrante y disolver un grupo quedan apagados hasta estar completos; exigen expediente firme y personas distintas, y el backoffice muestra los grupos trabados
 - **80** · La persona recibe aviso si su cobro, retiro o recarga se rechaza, y si se carga o cambia su cuenta de cobro
-- **118** · Un producto aprobado que se corrige puede volver a revisarse y no queda sin venta
 - **120** · Los miembros de un negocio atienden sus chats, y pierden el acceso al ser quitados
 - **121-A** · Los cobros y pagos del ERP emiten su aviso y se muestran «sin asentar»
 - **124** · Un oyente nuevo no se saltea lo publicado antes de su primer arranque
