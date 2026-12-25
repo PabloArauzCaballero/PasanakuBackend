@@ -81,7 +81,7 @@ import { ListaDePasos } from './lista-de-pasos'
     .chips { display: flex; flex-wrap: wrap; gap: var(--s1); }
     .objetivo { margin: 0; font: var(--t-cuerpo); color: var(--text-2); }
     .resumen { margin: 0; font: var(--t-cuerpo-chico); color: var(--text-3); }
-    .hueco { display: block; }
+    .hueco { display: block; min-width: 0; overflow-wrap: anywhere; }
     .alternativa summary { cursor: pointer; font: var(--t-cuerpo-fuerte); color: var(--brand-texto); padding: var(--s2) 0; }
   `,
 })

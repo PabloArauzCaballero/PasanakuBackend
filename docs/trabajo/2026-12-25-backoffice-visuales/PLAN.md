@@ -56,6 +56,11 @@ entonces cada bloque tiene la misma cabecera de sección que el resto del backof
 | H1.S2.M1 | Guía única enlazada desde tutoriales | el backoffice configura `guia` del centro de ayuda hacia `/ayuda/procedimientos` | grep + spec del centro de ayuda | HECHO |
 | H1.S2.M2 | Código muerto retirado | 0 apariciones de `obtenerEvidenciaAtada` y `ap-vista-como-funciona` fuera de specs | `grep -rn` | HECHO |
 
+### H1.S3 — Dato de S1 (2026-12-25, agregado a mitad de camino)
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S3.M1 | En /sistemas/flujos a 390 px, el texto de huecos no sale de su recuadro | cada `.hueco` con `scrollWidth <= clientWidth` | E2E `visual-l5-visuales-rotos` «módulos integrados» 6/6, falla sin el arreglo | HECHO |
+
 ## H2 — Prueba visual de Mensajería (L11 H3.S4.M1)
 **CA:** Mensajería, Revisar, Nueva plantilla y Alta de proveedor se ven sin recortes ni desborde en 390/768/1280 px,
 claro y oscuro.

@@ -1,6 +1,6 @@
 # Reporte — Backoffice: visuales por módulo, pendientes chicos y prueba visual de Mensajería
 
-> **AVANCE: 9 / 10 — 90,0 %.** Falta H2.S1.M3: comprobar que el run de CI del PR #969 publicó el artifact con las capturas.
+> **AVANCE: 10 / 11 — 90,9 %.** Falta H2.S1.M3: comprobar que el run de CI del PR #969 publicó el artifact con las capturas.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/s3-backoffice-visuales-20261225` · PR #969 hacia `dev`
 - Peldaño de evidencia: frontend **TESTED** (unitarios, a11y y lint en verde) y
@@ -18,6 +18,7 @@
 | H1.S1.M4 | Regresión del frontend del backoffice | `yarn typecheck`, `test:front`, `test:a11y`, `lint` | PASS: 1817/1817, 107/107, TODO OK · `evidencia/H1.S1.M4-regresion.txt` |
 | H1.S2.M1 | El centro de tutoriales del backoffice enlaza a la guía única `/ayuda/procedimientos`; sin presentación propia no hay enlace | `ng test` pantalla-centro-de-ayuda (2 pruebas nuevas) | PASS · `evidencia/H1-dirigidos.txt` |
 | H1.S2.M2 | Sin rastros de `obtenerEvidenciaAtada` ni de `vista-como-funciona` fuera de los specs | `grep -rn` | 0 coincidencias · ídem |
+| H1.S3.M1 | /sistemas/flujos a 390 px: identificadores largos (`UsuariosInternosControllerWebTest`) parten línea dentro del recuadro de huecos (`overflow-wrap: anywhere`) | E2E `visual-l5-visuales-rotos` «módulos integrados» | FAIL sin el arreglo, PASS 6/6 con él · `evidencia/H1.S3.M1-huecos-flujos.txt` |
 | H2.S1.M1 | A 1280 px, «Activa» entera antes de «Acciones» sin desplazar | E2E `columnaActivaEntera` | PASS · `evidencia/H2-visual-l11.txt` |
 | H2.S1.M2 | 30 capturas de L11 (5 vistas × 3 viewports × 2 temas) miradas; desborde 0, contraste axe y consola limpios | `npx playwright test e2e/visual-mensajeria-l11.e2e.ts --retries=0` | PASS 4/4 · ídem |
 | H2.S1.M4 | Fila H3.S4.M1 cerrada en el PLAN y el REPORTE de L11 | lectura de `docs/trabajo/2026-12-12-l11-mensajeria/` | HECHO |
@@ -33,7 +34,10 @@
 - **Dónde quedó:** rama `claude/s3-backoffice-visuales-20261225`, compila, PR #969.
 
 ## Pendiente
-Ninguno.
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| l8 H3.S1.M9 — faltan 2 de 8 capturas («móvil ajustado») en CI | no tomado (dato de S1) | otra sesión o un próximo lote; el PLAN de l8 lo lleva S1 (PR #966) |
+| l7 H4.S1.M5 — falta la spec `.real.ts` de la ficha de servicio | no tomado (dato de S1) | ídem; cae en `apps/backoffice` |
 
 ## Evidencia
 - `evidencia/H1-dirigidos.txt`: typecheck, specs dirigidos (12 archivos, 55 pruebas) y grep del código muerto.
@@ -59,6 +63,7 @@ $ npx playwright test e2e/visual-mensajeria-l11.e2e.ts --retries=0  →  4 passe
 - Lector de pantalla real en las cabeceras migradas: el `id` y el `aria-labelledby` siguen iguales, pero no se escuchó.
 
 ## Desvíos del plan
+- Se agregó H1.S3.M1 a partir de un dato de la sesión S1 (`session_017i5ctAARRYCNAjB5VF6Ldi`). Sus puntos (2) y (3) quedan en Pendiente, sin tocar los PLAN de l7 ni de l8.
 - H2.S1.M1: el plan pedía «texto completo visible en la celda». La causa real era el desplazamiento horizontal de la tabla
   compartida, no la celda, y el criterio se cambió a «termina antes de "Acciones" sin desplazar».
 - La comprobación se fija a 1280 px, donde se vio el defecto. A 768 px el menú deja ~318 px de datos y ningún orden de
