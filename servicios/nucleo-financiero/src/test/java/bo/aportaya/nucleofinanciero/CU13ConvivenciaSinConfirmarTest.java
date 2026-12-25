@@ -39,15 +39,15 @@ class CU13ConvivenciaSinConfirmarTest extends BaseConRolReal {
         var segunda = retener(clave, "");
 
         assertThat(primera.estado()).as(primera.crudo()).isEqualTo(201);
-        assertThat(segunda.json().path("retencionId"))
-                .isEqualTo(primera.json().path("retencionId"));
+        assertThat(segunda.json().path("retencionId")).isEqualTo(primera.json().path("retencionId"));
         assertThat(saldos(billetera)).isEqualTo("940.00/60.00");
     }
 
     @Test
     @DisplayName("rechaza · apagado perdona que falte, no que este mal: inventada AP-CU13-13, incompleta 400")
     void malConfirmada() {
-        String cual = ",\"confirmacionDeCompra\":{\"publicacionId\":\"" + UUID.randomUUID() + "\",\"claveDeCompra\":\"c\"";
+        String cual =
+                ",\"confirmacionDeCompra\":{\"publicacionId\":\"" + UUID.randomUUID() + "\",\"claveDeCompra\":\"c\"";
 
         assertThat(retener(UUID.randomUUID(), cual + ",\"evidenciaMfa\":\"inventada\"}")
                         .codigo())
