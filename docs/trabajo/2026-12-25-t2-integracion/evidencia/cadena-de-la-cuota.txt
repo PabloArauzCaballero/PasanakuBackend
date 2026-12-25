@@ -1,0 +1,18 @@
+# Cadena de la cuota: 374fce9c8 + b71a7c8da + 00b76c3d7, unidas; servicios reales; cadena_cuota.py
+# primera corrida (pasos 1 a 7). El 1 dio FAIL por el guion: con saldo cero avisa «no alcanza» antes que «falta confirmar». El 5 es un P2 real (E1).
+==> 1 sin confirmar y sin saldo: FAIL — sin confirmar 422 AP-CU21-03; saldo 0,00 422 AP-CU21-03; saldo 99,99 422 AP-CU21-03; cuota PENDIENTE, pagos [], saldo 99.99
+==> 2 confirmacion para otra cosa: PASS — {'otra cuota': '422 AP-CU21-14', 'otra clave': '422 AP-CU21-14', 'otro importe': '422 AP-CU21-14', 'de un retiro': '422 AP-CU21-14', 'de otra persona': '422 AP-CU21-14', 'la cuota de otra persona': '422 AP-CU21-06', 'alterada': '422 AP-CU21-14'}; cuota PENDIENTE, saldo 500.00
+==> 3 codigos: PASS — errado 422 AP-CU04-04; el mismo desafio con el bueno 422 AP-CU04-08; bueno 200; el mismo codigo otra vez 422 AP-CU04-04; de hace 5 minutos 422 AP-CU04-04
+==> 4 en proceso y reintento: PASS — pagar 201 EN_PROCESO; reintento 200 EN_PROCESO, mismo pago True; otra clave 422 AP-CU21-18; mientras tanto cuota, pagos, debitos, saldo ('PENDIENTE', ['EN_PROCESO'], 0, '500.00'), pagoEnProceso True; nucleo muere y vuelve: PAGADO a los 74 s, 1 debito, saldo 400.00; reintento despues 200 ACREDITADO ACREDITADO; con otra clave 422 AP-CU21-01
+==> 5 seis toques: FAIL — ['200 EN_PROCESO', '200 EN_PROCESO', '200 EN_PROCESO', '200 EN_PROCESO', '201 EN_PROCESO', '422 AP-CU21-19'] -> PAGADO, 1 debito, saldo 0.00
+==> 6 dos cuotas y plata para una: PASS — ['201 EN_PROCESO', '201 EN_PROCESO'] -> ['PAGADO', 'PENDIENTE'], pagos ['EN_PROCESO'] ['EN_PROCESO'], debitos 1, saldo 0.00
+==> 7 confirmacion vencida: PASS — a los 510 s 422 AP-CU21-14; cuota PENDIENTE
+# segunda corrida, DESDE8=1
+==> 8 dentro de las 24 horas: PASS — recuperar 202/200; la sesion anterior 401; cuota de un grupo de antes 201 EN_PROCESO -> PAGADO; confirmar un retiro 422 AP-CU09-14; sin confirmar 422 AP-CU21-13; si hubiera entrado al grupo despues 422 AP-CU21-17, cuota PENDIENTE
+==> 9 con el factor apagado: PASS — sin confirmar y dentro de las 24 horas 201 EN_PROCESO -> PAGADO, saldo 200.00 -> 100.00; una confirmacion que no vale 422 AP-CU21-14; sin saldo 422 AP-CU21-03
+==> 10 nunca pagada sin el debito: PASS — 715 miradas durante todo el recorrido, 0 con una cuota pagada sin debito; 2 de 9 cuotas pagadas y 200.00 en el grupo
+RESULTADO: PASA
+# seis toques del QR con #1104, 5 vueltas
+[r3] ANDA (85s) compra x6 [201, 409, 409, 409, 409, 409] -> 1 cobro; QR x6 [201, 201, 201, 201, 201, 201] -> 1 cobro
+# retirar-limite sin #1095
+[retirar-limite] FALLA (234s) un centavo de mas (300.01): 422 AP-CU11-01 · 1000.01 (tope 1000): 422 AP-CU11-01 · el codigo de 10.00 usado para 11.00: 422 AP-CU11-12 · seis toques: ['201 AUTORIZADA'] ordenes +1 · dos a la vez por todo (290.00): ['422 AP-CU11-01', '201 AUTORIZADA'] queda ('0.00', '300.00') · tercero del dia: 201 AUTORIZADA · cuarto (tope 3 por dia): 201 AUTORIZADA
