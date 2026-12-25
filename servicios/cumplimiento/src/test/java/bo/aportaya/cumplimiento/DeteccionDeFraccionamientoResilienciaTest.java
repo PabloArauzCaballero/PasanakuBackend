@@ -67,7 +67,7 @@ class DeteccionDeFraccionamientoResilienciaTest extends BaseDeCumplimiento {
 
     private static ContextoSesion contexto(UUID usuario) {
         return ContextoSesion.de(
-                usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+                usuario, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
     private DetectarOperacionInusual detector(HistorialDeOperaciones doble) {

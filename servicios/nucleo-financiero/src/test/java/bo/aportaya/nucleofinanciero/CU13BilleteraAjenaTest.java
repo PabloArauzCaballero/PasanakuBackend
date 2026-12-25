@@ -13,6 +13,7 @@ import bo.aportaya.nucleofinanciero.infraestructura.MovimientoBilleteraRepositor
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.pruebas.IdsAleatorios;
 import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.UUID;
@@ -146,7 +147,9 @@ class CU13BilleteraAjenaTest extends BaseDeBilletera {
                 """,
                 operador,
                 ana);
-        assertThat(filas).contains("10.0.0.9").contains("CU-13").doesNotContain("10.00");
+        assertThat(filas).contains("10.0.0.9").contains("CU-13");
+        // Fuera de los UUID y de la hora: una lectura en el segundo 10,00 traia "10.00" sin que hubiera importe.
+        assertThat(IdsAleatorios.sinIdsNiInstantes(filas)).doesNotContain("10.00");
     }
 
     @Test

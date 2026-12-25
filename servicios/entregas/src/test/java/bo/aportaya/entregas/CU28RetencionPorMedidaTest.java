@@ -61,9 +61,9 @@ class CU28RetencionPorMedidaTest extends EscenarioDeDesembolso {
 
         // Cuadre: la orden es exactamente el neto de la entrega, en su moneda.
         BigDecimal monto = (BigDecimal)
-                dsl.fetchValue("SELECT monto FROM entregas.orden_desembolso WHERE id = ?", primera.ordenId());
-        BigDecimal neto = (BigDecimal)
-                dsl.fetchValue("SELECT monto_neto_a_entregar FROM entregas.entrega_fondo WHERE id = ?", c.entregaId());
+                dslFixtura.fetchValue("SELECT monto FROM entregas.orden_desembolso WHERE id = ?", primera.ordenId());
+        BigDecimal neto = (BigDecimal) dslFixtura.fetchValue(
+                "SELECT monto_neto_a_entregar FROM entregas.entrega_fondo WHERE id = ?", c.entregaId());
         assertThat(monto).isEqualByComparingTo(neto);
     }
 

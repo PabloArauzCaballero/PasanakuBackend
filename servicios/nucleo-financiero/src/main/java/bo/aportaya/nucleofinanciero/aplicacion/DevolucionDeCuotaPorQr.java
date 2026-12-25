@@ -18,6 +18,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -71,6 +72,20 @@ public class DevolucionDeCuotaPorQr {
                 .orElseThrow(() -> noSePuede("La persona no tiene una billetera activa donde recibir la plata.")));
     }
 
+    /**
+     * Las cuentas del plan de los dos asientos, todas juntas y antes del primero: tomarlas de a uno dejaria esperar en
+     * circulo con una transferencia de una persona a su grupo.
+     */
+    void bloquearElPlan(DSLContext dsl, Original original) {
+        var ids = new ArrayList<UUID>();
+        original.asientoId()
+                .ifPresent(asiento -> asientos.movimientosDe(dsl, asiento).forEach(m -> ids.add(m.cuentaId())));
+        logicas.codigoDe(ConsumoDeAportes.SALDO_USUARIOS, original.montoTotal().moneda())
+                .flatMap(codigo -> plan.porCodigo(dsl, codigo))
+                .ifPresent(cuenta -> ids.add(cuenta.id()));
+        plan.bloquear(dsl, ids);
+    }
+
     /** Va despues del espejo y dentro de su transaccion. La unicidad la da el reverso: uno por original (R-BIL-15). */
     void aplicar(DSLContext dsl, Original original, UUID persona, ContextoSesion ctx, OffsetDateTime ahora) {
         UUID asientoDelCobro = original.asientoId()
@@ -108,9 +123,7 @@ public class DevolucionDeCuotaPorQr {
                 monto,
                 "reverso-de-cuota-por-qr:" + original.id(),
                 Optional.empty(),
-                List.of(
-                        Pata.debito(custodiaDe(original), monto, glosa),
-                        Pata.credito(persona, monto, glosa)),
+                List.of(Pata.debito(custodiaDe(original), monto, glosa), Pata.credito(persona, monto, glosa)),
                 new Vinculos(Optional.empty(), Optional.of(asiento.asientoId())),
                 ahora);
     }

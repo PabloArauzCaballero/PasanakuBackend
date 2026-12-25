@@ -7,6 +7,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion.EntradaRe
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion.SalidaReverso;
 import java.math.BigDecimal;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -15,6 +16,11 @@ class CU14ReversoDeCuotaPorQrTest extends BaseDeAportes {
 
     private static final String QR = "QR_INTEROPERABLE";
     private static final String MOTIVO = "La pasarela confirmo el pago de otra persona";
+
+    @BeforeEach
+    void cotizacion() {
+        fixtura.tipoDeCambioDeHoy();
+    }
 
     private UUID solicitar(UUID transaccionId) {
         var pide = operadorDe(fixtura.usuario());
@@ -63,8 +69,7 @@ class CU14ReversoDeCuotaPorQrTest extends BaseDeAportes {
     @DisplayName("reintento: pedir o autorizar otra vez el mismo reverso no devuelve la plata dos veces")
     void unaSolaVez() {
         var a = aporte("0.00");
-        UUID cobro =
-                procesar(cobrado(a, "500.00", "BOB", QR)).transaccionId().orElseThrow();
+        UUID cobro = procesar(cobrado(a, "500.00", "BOB", QR)).transaccionId().orElseThrow();
         UUID solicitud = solicitar(cobro);
         autorizar(solicitud);
 
@@ -77,8 +82,7 @@ class CU14ReversoDeCuotaPorQrTest extends BaseDeAportes {
     @DisplayName("compensa: si el grupo ya gasto la cuota no se mueve nada y queda la restitucion pendiente")
     void grupoSinPlata() {
         var a = aporte("0.00");
-        UUID cobro =
-                procesar(cobrado(a, "500.00", "BOB", QR)).transaccionId().orElseThrow();
+        UUID cobro = procesar(cobrado(a, "500.00", "BOB", QR)).transaccionId().orElseThrow();
         gastar(a.billeteraDelGrupo(), "300.00");
 
         assertThat(autorizar(solicitar(cobro)).generaObligacionDeRestitucion()).isTrue();
@@ -88,15 +92,17 @@ class CU14ReversoDeCuotaPorQrTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("rechaza el reverso si la persona no tiene una billetera activa: no se mueve nada y se puede reintentar")
+    @DisplayName(
+            "rechaza el reverso si la persona no tiene una billetera activa: no se mueve nada y se puede reintentar")
     void sinBilleteraActiva() {
         var a = aporte("0.00");
-        UUID cobro =
-                procesar(cobrado(a, "500.00", "BOB", QR)).transaccionId().orElseThrow();
+        UUID cobro = procesar(cobrado(a, "500.00", "BOB", QR)).transaccionId().orElseThrow();
         UUID solicitud = solicitar(cobro);
         estado(a.billetera(), "CONGELADA");
 
-        assertThatThrownBy(() -> autorizar(solicitud)).extracting("codigo.valor").isEqualTo("AP-CU14-07");
+        assertThatThrownBy(() -> autorizar(solicitud))
+                .extracting("codigo.valor")
+                .isEqualTo("AP-CU14-07");
         assertThat(saldoDelLibro(a.billeteraDelGrupo())).isEqualByComparingTo("500.00");
 
         estado(a.billetera(), "ACTIVA");
@@ -125,17 +131,15 @@ class CU14ReversoDeCuotaPorQrTest extends BaseDeAportes {
     }
 
     private static void estado(UUID billetera, String estado) {
-        dslFixtura.execute(
-                "UPDATE nucleo_financiero.cuenta_billetera SET estado = ? WHERE id = ?", estado, billetera);
+        dslFixtura.execute("UPDATE nucleo_financiero.cuenta_billetera SET estado = ? WHERE id = ?", estado, billetera);
     }
 
     private static void gastar(UUID billetera, String monto) {
-        dslFixtura.transaction(c -> {
-            var tx = org.jooq.impl.DSL.using(c);
+        transaccion.executeWithoutResult(t -> {
             bo.aportaya.plataforma.dominio.Dinero cuanto =
                     bo.aportaya.plataforma.dominio.Dinero.de(monto, bo.aportaya.plataforma.dominio.Moneda.BOB);
             libroReal.registrar(
-                    tx,
+                    dsl,
                     "AJUSTE_OPERATIVO",
                     "AJUSTE",
                     UUID.randomUUID(),

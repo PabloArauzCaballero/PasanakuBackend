@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.transparencia.aplicacion.CU76PublicarResena.EntradaModeracion;
 import bo.aportaya.transparencia.aplicacion.CU76PublicarResena.EntradaResena;
 import java.math.BigDecimal;
@@ -131,13 +132,14 @@ class CU76Test extends BaseDeTransparencia {
         var salida = transaccion.execute(t -> resenaCU.publicar(resena(c, "PUNTUALIDAD", "Muy cumplido"), c.ctx()));
 
         var moderada = transaccion.execute(t -> resenaCU.moderar(
-                new EntradaModeracion(salida.resenaId(), "APROBAR", "Sin datos personales ni agresiones"), c.ctx()));
+                new EntradaModeracion(salida.resenaId(), "APROBAR", "Sin datos personales ni agresiones"),
+                ComoElServicio.operador(c.ctx())));
 
         assertThat(moderada.estadoModeracion()).isEqualTo("PUBLICADA");
         // Tres personas enojadas no pueden pesar mas que un ano de aportes puntuales.
         assertThat(moderada.pesoEnReputacion()).isLessThan(PESO_DEL_PAGO);
-        var pesoDelPagoEnElModelo = dsl.fetchOne(
-                        "SELECT peso FROM transparencia.peso_factor WHERE codigo_factor = 'PUNTUALIDAD_DE_APORTE'")
+        var pesoDelPagoEnElModelo = dslFixtura
+                .fetchOne("SELECT peso FROM transparencia.peso_factor WHERE codigo_factor = 'PUNTUALIDAD_DE_APORTE'")
                 .get(0, BigDecimal.class);
         assertThat(moderada.pesoEnReputacion()).isLessThan(pesoDelPagoEnElModelo);
     }
@@ -220,14 +222,16 @@ class CU76Test extends BaseDeTransparencia {
         Caso c = caso();
         var salida = transaccion.execute(t -> resenaCU.publicar(resena(c, "PUNTUALIDAD", "Cumplido"), c.ctx()));
 
-        transaccion.execute(t ->
-                resenaCU.moderar(new EntradaModeracion(salida.resenaId(), "APROBAR", "Contenido correcto"), c.ctx()));
+        transaccion.execute(t -> resenaCU.moderar(
+                new EntradaModeracion(salida.resenaId(), "APROBAR", "Contenido correcto"),
+                ComoElServicio.operador(c.ctx())));
 
         // Una segunda moderacion llega tarde: la decision ya se tomo y no se pisa. Que
         // un segundo moderador cambie lo resuelto sin dejar rastro es lo que convierte
         // una cola de moderacion en una discusion sin acta.
         assertThatThrownBy(() -> transaccion.execute(t -> resenaCU.moderar(
-                        new EntradaModeracion(salida.resenaId(), "RECHAZAR", "Cambio de opinion"), c.ctx())))
+                        new EntradaModeracion(salida.resenaId(), "RECHAZAR", "Cambio de opinion"),
+                        ComoElServicio.operador(c.ctx()))))
                 .hasMessageContaining("ya fue moderada");
         assertThat(contar(
                         "SELECT count(*)::int FROM transparencia.resena_participante WHERE id = ? AND estado_moderacion = 'PUBLICADA'",

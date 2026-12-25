@@ -75,6 +75,13 @@ public class OrdenCobroRepositorio {
                 == 1;
     }
 
+    /** Dos emisiones simultaneas con la misma clave van de a una: la segunda encuentra la orden de la primera. */
+    public void bloquearClave(DSLContext dsl, UUID obligacionId, String claveIdempotencia) {
+        dsl.execute(
+                "SELECT pg_advisory_xact_lock(hashtextextended(?, 0::bigint))",
+                "orden_cobro|" + obligacionId + "|" + claveIdempotencia);
+    }
+
     public Optional<Orden> porClave(DSLContext dsl, UUID obligacionId, String claveIdempotencia) {
         return una(dsl.select(columnas())
                 .from(DSL.table(DSL.name("aportes", "orden_cobro")))

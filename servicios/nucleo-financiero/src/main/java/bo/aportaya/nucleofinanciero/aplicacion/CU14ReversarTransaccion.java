@@ -228,6 +228,7 @@ public class CU14ReversarTransaccion {
         // B-47 · el contra-asiento PRIMERO (como ConsumoDeAportes): el espejo nace ya enlazado a el, porque el libro es
         // append-only y enlazarlos despues exigiria un UPDATE. Misma transaccion: si algo falla, no queda ninguno.
         // Si ya habia uno exacto (R7-15) se adopta; si no es el inverso exacto, AP-CU14-06 (R7-18).
+        persona.ifPresent(billetera -> cuotaPorQr.bloquearElPlan(dsl, original));
         Optional<UUID> contraAsiento = contra.resolver(dsl, original, solicitud, ctx);
 
         // La clave del libro sale de la solicitud: autorizar dos veces no puede asentar dos veces.

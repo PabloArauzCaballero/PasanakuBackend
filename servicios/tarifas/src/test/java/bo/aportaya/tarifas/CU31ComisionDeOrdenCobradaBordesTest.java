@@ -39,7 +39,8 @@ class CU31ComisionDeOrdenCobradaBordesTest extends BaseDeComisionDeOrdenCobrada 
                             UUID.randomUUID(),
                             OffsetDateTime.now().minusSeconds(1))))
                     .isEqualTo(Resultado.DEVENGADA);
-            BigDecimal debe = dsl.fetchOne(
+            BigDecimal debe = dslFixtura
+                    .fetchOne(
                             """
                             SELECT sum((p->>'debe')::numeric) FROM tarifas.evento_dominio e, jsonb_array_elements(e.payload #> '{asiento,partidas}') p
                              WHERE e.tipo = 'tarifas.comision_devengada'
@@ -47,7 +48,8 @@ class CU31ComisionDeOrdenCobradaBordesTest extends BaseDeComisionDeOrdenCobrada 
                             """,
                             cot.cotizacionId())
                     .get(0, BigDecimal.class);
-            BigDecimal haber = dsl.fetchOne(
+            BigDecimal haber = dslFixtura
+                    .fetchOne(
                             """
                             SELECT sum((p->>'haber')::numeric) FROM tarifas.evento_dominio e, jsonb_array_elements(e.payload #> '{asiento,partidas}') p
                              WHERE e.tipo = 'tarifas.comision_devengada'
@@ -124,7 +126,8 @@ class CU31ComisionDeOrdenCobradaBordesTest extends BaseDeComisionDeOrdenCobrada 
         Caso c = caso();
         SalidaCotizacion cot = cotizarComoAportes(c, "500.00", "orden-comision:k-6");
 
-        assertThat(dsl.fetchOne("SELECT to_regclass('tarifas.exencion_comision')::text")
+        assertThat(dslFixtura
+                        .fetchOne("SELECT to_regclass('tarifas.exencion_comision')::text")
                         .get(0))
                 .isNull();
         String insertarExonerado =

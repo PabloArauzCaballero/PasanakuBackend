@@ -1,0 +1,92 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "verMiRetiro",
+  "metodo": "get",
+  "ruta": "/billetera/{cuentaId}/retiros/{ordenId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenRetiroId": "48ffda4b-9696-476d-8e69-0d26df96b1b8",
+        "estado": "PENDIENTE",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "costoRetiro": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "montoNeto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "solicitadoEn": "2026-01-15T10:30:00Z",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "destino": {
+          "entidadFinanciera": "entidadFinanciera",
+          "enmascarado": "enmascarado"
+        }
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenRetiroId": "48ffda4b-9696-476d-8e69-0d26df96b1b8",
+        "estado": "PENDIENTE",
+        "monto": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "costoRetiro": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "montoNeto": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "solicitadoEn": "2026-01-15T10:30:00Z",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "destino": {
+          "entidadFinanciera": "entidadFinanciera",
+          "enmascarado": "enmascarado"
+        }
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenRetiroId": "48ffda4b-9696-476d-8e69-0d26df96b1b8",
+        "estado": "PENDIENTE",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "costoRetiro": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "montoNeto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "solicitadoEn": "2026-01-15T10:30:00Z",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "destino": {
+          "entidadFinanciera": "entidadFinanciera",
+          "enmascarado": "enmascarado"
+        }
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU11-16",
+        "mensaje": "Retiro no encontrado",
+        "detalle": {},
+        "trazaId": "traza-verMiRetiro-rechazo"
+      }
+    }
+  }
+}
