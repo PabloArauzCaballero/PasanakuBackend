@@ -5,19 +5,22 @@ p = D / 'MATRIZ-CONDICIONES.md'; m = p.read_text()
 test = {l.split('|')[1].strip(): l.split('|')[2].strip() for l in m.split('\n') if re.match(r'^\| \d+(-[AB])? \|', l) and l.split('|')[-2].strip().startswith('TEST')}
 FUSIONADA = {'4': '#982', '5': '#996', '6': '#1034', '9': '#1007', '10': '#1034 y #1036', '17': '#1002', '20': '#994', '31': '#1043', '67': '#1053', '90': '#1063', '91': '#1063'}
 APROBADA = {'1': '#1033, #1056 y #977', '11': '#1070', '15': '#1070', '18': '#995', '29': '#1075', '36': '#979 y #1026', '40': '#1052', '43': '#1069', '44': '#1045', '45': '#1041 y #1042', '46': '#1026',
-            '49': '#1040', '51': '#1048', '55': '#1029 y #1075', '57': '#1051', '73': '#1048', '79': '#1057', '83': '#1057', '101': '#1077', '103': '#1083', '109': '#1084'}
+            '49': '#1040', '51': '#1048', '55': '#1029 y #1075', '57': '#1051', '73': '#1048', '79': '#1057', '83': '#1057', '101': '#1077', '103': '#1083', '109': '#1084', '72': '#1054'}
 SERVIDOR = {'2': 'cargar las dos variables', '3': 'recorrido de T2', '19': 'mirar la variable', '22': 'pasada final de A1 y T2', '23': 'crear el portal en Coolify', '27': 'asignar los roles', '41': 'mirar el permiso',
             '59': 'cargar las dos variables', '99': 'lanzar la corrida completa'}
 SIN = {k: '' for k in test if k not in FUSIONADA and k not in APROBADA and k not in SERVIDOR}
-ENVIADAS = {'7': '#977', '16': '#977', '32': '#1013', '33': '#1080', '48': '#1068', '58': '#1018', '65': '#1073, falta la app', '66-A': '#1065', '70': '#1065', '72': '#1054', '77': '#1072', '93': '#1082', '96': '#1089',
+ENVIADAS = {'7': '#977', '16': '#977', '32': '#1013', '33': '#1080', '48': '#1068', '58': '#1018', '65': '#1073, falta la app', '66-A': '#1065', '70': '#1065', '77': '#1072', '93': '#1082', '96': '#1089',
             '104': '#998, falta E14', '105': '#1088', '106': '#1081', '8': '#1076', '110': '#1079'}
 SIN.update({k: v for k, v in ENVIADAS.items() if k in SIN})
-for g in (FUSIONADA, APROBADA, SERVIDOR, ENVIADAS):
+USUARIO = {'53': 'E3 `-h2`', '54': 'E3 `-h2`', '97': 'E3 `-h2`', '63': 'E8 `-h5`', '65': 'E2 `-h7`; el servidor es #1073, aprobado', '111': 'E9'}
+SIN.update({k: v for k, v in USUARIO.items() if k in SIN})
+for g in (USUARIO, FUSIONADA, APROBADA, SERVIDOR, ENVIADAS):
     assert set(g) <= set(test), set(g) - set(test)
 todos = list(FUSIONADA) + list(APROBADA) + list(SERVIDOR) + list(SIN)
 assert len(todos) == len(set(todos)) == len(test)
 def lista(g): return '\n'.join(f'- **{k}** · {test[k]}' + (f' ({g[k]})' if g[k] else '') for k in test if k in g)
-con, sinpr = {k: v for k, v in SIN.items() if v}, {k: v for k, v in SIN.items() if not v}
+usu = {k: v for k, v in SIN.items() if k in USUARIO}
+con, sinpr = {k: v for k, v in SIN.items() if v and k not in usu}, {k: v for k, v in SIN.items() if not v}
 t = f"""# Las condiciones de TEST, en grupos
 
 Foto del {datetime.datetime.now(datetime.timezone.utc):%Y-%m-%d %H:%M} UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
@@ -27,7 +30,7 @@ puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a �
 |---|---|
 | 1. Ya fusionada en `dev` | {len(FUSIONADA)} |
 | 2. Aprobada, esperando CI y fusión | {len(APROBADA)} |
-| 3. Todavía sin aprobar | {len(SIN)}: {len(con)} con PR abierto y {len(sinpr)} sin un PR que yo pueda señalar |
+| 3. Todavía sin aprobar | {len(SIN)}: {len(con)} en revisión, {len(sinpr)} en trabajo y {len(usu)} esperando un permiso del usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | {len(SERVIDOR)} |
 | **Total** | **{len(test)}** |
 
@@ -43,11 +46,15 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 
 ## 3. Todavía sin aprobar
 
-Con PR abierto, o aprobado solo en parte:
+**En revisión** (con PR abierto, o aprobado solo en parte):
 
 {lista(con)}
 
-Sin un PR que yo pueda señalar:
+**Espera un permiso del usuario** en el chat de esa sesión, para subir la rama:
+
+{lista(usu)}
+
+**En trabajo** (no encontré su PR; le pregunté a cada dueña):
 
 {lista(sinpr)}
 
@@ -55,4 +62,4 @@ Sin un PR que yo pueda señalar:
 
 {lista(SERVIDOR)}
 """
-(D / 'CONDICIONES-TEST.md').write_text(t); print(len(test), len(FUSIONADA), len(APROBADA), len(con), len(sinpr), len(SERVIDOR))
+(D / 'CONDICIONES-TEST.md').write_text(t); print(len(test), len(FUSIONADA), len(APROBADA), len(con), len(sinpr), len(usu), len(SERVIDOR))

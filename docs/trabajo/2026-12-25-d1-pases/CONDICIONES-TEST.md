@@ -1,15 +1,15 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 10:59 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 11:14 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
 | 1. Ya fusionada en `dev` | 11 |
-| 2. Aprobada, esperando CI y fusión | 21 |
-| 3. Todavía sin aprobar | 44: 18 con PR abierto y 26 sin un PR que yo pueda señalar |
+| 2. Aprobada, esperando CI y fusión | 22 |
+| 3. Todavía sin aprobar | 45: 16 en revisión, 23 en trabajo y 6 esperando un permiso del usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 9 |
-| **Total** | **85** |
+| **Total** | **87** |
 
 En el grupo 2, a varias les cambió la punta después de la aprobación (por unir `dev`): la revisora tiene que confirmarla.
 
@@ -44,6 +44,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **51** · Un grupo llega a su fin de verdad, y quien ya cobró no puede retirarse como si no (#1048)
 - **55** · El cierre de mes nunca sella un total distinto al del libro, y el sistema rechaza cerrar un mes hasta que E15 `-h3` esté en la misma versión (#1029 y #1075)
 - **57** · Desplegado, un servicio no arranca sin su cuenta de servicio y dice qué variable falta (#1051)
+- **72** · Un interruptor de dinero o seguridad mal escrito no deja arrancar, y nunca apaga una protección en silencio (#1054)
 - **73** · A quien se retiró del grupo nunca se le paga el pozo; la plata de su turno queda retenida (#1048)
 - **79** · Una transferencia no acepta decir que paga una cuota (#1057)
 - **83** · No se puede transferir a un grupo sin decir qué cuota: se rechaza y lleva a pagarla (#1057)
@@ -53,7 +54,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 
 ## 3. Todavía sin aprobar
 
-Con PR abierto, o aprobado solo en parte:
+**En revisión** (con PR abierto, o aprobado solo en parte):
 
 - **7** · #977 con sucursal validada y alta de proveedor completa (#977)
 - **8** · #976 y el libro de asientos de E11 juntos (#1076)
@@ -62,10 +63,8 @@ Con PR abierto, o aprobado solo en parte:
 - **33** · Recuperar la clave sin haber ingresado (#1080)
 - **48** · Dar de alta a personal con permisos críticos pide una segunda persona (#1068)
 - **58** · Una dependencia caída no hace que Kong deje afuera a un servicio entero (#1018)
-- **65** · Registrar o cambiar la cuenta destino de una persona pide código (#1073, falta la app)
 - **66-A** · A quien se le abre un expediente le llega el aviso con la fecha límite; sin aviso guardado, el plazo no corre ni queda firme (#1065)
 - **70** · Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte; no se revela el motivo si es de prevención de lavado (#1065)
-- **72** · Un interruptor de dinero o seguridad mal escrito no deja arrancar, y nunca apaga una protección en silencio (#1054)
 - **77** · El personal de todos los departamentos, Comercial y Ejecutivo incluidos, puede usar su segundo factor (#1072)
 - **93** · Acreditar y conciliar piden permisos distintos (#1082)
 - **96** · Los avisos de turno acreditado, grupo completo y sorteo llegan a cada integrante (#1089)
@@ -74,7 +73,16 @@ Con PR abierto, o aprobado solo en parte:
 - **106** · El tope de la cuenta sube al aprobarse la diligencia (#1081)
 - **110** · Un aviso de pago rechazado no acredita (#1079)
 
-Sin un PR que yo pueda señalar:
+**Espera un permiso del usuario** en el chat de esa sesión, para subir la rama:
+
+- **53** · Si se deshace el pago de una compra, el negocio deja de verla cobrada (E3 `-h2`)
+- **54** · Si `tarifas` se corta al cotizar, el cobro al negocio se retoma solo (E3 `-h2`)
+- **63** · La persona puede leer sus avisos dentro de la app (E8 `-h5`)
+- **65** · Registrar o cambiar la cuenta destino de una persona pide código (E2 `-h7`; el servidor es #1073, aprobado)
+- **97** · Un pago al negocio que quedó a mitad se retoma solo cuando `tarifas` vuelve (E3 `-h2`)
+- **111** · Las fotos se guardan sin metadatos (E9)
+
+**En trabajo** (no encontré su PR; le pregunté a cada dueña):
 
 - **28** · La comisión devengada entra al mayor
 - **30** · `CONSUMO_DE_SOCIOS_HABILITADO` encendido
@@ -84,24 +92,21 @@ Sin un PR que yo pueda señalar:
 - **39** · El balance incluye los asientos automáticos, también los viejos sin período
 - **42** · La devolución a quien deja un grupo se paga de verdad
 - **52** · A quien se retira se le anulan las cuotas futuras y no cae en mora por ellas
-- **53** · Si se deshace el pago de una compra, el negocio deja de verla cobrada
-- **54** · Si `tarifas` se corta al cotizar, el cobro al negocio se retoma solo
 - **56** · Quien aprueba sumar un permiso a un rol ve quiénes lo reciben, y si la lista cambió se vuelve a pedir
 - **62** · Quien espera cobrar recibe un aviso cuando falta un aporte
-- **63** · La persona puede leer sus avisos dentro de la app
 - **64-A** · Reemplazar a un integrante y disolver un grupo quedan apagados hasta estar completos; exigen expediente firme y personas distintas, y el backoffice muestra los grupos trabados
 - **78** · Cada rol sembrado puede terminar las tareas de su cargo en el backoffice, y no hay tarea que ningún rol pueda terminar
 - **80** · La persona recibe aviso si su cobro, retiro o recarga se rechaza, y si se carga o cambia su cuenta de cobro
 - **88** · Una operación que cruza un umbral acumulado se completa y queda registrada para evaluar
 - **94** · Un presupuesto lo aprueba otra persona
-- **97** · Un pago al negocio que quedó a mitad se retoma solo cuando `tarifas` vuelve
 - **100** · La cotización del Banco Central avisa antes de vencer
-- **111** · Las fotos se guardan sin metadatos
 - **113** · Los topes de gasto de los anuncios se cumplen
 - **115** · El extracto, la retención y el cierre de billetera funcionan con el rol real de la base y con sus frenos
 - **116** · Los documentos de identidad los abre solo Cumplimiento
 - **118** · Un producto aprobado que se corrige puede volver a revisarse y no queda sin venta
 - **119** · Los topes diario y mensual se aplican a todas las salidas de dinero
+- **120** · Los miembros de un negocio atienden sus chats, y pierden el acceso al ser quitados
+- **121-A** · Los cobros y pagos del ERP emiten su aviso y se muestran «sin asentar»
 
 ## 4. Se cierran en el servidor o en la pasada final
 

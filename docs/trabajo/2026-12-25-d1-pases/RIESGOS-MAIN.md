@@ -88,3 +88,11 @@ SELECT o.estado, count(*) AS ordenes, o.moneda, sum(o.monto_solicitado) AS impor
 - **`EN_REVISION`:** rechazarlo en la versión vieja, por alguien distinto de quien lo pidió. Eso libera el saldo, y la persona vuelve a pedirlo después del pase.
 - **No pasarlo a `AUTORIZADA`:** en `main` nadie paga esas órdenes, y la versión nueva sí las tomaría.
 - **Si ya hay una `AUTORIZADA`:** parar y avisar a E1. No hay una salida clara para ese caso.
+
+## 8. Personas y decisiones que producción necesita antes
+
+- **Dos personas con `ADMIN_PLATAFORMA`.** Quien publica un tarifario no lo pone en vigencia, y quien define una regla automática no la enciende. Con una sola, ninguna se completa.
+- **Dos con `TESORERIA`**, para cuando las operaciones a mano pidan una segunda persona (condición 114).
+- **`SOCIOS_KYB_NIVEL_KYC_MINIMO`:** qué nivel de identidad se le exige a quien representa a un negocio. Lo deciden Cumplimiento y el usuario. `BASICO` es solo para TEST.
+- **Reglas automáticas apagadas de antes** (E13 `-h15`): hay que volver a definirlas para poder encenderlas, porque no guardan quién las definió.
+- **`kyc` y el backoffice se despliegan juntos** (E13 `-h16`): con un backoffice viejo no se abren las fotos de los expedientes.

@@ -1,9 +1,9 @@
 # Las condiciones del pase, con evidencia comprobada
 
-Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 119 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001), `main` = `38e5fe977`.
+Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 121: 1 cerrada, 18 preparadas, 102 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 124: 1 cerrada, 18 preparadas, 105 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -82,7 +82,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 69 | Si el banco devuelve una entrega ya confirmada, `entregas` lo publica y el turno del grupo vuelve atrás | Abierta | No lo reproduje | E11 | Producción |
 | 70 | Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte; no se revela el motivo si es de prevención de lavado | Abierta | No lo reproduje | E4, E17 | TEST |
 | 71 | Responder un requerimiento de una autoridad exige dos personas distintas y muestra su plazo | Abierta | No lo reproduje | E13 | Producción |
-| 72 | Un interruptor de dinero o seguridad mal escrito no deja arrancar, y nunca apaga una protección en silencio | Preparada | Los 17 servicios reales arrancados con ocho valores: 136 corridas, 0 mal (`evidencia/interruptores.txt`). #1054, espera a R4. Convive con lo de E6 en #1032 | D1, E6 | TEST |
+| 72 | Un interruptor de dinero o seguridad mal escrito no deja arrancar, y nunca apaga una protección en silencio | Preparada | Los 17 servicios reales arrancados con ocho valores: 136 corridas, 0 mal (`evidencia/interruptores.txt`). #1054, aprobado por R4. Convive con lo de E6 en #1032 | D1, E6 | TEST |
 | 73 | A quien se retiró del grupo nunca se le paga el pozo; la plata de su turno queda retenida | Abierta | #1048, sin aprobar. No lo reproduje | E11 | TEST |
 | 74 | Un pago QR confirmado que llega tarde, o con la cuota ya pagada, se registra siempre con su asiento | Abierta | No lo reproduje | E6, avisos E12 | Producción, antes de cualquier pasarela real; deseable en TEST |
 | 75 | Avisos obligatorios con constancia: fuga de datos, sanciones, medidas de cuenta, restricciones, reclamos y bloqueos | Abierta | No lo reproduje. En TEST esos flujos no se usan con gente | E12 | Producción |
@@ -99,7 +99,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 86 | Todo evento con datos sensibles tiene un destinatario definido, y nada de UIF llega a la persona | Abierta | No lo reproduje | E18, E12 | Producción |
 | 87 | Los plazos de disputas con el proveedor de pago y de contingencia fiscal están vigilados | Abierta | No lo reproduje | E1, E5, E15 | Producción |
 | 88 | Una operación que cruza un umbral acumulado se completa y queda registrada para evaluar | Abierta | No lo reproduje | E18 | TEST |
-| 89 | Una base con el esquema de `main` se actualiza hasta `dev` sin cortarse y sin perder filas | Preparada | #1071, espera a R4. Una base de `main` se actualiza dos veces, sin perder filas ni piezas (`evidencia/base-de-main.txt`), y el cambio entra todo o nada (`evidencia/todo-o-nada.txt`). Un retiro `EN_REVISION` la frena a propósito: lo resuelve una persona antes. Entre `main` y `dev` hay 164 restricciones nuevas o cambiadas sobre tablas existentes (`evidencia/restricciones-main-dev.txt`) | D1, revisa R4 | Producción |
+| 89 | Una base con el esquema de `main` se actualiza hasta `dev` sin cortarse y sin perder filas | Preparada | #1071, aprobado por R4. Una base de `main` se actualiza dos veces, sin perder filas ni piezas (`evidencia/base-de-main.txt`), y el cambio entra todo o nada (`evidencia/todo-o-nada.txt`). Un retiro `EN_REVISION` la frena a propósito: lo resuelve una persona antes. Entre `main` y `dev` hay 164 restricciones nuevas o cambiadas sobre tablas existentes (`evidencia/restricciones-main-dev.txt`) | D1, revisa R4 | Producción |
 | 90 | Repetir un retiro en proceso devuelve el mismo retiro, sin error y sin saldo apartado de más | Preparada | #1063 está en `dev` (`9046448f5`), aprobado por R1. No lo reproduje; T2 repite los casos | E1, revisa R1 | TEST |
 | 91 | El portal muestra la cuenta para retirar | Preparada | #1063 está en `dev` (`9046448f5`), aprobado por R1. No lo reproduje; T2 repite los casos | E1, revisa R1 | TEST |
 | 92 | Hay un saldo máximo según el nivel de verificación de la persona | Abierta | No lo reproduje | E18 | Producción |
@@ -127,9 +127,12 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 114 | Las operaciones de dinero a mano exigen dos personas | Abierta | Lo lleva E11; no lo reproduje | E11 | Producción |
 | 115 | El extracto, la retención y el cierre de billetera funcionan con el rol real de la base y con sus frenos | Abierta | Lo lleva T1; no lo reproduje | T1 | TEST |
 | 116 | Los documentos de identidad los abre solo Cumplimiento | Abierta | Lo llevan E13 y E7; no lo reproduje | E13, E7 | TEST |
-| 117 | Cada servicio que guarda archivos usa su propia cuenta del almacén, con permiso solo sobre su carpeta | Abierta | La hago yo, encima de #1051 | D1 | Producción |
+| 117 | Cada servicio que guarda archivos usa su propia cuenta del almacén, con permiso solo sobre su carpeta | Abierta | Escrita y probada contra un almacén real, encima de #1051. Falta la suite completa y su revisión. Entra después de TEST | D1 | Producción |
 | 118 | Un producto aprobado que se corrige puede volver a revisarse y no queda sin venta | Abierta | Lo lleva E16; no lo reproduje | E16 | TEST |
 | 119 | Los topes diario y mensual se aplican a todas las salidas de dinero | Abierta | Lo lleva E1, con puesta al día contada en el despliegue; no lo reproduje | E1 | TEST |
+| 120 | Los miembros de un negocio atienden sus chats, y pierden el acceso al ser quitados | Abierta | Lo lleva E7; no lo reproduje | E7 | TEST |
+| 121-A | Los cobros y pagos del ERP emiten su aviso y se muestran «sin asentar» | Abierta | Lo lleva E14; no lo reproduje | E14 | TEST |
+| 121-B | El mayor asienta una sola vez los cobros y pagos del ERP | Abierta | Lo lleva E15; no lo reproduje | E15 | Producción |
 
 ## Fuera de la lista, y también frena
 

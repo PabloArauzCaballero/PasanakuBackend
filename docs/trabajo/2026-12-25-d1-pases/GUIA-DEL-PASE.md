@@ -9,6 +9,9 @@ salir», no seguir**: ir a «Si algo sale mal».
 - El respaldo contiene datos personales: no sacarlo del servidor.
 - **Avisar antes**: durante el pase nadie puede usar TEST.
 
+> **TEST BLOQUEADO hasta que entre la rama `-h4` de E2** (la app que acompaña a #1052). #1052 y #1040 entran antes a `dev`, así que `dev` va a quedar por delante de lo que TEST
+> puede recibir. Lo decidió la orquestadora. Que `dev` esté en verde no alcanza para empezar.
+
 **El orden que no se cambia**, porque al revés los servicios sin cuenta quedan caídos:
 
 1. Las once cuentas de servicio cargadas en Coolify (paso 1). El paso 1-B lo comprueba.
@@ -23,6 +26,7 @@ Quien opere TEST: **no aprobar reembolsos de cuotas en grupos que ya entregaron*
 
 - [ ] **Lo primero: la corrida completa del CI**, abajo, dice `SEGUIR`. El verde normal de `dev` no alcanza, porque saltea lo que no cambió.
 - [ ] La comprobación «piezas del segundo factor», abajo, dice `SEGUIR`.
+- [ ] La rama `-h4` de E2 está en el pase (ver el aviso de arriba).
 - [ ] #1037 (código para transferir y comprar) y #1049 (aviso de versión nueva) están **los dos** en el pase, y el APK nuevo se puede descargar. Si falta uno, no empezar.
 - [ ] La orquestadora confirmó que las condiciones de TEST están cerradas y que el PR del pase tiene el CI en verde.
 - [ ] Se sabe quién decide si hay que volver atrás, y está disponible.
@@ -206,7 +210,7 @@ frenan: confirmar que es a propósito.
 El ensayo tiene que correr con los mismos valores que TEST. De las que no son secretas muestra el valor; de las demás, solo si están cargadas:
 
 ```bash
-docker exec coolify php artisan tinker --execute='$ver=explode(" ","PERFIL_SPRING COMPRA_EXIGIR_SEGUNDO_FACTOR TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR SOCIOS_RETIROS_HABILITADOS SOCIOS_RETIROS_ENFRIAMIENTO ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA ENTREGAS_ACH_SIMULADO_HABILITADO ENTREGAS_METODO_DESEMBOLSO ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO RETIRO_DESEMBOLSO_MODO PILOTO_MAX_PERSONAS PILOTO_MAX_GRUPOS CONSUMO_DE_ASIENTOS_HABILITADO CONSUMO_DE_SOCIOS_HABILITADO CRIBADO_LISTAS_SIMULADAS EXIGIR_CUENTA_DE_SERVICIO INVERSIONES_ALIADO_MODO INVERSIONES_ORDENES_HABILITADAS MODELO_A_HABILITADO NOTIFICACIONES_DESPACHO_HABILITADO NOTIFICACIONES_CORREO_PROVEEDOR NOTIFICATION_EMAIL_PROVIDER IDENTIDAD_FACTOR_CORREO_OPERADOR IDENTIDAD_STEP_UP_V1_HASTA ENTREGAS_STEP_UP_EXIGIDO_DESDE SALDO_MAXIMO_BILLETERA_BOB SALDO_MAXIMO_BILLETERA_USD TRAZAS_HABILITADAS METRICAS_OTLP_HABILITADAS"); foreach(\App\Models\Application::find(13)->environment_variables()->orderBy("key")->get() as $v){ $x=trim((string)$v->value); echo $v->key."=".(in_array($v->key,$ver,true) ? $x : ($x==="" ? "(vacia)" : "(cargada)"))."\n"; }' 2>/dev/null | tee respaldos/valores-de-test.txt
+docker exec coolify php artisan tinker --execute='$ver=explode(" ","PERFIL_SPRING SOCIOS_KYB_NIVEL_KYC_MINIMO COMPRA_EXIGIR_SEGUNDO_FACTOR TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR SOCIOS_RETIROS_HABILITADOS SOCIOS_RETIROS_ENFRIAMIENTO ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA ENTREGAS_ACH_SIMULADO_HABILITADO ENTREGAS_METODO_DESEMBOLSO ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO RETIRO_DESEMBOLSO_MODO PILOTO_MAX_PERSONAS PILOTO_MAX_GRUPOS CONSUMO_DE_ASIENTOS_HABILITADO CONSUMO_DE_SOCIOS_HABILITADO CRIBADO_LISTAS_SIMULADAS EXIGIR_CUENTA_DE_SERVICIO INVERSIONES_ALIADO_MODO INVERSIONES_ORDENES_HABILITADAS MODELO_A_HABILITADO NOTIFICACIONES_DESPACHO_HABILITADO NOTIFICACIONES_CORREO_PROVEEDOR NOTIFICATION_EMAIL_PROVIDER IDENTIDAD_FACTOR_CORREO_OPERADOR IDENTIDAD_STEP_UP_V1_HASTA ENTREGAS_STEP_UP_EXIGIDO_DESDE SALDO_MAXIMO_BILLETERA_BOB SALDO_MAXIMO_BILLETERA_USD TRAZAS_HABILITADAS METRICAS_OTLP_HABILITADAS"); foreach(\App\Models\Application::find(13)->environment_variables()->orderBy("key")->get() as $v){ $x=trim((string)$v->value); echo $v->key."=".(in_array($v->key,$ver,true) ? $x : ($x==="" ? "(vacia)" : "(cargada)"))."\n"; }' 2>/dev/null | tee respaldos/valores-de-test.txt
 ```
 
 Una variable que no figura toma el valor por omisión del código. Pasarle el archivo a T2 y a la orquestadora: no tiene claves ni datos personales, porque de lo que no está en la lista no muestra el valor.
@@ -242,6 +246,7 @@ docker inspect -f 'init={{.HostConfig.Init}} control={{json .Config.Healthcheck}
 - Queda anotado en `respaldos/permisos-antes-del-pase.txt` qué permisos tenía el usuario antes de empezar.
 - **Usuario:** `superusuario` o `bypassrls` tiene que decir `t`. Si las dos dicen `f`, **parar**: la base rechazaría las semillas, no se podrían
   asignar roles y ningún cliente nuevo quedaría activo. No hace falta dar superusuario: alcanza con que quien administra PostgreSQL corra `ALTER ROLE <usuario> BYPASSRLS`.
+- **`crea_bases`** tiene que decir `t`, o `superusuario` decir `t`: el esquema nuevo se compara contra una base vacía que crea y borra. Si no, **parar**: `ALTER ROLE <usuario> CREATEDB`.
 - **Control de salud:** si `init` no dice `true` y el `Timeout` es de `3000000000` o menos, hay riesgo de que
   PostgreSQL se reinicie solo si la base queda bloqueada unos segundos. El paso 4-B lo corrige: no se puede saltear.
 
@@ -262,6 +267,8 @@ UNION ALL SELECT 'representantes de negocio sin rol', count(*) FROM publicidad.r
 UNION ALL SELECT 'comprobantes de publicidad repetidos', count(*) FROM (
  SELECT 1 FROM publicidad.factura_publicidad WHERE factura_electronica_id IS NOT NULL GROUP BY factura_electronica_id HAVING count(*) > 1
  UNION ALL SELECT 1 FROM erp.cuenta_por_cobrar WHERE origen_tipo = 'FACTURA_PUBLICIDAD' GROUP BY origen_id HAVING count(*) > 1) y
+UNION ALL SELECT 'cuotas acreditadas por un aviso que no confirmaba el pago', count(DISTINCT h.pago_id) FROM aportes.webhook_pasarela w JOIN aportes.historial_estado_webhook h ON h.webhook_id = w.id
+ WHERE h.estado_nuevo = 'PROCESADO' AND h.pago_id IS NOT NULL AND w.evento IS DISTINCT FROM 'pago.acreditado'
 UNION ALL SELECT 'tarifas cargadas, sin la de entrega', count(*) FROM tarifas.concepto_tarifa c JOIN tarifas.catalogo_hecho_generador h ON h.id = c.hecho_generador_id
  WHERE h.codigo <> 'ENTREGA_FONDO_ACREDITADA' AND (COALESCE(c.valor_porcentual, 0) > 0 OR COALESCE(c.valor_fijo, 0) > 0
   OR EXISTS (SELECT 1 FROM tarifas.regla_tarifa r WHERE r.concepto_tarifa_id = c.id AND (COALESCE(r.valor_porcentual, 0) > 0 OR COALESCE(r.valor_fijo, 0) > 0)));
@@ -283,6 +290,7 @@ Tiene que salir: `0` en todas (las entregas sin asiento solo se anotan, y se avi
 | Rescates de inversión viejos, o créditos pendientes con el importe viejo | **Parar.** Se resuelven uno por uno, con dos personas, siguiendo `docs/trabajo/2026-12-25-e11-rescate-de-inversion/evidencia/antes-de-desplegar.sql` (#1007) |
 | Cuentas con datos reales | Seguir y avisar: se corrigen con un guion versionado, no a mano |
 | Comprobantes de publicidad repetidos | **Parar.** El índice que lo impide no se podría crear. Los resuelve Contabilidad con E14, antes del pase |
+| Cuotas acreditadas por un aviso que no confirmaba el pago | Seguir y avisar a E6 cuántas son. Se reversan por el camino normal, **nunca a mano** |
 | Representantes sin rol | Seguir y anotar la cantidad: **dejan de entrar** hasta que alguien les asigne un rol desde Accesos. Hacerlo apenas termine el pase |
 | Tarifas cargadas | **Parar** y avisar: no se carga ninguna antes del arreglo de comisiones. La de la entrega de turno no cuenta: viene de fábrica |
 
@@ -491,6 +499,21 @@ sql -tAc "SELECT table_name || '.' || column_name || ': ' || coalesce(character_
 Tienen que salir las tres, y se anota cuánto dicen. Si dicen `150` no frena: el esquema nuevo las ensancha. El paso 3-B compara **todas** las columnas de la base, y después del paso 6
 las tres tienen que decir `255`.
 
+**Tamaño de las tablas**, para E10. Son conteos aproximados, sin datos de nadie:
+
+```bash
+sql -c "SELECT schemaname, relname, n_live_tup FROM pg_stat_user_tables WHERE n_live_tup > 1000 ORDER BY n_live_tup DESC LIMIT 60" | tee respaldos/tamanos.txt
+```
+
+**Gasto de publicidad pasado de su tope, si el pase trae #998.** Correr la consulta del punto 3 de `docs/operacion/facturacion-de-publicidad.md` (la versión del pase) con `sql -X`, y guardar la salida en
+`respaldos/`, nunca en el repositorio: tiene importes. Va a Contabilidad. Si dice `query would be affected by row-level security`, **parar**: es el mismo permiso del paso 2-B.
+
+**Nivel de identidad que se le pide al representante de un negocio, si el pase trae #977.** Lo decidió el usuario para TEST; sin esto nadie puede representar a un negocio:
+
+```bash
+grep -qx 'SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO' respaldos/valores-de-test.txt && echo SEGUIR || echo "PARAR: cargar SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO en Coolify y repetir el paso 1-D"
+```
+
 **Personas con funciones incompatibles.** Con la consulta que trae el pase. Cambiar `NUMERO`:
 
 ```bash
@@ -537,7 +560,7 @@ alguien lo mata a la fuerza, la copia queda, con datos reales: al volver a corre
 Última comprobación antes de cortar. Si no dice `SEGUIR`, **no pasar de acá**:
 
 ```bash
-[ "$(sql -tAc 'SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname = current_user')" = t ] && echo SEGUIR || echo "PARAR: falta BYPASSRLS, ver paso 2-B"
+[ "$(sql -tAc 'SELECT rolsuper OR (rolbypassrls AND rolcreatedb) FROM pg_roles WHERE rolname = current_user')" = t ] && echo SEGUIR || echo "PARAR: falta BYPASSRLS o CREATEDB, ver paso 2-B"
 ```
 
 El despliegue también se corta solo, sin escribir nada, si falta ese permiso. Se mira antes para no descubrirlo con TEST ya cerrado.
