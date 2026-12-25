@@ -12,13 +12,13 @@ import 'package:aportaya_movil/pantallas/identidad/pasos_alta/tarjeta_de_captura
 import 'package:aportaya_movil/pantallas/billetera/lista_de_movimientos.dart';
 import 'package:aportaya_movil/pantallas/notificaciones/dominio.dart';
 import 'package:aportaya_movil/pantallas/notificaciones/pantalla_de_bandeja.dart';
-import 'package:aportaya_movil/pantallas/notificaciones/proveedor_bandeja.dart';
 import 'package:aportaya_movil/pantallas/soporte/resumen_de_avance.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../comun.dart';
+import '../notificaciones/bandeja_de_prueba.dart';
 
 void main() {
   for (final brillo in Brightness.values) {
@@ -29,7 +29,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [bandejaProvider.overrideWith(_BandejaConMarca.new)],
+          overrides: [bandejaCon(_avisosDeMarca)],
           child: MaterialApp(
             theme: temaDesde(Tokens.claro, Brightness.light),
             darkTheme: temaDesde(Tokens.oscuro, Brightness.dark),
@@ -40,6 +40,7 @@ void main() {
           ),
         ),
       );
+      await tester.pump(const Duration(seconds: 1));
 
       expect(
         tester.widget<Icon>(find.byIcon(Icons.notifications_outlined)).color,
@@ -178,16 +179,13 @@ void main() {
   }
 }
 
-class _BandejaConMarca extends BandejaNotificaciones {
-  @override
-  List<Notificacion> build() => [
-    Notificacion(
-      id: 'aviso-marca',
-      titulo: 'Novedad de AportaYa',
-      detalle: 'Hay una actualización informativa.',
-      cuando: DateTime.utc(2026, 10, 13),
-      tono: 'marca',
-      leida: false,
-    ),
-  ];
-}
+final _avisosDeMarca = [
+  Notificacion(
+    id: 'aviso-marca',
+    titulo: 'Novedad de AportaYa',
+    detalle: 'Hay una actualización informativa.',
+    cuando: DateTime.utc(2026, 10, 13),
+    tono: 'marca',
+    leida: false,
+  ),
+];

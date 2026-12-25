@@ -1,4 +1,4 @@
-> **AVANCE: 30 / 43 — 69,8 %.** Once están en #978; las otras diecinueve, en este PR (`-h2`).
+> **AVANCE: 31 / 43 — 72,1 %.** Once están en #978, diecinueve en #999 y una (la bandeja) en esta rama.
 
 # Reporte — E8: push que dice lo que pasó, campañas con medición y anuncios
 
@@ -28,6 +28,7 @@
 | H2.S1.M8 | 401 y 403 por operación | `CampanasPushWebTest` | PASS, 24 |
 | H2.S2.M1 a M4 | Lista, editor con vista previa, prueba, aprobación, resultados, menú y capturas | specs + `visual-avisos.e2e.ts` | PASS |
 | H2.S1.M3 | La persona da y retira el permiso; queda versión, huella, fecha y origen, y `notificaciones` se entera por evento | `--tests '*CU181*'` | PASS · `evidencia/h2-permiso.txt` |
+| H4.S1.M4 | La persona lee sus avisos en la app, con la publicidad aparte y el contador en la campana, aunque el push no haya salido (CU-184) | `integrationTest --tests '*CU184*'` + `flutter test test/notificaciones` | PASS · `evidencia/h4-bandeja.txt` |
 | H4.S1.M2 | La app permite y retira el permiso con un interruptor, apagado por omisión | `flutter test test/identidad/permiso_de_avisos_test.dart` | PASS |
 | H2.S1.M9 a M14 | Arreglos de la revisión de R5: vencimiento, tope que cuenta la duda, `identidad` confirma el permiso, dos personas para el horario y el tope, y lo menor | `check` + `integrationTest` de `notificaciones` e `identidad` + `prueba_humo.sql` | PASS · `evidencia/h2-revision-r5.txt` |
 
@@ -41,7 +42,7 @@
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H3.S1.M1 a M4, H3.S1.M6 a M8, H4.S1.M1, M3 y M4 (10 microtareas) | TODO | nada externo; van en PR separados |
+| H3.S1.M1 a M4, H3.S1.M6 a M8, H4.S1.M1 y M3 (9 microtareas) | TODO | nada externo; van en PR separados |
 | H2.S3.M1 y M2 | DESCARTADO | pasaron a E5 y E12 |
 
 ## Evidencia
@@ -55,7 +56,7 @@
 - FCM y APNs reales y un teléfono: no hay credenciales.
 - Las capturas usan un doble de `publicidad`; el permiso real lo prueban las pruebas web.
 - Tocar un aviso real en la app: se probó la validación de la ruta, no el toque.
-- El orden entre el push y la bandeja en la app: la app todavía no lee la bandeja del servidor (H4.S1.M4).
+- La bandeja de la app contra el servidor real: cada lado se probó por separado.
 
 ## Desvíos del plan
 - Los clientes generados y `packages/simulado` se construyeron en el contenedor; no se versionan.

@@ -1,0 +1,18 @@
+CU-184 · la bandeja propia. Rama local, sobre #999.
+
+$ gradlew :servicios:notificaciones:check :servicios:notificaciones:webTest :servicios:notificaciones:integrationTest
+notificaciones: integrationTest 263 · test 142 · testBarrido 2 · webTest 99 (0 fallas, 0 salteadas)   BUILD SUCCESSFUL
+Con svc_notificaciones y PostgreSQL real: solo los propios aunque el rol sea privilegiado; 404 al marcar uno ajeno;
+marcar todos no tapa el que llegó después; la publicidad aparte del sorteo de un grupo; una fila por envío comercial;
+R-NOT-03 respetada; sin códigos de un solo uso; páginas sin repetidos.
+
+$ aplicar.sql + sembrar.sql sobre una base vacía
+rc 0; siembra 0; segunda siembra 0; 41 hechos las dos veces.
+
+$ flutter test --dart-define=PAGOS_DE_PRUEBA=true   (suite completa, antes de sumar «Mis compras»)
+05:23 +2603 ~1: All tests passed!
+$ flutter test destinos_de_enlaces_test ruta_del_aviso_test
++57: All tests passed!   Contraprueba con un destino inventado: «no hay pantalla en /alianzas/tienda/no-existe»
+
+24 goldens (datos, publicidad, vacía y error; tres anchos, dos temas, texto al 130 %), miradas.
+No cubierto: la app contra el servidor real; los avisos que E12 suma deben incluir IN_APP para quedar acá.
