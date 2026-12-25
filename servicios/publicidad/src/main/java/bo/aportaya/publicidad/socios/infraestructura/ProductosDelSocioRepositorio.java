@@ -21,7 +21,7 @@ public class ProductosDelSocioRepositorio {
 
     private static final String PRODUCTO =
             """
-            SELECT p.id, c.titulo, c.texto, c.url_recurso, p.precio, p.moneda, p.stock_total, p.stock_reservado,
+            SELECT p.id, c.titulo, c.texto, c.id AS pieza_id, c.url_recurso, p.precio, p.moneda, p.stock_total, p.stock_reservado,
                    p.entrega_estimada_dias, k.codigo AS categoria, p.estado, c.estado_moderacion,
                    (SELECT r.motivo FROM publicidad.revision_creativa r WHERE r.pieza_creativa_id = c.id
                      AND c.estado_moderacion = 'RECHAZADA' ORDER BY r.revisada_en DESC, r.id DESC LIMIT 1) AS motivo,
@@ -236,6 +236,7 @@ public class ProductosDelSocioRepositorio {
                 r.get("id", UUID.class),
                 r.get("titulo", String.class),
                 r.get("texto", String.class),
+                r.get("pieza_id", UUID.class),
                 r.get("url_recurso", String.class),
                 r.get("precio", BigDecimal.class),
                 r.get("moneda", String.class).trim(),

@@ -116,7 +116,7 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 2.0.0
+  version: 2.1.0
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -1205,7 +1205,7 @@ paths:
         Nombres normalizados (sin acentos ni mayusculas) y NIT contra cada lista vigente. Idempotente por
         `Idempotency-Key` (R-UIF-14 UNIQUE): la repetida devuelve el mismo cribado sin volver a cotejar. Con
         representante legal (`representanteUsuarioId`) coteja tambien su nombre y documento en el mismo cribado y suma
-        las coincidencias. Con coincidencias → COINCIDENCIA_POTENCIAL: esa fila ES el pendiente del oficial (no se
+        las coincidencias. Con `beneficiario` coteja solo a esa persona. Con coincidencias → COINCIDENCIA_POTENCIAL: esa fila ES el pendiente del oficial (no se
         levanta una alerta CU-44: brecha L3-A3, hoy no existe tal alerta); sin → SIN_COINCIDENCIA. Las listas sin
         respuesta → 503 con `Retry-After`, sin fila (falla cerrado). Los nombres viajan en el cuerpo (nunca en la URL, regla 90.2.2) y no se persisten.
       parameters:
@@ -2207,9 +2207,19 @@ components:
         referenciaId: { type: string, format: uuid, description: 'El socio comercial (publicidad), por valor' }
         razonSocial: { type: string, minLength: 2, maxLength: 150 }
         nit: { type: string, pattern: '^\d{5,15}$' }
-        representanteUsuarioId: { type: [string, 'null'], format: uuid, description: 'Si viene, se coteja tambien al representante legal: exige `representanteNombre` (si falta → 422 AP-CU143-12). No se persiste' }
+        representanteUsuarioId: { type: [string, 'null'], format: uuid, description: 'La cuenta del representante (tiene que existir en identidad). Si viene, se lo coteja tambien: exige `representanteNombre` (si falta → 422 AP-CU143-12). No se persiste' }
         representanteNombre: { type: [string, 'null'], minLength: 2, maxLength: 150, description: 'Nombre completo del representante, tomado de su expediente de identidad por publicidad. Viaja en el cuerpo y no se persiste' }
         representanteDocumento: { type: [string, 'null'], pattern: '^[A-Za-z0-9-]{4,20}$', description: 'Documento del representante (se coteja contra el identificador de cada registro). Opcional. No se persiste' }
+        beneficiario:
+          description: 'Un beneficiario final del negocio (2.1.0). Si viene, se coteja a esa persona y no a la empresa, que tiene su propio cribado. No necesita cuenta en AportaYa. No se persiste'
+          oneOf: [{ $ref: '#/components/schemas/BeneficiarioACribar' }, { type: 'null' }]
+    BeneficiarioACribar:
+      type: object
+      additionalProperties: false
+      required: [nombre, documento]
+      properties:
+        nombre: { type: string, minLength: 2, maxLength: 150 }
+        documento: { type: string, pattern: '^[A-Za-z0-9-]{4,20}$', description: 'Tal como se declaro: cedula con o sin extension, o pasaporte' }
     Cribado:
       type: object
       additionalProperties: false

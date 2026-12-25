@@ -35,7 +35,7 @@ describe('SeccionDeDecision · CU-143', () => {
     await esperar(f)
     const pedidos = http.match(URL)
     expect(pedidos.length).toBe(1)
-    expect(pedidos[0]!.request.body).toEqual({ decision: 'RECHAZAR', motivo: 'Documentos ilegibles' })
+    expect(pedidos[0]!.request.body).toEqual({ decision: 'RECHAZAR', motivo: 'Documentos ilegibles', version: 3 })
     pedidos[0]!.flush(expediente({ estado: 'RECHAZADO' }))
     await esperar(f)
     expect(cambio).toHaveBeenCalled()
@@ -52,7 +52,7 @@ describe('SeccionDeDecision · CU-143', () => {
     const confirmar = [...document.querySelectorAll('ap-dialogo-de-confirmacion button')].find((b) => b.textContent?.trim() === 'Aprobar') as HTMLButtonElement
     confirmar.click()
     await esperar(f)
-    expect(http.expectOne(URL).request.body).toEqual({ decision: 'APROBAR' })
+    expect(http.expectOne(URL).request.body).toEqual({ decision: 'APROBAR', version: 3 })
   })
 
   it('inválido · 409 AP-CU143-05 explica que faltan requisitos, conserva el motivo y pide refrescar la ficha', async () => {
@@ -73,7 +73,7 @@ describe('SeccionDeDecision · CU-143', () => {
 
   it('límite · quien abrió el expediente no ve «Aprobar» y se le explica por qué', async () => {
     configurar(['PUBLICIDAD_ANUNCIANTES'])
-    const f = await montarCon(SeccionDeDecision, { expediente: expediente({ abiertoPorMi: true }) })
+    const f = await montarCon(SeccionDeDecision, { expediente: expediente({ cargadoPorMi: true }) })
     const opciones = [...(f.nativeElement as HTMLElement).querySelectorAll('ap-lista-de-opciones option')].map((o) => o.textContent?.trim())
     expect(opciones).not.toContain('Aprobar')
     expect(texto(f)).toContain('lo tiene que aprobar otro operador')

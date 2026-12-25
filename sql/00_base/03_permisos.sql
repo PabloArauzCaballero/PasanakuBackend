@@ -147,6 +147,7 @@ GRANT SELECT ON ALL TABLES IN SCHEMA comun TO rol_auditor;
 REVOKE UPDATE, DELETE ON garantia.abono_recuperacion FROM svc_garantia;
 REVOKE UPDATE, DELETE ON cumplimiento.aceptacion_contrato FROM svc_cumplimiento;
 REVOKE UPDATE, DELETE ON cumplimiento.acta_comite FROM svc_cumplimiento;
+REVOKE UPDATE, DELETE ON publicidad.actuacion_expediente_kyb FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON grupos.alta_grupo FROM svc_grupos;
 REVOKE UPDATE, DELETE ON nucleo_financiero.asiento_contable FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_aportes;

@@ -27,8 +27,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 /** CU-147 con CU-112 · un producto aprobado que se corrige se revisa otra vez, las veces que haga falta, y vuelve a venderse. */
 class CU147ProductoCorregidoTest extends BaseDeSocios {
 
-    private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0};
-
     private CU112ModerarPieza cu112;
     private UUID socio;
     private UUID admin;
@@ -64,7 +62,7 @@ class CU147ProductoCorregidoTest extends BaseDeSocios {
 
     private ProductoDelSocio corregir(String que, String valor) {
         return switch (que) {
-            case "imagen" -> cu147.imagen(socio, producto, PNG, portal(admin), false);
+            case "imagen" -> cu147.imagen(socio, producto, png(), portal(admin), false);
             case "titulo" -> editar(new Datos(valor, null, null, null, null, null, null));
             default -> editar(new Datos(null, valor, null, null, null, null, null));
         };
