@@ -19,6 +19,7 @@ describe('rutasOperacion · permisos del contrato (lote L1)', () => {
   it.each([
     ['recargas', 'RECARGA_VER'],
     ['recargas/:ordenId', 'RECARGA_VER'],
+    ['retiros-pendientes', 'AUDITORIA_LEER'],
     ['custodia', 'AUDITORIA_LEER'],
     ['cierres-diarios', 'AUDITORIA_LEER'],
     ['reversos', 'AUDITORIA_LEER'],
@@ -30,8 +31,8 @@ describe('rutasOperacion · permisos del contrato (lote L1)', () => {
     expect(pasa(path, [permiso])).toBe(true)
   })
 
-  it('F2.L4.M01: no hay ruta de bandeja ni de aprobación de retiros', () => {
-    expect(rutasOperacion.filter((r) => /^retiros/.test(r.path ?? ''))).toEqual([])
+  it('F2.L4.M01: no hay ruta de aprobación de retiros; la única es la lista de solo lectura (condición 133)', () => {
+    expect(rutasOperacion.map((r) => r.path).filter((p) => /retiro/.test(p ?? ''))).toEqual(['retiros-pendientes'])
   })
 
   it('sin el permiso no monta: redirige al tablero', () => {
