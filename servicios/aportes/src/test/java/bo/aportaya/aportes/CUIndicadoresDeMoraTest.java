@@ -64,7 +64,8 @@ class CUIndicadoresDeMoraTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("cuadre: pagar hoy una obligación vencida suma a lo cobrado tarde y la saca del dinero en mora")
+    @DisplayName(
+            "cuadre: pagar hoy una obligación vencida suma a lo cobrado tarde y la saca del dinero en mora; reversarlo lo quita")
     void pagoTarde() {
         UUID usuario = fixtura.usuario();
         var o = fixtura.obligacion(usuario, "500.00", -10);
@@ -87,6 +88,22 @@ class CUIndicadoresDeMoraTest extends BaseDeAportes {
         var moraDespues = leer(d -> repositorio.dineroEnMora(d, hoy().plusDays(1), "BOB"));
         assertThat(tardeDespues.total().subtract(tardeAntes.total())).isEqualByComparingTo("500.00");
         assertThat(moraAntes.total().subtract(moraDespues.total())).isEqualByComparingTo("500.00");
+
+        dsl.execute(
+                """
+                INSERT INTO aportes.historial_estado_pago (pago_id, estado_anterior, estado_nuevo, motivo, fecha_hora)
+                SELECT id, 'ACREDITADO', 'REVERSADO', 'prueba de tablero', now() + interval '1 second'
+                  FROM aportes.pago WHERE obligacion_id = ?
+                """,
+                o.id());
+        assertThat(leer(d -> repositorio.cobradoTarde(d, hoy().minusDays(1), hoy().plusDays(1), "BOB"))
+                        .total())
+                .isEqualByComparingTo(tardeAntes.total());
+        var calculado = leer(d ->
+                        new IndicadoresDeMora(repositorio, Reloj.delSistema()).calcular(d, PeriodoDeTablero.dia(hoy())))
+                .get(2);
+        assertThat(calculado.indicador().codigo()).isEqualTo("PENDIENTES_COBRADOS_PROPIO");
+        assertThat(calculado.reconstruible()).as("corrige lo ya publicado").isTrue();
     }
 
     @Test

@@ -53,7 +53,7 @@ public class IndicadoresDeMora implements CalculadorDeIndicadores {
                                 null),
                         "Tasa de mora"),
                 new Calculado(enMora, "Dinero en mora"),
-                new Calculado(
+                Calculado.reconstruible(
                         Indicador.publicar(
                                 new Definicion("PENDIENTES_COBRADOS_PROPIO", Unidad.DINERO, 0, false),
                                 Medicion.de(Dinero.de(tarde.total(), MONEDA), tarde.casos()),
