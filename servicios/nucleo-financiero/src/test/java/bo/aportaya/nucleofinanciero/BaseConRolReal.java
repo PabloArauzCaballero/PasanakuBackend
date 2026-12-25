@@ -73,6 +73,7 @@ abstract class BaseConRolReal extends BaseDeBilletera {
         registro.add("URL_ENTREGAS", otros::url);
         registro.add("URL_PUBLICIDAD", otros::url);
         registro.add("URL_TARIFAS", otros::url);
+        registro.add("URL_GRUPOS", otros::url);
     }
 
     @Autowired
@@ -127,7 +128,7 @@ abstract class BaseConRolReal extends BaseDeBilletera {
         String mfa = evidencia == null ? "" : ",\"evidenciaMfa\":\"" + evidencia + "\"";
         return enviar(
                 persona,
-                "/billetera/retiros",
+                post("/billetera/retiros"),
                 clave,
                 """
                 {"cuentaBilleteraId":"%s","monto":{"monto":"%s","moneda":"BOB"},"instrumentoDestinoId":"%s"%s}"""

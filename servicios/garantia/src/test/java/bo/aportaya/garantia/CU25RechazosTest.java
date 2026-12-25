@@ -10,6 +10,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.UUID;
@@ -61,7 +62,7 @@ class CU25RechazosTest extends BaseDeGarantia {
                         "Tres avisos acusados",
                         null,
                         null),
-                c.gestor()));
+                ComoElServicio.operador(c.gestor())));
     }
 
     @Test
@@ -112,7 +113,7 @@ class CU25RechazosTest extends BaseDeGarantia {
         Caso c = caso();
         SalidaDeclaracion expediente = declarar(c);
 
-        var fila = dsl.fetchOne(
+        var fila = dslFixtura.fetchOne(
                 "SELECT notificado_en, fecha_limite_subsanacion FROM garantia.registro_incumplimiento WHERE id = ?",
                 expediente.expedienteId());
         assertThat(fila.get("fecha_limite_subsanacion", OffsetDateTime.class))
@@ -147,7 +148,7 @@ class CU25RechazosTest extends BaseDeGarantia {
                 .isEqualTo(1);
 
         // Vencido el plazo, el descargo se rechaza con la fecha a la vista.
-        dsl.execute(
+        dslFixtura.execute(
                 "INSERT INTO garantia.historial_estado_incumplimiento (id, registro_id, estado_anterior, estado_nuevo, motivo, es_automatico, fecha_hora) VALUES (gen_random_uuid(), ?, 'NOTIFICADO', 'EN_GESTION_COBRANZA', 'plazo vencido', true, now())",
                 expediente.expedienteId());
         assertThat(contar(
@@ -164,7 +165,8 @@ class CU25RechazosTest extends BaseDeGarantia {
         // movil.
         Caso c = caso();
         SalidaDeclaracion expediente = declarar(c);
-        UUID evidenciaId = dsl.fetchOne(
+        UUID evidenciaId = dslFixtura
+                .fetchOne(
                         "SELECT id FROM garantia.evidencia_incumplimiento WHERE registro_id = ?",
                         expediente.expedienteId())
                 .get("id", UUID.class);
@@ -197,7 +199,7 @@ class CU25RechazosTest extends BaseDeGarantia {
                                 null,
                                 null,
                                 null),
-                        otro.gestor())))
+                        ComoElServicio.operador(otro.gestor()))))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("sin evidencia");
     }

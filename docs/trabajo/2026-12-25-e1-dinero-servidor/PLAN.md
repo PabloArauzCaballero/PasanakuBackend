@@ -33,13 +33,13 @@ No verificado: el texto completo de EMVCo y del conjunto de códigos externos de
 - IN: lo de arriba, solo en `servicios/nucleo-financiero`, `servicios/entregas` (campo `moneda` en «mi cuenta»), contratos, `scripts/modelo.py` (prefijo), archivos generados de gateway/compose/postman, `docs/flujos` del retiro.
 - OUT: `apps/*`, `servicios/publicidad`, `conversaciones`, `identidad`; archivos del PR #971 (`AsientoRepositorio`, `SobreDeEvento`, `ConsumoDeComisionDevuelta*`, README de nucleo); asiento de transferencias entre personas; retiro del socio (sigue detrás de su bandera); proveedor real de desembolso.
 - Ambigüedades registradas:
-  - **A1** La cuenta de retiro es la misma que la de cobro. Supuesto dado por la orquestadora, SIN CONFIRMAR → usuario.
-  - **A2** El pago por QR en el local usa el mismo hecho generador de `tarifas` que la compra en la tienda (`COMPRA_A_ALIADO`, hoy gratuito) → usuario.
+  - **A1** La cuenta de retiro es la misma que la de cobro. Supuesto dado por la orquestadora, CERRADA por el usuario (2026-12-25): una sola cuenta.
+  - **A2** El pago por QR en el local usa el mismo hecho generador de `tarifas` que la compra en la tienda (`COMPRA_A_ALIADO`, hoy gratuito). CERRADA por el usuario: comisión cero, explícita (H4.S2.M9).
   - **A3** Consume el límite `TRANSFERENCIA`: el catálogo no tiene uno de compra y no se inventa (97.5.4) → Cumplimiento.
   - **A4** CERRADA (usuario, 2026-12-25, por la orquestadora): el pago por QR pide SIEMPRE segundo factor, cobre una persona o un negocio (H4.S1.M5). Siguen abiertas, sin tocar: la transferencia entre personas sin QR y la compra en la tienda → usuario.
   - **A7** La evidencia del pago por QR usa el propósito `RETIRO` de identidad (el único que se liga a cuenta, destino, monto y clave para una persona). `AtaduraDeEvidencia` es solo para operadores, y un propósito propio (`PAGO_QR`) toca además `CU04StepUp`, `LigaduraDeRetiro` y un CHECK de la base de identidad, fuera de lo autorizado → orquestadora.
   - **A5** El costo del retiro va entero a ingresos (hoy es gratuito); si algún día lleva impuesto hay que separar la línea → Contabilidad.
-  - **A8** La cuota pagada con saldo desde `aportes` no pide segundo factor: la orquestadora se lo pregunta al usuario. No se toca.
+  - **A8** Cerrada por el usuario (2026-12-25): la cuota pagada con saldo también pide segunda confirmación. Ver H4.S2.M12.
   - **A9** El débito y el rescate de inversiones no escriben asiento (C-5, lo confirmó E11 leyendo `CU13EjecutarConDestino` y `CU12AcreditarRescate`): fuera de alcance → Contabilidad.
   - **A6** Emiten QR del negocio ADMIN y VENTAS; ATENCIÓN no → usuario.
 
@@ -113,12 +113,17 @@ No verificado: el texto completo de EMVCo y del conjunto de códigos externos de
 **DoD:** matriz de cruce entre los cuatro propósitos con el rol real. **Estado:** EN CURSO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H4.S2.M1 | identidad firma `PAGO_QR`, `TRANSFERENCIA` y `COMPRA` (2.7.0) | Cada uno con su huella del pacto; sin ligadura AP-CU04-12 | `:servicios:identidad:integrationTest --tests '*CU04StepUp*'` PASS | EN CURSO |
-| H4.S2.M2 | `transferirSaldo` exige la evidencia, también hacia un grupo | Sin ella AP-CU12-15; de otro acto AP-CU12-16; reintento igual | `integrationTest --tests '*CU12TransferenciaConfirmada*'` PASS | EN CURSO |
-| H4.S2.M3 | `retenerSaldo` de una compra exige la evidencia que transporta publicidad | AP-CU13-12 / AP-CU13-13 | `integrationTest --tests '*CU13CompraConfirmada*'` PASS | EN CURSO |
-| H4.S2.M4 | Cruce de los cuatro actos | Solo pasa la evidencia propia | `integrationTest --tests '*CU12ConfirmacionCruzada*'` PASS | EN CURSO |
-| H4.S2.M5 | Interruptores de convivencia: encendidos por omisión, apagados solo en TEST desplegado, con aviso al arrancar y métrica; en producción impiden arrancar | Contexto no levanta en producción | `integrationTest --tests '*ArranqueSimulaciones*'` PASS | EN CURSO |
-| H4.S2.M6 | Volver a encender los dos interruptores en TEST | Los dos en `true` en el compose desplegado | `python3 scripts/generar_compose.py --coolify` sin diff | TODO: lo destraba que E2 y E3 estén en `dev`; F1 avisa |
+| H4.S2.M1 | identidad firma `PAGO_QR`, `TRANSFERENCIA` y `COMPRA` (2.7.0) | Cada uno con su huella del pacto; sin ligadura AP-CU04-12 | `:servicios:identidad:integrationTest --tests '*CU04StepUp*'` PASS | HECHO (`evidencia/regresion-4.txt`) |
+| H4.S2.M2 | `transferirSaldo` exige la evidencia, también hacia un grupo | Sin ella AP-CU12-15; de otro acto AP-CU12-16; reintento igual | `integrationTest --tests '*CU12TransferenciaConfirmada*'` PASS | HECHO (`evidencia/regresion-4.txt`) |
+| H4.S2.M3 | `retenerSaldo` de una compra exige la evidencia que transporta publicidad | AP-CU13-12 / AP-CU13-13 | `integrationTest --tests '*CU13CompraConfirmada*'` PASS | HECHO (`evidencia/regresion-4.txt`) |
+| H4.S2.M4 | Cruce de los cuatro actos | Solo pasa la evidencia propia | `integrationTest --tests '*CU12ConfirmacionCruzada*'` PASS | HECHO (`evidencia/regresion-4.txt`) |
+| H4.S2.M5 | Interruptores de convivencia: encendidos por omisión, apagados solo en TEST desplegado, con aviso al arrancar y métrica; en producción impiden arrancar | Contexto no levanta en producción | `integrationTest --tests '*ArranqueSimulaciones*'` PASS; con los nombres de variable del compose, `*CU13ConvivenciaSinConfirmar*` PASS | HECHO (`evidencia/regresion-4.txt`) |
+| H4.S2.M8 | AP-CU04-11 informa desde cuándo se puede volver a confirmar (`detalle.habilitadoDesde`) | La persona recibe la fecha, con el rol real | `:servicios:identidad:integrationTest --tests '*CU04StepUpDePersonaConRolReal*'` PASS | HECHO (`evidencia/regresion-4.txt`) |
+| H4.S2.M9 | Comisión cero del pago por QR, explícita en la configuración (decisión del usuario) | Con una tarifa cargada para la tienda, el QR sigue en cero | `integrationTest --tests '*CU12PagoANegocioPorQr*'` PASS | TODO: PR siguiente |
+| H4.S2.M10 | Cotizar retiro y recarga con los nombres del catálogo de `tarifas` (hallazgo de T2) | Con una tarifa cargada en el catálogo, se cobra | `integrationTest --tests '*ContraTarifasReal*'` PASS | TODO: PR siguiente |
+| H4.S2.M11 | 24 horas de espera para una cuenta nueva (decisión del usuario): unidad, borde y cómo se carga | 23:59 rechaza, 24:00 deja, y el rechazo dice desde cuándo | `:servicios:nucleo-financiero:integrationTest --tests '*CU11RetiroRechazado*'` PASS | TODO: PR siguiente |
+| H4.S2.M12 | Segunda confirmación al pagar una cuota con saldo (`PAGO_CUOTA`, decisión del usuario) | Sin ella no se mueve saldo | pruebas de `aportes` e identidad | TODO: PR siguiente |
+| H4.S2.M6 | Encender los dos interruptores en TEST: la omisión de `docker-compose.coolify.yml` pasa a `true` | Los dos en `true` en el compose desplegado | `python3 scripts/generar_compose.py --coolify` sin diff | TODO: escrito en la rama `…-h7`. **Quién:** E1 abre el PR y F1 lo fusiona. **Cuándo:** junto con la app de E2 (`-h3`), la de E4 (`-h2`) y `publicidad` de E3, y con el pacto publicidad → nucleo en verde. Antes, una app vieja no sabría pedir el código |
 | H4.S2.M7 | El correo del código dice qué se autoriza | Un texto por operación, sin cuenta ni importe | `:servicios:identidad:test --tests '*PlantillaCorreo*'` PASS | TODO: PR aparte, después de que E7 se fusione |
 
 ## H5 — Libro de asientos para operadores
@@ -139,8 +144,8 @@ No verificado: el texto completo de EMVCo y del conjunto de códigos externos de
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H6.S1.M1 | Regresión de `nucleo-financiero` y `entregas` | 0 fallos | `check`, `test`, `webTest`, `integrationTest` | HECHO (`evidencia/regresion-2.txt`) |
-| H6.S1.M2 | Generados al día (gateway, compose, postman, catálogos, flujos) | sin deriva | scripts `--verificar` | A MEDIAS: gateway, compose, postman, catálogos, simulado y flujos al día; faltan los clientes Dart |
-| H6.S1.M3 | REPORTE, PR a `dev` y aviso | PR abierto | URL del PR | EN CURSO: PR 1 abierto; falta el PR 2 |
+| H6.S1.M2 | Generados al día (gateway, compose, postman, catálogos, flujos) | sin deriva | scripts `--verificar` | A MEDIAS: al día gateway, compose, postman, catálogos, simulado, flujos y clientes Dart; 32 esquemas de eventos con deriva que ya estaban en `dev` |
+| H6.S1.M3 | REPORTE, PR a `dev` y aviso | PR abierto | URL del PR | A MEDIAS: PR 1 y PR 2 abiertos; faltan los de M9 a M12, M6 y M7 |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

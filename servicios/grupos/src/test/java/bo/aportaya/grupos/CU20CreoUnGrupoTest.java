@@ -37,7 +37,8 @@ class CU20CreoUnGrupoTest extends BaseDeCU20 {
         transaccion.execute(tx -> crearGrupo.ejecutar(pedido, contexto()));
 
         assertThat(consultas.creoUnGrupo(dsl, creador)).isTrue();
-        assertThat(dsl.fetchOne("SELECT count(*)::int FROM grupos.alta_grupo WHERE grupo_id = ?", primero.grupoId())
+        assertThat(dslFixtura
+                        .fetchOne("SELECT count(*)::int FROM grupos.alta_grupo WHERE grupo_id = ?", primero.grupoId())
                         .get(0, Integer.class))
                 .isEqualTo(1);
     }

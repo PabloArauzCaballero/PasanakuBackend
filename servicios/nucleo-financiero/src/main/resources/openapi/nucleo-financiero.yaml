@@ -40,8 +40,10 @@
 #   AP-CU11-20  CURSOR_NO_VALIDO     · listarMisRetiros: el cursor no se puede leer (2.2.0)
 #   AP-CU12-12  NEGOCIO_NO_VERIFICABLE · no se pudo confirmar que el negocio este activo: no se paga (2.2.0)
 #   AP-CU12-13  NEGOCIO_NO_HABILITADO · el negocio del QR no existe o no esta ACTIVO (2.2.0)
-#   AP-CU12-15  SEGUNDO_FACTOR_REQUERIDO · pagarQr sin evidenciaMfa: no se paga (3.0.0)
-#   AP-CU12-16  SEGUNDO_FACTOR_INVALIDO · la evidencia vencio, se uso, o confirma otra cosa: no se paga (3.0.0)
+#   AP-CU12-15  SEGUNDO_FACTOR_REQUERIDO · pagarQr o transferirSaldo sin evidenciaMfa: no se mueve saldo (3.0.0)
+#   AP-CU12-16  SEGUNDO_FACTOR_INVALIDO · la evidencia vencio, se uso, o confirma otra cosa: no se mueve saldo (3.0.0)
+#   AP-CU13-12  SEGUNDO_FACTOR_REQUERIDO · retenerSaldo de una compra sin evidenciaMfa (3.0.0)
+#   AP-CU13-13  SEGUNDO_FACTOR_INVALIDO · idem, vencida, usada o de otra cosa: no se aparta saldo (3.0.0)
 #   AP-CU12-14  REPARTO_NO_VERIFICABLE · tarifas no informo la comision del pago al negocio y no hay un pago hecho con esa clave (2.2.0).
 #                                            No afirma que no se cobro: reintentar con la MISMA clave devuelve el comprobante si ya se hizo
 #   AP-CU10-09  RECARGA_NO_ENCONTRADA · 404 de verRecarga: la orden no existe o no es de quien pregunta (1.11.0)
@@ -63,15 +65,21 @@ info:
     `resumirControlContable`, `listarMovimientosPorRevisar`, `listarAsientosQueNoCuadran` y `exportarAsientos`.
 
 
-    3.0.0 (2026-12-25) · EL PAGO POR QR PIDE SIEMPRE SEGUNDO FACTOR (decision del usuario). CAMBIO INCOMPATIBLE (regla
-    98.1.3), por eso major: `pagarQr` sin `evidenciaMfa` se rechaza con AP-CU12-15, sin importar el monto ni si cobra una
-    persona o un negocio. Es el mismo mecanismo del retiro: `leerQr` devuelve `destinoDeConfirmacion`; la app abre en
-    identidad un desafio `proposito: RETIRO` con `ligadura` (`cuentaBilleteraId` = la que paga, `instrumentoDestinoId` =
-    ese `destinoDeConfirmacion`, `monto`, `moneda` y `claveIdempotencia` = la `Idempotency-Key` del pago) y manda la
-    evidencia. Vencida, ya usada, sin ligar, de un retiro, de otro QR, otra billetera, otro importe u otra clave:
-    AP-CU12-16 y no se mueve saldo. Repetir un pago ya hecho con la misma clave devuelve el original sin pedir evidencia.
-    Suma `pagadoEn` a `SalidaPagoQr`. Consumidores: la app (que todavia no llama a `pagarQr`). No cambian la transferencia
-    entre personas sin QR ni la compra en la tienda: decision pendiente.
+    3.0.0 (2026-12-25) · PAGAR POR QR, TRANSFERIR Y COMPRAR PIDEN SIEMPRE SEGUNDO FACTOR (decision del usuario, sin importar
+    el monto). CAMBIO INCOMPATIBLE (regla 98.1.3), por eso major: `pagarQr`, `transferirSaldo` y `retenerSaldo` con motivo
+    `COMPRA_A_ALIADO` sin `evidenciaMfa` se rechazan (AP-CU12-15; la compra, AP-CU13-12) y no se mueve ni se aparta saldo.
+    COMO SE CONFIRMA: (a) se pide el `destinoDeConfirmacion` (`leerQr`, `consultarDestinoDeTransferencia` o
+    `consultarDestinoDeCompra`); (b) se abre en identidad 2.7.0 un desafio con `proposito` PAGO_QR, TRANSFERENCIA o COMPRA y su
+    `ligadura`: `cuentaBilleteraId` = la que paga, `instrumentoDestinoId` = `destinoDeConfirmacion`, `monto`, `moneda` y
+    `claveIdempotencia` = la `Idempotency-Key` del acto; (c) se manda la evidencia. Es de un solo uso y se gasta con el
+    movimiento: si no se paga, sigue sirviendo hasta vencer. Vencida, ya usada, sin ligar, de otra persona, de otro proposito,
+    billetera, destino, importe o clave: AP-CU12-16 (compra, AP-CU13-13). Repetir un acto ya hecho con la misma clave devuelve
+    el original sin pedir evidencia. COMPRA: publicidad transporta `evidenciaMfa`, `publicacionId` y `claveDeCompra` (la
+    `Idempotency-Key` que uso la persona) y no los guarda ni los registra; aca se verifican. CONVIVENCIA: solo en los perfiles de
+    prueba, `TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` en false admiten la ausencia mientras se
+    actualizan la app y publicidad; en produccion ese valor impide arrancar. Una evidencia presente se valida siempre. ORDEN DE
+    DESPLIEGUE: base, identidad 2.7.0, nucleo-financiero, publicidad y app. Consumidores: app (transferir), publicidad (comprar).
+    `SalidaPagoQr` suma `pagadoEn`.
 
 
     2.2.0 (2026-12-25, sin publicar aparte) · DINERO DE PUNTA A PUNTA, aditivo en la forma. (1) RETIRO (CU-11): `instrumentoDestinoId` de
@@ -479,6 +487,8 @@ paths:
         [CONTRATO] Retener no es debitar: el dinero sigue siendo del titular y por eso
         se ve como retenido y no desaparece. Lo que cambia es que deja de estar
         disponible mientras dure el motivo.
+        Una compra (`COMPRA_A_ALIADO`) pide siempre el segundo factor de quien compra (3.0.0, `proposito: COMPRA`). Los
+        otros motivos no cambian.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -495,7 +505,7 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU13-01 SALDO_INSUFICIENTE · AP-CU13-02 VENCIMIENTO_REQUERIDO
-          # AP-CU13-03 RETENCION_YA_EJECUTADA
+          # AP-CU13-03 RETENCION_YA_EJECUTADA · AP-CU13-12 SEGUNDO_FACTOR_REQUERIDO · AP-CU13-13 SEGUNDO_FACTOR_INVALIDO
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -966,7 +976,9 @@ paths:
         La unica operacion donde el dinero no entra ni sale del sistema: cambia de
         bolsillo, y el saldo total permanece constante. Las dos cuentas se bloquean
         en orden de identificador — dos transferencias cruzadas que bloqueen cada
-        una primero la suya se esperan para siempre.
+        una primero la suya se esperan para siempre. Siempre pide segundo factor (3.0.0), tambien hacia un grupo: la
+        evidencia (`proposito: TRANSFERENCIA`) confirma la billetera, el `destinoDeConfirmacion`, el importe, la moneda y
+        la `Idempotency-Key`. Si el alias paso a ser de otra persona despues de confirmar, se rechaza.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -984,7 +996,52 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU12-01 SALDO_INSUFICIENTE          · AP-CU12-02 DESTINO_INEXISTENTE
           # AP-CU12-03 CUENTA_DESTINO_NO_OPERATIVA · AP-CU12-04 LIMITE_EXCEDIDO
-          # AP-CU12-05 P2P_NO_HABILITADO
+          # AP-CU12-05 P2P_NO_HABILITADO · AP-CU12-15 SEGUNDO_FACTOR_REQUERIDO · AP-CU12-16 SEGUNDO_FACTOR_INVALIDO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/transferencias/destino:
+    post:
+      operationId: consultarDestinoDeTransferencia   # CU-12 (3.0.0)
+      summary: A quien va una transferencia, antes de confirmarla
+      description: >-
+        No mueve nada. Resuelve el alias o el grupo a su cuenta y devuelve el identificador que se confirma con el segundo
+        factor. El destino viaja en el cuerpo, nunca en la URL.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDestinoDeTransferencia' }
+      responses:
+        '200':
+          description: El destino, con la cuenta enmascarada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DestinoPorConfirmar' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU12-02 DESTINO_INEXISTENTE
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/compras/destino:
+    post:
+      operationId: consultarDestinoDeCompra          # CU-13 / CU-139 (3.0.0)
+      summary: El identificador de una compra, para confirmarla con el segundo factor
+      description: >-
+        No mueve ni consulta nada: resume la publicacion y su negocio en el `destinoDeConfirmacion` que va en la ligadura.
+        No dice si la publicacion existe ni si esta a la venta: eso lo decide publicidad al comprar.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDestinoDeCompra' }
+      responses:
+        '200':
+          description: El identificador
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DestinoPorConfirmar' }
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2297,6 +2354,39 @@ components:
         monto:        { $ref: '#/components/schemas/Importe' }
         concepto:     { type: string, maxLength: 140 }
         obligacionId: { type: string, format: uuid }
+        evidenciaMfa:
+          type: string
+          maxLength: 4096
+          description: >-
+            El JWT de step-up de identidad (`proposito: TRANSFERENCIA`) ligado a ESTA transferencia (3.0.0). Sin el, 422
+            AP-CU12-15, salvo al repetir una ya hecha con la misma Idempotency-Key.
+    EntradaDestinoDeTransferencia:
+      type: object
+      additionalProperties: false
+      required: [tipo, valor]
+      properties:
+        tipo:  { type: string, enum: [ALIAS, GRUPO] }
+        valor: { type: string, maxLength: 120 }
+    EntradaDestinoDeCompra:
+      type: object
+      additionalProperties: false
+      required: [publicacionId, socioComercialId]
+      properties:
+        publicacionId: { type: string, format: uuid }
+        socioComercialId:
+          type: string
+          format: uuid
+          description: El negocio que vende. Sin el, el destino no coincide con el de la retencion y la compra se rechaza (AP-CU13-13)
+    DestinoPorConfirmar:
+      type: object
+      additionalProperties: false
+      required: [destinoDeConfirmacion]
+      properties:
+        destinoDeConfirmacion:
+          type: string
+          format: uuid
+          description: Va como `instrumentoDestinoId` en la ligadura del desafio de identidad
+        destinatario: { type: string, maxLength: 20, description: 'Numero de cuenta enmascarado; solo en una transferencia' }
     SalidaTransferencia:
       type: object
       additionalProperties: false
@@ -2677,6 +2767,19 @@ components:
             1.10.0 (MKT Ola 2, aditivo y opcional): el socio de la compra retenida. Solo con motivo COMPRA_A_ALIADO;
             con otro motivo → 422 AP-CU13-05. Con el, `pagarAlAliado` acredita la cuenta SOCIO_COMERCIAL del socio y
             `porLiberar` del portal sale de las retenciones (regla 91.1.5). Sin el, se acredita OBLIGACION_ALIADOS como en 1.9.0.
+        confirmacionDeCompra:
+          description: 3.0.0 · obligatoria con motivo COMPRA_A_ALIADO; con otro motivo → 422 AP-CU13-05.
+          $ref: '#/components/schemas/ConfirmacionDeCompra'
+    ConfirmacionDeCompra:
+      type: object
+      additionalProperties: false
+      description: >-
+        Lo que la persona confirmo. La publicacion y el negocio los pone publicidad de SUS datos, no de lo que mando la app.
+      required: [publicacionId, claveDeCompra, evidenciaMfa]
+      properties:
+        publicacionId: { type: string, format: uuid }
+        claveDeCompra: { type: string, minLength: 1, maxLength: 80, description: La Idempotency-Key con que la persona compro }
+        evidenciaMfa: { type: string, minLength: 1, maxLength: 4096, description: 'El JWT de step-up (`proposito: COMPRA`)' }
     SalidaRetencion:
       type: object
       additionalProperties: false
@@ -3005,7 +3108,7 @@ components:
           type: string
           maxLength: 4096
           description: >-
-            El JWT de step-up de identidad ligado a ESTE pago. Obligatoria (sin ella, 422 AP-CU12-15), salvo al repetir
+            El JWT de step-up de identidad (`proposito: PAGO_QR`) ligado a ESTE pago. Obligatoria (sin ella, 422 AP-CU12-15), salvo al repetir
             un pago ya hecho con la misma Idempotency-Key.
         monto:
           $ref: '#/components/schemas/Importe'

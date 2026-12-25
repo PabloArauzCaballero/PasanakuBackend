@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:aportaya_diseno/atomos/campo_busqueda.dart';
+import 'package:aportaya_diseno/atomos/campo.dart';
 import 'package:flutter/material.dart';
 
 import 'dominio/filtros_de_la_tienda.dart';
@@ -56,10 +56,26 @@ class _BuscadorDeLaTiendaState extends State<BuscadorDeLaTienda> {
   }
 
   @override
-  Widget build(BuildContext context) => CampoBusqueda(
+  Widget build(BuildContext context) => Campo(
     key: const ValueKey('tienda-buscar'),
+    // Sin renglón de etiqueta: la lupa y el ejemplo dicen qué es, y el lector lee el nombre. Son
+    // 20 dp más de fotos en la primera pantalla.
+    etiqueta: '',
+    etiquetaSemantica: TextosDeFiltros.buscar,
+    ejemplo: TextosDeFiltros.buscar,
     controlador: _controlador,
-    etiqueta: TextosDeFiltros.buscar,
+    icono: Icons.search,
+    accionDeTeclado: TextInputAction.search,
     onSubmitted: _ya,
+    sufijo: ListenableBuilder(
+      listenable: _controlador,
+      builder: (context, _) => _controlador.text.isEmpty
+          ? const SizedBox.shrink()
+          : IconButton(
+              tooltip: TextosDeFiltros.borrarBusqueda,
+              icon: const Icon(Icons.close),
+              onPressed: _controlador.clear,
+            ),
+    ),
   );
 }

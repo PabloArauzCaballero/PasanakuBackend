@@ -34,7 +34,7 @@ import org.springframework.stereotype.Component;
  *       trae {@code aportaya}; son audiencias DISTINTAS a proposito).
  *   <li>{@code sub} coincide con el usuario de la sesion que pide el retiro — una
  *       evidencia valida de OTRO usuario no sirve para esta operacion.
- *   <li>{@code proposito = RETIRO}.
+ *   <li>{@code proposito}: el del acto que se ejecuta ({@code RETIRO} salvo en {@link #evidenciaPara}).
  *   <li>{@code acr = mfa}.
  *   <li>F1.L4.M17: el claim {@code ligadura} = huella de (cuenta, destino, monto, moneda, clave) coincide con el
  *       retiro que se ejecuta ({@link LigaduraDeRetiro}).
@@ -103,7 +103,7 @@ public class SegundoFactorStepUp implements SegundoFactor {
     /** La convivencia ({@code exigir-step-up-ligado=false}) es del retiro: lo nuevo nace exigiendo la ligadura. */
     @Override
     public java.util.Optional<Evidencia> evidenciaPara(UUID usuarioId, String factor, LigaduraDeRetiro ligadura) {
-        return jtiValido(usuarioId, factor, PROPOSITO_RETIRO, ligadura, true)
+        return jtiValido(usuarioId, factor, ligadura.proposito().name(), ligadura, true)
                 .map(jti -> new Evidencia(java.util.Optional.of(jti)));
     }
 

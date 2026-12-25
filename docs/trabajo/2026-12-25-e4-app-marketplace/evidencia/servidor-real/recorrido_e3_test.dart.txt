@@ -1,0 +1,150 @@
+import 'dart:io';
+
+import 'package:aportaya_movil/dominio/cliente.dart';
+import 'package:aportaya_movil/dominio/cu13_consultar_saldo.dart';
+import 'package:aportaya_movil/dominio/cu13_cuenta_propia.dart';
+import 'package:aportaya_movil/pantallas/alianzas/dominio/catalogo_de_aliados.dart';
+import 'package:aportaya_movil/pantallas/alianzas/dominio/cu139_cancelar_compra.dart';
+import 'package:aportaya_movil/pantallas/alianzas/dominio/cu139_comprar_a_aliado.dart';
+import 'package:aportaya_movil/pantallas/alianzas/dominio/cu167_codigo_de_entrega.dart';
+import 'package:aportaya_movil/pantallas/alianzas/dominio/errores_de_la_tienda.dart';
+import 'package:aportaya_movil/pantallas/alianzas/dominio/filtros_de_la_tienda.dart';
+import 'package:aportaya_movil/pantallas/alianzas/dominio/guardados.dart';
+import 'package:aportaya_movil/pantallas/alianzas/dominio/mis_compras.dart';
+import 'package:aportaya_movil/pantallas/alianzas/dominio/oferta.dart';
+import 'package:aportaya_movil/pantallas/alianzas/dominio/socio_de_la_tienda.dart';
+import 'package:aportaya_movil/pantallas/alianzas/dominio/sucursal.dart';
+import 'package:aportaya_movil/pantallas/conversaciones/dominio/entrada_mensaje.dart';
+import 'package:aportaya_movil/pantallas/conversaciones/dominio/modelo.dart';
+import 'package:aportaya_movil/pantallas/conversaciones/dominio/catalogos.dart';
+import 'package:aportaya_movil/pantallas/conversaciones/estado/proveedores.dart';
+import 'package:aportaya_movil/proveedores/sesion.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:aportaya_movil/pantallas/alianzas/dominio/zona_de_busqueda.dart';
+import 'package:aportaya_movil/pantallas/conversaciones/dominio/coordenada.dart';
+import 'package:dio/dio.dart';
+import 'comun.dart';
+
+void main() {
+  test(
+    'la tienda contra el servidor real',
+    () async {
+      final c = ProviderContainer(
+        retry: (_, _) => null,
+        overrides: [
+          almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
+        ],
+      );
+      addTearDown(c.dispose);
+      await c
+          .read(sesionProvider)
+          .abrir(
+            acceso: File(Platform.environment['TOKEN']!).readAsStringSync(),
+          );
+      void p(String s) => stdout.writeln('· $s');
+      Future<void> paso(String n, Future<Object?> Function() f) async {
+        try {
+          p('$n: OK ${await f() ?? ''}');
+        } on ErrorDeLaTienda catch (e) {
+          p('$n: ERROR ${e.estado} ${e.codigo} «${e.mensaje}»');
+        } catch (e) {
+          p('$n: ERROR ${e.runtimeType} $e');
+        }
+      }
+
+          late List<Oferta> ofertas;
+    c.listen(catalogoDeAliadosProvider, (_, _) {}, onError: (_, _) {});
+    c.listen(misComprasProvider, (_, _) {}, onError: (_, _) {});
+    c.listen(comprarAAliadoProvider, (_, _) {}, onError: (_, _) {});
+    await paso('listar', () async {
+      ofertas = (await c.read(catalogoDeAliadosProvider.future)).items;
+      return ofertas.map((o) => '${o.titulo} ${o.precio} fotos=${o.fotos.length} guardada=${o.guardada}').join(' | ');
+    });
+    p('botón Guardados visible: ${c.read(hayGuardadosProvider)}');
+    final o = ofertas.firstWhere((o) => o.precio == '45.00');
+    await paso('ficha', () async {
+      final f = await c.read(publicacionDeAliadoProvider(o.id).future);
+      return '${f!.titulo} fotos=${f.fotos.length} cercania=${f.cercania}';
+    });
+    await paso('guardar', () async {
+      final e = await c.read(marcasDeGuardadoProvider.notifier).alternar(o);
+      if (e != null) throw e;
+      return null;
+    });
+    await paso('lista de guardados', () async => (await c.refresh(ofertasGuardadasProvider.future)).items.map((g) => '${g.titulo} disponible=${g.disponible}'));
+    await paso('quitar guardado', () async {
+      final e = await c.read(marcasDeGuardadoProvider.notifier).alternar(o);
+      if (e != null) throw e;
+      return (await c.refresh(ofertasGuardadasProvider.future)).items.length;
+    });
+    final filtros = c.read(filtrosDeLaTiendaProvider.notifier);
+    for (final (n, lat, lon) in [('La Paz', '-16.50000', '-68.13000'), ('Santa Cruz', '-17.78000', '-63.18000')]) {
+      await paso('hasta 10 km de $n', () async {
+        filtros.poner(FiltrosDeLaTienda(zona: ZonaDeBusqueda.cercaDe(Coordenada.desdeTexto(lat, lon)!, radioKm: 10), orden: OrdenDeLaTienda.cercania));
+        return (await c.read(catalogoDeAliadosProvider.future)).items.map((o) => '${o.titulo} ${o.cercania!.km} km');
+      });
+    }
+    filtros.poner(const FiltrosDeLaTienda());
+    late List<Sucursal> sucursales;
+    await paso('sucursales', () async {
+      sucursales = await c.read(sucursalesDelSocioProvider(o.socioId).future);
+      return sucursales.map((s) => '${s.nombre} · ${s.ciudad} · mapa=${s.punto != null} · tramos=${s.horario.length}');
+    });
+
+    Future<String> saldo() async {
+      final cta = (await c.read(cuentaPropiaProvider.future))!.cuentaId;
+      final r = await c.refresh(saldoProvider(cta).future);
+      return 'disponible ${r.disponible.monto} · retenido ${r.retenido.monto}';
+    }
+
+    Future<void> comprar(String monto, String? sucursal) async {
+      await c.read(comprarAAliadoProvider.future);
+      await c.read(comprarAAliadoProvider.notifier).enviar(publicacionId: o.id, monto: monto, sucursalId: sucursal);
+      final e = c.read(comprarAAliadoProvider);
+      if (e.hasError) throw e.error!;
+    }
+
+    await paso('saldo antes', saldo);
+    await paso('comprar sin sucursal', () async => comprar(o.precio, null));
+    await paso('comprar', () async {
+      await comprar(o.precio, sucursales.first.id);
+      final s = c.read(comprarAAliadoProvider).value!;
+      return 'estado=${s.estado} monto=${s.monto.monto}';
+    });
+    await paso('saldo con la compra apartada', saldo);
+    final compra = (await c.refresh(misComprasProvider.future)).items.first;
+    p('mis compras: ${compra.base.estado} vence=${compra.venceEn} puedeRetirar=${compra.puedeRetirar} sucursal=${compra.sucursal?.nombre}');
+    late CodigoDeEntrega codigo;
+    await paso('código de entrega', () async {
+      codigo = await c.read(codigoDeEntregaProvider(compra.id).future);
+      return 'ocho dígitos, qr=${codigo.contenidoQr.isNotEmpty}, vence=${codigo.venceEn}';
+    });
+    final negocio = Dio(BaseOptions(baseUrl: baseDelGateway!, validateStatus: (_) => true, headers: {'Authorization': 'Bearer ${File(Platform.environment['TOKEN_NEGOCIO']!).readAsStringSync()}'}));
+    Future<String> entregar(String cod, String clave) async {
+      final r = await negocio.post<Map<String, dynamic>>('/socios/${o.socioId}/ventas/${compra.id}/entrega', data: {'codigo': cod}, options: Options(headers: {'Idempotency-Key': clave}));
+      return 'HTTP ${r.statusCode} ${r.data?['codigo'] ?? r.data?['estado']}';
+    }
+
+    final malo = codigo.codigo == '00000000' ? '11111111' : '00000000';
+    await paso('el negocio con un código equivocado', () => entregar(malo, compra.id.replaceRange(0, 8, 'aaaaaaaa')));
+    await paso('el negocio escanea el QR', () => entregar(codigo.contenidoQr, compra.id.replaceRange(0, 8, 'bbbbbbbb')));
+    await paso('la app se entera', () async {
+      await c.read(misComprasProvider.notifier).mirar();
+      final x = c.read(misComprasProvider).value!.items.firstWhere((x) => x.id == compra.id);
+      return '${x.base.estado} entregada=${x.entregada} entregadaEn=${x.entregadaEn}';
+    });
+    await paso('pedir otro código ya entregada', () async => (await c.refresh(codigoDeEntregaProvider(compra.id).future)).venceEn);
+    await paso('cancelar ya entregada', () async {
+      c.listen(cancelarCompraProvider(compra.id), (_, _) {}, onError: (_, _) {});
+      await c.read(cancelarCompraProvider(compra.id).future);
+      await c.read(cancelarCompraProvider(compra.id).notifier).enviar();
+      final e = c.read(cancelarCompraProvider(compra.id));
+      if (e.hasError) throw e.error!;
+      return e.value!.estado;
+    });
+    await paso('saldo final', saldo);
+    expect(ofertas, isNotEmpty);
+  }, timeout: const Timeout(Duration(seconds: 60)));
+}

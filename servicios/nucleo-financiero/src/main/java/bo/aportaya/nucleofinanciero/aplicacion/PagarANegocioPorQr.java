@@ -61,7 +61,7 @@ public class PagarANegocioPorQr {
     private final CU40EvaluarLimites limites;
     private final AsientoEspejoDeSalida asientos;
     private final CotizadorDeComision tarifas;
-    private final AutorizacionDePagoQr autorizacion;
+    private final AutorizacionDePago autorizacion;
     private final Outbox outbox;
     private final Reloj reloj;
 
@@ -77,7 +77,7 @@ public class PagarANegocioPorQr {
             CU40EvaluarLimites limites,
             AsientoEspejoDeSalida asientos,
             CotizadorDeComision tarifas,
-            AutorizacionDePagoQr autorizacion,
+            AutorizacionDePago autorizacion,
             Outbox outbox,
             Reloj reloj) {
         this.datos = datos;
@@ -103,7 +103,7 @@ public class PagarANegocioPorQr {
     }
 
     /** Quien llama ya comprobo que el negocio puede cobrar ({@link CobroPorQr}). */
-    public ComprobanteQr pagar(EntradaPagoQr entrada, AutorizacionDePagoQr.Permiso permiso, ContextoSesion ctx) {
+    public ComprobanteQr pagar(EntradaPagoQr entrada, AutorizacionDePago.Permiso permiso, ContextoSesion ctx) {
         UUID qrId = internos.identificar(entrada.contenido());
         Dinero importe = transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
             var qr = qrs.ver(dsl, qrId).orElseThrow(QrInterno::noValido);
@@ -141,7 +141,7 @@ public class PagarANegocioPorQr {
             UUID pagoId,
             Dinero comision,
             EntradaPagoQr entrada,
-            AutorizacionDePagoQr.Permiso permiso,
+            AutorizacionDePago.Permiso permiso,
             ContextoSesion ctx) {
         libro.bloquearIdempotencia(dsl, Optional.of(ctx.usuarioId()), ORIGEN, entrada.claveIdempotencia());
         var qr = qrs.bloquear(dsl, qrId).orElseThrow(QrInterno::noValido);
@@ -152,7 +152,7 @@ public class PagarANegocioPorQr {
         OffsetDateTime ahora = ahora();
         ReglasDeQr.exigirVigente(qr, ahora);
         Dinero importe = ReglasDeQr.importeConfirmado(qr, entrada);
-        autorizacion.gastar(dsl, permiso, qr, entrada, importe, ctx);
+        autorizacion.gastar(dsl, permiso, QrInterno.confirmado(qr, importe, entrada), ctx);
         Dinero alNegocio = CU13PagarAlAliado.repartir(importe, comision);
         Dinero comisionCobrada = importe.menos(alNegocio);
 

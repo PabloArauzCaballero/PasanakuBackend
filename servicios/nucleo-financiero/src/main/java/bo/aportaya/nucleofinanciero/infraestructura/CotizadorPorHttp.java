@@ -4,13 +4,13 @@ import bo.aportaya.nucleofinanciero.dominio.puertos.CotizadorDeComision;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.web.clientes.ClienteDeServicio;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.retry.annotation.Retry;
 import java.math.BigDecimal;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.time.OffsetDateTime;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -148,21 +148,13 @@ public class CotizadorPorHttp implements CotizadorDeComision {
      */
     private Optional<Respuesta> pedir(
             String hechoGenerador, UUID referenciaId, Dinero montoBase, String claveIdempotencia) {
-        Map<String, Object> cuerpo = Map.of(
-                "codigoTarifario",
+        var cuerpo = new Pedido(
                 codigoTarifario,
-                "hechoGenerador",
                 hechoGenerador,
-                // El contrato de tarifas solo admite ENTREGA_FONDO, ORDEN_RECARGA, ORDEN_RETIRO, PAGO,
-                // PERIODO y TRANSACCION_BILLETERA; con "OPERACION" respondia 400 y ningun retiro cotizaba.
-                "referenciaTipo",
                 referenciaTipoDe(hechoGenerador),
-                "referenciaId",
-                referenciaId.toString(),
-                "montoBase",
-                Map.of(
-                        "monto", montoBase.monto().toPlainString(),
-                        "moneda", montoBase.moneda().name()));
+                referenciaId,
+                new Importe(
+                        montoBase.monto().toPlainString(), montoBase.moneda().name()));
         try {
             var salida = rest.post()
                     .uri("/comisiones/cotizaciones")
@@ -174,12 +166,23 @@ public class CotizadorPorHttp implements CotizadorDeComision {
             if (salida == null) {
                 throw new IllegalStateException("tarifas respondio sin cuerpo");
             }
+            exigirQueSeaDeEsteImporte(salida, montoBase);
             return Optional.of(salida);
         } catch (RestClientResponseException respondio) {
             if (esGratuita(respondio)) {
                 return Optional.empty();
             }
             throw respondio;
+        }
+    }
+
+    /** El precio de otro importe no es el precio de esta operacion. Un tarifas anterior a 5.3.0 no lo informa. */
+    private static void exigirQueSeaDeEsteImporte(Respuesta salida, Dinero montoBase) {
+        var cotizado = salida.montoBase();
+        if (cotizado != null
+                && (!montoBase.moneda().name().equals(cotizado.moneda())
+                        || montoBase.monto().compareTo(new BigDecimal(cotizado.monto())) != 0)) {
+            throw new IllegalStateException("tarifas cotizo otro importe que el pedido");
         }
     }
 
@@ -253,13 +256,31 @@ public class CotizadorPorHttp implements CotizadorDeComision {
     @JsonIgnoreProperties(ignoreUnknown = true)
     private record Respuesta(
             UUID cotizacionId,
+            Importe montoBase,
             Importe montoComision,
             Importe montoImpuesto,
             Importe montoTotal,
-            OffsetDateTime validaHasta) {
-        @JsonIgnoreProperties(ignoreUnknown = true)
-        private record Importe(String monto, String moneda) {}
-    }
+            OffsetDateTime validaHasta) {}
+
+    /**
+     * Lo que se pide, en orden FIJO: {@code tarifas} resume los bytes del cuerpo para reconocer un reintento. Con un {@code
+     * Map.of}, cuyo orden cambia en cada arranque, reintentar un cobro despues de un reinicio daba 409 «con otro cuerpo» y el
+     * negocio quedaba sin cobrar hasta que la clave vencia (24 horas).
+     *
+     * @param referenciaTipo tarifas solo admite ENTREGA_FONDO, ORDEN_RECARGA, ORDEN_RETIRO, PAGO, PERIODO y
+     *     TRANSACCION_BILLETERA
+     */
+    @JsonPropertyOrder({"codigoTarifario", "hechoGenerador", "referenciaTipo", "referenciaId", "montoBase"})
+    private record Pedido(
+            String codigoTarifario,
+            String hechoGenerador,
+            String referenciaTipo,
+            UUID referenciaId,
+            Importe montoBase) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    @JsonPropertyOrder({"monto", "moneda"})
+    private record Importe(String monto, String moneda) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     private record Aceptacion(boolean aceptada) {}

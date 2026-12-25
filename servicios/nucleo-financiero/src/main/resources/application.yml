@@ -5,7 +5,7 @@ spring:
     name: nucleo-financiero
   threads:
     virtual:
-      enabled: true                 # ADR-015: la carga es de E/S, no reactiva
+      enabled: false              # ADR-076: en Java 21 un hilo virtual que bloquea dentro de synchronized no suelta su portador
   datasource:
     url: ${BD_URL}                  # por PgBouncer, modo transaccion
     username: svc_nucleo_financiero
@@ -64,6 +64,12 @@ aportaya:
     identidad: ${URL_IDENTIDAD:http://identidad:8080}
   tarifas:
     codigo-tarifario: GENERAL
+  # 3.0.0: transferir y comprar piden siempre segundo factor. false solo en local/test, mientras se actualizan la app y
+  # publicidad; en cualquier otro perfil el proceso NO arranca (GuardiaDeSimulaciones).
+  transferencia:
+    exigir-segundo-factor: ${TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR:true}
+  compra:
+    exigir-segundo-factor: ${COMPRA_EXIGIR_SEGUNDO_FACTOR:true}
   retiro:
     desembolso:
       # proveedor = el adaptador del proveedor de desembolso (hoy sin contratar, P-15: el retiro se rechaza sin retener).
@@ -137,6 +143,11 @@ aportaya:
       # respaldo ni cobertura empresarial desde F2.L1.M01). Se enciende por entorno;
       # sin mapeo de cuentas logicas cada evento se rechaza (no se inventa un plan de cuentas).
       habilitado: ${CONSUMO_DE_ASIENTOS_HABILITADO:false}
+    completar-billeteras:
+      # Entregas y coberturas asentadas antes del 2026-12-25 que no movieron la billetera del grupo. APAGADO: mueve saldos que
+      # ya existen. Contabilidad revisa primero despliegue/diagnosticos/grupos_con_billetera_distinta_del_mayor.sql.
+      habilitado: ${COMPLETAR_BILLETERAS_HABILITADO:false}
+      cron: "0 20 * * * *"
     consumo-de-aportes:
       # Carril I: aportes.aporte_cobrado mueve el dinero (debita al participante, acredita al grupo, asienta en el mayor).
       # ENCENDIDO por omision: es el camino normal del aporte, no una funcion opcional (sin el, el aporte queda PAGADO en
