@@ -2,6 +2,7 @@ package bo.aportaya.notificaciones.aplicacion;
 
 import bo.aportaya.notificaciones.aplicacion.AvisosDeMovimientos.Aviso;
 import bo.aportaya.notificaciones.dominio.VariablesDelAviso;
+import bo.aportaya.notificaciones.infraestructura.BandejaAlAlcanceRepositorio;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CalendarioHabil;
@@ -14,7 +15,6 @@ import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.OptionalInt;
 import java.util.UUID;
@@ -33,17 +33,20 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>La marca del evento, los avisos y la constancia van en UNA transaccion. Si el aviso no quedo en la bandeja, no hay
  * constancia: falla, se reintenta y, si no se puede, el evento queda en la cola de fallos a la vista de Operaciones.
+ *
+ * <p>Con la cuenta restringida la persona no puede abrir la bandeja: guardarlo ahi no es constancia. Sale recien cuando el
+ * correo o el push se acepta ({@link ConstanciaAlLlegarPorFuera}).
  */
 @Service
 public class AvisosDelExpediente {
 
     static final String CONSUMIDOR = "notificaciones.expedientes";
-    static final String CONSTANCIA = "notificaciones.aviso_guardado";
 
     private final Datos datos;
     private final Consumidos consumidos;
     private final NotificacionRepositorio notificaciones;
     private final AvisoPorTodosSusCanales canales;
+    private final BandejaAlAlcanceRepositorio bandeja;
     private final CalendarioHabil calendario;
     private final Outbox outbox;
     private final Reloj reloj;
@@ -52,6 +55,7 @@ public class AvisosDelExpediente {
             Datos datos,
             NotificacionRepositorio notificaciones,
             CU80DespacharNotificacion cu80,
+            BandejaAlAlcanceRepositorio bandeja,
             CalendarioHabil calendario,
             Outbox outbox,
             Reloj reloj,
@@ -60,6 +64,7 @@ public class AvisosDelExpediente {
         this.consumidos = new Consumidos(esquema);
         this.notificaciones = notificaciones;
         this.canales = new AvisoPorTodosSusCanales(notificaciones, cu80);
+        this.bandeja = bandeja;
         this.calendario = calendario;
         this.outbox = outbox;
         this.reloj = reloj;
@@ -78,17 +83,22 @@ public class AvisosDelExpediente {
             }
             String hecho = AvisoPorTodosSusCanales.claveDelHecho(n.aviso(), n.expedienteId(), n.usuarioId());
             var yaGuardado = notificaciones.guardadoEn(dsl, n.usuarioId(), hecho);
+            boolean puedeAbrirla = bandeja.puedeAbrirla(dsl, n.usuarioId());
             if (yaGuardado.isPresent()) {
-                // garantia lo vuelve a publicar cuando no le consta el aviso. Si la fecha que la persona leyo sigue
-                // vigente, no
-                // se le repite: se le repite la constancia a garantia, con la fecha en que de verdad se guardo.
-                Instant original = yaGuardado.get().toInstant();
-                Instant leida = limite(n, original);
-                if (leida == null || !leida.isBefore(guardadoEn)) {
-                    outbox.emitir(dsl, constancia(n, original, leida, ctx));
+                // garantia lo vuelve a publicar cuando no le consta el aviso. Si a la persona le llego y la fecha que
+                // leyo sigue
+                // vigente, no se le repite: se le repite la constancia a garantia, con la fecha en que de verdad le
+                // llego.
+                var leLlego = puedeAbrirla ? yaGuardado : bandeja.recibidoPorFuera(dsl, n.usuarioId(), hecho);
+                Instant leida = limite(n, yaGuardado.get().toInstant());
+                if (leLlego.isPresent() && (leida == null || !leida.isBefore(guardadoEn))) {
+                    Instant original = leLlego.get().toInstant();
+                    outbox.emitir(dsl, constancia(n, original, limite(n, original), ctx));
                     return Resultado.YA_AVISADO;
                 }
-                // Ya paso y garantia va a contar un plazo nuevo: sin otro aviso correria sin que la persona lo supiera.
+                // No le llego, o la fecha ya paso y garantia va a contar un plazo nuevo: sin otro aviso correria sin
+                // que lo
+                // supiera.
                 hecho += guardadoEn.getEpochSecond() + ":";
             }
             Instant limite = limite(n, guardadoEn);
@@ -100,6 +110,10 @@ public class AvisosDelExpediente {
             canales.despachar(dsl, hecho, new Aviso(n.aviso(), n.usuarioId(), variables), false, ctx);
             if (!notificaciones.hayBandejaDelHecho(dsl, n.usuarioId(), hecho)) {
                 throw new IllegalStateException("El aviso del expediente " + n.expedienteId() + " no quedo guardado");
+            }
+            if (!puedeAbrirla) {
+                // Guardado, pero no lo puede leer: la constancia sale cuando el correo o el push se acepte.
+                return Resultado.AVISADO_SIN_CONSTANCIA;
             }
             outbox.emitir(dsl, constancia(n, guardadoEn, limite, ctx));
             return Resultado.AVISADO;
@@ -113,26 +127,20 @@ public class AvisosDelExpediente {
                 : n.limiteConocido();
     }
 
-    /** El payload EXACTO de {@code contratos/pactos/notificaciones-garantia-aviso-guardado.json}. */
     private static EventoDominio constancia(Novedad n, Instant guardadoEn, Instant limite, ContextoSesion ctx) {
-        Map<String, Object> carga = new LinkedHashMap<>();
-        carga.put("tipo", n.constancia());
-        carga.put("referenciaId", n.expedienteId().toString());
-        carga.put("usuarioId", n.usuarioId().toString());
-        carga.put("guardadoEn", guardadoEn.toString());
-        if (limite != null) {
-            carga.put("fechaLimite", limite.toString());
-        }
-        return new EventoDominio(
-                CONSTANCIA,
-                "aviso",
+        return ConstanciaDeAviso.de(
+                n.constancia(),
                 n.expedienteId(),
-                carga,
+                n.usuarioId(),
+                guardadoEn,
+                limite,
                 UUID.fromString(ctx.traza().id()));
     }
 
     public enum Resultado {
         AVISADO,
+        /** La cuenta esta restringida: ver {@link ConstanciaAlLlegarPorFuera}. */
+        AVISADO_SIN_CONSTANCIA,
         YA_AVISADO,
         PLAZO_VENCIDO,
         YA_PROCESADO

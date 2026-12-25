@@ -61,10 +61,10 @@ final class EfectosDeMedida {
             quedaFirme(dsl, e, ctx, ahora);
         } else if ("FIRME".equals(e.estado())) {
             medidas.transicion(dsl, e, "CUMPLIDA", null, "Vencio la suspension", ahora);
-            revertir(dsl, e, null, ahora);
+            revertir(dsl, e, null, ctx, ahora);
         } else {
             medidas.transicion(dsl, e, "PRESCRITO", null, "Prescribio sin decision", ahora);
-            revertir(dsl, e, null, ahora);
+            revertir(dsl, e, null, ctx, ahora);
         }
     }
 
@@ -72,7 +72,7 @@ final class EfectosDeMedida {
             DSLContext dsl, Expediente e, Apelacion apelacion, ContextoSesion ctx, OffsetDateTime ahora) {
         medidas.resolverApelacion(dsl, apelacion.id(), "ACEPTADA_POR_VENCIMIENTO", null, APELACION_VENCIDA, ahora);
         medidas.transicion(dsl, e, "REVOCADA", null, APELACION_VENCIDA, ahora);
-        revertir(dsl, e, null, ahora);
+        revertir(dsl, e, null, ctx, ahora);
         emitir(dsl, "identidad.medida_cuenta_revocada", e.id(), e.usuarioId(), ctx);
     }
 
@@ -81,14 +81,21 @@ final class EfectosDeMedida {
         medidas.transicion(dsl, e, "FIRME", ctx.esSistema() ? null : ctx.usuarioId(), "Medida firme", ahora);
         if (!e.cautelar()) {
             // D-7: sin cautelar, la suspension rige recien al quedar firme.
-            aplicarMedida(dsl, e.usuarioId(), CausalDeMedida.valueOf(e.causal()), e.medida(), ahora);
+            aplicarMedida(dsl, e.usuarioId(), CausalDeMedida.valueOf(e.causal()), e.medida(), ctx, ahora);
         }
         emitir(dsl, "identidad.medida_cuenta_firme", e.id(), e.usuarioId(), ctx);
     }
 
-    void aplicarMedida(DSLContext dsl, UUID usuarioId, CausalDeMedida causal, String medida, OffsetDateTime ahora) {
-        medidas.estadoDeCuenta(
-                dsl, usuarioId, "BLOQUEO_CAUTELAR".equals(medida) ? "BLOQUEADO_SEGURIDAD" : "SUSPENDIDO");
+    void aplicarMedida(
+            DSLContext dsl,
+            UUID usuarioId,
+            CausalDeMedida causal,
+            String medida,
+            ContextoSesion ctx,
+            OffsetDateTime ahora) {
+        String estado = "BLOQUEO_CAUTELAR".equals(medida) ? "BLOQUEADO_SEGURIDAD" : "SUSPENDIDO";
+        medidas.estadoDeCuenta(dsl, usuarioId, estado);
+        CuentasRestringidas.emitir(outbox, dsl, usuarioId, estado, ctx, ahora);
         if ("BLOQUEO_CAUTELAR".equals(medida)) {
             medidas.bloquear(
                     dsl,
@@ -100,7 +107,7 @@ final class EfectosDeMedida {
     }
 
     /** Cierra el expediente y revierte los efectos solo si la medida llegó a aplicarse. */
-    void revertir(DSLContext dsl, Expediente e, UUID por, OffsetDateTime ahora) {
+    void revertir(DSLContext dsl, Expediente e, UUID por, ContextoSesion ctx, OffsetDateTime ahora) {
         if (!e.cautelar() && e.firmeEn() == null) {
             medidas.cerrar(dsl, e.id(), ahora);
             return;
@@ -108,6 +115,7 @@ final class EfectosDeMedida {
         medidas.estadoDeCuenta(dsl, e.usuarioId()).ifPresent(actual -> {
             if (actual.equals("SUSPENDIDO") || actual.equals("BLOQUEADO_SEGURIDAD")) {
                 medidas.estadoDeCuenta(dsl, e.usuarioId(), e.estadoCuentaPrevio());
+                CuentasRestringidas.emitir(outbox, dsl, e.usuarioId(), e.estadoCuentaPrevio(), ctx, ahora);
             }
         });
         if ("BLOQUEO_CAUTELAR".equals(e.medida())) {

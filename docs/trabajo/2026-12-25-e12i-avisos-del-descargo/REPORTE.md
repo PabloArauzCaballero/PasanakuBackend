@@ -1,4 +1,4 @@
-> **AVANCE: 13 / 13 — 100 %.**
+> **AVANCE: 14 / 14 — 100 %.**
 
 # Reporte — La persona se entera de que tiene plazo para defenderse (E12 · 66-A)
 
@@ -18,6 +18,7 @@
 | H1.S2.M4 | La pantalla bloqueada no muestra monto ni habla de mora | `AvisoEnPantallaBloqueadaTest` | PASS |
 | H1.S2.M5 | Si `garantia` publica el hecho otra vez, la persona no recibe otro aviso y la constancia repite la fecha original | `AvisosDelExpedienteRepositorioTest` | PASS |
 | H1.S2.M6 | Si la fecha que leyó la persona ya venció y Riesgos pide avisar de nuevo, recibe otro aviso y el plazo corre desde ese | `AvisosDelExpedienteRepositorioTest` | PASS |
+| H1.S2.M7 | Quien tiene la cuenta suspendida o bloqueada no puede abrir la bandeja: guardar el aviso ahí no es constancia. Sale cuando el correo o el aviso al teléfono es aceptado | `AvisosDeCuentaRestringidaRepositorioTest`, `CuentasRestringidasRepositorioTest` | PASS |
 | H2.S1.M1 | Un solo texto para todo aporte que no se pudo cobrar, sea cual sea el motivo | `AvisosDeMovimientosRepositorioTest` | PASS |
 | H3.S1.M1–M2 | Regresión, pactos, CU-80 y reporte | ver Evidencia | PASS |
 
@@ -32,8 +33,9 @@ ninguna
 ## Evidencia
 ```text
 servicio pruebas fallos errores salteadas
-notificaciones 477 0 0 0
+notificaciones 485 0 0 0
 garantia 517 0 0 0   (con la rama de E4)
+identidad 983 0 0 0
 comun-dominio:test BUILD SUCCESSFUL
 semilla 1 rc=0 65|203|222
 semilla 2 rc=0 65|203|222
@@ -63,6 +65,10 @@ semilla 2 rc=0 65|203|222
 - Se corrigió con E4 el contrato del plazo: días hábiles en vez de una duración.
 
 ## Riesgos residuales
+- **Cuenta restringida.** `identidad` publica cada cambio y repite al arrancar, y cada día, las que siguen restringidas. Entre el
+  cambio y su llegada pasan segundos: un aviso guardado en ese lapso deja constancia como si pudiera abrirse. La condición está en
+  un solo lugar, `BandejaAlAlcanceRepositorio.puedeAbrirla`.
+- «Aceptado» es que el proveedor tomó el mensaje, no que la persona lo leyó.
 - **Expedientes ya abiertos** antes de este cambio: E4 los vuelve a publicar una vez, seis horas después, con los campos nuevos.
   Los que ya habrían vencido con la cuenta anterior los revisa una persona.
 - `verificar_rol_real.py` da 1 por `PushPorHechoRolRealResilienciaTest`, que es de #978 y no de esta rama. Se resuelve al unir #978.

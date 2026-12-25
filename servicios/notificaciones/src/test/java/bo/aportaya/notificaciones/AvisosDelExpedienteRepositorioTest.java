@@ -7,6 +7,7 @@ import bo.aportaya.notificaciones.aplicacion.AvisosDelExpediente.Resultado;
 import bo.aportaya.notificaciones.aplicacion.CU80DespacharNotificacion;
 import bo.aportaya.notificaciones.consumo.MovimientosDeEnsayo;
 import bo.aportaya.notificaciones.dominio.VentanaDeEnvio;
+import bo.aportaya.notificaciones.infraestructura.BandejaAlAlcanceRepositorio;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
 import bo.aportaya.notificaciones.infraestructura.SupresionRepositorio;
 import bo.aportaya.plataforma.datos.CalendarioDelCatalogo;
@@ -61,6 +62,7 @@ class AvisosDelExpedienteRepositorioTest extends BaseDeMovimientos {
                         despachoDeAviso,
                         reloj,
                         new VentanaDeEnvio(LocalTime.of(8, 0), LocalTime.of(20, 0))),
+                new BandejaAlAlcanceRepositorio(),
                 new CalendarioDelCatalogo(dsl),
                 new Outbox("notificaciones"),
                 reloj,

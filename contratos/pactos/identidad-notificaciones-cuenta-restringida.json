@@ -1,0 +1,34 @@
+{
+ "productor": "identidad",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-134: una cuenta quedo restringida por una medida o dejo de estarlo. notificaciones deja de contar la bandeja como prueba de que la persona se entero de un aviso con plazo (regla 91.4). Productor: EfectosDeMedida y CuentasRestringidas.",
+ "topico": "aportaya.identidad.cuenta_restringida",
+ "tipo": "identidad.cuenta_restringida",
+ "agregado": "usuario",
+ "cabeceras": [
+  "event_id",
+  "correlation_id"
+ ],
+ "campos": {
+  "usuarioId": "uuid de la persona (clave del mensaje)",
+  "restringida": "true | false: true si con ese estado la cuenta no abre una sesion completa",
+  "desde": "ISO-8601 UTC: cuando empezo a valer; gana el mas nuevo"
+ },
+ "consumidorExige": [
+  "usuarioId",
+  "restringida",
+  "desde"
+ ],
+ "ejemplo": {
+  "usuarioId": "ea000000-0000-4000-8000-0000000000c1",
+  "restringida": "true",
+  "desde": "2026-12-25T12:00:00Z"
+ },
+ "garantias": [
+  "no dice el motivo ni la medida: solo si puede entrar",
+  "sale en la transaccion que cambia el estado",
+  "se repite al arrancar y una vez por dia para las que siguen restringidas; repetirlo no cambia nada",
+  "uno que llega tarde no pisa a uno posterior"
+ ]
+}

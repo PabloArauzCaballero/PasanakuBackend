@@ -121,7 +121,7 @@ final class LecturaDeExpedientes {
         }
     }
 
-    private static boolean booleano(JsonNode c, String campo) {
+    static boolean booleano(JsonNode c, String campo) {
         return switch (LecturaDeMovimientos.texto(c, campo)) {
             case "true" -> true;
             case "false" -> false;
