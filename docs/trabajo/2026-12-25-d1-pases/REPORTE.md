@@ -1,6 +1,6 @@
 # Reporte — Preparar los pases a `test` y a `main` (D1)
 
-> **AVANCE: 35 / 40 — 87,5 %.** Hoy no se puede fusionar: 61 de las 71 condiciones siguen abiertas.
+> **AVANCE: 35 / 40 — 87,5 %.** Hoy no se puede fusionar: 62 de las 72 condiciones siguen abiertas.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/d1-pases-20261225` (esto), `-h2` (#1010), `-h3` (#1014), `-h4` (#1018), `-h5` (#1021), `-h7` (#1024), `-h8` (#1027), `-h9` (#1028), `-h10` (#1030), `-h11` (#1038), `-h12` (#1039), `-h13` (#1049), `-h14` (#1050), `-h15` (#1051)
 - Peldaño: `VERIFIED` en Docker para `test` 5b391ffd8 → `dev` d3d7f9ca5. **Nada se comprobó en un servidor.** Se repite con el `dev` final.
@@ -58,6 +58,8 @@ en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van 
 - Capturas: miradas en la sesión, no publicadas como artifact.
 
 ## No cubierto
+- El botón «Actualizar» de #1049 no se probó en un teléfono, y el paso cambiado de `apk-de-prueba.yml` corre recién al fusionar en `test`.
+- Tutorial de la calculadora de plazos: dice «el número que ves acá es el que vale». Se corrige en #1010, cuando #1039 esté en `dev`.
 - Servidor, Coolify, Traefik, certificados, portal y datos reales de TEST; los guiones del servidor que no están en el repositorio.
 - El tiempo de construcción de imágenes en el servidor, que también es corte.
 - Movimientos de plata sobre el stack: se probó ingreso, perfil, desafío de retiro y billetera. Los recorridos son de T2 y A1.

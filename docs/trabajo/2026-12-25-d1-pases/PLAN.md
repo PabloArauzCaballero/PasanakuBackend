@@ -76,7 +76,7 @@
 | H3.S2.M16 | Ningún servicio desplegado arranca sin su cuenta (#1038) | los once, con y sin cuenta | `ensayo/cuentas-de-servicio.sh` | HECHO |
 | H3.S2.M17 | Ningún texto público promete cobertura del fondo (#1039) | sin promesas en lo compilado | búsqueda en `dist` y capturas miradas | HECHO |
 | H3.S2.M18 | Transferir y comprar sin código se rechaza, con comando para la guía | 422 y saldo igual | `ensayo/sin-codigo.py`, con la rama de #1037 | HECHO |
-| H3.S2.M19 | La app vieja pide actualizarse (#1049) | se ve el aviso, y la app sigue andando | dos pruebas de la app y una de Kong | HECHO |
+| H3.S2.M19 | La app vieja pide actualizarse (#1049) | se ve el aviso, la app sigue andando y hay a dónde ir | seis pruebas de la app, una de Kong y capturas miradas | HECHO |
 | H3.S2.M20 | Las pruebas de navegador de la app corren en CI (#1050) | las cinco, sin aflojar controles | el mismo comando, 5 de 5; falta verlo en Actions | A MEDIAS |
 | H3.S2.M21 | Cada afirmación pública con su respaldo (#1039) | la que no lo tiene, se saca | `AFIRMACIONES-PUBLICAS.md` | HECHO |
 

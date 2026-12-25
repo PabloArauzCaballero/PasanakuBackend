@@ -229,6 +229,8 @@ echo "modelo A: $(docker exec "$(docker ps --format '{{.Names}}' | grep ^garanti
 [ "$(sql -tAc 'SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname = current_user')" = t ] && echo SEGUIR || echo "PARAR: falta BYPASSRLS, ver paso 2-B"
 ```
 
+El despliegue también se corta solo, sin escribir nada, si falta ese permiso. Se mira antes para no descubrirlo con TEST ya cerrado.
+
 Desde acá TEST queda sin servicio.
 
 ```bash
@@ -383,6 +385,8 @@ Tiene que salir: `0` dos veces.
 - [ ] Entrar, y ver el saldo.
 - [ ] Transferir entre las dos cuentas y comprar en la tienda: tiene que pedir el código las dos veces.
 - [ ] Intentar transferir y comprar **sin código**: tiene que rechazarlo y el saldo no cambia. Ya se ensayó en Docker con la rama de #1037; en TEST se comprueba con una app sin actualizar.
+- [ ] Pasarles a quienes prueban la app la dirección del APK nuevo: `https://github.com/PabloArauzCaballero/PasanakuBackend/releases`. La app vieja avisa que hay que actualizar, pero no tiene botón.
+      Con ese aviso a la vista, el saldo se tiene que seguir viendo.
 - [ ] Iniciar un grupo.
 - [ ] Activar un autenticador.
 - [ ] En el backoffice: entrar y abrir el libro de asientos.
