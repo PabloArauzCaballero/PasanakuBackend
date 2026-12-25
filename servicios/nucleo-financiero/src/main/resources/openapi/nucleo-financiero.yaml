@@ -50,10 +50,14 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.1.1
+  version: 3.17.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    3.17.0 (2026-12-25) · ADITIVO (condicion 159): destino `PARTICIPANTE` en las transferencias, y `nombreEnElGrupo` y `grupoNombre`
+    en el destino por confirmar. Con dos companeros del mismo nombre, AP-CU12-20 antes de mover nada (antes, AP-CU12-02). Si
+    `grupos` no tiene la 3.7.0, por nombre se resuelve como antes.
 
 
     3.1.1 (2026-12-25) · CORRECCION. `SalidaRetiro.estado` suma EN_PROCESO y REVERSADA: repetir con la misma clave un retiro que

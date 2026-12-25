@@ -8,10 +8,14 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 3.1.0
+  version: 3.7.0
   description: >-
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    3.7.0 (2026-12-25) · ADITIVO (condicion 159): elegir a quien transferir cuando dos se llaman igual. `consultarDetalleDelGrupo`
+    suma `participanteId` a cada integrante, salvo cupos libres, sin activar y uno mismo. Ruta entre servicios nueva:
+    POST /grupos/participantes/companero; de un grupo ajeno, retirado, inexistente o uno mismo contesta lo mismo: nadie.
 
     3.1.0 (2026-12-25, compatible): solicitarRetiro agrega AP-CU65-04 (su turno se esta entregando), AP-CU65-05 (un
     periodo recien abierto sin sus cuotas confirmadas) y AP-CU65-02 cuenta
