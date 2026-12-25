@@ -3913,12 +3913,19 @@ CREATE UNIQUE INDEX uq_orden_desembolso_viva_de_entrega
   WHERE (estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA', 'CANCELADA', 'DEVUELTA_POR_BANCO'));
 
 -- R-DES-10 · los datos de la devolucion van con ella y solo con ella; y es final: una orden devuelta no vuelve a pagar.
-ALTER TABLE orden_desembolso
-  ADD CONSTRAINT ck_orden_desembolso_devuelta CHECK (
-        (estado = 'DEVUELTA_POR_BANCO'
-         AND devuelta_en IS NOT NULL AND devolucion_ref IS NOT NULL AND motivo_devolucion IS NOT NULL)
-     OR (estado <> 'DEVUELTA_POR_BANCO'
-         AND devuelta_en IS NULL AND devolucion_ref IS NULL AND motivo_devolucion IS NULL));
+-- NOT VALID: el estado existia desde antes sin estos datos y hay bases con filas asi (las semillas de dev y volumen); obliga
+-- a toda fila nueva y no rompe la actualizacion. Se agrega solo si no existe, para no deshacer un VALIDATE posterior.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_orden_desembolso_devuelta') THEN
+    ALTER TABLE orden_desembolso
+      ADD CONSTRAINT ck_orden_desembolso_devuelta CHECK (
+            (estado = 'DEVUELTA_POR_BANCO'
+             AND devuelta_en IS NOT NULL AND devolucion_ref IS NOT NULL AND motivo_devolucion IS NOT NULL)
+         OR (estado <> 'DEVUELTA_POR_BANCO'
+             AND devuelta_en IS NULL AND devolucion_ref IS NULL AND motivo_devolucion IS NULL)) NOT VALID;
+  END IF;
+END $$;
 
 -- R10-18 · quien anulo, cuando y por que van con la anulacion (pedida o hecha, R10-23), y solo con ella.
 ALTER TABLE orden_desembolso

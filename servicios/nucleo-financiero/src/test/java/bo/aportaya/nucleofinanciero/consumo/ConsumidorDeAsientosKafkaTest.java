@@ -2,8 +2,18 @@ package bo.aportaya.nucleofinanciero.consumo;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
 
+import bo.aportaya.nucleofinanciero.aplicacion.AsentarConBilletera;
+import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos;
+import bo.aportaya.nucleofinanciero.aplicacion.ReversarConBilletera;
 import java.nio.charset.StandardCharsets;
+import java.util.Optional;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.junit.jupiter.api.DisplayName;
@@ -61,7 +71,37 @@ class ConsumidorDeAsientosKafkaTest {
 
     @Test
     @DisplayName(
-            "F2.L1.M01 · el consumidor no escucha respaldo ni cobertura empresarial: solo el desembolso confirmado, la comision devengada y los movimientos del fondo del grupo (D24)")
+            "compensa: la devolucion del banco va a quien mueve la billetera, no al consumo que solo asienta; el resto, como antes")
+    void aQuienLeToca() {
+        var soloAsiento = mock(ConsumoDeAsientos.class);
+        var conBilletera = mock(AsentarConBilletera.class);
+        var devueltas = mock(ReversarConBilletera.class);
+        var hecho = new AsentarConBilletera.Salida(
+                AsentarConBilletera.Resultado.APLICADA, Optional.empty(), Optional.empty());
+        when(devueltas.procesar(any())).thenReturn(hecho);
+        when(conBilletera.procesar(any())).thenReturn(hecho);
+        when(soloAsiento.procesar(any()))
+                .thenReturn(new ConsumoDeAsientos.Salida(ConsumoDeAsientos.Resultado.REGISTRADO, Optional.empty()));
+        var consumidor = new ConsumidorDeAsientosKafka(soloAsiento, conBilletera, devueltas);
+
+        consumidor.alRecibir(deTipo("entregas.entrega_reversada"));
+        verify(devueltas).procesar(any());
+        verifyNoInteractions(conBilletera, soloAsiento);
+        consumidor.alRecibir(deTipo("entregas.desembolso_acreditado"));
+        verify(conBilletera).procesar(any());
+        consumidor.alRecibir(deTipo("garantia.recargo_anulado"));
+        verify(soloAsiento).procesar(any());
+        verifyNoMoreInteractions(devueltas, conBilletera, soloAsiento);
+    }
+
+    private static ConsumerRecord<String, String> deTipo(String tipo) {
+        String id = UUID.randomUUID().toString();
+        return registro("{}", "event_id", id, "type", tipo, "correlation_id", id);
+    }
+
+    @Test
+    @DisplayName(
+            "F2.L1.M01 · el consumidor no escucha respaldo ni cobertura empresarial: solo el desembolso confirmado y su devolucion, la comision devengada y los movimientos del fondo del grupo (D24)")
     void sinTopicosDeRespaldo() throws Exception {
         var escucha = ConsumidorDeAsientosKafka.class
                 .getMethod("alRecibir", ConsumerRecord.class)
@@ -72,6 +112,7 @@ class ConsumidorDeAsientosKafkaTest {
         assertThat(escucha.topics())
                 .containsExactlyInAnyOrder(
                         "aportaya.entregas.desembolso_acreditado",
+                        "aportaya.entregas.entrega_reversada",
                         "aportaya.tarifas.comision_devengada",
                         "aportaya.garantia.fondo_devuelto",
                         "aportaya.garantia.cobertura_aplicada",

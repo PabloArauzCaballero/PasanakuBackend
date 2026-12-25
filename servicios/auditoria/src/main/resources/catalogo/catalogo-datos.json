@@ -29884,7 +29884,6 @@
     "ck_orden_desembolso_monto",
     "ck_orden_desembolso_acreditada",
     "uq_orden_desembolso_viva_de_entrega",
-    "ck_orden_desembolso_devuelta",
     "ck_orden_desembolso_anulada"
    ],
    "columnas": [
@@ -30133,7 +30132,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema entregas; la escribe y la lee solo el servicio entregas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de aportes.proveedor_pago, cuenta_bancaria_beneficiario, entrega_fondo. La referencian intento_desembolso. Reglas nombradas: uq_orden_desembolso_clave, ck_orden_desembolso_monto, ck_orden_desembolso_acreditada, uq_orden_desembolso_viva_de_entrega, ck_orden_desembolso_devuelta, ck_orden_desembolso_anulada.",
+   "sistema": "Vive en el esquema entregas; la escribe y la lee solo el servicio entregas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de aportes.proveedor_pago, cuenta_bancaria_beneficiario, entrega_fondo. La referencian intento_desembolso. Reglas nombradas: uq_orden_desembolso_clave, ck_orden_desembolso_monto, ck_orden_desembolso_acreditada, uq_orden_desembolso_viva_de_entrega, ck_orden_desembolso_anulada.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
