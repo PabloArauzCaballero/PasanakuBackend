@@ -96,6 +96,9 @@ SELECT o.estado, count(*) AS ordenes, o.moneda, sum(o.monto_solicitado) AS impor
 - **`SOCIOS_KYB_NIVEL_KYC_MINIMO`:** qué nivel de identidad se le exige a quien representa a un negocio. Lo deciden Cumplimiento y el usuario. `BASICO` es solo para TEST.
 - **Reglas automáticas apagadas de antes** (E13 `-h15`): hay que volver a definirlas para poder encenderlas, porque no guardan quién las definió.
 - **`kyc` y el backoffice se despliegan juntos** (E13 `-h16`): con un backoffice viejo no se abren las fotos de los expedientes.
+- **El dueño del esquema no es superusuario** (condición 131). Necesita `BYPASSRLS`, `CREATEDB` y `CREATEROLE`; lo ensayé así y el esquema entra dos veces. Tiene que haber creado él los roles, o tener permiso de administrarlos.
+- **Control de listas cerrado.** Con un perfil que no sea `local`, `cumplimiento` no usa las listas simuladas aunque la variable esté en `true`. Comprobar que su registro no diga `DOBLE DECLARADO`.
+- **Saldos contables** (condición 68, E15 `-h13`): antes del esquema, `despliegue/diagnosticos/saldos_contables_distintos_del_mayor.sql`, que solo lee. Si devuelve una fila, no se despliega.
 
 ## 9. Recargas con dinero real (condición 123)
 

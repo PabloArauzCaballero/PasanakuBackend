@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 127: 1 cerrada, 23 preparadas, 103 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 134: 1 cerrada, 23 preparadas, 110 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -136,6 +136,13 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 123 | Las recargas con dinero real siguen cerradas hasta tener pasarela real, cero órdenes con discrepancia y el reintento de las vencidas | Abierta | Control en `RIESGOS-MAIN.md`, sección 9 | E6 | Producción |
 | 124 | Un oyente nuevo no se saltea lo publicado antes de su primer arranque | Abierta | Lo lleva E6; no lo reproduje | E6 | TEST |
 | 125 | El control de listas cubre a las personas, en el alta y cada vez que cambia una lista, con resolución por dos personas de Cumplimiento | Abierta | Lo lleva E18; no lo reproduje | E18 | Producción |
+| 122 | El pedido de cierre de billetera se ejecuta con dos personas y repitiendo los controles | Abierta | Lo lleva E17; no lo reproduje | E17 | Producción |
+| 126 | Moderar aprueba la versión leída: si el contenido cambió, se rechaza y se vuelve a mostrar | Abierta | Lo lleva E16; no lo reproduje | E16 | TEST |
+| 127 | Subir archivos comprueba permiso y peso antes de leer, y mantiene acotada la memoria | Abierta | E9, sin subir; no lo reproduje | E9 | TEST |
+| 128 | Quien dejó un negocio no aprueba devoluciones de ese negocio durante 12 meses | Abierta | Lo llevan E5 y E7; no lo reproduje | E5, E7 | Producción |
+| 129 | Dar de alta un proveedor de pagos responde bien por la entrada pública | Abierta | Lo lleva E13; no lo reproduje | E13 | TEST |
+| 130 | La base también limita qué retenciones puede liberar la titular | Abierta | La hago yo, después de la 131 | D1 | Producción |
+| 131 | Endurecimiento de funciones y roles de la base, con verificación en la prueba de humo del esquema | Abierta | Escrito y probado desde `test`, `dev` y `main`; suites corriendo | D1, revisa R4 | TEST |
 
 ## Fuera de la lista, y también frena
 

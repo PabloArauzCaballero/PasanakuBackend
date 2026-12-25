@@ -56,3 +56,8 @@ superusuarios en la base | G-SUPERDUDA ACTIVO; H-SUPERBIEN ACTIVO
 entregas vencidas sin pagar|2|2|2026-12-15
 pagos automaticos en espera|1|1|2026-12-25
 avisos de periodo recaudado sin entrega pagada|1|1|2026-12-25
+* funciones y roles de la base (131): esquema nuevo, y despues el anterior
+SEGUIR / SEGUIR
+PARAR / PARAR
+* restringidos sin constancia, con la tabla de #1065 (48d9ff8319), base sin casos: solo prueba que la consulta corre
+0 | 0

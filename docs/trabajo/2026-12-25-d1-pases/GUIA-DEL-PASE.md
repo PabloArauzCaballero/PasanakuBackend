@@ -231,7 +231,7 @@ frenan: confirmar que es a propósito.
 El ensayo tiene que correr con los mismos valores que TEST. De las que no son secretas muestra el valor; de las demás, solo si están cargadas:
 
 ```bash
-docker exec coolify php artisan tinker --execute='$ver=explode(" ","PERFIL_SPRING SOCIOS_KYB_NIVEL_KYC_MINIMO COMPRA_EXIGIR_SEGUNDO_FACTOR TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR SOCIOS_RETIROS_HABILITADOS SOCIOS_RETIROS_ENFRIAMIENTO ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA ENTREGAS_ACH_SIMULADO_HABILITADO ENTREGAS_METODO_DESEMBOLSO ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO RETIRO_DESEMBOLSO_MODO PILOTO_MAX_PERSONAS PILOTO_MAX_GRUPOS CONSUMO_DE_ASIENTOS_HABILITADO CONSUMO_DE_SOCIOS_HABILITADO CRIBADO_LISTAS_SIMULADAS EXIGIR_CUENTA_DE_SERVICIO INVERSIONES_ALIADO_MODO INVERSIONES_ORDENES_HABILITADAS MODELO_A_HABILITADO NOTIFICACIONES_DESPACHO_HABILITADO NOTIFICACIONES_CORREO_PROVEEDOR NOTIFICATION_EMAIL_PROVIDER IDENTIDAD_FACTOR_CORREO_OPERADOR IDENTIDAD_STEP_UP_V1_HASTA ENTREGAS_STEP_UP_EXIGIDO_DESDE SALDO_MAXIMO_BILLETERA_BOB SALDO_MAXIMO_BILLETERA_USD TRAZAS_HABILITADAS METRICAS_OTLP_HABILITADAS"); foreach(\App\Models\Application::find(13)->environment_variables()->orderBy("key")->get() as $v){ $x=trim((string)$v->value); echo $v->key."=".(in_array($v->key,$ver,true) ? $x : ($x==="" ? "(vacia)" : "(cargada)"))."\n"; }' 2>/dev/null | tee respaldos/valores-de-test.txt
+docker exec coolify php artisan tinker --execute='$ver=explode(" ","PERFIL_SPRING SOCIOS_KYB_NIVEL_KYC_MINIMO CRIBADO_DOBLE_DISPONIBLE CUENTA_LOGICA_BANCO_PROPIO_BOB COMPRA_EXIGIR_SEGUNDO_FACTOR TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR SOCIOS_RETIROS_HABILITADOS SOCIOS_RETIROS_ENFRIAMIENTO ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA ENTREGAS_ACH_SIMULADO_HABILITADO ENTREGAS_METODO_DESEMBOLSO ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO RETIRO_DESEMBOLSO_MODO PILOTO_MAX_PERSONAS PILOTO_MAX_GRUPOS CONSUMO_DE_ASIENTOS_HABILITADO CONSUMO_DE_SOCIOS_HABILITADO CRIBADO_LISTAS_SIMULADAS EXIGIR_CUENTA_DE_SERVICIO INVERSIONES_ALIADO_MODO INVERSIONES_ORDENES_HABILITADAS MODELO_A_HABILITADO NOTIFICACIONES_DESPACHO_HABILITADO NOTIFICACIONES_CORREO_PROVEEDOR NOTIFICATION_EMAIL_PROVIDER IDENTIDAD_FACTOR_CORREO_OPERADOR IDENTIDAD_STEP_UP_V1_HASTA ENTREGAS_STEP_UP_EXIGIDO_DESDE SALDO_MAXIMO_BILLETERA_BOB SALDO_MAXIMO_BILLETERA_USD TRAZAS_HABILITADAS METRICAS_OTLP_HABILITADAS"); foreach(\App\Models\Application::find(13)->environment_variables()->orderBy("key")->get() as $v){ $x=trim((string)$v->value); echo $v->key."=".(in_array($v->key,$ver,true) ? $x : ($x==="" ? "(vacia)" : "(cargada)"))."\n"; }' 2>/dev/null | tee respaldos/valores-de-test.txt
 ```
 
 Una variable que no figura toma el valor por omisión del código. Pasarle el archivo a T2 y a la orquestadora: no tiene claves ni datos personales, porque de lo que no está en la lista no muestra el valor.
@@ -267,6 +267,7 @@ docker inspect -f 'init={{.HostConfig.Init}} control={{json .Config.Healthcheck}
 - Queda anotado en `respaldos/permisos-antes-del-pase.txt` qué permisos tenía el usuario antes de empezar.
 - **Usuario:** `superusuario` o `bypassrls` tiene que decir `t`. Si las dos dicen `f`, **parar**: la base rechazaría las semillas, no se podrían
   asignar roles y ningún cliente nuevo quedaría activo. No hace falta dar superusuario: alcanza con que quien administra PostgreSQL corra `ALTER ROLE <usuario> BYPASSRLS`.
+- Anotar si el usuario es superusuario y decírselo a la orquestadora. En TEST se acepta; **en producción el dueño del esquema no puede serlo** (`RIESGOS-MAIN.md`, sección 8).
 - **`crea_bases`** tiene que decir `t`, o `superusuario` decir `t`: el esquema nuevo se compara contra una base vacía que crea y borra. Si no, **parar**: `ALTER ROLE <usuario> CREATEDB`.
 - **Control de salud:** si `init` no dice `true` y el `Timeout` es de `3000000000` o menos, hay riesgo de que
   PostgreSQL se reinicie solo si la base queda bloqueada unos segundos. El paso 4-B lo corrige: no se puede saltear.
@@ -537,6 +538,17 @@ sql -c "SELECT schemaname, relname, n_live_tup FROM pg_stat_user_tables WHERE n_
 ```bash
 grep -qx 'SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO' respaldos/valores-de-test.txt && echo SEGUIR || echo "PARAR: cargar SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO en Coolify y repetir el paso 1-D"
 ```
+
+**Control de listas, si el pase trae #977.** Lo decidió el usuario: TEST usa listas simuladas, con cartel. Sin esto no se aprueba ningún negocio. Las dos variables hacen falta: la primera la lee #977 y la segunda, la
+rama de E7, que también trae el cartel.
+
+```bash
+for v in CRIBADO_DOBLE_DISPONIBLE CRIBADO_LISTAS_SIMULADAS; do grep -qx "$v=true" respaldos/valores-de-test.txt && echo "bien $v" || echo "PARAR: cargar $v=true en Coolify y repetir el paso 1-D"; done
+```
+
+**Personas restringidas sin aviso, para Cobranzas, si el pase trae #1065.** Antes del pase la tabla de avisos puede no existir, así que se cuenta después (paso 7). Avisarle a Cobranzas: desde esta versión nadie queda restringido
+por un expediente sin constancia de aviso. Quien ya lo estaba sigue así hasta que se le avise o abra su caso en la app; ahí empieza su plazo y la restricción se levanta sola, con motivo `R-GAR-21` y sin nombre
+de nadie. No es un error.
 
 **Personas con funciones incompatibles.** Con la consulta que trae el pase. Cambiar `NUMERO`:
 
@@ -832,6 +844,22 @@ sql -tAc "SELECT 'entregas sin asiento: ' || count(*) FROM entregas.entrega_fond
 Tiene que salir `0`, o el mismo número que antes del pase (paso 3), si había entregas viejas. Si sube, mirar que `consumo-de-asientos` diga `true` en `nucleo-financiero`; el
 asiento tarda unos segundos. Con eso apagado las entregas no bajan del libro ni de la billetera del grupo.
 
+**Funciones y roles de la base** (condición 131). Solo lee:
+
+```bash
+sql -tAc "SELECT CASE WHEN count(*) > 0 AND bool_and(coalesce(array_to_string(proconfig, '|') ~ 'search_path=(.*, )?pg_temp(\||$)', false)) THEN 'SEGUIR' ELSE 'PARAR' END FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE prosecdef AND nspname !~ '^pg_' AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = p.oid AND d.deptype = 'e')" -c "SELECT CASE WHEN bool_or(has_database_privilege(rolname, current_database(), 'TEMP')) THEN 'PARAR' ELSE 'SEGUIR' END FROM pg_roles WHERE rolname LIKE 'svc\_%'"
+```
+
+Tiene que salir `SEGUIR` dos veces.
+
+**Restricciones sin aviso, si el pase trae #1065.** Pasarle los dos números a Cobranzas; los casos se ven en el backoffice, «Expedientes sin aviso»:
+
+```bash
+sql -c "SELECT count(DISTINCT l.usuario_id) AS personas, count(*) AS restricciones FROM garantia.lista_restriccion_interna l WHERE l.retirado_en IS NULL AND (l.vigente_hasta IS NULL OR l.vigente_hasta > now()) AND l.registro_origen_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM garantia.constancia_aviso_expediente c WHERE c.registro_id = l.registro_origen_id)"
+```
+
+**El cartel de listas simuladas** se tiene que ver en el backoffice, en la ficha de un negocio ya controlado. Si no se ve, avisar: alguien podría creer que el control fue real.
+
 **Avisos de seguridad por correo.** Que los dos servicios tengan la misma llave (muestra un resumen, no la llave) y que ningún superusuario quede sin aviso:
 
 ```bash
@@ -1024,6 +1052,8 @@ docker start aportaya-pgbouncer
 ```
 
 Tiene que salir: `RESTAURA BIEN` y dos veces `ALTER DATABASE`. Si dice que la base está en uso, repetir solo los dos últimos comandos.
+
+Una restauración no trae los permisos de la base misma. Los repone el esquema al volver a aplicarse, en el paso que sigue.
 
 Después, avisar a la orquestadora: ella deshace la fusión en `test`. Con esa confirmación:
 

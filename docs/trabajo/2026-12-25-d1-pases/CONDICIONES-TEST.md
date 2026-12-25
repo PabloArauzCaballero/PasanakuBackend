@@ -1,15 +1,15 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 11:57 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 12:20 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
 | 1. Ya fusionada en `dev` | 16 |
-| 2. Aprobada, esperando CI y fusión | 21 |
-| 3. Todavía sin aprobar | 42: 31 en revisión, 3 en trabajo y 8 esperando al usuario |
+| 2. Aprobada, esperando CI y fusión | 22 |
+| 3. Todavía sin aprobar | 45: 31 en revisión, 5 en trabajo y 9 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 9 |
-| **Total** | **88** |
+| **Total** | **92** |
 
 En el grupo 2, a varias les cambió la punta después de la aprobación (por unir `dev`): la revisora tiene que confirmarla.
 
@@ -40,6 +40,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **18** · Sellado de grupos nuevos (#995)
 - **29** · Un mes cerrado no acepta asientos (#1075)
 - **32** · A `test` no llega #989 sin el PR chico de E14 (#1013) (#1074, que incluye #1013)
+- **34** · Datos del registro validados en el servidor (#1098)
 - **36** · Alarma por operación sin asiento (#979 y #1026)
 - **40** · Pagar una cuota sin saldo suficiente no responde «pagado» (#1052)
 - **43** · `crear-topicos.sh` crea la cola de error de todos los oyentes (#1069)
@@ -66,7 +67,6 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **28** · La comisión devengada entra al mayor (E15 `-h2`, sin PR)
 - **30** · `CONSUMO_DE_SOCIOS_HABILITADO` encendido (E15 `-h6`, sin PR)
 - **33** · Recuperar la clave sin haber ingresado (#1080)
-- **34** · Datos del registro validados en el servidor (#1098)
 - **39** · El balance incluye los asientos automáticos, también los viejos sin período (#1075)
 - **42** · La devolución a quien deja un grupo se paga de verdad (E11 `-h12`, sin PR)
 - **48** · Dar de alta a personal con permisos críticos pide una segunda persona (#1068)
@@ -91,6 +91,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **116** · Los documentos de identidad los abre solo Cumplimiento (E13 `-h16` y E7, sin PR)
 - **118** · Un producto aprobado que se corrige puede volver a revisarse y no queda sin venta (#1101)
 - **119** · Los topes diario y mensual se aplican a todas las salidas de dinero (#1095)
+- **131** · Endurecimiento de funciones y roles de la base, con verificación en la prueba de humo del esquema (D1, rama `-h20`)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
 
@@ -102,12 +103,15 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **97** · Un pago al negocio que quedó a mitad se retoma solo cuando `tarifas` vuelve (E3 `-h2`)
 - **111** · Las fotos se guardan sin metadatos (E9, rama de fotos sin subir; el commit va a cambiar)
 - **120** · Solo quien atiende hoy un negocio lee sus chats; al perder el acceso deja de leerlos en segundos, y cada negocio ve solo los suyos (E7, rama nueva)
+- **127** · Subir archivos comprueba permiso y peso antes de leer, y mantiene acotada la memoria (E9, `local/e9-subidas`)
 
 **En trabajo** (no encontré su PR; le pregunté a cada dueña):
 
 - **35** · El bloqueo por claves malas no deja afuera a la dueña
 - **121-A** · Los cobros y pagos del ERP emiten su aviso y se muestran «sin asentar»
 - **124** · Un oyente nuevo no se saltea lo publicado antes de su primer arranque
+- **126** · Moderar aprueba la versión leída: si el contenido cambió, se rechaza y se vuelve a mostrar
+- **129** · Dar de alta un proveedor de pagos responde bien por la entrada pública
 
 ## 4. Se cierran en el servidor o en la pasada final
 
