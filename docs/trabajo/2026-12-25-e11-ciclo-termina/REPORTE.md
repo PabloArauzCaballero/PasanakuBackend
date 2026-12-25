@@ -1,6 +1,6 @@
 # Reporte — El ciclo de un grupo termina y se sabe quién ya cobró (E11)
 
-> **AVANCE: @@AVANCE@@.**
+> **AVANCE: 12 / 12 — 100 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e11-libro-asientos-20261225-h7`
 - Peldaño de evidencia alcanzado: `VERIFIED` en `entregas` y `grupos`, con servicios reales y un banco simulado.
@@ -18,10 +18,11 @@
 | H1.S2.M1 | Consultas para D1, sin nombres ni importes | `evidencia/antes-de-desplegar.sql` | corren sin error |
 | H1.S2.M2 | Completado de lo ya pasado, apagado por omisión | prueba y servicios reales | PASS: marcó 1 y la vuelta siguiente 0 |
 | H1.S3.M1 | Lista de lo que se dispara al cerrar un grupo, vista con E6 y E12 | abajo | hecha |
-@@FILAS@@
+| H1.S3.M2 | Con servicios reales: tres entregas, tres turnos COBRADO, tres períodos LIQUIDADO, grupo FINALIZADO y un `ciclo_cerrado` | `ciclo_central_recorrido.py --ciclo-completo` | PASS, `evidencia/recorrido.txt` |
+| H1.S3.M3 | Regresión, controles y PR | `evidencia/regresion.txt` | 0 fallos; PR a `dev` |
 
 ## A medias
-@@MEDIAS@@
+Ninguna.
 
 ## Pendiente
 Ninguna.
@@ -51,6 +52,9 @@ Ninguna.
 ## Evidencia
 - `evidencia/recorrido-dev.txt`, `evidencia/recorrido.txt`, `evidencia/regresion.txt`, `evidencia/antes-de-desplegar.sql`.
 - Artifact de capturas: ninguno, sin cambio visual.
+
+- En el mismo recorrido, `transparencia` otorgó «Grupo perfecto» y `garantia` respondió SIN_FONDO, como se esperaba. Las colas de
+  fallidos de los tres temas quedaron en cero y el mayor, sin asientos descuadrados.
 
 ## No cubierto
 - Un banco real: el recorrido usa el ACH simulado del repositorio.
