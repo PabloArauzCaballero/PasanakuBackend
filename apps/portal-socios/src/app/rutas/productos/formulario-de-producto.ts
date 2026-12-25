@@ -12,10 +12,9 @@ import { ClaveDeOperacion } from '../../nucleo/clave-de-operacion'
 import type { ErrorTraducido } from '../../nucleo/errores'
 import { llevarAlError } from '../../nucleo/foco-en-el-error'
 import { errorDeFormulario, type ErrorDeFormulario } from '../../nucleo/errores-de-campo'
-import { borradorDe, CAMPOS_DE_PRODUCTO, cambiosDe, entradaDeAlta, errorDeImagen, faltasDe, fueraDelContrato, vuelveAModeracion, type Borrador, type CampoDeProducto, type Producto } from './dominio/productos'
+import { borradorDe, CAMPOS_DE_PRODUCTO, cambiosDe, entradaDeAlta, errorDeImagen, faltasDe, fueraDelContrato, sinLugar, vuelveAModeracion, type Borrador, type CampoDeProducto, type Producto } from './dominio/productos'
 
 const POR_CODIGO: Partial<Record<string, CampoDeProducto>> = { 'AP-CU147-03': 'categoria', 'AP-CU147-05': 'imagen', 'AP-CU175-06': 'categoria' }
-const SIN_LUGAR = 'Tu paquete no admite más productos. Retirá uno que ya no vendas o pedinos cambiar de paquete.'
 
 /**
  * CU-147 · alta y edición de un producto en un cajón lateral, sin dejar la lista. El alta crea un BORRADOR que va a
@@ -156,7 +155,7 @@ export class FormularioDeProducto {
   private fallar(clave: ClaveDeOperacion, e: ErrorTraducido, campo?: CampoDeProducto, delEsquema?: CampoDeProducto): void {
     clave.cerrar(e)
     this.enviando.set(false)
-    const traducido = errorDeFormulario(e.codigo === 'AP-CU175-05' ? { ...e, mensaje: SIN_LUGAR } : e, POR_CODIGO, CAMPOS_DE_PRODUCTO, delEsquema)
+    const traducido = errorDeFormulario(e.codigo === 'AP-CU175-05' ? { ...e, mensaje: sinLugar(e.detalle) } : e, POR_CODIGO, CAMPOS_DE_PRODUCTO, delEsquema)
     this.error.set(campo && !traducido.campo ? { ...traducido, campo } : traducido)
     this.mostrarElError()
   }

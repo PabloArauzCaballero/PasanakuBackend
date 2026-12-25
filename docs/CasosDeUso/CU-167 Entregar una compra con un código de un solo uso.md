@@ -159,4 +159,5 @@ Entonces no la ve, recibe 404 y el código sigue sin usar
 
 ## Ver también
 
-[[CU-139 Comprar a un aliado con saldo retenido]] · [[CU-168 Administrar las sucursales del socio]]
+[[CU-139 Comprar a un aliado con saldo retenido]] · [[CU-168 Administrar las sucursales del socio]] ·
+[[CU-176 Reclamar una compra entregada sin confirmar]]

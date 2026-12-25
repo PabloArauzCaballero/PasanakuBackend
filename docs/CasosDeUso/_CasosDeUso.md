@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 147
+total_casos: 148
 fecha: 2026-08-14
 ---
 
@@ -233,6 +233,7 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-149 Retirar el saldo del socio]] | Retiro a cuenta verificada con enfriamiento y segundo factor, solo en TEST | Socio comercial · Operaciones | Regla 91.3.3 · D4 · D15 |
 | [[CU-150 Ver la analítica y el sentimiento del socio]] | Calificaciones y sentimiento por reglas, sin IA | Socio comercial | D3 |
 | [[CU-175 Definir paquetes y habilitárselos a un socio]] | Qué puede vender y usar cada negocio, exigido en el servidor | Operaciones · Socio comercial | Regla 96.3 |
+| [[CU-176 Reclamar una compra entregada sin confirmar]] | El negocio que entregó y no recibió el código reclama antes de que vuelva el saldo (diseño, sin implementar) | Socio comercial · Participante · Operaciones | Regla 91.4 |
 | [[CU-167 Entregar una compra con un código de un solo uso]] | Quien compró muestra un código y el negocio cobra | Participante · Socio comercial · Sistema | Regla 91.3 · NIST SP 800-63B-4 |
 | [[CU-168 Administrar las sucursales del socio]] | Dónde atiende el negocio y dónde se retira | Socio comercial · Participante | RFC 7946 · Regla 90.1.3 |
 | [[CU-169 Guardar publicaciones de la tienda]] | Lo que la persona guardó, solo para ella | Participante | Regla 90.2 |
