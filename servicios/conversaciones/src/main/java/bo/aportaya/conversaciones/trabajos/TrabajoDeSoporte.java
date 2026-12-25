@@ -21,4 +21,10 @@ public class TrabajoDeSoporte {
         mantenimiento.cerrarResueltos();
         mantenimiento.darDeBajaAbandonados();
     }
+
+    @Scheduled(cron = "${aportaya.conversaciones.soporte-vencidos-cron}", zone = "${aportaya.zona-horaria}")
+    @SchedulerLock(name = "conversaciones.soporte-vencidos", lockAtMostFor = "PT4M")
+    public void avisarVencidos() {
+        mantenimiento.avisarVencidos();
+    }
 }

@@ -89,6 +89,7 @@ aportaya:
       cierre-automatico: P7D                  # RESUELTO sin respuesta de la persona
       operador-activo: P7D                    # a quien se le puede reasignar
     soporte-cron: "0 5 * * * *"
+    soporte-vencidos-cron: "0 */5 * * * *"    # un vencido se avisa a lo sumo cinco minutos tarde
     timeout-publicidad: PT2S                  # ADR-070 §2: socio y producto por API, con circuit breaker
     timeout-referencia: PT1S                  # la operacion adjunta a un ticket: si no contesta, queda sin verificar
     circuito-publicidad:                      # regla 98.2.3; valores SINTETICOS (sin trafico real medido)
