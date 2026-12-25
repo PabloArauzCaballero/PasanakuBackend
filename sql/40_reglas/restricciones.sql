@@ -2526,41 +2526,127 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_lista_afectados_por_confirmar
 CREATE UNIQUE INDEX IF NOT EXISTS uq_titular_afectado_persona
   ON titular_afectado (incidente_seguridad_id, usuario_id) WHERE NOT descartado;
 
-CREATE OR REPLACE FUNCTION fn_seg_titular_avisado() RETURNS trigger AS $$
+ALTER TABLE cierre_aviso_incidente DROP CONSTRAINT IF EXISTS ck_cierre_aviso_motivo;
+ALTER TABLE cierre_aviso_incidente DROP CONSTRAINT IF EXISTS ck_cierre_aviso_resolucion;
+ALTER TABLE cierre_aviso_incidente DROP CONSTRAINT IF EXISTS ck_cierre_aviso_segunda_persona;
+ALTER TABLE cierre_aviso_incidente DROP CONSTRAINT IF EXISTS ck_cierre_aviso_motivo;
+ALTER TABLE cierre_aviso_incidente DROP CONSTRAINT IF EXISTS ck_cierre_aviso_resolucion;
+ALTER TABLE cierre_aviso_incidente DROP CONSTRAINT IF EXISTS ck_cierre_aviso_segunda_persona;
+ALTER TABLE cierre_aviso_incidente
+  ADD CONSTRAINT ck_cierre_aviso_motivo CHECK (length(btrim(motivo)) >= 10),
+  ADD CONSTRAINT ck_cierre_aviso_resolucion CHECK (
+      (estado = 'PEDIDO') = (resuelto_en IS NULL) AND (estado IN ('CONFIRMADO', 'DESCARTADO')) = (resuelto_por IS NOT NULL)),
+  ADD CONSTRAINT ck_cierre_aviso_segunda_persona CHECK (estado <> 'CONFIRMADO' OR resuelto_por <> pedido_por);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cierre_aviso_pedido
+  ON cierre_aviso_incidente (incidente_seguridad_id) WHERE estado = 'PEDIDO';
+
+-- Lo que cargó una persona y resolvió otra no se reescribe: nace sin resolver y se resuelve una vez.
+CREATE OR REPLACE FUNCTION fn_seg_lista_o_cierre_inmutable() RETURNS trigger AS $$
+DECLARE
+  inicial TEXT := CASE TG_TABLE_NAME WHEN 'lista_afectados_incidente' THEN 'CARGADA' ELSE 'PEDIDO' END;
+  de_resolucion TEXT[] := ARRAY['estado', 'resuelta_por', 'resuelta_en', 'resuelto_por', 'resuelto_en'];
 BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> inicial THEN
+      RAISE EXCEPTION 'R-SEG-21: % nace sin resolver', TG_TABLE_NAME;
+    END IF;
+  ELSIF OLD.estado <> inicial OR to_jsonb(NEW) - de_resolucion <> to_jsonb(OLD) - de_resolucion THEN
+    RAISE EXCEPTION 'R-SEG-21: % se resuelve una vez y su contenido no cambia', TG_TABLE_NAME;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_lista_afectados_inmutable ON lista_afectados_incidente;
+DROP TRIGGER IF EXISTS tg_lista_afectados_inmutable ON lista_afectados_incidente;
+CREATE TRIGGER tg_lista_afectados_inmutable
+  BEFORE INSERT OR UPDATE ON lista_afectados_incidente
+  FOR EACH ROW EXECUTE FUNCTION fn_seg_lista_o_cierre_inmutable();
+DROP TRIGGER IF EXISTS tg_cierre_aviso_inmutable ON cierre_aviso_incidente;
+DROP TRIGGER IF EXISTS tg_cierre_aviso_inmutable ON cierre_aviso_incidente;
+CREATE TRIGGER tg_cierre_aviso_inmutable
+  BEFORE INSERT OR UPDATE ON cierre_aviso_incidente
+  FOR EACH ROW EXECUTE FUNCTION fn_seg_lista_o_cierre_inmutable();
+
+CREATE OR REPLACE FUNCTION fn_seg_titular_avisado() RETURNS trigger AS $$
+DECLARE
+  lista cumplimiento.lista_afectados_incidente%ROWTYPE;
+BEGIN
+  SELECT * INTO lista FROM cumplimiento.lista_afectados_incidente l WHERE l.id = NEW.lista_afectados_incidente_id;
+  IF TG_OP = 'INSERT' THEN
+    IF lista.estado <> 'CARGADA' OR lista.incidente_seguridad_id <> NEW.incidente_seguridad_id OR NEW.descartado
+       OR NEW.avisado_en IS NOT NULL OR NEW.avisado_a_mano_en IS NOT NULL THEN
+      RAISE EXCEPTION 'R-SEG-21: un afectado entra sin aviso y en una lista de su incidente todavía sin confirmar';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF (NEW.lista_afectados_incidente_id, NEW.incidente_seguridad_id, NEW.usuario_id)
+       IS DISTINCT FROM (OLD.lista_afectados_incidente_id, OLD.incidente_seguridad_id, OLD.usuario_id) THEN
+    RAISE EXCEPTION 'R-SEG-21: un afectado no cambia de persona, de lista ni de incidente';
+  END IF;
+  -- Sacar a alguien de una lista confirmada lo haría desaparecer del conteo.
+  IF NEW.descartado <> OLD.descartado AND (OLD.descartado OR lista.estado <> 'DESCARTADA') THEN
+    RAISE EXCEPTION 'R-SEG-21: a un afectado se lo descarta solo con su lista';
+  END IF;
   -- El aviso por otro medio lo escribe una persona, una vez: después no cambia ni se borra.
   IF (NEW.avisado_a_mano_en, NEW.avisado_a_mano_por, NEW.avisado_a_mano_medio)
        IS DISTINCT FROM (OLD.avisado_a_mano_en, OLD.avisado_a_mano_por, OLD.avisado_a_mano_medio)
-     AND (OLD.avisado_a_mano_en IS NOT NULL OR NOT EXISTS (
-       SELECT 1 FROM cumplimiento.lista_afectados_incidente l WHERE l.id = NEW.lista_afectados_incidente_id AND l.estado = 'CONFIRMADA')) THEN
+     AND (OLD.avisado_a_mano_en IS NOT NULL OR lista.estado <> 'CONFIRMADA') THEN
     RAISE EXCEPTION 'R-SEG-21: el aviso por otro medio se registra una vez y con la lista confirmada';
   END IF;
   IF NEW.avisado_en IS NOT DISTINCT FROM OLD.avisado_en THEN
     RETURN NEW;
   END IF;
-  IF OLD.avisado_en IS NOT NULL OR fn_seg_rol_privilegiado() OR NOT EXISTS (
-       SELECT 1 FROM cumplimiento.lista_afectados_incidente l WHERE l.id = NEW.lista_afectados_incidente_id AND l.estado = 'CONFIRMADA') THEN
+  IF OLD.avisado_en IS NOT NULL OR fn_seg_rol_privilegiado() OR lista.estado <> 'CONFIRMADA' THEN
     RAISE EXCEPTION 'R-SEG-21: que a la persona le llegó el aviso lo escribe el sistema, una vez y con la lista confirmada';
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
 
 DROP TRIGGER IF EXISTS tg_titular_avisado ON titular_afectado;
+DROP TRIGGER IF EXISTS tg_titular_avisado ON titular_afectado;
 CREATE TRIGGER tg_titular_avisado
-  BEFORE UPDATE ON titular_afectado
+  BEFORE INSERT OR UPDATE ON titular_afectado
   FOR EACH ROW EXECUTE FUNCTION fn_seg_titular_avisado();
 
 -- Solo mira el cambio: lo marcado antes de esta regla queda y la pantalla lo muestra «sin constancia de aviso».
+-- Se cierra solo si a todos les llegó y son los declarados; si no, con un pedido que otra persona confirmó sobre estos mismos
+-- números. Se reabre (vuelve a vacío) solo si apareció alguien confirmado y sin aviso.
 CREATE OR REPLACE FUNCTION fn_seg_notificado_con_entregas() RETURNS trigger AS $$
+DECLARE
+  en_listas INTEGER;
+  con_aviso INTEGER;
+  por_confirmar INTEGER;
 BEGIN
-  IF OLD.notificado_a_titulares_en IS NULL AND NEW.notificado_a_titulares_en IS NOT NULL
-     AND NEW.datos_personales_afectados AND NOT EXISTS (
-       SELECT 1 FROM cumplimiento.titular_afectado t WHERE t.incidente_seguridad_id = NEW.id AND (t.avisado_en IS NOT NULL OR t.avisado_a_mano_en IS NOT NULL)) THEN
-    RAISE EXCEPTION 'R-SEG-21: el incidente % no se marca notificado: a nadie le llegó el aviso', NEW.id;
+  IF NEW.notificado_a_titulares_en IS NOT DISTINCT FROM OLD.notificado_a_titulares_en
+     OR NOT NEW.datos_personales_afectados THEN
+    RETURN NEW;
+  END IF;
+  SELECT count(*) FILTER (WHERE l.estado = 'CONFIRMADA'),
+         count(*) FILTER (WHERE t.avisado_en IS NOT NULL OR t.avisado_a_mano_en IS NOT NULL),
+         count(*) FILTER (WHERE l.estado = 'CARGADA')
+    INTO en_listas, con_aviso, por_confirmar
+    FROM cumplimiento.titular_afectado t
+    JOIN cumplimiento.lista_afectados_incidente l ON l.id = t.lista_afectados_incidente_id
+   WHERE t.incidente_seguridad_id = NEW.id AND NOT t.descartado;
+  IF OLD.notificado_a_titulares_en IS NOT NULL THEN
+    IF NEW.notificado_a_titulares_en IS NOT NULL OR con_aviso = en_listas THEN
+      RAISE EXCEPTION 'R-SEG-21: el incidente % ya está notificado y no falta avisar a nadie', NEW.id;
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF con_aviso = 0 OR por_confirmar > 0 THEN
+    RAISE EXCEPTION 'R-SEG-21: el incidente % no se marca notificado: a nadie le llegó el aviso o hay una lista sin confirmar', NEW.id;
+  END IF;
+  IF (con_aviso <> en_listas OR en_listas <> NEW.usuarios_afectados) AND NOT EXISTS (
+       SELECT 1 FROM cumplimiento.cierre_aviso_incidente c
+        WHERE c.incidente_seguridad_id = NEW.id AND c.estado = 'CONFIRMADO'
+          AND (c.declarados, c.afectados, c.sin_avisar) = (NEW.usuarios_afectados, en_listas, en_listas - con_aviso)) THEN
+    RAISE EXCEPTION 'R-SEG-21: el incidente % no se cierra solo: los números no coinciden y falta el pedido confirmado por otra persona', NEW.id;
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS tg_notificado_con_entregas ON incidente_seguridad;
 DROP TRIGGER IF EXISTS tg_notificado_con_entregas ON incidente_seguridad;
 CREATE TRIGGER tg_notificado_con_entregas
   BEFORE UPDATE OF notificado_a_titulares_en ON incidente_seguridad

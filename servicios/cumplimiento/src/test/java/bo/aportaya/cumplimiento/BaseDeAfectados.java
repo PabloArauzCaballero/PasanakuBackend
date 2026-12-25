@@ -7,11 +7,13 @@ import bo.aportaya.cumplimiento.aplicacion.AnotarAvisoAlAfectado;
 import bo.aportaya.cumplimiento.aplicacion.AnotarAvisoAlAfectado.Constancia;
 import bo.aportaya.cumplimiento.aplicacion.AnotarAvisoAlAfectado.Resultado;
 import bo.aportaya.cumplimiento.aplicacion.CU55AvisarALosAfectados;
+import bo.aportaya.cumplimiento.aplicacion.CU55CerrarElAviso;
 import bo.aportaya.cumplimiento.aplicacion.CU55GestionarIncidente;
 import bo.aportaya.cumplimiento.dominio.AlcanceDelIncidente;
 import bo.aportaya.cumplimiento.dominio.AvisoPorOtroMedio;
 import bo.aportaya.cumplimiento.dominio.ConteoDeAvisos.Situacion;
 import bo.aportaya.cumplimiento.infraestructura.AfectadosRepositorio;
+import bo.aportaya.cumplimiento.infraestructura.CierreDelAvisoRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.IncidenteSeguridadRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -39,6 +41,7 @@ abstract class BaseDeAfectados extends BaseDeCumplimiento {
 
     protected Instant hora = Instant.now();
     protected CU55AvisarALosAfectados cu;
+    protected CU55CerrarElAviso cierre;
     protected AnotarAvisoAlAfectado anotar;
     protected ContextoSesion quienCarga;
     protected ContextoSesion quienConfirma;
@@ -48,14 +51,35 @@ abstract class BaseDeAfectados extends BaseDeCumplimiento {
         incidentes.designarResponsableDeSeguridad(fixtura.usuario());
         var repositorio = new IncidenteSeguridadRepositorio();
         var afectados = new AfectadosRepositorio();
+        var cierres = new CierreDelAvisoRepositorio();
+        cierre = new CU55CerrarElAviso(
+                new Datos(dsl),
+                repositorio,
+                afectados,
+                cierres,
+                new Outbox("cumplimiento"),
+                () -> hora,
+                Duration.ofHours(24));
         cu = new CU55AvisarALosAfectados(
-                new Datos(dsl), repositorio, afectados, new Outbox("cumplimiento"), () -> hora, Duration.ofHours(24));
-        anotar = new AnotarAvisoAlAfectado(new Datos(dsl), repositorio, afectados, cu, "cumplimiento");
+                new Datos(dsl),
+                repositorio,
+                afectados,
+                cierres,
+                cierre,
+                new Outbox("cumplimiento"),
+                () -> hora,
+                Duration.ofHours(24));
+        anotar = new AnotarAvisoAlAfectado(new Datos(dsl), repositorio, afectados, cierre, "cumplimiento");
         quienCarga = ComoElServicio.operador(contexto());
         quienConfirma = ComoElServicio.operador(contexto());
     }
 
+    /** Declarado con dos afectados, que es lo que lleva casi toda lista de estas pruebas. */
     protected UUID incidente(boolean datosPersonales) {
+        return incidente(datosPersonales, 2);
+    }
+
+    protected UUID incidente(boolean datosPersonales, int declarados) {
         return transaccion
                 .execute(e -> incidenteCU.registrar(
                         new CU55GestionarIncidente.EntradaIncidente(
@@ -63,7 +87,7 @@ abstract class BaseDeAfectados extends BaseDeCumplimiento {
                                 "ALTA",
                                 Optional.empty(),
                                 datosPersonales,
-                                1,
+                                declarados,
                                 OffsetDateTime.now(),
                                 Optional.empty()),
                         quienCarga))
@@ -89,7 +113,15 @@ abstract class BaseDeAfectados extends BaseDeCumplimiento {
     }
 
     protected void cerrar(UUID incidente) {
-        transaccion.executeWithoutResult(e -> cu.cerrar(incidente, quienConfirma));
+        transaccion.executeWithoutResult(e -> cierre.cerrar(incidente, quienConfirma));
+    }
+
+    protected UUID pedirCierre(UUID incidente, String motivo, ContextoSesion quien) {
+        return comoOperador(() -> cierre.pedir(incidente, motivo, quien));
+    }
+
+    protected void resolverCierre(UUID incidente, UUID pedido, boolean confirma, ContextoSesion quien) {
+        transaccion.executeWithoutResult(e -> cierre.resolver(incidente, pedido, confirma, quien));
     }
 
     protected Resultado constancia(UUID evento, UUID incidente, UUID persona) {

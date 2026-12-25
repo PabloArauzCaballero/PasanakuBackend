@@ -9,7 +9,7 @@ const ID = 'ea000000-0000-4000-8000-000000000500'
 const LISTA = 'ea000000-0000-4000-8000-000000000510'
 const persona = (n: number) => `ea000000-0000-4000-8000-0000000006${String(n).padStart(2, '0')}`
 const BASE = `**/cumplimiento/seguridad/incidentes`
-const aviso = (sobre: object = {}) => ({ incidenteId: ID, codigo: 'INC-20261225-A1B2C3', situacion: 'SIN_LISTA', afectados: 0, avisados: 0, avisadosPorOtroMedio: 0, enCamino: 0, sinEntregar: 0, sePuedeCerrar: false, ...sobre })
+const aviso = (sobre: object = {}) => ({ incidenteId: ID, codigo: 'INC-20261225-A1B2C3', situacion: 'SIN_LISTA', declarados: 2, afectados: 0, avisados: 0, avisadosPorOtroMedio: 0, enCamino: 0, sinEntregar: 0, sePuedeCerrar: false, ...sobre })
 const lista = (laPuedeConfirmar: boolean) => ({ listaId: LISTA, cantidad: 2, datos: ['CONTACTO', 'CONTRASENA'], desde: '2026-12-20', cargadaPor: persona(9), cargadaEn: '2026-12-25T14:00:00Z', laPuedeConfirmar })
 
 async function capturar(page: Page, nombre: string): Promise<void> {
@@ -90,11 +90,13 @@ test('confirmar: pregunta antes de avisar, con teclado se puede cancelar, y desp
   await capturar(page, 'avisando')
 })
 
-test('fallidos: se ven a pedido y se puede cerrar con ellos a la vista', async ({ page }) => {
-  const con = aviso({ situacion: 'CON_FALLIDOS', afectados: 10, avisados: 8, sinEntregar: 2, sePuedeCerrar: true })
+test('fallidos: se ven a pedido; el cierre lo pide una persona con motivo y lo confirma otra', async ({ page }) => {
+  const con = aviso({ situacion: 'CON_FALLIDOS', declarados: 12, afectados: 10, avisados: 8, sinEntregar: 2, sePuedeCerrar: true })
   await page.route(`${BASE}/${ID}/afectados/personas?*`, (r) => r.fulfill({ json: { items: [{ usuarioId: persona(1) }, { usuarioId: persona(2) }] } }))
-  await page.route(`${BASE}/${ID}/notificaciones`, (r) => r.fulfill({ status: 204 }))
-  await abrir(page, con, { ...con, sePuedeCerrar: false, notificadoEn: '2026-12-26T15:00:00Z' })
+  const cierre = { cierreId: LISTA, declarados: 12, afectados: 10, avisados: 8, sinAvisar: 2, motivo: 'Dos no tienen canal ni responden', pedidoPor: persona(9), pedidoEn: '2026-12-26T14:00:00Z', loPuedeConfirmar: true }
+  await page.route(`${BASE}/${ID}/afectados/cierre**`, (r) => r.fulfill({ status: 204 }))
+  await page.route(`${BASE}/${ID}/afectados/cierre/${LISTA}/resolucion`, (r) => r.fulfill({ status: 204 }))
+  await abrir(page, con, { ...con, cierre }, { ...con, sePuedeCerrar: false, cierre: { ...cierre, loPuedeConfirmar: false }, notificadoEn: '2026-12-26T15:00:00Z' })
   await page.getByRole('button', { name: 'Ver identificadores' }).click()
   await expect(page.getByText(persona(2), { exact: true })).toBeVisible()
   await capturar(page, 'con-fallidos')
@@ -103,9 +105,18 @@ test('fallidos: se ven a pedido y se puede cerrar con ellos a la vista', async (
   await expect(page.getByText('Elegí cómo se le avisó.')).toBeVisible()
   await capturar(page, 'por-otro-medio')
   await page.getByRole('form', { name: 'Registrar que se le avisó' }).getByRole('button', { name: 'Cancelar' }).click()
-  await page.getByRole('button', { name: 'Cerrar con los que faltan' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Cerrar con los que faltan' }).click()
-  await expect(page.getByText('Notificación cerrada.')).toBeVisible()
+  const motivo = page.getByLabel('Por qué se cierra así')
+  await page.getByRole('button', { name: 'Pedir el cierre' }).click()
+  await expect(motivo).toHaveAccessibleDescription(/al menos 10 letras/)
+  await motivo.fill('Dos no tienen canal ni responden')
+  await page.getByRole('button', { name: 'Pedir el cierre' }).click()
+  await expect(page.getByText('Cierre pedido.')).toBeVisible()
+  await capturar(page, 'cierre-pedido')
+  await page.getByRole('button', { name: 'Confirmar el cierre' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Confirmar el cierre' }).click()
+  await expect(page.getByText('Aviso cerrado.')).toBeVisible()
+  await expect(page.getByText('Cerrado por dos personas')).toBeVisible()
+  await capturar(page, 'cerrado')
   await expect(page.getByText('A alguien no le llegó')).toBeVisible()
 })
 

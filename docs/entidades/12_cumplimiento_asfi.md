@@ -505,6 +505,18 @@ lo confirman las mismas dos personas. A quien no se le pudo avisar por la app ni
 
 ---
 
+### `CierreAvisoIncidente` / `cierre_aviso_incidente`
+
+**Qué es.** El pedido de dar por terminado el aviso de un incidente cuando los números no cierran solos: a alguien no se le pudo
+avisar, o se declararon más o menos afectados de los que hay en las listas.
+
+**Para qué sirve (negocio).** Lo pide una persona con el motivo escrito y lo confirma **otra**, las dos con los mismos números a la
+vista: `declarados`, `afectados`, `avisados` y `sin_avisar` son los del momento del pedido. Si cambian, hay que pedirlo de nuevo.
+
+**Por qué debe existir.** Sin ella, un incidente declarado con 500 afectados y una lista de una persona quedaba notificado solo.
+
+---
+
 ### `PlanContinuidad` / `plan_continuidad` y `PruebaContinuidad` / `prueba_continuidad`
 
 **Qué son.** Los planes de continuidad por proceso crítico y la evidencia de que se

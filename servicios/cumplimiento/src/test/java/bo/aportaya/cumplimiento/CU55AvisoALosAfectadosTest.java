@@ -106,4 +106,31 @@ class CU55AvisoALosAfectadosTest extends BaseDeAfectados {
                         personas.get(1)))
                 .isEqualTo("LLAMADA " + quienConfirma.usuarioId());
     }
+
+    @Test
+    @DisplayName("Dado un incidente cuyos declarados no son los de las listas · Cuando una persona pide el cierre con"
+            + " motivo y otra lo confirma · Entonces queda notificado con los dos números y el motivo en la bitácora")
+    void criterio9() {
+        UUID incidente = incidente(true, 500);
+        List<UUID> personas = personas(1);
+        resolver(incidente, cargar(incidente, personas), true, quienConfirma);
+        constancia(UUID.randomUUID(), incidente, personas.get(0));
+        assertThat(situacion(incidente)).isEqualTo(Situacion.NUMEROS_DISTINTOS);
+        assertThat(incidentes.notificadoEn(incidente)).as("no se cierra solo").isEmpty();
+
+        UUID pedido = pedirCierre(incidente, "El alcance real fue de una persona", quienCarga);
+        assertThat(incidentes.notificadoEn(incidente)).isEmpty();
+        rechaza("AP-CU55-07", () -> resolverCierre(incidente, pedido, true, quienCarga));
+        resolverCierre(incidente, pedido, true, quienConfirma);
+
+        var estado = estado(incidente, quienCarga);
+        assertThat(estado.notificadoEn()).isPresent();
+        assertThat(estado.situacion()).as("la diferencia sigue a la vista").isEqualTo(Situacion.NUMEROS_DISTINTOS);
+        assertThat(estado.cierre().orElseThrow().motivo()).isEqualTo("El alcance real fue de una persona");
+        assertThat(texto(
+                        "SELECT string_agg((valor_nuevo->>'aviso') || ' ' || (valor_nuevo->>'declarados') || '/' || (valor_nuevo->>'afectados') || ' ' || actor_usuario_id, ',' ORDER BY secuencia) FROM comun.bitacora_evento WHERE entidad_id = ? AND valor_nuevo->>'motivo' = 'El alcance real fue de una persona'",
+                        incidente))
+                .isEqualTo("CIERRE_PEDIDO 500/1 " + quienCarga.usuarioId() + ",CIERRE_CONFIRMADO 500/1 "
+                        + quienConfirma.usuarioId());
+    }
 }

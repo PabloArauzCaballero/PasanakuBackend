@@ -15,8 +15,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import bo.aportaya.cumplimiento.aplicacion.CU55AvisarALosAfectados;
 import bo.aportaya.cumplimiento.aplicacion.CU55AvisarALosAfectados.EstadoDelAviso;
 import bo.aportaya.cumplimiento.aplicacion.CU55AvisarALosAfectados.ListaCargada;
+import bo.aportaya.cumplimiento.aplicacion.CU55CerrarElAviso;
 import bo.aportaya.cumplimiento.dominio.AlcanceDelIncidente;
 import bo.aportaya.cumplimiento.dominio.AvisoPorOtroMedio;
+import bo.aportaya.cumplimiento.dominio.CierreDelAviso;
 import bo.aportaya.cumplimiento.dominio.ConteoDeAvisos;
 import bo.aportaya.cumplimiento.dominio.PersonaAfectada;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
@@ -54,6 +56,9 @@ class AfectadosPorIncidenteWebTest {
 
     @MockitoBean
     private CU55AvisarALosAfectados avisar;
+
+    @MockitoBean
+    private CU55CerrarElAviso cierre;
 
     @MockitoBean
     private bo.aportaya.cumplimiento.aplicacion.CU02ElevarDiligencia cu02;
@@ -107,6 +112,10 @@ class AfectadosPorIncidenteWebTest {
                                 INCIDENTE,
                                 PERSONA)
                         .content("{\"medio\":\"LLAMADA\",\"cuando\":\"2026-12-25T14:00:00Z\"}"),
+                post("/cumplimiento/seguridad/incidentes/{id}/afectados/cierre", INCIDENTE)
+                        .content("{\"motivo\":\"Una persona no tiene canal\"}"),
+                post("/cumplimiento/seguridad/incidentes/{id}/afectados/cierre/{cierre}/resolucion", INCIDENTE, LISTA)
+                        .content("{\"decision\":\"CONFIRMAR\"}"),
                 post("/cumplimiento/seguridad/incidentes/{id}/notificaciones", INCIDENTE));
         for (var pedido : pedidos) {
             pedido.header("Idempotency-Key", LISTA.toString()).contentType(MediaType.APPLICATION_JSON);
@@ -116,7 +125,7 @@ class AfectadosPorIncidenteWebTest {
                 mvc.perform(pedido.with(Sesiones.como(rol))).andExpect(status().isForbidden());
             }
         }
-        verifyNoInteractions(avisar);
+        verifyNoInteractions(avisar, cierre);
     }
 
     @Test
@@ -127,14 +136,19 @@ class AfectadosPorIncidenteWebTest {
                         INCIDENTE,
                         "INC-1",
                         ConteoDeAvisos.Situacion.CON_FALLIDOS,
-                        new ConteoDeAvisos(11, 8, 1, 2, 1),
+                        new ConteoDeAvisos(500, 11, 8, 1, 2, 1),
                         Optional.empty(),
                         true,
+                        Optional.of(new CierreDelAviso(LISTA, 500, 11, 9, 2, "Sin canal", PERSONA, HORA)),
                         Optional.of(new ListaCargada(LISTA, 1, ALCANCE, PERSONA, HORA, true))));
         mvc.perform(get(RUTA + "/afectados").with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.situacion").value("CON_FALLIDOS"))
+                .andExpect(jsonPath("$.declarados").value(500))
                 .andExpect(jsonPath("$.afectados").value(11))
+                .andExpect(jsonPath("$.cierre.sinAvisar").value(2))
+                .andExpect(jsonPath("$.cierre.motivo").value("Sin canal"))
+                .andExpect(jsonPath("$.cierre.loPuedeConfirmar").value(true))
                 .andExpect(jsonPath("$.avisados").value(8))
                 .andExpect(jsonPath("$.avisadosPorOtroMedio").value(1))
                 .andExpect(jsonPath("$.enCamino").value(0))
@@ -183,7 +197,27 @@ class AfectadosPorIncidenteWebTest {
                 .andExpect(status().isBadRequest());
         mvc.perform(conCuerpo("/notificaciones", "").with(Sesiones.como("RESPONSABLE_SEGURIDAD")))
                 .andExpect(status().isNoContent());
-        verify(avisar).cerrar(eq(INCIDENTE), any());
+        verify(cierre).cerrar(eq(INCIDENTE), any());
+    }
+
+    @Test
+    @DisplayName("pedir y resolver el cierre responden 204; sin motivo, muy corto o muy largo, 400")
+    void cierre() throws Exception {
+        String motivo = "Dos personas no tienen canal";
+        mvc.perform(conCuerpo("/afectados/cierre", "{\"motivo\":\"" + motivo + "\"}")
+                        .with(Sesiones.como("RESPONSABLE_SEGURIDAD")))
+                .andExpect(status().isNoContent());
+        verify(cierre).pedir(eq(INCIDENTE), eq(motivo), any());
+        for (String malo : List.of("{}", "{\"motivo\":\"corto\"}", "{\"motivo\":\"" + "a".repeat(501) + "\"}")) {
+            mvc.perform(conCuerpo("/afectados/cierre", malo).with(Sesiones.como("RESPONSABLE_SEGURIDAD")))
+                    .andExpect(status().isBadRequest());
+        }
+        for (String decision : List.of("CONFIRMAR", "DESCARTAR")) {
+            mvc.perform(conCuerpo("/afectados/cierre/" + LISTA + "/resolucion", "{\"decision\":\"" + decision + "\"}")
+                            .with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+                    .andExpect(status().isNoContent());
+            verify(cierre).resolver(eq(INCIDENTE), eq(LISTA), eq("CONFIRMAR".equals(decision)), any());
+        }
     }
 
     @Test

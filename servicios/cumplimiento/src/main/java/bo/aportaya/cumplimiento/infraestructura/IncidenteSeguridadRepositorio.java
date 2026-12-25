@@ -138,6 +138,13 @@ public class IncidenteSeguridadRepositorio {
                 == 1;
     }
 
+    /** La base lo acepta solo si hay un afectado confirmado y sin aviso (R-SEG-21). */
+    public void reabrirNotificacion(DSLContext dsl, UUID incidenteId) {
+        dsl.execute(
+                "UPDATE cumplimiento.incidente_seguridad SET notificado_a_titulares_en = NULL WHERE id = ?",
+                incidenteId);
+    }
+
     /** Con el candado de la fila: para quien va a escribir. */
     public Optional<Estado> estado(DSLContext dsl, UUID incidenteId) {
         return Optional.ofNullable(porId(dsl, incidenteId).forUpdate().fetchOne())

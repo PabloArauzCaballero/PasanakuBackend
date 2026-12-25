@@ -17,12 +17,13 @@ import type { ErrorTraducido } from '../../../nucleo/errores'
 import { traducirError } from '../compartido/errores-de-cumplimiento'
 import { crearAvisoALosAfectados } from './dominio/afectados'
 import { CargaDeAfectados } from './carga-de-afectados'
+import { CierreDelAviso } from './cierre-del-aviso'
 import { PersonasDelAviso } from './personas-del-aviso'
 import { RegistroPorOtroMedio } from './registro-por-otro-medio'
 import { situaciones, textosDeIncidente as T, tiposDeDato } from './textos'
 
 type Carga = { tipo: 'cargando' } | { tipo: 'lista'; aviso: AvisoALosAfectados } | { tipo: 'error'; error: ErrorTraducido }
-type Pregunta = 'confirmar' | 'descartar' | 'cerrar'
+type Pregunta = 'confirmar' | 'descartar' | 'cerrar' | 'noCerrar'
 
 /**
  * CU-55 · a cuántas personas afectadas les llegó el aviso (condición 137, R-SEG-21). «Notificado» lo dice el conteo del
@@ -31,7 +32,7 @@ type Pregunta = 'confirmar' | 'descartar' | 'cerrar'
 @Component({
   selector: 'ap-pantalla-de-incidente',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, CargaDeAfectados, DialogoDeConfirmacion, Esqueleto, EstadoDeError, EstadoVacio, Icono, PersonasDelAviso, RegistroPorOtroMedio, RouterLink, TarjetaKPI],
+  imports: [Alerta, Boton, CabeceraDePagina, CargaDeAfectados, CierreDelAviso, DialogoDeConfirmacion, Esqueleto, EstadoDeError, EstadoVacio, Icono, PersonasDelAviso, RegistroPorOtroMedio, RouterLink, TarjetaKPI],
   styleUrl: '../descargos/descargos.css',
   template: `
     <section class="pantalla" [attr.aria-busy]="carga().tipo === 'cargando'">
@@ -56,6 +57,7 @@ type Pregunta = 'confirmar' | 'descartar' | 'cerrar'
           </ap-alerta>
           @if (a.afectados > 0) {
             <div class="conteo">
+              <ap-tarjeta-kpi [etiqueta]="t.conteo.declarados" [valor]="a.declarados.toString()" />
               <ap-tarjeta-kpi [etiqueta]="t.conteo.afectados" [valor]="a.afectados.toString()" />
               <ap-tarjeta-kpi [etiqueta]="t.conteo.avisados" [valor]="a.avisados.toString()" tono="ok" />
               <ap-tarjeta-kpi [etiqueta]="t.conteo.porOtroMedio" [valor]="a.avisadosPorOtroMedio.toString()" />
@@ -72,10 +74,10 @@ type Pregunta = 'confirmar' | 'descartar' | 'cerrar'
               @if (registrando(); as persona) {
                 <ap-registro-por-otro-medio [incidenteId]="incidenteId()" [usuarioId]="persona" (guardado)="alGuardar(t.otroMedio.hecho)" (cancelar)="registrando.set(null)" />
               }
-              @if (a.sePuedeCerrar) {
-                <div class="acciones"><ap-boton [deshabilitado]="ocupado()" (pulsado)="pregunta.set('cerrar')">{{ t.cerrar.accion }}</ap-boton></div>
-              }
             </section>
+          }
+          @if (a.cierre || a.sePuedeCerrar) {
+            <ap-cierre-del-aviso [estado]="a" [ocupado]="ocupado()" (pedido)="alGuardar(t.cierre.pedidoHecho)" (decidir)="pregunta.set($event === 'CONFIRMAR' ? 'cerrar' : 'noCerrar')" />
           }
           @if (a.avisadosPorOtroMedio > 0) {
             <section class="tarjeta" aria-labelledby="t-avisadas">
@@ -98,7 +100,7 @@ type Pregunta = 'confirmar' | 'descartar' | 'cerrar'
           } @else if (a.situacion !== 'NO_CORRESPONDE') {
             <ap-carga-de-afectados [incidenteId]="incidenteId()" (cargada)="alGuardar(t.carga.cargada)" />
           }
-          <ap-dialogo-de-confirmacion [titulo]="dialogo().titulo" [descripcion]="dialogo().descripcion" [textoDeConfirmar]="dialogo().accion" [textoDeCancelar]="t.cancelar" [destructivo]="pregunta() === 'descartar'" [cargando]="ocupado()" [abierto]="pregunta() !== null" (abiertoChange)="$event || pregunta.set(null)" (confirmar)="ejecutar()" />
+          <ap-dialogo-de-confirmacion [titulo]="dialogo().titulo" [descripcion]="dialogo().descripcion" [textoDeConfirmar]="dialogo().accion" [textoDeCancelar]="t.cancelar" [destructivo]="pregunta() === 'descartar' || pregunta() === 'noCerrar'" [cargando]="ocupado()" [abierto]="pregunta() !== null" (abiertoChange)="$event || pregunta.set(null)" (confirmar)="ejecutar()" />
         }
       }
     </section>
@@ -131,7 +133,8 @@ export class PantallaDeIncidente {
     const a = this.aviso()
     switch (this.pregunta()) {
       case 'descartar': return { titulo: T.lista.preguntaDescartar, descripcion: T.lista.consecuenciaDescartar, accion: T.lista.descartar }
-      case 'cerrar': return { titulo: T.cerrar.pregunta(a?.sinEntregar ?? 0), descripcion: T.cerrar.consecuencia, accion: T.cerrar.accion }
+      case 'cerrar': return { titulo: T.cierre.pregunta, descripcion: T.cierre.consecuencia, accion: T.cierre.confirmar }
+      case 'noCerrar': return { titulo: T.cierre.preguntaDescartar, descripcion: T.cierre.consecuenciaDescartar, accion: T.cierre.descartar }
       default: return { titulo: T.lista.preguntaConfirmar(a?.listaPorConfirmar?.cantidad ?? 0), descripcion: T.lista.consecuenciaConfirmar, accion: T.lista.confirmar }
     }
   })
@@ -159,8 +162,10 @@ export class PantallaDeIncidente {
     if (this.ocupado() || !que) return
     const id = this.incidenteId()
     const lista = this.aviso()?.listaPorConfirmar?.listaId ?? ''
+    const cierre = this.aviso()?.cierre?.cierreId ?? ''
     const [pedido, hecho]: [Observable<unknown>, string] =
-      que === 'cerrar' ? [this.api.cerrar(id), T.cerrar.hecho]
+      que === 'cerrar' ? [this.api.resolverCierre(id, cierre, 'CONFIRMAR'), T.cierre.hecho]
+      : que === 'noCerrar' ? [this.api.resolverCierre(id, cierre, 'DESCARTAR'), T.cierre.descartado]
       : que === 'confirmar' ? [this.api.resolver(id, lista, 'CONFIRMAR'), T.lista.confirmada]
       : [this.api.resolver(id, lista, 'DESCARTAR'), T.lista.descartada]
     this.ocupado.set(true)

@@ -469,11 +469,11 @@ paths:
   /cumplimiento/seguridad/incidentes/{incidenteId}/notificaciones:
     post:
       operationId: notificarTitulares        # CU-55
-      summary: Cierra la notificacion a los titulares cuando a alguno no se le pudo avisar
+      summary: Marca notificado un incidente que ya esta completo
       description: >-
-        Con todos avisados el incidente queda notificado solo. Esto es para cuando a alguien no le llego:
-        una persona lo cierra con ese numero a la vista. No se acepta si a nadie le llego o si quedan
-        avisos en camino. Repetirlo no cambia nada.
+        Con todos avisados, sin listas por confirmar y tantos como se declararon, el incidente queda notificado
+        solo. Si no, responde 422 y hay que usar pedirCierreDelAviso, que exige a dos personas. Repetirlo no cambia
+        nada.
       parameters:
         - name: incidenteId
           in: path
@@ -576,6 +576,69 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU55-06 LISTA_YA_RESUELTA - AP-CU55-07 MISMA_PERSONA
+        '403':
+          description: Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /cumplimiento/seguridad/incidentes/{incidenteId}/afectados/cierre:
+    post:
+      operationId: pedirCierreDelAviso       # CU-55
+      summary: Pide dar por terminado el aviso cuando los numeros no cierran solos
+      description: >-
+        Para cuando a alguien no se le pudo avisar, o los afectados de las listas no son tantos como los declarados.
+        No cierra nada: guarda el motivo y los numeros del momento, y lo tiene que confirmar otra persona (R-SEG-21).
+        No se acepta con avisos en camino ni con una lista sin confirmar.
+      parameters:
+        - name: incidenteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PedidoDeCierreDelAviso' }
+      responses:
+        '204':
+          description: Pedido guardado, a la espera de otra persona
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU55-03 - AP-CU55-08 SIN_ENTREGAS - AP-CU55-10 CIERRE_INVALIDO
+        '403':
+          description: Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /cumplimiento/seguridad/incidentes/{incidenteId}/afectados/cierre/{cierreId}/resolucion:
+    post:
+      operationId: resolverCierreDelAviso    # CU-55
+      summary: Confirma el cierre y marca notificado el incidente, o lo descarta
+      description: >-
+        Confirma una persona distinta de la que lo pidio, y solo si los numeros siguen siendo los mismos. Descartar no
+        cambia el incidente y lo puede hacer tambien quien lo pidio. Las dos decisiones quedan en la bitacora.
+      parameters:
+        - name: incidenteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: cierreId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResolucionDeAfectados' }
+      responses:
+        '204':
+          description: Pedido resuelto
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU55-03 - AP-CU55-07 MISMA_PERSONA - AP-CU55-10 CIERRE_INVALIDO
         '403':
           description: Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO
         '401':
@@ -2120,24 +2183,50 @@ components:
       type: string
       description: >-
         Como va el aviso a los titulares, contado persona por persona. SIN_CONSTANCIA es un incidente que se marco
-        notificado sin decir a quien: no hay prueba de que alguien se haya enterado.
-      enum: [NO_CORRESPONDE, SIN_LISTA, POR_CONFIRMAR, AVISANDO, AVISADO, CON_FALLIDOS, SIN_CONSTANCIA]
+        notificado sin decir a quien: no hay prueba de que alguien se haya enterado. NUMEROS_DISTINTOS es que les
+        llego a todos los de las listas, pero no son tantos como los declarados.
+      enum: [NO_CORRESPONDE, SIN_LISTA, POR_CONFIRMAR, AVISANDO, AVISADO, CON_FALLIDOS, NUMEROS_DISTINTOS, SIN_CONSTANCIA]
     AvisoALosAfectados:
       type: object
       additionalProperties: false
-      required: [incidenteId, codigo, situacion, afectados, avisados, avisadosPorOtroMedio, enCamino, sinEntregar, sePuedeCerrar]
+      required: [incidenteId, codigo, situacion, declarados, afectados, avisados, avisadosPorOtroMedio, enCamino, sinEntregar, sePuedeCerrar]
       properties:
         incidenteId: { type: string, format: uuid }
         codigo: { type: string }
         situacion: { $ref: '#/components/schemas/SituacionDelAviso' }
+        declarados: { type: integer, description: Cuantas se dijo que afecto al registrar el incidente }
         afectados: { type: integer, description: Personas en listas confirmadas }
         avisados: { type: integer, description: Con el aviso guardado donde lo pueden leer }
         avisadosPorOtroMedio: { type: integer, description: Sin constancia automatica y con aviso registrado por una persona }
         enCamino: { type: integer }
         sinEntregar: { type: integer, description: Pasado el tiempo de espera sin constancia }
         notificadoEn: { type: string, format: date-time }
-        sePuedeCerrar: { type: boolean }
+        sePuedeCerrar: { type: boolean, description: Que se puede pedir el cierre, no que se cierre solo }
+        cierre: { $ref: '#/components/schemas/CierreDelAviso' }
         listaPorConfirmar: { $ref: '#/components/schemas/ListaDeAfectados' }
+    CierreDelAviso:
+      type: object
+      description: >-
+        El pedido que espera a otra persona o, si el incidente ya esta notificado, el que lo cerro. Los numeros son los
+        del momento del pedido.
+      additionalProperties: false
+      required: [cierreId, declarados, afectados, avisados, sinAvisar, motivo, pedidoPor, pedidoEn, loPuedeConfirmar]
+      properties:
+        cierreId: { type: string, format: uuid }
+        declarados: { type: integer }
+        afectados: { type: integer }
+        avisados: { type: integer, description: Por la app, por correo o por otro medio }
+        sinAvisar: { type: integer }
+        motivo: { type: string }
+        pedidoPor: { type: string, format: uuid }
+        pedidoEn: { type: string, format: date-time }
+        loPuedeConfirmar: { type: boolean, description: Falso para quien lo pidio }
+    PedidoDeCierreDelAviso:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 10, maxLength: 500, description: Sin nombres ni datos de personas }
     ListaDeAfectados:
       type: object
       additionalProperties: false

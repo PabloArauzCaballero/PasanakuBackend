@@ -2,7 +2,7 @@ import { SituacionDelAviso } from 'clientes/angular/cumplimiento'
 import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import { asentar, boton, GW, montar } from '../compartido/pruebas.apoyo'
-import { aviso, conFallidos, INCIDENTE, lista } from './incidente.pruebas'
+import { aviso, cierre, conFallidos, INCIDENTE, lista } from './incidente.pruebas'
 import { PantallaDeIncidente } from './pantalla-de-incidente'
 import { textosDeIncidente as T } from './textos'
 
@@ -10,7 +10,8 @@ describe('Aviso a los afectados · accesibilidad', () => {
   it.each([
     ['sin lista, con error en el campo', aviso(), T.carga.enviar],
     ['por confirmar, con el diálogo abierto', aviso({ situacion: SituacionDelAviso.PorConfirmar, listaPorConfirmar: lista() }), T.lista.confirmar],
-    ['con fallidos', conFallidos(), T.cerrar.accion],
+    ['con fallidos, con error en el motivo', conFallidos(), T.cierre.pedir],
+    ['cierre pedido por otra persona, con el diálogo abierto', { ...conFallidos(), cierre: cierre() }, T.cierre.confirmar],
   ])('%s: sin violaciones', async (_caso, estado, accion) => {
     const { fixture, http } = montar(PantallaDeIncidente, [], 'RESPONSABLE_SEGURIDAD', { incidenteId: INCIDENTE })
     http.expectOne(`${GW}/cumplimiento/seguridad/incidentes/${INCIDENTE}/afectados`).flush(estado)

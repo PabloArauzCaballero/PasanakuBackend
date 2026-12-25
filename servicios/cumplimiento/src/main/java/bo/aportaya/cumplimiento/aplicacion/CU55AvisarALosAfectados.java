@@ -2,10 +2,12 @@ package bo.aportaya.cumplimiento.aplicacion;
 
 import bo.aportaya.cumplimiento.dominio.AlcanceDelIncidente;
 import bo.aportaya.cumplimiento.dominio.AvisoPorOtroMedio;
+import bo.aportaya.cumplimiento.dominio.CierreDelAviso;
 import bo.aportaya.cumplimiento.dominio.ConteoDeAvisos;
 import bo.aportaya.cumplimiento.dominio.PersonaAfectada;
 import bo.aportaya.cumplimiento.infraestructura.AfectadosRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.AfectadosRepositorio.Lista;
+import bo.aportaya.cumplimiento.infraestructura.CierreDelAvisoRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.IncidenteSeguridadRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.datos.RastroDeLectura;
@@ -25,7 +27,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import org.jooq.DSLContext;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,7 +36,7 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>Seguridad carga a quienes afecto y <b>otra persona</b> lo confirma. Recien ahi sale un evento por persona, en la misma
  * transaccion; {@code notificaciones} guarda cada aviso y devuelve su constancia ({@link AnotarAvisoAlAfectado}). El incidente
- * queda notificado cuando las constancias dicen que le llego a todos, no cuando alguien lo marca.
+ * queda notificado cuando las constancias dicen que le llego a todos ({@link CU55CerrarElAviso}), no cuando alguien lo marca.
  */
 @Service
 public class CU55AvisarALosAfectados {
@@ -49,6 +50,8 @@ public class CU55AvisarALosAfectados {
     private final Datos datos;
     private final IncidenteSeguridadRepositorio incidentes;
     private final AfectadosRepositorio afectados;
+    private final CierreDelAvisoRepositorio cierres;
+    private final CU55CerrarElAviso cierre;
     private final Outbox outbox;
     private final Reloj reloj;
     private final Duration espera;
@@ -58,12 +61,16 @@ public class CU55AvisarALosAfectados {
             Datos datos,
             IncidenteSeguridadRepositorio incidentes,
             AfectadosRepositorio afectados,
+            CierreDelAvisoRepositorio cierres,
+            CU55CerrarElAviso cierre,
             Outbox outbox,
             Reloj reloj,
             @Value("${cumplimiento.incidentes.espera-del-aviso}") Duration espera) {
         this.datos = datos;
         this.incidentes = incidentes;
         this.afectados = afectados;
+        this.cierres = cierres;
+        this.cierre = cierre;
         this.outbox = outbox;
         this.reloj = reloj;
         this.espera = espera;
@@ -72,7 +79,7 @@ public class CU55AvisarALosAfectados {
     @Transactional
     public ListaCargada cargar(UUID incidenteId, List<UUID> usuarios, AlcanceDelIncidente alcance, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
-            var incidente = conDatosPersonales(dsl, incidenteId);
+            var incidente = cierre.conDatosPersonales(dsl, incidenteId);
             if (usuarios.isEmpty() || new HashSet<>(usuarios).size() != usuarios.size()) {
                 throw new ErrorDeNegocio(CodigoError.de(55, 5), "La lista esta vacia o repite a alguien.");
             }
@@ -98,7 +105,7 @@ public class CU55AvisarALosAfectados {
     @Transactional
     public void resolver(UUID incidenteId, UUID listaId, boolean confirma, ContextoSesion ctx) {
         datos.conContexto(ctx, dsl -> {
-            var incidente = conDatosPersonales(dsl, incidenteId);
+            var incidente = cierre.conDatosPersonales(dsl, incidenteId);
             Lista lista = afectados
                     .porConfirmar(dsl, incidenteId)
                     .filter(l -> l.id().equals(listaId))
@@ -111,8 +118,11 @@ public class CU55AvisarALosAfectados {
             }
             if (!confirma) {
                 afectados.descartar(dsl, listaId);
+                // Si era lo unico que faltaba resolver, ya no hay nada que esperar.
+                cierre.siLeLlegoATodos(dsl, incidente, ctx);
                 return null;
             }
+            cierre.reabrir(dsl, incidente, ctx);
             for (UUID persona : afectados.personasDe(dsl, listaId)) {
                 outbox.emitir(
                         dsl,
@@ -142,7 +152,7 @@ public class CU55AvisarALosAfectados {
     @Transactional
     public void avisadoPorOtroMedio(UUID incidenteId, UUID usuarioId, AvisoPorOtroMedio aviso, ContextoSesion ctx) {
         datos.conContexto(ctx, dsl -> {
-            var incidente = conDatosPersonales(dsl, incidenteId);
+            var incidente = cierre.conDatosPersonales(dsl, incidenteId);
             if (aviso.cuando().isAfter(ahora())
                     || aviso.cuando().isBefore(incidente.detectadoEn())
                     || !afectados.anotarAvisoAMano(dsl, incidenteId, usuarioId, aviso, ctx.usuarioId())) {
@@ -150,38 +160,16 @@ public class CU55AvisarALosAfectados {
                         CodigoError.de(55, 9),
                         "No es un afectado sin aviso de este incidente, o la fecha no puede ser.");
             }
-            cerrarSiLeLlegoATodos(dsl, incidente, ctx);
+            cierre.siLeLlegoATodos(dsl, incidente, ctx);
             return null;
         });
-    }
-
-    /** Lo cierra una persona cuando a alguien no se le pudo avisar. Con todos avisados se cierra solo. */
-    @Transactional
-    public void cerrar(UUID incidenteId, ContextoSesion ctx) {
-        datos.conContexto(ctx, dsl -> {
-            var incidente = conDatosPersonales(dsl, incidenteId);
-            ConteoDeAvisos conteo = afectados.contar(dsl, incidenteId, ahora().minus(espera));
-            if (!conteo.sePuedeCerrar()) {
-                throw new ErrorDeNegocio(CodigoError.de(55, 8), "Todavia no le llego a nadie, o hay avisos en camino.");
-            }
-            marcarNotificado(dsl, incidente, conteo, ctx);
-            return null;
-        });
-    }
-
-    /** Dentro de la transaccion de quien llama, con el incidente ya bloqueado. */
-    void cerrarSiLeLlegoATodos(DSLContext dsl, IncidenteSeguridadRepositorio.Estado incidente, ContextoSesion ctx) {
-        ConteoDeAvisos conteo = afectados.contar(dsl, incidente.id(), ahora().minus(espera));
-        if (conteo.leLlegoATodos()) {
-            marcarNotificado(dsl, incidente, conteo, ctx);
-        }
     }
 
     @Transactional(readOnly = true)
     public EstadoDelAviso consultar(UUID incidenteId, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
-            var incidente = incidentes.leer(dsl, incidenteId).orElseThrow(CU55AvisarALosAfectados::noExiste);
-            ConteoDeAvisos conteo = afectados.contar(dsl, incidenteId, ahora().minus(espera));
+            var incidente = incidentes.leer(dsl, incidenteId).orElseThrow(CU55CerrarElAviso::noExiste);
+            ConteoDeAvisos conteo = cierre.contar(dsl, incidente);
             return new EstadoDelAviso(
                     incidente.id(),
                     incidente.codigo(),
@@ -190,7 +178,9 @@ public class CU55AvisarALosAfectados {
                             incidente.notificadoEn().isPresent()),
                     conteo,
                     incidente.notificadoEn(),
-                    incidente.notificadoEn().isEmpty() && conteo.sePuedeCerrar(),
+                    incidente.notificadoEn().isEmpty() && conteo.sePuedePedirElCierre(),
+                    cierres.ultimo(dsl, incidenteId, incidente.notificadoEn().isEmpty() ? "PEDIDO" : "CONFIRMADO")
+                            .filter(c -> incidente.notificadoEn().isEmpty() || c.esDeEstosAfectados(conteo)),
                     afectados
                             .porConfirmar(dsl, incidenteId)
                             .map(l -> new ListaCargada(
@@ -225,40 +215,6 @@ public class CU55AvisarALosAfectados {
         });
     }
 
-    private void marcarNotificado(
-            DSLContext dsl, IncidenteSeguridadRepositorio.Estado incidente, ConteoDeAvisos conteo, ContextoSesion ctx) {
-        if (!incidentes.marcarNotificado(dsl, incidente.id(), ahora())) {
-            return;
-        }
-        outbox.emitir(
-                dsl,
-                new EventoDominio(
-                        "seguridad.titulares_notificados",
-                        "incidente_seguridad",
-                        incidente.id(),
-                        Map.of(
-                                "codigo", incidente.codigo(),
-                                "avisados", String.valueOf(conteo.avisados()),
-                                "porOtroMedio", String.valueOf(conteo.porOtroMedio()),
-                                "sinEntregar", String.valueOf(conteo.sinEntregar())),
-                        UUID.fromString(ctx.traza().id())));
-    }
-
-    /** Toma el candado del incidente: carga, confirmacion y constancias van de a una. */
-    private IncidenteSeguridadRepositorio.Estado conDatosPersonales(DSLContext dsl, UUID incidenteId) {
-        var incidente = incidentes.estado(dsl, incidenteId).orElseThrow(CU55AvisarALosAfectados::noExiste);
-        if (!incidente.datosPersonalesAfectados()) {
-            // Avisar un incidente que no toco datos personales asusta sin motivo y gasta la credibilidad del canal.
-            throw new ErrorDeNegocio(
-                    CodigoError.de(55, 3), "Ese incidente no afecto datos personales: no hay a quien notificar.");
-        }
-        return incidente;
-    }
-
-    private static ErrorDeNegocio noExiste() {
-        return new ErrorDeNegocio(CodigoError.de(55, 3), "Ese incidente no existe.");
-    }
-
     private static ErrorDeNegocio yaResuelta() {
         return new ErrorDeNegocio(CodigoError.de(55, 6), "Esa lista ya se resolvio o no es de este incidente.");
     }
@@ -285,6 +241,7 @@ public class CU55AvisarALosAfectados {
             ConteoDeAvisos.Situacion situacion,
             ConteoDeAvisos conteo,
             Optional<OffsetDateTime> notificadoEn,
-            boolean sePuedeCerrar,
+            boolean sePuedePedirElCierre,
+            Optional<CierreDelAviso> cierre,
             Optional<ListaCargada> porConfirmar) {}
 }

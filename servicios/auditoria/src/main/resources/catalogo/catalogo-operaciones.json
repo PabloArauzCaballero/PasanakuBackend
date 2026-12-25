@@ -13887,8 +13887,8 @@
     "operationId": "notificarTitulares",
     "modulo": "cumplimiento",
     "cu": null,
-    "proposito": "Cierra la notificacion a los titulares cuando a alguno no se le pudo avisar",
-    "explicacionNegocio": "Con todos avisados el incidente queda notificado solo. Esto es para cuando a alguien no le llego: una persona lo cierra con ese numero a la vista. No se acepta si a nadie le llego o si quedan avisos en camino. Repetirlo no cambia nada.",
+    "proposito": "Marca notificado un incidente que ya esta completo",
+    "explicacionNegocio": "Con todos avisados, sin listas por confirmar y tantos como se declararon, el incidente queda notificado solo. Si no, responde 422 y hay que usar pedirCierreDelAviso, que exige a dos personas. Repetirlo no cambia nada.",
     "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `notificarTitulares`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -14065,7 +14065,14 @@
           "tipo": "SituacionDelAviso",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Valores: NO_CORRESPONDE, SIN_LISTA, POR_CONFIRMAR, AVISANDO",
-          "descripcion": "Como va el aviso a los titulares, contado persona por persona. SIN_CONSTANCIA es un incidente que se marco notificado sin decir a quien: no hay prueba de que alguien se haya enterado."
+          "descripcion": "Como va el aviso a los titulares, contado persona por persona. SIN_CONSTANCIA es un incidente que se marco notificado sin decir a quien: no hay prueba de que alguien se haya enterado. NUMEROS_DISTINTOS es que les llego a todos los de las listas, pero no son tantos como los declarados."
+        },
+        {
+          "nombre": "declarados",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Cuantas se dijo que afecto al registrar el incidente"
         },
         {
           "nombre": "afectados",
@@ -14114,7 +14121,14 @@
           "tipo": "boolean",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo sePuedeCerrar de la operación"
+          "descripcion": "Que se puede pedir el cierre"
+        },
+        {
+          "nombre": "cierre",
+          "tipo": "CierreDelAviso",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El pedido que espera a otra persona o, si el incidente ya esta notificado, el que lo cerro. Los numeros son los del momento del pedido."
         },
         {
           "nombre": "listaPorConfirmar",
@@ -14132,6 +14146,7 @@
       "incidenteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "codigo": "Ejemplo de texto",
       "situacion": "NO_CORRESPONDE",
+      "declarados": 1,
       "afectados": 1,
       "avisados": 1,
       "avisadosPorOtroMedio": 1,
@@ -14139,6 +14154,17 @@
       "sinEntregar": 1,
       "notificadoEn": "2026-10-20T14:30:00Z",
       "sePuedeCerrar": true,
+      "cierre": {
+        "cierreId": {},
+        "declarados": {},
+        "afectados": {},
+        "avisados": {},
+        "sinAvisar": {},
+        "motivo": {},
+        "pedidoPor": {},
+        "pedidoEn": {},
+        "loPuedeConfirmar": {}
+      },
       "listaPorConfirmar": {
         "datos": {},
         "desde": {},
@@ -14441,6 +14467,210 @@
         "codigo": "EXITO",
         "http": 204,
         "condicion": "Lista resuelta",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "cumplimiento-pedirCierreDelAviso",
+    "servicio": "cumplimiento",
+    "metodo": "POST",
+    "ruta": "/cumplimiento/seguridad/incidentes/{incidenteId}/afectados/cierre",
+    "operationId": "pedirCierreDelAviso",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "Pide dar por terminado el aviso cuando los numeros no cierran solos",
+    "explicacionNegocio": "Para cuando a alguien no se le pudo avisar, o los afectados de las listas no son tantos como los declarados. No cierra nada: guarda el motivo y los numeros del momento, y lo tiene que confirmar otra persona (R-SEG-21). No se acepta con avisos en camino ni con una lista sin confirmar.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `pedirCierreDelAviso`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "oficial_cumplimiento",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `oficial_cumplimiento` al invocar `pedirCierreDelAviso`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "capacitacion_cumplimiento",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `capacitacion_cumplimiento` al invocar `pedirCierreDelAviso`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "incidente_seguridad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `incidente_seguridad` al invocar `pedirCierreDelAviso`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "PedidoDeCierreDelAviso",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 500",
+          "descripcion": "Sin nombres ni datos de personas"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Pedido guardado, a la espera de otra persona",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "cumplimiento-resolverCierreDelAviso",
+    "servicio": "cumplimiento",
+    "metodo": "POST",
+    "ruta": "/cumplimiento/seguridad/incidentes/{incidenteId}/afectados/cierre/{cierreId}/resolucion",
+    "operationId": "resolverCierreDelAviso",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "Confirma el cierre y marca notificado el incidente, o lo descarta",
+    "explicacionNegocio": "Confirma una persona distinta de la que lo pidio, y solo si los numeros siguen siendo los mismos. Descartar no cambia el incidente y lo puede hacer tambien quien lo pidio. Las dos decisiones quedan en la bitacora.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `resolverCierreDelAviso`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "oficial_cumplimiento",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `oficial_cumplimiento` al invocar `resolverCierreDelAviso`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "capacitacion_cumplimiento",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `capacitacion_cumplimiento` al invocar `resolverCierreDelAviso`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "incidente_seguridad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `incidente_seguridad` al invocar `resolverCierreDelAviso`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "ResolucionDeAfectados",
+      "campos": [
+        {
+          "nombre": "decision",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CONFIRMAR, DESCARTAR",
+          "descripcion": "Campo decision de la operación"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "decision": "CONFIRMAR"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Pedido resuelto",
         "siguiente": "Respuesta de la operación"
       },
       {

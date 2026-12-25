@@ -28,7 +28,7 @@ import org.junit.jupiter.api.Test;
 class AvisoALosAfectadosRepositorioTest extends BaseDeAfectados {
 
     @Test
-    @DisplayName("limite · con un fallido lo cierra una persona, y el conteo lo sigue mostrando; despues llega igual")
+    @DisplayName("limite · con un fallido lo cierran dos personas, y el conteo lo sigue mostrando; despues llega igual")
     void conUnFallido() {
         UUID incidente = incidente(true);
         List<UUID> personas = personas(2);
@@ -37,13 +37,15 @@ class AvisoALosAfectadosRepositorioTest extends BaseDeAfectados {
         rechaza("AP-CU55-08", () -> cerrar(incidente)); // el otro todavia esta en camino
 
         hora = hora.plus(Duration.ofHours(25));
-        cerrar(incidente);
-        cerrar(incidente);
+        rechaza("AP-CU55-08", () -> cerrar(incidente)); // una sola no alcanza
+        resolverCierre(
+                incidente, pedirCierre(incidente, "No tiene canal ni responde", quienCarga), true, quienConfirma);
+        cerrar(incidente); // ya notificado: no cambia nada
 
         var estado = estado(incidente, quienConfirma);
         assertThat(estado.situacion()).isEqualTo(Situacion.CON_FALLIDOS);
         assertThat(estado.conteo().sinEntregar()).isEqualTo(1);
-        assertThat(estado.sePuedeCerrar()).isFalse();
+        assertThat(estado.sePuedePedirElCierre()).isFalse();
         assertThat(eventos(incidente, "seguridad.titulares_notificados")).isEqualTo(1);
         assertThat(comoOperador(
                         () -> cu.personas(incidente, "SIN_ENTREGAR", Optional.empty(), 25, "127.0.0.1", quienConfirma)))
@@ -253,9 +255,7 @@ class AvisoALosAfectadosRepositorioTest extends BaseDeAfectados {
             assertThat(leida.alcance()).as("lo que ve quien confirma").isEqualTo(cargada.alcance());
             resolver(incidente, cargada.listaId(), true, quienConfirma);
         }
-        assertThat(rechazaLaBase(
-                        "UPDATE cumplimiento.lista_afectados_incidente SET tipos_de_dato = 'NOMBRE,Ana Perez' WHERE incidente_seguridad_id = ?",
-                        incidente))
-                .contains("ck_lista_afectados_tipos");
+        var conUnValor = new AlcanceDelIncidente(List.of("NOMBRE", "Ana Perez"), Optional.empty());
+        rechaza("AP-CU55-05", () -> comoOperador(() -> cu.cargar(incidente, personas(1), conUnValor, quienCarga)));
     }
 }

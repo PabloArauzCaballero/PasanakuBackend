@@ -21,7 +21,7 @@ public class AfectadosRepositorio {
     /** El conteo de un incidente {@code i}; el parametro es desde cuando una lista sin constancia deja de estar en camino. */
     static final String CONTEO =
             """
-            SELECT count(*) FILTER (WHERE l.estado = 'CONFIRMADA')::int AS afectados,
+            SELECT i.usuarios_afectados AS declarados, count(*) FILTER (WHERE l.estado = 'CONFIRMADA')::int AS afectados,
                    count(t.avisado_en)::int AS avisados,
                    count(*) FILTER (WHERE t.avisado_en IS NULL AND t.avisado_a_mano_en IS NOT NULL)::int AS por_otro_medio,
                    count(*) FILTER (WHERE l.estado = 'CONFIRMADA' AND t.avisado_en IS NULL AND t.avisado_a_mano_en IS NULL
@@ -164,6 +164,7 @@ public class AfectadosRepositorio {
 
     static ConteoDeAvisos conteo(Record f) {
         return new ConteoDeAvisos(
+                f.get("declarados", Integer.class),
                 f.get("afectados", Integer.class),
                 f.get("avisados", Integer.class),
                 f.get("por_otro_medio", Integer.class),

@@ -3,23 +3,30 @@ package bo.aportaya.cumplimiento.dominio;
 /**
  * CU-55 · a cuantas personas afectadas les llego el aviso. «Notificado» sale de aca y no de una marca que pone alguien.
  *
+ * @param declarados cuantas personas se dijo que afecto al registrar el incidente.
  * @param afectados las de listas confirmadas; {@code porConfirmar} todavia no cuentan ni recibieron nada.
  * @param porOtroMedio sin constancia automatica, y una persona registro que les aviso. Se cuenta aparte.
  * @param sinEntregar las que pasaron el tiempo de espera sin constancia. Si la constancia llega despues, dejan de estarlo.
  */
-public record ConteoDeAvisos(int afectados, int avisados, int porOtroMedio, int sinEntregar, int porConfirmar) {
+public record ConteoDeAvisos(
+        int declarados, int afectados, int avisados, int porOtroMedio, int sinEntregar, int porConfirmar) {
 
     public int enCamino() {
         return afectados - avisados - porOtroMedio - sinEntregar;
     }
 
-    public boolean leLlegoATodos() {
-        return afectados > 0 && avisados + porOtroMedio == afectados;
+    public int conAviso() {
+        return avisados + porOtroMedio;
     }
 
-    /** Una persona puede cerrarlo con fallidos a la vista, pero no sin nadie avisado ni con avisos todavia en camino. */
-    public boolean sePuedeCerrar() {
-        return avisados + porOtroMedio > 0 && enCamino() == 0;
+    /** Les llego a todos, no hay una lista esperando y son los que se declararon: se cierra solo. */
+    public boolean completo() {
+        return afectados > 0 && conAviso() == afectados && porConfirmar == 0 && declarados == afectados;
+    }
+
+    /** Lo pueden cerrar dos personas con los numeros a la vista: ni sin nadie avisado, ni con avisos o listas pendientes. */
+    public boolean sePuedePedirElCierre() {
+        return conAviso() > 0 && enCamino() == 0 && porConfirmar == 0 && !completo();
     }
 
     public Situacion situacion(boolean datosPersonales, boolean marcadoNotificado) {
@@ -35,7 +42,13 @@ public record ConteoDeAvisos(int afectados, int avisados, int porOtroMedio, int 
         if (enCamino() > 0) {
             return Situacion.AVISANDO;
         }
-        return sinEntregar > 0 ? Situacion.CON_FALLIDOS : Situacion.AVISADO;
+        if (sinEntregar > 0) {
+            return Situacion.CON_FALLIDOS;
+        }
+        if (porConfirmar > 0) {
+            return Situacion.POR_CONFIRMAR;
+        }
+        return declarados == afectados ? Situacion.AVISADO : Situacion.NUMEROS_DISTINTOS;
     }
 
     public enum Situacion {
@@ -45,6 +58,8 @@ public record ConteoDeAvisos(int afectados, int avisados, int porOtroMedio, int 
         AVISANDO,
         AVISADO,
         CON_FALLIDOS,
+        /** A todos los de las listas les llego, pero no son tantos como los declarados. */
+        NUMEROS_DISTINTOS,
         /** Se marco notificado antes de que existieran las listas: no se sabe a quien se aviso. */
         SIN_CONSTANCIA
     }

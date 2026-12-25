@@ -24,19 +24,19 @@ public class AnotarAvisoAlAfectado {
     private final Consumidos consumidos;
     private final IncidenteSeguridadRepositorio incidentes;
     private final AfectadosRepositorio afectados;
-    private final CU55AvisarALosAfectados cu55;
+    private final CU55CerrarElAviso cierre;
 
     public AnotarAvisoAlAfectado(
             Datos datos,
             IncidenteSeguridadRepositorio incidentes,
             AfectadosRepositorio afectados,
-            CU55AvisarALosAfectados cu55,
+            CU55CerrarElAviso cierre,
             @Value("${aportaya.esquema}") String esquema) {
         this.datos = datos;
         this.consumidos = new Consumidos(esquema);
         this.incidentes = incidentes;
         this.afectados = afectados;
-        this.cu55 = cu55;
+        this.cierre = cierre;
     }
 
     @Transactional
@@ -55,7 +55,7 @@ public class AnotarAvisoAlAfectado {
             if (!afectados.anotarAviso(dsl, c.incidenteId(), c.usuarioId(), c.guardadoEn())) {
                 return Resultado.YA_CONSTABA;
             }
-            cu55.cerrarSiLeLlegoATodos(dsl, incidente, ctx);
+            cierre.siLeLlegoATodos(dsl, incidente, ctx);
             return Resultado.ANOTADO;
         });
     }

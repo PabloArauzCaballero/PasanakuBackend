@@ -415,6 +415,9 @@ CREATE INDEX IF NOT EXISTS ix_titular_afectado_incidente_seguridad_id
 CREATE INDEX IF NOT EXISTS ix_titular_afectado_usuario_id
   ON cumplimiento.titular_afectado (usuario_id);
 
+CREATE INDEX IF NOT EXISTS ix_cierre_aviso_incidente_incidente_seguridad_id
+  ON cumplimiento.cierre_aviso_incidente (incidente_seguridad_id);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_plan_continuidad_proceso_critico
   ON cumplimiento.plan_continuidad (proceso_critico);
 

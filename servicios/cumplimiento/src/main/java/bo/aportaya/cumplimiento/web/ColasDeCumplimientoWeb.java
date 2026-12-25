@@ -12,6 +12,7 @@ import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeAfectados;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeEventosDeRiesgo;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeIncidentes;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDePruebasDeContinuidad;
+import bo.aportaya.cumplimiento.web.generado.modelo.PedidoDeCierreDelAviso;
 import bo.aportaya.cumplimiento.web.generado.modelo.ResolucionDeAfectados;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaActaDeComite;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaPruebaDeContinuidad;
@@ -115,6 +116,22 @@ abstract class ColasDeCumplimientoWeb implements CumplimientoApi {
     public ResponseEntity<Void> registrarAvisoPorOtroMedio(
             UUID incidenteId, UUID usuarioId, UUID idempotencyKey, AvisoPorOtroMedio cuerpo) {
         return afectados.porOtroMedio(incidenteId, usuarioId, cuerpo);
+    }
+
+    @Override
+    @Permiso("RESPONSABLE_SEGURIDAD")
+    @PermisoAlternativo({"OFICIAL_CUMPLIMIENTO"})
+    public ResponseEntity<Void> pedirCierreDelAviso(
+            UUID incidenteId, UUID idempotencyKey, PedidoDeCierreDelAviso cuerpo) {
+        return afectados.pedirCierre(incidenteId, cuerpo);
+    }
+
+    @Override
+    @Permiso("RESPONSABLE_SEGURIDAD")
+    @PermisoAlternativo({"OFICIAL_CUMPLIMIENTO"})
+    public ResponseEntity<Void> resolverCierreDelAviso(
+            UUID incidenteId, UUID cierreId, UUID idempotencyKey, ResolucionDeAfectados cuerpo) {
+        return afectados.resolverCierre(incidenteId, cierreId, cuerpo);
     }
 
     @Override

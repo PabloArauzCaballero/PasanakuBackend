@@ -2,14 +2,17 @@ package bo.aportaya.cumplimiento.web;
 
 import bo.aportaya.cumplimiento.aplicacion.CU55AvisarALosAfectados;
 import bo.aportaya.cumplimiento.aplicacion.CU55AvisarALosAfectados.ListaCargada;
+import bo.aportaya.cumplimiento.aplicacion.CU55CerrarElAviso;
 import bo.aportaya.cumplimiento.dominio.AlcanceDelIncidente;
 import bo.aportaya.cumplimiento.web.generado.modelo.AfectadoEnLista;
 import bo.aportaya.cumplimiento.web.generado.modelo.AvisoALosAfectados;
 import bo.aportaya.cumplimiento.web.generado.modelo.AvisoPorOtroMedio;
+import bo.aportaya.cumplimiento.web.generado.modelo.CierreDelAviso;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaDeAfectados;
 import bo.aportaya.cumplimiento.web.generado.modelo.ListaDeAfectados;
 import bo.aportaya.cumplimiento.web.generado.modelo.MedioDeAviso;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeAfectados;
+import bo.aportaya.cumplimiento.web.generado.modelo.PedidoDeCierreDelAviso;
 import bo.aportaya.cumplimiento.web.generado.modelo.ResolucionDeAfectados;
 import bo.aportaya.cumplimiento.web.generado.modelo.SituacionDelAviso;
 import bo.aportaya.cumplimiento.web.generado.modelo.TipoDeDato;
@@ -27,10 +30,12 @@ import org.springframework.stereotype.Component;
 class AfectadosPorIncidenteWeb {
 
     private final CU55AvisarALosAfectados cu55;
+    private final CU55CerrarElAviso cierre;
     private final SesionDeLaPeticion sesion;
 
-    AfectadosPorIncidenteWeb(CU55AvisarALosAfectados cu55, SesionDeLaPeticion sesion) {
+    AfectadosPorIncidenteWeb(CU55AvisarALosAfectados cu55, CU55CerrarElAviso cierre, SesionDeLaPeticion sesion) {
         this.cu55 = cu55;
+        this.cierre = cierre;
         this.sesion = sesion;
     }
 
@@ -41,15 +46,45 @@ class AfectadosPorIncidenteWeb {
                 e.incidenteId(),
                 e.codigo(),
                 SituacionDelAviso.fromValue(e.situacion().name()),
+                e.conteo().declarados(),
                 e.conteo().afectados(),
                 e.conteo().avisados(),
                 e.conteo().porOtroMedio(),
                 e.conteo().enCamino(),
                 e.conteo().sinEntregar(),
-                e.sePuedeCerrar());
+                e.sePuedePedirElCierre());
         e.notificadoEn().ifPresent(salida::setNotificadoEn);
         e.porConfirmar().map(AfectadosPorIncidenteWeb::lista).ifPresent(salida::setListaPorConfirmar);
+        e.cierre()
+                .map(c -> new CierreDelAviso(
+                        c.id(),
+                        c.declarados(),
+                        c.afectados(),
+                        c.avisados(),
+                        c.sinAvisar(),
+                        c.motivo(),
+                        c.pedidoPor(),
+                        c.pedidoEn(),
+                        e.notificadoEn().isEmpty()
+                                && !c.pedidoPor().equals(sesion.actual().usuarioId())))
+                .ifPresent(salida::setCierre);
         return ResponseEntity.ok(salida);
+    }
+
+    ResponseEntity<Void> pedirCierre(UUID incidenteId, PedidoDeCierreDelAviso cuerpo) {
+        Traza.marcarCasoDeUso("CU-55", String.valueOf(incidenteId));
+        cierre.pedir(incidenteId, cuerpo.getMotivo(), sesion.actual());
+        return ResponseEntity.noContent().build();
+    }
+
+    ResponseEntity<Void> resolverCierre(UUID incidenteId, UUID cierreId, ResolucionDeAfectados cuerpo) {
+        Traza.marcarCasoDeUso("CU-55", String.valueOf(incidenteId));
+        cierre.resolver(
+                incidenteId,
+                cierreId,
+                cuerpo.getDecision() == ResolucionDeAfectados.DecisionEnum.CONFIRMAR,
+                sesion.actual());
+        return ResponseEntity.noContent().build();
     }
 
     ResponseEntity<ListaDeAfectados> cargar(UUID incidenteId, EntradaDeAfectados cuerpo) {
@@ -89,7 +124,7 @@ class AfectadosPorIncidenteWeb {
 
     ResponseEntity<Void> cerrar(UUID incidenteId) {
         Traza.marcarCasoDeUso("CU-55", String.valueOf(incidenteId));
-        cu55.cerrar(incidenteId, sesion.actual());
+        cierre.cerrar(incidenteId, sesion.actual());
         return ResponseEntity.noContent().build();
     }
 

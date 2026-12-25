@@ -811,6 +811,21 @@ package "Gobierno, licencia, seguridad y continuidad" {
     - avisadoAManoMedio: String <<LLAMADA | EN_PERSONA | CARTA>>
   }
 
+  class CierreAvisoIncidente {
+    - id: UUID
+    - incidenteSeguridadId: UUID
+    - estado: String <<PEDIDO | CONFIRMADO | DESCARTADO | SIN_EFECTO>>
+    - declarados: Integer
+    - afectados: Integer
+    - avisados: Integer
+    - sinAvisar: Integer
+    - motivo: String
+    - pedidoPor: UUID
+    - pedidoEn: DateTime
+    - resueltoPor: UUID
+    - resueltoEn: DateTime
+  }
+
   class PlanContinuidad {
     - id: UUID
     - procesoCritico: String
@@ -883,6 +898,7 @@ package "Gobierno, licencia, seguridad y continuidad" {
   IncidenteSeguridad "1" o-- "0..1" EventoRiesgoOperativo
   IncidenteSeguridad "1" *-- "0..*" ListaAfectadosIncidente
   ListaAfectadosIncidente "1" *-- "1..*" TitularAfectado
+  IncidenteSeguridad "1" *-- "0..*" CierreAvisoIncidente
 }
 
 note bottom of LicenciaRegulatoria
@@ -1803,6 +1819,22 @@ entity "titular_afectado" as titafec {
   avisado_a_mano_medio : VARCHAR(12) <<NULL, CK>>
 }
 
+entity "cierre_aviso_incidente" as cierreaviso {
+  * id : UUID <<PK>>
+  --
+  # incidente_seguridad_id : UUID <<FK, IDX>>
+  estado : VARCHAR(10) <<CK>>
+  declarados : INTEGER
+  afectados : INTEGER
+  avisados : INTEGER
+  sin_avisar : INTEGER
+  motivo : VARCHAR(500)
+  # pedido_por : UUID <<FK, M1>>
+  pedido_en : TIMESTAMPTZ
+  # resuelto_por : UUID <<FK, NULL, M1>>
+  resuelto_en : TIMESTAMPTZ <<NULL>>
+}
+
 entity "plan_continuidad" as plancont {
   * id : UUID <<PK>>
   --
@@ -1877,6 +1909,7 @@ activo ||--o{ incseg : "sufre"
 incseg }o--o| evriesgo : "puede escalar a"
 incseg ||--o{ listaafec : "afecta a"
 listaafec ||--|{ titafec : "nombra a"
+incseg ||--o{ cierreaviso : "se cierra con"
 tercero ||--o{ evaltercero : "se evalua en"
 tercero ||--o{ activo : "custodia"
 umbraluif ||--o{ opreleva : "clasifica"

@@ -143,7 +143,7 @@ describe('PantallaDeIncidente · CU-55', () => {
     expect(textoDe(fixture)).toContain('Marcado como notificado el 25 dic 2026')
   })
 
-  it('con fallidos: el conteo a la vista, los identificadores solo si se piden, y se puede cerrar', async () => {
+  it('con fallidos: el conteo a la vista, y los identificadores solo si se piden', async () => {
     const { fixture, http } = await abrir(conFallidos())
     expect(textoDe(fixture)).toContain('A alguien no le llegó')
     expect(textoDe(fixture)).toContain(T.personas.rastro)
@@ -162,17 +162,12 @@ describe('PantallaDeIncidente · CU-55', () => {
     expect(textoDe(fixture)).toContain(PERSONA)
     expect(textoDe(fixture)).toContain(OTRA)
     expect(boton(fixture, T.personas.mas)).toBeUndefined()
+  })
 
-    boton(fixture, T.cerrar.accion)!.click()
-    await asentar(fixture)
-    expect(textoDe(fixture)).toContain('¿Cerrar la notificación con 2 personas sin avisar?')
-    botonConfirmar(fixture).click()
-    http.expectOne(`${BASE}/notificaciones`).flush(null)
-    await asentar(fixture)
-    http.expectOne(AFECTADOS).flush({ ...conFallidos(), sePuedeCerrar: false, notificadoEn: '2026-12-26T15:00:00Z' })
-    await asentar(fixture)
-    expect(textoDe(fixture)).toContain('A alguien no le llegó')
-    expect(boton(fixture, T.cerrar.accion)).toBeUndefined()
+  it('con una segunda lista por confirmar no dice que nadie fue avisado', async () => {
+    const { fixture } = await abrir(aviso({ situacion: SituacionDelAviso.PorConfirmar, afectados: 1, avisados: 1, listaPorConfirmar: lista() }))
+    expect(textoDe(fixture)).toContain('A estas personas todavía no se les avisó.')
+    expect(textoDe(fixture)).not.toMatch(/a nadie|Nadie recibió/)
   })
 
   it('si fallan los identificadores, se puede reintentar', async () => {

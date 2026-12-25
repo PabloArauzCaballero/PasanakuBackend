@@ -21,7 +21,9 @@ export function crearAvisoALosAfectados() {
       http.post(`${base(id)}/afectados/personas/${encodeURIComponent(persona)}/aviso-por-otro-medio`, aviso),
     resolver: (id: string, listaId: string, decision: 'CONFIRMAR' | 'DESCARTAR'): Observable<unknown> =>
       http.post(`${base(id)}/afectados/${encodeURIComponent(listaId)}/resolucion`, { decision }),
-    cerrar: (id: string): Observable<unknown> => http.post(`${base(id)}/notificaciones`, null),
+    pedirCierre: (id: string, motivo: string): Observable<unknown> => http.post(`${base(id)}/afectados/cierre`, { motivo }),
+    resolverCierre: (id: string, cierreId: string, decision: 'CONFIRMAR' | 'DESCARTAR'): Observable<unknown> =>
+      http.post(`${base(id)}/afectados/cierre/${encodeURIComponent(cierreId)}/resolucion`, { decision }),
     personas: (id: string, situacion: SituacionDePersona, despuesDe?: string): Observable<PaginaDeAfectados> =>
       http.get<PaginaDeAfectados>(`${base(id)}/afectados/personas`, { params: { situacion, limite: 25, ...(despuesDe ? { despuesDe } : {}) } }),
   }

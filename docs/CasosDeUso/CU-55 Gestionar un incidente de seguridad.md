@@ -42,8 +42,10 @@ normas: [ASFI Gestión de Seguridad de la Información, ISO/IEC 27001 A.5.24-A.5
 5. **Notificación a titulares**: si hay datos personales afectados, Seguridad carga
    en [[lista_afectados_incidente]] los identificadores de las personas, qué tipos de
    datos se alcanzaron y desde cuándo si se sabe, y **otra persona** la confirma. Cada [[titular_afectado]] recibe su aviso y su constancia
-   vuelve a `avisado_en`. Con todos avisados se guarda `notificado_a_titulares_en`; si
-   a alguno no se le pudo avisar, lo cierra una persona con ese número a la vista.
+   vuelve a `avisado_en`. Con todos avisados, sin listas por confirmar y si son tantos
+   como `usuarios_afectados`, se guarda `notificado_a_titulares_en`. Si no, lo pide una
+   persona con motivo escrito y lo confirma **otra**, con los dos números a la vista
+   ([[cierre_aviso_incidente]]).
 6. Se enlaza [[evento_riesgo_operativo]] con la pérdida asociada
    ([[CU-54 Registrar un evento de riesgo operativo]]).
 7. Cierre con `leccion_aprendida` y, si corresponde, [[control_interno]] nuevo o
@@ -58,6 +60,8 @@ normas: [ASFI Gestión de Seguridad de la Información, ISO/IEC 27001 A.5.24-A.5
 | 5a | Se desconoce el alcance exacto | Se notifica igual con la información disponible y se actualiza; no se espera a tener el número final |
 | 5c | A alguien no se le pudo avisar por la app ni por correo | Se le avisa por otro medio y queda quién, cuándo y cómo; se cuenta aparte |
 | 5b | La lista estaba mal | Se descarta sin avisar a nadie y se carga otra |
+| 5d | Aparecen más afectados con el incidente ya notificado | Al confirmarse la lista nueva deja de estar notificado, y vuelve a estarlo cuando a ellos también les llegó |
+| 5e | Los números cambian entre el pedido de cierre y la confirmación | No se confirma: se descarta y se pide de nuevo |
 | 3a | Compromiso de credenciales | Se fuerza rotación masiva y se revocan [[sesion]] activas |
 
 ## Postcondiciones
@@ -108,6 +112,7 @@ export const ErroresCU55 = {
   MISMA_PERSONA: 'AP-CU55-07',
   SIN_ENTREGAS: 'AP-CU55-08',
   AVISO_A_MANO_INVALIDO: 'AP-CU55-09',
+  CIERRE_INVALIDO: 'AP-CU55-10',
 } as const
 ```
 
@@ -119,9 +124,10 @@ export const ErroresCU55 = {
 | `FILTRO_DE_LISTADO_INVALIDO` | La cola recibió un estado desconocido, o `antesDe` sin `antesDeId` (o al revés) |
 | `LISTA_DE_AFECTADOS_INVALIDA` | Está vacía, repite a alguien, nombra a quien no existe o a quien ya estaba, la fecha es posterior al incidente, o hay otra sin confirmar |
 | `LISTA_YA_RESUELTA` | No hay una lista por confirmar con ese identificador |
-| `MISMA_PERSONA` | Quien la cargó no la puede confirmar (R-SEG-21) |
-| `SIN_ENTREGAS` | Todavía no le llegó a nadie, o hay avisos en camino: no se marca notificado |
+| `MISMA_PERSONA` | Quien cargó la lista, o pidió el cierre, no lo puede confirmar (R-SEG-21) |
+| `SIN_ENTREGAS` | Todavía no le llegó a nadie, hay avisos en camino o una lista sin confirmar, o los números no coinciden: no se marca notificado |
 | `AVISO_A_MANO_INVALIDO` | La persona no está en una lista confirmada, ya consta avisada, o la fecha es futura o anterior al incidente |
+| `CIERRE_INVALIDO` | El motivo es muy corto, ya hay un pedido de cierre, ese ya se resolvió, o los números cambiaron desde que se pidió |
 
 **Cola del backoffice (carril A · H9).** `GET /cumplimiento/seguridad/incidentes` (`listarIncidentesDeSeguridad`, el rol RESPONSABLE_SEGURIDAD, con `AUDITORIA_LEER` como
 alternativa) pagina por cursor de la más reciente a la más antigua y devuelve tipo, severidad, relojes de reporte y notificación y estado; sin vector ni lección aprendida.
@@ -142,7 +148,7 @@ alternativa) pagina por cursor de la más reciente a la más antigua y devuelve 
 | --- | --- | --- |
 | `seguridad.incidente_detectado` | Contención y relojes de reporte | `RESPONSABLE_SEGURIDAD` |
 | `seguridad.titular_afectado` | El aviso a esa persona; uno por afectado, al confirmar la lista | `RESPONSABLE_SEGURIDAD` o `OFICIAL_CUMPLIMIENTO` |
-| `seguridad.titulares_notificados` | Constancia de la notificación, con a cuántos les llegó y a cuántos no | — |
+| `seguridad.titulares_notificados` | Constancia de la notificación, con los declarados, a cuántos les llegó y a cuántos no | — |
 
 ## Interfaz
 
@@ -195,6 +201,10 @@ Entonces se rechaza
 Dado un afectado sin constancia de aviso
 Cuando una persona registra que le avisó por otro medio
 Entonces queda quién, cuándo y cómo, y se cuenta aparte
+
+Dado un incidente cuyos declarados no son los de las listas
+Cuando una persona pide el cierre con motivo y otra lo confirma
+Entonces queda notificado con los dos números y el motivo en la bitácora
 ```
 
 ## Ver también

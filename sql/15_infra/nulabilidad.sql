@@ -176,6 +176,8 @@ ALTER TABLE cumplimiento.caso_investigacion_lft ALTER COLUMN decision DROP NOT N
 ALTER TABLE cumplimiento.caso_investigacion_lft ALTER COLUMN hallazgos DROP NOT NULL;
 ALTER TABLE cumplimiento.caso_investigacion_lft ALTER COLUMN reporte_operacion_sospechosa_id DROP NOT NULL;
 ALTER TABLE cumplimiento.caso_investigacion_lft ALTER COLUMN revisado_por DROP NOT NULL;
+ALTER TABLE cumplimiento.cierre_aviso_incidente ALTER COLUMN resuelto_en DROP NOT NULL;
+ALTER TABLE cumplimiento.cierre_aviso_incidente ALTER COLUMN resuelto_por DROP NOT NULL;
 ALTER TABLE cumplimiento.coincidencia_lista ALTER COLUMN revisada_en DROP NOT NULL;
 ALTER TABLE cumplimiento.coincidencia_lista ALTER COLUMN revisada_por DROP NOT NULL;
 ALTER TABLE cumplimiento.contrato_adhesion ALTER COLUMN aprobado_por DROP NOT NULL;

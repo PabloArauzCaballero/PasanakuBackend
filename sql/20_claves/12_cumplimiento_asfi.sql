@@ -154,6 +154,21 @@ ALTER TABLE cumplimiento.caso_investigacion_lft
   ADD CONSTRAINT fk_caso_investigacion_lft_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE cumplimiento.cierre_aviso_incidente DROP CONSTRAINT IF EXISTS fk_cierre_aviso_incidente_incidente_seguridad_id;
+ALTER TABLE cumplimiento.cierre_aviso_incidente
+  ADD CONSTRAINT fk_cierre_aviso_incidente_incidente_seguridad_id
+  FOREIGN KEY (incidente_seguridad_id) REFERENCES cumplimiento.incidente_seguridad (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.cierre_aviso_incidente DROP CONSTRAINT IF EXISTS fk_cierre_aviso_incidente_pedido_por;
+ALTER TABLE cumplimiento.cierre_aviso_incidente
+  ADD CONSTRAINT fk_cierre_aviso_incidente_pedido_por
+  FOREIGN KEY (pedido_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.cierre_aviso_incidente DROP CONSTRAINT IF EXISTS fk_cierre_aviso_incidente_resuelto_por;
+ALTER TABLE cumplimiento.cierre_aviso_incidente
+  ADD CONSTRAINT fk_cierre_aviso_incidente_resuelto_por
+  FOREIGN KEY (resuelto_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE cumplimiento.coincidencia_lista DROP CONSTRAINT IF EXISTS fk_coincidencia_lista_lista_id;
 ALTER TABLE cumplimiento.coincidencia_lista
   ADD CONSTRAINT fk_coincidencia_lista_lista_id
