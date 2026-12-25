@@ -53,3 +53,27 @@ Un archivo ajeno no se toca: se pide el cambio a su dueña con `send_message` y 
 | E3, E4, E9 | R2 |
 | E5, E6, E8, E10 | R3 |
 | E7, E12, T1 | R4 |
+
+## Dirección de cada sesión
+
+| Sesión | ID para `send_message` |
+|---|---|
+| F1 fusionadora | session_017i5ct8t5tMxrAVaXEzenez |
+| R1 | session_017i5ctAsQWTBcZBjcUEbYQN |
+| R2 | session_017i5ct82iXM6AwkBrF3Ux3B |
+| R3 | session_017i5ct9h6s4eZe29n1Vhw6H |
+| R4 | session_017i5ct6ufLJdHn2oLhwcTF1 |
+| T1 permisos reales | session_017i5ct8XX8cg5Gs9rCsqHDW |
+| T2 todo junto | session_017i5ct9NfrEwf4crjoW9RQS |
+| E1 | session_017i5ct9cVo8pKSNxo7ngDzz |
+| E2 | session_017i5ct9xrf1b5X5mgyXnu86 |
+| E3 | session_017i5ctBURBSwpPCPX8k6REh |
+| E4 | session_017i5ct8dLsJQQa4w5Y9ZL9W |
+| E5 | session_017i5ct8GAeWyi8EuwMzs7Jx |
+| E6 | session_017i5ct7xvZzXxdLYM2JfMLh |
+| E7 | session_017i5ct9U5HwwDNmhkAWxK3H |
+| E8 | session_017i5ct7vDMWnsn2scwd8kQW |
+| E9 | session_017i5ct8mMKjKCgTLWn3N4rv |
+| E10 | session_017i5ct9eqhGnS8F4JgcFdYF |
+| E11 | session_017i5ctArQVNz4qnnfhruCuz |
+| E12 | session_017i5ct7cbSrz3PiuqGNYVTr |
