@@ -9,7 +9,6 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -126,7 +125,7 @@ class CU04CodigoPorCorreoTest extends BaseDeCU04 {
     }
 
     private static String telefono() {
-        return "+5917" + ThreadLocalRandom.current().nextInt(1_000_000, 9_999_999);
+        return TelefonosDePrueba.unico();
     }
 
     private static String destino() {

@@ -180,18 +180,40 @@ class CotizadorPorHttpTest {
     }
 
     @Test
-    @DisplayName("la aceptacion va a la ruta del contrato y solo cuenta si tarifas responde aceptada=true")
+    @DisplayName("la aceptacion va a la ruta del contrato y cuenta si es nueva o si ya estaba aceptada")
     void aceptacion() {
         UUID id = UUID.randomUUID();
         respuesta.set("{\"aceptada\":true}");
         assertThat(cotizador.aceptar(id)).isTrue();
         assertThat(rutas).contains("POST /comisiones/cotizaciones/" + id + "/aceptacion");
         respuesta.set("{\"aceptada\":false}");
-        assertThat(cotizador.aceptar(id)).isFalse();
+        assertThat(cotizador.aceptar(id)).as("ya estaba aceptada").isTrue();
         estado.set(422);
         respuesta.set("{\"codigo\":\"AP-CU30-03\"}");
         assertThat(cotizador.aceptar(id)).as("vencida").isFalse();
         server.stop(0);
         assertThat(cotizador.aceptar(id)).as("sin respuesta").isFalse();
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un cobro que se reintenta después de un reinicio · Cuando se vuelve a cotizar · Entonces el cuerpo sale con los mismos bytes")
+    void mismosBytesDespuesDeUnReinicio() {
+        // tarifas resume los bytes: con un Map.of, cuyo orden cambia en cada arranque, contestaba 409 «con otro
+        // cuerpo».
+        respuesta.set(SALIDA.formatted(UUID.randomUUID()));
+        UUID referencia = UUID.randomUUID();
+
+        cotizador.cotizar(
+                "RETIRO_ACREDITADO",
+                referencia,
+                Dinero.de("300.00", Moneda.BOB),
+                UUID.randomUUID().toString());
+
+        assertThat(cuerpoRecibido.get())
+                .isEqualTo(
+                        "{\"codigoTarifario\":\"GENERAL\",\"hechoGenerador\":\"RETIRO_ACREDITADO\",\"referenciaTipo\":\"ORDEN_RETIRO\","
+                                + "\"referenciaId\":\"" + referencia
+                                + "\",\"montoBase\":{\"monto\":\"300.00\",\"moneda\":\"BOB\"}}");
     }
 }

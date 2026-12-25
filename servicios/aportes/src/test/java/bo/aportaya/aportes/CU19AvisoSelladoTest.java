@@ -18,7 +18,7 @@ class CU19AvisoSelladoTest extends BaseDeAportes {
     private UUID aviso() {
         UUID proveedor = UUID.randomUUID();
         UUID webhook = UUID.randomUUID();
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO aportes.proveedor_pago (id, codigo, nombre, tipo, url_base, referencia_credenciales,
                     comision_fija, comision_porcentual, soporta_webhook, soporta_consulta_estado, activo, prioridad)
@@ -26,7 +26,7 @@ class CU19AvisoSelladoTest extends BaseDeAportes {
                     'vault://pagos/', 0, 0, true, false, true, 1)
                 """,
                 proveedor.toString());
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO aportes.webhook_pasarela (id, proveedor_id, evento, payload_crudo, firma, firma_valida,
                     recibido_en, estado, clave_idempotencia)
@@ -42,7 +42,7 @@ class CU19AvisoSelladoTest extends BaseDeAportes {
     void rechazaEditarElAviso() {
         UUID webhook = aviso();
 
-        assertThatThrownBy(() -> dsl.execute(
+        assertThatThrownBy(() -> dslFixtura.execute(
                         "UPDATE aportes.webhook_pasarela SET estado = 'PROCESADO' WHERE id = ?::uuid",
                         webhook.toString()))
                 .hasMessageContaining("R-AUD-01");
@@ -58,9 +58,9 @@ class CU19AvisoSelladoTest extends BaseDeAportes {
                     (id, webhook_id, estado_anterior, estado_nuevo, fecha_hora)
                 VALUES (gen_random_uuid(), ?::uuid, 'RECIBIDO', ?, now())
                 """;
-        dsl.execute(salida, webhook.toString(), "PROCESADO");
+        dslFixtura.execute(salida, webhook.toString(), "PROCESADO");
 
-        assertThatThrownBy(() -> dsl.execute(salida, webhook.toString(), "FALLIDO"))
+        assertThatThrownBy(() -> dslFixtura.execute(salida, webhook.toString(), "FALLIDO"))
                 .hasMessageContaining("uq_historial_estado_webhook_salida");
     }
 }

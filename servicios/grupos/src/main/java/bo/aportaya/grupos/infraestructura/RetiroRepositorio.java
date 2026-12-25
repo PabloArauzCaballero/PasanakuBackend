@@ -95,14 +95,26 @@ public class RetiroRepositorio {
                         r.get("moneda", String.class)));
     }
 
-    /** El participante sale, y su cupo queda libre para quien venga. */
-    public void retirar(DSLContext dsl, UUID participanteId, String motivo, OffsetDateTime ahora) {
-        dsl.update(PARTICIPANTE)
+    public boolean esSuParticipante(DSLContext dsl, UUID participanteId, UUID usuarioId) {
+        return dsl.fetchExists(
+                PARTICIPANTE, PARTICIPANTE.ID.eq(participanteId).and(PARTICIPANTE.USUARIO_ID.eq(usuarioId)));
+    }
+
+    /**
+     * El participante sale, y su cupo queda libre para quien venga. Falso si no habia un participante ACTIVO que sacar:
+     * la precondicion va en la escritura, y dos pedidos a la vez no liquidan dos veces.
+     */
+    public boolean retirar(DSLContext dsl, UUID participanteId, String motivo, OffsetDateTime ahora) {
+        int salieron = dsl.update(PARTICIPANTE)
                 .set(PARTICIPANTE.ESTADO, "RETIRADO")
                 .set(PARTICIPANTE.FECHA_SALIDA, ahora)
                 .set(PARTICIPANTE.MOTIVO_SALIDA, motivo)
                 .where(PARTICIPANTE.ID.eq(participanteId))
+                .and(PARTICIPANTE.ESTADO.eq("ACTIVO"))
                 .execute();
+        if (salieron != 1) {
+            return false;
+        }
 
         dsl.update(CUPO)
                 .set(CUPO.ESTADO, "LIBRE")
@@ -110,6 +122,7 @@ public class RetiroRepositorio {
                 .set(CUPO.LIBERADO_EN, ahora)
                 .where(CUPO.PARTICIPANTE_ID.eq(participanteId))
                 .execute();
+        return true;
     }
 
     public String estadoDelGrupoDe(DSLContext dsl, UUID participanteId) {
