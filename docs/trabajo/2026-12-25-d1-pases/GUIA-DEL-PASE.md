@@ -66,8 +66,8 @@ docker inspect -f 'init={{.HostConfig.Init}} control={{json .Config.Healthcheck}
 
 - **Usuario:** `superusuario` o `bypassrls` tiene que decir `t`. Si las dos dicen `f`, **parar**: la base rechazaría las semillas y no se podrían
   asignar roles. No hace falta dar superusuario: alcanza con que quien administra PostgreSQL corra `ALTER ROLE <usuario> BYPASSRLS`.
-- **Control de salud:** si `init` no dice `true` y el `Timeout` es de `3000000000` o menos, avisar y no hacer el pase con ese contenedor. En esas
-  condiciones PostgreSQL se puede reiniciar solo cuando la base queda bloqueada unos segundos.
+- **Control de salud:** si `init` no dice `true` y el `Timeout` es de `3000000000` o menos, hay riesgo de que
+  PostgreSQL se reinicie solo si la base queda bloqueada unos segundos. El paso 4-B lo corrige: no se puede saltear.
 
 ## Paso 3 · Mirar los datos (no cambia nada)
 
@@ -148,6 +148,37 @@ docker exec $PG dropdb -U "$ADMIN" prueba_respaldo
 ```
 
 Tiene que salir: `RESTAURA BIEN` y dos líneas con los mismos tres números. Si no, parar: `docker start` del gateway y avisar.
+
+## Paso 4-B · Proteger PostgreSQL contra reinicios (mismo corte)
+
+Se hace acá porque el respaldo ya está probado y todavía no se tocó nada. Si en el paso 2-B `init` ya decía `true`, saltear.
+
+**Se edita el archivo que ya está en el servidor. No reemplazarlo por el del repositorio:** ese no se leyó del servidor y, con otro nombre de
+volumen, PostgreSQL arrancaría con una base vacía.
+
+```bash
+F=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project.config_files"}}' $PG)
+SV=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.service"}}' $PG)
+ver() { docker inspect -f '{{range .Mounts}}{{.Name}}{{.Source}} {{end}}' $PG; sql -tAc "select count(*) from identidad.usuario" -c "select count(*), coalesce(sum(debe),0) from nucleo_financiero.movimiento_contable"; }
+echo "archivo=$F servicio=$SV"; ver | tee respaldos/pg-antes.txt; cp -a "$F" "$F.antes-del-pase"
+```
+
+Si `archivo=` sale vacío o nombra más de uno, **parar este paso, no el pase**, y avisar. Si no: abrir ese archivo y, dentro del servicio de
+PostgreSQL, a la misma altura que `image:`, agregar la línea `init: true`. Después:
+
+```bash
+(cd "$(dirname "$F")" && docker compose -f "$F" config -q && docker compose -f "$F" up -d --no-deps "$SV")
+until docker exec $PG pg_isready -q; do sleep 1; done
+docker inspect -f 'init={{.HostConfig.Init}}' $PG; ver | diff respaldos/pg-antes.txt - && echo MISMA BASE
+```
+
+Tiene que salir: `init=true` y `MISMA BASE`.
+
+**Si no dice `MISMA BASE`, no seguir.** Volver al archivo anterior y levantarlo; los datos siguen en su volumen:
+
+```bash
+cp -a "$F.antes-del-pase" "$F"; (cd "$(dirname "$F")" && docker compose -f "$F" up -d --no-deps "$SV"); sleep 10; ver | diff respaldos/pg-antes.txt - && echo MISMA BASE
+```
 
 ## Paso 5 · Avisar que se puede fusionar
 

@@ -1,9 +1,9 @@
 # Las condiciones del pase, con evidencia comprobada
 
-Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 42 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8`, `main` = `38e5fe977`.
+Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 43 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8`, `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 42: 1 cerrada, 4 preparadas, 37 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 43: 1 cerrada, 5 preparadas, 37 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -49,8 +49,9 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 38 | El reembolso de una cuota pagada por QR no queda EJECUTADO sin que la plata se mueva | Abierta | Lo informó E15; no lo reproduje. Falta la consulta de los ya marcados | E15 | TEST |
 | 39 | El balance incluye los asientos automáticos, también los viejos sin período | Abierta | Lo informó E15; no lo reproduje | E15 | TEST |
 | 40 | Pagar una cuota sin saldo suficiente no responde «pagado» | Abierta | Asignada a E1; no lo reproduje | E1 | TEST |
-| 41 | El dueño del esquema tiene `BYPASSRLS` o es superusuario | Abierta | Ensayado: con un dueño común sin `BYPASSRLS` las semillas ya fallan en `dev`; con `BYPASSRLS` y **sin** superusuario entra todo, E13 incluido, y se asignan roles. Falta mirar el servidor (guía, paso 2-B) | Operador, E13 | TEST y producción |
+| 41 | El dueño del esquema tiene `BYPASSRLS` o es superusuario | Preparada | Ensayado: con un dueño común sin `BYPASSRLS` las semillas ya fallan en `dev`; con `BYPASSRLS` y **sin** superusuario entra todo, E13 incluido, y se asignan roles. Falta mirar el servidor (guía, paso 2-B) | Operador, E13 | TEST y producción |
 | 42 | La devolución a quien deja un grupo se paga de verdad | Abierta | Lo informó T1; no lo reproduje. Falta la consulta de las ya anunciadas | E11 | TEST |
+| 43 | `crear-topicos.sh` crea la cola de error de todos los oyentes | Abierta | Según la orquestadora hoy no ve tres. Falta contarlo en el ensayo | T1, D1 | TEST |
 
 ## Fuera de la lista, y también frena
 
