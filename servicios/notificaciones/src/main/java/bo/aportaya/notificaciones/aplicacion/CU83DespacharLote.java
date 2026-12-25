@@ -10,6 +10,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
@@ -21,6 +22,7 @@ import java.util.function.Function;
 import org.jooq.DSLContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -77,6 +79,38 @@ public class CU83DespacharLote {
     private final TransactionTemplate transaccion;
     private final RespaldoAlResolver respaldo;
 
+    /** Sin medicion compartida: para quien lo arma a mano (pruebas). */
+    public CU83DespacharLote(
+            Datos datos,
+            EnvioRepositorio envios,
+            ProveedorRepositorio proveedores,
+            Outbox outbox,
+            Reloj reloj,
+            int umbralDeSalud,
+            java.time.Duration techoDeEspera,
+            java.time.Duration reserva,
+            java.time.Duration tiempoMaximoDelProveedor,
+            AdaptadorMensajeria adaptador,
+            PlatformTransactionManager gestor,
+            RespaldoAlResolver respaldo) {
+        this(
+                datos,
+                envios,
+                proveedores,
+                outbox,
+                reloj,
+                umbralDeSalud,
+                techoDeEspera,
+                reserva,
+                tiempoMaximoDelProveedor,
+                adaptador,
+                gestor,
+                respaldo,
+                new MedicionDeProveedores(
+                        new SimpleMeterRegistry(), new AdaptadoresConectados("simulado", false, "simulado")));
+    }
+
+    @Autowired
     public CU83DespacharLote(
             Datos datos,
             EnvioRepositorio envios,
@@ -89,7 +123,8 @@ public class CU83DespacharLote {
             @Value("${aportaya.envios.tiempo-maximo-del-proveedor}") java.time.Duration tiempoMaximoDelProveedor,
             AdaptadorMensajeria adaptador,
             PlatformTransactionManager gestor,
-            RespaldoAlResolver respaldo) {
+            RespaldoAlResolver respaldo,
+            MedicionDeProveedores medicion) {
         this.datos = datos;
         this.envios = envios;
         this.proveedores = proveedores;
@@ -103,7 +138,7 @@ public class CU83DespacharLote {
                     + " aportaya.envios.tiempo-maximo-del-proveedor (" + tiempoMaximoDelProveedor + "), que debe ser"
                     + " positivo: si no, la reserva de un envio vence mientras el proveedor todavia lo procesa");
         }
-        this.llamada = new LlamadaAlProveedor(adaptador, tiempoMaximoDelProveedor);
+        this.llamada = new LlamadaAlProveedor(adaptador, tiempoMaximoDelProveedor, medicion);
         this.marcado = new MarcadoDelEnvio(envios, proveedores, outbox, techoDeEspera, respaldo);
         this.transaccion = new TransactionTemplate(gestor);
         this.respaldo = respaldo;

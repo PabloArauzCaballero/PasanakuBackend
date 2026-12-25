@@ -3495,6 +3495,7 @@ ALTER TABLE etapa
 | R-NOT-02 | Tope de mensajes por destinatario y día | Buenas prácticas · protección del canal | [[CU-81 Programar recordatorios de aporte]] |
 | R-NOT-03 | Una supresión vigente corta los envíos comerciales | Consumidor financiero | [[CU-82 Procesar una respuesta entrante]] |
 | R-NOT-04 | Un aviso interno por clave de idempotencia: reintentar la emisión no crea otro aviso | Idempotencia (regla 91.1.4, 91.2.4) · dec7 H1.S1.M4 | [[CU-80 Despachar una notificación]] |
+| R-NOT-05 | Un cambio de proveedor lo propone una persona y lo resuelve otra, de a uno por proveedor | Doble autorización (NIST SP 800-53 r5, AC-3(2)) · E6 | [[CU-83 Enrutar el envío por proveedor de mensajería]] |
 
 ```sql
 -- R-NOT-01 · idempotencia del envío, amparada en la notificación (R-BIL-06)
@@ -3508,6 +3509,20 @@ CREATE UNIQUE INDEX uq_evento_entrega_idempotencia
 CREATE UNIQUE INDEX uq_aviso_interno_clave
   ON aviso_interno (clave_idempotencia)
   WHERE clave_idempotencia IS NOT NULL;
+
+-- R-NOT-05 · cuatro ojos sobre los proveedores de mensajería: quien propone no resuelve; resolver deja quién y cuándo.
+ALTER TABLE cambio_proveedor
+  ADD CONSTRAINT ck_cambio_proveedor_cuatro_ojos CHECK (revisado_por IS NULL OR revisado_por <> propuesto_por),
+  ADD CONSTRAINT ck_cambio_proveedor_resolucion CHECK (
+        (estado = 'PENDIENTE' AND revisado_por IS NULL AND revisado_en IS NULL)
+     OR (estado <> 'PENDIENTE' AND revisado_por IS NOT NULL AND revisado_en IS NOT NULL)),
+  ADD CONSTRAINT ck_cambio_proveedor_rechazo_motivado CHECK (estado <> 'RECHAZADO' OR motivo_rechazo IS NOT NULL),
+  ADD CONSTRAINT ck_cambio_proveedor_prioridad CHECK (
+        (accion = 'PRIORIDAD' AND prioridad_nueva BETWEEN 1 AND 100 AND prioridad_anterior IS NOT NULL)
+     OR (accion <> 'PRIORIDAD' AND prioridad_nueva IS NULL));
+CREATE UNIQUE INDEX uq_cambio_proveedor_pendiente
+  ON cambio_proveedor (proveedor_id)
+  WHERE estado = 'PENDIENTE';
 
 -- R-NOT-02 · tope diario configurable, denegando por omisión
 CREATE OR REPLACE FUNCTION fn_not_puede_enviar(

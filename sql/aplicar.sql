@@ -139,6 +139,8 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/05_notificaciones/plantilla_mensaje.sql
 \ir 10_tablas/05_notificaciones/version_plantilla.sql
 \ir 10_tablas/05_notificaciones/proveedor_mensajeria.sql
+\ir 10_tablas/05_notificaciones/cambio_proveedor.sql
+\ir 10_tablas/05_notificaciones/evidencia_step_up_mensajeria.sql
 \ir 10_tablas/05_notificaciones/canal_vinculado.sql
 \ir 10_tablas/05_notificaciones/lista_supresion.sql
 \ir 10_tablas/05_notificaciones/notificacion.sql

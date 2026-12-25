@@ -33,6 +33,24 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_version_plantilla_clave_idempotencia
 CREATE UNIQUE INDEX IF NOT EXISTS uq_proveedor_mensajeria_codigo
   ON notificaciones.proveedor_mensajeria (codigo);
 
+CREATE INDEX IF NOT EXISTS ix_cambio_proveedor_proveedor_id
+  ON notificaciones.cambio_proveedor (proveedor_id);
+
+CREATE INDEX IF NOT EXISTS ix_cambio_proveedor_estado
+  ON notificaciones.cambio_proveedor (estado);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cambio_proveedor_clave_idempotencia
+  ON notificaciones.cambio_proveedor (clave_idempotencia);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_evidencia_step_up_mensajeria_jti
+  ON notificaciones.evidencia_step_up_mensajeria (jti);
+
+CREATE INDEX IF NOT EXISTS ix_evidencia_step_up_mensajeria_operador_id
+  ON notificaciones.evidencia_step_up_mensajeria (operador_id);
+
+CREATE INDEX IF NOT EXISTS ix_evidencia_step_up_mensajeria_cambio_id
+  ON notificaciones.evidencia_step_up_mensajeria (cambio_id);
+
 CREATE INDEX IF NOT EXISTS ix_canal_vinculado_usuario_id
   ON notificaciones.canal_vinculado (usuario_id);
 

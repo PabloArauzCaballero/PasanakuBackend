@@ -1,0 +1,1283 @@
+{
+ "uid": "aportaya-servicios",
+ "title": "Servicios",
+ "description": "Cómo está respondiendo la plataforma a las personas.",
+ "tags": [
+  "aportaya"
+ ],
+ "timezone": "America/La_Paz",
+ "schemaVersion": 41,
+ "version": 1,
+ "editable": false,
+ "graphTooltip": 1,
+ "refresh": "1m",
+ "time": {
+  "from": "now-3h",
+  "to": "now"
+ },
+ "templating": {
+  "list": [
+   {
+    "name": "servicio",
+    "label": "Servicio",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "prometheus"
+    },
+    "refresh": 2,
+    "sort": 1,
+    "query": {
+     "query": "label_values(process_uptime_milliseconds, service_name)",
+     "refId": "servicio"
+    },
+    "definition": "label_values(process_uptime_milliseconds, service_name)",
+    "includeAll": true,
+    "multi": true,
+    "allValue": ".+",
+    "current": {
+     "text": [
+      "Todos"
+     ],
+     "value": [
+      "$__all"
+     ]
+    }
+   }
+  ]
+ },
+ "links": [
+  {
+   "type": "dashboards",
+   "tags": [
+    "aportaya"
+   ],
+   "asDropdown": false,
+   "includeVars": true,
+   "keepTime": true,
+   "title": "Tableros"
+  }
+ ],
+ "panels": [
+  {
+   "type": "text",
+   "title": "",
+   "gridPos": {
+    "w": 24,
+    "h": 2,
+    "x": 0,
+    "y": 0
+   },
+   "transparent": true,
+   "options": {
+    "mode": "markdown",
+    "content": "**Cómo leerlo:** si «Pedidos con error» o «Lo que espera la mayoría» están en rojo, hay gente a la que algo le falla o le tarda ahora. La tabla dice qué servicio es. Los límites de color son provisorios."
+   },
+   "id": 1
+  },
+  {
+   "type": "stat",
+   "title": "Servicios con señal",
+   "description": "Cuántos servicios mandaron métricas en los últimos 5 minutos. Si baja, alguno puede estar caído.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "count(group by (service_name) (process_uptime_milliseconds{service_name=~\"$servicio\"}))",
+     "legendFormat": "__auto",
+     "refId": "A",
+     "instant": true,
+     "range": false,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "Sin medición",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#338ced",
+        "value": null
+       }
+      ]
+     },
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#338ced"
+     }
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "w": 6,
+    "h": 4,
+    "x": 0,
+    "y": 2
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "auto"
+   },
+   "id": 2
+  },
+  {
+   "type": "stat",
+   "title": "Pedidos por minuto",
+   "description": "Cuántas veces por minuto se usa la plataforma. Sirve de contexto: un porcentaje de error con pocos pedidos dice poco.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "60 * sum(rate(http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\"}[5m]))",
+     "legendFormat": "__auto",
+     "refId": "A",
+     "instant": true,
+     "range": false,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "Sin medición",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#338ced",
+        "value": null
+       }
+      ]
+     },
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#338ced"
+     },
+     "decimals": 1
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "w": 6,
+    "h": 4,
+    "x": 6,
+    "y": 2
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "auto"
+   },
+   "id": 3
+  },
+  {
+   "type": "stat",
+   "title": "Pedidos con error",
+   "description": "De cada 100 pedidos, cuántos fallaron por culpa nuestra (respuestas 5xx). Más de 5 dispara una alarma.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "100 * (sum (((http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\",status=~\"5..\"} - http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\",status=~\"5..\"} offset 5m) >= 0 or http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\",status=~\"5..\"})) or 0 * sum (((http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\"} - http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\"} offset 5m) >= 0 or http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\"}))) / (sum (((http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\"} - http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\"} offset 5m) >= 0 or http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\"})) > 0)",
+     "legendFormat": "__auto",
+     "refId": "A",
+     "instant": true,
+     "range": false,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "noValue": "Sin medición",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#0aac23",
+        "value": null
+       },
+       {
+        "color": "#fbb315",
+        "value": 1
+       },
+       {
+        "color": "#dc3c3d",
+        "value": 5
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "decimals": 2
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "w": 6,
+    "h": 4,
+    "x": 12,
+    "y": 2
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "auto"
+   },
+   "id": 4
+  },
+  {
+   "type": "stat",
+   "title": "Lo que espera la mayoría",
+   "description": "95 de cada 100 pedidos se respondieron en este tiempo o menos (p95).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_milliseconds_bucket{service_name=~\"$servicio\",uri!~\"/actuator.*\"}[5m])))",
+     "legendFormat": "__auto",
+     "refId": "A",
+     "instant": true,
+     "range": false,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ms",
+     "noValue": "Sin medición",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#0aac23",
+        "value": null
+       },
+       {
+        "color": "#fbb315",
+        "value": 500
+       },
+       {
+        "color": "#dc3c3d",
+        "value": 2000
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "w": 6,
+    "h": 4,
+    "x": 18,
+    "y": 2
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "auto"
+   },
+   "id": 5
+  },
+  {
+   "type": "table",
+   "title": "Cómo está cada servicio",
+   "description": "Un renglón por servicio, últimos 15 minutos. «Sin medición» = no recibió pedidos.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "60 * sum by (service_name) (rate(http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\"}[15m]))",
+     "legendFormat": "__auto",
+     "refId": "A",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "100 * (sum by (service_name) (((http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\",status=~\"5..\"} - http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\",status=~\"5..\"} offset 15m) >= 0 or http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\",status=~\"5..\"})) or 0 * sum by (service_name) (((http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\"} - http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\"} offset 15m) >= 0 or http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\"}))) / (sum by (service_name) (((http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\"} - http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\"} offset 15m) >= 0 or http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\"})) > 0)",
+     "legendFormat": "__auto",
+     "refId": "B",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "histogram_quantile(0.95, sum by (service_name, le) (rate(http_server_requests_milliseconds_bucket{service_name=~\"$servicio\",uri!~\"/actuator.*\"}[15m])))",
+     "legendFormat": "__auto",
+     "refId": "C",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "max by (service_name) (process_uptime_milliseconds{service_name=~\"$servicio\"})",
+     "legendFormat": "__auto",
+     "refId": "D",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "Sin medición",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#338ced",
+        "value": null
+       }
+      ]
+     },
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Pedidos por minuto"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "short"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Con error"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "percent"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       },
+       {
+        "id": "thresholds",
+        "value": {
+         "mode": "absolute",
+         "steps": [
+          {
+           "color": "#0aac23",
+           "value": null
+          },
+          {
+           "color": "#fbb315",
+           "value": 1
+          },
+          {
+           "color": "#dc3c3d",
+           "value": 5
+          }
+         ]
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "thresholds"
+        }
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-text"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Espera (p95)"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "ms"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       },
+       {
+        "id": "thresholds",
+        "value": {
+         "mode": "absolute",
+         "steps": [
+          {
+           "color": "#0aac23",
+           "value": null
+          },
+          {
+           "color": "#fbb315",
+           "value": 500
+          },
+          {
+           "color": "#dc3c3d",
+           "value": 2000
+          }
+         ]
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "thresholds"
+        }
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-text"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Encendido hace"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "ms"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     }
+    ]
+   },
+   "gridPos": {
+    "w": 24,
+    "h": 11,
+    "x": 0,
+    "y": 6
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "sortBy": [
+     {
+      "displayName": "Con error",
+      "desc": true
+     }
+    ]
+   },
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      },
+      "renameByName": {
+       "service_name": "Servicio",
+       "Value #A": "Pedidos por minuto",
+       "Value #B": "Con error",
+       "Value #C": "Espera (p95)",
+       "Value #D": "Encendido hace"
+      },
+      "indexByName": {
+       "service_name": 0,
+       "Value #A": 1,
+       "Value #B": 2,
+       "Value #C": 3,
+       "Value #D": 4
+      }
+     }
+    }
+   ],
+   "id": 6
+  },
+  {
+   "type": "timeseries",
+   "title": "Espera por servicio (los 5 más lentos)",
+   "description": "p95 de cada servicio. Una suba suele avisar antes que los errores.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "topk(5, histogram_quantile(0.95, sum by (service_name, le) (rate(http_server_requests_milliseconds_bucket{service_name=~\"$servicio\",uri!~\"/actuator.*\"}[$__rate_interval]))))",
+     "legendFormat": "{{service_name}}",
+     "refId": "A",
+     "instant": false,
+     "range": true,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ms",
+     "noValue": "Sin medición",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#338ced",
+        "value": null
+       }
+      ]
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "auto",
+      "pointSize": 4,
+      "spanNulls": false,
+      "axisSoftMin": 0,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "w": 12,
+    "h": 8,
+    "x": 0,
+    "y": 17
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 7
+  },
+  {
+   "type": "timeseries",
+   "title": "Errores por servicio (los 5 peores)",
+   "description": "Porcentaje de respuestas 5xx. La línea punteada es el límite de la alarma.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "topk(5, 100 * (sum by (service_name) (((http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\",status=~\"5..\"} - http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\",status=~\"5..\"} offset 5m) >= 0 or http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\",status=~\"5..\"})) or 0 * sum by (service_name) (((http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\"} - http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\"} offset 5m) >= 0 or http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\"}))) / (sum by (service_name) (((http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\"} - http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\"} offset 5m) >= 0 or http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\"})) > 0))",
+     "legendFormat": "{{service_name}}",
+     "refId": "A",
+     "instant": false,
+     "range": true,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "noValue": "Sin medición",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "transparent",
+        "value": null
+       },
+       {
+        "color": "#dc3c3d",
+        "value": 5
+       }
+      ]
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "auto",
+      "pointSize": 4,
+      "spanNulls": false,
+      "axisSoftMin": 0,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      },
+      "thresholdsStyle": {
+       "mode": "dashed"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "w": 12,
+    "h": 8,
+    "x": 12,
+    "y": 17
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 8
+  },
+  {
+   "type": "timeseries",
+   "title": "Pedidos por resultado",
+   "description": "Bien, rechazados por un dato o permiso (4xx) y fallados por culpa nuestra (5xx).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "60 * sum(rate(http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\",status=~\"[23]..\"}[$__rate_interval]))",
+     "legendFormat": "Bien",
+     "refId": "A",
+     "instant": false,
+     "range": true,
+     "format": "time_series"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "60 * sum(rate(http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\",status=~\"4..\"}[$__rate_interval]))",
+     "legendFormat": "Rechazados",
+     "refId": "B",
+     "instant": false,
+     "range": true,
+     "format": "time_series"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum(((http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\",status=~\"5..\"} - http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\",status=~\"5..\"} offset 5m) >= 0 or http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\",status=~\"5..\"})) / 5",
+     "legendFormat": "Con error",
+     "refId": "C",
+     "instant": false,
+     "range": true,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "Sin medición",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#338ced",
+        "value": null
+       }
+      ]
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 0,
+      "fillOpacity": 80,
+      "showPoints": "auto",
+      "pointSize": 4,
+      "spanNulls": false,
+      "axisSoftMin": 0,
+      "stacking": {
+       "mode": "normal",
+       "group": "A"
+      }
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Bien"
+      },
+      "properties": [
+       {
+        "id": "displayName",
+        "value": "Bien"
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Rechazados"
+      },
+      "properties": [
+       {
+        "id": "displayName",
+        "value": "Rechazados"
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#fbb315"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Con error"
+      },
+      "properties": [
+       {
+        "id": "displayName",
+        "value": "Con error"
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#dc3c3d"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "gridPos": {
+    "w": 12,
+    "h": 8,
+    "x": 0,
+    "y": 25
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 9
+  },
+  {
+   "type": "timeseries",
+   "title": "Espera de los pedidos que salen bien y de los que fallan",
+   "description": "Se miran aparte: un error rápido disimula la lentitud, y un error lento la agrava.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_milliseconds_bucket{service_name=~\"$servicio\",uri!~\"/actuator.*\",status!~\"5..\"}[$__rate_interval])))",
+     "legendFormat": "Salen bien",
+     "refId": "A",
+     "instant": false,
+     "range": true,
+     "format": "time_series"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_milliseconds_bucket{service_name=~\"$servicio\",uri!~\"/actuator.*\",status=~\"5..\"}[$__rate_interval])))",
+     "legendFormat": "Fallan",
+     "refId": "B",
+     "instant": false,
+     "range": true,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ms",
+     "noValue": "Sin medición",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#338ced",
+        "value": null
+       }
+      ]
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "auto",
+      "pointSize": 4,
+      "spanNulls": false,
+      "axisSoftMin": 0,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      }
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Salen bien"
+      },
+      "properties": [
+       {
+        "id": "displayName",
+        "value": "Salen bien"
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Fallan"
+      },
+      "properties": [
+       {
+        "id": "displayName",
+        "value": "Fallan"
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#dc3c3d"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "gridPos": {
+    "w": 12,
+    "h": 8,
+    "x": 12,
+    "y": 25
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 10
+  },
+  {
+   "type": "table",
+   "title": "Qué falla",
+   "description": "Las 10 rutas con más errores 5xx en la última hora.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "topk(10, sum by (service_name, method, uri) (((http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\",status=~\"5..\"} - http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\",status=~\"5..\"} offset 1h) >= 0 or http_server_requests_milliseconds_count{service_name=~\"$servicio\",uri!~\"/actuator.*\",status=~\"5..\"})) > 0)",
+     "legendFormat": "__auto",
+     "refId": "A",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "Sin medición",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#338ced",
+        "value": null
+       }
+      ]
+     },
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Errores en 1 h"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "short"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     }
+    ]
+   },
+   "gridPos": {
+    "w": 12,
+    "h": 9,
+    "x": 0,
+    "y": 33
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "sortBy": [
+     {
+      "displayName": "Errores en 1 h",
+      "desc": true
+     }
+    ]
+   },
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      },
+      "renameByName": {
+       "service_name": "Servicio",
+       "method": "Método",
+       "uri": "Ruta",
+       "Value": "Errores en 1 h",
+       "Value #A": "Errores en 1 h"
+      },
+      "indexByName": {
+       "service_name": 0,
+       "method": 1,
+       "uri": 2,
+       "Value": 3,
+       "Value #A": 4
+      }
+     }
+    }
+   ],
+   "id": 11
+  },
+  {
+   "type": "table",
+   "title": "Qué tarda",
+   "description": "Las 10 rutas más lentas en la última hora (p95).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "topk(10, histogram_quantile(0.95, sum by (service_name, method, uri, le) (rate(http_server_requests_milliseconds_bucket{service_name=~\"$servicio\",uri!~\"/actuator.*\"}[1h]))))",
+     "legendFormat": "__auto",
+     "refId": "A",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "Sin medición",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#338ced",
+        "value": null
+       }
+      ]
+     },
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Espera (p95)"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "ms"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       },
+       {
+        "id": "thresholds",
+        "value": {
+         "mode": "absolute",
+         "steps": [
+          {
+           "color": "#0aac23",
+           "value": null
+          },
+          {
+           "color": "#fbb315",
+           "value": 500
+          },
+          {
+           "color": "#dc3c3d",
+           "value": 2000
+          }
+         ]
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "thresholds"
+        }
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-text"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "gridPos": {
+    "w": 12,
+    "h": 9,
+    "x": 12,
+    "y": 33
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "sortBy": [
+     {
+      "displayName": "Espera (p95)",
+      "desc": true
+     }
+    ]
+   },
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      },
+      "renameByName": {
+       "service_name": "Servicio",
+       "method": "Método",
+       "uri": "Ruta",
+       "Value": "Espera (p95)",
+       "Value #A": "Espera (p95)"
+      },
+      "indexByName": {
+       "service_name": 0,
+       "method": 1,
+       "uri": 2,
+       "Value": 3,
+       "Value #A": 4
+      }
+     }
+    }
+   ],
+   "id": 12
+  }
+ ]
+}

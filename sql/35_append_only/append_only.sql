@@ -183,6 +183,11 @@ CREATE TRIGGER tg_evidencia_step_up_entrega_append_only
   BEFORE UPDATE OR DELETE ON entregas.evidencia_step_up_entrega
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_evidencia_step_up_mensajeria_append_only ON notificaciones.evidencia_step_up_mensajeria;
+CREATE TRIGGER tg_evidencia_step_up_mensajeria_append_only
+  BEFORE UPDATE OR DELETE ON notificaciones.evidencia_step_up_mensajeria
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_factura_proveedor_append_only ON erp.factura_proveedor;
 CREATE TRIGGER tg_factura_proveedor_append_only
   BEFORE UPDATE OR DELETE ON erp.factura_proveedor

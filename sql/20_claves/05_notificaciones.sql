@@ -24,6 +24,11 @@ ALTER TABLE notificaciones.bandeja_entrada
   ADD CONSTRAINT fk_bandeja_entrada_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE notificaciones.cambio_proveedor DROP CONSTRAINT IF EXISTS fk_cambio_proveedor_proveedor_id;
+ALTER TABLE notificaciones.cambio_proveedor
+  ADD CONSTRAINT fk_cambio_proveedor_proveedor_id
+  FOREIGN KEY (proveedor_id) REFERENCES notificaciones.proveedor_mensajeria (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE notificaciones.canal_vinculado DROP CONSTRAINT IF EXISTS fk_canal_vinculado_usuario_id;
 ALTER TABLE notificaciones.canal_vinculado
   ADD CONSTRAINT fk_canal_vinculado_usuario_id
@@ -78,6 +83,11 @@ ALTER TABLE notificaciones.evento_entrega_mensaje DROP CONSTRAINT IF EXISTS fk_e
 ALTER TABLE notificaciones.evento_entrega_mensaje
   ADD CONSTRAINT fk_evento_entrega_mensaje_envio_id
   FOREIGN KEY (envio_id) REFERENCES notificaciones.envio_notificacion (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE notificaciones.evidencia_step_up_mensajeria DROP CONSTRAINT IF EXISTS fk_evidencia_step_up_mensajeria_cambio_id;
+ALTER TABLE notificaciones.evidencia_step_up_mensajeria
+  ADD CONSTRAINT fk_evidencia_step_up_mensajeria_cambio_id
+  FOREIGN KEY (cambio_id) REFERENCES notificaciones.cambio_proveedor (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE notificaciones.notificacion DROP CONSTRAINT IF EXISTS fk_notificacion_evento_id;
 ALTER TABLE notificaciones.notificacion

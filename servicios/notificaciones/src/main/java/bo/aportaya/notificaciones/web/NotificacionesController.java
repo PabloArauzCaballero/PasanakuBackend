@@ -3,10 +3,12 @@ package bo.aportaya.notificaciones.web;
 import bo.aportaya.notificaciones.aplicacion.CU82ProcesarRespuesta;
 import bo.aportaya.notificaciones.aplicacion.ConsultarEstadoDeLaMensajeria;
 import bo.aportaya.notificaciones.aplicacion.ConsultarMensajeria;
+import bo.aportaya.notificaciones.aplicacion.ConsultarOperacionDeProveedores;
 import bo.aportaya.notificaciones.aplicacion.ConsultarSupresion;
 import bo.aportaya.notificaciones.aplicacion.DarDeAltaProveedorDeMensajeria;
 import bo.aportaya.notificaciones.aplicacion.GestionarAvisosInternos;
 import bo.aportaya.notificaciones.aplicacion.GestionarCanalPush;
+import bo.aportaya.notificaciones.aplicacion.GobernarProveedores;
 import bo.aportaya.notificaciones.aplicacion.RevisarPlantillas;
 import bo.aportaya.notificaciones.aplicacion.SolicitarAviso;
 import bo.aportaya.notificaciones.web.generado.modelo.AvisoInterno;
@@ -42,6 +44,7 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -81,10 +84,12 @@ public class NotificacionesController extends PlantillasYProveedoresController {
             RevisarPlantillas revision,
             ConsultarEstadoDeLaMensajeria estado,
             DarDeAltaProveedorDeMensajeria alta,
+            ConsultarOperacionDeProveedores operacion,
+            GobernarProveedores gobierno,
             SesionDeLaPeticion sesion,
             Reloj reloj,
             @Value("${aportaya.supresion.consultas-por-minuto:30}") int consultasPorMinuto) {
-        super(revision, estado, alta, sesion);
+        super(revision, estado, alta, operacion, gobierno, sesion);
         this.avisos = avisos;
         this.supresiones = supresiones;
         this.cu82 = cu82;
@@ -241,9 +246,23 @@ public class NotificacionesController extends PlantillasYProveedoresController {
 
     @Override
     @Permiso("ADMIN_PLATAFORMA")
+    @PermisoAlternativo({"ALARMA_EMITIR"})
     public ResponseEntity<AvisoInterno> emitirAvisoInterno(EntradaAvisoInterno entrada, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-80", "emitir-aviso-interno");
-        var creado = avisosInternos.emitir(entrada, idempotencyKey, sesion.actual());
+        var ctx = sesion.actual();
+        // E6: quien solo trae ALARMA_EMITIR (el evaluador) deja alertas para un rol, y nada mas. Sin esto, su
+        // credencial
+        // robada serviria para mandarle a una persona un aviso cualquiera con un enlace.
+        boolean administra =
+                "ADMIN_PLATAFORMA".equals(ctx.rol()) || sesion.permisos().contains("ADMIN_PLATAFORMA");
+        if (!administra
+                && (entrada.getTipo() != EntradaAvisoInterno.TipoEnum.ALERTA
+                        || entrada.getUsuarioId() != null
+                        || entrada.getRolDestinatario() == null
+                        || (entrada.getEnlace() != null && !entrada.getEnlace().matches("/[a-z][a-z0-9/-]*")))) {
+            throw new AccessDeniedException("ALARMA_EMITIR solo deja alertas para un rol");
+        }
+        var creado = avisosInternos.emitir(entrada, idempotencyKey, ctx);
         return ResponseEntity.status(HttpStatus.CREATED).body(creado);
     }
 
