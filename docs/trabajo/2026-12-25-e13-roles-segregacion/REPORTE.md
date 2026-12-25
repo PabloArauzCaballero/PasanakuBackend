@@ -1,4 +1,4 @@
-> **AVANCE: 31 / 51 — 60,8 %.**
+> **AVANCE: 31 / 52 — 59,6 %.**
 
 # Reporte — Roles raíz y segregación de funciones (E13)
 
@@ -18,9 +18,9 @@
 | `-h12` (sobre `-h5`) | f434c474c | Acreditar, conciliar y cerrar el día piden su permiso; Tesorería ya no concilia | **Aprobada** |
 | `-h13` (sobre `-h10`, `-h11` y `-h12`) | a539adb2c | El resto de las rutas de dinero, tarifas e ingreso a grupos; se abren las pantallas que faltaban | **Aprobada** |
 | `-h14` (sobre #978 de E8) | 6fa88d77b | `MARKETING` y `MARKETING_MANAGER` | **Aprobada** |
-| `-h15` (sobre `-h13`) | 1b10c18fd | Dos personas para poner en marcha un tarifario o una regla automática; mostrador sin el motivo de una medida; CU-49 por funciones | Aprobada en 954bd59af; los dos commits siguientes, en espera |
-| `-h16` (sobre `-h12`, para TEST) | 41c120afc | Las fotos de identidad las abre solo Cumplimiento, con motivo | **Aprobada**; falta R4 |
-| `-h18` (sobre `-h16`, para TEST) | ca8a60863 | La bitácora tapa documentos, cuentas, teléfonos y correos | Enviada, en espera |
+| `-h15` (sobre `-h13`) | 1b10c18fd | Dos personas para poner en marcha un tarifario o una regla automática; mostrador sin el motivo de una medida; CU-49 por funciones | **Aprobada** |
+| `-h16` (sobre `-h12`, para TEST) | 41c120afc | Las fotos de identidad las abre solo Cumplimiento, con motivo | **Aprobada** por R4 y R6 |
+| `-h18` (sobre `-h16`, para TEST) | 27a4238b3 | La bitácora tapa documentos, cuentas, teléfonos y correos | R6 no aprobó ca8a60863 (los números salían enteros); corregida, en espera |
 | `-h19` (sobre `-h18`) | 18b1c09a4 | Preparada: no decide una identidad quien no ve el documento | No se integra hasta que decida el usuario |
 
 Cada rama va sobre la anterior, salvo `-h2`, que va sobre `dev`, y las que dicen otra cosa. Todas tienen `dev` en 48186822b; desde `-h6`, también #993 en 95a4a1553.
@@ -82,6 +82,7 @@ Quinta tanda, 2026-12-25 (salidas en `evidencia/quinta-tanda.txt`):
 | H1.S3.M11 · Operaciones sin asignar a propósito y retiro de `RETIRO_APROBAR` | TODO | Nada; es lo próximo |
 | H1.S3.M12 · Segunda persona en proveedor de pagos, inversiones y sustitución de administradores | TODO | Nada; antes de producción |
 | H2.S1.M9 · Decidir una identidad exige ver el documento | BLOQUEADO (`DECISION_REQUIRED`) | Que el usuario confirme si los superadministradores dejan de aprobar identidades |
+| H2.S1.M10 · Fecha de nacimiento y edad ocultas para quien no ve el documento | TODO | Que entre #1098 de E17 |
 | H4.S1.M4 · Recorrido con el servidor en marcha, un usuario por cargo | TODO | Usa la `-h13` de E12 para el correo |
 | H1.S4.M5 · Hash de la respuesta a una autoridad | TODO | Lo sugirió R6; no frena |
 | Parte B: H1.S1.M3, H1.S2.M4, M5, H2.S1.M3, M4, M5, H2.S2, H4 | TODO | Va después de la parte A, con D-1 a D-8 provisorias |
