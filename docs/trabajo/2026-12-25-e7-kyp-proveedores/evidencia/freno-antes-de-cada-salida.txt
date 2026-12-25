@@ -1,0 +1,10 @@
+Ensayo local del freno antes de cada salida de plata de un negocio, 2026-12-25. Servicios, PostgreSQL y Kafka reales; esta rama unida en
+local con claude/e1-dinero-servidor-20261225-h27 (5476631d9) y los retiros de negocios encendidos solo para el ensayo. Datos sinteticos.
+
+control: negocio libre, un retiro autorizado se manda                          -> EN_PROCESO
+negocio confirmado por Cumplimiento, publicidad reiniciada                     -> 503 AP-CU143-08 y despues frenado; el retiro espera (AUTORIZADA)
+otra persona de Cumplimiento lo libera                                         -> el mismo retiro sale solo en 8 s
+Cumplimiento apagado                                                           -> 503 en 0,1 s; el retiro espera; al volver sale solo en 14 s
+Cumplimiento congelado (no contesta)                                           -> 503 en 0,7 s; el retiro espera; al volver sale solo en 30 s
+confirmacion en el mismo instante que la corrida de retiros, 24 negocios       -> 19 no salieron; 5 cruzados con la confirmacion, entre -0,07 y +0,15 s
+respuesta en regimen                                                           -> 49 a 75 ms

@@ -229,6 +229,7 @@ tiene su propio caso, no decide hasta que otra persona lo resuelva con el docume
 | H5.S8.M9 | Una confirmada sin control anotado frena en el acto con una marca «por aclarar», sin fabricar un control (decisión de la orquestadora sobre la condición 168, parte B) | Queda frenado y visible para Cumplimiento; se levanta sola solo con un resultado negativo pedido después, o a mano por otra persona | `CU143CoincidenciaPorAclararTest`, `e2e/coincidencias.e2e.ts` | HECHO |
 | H5.S8.M10 | Un aviso a Cumplimiento, por las alarmas comunes de E6, cuando un negocio queda «por aclarar» (pedido de la orquestadora) | Suena con un caso y se apaga al resolverlo; no dice qué negocio ni por qué | `despliegue/ensayos/alarmas/ensayo_alarmas.sh`, `AlarmasContratoTest` | HECHO |
 | H5.S8.M11 | «Por aclarar» con cumplimiento y publicidad reales, y con publicidad caída en el medio (pedido de la orquestadora) | Frena, solo la libera otra persona, y ningún aviso se pierde ni se repite | `recorrido/recorrido_por_aclarar.py` → 0 fallas | HECHO |
+| H5.S8.M12 | El freno se confirma con cumplimiento antes de cada salida de plata de un negocio (condición 196) | «Libre» se contesta solo si cumplimiento lo dice en el momento; si no, 503 y el retiro espera | `CU143FrenoParaElDineroTest`, `FrenoEnCumplimientoPorHttpTest`, `CU143DecidirCoincidenciaTest`, `CribadosDecisionWebTest` y ensayo real | HECHO |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
