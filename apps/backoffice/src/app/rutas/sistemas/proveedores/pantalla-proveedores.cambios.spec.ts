@@ -65,6 +65,10 @@ describe('PantallaProveedores · operación y cambios con dos personas (E6)', ()
     expect(raiz.querySelectorAll('ap-tabla-de-datos tbody tr')).toHaveLength(2)
     expect(textoDe(raiz)).toContain('No pudimos ver cómo están respondiendo')
     expect(raiz.querySelector('a.tableros')).toBeNull()
+    // Lo que no se sabe no se afirma: ni «0 con simulador», ni «Apagado», ni «falta configurar la dirección».
+    expect(textoDe(raiz)).not.toContain('no tiene configurada su dirección')
+    expect(textoDe(raiz.querySelector('ap-tabla-de-datos tbody tr'))).toMatch(/SMS local.*Mensajería · SMS.*Sin medición/)
+    expect(textoDe(raiz.querySelector('ap-cifras-de-sistemas'))).toMatch(/Con simulador\s*—/)
   })
 
   it('correcto: pedir el apagado firma el proveedor con el segundo factor y avisa que falta otra persona', async () => {

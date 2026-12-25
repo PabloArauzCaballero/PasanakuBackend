@@ -62,8 +62,10 @@ import { PanelDeCambios } from './panel-de-cambios'
         @if (tableros(); as url) {
           <p>Los tableros muestran, con gráficos, si algún proveedor tarda de más o rechaza mensajes. Se abren aparte y piden otro usuario y clave.</p>
           <a class="tableros" [href]="url" target="_blank" rel="noopener noreferrer"><ap-icono nombre="externo" tamano="s4" />Abrir los tableros</a>
-        } @else {
+        } @else if (operando()) {
           <p>Hay tableros con gráficos, pero este entorno no tiene configurada su dirección. Pedile acceso a quien administra el servidor.</p>
+        } @else {
+          <p>Cuando se recuperen los datos, acá aparece el enlace a los tableros con gráficos.</p>
         }
         <p>El verificador de identidad no figura en esta lista: su servicio todavía no informa cuál usa.</p>
       </section>
@@ -146,7 +148,7 @@ export class PantallaProveedores {
   private readonly pedidos = resource({ loader: async () => (await this.puerto.cambios?.()) ?? [] })
   protected readonly carga = cargaDe(this.proveedores)
   protected readonly cambios = filasDe<CambioDeProveedor>(this.pedidos)
-  private readonly operando = computed(() => (this.operacion.hasValue() ? this.operacion.value() : null))
+  protected readonly operando = computed(() => (this.operacion.hasValue() ? this.operacion.value() : null))
   protected readonly sinOperacion = computed(() => this.operacion.status() === 'error' && this.carga().tipo === 'lista')
   protected readonly sinMetricas = computed(() => this.operando()?.metricasDisponibles === false)
   protected readonly tableros = computed(() => enlaceSeguro(this.operando()?.tablerosUrl))
@@ -156,7 +158,7 @@ export class PantallaProveedores {
     const porId = new Map((this.operando()?.proveedores ?? []).map((o) => [o.proveedorId, o]))
     return this.crudas().map((p) => {
       const con: ProveedorConOperacion = { ...p, operacion: porId.get(p.id) }
-      return { ...con, estado: p.activo === undefined ? SIN_MEDICION : estadoDe(con), salud: saludDe(con), conexion: adaptadorDe(con), tarda: latenciaDe(con), falla: errorDe(con), costo: costoDe(con) }
+      return { ...con, estado: estadoDe(con), salud: saludDe(con), conexion: adaptadorDe(con), tarda: latenciaDe(con), falla: errorDe(con), costo: costoDe(con) }
     })
   })
   protected readonly elegido = computed(() => this.filas().find((p) => p.id === this.elegidoId()) ?? null)
@@ -175,10 +177,11 @@ export class PantallaProveedores {
   })
   protected readonly cifras = computed<Cifra[]>(() => {
     const f = this.filas()
+    const seSabe = this.operando() !== null
     return [
       { etiqueta: 'Proveedores', valor: contar(f), icono: 'enlace' },
-      { etiqueta: 'Encendidos', valor: contar(f, (p) => p.estado === 'Encendido'), icono: 'verificado', tono: 'ok' },
-      { etiqueta: 'Con simulador', valor: contar(f, (p) => p.operacion?.adaptador === 'SIMULADO'), icono: 'advertencia', pista: 'En este entorno no mandan nada de verdad.' },
+      { etiqueta: 'Encendidos', valor: seSabe ? contar(f, (p) => p.estado === 'Encendido') : '—', icono: 'verificado', tono: 'ok' },
+      { etiqueta: 'Con simulador', valor: seSabe ? contar(f, (p) => p.operacion?.adaptador === 'SIMULADO') : '—', icono: 'advertencia', pista: 'En este entorno no mandan nada de verdad.' },
       { etiqueta: 'Monedas', valor: String(new Set(f.map((p) => p.moneda).filter(Boolean)).size), icono: 'moneda', pista: 'Los costos no se suman entre monedas.' },
     ]
   })
