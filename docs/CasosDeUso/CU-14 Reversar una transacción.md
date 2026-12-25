@@ -277,6 +277,10 @@ Dado un reembolso hecho por error
 Cuando se lo reversa
 Entonces la cuota se puede devolver otra vez, una sola
 
+Dado un recargo por mora ya devuelto desde el fondo
+Cuando se quiere reversar esa devolución
+Entonces se rechaza con AP-CU14-01 y el fondo no cambia
+
 # Lo que hace aportes con la cuota está en CU-19
 Dada una cuota pagada por la billetera
 Cuando se reversa su aporte

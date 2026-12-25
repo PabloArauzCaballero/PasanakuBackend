@@ -153,8 +153,9 @@ class CUReembolsoDeRecargoTest extends BaseDeRecargo {
     }
 
     @Test
-    @DisplayName("rechaza: AP-CU14-01, un reembolso ya aplicado no se reversa; la plata y el aviso quedan como estaban")
-    void unReembolsoNoSeReversa() {
+    @DisplayName(
+            "Dado un recargo por mora ya devuelto desde el fondo · Cuando se quiere reversar esa devolución · Entonces se rechaza con AP-CU14-01 y el fondo no cambia")
+    void unRecargoDevueltoNoSeReversa() {
         var a = aporte("100.00");
         UUID fondo = fondoDe(a.grupo());
         var cobro = recargo(a, "25.00");

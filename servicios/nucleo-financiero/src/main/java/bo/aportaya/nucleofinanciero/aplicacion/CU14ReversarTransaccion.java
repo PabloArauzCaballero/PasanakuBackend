@@ -174,10 +174,9 @@ public class CU14ReversarTransaccion {
         if (!original.esReversable()) {
             throw noSeReversa("Esa transaccion esta " + original.estado() + ": no se reversa.");
         }
-        // Un reembolso (CU-19) ya dejo la cuota pendiente en aportes y salio del fondo en garantia: deshacerlo solo aca
-        // los descuadra. Si fue un error, la persona vuelve a pagar la cuota.
-        if (original.esReembolsoDeUnAporte()) {
-            throw noSeReversa("Un reembolso no se reversa: la cuota quedo pendiente y se vuelve a pagar.");
+        // Deshacer un reembolso lo resuelve aportes (CU-19). El de un recargo salio del fondo, y garantia no sabe volver a sumarlo.
+        if (original.esReembolsoDeUnAporte() && reversos.salioDelFondo(dsl, original.id())) {
+            throw noSeReversa("Un recargo devuelto no se reversa: la plata ya salio del fondo de garantia.");
         }
         if (reversos.yaFueReversada(dsl, original.id())) {
             throw noSeReversa("Esa transaccion ya fue reversada.");
