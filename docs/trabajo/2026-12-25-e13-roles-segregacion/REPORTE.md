@@ -1,4 +1,4 @@
-> **AVANCE: 37 / 59 — 62,7 %.**
+> **AVANCE: 41 / 60 — 68,3 %.**
 
 # Reporte — Roles raíz y segregación de funciones (E13)
 
@@ -21,10 +21,16 @@
 | `-h15` (sobre `-h13`) | 1b10c18fd | Dos personas para poner en marcha un tarifario o una regla automática; mostrador sin el motivo de una medida; CU-49 por funciones | **Aprobada** |
 | `-h16` (sobre `-h12`, para TEST) | 41c120afc | Las fotos de identidad las abre solo Cumplimiento, con motivo | **Aprobada** por R4 y R6 |
 | `-h18` (sobre `-h16`, para TEST) | 4793d86eb | La bitácora tapa documentos, cuentas, teléfonos y correos | **Aprobada** por R4 y R6 |
-| `-h20` (sobre `-h12`, para TEST) | 01eb73241 | Alta de proveedores de pago, control de contratos y errores que salían como 500 | En espera |
-| `-h21` (`-h20`, `-h16`, `-h18` y #1098 de E17) | cc5a9f754 | La unión para TEST; la edad solo la ve quien puede ver el documento | En espera de R4 |
-| `-h22` (sobre `-h21`) | 3eec6ae3a | Cargos equivalentes, aviso de rol sin permisos y bitácora sin frenos | En espera |
-| `-h23` (sobre `-h22`) | af22dfea5 | Auditoría no genera estados financieros | No se integra hasta que E14 agregue el listado |
+| `-h20` (sobre `-h12`, para TEST) | 01eb73241 | Alta de proveedores de pago, control de contratos y errores que salían como 500 | **Aprobada** |
+| `-h21` (`-h20`, `-h16`, `-h18` y #1098 de E17) | cc5a9f754 | La unión para TEST; la edad solo la ve quien puede ver el documento | **Aprobada** por R4 |
+| `-h22` (sobre `-h21`) | 3eec6ae3a | Cargos equivalentes, aviso de rol sin permisos y bitácora sin frenos | **Aprobada** |
+| `-h23` (sobre `-h22`, unida a E14) | af371d9d6 | Auditoría no genera estados financieros y encuentra los ya generados | **Aprobada** en cc4ce49f4; falta mirar el último commit, que corrige una descripción |
+| `-h24` (`-h22` con `-h15`) | 5fa6c8347 | La unión de la línea de TEST con la de producción | Sin pedir |
+| `-h25` (sobre `-h24`) | 593a0fb7a | Lo que ningún cargo debe tener lo dice el catálogo; los tres permisos de confirmar | Sin pedir |
+| `-h26` (sobre `-h25`) | 75d0bf872 | A un proveedor de pago lo activa otra persona | Sin pedir |
+| `-h27` (sobre `-h26`) | 8971ec12d | Devengar y reintentar inversiones a mano lo aprueba otra persona | Sin pedir |
+| `-h28` (sobre `-h27`) | ba9946974 | Al administrador de un grupo lo cambian dos personas | Sin pedir |
+| `-h29` (sobre `-h28`) | d1f1be72b | Generar cuotas a mano pide un motivo y queda en la bitácora | Sin pedir |
 | `-h19` (sobre `-h18`) | 18b1c09a4 | Preparada: no decide una identidad quien no ve el documento | No se integra hasta que decida el usuario |
 
 Cada rama va sobre la anterior, salvo `-h2`, que va sobre `dev`, y las que dicen otra cosa. Todas tienen `dev` en 48186822b; desde `-h6`, también #993 en 95a4a1553.
@@ -75,13 +81,16 @@ Sexta tanda, 2026-12-25 (salidas en `evidencia/sexta-tanda.txt`):
 | H1.S3.M17 | La pantalla avisa que un rol no tiene permisos | `ng test` y seis capturas miradas | PASS |
 | H2.S1.M10 | La fecha de nacimiento y la edad no salen del servidor sin `DOCUMENTO_IDENTIDAD_VER` | `QuienVeElDocumentoWebTest` y punta a punta contra un doble | PASS |
 
-## A medias
-### H1.S3.M15 — Auditar no escribe
-- Qué anda: generar un estado financiero pide un permiso que solo tiene Contabilidad; los dos auditores reciben 403.
-- Qué no anda: no hay un listado de los estados ya generados, así que Auditoría no los encontraría.
-- Qué falta exactamente: que E14 agregue ese listado, y entrar las dos cosas juntas.
-- Dónde quedó: `-h23`, compila y pasa.
+Séptima tanda, 2026-12-25 (salidas en `evidencia/septima-tanda.txt`):
 
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S3.M11 | Un permiso marcado «sin asignar a propósito» no lo puede tener ningún cargo, y `RETIRO_APROBAR` sale de las bases viejas | `PermisosSinCargoContratoTest` | PASS |
+| H1.S3.M12 | Con una sola persona no se activa un proveedor de pago, no corre un devengo ni cambia el administrador de un grupo; la base también lo rechaza | `CU99DosPersonasTest`, `CU123DosPersonasTest`, `CU68SustitucionDosPersonasTest`, con el rol del servicio | PASS |
+| H1.S3.M15 | Los dos auditores no generan estados financieros y encuentran los generados | `erp` y backoffice completos | PASS, 203 + 64 y 2039 |
+| H1.S3.M19 | Generar cuotas dos veces no duplica, y queda quién, por qué y cuántas | `CU21CalendarioTest`, `CalendarioWebTest` | PASS |
+
+## A medias
 ### H1.S1.M2 — Permisos nuevos, pares y concesiones corregidas
 - Qué anda: 12 permisos y 5 pares nuevos; ningún rol junta un par.
 - Qué no anda: los pares de accesos, credenciales, técnicos y tarifas contra dinero no están sembrados. Los dos superadministradores los juntan.
@@ -99,8 +108,6 @@ Sexta tanda, 2026-12-25 (salidas en `evidencia/sexta-tanda.txt`):
 |---|---|---|
 | H3.S1.M1 · El correo llega | TODO | La rama `-h3` de E12, que registra el canal |
 | H3.S1.M3, M4 · Alarma si el correo no sale, y fallas críticas | TODO | Contrato acordado con E6; falta la operación y que entren sus alarmas |
-| H1.S3.M11 · Operaciones sin asignar a propósito y retiro de `RETIRO_APROBAR` | TODO | Nada; es lo próximo |
-| H1.S3.M12 · Segunda persona en proveedor de pagos, inversiones y sustitución de administradores | TODO | Nada; antes de producción |
 | H2.S1.M9 · Decidir una identidad exige ver el documento | BLOQUEADO (`DECISION_REQUIRED`) | Que el usuario confirme si los superadministradores dejan de aprobar identidades |
 | H1.S3.M18 · `SUPPORT_MANAGER` | BLOQUEADO | Que #983 de E5 entre a `dev`: el permiso para atender tickets nace ahí |
 | H4.S1.M5 · Cada cargo termina sus tareas desde la pantalla | TODO | Nada; ver `RECORRIDO-POR-CARGO.md` para lo ya medido |
@@ -116,6 +123,7 @@ R-SEG-21: conflicto; el usuario … reuniría ENTREGA_EJECUTAR con ENTREGA_AUTOR
 ## No cubierto
 - `-h15`, `-h16` y `-h18`: no se corrió el backoffice completo ni los servicios juntos.
 - `-h21` y `-h22`: no se probaron con los servicios juntos. El backoffice completo pasó en `-h12`; en `-h22` se corrió con el cambio de `-h23` puesto.
+- `-h24` a `-h29`: no se probaron con los servicios juntos, y `-h29` no se corrió en el backoffice. Las tres segundas personas no tienen pantalla: se usan por la API.
 - La app móvil: no hay Flutter en este contenedor.
 - La bitácora de TEST no se miró: la corrida real fue sobre una base local con datos de prueba.
 - Un correo real, ni el recorrido identidad → Kafka → notificaciones.
@@ -143,6 +151,9 @@ R-SEG-21: conflicto; el usuario … reuniría ENTREGA_EJECUTAR con ENTREGA_AUTOR
   retiró porque D1 hizo uno equivalente.
 
 ## Riesgos residuales
+- Con las tres segundas personas, el pedido y la aprobación los tiene el mismo cargo: hacen falta dos personas con ese cargo para completar cualquiera.
+- Un pedido de cambiar al administrador no vence ni se retira. Deja de servir cuando el grupo cambia de administrador; hasta entonces otra persona lo puede aprobar.
+- `aportes` 4.0.0, `inversiones` 2.0.0 y `grupos` 4.0.0 cambian una respuesta o un cuerpo que ya existía; las versiones son provisorias.
 - Quien registra un requerimiento puede preparar su respuesta; aprobarla, no. De los oficios anteriores no se sabe quién los registró.
 - Pagar una factura de proveedor, crear una campaña y listar las campañas no lo termina ningún rol desde el backoffice. Lo del ERP lo corrige E14.
 - Al desplegar `-h7` y `-h8`, quien ya tenga la sesión abierta recibe 403 en esas 12 rutas hasta que renueve su token.
@@ -156,5 +167,7 @@ R-SEG-21: conflicto; el usuario … reuniría ENTREGA_EJECUTAR con ENTREGA_AUTOR
 - Un backoffice viejo contra el servidor nuevo de `-h10` dice «Respuesta registrada» cuando solo quedó preparada: se despliegan juntos.
 
 ## Decisiones y ambigüedades
+- `FONDO_ADMINISTRAR` y `PROVEEDORES_ADMINISTRAR` siguen en los superadministradores, aunque ninguna operación los pide: quitarlos es parte de D-1 y D-2, sin respuesta.
+- Los tres permisos de aprobar no los hereda `SUPER_ADMIN`, igual que los de pedir, por la misma razón.
 - `MERCHANT_OPERATIONS` sigue sin permisos: lo confirmó Pablo el 2026-12-10 (D6). La orquestadora había pedido darle lecturas, lo retiró y lo consulta.
 D-1 a D-8 en `INVENTARIO-Y-MATRIZ.md`, a confirmar con el usuario; los plazos, también con Cumplimiento.
