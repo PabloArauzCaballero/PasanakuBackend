@@ -276,6 +276,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 128 | PRODUCCIÓN | Quien dejó un negocio no aprueba devoluciones de ese negocio durante 12 meses (provisorio) | E5, E7 |
 | 129 | TEST | Dar de alta un proveedor de pagos responde bien por la entrada pública, y ningún contrato combina largo máximo con un formato que la validación no admite | E13 |
 | 130 | PRODUCCIÓN | La base también limita qué retenciones puede liberar la titular | D1 |
+| 131 | TEST | Endurecimiento de funciones y roles de la base, con verificación en la prueba de humo del esquema | D1 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
