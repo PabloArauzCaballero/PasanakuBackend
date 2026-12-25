@@ -312,6 +312,9 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 164 | TEST | Los eventos de una misma tanda se publican en el orden en que se escribieron | T1 |
 | 165 | TEST | El resultado de una verificación de identidad se aplica aunque llegue antes que su inicio, o queda visible para reprocesar | T1 |
 | 166 | PRODUCCIÓN | Un evento que falla no es pasado por los siguientes del mismo agregado, sin frenar a los demás | T1 |
+| 167 | PRODUCCIÓN | El logro del grupo se evalúa cuando se cierra el último expediente abierto | T1 |
+| 168 | PRODUCCIÓN | Los avisos de retención y de cribado que llegan antes de tiempo a publicidad no se dan por atendidos | E3 |
+| 169 | PRODUCCIÓN | No se avisa «en espera» una entrega cuyo período ya se completó | E4 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
