@@ -56,7 +56,7 @@ ninguna
 - Fuentes para H2 y H3: [entrega en FCM](https://firebase.google.com/docs/cloud-messaging/understand-delivery) («recibido» solo en Android), [App Review 4.5.4](https://developer.apple.com/app-store/review/guidelines/) (consentimiento y baja dentro de la app) y [norma MRC móvil](https://mediaratingcouncil.org/sites/default/files/Standards/062816%20Mobile%20Viewable%20Guidelines%20Final.pdf) (50 % visible durante 1 s).
 
 ## No cubierto
-- La app con anuncios no se probó contra el servidor real ni en un teléfono; tampoco el toque de un aviso con Firebase de verdad.
+- La app con anuncios se probó contra `publicidad` de verdad, salvo la imagen (sin almacén de archivos). No se probó a través del gateway, con un token de `identidad` ni en un teléfono; tampoco el toque de un aviso con Firebase de verdad.
 - El recorrido completo de un aviso (pantalla, API, base y proveedor juntos): las pantallas se probaron contra un doble.
 - FCM y APNs reales y un teléfono: no hay credenciales.
 - Las capturas usan un doble de `publicidad`; el permiso real lo prueban las pruebas web.

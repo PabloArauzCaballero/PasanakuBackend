@@ -6,4 +6,13 @@ y 8 de Inicio que terminaban con el pedido del anuncio en vuelo; ahora esperan l
 $ flutter test h10_billetera pantalla_de_saldo inicio_de_billetera test/anuncios e8_anuncio toques_de_campana
 00:08 +76: All tests passed!
 
-Doble del gateway y de Firebase: no se probó contra el servidor real ni en un teléfono.
+La app contra `publicidad` de verdad (jar, PostgreSQL con svc_publicidad, Kafka, JWKS local, datos sintéticos)
+Un anuncio aprobado en ESP-BANNER-INICIO a 20,00 el millar, para todas las personas; ninguno en Grupos.
+$ E8_BASE_URL=… E8_ACCESO=… flutter test test/e2e_local/anuncio_backend_test.dart
++1: All tests passed!   En la base: 1 vista de 0,0200 con su persona, aunque se pidió dos veces, y 1 toque. Grupos: 204, nada.
+La imagen no se probó: no había almacén de archivos. El servidor contestó 500 y la app mostró el anuncio con su texto.
+
+Backoffice de esta rama: 599 specs, tipos, lint y 9 E2E (visual-anuncios y visual-campanas-por-permiso) en verde.
+Humo: 165 OK, 0 FALLA, sobre base limpia y sobre base sembrada como en el CI.
+
+No cubierto: la imagen contra un almacén real, Firebase (doble), el gateway, un token de `identidad` y un teléfono.
