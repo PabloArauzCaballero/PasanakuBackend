@@ -33642,6 +33642,14 @@
       },
       {
         "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `solicitarVerificacionCorreo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -33711,6 +33719,14 @@
         "tabla": "usuario",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `usuario` al invocar `confirmarVerificacionCorreo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `confirmarVerificacionCorreo`.",
         "principal": true,
         "auditoria": false
       },
@@ -36711,6 +36727,14 @@
         "tabla": "usuario",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `usuario` al invocar `comprobarVerificacionDeCorreo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `comprobarVerificacionDeCorreo`.",
         "principal": true,
         "auditoria": false
       },
@@ -46292,6 +46316,14 @@
       },
       {
         "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `invitarUsuarioDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -46445,6 +46477,14 @@
         "tabla": "tope_de_consulta",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `buscarPersonaParaSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `buscarPersonaParaSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -46608,6 +46648,14 @@
       },
       {
         "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `consultarAccesosDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -46706,6 +46754,14 @@
         "tabla": "tope_de_consulta",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `reenviarInvitacionDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `reenviarInvitacionDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -46837,6 +46893,14 @@
         "tabla": "tope_de_consulta",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `revocarAccesoDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `revocarAccesoDeSocio`.",
         "principal": true,
         "auditoria": false
       },
