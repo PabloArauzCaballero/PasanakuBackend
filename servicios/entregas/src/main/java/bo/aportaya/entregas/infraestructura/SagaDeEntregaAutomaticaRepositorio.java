@@ -42,7 +42,9 @@ public class SagaDeEntregaAutomaticaRepositorio {
                 VALUES (?, ?, 0, 'INICIADA',
                         jsonb_build_object('grupoId', ?::text, 'motivo', ?::text, 'correlationId', ?::text))
                 ON CONFLICT (tipo_saga, clave_negocio) DO UPDATE
-                   SET estado = 'INICIADA', datos = excluded.datos, actualizado_en = now()
+                   SET estado = 'INICIADA', actualizado_en = now(),
+                       datos = excluded.datos
+                               || jsonb_strip_nulls(jsonb_build_object('retomas', estado_saga.datos -> 'retomas'))
                  WHERE entregas.estado_saga.estado = 'EN_CURSO'
                 """,
                 TIPO,

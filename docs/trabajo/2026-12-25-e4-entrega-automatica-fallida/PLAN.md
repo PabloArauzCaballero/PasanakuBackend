@@ -44,6 +44,7 @@
 | H2.S1.M1 | Listar las que fallaron o están atascadas, con su motivo | sin datos personales; paginado | prueba web | HECHO |
 | H2.S1.M2 | Pedir y confirmar, con dos personas distintas | la misma persona recibe 403; dos confirmaciones a la vez, una sola vale | prueba con base real | HECHO |
 | H2.S1.M3 | Retomar no paga dos veces | con una orden ya emitida, o viva por otro camino, no sale otra | prueba con base real | HECHO |
+| H2.S1.M6 | El historial de la retoma no se pierde (R1, P2) | un aviso posterior conserva `retomas`; cada acto queda en `comun.bitacora_evento`, en la misma transacción | `CU133RetomarEntregaFallidaTest` | HECHO |
 | H2.S1.M5 | Una entrega que una persona anuló no se reintenta (R1, P3) | `ANULADA`, `RECHAZADA_POR_BENEFICIARIO` y `REVERSADA` cierran `FALLIDA` | `CU133RetomarEntregaFallidaTest` | HECHO |
 | H2.S1.M4 | Sin permiso, 403; sin sesión, 401 | matriz negativa de las tres rutas | prueba web | HECHO |
 

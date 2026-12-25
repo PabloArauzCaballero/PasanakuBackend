@@ -9,3 +9,7 @@ Con la base real:
   dos confirmaciones a la vez: vale una; queda 1 retoma en el historial
   la misma persona: 403 AP-CU22-29, y el UPDATE directo tampoco cambia la fila
   una entrega ANULADA: FALLIDA con motivo ENTREGA_CERRADA_POR_UNA_PERSONA, 0 ordenes
+
+Despues, por el P2 de R1 (el aviso siguiente de aportes pisaba el historial): avisar conserva retomas y cada acto deja su fila en
+comun.bitacora_evento (ACTUALIZACION al pedir, APROBACION al confirmar; repetir el pedido no anota otra).
+  Suite de entregas completa: rc=0, 549 pruebas, 0 omitidas, 0 fallas.

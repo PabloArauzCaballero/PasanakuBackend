@@ -11,6 +11,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -61,6 +62,7 @@ public class RetomarEntregaFallida {
             if (!retomas.pedir(dsl, periodoId, ctx.usuarioId(), limpio, ahora())) {
                 throw new EnConflicto("Otra persona ya pidió volver a intentar esta entrega: falta confirmarlo.");
             }
+            anotar(dsl, periodoId, "ACTUALIZACION", "Pide volver a intentar la entrega: " + limpio, ctx);
             BITACORA.info("entrega automatica del periodo {}: retoma pedida por {}", periodoId, ctx.usuarioId());
             return null;
         });
@@ -80,6 +82,12 @@ public class RetomarEntregaFallida {
             if (!retomas.confirmar(dsl, periodoId, ctx.usuarioId(), ahora())) {
                 throw new EnConflicto("La entrega cambió mientras la confirmabas: volvé a mirarla.");
             }
+            anotar(
+                    dsl,
+                    periodoId,
+                    "APROBACION",
+                    "Confirma volver a intentar la entrega que pidio " + saga.pedidaPor(),
+                    ctx);
             BITACORA.info(
                     "entrega automatica del periodo {}: retoma pedida por {} y confirmada por {}",
                     periodoId,
@@ -87,6 +95,18 @@ public class RetomarEntregaFallida {
                     ctx.usuarioId());
             return null;
         });
+    }
+
+    private void anotar(DSLContext dsl, UUID periodoId, String accion, String motivo, ContextoSesion ctx) {
+        retomas.bitacora(
+                dsl,
+                periodoId,
+                accion,
+                ctx.usuarioId(),
+                ctx.rol(),
+                UUID.fromString(ctx.traza().id()),
+                motivo,
+                ahora());
     }
 
     private OffsetDateTime ahora() {

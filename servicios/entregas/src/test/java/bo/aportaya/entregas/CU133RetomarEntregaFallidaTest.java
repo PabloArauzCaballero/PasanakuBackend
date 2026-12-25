@@ -68,6 +68,8 @@ class CU133RetomarEntregaFallidaTest extends BaseDeSagaAutomatica {
         assertThat(rastro(c, "confirmadaPor")).isEqualTo(riesgos.usuarioId().toString());
         assertThat(rastro(c, "motivo")).isEqualTo(MOTIVO);
         assertThat(rastro(c, "falla")).isEqualTo("AP-CU22-07");
+        assertThat(actos(periodo, "ACTUALIZACION", tesoreria)).isEqualTo(1);
+        assertThat(actos(periodo, "APROBACION", riesgos)).isEqualTo(1);
     }
 
     @Test
@@ -125,6 +127,25 @@ class CU133RetomarEntregaFallidaTest extends BaseDeSagaAutomatica {
     }
 
     @Test
+    @DisplayName(
+            "limite: retomada, queda con faltante y llega otro aviso: no se pierde quien la pidio ni quien la confirmo")
+    void elAvisoSiguienteConservaElHistorial() {
+        var c = fallida();
+        pedir(c.e().periodoId(), tesoreria);
+        confirmar(c.e().periodoId(), riesgos);
+        aportesConfirma(c, "5000.00");
+        automatica.barrer(YA, 10);
+        assertThat(estadoDeLaSaga(c)).isEqualTo("EN_CURSO");
+
+        aportesConfirma(c, "6000.00");
+        assertThat(automatica.recibir(aviso(c, "COMPLETO"))).isEqualTo(Resultado.ORDENADA);
+
+        assertThat(rastro(c, "pedidaPor")).isEqualTo(tesoreria.usuarioId().toString());
+        assertThat(rastro(c, "confirmadaPor")).isEqualTo(riesgos.usuarioId().toString());
+        assertThat(ordenes(c)).isEqualTo(1);
+    }
+
+    @Test
     @DisplayName("limite: una atascada se ve con su proximo intento, y no se retoma a mano: sigue probando sola")
     void laAtascadaSeVePeroNoSeRetoma() {
         var c = conTurno();
@@ -171,6 +192,10 @@ class CU133RetomarEntregaFallidaTest extends BaseDeSagaAutomatica {
                         .confirmar(dslFixtura, periodo, tesoreria.usuarioId(), java.time.OffsetDateTime.now())))
                 .isFalse();
         assertThatThrownBy(() -> pedir(periodo, riesgos)).isInstanceOf(EnConflicto.class);
+        assertThat(actos(periodo, "ACTUALIZACION", tesoreria))
+                .as("repetir el pedido no lo anota otra vez")
+                .isEqualTo(1);
+        assertThat(actos(periodo, "APROBACION", tesoreria)).isZero();
         assertThat(estadoDeLaSaga(c)).isEqualTo("FALLIDA");
     }
 
@@ -246,6 +271,14 @@ class CU133RetomarEntregaFallidaTest extends BaseDeSagaAutomatica {
         } catch (NoFallida perdioLaCarrera) {
             return false;
         }
+    }
+
+    private int actos(UUID periodo, String accion, ContextoSesion quien) {
+        return contar(
+                "SELECT count(*)::int FROM comun.bitacora_evento WHERE entidad = 'entrega_automatica' AND entidad_id = ? AND accion = ? AND actor_usuario_id = ?",
+                periodo,
+                accion,
+                quien.usuarioId());
     }
 
     private String rastro(Caso c, String clave) {

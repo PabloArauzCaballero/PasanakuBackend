@@ -8,11 +8,12 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
 /**
  * El pedido de volver a intentar una entrega {@code FALLIDA}, guardado en su saga. Cada retoma confirmada queda en
- * {@code datos.retomas} con quien la pidio, quien la confirmo, cuando y por que. Las condiciones van en el {@code UPDATE}
+ * {@code datos.retomas} y, en la misma transaccion, cada acto en la bitacora. Las condiciones van en el {@code UPDATE}
  * (regla 96.3.2): si otra persona gano la carrera, no cambia ninguna fila.
  */
 @Component
@@ -92,6 +93,34 @@ public class RetomaDeEntregaRepositorio {
                         periodoId.toString(),
                         quien.toString())
                 == 1;
+    }
+
+    /**
+     * La fila de {@code comun.bitacora_evento} (solo altas): quien pidio o confirmo, sobre que periodo y por que. Es la
+     * prueba de los dos actos; lo de {@code datos} es para mostrarlos.
+     */
+    public void bitacora(
+            DSLContext dsl,
+            UUID periodoId,
+            String accion,
+            UUID quien,
+            String rol,
+            UUID correlacion,
+            String motivo,
+            OffsetDateTime ahora) {
+        dsl.insertInto(DSL.table(DSL.name("comun", "bitacora_evento")))
+                .set(DSL.field("id", UUID.class), UUID.randomUUID())
+                .set(DSL.field("entidad", String.class), "entrega_automatica")
+                .set(DSL.field("entidad_id", UUID.class), periodoId)
+                .set(DSL.field("accion", String.class), accion)
+                .set(DSL.field("actor_usuario_id", UUID.class), quien)
+                .set(DSL.field("actor_rol", String.class), rol)
+                .set(DSL.field("origen", String.class), "PANEL_ADMIN")
+                .set(DSL.field("correlation_id", UUID.class), correlacion)
+                .set(DSL.field("campos_modificados", String.class), "estado")
+                .set(DSL.field("motivo", String.class), motivo)
+                .set(DSL.field("fecha_hora", OffsetDateTime.class), ahora)
+                .execute();
     }
 
     private static String texto(UUID id) {
