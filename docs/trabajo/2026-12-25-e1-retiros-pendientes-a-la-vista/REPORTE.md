@@ -36,7 +36,7 @@ Es solo lectura: no hay asientos, reversa ni redondeo. El importe es el neto gua
 - Con los servicios reales y en TEST.
 
 ## Desvíos del plan
-ninguno
+- La primera regresión falló en `CU149RetiroALaVistaTest`: la prueba contaba también los retiros que dejan otras pruebas en la misma base. Se corrigió la prueba, sin tocar el servicio.
 
 ## Riesgos residuales y deuda
 - Hasta que entre #1125, un retiro de negocio se ve esperando y nadie lo manda solo.
