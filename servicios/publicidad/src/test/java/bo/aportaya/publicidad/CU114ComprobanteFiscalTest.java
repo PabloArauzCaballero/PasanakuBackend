@@ -65,7 +65,8 @@ class CU114ComprobanteFiscalTest extends EscenarioDeCampana {
     }
 
     @Test
-    @DisplayName("rechaza · R-PUB-41 · el mismo comprobante no respalda dos facturas, y sin comprobante no compiten")
+    @DisplayName(
+            "Dado un comprobante fiscal que ya respalda una factura_publicidad · Cuando se liquida otro período con el mismo comprobante · Entonces el sistema devuelve COMPROBANTE_YA_USADO y no emite la factura")
     void unaSolaFactura() {
         UUID comprobante = fixtura.facturaElectronica(operaciones.usuarioId(), "125.50");
         assertThat(liquidar(enero, comprobante).montoTotal()).isEqualByComparingTo(new BigDecimal("125.50"));
@@ -107,6 +108,24 @@ class CU114ComprobanteFiscalTest extends EscenarioDeCampana {
                         "SELECT count(*)::int FROM publicidad.factura_publicidad WHERE cuenta_publicitaria_id = ?",
                         cuentaId))
                 .isZero();
+    }
+
+    @Test
+    @DisplayName("rechaza · R-PUB-41 · la base corta el segundo uso aunque no pase por el servicio")
+    void loCortaLaBase() {
+        UUID comprobante = fixtura.facturaElectronica(operaciones.usuarioId(), "125.50");
+        liquidar(enero, comprobante);
+        assertThatThrownBy(() -> dslFixtura.execute(
+                        """
+                        INSERT INTO publicidad.factura_publicidad
+                            (cuenta_publicitaria_id, periodo, monto_total, moneda, factura_electronica_id, estado,
+                             generada_en)
+                        VALUES (?, '2026-02', 125.50, 'BOB', ?, 'FACTURADA', now())
+                        """,
+                        cuentaId,
+                        comprobante))
+                .hasMessageContaining("uq_factura_publicidad_comprobante");
+        assertThat(facturasCon(comprobante)).isEqualTo(1);
     }
 
     @Test
