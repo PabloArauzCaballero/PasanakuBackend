@@ -2,10 +2,12 @@ package bo.aportaya.transparencia.aplicacion;
 
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.transparencia.infraestructura.CadenaRepositorio;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p><b>Ventana.</b> El bloque cubre {@code [fin del ultimo bloque del grupo, ocurridoEn)} (el primero arranca en el
  * primer hecho que el mayor tiene del grupo): las ventanas son contiguas y el intervalo del mayor es {@code [desde, hasta)}, asi que nada se
- * sella dos veces ni queda un hueco; un asiento que llega tarde cae en el bloque siguiente.
+ * sella dos veces ni queda un hueco; un asiento que llega tarde cae en el bloque siguiente, aunque su fecha sea de una ventana ya sellada.
  *
  * <p><b>Idempotente por periodo, no por evento.</b> La marca ({@code evento_consumido}) se toma con el id del
  * PERIODO: el mismo periodo avisado de nuevo (reenvio, o {@code GRACIA_VENCIDA} despues de {@code COMPLETO}) no abre otro
@@ -43,12 +45,15 @@ public class CU72SellarAlRecaudarseElPeriodo {
     private final Datos datos;
     private final CadenaRepositorio cadenas;
     private final CU72SellarDesdeElMayor sello;
+    private final Reloj reloj;
     private final Consumidos consumidos = new Consumidos("transparencia");
 
-    public CU72SellarAlRecaudarseElPeriodo(Datos datos, CadenaRepositorio cadenas, CU72SellarDesdeElMayor sello) {
+    public CU72SellarAlRecaudarseElPeriodo(
+            Datos datos, CadenaRepositorio cadenas, CU72SellarDesdeElMayor sello, Reloj reloj) {
         this.datos = datos;
         this.cadenas = cadenas;
         this.sello = sello;
+        this.reloj = reloj;
     }
 
     @Transactional
@@ -91,10 +96,17 @@ public class CU72SellarAlRecaudarseElPeriodo {
             // Ya cubierto por un bloque posterior (eventos fuera de orden): no hay ventana que sellar.
             return new Salida(Resultado.YA_CUBIERTO, null);
         }
-        OffsetDateTime desde = ultimo.or(() -> sello.inicioDe(grupoId))
-                .filter(hasta::isAfter)
-                .orElseThrow(CU72SellarDesdeElMayor::sinHechos);
-        var bloque = sello.sellar(grupoId, motivo, desde, hasta, ctx);
+        // Un bloque no cubre lo que todavia no paso: con la fecha adelantada de un aviso, lo que ocurriera despues
+        // dentro de
+        // esa ventana se daria por sellado.
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        var bloque = sello.sellarAlDia(
+                grupoId,
+                motivo,
+                ultimo,
+                hasta.isAfter(ahora) ? ahora : hasta,
+                () -> datos.conContexto(ctx, dsl -> cadenas.asientosSellados(dsl, grupoId)),
+                ctx);
         return new Salida(Resultado.SELLADO, bloque.bloqueId());
     }
 

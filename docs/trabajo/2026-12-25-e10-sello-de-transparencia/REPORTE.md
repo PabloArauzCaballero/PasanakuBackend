@@ -1,4 +1,4 @@
-> **AVANCE: 7 / 7 — 100 %.**
+> **AVANCE: 8 / 8 — 100 %.**
 
 # Reporte — Los grupos nuevos vuelven a sellar su historia (E10)
 
@@ -15,6 +15,7 @@
 | H1.S1.M5 | Un bloque con asientos del mismo instante se verifica | núcleo real | PASS |
 | H1.S2.M1 | Un pedido rechazado sale como 422 `AP-CU72-04`, con el código del dueño, y no se reintenta | Kafka real | PASS |
 | H1.S2.M2 | Los avisos que cayeron se recuperan, con [procedimiento](../../operacion/reproceso-cola-muerta.md) | Kafka real | PASS |
+| H1.S2.M3 | Lo que llega tarde entra en el bloque siguiente; un aviso del futuro no tapa lo que venga; un sello a mano no hace repetir ni saltear | `SelloTardioResilienciaTest`, 6/0 con el núcleo real | PASS |
 
 ## A medias
 ninguna
@@ -45,8 +46,12 @@ ninguna
 ## Riesgos residuales
 - **Orden de despliegue:** primero el núcleo. Al revés, el 404 se toma como «no contestó» y los avisos esperan en la cola muerta.
 - Un aviso sin asientos nuevos en su ventana (`AP-CU72-06`) sigue yendo a la cola muerta, como antes.
-- Un asiento cuya transacción confirma después de que se leyó su ventana quedaría sin sellar. Es una carrera de
-  milisegundos que ya existía; no se reprodujo.
+- **Un asiento que aparece después del último aviso de un grupo cerrado no se sella solo**, y nada avisa. Hay una consulta
+  para encontrarlo en el procedimiento; un control periódico queda propuesto.
+- Un sello a mano cuyos hechos no traen `asientoId` no se reconoce como el mismo asiento: el aviso siguiente lo sella otra vez.
+- Cada sello relee la historia del grupo. Son cientos de asientos; no se midió con miles.
+- Los bloques viejos no se tocan y la verificación no cambió: el que verificaba, verifica. Uno con asientos del mismo
+  instante ya figuraba roto y sigue así.
 - El sello con los hechos en el cuerpo admite ventanas superpuestas, como hasta ahora.
 - `integrationTest` de transparencia ahora arma los jar del núcleo y de aportes: tarda más.
 

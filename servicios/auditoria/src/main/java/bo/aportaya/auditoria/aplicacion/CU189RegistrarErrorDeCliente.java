@@ -57,10 +57,10 @@ public class CU189RegistrarErrorDeCliente {
     /** Devuelve el grupo al que se sumo; vacio si se descarto por el tope de grupos nuevos. */
     @Transactional
     public Optional<UUID> registrar(ErrorDeCliente e, ContextoSesion ctx) {
-        var espera = tope.anotar(e.sesionId(), reloj.ahora());
-        if (espera.isPresent()) {
-            descartado("frecuencia");
-            throw new LimiteDeUsoExcedido(espera.get());
+        var rechazo = tope.anotar(e.sesionId(), reloj.ahora());
+        if (rechazo.isPresent()) {
+            descartado(rechazo.get().motivo());
+            throw new LimiteDeUsoExcedido(rechazo.get().espera());
         }
         OffsetDateTime ahora = OffsetDateTime.ofInstant(reloj.ahora(), ZoneOffset.UTC);
         String huella = e.huella();

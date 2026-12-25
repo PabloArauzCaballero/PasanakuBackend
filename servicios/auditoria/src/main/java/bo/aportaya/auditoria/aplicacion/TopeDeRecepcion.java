@@ -29,8 +29,11 @@ final class TopeDeRecepcion {
         this.total = total;
     }
 
-    /** Vacio si entra; si no, cuanto falta para que vuelva a entrar. */
-    synchronized Optional<Duration> anotar(UUID sesion, Instant ahora) {
+    /** {@code motivo}: {@code sesion}, un cliente en bucle; {@code total}, la replica llena, y ahi se pierden los de todos. */
+    record Rechazo(String motivo, Duration espera) {}
+
+    /** Vacio si entra; si no, por que y cuanto falta para que vuelva a entrar. */
+    synchronized Optional<Rechazo> anotar(UUID sesion, Instant ahora) {
         if (!ahora.isBefore(inicio.plus(VENTANA))) {
             inicio = ahora;
             recibidos = 0;
@@ -38,7 +41,8 @@ final class TopeDeRecepcion {
         }
         int suyos = sesiones.getOrDefault(sesion, 0);
         if (recibidos >= total || suyos >= porSesion) {
-            return Optional.of(Duration.between(ahora, inicio.plus(VENTANA)));
+            return Optional.of(new Rechazo(
+                    recibidos >= total ? "total" : "sesion", Duration.between(ahora, inicio.plus(VENTANA))));
         }
         recibidos++;
         sesiones.put(sesion, suyos + 1);

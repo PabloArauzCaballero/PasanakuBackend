@@ -1,6 +1,7 @@
 package bo.aportaya.transparencia;
 
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import bo.aportaya.transparencia.aplicacion.CU72SellarAlRecaudarseElPeriodo;
@@ -93,7 +94,8 @@ abstract class BaseDeSelloContraServiciosReales extends BaseDeTransparencia {
         sellar = new CU72SellarAlRecaudarseElPeriodo(
                 new Datos(dsl),
                 new CadenaRepositorio(),
-                new CU72SellarDesdeElMayor(bloqueCU, beans.getBeanProvider(HechosDelMayor.class)));
+                new CU72SellarDesdeElMayor(bloqueCU, beans.getBeanProvider(HechosDelMayor.class)),
+                Reloj.delSistema());
         caja = cuenta("ACTIVO", "DEUDORA");
         pasivo = cuenta("PASIVO", "ACREEDORA");
     }

@@ -34,4 +34,5 @@
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | Un pedido rechazado se dice como tal y no se reintenta | 4xx del dueño: 422 con su código y directo a la cola muerta | prueba con Kafka | HECHO |
+| H1.S2.M3 | Un asiento que llega tarde, un aviso con fecha futura y un sello a mano no dejan asientos afuera ni repetidos (revisión previa de R3) | Cada asiento queda en un solo bloque | `SelloTardioResilienciaTest` | HECHO |
 | H1.S2.M2 | Los eventos que ya cayeron se reprocesan sin repetir bloques, con procedimiento escrito | Reproceso dos veces: un bloque | prueba y runbook | HECHO |

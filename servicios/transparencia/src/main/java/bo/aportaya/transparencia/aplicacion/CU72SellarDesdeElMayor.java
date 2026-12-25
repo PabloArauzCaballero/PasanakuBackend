@@ -14,8 +14,12 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.Supplier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 
@@ -30,6 +34,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class CU72SellarDesdeElMayor {
 
+    private static final Logger BITACORA = LoggerFactory.getLogger(CU72SellarDesdeElMayor.class);
     private static final int REINTENTAR_EN_SEGUNDOS = 30;
     /** El periodo mas largo que aceptan el mayor (AP-CU72-08) y aportes (AP-CU72-10): una ventana mayor va en tramos. */
     static final Duration TRAMO = Duration.ofDays(366);
@@ -59,14 +64,55 @@ public class CU72SellarDesdeElMayor {
                 ctx);
     }
 
+    /**
+     * El sello de un aviso: lo nuevo desde el ultimo bloque y, ademas, lo que quedo atras. Un asiento puede aparecer en el
+     * mayor despues de que se leyo su ventana; sin volver a mirar quedaria fuera de todo sello y nadie lo sabria. Se relee
+     * la historia del grupo (unos cientos de asientos) y entra lo que no este en ningun bloque, con su fecha verdadera.
+     *
+     * @param yaSellados se consulta DESPUES de leer el mayor: si otro aviso sello en el medio, {@code sellarSinPisar} lo nota
+     */
+    public SalidaBloque sellarAlDia(
+            UUID grupoId,
+            String motivo,
+            Optional<OffsetDateTime> selladoHasta,
+            OffsetDateTime hasta,
+            Supplier<Set<String>> yaSellados,
+            ContextoSesion ctx) {
+        OffsetDateTime inicio = preguntar(puerto -> puerto.primero(grupoId))
+                .ocurridoEn()
+                .orElseThrow(CU72SellarDesdeElMayor::sinHechos)
+                .truncatedTo(ChronoUnit.MICROS);
+        OffsetDateTime desde = selladoHasta.orElse(inicio);
+        OffsetDateTime tope = hasta.truncatedTo(ChronoUnit.MICROS);
+        if (!tope.isAfter(desde)) {
+            throw sinHechos();
+        }
+        var ventana = leerPorTramos(grupoId, desde, tope);
+        var atras = leerPorTramos(grupoId, inicio, desde);
+        Set<String> sellados = yaSellados.get();
+        List<CU72SellarBloque.Hecho> hechos = new ArrayList<>(sinSellar(atras.hechos(), sellados));
+        int tardios = hechos.size();
+        hechos.addAll(sinSellar(ventana.hechos(), sellados));
+        if (hechos.isEmpty()) {
+            throw sinHechos();
+        }
+        int excepciones = ventana.excepcionesDeConciliacionAbiertas();
+        if (tardios > 0) {
+            BITACORA.warn("grupo {}: {} asiento(s) de un periodo ya sellado entran en este bloque", grupoId, tardios);
+            excepciones += atras.excepcionesDeConciliacionAbiertas();
+        }
+        return sello.sellarSinPisar(new EntradaBloque(grupoId, motivo, hechos, desde, tope, excepciones), ctx);
+    }
+
+    private static List<CU72SellarBloque.Hecho> sinSellar(List<CU72SellarBloque.Hecho> hechos, Set<String> sellados) {
+        return hechos.stream()
+                .filter(h -> !sellados.contains(h.campos().getOrDefault("asientoId", "")))
+                .toList();
+    }
+
     static ErrorDeNegocio sinHechos() {
         return new ErrorDeNegocio(
                 CodigoError.de(72, 6), "El mayor no tiene hechos de ese periodo: no se sella un bloque vacio.");
-    }
-
-    /** Desde cuando hay hechos del grupo segun el mayor: donde arranca su primer bloque. Vacio si no hay ninguno. */
-    public Optional<OffsetDateTime> inicioDe(UUID grupoId) {
-        return preguntar(puerto -> puerto.primero(grupoId)).ocurridoEn();
     }
 
     /**

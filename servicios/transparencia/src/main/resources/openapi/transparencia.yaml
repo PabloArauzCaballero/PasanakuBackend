@@ -28,6 +28,9 @@
 #   AP-CU72-01  PERIODO_CON_EXCEPCIONES · un bloque con datos provisorios miente con firma
 #   AP-CU72-02  CADENA_ROTA          · el eslabon no encaja: se detiene y se avisa
 #   AP-CU72-03  BLOQUE_DUPLICADO     · ya existe ese numero para el grupo (R-REP-04), o parte del periodo ya esta sellada
+#   AP-CU72-07 a AP-CU72-10: no salen de aca. Los responden nucleo-financiero (07 solo servicio, AP-CU72-08 periodo) y
+#               aportes (AP-CU72-09 solo servicio, AP-CU72-10 periodo); llegan como detalle de AP-CU72-04
+#   AP-CU72-11  PERIODO_FUTURO       · a mano solo se sella lo que ya ocurrio
 #   AP-CU72-04  HECHOS_RECHAZADOS    · el mayor o aportes rechazaron el pedido: reintentar no lo arregla
 #
 # CU-73 · Verificar la cadena de transparencia

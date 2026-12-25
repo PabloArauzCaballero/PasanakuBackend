@@ -1,6 +1,7 @@
 package bo.aportaya.transparencia;
 
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import bo.aportaya.transparencia.aplicacion.CU72SellarAlRecaudarseElPeriodo;
@@ -39,7 +40,7 @@ abstract class BaseDeSelloDesdeElMayor extends BaseDeTransparencia {
 
     protected HttpServer mayor;
     protected HttpServer aportes;
-    protected final AtomicInteger asientos = new AtomicInteger(2);
+    protected final AtomicInteger asientos = new AtomicInteger(8);
 
     @AfterEach
     void apagar() {
@@ -93,16 +94,24 @@ abstract class BaseDeSelloDesdeElMayor extends BaseDeTransparencia {
                         : "{\"grupoId\":\"%s\",\"ocurridoEn\":\"%s\"}".formatted(grupo, T0.plusHours(1));
             }
             var hechos = new StringBuilder();
+            var desde = OffsetDateTime.parse(param(consulta, "desde"));
+            var hasta = OffsetDateTime.parse(param(consulta, "hasta"));
+            // Un asiento por dia, siempre el mismo para el mismo grupo y solo si cae en la ventana, como el mayor.
             for (int i = 0; i < asientos.get(); i++) {
-                if (i > 0) {
+                var fecha = T0.plusDays(i).plusHours(1);
+                if (fecha.isBefore(desde) || !fecha.isBefore(hasta)) {
+                    continue;
+                }
+                if (!hechos.isEmpty()) {
                     hechos.append(',');
                 }
+                var id = UUID.nameUUIDFromBytes((grupo + i).getBytes(StandardCharsets.UTF_8));
                 hechos.append(
                         """
                         {"tipoEntidad":"PAGO","entidadId":"%s","ocurridoEn":"%s",
                          "campos":{"numero":"%d","asientoId":"%s","estado":"CONFIRMADO",
                                    "debe.BOB":"500.00","haber.BOB":"500.00"}}"""
-                                .formatted(UUID.randomUUID(), T0.plusHours(i + 1), i + 1, UUID.randomUUID()));
+                                .formatted(id, fecha, i + 1, id));
             }
             return "{\"grupoId\":\"%s\",\"desde\":\"%s\",\"hasta\":\"%s\",\"hechos\":[%s]}"
                     .formatted(grupo, param(consulta, "desde"), param(consulta, "hasta"), hechos);
@@ -123,7 +132,8 @@ abstract class BaseDeSelloDesdeElMayor extends BaseDeTransparencia {
         var beans = new StaticListableBeanFactory();
         beans.addBean("mayor", adaptador);
         var desdeElMayor = new CU72SellarDesdeElMayor(bloqueCU, beans.getBeanProvider(HechosDelMayor.class));
-        return new CU72SellarAlRecaudarseElPeriodo(new Datos(dsl), new CadenaRepositorio(), desdeElMayor);
+        return new CU72SellarAlRecaudarseElPeriodo(
+                new Datos(dsl), new CadenaRepositorio(), desdeElMayor, Reloj.delSistema());
     }
 
     protected int bloquesDe(UUID grupo) {

@@ -81,6 +81,13 @@ public class CU72SellarBloque {
                             + " excepciones de conciliacion abiertas: un bloque con datos provisorios miente con firma.");
         }
 
+        // Un sello a mano hasta una fecha futura daria por cubierto lo que todavia no paso, y los avisos automaticos de
+        // ese tiempo se descartarian como ya sellados.
+        if (entrada.hasta().isAfter(ahora)) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(72, 11), "El periodo termina en el futuro: solo se sella lo que ya ocurrio.");
+        }
+
         // Los bordes del periodo se normalizan ANTES de firmarlos y de guardarlos, y con
         // eso queda dicho todo: lo que se firma es exactamente lo que la base va a tener.
         //

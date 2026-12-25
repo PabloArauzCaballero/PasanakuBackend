@@ -78,16 +78,18 @@ Hasta el arreglo, el primer sello de **todo** grupo fallaba y su aviso quedaba e
    `aportaya.aportes.periodo_recaudado`, `aportaya.entregas.desembolso_acreditado`, `aportaya.garantia.disolucion_cerrada`.
 3. **Esos tópicos los escuchan también otros servicios.** Reprocesar les vuelve a entregar el aviso y lo descartan por
    `event_id`. No hace falta pararlos.
-4. Comprobar que cada grupo con pagos tiene bloque. Esta consulta lista los que no; es normal que aparezca un grupo
-   que todavía no completó su primer período:
+4. Buscar asientos que no estén en ningún bloque:
    ```sql
-   select a.grupo_id, min(a.fecha) as primer_asiento, count(*) as asientos
+   select a.grupo_id, count(*) as sin_sellar, min(a.fecha) as desde, max(a.fecha) as hasta
      from nucleo_financiero.asiento_contable a
     where a.grupo_id is not null and a.estado <> 'BORRADOR' and a.origen_tipo in ('PAGO', 'ENTREGA', 'COBERTURA')
-      and not exists (select 1 from transparencia.bloque_transparencia b where b.grupo_id = a.grupo_id)
+      and not exists (select 1 from transparencia.registro_sellado r
+                        join transparencia.bloque_transparencia b on b.id = r.bloque_id
+                       where b.grupo_id = a.grupo_id and r.resumen_publico ->> 'asientoId' = a.id::text)
     group by a.grupo_id;
    ```
-   Se corre a mano con un usuario de solo lectura; ningún servicio lee el esquema de otro.
+   Es normal que aparezcan los del período en curso. Los de un grupo **cerrado** no se sellan solos, porque no llega otro
+   aviso: sellarlos a mano. Se corre con un usuario de solo lectura; ningún servicio lee el esquema de otro.
 5. Verificar la cadena de un grupo con `GET /publico/grupos/{grupoId}/verificacion`.
 
 Reprocesar más de una vez no repite bloques: la marca se toma por período, entrega o disolución, y una ventana ya sellada se
