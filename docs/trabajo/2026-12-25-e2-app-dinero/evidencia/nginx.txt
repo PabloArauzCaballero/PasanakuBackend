@@ -1,0 +1,42 @@
+$ bash apps/movil/docker/probar-nginx.sh   # con el nginx.conf de dev a1839f59 (ANTES)
+huella-web: main.dart.3879a5d930ae1999.js
+FAIL  con huella: un año: esperaba «public, max-age=31536000, immutable», obtuve «no-cache»
+PASS  con huella: nosniff → nosniff
+PASS  sin huella /: revalida → no-cache
+PASS  sin huella /index.html: revalida → no-cache
+PASS  sin huella /flutter_bootstrap.js: revalida → no-cache
+PASS  sin huella /assets/FontManifest.json: revalida → no-cache
+PASS  sin huella /una/ruta/de/la/app: revalida → no-cache
+PASS  revalidar sin cambios: 304 → 304
+FAIL  con huella que no está: 404: esperaba «404», obtuve «200»
+FAIL  ese 404 no se guarda: esperaba «», obtuve «no-cache»
+PASS  el nombre viejo ya no existe como script → <html>inicio</html>
+PASS  API común: llega al gateway sin upgrade → {"ruta":"/api/v1/algo.0123456789abcdef.js","upgrade":null,"connection":"close"}
+FAIL  WebSocket: 101: esperaba «HTTP/1.1 101 Switching Protocols», obtuve «HTTP/1.1 200 OK»
+FAIL  WebSocket: subprotocolo: esperaba «aportaya.chat.v1», obtuve «»
+FAIL  WebSocket: llega una trama: esperaba «1», obtuve «0»
+PASS  otra ruta de la API no hace upgrade → 200
+PASS  enlace del grupo: sigue igual → 302
+6 FALLAS
+
+$ bash apps/movil/docker/probar-nginx.sh   # con el de esta rama (DESPUÉS)
+nginx version: nginx/1.24.0 (Ubuntu)
+huella-web: main.dart.3879a5d930ae1999.js
+PASS  con huella: un año → public, max-age=31536000, immutable
+PASS  con huella: nosniff → nosniff
+PASS  sin huella /: revalida → no-cache
+PASS  sin huella /index.html: revalida → no-cache
+PASS  sin huella /flutter_bootstrap.js: revalida → no-cache
+PASS  sin huella /assets/FontManifest.json: revalida → no-cache
+PASS  sin huella /una/ruta/de/la/app: revalida → no-cache
+PASS  revalidar sin cambios: 304 → 304
+PASS  con huella que no está: 404 → 404
+PASS  ese 404 no se guarda → 
+PASS  el nombre viejo ya no existe como script → <html>inicio</html>
+PASS  API común: llega al gateway sin upgrade → {"ruta":"/api/v1/algo.0123456789abcdef.js","upgrade":null,"connection":"close"}
+PASS  WebSocket: 101 → HTTP/1.1 101 Switching Protocols
+PASS  WebSocket: subprotocolo → aportaya.chat.v1
+PASS  WebSocket: llega una trama → 1
+PASS  otra ruta de la API no hace upgrade → 200
+PASS  enlace del grupo: sigue igual → 302
+TODO PASS

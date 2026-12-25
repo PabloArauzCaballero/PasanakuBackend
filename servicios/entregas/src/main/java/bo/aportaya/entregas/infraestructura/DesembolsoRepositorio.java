@@ -31,6 +31,16 @@ public class DesembolsoRepositorio {
                 .fetchOptional(this::aOrden);
     }
 
+    /** Si el pago del turno de ese periodo ya se pidio y sigue en pie: una orden rechazada, cancelada o devuelta no cuenta. */
+    public boolean pagoYaPedido(DSLContext dsl, UUID periodoId) {
+        return dsl.fetchExists(DSL.selectOne()
+                .from(DSL.table(DSL.name("entregas", "orden_desembolso")).as("o"))
+                .join(DSL.table(DSL.name("entregas", "entrega_fondo")).as("e"))
+                .on("e.id = o.entrega_id")
+                .where(DSL.field("e.periodo_id", UUID.class).eq(periodoId))
+                .and(DSL.field("o.estado", String.class).notIn("CANCELADA", "DEVUELTA_POR_BANCO", "RECHAZADA")));
+    }
+
     /**
      * La orden VIVA de una entrega, si la hay: la que {@code uq_orden_desembolso_viva_por_entrega} cuenta (todo estado que
      * no sea RECHAZADA, FALLIDA, REVERSADA ni CANCELADA; R10-18). El indice es la barrera; esto solo da el mensaje del

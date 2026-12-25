@@ -1,0 +1,10 @@
+{
+ "estado": "DOBLE DECLARADO (regla 65): acordado entre E12 y E3 el 2026-12-25; publicidad todavia no lo publica. Se borra cuando llegue contratos/pactos/publicidad-notificaciones-venta-en-local.json.",
+ "topico": "aportaya.publicidad.venta_en_local",
+ "ejemplo": {
+  "transaccionId": "ea000000-0000-4000-8000-000000000071",
+  "socioId": "ea000000-0000-4000-8000-000000000072",
+  "destinatariosDelNegocio": ["ea000000-0000-4000-8000-000000000073", "ea000000-0000-4000-8000-000000000074"],
+  "ocurridoEn": "2026-12-25T12:00:00Z"
+ }
+}

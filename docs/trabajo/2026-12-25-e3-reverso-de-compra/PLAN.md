@@ -95,6 +95,7 @@ Causa: tarifas reservaba la clave por 24 horas; si moría cotizando, cada reinte
 | H5.S1.M4 | El chat dice qué falló | el mensaje del error, no uno genérico | pruebas de `packages/chat-socios` → verde | HECHO |
 | H5.S1.M5 | La invitación cabe en el teléfono | nada sale de la tarjeta | captura «invitación» → mirada | HECHO |
 | H5.S1.M6 | La prueba de la planilla bomba no depende de la carga de la máquina | mismos 260 MB y mismas comprobaciones, armados más rápido | `:servicios:publicidad:test --rerun` → verde | HECHO |
+| H5.S1.M7 | Un retiro autorizado se ve «Procesando», sin prometer un plazo (E1) | el mismo texto que en proceso; «En retiro» no dice cuántos días | `yarn workspace @aportaya/portal-socios test` → verde | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

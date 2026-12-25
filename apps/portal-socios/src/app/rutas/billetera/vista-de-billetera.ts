@@ -50,7 +50,7 @@ export const noEsCero = (monto: string | undefined): boolean => !!monto && /[1-9
         <div class="saldos">
           <ap-tarjeta-kpi etiqueta="Disponible" [valor]="b.disponible.monto" [moneda]="b.disponible.moneda" icono="billetera" tono="ok" pista="Lo que podés retirar ahora." />
           <ap-tarjeta-kpi etiqueta="Por liberar" [valor]="b.porLiberar.monto" [moneda]="b.porLiberar.moneda" icono="reloj" tono="info" pista="Ventas que todavía no se acreditaron. Pasan a Disponible al confirmar la entrega." />
-          <ap-tarjeta-kpi etiqueta="En retiro" [valor]="b.enRetiro.monto" [moneda]="b.enRetiro.moneda" icono="retiro" tono="aviso" [pista]="noEsCero(b.enRetiro.monto) ? 'Procesando: llega a tu cuenta en 1 a 2 días hábiles.' : 'Sin retiros en curso.'" />
+          <ap-tarjeta-kpi etiqueta="En retiro" [valor]="b.enRetiro.monto" [moneda]="b.enRetiro.moneda" icono="retiro" tono="aviso" [pista]="noEsCero(b.enRetiro.monto) ? 'Procesando: lo enviamos a tu banco.' : 'Sin retiros en curso.'" />
         </div>
         <p class="actualizado">Calculado el <ap-fecha [iso]="b.calculadoEn" /> @if (noEsCero(b.enRetiro.monto)) { <ap-chip-estado tono="aviso" icono="recarga" [vivo]="true">Procesando</ap-chip-estado> }</p>
         @if (b.cuentaBancaria; as c) {

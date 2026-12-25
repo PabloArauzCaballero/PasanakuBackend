@@ -220,6 +220,8 @@ void main() {
         conApp(
           _lamina(clave, titular, bajada),
           dio: dio,
+          // Las láminas son para la tienda: nunca con controles de prueba.
+          pagosDePrueba: false,
           movimientoReducido: true,
           extra: [
             correoDeLaCuentaProvider.overrideWith(

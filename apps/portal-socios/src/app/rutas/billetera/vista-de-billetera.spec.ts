@@ -5,6 +5,7 @@ import { error, NO_IMPLEMENTADO, SOCIO_A } from '../../../../pruebas/doble/comun
 import { billetera, movimientos, retiros } from '../../../../pruebas/doble/nucleo'
 import type { Rol } from '../../nucleo/roles'
 import { noEsCero, VistaDeBilletera } from './vista-de-billetera'
+import { ESTADO_DE_RETIRO, rotuloDe } from '../comun/estados'
 
 const B = `/billeteras-de-socio/${SOCIO_A}`
 
@@ -40,6 +41,8 @@ describe('Billetera (CU-148)', () => {
     expect(kpis.map((k) => k.getAttribute('aria-label'))).toEqual(['Disponible', 'Por liberar', 'En retiro'])
     expect(kpis[0]!.textContent).toContain('Bs 1.840,50')
     expect(el.textContent).toContain('Procesando')
+    expect(kpis[2]!.textContent, 'sin prometer un plazo').toContain('lo enviamos a tu banco')
+    expect(rotuloDe(ESTADO_DE_RETIRO, 'AUTORIZADA').texto).toBe(rotuloDe(ESTADO_DE_RETIRO, 'EN_PROCESO').texto)
     expect(el.textContent).toContain('****4321')
     expect(el.textContent).toContain('Verificada')
     expect(el.querySelectorAll('tbody tr')).toHaveLength(4)

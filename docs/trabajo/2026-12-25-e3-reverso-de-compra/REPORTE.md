@@ -1,6 +1,6 @@
 # Reporte — E3 · Una compra cuyo pago se reversó se ve como revertida
 
-> **AVANCE: 27 / 27 — 100 %.**
+> **AVANCE: 28 / 28 — 100 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225-h2`, sobre #977
 - Peldaño de evidencia alcanzado: `TESTED`; el corte de tarifas y de núcleo, `VERIFIED` con servicios
@@ -36,6 +36,7 @@
 | H5.S1.M4 | El chat dice qué falló | pruebas de `packages/chat-socios` | PASS, 85 y 20 |
 | H5.S1.M5 | La invitación cabe en el teléfono | captura | mirada en móvil, tablet y tema oscuro |
 | H5.S1.M6 | La prueba de la planilla bomba ya no falla con la máquina cargada | `:servicios:publicidad:test --rerun` | PASS: 0,6 segundos; antes, 2, y venció el tope de 5 una vez con otras suites en paralelo |
+| H5.S1.M7 | Un retiro autorizado se ve «Procesando», sin prometer un plazo | `yarn workspace @aportaya/portal-socios test` y `test:e2e` | PASS |
 
 ## A medias
 ninguna
@@ -51,7 +52,7 @@ cumplimiento: integrationTest 428 · webTest 138 · test 49 · testBarrido 2, fa
 contratos de todos los servicios, comun-web y barrido general: en verde
 esquema: SIN DERIVA desde dev, test y bca126579 (77314 objetos) · semillas dos veces: filas 1321 -> 1321
 tarifas: integrationTest 227 · webTest 114 · test 83 · testBarrido 2, fallos 0
-portal: 159 passed (Vitest) · 62 passed (Playwright), antes de unir bca126579, que no toca el portal
+portal, sobre la unión con #977 (9f85a84bc): 162 passed (Vitest) · 62 passed (Playwright)
 aplicar.sql dos veces: salida 0 y 0 · verificar_boveda, criterios, seguridad, matriz_negativa, narrativas: salida 0
 ```
 - Artifact de capturas: `portal-socios-capturas`, del CI, cuando haya PR.

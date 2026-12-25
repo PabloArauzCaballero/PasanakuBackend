@@ -194,6 +194,7 @@
 | H8.S1.M22 | El beneficiario final se criba con su nombre y su documento, sin pasar por representante | dado un beneficiario sin cuenta, cumplimiento lo coteja y guarda el resultado, también con pasaporte | `:servicios:cumplimiento:integrationTest --tests '*CU143Pacto*'` y `:servicios:publicidad:integrationTest --tests '*CU143*'` → verde | HECHO |
 | H8.S1.M23 | Un negocio nuevo llega a aprobado con los servicios reales | expediente, documentos, beneficiario, cribado, cuenta y decisión de otra persona, con cumplimiento, identidad y núcleo reales | recorrido `d` de T2 → `negocio activo` | HECHO |
 | H8.S1.M24 | publicidad avisa al arrancar si se exige un nivel de identidad que nadie puede alcanzar | con `INTERMEDIO` arranca y avisa; con `BASICO` no avisa | `:servicios:publicidad:test --tests '*ConfiguracionDeSocios*'` → verde | HECHO |
+| H8.S1.M25 | Unión con #1080 y pruebas de pantalla del alta al día | backoffice y portal completos, esquema sin deriva desde `dev` y `test`, los servicios que tocan los choques | `yarn workspace @aportaya/backoffice test:e2e`, el del portal y las suites → verde | HECHO |
 
 ## H5 — Cierre
 **CA:** el PR a `dev` queda abierto con los gates en verde. **DoD:** los comandos de la tabla. **Estado:** HECHO
@@ -215,6 +216,7 @@
 - Se agregaron H8.S1.M8 a M18 por los rojos del CI, las pruebas de T2 y E4, y la revisión de R4.
 - Se agregaron H8.S1.M22 y M23 por el P1 de T2: ningún negocio nuevo podía aprobarse. Toca cumplimiento (2.1.0): agrega el campo `beneficiario`. La primera versión ampliaba el patrón de `nit`; una prueba existente mostró que así entraba un NIT con letras, y se cambió.
 - Se agregó H8.S1.M24, pedido por la orquestadora. El producto aprobado que no vuelve a la venta (T2, ya estaba en `dev`) va en un PR aparte de E16.
+- Se agregó H8.S1.M25: el CI mostró 7 pruebas del alta del backoffice que esperaban la ficha anterior (las puso al día E7), y F1 pidió unir #1080. El producto corregido llegó con `dev` (E16).
 - El reclamo de entrega (D4) no entra acá: el usuario lo definió y va en un trabajo aparte, después de este PR.
 - Los nombres de algunas pruebas cambiaron para seguir `verificar_criterios.py`; los filtros reales están en `REPORTE.md`.
 

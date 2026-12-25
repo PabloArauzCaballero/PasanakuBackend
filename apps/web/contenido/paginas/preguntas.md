@@ -2,9 +2,9 @@
 ruta: /preguntas
 titulo: "Preguntas frecuentes"
 bajada: "Lo que más preguntan antes de unirse a un grupo."
-descripcion: "Preguntas frecuentes sobre AportaYa: qué es, qué cobra, qué pasa si alguien no aporta y cómo se verifica el sorteo."
+descripcion: "Preguntas frecuentes sobre AportaYa: qué es, qué cobra, qué pasa si alguien no aporta y quién decide el orden de los turnos."
 indexable: true
-actualizado: 2026-10-09
+actualizado: 2026-12-25
 ---
 
 ## ¿AportaYa presta dinero o paga intereses?
@@ -13,23 +13,23 @@ No. Un pasanaku es ahorro rotativo: el dinero que recibís en tu turno es el que
 
 ## ¿Cuánto cobra AportaYa?
 
-Una comisión por operación, que se muestra completa —con impuestos incluidos— antes de que confirmes cualquier movimiento. El tarifario vigente está publicado en [Tarifas](/tarifas).
+Una comisión por operación, que se muestra completa —con impuestos incluidos— antes de que confirmes cualquier movimiento. Podés cotizarla en [Tarifas](/tarifas).
 
 ## ¿Qué pasa si alguien del grupo no aporta?
 
-Un fondo de garantía cubre esa falta para que el resto del grupo no se vea afectado. Quien incumple pasa por un proceso con descargo antes de cualquier sanción.
+Primero se le avisa y se le da plazo. Mientras falte su aporte, la entrega de ese turno espera, y quien tenía el turno cobra recién cuando se completa. AportaYa no pone la plata que falta. Quien incumple pasa por un proceso con descargo antes de cualquier sanción.
 
-## ¿Cómo sé que el sorteo de turnos no está arreglado?
+## ¿Quién decide el orden de los turnos?
 
-El sorteo usa un algoritmo público en dos fases —compromiso y revelación— y cada resultado se puede verificar de forma independiente, sin confiar en nosotros. Ver [Transparencia](/transparencia).
+La calificación de cada uno: cobra primero quien tiene mejor puntaje. Quien todavía no tiene historial va al final, y entre ellos decide un sorteo que cualquiera puede volver a calcular. El orden queda fijo cuando el grupo arranca. Ver [Transparencia](/transparencia).
 
 ## ¿AportaYa está regulado por ASFI?
 
-Tenemos una solicitud de licencia en trámite ante la ASFI. El estado actualizado está en [Estado regulatorio](/legal/estado-regulatorio).
+Todavía no. Operar con dinero del público exige la autorización previa de la ASFI, y AportaYa no la tiene. El estado actualizado está en [Estado regulatorio](/legal/estado-regulatorio).
 
 ## ¿Qué hago si tengo un reclamo?
 
-Lo presentás desde la app o por los canales publicados en [Reclamos](/reclamos), con un plazo de respuesta garantizado.
+Lo presentás desde la app o por los canales publicados en [Reclamos](/reclamos). La primera respuesta llega en 5 días hábiles.
 
 ## ¿Todo lo que veo en mi billetera lo puedo gastar?
 

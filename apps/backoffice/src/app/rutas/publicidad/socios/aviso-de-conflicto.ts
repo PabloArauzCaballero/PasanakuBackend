@@ -29,7 +29,7 @@ const t = textosSocios.conflicto
     @if (!alDia()) { <ap-boton icono="descargar" (pulsado)="traer.emit()">{{ t.traer }}</ap-boton> }
   `,
   styles: `
-    :host { display: grid; gap: var(--s3); justify-items: start; }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); justify-items: start; }
     div { width: 100%; }
     .linea { display: block; margin-top: var(--s2); }
     ul { margin: var(--s1) 0 0; padding-inline-start: var(--s5); overflow-wrap: anywhere; }

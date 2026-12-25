@@ -1,0 +1,54 @@
+{
+  "servicio": "identidad",
+  "operacion": "confirmarClaveOlvidada",
+  "metodo": "post",
+  "ruta": "/cuenta/clave-olvidada/confirmacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "sesionesCerradas": 0,
+        "retirosDesde": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "sesionesCerradas": 0,
+        "retirosDesde": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "sesionesCerradas": 0,
+        "retirosDesde": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "sesionesCerradas": 0,
+        "retirosDesde": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU09-04",
+        "mensaje": "Token invalido",
+        "detalle": {},
+        "trazaId": "traza-confirmarClaveOlvidada-rechazo"
+      }
+    }
+  }
+}
