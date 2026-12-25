@@ -221,7 +221,8 @@ class CU34RechazosTest extends BaseDeTarifas {
         dslFixtura.execute(deLaNueva, false, salida.tarifarioNuevoId());
 
         assertThatThrownBy(() -> transaccion.execute(t -> tarifarioCU.ponerVigente(salida.tarifarioNuevoId(), b.ctx())))
-                .satisfies(e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU34-08"))
+                .satisfies(
+                        e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU34-08"))
                 .hasMessageContaining("ENTREGA-");
         String rige = "SELECT count(*)::int FROM catalogo.tarifario WHERE id = ? AND estado = 'VIGENTE'";
         assertThat(contar(rige, b.tarifarioId())).isEqualTo(1);

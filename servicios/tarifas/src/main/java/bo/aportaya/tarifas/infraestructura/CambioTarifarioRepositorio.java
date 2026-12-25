@@ -135,7 +135,8 @@ public class CambioTarifarioRepositorio {
                                               AND n.hecho_generador_id = c.hecho_generador_id)
                          ORDER BY h.codigo
                         """,
-                        anteriorId, nuevoId)
+                        anteriorId,
+                        nuevoId)
                 .getValues(0, String.class);
     }
 

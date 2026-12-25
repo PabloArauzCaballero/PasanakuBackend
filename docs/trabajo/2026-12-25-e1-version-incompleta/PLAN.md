@@ -16,11 +16,11 @@ Al poner en vigencia se compara con la versión que se reemplaza: no puede perde
 - Ambigüedades: ninguna.
 
 ## H1 — La versión incompleta se rechaza
-**CA:** Dado una versión sin una tarifa que hoy existe, cuando se la pone en vigencia, entonces se rechaza y sigue rigiendo la de antes. **DoD:** los de abajo. **Estado:** EN CURSO
+**CA:** Dado una versión sin una tarifa que hoy existe, cuando se la pone en vigencia, entonces se rechaza y sigue rigiendo la de antes. **DoD:** los de abajo. **Estado:** HECHO
 
 ### H1.S1 — La comprobación
-**CA:** ídem. **DoD:** ídem. **Estado:** EN CURSO
+**CA:** ídem. **DoD:** ídem. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | El rechazo | Incompleta: AP-CU34-08 y nada cambia; completa: entra | `*CU34Rechazos*` | TODO |
-| H1.S1.M2 | Regresión | 0 fallas | `tarifas`, `testBarrido` | TODO |
+| H1.S1.M1 | El rechazo | Incompleta: AP-CU34-08 y nada cambia; completa: entra | `*CU34Rechazos*` | HECHO |
+| H1.S1.M2 | Regresión | 0 fallas | `tarifas`, `testBarrido` | HECHO |
