@@ -73,6 +73,9 @@ class OperacionesConfirmadasWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.nucleofinanciero.aplicacion.CU14RechazarReverso rechazarReverso;
+
+    @MockitoBean
     private ConsultarOperacionesConfirmadas operaciones;
 
     private static OperacionDelLibro operacion(Optional<UUID> titular) {
