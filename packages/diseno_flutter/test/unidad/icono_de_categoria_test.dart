@@ -20,6 +20,14 @@ void main() {
     expect(codigos, isNotEmpty);
     expect(iconosPorCategoria.keys, containsAll(codigos));
     expect(codigos.map(iconoDeCategoria).toSet(), hasLength(codigos.length));
+    // En el orden del carrusel, dos vecinas no comparten tono.
+    for (var i = 1; i < codigos.length; i++) {
+      expect(
+        tinteDeCategoria(codigos[i]),
+        isNot(tinteDeCategoria(codigos[i - 1])),
+        reason: codigos[i],
+      );
+    }
   });
 
   test('límite: minúsculas y espacios no cambian la categoría', () {

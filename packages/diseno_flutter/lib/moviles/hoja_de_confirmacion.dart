@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../atomos/boton.dart';
 import '../atomos/boton_tamano.dart';
 import '../atomos/boton_variante.dart';
+import '../atomos/desvanecido_inferior.dart';
 import '../atomos/texto_grande.dart';
 import '../tokens/tokens.dart';
 import 'mostrar_hoja_de_marca.dart';
@@ -68,7 +69,6 @@ class HojaDeConfirmacion extends StatelessWidget {
     // grande, o si el teclado deja una rendija, pasa al final del desplazamiento.
     final accionesFijas = !esTextoGrande(context) && alto >= altoParaFijar;
     final acciones = [
-      const SizedBox(height: Espacio.s5),
       Boton(
         texto: textoConfirmar,
         variante: peligro ? BotonVariante.peligro : BotonVariante.primario,
@@ -141,14 +141,29 @@ class HojaDeConfirmacion extends StatelessWidget {
                 // La agarradera y el título quedan fuera del desplazamiento: ahí se
                 // arrastra para cerrar. Lo de abajo rebota si no entra en pantalla.
                 Flexible(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [detalle, if (!accionesFijas) ...acciones],
-                    ),
-                  ),
+                  child: accionesFijas
+                      // El borde desvanecido dice «hay más abajo» sobre el botón fijo; con
+                      // el detalle entero a la vista cae en su aire y no tapa nada.
+                      ? DesvanecidoInferior(
+                          alto: Espacio.s5,
+                          child: SingleChildScrollView(
+                            physics: const BouncingScrollPhysics(),
+                            padding: const EdgeInsets.only(bottom: Espacio.s5),
+                            child: detalle,
+                          ),
+                        )
+                      : SingleChildScrollView(
+                          physics: const BouncingScrollPhysics(),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              detalle,
+                              const SizedBox(height: Espacio.s5),
+                              ...acciones,
+                            ],
+                          ),
+                        ),
                 ),
                 if (accionesFijas) ...acciones,
               ],

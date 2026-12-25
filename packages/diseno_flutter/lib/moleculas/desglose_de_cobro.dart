@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../atomos/monto.dart';
+import '../atomos/texto_grande.dart';
 import '../tokens/tokens.dart';
 
 /// Bruto, comisión, descuento y neto en filas, con el total separado (D-19).
@@ -35,39 +36,24 @@ class DesgloseDeCobro extends StatelessWidget {
           for (final l in lineas)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: Espacio.s1),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      l.concepto,
-                      style: texto.bodyMedium?.copyWith(color: t.text2),
-                    ),
-                  ),
-                  Monto(
-                    monto: l.monto,
-                    moneda: moneda,
-                    etiqueta: l.concepto,
-                    estilo: texto.bodyMedium?.copyWith(color: t.text),
-                  ),
-                ],
+              child: _Renglon(
+                concepto: l.concepto,
+                monto: l.monto,
+                moneda: moneda,
+                estiloDelConcepto: texto.bodyMedium?.copyWith(color: t.text2),
+                estiloDelMonto: texto.bodyMedium?.copyWith(color: t.text),
               ),
             ),
           Divider(color: t.border, height: Espacio.s4),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('Neto', style: texto.titleMedium?.copyWith(color: t.text)),
-              Monto(
-                monto: neto,
-                moneda: moneda,
-                etiqueta: 'Neto',
-                estilo: texto.headlineSmall?.copyWith(
-                  color: t.text,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
+          _Renglon(
+            concepto: 'Neto',
+            monto: neto,
+            moneda: moneda,
+            estiloDelConcepto: texto.titleMedium?.copyWith(color: t.text),
+            estiloDelMonto: texto.headlineSmall?.copyWith(
+              color: t.text,
+              fontWeight: FontWeight.w700,
+            ),
           ),
           if (nota != null) ...[
             const SizedBox(height: Espacio.s2),
@@ -75,6 +61,51 @@ class DesgloseDeCobro extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Concepto e importe. Con letra grande van uno arriba del otro: al 200 % no entraban en un
+/// renglón, y un importe ni se achica ni se corta.
+class _Renglon extends StatelessWidget {
+  const _Renglon({
+    required this.concepto,
+    required this.monto,
+    required this.moneda,
+    required this.estiloDelConcepto,
+    required this.estiloDelMonto,
+  });
+
+  final String concepto;
+  final String monto;
+  final String moneda;
+  final TextStyle? estiloDelConcepto;
+  final TextStyle? estiloDelMonto;
+
+  @override
+  Widget build(BuildContext context) {
+    final nombre = Text(concepto, style: estiloDelConcepto);
+    final importe = Monto(
+      monto: monto,
+      moneda: moneda,
+      etiqueta: concepto,
+      estilo: estiloDelMonto,
+    );
+    if (esTextoGrande(context)) {
+      return SizedBox(
+        width: double.infinity,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [nombre, importe],
+        ),
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: nombre),
+        const SizedBox(width: Espacio.s2),
+        importe,
+      ],
     );
   }
 }

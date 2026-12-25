@@ -320,7 +320,7 @@ void main() {
         await tester.tap(find.text('Cambiar monto o cuenta'));
         await tester.pump();
         expect(find.byType(CampoOTP), findsNothing);
-        expect(find.text('Banco de prueba · •••• 4321'), findsOneWidget);
+        expect(find.text('Banco de prueba · ••••\u00A04321'), findsOneWidget);
         expect(find.text(_destino), findsNothing);
         expect(
           find.widgetWithText(FilledButton, 'Confirmar con tu segundo factor'),

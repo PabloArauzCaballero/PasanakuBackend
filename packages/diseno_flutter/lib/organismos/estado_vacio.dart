@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/disco_de_estado.dart';
 import '../atomos/entrada_de_estado.dart';
 import '../atomos/iconos_de_marca.dart';
 import '../organismos/motivo_vacio.dart';
@@ -45,24 +46,17 @@ class EstadoVacio extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ExcludeSemantics(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: t.brandBg,
-                  shape: BoxShape.circle,
-                ),
-                child: SizedBox.square(
-                  dimension: Tactil.minimo + Espacio.s5,
-                  child: Icon(simbolo, size: Espacio.s6, color: t.brandTexto),
-                ),
-              ),
+            DiscoDeEstado(
+              icono: simbolo,
+              fondo: t.brandBg,
+              tinta: t.brandTexto,
             ),
             const SizedBox(height: Espacio.s4),
             if (titulo != null) ...[
               Text(
                 titulo!,
                 textAlign: TextAlign.center,
-                style: Tipo.titulo3.copyWith(color: t.text),
+                style: Tipo.titulo2.copyWith(color: t.text),
               ),
               const SizedBox(height: Espacio.s1),
             ],

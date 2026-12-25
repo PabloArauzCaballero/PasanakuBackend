@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/tinte.dart';
 import '../tokens/tokens.dart';
 
 /// Un dato corto con su ícono delante («A 3 km · La Paz», «Llega en 2 días»): para leer de un
@@ -11,6 +12,7 @@ class DatoConIcono extends StatelessWidget {
     required this.texto,
     this.lineas,
     this.fuerte = false,
+    this.tinte,
   });
 
   final IconData icono;
@@ -21,6 +23,9 @@ class DatoConIcono extends StatelessWidget {
 
   /// Para el dato que pesa más que los demás.
   final bool fuerte;
+
+  /// El tono del ícono, cuando el dato tiene uno (la categoría).
+  final Tinte? tinte;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +45,7 @@ class DatoConIcono extends StatelessWidget {
           child: Icon(
             icono,
             size: Espacio.s4,
-            color: fuerte ? t.brandTexto : t.text3,
+            color: tinte?.coloresDe(t).$2 ?? (fuerte ? t.brandTexto : t.text3),
           ),
         ),
         const SizedBox(width: Espacio.s2),
