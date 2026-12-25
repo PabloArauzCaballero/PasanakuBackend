@@ -82,4 +82,22 @@ public class CuentaContableRepositorio {
                 .forNoKeyUpdate()
                 .fetch();
     }
+
+    /** R-CTB-02: un titulo del plan suma a sus hijas y no recibe movimientos. */
+    public boolean esTitulo(DSLContext dsl, String codigo) {
+        return dsl.fetchExists(
+                CUENTA_CONTABLE,
+                CUENTA_CONTABLE.CODIGO.eq(codigo).and(CUENTA_CONTABLE.ES_CUENTA_DE_MOVIMIENTO.isFalse()));
+    }
+
+    /** Si {@code titulo} es la cuenta madre de {@code codigo}. */
+    public boolean esMadreDe(DSLContext dsl, String titulo, String codigo) {
+        var madre = CUENTA_CONTABLE.as("madre");
+        return dsl.fetchExists(dsl.selectOne()
+                .from(CUENTA_CONTABLE)
+                .join(madre)
+                .on(madre.ID.eq(CUENTA_CONTABLE.CUENTA_PADRE_ID))
+                .where(CUENTA_CONTABLE.CODIGO.eq(codigo))
+                .and(madre.CODIGO.eq(titulo)));
+    }
 }
