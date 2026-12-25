@@ -54,3 +54,14 @@ yarn workspace @aportaya/movil test:front    -> +1717: All tests passed!
 flutter test test/a11y test/conversaciones   -> +307: All tests passed!
 flutter test test/goldens                    -> 3 en rojo por el alto del botón; miradas y regeneradas: +30: All tests passed!
 diseno_flutter front / goldens / a11y        -> +457 / +56 / +16: All tests passed!
+
+== Parte 2, con la hoja de E2 enchufada y dev integrado (2026-12-25) ==
+yarn workspace @aportaya/movil lint          -> TODO OK
+dart analyze --fatal-infos lib test          -> No issues found!
+yarn workspace @aportaya/movil test:front    -> +1923: All tests passed!
+yarn workspace @aportaya/movil test:goldens  -> +492: All tests passed!
+yarn workspace @aportaya/movil test:a11y     -> +32: All tests passed!
+flutter test conversaciones + rediseno       -> +284: All tests passed!
+diseno_flutter widget / goldens / a11y       -> +442 / +56 / +16: All tests passed! (sin cambios desde entonces)
+scripts/ci/sin_capturas.sh                   -> OK
+La primera corrida dio 1 rojo (TEST_BUG): la prueba nueva pasaba el error crudo de la red, que la app traduce antes.

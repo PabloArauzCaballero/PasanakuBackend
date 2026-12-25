@@ -1,4 +1,4 @@
-> **AVANCE: 33 / 34 — 97,1 %.**
+> **AVANCE: 35 / 36 — 97,2 %.**
 
 # Reporte — La tienda de la app como un marketplace (E4)
 
@@ -17,7 +17,6 @@
 | H3.S1 | Chat desde la ficha, el comercio y la compra, con el producto arriba y el primer mensaje escrito sin mandar | `flutter test test/conversaciones` | PASS |
 | H4.S1 | Seguimiento por pasos, sucursal de retiro, código/QR de un solo uso y cancelación | `pedido_test` | PASS |
 | H5.S1 | Contrato de E3 comparado campo por campo, dos vueltas de diseño, gates | [evidencia/contrato-e3.txt](./evidencia/contrato-e3.txt), [evidencia/regresion.txt](./evidencia/regresion.txt) | PASS |
-
 | H6.S1.M4 | Un 201 no es una compra hecha: solo RETENIDA dice «Compra hecha»; los otros seis estados se explican | `flutter test test/alianzas/compra_test.dart` | PASS |
 | H6.S1.M5 | «Guardados» aparece solo si el servidor lo ofrece; si las sucursales no cargaron, no se compra | `flutter test test/alianzas` | PASS |
 | H6.S1.M2 | La app habla publicidad 4.0.0, nucleo 3.0.0 e identidad 2.7.0, comparados campo por campo | [evidencia/contrato-e3.txt](./evidencia/contrato-e3.txt) | 0 fallas |
@@ -26,19 +25,19 @@
 | H6.S1.M3 | Compra con segunda confirmación, código, entrega y cobro contra servicios reales, sin tocar el servidor | [evidencia/servidor-real-con-confirmacion.txt](./evidencia/servidor-real-con-confirmacion.txt) | PAGADA; debe = haber |
 | H6.S1.M9 | Compra completa tocando las pantallas en Chromium contra servicios reales, y siete pantallas en tres anchos y dos temas; sin errores de consola | <https://claude.ai/artifact/Lw4ZHqWpP1MiK5DEtuVnUb> (página privada) | PASS |
 | H6.S1.M10 | El aviso del servidor al abrir un chat va al medio, y el primer mensaje sugerido aparece | `flutter test test/conversaciones/widget/contexto_test.dart` | PASS |
-| H6.S1.M8 | Las fotos y audios del chat se bajan con la sesión; el audio va a un temporal que se borra al cerrar | `flutter test test/conversaciones` | PASS, contra un doble |
+| H6.S1.M8 | Las fotos y audios del chat se bajan con la sesión; el audio va a un temporal que se borra al cerrar | `flutter test test/conversaciones` | PASS; y contra el servicio de E5, [evidencia](./evidencia/servidor-real-con-hoja-de-e2.txt) |
+| H6.S1.M1 | Toda compra pide el código con la hoja de E2; equivocarse o volver no compra ni pierde lo elegido | recorrido en Chromium: [evidencia](./evidencia/servidor-real-con-hoja-de-e2.txt) | 201 RETENIDA, después PAGADA |
+| H6.S1.M11 | Volver después de un corte avisa y manda a «Mis compras», sin quedar trabado | `flutter test test/alianzas/compra_en_duda_test.dart` y el mismo recorrido | PASS |
 
 ## A medias
-### H6.S1.M1 — Segunda confirmación al comprar
-- **Qué anda:** toda compra pide el destino a nucleo, la confirmación, y viaja con su evidencia y la misma clave. Arrepentirse no
-  compra ni pierde lo elegido. Probado contra un doble del componente (regla 65: correcto, límite e inválido).
-- **Qué no anda:** no hay componente real enchufado: sin él, `confirmacionDeCompraProvider` falla cerrado y no se compra.
-- **Qué falta exactamente:** que E2 publique `confirmarOperacion`, enchufarlo y repetir el recorrido con un código real.
-- **Dónde quedó:** en la rama de la parte 2; compila y sus pruebas pasan. **No se puede publicar sin ese componente.**
+Ninguna.
 
 ## Pendiente
-Ninguna microtarea sin empezar. El #975, que entra antes, compra sin segunda confirmación, igual que `dev`: tiene que cerrarse
-antes de TEST. El 409 «en proceso» que soltaba la clave ya lo corrigió E2 en su rama.
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| H6.S1.M12 — apagar la convivencia que deja comprar sin confirmación | TODO | Que #977 (E3) esté en `dev`: ahí vive el interruptor |
+
+El #975 ya está en `dev` y compra sin segunda confirmación: esto tiene que entrar antes de abrir TEST a personas.
 
 ## Hallazgo confirmado
 `BotonEscribirAlSocio` no se usaba en ninguna pantalla y nada llevaba a la bandeja, aunque las rutas del chat ya estaban
@@ -70,6 +69,12 @@ podía duplicarla, y que tres rechazos no soltaban la clave al juntar con E2. Co
 
 R2 encontró además que una compra RECHAZADA, repetida con la misma clave, se mostraba como hecha (corregido, H6.S1.M4).
 
+El recorrido con la hoja real encontró un defecto que el doble tapaba: si se cortaba la respuesta y la persona salía, al volver el
+servidor respondía 409 `AP-CU00-01` para siempre, porque la confirmación nueva cambia el pedido. Ahora avisa y deja seguir
+(H6.S1.M11). De raíz se resuelve en el servidor, dejando la confirmación fuera de la comparación: queda pedido a la orquestadora.
+
+Al cancelar, «Mis compras» se actualiza ante cualquier respuesta del servidor (T2), y las casillas del código entran en 320 px.
+
 ## Dinero (regla 91.6)
 1. **Asientos** (los genera el servidor; compra de 45,00 con una comisión sintética de 3,33 %): debe 45,00 a la persona; haber 43,50
    al comercio y 1,50 a ingresos. Dos compras: 90,00 = 90,00, y ningún asiento descuadrado en el mayor.
@@ -96,12 +101,13 @@ Riesgo residual: una captura de pantalla del código sigue siendo posible; vence
 - [evidencia/regresion.txt](./evidencia/regresion.txt) · [evidencia/contrato-e3.txt](./evidencia/contrato-e3.txt)
 
 ## No cubierto
-- En Chromium la sesión ya estaba abierta y la confirmación usó un cuadro de prueba. Corrieron 5 de los 17 servicios. A 820 px la
+- En Chromium la sesión ya estaba abierta. Corrieron 5 de los 17 servicios. A 820 px la
   versión web usa su marco de teléfono: la tableta nativa solo está en capturas con el doble.
-- Fotos y audios del chat contra el servicio de E5, y el reproductor real en Android, iOS y web. La operación nueva está en la
-  rama `claude/e5-soporte-20261225-h2`: ese PR tiene que entrar antes que este.
+- El reproductor de audio en Android e iOS: sonó en la versión web. Fotos y audios necesitan la rama
+  `claude/e5-soporte-20261225-h2`: ese PR tiene que entrar antes que este.
 - El chat en vivo: el servidor respondía 500 al emitir el boleto; lo corrige E5.
-- La segunda confirmación con la hoja de E2: en el recorrido el desafío lo abrió la prueba, no la pantalla.
+- Una compra que quedó pendiente porque nucleo no respondió, y cuya confirmación ya no está: el servidor la cierra solo; a los 14
+  minutos seguía pendiente, sin plata apartada, y no se esperó el final.
 - Teléfono, TalkBack/VoiceOver, GPS, escaneo del QR por el portal del socio (E3) y teselas reales del mapa.
 - Fluidez al desplazar con fotos reales (`--profile`); se midió que la lista es perezosa, no los cuadros por segundo.
 - E2E (`integration_test`, patrol).
