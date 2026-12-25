@@ -197,7 +197,7 @@ class CU25PlazoFrenadoTest extends BaseDeCuentaBloqueada {
 
     @Test
     @DisplayName(
-            "pacto con notificaciones · productor: el aviso por volver lleva los campos del pacto y los dos opcionales")
+            "Dada una cuenta que vuelve con un plazo pendiente · Cuando se publica el aviso nuevo · Entonces lleva los campos del pacto con notificaciones y los dos que solo van en ese caso")
     void pactoAlVolver() throws Exception {
         Caso c = conPlazoCorriendo();
         cambia(c, Acceso.NINGUNO, Duration.ofDays(1));

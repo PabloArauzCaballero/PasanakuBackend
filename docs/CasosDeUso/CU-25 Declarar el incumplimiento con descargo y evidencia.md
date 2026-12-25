@@ -395,6 +395,14 @@ Entonces empieza su plazo y la restriccion se levanta
 Dada una persona con el plazo frenado por una suspension
 Cuando abre su caso en la app varias veces
 Entonces no se anota ninguna constancia hasta que recupera la cuenta
+
+Dado un plazo que ya se habia recordado
+Cuando la cuenta se bloquea, vuelve y el plazo empieza de nuevo
+Entonces se recuerda otra vez con la fecha nueva, y durante el freno no se avisa nada
+
+Dada una cuenta que vuelve con un plazo pendiente
+Cuando se publica el aviso nuevo
+Entonces lleva los campos del pacto con notificaciones y los dos que solo van en ese caso
 ```
 
 ## Ver también
