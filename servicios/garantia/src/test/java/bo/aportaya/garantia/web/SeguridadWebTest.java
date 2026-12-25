@@ -29,6 +29,12 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
+    private bo.aportaya.garantia.aplicacion.AvisarDeNuevo avisarDeNuevo;
+
+    @MockitoBean
+    private bo.aportaya.garantia.aplicacion.ConsultarMisExpedientes misExpedientes;
+
+    @MockitoBean
     private CU25DeclararIncumplimiento cu25DeclararIncumplimiento;
 
     @MockitoBean

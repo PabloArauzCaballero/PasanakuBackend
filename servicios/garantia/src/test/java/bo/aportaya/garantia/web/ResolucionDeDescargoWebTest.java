@@ -47,6 +47,12 @@ class ResolucionDeDescargoWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.garantia.aplicacion.AvisarDeNuevo avisarDeNuevo;
+
+    @MockitoBean
+    private bo.aportaya.garantia.aplicacion.ConsultarMisExpedientes misExpedientes;
+
+    @MockitoBean
     private CU25DeclararIncumplimiento cu25;
 
     @MockitoBean

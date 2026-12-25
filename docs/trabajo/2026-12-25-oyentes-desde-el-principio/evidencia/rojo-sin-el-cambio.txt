@@ -1,0 +1,16 @@
+# Con la configuracion de dev (Kafka usa latest): el evento publicado antes del primer arranque no se procesa
+CU29AntesDeArrancarKafkaTest > rechaza perder lo publicado antes del primer arranque: lo procesa una sola vez FAILED
+    expected: 1
+     but was: 0
+CUAccesosAntesDeArrancarKafkaTest > rechaza perder lo publicado antes del primer arranque: lo procesa una sola vez FAILED
+    expected: 1
+     but was: 0
+CU22AntesDeArrancarKafkaTest > rechaza perder lo publicado antes del primer arranque: lo procesa una sola vez FAILED
+    expected: 1
+     but was: 0
+CU139AntesDeArrancarKafkaTest > rechaza perder lo publicado antes del primer arranque: lo procesa una sola vez FAILED
+    expected: 1
+     but was: 0
+CU72AntesDeArrancarKafkaTest > rechaza perder lo publicado antes del primer arranque: lo procesa una sola vez FAILED
+    expected: 1
+     but was: 0

@@ -96,6 +96,9 @@ DE_DESARROLLO = {
     # servicio no emite/valida. En el entorno desplegado las pone el almacen de secretos.
     "INVITACIONES_CLAVE": "invitaciones-local-no-es-la-de-produccion-0001",
     "QR_INTERNO_CLAVE": "qr-interno-local-no-es-el-de-produccion-0001",
+    # identidad y notificaciones: cifra el correo confirmado que viaja en el evento. La misma en los dos.
+    "CONTACTO_LLAVES": "1:contacto-local-no-es-la-de-produccion-0001",
+    "CONTACTO_LLAVE_VIGENTE": "1",
     # Inversiones (SINTETICO): el aliado queda DESHABILITADO. Es el unico modo que arranca en un
     # entorno productivo (GuardiaDeProduccion) y no hay aliado contratado (DR-INV-01).
     # B-20 (EJEC10) · fin de la convivencia del segundo factor de operador (autorizar entrega,
@@ -273,6 +276,8 @@ DE_DESARROLLO = {
     "URL_BACKOFFICE": "http://localhost:4200",
     # notificaciones · L4: en desarrollo el correo es el simulado y el despachador queda como estaba (apagado).
     "NOTIFICACIONES_CORREO_PROVEEDOR": "simulado",
+    "NOTIFICACIONES_CORREO_TOPE_DIARIO": "500",
+    "NOTIFICACIONES_CORREO_RESERVADO": "200",
     "NOTIFICACIONES_DESPACHO_HABILITADO": "false",
     # grupos · interruptores de decision pendiente: en desarrollo conservan el comportamiento de TEST.
     "ADMISION_HUMANA_OBLIGATORIA": "false",
@@ -290,6 +295,8 @@ DE_DESARROLLO = {
     # garantia · expediente automatico de CU-25 por aportes.cuota_en_mora (P-16, EJEC-19b R19-02): ENCENDIDO desde EJEC-19d,
     # cuando grupos expuso el titular del participante (consultarTitularDelParticipante, TitularDelParticipantePorHttp).
     "EXPEDIENTE_AUTOMATICO_HABILITADO": "true",
+    "EXPEDIENTE_AVISAR_DE_NUEVO_HABILITADO": "true",
+    "EXPEDIENTE_AVISOS_DE_PLAZO_HABILITADO": "true",
     "EXIGIR_CUENTA_DE_SERVICIO": "false",
     # identidad · F1.L4.M13: piso de tiempo de las respuestas uniformes del alta y tope diario de avisos al dueño.
     # identidad · D39: codigo por correo para operadores (solo TEST); apagado en desarrollo.
@@ -442,6 +449,8 @@ DE_ENTORNO = {
     # notificaciones · L4: proveedor de CORREO. `simulado` por omision (no sale nada); `gmail_api` manda por la API de
     # Gmail con las mismas GMAIL_* de identidad, y sin ellas notificaciones no arranca.
     "NOTIFICACIONES_CORREO_PROVEEDOR": "${NOTIFICACIONES_CORREO_PROVEEDOR:-simulado}",
+    "NOTIFICACIONES_CORREO_TOPE_DIARIO": "${NOTIFICACIONES_CORREO_TOPE_DIARIO:-500}",
+    "NOTIFICACIONES_CORREO_RESERVADO": "${NOTIFICACIONES_CORREO_RESERVADO:-200}",
     # notificaciones · L4: el despachador de cola_envio (CU-83) nace ENCENDIDO en el desplegado; sin el no sale ningun
     # mensaje. Se apaga con NOTIFICACIONES_DESPACHO_HABILITADO=false.
     "NOTIFICACIONES_DESPACHO_HABILITADO": "${NOTIFICACIONES_DESPACHO_HABILITADO:-true}",
@@ -454,6 +463,9 @@ DE_ENTORNO = {
     # Secretos nuevos: se cargan en Coolify; el servicio no levanta sin ellos (regla 90.3.4).
     "INVITACIONES_CLAVE": "${INVITACIONES_CLAVE}",
     "QR_INTERNO_CLAVE": "${QR_INTERNO_CLAVE}",
+    # Opcional: sin ella los servicios arrancan, lo avisan y los avisos por correo no salen.
+    "CONTACTO_LLAVES": "${CONTACTO_LLAVES:-}",
+    "CONTACTO_LLAVE_VIGENTE": "${CONTACTO_LLAVE_VIGENTE:-}",
     # Inversiones queda con el aliado DESHABILITADO hasta que exista uno contratado (DR-INV-01).
     "INVERSIONES_ALIADO_MODO": "deshabilitado",
     # Inversiones NUEVAS apagadas en todos los ambientes (decision del usuario 2026-12-25, ADR-094). No frena rescates.
@@ -571,6 +583,8 @@ DE_ENTORNO = {
     "MODELO_A_HABILITADO": "${MODELO_A_HABILITADO:-false}",
     # garantia · expediente automatico de CU-25 (P-16, EJEC-19b R19-02): ENCENDIDO desde EJEC-19d (grupos expone el titular).
     "EXPEDIENTE_AUTOMATICO_HABILITADO": "${EXPEDIENTE_AUTOMATICO_HABILITADO:-true}",
+    "EXPEDIENTE_AVISAR_DE_NUEVO_HABILITADO": "${EXPEDIENTE_AVISAR_DE_NUEVO_HABILITADO:-true}",
+    "EXPEDIENTE_AVISOS_DE_PLAZO_HABILITADO": "${EXPEDIENTE_AVISOS_DE_PLAZO_HABILITADO:-true}",
     "EXIGIR_CUENTA_DE_SERVICIO": "${EXIGIR_CUENTA_DE_SERVICIO:-false}",
     # identidad · D39: codigo por correo para operadores, SOLO TEST. Opcional (`:-false`): produccion no lo carga.
     "IDENTIDAD_FACTOR_CORREO_OPERADOR": "${IDENTIDAD_FACTOR_CORREO_OPERADOR:-false}",

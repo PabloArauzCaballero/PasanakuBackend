@@ -2,7 +2,7 @@
  "productor": "nucleo-financiero",
  "consumidor": "notificaciones",
  "version": 1,
- "descripcion": "B-42 (EJEC-12, 2026-12-02). El mayor no aplico el pago (saldo insuficiente): notificaciones CANCELA los avisos APORTE_ACREDITADO preparados para ese pago. No avisa el rechazo: APORTE_RECHAZADO existe en el catalogo pero esa decision (y su texto con {{motivo}} y {{fecha_limite}}) no es parte de B-42. Productor: ConsumoDeAportes (nucleo-financiero). Consumidor: AvisosDelCiclo via ConsumidorDeAvisosDelCicloKafka. Lo lee ConsumidorDeAvisosDelCicloKafkaTest#pactoDelNoAplicado.",
+ "descripcion": "B-42 (EJEC-12, 2026-12-02). El mayor no aplico el pago (saldo insuficiente): notificaciones CANCELA los avisos APORTE_ACREDITADO preparados para ese pago. El rechazo lo avisa aparte aportes.aporte_compensado (aportes-notificaciones-aporte-compensado.json). Productor: ConsumoDeAportes (nucleo-financiero). Consumidor: AvisosDelCiclo via ConsumidorDeAvisosDelCicloKafka. Lo lee ConsumidorDeAvisosDelCicloKafkaTest#pactoDelNoAplicado.",
  "topico": "aportaya.nucleo_financiero.aporte_no_aplicado",
  "tipo": "nucleo_financiero.aporte_no_aplicado",
  "agregado": "obligacion_aporte",
