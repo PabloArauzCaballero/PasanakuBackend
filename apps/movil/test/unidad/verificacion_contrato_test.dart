@@ -86,6 +86,7 @@ void main() {
         return true;
       },
     );
+    expect(find.textContaining('Tocá «Actualizar»'), findsOneWidget);
     await tester.tap(boton);
     await tester.pumpAndSettle();
     expect(abierta, apk);

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -43,6 +44,13 @@ class _CapaDeAvisoDeContratoState extends ConsumerState<CapaDeAvisoDeContrato> {
     if (mounted) setState(() => _noAbrio = !abrio);
   }
 
+  String _comoActualizar(Uri? descarga) {
+    if (descarga != null) return 'Tocá «Actualizar», bajala e instalala.';
+    return kIsWeb
+        ? 'Volvé a cargar la página para usarla.'
+        : 'Actualizala para seguir operando sin problemas.';
+  }
+
   @override
   Widget build(BuildContext context) {
     final child = widget.child;
@@ -77,8 +85,8 @@ class _CapaDeAvisoDeContratoState extends ConsumerState<CapaDeAvisoDeContrato> {
                       _noAbrio
                           ? 'No pudimos abrir la descarga. Entrá desde el '
                                 'navegador a $descarga'
-                          : 'Hay una versión nueva de AportaYa. Actualizala '
-                                'para seguir operando sin problemas.',
+                          : 'Hay una versión nueva de AportaYa. '
+                                '${_comoActualizar(descarga)}',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: colores.onErrorContainer,
                       ),
