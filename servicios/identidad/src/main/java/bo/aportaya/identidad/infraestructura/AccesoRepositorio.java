@@ -139,6 +139,8 @@ public class AccesoRepositorio {
                 .where(FACTOR_MFA.USUARIO_ID.eq(usuarioId))
                 .and(FACTOR_MFA.ACTIVO.isTrue())
                 .and(FACTOR_MFA.CONFIRMADO_EN.isNotNull())
+                // CU-195: un codigo de respaldo acompana al factor, no es el factor de la cuenta.
+                .and(FACTOR_MFA.TIPO.ne("RESPALDO"))
                 .orderBy(FACTOR_MFA.ES_PRINCIPAL.desc())
                 .limit(1)
                 .fetchOptional(FACTOR_MFA.TIPO);

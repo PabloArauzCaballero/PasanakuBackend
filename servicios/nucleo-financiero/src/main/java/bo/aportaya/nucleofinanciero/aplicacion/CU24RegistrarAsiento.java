@@ -64,6 +64,7 @@ public class CU24RegistrarAsiento {
 
         List<PartidaResuelta> resueltas =
                 entrada.partidas().stream().map(p -> resolver(dsl, p)).toList();
+        cuentas.bloquear(dsl, resueltas.stream().map(PartidaResuelta::cuentaId).toList());
 
         AsientoRepositorio.AsientoCreado asiento = asientos.crear(
                 dsl,
@@ -121,6 +122,11 @@ public class CU24RegistrarAsiento {
                         Map.of("asientoId", asientoOriginalId)));
 
         List<AsientoRepositorio.MovimientoExistente> movimientos = asientos.movimientosDe(dsl, asientoOriginalId);
+        cuentas.bloquear(
+                dsl,
+                movimientos.stream()
+                        .map(AsientoRepositorio.MovimientoExistente::cuentaId)
+                        .toList());
         String glosaReversa = descripcionDe("Reversa: " + motivo);
 
         AsientoRepositorio.AsientoCreado reversa = asientos.crear(

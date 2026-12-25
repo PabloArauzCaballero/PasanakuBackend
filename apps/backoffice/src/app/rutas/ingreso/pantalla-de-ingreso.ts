@@ -1,18 +1,20 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, Injector, afterNextRender, computed, inject, signal } from '@angular/core'
 import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { Campo } from '@aportaya/ui/campo/campo'
 import { CampoContrasena } from '@aportaya/ui/campo-contrasena/campo-contrasena'
-import { CampoOTP } from '@aportaya/ui/campo-otp/campo-otp'
 import { enfocarPrimerCampoAlCambiar } from '@aportaya/ui/foco/foco'
 import { Icono } from '@aportaya/ui/icono/icono'
-import { EntradaAutenticacionPlataformaEnum, FactorPresentadoTipoEnum } from 'clientes/angular/identidad'
+import { EntradaAutenticacionPlataformaEnum } from 'clientes/angular/identidad'
 import type { ErrorTraducido } from '../../nucleo/errores'
 import { Sesion } from '../../nucleo/sesion'
 import { crearAutenticar, huellaDeEstaPestana } from './dominio/cu04-autenticar'
 import { leerIdentificador } from './dominio/identificador'
+import { AVISOS, codigosParaEnviar, erroresDelPaso, modoSegunCodigo, TEXTOS_DEL_PASO, type ModoDeSegundoPaso } from './dominio/pasos-de-ingreso'
+import { PrimerAutenticador } from './autenticador/primer-autenticador'
 import { PanelDeMarca } from './panel-de-marca'
+import { SegundoPaso } from './segundo-paso'
 
 type Paso = 'credencial' | 'codigo'
 const MENSAJE_CREDENCIAL = 'El correo, el teléfono o la contraseña no coinciden.'
@@ -33,7 +35,7 @@ const MENSAJE_CREDENCIAL = 'El correo, el teléfono o la contraseña no coincide
 @Component({
   selector: 'ap-pantalla-de-ingreso',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, Campo, CampoContrasena, CampoOTP, Icono, PanelDeMarca, RouterLink],
+  imports: [Alerta, Boton, Campo, CampoContrasena, Icono, PanelDeMarca, PrimerAutenticador, RouterLink, SegundoPaso],
   template: `
     <main>
       <ap-panel-de-marca />
@@ -42,19 +44,18 @@ const MENSAJE_CREDENCIAL = 'El correo, el teléfono o la contraseña no coincide
         <div class="tarjeta">
           <div class="cabecera">
             <img class="simbolo" src="marca/isotipo-aporteo.png" alt="" width="48" height="48" decoding="async" />
-            <p class="ceja">{{ paso() === 'credencial' ? 'Acceso de operadores' : (tripleFactor() ? 'Verificación de superadministrador' : 'Segundo factor') }}</p>
-            <h1 id="titulo-ingreso">{{ paso() === 'credencial' ? 'Bienvenido de vuelta' : 'Confirmá que sos vos' }}</h1>
-            <p class="bajada">
-              {{ paso() === 'credencial' ? 'Ingresá con tu correo o tu teléfono para entrar al backoffice.' : (porCorreo() ? 'Ingresá el código que te enviamos al correo.' : tripleFactor() ? 'Ingresá el código del correo y el de tu aplicación de autenticación.' : 'Ingresá el código de 6 dígitos de tu aplicación de autenticación.') }}
-            </p>
+            <p class="ceja">{{ paso() === 'credencial' ? 'Acceso de operadores' : textos().ceja }}</p>
+            <h1 id="titulo-ingreso" tabindex="-1">{{ permiso() ? 'Activá tu autenticador' : paso() === 'credencial' ? 'Bienvenido de vuelta' : 'Confirmá que sos vos' }}</h1>
+            <p class="bajada">{{ permiso() ? 'Es un paso único. Tenés unos minutos para completarlo.' : paso() === 'credencial' ? 'Ingresá con tu correo o tu teléfono para entrar al backoffice.' : conRespaldo() && modo() === 'totp' ? 'Ingresá uno de los códigos de respaldo que guardaste.' : textos().bajada }}</p>
           </div>
 
+          @if (permiso(); as p) {
+            <ap-primer-autenticador [permiso]="p" (terminado)="alActivar($event)" />
+          } @else {
           @if (error(); as e) {
             <ap-alerta tono="error">{{ e }}</ap-alerta>
-          } @else if (cerradaPorClave && paso() === 'credencial') {
-            <ap-alerta tono="info">Tu sesión se cerró porque cambiaste tu clave; entrá con tu clave nueva.</ap-alerta>
-          } @else if (cerradaPorInactividad && paso() === 'credencial') {
-            <ap-alerta tono="info">Cerramos tu sesión porque pasaron 15 minutos sin actividad. Ingresá de nuevo y volvés a la pantalla en la que estabas.</ap-alerta>
+          } @else if (aviso(); as a) {
+            <ap-alerta [tono]="a.tono">{{ a.texto }}</ap-alerta>
           }
 
           <form (submit)="$event.preventDefault(); enviar()" novalidate>
@@ -70,26 +71,19 @@ const MENSAJE_CREDENCIAL = 'El correo, el teléfono o la contraseña no coincide
               />
               <ap-campo-contrasena [(valor)]="credencial" [error]="errorCredencial()" />
             } @else {
-              @if (tripleFactor()) {
-                <p>Código del correo</p>
-                <ap-campo-otp etiqueta="Código del correo" [(valor)]="codigoCorreo" [error]="errorCorreo()" />
-                <p>Código del autenticador</p>
-              }
-              <ap-campo-otp [etiqueta]="porCorreo() ? 'Código del correo' : 'Código del autenticador'" [(valor)]="codigo" [error]="errorCodigo()" (completado)="enviar()" />
-              @if (tripleFactor() || porCorreo()) {
-                <ap-boton variante="enlace" [deshabilitado]="enviando()" (pulsado)="reenviar()">Enviar otro código por correo</ap-boton>
-              }
+              <ap-segundo-paso [modo]="modo()" [conRespaldo]="conRespaldo()" [enviando]="enviando()" [(codigo)]="codigo" [(codigoCorreo)]="codigoCorreo" [errorCodigo]="errorCodigo()" [errorCorreo]="errorCorreo()" (completado)="enviar()" (alternar)="alternarRespaldo()" (reenviar)="reenviar()" />
             }
 
             <ap-boton variante="primario" tipo="submit" [icono]="paso() === 'credencial' ? 'flechaDerecha' : 'candado'" [ancho]="true" [cargando]="enviando()" [deshabilitado]="enviando()">
-              {{ paso() === 'credencial' ? 'Continuar' : 'Entrar' }}
+              {{ paso() === 'credencial' || modo() === 'enrolar' ? 'Continuar' : 'Entrar' }}
             </ap-boton>
 
             @if (paso() === 'codigo') {
               <ap-boton variante="enlace" icono="flechaIzquierda" [ancho]="true" (pulsado)="volver()">Usar otra cuenta</ap-boton>
             }
           </form>
-          @if (paso() === 'credencial') { <a class="recuperar" routerLink="/acceso/recuperar">No puedo entrar</a> }
+          @if (paso() === 'credencial' || conRespaldo()) { <a class="recuperar" routerLink="/acceso/recuperar">No puedo entrar</a> }
+          }
 
           <p class="nota">
             <ap-icono nombre="candado" tamano="s4" />
@@ -105,19 +99,21 @@ const MENSAJE_CREDENCIAL = 'El correo, el teléfono o la contraseña no coincide
 export class PantallaDeIngreso {
   private readonly autenticar = crearAutenticar()
   private readonly sesion = inject(Sesion); private readonly router = inject(Router); private readonly route = inject(ActivatedRoute)
-  private readonly huella = huellaDeEstaPestana()
+  private readonly huella = huellaDeEstaPestana(); private readonly injector = inject(Injector)
 
   protected readonly paso = signal<Paso>('credencial')
   protected readonly foco = enfocarPrimerCampoAlCambiar(this.paso) // WCAG 2.4.3: el foco no se pierde al cambiar de paso
   protected readonly identificador = signal(''); protected readonly credencial = signal(''); protected readonly codigo = signal('')
-  protected readonly tripleFactor = signal(false); protected readonly porCorreo = signal(false)
+  protected readonly modo = signal<ModoDeSegundoPaso>('totp'); protected readonly conRespaldo = signal(false)
+  protected readonly textos = computed(() => TEXTOS_DEL_PASO[this.modo()])
+  /** CU-194: el permiso de enrolamiento. Solo en memoria; no es una sesión. */
+  protected readonly permiso = signal<string | null>(null); protected readonly activado = signal(false)
   protected readonly codigoCorreo = signal(''); protected readonly errorCorreo = signal<string | undefined>(undefined)
   protected readonly enviando = signal(false)
   protected readonly error = signal<string | null>(null)
-  /** ADR-038 §1: el shell cerró la sesión por inactividad y lo dice acá, no con un silencio. */
-  protected readonly cerradaPorInactividad = this.route.snapshot.queryParamMap.get('motivo') === 'inactividad'
-  /** GU-C: cambiar la clave cierra todas las sesiones (R-SEG-11); la pantalla de cambio vuelve acá con este motivo. */
-  protected readonly cerradaPorClave = this.route.snapshot.queryParamMap.get('motivo') === 'clave'
+  /** ADR-038 §1 y R-SEG-11: quien cerró la sesión vuelve acá con su motivo, y se dice; no es un silencio. */
+  private readonly motivo = this.route.snapshot.queryParamMap.get('motivo') ?? ''
+  protected readonly aviso = computed(() => (this.paso() !== 'credencial' ? undefined : this.activado() ? AVISOS['activado'] : AVISOS[this.motivo]))
   protected readonly errorIdentificador = signal<string | undefined>(undefined)
   // Cada error de forma va con su campo (95.3.1); el del servidor, que no dice qué dato falló, va en la alerta.
   protected readonly errorCredencial = signal<string | undefined>(undefined); protected readonly errorCodigo = signal<string | undefined>(undefined)
@@ -129,8 +125,9 @@ export class PantallaDeIngreso {
     const lectura = leerIdentificador(this.identificador())
     this.errorIdentificador.set(lectura.ok ? undefined : lectura.error)
     this.errorCredencial.set(this.credencial().length < 8 ? 'La contraseña tiene al menos 8 caracteres.' : undefined)
-    this.errorCodigo.set(this.paso() === 'codigo' && this.codigo().length !== 6 ? 'El código tiene 6 dígitos: completalo para entrar.' : undefined)
-    this.errorCorreo.set(this.tripleFactor() && this.paso() === 'codigo' && !/^\d{6}$/.test(this.codigoCorreo()) ? 'Completá los 6 dígitos del correo.' : undefined)
+    const escritos = this.paso() === 'codigo' ? { modo: this.modo(), conRespaldo: this.conRespaldo(), codigo: this.codigo(), codigoCorreo: this.codigoCorreo() } : null
+    const errores = escritos ? erroresDelPaso(escritos) : {}
+    this.errorCodigo.set(errores.codigo); this.errorCorreo.set(errores.correo)
     if (!lectura.ok || this.errorCredencial() || this.errorCodigo() || this.errorCorreo()) return
 
     this.enviando.set(true)
@@ -139,28 +136,22 @@ export class PantallaDeIngreso {
       credencial: this.credencial(),
       huellaDispositivo: this.huella,
       plataforma: EntradaAutenticacionPlataformaEnum.Web,
-      ...(this.tripleFactor() && this.paso() === 'codigo' ? { codigoCorreo: this.codigoCorreo() } : {}),
-      ...(this.paso() === 'codigo' ? { factor: { tipo: FactorPresentadoTipoEnum.Totp, valor: this.codigo() } } : {}),
+      ...(escritos ? codigosParaEnviar(escritos) : {}),
     }).subscribe({
       next: (salida) => {
         this.enviando.set(false)
-        if (salida.requiereFactorAdicional || !salida.tokenAcceso) {
-          this.pedirCodigo()
-          return
-        }
+        if (salida.enrolamiento) return this.abrirEnrolamiento(salida.enrolamiento.token)
+        if (salida.requiereFactorAdicional || !salida.tokenAcceso) return this.pedirCodigo()
         this.sesion.abrirConToken(salida.tokenAcceso)
-        this.credencial.set('')
-        this.codigoCorreo.set('')
-        this.codigo.set('')
+        this.credencial.set(''); this.codigoCorreo.set(''); this.codigo.set('')
         void this.router.navigateByUrl(this.destinoTrasIngreso())
       },
       error: (e: ErrorTraducido) => {
         this.enviando.set(false)
-        if (e.codigo === 'AP-CU04-03' || e.codigo === 'AP-CU04-10' || e.codigo === 'AP-CU04-13') {
-          this.tripleFactor.set(e.codigo === 'AP-CU04-13')
-          this.porCorreo.set(e.codigo === 'AP-CU04-10')
-          this.pedirCodigo()
-          return
+        const modo = modoSegunCodigo(e.codigo)
+        if (modo) {
+          this.modo.set(modo)
+          return this.pedirCodigo()
         }
         if (this.paso() === 'codigo') this.codigo.set('')
         // Un 401 sin código en el ingreso no es «tu sesión venció»: es la credencial (sin decir cuál dato falló).
@@ -171,7 +162,7 @@ export class PantallaDeIngreso {
 
   protected volver(): void {
     this.paso.set('credencial')
-    this.tripleFactor.set(false); this.porCorreo.set(false); this.codigoCorreo.set(''); this.errorCorreo.set(undefined)
+    this.modo.set('totp'); this.conRespaldo.set(false); this.codigoCorreo.set(''); this.errorCorreo.set(undefined)
     this.credencial.set('')
     this.codigo.set('')
     this.error.set(null)
@@ -181,6 +172,20 @@ export class PantallaDeIngreso {
   protected reenviar(): void {
     this.codigoCorreo.set(''); this.codigo.set(''); this.errorCorreo.set(undefined)
     this.paso.set('credencial'); this.enviar()
+  }
+
+  protected alternarRespaldo(): void {
+    this.conRespaldo.update((v) => !v); this.codigo.set(''); this.errorCodigo.set(undefined); this.error.set(null)
+  }
+
+  /** CU-194: la clave ya no hace falta; el permiso vive acá hasta que se usa. */
+  private abrirEnrolamiento(token: string): void {
+    this.credencial.set(''); this.codigo.set(''); this.permiso.set(token)
+    afterNextRender(() => document.getElementById('titulo-ingreso')?.focus(), { injector: this.injector })
+  }
+
+  protected alActivar(activo: boolean): void {
+    this.permiso.set(null); this.volver(); this.activado.set(activo)
   }
 
   private pedirCodigo(): void {
