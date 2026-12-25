@@ -70,6 +70,7 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU19-03': 'Ese reembolso ya se resolvió. Actualizá la lista.',
   'AP-CU19-04': 'Este reembolso lo pediste vos: lo tiene que autorizar otra persona.',
   'AP-CU19-08': 'Contá por qué, con al menos 20 letras.',
+  'AP-CU19-09': 'Esa cuota es tuya o la pagaste vos: el reembolso lo decide otra persona.',
   'AP-CU33-01': 'Ese importe es más de lo que queda por devolver de la comisión.',
   'AP-CU33-03': 'La factura de esa comisión todavía no se envió: primero sale la factura y después la nota de crédito.',
   'AP-CU33-04': 'Esta devolución la pediste vos: la tiene que autorizar otra persona.',

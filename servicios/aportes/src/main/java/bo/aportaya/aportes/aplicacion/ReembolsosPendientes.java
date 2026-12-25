@@ -43,7 +43,8 @@ public class ReembolsosPendientes {
                                 p,
                                 tomado.menos(p.monto()),
                                 p.montoDelPago().menos(tomado),
-                                p.solicitadoPor().equals(ctx.usuarioId()));
+                                p.solicitadoPor().equals(ctx.usuarioId()),
+                                ctx.usuarioId().equals(p.quienPago()));
                     })
                     .toList();
             return new Pagina(items, filas.size() > limite);
@@ -51,7 +52,7 @@ public class ReembolsosPendientes {
     }
 
     /** {@code otros}: los demas reembolsos del mismo pago, hechos o pedidos. {@code queda}: lo libre despues de todos. */
-    public record Fila(PendienteDeReembolso pendiente, Dinero otros, Dinero queda, boolean loPidio) {}
+    public record Fila(PendienteDeReembolso pendiente, Dinero otros, Dinero queda, boolean loPidio, boolean loPago) {}
 
     public record Pagina(List<Fila> items, boolean hayMas) {}
 }

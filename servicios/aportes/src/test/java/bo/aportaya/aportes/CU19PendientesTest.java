@@ -115,7 +115,7 @@ class CU19PendientesTest extends BaseDeAportes {
                         + fila.queda())
                 .isEqualTo("40.00 100.00 35.00 25.00");
 
-        transaccion.execute(t -> reembolsoCU.aprobar(primero, responsable(otra)));
+        transaccion.execute(t -> aprobacionCU.aprobar(primero, responsable(otra)));
 
         assertThat(uno(otra, primero)).isEmpty();
         Fila resto = uno(otra, segundo).orElseThrow();

@@ -48,6 +48,9 @@ class PagosEnrutamientoYWebhookWebTest {
     private CU19ReembolsarPago cu19;
 
     @MockitoBean
+    private bo.aportaya.aportes.aplicacion.CU19AprobarReembolso aprobacion;
+
+    @MockitoBean
     private CU99EnrutarProveedor cu99;
 
     @MockitoBean

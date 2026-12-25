@@ -40,7 +40,7 @@ class CU19ReversaDelPagoTest extends BaseDeReversaDeAporte {
 
     private void aprobar(UUID reembolso) {
         var otro = contextoDe(fixtura.usuario());
-        transaccion.execute(t -> reembolsoCU.aprobar(reembolso, otro));
+        transaccion.execute(t -> aprobacionCU.aprobar(reembolso, otro));
     }
 
     private boolean elLibroNoLoHizo(Caso c, UUID reembolso) {

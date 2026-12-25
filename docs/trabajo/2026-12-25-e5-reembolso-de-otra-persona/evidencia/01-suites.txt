@@ -1,0 +1,4 @@
+> Task :servicios:aportes:integrationTest
+> Task :servicios:aportes:webTest
+BUILD SUCCESSFUL in 3m 23s
+aportes 748 pruebas, 0 fallas · grupos 882, 0 · backoffice 2055, 0 · simulado 684, 0

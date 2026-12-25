@@ -39,7 +39,9 @@ class CU19RechazoTest extends BaseDeAportes {
             new ObligacionRepositorio(),
             new RechazoDeReembolsoRepositorio(),
             new AuditoriaRepositorio(),
-            Reloj.delSistema());
+            Reloj.delSistema(),
+            interesCU,
+            transaccion.getTransactionManager());
 
     @AfterEach
     void limpiar() {
@@ -131,7 +133,7 @@ class CU19RechazoTest extends BaseDeAportes {
                         "SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.reembolso_ejecutado' AND agregado_id = ?",
                         reembolso))
                 .isZero();
-        falla("AP-CU19-03", () -> transaccion.execute(t -> reembolsoCU.aprobar(reembolso, responsable(otra))));
+        falla("AP-CU19-03", () -> transaccion.execute(t -> aprobacionCU.aprobar(reembolso, responsable(otra))));
         falla("AP-CU19-03", () -> rechaza(fixtura.usuario(), reembolso, true));
         // El tope volvio entero: se puede pedir otro por todo el pago.
         assertThat(pide(duena, pago, "100.00")).isNotEqualTo(reembolso);
@@ -167,7 +169,7 @@ class CU19RechazoTest extends BaseDeAportes {
                     rechazo.rechazar(reembolso, "   no va               ", true, responsable(otra));
                     return null;
                 }));
-        transaccion.execute(t -> reembolsoCU.aprobar(reembolso, responsable(otra)));
+        transaccion.execute(t -> aprobacionCU.aprobar(reembolso, responsable(otra)));
         falla("AP-CU19-03", () -> rechaza(otra, reembolso, true));
     }
 
@@ -180,7 +182,7 @@ class CU19RechazoTest extends BaseDeAportes {
         UUID reembolso = pide(duena, pagoDe(duena), "40.00");
         List<Callable<Boolean>> dos = List.of(
                 () -> gana(() -> rechaza(una, reembolso, true)),
-                () -> gana(() -> transaccion.execute(t -> reembolsoCU.aprobar(reembolso, responsable(otra)))));
+                () -> gana(() -> transaccion.execute(t -> aprobacionCU.aprobar(reembolso, responsable(otra)))));
         int ganaron = 0;
         try (var hilos = Executors.newFixedThreadPool(2)) {
             for (var f : hilos.invokeAll(dos)) {

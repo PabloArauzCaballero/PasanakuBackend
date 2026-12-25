@@ -79,7 +79,7 @@ class CU19Test extends BaseDeAportes {
                 soporte));
         ContextoSesion aprobador = contextoDe(fixtura.usuario());
 
-        var ejecucion = transaccion.execute(t -> reembolsoCU.aprobar(solicitud.reembolsoId(), aprobador));
+        var ejecucion = transaccion.execute(t -> aprobacionCU.aprobar(solicitud.reembolsoId(), aprobador));
 
         assertThat(ejecucion.estadoObligacion()).isEqualTo("PENDIENTE");
         assertThat(contar("SELECT monto_pagado::int FROM aportes.obligacion_aporte WHERE id = ?", c.obligacion()))
@@ -128,7 +128,7 @@ class CU19Test extends BaseDeAportes {
                 soporte));
         UUID webhook = UUID.randomUUID();
 
-        transaccion.execute(t -> reembolsoCU.aprobar(solicitud.reembolsoId(), aprobador));
+        transaccion.execute(t -> aprobacionCU.aprobar(solicitud.reembolsoId(), aprobador));
         boolean primeraConfirmacion = transaccion.execute(t -> consumidos.registrar(dsl, webhook, "proveedor-pago"));
         boolean segundaConfirmacion = transaccion.execute(t -> consumidos.registrar(dsl, webhook, "proveedor-pago"));
 
@@ -177,14 +177,14 @@ class CU19Test extends BaseDeAportes {
                 soporte));
         ContextoSesion aprobador = contextoDe(fixtura.usuario());
 
-        var primera = transaccion.execute(t -> reembolsoCU.aprobar(solicitud.reembolsoId(), aprobador));
+        var primera = transaccion.execute(t -> aprobacionCU.aprobar(solicitud.reembolsoId(), aprobador));
 
         // F1.L1.M09: el reintento de quien ya aprobo es idempotente (misma respuesta, sin efecto nuevo);
         // cualquier otra aprobacion sobre el reembolso ya ejecutado se rechaza.
-        var reintento = transaccion.execute(t -> reembolsoCU.aprobar(solicitud.reembolsoId(), aprobador));
+        var reintento = transaccion.execute(t -> aprobacionCU.aprobar(solicitud.reembolsoId(), aprobador));
         assertThat(reintento).isEqualTo(primera);
         ContextoSesion otro = contextoDe(fixtura.usuario());
-        assertThatThrownBy(() -> transaccion.execute(t -> reembolsoCU.aprobar(solicitud.reembolsoId(), otro)))
+        assertThatThrownBy(() -> transaccion.execute(t -> aprobacionCU.aprobar(solicitud.reembolsoId(), otro)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("ya no esta solicitado");
         assertThat(contar("SELECT monto_pagado::int FROM aportes.obligacion_aporte WHERE id = ?", c.obligacion()))
@@ -203,7 +203,7 @@ class CU19Test extends BaseDeAportes {
         var primera = transaccion.execute(t -> reembolsoCU.solicitar(
                 new EntradaReembolso(c.pago(), bob("300.00"), "ERROR_MONTO", "reemb-" + java.util.UUID.randomUUID()),
                 soporte));
-        transaccion.execute(t -> reembolsoCU.aprobar(primera.reembolsoId(), aprobador));
+        transaccion.execute(t -> aprobacionCU.aprobar(primera.reembolsoId(), aprobador));
 
         assertThat(primera.disponibleRestante()).isEqualByComparingTo(bob("200.00"));
         assertThatThrownBy(() -> transaccion.execute(t -> reembolsoCU.solicitar(
@@ -236,7 +236,7 @@ class CU19Test extends BaseDeAportes {
                 new EntradaReembolso(c.pago(), bob("100.00"), "ERROR_MONTO", "reemb-" + java.util.UUID.randomUUID()),
                 soporte));
 
-        assertThatThrownBy(() -> transaccion.execute(t -> reembolsoCU.aprobar(solicitud.reembolsoId(), soporte)))
+        assertThatThrownBy(() -> transaccion.execute(t -> aprobacionCU.aprobar(solicitud.reembolsoId(), soporte)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("no puede ser quien lo solicito");
         assertThat(contar("SELECT monto_pagado::int FROM aportes.obligacion_aporte WHERE id = ?", c.obligacion()))
