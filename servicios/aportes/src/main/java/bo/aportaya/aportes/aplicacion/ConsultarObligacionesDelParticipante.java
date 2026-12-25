@@ -2,14 +2,11 @@ package bo.aportaya.aportes.aplicacion;
 
 import bo.aportaya.aportes.dominio.ObligacionAPagar;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
-import bo.aportaya.aportes.infraestructura.PagoEnProcesoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import java.time.LocalDate;
-import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
@@ -27,7 +24,6 @@ public class ConsultarObligacionesDelParticipante {
     private final Datos datos;
     private final ObligacionRepositorio obligaciones;
     private final PertenenciaDelParticipante pertenencia;
-    private final PagoEnProcesoRepositorio enProceso = new PagoEnProcesoRepositorio();
 
     public ConsultarObligacionesDelParticipante(
             Datos datos, ObligacionRepositorio obligaciones, PertenenciaDelParticipante pertenencia) {
@@ -63,11 +59,6 @@ public class ConsultarObligacionesDelParticipante {
         Optional<ObligacionAPagar> ultima = hayMas ? Optional.of(items.get(items.size() - 1)) : Optional.empty();
         return Optional.of(
                 new Pagina(List.copyOf(items), ultima.map(ObligacionAPagar::vence), ultima.map(ObligacionAPagar::id)));
-    }
-
-    /** De esas obligaciones, ya autorizadas, las que tienen un pago con saldo esperando el debito. */
-    public Set<UUID> conPagoEnProceso(Collection<UUID> propias, ContextoSesion ctx) {
-        return pertenencia.enLectura(() -> datos.conContexto(ctx, dsl -> enProceso.entre(dsl, propias)));
     }
 
     public record Pagina(

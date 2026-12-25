@@ -16,3 +16,8 @@ BUILD SUCCESSFUL in 7m 30s
 La primera corrida dio 102 fallas en aportes: pruebas que usaban un pago con saldo como «cuota ya pagada». Ninguna se borro ni
 se afloja: usan CobroConDebitoInmediato, un doble de nucleo que contesta al instante y pasa por la confirmacion real. Siete
 contaban filas de historial o esperaban PAGADO en la respuesta, y se ajustaron al comportamiento nuevo.
+
+== Correccion pedida por E2: leer la cuota y su pago en proceso en una sola consulta ==
+LECTURAS | {PENDIENTE en proceso=18, PAGADO=20}   (dos lectores mientras se confirma, 8 cuotas: nunca «pendiente y sin pago»)
+aportes  unitarias 128 · web 154 · barrido 4 · integracion 373 · contrato 6 y cobertura -> 0 fallas
+BUILD SUCCESSFUL in 3m 25s

@@ -4,12 +4,11 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
-import java.util.Collection;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import org.jooq.DSLContext;
+import org.jooq.Field;
+import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
 /**
@@ -33,6 +32,18 @@ public class PagoEnProcesoRepositorio {
     static final String SIN_PAGO_EN_PROCESO =
             " AND NOT EXISTS (SELECT 1 FROM aportes.pago q WHERE q.obligacion_id = o.id AND " + SIGUE_EN_PROCESO + ") ";
 
+    /**
+     * Para leer {@code obligacion_aporte}: va en la MISMA consulta que el estado de la cuota. En dos consultas, el debito podia
+     * confirmarse en el medio y mostrar «pendiente y sin pago en proceso» de una cuota recien pagada.
+     */
+    static final Field<Boolean> TIENE_UN_PAGO_EN_PROCESO = DSL.field(
+                    """
+                    EXISTS (SELECT 1 FROM aportes.pago q WHERE q.obligacion_id = obligacion_aporte.id AND
+                    """
+                            + SIGUE_EN_PROCESO + ")",
+                    Boolean.class)
+            .as("pago_en_proceso");
+
     public boolean hayEn(DSLContext dsl, UUID obligacionId) {
         return !dsl.fetch(
                         """
@@ -41,23 +52,6 @@ public class PagoEnProcesoRepositorio {
                                 + SIGUE_EN_PROCESO,
                         obligacionId)
                 .isEmpty();
-    }
-
-    /** De esas cuotas, las que tienen un pago esperando. */
-    public Set<UUID> entre(DSLContext dsl, Collection<UUID> obligaciones) {
-        if (obligaciones.isEmpty()) {
-            return Set.of();
-        }
-        return dsl
-                .fetch(
-                        """
-                        SELECT DISTINCT q.obligacion_id FROM aportes.pago q WHERE q.obligacion_id = ANY(?) AND
-                        """
-                                + SIGUE_EN_PROCESO,
-                        (Object) obligaciones.toArray(new UUID[0]))
-                .stream()
-                .map(f -> f.get(0, UUID.class))
-                .collect(Collectors.toUnmodifiableSet());
     }
 
     /** Lo que esa persona ya mando a pagar con su saldo y todavia no se debito. */

@@ -174,9 +174,9 @@
         {
           "nombre": "estadoPago",
           "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: EN_PROCESO, ACREDITADO, RECHAZADO, REVERSADO",
-          "descripcion": "3.0.0 · EN_PROCESO: falta el debito, no digas que esta pagada. ACREDITADO: pagada. RECHAZADO: no se cobro nada. Los demas son posteriores a un pago que ya valio."
+          "requerido": false,
+          "validacion": "Valores: EN_PROCESO, ACREDITADO, RECHAZADO, REVERSADO",
+          "descripcion": "3.0.0 · Viene siempre; no figura como obligatorio para no romper a los clientes ya generados. EN_PROCESO: falta el debito, no digas que esta pagada. ACREDITADO: pagada. RECHAZADO: no se cobro nada. Los demas son posteriores a un pago que ya valio."
         }
       ]
     },
@@ -1439,9 +1439,9 @@
         {
           "nombre": "pagoEnProceso",
           "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "3.0.0 · la persona ya mando a pagarla con su saldo y falta el debito; no se puede pagar otra vez."
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "3.0.0 · Viene siempre (opcional por la misma razon que `estadoPago`). La persona ya mando a pagarla con su saldo y falta el debito: no se puede pagar otra vez. Se lee junto con `estado`: si es false, `estado` ya es el definitivo."
         }
       ]
     },

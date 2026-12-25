@@ -17,7 +17,7 @@
 | H1.S2.M2 | Pacto del débito entre los dos servicios, las dos mitades | `*CUPactoDelDebitoConAportes*`, `*ConsumidorDeAportesAplicadosKafka*` | PASS |
 | H1.S2.M3 | En sesión restringida no vale ver billeteras de terceros (P3 de R1) | `*BilleteraSaldoWeb*` | PASS |
 | H1.S3.M1 | Sin respuesta de `nucleo-financiero` el pago sigue en proceso, se cuenta como trabado a los diez minutos y al volver se confirma | `*CU21PagoEnProceso*` | PASS |
-| H1.S3.M2 | Regresión de los dos servicios: 1.926 pruebas, 0 fallas | los cinco corredores y cobertura | PASS |
+| H1.S3.M2 | Regresión de los dos servicios: 1.928 pruebas, 0 fallas | los cinco corredores y cobertura | PASS |
 
 Salida: `evidencia/pruebas.txt`.
 
@@ -50,6 +50,8 @@ ninguna microtarea.
 - La app: la hace E2. Hasta que se actualice, muestra la cuota como pendiente después de pagar.
 
 ## Desvíos del plan
+- `estadoPago` y `pagoEnProceso` vienen siempre, pero el contrato los declara opcionales: como obligatorios, el cliente Dart generado no dejaba compilar pruebas de la app que está en `dev` (lo vio E2).
+- La cuota y su pago en proceso se leen en una sola consulta. En dos, un pago recién confirmado podía verse como «pendiente y sin pago» (lo vio E2).
 - La prueba de `nucleo-financiero` caído se hizo sin broker: se controla cuándo contesta.
 
 ## Riesgos residuales

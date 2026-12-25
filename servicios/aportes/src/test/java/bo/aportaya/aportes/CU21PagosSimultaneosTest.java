@@ -1,7 +1,9 @@
 package bo.aportaya.aportes;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
+import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -83,5 +85,44 @@ class CU21PagosSimultaneosTest extends BaseDePagoConSaldoPorHttp {
         }
         assertThat(quedo()).isEqualTo("1 pagos, PENDIENTE");
         assertThat(eventos("aportes.aporte_cobrado", obligacion)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("concurrencia: quien consulta mientras se confirma nunca lee «pendiente y sin pago en proceso»")
+    void laLecturaNoMiente() throws Exception {
+        tiene("1000.00", "BOB");
+        var vistas = new java.util.concurrent.ConcurrentHashMap<String, Integer>();
+        try (var hilos = Executors.newFixedThreadPool(3)) {
+            for (int i = 0; i < 8; i++) {
+                UUID cuota = fixtura.obligacion(persona, "100.00", 10).id();
+                UUID pago = pagoDe(pagar(cuota, UUID.randomUUID()));
+                var terminado = new java.util.concurrent.atomic.AtomicBoolean();
+                java.util.concurrent.Callable<Void> lector = () -> {
+                    while (!terminado.get()) {
+                        vistas.merge(comoLaVeLaApp(cuota), 1, Integer::sum);
+                    }
+                    return null;
+                };
+                var a = hilos.submit(lector);
+                var b = hilos.submit(lector);
+                Thread.onSpinWait();
+                debitado(pago, cuota);
+                terminado.set(true);
+                a.get();
+                b.get();
+                vistas.merge(comoLaVeLaApp(cuota), 1, Integer::sum);
+            }
+        }
+        System.out.println("LECTURAS | " + vistas);
+        assertThat(vistas.keySet()).isSubsetOf("PENDIENTE en proceso", "PAGADO").contains("PAGADO");
+    }
+
+    private String comoLaVeLaApp(UUID cuota) throws Exception {
+        var r = JSON.readTree(mvc.perform(get("/aportes/obligaciones/{id}", cuota)
+                        .with(Sesiones.de(persona, "PARTICIPANTE", "BILLETERA_VER")))
+                .andReturn()
+                .getResponse()
+                .getContentAsString());
+        return r.path("estado").asText() + (r.path("pagoEnProceso").asBoolean() ? " en proceso" : "");
     }
 }

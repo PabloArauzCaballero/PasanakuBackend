@@ -77,9 +77,10 @@ info:
 
     3.0.0 (2026-12-25) · «PAGADA» SOLO CUANDO LA PLATA SE MOVIO. CAMBIO DE SEMANTICA (regla 98.1.3), por eso major; la forma es
     aditiva. `pagarCuotaConSaldo` ya no responde `estadoObligacion: PAGADO`: registra el pago y devuelve `estadoPago:
-    EN_PROCESO`, con la cuota como estaba, hasta que nucleo-financiero debita (segundos). COMO SE SABE EL RESULTADO: repetir el
-    pago con la MISMA clave devuelve su `estadoPago` actual, y `consultarMiObligacion` y `listarMisObligacionesAbiertas` suman
-    `pagoEnProceso`. ACREDITADO = pagada; RECHAZADO = no se cobro nada, la cuota sigue pendiente y se paga con una clave NUEVA.
+    EN_PROCESO`, con la cuota como estaba, hasta que nucleo-financiero debita (segundos). COMO SE SABE EL RESULTADO:
+    `consultarMiObligacion` y `listarMisObligacionesAbiertas` suman `pagoEnProceso`, que pasa a false en la misma transaccion que
+    deja la cuota PAGADO o que rechaza el pago; repetir el pago con la MISMA clave tambien devuelve su `estadoPago` actual.
+    ACREDITADO = pagada; RECHAZADO = no se cobro nada, la cuota sigue pendiente y se paga con una clave NUEVA.
     Mientras hay un pago en proceso, otro sobre la misma cuota (con saldo o por QR) es 422 AP-CU21-18, y no corren la mora ni el
     recargo. Si el saldo alcanza para una sola de dos cuotas, la segunda es AP-CU21-19. Una app vieja no va a mostrar «pagada»
     al terminar: tiene que actualizarse. El pago por QR o transferencia no cambia.
@@ -1252,7 +1253,7 @@ components:
         nombre del grupo no va (es dato de `grupos`, la app lo tiene de `GET /grupos/participaciones`).
       type: object
       additionalProperties: false
-      required: [obligacionId, grupoId, periodoId, tipo, pendiente, estado, vence, pagoEnProceso]
+      required: [obligacionId, grupoId, periodoId, tipo, pendiente, estado, vence]
       properties:
         obligacionId: { type: string, format: uuid }
         grupoId:      { type: string, format: uuid }
@@ -1269,7 +1270,9 @@ components:
         vence: { type: string, format: date }
         pagoEnProceso:
           type: boolean
-          description: 3.0.0 · la persona ya mando a pagarla con su saldo y falta el debito; no se puede pagar otra vez.
+          description: >-
+            3.0.0 · Viene siempre (opcional por la misma razon que `estadoPago`). La persona ya mando a pagarla con su saldo y falta
+            el debito: no se puede pagar otra vez. Se lee junto con `estado`: si es false, `estado` ya es el definitivo.
     PagoAutomaticoDelParticipante:
       description: >-
         H3.S1.M4 · la preferencia de pago automatico de la cuota de UNA participacion propia. Respuesta minima.
@@ -1353,7 +1356,7 @@ components:
     SalidaCobro:
       type: object
       additionalProperties: false
-      required: [pagoId, obligacionId, estadoObligacion, pendiente, esNuevo, estadoPago]
+      required: [pagoId, obligacionId, estadoObligacion, pendiente, esNuevo]
       properties:
         pagoId:           { type: string, format: uuid }
         obligacionId:     { type: string, format: uuid }
@@ -1368,7 +1371,7 @@ components:
           type: string
           enum: [EN_PROCESO, ACREDITADO, RECHAZADO, REVERSADO, EN_DISPUTA, ANULADO, CONCILIADO]
           description: >-
-            3.0.0 · EN_PROCESO: falta el debito, no digas que esta pagada. ACREDITADO: pagada. RECHAZADO: no se cobro nada.
+            3.0.0 · Viene siempre; no figura como obligatorio para no romper a los clientes ya generados. EN_PROCESO: falta el debito, no digas que esta pagada. ACREDITADO: pagada. RECHAZADO: no se cobro nada.
             Los demas son posteriores a un pago que ya valio.
     EntradaReembolso:
       type: object
