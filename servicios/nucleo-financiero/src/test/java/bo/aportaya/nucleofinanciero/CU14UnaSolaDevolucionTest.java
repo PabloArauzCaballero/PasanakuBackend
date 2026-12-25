@@ -129,7 +129,8 @@ class CU14UnaSolaDevolucionTest extends BaseDeReparto {
         assertThat(reembolsar(reembolso(c.pago(), "100.00"))).isEqualTo(Resultado.APLICADO);
         rechazaPorDevuelta(() -> pedir(c.transaccion()));
         // Deshacer lo deshecho volveria a poner en pie el primer reembolso, ademas del segundo.
-        rechazaPorDevuelta(() -> pedir(deshecho));
+        assertThat(catchThrowableOfType(ErrorDeNegocio.class, () -> pedir(deshecho)))
+                .hasMessageContaining("no se deshace");
         assertThat(volvio(c)).isEqualByComparingTo("100.00");
     }
 
