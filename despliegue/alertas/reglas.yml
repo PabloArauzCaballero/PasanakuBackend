@@ -22,6 +22,7 @@ parametros:
   correo_identidad_recuperacion: 15
   correo_identidad_ingreso: 20
   correo_identidad_dinero: 200
+  correo_identidad_socio: 10
   correo_identidad_interno: 30
   correo_identidad_alta_por_red: 20  # altas en 24 h desde una misma red: el mismo valor que IDENTIDAD_CORREO_ALTA_POR_RED
   correo_identidad_aviso: 80         # por ciento de cada parte con que se avisa (orquestadora, 2026-12-25)
@@ -117,7 +118,7 @@ reglas:
     descripcion: >-
       En las ultimas 24 horas salieron mas del :correo_aviso por ciento de los :correo_tope correos de
       los avisos, o mas del :correo_identidad_aviso por ciento de una de las partes de identidad (alta,
-      recuperar la clave, ingreso, confirmar dinero, personal) o del tope de altas de una sola red. Las dos cosas salen de la misma casilla. Al llenarse, los
+      recuperar la clave, ingreso, confirmar dinero, negocios, personal) o del tope de altas de una sola red. Las dos cosas salen de la misma casilla. Al llenarse, los
       avisos obligatorios esperan y esa parte se frena; si Google corta, tampoco salen los codigos de ingreso.
     severidad: ALTA
     responsable_rol: ADMIN_PLATAFORMA
@@ -134,7 +135,7 @@ reglas:
                        GROUP BY parte) u
                 JOIN (VALUES ('ALTA', :correo_identidad_alta), ('RECUPERACION', :correo_identidad_recuperacion),
                              ('INGRESO', :correo_identidad_ingreso), ('DINERO', :correo_identidad_dinero),
-                             ('INTERNO', :correo_identidad_interno)) t (parte, tope)
+                             ('SOCIO', :correo_identidad_socio), ('INTERNO', :correo_identidad_interno)) t (parte, tope)
                   ON t.parte = u.parte
                WHERE u.correos * 100 >= t.tope * :correo_identidad_aviso)
            + (SELECT count(*)

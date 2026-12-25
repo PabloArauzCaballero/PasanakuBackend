@@ -43,14 +43,29 @@ public final class PiezasDeOperador {
     /** Un reparto a medida: {@code porPersona} vale para todas las partes. */
     public static RepartoDeCorreos reparto(
             int alta, int recuperacion, int ingreso, int dinero, int interno, int porPersona, int porRed) {
+        return reparto(alta, recuperacion, ingreso, dinero, interno, porPersona, porRed, new Tope(1, 1), 1);
+    }
+
+    public static RepartoDeCorreos reparto(
+            int alta,
+            int recuperacion,
+            int ingreso,
+            int dinero,
+            int interno,
+            int porPersona,
+            int porRed,
+            Tope socio,
+            int porNegocio) {
         return new RepartoDeCorreos(
                 Map.of(
                         Parte.ALTA, new Tope(alta, alta),
                         Parte.RECUPERACION, new Tope(recuperacion, porPersona),
                         Parte.INGRESO, new Tope(ingreso, porPersona),
                         Parte.DINERO, new Tope(dinero, porPersona),
+                        Parte.SOCIO, socio,
                         Parte.INTERNO, new Tope(interno, porPersona)),
                 porRed,
+                porNegocio,
                 80);
     }
 

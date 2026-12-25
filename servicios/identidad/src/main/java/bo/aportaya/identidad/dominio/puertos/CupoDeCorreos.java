@@ -16,8 +16,14 @@ public interface CupoDeCorreos {
     /** El codigo con que una persona confirma una operacion de dinero. Su parte es la mas grande y no la usa nada mas. */
     Lugar paraConfirmarDinero(UUID usuarioId);
 
-    /** Una invitacion del personal o de un socio. {@code usuarioId} puede faltar. */
+    /** Una invitacion del personal. */
     Lugar paraInvitar(UUID usuarioId);
+
+    /**
+     * La invitacion o el aviso a quien va a usar el portal de un negocio. Va contra el negocio que lo pide; si {@code negocioId}
+     * es nulo (un reenvio), contra el ultimo que le escribio a esa persona.
+     */
+    Lugar paraInvitarDeSocio(UUID usuarioId, UUID negocioId);
 
     /** El correo no salio: el lugar vuelve, salvo que no se sepa si el proveedor llego a mandarlo. */
     void devolver(UUID reserva, RuntimeException fallo);

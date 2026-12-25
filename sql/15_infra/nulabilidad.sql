@@ -554,6 +554,7 @@ ALTER TABLE identidad.dispositivo ALTER COLUMN revocado_en DROP NOT NULL;
 ALTER TABLE identidad.dispositivo ALTER COLUMN token_push DROP NOT NULL;
 ALTER TABLE identidad.envio_de_correo ALTER COLUMN devuelto_en DROP NOT NULL;
 ALTER TABLE identidad.envio_de_correo ALTER COLUMN huella_de_red DROP NOT NULL;
+ALTER TABLE identidad.envio_de_correo ALTER COLUMN negocio_id DROP NOT NULL;
 ALTER TABLE identidad.envio_de_correo ALTER COLUMN usuario_id DROP NOT NULL;
 ALTER TABLE identidad.evidencia_medida_cuenta ALTER COLUMN referencia_id DROP NOT NULL;
 ALTER TABLE identidad.expediente_medida_cuenta ALTER COLUMN cerrada_en DROP NOT NULL;

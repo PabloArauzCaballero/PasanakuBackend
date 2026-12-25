@@ -6,6 +6,7 @@ import bo.aportaya.identidad.dominio.AlcanceDeCuenta;
 import bo.aportaya.identidad.dominio.RepartoDeCorreos;
 import bo.aportaya.identidad.dominio.RepartoDeCorreos.Motivo;
 import bo.aportaya.identidad.dominio.RepartoDeCorreos.Parte;
+import bo.aportaya.identidad.dominio.RepartoDeCorreos.Tope;
 import bo.aportaya.identidad.dominio.puertos.CupoDeCorreos.Lugar;
 import bo.aportaya.identidad.infraestructura.CodigosDeDesafioEnBase;
 import bo.aportaya.identidad.infraestructura.CupoDeCorreosEnBase;
@@ -37,7 +38,8 @@ class CupoDeCorreosRepositorioTest extends BaseDeAccesoDeOperador {
     private static final RepartoDeCorreos CHICO = PiezasDeOperador.reparto(10, 2, 8, 6, 4, POR_PERSONA, 7);
 
     /** Los numeros de application.yml, salvo el tope por persona de las otras partes. */
-    private static final RepartoDeCorreos EL_REAL = PiezasDeOperador.reparto(35, 15, 20, 200, 30, 10, 20);
+    private static final RepartoDeCorreos EL_REAL =
+            PiezasDeOperador.reparto(35, 15, 20, 200, 30, 10, 20, new Tope(10, 2), 4);
 
     private final AtomicReference<Instant> hora =
             new AtomicReference<>(Instant.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS));
@@ -123,7 +125,7 @@ class CupoDeCorreosRepositorioTest extends BaseDeAccesoDeOperador {
 
     @Test
     @DisplayName(
-            "concurrencia · dos replicas a la vez, con altas y personal mezclados, no se pasan ni de la parte ni del total")
+            "concurrencia · dos replicas a la vez, con altas y personal mezclados, no se pasan ni de la parte ni de lo que comparten")
     void dosReplicasNoSePasan() throws Exception {
         List<UUID> personal = new ArrayList<>();
         for (int i = 0; i < 40; i++) {
@@ -142,8 +144,8 @@ class CupoDeCorreosRepositorioTest extends BaseDeAccesoDeOperador {
                 salieron += futuro.get().hay() ? 1 : 0;
             }
         }
-        assertThat(salieron).isEqualTo(CHICO.total());
-        assertThat(contar("SELECT count(*) FROM identidad.envio_de_correo")).isEqualTo(CHICO.total());
+        assertThat(salieron).isEqualTo(CHICO.enComun());
+        assertThat(contar("SELECT count(*) FROM identidad.envio_de_correo")).isEqualTo(CHICO.enComun());
         assertThat(contar("SELECT count(*) FROM identidad.envio_de_correo WHERE parte = 'ALTA'"))
                 .isLessThanOrEqualTo(CHICO.de(Parte.ALTA));
     }

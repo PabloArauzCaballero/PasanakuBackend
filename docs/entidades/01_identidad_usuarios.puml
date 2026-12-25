@@ -1368,9 +1368,10 @@ entity "tope_de_consulta" as topecons {
 entity "envio_de_correo" as envcor {
   * id : UUID <<PK>>
   --
-  parte : VARCHAR(20) <<CK: ALTA|RECUPERACION|INGRESO|DINERO|INTERNO>>
+  parte : VARCHAR(20) <<CK: ALTA|RECUPERACION|INGRESO|DINERO|SOCIO|INTERNO>>
   # usuario_id : UUID <<FK, NULL, IDX>>
   huella_de_red : VARCHAR(64) <<NULL, IDX>>
+  negocio_id : UUID <<NULL, IDX>>
   reservado_en : TIMESTAMPTZ <<IDX>>
   devuelto_en : TIMESTAMPTZ <<NULL>>
 }

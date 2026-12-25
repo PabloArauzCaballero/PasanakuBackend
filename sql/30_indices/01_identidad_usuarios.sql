@@ -195,6 +195,9 @@ CREATE INDEX IF NOT EXISTS ix_envio_de_correo_usuario_id
 CREATE INDEX IF NOT EXISTS ix_envio_de_correo_huella_de_red
   ON identidad.envio_de_correo (huella_de_red);
 
+CREATE INDEX IF NOT EXISTS ix_envio_de_correo_negocio_id
+  ON identidad.envio_de_correo (negocio_id);
+
 CREATE INDEX IF NOT EXISTS ix_envio_de_correo_reservado_en
   ON identidad.envio_de_correo (reservado_en);
 

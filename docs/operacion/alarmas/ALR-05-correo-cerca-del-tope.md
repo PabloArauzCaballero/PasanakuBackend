@@ -15,8 +15,8 @@ casilla hasta 24 horas y **tampoco salen los códigos de ingreso**.
   `aportaya.notificaciones.correo.enviados_24h`.
 - Con el tope lleno, envíos con `codigo_error = 'TOPE_DIARIO_DEL_CORREO'`: están esperando, no se perdieron.
 
-La casilla la comparten dos servicios y cada uno cuenta lo suyo: 180 `notificaciones` y 300 `identidad` (confirmar dinero 200,
-alta 35, personal e invitaciones 30, ingreso 20, recuperar la clave 15). La suma queda por debajo de 500. El registro de `identidad` dice
+La casilla la comparten dos servicios y cada uno cuenta lo suyo: 180 `notificaciones` y 310 `identidad` (confirmar dinero 200,
+alta 35, personal y sus invitaciones 30, ingreso 20, recuperar la clave 15, invitaciones de negocios 10). La suma queda por debajo de 500. El registro de `identidad` dice
 `Cupo de envios de PARTE: van N de TOPE`.
 
 ## Diagnóstico
