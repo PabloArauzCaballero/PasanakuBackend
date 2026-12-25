@@ -19,7 +19,10 @@ class CU08ParesIncompatiblesTest extends BaseDeCU08 {
     @DisplayName(
             "Dado el catalogo sembrado de pares incompatibles · Cuando se lo consulta · Entonces trae los diecinueve pares de P-3, D-2 y ADR-095, y cada uno produce rechazo")
     void cadaParDelCatalogoRechaza() {
-        List<Par> pares = accesos.paresIncompatibles(dsl);
+        // Los del auditor (R-SEG-32) salen de la accion de cada permiso y los prueba CU08AuditorSoloLeeTest.
+        List<Par> pares = accesos.paresIncompatibles(dsl).stream()
+                .filter(par -> !Set.of(par.uno(), par.otro()).contains("AUDITORIA_INTERNA_EJERCER"))
+                .toList();
 
         // Por nombre y sin importar el orden: que falte uno, sobre uno o cambie se nota, no solo la cantidad.
         assertThat(pares.stream().map(CU08ParesIncompatiblesTest::enOrden))

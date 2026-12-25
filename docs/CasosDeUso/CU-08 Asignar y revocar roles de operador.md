@@ -77,6 +77,7 @@ normas: [ASFI Seguridad de la Información, ASFI control interno, segregación d
 | :-: | --- | --- |
 | 1a | El rol es de ámbito `GRUPO` y no se indica `ambito_id` | Rechazo `AMBITO_INCOMPLETO`: un rol de grupo sin grupo sería un rol de plataforma disfrazado |
 | 3a | La combinación de roles rompe la segregación de funciones | Rechazo `INCOMPATIBILIDAD_DE_FUNCIONES`: nadie autoriza y ejecuta el mismo tipo de operación (`R-SEG-04`). Pares cerrados (P-3, decisión de Pablo 2026-11-24): `ENTREGA_AUTORIZAR`↔`ENTREGA_EJECUTAR`; `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR`↔`CONTABILIDAD_ERP_PAGAR`; `BLOQUEO_AUTORIDAD_REGISTRAR`↔`BLOQUEO_AUTORIDAD_LEVANTAR`; `PUBLICIDAD_ANUNCIANTES`↔`PUBLICIDAD_APROBAR_CAMPANA`↔`PUBLICIDAD_MODERAR` (tres personas) |
+| 3a-bis | A quien audita se le suma un rol que opera, aprueba o administra accesos, o al revés | El mismo rechazo (`R-SEG-32`). Con roles que solo leen sí se combina. A quien ya tenga las dos funciones no se le quita nada: se lo encuentra con la consulta de `despliegue/diagnosticos/personas_con_permisos_incompatibles.sql` y lo decide una persona |
 | 3b | El rol es `GLOBAL` y el usuario no tiene TOTP | La asignación **se crea y es válida** —[[asignacion_rol]] no tiene columna de estado y no se inventa una—, pero el usuario no abre sesión hasta enrolar el factor (`R-SEG-10`). La respuesta lo dice con `SIN_MFA_CONFIGURADO` y deriva al enrolamiento |
 | 5a | Se revoca el último rol con permiso de administración | Rechazo `ULTIMO_ADMINISTRADOR`: la plataforma nunca queda sin quien administre accesos. Se cuentan **personas** con la cuenta `ACTIVO` y una asignación **vigente** (sin revocar, ya otorgada, sin vencer) de `ACCESOS_ADMINISTRAR`, no filas: un segundo administrador suspendido o vencido no cuenta. Vale para revocar, suspender, dar de baja y el reemplazo deprecado |
 | — | Sin step-up válido de quien actúa | Rechazo `STEP_UP_REQUERIDO`. Vale para asignar, revocar, alta, suspensión, reactivación, baja y desbloqueo (GU-11). Editar departamento o cargo no es un acto de gobierno y no lo pide |
@@ -469,6 +470,10 @@ Cuando un administrador lo asigna por el caso de uso vigente
 Entonces se asigna y no se rompe lo bueno
 
 # Accesos y segregación de funciones (ADR-095)
+Dado quien audita
+Cuando se le suma un rol que opera, aprueba o administra accesos
+Entonces la base y el servicio lo rechazan (R-SEG-32), y con uno que solo lee no
+
 Dado quien ejecuta entregas
 Cuando se le suma el rol que las autoriza
 Entonces la base lo rechaza (R-SEG-21)

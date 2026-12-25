@@ -194,7 +194,8 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('COBRO_CONFIRMAR', 'Sin asignar a propósito: confirmar un cobro registrado a mano; falta decidir qué cargo confirma', 'cobro', 'CONFIRMAR', TRUE, 'CRITICO', TRUE),
   ('PROVEEDOR_PAGO_ACTIVAR', 'Activar un proveedor de pago que dio de alta otra persona (CU-99, R-TAR-31)', 'proveedor_pago', 'ACTIVAR', TRUE, 'CRITICO', FALSE),
   ('GRUPO_SUSTITUCION_APROBAR', 'Aprobar el cambio de administrador de un grupo que pidió otra persona (CU-68, R-GRP-23)', 'sustitucion_administrador', 'APROBAR', TRUE, 'CRITICO', FALSE),
-  ('INVERSIONES_APROBAR', 'Aprobar un devengo o un reintento de inversiones que pidió otra persona (CU-123, R-INV-20)', 'corrida_inversion', 'APROBAR', TRUE, 'CRITICO', FALSE)
+  ('INVERSIONES_APROBAR', 'Aprobar un devengo o un reintento de inversiones que pidió otra persona (CU-123, R-INV-20)', 'corrida_inversion', 'APROBAR', TRUE, 'CRITICO', FALSE),
+  ('AUDITORIA_INTERNA_EJERCER', 'Marca a quien audita: no abre nada, e impide que esa persona opere, apruebe o administre accesos (R-SEG-32)', 'auditoria_interna', 'EJERCER', FALSE, 'BAJO', FALSE)
 ON CONFLICT (codigo) DO UPDATE SET nivel_riesgo = EXCLUDED.nivel_riesgo, exige_motivo = EXCLUDED.exige_motivo
   WHERE permiso.nivel_riesgo IS NULL;
 
@@ -560,7 +561,9 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'RISK_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'PROVEEDOR_PAGO_ACTIVAR')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'GRUPO_SUSTITUCION_APROBAR')),
-  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'INVERSIONES_APROBAR'))
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'INVERSIONES_APROBAR')),
+  ((SELECT id FROM rol WHERE codigo = 'AUDITOR_INTERNO'), (SELECT id FROM permiso WHERE codigo = 'AUDITORIA_INTERNA_EJERCER')),
+  ((SELECT id FROM rol WHERE codigo = 'AUDITOR_READONLY'), (SELECT id FROM permiso WHERE codigo = 'AUDITORIA_INTERNA_EJERCER'))
 ON CONFLICT (rol_id, permiso_id) DO NOTHING;
 
 -- La siembra no reescribe un permiso que ya existe: en una base ya sembrada seguiria la descripcion vieja, y quien asigna permisos lee eso. Re-ejecutable (la segunda corrida no cambia nada).
@@ -622,4 +625,15 @@ SELECT LEAST(pa.id, pb.id), GREATEST(pa.id, pb.id), v.motivo
   ) AS v(a, b, motivo)
   JOIN permiso pa ON pa.codigo = v.a
   JOIN permiso pb ON pb.codigo = v.b
+ON CONFLICT (permiso_a_id, permiso_b_id) DO NOTHING;
+
+-- R-SEG-32 (condicion 259, provisorio: lo confirma el usuario): quien audita solo lee. AUDITORIA_INTERNA_EJERCER es incompatible con todo permiso cuya accion no sea de lectura, asi que lo hacen cumplir los mismos controles que a los demas pares. La lista dice que es LEER: una accion nueva cuenta como operar hasta que alguien la sume aca. Quedan afuera los permisos de cliente (su billetera, sus grupos, su negocio): son de la persona, no de su cargo. Re-ejecutable, y no toca a quien ya tenga la combinacion.
+INSERT INTO par_incompatible (permiso_a_id, permiso_b_id, motivo)
+SELECT LEAST(audita.id, opera.id), GREATEST(audita.id, opera.id), 'Quien audita no opera, no aprueba ni administra accesos (R-SEG-32).'
+  FROM permiso audita
+  JOIN permiso opera ON opera.id <> audita.id
+ WHERE audita.codigo = 'AUDITORIA_INTERNA_EJERCER'
+   AND opera.accion NOT IN ('ACCEDER', 'COMPARTIR', 'EXPORTAR', 'LEER', 'LEER_TERCEROS', 'VER')
+   AND opera.accion NOT LIKE 'VER\_%'
+   AND opera.codigo NOT IN ('BILLETERA_OPERAR', 'GRUPO_ADMINISTRAR', 'GRUPO_CREAR', 'INVERSION_OPERAR', 'PORTAL_SOCIO', 'PUBLICIDAD_CAMPANA_GESTIONAR')
 ON CONFLICT (permiso_a_id, permiso_b_id) DO NOTHING;

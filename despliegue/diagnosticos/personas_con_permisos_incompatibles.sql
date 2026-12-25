@@ -1,9 +1,10 @@
--- Quien reune hoy permisos incompatibles (R-SEG-21). Solo lectura: no revoca ni cambia nada.
+-- Quien reune hoy permisos incompatibles (R-SEG-21 y R-SEG-32). Solo lectura: no revoca ni cambia nada.
 -- Se corre ANTES de aplicar el esquema que trae R-SEG-21, y de nuevo despues. No muestra nombres ni contactos.
 --   psql -X -v ON_ERROR_STOP=1 -f personas_con_permisos_incompatibles.sql
 --
 -- El esquema se aplica igual aunque haya filas: el control mira asignaciones nuevas, no las que ya estan. Cada fila se
 -- corrige revocando UNO de los dos roles desde el backoffice, con su motivo.
+-- Los pares del auditor (R-SEG-32) los trae la semilla: quien ya audita y ademas opera recien aparece despues de sembrar.
 -- Si S3 da 1 o 0, no se le revoca a esa persona el rol con ACCESOS_ADMINISTRAR hasta que haya otra.
 
 BEGIN TRANSACTION READ ONLY;

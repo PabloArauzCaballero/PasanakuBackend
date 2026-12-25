@@ -1672,6 +1672,15 @@
           "requiere_mfa": true,
           "nivel_riesgo": "CRITICO",
           "exige_motivo": false
+        },
+        {
+          "codigo": "AUDITORIA_INTERNA_EJERCER",
+          "descripcion": "Marca a quien audita: no abre nada, e impide que esa persona opere, apruebe o administre accesos (R-SEG-32)",
+          "recurso": "auditoria_interna",
+          "accion": "EJERCER",
+          "requiere_mfa": false,
+          "nivel_riesgo": "BAJO",
+          "exige_motivo": false
         }
       ],
       "comentario": "`requiere_mfa` marca los permisos que exigen segundo factor en el momento de usarlos, no solo al iniciar sesión: todo lo que mueve dinero, publica precios, edita catálogos o lee datos de terceros."
@@ -5293,6 +5302,26 @@
             "$ref": "permiso",
             "codigo": "INVERSIONES_APROBAR"
           }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "AUDITOR_INTERNO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "AUDITORIA_INTERNA_EJERCER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "AUDITOR_READONLY"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "AUDITORIA_INTERNA_EJERCER"
+          }
         }
       ]
     },
@@ -5315,6 +5344,10 @@
     {
       "comentario": "F1.L4.M11 (D-supuesto, a confirmar con Pablo): los pares de segregacion de funciones (R-SEG-04) son dato de catalogo con FK a `permiso`; esta es la lista cerrada de P-3 que antes estaba escrita en SegregacionDeFunciones. El orden canonico (a < b por id) lo exige ck_par_incompatible_orden. Los pares de entrega-y-aprobacion-de-retiro desaparecen con F2. Los actos de cuatro ojos de P-13 (reembolsos, reversos, cierre de billetera, PEP, LFT, UIF) son DOS ACTOS de DOS personas validados al actuar, no pares de permisos: no se inventan pares sin una definicion de negocio (97.5.2). Re-ejecutable: ON CONFLICT DO NOTHING. ADR-095 (E13, 2026-12-25): se suman los pares de «quien concilia no paga ni acredita» y de «quien verifica la identidad de una persona no aprueba su recuperacion», pedidos por el usuario de la sesion orquestadora; los demas pares propuestos esperan su decision.",
       "sql": "INSERT INTO par_incompatible (permiso_a_id, permiso_b_id, motivo)\nSELECT LEAST(pa.id, pb.id), GREATEST(pa.id, pb.id), v.motivo\n  FROM (VALUES\n  ('ENTREGA_AUTORIZAR','ENTREGA_EJECUTAR','Quien autoriza una entrega no la ejecuta (P-3).'),\n  ('CONTABILIDAD_ERP_CUENTAS_POR_PAGAR','CONTABILIDAD_ERP_PAGAR','Quien aprueba una factura de proveedor no la paga (P-3).'),\n  ('BLOQUEO_AUTORIDAD_REGISTRAR','BLOQUEO_AUTORIDAD_LEVANTAR','Quien registra un bloqueo por autoridad no lo levanta (P-3).'),\n  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_APROBAR_CAMPANA','Alta de anunciantes y aprobacion de campanas son de personas distintas (P-3).'),\n  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_MODERAR','Alta de anunciantes y moderacion de piezas son de personas distintas (P-3).'),\n  ('PUBLICIDAD_ADMINISTRAR','PUBLICIDAD_APROBAR_CAMPANA','Quien crea una campana no la aprueba (P-3).'),\n  ('PUBLICIDAD_ADMINISTRAR','PUBLICIDAD_MODERAR','Quien sube una pieza no la modera (P-3, R-PUB-05).'),\n  ('PUBLICIDAD_APROBAR_CAMPANA','PUBLICIDAD_MODERAR','Aprobacion de campanas y moderacion de piezas son de personas distintas (P-3).'),\n  ('CUSTODIA_CONCILIAR','RECARGA_ACREDITAR','Quien concilia la custodia no acredita recargas (ADR-095).'),\n  ('CUSTODIA_CONCILIAR','ENTREGA_EJECUTAR','Quien concilia la custodia no ejecuta entregas (ADR-095).'),\n  ('CUSTODIA_CONCILIAR','CONTABILIDAD_ERP_PAGAR','Quien concilia la custodia no paga a proveedores (ADR-095).'),\n  ('CUSTODIA_CONCILIAR','PAGO_REEMBOLSAR','Quien concilia la custodia no reembolsa pagos (ADR-095).'),\n  ('RECARGA_ACREDITAR','RECARGA_CONFIRMAR','Quien acredita una recarga a mano no la confirma (ADR-095).'),\n  ('ENTREGA_EJECUTAR','DESEMBOLSO_RESPUESTA_CONFIRMAR','Quien anota la respuesta de un desembolso no la confirma (ADR-095).'),\n  ('CONTABILIDAD_ERP_COBRAR','COBRO_CONFIRMAR','Quien registra un cobro a mano no lo confirma (ADR-095).'),\n  ('CONTABILIDAD_ERP_COMPRAS','CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE','Quien carga una compra no aprueba las que pasan el tope (ADR-095).'),\n  ('CONTABILIDAD_ERP_CUENTAS_POR_PAGAR','CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE','Quien aprueba facturas no es la segunda firma de una compra que pasa el tope (ADR-095).'),\n  ('CONTABILIDAD_ERP_PAGAR','CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE','Quien paga una compra no aprueba las que pasan el tope (ADR-095).'),\n  ('RECUPERACION_PERSONA_VERIFICAR','RECUPERACION_PERSONA_APROBAR','Quien verifica la identidad no aprueba la recuperacion (ADR-095).')\n  ) AS v(a, b, motivo)\n  JOIN permiso pa ON pa.codigo = v.a\n  JOIN permiso pb ON pb.codigo = v.b\nON CONFLICT (permiso_a_id, permiso_b_id) DO NOTHING;"
+    },
+    {
+      "comentario": "R-SEG-32 (condicion 259, provisorio: lo confirma el usuario): quien audita solo lee. AUDITORIA_INTERNA_EJERCER es incompatible con todo permiso cuya accion no sea de lectura, asi que lo hacen cumplir los mismos controles que a los demas pares. La lista dice que es LEER: una accion nueva cuenta como operar hasta que alguien la sume aca. Quedan afuera los permisos de cliente (su billetera, sus grupos, su negocio): son de la persona, no de su cargo. Re-ejecutable, y no toca a quien ya tenga la combinacion.",
+      "sql": "INSERT INTO par_incompatible (permiso_a_id, permiso_b_id, motivo)\nSELECT LEAST(audita.id, opera.id), GREATEST(audita.id, opera.id), 'Quien audita no opera, no aprueba ni administra accesos (R-SEG-32).'\n  FROM permiso audita\n  JOIN permiso opera ON opera.id <> audita.id\n WHERE audita.codigo = 'AUDITORIA_INTERNA_EJERCER'\n   AND opera.accion NOT IN ('ACCEDER', 'COMPARTIR', 'EXPORTAR', 'LEER', 'LEER_TERCEROS', 'VER')\n   AND opera.accion NOT LIKE 'VER\\_%'\n   AND opera.codigo NOT IN ('BILLETERA_OPERAR', 'GRUPO_ADMINISTRAR', 'GRUPO_CREAR', 'INVERSION_OPERAR', 'PORTAL_SOCIO', 'PUBLICIDAD_CAMPANA_GESTIONAR')\nON CONFLICT (permiso_a_id, permiso_b_id) DO NOTHING;"
     }
   ]
 }
