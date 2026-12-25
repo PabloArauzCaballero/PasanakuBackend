@@ -94,6 +94,9 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · CU-41: a que se destinan los fondos (art. 52, origen y destino). NULL en las declaraciones de antes, que
+    # solo traian el origen.
+    ("declaracion_origen_fondos", "destino"),
     # 2026-12-25 · CU-19: por que se cerro un reembolso sin devolver nada. NULL en las demas.
     ("historial_estado_reembolso", "motivo"),
     # 2026-12-25 · CU-65: lo que debia al irse. NULL en los retiros de antes.
@@ -370,6 +373,7 @@ VALORES = {
     ("umbral_reporte_uif", "formulario"): FORMULARIOS_UIF,
     ("registro_operacion_relevante", "formulario"): FORMULARIOS_UIF,
     ("registro_operacion_relevante", "concepto_operacion"): CONCEPTOS_UIF,
+    ("operacion_evaluada_uif", "concepto_operacion"): CONCEPTOS_UIF,
     ("regla_monitoreo_lft", "accion_automatica"):
         ["SOLO_ALERTAR", "RETENER_OPERACION", "BLOQUEAR_CUENTA"],
     ("caso_investigacion_lft", "estado"):

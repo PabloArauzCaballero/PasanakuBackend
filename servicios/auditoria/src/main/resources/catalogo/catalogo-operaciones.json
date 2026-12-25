@@ -15987,6 +15987,14 @@
         "impacto": "Consulta de lectura sobre `umbral_reporte_uif` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "operacion_evaluada_uif",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `operacion_evaluada_uif` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -16123,6 +16131,14 @@
       },
       {
         "esquema": "cumplimiento",
+        "tabla": "operacion_evaluada_uif",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `operacion_evaluada_uif` al invocar `generarReporteRegulatorio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -16193,6 +16209,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo fueraDePlazo de la operación"
+        },
+        {
+          "nombre": "sinDeclaracion",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Solo al preparar (desde 2.6.0): registros incluidos que todavia no tienen la declaracion de origen y destino."
         }
       ]
     },
@@ -16206,7 +16229,8 @@
       "cantidadRegistros": 1,
       "reporteEnCero": true,
       "hashArchivo": "Ejemplo de texto",
-      "fueraDePlazo": true
+      "fueraDePlazo": true,
+      "sinDeclaracion": 0
     },
     "decisiones": [
       {
@@ -16250,6 +16274,341 @@
     }
   },
   {
+    "id": "cumplimiento-listarFormulariosDeOperacion",
+    "servicio": "cumplimiento",
+    "metodo": "GET",
+    "ruta": "/uif/operaciones/formularios",
+    "operationId": "listarFormulariosDeOperacion",
+    "modulo": "cumplimiento",
+    "cu": "CU-41",
+    "proposito": "Formularios de operaciones generados, del mas nuevo al mas viejo",
+    "explicacionNegocio": "Lo que se registro por CU-41 (PCC-01) y CU-42 (ROG). El titular viaja enmascarado. Cada pagina deja rastro de lectura por persona vista. Cursor descendente (registradaEn, id). Exige OPERACIONES_RELEVANTES_VER. Deber de reserva: ninguna superficie de la persona lee ni nombra esta operacion.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `listarFormulariosDeOperacion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "umbral_reporte_uif",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `umbral_reporte_uif` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "operacion_evaluada_uif",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `operacion_evaluada_uif` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarFormulariosDeOperacion",
+      "campos": [
+        {
+          "nombre": "periodo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Mes de remision, por ejemplo 2026-12."
+        },
+        {
+          "nombre": "formularios",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro formularios"
+        },
+        {
+          "nombre": "soloSinDeclaracion",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro soloSinDeclaracion"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "antesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDe"
+        },
+        {
+          "nombre": "antesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeFormulariosDeOperacion",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoAntesDe",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoAntesDe de la operación"
+        },
+        {
+          "nombre": "proximoAntesDeId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoAntesDeId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "periodo": "1",
+      "formularios": "1",
+      "soloSinDeclaracion": "1",
+      "limite": "1",
+      "antesDe": "1",
+      "antesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoAntesDe": "2026-10-20T14:30:00Z",
+      "proximoAntesDeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si no hay nada)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin OPERACIONES_RELEVANTES_VER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU41-01",
+        "http": null,
+        "condicion": "SIN_TIPO_DE_CAMBIO · sin cotizacion el umbral no seria reproducible",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU41-02",
+        "http": null,
+        "condicion": "TITULAR_NO_IDENTIFICADO · operativa propia: queda exenta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU41-03",
+        "http": null,
+        "condicion": "REGISTRO_DUPLICADO · esa transaccion ya registro ese umbral (R-UIF-13)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU41-04",
+        "http": null,
+        "condicion": "SOLO_SERVICIO · lo devuelve nucleo-financiero: las operaciones confirmadas las lee solo cumplimiento",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU41-05",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · periodo o formulario que no existen, o cursor a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "cumplimiento-consultarControlDeOperaciones",
+    "servicio": "cumplimiento",
+    "metodo": "GET",
+    "ruta": "/uif/operaciones/control",
+    "operationId": "consultarControlDeOperaciones",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "Formularios que faltan y operaciones que no se pudieron medir",
+    "explicacionNegocio": "Compara lo que debia generar formulario con lo generado (R-UIF-21) en los ultimos dias configurados, y lista lo que sigue sin medir (R-UIF-20) desde que rigen los umbrales; lo anterior solo se cuenta. Los totales son de todo lo revisado; cada lista trae las 50 primeras. No nombra personas ni importes. Exige OPERACIONES_RELEVANTES_VER.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `consultarControlDeOperaciones`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "umbral_reporte_uif",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `umbral_reporte_uif` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "operacion_evaluada_uif",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `operacion_evaluada_uif` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "control_interno",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `control_interno` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "ControlDeOperaciones",
+      "campos": [
+        {
+          "nombre": "desde",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo desde de la operación"
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo hasta de la operación"
+        },
+        {
+          "nombre": "vigenciaDesde",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Desde que dia rige el primer umbral activo; null si no hay ninguno."
+        },
+        {
+          "nombre": "totalAnteriores",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Operaciones sin medir anteriores a `vigenciaDesde`. Es un dato; no cuentan como falla del control."
+        },
+        {
+          "nombre": "totalSinFormulario",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo totalSinFormulario de la operación"
+        },
+        {
+          "nombre": "totalSinMedir",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo totalSinMedir de la operación"
+        },
+        {
+          "nombre": "sinFormulario",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo sinFormulario de la operación"
+        },
+        {
+          "nombre": "sinMedir",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo sinMedir de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "desde": "2026-10-20",
+      "hasta": "2026-10-20",
+      "vigenciaDesde": "2026-10-20",
+      "totalAnteriores": 0,
+      "totalSinFormulario": 0,
+      "totalSinMedir": 0,
+      "sinFormulario": [
+        {}
+      ],
+      "sinMedir": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El control del momento",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin OPERACIONES_RELEVANTES_VER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "cumplimiento-listarRequerimientosDeAutoridad",
     "servicio": "cumplimiento",
     "metodo": "GET",
@@ -16271,6 +16630,14 @@
         "tabla": "umbral_reporte_uif",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `umbral_reporte_uif` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "operacion_evaluada_uif",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `operacion_evaluada_uif` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -16404,6 +16771,14 @@
         "tabla": "umbral_reporte_uif",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `umbral_reporte_uif` al invocar `registrarRequerimientoDeAutoridad`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "operacion_evaluada_uif",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `operacion_evaluada_uif` al invocar `registrarRequerimientoDeAutoridad`.",
         "principal": true,
         "auditoria": false
       },
@@ -17310,6 +17685,14 @@
       },
       {
         "esquema": "cumplimiento",
+        "tabla": "operacion_evaluada_uif",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `operacion_evaluada_uif` al invocar `aprobarYEnviarReporte`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -17401,6 +17784,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo fueraDePlazo de la operación"
+        },
+        {
+          "nombre": "sinDeclaracion",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Solo al preparar (desde 2.6.0): registros incluidos que todavia no tienen la declaracion de origen y destino."
         }
       ]
     },
@@ -17417,7 +17807,8 @@
       "cantidadRegistros": 1,
       "reporteEnCero": true,
       "hashArchivo": "Ejemplo de texto",
-      "fueraDePlazo": true
+      "fueraDePlazo": true,
+      "sinDeclaracion": 0
     },
     "decisiones": [
       {
@@ -17482,6 +17873,14 @@
         "tabla": "umbral_reporte_uif",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `umbral_reporte_uif` al invocar `responderRequerimientoDeAutoridad`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "operacion_evaluada_uif",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `operacion_evaluada_uif` al invocar `responderRequerimientoDeAutoridad`.",
         "principal": true,
         "auditoria": false
       },
@@ -65565,6 +65964,424 @@
         "codigo": "HTTP_403",
         "http": 403,
         "condicion": "Sin AUDITORIA_LEER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-listarOperacionesConfirmadas",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/billetera/operaciones-confirmadas",
+    "operationId": "listarOperacionesConfirmadas",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Operaciones confirmadas del libro que siguen a una secuencia",
+    "explicacionNegocio": "Lectura de SOLO servicio para `cumplimiento`: exige la identidad SERVICIO_CUMPLIMIENTO (ADR-024); una persona o un operador reciben 403. En el orden del libro, de menor a mayor `secuencia`: se pide la pagina siguiente con la ultima recibida, y una pagina vacia es el final. Trae solo lo que esa evaluacion necesita.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `listarOperacionesConfirmadas`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "cuenta_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `cuenta_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "saldo_diario_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `saldo_diario_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarOperacionesConfirmadas",
+      "campos": [
+        {
+          "nombre": "despuesDe",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDe"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeOperacionesConfirmadas",
+      "campos": [
+        {
+          "nombre": "operaciones",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo operaciones de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "despuesDe": "1",
+      "limite": "1"
+    },
+    "payloadRespuesta": {
+      "operaciones": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La pagina, vacia si no hay operaciones despues de esa secuencia",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Falta despuesDe o un parametro esta fuera de rango",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin la identidad de servicio SERVICIO_CUMPLIMIENTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-verOperacionConfirmada",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/billetera/operaciones-confirmadas/{transaccionId}",
+    "operationId": "verOperacionConfirmada",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Una operacion confirmada del libro",
+    "explicacionNegocio": "Lectura de SOLO servicio para `cumplimiento`, que recibe el identificador por `nucleo_financiero.transaccion_aplicada`. Exige la identidad SERVICIO_CUMPLIMIENTO (ADR-024).",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `verOperacionConfirmada`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "cuenta_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `cuenta_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "saldo_diario_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `saldo_diario_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verOperacionConfirmada",
+      "campos": [
+        {
+          "nombre": "transaccionId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro transaccionId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "OperacionConfirmada",
+      "campos": [
+        {
+          "nombre": "transaccionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo transaccionId de la operación"
+        },
+        {
+          "nombre": "secuencia",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo secuencia de la operación"
+        },
+        {
+          "nombre": "tipo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 30",
+          "descripcion": "Campo tipo de la operación"
+        },
+        {
+          "nombre": "titularId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ausente cuando ninguna de las cuentas es de una persona."
+        },
+        {
+          "nombre": "monto",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo monto de la operación"
+        },
+        {
+          "nombre": "ocurridaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ocurridaEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "transaccionId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "transaccionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "secuencia": 1,
+      "tipo": "Ejemplo de texto",
+      "titularId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "monto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "ocurridaEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La operacion",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin la identidad de servicio SERVICIO_CUMPLIMIENTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No hay una operacion confirmada con ese identificador",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-listarOperacionesDeUnaPersona",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/billetera/personas/{titularId}/operaciones-confirmadas",
+    "operationId": "listarOperacionesDeUnaPersona",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Operaciones confirmadas de las cuentas de una persona desde un instante",
+    "explicacionNegocio": "Lectura de SOLO servicio para `cumplimiento`: exige la identidad SERVICIO_CUMPLIMIENTO (ADR-024). Trae la ventana completa de la persona para medirla en el orden real. Cada fila dice su titular: puede ser la otra parte. Se pagina por `secuencia`, igual que `listarOperacionesConfirmadas`.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `listarOperacionesDeUnaPersona`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "cuenta_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `cuenta_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "saldo_diario_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `saldo_diario_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarOperacionesDeUnaPersona",
+      "campos": [
+        {
+          "nombre": "titularId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro titularId"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro desde"
+        },
+        {
+          "nombre": "despuesDe",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDe"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeOperacionesConfirmadas",
+      "campos": [
+        {
+          "nombre": "operaciones",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo operaciones de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "titularId": "ejemplo-uuid",
+      "desde": "1",
+      "despuesDe": "1",
+      "limite": "1"
+    },
+    "payloadRespuesta": {
+      "operaciones": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La pagina, vacia si no hay mas",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Falta desde o un parametro esta fuera de rango",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin la identidad de servicio SERVICIO_CUMPLIMIENTO",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

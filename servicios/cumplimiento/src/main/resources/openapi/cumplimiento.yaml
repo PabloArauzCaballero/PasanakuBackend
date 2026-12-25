@@ -19,6 +19,8 @@
 #   AP-CU41-01  SIN_TIPO_DE_CAMBIO      · sin cotizacion el umbral no seria reproducible
 #   AP-CU41-02  TITULAR_NO_IDENTIFICADO · operativa propia: queda exenta
 #   AP-CU41-03  REGISTRO_DUPLICADO      · esa transaccion ya registro ese umbral (R-UIF-13)
+#   AP-CU41-04  SOLO_SERVICIO           · lo devuelve nucleo-financiero: las operaciones confirmadas las lee solo cumplimiento
+#   AP-CU41-05  FILTRO_DE_LISTADO_INVALIDO · periodo o formulario que no existen, o cursor a medias
 #
 # CU-42 · Detectar umbral y registrar ROG
 #   AP-CU42-01  SIN_TIPO_DE_CAMBIO · falta cotizacion para convertir a dolares
@@ -116,11 +118,15 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 2.3.0
+  version: 2.6.0
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    2.6.0 (2026-12-25) · ADITIVO. Lecturas `listarFormulariosDeOperacion` y `consultarControlDeOperaciones` para
+    Cumplimiento (CU-41 y CU-42), con el permiso propio OPERACIONES_RELEVANTES_VER. `SalidaReporteRegulatorio` suma
+    `sinDeclaracion`, opcional. Ninguna operacion existente cambia.
 
     2.3.0 (2026-12-25) · aditivo: `GET /reclamos/usuarios/{usuarioId}/frena-deuda` (`consultarSiUnReclamoFrenaLaDeuda`), la
     pregunta de `garantia` antes de restringir (CU-27), con permiso propio. Ninguna operacion existente cambia.
@@ -932,6 +938,62 @@ paths:
           description: Sin CUMPLIMIENTO_REPORTAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
+  /uif/operaciones/formularios:
+    get:
+      operationId: listarFormulariosDeOperacion   # CU-41 y CU-42
+      summary: Formularios de operaciones generados, del mas nuevo al mas viejo
+      description: >-
+        Lo que se registro por CU-41 (PCC-01) y CU-42 (ROG). El titular viaja enmascarado. Cada pagina deja rastro de
+        lectura por persona vista. Cursor descendente (registradaEn, id). Exige OPERACIONES_RELEVANTES_VER. Deber de reserva:
+        ninguna superficie de la persona lee ni nombra esta operacion.
+      parameters:
+        - { name: periodo, in: query, required: false, schema: { type: string, maxLength: 7 }, description: 'Mes de remision, por ejemplo 2026-12.' }
+        - name: formularios
+          in: query
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: array
+            maxItems: 5
+            items: { type: string, maxLength: 10 }
+        - { name: soloSinDeclaracion, in: query, required: false, schema: { type: boolean, default: false } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: antesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: antesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay nada)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeFormulariosDeOperacion' }
+        '422':
+          # AP-CU41-05 FILTRO_DE_LISTADO_INVALIDO
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin OPERACIONES_RELEVANTES_VER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /uif/operaciones/control:
+    get:
+      operationId: consultarControlDeOperaciones   # CU-41 y CU-42
+      summary: Formularios que faltan y operaciones que no se pudieron medir
+      description: >-
+        Compara lo que debia generar formulario con lo generado (R-UIF-21) en los ultimos dias configurados, y lista lo que
+        sigue sin medir (R-UIF-20) desde que rigen los umbrales; lo anterior solo se cuenta. Los totales son de todo lo revisado; cada lista trae las 50 primeras. No nombra personas
+        ni importes. Exige OPERACIONES_RELEVANTES_VER.
+      responses:
+        '200':
+          description: El control del momento
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ControlDeOperaciones' }
+        '403':
+          description: Sin OPERACIONES_RELEVANTES_VER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /uif/requerimientos:
     get:
       operationId: listarRequerimientosDeAutoridad   # CU-45 (backoffice carril A · H9)
@@ -1884,6 +1946,84 @@ components:
         estado:        { type: string, enum: [CERRADO] }
         resultado:     { type: string, enum: [FAVORABLE, DESFAVORABLE, PARCIAL, DESISTIDO] }
         limiteVigente: { type: string, format: date-time }
+    PaginaDeFormulariosDeOperacion:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/FormularioDeOperacion' }
+        proximoAntesDe: { type: string, format: date-time }
+        proximoAntesDeId: { type: string, format: uuid }
+    FormularioDeOperacion:
+      type: object
+      additionalProperties: false
+      required: [registroId, titularEnmascarado, transaccionId, formulario, inciso, concepto, baseNormativa, acumulada, monto, montoUsd, acumuladoUsd, umbralUsd, periodo, fechaOperacion, registradaEn, declaracion]
+      properties:
+        registroId: { type: string, format: uuid }
+        titularEnmascarado: { type: string, description: 'Cuatro asteriscos y los ultimos cuatro caracteres del seudonimo.' }
+        transaccionId: { type: string, format: uuid }
+        formulario: { type: string }
+        inciso: { type: string }
+        concepto: { type: string }
+        baseNormativa: { type: string }
+        acumulada: { type: boolean, description: 'true si alcanzo el umbral sumando la ventana; false si lo alcanzo sola.' }
+        monto: { $ref: '#/components/schemas/Dinero' }
+        montoUsd: { $ref: '#/components/schemas/Dinero' }
+        acumuladoUsd: { $ref: '#/components/schemas/Dinero' }
+        umbralUsd: { $ref: '#/components/schemas/Dinero' }
+        periodo: { type: string }
+        fechaOperacion: { type: string, format: date-time }
+        registradaEn: { type: string, format: date-time }
+        declaracion:
+          type: string
+          enum: [PENDIENTE, DECLARADA, NO_CORRESPONDE]
+          description: Declaracion de origen y destino (art. 52). Los ROG no la exigen.
+    ControlDeOperaciones:
+      type: object
+      additionalProperties: false
+      required: [desde, hasta, vigenciaDesde, totalAnteriores, totalSinFormulario, totalSinMedir, sinFormulario, sinMedir]
+      properties:
+        desde: { type: string, format: date }
+        hasta: { type: string, format: date }
+        vigenciaDesde:
+          type: string
+          format: date
+          nullable: true
+          description: Desde que dia rige el primer umbral activo; null si no hay ninguno.
+        totalAnteriores:
+          type: integer
+          minimum: 0
+          description: Operaciones sin medir anteriores a `vigenciaDesde`. Es un dato; no cuentan como falla del control.
+        totalSinFormulario: { type: integer, minimum: 0 }
+        totalSinMedir: { type: integer, minimum: 0 }
+        sinFormulario:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/OperacionSinFormulario' }
+        sinMedir:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/OperacionSinMedir' }
+    OperacionSinFormulario:
+      type: object
+      additionalProperties: false
+      required: [transaccionId, formulario, fechaOperacion]
+      properties:
+        transaccionId: { type: string, format: uuid }
+        formulario: { type: string }
+        fechaOperacion: { type: string, format: date }
+    OperacionSinMedir:
+      type: object
+      additionalProperties: false
+      required: [transaccionId, motivo, moneda, fechaOperacion, recibidaEn]
+      properties:
+        transaccionId: { type: string, format: uuid }
+        motivo: { type: string, enum: [PENDIENTE_TIPO_CAMBIO, PENDIENTE_UMBRAL] }
+        moneda: { type: string, enum: [BOB, USD] }
+        fechaOperacion: { type: string, format: date }
+        recibidaEn: { type: string, format: date-time }
     PaginaDeReportesRegulatorios:
       type: object
       additionalProperties: false
@@ -2155,6 +2295,7 @@ components:
         reporteEnCero: { type: boolean }
         hashArchivo: { type: string }
         fueraDePlazo: { type: boolean }
+        sinDeclaracion: { type: integer, minimum: 0, description: 'Solo al preparar (desde 2.6.0): registros incluidos que todavia no tienen la declaracion de origen y destino.' }
     EntradaRequerimientoDeAutoridad:
       type: object
       additionalProperties: false

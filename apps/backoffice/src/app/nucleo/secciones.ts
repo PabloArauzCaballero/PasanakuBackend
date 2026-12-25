@@ -52,6 +52,7 @@ export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> =
     // CU-134: el directorio y la ficha del participante.
     'PARTICIPANTES_LEER',
     'CUMPLIMIENTO_REPORTAR',
+    'OPERACIONES_RELEVANTES_VER',
     'OFICIAL_CUMPLIMIENTO',
     'RESPONSABLE_RIESGOS',
     'RESPONSABLE_SEGURIDAD',

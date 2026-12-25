@@ -1,10 +1,12 @@
 package bo.aportaya.cumplimiento.web;
 
 import bo.aportaya.cumplimiento.web.generado.UifApi;
+import bo.aportaya.cumplimiento.web.generado.modelo.ControlDeOperaciones;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaEnvioReporte;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaGeneracionReporte;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaRequerimientoDeAutoridad;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaRespuestaRequerimiento;
+import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeFormulariosDeOperacion;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeReportesRegulatorios;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeRequerimientos;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaReporteRegulatorio;
@@ -19,7 +21,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * La pagina de {@code /uif}: reportes regulatorios (CU-43) y requerimientos de autoridad (CU-45) para el
+ * La pagina de {@code /uif}: formularios de operaciones (CU-41, CU-42), reportes regulatorios (CU-43) y requerimientos de autoridad (CU-45) para el
  * oficial de cumplimiento (backoffice carril A · H9): las colas, que Auditoria tambien lee, y las acciones.
  */
 @RestController
@@ -27,10 +29,32 @@ public class UifController implements UifApi {
 
     private final TableroDeCumplimientoWeb tablero;
     private final AccionesDeCumplimientoWeb acciones;
+    private final OperacionesUifWeb operaciones;
 
-    public UifController(TableroDeCumplimientoWeb tablero, AccionesDeCumplimientoWeb acciones) {
+    public UifController(
+            TableroDeCumplimientoWeb tablero, AccionesDeCumplimientoWeb acciones, OperacionesUifWeb operaciones) {
         this.tablero = tablero;
         this.acciones = acciones;
+        this.operaciones = operaciones;
+    }
+
+    // Permiso propio y sin alternativa: ver los formularios no se hereda de reportar ni de auditar.
+    @Override
+    @Permiso("OPERACIONES_RELEVANTES_VER")
+    public ResponseEntity<PaginaDeFormulariosDeOperacion> listarFormulariosDeOperacion(
+            String periodo,
+            List<String> formularios,
+            Boolean soloSinDeclaracion,
+            Integer limite,
+            OffsetDateTime antesDe,
+            UUID antesDeId) {
+        return operaciones.formularios(periodo, formularios, soloSinDeclaracion, limite, antesDe, antesDeId);
+    }
+
+    @Override
+    @Permiso("OPERACIONES_RELEVANTES_VER")
+    public ResponseEntity<ControlDeOperaciones> consultarControlDeOperaciones() {
+        return operaciones.control();
     }
 
     @Override

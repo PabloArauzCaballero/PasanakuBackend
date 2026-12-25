@@ -50,7 +50,7 @@ fn_<dominio>_<accion>  función
 | `R-BIL` | Billetera, saldo y custodia | 18 |
 | `R-LIM` | Límites operativos | 3 |
 | `R-TAR` | Tarifas, comisiones y facturación | 13 |
-| `R-UIF` | Prevención de LGI/FT y reportes | 14 |
+| `R-UIF` | Prevención de LGI/FT y reportes | 16 |
 | `R-CON` | Consumidor financiero | 8 |
 | `R-SEG` | Seguridad y datos personales | 8 |
 | `R-LIC` | Licencia y gobierno | 4 |
@@ -130,6 +130,10 @@ CREATE OR REPLACE FUNCTION fn_aud_encadenar_transaccion() RETURNS trigger AS $$
 DECLARE v_anterior VARCHAR(64);
 BEGIN
   PERFORM pg_advisory_xact_lock(hashtext('cadena_transaccion_billetera'));
+  -- El número se toma con el candado ya tomado: así la secuencia es el orden en que las transacciones se confirman, que es
+  -- el que usan la cadena y la medición de operaciones en `cumplimiento`. El que trae la fila salió del DEFAULT, antes de
+  -- esperar.
+  NEW.secuencia := nextval('nucleo_financiero.transaccion_billetera_secuencia_seq');
   SELECT hash_registro INTO v_anterior
     FROM transaccion_billetera ORDER BY secuencia DESC LIMIT 1;
   NEW.hash_anterior := v_anterior;
@@ -1826,6 +1830,8 @@ ALTER TABLE tipo_cambio
 | R-UIF-11 | Una sola calificación de riesgo vigente por cliente | UIF | [[CU-02 Elevar nivel de debida diligencia]] |
 | R-UIF-12 | Un solo oficial de cumplimiento titular activo | UIF designación | [[CU-49 Designar al oficial de cumplimiento y capacitar]] |
 | R-UIF-14 | Un cribado de contraparte resuelto lleva quién y cuándo lo resolvió, el de una persona natural dice quién es, SIN_COINCIDENCIA equivale a cero coincidencias, y solo una coincidencia potencial se resuelve (una vez): lo resuelto o limpio no cambia más | UIF debida diligencia · cuatro ojos | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
+| R-UIF-20 | Toda operación confirmada se evalúa una vez, y la que no se pudo medir queda pendiente con su motivo | UIF arts. 52 y 53 | [[CU-41 Detectar umbral y registrar formulario PCC-01]] |
+| R-UIF-21 | Lo que debía generar formulario se compara con lo generado, sin usar el código del motor | Control interno | [[CU-41 Detectar umbral y registrar formulario PCC-01]] |
 
 ```sql
 -- R-UIF-01 · umbrales versionados con su cita normativa
@@ -1891,116 +1897,101 @@ BEGIN
   END;
 END $$ LANGUAGE plpgsql IMMUTABLE;
 
--- Titular de la operación: dueño de la cuenta debitada
-CREATE OR REPLACE FUNCTION fn_uif_titular(p_transaccion UUID) RETURNS UUID AS $$
-DECLARE v_usuario UUID;
-BEGIN
-  SELECT c.usuario_id INTO v_usuario
-    FROM movimiento_billetera m
-    JOIN cuenta_billetera c ON c.id = m.cuenta_billetera_id
-   WHERE m.transaccion_id = p_transaccion AND c.usuario_id IS NOT NULL
-   ORDER BY (m.sentido = 'DEBITO') DESC, m.orden
-   LIMIT 1;
-  RETURN v_usuario;
-END $$ LANGUAGE plpgsql STABLE;
-
--- R-UIF-03 · acumulado desde el reinicio de la ventana
-CREATE OR REPLACE FUNCTION fn_uif_acumulado(
-    p_usuario UUID, p_umbral UUID, p_fecha DATE,
-    OUT monto NUMERIC, OUT desde DATE, OUT inicio_id UUID) AS $$
-DECLARE v_u RECORD; v_ultimo TIMESTAMPTZ;
-BEGIN
-  SELECT * INTO v_u FROM umbral_reporte_uif WHERE id = p_umbral;
-  -- la ventana arranca después de la última operación que superó el umbral
-  SELECT max(r.fecha_operacion) INTO v_ultimo
-    FROM registro_operacion_relevante r
-   WHERE r.usuario_id = p_usuario AND r.umbral_reporte_id = p_umbral;
-  desde := greatest(COALESCE(v_ultimo::date + 1, p_fecha - (v_u.ventana_dias_calendario - 1)),
-                    p_fecha - (v_u.ventana_dias_calendario - 1));
-  -- `inicio_id` es la PRIMERA operación de la ventana en el tiempo, que es lo
-  -- que el formulario tiene que citar. No se puede resolver con un agregado
-  -- sobre el UUID: PostgreSQL no define min() para uuid —el error delató el
-  -- problema— y aunque lo definiera, el UUID menor no es el más antiguo.
-  SELECT COALESCE(sum(x.usd), 0),
-         (array_agg(x.id ORDER BY x.ocurrida_en, x.secuencia))[1]
-    INTO monto, inicio_id
-    FROM (SELECT t.id, t.ocurrida_en, t.secuencia,
-                 (fn_fx_a_usd(t.monto_total, t.moneda, t.ocurrida_en::date)).monto_usd AS usd
-            FROM transaccion_billetera t
-           WHERE t.estado = 'APLICADA'
-             AND fn_uif_concepto(t.tipo) = v_u.concepto_operacion
-             AND fn_uif_titular(t.id) = p_usuario
-             AND t.ocurrida_en::date BETWEEN desde AND p_fecha) x;
-END $$ LANGUAGE plpgsql STABLE;
-
--- R-UIF-02 · registra la operación relevante en la misma transacción del hecho
-CREATE OR REPLACE FUNCTION fn_uif_registrar_operacion(p_transaccion UUID)
-RETURNS INTEGER AS $$
-DECLARE
-  v_tx RECORD; v_u RECORD; v_usuario UUID;
-  v_usd NUMERIC; v_tc NUMERIC; v_acum NUMERIC; v_desde DATE; v_inicio UUID;
-  v_creados INTEGER := 0;
-BEGIN
-  SELECT * INTO v_tx FROM transaccion_billetera WHERE id = p_transaccion;
-  IF v_tx.estado <> 'APLICADA' THEN RETURN 0; END IF;
-
-  v_usuario := fn_uif_titular(p_transaccion);
-  IF v_usuario IS NULL THEN RETURN 0; END IF;   -- operativa propia: exenta
-
-  SELECT monto_usd, tipo_cambio INTO v_usd, v_tc
-    FROM fn_fx_a_usd(v_tx.monto_total, v_tx.moneda, v_tx.ocurrida_en::date);
-
-  FOR v_u IN
-      SELECT * FROM umbral_reporte_uif
-       WHERE activo
-         AND concepto_operacion = fn_uif_concepto(v_tx.tipo)
-         AND vigente_desde <= v_tx.ocurrida_en::date
-         AND (vigente_hasta IS NULL OR vigente_hasta >= v_tx.ocurrida_en::date)
-  LOOP
-    IF v_u.es_acumulado THEN
-      SELECT monto, desde, inicio_id INTO v_acum, v_desde, v_inicio
-        FROM fn_uif_acumulado(v_usuario, v_u.id, v_tx.ocurrida_en::date);
-    ELSE
-      v_acum := v_usd; v_desde := NULL; v_inicio := NULL;
-    END IF;
-
-    CONTINUE WHEN v_acum < v_u.umbral_usd;
-
-    INSERT INTO registro_operacion_relevante (
-        usuario_id, transaccion_id, umbral_reporte_id, operacion_inicio_ventana_id,
-        formulario, concepto_operacion, es_acumulada, ventana_desde, ventana_hasta,
-        monto, moneda, monto_acumulado_ventana, tipo_cambio_aplicado,
-        monto_equivalente_usd, umbral_aplicado_usd, exento,
-        periodo_remision, fecha_operacion, registrada_en)
-    VALUES (
-        v_usuario, p_transaccion, v_u.id, v_inicio,
-        v_u.formulario, v_u.concepto_operacion, v_u.es_acumulado,
-        v_desde, CASE WHEN v_u.es_acumulado THEN v_tx.ocurrida_en::date END,
-        v_tx.monto_total, v_tx.moneda, v_acum, v_tc,
-        v_usd, v_u.umbral_usd, FALSE,
-        to_char(v_tx.ocurrida_en, 'YYYY-MM'), v_tx.ocurrida_en, now())
-    ON CONFLICT (transaccion_id, umbral_reporte_id) DO NOTHING;
-
-    v_creados := v_creados + 1;
-  END LOOP;
-  RETURN v_creados;
-END $$ LANGUAGE plpgsql;
-
 -- R-UIF-13 · un registro por transacción y umbral (hace idempotente el motor)
 ALTER TABLE registro_operacion_relevante
   ADD CONSTRAINT uq_operelev_tx_umbral UNIQUE (transaccion_id, umbral_reporte_id);
 
--- El motor se invoca al aplicar la transacción, cuando ya existen sus movimientos
-CREATE OR REPLACE FUNCTION fn_uif_disparar_registro() RETURNS trigger AS $$
-BEGIN
-  PERFORM fn_uif_registrar_operacion(NEW.transaccion_id);
-  RETURN NULL;
-END $$ LANGUAGE plpgsql;
+-- R-UIF-02 · R-UIF-03: el motor de umbrales vive en el servicio `cumplimiento` (CU-41, CU-42), que evalúa cada
+-- transacción confirmada a partir del evento del libro (regla 98.1: un servicio no escribe en el esquema de otro).
+-- Una operación de dinero nunca depende de esa evaluación. Se retiran las piezas que lo hacían desde la base.
+DROP TRIGGER IF EXISTS tg_movimiento_umbrales_uif ON movimiento_billetera;
+DROP FUNCTION IF EXISTS fn_uif_disparar_registro();
+DROP FUNCTION IF EXISTS fn_uif_registrar_operacion(UUID);
+DROP FUNCTION IF EXISTS fn_uif_reevaluar_pendientes();
+DROP FUNCTION IF EXISTS fn_uif_pendientes();
+DROP FUNCTION IF EXISTS fn_uif_anotar_pendiente(UUID, TEXT, TEXT);
+DROP FUNCTION IF EXISTS fn_uif_acumulado(UUID, UUID, DATE);
+DROP FUNCTION IF EXISTS fn_uif_acumulado(UUID, UUID, DATE, BIGINT);
+DROP FUNCTION IF EXISTS fn_uif_titular(UUID);
 
-CREATE CONSTRAINT TRIGGER tg_movimiento_umbrales_uif
-  AFTER INSERT ON movimiento_billetera
-  DEFERRABLE INITIALLY DEFERRED
-  FOR EACH ROW EXECUTE FUNCTION fn_uif_disparar_registro();
+-- R-UIF-20 · una operación evaluada tiene con qué se midió, y cada estado dice lo que falta
+ALTER TABLE operacion_evaluada_uif
+  ADD CONSTRAINT ck_opevaluif_estado_coherente CHECK (
+      CASE estado
+        WHEN 'EVALUADA' THEN usuario_id IS NOT NULL AND evaluada_en IS NOT NULL
+             AND COALESCE(tipo_cambio_aplicado, 0) > 0 AND monto_equivalente_usd IS NOT NULL
+        ELSE evaluada_en IS NULL AND tipo_cambio_aplicado IS NULL AND monto_equivalente_usd IS NULL
+             AND (usuario_id IS NULL) = (estado = 'SIN_TITULAR')
+      END);
+
+-- R-UIF-21 · lo que debía generar formulario y no lo tiene. Es la comparación independiente del motor: no usa su código,
+-- mide de nuevo cada operación evaluada contra el umbral que regía ese día (art. 52 y 53: ventana en días calendario que
+-- empieza en la operación posterior a la última registrada; suman juntos los conceptos del mismo inciso; en los ROG no
+-- acumula la que alcanza sola el umbral individual). Vacía = no falta ninguno. La usan la pantalla de cumplimiento y la
+-- alarma ALR-07. Corre con los permisos de quien pregunta, así que la política de fila rige igual.
+CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_formularios_faltantes(p_desde DATE, p_hasta DATE)
+RETURNS TABLE (transaccion_id UUID, usuario_id UUID, formulario VARCHAR, umbral_reporte_id UUID, es_acumulado BOOLEAN,
+               fecha_operacion DATE, monto_medido_usd NUMERIC) AS $$
+  -- Se recorre una vez y se junta por persona: el costo crece con las operaciones, no con su cuadrado.
+  WITH medibles AS (
+    SELECT o.transaccion_id, o.usuario_id, o.concepto_operacion, o.fecha_operacion, o.ocurrida_en, o.secuencia,
+           o.monto_equivalente_usd AS usd,
+           EXISTS (SELECT 1 FROM catalogo.umbral_reporte_uif i
+                    WHERE i.activo AND NOT i.es_acumulado AND i.formulario LIKE 'ROG-%'
+                      AND i.concepto_operacion = o.concepto_operacion
+                      AND i.vigente_desde <= o.fecha_operacion
+                      AND (i.vigente_hasta IS NULL OR i.vigente_hasta >= o.fecha_operacion)
+                      AND o.monto_equivalente_usd >= i.umbral_usd) AS alcanza_sola
+      FROM cumplimiento.operacion_evaluada_uif o
+     WHERE o.estado = 'EVALUADA' AND o.fecha_operacion <= p_hasta
+       AND o.fecha_operacion > p_desde - (SELECT COALESCE(max(v.ventana_dias_calendario), 1)::int
+                                            FROM catalogo.umbral_reporte_uif v WHERE v.activo)
+  ), incisos AS (
+    SELECT DISTINCT g.formulario, g.inciso, g.concepto_operacion
+      FROM catalogo.umbral_reporte_uif g WHERE g.activo AND g.es_acumulado
+  ), marcadas AS (
+    SELECT m.*, g.formulario, g.inciso,
+           EXISTS (SELECT 1 FROM cumplimiento.registro_operacion_relevante r
+                     JOIN catalogo.umbral_reporte_uif k ON k.id = r.umbral_reporte_id
+                    WHERE r.transaccion_id = m.transaccion_id AND k.es_acumulado
+                      AND k.formulario = g.formulario AND k.inciso = g.inciso) AS registrada
+      FROM medibles m JOIN incisos g ON g.concepto_operacion = m.concepto_operacion
+     WHERE NOT (g.formulario LIKE 'ROG-%' AND m.alcanza_sola)
+  ), tramos AS (
+    -- Cada registro cierra un tramo: la acumulación empieza de nuevo en la operación siguiente.
+    SELECT q.*, count(*) FILTER (WHERE q.registrada) OVER (
+             PARTITION BY q.usuario_id, q.formulario, q.inciso ORDER BY q.ocurrida_en, q.secuencia
+             ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS tramo
+      FROM marcadas q
+  ), acumuladas AS (
+    SELECT m.transaccion_id, m.usuario_id, m.fecha_operacion, u.id AS umbral_id, u.formulario, u.umbral_usd,
+           sum(x.usd) AS medido
+      FROM tramos m
+      JOIN catalogo.umbral_reporte_uif u
+        ON u.activo AND u.es_acumulado AND u.formulario = m.formulario AND u.inciso = m.inciso
+       AND u.concepto_operacion = m.concepto_operacion AND u.vigente_desde <= m.fecha_operacion
+       AND (u.vigente_hasta IS NULL OR u.vigente_hasta >= m.fecha_operacion)
+      JOIN tramos x
+        ON x.usuario_id = m.usuario_id AND x.formulario = m.formulario AND x.inciso = m.inciso AND x.tramo = m.tramo
+       AND x.fecha_operacion > m.fecha_operacion - u.ventana_dias_calendario
+       AND (x.ocurrida_en, x.secuencia) <= (m.ocurrida_en, m.secuencia)
+     WHERE m.fecha_operacion >= p_desde AND NOT m.registrada
+     GROUP BY m.transaccion_id, m.usuario_id, m.fecha_operacion, u.id, u.formulario, u.umbral_usd
+    HAVING sum(x.usd) >= u.umbral_usd
+  )
+  SELECT a.transaccion_id, a.usuario_id, a.formulario, a.umbral_id, true, a.fecha_operacion, a.medido
+    FROM acumuladas a
+  UNION ALL
+  SELECT m.transaccion_id, m.usuario_id, u.formulario, u.id, false, m.fecha_operacion, m.usd
+    FROM medibles m
+    JOIN catalogo.umbral_reporte_uif u
+      ON u.activo AND NOT u.es_acumulado AND u.concepto_operacion = m.concepto_operacion
+     AND u.vigente_desde <= m.fecha_operacion AND (u.vigente_hasta IS NULL OR u.vigente_hasta >= m.fecha_operacion)
+   WHERE m.fecha_operacion >= p_desde AND m.usd >= u.umbral_usd
+     AND NOT EXISTS (SELECT 1 FROM cumplimiento.registro_operacion_relevante r
+                      WHERE r.transaccion_id = m.transaccion_id AND r.umbral_reporte_id = u.id)
+-- enable_nestloop: sin estadísticas de las partes intermedias, el planificador puede elegir comparar todas contra todas.
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp SET enable_nestloop = off;
 
 -- R-UIF-06 · reporte en cero coherente
 ALTER TABLE reporte_regulatorio

@@ -11,16 +11,12 @@
     "nivel": {
       "type": "string"
     },
-    "nivelRiesgo": {
-      "type": "string"
-    },
     "usuarioId": {
       "type": "string"
     }
   },
   "required": [
     "nivel",
-    "nivelRiesgo",
     "usuarioId"
   ],
   "additionalProperties": false

@@ -16,6 +16,9 @@ parametros:
   atraso_dias: 3            # dias despues del fin de gracia para alertar        (sintetico)
   cola_minutos: 15          # minutos que un evento puede estar sin publicar     (sintetico)
   conciliacion_horas: 36    # horas sin conciliar una cuenta de custodia activa  (sintetico)
+  uif_dias: 35              # dias hacia atras que revisa el control de operaciones (sintetico)
+  uif_pendiente_horas: 4    # horas que una operacion puede seguir sin medir: se mira el mismo dia (sintetico)
+  uif_sin_recibir_minutos: 5 # minutos que una operacion confirmada puede tardar en llegar (orquestadora, 2026-12-25)
   correo_tope: 500          # correos en 24 h: el mismo valor que NOTIFICACIONES_CORREO_TOPE_DIARIO
   correo_aviso: 70          # por ciento del tope con que se avisa (orquestadora, 2026-12-25)
 
@@ -104,6 +107,47 @@ reglas:
          AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.conciliacion_custodia k
                           WHERE k.cuenta_custodia_id = c.id
                             AND k.ejecutada_en > now() - make_interval(hours => :conciliacion_horas)) LIMIT 5
+
+  - id: ALR-07
+    nombre: control_de_operaciones
+    descripcion: >-
+      El control de operaciones de cumplimiento esta incompleto: falta un registro que correspondia, hay operaciones sin
+      medir desde hace mas de :uif_pendiente_horas horas, u operaciones confirmadas que no llegaron en
+      :uif_sin_recibir_minutos minutos. Sin medir cuenta solo desde que rigen los umbrales (`umbrales_desde`); lo anterior va
+      aparte, como dato. La evidencia son conteos por motivo y nunca nombra una persona ni una operacion: el
+      detalle solo se ve en cumplimiento, con su permiso.
+    severidad: CRITICA
+    responsable_rol: OFICIAL_CUMPLIMIENTO
+    escalamiento_rol: COMPLIANCE_MANAGER
+    evento_notificable: OPERACION_CONTROL_INCOMPLETO
+    runbook: docs/operacion/alarmas/ALR-07-control-de-operaciones.md
+    detector: |
+      SELECT (SELECT count(*) FROM cumplimiento.fn_uif_formularios_faltantes(current_date - :uif_dias, current_date))
+           + (SELECT count(*) FROM cumplimiento.operacion_evaluada_uif
+             WHERE estado IN ('PENDIENTE_TIPO_CAMBIO', 'PENDIENTE_UMBRAL')
+               AND registrada_en < now() - make_interval(hours => :uif_pendiente_horas)
+               AND fecha_operacion >= (SELECT coalesce(min(vigente_desde), '-infinity') FROM catalogo.umbral_reporte_uif WHERE activo))
+           + (SELECT count(*) FROM nucleo_financiero.transaccion_billetera t
+             WHERE t.estado = 'APLICADA' AND t.registrada_en >= current_date - :uif_dias
+               AND t.registrada_en < now() - make_interval(mins => :uif_sin_recibir_minutos)
+               AND NOT EXISTS (SELECT 1 FROM cumplimiento.operacion_evaluada_uif o WHERE o.transaccion_id = t.id))
+    evidencia: |
+      SELECT 'sin_registro' AS motivo, (SELECT count(*) FROM cumplimiento.fn_uif_formularios_faltantes(current_date - :uif_dias, current_date)) AS cuantas,
+             (SELECT min(vigente_desde) FROM catalogo.umbral_reporte_uif WHERE activo) AS umbrales_desde
+      UNION ALL
+      SELECT 'sin_medir', (SELECT count(*) FROM cumplimiento.operacion_evaluada_uif
+             WHERE estado IN ('PENDIENTE_TIPO_CAMBIO', 'PENDIENTE_UMBRAL')
+               AND registrada_en < now() - make_interval(hours => :uif_pendiente_horas)
+               AND fecha_operacion >= (SELECT coalesce(min(vigente_desde), '-infinity') FROM catalogo.umbral_reporte_uif WHERE activo)), (SELECT min(vigente_desde) FROM catalogo.umbral_reporte_uif WHERE activo)
+      UNION ALL
+      SELECT 'sin_recibir', (SELECT count(*) FROM nucleo_financiero.transaccion_billetera t
+             WHERE t.estado = 'APLICADA' AND t.registrada_en >= current_date - :uif_dias
+               AND t.registrada_en < now() - make_interval(mins => :uif_sin_recibir_minutos)
+               AND NOT EXISTS (SELECT 1 FROM cumplimiento.operacion_evaluada_uif o WHERE o.transaccion_id = t.id)), (SELECT min(vigente_desde) FROM catalogo.umbral_reporte_uif WHERE activo)
+      UNION ALL
+      SELECT 'anteriores_informativo', (SELECT count(*) FROM cumplimiento.operacion_evaluada_uif
+             WHERE estado IN ('PENDIENTE_TIPO_CAMBIO', 'PENDIENTE_UMBRAL')
+               AND fecha_operacion < (SELECT min(vigente_desde) FROM catalogo.umbral_reporte_uif WHERE activo)), (SELECT min(vigente_desde) FROM catalogo.umbral_reporte_uif WHERE activo)
 
   - id: ALR-05
     nombre: correo_cerca_del_tope

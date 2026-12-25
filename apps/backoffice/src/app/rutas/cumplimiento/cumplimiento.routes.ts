@@ -122,6 +122,12 @@ export const rutasCumplimiento: Routes = [
     title: 'Reportes a la UIF · AportaYa',
   },
   {
+    path: 'uif/operaciones',
+    canMatch: [guardiaDe('uif/operaciones')],
+    loadComponent: () => import('./uif/bandeja-de-operaciones').then((m) => m.BandejaDeOperaciones),
+    title: 'Formularios de operaciones · AportaYa',
+  },
+  {
     path: 'uif/requerimientos',
     canMatch: [guardiaDe('uif/requerimientos')],
     loadComponent: () => import('./uif/bandeja-de-requerimientos').then((m) => m.BandejaDeRequerimientos),

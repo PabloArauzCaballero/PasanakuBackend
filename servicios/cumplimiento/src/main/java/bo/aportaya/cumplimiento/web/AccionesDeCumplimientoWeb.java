@@ -1,12 +1,12 @@
 package bo.aportaya.cumplimiento.web;
 
 import bo.aportaya.cumplimiento.aplicacion.AccionesDeCumplimiento;
-import bo.aportaya.cumplimiento.aplicacion.CU43RemitirReportes.SalidaReporte;
 import bo.aportaya.cumplimiento.aplicacion.CU45AtenderRequerimiento.EntradaRequerimiento;
 import bo.aportaya.cumplimiento.aplicacion.CU56EjecutarPruebaDeContinuidad.EntradaPrueba;
 import bo.aportaya.cumplimiento.aplicacion.CU94ElevarAlComite.Asunto;
 import bo.aportaya.cumplimiento.aplicacion.CU94ElevarAlComite.Compromiso;
 import bo.aportaya.cumplimiento.aplicacion.CU94ElevarAlComite.EntradaSesion;
+import bo.aportaya.cumplimiento.aplicacion.SalidaReporte;
 import bo.aportaya.cumplimiento.dominio.QuorumDeComite;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaEnvioReporte;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaGeneracionReporte;
@@ -202,6 +202,7 @@ class AccionesDeCumplimientoWeb {
         salida.setReporteEnCero(r.reporteEnCero());
         salida.setHashArchivo(r.hashArchivo());
         salida.setFueraDePlazo(r.fueraDePlazo());
+        salida.setSinDeclaracion(r.sinDeclaracion());
         return salida;
     }
 

@@ -3,18 +3,15 @@ package bo.aportaya.cumplimiento.aplicacion;
 import bo.aportaya.cumplimiento.dominio.ConceptoRog;
 import bo.aportaya.cumplimiento.dominio.UmbralAlcanzado;
 import bo.aportaya.cumplimiento.infraestructura.OperacionRelevanteRepositorio;
+import bo.aportaya.cumplimiento.infraestructura.OperacionRelevanteRepositorio.Umbral;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
-import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.EventoDominio;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>Una misma operacion puede disparar PCC-01 y ROG-03 a la vez, y entonces **son dos
  * registros distintos**. Fusionarlos ahorraria una fila y perderia que son dos
  * obligaciones con articulos, plazos y formatos distintos.
+ *
+ * <p>No publica ningun evento: que exista un registro lo sabe solo cumplimiento, y lo lee de su tabla.
  */
 @Service
 public class CU42RegistrarRog {
@@ -37,14 +36,10 @@ public class CU42RegistrarRog {
 
     private final Datos datos;
     private final OperacionRelevanteRepositorio operaciones;
-    private final Outbox outbox;
-    private final Reloj reloj;
 
-    public CU42RegistrarRog(Datos datos, OperacionRelevanteRepositorio operaciones, Outbox outbox, Reloj reloj) {
+    public CU42RegistrarRog(Datos datos, OperacionRelevanteRepositorio operaciones) {
         this.datos = datos;
         this.operaciones = operaciones;
-        this.outbox = outbox;
-        this.reloj = reloj;
     }
 
     @Transactional
@@ -73,7 +68,7 @@ public class CU42RegistrarRog {
                 }
                 var medicion = UmbralAlcanzado.medir(
                         montoUsd, entrada.acumuladoEnVentana(), umbral.umbralUsd(), umbral.esAcumulado());
-                if (!medicion.alcanza()) {
+                if (!medicion.alcanza() || (umbral.esAcumulado() && alcanzaElIndividual(umbrales, umbral, montoUsd))) {
                     continue;
                 }
                 var yaEsta = operaciones.registroDe(dsl, entrada.transaccionId(), umbral.id());
@@ -115,23 +110,17 @@ public class CU42RegistrarRog {
 
                 registros.add(new CU41RegistrarPcc01.Registro(
                         id, umbral.formulario(), umbral.esAcumulado(), medicion.montoMedido(), true));
-
-                outbox.emitir(
-                        dsl,
-                        new EventoDominio(
-                                "cumplimiento.uif_operacion_general",
-                                "registro_operacion_relevante",
-                                id,
-                                Map.of(
-                                        "usuarioId", entrada.usuarioId().toString(),
-                                        "formulario", umbral.formulario(),
-                                        "esAcumulada", Boolean.toString(umbral.esAcumulado()),
-                                        "montoUsd", montoUsd.toPlainString(),
-                                        "baseNormativa", umbral.baseNormativa()),
-                                UUID.fromString(ctx.traza().id())));
             }
             return new SalidaRog(List.copyOf(registros), entrada.fecha().format(PERIODO));
         });
+    }
+
+    /** Art. 53 I d: acumulan solo las operaciones menores al umbral individual; la que lo alcanza ya se informa sola. */
+    private static boolean alcanzaElIndividual(List<Umbral> umbrales, Umbral acumulado, BigDecimal montoUsd) {
+        return umbrales.stream()
+                .anyMatch(u -> !u.esAcumulado()
+                        && u.formulario().equals(acumulado.formulario())
+                        && montoUsd.compareTo(u.umbralUsd()) >= 0);
     }
 
     public record SalidaRog(List<CU41RegistrarPcc01.Registro> registros, String periodoRemision) {}

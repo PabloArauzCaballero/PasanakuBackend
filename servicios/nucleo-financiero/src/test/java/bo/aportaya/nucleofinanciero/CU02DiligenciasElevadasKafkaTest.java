@@ -44,7 +44,7 @@ class CU02DiligenciasElevadasKafkaTest extends BaseDeNivelDeDiligencia {
         var r = new ProducerRecord<>(
                 TOPICO,
                 UUID.randomUUID().toString(),
-                "{\"usuarioId\":\"%s\",\"nivel\":\"%s\",\"nivelRiesgo\":\"MEDIO\"%s}".formatted(usuario, nivel, campo));
+                "{\"usuarioId\":\"%s\",\"nivel\":\"%s\"%s}".formatted(usuario, nivel, campo));
         r.headers().add("event_id", evento.toString().getBytes(StandardCharsets.UTF_8));
         r.headers().add("correlation_id", UUID.randomUUID().toString().getBytes(StandardCharsets.UTF_8));
         r.headers().add("occurred_at", "2026-12-20T12:00:00Z".getBytes(StandardCharsets.UTF_8));

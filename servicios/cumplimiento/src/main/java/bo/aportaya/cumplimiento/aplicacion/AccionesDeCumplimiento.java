@@ -2,7 +2,6 @@ package bo.aportaya.cumplimiento.aplicacion;
 
 import bo.aportaya.cumplimiento.aplicacion.CU43RemitirReportes.EntradaEnvio;
 import bo.aportaya.cumplimiento.aplicacion.CU43RemitirReportes.EntradaReporte;
-import bo.aportaya.cumplimiento.aplicacion.CU43RemitirReportes.SalidaReporte;
 import bo.aportaya.cumplimiento.aplicacion.CU45AtenderRequerimiento.EntradaRequerimiento;
 import bo.aportaya.cumplimiento.aplicacion.CU45AtenderRequerimiento.EntradaRespuesta;
 import bo.aportaya.cumplimiento.aplicacion.CU56EjecutarPruebaDeContinuidad.EntradaPrueba;

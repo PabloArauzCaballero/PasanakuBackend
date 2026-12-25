@@ -100,7 +100,7 @@ export const ErroresCU03 = {
 
 | Emite | Dispara | Exige |
 | --- | --- | --- |
-| `pep.declarado` | Recalificación de riesgo y monitoreo intensificado | `PARTICIPANTE` |
+| — (no viaja por la mensajería: queda en su tabla) | Recalificación de riesgo y monitoreo intensificado | `PARTICIPANTE` |
 | `pep.verificado` | Cierre de la verificación por cumplimiento | `OFICIAL_CUMPLIMIENTO` |
 
 ## Interfaz
