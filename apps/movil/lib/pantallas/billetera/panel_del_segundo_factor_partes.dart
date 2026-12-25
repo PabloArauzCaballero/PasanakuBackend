@@ -16,6 +16,7 @@ String explicacionDelSegundoFactor(
 ({String titulo, String detalle}) avisoDelSegundoFactor(
   FallaDelSegundoFactor f,
   TextosDeLoQueSeConfirma textos,
+  DateTime? habilitadoDesde,
 ) => switch (f) {
   FallaDelSegundoFactor.codigoIncorrecto => (
     titulo: TextosSegundoFactorDeRetiro.tituloCodigoIncorrecto,
@@ -43,7 +44,9 @@ String explicacionDelSegundoFactor(
   ),
   FallaDelSegundoFactor.enEnfriamiento => (
     titulo: TextosSegundoFactorDeRetiro.tituloFactorEnEspera,
-    detalle: textos.factorEnEspera,
+    detalle: habilitadoDesde == null
+        ? textos.factorEnEspera
+        : TextosSegundoFactorDeRetiro.habilitadoDesde(habilitadoDesde),
   ),
   FallaDelSegundoFactor.otra => (
     titulo: TextosSegundoFactorDeRetiro.tituloNoSePudoConfirmar,

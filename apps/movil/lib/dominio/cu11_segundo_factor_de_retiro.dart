@@ -104,6 +104,7 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
       if (!ref.mounted) return;
       state = EstadoDelSegundoFactor(
         falla: fallaDelSegundoFactor(error),
+        habilitadoDesde: habilitadoDesdeDe(e),
         error: error,
         ligadura: contenido,
       );

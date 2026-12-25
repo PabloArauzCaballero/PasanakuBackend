@@ -181,6 +181,7 @@ Supuestos: ventana de 10 minutos (el pedido dice «los últimos minutos»). Los 
 | H7.S2.M5 | Repetir el recorrido con #976 y #991, sin parche, y el corte a los 3 s | Ningún segundo pago sin aviso | `evidencia/stack-real.txt` | HECHO |
 | H7.S2.M6 | `HundidoAlTocar`: soltar después de desmontarse (apareció en la regresión; ya existía) | No usa una animación liberada | `flutter test test/widget/hundido_al_tocar_desmontado_test.dart` en `packages/diseno_flutter` → PASS | HECHO |
 | H7.S2.M7 | Comprobar una operación en duda sin volver a mandarla (P1 de R2) | Al volver a entrar solo se lee: cero pedidos que muevan plata, aunque el servidor no exija la evidencia | `flutter test test/billetera/operacion_en_duda_test.dart` → PASS | HECHO |
+| H7.S2.M8 | Decir desde cuándo se puede confirmar tras cambiar el segundo factor (`AP-CU04-11`, `detalle.habilitadoDesde`, #1006) | Con el dato se ve la fecha en hora de La Paz; sin él, el texto de siempre | `flutter test test/billetera/confirmar_operacion_test.dart` → PASS | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

@@ -1,3 +1,5 @@
+import 'package:aportaya_diseno/atomos/fecha.dart';
+
 /// Lo que cambia en el paso del código según qué se confirma: un retiro o un pago.
 class TextosDeLoQueSeConfirma {
   const TextosDeLoQueSeConfirma({
@@ -133,6 +135,8 @@ abstract final class TextosSegundoFactorDeRetiro {
   static const tituloFactorEnEspera = 'Tu segundo factor se activó hace poco';
   static const detalleFactorEnEspera =
       'Por seguridad, los retiros se habilitan pasado un plazo después de cambiar tu segundo factor. Probá más tarde.';
+  static String habilitadoDesde(DateTime cuando) =>
+      'Por seguridad hay que esperar después de cambiar tu segundo factor. Vas a poder confirmar desde el ${Fecha.formatear(cuando.toIso8601String())}.';
   static const tituloNoSePudoConfirmar = 'No pudimos confirmar tu código';
   static const detalleNoSePudoConfirmar =
       'Probá de nuevo en un momento. Si sigue igual, escribinos desde Ayuda.';
