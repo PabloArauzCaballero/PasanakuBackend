@@ -86,14 +86,15 @@ record IngresoDePersona(
             factor.ifPresent(tipo -> envio.ifPresentOrElse(
                     e -> e.enviar(usuario, tipo, correo.orElse(null), entrada.trazaId()),
                     () -> desafio.emitir(usuario, tipo, correo.orElse(null))));
-            return Optional.of(cierre.cerrar(dsl, intentoId, "FACTOR_REQUERIDO", freno.rechazo(estado, entrada)));
+            return Optional.of(cierre.cerrar(dsl, intentoId, "FACTOR_REQUERIDO", FrenoDeIngreso.pideCodigo()));
         }
         String valor = entrada.factorPresentado().get();
-        if (factor.map(tipo -> desafio.validar(usuario, tipo, valor)).orElse(false)) {
+        if (!estado.sinMasCodigos()
+                && factor.map(tipo -> desafio.validar(usuario, tipo, valor)).orElse(false)) {
             return Optional.empty();
         }
         freno.avisarSiCorresponde(dsl, usuario, estado, entrada);
-        return Optional.of(cierre.cerrar(dsl, intentoId, "TOKEN_VENCIDO", freno.rechazo(estado, entrada)));
+        return Optional.of(cierre.cerrar(dsl, intentoId, "TOKEN_VENCIDO", FrenoDeIngreso.codigoQueNoSirve()));
     }
 
     boolean otroBloqueo(DSLContext dsl, UUID usuario, OffsetDateTime ahora) {
@@ -103,7 +104,7 @@ record IngresoDePersona(
     /** «No habilitada» prueba que la clave estaba bien: pasado el techo tampoco se dice. */
     ResultadoDeAutenticacion noHabilitada(
             FrenoDeIngreso.Estado estado, EntradaAutenticacion entrada, PerfilDeAcceso perfil, String mensaje) {
-        return !perfil.esOperador() && estado.pideCodigo()
+        return !perfil.esOperador() && estado.callado()
                 ? freno.rechazo(estado, entrada)
                 : ResultadoDeAutenticacion.rechazado(CodigoError.de(4, 2), mensaje);
     }

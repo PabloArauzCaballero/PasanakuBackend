@@ -1,0 +1,37 @@
+{
+ "productor": "entregas",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-28: se pidio el envio de la entrega. notificaciones avisa ENTREGA_DESTRABADA solo si antes aviso ENTREGA_EN_ESPERA de ese periodo. No es plata acreditada. Productor: EscrituraDeLaOrden.",
+ "topico": "aportaya.entregas.desembolso_ordenado",
+ "tipo": "entregas.desembolso_ordenado",
+ "agregado": "orden_desembolso",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "entregaId": "uuid",
+  "periodoId": "uuid (aditivo)",
+  "usuarioId": "uuid del beneficiario, titular de la cuenta destino (aditivo)",
+  "monto": "importe; notificaciones no lo usa",
+  "cuentaEnmascarada": "notificaciones no la usa",
+  "intentoId": "uuid"
+ },
+ "consumidorExige": [
+  "periodoId",
+  "usuarioId"
+ ],
+ "ejemplo": {
+  "entregaId": "ea000000-0000-4000-8000-000000000114",
+  "periodoId": "ea000000-0000-4000-8000-000000000111",
+  "usuarioId": "ea000000-0000-4000-8000-000000000113",
+  "monto": "6000.00",
+  "cuentaEnmascarada": "****5678",
+  "intentoId": "ea000000-0000-4000-8000-000000000115"
+ },
+ "garantias": [
+  "un aviso por periodo, aunque la orden se pida de nuevo"
+ ]
+}

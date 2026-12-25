@@ -81,6 +81,8 @@ OPCIONALES = {}
 # SALVO que su DEFAULT sea una constante (COLUMNAS_AGREGADAS_CON_DEFECTO): desde
 # PostgreSQL 11 eso solo toca el catalogo, no reescribe la tabla ni falla por filas viejas.
 COLUMNAS_AGREGADAS_CON_DEFECTO = {
+    # 2026-12-25 · R-GAR-21: como se entero la persona. Las constancias de antes nacieron todas de un aviso guardado.
+    ("constancia_aviso_expediente", "origen"),
     # 2026-12-04 · CORR-C H5: la marca que impide que el vencimiento libere una retencion
     # cuya entrega ya se confirmo (FALSE en las de antes: ninguna tenia entrega pendiente).
     ("retencion_saldo", "ejecucion_pendiente"),
@@ -92,6 +94,16 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · E3 (CU-139, CU-167): donde se retira la compra y quien confirmo la entrega. NULL en las de antes: no habia
+    # sucursales, y ninguna se confirmo con codigo.
+    ("compra_a_aliado", "sucursal_socio_id"),
+    ("compra_a_aliado", "entregada_en"),
+    ("compra_a_aliado", "entregada_por"),
+    # 2026-12-25 · E3 (CU-139): la cancelacion pedida y los reintentos de una compra a medias. NULL en las de antes: ninguna
+    # tenia una cancelacion en curso ni intentos contados.
+    ("compra_a_aliado", "cancelacion_pedida_en"),
+    ("compra_a_aliado", "intentos_de_cierre"),
+    ("compra_a_aliado", "proximo_intento_en"),
     # 2026-12-25 · R-BIL-39 (ADR-094): de que inversion es un rescate, para que salga de su propio capital. NULL en todo lo que
     # no es un rescate y en los rescates de antes.
     ("transaccion_billetera", "orden_inversion_id"),
@@ -202,6 +214,11 @@ COLUMNAS_AGREGADAS = {
     ("socio_comercial", "domicilio_legal"),
     ("socio_comercial", "representante_legal_id"),
     ("representante_socio_comercial", "rol"),
+    # 2026-12-25 · E7 (CU-143/145): version de la fila (NULL = 0) contra la edicion simultanea, y el alcance por
+    # sucursal del usuario (NULL = TODAS, lo que tenian los de antes).
+    ("representante_socio_comercial", "alcance_sucursales"),
+    ("representante_socio_comercial", "version"),
+    ("expediente_kyb_socio", "version"),
     ("cuenta_billetera", "socio_comercial_id"),
     ("retencion_saldo", "socio_comercial_id"),
     ("instrumento_fondeo", "socio_comercial_id"),
@@ -593,6 +610,10 @@ def valores_enum(tabla, col, mods, modulo=None):
     return None
 
 
+# (tabla, columna) -> texto constante. Solo para una obligatoria que se agrega sobre filas que ya existen.
+DEF_TEXTO = {("constancia_aviso_expediente", "origen"): "'AVISO'"}
+
+
 def defecto(col, tipo):
     if col["generated"] or col["pk"]:
         return None
@@ -664,7 +685,7 @@ def generar():
                 if col["generated"] and (tabla, n) in GENERADAS:
                     partes.append(f"GENERATED ALWAYS AS ({GENERADAS[(tabla, n)]}) STORED")
                 else:
-                    dflt = defecto(col, tipo)
+                    dflt = DEF_TEXTO.get((tabla, n)) or defecto(col, tipo)
                     if dflt:
                         partes.append(f"DEFAULT {dflt}")
                     elif col["pk"] and tipo.upper() == "UUID":
@@ -678,8 +699,8 @@ def generar():
                         raise SystemExit(f"{tabla}.{n}: solo se agregan columnas opcionales")
                     agregadas.append((f'{TABLA_ESQUEMA[tabla]}.{tabla}', n, tipo))
                 if (tabla, n) in COLUMNAS_AGREGADAS_CON_DEFECTO:
-                    dflt_cte = defecto(col, tipo)
-                    if col["nulo"] or col["generated"] or col["pk"] or dflt_cte not in ("FALSE", "0"):
+                    dflt_cte = DEF_TEXTO.get((tabla, n)) or defecto(col, tipo)
+                    if col["nulo"] or col["generated"] or col["pk"] or dflt_cte not in ("FALSE", "0", *DEF_TEXTO.values()):
                         raise SystemExit(f"{tabla}.{n}: solo columnas obligatorias con DEFAULT constante")
                     agregadas.append((f'{TABLA_ESQUEMA[tabla]}.{tabla}', n, f"{tipo} DEFAULT {dflt_cte} NOT NULL"))
 
@@ -1155,6 +1176,8 @@ BORRABLES = {
     # tabla: (esquema, quién la borra, por qué no hay nada que conservar)
     "cola_envio": ("notificaciones", "EnvioRepositorio.sacarDeLaCola/aColaMuerta (CU-83)",
                    "cola técnica: el envío queda en envio_notificacion y el agotado en cola_muerta"),
+    "reaccion_chat": ("conversaciones", "ReaccionRepositorio.quitar (CU-154)",
+                      "quien reaccionó quita la suya; que la puso y la quitó queda en evento_conversacion"),
 }
 
 
@@ -1270,7 +1293,8 @@ def escribir_permisos_finales():
           "DO $busqueda$",
           "DECLARE f RECORD; v_ruta TEXT;",
           "BEGIN",
-          "  SELECT string_agg(quote_ident(nspname), ', ' ORDER BY nspname) INTO v_ruta",
+          "  -- pg_temp va escrito y al final: el orden de busqueda queda completo y a la vista.",
+          "  SELECT string_agg(quote_ident(nspname), ', ' ORDER BY nspname) || ', pg_temp' INTO v_ruta",
           "    FROM pg_namespace WHERE nspname !~ '^pg_' AND nspname <> 'information_schema';",
           "  FOR f IN SELECT p.oid::regprocedure AS fn, p.proname AS nombre FROM pg_proc p",
           "             JOIN pg_namespace n ON n.oid = p.pronamespace",
@@ -1285,7 +1309,25 @@ def escribir_permisos_finales():
           "      EXECUTE format('ALTER FUNCTION %s SECURITY DEFINER', f.fn);",
           "    END IF;",
           "  END LOOP;",
+          "  -- Lo mismo para toda otra funcion que sea SECURITY DEFINER o traiga su propio orden. Las de una extension no se tocan.",
+          "  FOR f IN SELECT p.oid::regprocedure AS fn, (SELECT substr(c, 13) FROM unnest(p.proconfig) c WHERE c LIKE 'search_path=%') AS propia",
+          "             FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace",
+          "            WHERE (p.prosecdef OR EXISTS (SELECT 1 FROM unnest(p.proconfig) c WHERE c LIKE 'search_path=%')) AND n.nspname !~ '^pg_' AND n.nspname NOT IN ('aportes', 'information_schema')",
+          "              AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = p.oid AND d.deptype = 'e') LOOP",
+          "    CONTINUE WHEN f.propia ~ '(^|, )pg_temp$';",
+          "    EXECUTE format('ALTER FUNCTION %s SET search_path = %s', f.fn,",
+          "                   coalesce((SELECT string_agg(parte, ', ' ORDER BY n) FROM unnest(string_to_array(f.propia, ', ')) WITH ORDINALITY u(parte, n)",
+          "                              WHERE parte <> 'pg_temp') || ', pg_temp', v_ruta));",
+          "  END LOOP;",
           "END $busqueda$;",
+          "",
+          "-- Los roles de servicio no crean objetos propios en la base, tampoco temporales. Quien aplica el esquema si.",
+          "DO $crear$",
+          "BEGIN",
+          "  EXECUTE format('GRANT TEMPORARY ON DATABASE %I TO %I', current_database(), current_user);",
+          "  EXECUTE format('REVOKE TEMPORARY ON DATABASE %I FROM PUBLIC', current_database());",
+          "  REVOKE CREATE ON SCHEMA public FROM PUBLIC;",
+          "END $crear$;",
           ""]
     (OUT / "00_base" / "03_permisos.sql").write_text("\n".join(L), encoding="utf-8")
 
@@ -1737,6 +1779,7 @@ def escribir_migracion_h4s5m6():
          "DO $h4s5m6c$",
          "DECLARE",
          "  t TEXT;",
+         "  r RECORD;",
          "  cols TEXT;",
          "  n_sin_par BIGINT;",
          "  n_distintas BIGINT;",
@@ -1793,6 +1836,15 @@ def escribir_migracion_h4s5m6():
          f"      RAISE EXCEPTION 'H4.S5.M6 contract %: % filas de {origen}.% no estan iguales en {destino}.% '",
          "        '(faltan o cambiaron despues del migrate); no se borra nada', t, n_distintas, t, t;",
          "    END IF;",
+         "  END LOOP;",
+         f"  -- Una base que viene de antes de la mudanza tiene claves foraneas de {destino} que todavia apuntan a la tabla vieja, y",
+         "  -- con ellas el DROP falla. Se sueltan aca; 20_claves las vuelve a crear hacia la tabla nueva, en esta misma transaccion.",
+         "  FOR r IN SELECT k.conrelid::regclass AS hija, k.conname FROM pg_constraint k",
+         "            JOIN pg_class p ON p.oid = k.confrelid JOIN pg_namespace np ON np.oid = p.relnamespace",
+         "            JOIN pg_class c ON c.oid = k.conrelid JOIN pg_namespace nc ON nc.oid = c.relnamespace",
+         f"           WHERE k.contype = 'f' AND np.nspname = '{origen}' AND nc.nspname = '{destino}' AND p.relname = ANY (ARRAY[{lista_inv}]) LOOP",
+         "    EXECUTE format('ALTER TABLE %s DROP CONSTRAINT %I', r.hija, r.conname);",
+         "    RAISE NOTICE 'H4.S5.M6 contract: % de % se suelta y 20_claves la recrea', r.conname, r.hija;",
          "  END LOOP;",
          "  -- 2.a pasada: hijas antes que padres, sin CASCADE.",
          f"  FOREACH t IN ARRAY ARRAY[{lista_inv}] LOOP",

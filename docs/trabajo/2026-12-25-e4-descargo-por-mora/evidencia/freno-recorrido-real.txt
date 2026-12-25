@@ -1,0 +1,43 @@
+R-GAR-22 · los tres casos que faltaban, con identidad, grupos, garantia, notificaciones y cumplimiento reales, Kafka y PostgreSQL
+reales, imagenes construidas desde 7a59f0c80a. Datos sinteticos de la semilla de desarrollo, todo local.
+A mano, y por que: el mensaje de aportes (no participo); la prescripcion de la medida (para no esperar meses; la cierra la tarea
+real de identidad); en A, las fechas corridas hacia atras; el rol FRAUD_ANALYST al operador que suspende.
+
+A. MENOS DIAS AL VOLVER — PASS
+   avisado 14/12 limite 21/12 · suspendida 17/12 -> le quedaban 17, 18 y 21 (3 dias habiles)
+   vuelve 25/12 08:33:20 -> constancia nueva 25/12 08:33:20 limite 30/12 VALE (28, 29 y 30; con el plazo entero seria 04/01)
+   lo que leyo: «Tenés al menos hasta el 30/12/2026 23:59 (3 días hábiles)» · «Tus casos»: descargoHasta 2026-12-31T03:59:59Z
+
+B. APELACION RECHAZADA DURANTE EL FRENO — PASS
+   descargo 201 · rechazado 200 · apela 201 · suspendida 201
+   la rechaza quien resolvio el descargo -> 422 AP-CU25-09 · la rechaza otra persona -> 200
+   con el freno: rechazo por avisar = true · restringir -> 422 AP-CU27-08 · restricciones 0
+   vuelve: un solo aviso ACCESO_RECUPERADO y su constancia APELACION_RESUELTA · restringir -> 201 · restricciones 1
+   OJO: para llegar a AP-CU27-08 y al 201 le di RECLAMO_VER a SERVICIO_GARANTIA SOLO en la base local. Con los permisos del repo
+   restringir da siempre 422 AP-CU27-07 (cumplimiento: «el rol BACKOFFICE no tiene RECLAMO_VER»), con freno o sin el.
+
+C. DEMORA MAYOR A SEIS REINTENTOS (garantia sin poder entrar a su base) — PASS con dos avisos
+   corte de 2 min 30 s: nada llega a la cola muerta; bloqueo, regreso y constancia se anotan solos con su hora original
+   corte de 9 min: 4 min 30 s por mensaje y a la cola muerta: cuenta_restringida 2, aviso_guardado 1
+     suspendida  -> garantia no lo sabe: su plazo CORRE. Lo corrige la repeticion de identidad (al arrancar y cada 24 h)
+     constancia  -> no consta. La repone sola el nuevo aviso de garantia (a las 6 h), con la hora del aviso original
+     regreso     -> el caso sigue frenado y la persona sin avisar. NO se corrige solo: hay que reprocesar la cola muerta
+   reproceso (docs/operacion/reproceso-cola-muerta.md):
+     tal como esta escrito: salida 1, no arranca (SPRING_MAIN_WEB_APPLICATION_TYPE=none deja sin RequestMappingHandlerMapping
+       a TodoEndpointDecideSuAcceso). Igual en dev.
+     sin esa variable: 2 republicados y 1 republicado, 0 estacionados, salida 0
+     despues: la suspension quedo con su hora original (08:43:04) y el regreso (08:43:20) dio un aviso y constancia que vale
+
+No probado: dos cortes seguidos; que un caso quede firme dentro de las 24 h en que garantia no sabe de una suspension.
+Restringir directo en la base durante el freno: mi intento fallo antes, por una columna obligatoria; eso lo prueba CU25PlazoFrenadoTest.
+
+D. ULTIMO DIA PARA PAGAR (E6, #1102) — se comparaba con la hora de deteccion, ahora con el dia entero de Bolivia
+   CU25PlazoFrenadoTest: con el codigo anterior 7 pruebas, 1 falla (la nueva); corregido, 0 fallas. Commit 55e786b227.
+
+E. EL AVISO DEL REGRESO SE PIERDE Y NADIE TOCA LA COLA MUERTA — PASS (con c28aa4612 de E17)
+   Misma falla de C, con la base de garantia cortada. Para no esperar 5 minutos, reintentos en 0 solo en este ensayo.
+   aviso a la cola muerta: 2 -> 3 · la cuenta ya esta ACTIVA y el caso sigue frenado
+   identidad repite (aca, reiniciandola; en el repo, cada 24 h durante 7 dias): el freno termina, sale UN aviso y su constancia vale
+   segunda repeticion: ni otro aviso ni otra constancia · otra persona que ya habia vuelto: nada cambia
+   El freno queda cerrado con la hora de la repeticion y no con la del regreso: a favor de la persona.
+   Suites con los tres cambios unidos: identidad 1036, garantia 554, 0 fallas; testBarrido PASS.

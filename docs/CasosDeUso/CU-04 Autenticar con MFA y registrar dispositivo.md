@@ -124,6 +124,8 @@ export const ErroresCU04 = {
 | `ATADURA_INVALIDA` (`AP-CU04-12`) | Step-up v2: la firma de operador pide atadura a medias, un acto de otra audiencia, un propósito que no es `ADMIN`, o un recurso, monto o moneda mal formados (`step-up-jwt.md §v2`) |
 | `ENROLAMIENTO_REQUERIDO` (`AP-CU04-14`) | Operador sin autenticador, clave correcta: el código para activarlo ya salió a su correo (CU-194) |
 | `CORREO_NO_ENVIADO` (`AP-CU04-15`) | El proveedor no aceptó el correo con el código; no cuenta para el bloqueo |
+| `SIN_TURNO_DE_CALCULO` (`AP-CU04-16`, `503`) | Hay más ingresos a la vez de los que el servicio puede calcular: pide probar de nuevo en unos segundos. No se miró la clave: no cuenta como intento ni bloquea. Las cuentas de servicio tienen turnos reservados |
+| `SIN_CODIGO_POR_AHORA` (`AP-CU04-17`) | El código por correo para confirmar un acto no salió: pasó menos de un minuto del anterior, o la persona o esa parte de los correos llegó a su tope de 24 horas. No se hizo nada; dice desde cuándo pedir otro. Con autenticador no pasa |
 
 ## Descomposición atómica
 

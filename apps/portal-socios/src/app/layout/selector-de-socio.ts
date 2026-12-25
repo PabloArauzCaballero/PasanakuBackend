@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
-import { NOMBRE_DE_ROL } from '../nucleo/roles'
+import { NOMBRE_DE_PLANTILLA } from '../nucleo/roles'
 import { SocioActivo } from '../nucleo/socio-activo'
 
 /**
- * El negocio con el que se trabaja y el rol de la persona en él. Con más de un negocio es un `<select>` nativo con
+ * El negocio con el que se trabaja y el acceso de la persona en él. Con más de un negocio es un `<select>` nativo con
  * etiqueta (teclado y lector de pantalla gratis); con uno solo, el nombre. El rol va como texto, no solo como color.
  */
 @Component({
@@ -20,7 +20,7 @@ import { SocioActivo } from '../nucleo/socio-activo'
     } @else if (socio.socio(); as s) {
       <span class="nombre" [title]="s.razonSocial">{{ s.razonSocial }}</span>
     }
-    @if (socio.rol(); as rol) { <ap-chip-estado tono="info" icono="persona">{{ roles[rol] }}</ap-chip-estado> }
+    @if (socio.plantilla(); as rol) { <ap-chip-estado tono="info" icono="persona">{{ roles[rol] }}</ap-chip-estado> }
   `,
   styles: `
     :host { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
@@ -33,7 +33,7 @@ import { SocioActivo } from '../nucleo/socio-activo'
 })
 export class SelectorDeSocio {
   protected readonly socio = inject(SocioActivo)
-  protected readonly roles = NOMBRE_DE_ROL
+  protected readonly roles = NOMBRE_DE_PLANTILLA
 
   protected elegir(evento: Event): void {
     this.socio.elegir((evento.target as HTMLSelectElement).value)

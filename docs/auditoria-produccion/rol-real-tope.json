@@ -11,34 +11,8 @@
   "conexiones": []
  },
  "conversaciones": {
-  "operaciones": [
-   "bloquearConversacion",
-   "borrarCarpeta",
-   "borrarMensaje",
-   "cambiarPreferenciasDeChat",
-   "cambiarPreferenciasDeConversacion",
-   "crearCarpeta",
-   "denunciarMensaje",
-   "desbloquearConversacion",
-   "editarCarpeta",
-   "enviarMensaje",
-   "iniciarConversacion",
-   "listarBandejaDelSocio",
-   "listarCarpetasDelSocio",
-   "listarDenunciasDeMensajes",
-   "listarMensajes",
-   "listarMisConversaciones",
-   "moverConversacionACarpeta",
-   "quitarReaccion",
-   "reaccionarAMensaje",
-   "resolverDenunciaDeMensaje",
-   "subirAdjunto",
-   "verAdjunto",
-   "verPreferenciasDeChat"
-  ],
-  "conexiones": [
-   "BaseDelChat"
-  ]
+  "operaciones": [],
+  "conexiones": []
  },
  "cumplimiento": {
   "operaciones": [],
@@ -188,7 +162,6 @@
    "acreditarRecarga",
    "acreditarRescate",
    "bloquearPorAutoridad",
-   "cerrarRetencion",
    "conciliarCustodia",
    "consultarBilleteraDeSocio",
    "consultarConsumoDeLimites",
@@ -220,7 +193,6 @@
    "pagarQr",
    "pagarRecargaDePrueba",
    "registrarCuentaBancariaDeSocio",
-   "solicitarCierreBilletera",
    "solicitarRecarga",
    "solicitarRetiroDeSocio",
    "verRecarga",

@@ -23,6 +23,8 @@ aportaya:
     persistida: true
   esquema: erp
   servicios:
+    # true = no arranca sin su cuenta de servicio completa. Asi se despliega; apagado solo en desarrollo.
+    credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
     # H4.S5.M1: el libro contable lo da su dueno por contrato (regla 98.1.1): erp no suma la base ajena.
     nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
     # Donde erp entra con su cuenta de servicio (ADR-024, unico emisor).

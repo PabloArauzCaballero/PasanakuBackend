@@ -1,0 +1,133 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarGuardados",
+  "metodo": "get",
+  "ruta": "/publicidad/guardados",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "publicacion": {
+              "publicacionId": "c47a0000-0000-4000-8000-0000000000d2",
+              "aliado": {
+                "socioId": "c47a0000-0000-4000-8000-0000000000a1",
+                "nombre": "Aliado de demostración 1 · Almacén",
+                "logoUrl": null
+              },
+              "titulo": "Bolsa de verduras de demostración",
+              "descripcion": "Oferta de DEMOSTRACIÓN (sintética).",
+              "imagenUrl": "https://cdn.ejemplo.invalid/demo.webp",
+              "precio": {
+                "monto": "40.00",
+                "moneda": "BOB"
+              },
+              "entregaEstimadaDias": 1,
+              "publicadaDesde": "2026-12-04T12:00:00Z",
+              "vigenteHasta": null,
+              "categoria": {
+                "codigo": "ALMACEN",
+                "nombre": "Almacén y abarrotes"
+              },
+              "calificacion": {
+                "promedio": null,
+                "cantidad": 0
+              },
+              "guardada": true
+            },
+            "disponible": true,
+            "guardadoEn": "2026-12-20T14:20:00Z"
+          },
+          {
+            "publicacion": {
+              "publicacionId": "5e7a0000-0000-4000-8000-000000000009",
+              "aliado": {
+                "socioId": "c47a0000-0000-4000-8000-0000000000a1",
+                "nombre": "Aliado de demostración 1 · Almacén",
+                "logoUrl": null
+              },
+              "titulo": "Miel de abeja 1 kg",
+              "descripcion": "Oferta de DEMOSTRACIÓN (sintética).",
+              "imagenUrl": "https://cdn.ejemplo.invalid/demo.webp",
+              "precio": {
+                "monto": "40.00",
+                "moneda": "BOB"
+              },
+              "entregaEstimadaDias": 1,
+              "publicadaDesde": "2026-12-04T12:00:00Z",
+              "vigenteHasta": null,
+              "categoria": {
+                "codigo": "ALMACEN",
+                "nombre": "Almacén y abarrotes"
+              },
+              "calificacion": {
+                "promedio": null,
+                "cantidad": 0
+              },
+              "guardada": true
+            },
+            "disponible": false,
+            "guardadoEn": "2026-12-18T09:00:00Z"
+          }
+        ],
+        "proximoCursor": null
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoCursor": null
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "publicacion": {
+              "publicacionId": "c47a0000-0000-4000-8000-0000000000d2",
+              "aliado": {
+                "socioId": "c47a0000-0000-4000-8000-0000000000a1",
+                "nombre": "Aliado de demostración 1 · Almacén",
+                "logoUrl": null
+              },
+              "titulo": "Bolsa de verduras de demostración",
+              "descripcion": "Oferta de DEMOSTRACIÓN (sintética).",
+              "imagenUrl": "https://cdn.ejemplo.invalid/demo.webp",
+              "precio": {
+                "monto": "40.00",
+                "moneda": "BOB"
+              },
+              "entregaEstimadaDias": 1,
+              "publicadaDesde": "2026-12-04T12:00:00Z",
+              "vigenteHasta": null,
+              "categoria": {
+                "codigo": "ALMACEN",
+                "nombre": "Almacén y abarrotes"
+              },
+              "calificacion": {
+                "promedio": null,
+                "cantidad": 0
+              },
+              "guardada": true
+            },
+            "disponible": false,
+            "guardadoEn": "2026-12-20T14:20:00Z"
+          }
+        ],
+        "proximoCursor": null
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU140-05",
+        "mensaje": "Cursor invalido",
+        "detalle": {},
+        "trazaId": "traza-listarGuardados-rechazo"
+      }
+    }
+  }
+}

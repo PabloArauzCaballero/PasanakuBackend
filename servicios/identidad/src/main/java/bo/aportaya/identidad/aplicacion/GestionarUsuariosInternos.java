@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.ActoDeGobierno;
+import bo.aportaya.identidad.dominio.ConTurno;
 import bo.aportaya.identidad.dominio.FechaDeNacimientoDelOperador;
 import bo.aportaya.identidad.dominio.HechoDeAcceso;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
@@ -75,6 +76,7 @@ public class GestionarUsuariosInternos {
         this.invitador = invitador;
     }
 
+    @ConTurno
     @Transactional
     public UsuarioInternoDetalle crear(EntradaAltaUsuarioInterno entrada, ContextoSesion ctx) {
         String motivo = motivoExigido(entrada.getMotivo());

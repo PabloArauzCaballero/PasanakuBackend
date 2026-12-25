@@ -18,8 +18,16 @@ public class IntentosDeIngresoRepositorio {
      * @param propios los fallos del mismo telefono conocido; si no lo es, los del mismo telefono o la misma red
      * @param ultimo cuando fue el ultimo de los propios
      * @param ajenos todos los fallos desde telefonos no conocidos, vengan de donde vengan
+     * @param conEsteDato los ajenos que se escribieron con este mismo telefono o correo
+     * @param codigosMalos los ajenos con la clave buena y un codigo que no servia
      */
-    public record Fallos(boolean conocido, int propios, Optional<OffsetDateTime> ultimo, int ajenos) {}
+    public record Fallos(
+            boolean conocido,
+            int propios,
+            Optional<OffsetDateTime> ultimo,
+            int ajenos,
+            int conEsteDato,
+            int codigosMalos) {}
 
     public Fallos contar(
             DSLContext dsl,
@@ -39,13 +47,14 @@ public class IntentosDeIngresoRepositorio {
                           SELECT EXISTS (SELECT 1 FROM conocidos c WHERE c.huella = ?) AS conocido, ?::inet AS ip, ?::varchar AS huella
                         ), intentos AS (
                           SELECT i.fecha_hora, i.exitoso, i.motivo_fallo, i.ip_origen, i.huella_dispositivo,
+                                 i.identificador_usado = ? AS este_dato,
                                  EXISTS (SELECT 1 FROM conocidos c WHERE c.huella = i.huella_dispositivo) AS conocido
                             FROM identidad.intento_autenticacion i
                            WHERE (i.usuario_id = ?::uuid
                                   OR (?::uuid IS NULL AND i.usuario_id IS NULL AND i.identificador_usado = ?))
                              AND i.fecha_hora > ?::timestamptz
                         ), fallos AS (
-                          SELECT i.fecha_hora, i.conocido,
+                          SELECT i.fecha_hora, i.conocido, i.este_dato, i.motivo_fallo,
                                  CASE WHEN e.conocido
                                       THEN i.huella_dispositivo = e.huella
                                            AND i.fecha_hora > COALESCE(
@@ -63,13 +72,16 @@ public class IntentosDeIngresoRepositorio {
                         SELECT (SELECT conocido FROM este) AS conocido,
                                count(*) FILTER (WHERE propio) AS propios,
                                max(fecha_hora) FILTER (WHERE propio) AS ultimo,
-                               count(*) FILTER (WHERE NOT conocido) AS ajenos
+                               count(*) FILTER (WHERE NOT conocido) AS ajenos,
+                               count(*) FILTER (WHERE NOT conocido AND este_dato) AS con_este_dato,
+                               count(*) FILTER (WHERE NOT conocido AND motivo_fallo = 'TOKEN_VENCIDO') AS codigos_malos
                           FROM fallos
                         """,
                         usuario,
                         huella,
                         ip,
                         huella,
+                        identificador,
                         usuario,
                         usuario,
                         identificador,
@@ -78,7 +90,9 @@ public class IntentosDeIngresoRepositorio {
                         Boolean.TRUE.equals(f.get("conocido", Boolean.class)),
                         f.get("propios", Integer.class),
                         Optional.ofNullable(f.get("ultimo", OffsetDateTime.class)),
-                        f.get("ajenos", Integer.class)))
+                        f.get("ajenos", Integer.class),
+                        f.get("con_este_dato", Integer.class),
+                        f.get("codigos_malos", Integer.class)))
                 .orElseThrow();
     }
 }

@@ -1,0 +1,9 @@
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU12TocarVariasVeces*'   # sobre dev 9046448f5, sin el arreglo
+CU12TocarVariasVecesTest > reintento · un envio que espera mientras otro igual paga devuelve ese pago, no «ya no esta disponible»; con otra clave, si FAILED
+    org.opentest4j.AssertionFailedError: [{"codigo":"AP-CU12-09","mensaje":"Ese QR ya no esta disponible (USADO).","detalle":{},"trazaId":"5efb7caf-03d9-415e-b05a-8164feb
+CU12TocarVariasVecesTest > concurrencia · seis toques a la vez, varias veces: un cobro y seis comprobantes iguales FAILED
+        Http[estado=422, crudo={"codigo":"AP-CU12-09","mensaje":"Ese QR ya no esta disponible (USADO).","detalle":{},"trazaId":"6fb37a2d-3293-4c0b-9b67-a3da5600db4b"}]]
+    Http[estado=422, crudo={"codigo":"AP-CU12-09","mensaje":"Ese QR ya no esta disponible (USADO).","detalle":{},"trazaId":"6fb37a2d-3293-4c0b-9b67-a3da5600db4b"}]
+    error: org.opentest4j.AssertionFailedError: [{"codigo":"AP-CU12-09","mensaje":"Ese QR ya no esta disponible (USADO).","detalle":{},"trazaId":"6fb37a2d-3293-4c0b-9b67-
+> Task :servicios:nucleo-financiero:integrationTest FAILED
+2 tests completed, 2 failed

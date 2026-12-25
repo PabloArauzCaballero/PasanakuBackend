@@ -13,8 +13,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
+import bo.aportaya.publicidad.socios.aplicacion.ApoyoDeUsuariosDelSocio.Usuario;
 import bo.aportaya.publicidad.socios.aplicacion.CU145UsuariosDelSocio;
+import bo.aportaya.publicidad.socios.aplicacion.CambiarAccesoDelUsuario;
+import bo.aportaya.publicidad.socios.dominio.AccesoDelSocio;
+import bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad.EstadoDeAcceso;
+import bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad.Persona;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
+import bo.aportaya.publicidad.socios.dominio.RolDelSocio;
 import bo.aportaya.publicidad.socios.dominio.VinculoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.VinculoDelSocio.MiSocio;
 import bo.aportaya.publicidad.web.SociosController;
@@ -48,6 +54,9 @@ class UsuariosDelSocioWebTest {
     @MockitoBean
     private CU145UsuariosDelSocio cu145;
 
+    @MockitoBean
+    private CambiarAccesoDelUsuario cambios;
+
     static VinculoDelSocio vinculo(String rol, String estado) {
         return new VinculoDelSocio(
                 REP,
@@ -55,14 +64,31 @@ class UsuariosDelSocioWebTest {
                 UUID.randomUUID(),
                 rol,
                 estado,
-                OffsetDateTime.of(2026, 12, 5, 12, 0, 0, 0, ZoneOffset.UTC));
+                OffsetDateTime.of(2026, 12, 5, 12, 0, 0, 0, ZoneOffset.UTC),
+                AccesoDelSocio.de(RolDelSocio.valueOf(rol)),
+                2);
+    }
+
+    static Usuario usuario(String rol, String estado) {
+        return new Usuario(
+                vinculo(rol, estado),
+                Optional.of(new Persona(
+                        UUID.randomUUID(),
+                        "Persona",
+                        "Prueba",
+                        "p***@ejemplo.bo",
+                        "NINGUNO",
+                        EstadoDeAcceso.INVITACION_PENDIENTE,
+                        null)),
+                Optional.of(true),
+                false);
     }
 
     @Test
     @DisplayName("invitar: 201 con nombre de pila e inicial y sin el correo; 403-03, 409-02 y 503-05 con su código")
     void invitar() throws Exception {
-        when(cu145.invitar(eq(SOCIO), anyString(), anyString(), eq("VENTAS"), anyString(), any(), eq(false)))
-                .thenReturn(new CU145UsuariosDelSocio.Usuario(vinculo("VENTAS", "ACTIVO"), Optional.of("Persona P.")))
+        when(cu145.invitar(eq(SOCIO), any(), any(), anyString(), any(), eq(false)))
+                .thenReturn(usuario("VENTAS", "ACTIVO"))
                 .thenThrow(ErrorDeSocio.rolInsuficiente("AP-CU145-03"))
                 .thenThrow(ErrorDeSocio.conflicto("AP-CU145-02", "no lista"))
                 .thenThrow(ErrorDeSocio.noDisponible("AP-CU145-05", "caida"));
@@ -110,7 +136,7 @@ class UsuariosDelSocioWebTest {
     @Test
     @DisplayName("listar 200; de otro socio 404; cambiar rol del último ADMIN 409 AP-CU145-04; revocar 200 REVOCADO")
     void listarCambiarRevocar() throws Exception {
-        when(cu145.listar(eq(SOCIO), any(), eq(false), any())).thenReturn(List.of(vinculo("ADMIN", "ACTIVO")));
+        when(cu145.listar(eq(SOCIO), any(), eq(false), any())).thenReturn(List.of(usuario("ADMIN", "ACTIVO")));
         mvc.perform(get("/socios/" + SOCIO + "/usuarios").with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].rol").value("ADMIN"));
@@ -118,17 +144,24 @@ class UsuariosDelSocioWebTest {
         when(cu145.listar(eq(otro), any(), eq(false), any())).thenThrow(ErrorDeSocio.noEncontrado());
         mvc.perform(get("/socios/" + otro + "/usuarios").with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
                 .andExpect(status().isNotFound());
-        when(cu145.cambiarRol(eq(SOCIO), eq(REP), eq("VENTAS"), any(), eq(false)))
+        when(cambios.editar(eq(SOCIO), eq(REP), any(), eq(2), any(), eq(false)))
                 .thenThrow(ErrorDeSocio.conflicto("AP-CU145-04", "ultimo"));
+        mvc.perform(patch("/socios/" + SOCIO + "/usuarios/" + REP)
+                        .header("Idempotency-Key", UUID.randomUUID())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"rol\":\"VENTAS\",\"version\":2}")
+                        .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo").value("AP-CU145-04"));
+        // E7: sin la version leida no se edita (la ultima persona no pisa a la otra en silencio).
         mvc.perform(patch("/socios/" + SOCIO + "/usuarios/" + REP)
                         .header("Idempotency-Key", UUID.randomUUID())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"rol\":\"VENTAS\"}")
                         .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.codigo").value("AP-CU145-04"));
-        when(cu145.revocar(eq(SOCIO), eq(REP), anyString(), any(), eq(false)))
-                .thenReturn(vinculo("VENTAS", "REVOCADO"));
+                .andExpect(status().isBadRequest());
+        when(cambios.revocar(eq(SOCIO), eq(REP), anyString(), any(), eq(false)))
+                .thenReturn(usuario("VENTAS", "REVOCADO"));
         mvc.perform(post("/socios/" + SOCIO + "/usuarios/" + REP + "/revocacion")
                         .header("Idempotency-Key", UUID.randomUUID())
                         .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
@@ -140,10 +173,13 @@ class UsuariosDelSocioWebTest {
     @DisplayName("mis socios: 200 con el rol; el operador sin PORTAL_SOCIO 403")
     void misSocios() throws Exception {
         when(cu145.misSocios(any()))
-                .thenReturn(List.of(new MiSocio(SOCIO, "Comercio de prueba", null, "ACTIVO", "VENTAS")));
+                .thenReturn(List.of(new MiSocio(
+                        SOCIO, "Comercio de prueba", null, "ACTIVO", AccesoDelSocio.de(RolDelSocio.VENTAS))));
         mvc.perform(get("/socios/mios").with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.items[0].rol").value("VENTAS"));
+                .andExpect(jsonPath("$.items[0].rol").value("VENTAS"))
+                .andExpect(jsonPath("$.items[0].plantilla").value("VENTAS"))
+                .andExpect(jsonPath("$.items[0].permisos").isArray());
         mvc.perform(get("/socios/mios").with(Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_ANUNCIANTES")))
                 .andExpect(status().isForbidden());
     }

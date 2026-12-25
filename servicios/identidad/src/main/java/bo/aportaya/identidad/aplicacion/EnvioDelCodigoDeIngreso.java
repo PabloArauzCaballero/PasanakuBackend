@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.puertos.DesafioDeFactor;
+import bo.aportaya.identidad.dominio.TurnosDeCalculo;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
@@ -28,14 +29,17 @@ public class EnvioDelCodigoDeIngreso {
     private final Datos datos;
     private final DesafioDeFactor desafio;
     private final TransactionTemplate transaccion;
+    private final TurnosDeCalculo turnos;
     private final Executor ejecutor;
 
     @Autowired
-    public EnvioDelCodigoDeIngreso(Datos datos, DesafioDeFactor desafio, PlatformTransactionManager transacciones) {
+    public EnvioDelCodigoDeIngreso(
+            Datos datos, DesafioDeFactor desafio, PlatformTransactionManager transacciones, TurnosDeCalculo turnos) {
         this(
                 datos,
                 desafio,
                 transacciones,
+                turnos,
                 new ThreadPoolExecutor(HILOS, HILOS, 0, TimeUnit.SECONDS, new ArrayBlockingQueue<>(COLA), tarea -> {
                     Thread hilo = new Thread(tarea, "ingreso-codigo");
                     hilo.setDaemon(true);
@@ -44,7 +48,12 @@ public class EnvioDelCodigoDeIngreso {
     }
 
     EnvioDelCodigoDeIngreso(
-            Datos datos, DesafioDeFactor desafio, PlatformTransactionManager transacciones, Executor ejecutor) {
+            Datos datos,
+            DesafioDeFactor desafio,
+            PlatformTransactionManager transacciones,
+            TurnosDeCalculo turnos,
+            Executor ejecutor) {
+        this.turnos = turnos;
         this.datos = datos;
         this.desafio = desafio;
         this.transaccion = new TransactionTemplate(transacciones);
@@ -55,8 +64,11 @@ public class EnvioDelCodigoDeIngreso {
     void enviar(UUID usuario, String tipoDeFactor, String destino, String traza) {
         DespuesDelCommit.ejecutar(
                 "codigo del ingreso",
-                () -> ejecutor.execute(() -> transaccion.executeWithoutResult(t -> datos.conContexto(
-                        ContextoSesion.deSistema(EntradaAutenticacion.PROCESO_INGRESO, new Traza(traza)),
-                        dsl -> desafio.emitir(usuario, tipoDeFactor, destino)))));
+                () -> ejecutor.execute(() -> turnos.con(
+                        TurnosDeCalculo.Quien.PERSONA,
+                        1,
+                        () -> transaccion.execute(t -> datos.conContexto(
+                                ContextoSesion.deSistema(EntradaAutenticacion.PROCESO_INGRESO, new Traza(traza)),
+                                dsl -> desafio.emitir(usuario, tipoDeFactor, destino))))));
     }
 }

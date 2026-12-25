@@ -61,6 +61,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/01_identidad_usuarios/evidencia_step_up_consumida.sql
 \ir 10_tablas/01_identidad_usuarios/desafio_step_up.sql
 \ir 10_tablas/01_identidad_usuarios/tope_de_consulta.sql
+\ir 10_tablas/01_identidad_usuarios/envio_de_correo.sql
 \ir 10_tablas/01_identidad_usuarios/solicitud_recuperacion_acceso.sql
 --    módulo 02 — Grupos, Cupos, Turnos y Gobernanza
 \ir 10_tablas/02_grupos_turnos/grupo.sql
@@ -188,6 +189,8 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/08_garantia_incumplimiento/registro_incumplimiento.sql
 \ir 10_tablas/08_garantia_incumplimiento/evidencia_incumplimiento.sql
 \ir 10_tablas/08_garantia_incumplimiento/historial_estado_incumplimiento.sql
+\ir 10_tablas/08_garantia_incumplimiento/constancia_aviso_expediente.sql
+\ir 10_tablas/08_garantia_incumplimiento/acceso_de_persona.sql
 \ir 10_tablas/08_garantia_incumplimiento/descargo_participante.sql
 \ir 10_tablas/08_garantia_incumplimiento/historial_incumplimiento_usuario.sql
 \ir 10_tablas/08_garantia_incumplimiento/lista_restriccion_interna.sql
@@ -376,7 +379,18 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/14_publicidad_campanas/pieza_creativa.sql
 \ir 10_tablas/14_publicidad_campanas/publicacion_comercial.sql
 \ir 10_tablas/14_publicidad_campanas/compra_a_aliado.sql
+\ir 10_tablas/14_publicidad_campanas/sucursal_socio.sql
+\ir 10_tablas/14_publicidad_campanas/publicacion_imagen.sql
+\ir 10_tablas/14_publicidad_campanas/publicacion_guardada.sql
+\ir 10_tablas/14_publicidad_campanas/codigo_de_entrega.sql
 \ir 10_tablas/14_publicidad_campanas/representante_socio_comercial.sql
+\ir 10_tablas/14_publicidad_campanas/permiso_usuario_socio.sql
+\ir 10_tablas/14_publicidad_campanas/sucursal_usuario_socio.sql
+\ir 10_tablas/14_publicidad_campanas/beneficiario_final_socio.sql
+\ir 10_tablas/14_publicidad_campanas/actuacion_expediente_kyb.sql
+\ir 10_tablas/14_publicidad_campanas/paquete_socio.sql
+\ir 10_tablas/14_publicidad_campanas/paquete_socio_categoria.sql
+\ir 10_tablas/14_publicidad_campanas/paquete_asignado_socio.sql
 \ir 10_tablas/14_publicidad_campanas/expediente_kyb_socio.sql
 \ir 10_tablas/14_publicidad_campanas/documento_socio_comercial.sql
 \ir 10_tablas/14_publicidad_campanas/importacion_catalogo.sql

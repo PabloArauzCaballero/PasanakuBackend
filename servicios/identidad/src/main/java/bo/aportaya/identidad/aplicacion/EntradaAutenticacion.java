@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.aplicacion;
 
 import java.time.Duration;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -21,6 +22,14 @@ public record EntradaAutenticacion(
         boolean operacionSensible,
         Duration vigenciaDeSesion,
         Optional<String> codigoCorreo) {
+
+    /** Escrito de una sola forma, la misma con la que se busca la cuenta: los intentos se cuentan por lo que se escribio. */
+    public EntradaAutenticacion {
+        identificador = identificador.strip();
+        if (identificador.indexOf('@') >= 0) {
+            identificador = identificador.toLowerCase(Locale.ROOT);
+        }
+    }
 
     public EntradaAutenticacion(
             String identificador,

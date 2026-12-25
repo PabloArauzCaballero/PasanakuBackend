@@ -7,7 +7,7 @@ clase: Anunciante
 modulo: "14 — Publicidad y Campañas"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 7
+columnas: 8
 fk_salientes: 1
 fk_entrantes: 2
 append_only: false
@@ -25,6 +25,7 @@ append_only: false
 | `tipo` | VARCHAR(15) | IDX | no | CK, IDX |
 | `usuario_creador_id` | UUID | IDX | sí | NULL, IDX, M1 |
 | `socio_comercial_id` | UUID | FK IDX | sí | FK, NULL, IDX |
+| `usuario_dueno_id` | UUID | IDX | sí | NULL, IDX, M1 |
 | `razon_social_facturacion` | VARCHAR(150) | — | no | — |
 | `estado` | VARCHAR(15) | IDX | no | CK, IDX |
 | `creado_en` | TIMESTAMPTZ | — | no | — |
@@ -35,7 +36,7 @@ append_only: false
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
-| `ck_anunciante_tipo_exclusivo` | CHECK | `usuario_creador_id`, `socio_comercial_id`, `tipo` |
+| `ck_anunciante_tipo_exclusivo` | CHECK | `socio_comercial_id`, `tipo`, `usuario_creador_id` |
 
 ## Claves foráneas salientes
 
@@ -65,6 +66,15 @@ append_only: false
 > jamas quien cobra (RN-18). REFERENCIA LOGICA, sin
 > clave foranea (regla 98.1.1): identidad es otro servicio; que sea
 > creador de un grupo con KYC aprobado se pregunta por contrato (S2).
+> usuario_dueno_id -> usuario.id (M1), D8-B (Pablo, 2026-12-10): el
+> usuario con rol ANUNCIANTE que opera SOLO las campanas y
+> piezas de este anunciante. REFERENCIA LOGICA, sin clave
+> foranea (identidad es otro servicio). NULL = sin duenio
+> asignado: nadie lo opera salvo backoffice (cierra el 403).
+> Expandir antes de contraer: la columna es opcional. NO se
+> llama usuario_id a proposito: fn_seg_aplicar_rls() pone
+> «denegar por omision» a toda tabla con esa columna y
+> ocultaria los anunciantes a backoffice y a publicidad.
 
 ## Ver también
 

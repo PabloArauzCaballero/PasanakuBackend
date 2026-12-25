@@ -1,3 +1,4 @@
+import { hoyEnLaPaz } from '../../operacion/cierres/dominio/cu51-cierres-diarios'
 import { HttpClient } from '@angular/common/http'
 import { inject } from '@angular/core'
 import type { Observable } from 'rxjs'
@@ -80,9 +81,12 @@ export function pagoExcedeElSaldo(factura: FacturaDeProveedor, monto: string): b
   return aCentavos(monto) > aCentavos(factura.saldoPendiente.monto)
 }
 
-/** Vencida y con saldo: la que manda en la cola de cuentas por pagar. */
+/**
+ * Vencida y con saldo: la que manda en la cola de cuentas por pagar. El día que vence todavía no está vencida, y «hoy» es el
+ * de La Paz: en UTC cambia a las 20:00 y la marcaba cuatro horas antes.
+ */
 export function vencida(factura: FacturaDeProveedor, hoyIso: string): boolean {
-  return factura.fechaVencimiento < hoyIso.slice(0, 10) && aCentavos(factura.saldoPendiente.monto) > 0
+  return factura.fechaVencimiento < hoyEnLaPaz(new Date(hoyIso)) && aCentavos(factura.saldoPendiente.monto) > 0
 }
 
 /** Las facturas de proveedor, para la tabla: `GET /erp/facturas-de-proveedor` por cursor, de la emisión más reciente. */

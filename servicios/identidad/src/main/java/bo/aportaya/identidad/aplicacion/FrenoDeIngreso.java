@@ -26,6 +26,10 @@ import org.springframework.stereotype.Component;
  * <p>Repartir los intentos entre muchos lugares choca con un techo por persona: pasado, desde un telefono no conocido hace falta
  * ademas un codigo (su autenticador o el correo confirmado) y se lo pide SIEMPRE, sin decir si la clave estaba bien.
  *
+ * <p>El codigo se exige por todos los fallos de la persona, pero lo que se MUESTRA depende de los que se escribieron con ese
+ * mismo telefono o correo: si no, probar con uno y preguntar con el otro diria que son de la misma cuenta. Los codigos malos
+ * tienen su propio tope por persona y por dia, sumando todos los lugares.
+ *
  * <p>Ninguna respuesta dice si la cuenta existe ni si esta en espera; quien no tiene cuenta recorre el mismo camino.
  */
 @Component
@@ -44,6 +48,7 @@ public class FrenoDeIngreso {
     private final EsperaCreciente espera;
     private final int techo;
     private final Duration ventana;
+    private final int codigosMalos;
 
     @Autowired
     public FrenoDeIngreso(
@@ -54,7 +59,11 @@ public class FrenoDeIngreso {
             @Value("${aportaya.acceso.ingreso.primera-espera:PT1M}") Duration primera,
             @Value("${aportaya.acceso.ingreso.espera-maxima:PT1H}") Duration maxima,
             @Value("${aportaya.acceso.ingreso.techo-de-ajenos:20}") int techo,
-            @Value("${aportaya.acceso.ingreso.ventana:PT24H}") Duration ventana) {
+            @Value("${aportaya.acceso.ingreso.ventana:PT24H}") Duration ventana,
+            @Value("${aportaya.acceso.ingreso.codigos-malos:10}") int codigosMalos) {
+        if (codigosMalos < 3) {
+            throw new IllegalStateException("aportaya.acceso.ingreso.codigos-malos no puede ser menor que 3");
+        }
         if (techo < fallosSinEspera || techo > 100) {
             throw new IllegalStateException("aportaya.acceso.ingreso.techo-de-ajenos va del tope de intentos a 100");
         }
@@ -64,6 +73,7 @@ public class FrenoDeIngreso {
         this.espera = new EsperaCreciente(fallosSinEspera, primera, maxima);
         this.techo = techo;
         this.ventana = ventana;
+        this.codigosMalos = codigosMalos;
     }
 
     static FrenoDeIngreso porOmision(AccesoRepositorio accesos, Outbox outbox) {
@@ -75,11 +85,17 @@ public class FrenoDeIngreso {
                 Duration.ofMinutes(1),
                 Duration.ofHours(1),
                 20,
-                Duration.ofHours(24));
+                Duration.ofHours(24),
+                10);
     }
 
-    /** Lo que se sabe del intento antes de mirar la clave. */
-    record Estado(Fallos fallos, boolean enEspera, boolean pideCodigo) {}
+    /**
+     * Lo que se sabe del intento antes de mirar la clave.
+     *
+     * @param callado con este mismo dato ya se paso el techo: se responde siempre lo mismo
+     * @param sinMasCodigos ya hubo demasiados codigos malos hoy: ninguno se evalua, y se responde como a uno malo
+     */
+    record Estado(Fallos fallos, boolean enEspera, boolean pideCodigo, boolean callado, boolean sinMasCodigos) {}
 
     Estado mirar(DSLContext dsl, Optional<UUID> usuario, EntradaAutenticacion entrada, OffsetDateTime ahora) {
         OffsetDateTime inicio = ahora.minus(ventana);
@@ -92,12 +108,17 @@ public class FrenoDeIngreso {
         // candado).
         boolean enEspera = !plazo.isZero()
                 && f.ultimo().map(u -> ahora.isBefore(u.plus(plazo))).orElse(false);
-        return new Estado(f, enEspera, !f.conocido() && f.ajenos() >= techo);
+        return new Estado(
+                f,
+                enEspera,
+                !f.conocido() && f.ajenos() >= techo,
+                !f.conocido() && f.conEsteDato() >= techo,
+                !f.conocido() && f.codigosMalos() >= codigosMalos);
     }
 
     /** Lo mismo para clave mala, cuenta que no existe y lugar en espera. */
     ResultadoDeAutenticacion rechazo(Estado estado, EntradaAutenticacion entrada) {
-        if (!estado.pideCodigo()) {
+        if (!estado.callado()) {
             return noCoinciden();
         }
         return entrada.factorPresentado().isEmpty() ? pideCodigo() : codigoQueNoSirve();
@@ -107,7 +128,7 @@ public class FrenoDeIngreso {
         return ResultadoDeAutenticacion.rechazado(CodigoError.de(4, 1), NO_COINCIDEN);
     }
 
-    private static ResultadoDeAutenticacion pideCodigo() {
+    static ResultadoDeAutenticacion pideCodigo() {
         return ResultadoDeAutenticacion.hacenFaltaClaveYCodigo();
     }
 
@@ -116,7 +137,7 @@ public class FrenoDeIngreso {
         return resultado.equals(pideCodigo()) || resultado.equals(codigoQueNoSirve());
     }
 
-    private static ResultadoDeAutenticacion codigoQueNoSirve() {
+    static ResultadoDeAutenticacion codigoQueNoSirve() {
         return ResultadoDeAutenticacion.rechazado(CodigoError.de(4, 4), "Ese codigo ya no sirve. Pedi uno nuevo.");
     }
 

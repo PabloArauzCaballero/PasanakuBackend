@@ -7,7 +7,7 @@ clase: ExpedienteKybSocio
 modulo: "14 — Publicidad y Campañas"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 13
+columnas: 14
 fk_salientes: 3
 fk_entrantes: 0
 append_only: false
@@ -34,6 +34,7 @@ append_only: false
 | `clave_idempotencia` | VARCHAR(100) | UQ | no | UQ |
 | `creado_en` | TIMESTAMPTZ | — | no | — |
 | `actualizado_en` | TIMESTAMPTZ | — | no | — |
+| `version` | INTEGER | — | sí | NULL |
 
 ## Reglas del catálogo
 
@@ -41,7 +42,7 @@ append_only: false
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
-| `ck_expediente_kyb_socio_aprobado` | CHECK | `estado`, `kyc_representante_aprobado`, `resuelto_en`, `resuelto_por`, `resultado_cribado` |
+| `ck_expediente_kyb_socio_aprobado` | CHECK | `cribado_id`, `estado`, `kyc_representante_aprobado`, `resuelto_en`, `resuelto_por`, `resultado_cribado` |
 | `ck_expediente_kyb_socio_cuatro_ojos` | CHECK | `abierto_por`, `resuelto_por` |
 
 ## Claves foráneas salientes

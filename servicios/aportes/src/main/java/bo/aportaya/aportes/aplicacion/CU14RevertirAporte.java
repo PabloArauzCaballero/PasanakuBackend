@@ -3,6 +3,7 @@ package bo.aportaya.aportes.aplicacion;
 import bo.aportaya.aportes.dominio.SaldoDeLaObligacion;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
+import bo.aportaya.aportes.infraestructura.PagoEnProcesoRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
 import bo.aportaya.aportes.infraestructura.ReversaDePagoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -94,6 +95,7 @@ public class CU14RevertirAporte {
     private final Outbox outbox;
     private final MoraDeCuotasVencidas mora;
     private final Reloj reloj;
+    private final PagoEnProcesoRepositorio enProceso = new PagoEnProcesoRepositorio();
 
     public CU14RevertirAporte(
             Datos datos,
@@ -142,6 +144,11 @@ public class CU14RevertirAporte {
                 return sinEfecto(Resultado.YA_REVERTIDO);
             }
             var pagoId = reversas.vigenteDeImporte(dsl, obligacion.get().id(), e.monto());
+            if (pagoId.isEmpty() && enProceso.hayEn(dsl, obligacion.get().id())) {
+                // El reverso llego antes que la confirmacion del debito (temas distintos, sin orden entre si): se
+                // reintenta.
+                throw new IllegalStateException("P-22: el pago de la obligacion todavia no se confirmo; se reintenta");
+            }
             if (pagoId.isEmpty()) {
                 // El sobre afirma un aporte que aca no esta en pie (otro importe, otra moneda, o ya compensado): no se
                 // adivina cual tocar. Queda registrado para operaciones (R8-24).
@@ -196,8 +203,8 @@ public class CU14RevertirAporte {
                     ahora);
             // R8-25 · el hecho sale por outbox en la MISMA transaccion (como aporte_compensado): la cuota volvio a
             // deberse.
-            // Que alguien avise a la persona o que el recargo espere ese aviso es DECISION_REQUIRED (Pablo); hoy no hay
-            // consumidor.
+            // notificaciones le avisa a quien pago; si el recargo espera ese aviso sigue siendo DECISION_REQUIRED
+            // (Pablo).
             outbox.emitir(
                     dsl,
                     new EventoDominio(
@@ -211,7 +218,12 @@ public class CU14RevertirAporte {
                                             e.transaccionOriginalId().toString(),
                                     "monto", e.monto().toString(),
                                     "moneda", e.monto().moneda().name(),
-                                    "estadoDeLaObligacion", estadoNuevo),
+                                    "estadoDeLaObligacion", estadoNuevo,
+                                    "canal", reversas.canalDe(dsl, pagoId.get()),
+                                    "usuarioId",
+                                            pagos.quienPago(dsl, pagoId.get())
+                                                    .map(UUID::toString)
+                                                    .orElse("")),
                             e.correlationId()));
             return new Salida(Resultado.REVERTIDO, pagoId, Optional.of(estadoNuevo));
         });

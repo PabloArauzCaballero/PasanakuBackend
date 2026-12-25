@@ -1,0 +1,29 @@
+{
+  "servicio": "publicidad",
+  "operacion": "verImagenDeLaTienda",
+  "metodo": "get",
+  "ruta": "/publicidad/imagenes/{piezaId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU147-01",
+        "mensaje": "Transicion no admitida",
+        "detalle": {},
+        "trazaId": "traza-verImagenDeLaTienda-rechazo"
+      }
+    }
+  }
+}

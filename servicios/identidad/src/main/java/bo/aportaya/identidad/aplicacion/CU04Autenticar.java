@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.dominio.ConTurno;
 import bo.aportaya.identidad.dominio.ExigeSegundoFactor;
 import bo.aportaya.identidad.dominio.FactorAdmisible;
 import bo.aportaya.identidad.dominio.FactorPorCorreoDeOperador;
@@ -91,6 +92,7 @@ public class CU04Autenticar {
         this.persona = new IngresoDePersona(frenoDeIngreso, Optional.of(envioDelCodigo), cierre, hasheador, desafio);
     }
 
+    @ConTurno
     @Transactional
     public ResultadoDeAutenticacion ejecutar(EntradaAutenticacion entrada, PoliticaDeIntentos politica) {
         OffsetDateTime ahora = reloj.ahora().atOffset(java.time.ZoneOffset.UTC);
@@ -255,9 +257,10 @@ public class CU04Autenticar {
                         "FACTOR_REQUERIDO",
                         ResultadoDeAutenticacion.faltaSegundoFactor(dispositivo.confiable()));
             }
-            boolean valido = factor.map(tipo -> desafio.validar(
-                            usuario, tipo, entrada.factorPresentado().get()))
-                    .orElse(false);
+            boolean valido = (perfil.esOperador() || !estadoDelFreno.sinMasCodigos())
+                    && factor.map(tipo -> desafio.validar(
+                                    usuario, tipo, entrada.factorPresentado().get()))
+                            .orElse(false);
             if (!valido) {
                 return cierre.cerrar(
                         dsl,
