@@ -40,6 +40,7 @@ Riesgo residual: quien verifica ve a quién pertenece cada cuenta. Es lo mínimo
 
 ## No cubierto
 - La pantalla contra el servicio real desplegado: queda para la revisión en TEST.
+- Los E2E completos (667) se corrieron antes de unir #978; después de la unión se repitieron `entregas` y las unitarias.
 
 ## Desvíos del plan
 - No se esperó a #1040 y #1052: E1 indicó que no hacía falta. El choque se resuelve al unir.
