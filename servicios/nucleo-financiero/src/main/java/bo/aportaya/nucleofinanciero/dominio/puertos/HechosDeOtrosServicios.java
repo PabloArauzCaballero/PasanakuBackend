@@ -28,6 +28,32 @@ public interface HechosDeOtrosServicios {
      */
     Optional<UUID> usuarioDelAlias(String alias);
 
+    /**
+     * El companero de grupo a quien se le quiere transferir, por su nombre visible o por su participacion (condicion 159).
+     * {@code NINGUNA} tambien si {@code grupos} no contesto: sin persona no hay destino.
+     */
+    Companero companero(ComoSeLoElige como, String valor);
+
+    enum ComoSeLoElige {
+        ALIAS,
+        PARTICIPANTE
+    }
+
+    enum Cuantas {
+        UNA,
+        NINGUNA,
+        VARIAS
+    }
+
+    /** @param usuario solo si es UNA. El nombre y el grupo son los que quien envia ya ve; vacios si no se supieron. */
+    record Companero(
+            Cuantas cuantas, Optional<UUID> usuario, Optional<String> nombreEnElGrupo, Optional<String> grupo) {
+
+        public static Companero ninguna() {
+            return new Companero(Cuantas.NINGUNA, Optional.empty(), Optional.empty(), Optional.empty());
+        }
+    }
+
     /** Si le quedan aportes por pagar. Sin respuesta se asume que si (invariante 9). */
     boolean tieneObligacionesAbiertas(UUID usuarioId);
 

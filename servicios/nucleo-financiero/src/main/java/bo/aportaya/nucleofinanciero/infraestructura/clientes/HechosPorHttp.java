@@ -55,6 +55,26 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
     }
 
     @Override
+    public Companero companero(ComoSeLoElige como, String valor) {
+        var pregunta = java.util.Map.of(como == ComoSeLoElige.ALIAS ? "alias" : "participanteId", valor);
+        var respuesta = grupos.pedir("/grupos/participantes/companero", pregunta, Identificado.class);
+        if (respuesta.isPresent()) {
+            var r = respuesta.get();
+            return new Companero(
+                    r.resultado(),
+                    r.resultado() == Cuantas.UNA ? Optional.of(r.usuarioId()) : Optional.empty(),
+                    Optional.ofNullable(r.nombreEnElGrupo()),
+                    Optional.ofNullable(r.grupoNombre()));
+        }
+        // Un `grupos` de antes de la condicion 159 no tiene esa ruta: por el nombre se resuelve como hasta ahora.
+        return como == ComoSeLoElige.ALIAS
+                ? usuarioDelAlias(valor)
+                        .map(u -> new Companero(Cuantas.UNA, Optional.of(u), Optional.empty(), Optional.empty()))
+                        .orElseGet(Companero::ninguna)
+                : Companero.ninguna();
+    }
+
+    @Override
     public boolean tieneObligacionesAbiertas(UUID usuarioId) {
         try {
             var estados = estadosDe(usuarioId);
@@ -127,6 +147,9 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
                 .map(a -> a.gruposActivos() > 0)
                 .orElse(true);
     }
+
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
+    private record Identificado(Cuantas resultado, UUID usuarioId, String nombreEnElGrupo, String grupoNombre) {}
 
     private record Alias(boolean existe, UUID usuarioId) {}
 

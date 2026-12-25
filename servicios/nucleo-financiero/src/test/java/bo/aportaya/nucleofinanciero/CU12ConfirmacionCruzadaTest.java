@@ -35,7 +35,7 @@ class CU12ConfirmacionCruzadaTest extends BaseDeNegocioPorQr {
         UUID recibe = fixtura.usuario();
         UUID suBilletera = fixtura.billetera(recibe, "ESTANDAR", BigDecimal.ZERO);
         otros.contesta(
-                "/grupos/participantes/resolver-alias", 200, "{\"existe\":true,\"usuarioId\":\"" + recibe + "\"}");
+                "/grupos/participantes/companero", 200, "{\"resultado\":\"UNA\",\"usuarioId\":\"" + recibe + "\"}");
         contenido = qr(null);
         destinos.put(Proposito.RETIRO, cuentaDeCobroLista());
         destinos.put(Proposito.PAGO_QR, destinoDe(contenido));

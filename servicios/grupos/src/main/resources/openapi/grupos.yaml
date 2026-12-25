@@ -1197,6 +1197,29 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU12-20 ALIAS_AMBIGUO (dos o mas personas visibles con ese alias)
 
+  /grupos/participantes/companero:
+    post:
+      operationId: identificarCompanero     # CU-12 (condicion 159)
+      summary: A que companero de grupo se le quiere transferir, y como figura en el grupo que comparten
+      description: >-
+        La pregunta `nucleo-financiero` con el token de quien envia, por el nombre visible (`alias`) o por la participacion elegida
+        en la lista del grupo (`participanteId`): exactamente uno de los dos. Solo companeros ACTIVOS de un grupo en comun, nunca uno
+        mismo. `VARIAS` es mas de una persona con ese nombre: no se elige ninguna. Lo que no existe, no esta activo o es de un grupo
+        ajeno contesta lo mismo, `NINGUNA`. El nombre y el grupo son los que quien pregunta ya ve en la app.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaIdentificarCompanero' }
+      responses:
+        '200':
+          description: El resultado, tambien cuando no hay nadie
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CompaneroIdentificado' }
+        '400':
+          description: Ninguno de los dos datos, o los dos (AP-VAL-01)
+
   /grupos/participantes/alias/{alias}:
     get:
       operationId: resolverAlias
@@ -1850,6 +1873,10 @@ components:
         numero:        { type: integer, minimum: 1 }
         cupoId:        { type: string, format: uuid }
         usuarioId:     { type: [string, 'null'], format: uuid }
+        participanteId:
+          type: [string, 'null']
+          format: uuid
+          description: Para transferirle sin escribir su nombre (CU-12). Ausente en un cupo LIBRE, si todavia no esta activo o si soy yo
         nombre:        { type: [string, 'null'], maxLength: 60 }
         estado:        { type: string, enum: [LIBRE, PENDIENTE_FIRMA, FIRMADO] }
         esOrganizador: { type: boolean }
@@ -1947,6 +1974,23 @@ components:
       required: [alias]
       properties:
         alias: { type: string, minLength: 1, maxLength: 40 }
+    EntradaIdentificarCompanero:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      maxProperties: 1
+      properties:
+        alias:          { type: string, minLength: 1, maxLength: 40 }
+        participanteId: { type: string, format: uuid }
+    CompaneroIdentificado:
+      type: object
+      additionalProperties: false
+      required: [resultado]
+      properties:
+        resultado:        { type: string, enum: [UNA, NINGUNA, VARIAS] }
+        usuarioId:        { type: [string, 'null'], format: uuid }
+        nombreEnElGrupo:  { type: [string, 'null'], maxLength: 40 }
+        grupoNombre:      { type: [string, 'null'], maxLength: 120 }
     AliasResuelto:
       type: object
       additionalProperties: false

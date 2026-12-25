@@ -106,7 +106,8 @@ class MovimientosDeLaBilletera {
     ResponseEntity<SalidaTransferencia> transferir(
             UUID claveIdempotencia, EntradaTransferencia cuerpo, ContextoSesion ctx) {
         var destino = cuerpo.getDestino();
-        UUID cuentaDestino = resolver(destino.getTipo().getValue(), destino.getValor(), ctx);
+        UUID cuentaDestino =
+                resolver(destino.getTipo().getValue(), destino.getValor(), ctx).cuenta();
 
         var salida = transferencias.ejecutar(
                 new CU12TransferirSaldo.EntradaTransferencia(
@@ -131,15 +132,18 @@ class MovimientosDeLaBilletera {
     /** A quien va, antes de confirmarla. Se resuelve igual que al transferir: si el alias cambia de duenio, no coincide. */
     ResponseEntity<DestinoPorConfirmar> destinoDeTransferencia(
             EntradaDestinoDeTransferencia cuerpo, ContextoSesion ctx) {
-        var destino = transferencias.destino(resolver(cuerpo.getTipo().getValue(), cuerpo.getValor(), ctx), ctx);
+        var resuelto = resolver(cuerpo.getTipo().getValue(), cuerpo.getValor(), ctx);
+        var destino = transferencias.destino(resuelto.cuenta(), ctx);
         var respuesta = new DestinoPorConfirmar();
         respuesta.setDestinoDeConfirmacion(destino.destinoDeConfirmacion());
         respuesta.setDestinatario(destino.destinatario());
+        respuesta.setNombreEnElGrupo(resuelto.nombreEnElGrupo().orElse(null));
+        respuesta.setGrupoNombre(resuelto.grupo().orElse(null));
         return ResponseEntity.ok(respuesta);
     }
 
-    private UUID resolver(String tipo, String valor, ContextoSesion ctx) {
-        return destinos.cuenta(tipo, valor, ctx)
+    private ResolverDestino.Resuelto resolver(String tipo, String valor, ContextoSesion ctx) {
+        return destinos.resolver(tipo, valor, ctx)
                 .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(12, 2), "Ese destino no existe."));
     }
 

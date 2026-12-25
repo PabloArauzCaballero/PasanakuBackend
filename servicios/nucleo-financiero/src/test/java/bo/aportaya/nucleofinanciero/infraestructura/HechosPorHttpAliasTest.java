@@ -3,6 +3,8 @@ package bo.aportaya.nucleofinanciero.infraestructura;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.nucleofinanciero.dominio.puertos.HechosDeOtrosServicios.ComoSeLoElige;
+import bo.aportaya.nucleofinanciero.dominio.puertos.HechosDeOtrosServicios.Cuantas;
 import bo.aportaya.nucleofinanciero.infraestructura.clientes.HechosPorHttp;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
@@ -98,5 +100,40 @@ class HechosPorHttpAliasTest {
         respuesta = "{}";
 
         assertThatThrownBy(() -> hechos.usuarioDelAlias("ana.p")).isInstanceOf(RuntimeException.class);
+    }
+
+    @Test
+    @DisplayName("correcto · el companero viaja en el cuerpo, por nombre o por participacion, con su nombre y su grupo")
+    void companero() {
+        UUID persona = UUID.randomUUID();
+        respuesta = "{\"resultado\":\"UNA\",\"usuarioId\":\"" + persona
+                + "\",\"nombreEnElGrupo\":\"Ana\",\"grupoNombre\":\"Los lunes\"}";
+
+        var ana = hechos.companero(ComoSeLoElige.ALIAS, "Ana");
+        assertThat(ana.usuario()).contains(persona);
+        assertThat(ana.nombreEnElGrupo()).contains("Ana");
+        assertThat(ana.grupo()).contains("Los lunes");
+        String participacion = UUID.randomUUID().toString();
+        hechos.companero(ComoSeLoElige.PARTICIPANTE, participacion);
+
+        assertThat(rutas).containsOnly("/grupos/participantes/companero");
+        assertThat(cuerpos).containsExactly("{\"alias\":\"Ana\"}", "{\"participanteId\":\"" + participacion + "\"}");
+    }
+
+    @Test
+    @DisplayName(
+            "limite · varias con ese nombre se distingue de ninguna; un grupos anterior, sin esa ruta, no manda a nadie")
+    void variasNoEsNinguna() {
+        respuesta = "{\"resultado\":\"VARIAS\"}";
+        assertThat(hechos.companero(ComoSeLoElige.ALIAS, "Ana").cuantas()).isEqualTo(Cuantas.VARIAS);
+        assertThat(rutas).hasSize(1);
+
+        estado = 404;
+        assertThat(hechos.companero(
+                                ComoSeLoElige.PARTICIPANTE, UUID.randomUUID().toString())
+                        .cuantas())
+                .isEqualTo(Cuantas.NINGUNA);
+        assertThat(hechos.companero(ComoSeLoElige.ALIAS, "Ana").cuantas()).isEqualTo(Cuantas.NINGUNA);
+        assertThat(rutas).last().isEqualTo("/grupos/participantes/resolver-alias");
     }
 }

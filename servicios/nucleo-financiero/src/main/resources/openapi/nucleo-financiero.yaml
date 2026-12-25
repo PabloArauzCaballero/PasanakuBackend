@@ -1002,6 +1002,7 @@ paths:
           # AP-CU12-01 SALDO_INSUFICIENTE          · AP-CU12-02 DESTINO_INEXISTENTE
           # AP-CU12-03 CUENTA_DESTINO_NO_OPERATIVA · AP-CU12-04 LIMITE_EXCEDIDO
           # AP-CU12-05 P2P_NO_HABILITADO · AP-CU12-15 SEGUNDO_FACTOR_REQUERIDO · AP-CU12-16 SEGUNDO_FACTOR_INVALIDO
+          # AP-CU12-20 ALIAS_AMBIGUO: mas de una persona con ese nombre; no se movio nada, elegirla como PARTICIPANTE
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1010,8 +1011,9 @@ paths:
       operationId: consultarDestinoDeTransferencia   # CU-12 (3.0.0)
       summary: A quien va una transferencia, antes de confirmarla
       description: >-
-        No mueve nada. Resuelve el alias o el grupo a su cuenta y devuelve el identificador que se confirma con el segundo
-        factor. El destino viaja en el cuerpo, nunca en la URL.
+        No mueve nada. Resuelve el alias, el grupo o el companero elegido (PARTICIPANTE, con el `participanteId` del detalle del
+        grupo) a su cuenta y devuelve el identificador que se confirma con el segundo factor. El destino viaja en el cuerpo, nunca
+        en la URL. Una participacion inexistente, no activa, propia o de un grupo ajeno es AP-CU12-02, sin distinguirlas.
       requestBody:
         required: true
         content:
@@ -1025,7 +1027,7 @@ paths:
               schema: { $ref: '#/components/schemas/DestinoPorConfirmar' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU12-02 DESTINO_INEXISTENTE
+          # AP-CU12-02 DESTINO_INEXISTENTE · AP-CU12-20 ALIAS_AMBIGUO
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2187,7 +2189,7 @@ components:
           additionalProperties: false
           required: [tipo, valor]
           properties:
-            tipo:  { type: string, enum: [ALIAS, GRUPO] }
+            tipo:  { type: string, enum: [ALIAS, GRUPO, PARTICIPANTE] }
             valor: { type: string }
         monto:        { $ref: '#/components/schemas/Importe' }
         concepto:     { type: string, maxLength: 140 }
@@ -2203,7 +2205,7 @@ components:
       additionalProperties: false
       required: [tipo, valor]
       properties:
-        tipo:  { type: string, enum: [ALIAS, GRUPO] }
+        tipo:  { type: string, enum: [ALIAS, GRUPO, PARTICIPANTE] }
         valor: { type: string, maxLength: 120 }
     EntradaDestinoDeCompra:
       type: object
@@ -2225,6 +2227,11 @@ components:
           format: uuid
           description: Va como `instrumentoDestinoId` en la ligadura del desafio de identidad
         destinatario: { type: string, maxLength: 20, description: 'Numero de cuenta enmascarado; solo en una transferencia' }
+        nombreEnElGrupo:
+          type: [string, 'null']
+          maxLength: 40
+          description: Como figura esa persona en el grupo que comparten; ausente si el destino es un grupo o no se supo
+        grupoNombre: { type: [string, 'null'], maxLength: 120, description: El grupo que comparten }
     SalidaTransferencia:
       type: object
       additionalProperties: false
