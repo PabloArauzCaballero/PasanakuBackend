@@ -45,6 +45,12 @@ import org.springframework.test.web.servlet.ResultActions;
  * {@code CU103RechazosTest}.
  */
 @PruebaWeb(ErpController.class)
+@MockitoBean(
+        types = {
+            bo.aportaya.erp.aplicacion.CU102ReconfirmarAutor.class,
+            bo.aportaya.erp.aplicacion.CU210AnularDocumento.class,
+            bo.aportaya.erp.aplicacion.CU211FijarTopeDeCompra.class
+        })
 class PagoDeFacturaWebTest {
 
     private static final UUID FACTURA = UUID.fromString("f0000000-0000-4000-8000-000000000011");
@@ -69,15 +75,6 @@ class PagoDeFacturaWebTest {
 
     @MockitoBean
     private bo.aportaya.erp.aplicacion.CU103AprobarFactura aprobarFactura;
-
-    @MockitoBean
-    private bo.aportaya.erp.aplicacion.CU102ReconfirmarAutor autores;
-
-    @MockitoBean
-    private bo.aportaya.erp.aplicacion.CU210AnularDocumento cu210;
-
-    @MockitoBean
-    private bo.aportaya.erp.aplicacion.CU211FijarTopeDeCompra topes;
 
     @MockitoBean
     private CU104CobrarCuenta cu104;
