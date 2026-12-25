@@ -17,6 +17,7 @@ import bo.aportaya.erp.infraestructura.ListadosDeTercerosRepositorio;
 import bo.aportaya.erp.infraestructura.OrdenesDeCompraRepositorio;
 import bo.aportaya.erp.infraestructura.PeriodoRepositorio;
 import bo.aportaya.erp.infraestructura.PresupuestoRepositorio;
+import bo.aportaya.erp.infraestructura.TercerosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -76,6 +77,7 @@ abstract class BaseDeErp {
         Outbox outbox = new Outbox("erp");
         var periodos = new PeriodoRepositorio();
         var compras = new ComprasRepositorio();
+        var terceros = new TercerosRepositorio();
         var cobranzas = new CobranzasRepositorio();
         var activos = new ActivosRepositorio();
         var presupuestos = new PresupuestoRepositorio();
@@ -90,13 +92,20 @@ abstract class BaseDeErp {
         presupuestoCU = new CU101Presupuestar(datos, presupuestos, outbox, Reloj.delSistema());
         terceroCU = new CU102AltaDeTercero(
                 datos,
-                compras,
+                terceros,
                 new OrdenesDeCompraRepositorio(),
                 new bo.aportaya.erp.infraestructura.BitacoraDeAccesos(),
                 outbox,
                 Reloj.delSistema());
         facturaCU = new CU103FacturaDeProveedor(
-                datos, compras, new OrdenesDeCompraRepositorio(), periodos, presupuestos, outbox, Reloj.delSistema());
+                datos,
+                compras,
+                terceros,
+                new OrdenesDeCompraRepositorio(),
+                periodos,
+                presupuestos,
+                outbox,
+                Reloj.delSistema());
         aprobacionCU = new CU103AprobarFactura(datos, compras, periodos, outbox, Reloj.delSistema());
         cobroCU = new CU104CobrarCuenta(datos, cobranzas, outbox, Reloj.delSistema());
         depreciacionCU = new CU105DepreciarActivo(datos, activos, periodos, outbox, Reloj.delSistema());

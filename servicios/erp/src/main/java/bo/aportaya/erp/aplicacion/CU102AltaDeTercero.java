@@ -4,8 +4,8 @@ import bo.aportaya.erp.dominio.ImporteDeCompra;
 import bo.aportaya.erp.infraestructura.BitacoraDeAccesos;
 import bo.aportaya.erp.infraestructura.BitacoraDeAccesos.Accion;
 import bo.aportaya.erp.infraestructura.BitacoraDeAccesos.Entidad;
-import bo.aportaya.erp.infraestructura.ComprasRepositorio;
 import bo.aportaya.erp.infraestructura.OrdenesDeCompraRepositorio;
+import bo.aportaya.erp.infraestructura.TercerosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -39,7 +39,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class CU102AltaDeTercero {
 
     private final Datos datos;
-    private final ComprasRepositorio compras;
+    private final TercerosRepositorio terceros;
     private final OrdenesDeCompraRepositorio ordenes;
     private final BitacoraDeAccesos bitacora;
     private final Outbox outbox;
@@ -47,13 +47,13 @@ public class CU102AltaDeTercero {
 
     public CU102AltaDeTercero(
             Datos datos,
-            ComprasRepositorio compras,
+            TercerosRepositorio terceros,
             OrdenesDeCompraRepositorio ordenes,
             BitacoraDeAccesos bitacora,
             Outbox outbox,
             Reloj reloj) {
         this.datos = datos;
-        this.compras = compras;
+        this.terceros = terceros;
         this.ordenes = ordenes;
         this.bitacora = bitacora;
         this.outbox = outbox;
@@ -63,7 +63,7 @@ public class CU102AltaDeTercero {
     @Transactional
     public AltaDeTercero darDeAlta(EntradaTercero entrada, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
-            var existente = compras.terceroPorDocumento(dsl, entrada.numeroDocumento());
+            var existente = terceros.terceroPorDocumento(dsl, entrada.numeroDocumento());
             if (existente.isPresent()) {
                 // AP-CU102-02 · el mismo NIT con otro tipo es otro tercero, y devolverlo
                 // como si fuera el pedido dejaria comprando a un cliente.
@@ -86,7 +86,7 @@ public class CU102AltaDeTercero {
                         reloj.ahora().atOffset(ZoneOffset.UTC));
                 return new AltaDeTercero(existente.get().id(), existente.get().razonSocial(), true);
             }
-            UUID id = compras.altaDeTercero(
+            UUID id = terceros.altaDeTercero(
                     dsl,
                     entrada.tipo(),
                     entrada.razonSocial(),
@@ -115,7 +115,7 @@ public class CU102AltaDeTercero {
             throw new ErrorDeNegocio(CodigoError.de(102, 6), motivo);
         });
         return datos.conContexto(ctx, dsl -> {
-            var tercero = compras.terceroPorId(dsl, entrada.terceroId())
+            var tercero = terceros.terceroPorId(dsl, entrada.terceroId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(102, 1), "Ese tercero no existe."));
             if (!"ACTIVO".equals(tercero.estado())) {
                 throw new ErrorDeNegocio(
