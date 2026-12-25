@@ -58,7 +58,7 @@ Se usan los códigos que ya existen. No se crea ningún rol. «Datos» dice cóm
 | Auditoría interna | `AUDITOR_INTERNO` | Leer todo y su rastro | Enmascarados | Ejecutar cualquier acto, tener otro rol |
 
 Los demás roles internos quedan como especialidades de su área (analistas, supervisor de cumplimiento, aprobador y moderador de
-publicidad, cobranza). Los siete duplicados dejan de ofrecerse para asignaciones nuevas; las vigentes siguen valiendo.
+publicidad, cobranza). Los duplicados, salvo `FINANCE_MANAGER` (D-8), dejan de ofrecerse para asignaciones nuevas; las vigentes siguen valiendo.
 
 ## 4. Matriz de incompatibilidades
 
@@ -101,19 +101,47 @@ Los cuatro ojos por acto (otra persona aprueba esta operación puntual) siguen a
    resultados y la misma respuesta enmascarada.
 7. **B-7:** se registra como verificado el correo de quien aceptó la invitación, porque ese acto prueba que controla la casilla. Hay
    que acordarlo con E12. El aviso lleva qué pasó, cuándo y un enlace al backoffice; ningún nombre ni dato.
-8. **B-12:** revocar cierra siempre la sesión.
+8. **B-12:** revocar cierra siempre la sesión. Todos los servicios usan `comun-web`, que lee la lista de sesiones cerradas y rechaza si
+   no la tiene (`ValidadorDeRevocacion`). Identidad la publica cada 0,25 s; falta medir el corte real en cada servicio.
+9. **Vencimiento:** los permisos viajan en el token. Un token nunca dura más que el rol o la excepción que lo habilita, así que al vencer
+   deja de valer sin esperar a la tarea programada.
+10. **Quién asigna qué:** nadie se asigna a sí mismo ni aprueba su excepción. Exigir «no otorgar lo que no tenés» no sirve acá: quien
+    administra accesos no debe tener permisos de dinero para poder darlos. Lo reemplazan dos personas para todo rol con riesgo `CRITICO`.
+11. **Caminos indirectos:** el disparador calcula la unión de todos los roles vigentes. Cambiar los permisos de un rol, reactivar una
+    asignación o alargar su vigencia pasan por el mismo control. No hay roles heredados ni permisos sueltos.
+12. **Aviso sin destinatarios:** si no queda ningún superusuario activo con correo, el hecho ocurre igual, queda registrado y se
+    enciende la alarma. No se bloquea una baja urgente porque falle un correo.
+
+### Permisos para el ERP (pedido de E14)
+
+| Función | Permiso | Estado |
+|---|---|---|
+| Pedir una compra | `CONTABILIDAD_ERP_COMPRAS` | Existe; deja de aprobar |
+| Aprobar la orden | `CONTABILIDAD_ERP_COMPRAS_APROBAR` | Nuevo |
+| Cargar una factura | `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR` | Existe; deja de aprobar |
+| Aprobar la factura | `CONTABILIDAD_ERP_FACTURAS_APROBAR` | Nuevo; hereda el par con `CONTABILIDAD_ERP_PAGAR` |
+| Pagar | `CONTABILIDAD_ERP_PAGAR` | Existe |
+| Armar el presupuesto | `CONTABILIDAD_ERP_PRESUPUESTO` | Existe; deja de aprobar |
+| Aprobar el presupuesto | `CONTABILIDAD_ERP_PRESUPUESTO_APROBAR` | Nuevo |
+| Cobrar | `CONTABILIDAD_ERP_COBRAR` | Existe |
+| Nota de crédito | `CONTABILIDAD_ERP_NOTA_CREDITO` | Nuevo |
+| Dar por perdida una deuda | `CONTABILIDAD_ERP_INCOBRABLE` | Nuevo |
+| Cargar el extracto y conciliar | `CONTABILIDAD_ERP_CONCILIAR` | Nuevo; incompatible con pagar |
+
+Cada función de una misma línea (pedir, aprobar, pagar; armar, aprobar; cobrar, nota de crédito, incobrable) es incompatible con las otras.
 
 ## 6. Dudas para el usuario
 
 | Nº | Pregunta | Recomendación |
 |---|---|---|
 | D-1 | ¿El administrador general puede ejecutar algo o solo mirar? | Que vea todo y administre accesos, sin mover dinero, publicar tarifas, revelar datos ni restablecer credenciales. «Todos los permisos» en una sola persona anula la segregación que se pidió |
-| D-2 | ¿Quién publica una tarifa? Hoy solo pueden los dos superadministradores | Comercial propone y Contabilidad publica |
+| D-2 | ¿Quién propone y quién publica una tarifa? Hoy Comercial propone y solo publican los dos superadministradores | Jefatura financiera propone y Contabilidad publica; Comercial solo consulta. Quien tiene meta de venta no debería mover el precio (observación de E14; corrige la primera versión, que dejaba proponer a Comercial) |
 | D-3 | ¿Quién puede ver un dato completo y por cuánto tiempo? Hoy pueden siete roles | Cumplimiento, Riesgos (fraude) y Punto de Reclamo; un dato por vez, 15 minutos, con aviso a Seguridad |
 | D-4 | ¿Cuánto dura como máximo una excepción y quién la aprueba? | 24 horas; la aprueba Seguridad de la información |
 | D-5 | ¿A qué roles les llegan sí o sí los correos de Sistemas? | `SUPER_ADMIN`, `SYSTEMS_ADMIN` y `RESPONSABLE_SEGURIDAD`; además Cumplimiento, que ya los recibe |
 | D-6 | ¿Cuándo un acceso se considera sin uso y cada cuánto se revisan todos? | Aviso a los 30 días, suspensión a los 60 y revisión cada tres meses |
 | D-7 | En producción, ¿habrá una persona distinta por rol? | Sí. Una sola casilla con alias sirve solo para TEST: si una persona tiene todas las cuentas, la segregación no existe. Mínimo, dos personas en Seguridad y dos que administren accesos |
+| D-8 | ¿Quién aprueba compras, facturas y presupuesto? Hoy Contabilidad hace todo | `FINANCE_MANAGER` (Jefatura financiera): aprueba y deja de pagar, cobrar y ejecutar, que queda en Tesorería. Deja de ser un duplicado |
 
 Los plazos de D-3, D-4 y D-6 son propuestas, no exigencias de una norma. Tiene que confirmarlos Cumplimiento.
 

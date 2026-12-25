@@ -9,7 +9,7 @@
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
 | H0.S1.M1 | Inventario de roles, permisos y puertas | lectura del catálogo y de los controladores | `evidencia/roles-y-permisos.txt`, `evidencia/conflictos-y-puertas.txt` |
-| H0.S1.M2 | 14 roles raíz, 11 reglas y 7 dudas | — | `INVENTARIO-Y-MATRIZ.md` |
+| H0.S1.M2 | 14 roles raíz, 11 reglas y 8 dudas | — | `INVENTARIO-Y-MATRIZ.md` |
 
 ## A medias
 ninguna
@@ -17,7 +17,7 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H1 a H4, 24 microtareas | TODO | Las respuestas del usuario a D-1 a D-7. Lo que no depende de ellas puede empezar con el visto bueno de la orquestadora |
+| H1 a H4, 24 microtareas | TODO | Las respuestas del usuario a D-1 a D-8. Lo que no depende de ellas puede empezar con el visto bueno de la orquestadora |
 
 ## Evidencia
 ```text
@@ -40,4 +40,4 @@ ninguno
 Hasta que se implemente H1, los hallazgos B-1 a B-7 siguen abiertos en `dev`.
 
 ## Decisiones y ambigüedades
-D-1 a D-7 en `INVENTARIO-Y-MATRIZ.md`, a confirmar con el usuario; los plazos, también con Cumplimiento.
+D-1 a D-8 en `INVENTARIO-Y-MATRIZ.md`, a confirmar con el usuario; los plazos, también con Cumplimiento.

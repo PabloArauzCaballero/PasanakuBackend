@@ -8,7 +8,7 @@
 - IN: catálogo de roles, permisos y pares; asignación y excepciones; padrón, revelación y descargas; avisos a Sistemas; revisión de accesos; sus pantallas.
 - OUT: autenticador e invitación (E12), cuatro ojos de ERP (E14), registro de asientos (E15), servidores, TEST y fusiones.
 - Hallazgos, matriz y decisiones técnicas: [INVENTARIO-Y-MATRIZ.md](INVENTARIO-Y-MATRIZ.md).
-- Ambigüedades: D-1 a D-7 de ese documento, a confirmar con el usuario (`DECISION_REQUIRED`). Supuesto mientras tanto: la recomendación escrita ahí.
+- Ambigüedades: D-1 a D-8 de ese documento, a confirmar con el usuario (`DECISION_REQUIRED`). Supuesto mientras tanto: la recomendación escrita ahí.
 
 ## H0 — Inventario y propuesta
 **CA:** Dado el pedido, cuando la orquestadora lee la propuesta, entonces sabe qué hay, qué falta y qué tiene que decidir el usuario.
@@ -20,7 +20,7 @@
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H0.S1.M1 | Inventario de roles, permisos y puertas | Cada hallazgo tiene archivo o conteo | `evidencia/*.txt` con la salida | HECHO |
-| H0.S1.M2 | Roles raíz, matriz y dudas | 14 roles, 11 reglas y 7 dudas con recomendación | leer `INVENTARIO-Y-MATRIZ.md` | HECHO |
+| H0.S1.M2 | Roles raíz, matriz y dudas | 14 roles, 11 reglas y 8 dudas con recomendación | leer `INVENTARIO-Y-MATRIZ.md` | HECHO |
 
 ## H1 — Nadie junta funciones incompatibles
 **CA:** Dado un operador, cuando se le quiere dar un rol que completa un par, entonces el servidor y la base lo rechazan, salvo excepción vigente aprobada por otra persona.
