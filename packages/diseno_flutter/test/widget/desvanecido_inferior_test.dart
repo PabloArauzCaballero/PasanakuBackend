@@ -54,4 +54,48 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'DesvanecidoSiHayMas: tapa solo lo que falta, sin contar el aire',
+    (t) async {
+      // 200 de ventana; al final del contenido hay 24 de aire.
+      Future<double> alto(double contenido) async {
+        await t.pumpWidget(
+          conTema(
+            SizedBox(
+              height: 200,
+              child: DesvanecidoSiHayMas(
+                key: ValueKey(contenido),
+                alto: 24,
+                aire: 24,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.only(bottom: 24),
+                  child: SizedBox(height: contenido, width: 50),
+                ),
+              ),
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        return t
+            .widget<DesvanecidoInferior>(find.byType(DesvanecidoInferior))
+            .alto;
+      }
+
+      expect(await alto(100), 0, reason: 'entra entero');
+      expect(await alto(200), 0, reason: 'solo falta ver el aire');
+      expect(await alto(210), 10);
+      expect(await alto(400), 24, reason: 'tope');
+      await t.drag(
+        find.byType(SingleChildScrollView).last,
+        const Offset(0, -400),
+      );
+      await t.pumpAndSettle();
+      expect(
+        t.widget<DesvanecidoInferior>(find.byType(DesvanecidoInferior)).alto,
+        0,
+        reason: 'ya se llegó al final',
+      );
+    },
+  );
 }

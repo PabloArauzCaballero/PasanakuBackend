@@ -39,15 +39,18 @@ class TituloEntero extends StatelessWidget {
     super.key,
     required this.estilo,
     this.maxLineas,
+    this.alineado,
   });
 
   final String texto;
   final TextStyle estilo;
   final int? maxLineas;
+  final TextAlign? alineado;
 
   Widget _pintar(TextStyle estilo) => Text(
     texto,
     style: estilo,
+    textAlign: alineado,
     maxLines: maxLineas,
     overflow: maxLineas == null ? null : TextOverflow.ellipsis,
   );

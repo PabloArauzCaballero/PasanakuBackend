@@ -99,6 +99,24 @@ void main() {
     );
 
     testWidgets(
+      'la entrada a los guardados aparece sin correr a los otros accesos',
+      (t) async {
+        catalogo(guardada: false);
+        await montarTienda(t, dio);
+        final entrada = find.byKey(const ValueKey('tienda-guardados'));
+        final otros = [
+          find.byKey(const ValueKey('abrir-mensajes')),
+          find.byKey(const ValueKey('tienda-mis-compras')),
+        ];
+        expect(entrada, findsNothing, reason: 'el catálogo todavía no llegó');
+        final antes = [for (final o in otros) t.getRect(o)];
+        await asentar(t);
+        expect(entrada, findsOneWidget);
+        expect([for (final o in otros) t.getRect(o)], antes);
+      },
+    );
+
+    testWidgets(
       'inválido: si el servidor lo rechaza vuelve como estaba y dice por qué',
       (t) async {
         catalogo(guardada: false);

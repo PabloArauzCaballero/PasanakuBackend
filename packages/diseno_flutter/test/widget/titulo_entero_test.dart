@@ -1,5 +1,9 @@
 import 'package:aportaya_diseno/atomos/titulo_entero.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
+import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
+import 'package:aportaya_diseno/moleculas/cuenta_regresiva.dart';
+import 'package:aportaya_diseno/organismos/estado_de_tramite.dart';
 import 'package:aportaya_diseno/moleculas/seccion.dart';
 import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
@@ -69,6 +73,40 @@ void main() {
     expect(
       t.getTopLeft(find.text('Extracto')).dy,
       greaterThanOrEqualTo(t.getBottomLeft(find.text('Movimientos')).dy),
+    );
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('el resultado de un trámite y la cuenta regresiva no parten', (
+    t,
+  ) async {
+    pantalla(t);
+    final ahora = DateTime.utc(2026, 12, 25);
+    await t.pumpWidget(
+      conTema(
+        Column(
+          children: [
+            const EstadoDeTramite(
+              icono: IconosDeMarca.tramiteListo,
+              tono: Tono.ok,
+              titulo: 'Transferencia',
+            ),
+            CuentaRegresiva(
+              vence: ahora.add(const Duration(minutes: 5)),
+              etiqueta: 'Vencimiento:',
+              ahora: () => ahora,
+            ),
+          ],
+        ),
+        escala: 2,
+      ),
+    );
+    await t.pump(const Duration(seconds: 1));
+    expect(renglones(t, 'Transferencia'), 1);
+    expect(renglones(t, 'Vencimiento:'), 1);
+    expect(
+      t.getTopLeft(find.text('05:00')).dy,
+      greaterThanOrEqualTo(t.getBottomLeft(find.text('Vencimiento:')).dy),
     );
     expect(t.takeException(), isNull);
   });

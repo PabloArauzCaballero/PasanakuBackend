@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../atomos/iconos_de_marca.dart';
 import '../atomos/entrada_de_estado.dart';
 import '../atomos/tono.dart';
+import '../atomos/titulo_entero.dart';
 import '../tokens/tokens.dart';
 
 part 'estado_de_tramite_pasos.dart';
@@ -79,10 +80,10 @@ class EstadoDeTramite extends StatelessWidget {
                   ),
           ),
           const SizedBox(height: Espacio.s5),
-          Text(
+          TituloEntero(
             titulo,
-            textAlign: TextAlign.center,
-            style: Tipo.titulo1.copyWith(color: t.text),
+            alineado: TextAlign.center,
+            estilo: Tipo.titulo1.copyWith(color: t.text),
           ),
           if (detalle != null && detalle!.isNotEmpty) ...[
             const SizedBox(height: Espacio.s2),

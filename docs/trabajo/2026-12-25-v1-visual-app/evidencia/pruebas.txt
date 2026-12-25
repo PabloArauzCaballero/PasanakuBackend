@@ -53,3 +53,8 @@ $ flutter test --update-goldens                             (paquete, todo; imag
 $ flutter test --update-goldens ...                         (app; imagenes descartadas)  07:19 +2893 ~2: All other tests passed!
 $ yarn turbo run lint typecheck (app y paquete)             6 de 6
 Con el codigo anterior, las pruebas nuevas dan rojo (se comprobo apartando lib/ con git stash).
+
+== Quinta vuelta: hallazgos de E8 y E2 ==
+$ flutter test --update-goldens   (paquete, todo; imagenes descartadas)  01:25 +638: All tests passed!
+$ flutter test --update-goldens ...   (app; imagenes descartadas)        06:40 +2894 ~2: All other tests passed!
+$ yarn turbo run lint typecheck (app y paquete)                          verde
