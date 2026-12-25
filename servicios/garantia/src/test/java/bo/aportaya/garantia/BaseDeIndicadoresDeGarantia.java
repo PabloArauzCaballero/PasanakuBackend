@@ -9,6 +9,7 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -81,7 +82,7 @@ abstract class BaseDeIndicadoresDeGarantia extends BaseDeGarantia {
                         "Vencido y sin pago",
                         null,
                         null),
-                gestor));
+                ComoElServicio.operador(gestor)));
         fixturaDeDeudor.cubiertoPorElFondo(expediente.expedienteId(), "500.00", gestor.usuarioId(), aplicada);
     }
 
@@ -132,7 +133,7 @@ abstract class BaseDeIndicadoresDeGarantia extends BaseDeGarantia {
                         "Vencido y sin pago",
                         null,
                         null),
-                gestor));
+                ComoElServicio.operador(gestor)));
         UUID cobertura = fixturaDeDeudor.cubiertoPorElFondo(
                 expediente.expedienteId(), cubierto, gestor.usuarioId(), true, instante);
         dslFixtura.execute(

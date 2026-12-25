@@ -36,12 +36,10 @@ class CU153LecturaTest extends BaseDeTiempoReal {
 
     @BeforeEach
     void preparar() {
-        var acceso = new DoblesDeL1.Acceso(dsl);
+        var acceso = new DoblesDeL1.Acceso();
         envio = new DoblesDeL1.Envio(dsl, transaccion);
         lectura = new CU153MarcarLectura(
-                datos,
-                new LecturaRepositorio(),
-                CU153ReanudacionTest.autorizacion(acceso, new DoblesDeL1.Miembros(dsl)));
+                datos, new LecturaRepositorio(), CU153ReanudacionTest.autorizacion(acceso, new DoblesDeL1.Miembros()));
         cliente = fixtura.usuario();
         miembro = fixtura.usuario();
         socio = UUID.randomUUID();

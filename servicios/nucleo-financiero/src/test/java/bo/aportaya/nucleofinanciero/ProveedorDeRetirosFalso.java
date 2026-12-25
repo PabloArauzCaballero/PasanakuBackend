@@ -18,12 +18,19 @@ final class ProveedorDeRetirosFalso implements ProveedorDeRetiros {
     int envios;
     int consultas;
     boolean caido;
+    /** Hay proveedor contratado: lo que decide si se acepta un retiro nuevo. */
+    boolean contratado = true;
     /** El proximo envio se liquida pero la respuesta se pierde. */
     boolean liquidaYPierde;
     /** El proximo envio no llega al proveedor. */
     boolean pierdeAntes;
 
     DiscrepanciaDelProveedor hostil;
+
+    @Override
+    public boolean habilitado() {
+        return contratado;
+    }
 
     @Override
     public synchronized void instruir(UUID referencia, Dinero neto) {

@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.socios.infraestructura;
 
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Documento;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Ficha;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.NuevoSocio;
@@ -10,13 +11,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
-import org.jooq.Record;
 import org.springframework.stereotype.Component;
 
 /**
  * {@code socio_comercial} + {@code expediente_kyb_socio} (CU-143). Cada cambio de estado lleva su precondicion en la
- * escritura (regla 96.3.2): resolver solo toca un expediente no resuelto y abierto por OTRA persona; activar solo un socio
- * POSTULADO. La base lo vuelve a exigir (R-PUB-12: CHECK de aprobado y de cuatro ojos, trigger de activacion).
+ * escritura (regla 96.3.2) y la base lo vuelve a exigir (R-PUB-12 y R-PUB-30).
  */
 @Component
 public class ExpedienteKybRepositorio {
@@ -26,7 +25,7 @@ public class ExpedienteKybRepositorio {
             SELECT s.id AS socio_id, s.razon_social, s.numero_documento, s.matricula_seprec, s.domicilio_legal,
                    s.estado AS estado_socio, s.representante_legal_id, e.id AS expediente_id, e.estado, e.cribado_id,
                    e.resultado_cribado, e.kyc_representante_aprobado, e.motivo_decision, e.abierto_por, e.resuelto_en,
-                   e.creado_en
+                   e.creado_en, COALESCE(e.version, 0) AS version, s.rubro, s.email_contacto, s.telefono_contacto
               FROM publicidad.expediente_kyb_socio e
               JOIN publicidad.socio_comercial s ON s.id = e.socio_comercial_id
             """;
@@ -64,18 +63,18 @@ public class ExpedienteKybRepositorio {
 
     public Optional<Ficha> porClave(DSLContext dsl, String clave) {
         return Optional.ofNullable(dsl.fetchOne(FICHA + " WHERE e.clave_idempotencia = ?", clave))
-                .map(ExpedienteKybRepositorio::ficha);
+                .map(FilasDelExpediente::ficha);
     }
 
     public Optional<Ficha> ficha(DSLContext dsl, UUID socioId) {
         return Optional.ofNullable(dsl.fetchOne(FICHA + " WHERE s.id = ?::uuid", socioId))
-                .map(ExpedienteKybRepositorio::ficha);
+                .map(FilasDelExpediente::ficha);
     }
 
     /** Bloquea la fila del expediente para decidir sobre ella sin carrera (cribado, representante, resolucion). */
     public Optional<Ficha> fichaParaDecidir(DSLContext dsl, UUID socioId) {
         return Optional.ofNullable(dsl.fetchOne(FICHA + " WHERE s.id = ?::uuid FOR UPDATE OF e", socioId))
-                .map(ExpedienteKybRepositorio::ficha);
+                .map(FilasDelExpediente::ficha);
     }
 
     public List<Resumen> listar(DSLContext dsl, String estado, OffsetDateTime antesDe, UUID antesDeId, int limite) {
@@ -114,7 +113,7 @@ public class ExpedienteKybRepositorio {
                          WHERE socio_comercial_id = ?::uuid ORDER BY creado_en, id
                         """,
                         socioId)
-                .map(ExpedienteKybRepositorio::documento);
+                .map(FilasDelExpediente::documento);
     }
 
     /**
@@ -135,7 +134,7 @@ public class ExpedienteKybRepositorio {
                                      WHEN e.cribado_id IS NULL THEN e.estado
                                      WHEN e.estado = 'OBSERVADO' AND e.motivo_decision IS NOT NULL THEN e.estado
                                      ELSE 'EN_REVISION' END,
-                       actualizado_en = ?::timestamptz
+                       actualizado_en = ?::timestamptz, version = COALESCE(e.version, 0) + 1
                   FROM publicidad.socio_comercial s
                  WHERE s.id = e.socio_comercial_id AND e.socio_comercial_id = ?::uuid
                    AND e.estado NOT IN ('APROBADO', 'RECHAZADO')
@@ -188,7 +187,6 @@ public class ExpedienteKybRepositorio {
                 representanteCribadoId);
     }
 
-    /** El evento de cumplimiento: actualiza el expediente de ESE cribado si todavia no esta resuelto. */
     public int alResolverseCribado(DSLContext dsl, UUID cribadoId, String resultado, OffsetDateTime ahora) {
         String estado =
                 "DESCARTADA".equals(resultado) || "SIN_COINCIDENCIA".equals(resultado) ? "EN_REVISION" : "OBSERVADO";
@@ -209,13 +207,16 @@ public class ExpedienteKybRepositorio {
     /**
      * La decision, con la precondicion en la escritura: no resuelto, otra persona que la que abrio, y quien decide no es
      * el representante legal del socio ni tiene un vinculo ACTIVO con el (cuatro ojos completo, R0-641 #5).
+     * Como sistema: con la politica de fila del operador ese vinculo podria no verse, y la regla pasaria de largo.
      */
     public int resolver(DSLContext dsl, UUID socioId, String estado, String motivo, UUID quien, OffsetDateTime ahora) {
-        return dsl.execute(
-                """
+        return Datos.comoSistema(
+                dsl,
+                () -> dsl.execute(
+                        """
                 UPDATE publicidad.expediente_kyb_socio
                    SET estado = ?, motivo_decision = ?, resuelto_por = ?::uuid, resuelto_en = ?::timestamptz,
-                       actualizado_en = ?::timestamptz
+                       actualizado_en = ?::timestamptz, version = COALESCE(version, 0) + 1
                  WHERE socio_comercial_id = ?::uuid AND estado NOT IN ('APROBADO', 'RECHAZADO')
                    AND abierto_por <> ?::uuid
                    AND NOT EXISTS (SELECT 1 FROM publicidad.socio_comercial s
@@ -225,15 +226,15 @@ public class ExpedienteKybRepositorio {
                                     WHERE r.socio_comercial_id = expediente_kyb_socio.socio_comercial_id
                                       AND r.usuario_id = ?::uuid AND r.estado = 'ACTIVO')
                 """,
-                estado,
-                motivo,
-                quien,
-                ahora,
-                ahora,
-                socioId,
-                quien,
-                quien,
-                quien);
+                        estado,
+                        motivo,
+                        quien,
+                        ahora,
+                        ahora,
+                        socioId,
+                        quien,
+                        quien,
+                        quien));
     }
 
     /** Activa al socio POSTULADO (el trigger de R-PUB-12 exige el expediente APROBADO en la misma transaccion). */
@@ -262,37 +263,5 @@ public class ExpedienteKybRepositorio {
                 razonSocial,
                 ahora,
                 socioId);
-    }
-
-    private static Ficha ficha(Record f) {
-        return new Ficha(
-                f.get("socio_id", UUID.class),
-                f.get("razon_social", String.class),
-                f.get("numero_documento", String.class),
-                f.get("matricula_seprec", String.class),
-                f.get("domicilio_legal", String.class),
-                f.get("estado_socio", String.class),
-                f.get("representante_legal_id", UUID.class),
-                f.get("expediente_id", UUID.class),
-                f.get("estado", String.class),
-                f.get("cribado_id", UUID.class),
-                f.get("resultado_cribado", String.class),
-                Boolean.TRUE.equals(f.get("kyc_representante_aprobado", Boolean.class)),
-                f.get("motivo_decision", String.class),
-                f.get("abierto_por", UUID.class),
-                f.get("resuelto_en", OffsetDateTime.class),
-                f.get("creado_en", OffsetDateTime.class));
-    }
-
-    private static Documento documento(Record f) {
-        return new Documento(
-                f.get("id", UUID.class),
-                f.get("tipo", String.class),
-                f.get("clave_objeto", String.class),
-                f.get("tipo_contenido", String.class),
-                f.get("tamano_bytes", Integer.class),
-                f.get("huella_sha256", String.class).trim(),
-                f.get("estado", String.class),
-                f.get("creado_en", OffsetDateTime.class));
     }
 }

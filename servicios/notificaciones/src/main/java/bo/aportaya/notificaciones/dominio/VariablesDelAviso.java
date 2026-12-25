@@ -44,6 +44,24 @@ public final class VariablesDelAviso {
         return FECHA.format(dia);
     }
 
+    private static final java.time.format.DateTimeFormatter FECHA_Y_HORA = java.time.format.DateTimeFormatter.ofPattern(
+                    "dd/MM/yyyy HH:mm")
+            .withZone(bo.aportaya.plataforma.dominio.Reloj.ZONA);
+
+    /** Cuando ocurrio el hecho, en hora de Bolivia: un aviso puede llegar mucho despues. */
+    public static String fechaYHora(java.time.Instant cuando) {
+        return FECHA_Y_HORA.format(cuando);
+    }
+
+    /** «2», «2 y 5» o «2, 5 y 7»: los turnos de quien tiene mas de un cupo. */
+    public static String enumerar(java.util.SortedSet<Integer> numeros) {
+        var textos = numeros.stream().map(String::valueOf).toList();
+        int ultimo = textos.size() - 1;
+        return ultimo <= 0
+                ? String.join("", textos)
+                : String.join(", ", textos.subList(0, ultimo)) + " y " + textos.get(ultimo);
+    }
+
     /** {@code GRUPO_COMPLETO_*}: {@code grupo, cupos, fecha_sorteo} (D-16: consultados a grupos). */
     public static Map<String, String> grupoCompleto(String grupo, int cupos, java.time.LocalDate fechaSorteo) {
         return Map.of("grupo", grupo, "cupos", Integer.toString(cupos), "fecha_sorteo", fecha(fechaSorteo));

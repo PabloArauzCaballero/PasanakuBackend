@@ -60,7 +60,8 @@ class CURegistroDeIndicadoresTest extends BaseDeRegistroDeIndicadores {
         assertThat(registrar(calculado(codigo, "99.0000", "2026"))).isEqualTo(Resultado.YA_ESTABA);
 
         assertThat(filas(codigo)).isEqualTo(1);
-        assertThat((BigDecimal) dsl.fetchOne("SELECT valor FROM auditoria.indicador_kpi WHERE codigo = ?", codigo)
+        assertThat((BigDecimal) dslFixtura
+                        .fetchOne("SELECT valor FROM auditoria.indicador_kpi WHERE codigo = ?", codigo)
                         .get(0))
                 .isEqualByComparingTo("10");
     }

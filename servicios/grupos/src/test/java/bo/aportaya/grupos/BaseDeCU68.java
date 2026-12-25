@@ -10,7 +10,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,7 +21,6 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -31,17 +30,18 @@ abstract class BaseDeCU68 {
     protected static DSLContext dsl;
     protected static DSLContext dslFixtura;
     protected static TransactionTemplate transaccion;
+    protected static TransactionTemplate transaccionDelDueno;
     protected static CU68Postular postularCU;
     protected static FixturaDeGrupos fixtura;
     protected static Consumidos consumidos;
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_grupos");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        dslFixtura = DSL.using(fuente, SQLDialect.POSTGRES);
+        DataSource dueno = ComoElServicio.dueno();
+        dslFixtura = DSL.using(new TransactionAwareDataSourceProxy(dueno), SQLDialect.POSTGRES);
+        transaccionDelDueno = new TransactionTemplate(new DataSourceTransactionManager(dueno));
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         postularCU = new CU68Postular(
                 new Datos(dsl), new EmparejamientoRepositorio(), new Outbox("grupos"), Reloj.delSistema());
@@ -170,15 +170,15 @@ abstract class BaseDeCU68 {
     }
 
     protected BigDecimal puntajeGuardado(UUID solicitudId) {
-        return (BigDecimal)
-                dsl.fetchOne("SELECT puntaje_compatibilidad FROM grupos.solicitud_ingreso WHERE id = ?", solicitudId)
-                        .get(0);
+        return (BigDecimal) dslFixtura
+                .fetchOne("SELECT puntaje_compatibilidad FROM grupos.solicitud_ingreso WHERE id = ?", solicitudId)
+                .get(0);
     }
 
     protected UUID grupoMaterializadoDe(UUID propuestaId) {
-        return (UUID)
-                dsl.fetchOne("SELECT grupo_materializado_id FROM grupos.propuesta_grupo WHERE id = ?", propuestaId)
-                        .get(0);
+        return (UUID) dslFixtura
+                .fetchOne("SELECT grupo_materializado_id FROM grupos.propuesta_grupo WHERE id = ?", propuestaId)
+                .get(0);
     }
 
     protected boolean respondioAlguien(UUID propuestaId) {
@@ -192,12 +192,12 @@ abstract class BaseDeCU68 {
     }
 
     protected int contar(String consulta, Object... parametros) {
-        return ((Number) dsl.fetchOne(consulta, parametros).get(0)).intValue();
+        return ((Number) dslFixtura.fetchOne(consulta, parametros).get(0)).intValue();
     }
 
     protected void dejarUnaFilaEnLaBitacora() {
-        transaccion.execute(estado -> {
-            dsl.execute(
+        transaccionDelDueno.execute(estado -> {
+            dslFixtura.execute(
                     """
                     INSERT INTO comun.bitacora_evento
                         (id, secuencia, entidad, entidad_id, accion, origen, correlation_id,
@@ -213,8 +213,8 @@ abstract class BaseDeCU68 {
 
     protected String rechazaLaBase(String sql, Object... parametros) {
         try {
-            transaccion.execute(estado -> {
-                dsl.execute(sql, parametros);
+            transaccionDelDueno.execute(estado -> {
+                dslFixtura.execute(sql, parametros);
                 estado.setRollbackOnly();
                 return null;
             });

@@ -1,0 +1,12 @@
+-- H4 · D7: emitir un QR propio como svc_nucleo_financiero, sesion PARTICIPANTE (datos sinteticos)
+BEGIN
+INSERT 0 1
+INSERT 0 1
+SET
+              set_config              |  set_config  
+--------------------------------------+--------------
+ 11111111-1111-4111-8111-111111111111 | PARTICIPANTE
+(1 row)
+
+ROLLBACK
+ERROR:  new row violates row-level security policy for table "qr_transferencia"

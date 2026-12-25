@@ -14,9 +14,10 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
-import bo.aportaya.plataforma.pruebas.EfectoDeReclamosDeEnsayo;
-import bo.aportaya.plataforma.pruebas.EfectoDeReclamosDeEnsayo.Caso;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.DependidoDeEnsayo;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
+import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
@@ -31,7 +32,7 @@ import org.springframework.web.client.RestClient;
  *
  * <p>La cadena es la real salvo el servicio del otro lado: base de datos real, el caso de uso real (CU-27),
  * {@link ReclamosEnCurso} real y el adaptador HTTP real contra el doble del contrato de cumplimiento
- * ({@link EfectoDeReclamosDeEnsayo}). El servicio de cumplimiento de verdad lo ejerce el script de integracion
+ * ({@link DependidoDeEnsayo}). El servicio de cumplimiento de verdad lo ejerce el script de integracion
  * de {@code despliegue/ensayos/integracion}.
  */
 class CU27ReclamoEnCursoTest extends BaseDeGarantia {
@@ -75,17 +76,28 @@ class CU27ReclamoEnCursoTest extends BaseDeGarantia {
                         "Vencido y sin pago",
                         null,
                         null),
-                gestor));
+                ComoElServicio.operador(gestor)));
         fixturaDeDeudor.cubiertoPorElFondo(expediente.expedienteId(), "800.00", gestor.usuarioId(), true);
         return new Caso27(usuario, expediente.expedienteId(), gestor);
     }
 
-    private static ReclamosEnCurso guardia(EfectoDeReclamosDeEnsayo cumplimiento) {
+    private static String cuerpo(UUID usuario, boolean frena) {
+        return "{\"usuarioId\":\"%s\",\"frena\":%s}".formatted(usuario, frena);
+    }
+
+    private static DependidoDeEnsayo contesta(UUID usuario, boolean frena) {
+        return new DependidoDeEnsayo().responder(200, cuerpo(usuario, frena));
+    }
+
+    private static ReclamosEnCurso guardia(DependidoDeEnsayo cumplimiento) {
         var fabrica = new SimpleClientHttpRequestFactory();
         fabrica.setConnectTimeout(300);
         fabrica.setReadTimeout(400);
         var efecto = new EfectoDeReclamosPorHttp(
-                RestClient.builder().requestFactory(fabrica), cumplimiento.urlBase(), CIRCUITO);
+                RestClient.builder().requestFactory(fabrica),
+                cumplimiento.urlBase(),
+                CIRCUITO,
+                CredencialDeServicio.fija("cuenta-de-garantia"));
         return new ReclamosEnCurso(usuarioDelExpediente(), efecto);
     }
 
@@ -101,11 +113,11 @@ class CU27ReclamoEnCursoTest extends BaseDeGarantia {
 
     /** Lo que hace el controlador: preguntar FUERA de la transaccion y recien despues escribir. */
     private void restringir(ReclamosEnCurso guardia, Caso27 c) {
-        guardia.exigirQueNoFrene(c.expedienteId(), 27, c.gestor());
+        guardia.exigirQueNoFrene(c.expedienteId(), 27, ComoElServicio.operador(c.gestor()));
         transaccion.execute(t -> restriccionCU.restringir(
                 new EntradaRestriccion(
                         c.expedienteId(), "LIMITADO", "Deuda de Bs 800 sin regularizar", Optional.empty()),
-                c.gestor()));
+                ComoElServicio.operador(c.gestor())));
     }
 
     private int restriccionesDe(UUID usuario) {
@@ -122,8 +134,7 @@ class CU27ReclamoEnCursoTest extends BaseDeGarantia {
     @DisplayName("rechaza: con un reclamo en revision la restriccion NO queda firme (AP-CU27-07) y no se escribe nada")
     void reclamoEnRevisionNoDejaFirmeLaRestriccion() {
         Caso27 c = expediente();
-        try (var cumplimiento =
-                new EfectoDeReclamosDeEnsayo().conCasos(c.usuario(), Caso.queFrenaTodo("EN_REVISION"))) {
+        try (var cumplimiento = contesta(c.usuario(), true)) {
             assertThatThrownBy(() -> restringir(guardia(cumplimiento), c))
                     .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU27-07"));
         }
@@ -138,21 +149,20 @@ class CU27ReclamoEnCursoTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName(
-            "rechaza: cumplimiento caido, 403 por falta de RECLAMO_VER o respuesta ilegible frenan igual: no saber no es no haber")
+    @DisplayName("rechaza: cumplimiento caido, 403 o respuesta ilegible frenan igual: no saber no es no haber")
     void noSaberFrena() {
         Caso27 c = expediente();
-        java.util.List<java.util.function.Supplier<EfectoDeReclamosDeEnsayo>> escenarios = java.util.List.of(
-                () -> new EfectoDeReclamosDeEnsayo().respondeEstado(403),
-                () -> new EfectoDeReclamosDeEnsayo().respondeEstado(503),
-                () -> new EfectoDeReclamosDeEnsayo().respondeCuerpo("no es json"));
+        java.util.List<java.util.function.Supplier<DependidoDeEnsayo>> escenarios = java.util.List.of(
+                () -> new DependidoDeEnsayo().responder(403, "{}"),
+                () -> new DependidoDeEnsayo().responder(503, "{}"),
+                () -> new DependidoDeEnsayo().responder(200, "no es json"));
         for (var escenario : escenarios) {
             try (var cumplimiento = escenario.get()) {
                 assertThatThrownBy(() -> restringir(guardia(cumplimiento), c))
                         .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU27-07"));
             }
         }
-        try (var cumplimiento = new EfectoDeReclamosDeEnsayo().sinReclamos(c.usuario())) {
+        try (var cumplimiento = contesta(c.usuario(), false)) {
             var guardia = guardia(cumplimiento);
             cumplimiento.caer();
             assertThatThrownBy(() -> restringir(guardia, c))
@@ -165,13 +175,12 @@ class CU27ReclamoEnCursoTest extends BaseDeGarantia {
     @DisplayName("reintento: resuelto el reclamo la misma restriccion se aplica, y repetirla no abre otra")
     void resueltoElReclamoSeAplica() {
         Caso27 c = expediente();
-        try (var cumplimiento =
-                new EfectoDeReclamosDeEnsayo().conCasos(c.usuario(), Caso.queFrenaTodo("EN_REVISION"))) {
+        try (var cumplimiento = contesta(c.usuario(), true)) {
             assertThatThrownBy(() -> restringir(guardia(cumplimiento), c))
                     .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU27-07"));
 
             // El reclamo se resuelve: terminado sin bloqueo.
-            cumplimiento.conCasos(c.usuario(), Caso.libre());
+            cumplimiento.responder(200, cuerpo(c.usuario(), false));
             restringir(guardia(cumplimiento), c);
             restringir(guardia(cumplimiento), c);
         }
@@ -182,7 +191,7 @@ class CU27ReclamoEnCursoTest extends BaseDeGarantia {
     @DisplayName(
             "rechaza: un expediente que no existe no se pregunta a cumplimiento: lo rechaza el caso de uso con su codigo")
     void expedienteInexistenteNoLlamaAfuera() {
-        try (var cumplimiento = new EfectoDeReclamosDeEnsayo().respondeEstado(500)) {
+        try (var cumplimiento = new DependidoDeEnsayo().responder(500, "{}")) {
             guardia(cumplimiento).exigirQueNoFrene(UUID.randomUUID(), 27, contextoDe(fixtura.usuario()));
             assertThat(cumplimiento.peticionesRecibidas()).isZero();
         }

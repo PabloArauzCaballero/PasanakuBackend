@@ -1,0 +1,5 @@
+rechazado: DESCARTADO · cuota PENDIENTE 0.00 · pagos 0
+rechazado repetido: DUPLICADO · cuota PENDIENTE 0.00 · pagos 0
+confirmado: PROCESADO · cuota PAGADO 500.00 · pagos 1
+confirmado repetido: DUPLICADO · cuota PAGADO 500.00 · pagos 1
+rechazado tardio: DESCARTADO · cuota PAGADO 500.00 · pagos 1

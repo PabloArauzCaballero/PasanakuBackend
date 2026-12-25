@@ -2,7 +2,6 @@ package bo.aportaya.garantia.aplicacion;
 
 import bo.aportaya.garantia.dominio.puertos.EfectoDeReclamos;
 import bo.aportaya.garantia.dominio.puertos.EfectoDeReclamos.Decision;
-import bo.aportaya.garantia.dominio.puertos.EfectoDeReclamos.Que;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -42,7 +41,7 @@ public class ReclamosEnCurso {
         if (usuario.isEmpty()) {
             return;
         }
-        if (efecto.consultar(usuario.get(), Que.DEUDA_EJECUTABLE) != Decision.PROCEDE) {
+        if (efecto.sobreLaDeudaDe(usuario.get()) != Decision.PROCEDE) {
             throw new ErrorDeNegocio(
                     CodigoError.de(casoDeUso, 7),
                     "Hay un reclamo en curso de esa persona, o no se pudo confirmar que no lo haya: no se vuelve "

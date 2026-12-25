@@ -10,6 +10,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -59,7 +60,7 @@ class CU66RechazosTest extends BaseDeGarantia {
                         "Acta de expulsion",
                         null,
                         null),
-                gestor));
+                ComoElServicio.operador(gestor)));
         fixturaDeDeudor.cubiertoPorElFondo(expediente.expedienteId(), "1000.00", gestor.usuarioId(), true);
         return new Caso(escenario, expediente.expedienteId(), gestor);
     }

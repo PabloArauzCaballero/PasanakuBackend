@@ -80,14 +80,20 @@ class CU25TitularContraGruposRealTest extends BaseDeGarantia {
                 e.cupoId(),
                 e.participanteId(),
                 Dinero.de("500.00", Moneda.BOB),
-                1);
+                1,
+                java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
     }
 
     private Resultado procesar(CuotaEnMora cuota, TitularDelParticipantePorHttp titulares) {
         var apertura = new AperturaAutomaticaDelExpediente(new Datos(dsl), expedienteCU);
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_garantia");
-            return new ExpedientePorCuotaEnMora(titulares, apertura).procesar(cuota);
+            return new ExpedientePorCuotaEnMora(
+                            titulares,
+                            CU25AvisoViejoTest.seDebe(cuota),
+                            apertura,
+                            bo.aportaya.plataforma.dominio.Reloj.delSistema())
+                    .procesar(cuota);
         });
     }
 
@@ -109,7 +115,8 @@ class CU25TitularContraGruposRealTest extends BaseDeGarantia {
         assertThat(procesar(cuota(c, UUID.randomUUID()), titulares)).isEqualTo(Resultado.ABIERTO);
 
         assertThat(expedientes(c.escenario().obligacionId())).isEqualTo(1);
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 "SELECT usuario_id FROM garantia.registro_incumplimiento WHERE obligacion_id = ?",
                                 c.escenario().obligacionId())
                         .get(0, UUID.class))

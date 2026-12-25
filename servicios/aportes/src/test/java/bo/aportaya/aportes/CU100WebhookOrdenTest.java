@@ -21,8 +21,13 @@ import bo.aportaya.plataforma.dominio.Traza;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -40,7 +45,7 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
     @AfterEach
     void limpiar() {
         // El aviso es append-only (R-BIL-36): fixtura.limpiar() lo borra con la barrera de prueba abierta.
-        dsl.execute("DELETE FROM aportes.orden_cobro");
+        dslFixtura.execute("DELETE FROM aportes.orden_cobro");
         fixtura.limpiar();
     }
 
@@ -72,10 +77,15 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
     }
 
     private Resultado enviar(String evento, String ref, String monto, String moneda, Instant ahora, long ts) {
+        return enviarTipo("pago.acreditado", evento, ref, monto, moneda, ahora, ts);
+    }
+
+    private Resultado enviarTipo(
+            String tipo, String evento, String ref, String monto, String moneda, Instant ahora, long ts) {
         String cuerpo =
                 """
-                {"evento":"pago.acreditado","idEvento":"%s","referenciaProveedor":"%s","monto":"%s","moneda":"%s"}"""
-                        .formatted(evento, ref, monto, moneda);
+                {"evento":"%s","idEvento":"%s","referenciaProveedor":"%s","monto":"%s","moneda":"%s"}"""
+                        .formatted(tipo, evento, ref, monto, moneda);
         String firma = VerificadorDeFirmaWebhook.firmar(String.valueOf(ts), cuerpo, SECRETO_DE_PRUEBA);
         var cu = new CU100RecibirWebhookPasarela(
                 new Datos(dsl),
@@ -113,7 +123,7 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
                         "SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_cobrado'  AND agregado_id = ?",
                         obligacionDeLaOrden))
                 .isEqualTo(1);
-        var aviso = dsl.fetchOne(
+        var aviso = dslFixtura.fetchOne(
                 "SELECT payload->>'usuarioId', payload->>'moneda', payload->>'canal' FROM aportes.evento_dominio  WHERE tipo = 'aportes.aporte_cobrado' AND agregado_id = ?",
                 obligacionDeLaOrden);
         assertThat(aviso.get(0, String.class)).isEqualTo(pagador.toString());
@@ -122,7 +132,8 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
         // Caida del consumidor (regla 65, doble: ningun consumidor corre en esta prueba): el aviso queda PENDIENTE en
         // el
         // outbox, no se pierde, y el cobro ya esta registrado.
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 "SELECT publicado_en IS NULL FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_cobrado'  AND agregado_id = ?",
                                 obligacionDeLaOrden)
                         .get(0, Boolean.class))
@@ -203,5 +214,80 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
                         "SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_cobrado'  AND agregado_id = ?",
                         obligacionDeLaOrden))
                 .isZero();
+    }
+
+    private Resultado avisoDe(String tipo, String evento, String ref) {
+        Instant ahora = T0.plusSeconds(60);
+        return enviarTipo(tipo, evento, ref, "250.00", "BOB", ahora, ahora.getEpochSecond());
+    }
+
+    private void cobros(int cuantos) {
+        assertThat(contar("SELECT count(*)::int FROM aportes.pago WHERE obligacion_id = ?", obligacionDeLaOrden))
+                .isEqualTo(cuantos);
+        assertThat(contar(
+                        "SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_cobrado' AND agregado_id = ?",
+                        obligacionDeLaOrden))
+                .isEqualTo(cuantos);
+    }
+
+    @Test
+    @DisplayName("rechaza un aviso firmado que no confirma el pago: queda guardado y la cuota sigue pendiente")
+    void soloLaConfirmacionMueveDinero() {
+        ordenEmitida("ref-w-9", "250.00");
+        for (String tipo : List.of("pago.rechazado", "pago.vencido", "PAGO.ACREDITADO", "")) {
+            assertThat(avisoDe(tipo, "e-9-" + tipo, "ref-w-9").estado()).isEqualTo(Resultado.Estado.DESCARTADO);
+            assertThat(avisoDe(tipo, "e-9-" + tipo, "ref-w-9").estado()).isEqualTo(Resultado.Estado.DUPLICADO);
+        }
+        assertThat(estadoDeOrden("ref-w-9")).isEqualTo("GENERADA");
+        cobros(0);
+        assertThat(contar("SELECT count(*)::int FROM aportes.webhook_pasarela")).isEqualTo(4);
+        assertThat(contar(
+                        "SELECT count(*)::int FROM aportes.historial_estado_webhook WHERE estado_nuevo = 'DESCARTADO'"))
+                .isEqualTo(4);
+    }
+
+    @Test
+    @DisplayName("fuera de orden: el rechazo antes o después de la confirmación, y repetido, deja un solo cobro")
+    void rechazoYConfirmacionEnCualquierOrden() {
+        ordenEmitida("ref-w-10", "250.00");
+        avisoDe("pago.rechazado", "e-10-no", "ref-w-10");
+        assertThat(avisoDe("pago.acreditado", "e-10-si", "ref-w-10").estado()).isEqualTo(Resultado.Estado.PROCESADO);
+        avisoDe("pago.rechazado", "e-10-no", "ref-w-10");
+        cobros(1);
+
+        ordenEmitida("ref-w-11", "250.00");
+        assertThat(avisoDe("pago.acreditado", "e-11-si", "ref-w-11").estado()).isEqualTo(Resultado.Estado.PROCESADO);
+        // Un rechazo que llega tarde no deshace nada: devolver una cuota ya cobrada es una reversa, con dos personas.
+        assertThat(avisoDe("pago.rechazado", "e-11-no", "ref-w-11").estado()).isEqualTo(Resultado.Estado.DESCARTADO);
+        assertThat(avisoDe("pago.acreditado", "e-11-si", "ref-w-11").estado()).isEqualTo(Resultado.Estado.DUPLICADO);
+        assertThat(estadoDeOrden("ref-w-11")).isEqualTo("PAGADA");
+        cobros(1);
+    }
+
+    @Test
+    @DisplayName("concurrencia: rechazos y una confirmación repetida, todos a la vez, dejan un solo cobro")
+    void aLaVez() throws Exception {
+        ordenEmitida("ref-w-12", "250.00");
+        var largada = new CyclicBarrier(10);
+        try (var hilos = Executors.newFixedThreadPool(10)) {
+            var todos = new ArrayList<Future<Resultado>>();
+            for (int i = 0; i < 10; i++) {
+                boolean confirma = i % 2 == 0;
+                String evento = confirma ? "e-12-si" : "e-12-no-" + i;
+                todos.add(hilos.submit(() -> {
+                    largada.await();
+                    return avisoDe(confirma ? "pago.acreditado" : "pago.rechazado", evento, "ref-w-12");
+                }));
+            }
+            int procesados = 0;
+            for (int i = 0; i < todos.size(); i++) {
+                var estado = todos.get(i).get().estado();
+                procesados += estado == Resultado.Estado.PROCESADO ? 1 : 0;
+                // Los impares son rechazos: ninguno cobra, llegue cuando llegue.
+                assertThat(i % 2 == 1 && estado != Resultado.Estado.DESCARTADO).isFalse();
+            }
+            assertThat(procesados).isEqualTo(1);
+        }
+        cobros(1);
     }
 }

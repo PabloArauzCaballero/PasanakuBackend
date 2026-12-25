@@ -65,7 +65,8 @@ public class RetiroRepositorio {
 
     /**
      * Los retiros ACREEDORES que esperan, de grupos cuyo ciclo cerro: el grupo esta en un estado terminal, o tiene
-     * periodos y todos estan liquidados, cerrados o cancelados.
+     * periodos y todos estan liquidados, cerrados o cancelados. Quien termino cobrando su turno no: se le devolveria lo que ya
+     * recibio.
      */
     public java.util.List<RetiroPendiente> pendientesDeGruposCerrados(DSLContext dsl, int limite) {
         return dsl.fetch(
@@ -77,6 +78,8 @@ public class RetiroRepositorio {
                           JOIN grupos.grupo g ON g.id = p.grupo_id
                          WHERE s.estado = 'PENDIENTE'
                            AND s.posicion = 'ACREEDORA'
+                           AND NOT EXISTS (SELECT 1 FROM grupos.evento_consumido c
+                                            WHERE c.consumidor = ? AND c.id_evento = s.participante_id)
                            AND (g.estado IN ('FINALIZADO', 'DISUELTO_ANTICIPADAMENTE', 'CANCELADO')
                                 OR (EXISTS (SELECT 1 FROM grupos.periodo pe WHERE pe.grupo_id = g.id)
                                     AND NOT EXISTS (SELECT 1 FROM grupos.periodo pe
@@ -86,6 +89,7 @@ public class RetiroRepositorio {
                          LIMIT ?
                          FOR UPDATE OF s SKIP LOCKED
                         """,
+                        TurnoRepositorio.MARCA_DE_COBRO,
                         limite)
                 .map(r -> new RetiroPendiente(
                         r.get("solicitud_id", UUID.class),
@@ -95,14 +99,26 @@ public class RetiroRepositorio {
                         r.get("moneda", String.class)));
     }
 
-    /** El participante sale, y su cupo queda libre para quien venga. */
-    public void retirar(DSLContext dsl, UUID participanteId, String motivo, OffsetDateTime ahora) {
-        dsl.update(PARTICIPANTE)
+    public boolean esSuParticipante(DSLContext dsl, UUID participanteId, UUID usuarioId) {
+        return dsl.fetchExists(
+                PARTICIPANTE, PARTICIPANTE.ID.eq(participanteId).and(PARTICIPANTE.USUARIO_ID.eq(usuarioId)));
+    }
+
+    /**
+     * El participante sale, y su cupo queda libre para quien venga. Falso si no habia un participante ACTIVO que sacar:
+     * la precondicion va en la escritura, y dos pedidos a la vez no liquidan dos veces.
+     */
+    public boolean retirar(DSLContext dsl, UUID participanteId, String motivo, OffsetDateTime ahora) {
+        int salieron = dsl.update(PARTICIPANTE)
                 .set(PARTICIPANTE.ESTADO, "RETIRADO")
                 .set(PARTICIPANTE.FECHA_SALIDA, ahora)
                 .set(PARTICIPANTE.MOTIVO_SALIDA, motivo)
                 .where(PARTICIPANTE.ID.eq(participanteId))
+                .and(PARTICIPANTE.ESTADO.eq("ACTIVO"))
                 .execute();
+        if (salieron != 1) {
+            return false;
+        }
 
         dsl.update(CUPO)
                 .set(CUPO.ESTADO, "LIBRE")
@@ -110,16 +126,71 @@ public class RetiroRepositorio {
                 .set(CUPO.LIBERADO_EN, ahora)
                 .where(CUPO.PARTICIPANTE_ID.eq(participanteId))
                 .execute();
+        return true;
     }
 
-    public String estadoDelGrupoDe(DSLContext dsl, UUID participanteId) {
-        return String.valueOf(dsl.fetchOne(
-                        """
-                        SELECT g.estado FROM grupos.grupo g
-                          JOIN grupos.participante p ON p.grupo_id = g.id
-                         WHERE p.id = ?
-                        """,
-                        participanteId)
-                .get(0));
+    /**
+     * Lo que {@code grupos} sabe del ciclo y nadie mas: si ya arranco, si el turno de esta persona se esta entregando ahora, y
+     * las cuotas de los periodos que todavia no abrieron ({@code aportes} solo conoce las de los que abrieron).
+     * {@code cuotasSinConfirmar}: hay un periodo abierto cuyas cuotas {@code aportes} no habia confirmado cuando se le pregunto
+     * cuanto debe; esas no estan ni en su respuesta ni en {@code porAbrir}.
+     */
+    public record Ciclo(
+            boolean arranco,
+            boolean suTurnoEstaEnCurso,
+            boolean yaCobro,
+            boolean cuotasSinConfirmar,
+            java.math.BigDecimal porAbrir,
+            String moneda) {}
+
+    /** Toma los turnos de esta persona: el aviso de que cobro espera, y {@link #cicloDe} lee lo que de verdad paso. */
+    public void tomarSusTurnos(DSLContext dsl, UUID participanteId) {
+        dsl.fetch(
+                """
+                SELECT t.id FROM grupos.turno t JOIN grupos.cupo c ON c.id = t.cupo_id
+                 WHERE c.participante_id = ? ORDER BY t.id FOR UPDATE OF t
+                """,
+                participanteId);
+    }
+
+    /**
+     * «Arranco» sale de los periodos y no solo del estado: iniciar deja al grupo {@code CONFORMADO} con el periodo 1 abierto, y
+     * leer solo {@code EN_CURSO} hacia pasar por no arrancado a un grupo a mitad de ciclo.
+     */
+    public Ciclo cicloDe(DSLContext dsl, UUID participanteId, OffsetDateTime aportesLeidosEn) {
+        var f = dsl.fetchOne(
+                """
+                SELECT g.moneda,
+                       g.estado IN ('ACTIVO', 'EN_CURSO')
+                         OR EXISTS (SELECT 1 FROM grupos.periodo pe WHERE pe.grupo_id = g.id
+                                       AND pe.estado NOT IN ('PROGRAMADO', 'CANCELADO')) AS arranco,
+                       EXISTS (SELECT 1 FROM grupos.turno t
+                                 JOIN grupos.cupo c ON c.id = t.cupo_id
+                                 JOIN grupos.periodo pe ON pe.id = t.periodo_id
+                                WHERE c.participante_id = p.id AND t.estado <> 'COBRADO'
+                                  AND pe.estado IN ('ABIERTO', 'EN_GRACIA')) AS su_turno,
+                       EXISTS (SELECT 1 FROM grupos.turno t
+                                 JOIN grupos.cupo c ON c.id = t.cupo_id
+                                WHERE c.participante_id = p.id AND t.estado = 'COBRADO') AS ya_cobro,
+                       EXISTS (SELECT 1 FROM grupos.periodo pe
+                                WHERE pe.grupo_id = g.id AND pe.estado IN ('ABIERTO', 'EN_GRACIA')
+                                  AND (pe.cuotas_confirmadas IS NULL
+                                       OR pe.cuotas_confirmadas_en > ?::timestamptz)) AS sin_confirmar,
+                       g.monto_aporte
+                         * (SELECT count(*) FROM grupos.periodo pe WHERE pe.grupo_id = g.id AND pe.estado = 'PROGRAMADO')
+                         * (SELECT count(*) FROM grupos.cupo c WHERE c.participante_id = p.id) AS por_abrir
+                  FROM grupos.grupo g
+                  JOIN grupos.participante p ON p.grupo_id = g.id
+                 WHERE p.id = ?
+                """,
+                aportesLeidosEn,
+                participanteId);
+        return new Ciclo(
+                f.get("arranco", Boolean.class),
+                f.get("su_turno", Boolean.class),
+                f.get("ya_cobro", Boolean.class),
+                f.get("sin_confirmar", Boolean.class),
+                f.get("por_abrir", java.math.BigDecimal.class),
+                f.get("moneda", String.class));
     }
 }

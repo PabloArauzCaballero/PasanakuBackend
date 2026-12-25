@@ -4,6 +4,7 @@ import bo.aportaya.aportes.aplicacion.CU21CobrarAporte.EntradaCobro;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio;
 import bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio.Orden;
+import bo.aportaya.aportes.infraestructura.PagoEnProcesoRepositorio;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -43,6 +44,7 @@ public class AcreditacionDeOrdenDeCobro {
     private final ObligacionRepositorio obligaciones;
     private final CU21CobrarAporte cobro;
     private final Outbox outbox;
+    private final PagoEnProcesoRepositorio enProceso = new PagoEnProcesoRepositorio();
 
     public AcreditacionDeOrdenDeCobro(
             OrdenCobroRepositorio ordenes, ObligacionRepositorio obligaciones, CU21CobrarAporte cobro, Outbox outbox) {
@@ -71,6 +73,9 @@ public class AcreditacionDeOrdenDeCobro {
         if (obligacion.isEmpty()
                 || "PAGADO".equals(obligacion.get().estado())
                 || "ANULADO".equals(obligacion.get().estado())
+                // Ya la esta pagando con su saldo: como hasta ahora con una cuota pagada, este dinero lo concilia una
+                // persona.
+                || enProceso.hayEn(dsl, orden.obligacionId())
                 || cuota(orden).esMayorQue(obligacion.get().saldo().pendiente())) {
             return new Resultado(false, null, "la obligacion no admite este pago");
         }

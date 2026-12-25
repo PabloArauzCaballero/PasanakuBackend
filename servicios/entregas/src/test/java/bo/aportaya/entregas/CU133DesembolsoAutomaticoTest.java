@@ -47,9 +47,9 @@ class CU133DesembolsoAutomaticoTest extends BaseDeSagaAutomatica {
         // Autorizada por el SISTEMA: ninguna persona firmo (autorizada_por y ejecutada_por quedan nulas, son FK a
         // usuarios).
         assertThat(estadoDeLaEntrega(c)).isEqualTo("AUTORIZADA");
-        assertThat(dsl.fetchValue("SELECT autorizada_por FROM entregas.entrega_fondo WHERE id = ?", entrega))
+        assertThat(dslFixtura.fetchValue("SELECT autorizada_por FROM entregas.entrega_fondo WHERE id = ?", entrega))
                 .isNull();
-        assertThat(dsl.fetchValue("SELECT ejecutada_por FROM entregas.entrega_fondo WHERE id = ?", entrega))
+        assertThat(dslFixtura.fetchValue("SELECT ejecutada_por FROM entregas.entrega_fondo WHERE id = ?", entrega))
                 .isNull();
         assertThat(texto(
                         "SELECT motivo FROM entregas.historial_estado_entrega WHERE entrega_id = ? AND estado_nuevo = 'AUTORIZADA'",
@@ -59,7 +59,7 @@ class CU133DesembolsoAutomaticoTest extends BaseDeSagaAutomatica {
         assertThat(ordenes(c)).isEqualTo(1);
         assertThat(texto("SELECT estado FROM entregas.orden_desembolso WHERE id = ?", orden))
                 .isEqualTo("ENVIADA_A_PROVEEDOR");
-        assertThat(dsl.fetchValue("SELECT cuenta_destino_id FROM entregas.orden_desembolso WHERE id = ?", orden))
+        assertThat(dslFixtura.fetchValue("SELECT cuenta_destino_id FROM entregas.orden_desembolso WHERE id = ?", orden))
                 .isEqualTo(cuenta);
         assertThat(texto("SELECT clave_idempotencia FROM entregas.orden_desembolso WHERE id = ?", orden))
                 .isEqualTo("desembolso-auto-" + c.e().periodoId());
@@ -84,7 +84,7 @@ class CU133DesembolsoAutomaticoTest extends BaseDeSagaAutomatica {
 
         // El asiento que viaja en desembolso_acreditado (el mayor lo escribe nucleo-financiero): cuadra por
         // construccion.
-        var partidas = dsl.fetch(
+        var partidas = dslFixtura.fetch(
                 """
                 SELECT p->>'cuenta' AS cuenta, (p->>'debe')::numeric AS debe, (p->>'haber')::numeric AS haber
                   FROM entregas.evento_dominio e, jsonb_array_elements(e.payload->'asiento'->'partidas') p
@@ -102,6 +102,17 @@ class CU133DesembolsoAutomaticoTest extends BaseDeSagaAutomatica {
         System.out.println("EVIDENCIA asiento · SUMA debe=" + debe + " haber=" + haber + " neto de la entrega=6000.00");
         assertThat(debe).isEqualByComparingTo(haber).isEqualByComparingTo("6000.00");
         assertThat(eventos("entregas.desembolso_acreditado", orden)).isEqualTo(1);
+        assertThat(dslFixtura.fetchValue(
+                        """
+                        SELECT e.payload->>'usuarioId' = t.titular_usuario_id::text
+                          FROM entregas.evento_dominio e
+                          JOIN entregas.entrega_fondo f ON f.id = (e.payload->>'entregaId')::uuid
+                          JOIN entregas.turno_del_grupo t ON t.turno_id = f.turno_id
+                         WHERE e.tipo = 'entregas.desembolso_acreditado' AND e.agregado_id = ?
+                        """,
+                        orden))
+                .as("a quien avisarle que cobro")
+                .isEqualTo(true);
         System.out.println(
                 "EVIDENCIA saga · entrega=" + entrega + " orden=" + orden + " estado_saga=COMPLETADA paso=4");
     }
@@ -137,7 +148,7 @@ class CU133DesembolsoAutomaticoTest extends BaseDeSagaAutomatica {
         aportesConfirma(c, "6000.00");
         cuentaDelBeneficiario(c, false);
         assertThat(automatica.recibir(aviso(c, "COMPLETO"))).isEqualTo(EntregaAutomatica.Resultado.ESPERA_DESTINO);
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE entregas.cuenta_bancaria_beneficiario SET bloqueada_hasta = now() - interval '1 hour' WHERE usuario_id = ?",
                 c.usuario());
         UUID entrega = entregaDe(c);

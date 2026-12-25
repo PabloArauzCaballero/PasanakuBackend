@@ -100,8 +100,8 @@ abstract class BaseDeVerificacionPorOperador extends BaseDeStepUp {
     List<String> carrera(UUID cuenta, Supplier<String> a, Supplier<String> b) throws Exception {
         var tomada = new CountDownLatch(1);
         var soltar = new CountDownLatch(1);
-        var bloqueador = CompletableFuture.runAsync(() -> transaccion.executeWithoutResult(t -> {
-            dsl.execute("SELECT 1 FROM entregas.cuenta_bancaria_beneficiario WHERE id = ? FOR UPDATE", cuenta);
+        var bloqueador = CompletableFuture.runAsync(() -> transaccionDelDueno.executeWithoutResult(t -> {
+            dslFixtura.execute("SELECT 1 FROM entregas.cuenta_bancaria_beneficiario WHERE id = ? FOR UPDATE", cuenta);
             tomada.countDown();
             try {
                 soltar.await(30, TimeUnit.SECONDS);

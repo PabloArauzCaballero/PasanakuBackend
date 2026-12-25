@@ -30,10 +30,9 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * CU-10 · Recargar saldo.
  *
- * <p>Dos actos separados y a proposito: **solicitar** crea la orden y devuelve el QR;
- * **acreditar** suma el saldo cuando el proveedor confirma. El saldo no se mueve
- * cuando la persona dice que pago, sino cuando el dinero llego. Acreditar al pedir
- * seria regalar saldo a quien abandona el pago a medias.
+ * <p>Dos actos separados y a proposito: **solicitar** crea la orden y devuelve el QR; **acreditar** suma el saldo cuando
+ * el proveedor confirma. El saldo no se mueve cuando la persona dice que pago, sino cuando el dinero llego. Acreditar al
+ * pedir seria regalar saldo a quien abandona el pago a medias.
  *
  * <p>{@code AGENTE} no existe: [[ADR-039]] retiro el efectivo del alcance el 20 de
  * agosto de 2026, y el unico ingreso de fondos es electronico.
@@ -218,6 +217,8 @@ public class CU10RecargarSaldo {
                 throw new ErrorDeNegocio(CodigoError.de(10, 5), "Esa orden de recarga ya vencio.");
             }
 
+            // Antes de escribirla en el libro: CU-40 cuenta lo que el libro ya tiene.
+            var topes = limites.exigirDentroDe(dsl, new EntradaLimites(cuenta.id(), CONCEPTO, orden.acreditado()), ctx);
             // El asiento espejo PRIMERO (apunta a la transaccion que va a existir) y la transaccion nace ya
             // enlazada: el libro es append-only, enlazarlos despues exigiria un UPDATE (regla 91.1.3).
             UUID transaccionId = UUID.randomUUID();
@@ -251,9 +252,7 @@ public class CU10RecargarSaldo {
                 throw new ErrorDeNegocio(CodigoError.de(10, 5), "Otra confirmacion acredito esa orden primero.");
             }
 
-            var aplicados =
-                    limites.exigirDentroDe(dsl, new EntradaLimites(cuenta.id(), CONCEPTO, orden.acreditado()), ctx);
-            limites.acumularDentroDe(dsl, cuenta.id(), aplicados, orden.acreditado());
+            limites.acumularDentroDe(dsl, cuenta.id(), topes, orden.acreditado());
 
             outbox.emitir(
                     dsl,
@@ -263,6 +262,7 @@ public class CU10RecargarSaldo {
                             orden.id(),
                             Map.of(
                                     "cuentaBilleteraId", cuenta.id().toString(),
+                                    "usuarioId", cuenta.usuarioId().toString(),
                                     "transaccionId", transaccionId.toString(),
                                     "asientoId", asientoId.toString(),
                                     "monto", orden.acreditado().toString(),

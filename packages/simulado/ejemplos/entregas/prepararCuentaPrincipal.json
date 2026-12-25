@@ -1,0 +1,86 @@
+{
+  "servicio": "entregas",
+  "operacion": "prepararCuentaPrincipal",
+  "metodo": "post",
+  "ruta": "/cuentas-bancarias/{cuentaId}/principal/confirmacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "numeroEnmascarado": "numeroEnmascarado",
+        "hayQueConfirmar": true,
+        "proposito": "proposito",
+        "ligadura": {
+          "cuentaBilleteraId": "6e738f06-516b-4232-8f18-3d34bfdf4138",
+          "instrumentoDestinoId": "32d42a14-0015-402e-82c1-8a3a32e9ca42",
+          "monto": "monto",
+          "moneda": "moneda",
+          "claveIdempotencia": "claveIdempotencia"
+        }
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "numeroEnmascarado": "numeroEnmascarado",
+        "hayQueConfirmar": false,
+        "proposito": "proposito",
+        "ligadura": {
+          "cuentaBilleteraId": "6e738f06-516b-4232-8f18-3d34bfdf4138",
+          "instrumentoDestinoId": "32d42a14-0015-402e-82c1-8a3a32e9ca42",
+          "monto": "monto",
+          "moneda": "moneda",
+          "claveIdempotencia": "claveIdempotencia"
+        }
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "numeroEnmascarado": "numeroEnmascarado",
+        "hayQueConfirmar": true,
+        "proposito": "proposito",
+        "ligadura": {
+          "cuentaBilleteraId": "6e738f06-516b-4232-8f18-3d34bfdf4138",
+          "instrumentoDestinoId": "32d42a14-0015-402e-82c1-8a3a32e9ca42",
+          "monto": "monto",
+          "moneda": "moneda",
+          "claveIdempotencia": "claveIdempotencia"
+        }
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "numeroEnmascarado": "numeroEnmascarado",
+        "hayQueConfirmar": true,
+        "proposito": "proposito",
+        "ligadura": {
+          "cuentaBilleteraId": "6e738f06-516b-4232-8f18-3d34bfdf4138",
+          "instrumentoDestinoId": "32d42a14-0015-402e-82c1-8a3a32e9ca42",
+          "monto": "monto",
+          "moneda": "moneda",
+          "claveIdempotencia": "claveIdempotencia"
+        }
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU18-04",
+        "mensaje": "Verificacion fallida",
+        "detalle": {},
+        "trazaId": "traza-prepararCuentaPrincipal-rechazo"
+      }
+    }
+  }
+}

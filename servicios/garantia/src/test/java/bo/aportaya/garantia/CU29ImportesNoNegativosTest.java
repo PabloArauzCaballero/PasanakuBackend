@@ -70,8 +70,9 @@ class CU29ImportesNoNegativosTest extends BaseDeGarantia {
                         INSERTAR, otroFondo, new BigDecimal("5.00"), new BigDecimal("5.00"), UUID.randomUUID(), clave))
                 .isEmpty();
 
-        transaccion.execute(estado -> {
-            dsl.execute(INSERTAR, fondo, new BigDecimal("5.00"), new BigDecimal("5.00"), UUID.randomUUID(), clave);
+        transaccionDelDueno.execute(estado -> {
+            dslFixtura.execute(
+                    INSERTAR, fondo, new BigDecimal("5.00"), new BigDecimal("5.00"), UUID.randomUUID(), clave);
             String repetida = rechazaLaBaseDentro(fondo, clave);
             assertThat(repetida).contains("uq_movimiento_fondo_clave");
             estado.setRollbackOnly();
@@ -81,7 +82,8 @@ class CU29ImportesNoNegativosTest extends BaseDeGarantia {
 
     private String rechazaLaBaseDentro(UUID fondo, String clave) {
         try {
-            dsl.execute(INSERTAR, fondo, new BigDecimal("7.00"), new BigDecimal("7.00"), UUID.randomUUID(), clave);
+            dslFixtura.execute(
+                    INSERTAR, fondo, new BigDecimal("7.00"), new BigDecimal("7.00"), UUID.randomUUID(), clave);
             return "";
         } catch (RuntimeException e) {
             return raizDe(e);

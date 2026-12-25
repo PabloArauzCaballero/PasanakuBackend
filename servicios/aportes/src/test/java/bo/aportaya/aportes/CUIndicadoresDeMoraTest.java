@@ -30,7 +30,7 @@ class CUIndicadoresDeMoraTest extends BaseDeAportes {
 
     @AfterEach
     void limpiar() {
-        dsl.execute("DELETE FROM aportes.orden_cobro WHERE referencia_unica LIKE 'personas-%'");
+        dslFixtura.execute("DELETE FROM aportes.orden_cobro WHERE referencia_unica LIKE 'personas-%'");
         fixtura.limpiar();
     }
 
@@ -44,7 +44,8 @@ class CUIndicadoresDeMoraTest extends BaseDeAportes {
     }
 
     private LocalDate finDeGracia(UUID obligacion) {
-        return dsl.fetchOne("SELECT fecha_fin_gracia FROM aportes.obligacion_aporte WHERE id = ?", obligacion)
+        return dslFixtura
+                .fetchOne("SELECT fecha_fin_gracia FROM aportes.obligacion_aporte WHERE id = ?", obligacion)
                 .get(0, LocalDate.class);
     }
 

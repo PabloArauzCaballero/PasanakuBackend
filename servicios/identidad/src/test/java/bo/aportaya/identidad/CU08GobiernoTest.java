@@ -10,7 +10,6 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -210,8 +209,7 @@ class CU08GobiernoTest extends BaseDeGobiernoCU08 {
     void soloOperadores() {
         enTransaccionQueSeDeshace(() -> {
             UUID administrador = operador();
-            UUID participante =
-                    fixtura.usuario("+5916" + ThreadLocalRandom.current().nextInt(1_000_000, 9_999_999));
+            UUID participante = fixtura.usuario(TelefonosDePrueba.unico());
 
             assertThatThrownBy(() -> asignar(administrador, participante, rol("GU_B_SOPORTE_LEER")))
                     .isInstanceOf(ErrorDeNegocio.class)

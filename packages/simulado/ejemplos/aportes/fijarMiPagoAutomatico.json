@@ -8,28 +8,32 @@
       "estado": 200,
       "cuerpo": {
         "participanteId": "800720a9-4f2f-4a8d-8f28-5a24cf369b36",
-        "activo": true
+        "activo": true,
+        "disponible": true
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
         "participanteId": "800720a9-4f2f-4a8d-8f28-5a24cf369b36",
-        "activo": false
+        "activo": false,
+        "disponible": false
       }
     },
     "adverso": {
       "estado": 200,
       "cuerpo": {
         "participanteId": "800720a9-4f2f-4a8d-8f28-5a24cf369b36",
-        "activo": true
+        "activo": true,
+        "disponible": true
       }
     },
     "aceptado": {
       "estado": 202,
       "cuerpo": {
         "participanteId": "800720a9-4f2f-4a8d-8f28-5a24cf369b36",
-        "activo": true
+        "activo": true,
+        "disponible": true
       }
     },
     "intermitente": {

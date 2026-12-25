@@ -1,0 +1,9 @@
+Union de #1065: 16e743d5c + E12 -h9 (55e8e750f) + #978 (9dba9bd29, contiene dev).
+Chocaron solo cifras: 234 restricciones, 341 entidades, 386 tablas y metadata_enriquecida.json, recalculadas con los generadores.
+Se aplico el destino del aviso (AvisoEnPantallaBloqueada y ruta_del_aviso): tocar el aviso abre «Tus casos».
+garantia 517 pruebas, 0 fallas
+notificaciones 490 pruebas, 0 fallas
+identidad 1032 pruebas, 0 fallas
+Base desde cero: aplicar dos veces rc=0; humo 159 OK, 0 FALLA. Generados al dia: sin diferencias.
+App: lint y analyze OK; front +2122; goldens +492; a11y +32. Todos PASS.
+Sin correr: E2E, iOS y los demas servicios; los cubre el CI cuando F1 lo dispare.

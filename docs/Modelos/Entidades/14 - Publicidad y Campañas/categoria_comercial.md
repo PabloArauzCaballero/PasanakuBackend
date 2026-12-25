@@ -9,7 +9,7 @@ estereotipo: Raíz de agregado
 clave_primaria: [id]
 columnas: 7
 fk_salientes: 0
-fk_entrantes: 1
+fk_entrantes: 2
 append_only: false
 ---
 
@@ -42,11 +42,12 @@ append_only: false
 
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
+| [[paquete_socio_categoria]] | `categoria_id` | 14 | [[paquete_socio_categoria.categoria_id → categoria_comercial]] |
 | [[publicacion_comercial]] | `categoria_id` | 14 | [[publicacion_comercial.categoria_id → categoria_comercial]] |
 
 ## Entidades vecinas
 
-[[publicacion_comercial]]
+[[paquete_socio_categoria]] · [[publicacion_comercial]]
 
 ## Notas del modelo
 

@@ -13,14 +13,12 @@ import bo.aportaya.plataforma.dominio.Traza;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** Tableros · H5.S1.M1 — usuarios nuevos y KYC aprobados por dia. Se mide el DELTA de cada prueba. */
 class CUIndicadoresDeIdentidadTest extends BaseDeCU08 {
 
-    private static final AtomicLong TELEFONO = new AtomicLong(System.nanoTime() % 1_000_000);
     private final IndicadoresDeIdentidadRepositorio repositorio = new IndicadoresDeIdentidadRepositorio();
 
     private static LocalDate hoy() {
@@ -37,7 +35,7 @@ class CUIndicadoresDeIdentidadTest extends BaseDeCU08 {
     }
 
     private UUID usuarioNuevo() {
-        return fixtura.usuario("+59177" + String.format("%06d", TELEFONO.incrementAndGet() % 1_000_000));
+        return fixtura.usuario(TelefonosDePrueba.unico());
     }
 
     @Test

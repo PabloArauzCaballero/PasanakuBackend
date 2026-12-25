@@ -48,7 +48,7 @@ class TarjetaDeProximoAporte extends ConsumerWidget {
             texto: TextosDeCompromisos.reintentar,
             icono: IconosDeMarca.reintentar,
             variante: BotonVariante.secundario,
-            onPressed: () => ref.invalidate(proximaCuotaProvider),
+            onPressed: () => ref.invalidate(misCuotasAbiertasProvider),
           ),
         ),
         data: (o) => o == null
@@ -57,16 +57,29 @@ class TarjetaDeProximoAporte extends ConsumerWidget {
                 detalle: TextosDeCompromisos.alDiaDetalle,
                 tono: Tono.ok,
               )
-            : _ConCuota(o: o, grupo: nombreDe(o.grupoId)),
+            : _ConCuota(
+                o: o,
+                grupo: nombreDe(o.grupoId),
+                alVolver: () {
+                  if (context.mounted) {
+                    ref.invalidate(misCuotasAbiertasProvider);
+                  }
+                },
+              ),
       ),
     );
   }
 }
 
 class _ConCuota extends StatelessWidget {
-  const _ConCuota({required this.o, required this.grupo});
+  const _ConCuota({
+    required this.o,
+    required this.grupo,
+    required this.alVolver,
+  });
   final ObligacionAbierta o;
   final String? grupo;
+  final VoidCallback alVolver;
 
   @override
   Widget build(BuildContext context) {
@@ -102,9 +115,13 @@ class _ConCuota extends StatelessWidget {
             texto: TextosDeCompromisos.aportar,
             variante: BotonVariante.urgencia,
             expandido: true,
-            onPressed: () => context.push(
-              '/pasanaku/obligaciones/${o.obligacionId}/aportar',
-            ),
+            onPressed: () async {
+              await context.push(
+                '/pasanaku/obligaciones/${o.obligacionId}/aportar',
+              );
+              // Pudo haberla pagado: se vuelve a leer en vez de seguir pidiéndola.
+              alVolver();
+            },
           ),
         ],
       ),

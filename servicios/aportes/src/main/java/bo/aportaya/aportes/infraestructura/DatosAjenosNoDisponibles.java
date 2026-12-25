@@ -16,6 +16,11 @@ import org.springframework.stereotype.Component;
 public class DatosAjenosNoDisponibles implements DatosAjenosDelPagoAutomatico {
 
     @Override
+    public boolean conectado() {
+        return false;
+    }
+
+    @Override
     public Optional<Dinero> saldoDeBilletera(UUID participanteId, Moneda moneda) {
         return Optional.empty();
     }

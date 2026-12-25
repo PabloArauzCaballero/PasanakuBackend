@@ -25,8 +25,8 @@ class CU40Test extends BaseDeCumplimiento {
         cuenta = uif.cuentaBilletera(usuario, "BOB");
         ctx = ContextoSesion.de(
                 usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
-        dsl.execute("DELETE FROM nucleo_financiero.consumo_limite");
-        dsl.execute("DELETE FROM catalogo.limite_operativo_billetera WHERE concepto LIKE 'RETIRO%'");
+        dslFixtura.execute("DELETE FROM nucleo_financiero.consumo_limite");
+        dslFixtura.execute("DELETE FROM catalogo.limite_operativo_billetera WHERE concepto LIKE 'RETIRO%'");
     }
 
     @Test
@@ -68,7 +68,7 @@ class CU40Test extends BaseDeCumplimiento {
         // La reversa la aplica el nucleo financiero sobre su propio consumo: aca se
         // comprueba que, una vez descontada, el disponible vuelve a alcanzar. Contar un
         // importe reversado contra el limite castigaria a alguien por un error nuestro.
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 UPDATE nucleo_financiero.consumo_limite
                    SET monto_acumulado = monto_acumulado - 3000.00, cantidad_acumulada = cantidad_acumulada - 1

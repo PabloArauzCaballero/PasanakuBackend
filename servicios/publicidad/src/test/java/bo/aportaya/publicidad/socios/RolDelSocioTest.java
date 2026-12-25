@@ -6,7 +6,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.publicidad.socios.aplicacion.RolesDelSocio;
+import bo.aportaya.publicidad.socios.dominio.AccesoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
+import bo.aportaya.publicidad.socios.dominio.PermisoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.RolDelSocio;
 import bo.aportaya.publicidad.socios.infraestructura.VinculosDelSocioRepositorio;
 import java.util.Map;
@@ -25,31 +27,41 @@ class RolDelSocioTest {
     private static final UUID SOCIO = UUID.fromString("5a000000-0000-4000-8000-000000000001");
     private static final UUID PERSONA = UUID.fromString("5a000000-0000-4000-8000-0000000000a1");
 
+    /** Lo que cada rol podia antes de los permisos por accion (1.4.0): la migracion no le quita nada a nadie. */
     @Test
-    @DisplayName("correcto: ATENCION no gestiona productos ni ve ventas, pero responde reseñas")
-    void capacidadesDeAtencion() {
-        assertThat(RolDelSocio.ATENCION.gestionaProductos()).isFalse();
-        assertThat(RolDelSocio.ATENCION.veVentas()).isFalse();
-        assertThat(RolDelSocio.ATENCION.respondeResenas()).isTrue();
-        assertThat(RolDelSocio.ATENCION.administra()).isFalse();
-    }
-
-    @Test
-    @DisplayName("correcto: VENTAS gestiona productos y ve ventas, pero no responde reseñas ni administra")
-    void capacidadesDeVentas() {
-        assertThat(RolDelSocio.VENTAS.gestionaProductos()).isTrue();
-        assertThat(RolDelSocio.VENTAS.veVentas()).isTrue();
-        assertThat(RolDelSocio.VENTAS.respondeResenas()).isFalse();
-        assertThat(RolDelSocio.VENTAS.administra()).isFalse();
-    }
-
-    @Test
-    @DisplayName("correcto: ADMIN y OPERADOR administran; OPERADOR no es un rol del portal")
-    void capacidadesDeAdmin() {
-        assertThat(RolDelSocio.ADMIN.administra()).isTrue();
-        assertThat(RolDelSocio.OPERADOR.administra()).isTrue();
-        assertThat(RolDelSocio.OPERADOR.esDelPortal()).isFalse();
-        assertThat(RolDelSocio.ADMIN.esDelPortal()).isTrue();
+    @DisplayName("correcto: las plantillas conservan lo que cada rol ya podía, y no dan lo que no podía")
+    void plantillasEquivalentes() {
+        assertThat(RolDelSocio.ADMIN.permisos()).containsExactlyInAnyOrder(PermisoDelSocio.values());
+        assertThat(RolDelSocio.OPERADOR.permisos()).isEqualTo(RolDelSocio.ADMIN.permisos());
+        assertThat(RolDelSocio.VENTAS.permisos())
+                .contains(
+                        PermisoDelSocio.PRODUCTOS_EDITAR,
+                        PermisoDelSocio.PRODUCTOS_PUBLICAR,
+                        PermisoDelSocio.VENTAS_VER,
+                        PermisoDelSocio.VENTAS_ENTREGAR,
+                        PermisoDelSocio.BILLETERA_VER,
+                        PermisoDelSocio.RESENAS_VER,
+                        PermisoDelSocio.ANALITICA_VER,
+                        PermisoDelSocio.PERFIL_VER)
+                .doesNotContain(
+                        PermisoDelSocio.USUARIOS_ADMINISTRAR,
+                        PermisoDelSocio.BILLETERA_RETIRAR,
+                        PermisoDelSocio.RESENAS_RESPONDER,
+                        PermisoDelSocio.PERFIL_EDITAR,
+                        PermisoDelSocio.CHAT_ATENDER);
+        assertThat(RolDelSocio.ATENCION.permisos())
+                .contains(
+                        PermisoDelSocio.RESENAS_RESPONDER,
+                        PermisoDelSocio.CHAT_ATENDER,
+                        PermisoDelSocio.ANALITICA_VER,
+                        PermisoDelSocio.PERFIL_VER)
+                .doesNotContain(
+                        PermisoDelSocio.PRODUCTOS_VER,
+                        PermisoDelSocio.VENTAS_VER,
+                        PermisoDelSocio.VENTAS_ENTREGAR,
+                        PermisoDelSocio.BILLETERA_VER,
+                        PermisoDelSocio.USUARIOS_ADMINISTRAR);
+        assertThat(RolDelSocio.A_MEDIDA.permisos()).isEmpty();
     }
 
     @Test
@@ -64,14 +76,14 @@ class RolDelSocioTest {
     @DisplayName("limite: el operador que además representa al socio actúa con su rol del vínculo")
     void operadorQueRepresenta() {
         var roles = new RolesDelSocio(vinculos(Optional.of("VENTAS"), true));
-        assertThat(roles.resolver(null, SOCIO, sesion(), true)).isEqualTo(RolDelSocio.VENTAS);
+        assertThat(roles.resolver(null, SOCIO, sesion(), true).rol()).isEqualTo(RolDelSocio.VENTAS);
     }
 
     @Test
     @DisplayName("correcto: sin vínculo, el operador admitido por la ruta actúa como OPERADOR")
     void operadorAdmitido() {
         var roles = new RolesDelSocio(vinculos(Optional.empty(), true));
-        assertThat(roles.resolver(null, SOCIO, sesion(), true)).isEqualTo(RolDelSocio.OPERADOR);
+        assertThat(roles.resolver(null, SOCIO, sesion(), true).rol()).isEqualTo(RolDelSocio.OPERADOR);
     }
 
     @Test
@@ -108,8 +120,13 @@ class RolDelSocioTest {
     private static VinculosDelSocioRepositorio vinculos(Optional<String> rol, boolean existe) {
         return new VinculosDelSocioRepositorio() {
             @Override
-            public Optional<String> rolActivo(DSLContext dsl, UUID socioId, UUID usuarioId) {
-                return rol;
+            public Optional<AccesoDelSocio> acceso(DSLContext dsl, UUID socioId, UUID usuarioId) {
+                return rol.flatMap(RolDelSocio::delVinculo).map(AccesoDelSocio::de);
+            }
+
+            @Override
+            public boolean activoSinRol(DSLContext dsl, UUID socioId, UUID usuarioId) {
+                return false;
             }
 
             @Override

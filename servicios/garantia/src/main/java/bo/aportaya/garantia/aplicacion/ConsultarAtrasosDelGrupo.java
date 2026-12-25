@@ -58,9 +58,8 @@ public class ConsultarAtrasosDelGrupo {
                 dsl -> Datos.comoSistema(dsl, () -> {
                     var salida = new ArrayList<Atraso>();
                     for (var e : expedientes.deAtrasoDelGrupo(dsl, grupoId)) {
-                        salida.add(new Atraso(
-                                e.obligacionId(),
-                                ResolucionDelAtraso.de(firmeza.hechosDe(dsl, e), firmeza.plazoDeApelacion(), ahora)));
+                        salida.add(
+                                new Atraso(e.obligacionId(), ResolucionDelAtraso.de(firmeza.hechosDe(dsl, e), ahora)));
                     }
                     return List.copyOf(salida);
                 }));

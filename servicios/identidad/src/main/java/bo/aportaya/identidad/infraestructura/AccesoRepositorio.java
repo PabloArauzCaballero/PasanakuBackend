@@ -89,6 +89,12 @@ public class AccesoRepositorio {
                 .from(INTENTO_AUTENTICACION)
                 .where(INTENTO_AUTENTICACION.USUARIO_ID.eq(usuarioId).and(INTENTO_AUTENTICACION.EXITOSO.isTrue()))
                 .fetchOne(0, OffsetDateTime.class);
+        // Recuperar la clave prueba quien es: los errores con la clave vieja dejan de contar.
+        OffsetDateTime recuperada =
+                ultimaRecuperacionDeClaveDesde(dsl, usuarioId, desde).orElse(null);
+        if (recuperada != null && (ultimoExito == null || recuperada.isAfter(ultimoExito))) {
+            ultimoExito = recuperada;
+        }
         var desdeCuando = ultimoExito != null && ultimoExito.isAfter(desde)
                 ? INTENTO_AUTENTICACION.FECHA_HORA.gt(ultimoExito)
                 : INTENTO_AUTENTICACION.FECHA_HORA.ge(desde);
@@ -139,6 +145,8 @@ public class AccesoRepositorio {
                 .where(FACTOR_MFA.USUARIO_ID.eq(usuarioId))
                 .and(FACTOR_MFA.ACTIVO.isTrue())
                 .and(FACTOR_MFA.CONFIRMADO_EN.isNotNull())
+                // CU-195: un codigo de respaldo acompana al factor, no es el factor de la cuenta.
+                .and(FACTOR_MFA.TIPO.ne("RESPALDO"))
                 .orderBy(FACTOR_MFA.ES_PRINCIPAL.desc())
                 .limit(1)
                 .fetchOptional(FACTOR_MFA.TIPO);
@@ -152,6 +160,32 @@ public class AccesoRepositorio {
                 .and(SOLICITUD_RECUPERACION_ACCESO.ALCANCE.eq("FACTOR"))
                 .and(SOLICITUD_RECUPERACION_ACCESO.ESTADO.eq("COMPLETADA"))
                 .and(SOLICITUD_RECUPERACION_ACCESO.COMPLETADA_EN.ge(desde)));
+    }
+
+    /** Cuando recupero su clave por ultima vez desde {@code desde}: de ahi corre la espera para sacar plata. */
+    public Optional<OffsetDateTime> ultimaRecuperacionDeClaveDesde(
+            DSLContext dsl, UUID usuarioId, OffsetDateTime desde) {
+        return dsl.fetchOptional(
+                        """
+                        SELECT max(consumido_en) AS cuando FROM identidad.token_verificacion
+                        WHERE usuario_id = ? AND proposito = ? AND estado = 'CONSUMIDO' AND consumido_en > ?::timestamptz
+                        """,
+                        usuarioId,
+                        ClaveOlvidadaRepositorio.PROPOSITO,
+                        desde)
+                .map(fila -> fila.get("cuando", OffsetDateTime.class));
+    }
+
+    /** Cuando se completo la ultima: desde ahi corre el plazo que se le informa a la persona. */
+    public Optional<OffsetDateTime> ultimaReinscripcionDelFactor(DSLContext dsl, UUID usuarioId) {
+        return dsl.select(SOLICITUD_RECUPERACION_ACCESO.COMPLETADA_EN)
+                .from(SOLICITUD_RECUPERACION_ACCESO)
+                .where(SOLICITUD_RECUPERACION_ACCESO.USUARIO_ID.eq(usuarioId))
+                .and(SOLICITUD_RECUPERACION_ACCESO.ALCANCE.eq("FACTOR"))
+                .and(SOLICITUD_RECUPERACION_ACCESO.ESTADO.eq("COMPLETADA"))
+                .orderBy(SOLICITUD_RECUPERACION_ACCESO.COMPLETADA_EN.desc())
+                .limit(1)
+                .fetchOptional(SOLICITUD_RECUPERACION_ACCESO.COMPLETADA_EN);
     }
 
     public SesionAbierta abrirSesion(

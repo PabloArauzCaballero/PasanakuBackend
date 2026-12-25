@@ -1,0 +1,60 @@
+# Regresion despues de la revision (con dev d121a339f integrado)
+$ ./gradlew :servicios:nucleo-financiero:{check,testBarrido,webTest,integrationTest,jacocoTestCoverageVerification} :servicios:tarifas:{spotlessCheck,webTest}
+BUILD SUCCESSFUL in 7m 16s
+tarifas/build/test-results/test -> 0 pruebas, 0 fallas, 0 omitidas
+  CotizarPagoPorQrYRetiroPactoWebTest: 3 pruebas, 0 fallas
+tarifas/build/test-results/webTest -> 96 pruebas, 0 fallas, 0 omitidas
+tarifas/build/test-results/testBarrido -> 0 pruebas, 0 fallas, 0 omitidas
+tarifas/build/test-results/integrationTest -> 0 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/test -> 161 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/webTest -> 179 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/testBarrido -> 4 pruebas, 0 fallas, 0 omitidas
+  CU11RetiroConSesionCerradaTest: 2 pruebas, 0 fallas
+  CU11RetiroConStepUpLigadoTest: 4 pruebas, 0 fallas
+  CU11RetiroDePuntaAPuntaTest: 7 pruebas, 0 fallas
+  CU11RetiroRechazadoTest: 9 pruebas, 0 fallas
+  CU11RetiroSimultaneoTest: 8 pruebas, 0 fallas
+  CU12ClaveCompartidaTest: 22 pruebas, 0 fallas
+  CU12ConcurrenciaTest: 1 pruebas, 0 fallas
+  CU12ContraTarifasRealTest: 3 pruebas, 0 fallas
+  CU12DobleGastoTest: 3 pruebas, 0 fallas
+  CU12IdempotenciaTest: 5 pruebas, 0 fallas
+  CU12PactoTarifasTest: 4 pruebas, 0 fallas
+  CU12PagoANegocioPorQrTest: 5 pruebas, 0 fallas
+  CU12PagoPorQrRechazadoTest: 6 pruebas, 0 fallas
+  CU12ProyeccionTest: 4 pruebas, 0 fallas
+  CU12QrRechazosTest: 7 pruebas, 0 fallas
+  CU12QrTest: 5 pruebas, 0 fallas
+  CU12RechazosTest: 11 pruebas, 0 fallas
+  CU12RescateTest: 10 pruebas, 0 fallas
+  CU12SegundoFactorDelPagoTest: 9 pruebas, 0 fallas
+  CU12Test: 10 pruebas, 0 fallas
+  CU24AsientosConRolRealTest: 1 pruebas, 0 fallas
+nucleo-financiero/build/test-results/integrationTest -> 852 pruebas, 0 fallas, 0 omitidas
+
+# Contra la tarifas real
+E1 TARIFAS REAL pago por QR -> [PASIVO debe=120.00 haber=0.00 BOB, INGRESO debe=0.00 haber=6.00 BOB, PASIVO debe=0.00 haber=114.00 BOB]
+
+# Ultima regresion, con #991 (c7db680a5) integrado
+$ ./gradlew :servicios:nucleo-financiero:{check,testBarrido,webTest,integrationTest,jacocoTestCoverageVerification}
+BUILD SUCCESSFUL
+nucleo-financiero/build/test-results/test -> 161 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/webTest -> 179 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/testBarrido -> 4 pruebas, 0 fallas, 0 omitidas
+  CU11RetiroSimultaneoTest: 8 pruebas, 0 fallas
+  CU12ClaveCompartidaTest: 22 pruebas, 0 fallas
+  CU12ContraTarifasRealTest: 5 pruebas, 0 fallas
+  CU12PactoTarifasTest: 4 pruebas, 0 fallas
+  CU13ContraTarifasRealTest: 3 pruebas, 0 fallas
+  CU13PactoTarifasTest: 3 pruebas, 0 fallas
+nucleo-financiero/build/test-results/integrationTest -> 860 pruebas, 0 fallas, 0 omitidas
+
+# Cotizacion pedida antes por otra cuenta, contra la tarifas real
+E1 R-TAR-23 retiro: plantada por 1.00; retiro de 100.00 -> neto 97.00
+E1 R-TAR-23 QR: plantada por 1.00; pago de 120.00 -> negocio 114.00/0.00
+E1 TARIFAS REAL pago por QR -> [PASIVO debe=120.00 haber=0.00 BOB, INGRESO debe=0.00 haber=6.00 BOB, PASIVO debe=0.00 haber=114.00 BOB]
+
+# Carrera al copiar la cuenta de destino (R1, E11)
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU11MismaCuenta*'
+antes:   2 tests completed, 2 failed · duplicate key value violates unique constraint · new row violates row-level security policy
+despues: BUILD SUCCESSFUL, junto con CU11* y *ContraTarifas*, con dev 0975c55e4 integrado

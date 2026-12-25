@@ -48,6 +48,7 @@ abstract class BaseDeSagaAutomatica extends BaseDePozoCompleto {
 
     @BeforeEach
     void armarLaSaga() {
+        titularesDoble.vuelve();
         Datos datos = new Datos(dsl);
         // Spring abre la transaccion en @Transactional; aca se abre a mano alrededor de cada paso LOCAL.
         var pasos =
@@ -71,6 +72,16 @@ abstract class BaseDeSagaAutomatica extends BaseDePozoCompleto {
                     @Override
                     public void postergar(UUID periodo, String correlacion) {
                         transaccion.executeWithoutResult(t -> super.postergar(periodo, correlacion));
+                    }
+
+                    @Override
+                    public void retener(UUID periodo, String correlacion) {
+                        transaccion.executeWithoutResult(t -> super.retener(periodo, correlacion));
+                    }
+
+                    @Override
+                    public int retenidas() {
+                        return transaccion.execute(t -> super.retenidas());
                     }
 
                     @Override
@@ -139,7 +150,8 @@ abstract class BaseDeSagaAutomatica extends BaseDePozoCompleto {
     }
 
     protected String estadoDeLaSaga(Caso c) {
-        return dsl.fetchValue(
+        return dslFixtura
+                .fetchValue(
                         "SELECT estado FROM entregas.estado_saga WHERE tipo_saga = 'entrega-automatica' AND clave_negocio = ?",
                         c.e().periodoId().toString())
                 .toString();
@@ -159,11 +171,11 @@ abstract class BaseDeSagaAutomatica extends BaseDePozoCompleto {
     }
 
     protected UUID uuid(String consulta, Object... parametros) {
-        return (UUID) dsl.fetchValue(consulta, parametros);
+        return (UUID) dslFixtura.fetchValue(consulta, parametros);
     }
 
     protected String texto(String consulta, Object... parametros) {
-        return (String) dsl.fetchValue(consulta, parametros);
+        return (String) dslFixtura.fetchValue(consulta, parametros);
     }
 
     protected Caso conTurno() {

@@ -25,7 +25,8 @@ class CU69EventoDeInicioTest extends BaseDeInicio {
     }
 
     private String carga(UUID grupo, String ruta) {
-        return (String) dsl.fetchOne(
+        return (String) dslFixtura
+                .fetchOne(
                         "SELECT payload #>> ? FROM grupos.evento_dominio WHERE agregado_id = ? AND tipo = ? LIMIT 1",
                         (Object) ruta.split("\\."),
                         grupo,
@@ -46,9 +47,12 @@ class CU69EventoDeInicioTest extends BaseDeInicio {
         assertThat(eventos(grupo)).isEqualTo(1);
         assertThat(carga(grupo, "grupoId")).isEqualTo(grupo.toString());
         assertThat(carga(grupo, "moneda")).isEqualTo("BOB");
+        assertThat(carga(grupo, "grupoNombre"))
+                .isEqualTo(dslFixtura.fetchValue("SELECT nombre FROM grupos.grupo WHERE id = ?", grupo));
         assertThat(carga(grupo, "cuposTotales")).isEqualTo("8");
         assertThat(carga(grupo, "iniciadoEn")).isNotBlank();
-        UUID periodoUno = (UUID) dsl.fetchOne("SELECT id FROM grupos.periodo WHERE grupo_id = ? AND numero = 1", grupo)
+        UUID periodoUno = (UUID) dslFixtura
+                .fetchOne("SELECT id FROM grupos.periodo WHERE grupo_id = ? AND numero = 1", grupo)
                 .get(0);
         assertThat(carga(grupo, "periodo.periodoId")).isEqualTo(periodoUno.toString());
         assertThat(carga(grupo, "periodo.numero")).isEqualTo("1");
@@ -67,6 +71,7 @@ class CU69EventoDeInicioTest extends BaseDeInicio {
                         SELECT count(*)::int
                           FROM grupos.evento_dominio e, jsonb_array_elements(e.payload -> 'cupos') c
                           JOIN grupos.cupo k ON k.id = (c ->> 'cupoId')::uuid
+                          JOIN grupos.participante p ON p.id = k.participante_id AND p.usuario_id = (c ->> 'usuarioId')::uuid
                          WHERE e.agregado_id = ? AND e.tipo = ?
                            AND k.estado = 'OCUPADO' AND k.numero = (c ->> 'numero')::int
                            AND k.participante_id = (c ->> 'participanteId')::uuid

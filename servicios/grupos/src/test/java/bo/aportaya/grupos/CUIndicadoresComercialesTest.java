@@ -40,7 +40,7 @@ class CUIndicadoresComercialesTest extends BaseDeCU60 {
     }
 
     private void transicion(UUID grupo, String de, String a, LocalDate dia) {
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO grupos.historial_estado_grupo
                     (id, grupo_id, estado_anterior, estado_nuevo, motivo, ejecutado_por, fecha_hora)
@@ -78,12 +78,12 @@ class CUIndicadoresComercialesTest extends BaseDeCU60 {
         UUID terminado = fixtura.grupoConformado(3);
         var participantes = fixtura.participantesConCupo(terminado, 3);
         transicion(terminado, "EN_CURSO", "FINALIZADO", d);
-        UUID vuelve =
-                (UUID) dsl.fetchOne("SELECT usuario_id FROM grupos.participante WHERE id = ?", participantes.get(0))
-                        .get(0);
+        UUID vuelve = (UUID) dslFixtura
+                .fetchOne("SELECT usuario_id FROM grupos.participante WHERE id = ?", participantes.get(0))
+                .get(0);
         UUID otro = fixtura.grupoConformado(3);
         UUID nuevo = fixtura.participantesConCupo(otro, 1).get(0);
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE grupos.participante SET usuario_id = ?, fecha_ingreso = CAST(? AS timestamptz) WHERE id = ?",
                 vuelve,
                 d.plusDays(10) + " 11:00:00-04",
@@ -123,11 +123,11 @@ class CUIndicadoresComercialesTest extends BaseDeCU60 {
         UUID terminado = fixtura.grupoConformado(3);
         var participantes = fixtura.participantesConCupo(terminado, 1);
         transicion(terminado, "EN_CURSO", "FINALIZADO", d);
-        UUID vuelve =
-                (UUID) dsl.fetchOne("SELECT usuario_id FROM grupos.participante WHERE id = ?", participantes.get(0))
-                        .get(0);
+        UUID vuelve = (UUID) dslFixtura
+                .fetchOne("SELECT usuario_id FROM grupos.participante WHERE id = ?", participantes.get(0))
+                .get(0);
         UUID nuevo = fixtura.participantesConCupo(fixtura.grupoConformado(3), 1).get(0);
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE grupos.participante SET usuario_id = ?, fecha_ingreso = CAST(? AS timestamptz) WHERE id = ?",
                 vuelve,
                 d.plusDays(61) + " 11:00:00-04",
