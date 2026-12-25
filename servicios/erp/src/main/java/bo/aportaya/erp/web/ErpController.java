@@ -18,6 +18,7 @@ import bo.aportaya.erp.aplicacion.CU104CobrarCuenta;
 import bo.aportaya.erp.aplicacion.CU105DepreciarActivo;
 import bo.aportaya.erp.aplicacion.CU106DescargarEstadoFinanciero;
 import bo.aportaya.erp.aplicacion.CU106GenerarEstadoFinanciero;
+import bo.aportaya.erp.aplicacion.CU106ListarEstadosFinancieros;
 import bo.aportaya.erp.aplicacion.CU210AnularDocumento;
 import bo.aportaya.erp.aplicacion.ConsultarListadosDeErp;
 import bo.aportaya.erp.web.generado.modelo.EntradaCierre;
@@ -76,6 +77,7 @@ public class ErpController extends FacturasDeProveedorController {
     private final CU105DepreciarActivo cu105;
     private final CU106GenerarEstadoFinanciero cu106;
     private final CU106DescargarEstadoFinanciero descarga;
+    private final CU106ListarEstadosFinancieros generados;
     private final SesionDeLaPeticion sesion;
 
     public ErpController(
@@ -90,6 +92,7 @@ public class ErpController extends FacturasDeProveedorController {
             CU105DepreciarActivo cu105,
             CU106GenerarEstadoFinanciero cu106,
             CU106DescargarEstadoFinanciero descarga,
+            CU106ListarEstadosFinancieros generados,
             ConsultarListadosDeErp listados,
             SesionDeLaPeticion sesion) {
         super(cu103, aprobarFactura, autores, cu210, listados, sesion);
@@ -100,6 +103,7 @@ public class ErpController extends FacturasDeProveedorController {
         this.cu105 = cu105;
         this.cu106 = cu106;
         this.descarga = descarga;
+        this.generados = generados;
         this.sesion = sesion;
     }
 
@@ -265,6 +269,15 @@ public class ErpController extends FacturasDeProveedorController {
     public ResponseEntity<Resource> descargarEstadoFinanciero(UUID estadoFinancieroId) {
         Traza.marcarCasoDeUso("CU-106", estadoFinancieroId.toString());
         return MapeoDeErp.documento(descarga.descargar(estadoFinancieroId, sesion.actual()));
+    }
+
+    @Override
+    @Permiso("CONTABILIDAD_ERP_REPORTES")
+    public ResponseEntity<bo.aportaya.erp.web.generado.modelo.PaginaDeEstadosFinancieros> listarEstadosFinancieros(
+            Integer limite, java.time.OffsetDateTime antesDe, UUID antesDeId) {
+        Traza.marcarCasoDeUso("CU-106", "generados");
+        return ResponseEntity.ok(MapeoDeListados.estados(generados.listar(
+                Optional.ofNullable(antesDe), Optional.ofNullable(antesDeId), limite, sesion.actual())));
     }
 
     @Override
