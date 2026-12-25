@@ -1,5 +1,6 @@
 package bo.aportaya.aportes.aplicacion;
 
+import bo.aportaya.aportes.infraestructura.CierreDeAportesRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -49,9 +50,7 @@ public class InteresEnElReembolso {
         Optional<UUID> participante =
                 lectura.execute(t -> datos.conContexto(ctx, dsl -> pagos.verReembolso(dsl, reembolsoId)
                         .filter(r -> !r.solicitadoPor().equals(ctx.usuarioId()))
-                        .filter(r -> pagos.ejecutadoPor(dsl, reembolsoId)
-                                .filter(ctx.usuarioId()::equals)
-                                .isEmpty())
+                        .filter(r -> !CierreDeAportesRepositorio.sigueAprobadoPor(dsl, reembolsoId, ctx.usuarioId()))
                         .flatMap(r -> pagos.ver(dsl, r.pagoId()))
                         .flatMap(p -> obligaciones.ver(dsl, p.obligacionId()))
                         .map(ObligacionRepositorio.Obligacion::participanteId)));
