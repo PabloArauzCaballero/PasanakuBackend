@@ -1,0 +1,7 @@
+p1: PARAR: no encontre los roles de servicio
+aplicar p1: 0
+p1: SEGUIR
+restaurada en p2: 0
+p2: PARAR: volver a aplicar el esquema
+aplicar p2: 0
+p2: SEGUIR

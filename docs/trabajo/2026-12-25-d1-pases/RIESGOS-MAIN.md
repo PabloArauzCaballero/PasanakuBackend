@@ -161,6 +161,12 @@ lado. Probá de nuevo en un momento». La condición 186 (E2) lo corrige para la
 
 Sin estos puntos no se abre producción.
 
+## 11-B. Registros con datos de la dirección (condición 191)
+
+- [ ] Los tres sitios traen el registro sin la consulta, y el proxy de Coolify no la escribe. Las comprobaciones son las del paso 7 de la guía de TEST.
+- [ ] Las búsquedas de personas y la ubicación del catálogo ya no viajan en la dirección (E17, E13, E3 y E4).
+- [ ] Toda base restaurada o copiada recibe otra vez el esquema antes de usarse, y `consultas/permisos-de-la-base.sql` dice `SEGUIR`.
+
 ## 12. Reversos deshechos
 
 Antes del pase a producción, correr también `consultas/reversos-deshechos.sql` con un usuario que pueda leer `nucleo_financiero`. Solo lee y da cantidades. No frena el pase: si devuelve filas, las revisa Contabilidad, igual que en

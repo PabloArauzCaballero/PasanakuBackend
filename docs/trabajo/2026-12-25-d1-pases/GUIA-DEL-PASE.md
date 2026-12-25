@@ -1181,6 +1181,28 @@ apagados
 
 Las dos tienen que decir `SEGUIR`. Con `PARAR` en la primera, **el pase no se da por cerrado**. Repetirla también al terminar el paso 8, con todo prendido de nuevo.
 
+**Permisos de la base** (condición 131). Solo lee:
+
+```bash
+git -C repo fetch -q origin claude/d1-pases-20261225
+git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/permisos-de-la-base.sql | sql -XtA
+```
+
+Tiene que decir `SEGUIR`. **No correr en su lugar la prueba de humo del esquema (`prueba_humo.sql`) sobre esta base:** siembra operaciones de prueba y las deja guardadas.
+
+**Registros de los sitios** (condición 191). Los de antes del pase se van con sus contenedores. Comprobar que no quede ninguno viejo, ni una copia en otro lado. Solo lee, y no muestra el contenido de los registros:
+
+```bash
+docker ps -a --format '{{.Names}} {{.Image}} {{.CreatedAt}}' | grep -E 'aportaya/(web|movil-web|backoffice|portal-socios)'
+docker ps -a --format '{{.Names}} {{.Image}}' | grep -iE 'loki|promtail|alloy|vector|fluent' || echo "sin copiador de registros"
+docker ps -q | xargs docker inspect --format '{{.HostConfig.LogConfig.Type}}' | sort | uniq -c
+docker inspect coolify-proxy --format '{{json .Config.Cmd}}' | grep -oiE 'accesslog[^", ]*' || echo "proxy sin registro de accesos en su arranque"
+```
+
+- Un contenedor de los sitios creado antes del pase guarda registros viejos, aunque esté detenido: avisar, con su nombre.
+- Tiene que decir `sin copiador de registros` y todo en `json-file` o `local`. Con `journald`, `syslog` u otro, los registros también quedan fuera del contenedor: avisar.
+- Si el proxy muestra `accesslog`, avisar: por omisión escribe la dirección entera. Mirar también en Coolify, Servers > Proxy > Configuration, por si está en un archivo aparte.
+
 **Devoluciones, una sola vez y cuadradas.** Con la función del paso 3:
 
 ```bash
@@ -1532,7 +1554,8 @@ docker start aportaya-pgbouncer
 
 Tiene que salir: `RESTAURA BIEN` y dos veces `ALTER DATABASE`. Si dice que la base está en uso, repetir solo los dos últimos comandos.
 
-Una restauración no trae los permisos de la base misma. Los repone el esquema al volver a aplicarse, en el paso que sigue.
+Una restauración no trae los permisos de la base misma. Los repone el esquema al volver a aplicarse, en el paso que sigue: **no reabrir antes**. Vale para toda base restaurada o copiada, también en otro servidor.
+Si la versión a la que se vuelve ya trae la condición 131, comprobarlo con «Permisos de la base», del paso 7. Con una versión anterior esa comprobación dice `PARAR` siempre, porque todavía no los tenía.
 
 Después, avisar a la orquestadora: ella deshace la fusión en `test`. Con esa confirmación:
 

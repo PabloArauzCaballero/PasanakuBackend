@@ -203,7 +203,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 180 | Lista de reembolsos y reversos en el backoffice, con estado, motivo y dos personas (junto con la 160) | Abierta | No lo reproduje | E11 | Producción |
 | 188 | Quien integra o integró un negocio en los últimos 12 meses no firma la liberación de sus retiros | Abierta | No lo reproduje | E1 | Producción |
 | 190 | El conflicto de interés con un negocio incluye a beneficiarios finales y representantes reemplazados; requisito para encender sus retiros | Abierta | No lo reproduje | E7, E3 | Producción |
-| 191 | Las búsquedas de personas viajan en el cuerpo, nunca en la dirección ni en los registros de acceso | Abierta | No lo reproduje | E17, E13 | Producción |
+| 191 | Las búsquedas de personas y la ubicación en el catálogo viajan en el cuerpo, nunca en la dirección ni en los registros de acceso | Abierta | Los registros de los tres sitios: `claude/d1-pases-20261225-h25` (046165af9), probado, falta R4; entra en TEST. El resto, E17, E13, E3 y E4 | E17, E13, E3, E4, D1 | Producción |
 | 192 | La app dice «Tu turno está en proceso» cuando el cobro se atrasa, exista o no la entrega, sin motivo interno | Abierta | No lo reproduje | E4 | Producción |
 | 193 | Un pago a proveedor cargado con un dato equivocado se corrige entre dos personas, sin perder rastro ni duplicar el comprobante; requisito para encender esos pagos | Abierta | No lo reproduje | E14 | Producción |
 
