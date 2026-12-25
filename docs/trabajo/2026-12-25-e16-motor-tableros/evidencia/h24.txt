@@ -1,0 +1,3 @@
+-h24, 924aa0e1a3269ca020edb83ce36fae6123a32d2d
+aportes: test 132, webTest 154, integrationTest 428, testBarrido 4, 0 fallas; cobertura en regla
+Caso: Bs 500 y USD 70 en mora el mismo dia dan dos importes, y la tasa cuenta dos cuotas

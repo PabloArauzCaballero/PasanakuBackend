@@ -1,9 +1,9 @@
 # Reporte — Motor de tableros del negocio (E16)
 
-> **AVANCE: 46 / 61 — 75,4 %.**
+> **AVANCE: 47 / 62 — 75,8 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md)
-- Ramas: `claude/e16-motor-tableros-20261225` (documentos), y de código, sin PR: `-h2` `a3e3e6940`, `-h3` `00ed94ab0`, `-h5` `39c8d65c7` y `-h4` `90e255815` (PR #1096; R6 aprobó hasta `ac0655ea0`), aprobadas por R6; `-h6` `cbcdcc825` y `-h7` `0b0aa3ccd`, aprobadas por R5; `-h8` `b5927d606` (Tesorería), la revisa R2; `-h9` `37b559685` (evolución), sobre `-h8`, la revisa R5; `-h10` `eecb362b8` y `-h11` `a195226d3`, y siguen `-h12` a `-h19`. R6 aprobó hasta `-h17` (`dcb5959fb`) y R5 `-h18` (`1d58a6a05`); y `-h20` (`-h19` unida a `dev`, `e404c59a0`); `-h21`, `-h22` y `-h23` (unida a `8c647da7f`) están sin revisar
+- Ramas: `claude/e16-motor-tableros-20261225` (documentos), y de código, sin PR: `-h2` `a3e3e6940`, `-h3` `00ed94ab0`, `-h5` `39c8d65c7` y `-h4` `90e255815` (PR #1096; R6 aprobó hasta `ac0655ea0`), aprobadas por R6; `-h6` `cbcdcc825` y `-h7` `0b0aa3ccd`, aprobadas por R5; `-h8` `b5927d606` (Tesorería), la revisa R2; `-h9` `37b559685` (evolución), sobre `-h8`, la revisa R5; `-h10` `eecb362b8` y `-h11` `a195226d3`, y siguen `-h12` a `-h19`. R6 aprobó hasta `-h17` (`dcb5959fb`) y R5 `-h18` (`1d58a6a05`); y `-h20` (`-h19` unida a `dev`, `e404c59a0`); `-h21`, `-h22` y `-h23` (unida a `8c647da7f`) y `-h24` están sin revisar
 - Peldaño de evidencia: `TESTED` en H1.S1, en lo cerrado de H1.S2 y en las descargas; el resto, sin código
 
 ## Completado
@@ -49,6 +49,7 @@
 | H2.S1.M7 | A un área que no ve todo el tablero se le hace una copia sin esas tarjetas (`-h21`, `c5a8cd280`) | `pantallas.spec.ts`, `tableros-propios.e2e.ts` | `evidencia/h20-h21.txt` |
 | H1.S2.M13 | La mora cuenta a la persona aunque nunca haya emitido una orden de cobro (`-h22`, `bbe4fa0b6`) | `*PersonasDeLaCuota*`, `*CalendarioDeAportes*`, pacto en los dos lados | `evidencia/h22.txt` |
 | H2.S1.M8 | Lo que no cierra va arriba y lleva a su tarjeta; un período vacío deja ver el anterior (`-h23`, `7cb4fe73f`) | los dos E2E de tableros | 24 de 24; `evidencia/h23.txt` |
+| H1.S2.M15 | Las cuotas en dólares ya no quedan fuera de la mora sin avisar (`-h24`, `924aa0e1a`) | `*CUIndicadoresDeMora*` | `evidencia/h24.txt` |
 | H3.S1.M13 | Una persona no puede juntar más de tres descargas vivas (`claude/e16-descargas-por-persona-20261225`) | `:plataforma:comun-documentos:test` | 76, 0 fallas; sin el tope, falla. Aprobado por R5 |
 | H1.S3.M2, M3, M6 | Cada número muestra su evolución, el mismo mes del año pasado y desde cuándo hay datos (`-h9`) | `tableros-por-rol.e2e.ts`, `packages/ui`, `*CUOcultamiento*` | `evidencia/h9-evolucion.txt` |
 | H1.S3.M4 | Del número a su lista, solo si el cargo puede abrirla (`-h10`) | `tableros-por-rol.e2e.ts -g lista` | `evidencia/h10-h11.txt` |
