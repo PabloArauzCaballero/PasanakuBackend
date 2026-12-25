@@ -12,10 +12,12 @@ import bo.aportaya.inversiones.aplicacion.CU124SolicitarRescate;
 import bo.aportaya.inversiones.aplicacion.CU125LiquidarRescate;
 import bo.aportaya.inversiones.aplicacion.CU126DistribuirIntereses;
 import bo.aportaya.inversiones.aplicacion.CalculoDeLiquidacion;
+import bo.aportaya.inversiones.aplicacion.DesenlaceDeOrden;
 import bo.aportaya.inversiones.aplicacion.Transaccionar;
 import bo.aportaya.inversiones.aplicacion.VistaOrden;
 import bo.aportaya.inversiones.infraestructura.CatalogoRepositorio;
 import bo.aportaya.inversiones.infraestructura.ComprobanteRepositorio;
+import bo.aportaya.inversiones.infraestructura.ConsultaDeOrdenRepositorio;
 import bo.aportaya.inversiones.infraestructura.CorridaRepositorio;
 import bo.aportaya.inversiones.infraestructura.DistribucionRepositorio;
 import bo.aportaya.inversiones.infraestructura.GuardiaDeProduccion;
@@ -23,6 +25,7 @@ import bo.aportaya.inversiones.infraestructura.InstruccionRepositorio;
 import bo.aportaya.inversiones.infraestructura.OrdenRepositorio;
 import bo.aportaya.inversiones.infraestructura.PosicionRepositorio;
 import bo.aportaya.inversiones.infraestructura.RescateRepositorio;
+import bo.aportaya.inversiones.infraestructura.ResolucionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CalendarioHabil;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -52,7 +55,7 @@ import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
  *
  * <p>El reloj lo mueve la prueba. El aliado tiene su propio «hoy» y se alinea con el nuestro.
  */
-public abstract class BaseDeInversiones {
+public abstract class BaseDeInversiones extends BaseConRechazos {
 
     protected static final Instant LUNES = Instant.parse("2026-10-12T12:00:00Z"); // 08:00 en La Paz
     protected static final String PRODUCTO_DPF = "DPF-T";
@@ -60,10 +63,8 @@ public abstract class BaseDeInversiones {
     protected static final String PRODUCTO_FONDO = "FONDO-T";
 
     protected static DSLContext dsl;
-    protected static DSLContext dslFixtura;
     protected static Datos datos;
     protected static Transaccionar tx;
-    protected static Transaccionar txDelDueno;
     protected static CatalogoRepositorio catalogo;
     protected static OrdenRepositorio ordenes;
     protected static PosicionRepositorio posiciones;
@@ -80,6 +81,9 @@ public abstract class BaseDeInversiones {
 
     protected LibroDoble libro;
     protected AliadoDoble aliado;
+    protected ResolucionRepositorio resoluciones;
+    protected ConsultaDeOrdenRepositorio consultas;
+    protected DesenlaceDeOrden desenlace;
     protected AplicadorDeInstrucciones aplicador;
     protected CU120Catalogo cu120;
     protected CU121OrdenarInversion cu121;
@@ -122,7 +126,12 @@ public abstract class BaseDeInversiones {
         var outbox = new Outbox("inversiones");
         var guardia = new GuardiaDeProduccion(false, "simulado");
 
-        aplicador = new AplicadorDeInstrucciones(datos, tx, instrucciones, ordenes, rescates, libro, outbox, RELOJ);
+        resoluciones = new ResolucionRepositorio();
+        consultas = new ConsultaDeOrdenRepositorio();
+        desenlace =
+                new DesenlaceDeOrden(ordenes, catalogo, posiciones, comprobantes, instrucciones, resoluciones, outbox);
+        aplicador = new AplicadorDeInstrucciones(
+                datos, tx, instrucciones, ordenes, rescates, desenlace, libro, outbox, RELOJ);
         cu120 = new CU120Catalogo(datos, tx, catalogo, aliado, guardia, outbox, RELOJ);
         cu122 = new CU122ConfirmarPosicion(
                 datos,
@@ -130,11 +139,12 @@ public abstract class BaseDeInversiones {
                 ordenes,
                 catalogo,
                 posiciones,
-                comprobantes,
                 instrucciones,
+                resoluciones,
+                consultas,
+                desenlace,
                 aplicador,
                 aliado,
-                outbox,
                 RELOJ);
         cu121 = ordenarCon(true);
         cu123 = new CU123Posiciones(datos, tx, posiciones, catalogo, comprobantes, aliado, RELOJ, 3);
@@ -243,39 +253,6 @@ public abstract class BaseDeInversiones {
             throw new AssertionError("Se esperaba una orden confirmada y esta " + o.estado());
         }
         return o.posicionId();
-    }
-
-    protected int contar(String sql, Object... parametros) {
-        return ((Number) dslFixtura.fetchOne(sql, parametros).get(0)).intValue();
-    }
-
-    private static final class Deshacer extends RuntimeException {
-        Deshacer() {
-            super("deshacer", null, false, false);
-        }
-    }
-
-    /** Devuelve el mensaje con que la BASE rechaza la sentencia, o vacio si la acepto (y la deshace). */
-    protected String rechazaLaBase(String sql, Object... parametros) {
-        try {
-            txDelDueno.en(() -> {
-                dslFixtura.execute(sql, parametros);
-                throw new Deshacer();
-            });
-            return "";
-        } catch (Deshacer aceptada) {
-            return "";
-        } catch (RuntimeException e) {
-            return raizDe(e);
-        }
-    }
-
-    protected String raizDe(Throwable e) {
-        Throwable raiz = e;
-        while (raiz.getCause() != null && raiz.getCause() != raiz) {
-            raiz = raiz.getCause();
-        }
-        return String.valueOf(raiz.getMessage());
     }
 
     /** El rendimiento liquidado que sigue sin acreditarse porque no consta que el aliado lo haya entregado. */

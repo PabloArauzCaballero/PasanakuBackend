@@ -143,10 +143,10 @@
   {
    "nombre": "inversiones",
    "descripcion": "Inversiones voluntarias. Que una inversion voluntaria nunca prometa rentabilidad ni duplique el saldo.",
-   "tablas": 17,
-   "tablasDeNegocio": 14,
-   "columnas": 211,
-   "relaciones": 18,
+   "tablas": 18,
+   "tablasDeNegocio": 15,
+   "columnas": 230,
+   "relaciones": 19,
    "appendOnly": 8,
    "conDatosPersonales": 0,
    "servicio": "inversiones"
@@ -64095,7 +64095,8 @@
    },
    "notaDeSistema": "R-INV-06: única por clave_idempotencia, y no se da por APLICADA sin referencia_libro. intentos y ultimo_error los usa el reintento programado (ReintentoDeInstrucciones). Su origen es una orden o un rescate.",
    "reglas": [
-    "ck_instruccion_libro_aplicada"
+    "ck_instruccion_libro_aplicada",
+    "uq_instruccion_libro_desenlace_de_orden"
    ],
    "columnas": [
     {
@@ -64254,7 +64255,7 @@
     "salientes": [],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema inversiones; la escribe y la lee solo el servicio inversiones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Reglas nombradas: ck_instruccion_libro_aplicada.",
+   "sistema": "Vive en el esquema inversiones; la escribe y la lee solo el servicio inversiones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Reglas nombradas: ck_instruccion_libro_aplicada, uq_instruccion_libro_desenlace_de_orden.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -64276,10 +64277,11 @@
     "negocio": "Que el importe quede reservado antes de que nada salga hacia el aliado, y que la persona vea en qué paso está su inversión (CU-121, CU-122).",
     "porQue": "Entre pedir y tener la posición pasan pasos que pueden cortarse. Sin la orden con estado, un corte dejaría plata retenida sin explicación o una posición sin débito."
    },
-   "notaDeSistema": "estado ∈ CREADA/RETENIDA/ENVIADA/INCIERTA/CONFIRMADA/RECHAZADA/CANCELADA. INCIERTA es el aliado que no contestó: se reconsulta, no se adivina. Una orden por consentimiento. R-INV-02 lo comprueba un trigger. Idempotente por usuario y clave.",
+   "notaDeSistema": "estado ∈ CREADA/RETENIDA/ENVIADA/INCIERTA/POR_COBRAR/CONFIRMADA/RECHAZADA/CANCELADA. INCIERTA es el aliado que no contestó: se reconsulta con espera creciente (cantidad_consultas, proxima_consulta, ultimo_resultado), no se adivina. POR_COBRAR es el aliado que ya confirmó y el débito que falta: guarda lo que dijo en confirmacion_aliado, y la inversión nace recién con el cobro (R-INV-11). Una orden por consentimiento. R-INV-02 lo comprueba un trigger. Idempotente por usuario y clave.",
    "reglas": [
     "ck_orden_inv_rechazo",
-    "ck_orden_inv_confirmada"
+    "ck_orden_inv_confirmada",
+    "ck_orden_inv_por_cobrar"
    ],
    "columnas": [
     {
@@ -64458,6 +64460,46 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, obligatoria.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmacion_aliado",
+     "tipo": "JSONB",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa confirmacion aliado en el modelo de orden_inversion.",
+     "origenNegocio": "convencion",
+     "sistema": "JSONB, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cantidad_consultas",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa cantidad consultas en el modelo de orden_inversion.",
+     "origenNegocio": "convencion",
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "proxima_consulta",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa proxima consulta en el modelo de orden_inversion.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ultimo_resultado",
+     "tipo": "VARCHAR(20)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa ultimo resultado en el modelo de orden_inversion.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -64496,6 +64538,16 @@
     "entrantes": [
      {
       "columna": "orden_inversion_id",
+      "tabla": "resolucion_orden",
+      "esquema": "inversiones",
+      "columnaDestino": "id",
+      "restriccion": "fk_resolucion_orden_orden_inversion_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "orden_inversion_id",
       "tabla": "posicion_inversion",
       "esquema": "inversiones",
       "columnaDestino": "id",
@@ -64506,7 +64558,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema inversiones; la escribe y la lee solo el servicio inversiones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de consentimiento_inversion, producto_inversion, version_condiciones. La referencian posicion_inversion. Reglas nombradas: ck_orden_inv_rechazo, ck_orden_inv_confirmada.",
+   "sistema": "Vive en el esquema inversiones; la escribe y la lee solo el servicio inversiones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de consentimiento_inversion, producto_inversion, version_condiciones. La referencian posicion_inversion, resolucion_orden. Reglas nombradas: ck_orden_inv_rechazo, ck_orden_inv_confirmada, ck_orden_inv_por_cobrar.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -65218,6 +65270,206 @@
     "financieros": 0,
     "secretos": 0,
     "derivados": 1
+   },
+   "operaciones": []
+  },
+  {
+   "tabla": "resolucion_orden",
+   "esquema": "inversiones",
+   "tipo": "NEGOCIO",
+   "modulo": "15",
+   "nombreModulo": "Inversiones voluntarias",
+   "servicio": "inversiones",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "El cierre a mano de una orden que el aliado no contesta: si se invirtió o no, con el comprobante del aliado, quién lo pidió y quién lo autorizó.",
+    "negocio": "Que la plata apartada de una persona no quede sin respuesta para siempre, y que nadie la decida solo (CU-122).",
+    "porQue": "La orden dice en qué quedó; no dice quién lo decidió ni con qué constancia. Y si el aliado confirma después de haber devuelto la plata, esa diferencia tiene que quedar a la vista."
+   },
+   "notaDeSistema": "R-INV-12: piden y autorizan dos personas distintas, una sola viva por orden, y lo resuelto no se edita. Si el aliado contesta antes, queda DESCARTADA y manda su respuesta. confirmacion_tardia guarda lo que el aliado dijo después de liberar: no se cobra ni se confirma sola.",
+   "reglas": [
+    "ck_resolucion_orden_cuatro_ojos",
+    "ck_resolucion_orden_fin",
+    "ck_resolucion_orden_confirmacion",
+    "ck_resolucion_orden_tardia",
+    "uq_resolucion_orden_viva"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "orden_inversion_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "orden_inversion",
+     "negocio": "Referencia por clave foránea a la entidad orden_inversion.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a orden_inversion, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "inversiones"
+    },
+    {
+     "nombre": "desenlace",
+     "tipo": "VARCHAR(12)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa desenlace en el modelo de resolucion_orden.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(12), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "comprobante",
+     "tipo": "VARCHAR(80)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa comprobante en el modelo de resolucion_orden.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(80), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(300)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Justificación declarada o causal que originó la creación, rechazo o transición del registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(300), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmacion",
+     "tipo": "JSONB",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa confirmacion en el modelo de resolucion_orden.",
+     "origenNegocio": "convencion",
+     "sistema": "JSONB, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(80)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(80), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "solicitada_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa solicitada por en el modelo de resolucion_orden.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "solicitada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de solicitada en resolucion_orden.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "resuelta_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa resuelta por en el modelo de resolucion_orden.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "resuelta_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de resuelta en resolucion_orden.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_descarte",
+     "tipo": "VARCHAR(300)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa motivo descarte en el modelo de resolucion_orden.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(300), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmacion_tardia",
+     "tipo": "JSONB",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa confirmacion tardia en el modelo de resolucion_orden.",
+     "origenNegocio": "convencion",
+     "sistema": "JSONB, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "confirmacion_tardia_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de confirmacion tardia en resolucion_orden.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "orden_inversion_id",
+      "tabla": "orden_inversion",
+      "esquema": "inversiones",
+      "columnaDestino": "id",
+      "restriccion": "fk_resolucion_orden_orden_inversion_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema inversiones; la escribe y la lee solo el servicio inversiones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de orden_inversion. Reglas nombradas: ck_resolucion_orden_cuatro_ojos, ck_resolucion_orden_fin, ck_resolucion_orden_confirmacion, ck_resolucion_orden_tardia, uq_resolucion_orden_viva.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
    },
    "operaciones": []
   },
@@ -79538,7 +79790,8 @@
    "notaDeSistema": "saldo_retenido de la cuenta = SUM(retenciones VIGENTES). Las retenciones vencidas se liberan por job; expira_en es obligatorio salvo en las de autoridad.",
    "reglas": [
     "ck_retencion_referencia_motivo",
-    "ck_retencion_expira"
+    "ck_retencion_expira",
+    "ck_retencion_inversion_sin_vencimiento"
    ],
    "columnas": [
     {
@@ -79744,7 +79997,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cuenta_billetera, identidad.usuario, transaccion_billetera. La referencian bloqueo_saldo, orden_retiro. Reglas nombradas: ck_retencion_referencia_motivo, ck_retencion_expira.",
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cuenta_billetera, identidad.usuario, transaccion_billetera. La referencian bloqueo_saldo, orden_retiro. Reglas nombradas: ck_retencion_referencia_motivo, ck_retencion_expira, ck_retencion_inversion_sin_vencimiento.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,

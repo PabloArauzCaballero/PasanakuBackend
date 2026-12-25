@@ -30,6 +30,7 @@ describe('rutasOperacion · permisos del contrato (lote L1)', () => {
     ['entregas-detenidas', 'ENTREGA_EJECUTAR'],
     ['entregas-detenidas', 'ENTREGA_AUTORIZAR'],
     ['entregas-detenidas', 'AUDITORIA_LEER'],
+    ['inversiones-sin-respuesta', 'TESORERIA_OPERAR'],
   ])('%s monta con %s', (path, permiso) => {
     expect(pasa(path, [permiso])).toBe(true)
   })
@@ -44,6 +45,7 @@ describe('rutasOperacion · permisos del contrato (lote L1)', () => {
     expect(TestBed.runInInjectionContext(() => guarda({}, [], {} as never))).toBeInstanceOf(UrlTree)
     expect(pasa('custodia', ['RECLAMO_VER'])).toBe(false)
     expect(pasa('entregas-detenidas', ['RECLAMO_VER'])).toBe(false)
+    expect(pasa('inversiones-sin-respuesta', ['AUDITORIA_LEER', 'INVERSION_OPERAR', 'ADMIN_PLATAFORMA'])).toBe(false)
   })
 
   it('las recargas (bandeja y ficha) no montan con otro permiso: redirigen al tablero', () => {

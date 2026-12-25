@@ -52,9 +52,10 @@ class ReintentoDelRelojSagaTest extends BaseDeAnalisis {
 
         libro.fallarEn("debitar", true);
         VistaOrden confirmada = cu122.sincronizar(creada.ordenId(), ctx);
+        assertThat(confirmada.estado()).isEqualTo("POR_COBRAR");
         assertThat(confirmada.posicionId())
-                .as("la posicion existe aunque el debito no llego")
-                .isNotNull();
+                .as("sin el debito todavia no hay inversion (R-INV-11)")
+                .isNull();
         assertThat(libro.retenido(cuenta))
                 .as("sigue retenido: no hay doble disponibilidad")
                 .isEqualByComparingTo("1000.00");
@@ -66,6 +67,9 @@ class ReintentoDelRelojSagaTest extends BaseDeAnalisis {
         trabajo().correr(); // la misma ventana: no repite
 
         assertThat(estadoDeLaInstruccion(creada.ordenId(), "DEBITAR")).isEqualTo("APLICADA");
+        assertThat(cu122.ver(creada.ordenId(), ctx).posicionId())
+                .as("cobrada, recien ahi nace")
+                .isNotNull();
         assertThat(libro.total(cuenta)).isEqualByComparingTo("4000.00");
         assertThat(libro.retenido(cuenta)).isEqualByComparingTo("0.00");
         assertThat(libro.asientos()).hasSize(1);

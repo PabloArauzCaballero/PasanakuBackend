@@ -38,9 +38,8 @@ public record VistaOrden(
         return switch (estado) {
             case "CREADA" -> "Estamos reservando el importe de tu saldo disponible.";
             case "RETENIDA" -> "El importe esta reservado; falta enviar la orden al aliado.";
-            case "ENVIADA" -> "La orden esta enviada; el aliado todavia no la confirmo.";
-            case "INCIERTA" ->
-                "No pudimos confirmar la orden con el aliado. Tu importe sigue reservado y lo vamos a consultar.";
+            case "ENVIADA", "INCIERTA", "POR_COBRAR" ->
+                "Estamos confirmando tu inversion. El importe sigue reservado: todavia no esta invertido.";
             case "CONFIRMADA" -> "Inversion confirmada. El valor puede subir o bajar: no hay rendimiento garantizado.";
             case "RECHAZADA" -> "La orden no se concreto. Lo que estaba reservado se libera a tu saldo disponible.";
             default -> "La orden fue cancelada.";

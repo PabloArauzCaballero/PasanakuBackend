@@ -141,6 +141,13 @@ export const rutasOperacion: Routes = [
     title: 'Entregas detenidas · AportaYa',
     canMatch: [requiereAlguno('ENTREGA_EJECUTAR', 'ENTREGA_AUTORIZAR', 'AUDITORIA_LEER')],
   },
+  {
+    // CU-122 · condición 150 · `listarOrdenesSinRespuesta` y el cierre entre dos personas distintas de Tesorería.
+    path: 'inversiones-sin-respuesta',
+    loadComponent: () => import('./inversiones-sin-respuesta/inversiones-sin-respuesta').then((m) => m.InversionesSinRespuesta),
+    title: 'Inversiones sin respuesta · AportaYa',
+    canMatch: [requierePermiso('TESORERIA_OPERAR')],
+  },
   // `estado/` es de F6 (ficha F6, estructura congelada): la ficha se lo asigna al shell
   // aunque viva dentro del dominio `operacion` que B1 posee. Es la única entrada de esta
   // lista que F6 agrega; el resto de `operacion.routes.ts` lo llena B1.

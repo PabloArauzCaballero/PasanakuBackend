@@ -165,14 +165,16 @@ class CU122Test extends BaseDeInversiones {
 
     @Test
     @DisplayName(
-            "Dado el libro caido AL DEBITAR · Cuando se procesa la confirmacion · Entonces la posicion existe pero el importe sigue retenido (no hay doble disponibilidad); al volver el libro, se debita una vez")
+            "Dado el libro caido AL DEBITAR · Cuando se procesa la confirmacion · Entonces no hay inversion todavia y el importe sigue retenido; al volver el libro se cobra una vez y recien ahi nace la inversion")
     void libroCaidoAlDebitar() {
         conSaldo("5000.00");
         libro.fallarEn("debitar", true);
 
         VistaOrden orden = ordenar(PRODUCTO_DPF, "1000.00");
 
-        assertThat(orden.estado()).isEqualTo("CONFIRMADA");
+        assertThat(orden.estado()).isEqualTo("POR_COBRAR");
+        assertThat(orden.mensaje()).startsWith("Estamos confirmando tu inversion");
+        assertThat(posiciones()).as("sin cobro no hay inversion ni rendimiento").isZero();
         assertThat(libro.disponible(cuenta))
                 .as("el importe NO vuelve a estar disponible")
                 .isEqualByComparingTo("4000.00");
@@ -197,6 +199,12 @@ class CU122Test extends BaseDeInversiones {
         assertThat(libro.total(cuenta)).isEqualByComparingTo("4000.00");
         assertThat(libro.retenido(cuenta)).isEqualByComparingTo("0.00");
         assertThat(libro.asientos()).hasSize(1);
+        assertThat(posiciones()).isEqualTo(1);
+        assertThat(cu122.ver(orden.ordenId(), ctx).estado()).isEqualTo("CONFIRMADA");
+    }
+
+    private int posiciones() {
+        return contar("select count(*)::int from inversiones.posicion_inversion where usuario_id = ?", usuario);
     }
 
     @Test
@@ -244,7 +252,7 @@ class CU122Test extends BaseDeInversiones {
         String copia =
                 "insert into inversiones.instruccion_libro (origen_tipo, origen_id, tipo, usuario_id, cuenta_billetera_id,"
                         + " monto, moneda, clave_idempotencia, estado)"
-                        + " select origen_tipo, origen_id, 'LIBERAR', usuario_id, cuenta_billetera_id, monto, moneda,"
+                        + " select origen_tipo, origen_id, 'RETENER', usuario_id, cuenta_billetera_id, monto, moneda,"
                         + " clave_idempotencia || ?, 'PENDIENTE'"
                         + " from inversiones.instruccion_libro where origen_id = ? and tipo = 'RETENER'";
 

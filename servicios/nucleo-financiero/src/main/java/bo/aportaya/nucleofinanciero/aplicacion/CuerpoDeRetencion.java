@@ -94,6 +94,15 @@ final class CuerpoDeRetencion {
                 .isPresent();
     }
 
+    /** R-BIL-54: la de una orden de inversion no vence; la cierra {@code inversiones} cuando el aliado contesta. */
+    static boolean esDeInversion(CU13RetenerSaldo.EntradaRetencion e) {
+        return e.referenciaTipo()
+                .filter(
+                        bo.aportaya.nucleofinanciero.infraestructura.RetencionRepositorio.REFERENCIA_DE_INVERSION
+                                ::equals)
+                .isPresent();
+    }
+
     /** F1.L4.M21: la retencion de un retiro la crea el retiro; pedirla por el endpoint la dejaria presa, sin orden. */
     static void exigirNoSerDeRetiro(CU13RetenerSaldo.EntradaRetencion e) {
         if (esDeRetiro(e)) {
@@ -104,7 +113,7 @@ final class CuerpoDeRetencion {
 
     /**
      * Cuando vence una retencion (AP-CU13-02 si la fecha pedida es del pasado). F1.L4.M21: la de un retiro no vence mientras
-     * su orden este viva (R-BIL-38).
+     * su orden este viva (R-BIL-38), y la de una inversion tampoco (R-BIL-54).
      */
     static java.util.Optional<java.time.OffsetDateTime> expiraDe(
             CU13RetenerSaldo.EntradaRetencion e,
@@ -112,7 +121,7 @@ final class CuerpoDeRetencion {
             int diasPorPolitica,
             java.time.OffsetDateTime ahora) {
         try {
-            return esDeRetiro(e)
+            return esDeRetiro(e) || esDeInversion(e)
                     ? java.util.Optional.empty()
                     : bo.aportaya.nucleofinanciero.dominio.VigenciaDeRetencion.resolver(
                             motivo, e.expiraEn(), diasPorPolitica, ahora);

@@ -6,7 +6,7 @@
 > que la plataforma prometa una rentabilidad que no controla?*
 
 Ficha escrita para el catálogo de datos (trabajo `docs/trabajo/2026-10-16-tableros-por-rol`, H7). Cada
-afirmación sale de los casos de uso CU-120 a CU-129, de las reglas `R-INV-01` a `R-INV-10` de
+afirmación sale de los casos de uso CU-120 a CU-129, de las reglas `R-INV-01` a `R-INV-12` de
 `docs/Restricciones.md` y de las notas de `15_inversiones.puml`. No agrega reglas.
 
 > [!warning] Dos límites que valen para todo el módulo (CU-120)
@@ -21,7 +21,7 @@ La cadena del dinero es:
 
 ```
 ProductoInversion → VersionCondiciones → ConsentimientoInversion → OrdenInversion
-  → InstruccionLibro (retener) → PosicionInversion + ComprobanteInversion (suscripción)
+  → InstruccionLibro (retener) → InstruccionLibro (debitar) → PosicionInversion + ComprobanteInversion (suscripción)
   → DevengoDpf / ValorCuota → RescateInversion → ConciliacionInteres + DistribucionInteres
   + ComisionExito → ComprobanteInversion (liquidación) → InstruccionLibro (acreditar)
 ```
@@ -70,7 +70,17 @@ ProductoInversion → VersionCondiciones → ConsentimientoInversion → OrdenIn
 
 **Por qué debe existir.** Entre pedir y tener la posición pasan pasos que pueden cortarse. Sin la orden con estado, un corte dejaría plata retenida sin explicación o una posición sin débito.
 
-**A nivel de sistema.** `estado` ∈ CREADA/RETENIDA/ENVIADA/INCIERTA/CONFIRMADA/RECHAZADA/CANCELADA. `INCIERTA` es el aliado que no contestó: se reconsulta, no se adivina. Una orden por consentimiento. `R-INV-02` lo comprueba un trigger. Idempotente por usuario y clave.
+**A nivel de sistema.** `estado` ∈ CREADA/RETENIDA/ENVIADA/INCIERTA/POR_COBRAR/CONFIRMADA/RECHAZADA/CANCELADA. `INCIERTA` es el aliado que no contestó: se reconsulta con espera creciente (`cantidad_consultas`, `proxima_consulta`, `ultimo_resultado`), no se adivina. `POR_COBRAR` es el aliado que ya confirmó y el débito que falta: guarda lo que dijo en `confirmacion_aliado`, y la inversión nace recién con el cobro (`R-INV-11`). Una orden por consentimiento. `R-INV-02` lo comprueba un trigger. Idempotente por usuario y clave.
+
+### `ResolucionOrden` / `resolucion_orden`
+
+**Qué es.** El cierre a mano de una orden que el aliado no contesta: si se invirtió o no, con el comprobante del aliado, quién lo pidió y quién lo autorizó.
+
+**Para qué sirve (negocio).** Que la plata apartada de una persona no quede sin respuesta para siempre, y que nadie la decida solo (CU-122).
+
+**Por qué debe existir.** La orden dice en qué quedó; no dice quién lo decidió ni con qué constancia. Y si el aliado confirma después de haber devuelto la plata, esa diferencia tiene que quedar a la vista.
+
+**A nivel de sistema.** `R-INV-12`: piden y autorizan dos personas distintas, una sola viva por orden, y lo resuelto no se edita. Si el aliado contesta antes, queda `DESCARTADA` y manda su respuesta. `confirmacion_tardia` guarda lo que el aliado dijo después de liberar: no se cobra ni se confirma sola.
 
 ### `PosicionInversion` / `posicion_inversion`
 

@@ -73,6 +73,12 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
       negocio:
         'Los pagos de turno que se trabaron. Acá se ve qué pasó con cada uno y, si hace falta, una persona pide volver a intentarlo y otra lo confirma. Quien ya cobró no cobra de nuevo.',
     },
+    '/operacion/inversiones-sin-respuesta': {
+      sistemas:
+        'Órdenes de inversión con plata apartada que el aliado no confirmó ni rechazó (CU-122, `listarOrdenesSinRespuesta`). El trabajo `ConsultaDeOrdenes` pregunta con espera creciente hasta una hora. El cierre a mano lo piden y lo autorizan dos personas distintas con `TESORERIA_OPERAR`; si el aliado contesta antes, manda su respuesta.',
+      negocio:
+        'Las inversiones que quedaron a medias porque el aliado no contestó. La plata de la persona está apartada, no perdida. Si pasa un día, una persona de Tesorería carga lo que dice el comprobante del aliado y otra lo autoriza: se invierte o se devuelve completa.',
+    },
     '/operacion/desembolsos': {
       sistemas:
         'Monitorea la cola de órdenes de pago hacia bancos y pasarelas QR (CU-28). Cada desembolso cuenta con un identificador único que impide transferir dos veces aunque la red bancaria sufra timeouts o microcortes.',

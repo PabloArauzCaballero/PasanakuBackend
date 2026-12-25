@@ -421,6 +421,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/15_inversiones/consentimiento_inversion.sql
 \ir 10_tablas/15_inversiones/orden_inversion.sql
 \ir 10_tablas/15_inversiones/instruccion_libro.sql
+\ir 10_tablas/15_inversiones/resolucion_orden.sql
 \ir 10_tablas/15_inversiones/posicion_inversion.sql
 \ir 10_tablas/15_inversiones/devengo_dpf.sql
 \ir 10_tablas/15_inversiones/valor_cuota.sql

@@ -1975,7 +1975,7 @@
     "huecos": [
       "Inversión de la reserva de la empresa o del fondo de garantía de los grupos: no existe en el código. inversiones solo invierte el saldo voluntario de un titular, y con dinero de grupos la función está desactivada.",
       "Integración con un aliado real: no hay implementación de AliadoDeInversion fuera del simulador.",
-      "Nadie resuelve solo una orden ENVIADA o INCIERTA ni un rescate pendiente: OperacionesProgramables solo sincroniza catálogo y valores de cuota, devenga y reintenta instrucciones al libro; confirmar la orden (sincronizarOrdenDeInversion) y liquidar el rescate (sincronizarRescateDeInversion) dependen de que alguien llame a la operación."
+      "Nadie liquida solo un rescate pendiente: OperacionesProgramables sincroniza catálogo y valores de cuota, devenga y reintenta instrucciones al libro, y ConsultaDeOrdenes pregunta por las órdenes sin respuesta; liquidar el rescate (sincronizarRescateDeInversion) depende de que alguien llame a la operación."
     ],
     "hallazgos": [
       "El único aliado que existe es AliadoSimuladoHttp: productos, tasas, retenciones y comisiones son SINTÉTICOS (origenDatos SINTETICO, aptoProduccion false) mientras no haya decisión de negocio con fuente (DR-INV-01..04), y GuardiaDeProduccion corta el arranque en un entorno productivo con el aliado simulado."

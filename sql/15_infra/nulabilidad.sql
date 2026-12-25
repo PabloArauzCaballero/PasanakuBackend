@@ -646,9 +646,12 @@ ALTER TABLE inversiones.distribucion_interes ALTER COLUMN motivo_discrepancia DR
 ALTER TABLE inversiones.instruccion_libro ALTER COLUMN aplicada_en DROP NOT NULL;
 ALTER TABLE inversiones.instruccion_libro ALTER COLUMN referencia_libro DROP NOT NULL;
 ALTER TABLE inversiones.instruccion_libro ALTER COLUMN ultimo_error DROP NOT NULL;
+ALTER TABLE inversiones.orden_inversion ALTER COLUMN confirmacion_aliado DROP NOT NULL;
 ALTER TABLE inversiones.orden_inversion ALTER COLUMN fecha_valor DROP NOT NULL;
 ALTER TABLE inversiones.orden_inversion ALTER COLUMN motivo_rechazo DROP NOT NULL;
+ALTER TABLE inversiones.orden_inversion ALTER COLUMN proxima_consulta DROP NOT NULL;
 ALTER TABLE inversiones.orden_inversion ALTER COLUMN transaccion_externa DROP NOT NULL;
+ALTER TABLE inversiones.orden_inversion ALTER COLUMN ultimo_resultado DROP NOT NULL;
 ALTER TABLE inversiones.posicion_inversion ALTER COLUMN cerrada_en DROP NOT NULL;
 ALTER TABLE inversiones.posicion_inversion ALTER COLUMN cuotas DROP NOT NULL;
 ALTER TABLE inversiones.posicion_inversion ALTER COLUMN fecha_vencimiento DROP NOT NULL;
@@ -659,6 +662,12 @@ ALTER TABLE inversiones.rescate_inversion ALTER COLUMN fecha_valor DROP NOT NULL
 ALTER TABLE inversiones.rescate_inversion ALTER COLUMN liquida_en DROP NOT NULL;
 ALTER TABLE inversiones.rescate_inversion ALTER COLUMN motivo_rechazo DROP NOT NULL;
 ALTER TABLE inversiones.rescate_inversion ALTER COLUMN transaccion_externa DROP NOT NULL;
+ALTER TABLE inversiones.resolucion_orden ALTER COLUMN confirmacion DROP NOT NULL;
+ALTER TABLE inversiones.resolucion_orden ALTER COLUMN confirmacion_tardia DROP NOT NULL;
+ALTER TABLE inversiones.resolucion_orden ALTER COLUMN confirmacion_tardia_en DROP NOT NULL;
+ALTER TABLE inversiones.resolucion_orden ALTER COLUMN motivo_descarte DROP NOT NULL;
+ALTER TABLE inversiones.resolucion_orden ALTER COLUMN resuelta_en DROP NOT NULL;
+ALTER TABLE inversiones.resolucion_orden ALTER COLUMN resuelta_por DROP NOT NULL;
 ALTER TABLE inversiones.version_condiciones ALTER COLUMN base_dias DROP NOT NULL;
 ALTER TABLE inversiones.version_condiciones ALTER COLUMN dias_rescate DROP NOT NULL;
 ALTER TABLE inversiones.version_condiciones ALTER COLUMN hora_corte DROP NOT NULL;

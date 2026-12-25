@@ -8,6 +8,7 @@ import { PantallaDeCierres } from '../cierres/pantalla-de-cierres'
 import { PantallaDeConciliaciones } from '../custodia/pantalla-de-conciliaciones'
 import { BandejaDeDesembolsos } from '../desembolsos/bandeja-de-desembolsos'
 import { EntregasDetenidas } from '../entregas-detenidas/entregas-detenidas'
+import { InversionesSinRespuesta } from '../inversiones-sin-respuesta/inversiones-sin-respuesta'
 import { RespuestaAReclamo } from '../reclamos/respuesta-a-reclamo'
 import { RetirosPendientes } from '../retiros/retiros-pendientes'
 import { ListadoDeReversos } from '../reversos/listado-de-reversos'
@@ -21,6 +22,7 @@ const CASOS: [string, Type<unknown>, string[], string, string, string][] = [
   ['reversos', ListadoDeReversos, ['AUDITORIA_LEER'], '/contabilidad/reversos', 'nucleo-financiero', 'listarReversos'],
   ['retiros pendientes', RetirosPendientes, ['AUDITORIA_LEER'], '/contabilidad/retiros-pendientes', 'nucleo-financiero', 'listarRetirosPendientes'],
   ['entregas detenidas', EntregasDetenidas, ['ENTREGA_EJECUTAR'], '/entregas/automaticas/detenidas', 'entregas', 'listarEntregasDetenidas'],
+  ['inversiones sin respuesta', InversionesSinRespuesta, ['TESORERIA_OPERAR'], '/inversiones/ordenes-sin-respuesta', 'inversiones', 'listarOrdenesSinRespuesta'],
   ['desembolsos', BandejaDeDesembolsos, ['ENTREGA_EJECUTAR'], '/desembolsos', 'entregas', 'listarDesembolsos'],
 ]
 

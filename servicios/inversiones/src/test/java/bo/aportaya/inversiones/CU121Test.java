@@ -47,7 +47,7 @@ class CU121Test extends BaseDeInversiones {
                 orden.consentimientoId());
         assertThat(fila.get(0, UUID.class)).isEqualTo(condiciones.versionId()).isEqualTo(orden.versionCondicionesId());
         assertThat(fila.get(1, String.class)).isEqualTo(condiciones.textoHash());
-        assertThat(orden.mensaje()).contains("todavia no la confirmo");
+        assertThat(orden.mensaje()).contains("Estamos confirmando tu inversion");
     }
 
     @Test

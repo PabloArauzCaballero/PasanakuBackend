@@ -43,6 +43,9 @@ CREATE INDEX IF NOT EXISTS ix_orden_inversion_estado
 CREATE UNIQUE INDEX IF NOT EXISTS uq_orden_inversion_usuario_id_clave_idempotencia
   ON inversiones.orden_inversion (usuario_id, clave_idempotencia);
 
+CREATE INDEX IF NOT EXISTS ix_orden_inversion_proxima_consulta
+  ON inversiones.orden_inversion (proxima_consulta);
+
 CREATE INDEX IF NOT EXISTS ix_instruccion_libro_origen_tipo
   ON inversiones.instruccion_libro (origen_tipo);
 
@@ -54,6 +57,15 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_instruccion_libro_clave_idempotencia
 
 CREATE INDEX IF NOT EXISTS ix_instruccion_libro_estado
   ON inversiones.instruccion_libro (estado);
+
+CREATE INDEX IF NOT EXISTS ix_resolucion_orden_orden_inversion_id
+  ON inversiones.resolucion_orden (orden_inversion_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_resolucion_orden_clave_idempotencia
+  ON inversiones.resolucion_orden (clave_idempotencia);
+
+CREATE INDEX IF NOT EXISTS ix_resolucion_orden_estado
+  ON inversiones.resolucion_orden (estado);
 
 CREATE INDEX IF NOT EXISTS ix_posicion_inversion_usuario_id
   ON inversiones.posicion_inversion (usuario_id);

@@ -103,6 +103,13 @@ ALTER TABLE identidad.consentimiento ADD CONSTRAINT ck_consentimiento_canal CHEC
 COMMENT ON COLUMN identidad.consentimiento.canal IS 'CK, NULL';
 ALTER TABLE identidad.rol_permiso ADD COLUMN IF NOT EXISTS vigente_hasta TIMESTAMPTZ;
 COMMENT ON COLUMN identidad.rol_permiso.vigente_hasta IS 'Hasta cuándo rigió esta versión; vacía mientras sigue vigente.';
+ALTER TABLE inversiones.orden_inversion ADD COLUMN IF NOT EXISTS cantidad_consultas INTEGER DEFAULT 0 NOT NULL;
+ALTER TABLE inversiones.orden_inversion ADD COLUMN IF NOT EXISTS confirmacion_aliado JSONB;
+COMMENT ON COLUMN inversiones.orden_inversion.confirmacion_aliado IS 'NULL';
+ALTER TABLE inversiones.orden_inversion ADD COLUMN IF NOT EXISTS proxima_consulta TIMESTAMPTZ;
+COMMENT ON COLUMN inversiones.orden_inversion.proxima_consulta IS 'NULL, IDX';
+ALTER TABLE inversiones.orden_inversion ADD COLUMN IF NOT EXISTS ultimo_resultado VARCHAR(20);
+COMMENT ON COLUMN inversiones.orden_inversion.ultimo_resultado IS 'NULL';
 ALTER TABLE notificaciones.aviso_interno ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN notificaciones.aviso_interno.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE notificaciones.version_plantilla ADD COLUMN IF NOT EXISTS clave_idempotencia UUID;

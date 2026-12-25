@@ -47765,7 +47765,7 @@
     "modulo": "inversiones",
     "cu": null,
     "proposito": "Acepta las condiciones y ordena; el saldo queda retenido",
-    "explicacionNegocio": "El consentimiento se guarda contra la version exacta de las condiciones y su hash. El saldo se RETIENE antes de enviar la orden al aliado; la orden puede quedar en un estado intermedio (RETENIDA, ENVIADA, INCIERTA) y eso se muestra, no se esconde. Un saldo afectado a un pozo no se invierte.",
+    "explicacionNegocio": "El consentimiento se guarda contra la version exacta de las condiciones y su hash. El saldo se RETIENE antes de enviar la orden al aliado; la orden puede quedar en un estado intermedio (RETENIDA, ENVIADA, INCIERTA, POR_COBRAR) y eso se muestra, no se esconde. Un saldo afectado a un pozo no se invierte.",
     "explicacionSistema": "Servicio `inversiones`; contrato `servicios/inversiones/src/main/resources/openapi/inversiones.yaml`, operación `crearOrdenDeInversion`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -48293,6 +48293,679 @@
       "paso": "confirmar-orden",
       "precondicion": "Orden propia ENVIADA o INCIERTA; se consulta por su referencia, no se reenvía a ciegas.",
       "exito": "devengo-diario"
+    }
+  },
+  {
+    "id": "inversiones-listarOrdenesSinRespuesta",
+    "servicio": "inversiones",
+    "metodo": "GET",
+    "ruta": "/inversiones/ordenes-sin-respuesta",
+    "operationId": "listarOrdenesSinRespuesta",
+    "modulo": "inversiones",
+    "cu": null,
+    "proposito": "Las ordenes con plata apartada que el aliado no resolvio, la mas vieja primero (Tesoreria)",
+    "explicacionNegocio": "Tambien las que el aliado confirmo despues de que la plata se devolvio. Deja el rastro de lectura de cada titular que muestra. `total` cuenta todas, aunque la lista venga recortada por `limite`.",
+    "explicacionSistema": "Servicio `inversiones`; contrato `servicios/inversiones/src/main/resources/openapi/inversiones.yaml`, operación `listarOrdenesSinRespuesta`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "inversiones",
+        "tabla": "producto_inversion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `producto_inversion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarOrdenesSinRespuesta",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ListaDeOrdenesSinRespuesta",
+      "campos": [
+        {
+          "nombre": "ordenes",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ordenes de la operación"
+        },
+        {
+          "nombre": "total",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo total de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1"
+    },
+    "payloadRespuesta": {
+      "ordenes": [
+        {}
+      ],
+      "total": 1
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Las ordenes que esperan",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "inversiones-reserva-custodia",
+      "nombre": "Invertir el saldo libre con un aliado, devengar y rescatar",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "inversiones-pedirCierreDeOrden",
+    "servicio": "inversiones",
+    "metodo": "POST",
+    "ruta": "/inversiones/ordenes/{ordenId}/cierres",
+    "operationId": "pedirCierreDeOrden",
+    "modulo": "inversiones",
+    "cu": null,
+    "proposito": "Pide cerrar a mano una orden sin respuesta, con el comprobante del aliado (Tesoreria)",
+    "explicacionNegocio": "No mueve plata: la autoriza otra persona. Solo para ordenes con 24 horas o mas sin desenlace.",
+    "explicacionSistema": "Servicio `inversiones`; contrato `servicios/inversiones/src/main/resources/openapi/inversiones.yaml`, operación `pedirCierreDeOrden`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "inversiones",
+        "tabla": "producto_inversion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `producto_inversion` al invocar `pedirCierreDeOrden`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "inversiones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaCierreDeOrden",
+      "campos": [
+        {
+          "nombre": "desenlace",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CONFIRMADA, NO_INVERTIDA",
+          "descripcion": "Campo desenlace de la operación"
+        },
+        {
+          "nombre": "comprobante",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Numero o referencia de la constancia que dio el aliado."
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "confirmacion",
+          "tipo": "ConfirmacionDelAliado",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que dice el comprobante del aliado cuando la inversion si se hizo. Un deposito lleva `vencimiento`; un fondo, `cuotas` y `valorCuota`. Tiene que coincidir con lo que la persona pidio."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CierreDeOrden",
+      "campos": [
+        {
+          "nombre": "cierreId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cierreId de la operación"
+        },
+        {
+          "nombre": "ordenId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ordenId de la operación"
+        },
+        {
+          "nombre": "desenlace",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CONFIRMADA, NO_INVERTIDA",
+          "descripcion": "Campo desenlace de la operación"
+        },
+        {
+          "nombre": "comprobante",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo comprobante de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: SOLICITADA, APLICADA, DESCARTADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "solicitadaPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo solicitadaPor de la operación"
+        },
+        {
+          "nombre": "solicitadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo solicitadaEn de la operación"
+        },
+        {
+          "nombre": "resueltaPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ausente si la descarto la respuesta del aliado."
+        },
+        {
+          "nombre": "resueltaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltaEn de la operación"
+        },
+        {
+          "nombre": "motivoDescarte",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoDescarte de la operación"
+        },
+        {
+          "nombre": "confirmadaTardeEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El aliado confirmo despues de que la plata se devolvio: es una diferencia por resolver."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "desenlace": "CONFIRMADA",
+      "comprobante": "Ejemplo de texto",
+      "motivo": "Ejemplo de texto",
+      "confirmacion": {
+        "transaccion": {},
+        "posicionExterna": {},
+        "monto": {},
+        "constitucion": {},
+        "fechaValor": {},
+        "vencimiento": {},
+        "cuotas": {},
+        "valorCuota": {}
+      }
+    },
+    "payloadRespuesta": {
+      "cierreId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "ordenId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "desenlace": "CONFIRMADA",
+      "comprobante": "Ejemplo de texto",
+      "motivo": "Ejemplo de texto",
+      "estado": "SOLICITADA",
+      "solicitadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "solicitadaEn": "2026-10-20T14:30:00Z",
+      "resueltaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "resueltaEn": "2026-10-20T14:30:00Z",
+      "motivoDescarte": "Ejemplo de texto",
+      "confirmadaTardeEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "El pedido, esperando a la segunda persona",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "inversiones-reserva-custodia",
+      "nombre": "Invertir el saldo libre con un aliado, devengar y rescatar",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "inversiones-autorizarCierreDeOrden",
+    "servicio": "inversiones",
+    "metodo": "POST",
+    "ruta": "/inversiones/cierres/{cierreId}/autorizacion",
+    "operationId": "autorizarCierreDeOrden",
+    "modulo": "inversiones",
+    "cu": null,
+    "proposito": "Otra persona autoriza el cierre; se cobra y confirma, o se libera entera (Tesoreria)",
+    "explicacionNegocio": "Antes se le pregunta una vez mas al aliado: si contesta, manda su respuesta y el pedido vuelve DESCARTADA.",
+    "explicacionSistema": "Servicio `inversiones`; contrato `servicios/inversiones/src/main/resources/openapi/inversiones.yaml`, operación `autorizarCierreDeOrden`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "inversiones",
+        "tabla": "producto_inversion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `producto_inversion` al invocar `autorizarCierreDeOrden`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "inversiones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_autorizarCierreDeOrden",
+      "campos": [
+        {
+          "nombre": "cierreId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro cierreId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CierreDeOrden",
+      "campos": [
+        {
+          "nombre": "cierreId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cierreId de la operación"
+        },
+        {
+          "nombre": "ordenId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ordenId de la operación"
+        },
+        {
+          "nombre": "desenlace",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CONFIRMADA, NO_INVERTIDA",
+          "descripcion": "Campo desenlace de la operación"
+        },
+        {
+          "nombre": "comprobante",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo comprobante de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: SOLICITADA, APLICADA, DESCARTADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "solicitadaPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo solicitadaPor de la operación"
+        },
+        {
+          "nombre": "solicitadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo solicitadaEn de la operación"
+        },
+        {
+          "nombre": "resueltaPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ausente si la descarto la respuesta del aliado."
+        },
+        {
+          "nombre": "resueltaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltaEn de la operación"
+        },
+        {
+          "nombre": "motivoDescarte",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoDescarte de la operación"
+        },
+        {
+          "nombre": "confirmadaTardeEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El aliado confirmo despues de que la plata se devolvio: es una diferencia por resolver."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "cierreId": "ejemplo-uuid",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "cierreId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "ordenId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "desenlace": "CONFIRMADA",
+      "comprobante": "Ejemplo de texto",
+      "motivo": "Ejemplo de texto",
+      "estado": "SOLICITADA",
+      "solicitadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "solicitadaEn": "2026-10-20T14:30:00Z",
+      "resueltaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "resueltaEn": "2026-10-20T14:30:00Z",
+      "motivoDescarte": "Ejemplo de texto",
+      "confirmadaTardeEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Como quedo el pedido",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "inversiones-reserva-custodia",
+      "nombre": "Invertir el saldo libre con un aliado, devengar y rescatar",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "inversiones-descartarCierreDeOrden",
+    "servicio": "inversiones",
+    "metodo": "POST",
+    "ruta": "/inversiones/cierres/{cierreId}/descarte",
+    "operationId": "descartarCierreDeOrden",
+    "modulo": "inversiones",
+    "cu": null,
+    "proposito": "Descarta un pedido de cierre que no se autorizo; la orden sigue esperando (Tesoreria)",
+    "explicacionNegocio": "Descarta un pedido de cierre que no se autorizo; la orden sigue esperando (Tesoreria)",
+    "explicacionSistema": "Servicio `inversiones`; contrato `servicios/inversiones/src/main/resources/openapi/inversiones.yaml`, operación `descartarCierreDeOrden`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "inversiones",
+        "tabla": "producto_inversion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `producto_inversion` al invocar `descartarCierreDeOrden`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "inversiones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDescarteDeCierre",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CierreDeOrden",
+      "campos": [
+        {
+          "nombre": "cierreId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cierreId de la operación"
+        },
+        {
+          "nombre": "ordenId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ordenId de la operación"
+        },
+        {
+          "nombre": "desenlace",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CONFIRMADA, NO_INVERTIDA",
+          "descripcion": "Campo desenlace de la operación"
+        },
+        {
+          "nombre": "comprobante",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo comprobante de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: SOLICITADA, APLICADA, DESCARTADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "solicitadaPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo solicitadaPor de la operación"
+        },
+        {
+          "nombre": "solicitadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo solicitadaEn de la operación"
+        },
+        {
+          "nombre": "resueltaPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ausente si la descarto la respuesta del aliado."
+        },
+        {
+          "nombre": "resueltaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltaEn de la operación"
+        },
+        {
+          "nombre": "motivoDescarte",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoDescarte de la operación"
+        },
+        {
+          "nombre": "confirmadaTardeEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El aliado confirmo despues de que la plata se devolvio: es una diferencia por resolver."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "cierreId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "ordenId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "desenlace": "CONFIRMADA",
+      "comprobante": "Ejemplo de texto",
+      "motivo": "Ejemplo de texto",
+      "estado": "SOLICITADA",
+      "solicitadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "solicitadaEn": "2026-10-20T14:30:00Z",
+      "resueltaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "resueltaEn": "2026-10-20T14:30:00Z",
+      "motivoDescarte": "Ejemplo de texto",
+      "confirmadaTardeEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El pedido descartado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "inversiones-reserva-custodia",
+      "nombre": "Invertir el saldo libre con un aliado, devengar y rescatar",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
     }
   },
   {

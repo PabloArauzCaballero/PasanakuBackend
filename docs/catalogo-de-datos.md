@@ -7556,7 +7556,7 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 
 **Por qué existe.** El libro vive en `nucleo-financiero`. Sin una intención guardada antes de pedirle el movimiento, un corte haría perder el pedido o repetirlo.
 
-**Sistema.** Vive en el esquema `inversiones`; la escribe y la lee solo el servicio `inversiones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Reglas nombradas: `ck_instruccion_libro_aplicada`.
+**Sistema.** Vive en el esquema `inversiones`; la escribe y la lee solo el servicio `inversiones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Reglas nombradas: `ck_instruccion_libro_aplicada`, `uq_instruccion_libro_desenlace_de_orden`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -7584,7 +7584,7 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 
 **Por qué existe.** Entre pedir y tener la posición pasan pasos que pueden cortarse. Sin la orden con estado, un corte dejaría plata retenida sin explicación o una posición sin débito.
 
-**Sistema.** Vive en el esquema `inversiones`; la escribe y la lee solo el servicio `inversiones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `consentimiento_inversion`, `producto_inversion`, `version_condiciones`. La referencian `posicion_inversion`. Reglas nombradas: `ck_orden_inv_rechazo`, `ck_orden_inv_confirmada`.
+**Sistema.** Vive en el esquema `inversiones`; la escribe y la lee solo el servicio `inversiones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `consentimiento_inversion`, `producto_inversion`, `version_condiciones`. La referencian `posicion_inversion`, `resolucion_orden`. Reglas nombradas: `ck_orden_inv_rechazo`, `ck_orden_inv_confirmada`, `ck_orden_inv_por_cobrar`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -7605,6 +7605,10 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 | `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, obligatoria. | NINGUNA |
 | `creada_en` | TIMESTAMPTZ | Marca temporal UTC en que la entidad fue creada en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `actualizada_en` | TIMESTAMPTZ | Marca temporal UTC de la última modificación aplicada sobre esta entidad. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmacion_aliado` | JSONB | Atributo que representa confirmacion aliado en el modelo de `orden_inversion`. | JSONB, opcional. | NINGUNA |
+| `cantidad_consultas` | INTEGER | Atributo que representa cantidad consultas en el modelo de `orden_inversion`. | INTEGER, obligatoria. | NINGUNA |
+| `proxima_consulta` | TIMESTAMPTZ | Atributo que representa proxima consulta en el modelo de `orden_inversion`. | TIMESTAMPTZ, opcional, índice b-tree. | NINGUNA |
+| `ultimo_resultado` | VARCHAR(20) | Atributo que representa ultimo resultado en el modelo de `orden_inversion`. | VARCHAR(20), opcional. | NINGUNA |
 
 ### `posicion_inversion`
 
@@ -7686,6 +7690,34 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 | `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, obligatoria. | NINGUNA |
 | `solicitada_en` | TIMESTAMPTZ | Marca temporal o fecha de solicitada en `rescate_inversion`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `actualizada_en` | TIMESTAMPTZ | Marca temporal UTC de la última modificación aplicada sobre esta entidad. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
+### `resolucion_orden`
+
+**Qué es.** El cierre a mano de una orden que el aliado no contesta: si se invirtió o no, con el comprobante del aliado, quién lo pidió y quién lo autorizó.
+
+**Para qué sirve.** Que la plata apartada de una persona no quede sin respuesta para siempre, y que nadie la decida solo (CU-122).
+
+**Por qué existe.** La orden dice en qué quedó; no dice quién lo decidió ni con qué constancia. Y si el aliado confirma después de haber devuelto la plata, esa diferencia tiene que quedar a la vista.
+
+**Sistema.** Vive en el esquema `inversiones`; la escribe y la lee solo el servicio `inversiones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `orden_inversion`. Reglas nombradas: `ck_resolucion_orden_cuatro_ojos`, `ck_resolucion_orden_fin`, `ck_resolucion_orden_confirmacion`, `ck_resolucion_orden_tardia`, `uq_resolucion_orden_viva`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `orden_inversion_id` | UUID | Referencia por clave foránea a la entidad `orden_inversion`. | UUID, obligatoria, referencia a `orden_inversion`, índice b-tree. | NINGUNA |
+| `desenlace` | VARCHAR(12) | Atributo que representa desenlace en el modelo de `resolucion_orden`. | VARCHAR(12), obligatoria. | NINGUNA |
+| `comprobante` | VARCHAR(80) | Atributo que representa comprobante en el modelo de `resolucion_orden`. | VARCHAR(80), obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(300) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(300), obligatoria. | NINGUNA |
+| `confirmacion` | JSONB | Atributo que representa confirmacion en el modelo de `resolucion_orden`. | JSONB, opcional. | NINGUNA |
+| `clave_idempotencia` | VARCHAR(80) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(80), obligatoria, restricción única. | NINGUNA |
+| `estado` | VARCHAR(10) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(10), obligatoria, índice b-tree. | NINGUNA |
+| `solicitada_por` | UUID | Atributo que representa solicitada por en el modelo de `resolucion_orden`. | UUID, obligatoria. | NINGUNA |
+| `solicitada_en` | TIMESTAMPTZ | Marca temporal o fecha de solicitada en `resolucion_orden`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `resuelta_por` | UUID | Atributo que representa resuelta por en el modelo de `resolucion_orden`. | UUID, opcional. | NINGUNA |
+| `resuelta_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelta en `resolucion_orden`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_descarte` | VARCHAR(300) | Atributo que representa motivo descarte en el modelo de `resolucion_orden`. | VARCHAR(300), opcional. | NINGUNA |
+| `confirmacion_tardia` | JSONB | Atributo que representa confirmacion tardia en el modelo de `resolucion_orden`. | JSONB, opcional. | NINGUNA |
+| `confirmacion_tardia_en` | TIMESTAMPTZ | Marca temporal o fecha de confirmacion tardia en `resolucion_orden`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `shedlock`
 
@@ -9400,7 +9432,7 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 
 **Casos de uso que la nombran.** CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`) · CU-13 Retener y liberar saldo (`debitarInversion`, `retenerSaldo`, `cerrarRetencion`, `consultarSaldo`, `comprarAAliado`) · CU-16 Cerrar billetera y devolver saldo (`consultarActividad`, `solicitarCierreBilletera`) · CU-17 Bloquear saldo por orden de autoridad (`bloquearPorAutoridad`) · CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`) · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`cribarContraparte`, `listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `obtenerCasoLft`, `decidirCasoLft`) · CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-148 Consultar las ventas y la billetera del socio (`listarVentasDelSocio`) · CU-149 Retirar el saldo del socio
 
-**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cuenta_billetera`, `identidad.usuario`, `transaccion_billetera`. La referencian `bloqueo_saldo`, `orden_retiro`. Reglas nombradas: `ck_retencion_referencia_motivo`, `ck_retencion_expira`.
+**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cuenta_billetera`, `identidad.usuario`, `transaccion_billetera`. La referencian `bloqueo_saldo`, `orden_retiro`. Reglas nombradas: `ck_retencion_referencia_motivo`, `ck_retencion_expira`, `ck_retencion_inversion_sin_vencimiento`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|

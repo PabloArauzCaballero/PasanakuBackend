@@ -51,6 +51,7 @@ public class AplicadorDeInstrucciones {
     private final InstruccionRepositorio instrucciones;
     private final OrdenRepositorio ordenes;
     private final RescateRepositorio rescates;
+    private final DesenlaceDeOrden desenlace;
     private final LibroDelTitular libro;
     private final Outbox outbox;
     private final Reloj reloj;
@@ -61,6 +62,7 @@ public class AplicadorDeInstrucciones {
             InstruccionRepositorio instrucciones,
             OrdenRepositorio ordenes,
             RescateRepositorio rescates,
+            DesenlaceDeOrden desenlace,
             LibroDelTitular libro,
             Outbox outbox,
             Reloj reloj) {
@@ -69,6 +71,7 @@ public class AplicadorDeInstrucciones {
         this.instrucciones = instrucciones;
         this.ordenes = ordenes;
         this.rescates = rescates;
+        this.desenlace = desenlace;
         this.libro = libro;
         this.outbox = outbox;
         this.reloj = reloj;
@@ -246,7 +249,12 @@ public class AplicadorDeInstrucciones {
                     evento(dsl, "inversiones.rescate_liquidado", "rescate_inversion", i.origenId(), ctx);
                 }
             }
-            default -> evento(dsl, "inversiones.instruccion_aplicada", "instruccion_libro", i.id(), ctx);
+            default -> {
+                evento(dsl, "inversiones.instruccion_aplicada", "instruccion_libro", i.id(), ctx);
+                if ("DEBITAR".equals(i.tipo())) {
+                    desenlace.constituir(dsl, i.origenId(), ctx, ahora());
+                }
+            }
         }
     }
 

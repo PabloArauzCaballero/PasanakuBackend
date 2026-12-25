@@ -33,10 +33,9 @@ huecos:
   - >-
     Integración con un aliado real: no hay implementación de AliadoDeInversion fuera del simulador.
   - >-
-    Nadie resuelve solo una orden ENVIADA o INCIERTA ni un rescate pendiente: OperacionesProgramables solo
-    sincroniza catálogo y valores de cuota, devenga y reintenta instrucciones al libro; confirmar la orden
-    (sincronizarOrdenDeInversion) y liquidar el rescate (sincronizarRescateDeInversion) dependen de que alguien
-    llame a la operación.
+    Nadie liquida solo un rescate pendiente: OperacionesProgramables sincroniza catálogo y valores de cuota,
+    devenga y reintenta instrucciones al libro, y ConsultaDeOrdenes pregunta por las órdenes sin respuesta; liquidar
+    el rescate (sincronizarRescateDeInversion) depende de que alguien llame a la operación.
 
 pasos:
   - id: sincronizar-catalogo
@@ -83,7 +82,7 @@ pasos:
         siguiente: FIN   # RECHAZADA; lo retenido se libera exactamente una vez
 
   - id: confirmar-orden
-    actor: PARTICIPANTE   # o quien opera el backoffice; no hay trabajo que lo haga solo (ver huecos)
+    actor: PARTICIPANTE   # y ConsultaDeOrdenes cada minuto, con espera creciente; pasadas 24 h la cierran dos personas de Tesorería
     servicio: inversiones
     operacion: sincronizarOrdenDeInversion
     precondicion: Orden propia ENVIADA o INCIERTA; se consulta por su referencia, no se reenvía a ciegas.
@@ -93,7 +92,7 @@ pasos:
       - { codigo: AP-CU122-02, http: 422, significa: El aliado confirma un importe distinto; no hay posición, siguiente: FIN }
     condiciones:
       - si: El libro está caído al debitar
-        siguiente: reintentar-instrucciones   # la posición existe pero el importe sigue retenido
+        siguiente: reintentar-instrucciones   # POR_COBRAR: todavía no hay posición y el importe sigue retenido
 
   - id: reintentar-instrucciones
     actor: SISTEMA

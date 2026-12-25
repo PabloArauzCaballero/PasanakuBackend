@@ -3,10 +3,10 @@ package bo.aportaya.inversiones.web;
 import bo.aportaya.inversiones.aplicacion.CU120Catalogo;
 import bo.aportaya.inversiones.aplicacion.CU121OrdenarInversion;
 import bo.aportaya.inversiones.aplicacion.CU122ConfirmarPosicion;
+import bo.aportaya.inversiones.aplicacion.CU122ResolverSinRespuesta;
 import bo.aportaya.inversiones.aplicacion.CU123Posiciones;
 import bo.aportaya.inversiones.aplicacion.CU124SolicitarRescate;
 import bo.aportaya.inversiones.aplicacion.CU125LiquidarRescate;
-import bo.aportaya.inversiones.web.generado.InversionesApi;
 import bo.aportaya.inversiones.web.generado.modelo.EntradaDevengo;
 import bo.aportaya.inversiones.web.generado.modelo.EntradaOrden;
 import bo.aportaya.inversiones.web.generado.modelo.EntradaReintento;
@@ -52,7 +52,7 @@ import org.springframework.web.bind.annotation.RestController;
  * <p>La identidad sale de la sesion verificada; ningun id de titular viaja en el cuerpo.
  */
 @RestController
-public class InversionesController implements InversionesApi {
+public class InversionesController extends RutasDeOrdenesSinRespuesta {
 
     private final CU120Catalogo cu120;
     private final CU121OrdenarInversion cu121;
@@ -73,7 +73,9 @@ public class InversionesController implements InversionesApi {
             AnalisisDeLaInversion analisis,
             CU124SolicitarRescate cu124,
             CU125LiquidarRescate cu125,
+            CU122ResolverSinRespuesta resolver,
             SesionDeLaPeticion sesion) {
+        super(resolver, sesion);
         this.cu120 = cu120;
         this.cu121 = cu121;
         this.cu122 = cu122;

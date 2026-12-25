@@ -81,6 +81,8 @@ OPCIONALES = {}
 # SALVO que su DEFAULT sea una constante (COLUMNAS_AGREGADAS_CON_DEFECTO): desde
 # PostgreSQL 11 eso solo toca el catalogo, no reescribe la tabla ni falla por filas viejas.
 COLUMNAS_AGREGADAS_CON_DEFECTO = {
+    # 2026-12-25 · CU-122: cuantas veces se le pregunto al aliado por esa orden (0 en las de antes: nadie preguntaba solo).
+    ("orden_inversion", "cantidad_consultas"),
     # 2026-12-25 · R-GAR-21: como se entero la persona. Las constancias de antes nacieron todas de un aviso guardado.
     ("constancia_aviso_expediente", "origen"),
     # 2026-12-04 · CORR-C H5: la marca que impide que el vencimiento libere una retencion
@@ -94,6 +96,10 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · CU-122: lo que el aliado confirmo, cuando se le pregunta de nuevo y que contesto. NULL en las ordenes de antes.
+    ("orden_inversion", "confirmacion_aliado"),
+    ("orden_inversion", "proxima_consulta"),
+    ("orden_inversion", "ultimo_resultado"),
     # 2026-12-25 · CU-19: por que se cerro un reembolso sin devolver nada. NULL en las demas.
     ("historial_estado_reembolso", "motivo"),
     # 2026-12-25 · CU-65: lo que debia al irse. NULL en los retiros de antes.

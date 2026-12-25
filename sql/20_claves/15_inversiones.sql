@@ -89,6 +89,11 @@ ALTER TABLE inversiones.rescate_inversion
   ADD CONSTRAINT fk_rescate_inversion_posicion_inversion_id
   FOREIGN KEY (posicion_inversion_id) REFERENCES inversiones.posicion_inversion (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE inversiones.resolucion_orden DROP CONSTRAINT IF EXISTS fk_resolucion_orden_orden_inversion_id;
+ALTER TABLE inversiones.resolucion_orden
+  ADD CONSTRAINT fk_resolucion_orden_orden_inversion_id
+  FOREIGN KEY (orden_inversion_id) REFERENCES inversiones.orden_inversion (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE inversiones.valor_cuota DROP CONSTRAINT IF EXISTS fk_valor_cuota_producto_inversion_id;
 ALTER TABLE inversiones.valor_cuota
   ADD CONSTRAINT fk_valor_cuota_producto_inversion_id

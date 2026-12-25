@@ -172,7 +172,7 @@ class CU13InversionTest extends BaseDeInversiones {
                 .satisfies(
                         e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU13-05"));
 
-        transaccion.execute(t -> retencionCU.liberar(retencion, contextoDe(usuario)));
+        transaccion.execute(t -> liberacionCU.liberar(retencion, servicio));
         assertThatThrownBy(() -> debitar("deb-8b", retencion, "300.00", servicio))
                 .satisfies(
                         e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU13-03"));

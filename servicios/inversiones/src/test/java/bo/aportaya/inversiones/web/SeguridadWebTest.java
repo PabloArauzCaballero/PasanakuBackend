@@ -3,6 +3,7 @@ package bo.aportaya.inversiones.web;
 import bo.aportaya.inversiones.aplicacion.CU120Catalogo;
 import bo.aportaya.inversiones.aplicacion.CU121OrdenarInversion;
 import bo.aportaya.inversiones.aplicacion.CU122ConfirmarPosicion;
+import bo.aportaya.inversiones.aplicacion.CU122ResolverSinRespuesta;
 import bo.aportaya.inversiones.aplicacion.CU123Posiciones;
 import bo.aportaya.inversiones.aplicacion.CU124SolicitarRescate;
 import bo.aportaya.inversiones.aplicacion.CU125LiquidarRescate;
@@ -33,6 +34,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
     private CU122ConfirmarPosicion cu122;
+
+    @MockitoBean
+    private CU122ResolverSinRespuesta resolver;
 
     @MockitoBean
     private CU123Posiciones cu123;

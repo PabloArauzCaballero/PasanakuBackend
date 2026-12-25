@@ -2,8 +2,6 @@ package bo.aportaya.inversiones.aplicacion;
 
 import bo.aportaya.inversiones.dominio.Condiciones;
 import bo.aportaya.inversiones.dominio.TipoProducto;
-import bo.aportaya.inversiones.dominio.puertos.AliadoDeInversion;
-import bo.aportaya.inversiones.dominio.puertos.AliadoDeInversion.OperacionDelAliado;
 import bo.aportaya.inversiones.infraestructura.OrdenRepositorio.Orden;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -14,24 +12,25 @@ final class ConfirmacionDeSuscripcion {
     private ConfirmacionDeSuscripcion() {}
 
     /**
-     * Lo que el aliado confirma tiene que coincidir con lo que se pidio, y las cuotas con
-     * una cuenta propia: nunca se acepta una confirmacion «porque vino firmada».
+     * Lo que el aliado confirma tiene que coincidir con lo que se pidio, y las cuotas con una cuenta propia. Vale igual
+     * para lo que contesta y para lo que Tesoreria copia de su comprobante.
      */
-    static void exigirQueCoincida(Orden o, OperacionDelAliado op, Condiciones c) {
-        boolean ok = op.estado() == AliadoDeInversion.Estado.CONFIRMADO
-                && op.monto().map(m -> m.compareTo(o.monto()) == 0).orElse(false)
-                && op.posicionExterna().isPresent();
+    static void exigirQueCoincida(Orden o, Suscripcion s, Condiciones c) {
+        boolean ok = s.monto() != null
+                && s.monto().compareTo(o.monto()) == 0
+                && s.posicionExterna() != null
+                && s.transaccion() != null;
         if (ok && c.tipo() == TipoProducto.FONDO) {
-            BigDecimal valor = new BigDecimal(op.detalle().getOrDefault("valorCuota", "0"));
+            BigDecimal valor = s.valorCuota().orElse(BigDecimal.ZERO);
             ok = valor.signum() > 0
-                    && op.cuotas().isPresent()
+                    && s.cuotas().isPresent()
                     && o.monto()
                                     .divide(valor, 6, RoundingMode.DOWN)
-                                    .compareTo(op.cuotas().get())
+                                    .compareTo(s.cuotas().get())
                             == 0;
         }
         if (ok && c.tipo() == TipoProducto.DPF) {
-            ok = op.detalle().containsKey("vencimiento");
+            ok = s.vencimiento().filter(v -> v.isAfter(s.constitucion())).isPresent();
         }
         if (!ok) {
             throw Errores.de(

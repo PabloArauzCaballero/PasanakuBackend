@@ -908,11 +908,12 @@ ALTER TABLE retencion_saldo
 
 -- R-BIL-08 · toda retención expira salvo orden de autoridad
 -- F1.L4.M21 · la retención de un retiro (referencia_tipo = 'ORDEN_RETIRO') no vence por política: la cierra su orden
--- (R-BIL-38). Es la única excepción además de la orden de autoridad.
+-- (R-BIL-38). La de una inversión ('ORDEN_INVERSION') tampoco (R-BIL-54).
 ALTER TABLE retencion_saldo DROP CONSTRAINT IF EXISTS ck_retencion_expira;
 ALTER TABLE retencion_saldo
   ADD CONSTRAINT ck_retencion_expira CHECK (
-      motivo = 'ORDEN_AUTORIDAD' OR expira_en IS NOT NULL OR COALESCE(referencia_tipo = 'ORDEN_RETIRO', FALSE)
+      motivo = 'ORDEN_AUTORIDAD' OR expira_en IS NOT NULL
+      OR COALESCE(referencia_tipo IN ('ORDEN_RETIRO', 'ORDEN_INVERSION'), FALSE)
   );
 
 -- R-BIL-09 · condiciones duras del retiro
@@ -1368,6 +1369,34 @@ DROP TRIGGER IF EXISTS tg_retencion_de_retiro ON retencion_saldo;
 CREATE TRIGGER tg_retencion_de_retiro
   BEFORE UPDATE OF estado ON retencion_saldo
   FOR EACH ROW EXECUTE FUNCTION fn_bil_retencion_de_retiro();
+
+-- R-BIL-54 · lo apartado para invertir no vuelve solo ni lo suelta su titular
+--
+-- Con la orden ya enviada, el aliado pudo recibirla: si la plata volviera al saldo, la persona tendría la inversión y la plata.
+-- No tiene fecha de vencimiento, y solo la libera el sistema (`inversiones`, cuando sabe qué pasó): un autor humano se rechaza.
+DO $$ BEGIN
+  UPDATE nucleo_financiero.retencion_saldo SET expira_en = NULL
+   WHERE referencia_tipo = 'ORDEN_INVERSION' AND estado = 'VIGENTE' AND expira_en IS NOT NULL;
+END $$;
+ALTER TABLE retencion_saldo DROP CONSTRAINT IF EXISTS ck_retencion_inversion_sin_vencimiento;
+ALTER TABLE retencion_saldo
+  ADD CONSTRAINT ck_retencion_inversion_sin_vencimiento CHECK (
+      referencia_tipo IS DISTINCT FROM 'ORDEN_INVERSION' OR estado <> 'VIGENTE' OR expira_en IS NULL
+  );
+CREATE OR REPLACE FUNCTION fn_bil_retencion_de_inversion() RETURNS trigger AS $$
+BEGIN
+  IF NEW.estado = 'VENCIDA' OR (NEW.estado = 'LIBERADA' AND NEW.liberada_por IS NOT NULL) THEN
+    RAISE EXCEPTION 'R-BIL-54: lo apartado para una inversion lo suelta el sistema, no una persona ni el vencimiento';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_retencion_de_inversion ON retencion_saldo;
+DROP TRIGGER IF EXISTS tg_retencion_de_inversion ON retencion_saldo;
+CREATE TRIGGER tg_retencion_de_inversion
+  BEFORE UPDATE OF estado ON retencion_saldo
+  FOR EACH ROW WHEN (NEW.referencia_tipo = 'ORDEN_INVERSION' AND OLD.estado = 'VIGENTE' AND NEW.estado <> 'VIGENTE')
+  EXECUTE FUNCTION fn_bil_retencion_de_inversion();
 
 
 -- ---------------------------------------------------------------------
@@ -6495,6 +6524,95 @@ ALTER TABLE corrida_trabajo
         (estado = 'EN_CURSO') = (terminada_en IS NULL)),
   ADD CONSTRAINT ck_corrida_trabajo_error CHECK (
         estado <> 'FALLIDA' OR error IS NOT NULL);
+
+-- R-INV-11 · primero se cobra, después nace la inversión. Las confirmadas de antes quedan como están: se mira la transición.
+ALTER TABLE orden_inversion DROP CONSTRAINT IF EXISTS ck_orden_inv_por_cobrar;
+ALTER TABLE orden_inversion
+  ADD CONSTRAINT ck_orden_inv_por_cobrar CHECK (
+        estado <> 'POR_COBRAR' OR (confirmacion_aliado IS NOT NULL AND transaccion_externa IS NOT NULL));
+
+CREATE OR REPLACE FUNCTION inversiones.fn_inv_cobrada(p_orden UUID) RETURNS BOOLEAN AS $$
+  SELECT EXISTS (SELECT 1 FROM inversiones.instruccion_libro i
+                  WHERE i.origen_tipo = 'ORDEN' AND i.origen_id = p_orden AND i.tipo = 'DEBITAR' AND i.estado = 'APLICADA')
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
+CREATE OR REPLACE FUNCTION inversiones.fn_inv_confirmada_y_cobrada() RETURNS trigger AS $$
+BEGIN
+  IF NOT inversiones.fn_inv_cobrada(CASE WHEN TG_TABLE_NAME = 'posicion_inversion'
+       THEN (to_jsonb(NEW) ->> 'orden_inversion_id')::uuid ELSE NEW.id END) THEN
+    RAISE EXCEPTION 'R-INV-11: no hay inversion confirmada sin su cobro';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_orden_inv_confirmada_y_cobrada ON orden_inversion;
+CREATE TRIGGER tg_orden_inv_confirmada_y_cobrada
+  BEFORE UPDATE OF estado ON orden_inversion
+  FOR EACH ROW WHEN (NEW.estado = 'CONFIRMADA' AND OLD.estado <> 'CONFIRMADA')
+  EXECUTE FUNCTION inversiones.fn_inv_confirmada_y_cobrada();
+DROP TRIGGER IF EXISTS tg_posicion_inv_cobrada ON posicion_inversion;
+CREATE TRIGGER tg_posicion_inv_cobrada
+  BEFORE INSERT ON posicion_inversion
+  FOR EACH ROW EXECUTE FUNCTION inversiones.fn_inv_confirmada_y_cobrada();
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_instruccion_libro_desenlace_de_orden
+  ON instruccion_libro (origen_id)
+  WHERE origen_tipo = 'ORDEN' AND tipo IN ('DEBITAR', 'LIBERAR');
+
+-- R-INV-12 · lo que el aliado no contesta lo cierran dos personas, con su comprobante
+ALTER TABLE resolucion_orden DROP CONSTRAINT IF EXISTS ck_resolucion_orden_cuatro_ojos;
+ALTER TABLE resolucion_orden DROP CONSTRAINT IF EXISTS ck_resolucion_orden_fin;
+ALTER TABLE resolucion_orden DROP CONSTRAINT IF EXISTS ck_resolucion_orden_confirmacion;
+ALTER TABLE resolucion_orden DROP CONSTRAINT IF EXISTS ck_resolucion_orden_tardia;
+ALTER TABLE resolucion_orden
+  ADD CONSTRAINT ck_resolucion_orden_cuatro_ojos CHECK (
+        estado <> 'APLICADA' OR (resuelta_por IS NOT NULL AND resuelta_por <> solicitada_por)),
+  ADD CONSTRAINT ck_resolucion_orden_fin CHECK (
+        (estado = 'SOLICITADA') = (resuelta_en IS NULL)
+    AND (estado <> 'DESCARTADA' OR motivo_descarte IS NOT NULL)),
+  ADD CONSTRAINT ck_resolucion_orden_confirmacion CHECK (
+        (desenlace = 'CONFIRMADA') = (confirmacion IS NOT NULL)),
+  ADD CONSTRAINT ck_resolucion_orden_tardia CHECK (
+        (confirmacion_tardia_en IS NULL) = (confirmacion_tardia IS NULL)
+    AND (confirmacion_tardia_en IS NULL OR (desenlace = 'NO_INVERTIDA' AND estado = 'APLICADA')));
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_resolucion_orden_viva
+  ON resolucion_orden (orden_inversion_id) WHERE estado <> 'DESCARTADA';
+
+CREATE OR REPLACE FUNCTION inversiones.fn_inv_resolucion_inmutable() RETURNS trigger AS $$
+BEGIN
+  IF ROW(NEW.orden_inversion_id, NEW.desenlace, NEW.comprobante, NEW.motivo, NEW.confirmacion, NEW.solicitada_por, NEW.solicitada_en)
+     IS DISTINCT FROM
+     ROW(OLD.orden_inversion_id, OLD.desenlace, OLD.comprobante, OLD.motivo, OLD.confirmacion, OLD.solicitada_por, OLD.solicitada_en) THEN
+    RAISE EXCEPTION 'R-INV-12: lo pedido no se edita: se descarta y se pide de nuevo';
+  END IF;
+  IF OLD.estado <> 'SOLICITADA' AND (OLD.confirmacion_tardia_en IS NOT NULL
+     OR ROW(NEW.estado, NEW.resuelta_por, NEW.resuelta_en, NEW.motivo_descarte)
+        IS DISTINCT FROM ROW(OLD.estado, OLD.resuelta_por, OLD.resuelta_en, OLD.motivo_descarte)) THEN
+    RAISE EXCEPTION 'R-INV-12: una resolucion terminada no se edita';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_resolucion_orden_inmutable ON resolucion_orden;
+CREATE TRIGGER tg_resolucion_orden_inmutable
+  BEFORE UPDATE ON resolucion_orden
+  FOR EACH ROW EXECUTE FUNCTION inversiones.fn_inv_resolucion_inmutable();
+
+-- Cuántas órdenes de inversión llevan más de esas horas con plata apartada y sin desenlace, y cuántas confirmó el aliado después de
+-- haber devuelto la plata. Sin importes ni personas. Se calcula en el momento: no depende de un trabajo que pueda dejar de correr.
+CREATE OR REPLACE FUNCTION fn_ops_ordenes_sin_respuesta(p_horas INTEGER DEFAULT 24) RETURNS INTEGER AS $$
+  SELECT ((SELECT count(*) FROM inversiones.orden_inversion o
+            WHERE o.estado IN ('RETENIDA', 'ENVIADA', 'INCIERTA', 'POR_COBRAR')
+              AND o.creada_en < now() - make_interval(hours => p_horas))
+        + (SELECT count(*) FROM inversiones.resolucion_orden r WHERE r.confirmacion_tardia_en IS NOT NULL))::integer
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_ordenes_sin_respuesta(INTEGER) FROM PUBLIC;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_alarmas') THEN
+    GRANT EXECUTE ON FUNCTION fn_ops_ordenes_sin_respuesta(INTEGER) TO rol_alarmas;
+  END IF;
+END $$;
 
 
 -- ---------------------------------------------------------------------

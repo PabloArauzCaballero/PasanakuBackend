@@ -2,6 +2,7 @@ package bo.aportaya.nucleofinanciero;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU12AcreditarRescate;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13EjecutarConDestino;
+import bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDeInversion;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo.EntradaRetencion;
 import bo.aportaya.nucleofinanciero.infraestructura.CapitalInvertidoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
@@ -26,6 +27,7 @@ abstract class BaseDeInversiones extends BaseDeBilletera {
 
     protected static FixturaDeSistema sistemaFx;
     protected static CU13EjecutarConDestino ejecucionCU;
+    protected static CU13LiberarRetencionDeInversion liberacionCU;
     protected static CU12AcreditarRescate rescateCU;
 
     @BeforeAll
@@ -41,6 +43,8 @@ abstract class BaseDeInversiones extends BaseDeBilletera {
                 new LibroDeBilletera(),
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema());
+        liberacionCU =
+                new CU13LiberarRetencionDeInversion(new Datos(dsl), new RetencionRepositorio(), cuentas, retencionCU);
         rescateCU = new CU12AcreditarRescate(
                 new Datos(dsl),
                 cuentas,

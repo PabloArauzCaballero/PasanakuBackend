@@ -192,7 +192,7 @@ describe('contrato de permisos · lo que el backoffice pide existe en el catálo
   })
 
   it('cada ruta de operación que pide uno de esos permisos queda alcanzable desde la sección: quien lo tiene ve «operacion»', () => {
-    for (const permiso of ['RECLAMO_VER', 'SOLICITUD_INGRESO_VER', 'SOLICITUD_INGRESO_RESOLVER']) {
+    for (const permiso of ['RECLAMO_VER', 'SOLICITUD_INGRESO_VER', 'SOLICITUD_INGRESO_RESOLVER', 'TESORERIA_OPERAR']) {
       expect(PERMISOS_POR_SECCION['ver:operacion']).toContain(permiso)
       expect(alcanza('ver:operacion', [permiso], true), `un token con solo ${permiso} debe abrir operación`).toBe(true)
     }

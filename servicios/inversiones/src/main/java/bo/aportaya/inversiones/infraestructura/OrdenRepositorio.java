@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.jooq.JSONB;
 import org.jooq.Record;
 import org.springframework.stereotype.Component;
 
@@ -151,17 +152,21 @@ public class OrdenRepositorio {
                 == 1;
     }
 
-    public boolean confirmar(
+    /** El aliado la tomo: queda escrito lo que confirmo y se deja de preguntar. La inversion nace con el cobro (R-INV-11). */
+    public boolean porCobrar(
             DSLContext dsl,
             UUID id,
             Collection<String> desde,
             String transaccionExterna,
             LocalDate fechaValor,
+            String confirmacion,
             OffsetDateTime ahora) {
         return dsl.update(t("orden_inversion"))
-                        .set(f("estado", String.class), "CONFIRMADA")
+                        .set(f("estado", String.class), "POR_COBRAR")
                         .set(f("transaccion_externa", String.class), transaccionExterna)
                         .set(f("fecha_valor", LocalDate.class), fechaValor)
+                        .set(f("confirmacion_aliado", JSONB.class), JSONB.valueOf(confirmacion))
+                        .setNull(f("proxima_consulta", OffsetDateTime.class))
                         .set(
                                 f("version", Integer.class),
                                 f("version", Integer.class).plus(1))
@@ -173,10 +178,20 @@ public class OrdenRepositorio {
                 == 1;
     }
 
+    /** Lo que el aliado confirmo de esa orden, tal como se guardo. */
+    public Optional<String> confirmacionDe(DSLContext dsl, UUID id) {
+        return dsl.select(f("confirmacion_aliado", JSONB.class))
+                .from(t("orden_inversion"))
+                .where(f("id", UUID.class).eq(id))
+                .fetchOptional(0, JSONB.class)
+                .map(JSONB::data);
+    }
+
     public boolean rechazar(DSLContext dsl, UUID id, Collection<String> desde, String motivo, OffsetDateTime ahora) {
         return dsl.update(t("orden_inversion"))
                         .set(f("estado", String.class), "RECHAZADA")
                         .set(f("motivo_rechazo", String.class), motivo)
+                        .setNull(f("proxima_consulta", OffsetDateTime.class))
                         .set(
                                 f("version", Integer.class),
                                 f("version", Integer.class).plus(1))

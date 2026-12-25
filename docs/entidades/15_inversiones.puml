@@ -62,7 +62,7 @@ package "Orden y posicion" {
     - id: UUID
     - monto: Decimal
     - moneda: String
-    - estado: String <<CREADA | RETENIDA | ENVIADA | INCIERTA | CONFIRMADA | RECHAZADA | CANCELADA>>
+    - estado: String <<CREADA | RETENIDA | ENVIADA | INCIERTA | POR_COBRAR | CONFIRMADA | RECHAZADA | CANCELADA>>
     --
     + confirmar(posicionExterna)
   }
@@ -182,7 +182,7 @@ entity "orden_inversion" as ordinv {
   cuenta_billetera_id : UUID
   monto : DECIMAL(14,2) <<CK: > 0>>
   moneda : CHAR(3)
-  estado : VARCHAR(12) <<CK: CREADA | RETENIDA | ENVIADA | INCIERTA | CONFIRMADA | RECHAZADA | CANCELADA, IDX>>
+  estado : VARCHAR(12) <<CK: CREADA | RETENIDA | ENVIADA | INCIERTA | POR_COBRAR | CONFIRMADA | RECHAZADA | CANCELADA, IDX>>
   clave_idempotencia : VARCHAR(80) <<UQ+usuario_id>>
   hash_solicitud : CHAR(64)
   transaccion_externa : VARCHAR(80) <<NULL>>
@@ -191,6 +191,10 @@ entity "orden_inversion" as ordinv {
   version : INTEGER
   creada_en : TIMESTAMPTZ
   actualizada_en : TIMESTAMPTZ
+  confirmacion_aliado : JSONB <<NULL>>
+  cantidad_consultas : INTEGER
+  proxima_consulta : TIMESTAMPTZ <<NULL, IDX>>
+  ultimo_resultado : VARCHAR(20) <<NULL>>
 }
 
 entity "instruccion_libro" as inslib {
@@ -210,6 +214,25 @@ entity "instruccion_libro" as inslib {
   ultimo_error : VARCHAR(60) <<NULL>>
   creada_en : TIMESTAMPTZ
   aplicada_en : TIMESTAMPTZ <<NULL>>
+}
+
+entity "resolucion_orden" as resord {
+  * id : UUID <<PK>>
+  --
+  # orden_inversion_id : UUID <<FK, IDX>>
+  desenlace : VARCHAR(12) <<CK: CONFIRMADA | NO_INVERTIDA>>
+  comprobante : VARCHAR(80)
+  motivo : VARCHAR(300)
+  confirmacion : JSONB <<NULL>>
+  clave_idempotencia : VARCHAR(80) <<UQ>>
+  estado : VARCHAR(10) <<CK: SOLICITADA | APLICADA | DESCARTADA, IDX>>
+  solicitada_por : UUID
+  solicitada_en : TIMESTAMPTZ
+  resuelta_por : UUID <<NULL>>
+  resuelta_en : TIMESTAMPTZ <<NULL>>
+  motivo_descarte : VARCHAR(300) <<NULL>>
+  confirmacion_tardia : JSONB <<NULL>>
+  confirmacion_tardia_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "posicion_inversion" as posinv {
@@ -370,6 +393,7 @@ prodinv ||--|{ vercond : "publica"
 vercond ||--o{ consinv : "se acepta en"
 consinv ||--o| ordinv : "respalda"
 ordinv ||--o| posinv : "origina"
+ordinv ||--o{ resord : "se cierra a mano con"
 posinv ||--o{ devdpf : "devenga"
 posinv ||--o{ rescinv : "se rescata con"
 prodinv ||--o{ valcuo : "se valora con"
@@ -398,6 +422,12 @@ note bottom of disint
   por el periodo de la posicion y con la retencion del comprobante, y se
   concilia contra el devengo propio (R-INV-09). Una discrepancia se
   registra y queda a la vista: no se corrige en silencio.
+end note
+
+note bottom of resord
+  Solo para una orden que el aliado no contesta: la piden y la
+  autorizan dos personas distintas con el comprobante del aliado
+  (R-INV-12). Si el aliado contesta antes, gana su respuesta.
 end note
 
 note bottom of corrida

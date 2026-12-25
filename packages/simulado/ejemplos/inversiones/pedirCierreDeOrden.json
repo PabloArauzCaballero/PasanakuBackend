@@ -1,0 +1,94 @@
+{
+  "servicio": "inversiones",
+  "operacion": "pedirCierreDeOrden",
+  "metodo": "post",
+  "ruta": "/inversiones/ordenes/{ordenId}/cierres",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "cierreId": "f9b62140-5ea4-4162-8712-8022585ac2a2",
+        "ordenId": "57931468-9291-47e0-8502-b388ea24bc48",
+        "desenlace": "CONFIRMADA",
+        "comprobante": "comprobante",
+        "motivo": "motivo",
+        "estado": "SOLICITADA",
+        "solicitadaPor": "5b13e2f7-4480-4d9f-8f93-9f689f946096",
+        "solicitadaEn": "2026-01-15T10:30:00Z",
+        "resueltaPor": "bf46bddd-fb09-4d17-844f-e0caba501af4",
+        "resueltaEn": "2026-01-15T10:30:00Z",
+        "motivoDescarte": "motivoDescarte",
+        "confirmadaTardeEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "cierreId": "f9b62140-5ea4-4162-8712-8022585ac2a2",
+        "ordenId": "57931468-9291-47e0-8502-b388ea24bc48",
+        "desenlace": "CONFIRMADA",
+        "comprobante": "comprobante",
+        "motivo": "motivo",
+        "estado": "SOLICITADA",
+        "solicitadaPor": "5b13e2f7-4480-4d9f-8f93-9f689f946096",
+        "solicitadaEn": "2026-01-15T10:30:00Z",
+        "resueltaPor": "bf46bddd-fb09-4d17-844f-e0caba501af4",
+        "resueltaEn": "2026-01-15T10:30:00Z",
+        "motivoDescarte": "motivoDescarte",
+        "confirmadaTardeEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "cierreId": "f9b62140-5ea4-4162-8712-8022585ac2a2",
+        "ordenId": "57931468-9291-47e0-8502-b388ea24bc48",
+        "desenlace": "CONFIRMADA",
+        "comprobante": "comprobante",
+        "motivo": "motivo",
+        "estado": "SOLICITADA",
+        "solicitadaPor": "5b13e2f7-4480-4d9f-8f93-9f689f946096",
+        "solicitadaEn": "2026-01-15T10:30:00Z",
+        "resueltaPor": "bf46bddd-fb09-4d17-844f-e0caba501af4",
+        "resueltaEn": "2026-01-15T10:30:00Z",
+        "motivoDescarte": "motivoDescarte",
+        "confirmadaTardeEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "cierreId": "f9b62140-5ea4-4162-8712-8022585ac2a2",
+        "ordenId": "57931468-9291-47e0-8502-b388ea24bc48",
+        "desenlace": "CONFIRMADA",
+        "comprobante": "comprobante",
+        "motivo": "motivo",
+        "estado": "SOLICITADA",
+        "solicitadaPor": "5b13e2f7-4480-4d9f-8f93-9f689f946096",
+        "solicitadaEn": "2026-01-15T10:30:00Z",
+        "resueltaPor": "bf46bddd-fb09-4d17-844f-e0caba501af4",
+        "resueltaEn": "2026-01-15T10:30:00Z",
+        "motivoDescarte": "motivoDescarte",
+        "confirmadaTardeEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU122-01",
+        "mensaje": "Orden inexistente",
+        "detalle": {},
+        "trazaId": "traza-pedirCierreDeOrden-rechazo"
+      }
+    }
+  }
+}

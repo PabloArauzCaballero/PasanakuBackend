@@ -30,6 +30,8 @@ export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> =
     'ENTREGA_AUTORIZAR',
     'ENTREGA_EJECUTAR',
     'REVERSO_AUTORIZAR',
+    // CU-122: las inversiones que el aliado no contesta.
+    'TESORERIA_OPERAR',
     // Carril B · L1: conciliación de custodia (CU-50) y cierre diario (CU-51) los exige el servidor por código de rol
     // (`@Permiso("TESORERIA")`, `@Permiso("CONTABILIDAD")`); el token trae esos códigos (EmitirAcceso: permisos + roles vigentes).
     // AUDITORIA_LEER NO se agrega: abriría Operación al administrador de plataforma (ver secciones.spec y AMB-B4 del plan).

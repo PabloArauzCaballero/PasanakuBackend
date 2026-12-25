@@ -20,6 +20,9 @@
 #                            AP-CU121-09 INVERSIONES_NUEVAS_CERRADAS
 #   CU-122 · confirmar       AP-CU122-01 ORDEN_INEXISTENTE · AP-CU122-02 CONFIRMACION_NO_COINCIDE
 #                            AP-CU122-03 IDEMPOTENCIA_CONTENIDO_DISTINTO · AP-CU122-04 OPERACION_EN_CURSO
+#                            AP-CU122-05 ORDEN_YA_RESUELTA · AP-CU122-06 TODAVIA_SE_CONSULTA
+#                            AP-CU122-07 CIERRE_YA_PEDIDO · AP-CU122-08 CIERRE_INEXISTENTE
+#                            AP-CU122-09 CIERRE_TERMINADO · AP-CU122-10 CUATRO_OJOS
 #   CU-123 · devengo y valor AP-CU123-01 POSICION_INEXISTENTE · AP-CU123-02 VALOR_CUOTA_NO_DISPONIBLE
 #                            AP-CU123-03 IDEMPOTENCIA_CONTENIDO_DISTINTO · AP-CU123-04 OPERACION_EN_CURSO
 #   CU-124 · rescatar        AP-CU124-01 RESCATE_ANTICIPADO_NO_PERMITIDO · AP-CU124-02 DOBLE_DISPONIBILIDAD
@@ -36,7 +39,7 @@
 openapi: 3.1.0
 info:
   title: inversiones
-  version: 1.3.0
+  version: 1.4.0
   description: >-
     Servicio inversiones. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -123,7 +126,7 @@ paths:
       description: >-
         El consentimiento se guarda contra la version exacta de las condiciones y su
         hash. El saldo se RETIENE antes de enviar la orden al aliado; la orden puede
-        quedar en un estado intermedio (RETENIDA, ENVIADA, INCIERTA) y eso se muestra,
+        quedar en un estado intermedio (RETENIDA, ENVIADA, INCIERTA, POR_COBRAR) y eso se muestra,
         no se esconde. Un saldo afectado a un pozo no se invierte.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -176,6 +179,92 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaOrden' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /inversiones/ordenes-sin-respuesta:
+    get:
+      operationId: listarOrdenesSinRespuesta        # CU-122
+      summary: Las ordenes con plata apartada que el aliado no resolvio, la mas vieja primero (Tesoreria)
+      description: >-
+        Tambien las que el aliado confirmo despues de que la plata se devolvio. Deja el rastro de lectura de cada titular
+        que muestra. `total` cuenta todas, aunque la lista venga recortada por `limite`.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+      responses:
+        '200':
+          description: Las ordenes que esperan
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDeOrdenesSinRespuesta' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /inversiones/ordenes/{ordenId}/cierres:
+    post:
+      operationId: pedirCierreDeOrden               # CU-122
+      summary: Pide cerrar a mano una orden sin respuesta, con el comprobante del aliado (Tesoreria)
+      description: >-
+        No mueve plata: la autoriza otra persona. Solo para ordenes con 24 horas o mas sin desenlace.
+      parameters:
+        - { name: ordenId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaCierreDeOrden' }
+      responses:
+        '201':
+          description: El pedido, esperando a la segunda persona
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CierreDeOrden' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /inversiones/cierres/{cierreId}/autorizacion:
+    post:
+      operationId: autorizarCierreDeOrden           # CU-122
+      summary: Otra persona autoriza el cierre; se cobra y confirma, o se libera entera (Tesoreria)
+      description: >-
+        Antes se le pregunta una vez mas al aliado: si contesta, manda su respuesta y el pedido vuelve DESCARTADA.
+      parameters:
+        - { name: cierreId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotenciaOpcional'
+      responses:
+        '200':
+          description: Como quedo el pedido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CierreDeOrden' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /inversiones/cierres/{cierreId}/descarte:
+    post:
+      operationId: descartarCierreDeOrden           # CU-122
+      summary: Descarta un pedido de cierre que no se autorizo; la orden sigue esperando (Tesoreria)
+      parameters:
+        - { name: cierreId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotenciaOpcional'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDescarteDeCierre' }
+      responses:
+        '200':
+          description: El pedido descartado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CierreDeOrden' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
         '401':
@@ -576,7 +665,7 @@ components:
         ordenId:              { type: string, format: uuid }
         estado:
           type: string
-          enum: [CREADA, RETENIDA, ENVIADA, INCIERTA, CONFIRMADA, RECHAZADA, CANCELADA]
+          enum: [CREADA, RETENIDA, ENVIADA, INCIERTA, POR_COBRAR, CONFIRMADA, RECHAZADA, CANCELADA]
         productoCodigo:       { type: string }
         monto:                { $ref: '#/components/schemas/Dinero' }
         versionCondicionesId: { type: string, format: uuid }
@@ -585,6 +674,81 @@ components:
         fechaValor:           { type: string, format: date }
         motivoRechazo:        { type: string }
         mensaje:              { type: string }
+    ConfirmacionDelAliado:
+      type: object
+      additionalProperties: false
+      description: >-
+        Lo que dice el comprobante del aliado cuando la inversion si se hizo. Un deposito lleva `vencimiento`; un fondo,
+        `cuotas` y `valorCuota`. Tiene que coincidir con lo que la persona pidio.
+      required: [transaccion, posicionExterna, monto, constitucion]
+      properties:
+        transaccion:     { type: string, minLength: 1, maxLength: 80 }
+        posicionExterna: { type: string, minLength: 1, maxLength: 80 }
+        monto:           { $ref: '#/components/schemas/Dinero' }
+        constitucion:    { type: string, format: date }
+        fechaValor:      { type: string, format: date }
+        vencimiento:     { type: string, format: date }
+        cuotas:          { type: string, pattern: '^\d{1,12}\.\d{6}$' }
+        valorCuota:      { type: string, pattern: '^\d{1,12}\.\d{6}$' }
+    EntradaCierreDeOrden:
+      type: object
+      additionalProperties: false
+      required: [desenlace, comprobante, motivo]
+      properties:
+        desenlace:    { type: string, enum: [CONFIRMADA, NO_INVERTIDA] }
+        comprobante:  { type: string, minLength: 4, maxLength: 80, description: 'Numero o referencia de la constancia que dio el aliado.' }
+        motivo:       { type: string, minLength: 20, maxLength: 300 }
+        confirmacion: { $ref: '#/components/schemas/ConfirmacionDelAliado' }
+    EntradaDescarteDeCierre:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 20, maxLength: 300 }
+    CierreDeOrden:
+      type: object
+      additionalProperties: false
+      required: [cierreId, ordenId, desenlace, comprobante, motivo, estado, solicitadaPor, solicitadaEn]
+      properties:
+        cierreId:       { type: string, format: uuid }
+        ordenId:        { type: string, format: uuid }
+        desenlace:      { type: string, enum: [CONFIRMADA, NO_INVERTIDA] }
+        comprobante:    { type: string }
+        motivo:         { type: string }
+        estado:         { type: string, enum: [SOLICITADA, APLICADA, DESCARTADA] }
+        solicitadaPor:  { type: string, format: uuid }
+        solicitadaEn:   { type: string, format: date-time }
+        resueltaPor:    { type: string, format: uuid, description: 'Ausente si la descarto la respuesta del aliado.' }
+        resueltaEn:     { type: string, format: date-time }
+        motivoDescarte: { type: string }
+        confirmadaTardeEn: { type: string, format: date-time, description: 'El aliado confirmo despues de que la plata se devolvio: es una diferencia por resolver.' }
+    OrdenSinRespuesta:
+      type: object
+      additionalProperties: false
+      required: [ordenId, titularId, productoCodigo, tipoDeProducto, monto, estado, creadaEn, horas, consultas, seCierraAMano]
+      properties:
+        ordenId:         { type: string, format: uuid }
+        titularId:       { type: string, format: uuid }
+        productoCodigo:  { type: string }
+        tipoDeProducto:  { type: string, enum: [DPF, FONDO] }
+        monto:           { $ref: '#/components/schemas/Dinero' }
+        estado:          { type: string, enum: [RETENIDA, ENVIADA, INCIERTA, POR_COBRAR, RECHAZADA] }
+        creadaEn:        { type: string, format: date-time }
+        horas:           { type: integer, format: int64, description: 'Horas completas desde que se ordeno.' }
+        consultas:       { type: integer }
+        proximaConsulta: { type: string, format: date-time }
+        ultimoResultado: { type: string, enum: [SIN_RESPUESTA, NO_VERIFICABLE, EN_TRAMITE, NO_LA_CONOCE, NO_COINCIDE] }
+        seCierraAMano:   { type: boolean }
+        cierre:          { $ref: '#/components/schemas/CierreDeOrden' }
+    ListaDeOrdenesSinRespuesta:
+      type: object
+      additionalProperties: false
+      required: [ordenes, total]
+      properties:
+        ordenes:
+          type: array
+          items: { $ref: '#/components/schemas/OrdenSinRespuesta' }
+        total: { type: integer }
     Valoracion:
       type: object
       additionalProperties: false

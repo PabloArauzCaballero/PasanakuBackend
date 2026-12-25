@@ -3,6 +3,7 @@ package bo.aportaya.inversiones.web;
 import bo.aportaya.inversiones.aplicacion.CU120Catalogo;
 import bo.aportaya.inversiones.aplicacion.CU121OrdenarInversion;
 import bo.aportaya.inversiones.aplicacion.CU122ConfirmarPosicion;
+import bo.aportaya.inversiones.aplicacion.CU122ResolverSinRespuesta;
 import bo.aportaya.inversiones.aplicacion.CU123Posiciones;
 import bo.aportaya.inversiones.aplicacion.CU124SolicitarRescate;
 import bo.aportaya.inversiones.aplicacion.CU125LiquidarRescate;
@@ -44,6 +45,9 @@ abstract class BaseWebInversiones {
 
     @MockitoBean
     protected CU122ConfirmarPosicion cu122;
+
+    @MockitoBean
+    protected CU122ResolverSinRespuesta resolver;
 
     @MockitoBean
     protected CU123Posiciones cu123;

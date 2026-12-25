@@ -1,0 +1,102 @@
+{
+  "servicio": "inversiones",
+  "operacion": "listarOrdenesSinRespuesta",
+  "metodo": "get",
+  "ruta": "/inversiones/ordenes-sin-respuesta",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenes": [
+          {
+            "ordenId": "27ace7e1-917c-416f-86d0-868eb9294950",
+            "titularId": "87f917de-5c31-4efe-8bc8-3920e42a46dc",
+            "productoCodigo": "productoCodigo",
+            "tipoDeProducto": "DPF",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "estado": "RETENIDA",
+            "creadaEn": "2026-01-15T10:30:00Z",
+            "horas": 1,
+            "consultas": 1,
+            "proximaConsulta": "2026-01-15T10:30:00Z",
+            "ultimoResultado": "SIN_RESPUESTA",
+            "seCierraAMano": true,
+            "cierre": {
+              "cierreId": "d321b683-7f4f-4377-8c6e-05f4527169fa",
+              "ordenId": "66850c51-8f4e-4d5f-89cb-510ef5d369b0",
+              "desenlace": "CONFIRMADA",
+              "comprobante": "comprobante",
+              "motivo": "motivo",
+              "estado": "SOLICITADA",
+              "solicitadaPor": "8da93926-3009-4a36-8da0-4310bdb2b35c",
+              "solicitadaEn": "2026-01-15T10:30:00Z",
+              "resueltaPor": "14543654-9f8c-44e6-8bd8-72b2b3e07b3a",
+              "resueltaEn": "2026-01-15T10:30:00Z",
+              "motivoDescarte": "motivoDescarte",
+              "confirmadaTardeEn": "2026-01-15T10:30:00Z"
+            }
+          }
+        ],
+        "total": 1
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenes": [],
+        "total": 0
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenes": [
+          {
+            "ordenId": "27ace7e1-917c-416f-86d0-868eb9294950",
+            "titularId": "87f917de-5c31-4efe-8bc8-3920e42a46dc",
+            "productoCodigo": "productoCodigo",
+            "tipoDeProducto": "DPF",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "estado": "RETENIDA",
+            "creadaEn": "2026-01-15T10:30:00Z",
+            "horas": 1,
+            "consultas": 1,
+            "proximaConsulta": "2026-01-15T10:30:00Z",
+            "ultimoResultado": "SIN_RESPUESTA",
+            "seCierraAMano": true,
+            "cierre": {
+              "cierreId": "d321b683-7f4f-4377-8c6e-05f4527169fa",
+              "ordenId": "66850c51-8f4e-4d5f-89cb-510ef5d369b0",
+              "desenlace": "CONFIRMADA",
+              "comprobante": "comprobante",
+              "motivo": "motivo",
+              "estado": "SOLICITADA",
+              "solicitadaPor": "8da93926-3009-4a36-8da0-4310bdb2b35c",
+              "solicitadaEn": "2026-01-15T10:30:00Z",
+              "resueltaPor": "14543654-9f8c-44e6-8bd8-72b2b3e07b3a",
+              "resueltaEn": "2026-01-15T10:30:00Z",
+              "motivoDescarte": "motivoDescarte",
+              "confirmadaTardeEn": "2026-01-15T10:30:00Z"
+            }
+          }
+        ],
+        "total": 1
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU122-01",
+        "mensaje": "Orden inexistente",
+        "detalle": {},
+        "trazaId": "traza-listarOrdenesSinRespuesta-rechazo"
+      }
+    }
+  }
+}

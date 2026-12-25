@@ -1,0 +1,10 @@
+  desde_test <- e74ddb1b6 (base): salida 0
+  desde_dev <- b5a47bbe8 (base): salida 0
+  nueva <- nuevo (1): salida 0
+  nueva <- nuevo (2): salida 0
+  desde_test <- nuevo (1): salida 0
+  desde_test <- nuevo (2): salida 0
+  desde_dev <- nuevo (1): salida 0
+  desde_dev <- nuevo (2): salida 0
+diferencias entre desde_test y nueva: 0
+diferencias entre desde_dev y nueva: 0
