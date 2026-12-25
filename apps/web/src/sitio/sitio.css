@@ -500,6 +500,13 @@ img,svg{max-width:100%}
   transform:rotateY(calc((var(--sp,.5) - .5) * -14deg)) rotateX(calc((var(--sp,.5) - .5) * 5deg));
   transform-style:preserve-3d;will-change:transform;
 }
+/* Los datos de la pantalla son inventados y se dice a la vista (como en la landing). */
+.rotulo-ejemplo{
+  position:absolute;top:calc(100% + var(--s2));left:var(--s5);
+  font-family:var(--font-d);font-size:0.75rem;font-weight:700;white-space:nowrap;
+  padding:0.25rem 0.6875rem;border-radius:var(--r-pill);
+  background:var(--surface);border:0.0625rem solid var(--border);color:var(--text-2);
+}
 .pantalla{background:var(--crema);border-radius:2rem;overflow:hidden;height:40.25rem;
   display:flex;flex-direction:column;position:relative}
 .estado-barra{display:flex;justify-content:space-between;align-items:center;

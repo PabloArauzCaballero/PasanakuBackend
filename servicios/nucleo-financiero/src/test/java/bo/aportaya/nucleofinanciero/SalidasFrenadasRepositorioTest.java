@@ -53,6 +53,19 @@ class SalidasFrenadasRepositorioTest extends BaseDeSalidasFrenadas {
     }
 
     @Test
+    @DisplayName("reintento: una cuota ya rechazada no se debita despues, aunque se levante y el aviso llegue otra vez")
+    void cuotaRechazadaNoSeDebitaDespues() {
+        aplicar(a.usuario(), false, AYER);
+        var cuota = cobrado(a, "100.00", "BOB", "BILLETERA_MOVIL");
+        assertThat(comoServicio(() -> procesar(cuota)).resultado()).isEqualTo(ConsumoDeAportes.Resultado.NO_APLICADO);
+
+        aplicar(a.usuario(), true, AYER.plusHours(1));
+        assertThat(comoServicio(() -> procesar(reenviado(cuota))).resultado())
+                .isEqualTo(ConsumoDeAportes.Resultado.NO_APLICADO);
+        assertThat(saldo()).isEqualTo("1000.00");
+    }
+
+    @Test
     @DisplayName("lo que entra, entra; y al levantarlo todo vuelve a salir")
     void entraYSeLevanta() {
         aplicar(a.usuario(), false, AYER);

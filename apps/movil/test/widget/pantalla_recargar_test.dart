@@ -68,7 +68,7 @@ void main() {
         find.widgetWithText(FilledButton, 'Ver cuánto se acredita'),
       );
       await asentar(tester);
-      final boton = find.widgetWithText(FilledButton, 'Recargar');
+      final boton = find.widgetWithText(FilledButton, 'Generar QR');
       await tester.tap(boton);
       await tester
           .pump(); // primer toque: arranca el envío, el botón queda cargando
@@ -161,7 +161,7 @@ void main() {
         find.widgetWithText(FilledButton, 'Ver cuánto se acredita'),
       );
       await asentar(tester);
-      await tester.tap(find.widgetWithText(FilledButton, 'Recargar'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Generar QR'));
       await asentar(tester);
 
       expect(
@@ -206,7 +206,7 @@ void main() {
         find.widgetWithText(FilledButton, 'Ver cuánto se acredita'),
       );
       await asentar(tester);
-      await tester.tap(find.widgetWithText(FilledButton, 'Recargar'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Generar QR'));
       await asentar(tester);
       expect(find.text('Simular pago'), findsOneWidget);
 
@@ -225,7 +225,7 @@ void main() {
         find.widgetWithText(FilledButton, 'Ver cuánto se acredita'),
         findsOneWidget,
       );
-      expect(find.text('Monto a recargar'), findsOneWidget);
+      expect(find.text('Monto a cargar'), findsOneWidget);
     },
   );
 }

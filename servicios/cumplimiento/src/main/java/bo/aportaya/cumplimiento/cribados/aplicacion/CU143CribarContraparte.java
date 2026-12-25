@@ -30,6 +30,9 @@ import org.springframework.transaction.annotation.Transactional;
  * suman en el mismo cribado. Sin el nombre del representante → {@link RepresentanteSinDatos} (422): nunca queda limpio
  * un representante que no se cotejo.
  *
+ * <p>Con {@code beneficiario} (un beneficiario final del negocio) se coteja a esa persona, con su nombre y su documento,
+ * y no a la empresa, que tiene su propio cribado.
+ *
  * <p>Si las listas no estan disponibles el cribado falla cerrado ({@link FuenteDeListas.ListasNoDisponibles}) y no se
  * registra nada: nunca se da por limpia una contraparte que no se pudo cotejar.
  *
@@ -72,11 +75,39 @@ public class CU143CribarContraparte {
             String nit,
             UUID representanteUsuarioId,
             String representanteNombre,
-            String representanteDocumento) {
+            String representanteDocumento,
+            Beneficiario beneficiario) {
+
+        /** Sin beneficiario: se coteja a la empresa y, si viene, a su representante. */
+        public Entrada(
+                UUID referenciaId,
+                String razonSocial,
+                String nit,
+                UUID representanteUsuarioId,
+                String representanteNombre,
+                String representanteDocumento) {
+            this(
+                    referenciaId,
+                    razonSocial,
+                    nit,
+                    representanteUsuarioId,
+                    representanteNombre,
+                    representanteDocumento,
+                    null);
+        }
+
         @Override
         public String toString() {
             return "Entrada[referenciaId=" + referenciaId + ", razonSocial=REDACTADA, nit=REDACTADO,"
                     + " representante=REDACTADO]";
+        }
+    }
+
+    /** Un beneficiario final: no tiene cuenta, asi que se coteja por su nombre y su documento y no se guarda quien es. */
+    public record Beneficiario(String nombre, String documento) {
+        @Override
+        public String toString() {
+            return "Beneficiario[REDACTADO]";
         }
     }
 
@@ -106,15 +137,22 @@ public class CU143CribarContraparte {
         }
         // Fuera de la escritura y antes de ella: si las listas no responden, no queda fila a medias.
         Cotejo.Instantanea vigentes = listas.vigentes();
-        Cotejo.Veredicto empresa =
-                Cotejo.cotejar(NombreNormalizado.de(entrada.razonSocial()), entrada.nit(), vigentes, umbralDeSimilitud);
+        Beneficiario beneficiario = entrada.beneficiario();
+        Cotejo.Veredicto contraparte = beneficiario == null
+                ? Cotejo.cotejar(
+                        NombreNormalizado.de(entrada.razonSocial()), entrada.nit(), vigentes, umbralDeSimilitud)
+                : Cotejo.cotejar(
+                        NombreNormalizado.de(beneficiario.nombre()),
+                        beneficiario.documento(),
+                        vigentes,
+                        umbralDeSimilitud);
         Cotejo.Veredicto veredicto = conRepresentante
-                ? empresa.sumar(Cotejo.cotejar(
+                ? contraparte.sumar(Cotejo.cotejar(
                         NombreNormalizado.de(entrada.representanteNombre()),
                         entrada.representanteDocumento(),
                         vigentes,
                         umbralDeSimilitud))
-                : empresa;
+                : contraparte;
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
             cribados.insertar(

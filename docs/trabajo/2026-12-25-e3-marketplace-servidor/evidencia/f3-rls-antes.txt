@@ -1,0 +1,10 @@
+F3 - alta de una compra con el rol REAL del servicio y sesion de participante (dev @ a1839f59)
+BEGIN
+SET
+ actor |     rol      
+-------+--------------
+ t     | PARTICIPANTE
+(1 row)
+
+ERROR:  new row violates row-level security policy for table "compra_a_aliado"
+ROLLBACK

@@ -45,7 +45,7 @@ final class CondicionesDeEmision {
     Listas comprobar(
             org.jooq.DSLContext dsl,
             CU28EmitirDesembolso.EntradaOrden entrada,
-            java.util.Optional<RecaudoDelPozo.Recaudo> recaudoVigente,
+            RecaudoAntesDeEmitir.Afirmado afirmado,
             ContextoSesion ctx,
             OffsetDateTime ahora) {
         // Con candado: dos emisiones de la misma entrega se ponen en fila (la segunda ve la orden viva).
@@ -133,7 +133,8 @@ final class CondicionesDeEmision {
         // AP-CU28-23/24 · R20-01 (EJEC-20b, reglas 98.4.2 y 91.3): el fondeo es una foto del recaudo; entre el fondeo y
         // este instante una reversa (CU-14), un reembolso (CU-19) o la compensacion de nucleo (CU-21) pueden haber
         // devuelto cuotas a pendiente. La cifra con la que sale la plata se lee de su dueño, recien preguntada.
-        exigirRecaudoVigente(dsl, entrega, recaudoVigente);
+        exigirRecaudoVigente(dsl, entrega, afirmado.recaudo());
+        exigirTitularVigente(afirmado);
         // AP-CU28-09 · R-DES-01: una orden VIVA por entrega. El indice unico es la barrera; esto da el codigo y el
         // mensaje del contrato antes de chocar contra el.
         var viva = desembolsos.vivaDe(dsl, entrada.entregaId());
@@ -189,6 +190,29 @@ final class CondicionesDeEmision {
                             faltante.monto().toPlainString(),
                             "moneda",
                             faltante.moneda().name()));
+        }
+    }
+
+    /**
+     * AP-CU28-26: quien se retiro del grupo no cobra la bolsa, aunque la entrega ya estuviera autorizada a su nombre: lo suyo
+     * vuelve como devolucion de lo que aporto. Sin respuesta, o si grupos nombra a otra persona que la copia todavia no
+     * conoce (un traspaso en camino), no se paga y se reintenta.
+     */
+    private static void exigirTitularVigente(RecaudoAntesDeEmitir.Afirmado afirmado) {
+        var titular = afirmado.titular().map(t -> t.participanteId());
+        if (titular.isPresent() && titular.get().isEmpty()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(28, 26),
+                    "Ese turno ya no tiene dueño: no se ordena el pago y la plata queda en el grupo.");
+        }
+        boolean esElMismo = titular.isPresent()
+                && (afirmado.titularEsperado().isEmpty()
+                        || afirmado.titularEsperado().equals(titular.get()));
+        if (!esElMismo) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(28, 27),
+                    "No se pudo confirmar con grupos quien es el dueño del turno: no se ordena el pago."
+                            + " Reintenta en unos minutos con la misma clave.");
         }
     }
 

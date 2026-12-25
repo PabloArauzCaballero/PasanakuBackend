@@ -899,6 +899,26 @@ services:
           host: aportaya-redis
           port: 6379
           timeout: 1000
+  - name: identidad--publico--confirmarclaveolvidada
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/cuenta/clave\-olvidada/confirmacion)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
   - name: identidad--publico--confirmarverificacioncorreo
     methods:
     - POST
@@ -944,6 +964,26 @@ services:
     - POST
     paths:
     - ~/api/v1(?<camino>/cuenta/invitacion/factor)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: identidad--publico--pedirclaveolvidada
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/cuenta/clave\-olvidada)$
     strip_path: false
     preserve_host: false
     regex_priority: 300
@@ -1677,6 +1717,14 @@ services:
         uri_param_names: []
         cookie_names: []
         run_on_preflight: false
+  - name: publicidad--publico--verimagendelatienda
+    methods:
+    - GET
+    paths:
+    - ~/api/v1(?<camino>/publicidad/imagenes/[^/]+)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
 - name: tarifas
   protocol: http
   host: tarifas.upstream
@@ -2019,7 +2067,7 @@ routes:
     config:
       status_code: 200
       content_type: application/json
-      body: '{"servicio":"gateway","estado":"en linea"}'
+      body: '{"servicio":"gateway","estado":"en linea","contrato":"2"}'
 consumers:
 - username: aportaya-identidad
 plugins:

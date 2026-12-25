@@ -52,6 +52,8 @@ public class DesembolsoAutomatico {
         ESPERA_VALIDACION,
         ESPERA_APORTES,
         SIN_RECAUDO,
+        /** El turno ya no tiene dueño: la plata queda en el grupo. */
+        SIN_TITULAR,
         RECHAZADO
     }
 
@@ -160,8 +162,11 @@ public class DesembolsoAutomatico {
         if (c.equals(CodigoError.de(22, 2))) {
             return espera(Resultado.ESPERA_VALIDACION, periodoId);
         }
-        if (c.equals(CodigoError.de(28, 24))) {
+        if (c.equals(CodigoError.de(28, 24)) || c.equals(CodigoError.de(28, 27))) {
             return espera(Resultado.ESPERA_APORTES, periodoId);
+        }
+        if (c.equals(CodigoError.de(28, 26))) {
+            return Resultado.SIN_TITULAR;
         }
         if (c.equals(CodigoError.de(28, 23))) {
             BITACORA.warn(

@@ -94,7 +94,12 @@ public class CribadosController implements CribadosApi {
                         entrada.getNit(),
                         entrada.getRepresentanteUsuarioId(),
                         entrada.getRepresentanteNombre(),
-                        entrada.getRepresentanteDocumento()),
+                        entrada.getRepresentanteDocumento(),
+                        entrada.getBeneficiario() == null
+                                ? null
+                                : new CU143CribarContraparte.Beneficiario(
+                                        entrada.getBeneficiario().getNombre(),
+                                        entrada.getBeneficiario().getDocumento())),
                 sesion.actual());
         return ResponseEntity.status(HttpStatus.CREATED).body(aContrato(ficha));
     }

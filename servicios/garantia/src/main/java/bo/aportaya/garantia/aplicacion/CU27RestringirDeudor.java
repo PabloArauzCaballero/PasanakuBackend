@@ -66,12 +66,15 @@ public class CU27RestringirDeudor {
 
     @Transactional
     public SalidaRestriccion restringir(EntradaRestriccion entrada, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-
         return datos.conContexto(ctx, dsl -> {
+            // Con el candado del expediente, el mismo de presentar y apelar: un descargo que entro en plazo y todavia
+            // no
+            // se confirmo se espera y se ve. La hora se lee DESPUES, para no medir el plazo con una anterior a la
+            // espera.
             var expediente = expedientes
-                    .ver(dsl, entrada.expedienteId())
+                    .bloquear(dsl, entrada.expedienteId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(27, 1), "Ese expediente no existe."));
+            OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
             // AP-CU27-06 · R-SEG-04: nadie se restringe a si mismo, ni el imputado
             // decide su propia sancion.

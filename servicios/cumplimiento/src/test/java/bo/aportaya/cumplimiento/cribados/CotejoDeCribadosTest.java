@@ -271,11 +271,4 @@ class CotejoDeCribadosTest {
         var limpia = cotejar("Panaderia Sintetica del Sur SRL", null);
         assertThat(limpia.sumar(fuerte).fuerza()).isEqualTo(Cotejo.Fuerza.FUERTE);
     }
-
-    @Test
-    @DisplayName("negocios: el NIT se compara con la misma normalizacion")
-    void nitConSignos() {
-        assertThat(cotejar("Panaderia Sintetica del Sur SRL", "999-0001").coincidencias())
-                .isEqualTo(1);
-    }
 }

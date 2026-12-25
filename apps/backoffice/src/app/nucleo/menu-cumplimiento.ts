@@ -36,7 +36,7 @@ export const ENTRADA_DE_CUMPLIMIENTO: Entrada = {
       ruta: '/cumplimiento/bloqueos',
       texto: 'Bloqueos y descargos',
       icono: 'candado',
-      grupo: [cum('bloqueos', 'Bloqueos de autoridad', 'candado'), cum('descargos', 'Descargos por resolver', 'balanza')],
+      grupo: [cum('bloqueos', 'Bloqueos de autoridad', 'candado'), cum('descargos', 'Descargos por resolver', 'balanza'), cum('descargos/sin-aviso', 'Expedientes sin aviso', 'campana')],
     },
     {
       ruta: '/cumplimiento/uif/reportes',

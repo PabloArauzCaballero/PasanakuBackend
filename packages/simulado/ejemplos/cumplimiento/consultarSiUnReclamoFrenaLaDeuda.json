@@ -1,0 +1,38 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "consultarSiUnReclamoFrenaLaDeuda",
+  "metodo": "get",
+  "ruta": "/reclamos/usuarios/{usuarioId}/frena-deuda",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "usuarioId": "2f06cc29-f6fd-4165-89fb-8d4c26040d8e",
+        "frena": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "usuarioId": "2f06cc29-f6fd-4165-89fb-8d4c26040d8e",
+        "frena": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "usuarioId": "2f06cc29-f6fd-4165-89fb-8d4c26040d8e",
+        "frena": true
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU52-01",
+        "mensaje": "Punto no habilitado",
+        "detalle": {},
+        "trazaId": "traza-consultarSiUnReclamoFrenaLaDeuda-rechazo"
+      }
+    }
+  }
+}

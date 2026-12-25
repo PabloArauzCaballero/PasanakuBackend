@@ -514,6 +514,8 @@ def rol_de(esquema):
 # svc_* dueño para que el relevo del outbox pueda marcar publicado. El payload
 # es inmutable de facto (solo se otorga UPDATE sobre publicado_en/estado/intentos).
 APPEND_ONLY = {
+    # E7 · quien cargo que del expediente KYB: decide quien NO puede aprobarlo (R-PUB-30), asi que no se reescribe.
+    "actuacion_expediente_kyb",
     # F1.L4.M20 · la evidencia de un expediente (cada foto) se agrega, nunca se reemplaza: una recaptura es una fila nueva
     # de una verificacion nueva, y la decision anterior conserva la foto sobre la que se tomo.
     "foto_expediente",
@@ -540,6 +542,10 @@ APPEND_ONLY = {
     "registro_acceso_datos", "movimiento_fondo", "abono_recuperacion",
     # R-GAR-19 · el reverso que llego antes que su recargo es un hecho recibido: borrarlo o editarlo reabre el error.
     "reverso_sin_recargo",
+    # R-GAR-21 · la constancia fija desde cuando corre el plazo de una persona: moverla se lo acorta o se lo borra.
+    "constancia_aviso_expediente",
+    # R-GAR-22 · cuando no pudo entrar la persona: borrarlo haria correr un plazo que estuvo frenado.
+    "acceso_de_persona",
     "historial_estado_incumplimiento", "registro_incumplimiento",
     "asiento_contable", "movimiento_contable",
     "transaccion_billetera", "movimiento_billetera", "movimiento_custodia",
@@ -634,6 +640,8 @@ CK_AMPLIADOS = {
     # 2026-12-25 · condicion 125: tambien se criba al beneficiario final (tipo BENEFICIARIO_FINAL), y una coincidencia ya
     # descartada que no cambio queda como DESCARTE_VIGENTE.
     "cribado_contraparte": ["tipo_contraparte", "resultado"],
+    # 2026-12-25: E7 — A_MEDIDA, el usuario del socio con permisos elegidos uno por uno (CU-145).
+    "representante_socio_comercial": ["rol"],
     # 2026-12-25 · ADR-094: RENDIR acredita la ganancia que el aliado entrego. Sin esta entrada la base ya aplicada la rechaza.
     "instruccion_libro": ["tipo"],
     # 2026-12-25: el usuario confirma con segundo factor cada pago por QR, transferencia y compra: propositos PAGO_QR,

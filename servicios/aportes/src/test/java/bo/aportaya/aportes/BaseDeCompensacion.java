@@ -62,13 +62,17 @@ abstract class BaseDeCompensacion extends BaseDeAportes {
     protected record Caso(UUID usuario, UUID obligacion, UUID pago, ContextoSesion ctx) {}
 
     protected SalidaCobro pagar(UUID obligacion, ContextoSesion ctx, String monto) {
+        return pagarPor("BILLETERA_MOVIL", obligacion, ctx, monto);
+    }
+
+    protected SalidaCobro pagarPor(String canal, UUID obligacion, ContextoSesion ctx, String monto) {
         return transaccion.execute(t -> cobroCU.acreditar(
                 new EntradaCobro(
                         "cob-" + UUID.randomUUID(),
                         obligacion,
                         bob(monto),
                         bob("0.00"),
-                        "BILLETERA_MOVIL",
+                        canal,
                         "ref-" + UUID.randomUUID(),
                         Optional.empty(),
                         true),
@@ -154,5 +158,23 @@ abstract class BaseDeCompensacion extends BaseDeAportes {
         } finally {
             hilos.shutdownNow();
         }
+    }
+
+    /** La carga que salio por el outbox, con exactamente los campos del pacto con {@code notificaciones}. */
+    protected com.fasterxml.jackson.databind.JsonNode cargaDelPacto(String hecho, UUID obligacion) throws Exception {
+        var json = new com.fasterxml.jackson.databind.ObjectMapper();
+        var carga = json.readTree(dslFixtura
+                .fetchOne(
+                        "SELECT payload::text FROM aportes.evento_dominio WHERE tipo = ? AND agregado_id = ?",
+                        "aportes." + hecho,
+                        obligacion)
+                .get(0, String.class));
+        var raiz = java.nio.file.Path.of("").toAbsolutePath().resolve("../..").normalize();
+        var pacto = json.readTree(java.nio.file.Files.readString(
+                raiz.resolve("contratos/pactos/aportes-notificaciones-" + hecho.replace('_', '-') + ".json")));
+        org.assertj.core.api.Assertions.assertThat(carga.fieldNames())
+                .toIterable()
+                .containsExactlyInAnyOrderElementsOf(() -> pacto.path("campos").fieldNames());
+        return carga;
     }
 }

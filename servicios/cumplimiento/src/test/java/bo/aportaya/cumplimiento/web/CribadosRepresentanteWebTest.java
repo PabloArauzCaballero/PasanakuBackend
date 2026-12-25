@@ -134,4 +134,21 @@ class CribadosRepresentanteWebTest {
                 .andExpect(status().isForbidden());
         verifyNoInteractions(cribar);
     }
+
+    @Test
+    @DisplayName("un beneficiario final sin su nombre, sin su documento o con otro campo: 400 sin cribar")
+    void beneficiarioIncompleto() throws Exception {
+        String negocio = "{\"tipoContraparte\":\"PERSONA_JURIDICA\",\"referenciaId\":\"" + SOCIO
+                + "\",\"razonSocial\":\"Socio Sintetico SRL\",\"nit\":\"1234567\",\"beneficiario\":";
+        for (String beneficiario : new String[] {
+            "{\"nombre\":\"Persona Sintetica\"}",
+            "{\"documento\":\"1000001\"}",
+            "{\"nombre\":\"Persona Sintetica\",\"documento\":\"1\"}",
+            "{\"nombre\":\"Persona Sintetica\",\"documento\":\"1000001\",\"usuarioId\":\"" + SOCIO + "\"}"
+        }) {
+            mvc.perform(cribarCon(negocio + beneficiario + "}").with(Sesiones.como("SERVICIO_PUBLICIDAD")))
+                    .andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(cribar);
+    }
 }

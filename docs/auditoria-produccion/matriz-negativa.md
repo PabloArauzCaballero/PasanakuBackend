@@ -4,7 +4,7 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**329 con prueba negativa · 1 huecos** sobre 330 endpoints con identificador de recurso.
+**329 con prueba negativa · 0 huecos** sobre 329 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
@@ -16,13 +16,13 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | erp | 11 | 0 |
 | garantia | 16 | 0 |
 | grupos | 27 | 0 |
-| identidad | 39 | 0 |
+| identidad | 38 | 0 |
 | inversiones | 9 | 0 |
 | kyc | 10 | 0 |
 | notificaciones | 6 | 0 |
-| nucleo-financiero | 34 | 1 |
+| nucleo-financiero | 28 | 0 |
 | organizador | 18 | 0 |
-| publicidad | 50 | 0 |
+| publicidad | 57 | 0 |
 | tarifas | 11 | 0 |
 | transparencia | 12 | 0 |
 
@@ -30,7 +30,6 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 
 | Servicio | Verbo | Ruta | operationId |
 |---|---|---|---|
-| nucleo-financiero | GET | `/billetera/operaciones-confirmadas/{transaccionId}` | verOperacionConfirmada |
 
 ## Cubiertos por prueba de caso de uso encadenada
 

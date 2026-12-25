@@ -43,6 +43,7 @@ class AlarmasContratoTest {
             "atraso_de_aportes",
             "cola_detenida",
             "conciliacion_vencida",
+            "correo_cerca_del_tope",
             "control_de_operaciones",
             "recorrido_a_medias",
             "registros_fuera_de_reporte",
@@ -72,7 +73,7 @@ class AlarmasContratoTest {
 
     @Test
     @DisplayName(
-            "estan las seis alarmas: brecha de caja, atraso, cola detenida, conciliacion vencida, operaciones y recorrido")
+            "estan todas: brecha de caja, atraso, cola detenida, conciliacion vencida, correo cerca del tope y las de Cumplimiento")
     void estanTodas() {
         assertThat(reglas().stream().map(r -> (String) r.get("nombre")).collect(Collectors.toSet()))
                 .isEqualTo(TIPOS_ESPERADOS);

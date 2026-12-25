@@ -53,7 +53,8 @@ import org.springframework.transaction.annotation.Transactional;
  *       existe conversion: sin cuenta en esa moneda, el evento se rechaza.
  *   <li><b>Sin dinero inventado</b>: el saldo del participante se lee del libro. Si una de las cuentas no existe o no esta
  *       operativa ({@code AP-CU12-02}/{@code 03}), NO se escribe nada y el evento NO se marca como consumido: el reproceso
- *       lo aplica cuando la causa se resuelva (se abre la cuenta, se descongela). Si no alcanza el saldo o de ahi no sale dinero
+ *       lo aplica cuando la causa se resuelva (se abre la cuenta del grupo). Si el saldo no alcanza, la billetera de quien paga
+ *       no esta operativa o de ahi no sale dinero,
  *       el rechazo es DEFINITIVO: no se escribe en el libro ni en el mayor, el evento SE marca como consumido y se publica
  *       {@code nucleo_financiero.aporte_no_aplicado} para que {@code aportes} compense el pago.
  * </ul>
@@ -161,6 +162,9 @@ public class ConsumoDeAportes {
             if (previa.isPresent()) {
                 return new Salida(Resultado.YA_APLICADO, previa, Optional.empty());
             }
+            if (AvisosDeAportes.repetirElRechazo(outbox, consumidos, dsl, aporte)) {
+                return Salida.sinEfecto(Resultado.NO_APLICADO);
+            }
             return aplicar(dsl, aporte, clave, ctx);
         });
     }
@@ -184,7 +188,8 @@ public class ConsumoDeAportes {
         UUID cuentaUsuario = porQr
                 ? cuentaPuenteDeCustodia
                 : destinos.cuentaDeUsuarioEn(dsl, aporte.usuarioId(), moneda)
-                        .orElseThrow(() -> sinCuenta("El participante no tiene billetera en " + moneda + ".", aporte));
+                        .orElseThrow(() -> AvisosDeAportes.sinCuenta(
+                                "El participante no tiene billetera en " + moneda + ".", aporte));
         if (hacia == DestinoDelCobro.FONDO_GARANTIA) {
             // D34 · el fondo de ESE grupo tiene su billetera propia; si todavia no se abrio (grupos anteriores a D34),
             // se abre aca, en la misma transaccion y de forma idempotente (R-BIL-04: una por grupo y moneda).
@@ -192,7 +197,8 @@ public class ConsumoDeAportes {
                     dsl, destinos, cuentas, outbox, reloj, aporte.grupoId(), monto.moneda(), aporte.correlationId());
         }
         UUID cuentaGrupo = hacia.cuenta(dsl, destinos, aporte.grupoId(), monto.moneda())
-                .orElseThrow(() -> sinCuenta(hacia.quien + " no tiene billetera en " + moneda + ".", aporte));
+                .orElseThrow(() ->
+                        AvisosDeAportes.sinCuenta(hacia.quien + " no tiene billetera en " + moneda + ".", aporte));
         List<UUID> enOrden =
                 List.of(cuentaUsuario, cuentaGrupo).stream().sorted().toList();
         enOrden.forEach(id -> cuentas.bloquear(dsl, id));
@@ -200,24 +206,30 @@ public class ConsumoDeAportes {
         Cuenta destino = cuentas.ver(dsl, cuentaGrupo).orElseThrow();
 
         if (!origen.operativa()) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(12, 3),
-                    "La billetera del participante esta " + origen.estado() + ".",
-                    detalle(aporte));
+            if (porQr) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(12, 3),
+                        "La custodia esta " + origen.estado() + ".",
+                        AvisosDeAportes.detalle(aporte));
+            }
+            // DEFINITIVO tambien: `aportes` espera un si o un no, y sin respuesta el pago quedaria en proceso sin fin.
+            return AvisosDeAportes.rechazar(outbox, consumidos, dsl, aporte);
         }
         if (!destino.operativa()) {
             throw new ErrorDeNegocio(
-                    CodigoError.de(12, 3), hacia.billetera + " esta " + destino.estado() + ".", detalle(aporte));
+                    CodigoError.de(12, 3),
+                    hacia.billetera + " esta " + destino.estado() + ".",
+                    AvisosDeAportes.detalle(aporte));
         }
         if (!origen.salidasHabilitadas()) {
-            return AvisosDeAportes.rechazar(outbox, dsl, aporte);
+            return AvisosDeAportes.rechazar(outbox, consumidos, dsl, aporte);
         }
         // El saldo sale del LIBRO, no de la cache: lo que autoriza un debito es lo que el libro dice ahora.
         if (!porQr && monto.esMayorQue(origen.disponible()) && !origen.permiteNegativo()) {
             // Rechazo DEFINITIVO (no se arregla reprocesando): se compensa. Nada se escribio todavia, asi que se
             // publica el
             // hecho en la misma transaccion que la marca de consumo y `aportes` revierte el pago (saga, regla 98.3).
-            return AvisosDeAportes.rechazar(outbox, dsl, aporte);
+            return AvisosDeAportes.rechazar(outbox, consumidos, dsl, aporte);
         }
 
         // 3. El asiento PRIMERO (apunta a la transaccion que va a existir) y la transaccion con el asiento ya enlazado.
@@ -280,18 +292,5 @@ public class ConsumoDeAportes {
                                 cuentaLogica,
                                 "moneda",
                                 aporte.monto().moneda().name())));
-    }
-
-    private static ErrorDeNegocio sinCuenta(String mensaje, AporteCobrado aporte) {
-        return new ErrorDeNegocio(CodigoError.de(12, 2), mensaje, detalle(aporte));
-    }
-
-    /** Identificadores, nunca importes ni datos de personas (regla 90.2). */
-    private static Map<String, Object> detalle(AporteCobrado aporte) {
-        return Map.of(
-                "pagoId",
-                aporte.pagoId().toString(),
-                "obligacionId",
-                aporte.obligacionId().toString());
     }
 }

@@ -1,6 +1,7 @@
 package bo.aportaya.aportes.aplicacion;
 
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
+import bo.aportaya.aportes.infraestructura.PagoEnProcesoRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -30,6 +31,7 @@ public class SaldoParaLaCuota {
     private final ObligacionRepositorio obligaciones;
     private final PagoRepositorio pagos;
     private final SaldoDeQuienPaga saldos;
+    private final PagoEnProcesoRepositorio enProceso = new PagoEnProcesoRepositorio();
 
     public SaldoParaLaCuota(
             Datos datos,
@@ -56,17 +58,27 @@ public class SaldoParaLaCuota {
                         CodigoError.de(21, 15),
                         "No pudimos comprobar tu saldo en este momento. No se te cobro nada: volve a intentar en un"
                                 + " momento."));
+        // El saldo que informa nucleo todavia incluye lo que esta persona ya mando a pagar y no se debito.
+        Dinero comprometido = lectura.execute(t ->
+                datos.conContexto(ctx, dsl -> enProceso.comprometidoPor(dsl, ctx.usuarioId(), pendiente.moneda())));
+        if (disponible.esMenorQue(pendiente.mas(comprometido)) && !disponible.esMenorQue(pendiente)) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(21, 19),
+                    "Tenes otro pago en proceso y tu saldo no alcanza para los dos. No se te cobro esta cuota: espera a que el"
+                            + " otro se confirme.");
+        }
         if (disponible.esMenorQue(pendiente)) {
             throw new ErrorDeNegocio(
                     CodigoError.de(21, 3), "Tu saldo no alcanza para pagar esta cuota. No se te cobro nada.");
         }
     }
 
-    /** Vacio si esa clave ya la pago (se devuelve el original) o si no hay nada que cobrar (lo rechaza el cobro). */
+    /** Vacio si esa clave ya la pago (se devuelve el original), o si no hay nada que cobrar o ya hay un pago en proceso. */
     private Optional<Dinero> pendienteSinPagar(String clave, UUID obligacionId, ContextoSesion ctx) {
         return lectura.execute(t -> datos.conContexto(
                 ctx,
                 dsl -> pagos.porClaveIdempotencia(dsl, obligacionId, clave).isPresent()
+                                || enProceso.hayEn(dsl, obligacionId)
                         ? Optional.<Dinero>empty()
                         : obligaciones
                                 .ver(dsl, obligacionId)

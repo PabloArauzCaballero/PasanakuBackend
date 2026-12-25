@@ -8,7 +8,6 @@
 // y verifica la pantalla, no el servicio `entregas` (regla 65). Los textos son los reales de
 // `lib/pantallas/pasanaku/cobro/textos_del_cobro.dart`. Desde R3-17 la ruta exige identidad
 // verificada: con una sesión que la requiere, el enrutador manda a `/identidad/requerida`.
-import 'package:patrol/patrol.dart';
 
 import '_soporte.dart';
 
@@ -16,7 +15,7 @@ import '_soporte.dart';
 const _grupoSintetico = 'c6900000-0000-4000-8000-0000000000f1';
 
 void main() {
-  patrolTest('cobrar mi turno muestra la cuenta, cada descuento y el neto', (
+  recorrido('cobrar mi turno muestra la cuenta, cada descuento y el neto', (
     $,
   ) async {
     await arrancarApp($, inicial: '/pasanaku/grupos/$_grupoSintetico/cobrar');

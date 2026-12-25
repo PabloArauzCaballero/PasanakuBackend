@@ -49,13 +49,21 @@ public class ReversaDePagoRepositorio {
                            AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_pago h
                                           WHERE h.pago_id = pago.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1),
                                         pago.estado) = 'ACREDITADO'
-                         ORDER BY pago.fecha_hora_acreditacion DESC, pago.id DESC
+                         ORDER BY COALESCE(pago.fecha_hora_acreditacion, pago.fecha_hora_pago) DESC, pago.id DESC
                          LIMIT 1
                         """,
                         obligacionId,
                         monto.monto(),
                         monto.moneda().name())
                 .map(f -> f.get(0, UUID.class));
+    }
+
+    /** Con que se pago: solo lo pagado con saldo vuelve al saldo cuando se reversa. */
+    public String canalDe(DSLContext dsl, UUID pagoId) {
+        return dsl.select(DSL.field("canal", String.class))
+                .from(DSL.table(DSL.name("aportes", "pago")))
+                .where(DSL.field("id", UUID.class).eq(pagoId))
+                .fetchSingle(0, String.class);
     }
 
     /**
