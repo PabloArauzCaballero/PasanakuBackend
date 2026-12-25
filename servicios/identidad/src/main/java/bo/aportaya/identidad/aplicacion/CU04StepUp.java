@@ -190,9 +190,8 @@ public class CU04StepUp {
                 ? desafio.emitir(ctx.usuarioId(), tipo, destino)
                 : desafio.emitir(ctx.usuarioId(), tipo);
         Instant vence = ahora.plus(VIDA_DEL_DESAFIO);
-        // La politica de fila de desafio_step_up solo admite al sistema: la persona no lee ni escribe sus desafios. Lo
-        // escribe
-        // el proceso, solo lo que dura la sentencia y siempre a nombre de quien esta en la sesion (como los codigos).
+        // La politica de fila de desafio_step_up solo admite al sistema: la persona no lee ni escribe sus desafios.
+        // Lo escribe el proceso, lo que dura la sentencia y a nombre de quien esta en la sesion (como los codigos).
         datos.conContexto(
                 ctx,
                 dsl -> Datos.comoSistema(dsl, () -> {
