@@ -1,4 +1,4 @@
-import 'package:aportaya_cliente_publicidad/aportaya_cliente_publicidad.dart';
+import 'package:aportaya_cliente_publicidad/aportaya_cliente_publicidad.dart' hide Sucursal;
 import 'package:aportaya_diseno/atomos/monto.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/dinero/formatear.dart';

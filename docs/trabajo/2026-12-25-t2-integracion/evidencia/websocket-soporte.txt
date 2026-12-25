@@ -1,0 +1,8 @@
+ANDA  autentican los tres 
+ANDA  la persona escribe y el operador se entera 39 ms
+ANDA  el aviso no lleva el texto 
+ANDA  el operador responde y la persona se entera 38 ms
+ANDA  una nota interna no avisa a la persona 
+ANDA  otra persona no recibe nada del ticket 
+ANDA  boleto inventado se cierra 4401
+ANDA  boleto ya usado se cierra 4401

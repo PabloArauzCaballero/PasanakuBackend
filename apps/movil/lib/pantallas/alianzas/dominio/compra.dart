@@ -1,4 +1,4 @@
-import 'package:aportaya_cliente_publicidad/aportaya_cliente_publicidad.dart';
+import 'package:aportaya_cliente_publicidad/aportaya_cliente_publicidad.dart' hide Sucursal;
 
 import 'lectura_de_la_tienda.dart';
 import 'sucursal.dart';
