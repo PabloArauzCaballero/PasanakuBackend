@@ -28,7 +28,7 @@ class EscritoresDeAccesosBarridoTest {
                     "lo llaman GobiernoDeAccesos, que antes pregunta si hace falta otra persona, y la aprobacion",
             "UsuariosInternosRepositorio",
                     "el alta: GestionarUsuariosInternos decide antes si da el rol o lo deja pedido",
-            "ActivacionPorVerificacionKyc", "solo PARTICIPANTE, al aprobarse la identidad de un cliente",
+            "CuentasPorActivarRepositorio", "solo PARTICIPANTE, al aprobarse la identidad de un cliente",
             "InvitacionesDeSocio", "solo ANUNCIANTE, a los usuarios de un socio"));
 
     @Test
