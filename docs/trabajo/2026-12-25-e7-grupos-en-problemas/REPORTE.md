@@ -78,5 +78,5 @@ importes desparejos y suma igual. No hay división, así que no hay redondeo ni 
 | ¿Quién puede entrar? | Alguien de ese grupo, activo o aceptado a falta de firmar | Usuario |
 | ¿Quién descarta uno mal propuesto? | `RIESGOS_GESTIONAR`, con motivo | Usuario |
 | ¿Quién propone y quién aprueba? | Propone quien organiza; aprueba `RIESGOS_GESTIONAR` | Usuario |
-| ¿Quien entra puede asumir parte de la deuda? | Solo con su conformidad registrada, que todavía no existe | Usuario |
+| ¿Quien entra puede asumir parte de la deuda? | No: la debe quien sale. Y para entrar tiene que aceptar en la app con código (provisorio, orquestadora) | Usuario |
 | Si no alcanza, ¿se espera o se prorratea? | Hoy se rechaza | Usuario |

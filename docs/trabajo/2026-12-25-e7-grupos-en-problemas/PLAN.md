@@ -90,7 +90,9 @@ Revisado con lo que contestaron E11 (`grupos`, `entregas`) y E1 (`aportes`, `nuc
 - Al ejecutar se vuelve a preguntar por quien entra. Hoy se pregunta solo al proponer: si después sale del grupo, el reemplazo se
   ejecuta igual. Con el paso 1, `grupos` lo comprueba en la misma transacción y contesta `grupos.reemplazo_rechazado`.
 - Quien entra acepta. Hoy **no existe** ningún paso donde diga que sí, y se le puede asignar parte de la deuda del que sale. Hace falta
-  su conformidad registrada en la app, con el importe a la vista, antes de aprobar. Mientras no exista, no se ejecuta ninguno.
+  su conformidad registrada antes de aprobar. Mientras no exista, no se ejecuta ninguno. **Provisorio** (orquestadora, 25-12): acepta
+  en la app con código, viendo la cuota, las fechas que faltan, el turno que le toca y lo que debe el cupo; la invitación vence, y sin
+  aceptación no hay reemplazo. **No asume deuda ajena: la debe quien sale.** Se coordina con E11, que tiene la plata de la salida.
 
 **Disolución**
 | Paso | Quién emite | Evento | Lleva | Quién actúa |
