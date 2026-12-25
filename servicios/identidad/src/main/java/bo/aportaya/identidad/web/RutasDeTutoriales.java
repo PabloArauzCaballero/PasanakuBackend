@@ -48,7 +48,7 @@ abstract class RutasDeTutoriales extends RutasDeContactoEnGrupo {
 
     @Override
     @Permiso("PARTICIPANTE")
-    @PermisoAlternativo({"BACKOFFICE", "PORTAL_SOCIO"})
+    @PermisoAlternativo({"BACKOFFICE", "OPERADOR", "PORTAL_SOCIO"})
     public ResponseEntity<List<ProgresoDeTutorial>> listarProgresoDeTutoriales() {
         return ResponseEntity.ok(progreso.listar(sesionActual.actual()).stream()
                 .map(RutasDeTutoriales::salida)
@@ -57,7 +57,7 @@ abstract class RutasDeTutoriales extends RutasDeContactoEnGrupo {
 
     @Override
     @Permiso("PARTICIPANTE")
-    @PermisoAlternativo({"BACKOFFICE", "PORTAL_SOCIO"})
+    @PermisoAlternativo({"BACKOFFICE", "OPERADOR", "PORTAL_SOCIO"})
     public ResponseEntity<ProgresoDeTutorial> guardarProgresoDeTutorial(
             UUID idempotencyKey, String tutorialId, ProgresoDeTutorial cuerpo) {
         if (!tutorialId.equals(cuerpo.getTutorialId())) {
@@ -81,7 +81,7 @@ abstract class RutasDeTutoriales extends RutasDeContactoEnGrupo {
 
     @Override
     @Permiso("PARTICIPANTE")
-    @PermisoAlternativo({"BACKOFFICE", "PORTAL_SOCIO"})
+    @PermisoAlternativo({"BACKOFFICE", "OPERADOR", "PORTAL_SOCIO"})
     public ResponseEntity<Void> reiniciarProgresoDeTutorial(String tutorialId) {
         progreso.reiniciar(tutorialId, sesionActual.actual());
         return ResponseEntity.noContent().build();

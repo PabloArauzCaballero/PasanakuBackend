@@ -70,10 +70,6 @@
    "duena": "E11 · inversiones",
    "que_falta": "DINERO. CU-125 deja pendiente contabilizar la custodia de inversión."
   },
-  "aportes.aporte_compensado": {
-   "duena": "E12 · notificaciones",
-   "que_falta": "DINERO. A quien pagó no se le avisa que su cuota sigue sin pagar. E12 lo resuelve en su rama -h6, junto con aportes.aporte_revertido."
-  },
   "kyc.verificacion_requiere_cumplimiento": {
    "duena": "E5 · backoffice",
    "que_falta": "Hoy no puede salir: no hay proveedor de identidad contratado. Es condición para contratar uno."
@@ -174,22 +170,6 @@
    "duena": "E12 · avisos obligatorios",
    "que_falta": "DINERO. A la persona no se le avisa que se le sumó un recargo."
   },
-  "entregas.desembolso_rechazado": {
-   "duena": "E12 · avisos obligatorios",
-   "que_falta": "DINERO. A quien cobra no se le avisa que tiene que corregir su cuenta."
-  },
-  "nucleo_financiero.retiro_rechazado": {
-   "duena": "E12 · avisos obligatorios",
-   "que_falta": "DINERO. A la persona no se le avisa que el retiro no salió y el saldo volvió."
-  },
-  "nucleo_financiero.recarga_rechazada": {
-   "duena": "E12 · avisos obligatorios",
-   "que_falta": "DINERO. A la persona no se le avisa que la recarga no entró."
-  },
-  "entregas.cuenta_destino_registrada": {
-   "duena": "E12 · avisos obligatorios",
-   "que_falta": "Aviso de seguridad al titular por una cuenta de cobro nueva."
-  },
   "entregas.cuenta_destino_rechazada": {
    "duena": "E12 · avisos obligatorios",
    "que_falta": "Aviso al titular: puede pedir la revisión."
@@ -275,11 +255,22 @@
   "organizador.habilitacion_revocada": {
    "duena": "E11 · grupos",
    "que_falta": "grupos sustituiría al administrador; ADR-072 redujo organizador y ya no lo emite."
+  },
+  "publicidad.compra_actualizada": {
+   "duena": "E3 · publicidad",
+   "que_falta": "Falta que E3 lo publique, en su PR siguiente a #977. Hasta entonces el aviso de la compra no sale."
+  },
+  "publicidad.cuenta_de_negocio_cambiada": {
+   "duena": "E3 · publicidad",
+   "que_falta": "E3 lo tiene escrito en local; falta subirlo, en su PR siguiente a #977. Hasta entonces ese aviso no sale."
+  },
+  "publicidad.venta_en_local": {
+   "duena": "E3 · publicidad",
+   "que_falta": "Falta que E3 lo publique, en su PR siguiente a #977. Hasta entonces el negocio no recibe el aviso de la venta en el local."
   }
  },
- "tope_sin_revisar": 148,
+ "tope_sin_revisar": 143,
  "sin_revisar": [
-  "aportes.aporte_revertido",
   "aportes.conciliacion_ejecutada",
   "aportes.obligaciones_generadas",
   "aportes.proveedor_activado",
@@ -318,7 +309,6 @@
   "cumplimiento.uif_umbral_alcanzado",
   "entregas.cuenta_destino_revision_pedida",
   "entregas.cuenta_destino_verificada",
-  "entregas.desembolso_ordenado",
   "entregas.entrega_autorizada",
   "entregas.pozo_con_faltante",
   "entregas.pozo_fondeado",
@@ -377,14 +367,11 @@
   "nucleo_financiero.inversion_debitada",
   "nucleo_financiero.qr_emitido",
   "nucleo_financiero.qr_pagado",
-  "nucleo_financiero.recarga_acreditada",
   "nucleo_financiero.recarga_expirada",
   "nucleo_financiero.recarga_solicitada",
   "nucleo_financiero.rescate_acreditado",
   "nucleo_financiero.retencion_ejecutada",
-  "nucleo_financiero.retiro_solicitado",
   "nucleo_financiero.saldo_retenido",
-  "nucleo_financiero.transferencia_ejecutada",
   "organizador.regla_activada",
   "organizador.regla_definida",
   "organizador.sancion_apelada",

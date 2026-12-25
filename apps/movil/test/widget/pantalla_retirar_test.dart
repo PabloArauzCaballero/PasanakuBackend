@@ -1,46 +1,32 @@
 import 'dart:convert';
 
 import 'package:aportaya_diseno/atomos/campo_o_t_p.dart';
-import 'package:aportaya_movil/dominio/cu11_cuenta_de_retiro.dart';
 import 'package:aportaya_movil/pantallas/billetera/pantalla_retirar.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/cobro/pantalla_mi_cuenta_de_cobro.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import '../comun.dart';
+import '../comun_retiro.dart';
 
 const cuenta = '11111111-1111-4111-8111-111111111111';
 const instrumento = '22222222-2222-4222-8222-222222222222';
 const ruta = '/billetera/retiros';
 final _ahora = DateTime.utc(2026, 12, 9, 12);
 
-/// Doble del contrato `PuertoCuentaDeRetiro` (regla 65): `nucleo-financiero` todavía no lista
-/// la cuenta de retiro de un participante. Verificado contra el doble, no contra el servidor.
-class _Doble implements PuertoCuentaDeRetiro {
-  _Doble(this.respuesta);
-  final Future<CuentaDeRetiro?> Function() respuesta;
-  @override
-  Future<CuentaDeRetiro?> actual() => respuesta();
-}
-
-CuentaDeRetiro _cuenta({
-  EstadoDeInstrumento estado = EstadoDeInstrumento.verificado,
-  DateTime? hasta,
-}) => CuentaDeRetiro(
-  instrumentoId: instrumento,
-  entidadFinanciera: 'Banco de prueba',
-  enmascarado: '•••• 4321',
-  estado: estado,
-  bloqueadoHasta: hasta,
-);
-
-/// H6.S1.M3 · Retirar con la cuenta destino enmascarada en tarjeta y el aviso de enfriamiento.
+/// Retirar a la cuenta guardada. **Nunca** se pide un identificador: en ningún estado hay otro campo
+/// de texto que el del monto. Tres niveles del contrato (regla 65) contra un DOBLE declarado.
 void main() {
   Future<List<Map<String, dynamic>>> montar(
     WidgetTester tester,
-    Future<CuentaDeRetiro?> Function() puerto,
-  ) async {
+    Map<String, dynamic>? Function() cuentaDeCobro, {
+    bool sinRed = false,
+    bool gratuita = false,
+    List<Map<String, dynamic>> anteriores = const [],
+  }) async {
     tester.view.physicalSize = const Size(412, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -61,6 +47,22 @@ void main() {
         },
       ),
     );
+    conRetiroDisponible(
+      adaptador,
+      cuenta: cuentaDeCobro,
+      gratuita: gratuita,
+      anteriores: anteriores,
+    );
+    if (sinRed) {
+      adaptador.onGet(
+        '/cuentas-bancarias/mia',
+        (s) => s.reply(503, {
+          'codigo': 'AP-GW-503',
+          'mensaje': 'sin servicio',
+          'trazaId': 't',
+        }),
+      );
+    }
     // dec11 lote8: el segundo factor es un desafío ligado al retiro; el código se pide después de abrirlo.
     adaptador
       ..onPost(
@@ -90,93 +92,195 @@ void main() {
       conApp(
         const PantallaRetirar(cuentaId: cuenta),
         dio: dio,
-        extra: [
-          puertoCuentaDeRetiroProvider.overrideWithValue(_Doble(puerto)),
-          relojDeSesionProvider.overrideWithValue(() => _ahora),
-        ],
+        extra: [relojDeSesionProvider.overrideWithValue(() => _ahora)],
       ),
     );
-    await tester.pump();
-    await tester.pump();
+    await asentar(tester);
     return cuerpos;
   }
 
+  Finder boton(String texto) => find.widgetWithText(FilledButton, texto);
+  bool apagado(WidgetTester t, String texto) =>
+      t.widget<FilledButton>(boton(texto)).onPressed == null;
+
+  /// El monto y nada más: si aparece un segundo campo, volvió el identificador.
+  void soloElMonto() => expect(find.byType(TextField), findsOneWidget);
+
+  Future<void> escribirElCodigo(WidgetTester t) async {
+    await t.enterText(
+      find
+          .descendant(
+            of: find.byType(CampoOTP),
+            matching: find.byType(TextField),
+          )
+          .first,
+      '123456',
+    );
+    await asentar(t);
+  }
+
   testWidgets(
-    'correcto: la cuenta sale enmascarada en tarjeta y el retiro va a su id',
+    'correcto: a la cuenta guardada, viendo antes cuánto llega y citando esa cotización',
     (tester) async {
-      final cuerpos = await montar(tester, () async => _cuenta());
+      final cuerpos = await montar(tester, cuentaDeCobroJson);
       expect(find.text('Banco de prueba · •••• 4321'), findsOneWidget);
-      expect(find.text('Verificada'), findsOneWidget);
-      expect(find.text('Tu cuenta está en espera de seguridad'), findsNothing);
-      // El campo del identificador ya no se pide.
-      expect(
-        find.text('Cuenta de destino'),
-        findsOneWidget,
-      ); // solo la etiqueta de la tarjeta
+      expect(find.text('Cambiar'), findsOneWidget);
+      soloElMonto();
       await teclearMonto(tester, '50');
       await tester.pump();
-      await tester.tap(
-        find.widgetWithText(FilledButton, 'Confirmar con tu segundo factor'),
+      expect(
+        boton('Confirmar con tu segundo factor'),
+        findsNothing,
+        reason: 'no se confirma sin haber visto el costo',
       );
+      await tester.tap(boton('Ver cuánto recibís'));
       await asentar(tester);
-      await tester.enterText(
-        find
-            .descendant(
-              of: find.byType(CampoOTP),
-              matching: find.byType(TextField),
-            )
-            .first,
-        '123456',
+      // Al lado del botón que autoriza: cuánto llega y a qué cuenta.
+      expect(
+        find.text('Recibís Bs 49,00 en Banco de prueba •••• 4321'),
+        findsOneWidget,
       );
+      expect(find.text('Comisión'), findsOneWidget);
+      await tester.tap(boton('Confirmar con tu segundo factor'));
       await asentar(tester);
+      await escribirElCodigo(tester);
       expect(cuerpos, hasLength(1));
       expect(cuerpos.single['instrumentoDestinoId'], instrumento);
+      expect(cuerpos.single['cotizacionId'], cotizacionDelRetiro);
       expect(cuerpos.single.containsKey('factorMfa'), isFalse);
       expect(cuerpos.single['evidenciaMfa'], isNotNull);
+      // El retiro pedido se sigue acá mismo; no se da por acreditado.
+      expect(find.text('Retiro solicitado'), findsOneWidget);
+      expect(find.text('Retiro acreditado'), findsNothing);
     },
   );
 
+  testWidgets('correcto: gratuito lo dice y no cita ninguna cotización', (
+    tester,
+  ) async {
+    final cuerpos = await montar(tester, cuentaDeCobroJson, gratuita: true);
+    await llegarAlCodigo(tester);
+    expect(find.text('Este retiro no tiene costo.'), findsOneWidget);
+    await escribirElCodigo(tester);
+    expect(cuerpos.single.containsKey('cotizacionId'), isFalse);
+  });
+
   testWidgets(
-    'límite: en enfriamiento muestra el aviso con el plazo; pendiente bloquea el botón',
+    'límite: en espera de seguridad avisa el plazo y no deja seguir',
     (tester) async {
       await montar(
         tester,
-        () async => _cuenta(hasta: _ahora.add(const Duration(hours: 30))),
+        () => cuentaDeCobroJson(
+          disponibleDesde: _ahora.add(const Duration(hours: 30)),
+        ),
       );
       expect(
         find.text('Tu cuenta está en espera de seguridad'),
         findsOneWidget,
       );
       expect(find.text('Disponible desde'), findsOneWidget);
+      await teclearMonto(tester, '50');
+      await tester.pump();
+      expect(apagado(tester, 'Ver cuánto recibís'), isTrue);
     },
   );
 
-  testWidgets('límite: una cuenta pendiente de verificación no deja retirar', (
-    tester,
-  ) async {
-    await montar(
+  for (final (estado, texto) in [
+    ('PENDIENTE', 'Pendiente de verificación'),
+    ('EN_REVISION', 'En revisión'),
+    ('RECHAZADA', 'Rechazada'),
+  ]) {
+    testWidgets('límite: cuenta $estado → lo dice, lleva a verla y no retira', (
       tester,
-      () async => _cuenta(estado: EstadoDeInstrumento.pendiente),
-    );
-    expect(find.text('Pendiente de verificación'), findsOneWidget);
-    await teclearMonto(tester, '50');
-    await tester.pump();
-    final boton = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Confirmar con tu segundo factor'),
-    );
-    expect(boton.onPressed, isNull);
-  });
+    ) async {
+      await montar(tester, () => cuentaDeCobroJson(estado: estado));
+      expect(find.text(texto), findsOneWidget);
+      expect(find.text('Ver mi cuenta'), findsOneWidget);
+      await teclearMonto(tester, '50');
+      await tester.pump();
+      expect(apagado(tester, 'Ver cuánto recibís'), isTrue);
+      soloElMonto();
+    });
+  }
 
   testWidgets(
-    'inválido: sin cuenta conocida (o si el puerto falla) se pide el identificador',
+    'límite: sin cuenta → la registra, vuelve, y el monto sigue escrito',
     (tester) async {
-      await montar(
-        tester,
-        () async => throw DioException(requestOptions: RequestOptions()),
+      Map<String, dynamic>? guardada;
+      final (:dio, :adaptador) = dioSimulado();
+      tester.view.physicalSize = const Size(412, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      conRetiroDisponible(adaptador, cuenta: () => guardada);
+      final rutas = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => const PantallaRetirar(cuentaId: cuenta),
+          ),
+          GoRoute(
+            path: rutaMiCuentaDeCobro,
+            builder: (c, _) => Scaffold(
+              body: TextButton(
+                onPressed: () {
+                  guardada = cuentaDeCobroJson();
+                  c.pop();
+                },
+                child: const Text('guardar y volver'),
+              ),
+            ),
+          ),
+        ],
       );
-      // El monto (teclado propio) y el identificador del destino; el código se pide después, no acá.
-      expect(find.byType(TextField), findsNWidgets(2));
-      expect(find.text('Banco de prueba · •••• 4321'), findsNothing);
+      await tester.pumpWidget(
+        conApp(
+          Router.withConfig(config: rutas),
+          dio: dio,
+          extra: [relojDeSesionProvider.overrideWithValue(() => _ahora)],
+        ),
+      );
+      await asentar(tester);
+      await teclearMonto(tester, '50');
+      await tester.pump();
+      expect(find.text('Decinos adónde te mandamos la plata'), findsOneWidget);
+      expect(apagado(tester, 'Ver cuánto recibís'), isTrue);
+      soloElMonto();
+      await tester.tap(find.text('Registrar mi cuenta'));
+      await asentar(tester);
+      await tester.tap(find.text('guardar y volver'));
+      await asentar(tester);
+      expect(find.text('Banco de prueba · •••• 4321'), findsOneWidget);
+      expect(find.text('50'), findsOneWidget);
+      expect(apagado(tester, 'Ver cuánto recibís'), isFalse);
     },
   );
+
+  testWidgets(
+    'inválido: si no se pudo leer la cuenta lo dice y deja reintentar',
+    (tester) async {
+      await montar(tester, cuentaDeCobroJson, sinRed: true);
+      await asentar(tester);
+      expect(find.text('No pudimos leer tu cuenta'), findsOneWidget);
+      expect(find.text('Reintentar'), findsOneWidget);
+      soloElMonto();
+    },
+  );
+
+  testWidgets('los retiros anteriores se ven con su estado', (tester) async {
+    await montar(
+      tester,
+      cuentaDeCobroJson,
+      anteriores: [
+        miRetiroJson(estado: 'EN_PROCESO'),
+        miRetiroJson(
+          orden: '66666666-6666-4666-8666-666666666666',
+          estado: 'PAGADA',
+        ),
+      ],
+    );
+    await asentar(tester);
+    expect(find.text('Tus últimos retiros'), findsOneWidget);
+    expect(find.text('Tu retiro está en proceso'), findsOneWidget);
+    expect(find.text('Retiro acreditado'), findsOneWidget);
+  });
 }

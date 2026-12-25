@@ -12,6 +12,12 @@
     },
     "grupoId": {
       "type": "string"
+    },
+    "usuarioIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
     }
   },
   "required": [

@@ -90,7 +90,6 @@ def emitidos_literal() -> set[str]:
 
 SUFIJO_DLT = ".DLT"
 _OYENTE = re.compile(r"@KafkaListener\s*\((.*?)\)\s*(?:public|void|protected|private|static|\w+\s+\w+\s*\()", re.S)
-_LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
 
 
 def _java(texto: str) -> str:
@@ -180,7 +179,8 @@ def oyentes() -> list[dict]:
                 continue
             sin_comentarios = re.sub(r"//[^\n]*", "", texto)
             for m in _OYENTE.finditer(sin_comentarios):
-                leido = {"archivo": archivo.relative_to(R).as_posix(), "topicos": [], "patrones": [], "ilegibles": []}
+                leido = {"archivo": archivo.relative_to(R).as_posix(), "topicos": [], "patrones": [], "ilegibles": [],
+                         "cuerpo": m.group(1)}
                 for atributo, destino in (("topics", "topicos"), ("topicPattern", "patrones")):
                     for expresion in leer_atributo(m.group(1), atributo):
                         valor = resolver(expresion, archivo.stem, todas)
@@ -189,6 +189,42 @@ def oyentes() -> list[dict]:
                     leido["ilegibles"].append("sin topics ni topicPattern")
                 hallados.append(leido)
     return hallados
+
+
+_DESDE_DONDE = re.compile(r"auto\.offset\.reset\s*[=:]\s*(\w+)")
+
+
+def _del_yml(texto: str) -> str | None:
+    """`spring.kafka.consumer.auto-offset-reset` de un application.yml, por sangria (sin dependencias: corre con `-I`)."""
+    camino: list[tuple[int, str]] = []
+    for linea in texto.splitlines():
+        m = re.match(r"^( *)([\w.-]+):\s*([^#]*)", linea)
+        if not m:
+            continue
+        sangria = len(m.group(1))
+        camino = [(n, c) for n, c in camino if n < sangria] + [(sangria, m.group(2))]
+        if ".".join(c for _, c in camino) == "spring.kafka.consumer.auto-offset-reset":
+            return m.group(3).strip().strip("\"'") or None
+    return None
+
+
+def sin_punto_de_partida() -> list[str]:
+    """Los @KafkaListener que no declaran desde donde lee un grupo nuevo: ni en `properties` ni en su application.yml.
+
+    Sin declararlo vale el `latest` de Kafka: la primera vez que se enciende, el servicio pierde lo ya publicado.
+    """
+    faltan = []
+    for o in oyentes():
+        if _DESDE_DONDE.search(o["cuerpo"]):
+            continue
+        servicio = (R / o["archivo"]).parents
+        main = next((p for p in servicio if p.name == "main"), None)
+        yml = main / "resources" / "application.yml" if main else None
+        valor = _del_yml(yml.read_text(encoding="utf-8")) if yml and yml.is_file() else None
+        if valor != "earliest":
+            faltan.append(f"{o['archivo']}: lee {o['topicos'] or o['patrones']} y su application.yml dice "
+                          f"{valor or 'nada'} (se espera spring.kafka.consumer.auto-offset-reset: earliest)")
+    return faltan
 
 
 def consumidos(publicados: set[str]) -> set[str]:

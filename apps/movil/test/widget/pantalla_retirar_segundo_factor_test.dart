@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
 import '../comun.dart';
+import '../comun_retiro.dart';
 
 const _cuenta = '11111111-1111-4111-8111-111111111111';
 const _destino = '22222222-2222-4222-8222-222222222222';
@@ -85,6 +86,7 @@ void main() {
       ),
     );
     var numero = 0;
+    conRetiroDisponible(adaptador);
     adaptador.onPost('/sesiones/desafios', (s) {
       if (desafioRechazado != null) {
         return s.reply(desafioRechazado.$1, {
@@ -131,18 +133,11 @@ void main() {
         extra: [relojDeSesionProvider.overrideWithValue(() => ahora)],
       ),
     );
-    await tester.pump();
-    await tester.pump();
+    await asentar(tester);
   }
 
   Future<void> pedirElCodigo(WidgetTester tester, {String monto = '50'}) async {
-    await teclearMonto(tester, monto);
-    await tester.enterText(find.byType(TextField).at(1), _destino);
-    await tester.pump();
-    await tester.tap(
-      find.widgetWithText(FilledButton, 'Confirmar con tu segundo factor'),
-    );
-    await asentar(tester);
+    await llegarAlCodigo(tester, monto: monto);
   }
 
   Future<void> escribirElCodigo(WidgetTester tester, String codigo) async {
@@ -206,7 +201,14 @@ void main() {
         );
         expect((r.cuerpo['monto'] as Map)['monto'], '50.00');
         expect(r.clave, ligadura['claveIdempotencia']);
-        expect(find.text('Tu retiro quedó instruido.'), findsOneWidget);
+        // El costo se cotizó antes, con la MISMA clave, y el retiro lo cita (AP-CU11-10/12).
+        final cotizar = pedidos.singleWhere(
+          (p) => p.ruta == '/billetera/cotizaciones',
+        );
+        expect(cotizar.cuerpo['operacion'], 'RETIRO');
+        expect(cotizar.clave, r.clave);
+        expect(r.cuerpo['cotizacionId'], cotizacionDelRetiro);
+        expect(find.text('Retiro solicitado'), findsOneWidget);
       },
     );
 
@@ -275,8 +277,9 @@ void main() {
     testWidgets('doble toque en confirmar: un solo desafío', (tester) async {
       await montar(tester);
       await teclearMonto(tester, '50');
-      await tester.enterText(find.byType(TextField).at(1), _destino);
       await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Ver cuánto recibís'));
+      await asentar(tester);
       final boton = find.widgetWithText(
         FilledButton,
         'Confirmar con tu segundo factor',
@@ -290,21 +293,21 @@ void main() {
       );
     });
 
-    testWidgets(
-      'si la persona cambia el monto, el desafío abierto se descarta',
-      (tester) async {
-        await montar(tester);
-        await pedirElCodigo(tester);
-        expect(find.byType(CampoOTP), findsOneWidget);
-        await teclearMonto(tester, '5'); // 505: otro retiro
-        await tester.pump();
-        expect(find.byType(CampoOTP), findsNothing);
-        expect(
-          find.widgetWithText(FilledButton, 'Confirmar con tu segundo factor'),
-          findsOneWidget,
-        );
-      },
-    );
+    testWidgets('si la persona cambia el monto, el desafío abierto se descarta', (
+      tester,
+    ) async {
+      await montar(tester);
+      await pedirElCodigo(tester);
+      expect(find.byType(CampoOTP), findsOneWidget);
+      await teclearMonto(tester, '5'); // 505: otro retiro
+      await tester.pump();
+      expect(find.byType(CampoOTP), findsNothing);
+      // El costo que se vio era de otro monto: hay que volver a verlo antes de confirmar.
+      expect(
+        find.widgetWithText(FilledButton, 'Ver cuánto recibís'),
+        findsOneWidget,
+      );
+    });
 
     testWidgets(
       '«Cambiar monto o cuenta» vuelve al formulario sin perder lo escrito',
@@ -314,7 +317,12 @@ void main() {
         await tester.tap(find.text('Cambiar monto o cuenta'));
         await tester.pump();
         expect(find.byType(CampoOTP), findsNothing);
-        expect(find.text(_destino), findsOneWidget);
+        expect(find.text('Banco de prueba · •••• 4321'), findsOneWidget);
+        expect(find.text(_destino), findsNothing);
+        expect(
+          find.widgetWithText(FilledButton, 'Confirmar con tu segundo factor'),
+          findsOneWidget,
+        );
       },
     );
 
@@ -345,7 +353,7 @@ void main() {
           hasLength(1),
         );
         expect(deRuta(r'/verificacion'), hasLength(1));
-        expect(find.text('Tu retiro quedó instruido.'), findsOneWidget);
+        expect(find.text('Retiro solicitado'), findsOneWidget);
       },
     );
   });
@@ -417,7 +425,7 @@ void main() {
           find.widgetWithText(FilledButton, 'Confirmar y retirar'),
         );
         await asentar(tester);
-        expect(find.text('Tu retiro quedó instruido.'), findsOneWidget);
+        expect(find.text('Retiro solicitado'), findsOneWidget);
       },
     );
 
@@ -468,10 +476,15 @@ void main() {
         );
         await pedirElCodigo(tester);
         await escribirElCodigo(tester, '123456');
-        // No hay «reintentar con la misma evidencia»: se gastó. Vuelve el botón de confirmar.
+        // No hay «reintentar con la misma evidencia»: se gastó. Y el rechazo liberó la clave a
+        // la que estaba atada la cotización: se vuelve a ver el costo antes de confirmar.
         expect(find.text('Reintentar el retiro'), findsNothing);
         expect(
           find.widgetWithText(FilledButton, 'Confirmar con tu segundo factor'),
+          findsNothing,
+        );
+        expect(
+          find.widgetWithText(FilledButton, 'Ver cuánto recibís'),
           findsOneWidget,
         );
       },
