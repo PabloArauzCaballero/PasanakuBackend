@@ -218,7 +218,7 @@ abstract class BaseDeGarantia {
         var outbox = new Outbox("garantia");
         return new bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente(
                 datos,
-                new CU25DeclararIncumplimiento(datos, repositorio, outbox, Reloj.delSistema(), PLAZO_DE_DESCARGO),
+                new CU25DeclararIncumplimiento(datos, repositorio, outbox, Reloj.delSistema(), SIN_FERIADOS, 5, 5),
                 repositorio,
                 outbox,
                 Reloj.delSistema());

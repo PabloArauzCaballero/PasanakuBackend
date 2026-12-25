@@ -109,7 +109,7 @@ class CUIndicadoresDeMoraTest extends BaseDeAportes {
                         .total())
                 .isEqualByComparingTo(tardeAntes.total());
         var calculado = leer(d ->
-                        new IndicadoresDeMora(repositorio, Reloj.delSistema()).calcular(d, PeriodoDeTablero.dia(hoy())))
+                        new IndicadoresDeMora(repositorio, personas, Reloj.delSistema(), MINIMOS).calcular(d, PeriodoDeTablero.dia(hoy())))
                 .get(2);
         assertThat(calculado.indicador().codigo()).isEqualTo("PENDIENTES_COBRADOS_PROPIO");
         assertThat(calculado.reconstruible()).as("corrige lo ya publicado").isTrue();
