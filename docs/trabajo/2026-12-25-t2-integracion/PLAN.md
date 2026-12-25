@@ -19,8 +19,8 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Unir E7, E1, E3, E5, E6, E2 y E4 | no quedan rutas sin resolver | `git diff --diff-filter=U --name-only` → vacío | EN CURSO |
-| H1.S1.M2 | Regenerar los derivados | segunda corrida sin cambios | generadores dos veces, `git status` igual | TODO |
+| H1.S1.M1 | Unir E7, E1, E3, E5, E6, E2 y E4 | no quedan rutas sin resolver | `git diff --diff-filter=U --name-only` → vacío | HECHO |
+| H1.S1.M2 | Regenerar los derivados | segunda corrida sin cambios | generadores dos veces, `git status` igual | HECHO |
 | H1.S1.M3 | Unir E8 a E12 | no quedan rutas sin resolver | igual que M1 | TODO |
 
 ### H1.S2 — Compilación y base
@@ -28,11 +28,11 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Base desde cero | aplica sin errores | `sql/aplicar.sql` y semillas dos veces → 0 | TODO |
-| H1.S2.M2 | Deriva y humo | sin FALLA | `verificaciones.sql` y `prueba_humo.sql` | TODO |
-| H1.S2.M3 | Backend compila | código 0 | `./gradlew testClasses` | TODO |
-| H1.S2.M4 | Suites de módulos tocados | verde | `./gradlew test` por módulo | TODO |
-| H1.S2.M5 | Webs compilan y prueban | verde | `yarn typecheck`, `yarn test:front` | TODO |
+| H1.S2.M1 | Base desde cero | aplica sin errores | `sql/aplicar.sql` y semillas dos veces → 0 | HECHO |
+| H1.S2.M2 | Deriva y humo | sin FALLA | `verificaciones.sql` y `prueba_humo.sql` | HECHO |
+| H1.S2.M3 | Backend compila | código 0 | `./gradlew testClasses` | HECHO |
+| H1.S2.M4 | Suites de módulos tocados | verde | `./gradlew test` por módulo | A MEDIAS: publicidad en rojo por E3/E7 |
+| H1.S2.M5 | Webs compilan y prueban | verde | `yarn typecheck`, `yarn test:front` | HECHO |
 | H1.S2.M6 | App compila y prueba | verde | `flutter analyze`, `flutter test` | TODO |
 | H1.S2.M7 | Guardias del repositorio | verde | guardias de `ci.yml` | TODO |
 
@@ -45,14 +45,14 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Stack local arriba | todos los servicios sanos | `/actuator/health` de cada uno → UP | TODO |
-| H2.S1.M2 | a · cargar saldo y su asiento | debe = haber | recorrido `a` | TODO |
+| H2.S1.M1 | Stack local arriba | todos los servicios sanos | `/actuator/health` de cada uno → UP | HECHO |
+| H2.S1.M2 | a · cargar saldo y su asiento | debe = haber | recorrido `a` | HECHO |
 | H2.S1.M3 | b · pagar por QR a un negocio | el negocio lo ve | recorrido `b` | TODO |
-| H2.S1.M4 | c · retirar y su asiento | debe = haber | recorrido `c` | TODO |
+| H2.S1.M4 | c · retirar y su asiento | debe = haber | recorrido `c` | A MEDIAS: falta repetir con el arreglo de E1 |
 | H2.S1.M5 | d · alta de proveedor y subusuario | permiso ajeno → 403/404 | recorrido `d` | TODO |
 | H2.S1.M6 | e · publicar, comprar, chatear, entregar, cobrar | el negocio cobra una vez | recorrido `e` | TODO |
-| H2.S1.M7 | f · ticket con operador | queda cerrado | recorrido `f` | TODO |
-| H2.S1.M8 | g · operador con autenticador | entra con código | recorrido `g` | TODO |
+| H2.S1.M7 | f · ticket con operador | queda cerrado | recorrido `f` | HECHO |
+| H2.S1.M8 | g · operador con autenticador | entra con código | recorrido `g` | A MEDIAS: falta el enrolamiento de E12 |
 
 ## H3 — Roto a propósito y latencia
 **CA:** Dado un fallo provocado, cuando ocurre, entonces no se duplica ni se pierde dinero.
