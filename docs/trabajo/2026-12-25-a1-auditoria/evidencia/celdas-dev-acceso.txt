@@ -1,0 +1,12 @@
+dev d3d7f9ca5 · mismos servicios
+[FAIL] olvido_de_clave (2s) una persona con saldo pide recuperar su clave: responde 202; pedidos en la base 0 -> 0 (sin pedido, nadie la va a ayudar)
+[FAIL] edades_y_nombres (30s) {'cumple 18 mañana': '202 INCOMPLETO_KYC', 'cumple 18 hoy': '202 INCOMPLETO_KYC', 'nace mañana': '202 INCOMPLETO_KYC', 'año 1800': '202 INCOMPLETO_KYC', '29 de febrero inexistente': '400 AP-VAL-02', 'nombre de espacios': '202 INCOMPLETO_KYC', 'nombre emoji': '202 INCOMPLETO_KYC', 'nombre html': '202 INCOMPLETO_KYC', 'nombre con ñ y tilde': '202 INCOMPLETO_KYC', 'nombre de 61': '400 AP-VAL-01', 'clave de 7': '400 AP-VAL-01', 'campo de más (rol)': '400 AP-VAL-02'}; revisar: ['cumple 18 mañana', 'nace mañana', 'año 1800', 'nombre de espacios', 'nombre emoji', 'nombre html']
+[PASS] dos_altas_iguales (2s) 5 altas iguales a la vez: ['202 INCOMPLETO_KYC', '409 AP-BD-01', '409 AP-BD-01', '409 AP-BD-01', '409 AP-BD-01']; cuentas 1
+[PASS] adivinar_codigo_de_correo (2s) 8 códigos malos: ['422 AP-CU01-09', '422 AP-CU01-09', '422 AP-CU01-09', '422 AP-CU01-09', '422 AP-CU01-09', '422 AP-CU01-09', '422 AP-CU01-09', '422 AP-CU01-09']; el bueno después: 422 AP-CU01-09
+[PASS] existe_o_no (3s) cuenta real 422 AP-CU04-01 en 138 ms; inexistente 422 AP-CU04-01 en 125 ms; mismo mensaje True
+[FAIL] bloquear_a_otra_persona (3s) la dueña entra (200); un tercero falla 6 veces desde otro teléfono: ['422 AP-CU04-01', '422 AP-CU04-01', '422 AP-CU04-01', '422 AP-CU04-01', '422 AP-CU04-05', '422 AP-CU04-02']; la dueña, con su clave y su teléfono de siempre: 422 AP-CU04-02 «Tu cuenta esta bloqueada temporalmente por seguridad.»
+[FAIL] refresco_robado (2s) primer uso 200; el mismo refresco otra vez 401 AP-SES-01; la sesión después: 200
+
+### repetición con la prueba corregida (el FAIL de refresco_robado de arriba era de la prueba: reusaba dentro de los 10 s de gracia)
+[FAIL] menor_con_billetera (5s) 15 años: aprobar -> 200 APROBADA; cuenta [['ACTIVO', 'BASICO', '2011-12-25']]; billetera SI; la ficha del operador (404) muestra la edad: no
+[PASS] refresco_robado (45s) primer uso 200; el mismo refresco 35 s después 401 AP-SES-01; el refresco hijo 401 AP-SES-01; el token de acceso a los 2 s 401 y a los 10 s 401

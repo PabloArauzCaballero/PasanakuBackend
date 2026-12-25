@@ -114,16 +114,40 @@ def transferencia_textos():
     return all(not v.startswith("5") for v in d.values()) and d["141 letras"].startswith("4"), str(d)
 @caso
 def nucleo_muere_a_mitad():
-    fijar("ana", "50.00"); t0 = total(); T = tok("ana"); ks = [str(uuid.uuid4()) for _ in range(20)]
+    fijar("caro", "50.00"); t0 = total(); T = tok("caro"); ks = [str(uuid.uuid4()) for _ in range(20)]
     def una(k):
-        try: return transferir("ana", "beto", "1.00", token=T, idem=k).estado
+        try: return transferir("caro", "beto", "1.00", token=T, idem=k).estado
         except Exception as e: return type(e).__name__
     with cf.ThreadPoolExecutor(4) as x:
         fs = [x.submit(una, k) for k in ks]; time.sleep(.35); subprocess.run(["docker", "kill", "aportaya-nucleo-financiero"], capture_output=True); antes = [f.result() for f in fs]
     subprocess.run(["docker", "start", "aportaya-nucleo-financiero"], capture_output=True); fin = time.time() + 120
     while time.time() < fin and subprocess.run(["docker", "inspect", "-f", "{{.State.Health.Status}}", "aportaya-nucleo-financiero"], capture_output=True, text=True).stdout.strip() != "healthy": time.sleep(1)
-    time.sleep(3); desp = [una(k) for k in ks]; s = saldo("ana"); cuenta = lambda l: {str(e): l.count(e) for e in dict.fromkeys(l)}
-    return s == 30 and total() == t0, f"20 envíos con muerte a mitad: {cuenta(antes)}; repetidos con la misma clave: {cuenta(desp)}; saldo 50 -> {s} (esperado 30); total {t0} -> {total()}"
+    sano = time.time(); malas = 0  # el contenedor ya dice estar sano: cuanto tarda la entrada publica en volver a encontrarlo
+    while time.time() < sano + 150:
+        if c.http("GET", f"/billetera/{E['caro']['cta']}/saldo", T).estado == 200: break
+        malas += 1; time.sleep(.5)
+    volvio = time.time() - sano; desp = [una(k) for k in ks]; s = saldo("caro"); cuenta = lambda l: {str(e): l.count(e) for e in dict.fromkeys(l)}
+    return s == 30 and total() == t0, f"20 envíos con muerte a mitad: {cuenta(antes)}; repetidos con la misma clave: {cuenta(desp)}; saldo 50 -> {s} (esperado 30); total {t0} -> {total()}; con el servicio ya sano, la entrada siguio fallando {volvio:.0f} s ({malas} intentos)"
+@caso
+def dependencias_caidas():
+    """Pausa cada dependido, intenta mover plata, lo devuelve y repite con la MISMA clave: cada operación tiene que ocurrir una vez."""
+    fijar("caro", "50.00"); t0 = total(); T = tok("caro"); d, mal = {}, []
+    for dep in ("aportaya-kafka", "aportaya-redis", "aportaya-tarifas", "aportaya-identidad", "aportaya-grupos", "aportaya-postgres"):
+        k = str(uuid.uuid4()); s0 = saldo("caro"); subprocess.run(["docker", "pause", dep], capture_output=True); i0 = time.time()
+        try:
+            try: x = cod(transferir("caro", "beto", "1.00", token=T, idem=k))
+            except Exception as e: x = type(e).__name__
+        finally: seg = time.time() - i0; subprocess.run(["docker", "unpause", dep], capture_output=True)
+        fin = time.time() + 60; y = None
+        while time.time() < fin:
+            try: y = transferir("caro", "beto", "1.00", token=T, idem=k)
+            except Exception: y = None
+            if y and y.estado == 201: break
+            time.sleep(1)
+        vuelta = time.time() - fin + 60; s1 = saldo("caro")
+        d[dep[9:]] = f"caído: {x} en {seg:.1f} s; al volver: {cod(y) if y else 'sin respuesta'} a los {vuelta:.0f} s; movió {s0 - s1}"
+        if s0 - s1 != 1 or seg > 20: mal.append(dep[9:])
+    return not mal and total() == t0, f"{json.dumps(d, ensure_ascii=False)}; total {t0} -> {total()}; revisar: {mal}"
 @caso
 def funciones_de_operador():
     t = tok("ana"); a = E["beto"]["cta"]; tr = c.uno(f"SELECT transaccion_id FROM nucleo_financiero.movimiento_billetera WHERE cuenta_billetera_id='{a}' LIMIT 1") or str(uuid.uuid4())
@@ -140,8 +164,8 @@ def sesion_cerrada():
 @caso
 def cuadre():
     des = c.uno("SELECT count(*) FROM (SELECT asiento_id FROM nucleo_financiero.movimiento_contable GROUP BY 1 HAVING sum(debe) <> sum(haber)) x")
-    mal = c.uno("SELECT count(*) FROM nucleo_financiero.cuenta_billetera WHERE saldo_disponible < 0 OR saldo_retenido < 0")
-    return des == mal == "0", f"asientos descuadrados {des}; billeteras en negativo {mal}"
+    mal = c.uno("SELECT count(*) FROM nucleo_financiero.cuenta_billetera WHERE (saldo_disponible < 0 OR saldo_retenido < 0) AND NOT permite_saldo_negativo")
+    return des == mal == "0", f"asientos descuadrados {des}; billeteras de personas en negativo {mal}"
 
 if __name__ == "__main__":
     preparar_grupo(); fallas = 0

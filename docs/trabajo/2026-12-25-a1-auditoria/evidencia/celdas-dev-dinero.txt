@@ -1,0 +1,42 @@
+dev d3d7f9ca5 · 17 servicios reales, PostgreSQL 16, Kafka, Kong, NGINX · S3 y buzón de correo son dobles · datos sintéticos
+
+### ataques_dinero.py, corrida 1
+   prep P1: PASS
+   prep P2: PASS
+   prep P3: PASS
+[PASS] recarga_limites (1s) {'cero': '422 AP-CU10-08', 'negativa': '400 AP-VAL-01', 'tres decimales': '400 AP-VAL-01', 'sin decimales': '400 AP-VAL-01', 'numero y no texto': '400 AP-VAL-01', 'otra moneda': '422 AP-DOM-01', 'moneda inventada': '400 AP-VAL-02', 'gigante': '422 AP-CU40-02', 'mas digitos que la base': '400 AP-VAL-01', 'texto': '400 AP-VAL-01'}; mínimo 0,01 -> 201 PENDIENTE; aceptados o con 500: []
+[PASS] recarga_doble_pago (1s) 8 pagos a la vez, claves distintas: ['200', '200', '200', '200', '200', '200', '200', '200']; acreditó 10.00
+[PASS] recarga_ajena (0s) {'ver': '404 AP-CU10-09', 'pagar': '422 AP-CU10-05', 'acreditar a mano': '403 AP-SEG-01', 'pedir en cuenta ajena': '422 AP-CU10-04'}
+[PASS] lectura_ajena (0s) {'/billetera/{}/saldo': '422 AP-CU13-01', '/billetera/{}/movimientos': '422 AP-CU13-01', '/billetera/{}/extracto?desde=2026-12-01&hasta=2026-12-25': '422 AP-CU15-03', '/contabilidad/reversos': '403 AP-SEG-01', '/billetera/bloqueos': '403 AP-SEG-01', '/billetera/recargas': '403 AP-SEG-01', '/custodia/conciliaciones': '403 AP-SEG-01', 'sin token': '401'}
+[FAIL] transferencia_limites (1s) {'cero': '422 AP-BD-03', 'negativa': '400 AP-VAL-01', 'un centavo de más': '422 AP-CU12-01', 'tres decimales': '400 AP-VAL-01', 'USD': '422 AP-DOM-01', 'a sí misma': '201', 'alias inexistente': '422 AP-CU12-02', 'sin clave': '400 AP-VAL-02'}; 0,01 -> 201; saldo exacto -> 201, queda 0.00; total 50.00 -> 50.00
+[PASS] transferencia_cuenta_ajena (0s) beto mueve la plata de ana: 422 AP-CU12-02 / 422 AP-CU12-02; saldo 50.00
+[PASS] transferencia_sobregiro_simultaneo (2s) 10 a la vez por todo el saldo: 1 pasan; ['201', '422 AP-CU12-01', '422 AP-CU12-01', '422 AP-CU12-01', '422 AP-CU12-01', '422 AP-CU12-01', '422 AP-CU12-01', '422 AP-CU12-01', '422 AP-CU12-01', '422 AP-CU12-01']; queda 0.00; total 100.00 -> 100.00
+[PASS] transferencia_doble_toque (1s) 8 toques, misma clave: ['201', '201', '201', '201', '201', '201', '201', '201']; saldo 50 -> 45.00; misma clave, otro importe: 422 AP-CU12-06; repetida después: 201
+[PASS] transferencias_cruzadas (5s) 40 cruzadas: {201: 40} en 4.8 s; total 155.00 -> 155.00
+[PASS] transferencia_textos (0s) {'emoji': '201', '140 letras': '201', '141 letras': '400 AP-VAL-01', 'vacío': '201', 'etiqueta html': '201', 'nulo': '422 AP-BD-03', 'comilla': '201'}
+[ERROR] nucleo_muere_a_mitad (22s) KeyError: 'disponible'
+[FAIL] funciones_de_operador (0s) {'reverso': '503 AP-BOR-02', 'bloqueo': '503 AP-BOR-02', 'cierre diario': '503 AP-BOR-02', 'acreditar rescate': '503 AP-BOR-02', 'pago a tercero': '503 AP-BOR-02'}
+[FAIL] sesion_cerrada (3s) cerrar 204; transferir después 503 AP-BOR-02; token alterado 401
+[FAIL] cuadre (0s) asientos descuadrados 0; billeteras en negativo 1
+
+### ataques_dinero.py, corrida 2
+[FAIL] funciones_de_operador (0s) {'reverso': '503 AP-BOR-02', 'bloqueo': '503 AP-BOR-02', 'cierre diario': '503 AP-BOR-02', 'acreditar rescate': '503 AP-BOR-02', 'pago a tercero': '503 AP-BOR-02'}
+[FAIL] sesion_cerrada (3s) cerrar 204; transferir después 503 AP-BOR-02; token alterado 401
+[ERROR] nucleo_muere_a_mitad (0s) KeyError: 'disponible'
+[ERROR] nucleo_muere_a_mitad (0s) KeyError: 'disponible'
+[PASS] cuadre (0s) asientos descuadrados 0; billeteras de personas en negativo 0
+
+### ataques_dinero.py, corrida 3
+[PASS] funciones_de_operador (1s) {'reverso': '403 AP-SEG-01', 'bloqueo': '403 AP-SEG-01', 'cierre diario': '403 AP-SEG-01', 'acreditar rescate': '403 AP-SEG-01', 'pago a tercero': '403 AP-SEG-01'}
+[PASS] sesion_cerrada (3s) cerrar 204; transferir después 401; token alterado 401
+[FAIL] nucleo_muere_a_mitad (17s) 20 envíos con muerte a mitad: {'502': 4, '422': 2, '503': 14}; repetidos con la misma clave: {'422': 20}; saldo 50 -> 50.00 (esperado 30); total 160.00 -> 160.00; con el servicio ya sano, la entrada siguio fallando 2 s (3 intentos)
+[FAIL] nucleo_muere_a_mitad (72s) 20 envíos con muerte a mitad: {'422': 9, '503': 11}; repetidos con la misma clave: {'422': 20}; saldo 50 -> 50.00 (esperado 30); total 160.00 -> 160.00; con el servicio ya sano, la entrada siguio fallando 52 s (102 intentos)
+[PASS] cuadre (0s) asientos descuadrados 0; billeteras de personas en negativo 0
+
+### ataques_dinero.py, corrida 4
+[PASS] nucleo_muere_a_mitad (69s) 20 envíos con muerte a mitad: {'201': 5, '502': 4, '503': 11}; repetidos con la misma clave: {'201': 20}; saldo 50 -> 30.00 (esperado 30); total 160.00 -> 160.00; con el servicio ya sano, la entrada siguio fallando 53 s (104 intentos)
+[PASS] dependencias_caidas (9s) {"kafka": "caído: 201 en 0.1 s; al volver: 201 a los 0 s; movió 1.00", "redis": "caído: 500 en 1.0 s; al volver: 201 a los 0 s; movió 1.00", "tarifas": "caído: 201 en 0.1 s; al volver: 201 a los 0 s; movió 1.00", "identidad": "caído: 201 en 0.1 s; al volver: 201 a los 0 s; movió 1.00", "grupos": "caído: 422 AP-CU12-02 en 3.0 s; al volver: 201 a los 0 s; movió 1.00", "postgres": "caído: 422 AP-CU12-02 en 3.0 s; al volver: 201 a los 0 s; movió 1.00"}; total 180.00 -> 180.00; revisar: []
+[PASS] cuadre (0s) asientos descuadrados 0; billeteras de personas en negativo 0
+
+Notas: en las corridas 1 y 2, nucleo_muere, funciones_de_operador y sesion_cerrada dieron 503 porque Kong todavía no encontraba a núcleo.
+En la 3, los 422 son AP-CU40-03: la propia prueba agotó el tope mensual de operaciones de ana. La negativa de la corrida 1 es la cuenta puente del sistema, que lo permite.
