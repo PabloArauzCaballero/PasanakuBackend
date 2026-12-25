@@ -198,7 +198,7 @@ entity "instruccion_libro" as inslib {
   --
   origen_tipo : VARCHAR(10) <<CK: ORDEN | RESCATE, IDX>>
   origen_id : UUID <<IDX, polimorfica>>
-  tipo : VARCHAR(10) <<CK: RETENER | LIBERAR | DEBITAR | ACREDITAR>>
+  tipo : VARCHAR(10) <<CK: RETENER | LIBERAR | DEBITAR | ACREDITAR | RENDIR>>
   usuario_id : UUID
   cuenta_billetera_id : UUID
   monto : DECIMAL(14,2) <<CK: > 0>>
