@@ -910,14 +910,19 @@ esquema, y deja las tres variables en `/opt/aportaya/secretos/alarmas-cuenta-ser
 `ssh -L 3310:127.0.0.1:3310 <usuario>@<servidor>`, y abrir `http://localhost:3310` con `admin` y la clave. Los tableros son de solo
 lectura: se cambian en `despliegue/observabilidad/grafana/generar_tableros.py`. Publicarlo con dominio es decisión de Pablo.
 
-**Cuánto ocupa** (medido con cinco servicios informando; con los 17 hay que volver a medir):
+**Cuánto ocupa** (30 minutos, 107 muestras, los 17 servicios encendidos con tráfico de prueba y los cuatro tableros abiertos; no es la
+máquina de TEST ni carga de usuarios):
 
-| Servicio | Memoria usada | Tope |
-| --- | --- | --- |
-| `grafana` | 187 a 203 MiB | 512 MiB |
-| `prometheus` | 38 a 53 MiB | 512 MiB |
-| `otel-collector` | 78 MiB (antes 216, sin `GOMEMLIMIT`) | 256 MiB |
-| `alarmas` | 14 MiB | 96 MiB |
+| Servicio | Mediana | Máximo | Tope |
+| --- | --- | --- | --- |
+| `grafana` | 286 MiB | 354 MiB | 512 MiB |
+| `prometheus` | 177 MiB | 243 MiB, y seguía subiendo | 512 MiB |
+| `otel-collector` | 144 MiB | 170 MiB | 256 MiB |
+| `alarmas` | 14 MiB | 17 MiB | 96 MiB |
+
+Conviene mirar «Memoria de Prometheus» (tablero «Java y base de datos») el primer día: en media hora no llegó a su techo. Si se acerca
+al tope, lo primero a recortar en `despliegue/observabilidad/prometheus.yml` son los tramos de `http_server_requests_milliseconds_bucket`
+(14.559 de 21.645 series). También los usan los indicadores de operación del backoffice: con menos tramos, el p95 es menos fino.
 
 Prometheus guarda 15 días o 2 GB, lo que se cumpla primero.
 
