@@ -329,6 +329,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 181 | TEST | Un reintento de una salida de dinero devuelve el resultado de la primera, aunque otro servicio no responda | E1, E2, E3, E4, E6 |
 | 182 | PRODUCCIÓN | Un servicio que no contesta se distingue siempre de un «no» en mensajes, alarmas y bandejas; una sola pieza común | E6 y dueñas de cada servicio |
 | 183 | TEST | Los mensajes de error entre servicios usan un texto propio y fijo, también en los registros | E6 |
+| 184 | PRODUCCIÓN | Un reclamo con devolución se cierra solo con la devolución de ese reclamo ya autorizada (provisional) | E5 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
