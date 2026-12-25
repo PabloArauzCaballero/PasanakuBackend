@@ -15,7 +15,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -35,7 +35,6 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 
 /** CU-83 con la cadena REAL de correo contra PostgreSQL y un doble HTTP local de Gmail. Solo datos sinteticos. */
@@ -74,9 +73,7 @@ abstract class BaseDeCorreoPorGmail extends BaseDeNotificaciones {
     }
 
     protected CU83DespacharLote lote(boolean correoHabilitado, int tope, int reservado) {
-        var contenedor = BaseDePrueba.contenedor();
-        var fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        var fuente = ComoElServicio.conRol("svc_notificaciones");
         var gestor = new DataSourceTransactionManager(fuente);
         var datos = new Datos(DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES));
         String base = "http://127.0.0.1:" + gmailDoble.getAddress().getPort();

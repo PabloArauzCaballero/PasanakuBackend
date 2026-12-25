@@ -213,6 +213,10 @@ Dado un GRUPO_COMPLETO que salió por PUSH con el CORREO de respaldo
 Cuando el envío PUSH va a la cola muerta
 Entonces sale el CORREO y la bandeja sigue con UNA fila
 
+Dado un integrante sin push y con CORREO verificado
+Cuando llega GRUPO_COMPLETO, que no es obligatorio
+Entonces queda en la app y no gasta un correo
+
 Dado un integrante sin ningún canal externo verificado
 Cuando llega GRUPO_COMPLETO
 Entonces sale solo por la bandeja (IN_APP) y ningún externo
