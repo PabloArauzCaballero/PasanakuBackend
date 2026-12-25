@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.transparencia.aplicacion.CU74EvaluarInsignias.EntradaEvaluacion;
 import bo.aportaya.transparencia.dominio.CriterioDeInsignia;
 import java.util.List;
@@ -28,7 +29,8 @@ class CU74RechazosTest extends BaseDeTransparencia {
     private UUID otorgarPrimerPasanaku(Caso c) {
         return transaccion
                 .execute(t -> insigniaCU.evaluar(
-                        new EntradaEvaluacion(c.usuario(), "CICLO_COMPLETADO", List.of(), cicloLimpio()), c.ctx()))
+                        new EntradaEvaluacion(c.usuario(), "CICLO_COMPLETADO", List.of(), cicloLimpio()),
+                        ComoElServicio.operador(c.ctx())))
                 .get(0)
                 .otorgadaId();
     }
@@ -53,7 +55,7 @@ class CU74RechazosTest extends BaseDeTransparencia {
                         "Aporte en fecha",
                         true,
                         java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC)),
-                c.ctx()));
+                ComoElServicio.operador(c.ctx())));
 
         assertThat(rechazaLaBase("DELETE FROM transparencia.evento_reputacion WHERE id = ?", registrado.eventoId()))
                 .contains("R-AUD-01");
@@ -86,7 +88,8 @@ class CU74RechazosTest extends BaseDeTransparencia {
         Caso c = caso();
         otorgarPrimerPasanaku(c);
         var repetida = transaccion.execute(t -> insigniaCU.evaluar(
-                new EntradaEvaluacion(c.usuario(), "CICLO_COMPLETADO", List.of(), cicloLimpio()), c.ctx()));
+                new EntradaEvaluacion(c.usuario(), "CICLO_COMPLETADO", List.of(), cicloLimpio()),
+                ComoElServicio.operador(c.ctx())));
 
         assertThat(repetida).noneMatch(o -> o.esNueva());
         assertThat(contar(
@@ -122,7 +125,8 @@ class CU74RechazosTest extends BaseDeTransparencia {
 
         // Revocada con motivo, la fila sigue estando: es la explicacion que le queda a
         // la persona de por que perdio algo que tenia.
-        transaccion.execute(t -> insigniaCU.revocar(otorgadaId, "El ciclo se anulo por fraude", c.ctx()));
+        transaccion.execute(
+                t -> insigniaCU.revocar(otorgadaId, "El ciclo se anulo por fraude", ComoElServicio.operador(c.ctx())));
         assertThat(contar("SELECT count(*)::int FROM transparencia.insignia_otorgada WHERE id = ?", otorgadaId))
                 .isEqualTo(1);
     }
@@ -135,15 +139,16 @@ class CU74RechazosTest extends BaseDeTransparencia {
         Caso c = caso();
 
         var sinRegla = transaccion.execute(t -> insigniaCU.evaluar(
-                new EntradaEvaluacion(c.usuario(), null, List.of("REFERENTE"), cicloLimpio()), c.ctx()));
+                new EntradaEvaluacion(c.usuario(), null, List.of("REFERENTE"), cicloLimpio()),
+                ComoElServicio.operador(c.ctx())));
         assertThat(sinRegla).isEmpty();
         assertThat(contar(
                         "SELECT count(*)::int FROM transparencia.insignia_otorgada WHERE usuario_id = ?", c.usuario()))
                 .isZero();
 
         // Y revocar algo que no existe no revoca nada de nadie.
-        assertThatThrownBy(() ->
-                        transaccion.execute(t -> insigniaCU.revocar(UUID.randomUUID(), "Motivo cualquiera", c.ctx())))
+        assertThatThrownBy(() -> transaccion.execute(t ->
+                        insigniaCU.revocar(UUID.randomUUID(), "Motivo cualquiera", ComoElServicio.operador(c.ctx()))))
                 .hasMessageContaining("no esta vigente");
     }
 }

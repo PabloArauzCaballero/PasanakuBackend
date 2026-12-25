@@ -53,7 +53,7 @@ public class SiembraDeOperadores {
     @EventListener(ApplicationReadyEvent.class)
     public void alArrancar() {
         if (!lista.isBlank() || !archivo.isBlank()) {
-            Thread.ofVirtual().name("siembra-de-operadores").start(this::correr);
+            Thread.ofPlatform().daemon().name("siembra-de-operadores").start(this::correr);
         }
     }
 

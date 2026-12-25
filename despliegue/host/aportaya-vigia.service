@@ -1,0 +1,11 @@
+[Unit]
+Description=Vigia de AportaYa (arranca lo apagado, reinicia lo colgado, avisa)
+Documentation=file:///opt/aportaya/repo/despliegue/host/README.md
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/aportaya/bin/vigia.sh
+TimeoutStartSec=15min
+Nice=5
