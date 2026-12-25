@@ -394,7 +394,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 246 | PRODUCCIÓN | Un día se puede cerrar cuadrado: la custodia se concilia contra el saldo de ese día | E15, R7, Contabilidad |
 | 247 | PRODUCCIÓN | Un pedido sobre datos personales se cierra solo con constancia de lo hecho | E18, R4 |
 | 248 | PRODUCCIÓN | El borrado o la anonimización se ejecuta en cada servicio y respeta lo que hay que conservar | por repartir, R4 |
-| 249 | PRODUCCIÓN | «Salir» en las webs no dice que la sesión se cerró si el servidor no lo confirmó | E10, R6 |
+| 249 | PRODUCCIÓN (a TEST si llega con lo visual) | «Salir» en las webs no dice que la sesión se cerró si el servidor no lo confirmó | E10, R6 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
