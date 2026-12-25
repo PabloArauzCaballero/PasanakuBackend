@@ -162,3 +162,19 @@ En `dev` hay poco de lo pedido: la tienda de la app, el QR del autenticador al i
 3. Grafana publicado en internet con clave, o solo por túnel.
 4. Asiento de las transferencias y del cobro de publicidad (con Contabilidad).
 5. Dominio de los enlaces cortos, y contenido y precio de los paquetes.
+
+## Segunda tanda (pedido del 2026-12-25, 05:15 UTC — `SEGUNDA-TANDA.md`)
+
+Bloque aparte, no frena la primera tanda. Reparto del usuario: E13 (RBAC raíz y segregación), E14 (ERP comercial), E15 (asiento automático y extracto descargable), E16 (motor de tableros). Todo LEÍDO en `dev` d3d7f9ca5.
+
+| # | Qué pidió | Veredicto | Evidencia | Se encuentra |
+|---|---|---|---|---|
+| ST-1 | RBAC con roles raíz y segregación de funciones (risk, marketing y los de una app bancaria) | A MEDIAS | 51 roles en `infra/seeders/minimos/10-roles-y-permisos.json` (SUPER_ADMIN, RISK_MANAGER, FINANCE_MANAGER, AUDITOR_READONLY…); pares incompatibles en `ReglasDeGobiernoDeRoles.java` y CU08ParesIncompatiblesTest. Falta ver si cubren la matriz de SoD que pide el usuario | Sistemas › Personal y accesos |
+| ST-2 | Padrón de usuarios con datos ofuscados | HECHO EN DEV (parcial) | `apps/backoffice/src/app/rutas/cumplimiento/participantes/`: `directorio-de-participantes.ts`, `revelar-dato.ts` (contacto enmascarado, revelar con justificación) | Cumplimiento › Participantes |
+| ST-3 | Correos obligatorios a los superusuarios del backoffice | **NO HECHO** | Problema conocido de #993/E12: `notificaciones` suprime todo aviso por correo porque ningún servicio registra el correo como canal verificado. Afecta también a estos correos | — |
+| ST-4 | ERP comercial (backoffice comercial) con esos roles | A MEDIAS | `servicios/erp` (CU-100 a 106) y pantallas en `apps/backoffice/src/app/rutas/contabilidad/` (presupuesto, compras, cobros, activos, estados). Es contabilidad, no un backoffice comercial separado con los roles nuevos. Lo arma E14 | Contabilidad |
+| ST-5 | Asiento contable automático para cada hecho, contabilidad bancaria al depositar | A MEDIAS | Recarga y entrega dejan asiento; transferencia entre personas y cobro de publicidad, no (ejecutado en la primera tanda). «Para cada cosa» no está. Lo completa E15 | Libro de asientos (rama E11) |
+| ST-6 | Extracto de movimientos descargable por la persona, como banco | A MEDIAS | `GET /billetera/{cuentaId}/extracto` (CU-15) y pantalla `lista_del_extracto.dart` en la app. No encontré exportación a archivo (PDF/CSV) descargable; es lectura en pantalla. Lo completa E15 | Billetera › Extracto |
+| ST-7 | Motor de tableros como el de alovida | A MEDIAS | Grafana con cuatro tableros (#979, rama E6), accesible solo por túnel. Un motor de tableros propio en el producto lo arma E16 | Sistemas › Proveedores (enlace) |
+
+**No se copia nada de alovida** (regla de la casa): «como el de alovida» se toma como referencia de alcance, no de código.

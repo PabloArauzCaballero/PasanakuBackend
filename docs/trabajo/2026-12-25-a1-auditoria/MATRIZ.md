@@ -328,3 +328,86 @@ Las celdas de mayor daño que hoy no tienen prueba, no tienen código o ya falla
 8. M4-P: coincidencia en listas. **Sin pantalla.**
 9. M6-L: «Por liberar» suma ventas sin entregar.
 10. O10-P: dos cuentas en el mismo teléfono.
+
+---
+
+# Bloque de la segunda tanda (E13–E16) y flujos agregados en vivo
+
+Se suman a la pasada final. Los flujos en vivo (G-*) ya los ejecutó A1 contra `dev`; los de la segunda tanda (ST-*) se ejecutan cuando sus ramas entren.
+
+## G1 · Recuperar el acceso de una persona — daño 3 (ejecutado por A1; dueña E17)
+| ID | Pasos | Resultado esperado | Estado |
+|---|---|---|---|
+| G1-F | Persona que olvidó la clave pide recuperarla desde la app | Recupera y entra | A confirmar la corrección (control pendiente, E17) |
+| G1-P | Pedir para un correo inexistente; dos pedidos seguidos | Misma respuesta neutra, sin revelar cuentas | OK: respuesta neutra |
+| G1-L | Correo con mayúsculas y espacios | Normaliza y responde igual | Sin cubrir |
+
+## G2 · Datos del alta en el servidor — daño 2 (ejecutado por A1; dueña E17)
+| ID | Pasos | Resultado esperado | Estado |
+|---|---|---|---|
+| G2-F | Alta de una persona adulta con datos válidos | Cuenta activa | CU01Test; A1 |
+| G2-P | Alta por la API con fecha o nombre fuera de rango | Validación en el servidor | Control pendiente (E17) |
+| G2-L | 18 justos vs. 17 y 364 días; nombre de 60 vs. 61; clave de 7 | Límite dicho en palabras | A1: largo y clave sí se validan; la fecha, pendiente |
+
+## G3 · Freno de ingreso — daño 3 (ejecutado por A1; dueña E17)
+| ID | Pasos | Resultado esperado | Estado |
+|---|---|---|---|
+| G3-F | La persona se equivoca y vuelve a entrar | Entra con su clave | A1 |
+| G3-P | Intentos fallidos repetidos contra una cuenta | Frenar el abuso sin bloquear a la titular legítima | Control pendiente (E17) |
+| G3-L | 4.º y 5.º intento; minuto 29 y 31 del bloqueo | Límite y liberación claros | A1: los umbrales existen |
+
+## G4 · Reembolso de un aporte — daño 1
+| ID | Pasos | Resultado esperado | Prueba |
+|---|---|---|---|
+| G4-F | Operador reversa un aporte cobrado; se reembolsa | Contra-asiento, saldo devuelto, aviso | CU14RevertirAporte, CU19ReembolsarPago; A1: reversa del ciclo PASS |
+| G4-P | Reembolsar dos veces; reembolsar uno ya reembolsado; reversa con el dependido caído | Un solo reembolso; rechazo claro | CU14ReversaDeAporteTest |
+| G4-L | Reembolso de 0,01; de una cuota con mora; período cerrado | No se pierde el centavo | CU14ReversaConReembolsoSolicitadoTest |
+
+## ST1 · RBAC raíz y segregación de funciones — daño 2
+| ID | Pasos | Resultado esperado | Prueba |
+|---|---|---|---|
+| ST1-F | Un usuario raíz opera dentro de su rol; otro de risk, en el suyo | Cada uno ve y hace solo lo suyo | CU08ParesIncompatiblesTest (rama E13) |
+| ST1-P | Asignar dos roles incompatibles a la vez; un raíz intenta una acción de otro dominio; dato sensible sin justificación | Rechazo; el acceso al dato queda en bitácora | pendiente E13 |
+| ST1-L | Quitar el último raíz; rol sin permisos; 0 y todos los permisos | Nunca queda el sistema sin administrador | pendiente E13 |
+
+## ST2 · Correos obligatorios a superusuarios — daño 2
+| ID | Pasos | Resultado esperado | Prueba |
+|---|---|---|---|
+| ST2-F | Un hecho sensible dispara correo a cada superusuario | Llega a todos | **hoy FALLA: notificaciones suprime el correo sin canal verificado** (E12, leído) |
+| ST2-P | Correo del proveedor caído; dos hechos iguales; superusuario sin correo verificado | Reintenta; no duplica; queda registrado que no salió | pendiente E13/E12 |
+| ST2-L | 0, 1 y muchos superusuarios; correo larguísimo | Sin pérdida silenciosa | pendiente |
+
+## ST3 · Asiento automático y extracto descargable — daño 1
+| ID | Pasos | Resultado esperado | Prueba |
+|---|---|---|---|
+| ST3-F | Cada hecho de dinero deja su asiento; la persona descarga su extracto como archivo | Asiento por hecho; archivo que cuadra con el mayor | pendiente E15. Hoy: recarga y entrega sí; transferencia y publicidad no; extracto solo en pantalla |
+| ST3-P | Hecho sin cuenta en el plan; descarga con el servicio caído; dos descargas a la vez | No se inventa cuenta; el archivo no miente | pendiente E15 |
+| ST3-L | Extracto de 0, 1 y miles de movimientos; mes sin movimientos; importe con `=` al inicio en el CSV | Pagina y no ejecuta fórmulas | pendiente E15 |
+
+## ST4 · ERP comercial — daño 1
+| ID | Pasos | Resultado esperado | Prueba |
+|---|---|---|---|
+| ST4-F | Un usuario de finanzas abre un período, carga una compra y cobra una cuenta | Queda con su asiento | CU100–106 (dev); UI comercial pendiente E14 |
+| ST4-P | Cobrar dos veces el mismo documento; período cerrado; rol sin permiso | Un cobro; 403 | pendiente E14 |
+| ST4-L | Monto 0; moneda extranjera; redondeo | Residuo asignado | pendiente E14 |
+
+## ST5 · Motor de tableros — daño 3
+| ID | Pasos | Resultado esperado | Prueba |
+|---|---|---|---|
+| ST5-F | Un usuario no técnico abre un tablero y ve sus números | Carga con datos reales, sin túnel | pendiente E16. Hoy Grafana solo por túnel |
+| ST5-P | Tablero sin datos; fuente caída; permiso insuficiente | «Sin medición»; 403 | pendiente E16 |
+| ST5-L | Rango de fechas vacío; miles de puntos; medianoche y fin de mes | Sin romper ni mentir | pendiente E16 |
+
+---
+
+# Superficie de contratos entre servicios (de T1, `3dd4a8694`)
+
+Lista de trabajo, **no inventario cerrado** (T1): llamadas HTTP y eventos entre servicios sin pacto consumer-driven. Hoy la ruta existe en el dueño y los campos de primer nivel coinciden; falta la prueba que avise cuando se rompan. Cada dueña escribe el pacto de lo que consume. Ordenado por daño:
+
+1. **Mueven dinero** (arriba de todo): publicidad → nucleo (retención, ejecución, pago al aliado, liberación de la compra); nucleo → tarifas (cotización y aceptación de comisión); evento nucleo → aportes `transaccion_reversada` (sin prueba de ningún lado).
+2. **Deciden si sale o a quién**: entregas → kyc/identidad (titularidad, medida vigente); garantia → aportes (recaudo); nucleo → publicidad (representante, perfil, expediente del socio); nucleo → grupos (resolver-alias); publicidad → nucleo (cuenta bancaria del socio).
+3. **Límites, control y cierre**: cumplimiento → nucleo (consumo de límites); erp → nucleo (saldos del libro, cuentas contables); garantia/organizador → cumplimiento (efecto de reclamos); nucleo → aportes/grupos (cierre de billetera).
+4. **Crear grupo o entrar**: grupos → tarifas (vigentes, ya en prueba por T1); aportes → grupos (admisibilidad); grupos → aportes/garantia/cumplimiento/transparencia/identidad/notificaciones.
+5. **Accesos y vista**: publicidad → identidad (invitar/revocar socio); transparencia → identidad/grupos; conversaciones → publicidad; identidad → kyc; kyc → identidad.
+
+Pactos sin prueba del dueño ni comparación con su contrato (puede romperse en silencio): nucleo → notificaciones (aporte aplicado/no aplicado, saldo); notificaciones → aportes/entregas/grupos; identidad → entregas (step-up de cuenta destino); `identidad-kyc-documento-disponibilidad` y `cumplimiento-publicidad-cribado-resuelto` (sin prueba en ningún lado).
