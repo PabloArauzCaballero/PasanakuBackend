@@ -1,15 +1,15 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 21:38 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 21:52 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
 | 1. Ya fusionada en `dev` | 58 |
-| 2. Aprobada, esperando CI y fusión | 11 |
-| 3. Todavía sin aprobar | 50: 43 en revisión, 1 en trabajo y 6 esperando al usuario |
-| 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 11 |
-| **Total** | **130** |
+| 2. Aprobada, esperando CI y fusión | 16 |
+| 3. Todavía sin aprobar | 43: 34 en revisión, 3 en trabajo y 6 esperando al usuario |
+| 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 12 |
+| **Total** | **129** |
 
 **Capacidad de TEST:** con la casilla actual, unos 7 grupos completos de 4 personas por día, si nadie usa autenticador (28 códigos por grupo; contado por E17 en el código, no medido). Con autenticador no se gasta correo: quien prueba lo
 activa antes de empezar.
@@ -80,31 +80,34 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 ## 2. Aprobada, esperando CI y fusión
 
 - **1** · Segunda confirmación completa en `dev` (#1033, y la cuota: E17 `-h7` con la app `-h4` de E2 en un mismo PR)
-- **18** · Sellado de grupos nuevos (#995; choca con `dev`)
+- **8** · #976 y el libro de asientos de E11 juntos (#1076 en 4711bc003, R5 y R2; sin unión)
+- **18** · Sellado de grupos nuevos (#995 en 1a78aa9d5, R4)
 - **32** · A `test` no llega #989 sin el PR chico de E14 (#1013) (#1074, que incluye #1013)
-- **34** · Datos del registro validados en el servidor (#1098; choca con `dev`)
-- **36** · Alarma por operación sin asiento (#979 y #1026; choca con `dev`)
-- **45** · Un reverso que dejaría a alguien en negativo queda pendiente y visible en Tesorería (#1041 y #1042; choca con `dev`)
-- **46** · Alarma si no queda ningún superusuario a quien avisar (#1026; choca con `dev`)
-- **100** · La cotización del Banco Central avisa antes de vencer (#1092; choca con `dev`)
-- **126** · Moderar aprueba la versión leída: si el contenido cambió, se rechaza y se vuelve a mostrar (#1109)
-- **161** · Los esquemas de eventos coinciden con lo publicado y el CI lo controla (#1147)
-- **174** · Cada control que decide si algo pasa da rojo con una falla puesta a propósito (#1142)
+- **34** · Datos del registro validados en el servidor (#1098, R4; dentro de la 6)
+- **35** · El bloqueo por claves malas no deja afuera a la dueña (#1163 en 99d306f56, R4; dentro de la 6. Falta que R6 levante su rechazo por escrito)
+- **36** · Alarma por operación sin asiento (dentro de la 8)
+- **45** · Un reverso que dejaría a alguien en negativo queda pendiente y visible en Tesorería (dentro de la 8)
+- **46** · Alarma si no queda ningún superusuario a quien avisar (dentro de la 8)
+- **105** · Un reverso no lo pide ni lo autoriza quien participa en la operación (#1174 en c8a576eb2, R5; última unión)
+- **126** · Moderar aprueba la versión leída: si el contenido cambió, se rechaza y se vuelve a mostrar (#1109, R5; dentro de la 8)
+- **132** · La reversa directa de una compra entregada se rechaza salvo que nazca de un reclamo resuelto; la de un pago con QR queda apagada, por omisión (#1174 en c8a576eb2, R5; última unión)
+- **158** · Identidad tiene topes de correo propios (como la 35)
+- **185** · Disolver un grupo, reemplazar a un integrante y traspasar un cupo quedan apagados con sus propios interruptores, y un intento se rechaza después de instalar (#1155, R2; dentro de la 6)
+- **159** · Al transferir se distingue a dos compañeros con el mismo nombre antes de confirmar (#1153 en `dev`; #1138 en 4f4790230, R4)
+- **173** · Las alarmas las recibe una persona por la campana y por correo, y se avisa si el evaluador deja de correr (#1164 en d543fd64a, R3 y R4; la 8 la trae)
 
 ## 3. Todavía sin aprobar
 
 **En revisión** (con PR o rama lista, o aprobado solo en parte):
 
 - **7** · #977 con sucursal validada y alta de proveedor completa (#977 ya en `dev`; falta confirmar el alta de proveedor completa)
-- **8** · #976 y el libro de asientos de E11 juntos (#1076: un P2 y chocaba con `dev`; puede pasar después si la pantalla no entra)
 - **28** · La comisión devengada entra al mayor (#1156: R7 aprobó 91049fa22; por mensaje de la orquestadora, falta escrito)
 - **30** · `CONSUMO_DE_SOCIOS_HABILITADO` encendido (#1156: R7 aprobó 91049fa22; por mensaje de la orquestadora, falta escrito)
-- **35** · El bloqueo por claves malas no deja afuera a la dueña (#1163: conforme de R4; R6 lo rechazó (por F1). Se rehace)
 - **48** · Dar de alta a personal con permisos críticos pide una segunda persona (#1068, y E13 `-h32`)
 - **53** · Si se deshace el pago de una compra, el negocio deja de verla cobrada (E3 (6b24a3641): R2 aprobó; por mensaje de la orquestadora, falta escrito; falta R1)
 - **54** · Si `tarifas` se corta al cotizar, el cobro al negocio se retoma solo (E3 (6b24a3641): R2 aprobó; por mensaje de la orquestadora, falta escrito; falta R1)
 - **56** · Quien aprueba sumar un permiso a un rol ve quiénes lo reciben, y si la lista cambió se vuelve a pedir (E13 `-h32`, sin PR)
-- **58** · Una dependencia caída no hace que Kong deje afuera a un servicio entero (E10, sin subir, con la 209; la revisa R4)
+- **58** · Una dependencia caída no hace que Kong deje afuera a un servicio entero (#995 (E10), R4 conforme con el cambio de Kong; falta decir que la cierra)
 - **64-A** · Reemplazar a un integrante y disolver un grupo quedan apagados hasta estar completos; exigen expediente firme y personas distintas, y el backoffice muestra los grupos trabados (E7 (b9f1ae2f5), la revisa R4; puede pasar después si entra la 185)
 - **70** · Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte; no se revela el motivo si es de prevención de lavado (#1065 ya en `dev`; falta confirmar la parte de E17)
 - **78** · Cada rol sembrado puede terminar las tareas de su cargo en el backoffice, y no hay tarea que ningún rol pueda terminar (#1074 y E13 `-h13`; quedan 83 tareas que no cierran)
@@ -113,31 +116,24 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **94** · Un presupuesto lo aprueba otra persona (`e14-firma-extra-20261225`, la revisa R7)
 - **97** · Un pago al negocio que quedó a mitad se retoma solo cuando `tarifas` vuelve (E3 (6b24a3641): R2 aprobó; por mensaje de la orquestadora, falta escrito; falta R1)
 - **104** · La liquidación de publicidad cubre solo meses terminados, y todo consumo queda facturado o pendiente (unión de E14: R7 aprobó e754bb290; por mensaje de la orquestadora, falta escrito, y la rama avanzó)
-- **105** · Un reverso no lo pide ni lo autoriza quien participa en la operación (#1088, la revisa R3)
 - **116** · Los documentos de identidad los abre solo Cumplimiento (E13 `-h32` y E7, sin PR)
 - **120** · Solo quien atiende hoy un negocio lee sus chats; al perder el acceso deja de leerlos en segundos, y cada negocio ve solo los suyos (E7 (b9f1ae2f5), la revisa R4)
 - **121-A** · Los cobros y pagos del ERP emiten su aviso y se muestran «sin asentar» (`e14-firma-extra-20261225`, la revisa R7)
-- **129** · Dar de alta un proveedor de pagos responde bien por la entrada pública (E13 `-h32`, sin PR)
-- **132** · La reversa directa de una compra entregada se rechaza salvo que nazca de un reclamo resuelto; la de un pago con QR queda apagada, por omisión (E5 `-h16`: R3 aprobó 453405875; por mensaje de la orquestadora, falta escrito)
-- **158** · Identidad tiene topes de correo propios (#1163: conforme de R4; R6 lo rechazó (por F1). Se rehace)
-- **185** · Disolver un grupo, reemplazar a un integrante y traspasar un cupo quedan apagados con sus propios interruptores, y un intento se rechaza después de instalar (#1155, falta que R2 confirme 3819c3f29)
 - **181** · Un reintento de una salida de dinero devuelve el resultado de la primera, aunque otro servicio no responda o se haya cerrado la app (#1160 en `dev` y #1169; falta la app de E2 `-h4`)
-- **159** · Al transferir se distingue a dos compañeros con el mismo nombre antes de confirmar (#1153, conforme de R4; #1138, falta que R4 confirme; #1138 puede pasar después si entra #1153)
-- **173** · Las alarmas las recibe una persona por la campana y por correo, y se avisa si el evaluador deja de correr (#1141 y #1164, falta que R3 confirme)
 - **176** · En las listas del backoffice, abrir una ficha justo después de buscar siempre funciona (#1145, falta R6)
 - **194** · Tope único de duración en el servidor para cada salida de dinero (TEST); consultar y cerrar una operación por su clave, con respuesta exacta (PRODUCCIÓN) (#1170, la revisa R7)
 - **197** · Avisar a la persona cuando su reembolso se cierra porque la cuota ya fue revertida (E12 `-h23`, sin PR; puede pasar después)
 - **198** · La persona titular consulta, responde y apela una medida sobre su propia cuenta, probado con su rol real de base (E17 `-h17`, en curso)
 - **203** · Toda recarga cobrada por el proveedor termina acreditada una sola vez o visible para Tesorería con alarma y aviso, también si se confirma tarde (#1107), con un control que compara lo cobrado por el proveedor con lo acreditado o en revisión (#1107, E6; la revisan R1, R7 y T2)
 - **204** · Pasos previos del pase, con freno si fallan: topics de Kafka declarados creados antes de arrancar, cuentas de servicio resincronizadas y autenticando, eventos sin publicar bajando a cero, y el evaluador de alarmas programado y probado con una alarma real (los frenos ya están en la guía; falta #1164 y repetirlo en el ensayo final)
-- **206** · Los retiros de negocios quedan apagados en todos los ambientes hasta que tengan el mismo control de repetición que los de una persona, en portal y servidor, con el visto de R7 (el freno ya está en la guía; para encenderlos faltan E1 `-h38` y el portal de E3)
-- **209** · El borde distingue un servicio caído de una respuesta de error puntual, y un archivo inexistente se contesta como tal; probado con servicios reales (E10, sin subir (48fd83f73), con la 58; la revisa R4)
+- **209** · El borde distingue un servicio caído de una respuesta de error puntual, y un archivo inexistente se contesta como tal; probado con servicios reales (#995 y #1178)
 - **210** · El detalle de un integrante del grupo responde en la app, respetando quién puede ver el contacto y con qué consentimiento; un control impide lecturas sin transacción en todos los servicios (T1, en curso; la revisa R4)
 - **214** · Cumplimiento resuelve una apelación desde el backoffice, con otra persona, y quien apeló ve el resultado en la app; probado con servicios reales (E16; revisan R6 y R4)
 - **215** · La campana de la app muestra los avisos de la persona, los conserva al cerrar y cuenta bien los no leídos (E8 y V1; revisa R2)
 - **216** · Un control contra listas simuladas se muestra como simulado en el alta y en Cumplimiento, y producción no arranca con ellas (E7; revisan R4 y R2)
 - **217** · Un hecho contable que queda en espera o es rechazado avisa con una alarma a una persona, no solo en el registro (E6 y E14; revisan R3 y R7)
 - **218** · Lo que ve un usuario del negocio en la analítica respeta las sucursales que tiene asignadas (E7; revisa R4)
+- **219** · Los reembolsos de cuota cumplen la misma separación de personas que los reversos y las comisiones (E5; revisa R5)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
 
@@ -151,6 +147,8 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 **En trabajo** (no encontré su PR; le pregunté a cada dueña):
 
 - **202** · Decisión del usuario del 2026-12-25 («Visuales antes de TEST»): la tanda visual está en dev, con pantallas miradas en 360/412/768, claro y oscuro, sin P0 ni P1 de aspecto o ergonomía
+- **224** · Tocar un aviso y «Ver mis grupos» llevan siempre a la pantalla que corresponde (va con la 215)
+- **225** · El detalle de un grupo iniciado dice «En curso» y los indicadores lo cuentan
 
 ## 4. Se cierran en el servidor o en la pasada final
 
@@ -165,3 +163,4 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **99** · Corrida de CI completa y lanzada a mano, sin controles salteados, sobre el commit exacto que pasa (lanzar la corrida completa)
 - **144** · Todos los canales de mensajes y sus colas de error existen antes de levantar los servicios (crear y comparar los canales, paso 5-B)
 - **179** · Ninguna cuota figura pagada sin su cobro en el libro, y las inversiones con el aliado y los retiros de negocios siguen apagados (correr las comprobaciones de los pasos 1-D, 3, 7 y 8)
+- **206** · Los retiros de negocios quedan apagados en todos los ambientes hasta que tengan el mismo control de repetición que los de una persona, en portal y servidor, con el visto de R7 (comprobar que estén apagados, paso 7)

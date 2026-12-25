@@ -734,12 +734,13 @@ sql -c "SELECT schemaname, relname, n_live_tup FROM pg_stat_user_tables WHERE n_
 grep -qx 'SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO' respaldos/valores-de-test.txt && echo SEGUIR || echo "PARAR: cargar SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO en Coolify y repetir el paso 1-D"
 ```
 
-**Control de listas** (condición 216). Lo decidió el usuario: TEST usa listas simuladas, con cartel a la vista. `CRIBADO_LISTAS_SIMULADAS=true` se carga **solo si el pase trae la 216**, que es la que muestra el cartel; `CRIBADO_DOBLE_DISPONIBLE` y `CRIBADO_DOBLE_REGISTROS` no se cargan. En producción, nunca. Cambiar `NUMERO`:
+**Control de listas** (condición 216). Lo decidió el usuario: TEST usa listas simuladas, con cartel a la vista. Antes del pase solo se mira que no haya valores viejos, porque **lo cargado en Coolify le gana al compose**:
 
 ```bash
-git -C repo fetch -q origin refs/pull/NUMERO/head
-if git -C repo show FETCH_HEAD:docker-compose.coolify.yml | grep -q CRIBADO_LISTAS_SIMULADAS; then grep -qx 'CRIBADO_LISTAS_SIMULADAS=true' respaldos/valores-de-test.txt && echo SEGUIR || echo "PARAR: cargarla en true"; else echo "sin la 216: no cargar nada; ningun negocio se aprueba"; fi
+grep -E '^CRIBADO_DOBLE_(DISPONIBLE|REGISTROS)=' respaldos/valores-de-test.txt || echo SEGUIR
 ```
+
+Si muestra alguna, borrarla de Coolify. `CRIBADO_LISTAS_SIMULADAS` **se carga recién en el paso 7**, con la 216 desplegada. En producción, ninguna, nunca.
 
 **Personas restringidas sin aviso, para Cobranzas, si el pase trae #1065.** Antes del pase la tabla de avisos puede no existir, así que se cuenta después (paso 7). Avisarle a Cobranzas: desde esta versión nadie queda restringido
 por un expediente sin constancia de aviso. Quien ya lo estaba sigue así hasta que se le avise o abra su caso en la app; ahí empieza su plazo y la restricción se levanta sola, con motivo `R-GAR-21` y sin nombre
@@ -1188,13 +1189,17 @@ Un servicio sano no alcanza: el gateway tarda hasta un minuto en encontrar a uno
 ```bash
 gateway_ve() {
   docker exec "$1" bash -c '
-    mal=0 n=0
-    for u in $(grep -oE "[a-z-]+\.upstream" /opt/aportaya/kong.yml | sort -u); do
-      exec 3<>/dev/tcp/127.0.0.1/8001; printf "GET /upstreams/%s/health?balancer_health=1 HTTP/1.0\r\nHost: localhost\r\n\r\n" "$u" >&3
-      n=$((n+1)); tail -n 1 <&3 | grep -qE "\"health\":\"HEALTHY\"" || { echo "no lo ve: ${u%.upstream}"; mal=1; }; exec 3>&-
-    done; [ "$n" -ge 17 ] && [ $mal = 0 ] && echo SEGUIR || echo ESPERAR'
+    mal=0 n=0; f=/opt/aportaya/kong.yml
+    pedir() { exec 3<>"/dev/tcp/$1/$2" && printf "GET %s HTTP/1.0\r\nHost: localhost\r\n\r\n" "$3" >&3 && timeout 5 cat <&3; exec 3>&-; }
+    if grep -qE "^ *host: [a-z-]+\.upstream" $f; then
+      for u in $(grep -oE "[a-z-]+\.upstream" $f | sort -u); do n=$((n+1))
+        pedir 127.0.0.1 8001 "/upstreams/$u/health?balancer_health=1" 2>/dev/null | grep -qE "\"health\":\"HEALTHY\"" || { echo "no lo ve: ${u%.upstream}"; mal=1; }; done
+    else
+      for h in $(sed -nE "s/^  host: ([a-z-]+)$/\1/p" $f | sort -u); do n=$((n+1))
+        pedir "$h" 8080 /actuator/health/readiness 2>/dev/null | head -1 | grep -q " 200" || { echo "no contesta: $h"; mal=1; }; done
+    fi; [ "$n" -ge 17 ] && [ $mal = 0 ] && echo SEGUIR || echo ESPERAR'
 }
-for i in $(seq 30); do V=$(gateway_ve "$(docker ps --format '{{.Names}}' | grep '^gateway-' | head -1)"); [ "$(tail -1 <<<"$V")" = SEGUIR ] && break; sleep 10; done; echo "$V"
+for i in $(seq 30); do V=$(gateway_ve "$(docker ps --format '{{.Names}}' | grep '^gateway-' | head -1)"); [ "$(tail -1 <<<"$V")" = SEGUIR ] && break; sleep 10; done; sleep 15; echo "$V"
 ```
 
 Tiene que decir `SEGUIR`. Si a los cinco minutos dice `ESPERAR`, nombra a quién no encuentra: mirar ese servicio.
@@ -1269,6 +1274,8 @@ Tiene que decir `healthy`, y una persona de Sistemas tiene que **verla en la cam
 3. **El correo**, recién con la campana comprobada y si ya está `POST /identidad/avisos/superusuarios` (E13, con la corrida 6): `ALARMAS_CORREO_HABILITADO=true`, redesplegar `alarmas`, repetir la prueba y confirmar que llegó a la casilla. Sin esa operación queda en `false`, y se anota que las alarmas llegan solo a la campana.
 4. **Si el evaluador se calla:** `notificaciones` avisa a los 10 minutos (ALR-44). Con `ALARMAS_VIGIA_HABILITADO` sin cargar, queda encendido. Si se caen los dos a la vez, el vigía del servidor los levanta y lo anota en su bitácora, pero **no le avisa a nadie**: el día del pase, una persona mira esa bitácora.
 5. Una cola detenida (ALR-03) suena entre 16 y 18 minutos después de trabarse. Por eso el freno 3 no se reemplaza con la alarma.
+
+**Listas simuladas** (condición 216), si el pase la trae. `CRIBADO_LISTAS_SIMULADAS=true` en Coolify y redesplegar `cumplimiento`. Después, dar de alta un negocio de prueba: tiene que verse el cartel de listas simuladas y llegar hasta aprobado. **Sin el cartel, sacarla.** Trae dos nombres inventados que sí dan coincidencia, a propósito. Sin negocios reales. Si el pase no trae la 216, no se carga y ningún negocio se aprueba.
 
 **Apelaciones** (condición 214), si el pase la trae: para probarla en TEST hacen falta **dos oficiales de Cumplimiento distintos**, porque quien rechazó el descargo no puede resolver la apelación.
 
@@ -1710,10 +1717,14 @@ Una persona del área legal valida los textos legales del sitio y la tabla `AFIR
 - **Devolver un pago hecho con QR** (condición 132): `REVERSO_DE_PAGO_CON_QR_HABILITADO` queda en `false`. Encenderlo lo decide el usuario.
 - **Medidas cautelares:** hasta que se cierre la condición 199, en TEST no se aplica ninguna sobre una cuenta que alguien necesite usar. Avisarle a quien trabaje en Cumplimiento antes de abrir.
 - **Disolución, reemplazo y retiros de negocios:** no se encienden sin las condiciones 195 (los dos primeros) y 196 y 206 (los retiros).
+- **Alta de proveedores de pago** (condición 129): en TEST no se da de alta ninguno.
+- **Cotización por vencer** (condición 100): hasta que avise sola, se mira a mano cada día con la consulta de tipo de cambio del paso 3.
 - **Condiciones que pueden pasar después del pase a TEST** (decisión de la orquestadora del 25/12; si llegan a tiempo, entran igual):
   - **64-A**, grupos trabados y reemplazos con expediente: solo si el pase trae la 185, que los deja apagados.
   - **159**, elegir a la persona de la lista al transferir (#1138): solo si el pase trae #1153, que rechaza un nombre repetido.
   - **8**, el libro de asientos en el backoffice (#1076): solo si esa pantalla no entra en el pase.
+  - **198 y 214**, responder y apelar una medida: solo si se mantiene la regla de no aplicar medidas en TEST.
+  - **161 y 174**, controles del CI: sin requisito.
   - **197**, el aviso de un reembolso cerrado por reversa: sin requisito.
 - **Reversar una cuota pagada por QR** (condiciones 38 y 201): apagado en TEST y en producción. Decidido el 25/12: esa plata vuelve al **saldo** de la persona; el código entra después de TEST. Si el pase trae #1174, probarlo una vez: el servidor lo rechaza con `AP-CU14-13`. Si no lo trae, en TEST **nadie reversa cuotas pagadas por QR**, y se les avisa antes de abrir a quienes pueden pedir o autorizar un reverso.
 - **Pedir ayuda con la cuenta suspendida** (E5 `-h15`): `CUENTA_SUSPENDIDA_PIDE_SOPORTE` queda sin cargar en todos los entornos, hasta que el usuario decida.

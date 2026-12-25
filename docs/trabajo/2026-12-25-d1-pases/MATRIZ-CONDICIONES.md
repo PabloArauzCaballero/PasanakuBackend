@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001; desde las 16:51 UTC, `e0e600dbc`, por #1132). `dev` pasó a `09133123a` a las 17:28 UTC (tramo 1), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 222: 1 cerrada, 25 preparadas, 196 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 227: 1 cerrada, 25 preparadas, 201 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -110,7 +110,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 97 | Un pago al negocio que quedó a mitad se retoma solo cuando `tarifas` vuelve | Abierta | Lo pidió E3; no lo reproduje | E3, E1 | TEST |
 | 98 | Una operación sin tarifa definida se rechaza y queda avisada | Abierta | Lo pidió E1; no lo reproduje | E1 | Producción |
 | 99 | Corrida de CI completa y lanzada a mano, sin controles salteados, sobre el commit exacto que pasa | Abierta | `ci.yml` admite `workflow_dispatch` y ahí no filtra por cambios. La guía la comprueba primero | F1, orquestadora | TEST y producción |
-| 100 | La cotización del Banco Central avisa antes de vencer | Abierta | `CotizacionOficialDiaria` avisa cuando una vuelta falla; no encontré un aviso de «vence pronto». Vale 5 días, valor propuesto sin confirmar por negocio | E18 o E6; el usuario confirma los días | TEST |
+| 100 | La cotización del Banco Central avisa antes de vencer | Abierta | `CotizacionOficialDiaria` avisa cuando una vuelta falla; no encontré un aviso de «vence pronto». Vale 5 días, valor propuesto sin confirmar por negocio Pasa a después de TEST (orquestadora, 25/12) | E18 o E6; el usuario confirma los días | Producción |
 | 101 | Los hallazgos viejos del escaneo de secretos están revisados uno por uno | Preparada | #1077 está en `dev` (`c94359af6`). Según F1, R4 revisó los 102 avisos viejos y ninguno es una credencial real | R4, F1 | TEST y producción |
 | 102 | La cotización de bolivianos a dólares que usa el control de umbrales se carga cada día con su fuente, y avisa si queda vieja | Abierta | Control a comprobar antes de producción; el detalle se lo pasé a la orquestadora | E18; Cumplimiento confirma la fuente y los días | Producción |
 | 103 | El correo se reparte por prioridad y con tope diario antes de prender los avisos de seguridad | Abierta | **Código en `dev` con #1083** (25/12, 17:28 UTC); falta verlo en TEST. Lo está haciendo E12; sin eso no se carga `CONTACTO_LLAVES` | E12 | TEST |
@@ -140,7 +140,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 126 | Moderar aprueba la versión leída: si el contenido cambió, se rechaza y se vuelve a mostrar | Abierta | Lo lleva E16; no lo reproduje | E16 | TEST |
 | 127 | Subir archivos comprueba permiso y peso antes de leer, y mantiene acotada la memoria | Abierta | E9, sin subir; no lo reproduje | E9 | TEST |
 | 128 | Quien dejó un negocio no aprueba devoluciones de ese negocio durante 12 meses | Abierta | Lo llevan E5 y E7; no lo reproduje | E5, E7 | Producción |
-| 129 | Dar de alta un proveedor de pagos responde bien por la entrada pública | Abierta | Lo lleva E13; no lo reproduje | E13 | TEST |
+| 129 | Dar de alta un proveedor de pagos responde bien por la entrada pública | Abierta | Lo lleva E13; no lo reproduje Pasa a después de TEST (orquestadora, 25/12) | E13 | Producción |
 | 130 | La base también limita qué retenciones puede liberar la titular | Abierta | Escrita y probada con SQL directo (`R-BIL-51`), encima de #1105. Falta revisión; va después de TEST | D1 | Producción |
 | 131 | Endurecimiento de funciones y roles de la base, con verificación en la prueba de humo del esquema | Abierta | #1116 (08166ea86). Humo 161 de 161 desde cero, `test` y `dev`; R4 la vuelve a mirar. Va junto con #1071 | D1, revisa R4 | TEST |
 | 132 | La reversa directa de una compra entregada se rechaza salvo que nazca de un reclamo resuelto; la de un pago con QR queda apagada, por omisión | Abierta | E5 `-h14`, detrás de #1088; no lo reproduje. Encender la del QR lo decide el usuario | E5 | TEST |
@@ -188,7 +188,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 157 | La persona suspendida ve de su expediente solo lo que le corresponde para defenderse | Abierta | No lo reproduje | E17 | Producción |
 | 159 | Al transferir se distingue a dos compañeros con el mismo nombre antes de confirmar | Abierta | No lo reproduje | E1, E2 | TEST |
 | 160 | Un reembolso o una devolución de comisión se puede rechazar con motivo | Abierta | No lo reproduje | E5, E11 | Producción |
-| 161 | Los esquemas de eventos coinciden con lo publicado y el CI lo controla | Abierta | No lo reproduje | T1 | TEST |
+| 161 | Los esquemas de eventos coinciden con lo publicado y el CI lo controla | Abierta | No lo reproduje Pasa a después de TEST (orquestadora, 25/12) | T1 | Producción |
 | 163 | Las compras de la empresa desde el importe fijado llevan una firma extra, y el importe lo cambian dos personas | Abierta | No lo reproduje | E14 | Producción |
 | 164 | Los eventos de una misma tanda se publican en el orden en que se escribieron | Abierta | No lo reproduje | T1 | TEST |
 | 166 | Un evento que falla no es pasado por los siguientes del mismo agregado, sin frenar a los demás | Abierta | No lo reproduje | T1 | Producción |
@@ -196,7 +196,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 169 | No se avisa «en espera» una entrega cuyo período ya se completó | Abierta | No lo reproduje | E4 | Producción |
 | 170 | A quien le toca el turno y no tiene cuenta de cobro apta se le avisa antes y cuando queda en espera | Abierta | No lo reproduje | E12 | Producción |
 | 173 | Las alarmas las recibe una persona por la campana y por correo, y se avisa si el evaluador deja de correr | Abierta | No lo reproduje | E6, E13 | TEST |
-| 174 | Cada control que decide si algo pasa da rojo con una falla puesta a propósito | Abierta | No lo reproduje | T1, F1 | TEST |
+| 174 | Cada control que decide si algo pasa da rojo con una falla puesta a propósito | Abierta | No lo reproduje Pasa a después de TEST (orquestadora, 25/12) | T1, F1 | Producción |
 | 175 | Todo adaptador bancario pasa una prueba de contrato: misma clave en cada reintento, respuesta perdida y rechazo tardío | Abierta | No lo reproduje | E1, E4 | Producción |
 | 176 | En las listas del backoffice, abrir una ficha justo después de buscar siempre funciona | Abierta | No lo reproduje | E16 | TEST |
 | 177 | El código para confirmar dinero se envía solo con una operación ya comprobada por el servicio que la va a ejecutar | Abierta | No lo reproduje | E17, E1 | Producción |
@@ -231,6 +231,11 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 216 | Un control contra listas simuladas se muestra como simulado en el alta y en Cumplimiento, y producción no arranca con ellas | Abierta | No lo reproduje | E7, R4, R2, D1 | TEST |
 | 217 | Un hecho contable que queda en espera o es rechazado avisa con una alarma a una persona, no solo en el registro | Abierta | No lo reproduje | E6, E14, R3, R7 | TEST |
 | 218 | Lo que ve un usuario del negocio en la analítica respeta las sucursales que tiene asignadas | Abierta | No lo reproduje | E7, R4 | TEST |
+| 219 | Los reembolsos de cuota cumplen la misma separación de personas que los reversos y las comisiones | Abierta | No lo reproduje | E5, R5 | TEST |
+| 222 | Alarma del fondo de garantía por recargos devueltos; quién cubre la diferencia lo decide el usuario | Abierta | No lo reproduje | E6, R7 | Producción |
+| 223 | Un solo aviso de mora por cuota | Abierta | No lo reproduje | E11, R1 | Producción |
+| 224 | Tocar un aviso y «Ver mis grupos» llevan siempre a la pantalla que corresponde (va con la 215) | Abierta | No lo reproduje | E8, R2, V1 | TEST |
+| 225 | El detalle de un grupo iniciado dice «En curso» y los indicadores lo cuentan | Abierta | No lo reproduje | E11, E2, E16 | TEST |
 
 ## Fuera de la lista, y también frena
 
