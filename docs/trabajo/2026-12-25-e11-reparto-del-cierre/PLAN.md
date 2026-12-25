@@ -30,47 +30,50 @@ y se fue. Nadie gana ni pierde.
 ## Ambigüedades
 | Tema | Supuesto | Quién confirma |
 |---|---|---|
-| Quien se retira con una cuota VENCIDA | Se le devuelve lo aportado menos esa deuda, como dice CU-65 | La orquestadora: ver «Riesgos» |
+| Quien se retira con una cuota VENCIDA | Decidido por la orquestadora el 2026-12-25 (provisorio): se anula si nadie la cubrió; si la cubrió el fondo, se descuenta. Va en un trabajo aparte | El usuario |
 | A dónde va el pago | A la billetera de la persona, no al banco | La orquestadora |
 
 ## H1 — El reparto se paga
 **CA:** Dado un grupo que terminó con una bolsa corta y una persona retirada, cuando corre el reparto, entonces cada uno recibe lo suyo una
 sola vez y la billetera del grupo queda en cero.
-**DoD:** pruebas con PostgreSQL y rol real, y el recorrido con servicios reales. **Estado:** TODO
+**DoD:** pruebas con PostgreSQL y rol real, y el recorrido con servicios reales. **Estado:** A MEDIAS
 
 ### H1.S1 — Esquema y aviso
-**CA:** el aviso sale una vez por grupo y no lleva importes calculados por otros. **DoD:** pruebas de `grupos` y pacto. **Estado:** TODO
+**CA:** el aviso sale una vez por grupo y no lleva importes calculados por otros. **DoD:** pruebas de `grupos` y pacto. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Tabla `reparto_del_cierre` y columna `turno.entrega_id` | Base nueva y base de dev iguales, aplicando dos veces | comparación de las tres bases → 0 diferencias | TODO |
-| H1.S1.M2 | `grupos` guarda de qué entrega fue cada turno | Queda al marcarlo cobrado | `*CU65CicloCompleto*` | TODO |
-| H1.S1.M3 | `grupos.reparto_del_cierre`, una vez por grupo terminado, también los que ya habían terminado | Un aviso por grupo | `*CU65Reparto*` | TODO |
+| H1.S1.M1 | Tabla `reparto_del_cierre` y columna `turno.entrega_id` | Base nueva y base de dev iguales, aplicando dos veces | comparación de las tres bases → 0 diferencias | HECHO |
+| H1.S1.M2 | `grupos` guarda de qué entrega fue cada turno | Queda al marcarlo cobrado | `*CU65CicloCompleto*` | HECHO |
+| H1.S1.M3 | `grupos.reparto_del_cierre`, una vez por grupo terminado, también los que ya habían terminado | Un aviso por grupo | `*CU65Reparto*` | HECHO |
 
 ### H1.S2 — El pago
-**CA:** repetido, desordenado, sin plata o sin billetera, nadie cobra dos veces ni figura pagado sin estarlo. **DoD:** pruebas de `nucleo-financiero`. **Estado:** TODO
+**CA:** repetido, desordenado, sin plata o sin billetera, nadie cobra dos veces ni figura pagado sin estarlo. **DoD:** pruebas de `nucleo-financiero`. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Calcular la bolsa corta y lo aportado desde el libro | 100 y 100 en el ejemplo; sin el asiento de la entrega, se rechaza sin marcar | `*Reparto*` | TODO |
-| H1.S2.M2 | Pagar en orden, con asiento y línea | Debe = haber; billetera del grupo en 0 | ídem | TODO |
-| H1.S2.M3 | Sin plata o sin billetera queda PENDIENTE y se reintenta | Paga cuando llega la plata, una vez | ídem | TODO |
-| H1.S2.M4 | Aviso repetido y dos vueltas a la vez | Un solo pago | ídem | TODO |
+| H1.S2.M1 | Calcular la bolsa corta y lo aportado desde el libro | 100 y 100 en el ejemplo; sin el asiento de la entrega, se rechaza sin marcar | `*Reparto*` | HECHO |
+| H1.S2.M2 | Pagar en orden, con asiento y línea | Debe = haber; billetera del grupo en 0 | ídem | HECHO |
+| H1.S2.M3 | Sin plata o sin billetera queda PENDIENTE y se reintenta | Paga cuando llega la plata, una vez | ídem | HECHO |
+| H1.S2.M4 | Aviso repetido y dos vueltas a la vez | Un solo pago | ídem | HECHO |
 
 ### H1.S3 — Quién lo ve
-**CA:** la persona ve lo suyo y nadie más; Tesorería ve lo pendiente. **DoD:** pruebas web con roles y prueba negativa. **Estado:** TODO
+**CA:** la persona ve lo suyo y nadie más; Tesorería ve lo pendiente. **DoD:** pruebas web con roles y prueba negativa. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Consulta propia | Ajeno: no aparece | `*Reparto*WebTest*` | TODO |
-| H1.S3.M2 | Consulta de Tesorería, con bitácora | Sin permiso: 403 | ídem | TODO |
+| H1.S3.M1 | Consulta propia | Ajeno: no aparece | `*Reparto*WebTest*` | HECHO |
+| H1.S3.M2 | Consulta de Tesorería, con bitácora | Sin permiso: 403 | ídem | HECHO |
+| H1.S3.M3 | (agregada) Qué ve quien se fue mientras espera: estado, cuánto y desde cuándo | Ajeno: no aparece | `*CU65Reparto*`, `*GruposRetiroWebTest*` | HECHO |
 
 ### H1.S4 — Entrega
-**CA:** la cadena entera cierra en cero. **DoD:** recorrido, regresión y PR. **Estado:** TODO
+**CA:** la cadena entera cierra en cero. **DoD:** recorrido, regresión y PR. **Estado:** A MEDIAS
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S4.M1 | Recorrido real con alguien que se va | B recibe 100, C recibe 100, grupo en 0, mayor cuadrado | `ciclo_central_recorrido.py --con-retiro` | TODO |
-| H1.S4.M2 | Regresión, controles y PR | 0 fallos | suites y URL | TODO |
+| H1.S4.M1 | Recorrido real con alguien que se va | B recibe 100, C recibe 100, grupo en 0, mayor cuadrado | `ciclo_central_recorrido.py --con-retiro` | HECHO |
+| H1.S4.M2 | Regresión y controles | 0 fallos | suites | HECHO |
+| H1.S4.M3 | (agregada, revisión de R1 en #1048) Varios pedidos de retiro a la vez | Uno creado; los demás, AP-CU65-01 | `*CU65RetiroContraElCiclo*` | HECHO |
+| H1.S4.M4 | PR | Abierto | URL | A MEDIAS: rama subida; espera el turno de F1 y a sus predecesores |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
-| Alguien se retira con una cuota vencida | Ese período no se completa y el grupo no termina nunca | Preguntar: exigir que la pague antes de irse |
+| Alguien se retira con una cuota vencida | Ese período no se completa y el grupo no termina nunca | Trabajo aparte: la cuota se anula y el período se completa |
 | La persona cierra su billetera mientras espera | No hay a dónde pagarle | Queda PENDIENTE con su motivo, a la vista |

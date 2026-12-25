@@ -94,7 +94,7 @@ class CU65RepartoDelCierreTest extends BaseDeCicloCompleto {
         List<Turno> turnos = turnos(grupo);
         SalidaDe retiro = seVa(turnos.get(2));
 
-        var espera = misRetiros(turnos.get(2)).items();
+        var espera = misRetiros(turnos.get(2), grupo);
         assertThat(espera).singleElement().satisfies(r -> {
             assertThat(r.solicitudId()).isEqualTo(retiro.solicitudId());
             assertThat(r.estado()).isEqualTo(MiRetiroDeGrupo.Estado.ESPERA_AL_CIERRE);
@@ -102,11 +102,11 @@ class CU65RepartoDelCierreTest extends BaseDeCicloCompleto {
             assertThat(r.desde().orElseThrow().toString())
                     .isEqualTo(uno("SELECT max(fecha_entrega_prevista) FROM grupos.periodo WHERE grupo_id = ?", grupo));
         });
-        assertThat(misRetiros(turnos.get(0)).items()).isEmpty();
+        assertThat(misRetiros(turnos.get(0), grupo)).isEmpty();
 
         entregarHastaTerminar(grupo, turnos.subList(0, 2), turnos.get(2));
         assertThat(cerrar()).contains(grupo);
-        assertThat(misRetiros(turnos.get(2)).items()).singleElement().satisfies(r -> {
+        assertThat(misRetiros(turnos.get(2), grupo)).singleElement().satisfies(r -> {
             assertThat(r.estado()).isEqualTo(MiRetiroDeGrupo.Estado.EN_REPARTO);
             assertThat(r.desde()).isEmpty();
         });
@@ -185,16 +185,21 @@ class CU65RepartoDelCierreTest extends BaseDeCicloCompleto {
                 () -> repartos().sinDatoDeEntrega(new Traza(UUID.randomUUID().toString())));
     }
 
-    private static ConsultarMisRetirosDeGrupos.Pagina misRetiros(Turno t) {
+    /** Solo los de ese grupo: la gente de prueba se repite entre los grupos de la clase. */
+    private static List<MiRetiroDeGrupo> misRetiros(Turno t, UUID grupo) {
         var usuario =
                 UUID.fromString(uno("SELECT usuario_id FROM grupos.participante WHERE id = ?", t.participanteId()));
         return comoServicio(() -> new ConsultarMisRetirosDeGrupos(new Datos(dsl), new MisRetirosDeGruposRepositorio())
-                .listar(
-                        Optional.empty(),
-                        20,
-                        ContextoSesion.de(
-                                usuario,
-                                "PARTICIPANTE",
-                                new Traza(UUID.randomUUID().toString()))));
+                        .listar(
+                                Optional.empty(),
+                                20,
+                                ContextoSesion.de(
+                                        usuario,
+                                        "PARTICIPANTE",
+                                        new Traza(UUID.randomUUID().toString()))))
+                .items()
+                .stream()
+                .filter(r -> r.grupoId().equals(grupo))
+                .toList();
     }
 }
