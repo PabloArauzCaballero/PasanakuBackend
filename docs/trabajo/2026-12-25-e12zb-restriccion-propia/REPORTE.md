@@ -21,7 +21,7 @@ ninguna
 ## Evidencia
 ```text
 $ ./gradlew spotlessCheck testBarrido contractTest :servicios:garantia:build :servicios:garantia:integrationTest :servicios:grupos:test :servicios:grupos:webTest
-garantia: 577 pruebas, 0 fallos, 0 errores, 0 salteadas
+garantia: 576 pruebas, 0 fallos, 0 errores, 0 salteadas
 $ los 21 pasos de «La boveda y el esquema no divergen»
 rojos 0
 ```
