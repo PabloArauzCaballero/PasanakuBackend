@@ -6,6 +6,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -104,6 +105,33 @@ class AcuerdosListadoWebTest {
     void sinPermiso() throws Exception {
         mvc.perform(get("/acuerdos").with(Sesiones.como("BILLETERA_VER")).param("grupoId", GRUPO.toString()))
                 .andExpect(status().isForbidden());
+        verifyNoInteractions(cu63);
+    }
+
+    @Test
+    @DisplayName("cancelar una votacion: administrar lo decide el servidor, no la peticion")
+    void cancelar() throws Exception {
+        when(consultas.grupoDelAcuerdo(eq(ACUERDO), any())).thenReturn(Optional.of(GRUPO));
+        when(consultas.administraElGrupo(eq(GRUPO), any())).thenReturn(false);
+        when(cu63.cancelar(eq(ACUERDO), eq(false), any())).thenReturn("CANCELADO");
+
+        mvc.perform(post("/acuerdos/{id}/cancelacion", ACUERDO)
+                        .with(Sesiones.como("PARTICIPANTE"))
+                        .header("Idempotency-Key", CUPO.toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("CANCELADO"));
+        verify(cu63).cancelar(eq(ACUERDO), eq(false), any());
+    }
+
+    @Test
+    @DisplayName("rechaza cancelar sin el permiso de participante (403) y sin sesion (401)")
+    void cancelarSinPermiso() throws Exception {
+        mvc.perform(post("/acuerdos/{id}/cancelacion", ACUERDO)
+                        .with(Sesiones.como("BILLETERA_VER"))
+                        .header("Idempotency-Key", CUPO.toString()))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/acuerdos/{id}/cancelacion", ACUERDO).header("Idempotency-Key", CUPO.toString()))
+                .andExpect(status().isUnauthorized());
         verifyNoInteractions(cu63);
     }
 }

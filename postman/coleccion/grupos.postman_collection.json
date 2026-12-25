@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · grupos",
-    "description": "# AportaYa · grupos\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**44 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · grupos\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**45 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -1371,7 +1371,7 @@
           ],
           "variable": []
         },
-        "description": "## Proponer un acuerdo y abrir su votación\n\nNingun efecto colectivo se ejecuta sin acuerdo aprobado, y el efecto va en la MISMA transaccion que la aprobacion: si el efecto falla, el acuerdo no queda aprobado sin su efecto — que seria un grupo convencido de que decidio algo que no ocurrio.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `proponerAcuerdo` |\n| **Ruta** | `POST /api/v1/acuerdos` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU63-01` | Proponente no habilitado |\n| `AP-CU63-02` | Acuerdo duplicado |\n| `AP-CU63-06` | Traspaso sin entrante |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Proponer un acuerdo y abrir su votación\n\nNingun efecto colectivo se ejecuta sin acuerdo aprobado, y el efecto va en la MISMA transaccion que la aprobacion: si el efecto falla, el acuerdo no queda aprobado sin su efecto — que seria un grupo convencido de que decidio algo que no ocurrio.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `proponerAcuerdo` |\n| **Ruta** | `POST /api/v1/acuerdos` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU63-01` | Proponente no habilitado |\n| `AP-CU63-02` | Acuerdo duplicado |\n| `AP-CU63-06` | Traspaso sin entrante |\n| `AP-CU63-07` | Disolucion no disponible |\n| `AP-CU63-09` | Traspaso no disponible |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"grupoId\": \"{{grupoId}}\",\n  \"tipo\": \"TRASPASO_CUPO\",\n  \"descripcion\": \"descripcion-de-prueba\",\n  \"referenciaAfectadaId\": \"{{referenciaAfectadaId}}\",\n  \"usuarioEntranteId\": \"{{usuarioEntranteId}}\",\n  \"diasVotacion\": 1\n}",
@@ -1462,7 +1462,7 @@
             }
           ]
         },
-        "description": "## Emitir el voto, con el peso de los cupos\n\nEl afectado por el acuerdo vota y su voto QUEDA REGISTRADO, como abstencion con peso cero. Impedirle votar lo dejaria sin constancia de que se presento; dejarlo ponderar convertiria el quorum en una formalidad en los dos casos donde mas importa.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `votarAcuerdo` |\n| **Ruta** | `POST /api/v1/acuerdos/{acuerdoId}/votos` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU63-03` | Voto ya emitido |\n| `AP-CU63-04` | Votacion cerrada |\n| `AP-CU63-05` | Parte interesada |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Emitir el voto, con el peso de los cupos\n\nEl afectado por el acuerdo vota y su voto QUEDA REGISTRADO, como abstencion con peso cero. Impedirle votar lo dejaria sin constancia de que se presento; dejarlo ponderar convertiria el quorum en una formalidad en los dos casos donde mas importa.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `votarAcuerdo` |\n| **Ruta** | `POST /api/v1/acuerdos/{acuerdoId}/votos` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU63-03` | Voto ya emitido |\n| `AP-CU63-04` | Votacion cerrada |\n| `AP-CU63-05` | Parte interesada |\n| `AP-CU63-07` | Disolucion no disponible |\n| `AP-CU63-09` | Traspaso no disponible |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"voto\": \"A_FAVOR\"\n}",
@@ -1482,6 +1482,84 @@
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
               "const esperadas = [201, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cancelarAcuerdo · Cancelar una votación abierta",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/acuerdos/:acuerdoId/cancelacion",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "acuerdos",
+            ":acuerdoId",
+            "cancelacion"
+          ],
+          "variable": [
+            {
+              "key": "acuerdoId",
+              "value": "{{acuerdoId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Cancelar una votación abierta\n\nSolo quien la propuso o quien administra el grupo. Funciona aunque lo que se vota todavía no esté disponible. Repetirla devuelve lo mismo.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `cancelarAcuerdo` |\n| **Ruta** | `POST /api/v1/acuerdos/{acuerdoId}/cancelacion` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU63-01` | No existe |\n| `AP-CU63-08` | Votacion ya terminada |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -1651,7 +1729,7 @@
             }
           ]
         },
-        "description": "## Traspasar un cupo a otro participante\n\nLo ejecuta quien tiene el cupo, con la votacion del grupo APROBADA sobre ese cupo (acuerdo TRASPASO_CUPO con referenciaAfectadaId = cupoId; siempre se exige, decision 2026-10-30). El acuerdo se usa una sola vez.\nEl TURNO no se toca: la posicion en el calendario es del cupo, no de la persona. Si se moviera, traspasar seria una forma de adelantar el propio turno y el orden por calificacion dejaria de significar nada.\nY la deuda no viaja con el cupo: las obligaciones vencidas se quedan con quien las genero. Sin eso, un cupo seria una forma de venderle a alguien la deuda de otro.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `traspasarCupo` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/cupos/{cupoId}/traspasos` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422`, `503` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU64-01` | Cupo no traspasable |\n| `AP-CU64-02` | Saliente con deuda |\n| `AP-CU64-03` | Entrante sin kyc |\n| `AP-CU64-04` | Entrante sin reputacion |\n| `AP-CU64-05` | Acuerdo requerido |\n| `AP-CU64-06` | No es titular |\n| `AP-CU64-04` | Entrante sin reputacion |\n| `AP-CU64-07` | Identidad no disponible |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Traspasar un cupo a otro participante\n\nTodavia no esta disponible: apagado por omision (TRASPASO_DE_CUPO_HABILITADO), responde 422 AP-CU64-08.\nLo ejecuta quien tiene el cupo, con la votacion del grupo APROBADA sobre ese cupo (acuerdo TRASPASO_CUPO con referenciaAfectadaId = cupoId; siempre se exige, decision 2026-10-30). El acuerdo se usa una sola vez.\nEl TURNO no se toca: la posicion en el calendario es del cupo, no de la persona. Si se moviera, traspasar seria una forma de adelantar el propio turno y el orden por calificacion dejaria de significar nada.\nY la deuda no viaja con el cupo: las obligaciones vencidas se quedan con quien las genero. Sin eso, un cupo seria una forma de venderle a alguien la deuda de otro.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `traspasarCupo` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/cupos/{cupoId}/traspasos` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422`, `503` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU64-01` | Cupo no traspasable |\n| `AP-CU64-02` | Saliente con deuda |\n| `AP-CU64-03` | Entrante sin kyc |\n| `AP-CU64-04` | Entrante sin reputacion |\n| `AP-CU64-05` | Acuerdo requerido |\n| `AP-CU64-06` | No es titular |\n| `AP-CU64-08` | Traspaso no disponible |\n| `AP-CU64-04` | Entrante sin reputacion |\n| `AP-CU64-07` | Identidad no disponible |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"usuarioEntranteId\": \"{{usuarioEntranteId}}\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"acuerdoId\": \"{{acuerdoId}}\"\n}",

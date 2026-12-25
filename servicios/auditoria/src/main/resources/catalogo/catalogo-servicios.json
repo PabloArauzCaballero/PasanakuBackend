@@ -251,9 +251,9 @@
       "contrato": {
         "ruta": "servicios/garantia/src/main/resources/openapi/garantia.yaml",
         "titulo": "garantia",
-        "version": "5.1.0",
+        "version": "5.2.0",
         "descripcion": "Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 21
+        "rutas": 24
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -289,9 +289,9 @@
       "contrato": {
         "ruta": "servicios/grupos/src/main/resources/openapi/grupos.yaml",
         "titulo": "grupos",
-        "version": "3.1.0",
+        "version": "3.8.0",
         "descripcion": "Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 43
+        "rutas": 44
       },
       "fuentes": {
         "contrato": "openapi info",

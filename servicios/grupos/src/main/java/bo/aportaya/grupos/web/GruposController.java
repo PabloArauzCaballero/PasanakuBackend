@@ -213,6 +213,7 @@ public class GruposController extends RutasAOtrosServicios {
         // exacto (regla 90.2.8). El reintento no pregunta nada: CU-64 devuelve el traspaso original antes de mirarla.
         boolean reintento =
                 cu64.yaTraspasado(cupoId, Optional.ofNullable(cuerpo.getAcuerdoId()), entranteParticipante, ctx);
+        if (!reintento) cu64.exigirHabilitado();
         var entrante = reintento
                 ? EtapaDelIngreso.SIN_CONSULTAR
                 : EtapaDelIngreso.alTraspasar(

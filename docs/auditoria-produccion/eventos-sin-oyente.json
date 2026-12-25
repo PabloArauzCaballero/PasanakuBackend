@@ -308,6 +308,8 @@
   "erp.tercero_dado_de_alta",
   "garantia.apelacion_presentada",
   "garantia.descargo_presentado",
+  "garantia.disolucion_cancelada",
+  "garantia.reemplazo_cancelado",
   "garantia.reemplazo_ejecutado",
   "garantia.reemplazo_propuesto",
   "grupos.acuerdo_propuesto",

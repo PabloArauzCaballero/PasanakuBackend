@@ -311,6 +311,10 @@ DE_DESARROLLO = {
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encendido, garantia no arranca
     # sin sus parametros financieros, que no tienen valor por defecto (ParametrosDelModeloA, F3.L2.M14).
     "MODELO_A_HABILITADO": "false",
+    # garantia y grupos · CU-66 y CU-67: APAGADO hasta que el reemplazo cambie el titular y la disolucion pague.
+    "REEMPLAZO_Y_DISOLUCION_HABILITADO": "false",
+    # grupos · CU-64: APAGADO hasta recorrer el traspaso con los servicios que le pagan al nuevo titular.
+    "TRASPASO_DE_CUPO_HABILITADO": "false",
     # garantia · expediente automatico de CU-25 por aportes.cuota_en_mora (P-16, EJEC-19b R19-02): ENCENDIDO desde EJEC-19d,
     # cuando grupos expuso el titular del participante (consultarTitularDelParticipante, TitularDelParticipantePorHttp).
     "EXPEDIENTE_AUTOMATICO_HABILITADO": "true",
@@ -625,6 +629,10 @@ DE_ENTORNO = {
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encenderlo exige cargar antes
     # sus parametros financieros, que no tienen valor por defecto: sin ellos garantia no arranca (F3.L2.M14).
     "MODELO_A_HABILITADO": "${MODELO_A_HABILITADO:-false}",
+    # garantia y grupos · CU-66 y CU-67: APAGADO hasta que el reemplazo cambie el titular y la disolucion pague.
+    "REEMPLAZO_Y_DISOLUCION_HABILITADO": "${REEMPLAZO_Y_DISOLUCION_HABILITADO:-false}",
+    # grupos · CU-64: APAGADO hasta recorrer el traspaso con los servicios que le pagan al nuevo titular.
+    "TRASPASO_DE_CUPO_HABILITADO": "${TRASPASO_DE_CUPO_HABILITADO:-false}",
     # garantia · expediente automatico de CU-25 (P-16, EJEC-19b R19-02): ENCENDIDO desde EJEC-19d (grupos expone el titular).
     "EXPEDIENTE_AUTOMATICO_HABILITADO": "${EXPEDIENTE_AUTOMATICO_HABILITADO:-true}",
     "EXPEDIENTE_AVISAR_DE_NUEVO_HABILITADO": "${EXPEDIENTE_AVISAR_DE_NUEVO_HABILITADO:-true}",

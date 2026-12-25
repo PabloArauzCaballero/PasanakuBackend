@@ -641,6 +641,9 @@ CK_AMPLIADOS = {
     # 2026-12-25 · E14 (R-CTB-17): EN_CIERRE, el mes ya no recibe asientos mientras se leen sus totales. Sin esta
     # entrada la base ya aplicada no lo acepta.
     "periodo_contable": ["estado"],
+    # 2026-12-25: condicion 185 — lo iniciado antes de apagar CU-66 y CU-67 se puede cancelar: CANCELADA y CANCELADO.
+    "disolucion_anticipada": ["estado"],
+    "acuerdo": ["estado"],
     # 2026-12-25: E7 — A_MEDIDA, el usuario del socio con permisos elegidos uno por uno (CU-145).
     "representante_socio_comercial": ["rol"],
     # 2026-12-25 · ADR-094: RENDIR acredita la ganancia que el aliado entrego. Sin esta entrada la base ya aplicada la rechaza.

@@ -1,0 +1,29 @@
+$ ./gradlew spotlessCheck testBarrido :servicios:garantia:check :servicios:garantia:integrationTest :servicios:grupos:check :servicios:grupos:integrationTest --continue
+BUILD SUCCESSFUL in 5m 30s
+servicio pruebas fallos errores salteadas
+garantia 571 0 0 0
+grupos 839 0 0 0
+
+$ arranque de cada servicio sin las variables
+interruptor aportaya.garantia.reemplazo-y-disolucion.habilitado=false
+interruptor aportaya.grupos.reemplazo-y-disolucion.habilitado=false
+interruptor aportaya.grupos.traspaso-de-cupo.habilitado=false
+$ TRASPASO_DE_CUPO_HABILITADO=si  (el servicio no arranca)
+Interruptores con un valor que no es exactamente true o false (...): TRASPASO_DE_CUPO_HABILITADO (aportaya.grupos.traspaso-de-cupo.habilitado)
+
+$ esquema de esta rama, dos veces, sobre una base sembrada; comparado con una base nueva
+base origin/test (e0e600dbc): 0 0 | esta rama dos veces: 0 0 0 0 | nueva: 0 0 | diferencia: 0
+base origin/dev (b5a47bbe8): 0 0 | esta rama dos veces: 0 0 0 0 | nueva: 0 0 | diferencia: 0
+
+$ flutter test test/pasanaku test/navegacion test/alianzas test/identidad
+749 en verde, 4 en rojo: mi_cuenta_de_cobro_test.dart, que pide --dart-define=PAGOS_DE_PRUEBA=true
+$ flutter test test/pasanaku/mi_cuenta_de_cobro_test.dart --dart-define=PAGOS_DE_PRUEBA=true
++9: All tests passed!
+
+$ python3 scripts/verificar_{boveda,carriles,contratos_limites,criterios,estados_frontend,frontend,matriz_negativa,narrativas,pruebas_web,rol_real,rutas_frontend,seguridad}.py
+los doce con codigo 0
+$ gitleaks stdin
+no leaks found
+
+$ quien llama a estas operaciones en apps/ (fuera del catalogo de consulta del backoffice)
+disolver, reemplazar: nadie. Traspasar: solo la app, ahora segun traspasoDisponible

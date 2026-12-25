@@ -9,8 +9,7 @@ abstract final class TextosDeLaTienda {
   static const cargando = 'Cargando la tienda';
   static const vacioTitulo = 'Todavía no hay ofertas de aliados';
   static const vacioDetalle =
-      'Cuando un comercio aliado publique algo, lo vas a ver acá. Mientras tanto, '
-      'si querés ceder tu turno, entrá a tu grupo y tocá «Traspasar mi cupo».';
+      'Cuando un comercio aliado publique algo, lo vas a ver acá.';
   static const irAMisGrupos = 'Ir a mis grupos';
   static const cargandoMas = 'Cargando más ofertas';
   static const probarDeNuevo = 'Probar de nuevo';
