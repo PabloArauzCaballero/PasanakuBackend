@@ -23,6 +23,8 @@ import java.util.regex.Pattern;
  *
  * <p>Desde 2.9.0, CUENTA_DESTINO: la persona dice en que cuenta cobra. No mueve plata (monto 0.00); los cinco campos los arma y
  * los verifica {@code entregas}.
+ * <p>Desde 2.27.0, tambien PAGO_CUOTA ({@code destinoId} = la obligacion; la verifica {@code aportes}), PAGO_AUTOMATICO (la
+ * participacion) y COMPRA_EN_MERCADO ({@code destinoId} = la oferta).
  *
  * <p>El texto canonico y el algoritmo son un contrato entre los dos servicios, con el mismo vector de prueba fijo de los dos
  * lados: {@code retiro-v1|cuenta|destino|monto|moneda|clave}, SHA-256 en hexadecimal minuscula. El importe viaja como cadena
@@ -40,6 +42,9 @@ public record LigaduraDeRetiro(
             "PAGO_QR", "pago-qr-v1",
             "TRANSFERENCIA", "transferencia-v1",
             "COMPRA", "compra-v1",
+            "PAGO_CUOTA", "cuota-v1",
+            "PAGO_AUTOMATICO", "pago-automatico-v1",
+            "COMPRA_EN_MERCADO", "mercado-v1",
             "CUENTA_DESTINO", "cuenta-destino-v1");
 
     /** Los propositos de una persona que mueven plata, o deciden adonde va, y se ligan a cuenta, destino, monto, moneda y clave. */
@@ -50,12 +55,17 @@ public record LigaduraDeRetiro(
         return PROPOSITOS.contains(proposito) && !"RETIRO".equals(proposito);
     }
 
+    private static final Map<String, String> AUDIENCIA_POR_PROPOSITO = Map.of(
+            "PAGO_CUOTA", "aportaya-aportes",
+            "PAGO_AUTOMATICO", "aportaya-aportes",
+            "CUENTA_DESTINO", "aportaya-entregas");
+
     /**
-     * A que servicio va dirigida la evidencia: al que ejecuta el acto. La cuenta donde se cobra es de {@code entregas}; lo demas, el
-     * que diga la configuracion (nucleo-financiero).
+     * A que servicio va dirigida la evidencia: al que ejecuta el acto. La cuota, tambien la automatica, es de {@code aportes}; la
+     * cuenta donde se cobra, de {@code entregas}; lo demas, el que diga la configuracion (nucleo-financiero).
      */
     public static String audienciaDe(String proposito, String deLosDemas) {
-        return "CUENTA_DESTINO".equals(proposito) ? "aportaya-entregas" : deLosDemas;
+        return AUDIENCIA_POR_PROPOSITO.getOrDefault(proposito, deLosDemas);
     }
 
     private static final Pattern MONTO = Pattern.compile("^\\d{1,12}\\.\\d{2}$");

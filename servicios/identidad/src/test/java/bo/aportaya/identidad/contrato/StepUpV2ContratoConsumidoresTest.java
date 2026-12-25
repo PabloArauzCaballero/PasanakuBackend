@@ -274,7 +274,8 @@ class StepUpV2ContratoConsumidoresTest {
                                         "1500.00",
                                         "BOB")
                                 .orElseThrow(),
-                        null)
+                        null,
+                        java.util.Optional.empty())
                 .token();
         assertThat(entregas.validar(operador, jwt, pedido("AUTORIZAR_ENTREGA", entrega, "1500.00", "BOB")))
                 .isEmpty();

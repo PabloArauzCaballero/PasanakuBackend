@@ -19,12 +19,14 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.context.TestPropertySource;
 
 /**
  * CU-12 y CU-11 · el pago por QR en un local y el retiro con costo, por HTTP y con el rol real, contra la {@code tarifas}
  * REAL ({@link TarifasReal}). {@link OtrosServicios} solo reenvia: cambia el token de la prueba por uno firmado para la
  * misma persona, y el tarifario GENERAL por el sintetico. Clave, cuerpo y respuesta pasan sin tocar.
  */
+@TestPropertySource(properties = "aportaya.qr.comision-en-el-local=TARIFARIO")
 class CU12ContraTarifasRealTest extends BaseDeNegocioPorQr {
 
     private static final HttpClient HTTP = HttpClient.newHttpClient();
@@ -46,11 +48,11 @@ class CU12ContraTarifasRealTest extends BaseDeNegocioPorQr {
     @BeforeEach
     void reenviar() {
         tarifaDeCompra = TarifasReal.tarifario(dslFixtura, "COMPRA_A_ALIADO", "0.05");
-        tarifaDeRetiro = TarifasReal.tarifario(dslFixtura, "RETIRO_ACREDITADO", "0.03");
+        tarifaDeRetiro = TarifasReal.tarifario(dslFixtura, "RETIRO_EJECUTADO", "0.03");
         clavesUsadas.clear();
         otros.tarifasReal = (ruta, clave, cuerpo) -> {
             clavesUsadas.add(String.valueOf(clave));
-            String codigo = cuerpo.contains("RETIRO_ACREDITADO") ? tarifaDeRetiro : tarifaDeCompra;
+            String codigo = cuerpo.contains("RETIRO_EJECUTADO") ? tarifaDeRetiro : tarifaDeCompra;
             var pedido = HttpRequest.newBuilder(URI.create(TarifasReal.url() + ruta))
                     .header("Authorization", "Bearer " + TarifasReal.token(persona, "PARTICIPANTE", "BILLETERA_OPERAR"))
                     .header("Content-Type", "application/json")
@@ -207,8 +209,8 @@ class CU12ContraTarifasRealTest extends BaseDeNegocioPorQr {
     void cotizacionAjenaEnElRetiro() throws Exception {
         UUID clave = UUID.randomUUID();
         var cien = EscenarioDeRetiro.bob("100.00");
-        UUID deTarifas = v3("cotizacion|RETIRO_ACREDITADO|" + billetera + "|" + cien + "|" + clave);
-        plantar(tarifaDeRetiro, "RETIRO_ACREDITADO", "ORDEN_RETIRO", billetera, deTarifas);
+        UUID deTarifas = v3("cotizacion|RETIRO_EJECUTADO|" + billetera + "|" + cien + "|" + clave);
+        plantar(tarifaDeRetiro, "RETIRO_EJECUTADO", "ORDEN_RETIRO", billetera, deTarifas);
 
         var vista = enviar(
                 persona,

@@ -190,9 +190,8 @@ public class CU04StepUp {
                 ? desafio.emitir(ctx.usuarioId(), tipo, destino)
                 : desafio.emitir(ctx.usuarioId(), tipo);
         Instant vence = ahora.plus(VIDA_DEL_DESAFIO);
-        // La politica de fila de desafio_step_up solo admite al sistema: la persona no lee ni escribe sus desafios. Lo
-        // escribe
-        // el proceso, solo lo que dura la sentencia y siempre a nombre de quien esta en la sesion (como los codigos).
+        // La politica de fila de desafio_step_up solo admite al sistema: la persona no lee ni escribe sus desafios.
+        // Lo escribe el proceso, lo que dura la sentencia y a nombre de quien esta en la sesion (como los codigos).
         datos.conContexto(
                 ctx,
                 dsl -> Datos.comoSistema(dsl, () -> {
@@ -245,7 +244,7 @@ public class CU04StepUp {
                 .orElseThrow(
                         () -> new ErrorDeNegocio(CodigoError.de(4, 8), "Ese desafio ya se uso, vencio o no es tuyo."));
         // Tambien al cerrar: un desafio abierto antes de recuperar la clave no firma nada despues.
-        EsperaTrasRecuperarClave.exigirCumplida(
+        var recuperada = EsperaTrasRecuperarClave.exigirCumplida(
                 datos, accesos, a.proposito(), enfriamientoDelFactor, reloj.ahora(), ctx);
         if (!desafio.validar(ctx.usuarioId(), a.tipoDeFactor(), valor)) {
             throw new ErrorDeNegocio(CodigoError.de(4, 4), "Ese codigo ya no sirve. Pedi uno nuevo.");
@@ -258,7 +257,8 @@ public class CU04StepUp {
                 vigenciaDeLaEvidencia,
                 LigaduraDeRetiro.audienciaDe(a.proposito(), audiencia),
                 a.atadura(),
-                a.huellaDeLigadura());
+                a.huellaDeLigadura(),
+                recuperada);
         UUID jti = jtiDe(emitida.token());
         if (AtaduraDeEvidencia.PROPOSITO.equals(a.proposito())) {
             // REV-13 B4: la emision de una evidencia de OPERADOR deja rastro, en la MISMA transaccion (outbox, regla

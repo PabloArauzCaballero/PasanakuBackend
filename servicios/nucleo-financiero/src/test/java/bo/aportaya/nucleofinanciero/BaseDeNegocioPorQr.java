@@ -61,7 +61,7 @@ abstract class BaseDeNegocioPorQr extends BaseConRolReal {
                 "/socios/interno/" + socio + "/representantes/" + quien,
                 200,
                 """
-                {"socioId":"%s","usuarioId":"%s","rol":"%s","estadoSocio":"%s"}"""
+                {"socioId":"%s","usuarioId":"%s","rol":"%s","estadoSocio":"%s","sucursalesPermitidas":[]}"""
                         .formatted(socio, quien, rol, estado));
     }
 

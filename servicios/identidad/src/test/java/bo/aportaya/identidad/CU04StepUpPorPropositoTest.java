@@ -66,7 +66,17 @@ class CU04StepUpPorPropositoTest extends BaseDeReplicasDeIdentidad {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"RETIRO", "PAGO_QR", "TRANSFERENCIA", "COMPRA", "CUENTA_DESTINO"})
+    @ValueSource(
+            strings = {
+                "RETIRO",
+                "PAGO_QR",
+                "TRANSFERENCIA",
+                "COMPRA",
+                "PAGO_CUOTA",
+                "PAGO_AUTOMATICO",
+                "COMPRA_EN_MERCADO",
+                "CUENTA_DESTINO"
+            })
     @DisplayName(
             "rls · con svc_identidad la evidencia sale con su proposito y con la huella del pacto, y sirve una vez")
     void cadaActoConSuProposito(String proposito) throws Exception {
@@ -102,7 +112,9 @@ class CU04StepUpPorPropositoTest extends BaseDeReplicasDeIdentidad {
         UUID usuario = persona();
         var stepUp = replica(Reloj.delSistema()).stepUp();
         var deUnRetiro = delVector("RETIRO", pacto().path("vector"));
-        for (String proposito : new String[] {"PAGO_QR", "TRANSFERENCIA", "COMPRA", "CUENTA_DESTINO"}) {
+        for (String proposito : new String[] {
+            "PAGO_QR", "TRANSFERENCIA", "COMPRA", "PAGO_CUOTA", "PAGO_AUTOMATICO", "COMPRA_EN_MERCADO", "CUENTA_DESTINO"
+        }) {
             assertThatThrownBy(() -> comoServicio(() -> stepUp.abrir(proposito, como(usuario))))
                     .isInstanceOfSatisfying(
                             ErrorDeNegocio.class,
@@ -166,6 +178,6 @@ class CU04StepUpPorPropositoTest extends BaseDeReplicasDeIdentidad {
         for (String p : LigaduraDeRetiro.PROPOSITOS) {
             huellas.add(delVector(p, pacto().path("vector")).huella());
         }
-        assertThat(huellas).hasSize(5);
+        assertThat(huellas).hasSize(8);
     }
 }

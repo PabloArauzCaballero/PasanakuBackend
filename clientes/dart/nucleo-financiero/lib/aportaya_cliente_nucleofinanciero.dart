@@ -21,6 +21,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/cierre_por_revisar.d
 export 'package:aportaya_cliente_nucleofinanciero/src/model/cobro_qr_recarga.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/conciliacion_en_lista.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/confirmacion_de_compra.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/confirmacion_de_mercado.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/consumo_de_limite.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/consumo_de_limites.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/cuenta_bancaria_de_socio.dart';
