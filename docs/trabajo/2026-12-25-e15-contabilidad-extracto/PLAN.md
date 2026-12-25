@@ -45,9 +45,10 @@
 | H2.S1.M4 | `-h3` · Período puesto por la base; un mes cerrado no recibe nada | Prueba con cierre simultáneo, en los dos órdenes | `integrationTest --tests '*CU24Periodo*'` | HECHO |
 | H2.S1.M5 | `-h3` · Cierre y balance suman los asientos viejos; no se cierra con huecos | Totales por fecha y R-CTB-20 | la misma, y `:servicios:erp:integrationTest` | HECHO |
 | H2.S1.M6 | `-h6` · Asientos de negocios encendidos, o el servicio no arranca | Guardia y compose | `test --tests '*GuardiaDeAsientosDeSocios*'` | A MEDIAS |
-| H2.S1.M7 | `-h7` · La cuota por QR reembolsada vuelve al saldo de la persona | Asiento y movimiento, una vez | `integrationTest --tests '*Reembolso*'` | A MEDIAS |
-| H2.S1.M8 | `aportes` dice EJECUTADO solo cuando la plata se movió | Aprobado sin devolver no figura ejecutado | pruebas de `aportes` y `nucleo-financiero` | TODO |
+| H2.S1.M7 | `-h7` · La cuota por QR reembolsada vuelve al saldo de la persona | Asiento y movimiento, una vez | `integrationTest --tests '*Reembolso*'` | BLOQUEADO: `DECISION_REQUIRED`, a dónde vuelve la plata (el dueño). `-h7` queda descartada |
+| H2.S1.M8 | `aportes` dice EJECUTADO solo cuando la plata se movió | Aprobado sin devolver no figura ejecutado | pruebas de `aportes` y `nucleo-financiero` | A MEDIAS (`-h19`, sobre #1159; escrito, sin compilar) |
 | H2.S1.M9 | Transferencia entre personas, propia, con la regla de E11 (`-h5`) | Un asiento por transferencia, sostenido por la base | `integrationTest --tests '*Transferencia*'` | A MEDIAS |
+| H2.S1.M10 | `-h18` (#1156) · Condiciones 28 y 30: el devengo usa la subcuenta y uno republicado no duplica | Un devengo, un asiento, con mensajes viejos y nuevos | `:servicios:nucleo-financiero:integrationTest`, `:servicios:tarifas:integrationTest` | A MEDIAS (faltan las suites en su punta) |
 
 ## H2b — Segundo pase: motor de reglas en datos
 **CA:** Dado un hecho económico, cuando llega, entonces sus cuentas salen de datos versionados y no del código.
@@ -74,11 +75,11 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | `-h17` · Comparar el libro con las billeteras por masa, cada billetera con sus movimientos y la custodia con el banco (R-CTB-25) | Un faltante provocado aparece; un día sano, nada; sin conciliación, «sin dato» y nunca «igual» | `integrationTest --tests '*CU230Control*'` | EN CURSO |
-| H3.S1.M2 | ALR-47 (descuadre) y ALR-48 (no corrió), pactadas con E6 | La alarma salta con el faltante y si el control no corre | prueba de la función con `rol_alarmas` y evaluador de E6 | TODO |
-| H3.S1.M3 | Caso para Contabilidad: lo cierra otra persona distinta de quien lo explica (R-CTB-26) | Un caso por hallazgo, sin duplicar; la misma persona no cierra; con la diferencia en pie no se cierra | `integrationTest --tests '*CU230Caso*'` | TODO |
-| H3.S1.M7 | Endpoints del control y de los casos | Matriz negativa: sin token, sin permiso, misma persona | `webTest --tests '*ControlContable*'` | TODO |
-| H3.S1.M8 | Pantalla del backoffice | Cuatro estados, tres anchos, dos temas | `yarn test:front` y capturas miradas | TODO |
+| H3.S1.M1 | `-h17` · Comparar el libro con las billeteras por masa, cada billetera con sus movimientos y la custodia con el banco (R-CTB-25) | Un faltante provocado aparece; un día sano, nada; sin conciliación, «sin dato» y nunca «igual» | `integrationTest --tests '*CU230Control*'` | A MEDIAS (`-h17`; escrito, pruebas sin correr) |
+| H3.S1.M2 | ALR-47 (descuadre) y ALR-48 (no corrió), pactadas con E6 | La alarma salta con el faltante y si el control no corre | prueba de la función con `rol_alarmas` y evaluador de E6 | A MEDIAS (`-h17`; escrito, pruebas sin correr) |
+| H3.S1.M3 | Caso para Contabilidad: lo cierra otra persona distinta de quien lo explica (R-CTB-26) | Un caso por hallazgo, sin duplicar; la misma persona no cierra; con la diferencia en pie no se cierra | `integrationTest --tests '*CU230Caso*'` | A MEDIAS (`-h17`; escrito, pruebas sin correr) |
+| H3.S1.M7 | Endpoints del control y de los casos | Matriz negativa: sin token, sin permiso, misma persona | `webTest --tests '*ControlContable*'` | A MEDIAS (`-h17`; escrito, pruebas sin correr) |
+| H3.S1.M8 | Pantalla del backoffice | Cuatro estados, tres anchos, dos temas | `yarn test:front` y capturas miradas | A MEDIAS (`-h17`; escrito, pruebas sin correr) |
 | H3.S1.M9 | Notas de crédito de publicidad sin asentar: visibles, con cantidad y antigüedad, y frenan el cierre de su mes (después de la 121) | Una nota en espera impide cerrar su mes y no otro | `integrationTest --tests '*NotaDeCredito*'` | TODO |
 | H3.S1.M4 | Condición 68: el saldo contable avanza por línea y un control lo compara con el mayor | Asientos cruzados sin traba; una diferencia frena el cierre; el rol del servicio no escribe el saldo | `integrationTest --tests '*ControlDeSaldos*' --tests '*CarreraDeCuentas*'` | HECHO |
 | H3.S1.M5 | Cobertura y desembolso en oyentes separados, si se reproduce la espera que vio E6 | Una entrega adelantada no impide leer su cobertura | prueba con Kafka real | HECHO |
@@ -118,6 +119,7 @@
 | H4.S1.M9 | Los seis P3 de R2 y el de R1 | Cada uno con su prueba | pruebas de la app, la web y el servidor | TODO |
 | H4.S1.M11 | La constancia sin el nombre del titular; el código se lee con cualquier guion (`-h8-siguiente`) | La fila no trae el nombre; con guion largo se comprueba igual | `integrationTest --tests '*CU15*'` y `test` | HECHO |
 | H4.S1.M10 | `-h12` · Una cuenta suspendida baja su propio extracto solo con `CUENTA_SUSPENDIDA_BAJA_SU_EXTRACTO` (alcance corregido por F1: apagado por defecto) | Apagado, 422 que manda a Soporte sin decir el motivo; encendido, solo el suyo | `webTest --tests '*ExtractosController*' --tests '*ExtractoDeCuentaSuspendida*'` | HECHO |
+| H4.S1.M12 | `-h20` · Un período anterior a la cuenta: no se emite y dice qué día se abrió; si empieza antes, el documento lo dice | Primer extracto, día de apertura, día anterior, 23:30 de La Paz, cuenta migrada | `integrationTest --tests '*CU15CuentaNueva*'`, `flutter test test/widget/descarga_del_extracto_test.dart` | A MEDIAS (app: pasa; servidor: sin compilar) |
 
 ### H4.S2 — App y web
 **CA:** descargar y compartir desde la app y la web. **DoD:** pruebas y capturas en tres anchos y dos temas. **Estado:** A MEDIAS

@@ -1,10 +1,10 @@
-> **AVANCE: 23 / 46 — 50,0 %.**
+> **AVANCE: 23 / 48 — 47,9 %.**
 
 # Reporte — Contabilidad automática completa y extracto bancario (E15)
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Matriz: [MATRIZ.md](./MATRIZ.md)
 - Ramas: `claude/e15-contabilidad-extracto-20261225` (documentos) y `-h2` a `-h16` (un arreglo cada una). En dev: #1043 (`-h4`) y #1053 (`-h9`). Con PR: #1075 (`-h3`, con #1029).
-- Peldaño del trabajo completo: `DISCOVERED`; el motor de reglas, el control diario y los reportes no empezaron. El de cada arreglo, en la tabla.
+- Peldaño del trabajo completo: `DISCOVERED`; el motor de reglas y los reportes no empezaron; el control diario está escrito y sin probar. El de cada arreglo, en la tabla.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -32,7 +32,7 @@
 | H4.S2.M2 | Página web que comprueba un extracto | `yarn test:front` · `test:a11y` | PASS |
 
 ## A medias
-Todas están subidas, con pruebas dirigidas en verde. Ninguna está en dev.
+Todas están subidas y ninguna está en dev. Las que dicen `TESTED` tienen sus pruebas dirigidas en verde; las que dicen `WRITTEN`, no.
 
 ### H2.S1.M1 — Comisión devengada (`-h2`, punta de la rama)
 - Qué anda: el evento real entra al mayor, una vez, y devuelto deja cero.
@@ -46,11 +46,29 @@ Todas están subidas, con pruebas dirigidas en verde. Ninguna está en dev.
 - Qué falta exactamente: revisión, y el valor real en TEST.
 - Dónde quedó: subida; peldaño `TESTED`.
 
-### H2.S1.M7 — Reembolso por QR (`-h7`, 570fd9df3)
-- Qué anda: vuelve al saldo de la persona, una vez, con su asiento.
-- Qué no anda: los reembolsos viejos no se devuelven solos.
-- Qué falta exactamente: la respuesta del usuario y revisión. Depende de E6.
-- Dónde quedó: subida; peldaño `TESTED`.
+### H2.S1.M8 — «Aprobado» no es «devuelto» (`-h19`, sobre #1159)
+- Qué anda: la alarma ALR-49 se evalúa contra una base real y los controles de la bóveda pasan.
+- Qué no anda: no se sabe todavía; el código no se compiló.
+- Qué falta exactamente: compilar, correr `CU19PorDevolverTest`, la suite de `aportes` y las pruebas de la pantalla, capturas, y la revisión de R7.
+- Dónde quedó: 3a5045249, subida; peldaño `WRITTEN`.
+
+### H2.S1.M10 — Condiciones 28 y 30 (`-h18`, #1156, 91049fa22)
+- Qué anda: unida al tramo 2B, leída por R7 sin hallazgos que frenen.
+- Qué no anda: nada conocido.
+- Qué falta exactamente: compilar y correr núcleo y tarifas en esa punta.
+- Dónde quedó: subida; peldaño `WRITTEN` en la unión.
+
+### H3.S1.M1, M2, M3, M7 y M8 — Control diario del libro (`-h17`, 65a8076e6)
+- Qué anda: el código del servidor compiló antes del último cambio.
+- Qué no anda: no se sabe; ninguna prueba se corrió, tampoco la pantalla.
+- Qué falta exactamente: subir el contrato a 3.13.0 (3.11.0 ya está usado), unir con el extracto, correr las cuatro clases de prueba y la pantalla, y la revisión de E6 y R1.
+- Dónde quedó: subida; peldaño `WRITTEN`.
+
+### H4.S1.M12 — Extracto de días anteriores a la cuenta (`-h20`, 93a84006d; app en `-h11-union`, 054419fcd)
+- Qué anda: la app dice qué día se abrió la cuenta (11 pruebas de sus dos pantallas).
+- Qué no anda: no se sabe del servidor; no se compiló.
+- Qué falta exactamente: compilar, correr `CU15CuentaNuevaTest`, las demás de CU-15 y la suite de núcleo; revisión de R4 y R2.
+- Dónde quedó: subida; servidor en `WRITTEN`, app en `TESTED`.
 
 ### H2.S1.M9 — Transferencia (`-h5`, 4175783d8)
 - Qué anda: entre personas y a un grupo, sostenido por la base (R-CTB-19). Cumplimiento y núcleo: 1.888 pruebas, 0 fallas.
@@ -73,9 +91,9 @@ Todas están subidas, con pruebas dirigidas en verde. Ninguna está en dev.
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H2.S1.M8 | TODO | Nada: `aportes` marca EJECUTADO al aprobar; tiene que esperar el aviso `reembolso_aplicado` de E6 |
+| H2.S1.M7 | BLOQUEADO (`DECISION_REQUIRED`) | El usuario: a dónde vuelve la plata de una cuota pagada por QR. `-h7` queda descartada: escribía una segunda transacción que R-BIL-51 rechaza |
 | H2b.S1 | TODO | Nada para el motor. Las cuentas, D1 a D10 de la matriz: Contabilidad |
-| H3.S1 | TODO | El PR del libro de E11 |
+| H3.S1.M9 | TODO | La versión 3 del pacto de E14, con la fecha obligatoria |
 | H4.S1.M9 | TODO | Nada: los P3 de R1 y R2 van después del pase |
 | H5.S1 | TODO | El PR del libro de E11 |
 | H6.S1 | TODO | Lo anterior |
@@ -101,6 +119,7 @@ dev hoy: cuota 500, entrega 500, reembolso 200 -> la billetera del grupo quedo e
 - La orquestadora partió el trabajo en dos pases y pidió un PR por hecho.
 - La transferencia iba a salir de E11. Su versión rechazaría toda transferencia a un grupo abierto por la app, porque esas billeteras no declaran cuenta. Va una propia, con su regla en la base; su auxiliar por línea queda para el segundo pase.
 - Dije que faltaba un auxiliar por persona. Ya existe: es `movimiento_billetera`. Lo que falta es comprobar cada día que su suma sea la del mayor.
+- La prueba de humo impedía sembrar la política de avisos (vino con #999). Apareció en el CI de la #1075; se corrigió ahí (18581895b), porque frenaba el tramo.
 
 ## Riesgos residuales
 - Un asiento con fecha de un mes sellado y sin ningún mes abierto después se sumaría en ese mes. Hoy no puede pasar; es condición para encender el consumidor de hechos del ERP.
