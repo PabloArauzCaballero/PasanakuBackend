@@ -23,6 +23,9 @@ public interface CodigosDeDesafio {
     /** {@code true} si el ultimo codigo vivo de la persona salio por el canal y el proveedor lo acepto. */
     boolean entregado(UUID usuarioId, Instant ahora);
 
+    /** {@code true} si hay un codigo vivo que salio por el canal despues de {@code desde}. */
+    boolean entregadoDesde(UUID usuarioId, Instant desde, Instant ahora);
+
     /**
      * Presenta un valor. El codigo vivo se consume en este intento (aciertes o no: reintentar sobre el mismo es lo que la
      * fuerza bruta necesita) y la comparacion es en tiempo constante. {@code false} si no hay codigo vivo o no coincide.

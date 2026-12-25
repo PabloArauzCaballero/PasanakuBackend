@@ -2,10 +2,12 @@ package bo.aportaya.identidad.infraestructura;
 
 import bo.aportaya.identidad.dominio.puertos.CodigosDeDesafio;
 import bo.aportaya.identidad.dominio.puertos.CorreoDeVerificacion;
+import bo.aportaya.identidad.dominio.puertos.CupoDeCorreos;
 import bo.aportaya.identidad.dominio.puertos.DesafioDeFactor;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.security.SecureRandom;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,15 +36,20 @@ public class DesafioLocal implements DesafioDeFactor {
 
     private static final Logger BITACORA = LoggerFactory.getLogger(DesafioLocal.class);
     private static final Duration VIGENCIA = Duration.ofMinutes(10);
+    /** Si el codigo vigente salio hace menos que esto, no se manda otro: el que llego sigue sirviendo. */
+    private static final Duration ENTRE_ENVIOS = Duration.ofSeconds(60);
+
     private static final int DIGITOS = 6;
     private static final String CORREO = "CORREO";
 
     private final SecureRandom azar = new SecureRandom();
     private final CorreoDeVerificacion correo;
     private final CodigosDeDesafio codigos;
+    private final CupoDeCorreos cupo;
     private final Reloj reloj;
 
-    public DesafioLocal(CorreoDeVerificacion correo, CodigosDeDesafio codigos, Reloj reloj) {
+    public DesafioLocal(CorreoDeVerificacion correo, CodigosDeDesafio codigos, CupoDeCorreos cupo, Reloj reloj) {
+        this.cupo = cupo;
         this.correo = correo;
         this.codigos = codigos;
         this.reloj = reloj;
@@ -66,17 +73,29 @@ public class DesafioLocal implements DesafioDeFactor {
             return emitir(usuarioId, tipoDeFactor);
         }
         String codigo = "%06d".formatted(azar.nextInt(1_000_000));
-        UUID id = guardar(usuarioId, codigo);
         if (destino == null || destino.isBlank()) {
+            UUID id = guardar(usuarioId, codigo);
             codigos.descartar(usuarioId, reloj.ahora());
             BITACORA.warn("desafio {} por correo sin destino: no se envio", id);
             return id;
         }
+        Instant ahora = reloj.ahora();
+        if (codigos.entregadoDesde(usuarioId, ahora.minus(ENTRE_ENVIOS), ahora)) {
+            return UUID.randomUUID();
+        }
+        var lugar = cupo.paraIngresar(usuarioId);
+        if (!lugar.hay()) {
+            // El codigo que ya tenga sigue sirviendo hasta que venza: no se cambia por uno que no va a llegar.
+            BITACORA.warn("desafio por correo sin lugar en el cupo ({}) para el usuario {}", lugar.motivo(), usuarioId);
+            return UUID.randomUUID();
+        }
+        UUID id = guardar(usuarioId, codigo);
         try {
             correo.enviarCodigoDeAcceso(destino, codigo, VIGENCIA);
             codigos.marcarEntregado(usuarioId, reloj.ahora());
         } catch (RuntimeException fallo) {
             // Solo el tipo de la falla: el mensaje del proveedor puede traer el destino.
+            cupo.devolver(lugar.reserva(), fallo);
             codigos.descartar(usuarioId, reloj.ahora());
             BITACORA.warn(
                     "desafio {} por correo no se pudo enviar ({})",

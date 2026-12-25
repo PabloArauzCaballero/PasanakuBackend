@@ -1,0 +1,37 @@
+package bo.aportaya.identidad.dominio.puertos;
+
+import bo.aportaya.identidad.dominio.RepartoDeCorreos.Motivo;
+import java.time.OffsetDateTime;
+import java.util.UUID;
+
+/**
+ * Condicion 158 · el lugar que ocupa cada correo que identidad manda por la casilla compartida. Se pide ANTES de mandar; sin
+ * lugar no se manda. Lo comparten todas las replicas.
+ */
+public interface CupoDeCorreos {
+
+    /** El codigo del segundo factor. El del personal interno sale de la parte reservada. */
+    Lugar paraIngresar(UUID usuarioId);
+
+    /** Una invitacion del personal o de un socio. {@code usuarioId} puede faltar. */
+    Lugar paraInvitar(UUID usuarioId);
+
+    /** El correo no salio: el lugar vuelve, salvo que no se sepa si el proveedor llego a mandarlo. */
+    void devolver(UUID reserva, RuntimeException fallo);
+
+    /** {@code reserva} si hay lugar; si no, por que no y desde cuando se libera uno. */
+    record Lugar(UUID reserva, Motivo motivo, OffsetDateTime desde) {
+
+        public static Lugar reservado(UUID reserva) {
+            return new Lugar(reserva, null, null);
+        }
+
+        public static Lugar lleno(Motivo motivo, OffsetDateTime desde) {
+            return new Lugar(null, motivo, desde);
+        }
+
+        public boolean hay() {
+            return reserva != null;
+        }
+    }
+}

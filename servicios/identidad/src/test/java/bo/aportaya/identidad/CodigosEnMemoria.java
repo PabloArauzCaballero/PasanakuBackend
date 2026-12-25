@@ -16,20 +16,20 @@ import java.util.UUID;
  */
 public final class CodigosEnMemoria implements CodigosDeDesafio {
 
-    private record Fila(UUID id, String codigo, Instant expira, boolean entregado) {}
+    private record Fila(UUID id, String codigo, Instant expira, Instant entregadoEn) {}
 
     private final Map<UUID, Fila> vivos = new HashMap<>();
 
     @Override
     public UUID guardar(UUID usuarioId, String codigo, Instant ahora, Duration vigencia) {
         UUID id = UUID.randomUUID();
-        vivos.put(usuarioId, new Fila(id, codigo, ahora.plus(vigencia), false));
+        vivos.put(usuarioId, new Fila(id, codigo, ahora.plus(vigencia), null));
         return id;
     }
 
     @Override
     public void marcarEntregado(UUID usuarioId, Instant ahora) {
-        vivos.computeIfPresent(usuarioId, (u, f) -> new Fila(f.id(), f.codigo(), f.expira(), true));
+        vivos.computeIfPresent(usuarioId, (u, f) -> new Fila(f.id(), f.codigo(), f.expira(), ahora));
     }
 
     @Override
@@ -39,8 +39,13 @@ public final class CodigosEnMemoria implements CodigosDeDesafio {
 
     @Override
     public boolean entregado(UUID usuarioId, Instant ahora) {
+        return entregadoDesde(usuarioId, Instant.EPOCH, ahora);
+    }
+
+    @Override
+    public boolean entregadoDesde(UUID usuarioId, Instant desde, Instant ahora) {
         var f = vivos.get(usuarioId);
-        return f != null && f.entregado() && ahora.isBefore(f.expira());
+        return f != null && f.entregadoEn() != null && f.entregadoEn().isAfter(desde) && ahora.isBefore(f.expira());
     }
 
     @Override

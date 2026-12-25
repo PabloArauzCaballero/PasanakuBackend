@@ -225,6 +225,26 @@ class CU09ClaveOlvidadaPedidoTest extends BaseDeClaveOlvidada {
     }
 
     @Test
+    @DisplayName(
+            "rechaza · sin lugar en el cupo de correos responde igual, no manda y el codigo anterior sigue sirviendo")
+    void sinLugarEnElCupo() {
+        dsl.execute("DELETE FROM identidad.envio_de_correo");
+        reparto = new bo.aportaya.identidad.dominio.RepartoDeCorreos(1, 1, 1, 1, 9, 9, 80);
+        armar(Runnable::run);
+        Persona ana = persona();
+        UUID primero = pedirCodigo(ana.telefono(), CONOCIDO);
+        String codigo = correo.ultimo().codigo();
+        avanzar(Duration.ofMinutes(3));
+
+        UUID segundo = UUID.randomUUID();
+        assertThat(pedir.solicitar(new Pedido(segundo, ana.telefono(), CONOCIDO), origen()))
+                .isEqualTo(LO_MISMO_PARA_TODOS);
+        assertThat(correo.enviados).hasSize(1);
+        assertThat(estadoDelPedido(segundo)).isEqualTo("INVALIDADO");
+        assertThat(confirmar(primero, codigo, CLAVE_NUEVA).exito()).isTrue();
+    }
+
+    @Test
     @DisplayName("compensa · con la cola de envios llena responde igual y descarta el codigo")
     void laColaLlena() {
         Persona ana = persona();

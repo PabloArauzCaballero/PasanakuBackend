@@ -16,8 +16,8 @@ class DesafioPorCorreoTest {
     private static final String DESTINO = "ana@example.com";
 
     private final CorreoEnMemoria correo = new CorreoEnMemoria();
-    private final DesafioLocal desafio =
-            new DesafioLocal(correo, new CodigosEnMemoria(), bo.aportaya.plataforma.dominio.Reloj.delSistema());
+    private final DesafioLocal desafio = new DesafioLocal(
+            correo, new CodigosEnMemoria(), new CupoLibre(), bo.aportaya.plataforma.dominio.Reloj.delSistema());
     private final UUID usuario = UUID.randomUUID();
 
     @Test

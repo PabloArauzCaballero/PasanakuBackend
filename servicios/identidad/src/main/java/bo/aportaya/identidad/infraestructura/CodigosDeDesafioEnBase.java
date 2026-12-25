@@ -141,15 +141,24 @@ public class CodigosDeDesafioEnBase implements CodigosDeDesafio {
 
     @Override
     public boolean entregado(UUID usuarioId, Instant ahora) {
+        return entregadoDesde(usuarioId, Instant.EPOCH, ahora);
+    }
+
+    @Override
+    public boolean entregadoDesde(UUID usuarioId, Instant desde, Instant ahora) {
         return Datos.comoSistema(
                 dsl,
                 () -> dsl.fetchExists(dsl.selectOne()
                         .from("identidad.token_verificacion")
                         .where(
-                                "usuario_id = ? AND proposito = ? AND estado = 'ENVIADO' AND expira_en > ?::timestamptz",
+                                """
+                                usuario_id = ? AND proposito = ? AND estado = 'ENVIADO' AND expira_en > ?::timestamptz
+                                AND enviado_en > ?::timestamptz
+                                """,
                                 usuarioId,
                                 PROPOSITO,
-                                utc(ahora))));
+                                utc(ahora),
+                                utc(desde))));
     }
 
     @Override

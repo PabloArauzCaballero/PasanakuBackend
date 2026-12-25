@@ -273,6 +273,13 @@ DE_DESARROLLO = {
     "GMAIL_FROM_EMAIL": "",
     # identidad · codigo de correo fijo (P2, solo local/test): en desarrollo, vacio = aleatorio.
     "CODIGO_CORREO_FIJO": "",
+    # identidad · cuantos correos manda en 24 horas (condicion 158). Con NOTIFICACIONES_CORREO_TOPE_DIARIO, menos de 500.
+    "IDENTIDAD_CORREO_ALTA": "60",
+    "IDENTIDAD_CORREO_RECUPERACION": "20",
+    "IDENTIDAD_CORREO_INGRESO": "40",
+    "IDENTIDAD_CORREO_INTERNO": "30",
+    "IDENTIDAD_CORREO_POR_PERSONA": "15",
+    "IDENTIDAD_CORREO_ALTA_POR_RED": "20",
     # identidad · L4: el backoffice de desarrollo (apps/backoffice, puerto 4200; el perfil local admite localhost).
     "URL_BACKOFFICE": "http://localhost:4200",
     # notificaciones · L4: en desarrollo el correo es el simulado y el despachador queda como estaba (apagado).
@@ -442,6 +449,14 @@ DE_ENTORNO = {
     "GMAIL_FROM_EMAIL": "${GMAIL_FROM_EMAIL}",
     # identidad · P2 (2026-12-04): codigo de correo fijo SOLO en TEST; vacio = aleatorio. Con production no se lee.
     "CODIGO_CORREO_FIJO": "${CODIGO_CORREO_FIJO:-}",
+    # identidad · cuantos correos manda en 24 horas (condicion 158). Las cuatro partes mas NOTIFICACIONES_CORREO_TOPE_DIARIO
+    # tienen que quedar por debajo del limite de la casilla que comparten.
+    "IDENTIDAD_CORREO_ALTA": "${IDENTIDAD_CORREO_ALTA:-60}",
+    "IDENTIDAD_CORREO_RECUPERACION": "${IDENTIDAD_CORREO_RECUPERACION:-20}",
+    "IDENTIDAD_CORREO_INGRESO": "${IDENTIDAD_CORREO_INGRESO:-40}",
+    "IDENTIDAD_CORREO_INTERNO": "${IDENTIDAD_CORREO_INTERNO:-30}",
+    "IDENTIDAD_CORREO_POR_PERSONA": "${IDENTIDAD_CORREO_POR_PERSONA:-15}",
+    "IDENTIDAD_CORREO_ALTA_POR_RED": "${IDENTIDAD_CORREO_ALTA_POR_RED:-20}",
     # identidad · L4 (2026-12-12): base del enlace de invitacion del operador. SIN omision (`${X}` a secas, Coolify la
     # pide siempre): vacia o en localhost, identidad no arranca (EmisorDeInvitaciones, regla 90.3.4).
     "URL_BACKOFFICE": "${URL_BACKOFFICE}",
