@@ -102,7 +102,7 @@ class CU14ReversoDeCuotaPorQrTest extends BaseDeAportes {
 
         assertThatThrownBy(() -> autorizar(solicitud))
                 .extracting("codigo.valor")
-                .isEqualTo("AP-CU14-07");
+                .isEqualTo("AP-CU14-08");
         assertThat(saldoDelLibro(a.billeteraDelGrupo())).isEqualByComparingTo("500.00");
 
         estado(a.billetera(), "ACTIVA");

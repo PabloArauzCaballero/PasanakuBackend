@@ -137,6 +137,6 @@ public class DevolucionDeCuotaPorQr {
     }
 
     private static ErrorDeNegocio noSePuede(String porQue) {
-        return new ErrorDeNegocio(CodigoError.de(14, 7), porQue);
+        return new ErrorDeNegocio(CodigoError.de(14, 8), porQue);
     }
 }

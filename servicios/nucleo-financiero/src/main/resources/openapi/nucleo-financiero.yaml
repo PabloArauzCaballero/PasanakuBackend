@@ -1089,7 +1089,7 @@ paths:
           # AP-CU14-01 TRANSACCION_NO_REVERSABLE · AP-CU14-02 FALTA_AUTORIZACION (misma persona)
           # AP-CU14-03 SALDO_INSUFICIENTE_PARA_REVERSO · AP-CU14-05 SOLICITUD_NO_PENDIENTE
           # AP-CU14-06 CONTRA_ASIENTO_NO_INVERSO (el asiento ya tiene un contra-asiento que no es su inverso exacto)
-          # AP-CU14-07 CUOTA_SIN_DEVOLUCION_POSIBLE (la persona no tiene billetera activa, o la cuota no esta en el mayor)
+          # AP-CU14-08 CUOTA_SIN_DEVOLUCION_POSIBLE (la persona no tiene billetera activa, o la cuota no esta en el mayor)
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
