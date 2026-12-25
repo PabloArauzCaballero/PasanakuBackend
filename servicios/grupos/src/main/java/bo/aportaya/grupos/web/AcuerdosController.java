@@ -127,13 +127,10 @@ public class AcuerdosController implements AcuerdosApi {
     public ResponseEntity<SalidaAcuerdo> cancelarAcuerdo(UUID acuerdoId, UUID idempotencyKey) {
         var ctx = sesion.actual();
         Traza.marcarCasoDeUso("CU-63", acuerdoId.toString());
-        UUID grupoId = consultas
-                .grupoDelAcuerdo(acuerdoId, ctx)
-                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(63, 1), "Ese acuerdo no existe."));
 
         var respuesta = new SalidaAcuerdo();
         respuesta.setAcuerdoId(acuerdoId);
-        respuesta.setEstado(cu63.cancelar(acuerdoId, consultas.administraElGrupo(grupoId, ctx), ctx));
+        respuesta.setEstado(cu63.cancelar(acuerdoId, ctx));
         return ResponseEntity.ok(respuesta);
     }
 

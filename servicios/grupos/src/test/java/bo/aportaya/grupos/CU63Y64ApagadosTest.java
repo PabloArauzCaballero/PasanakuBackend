@@ -119,7 +119,7 @@ class CU63Y64ApagadosTest extends BaseDeCU63 {
         int antes = eventos(acuerdo);
 
         for (int vez = 0; vez < 2; vez++) {
-            String estado = transaccion.execute(e -> apagado.cancelar(acuerdo, false, contexto()));
+            String estado = transaccion.execute(e -> apagado.cancelar(acuerdo, contexto()));
             assertThat(estado).isEqualTo("CANCELADO");
         }
 
@@ -128,20 +128,20 @@ class CU63Y64ApagadosTest extends BaseDeCU63 {
     }
 
     @Test
-    @DisplayName("rechaza cancelar si no la propuso ni administra, o si ya termino")
+    @DisplayName("rechaza cancelar si no la propuso, o si ya termino")
     void noSeCancela() {
         UUID disolucion = proponer(fixtura.grupoConformado(3), "DISOLUCION", QUORUM, Optional.empty());
         var otro = ContextoSesion.de(
                 fixtura.usuario(), "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
 
-        assertThatThrownBy(() -> transaccion.execute(e -> apagado.cancelar(disolucion, false, otro)))
+        assertThatThrownBy(() -> transaccion.execute(e -> apagado.cancelar(disolucion, otro)))
                 .hasMessageContaining("no existe");
 
         transaccionDelDueno.execute(e -> {
             dslFixtura.execute("UPDATE grupos.acuerdo SET estado = 'RECHAZADO' WHERE id = ?", disolucion);
             return null;
         });
-        assertThatThrownBy(() -> transaccion.execute(e -> apagado.cancelar(disolucion, false, contexto())))
+        assertThatThrownBy(() -> transaccion.execute(e -> apagado.cancelar(disolucion, contexto())))
                 .hasMessageContaining("ya terminó");
     }
 

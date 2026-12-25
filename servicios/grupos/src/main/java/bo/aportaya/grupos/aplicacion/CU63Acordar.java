@@ -91,6 +91,7 @@ public class CU63Acordar {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
+            acuerdos.tomar(dsl, acuerdoId);
             var acuerdo = acuerdos.porId(dsl, acuerdoId)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(63, 1), "Ese acuerdo no existe."));
 
@@ -165,23 +166,28 @@ public class CU63Acordar {
     }
 
     /**
-     * Cancela una votacion abierta; anda tambien con los interruptores apagados. Solo quien la propuso o quien
-     * administra el grupo. Repetirlo devuelve lo mismo sin volver a emitir.
+     * Cancela una votacion abierta; anda tambien con los interruptores apagados. Solo quien la propuso y mientras nadie
+     * voto: con un voto, la decision ya es del grupo y sigue hasta terminar o vencer (condicion 195). Quien administra
+     * el grupo no baja una ajena. Repetirlo devuelve lo mismo sin volver a emitir.
      */
     @Transactional
-    public String cancelar(UUID acuerdoId, boolean administra, ContextoSesion ctx) {
+    public String cancelar(UUID acuerdoId, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
+            acuerdos.tomar(dsl, acuerdoId);
             var acuerdo = acuerdos.porId(dsl, acuerdoId)
-                    .filter(a -> administra || acuerdos.loPropuso(dsl, acuerdoId, ctx.usuarioId()))
+                    .filter(a -> acuerdos.loPropuso(dsl, acuerdoId, ctx.usuarioId()))
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(63, 1), "Ese acuerdo no existe."));
+            if (AcuerdoRepositorio.CANCELADO.equals(acuerdo.estado())) {
+                return AcuerdoRepositorio.CANCELADO;
+            }
+            if ("ABIERTO".equals(acuerdo.estado()) && acuerdos.tieneVotos(dsl, acuerdoId)) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(63, 10), "Ya hay al menos un voto: la votación sigue hasta terminar o vencer.");
+            }
             if (!acuerdos.cancelar(dsl, acuerdoId, ahora)) {
-                return acuerdos.porId(dsl, acuerdoId)
-                        .map(AcuerdoRepositorio.Acuerdo::estado)
-                        .filter(AcuerdoRepositorio.CANCELADO::equals)
-                        .orElseThrow(() -> new ErrorDeNegocio(
-                                CodigoError.de(63, 8), "Esa votación ya terminó: no se puede cancelar."));
+                throw new ErrorDeNegocio(CodigoError.de(63, 8), "Esa votación ya terminó: no se puede cancelar.");
             }
             outbox.emitir(
                     dsl,

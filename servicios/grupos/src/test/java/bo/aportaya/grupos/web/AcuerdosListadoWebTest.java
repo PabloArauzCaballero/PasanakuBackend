@@ -2,6 +2,7 @@ package bo.aportaya.grupos.web;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -109,18 +110,17 @@ class AcuerdosListadoWebTest {
     }
 
     @Test
-    @DisplayName("cancelar una votacion: administrar lo decide el servidor, no la peticion")
+    @DisplayName("cancelar una votacion: administrar el grupo no se mira ni da ningun permiso")
     void cancelar() throws Exception {
-        when(consultas.grupoDelAcuerdo(eq(ACUERDO), any())).thenReturn(Optional.of(GRUPO));
-        when(consultas.administraElGrupo(eq(GRUPO), any())).thenReturn(false);
-        when(cu63.cancelar(eq(ACUERDO), eq(false), any())).thenReturn("CANCELADO");
+        when(cu63.cancelar(eq(ACUERDO), any())).thenReturn("CANCELADO");
 
         mvc.perform(post("/acuerdos/{id}/cancelacion", ACUERDO)
                         .with(Sesiones.como("PARTICIPANTE"))
                         .header("Idempotency-Key", CUPO.toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estado").value("CANCELADO"));
-        verify(cu63).cancelar(eq(ACUERDO), eq(false), any());
+        verify(cu63).cancelar(eq(ACUERDO), any());
+        verify(consultas, never()).administraElGrupo(any(), any());
     }
 
     @Test

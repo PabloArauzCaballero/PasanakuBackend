@@ -31169,7 +31169,7 @@
     "modulo": "grupos",
     "cu": null,
     "proposito": "Cancelar una votación abierta",
-    "explicacionNegocio": "Solo quien la propuso o quien administra el grupo. Funciona aunque lo que se vota todavía no esté disponible. Repetirla devuelve lo mismo.",
+    "explicacionNegocio": "Solo quien la propuso y mientras nadie votó; quien administra el grupo no puede cancelar una ajena. Funciona aunque lo que se vota todavía no esté disponible. Repetirla devuelve lo mismo.",
     "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `cancelarAcuerdo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
