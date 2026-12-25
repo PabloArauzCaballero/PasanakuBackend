@@ -1348,7 +1348,8 @@ paths:
       description: >-
         Una confirmada frena al negocio (R-PUB-35) aunque cambien sus duenos o su representante; solo esto lo libera. El
         resultado sigue CONFIRMADA. Guarda quien, cuando y por que, y publica `cumplimiento.cribado_liberado` por outbox con
-        {cribadoId, referenciaId, liberadoPor}: el motivo no viaja. Mismos cuatro ojos que `resolverCribado`. Sin confirmar, o ya
+        {cribadoId, referenciaId, liberadoPor}: el motivo no viaja. Mismos cuatro ojos que `resolverCribado`, y
+        ademas no la libera quien la confirmo (403 AP-CU143-15). Sin confirmar, o ya
         liberada por otra persona → 409 AP-CU143-16.
       parameters:
         - { name: cribadoId, in: path, required: true, schema: { type: string, format: uuid } }

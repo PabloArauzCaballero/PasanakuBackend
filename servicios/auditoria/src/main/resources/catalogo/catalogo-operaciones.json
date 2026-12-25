@@ -18300,7 +18300,7 @@
     "modulo": "cumplimiento",
     "cu": null,
     "proposito": "El oficial levanta el freno de una coincidencia confirmada",
-    "explicacionNegocio": "Una confirmada frena al negocio (R-PUB-35) aunque cambien sus duenos o su representante; solo esto lo libera. El resultado sigue CONFIRMADA. Guarda quien, cuando y por que, y publica `cumplimiento.cribado_liberado` por outbox con {cribadoId, referenciaId, liberadoPor}: el motivo no viaja. Mismos cuatro ojos que `resolverCribado`. Sin confirmar, o ya liberada por otra persona → 409 AP-CU143-16.",
+    "explicacionNegocio": "Una confirmada frena al negocio (R-PUB-35) aunque cambien sus duenos o su representante; solo esto lo libera. El resultado sigue CONFIRMADA. Guarda quien, cuando y por que, y publica `cumplimiento.cribado_liberado` por outbox con {cribadoId, referenciaId, liberadoPor}: el motivo no viaja. Mismos cuatro ojos que `resolverCribado`, y ademas no la libera quien la confirmo (403 AP-CU143-15). Sin confirmar, o ya liberada por otra persona → 409 AP-CU143-16.",
     "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `liberarCribado`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -71275,6 +71275,13 @@
           "descripcion": "Campo intervine de la operación"
         },
         {
+          "nombre": "laConfirme",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "true = quien consulta la confirmo y por eso no la libera"
+        },
+        {
           "nombre": "listasSimuladas",
           "tipo": "boolean",
           "requerido": true,
@@ -71302,6 +71309,7 @@
       "documentoEnmascarado": "Ejemplo de texto",
       "estado": "POR_RESOLVER",
       "intervine": true,
+      "laConfirme": true,
       "listasSimuladas": true,
       "desde": "2026-10-20T14:30:00Z"
     },

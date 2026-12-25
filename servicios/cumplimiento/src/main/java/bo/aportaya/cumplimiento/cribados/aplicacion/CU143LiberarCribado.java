@@ -20,7 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * CU-143 paso 6a (E7) · el oficial levanta el freno de una coincidencia confirmada. El resultado no cambia: sigue
  * confirmada, con quien la libero, cuando y por que (R-UIF-14). Publica {@code cribado_liberado} para que publicidad deje
- * de frenar al negocio (R-PUB-35); el motivo no viaja. Repetirlo la misma persona no hace nada nuevo.
+ * de frenar al negocio (R-PUB-35); el motivo no viaja. No la libera quien la confirmo. Repetirlo la misma persona no hace nada nuevo.
  */
 @Service
 public class CU143LiberarCribado {
@@ -50,6 +50,14 @@ public class CU143LiberarCribado {
             Optional<FichaDeCribado> actual = cribados.porIdParaDecidir(dsl, cribadoId);
             if (actual.isEmpty()) {
                 return actual;
+            }
+            if (cribados.resueltoPor(dsl, cribadoId)
+                            .filter(ctx.usuarioId()::equals)
+                            .isPresent()
+                    && "CONFIRMADA".equals(actual.get().resultado())) {
+                // Sin una segunda persona el negocio sigue frenado y a la vista: no hay excepcion.
+                throw new CU143DecidirCoincidencia.Intervino(
+                        "Vos confirmaste esta coincidencia: la libera otra persona de Cumplimiento.");
             }
             if (!cribados.liberar(dsl, cribadoId, fundamento, ctx.usuarioId(), ahora)) {
                 if (cribados.liberadoPor(dsl, cribadoId)

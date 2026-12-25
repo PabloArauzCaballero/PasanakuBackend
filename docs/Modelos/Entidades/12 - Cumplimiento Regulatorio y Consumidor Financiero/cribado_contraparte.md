@@ -45,7 +45,7 @@ append_only: false
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
 | `ck_cribado_contraparte_coincidencias_resultado` | CHECK | `coincidencias`, `resultado` |
-| `ck_cribado_contraparte_liberado` | CHECK | `liberado_en`, `liberado_por`, `motivo_liberacion`, `resultado` |
+| `ck_cribado_contraparte_liberado` | CHECK | `liberado_en`, `liberado_por`, `motivo_liberacion`, `resuelto_por`, `resultado` |
 | `ck_cribado_contraparte_persona` | CHECK | `tipo_contraparte`, `usuario_id` |
 | `ck_cribado_contraparte_resuelto` | CHECK | `resuelto_en`, `resuelto_por`, `resultado` |
 

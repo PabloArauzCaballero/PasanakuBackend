@@ -50,6 +50,10 @@ public class CU143DecidirCoincidencia {
                     INTERVINO,
                     "Cargaste este expediente o sos parte del negocio: la coincidencia la resuelve otra persona.");
         }
+
+        Intervino(String mensaje) {
+            super(INTERVINO, mensaje);
+        }
     }
 
     /** 503: publicidad no dijo quien intervino. */

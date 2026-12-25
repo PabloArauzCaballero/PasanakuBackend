@@ -75,7 +75,7 @@ razón social o el NIT anula los cribados: cubrían a otra empresa.
 | 6a.1 | Al oficial no le alcanza lo que hay | Pide datos de una lista cerrada (`pedirDatosDeCribado`): la coincidencia sigue pendiente y el expediente queda `OBSERVADO` diciendo qué falta, nunca por qué |
 | 6a.2 | El oficial abrió, cargó o envió ese expediente, o es dueño, representante o usuario activo del negocio | 403 `AP-CU143-15`; la resuelve otra persona. Si no se puede saber quién intervino, 503 y nada cambia |
 | 6a.3 | El oficial la confirma | El negocio queda frenado (R-PUB-35): no se aprueba ni vende. Cambiar al dueño, al representante o los datos no la borra: el control nuevo se suma y quien aprueba ve los dos |
-| 6a.4 | El oficial levanta el freno (`liberarCribado`) | Con motivo y evidencia; la coincidencia sigue confirmada y liberada, con quién y cuándo. Sin confirmar, o ya liberada por otro, 409 `AP-CU143-16` |
+| 6a.4 | El oficial levanta el freno (`liberarCribado`) | Con motivo y evidencia, y otra persona que la que la confirmó (si no, 403 `AP-CU143-15`); la coincidencia sigue confirmada y liberada, con quién y cuándo. Sin segunda persona, el negocio sigue frenado. Sin confirmar, o ya liberada por otro, 409 `AP-CU143-16` |
 | 6b | `cribarContraparte` pedido con un token de persona | 403 `AP-CU143-09` |
 | 6c | El oficial resuelve dos veces la misma coincidencia | 409 `AP-CU143-10` |
 | 6d | Se pide resolver un cribado sin coincidencia | 409 `AP-CU143-11` |

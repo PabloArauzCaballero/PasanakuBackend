@@ -41,7 +41,7 @@ append_only: false
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
-| `ck_cribado_de_socio_liberado` | CHECK | `liberado_en`, `liberado_por`, `resultado` |
+| `ck_cribado_de_socio_liberado` | CHECK | `liberado_en`, `liberado_por`, `resuelto_por`, `resultado` |
 | `ix_cribado_de_socio_abiertos` | INDEX parcial | `creado_en`, `cribado_id` |
 
 ## Claves foráneas salientes

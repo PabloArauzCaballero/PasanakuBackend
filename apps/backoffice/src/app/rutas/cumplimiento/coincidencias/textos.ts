@@ -61,7 +61,7 @@ export const textosCoincidencias = {
     cancelar: 'Seguir revisando',
     confirmar: {
       DESCARTADA: { titulo: '¿Descartar la coincidencia?', detalle: 'El alta sigue su curso. La decisión queda a tu nombre y no se puede cambiar.' },
-      CONFIRMADA: { titulo: '¿Confirmar la coincidencia?', detalle: 'El negocio queda frenado aunque cambie de dueño o de representante. Solo Cumplimiento lo puede liberar después.' },
+      CONFIRMADA: { titulo: '¿Confirmar la coincidencia?', detalle: 'El negocio queda frenado aunque cambie de dueño o de representante. Después solo lo puede liberar otra persona de Cumplimiento.' },
       LIBERAR: { titulo: '¿Liberar al negocio?', detalle: 'El alta sigue su curso. La coincidencia queda como confirmada, con tu nombre y el motivo, y quien aprueba la ve.' },
     },
     hecho: {
@@ -77,6 +77,7 @@ export const textosCoincidencias = {
     fundamento: 'Escribí el motivo, entre 10 y 1000 caracteres.',
     evidencia: 'Escribí qué revisaste, entre 5 y 500 caracteres.',
     intervine: 'Cargaste este alta o sos parte del negocio: la coincidencia la resuelve otra persona.',
+    laConfirmaste: 'Vos confirmaste esta coincidencia: la libera otra persona de Cumplimiento. Mientras tanto, el negocio sigue frenado.',
     yaLiberada: 'Otra persona ya liberó a este negocio. Volvé a la lista.',
     yaResuelta: 'Otra persona ya resolvió esta coincidencia. Volvé a la lista.',
     noSePudo: 'No pudimos comprobar si sos parte del negocio, así que no guardamos nada. Probá de nuevo en unos minutos.',

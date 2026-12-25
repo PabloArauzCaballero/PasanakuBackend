@@ -28,7 +28,7 @@ public class CoincidenciasRepositorio {
             """
                     + INTERVINO
                     + """
-                    AS intervine
+                    AS intervine, coalesce(c.resuelto_por = ?::uuid, FALSE) AS la_confirme
               FROM publicidad.cribado_de_socio c
               JOIN publicidad.expediente_kyb_socio e ON e.socio_comercial_id = c.socio_comercial_id
               JOIN publicidad.socio_comercial s ON s.id = c.socio_comercial_id
@@ -74,6 +74,7 @@ public class CoincidenciasRepositorio {
                         quienMira,
                         quienMira,
                         quienMira,
+                        quienMira,
                         resultado,
                         resultado,
                         soloEsta,
@@ -92,6 +93,7 @@ public class CoincidenciasRepositorio {
                         "CONFIRMADA".equals(f.get("resultado", String.class)),
                         f.get("espera_datos", Boolean.class),
                         f.get("intervine", Boolean.class),
+                        f.get("la_confirme", Boolean.class),
                         !Boolean.FALSE.equals(f.get("listas_simuladas", Boolean.class)),
                         f.get("desde", OffsetDateTime.class)));
     }

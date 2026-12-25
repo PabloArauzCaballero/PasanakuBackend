@@ -124,9 +124,19 @@ class CU143DecidirCoincidenciaTest extends BaseDeCribados {
     @DisplayName(
             "Dado una coincidencia confirmada · Cuando un oficial ajeno la libera con motivo · Entonces sigue confirmada, queda el rastro y sale un solo aviso sin el motivo")
     void liberarUnaConfirmada() {
+        UUID confirmo = usuario();
         UUID cribado = coincidencia().cribadoId();
         transaccion.execute(t -> con(Respuesta.NO_INTERVINO)
-                .resolver(cribado, "CONFIRMADA", "Es la misma persona", "Cedula sintetica", oficial(usuario())));
+                .resolver(cribado, "CONFIRMADA", "Es la misma persona", "Cedula sintetica", oficial(confirmo)));
+        // Quien la confirmo no la libera: ni el servicio ni la base.
+        assertThatThrownBy(() -> liberar(Respuesta.NO_INTERVINO, cribado, confirmo))
+                .isInstanceOf(CU143DecidirCoincidencia.Intervino.class)
+                .hasMessageContaining("Vos confirmaste");
+        assertThatThrownBy(() -> dslFixtura.execute(
+                        "UPDATE cumplimiento.cribado_contraparte SET liberado_por = resuelto_por, liberado_en = now(), motivo_liberacion = 'Motivo de prueba' WHERE id = ?",
+                        cribado))
+                .hasMessageContaining("ck_cribado_contraparte_liberado");
+        assertThat(leer(cribado).orElseThrow().liberadoEn()).isNull();
         assertThatThrownBy(() -> liberar(Respuesta.INTERVINO, cribado, usuario()))
                 .isInstanceOf(CU143DecidirCoincidencia.Intervino.class);
         UUID quien = usuario();

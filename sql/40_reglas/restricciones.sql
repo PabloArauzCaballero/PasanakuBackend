@@ -1968,7 +1968,7 @@ ALTER TABLE cumplimiento.cribado_contraparte
   ADD CONSTRAINT ck_cribado_contraparte_liberado CHECK (
         (liberado_en IS NULL AND liberado_por IS NULL AND motivo_liberacion IS NULL)
      OR (liberado_en IS NOT NULL AND liberado_por IS NOT NULL AND length(trim(motivo_liberacion)) >= 10
-         AND resultado = 'CONFIRMADA'));
+         AND resultado = 'CONFIRMADA' AND liberado_por <> resuelto_por));
 
 -- R-UIF-14 · la decision de cumplimiento no se reescribe (H6 de R0 #620; regla 90.2.7): la unica
 -- transicion es COINCIDENCIA_POTENCIAL -> CONFIRMADA | DESCARTADA, con quien y cuando (el CHECK de
@@ -5165,7 +5165,9 @@ ALTER TABLE publicidad.cribado_de_socio DROP CONSTRAINT IF EXISTS ck_cribado_de_
 ALTER TABLE publicidad.cribado_de_socio
   ADD CONSTRAINT ck_cribado_de_socio_liberado CHECK (
       (liberado_en IS NULL AND liberado_por IS NULL)
-   OR (liberado_en IS NOT NULL AND liberado_por IS NOT NULL AND resultado = 'CONFIRMADA'));
+   OR (liberado_en IS NOT NULL AND liberado_por IS NOT NULL AND resultado = 'CONFIRMADA'
+       -- la libera otra persona; vacio solo si el aviso que la confirmo no decia quien fue
+       AND liberado_por IS DISTINCT FROM resuelto_por));
 
 CREATE INDEX IF NOT EXISTS ix_cribado_de_socio_abiertos
   ON publicidad.cribado_de_socio (creado_en, cribado_id)

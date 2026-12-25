@@ -1721,7 +1721,7 @@ ALTER TABLE tipo_cambio
 | R-UIF-10 | Un PEP exige diligencia reforzada y doble revisión | UIF | [[CU-03 Declaración PEP y beneficiario final]] |
 | R-UIF-11 | Una sola calificación de riesgo vigente por cliente | UIF | [[CU-02 Elevar nivel de debida diligencia]] |
 | R-UIF-12 | Un solo oficial de cumplimiento titular activo | UIF designación | [[CU-49 Designar al oficial de cumplimiento y capacitar]] |
-| R-UIF-14 | Un cribado de contraparte resuelto lleva quién y cuándo lo resolvió, el de una persona natural dice quién es, SIN_COINCIDENCIA equivale a cero coincidencias, y solo una coincidencia potencial se resuelve (una vez): lo resuelto o limpio no cambia más, salvo liberar una confirmada, una vez, con quién, cuándo y motivo | UIF debida diligencia · cuatro ojos | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
+| R-UIF-14 | Un cribado de contraparte resuelto lleva quién y cuándo lo resolvió, el de una persona natural dice quién es, SIN_COINCIDENCIA equivale a cero coincidencias, y solo una coincidencia potencial se resuelve (una vez): lo resuelto o limpio no cambia más, salvo liberar una confirmada, una vez, con quién, cuándo y motivo, y por otra persona que la que la confirmó | UIF debida diligencia · cuatro ojos | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 
 ```sql
 -- R-UIF-01 · umbrales versionados con su cita normativa
@@ -2004,7 +2004,7 @@ ALTER TABLE cumplimiento.cribado_contraparte
   ADD CONSTRAINT ck_cribado_contraparte_liberado CHECK (
         (liberado_en IS NULL AND liberado_por IS NULL AND motivo_liberacion IS NULL)
      OR (liberado_en IS NOT NULL AND liberado_por IS NOT NULL AND length(trim(motivo_liberacion)) >= 10
-         AND resultado = 'CONFIRMADA'));
+         AND resultado = 'CONFIRMADA' AND liberado_por <> resuelto_por));
 
 -- R-UIF-14 · la decision de cumplimiento no se reescribe (H6 de R0 #620; regla 90.2.7): la unica
 -- transicion es COINCIDENCIA_POTENCIAL -> CONFIRMADA | DESCARTADA, con quien y cuando (el CHECK de
@@ -5122,7 +5122,9 @@ $$ LANGUAGE sql STABLE PARALLEL SAFE;
 ALTER TABLE publicidad.cribado_de_socio
   ADD CONSTRAINT ck_cribado_de_socio_liberado CHECK (
       (liberado_en IS NULL AND liberado_por IS NULL)
-   OR (liberado_en IS NOT NULL AND liberado_por IS NOT NULL AND resultado = 'CONFIRMADA'));
+   OR (liberado_en IS NOT NULL AND liberado_por IS NOT NULL AND resultado = 'CONFIRMADA'
+       -- la libera otra persona; vacio solo si el aviso que la confirmo no decia quien fue
+       AND liberado_por IS DISTINCT FROM resuelto_por));
 
 CREATE INDEX IF NOT EXISTS ix_cribado_de_socio_abiertos
   ON publicidad.cribado_de_socio (creado_en, cribado_id)

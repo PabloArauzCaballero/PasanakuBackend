@@ -4121,6 +4121,7 @@ components:
         documentoEnmascarado: { type: string }
         estado: { type: string, enum: [POR_RESOLVER, ESPERA_DATOS, CONFIRMADA], description: CONFIRMADA = el negocio esta frenado hasta que cumplimiento lo libere }
         intervine: { type: boolean }
+        laConfirme: { type: boolean, description: true = quien consulta la confirmo y por eso no la libera }
         listasSimuladas: { type: boolean }
         desde: { type: string, format: date-time, description: Cuando se hizo el control }
     ParticipacionEnExpediente:

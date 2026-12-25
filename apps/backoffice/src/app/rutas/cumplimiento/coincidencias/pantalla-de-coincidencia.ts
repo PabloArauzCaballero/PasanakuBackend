@@ -42,6 +42,7 @@ type Carga = { tipo: 'cargando' } | { tipo: 'lista'; coincidencia: CoincidenciaD
           @case ('lista') {
             <ap-ficha-de-la-coincidencia [coincidencia]="c.coincidencia" [expediente]="c.expediente" />
             @if (c.coincidencia.intervine) { <ap-alerta tono="info">{{ textos.errores.intervine }}</ap-alerta> }
+            @else if (c.coincidencia.laConfirme) { <ap-alerta tono="info">{{ textos.errores.laConfirmaste }}</ap-alerta> }
             @else { <ap-formulario-de-decision [cribadoId]="cribadoId()" [estado]="c.coincidencia.estado" (decidido)="hecho.set($event)" /> }
           }
         }

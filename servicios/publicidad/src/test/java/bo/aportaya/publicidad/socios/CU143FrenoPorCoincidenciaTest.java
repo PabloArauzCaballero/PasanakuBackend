@@ -100,6 +100,12 @@ class CU143FrenoPorCoincidenciaTest extends BaseDeSocios {
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, e -> assertThat(e.codigo()).isEqualTo("AP-CU143-05"));
 
+        assertThat(coincidencias().ver(cribado, sesionDe(oficial)).laConfirme()).isTrue();
+        assertThat(coincidencias().ver(cribado, sesionDe(usuario())).laConfirme())
+                .isFalse();
+        assertThatThrownBy(() ->
+                        liberados.procesar(UUID.randomUUID(), UUID.randomUUID(), liberacion(socio, cribado, oficial)))
+                .hasMessageContaining("ck_cribado_de_socio_liberado");
         UUID otroOficial = usuario();
         assertThat(liberados.procesar(UUID.randomUUID(), UUID.randomUUID(), liberacion(socio, cribado, otroOficial)))
                 .isTrue();

@@ -134,6 +134,12 @@ describe('Coincidencias de negocios · CU-143', () => {
     expect(textoDe(fixture)).toContain(T.errores.yaLiberada)
   })
 
+  it('confirmada por quien la mira · dice que la libera otra persona y no ofrece hacerlo', async () => {
+    const { fixture } = await abrir({ estado: 'CONFIRMADA', laConfirme: true })
+    expect(textoDe(fixture)).toContain(T.errores.laConfirmaste)
+    expect(el(fixture).querySelector('form')).toBeNull()
+  })
+
   it('bandeja · el filtro pide al servidor las que frenan a un negocio', async () => {
     const { fixture, http } = montar(BandejaDeCoincidencias, ['OFICIAL_CUMPLIMIENTO'])
     http.expectOne((r) => r.url === `${GW}/socios/coincidencias` && !r.params.has('frenan')).flush({ items: [], proximoCursor: null })

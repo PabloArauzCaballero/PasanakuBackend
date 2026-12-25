@@ -24,7 +24,8 @@ VERBOSO = "-v" in sys.argv
 c.PYLIB, c.SECRETOS = TMP / "pylib", TMP / "secretos-e7"
 c.OPERADORES = {"carga": ("SINT-E7-CAR", "+59170009701", "OPERADOR_PUBLICIDAD"),
                 "aprueba": ("SINT-E7-APR", "+59170009702", "OPERADOR_PUBLICIDAD"),
-                "cumplimiento": ("SINT-E7-CUM", "+59170009703", "OFICIAL_CUMPLIMIENTO")}
+                "cumplimiento": ("SINT-E7-CUM", "+59170009703", "OFICIAL_CUMPLIMIENTO"),
+                "cumplimiento2": ("SINT-E7-CU2", "+59170009704", "OFICIAL_CUMPLIMIENTO")}
 CLAVE_LOCAL = "invitaciones-local-no-es-la-de-produccion-0001"
 fallas, total = [], 0
 
@@ -200,7 +201,7 @@ def espera(ruta, listo):
 
 def freno_por_coincidencia(n):
     """Lo que ejecuto R5: confirmar, cambiar al dueno y que alcanzara para aprobar."""
-    of, estados = tok["cumplimiento"], lambda r: [x["estado"] for x in r["coincidencias"]]
+    of, otro, estados = tok["cumplimiento"], tok["cumplimiento2"], lambda r: [x["estado"] for x in r["coincidencias"]]
     e = c.http("POST", "/socios/expedientes", CARGA, {"razonSocial": f"Negocio Frenado {n}", "nit": str(8 * 10**8 + n), "matriculaSeprec": f"FRE-{n}", "domicilioLegal": "Calle Ficticia 1", "emailContacto": f"fr{n}@ejemplo.invalid"}, idem=True)
     ruta = f"/socios/expedientes/{e['socioId']}"
     duena = lambda nombre, doc: c.http("PUT", f"{ruta}/beneficiarios", CARGA, {"version": c.http("GET", ruta, CARGA)["version"], "beneficiarios": [{"nombre": nombre, "documento": doc, "criterio": "PARTICIPACION", "porcentaje": "100", "expuestoPoliticamente": False}]}, idem=True)
@@ -218,14 +219,15 @@ def freno_por_coincidencia(n):
     cierto("18 y dice por que", "COINCIDENCIA_CONFIRMADA" in a["detalle"]["faltantes"])
     libera = lambda quien, k=True: c.http("POST", f"/cribados/{cid}/liberacion", quien, {"fundamento": "Resolucion judicial sintetica", "evidencia": "Expediente sintetico 1"}, idem=k)
     ver("18 quien vende no lo libera", libera(CARGA), 403)
-    yo = c.uno("SELECT id FROM identidad.usuario WHERE codigo_publico='SINT-E7-CUM'")
+    yo = c.uno("SELECT id FROM identidad.usuario WHERE codigo_publico='SINT-E7-CU2'")
     c.sql(f"INSERT INTO publicidad.representante_socio_comercial (socio_comercial_id, usuario_id, estado, rol, registrado_por) VALUES ('{e['socioId']}', '{yo}', 'ACTIVO', 'ADMIN', '{yo}')")
-    ver("18 un oficial que administra ese negocio tampoco", libera(of), 403, "AP-CU143-15")
+    ver("18 un oficial que administra ese negocio tampoco", libera(otro), 403, "AP-CU143-15")
     c.sql(f"UPDATE publicidad.representante_socio_comercial SET estado='REVOCADO' WHERE usuario_id='{yo}'")
     cierto("18 el oficial la ve entre las que frenan", any(x["cribadoId"] == cid for x in c.http("GET", "/socios/coincidencias?frenan=true&limite=50", of)["items"]))
+    ver("18 quien la confirmo no la libera", libera(of), 403, "AP-CU143-15")
     k = str(uuid.uuid4())
-    ver("18 un oficial ajeno lo libera, con motivo", libera(of, k), 200)
-    ver("18 repetirlo no hace nada nuevo", libera(of, k), 200)
+    ver("18 otro oficial lo libera, con motivo", libera(otro, k), 200)
+    ver("18 repetirlo no hace nada nuevo", libera(otro, k), 200)
     cierto("18 sale un solo aviso, sin el motivo", c.uno(f"SELECT count(*) || '-' || bool_or(payload::text LIKE '%judicial%') FROM cumplimiento.evento_dominio WHERE agregado_id='{cid}' AND tipo='cumplimiento.cribado_liberado'") == "1-false")
     r = espera(ruta, lambda r: "LIBERADA" in estados(r))
     cierto("18 deja de frenar y quien aprueba ve que hubo una", "COINCIDENCIA_CONFIRMADA" not in r["faltantes"] and estados(r) == ["LIBERADA"])

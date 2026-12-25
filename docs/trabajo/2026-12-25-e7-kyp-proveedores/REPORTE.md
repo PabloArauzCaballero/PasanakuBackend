@@ -137,7 +137,7 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 | D12 | Persona vinculada sin rol | **De la orquestadora, lo confirma R4:** no entra; el rol lo elige una persona, nunca el sistema | Usuario |
 | D13 | Severidad de una persona expuesta que no lo declaró | ALTA, solo alerta: no bloquea ni recalifica a nadie | Cumplimiento |
 | D14 | Coincidencia confirmada | **Provisorio, de la orquestadora:** frena al negocio y solo Cumplimiento lo libera, con motivo | Usuario / Cumplimiento |
-| D15 | ¿Puede liberar el mismo oficial que confirmó? | Sí, con motivo y rastro; ninguno de los dos aprueba después | Cumplimiento |
+| D15 | ¿Puede liberar el mismo oficial que confirmó? | **Provisorio, de la orquestadora:** no; libera otra persona y ninguna de las dos aprueba. Sin segunda persona, sigue frenado | Cumplimiento |
 | D7 | ¿Atención confirma entregas? | No, como decidió E3; se puede dar a medida | Usuario |
 | D8 | Analítica para quien trabaja en algunas sucursales | No la ve: son números de todo el negocio | Usuario |
 | D9 | Quitar el último acceso de una persona | Cierra también su sesión abierta en la app; su cuenta sigue | Usuario |

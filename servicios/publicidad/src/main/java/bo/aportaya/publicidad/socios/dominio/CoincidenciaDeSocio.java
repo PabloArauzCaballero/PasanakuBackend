@@ -20,6 +20,7 @@ public record CoincidenciaDeSocio(
         boolean confirmada,
         boolean esperaDatos,
         boolean intervine,
+        boolean laConfirme,
         boolean listasSimuladas,
         OffsetDateTime desde) {
 

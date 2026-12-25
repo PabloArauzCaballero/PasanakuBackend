@@ -57,6 +57,7 @@ class CoincidenciasDeSocioWebTest {
                                 false,
                                 true,
                                 false,
+                                false,
                                 true,
                                 java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC))),
                         java.util.Optional.empty()));
