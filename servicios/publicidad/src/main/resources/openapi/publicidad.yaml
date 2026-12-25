@@ -423,6 +423,7 @@ paths:
             image/*:
               schema: { type: string, format: binary }
         '404': { description: 'No existe o no esta aprobada; o AP-CU147-08, el almacen no la entrego (sin cache)' }
+        '406': { description: 'AP-VAL-04, el pedido no acepta imagenes' }
 
   /publicidad/piezas-creativas/{piezaId}/contenido:
     get:

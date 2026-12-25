@@ -52,7 +52,7 @@ export class RetirosEnDuda {
       if (Object.keys(dudas).length) sessionStorage.setItem(DONDE, JSON.stringify(dudas))
       else sessionStorage.removeItem(DONDE)
     } catch {
-      // Sin almacenamiento (modo privado estricto): queda en memoria, y el servidor frena un retiro igual.
+      // Sin almacenamiento (modo privado estricto): queda en memoria y se pierde al recargar.
     }
   }
 }

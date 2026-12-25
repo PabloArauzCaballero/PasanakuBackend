@@ -132,7 +132,7 @@ describe('Un retiro en duda no se convierte en dos (CU-149)', () => {
     expect(sessionStorage.length).toBe(0)
   })
 
-  it('si el servidor no acepta otra evidencia con la misma clave (409 AP-CU00-01), dice que el retiro ya está y no ofrece otro', async () => {
+  it('si el servidor no acepta otra evidencia con la misma clave (409 AP-CU00-01), manda a Billetera y no ofrece otro', async () => {
     const m = await montar()
     const primero = await primerPedido(m)
     const clave = claveDe(primero)
@@ -142,7 +142,7 @@ describe('Un retiro en duda no se convierte en dos (CU-149)', () => {
     await estabilizar()
     fallar(pedido(m.ctrl, 'POST', RETIROS), 409, error('AP-CU00-01'))
     await estabilizar()
-    expect(m.el.textContent).toContain('ya quedó registrado')
+    expect(m.el.textContent).toContain('ya haya quedado registrado')
     expect(m.el.textContent).not.toContain('Actualizá la pantalla')
     expect(boton(m.el, 'Cambiar el monto')).toBeUndefined()
     boton(m.el, 'Confirmar retiro')!.click()

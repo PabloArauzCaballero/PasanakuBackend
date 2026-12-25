@@ -162,6 +162,7 @@ Causa: tarifas reservaba la clave por 24 horas; si moría cotizando, cada reinte
 |---|---|---|---|---|
 | H9.S1.M1 | El almacén distingue «no está» de «no responde», y cuenta lo que falta | no abre el circuito; la métrica nace en 0 | `test --tests '*AlmacenDelSocio*'` → verde | HECHO |
 | H9.S1.M2 | Las fotos y los documentos del expediente que faltan dan 404 | ninguno da 503 | `webTest --tests '*GuardadosEImagenes*'` e `integrationTest --tests '*CU143Documentos*'` → verde | HECHO |
+| H9.S1.M3 | Un pedido que no acepta el formato del archivo recibe el error del contrato | 406 `AP-VAL-04`, con cuerpo JSON | `webTest --tests '*GuardadosEImagenes*'` → verde | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
