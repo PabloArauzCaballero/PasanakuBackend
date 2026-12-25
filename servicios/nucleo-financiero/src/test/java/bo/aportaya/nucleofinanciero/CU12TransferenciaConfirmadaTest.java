@@ -148,6 +148,23 @@ class CU12TransferenciaConfirmadaTest extends BaseConRolReal {
     }
 
     @Test
+    @DisplayName(
+            "rechaza · entre ver a quien va y confirmar aparece otra persona con ese nombre: no se manda nada, y una app vieja tampoco elige")
+    void aliasQueDejaDeSerDeUna() {
+        UUID clave = UUID.randomUUID();
+        String confirmada = evidencia(destino(), "40.00", clave, UUID.randomUUID());
+        otros.contesta(ALIAS, 422, "{\"codigo\":\"AP-CU12-20\",\"mensaje\":\"Hay mas de una persona\"}");
+
+        for (String evidencia : new String[] {confirmada, null}) {
+            var r = transferir("40.00", clave, evidencia);
+            assertThat(r.codigo()).isEqualTo("AP-CU12-02");
+            assertThat(r.crudo()).contains("una sola persona con ese nombre");
+        }
+        assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
+        assertThat(consumidas()).isZero();
+    }
+
+    @Test
     @DisplayName("compensa · sin saldo no se transfiere ni se gasta la evidencia; con saldo, la misma sirve")
     void noSeGasta() {
         UUID clave = UUID.randomUUID();
