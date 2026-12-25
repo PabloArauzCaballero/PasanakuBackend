@@ -1,8 +1,8 @@
-> **AVANCE: 12 / 12 — 100 %.**
+> **AVANCE: 16 / 16 — 100 %.**
 
 # Reporte — La persona se entera de que tiene plazo para defenderse (E12 · 66-A)
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e12-autenticador-20261225-h9`, encima de `-h6` y unida a la `-h4` de E4 (4bc84f55b) · Peldaño: `TESTED`
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e12-autenticador-20261225-h9`, encima de `-h6` y unida a la `-h4` de E4 (16e743d5c) · Peldaño: `TESTED`
 - **No entra sola ni antes que la de E4.** Si su punta vuelve a cambiar, hay que unirla otra vez y repetir las pruebas
 
 ## Completado
@@ -17,6 +17,10 @@
 | H1.S2.M3 | `garantia` recibe la constancia con la fecha que leyó la persona, también con todo suprimido | la misma y `CU80AvisosDelExpedienteKafkaTest` | PASS |
 | H1.S2.M4 | La pantalla bloqueada no muestra monto ni habla de mora | `AvisoEnPantallaBloqueadaTest` | PASS |
 | H1.S2.M5 | Si `garantia` publica el hecho otra vez, la persona no recibe otro aviso y la constancia repite la fecha original | `AvisosDelExpedienteRepositorioTest` | PASS |
+| H1.S2.M6 | Si la fecha que leyó la persona ya venció y Riesgos pide avisar de nuevo, recibe otro aviso y el plazo corre desde ese | `AvisosDelExpedienteRepositorioTest` | PASS |
+| H1.S2.M8 | Todo texto de la app entra en la bandeja con los datos más largos posibles. Antes, un expediente con código de 20 letras no dejaba aviso | `AvisoEntraEnLaBandejaTest` | PASS |
+| H1.S2.M9 | A quien no puede entrar (bloqueada por seguridad) no se le avisa ningún plazo ni hay constancia; al volver, aviso nuevo y plazo entero | `AvisosDeCuentaRestringidaRepositorioTest` | PASS |
+| H1.S2.M7 | Quien tiene la cuenta suspendida no puede abrir la bandeja: guardar el aviso ahí no es constancia. Sale cuando el correo o el aviso al teléfono es aceptado | `AvisosDeCuentaRestringidaRepositorioTest`, `CuentasRestringidasRepositorioTest` | PASS |
 | H2.S1.M1 | Un solo texto para todo aporte que no se pudo cobrar, sea cual sea el motivo | `AvisosDeMovimientosRepositorioTest` | PASS |
 | H3.S1.M1–M2 | Regresión, pactos, CU-80 y reporte | ver Evidencia | PASS |
 
@@ -31,8 +35,9 @@ ninguna
 ## Evidencia
 ```text
 servicio pruebas fallos errores salteadas
-notificaciones 476 0 0 0
-garantia 513 0 0 0   (con la rama de E4)
+notificaciones 490 0 0 0
+garantia 517 0 0 0   (con la rama de E4)
+identidad 984 0 0 0
 comun-dominio:test BUILD SUCCESSFUL
 semilla 1 rc=0 65|203|222
 semilla 2 rc=0 65|203|222
@@ -62,6 +67,10 @@ semilla 2 rc=0 65|203|222
 - Se corrigió con E4 el contrato del plazo: días hábiles en vez de una duración.
 
 ## Riesgos residuales
+- **Cuenta restringida.** `identidad` publica cada cambio y repite al arrancar, y cada día, las que siguen restringidas. Entre el
+  cambio y su llegada pasan segundos: un aviso guardado en ese lapso deja constancia como si pudiera abrirse. La condición está en
+  un solo lugar, `AccesoDeLaCuenta.puedeAbrirSuBandeja`.
+- «Aceptado» es que el proveedor tomó el mensaje, no que la persona lo leyó.
 - **Expedientes ya abiertos** antes de este cambio: E4 los vuelve a publicar una vez, seis horas después, con los campos nuevos.
   Los que ya habrían vencido con la cuenta anterior los revisa una persona.
 - `verificar_rol_real.py` da 1 por `PushPorHechoRolRealResilienciaTest`, que es de #978 y no de esta rama. Se resuelve al unir #978.

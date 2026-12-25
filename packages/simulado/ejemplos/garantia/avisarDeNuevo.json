@@ -1,0 +1,54 @@
+{
+  "servicio": "garantia",
+  "operacion": "avisarDeNuevo",
+  "metodo": "post",
+  "ruta": "/incumplimientos/{expedienteId}/aviso",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "expedienteId": "6a07fc85-6863-494d-8264-05c8d26bf5d2",
+        "pedido": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "expedienteId": "6a07fc85-6863-494d-8264-05c8d26bf5d2",
+        "pedido": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "expedienteId": "6a07fc85-6863-494d-8264-05c8d26bf5d2",
+        "pedido": true
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "expedienteId": "6a07fc85-6863-494d-8264-05c8d26bf5d2",
+        "pedido": true
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU25-05",
+        "mensaje": "Sin politica sancion",
+        "detalle": {},
+        "trazaId": "traza-avisarDeNuevo-rechazo"
+      }
+    }
+  }
+}

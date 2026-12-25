@@ -16,10 +16,13 @@ final misExpedientesProvider = FutureProvider.autoDispose<List<MiExpediente>>((
     final r = await ref
         .watch(dioProvider)
         .get<Map<String, dynamic>>(_ruta, queryParameters: {'limite': 50});
-    return [
-      for (final e in r.data!['items'] as List<dynamic>)
-        MiExpediente.desde(e as Map<String, dynamic>),
-    ];
+    final items = r.data!['items'] as List<dynamic>;
+    final casos = [for (final e in items) ?_leer(e)];
+    // Uno ilegible no tapa a los demás; si no se entiende ninguno, es un fallo y no «no tenés casos».
+    if (casos.isEmpty && items.isNotEmpty) {
+      throw const FormatException('expedientes ilegibles');
+    }
+    return casos;
   } catch (e) {
     throw errorDeDominio(e);
   }
@@ -37,3 +40,11 @@ final miExpedienteProvider = FutureProvider.autoDispose
         throw errorDeDominio(e);
       }
     });
+
+MiExpediente? _leer(Object? v) {
+  try {
+    return MiExpediente.desde(v! as Map<String, dynamic>);
+  } catch (_) {
+    return null;
+  }
+}

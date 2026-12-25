@@ -77,6 +77,11 @@ void main() {
           builder: (_, _) => const Scaffold(body: AccesoALosExpedientes()),
         ),
         GoRoute(
+          path: '/grupos',
+          builder: (_, _) =>
+              const Scaffold(body: AccesoALosExpedientes(aunSinLeer: false)),
+        ),
+        GoRoute(
           path: '/pasanaku/obligaciones/:id/aportar',
           builder: (_, s) =>
               Scaffold(body: Text('pagar ${s.pathParameters['id']}')),
@@ -226,6 +231,27 @@ void main() {
       expect(t.takeException(), isNull);
     });
 
+    testWidgets('inválido: un caso ilegible no tapa a los demás', (t) async {
+      casos = [
+        {...expediente(id: otroCaso), 'montoInvolucrado': null},
+        expediente(),
+      ];
+      await montar(t, inicial: rutaDeMisExpedientes);
+      expect(llave('expediente-$idDelCaso'), findsOneWidget);
+      expect(llave('expediente-$otroCaso'), findsNothing);
+    });
+
+    testWidgets('inválido: si no se entiende ninguno, no dice que no hay', (
+      t,
+    ) async {
+      casos = [
+        {...expediente(), 'montoInvolucrado': null},
+      ];
+      await montar(t, inicial: rutaDeMisExpedientes);
+      expect(find.text(TextosDelExpediente.vacioTitulo), findsNothing);
+      expect(find.text('Volver a intentar'), findsOneWidget);
+    });
+
     testWidgets('límite: la lista vacía orienta', (t) async {
       casos = [];
       await montar(t, inicial: rutaDeMisExpedientes);
@@ -331,6 +357,25 @@ void main() {
         (_) => (403, rechazo('AP-SEG-01')),
       );
       await montar(t, inicial: '/estado');
+      expect(llave('acceso-expedientes'), findsNothing);
+    });
+
+    testWidgets('límite: en «Tus grupos» se ve el pendiente, y un corte no', (
+      t,
+    ) async {
+      await montar(t, inicial: '/grupos');
+      expect(llave('acceso-expediente-urgente'), findsOneWidget);
+    });
+
+    testWidgets('inválido: en «Tus grupos», un corte no agrega ruido', (
+      t,
+    ) async {
+      responderSegun(
+        dio,
+        '/incumplimientos/mios',
+        (_) => (503, rechazo('AP-INT-03')),
+      );
+      await montar(t, inicial: '/grupos');
       expect(llave('acceso-expedientes'), findsNothing);
     });
 

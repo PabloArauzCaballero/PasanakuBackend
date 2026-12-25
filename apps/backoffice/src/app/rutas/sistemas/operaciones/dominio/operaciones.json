@@ -25903,6 +25903,119 @@
     }
   },
   {
+    "id": "garantia-avisarDeNuevo",
+    "servicio": "garantia",
+    "metodo": "POST",
+    "ruta": "/incumplimientos/{expedienteId}/aviso",
+    "operationId": "avisarDeNuevo",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Volver a avisarle a la persona que tiene un expediente",
+    "explicacionNegocio": "Para los de `/incumplimientos/sin-aviso`. Publica el hecho otra vez; cuando consta que el aviso se guardo empieza a correr un plazo entero (R-GAR-21). Una vez por dia y expediente: repetirlo no publica nada (`pedido: false`). Queda en el historial quien lo pidio. Exige `INCUMPLIMIENTO_RESOLVER`; el imputado no puede (AP-CU25-05).",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `avisarDeNuevo`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "constancia_aviso_expediente",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `constancia_aviso_expediente` al invocar `avisarDeNuevo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_avisarDeNuevo",
+      "campos": [
+        {
+          "nombre": "expedienteId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro expedienteId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaAviso",
+      "campos": [
+        {
+          "nombre": "expedienteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo expedienteId de la operación"
+        },
+        {
+          "nombre": "pedido",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "false: hoy ya se habia pedido."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "expedienteId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "expedienteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "pedido": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El aviso se pidio, o ya se habia pedido hoy",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso INCUMPLIMIENTO_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El expediente no existe (AP-CU25-02)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "garantia-resolverDescargo",
     "servicio": "garantia",
     "metodo": "POST",

@@ -1,0 +1,106 @@
+package bo.aportaya.identidad;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import bo.aportaya.identidad.aplicacion.CuentasRestringidas;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.jooq.SQLDialect;
+import org.jooq.impl.DSL;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/** {@code identidad.cuenta_restringida}: quien no puede abrir su bandeja, dicho con cada cambio y repetido cada dia. */
+class CuentasRestringidasRepositorioTest extends EscenarioDeCU134 {
+
+    private static List<String> emitidos(UUID persona) {
+        return dsl.fetch(
+                        "SELECT payload->>'acceso' FROM identidad.evento_dominio WHERE tipo = 'identidad.cuenta_restringida' AND agregado_id = ? ORDER BY (payload->>'desde')",
+                        persona)
+                .getValues(0, String.class);
+    }
+
+    @Test
+    @DisplayName("una medida cautelar la restringe y desestimarla la libera, con los campos del pacto")
+    void conCadaCambio() throws Exception {
+        UUID analista = persona();
+        UUID participante = persona();
+        var vista = proponer(analista, participante, "CUENTA_COMPROMETIDA", "BLOQUEO_CAUTELAR", true);
+        assertThat(emitidos(participante)).containsExactly("NINGUNO");
+
+        UUID expediente = vista.expediente().id();
+        transaccion.execute(e -> medidas.notificar(expediente, OffsetDateTime.now(), como(analista)));
+        transaccion.execute(
+                e -> medidas.descargo(expediente, "No fui yo: me robaron el telefono.", List.of(), como(participante)));
+        decidir(persona(), expediente, "DESESTIMADA");
+        assertThat(emitidos(participante)).containsExactly("NINGUNO", "COMPLETO");
+
+        var json = new ObjectMapper();
+        JsonNode pacto = json.readTree(Files.readString(Path.of("")
+                .toAbsolutePath()
+                .resolve("../../contratos/pactos/identidad-notificaciones-cuenta-restringida.json")
+                .normalize()));
+        JsonNode carga = json.readTree(dsl.fetchValue(
+                        "SELECT payload::text FROM identidad.evento_dominio WHERE tipo = 'identidad.cuenta_restringida' AND agregado_id = ? LIMIT 1",
+                        participante)
+                .toString());
+        assertThat(carga.fieldNames()).toIterable().containsExactlyInAnyOrderElementsOf(() -> pacto.path("campos")
+                .fieldNames());
+    }
+
+    @Test
+    @DisplayName("suspendida entra a defenderse: no es lo mismo que no poder entrar")
+    void suspendida() {
+        UUID participante = persona();
+        proponer(persona(), participante, "FRAUDE_CON_EVIDENCIA", "SUSPENSION_TEMPORAL", true);
+        assertThat(emitidos(participante)).containsExactly("RESTRINGIDO");
+    }
+
+    @Test
+    @DisplayName("sin cautelar no se restringe a nadie mientras la medida no este firme")
+    void sinCautelar() {
+        UUID participante = persona();
+        proponer(persona(), participante, "FRAUDE_CON_EVIDENCIA", "SUSPENSION_TEMPORAL", false);
+        assertThat(emitidos(participante)).isEmpty();
+    }
+
+    @Test
+    @DisplayName(
+            "la repeticion diaria, con el rol real, incluye las restringidas de antes de este evento y a nadie mas")
+    void repeticion() {
+        UUID restringida = persona();
+        UUID libre = persona();
+        proponer(persona(), restringida, "CUENTA_COMPROMETIDA", "BLOQUEO_CAUTELAR", true);
+        dsl.execute("DELETE FROM identidad.evento_dominio WHERE agregado_id = ?", restringida);
+
+        var fuente = ComoElServicio.conRol("svc_identidad");
+        var enElServicio = new TransactionTemplate(new DataSourceTransactionManager(fuente));
+        var cuentas = new CuentasRestringidas(
+                new Datos(DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES)),
+                new Outbox("identidad"));
+        var ctx = ContextoSesion.deSistema(
+                UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+        Optional<UUID> ultimo = Optional.of(new UUID(0, 0));
+        while (ultimo.isPresent()) {
+            UUID desde = ultimo.get();
+            ultimo = enElServicio.execute(t -> cuentas.repetirTanda(desde, 1, ctx));
+        }
+
+        assertThat(emitidos(restringida)).containsExactly("NINGUNO");
+        assertThat(emitidos(libre)).isEmpty();
+    }
+}

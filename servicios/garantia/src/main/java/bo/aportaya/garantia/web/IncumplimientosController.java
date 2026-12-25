@@ -2,6 +2,7 @@ package bo.aportaya.garantia.web;
 
 import bo.aportaya.garantia.aplicacion.AdministradorDelGrupo;
 import bo.aportaya.garantia.aplicacion.ApelacionDelDescargo;
+import bo.aportaya.garantia.aplicacion.AvisarDeNuevo;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento;
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
@@ -24,6 +25,7 @@ import bo.aportaya.garantia.web.generado.modelo.PaginaDeDescargosPendientes;
 import bo.aportaya.garantia.web.generado.modelo.PaginaDeExpedientesSinAviso;
 import bo.aportaya.garantia.web.generado.modelo.PaginaDeMisExpedientes;
 import bo.aportaya.garantia.web.generado.modelo.SalidaApelacion;
+import bo.aportaya.garantia.web.generado.modelo.SalidaAviso;
 import bo.aportaya.garantia.web.generado.modelo.SalidaDeclaracion;
 import bo.aportaya.garantia.web.generado.modelo.SalidaDescargo;
 import bo.aportaya.garantia.web.generado.modelo.SalidaEjecucionAval;
@@ -60,6 +62,7 @@ public class IncumplimientosController implements IncumplimientosApi {
     private final DeclararConLaObligacionDeSuDueno declarador;
     private final SesionDeLaPeticion sesion;
     private final AdministradorDelGrupo administrador;
+    private final AvisarDeNuevo avisarDeNuevo;
     private final ObjectProvider<ConsultarAtrasosDelGrupo> atrasos;
 
     public IncumplimientosController(
@@ -73,7 +76,8 @@ public class IncumplimientosController implements IncumplimientosApi {
             SesionDeLaPeticion sesion,
             ObjectProvider<ConsultarAtrasosDelGrupo> atrasos,
             DeclararConLaObligacionDeSuDueno declarador,
-            AdministradorDelGrupo administrador) {
+            AdministradorDelGrupo administrador,
+            AvisarDeNuevo avisarDeNuevo) {
         this.cu25 = cu25;
         this.lectura = lectura;
         this.apelacion = apelacion;
@@ -85,6 +89,7 @@ public class IncumplimientosController implements IncumplimientosApi {
         this.atrasos = atrasos;
         this.declarador = declarador;
         this.administrador = administrador;
+        this.avisarDeNuevo = avisarDeNuevo;
     }
 
     @Override
@@ -168,6 +173,15 @@ public class IncumplimientosController implements IncumplimientosApi {
         Traza.marcarCasoDeUso("CU-25", "sin-aviso");
         var resultado = lectura.sinAviso(pagina, limite, sesion.actual(), OrigenDeLaPeticion.ip());
         return ResponseEntity.ok(MapeoDeExpediente.sinAviso(resultado, pagina, limite));
+    }
+
+    /** R-GAR-21 · una persona de Riesgos pide avisar de nuevo: el plazo corre entero desde la constancia. */
+    @Override
+    @Permiso("INCUMPLIMIENTO_RESOLVER")
+    public ResponseEntity<SalidaAviso> avisarDeNuevo(UUID expedienteId) {
+        Traza.marcarCasoDeUso("CU-25", expedienteId.toString());
+        boolean pedido = avisarDeNuevo.aPedido(expedienteId, sesion.actual());
+        return ResponseEntity.ok(new SalidaAviso(expedienteId, pedido));
     }
 
     /** P-12 · el expediente con su descargo y su evidencia por referencia: lo que se lee antes de resolver (91.4). */

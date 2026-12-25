@@ -15,12 +15,12 @@
 ## Alcance
 - IN: `apps/movil/lib/pantallas/pasanaku/expediente/`, su acceso desde «mi estado», las rutas y sus pruebas.
 - OUT: resolver descargos (backoffice), subir archivos, el aviso (E12), abrir expedientes.
-- Pendiente de autorización: la lectura propia y la apertura a cuentas suspendidas en `servicios/garantia`.
+- Autorizado por la orquestadora: lectura propia, apertura a cuentas suspendidas, constancia del aviso y plazos hábiles en `servicios/garantia`.
 - Ambigüedades:
   - ¿Quién programa la lectura en garantia? Supuesto: lo decide la orquestadora; mientras, doble del contrato propuesto (regla 65).
   - El contrato no pone tope al texto del descargo. Supuesto: 2000, el mismo de la apelación. A confirmar con quien lleve garantia.
 
-## Contrato propuesto (garantia, solo agrega)
+## Contrato propuesto (el vigente es `garantia.yaml` 5.1.0: `abiertoEn` y las dos fechas pueden faltar)
 ```yaml
 GET /incumplimientos/mios?pagina&limite → {items: [MiExpediente], pagina, limite, total}   # del más nuevo al más viejo
 GET /incumplimientos/mios/{expedienteId} → MiExpediente                                    # ajeno o inexistente: 404 AP-CU25-02
@@ -38,32 +38,64 @@ MiExpediente:
 ## H1 — La persona se defiende desde la app
 **CA:** Dado alguien con un expediente abierto, cuando entra a «mi estado», entonces llega a su caso, ve hasta cuándo puede responder, responde y ve en qué quedó.
 **DoD:** pruebas de las pantallas, gates de la app, capturas miradas y recorrido contra el servidor real.
-**Estado:** EN CURSO
+**Estado:** HECHO, falta la segunda vuelta de revisión
 
 ### H1.S1 — Ver el caso
 **CA:** monto, motivo, estado y fecha límite, en los cuatro estados. **DoD:** `flutter test test/pasanaku/expediente_test.dart`
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Lectura del contrato, tolerante a lo desconocido | Una situación nueva no rompe ni promete nada | `flutter test test/pasanaku/expediente_test.dart` | TODO |
-| H1.S1.M2 | Lista «Tus casos» con sus cuatro estados | Vacía dice que está todo bien; con error se reintenta | ídem | TODO |
-| H1.S1.M3 | El caso, por situación | Cada una de las seis dice qué pasa y qué sigue | ídem | TODO |
-| H1.S1.M4 | Acceso desde «mi estado» | Con un caso abierto aparece arriba, con la fecha | ídem | TODO |
+| H1.S1.M1 | Lectura del contrato, tolerante a lo desconocido | Una situación nueva no rompe ni promete nada | `flutter test test/pasanaku/expediente_test.dart` | HECHO |
+| H1.S1.M2 | Lista «Tus casos» con sus cuatro estados | Vacía dice que está todo bien; con error se reintenta | ídem | HECHO |
+| H1.S1.M3 | El caso, por situación | Cada una de las seis dice qué pasa y qué sigue | ídem | HECHO |
+| H1.S1.M4 | Acceso desde «mi estado» | Con un caso abierto aparece arriba, con la fecha | ídem | HECHO |
 
 ### H1.S2 — Responder
 **CA:** se manda una vez y no se pierde lo escrito. **DoD:** ídem
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Contar qué pasó, con número de comprobante opcional | Viaja lo escrito; un corte lo conserva, también al salir y volver | ídem | TODO |
-| H1.S2.M2 | Pedir otra revisión | Solo dentro del plazo | ídem | TODO |
-| H1.S2.M3 | Fuera de plazo, ya presentado y ajeno | Cada rechazo lo explica y vuelve a mirar el caso | ídem | TODO |
+| H1.S2.M1 | Contar qué pasó, con número de comprobante opcional | Viaja lo escrito; un corte lo conserva, también al salir y volver | ídem | HECHO |
+| H1.S2.M2 | Pedir otra revisión | Solo dentro del plazo | ídem | HECHO |
+| H1.S2.M3 | Fuera de plazo, ya presentado y ajeno | Cada rechazo lo explica y vuelve a mirar el caso | ídem | HECHO |
 
 ### H1.S3 — Cierre
 **CA:** probado de punta a punta. **DoD:** evidencia y REPORTE
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Mirarla en tres anchos, dos temas y 320 px con letra al doble | Sin desbordes; la fecha límite a la vista | capturas | TODO |
-| H1.S3.M2 | La lectura propia y la cuenta suspendida en garantia | Otra persona recibe 404; suspendida entra a las tres rutas y a ninguna más | pruebas de garantia con el rol real | TODO |
-| H1.S3.M3 | Recorrido con un expediente real | Abrir, responder, rechazar, apelar | salida en `evidencia/` | TODO |
+| H1.S3.M1 | Mirarla en tres anchos, dos temas y 320 px con letra al doble | Sin desbordes; la fecha límite a la vista | capturas | HECHO |
+| H1.S3.M2 | La lectura propia y la cuenta suspendida en garantia | Otra persona recibe 404; suspendida entra a las tres rutas y a ninguna más | pruebas de garantia con el rol real | HECHO |
+| H1.S3.M3 | Recorrido con un expediente real | Abrir, responder, rechazar, apelar | salida en `evidencia/` | HECHO |
+
+## H2 — Nadie queda firme sin haberse enterado (garantia, R-GAR-21)
+**CA:** Dado un expediente cuyo aviso no consta como guardado, cuando pasa cualquier tiempo, entonces no queda firme ni se restringe a la persona.
+**DoD:** suites de garantia (`check integrationTest contractTest`), humo en base vacía y verificadores de la bóveda.
+**Estado:** HECHO, falta la segunda vuelta de revisión
+
+### H2.S1 — El plazo
+**CA:** corre entero desde la constancia. **DoD:** `./gradlew :servicios:garantia:check :servicios:garantia:integrationTest :servicios:garantia:contractTest`
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Constancia del aviso, append-only y solo del sistema | Sin ella no queda firme en un año | `CU25ConstanciaDelAvisoTest` | HECHO |
+| H2.S1.M2 | Cinco días hábiles, configurables | Vence a las 23:59:59 de La Paz del último día hábil | `PlazoDelExpedienteTest` | HECHO |
+| H2.S1.M3 | Fechas imposibles (R5, P1-1) | Anterior al hecho o futura se rechaza, también en la base | `CU25FechaDelAvisoTest`, `InicioDelPlazoTest` | HECHO |
+| H2.S1.M4 | Descargo contra restricción (R5, P1-2) | El que entró a tiempo gana, con las dos a la vez | `CU25DarleLaRazonTest` | HECHO |
+| H2.S1.M5 | Darle la razón levanta la restricción (R5, P1-3) | Misma transacción, con motivo y evento | `CU25DarleLaRazonTest` | HECHO |
+
+### H2.S2 — Los que ya estaban abiertos
+**CA:** ninguno queda sin aviso ni se ejecuta solo. **DoD:** `CU25AvisarDeNuevoTest`
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H2.S2.M1 | Volver a avisar una vez por expediente | Dos corridas, una sola publicación más | `CU25AvisarDeNuevoTest` | HECHO |
+| H2.S2.M2 | Lista de vencidos sin aviso y «Avisar de nuevo» (servidor) | Una vez por día, con quién lo pidió | ídem y `LecturaDeExpedienteWebTest` | HECHO |
+| H2.S2.M3 | Botón «Avisar de nuevo» en el backoffice | Riesgos lo usa sin llamar a la API a mano | spec del backoffice | TODO |
+| H2.S2.M4 | «Anular» con motivo y segunda persona | Cierra a favor de la persona | por definir | TODO |
+
+### H2.S3 — El aviso lleva al caso
+**CA:** tocar el aviso abre «Tus casos». **DoD:** pruebas de destinos en app y servidor
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H2.S3.M1 | `/pasanaku/expedientes` en `AvisoEnPantallaBloqueada` y `destinosDeAvisos` | El aviso abre la pantalla | pruebas de destinos | BLOQUEADO: el código que se toca llega a `dev` con #978 (E8) |
+
+Por qué H2.S3.M1 no se simula: es agregar una línea en dos listas que hoy no existen en `dev`; escribirlas acá duplicaría las de #978 (acción sobre código compartido). La pantalla de destino ya está y se probó entrando por su ruta.
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

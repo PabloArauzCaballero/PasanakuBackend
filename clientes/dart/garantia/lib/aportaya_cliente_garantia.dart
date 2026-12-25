@@ -40,6 +40,7 @@ export 'package:aportaya_cliente_garantia/src/model/posicion_de_participante.dar
 export 'package:aportaya_cliente_garantia/src/model/restriccion_vigente.dart';
 export 'package:aportaya_cliente_garantia/src/model/resumen_de_descargo_pendiente.dart';
 export 'package:aportaya_cliente_garantia/src/model/salida_apelacion.dart';
+export 'package:aportaya_cliente_garantia/src/model/salida_aviso.dart';
 export 'package:aportaya_cliente_garantia/src/model/salida_cierre_disolucion.dart';
 export 'package:aportaya_cliente_garantia/src/model/salida_declaracion.dart';
 export 'package:aportaya_cliente_garantia/src/model/salida_descargo.dart';

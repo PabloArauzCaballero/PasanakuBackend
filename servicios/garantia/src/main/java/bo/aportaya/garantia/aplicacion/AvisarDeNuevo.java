@@ -6,7 +6,9 @@ import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio.Expediente;
 import bo.aportaya.garantia.infraestructura.ExpedientesSinConstancia;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
@@ -15,6 +17,7 @@ import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.slf4j.Logger;
@@ -29,7 +32,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * expediente y aviso: la marca y el evento van en la misma transaccion. El plazo corre entero desde la constancia nueva.
  *
  * <p>Los que con la cuenta anterior ya habrian quedado firmes no se vuelven a abrir solos ni se ejecutan: los lista
- * {@link ConsultarExpediente#sinAviso} y decide una persona.
+ * {@link ConsultarExpediente#sinAviso} y decide una persona ({@link #aPedido}).
  */
 @Service
 public class AvisarDeNuevo {
@@ -116,31 +119,73 @@ public class AvisarDeNuevo {
     /** Se vuelve a mirar con el candado: entre la lista y esto pudo responder, apelar o llegar la constancia. */
     private boolean avisar(DSLContext dsl, UUID id, ContextoSesion ctx) {
         Expediente e = expedientes.bloquear(dsl, id).orElseThrow();
+        Pendiente p = pendiente(dsl, e, ctx).orElse(null);
+        if (p == null || !marcas.registrar(dsl, id, p.marca())) {
+            return false;
+        }
+        outbox.emitir(dsl, p.evento());
+        return true;
+    }
+
+    private record Pendiente(String marca, EventoDominio evento) {}
+
+    /** El aviso que le falta a ese expediente, si le falta alguno. */
+    private Optional<Pendiente> pendiente(DSLContext dsl, Expediente e, ContextoSesion ctx) {
+        UUID id = e.id();
         Situacion situacion = firmeza.de(dsl, e, ahora());
-        EventoDominio evento;
-        String marca;
         if (situacion == Situacion.EN_PLAZO_DE_DESCARGO
                 && firmeza.limiteDeDescargo(dsl, id).isEmpty()) {
-            marca = MARCA_DE_APERTURA;
-            evento = EventosDelExpediente.declaradoDeNuevo(e, diasDeDescargo, ctx);
-        } else if (situacion == Situacion.EN_PLAZO_DE_APELACION
+            return Optional.of(
+                    new Pendiente(MARCA_DE_APERTURA, EventosDelExpediente.declaradoDeNuevo(e, diasDeDescargo, ctx)));
+        }
+        if (situacion == Situacion.EN_PLAZO_DE_APELACION
                 && firmeza.limiteDeApelacion(dsl, id).isEmpty()) {
-            marca = MARCA_DE_RECHAZO;
-            evento = EventosDelExpediente.descargoResuelto(
-                    apelaciones.descargoDe(dsl, id).orElseThrow().id(),
-                    e,
+            return Optional.of(new Pendiente(
+                    MARCA_DE_RECHAZO,
+                    EventosDelExpediente.descargoResuelto(
+                            apelaciones.descargoDe(dsl, id).orElseThrow().id(),
+                            e,
+                            false,
+                            expedientes.estadoCorriente(dsl, id),
+                            diasDeApelacion,
+                            ctx)));
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Lo pide una persona de Riesgos para uno de los vencidos sin constancia: el plazo corre entero desde la constancia
+     * nueva. Una vez por dia y expediente, y queda en el historial quien lo pidio. {@code false}: hoy ya se habia pedido.
+     */
+    public boolean aPedido(UUID expedienteId, ContextoSesion ctx) {
+        return transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
+            Expediente e = expedientes
+                    .bloquear(dsl, expedienteId)
+                    .orElseThrow(ConsultarExpediente.ExpedienteNoEncontrado::new);
+            // Quien pide el aviso no es el imputado: no se fija a si mismo un plazo nuevo.
+            if (e.usuarioId().equals(ctx.usuarioId())) {
+                throw new ErrorDeNegocio(CodigoError.de(25, 5), "No lo puede pedir la persona del expediente.");
+            }
+            Pendiente p = pendiente(dsl, e, ctx)
+                    .orElseThrow(() ->
+                            new ErrorDeNegocio(CodigoError.de(25, 14), "A ese expediente no le falta ningun aviso."));
+            if (!marcas.registrar(dsl, expedienteId, "garantia.aviso-a-pedido." + reloj.hoy())) {
+                return false;
+            }
+            String estado = expedientes.estadoCorriente(dsl, expedienteId);
+            expedientes.registrarTransicion(
+                    dsl,
+                    expedienteId,
+                    estado,
+                    estado,
+                    "Se pidio avisar de nuevo a la persona",
+                    null,
+                    ctx.usuarioId(),
                     false,
-                    expedientes.estadoCorriente(dsl, id),
-                    diasDeApelacion,
-                    ctx);
-        } else {
-            return false;
-        }
-        if (!marcas.registrar(dsl, id, marca)) {
-            return false;
-        }
-        outbox.emitir(dsl, evento);
-        return true;
+                    ahora());
+            outbox.emitir(dsl, p.evento());
+            return true;
+        }));
     }
 
     private OffsetDateTime ahora() {
