@@ -19,7 +19,10 @@
   "casos": "entero: la muestra",
   "provisorio": "booleano; ausente = definitivo",
   "dimension": "GLOBAL",
-  "reconstruible": "booleano; ausente = false. true: si un recálculo da otro valor, auditoria guarda la corrección"
+  "reconstruible": "booleano; ausente = false. true: si un recálculo da otro valor, auditoria guarda la corrección",
+  "personas": "entero: personas (o grupos, si el indicador cuenta grupos) DISTINTAS detrás del valor; en un saldo, quienes lo movieron. Ausente = no se contaron, y con un mínimo declarado auditoria no lo muestra",
+  "partesOcultas": "lista: los días de un mes, o los meses de un año, con menos personas que el mínimo. Vacía en un día",
+  "personasEnPartesOcultas": "entero: personas distintas de todas esas partes juntas"
  },
  "consumidorExige": [
   "codigo",
@@ -38,12 +41,18 @@
   "casos": 6,
   "provisorio": false,
   "dimension": "GLOBAL",
-  "reconstruible": true
+  "reconstruible": true,
+  "personas": 6,
+  "partesOcultas": [
+   "2026-09-03"
+  ],
+  "personasEnPartesOcultas": 5
  },
  "garantias": [
   "un indicador sin valor NO se emite por aquí (null no es cero): va por <esquema>.indicador_sin_valor",
   "el mismo módulo, código y período dan el mismo agregado: un recálculo no duplica",
   "auditoria ignora un código sin definición vigente (AP-CU98-02) y lo deja en bitácora",
-  "un recálculo distinto de un indicador reconstruible se agrega como corrección; el valor anterior queda"
+  "un recálculo distinto de un indicador reconstruible se agrega como corrección; el valor anterior queda",
+  "ningún identificador de persona viaja: solo cantidades"
  ]
 }

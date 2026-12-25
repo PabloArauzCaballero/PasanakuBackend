@@ -12,12 +12,17 @@ import org.jooq.DSLContext;
  */
 public interface CalculadorDeIndicadores {
 
-    /** Un indicador calculado con el nombre que vera el tablero (hasta 80 caracteres). */
-    record Calculado(Indicador indicador, String nombre, boolean reconstruible) {
+    /**
+     * Un indicador calculado con el nombre que vera el tablero (hasta 80 caracteres).
+     *
+     * @param personas quienes hay detras; {@code null} si no se contaron, y entonces {@code auditoria} no lo muestra si el
+     *     indicador tiene un minimo
+     */
+    record Calculado(Indicador indicador, String nombre, boolean reconstruible, PersonasDetras personas) {
 
         /** Uno que no se corrige: una foto del momento, o una fuente que con los dias pierde detalle. */
         public Calculado(Indicador indicador, String nombre) {
-            this(indicador, nombre, false);
+            this(indicador, nombre, false, null);
         }
 
         /**
@@ -25,7 +30,11 @@ public interface CalculadorDeIndicadores {
          * (una recarga reversada despues del cierre). Ante la duda, no: una foto recalculada mas tarde no es una correccion.
          */
         public static Calculado reconstruible(Indicador indicador, String nombre) {
-            return new Calculado(indicador, nombre, true);
+            return new Calculado(indicador, nombre, true, null);
+        }
+
+        public Calculado con(PersonasDetras detras) {
+            return new Calculado(indicador, nombre, reconstruible, detras);
         }
     }
 

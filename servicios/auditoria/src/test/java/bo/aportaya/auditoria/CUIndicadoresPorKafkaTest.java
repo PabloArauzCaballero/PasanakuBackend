@@ -86,7 +86,8 @@ class CUIndicadoresPorKafkaTest {
     private static String calculado(String periodo, String valor, String unidad) {
         return """
                 {"codigo":"%s","nombre":"Por Kafka","valor":"%s","unidad":"%s","periodo":"%s","casos":6,\
-                "provisorio":false,"dimension":"GLOBAL","reconstruible":true}"""
+                "provisorio":false,"dimension":"GLOBAL","reconstruible":true,"personas":6,\
+                "partesOcultas":[],"personasEnPartesOcultas":0}"""
                 .formatted(CODIGO, valor, unidad, periodo);
     }
 
@@ -137,6 +138,15 @@ class CUIndicadoresPorKafkaTest {
 
         assertThat(guardados("2046-01-01")).containsExactly("BOB 10 0", "BOB 8 1", "USD 3 0");
         assertThat(guardados("2046-01-02")).isEmpty();
+        // Un importe del dia: con seis personas detras lo ve quien ya ve el libro, y las demas areas no.
+        assertThat(base.queryForList(
+                        """
+                        SELECT DISTINCT v.publico FROM auditoria.indicador_visible v
+                          JOIN auditoria.indicador_kpi k ON k.id = v.indicador_kpi_id WHERE k.codigo = ? AND k.personas = 6
+                        """,
+                        String.class,
+                        CODIGO))
+                .containsExactly("LIBRO");
     }
 
     @Test

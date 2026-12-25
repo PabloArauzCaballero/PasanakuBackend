@@ -38,7 +38,7 @@ class CU98SerieHonestaTest extends BaseDeAuditoria {
 
         Indicador enero = unico("2051-01");
 
-        assertThat(enero.suprimidoPorPrivacidad()).isTrue();
+        assertThat(enero.oculto()).isPresent();
         assertThat(enero.casos()).isEmpty();
         assertThat(enero.minimoCasos()).isEqualTo(5);
     }

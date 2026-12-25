@@ -76,6 +76,7 @@ ALTER TABLE auditoria.incidente_operativo ALTER COLUMN resuelto_en DROP NOT NULL
 ALTER TABLE auditoria.indicador_kpi ALTER COLUMN casos DROP NOT NULL;
 ALTER TABLE auditoria.indicador_kpi ALTER COLUMN dimension_id DROP NOT NULL;
 ALTER TABLE auditoria.indicador_kpi ALTER COLUMN meta DROP NOT NULL;
+ALTER TABLE auditoria.indicador_kpi ALTER COLUMN personas DROP NOT NULL;
 ALTER TABLE auditoria.indicador_kpi ALTER COLUMN variacion_periodo_anterior DROP NOT NULL;
 ALTER TABLE auditoria.proceso_anonimizacion ALTER COLUMN ejecutado_en DROP NOT NULL;
 ALTER TABLE auditoria.proceso_anonimizacion ALTER COLUMN solicitud_id DROP NOT NULL;

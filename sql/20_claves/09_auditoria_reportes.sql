@@ -64,6 +64,11 @@ ALTER TABLE auditoria.indicador_kpi
   ADD CONSTRAINT fk_indicador_kpi_definicion_indicador_id
   FOREIGN KEY (definicion_indicador_id) REFERENCES auditoria.definicion_indicador (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE auditoria.indicador_visible DROP CONSTRAINT IF EXISTS fk_indicador_visible_indicador_kpi_id;
+ALTER TABLE auditoria.indicador_visible
+  ADD CONSTRAINT fk_indicador_visible_indicador_kpi_id
+  FOREIGN KEY (indicador_kpi_id) REFERENCES auditoria.indicador_kpi (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE auditoria.proceso_anonimizacion DROP CONSTRAINT IF EXISTS fk_proceso_anonimizacion_solicitud_id;
 ALTER TABLE auditoria.proceso_anonimizacion
   ADD CONSTRAINT fk_proceso_anonimizacion_solicitud_id

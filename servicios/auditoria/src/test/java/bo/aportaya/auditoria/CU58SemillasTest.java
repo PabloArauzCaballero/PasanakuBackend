@@ -140,7 +140,7 @@ class CU58SemillasTest extends BaseDeAuditoria {
         assertThat(String.join("|", filas.get(0)))
                 .startsWith("REPORTE_OCULTO_49")
                 .doesNotContain("91.0000")
-                .contains("menos de 5 casos");
+                .contains("Oculto por privacidad");
         assertThat(filas.get(1)).contains("12.0000");
     }
 

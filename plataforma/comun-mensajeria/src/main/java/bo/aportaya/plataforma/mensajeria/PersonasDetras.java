@@ -1,0 +1,48 @@
+package bo.aportaya.plataforma.mensajeria;
+
+import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
+import java.util.List;
+import org.jooq.DSLContext;
+import org.jooq.Record;
+import org.jooq.ResultQuery;
+import org.jooq.impl.DSL;
+
+/**
+ * Cuantas personas DISTINTAS hay detras de un valor (ADR-098): cinco retiros de una persona son una. Solo el dueño puede
+ * contarlas: tres del lunes y tres del martes pueden ser las mismas tres, y {@code auditoria} no recibe quienes son.
+ *
+ * @param total personas distintas de todo el periodo
+ * @param partesOcultas los dias de un mes, o los meses de un año, con menos personas que el minimo
+ * @param enPartesOcultas personas distintas de todas esas partes juntas: lo que se veria restando las demas al total
+ */
+public record PersonasDetras(long total, List<String> partesOcultas, long enPartesOcultas) {
+
+    public PersonasDetras {
+        partesOcultas = List.copyOf(partesOcultas);
+    }
+
+    /**
+     * @param hechos dos columnas, en este orden: el dia de La Paz ({@code date}) y quien ({@code uuid}). En un saldo, quienes lo
+     *     MOVIERON en el periodo y no quienes lo tienen: restando dos cierres se ve a los primeros.
+     */
+    public static PersonasDetras contar(
+            DSLContext dsl, PeriodoDeTablero periodo, int minimo, ResultQuery<? extends Record> hechos) {
+        String parte =
+                switch (periodo.codigo().length()) {
+                    case 4 -> "YYYY-MM";
+                    case 7 -> "YYYY-MM-DD";
+                    default -> null; // un dia no tiene partes
+                };
+        Record r = dsl.fetchOne(
+                """
+                WITH hechos (dia, quien) AS ({0}),
+                     detras AS (SELECT DISTINCT to_char(dia, {1}::text) AS parte, quien FROM hechos WHERE quien IS NOT NULL),
+                     ocultas AS (SELECT parte FROM detras WHERE parte IS NOT NULL GROUP BY parte HAVING count(*) < {2})
+                SELECT (SELECT count(DISTINCT quien) FROM detras),
+                       ARRAY(SELECT parte FROM ocultas ORDER BY parte)::text[],
+                       (SELECT count(DISTINCT quien) FROM detras WHERE parte IN (SELECT parte FROM ocultas))
+                """,
+                hechos, DSL.val(parte), DSL.val(minimo));
+        return new PersonasDetras(r.get(0, Long.class), List.of(r.get(1, String[].class)), r.get(2, Long.class));
+    }
+}

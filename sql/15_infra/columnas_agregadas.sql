@@ -28,6 +28,8 @@ COMMENT ON COLUMN aportes.reembolso.clave_idempotencia IS 'Clave que vuelve idem
 ALTER TABLE aportes.reembolso ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN aportes.reembolso.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
 ALTER TABLE auditoria.indicador_kpi ADD COLUMN IF NOT EXISTS cantidad_correcciones SMALLINT DEFAULT 0 NOT NULL;
+ALTER TABLE auditoria.indicador_kpi ADD COLUMN IF NOT EXISTS personas INTEGER;
+COMMENT ON COLUMN auditoria.indicador_kpi.personas IS 'NULL';
 ALTER TABLE catalogo.tarifario ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN catalogo.tarifario.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE catalogo.tipo_cambio ADD COLUMN IF NOT EXISTS fuente_url VARCHAR(500);

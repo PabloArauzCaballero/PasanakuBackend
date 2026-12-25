@@ -2,6 +2,7 @@ package bo.aportaya.auditoria.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -10,6 +11,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.auditoria.aplicacion.CU98PublicarTablero;
+import bo.aportaya.auditoria.dominio.Publico;
+import bo.aportaya.auditoria.dominio.VisibilidadDeIndicador.MotivoOculto;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.math.BigDecimal;
@@ -20,6 +23,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -84,7 +88,7 @@ class IndicadoresControllerWebTest {
                 Optional.of(false),
                 Optional.of(new BigDecimal("0.75")),
                 List.of(new CU98PublicarTablero.PuntoDeSerie("2025-12", new BigDecimal("6.10"), "v1")),
-                suprimido,
+                suprimido ? Optional.of(MotivoOculto.POCAS_PERSONAS) : Optional.empty(),
                 suprimido ? Optional.empty() : Optional.of(240),
                 30,
                 provisorio,
@@ -106,7 +110,7 @@ class IndicadoresControllerWebTest {
     @Test
     @DisplayName("CU-98 · 200 con las cifras como cadena decimal y lo provisorio marcado")
     void caminoFeliz() throws Exception {
-        when(cu98.ejecutar(any(), any(), any()))
+        when(cu98.ejecutar(any(), any(), any(), any()))
                 .thenReturn(new CU98PublicarTablero.SalidaTablero(
                         "2026-01",
                         "GLOBAL",
@@ -130,7 +134,7 @@ class IndicadoresControllerWebTest {
     @Test
     @DisplayName("CU-98 · un indicador suprimido por privacidad viaja SIN valor y sin casos")
     void supresionPorMinimoDeCasos() throws Exception {
-        when(cu98.ejecutar(any(), any(), any()))
+        when(cu98.ejecutar(any(), any(), any(), any()))
                 .thenReturn(new CU98PublicarTablero.SalidaTablero(
                         "2026-01",
                         "POR_GRUPO",
@@ -142,6 +146,7 @@ class IndicadoresControllerWebTest {
         pedir("2026-01", "POR_GRUPO")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.indicadores[0].suprimidoPorPrivacidad").value(true))
+                .andExpect(jsonPath("$.indicadores[0].motivoOculto").value("POCAS_PERSONAS"))
                 // Con pocos casos, publicar el valor identifica a la persona. Que el
                 // campo no exista es la supresión; mandarlo en cero sería publicarlo.
                 .andExpect(jsonPath("$.indicadores[0].valor").doesNotExist())
@@ -152,14 +157,14 @@ class IndicadoresControllerWebTest {
     @Test
     @DisplayName("CU-98 · sin periodosDeSerie, la serie tiene el largo por omisión")
     void largoDeSeriePorOmision() throws Exception {
-        when(cu98.ejecutar(any(), any(), any()))
+        when(cu98.ejecutar(any(), any(), any(), any()))
                 .thenReturn(new CU98PublicarTablero.SalidaTablero(
                         "2026-01", "GLOBAL", Optional.empty(), false, List.of(), List.of()));
 
         pedir("2026-01", "GLOBAL").andExpect(status().isOk());
 
         var capturada = ArgumentCaptor.forClass(CU98PublicarTablero.EntradaTablero.class);
-        verify(cu98).ejecutar(capturada.capture(), any(), any());
+        verify(cu98).ejecutar(capturada.capture(), any(), any(), any());
         org.assertj.core.api.Assertions.assertThat(capturada.getValue().periodosDeSerie())
                 .isEqualTo(6);
         org.assertj.core.api.Assertions.assertThat(capturada.getValue().dimensionId())
@@ -178,14 +183,14 @@ class IndicadoresControllerWebTest {
         // La prueba pina ese reparto. Si algun dia el generador empieza a validarlo,
         // esta prueba falla y hay que decidir a proposito quien rechaza, en vez de
         // descubrirlo cuando un valor invalido llegue a una consulta.
-        when(cu98.ejecutar(any(), any(), any()))
+        when(cu98.ejecutar(any(), any(), any(), any()))
                 .thenReturn(new CU98PublicarTablero.SalidaTablero(
                         "2026-01", "GLOBAL", Optional.empty(), false, List.of(), List.of()));
 
         pedir("2026-01", dimension).andExpect(status().isOk());
 
         var capturada = ArgumentCaptor.forClass(CU98PublicarTablero.EntradaTablero.class);
-        verify(cu98).ejecutar(capturada.capture(), any(), any());
+        verify(cu98).ejecutar(capturada.capture(), any(), any(), any());
         org.assertj.core.api.Assertions.assertThat(capturada.getValue().dimension())
                 .as("el valor llega sin tocar, para que el caso de uso pueda rechazarlo")
                 .isEqualTo(dimension);
@@ -201,9 +206,31 @@ class IndicadoresControllerWebTest {
         verifyNoInteractions(cu98);
     }
 
+    @ParameterizedTest(name = "{0} con {1}: {2}")
+    @CsvSource({
+        "TESORERIA, TABLERO_FINANCIERO_VER, LIBRO",
+        "CONTABILIDAD, AUDITORIA_LEER, LIBRO",
+        "AUDITOR_INTERNO, AUDITORIA_LEER, LIBRO",
+        "EXECUTIVE_READONLY, AUDITORIA_LEER, AREAS",
+        "RISK_ANALYST, TABLERO_FINANCIERO_VER, AREAS",
+        "SUPER_ADMIN, AUDITORIA_LEER, AREAS"
+    })
+    @DisplayName("tableros · los importes del día son para quien ya ve el libro; el cargo manda, no el permiso")
+    void publicoSegunElCargo(String rol, String permiso, Publico esperado) throws Exception {
+        when(cu98.ejecutar(any(), any(), any(), any()))
+                .thenReturn(new CU98PublicarTablero.SalidaTablero(
+                        "2026-09", "GLOBAL", Optional.empty(), false, List.of(), List.of()));
+        mvc.perform(get("/indicadores")
+                        .param("periodo", "2026-09")
+                        .param("dimension", "GLOBAL")
+                        .with(Sesiones.como(rol, permiso)))
+                .andExpect(status().isOk());
+        verify(cu98).ejecutar(any(), any(), any(), eq(esperado));
+    }
+
     @SuppressWarnings("unchecked")
     private java.util.Set<String> familiasPedidasCon(String rol, String permiso) throws Exception {
-        when(cu98.ejecutar(any(), any(), any()))
+        when(cu98.ejecutar(any(), any(), any(), any()))
                 .thenReturn(new CU98PublicarTablero.SalidaTablero(
                         "2026-09", "GLOBAL", Optional.empty(), false, List.of(), List.of()));
         mvc.perform(get("/indicadores")
@@ -212,7 +239,7 @@ class IndicadoresControllerWebTest {
                         .with(Sesiones.como(rol, permiso)))
                 .andExpect(status().isOk());
         var familias = ArgumentCaptor.forClass(java.util.Set.class);
-        verify(cu98).ejecutar(any(), any(), familias.capture());
+        verify(cu98).ejecutar(any(), any(), familias.capture(), any());
         return familias.getValue();
     }
 

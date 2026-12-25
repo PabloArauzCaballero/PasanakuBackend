@@ -1,10 +1,14 @@
 package bo.aportaya.auditoria.aplicacion;
 
+import bo.aportaya.auditoria.dominio.Publico;
+import bo.aportaya.auditoria.dominio.VisibilidadDeIndicador;
 import bo.aportaya.auditoria.infraestructura.IndicadorRepositorio;
 import bo.aportaya.auditoria.infraestructura.IndicadorRepositorio.Calculado;
 import bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio;
+import bo.aportaya.auditoria.infraestructura.IndicadorVisibleRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
@@ -14,7 +18,9 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.Set;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -58,7 +64,13 @@ public class RegistroDeIndicadores {
             String periodo,
             long casos,
             boolean provisorio,
-            boolean reconstruible) {}
+            boolean reconstruible,
+            Detras detras) {}
+
+    /** Las personas distintas que conto el dueño. {@code total} nulo: no las conto. */
+    public record Detras(Long total, Set<String> partesOcultas, long enPartesOcultas) {
+        public static final Detras SIN_CONTAR = new Detras(null, Set.of(), 0);
+    }
 
     /** Un periodo en que el dueño no tiene valor, y por que. */
     public record IndicadorSinValor(UUID eventoId, UUID correlationId, String codigo, String periodo, String motivo) {}
@@ -66,14 +78,20 @@ public class RegistroDeIndicadores {
     private final Datos datos;
     private final IndicadorRepositorio indicadores;
     private final IndicadorSinValorRepositorio huecos;
+    private final IndicadorVisibleRepositorio visibles;
     private final Reloj reloj;
     private final Consumidos consumidos = new Consumidos("auditoria");
 
     public RegistroDeIndicadores(
-            Datos datos, IndicadorRepositorio indicadores, IndicadorSinValorRepositorio huecos, Reloj reloj) {
+            Datos datos,
+            IndicadorRepositorio indicadores,
+            IndicadorSinValorRepositorio huecos,
+            IndicadorVisibleRepositorio visibles,
+            Reloj reloj) {
         this.datos = datos;
         this.indicadores = indicadores;
         this.huecos = huecos;
+        this.visibles = visibles;
         this.reloj = reloj;
     }
 
@@ -91,28 +109,57 @@ public class RegistroDeIndicadores {
                 return Resultado.SIN_DEFINICION;
             }
             var calculado = new Calculado(
-                    definicion.get(),
+                    definicion.get().id(),
                     e.codigo(),
                     e.nombre(),
                     e.valor(),
                     e.unidad(),
                     e.periodo(),
                     e.casos(),
+                    e.detras().total(),
                     e.provisorio(),
                     reloj.ahora().atOffset(ZoneOffset.UTC));
+            visibles.deAUno(dsl, e.codigo());
             var guardado = indicadores.ultimoGuardado(dsl, calculado);
             if (guardado.isEmpty()) {
-                return indicadores.guardar(dsl, calculado, 0) ? Resultado.GUARDADO : Resultado.YA_ESTABA;
+                UUID id = indicadores.guardar(dsl, calculado, 0);
+                decidir(dsl, e, definicion.get().minimoCasos(), id, null);
+                return Resultado.GUARDADO;
             }
             boolean igual = guardado.get().valor().compareTo(e.valor().setScale(ESCALA, RoundingMode.HALF_UP)) == 0
                     && guardado.get().casos() == e.casos();
-            if (igual || !e.reconstruible()) {
+            UUID anterior = guardado.get().id();
+            if (igual) {
+                // Se decide otra vez: el mes que se retuvo porque faltaba un dia sale cuando ese dia llega.
+                decidir(dsl, e, definicion.get().minimoCasos(), anterior, null);
                 return Resultado.YA_ESTABA;
             }
-            return indicadores.guardar(dsl, calculado, guardado.get().cantidadCorrecciones() + 1)
-                    ? Resultado.CORREGIDO
-                    : Resultado.YA_ESTABA;
+            if (!e.reconstruible()) {
+                return Resultado.YA_ESTABA;
+            }
+            UUID id = indicadores.guardar(dsl, calculado, guardado.get().cantidadCorrecciones() + 1);
+            decidir(dsl, e, definicion.get().minimoCasos(), id, anterior);
+            return Resultado.CORREGIDO;
         });
+    }
+
+    /** @param corregido el valor que este corrige, o nulo: si ese ya se vio, ocultar la correccion no protege a nadie */
+    private void decidir(DSLContext dsl, IndicadorCalculado e, int minimo, UUID id, UUID corregido) {
+        var valor = new VisibilidadDeIndicador.Valor(
+                PeriodoDeTablero.de(e.periodo()),
+                IndicadorRepositorio.esImporte(e.unidad()),
+                minimo,
+                e.detras().total(),
+                e.detras().partesOcultas(),
+                e.detras().enPartesOcultas());
+        for (Publico publico : Publico.values()) {
+            boolean seMuestra = (corregido != null && visibles.seMuestra(dsl, corregido, publico))
+                    || VisibilidadDeIndicador.seMuestra(
+                            publico, valor, visibles.yaMostrado(dsl, e.codigo(), e.unidad(), e.periodo(), publico));
+            if (seMuestra) {
+                visibles.mostrar(dsl, id, publico, reloj.ahora().atOffset(ZoneOffset.UTC));
+            }
+        }
     }
 
     @Transactional

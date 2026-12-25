@@ -65,7 +65,7 @@ class CUIndicadoresRolRealTest extends BaseDeAuditoria {
 
         assertThat(filas).hasSize(1);
         assertThat(filas.get(0))
-                .contains("ROL_REAL_47", "Oculto: menos de 5 casos")
+                .contains("ROL_REAL_47", "Oculto por privacidad")
                 .doesNotContain("77.0000");
     }
 }

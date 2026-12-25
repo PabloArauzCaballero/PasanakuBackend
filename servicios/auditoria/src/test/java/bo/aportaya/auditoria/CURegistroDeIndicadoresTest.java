@@ -8,10 +8,12 @@ import bo.aportaya.auditoria.aplicacion.CU98PublicarTablero.Indicador;
 import bo.aportaya.auditoria.aplicacion.CU98PublicarTablero.SalidaTablero;
 import bo.aportaya.auditoria.aplicacion.CU98PublicarTablero.SinValor;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores;
+import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.Detras;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.IndicadorCalculado;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.IndicadorSinValor;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.Resultado;
 import bo.aportaya.auditoria.dominio.FamiliasVisibles;
+import bo.aportaya.auditoria.dominio.Publico;
 import bo.aportaya.auditoria.infraestructura.IndicadorRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -33,6 +35,7 @@ class CURegistroDeIndicadoresTest extends BaseDeAuditoria {
             new Datos(dsl),
             new IndicadorRepositorio(),
             new bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio(),
+            new bo.aportaya.auditoria.infraestructura.IndicadorVisibleRepositorio(),
             Reloj.delSistema());
 
     private static String codigoNuevo() {
@@ -55,7 +58,8 @@ class CURegistroDeIndicadoresTest extends BaseDeAuditoria {
                 periodo,
                 casos,
                 false,
-                reconstruible);
+                reconstruible,
+                Detras.SIN_CONTAR);
     }
 
     private void sinValor(String codigo, String periodo, String motivo) {
@@ -66,7 +70,8 @@ class CURegistroDeIndicadoresTest extends BaseDeAuditoria {
     private static SalidaTablero tableroDe(String periodo, Set<String> familias) {
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_auditoria");
-            return tableroCU.ejecutar(new EntradaTablero(periodo, "GLOBAL", Optional.empty(), 6), contexto(), familias);
+            return tableroCU.ejecutar(
+                    new EntradaTablero(periodo, "GLOBAL", Optional.empty(), 6), contexto(), familias, Publico.AREAS);
         });
     }
 

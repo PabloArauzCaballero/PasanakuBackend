@@ -66,7 +66,7 @@ class CU98Test extends BaseDeAuditoria {
 
         var indicador = tablero("2083-02").indicadores().get(0);
 
-        assertThat(indicador.suprimidoPorPrivacidad()).isTrue();
+        assertThat(indicador.oculto()).isPresent();
         assertThat(indicador.valor()).isEmpty();
         // El motivo se explica con el minimo. Cuantos casos eran no se dice: en un conteo, ESE es el valor.
         assertThat(indicador.casos()).isEmpty();

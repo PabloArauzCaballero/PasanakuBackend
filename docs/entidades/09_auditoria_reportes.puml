@@ -315,6 +315,7 @@ package "Reportes y Explotacion" {
     - variacionPeriodoAnterior: Decimal
     - provisorio: Boolean
     - casos: Integer
+    - personas: Integer
     - cantidadCorrecciones: Integer
     - calculadoEn: DateTime
     --
@@ -323,6 +324,21 @@ package "Reportes y Explotacion" {
   }
 
   DefinicionIndicador "1" --> "0..*" IndicadorKPI : define
+
+  class IndicadorVisible {
+    - id: UUID
+    - indicadorKpiId: UUID
+    - publico: PublicoDeIndicador
+    - visibleDesde: DateTime
+  }
+
+  enum PublicoDeIndicador {
+    LIBRO
+    AREAS
+  }
+
+  IndicadorKPI "1" --> "0..2" IndicadorVisible : se muestra a
+  IndicadorVisible --> PublicoDeIndicador
 
   class IndicadorSinValor {
     - id: UUID
@@ -751,6 +767,7 @@ entity "indicador_kpi" as kpi {
   variacion_periodo_anterior : DECIMAL(8,4) <<NULL>>
   provisorio : BOOLEAN
   casos : INTEGER <<NULL>>
+  personas : INTEGER <<NULL>>
   cantidad_correcciones : SMALLINT
   calculado_en : TIMESTAMPTZ
 }
@@ -763,6 +780,10 @@ note bottom of kpi
 
   `casos` es el tamano de la muestra. Sin el no se puede aplicar el minimo de
   privacidad, y el valor se publicaria identificando a las personas que lo componen.
+
+  `personas` son las personas (o grupos) DISTINTAS detras del valor, y es lo que cuenta el
+  minimo: cinco retiros de una persona son una. Vacia si el dueno no las conto, y entonces
+  un indicador con minimo no se muestra.
 
   La tabla es APPEND-ONLY: un indicador corregido no pisa al anterior, entra como
   fila nueva con la version de definicion con que se recalculo. Por eso la unicidad
@@ -780,6 +801,24 @@ note bottom of kpi
   que lo vuelve reproducible. El nombre lleva la tabla entera a proposito:
   `definicion_id` a secas ya esta tomado por `definicion_reporte`, en este mismo
   modulo, y la FK habria resuelto silenciosamente a la tabla equivocada.
+end note
+
+entity "indicador_visible" as kpivisible {
+  * id : UUID <<PK>>
+  --
+  # indicador_kpi_id : UUID <<FK, IDX>>
+  publico : VARCHAR(10) <<CK, UQ+indicador_kpi_id>>
+  visible_desde : TIMESTAMPTZ
+}
+
+kpi ||--o{ kpivisible
+
+note bottom of kpivisible
+  Que haya fila ES el permiso de mostrar el valor a ese publico. `LIBRO`: los cargos que ya
+  ven cada movimiento en el mayor. `AREAS`: los demas.
+
+  APPEND-ONLY a proposito: quien vio un numero lo pudo bajar, asi que ocultarlo despues no
+  protege a nadie. Lo que se retiene es siempre lo que todavia no salio (ADR-098).
 end note
 
 entity "indicador_sin_valor" as kpisinvalor {

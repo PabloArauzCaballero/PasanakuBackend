@@ -534,6 +534,8 @@ APPEND_ONLY = {
     # con que se recalculo: pisarlo con UPDATE borraria la serie que CU-98 promete
     # mantener disponible.
     "indicador_kpi",
+    # ADR-098 · lo que ya se mostro no se vuelve a ocultar: alguien lo pudo bajar.
+    "indicador_visible",
     # L6 (2026-12-12) · un despliegue o un respaldo registrado es un hecho de plataforma: se corrige con otra fila.
     "despliegue_registrado", "respaldo_registrado",
     "evento_reputacion", "registro_sellado", "bitacora_evento",

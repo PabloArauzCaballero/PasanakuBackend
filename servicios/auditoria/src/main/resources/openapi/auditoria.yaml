@@ -1763,8 +1763,16 @@ components:
         suprimidoPorPrivacidad:
           type: boolean
           description: >-
-            Verdadero cuando la muestra no alcanza el minimo de la definicion. Un
-            promedio de tres personas identifica a las tres (R-SEG-03).
+            Verdadero cuando mostrarlo identificaria a alguien (R-SEG-03, ADR-098).
+            `motivoOculto` dice por que.
+        motivoOculto:
+          type: string
+          enum: [POCAS_PERSONAS, IMPORTE_DIARIO, SE_DEDUCE]
+          description: >-
+            Solo si `suprimidoPorPrivacidad`. POCAS_PERSONAS: detras hay menos personas
+            distintas que `minimoCasos`. IMPORTE_DIARIO: los importes de un dia solo los
+            ven los cargos que ya ven el libro contable. SE_DEDUCE: restandole lo que ya
+            se publico se descubriria un periodo oculto.
         casos:
           type: integer
           description: >-
@@ -1772,7 +1780,7 @@ components:
             casos son el valor.
         minimoCasos:
           type: integer
-          description: El piso que fija la definicion del indicador.
+          description: El piso de personas distintas que fija la definicion del indicador.
         corregido:
           type: boolean
           description: >-

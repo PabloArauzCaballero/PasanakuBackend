@@ -87,11 +87,9 @@ public class PublicacionDeIndicadores {
                     // Periodos cerrados: definitivos (ambiguedad A7 del trabajo tableros-por-rol).
                     if (publicador.publicar(
                             dsl,
-                            c.indicador(),
-                            c.nombre(),
+                            c,
                             periodo.codigo(),
                             false,
-                            c.reconstruible(),
                             UUID.fromString(ctx.traza().id()))) {
                         n++;
                     }

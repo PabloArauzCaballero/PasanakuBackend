@@ -1,6 +1,7 @@
 package bo.aportaya.plataforma.mensajeria;
 
 import bo.aportaya.plataforma.dominio.Indicador;
+import bo.aportaya.plataforma.mensajeria.CalculadorDeIndicadores.Calculado;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
@@ -36,15 +37,10 @@ public final class PublicadorDeIndicadores {
 
     /** Emite por outbox, en la transaccion del que llama. Devuelve si emitio. */
     public boolean publicar(
-            DSLContext dsl,
-            Indicador indicador,
-            String nombre,
-            String periodo,
-            boolean provisorio,
-            boolean reconstruible,
-            UUID correlationId) {
-        var evento = evento(modulo, indicador, nombre, periodo, provisorio, reconstruible, correlationId);
-        outbox.emitir(dsl, evento.orElseGet(() -> eventoSinValor(modulo, indicador, periodo, correlationId)));
+            DSLContext dsl, Calculado calculado, String periodo, boolean provisorio, UUID correlationId) {
+        var evento = evento(modulo, calculado, periodo, provisorio, correlationId);
+        outbox.emitir(
+                dsl, evento.orElseGet(() -> eventoSinValor(modulo, calculado.indicador(), periodo, correlationId)));
         return evento.isPresent();
     }
 
@@ -69,13 +65,9 @@ public final class PublicadorDeIndicadores {
 
     /** Puro: el evento que corresponde, o nada si el indicador no tiene valor. */
     public static Optional<EventoDominio> evento(
-            String modulo,
-            Indicador indicador,
-            String nombre,
-            String periodo,
-            boolean provisorio,
-            boolean reconstruible,
-            UUID correlationId) {
+            String modulo, Calculado calculado, String periodo, boolean provisorio, UUID correlationId) {
+        Indicador indicador = calculado.indicador();
+        String nombre = calculado.nombre();
         if (nombre == null || nombre.isBlank() || nombre.length() > 80) {
             throw new IllegalArgumentException(
                     "El nombre del indicador " + indicador.codigo() + " es obligatorio y" + " de hasta 80 caracteres.");
@@ -95,7 +87,13 @@ public final class PublicadorDeIndicadores {
         carga.put("casos", indicador.muestra());
         carga.put("provisorio", provisorio);
         carga.put("dimension", "GLOBAL");
-        carga.put("reconstruible", reconstruible);
+        carga.put("reconstruible", calculado.reconstruible());
+        PersonasDetras personas = calculado.personas();
+        if (personas != null) {
+            carga.put("personas", personas.total());
+            carga.put("partesOcultas", personas.partesOcultas());
+            carga.put("personasEnPartesOcultas", personas.enPartesOcultas());
+        }
         return Optional.of(new EventoDominio(
                 modulo + ".indicador_calculado",
                 "indicador",

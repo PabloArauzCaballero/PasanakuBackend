@@ -43,6 +43,9 @@ aportaya:
     # sistemas/servicios (L7): how many recent incidents the service card shows; the contract caps it at 5.
     incidentes-en-ficha: 5
   indicadores:
+    # ADR-098: ven los importes del dia aunque haya una sola persona detras, porque ya ven cada movimiento en el libro.
+    # Direccion no esta: es una pregunta abierta al usuario.
+    cargos-que-ven-el-libro: ${TABLEROS_CARGOS_QUE_VEN_EL_LIBRO:TESORERIA,CONTABILIDAD,AUDITOR_INTERNO,AUDITOR_READONLY}
     relleno:
       meses: ${INDICADORES_RELLENO_MESES:0}
       dias: ${INDICADORES_RELLENO_DIAS:0}
