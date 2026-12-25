@@ -136,7 +136,9 @@ public class CU15DescargarExtracto {
             Instant ahora,
             ByteArrayOutputStream salida) {
         var documento = DocumentoDeExtracto.de(titular, armado, codigo, qr.dibujar(codigo), ahora);
-        var escritor = formato == Formato.PDF ? PdfDeDocumento.para(solicitante, maximoDePaginas) : CsvDeDocumento.paraPersonas();
+        var escritor = formato == Formato.PDF
+                ? PdfDeDocumento.para(solicitante, maximoDePaginas)
+                : CsvDeDocumento.paraPersonas();
         try {
             return escritor.escribir(documento, DocumentoDeExtracto.filas(armado.extracto()), salida);
         } catch (DocumentoDemasiadoLargo | GeneracionDemasiadoLenta largo) {
