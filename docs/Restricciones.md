@@ -491,6 +491,7 @@ CREATE TRIGGER tg_beneficiario_sustituido_inmutable
 | R-BIL-50 | Al terminar un grupo hay un solo pago por turno y uno por retiro; figura pagado únicamente con su transacción, y cada persona ve solo los suyos | Nadie cobra dos veces ni figura pagado sin estarlo (CU-215) | [[CU-215 Repartir lo que queda al terminar el grupo]] |
 | R-BIL-51 | Por cada movimiento original, lo devuelto por todas las vías juntas (reembolso, reverso, cierre del grupo y las que se agreguen) nunca supera su importe; lo que se devolvió al cierre no admite ninguna otra devolución | Lo devuelto de más saldría de la plata de otra persona (CU-14, CU-19, CU-215) | [[CU-14 Reversar una transacción]] |
 | R-BIL-52 | Un grupo que terminó tiene un solo cierre, y lo que queda en su billetera sin dueño figura con su importe | Ninguna plata se queda en un grupo terminado sin que se vea (CU-215) | [[CU-215 Repartir lo que queda al terminar el grupo]] |
+| R-BIL-53 | El reverso de una cuota, o el de su reembolso, no se deshace | La plata volvería al grupo y la cuota seguiría pendiente (CU-14, CU-19) | [[CU-14 Reversar una transacción]] |
 
 ```sql
 -- R-BIL-01 · partida doble interna (diferido: se valida al COMMIT)
@@ -3989,6 +3990,31 @@ DO $$ BEGIN
     GRANT EXECUTE ON FUNCTION fn_ops_devoluciones_de_mas() TO rol_alarmas;
   END IF;
 END $$;
+
+-- R-BIL-53 · el reverso de una cuota, o el de su reembolso, no se deshace. Los que ya existan quedan como estan.
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_cuota_de_un_reverso(p_transaccion UUID) RETURNS TEXT AS $$
+  WITH RECURSIVE cadena AS (
+    SELECT t.tipo, t.origen_tipo, t.origen_id FROM nucleo_financiero.transaccion_billetera t
+     WHERE t.id = p_transaccion AND t.tipo = 'REVERSO'
+    UNION ALL
+    SELECT t.tipo, t.origen_tipo, t.origen_id
+      FROM cadena c JOIN nucleo_financiero.transaccion_billetera t ON t.id = c.origen_id
+     WHERE c.tipo = 'REVERSO'
+  )
+  SELECT c.tipo::text FROM cadena c WHERE c.tipo <> 'REVERSO' AND c.origen_tipo = 'OBLIGACION_APORTE'
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_reverso_de_cuota_queda() RETURNS trigger AS $$
+BEGIN
+  IF nucleo_financiero.fn_bil_cuota_de_un_reverso(NEW.transaccion_original_id) IS NOT NULL THEN
+    RAISE EXCEPTION 'R-BIL-53: el reverso de una cuota, o el de su reembolso, no se deshace';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+CREATE TRIGGER tg_reverso_de_cuota_queda
+  BEFORE INSERT ON reverso_transaccion
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_reverso_de_cuota_queda();
 
 -- R-BIL-52 · un solo cierre por grupo (CU-215)
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cierre_de_grupo_grupo

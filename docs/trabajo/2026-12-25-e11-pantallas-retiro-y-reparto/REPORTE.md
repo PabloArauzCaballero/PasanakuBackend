@@ -33,12 +33,15 @@ ng test (backoffice)                                       1876 + 110 de accesib
 ng lint · ng build                                         sin observaciones
 playwright e2e/visual-carril-b.e2e.ts -g repartos          6 de 6 (tres anchos, dos temas), miradas
 ```
+- 2026-12-25 17:01 UTC, con -h14 y -h17 (15d872bfd) unidas: compila el Java de todos los servicios; `aportes` 699 y `nucleo-financiero`
+  1350 pruebas, 0 fallos. No cambió ningún archivo de la app ni del backoffice: valen sus resultados de arriba.
 - Artifact de capturas: ninguno todavía. Se miraron en local; se adjuntan al PR cuando se abra.
 
 ## No cubierto
 - App y backoffice contra los servicios reales.
 - `inventario_test` de capturas sigue en rojo por tres rutas de soporte que faltan declarar en #983. Avisado a su dueña.
 - La app en un teléfono.
+- `conversaciones` no pasa el control de formato en la versión de #983 que lleva esta rama. #983 cambió después: se ve al unirla de nuevo.
 
 ## Desvíos del plan
 - Se sumó la segunda lista de Tesorería (H3.S1.M4): el servidor ahora informa los grupos que no cierran en cero.

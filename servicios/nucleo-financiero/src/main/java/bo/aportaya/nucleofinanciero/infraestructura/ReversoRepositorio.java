@@ -27,7 +27,11 @@ public class ReversoRepositorio {
                         DSL.field("monto_total", BigDecimal.class),
                         DSL.field("origen_tipo", String.class),
                         DSL.field("origen_id", UUID.class),
-                        DSL.field("asiento_contable_id", UUID.class))
+                        DSL.field("asiento_contable_id", UUID.class),
+                        DSL.field(
+                                        "substring(clave_idempotencia FROM '^aporte-cobrado:([0-9a-f-]{36})$')::uuid",
+                                        UUID.class)
+                                .as("pago_id"))
                 .from(DSL.table(DSL.name("nucleo_financiero", "transaccion_billetera")))
                 .where(DSL.field("id", UUID.class).eq(transaccionId))
                 .fetchOne();
@@ -58,7 +62,14 @@ public class ReversoRepositorio {
                 patas,
                 cabecera.get("origen_tipo", String.class),
                 cabecera.get("origen_id", UUID.class),
-                Optional.ofNullable(cabecera.get("asiento_contable_id", UUID.class))));
+                Optional.ofNullable(cabecera.get("asiento_contable_id", UUID.class)),
+                Optional.ofNullable(cabecera.get("pago_id", UUID.class))));
+    }
+
+    /** R-BIL-53 · si ese movimiento es el reverso de una cuota o de su reembolso, el tipo de lo que reverso. */
+    public Optional<String> cuotaDeUnReverso(DSLContext dsl, UUID transaccionId) {
+        return Optional.ofNullable(dsl.fetchOne("SELECT nucleo_financiero.fn_bil_cuota_de_un_reverso(?)", transaccionId)
+                .get(0, String.class));
     }
 
     /**
@@ -224,7 +235,9 @@ public class ReversoRepositorio {
             UUID origenId,
             // B-47: el asiento del mayor que la transaccion lleva enlazado, si lo tiene. Su reverso deja el
             // contra-asiento.
-            Optional<UUID> asientoId) {
+            Optional<UUID> asientoId,
+            // El pago de aportes que ese movimiento debito, si era el aporte de una cuota.
+            Optional<UUID> pagoId) {
 
         /** Solo se reversa lo aplicado: lo rechazado o ya reversado no tiene efecto que deshacer. */
         public boolean esReversable() {

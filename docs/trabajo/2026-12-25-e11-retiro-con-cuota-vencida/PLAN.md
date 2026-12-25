@@ -63,6 +63,22 @@ entonces cada persona recibe lo que le toca, el grupo queda en cero y lo que no 
 | H3.S1.M9 | La cuota reembolsada de quien ya se fue no se le vuelve a cobrar (T2) | Queda anulada; si el libro no hizo el reembolso, como estaba | `*CU19CierreDelGrupo*` | HECHO |
 | H3.S1.M10 | Lo aportado se mira por participación: quien se fue, volvió y cobró no figura como quien no cobró (P1 de R2) | Reingreso, dos salidas y aportes de antes; también en las historias al azar | `*CU215CierreQueSeRetoma*`, `*CU215InvarianteDelCierre*` | HECHO |
 
+## H4 — Un reembolso solo pedido no frena la reversa (condición 172)
+**CA:** Dado un pago con un reembolso, cuando un operador reversa ese pago en cualquier orden o a la vez, entonces la plata vuelve una sola
+vez, la cuota queda pendiente si volvió, y nadie pierde por un reembolso que solo estaba pedido.
+**DoD:** pruebas con PostgreSQL, en los dos servicios, que fallan sin el arreglo. **Estado:** A MEDIAS (falta la revisión)
+### H4.S1 — Solo cuenta como devuelto lo que se devolvió
+**CA:** el del hito. **DoD:** las filas. **Estado:** HECHO
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Con un reembolso pedido, la reversa se aplica y el pedido se cierra «atendido por la reversa» con su aviso | Cuota PENDIENTE, pedido RECHAZADO, no se puede aprobar después | `*CU19ReversaDelPago*` | HECHO |
+| H4.S1.M2 | Con un reembolso aprobado que el libro no hizo, la cuota termina igual lleguen como lleguen los dos avisos | Los dos órdenes, repetidos y a la vez: PENDIENTE y una sola devolución | la misma | HECHO |
+| H4.S1.M3 | El reverso dice qué pago devolvió, para no tocar otro del mismo importe | Dos pagos iguales: cambia el reversado | `*CU14PactoConAportes*` y la misma | HECHO |
+| H4.S1.M4 | La cuota reversada de quien ya se fue no se le vuelve a cobrar | Queda anulada | la misma | HECHO |
+| H4.S1.M5 | Consulta de solo lectura con los casos que ya pasaron | Da 1 con el caso viejo y 0 sin él | `evidencia/cuotas-pagadas-con-la-plata-devuelta.sql` | HECHO |
+| H4.S1.M7 | Si se reversa el reembolso mismo, la cuota vuelve a figurar pagada (aparecio al revisar la regla) | Pagada una vez, y se puede devolver de nuevo | la misma | HECHO |
+| H4.S1.M6 | Regresión de `aportes` y `nucleo-financiero` | 0 fallos | suites completas | HECHO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
