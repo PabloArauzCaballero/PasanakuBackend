@@ -1,0 +1,29 @@
+Rama -h7, commit a931f0bdc (datos sinteticos). Incluye -h6 en 92e907baa
+
+ATAQUES, con SET ROLE svc_auditoria (CUOcultamientoDeIndicadoresTest)
+40 operaciones de 2 personas                                  -> oculto
+importe de un dia, para las areas                             -> oculto; Tesoreria, Contabilidad y Auditoria lo ven
+mes menos sus dias visibles, con un dia de una persona        -> se retiene el mes
+dos dias ocultos con las mismas personas                      -> se retiene hasta que el duenio cuenta 5 distintas
+un dia que no llego                                           -> se retiene el mes; sale cuando llega
+el dia llega despues de publicado su mes                      -> no se muestra
+un mes retenido                                               -> se retiene el anio
+saldo cuyo ultimo dia quedo oculto                            -> se retiene el mes
+importe ya visto y corregido                                  -> las areas no ven el nuevo; el libro si
+importe dentro de la semana en que se recalcula               -> las areas esperan al septimo dia
+serie y variacion                                             -> no traen el dia oculto
+servicio que no cuenta personas                               -> oculto
+borrar un permiso de mostrar                                  -> permission denied
+
+REVERSO TOTAL (CUIndicadoresRetiradosTest)
+100,00 publicado y despues SIN_DATOS reconstruible            -> sin valor, "corregido", la fila queda
+en una de dos monedas                                         -> la otra sigue
+calculo atrasado que llega tarde                              -> no pisa al nuevo
+
+SUITES (test / webTest / integrationTest), 0 fallas, con cobertura y limites de tamano
+auditoria 95/107/145 · nucleo-financiero 161/166/749 · grupos 155/226/412 · aportes 123/153/348
+entregas 85/115/265 · garantia 127/89/210 · inversiones 36/38/158
+backoffice, tableros: 16 archivos, 98 pruebas; tipos y lint. Visual 16 de 16 antes de sumar el texto de "todavia cambia"
+
+ESQUEMA. Base con el esquema y las semillas de dev y 240 valores, aplicar.sql nuevo dos veces: 0 errores, 240 filas, misma suma;
+visibles 120 por publico, las que ya se mostraban

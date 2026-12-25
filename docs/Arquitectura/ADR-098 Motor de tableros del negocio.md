@@ -51,7 +51,9 @@ avisos y descarga. El inventario y sus fallas están en `docs/trabajo/2026-12-25
 
 **Qué cuenta el mínimo.** Cuenta **personas distintas**, no operaciones: una persona con cinco retiros es un caso. Cada
 indicador declara en el catálogo qué cuenta: personas, comercios, grupos, o «ninguno» si no hay nadie detrás (pedidos
-al servidor, días cerrados). Hoy varios cuentan operaciones: cambiarlos sube su versión.
+al servidor, días cerrados). Las personas se guardan en un campo aparte de la
+cantidad de operaciones, así que las series siguen con la misma versión. Quien no se puede identificar no se cuenta: el error es
+ocultar de más. Pasa en `aportes`, que conoce a la persona recién cuando emitió una orden de cobro.
 
 **A quién se le oculta** (provisorio, falta que lo confirme el usuario; configurable). Tesorería, Contabilidad y Auditoría
 ven los importes del día cerrado aunque haya una sola persona detrás: ya ven cada movimiento en el libro, y ocultarles el
@@ -73,12 +75,15 @@ distintas hubo en los días que quedaron ocultos; sin ese dato, el mes no se pub
 | Total menos los desgloses visibles | Si se oculta una sola parte, se oculta también la siguiente más chica, hasta que lo oculto sume el mínimo |
 | Mes menos los días visibles | Fuera de los tres cargos no hay importes diarios. Para cantidades y porcentajes, el mes se retiene si delata un día oculto |
 | Un indicador menos otro | El catálogo declara qué indicadores componen a cuál (ingresos = comisiones + publicidad; resultado = ingresos − gastos). El grupo se decide junto: si se oculta una parte sola, se oculta también otra parte o el total |
-| Un saldo menos el del día anterior | En un saldo, el mínimo cuenta a quienes lo **movieron** en el período, no a quienes lo tienen |
+| Un saldo menos el del día anterior | En un saldo cuenta el menor entre quienes lo **movieron** y quienes lo tienen: muchos lo pueden haber movido y quedar uno solo |
+| El saldo de cierre del mes | Es el del último día: si ese día quedó oculto, el mes se retiene |
+| Un día que llega después de publicado su mes | No se muestra: achicaría lo que falta |
 | Una foto en vivo menos la anterior | En vivo no hay importes ni temas sensibles |
 | Dos filtros parecidos | No hay filtros libres ni combinados: un corte por vez, de una lista cerrada, ya calculado y con partes que no se superponen |
 | La moneda | Es un desglose como cualquier otro: en dólares puede haber una sola persona. «Las cantidades totales se muestran siempre» no vale por moneda |
 | Un aviso que se va probando | No se admite umbral sobre un valor oculto o sin permiso, y no se avisa por un valor que quedó oculto. El permiso se vuelve a mirar al enviar. El correo no lleva la cifra |
-| El valor viejo contra el corregido | Se muestra que hubo corrección y su fecha. El valor viejo lo ve solo Auditoría |
+| El valor viejo contra el corregido | Las áreas ven un importe una semana después del cierre, cuando ya no se recalcula. Si aun así se corrige, no ven el valor nuevo. Quien ve el libro ve los dos |
+| Un importe cuyas operaciones se reversaron todas | Manda lo calculado más tarde: deja de publicarse y dice que se corrigió |
 | La meta, el color o el orden | Con el valor oculto no salen cantidad de casos, variación, cumplimiento de meta ni color. Las tarjetas van en el orden del tablero, nunca por valor |
 
 Una cantidad de toda la plataforma se muestra aunque sea chica, salvo en temas sensibles: mora, sanciones, fraude y
