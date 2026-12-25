@@ -28,6 +28,7 @@ public class RetomarEntregaFallida {
     private static final Logger BITACORA = LoggerFactory.getLogger(RetomarEntregaFallida.class);
     private static final CodigoError SOLO_OPERADOR = CodigoError.de(22, 22);
     private static final int MOTIVO_MINIMO = 10;
+    /** Lo que entra en {@code comun.bitacora_evento.motivo}: el motivo va entero, sin nada adelante. */
     private static final int MOTIVO_MAXIMO = 300;
 
     private final Datos datos;
@@ -62,7 +63,7 @@ public class RetomarEntregaFallida {
             if (!retomas.pedir(dsl, periodoId, ctx.usuarioId(), limpio, ahora())) {
                 throw new EnConflicto("Otra persona ya pidió volver a intentar esta entrega: falta confirmarlo.");
             }
-            anotar(dsl, periodoId, "ACTUALIZACION", "Pide volver a intentar la entrega: " + limpio, ctx);
+            anotar(dsl, periodoId, "ACTUALIZACION", limpio, ctx);
             BITACORA.info("entrega automatica del periodo {}: retoma pedida por {}", periodoId, ctx.usuarioId());
             return null;
         });

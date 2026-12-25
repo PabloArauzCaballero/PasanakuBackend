@@ -151,6 +151,22 @@ class CU133ReintentoDeLaEntregaTest extends BaseDeSagaAutomatica {
         assertThat(entregaDe(c)).isNull();
     }
 
+    @Test
+    @DisplayName("invalido: si una persona anulo la entrega, el sistema no insiste cada hora: FALLIDA con su motivo")
+    void anuladaPorUnaPersona() {
+        var c = conTurno();
+        aportesConfirma(c, "6000.00");
+        automatica.recibir(aviso(c, "COMPLETO"));
+        dslFixtura.execute("UPDATE entregas.entrega_fondo SET estado = 'ANULADA' WHERE id = ?", entregaDe(c));
+        cuentaDelBeneficiario(c, true);
+
+        automatica.barrer(YA, 10);
+
+        assertThat(estadoDeLaSaga(c)).isEqualTo("FALLIDA");
+        assertThat(datoDeLaSaga(c, "espera")).isEqualTo("ENTREGA_CERRADA_POR_UNA_PERSONA");
+        assertThat(ordenes(c)).isZero();
+    }
+
     private long minutosDeEspera(Caso c) {
         return Math.round(
                 ChronoUnit.SECONDS.between(OffsetDateTime.now(), OffsetDateTime.parse(datoDeLaSaga(c, "proximoEn")))

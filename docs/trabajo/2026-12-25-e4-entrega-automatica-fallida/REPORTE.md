@@ -14,7 +14,7 @@
 | H1.S1.M4 | Un error inesperado cuenta como intento y no tapa a las demás | ídem | PASS |
 | H1.S1.M5 | «Identidad no contestó» no se confunde con «tiene una medida»; las dos retienen el pago | `MedidaDeCuentaPorHttpTest` | PASS |
 | H1.S1.M6 | Con la orden emitida y el cierre perdido, el reintento deja una sola orden | ídem | PASS |
-| H2.S1.M1 a M6 | Tesorería pide volver a intentar una fallida y otra persona, de Riesgos, lo confirma; no se paga dos veces y cada acto queda en la bitácora | suite de `entregas` | PASS, 549 pruebas, [`retoma.txt`](./evidencia/retoma.txt) |
+| H2.S1.M1 a M6 | Tesorería pide volver a intentar una fallida y otra persona, de Riesgos, lo confirma; no se paga dos veces y cada acto queda en la bitácora | suite de `entregas` | PASS, 550 pruebas, [`retoma.txt`](./evidencia/retoma.txt) |
 | H3.S1.M1 y M2 | «Entregas detenidas» en el backoffice, con sus estados, su motivo y un botón solo para quien puede | `entregas-detenidas.spec.ts` | PASS, 14 |
 
 ## A medias

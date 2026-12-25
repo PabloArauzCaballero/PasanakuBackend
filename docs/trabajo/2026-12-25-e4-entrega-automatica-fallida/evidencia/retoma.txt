@@ -13,3 +13,6 @@ Con la base real:
 Despues, por el P2 de R1 (el aviso siguiente de aportes pisaba el historial): avisar conserva retomas y cada acto deja su fila en
 comun.bitacora_evento (ACTUALIZACION al pedir, APROBACION al confirmar; repetir el pedido no anota otra).
   Suite de entregas completa: rc=0, 549 pruebas, 0 omitidas, 0 fallas.
+
+Otro P2 de R1: con un prefijo adelante, un motivo de 300 letras no entraba en la bitacora (VARCHAR(300)) y daba error interno. Ahora va
+entero, sin prefijo; prueba con 300 (entra) y 301 (rechazo con mensaje). Suite completa: rc=0, 550 pruebas, 0 omitidas, 0 fallas.

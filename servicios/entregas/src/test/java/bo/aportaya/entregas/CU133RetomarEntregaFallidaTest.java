@@ -215,6 +215,18 @@ class CU133RetomarEntregaFallidaTest extends BaseDeSagaAutomatica {
     }
 
     @Test
+    @DisplayName("limite: un motivo de 300 letras se acepta y queda entero en la bitacora")
+    void elMotivoMasLargo() {
+        var periodo = fallida().e().periodoId();
+        String motivo = "ñ".repeat(300);
+
+        transaccion.executeWithoutResult(t -> retomar.pedir(periodo, motivo, tesoreria));
+
+        assertThat(texto("SELECT motivo FROM comun.bitacora_evento WHERE entidad_id = ?", periodo))
+                .isEqualTo(motivo);
+    }
+
+    @Test
     @DisplayName("invalido: una sesion que no es de operador no lista, no pide y no confirma")
     void soloOperador() {
         var c = fallida();
@@ -225,22 +237,6 @@ class CU133RetomarEntregaFallidaTest extends BaseDeSagaAutomatica {
                 .isInstanceOf(ActoDeOperador.SoloOperador.class);
         assertThatThrownBy(() -> transaccion.execute(t -> retomar.detenidas(null, 10, participante)))
                 .isInstanceOf(ActoDeOperador.SoloOperador.class);
-    }
-
-    @Test
-    @DisplayName("invalido: si una persona anulo la entrega, el sistema no insiste cada hora: FALLIDA con su motivo")
-    void anuladaPorUnaPersona() {
-        var c = conTurno();
-        aportesConfirma(c, "6000.00");
-        automatica.recibir(aviso(c, "COMPLETO"));
-        dslFixtura.execute("UPDATE entregas.entrega_fondo SET estado = 'ANULADA' WHERE id = ?", entregaDe(c));
-        cuentaDelBeneficiario(c, true);
-
-        automatica.barrer(YA, 10);
-
-        assertThat(estadoDeLaSaga(c)).isEqualTo("FALLIDA");
-        assertThat(datoDeLaSaga(c, "espera")).isEqualTo("ENTREGA_CERRADA_POR_UNA_PERSONA");
-        assertThat(ordenes(c)).isZero();
     }
 
     /** Aportes contesta que el periodo es de otro grupo: rechazo definitivo. */
