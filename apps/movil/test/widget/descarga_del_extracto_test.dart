@@ -122,6 +122,7 @@ void main() {
       'AP-CU15-05': TextosDelExtracto.extractoMuyLargo,
       'AP-CU15-07': TextosDelExtracto.extractoOcupado,
       'AP-CU15-08': TextosDelExtracto.extractoSinNombre,
+      'AP-CU15-09': TextosDelExtracto.extractoPorSoporte,
     };
     var codigo = '';
     final entrega = _Entrega();

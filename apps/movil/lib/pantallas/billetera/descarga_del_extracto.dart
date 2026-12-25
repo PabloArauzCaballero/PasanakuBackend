@@ -65,6 +65,7 @@ class _DescargaDelExtractoState extends ConsumerState<DescargaDelExtracto> {
     ErrorDeApi(codigo: 'AP-CU15-05') => TextosDelExtracto.extractoMuyLargo,
     ErrorDeApi(codigo: 'AP-CU15-07') => TextosDelExtracto.extractoOcupado,
     ErrorDeApi(codigo: 'AP-CU15-08') => TextosDelExtracto.extractoSinNombre,
+    ErrorDeApi(codigo: 'AP-CU15-09') => TextosDelExtracto.extractoPorSoporte,
     ErrorPresentable() => e.mensaje,
     _ => TextosDelExtracto.noSePudoEntregar,
   };

@@ -17,6 +17,8 @@ abstract final class TextosDelExtracto {
       'Ya estamos preparando un extracto. Probá de nuevo en unos segundos.';
   static const extractoSinNombre =
       'No pudimos preparar tu extracto en este momento. Probá de nuevo más tarde.';
+  static const extractoPorSoporte =
+      'Por ahora no podés bajar tu extracto desde la app. Pedíselo a Soporte.';
   static const esteMes = 'Este mes';
   static const mesPasado = 'Mes pasado';
   static const elegirFechas = 'Elegir fechas';
