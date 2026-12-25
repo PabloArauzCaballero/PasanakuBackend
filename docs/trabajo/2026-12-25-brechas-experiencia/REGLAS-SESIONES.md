@@ -386,6 +386,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 238 | TEST | El cierre diario se completa con los servicios reales y la persona obtiene su extracto | E15, E4, T1, R7 |
 | 239 | TEST | Cambiar la contraseña desde la app la cambia de verdad, avisa el resultado y cierra las otras sesiones | E4, R2, R6 |
 | 240 | TEST si llega; si no, PRODUCCIÓN | No se abre un expediente por mora a quien ya pagó o tiene la cuota reprogramada | E6, R1 |
+| 241 | PRODUCCIÓN | La persona con la cuenta suspendida ve en la app qué pasa, hasta cuándo, cuánto debe y cómo responder, y puede pagar sus cuotas | E17, E4, E2, R1, R4 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
