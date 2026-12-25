@@ -129,7 +129,7 @@ export const ErroresCU12 = {
 ## Restricciones aplicables
 
 `R-BIL-01` · `R-BIL-02` · `R-BIL-06` · `R-BIL-19` · `R-BIL-20` · `R-BIL-21` · `R-GRP-03` ·
-`R-BIL-24` · `R-LIM-01` · `R-AUD-01` · `R-AUD-03` · `R-AUD-05` · `R-UIF-02` · `R-CTB-12`
+`R-BIL-24` · `R-LIM-01` · `R-AUD-01` · `R-AUD-03` · `R-AUD-05` · `R-UIF-02` · `R-CTB-19`
 
 La transferencia nace con su asiento, en la misma transacción: entre personas, debe y haber en el pasivo con las personas;
 a un grupo, el haber va al pasivo con los grupos. Sin cuenta del plan en esa moneda no se transfiere (`AP-CU24-02`). El

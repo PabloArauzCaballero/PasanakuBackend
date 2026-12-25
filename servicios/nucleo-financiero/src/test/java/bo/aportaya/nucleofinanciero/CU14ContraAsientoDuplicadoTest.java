@@ -122,7 +122,7 @@ class CU14ContraAsientoDuplicadoTest extends BaseDeContraAsiento {
         UUID origen = fixtura.billetera(paga, "ESTANDAR", new BigDecimal("500.00"));
         UUID destino = fixtura.billetera(fixtura.usuario(), "ESTANDAR", BigDecimal.ZERO);
         var monto = Dinero.de("80.00", Moneda.BOB);
-        // Es de antes de que la transferencia tuviera asiento (R-CTB-12).
+        // Es de antes de que la transferencia tuviera asiento (R-CTB-19).
         UUID original = AntesDeLaRegla.hacer(
                 dslFixtura,
                 () -> transaccion.execute(x -> new LibroDeBilletera()

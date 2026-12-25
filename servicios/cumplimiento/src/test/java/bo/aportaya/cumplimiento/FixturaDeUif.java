@@ -173,7 +173,7 @@ class FixturaDeUif {
             t.execute(
                     """
                     WITH asiento AS (
-                      -- R-CTB-12: una transferencia nace con su asiento. Aca alcanza con que exista.
+                      -- R-CTB-19: una transferencia nace con su asiento. Aca alcanza con que exista.
                       INSERT INTO nucleo_financiero.asiento_contable (fecha, glosa, origen_tipo, origen_id, estado)
                       VALUES (now(), 'Prueba UIF', 'BILLETERA', ?, 'BORRADOR') RETURNING id)
                     INSERT INTO nucleo_financiero.transaccion_billetera

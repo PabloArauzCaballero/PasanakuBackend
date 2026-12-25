@@ -193,7 +193,7 @@ class CU12AsientoDeTransferenciaTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("rechaza: la base no deja nacer una transferencia sin asiento (R-CTB-12)")
+    @DisplayName("rechaza: la base no deja nacer una transferencia sin asiento (R-CTB-19)")
     void laBaseLoExige() {
         Throwable rechazo = catchThrowable(() -> dslFixtura.execute(
                 """

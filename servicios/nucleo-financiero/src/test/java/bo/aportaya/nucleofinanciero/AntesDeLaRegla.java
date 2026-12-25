@@ -3,7 +3,7 @@ package bo.aportaya.nucleofinanciero;
 import java.util.function.Supplier;
 import org.jooq.DSLContext;
 
-/** Las transferencias de antes de R-CTB-12 no tienen asiento y siguen en la base. Hoy no se puede escribir una asi. */
+/** Las transferencias de antes de R-CTB-19 no tienen asiento y siguen en la base. Hoy no se puede escribir una asi. */
 final class AntesDeLaRegla {
 
     private AntesDeLaRegla() {}

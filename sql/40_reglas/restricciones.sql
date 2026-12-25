@@ -4189,7 +4189,7 @@ CREATE TRIGGER tg_asiento_periodo_abierto
   BEFORE INSERT ON asiento_contable
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_periodo_abierto();
 
--- R-CTB-12 · una transferencia nace con su asiento
+-- R-CTB-19 · una transferencia nace con su asiento
 --
 -- NOT VALID a propósito: las filas viejas no lo tienen y el libro es append-only (R-AUD-01), así que no se completan
 -- acá; se exige a toda fila nueva. Una transferencia sin asiento es, entonces, anterior a la regla.
