@@ -102,7 +102,7 @@ class CU13CU15CU16RolRealTest extends BaseConRolReal {
 
     @Test
     @DisplayName(
-            "rls · CU-13 · la persona retiene su saldo y lo libera; otra persona no puede ninguna de las dos cosas")
+            "rls · CU-13 · la persona aparta su saldo y otra no puede; soltarlo no lo hace ninguna de las dos, solo el servicio de inversiones")
     void retenciones() throws Exception {
         assertThat(retener(intrusa, "100.00").codigo()).isEqualTo("AP-CU13-01");
         var propia = retener(persona, "100.00");
@@ -110,13 +110,10 @@ class CU13CU15CU16RolRealTest extends BaseConRolReal {
         assertThat(saldos(billetera)).isEqualTo("900.00/100.00");
         String retencion = propia.json().path("retencionId").asText();
 
-        assertThat(cerrarRetencion(intrusa, retencion).estado()).isEqualTo(422);
-        assertThat(saldos(billetera)).isEqualTo("900.00/100.00");
-
-        var libre = cerrarRetencion(persona, retencion);
-        assertThat(libre.estado()).as(libre.crudo()).isEqualTo(200);
-        assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
-        assertThat(cerrarRetencion(persona, retencion).codigo()).isEqualTo("AP-CU13-03");
+        for (UUID quien : new UUID[] {intrusa, persona}) {
+            assertThat(cerrarRetencion(quien, retencion).estado()).isEqualTo(403);
+            assertThat(saldos(billetera)).isEqualTo("900.00/100.00");
+        }
     }
 
     @Test
@@ -154,7 +151,7 @@ class CU13CU15CU16RolRealTest extends BaseConRolReal {
         assertThat(compra.estado()).as(compra.crudo()).isEqualTo(201);
         assertThat(cerrarRetencion(persona, compra.json().path("retencionId").asText())
                         .codigo())
-                .isEqualTo("AP-CU13-05");
+                .isEqualTo("AP-SEG-01");
         assertThat(saldos(billetera)).isEqualTo("960.00/40.00");
     }
 

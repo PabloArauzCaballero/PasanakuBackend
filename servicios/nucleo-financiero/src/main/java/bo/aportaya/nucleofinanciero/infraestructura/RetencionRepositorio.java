@@ -89,14 +89,11 @@ public class RetencionRepositorio {
      * La retencion con la moneda de SU cuenta: {@code retencion_saldo} no tiene columna de
      * moneda, y fijar BOB aca (como se hacia) rotulaba en bolivianos el importe retenido
      * de una cuenta en dolares.
-     *
-     * <p>Se lee como sistema porque la politica de fila no se la muestra a su titular (ADR-093): quien llama valida despues que
-     * la billetera sea de quien pide.
      */
     public Optional<Retencion> ver(DSLContext dsl, UUID retencionId) {
         var r = DSL.table(DSL.name("nucleo_financiero", "retencion_saldo")).as("r");
         var c = DSL.table(DSL.name("nucleo_financiero", "cuenta_billetera")).as("c");
-        Record fila = Datos.comoSistema(dsl, () -> dsl.select(
+        Record fila = dsl.select(
                         DSL.field("r.id", UUID.class).as("id"),
                         DSL.field("r.cuenta_billetera_id", UUID.class).as("cuenta_billetera_id"),
                         DSL.field("r.monto", BigDecimal.class).as("monto"),
@@ -111,7 +108,7 @@ public class RetencionRepositorio {
                 .join(c)
                 .on(DSL.field("c.id", UUID.class).eq(DSL.field("r.cuenta_billetera_id", UUID.class)))
                 .where(DSL.field("r.id", UUID.class).eq(retencionId))
-                .fetchOne());
+                .fetchOne();
         return Optional.ofNullable(fila)
                 .map(f -> new Retencion(
                         f.get("id", UUID.class),

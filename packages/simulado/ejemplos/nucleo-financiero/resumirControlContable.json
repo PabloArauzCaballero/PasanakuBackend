@@ -10,7 +10,7 @@
         "desde": "2026-01-15",
         "hasta": "2026-01-15",
         "movimientosRevisados": 1,
-        "sinAsiento": [
+        "porRevisar": [
           {
             "tipo": "RECARGA",
             "situacion": "ASENTADA",
@@ -31,7 +31,7 @@
         "desde": "2026-01-15",
         "hasta": "2026-01-15",
         "movimientosRevisados": 0,
-        "sinAsiento": [],
+        "porRevisar": [],
         "asientosRevisados": 0,
         "asientosQueNoCuadran": 0
       }
@@ -42,7 +42,7 @@
         "desde": "2026-01-15",
         "hasta": "2026-01-15",
         "movimientosRevisados": 1,
-        "sinAsiento": [
+        "porRevisar": [
           {
             "tipo": "RECARGA",
             "situacion": "ASENTADA",

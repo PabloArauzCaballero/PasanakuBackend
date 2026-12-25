@@ -1,11 +1,11 @@
-> **AVANCE: 28 / 29 — 96,6 %.**
+> **AVANCE: 29 / 30 — 96,7 %.**
 
 # Reporte — E11: libro de asientos en el backoffice
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e11-libro-asientos-20261225` (con #976 de E1 en `da4e1bb2`)
 - Peldaño de evidencia: servidor `TESTED` con PostgreSQL y el rol real; backoffice `TESTED` contra backend simulado y, para el libro, contra el servicio real en el contenedor. El trabajo completo queda en `TESTED`.
-- **Integrado con `dev` 971a29d0a, #1007, #1063 y #1048.** Contrato 3.7.0 (provisorio, lo asigna F1). Lo revisó otra sesión (E9)
-  corriendo todo de nuevo: ningún error de producto; pidió corregir dos pruebas viejas y la tabla en tablet, y está hecho.
+- **Unido el 2026-12-25 con la cuarta corrida (#1162, e49283b03).** Contrato 3.26.0. Al unir, el extracto y el cierre de billetera quedan
+  como los dejó la base, que resolvió lo mismo, y ya no se prueba que la persona libere una retención: ahora solo lo hace `inversiones`.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -26,6 +26,7 @@
 | H3.S1.M2 | Regresión sobre 315dec609: `nucleo-financiero` 194 + 191 + 16 + 4 + 939, `inversiones` 8 + 23, backoffice 1866 y 111 | suites completas, corridas por E9 | PASS con un fallo, corregido en M10 · `evidencia/revision-e9.txt` |
 | H3.S1.M9 | En tablet la situación del asiento se ve sin desplazar; en móvil ningún importe se corta | Playwright | PASS, 48, con el estado «cargando» |
 | H3.S1.M10 | Las dos pruebas viejas mandan el segundo factor, sin apagarlo | `*CU13CU15CU16*`; `playwright.real.config.ts` | PASS; 5 de 5 contra el servicio real |
+| H3.S1.M11 | El control compara lo que el asiento mueve entre cuentas, no la suma del debe: una cobertura sana ya no figura mal. La entrega se compara con su movimiento de billetera | `*CU192OperacionesReales*` | PASS |
 
 ## A medias
 ### H3.S1.M3 — Entrega
@@ -53,6 +54,7 @@ control, 30 días: 0,93 s · control, 9 meses: 2,85 s · primera página del lib
 - La reversa y un asiento que no cuadra se vieron en pantalla solo con el backend simulado.
 - El cruce de entregas se probó con cada mitad por separado, no con `entregas` y `nucleo-financiero` juntos.
 - El control no ve coberturas, comisiones ni castigos de otros servicios cuyo evento no llegó.
+- De una entrega de antes de que el pozo saliera de la billetera solo se sabe si llegó su asiento; no hay movimiento con qué compararla.
 - Lector de pantalla y teclado, a mano.
 
 ## Desvíos del plan
