@@ -26496,6 +26496,131 @@
     }
   },
   {
+    "id": "garantia-listarApelacionesPendientes",
+    "servicio": "garantia",
+    "metodo": "GET",
+    "ruta": "/incumplimientos/apelaciones",
+    "operationId": "listarApelacionesPendientes",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Las apelaciones que esperan resolucion, de la mas antigua a la mas reciente",
+    "explicacionNegocio": "La cola de quien resuelve apelaciones. `impedimento` dice si quien pregunta NO puede resolver esa apelacion (cuatro ojos): la regla la hace cumplir `resolverApelacion`, no este campo. No trae a la persona ni a quien resolvio el descargo. Exige `INCUMPLIMIENTO_RESOLVER`.",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `listarApelacionesPendientes`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "fondo_garantia",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `fondo_garantia` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarApelacionesPendientes",
+      "campos": [
+        {
+          "nombre": "pagina",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro pagina"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeApelacionesPendientes",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "pagina",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pagina de la operación"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo limite de la operación"
+        },
+        {
+          "nombre": "total",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo total de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "pagina": "1",
+      "limite": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "pagina": 1,
+      "limite": 1,
+      "total": 1
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Una pagina de apelaciones pendientes",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "pagina o limite fuera de su dominio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso INCUMPLIMIENTO_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "garantia-consultarExpediente",
     "servicio": "garantia",
     "metodo": "GET",
@@ -26614,6 +26739,13 @@
           "descripcion": "Campo descargo de la operación"
         },
         {
+          "nombre": "apelacion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo apelacion de la operación"
+        },
+        {
           "nombre": "evidencias",
           "tipo": "array",
           "requerido": true,
@@ -26640,6 +26772,7 @@
       "notificadoEn": "2026-10-20T14:30:00Z",
       "fechaLimiteSubsanacion": "2026-10-20T14:30:00Z",
       "descargo": "Ejemplo de texto",
+      "apelacion": "Ejemplo de texto",
       "evidencias": [
         {}
       ]
@@ -27253,8 +27386,8 @@
           "nombre": "resolucion",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Máx: 400",
-          "descripcion": "Campo resolucion de la operación"
+          "validacion": "@NotNull / Requerido; Patrón: ^[\\s\\S]*\\S[\\s\\S]*$; Máx: 400",
+          "descripcion": "El motivo. Obligatorio; solo espacios no es un motivo (400)."
         }
       ]
     },

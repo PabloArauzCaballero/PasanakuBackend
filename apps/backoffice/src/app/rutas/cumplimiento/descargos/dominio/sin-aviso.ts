@@ -30,7 +30,7 @@ export function crearAvisarDeNuevo(): (expedienteId: string) => Observable<Salid
 }
 
 const DIA = 24 * 60 * 60 * 1000
-const diaEnLaPaz = (ms: number) => Math.floor((ms - 4 * 60 * 60 * 1000) / DIA)
+export const diaEnLaPaz = (ms: number) => Math.floor((ms - 4 * 60 * 60 * 1000) / DIA)
 /** Días de calendario, en La Paz, desde que falta el aviso. */
 export const diasSinAviso = (desde: string, ahora: number): number => Math.max(0, diaEnLaPaz(ahora) - diaEnLaPaz(new Date(desde).getTime()))
 

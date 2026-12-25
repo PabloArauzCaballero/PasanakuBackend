@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.JSONB;
+import org.jooq.Record;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
@@ -102,6 +103,72 @@ public class LecturaDeExpedientes {
                         f.get(dEstado),
                         f.get(dPresentado)));
     }
+
+    private static final String APELACIONES =
+            """
+            SELECT r.id, r.usuario_id, r.codigo_expediente, r.tipo, r.severidad, r.monto_involucrado, d.resuelto_por,
+                   a.estado, a.argumento, a.presentada_en, a.fecha_limite_resolucion, a.resolucion, a.resuelta_en
+              FROM garantia.apelacion_sancion a
+              JOIN garantia.sancion s ON s.id = a.sancion_id
+              JOIN garantia.registro_incumplimiento r ON r.id = s.registro_id
+              LEFT JOIN garantia.descargo_participante d ON d.registro_id = r.id
+            """;
+
+    private static final String SIN_RESOLVER = " WHERE a.estado IN ('PRESENTADA', 'ADMITIDA', 'EN_REVISION')";
+
+    /** Las apelaciones sin resolver, de la mas antigua a la mas reciente, con desempate estable por id. */
+    public List<Apelacion> apelacionesPendientes(DSLContext dsl, int limite, int desplazamiento) {
+        return dsl.resultQuery(
+                        APELACIONES + SIN_RESOLVER + " ORDER BY a.presentada_en, a.id LIMIT ? OFFSET ?",
+                        limite,
+                        desplazamiento)
+                .fetch(LecturaDeExpedientes::apelacion);
+    }
+
+    public long contarApelacionesPendientes(DSLContext dsl) {
+        return dsl.fetchOne("SELECT count(*) FROM (" + APELACIONES + SIN_RESOLVER + ") p")
+                .get(0, Long.class);
+    }
+
+    /** La apelacion del expediente: a lo sumo una por sancion y una sancion por expediente; si no, la mas reciente. */
+    public Optional<Apelacion> apelacionDe(DSLContext dsl, UUID expedienteId) {
+        return dsl.resultQuery(
+                        APELACIONES + " WHERE r.id = ? ORDER BY a.presentada_en DESC, a.id LIMIT 1", expedienteId)
+                .fetchOptional(LecturaDeExpedientes::apelacion);
+    }
+
+    private static Apelacion apelacion(Record f) {
+        return new Apelacion(
+                f.get("id", UUID.class),
+                f.get("usuario_id", UUID.class),
+                f.get("codigo_expediente", String.class),
+                f.get("tipo", String.class),
+                f.get("severidad", String.class),
+                Dinero.de(f.get("monto_involucrado", BigDecimal.class), Moneda.BOB),
+                f.get("resuelto_por", UUID.class),
+                f.get("estado", String.class),
+                f.get("argumento", String.class),
+                f.get("presentada_en", OffsetDateTime.class),
+                f.get("fecha_limite_resolucion", OffsetDateTime.class),
+                f.get("resolucion", String.class),
+                f.get("resuelta_en", OffsetDateTime.class));
+    }
+
+    /** {@code usuarioId} y {@code descargoResueltoPor} no salen del servicio: dicen si quien pregunta puede resolver. */
+    public record Apelacion(
+            UUID expedienteId,
+            UUID usuarioId,
+            String codigoExpediente,
+            String tipo,
+            String severidad,
+            Dinero montoInvolucrado,
+            UUID descargoResueltoPor,
+            String estado,
+            String argumento,
+            OffsetDateTime presentadaEn,
+            OffsetDateTime resolverAntesDe,
+            String resolucion,
+            OffsetDateTime resueltaEn) {}
 
     public record VistaDescargo(
             UUID id,
