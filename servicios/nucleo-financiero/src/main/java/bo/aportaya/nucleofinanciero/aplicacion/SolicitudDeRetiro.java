@@ -9,6 +9,7 @@ import bo.aportaya.nucleofinanciero.dominio.EstadoDeRetiro;
 import bo.aportaya.nucleofinanciero.dominio.puertos.MonitoreoDeRetiros;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.RetiroIgualRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -35,6 +36,10 @@ public final class SolicitudDeRetiro {
     private static final String CONCEPTO = "RETIRO";
     private static final String MOTIVO_RETENCION = "COMISION_PENDIENTE";
 
+    /** La misma ventana con que la app avisa de un pago igual. */
+    private static final java.time.Duration VENTANA_DEL_IGUAL = java.time.Duration.ofMinutes(10);
+
+    private final RetiroIgualRepositorio iguales = new RetiroIgualRepositorio();
     private final Datos datos;
     private final CuentaBilleteraRepositorio cuentas;
     private final OrdenRetiroRepositorio ordenes;
@@ -160,6 +165,9 @@ public final class SolicitudDeRetiro {
                         orden.neto(),
                         orden.retencionId().orElse(null));
             }
+            if (!entrada.esOtro()) {
+                exigirQueNoHayaUnoIgual(dsl, cuenta.id(), entrada, ahora);
+            }
             var instrumento = ordenes.instrumento(dsl, entrada.instrumentoDestinoId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(11, 4), "Esa cuenta de destino no existe."));
 
@@ -181,6 +189,24 @@ public final class SolicitudDeRetiro {
 
             return retenerYOrdenar(dsl, cuenta, entrada, instrumento.bloqueadoHasta(), ctx);
         });
+    }
+
+    /**
+     * Condicion 181 · una app que perdio la respuesta y su clave vuelve a pedir lo mismo con otra. No se prohibe: se avisa, y si es
+     * otro la persona lo dice. Con la billetera ya bloqueada, dos pedidos a la vez tambien se ven.
+     */
+    private void exigirQueNoHayaUnoIgual(
+            org.jooq.DSLContext dsl, UUID cuenta, CU11RetirarSaldo.EntradaRetiro entrada, OffsetDateTime ahora) {
+        iguales.buscar(dsl, cuenta, entrada.instrumentoDestinoId(), entrada.monto(), ahora.minus(VENTANA_DEL_IGUAL))
+                .ifPresent(igual -> {
+                    throw new ErrorDeNegocio(
+                            CodigoError.de(11, 25),
+                            "Ya pediste un retiro igual hace poco. No se pidio otro: si este es distinto, confirmalo.",
+                            Map.of(
+                                    "ordenRetiroId", igual.ordenId().toString(),
+                                    "estado", igual.estado(),
+                                    "pedidoEn", igual.pedidoEn().toInstant().toString()));
+                });
     }
 
     /** Limites, retencion primero, orden despues, evento y metricas: igual para la persona y para el socio. */

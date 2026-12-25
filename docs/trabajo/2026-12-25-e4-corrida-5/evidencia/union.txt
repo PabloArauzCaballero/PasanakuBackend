@@ -1,0 +1,5 @@
+Union de la corrida 5 sobre 7f2521afc6 (2026-12-25, local)
+  b89a83352a Une #1157 (14b53fbcc) · c839f3af20 Une #1130 (05fae7686) · 0140c31b03 Une #1140 (6bba9c35e), y antes la 181 (307a18e0b)
+  Un conflicto: bandejas-l1.a11y.spec.ts, dos filas agregadas en el mismo lugar. Quedaron las dos.
+Generadores (DDL, semillas, postman, catalogos, compose, k8s, gateway): sin deriva. Los 8 verificadores: sin fallas.
+Esquema aplicado sobre la base local existente: rc=0.

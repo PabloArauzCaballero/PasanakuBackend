@@ -9,6 +9,8 @@ import { Sesion } from '../../nucleo/sesion'
 import { seDibuja } from './dominio/evolucion'
 import type { Tarjeta } from './dominio/indicadores'
 import { listaDe } from './dominio/listas'
+import { TONO_DE_DIFERENCIA } from './dominio/para-mirar-primero'
+import { idDeTarjeta } from './para-mirar-primero'
 import { textosTablero } from './textos'
 
 /**
@@ -28,14 +30,16 @@ import { textosTablero } from './textos'
           <li [attr.data-indicador]="k.codigo">
             @switch (k.estado) {
               @case ('valor') {
-                <ap-tarjeta-kpi [etiqueta]="k.nombre" [valor]="k.moneda ? k.valor! : k.texto!" [moneda]="k.moneda" [variacion]="k.variacion" [icono]="icono()" />
-                @if (k.diferencia; as d) { <p class="diferencia"><ap-chip-estado [tono]="TONO[d]">{{ t.diferencia[d].titulo }}</ap-chip-estado> {{ t.diferencia[d].explicacion }}</p> }
-                @if (k.casos !== undefined) { <p class="casos">{{ t.casos(k.casos) }}</p> }
-                @if (k.corregido) { <p class="casos">{{ t.corregido }}</p> }
-                @if (k.evolucion?.haceUnAnio) { <p class="casos">{{ t.haceUnAnio(k.evolucion!.haceUnAnio!) }}</p> }
-                @if (k.evolucion?.desde) { <p class="casos">{{ t.datosDesde(k.evolucion!.desde!) }}</p> }
-                @if (k.forma !== 'CIFRA' && seDibuja(k.evolucion)) { <ap-grafico-de-evolucion [forma]="FORMA[k.forma ?? 'LINEA']" [etiqueta]="conMoneda(k)" [puntos]="k.evolucion!.puntos" /> }
-                @if (lista(k); as l) { <a class="lista" [routerLink]="l.ruta">{{ t.verLista(l.texto) }}</a> }
+                <div class="tarjeta" [id]="id(k)" tabindex="-1">
+                  <ap-tarjeta-kpi [etiqueta]="k.nombre" [valor]="k.moneda ? k.valor! : k.texto!" [moneda]="k.moneda" [variacion]="k.variacion" [icono]="icono()" [tono]="k.diferencia ? TONO[k.diferencia] : 'neutro'" />
+                  @if (k.diferencia; as d) { <p class="diferencia"><ap-chip-estado [tono]="TONO[d]">{{ t.diferencia[d].titulo }}</ap-chip-estado> {{ t.diferencia[d].explicacion }}</p> }
+                  @if (k.casos !== undefined) { <p class="casos">{{ t.casos(k.casos) }}</p> }
+                  @if (k.corregido) { <p class="casos">{{ t.corregido }}</p> }
+                  @if (k.evolucion?.haceUnAnio) { <p class="casos">{{ t.haceUnAnio(k.evolucion!.haceUnAnio!) }}</p> }
+                  @if (k.evolucion?.desde) { <p class="casos">{{ t.datosDesde(k.evolucion!.desde!) }}</p> }
+                  @if (k.forma !== 'CIFRA' && seDibuja(k.evolucion)) { <ap-grafico-de-evolucion [forma]="FORMA[k.forma ?? 'LINEA']" [etiqueta]="conMoneda(k)" [puntos]="k.evolucion!.puntos" /> }
+                  @if (lista(k); as l) { <a class="lista" [routerLink]="l.ruta">{{ t.verLista(l.texto) }}</a> }
+                </div>
               }
               @case ('sinPermiso') {
                 <div class="sin-valor" role="group" [attr.aria-label]="k.nombre">
@@ -69,6 +73,10 @@ import { textosTablero } from './textos'
     .bloque { display: grid; gap: var(--s3); }
     h2 { display: flex; align-items: center; gap: var(--s2); margin: 0; font-size: 1.15em; color: var(--text); }
     .grilla { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); align-items: start; gap: var(--s4); }
+    /* El número y su contexto son una sola pieza: la tarjeta del kit pone la cifra y el marco lo pone esta. */
+    .tarjeta { box-sizing: border-box; padding: var(--s4); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sombra-1); }
+    .tarjeta:focus-visible, .tarjeta:focus { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
+    .tarjeta ap-tarjeta-kpi, .tarjeta ap-tarjeta-kpi:hover { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; transform: none; }
     .sin-valor { display: grid; gap: var(--s2); align-content: start; box-sizing: border-box; padding: var(--s4); border: var(--borde-fino) dashed var(--border); border-radius: var(--r-lg); background: var(--surface); }
     .sin-valor p, .casos { margin: 0; }
     .rotulo { display: flex; align-items: center; gap: var(--s1); color: var(--text-2); font-weight: 600; font-size: .9em; }
@@ -86,7 +94,8 @@ export class GrupoDeIndicadores {
   readonly tarjetas = input.required<readonly Tarjeta[]>()
   private readonly sesion = inject(Sesion)
   protected readonly seDibuja = seDibuja
-  protected readonly TONO = { falta: 'error', sobra: 'aviso', negativo: 'error', cuadra: 'ok' } as const
+  protected readonly TONO = TONO_DE_DIFERENCIA
+  protected readonly id = idDeTarjeta
   protected readonly FORMA = { CIFRA: 'linea', LINEA: 'linea', BARRAS: 'barras', TABLA: 'tabla' } as const
   protected readonly icono = computed(() => ICONO_DE_GRUPO[this.nombre()] ?? 'grafico')
 

@@ -80,6 +80,18 @@ for (const t of TABLEROS) {
   })
 }
 
+test('lo que no cierra va arriba, y con el teclado lleva a su tarjeta', async ({ page }) => {
+  await abrir(page, 'TABLERO_FINANCIERO_VER', '/tablero/financiero', { '/indicadores': { cuerpo: FINANCIERO } })
+  const primero = page.getByRole('region', { name: 'Para mirar primero' }).getByRole('button')
+  await expect(primero).toHaveCount(3)
+  await expect(primero.first()).toContainText('Falta plata')
+  await primero.first().focus()
+  await page.keyboard.press('Enter')
+  const tarjeta = page.locator('[data-indicador] .tarjeta:focus')
+  await expect(tarjeta).toContainText('Falta plata')
+  await expect(tarjeta).toBeInViewport()
+})
+
 test.describe('catálogo de datos', () => {
   test('lista con datos y ficha de una tabla, con su sensibilidad y relaciones', async ({ page }) => {
     await servirCatalogo(page, CATALOGO)

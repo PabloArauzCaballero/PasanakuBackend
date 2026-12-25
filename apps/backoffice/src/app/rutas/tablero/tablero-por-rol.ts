@@ -18,6 +18,8 @@ import {
 } from './dominio/indicadores'
 import { CampoDePeriodo } from './campo-de-periodo'
 import { GrupoDeIndicadores } from './grupo-de-indicadores'
+import { periodoAnterior } from './dominio/para-mirar-primero'
+import { ParaMirarPrimero } from './para-mirar-primero'
 import { TablaEndpointsDelDia } from './tabla-endpoints-del-dia'
 import { textosTablero } from './textos'
 
@@ -35,7 +37,7 @@ export type TipoDeTablero = 'financiero' | 'comercial' | 'sistemas'
 @Component({
   selector: 'ap-tablero-por-rol',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CabeceraDePagina, CampoDePeriodo, EstadoDePantalla, GrupoDeIndicadores, Icono, SelectorSegmentado, TablaEndpointsDelDia],
+  imports: [CabeceraDePagina, CampoDePeriodo, EstadoDePantalla, GrupoDeIndicadores, Icono, ParaMirarPrimero, SelectorSegmentado, TablaEndpointsDelDia],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina [titulo]="encabezado().titulo" [descripcion]="encabezado().proposito" eyebrow="Tableros" />
@@ -50,11 +52,15 @@ export type TipoDeTablero = 'financiero' | 'comercial' | 'sistemas'
         [recurso]="tablero"
         [vacio]="sinIndicadores"
         [mensajeVacio]="t.vacio"
-        explicacionVacio="Tu rol todavía no tiene indicadores publicados. Pedile a quien administra los accesos que revise los permisos del tablero o volvé más tarde."
+        [explicacionVacio]="t.explicacionVacio"
+        [accionVacio]="t.verAnterior"
+        (actuarEnVacio)="elegir(anterior())"
         [etiquetaDeCarga]="t.cargando"
         (reintentar)="tablero.reload()"
       >
         @if (salida()?.provisorio) { <p role="status" class="aviso">{{ t.provisorio }}</p> }
+
+        <ap-para-mirar-primero [tarjetas]="todas()" />
 
         @if (tipo() === 'comercial') {
           <section class="bloque" aria-labelledby="tablero-embudo">
@@ -137,9 +143,13 @@ export class TableroPorRol {
   /** En error, `value()` lanza: se lee solo si hay valor. */
   protected readonly salida = computed(() => (this.tablero.hasValue() ? this.tablero.value() : undefined))
   protected readonly pasos = computed(() => embudo(this.salida()))
-  protected readonly grupos = computed(() => {
+  protected readonly anterior = computed(() => periodoAnterior(this.periodo()))
+  protected readonly todas = computed(() => {
     const esperados = { financiero: ESPERADOS_FINANCIERO, comercial: ESPERADOS_COMERCIAL, sistemas: ESPERADOS_SISTEMAS }[this.tipo()]
-    const lista = tarjetas(this.salida(), esperados)
+    return tarjetas(this.salida(), esperados)
+  })
+  protected readonly grupos = computed(() => {
+    const lista = this.todas()
     const nombres = [...new Set(lista.map((k) => k.grupo))]
     return nombres.map((nombre) => ({ nombre, tarjetas: lista.filter((k: Tarjeta) => k.grupo === nombre) }))
   })

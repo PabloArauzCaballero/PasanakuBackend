@@ -35,7 +35,12 @@ class PersonasDeLaCuotaRepositorioTest extends BaseDeCalendario {
         var periodo = new CalendarioDelPeriodo.Periodo(p.periodoId(), p.grupoId(), 2, "ABIERTO", LIMITE, GRACIA, cupos);
         transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_aportes");
-            return new CU21AbrirCuotaDelPeriodo(new Datos(dsl), consumidos, generador(), mora(Reloj.delSistema()))
+            return new CU21AbrirCuotaDelPeriodo(
+                            new Datos(dsl),
+                            consumidos,
+                            generador(),
+                            mora(Reloj.delSistema()),
+                            retirados(Reloj.delSistema()))
                     .procesar(new PeriodoAbierto(UUID.randomUUID(), UUID.randomUUID(), periodo));
         });
     }

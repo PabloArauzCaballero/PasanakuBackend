@@ -121,11 +121,16 @@ describe('TableroPorRol · los cuatro estados y null no es cero', () => {
     expect(embudo.textContent).toContain('Sin datos')
   })
 
-  it('límite: sin ningún indicador en el período, el vacío orienta a elegir un período cerrado', async () => {
+  it('límite: sin ningún indicador en el período, el vacío orienta y deja ver el período anterior', async () => {
     const fixture = await montar('financiero')
-    await responder(fixture, salida())
+    const primero = (await responder(fixture, salida())).request.params.get('periodo')!
+    const html = fixture.nativeElement as HTMLElement
+    expect(html.textContent).toContain('Todavía no hay indicadores de este período')
 
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('elegí un período cerrado')
+    Array.from(html.querySelectorAll('button')).find((b) => b.textContent?.includes('Ver el período anterior'))!.click()
+    TestBed.inject(ApplicationRef).tick()
+    const segundo = http.expectOne((r) => r.url === URL).request.params.get('periodo')!
+    expect(segundo < primero).toBe(true)
   })
 
   it('inválido: un 403 del servidor se muestra como error accionable, no como tablero vacío', async () => {

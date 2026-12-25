@@ -10,10 +10,13 @@ import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { Sesion } from '../../../nucleo/sesion'
 import { CampoDePeriodo } from '../campo-de-periodo'
 import { periodoCerrado, recursoTablero, tarjetas } from '../dominio/indicadores'
+import { periodoAnterior } from '../dominio/para-mirar-primero'
 import { GrupoDeIndicadores } from '../grupo-de-indicadores'
+import { ParaMirarPrimero } from '../para-mirar-primero'
 import { comoSeArmo, GRANULARIDAD, nombreDe } from './armado'
 import { CompartirTablero } from './compartir-tablero'
 import { errorParaVista, recursoTableroPropio, TablerosPropios } from '../dominio/tableros-propios'
+import { textosTablero } from '../textos'
 import { textosPropios } from './textos'
 
 /**
@@ -23,7 +26,7 @@ import { textosPropios } from './textos'
 @Component({
   selector: 'ap-ver-tablero',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Boton, CabeceraDePagina, CampoDePeriodo, CompartirTablero, DialogoDeConfirmacion, ErrorDeEnvio, EstadoDePantalla, GrupoDeIndicadores, RouterLink],
+  imports: [Boton, CabeceraDePagina, CampoDePeriodo, CompartirTablero, DialogoDeConfirmacion, ErrorDeEnvio, EstadoDePantalla, GrupoDeIndicadores, ParaMirarPrimero, RouterLink],
   template: `
     <section class="pantalla">
       <a class="volver" routerLink="/tablero/mios">{{ t.volver }}</a>
@@ -47,7 +50,8 @@ import { textosPropios } from './textos'
             </div>
             @if (!b.propio) { <p class="de-otra">{{ t.deOtra }}</p> }
             <ap-error-de-envio [error]="error()" />
-            <ap-estado-de-pantalla [recurso]="valores" [vacio]="sinValores" [mensajeVacio]="t.vacio" [explicacionVacio]="t.explicacionVacio" [etiquetaDeCarga]="t.cargandoValores" (reintentar)="valores.reload()">
+            <ap-estado-de-pantalla [recurso]="valores" [vacio]="sinValores" [mensajeVacio]="t.vacio" [explicacionVacio]="t.explicacionVacio" [etiquetaDeCarga]="t.cargandoValores" [accionVacio]="verAnterior" (actuarEnVacio)="elegido.set(anterior())" (reintentar)="valores.reload()">
+              <ap-para-mirar-primero class="primero" [tarjetas]="enOrden()" />
               <ap-grupo-de-indicadores [nombre]="t.grupo" [tarjetas]="enOrden()" />
             </ap-estado-de-pantalla>
           </div>
@@ -67,6 +71,7 @@ import { textosPropios } from './textos'
     .pantalla, .contenido { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
     .volver { justify-self: start; display: inline-flex; align-items: center; min-height: var(--area-tactil); color: var(--text-2); }
     .volver:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
+    .primero:not(:empty) { display: block; margin-bottom: var(--s5); }
     .de-otra { margin: 0; color: var(--text-2); }
     .barra { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s4); }
     .acciones { display: flex; flex-wrap: wrap; gap: var(--s2); }
@@ -90,6 +95,8 @@ export class VerTablero {
   protected readonly maximo = computed(() => periodoCerrado(this.hoy, this.granularidad()))
   protected readonly elegido = signal<string | undefined>(undefined)
   protected readonly periodo = computed(() => this.elegido() ?? this.maximo())
+  protected readonly anterior = computed(() => periodoAnterior(this.periodo()))
+  protected readonly verAnterior = textosTablero.porRol.verAnterior
   protected readonly valores = recursoTablero(this.periodo)
   protected readonly sinValores = (s: SalidaTablero) => s.indicadores.length === 0 && !s.sinValor?.length
 

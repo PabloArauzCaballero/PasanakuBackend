@@ -50,12 +50,14 @@ export const textosTablero = {
     ],
     campo: { dia: 'Día', mes: 'Mes', anio: 'Año' },
     cargando: 'Consultando los indicadores',
-    vacio:
-      'Todavía no hay indicadores de este período. Se calculan cada día de madrugada para el día anterior, y el mes y el año recién al terminar: elegí un período cerrado.',
+    vacio: 'Todavía no hay indicadores de este período',
+    explicacionVacio: 'Se calculan de madrugada: el día, al siguiente; el mes y el año, cuando terminan. Si en los períodos anteriores tampoco hay, pedile a quien administra los accesos que revise tus permisos.',
+    verAnterior: 'Ver el período anterior',
+    mirarPrimero: { titulo: 'Para mirar primero' },
     enCurso: 'Elegiste un período que todavía no terminó: sus indicadores se publican cuando cierre.',
     provisorio: 'Algún indicador de este período es provisorio: puede cambiar.',
     sinDatos: 'Sin datos en el período',
-    sinDatosExplicacion: 'El servicio dueño todavía no lo informó.',
+    sinDatosExplicacion: 'Todavía no llegó. Se vuelve a intentar cada madrugada.',
     motivos: {
       SIN_DATOS: 'No hubo nada que medir en este período.',
       MUESTRA_INSUFICIENTE: 'Hay muy pocos casos para publicarlo.',

@@ -118,6 +118,12 @@ class ComposeGeneradoTest(unittest.TestCase):
         local = dict(((s, v), x) for s, v, x in self._entornos("local"))
         self.assertEqual(local[("nucleo-financiero", "SOCIOS_RETIROS_HABILITADOS")], "false")
 
+    def test_comprar_exige_la_segunda_confirmacion_por_omision(self):
+        for nombre, esperado in (("local", "true"), ("coolify", "${COMPRA_EXIGIR_SEGUNDO_FACTOR:-true}")):
+            valores = {(s, v): x for s, v, x in self._entornos(nombre)}
+            with self.subTest(compose=nombre):
+                self.assertEqual(valores[("nucleo-financiero", "COMPRA_EXIGIR_SEGUNDO_FACTOR")], esperado)
+
     def test_push_de_notificaciones_apagado_y_sin_credenciales_por_omision(self):
         # ConfiguracionDePush (#642): interruptor y proveedor con default seguro; las credenciales de FCM sin valor
         # por omision (se cargan en Coolify). Sin esto el compose no las pasaba y el push real no se podia encender.
@@ -198,6 +204,16 @@ class GuionDeCuentasDeServicioTest(unittest.TestCase):
         por_omision = re.search(r"^POR_OMISION=\(([^)]*)\)", guion, re.M).group(1).split()
         self.assertEqual({c[0] for c in cuentas if c[3] in pedidas} - set(por_omision), set())
         self.assertTrue(all(len(c[1]) <= 12 for c in cuentas))
+
+
+class MemoriaDeIdentidadTest(unittest.TestCase):
+    def test_java_deja_lugar_para_el_calculo_de_las_claves(self):
+        # El calculo usa 64 MB por ingreso, fuera de Java. Tienen que entrar tantos como conexiones hay, mas lo que Java usa aparte.
+        servicio = yaml.safe_load((RAIZ / "docker-compose.coolify.yml").read_text(encoding="utf-8"))["services"]["identidad"]
+        memoria = int(servicio["mem_limit"].removesuffix("m"))
+        porcentaje = int(servicio["environment"]["JDK_JAVA_OPTIONS"].removeprefix("-XX:MaxRAMPercentage="))
+        a_la_vez = int(servicio["environment"]["SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE"])
+        self.assertGreaterEqual(memoria * (100 - porcentaje) // 100, a_la_vez * 64 + 200)
 
 
 class InfraDelHostTest(unittest.TestCase):

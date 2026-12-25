@@ -18,3 +18,16 @@ Solo sintético y descartable. Los archivos `.txt` se copian afuera del repo sin
 8. Al terminar: `ciclo_central_stack.sh --bajar`, borrar `$TRABAJO/ciclo_central/secretos` y `git worktree remove`.
 
 Las imprime todas como `OK` o `ERROR`: la prueba en verde solo dice que listó ofertas; el resultado se lee en la salida.
+
+## Con segunda confirmación (publicidad 4.0.0)
+
+Servidor: la rama de E3 (`3b9c6bf41` o posterior) con la de E1 y el #991 fusionadas en la copia. `recorrido_con_confirmacion_test.dart.txt`
+abre el desafío real en identidad; además de `TOKEN` y `TOKEN_NEGOCIO` necesita `TRABAJO` y `TOTP_PY` (la ruta de `totp.py`).
+- `CAIDA=si`: apaga `tarifas` al confirmar la entrega y la enciende después.
+- `TRABADA=si` (con la anterior): deja la compra en PAGO_FALLIDO, como quedaban antes del arreglo.
+- `comision-sintetica.sql`: carga una comisión inventada de 3,33 % para ver la tercera línea del asiento.
+
+No hacen falta `politica-compra.sql` ni `pago-al-comercio.diff.txt`.
+
+Con la hoja de E2 ya no hace falta reemplazar la confirmación: el código se escribe en las seis casillas, desde la primera, con una
+pausa entre números. La salida está en `../servidor-real-con-hoja-de-e2.txt`.
