@@ -49,18 +49,26 @@ class ComprasEnDuda {
     try {
       final persona = await _persona();
       if (persona == null) return;
+      // Reintentar la misma no la renueva: los días se cuentan desde que se mandó.
+      final desde = await _desde(publicacionId, compra.clave) ?? _ahora();
       await _almacen.guardar(
         _llave(publicacionId),
         jsonEncode({
           'clave': compra.clave,
           'contenido': compra.contenido,
           'persona': persona,
-          'desde': _ahora().toUtc().toIso8601String(),
+          'desde': desde.toUtc().toIso8601String(),
         }),
       );
     } catch (_) {
       // Sin almacén, la clave vive solo en memoria.
     }
+  }
+
+  Future<DateTime?> _desde(String publicacionId, String clave) async {
+    if ((await leer(publicacionId))?.clave != clave) return null;
+    final crudo = await _almacen.leer(_llave(publicacionId));
+    return DateTime.parse((jsonDecode(crudo!) as Map)['desde'] as String);
   }
 
   Future<void> borrar(String publicacionId) async {
@@ -75,6 +83,11 @@ class ComprasEnDuda {
 /// Hay una compra del mismo producto que no se sabe si se hizo, con otra sucursal u otro precio.
 class CompraSinConfirmar implements Exception {
   const CompraSinConfirmar();
+}
+
+/// El servidor ya tiene una compra con esa clave y no la devuelve: hay que mirarla en «Mis compras».
+class CompraYaMandada implements Exception {
+  const CompraYaMandada();
 }
 
 /// Los rechazos con los que el contrato de `comprarAAliado` dice que la compra NO se hizo. Es una

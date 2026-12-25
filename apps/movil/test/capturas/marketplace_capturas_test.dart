@@ -3,6 +3,7 @@ library;
 
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_movil/pantallas/alianzas/dominio/compra_en_duda.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/confirmacion_de_compra.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
 import 'package:aportaya_movil/localizacion.dart';
@@ -216,6 +217,14 @@ Future<void> _montar(
   addTearDown(t.view.reset);
   addTearDown(t.platformDispatcher.clearAllTestValues);
   final sesion = await sesionActivaDePrueba();
+  final enDuda = ComprasEnDuda(
+    AlmacenEnMemoria(),
+    () async => 'persona-sintetica',
+    DateTime.now,
+  );
+  if (escena == 'compra-EN_DUDA') {
+    await enDuda.guardar(idDe(1), (clave: idDe(0xf01), contenido: 'otro|'));
+  }
   final api = ApiFalsa()
     ..conversacion = conversacionCon(nombre: 'Comercio sintético Uno');
   final enrutador = crearEnrutador(inicial: ruta, sesion: sesion);
@@ -226,6 +235,7 @@ Future<void> _montar(
       overrides: [
         almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
         dioProvider.overrideWithValue(_doble(escena: escena)),
+        comprasEnDudaProvider.overrideWithValue(enDuda),
         if (escena != 'confirmar')
           confirmacionDeCompraProvider.overrideWithValue(
             (_, _, _) async => 'evidencia-sintetica',
@@ -337,6 +347,7 @@ void main() {
     ),
     for (final (nombre, escena) in [
       ('compra-procesando', 'compra-PENDIENTE_RETENCION'),
+      ('compra-en-duda', 'compra-EN_DUDA'),
       ('compra-rechazada', 'compra-RECHAZADA'),
       ('compra-ya-cerrada', 'compra-LIBERADA'),
       ('compra-sin-sucursales', 'sin-sucursales'),

@@ -61,11 +61,9 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
         state = AsyncError(const SinBilleteraActiva(), StackTrace.current);
         return;
       }
-      if (aunqueHayaOtra) {
-        claves.cerrar(formulario);
-      } else if (await enDuda.leer(publicacionId) case final otra?) {
+      if (await enDuda.leer(publicacionId) case final otra?) {
         // Con otra sucursal u otro precio sería una segunda compra: que lo sepa antes.
-        if (otra.contenido != contenido) {
+        if (otra.contenido != contenido && !aunqueHayaOtra) {
           state = AsyncError(const CompraSinConfirmar(), StackTrace.current);
           return;
         }

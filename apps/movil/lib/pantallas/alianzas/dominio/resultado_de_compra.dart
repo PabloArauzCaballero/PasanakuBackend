@@ -20,12 +20,11 @@ String? mensajeSiNoSeCompro(SalidaCompraEstadoEnum estado) => switch (estado) {
 
 /// Qué se le dice a la persona cuando la compra salió y no volvió bien.
 ///
-/// `AP-CU00-01` es una compra que ya se mandó con esa clave y otra confirmación: pasa al volver a
-/// entrar después de un corte. No se puede retomar ni dar por no hecha, así que decide ella después
-/// de mirar «Mis compras».
+/// `AP-CU00-01`: esa clave ya compró otra cosa, o el servidor es uno anterior al que reconoce la
+/// misma compra con otra confirmación. La clave no se suelta acá: con otra se pagaría dos veces.
 Object falloAlComprar(Object e) {
   if (respuestaDelRechazo(e)?.codigo == 'AP-CU00-01') {
-    return const CompraSinConfirmar();
+    return const CompraYaMandada();
   }
   return switch (errorDeLaTienda(e)) {
     ErrorPresentable(sinConexion: true, :final trazaId) => ErrorDeLaTienda(
