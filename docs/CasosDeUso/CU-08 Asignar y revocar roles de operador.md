@@ -460,6 +460,55 @@ Entonces 403 (fuera de la lista blanca) y no se escribe ninguna asignacion
 Dado un rol de personal interno
 Cuando un administrador lo asigna por el caso de uso vigente
 Entonces se asigna y no se rompe lo bueno
+
+# Accesos y segregación de funciones (ADR-095)
+Dado quien ejecuta entregas
+Cuando se le suma el rol que las autoriza
+Entonces la base lo rechaza (R-SEG-21)
+
+Dado un rol que la persona ya tiene
+Cuando se le suma al rol el permiso contrario, sin contexto de sesion
+Entonces la base lo rechaza
+
+Dado un rol con un permiso
+Cuando se le suma el permiso contrario
+Entonces la base lo rechaza aunque nadie lo tenga
+
+Dada una asignacion vencida
+Cuando se le alarga la vigencia y completa un par
+Entonces la base lo rechaza
+
+Dado quien ya estaba en conflicto
+Cuando se le revoca un rol
+Entonces se puede: quitar acceso nunca se rechaza
+
+Dado un control cuyo dueno no ve todas las filas
+Cuando se escribe por cualquiera de los dos caminos
+Entonces se niega a decidir en vez de aprobar
+
+Dada una transaccion en otro aislamiento
+Cuando se asigna un rol
+Entonces la base se niega
+
+Dado el servicio
+Cuando intenta escribir los pares incompatibles
+Entonces no tiene permiso
+
+Dado un rol recien asignado
+Cuando se le suma el permiso contrario por el repositorio de roles
+Entonces sale AP-CU135-13 y no una falla interna
+
+Dadas dos asignaciones incompatibles a la vez
+Cuando las dos escriben
+Entonces queda una sola, en cada ronda
+
+Dado un rol inofensivo
+Cuando a la vez se lo asigna y se le suma el permiso contrario
+Entonces entra uno solo de los dos cambios
+
+Dados dos administradores a la vez
+Cuando asignan por el servicio dos roles incompatibles
+Entonces uno recibe AP-CU08-03 y no una falla interna
 ```
 
 ## Ver también
