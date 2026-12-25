@@ -283,6 +283,11 @@ CREATE TRIGGER tg_pedido_refondeo_append_only
   BEFORE UPDATE OR DELETE ON entregas.pedido_refondeo
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_politica_marketing_append_only ON notificaciones.politica_marketing;
+CREATE TRIGGER tg_politica_marketing_append_only
+  BEFORE UPDATE OR DELETE ON notificaciones.politica_marketing
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_reembolso_append_only ON aportes.reembolso;
 CREATE TRIGGER tg_reembolso_append_only
   BEFORE UPDATE OR DELETE ON aportes.reembolso

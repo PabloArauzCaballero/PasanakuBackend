@@ -3,8 +3,8 @@ tags:
   - moc
   - indice
 titulo: "AportaYa — modelo de datos"
-entidades: 356
-relaciones_fk: 701
+entidades: 360
+relaciones_fk: 707
 modulos: 14
 ---
 
@@ -21,14 +21,14 @@ modulos: 14
 docs/
 ├── Index.md                 ← estás acá
 ├── Modelos/
-│   ├── Entidades/           ← una nota por tabla (356), en 14 carpetas
+│   ├── Entidades/           ← una nota por tabla (360), en 14 carpetas
 │   │   ├── 01 - Identidad, Usuarios y Seguridad/
 │   │   ├── 02 - Grupos, Cupos, Turnos y Gobernanza/
 │   │   └── ...
-│   └── Relaciones/          ← una nota por clave foránea (701), en 14 carpetas
+│   └── Relaciones/          ← una nota por clave foránea (707), en 14 carpetas
 │       ├── 01 - Identidad, Usuarios y Seguridad/
 │       └── ...
-├── CasosDeUso/              ← un caso de uso por flujo (136), con criterios de aceptación
+├── CasosDeUso/              ← un caso de uso por flujo (139), con criterios de aceptación
 ├── Cumplimiento.md          ← matriz normativa ASFI · UIF · BCB · SIN · ISO
 ├── Restricciones.md         ← catálogo de restricciones con DDL
 └── entidades/               ← justificación de negocio + diagramas .puml
@@ -61,7 +61,7 @@ Casi todo el modelo se explica con cinco ideas. Si vas a leer solo cinco notas, 
 | 02 | Grupos, Cupos, Turnos y Gobernanza | Reglas del juego, orden de cobro y decisiones colectivas | 27 | 50 | [[02_grupos_turnos\|negocio]] |
 | 03 | Aportes, Pagos QR y Conciliación | Que "pagué" signifique "el banco lo confirmó" | 27 | 50 | [[03_aportes_pagos_qr\|negocio]] |
 | 04 | Entregas de Fondo | Que la bolsa llegue completa, a la persona correcta, una sola vez | 15 | 34 | [[04_entregas_fondo\|negocio]] |
-| 05 | Notificaciones y Comunicaciones | WhatsApp como canal real de cobro, sin spam ni doble aviso | 16 | 22 | [[05_notificaciones\|negocio]] |
+| 05 | Notificaciones y Comunicaciones | WhatsApp como canal real de cobro, sin spam ni doble aviso | 20 | 28 | [[05_notificaciones\|negocio]] |
 | 06 | Transparencia y Reputación | Que nadie tenga que "creerle" al organizador | 19 | 25 | [[06_transparencia_reputacion\|negocio]] |
 | 07 | Organizador y Automatización | Administrar es un rol, no un negocio: el organizador no cobra ni custodia | 8 | 11 | [[07_organizador_automatizacion\|negocio]] |
 | 08 | Garantía, Incumplimiento, Cobranza y Sanciones | El grupo no se detiene, pero la deuda no se perdona sola | 29 | 87 | [[08_garantia_incumplimiento\|negocio]] |
@@ -78,7 +78,7 @@ El grado (FK entrantes + salientes) es un buen proxy de importancia estructural:
 
 | Entidad | Módulo | FK salientes | FK entrantes | Grado |
 | --- | :-: | --: | --: | --: |
-| [[usuario]] | 01 | 0 | 250 | **250** |
+| [[usuario]] | 01 | 0 | 255 | **255** |
 | [[grupo]] | 02 | 1 | 44 | **45** |
 | [[participante]] | 02 | 3 | 24 | **27** |
 | [[transaccion_billetera]] | 10 | 5 | 16 | **21** |
@@ -93,7 +93,7 @@ El grado (FK entrantes + salientes) es un buen proxy de importancia estructural:
 
 ## Acoplamiento entre módulos
 
-De las 701 claves foráneas, **337 cruzan módulos**. La matriz muestra
+De las 707 claves foráneas, **343 cruzan módulos**. La matriz muestra
 cuántas FK van de un módulo (fila) a otro (columna):
 
 | desde \ hacia | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 | 09 | 10 | 11 | 12 | 13 | 14 |
@@ -102,7 +102,7 @@ cuántas FK van de un módulo (fila) a otro (columna):
 | **02** | 12 | · | 2 | · | · | · | 1 | 1 | · | · | · | · | · | · |
 | **03** | 11 | 10 | · | · | · | · | · | · | · | · | · | · | 1 | · |
 | **04** | 12 | 6 | 1 | · | · | · | · | · | · | · | · | · | · | · |
-| **05** | 5 | 1 | 1 | · | · | · | · | · | · | · | · | · | · | · |
+| **05** | 10 | 1 | 1 | · | · | · | · | · | · | · | 1 | · | · | · |
 | **06** | 7 | 8 | · | · | · | · | · | · | · | · | · | · | · | · |
 | **07** | 3 | 1 | · | · | · | · | · | · | · | · | · | · | · | · |
 | **08** | 25 | 24 | 7 | 2 | 1 | · | · | · | · | · | · | · | · | · |

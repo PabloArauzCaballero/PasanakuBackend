@@ -41,6 +41,7 @@ BEGIN;
 \ir 28-terminos-sentimiento.sql
 \ir 31-plantillas-del-chat.sql
 \ir 35-catalogos-operativos.sql
+\ir 36-politica-de-campanas-push.sql
 \ir 37-publicos-de-anuncios.sql
 
 COMMIT;

@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 136
+total_casos: 139
 fecha: 2026-08-14
 ---
 
@@ -246,6 +246,9 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-157 Borrar un mensaje]] | Para mí siempre; para todos hasta 1 h; retención 2 años | Participante · Socio comercial · Sistema | D16 |
 | [[CU-158 Denunciar un mensaje y moderarlo]] | Denuncia con decisión de una persona y rastro de lectura | Participante · Moderador | D16 · Regla 90.2.7 |
 | [[CU-159 Declarar un incidente operativo y llevarlo hasta resuelto]] | Incidente con etapa vigente y bitácora de cada paso | Sistemas | Regla 96.3 |
+| [[CU-180 Armar y aprobar un aviso comercial al teléfono]] | Escribir, probar y aprobar entre dos personas | Operador · Aprobador de publicidad | Regla 90.2.8 |
+| [[CU-181 Enviar un aviso comercial a quienes lo aceptaron]] | Una vez por persona, con permiso, descanso y tope | Sistema | Regla 90.2.8 |
+| [[CU-182 Medir un aviso comercial sin inventar]] | Cada número con su definición; lo que no se mide lo dice | Operador de publicidad · Participante | Regla 91.3 |
 | [[CU-183 Armar un anuncio y ver su desempeño]] | Imagen, lugar, público, fechas y tope en palabras, con sus resultados | Operador de publicidad · Anunciante | Regla 91 |
 
 ### Inversiones voluntarias

@@ -266,6 +266,8 @@ DE_DESARROLLO = {
     # notificaciones · L4: en desarrollo el correo es el simulado y el despachador queda como estaba (apagado).
     "NOTIFICACIONES_CORREO_PROVEEDOR": "simulado",
     "NOTIFICACIONES_DESPACHO_HABILITADO": "false",
+    "NOTIFICACIONES_CAMPANAS_HABILITADO": "false",
+    "PUBLICIDAD_PUBLICOS_POR_COMPRAS": "false",
     # grupos · interruptores de decision pendiente: en desarrollo conservan el comportamiento de TEST.
     "ADMISION_HUMANA_OBLIGATORIA": "false",
     "SUSTITUCION_AUTOMATICA_ADMIN": "false",
@@ -432,6 +434,10 @@ DE_ENTORNO = {
     # notificaciones · L4: el despachador de cola_envio (CU-83) nace ENCENDIDO en el desplegado; sin el no sale ningun
     # mensaje. Se apaga con NOTIFICACIONES_DESPACHO_HABILITADO=false.
     "NOTIFICACIONES_DESPACHO_HABILITADO": "${NOTIFICACIONES_DESPACHO_HABILITADO:-true}",
+    # CU-181 (ADR-086): los avisos comerciales al telefono nacen apagados; los enciende Operacion.
+    "NOTIFICACIONES_CAMPANAS_HABILITADO": "${NOTIFICACIONES_CAMPANAS_HABILITADO:-false}",
+    # CU-183 (ADR-087): elegir publico por historial de compras espera a Legal.
+    "PUBLICIDAD_PUBLICOS_POR_COMPRAS": "${PUBLICIDAD_PUBLICOS_POR_COMPRAS:-false}",
     # Con una sola replica la clave generada en memoria alcanza, pero aca se deja
     # inyectable: el dia que haya dos, cada una firmaria distinto y los tokens de
     # una los rechazaria la otra (ADR-037).

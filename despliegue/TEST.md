@@ -802,6 +802,8 @@ Plan y evidencia: `docs/trabajo/2026-12-12-l4-config-despliegue/`.
 | `NOTIFICACIONES_DESPACHO_HABILITADO` | `notificaciones` (`DespachoDeLaCola`, CU-83) | no | `true` (es el valor por omisión del compose) | `false`: nadie despacha `cola_envio` y **no sale ningún mensaje** por ningún canal (era el estado de TEST antes de L4) |
 | `ERP_FACTURAS_PUBLICIDAD_HABILITADO` | `erp` (`ConsumidorDeFacturasDePublicidadKafka`, CU-114) | no | `false` | `true`: cada factura de publicidad abre su cuenta por cobrar. Exige el plazo de abajo |
 | `ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO` | `erp` | sí, si lo anterior es `true` | — | Días hasta el vencimiento. **Lo decide Contabilidad**; sin él, encendido, `erp` no arranca |
+| `NOTIFICACIONES_CAMPANAS_HABILITADO` | `notificaciones` (`EnvioDeCampanas`, CU-181) | no | `false` | `true`: salen los avisos comerciales aprobados, solo a quien tiene permiso vigente (ADR-086) |
+| `PUBLICIDAD_PUBLICOS_POR_COMPRAS` | `publicidad` (`CU183GestionarAnuncio`) | no | `false` | `true`: se puede elegir el público de un anuncio por historial de compras. **Lo confirma Legal** (ADR-087) |
 | `PROMETHEUS_URL` | `auditoria` (`ConsultaPrometheus`) | no | `http://prometheus:9090` (por omisión: el Prometheus de este mismo compose) | vacía: los indicadores de operación salen «fuente no disponible» |
 | `METRICAS_OTLP_HABILITADAS` | los 17 servicios (`DefaultsDeObservabilidad`) | no | `true` (por omisión desde L4) | `false`: Prometheus queda vacío y los indicadores de outbox dan cero/sin fuente |
 

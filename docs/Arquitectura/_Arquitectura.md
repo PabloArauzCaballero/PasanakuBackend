@@ -122,6 +122,7 @@ Se conservan como expediente. **Ninguna manda**; se leen para entender qué camb
 | [[ADR-011 Lecturas y réplica\|011]] | Réplica repartida sin decidir permisos; refresco "desde el worker" | [[ADR-031 Lecturas, réplica y rol auditor\|031]] |
 | [[ADR-051 Garantía del pozo, comisión y autogestión\|051]] | La empresa respalda el faltante con una reserva por ciclo; comisión como cargo separado; sin grupos sin organizador | [[ADR-056 Tu garantía vuelve y la puntualidad vale plata\|056]] |
 | [[ADR-050 Rate limiting distribuido en el borde\|050]] | Rate limiting en Spring Cloud Gateway (`RedisRateLimiter`, `KeyResolver` y filtros propios) | [[ADR-060 Kong OSS DB-less reemplaza a Spring Cloud Gateway\|060]] (el corte por tasa en Redis, fallando cerrado, se mantiene) |
+| [[ADR-086 Avisos comerciales al teléfono\|086]] | Cómo se mandan y miden los avisos comerciales al teléfono | En `notificaciones`, con el permiso en `identidad`, dos personas, una fila por destinatario y «sin medición» donde nadie informa — **propuesta** | — |
 | [[ADR-087 Anuncios que gestiona alguien que no es de sistemas\|087]] | Cómo arma un anuncio alguien que no es de sistemas y qué se mide | `/anuncios` en `publicidad`, lugares y públicos de lista cerrada, sin enlaces externos y «sin medición» con cero vistas |
 
 ## Documentos de referencia

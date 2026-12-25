@@ -397,7 +397,7 @@ PREFIJOS = {
     "nucleo_financiero": ["/billetera", "/custodia", "/puntos-atencion", "/contabilidad", "/recargas-de-prueba", "/billeteras-de-socio"],
     "aportes":           ["/aportes", "/pagos", "/qr", "/conciliacion"],
     "entregas":          ["/entregas", "/desembolsos", "/cuentas-bancarias"],
-    "notificaciones":    ["/notificaciones"],
+    "notificaciones":    ["/notificaciones", "/campanas-push"],
     "transparencia":     ["/reputacion", "/publico", "/verificar"],
     "organizador":       ["/organizadores", "/automatizacion"],
     "garantia":          ["/garantia", "/incumplimientos", "/cobranza"],
@@ -514,6 +514,8 @@ def rol_de(esquema):
 # svc_* dueño para que el relevo del outbox pueda marcar publicado. El payload
 # es inmutable de facto (solo se otorga UPDATE sobre publicado_en/estado/intentos).
 APPEND_ONLY = {
+    # ADR-086 · la politica de avisos comerciales se cambia con una fila nueva: la anterior explica los envios de su momento.
+    "politica_marketing",
     # F1.L4.M20 · la evidencia de un expediente (cada foto) se agrega, nunca se reemplaza: una recaptura es una fila nueva
     # de una verificacion nueva, y la decision anterior conserva la foto sobre la que se tomo.
     "foto_expediente",
@@ -813,6 +815,7 @@ POR_MODULO = {
     # H4.S5.M6: alerta_cumplimiento se mudo del modulo 09 al 12 (esquema `cumplimiento`).
     ("12", "regla_id"): "regla_cumplimiento",
     ("05", "evento_id"): "evento_notificable",
+    ("05", "campana_id"): "campana_push",
     ("08", "politica_id"): "politica_sancion",
     # token_verificacion.politica_id apunta a la política de tokens del propio
     # módulo 01, no a la política de sanciones del módulo 08.

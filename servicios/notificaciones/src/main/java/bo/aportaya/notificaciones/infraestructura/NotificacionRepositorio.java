@@ -166,6 +166,15 @@ public class NotificacionRepositorio {
                 .and(DSL.field("consumidor", String.class).eq(marca)));
     }
 
+    /** De quien es el hecho de esas claves de deduplicacion; vacio si no se preparo ningun aviso. */
+    public Optional<UUID> usuarioDelHecho(DSLContext dsl, String prefijo) {
+        return Optional.ofNullable(dsl.select(DSL.field("usuario_id", UUID.class))
+                .from(DSL.table(DSL.name("notificaciones", "notificacion")))
+                .where(DSL.field("clave_deduplicacion", String.class).startsWith(prefijo))
+                .limit(1)
+                .fetchOne(0, UUID.class));
+    }
+
     /** El evento notificable activo de ese tipo del catalogo (por ejemplo {@code APORTE_ACREDITADO}). */
     public Optional<UUID> eventoPorTipo(DSLContext dsl, String tipo) {
         return Optional.ofNullable(dsl.select(DSL.field("id", UUID.class))

@@ -92,6 +92,8 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # ADR-086 · el permiso de avisos comerciales es por canal; lo ya guardado no tiene canal y queda NULL.
+    ("consentimiento", "canal"),
     # ADR-087 · cuantas veces por dia ve el anuncio la misma persona. NULL en los conjuntos de antes: no tenian tope.
     ("conjunto_anuncios", "tope_por_persona_dia"),
     # 2026-12-12 · L10 (cuatro ojos visibles): quien rechaza una version de parametro, cuando y por que. NULL en las
@@ -332,6 +334,7 @@ VALORES = {
     # --- organismos y envíos regulatorios ---
     ("envio_regulatorio", "organismo"): ORGANISMO,
     ("observacion_regulatoria", "organismo"): ORGANISMO,
+    ("consentimiento", "canal"): ["CORREO", "IN_APP", "LLAMADA_VOZ", "PUSH", "SMS", "WHATSAPP"],
     ("envio_regulatorio", "canal"):
         ["PORTAL_WEB", "SERVICIO_WEB", "CORREO", "MEDIO_FISICO"],
     ("envio_regulatorio", "estado"):

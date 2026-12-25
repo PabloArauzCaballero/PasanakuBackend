@@ -20,7 +20,7 @@
 ### Ambigüedades y supuestos
 - El administrador recibe `PUBLICIDAD_ADMINISTRAR`, un permiso nuevo que no abre altas ni cuentas de socios (pedido de la orquestadora y de R3).
 - El consentimiento de marketing vive en `identidad.consentimiento` (tipo `MARKETING`), en un PR propio (pedido de la orquestadora).
-- Límite de frecuencia y horario de descanso de marketing: valores provisorios, configurables. Confirmar con el usuario.
+- Límite de frecuencia y horario de descanso de marketing: provisorios (20:00 a 09:00, 2 cada 7 días). Informados al usuario; falta confirmación expresa.
 - Factura de publicidad ya cobrada: qué hacer con el importe (propuesta: saldo a favor). La orquestadora se lo lleva al usuario; mientras, se rechaza.
 - El asiento del ingreso nace al cobrar (CU-104). Para Contabilidad: si además se devenga al facturar.
 - Conversión de una campaña push: definición provisoria en ADR-086. Confirmar con el usuario.
@@ -63,32 +63,32 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | ADR-086 con el estándar investigado, y CU-180 a 182 | el ADR nombra fuentes y qué cambió en el diseño | `python3 scripts/verificar_boveda.py` | TODO |
-| H2.S1.M2 | Modelo: campaña, destinatario, consentimiento, política y evento de apertura | esquema aplica dos veces y sin deriva | `psql -f aplicar.sql` + verificaciones | TODO |
-| H2.S1.M3 | Consentimiento de marketing separado, con baja | sin consentimiento no recibe; la baja no toca lo transaccional | `--tests '*ConsentimientoDeMarketing*'` | TODO |
-| H2.S1.M4 | Ciclo de la campaña con cuatro ojos | quien la creó no la aprueba; editar vuelve a borrador | `--tests '*CU180*'` | TODO |
-| H2.S1.M5 | Envío reanudable y sin duplicados | corte a mitad y dos réplicas: una por persona | `--tests '*CU181*'` | TODO |
-| H2.S1.M6 | Frecuencia y descanso configurables | límite, borde y exceso | `--tests '*PoliticaDeMarketing*'` | TODO |
-| H2.S1.M7 | Medición con definiciones; lo no medible, nulo | aceptado ≠ entregado; apertura única por envío | `--tests '*CU182*'` | TODO |
-| H2.S1.M8 | Matriz negativa por endpoint | 401 y 403 por operación | `./gradlew :servicios:notificaciones:webTest` | TODO |
+| H2.S1.M1 | ADR-086 con el estándar investigado, y CU-180 a 182 | el ADR nombra fuentes y qué cambió en el diseño | `python3 scripts/verificar_boveda.py` | HECHO (`evidencia/h2-avisos.txt`, commit local) |
+| H2.S1.M2 | Modelo: campaña, destinatario, consentimiento, política y evento de apertura | esquema aplica dos veces y sin deriva | `psql -f aplicar.sql` + verificaciones | HECHO (`evidencia/h2-avisos.txt`, commit local) |
+| H2.S1.M3 | Consentimiento de marketing separado, con baja | sin consentimiento no recibe; la baja no toca lo transaccional | `--tests '*ConsentimientoDeMarketing*'` | HECHO en el servidor (`evidencia/h2-permiso.txt`, commit local); la pantalla es H4.S1.M2 |
+| H2.S1.M4 | Ciclo de la campaña con cuatro ojos | quien la creó no la aprueba; editar vuelve a borrador | `--tests '*CU180*'` | HECHO (`evidencia/h2-avisos.txt`, commit local) |
+| H2.S1.M5 | Envío reanudable y sin duplicados | corte a mitad y dos réplicas: una por persona | `--tests '*CU181*'` | HECHO (`evidencia/h2-avisos.txt`, commit local) |
+| H2.S1.M6 | Frecuencia y descanso configurables | límite, borde y exceso | `--tests '*PoliticaDeMarketing*'` | HECHO (`evidencia/h2-avisos.txt`, commit local) |
+| H2.S1.M7 | Medición con definiciones; lo no medible, nulo | aceptado ≠ entregado; apertura única por envío | `--tests '*CU182*'` | HECHO (`evidencia/h2-avisos.txt`, commit local) |
+| H2.S1.M8 | Matriz negativa por endpoint | 401 y 403 por operación | `./gradlew :servicios:notificaciones:webTest` | HECHO (`evidencia/h2-avisos.txt`, commit local) |
 
 ### H2.S3 — Pedidos de E5 (#983)
 **CA:** la respuesta de soporte avisa y ningún oyente pierde mensajes en silencio. **DoD:** pruebas de `notificaciones` y `scripts/listar_topicos.py`. **Estado:** TODO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S3.M1 | Push «te respondieron» de soporte | texto neutro, sin el mensaje, con la ruta al ticket; un evento repetido avisa una vez | `integrationTest --tests '*Soporte*'` | TODO |
-| H2.S3.M2 | Cola muerta de los dos oyentes que faltan | los dos figuran en el listado de tópicos | `python3 scripts/listar_topicos.py` | TODO |
+| H2.S3.M1 | Push «te respondieron» de soporte | texto neutro, sin el mensaje, con la ruta al ticket; un evento repetido avisa una vez | `integrationTest --tests '*Soporte*'` | DESCARTADO: pasó a E5 por decisión de la orquestadora |
+| H2.S3.M2 | Cola muerta de los dos oyentes que faltan | los dos figuran en el listado de tópicos | `python3 scripts/listar_topicos.py` | DESCARTADO: lo resolvió E12 en `listar_topicos.py` |
 
 ### H2.S2 — Backoffice
 **CA:** lo usa alguien que no es de sistemas. **DoD:** specs, a11y y capturas miradas. **Estado:** TODO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S2.M1 | Lista y editor con público en palabras y vista previa del teléfono | sin identificadores técnicos a la vista | spec + a11y | TODO |
-| H2.S2.M2 | Prueba, pedido de aprobación, aprobación y pausa | quien creó no ve aprobar | spec | TODO |
-| H2.S2.M3 | Resultados con definición y «sin medición» | nulo nunca se ve como cero | spec | TODO |
-| H2.S2.M4 | Entrada de menú (pedida a E5) y capturas | tres anchos y dos temas miradas | e2e de capturas | TODO |
+| H2.S2.M1 | Lista y editor con público en palabras y vista previa del teléfono | sin identificadores técnicos a la vista | spec + a11y | HECHO (`evidencia/h2-avisos.txt`, commit local) |
+| H2.S2.M2 | Prueba, pedido de aprobación, aprobación y pausa | quien creó no ve aprobar | spec | HECHO (`evidencia/h2-avisos.txt`, commit local) |
+| H2.S2.M3 | Resultados con definición y «sin medición» | nulo nunca se ve como cero | spec | HECHO (`evidencia/h2-avisos.txt`, commit local) |
+| H2.S2.M4 | Entrada de menú (pedida a E5) y capturas | tres anchos y dos temas miradas | e2e de capturas | HECHO (`evidencia/h2-avisos.txt`, commit local) |
 
 ## H3 — Anuncios (PR 4 servidor y backoffice)
 **CA:** Dado un operador, cuando sube la imagen, elige lugar, público, fechas y tope, entonces el anuncio aprobado sale en ese lugar y se ven impresiones, clics y porcentaje.
@@ -120,7 +120,7 @@
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H4.S1.M1 | Anuncio marcado, con impresión y clic | lista cerrada de lugares; falla en silencio sin hueco | `flutter test test/anuncios` | TODO |
-| H4.S1.M2 | Consentimiento de avisos comerciales | apagado por omisión; el fallo no lo da por guardado | `flutter test test/notificaciones` | TODO |
+| H4.S1.M2 | Consentimiento de avisos comerciales | apagado por omisión; el fallo no lo da por guardado | `flutter test test/notificaciones` | HECHO (`evidencia/h2-permiso.txt`, commit local) |
 | H4.S1.M3 | Registrar la apertura del push | una por envío | `flutter test test/unidad` | TODO |
 | H4.S1.M4 | CU-184: la bandeja muestra los avisos del servidor | cuatro estados | `flutter test test/notificaciones` | TODO |
 

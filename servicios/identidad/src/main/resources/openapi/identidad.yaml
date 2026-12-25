@@ -11,7 +11,7 @@
 openapi: 3.1.0
 info:
   title: identidad
-  version: 2.6.0   # 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
+  version: 2.7.0   # 2.7.0 = E8 (aditivo, ADR-086): permiso propio de avisos comerciales en /identidad/permiso-de-avisos. 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
   description: >-
     Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -1803,6 +1803,55 @@ paths:
         '204': { description: "Sin avance en ese tutorial, haya habido o no" }
         '401': { $ref: '#/components/responses/NoAutenticado' }
 
+  /identidad/permiso-de-avisos:
+    get:
+      operationId: verPermisoDeAvisos   # CU-181
+      summary: Si la persona de la sesion permite los avisos comerciales en su telefono, y el texto que se le muestra
+      description: >-
+        Exige PARTICIPANTE. `otorgado` es falso mientras no lo haya permitido. El texto y su version los da el servidor:
+        la app los muestra tal cual y devuelve la version al permitir.
+      responses:
+        '200':
+          description: El permiso propio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PermisoDeAvisos' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { description: Sin el permiso de la operacion }
+    put:
+      operationId: permitirAvisos   # CU-181
+      summary: La persona permite los avisos comerciales en su telefono
+      description: >-
+        Exige PARTICIPANTE. Guarda la constancia (version y huella del texto, fecha y origen). Repetirlo no agrega nada.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaPermisoDeAvisos' }
+      responses:
+        '200':
+          description: El permiso propio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PermisoDeAvisos' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { description: Sin el permiso de la operacion }
+        '409': { description: AP-CU181-02 · el texto cambio y hay que volver a leerlo }
+    delete:
+      operationId: retirarPermisoDeAvisos   # CU-181
+      summary: La persona deja de recibir avisos comerciales
+      description: >-
+        Exige PARTICIPANTE. No pide nada mas: retirarlo es tan facil como darlo. Si no lo habia dado, responde igual.
+      responses:
+        '200':
+          description: El permiso propio, ya retirado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PermisoDeAvisos' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { description: Sin el permiso de la operacion }
   /permisos:
     get:
       operationId: listarPermisos
@@ -2205,6 +2254,21 @@ components:
         seguro, y la clave se valida ANTES de escribir (invariante 7).
       schema: { type: string, format: uuid }
   schemas:
+    PermisoDeAvisos:
+      type: object
+      additionalProperties: false
+      required: [otorgado, texto, versionTexto]
+      properties:
+        otorgado: { type: boolean }
+        texto: { type: string, description: Lo que se le muestra a la persona, tal cual. }
+        versionTexto: { type: string }
+        desde: { type: string, format: date-time, description: 'Desde cuando lo permite. Ausente si no lo permite.' }
+    EntradaPermisoDeAvisos:
+      type: object
+      additionalProperties: false
+      required: [versionTexto]
+      properties:
+        versionTexto: { type: string, minLength: 1, maxLength: 20, description: La version del texto que leyo. }
     ProgresoDeTutorial:
       type: object
       required: [tutorialId, version, estado, indice, iniciadoEn, ultimaInteraccion]
