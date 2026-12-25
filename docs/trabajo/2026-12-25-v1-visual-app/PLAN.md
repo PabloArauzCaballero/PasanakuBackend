@@ -5,7 +5,7 @@
 - Kill-test: abrir la tienda a 360 dp con los dibujos y las fotos caídos; si dos categorías distintas muestran el mismo icono, o un producto sin foto no se distingue del fondo, no está hecho.
 
 ## Alcance
-- IN: `packages/diseno_flutter`; `apps/movil/lib/pantallas/{alianzas,conversaciones,notificaciones}` y el permiso de avisos de `identidad` (solo presentación y textos); `.claude/skills/impeccable`.
+- IN: `packages/diseno_flutter`; `apps/movil/lib/pantallas/{alianzas,conversaciones,notificaciones}` y el permiso de avisos de `identidad` (solo presentación y textos).
 - OUT: `billetera`, `cuotas` y `autenticador` (V2); lógica, contratos, servicios, `sql` y reglas de dinero (E4 y dueñas); valores de `packages/tokens` (los fija la bóveda y su prueba).
 - Ambigüedades registradas:
   - «Un solo set» frente a los dibujos 3D de categoría que Pablo aprobó (D7, 2026-12-06). Supuesto: el dibujo 3D se mantiene en el carrusel y Lucide es el único set de iconos; el respaldo por código es Lucide. Confirmar con la orquestadora.
@@ -108,7 +108,8 @@ Pedida por la orquestadora («visuales antes de TEST») y por E2. Lista cerrada 
 |---|---|---|---|---|
 | H4.S2.M1 | Color y jerarquía en tienda, compras, chat y avisos | Igual que la subtarea | `flutter test test/alianzas test/conversaciones` → verde | HECHO |
 | H4.S2.M2 | Averiguar por qué no se ve el dibujo 3D | Causa con evidencia | capturas que cargan el recurso real | HECHO |
-| H4.S2.M3 | Devolver las imágenes de referencia a la base | Ninguna difiere de 8c647da7f | `git diff --stat 8c647da7f -- '*.png'` → vacío | HECHO |
+| H4.S2.M3 | Devolver las imágenes de referencia a la base | Ninguna difiere de 8c647da7f | `git diff --stat 8c647da7f -- '*.png'` → vacío | DESCARTADO: la orquestadora y F1 decidieron que no entra al repositorio |
+| H3.S1.M2 | Sacarla de la rama con un commit propio | Ningún archivo ni mención en configuración | `git ls-files \| grep -ic impeccable` → 0 | HECHO |
 
 ## H5 — Correcciones de la orquestadora y segundo lote
 **CA:** Dada una persona en Inicio, grupos, perfil o campana, cuando mira una tarjeta o una acción, entonces un icono le dice de qué trata.
@@ -165,8 +166,8 @@ Pedida por la orquestadora («visuales antes de TEST») y por E2. Lista cerrada 
 | H5.S4.M3 | El desvanecido de la hoja sale solo si queda texto por ver | Con el detalle a la vista no tapa nada | `flutter test test/widget/desvanecido_inferior_test.dart` → verde | HECHO |
 
 ## H3 — Skill impeccable en el repositorio
-**CA:** Dada una sesión nueva, cuando busca la skill, entonces encuentra solo texto, con licencia y procedencia.
-**DoD:** `find .claude/skills/impeccable -type f` sin scripts ni hooks.
+**CA:** La skill se usó como guía de texto y no queda en el repositorio.
+**DoD:** `git ls-files | grep -ic impeccable` → 0.
 **Estado:** HECHO
 
 ### H3.S1 — Copia de texto

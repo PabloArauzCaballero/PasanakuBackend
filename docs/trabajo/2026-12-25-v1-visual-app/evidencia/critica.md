@@ -1,6 +1,6 @@
 # Crítica con puntaje — antes y después
 
-Guía: `.claude/skills/impeccable/reference/audit.native.md` (0 a 4 por dimensión). La hizo V1 sobre su propio
+Guía: `reference/audit.native.md` de la skill impeccable, que no está en el repositorio (0 a 4 por dimensión). La hizo V1 sobre su propio
 trabajo, mirando capturas de prueba con datos sintéticos y leyendo el código. No reemplaza la revisión de R2.
 Antes: `5112544c0`. Después: la punta de `claude/v1-visual-app-20261225`.
 

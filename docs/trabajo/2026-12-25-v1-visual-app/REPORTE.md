@@ -1,4 +1,4 @@
-> **AVANCE: 43 / 43 — 100 %.**
+> **AVANCE: 43 / 44 — 97.7 %.** Una descartada: la skill, que no entra al repositorio.
 
 # Reporte — V1: base visual común y pantallas de tienda, compras, chat y permiso de avisos
 
@@ -32,13 +32,13 @@
 | H5.S3 | P2-1 y P2-2 de R2: aviso arriba del detalle, compra sin foto en tono de marca | `flutter test test/alianzas test/conversaciones` | PASS, 486 |
 | H5.S3.M3 y M4 | Vacíos y errores dejan la acción a la vista con alto justo; títulos sin palabras partidas | `flutter test test/widget/estados_con_alto_justo_test.dart test/widget/titulo_entero_test.dart` | PASS, 17; con el código anterior fallan |
 | H5.S4 | Tienda: guardados aparece sin correr a los otros accesos. Cuenta regresiva y resultados de trámite sin palabras partidas. Desvanecido de la hoja solo si queda texto | suites completas, aceptando imágenes que se descartaron | PASS: paquete 638, app 2894 y 2 omitidas |
-| H3.S1.M1 | Skill impeccable, solo texto, con licencia y procedencia | `find .claude/skills/impeccable -type f ! -name '*.md' ! -name LICENSE` | Vacío |
+| H3.S1.M2 | La skill usada de guía salió de la rama | `git ls-files \| grep -ic impeccable` | 0 |
 
 ## A medias
 ninguna
 
 ## Pendiente
-ninguna del plan. Abierto y fuera de él: los P2 y P3 de la crítica, y de R2: en la tienda a 320 con letra al doble, a «Volver a intentar» se llega desplazando, porque arriba están el buscador, los filtros y las categorías (P2); nombres de integrantes cortados en el detalle del grupo, renglones pegados en botones de dos líneas, «Cancelada, plata devuelta» en dos renglones, botones a todo el ancho en tablet y la estrella del comercio desalineada (P3). R2 revisó 9a3c2a8b3, segundo lote incluido, sin P0 ni P1. `pantalla_mis_grupos` y `pantalla_perfil`, después de TEST.
+H3.S1.M1, DESCARTADO por decisión de la orquestadora y F1: copiar la skill al repositorio. Abierto y fuera de él: los P2 y P3 de la crítica, y de R2: en la tienda a 320 con letra al doble, a «Volver a intentar» se llega desplazando, porque arriba están el buscador, los filtros y las categorías (P2); nombres de integrantes cortados en el detalle del grupo, renglones pegados en botones de dos líneas, «Cancelada, plata devuelta» en dos renglones, botones a todo el ancho en tablet y la estrella del comercio desalineada (P3). R2 revisó 9a3c2a8b3, segundo lote incluido, sin P0 ni P1. `pantalla_mis_grupos` y `pantalla_perfil`, después de TEST.
 
 ## Evidencia
 - [pruebas.txt](./evidencia/pruebas.txt): comandos y salidas. · [critica.md](./evidencia/critica.md): puntaje y hallazgos.
@@ -66,7 +66,7 @@ ninguna del plan. Abierto y fuera de él: los P2 y P3 de la crítica, y de R2: e
 - El dibujo grande de vacíos y errores empujaba «Volver a revisar» fuera de la pantalla en la billetera, a 360 con letra al 130 %. Lo detectaron tres pruebas; se corrigió el dibujo, no las pruebas.
 - El número de cuenta usa un espacio duro para no partirse; se ajustó lo que esperan cinco archivos de prueba.
 
-- La skill `impeccable` no va a `dev`, por decisión de la orquestadora: sale con un commit nuevo cuando F1 dé la base; sigue legible en `1e8b4b37d`.
+- La skill `impeccable` se usó como guía de texto y salió de la rama con un commit propio: el repositorio es público y no tiene que llevarla. Sigue en la historia de la rama (`1e8b4b37d`).
 
 ## Riesgos residuales
 - La campana está vacía siempre: nada en `lib` llama a `BandejaNotificaciones.agregar`. El icono por tema se verá cuando alguien la conecte. No es visual; avisado a la orquestadora.
