@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001; desde las 16:51 UTC, `e0e600dbc`, por #1132). `dev` pasó a `09133123a` a las 17:28 UTC (tramo 1), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 193: 1 cerrada, 25 preparadas, 167 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 197: 1 cerrada, 25 preparadas, 171 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -202,6 +202,10 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 177 | El código para confirmar dinero se envía solo con una operación ya comprobada por el servicio que la va a ejecutar | Abierta | No lo reproduje | E17, E1 | Producción |
 | 180 | Lista de reembolsos y reversos en el backoffice, con estado, motivo y dos personas (junto con la 160) | Abierta | No lo reproduje | E11 | Producción |
 | 188 | Quien integra o integró un negocio en los últimos 12 meses no firma la liberación de sus retiros | Abierta | No lo reproduje | E1 | Producción |
+| 190 | El conflicto de interés con un negocio incluye a beneficiarios finales y representantes reemplazados; requisito para encender sus retiros | Abierta | No lo reproduje | E7, E3 | Producción |
+| 191 | Las búsquedas de personas viajan en el cuerpo, nunca en la dirección ni en los registros de acceso | Abierta | No lo reproduje | E17, E13 | Producción |
+| 192 | La app dice «Tu turno está en proceso» cuando el cobro se atrasa, exista o no la entrega, sin motivo interno | Abierta | No lo reproduje | E4 | Producción |
+| 193 | Un pago a proveedor cargado con un dato equivocado se corrige entre dos personas, sin perder rastro ni duplicar el comprobante; requisito para encender esos pagos | Abierta | No lo reproduje | E14 | Producción |
 
 ## Fuera de la lista, y también frena
 
