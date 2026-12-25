@@ -36,6 +36,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 /** El extracto con el rol real de la base; la siembra y la mirada, con el dueño. */
 abstract class BaseDeExtracto {
 
+    /** Las de application.yml. */
+    private static final int PAGINAS = 100;
+
     protected static final String IP = "10.0.0.9";
 
     protected static DSLContext dueno;
@@ -89,7 +92,8 @@ abstract class BaseDeExtracto {
                 new DibujanteDeQrZxing("https://sitio.example/comprobar-extracto"),
                 usuario -> nombreEnIdentidad,
                 new Outbox("nucleo_financiero"),
-                Reloj.delSistema());
+                Reloj.delSistema(),
+                PAGINAS);
     }
 
     protected record Persona(UUID id, UUID cuenta, ContextoSesion ctx) {}

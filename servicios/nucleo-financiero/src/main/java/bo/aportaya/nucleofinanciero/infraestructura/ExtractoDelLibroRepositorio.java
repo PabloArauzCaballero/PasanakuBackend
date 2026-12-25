@@ -137,6 +137,25 @@ public class ExtractoDelLibroRepositorio {
                 .map(f -> f.get(0, BigDecimal.class));
     }
 
+    /** Si a algun dia del periodo, desde que la cuenta existe, le falta su cierre. El de hoy siempre falta. */
+    public boolean hayDiasSinCerrar(DSLContext dsl, UUID cuentaId, LocalDate desde, LocalDate hasta) {
+        return Datos.comoSistema(dsl, () -> dsl.fetchOne(
+                        """
+                                SELECT CAST(? AS date) - d.primero + 1 > (
+                                           SELECT count(*) FROM nucleo_financiero.saldo_diario_billetera s
+                                            WHERE s.cuenta_billetera_id = d.id
+                                              AND s.fecha BETWEEN d.primero AND CAST(? AS date))
+                                  FROM (SELECT id, GREATEST(CAST(? AS date),
+                                                            (fecha_apertura AT TIME ZONE 'America/La_Paz')::date) AS primero
+                                          FROM nucleo_financiero.cuenta_billetera WHERE id = ?) d
+                                """,
+                        hasta,
+                        hasta,
+                        desde,
+                        cuentaId)
+                .get(0, Boolean.class));
+    }
+
     public record Cuenta(String numero, Dinero disponible, Dinero retenido) {
 
         public Dinero total() {

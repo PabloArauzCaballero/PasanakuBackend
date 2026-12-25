@@ -514,7 +514,6 @@ package "Servicio al titular" {
     - huellaCodigo: String
     - solicitadoPor: UUID
     - motivoTercero: MotivoLecturaAjena
-    - titularNombre: String
     - urlArchivo: String
     - hashArchivo: String
     - emitidoEn: DateTime
@@ -1022,7 +1021,6 @@ entity "estado_cuenta_billetera" as extracto {
   formato : VARCHAR(3) <<CK, NULL>>
   huella_codigo : VARCHAR(64) <<UQ, NULL>>
   motivo_tercero : VARCHAR(25) <<CK, NULL>>
-  titular_nombre : VARCHAR(161) <<NULL>>
   saldo_inicial : DECIMAL(16,2)
   total_creditos : DECIMAL(16,2)
   total_debitos : DECIMAL(16,2)

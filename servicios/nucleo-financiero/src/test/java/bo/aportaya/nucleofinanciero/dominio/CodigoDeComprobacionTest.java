@@ -26,6 +26,18 @@ class CodigoDeComprobacionTest {
     }
 
     @Test
+    @DisplayName("lo pegado desde un PDF o un chat, con guion largo, signo menos o espacio duro, es el mismo codigo")
+    void pegado() {
+        var codigo = CodigoDeComprobacion.nuevo(new SecureRandom());
+        for (String raya : new String[] {"\u2013", "\u2014", "\u2010", "\u2212", "\u00A0", "\u00AD", " - "}) {
+            assertThat(CodigoDeComprobacion.leido(codigo.impreso().replace("-", raya)))
+                    .hasValue(codigo);
+        }
+        assertThat(CodigoDeComprobacion.leido(codigo.impreso().replace("-", "_")))
+                .isEmpty();
+    }
+
+    @Test
     @DisplayName("rechaza uno mas corto, mas largo o con signos ajenos")
     void rechaza() {
         assertThat(CodigoDeComprobacion.leido("0".repeat(19))).isEmpty();

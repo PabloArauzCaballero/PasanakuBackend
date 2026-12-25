@@ -13,7 +13,6 @@ CREATE TABLE IF NOT EXISTS nucleo_financiero.estado_cuenta_billetera (
   formato                            VARCHAR(3),
   huella_codigo                      VARCHAR(64),
   motivo_tercero                     VARCHAR(25),
-  titular_nombre                     VARCHAR(161),
   saldo_inicial                      NUMERIC(16,2) DEFAULT 0 NOT NULL,
   total_creditos                     NUMERIC(16,2) DEFAULT 0 NOT NULL,
   total_debitos                      NUMERIC(16,2) DEFAULT 0 NOT NULL,
