@@ -98,6 +98,15 @@ class CU67ApagadaYVistaPreviaTest extends BaseDeGarantia {
     }
 
     @Test
+    @DisplayName("cuadre: la vista previa de un grupo donde nadie aportó sale vacía y en cero, no es un error")
+    void nadieAporto() {
+        var escenario = fixtura.escenario(fixtura.usuario());
+        var r = consulta(cifras(Map.of(), "0.00")).vistaPrevia(escenario.grupoId(), operador(), IP);
+        assertThat(r.liquidaciones()).isEmpty();
+        assertThat(r.totalADevolver()).isEqualTo(bob("0.00"));
+    }
+
+    @Test
     @DisplayName("rechaza mostrar la vista previa si no se sabe de quién es una cifra o un dueño no responde: 503")
     void vistaPreviaSinDuenos() {
         var escenario = fixtura.escenario(fixtura.usuario());

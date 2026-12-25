@@ -28,7 +28,10 @@ class CU145AsignarRolTest extends BaseDePermisos {
         assertThat(cu145.listar(socio, sesionDe(operador), true, "10.0.0.8"))
                 .singleElement()
                 .satisfies(u -> assertThat(u.vinculo().acceso()).isNull());
-        rechaza(404, "AP-VAL-05", () -> tx.en(portal(persona), d -> roles.resolver(d, socio, portal(persona), false)));
+        rechaza(
+                403,
+                "AP-CU145-16",
+                () -> tx.en(portal(persona), d -> roles.resolver(d, socio, portal(persona), false)));
 
         String clave = UUID.randomUUID().toString();
         for (int i = 0; i < 2; i++) { // el reintento no cambia nada

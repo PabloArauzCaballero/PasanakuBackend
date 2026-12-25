@@ -36,7 +36,7 @@ PASS  6 aprueba otra persona -> 200
 PASS  6 el paso siguiente es el paquete 
 
 ### Paquete con topes
-PASS  7 crear un paquete -> 201 E7_2359573
+PASS  7 crear un paquete -> 201 E7_8216636
 PASS  7 habilitarlo -> 200 
 
 ### Accesos
@@ -209,7 +209,8 @@ PASS  18 y dice por que
 PASS  18 quien vende no lo libera -> 403 AP-SEG-01
 PASS  18 un oficial que administra ese negocio tampoco -> 403 AP-CU143-15
 PASS  18 el oficial la ve entre las que frenan 
-PASS  18 un oficial ajeno lo libera, con motivo -> 200 
+PASS  18 quien la confirmo no la libera -> 403 AP-CU143-15
+PASS  18 otro oficial lo libera, con motivo -> 200 
 PASS  18 repetirlo no hace nada nuevo -> 200 
 PASS  18 sale un solo aviso, sin el motivo 
 PASS  18 deja de frenar y quien aprueba ve que hubo una 
@@ -234,4 +235,4 @@ PASS  15 vuelve a verla -> 200
 PASS  15 revocar a quien atiende -> 200 
 PASS  15 revocado: ya no la ve -> 401 
 
-211 de 211 PASS · fallas: ninguna
+212 de 212 PASS · fallas: ninguna

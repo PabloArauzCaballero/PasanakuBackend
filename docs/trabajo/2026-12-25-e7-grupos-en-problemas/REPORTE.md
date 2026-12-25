@@ -1,4 +1,4 @@
-> **AVANCE: 10 / 12 — 83,3 %.**
+> **AVANCE: 11 / 12 — 91,7 %.**
 
 # Reporte — Grupos en problemas (64-A)
 
@@ -13,6 +13,7 @@
 | H2 | Ejecutar un reemplazo y disolver están apagados, por HTTP y por acuerdo del grupo, sin tocar nada | igual | PASS |
 | H3.S1.M1–M2 | Lista de grupos trabados y vista previa que cuadra al centavo y no guarda | igual | PASS |
 | H3.S1.M3 | Pantalla de solo lectura en Operación | specs y `e2e/grupos-en-problemas.e2e.ts` | PASS, 6 de 6 |
+| H3.S1.M4 | Un grupo creado de verdad, alguien que no paga y dos que sí: se ve el problema, la vista previa da 200,00 y cuadra, y nada se reemplaza ni se disuelve | `recorrido/recorrido_grupos.py` con los 17 servicios | PASS, 34 de 34 · `evidencia/01-servicios-reales.txt` |
 | H4.S1.M1 | Contrato de eventos para 64-B | PLAN | escrito |
 
 ## A medias
@@ -21,7 +22,6 @@ ninguna.
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H3.S1.M4 | TODO | Levantar garantia, grupos, aportes, entregas y nucleo juntos: no se hizo en esta pasada |
 | H4.S1.M2 | TODO | Que E11 y E1 revisen el contrato |
 
 ## Evidencia
@@ -46,11 +46,15 @@ No genera asientos: nada mueve plata. La vista previa usa el mismo reparto de la
 importes desparejos y suma igual. No hay división, así que no hay redondeo ni residuo.
 
 ## No cubierto
-- Los servicios reales juntos (H3.S1.M4) y TEST.
+- TEST.
+- El rechazo por interruptor apagado (`AP-CU66-09`, `AP-CU67-07`) no se alcanza por HTTP: hoy nadie tiene `GRUPO_ADMINISTRAR` y todos reciben 403 antes. Está probado en `CU66DebidoProcesoTest` y `CU67ApagadaYVistaPreviaTest`.
+- En el recorrido se escribieron a mano la propuesta de reemplazo y el paso del tiempo.
 - Con un acuerdo de disolución votado, que el mensaje quede en la cola muerta: se probó el rechazo, no con Kafka.
 - La aplicación del esquema sobre una base de `dev` con reemplazos ya aprobados.
 
 ## Desvíos del plan
+- El recorrido real encontró un defecto: si nadie había aportado, la vista previa respondía 422 y la pantalla mostraba un error. Ahora sale vacía y lo explica.
+- La regla R-GAR-19 pasó a R-GAR-22: el número lo usó E6 y entró primero.
 - El alcance original era una pantalla con acciones. La orquestadora lo partió en 64-A y 64-B tras el diagnóstico.
 - Se agregó una entrada en `nucleo/menu.ts`, que es de E5.
 

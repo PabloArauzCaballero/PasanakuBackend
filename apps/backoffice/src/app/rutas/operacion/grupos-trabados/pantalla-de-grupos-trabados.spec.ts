@@ -57,6 +57,19 @@ describe('PantallaDeGruposTrabados', () => {
     expect(await axe(f.nativeElement)).toHaveNoViolations()
   })
 
+  it('límite · si nadie aportó todavía, lo dice en lugar de mostrar ceros o un error', async () => {
+    http = configurar(['PARTICIPANTES_LEER', 'BILLETERA_VER_TERCEROS'])
+    const f = await montar(PantallaDeGruposTrabados)
+    lista().flush(pagina())
+    await esperar(f)
+    boton(f.nativeElement, 'Ver cuánto recibiría cada uno')!.click()
+    await esperar(f)
+    const cero = { monto: '0.00', moneda: 'BOB' }
+    cifras().flush({ ...previa(), masaARepartir: cero, totalADevolver: cero, totalACobrar: cero, liquidaciones: [] })
+    await esperar(f)
+    expect(texto(f)).toContain('Nadie aportó ni recibió nada todavía')
+  })
+
   it('si no se pueden leer las cifras lo dice y deja reintentar; no muestra ceros', async () => {
     http = configurar(['PARTICIPANTES_LEER', 'BILLETERA_VER_TERCEROS'])
     const f = await montar(PantallaDeGruposTrabados)

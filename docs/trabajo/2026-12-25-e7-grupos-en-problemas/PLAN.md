@@ -63,7 +63,7 @@ Mostrar «reemplazo ejecutado» o «disuelto» sobre esto sería informar algo q
 | H3.S1.M1 | Lista paginada, sin decir quién es la persona | Un expediente cerrado no cuenta | `CU67ApagadaYVistaPreviaTest`, `GruposTrabadosWebTest` → verde | HECHO |
 | H3.S1.M2 | Vista previa que cuadra y no guarda | Ninguna fila nueva | `CU67ApagadaYVistaPreviaTest` → verde | HECHO |
 | H3.S1.M3 | Pantalla de solo lectura | Sin botones que no funcionan | specs y `e2e/grupos-en-problemas.e2e.ts` → verde | HECHO |
-| H3.S1.M4 | Contra los servicios reales | Mismo resultado que con el doble | recorrido → verde | TODO |
+| H3.S1.M4 | Contra los servicios reales | Mismo resultado que con el doble | `recorrido/recorrido_grupos.py` → 34 de 34 | HECHO |
 
 ## H4 — Contrato de eventos de 64-B
 **CA:** cada servicio sabe qué escucha, qué hace y qué contesta. **DoD:** la tabla de abajo, revisada por E11 y E1. **Estado:** A MEDIAS (escrito, sin revisar)

@@ -4,7 +4,7 @@ Describe toda la rama de E7, no solo lo que entró en #977.
 
 # Reporte — E7 · KYP del proveedor: alta, paquetes, accesos y subusuarios
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e7-kyp-proveedores-20261225` (unida en local con #977 `d6e7bb5c2` y #993 `c5aa4103e`)
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e7-kyp-proveedores-20261225` (unida con #977 `4b46e6a80`, que ya trae #993 `95a4a1553`, y con dev `6bbe43ddd`)
 - Peldaño alcanzado: servidor y contratos `REGRESSION_VERIFIED` en publicidad, identidad y cumplimiento · pantallas `VERIFIED`
   contra los servicios reales, con capturas miradas. El peldaño del trabajo es el más bajo: **`VERIFIED`**.
 - **Orden: #977 y #993 entran antes.** Sin #993, un operador que solo tiene Publicidad no pasa del ingreso al backoffice.
@@ -25,7 +25,7 @@ Describe toda la rama de E7, no solo lo que entró en #977.
 | H5.S4.M5 | Alta, aprobación, invitación y subusuario por las pantallas, contra los servicios reales | `recorrido/pantallas-reales.cjs` | **17 de 17 PASS** · `evidencia/04-pantallas-reales.txt` |
 | H5.S4.M6 | El chat se entera por Kafka real de permisos, paquete y revocación | recorrido, paso 15 | PASS |
 | H5.S4.M7–M8 | Observaciones menores de R4 y propuesta de paquetes | specs · `PROPUESTA-PAQUETES.md` | PASS |
-| H5 | Recorrido real con matriz negativa, gates e integración con E3 | `recorrido/recorrido_nuevo.py` | **211 de 211 PASS** |
+| H5 | Recorrido real con matriz negativa, gates e integración con E3 | `recorrido/recorrido_nuevo.py` | **212 de 212 PASS** |
 | H5.S5 | Unión con #977 y #993; dinero solo con todas las sucursales; sesión cortada bien explicada | suites, recorrido y pantallas sobre la unión | PASS |
 | H5.S6.M1–M3 | El oficial resuelve coincidencias por pantalla, con cuatro ojos, y abre los documentos del alta | suites, recorrido 14, pantallas reales | PASS |
 | H5.S6.M4–M5 | Personas sin rol: el operador se lo asigna en un paso. La bandeja avisa y filtra los negocios sin administrador | `*CU145*` y recorrido, paso 16 | PASS |
@@ -77,7 +77,6 @@ Este trabajo no genera asientos ni cambia importes: no toca `nucleo-financiero` 
 ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 
 ## No cubierto
-- La migración de R-PUB-35 sobre una base con altas ya cargadas: se aplicó dos veces sobre una vacía con semillas, no sobre la de `dev`.
 - La pantalla del freno, contra los servicios reales: se miró con backend simulado; el mismo camino por HTTP sí es real (paso 18).
 - Un dueño que además es personal se reconoce por el nombre (al menos dos palabras iguales): del personal no hay documento
   guardado. Con un nombre distinto al declarado no se lo reconoce; un homónimo queda afuera y decide otra persona.
@@ -108,6 +107,8 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 - Se tocó el filtro de idempotencia de plataforma (C10): sin eso ningún archivo sube.
 
 ## Riesgos residuales
+- **El esquema de #977 no se aplica sobre una base de `dev` existente**: falta declarar `transaccion_billetera.orden_inversion_id` como columna agregada (viene de #1007, avisado). Con ese arreglo en una copia, la migración de este trabajo pasó dos veces sobre `dev` con cuatro altas: recupera una confirmada ya borrada, frena a un negocio aprobado que la tenía y deja vendiendo al limpio.
+- **Al migrar, un negocio que hoy vende puede quedar frenado** si tuvo una coincidencia confirmada que un cambio borró. Contarlos antes: `SELECT count(DISTINCT referencia_id) FROM cumplimiento.cribado_contraparte WHERE resultado = 'CONFIRMADA';`
 - Un aviso de coincidencia resuelto por alguien que pasó a ser parte del negocio en el medio queda en la cola muerta y el negocio sigue frenado.
 - En cumplimiento se prendió la clave de idempotencia para **todas** sus operaciones que escriben, no solo el pedido de datos.
 - **Antes de pasar a TEST o producción hay que contar a las personas sin rol**: dejan de entrar hasta que se les asigne uno.

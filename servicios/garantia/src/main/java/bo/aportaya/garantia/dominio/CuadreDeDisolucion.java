@@ -48,6 +48,9 @@ public final class CuadreDeDisolucion {
 
     /** Reparte y exige que alcance: es lo que vale para disolver. */
     public static Resultado liquidar(Dinero masaDisponible, List<Posicion> posiciones) {
+        if (posiciones.isEmpty()) {
+            throw new ErrorDeNegocio(CodigoError.de(67, 2), "No hay participantes que liquidar.");
+        }
         Resultado r = calcular(masaDisponible, posiciones);
         // AP-CU67-03: la masa disponible tiene que alcanzar para lo que se debe
         // devolver. Si no alcanza, la disolucion NO procede: repartir de menos sin
@@ -61,11 +64,8 @@ public final class CuadreDeDisolucion {
         return r;
     }
 
-    /** El mismo reparto, sin exigir que alcance: para mirarlo antes de decidir. */
+    /** El mismo reparto, sin exigir que alcance ni que alguien haya aportado: para mirarlo antes de decidir. */
     public static Resultado calcular(Dinero masaDisponible, List<Posicion> posiciones) {
-        if (posiciones.isEmpty()) {
-            throw new ErrorDeNegocio(CodigoError.de(67, 2), "No hay participantes que liquidar.");
-        }
         var moneda = masaDisponible.moneda();
 
         var liquidaciones = new java.util.ArrayList<Liquidacion>();

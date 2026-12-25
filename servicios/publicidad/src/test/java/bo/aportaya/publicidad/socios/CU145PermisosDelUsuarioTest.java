@@ -254,7 +254,7 @@ class CU145PermisosDelUsuarioTest extends BaseDePermisos {
                 socio,
                 previo,
                 previo);
-        rechaza(404, "AP-VAL-05", () -> tx.en(portal(previo), d -> roles.resolver(d, socio, portal(previo), false)));
+        rechaza(403, "AP-CU145-16", () -> tx.en(portal(previo), d -> roles.resolver(d, socio, portal(previo), false)));
         accesos.porCorreo.put("previo@ejemplo.bo", previo);
         cu145.invitar(
                 socio,

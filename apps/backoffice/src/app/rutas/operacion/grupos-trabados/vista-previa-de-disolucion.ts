@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pantalla'
 import { Monto } from '@aportaya/ui/monto/monto'
-import { recursoDeVistaPrevia } from './dominio/grupos-trabados'
+import { recursoDeVistaPrevia, type VistaPreviaDeDisolucion } from './dominio/grupos-trabados'
 import { textosGruposTrabados } from './textos'
 
 const t = textosGruposTrabados.previa
@@ -15,7 +15,7 @@ const t = textosGruposTrabados.previa
   template: `
     <h3>{{ t.titulo }}</h3>
     <p class="nota">{{ t.aviso }}</p>
-    <ap-estado-de-pantalla [recurso]="previa" mensajeVacio="Este grupo no tiene integrantes que liquidar" explicacionVacio="Nadie aportó ni recibió nada todavía. Volvé a mirarlo cuando empiece a juntar aportes." [etiquetaDeCarga]="t.cargando" (reintentar)="previa.reload()">
+    <ap-estado-de-pantalla [recurso]="previa" [vacio]="nada" mensajeVacio="Este grupo no tiene integrantes que liquidar" explicacionVacio="Nadie aportó ni recibió nada todavía. Volvé a mirarlo cuando empiece a juntar aportes." [etiquetaDeCarga]="t.cargando" (reintentar)="previa.reload()">
       @if (previa.hasValue() && previa.value(); as p) {
         <div class="cuerpo">
           <ap-alerta [tono]="p.alcanzaConLoQueHay ? 'ok' : 'aviso'">{{ veredicto() }}</ap-alerta>
@@ -64,6 +64,8 @@ export class VistaPreviaDeLaDisolucion {
     if (!p) return ''
     return !p.alcanza ? t.noAlcanza : p.alcanzaConLoQueHay ? t.alcanza : t.faltaCobrar
   })
+  /** Con plata y sin nadie que figure se muestra la cifra: eso hay que mirarlo, no es un grupo vacío. */
+  protected readonly nada = (p: VistaPreviaDeDisolucion): boolean => p.liquidaciones.length === 0 && !this.debe(p.masaARepartir.monto)
   /** «0.00» es cero: se mira el texto decimal, sin pasarlo a número. */
   protected readonly debe = (monto: string): boolean => /[1-9]/.test(monto)
 }
