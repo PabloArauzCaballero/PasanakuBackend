@@ -1,0 +1,14 @@
+{
+ "estado": "DOBLE DECLARADO (regla 65): acordado entre E12 y E3 el 2026-12-25; publicidad todavia no lo publica. Se borra cuando llegue contratos/pactos/publicidad-notificaciones-cuenta-de-negocio-cambiada.json.",
+ "topico": "aportaya.publicidad.cuenta_de_negocio_cambiada",
+ "ejemplo": {
+  "instrumentoId": "ea000000-0000-4000-8000-000000000061",
+  "socioId": "ea000000-0000-4000-8000-000000000062",
+  "destinatariosDelNegocio": [
+   "ea000000-0000-4000-8000-000000000063",
+   "ea000000-0000-4000-8000-000000000064"
+  ],
+  "motivo": "REGISTRADA",
+  "ocurridoEn": "2026-12-25T12:00:00Z"
+ }
+}

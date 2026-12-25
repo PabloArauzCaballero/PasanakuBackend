@@ -156,6 +156,11 @@ public class CU21CompensarAporte {
                                     "monto", monto.toString(),
                                     "moneda", monto.moneda().name(),
                                     "motivo", e.motivo(),
+                                    // A quien avisarle que su aporte no quedo. Vacio: no se sabe, y no se adivina.
+                                    "usuarioId",
+                                            pagos.quienPago(dsl, pago.get().id())
+                                                    .map(UUID::toString)
+                                                    .orElse(""),
                                     "estadoDeLaObligacion", estadoNuevo),
                             e.correlationId()));
             return new Salida(Resultado.COMPENSADO, Optional.of(estadoNuevo));

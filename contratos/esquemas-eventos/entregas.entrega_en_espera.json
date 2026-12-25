@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "entregas.entrega_en_espera",
+  "description": "Carga de aportaya.entregas.entrega_en_espera. Extraido de: servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/AvisarEntregaEnEspera.java",
+  "type": "object",
+  "properties": {
+    "grupoId": {
+      "type": "string"
+    },
+    "ocurridoEn": {},
+    "periodoId": {
+      "type": "string"
+    },
+    "usuarioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "grupoId",
+    "ocurridoEn",
+    "periodoId",
+    "usuarioId"
+  ],
+  "additionalProperties": false
+}
