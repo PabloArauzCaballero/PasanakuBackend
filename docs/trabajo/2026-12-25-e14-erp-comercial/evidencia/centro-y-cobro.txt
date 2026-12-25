@@ -1,0 +1,18 @@
+$ :servicios:erp:{testBarrido,test,webTest,integrationTest}  BUILD SUCCESSFUL
+$ yarn ng test contabilidad + nucleo  584 passed
+$ prueba_humo.sql sobre base nueva  168 OK, 0 FALLA
+$ esquema de #1074 con una cuenta y un cobro sin autor, subido dos veces a -h6: rc=0, las filas quedan igual, mismo esquema que una base nueva
+$ recorridos contra el ERP real
+  ✓   1 [chromium] › e2e-real/erp/altas.real.ts:16:5 › del proveedor nuevo al pago, sin salir de la pantalla (6.6s)
+  ✓   2 [chromium] › e2e-real/erp/anulaciones.real.ts:37:5 › pedir y confirmar: quien la pidió no la puede confirmar, otra persona sí (3.5s)
+  ✓   3 [chromium] › e2e-real/erp/anulaciones.real.ts:63:5 › descartar: la factura vuelve a estar vigente y se puede pagar (1.6s)
+  ✓   4 [chromium] › e2e-real/erp/anulaciones.real.ts:76:5 › un pago: lo pide Darío, no lo confirma quien pagó, y al confirmarse la factura recupera su saldo una vez (5.2s)
+  ✓   5 [chromium] › e2e-real/erp/anulaciones.real.ts:109:5 › dos confirmaciones a la vez: vale una sola y a la otra persona se le dice (3.0s)
+  ✓   6 [chromium] › e2e-real/erp/roles.real.ts:36:7 › Contabilidad carga y aprueba; TESORERIA paga y anula el pago; Contabilidad anula la factura (5.8s)
+  ✓   7 [chromium] › e2e-real/erp/roles.real.ts:81:7 › TESORERIA: abre una cuenta por cobrar, la cobra una vez, y anula entre dos la que se abrió mal (3.5s)
+  ✓   8 [chromium] › e2e-real/erp/roles.real.ts:36:7 › Contabilidad carga y aprueba; FINANCE_MANAGER paga y anula el pago; Contabilidad anula la factura (5.8s)
+  ✓   9 [chromium] › e2e-real/erp/roles.real.ts:81:7 › FINANCE_MANAGER: abre una cuenta por cobrar, la cobra una vez, y anula entre dos la que se abrió mal (3.5s)
+  ✓  10 [chromium] › e2e-real/erp/roles.real.ts:114:7 › AUDITOR_INTERNO: no abre Compras ni Cobros, y el servidor le niega pagar (1.3s)
+  ✓  11 [chromium] › e2e-real/erp/roles.real.ts:114:7 › SOPORTE: no abre Compras ni Cobros, y el servidor le niega pagar (1.3s)
+  11 passed (1.3m)
+$ visual-gasto-y-cobro.e2e.ts  6 passed (3 anchos x 2 temas; las acciones no tapan importes ni estado)

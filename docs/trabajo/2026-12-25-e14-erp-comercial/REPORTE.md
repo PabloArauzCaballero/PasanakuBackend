@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 33 / 42 — 78,6 %.**
+> **AVANCE: 35 / 42 — 83,3 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -35,6 +35,8 @@
 | H2.S3.M10 | Un control del CI falla si el ERP y Kong no coinciden sobre pagos y cobros | `verificar_dinero_del_erp.py` | PASS con la lista de #1018; sin ella falla, como debe |
 | H2.S3.M2, M3 y M4 | Se da de alta un proveedor, se crea su orden y se carga su factura desde la pantalla | `playwright test -c playwright.erp-real.config.ts altas`, vitest y `visual-altas` | PASS contra el ERP real: [altas.txt](./evidencia/altas.txt) |
 | H2.S2.M23 | Un presupuesto lo aprueba otra persona que quien lo creó o le agregó partidas; aprobado, ya no cambia (R-CTB-50) | `:servicios:erp:integrationTest` | PASS: [presupuesto-entre-dos.txt](./evidencia/presupuesto-entre-dos.txt) |
+| H2.S2.M24 | Una factura gasta sólo del presupuesto de su centro; sin centro, la pantalla dice «Gasto sin asignar» (R-CTB-51) | `CU103CentroDeCostoTest`, rama -h6 d907a8184 | PASS: [centro-y-cobro.txt](./evidencia/centro-y-cobro.txt) |
+| H2.S2.M25 | Quien abre una cuenta por cobrar no registra su cobro; una de antes, sin autor, se reconfirma primero (R-CTB-52) | `CU104SegregacionTest`, recorrido real | PASS: el mismo archivo |
 
 ## A medias
 ninguna
@@ -86,7 +88,8 @@ La rama `-h3` sola falla en `h17-pago-a-proveedor`, que espera la opción de efe
 
 La rama `-h5` necesita que #1018 entre antes: sin su lista, el control de pagos y cobros falla.
 
-Una factura gasta en todas las partidas con su cuenta y su mes, sin mirar el centro de costo. Es de antes: dos áreas con la misma cuenta suman el mismo gasto. Decidido el 2026-12-25 por la orquestadora: gasta solo en su centro, y sin centro queda «sin asignar» (H2.S2.M24). Contabilidad lo confirma. Las facturas cargadas antes de este cambio no tienen registrado qué gastaron: al anularlas, su presupuesto no vuelve solo.
+- Una factura gasta sólo en su centro desde -h6; Contabilidad todavía tiene que confirmar esa decisión de la orquestadora. Las ya cargadas conservan lo que sumaron.
+- Al unir -h6 con #998, `AP-CU104-05` pasa a `AP-CU104-07`: esos dos números ya los usa la rama de publicidad.
 
 ## Decisiones y ambigüedades
 - «ERP completo» prevalece sobre «contable esencial»: lo respondió el usuario el 2026-08-14 y lo pide de nuevo hoy.
