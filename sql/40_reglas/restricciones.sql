@@ -386,6 +386,15 @@ CREATE TRIGGER tg_beneficiario_sustituido_inmutable
   BEFORE UPDATE ON beneficiario_final
   FOR EACH ROW EXECUTE FUNCTION fn_aud_beneficiario_sustituido_inmutable();
 
+-- R-AUD-17 · un solo incidente sin resolver por hecho detectado
+CREATE UNIQUE INDEX IF NOT EXISTS uq_incidente_operativo_origen_abierto
+  ON incidente_operativo (origen_evento, origen_id)
+  WHERE origen_evento IS NOT NULL AND estado <> 'RESUELTO';
+
+ALTER TABLE incidente_operativo DROP CONSTRAINT IF EXISTS ck_incidente_operativo_origen_completo;
+ALTER TABLE incidente_operativo ADD CONSTRAINT ck_incidente_operativo_origen_completo
+  CHECK ((origen_evento IS NULL) = (origen_id IS NULL));
+
 
 -- ---------------------------------------------------------------------
 -- R-BIL — Billetera, saldo y custodia
@@ -4625,6 +4634,27 @@ REVOKE ALL ON FUNCTION fn_ops_compras_a_medio_pedir(INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_compras_a_medio_pedir(INTEGER) TO rol_alarmas;
 GRANT EXECUTE ON FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(INTEGER) TO rol_alarmas;
 GRANT EXECUTE ON FUNCTION fn_ops_devoluciones_sin_resolver(INTEGER) TO rol_alarmas;
+-- ALR-21, 22 y 23 · incidentes que abrio el sistema (R-AUD-17) y nadie resolvio todavia, por el hecho que los abrio.
+CREATE OR REPLACE FUNCTION fn_ops_incidentes_detectados()
+RETURNS TABLE (origen TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT i.origen_evento::text, count(*), min(i.detectado_en)
+    FROM auditoria.incidente_operativo i
+   WHERE i.origen_evento IS NOT NULL AND i.estado <> 'RESUELTO'
+   GROUP BY i.origen_evento
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-25 · 1 si la ultima cotizacion del Banco Central es mas vieja que p_dias, o si nunca se cargo ninguna.
+CREATE OR REPLACE FUNCTION fn_ops_cotizacion_vieja(p_dias INTEGER)
+RETURNS TABLE (cuantos BIGINT, ultima DATE) AS $$
+  SELECT (CASE WHEN max(t.fecha) >= (now() AT TIME ZONE 'America/La_Paz')::date - p_dias THEN 0 ELSE 1 END)::bigint, max(t.fecha)
+    FROM catalogo.tipo_cambio t
+   WHERE t.fuente = 'BCB'
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+REVOKE ALL ON FUNCTION fn_ops_cotizacion_vieja(INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_cotizacion_vieja(INTEGER) TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_incidentes_detectados() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_incidentes_detectados() TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_restituciones_pendientes(INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_restituciones_pendientes(INTEGER) TO rol_alarmas;
 

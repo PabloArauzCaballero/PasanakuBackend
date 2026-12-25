@@ -26,6 +26,7 @@ parametros:
   pendiente_horas: 24       # horas que un pendiente de Tesoreria puede seguir abierto antes de avisar (orquestadora, 2026-12-25)
   compra_minutos: 30        # minutos que una compra puede quedar a medio pedir (provisorio)
   aviso_minutos: 15         # minutos que un aviso de seguridad puede tardar en salir (provisorio)
+  cotizacion_dias: 3        # dias de atraso de la cotizacion del BCB para avisar; vence a los 5 (provisorio)
   cola_muerta_maximo: 0     # mensajes que agotaron sus intentos sin reprocesar  (provisorio)
 
 # E6 · Cuando avisar. PROVISORIO. Se dispara con `vueltas_positivas` de las ultimas `de_las_ultimas` (una vuelta por minuto): una
@@ -421,6 +422,116 @@ reglas:
       SELECT cuantos FROM aportes.fn_ops_restituciones_pendientes(:pendiente_horas)
     evidencia: |
       SELECT cuantos, desde FROM aportes.fn_ops_restituciones_pendientes(:pendiente_horas)
+
+  - id: ALR-21
+    nombre: historia_alterada
+    aviso: "La historia de un grupo o de un sorteo no coincide con lo que se selló. Es urgente: no toques nada y seguí el procedimiento."
+    enlace: /sistemas/incidentes
+    descripcion: >-
+      Un control recalculo una cadena de transparencia o un sorteo y no dio lo publicado. Hay un incidente abierto sin resolver.
+    cuenta_casos: true
+    severidad: CRITICA
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: RESPONSABLE_SEGURIDAD
+    evento_notificable: OPERACION_HISTORIA_ALTERADA
+    runbook: docs/operacion/alarmas/ALR-21-historia-alterada.md
+    detector: |
+      SELECT coalesce(sum(cuantos), 0) FROM aportes.fn_ops_incidentes_detectados()
+       WHERE origen IN ('transparencia.cadena_rota', 'transparencia.sorteo_verificacion_fallida')
+    evidencia: |
+      SELECT origen, cuantos, desde FROM aportes.fn_ops_incidentes_detectados()
+       WHERE origen IN ('transparencia.cadena_rota', 'transparencia.sorteo_verificacion_fallida')
+
+  - id: ALR-22
+    nombre: cuentas_que_no_cuadran
+    aviso: "Hay cuentas que no cuadran: el saldo de una persona o los ingresos del mes no dan lo mismo que el libro."
+    enlace: /sistemas/incidentes
+    descripcion: >-
+      Un extracto no dio el saldo guardado, o la liquidacion de un mes no dio el saldo del mayor. Hay un incidente abierto sin resolver.
+    cuenta_casos: true
+    severidad: CRITICA
+    responsable_rol: TESORERIA
+    escalamiento_rol: SYSTEMS_ADMIN
+    evento_notificable: OPERACION_CUENTAS_NO_CUADRAN
+    runbook: docs/operacion/alarmas/ALR-22-cuentas-que-no-cuadran.md
+    detector: |
+      SELECT coalesce(sum(cuantos), 0) FROM aportes.fn_ops_incidentes_detectados()
+       WHERE origen IN ('nucleo_financiero.extracto_descuadrado', 'tarifas.liquidacion_descuadrada')
+    evidencia: |
+      SELECT origen, cuantos, desde FROM aportes.fn_ops_incidentes_detectados()
+       WHERE origen IN ('nucleo_financiero.extracto_descuadrado', 'tarifas.liquidacion_descuadrada')
+
+  - id: ALR-23
+    nombre: proveedor_contradice
+    aviso: "El proveedor de pagos informó algo distinto a lo que pedimos: hay cargas o retiros frenados."
+    enlace: /sistemas/incidentes
+    descripcion: >-
+      Una respuesta del proveedor no coincide con la carga o el retiro. No se movio dinero. Hay un incidente abierto sin resolver.
+    cuenta_casos: true
+    severidad: ALTA
+    responsable_rol: TESORERIA
+    escalamiento_rol: SYSTEMS_ADMIN
+    evento_notificable: OPERACION_PROVEEDOR_CONTRADICE
+    runbook: docs/operacion/alarmas/ALR-23-proveedor-contradice.md
+    detector: |
+      SELECT coalesce(sum(cuantos), 0) FROM aportes.fn_ops_incidentes_detectados()
+       WHERE origen IN ('nucleo_financiero.discrepancia_detectada')
+    evidencia: |
+      SELECT origen, cuantos, desde FROM aportes.fn_ops_incidentes_detectados()
+       WHERE origen IN ('nucleo_financiero.discrepancia_detectada')
+
+  - id: ALR-24
+    nombre: cuenta_de_negocio_sin_avisar
+    aviso: "Cambió la cuenta donde cobra un negocio y no se le pudo avisar a nadie. Confirmalo con el negocio antes de que cobre."
+    enlace: /tablero
+    descripcion: >-
+      publicidad cambio la cuenta de cobro de un negocio y no encontro a quien avisarle. Si el cambio no lo pidio el negocio, sus
+      ventas se le pagan a otro.
+    severidad: CRITICA
+    responsable_rol: TESORERIA
+    escalamiento_rol: SYSTEMS_ADMIN
+    evento_notificable: OPERACION_NEGOCIO_SIN_AVISAR
+    runbook: docs/operacion/alarmas/ALR-24-cuenta-de-negocio-sin-avisar.md
+    fuente: prometheus
+    # Como contador suena 24 horas desde cada aumento (ver ALR-17); como medida, mientras no vuelva a cero.
+    detector: |
+      ceil(sum(((aportaya_publicidad_cuenta_de_negocio_sin_destinatario_total - aportaya_publicidad_cuenta_de_negocio_sin_destinatario_total offset 24h) >= 0 or aportaya_publicidad_cuenta_de_negocio_sin_destinatario_total) or aportaya_publicidad_cuenta_de_negocio_sin_destinatario) > 0)
+
+  - id: ALR-25
+    nombre: cotizacion_por_vencer
+    aviso: "La cotización del Banco Central está por vencer: cuando venza no se van a poder cobrar comisiones en otra moneda."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      La ultima cotizacion oficial cargada tiene mas de :cotizacion_dias dias, o nunca se cargo ninguna. Tarifas la acepta hasta 5
+      dias (`TIPO_CAMBIO_ANTIGUEDAD_MAXIMA_DIAS`) y despues rechaza la conversion.
+    severidad: ALTA
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: TESORERIA
+    evento_notificable: OPERACION_COTIZACION_POR_VENCER
+    runbook: docs/operacion/alarmas/ALR-25-cotizacion-por-vencer.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_cotizacion_vieja(:cotizacion_dias)
+    evidencia: |
+      SELECT ultima FROM aportes.fn_ops_cotizacion_vieja(:cotizacion_dias)
+
+  - id: ALR-26
+    nombre: control_de_cadenas_detenido
+    aviso: "El control diario de la historia de los grupos no terminó bien: si alguien la alteró, no nos enteramos."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      Pasaron mas de 26 horas sin una corrida completa del control que recalcula las cadenas, que corre una vez por dia. Una corrida
+      en la que algun grupo no se pudo revisar no cuenta.
+    severidad: ALTA
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_CONTROL_DE_CADENAS
+    runbook: docs/operacion/alarmas/ALR-26-control-de-cadenas-detenido.md
+    fuente: prometheus
+    # Igual que ALR-15.
+    detector: |
+      count(
+        group(present_over_time(aportaya_transparencia_control_de_cadenas_ultimo_exito_epoch_segundos[6d] offset 26h))
+        unless (max(max_over_time(aportaya_transparencia_control_de_cadenas_ultimo_exito_epoch_segundos[26h])) > time() - 26 * 3600))
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.

@@ -37,7 +37,7 @@
    "descripcion": "Auditoría, Reportes y Cumplimiento. Poder demostrar todo lo anterior ante un reclamo o un regulador.",
    "tablas": 22,
    "tablasDeNegocio": 18,
-   "columnas": 230,
+   "columnas": 232,
    "relaciones": 15,
    "appendOnly": 3,
    "conDatosPersonales": 0,
@@ -7474,10 +7474,13 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "Un fallo del sistema con impacto en usuarios o en dinero.",
-    "negocio": "impactoUsuarios e impactoMonetario son los campos que distinguen un incidente técnico de un incidente de negocio. Un servicio caído dos horas un domingo es una cosa; el mismo servicio caído el día de vencimiento de cuarenta grupos es otra completamente distinta, y hay que poder cuantificarla — entre otras cosas para decidir si corresponde condonar la mora de ese día. causaRaiz y accionesCorrectivas con post mortem convierten el incidente en aprendizaje en vez de en un susto que se repite.",
+    "negocio": "impactoUsuarios e impactoMonetario son los campos que distinguen un incidente técnico de un incidente de negocio. Un servicio caído dos horas un domingo es una cosa; el mismo servicio caído el día de vencimiento de cuarenta grupos es otra completamente distinta, y hay que poder cuantificarla — entre otras cosas para decidir si corresponde condonar la mora de ese día. origenEvento y origenId dicen qué detectó el sistema solo (un saldo que no cuadra, una historia alterada) y sobre qué registro; vacíos si lo declaró una persona. Mientras ese incidente siga sin resolver, el mismo hecho no abre otro (R-AUD-17). causaRaiz y accionesCorrectivas con post mortem convierten el incidente en aprendizaje en vez de en un susto que se repite.",
     "porQue": "Sin registro de incidentes no se puede correlacionar un reclamo masivo de usuarios con la caída que lo causó, ni decidir con fundamento sobre las consecuencias (perdonar mora, reprogramar entregas, compensar)."
    },
-   "reglas": [],
+   "reglas": [
+    "uq_incidente_operativo_origen_abierto",
+    "ck_incidente_operativo_origen_completo"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -7609,6 +7612,26 @@
      "origenNegocio": "convencion",
      "sistema": "TEXT, opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "origen_evento",
+     "tipo": "VARCHAR(80)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa origen evento en el modelo de incidente_operativo.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(80), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "origen_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de origen en incidente_operativo.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -7646,7 +7669,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian cumplimiento.evento_riesgo_operativo, cumplimiento.incidente_seguridad, nucleo_financiero.descuadre_custodia.",
+   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian cumplimiento.evento_riesgo_operativo, cumplimiento.incidente_seguridad, nucleo_financiero.descuadre_custodia. Reglas nombradas: uq_incidente_operativo_origen_abierto, ck_incidente_operativo_origen_completo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

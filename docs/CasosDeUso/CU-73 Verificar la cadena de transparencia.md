@@ -94,7 +94,7 @@ export const ErroresCU73 = {
 | --- | --- | --- |
 | `cadena.verificada` | Nada si está íntegra | Ninguno: ruta pública |
 | `cadena.rota` | Incidente operativo de severidad alta + congelamiento de sellados | — |
-| — | Control diario que verifica todas las cadenas activas | — |
+| — | Control diario, a las 04:45 de La Paz, que verifica las cadenas de todos los grupos (ALR-26 si no termina) | — |
 
 ## Interfaz
 
@@ -104,7 +104,7 @@ export const ErroresCU73 = {
 
 ## Restricciones aplicables
 
-`R-REP-04` · `R-AUD-02` · `R-AUD-03` · `R-AUD-09` · `R-AUD-10` · `R-RIS-01`
+`R-AUD-17` · `R-REP-04` · `R-AUD-02` · `R-AUD-03` · `R-AUD-09` · `R-AUD-10` · `R-RIS-01`
 
 ## Evidencia que deja
 
@@ -126,6 +126,10 @@ Y se abre un incidente_operativo de severidad alta
 Dada una secuencia con el bloque 4 ausente
 Cuando se verifica
 Entonces el componente fallido es SECUENCIA
+
+Dado un grupo cuya historia alguien alteró
+Cuando corre el control diario
+Entonces lo avisa sin que nadie haya consultado, y no figura como consulta pública
 ```
 
 ## Ver también

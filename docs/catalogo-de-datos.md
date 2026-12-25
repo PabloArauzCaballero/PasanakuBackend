@@ -988,13 +988,15 @@ Una tabla sin ficha se muestra **activa y detectada**: está en el modelo y nadi
 
 **Para qué sirve.** `impactoUsuarios` e `impactoMonetario` son los campos que distinguen un incidente técnico de un incidente de negocio. Un servicio caído dos horas un domingo es una cosa; el mismo servicio caído el día de vencimiento de cuarenta grupos es otra completamente distinta, y hay que poder cuantificarla — entre otras cosas para decidir si corresponde condonar la mora de ese día.
 
+`origenEvento` y `origenId` dicen qué detectó el sistema solo (un saldo que no cuadra, una historia alterada) y sobre qué registro; vacíos si lo declaró una persona. Mientras ese incidente siga sin resolver, el mismo hecho no abre otro (`R-AUD-17`).
+
 `causaRaiz` y `accionesCorrectivas` con post mortem convierten el incidente en aprendizaje en vez de en un susto que se repite.
 
 **Por qué existe.** Sin registro de incidentes no se puede correlacionar un reclamo masivo de usuarios con la caída que lo causó, ni decidir con fundamento sobre las consecuencias (perdonar mora, reprogramar entregas, compensar).
 
 **Casos de uso que la nombran.** CU-15 Emitir extracto y certificado de saldo (`emitirExtracto`, `listarMovimientosBilletera`) · CU-50 Conciliar la custodia y verificar el encaje (`ejecutarCierreDiario`, `listarConciliaciones`, `conciliarCustodia`) · CU-54 Registrar un evento de riesgo operativo (`registrarRiesgoOperativo`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-61 Verificar públicamente el sorteo (`consultarPaqueteDelSorteo`) · CU-72 Sellar el bloque de transparencia (`consultarExcepcionesDelGrupo`, `consultarHechosDelGrupo`, `listarBloques`, `sellarBloque`, `sellarBloqueDesdeElMayor`) · CU-73 Verificar la cadena de transparencia (`verificarCadena`) · CU-159 Declarar un incidente operativo y llevarlo hasta resuelto
 
-**Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `cumplimiento.evento_riesgo_operativo`, `cumplimiento.incidente_seguridad`, `nucleo_financiero.descuadre_custodia`.
+**Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `cumplimiento.evento_riesgo_operativo`, `cumplimiento.incidente_seguridad`, `nucleo_financiero.descuadre_custodia`. Reglas nombradas: `uq_incidente_operativo_origen_abierto`, `ck_incidente_operativo_origen_completo`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -1011,6 +1013,8 @@ Una tabla sin ficha se muestra **activa y detectada**: está en el modelo y nadi
 | `resuelto_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelto en `incidente_operativo`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `causa_raiz` | TEXT | Atributo que representa causa raiz en el modelo de `incidente_operativo`. | TEXT, opcional. | NINGUNA |
 | `acciones_correctivas` | TEXT | Atributo que representa acciones correctivas en el modelo de `incidente_operativo`. | TEXT, opcional. | NINGUNA |
+| `origen_evento` | VARCHAR(80) | Atributo que representa origen evento en el modelo de `incidente_operativo`. | VARCHAR(80), opcional. | NINGUNA |
+| `origen_id` | UUID | Identificador de referencia para el concepto de origen en `incidente_operativo`. | UUID, opcional. | NINGUNA |
 
 ### `indicador_kpi`
 

@@ -26291,6 +26291,14 @@
       },
       {
         "esquema": "garantia",
+        "tabla": "devolucion_sin_saldo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `devolucion_sin_saldo` al invocar `devolverFondo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
         "tabla": "devolucion_fondo",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `devolucion_fondo` al invocar `devolverFondo`.",

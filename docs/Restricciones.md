@@ -88,6 +88,7 @@ fn_<dominio>_<accion>  función
 | R-AUD-14 | Un asiento en firme no recibe líneas nuevas: las líneas entran en la misma transacción que lo crea, y el cuadre se revalida desde cada línea | Contabilidad · 91.1.3 (se corrige con contra-asiento) | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-AUD-15 | Un asiento se reversa una sola vez: a lo sumo un contra-asiento por original | Contabilidad · 91.1.3 · idempotencia de dinero (91.1.4, 91.2.4) | [[CU-14 Reversar una transacción]] |
 | R-AUD-16 | Los estados terminales de identidad y cumplimiento quedan sellados: un consentimiento revocado, un reporte regulatorio enviado y un caso LFT cerrado no se vuelven a escribir ni se borran; los intentos de validación, las aceptaciones de contrato y los envíos regulatorios son append-only | Ley 393 · ASFI (prueba ante el regulador) · regla 91.1.3 (F1.L4.M24) | [[CU-05 Aceptar contrato de adhesión y tarifario]] |
+| R-AUD-17 | Un hecho grave que detecta el sistema tiene a lo sumo un incidente sin resolver | Regla 96.3 · que un aviso repetido no tape a los demás | [[CU-159 Declarar un incidente operativo y llevarlo hasta resuelto]] |
 
 ```sql
 -- R-AUD-01 · append-only por privilegios, no por convención
@@ -445,6 +446,14 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_beneficiario_sustituido_inmutable
   BEFORE UPDATE ON beneficiario_final
   FOR EACH ROW EXECUTE FUNCTION fn_aud_beneficiario_sustituido_inmutable();
+
+-- R-AUD-17 · un solo incidente sin resolver por hecho detectado
+CREATE UNIQUE INDEX IF NOT EXISTS uq_incidente_operativo_origen_abierto
+  ON incidente_operativo (origen_evento, origen_id)
+  WHERE origen_evento IS NOT NULL AND estado <> 'RESUELTO';
+
+ALTER TABLE incidente_operativo ADD CONSTRAINT ck_incidente_operativo_origen_completo
+  CHECK ((origen_evento IS NULL) = (origen_id IS NULL));
 ```
 
 ---
@@ -4605,6 +4614,27 @@ REVOKE ALL ON FUNCTION fn_ops_compras_a_medio_pedir(INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_compras_a_medio_pedir(INTEGER) TO rol_alarmas;
 GRANT EXECUTE ON FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(INTEGER) TO rol_alarmas;
 GRANT EXECUTE ON FUNCTION fn_ops_devoluciones_sin_resolver(INTEGER) TO rol_alarmas;
+-- ALR-21, 22 y 23 · incidentes que abrio el sistema (R-AUD-17) y nadie resolvio todavia, por el hecho que los abrio.
+CREATE OR REPLACE FUNCTION fn_ops_incidentes_detectados()
+RETURNS TABLE (origen TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT i.origen_evento::text, count(*), min(i.detectado_en)
+    FROM auditoria.incidente_operativo i
+   WHERE i.origen_evento IS NOT NULL AND i.estado <> 'RESUELTO'
+   GROUP BY i.origen_evento
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-25 · 1 si la ultima cotizacion del Banco Central es mas vieja que p_dias, o si nunca se cargo ninguna.
+CREATE OR REPLACE FUNCTION fn_ops_cotizacion_vieja(p_dias INTEGER)
+RETURNS TABLE (cuantos BIGINT, ultima DATE) AS $$
+  SELECT (CASE WHEN max(t.fecha) >= (now() AT TIME ZONE 'America/La_Paz')::date - p_dias THEN 0 ELSE 1 END)::bigint, max(t.fecha)
+    FROM catalogo.tipo_cambio t
+   WHERE t.fuente = 'BCB'
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+REVOKE ALL ON FUNCTION fn_ops_cotizacion_vieja(INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_cotizacion_vieja(INTEGER) TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_incidentes_detectados() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_incidentes_detectados() TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_restituciones_pendientes(INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_restituciones_pendientes(INTEGER) TO rol_alarmas;
 

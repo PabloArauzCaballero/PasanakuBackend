@@ -72,6 +72,8 @@ ALTER TABLE auditoria.ficha_gobierno_tabla ALTER COLUMN responsable DROP NOT NUL
 ALTER TABLE auditoria.ficha_gobierno_tabla ALTER COLUMN revisado_por DROP NOT NULL;
 ALTER TABLE auditoria.incidente_operativo ALTER COLUMN acciones_correctivas DROP NOT NULL;
 ALTER TABLE auditoria.incidente_operativo ALTER COLUMN causa_raiz DROP NOT NULL;
+ALTER TABLE auditoria.incidente_operativo ALTER COLUMN origen_evento DROP NOT NULL;
+ALTER TABLE auditoria.incidente_operativo ALTER COLUMN origen_id DROP NOT NULL;
 ALTER TABLE auditoria.incidente_operativo ALTER COLUMN resuelto_en DROP NOT NULL;
 ALTER TABLE auditoria.indicador_kpi ALTER COLUMN casos DROP NOT NULL;
 ALTER TABLE auditoria.indicador_kpi ALTER COLUMN dimension_id DROP NOT NULL;
