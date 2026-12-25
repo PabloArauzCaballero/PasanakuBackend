@@ -22,7 +22,7 @@ import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
 /**
- * El adaptador hacia el libro contra un servidor HTTP de verdad, en los tres niveles del contrato 3.6.0. El JSON es el que
+ * El adaptador hacia el libro contra un servidor HTTP de verdad, en los tres niveles del contrato 3.28.0. El JSON es el que
  * emite {@code OperacionesConfirmadasWebTest} del lado productor. Lo que no sea una respuesta valida es «no se pudo saber»,
  * nunca «no hay operaciones».
  */

@@ -23,7 +23,7 @@ import org.springframework.web.client.RestClient;
 
 /**
  * Las operaciones confirmadas de {@code nucleo-financiero} ({@code GET /billetera/operaciones-confirmadas}, contrato
- * 3.6.0), con la identidad {@code SERVICIO_CUMPLIMIENTO}, tiempo maximo y circuit breaker.
+ * 3.28.0), con la identidad {@code SERVICIO_CUMPLIMIENTO}, tiempo maximo y circuit breaker.
  *
  * <p>FALLBACK declarado: sin credencial, red caida, timeout, circuito abierto, 401, 403, 5xx o un cuerpo fuera de contrato
  * → {@link LibroNoDisponible}. Ninguno se lee como «no hubo operaciones»: el aviso se reintenta y la puesta al dia vuelve a

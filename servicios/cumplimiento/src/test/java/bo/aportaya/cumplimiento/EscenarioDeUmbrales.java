@@ -26,7 +26,7 @@ import org.junit.jupiter.api.BeforeEach;
 /**
  * El motor de umbrales contra la base real, con {@code svc_cumplimiento} y RLS, y los umbrales de la semilla.
  *
- * <p>El libro es un doble declarado (regla 65) del contrato 3.6.0 de nucleo-financiero: guarda las mismas transacciones que
+ * <p>El libro es un doble declarado (regla 65) del contrato 3.28.0 de nucleo-financiero: guarda las mismas transacciones que
  * la fixtura escribe en su base y puede estar caido. El adaptador HTTP y Kafka se prueban aparte.
  */
 abstract class EscenarioDeUmbrales extends BaseDeCumplimiento {

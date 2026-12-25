@@ -427,6 +427,58 @@ plataforma.
 
 ---
 
+### `CampanaPush` / `campana_push`
+
+**Qué es.** Un aviso comercial que una persona de marketing escribe, otra aprueba y el sistema manda a un público.
+
+**Para qué sirve (negocio).** Avisar una novedad sin pedirle nada a sistemas, con vista previa, fecha y resultados.
+
+**Por qué debe existir.** Un aviso comercial no nace de un hecho del negocio, así que no es una `notificacion`: tiene
+autor, aprobación, público y medición propios.
+
+---
+
+### `DestinatarioCampana` / `destinatario_campana`
+
+**Qué es.** Una persona dentro de una campaña y lo que pasó con su envío.
+
+**Para qué sirve (negocio).** Que cada persona reciba la campaña una sola vez, aunque el envío se corte y se retome.
+
+**Por qué debe existir.** La unicidad por campaña y persona es lo que impide el duplicado, y de sus fechas salen los números.
+`contado_en` es la hora del último intento que pudo haber llegado: es lo que cuenta para el tope por persona.
+
+---
+
+### `PermisoMarketing` / `permiso_marketing`
+
+**Qué es.** La copia local del consentimiento de marketing vigente por canal. El dueño es `identidad` (`consentimiento`).
+
+**Para qué sirve (negocio).** Saber, en el momento de mandar, si la persona sigue de acuerdo.
+
+**Por qué debe existir.** Sin constancia vigente no sale nada comercial, y preguntarle a otro servicio por cada persona no escala.
+
+---
+
+### `PoliticaMarketing` / `politica_marketing`
+
+**Qué es.** El horario de descanso y cuántos avisos comerciales puede recibir una persona en un período.
+
+**Para qué sirve (negocio).** Que lo comercial no moleste. Se cambia sin tocar código, y cada cambio queda como fila nueva.
+
+**Por qué debe existir.** El negocio tiene que poder ajustar los valores sin tocar código.
+
+---
+
+### `PropuestaPoliticaMarketing` / `propuesta_politica_marketing`
+
+**Qué es.** Un cambio de horario o de tope que una persona pidió y otra tiene que aprobar.
+
+**Para qué sirve (negocio).** Que nadie pueda, solo, quitarle a la gente el descanso o llenarla de avisos.
+
+**Por qué debe existir.** La política vigente solo agrega filas y rige al instante: lo que todavía no aprobó nadie vive aparte.
+
+---
+
 ### `ServicioNotificaciones` — Servicio de dominio
 
 **Qué es.** El orquestador: emite, emite en lote, procesa webhooks de entrega,

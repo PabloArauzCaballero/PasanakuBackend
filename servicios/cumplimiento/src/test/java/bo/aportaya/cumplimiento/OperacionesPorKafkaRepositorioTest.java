@@ -41,7 +41,7 @@ import org.springframework.test.context.DynamicPropertySource;
  * CU-41 y CU-42 de punta a punta: bandeja de salida del libro → Kafka REAL → este servicio entero, con su rol de base y
  * RLS → registro.
  *
- * <p>Lo que es doble (regla 65): el servidor HTTP del libro, que responde el contrato 3.6.0. La fila de la bandeja se
+ * <p>Lo que es doble (regla 65): el servidor HTTP del libro, que responde el contrato 3.28.0. La fila de la bandeja se
  * inserta con la forma del pacto que comprueba {@code OperacionesConfirmadasRepositorioTest} del lado productor.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)

@@ -100,7 +100,7 @@ reintenta. Servicio apagado: al encenderlo toma todo lo que esperó. Mientras ta
 ## Desvíos del plan
 - Las dos entregas van juntas por decisión de la orquestadora, después de medir el costo de H0.
 - ALR-07 escala a la Jefatura de cumplimiento y no a sistemas: las alarmas de esta área son reservadas (orquestadora). Lo exige `AlarmasContratoTest`.
-- Unión con `dev` (09133123a), con la regresión repetida: `evidencia/union-dev.txt`.
+- Unión con `dev` (09133123a), con la regresión repetida: `evidencia/union-dev.txt`. Después, unión sobre #1162 (e49283b03): `evidencia/union-1162.txt`.
 - La lista de eventos retirados creció: también salieron los de PEP, límites, perfil, caso y alerta, que nadie escuchaba.
 
 ## Riesgos residuales

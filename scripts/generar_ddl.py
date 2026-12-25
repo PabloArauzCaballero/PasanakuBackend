@@ -97,6 +97,24 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · CU-41: a que se destinan los fondos (art. 52, origen y destino). NULL en las declaraciones de antes, que
     # solo traian el origen.
     ("declaracion_origen_fondos", "destino"),
+    # 2026-12-25 · CU-19: por que se cerro un reembolso sin devolver nada. NULL en las demas.
+    ("historial_estado_reembolso", "motivo"),
+    # 2026-12-25 · CU-65: lo que debia al irse. NULL en los retiros de antes.
+    ("solicitud_retiro", "deuda_al_irse"),
+    # 2026-12-25 · CU-65: la clave con que se pidio, para devolver el mismo retiro al reintento. NULL en los de antes.
+    ("solicitud_retiro", "clave_idempotencia"),
+    # 2026-12-25 · CU-215: con que entrega se cobro el turno y que participante la cobro. NULL en los que no se cobraron y en los
+    # cobrados antes.
+    ("turno", "entrega_id"),
+    ("turno", "cobrado_por"),
+    # 2026-12-25 · E14 (R-CTB-17): el intento de cierre que tiene tomado el mes. NULL salvo mientras se cierra.
+    ("periodo_contable", "cierre_en_curso"),
+    # ADR-086 · el permiso de avisos comerciales es por canal; lo ya guardado no tiene canal y queda NULL.
+    ("consentimiento", "canal"),
+    # R-PUB-02 · de que mes es saldo_consumido_mes: con otro mes, lo consumido es cero. NULL en las cuentas de antes.
+    ("cuenta_publicitaria", "mes_consumido"),
+    # R-PUB-44 · la vista que ese toque cobro. NULL en los toques sin costo y en los de antes, que podian repetirse.
+    ("clic_anuncio", "vista_cobrada"),
     # 2026-12-25 · E3 (CU-139, CU-167): donde se retira la compra y quien confirmo la entrega. NULL en las de antes: no habia
     # sucursales, y ninguna se confirmo con codigo.
     ("compra_a_aliado", "sucursal_socio_id"),
@@ -107,12 +125,15 @@ COLUMNAS_AGREGADAS = {
     ("compra_a_aliado", "cancelacion_pedida_en"),
     ("compra_a_aliado", "intentos_de_cierre"),
     ("compra_a_aliado", "proximo_intento_en"),
-    # 2026-12-25 · R-BIL-39 (ADR-094): de que inversion es un rescate, para que salga de su propio capital. NULL en todo lo que
-    # no es un rescate y en los rescates de antes.
-    ("transaccion_billetera", "orden_inversion_id"),
     # 2026-12-25 · condicion 106: cuando decidio cumplimiento el nivel vigente de la billetera. Ordena dos decisiones que llegan
     # cruzadas. NULL en las de antes: siguen en el nivel con que se abrieron.
     ("cuenta_billetera", "nivel_desde"),
+    # 2026-12-25 · R-BIL-39 (ADR-094): de que inversion es un rescate, para que salga de su propio capital. NULL en todo lo que
+    # no es un rescate y en los rescates de antes.
+    ("transaccion_billetera", "orden_inversion_id"),
+    # 2026-12-25 · CU-215: con que participacion se puso ese aporte. Quien se va y vuelve al mismo grupo tiene dos. NULL en todo lo
+    # que no es un aporte y en los de antes.
+    ("transaccion_billetera", "participante_id"),
     # 2026-12-25 · quien pidio la cotizacion y que pidio (R-TAR-23): la misma clave solo devuelve la cotizacion a la misma
     # cuenta y por el mismo pedido. NULL en las de antes, que vencen a los 15 minutos y ya no se devuelven a nadie.
     ("cotizacion_comision", "cotizada_por"),
@@ -361,6 +382,7 @@ VALORES = {
     # --- organismos y envíos regulatorios ---
     ("envio_regulatorio", "organismo"): ORGANISMO,
     ("observacion_regulatoria", "organismo"): ORGANISMO,
+    ("consentimiento", "canal"): ["CORREO", "IN_APP", "LLAMADA_VOZ", "PUSH", "SMS", "WHATSAPP"],
     ("envio_regulatorio", "canal"):
         ["PORTAL_WEB", "SERVICIO_WEB", "CORREO", "MEDIO_FISICO"],
     ("envio_regulatorio", "estado"):
@@ -411,6 +433,10 @@ VALORES = {
     ("punto_atencion", "estado"): ["HABILITADO", "SUSPENDIDO", "CERRADO"],
     ("instrumento_fondeo", "estado_verificacion"):
         ["PENDIENTE", "VERIFICADO", "RECHAZADO", "VENCIDO"],
+    ("cierre_de_grupo", "estado"): ["ESPERA_ENTREGAS", "REPARTIDO"],
+    ("devolucion_de_movimiento", "via"): ["CIERRE", "REEMBOLSO", "REVERSO"],
+    ("reparto_del_cierre", "tipo"): ["COMPLETA_BOLSA", "DEVOLUCION"],
+    ("reparto_del_cierre", "estado"): ["PENDIENTE", "PAGADO"],
     ("orden_retiro", "estado"):
         ["BORRADOR", "PENDIENTE", "AUTORIZADA", "EN_PROCESO",
          "PAGADA", "RECHAZADA", "REVERSADA"],
@@ -966,6 +992,7 @@ def generar():
     escribir_convergencia(opcionales)
     escribir_correccion_gu17()
     escribir_correccion_r1014()
+    escribir_correccion_topes_de_publicidad()
     escribir_migracion_h4s5m6()
     escribir_migracion_h4s3m3()
     escribir_contract_l2s1m2()
@@ -1300,7 +1327,8 @@ def escribir_permisos_finales():
           "DO $busqueda$",
           "DECLARE f RECORD; v_ruta TEXT;",
           "BEGIN",
-          "  SELECT string_agg(quote_ident(nspname), ', ' ORDER BY nspname) INTO v_ruta",
+          "  -- pg_temp va escrito y al final: el orden de busqueda queda completo y a la vista.",
+          "  SELECT string_agg(quote_ident(nspname), ', ' ORDER BY nspname) || ', pg_temp' INTO v_ruta",
           "    FROM pg_namespace WHERE nspname !~ '^pg_' AND nspname <> 'information_schema';",
           "  FOR f IN SELECT p.oid::regprocedure AS fn, p.proname AS nombre FROM pg_proc p",
           "             JOIN pg_namespace n ON n.oid = p.pronamespace",
@@ -1315,7 +1343,25 @@ def escribir_permisos_finales():
           "      EXECUTE format('ALTER FUNCTION %s SECURITY DEFINER', f.fn);",
           "    END IF;",
           "  END LOOP;",
+          "  -- Lo mismo para toda otra funcion que sea SECURITY DEFINER o traiga su propio orden. Las de una extension no se tocan.",
+          "  FOR f IN SELECT p.oid::regprocedure AS fn, (SELECT substr(c, 13) FROM unnest(p.proconfig) c WHERE c LIKE 'search_path=%') AS propia",
+          "             FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace",
+          "            WHERE (p.prosecdef OR EXISTS (SELECT 1 FROM unnest(p.proconfig) c WHERE c LIKE 'search_path=%')) AND n.nspname !~ '^pg_' AND n.nspname NOT IN ('aportes', 'information_schema')",
+          "              AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = p.oid AND d.deptype = 'e') LOOP",
+          "    CONTINUE WHEN f.propia ~ '(^|, )pg_temp$';",
+          "    EXECUTE format('ALTER FUNCTION %s SET search_path = %s', f.fn,",
+          "                   coalesce((SELECT string_agg(parte, ', ' ORDER BY n) FROM unnest(string_to_array(f.propia, ', ')) WITH ORDINALITY u(parte, n)",
+          "                              WHERE parte <> 'pg_temp') || ', pg_temp', v_ruta));",
+          "  END LOOP;",
           "END $busqueda$;",
+          "",
+          "-- Los roles de servicio no crean objetos propios en la base, tampoco temporales. Quien aplica el esquema si.",
+          "DO $crear$",
+          "BEGIN",
+          "  EXECUTE format('GRANT TEMPORARY ON DATABASE %I TO %I', current_database(), current_user);",
+          "  EXECUTE format('REVOKE TEMPORARY ON DATABASE %I FROM PUBLIC', current_database());",
+          "  REVOKE CREATE ON SCHEMA public FROM PUBLIC;",
+          "END $crear$;",
           ""]
     (OUT / "00_base" / "03_permisos.sql").write_text("\n".join(L), encoding="utf-8")
 
@@ -1585,6 +1631,76 @@ def escribir_correccion_gu17():
     (d / "correccion_gu17_fecha_ficticia.sql").write_text("\n".join(L), encoding="utf-8")
 
 
+def escribir_correccion_topes_de_publicidad():
+    """R-PUB-02 y R-PUB-03 en una base que ya existe: 4 decimales y lo gastado contado de verdad."""
+    sql = """-- R-PUB-02 / R-PUB-03 · lo gastado por quien anuncia, con 4 decimales y contado desde los cargos.
+-- Generado por scripts/generar_ddl.py — no editar a mano.
+--
+-- Una vista cuesta 4 decimales y se guardaba con 2; y nada escribia lo gastado del mes, asi que el limite mensual no regia.
+-- Se corrige UNA vez: la marca es que la columna todavia tenga 2 decimales. En una base nueva no hace nada.
+--
+-- Quien ya paso un tope queda EN el tope (LEAST): no gasta mas, y no se le perdona ni se le agrega nada. Los cargos
+-- (impresion_anuncio, clic_anuncio) no se tocan: de ahi sale la factura. Los que estaban pasados salen por NOTICE, contados.
+-- REVERSA: volver a NUMERIC(14,2) pierde decimales; se recalcula igual desde los cargos.
+
+DO $topes$
+DECLARE
+  v_mes TEXT := to_char(now() AT TIME ZONE 'America/La_Paz', 'YYYY-MM');
+  v_campanas INT;
+  v_cuentas INT;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                  WHERE table_schema = 'publicidad' AND table_name = 'campana_publicitaria'
+                    AND column_name = 'presupuesto_consumido' AND numeric_scale < 4) THEN
+    RETURN;
+  END IF;
+  -- Los cargos llevan politica de fila. Si quien aplica el esquema no los ve todos, esto da ERROR: sin el, la suma daria
+  -- de menos y se borraria lo gastado.
+  PERFORM set_config('row_security', 'off', true);
+  LOCK TABLE publicidad.cuenta_publicitaria, publicidad.campana_publicitaria IN ACCESS EXCLUSIVE MODE;
+  ALTER TABLE publicidad.campana_publicitaria ALTER COLUMN presupuesto_consumido TYPE NUMERIC(16,4);
+  ALTER TABLE publicidad.cuenta_publicitaria ALTER COLUMN saldo_consumido_mes TYPE NUMERIC(16,4);
+
+  CREATE TEMP TABLE cargo_de_publicidad ON COMMIT DROP AS
+    SELECT cj.campana_publicitaria_id AS campana_id, x.costo, x.cuando
+      FROM (SELECT anuncio_id, costo, mostrada_en AS cuando FROM publicidad.impresion_anuncio WHERE costo > 0
+            UNION ALL
+            SELECT i.anuncio_id, cl.costo, cl.clic_en
+              FROM publicidad.clic_anuncio cl
+              JOIN publicidad.impresion_anuncio i ON i.id = cl.impresion_id
+             WHERE cl.costo > 0) x
+      JOIN publicidad.anuncio a ON a.id = x.anuncio_id
+      JOIN publicidad.conjunto_anuncios cj ON cj.id = a.conjunto_anuncios_id;
+
+  SELECT count(*) INTO v_campanas
+    FROM publicidad.campana_publicitaria c
+   WHERE c.presupuesto_total < (SELECT COALESCE(SUM(g.costo), 0) FROM cargo_de_publicidad g WHERE g.campana_id = c.id);
+  UPDATE publicidad.campana_publicitaria c
+     SET presupuesto_consumido = LEAST(c.presupuesto_total,
+           (SELECT COALESCE(SUM(g.costo), 0) FROM cargo_de_publicidad g WHERE g.campana_id = c.id));
+
+  WITH gastado AS (
+    SELECT c.cuenta_publicitaria_id AS cuenta_id, SUM(g.costo) AS monto
+      FROM cargo_de_publicidad g
+      JOIN publicidad.campana_publicitaria c ON c.id = g.campana_id
+     WHERE to_char(g.cuando AT TIME ZONE 'America/La_Paz', 'YYYY-MM') = v_mes
+     GROUP BY 1
+  ), corregidas AS (
+    UPDATE publicidad.cuenta_publicitaria cta
+       SET mes_consumido = v_mes, saldo_consumido_mes = LEAST(g.monto, cta.limite_gasto_mensual)
+      FROM gastado g
+     WHERE g.cuenta_id = cta.id
+    RETURNING g.monto > cta.limite_gasto_mensual AS pasada
+  )
+  SELECT count(*) FILTER (WHERE pasada) INTO v_cuentas FROM corregidas;
+
+  RAISE NOTICE 'R-PUB-02/03: % campanas habian pasado su presupuesto y % cuentas su limite de este mes; quedan en el tope',
+    v_campanas, v_cuentas;
+END $topes$;
+"""
+    (OUT / "15_infra" / "correccion_topes_de_publicidad.sql").write_text(sql, encoding="utf-8")
+
+
 def escribir_correccion_r1014():
     """R10-14 (REV-10, EJEC10): las cuentas destino VERIFICADA sin referencia de verificador vuelven a PENDIENTE, y
     (R10-18) las ordenes de desembolso en vuelo hacia una cuenta que ya no esta apta quedan RETENIDA.
@@ -1767,6 +1883,7 @@ def escribir_migracion_h4s5m6():
          "DO $h4s5m6c$",
          "DECLARE",
          "  t TEXT;",
+         "  r RECORD;",
          "  cols TEXT;",
          "  n_sin_par BIGINT;",
          "  n_distintas BIGINT;",
@@ -1823,6 +1940,15 @@ def escribir_migracion_h4s5m6():
          f"      RAISE EXCEPTION 'H4.S5.M6 contract %: % filas de {origen}.% no estan iguales en {destino}.% '",
          "        '(faltan o cambiaron despues del migrate); no se borra nada', t, n_distintas, t, t;",
          "    END IF;",
+         "  END LOOP;",
+         f"  -- Una base que viene de antes de la mudanza tiene claves foraneas de {destino} que todavia apuntan a la tabla vieja, y",
+         "  -- con ellas el DROP falla. Se sueltan aca; 20_claves las vuelve a crear hacia la tabla nueva, en esta misma transaccion.",
+         "  FOR r IN SELECT k.conrelid::regclass AS hija, k.conname FROM pg_constraint k",
+         "            JOIN pg_class p ON p.oid = k.confrelid JOIN pg_namespace np ON np.oid = p.relnamespace",
+         "            JOIN pg_class c ON c.oid = k.conrelid JOIN pg_namespace nc ON nc.oid = c.relnamespace",
+         f"           WHERE k.contype = 'f' AND np.nspname = '{origen}' AND nc.nspname = '{destino}' AND p.relname = ANY (ARRAY[{lista_inv}]) LOOP",
+         "    EXECUTE format('ALTER TABLE %s DROP CONSTRAINT %I', r.hija, r.conname);",
+         "    RAISE NOTICE 'H4.S5.M6 contract: % de % se suelta y 20_claves la recrea', r.conname, r.hija;",
          "  END LOOP;",
          "  -- 2.a pasada: hijas antes que padres, sin CASCADE.",
          f"  FOREACH t IN ARRAY ARRAY[{lista_inv}] LOOP",
@@ -2604,6 +2730,8 @@ def escribir_orquestador(mods):
           "\\ir 15_infra/correccion_gu17_fecha_ficticia.sql"]
     L += ["", "-- 2c'') R10-14: cuentas destino autodeclaradas vuelven a PENDIENTE, con rastro (idempotente).",
           "\\ir 15_infra/correccion_r1014_cuentas_autodeclaradas.sql"]
+    L += ["", "-- 2c''-bis) R-PUB-02/03: lo gastado en publicidad, con 4 decimales y contado desde los cargos (una sola vez).",
+          "\\ir 15_infra/correccion_topes_de_publicidad.sql"]
     L += ["", "-- 2c\'\'\') H4.S5.M6: tablas AML/listas/ROS de auditoria a cumplimiento (copia idempotente, antes de las FK).",
           "\\ir 15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql"]
     if CONTRAER_H4S5M6:

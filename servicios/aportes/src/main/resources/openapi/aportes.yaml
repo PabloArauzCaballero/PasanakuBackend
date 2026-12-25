@@ -29,6 +29,7 @@
 #   AP-CU19-04  MISMO_SOLICITANTE     · quien aprueba no es quien solicito (R-SEG-04)
 #   AP-CU19-05  PROVEEDOR_SIN_SOPORTE · aca: motivo de reembolso que la DDL no admite.
 #                                       Ver el hueco declarado en docs/planes/informes/carril-3A.md
+#   AP-CU19-07  CUOTA_DEVUELTA_AL_CIERRE · vuelve con el reparto al terminar el grupo (R-BIL-51)
 #   AP-CU19-06  DISPUTA_DUPLICADA     · el proveedor reenvia; una disputa por pago
 #
 # CU-99 · Dar de alta un proveedor de pago y enrutar el cobro
@@ -70,10 +71,14 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 3.0.0
+  version: 3.1.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    3.1.0 (2026-12-25, compatible) · `consultarEstadoDelParticipante` suma `vencido`: lo que ya paso su fecha, tambien en gracia; y
+    `pagoEnProceso`.
+
 
     3.0.0 (2026-12-25) · «PAGADA» SOLO CUANDO LA PLATA SE MOVIO. CAMBIO DE SEMANTICA (regla 98.1.3), por eso major; la forma es
     aditiva. `pagarCuotaConSaldo` ya no responde `estadoObligacion: PAGADO`: registra el pago y devuelve `estadoPago:
@@ -500,7 +505,7 @@ paths:
   /aportes/participantes/{participanteId}/pago-automatico:
     get:
       operationId: consultarMiPagoAutomatico       # CU-21 · H3.S1.M4
-      summary: Si el pago automatico de la cuota esta encendido en una participacion propia
+      summary: Si el pago automatico de la cuota esta encendido en una participacion propia (todavia no disponible)
       description: >-
         Devuelve la preferencia de la persona de la sesion para ese participante; sin fila, apagada (`activo: false`).
         La pertenencia participante -> usuario la afirma `grupos` (como en `listarMisObligacionesAbiertas`): la
@@ -522,9 +527,10 @@ paths:
         # AP-CU21-07 NO_VERIFICABLE
     put:
       operationId: fijarMiPagoAutomatico           # CU-21 · H3.S1.M4
-      summary: Encender o apagar el pago automatico de la cuota con el saldo de la billetera
+      summary: Pago automatico de la cuota (todavia no disponible; solo se puede apagar)
       description: >-
-        Idempotente: repetir el mismo valor deja la misma preferencia. Encendido, al VENCER la fecha limite de pago un trabajo
+        TODAVIA NO DISPONIBLE: encenderlo responde AP-CU21-16 y no se cobra ninguna cuota sola; apagarlo se puede siempre.
+        Idempotente: repetir el mismo valor deja la misma preferencia. Cuando este disponible: encendido, al VENCER la fecha limite de pago un trabajo
         cobra la cuota COMPLETA con el saldo de la billetera, solo si el saldo la cubre (nunca parcial); si no alcanza, la
         cuota sigue por el camino normal (pago manual y mora). Solo la persona titular de la participacion: la ajena es 404
         sin cuerpo y no se escribe nada. Cuerpo cerrado: un campo no declarado es 400.
@@ -1310,6 +1316,15 @@ components:
         alDia: { type: boolean }
         totalAportado: { type: string, pattern: '^-?\d+\.\d{2}$' }
         deudaVigente: { type: string, pattern: '^-?\d+\.\d{2}$' }
+        vencido:
+          type: string
+          pattern: '^-?\d+\.\d{2}$'
+          description: >-
+            3.1.0 · Lo que ya paso su fecha y falta pagar, este en mora o todavia en su plazo de gracia. Incluye `deudaVigente`.
+            Con esto distinto de cero no se puede salir del grupo (AP-CU65-06).
+        pagoEnProceso:
+          type: boolean
+          description: 3.1.0 · Mando a pagar una cuota y todavia no se debito. Hasta que se resuelva no puede salir del grupo (AP-CU65-05).
         porAportar: { type: string, pattern: '^-?\d+\.\d{2}$' }
         obligacionesAbiertas: { type: integer }
         moneda: { type: string, enum: [BOB, USD] }

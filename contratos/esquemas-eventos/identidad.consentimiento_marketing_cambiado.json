@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "identidad.consentimiento_marketing_cambiado",
+  "description": "Carga de aportaya.identidad.consentimiento_marketing_cambiado. Extraido de: servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU181PermitirAvisosComerciales.java",
+  "type": "object",
+  "properties": {
+    "canal": {
+      "type": "string"
+    },
+    "ocurridoEn": {
+      "type": "string"
+    },
+    "otorgado": {},
+    "usuarioId": {
+      "type": "string"
+    },
+    "versionTexto": {}
+  },
+  "required": [
+    "canal",
+    "ocurridoEn",
+    "otorgado",
+    "usuarioId",
+    "versionTexto"
+  ],
+  "additionalProperties": false
+}

@@ -63,3 +63,56 @@ OK    EntradaCompra.sucursalId
 OK    ListaDeSucursales.items
 OK    codigo-de-entrega sin Idempotency-Key
 fallas: 0
+
+== Repetido el 2026-12-25 contra publicidad 4.0.0 (E3, e8db63cd6), nucleo-financiero 3.0.0 e identidad 2.7.0 (E1, 39b6c06ed) ==
+OK    GET /publicidad/catalogo
+OK    GET /publicidad/catalogo/{publicacionId}
+OK    PUT /publicidad/catalogo/{publicacionId}/guardado
+OK    DELETE /publicidad/catalogo/{publicacionId}/guardado
+OK    GET /publicidad/guardados
+OK    GET /publicidad/socios/{socioId}
+OK    GET /publicidad/socios/{socioId}/catalogo
+OK    GET /publicidad/socios/{socioId}/sucursales
+OK    POST /publicidad/compras
+OK    GET /publicidad/compras/mias
+OK    POST /publicidad/compras/{compraId}/codigo-de-entrega
+OK    POST /publicidad/compras/{compraId}/cancelacion
+OK    EntradaCompra.publicacionId
+OK    EntradaCompra.cuentaBilleteraId
+OK    EntradaCompra.montoEsperado
+OK    EntradaCompra.sucursalId
+OK    EntradaCompra.evidenciaMfa
+OK    SalidaCompra.compraId
+OK    SalidaCompra.publicacionId
+OK    SalidaCompra.estado
+OK    SalidaCompra.monto
+OK    SalidaCompra.venceEn
+OK    PublicacionDelCatalogo.fotos
+OK    PublicacionDelCatalogo.cercania
+OK    PublicacionDelCatalogo.guardada
+OK    MiCompra.compraId
+OK    MiCompra.estado
+OK    MiCompra.venceEn
+OK    MiCompra.sucursal
+OK    MiCompra.puedeRetirar
+OK    CodigoDeEntrega.codigo
+OK    CodigoDeEntrega.contenidoQr
+OK    CodigoDeEntrega.venceEn
+OK    EntradaCompra: la app no manda nada de más
+OK    POST /billetera/compras/destino
+OK    EntradaDestinoDeCompra: publicacionId y socioComercialId
+OK    DestinoPorConfirmar.destinoDeConfirmacion
+OK    Ligadura: los cinco datos que la app ata
+OK    AP-CU13-12
+OK    AP-CU13-13
+OK    AP-CU139-11
+OK    AP-CU140-01
+OK    AP-CU140-02
+OK    AP-CU140-03
+OK    AP-CU140-04
+OK    AP-CU140-05
+OK    AP-CU140-06
+OK    AP-CU167-01
+OK    AP-CU167-05
+OK    AP-CU169-01
+fallas: 0

@@ -118,13 +118,13 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 2.3.0
+  version: 2.6.0
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
 
-    2.2.0 (2026-12-25) · ADITIVO. Lecturas `listarFormulariosDeOperacion` y `consultarControlDeOperaciones` para
+    2.6.0 (2026-12-25) · ADITIVO. Lecturas `listarFormulariosDeOperacion` y `consultarControlDeOperaciones` para
     Cumplimiento (CU-41 y CU-42), con el permiso propio OPERACIONES_RELEVANTES_VER. `SalidaReporteRegulatorio` suma
     `sinDeclaracion`, opcional. Ninguna operacion existente cambia.
 
@@ -2295,7 +2295,7 @@ components:
         reporteEnCero: { type: boolean }
         hashArchivo: { type: string }
         fueraDePlazo: { type: boolean }
-        sinDeclaracion: { type: integer, minimum: 0, description: 'Solo al preparar (desde 2.2.0): registros incluidos que todavia no tienen la declaracion de origen y destino.' }
+        sinDeclaracion: { type: integer, minimum: 0, description: 'Solo al preparar (desde 2.6.0): registros incluidos que todavia no tienen la declaracion de origen y destino.' }
     EntradaRequerimientoDeAutoridad:
       type: object
       additionalProperties: false

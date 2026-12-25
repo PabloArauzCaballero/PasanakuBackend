@@ -1172,6 +1172,7 @@ entity "consentimiento" as cons {
   --
   # usuario_id : UUID <<FK, IDX>>
   tipo : VARCHAR(30) <<CK>>
+  canal : VARCHAR(15) <<CK, NULL>>
   version_documento : VARCHAR(20)
   hash_documento : VARCHAR(64)
   otorgado : BOOLEAN

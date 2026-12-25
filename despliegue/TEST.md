@@ -719,7 +719,12 @@ linea no se refrescan (la semilla de la cuenta `CUSTODIA_INVERSION` violaba el `
 referencia descartable, y por cada columna que le falta a una tabla real emite
 `ADD COLUMN`, y por cada `CHECK` cuya definicion cambio lo reemplaza. Es derivado y aditivo (ver
 el comentario del script); sobre una base vacia no hace nada; sin permiso para `CREATE DATABASE`
-avisa y sigue como antes. Una columna `NOT NULL` sin `DEFAULT` entra opcional.
+**frena** antes de tocar nada, porque no tendria con que comparar. Una columna `NOT NULL` sin `DEFAULT` entra opcional.
+
+**Entra todo o nada.** La expansion, `aplicar.sql`, los `CHECK` nuevos y la comparacion de tipos van en una sola transaccion: si
+algo no entra, la base queda como estaba y el registro nombra todo lo que falta, sin mostrar filas. Una columna de texto o
+numero que quedo mas chica que en el modelo se ensancha; cualquier otra diferencia de tipo frena. La columna obligatoria que
+entro opcional se cierra despues de las semillas, si no tiene filas vacias; si las tiene, avisa.
 
 Medido contra una base con los datos de `59370bbd` (402 tablas, 11 usuarios, 25 movimientos):
 esquema `exit 0`, 436 tablas, **0 tablas pierden filas**, y una segunda corrida no agrega nada.
@@ -816,6 +821,35 @@ diff <(git show origin/test:docker-compose.coolify.yml | grep -oE '\$\{[A-Z_0-9]
      <(git show origin/<rama-del-pase>:docker-compose.coolify.yml | grep -oE '\$\{[A-Z_0-9]+\}' | sort -u)
 ```
 
+## Comprobantes fiscales repetidos: contarlos antes de subir (CU-114, 2026-12-25)
+
+El esquema crea un índice único: un comprobante fiscal respalda una sola factura de publicidad (`R-PUB-41`). Si la base ya
+tiene un comprobante en dos facturas, el índice no se puede crear y **el esquema se corta**. Antes de promover, en la base:
+
+```sql
+SELECT factura_electronica_id, count(*) AS facturas, array_agg(id ORDER BY generada_en) AS factura_publicidad_ids
+  FROM publicidad.factura_publicidad
+ WHERE factura_electronica_id IS NOT NULL
+ GROUP BY factura_electronica_id
+HAVING count(*) > 1;
+```
+
+Lo esperado es ninguna fila. Si aparece alguna, **no se promueve**: pasale los identificadores a Contabilidad para que decida
+cuál factura respalda ese comprobante. No edites ni borres facturas a mano.
+
+## Anunciantes que ya pasaron su límite de gasto (2026-12-25)
+
+Al aplicar el esquema, lo gastado en publicidad se recalcula una sola vez desde los cargos. El registro dice cuántas campañas
+habían pasado su presupuesto y cuántas cuentas su límite del mes (`NOTICE: R-PUB-02/03`): quedan en el tope y no gastan más.
+Lo ya cobrado de más **sigue en la factura de ese mes**.
+
+**Antes de aplicar**, con el mismo usuario que aplica el esquema, corré la consulta de
+[facturacion-de-publicidad.md](../docs/operacion/facturacion-de-publicidad.md) (punto 3) y guardá el resultado: dice quiénes se
+pasaron y por cuánto. También comprueba que ese usuario ve todos los cargos: si da error, el esquema se va a cortar.
+
+Si aparece `query would be affected by row-level security`, el esquema se aplicó con un usuario que no ve todos los cargos: no
+cambió nada; hay que aplicarlo con el administrador de la base.
+
 ## Primer ingreso al backoffice y siembra de operadores (ADR-092, 2026-12-25)
 
 Variables, orden y pasos para entrar: `docs/operacion/ingreso-al-backoffice.md`. Variables nuevas de identidad, opcionales y
@@ -839,6 +873,11 @@ Plan y evidencia: `docs/trabajo/2026-12-12-l4-config-despliegue/`.
 | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | `identidad` y, desde L4, también `notificaciones` | **sí** (las tres) | las mismas que ya usa identidad (cliente OAuth de Google con alcance `https://www.googleapis.com/auth/gmail.send`) | con `gmail_api` y alguna vacía → **notificaciones no arranca** y el error nombra la variable (nunca el valor). Refresh token revocado → los envíos quedan con `CREDENCIAL_RECHAZADA` y, tras 5 intentos, en cola muerta |
 | `GMAIL_FROM_EMAIL` | `identidad` y `notificaciones` | no | la cuenta de Gmail dueña del refresh token | con `gmail_api`, vacía o que no sea una dirección → **notificaciones no arranca** |
 | `NOTIFICACIONES_DESPACHO_HABILITADO` | `notificaciones` (`DespachoDeLaCola`, CU-83) | no | `true` (es el valor por omisión del compose) | `false`: nadie despacha `cola_envio` y **no sale ningún mensaje** por ningún canal (era el estado de TEST antes de L4) |
+| `NOTIFICACIONES_CAMPANAS_HABILITADO` | `notificaciones` (`EnvioDeCampanas`, CU-181) | no | `false` | `true`: salen los avisos comerciales aprobados, solo a quien tiene permiso vigente (ADR-086) |
+| `NOTIFICACIONES_CONSULTAS_HABILITADO` | `notificaciones` (`ConfiguracionDeConsultas`) | no | `false`; `true` junto con las campañas | `false`: antes de mandar no se puede confirmar el permiso con `identidad` y **no sale ninguna campaña** (esperan, no se pierden) |
+| `NOTIFICACIONES_SERVICIO_TELEFONO`, `NOTIFICACIONES_SERVICIO_CLAVE`, `NOTIFICACIONES_SERVICIO_TOTP_SEMILLA` | `notificaciones` | **sí** | un usuario propio con el rol `SERVICIO_NOTIFICACIONES` **y ningún otro permiso** (ese rol abre solo `GET /identidad/permiso-de-avisos/vigentes`), con clave y TOTP confirmado. Se aprovisiona fuera del repositorio, como las demás cuentas `SERVICIO_*`, y después se registra en Backoffice › Sistemas › Cuentas de servicio con nombre y vencimiento | con las consultas encendidas y alguna vacía → **`notificaciones` no arranca** |
+| `ERP_FACTURAS_PUBLICIDAD_HABILITADO` | `erp` (`ConsumidorDeFacturasDePublicidadKafka`, CU-114) | no | `false` | `true`: cada factura de publicidad abre su cuenta por cobrar. Exige el plazo de abajo. Los eventos `factura_publicidad_generada` anteriores a esta versión no traen moneda y se rechazan (cola muerta); no debería haber ninguno: con el rol real la liquidación leía consumo cero y no emitía factura. Antes de encender, comprobá que `publicidad.factura_publicidad` esté vacía y corré las consultas de `docs/operacion/facturacion-de-publicidad.md` |
+| `ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO` | `erp` | sí, si lo anterior es `true` | — | Días hasta el vencimiento. **Lo decide Contabilidad**; sin él, encendido, `erp` no arranca |
 | `PROMETHEUS_URL` | `auditoria` (`ConsultaPrometheus`) | no | `http://prometheus:9090` (por omisión: el Prometheus de este mismo compose) | vacía: los indicadores de operación salen «fuente no disponible» |
 | `<SERVICIO>_SERVICIO_TELEFONO`, `_CLAVE`, `_TOTP_SEMILLA` | `aportes`, `cumplimiento`, `entregas`, `erp`, `garantia`, `grupos`, `inversiones`, `kyc`, `nucleo-financiero`, `publicidad` y `transparencia` | **sí** (`_CLAVE` y `_TOTP_SEMILLA`) | las crea `despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh` | **ese servicio no arranca** y el error nombra la variable que falta. Como arrancan en olas, frena también a los que vienen después: comprobarlas antes de desplegar |
 | `EXIGIR_CUENTA_DE_SERVICIO` | los mismos once | no | no cargarla: por omisión es `true` | `false`: arrancan sin cuenta, como antes, y fallan recién al consultar a otro servicio. Solo para una emergencia en TEST: cada servicio sin cuenta lo advierte al arrancar. Con cualquier perfil que no sea `local` o `test` no tiene efecto |

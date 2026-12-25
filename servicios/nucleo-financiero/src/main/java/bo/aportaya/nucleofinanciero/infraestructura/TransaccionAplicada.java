@@ -2,8 +2,10 @@ package bo.aportaya.nucleofinanciero.infraestructura;
 
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.util.Map;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.slf4j.MDC;
 
 /**
@@ -19,6 +21,10 @@ final class TransaccionAplicada {
     static final String TIPO = "nucleo_financiero.transaccion_aplicada";
 
     private TransaccionAplicada() {}
+
+    static void avisar(DSLContext dsl, UUID transaccionId) {
+        new Outbox("nucleo_financiero").emitir(dsl, de(transaccionId));
+    }
 
     static EventoDominio de(UUID transaccionId) {
         UUID correlacion =

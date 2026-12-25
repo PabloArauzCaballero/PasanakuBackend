@@ -16,11 +16,13 @@ import {
   periodoMasAntiguoAbierto,
   puedeAsentarEn,
   puedeCerrar,
+  yaTermino,
+  type EstadoPeriodoContable,
   type PeriodoContable,
 } from './cu100-periodos'
 
 /** Datos sintéticos con la forma de `PeriodoConCierre` + lo que agrega la UI. */
-function periodo(mes: number, estado: 'ABIERTO' | 'CERRADO', debe: string | null = '10.00', haber: string | null = '10.00'): PeriodoContable {
+function periodo(mes: number, estado: EstadoPeriodoContable, debe: string | null = '10.00', haber: string | null = '10.00'): PeriodoContable {
   return {
     periodoId: `p-${mes}`,
     ejercicioId: 'e-1',
@@ -58,6 +60,18 @@ describe('CU-100 · el orden estricto de cierre (AP-CU100-02)', () => {
   it('solo el más antiguo abierto se puede cerrar', () => {
     expect(puedeCerrar(periodo(2, 'ABIERTO'), meses)).toBe(true)
     expect(puedeCerrar(periodo(3, 'ABIERTO'), meses)).toBe(false)
+  })
+
+  it('un mes EN_CIERRE no recibe asientos, y sigue siendo el que hay que terminar de cerrar', () => {
+    const aMedias = [periodo(2, 'EN_CIERRE'), periodo(3, 'ABIERTO')]
+    expect(motivoParaNoAsentar(periodo(2, 'EN_CIERRE'))).toContain('no recibe asientos')
+    expect(periodoMasAntiguoAbierto(aMedias)?.mes).toBe(2)
+  })
+
+  it('un mes se cierra cuando el período de hoy ya es otro posterior (AP-CU100-11)', () => {
+    expect(yaTermino({ fechaFin: '2026-02-28' }, { fechaInicio: '2026-02-01' })).toBe(false)
+    expect(yaTermino({ fechaFin: '2026-02-28' }, { fechaInicio: '2026-03-01' })).toBe(true)
+    expect(yaTermino({ fechaFin: '2026-02-28' }, null)).toBe(true)
   })
 
   it('sin ningún período abierto no hay nada que cerrar', () => {

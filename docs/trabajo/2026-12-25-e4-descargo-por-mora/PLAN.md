@@ -112,6 +112,7 @@ MiExpediente:
 | H2.S4.M8 | Si la constancia reabre el plazo, se levanta la restricción (R5, P1-2) | Misma transacción, con motivo e historial | `CU25ReaperturaDelPlazoTest` | HECHO |
 | H2.S4.M9 | El esquema se aplica sobre una base con #1065, en los dos órdenes (R5, P1-1) | Termina igual a una base nueva | `evidencia/freno-del-plazo.txt` | HECHO |
 | H2.S4.M10 | Una apelación rechazada con el freno puesto rige cuando consta el aviso (R5, P2) | Antes no se restringe, tampoco en la base | `CU25PlazoFrenadoTest` | HECHO |
+| H2.S4.M11 | La limpieza de las pruebas con Kafka de `notificaciones` no compite con los avisos que se están guardando (R5, E8) | Con avisos en curso la limpieza termina y la clase siguiente parte de cero | `evidencia/limpieza-de-avisos.txt` | HECHO |
 
 ### H2.S3 — El aviso lleva al caso
 **CA:** tocar el aviso abre «Tus casos». **DoD:** pruebas de destinos en app y servidor

@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS publicidad.campana_publicitaria (
   nombre                             VARCHAR(120) NOT NULL,
   objetivo                           VARCHAR(25) NOT NULL,
   presupuesto_total                  NUMERIC(14,2) NOT NULL,
-  presupuesto_consumido              NUMERIC(14,2) DEFAULT 0 NOT NULL,
+  presupuesto_consumido              NUMERIC(16,4) DEFAULT 0 NOT NULL,
   moneda                             CHAR(3) NOT NULL,
   fecha_inicio                       TIMESTAMPTZ NOT NULL,
   fecha_fin                          TIMESTAMPTZ,

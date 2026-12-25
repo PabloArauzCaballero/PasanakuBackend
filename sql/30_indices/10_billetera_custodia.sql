@@ -161,6 +161,15 @@ END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_orden_retiro_referencia_proveedor
   ON nucleo_financiero.orden_retiro (referencia_proveedor);
 
+CREATE INDEX IF NOT EXISTS ix_reparto_del_cierre_grupo_id
+  ON nucleo_financiero.reparto_del_cierre (grupo_id);
+
+CREATE INDEX IF NOT EXISTS ix_reparto_del_cierre_usuario_id
+  ON nucleo_financiero.reparto_del_cierre (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_reparto_del_cierre_estado
+  ON nucleo_financiero.reparto_del_cierre (estado);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_transferencia_p2p_transaccion_id
   ON nucleo_financiero.transferencia_p2p (transaccion_id);
 

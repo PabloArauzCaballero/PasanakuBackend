@@ -24,6 +24,13 @@ public final class PagoReembolsable {
                 "La plata de ese pago ya volvio a la billetera (reversa pendiente de revision): no se puede reembolsar.");
     }
 
+    /** R-BIL-51 · la persona se fue del grupo y esa cuota vuelve (o ya volvio) con el reparto del cierre. */
+    public static ErrorDeNegocio devueltoAlTerminarElGrupo() {
+        return new ErrorDeNegocio(
+                CodigoError.de(19, 7),
+                "Esa cuota se devuelve con el reparto al terminar el grupo: no se puede reembolsar aparte.");
+    }
+
     public static void exigir(String estadoVigente) {
         if ("REVERSADO".equals(estadoVigente)) {
             throw reversado();

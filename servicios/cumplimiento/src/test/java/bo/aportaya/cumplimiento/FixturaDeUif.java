@@ -163,8 +163,13 @@ class FixturaDeUif {
         dsl.transaction(config -> {
             var t = DSL.using(config);
             // Un rescate sale del capital de su propia inversion (R-BIL-39): se siembra antes, sin persona.
-            UUID inversion =
-                    "RESCATE_INVERSION".equals(tipo) ? inversionPrevia(t, puente, monto, moneda, cuando) : null;
+            UUID inversion = "RESCATE_INVERSION".equals(tipo) ? UUID.randomUUID() : null;
+            // Una devolucion dice de que movimiento sale (R-BIL-51): el original tambien se siembra sin persona.
+            boolean vuelve = "DEVOLUCION".equals(tipo) || "REVERSO".equals(tipo);
+            UUID previa = inversion == null && !vuelve
+                    ? null
+                    : MovimientoPrevio.sembrar(
+                            t, puente, monto, moneda, cuando, inversion == null ? UUID.randomUUID() : inversion);
             t.execute(
                     """
                     INSERT INTO nucleo_financiero.transaccion_billetera
@@ -185,48 +190,13 @@ class FixturaDeUif {
             // Una recarga ACREDITA al titular y debita el puente de custodia, que es
             // la unica cuenta que admite saldo negativo. Al reves, el saldo del titular
             // quedaria negativo y ck_cuenta_saldo_no_negativo lo rechazaria — con razon.
-            movimiento(t, id, puente, "DEBITO", monto, 1);
-            movimiento(t, id, cuentaId, "CREDITO", monto, 2);
+            MovimientoPrevio.movimiento(t, id, puente, "DEBITO", monto, 1);
+            MovimientoPrevio.movimiento(t, id, cuentaId, "CREDITO", monto, 2);
+            if (vuelve) {
+                MovimientoPrevio.devuelto(t, previa, id, tipo, monto, moneda);
+            }
         });
         return id;
-    }
-
-    private UUID inversionPrevia(DSLContext t, UUID puente, String monto, String moneda, OffsetDateTime cuando) {
-        UUID id = UUID.randomUUID();
-        UUID orden = UUID.randomUUID();
-        t.execute(
-                """
-                INSERT INTO nucleo_financiero.transaccion_billetera
-                    (id, tipo, estado, moneda, monto_total, origen_tipo, origen_id,
-                     clave_idempotencia, canal, ocurrida_en, registrada_en)
-                VALUES (?, 'INVERSION', 'APLICADA', ?, ?::numeric, 'ORDEN_RECARGA', ?, ?, 'APP', ?::timestamptz,
-                        ?::timestamptz)
-                """,
-                id,
-                moneda,
-                monto,
-                orden,
-                "uif-" + id,
-                cuando.toString(),
-                cuando.toString());
-        movimiento(t, id, puente, "DEBITO", monto, 1);
-        movimiento(t, id, puente, "CREDITO", monto, 2);
-        return orden;
-    }
-
-    private void movimiento(DSLContext t, UUID transaccionId, UUID cuentaId, String sentido, String monto, int orden) {
-        t.execute(
-                """
-                INSERT INTO nucleo_financiero.movimiento_billetera
-                    (id, transaccion_id, cuenta_billetera_id, orden, sentido, monto,
-                     saldo_disponible_posterior, saldo_retenido_posterior, glosa, registrado_en)
-                VALUES (gen_random_uuid(), ?, ?, ?, ?, ?::numeric, 0, 0, 'Prueba de carril', now())
-                """,
-                transaccionId,
-                cuentaId,
-                (short) orden,
-                sentido,
-                monto);
     }
 
     /** La cuenta puente de custodia: la contraparte que hace cuadrar la partida doble. */
