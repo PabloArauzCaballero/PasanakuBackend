@@ -55,9 +55,9 @@ class _AppAportaYaState extends ConsumerState<AppAportaYa>
   @override
   void initState() {
     super.initState();
-    // En la web, la apertura borra de la barra el enlace con el que se entró: se guarda antes.
+    // En la web, la apertura borra el enlace de entrada: se guarda antes, si se entiende.
     final entrada = WidgetsBinding.instance.platformDispatcher.defaultRouteName;
-    if (entrada != Navigator.defaultRouteName) _enlacePendiente = entrada;
+    if (entrada != '/') _enlacePendiente = Uri.tryParse(entrada)?.toString();
     _sesion = ref.read(sesionProvider);
     final ahora = ref.read(relojDeSesionProvider);
     final bloqueo = ref.read(bloqueoProvider);

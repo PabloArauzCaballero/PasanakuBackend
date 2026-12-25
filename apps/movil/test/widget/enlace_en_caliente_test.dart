@@ -89,6 +89,21 @@ void main() {
       );
     });
 
+    for (final ilegible in ['::::', 'http://[mal']) {
+      testWidgets('en el navegador, «$ilegible» va a la portada', (
+        tester,
+      ) async {
+        tester.platformDispatcher.defaultRouteNameTestValue = ilegible;
+        addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+        final almacen = _AlmacenLento();
+        await tester.pumpWidget(app(almacen));
+        tester.platformDispatcher.defaultRouteNameTestValue = '/';
+        almacen.listo.complete();
+        await tester.pumpAndSettle();
+        expect(find.text(TextosIdentidad.portadaCrearCuenta), findsOneWidget);
+      });
+    }
+
     testWidgets('con la portada abierta, el enlace del SO abre la invitación', (
       tester,
     ) async {
