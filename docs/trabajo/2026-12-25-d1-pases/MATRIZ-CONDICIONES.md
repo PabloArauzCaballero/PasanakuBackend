@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001; desde las 16:51 UTC, `e0e600dbc`, por #1132). `dev` pasó a `09133123a` a las 17:28 UTC (tramo 1), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 155: 1 cerrada, 25 preparadas, 129 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 193: 1 cerrada, 25 preparadas, 167 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -143,7 +143,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 129 | Dar de alta un proveedor de pagos responde bien por la entrada pública | Abierta | Lo lleva E13; no lo reproduje | E13 | TEST |
 | 130 | La base también limita qué retenciones puede liberar la titular | Abierta | Escrita y probada con SQL directo (`R-BIL-51`), encima de #1105. Falta revisión; va después de TEST | D1 | Producción |
 | 131 | Endurecimiento de funciones y roles de la base, con verificación en la prueba de humo del esquema | Abierta | #1116 (08166ea86). Humo 161 de 161 desde cero, `test` y `dev`; R4 la vuelve a mirar. Va junto con #1071 | D1, revisa R4 | TEST |
-| 132 | Devolver un pago hecho con QR queda detrás de un interruptor, apagado por omisión | Abierta | E5 `-h14`, detrás de #1088; no lo reproduje. Encenderlo lo decide el usuario | E5 | Producción |
+| 132 | La reversa directa de una compra entregada se rechaza salvo que nazca de un reclamo resuelto; la de un pago con QR queda apagada, por omisión | Abierta | E5 `-h14`, detrás de #1088; no lo reproduje. Encender la del QR lo decide el usuario | E5 | TEST |
 | 144 | Todos los canales de mensajes y sus colas de error existen antes de levantar los servicios | Preparada | #1097 está en `dev` y `test_listar_topicos.py` da OK. La guía compara nombre por nombre y frena (paso 5-B); probado con un Kafka como el de TEST. Falta hacerlo en el servidor | E10, D1 | TEST |
 | 145 | El simulador de costos de `/tarifas`, en la web pública, muestra el costo real | Abierta | **Código en `dev` con #1122** (25/12); falta verlo en TEST. Lo arregla E12; no lo reproduje. La web se publica en TEST; no hay despliegue de producción definido | E12 | TEST |
 | 135 | Un movimiento no se devuelve más de una vez ni por más de su importe, y lo ya excedido queda a la vista de una persona | Abierta | E11 `-h14` (d82bc1a40), sin PR. Consultas en la guía. Ensayado con el `nucleo-financiero` viejo: rechaza la transacción entera; el reembolso queda en la cola de error y se reprocesa en el paso 7; con el servicio nuevo se paga una sola vez | E11 | TEST |
@@ -164,6 +164,44 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 186 | La app tiene versión mínima y, ante un código desconocido en una operación de plata, vuelve a consultar la versión y pide actualizar sin ofrecer reintentar | Abierta | El aviso previo a los usuarios y la respuesta de Soporte están en `RIESGOS-MAIN.md`, sección 11 | E2 | Producción |
 | 187 | El traspaso de un cupo se enciende recién con aceptación, votación y pago seguros | Abierta | `TRASPASO_DE_CUPO_HABILITADO` queda sin cargar. En TEST se cuentan los ya hechos y se revisan antes de pagar; falta la consulta de E12 | E12, E4 | Producción |
 | 189 | Cada servicio entra al almacén con su propia credencial y solo a su carpeta: se carga en paralelo, se cambia de a uno y al final se retira la común | Abierta | **Absorbida por la 117** (orquestadora, 25/12): #1100, más el ensayo del cambio de a uno y la cuenta del ERP cuando guarde archivos. El orden está en `RIESGOS-MAIN.md`, sección 14; falta ensayarlo y saber si el ERP va a guardar archivos | D1, E14; revisa R4 | Producción |
+| 133 | Un retiro de negocio autorizado y sin despachar se ve en Tesorería con su antigüedad (TEST); se despacha solo, con las mismas reglas que el de personas (PRODUCCIÓN) | Abierta | No lo reproduje | E1 | TEST y producción |
+| 134 | Reclamo del comprador por una compra ya pagada al negocio; plazo y compensación los decide el usuario | Abierta | No lo reproduje | E5 | Producción |
+| 136 | Garantía restringe por mora con los permisos reales: consulta de sí o no sobre reclamos abiertos, con permiso propio y rastro | Abierta | No lo reproduje | E4 | TEST |
+| 137 | Un incidente con datos personales no figura notificado sin lista confirmada por dos personas y constancia de entrega | Abierta | No lo reproduje | E12 | Producción |
+| 138 | La consulta de supresión responde bien a quien pidió la baja | Abierta | No lo reproduje | T1 | Producción |
+| 139 | Quién dispara la restricción por mora (propuesta: la confirma Cobranzas), con interruptor; espera decisión del usuario | Abierta | No lo reproduje | E4 | Producción |
+| 140 | Alarmas críticas de dinero y cumplimiento: correo a los roles, tomar la alarma y escalar a las 4 h | Abierta | No lo reproduje | E6 | Producción |
+| 141 | La persona ve en la app una sanción y un expediente sobre su cuenta, con plazo, descargo y apelación | Abierta | No lo reproduje | E2 | Producción |
+| 142 | Con el plazo detenido por un control interno, la mora no corre y no se muestra el motivo | Abierta | No lo reproduje | E18, E4 | Producción |
+| 143 | La sanción a quien organiza rige recién después del descargo y la resolución de otra persona; lectura de lo propio | Abierta | No lo reproduje | E8 | Producción |
+| 146 | Simulación pública de costos de solo lectura, con el mismo cálculo que cobra | Abierta | No lo reproduje | E1 | Producción |
+| 147 | El contrato, el tarifario y el servicio dicen y hacen lo mismo con la comisión por turno; espera decisión del usuario | Abierta | No lo reproduje | E1 | Producción |
+| 148 | El control de registros cuenta los que nacen después de generado el reporte de su mes; antes de activar #1107 | Abierta | No lo reproduje | E18 | Producción |
+| 149 | Un tercero no puede dejar afuera a un operador del backoffice probando claves | Abierta | No lo reproduje | E17 | Producción |
+| 150 | Una inversión no queda confirmada sin cobro cuando vence lo apartado; antes de reabrir inversiones | Abierta | No lo reproduje | E11 | Producción |
+| 151 | Antes de habilitar el traspaso de comisiones o un cierre de año, sus cuentas entran en el cálculo de custodia esperada | Abierta | No lo reproduje | E16, E15 | Producción |
+| 152 | Varios envíos a la vez del mismo retiro de negocio no se traban entre sí (#1113) | Abierta | No lo reproduje | E1 | TEST |
+| 153 | A quién alcanza y qué impide la sanción a quien administra un grupo; espera decisión del usuario | Abierta | No lo reproduje | E8 | Producción |
+| 154 | El recargo por mora figura en el contrato y el reglamento con cifra, gracia y tope; espera decisión del usuario y legal | Abierta | No lo reproduje | E4 | Producción |
+| 155 | Un solo método de cálculo del IVA para todas las facturas, confirmado por Contabilidad | Abierta | No lo reproduje | E1, E14, E8 | Producción |
+| 156 | El tope del recargo por mora guarda su moneda | Abierta | No lo reproduje | E4 | Producción |
+| 157 | La persona suspendida ve de su expediente solo lo que le corresponde para defenderse | Abierta | No lo reproduje | E17 | Producción |
+| 159 | Al transferir se distingue a dos compañeros con el mismo nombre antes de confirmar | Abierta | No lo reproduje | E1, E2 | TEST |
+| 160 | Un reembolso o una devolución de comisión se puede rechazar con motivo | Abierta | No lo reproduje | E5, E11 | Producción |
+| 161 | Los esquemas de eventos coinciden con lo publicado y el CI lo controla | Abierta | No lo reproduje | T1 | TEST |
+| 163 | Las compras de la empresa desde el importe fijado llevan una firma extra, y el importe lo cambian dos personas | Abierta | No lo reproduje | E14 | Producción |
+| 164 | Los eventos de una misma tanda se publican en el orden en que se escribieron | Abierta | No lo reproduje | T1 | TEST |
+| 166 | Un evento que falla no es pasado por los siguientes del mismo agregado, sin frenar a los demás | Abierta | No lo reproduje | T1 | Producción |
+| 168 | Los avisos de retención y de cribado que llegan antes de tiempo a publicidad no se dan por atendidos | Abierta | No lo reproduje | E3 | Producción |
+| 169 | No se avisa «en espera» una entrega cuyo período ya se completó | Abierta | No lo reproduje | E4 | Producción |
+| 170 | A quien le toca el turno y no tiene cuenta de cobro apta se le avisa antes y cuando queda en espera | Abierta | No lo reproduje | E12 | Producción |
+| 173 | Las alarmas las recibe una persona por la campana y por correo, y se avisa si el evaluador deja de correr | Abierta | No lo reproduje | E6, E13 | TEST |
+| 174 | Cada control que decide si algo pasa da rojo con una falla puesta a propósito | Abierta | No lo reproduje | T1, F1 | TEST |
+| 175 | Todo adaptador bancario pasa una prueba de contrato: misma clave en cada reintento, respuesta perdida y rechazo tardío | Abierta | No lo reproduje | E1, E4 | Producción |
+| 176 | En las listas del backoffice, abrir una ficha justo después de buscar siempre funciona | Abierta | No lo reproduje | E16 | TEST |
+| 177 | El código para confirmar dinero se envía solo con una operación ya comprobada por el servicio que la va a ejecutar | Abierta | No lo reproduje | E17, E1 | Producción |
+| 180 | Lista de reembolsos y reversos en el backoffice, con estado, motivo y dos personas (junto con la 160) | Abierta | No lo reproduje | E11 | Producción |
+| 188 | Quien integra o integró un negocio en los últimos 12 meses no firma la liberación de sus retiros | Abierta | No lo reproduje | E1 | Producción |
 
 ## Fuera de la lista, y también frena
 

@@ -1,15 +1,15 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 17:54 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 18:01 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
-| 1. Ya fusionada en `dev` | 35 |
-| 2. Aprobada, esperando CI y fusión | 21 |
-| 3. Todavía sin aprobar | 38: 29 en revisión, 0 en trabajo y 9 esperando al usuario |
+| 1. Ya fusionada en `dev` | 37 |
+| 2. Aprobada, esperando CI y fusión | 25 |
+| 3. Todavía sin aprobar | 42: 33 en revisión, 0 en trabajo y 9 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 11 |
-| **Total** | **105** |
+| **Total** | **115** |
 
 **Capacidad de TEST:** con la casilla actual, unos 7 grupos completos de 4 personas por día, si nadie usa autenticador (28 códigos por grupo; contado por E17 en el código, no medido). Con autenticador no se gasta correo: quien prueba lo
 activa antes de empezar.
@@ -53,6 +53,8 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **119** · Los topes diario y mensual se aplican a todas las salidas de dinero (#1095)
 - **124** · Un oyente nuevo no se saltea lo publicado antes de su primer arranque (#1102)
 - **145** · El simulador de costos de `/tarifas`, en la web pública, muestra el costo real (#1122)
+- **136** · Garantía restringe por mora con los permisos reales: consulta de sí o no sobre reclamos abiertos, con permiso propio y rastro (#1120)
+- **152** · Varios envíos a la vez del mismo retiro de negocio no se traban entre sí (#1113) (#1113)
 
 ## 2. Aprobada, esperando CI y fusión
 
@@ -77,6 +79,10 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **162** · `notificaciones` puede leer el aviso cuando se apagan los pagos automáticos (#1114)
 - **171** · `identidad` tiene margen de memoria y de conexiones para los ingresos simultáneos (#1143)
 - **165** · Nadie queda con la identidad aprobada y la cuenta trabada (#1140)
+- **133** · Un retiro de negocio autorizado y sin despachar se ve en Tesorería con su antigüedad (TEST); se despacha solo, con las mismas reglas que el de personas (PRODUCCIÓN) (#1129, dentro de #1152)
+- **161** · Los esquemas de eventos coinciden con lo publicado y el CI lo controla (#1147)
+- **164** · Los eventos de una misma tanda se publican en el orden en que se escribieron (#1130)
+- **174** · Cada control que decide si algo pasa da rojo con una falla puesta a propósito (#1142)
 
 ## 3. Todavía sin aprobar
 
@@ -104,6 +110,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **116** · Los documentos de identidad los abre solo Cumplimiento (E13 `-h32` y E7, sin PR)
 - **121-A** · Los cobros y pagos del ERP emiten su aviso y se muestran «sin asentar» (`e14-firma-extra-20261225`, sin PR)
 - **129** · Dar de alta un proveedor de pagos responde bien por la entrada pública (E13 `-h32`, sin PR)
+- **132** · La reversa directa de una compra entregada se rechaza salvo que nazca de un reclamo resuelto; la de un pago con QR queda apagada, por omisión (E5 `-h14`, sin PR)
 - **135** · Un movimiento no se devuelve más de una vez ni por más de su importe, y lo ya excedido queda a la vista de una persona (E11 `-h15`, sin PR)
 - **158** · Identidad tiene topes de correo propios (E17 `-h12`, sin PR)
 - **172** · Una cuota no figura pagada si su plata ya volvió (E11 `-h15`, sin PR)
@@ -111,6 +118,9 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **185** · Disolver un grupo, reemplazar a un integrante y traspasar un cupo quedan apagados con sus propios interruptores, y un intento se rechaza después de instalar (E12 `-h24`, sin subir)
 - **181** · Un reintento de una salida de dinero devuelve el resultado de la primera, aunque otro servicio no responda o se haya cerrado la app (E1 #1146, `-h41` y `-h43`; E6 #1151; faltan E2 `-h4`, E3 y E4)
 - **183** · Un servicio que falla da un mensaje propio y 503, también en los registros (E6 `-h26`, sin PR)
+- **159** · Al transferir se distingue a dos compañeros con el mismo nombre antes de confirmar (#1138 y #1146)
+- **173** · Las alarmas las recibe una persona por la campana y por correo, y se avisa si el evaluador deja de correr (#1141; choca con `dev`)
+- **176** · En las listas del backoffice, abrir una ficha justo después de buscar siempre funciona (#1145)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
 
