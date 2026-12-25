@@ -1,5 +1,6 @@
 package bo.aportaya.entregas.aplicacion;
 
+import bo.aportaya.entregas.dominio.EsperaCreciente;
 import bo.aportaya.entregas.infraestructura.SagaDeEntregaAutomaticaRepositorio;
 import bo.aportaya.entregas.infraestructura.SagaDeEntregaAutomaticaRepositorio.Saga;
 import bo.aportaya.entregas.infraestructura.TurnoDelGrupoRepositorio;
@@ -8,10 +9,13 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,13 +38,29 @@ public class PasosDeEntregaAutomatica {
     private final Datos datos;
     private final SagaDeEntregaAutomaticaRepositorio sagas;
     private final TurnoDelGrupoRepositorio turnos;
+    private final EsperaCreciente espera;
     private final Consumidos consumidos = new Consumidos("entregas");
 
+    @Autowired
     public PasosDeEntregaAutomatica(
-            Datos datos, SagaDeEntregaAutomaticaRepositorio sagas, TurnoDelGrupoRepositorio turnos) {
+            Datos datos,
+            SagaDeEntregaAutomaticaRepositorio sagas,
+            TurnoDelGrupoRepositorio turnos,
+            @Value("${aportaya.entrega-automatica.espera-entre-intentos}") Duration primera,
+            @Value("${aportaya.entrega-automatica.espera-maxima}") Duration maxima,
+            @Value("${aportaya.entrega-automatica.intentos-en-silencio}") int intentosEnSilencio) {
+        this(datos, sagas, turnos, new EsperaCreciente(primera, maxima, intentosEnSilencio));
+    }
+
+    protected PasosDeEntregaAutomatica(
+            Datos datos,
+            SagaDeEntregaAutomaticaRepositorio sagas,
+            TurnoDelGrupoRepositorio turnos,
+            EsperaCreciente espera) {
         this.datos = datos;
         this.sagas = sagas;
         this.turnos = turnos;
+        this.espera = espera;
     }
 
     /** Marca el evento y registra el aviso en la MISMA transaccion. {@code false} si el evento ya se proceso. */
@@ -75,6 +95,20 @@ public class PasosDeEntregaAutomatica {
         });
     }
 
+    /**
+     * Un intento que fallo por algo que puede pasar: se vuelve a probar, cada vez mas espaciado. {@code true} si con este
+     * ya la tiene que ver una persona.
+     */
+    @Transactional
+    public boolean reintentar(Saga saga, String motivo, OffsetDateTime ahora) {
+        int intento = saga.intentos() + 1;
+        boolean aLaVista = espera.aLaVista(intento);
+        return datos.conContexto(contexto(saga.correlationId()), dsl -> {
+            sagas.reintentar(dsl, saga.periodoId(), intento, motivo, ahora.plus(espera.tras(intento)), aLaVista);
+            return aLaVista;
+        });
+    }
+
     /** La espera de un turno sin dueño: queda escrita en la saga, para poder listar que periodos tienen plata retenida. */
     @Transactional
     public void retener(UUID periodoId, String correlationId) {
@@ -90,9 +124,21 @@ public class PasosDeEntregaAutomatica {
         return datos.conContexto(contexto(UUID.randomUUID().toString()), sagas::retenidas);
     }
 
+    /** Cuantas siguen fallando despues de los intentos en silencio, y cuantas terminaron en un rechazo definitivo. */
     @Transactional
-    public List<UUID> iniciadas(OffsetDateTime antesDe, int limite) {
-        return datos.conContexto(contexto(UUID.randomUUID().toString()), dsl -> sagas.iniciadas(dsl, antesDe, limite));
+    public int atascadas() {
+        return datos.conContexto(contexto(UUID.randomUUID().toString()), sagas::atascadas);
+    }
+
+    @Transactional
+    public int fallidas() {
+        return datos.conContexto(contexto(UUID.randomUUID().toString()), sagas::fallidas);
+    }
+
+    @Transactional
+    public List<UUID> iniciadas(OffsetDateTime antesDe, OffsetDateTime ahora, int limite) {
+        return datos.conContexto(
+                contexto(UUID.randomUUID().toString()), dsl -> sagas.iniciadas(dsl, antesDe, ahora, limite));
     }
 
     static ContextoSesion contexto(String correlationId) {

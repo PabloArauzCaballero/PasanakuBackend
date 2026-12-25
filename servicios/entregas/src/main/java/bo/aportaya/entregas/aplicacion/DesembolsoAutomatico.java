@@ -49,10 +49,11 @@ public class DesembolsoAutomatico {
         ESPERA_MEDIDA,
         ESPERA_VALIDACION,
         ESPERA_APORTES,
+        /** Identidad no contesto si hay una medida sobre la persona. */
+        ESPERA_IDENTIDAD,
         SIN_RECAUDO,
         /** El turno ya no tiene dueño: la plata queda en el grupo. */
-        SIN_TITULAR,
-        RECHAZADO
+        SIN_TITULAR
     }
 
     private record Destino(
@@ -89,7 +90,10 @@ public class DesembolsoAutomatico {
         this.reloj = reloj;
     }
 
-    /** Un paso: de la entrega fondeada a la orden enviada. Repetirlo es seguro (clave y estado). */
+    /**
+     * Un paso: de la entrega fondeada a la orden enviada. Repetirlo es seguro (clave y estado). Un codigo que no se
+     * espera aca sale como vino: {@link EntregaAutomatica} decide si es definitivo.
+     */
     public Resultado avanzar(UUID entregaId, UUID periodoId, String metodo, String correlacion) {
         var ctx = PasosDeEntregaAutomatica.contexto(correlacion);
         var proveedor = proveedores.para(metodo);
@@ -98,7 +102,7 @@ public class DesembolsoAutomatico {
         }
         var destino = transaccion.execute(t -> datos.conContexto(ctx, dsl -> mirar(dsl, entregaId)));
         if (destino == null) {
-            return Resultado.RECHAZADO;
+            throw new ErrorDeNegocio(CodigoError.de(28, 1), "Esa entrega no existe.");
         }
         if ("ENTREGADA".equals(destino.estado())) {
             return Resultado.YA_ORDENADA;
@@ -106,9 +110,14 @@ public class DesembolsoAutomatico {
         if (destino.cuenta().isEmpty()) {
             return espera(Resultado.ESPERA_DESTINO, periodoId);
         }
-        boolean retenida = medidas.retieneEntrega(destino.beneficiario().orElseThrow());
-        if (retenida) {
-            return espera(Resultado.ESPERA_MEDIDA, periodoId);
+        switch (medidas.consultar(destino.beneficiario().orElseThrow())) {
+            case RETENIDA -> {
+                return espera(Resultado.ESPERA_MEDIDA, periodoId);
+            }
+            case SIN_RESPUESTA -> {
+                return espera(Resultado.ESPERA_IDENTIDAD, periodoId);
+            }
+            case LIBRE -> {}
         }
         try {
             if (!"AUTORIZADA".equals(destino.estado())) {
@@ -142,7 +151,7 @@ public class DesembolsoAutomatico {
         return new Destino(entrega.estado(), beneficiario, cuenta);
     }
 
-    /** Lo reintentable espera (el barrido lo retoma); lo que cambia la cifra no avanza; el resto pide una persona. */
+    /** Lo reintentable espera (el barrido lo retoma); lo que cambia la cifra no avanza; el resto lo decide la saga. */
     private Resultado traducir(ErrorDeNegocio e, UUID periodoId) {
         CodigoError c = e.codigo();
         if (c.equals(CodigoError.de(28, 2)) || c.equals(CodigoError.de(28, 13))) {
@@ -169,8 +178,7 @@ public class DesembolsoAutomatico {
         if (c.equals(OrdenVivaExistente.CODIGO)) {
             return Resultado.YA_ORDENADA;
         }
-        BITACORA.error("desembolso automatico del periodo {}: RECHAZADO ({})", periodoId, c);
-        return Resultado.RECHAZADO;
+        throw e;
     }
 
     private static Resultado espera(Resultado motivo, UUID periodoId) {

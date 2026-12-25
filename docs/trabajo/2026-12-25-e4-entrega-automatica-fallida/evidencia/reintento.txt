@@ -1,0 +1,13 @@
+H1 — un error pasajero no cierra la entrega (2026-12-25, local, PostgreSQL y Kafka reales; aportes, grupos e identidad son dobles)
+
+Suite de entregas (check, integracion y contratos): rc=0, 531 pruebas, 0 omitidas, 0 fallas. testBarrido PASS. testClasses de todo el repo rc=0.
+  Despues se agrego la comprobacion de las dos medidas: check y CU133*, rc=0.
+
+La prueba detecta el defecto: con AP-CU22-12 otra vez entre los definitivos, CU133ReintentoDeLaEntregaTest da 2 fallas de 6
+  («cuando se generan, el barrido paga una vez»).
+
+Espera medida en la base: 5, 10, 20, 40, 60 y 60 minutos. Al sexto intento, aportaya.entregas.periodos_atascados = 1.
+Orden emitida y cierre de la saga perdido: el reintento deja 1 orden, la misma, y 1 evento desembolso_ordenado.
+401, 403, 429 y 500 de identidad: SIN_RESPUESTA, no «tiene una medida».
+
+El arranque con la entrega automatica prendida lo cubre CU22AntesDeArrancarKafkaTest (Spring completo).
