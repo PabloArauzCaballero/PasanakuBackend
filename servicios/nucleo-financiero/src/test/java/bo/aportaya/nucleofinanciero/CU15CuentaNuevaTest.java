@@ -47,7 +47,8 @@ class CU15CuentaNuevaTest extends BaseDeExtracto {
     }
 
     @Test
-    @DisplayName("rechaza confirmar la apertura de una cuenta ajena: responde como si no existiera; a Soporte no le dice el dia")
+    @DisplayName(
+            "rechaza confirmar la apertura de una cuenta ajena: responde como si no existiera; a Soporte no le dice el dia")
     void ajena() {
         var p = abiertaEl("2026-12-10T09:00:00");
         var otra = persona();

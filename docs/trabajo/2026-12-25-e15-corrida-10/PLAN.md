@@ -19,12 +19,12 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Unir servidor, web y app | Sin choques pendientes; generados al día | `./gradlew testClasses` y `scripts/regenerar.sh` | A MEDIAS: compila; faltan clientes y simulado |
+| H1.S1.M1 | Unir servidor, web y app | Sin choques pendientes; generados al día | `./gradlew testClasses` y `scripts/regenerar.sh` | HECHO |
 | H1.S1.M2 | Esquema y semillas | Aplica en una base vacía; semillas dos veces | pasos 7 a 11 del trabajo «base» de CI | HECHO |
 | H1.S1.M3 | Período anterior a la cuenta | No se emite y dice qué día se abrió | `integrationTest --tests '*CU15CuentaNueva*'` | HECHO |
-| H1.S1.M4 | Suites de núcleo e identidad | 0 fallas | `integrationTest`, `check` | TODO |
-| H1.S1.M5 | Frontend | lint, tipos, pruebas y accesibilidad | `yarn lint`, `typecheck`, `test:front`, `test:a11y` | TODO |
-| H1.S1.M6 | Sumar #995, `-h16` de E5 y #1076 | Mismas pruebas sobre la unión nueva | las anteriores | TODO |
+| H1.S1.M4 | Suites de los servicios tocados, en la punta final | 0 fallas | `integrationTest`, `check` | A MEDIAS: solo el extracto sobre #1162 (`1f9e39bfb`): núcleo 1.094 e identidad 555, 0 fallas |
+| H1.S1.M5 | Frontend | lint, tipos, pruebas y accesibilidad | `yarn lint`, `typecheck`, `test:front`, `test:a11y` | A MEDIAS: en la misma punta, todo pasa; se repite en la final |
+| H1.S1.M6 | Sumar #995, #1076, la 203 de E6, la `-h16` de E5 y la corrida 9 | Mismas pruebas sobre la unión nueva | las anteriores | A MEDIAS: #995 (`92baa2564`) y #1076 (`4711bc003`) unidas y compiladas; las demás no llegaron |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
