@@ -1,10 +1,10 @@
 package bo.aportaya.notificaciones.consumo;
 
-import static bo.aportaya.notificaciones.consumo.ConsumidorDeHechosConsultadosKafka.cuerpo;
-import static bo.aportaya.notificaciones.consumo.ConsumidorDeHechosConsultadosKafka.eventoId;
-import static bo.aportaya.notificaciones.consumo.ConsumidorDeHechosConsultadosKafka.monto;
-import static bo.aportaya.notificaciones.consumo.ConsumidorDeHechosConsultadosKafka.texto;
-import static bo.aportaya.notificaciones.consumo.ConsumidorDeHechosConsultadosKafka.uuid;
+import static bo.aportaya.notificaciones.consumo.LecturaDelEvento.cuerpo;
+import static bo.aportaya.notificaciones.consumo.LecturaDelEvento.eventoId;
+import static bo.aportaya.notificaciones.consumo.LecturaDelEvento.monto;
+import static bo.aportaya.notificaciones.consumo.LecturaDelEvento.texto;
+import static bo.aportaya.notificaciones.consumo.LecturaDelEvento.uuid;
 
 import bo.aportaya.notificaciones.aplicacion.AvisoDeEntregaDevuelta;
 import bo.aportaya.notificaciones.aplicacion.AvisoDeEntregaDevuelta.DesembolsoDevuelto;
