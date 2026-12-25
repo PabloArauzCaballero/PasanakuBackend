@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import org.jooq.DSLContext;
 import org.jooq.Record;
 import org.springframework.stereotype.Component;
@@ -46,6 +47,19 @@ public class VinculosDelSocioRepositorio {
      * de todo el negocio.
      */
     public List<UUID> quienesManejanLaCaja(DSLContext dsl, UUID socioId) {
+        return activosQue(dsl, socioId, a -> a.todasLasSucursales() && a.puede(PermisoDelSocio.BILLETERA_VER));
+    }
+
+    /** Quienes ven las ventas de esa sucursal. Una compra sin sucursal es de todo el negocio. */
+    public List<UUID> quienesAtiendenVentas(DSLContext dsl, UUID socioId, Optional<UUID> sucursalId) {
+        return activosQue(
+                dsl,
+                socioId,
+                a -> a.puede(PermisoDelSocio.VENTAS_VER)
+                        && sucursalId.map(a::alcanza).orElse(a.todasLasSucursales()));
+    }
+
+    private static List<UUID> activosQue(DSLContext dsl, UUID socioId, Predicate<AccesoDelSocio> regla) {
         return dsl
                 .fetch(
                         """
@@ -54,9 +68,7 @@ public class VinculosDelSocioRepositorio {
                         """,
                         socioId)
                 .stream()
-                .filter(f -> accesoDe(dsl, f)
-                        .filter(a -> a.todasLasSucursales() && a.permisos().contains(PermisoDelSocio.BILLETERA_VER))
-                        .isPresent())
+                .filter(f -> accesoDe(dsl, f).filter(regla).isPresent())
                 .map(f -> f.get("usuario_id", UUID.class))
                 .distinct()
                 .toList();

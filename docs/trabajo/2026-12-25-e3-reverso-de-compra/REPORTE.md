@@ -1,6 +1,6 @@
 # Reporte — E3 · Una compra cuyo pago se reversó se ve como revertida
 
-> **AVANCE: 35 / 36 — 97,2 %.**
+> **AVANCE: 40 / 41 — 97,6 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225-h2`, sobre #977
 - Peldaño de evidencia alcanzado: `TESTED`; el corte de tarifas y de núcleo, `VERIFIED` con servicios
@@ -44,6 +44,11 @@
 | H6.S1.M4 | Si núcleo rechaza la marca de la entrega, no se paga | el mismo | PASS |
 | H6.S1.M5 | Métrica `aportaya.publicidad.billetera.credencial_rechazada` | `test --tests '*BilleteraPorHttp*'` | PASS |
 | H6.S1.M6 | Pacto `publicidad-nucleo-financiero-retencion-de-compra`, lado consumidor | `contractTest` | PASS, 23 interacciones con el pacto anterior |
+| H7.S1.M1 | `publicidad.compra_actualizada`: un evento por cada cambio, en la misma transacción | `integrationTest --tests '*AvisosDeCompra*'` | PASS, 6 casos |
+| H7.S1.M2 | «En confirmación» a los 10 minutos, una vez; después, confirmada o no realizada | la misma | PASS |
+| H7.S1.M3 | Solo recibe quien atiende las ventas de esa sucursal, de a 20 personas por evento | la misma | PASS |
+| H7.S1.M4 | Con el reverso antes que el pago no sale «cobraste»; el reverso repetido no avisa de nuevo | `integrationTest --tests '*PagoRevertido*'` | PASS; las dos en rojo antes del arreglo |
+| H7.S1.M5 | Pacto `publicidad-notificaciones-compra-actualizada` y esquema del evento | la prueba lee el pacto | PASS |
 
 ## A medias
 ### H6.S2.M1 — El corte con la consulta real de núcleo
@@ -60,6 +65,7 @@ ninguna dentro de este plan
 sobre la unión con #977 (9f85a84bc):
 publicidad: integrationTest 388 · webTest 206 · test 130 · contractTest 17 · testBarrido 2, fallos 0 
 publicidad, después de H6: integrationTest 396 · webTest 206 · test 131 · contractTest 23 · testBarrido 2, fallos 0
+publicidad, después de H7: integrationTest 402 · webTest 206 · test 131 · contractTest 23 · testBarrido 2, fallos 0
 tarifas: integrationTest 227 · webTest 114 · test 83 · testBarrido 2, fallos 0
 cumplimiento 428 · 138 · 49 · 2, identidad 534 · 243 · 272 · 3 y notificaciones 266 · 63 · 167 · 2, fallos 0
 contratos de todos los servicios, comun-web y barrido general: en verde · verificar_rol_real: salida 0
@@ -79,15 +85,17 @@ evento del mismo reverso conserva la primera fecha.
 - El gateway real con el almacén caído: se probó la respuesta del servicio, no Kong. Las compras siguen contestando 503 con núcleo caído: lo cubre el cambio de Kong (E10).
 - El aviso de la cuenta con núcleo, Kafka y notificaciones reales: el lado de E1 está en su PR y el de E12 en su rama.
 - La pantalla del backoffice que muestra las compras trabadas: la hace E6.
-- La pantalla de la app (E4) y los avisos a las dos partes (con los eventos de compra, E12).
+- La pantalla de la app (E4).
+- Los avisos de compra pasando por Kafka y notificaciones reales: E12 ya lee siete de los diez hechos; le faltan `EN_CONFIRMACION`, `CONFIRMADA` y `NO_REALIZADA`, que hoy ignora sin fallar.
 
 ## Desvíos del plan
-ninguno
+- Los avisos estaban fuera de alcance; entraron como H7 a pedido de la orquestadora.
 
 ## Riesgos residuales y deuda
 - Si núcleo dice que no hay nada, la compra se cierra y recién después un pedido en vuelo aparta el saldo **y** su respuesta también se pierde, ese saldo vuelve solo a los 7 días. Hace falta que un pedido tarde más de 2 minutos en llegar.
 - El portal todavía no tiene una pantalla de soporte a la que enlazar: se explica qué pasó, sin enlace.
 - `transaccion_reversada` con origen `COMPRA_A_ALIADO` y una retención desconocida va a la cola muerta: alguien tiene que mirarla.
+- El esquema de los eventos no se regeneró entero: el extractor cambia otros 35 archivos, de otros servicios. Se agregó solo el de este evento.
 
 ## Decisiones y ambigüedades
 | Pregunta para el usuario | Supuesto tomado |

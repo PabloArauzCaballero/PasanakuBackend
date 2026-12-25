@@ -154,17 +154,29 @@ public final class ComprasAMediasRepositorio {
      * Anota que el pago de la compra de esa retencion se reverso. No exige {@code PAGADA}: publicidad puede enterarse del
      * pago despues que del reverso. Ni el estado ni el stock cambian: el producto se entrego. Repetirlo conserva la primera.
      */
-    public Optional<UUID> pagoRevertido(DSLContext dsl, UUID retencionId, OffsetDateTime ahora) {
+    public Optional<Reverso> pagoRevertido(DSLContext dsl, UUID retencionId, OffsetDateTime ahora) {
         return Optional.ofNullable(dsl.fetchOne(
                         """
                         UPDATE publicidad.compra_a_aliado
                            SET pago_revertido_en = COALESCE(pago_revertido_en, ?::timestamptz), actualizada_en = ?::timestamptz
-                         WHERE retencion_id = ?::uuid RETURNING id
+                         WHERE retencion_id = ?::uuid RETURNING id, pago_revertido_en = ?::timestamptz AS primero
                         """,
                         ahora,
                         ahora,
-                        retencionId))
-                .map(f -> f.get("id", UUID.class));
+                        retencionId,
+                        ahora))
+                .map(f -> new Reverso(f.get("id", UUID.class), f.get("primero", Boolean.class)));
+    }
+
+    /** {@code primero}: falso si esa compra ya se sabia revertida. */
+    public record Reverso(UUID compraId, boolean primero) {}
+
+    /** Si el reverso de su pago ya se conoce. */
+    public boolean estaRevertida(DSLContext dsl, UUID compraId) {
+        return !dsl.fetch(
+                        "SELECT 1 FROM publicidad.compra_a_aliado WHERE id = ?::uuid AND pago_revertido_en IS NOT NULL",
+                        compraId)
+                .isEmpty();
     }
 
     /** Deja escrito que quien compro la cancelo: desde aca la entrega no se confirma. Repetirlo conserva el primero. */

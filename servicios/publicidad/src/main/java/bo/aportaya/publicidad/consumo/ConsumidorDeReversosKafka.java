@@ -5,6 +5,8 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
+import bo.aportaya.publicidad.aplicacion.AvisosDeCompra;
+import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio;
 import bo.aportaya.publicidad.infraestructura.ComprasAMediasRepositorio;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -35,12 +37,21 @@ public class ConsumidorDeReversosKafka {
     static final String CONSUMIDOR = "publicidad.compras.transaccion_reversada";
 
     private final Datos datos;
+    private final AvisosDeCompra avisos;
+    private final CompraAAliadoRepositorio todas;
     private final Reloj reloj;
     private final TransactionTemplate transaccion;
     private final ComprasAMediasRepositorio compras = new ComprasAMediasRepositorio();
     private final Consumidos consumidos = new Consumidos("publicidad");
 
-    public ConsumidorDeReversosKafka(Datos datos, PlatformTransactionManager tx, Reloj reloj) {
+    public ConsumidorDeReversosKafka(
+            Datos datos,
+            CompraAAliadoRepositorio todas,
+            AvisosDeCompra avisos,
+            PlatformTransactionManager tx,
+            Reloj reloj) {
+        this.todas = todas;
+        this.avisos = avisos;
         this.datos = datos;
         this.reloj = reloj;
         this.transaccion = new TransactionTemplate(tx);
@@ -71,10 +82,17 @@ public class ConsumidorDeReversosKafka {
                 return false; // ya procesado
             }
             var ahora = OffsetDateTime.ofInstant(reloj.ahora(), ZoneOffset.UTC);
-            UUID compra = Datos.comoSistema(dsl, () -> compras.pagoRevertido(dsl, retencionId, ahora))
-                    .orElseThrow(
-                            () -> new IllegalStateException("reverso de una retencion sin compra: " + retencionId));
-            BITACORA.info("compra {}: su pago se reverso", compra);
+            Datos.comoSistema(dsl, () -> {
+                var reverso = compras.pagoRevertido(dsl, retencionId, ahora)
+                        .orElseThrow(
+                                () -> new IllegalStateException("reverso de una retencion sin compra: " + retencionId));
+                if (reverso.primero()) {
+                    var compra = todas.ver(dsl, reverso.compraId()).orElseThrow();
+                    avisos.decir(dsl, compra, AvisosDeCompra.Hecho.PAGO_REVERTIDO, sistema);
+                }
+                BITACORA.info("compra {}: su pago se reverso", reverso.compraId());
+                return null;
+            });
             return true;
         })));
     }

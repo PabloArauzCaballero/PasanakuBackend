@@ -3,6 +3,7 @@ package bo.aportaya.publicidad.aplicacion;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.publicidad.aplicacion.AvisosDeCompra.Hecho;
 import bo.aportaya.publicidad.dominio.BilleteraDeCompras;
 import bo.aportaya.publicidad.dominio.BilleteraDeCompras.Respuesta;
 import bo.aportaya.publicidad.dominio.BilleteraDeCompras.Resultado;
@@ -37,16 +38,19 @@ final class CierreDeCompra {
     private final ComprasAMediasRepositorio aMedias;
     private final BilleteraDeCompras billetera;
     private final OperacionesDeCompra operaciones;
+    private final AvisosDeCompra avisos;
 
     CierreDeCompra(
             CU139ComprarAAliado cu,
             CompraAAliadoRepositorio compras,
             ComprasAMediasRepositorio aMedias,
-            BilleteraDeCompras billetera) {
+            BilleteraDeCompras billetera,
+            AvisosDeCompra avisos) {
         this.cu = cu;
         this.compras = compras;
         this.aMedias = aMedias;
         this.billetera = billetera;
+        this.avisos = avisos;
         this.operaciones = new OperacionesDeCompra(compras);
     }
 
@@ -55,11 +59,16 @@ final class CierreDeCompra {
      * apartado sin compra: se devuelve en el momento, y esa compra ya no se reabre: con su clave, nucleo contestaria esta misma
      * retencion, ya devuelta.
      */
-    Compra apartada(Compra compra, Respuesta r, OffsetDateTime vence, ContextoSesion ctx) {
+    Compra apartada(Compra compra, Respuesta r, OffsetDateTime vence, boolean seSupoSola, ContextoSesion ctx) {
         UUID retencion = r.referenciaId().orElseThrow();
         Compra despues = cu.enTransaccion(ctx, dsl -> {
             compras.bloqueada(dsl, compra.id()); // reabrirla y devolver este saldo no pueden cruzarse
-            compras.retenida(dsl, compra.id(), retencion, r.expiraEn().orElse(vence), cu.ahora());
+            if (compras.retenida(dsl, compra.id(), retencion, r.expiraEn().orElse(vence), cu.ahora())) {
+                avisos.decir(dsl, compra, Hecho.APARTADA, ctx);
+                if (seSupoSola) {
+                    avisos.decir(dsl, compra, Hecho.CONFIRMADA, ctx);
+                }
+            }
             aMedias.noReabrir(dsl, compra.id(), cu.ahora());
             return compras.ver(dsl, compra.id()).orElseThrow();
         });
@@ -106,7 +115,7 @@ final class CierreDeCompra {
         boolean vencio = r.resultado() == Resultado.YA_CERRADA
                 && compra.expiraEn().filter(v -> !v.isAfter(cu.ahora())).isPresent();
         return cu.enTransaccion(ctx, dsl -> {
-            liberada(dsl, compra, List.of("RETENIDA"), vencio ? VENCIDA : CANCELADA);
+            liberada(dsl, compra, List.of("RETENIDA"), vencio ? VENCIDA : CANCELADA, ctx);
             Compra despues = compras.ver(dsl, compra.id()).orElseThrow();
             if (!"LIBERADA".equals(despues.estado())) {
                 throw enOtroEstado(despues);
@@ -121,7 +130,7 @@ final class CierreDeCompra {
      * PENDIENTE_RETENCION, sin retencion). Si ya estaba cerrada, el UPDATE no toca nada. La deduplicacion por evento la
      * hace el consumidor.
      */
-    boolean alLiberarseLaRetencion(DSLContext dsl, UUID compraId, UUID retencionId) {
+    boolean alLiberarseLaRetencion(DSLContext dsl, UUID compraId, UUID retencionId, ContextoSesion ctx) {
         return compras.bloqueada(dsl, compraId)
                 .filter(c -> c.retencionId().map(retencionId::equals).orElse(true))
                 .map(c -> {
@@ -133,7 +142,8 @@ final class CierreDeCompra {
                             dsl,
                             c,
                             List.of("RETENIDA", "ENTREGA_CONFIRMADA"),
-                            c.cancelacionPedidaEn().isPresent() ? CANCELADA : VENCIDA);
+                            c.cancelacionPedidaEn().isPresent() ? CANCELADA : VENCIDA,
+                            ctx);
                 })
                 .orElse(false);
     }
@@ -148,13 +158,13 @@ final class CierreDeCompra {
         switch (consulta.hallazgo()) {
             case APARTADA -> {
                 var vence = consulta.expiraEn().orElseThrow();
-                apartada(compra, Respuesta.hecho(consulta.retencionId().orElseThrow(), vence), vence, ctx);
+                apartada(compra, Respuesta.hecho(consulta.retencionId().orElseThrow(), vence), vence, true, ctx);
             }
             case DEVUELTA ->
                 cu.enTransaccion(
                         ctx,
                         dsl -> alLiberarseLaRetencion(
-                                dsl, compra.id(), consulta.retencionId().orElseThrow()));
+                                dsl, compra.id(), consulta.retencionId().orElseThrow(), ctx));
             case NINGUNA -> sinRespuesta(compra, ctx);
             case NO_DISPONIBLE -> {
                 if (cu.ahora().isBefore(limite)) {
@@ -167,24 +177,32 @@ final class CierreDeCompra {
 
     /** No se aparto nada, o ya se habria liberado solo: se cierra y vuelve el stock. */
     boolean sinRespuesta(Compra compra, ContextoSesion ctx) {
-        return cu.enTransaccion(
-                ctx,
-                dsl -> compras.cerrar(
-                        dsl,
-                        compra.id(),
-                        List.of("PENDIENTE_RETENCION"),
-                        "RECHAZADA",
-                        Optional.of(RechazoDeCompra.SIN_RESPUESTA),
-                        true,
-                        cu.ahora()));
+        return cu.enTransaccion(ctx, dsl -> {
+            boolean cerro = compras.cerrar(
+                    dsl,
+                    compra.id(),
+                    List.of("PENDIENTE_RETENCION"),
+                    "RECHAZADA",
+                    Optional.of(RechazoDeCompra.SIN_RESPUESTA),
+                    true,
+                    cu.ahora());
+            if (cerro) {
+                avisos.decir(dsl, compra, Hecho.NO_REALIZADA, ctx);
+            }
+            return cerro;
+        });
     }
 
     static ErrorDeNegocio cancelandose() {
         return new ErrorDeNegocio(CodigoError.de(139, 6), "Quien compro pidio cancelar esta compra: no se entrega.");
     }
 
-    private boolean liberada(DSLContext dsl, Compra c, List<String> desde, String motivo) {
-        return compras.cerrar(dsl, c.id(), desde, "LIBERADA", Optional.of(motivo), true, cu.ahora());
+    private boolean liberada(DSLContext dsl, Compra c, List<String> desde, String motivo, ContextoSesion ctx) {
+        boolean cerro = compras.cerrar(dsl, c.id(), desde, "LIBERADA", Optional.of(motivo), true, cu.ahora());
+        if (cerro) {
+            avisos.decir(dsl, c, Hecho.valueOf(motivo), ctx);
+        }
+        return cerro;
     }
 
     private static ErrorDeNegocio enOtroEstado(Compra c) {

@@ -6,7 +6,7 @@
 
 ## Alcance
 - IN: consumir `nucleo_financiero.transaccion_reversada`, guardar la fecha, mostrarla en los dos contratos y en el portal, y el pacto.
-- OUT: los avisos (van con los eventos de compra), la pantalla de la app (E4), devolver stock, y quién asume la pérdida.
+- OUT: el texto y el envío de los avisos (E12), la pantalla de la app (E4), devolver stock, y quién asume la pérdida.
 - Ambigüedades registradas: ¿quién asume la pérdida si el negocio ya entregó, y puede reclamar? A confirmar con el usuario. Supuesto: solo se muestra.
 
 ## Hallazgos
@@ -119,6 +119,20 @@ Causa: tarifas reservaba la clave por 24 horas; si moría cotizando, cada reinte
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H6.S2.M1 | El corte con la consulta real de núcleo | la compra pasa a RETENIDA sola, una retención | `recorridos_t2.py <TMP> r5` con la rama -h41 de E1 | A MEDIAS: el lado de publicidad está hecho y probado con PostgreSQL real y núcleo simulado en los tres niveles del contrato (correcto, límite e inválido); falta la ruta de núcleo |
+
+## H7 — Ninguna compra queda en silencio (pedido de la orquestadora, con E12)
+**CA:** Dada una compra, cuando le pasa algo que importa, entonces quien compró y quienes atienden las ventas de esa sucursal pueden recibir un aviso, una sola vez; si queda en confirmación, a quien compró se le dice que no compre de nuevo. **DoD:** los comandos de la tabla. **Estado:** HECHO
+
+### H7.S1 — Evento `publicidad.compra_actualizada`
+**CA:** ver H7. **DoD:** los comandos de la tabla. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H7.S1.M1 | Cada cambio de la compra se publica una vez, en su misma transacción | comprar, entregar, cobrar, cancelar, vencer y rechazo del pago, repetidos, dan un evento cada uno | `integrationTest --tests '*AvisosDeCompra*'` → verde | HECHO |
+| H7.S1.M2 | En confirmación, y cómo terminó | un aviso a los 10 minutos; después, confirmada o no realizada | mismo comando → verde | HECHO |
+| H7.S1.M3 | Solo a quien atiende esa sucursal | 21 personas dan 2 eventos; otra sucursal o vínculo revocado, nada | mismo comando → verde | HECHO |
+| H7.S1.M4 | Nadie recibe «cobraste» después de «se revirtió» | si el reverso llega antes que el pago, solo sale el reverso | `integrationTest --tests '*PagoRevertido*'` → verde | HECHO |
+| H7.S1.M5 | Pacto y esquema del evento | la prueba compara el evento con los campos del pacto | mismo comando → verde | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

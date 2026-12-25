@@ -40,7 +40,12 @@ class CU139PagoRevertidoTest extends BaseDeCompras {
     void prepararCaso() {
         var datos = new Datos(dsl);
         var tx = transaccion.getTransactionManager();
-        reversos = new ConsumidorDeReversosKafka(datos, tx, Reloj.delSistema());
+        reversos = new ConsumidorDeReversosKafka(
+                datos,
+                new bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio(),
+                avisos(),
+                tx,
+                Reloj.delSistema());
         ventas = new VentasDelSocio(
                 new TransaccionDeSocios(datos, tx), new RolesDelSocio(new VinculosDelSocioRepositorio()));
         misCompras = new ConsultarMisCompras(datos, new MisComprasRepositorio(), new SucursalesRepositorio(), tx);
@@ -100,6 +105,8 @@ class CU139PagoRevertidoTest extends BaseDeCompras {
         assertThat(comoLaVeQuienCompro()).isEqualTo(comoLaVeElNegocio());
         assertThat(estado(compra.compraId())).as("la entrega ocurrio igual").isEqualTo("PAGADA");
         assertThat(stockReservado(oferta)).isEqualTo(stock);
+        assertThat(hechosDe(compra.compraId()))
+                .containsExactly("APARTADA", "ENTREGADA", "PAGO_ACREDITADO", "PAGO_REVERTIDO");
     }
 
     @Test
@@ -114,6 +121,7 @@ class CU139PagoRevertidoTest extends BaseDeCompras {
         assertThat(reversos.procesar(id, UUID.randomUUID(), evento)).isFalse();
         assertThat(llega(evento)).isTrue();
         assertThat(comoLaVeElNegocio()).isEqualTo(primera);
+        assertThat(hechosDe(compra.compraId())).containsOnlyOnce("PAGO_REVERTIDO");
     }
 
     @Test
@@ -130,6 +138,9 @@ class CU139PagoRevertidoTest extends BaseDeCompras {
         confirmar(compra, UUID.randomUUID().toString(), representante);
         assertThat(estado(compra.compraId())).isEqualTo("PAGADA");
         assertThat(comoLaVeElNegocio()).isPresent();
+        assertThat(hechosDe(compra.compraId()))
+                .as("nadie recibe «cobraste» después de saber que se revirtió")
+                .containsExactly("APARTADA", "ENTREGADA", "PAGO_REVERTIDO");
     }
 
     @Test

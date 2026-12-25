@@ -3,6 +3,7 @@ package bo.aportaya.publicidad.aplicacion;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.publicidad.aplicacion.AvisosDeCompra.Hecho;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.BilleteraNoDisponible;
 import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio.Compra;
 import bo.aportaya.publicidad.infraestructura.ComprasAMediasRepositorio;
@@ -27,6 +28,7 @@ final class PendientesDeCompra {
     private final EntregaDeCompra entrega;
     private final CierreDeCompra cierre;
     private final EsperaDeReintentos espera;
+    private final AvisosDeCompra avisos;
     private final int diasDeRetencion;
 
     PendientesDeCompra(
@@ -35,12 +37,14 @@ final class PendientesDeCompra {
             EntregaDeCompra entrega,
             CierreDeCompra cierre,
             EsperaDeReintentos espera,
+            AvisosDeCompra avisos,
             int diasDeRetencion) {
         this.cu = cu;
         this.compras = compras;
         this.entrega = entrega;
         this.cierre = cierre;
         this.espera = espera;
+        this.avisos = avisos;
         this.diasDeRetencion = diasDeRetencion;
     }
 
@@ -93,6 +97,9 @@ final class PendientesDeCompra {
             var proximo = cu.ahora().plus(espera.despuesDe(fallidos, fallo));
             cu.enTransaccion(sistema, dsl -> {
                 compras.postergar(dsl, c.id(), fallidos, proximo);
+                if ("PENDIENTE_RETENCION".equals(c.estado()) && fallidos == espera.avisarDesde()) {
+                    avisos.decir(dsl, c, Hecho.EN_CONFIRMACION, sistema); // una vez: cuando ya cuenta como trabada
+                }
                 return codigo.map(k -> compras.anotarError(dsl, c.id(), k)).orElse(false);
             });
             // Solo la clase del fallo: su mensaje puede traer datos de otra capa (regla 90.2.1).
