@@ -65,6 +65,8 @@ normas: [Consumidor financiero, gobernanza del grupo]
 
 ## Contrato · `openapi/grupos.yaml`
 
+`GET /grupos/mis-retiros` (`listarMisRetirosDeGrupos`): qué pasa con lo que aportó quien se fue y desde cuándo puede esperarlo.
+
 ```ts
 export const EntradaCU65 = z.object({
   claveIdempotencia: z.string().uuid(),
@@ -183,6 +185,10 @@ Entonces grupos contesta que de nadie, y con dueño lo nombra
 Dado quien se retiró y terminó cobrando su turno
 Cuando el grupo termina
 Entonces no se le anuncia además la devolución
+
+Dado alguien que se retira con plata a favor
+Cuando mira sus retiros
+Entonces ve que espera al cierre, cuánto y desde cuándo, y nadie más lo ve
 
 Dado un grupo que termina con alguien retirado
 Cuando corre el aviso del reparto

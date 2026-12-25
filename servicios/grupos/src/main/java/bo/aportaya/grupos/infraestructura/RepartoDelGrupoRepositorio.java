@@ -28,8 +28,11 @@ public class RepartoDelGrupoRepositorio {
     /** Terminados con alguien que se fue a los que les falta ese dato: no se reparten solos, los tiene que ver una persona. */
     public int sinDatoDeEntrega(DSLContext dsl) {
         return dsl.fetchOne(
-                        "SELECT count(*) FROM grupos.grupo g WHERE g.estado = 'FINALIZADO' AND " + SIN_DATO_DE_ENTREGA
-                                + " AND EXISTS (SELECT 1 FROM grupos.participante p WHERE p.grupo_id = g.id AND p.estado = 'RETIRADO')")
+                        """
+                        SELECT count(*) FROM grupos.grupo g WHERE g.estado = 'FINALIZADO' AND %s
+                           AND EXISTS (SELECT 1 FROM grupos.participante p WHERE p.grupo_id = g.id AND p.estado = 'RETIRADO')
+                        """
+                                .formatted(SIN_DATO_DE_ENTREGA))
                 .get(0, Integer.class);
     }
 
