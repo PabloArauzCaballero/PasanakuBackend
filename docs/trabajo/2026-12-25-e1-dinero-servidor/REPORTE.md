@@ -38,7 +38,7 @@ Comando de cada fila: `./gradlew :servicios:<servicio>:<tarea> --tests '<clase>'
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H4.S2.M12 | TODO | Nada externo: confirmar la cuota pagada con saldo (`aportes`) |
-| H4.S2.M6 | TODO | Que E2 y E3 estén en `dev` |
+| H4.S2.M6 | TODO | El cambio está escrito en `…-h7`. E1 abre el PR y F1 lo fusiona, junto con las apps de E2 y E4 y `publicidad` de E3, y con el pacto publicidad → nucleo en verde |
 | H4.S2.M7 | TODO | Que E7 se fusione |
 
 ## Hallazgos corregidos
@@ -104,7 +104,7 @@ Riesgo residual: en TEST los dos interruptores quedan apagados hasta que la app 
 - **Saltos.** Retiro: nucleo → entregas (cuenta) y tarifas (costo). Pago a un negocio: nucleo → publicidad (¿activo?) y tarifas (comisión). Todos fuera de la transacción, con tiempo máximo y circuito.
 - **Contrato.** Con `entregas`, las dos mitades del pacto. Con `publicidad`, solo la mitad consumidora: la productora es de publicidad.
 - **Duplicado.** El mismo pedido dos veces y en paralelo, y dos réplicas del despacho a la vez: un solo efecto.
-- **Contrato con `tarifas`.** Las dos mitades del pacto `nucleo-financiero-tarifas-pago-por-qr-y-retiro.json`.
+- **Contrato con `tarifas`.** Las dos mitades del pacto `nucleo-financiero-tarifas-pago-por-qr-y-retiro.json`: cotizar un pago, un retiro y una recarga, y aceptar el precio (una vez, otra vez y el de otra cuenta).
 - **Dependido caído.** Se probó con un servidor local que tarda, contesta 500 o está apagado: el retiro y el pago se rechazan sin tocar el saldo.
 - **Qué queda inconsistente.** Si el proveedor no contesta, la orden queda EN_PROCESO con el saldo retenido y el despacho vuelve a preguntar cada 30 segundos.
 

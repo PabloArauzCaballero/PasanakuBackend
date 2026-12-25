@@ -123,7 +123,7 @@ No verificado: el texto completo de EMVCo y del conjunto de códigos externos de
 | H4.S2.M10 | Cotizar retiro y recarga con los nombres del catálogo de `tarifas` (hallazgo de T2) | Con una tarifa cargada en el catálogo, se cobra | `integrationTest --tests '*ContraTarifasReal*'` PASS | HECHO (`evidencia/regresion-5.txt`) |
 | H4.S2.M11 | 24 horas de espera para una cuenta nueva (decisión del usuario): unidad, borde y cómo se carga | 23:59 rechaza, 24:00 deja, y el rechazo dice desde cuándo | `:servicios:nucleo-financiero:integrationTest --tests '*CU11RetiroRechazado*'` PASS | HECHO (`evidencia/regresion-5.txt`) |
 | H4.S2.M12 | Segunda confirmación al pagar una cuota con saldo (`PAGO_CUOTA`, decisión del usuario) | Sin ella no se mueve saldo | pruebas de `aportes` e identidad | TODO: PR siguiente |
-| H4.S2.M6 | Volver a encender los dos interruptores en TEST | Los dos en `true` en el compose desplegado | `python3 scripts/generar_compose.py --coolify` sin diff | TODO: lo destraba que E2 y E3 estén en `dev`; F1 avisa |
+| H4.S2.M6 | Encender los dos interruptores en TEST: la omisión de `docker-compose.coolify.yml` pasa a `true` | Los dos en `true` en el compose desplegado | `python3 scripts/generar_compose.py --coolify` sin diff | TODO: escrito en la rama `…-h7`. **Quién:** E1 abre el PR y F1 lo fusiona. **Cuándo:** junto con la app de E2 (`-h3`), la de E4 (`-h2`) y `publicidad` de E3, y con el pacto publicidad → nucleo en verde. Antes, una app vieja no sabría pedir el código |
 | H4.S2.M7 | El correo del código dice qué se autoriza | Un texto por operación, sin cuenta ni importe | `:servicios:identidad:test --tests '*PlantillaCorreo*'` PASS | TODO: PR aparte, después de que E7 se fusione |
 
 ## H5 — Libro de asientos para operadores

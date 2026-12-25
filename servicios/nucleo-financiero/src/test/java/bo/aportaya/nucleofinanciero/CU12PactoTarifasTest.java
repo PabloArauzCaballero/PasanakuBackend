@@ -51,6 +51,18 @@ class CU12PactoTarifasTest extends BaseDeNegocioPorQr {
         return ejemplo;
     }
 
+    /** Tarifas contesta a la aceptacion lo que dice el pacto. */
+    private void contestaLaAceptacion(String id) throws IOException {
+        var i = interaccion(id);
+        var r = i.path("respuesta");
+        otros.contesta(
+                i.at("/peticion/ruta").asText(),
+                r.path("estado").asInt(),
+                r.has("ejemplo")
+                        ? r.path("ejemplo").toString()
+                        : "{\"codigo\":\"" + r.path("codigo").asText() + "\",\"mensaje\":\"del pacto\"}");
+    }
+
     /** Lo enviado es el cuerpo del pacto, salvo el identificador de cada caso. */
     private void enviadoComoElPacto(String id) throws IOException {
         assertThat(otros.cotizaciones).isNotEmpty();
@@ -82,23 +94,24 @@ class CU12PactoTarifasTest extends BaseDeNegocioPorQr {
         assertThat(saldos(billetera)).isEqualTo("880.00/0.00");
     }
 
-    @Test
-    @DisplayName(
-            "reintento · pacto del retiro con costo: el precio que se mostro es el que se cobra, y las dos veces se cotiza con la misma clave")
-    void retiroConCosto() throws Exception {
-        var ejemplo = contestaElEjemplo("retiro-con-costo");
-        UUID destino = cuentaDeCobroLista();
-        UUID clave = UUID.randomUUID();
+    private Http cotizar(String operacion, String monto, UUID clave) {
         var vista = enviar(
                 persona,
                 "/billetera/cotizaciones",
                 clave,
                 """
-                {"operacion":"RETIRO","cuentaBilleteraId":"%s","monto":{"monto":"100.00","moneda":"BOB"}}"""
-                        .formatted(billetera));
+                {"operacion":"%s","cuentaBilleteraId":"%s","monto":{"monto":"%s","moneda":"BOB"}}"""
+                        .formatted(operacion, billetera, monto));
         assertThat(vista.estado()).as(vista.crudo()).isEqualTo(200);
+        return vista;
+    }
 
-        var retiro = enviar(
+    private Http retirarConElPrecioVisto() {
+        UUID destino = cuentaDeCobroLista();
+        UUID clave = UUID.randomUUID();
+        var vista = cotizar("RETIRO", "100.00", clave);
+
+        return enviar(
                 persona,
                 "/billetera/retiros",
                 clave,
@@ -110,6 +123,14 @@ class CU12PactoTarifasTest extends BaseDeNegocioPorQr {
                                 destino,
                                 vista.json().path("cotizacionId").asText(),
                                 evidencia(destino, "100.00", clave)));
+    }
+
+    @Test
+    @DisplayName(
+            "reintento · pacto del retiro con costo: el precio que se mostro es el que se cobra, y las dos veces se cotiza con la misma clave")
+    void retiroConCosto() throws Exception {
+        var ejemplo = contestaElEjemplo("retiro-con-costo");
+        var retiro = retirarConElPrecioVisto();
 
         assertThat(retiro.estado()).as(retiro.crudo()).isEqualTo(201);
         assertThat(retiro.json().at("/costoRetiro/monto")).isEqualTo(ejemplo.at("/montoTotal/monto"));
@@ -162,5 +183,38 @@ class CU12PactoTarifasTest extends BaseDeNegocioPorQr {
                 .doesNotContainIgnoringCase("no se te cobro")
                 .contains("mismo comprobante");
         assertThat(pagosDe(persona)).isZero();
+    }
+
+    @Test
+    @DisplayName("cuadre · pacto de la recarga: cotiza ORDEN_RECARGA y muestra el costo que tarifas contesto")
+    void recarga() throws Exception {
+        var ejemplo = contestaElEjemplo("recarga-con-costo");
+
+        var vista = cotizar("RECARGA", "200.00", UUID.randomUUID());
+
+        assertThat(vista.json().at("/costoTotal/monto")).isEqualTo(ejemplo.at("/montoTotal/monto"));
+        enviadoComoElPacto("recarga-con-costo");
+    }
+
+    @Test
+    @DisplayName("reintento · el precio que ya estaba aceptado no frena el retiro")
+    void aceptadaOtraVez() throws Exception {
+        contestaElEjemplo("retiro-con-costo");
+        contestaLaAceptacion("aceptar-otra-vez");
+
+        var retiro = retirarConElPrecioVisto();
+
+        assertThat(retiro.estado()).as(retiro.crudo()).isEqualTo(201);
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · si tarifas no acepta la cotizacion porque es de otra cuenta, no se retira nada (AP-CU11-11)")
+    void aceptarLaAjena() throws Exception {
+        contestaElEjemplo("retiro-con-costo");
+        contestaLaAceptacion("aceptar-la-de-otra-cuenta");
+
+        assertThat(retirarConElPrecioVisto().codigo()).isEqualTo("AP-CU11-11");
+        assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
     }
 }
