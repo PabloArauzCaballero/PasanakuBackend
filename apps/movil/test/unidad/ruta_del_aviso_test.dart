@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:aportaya_movil/navegacion/ruta_del_aviso.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,6 +19,42 @@ void main() {
     ]) {
       test('$entrada → $esperada', () {
         expect(rutaDelAviso(entrada), esperada);
+      });
+    }
+  });
+
+  group('destinos de los avisos del servidor', () {
+    test('cada destino que el servidor puede mandar se abre', () {
+      // La lista real del servidor, no una copia: si allá se suma uno, esto falla.
+      final fuente = File(
+        '../../servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/'
+        'dominio/AvisoEnPantallaBloqueada.java',
+      ).readAsStringSync();
+      final delServidor = RegExp(
+        r'static final String \w+ = "(/[^"]+)"',
+      ).allMatches(fuente).map((m) => m.group(1)!).toSet();
+      expect(delServidor, hasLength(10));
+      for (final ruta in delServidor) {
+        expect(rutaDelAviso(ruta), ruta, reason: ruta);
+      }
+      expect(delServidor, containsAll(destinosDeAvisos));
+    });
+
+    for (final (nombre, entrada) in <(String, String)>[
+      ('desconocido', '/tablero'),
+      ('con ..', '/conversaciones/../identidad/baja'),
+      ('con .. codificado', '/conversaciones/%2e%2e/identidad/baja'),
+      ('con consulta', '/billetera/extracto?cuenta=otra'),
+      ('otro host', 'https://evil.com/conversaciones'),
+      ('host relativo', '//evil.com/conversaciones'),
+      ('solo empieza parecido', '/conversacionesx'),
+      ('cuelga de uno permitido', '/pasanaku/grupos/nuevo'),
+      ('pagar', '/billetera/pagar'),
+      ('retirar', '/billetera/retirar'),
+      ('transferir', '/billetera/transferir'),
+    ]) {
+      test('$nombre → null', () {
+        expect(rutaDelAviso(entrada), isNull);
       });
     }
   });
