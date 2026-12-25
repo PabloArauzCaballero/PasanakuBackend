@@ -29,8 +29,8 @@ class CU49RechazosTest extends BaseDeCumplimiento {
         hoy = LocalDate.now(ZoneOffset.UTC);
     }
 
-    private EntradaDesignacion designacion(UUID usuario, String tipo, Set<String> roles) {
-        return new EntradaDesignacion(usuario, tipo, hoy, "ACTA-DIR-" + tipo, roles);
+    private EntradaDesignacion designacion(UUID usuario, String tipo, Set<String> permisos) {
+        return new EntradaDesignacion(usuario, tipo, hoy, "ACTA-DIR-" + tipo, permisos);
     }
 
     @Test
@@ -39,7 +39,7 @@ class CU49RechazosTest extends BaseDeCumplimiento {
         // La designacion conserva su acta y su fecha: sin ellas, nadie puede probar
         // desde cuando esta persona responde ante el regulador.
         var salida = transaccion.execute(
-                t -> oficialCU.designar(designacion(fixtura.usuario(), "TITULAR", Set.of("CUMPLIMIENTO")), ctx));
+                t -> oficialCU.designar(designacion(fixtura.usuario(), "TITULAR", Set.of("CUMPLIMIENTO_CASOS")), ctx));
 
         assertThat(contar(
                         """
@@ -54,7 +54,7 @@ class CU49RechazosTest extends BaseDeCumplimiento {
     @DisplayName("rechaza por R-AUD-04")
     void rechazaRAUD04() {
         var salida = transaccion.execute(
-                t -> oficialCU.designar(designacion(fixtura.usuario(), "TITULAR", Set.of("CUMPLIMIENTO")), ctx));
+                t -> oficialCU.designar(designacion(fixtura.usuario(), "TITULAR", Set.of("CUMPLIMIENTO_CASOS")), ctx));
 
         assertThat(contar(
                         """
@@ -72,9 +72,9 @@ class CU49RechazosTest extends BaseDeCumplimiento {
         // La baja no borra al oficial saliente: queda con su fecha. Borrarlo dejaria un
         // periodo sin nadie responsable en el papel.
         transaccion.execute(
-                t -> oficialCU.designar(designacion(fixtura.usuario(), "TITULAR", Set.of("CUMPLIMIENTO")), ctx));
+                t -> oficialCU.designar(designacion(fixtura.usuario(), "TITULAR", Set.of("CUMPLIMIENTO_CASOS")), ctx));
         transaccion.execute(
-                t -> oficialCU.designar(designacion(fixtura.usuario(), "SUPLENTE", Set.of("CUMPLIMIENTO")), ctx));
+                t -> oficialCU.designar(designacion(fixtura.usuario(), "SUPLENTE", Set.of("CUMPLIMIENTO_CASOS")), ctx));
         transaccion.execute(t -> oficialCU.darDeBajaAlTitular(new EntradaBaja(hoy, "ACTA-DIR-RELEVO"), ctx));
 
         assertThat(
@@ -92,7 +92,8 @@ class CU49RechazosTest extends BaseDeCumplimiento {
         // Sin acta del directorio no hay designacion: una designacion sin respaldo no
         // es oponible a nadie.
         assertThatThrownBy(() -> transaccion.execute(t -> oficialCU.designar(
-                        new EntradaDesignacion(fixtura.usuario(), "TITULAR", hoy, "  ", Set.of("CUMPLIMIENTO")), ctx)))
+                        new EntradaDesignacion(fixtura.usuario(), "TITULAR", hoy, "  ", Set.of("CUMPLIMIENTO_CASOS")),
+                        ctx)))
                 .hasMessageContaining("acta del directorio");
         assertThat(contar("SELECT count(*)::int FROM cumplimiento.oficial_cumplimiento"))
                 .isZero();
@@ -103,7 +104,8 @@ class CU49RechazosTest extends BaseDeCumplimiento {
     void rechazaRSEG04() {
         // Quien opera no puede ser quien controla que se opere bien.
         assertThatThrownBy(() -> transaccion.execute(t -> oficialCU.designar(
-                        designacion(fixtura.usuario(), "TITULAR", Set.of("CUMPLIMIENTO", "TESORERIA")), ctx)))
+                        designacion(fixtura.usuario(), "TITULAR", Set.of("CUMPLIMIENTO_CASOS", "ENTREGA_EJECUTAR")),
+                        ctx)))
                 .hasMessageContaining("incompatibles");
         assertThat(contar("SELECT count(*)::int FROM cumplimiento.oficial_cumplimiento"))
                 .isZero();
@@ -115,7 +117,8 @@ class CU49RechazosTest extends BaseDeCumplimiento {
         // Un titular activo por vez, y la baja exige fecha. Las dos mitades las sostiene
         // la base.
         UUID usuario = fixtura.usuario();
-        transaccion.execute(t -> oficialCU.designar(designacion(usuario, "TITULAR", Set.of("CUMPLIMIENTO")), ctx));
+        transaccion.execute(
+                t -> oficialCU.designar(designacion(usuario, "TITULAR", Set.of("CUMPLIMIENTO_CASOS")), ctx));
 
         assertThat(rechazaLaBase(
                         """
