@@ -61,7 +61,7 @@ public final class PdfDeDocumento implements EscritorDeDocumento {
         this.reloj = reloj;
     }
 
-    /** @param solicitante quien lo pide: cada persona tiene uno a la vez, hasta que termina de bajarlo */
+    /** @param solicitante quien lo pide: cada persona tiene uno a la vez, hasta que termina de bajarlo o pasan 20 segundos bajando */
     public static PdfDeDocumento para(UUID solicitante) {
         return new PdfDeDocumento(Objects.requireNonNull(solicitante, "solicitante"));
     }
@@ -77,9 +77,10 @@ public final class PdfDeDocumento implements EscritorDeDocumento {
      */
     @Override
     public Resumen escribir(Documento documento, Filas filas, OutputStream salida) {
-        return turnos.unoPorPersona(solicitante, () -> {
+        return turnos.unoPorPersona(solicitante, empiezaLaEntrega -> {
             var listo = new ByteArrayOutputStream();
             Resumen resumen = turnos.generando(() -> generar(documento, filas, listo));
+            empiezaLaEntrega.run();
             try {
                 listo.writeTo(salida);
                 salida.flush();
