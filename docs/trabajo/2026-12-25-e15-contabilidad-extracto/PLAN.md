@@ -22,7 +22,7 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Base integrada de E1 y E11 | Compila con las cuatro ramas unidas | `./gradlew :servicios:nucleo-financiero:testClasses` → exit 0 | HECHO |
 | H1.S1.M2 | Ejecutar cada hecho contra el plan real | Cada evento o caso de uso da REGISTRADO, rechazo o nada | `integrationTest --tests '*CU24MatrizContableTest'` → salida pegada | HECHO |
-| H1.S1.M3 | `MATRIZ.md` con huecos y dudas | Enviada a la orquestadora | mensaje entregado | EN CURSO |
+| H1.S1.M3 | `MATRIZ.md` con huecos y dudas | Enviada a la orquestadora | mensaje entregado | HECHO |
 
 ## H2 — Ningún hecho de plata sin asiento
 **CA:** Dado un hecho de la matriz sin asiento, cuando ocurre, entonces nace su asiento en la misma transacción o por evento, una sola vez.
