@@ -32,84 +32,86 @@
 ## H1 — El servidor recibe, atiende y audita tickets
 **CA:** Dado un participante con sesión, cuando abre un ticket y un operador lo toma y responde, entonces los dos ven el mismo hilo, nadie más lo ve y cada acto queda en el historial.
 **DoD:** `./gradlew :servicios:conversaciones:check` y esquema aplicado en limpio, sin deriva.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H1.S1 — Decisión y modelo
-**CA:** la decisión y las tablas existen y el esquema aplica. **DoD:** `aplicar.sql` EXIT=0 dos veces. **Estado:** TODO
+**CA:** la decisión y las tablas existen y el esquema aplica. **DoD:** `aplicar.sql` EXIT=0 dos veces. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | ADR-075, CU-160 y CU-161 | la bóveda los reconoce | `python3 scripts/verificar_boveda.py` → 0 | TODO |
-| H1.S1.M2 | Tablas y restricciones `R-TKT` | regenerar no deja diferencias y aplica dos veces | `generar_ddl.py` + `psql -f sql/aplicar.sql` ×2 → 0 | TODO |
-| H1.S1.M3 | Permiso `TICKET_ATENDER` en la semilla | SOPORTE y SUPPORT_AGENT lo tienen; segunda siembra no inserta | `sembrar.sql` ×2 + conteo | TODO |
+| H1.S1.M1 | ADR-075, CU-160 y CU-161 | la bóveda los reconoce | `python3 scripts/verificar_boveda.py` → 0 | HECHO |
+| H1.S1.M2 | Tablas y restricciones `R-TKT` | regenerar no deja diferencias y aplica dos veces | `generar_ddl.py` + `psql -f sql/aplicar.sql` ×2 → 0 | HECHO |
+| H1.S1.M3 | Permiso `TICKET_ATENDER` en la semilla | SOPORTE y SUPPORT_AGENT lo tienen; segunda siembra no inserta | `sembrar.sql` ×2 + conteo | HECHO |
 
 ### H1.S2 — Contrato y casos de uso
-**CA:** las operaciones responden según el contrato. **DoD:** `test` y `webTest`. **Estado:** TODO
+**CA:** las operaciones responden según el contrato. **DoD:** `test` y `webTest`. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Contrato OpenAPI de soporte | genera la interfaz | `:servicios:conversaciones:compileJava` → 0 | TODO |
-| H1.S2.M2 | Plazo del SLA en horario de atención | cruza noche, fin de semana y feriado | `test --tests '*HorarioDeAtencion*'` | TODO |
-| H1.S2.M3 | CU-160 abrir, listar, conversar, cerrar | reintento no duplica; ajeno 404 | `test --tests '*CU160*'` | TODO |
-| H1.S2.M4 | CU-161 bandeja, tomar, reasignar, prioridad, estado, notas, historial | dos operadores toman a la vez: gana uno | `test --tests '*CU161*'` | TODO |
-| H1.S2.M5 | Adjuntos por el pipeline existente | tipo por bytes; ajeno 404 | `test --tests '*AdjuntosDelTicket*'` | TODO |
-| H1.S2.M6 | Matriz negativa por HTTP | 401, 403, 404 en cada operación | `webTest` | TODO |
+| H1.S2.M1 | Contrato OpenAPI de soporte | genera la interfaz | `:servicios:conversaciones:compileJava` → 0 | HECHO |
+| H1.S2.M2 | Plazo del SLA en horario de atención | cruza noche, fin de semana y feriado | `test --tests '*HorarioDeAtencion*'` | HECHO |
+| H1.S2.M3 | CU-160 abrir, listar, conversar, cerrar | reintento no duplica; ajeno 404 | `test --tests '*CU160*'` | HECHO |
+| H1.S2.M4 | CU-161 bandeja, tomar, reasignar, prioridad, estado, notas, historial | dos operadores toman a la vez: gana uno | `test --tests '*CU161*'` | HECHO |
+| H1.S2.M5 | Adjuntos por el pipeline existente | tipo por bytes; ajeno 404 | `integrationTest --tests '*CU160*'` + recorrido real con almacén | HECHO |
+| H1.S2.M6 | Matriz negativa por HTTP | 401, 403, 404 en cada operación | `webTest` | HECHO |
 
 ### H1.S3 — Tiempo real
-**CA:** el aviso llega a la persona y a los operadores, y a nadie más. **DoD:** prueba con socket real. **Estado:** TODO
+**CA:** el aviso llega a la persona y a los operadores, y a nadie más. **DoD:** prueba con socket real. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Boleto con ámbito y marco `novedad_soporte` | una conexión de chat no recibe avisos de soporte y al revés | `test --tests '*AvisosDeSoporte*'` | TODO |
-| H1.S3.M2 | Fan-out entre réplicas por Kafka | dos réplicas, un aviso cada una | misma prueba | TODO |
+| H1.S3.M1 | Boleto con ámbito y marco `novedad_soporte` | una conexión de chat no recibe avisos de soporte y al revés | `test --tests '*AvisosDeSoporte*'` | HECHO |
+| H1.S3.M2 | Fan-out entre réplicas por Kafka | dos réplicas, un aviso cada una | misma prueba | HECHO |
+| H1.S3.M3 | (agregada) El boleto se emite con el rol real del servicio: el RLS lo negaba, también en el chat de `dev` | participante emite 201 y el socket lo canjea | `integrationTest --tests '*CU153BoletoTest'` | HECHO |
+| H1.S3.M4 | (agregada) Las colas muertas de los dos oyentes de `conversaciones` entran en `listar_topicos.py` | el script lista las dos `.DLT` | `python3 scripts/listar_topicos.py` | HECHO |
 
 ## H2 — La persona pide ayuda y reclama desde la app
 **CA:** Dada la pantalla Ayuda, cuando la persona elige «Hablar con soporte» o «Presentar un reclamo», entonces entiende la diferencia y completa cualquiera de los dos.
-**DoD:** analyze, pruebas de widget y a11y, capturas en tres anchos y dos temas revisadas. **Estado:** TODO
+**DoD:** analyze, pruebas de widget y a11y, capturas en tres anchos y dos temas revisadas. **Estado:** HECHO
 ### H2.S1 — Tickets
-**CA:** crear, listar y conversar con los cuatro estados. **DoD:** `flutter test`. **Estado:** TODO
+**CA:** crear, listar y conversar con los cuatro estados. **DoD:** `flutter test`. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Datos y estado (REST + avisos) | un aviso trae lo nuevo sin duplicar | `flutter test test/unidad/soporte` | TODO |
-| H2.S1.M2 | Crear ticket, con contexto de operación | error conserva lo escrito; sin doble envío | `flutter test test/widget/soporte` | TODO |
-| H2.S1.M3 | Mis tickets | cargando, datos, vacío, error | ídem | TODO |
-| H2.S1.M4 | Hilo del ticket con adjuntos | envía, recibe, reintenta; cerrado no deja escribir | ídem | TODO |
-| H2.S1.M5 | Entradas desde Ayuda y desde un movimiento | los dos llevan al formulario | ídem | TODO |
+| H2.S1.M1 | Datos y estado (REST + avisos) | un aviso trae lo nuevo sin duplicar | `flutter test test/widget/soporte` | HECHO |
+| H2.S1.M2 | Crear ticket, con contexto de operación | error conserva lo escrito; sin doble envío | `flutter test test/widget/soporte` | HECHO |
+| H2.S1.M3 | Mis tickets | cargando, datos, vacío, error | ídem | HECHO |
+| H2.S1.M4 | Hilo del ticket con adjuntos | envía, recibe, reintenta; cerrado no deja escribir | ídem | HECHO |
+| H2.S1.M5 | Entradas desde Ayuda y desde un movimiento | los dos llevan al formulario | ídem | HECHO |
 ### H2.S2 — Reclamo formal
-**CA:** el reclamo se ingresa y muestra número y plazo del servidor. **DoD:** `flutter test`. **Estado:** TODO
+**CA:** el reclamo se ingresa y muestra número y plazo del servidor. **DoD:** `flutter test`. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S2.M1 | Formulario contra `/reclamos/propios` | misma clave al reintentar; monto exige moneda | `flutter test test/widget/reclamo` | TODO |
+| H2.S2.M1 | Formulario contra `/reclamos/propios` | misma clave al reintentar; monto exige moneda | `flutter test test/widget/soporte/reclamo_test.dart` | HECHO |
 ### H2.S3 — Prueba visual
-**CA:** sin desborde ni texto cortado. **DoD:** capturas miradas. **Estado:** TODO
+**CA:** sin desborde ni texto cortado. **DoD:** capturas miradas. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S3.M1 | Capturas en 3 anchos × 2 temas | revisadas y corregidas | script de capturas | TODO |
+| H2.S3.M1 | Capturas en 3 anchos × 2 temas | revisadas y corregidas | script de capturas | HECHO |
 
 ## H3 — El operador atiende desde el backoffice
 **CA:** Dado un operador con `TICKET_ATENDER`, cuando entra a Soporte, entonces ve la bandeja, toma, responde, anota y cierra; sin el permiso no entra.
-**DoD:** typecheck, lint, vitest, Playwright y capturas revisadas. **Estado:** TODO
+**DoD:** typecheck, lint, vitest, Playwright y capturas revisadas. **Estado:** HECHO
 ### H3.S1 — Pantallas
-**CA:** bandeja y ficha completas. **DoD:** specs. **Estado:** TODO
+**CA:** bandeja y ficha completas. **DoD:** specs. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Ruta, menú y permiso | sin permiso no abre | `yarn test:front` | TODO |
-| H3.S1.M2 | Bandeja con filtros y vencimiento | cuatro estados y paginado | ídem | TODO |
-| H3.S1.M3 | Ficha: chat, notas, tomar, reasignar, prioridad, cierre | nota y mensaje no se confunden | ídem | TODO |
-| H3.S1.M4 | Avisos en vivo | reconecta con boleto nuevo | ídem | TODO |
+| H3.S1.M1 | Ruta, menú y permiso | sin permiso no abre | `yarn test:front` | HECHO |
+| H3.S1.M2 | Bandeja con filtros y vencimiento | cuatro estados y paginado | ídem | HECHO |
+| H3.S1.M3 | Ficha: chat, notas, tomar, reasignar, prioridad, cierre | nota y mensaje no se confunden | ídem | HECHO |
+| H3.S1.M4 | Avisos en vivo | reconecta con boleto nuevo | ídem | HECHO |
 ### H3.S2 — Borde y prueba visual
-**CA:** el socket pasa por nginx. **DoD:** handshake 101 por nginx real. **Estado:** TODO
+**CA:** el socket pasa por nginx. **DoD:** handshake 101 por nginx real. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S2.M1 | `Upgrade` en el nginx del backoffice | 101 en el socket; el resto igual | nginx real contra un servidor WebSocket | TODO |
-| H3.S2.M2 | E2E y capturas en 3 anchos × 2 temas | miradas y corregidas | Playwright | TODO |
+| H3.S2.M1 | `Upgrade` en el nginx del backoffice | 101 en el socket; el resto igual | nginx real contra un servidor WebSocket | HECHO |
+| H3.S2.M2 | E2E y capturas en 3 anchos × 2 temas | miradas y corregidas | Playwright | HECHO |
 
 ## H4 — Cierre
-**CA:** PR a dev abierto con el reporte. **DoD:** gates en verde. **Estado:** TODO
+**CA:** PR a dev abierto con el reporte. **DoD:** gates en verde. **Estado:** HECHO
 ### H4.S1 — Integración
-**CA:** el recorrido completo funciona contra el servicio real. **DoD:** guion. **Estado:** TODO
+**CA:** el recorrido completo funciona contra el servicio real. **DoD:** guion. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Recorrido contra el servicio real por HTTP y socket | persona ↔ operador, nota no se filtra | guion con salida | TODO |
-| H4.S1.M2 | Gates del repo | verdes | scripts del CI | TODO |
-| H4.S1.M3 | REPORTE y PR | PR abierto | enlace | TODO |
+| H4.S1.M1 | Recorrido contra el servicio real por HTTP y socket | persona ↔ operador, nota no se filtra | guion con salida | HECHO |
+| H4.S1.M2 | Gates del repo | verdes | scripts del CI | HECHO |
+| H4.S1.M3 | REPORTE y PR | PR abierto | enlace | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

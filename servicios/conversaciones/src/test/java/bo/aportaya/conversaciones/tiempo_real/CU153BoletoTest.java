@@ -57,7 +57,7 @@ class CU153BoletoTest extends BaseDeTiempoReal {
     }
 
     @Test
-    @DisplayName("con el rol REAL del servicio, un participante emite su boleto y el socket lo canjea (RLS del boleto)")
+    @DisplayName("rls: con el rol REAL del servicio, un participante emite su boleto y el socket lo canjea")
     void conElRolDelServicio() {
         boolean canjeado = enTransaccion(() -> {
             dsl.execute("SET LOCAL ROLE svc_conversaciones");

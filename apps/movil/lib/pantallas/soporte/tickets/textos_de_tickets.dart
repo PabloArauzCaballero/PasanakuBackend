@@ -3,7 +3,8 @@ import 'ticket.dart';
 /// Los textos de pedir ayuda y reclamar (CU-160, CU-52), en voz de marca.
 abstract final class TextosDeTickets {
   // Entradas desde Ayuda
-  static const hablarConAlguien = '¿Necesitás hablar con alguien?';
+  static const hablar = 'Hablar con AportaYa';
+  static const escribinos = 'Escribinos';
   static const pedirAyuda = 'Pedir ayuda';
   static const pedirAyudaDetalle =
       'Contanos qué te pasa y seguimos la conversación en la app.';
