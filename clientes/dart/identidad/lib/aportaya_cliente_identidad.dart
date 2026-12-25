@@ -10,6 +10,7 @@ export 'package:aportaya_cliente_identidad/src/auth/oauth.dart';
 
 
 export 'package:aportaya_cliente_identidad/src/api/accesos_api.dart';
+export 'package:aportaya_cliente_identidad/src/api/correo_de_la_cuenta_api.dart';
 export 'package:aportaya_cliente_identidad/src/api/cuenta_api.dart';
 export 'package:aportaya_cliente_identidad/src/api/cuentas_de_servicio_api.dart';
 export 'package:aportaya_cliente_identidad/src/api/default_api.dart';
@@ -42,6 +43,8 @@ export 'package:aportaya_cliente_identidad/src/model/entrada_busqueda_participan
 export 'package:aportaya_cliente_identidad/src/model/entrada_busqueda_por_telefono.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_cambio_de_clave.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_completar_invitacion.dart';
+export 'package:aportaya_cliente_identidad/src/model/entrada_confirmacion_de_clave_olvidada.dart';
+export 'package:aportaya_cliente_identidad/src/model/entrada_confirmacion_de_mi_correo.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_confirmacion_totp.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_consulta_invitacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_de_alta_de_cuenta_de_servicio.dart';
@@ -62,6 +65,7 @@ export 'package:aportaya_cliente_identidad/src/model/entrada_liberacion_de_entre
 export 'package:aportaya_cliente_identidad/src/model/entrada_medida_de_cuenta.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_nombres_de_usuarios_internos.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_notificacion_de_medida.dart';
+export 'package:aportaya_cliente_identidad/src/model/entrada_pedido_de_clave_olvidada.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_pedir_recuperacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_reenvio_de_invitacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_registro.dart';
@@ -102,6 +106,7 @@ export 'package:aportaya_cliente_identidad/src/model/salida_baja_usuario_interno
 export 'package:aportaya_cliente_identidad/src/model/salida_cambio_de_clave.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_codigos_de_respaldo.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_completar_invitacion.dart';
+export 'package:aportaya_cliente_identidad/src/model/salida_confirmacion_de_clave_olvidada.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_confirmacion_totp.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_consulta_invitacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_de_alta_de_cuenta_de_servicio.dart';
@@ -109,10 +114,12 @@ export 'package:aportaya_cliente_identidad/src/model/salida_de_revocacion_de_cue
 export 'package:aportaya_cliente_identidad/src/model/salida_de_rol.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_de_rotacion_de_cuenta_de_servicio.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_desafio_de_step_up.dart';
+export 'package:aportaya_cliente_identidad/src/model/salida_estado_de_mi_correo.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_estado_factor_totp.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_evidencia_de_step_up.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_inicio_enrolamiento_totp.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_invitacion_de_socio.dart';
+export 'package:aportaya_cliente_identidad/src/model/salida_pedido_de_clave_olvidada.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_pedido_de_recuperacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_recuperaciones.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_registro.dart';

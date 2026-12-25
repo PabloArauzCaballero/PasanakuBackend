@@ -29,19 +29,20 @@ public class IndicadoresDeIdentidad implements CalculadorDeIndicadores {
         var desde = periodo.rango().inicio();
         var hasta = periodo.rango().fin();
         return List.of(
-                conteo("USUARIOS_NUEVOS", "Usuarios nuevos", repositorio.registrados(dsl, desde, hasta)),
+                conteo("USUARIOS_NUEVOS", "Usuarios nuevos", repositorio.registrados(dsl, desde, hasta), false),
                 // OPERACION (tablero de sistemas, D5): quienes usaron la plataforma en el periodo.
-                conteo("USUARIOS_ACTIVOS_HOY", "Usuarios activos", repositorio.activos(dsl, desde, hasta)),
+                conteo("USUARIOS_ACTIVOS_HOY", "Usuarios activos", repositorio.activos(dsl, desde, hasta), false),
                 // Foto de hoy, no del periodo: tiene que ser cero (alarma ALR-06).
                 conteo(
                         "ADMINISTRADORES_SIN_CORREO",
                         "Administradores sin correo confirmado",
-                        repositorio.administradoresSinCorreo(dsl)));
+                        repositorio.administradoresSinCorreo(dsl),
+                        true));
     }
 
-    private static Calculado conteo(String codigo, String nombre, long cuantos) {
+    private static Calculado conteo(String codigo, String nombre, long cuantos, boolean ceroEsReal) {
         return new Calculado(
-                Indicador.publicar(new Definicion(codigo, Unidad.CONTEO, 0, false), Medicion.conteo(cuantos), null),
+                Indicador.publicar(new Definicion(codigo, Unidad.CONTEO, 0, ceroEsReal), Medicion.conteo(cuantos), null),
                 nombre);
     }
 }

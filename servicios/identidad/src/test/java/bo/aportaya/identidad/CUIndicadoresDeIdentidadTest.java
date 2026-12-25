@@ -54,8 +54,11 @@ class CUIndicadoresDeIdentidadTest extends BaseDeCU08 {
         assertThat(c)
                 .extracting(x -> x.indicador().codigo())
                 // H4.S3.M4: EMBUDO_KYC_APROBADO lo calcula kyc (su tabla); sus casos viven en kyc.
-                .containsExactly("USUARIOS_NUEVOS", "USUARIOS_ACTIVOS_HOY");
-        assertThat(c).allSatisfy(x -> assertThat(x.indicador().valor()).isNull());
+                .containsExactly("USUARIOS_NUEVOS", "USUARIOS_ACTIVOS_HOY", "ADMINISTRADORES_SIN_CORREO");
+        assertThat(c.subList(0, 2))
+                .allSatisfy(x -> assertThat(x.indicador().valor()).isNull());
+        // Es una foto de hoy y su cero es la buena noticia: nunca queda SIN_DATOS.
+        assertThat(c.get(2).indicador().valor()).isNotNull();
     }
 
     private void sesion(UUID usuario, String inicio, String ultima) {
@@ -99,5 +102,20 @@ class CUIndicadoresDeIdentidadTest extends BaseDeCU08 {
 
         long despues = leer(x -> repositorio.activos(x, d, d));
         assertThat(despues).isEqualTo(antes);
+    }
+
+    @Test
+    @DisplayName("cuadre: cuenta una vez a quien administra y no confirmó su correo; al confirmarlo deja de contar")
+    void administradoresSinCorreo() {
+        long antes = leer(repositorio::administradoresSinCorreo);
+        UUID administra = usuarioNuevo();
+        fixtura.asignarRol(administra, fixtura.rolGlobal("SUPER_ADMIN"));
+        fixtura.asignarRol(administra, fixtura.rolGlobal("SYSTEMS_ADMIN"));
+        fixtura.asignarRol(usuarioNuevo(), fixtura.rolGlobal("AUDITOR"));
+
+        assertThat(leer(repositorio::administradoresSinCorreo) - antes).isEqualTo(1);
+
+        dsl.execute("UPDATE identidad.usuario SET correo_verificado_en = now() WHERE id = ?", administra);
+        assertThat(leer(repositorio::administradoresSinCorreo)).isEqualTo(antes);
     }
 }

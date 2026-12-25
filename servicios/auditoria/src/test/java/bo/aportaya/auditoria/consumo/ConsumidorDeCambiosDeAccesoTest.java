@@ -77,6 +77,25 @@ class ConsumidorDeCambiosDeAccesoTest {
     }
 
     @Test
+    @DisplayName("correcto: que una persona recupero su clave (CU-09) queda sobre SU cuenta, por la API publica")
+    void personaQueRecuperoSuClave() {
+        UUID persona = UUID.randomUUID();
+        var mensaje = evento(
+                "identidad.persona_clave_recuperada",
+                persona,
+                "{\"accion\":\"CLAVE_RECUPERADA\",\"actorId\":\"" + persona
+                        + "\",\"actorRol\":\"TITULAR_DE_LA_CUENTA\",\"origen\":\"API_PUBLICA\",\"sesionesCerradas\":2}");
+
+        var cambio = ConsumidorDeCambiosDeAccesoKafka.leer(mensaje);
+
+        assertThat(mensaje.topic()).matches(ConsumidorDeCambiosDeAccesoKafka.PATRON);
+        assertThat(cambio.entidad()).isEqualTo("usuario");
+        assertThat(cambio.accion()).isEqualTo("ACTUALIZACION");
+        assertThat(cambio.entidadId()).isEqualTo(persona);
+        assertThat(cambio.origen()).isEqualTo("API_PUBLICA");
+    }
+
+    @Test
     @DisplayName("correcto: lee motivo, correlacion, fecha del hecho y la carga; sin actor declarado queda nulo")
     void leeElEvento() throws Exception {
         UUID usuario = UUID.randomUUID();

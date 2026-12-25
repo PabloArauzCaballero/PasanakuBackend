@@ -11,10 +11,16 @@
 openapi: 3.1.0
 info:
   title: identidad
-  version: 2.9.0   # 2.9.0 = E12 (aditivo): el operador confirma el correo de su cuenta (`consultarMiCorreo`, `enviarCodigoDeMiCorreo`, `confirmarMiCorreo`). 2.8.0 = E12 (aditivo; CU-194 a CU-197): permiso de primer enrolamiento en `autenticar`, codigos de respaldo (`regenerarCodigosDeRespaldo`) y estado y reenvio de la invitacion del operador. 2.7.0 = PAGO_QR, TRANSFERENCIA y COMPRA (ver abajo). 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
+  version: 2.13.0   # 2.13.0 = E12 (aditivo, numero provisorio): el operador confirma el correo de su cuenta (`consultarMiCorreo`, `enviarCodigoDeMiCorreo`, `confirmarMiCorreo`). 2.10.0 = E17 (aditivo): `pedirClaveOlvidada` y `confirmarClaveOlvidada` (CU-09 §4). El numero final lo da quien une. 2.9.0 = CUENTA_DESTINO (ver abajo). 2.8.0 = E12 (aditivo; CU-194 a CU-197): permiso de primer enrolamiento en `autenticar`, codigos de respaldo (`regenerarCodigosDeRespaldo`) y estado y reenvio de la invitacion del operador. 2.7.0 = PAGO_QR, TRANSFERENCIA y COMPRA (ver abajo). 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
   description: >-
     Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    2.9.0 (2026-12-25) · ADITIVO: `abrirDesafioDeStepUp` admite `CUENTA_DESTINO` (registrar la cuenta donde se cobra, o elegir la
+    principal). Lleva `ligadura` OBLIGATORIA: los cinco campos los entrega entregas 6.0.0 (`prepararCuentaDestino`,
+    `prepararCuentaPrincipal`) y se copian sin tocarlos; la evidencia va dirigida a `aportaya-entregas`. Se despliega ANTES que
+    entregas 6.0.0.
 
 
     2.7.0 (2026-12-25) · ADITIVO: `abrirDesafioDeStepUp` admite los propositos `PAGO_QR`, `TRANSFERENCIA` y `COMPRA` (decision
@@ -270,7 +276,7 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaInicioEnrolamientoTotp' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-          # AP-CU04-09 FACTOR_YA_ENROLADO
+          # AP-CU04-09 FACTOR_YA_ENROLADO · AP-CU09-14 CUENTA_EN_ESPERA
 
     get:
       operationId: consultarFactorTotp          # CU-04 (L2)
@@ -322,6 +328,7 @@ paths:
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
           # AP-CU04-04 CODIGO_INVALIDO · AP-CU04-06 FACTOR_NO_ENROLADO
           # AP-CU04-11 FACTOR_EN_ENFRIAMIENTO · AP-CU04-02 CUENTA_BLOQUEADA · AP-CU04-05 DEMASIADOS_INTENTOS
+          # AP-CU09-14 CUENTA_EN_ESPERA (la clave se recupero hace poco)
 
   /sesion/factores/respaldo:
     post:
@@ -550,6 +557,55 @@ paths:
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
           # AP-CU09-01 CREDENCIAL_INVALIDA · AP-CU09-02 CLAVE_DEBIL · AP-CU09-03 CLAVE_REUTILIZADA
 
+  /cuenta/clave-olvidada:
+    post:
+      operationId: pedirClaveOlvidada         # CU-09 §4
+      summary: Pedir el codigo para elegir una clave nueva (la persona, sin sesion)
+      description: >-
+        Publica. Exactamente uno de `telefonoE164` o `correo`; ninguno o los dos es 400 AP-VAL-02. Responde 202 con el
+        MISMO cuerpo exista o no la cuenta, tenga o no un correo confirmado, sea o no de personal interno y se haya o no
+        llegado al tope. Manda un codigo de un solo uso al correo que la cuenta ya habia confirmado SOLO si
+        `huellaDispositivo` es de un dispositivo donde esa persona ya habia ingresado; desde otro corresponde la via
+        asistida. Un codigo nuevo invalida el anterior. `pedidoId` lo genera el cliente: repetir el mismo no manda otro codigo.
+      security: []
+      tags: [Cuenta]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaPedidoDeClaveOlvidada' }
+      responses:
+        '202':
+          description: Pedido recibido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaPedidoDeClaveOlvidada' }
+
+  /cuenta/clave-olvidada/confirmacion:
+    post:
+      operationId: confirmarClaveOlvidada     # CU-09 §4-§5
+      summary: Presentar el codigo y elegir la clave nueva
+      description: >-
+        Publica por codigo. En una sola transaccion cambia la clave, cierra TODAS las sesiones, levanta el freno por
+        intentos y consume el codigo. No abre sesion: la persona ingresa con la clave nueva. Un codigo errado, vencido,
+        usado o de un pedido que no existe responde el mismo AP-CU09-04. Una clave que no cumple la politica NO gasta el
+        codigo. Repetir la misma confirmacion ya hecha responde lo mismo, sin repetir el efecto.
+      security: []
+      tags: [Cuenta]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaConfirmacionDeClaveOlvidada' }
+      responses:
+        '200':
+          description: Clave cambiada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaConfirmacionDeClaveOlvidada' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU09-02 CLAVE_DEBIL · AP-CU09-03 CLAVE_REUTILIZADA · AP-CU09-04 TOKEN_INVALIDO
+
   /cuenta/recuperaciones:
     post:
       operationId: pedirRecuperacion          # CU-09 §11
@@ -694,6 +750,7 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
           # AP-CU04-06 FACTOR_NO_ENROLADO · AP-CU04-11 FACTOR_EN_ENFRIAMIENTO · AP-CU04-12 ATADURA_INVALIDA (step-up v2)
+          # AP-CU09-14 CUENTA_EN_ESPERA (la clave se recupero hace menos de lo que pide el plazo; detalle.habilitadoDesde)
 
   /sesiones/desafios/{desafioId}/verificacion:
     post:
@@ -2487,6 +2544,49 @@ components:
       properties:
         sesionesCerradas: { type: integer, minimum: 0 }
         cierraLaSesionActual: { type: boolean }
+    EntradaPedidoDeClaveOlvidada:
+      type: object
+      additionalProperties: false
+      required: [pedidoId, huellaDispositivo]
+      example:
+        pedidoId: 0b9f0c52-7d0e-4c58-9a51-3a1f4a7d9e10
+        telefonoE164: '+59178123456'
+        huellaDispositivo: huellaDispositivo-de-prueba
+      properties:
+        pedidoId:          { type: string, format: uuid, description: 'Aleatorio, del cliente. Un codigo nuevo lleva uno nuevo.' }
+        telefonoE164:      { type: string, pattern: '^\+591\d{8}$' }
+        correo:            { type: string, format: email, maxLength: 150 }
+        huellaDispositivo: { type: string, minLength: 1, maxLength: 128, pattern: '^[A-Za-z0-9._:-]+$' }
+    SalidaPedidoDeClaveOlvidada:
+      type: object
+      additionalProperties: false
+      required: [mensaje, vigenciaSegundos, esperaParaReenviarSegundos]
+      properties:
+        mensaje:                    { type: string, maxLength: 300 }
+        vigenciaSegundos:           { type: integer, minimum: 1 }
+        esperaParaReenviarSegundos: { type: integer, minimum: 0 }
+    EntradaConfirmacionDeClaveOlvidada:
+      type: object
+      additionalProperties: false
+      required: [pedidoId, codigo, claveNueva]
+      example:
+        pedidoId: 0b9f0c52-7d0e-4c58-9a51-3a1f4a7d9e10
+        codigo: '00000000'
+        claveNueva: clave-nueva-de-prueba
+      properties:
+        pedidoId:   { type: string, format: uuid }
+        codigo:     { type: string, pattern: '^\d{8}$' }
+        claveNueva: { type: string, minLength: 8, maxLength: 128 }
+    SalidaConfirmacionDeClaveOlvidada:
+      type: object
+      additionalProperties: false
+      required: [sesionesCerradas, retirosDesde]
+      properties:
+        sesionesCerradas: { type: integer, minimum: 0 }
+        retirosDesde:
+          type: string
+          format: date-time
+          description: 'Hasta esta fecha no se puede retirar, cambiar la cuenta de cobro ni transferir a otra persona.'
     EntradaPedirRecuperacion:
       type: object
       additionalProperties: false
@@ -2736,7 +2836,7 @@ components:
       example:
         proposito: RETIRO
       properties:
-        proposito: { type: string, enum: [RETIRO, PAGO_QR, TRANSFERENCIA, COMPRA, CAMBIO_CUENTA, ADMIN] }
+        proposito: { type: string, enum: [RETIRO, PAGO_QR, TRANSFERENCIA, COMPRA, CUENTA_DESTINO, CAMBIO_CUENTA, ADMIN] }
         audiencia:
           type: string
           enum: [aportaya-entregas, aportaya-nucleo-financiero, aportaya-identidad]
@@ -2798,7 +2898,7 @@ components:
       additionalProperties: false
       description: >-
         F1.L4.M17 (desde 2.1.0, aditivo): con `proposito: RETIRO` y, desde 2.7.0, con PAGO_QR, TRANSFERENCIA y COMPRA (ahi
-        es obligatoria e `instrumentoDestinoId` es el `destinoDeConfirmacion` de nucleo-financiero). Liga la evidencia a UN retiro: la cuenta de la
+        es obligatoria e `instrumentoDestinoId` es el `destinoDeConfirmacion` de nucleo-financiero); con CUENTA_DESTINO (2.9.0), los cinco los entrega entregas. Liga la evidencia a UN retiro: la cuenta de la
         billetera, el instrumento de destino, el monto exacto con su moneda y la clave de idempotencia con que se va a
         enviar. Identidad firma la huella SHA-256 de esos cinco valores en el claim `ligadura` y `nucleo-financiero` la
         recalcula con el retiro que ejecuta (contratos/pactos/nucleo-financiero-identidad-step-up-ligado-al-retiro.json): la evidencia obtenida para un
