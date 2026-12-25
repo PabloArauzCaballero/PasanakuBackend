@@ -9,25 +9,25 @@ FILAS = '''
 116 | E13 y E7 | R4; R6 ya aprobó | 9 (#1175) | Igual que la 48; confirmar la parte de E7
 65 | E2 | R1 | 9 | Subir la app (`-h7`)
 205 | E2 | R1 | 9 | Subir la app (`-h4`)
-208 | E2, con E4 | R1 | 9 | Subir la app (`-h7`); E8 la repite con servicios reales
+208 | E2, con E4 | R1 | 9 | Subir la app (`-h7`); los textos de E4, aprobados. E8 la repite con servicios reales
 181 | E1, E6, E2 | R1 y R4 | 5 en `dev`, 6 y 9 | La app `-h4` de E2, y el visto escrito de #1151
 176 | E16 | R6 | 6, adentro | Veredicto escrito de R6 sobre #1145
 64-A | E7 | R4 | última | Partir la rama grande en PR; puede pasar a después si entra la 185
-120 | E7 | R4 | última | Partir la rama grande en PR
-216 | E7 | R4 y R2 | última | Espera el permiso del usuario en el chat de E7
-218 | E7 | R4 | última | Espera el permiso del usuario en el chat de E7
+120 | E7 | R4 | última | Escrita en dc28cc37d, sin subir: espera el permiso del usuario
+216 | E7 | R4 y R2 | última | Escrita en ff485599b, sin subir: espera el permiso del usuario
+218 | E7 | R4 | última | Escrita en 873594312, sin subir: espera el permiso del usuario
 58 | E10 | R4 ya dio conforme | 8 y 9, como commit suelto | Que E10 y R4 digan por escrito que la cierra
 209 | E10 y T1 | R4 | última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8)
 210 | T1 | R4; R2 ya aprobó la app | última (#1179) | R4 en el servidor
-219 | E5 | R5 | última (#1174) | Confirmar que está en c8a576eb2, que R5 ya aprobó
-203 | E6 | R1, R7 y T2 | la rama `-h29` de E6 | Veredictos y el control contra el proveedor
+219 | E5 | R5 | última; F1 dice que no frena | Vistos. `grupos` se despliega antes que `aportes`
+203 | E6 | R1, R7 y T2 | última (#1186, 3a3b02238) | En revisión
 214 | E16 | R6 y R4 | última | Abrir PR; está en eec0052ab
 215 | E8, con V1 | R2 | última | En el mismo commit que la 63
 224 | E8, con V1 | R2 | última | En el mismo commit que la 63
 63 | E8 | R2 | última | Escrita, sin subir (aefee4756, destino `-h5`)
-111 | E9 | R3 | última | Subir la rama de fotos
-127 | E9 | R3 | última | Subir la rama
-217 | E6 y E14 | R3 y R7 | última, **obligatoria** | No encontré rama; #1177 la pide antes de fusionar
+111 | E9 | R3 | última | Escrita en c82a92772, sin subir: espera el permiso del usuario
+127 | E9 | R3 | última | En el mismo commit que la 111
+217 | E6 y E14 | R5 | última, **obligatoria** | Hecha en 56a63aaeb; falta R5
 225 | E11, E2, E16 | R2 (R7 si toca indicadores de plata) | última, si llega | No encontré rama; no frena el pase (orquestadora)
 202 | V1; E2 (dinero en la app); E10 (webs) | R1, R2 y R6 | última | V1 publicada (dfc28e5fe): sacarle la carpeta de una skill. Extracto de E15 en 5999c53de. E2, local sin subir (280bffac5): falta Pagar la cuota, mirar 412 y 768 y regenerar imágenes de referencia. E10, local sin subir (ca1d5d9bb): faltan sus pantallas de escritorio. El resto, en CONTROL-VISUAL.md. E4: nada pendiente. E8: nada pendiente
 227 | Pablo (#1184), con E1 | R1 y R7 | última (#1184, b7a5c228c) | Los vistos sobre ese commit
@@ -43,5 +43,5 @@ assert set(tex) == {f[0] for f in F}, (set(tex) ^ {f[0] for f in F}); assert len
 o = [f'# Lo que falta aprobar para TEST: {len(F)}', '', 'Mirado contra GitHub el 25/12, 21:55 UTC, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.', '', '| # | Condición | Dueña | Revisora | Unión | Qué falta |', '|---|---|---|---|---|---|']
 o += [f'| {n} | {tex[n].split(";")[0][:140]} | {d} | {r} | {u} | {q} |' for n, d, r, u, q in F]
 o += ['', '**Pueden entrar, sin frenar** (orquestadora): los tableros propios de E16 (`-h26`, 60294bd29), con el visto de R6 y el de R5 sobre ese commit; y los anuncios de E8 (7bf190961), con revisión. Si no llegan a la última unión, van inmediatamente después de TEST.']
-o += ['', '**Van a TEST sin número de condición** (orquestadora), ya aprobados y chocando con `dev`: #1019 en cd3e9bde5 (R1), no abrir un caso de mora a quien ya pagó; y #1047 en 3e83e1174 (R5), avisos preparados que quedaban para siempre.', '', '**Sin definir:** la 230 (garantía comprueba el vencimiento antes de abrir un caso). E16 dice si es de TEST.']
+o += ['', '**Van a TEST sin número de condición** (orquestadora), ya aprobado y chocando con `dev`: #1047 en 3e83e1174 (R5), avisos preparados que quedaban para siempre. #1019 no entra: `dev` ya lo resuelve de otra forma (F1).', '', '**Sin definir:** la 230 (garantía comprueba el vencimiento antes de abrir un caso). E16 dice si es de TEST.']
 (D / 'LO-QUE-FALTA.md').write_text('\n'.join(o) + '\n'); print(len(F))

@@ -177,7 +177,7 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
 - **Tope de correos:** `NOTIFICACIONES_CORREO_TOPE_DIARIO` vale 500 y `NOTIFICACIONES_CORREO_RESERVADO` 200 si no se cargan, y son los de una casilla `@gmail.com`. Si se cambia el tope, cambiar también `correo_tope` en `despliegue/alertas/reglas.yml`.
 - **`PUBLICIDAD_ENTREGA_PEPPER`** 🔒: al azar, de 32 caracteres o más. **Sin ella `publicidad` no arranca.** Va antes de desplegar, junto con `SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO`.
 - **`CRIBADO_PERSONAS_HABILITADO`** no se carga: queda en `false` hasta que lo diga la orquestadora.
-- **`CUENTA_LOGICA_BANCO_PROPIO_BOB=1.1.04`**, solo en TEST, con #1177 (ERP), que es obligatorio en este pase: la pantalla de anulaciones de #1175 depende de él. Va **antes de usar el ERP**; sin ella, los pagos a proveedores y los cobros quedan esperando.
+- **`CUENTA_LOGICA_BANCO_PROPIO_BOB=1.1.04`**, solo en TEST, con #1177 (ERP), que es obligatorio en este pase: la pantalla de anulaciones de #1175 depende de él. Va **antes de usar el ERP**; sin ella, los pagos a proveedores y los cobros quedan esperando. La cuenta es provisoria: la define Contabilidad.
 - **`ALARMAS_BD_CLAVE`** 🔒, con #1164 (E6): 24 caracteres o más, **antes de desplegar**. El paso del esquema la usa para darle clave a la cuenta de base de las alarmas.
 - **`ALARMAS_VIGIA_HABILITADO` no se carga:** por omisión vale `true`. Si está en `false`, borrarla.
 - **`CRIBADO_HUELLA_CLAVE`** 🔒, si el pase trae la condición 125 (E18): propia de cada ambiente y distinta de las demás, de 32 caracteres o más. Más corta, `cumplimiento` no arranca; vacía, arranca y vuelve a revisar todo.
@@ -1087,7 +1087,7 @@ Tiene que salir: seis líneas `igual`. Si alguna difiere, repetir el paso 4-C co
 Tarda: construye los 17 servicios y los sitios, de a uno. Tiene que terminar en `listo en <código>`. El orden entre servicios
 ya lo pone el despliegue, no hay que hacer nada. Por eso no importa que cada cambio pida su propio orden: el esquema va siempre primero y los
 servicios se reemplazan todos juntos, con la entrada cerrada. **No desplegar servicios sueltos a mano desde Coolify**: ahí sí el orden importa
-(`entregas` antes que `nucleo-financiero`; `aportes` y `nucleo-financiero` juntos; `identidad` antes que `nucleo-financiero`, `cumplimiento` antes que `publicidad`, `garantia` antes que el backoffice, y `publicidad` al final; todo después del esquema).
+(`entregas` antes que `nucleo-financiero`; `aportes` y `nucleo-financiero` juntos; `identidad` antes que `nucleo-financiero`, `cumplimiento` antes que `publicidad`, `garantia` antes que el backoffice, `grupos` antes que `aportes`, y `publicidad` al final; todo después del esquema).
 
 Si dice `SIN DESPLEGAR` y `faltan en Coolify variables de cuentas de servicio`, no se tocó nada: cargar en Coolify las que nombra y repetir el comando.
 Si no se puede resolver en el momento, reabrir como estaba: `docker start $(docker ps -aq --filter name='^gateway-' | head -1)`, y seguir con el paso 8 para volver a
@@ -1266,6 +1266,12 @@ c=$(docker ps --format '{{.Names}}' | grep '^nucleo-financiero-' | head -1); [ -
 ```
 
 Tiene que decir `SEGUIR` dos veces. Después, en el portal del proveedor, con quien administra un negocio de prueba: el menú no muestra «Retirar», y al abrir a mano la dirección `/retirar` no se puede cargar un importe. Si aparece un aviso, dice «Los retiros todavía no están habilitados». El servidor rechaza el pedido directo con `AP-CU149-01`; ese intento se hace en el ensayo final. **No se encienden sin el visto de R7**, aunque sus arreglos ya estén en `dev`.
+
+Y las devoluciones por QR, también apagadas (#1174, condición de R7):
+
+```bash
+for c in $(docker ps --format '{{.Names}}'); do docker inspect "$c" --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -E '^REVERSO_DE_(PAGO|CUOTA)_CON_QR_HABILITADO=' | grep -vE '=(false)?$'; done | grep . && echo PARAR || echo SEGUIR
+```
 
 **5 · El teléfono de un integrante no se comparte** (condiciones 210 y 211). `CONTACTO_EN_GRUPO_HABILITADO` no se carga:
 
@@ -1741,7 +1747,7 @@ Una persona del área legal valida los textos legales del sitio y la tabla `AFIR
   el campo `avisar` (E12); hay una alarma en `despliegue/alertas/reglas.yml` para `aportes.debitos{resultado="CONTRADICCION"}`; y se probó con los servicios reales la espera de 24 horas (E17 y T2). El interruptor va último. Se
   apaga con `false`, y dejan de pedirse débitos.
 - **Fondo de garantía:** `MODELO_A_HABILITADO` sigue en `false`, además, hasta que se corrija lo que R3 anotó en #1123.
-- **Devolver un pago hecho con QR** (condición 132): `REVERSO_DE_PAGO_CON_QR_HABILITADO` queda en `false`. Encenderlo lo decide el usuario.
+- **Devolver un pago o una cuota hechos con QR** (condiciones 132, 38 y 201): `REVERSO_DE_PAGO_CON_QR_HABILITADO` y `REVERSO_DE_CUOTA_CON_QR_HABILITADO` no se cargan, y valen `false`. Es condición de R7 para #1174. Se comprueba en el paso 7.
 - **Medidas cautelares:** hasta que se cierre la condición 199, en TEST no se aplica ninguna sobre una cuenta que alguien necesite usar. Avisarle a quien trabaje en Cumplimiento antes de abrir.
 - **Disolución, reemplazo y retiros de negocios:** no se encienden sin las condiciones 195 (los dos primeros) y 196, 206, 220 y 221 (los retiros).
 - **Alta de proveedores de pago** (condición 129): en TEST no se da de alta ninguno.

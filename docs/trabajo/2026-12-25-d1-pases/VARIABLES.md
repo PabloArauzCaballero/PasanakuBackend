@@ -35,7 +35,7 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | `CUOTA_EXIGIR_SEGUNDO_FACTOR` | no | E17 `-h7` y E2 `-h4`, en un mismo PR | **`true`** desde la instalación, con la app nueva publicada antes (paso 5) | Queda en `false`: se paga la cuota sin confirmar, y el pase no se da por cerrado |
 | `SOCIOS_RETIRO_EXIGIR_LIGADO` | no | #1113 | `false` hasta el portal nuevo de E9; después `true` | Queda en `false` |
 | `PAGO_AUTOMATICO_HABILITADO` | no | #1061 | Nada: queda en `false` (guía, «Lo que queda apagado») | Queda en `false` |
-| `REVERSO_DE_PAGO_CON_QR_HABILITADO` | no | E5 `-h14` | Nada: lo decide el usuario | Queda en `false` |
+| `REVERSO_DE_PAGO_CON_QR_HABILITADO` y `REVERSO_DE_CUOTA_CON_QR_HABILITADO` | no | #1174 (E5) | Nada, en ningún ambiente (condición de R7) | Quedan en `false` |
 | `CUENTA_SUSPENDIDA_PIDE_SOPORTE` | no | E5 `-h15` | Nada: lo decide el usuario | Queda apagada |
 | `CRIBADO_HUELLA_CLAVE` 🔒 | 🔒 | E18, condición 125 | Propia, de 32 caracteres o más | Arranca y revisa todo de nuevo. Con menos de 32, `cumplimiento` no arranca |
 | `DOCUMENTO_HUELLA_CLAVE` 🔒 | 🔒 | E18, condición 125 (dicho por E18; el código todavía no está en GitHub) | Propia de cada ambiente, de 32 caracteres o más, y **la misma en `identidad` y en `kyc`**. Cargarla antes de desplegar | Arrancan, pero cada documento cargado mientras tanto queda sin comparar, y no se completa después. Con menos de 32, no arrancan |
