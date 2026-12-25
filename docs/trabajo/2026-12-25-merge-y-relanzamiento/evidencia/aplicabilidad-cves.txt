@@ -1,0 +1,35 @@
+Aplicabilidad de las CVEs que frenan Trivy/OSV — 2026-12-25 (rama claude/nice-cerf-mgl6z8)
+Origen: PR #970, check «bootJar y docker build, multietapa y sin root», job 159805121077 (Trivy de aportaya/identidad:ci).
+
+1) Versiones en Maven Central (curl maven-metadata.xml, 2026-12-25)
+spring-boot 3.5.x: ultima 3.5.16 (sin 3.5.17) · spring-webmvc 6.2.x: ultima 6.2.19 · ultimas 7.x: 7.0.9..7.1.1
+kafka-clients 3.9.x: ultima 3.9.2 · 4.x: 4.2.1..4.4.0 · tomcat-embed-core/el/websocket 10.1.62: existen (HTTP 200)
+
+2) OSV (api.osv.dev/v1/query)
+kafka-clients 3.9.2: GHSA-7xcv-9qfj-9q57 (CVE-2026-111115), GHSA-ppj6-m59w-vr92 (CVE-2026-111108)
+spring-beans 6.2.19: GHSA-96vf-qc2m-7q49 (CVE-2026-59282)
+spring-web 6.2.19: GHSA-53cv-4frm-9p27 (CVE-2026-47889), GHSA-549f-4rpc-3rw9 (CVE-2026-59281)
+spring-webmvc 6.2.19: GHSA-cqhh-73qg-8434 (CVE-2026-59313), GHSA-j9f9-w8pj-32f8 (CVE-2026-47890), GHSA-pc63-qcmh-9cmg (CVE-2026-47884)
+tomcat-embed-core 10.1.60: GHSA-hjgg-fgrg-v37h (CVE-2026-118028) · 10.1.62: []   -> se SUBE, no se exceptua
+braces: GHSA-vfj7-8cjw-p6xm last_affected 3.0.3, sin fix
+
+3) Superficie en codigo de produccion (servicios/ y plataforma/, sin /test/)
+grep spring-webflux|jetty|RouterFunction|ServerResponse.sse|SseEmitter|XsltView|RewriteValve: 0 archivos
+grep @InitBinder|@ModelAttribute|WebDataBinder|DataBinder|BeanWrapper: 0 coincidencias
+grep kafka_2|EmbeddedKafka|KafkaServer (broker embebido): 0 coincidencias
+Contratos servicios/*/src/main/resources/openapi/*.yaml: 548 operaciones, 292 parametros query;
+  objetos ligados desde query: 0 (los 6 $ref son enums de auditoria); form: solo multipart de archivos (6).
+Kafka: KAFKA_URL=kafka:9092 en docker-compose.coolify.yml; el broker vive fuera de Coolify, en la red interna.
+
+4) Imagen base runtime (registry-1.docker.io, manifiesto amd64, /var/lib/dpkg/status)
+fijada 7739f0ffce78…: login 1:4.13+dfsg1-4ubuntu3.2
+21-jre-noble actual 24993b031606…: login 1:4.13+dfsg1-4ubuntu3.2 (sin el arreglo 3.4)
+21-jre (no fijada) 29a28010cbba…: login 1:4.16.0-2+really2.41.3-3ubuntu2.2 (otra distribucion; no se cambia de base en esta tanda)
+Dockerfile:124-137: useradd una vez al construir; USER app; sin usermod.
+
+5) Barrido (testBarrido, --rerun)
+limpio:              tests="2" skipped="0" failures="0" errors="0"  exit=0
+con @ModelAttribute: "2 tests completed, 1 failed"  exit=1   (kill-test; archivo temporal borrado)
+
+6) Tomcat
+grep -r 'tomcat[^=]*10.1.60' --include=*.lockfile --include=*.kts -> 0 archivos (16 lockfiles + aportaya.servicio.gradle.kts en 10.1.62)

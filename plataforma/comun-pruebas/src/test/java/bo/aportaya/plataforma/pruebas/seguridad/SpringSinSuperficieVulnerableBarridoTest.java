@@ -40,11 +40,16 @@ class SpringSinSuperficieVulnerableBarridoTest {
             // GHSA-549f-4rpc-3rw9 (CVE-2026-59281): XSS al renderizar errores de binding escapados a HTML.
             "EscapedErrors",
             "setDefaultHtmlEscape",
-            "defaultHtmlEscape");
+            "defaultHtmlEscape",
+            // GHSA-96vf-qc2m-7q49 (CVE-2026-59282): DoS al aplicar rutas de propiedad del usuario con data binding.
+            "@ModelAttribute",
+            "@InitBinder",
+            "DataBinder",
+            "BeanWrapper");
 
     @Test
     @DisplayName(
-            "barrido: ningun codigo de produccion usa SSE, vistas, XSLT ni errores escapados a HTML (CVE-2026-47890, -47884 y -59281)")
+            "barrido: ningun codigo de produccion usa SSE, vistas, XSLT, errores escapados a HTML ni data binding (CVE-2026-47890, -47884, -59281 y -59282)")
     void sinSseNiVistas() {
         List<String> usos = new ArrayList<>();
         for (Path fuente : fuentesDeProduccion(raiz())) {
