@@ -398,6 +398,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 250 | TEST | Los plazos de una compra se cumplen solos, probado con el reloj adelantado | E1, E3, R1, R7 |
 | 251 | PRODUCCIÓN | Un negocio con la billetera bloqueada no recibe compras nuevas | E3, E1, R1 |
 | 252 | PRODUCCIÓN | Suspender a un negocio, entre dos personas y con descargo | por repartir, R4 |
+| 253 | PRODUCCIÓN | Alcance de las consultas del organizador, con prueba negativa | E12, R5, R4 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
