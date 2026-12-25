@@ -91,13 +91,12 @@ public class DeclararConLaObligacionDeSuDueno {
         if (!POR_ATRASO.contains(d.tipo()) && !POR_VENCIMIENTO.equals(d.origenDeteccion())) {
             return;
         }
-        if (lectura.saldoPendiente().esCero()) {
-            throw new ErrorDeNegocio(CodigoError.de(25, 16), "Esa cuota no tiene saldo pendiente: no se declara.");
-        }
-        if (!lectura.terminoLaGracia(reloj.hoy())) {
+        if (!lectura.estaEnMora(reloj.hoy())) {
             throw new ErrorDeNegocio(
                     CodigoError.de(25, 16),
-                    "Esa cuota todavia se puede pagar: no se declara hasta que termine su gracia.");
+                    lectura.saldoPendiente().esCero()
+                            ? "Esa cuota no tiene saldo pendiente: no se declara."
+                            : "Esa cuota todavia se puede pagar: no se declara hasta que termine su gracia.");
         }
     }
 

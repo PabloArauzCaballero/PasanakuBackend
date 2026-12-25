@@ -29,6 +29,15 @@ public interface ObligacionesEnMora {
         public boolean terminoLaGracia(LocalDate hoy) {
             return hoy.isAfter(finDeGracia);
         }
+
+        /**
+         * La unica regla para señalar a alguien por una cuota (CU-25, precondicion 1), por la ruta y por el aviso
+         * automatico. {@code diasMora} no sirve para decidirlo: aportes no lo actualiza cuando la cuota pasa a mora, y en
+         * una vencida de verdad es 0.
+         */
+        public boolean estaEnMora(LocalDate hoy) {
+            return !saldoPendiente.esCero() && terminoLaGracia(hoy);
+        }
     }
 
     /** Una lectura, la certeza de que la obligacion no existe, o la falta de respuesta del dueno. */
