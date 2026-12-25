@@ -57,7 +57,8 @@ Fuente: el mismo relevamiento (aj1.log y aj2.log), cruzado por la clase de prueb
   conversaciones, 20: iniciar, enviar, listar, adjuntos, carpetas, bloqueo, preferencias, borrar y denunciar: sin fallos.
     Reaccionar pasa; quitar la reaccion falla (C2, ya enviado a E5).
   identidad, 9: perfil, foto, nivel de KYC, cerrar sesion, validar invitacion y expediente propio: sin fallos.
-    apelar: sus 2 fallos son de la prueba. cambiarClave: SIN CONFIRMAR, la fixtura no llega a ejercitarla.
+    apelar: sus 2 fallos son de la prueba. cambiarClave: funciona, y la clave
+    actual equivocada se rechaza (CU09CambiarClaveRolRealTest, 2 pruebas en verde, en local).
   publicidad, 9: resenas y sugerencias fallaban porque la compra no se veia. Con la regla de #989 funcionan:
     CU141CU142RolRealTest, 3 pruebas en verde (en local).
 

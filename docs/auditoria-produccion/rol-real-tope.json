@@ -75,7 +75,6 @@
    "aprobarSolicitudDeRol",
    "asignarRolDeOperador",
    "buscarParticipantes",
-   "cambiarClave",
    "cambiarMiFotoDePerfil",
    "cerrarSesion",
    "completarInvitacion",

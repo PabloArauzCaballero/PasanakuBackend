@@ -110,7 +110,7 @@ fixturas usan al dueño.
 ## H5 — Operaciones que quedaron sin prueba con su rol real (en local; #989 está congelado)
 **CA:** Dada una operación sin prueba con rol real, cuando se la ejercita con `svc_*` y su sesión real, entonces funciona o
 el defecto queda corregido (servicio propio) o en manos de su dueña (servicio ajeno).
-**DoD:** `python3 scripts/verificar_rol_real.py --huecos` sin las operaciones cubiertas. **Estado:** A MEDIAS
+**DoD:** `python3 scripts/verificar_rol_real.py --huecos` sin las operaciones cubiertas. **Estado:** HECHO
 
 ### H5.S1 — Las 46 de los servicios propios
 **CA:** ninguna queda sin prueba. **DoD:** suites en verde. **Estado:** HECHO
@@ -125,12 +125,12 @@ el defecto queda corregido (servicio propio) o en manos de su dueña (servicio a
 | H5.S1.M6 | entregas, garantia, erp y transparencia (8) | Con prueba y rol real | las cuatro suites | HECHO |
 
 ### H5.S2 — Servicios ajenos: dinero y datos de una persona, fuera de la rama de otra ejecutora
-**CA:** cada una probada en local, y lo roto avisado a su dueña. **DoD:** `evidencia/ajenos.txt`. **Estado:** A MEDIAS
+**CA:** cada una probada en local, y lo roto avisado a su dueña. **DoD:** `evidencia/ajenos.txt`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H5.S2.M1 | Elegir las operaciones: mueven dinero o muestran datos de una persona, y nadie las tiene en su rama | Hay una lista con su motivo | `evidencia/ajenos.txt` | HECHO |
-| H5.S2.M2 | Ejercitarlas con su rol real | Cada una funciona o tiene su caso enviado | suite del servicio | A MEDIAS: 50 de 51 con resultado; falta `cambiarClave` (identidad), cuya fixtura no llega a ejercitarla |
+| H5.S2.M2 | Ejercitarlas con su rol real | Cada una funciona o tiene su caso enviado | suite del servicio | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

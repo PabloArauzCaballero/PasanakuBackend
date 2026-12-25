@@ -1,4 +1,4 @@
-> **AVANCE: 38 / 39 — 97,4 %.**
+> **AVANCE: 39 / 39 — 100,0 %.**
 
 # Reporte — Permisos reales de base en todos los servicios (T1)
 
@@ -20,7 +20,8 @@ dueña.
 | H2.S1.M1 a M12 | Las suites corren con su rol y pasan | `./gradlew :servicios:<x>:integrationTest` | PASS, `evidencia/verificacion.txt` |
 | H2.S2.M1 a M12 | Defectos del producto corregidos (tabla siguiente) | las suites de cada servicio | PASS |
 | H3.S1.M1 y M2 | Casos de los 5 servicios ajenos reproducidos y enviados | `evidencia/ajenos.txt` | 7 mensajes entregados (E1, E3, E5, E6, E7, E8, E12) |
-| H5.S1.M1 a M6 | Las 46 operaciones propias pendientes: 33 ya tenían prueba y el control no la veía, 11 pruebas nuevas, 2 no tocan la base | `python3 scripts/verificar_rol_real.py` | 373 de 548 |
+| H5.S1.M1 a M6 | Las 46 operaciones propias pendientes: 33 ya tenían prueba y el control no la veía, 11 pruebas nuevas, 2 no tocan la base | `python3 scripts/verificar_rol_real.py` | 374 de 548 |
+| H5.S2.M1 y M2 | 51 operaciones ajenas con sesión de una persona, con resultado en su rol real; una falla (quitar una reacción, enviada a E5) | `evidencia/ajenos.txt` | 50 funcionan, 1 en su dueña |
 | H4.S1.M1 a M3 | Control en CI con autoprueba, y ADR-093 | `python3 scripts/verificar_rol_real.py --self-test` | PASS |
 
 ### Qué estaba roto y se corrigió
@@ -41,11 +42,7 @@ En aportes, entregas, organizador, tarifas y transparencia los fallos eran de la
 
 ## A medias
 
-### H5.S2.M2 — operaciones ajenas con sesión de una persona
-- Qué anda: 50 de las 51 elegidas tienen resultado con su rol real. Solo falla quitar una reacción, ya enviado a E5.
-- Qué no anda: nada conocido en `cambiarClave`; no se pudo ejercitar.
-- Qué falta exactamente: una fixtura con la persona y su correo verificado que llegue a cambiar la clave como `svc_identidad`.
-- Dónde quedó: commits locales sobre el PR #989, sin subir porque está congelado. Compila.
+ninguna
 
 ## Pendiente
 
@@ -87,8 +84,8 @@ No cambió ningún importe, asiento ni redondeo: cambió con qué sesión se esc
 - **Los cinco servicios ajenos siguen con defectos** hasta que entren los PR de sus dueñas. El más grave: con el rol real
   ninguna persona puede iniciar el segundo factor (`desafio_step_up`), y por eso tampoco un retiro que lo pida. E1 lo
   corrige en #982.
-- **175 de 548 operaciones** todavía no tienen prueba propia con rol real: 2 de los doce servicios, que leen Prometheus y no
-  tocan la base, y 173 de los otros cinco. El tope impide que esos números crezcan.
+- **174 de 548 operaciones** todavía no tienen prueba propia con rol real: 2 de los doce servicios, que leen Prometheus y no
+  tocan la base, y 172 de los otros cinco. El tope impide que esos números crezcan.
 - Los fallos de identidad (130) no se clasificaron uno por uno, y la corrida de publicidad se cortó por una prueba trabada.
 - El control de CI es estático: comprueba que la operación se ejercite en una prueba con el rol real, no qué afirma.
 - La prueba cambia de rol al conectar. No ejercita el inicio de sesión con clave de cada servicio ni PgBouncer.
