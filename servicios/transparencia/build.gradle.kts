@@ -36,10 +36,10 @@ dependencies {
 
     testImplementation(project(":plataforma:comun-pruebas"))
     testImplementation(libs.bundles.pruebas)   // JUnit 5, AssertJ, Testcontainers, ArchUnit
-    testImplementation(libs.spring.boot.jdbc)  // las pruebas de CU cablean la transaccion a mano
-    // Kafka real en las pruebas: commons-compress 1.26.0 (fijado en buildSrc) usa commons-codec sin traerlo. Igual que en
-    // notificaciones.
+    // KafkaContainer copia un archivo con commons-compress 1.26.0, que usa commons-codec sin traerlo (EJEC-12, ver
+    // notificaciones). Solo en pruebas; la version la administra el BOM de Spring Boot.
     testRuntimeOnly("commons-codec:commons-codec")
+    testImplementation(libs.spring.boot.jdbc)  // las pruebas de CU cablean la transaccion a mano
 }
 
 // JPA esta PROHIBIDO (ADR-016): compite con sql/ por la propiedad del esquema y

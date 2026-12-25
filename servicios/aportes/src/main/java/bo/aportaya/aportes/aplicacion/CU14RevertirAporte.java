@@ -196,8 +196,8 @@ public class CU14RevertirAporte {
                     ahora);
             // R8-25 · el hecho sale por outbox en la MISMA transaccion (como aporte_compensado): la cuota volvio a
             // deberse.
-            // Que alguien avise a la persona o que el recargo espere ese aviso es DECISION_REQUIRED (Pablo); hoy no hay
-            // consumidor.
+            // notificaciones le avisa a quien pago; si el recargo espera ese aviso sigue siendo DECISION_REQUIRED
+            // (Pablo).
             outbox.emitir(
                     dsl,
                     new EventoDominio(
@@ -211,7 +211,12 @@ public class CU14RevertirAporte {
                                             e.transaccionOriginalId().toString(),
                                     "monto", e.monto().toString(),
                                     "moneda", e.monto().moneda().name(),
-                                    "estadoDeLaObligacion", estadoNuevo),
+                                    "estadoDeLaObligacion", estadoNuevo,
+                                    "canal", reversas.canalDe(dsl, pagoId.get()),
+                                    "usuarioId",
+                                            pagos.quienPago(dsl, pagoId.get())
+                                                    .map(UUID::toString)
+                                                    .orElse("")),
                             e.correlationId()));
             return new Salida(Resultado.REVERTIDO, pagoId, Optional.of(estadoNuevo));
         });

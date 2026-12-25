@@ -36,6 +36,17 @@ guardias del repositorio -> todas en 0
 - **Debido proceso (91.4):** el expediente se abre por lo que se debe hoy, no por lo que decía el aviso.
 - **Entre servicios (98.8):** `garantia` → `aportes` (consulta que ya existía, con su pacto). Si `aportes` no contesta, no se abre nada y se reintenta.
 
+### Unión con dev `fe36bf9ca` (#1097)
+
+Dev ya había puesto `earliest` en cinco de los seis servicios. Quedó un solo bloque `consumer` y una sola dependencia
+`commons-codec` por servicio, los de dev; de esta rama queda el de `conversaciones`. Tareas de integración corridas con la unión:
+
+```text
+auditoria 122 casos 0 fallas · conversaciones 157 · entregas 278 · garantia 228 · publicidad 265 · transparencia 207 (0 fallas en todas)
+comun-pruebas: test 70 · contractTest 24 · testBarrido 10 (0 fallas)
+python3 scripts/test_listar_topicos.py -> OK
+```
+
 ## No cubierto
 - `conversaciones` no tiene prueba de arranque: su único oyente lee desde ahora a propósito. Lo cubre el control de CI.
 - Los demás oyentes de cada servicio: la prueba ejercita uno por servicio, y la configuración es la misma para todos.

@@ -4,6 +4,7 @@
 library;
 
 import 'errores_de_la_tienda.dart';
+import 'errores_del_dinero.dart';
 
 /// `AP-CU01-03` es uno solo («la cuenta ya existe») y el backend dice en
 /// `detalle.campo` CUÁL dato ya tiene cuenta. Sin esto, un correo repetido se leía
@@ -99,6 +100,8 @@ const Map<String, String> recargaPorQr = {
 /// Los catálogos por caso de uso que `errores.dart` suma a su mapa principal.
 const Map<String, String> catalogadosPorCaso = {
   ...recargaPorQr,
+  ...pagoPorQr,
+  ...retiroDeSaldo,
   ...pagoDeCuotaConSaldo,
   ...cuentaDestino,
   ...ordenDeCobroAlIniciar,
