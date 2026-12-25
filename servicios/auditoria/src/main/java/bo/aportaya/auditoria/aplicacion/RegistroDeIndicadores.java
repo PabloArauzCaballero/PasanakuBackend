@@ -72,8 +72,9 @@ public class RegistroDeIndicadores {
             Detras detras) {}
 
     /** Las personas distintas que conto el dueño. {@code total} nulo: no las conto. */
-    public record Detras(Long total, Set<String> partesOcultas, long enPartesOcultas, boolean esSaldo) {
-        public static final Detras SIN_CONTAR = new Detras(null, Set.of(), 0, false);
+    public record Detras(
+            Long total, Set<String> partesOcultas, long enPartesOcultas, boolean esSaldo, boolean deImportes) {
+        public static final Detras SIN_CONTAR = new Detras(null, Set.of(), 0, false, false);
     }
 
     /** Un periodo en que el dueño no tiene valor, y por que. */
@@ -160,6 +161,7 @@ public class RegistroDeIndicadores {
         var valor = new VisibilidadDeIndicador.Valor(
                 periodo,
                 IndicadorRepositorio.esImporte(e.unidad()),
+                e.detras().deImportes(),
                 minimo,
                 e.detras().total(),
                 e.detras().partesOcultas(),
@@ -169,7 +171,8 @@ public class RegistroDeIndicadores {
                         && e.calculadoEn()
                                 .atZoneSameInstant(LA_PAZ)
                                 .toLocalDate()
-                                .isBefore(yaNoCambia));
+                                .isBefore(yaNoCambia),
+                new VisibilidadDeIndicador.Medida(e.valor(), e.casos()));
         for (Publico publico : Publico.values()) {
             boolean yaLoVieron = corregido != null && visibles.seMuestra(dsl, corregido, publico);
             boolean seMuestra = yaLoVieron

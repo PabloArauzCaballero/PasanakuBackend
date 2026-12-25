@@ -2,105 +2,20 @@ package bo.aportaya.auditoria;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.auditoria.aplicacion.CU98PublicarTablero.EntradaTablero;
-import bo.aportaya.auditoria.aplicacion.CU98PublicarTablero.Indicador;
 import bo.aportaya.auditoria.aplicacion.CU98PublicarTablero.PuntoDeSerie;
-import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.Detras;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.IndicadorCalculado;
-import bo.aportaya.auditoria.dominio.FamiliasVisibles;
 import bo.aportaya.auditoria.dominio.Publico;
 import bo.aportaya.auditoria.dominio.VisibilidadDeIndicador.MotivoOculto;
-import bo.aportaya.auditoria.infraestructura.IndicadorGuardadoRepositorio;
-import bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio;
-import bo.aportaya.auditoria.infraestructura.IndicadorVisibleRepositorio;
-import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.dominio.Reloj;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
-import java.time.YearMonth;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** ADR-098 · nadie deduce lo que hizo una persona, tampoco restando. Con el rol real de la base. Datos sinteticos. */
-class CUOcultamientoDeIndicadoresTest extends BaseDeAuditoria {
-
-    private static final AtomicInteger SECUENCIA = new AtomicInteger();
-    private static final YearMonth MES = YearMonth.of(2044, 2);
-
-    private final RegistroDeIndicadores registro = new RegistroDeIndicadores(
-            new Datos(dsl),
-            new IndicadorGuardadoRepositorio(),
-            new IndicadorSinValorRepositorio(),
-            new IndicadorVisibleRepositorio(),
-            Reloj.delSistema());
-    /** Cuando ya no se recalcula nada de lo que usan estas pruebas. */
-    private OffsetDateTime calculo = OffsetDateTime.parse("2046-01-01T06:15:00Z");
-
-    private String codigo;
-
-    @BeforeEach
-    void definicion() {
-        codigo = "OCULTO_" + SECUENCIA.incrementAndGet();
-        fixtura.definicion(codigo, "RIESGO", "MENOR_ES_MEJOR", 5, "v1");
-    }
-
-    private void llega(
-            String periodo, String valor, String unidad, long personas, Set<String> ocultas, long enOcultas) {
-        llega(periodo, valor, unidad, new Detras(personas, ocultas, enOcultas, false));
-    }
-
-    private void llega(String periodo, String valor, String unidad, Detras detras) {
-        transaccion.executeWithoutResult(t -> {
-            dsl.execute("SET LOCAL ROLE svc_auditoria");
-            registro.registrar(new IndicadorCalculado(
-                    UUID.randomUUID(),
-                    UUID.randomUUID(),
-                    codigo,
-                    "Prueba",
-                    new BigDecimal(valor),
-                    unidad,
-                    periodo,
-                    40,
-                    false,
-                    true,
-                    calculo,
-                    detras));
-        });
-    }
-
-    private void tasa(String periodo, String valor, long personas) {
-        llega(periodo, valor, "PORCENTAJE", personas, Set.of(), 0);
-    }
-
-    /** Todos los dias del mes con ocho personas, menos los que se piden con pocas. */
-    private void dias(Set<Integer> conPocas) {
-        for (int d = 1; d <= MES.lengthOfMonth(); d++) {
-            tasa(MES.atDay(d).toString(), "10", conPocas.contains(d) ? 1 : 8);
-        }
-    }
-
-    private Indicador ve(Publico publico, String periodo) {
-        return transaccion.execute(t -> {
-            dsl.execute("SET LOCAL ROLE svc_auditoria");
-            return tableroCU
-                    .ejecutar(
-                            new EntradaTablero(periodo, "GLOBAL", Optional.empty(), 6),
-                            contexto(),
-                            FamiliasVisibles.TODAS,
-                            publico)
-                    .indicadores()
-                    .stream()
-                    .filter(i -> i.codigo().equals(codigo))
-                    .findFirst()
-                    .orElseThrow();
-        });
-    }
+class CUOcultamientoDeIndicadoresTest extends BaseDeOcultamiento {
 
     @Test
     @DisplayName("cuenta personas y no operaciones: cuarenta operaciones de dos personas no se muestran")
@@ -161,6 +76,7 @@ class CUOcultamientoDeIndicadoresTest extends BaseDeAuditoria {
         assertThat(ve(Publico.AREAS, "2044-02").oculto()).contains(MotivoOculto.SE_DEDUCE);
 
         tasa("2044-02-01", "10", 8);
+        casos = 40L * MES.lengthOfMonth();
         tasa("2044-02", "10", 80);
         assertThat(ve(Publico.AREAS, "2044-02").valor()).isPresent();
     }
@@ -230,11 +146,11 @@ class CUOcultamientoDeIndicadoresTest extends BaseDeAuditoria {
         dias(Set.of(28, 29));
         var ocultas = Set.of("2044-02-28", "2044-02-29");
         // Entre los dos dias ocultos hay cinco personas, pero al ultimo lo movio una sola.
-        llega("2044-02", "10", "PORCENTAJE", new Detras(80L, ocultas, 5, true));
+        llega("2044-02", "10", "PORCENTAJE", new Detras(80L, ocultas, 5, true, false));
         assertThat(ve(Publico.AREAS, "2044-02").oculto()).contains(MotivoOculto.SE_DEDUCE);
 
         // El mismo caso en algo que se suma dia a dia si se muestra: faltan los dos juntos, y son cinco.
-        llega("2044-02", "10", "PORCENTAJE", new Detras(80L, ocultas, 5, false));
+        llega("2044-02", "10", "PORCENTAJE", new Detras(80L, ocultas, 5, false, false));
         assertThat(ve(Publico.AREAS, "2044-02").valor()).isPresent();
     }
 

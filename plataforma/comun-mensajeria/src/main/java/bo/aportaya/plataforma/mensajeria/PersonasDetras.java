@@ -1,6 +1,7 @@
 package bo.aportaya.plataforma.mensajeria;
 
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
+import java.util.Arrays;
 import java.util.List;
 import org.jooq.DSLContext;
 import org.jooq.Record;
@@ -15,8 +16,10 @@ import org.jooq.impl.DSL;
  * @param partesOcultas los dias de un mes, o los meses de un año, con menos personas que el minimo
  * @param enPartesOcultas personas distintas de todas esas partes juntas: lo que se veria restando las demas al total
  * @param esSaldo una foto al cierre: el valor del mes ES el de su ultimo dia
+ * @param deImportes una razon entre importes: quien ya ve cada movimiento en el libro la puede calcular
  */
-public record PersonasDetras(long total, List<String> partesOcultas, long enPartesOcultas, boolean esSaldo) {
+public record PersonasDetras(
+        long total, List<String> partesOcultas, long enPartesOcultas, boolean esSaldo, boolean deImportes) {
 
     public PersonasDetras {
         partesOcultas = List.copyOf(partesOcultas);
@@ -43,7 +46,8 @@ public record PersonasDetras(long total, List<String> partesOcultas, long enPart
                        (SELECT count(DISTINCT quien) FROM detras WHERE parte IN (SELECT parte FROM ocultas))
                 """,
                 hechos, DSL.val(parte), DSL.val(minimo));
-        return new PersonasDetras(r.get(0, Long.class), List.of(r.get(1, String[].class)), r.get(2, Long.class), false);
+        return new PersonasDetras(
+                r.get(0, Long.class), List.of(r.get(1, String[].class)), r.get(2, Long.class), false, false);
     }
 
     /**
@@ -52,6 +56,20 @@ public record PersonasDetras(long total, List<String> partesOcultas, long enPart
      */
     public static PersonasDetras deSaldo(PersonasDetras loMovieron, long loTienen) {
         return new PersonasDetras(
-                Math.min(loMovieron.total, loTienen), loMovieron.partesOcultas, loMovieron.enPartesOcultas, true);
+                Math.min(loMovieron.total, loTienen),
+                loMovieron.partesOcultas,
+                loMovieron.enPartesOcultas,
+                true,
+                false);
+    }
+
+    /**
+     * Una razon entre saldos: quien conoce uno despeja el otro. Por eso el minimo se cumple en CADA uno y no en la union: 25
+     * personas cubiertas no protegen a la unica que devolvio.
+     */
+    public static PersonasDetras deRazon(PersonasDetras... saldos) {
+        long total =
+                Arrays.stream(saldos).mapToLong(PersonasDetras::total).min().orElse(0);
+        return new PersonasDetras(total, List.of(), 0, true, true);
     }
 }

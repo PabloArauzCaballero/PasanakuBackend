@@ -289,9 +289,9 @@ class CUIndicadoresDeGarantiaTest extends BaseDeGarantia {
         var calculados = calcular(hoy().toString());
         assertThat(calculados.get(0).personas().total() - antes).isEqualTo(2);
         assertThat(calculados).allSatisfy(c -> assertThat(c.personas()).isNotNull());
-        assertThat(calculados)
-                .extracting(c -> c.personas().esSaldo())
-                .as("los dos acumulados son saldos")
-                .containsExactly(false, false, true, true);
+        assertThat(calculados).extracting(c -> c.personas().esSaldo()).containsExactly(false, false, true, true);
+        assertThat(calculados.get(2).personas().total())
+                .as("el minimo va en cada importe: los cubiertos no salvan a los pocos que devolvieron")
+                .isLessThanOrEqualTo(calculados.get(1).personas().total());
     }
 }

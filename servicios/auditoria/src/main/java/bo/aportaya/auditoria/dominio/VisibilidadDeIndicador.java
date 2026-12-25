@@ -1,7 +1,11 @@
 package bo.aportaya.auditoria.dominio;
 
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -11,6 +15,11 @@ import java.util.stream.IntStream;
  * ninguna salida decide por su cuenta. Ante la duda, no se muestra.
  */
 public final class VisibilidadDeIndicador {
+
+    private static final int DECIMALES = 2;
+
+    /** Medio centesimo de cada parte y medio del total: lo que redondea quien publica con dos decimales. */
+    private static final BigDecimal REDONDEO = BigDecimal.ONE.movePointLeft(DECIMALES);
 
     /** Los nombres son los del contrato ({@code motivoOculto}). */
     public enum MotivoOculto {
@@ -23,6 +32,7 @@ public final class VisibilidadDeIndicador {
     /**
      * Lo que informo el servicio dueño.
      *
+     * @param importe una suma de dinero; {@code deImportes}, una razon entre dos
      * @param personas distintas detras del valor; {@code null} si no las conto
      * @param partesOcultas los dias (o meses) que, segun el dueño, no llegan al minimo
      * @param enPartesOcultas personas distintas de todas esas partes juntas
@@ -32,26 +42,31 @@ public final class VisibilidadDeIndicador {
     public record Valor(
             PeriodoDeTablero periodo,
             boolean importe,
+            boolean deImportes,
             int minimo,
             Long personas,
             Set<String> partesOcultas,
             long enPartesOcultas,
             boolean esSaldo,
-            boolean puedeCambiar) {}
+            boolean puedeCambiar,
+            Medida medida) {}
+
+    /** Un valor y cuantos casos lo sostienen. */
+    public record Medida(BigDecimal valor, long casos) {}
 
     /**
      * Lo que ese publico ya puede ver del mismo indicador.
      *
-     * @param adentro los dias y meses ya visibles que caen dentro del periodo
+     * @param adentro los dias y meses ya visibles que caen dentro del periodo, con lo que se mostro de cada uno
      * @param sinDatos los periodos de adentro de los que se sabe que no hubo nada
      * @param contenedorVisible si el mes o el año que contiene a este ya se mostro
      */
-    public record YaMostrado(Set<String> adentro, Set<String> sinDatos, boolean contenedorVisible) {}
+    public record YaMostrado(Map<String, Medida> adentro, Set<String> sinDatos, boolean contenedorVisible) {}
 
     private VisibilidadDeIndicador() {}
 
     public static boolean seMuestra(Publico publico, Valor v, YaMostrado antes) {
-        if (v.minimo() <= 0 || (publico == Publico.LIBRO && v.importe())) {
+        if (v.minimo() <= 0 || (publico == Publico.LIBRO && (v.importe() || v.deImportes()))) {
             return true;
         }
         if (motivo(publico, v) != MotivoOculto.SE_DEDUCE || antes.contenedorVisible()) {
@@ -63,15 +78,48 @@ public final class VisibilidadDeIndicador {
         }
         if (v.esSaldo()) {
             // El cierre del mes ES el del ultimo dia: si ese dia quedo oculto, el mes lo contaria.
-            return antes.adentro().contains(v.periodo().rango().fin().toString());
+            return antes.adentro().containsKey(v.periodo().rango().fin().toString());
         }
         Set<String> faltan = partes(v.periodo());
-        faltan.removeAll(antes.adentro());
+        faltan.removeAll(antes.adentro().keySet());
         faltan.removeAll(antes.sinDatos());
+        if (faltan.isEmpty()) {
+            // Se ven todas las partes: si no suman el total, la diferencia es lo que se reverso despues.
+            return cuadra(v, antes.adentro());
+        }
         // Lo que falta se conoce restando. Solo el dueño sabe cuantas personas son, y conto las de SUS partes ocultas:
-        // si no
-        // son las mismas (un dia que no llego, un mes retenido), el dato no sirve.
-        return faltan.isEmpty() || (faltan.equals(v.partesOcultas()) && v.enPartesOcultas() >= v.minimo());
+        // si
+        // no son las mismas (un dia que no llego, un mes retenido), el dato no sirve.
+        return faltan.equals(v.partesOcultas()) && v.enPartesOcultas() >= v.minimo();
+    }
+
+    private static boolean cuadra(Valor v, Map<String, Medida> adentro) {
+        Set<String> partes = partes(v.periodo());
+        List<Medida> medidas = adentro.entrySet().stream()
+                .filter(e -> partes.contains(e.getKey()))
+                .map(Map.Entry::getValue)
+                .toList();
+        long casos = medidas.stream().mapToLong(Medida::casos).sum();
+        if (casos != v.medida().casos()) {
+            return false;
+        }
+        if (v.importe()) {
+            return medidas.stream()
+                            .map(Medida::valor)
+                            .reduce(BigDecimal.ZERO, BigDecimal::add)
+                            .compareTo(v.medida().valor())
+                    == 0;
+        }
+        // Un promedio o una tasa: el del total es el de las partes, cada una con el peso de sus casos.
+        BigDecimal peso = medidas.stream()
+                .map(m -> m.valor().multiply(BigDecimal.valueOf(m.casos())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return casos == 0
+                || peso.divide(BigDecimal.valueOf(casos), 6, RoundingMode.HALF_EVEN)
+                                .subtract(v.medida().valor())
+                                .abs()
+                                .compareTo(REDONDEO)
+                        <= 0;
     }
 
     /** Por que no se muestra algo que quedo oculto. */

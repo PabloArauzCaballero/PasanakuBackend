@@ -181,6 +181,7 @@ public class CU98PublicarTablero {
                 new VisibilidadDeIndicador.Valor(
                         periodo,
                         importe,
+                        false,
                         fila.minimoCasos(),
                         fila.personas().map(Integer::longValue).orElse(null),
                         Set.of(),
@@ -188,7 +189,8 @@ public class CU98PublicarTablero {
                         false,
                         importe
                                 && fila.cantidadCorrecciones() == 0
-                                && !reloj.hoy().isAfter(yaNoCambia)));
+                                && !reloj.hoy().isAfter(yaNoCambia),
+                        null));
     }
 
     /**

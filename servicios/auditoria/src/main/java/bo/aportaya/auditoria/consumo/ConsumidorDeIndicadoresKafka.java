@@ -141,7 +141,8 @@ public class ConsumidorDeIndicadoresKafka {
                 cuerpo.get("personas").asLong(),
                 ocultas,
                 cuerpo.get("personasEnPartesOcultas").asLong(),
-                cuerpo.path("esSaldo").asBoolean(false));
+                cuerpo.path("esSaldo").asBoolean(false),
+                cuerpo.path("deImportes").asBoolean(false));
     }
 
     private static String texto(JsonNode cuerpo, String campo) {
