@@ -24,6 +24,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class ConciliacionRepositorio {
 
+    /** Un pago con saldo se acredita cuando ocurre el debito: esa fecha vive en su historial (R-BIL-30). */
+    private static final org.jooq.Field<OffsetDateTime> ACREDITADO_EN = DSL.field(
+            """
+            COALESCE(pago.fecha_hora_acreditacion, (SELECT ha.fecha_hora FROM aportes.historial_estado_pago ha \
+            WHERE ha.pago_id = pago.id AND ha.estado_nuevo = 'ACREDITADO'))""",
+            OffsetDateTime.class);
+
     public List<PagoDelLibro> pagosAcreditados(DSLContext dsl, LocalDate desde, LocalDate hasta) {
         return dsl.select(
                         DSL.field("id", UUID.class),
@@ -33,10 +40,8 @@ public class ConciliacionRepositorio {
                 .from(DSL.table(DSL.name("aportes", "pago")))
                 // F1.L1.M08 · R-BIL-30: un pago reversado (con historial) ya no es acreditado.
                 .where(PagoRepositorio.ESTADO_VIGENTE.eq("ACREDITADO"))
-                .and(DSL.field("fecha_hora_acreditacion", OffsetDateTime.class)
-                        .ge(desde.atStartOfDay().atOffset(java.time.ZoneOffset.UTC)))
-                .and(DSL.field("fecha_hora_acreditacion", OffsetDateTime.class)
-                        .lt(hasta.plusDays(1).atStartOfDay().atOffset(java.time.ZoneOffset.UTC)))
+                .and(ACREDITADO_EN.ge(desde.atStartOfDay().atOffset(java.time.ZoneOffset.UTC)))
+                .and(ACREDITADO_EN.lt(hasta.plusDays(1).atStartOfDay().atOffset(java.time.ZoneOffset.UTC)))
                 .orderBy(DSL.field("referencia_proveedor"), DSL.field("id"))
                 .fetch(f -> new PagoDelLibro(
                         f.get("id", UUID.class),

@@ -3,6 +3,7 @@ package bo.aportaya.nucleofinanciero.aplicacion;
 import bo.aportaya.nucleofinanciero.infraestructura.BloqueoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CierreRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio.Cuenta;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -15,6 +16,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -60,68 +62,77 @@ public class CU16CerrarBilletera {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
+            // Solo el titular. Va explicito y antes de pasar a sistema: despues la politica de fila ya no frena a
+            // nadie.
             var cuenta = cuentas.bloquear(dsl, entrada.cuentaBilleteraId())
+                    .filter(c -> ctx.usuarioId().equals(c.usuarioId()))
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(16, 1), "Esa billetera no existe."));
-
-            // AP-CU16-04. Se mira PRIMERO: es el unico impedimento que la persona no
-            // puede resolver por su cuenta, y decirselo al final seria hacerle
-            // recorrer los otros tres para nada.
-            var bloqueo = bloqueos.vigenteDe(dsl, cuenta.id());
-            if (bloqueo.isPresent()) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(16, 4),
-                        "Hay un bloqueo de autoridad vigente: oficio "
-                                + bloqueo.get().numeroOficio() + " de "
-                                + bloqueo.get().autoridad() + ".");
-            }
-
-            // AP-CU16-03. Cualquier otra retencion vigente tambien frena: el saldo
-            // apartado esta comprometido con algo que todavia no termino.
-            if (cierres.hayRetencionVigente(dsl, cuenta.id())) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(16, 3), "Hay saldo retenido: no se puede cerrar hasta que se libere.");
-            }
-
-            // AP-CU16-01 y AP-CU16-02 llegan resueltas desde afuera: las obligaciones
-            // viven en `aportes` y los grupos en `grupos`, y este servicio no lee
-            // esquemas ajenos (invariante 11).
-            if (entrada.tieneObligacionesAbiertas()) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(16, 1), "Quedan aportes pendientes: no se puede cerrar la billetera.");
-            }
-            if (entrada.participaEnGrupoActivo()) {
-                throw new ErrorDeNegocio(CodigoError.de(16, 2), "Todavia participa en un pasanaku activo.");
-            }
-
-            // Una solicitud por cuenta, y la base lo garantiza. Se pregunta antes
-            // para devolver el codigo del contrato en vez de una violacion cruda.
-            var yaSolicitada = cierres.solicitudDe(dsl, cuenta.id());
-            if (yaSolicitada.isPresent()) {
-                return new SalidaSolicitud(yaSolicitada.get(), "SOLICITADA", cuenta.disponible());
-            }
-
-            UUID solicitudId = cierres.solicitar(
-                    dsl,
-                    cuenta.id(),
-                    ctx.usuarioId(),
-                    entrada.motivo(),
-                    cuenta.disponible(),
-                    entrada.destinoSaldo(),
-                    ahora);
-
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "nucleo_financiero.cierre_solicitado",
-                            "solicitud_cierre_billetera",
-                            solicitudId,
-                            Map.of(
-                                    "cuentaBilleteraId", cuenta.id().toString(),
-                                    "saldo", cuenta.disponible().toString()),
-                            UUID.fromString(ctx.traza().id())));
-
-            return new SalidaSolicitud(solicitudId, "SOLICITADA", cuenta.disponible());
+            // Los frenos se leen como sistema: con la sesion del titular esas tablas se ven VACIAS, y vacio se lee «se
+            // puede».
+            return Datos.comoSistema(dsl, () -> solicitarElTitular(dsl, cuenta, entrada, ctx, ahora));
         });
+    }
+
+    private SalidaSolicitud solicitarElTitular(
+            DSLContext dsl, Cuenta cuenta, EntradaCierre entrada, ContextoSesion ctx, OffsetDateTime ahora) {
+        // AP-CU16-04. Se mira PRIMERO: es el unico impedimento que la persona no
+        // puede resolver por su cuenta, y decirselo al final seria hacerle
+        // recorrer los otros tres para nada.
+        var bloqueo = bloqueos.vigenteDe(dsl, cuenta.id());
+        if (bloqueo.isPresent()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(16, 4),
+                    "Hay un bloqueo de autoridad vigente: oficio "
+                            + bloqueo.get().numeroOficio() + " de "
+                            + bloqueo.get().autoridad() + ".");
+        }
+
+        // AP-CU16-03. Cualquier otra retencion vigente tambien frena: el saldo
+        // apartado esta comprometido con algo que todavia no termino.
+        if (cierres.hayRetencionVigente(dsl, cuenta.id())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(16, 3), "Hay saldo retenido: no se puede cerrar hasta que se libere.");
+        }
+
+        // AP-CU16-01 y AP-CU16-02 llegan resueltas desde afuera: las obligaciones
+        // viven en `aportes` y los grupos en `grupos`, y este servicio no lee
+        // esquemas ajenos (invariante 11).
+        if (entrada.tieneObligacionesAbiertas()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(16, 1), "Quedan aportes pendientes: no se puede cerrar la billetera.");
+        }
+        if (entrada.participaEnGrupoActivo()) {
+            throw new ErrorDeNegocio(CodigoError.de(16, 2), "Todavia participa en un pasanaku activo.");
+        }
+
+        // Una solicitud por cuenta, y la base lo garantiza. Se pregunta antes
+        // para devolver el codigo del contrato en vez de una violacion cruda.
+        var yaSolicitada = cierres.solicitudDe(dsl, cuenta.id());
+        if (yaSolicitada.isPresent()) {
+            return new SalidaSolicitud(yaSolicitada.get(), "SOLICITADA", cuenta.disponible());
+        }
+
+        UUID solicitudId = cierres.solicitar(
+                dsl,
+                cuenta.id(),
+                ctx.usuarioId(),
+                entrada.motivo(),
+                cuenta.disponible(),
+                entrada.destinoSaldo(),
+                ahora);
+
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "nucleo_financiero.cierre_solicitado",
+                        "solicitud_cierre_billetera",
+                        solicitudId,
+                        Map.of(
+                                "cuentaBilleteraId", cuenta.id().toString(),
+                                "saldo", cuenta.disponible().toString()),
+                        UUID.fromString(ctx.traza().id())));
+
+        return new SalidaSolicitud(solicitudId, "SOLICITADA", cuenta.disponible());
     }
 
     /**

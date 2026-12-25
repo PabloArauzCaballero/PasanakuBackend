@@ -13,7 +13,7 @@ No. Un pasanaku es ahorro rotativo: el dinero que recibís en tu turno es el que
 
 ## ¿Cuánto cobra AportaYa?
 
-Una comisión por operación, que se muestra completa —con impuestos incluidos— antes de que confirmes cualquier movimiento. Podés cotizarla en [Tarifas](/tarifas).
+Cuando cargás o retirás saldo, la app te muestra el costo exacto —con impuestos incluidos— antes de que confirmes. Cuando llega tu turno, te muestra el pozo, cada descuento y cuánto te llega. Más en [Tarifas](/tarifas).
 
 ## ¿Qué pasa si alguien del grupo no aporta?
 
