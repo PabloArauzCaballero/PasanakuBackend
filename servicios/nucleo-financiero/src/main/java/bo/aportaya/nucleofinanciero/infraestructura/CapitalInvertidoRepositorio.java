@@ -21,10 +21,7 @@ public class CapitalInvertidoRepositorio {
         return Datos.comoSistema(dsl, () -> dsl.fetchOptional(
                         """
                         SELECT c.usuario_id,
-                               i.monto_total - COALESCE((
-                                 SELECT SUM(r.monto_total) FROM nucleo_financiero.transaccion_billetera r
-                                  WHERE r.tipo = 'RESCATE_INVERSION' AND r.estado = 'APLICADA'
-                                    AND r.orden_inversion_id = i.origen_id AND r.moneda = i.moneda), 0) AS queda
+                               nucleo_financiero.fn_bil_capital_en_custodia(i.origen_id, i.moneda::text) AS queda
                           FROM nucleo_financiero.transaccion_billetera i
                           JOIN nucleo_financiero.movimiento_billetera m ON m.transaccion_id = i.id AND m.sentido = 'DEBITO'
                           JOIN nucleo_financiero.cuenta_billetera c ON c.id = m.cuenta_billetera_id

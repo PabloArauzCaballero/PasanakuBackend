@@ -58,7 +58,7 @@ info:
     `ordenInversionId`: la custodia es una cuenta comun y sin ese dato el rendimiento de una persona se pagaba con el capital de
     otra. El campo es opcional en el esquema para no romper el formato, pero sin el el pedido se rechaza con AP-CU12-17 y no se
     mueve nada: el unico consumidor, `inversiones`, lo deja pendiente y lo reintenta. Pasado el capital que queda de esa orden,
-    AP-CU12-18. (3.1.0 es del libro de asientos.)
+    AP-CU12-18. Reversar una inversion ya rescatada se rechaza con AP-CU14-07. (3.1.0 es del libro de asientos.)
 
 
     3.0.0 (2026-12-25) · EL PAGO POR QR PIDE SIEMPRE SEGUNDO FACTOR (decision del usuario). CAMBIO INCOMPATIBLE (regla
@@ -1041,6 +1041,7 @@ paths:
           # AP-CU14-01 TRANSACCION_NO_REVERSABLE · AP-CU14-02 FALTA_AUTORIZACION (misma persona)
           # AP-CU14-03 SALDO_INSUFICIENTE_PARA_REVERSO · AP-CU14-05 SOLICITUD_NO_PENDIENTE
           # AP-CU14-06 CONTRA_ASIENTO_NO_INVERSO (el asiento ya tiene un contra-asiento que no es su inverso exacto)
+          # AP-CU14-07 INVERSION_YA_RESCATADA (R-BIL-39: devolverla dos veces saldria del capital de otra persona)
         '401':
           $ref: '#/components/responses/NoAutenticado'
 

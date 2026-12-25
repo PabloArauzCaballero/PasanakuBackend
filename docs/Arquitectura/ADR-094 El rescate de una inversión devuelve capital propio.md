@@ -26,7 +26,8 @@ recibida de plata ajena.
 ## Decisión (contención, implementada)
 
 1. **Cada rescate dice de qué orden sale** y no puede superar lo que queda del capital de esa orden. Lo garantiza la base
-   (`R-BIL-39`), con candado por orden: dos rescates simultáneos no la cruzan.
+   (`R-BIL-39`), con candado por orden: dos rescates simultáneos no la cruzan. Cuenta también los
+   reversos: una inversión ya rescatada no se reversa (`AP-CU14-07`) y un rescate reversado devuelve su capital a la orden.
 2. **Capital y rendimiento son dos instrucciones.** El capital vuelve en el momento. El rendimiento queda pendiente, con
    su importe a la vista de la persona, en el reporte fiscal y en un medidor. No se inventa ni se adelanta.
 3. **Invertir viene apagado** en todos los ambientes (`INVERSIONES_ORDENES_HABILITADAS`, en falso). Los rescates siguen.
@@ -87,6 +88,7 @@ Recomendación técnica: **A**. Es la que hoy se cumple de hecho.
 
 - `CU12RescateDeOtroTest`: dos personas, por HTTP y con el rol real del servicio; ninguna cobra lo de la otra.
 - `CU12RescateTest`: rechazos de la base y dos rescates a la vez sobre la misma orden.
+- `CU14ReversoDeInversionTest`: reversar y rescatar, en los dos órdenes y a la vez, paga una sola vez.
 - `CU125CapitalPropioTest`: parciales con ganancia, pérdida, y que el reintento no toque el rendimiento pendiente.
 - `CU121ApagadoTest`: con el interruptor apagado no hay inversiones nuevas y los rescates siguen.
 

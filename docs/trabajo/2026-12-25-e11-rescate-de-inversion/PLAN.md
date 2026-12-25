@@ -33,6 +33,7 @@
 | H1.S1.M1 | Reproducir con dos personas y el rol real | La segunda no cobra | prueba en rojo en `evidencia/` | HECHO |
 | H1.S1.M2 | Columna `orden_inversion_id` y regla R-BIL-39 en la base | La base rechaza el exceso y el rescate sin orden | `integrationTest` | HECHO |
 | H1.S1.M3 | `CU12AcreditarRescate`: orden obligatoria, del mismo titular, hasta su capital | Rechazos con código propio | ídem | HECHO |
+| H1.S1.M4 | Que un reverso (CU-14) no pague dos veces el mismo capital; lo encontró R1 en `645df763a` | Rescate y reverso, en cualquier orden o a la vez, pagan uno | `*CU14ReversoDeInversion*` | HECHO |
 
 ### H1.S2 — El servicio (`inversiones`)
 **CA:** capital y rendimiento son dos instrucciones. **DoD:** `:servicios:inversiones:integrationTest`. **Estado:** HECHO
