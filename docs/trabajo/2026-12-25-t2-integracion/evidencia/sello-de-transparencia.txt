@@ -1,0 +1,16 @@
+P1 · Ningun grupo nuevo se sella solo (vuelta 4; el codigo es identico al de dev)
+Datos sinteticos.
+
+Pedidos de sello: 5 periodos recaudados y 2 entregas acreditadas -> 7 de 7 en la cola muerta (.DLT).
+  aportaya.aportes.periodo_recaudado.DLT        5
+  aportaya.entregas.desembolso_acreditado.DLT   2
+Bloques en transparencia.bloque_transparencia: 0
+
+transparencia: «No pudimos leer los hechos del mayor ahora: no se sella. Reintenta en unos segundos.» (AP-CU72-05)
+nucleo:        «AP-CU72-08: El periodo debe ser un intervalo positivo de a lo sumo 366 dias.»
+
+Causa: sin bloque anterior, CU72SellarAlRecaudarseElPeriodo pide desde INICIO_DE_LOS_TIEMPOS (linea 44);
+ConsultarHechosDelGrupo (nucleo) no acepta mas de 366 dias (linea 28). El primer bloque falla siempre, y sin
+primero no hay segundo. CU72SellarDesdeElMayor atrapa cualquier error y lo muestra como falta de servicio.
+
+La segunda entrega (con el consumo de asientos encendido) si tiene su asiento en el mayor.
