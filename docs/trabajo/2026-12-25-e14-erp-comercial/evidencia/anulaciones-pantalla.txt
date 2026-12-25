@@ -1,0 +1,10 @@
+Rama claude/e14-erp-comercial-20261225-h3, commit f3c7c31f2.
+$ yarn ng test --watch=false --include='src/app/rutas/contabilidad/**/*.spec.ts'
+ Test Files  27 passed (27)
+      Tests  218 passed (218)
+$ npx playwright test visual-anulaciones --project=chromium --trace off
+  9 passed (1.2m)
+Seis recorridos (tres anchos por dos temas, sin errores de consola ni desborde) y los estados vacío, error y cargando, en móvil claro.
+Primera corrida: 2 en rojo. La prueba buscaba «Reintentar» y un «Cargando» visible; el componente dice «Volver a intentar» y
+anuncia la carga por su nombre accesible. Clase TEST_BUG: ahora se busca por rol. Mirando las capturas se separó «Motivo» del error de arriba.
+Las respuestas del servidor son simuladas.
