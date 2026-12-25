@@ -42,8 +42,10 @@ class CU09EsperaTrasRecuperarClaveTest extends BaseDeClaveOlvidada {
             }
         }
         avanzar(Duration.ofSeconds(1));
+        assertThat(abrir(ana, "RETIRO")).isNotNull();
         for (String proposito : LOS_QUE_SACAN_PLATA) {
-            assertThat(abrir(ana, proposito)).as(proposito).isNotNull();
+            // Los pagos piden ademas el detalle de lo que se paga: lo que ya no puede salir es la espera.
+            assertThat(rechazoAlAbrir(ana, proposito)).as(proposito).isNotEqualTo("AP-CU09-14");
         }
     }
 
@@ -55,6 +57,15 @@ class CU09EsperaTrasRecuperarClaveTest extends BaseDeClaveOlvidada {
         fixtura.factor(ana.id(), "TOTP", true, true);
         pedirCodigo(ana.telefono(), CONOCIDO);
         assertThat(abrir(ana, "RETIRO")).isNotNull();
+    }
+
+    private String rechazoAlAbrir(Persona quien, String proposito) {
+        try {
+            abrir(quien, proposito);
+            return "";
+        } catch (ErrorDeNegocio e) {
+            return e.codigo().valor();
+        }
     }
 
     private Object abrir(Persona quien, String proposito) {
