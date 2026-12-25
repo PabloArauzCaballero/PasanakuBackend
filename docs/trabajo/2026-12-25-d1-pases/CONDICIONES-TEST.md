@@ -1,13 +1,13 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 19:51 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 19:53 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
 | 1. Ya fusionada en `dev` | 46 |
-| 2. Aprobada, esperando CI y fusión | 21 |
-| 3. Todavía sin aprobar | 46: 40 en revisión, 1 en trabajo y 5 esperando al usuario |
+| 2. Aprobada, esperando CI y fusión | 19 |
+| 3. Todavía sin aprobar | 48: 42 en revisión, 1 en trabajo y 5 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 11 |
 | **Total** | **124** |
 
@@ -72,7 +72,6 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **18** · Sellado de grupos nuevos (#995; choca con `dev`)
 - **32** · A `test` no llega #989 sin el PR chico de E14 (#1013) (#1074, que incluye #1013)
 - **34** · Datos del registro validados en el servidor (#1098; choca con `dev`)
-- **35** · El bloqueo por claves malas no deja afuera a la dueña (#1163, R4)
 - **36** · Alarma por operación sin asiento (#979 y #1026; choca con `dev`)
 - **45** · Un reverso que dejaría a alguien en negativo queda pendiente y visible en Tesorería (#1041 y #1042; choca con `dev`)
 - **46** · Alarma si no queda ningún superusuario a quien avisar (#1026; choca con `dev`)
@@ -81,7 +80,6 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **100** · La cotización del Banco Central avisa antes de vencer (#1092; choca con `dev`)
 - **106** · El tope de la cuenta sube al aprobarse la diligencia (#1081; choca con `dev`)
 - **126** · Moderar aprueba la versión leída: si el contenido cambió, se rechaza y se vuelve a mostrar (#1109)
-- **158** · Identidad tiene topes de correo propios (#1163, R4)
 - **165** · Nadie queda con la identidad aprobada y la cuenta trabada (#1140)
 - **178** · Deshacer el reverso de una cuota deja iguales el libro y la cuota (#1161, R5)
 - **183** · Un servicio que falla da un mensaje propio y 503, también en los registros (#1157, R3)
@@ -97,6 +95,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **8** · #976 y el libro de asientos de E11 juntos (#1076: un P2 y chocaba con `dev`; puede pasar después si la pantalla no entra)
 - **28** · La comisión devengada entra al mayor (#1156: R7 aprobó 91049fa22; por mensaje de la orquestadora, falta escrito)
 - **30** · `CONSUMO_DE_SOCIOS_HABILITADO` encendido (#1156: R7 aprobó 91049fa22; por mensaje de la orquestadora, falta escrito)
+- **35** · El bloqueo por claves malas no deja afuera a la dueña (#1163: conforme de R4; R6 lo rechazó (por F1). Se rehace)
 - **42** · La devolución a quien deja un grupo se paga de verdad (#1159)
 - **48** · Dar de alta a personal con permisos críticos pide una segunda persona (#1068, y E13 `-h32`)
 - **52** · A quien se retira se le anulan las cuotas futuras y no cae en mora por ellas (#1159)
@@ -119,6 +118,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **129** · Dar de alta un proveedor de pagos responde bien por la entrada pública (E13 `-h32`, sin PR)
 - **132** · La reversa directa de una compra entregada se rechaza salvo que nazca de un reclamo resuelto; la de un pago con QR queda apagada, por omisión (E5 `-h16`: R3 aprobó 453405875; por mensaje de la orquestadora, falta escrito)
 - **135** · Un movimiento no se devuelve más de una vez ni por más de su importe, y lo ya excedido queda a la vista de una persona (#1159)
+- **158** · Identidad tiene topes de correo propios (#1163: conforme de R4; R6 lo rechazó (por F1). Se rehace)
 - **172** · Una cuota no figura pagada si su plata ya volvió (#1159)
 - **185** · Disolver un grupo, reemplazar a un integrante y traspasar un cupo quedan apagados con sus propios interruptores, y un intento se rechaza después de instalar (#1155, falta que R2 confirme 3819c3f29)
 - **181** · Un reintento de una salida de dinero devuelve el resultado de la primera, aunque otro servicio no responda o se haya cerrado la app (#1160 y #1151; faltan E2 `-h4`, E3 y E4)

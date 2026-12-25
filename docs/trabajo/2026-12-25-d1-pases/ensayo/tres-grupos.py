@@ -65,8 +65,6 @@ APROBADA = {'34': '#1098; choca con `dev`',
             '161': '#1147',
             '164': '#1130',
             '174': '#1142',
-            '35': '#1163, R4',
-            '158': '#1163, R4',
             '178': '#1161, R5',
             '183': '#1157, R3',
             '16': '#1033, R5 y R2; va en #1162'}
@@ -113,7 +111,9 @@ ENVIADAS = {'206': 'el freno ya está en la guía; para encenderlos faltan E1 `-
             '203': '#1107, E6; la revisan R1, R7 y T2',
             '204': 'los frenos ya están en la guía; falta #1164 y repetirlo en el ensayo final',
             '205': 'falta la rama de E2',
-            '194': '#1170, la revisa R7'}
+            '194': '#1170, la revisa R7',
+            '35': '#1163: conforme de R4; R6 lo rechazó (por F1). Se rehace',
+            '158': '#1163: conforme de R4; R6 lo rechazó (por F1). Se rehace'}
 SIN.update({k: v for k, v in ENVIADAS.items() if k in SIN})
 USUARIO = {'127': 'E9, `local/e9-subidas`',
             '63': 'E8 `-h5`',
