@@ -1,0 +1,12 @@
+./gradlew :servicios:garantia:spotlessApply :servicios:garantia:check :servicios:garantia:integrationTest :servicios:garantia:contractTest --continue
+BUILD SUCCESSFUL in 2m 20s
+test 156 · webTest 98 · integrationTest 247 · contractTest 8 · testBarrido 2 · 0 fallas
+
+yarn workspace @aportaya/movil lint                      rc=0
+dart analyze --fatal-infos lib test                      No issues found!
+yarn workspace @aportaya/movil test:front                +1812: All tests passed!
+yarn workspace @aportaya/movil test:goldens              +492: All tests passed!
+yarn workspace @aportaya/movil test:a11y                 +32: All tests passed!   (antes del último cambio de texto)
+
+sql/aplicar.sql sobre base vacía rc=0 · prueba_humo.sql: 159 líneas OK, 0 FALLA
+verificar_criterios, rol_real, matriz_negativa, pruebas_web, seguridad, boveda, contratos_limites; validar_flujos: rc=0

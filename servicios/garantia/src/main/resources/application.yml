@@ -47,7 +47,7 @@ aportaya:
   zona-horaria: America/La_Paz      # plazos habiles
   servicios:
     # F1.L2.M14: true = el servicio NO ARRANCA sin su cuenta de servicio completa (se enciende en TEST y produccion).
-    # Supuesto a confirmar con Pablo: apagado por omision para no romper el arranque local sin identidad.
+    # Apagado por omision solo para el arranque local; el compose desplegado lo enciende.
     credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
     # A quien se le pregunta (invariante 11): el recaudo del pozo lo afirma aportes, no el cliente.
     aportes: ${URL_APORTES:http://aportes:8080}
@@ -82,11 +82,25 @@ aportaya:
       # EXPEDIENTE_AUTOMATICO_HABILITADO=false.
       habilitado: ${EXPEDIENTE_AUTOMATICO_HABILITADO:true}
   incumplimiento:
-    # Lo que tiene el participante para presentar su descargo antes de que la
-    # declaracion quede firme. Es debido proceso, no un parametro tecnico.
-    plazo-de-descargo: P5D
+    # Lo que tiene el participante para presentar su descargo antes de que la declaracion quede firme. Es debido
+    # proceso, no un parametro tecnico. En dias HABILES y desde que consta que el aviso se guardo (R-GAR-21): decision
+    # provisoria de la orquestadora (2026-12-25), igual que las medidas de cuenta; a confirmar con Pablo.
+    dias-habiles-de-descargo: 5
     # Lo que tiene para apelar un descargo rechazado antes de que quede firme (supuesto A1, a confirmar con Pablo).
-    plazo-de-apelacion: P5D
+    dias-habiles-de-apelacion: 5
+    # Recordatorio del plazo y aviso de que quedo firme. La fecha es la que consta en la constancia del aviso (R-GAR-21).
+    avisos-de-plazo:
+      habilitado: ${EXPEDIENTE_AVISOS_DE_PLAZO_HABILITADO:true}
+      cron: "0 10 9-19 * * *"     # cada hora, de dia (America/La_Paz)
+      anticipacion: PT40H          # el limite es a las 23:59:59: el recordatorio sale el dia ANTERIOR desde las 9:10
+      tanda: 200                   # expedientes por pagina de lectura
+    # Expedientes abiertos sin constancia de su aviso (anteriores a R-GAR-21, o con el mensaje perdido): se publica el hecho
+    # otra vez, una por expediente. Los que ya habrian vencido con la cuenta anterior los revisa una persona.
+    avisar-de-nuevo:
+      habilitado: ${EXPEDIENTE_AVISAR_DE_NUEVO_HABILITADO:true}
+      cron: "0 40 9-19 * * *"     # cada hora, de dia (America/La_Paz)
+      espera: PT6H                 # cuanto se espera la constancia antes de volver a avisar
+      tanda: 200                   # expedientes por pagina de lectura
 
   modelo-a:
     # Interruptor del modelo A (ADR-056): apagado hasta la opinion de Cumplimiento (F3.S3.M7). Sus parametros

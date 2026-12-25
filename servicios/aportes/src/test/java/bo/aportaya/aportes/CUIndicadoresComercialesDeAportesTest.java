@@ -93,7 +93,7 @@ class CUIndicadoresComercialesDeAportesTest extends BaseDeAportes {
         dslFixtura.execute(
                 """
                 INSERT INTO aportes.historial_estado_pago (id, pago_id, estado_anterior, estado_nuevo, motivo, fecha_hora)
-                SELECT gen_random_uuid(), id, estado, 'REVERSADO', 'prueba sintetica', clock_timestamp()
+                SELECT gen_random_uuid(), id, 'ACREDITADO', 'REVERSADO', 'prueba sintetica', clock_timestamp()
                   FROM aportes.pago WHERE obligacion_id = ?
                 """,
                 o.id());

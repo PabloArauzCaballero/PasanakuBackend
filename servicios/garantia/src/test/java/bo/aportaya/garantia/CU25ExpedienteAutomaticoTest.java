@@ -60,15 +60,21 @@ class CU25ExpedienteAutomaticoTest extends BaseDeGarantia {
                 e.cupoId(),
                 e.participanteId(),
                 Dinero.de("500.00", Moneda.BOB),
-                1);
+                1,
+                java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
     }
 
-    /** Como lo corre el consumidor, con el rol real y el titular que diga el doble. */
+    /** Como lo corre el consumidor, con el rol real, el titular que diga el doble y aportes confirmando la deuda. */
     private Resultado procesar(CuotaEnMora cuota, TitularDelParticipante titular) {
         var apertura = new AperturaAutomaticaDelExpediente(new Datos(dsl), expedienteCU);
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_garantia");
-            return new ExpedientePorCuotaEnMora(titular, apertura).procesar(cuota);
+            return new ExpedientePorCuotaEnMora(
+                            titular,
+                            CU25AvisoViejoTest.seDebe(cuota),
+                            apertura,
+                            bo.aportaya.plataforma.dominio.Reloj.delSistema())
+                    .procesar(cuota);
         });
     }
 
@@ -102,7 +108,7 @@ class CU25ExpedienteAutomaticoTest extends BaseDeGarantia {
                 """
                 SELECT id, origen_deteccion, estado, usuario_id, reportado_por IS NULL AS sin_actor, dias_mora_al_detectar,
                        monto_involucrado::text AS monto,
-                       EXTRACT(EPOCH FROM fecha_limite_subsanacion - notificado_en)::bigint AS plazo
+                       notificado_en, fecha_limite_subsanacion AS plazo
                   FROM garantia.registro_incumplimiento WHERE obligacion_id = ?
                 """,
                 c.escenario().obligacionId());
@@ -113,7 +119,9 @@ class CU25ExpedienteAutomaticoTest extends BaseDeGarantia {
         assertThat(r.get("sin_actor", Boolean.class)).isTrue();
         assertThat(r.get("dias_mora_al_detectar", Short.class)).isEqualTo((short) 1);
         assertThat(r.get("monto", String.class)).isEqualTo("500.00");
-        assertThat(r.get("plazo", Long.class)).isEqualTo(PLAZO_DE_DESCARGO.toSeconds());
+        assertThat(r.get("plazo", java.time.OffsetDateTime.class))
+                .isEqualTo(bo.aportaya.garantia.dominio.PlazoDelExpediente.limite(
+                        r.get("notificado_en", java.time.OffsetDateTime.class), 5, SIN_FERIADOS));
         assertThat(contar(
                         """
                         SELECT count(*)::int FROM garantia.historial_estado_incumplimiento WHERE registro_id = ? AND estado_nuevo = 'NOTIFICADO' AND es_automatico AND ejecutado_por IS NULL

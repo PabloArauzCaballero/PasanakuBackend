@@ -42,6 +42,11 @@ dependencies {
     testImplementation(libs.spring.boot.jdbc)  // las pruebas de CU cablean la transaccion a mano   // JUnit 5, AssertJ, Testcontainers, ArchUnit
 }
 
+// CU-167: el servicio no arranca sin este secreto. Uno sintetico para todas las pruebas; la que quiera otro lo declara ella.
+tasks.withType<Test>().configureEach {
+    environment("PUBLICIDAD_ENTREGA_PEPPER", "sintetico-de-prueba-0123456789abcdef")
+}
+
 // JPA esta PROHIBIDO (ADR-016): compite con sql/ por la propiedad del esquema y
 // su dirty checking es incompatible con append-only. La convencion falla el build
 // si alguien lo agrega, pero dejarlo escrito acá ahorra la discusion.
