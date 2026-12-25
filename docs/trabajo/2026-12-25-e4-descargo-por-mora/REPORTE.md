@@ -3,7 +3,7 @@
 # Reporte — Defenderse de un expediente por mora, desde la app (E4, condición 66)
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e4-app-marketplace-20261225-h4`
-- Peldaño: `VERIFIED` en el recorrido de la defensa. No es `REGRESSION_VERIFIED`: falta la segunda vuelta de R5 y R2, y la unión con las ramas de E12 y E8.
+- Peldaño: `VERIFIED` en el recorrido de la defensa. No es `REGRESSION_VERIFIED`: falta el CI (con iOS) y que R5, R2, R3 y R4 confirmen la punta única `7a59f0c80a`.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -67,10 +67,10 @@ Las tres ramas juntas, en `evidencia/union.txt`: chocaron solo cifras y las suit
 - El acceso solo estaba en «mi estado», que no es a donde lleva tocar un grupo. Se vio en el recorrido y se agregó en «Tus grupos».
 
 ## Riesgos residuales
-- «Por vencer» y «quedó firme» se avisan una vez por expediente (E12): si después el plazo se reabre, no se repiten. El aviso con la fecha nueva sí sale.
+- «Por vencer» y «quedó firme» se avisan una vez por cada plazo (E12, `faae39415`): si el plazo se reabre, vuelven a salir. Probado con pruebas de garantia (553) y notificaciones (535), no con los servicios levantados.
 - Quien estaba restringido desde antes de R-GAR-21, sin aviso, deja de estarlo cuando se le avisa o abre su caso: empieza su plazo. Conviene avisarlo a Cobranzas.
 - «Expedientes sin aviso» no pone primero a las cuentas suspendidas: ese dato es de identidad y garantia no lo tiene. Muestra la antigüedad y la restricción propia.
-- Esta rama sola no hace correr ningún plazo: quien guarda el aviso y manda la constancia es la rama -h9 de E12. Van juntas.
+- Quien guarda el aviso y manda la constancia es el trabajo de E12, ya incluido en esta unión.
 - Con SQL directo y una fecha de inclusión adelantada, la base admite la restricción antes de tiempo. Por el caso de uso no se llega. Compararla con la hora de la base rompe las pruebas que adelantan el reloj.
 - La ayuda de los campos tiene contraste 4,39 en tema claro (mínimo 4,5). Es del componente compartido: rama aparte.
 
