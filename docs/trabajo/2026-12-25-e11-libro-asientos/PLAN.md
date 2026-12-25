@@ -35,10 +35,10 @@
 
 ## H1 — Lectura en el servidor
 **CA:** Dado un operador con permiso, cuando consulta el libro, una operación o el control, entonces ve lo que dice el mayor y queda registrado a quién se leyó.
-**DoD:** integración con PostgreSQL y rol real, matriz negativa. **Estado:** TODO
+**DoD:** integración con PostgreSQL y rol real, matriz negativa. **Estado:** A MEDIAS: falta repetir la regresión al integrar la corrección de #976
 
 ### H1.S1 — Contrato y casos de uso
-**CA:** aditivo. **DoD:** compila la interfaz generada y `verificar_boveda.py`. **Estado:** TODO
+**CA:** aditivo. **DoD:** compila la interfaz generada y `verificar_boveda.py`. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Pactar con E1 el contrato y los archivos | Respuesta de E1 registrada | mensaje + nota en este plan | HECHO (E1 cedió los archivos; E5, el menú) |
@@ -46,7 +46,7 @@
 | H1.S1.M3 | CU-192, CU-193 y ADR-091 | Criterios escritos | `python3 scripts/verificar_boveda.py` exit 0 | HECHO (exit 0, sin fallas) |
 
 ### H1.S2 — Consultas
-**CA:** ninguna escribe en el mayor. **DoD:** `integrationTest --tests '*CU192*' --tests '*CU193*'`. **Estado:** TODO
+**CA:** ninguna escribe en el mayor. **DoD:** `integrationTest --tests '*CU192*' --tests '*CU193*'`. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | Operación → asiento, por los tres caminos de D6 | Cada camino encuentra el suyo; sin asiento dice por qué | `integrationTest --tests '*CU192Operacion*'` PASS | HECHO (`evidencia/servidor-integracion.txt`) |
@@ -60,10 +60,10 @@
 
 ## H2 — Backoffice
 **CA:** Dada una persona de Contabilidad, cuando entra a Contabilidad, entonces recorre libro, asiento, operación y control sin ayuda.
-**DoD:** pruebas de pantalla, accesibilidad y capturas miradas. **Estado:** TODO
+**DoD:** pruebas de pantalla, accesibilidad y capturas miradas. **Estado:** A MEDIAS: falta repetir la regresión al integrar la corrección de #976
 
 ### H2.S1 — Pantallas
-**CA:** cuatro estados en cada una. **DoD:** `yarn workspace @aportaya/backoffice test`. **Estado:** TODO
+**CA:** cuatro estados en cada una. **DoD:** `yarn workspace @aportaya/backoffice test`. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | Libro con filtros en la URL | Pegar el enlace reproduce el listado | `test --include '**/asientos/**'` PASS | HECHO (`evidencia/backoffice.txt`) |
@@ -76,13 +76,15 @@
 | H2.S1.M8 | Capturas en 3 anchos y 2 temas | Miradas, consola limpia | Playwright | HECHO (`evidencia/visual.txt`: 42 pasan, 42 miradas) |
 
 ## H3 — Entrega
-**CA:** nada existente se rompe. **DoD:** gates del CI corridos acá. **Estado:** TODO
+**CA:** nada existente se rompe. **DoD:** gates del CI corridos acá. **Estado:** A MEDIAS: falta repetir la regresión al integrar la corrección de #976
 ### H3.S1 — Gates
-**CA:** verde. **DoD:** salidas pegadas. **Estado:** TODO
+**CA:** verde. **DoD:** salidas pegadas. **Estado:** A MEDIAS: falta repetir la regresión al integrar la corrección de #976
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H3.S1.M1 | Generados al día | Sin deriva | scripts `--verificar` | A MEDIAS: al día con #976 en da4e1bb2; se repite al integrar su corrección |
-| H3.S1.M2 | Regresión de `nucleo-financiero` y backoffice | 0 fallos | `check test webTest integrationTest`, `test`, `test:a11y` | A MEDIAS: todo verde sobre da4e1bb2 (`evidencia/regresion.txt`); se repite al integrar la corrección de #976 |
+| H3.S1.M2 | Regresión de `nucleo-financiero` y backoffice | 0 fallos | `check test webTest integrationTest`, `test`, `test:a11y` | A MEDIAS: sin fallos sobre da4e1bb2 (`evidencia/regresion.txt`); se repite al integrar la corrección de #976 |
+| H3.S1.M4 | (agregada, pedido de la orquestadora) Pantallas contra `nucleo-financiero` real en el contenedor | Retiro con debe y haber, filtro, archivo exportado y rol sin permiso rechazado | Playwright sin rutas simuladas del libro → `evidencia/contra-servidor-real.txt` | HECHO (5 de 5) |
+| H3.S1.M5 | (agregada, ídem) Propuesta a Contabilidad para los tres movimientos sin asiento | Solo cuentas que existen en el plan, sin implementar | sección en REPORTE + consulta del plan de cuentas en `evidencia/` | HECHO (propuesta escrita; la decisión es de Contabilidad) |
 | H3.S1.M3 | REPORTE, PR a `dev` y aviso | PR abierto | URL | A MEDIAS: reporte escrito; el PR espera la corrección de #976 |
 
 ## Riesgos y bloqueos previstos

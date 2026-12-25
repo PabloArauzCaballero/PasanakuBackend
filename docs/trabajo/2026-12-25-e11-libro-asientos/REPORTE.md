@@ -1,9 +1,9 @@
-> **AVANCE: 19 / 22 — 86,4 %.**
+> **AVANCE: 21 / 24 — 87,5 %.**
 
 # Reporte — E11: libro de asientos en el backoffice
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e11-libro-asientos-20261225` (con #976 de E1 en `da4e1bb2`)
-- Peldaño de evidencia: servidor `TESTED` con PostgreSQL y el rol real; backoffice `TESTED` contra backend simulado. El trabajo completo queda en `TESTED`.
+- Peldaño de evidencia: servidor `TESTED` con PostgreSQL y el rol real; backoffice `TESTED` contra backend simulado y, para el libro, contra el servicio real en el contenedor. El trabajo completo queda en `TESTED`.
 - **Sin PR todavía.** R1 pide integrar antes la versión de #976 con su P0 y sus tres P1 corregidos.
 
 ## Completado
@@ -16,6 +16,8 @@
 | H1.S2.M8 | Hallazgos de R1: asiento que no coincide y rastro sin persona conocida | `integrationTest --tests '*CU192*'` | PASS, 15 pruebas |
 | H2.S1.M1 a M7 | Libro, detalle, operación, control, exportar, enlaces y menú | `test:front`, `test:a11y` | PASS, 1848 y 111 · `evidencia/backoffice.txt` |
 | H2.S1.M8 | Capturas en 3 anchos y 2 temas, miradas las 42 | Playwright | PASS, 42 · `evidencia/visual.txt` |
+| H3.S1.M4 | Retiro real con su debe y haber, filtro, archivo igual al mayor y rechazo sin permiso, contra `nucleo-financiero` real | `playwright.real.config.ts` | PASS, 5 de 5 · `evidencia/contra-servidor-real.txt` |
+| H3.S1.M5 | Propuesta para los movimientos sin asiento | base real con `ROLLBACK` | Escrita abajo; falta la decisión |
 
 ## A medias
 ### H3.S1.M1 — Generados
@@ -51,7 +53,8 @@ control, 30 días: 0,93 s · control, 9 meses: 2,85 s · primera página del lib
 - Artifact de capturas: ninguno todavía; se publica con el PR.
 
 ## No cubierto
-- Nada se probó en TEST ni con el backoffice contra el servidor real: las pantallas usan un backend simulado.
+- Nada se probó en TEST. Contra el servicio real se probó un solo ancho y tema; identidad, entregas y tarifas fueron dobles, sin gateway ni Kafka.
+- La reversa y un asiento que no cuadra se vieron en pantalla solo con el backend simulado.
 - El cruce de entregas se probó con cada mitad por separado, no con `entregas` y `nucleo-financiero` juntos.
 - El control no ve coberturas, comisiones ni castigos de otros servicios cuyo evento no llegó.
 - Lector de pantalla y teclado, a mano.
@@ -68,8 +71,29 @@ control, 30 días: 0,93 s · control, 9 meses: 2,85 s · primera página del lib
 - En «Operación en el libro» el menú resalta «Períodos contables»; es un detalle de `menu.ts`, de E5.
 - El tope de 5000 está en `application.yml`, en el contrato y en el texto del backoffice: cambiarlo es cambiar los tres.
 
+- «Transferencia entre personas» también nombra la transferencia a un grupo: el sistema usa el mismo tipo para las dos. Conviene corregir el texto junto con la decisión A3.
+
+## Propuesta para Contabilidad: los movimientos sin asiento (A3)
+Es una propuesta, no está implementada. Todos los códigos salen del plan sembrado (`sql/60_semillas/01-plan-de-cuentas.sql`).
+
+| Operación | Debe | Haber | Qué falta decidir |
+|---|---|---|---|
+| Transferencia de persona a persona | 2.1.01 Dinero electrónico por pagar — usuarios | 2.1.01, la misma cuenta | Si se quiere un asiento que no cambia el saldo de la cuenta |
+| Transferencia de persona a grupo | 2.1.01 | 2.1.02 Dinero electrónico por pagar — grupos | Confirmar las cuentas |
+| Inversión | 2.1.01 | **No existe en el plan** | Qué cuenta representa la custodia de inversión |
+| Rescate | La misma cuenta que falta | 2.1.01 | Lo anterior, y cómo se separan interés, impuesto y comisión |
+
+- **¿Las dos billeteras están en la misma cuenta de control?** Entre personas, sí: las dos son 2.1.01. El asiento suma lo mismo en el debe y en el haber de esa cuenta, y su saldo no cambia; sirve para dejar rastro. Hacia un grupo, no.
+- **La transferencia a un grupo es la más urgente.** Hoy mueve la plata de billetera sin tocar el mayor, así que 2.1.01 queda de más y 2.1.02 de menos por ese importe. El total del pasivo no cambia. En la prueba real fueron Bs 28,35 en cinco transferencias.
+- **Inversión y rescate no se pueden proponer completos.** Las billeteras de sistema `SYS-CUSTINV-BOB` y `SYS-CUSTINV-USD` no tienen cuenta contable. La 2.1.04 es para saldos no identificados y la 2.3.02 para socios comerciales: ninguna corresponde.
+- **El rescate llega como un solo importe.** CU-125 lo define como principal más interés, menos impuesto y comisión, pero `nucleo-financiero` no recibe ese desglose.
+- **Riesgo a revisar:** en el código solo hay dos movimientos sobre la custodia de inversión, la inversión que entra y el rescate que sale. No encontré ninguno que ingrese el rendimiento. Un rescate con ganancia se rechazaría por falta de saldo o tomaría principal de otras personas, porque la custodia es una sola por moneda.
+- **Dólares:** el plan solo se usa con cuentas en bolivianos; una transferencia o inversión en USD necesita su propia definición.
+- `COMPRA_EN_MERCADO` también figura sin regla, pero no encontré código en `nucleo-financiero` que genere ese movimiento.
+- Para la transferencia no hace falta cambiar el esquema: el origen `BILLETERA` ya existe y la base aceptó los dos asientos en una prueba deshecha.
+
 ## Decisiones y ambigüedades
-- **A3 · DECISION_REQUIRED (Contabilidad):** con qué cuentas se asientan la transferencia entre personas, la inversión y su rescate. Hoy no generan asiento.
-- **A1 (usuario):** exporta quien tiene `CONTABILIDAD_ERP_REPORTES`, sin permiso nuevo.
-- **A2 (usuario):** tope de 5000 asientos por archivo.
+- **A3 · DECISION_REQUIRED (Contabilidad):** con qué cuentas se asientan la transferencia, la inversión y su rescate. Hoy no generan asiento; la propuesta está arriba.
+- **A1 (usuario):** exporta quien tiene `CONTABILIDAD_ERP_REPORTES`, sin permiso nuevo. La orquestadora lo mantiene y lo informa.
+- **A2 (usuario):** tope de 5000 asientos por archivo. Ídem.
 - No verificado: el texto oficial de ISA 240 y el esquema SAF-T; se usaron fuentes secundarias.
