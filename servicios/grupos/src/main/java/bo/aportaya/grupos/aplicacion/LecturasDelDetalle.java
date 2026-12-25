@@ -1,5 +1,6 @@
 package bo.aportaya.grupos.aplicacion;
 
+import bo.aportaya.grupos.infraestructura.NombreVisible;
 import java.util.List;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -19,10 +20,10 @@ final class LecturasDelDetalle {
                         """
                         SELECT c.numero, c.id AS cupo_id, c.estado AS estado_cupo,
                                p.usuario_id,
-                               coalesce(p.alias, (SELECT s.nombre_visible FROM grupos.solicitud_ingreso s
-                                                   WHERE s.grupo_id = c.grupo_id AND s.usuario_id = p.usuario_id
-                                                     AND s.nombre_visible IS NOT NULL
-                                                   ORDER BY s.fecha_solicitud DESC LIMIT 1)) AS alias,
+                        """
+                                + NombreVisible.DE_P
+                                + """
+                        AS alias,
                                p.estado,
                                coalesce(p.es_organizador, false) AS es_organizador,
                                coalesce(p.usuario_id = ?, false) AS soy_yo,

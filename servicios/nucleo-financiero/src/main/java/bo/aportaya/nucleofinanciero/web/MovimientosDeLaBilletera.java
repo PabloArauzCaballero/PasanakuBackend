@@ -140,7 +140,12 @@ class MovimientosDeLaBilletera {
 
     private UUID resolver(String tipo, String valor, ContextoSesion ctx) {
         return destinos.cuenta(tipo, valor, ctx)
-                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(12, 2), "Ese destino no existe."));
+                .orElseThrow(() -> new ErrorDeNegocio(
+                        CodigoError.de(12, 2),
+                        "ALIAS".equals(tipo)
+                                ? "No encontramos a una sola persona con ese nombre en tus grupos. No se mando nada: revisalo o"
+                                        + " pedile su QR."
+                                : "Ese destino no existe."));
     }
 
     /**
