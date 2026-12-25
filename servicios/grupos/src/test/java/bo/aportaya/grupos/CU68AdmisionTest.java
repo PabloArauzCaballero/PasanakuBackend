@@ -73,7 +73,8 @@ class CU68AdmisionTest extends BaseDeCU68 {
         var decision = transaccion.execute(tx -> admision.resolver(entrada, backoffice));
         assertThat(decision.participanteId()).isNotNull();
         assertThat(decision.evidenciaAlgoritmo()).contains("REVISAR_CONCENTRACION");
-        assertThat(dsl.fetchOne("SELECT estado FROM grupos.participante WHERE id=?", decision.participanteId())
+        assertThat(dslFixtura
+                        .fetchOne("SELECT estado FROM grupos.participante WHERE id=?", decision.participanteId())
                         .get(0))
                 .isEqualTo("ACEPTADO_PENDIENTE_FIRMA");
         assertThat(contar(
@@ -91,7 +92,8 @@ class CU68AdmisionTest extends BaseDeCU68 {
         var entrada = new Entrada(
                 solicitud, UUID.randomUUID(), "RECHAZAR", "Capacidad insuficiente documentada", 1, propuesta.id());
         transaccion.execute(tx -> admision.resolver(entrada, backoffice));
-        assertThat(dsl.fetchOne("SELECT estado FROM grupos.solicitud_ingreso WHERE id=?", solicitud)
+        assertThat(dslFixtura
+                        .fetchOne("SELECT estado FROM grupos.solicitud_ingreso WHERE id=?", solicitud)
                         .get(0))
                 .isEqualTo("RECHAZADA");
         assertThat(contar(
@@ -148,7 +150,7 @@ class CU68AdmisionTest extends BaseDeCU68 {
         transaccion.execute(tx -> admision.proponer(propuesta("ACEPTAR", 0), administrador));
 
         // Los que SI: backoffice (ADMIN_PLATAFORMA) y el administrador de ESTE grupo.
-        var adminPlataforma = sesion(fixtura.usuario(), "ADMIN_PLATAFORMA");
+        var adminPlataforma = sesion(fixtura.usuario(), "BACKOFFICE"); // la sesion que identidad le abre
         java.util.List<bo.aportaya.grupos.dominio.DecisionDeIngreso> delBackoffice =
                 transaccion.execute(tx -> admision.historial(solicitud, adminPlataforma, "10.0.0.8"));
         java.util.List<bo.aportaya.grupos.dominio.DecisionDeIngreso> delAdministrador =
@@ -215,7 +217,8 @@ class CU68AdmisionTest extends BaseDeCU68 {
         assertThatThrownBy(() -> transaccion.execute(tx -> admision.resolver(entrada, backoffice)))
                 .isInstanceOf(ErrorDeNegocio.class);
         assertThat(historial()).hasSize(1);
-        assertThat(dsl.fetchOne("SELECT estado FROM grupos.solicitud_ingreso WHERE id=?", solicitud)
+        assertThat(dslFixtura
+                        .fetchOne("SELECT estado FROM grupos.solicitud_ingreso WHERE id=?", solicitud)
                         .get(0))
                 .isEqualTo("PENDIENTE");
     }
@@ -250,14 +253,14 @@ class CU68AdmisionTest extends BaseDeCU68 {
         // El administrador del grupo, con una clave nueva: hay que mirar la etapa.
         var entrada = propuesta("ACEPTAR", 0);
         assertThat(transaccion.<Boolean>execute(tx -> {
-                    dsl.execute("SET LOCAL ROLE svc_grupos");
+                    dslFixtura.execute("SET LOCAL ROLE svc_grupos");
                     return admision.exigeEtapaAlAceptar(solicitud, entrada.clave(), administrador, false);
                 }))
                 .isTrue();
         var original = transaccion.execute(tx -> admision.proponer(entrada, administrador));
         // Con la misma clave ya registrada: no se pregunta, y proponer devuelve la original.
         assertThat(transaccion.<Boolean>execute(tx -> {
-                    dsl.execute("SET LOCAL ROLE svc_grupos");
+                    dslFixtura.execute("SET LOCAL ROLE svc_grupos");
                     return admision.exigeEtapaAlAceptar(solicitud, entrada.clave(), administrador, false);
                 }))
                 .isFalse();
