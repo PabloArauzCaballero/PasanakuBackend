@@ -15,7 +15,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * R-BIL-41 · si alguna de estas personas pertenece a un negocio o a un grupo con billetera en la operacion. Lo saben {@code
+ * R-BIL-46 · si alguna de estas personas pertenece a un negocio o a un grupo con billetera en la operacion. Lo saben {@code
  * publicidad} y {@code grupos}, y se les pregunta ANTES de abrir la transaccion de base (invariante 6). En el negocio cuenta
  * cualquier rol: quien atiende la caja tambien se beneficia. Sin respuesta, la operacion no se hace.
  */

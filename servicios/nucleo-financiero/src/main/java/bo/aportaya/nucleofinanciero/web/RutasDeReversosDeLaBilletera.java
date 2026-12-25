@@ -53,7 +53,7 @@ abstract class RutasDeReversosDeLaBilletera extends RutasDeConsumoDeLimitesDeLaB
         // El solicitante es el actor del token; exige sesion para que la firma sea de una persona.
         cuatroOjos.actor();
         var ctx = sesionDelReverso.actual();
-        // R-BIL-41: a publicidad y a grupos se les pregunta antes de abrir la transaccion.
+        // R-BIL-46: a publicidad y a grupos se les pregunta antes de abrir la transaccion.
         var ajenos = interes.ajenosAlReverso(cuerpo.getTransaccionOriginalId(), Set.of(ctx.usuarioId()), ctx);
         var salida = cu14.solicitar(
                 new CU14ReversarTransaccion.EntradaReverso(

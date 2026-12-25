@@ -95,7 +95,7 @@ export const ErroresCU17 = {
 | `CUENTA_INEXISTENTE` | No se identificó al titular |
 | `SIN_DOCUMENTO_DE_RESPALDO` | No se ejecuta una orden sin el oficio y su hash |
 | `MISMA_PERSONA_LEVANTA` | Quien registró el bloqueo no puede levantarlo: lo levanta otra persona, desde su propio token (R-BIL-32) |
-| `BENEFICIARIO_NO_DECIDE` | La billetera bloqueada es de quien quiere levantar, de su negocio o de su grupo (R-BIL-41) |
+| `BENEFICIARIO_NO_DECIDE` | La billetera bloqueada es de quien quiere levantar, de su negocio o de su grupo (R-BIL-46) |
 | `INTERES_NO_VERIFICABLE` | `publicidad` o `grupos` no contestó si el negocio o el grupo es de esa persona: el bloqueo sigue |
 | `BLOQUEO_NO_VIGENTE` | Se pidió levantar un bloqueo que ya no está vigente (ya levantado o inexistente) |
 | `CURSOR_INCOMPLETO` | El listado de bloqueos recibió `antesDe` sin `antesDeId` o al revés: el cursor va completo o no va |

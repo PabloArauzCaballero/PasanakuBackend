@@ -9,14 +9,14 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * R-BIL-41 · nadie decide sobre su propia plata: quien tiene una billetera en la operacion, propia, de su negocio o
+ * R-BIL-46 · nadie decide sobre su propia plata: quien tiene una billetera en la operacion, propia, de su negocio o
  * de un grupo donde participa, no la pide ni la autoriza. Que sean dos personas distintas no alcanza: el beneficiario podia ser una de ellas.
  *
  * <p>Para una billetera personal decide aca, y la base lo repite. Para la de un negocio o un grupo exige que quien
  * llama ya lo haya comprobado con su dueno ({@link InteresEnLaBilletera}): uno que falte se rechaza, no se supone ajeno.
  */
 enum SinInteres {
-    EN_EL_REVERSO(CodigoError.de(14, 7), CodigoError.de(14, 8)),
+    EN_EL_REVERSO(CodigoError.de(14, 8), CodigoError.de(14, 9)),
     EN_EL_BLOQUEO(CodigoError.de(17, 7), CodigoError.de(17, 8));
 
     private final CodigoError tieneInteres;

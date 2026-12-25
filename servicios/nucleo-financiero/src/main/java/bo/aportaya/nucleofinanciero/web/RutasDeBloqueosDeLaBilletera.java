@@ -100,7 +100,7 @@ abstract class RutasDeBloqueosDeLaBilletera extends RutasDeReversosDeLaBilletera
         // Levanta una persona, desde su token: una identidad de servicio no firma el levantamiento.
         personaDelBloqueo.actor();
         var ctx = sesionDelBloqueo.actual();
-        // R-BIL-41: a publicidad y a grupos se les pregunta antes de abrir la transaccion.
+        // R-BIL-46: a publicidad y a grupos se les pregunta antes de abrir la transaccion.
         var ajenos = interesDelBloqueo.ajenosAlBloqueo(bloqueoId, ctx.usuarioId(), ctx);
         var salida = bloqueos.levantar(bloqueoId, ajenos, ctx);
         var respuesta = new SalidaLevantamientoBloqueo();

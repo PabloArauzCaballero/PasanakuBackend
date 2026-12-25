@@ -47,7 +47,7 @@ ninguna
 ## Saltos entre servicios (regla 98.8)
 `nucleo-financiero` → `publicidad` (ya existía) y `nucleo-financiero` → `grupos` (nuevo, pacto
 `contratos/pactos/nucleo-financiero-grupos-pertenencia.json`). Se pregunta antes de abrir la transacción, con tiempo máximo y
-circuito, sin reintento. Con cualquiera de los dos sin responder no se escribe nada y sale AP-CU14-08 o AP-CU17-08.
+circuito, sin reintento. Con cualquiera de los dos sin responder no se escribe nada y sale AP-CU14-09 o AP-CU17-08.
 
 ## No cubierto
 - La base solo compara billeteras **personales**: los miembros de un negocio y de un grupo viven en otros servicios (98.1), así

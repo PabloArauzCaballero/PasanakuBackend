@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /**
- * R-BIL-41 (condicion 105) · quien tiene una billetera en la operacion no la decide: ni el titular, ni un miembro del
+ * R-BIL-46 (condicion 105) · quien tiene una billetera en la operacion no la decide: ni el titular, ni un miembro del
  * negocio, ni un integrante del grupo. Por HTTP, con el rol REAL del servicio; {@code publicidad} y {@code grupos} son dobles
  * declarados por HTTP (regla 65) en sus tres niveles: es, no es, no contesta.
  */
@@ -138,7 +138,7 @@ class CU14BeneficiarioNoDecideTest extends BaseDeNegocioPorQr {
 
     @Test
     @DisplayName(
-            "Dada una persona con una billetera en la transacción · Cuando pide su reverso · Entonces se rechaza con AP-CU14-07 y no queda solicitud")
+            "Dada una persona con una billetera en la transacción · Cuando pide su reverso · Entonces se rechaza con AP-CU14-08 y no queda solicitud")
     void elTitularNoPide() {
         UUID pago = pagoAlNegocio();
         ajenoAlNegocio(persona);
@@ -146,14 +146,14 @@ class CU14BeneficiarioNoDecideTest extends BaseDeNegocioPorQr {
         var r = pide(persona, pago);
 
         assertThat(r.estado()).as(r.crudo()).isEqualTo(422);
-        assertThat(r.codigo()).isEqualTo("AP-CU14-07");
+        assertThat(r.codigo()).isEqualTo("AP-CU14-08");
         assertThat(solicitudesDe(pago)).isZero();
         nadaSeMovio();
     }
 
     @Test
     @DisplayName(
-            "Dada una solicitud de reverso hecha por otra persona · Cuando la autoriza quien tiene una billetera en la transacción · Entonces se rechaza con AP-CU14-07 y no se mueve saldo")
+            "Dada una solicitud de reverso hecha por otra persona · Cuando la autoriza quien tiene una billetera en la transacción · Entonces se rechaza con AP-CU14-08 y no se mueve saldo")
     void elTitularNoAutoriza() {
         UUID pago = pagoAlNegocio();
         UUID otra = fixtura.usuario();
@@ -163,7 +163,7 @@ class CU14BeneficiarioNoDecideTest extends BaseDeNegocioPorQr {
         ajenoAlNegocio(tercera);
         UUID solicitud = solicitudDe(pide(otra, pago));
 
-        assertThat(autoriza(persona, solicitud).codigo()).isEqualTo("AP-CU14-07");
+        assertThat(autoriza(persona, solicitud).codigo()).isEqualTo("AP-CU14-08");
         nadaSeMovio();
 
         // Con dos personas ajenas sigue funcionando: la solicitud no quedo quemada.
@@ -174,32 +174,32 @@ class CU14BeneficiarioNoDecideTest extends BaseDeNegocioPorQr {
 
     @Test
     @DisplayName(
-            "Dado un pago a un negocio · Cuando un miembro del negocio pide o autoriza su reverso · Entonces se rechaza con AP-CU14-07 y no se mueve saldo · Y si no se puede saber si es miembro se rechaza con AP-CU14-08")
+            "Dado un pago a un negocio · Cuando un miembro del negocio pide o autoriza su reverso · Entonces se rechaza con AP-CU14-08 y no se mueve saldo · Y si no se puede saber si es miembro se rechaza con AP-CU14-09")
     void elMiembroDelNegocioNoDecide() {
         UUID pago = pagoAlNegocio();
-        assertThat(pide(cajero, pago).codigo()).isEqualTo("AP-CU14-07");
+        assertThat(pide(cajero, pago).codigo()).isEqualTo("AP-CU14-08");
         assertThat(solicitudesDe(pago)).isZero();
 
         UUID otra = fixtura.usuario();
         otros.contesta("/socios/interno/" + negocio + "/representantes/" + otra, 500, "{}");
-        assertThat(pide(otra, pago).codigo()).isEqualTo("AP-CU14-08");
+        assertThat(pide(otra, pago).codigo()).isEqualTo("AP-CU14-09");
         assertThat(solicitudesDe(pago)).isZero();
 
         ajenoAlNegocio(otra);
         UUID solicitud = solicitudDe(pide(otra, pago));
-        assertThat(autoriza(cajero, solicitud).codigo()).isEqualTo("AP-CU14-07");
+        assertThat(autoriza(cajero, solicitud).codigo()).isEqualTo("AP-CU14-08");
 
         // Quien pidio entro al negocio despues de pedir: tampoco se autoriza.
         UUID tercera = fixtura.usuario();
         ajenoAlNegocio(tercera);
         representa(negocio, otra, "ATENCION", "ACTIVO");
-        assertThat(autoriza(tercera, solicitud).codigo()).isEqualTo("AP-CU14-07");
+        assertThat(autoriza(tercera, solicitud).codigo()).isEqualTo("AP-CU14-08");
         nadaSeMovio();
     }
 
     @Test
     @DisplayName(
-            "Dada una transacción que toca la billetera de un grupo · Cuando un integrante del grupo pide o autoriza su reverso · Entonces se rechaza con AP-CU14-07 · Y si no se puede saber si lo integra se rechaza con AP-CU14-08")
+            "Dada una transacción que toca la billetera de un grupo · Cuando un integrante del grupo pide o autoriza su reverso · Entonces se rechaza con AP-CU14-08 · Y si no se puede saber si lo integra se rechaza con AP-CU14-09")
     void elIntegranteDelGrupoNoDecide() {
         UUID grupo = grupo();
         UUID aporte = mover(billetera, billeteraDeGrupo(grupo), new BigDecimal("50.00"));
@@ -208,20 +208,20 @@ class CU14BeneficiarioNoDecideTest extends BaseDeNegocioPorQr {
         UUID otraAjena = fixtura.usuario();
         enElGrupo(grupo, integrante, true);
 
-        assertThat(pide(integrante, aporte).codigo()).isEqualTo("AP-CU14-07");
+        assertThat(pide(integrante, aporte).codigo()).isEqualTo("AP-CU14-08");
         // El doble contesta 500 a lo que nadie le dijo: no se sabe.
-        assertThat(pide(ajena, aporte).codigo()).isEqualTo("AP-CU14-08");
+        assertThat(pide(ajena, aporte).codigo()).isEqualTo("AP-CU14-09");
         assertThat(solicitudesDe(aporte)).isZero();
 
         enElGrupo(grupo, ajena, false);
         enElGrupo(grupo, otraAjena, false);
         UUID solicitud = solicitudDe(pide(ajena, aporte));
-        assertThat(autoriza(integrante, solicitud).codigo()).isEqualTo("AP-CU14-07");
+        assertThat(autoriza(integrante, solicitud).codigo()).isEqualTo("AP-CU14-08");
         assertThat(autoriza(otraAjena, solicitud).estado()).isEqualTo(201);
     }
 
     @Test
-    @DisplayName("rechaza la base al titular como solicitante y como autorizador (R-BIL-41)")
+    @DisplayName("rechaza la base al titular como solicitante y como autorizador (R-BIL-46)")
     void laBaseTambien() {
         UUID pago = pagoAlNegocio();
         assertThat(rechazaLaBase(
@@ -230,7 +230,7 @@ class CU14BeneficiarioNoDecideTest extends BaseDeNegocioPorQr {
                             (transaccion_original_id, solicitada_por, clave_idempotencia, tipo, motivo, estado)
                         VALUES ('%s', '%s', 'r-bil-41', 'ERROR_OPERATIVO', '%s', 'SOLICITADA')"""
                                 .formatted(pago, persona, MOTIVO)))
-                .contains("R-BIL-41");
+                .contains("R-BIL-46");
 
         UUID otra = fixtura.usuario();
         ajenoAlNegocio(otra);
@@ -238,13 +238,13 @@ class CU14BeneficiarioNoDecideTest extends BaseDeNegocioPorQr {
         assertThat(rechazaLaBase(
                         "UPDATE nucleo_financiero.solicitud_reverso SET autorizada_por = '%s' WHERE transaccion_original_id = '%s'"
                                 .formatted(persona, pago)))
-                .contains("R-BIL-41");
+                .contains("R-BIL-46");
         assertThat(rechazaLaBase(
                         """
                         INSERT INTO nucleo_financiero.reverso_transaccion
                             (transaccion_original_id, autorizada_por, tipo, motivo, monto_reversado, estado)
                         VALUES ('%s', '%s', 'ERROR_OPERATIVO', '%s', 80.00, 'AUTORIZADO')"""
                                 .formatted(pago, persona, MOTIVO)))
-                .contains("R-BIL-41");
+                .contains("R-BIL-46");
     }
 }

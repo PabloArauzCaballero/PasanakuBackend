@@ -91,7 +91,7 @@ public class BloqueoRepositorio {
 
     public record Vigente(Optional<UUID> registradoPor, Optional<UUID> retencionId) {}
 
-    /** R-BIL-41 · de quien es la billetera bloqueada. Vacio si el bloqueo no existe. */
+    /** R-BIL-46 · de quien es la billetera bloqueada. Vacio si el bloqueo no existe. */
     public List<TitularDeBilletera> titulares(DSLContext dsl, UUID bloqueoId) {
         return dsl.fetch(
                         """

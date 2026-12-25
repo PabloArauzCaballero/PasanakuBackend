@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /**
- * R-BIL-41 (condicion 105) · quien tiene parte en la billetera bloqueada no levanta su bloqueo. Por HTTP, con el rol REAL del
+ * R-BIL-46 (condicion 105) · quien tiene parte en la billetera bloqueada no levanta su bloqueo. Por HTTP, con el rol REAL del
  * servicio; {@code publicidad} y {@code grupos} son dobles declarados por HTTP (regla 65), como en {@code
  * CU14BeneficiarioNoDecideTest}.
  */
@@ -99,14 +99,14 @@ class CU17BeneficiarioNoDecideTest extends BaseDeNegocioPorQr {
     }
 
     @Test
-    @DisplayName("rechaza la base al titular que levanta su bloqueo, sea quien sea el que escribe (R-BIL-41)")
+    @DisplayName("rechaza la base al titular que levanta su bloqueo, sea quien sea el que escribe (R-BIL-46)")
     void laBaseTambien() {
         UUID bloqueo = bloqueo(billetera, fixtura.usuario());
 
         assertThat(rechazaLaBase(
                         "UPDATE nucleo_financiero.bloqueo_saldo SET estado = 'LEVANTADO', levantada_por = '%s', levantado_en = now() WHERE id = '%s'"
                                 .formatted(persona, bloqueo)))
-                .contains("R-BIL-41");
+                .contains("R-BIL-46");
     }
 
     @Test

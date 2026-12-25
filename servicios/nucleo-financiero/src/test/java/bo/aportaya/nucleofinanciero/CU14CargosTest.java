@@ -33,7 +33,7 @@ class CU14CargosTest extends BaseDeBilletera {
     private UUID cuenta;
     private ContextoSesion titular;
 
-    /** Quien pide los reversos: ajeno a la billetera (R-BIL-41). */
+    /** Quien pide los reversos: ajeno a la billetera (R-BIL-46). */
     private ContextoSesion solicita;
 
     @BeforeEach

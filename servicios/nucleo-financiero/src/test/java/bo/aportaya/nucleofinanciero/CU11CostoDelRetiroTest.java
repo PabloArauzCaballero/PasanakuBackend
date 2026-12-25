@@ -186,7 +186,7 @@ class CU11CostoDelRetiroTest extends BaseDeBilletera {
         SalidaRetiro s = pedir(e, "m23-reversa", "400.00", "5.00");
         transaccion.execute(t -> retiroCU.instruirPago(s.ordenRetiroId(), e.ctx()));
         var pago = transaccion.execute(t -> retiroCU.confirmarPago(s.ordenRetiroId(), e.ctx()));
-        // Quien retiro no pide el reverso de su propio retiro (R-BIL-41).
+        // Quien retiro no pide el reverso de su propio retiro (R-BIL-46).
         var pide = Reversos.otraPersona(e.ctx(), fixtura.usuario());
         UUID solicitud = transaccion
                 .execute(x -> reversoCU.solicitar(

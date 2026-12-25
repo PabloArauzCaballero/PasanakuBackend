@@ -25,10 +25,10 @@ autoriza, entonces se rechaza, no se mueve saldo y no queda solicitud.
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | El caso de uso rechaza al titular | AP-CU14-07 en los dos actos | prueba con rol real → PASS | HECHO |
-| H1.S1.M2 | Rechaza al miembro del negocio, y sin respuesta no reversa | AP-CU14-07 / AP-CU14-08 | prueba HTTP con rol real → PASS | HECHO |
-| H1.S1.M3 | La base lo impide para billeteras personales (R-BIL-41) | el INSERT y el UPDATE directos fallan | prueba de base → PASS | HECHO |
-| H1.S1.M4 | Rechaza al integrante del grupo, y sin respuesta no reversa | AP-CU14-07 / AP-CU14-08 | prueba HTTP con rol real → PASS | HECHO |
+| H1.S1.M1 | El caso de uso rechaza al titular | AP-CU14-08 en los dos actos | prueba con rol real → PASS | HECHO |
+| H1.S1.M2 | Rechaza al miembro del negocio, y sin respuesta no reversa | AP-CU14-08 / AP-CU14-09 | prueba HTTP con rol real → PASS | HECHO |
+| H1.S1.M3 | La base lo impide para billeteras personales (R-BIL-46) | el INSERT y el UPDATE directos fallan | prueba de base → PASS | HECHO |
+| H1.S1.M4 | Rechaza al integrante del grupo, y sin respuesta no reversa | AP-CU14-08 / AP-CU14-09 | prueba HTTP con rol real → PASS | HECHO |
 | H1.S1.M5 | `grupos` contesta la pertenencia solo a la identidad de `nucleo-financiero` | 200, 404, 403 y 401 | pruebas web, de base y del pacto → PASS | HECHO |
 
 ### H1.S2 — Devolución de comisión, bloqueo y desembolso

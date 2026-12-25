@@ -159,7 +159,7 @@ public class CU17BloquearPorAutoridad {
                         CodigoError.de(17, 4),
                         "Quien registro el bloqueo no puede levantarlo: lo levanta otra persona.");
             }
-            // R-BIL-41: el titular de la billetera tampoco levanta su propio bloqueo.
+            // R-BIL-46: el titular de la billetera tampoco levanta su propio bloqueo.
             SinInteres.EN_EL_BLOQUEO.exigir(bloqueos.titulares(dsl, bloqueoId), comprobados, Set.of(ctx.usuarioId()));
             if (!bloqueos.levantar(dsl, bloqueoId, ctx.usuarioId(), ahora)) {
                 throw new ErrorDeNegocio(CodigoError.de(17, 5), "Ese bloqueo no esta vigente.");

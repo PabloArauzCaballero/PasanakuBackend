@@ -146,7 +146,7 @@ public class CU14ReversarTransaccion {
      * <p>Quien autoriza es {@code ctx.usuarioId()}, del token. La capa web ya lo comparo con
      * {@code CuatroOjos}; aca se vuelve a exigir porque el caso de uso no confia en quien lo
      * llama, y la base lo exige una tercera vez ({@code ck_solicitud_reverso_cuatro_ojos}). Ni quien pidio ni quien autoriza
-     * puede tener una billetera en la transaccion (R-BIL-41, {@link SinInteres}).
+     * puede tener una billetera en la transaccion (R-BIL-46, {@link SinInteres}).
      */
     /** {@code comprobados}: los que {@link InteresEnLaBilletera} comprobo que no son de quien pidio ni de quien autoriza. */
     @Transactional
@@ -207,6 +207,13 @@ public class CU14ReversarTransaccion {
                 .distinct()
                 .sorted()
                 .forEach(cuenta -> cuentas.bloquear(dsl, cuenta));
+
+        // AP-CU14-07 · R-BIL-39: esa inversion ya se rescato; devolverla otra vez saldria del capital de otra persona.
+        if (reversos.pasariaElCapitalInvertido(dsl, original.id())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(14, 7),
+                    "Esa inversion ya se rescato, entera o en parte: reversa primero el rescate y despues la inversion.");
+        }
 
         // AP-CU14-03: si el espejo dejaria una cuenta en negativo, no se fuerza.
         // Se registra una obligacion de restitucion y el saldo NO baja de cero —
