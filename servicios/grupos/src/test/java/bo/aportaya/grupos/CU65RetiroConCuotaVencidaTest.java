@@ -3,7 +3,16 @@ package bo.aportaya.grupos;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
+import bo.aportaya.grupos.aplicacion.CU65Retirarse.EntradaRetiro;
+import bo.aportaya.grupos.aplicacion.VerAntesDeRetirarse;
+import bo.aportaya.grupos.infraestructura.RetiroRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.Traza;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -43,6 +52,64 @@ class CU65RetiroConCuotaVencidaTest extends BaseDeCicloCompleto {
 
         assertThat(rechazo.codigo().toString()).isEqualTo("AP-CU65-02");
         assertThat(situacion(turnos.get(0))).isEqualTo("ACTIVO/1/0");
+    }
+
+    @Test
+    @DisplayName(
+            "Dado quien piensa en retirarse · Cuando pregunta cómo quedaría · Entonces ve cuánto se le devolvería y desde cuándo, sigue en el grupo, y al pedirlo recibe esa misma cuenta")
+    void previa() {
+        UUID grupo = iniciado();
+        Turno ultimo = turnos(grupo).get(2);
+        confirmarCuotas(ultimo, java.time.OffsetDateTime.now().minusMinutes(1));
+
+        var previa = verAntes(ultimo, "200.00", "0.00", titularDe(ultimo));
+
+        assertThat(previa.posicion().monto().monto()).isEqualByComparingTo("200.00");
+        assertThat(previa.desde().orElseThrow())
+                .hasToString(uno("SELECT max(fecha_entrega_prevista) FROM grupos.periodo WHERE grupo_id = ?", grupo));
+        assertThat(situacion(ultimo)).isEqualTo("ACTIVO/1/0");
+        assertThat(pedirRetiroDebiendo(ultimo, "200.00", "0.00").posicion()).isEqualTo(previa.posicion());
+
+        var yaSeFue =
+                catchThrowableOfType(ErrorDeNegocio.class, () -> verAntes(ultimo, "200.00", "0.00", titularDe(ultimo)));
+        assertThat(yaSeFue.codigo().toString()).isEqualTo("AP-CU65-01");
+    }
+
+    @Test
+    @DisplayName("rechaza: la previa dice el mismo impedimento que el pedido, y nadie ve la de un compañero")
+    void previaRechazada() {
+        UUID grupo = iniciado();
+        List<Turno> turnos = turnos(grupo);
+        Turno ultimo = turnos.get(2);
+        confirmarCuotas(ultimo, java.time.OffsetDateTime.now().minusMinutes(1));
+
+        var debe = catchThrowableOfType(
+                ErrorDeNegocio.class, () -> verAntes(ultimo, "100.00", "100.00", titularDe(ultimo)));
+        assertThat(debe.codigo().toString()).isEqualTo("AP-CU65-06");
+        assertThat(debe.detalle()).containsEntry("monto", "100.00");
+
+        var ajena = catchThrowableOfType(
+                ErrorDeNegocio.class, () -> verAntes(ultimo, "100.00", "0.00", titularDe(turnos.get(1))));
+        assertThat(ajena.codigo().toString()).isEqualTo("AP-CU65-01");
+    }
+
+    private static UUID titularDe(Turno t) {
+        return UUID.fromString(uno("SELECT usuario_id FROM grupos.participante WHERE id = ?", t.participanteId()));
+    }
+
+    private static VerAntesDeRetirarse.Previa verAntes(Turno t, String aportado, String vencido, UUID quien) {
+        var ver = new VerAntesDeRetirarse(new Datos(dsl), new RetiroRepositorio(), Reloj.delSistema());
+        return comoServicio(() -> ver.calcular(
+                new EntradaRetiro(
+                        t.participanteId(),
+                        "",
+                        java.time.OffsetDateTime.now(),
+                        Dinero.de(aportado, Moneda.BOB),
+                        Dinero.cero(Moneda.BOB),
+                        Dinero.de(vencido, Moneda.BOB),
+                        Dinero.cero(Moneda.BOB)),
+                ContextoSesion.de(
+                        quien, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()))));
     }
 
     /** estado / cupos que tiene / solicitudes de retiro. */

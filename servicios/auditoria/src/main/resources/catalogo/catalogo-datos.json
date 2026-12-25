@@ -78468,7 +78468,7 @@
     "negocio": "Cuando alguien se va a mitad de ciclo, el turno que sigue cobra de menos y la plata de su propio turno queda en el grupo. Esta tabla dice a quién le toca cada peso y si ya lo recibió.",
     "porQue": "Si la plata no alcanza, el pago tiene que quedar a la vista y nunca figurar hecho. Sin la fila, lo que falta pagar no está escrito en ningún lado."
    },
-   "notaDeSistema": "Una fila por turno y otra por retiro (R-BIL-41). PAGADO exige su transacción. El importe sale del libro propio, no del aviso. No se borra.",
+   "notaDeSistema": "Una fila por turno y otra por retiro (R-BIL-50). PAGADO exige su transacción. El importe sale del libro propio, no del aviso. No se borra.",
    "reglas": [
     "uq_reparto_del_cierre_referencia",
     "ck_reparto_del_cierre_pagado"

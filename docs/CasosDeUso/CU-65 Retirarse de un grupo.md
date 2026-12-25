@@ -65,6 +65,8 @@ normas: [Consumidor financiero, gobernanza del grupo]
 
 ## Contrato · `openapi/grupos.yaml`
 
+`GET /grupos/{grupoId}/retiros/previa` (`consultarPreviaDeRetiro`): cuánto se le devolvería y desde cuándo, antes de pedirlo. No escribe nada.
+
 `GET /grupos/mis-retiros` (`listarMisRetirosDeGrupos`): qué pasa con lo que aportó quien se fue y desde cuándo puede esperarlo.
 
 ```ts
@@ -201,6 +203,10 @@ Entonces sale una sola vez, con la bolsa completa, los turnos cobrados y quien s
 Dado un grupo que termina sin que nadie se vaya
 Cuando corre el aviso del reparto
 Entonces no lleva retirados
+
+Dado quien piensa en retirarse
+Cuando pregunta cómo quedaría
+Entonces ve cuánto se le devolvería y desde cuándo, sigue en el grupo, y al pedirlo recibe esa misma cuenta
 
 Dado quien tiene una cuota vencida, aunque esté en su plazo de gracia
 Cuando pide retirarse

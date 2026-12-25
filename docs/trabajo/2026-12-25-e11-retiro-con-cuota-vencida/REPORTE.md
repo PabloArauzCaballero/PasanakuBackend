@@ -18,7 +18,7 @@
 ### H1.S1.M6 — Regresión, controles y PR
 - Qué anda: `grupos` 842 y `aportes` 674 pruebas, 0 fallos y 0 salteadas; los controles de documentación, seguridad y roles.
 - Qué no anda: no hay PR.
-- Qué falta exactamente: que F1 dé el turno y confirme las versiones de contrato (`aportes` 3.1.0, `grupos` 3.3.0), y abrir el PR.
+- Qué falta exactamente: que F1 dé el turno y confirme las versiones de contrato (`aportes` 3.1.0, `grupos` 3.5.0), y abrir el PR.
 - Dónde quedó: rama subida, compila.
 
 ## Pendiente

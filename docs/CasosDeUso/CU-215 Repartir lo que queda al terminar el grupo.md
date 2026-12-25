@@ -77,7 +77,7 @@ normas: [ASFI Consumidor Financiero, contabilidad, transparencia]
 
 ## Restricciones aplicables
 
-`R-BIL-41`
+`R-BIL-50`
 
 ## Evidencia que deja
 

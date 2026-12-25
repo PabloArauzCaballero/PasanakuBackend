@@ -6,10 +6,13 @@ import bo.aportaya.grupos.aplicacion.CU69Invitar;
 import bo.aportaya.grupos.aplicacion.CanjearInvitacion;
 import bo.aportaya.grupos.aplicacion.ConsultarMisRetirosDeGrupos;
 import bo.aportaya.grupos.aplicacion.Consultas;
+import bo.aportaya.grupos.aplicacion.VerAntesDeRetirarse;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
 import bo.aportaya.grupos.web.generado.modelo.DetalleDelGrupo;
 import bo.aportaya.grupos.web.generado.modelo.EntradaFirmaDeReglamento;
 import bo.aportaya.grupos.web.generado.modelo.SalidaFirmaDeReglamento;
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
@@ -24,6 +27,9 @@ abstract class RutasDelGrupo extends RutasDeEnlaceDeGrupo {
     private IntegrantesDelGrupo integrantes;
     private GruposDeBackoffice deBackoffice;
     private org.springframework.beans.factory.ObjectProvider<ConsultarMisRetirosDeGrupos> misRetiros;
+    private org.springframework.beans.factory.ObjectProvider<VerAntesDeRetirarse> previas;
+    private final Consultas consultas;
+    private final HechosDeOtrosServicios afuera;
 
     @SuppressWarnings("checkstyle:ParameterNumber")
     protected RutasDelGrupo(
@@ -49,6 +55,8 @@ abstract class RutasDelGrupo extends RutasDeEnlaceDeGrupo {
                 afinidad,
                 enlacesDeGrupo);
         this.sesion = sesion;
+        this.consultas = consultas;
+        this.afuera = afuera;
     }
 
     /**
@@ -68,8 +76,11 @@ abstract class RutasDelGrupo extends RutasDeEnlaceDeGrupo {
 
     /** Por setter, por la misma razon que {@link #conIntegrantes}. */
     @org.springframework.beans.factory.annotation.Autowired
-    void conMisRetiros(org.springframework.beans.factory.ObjectProvider<ConsultarMisRetirosDeGrupos> misRetiros) {
+    void conMisRetiros(
+            org.springframework.beans.factory.ObjectProvider<ConsultarMisRetirosDeGrupos> misRetiros,
+            org.springframework.beans.factory.ObjectProvider<VerAntesDeRetirarse> previas) {
         this.misRetiros = misRetiros;
+        this.previas = previas;
     }
 
     @Override
@@ -81,6 +92,28 @@ abstract class RutasDelGrupo extends RutasDeEnlaceDeGrupo {
                 .getObject()
                 .listar(java.util.Optional.ofNullable(despuesDe), limite == null ? 20 : limite, sesion.actual());
         return ResponseEntity.ok(MapeoDeMisRetiros.pagina(pagina));
+    }
+
+    /** Lo que pasaria si se retira ahora. El participante sale del token y el grupo de la ruta, como al pedirlo. */
+    @Override
+    @Permiso("PARTICIPANTE")
+    public ResponseEntity<bo.aportaya.grupos.web.generado.modelo.PreviaDeRetiro> consultarPreviaDeRetiro(UUID grupoId) {
+        Traza.marcarCasoDeUso("CU-65", grupoId.toString());
+        var ctx = sesion.actual();
+        UUID participanteId = consultas
+                .participanteDe(grupoId, ctx.usuarioId(), ctx)
+                .orElseThrow(
+                        () -> new org.springframework.security.access.AccessDeniedException("No participa del grupo"));
+        var aportesLeidosEn = java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC);
+        var entrada = MapeoDeGrupos.entradaDeRetiro(participanteId, "", pagosParaIrse(participanteId), aportesLeidosEn);
+        return ResponseEntity.ok(MapeoDeMisRetiros.previa(previas.getObject().calcular(entrada, ctx)));
+    }
+
+    /** Si aportes no contesta no se sabe que debe: dejarlo salir como si no debiera nada perderia su cuota y su plata. */
+    protected HechosDeOtrosServicios.EstadoDePagos pagosParaIrse(UUID participanteId) {
+        return afuera.estadoDePagosSiResponde(participanteId)
+                .orElseThrow(() -> new ServicioNoDisponible(
+                        CodigoError.de(65, 7), "No pudimos revisar tus cuotas ahora, probá en unos minutos.", 60));
     }
 
     @Override
