@@ -11,7 +11,7 @@
 openapi: 3.1.0
 info:
   title: identidad
-  version: 2.26.0   # 2.26.0 = union con E13 (aditivos): 2.12.0 (CU-01, `fechaNacimiento` y `edad`; AP-CU01-15..17) 2.11.0 (ADR-095: cada solicitud de rol dice quien la pide, quienes reciben, los permisos de riesgo alto y cuando vence; AP-CU135-15) y 2.10.0 (ADR-095, 202 y solicitudes de rol tipo ASIGNAR). 2.20.0 = union de 2.19.0 y 2.14.0 (los dos aditivos). 2.19.0 = respuesta 503 `AP-CU04-16` (ver abajo). 2.14.0 = E8 (aditivo, ADR-086): permiso propio de avisos comerciales en /identidad/permiso-de-avisos, y su consulta por lote para notificaciones. 2.11.0 = E7 (CU-145, aditivo): cuenta nueva en `invitarUsuarioDeSocio` (telefono y fechaNacimiento; el 501 pasa a 422 AP-CU145-09), `buscarPersonaParaSocio`, `consultarAccesosDeSocio` y `reenviarInvitacionDeSocio`. 2.10.0 = E17 (aditivo): `pedirClaveOlvidada` y `confirmarClaveOlvidada` (CU-09 §4). 2.9.0 = CUENTA_DESTINO (ver abajo). 2.8.0 = E12 (aditivo; CU-194 a CU-197): permiso de primer enrolamiento en `autenticar`, codigos de respaldo (`regenerarCodigosDeRespaldo`) y estado y reenvio de la invitacion del operador. 2.7.0 = PAGO_QR, TRANSFERENCIA y COMPRA (ver abajo). 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
+  version: 2.27.0   # 2.27.0 = E12 (aditivo): el operador confirma el correo de su cuenta (`consultarMiCorreo`, `enviarCodigoDeMiCorreo`, `confirmarMiCorreo`). 2.26.0 = union con E13 (aditivos): 2.12.0 (CU-01, `fechaNacimiento` y `edad`; AP-CU01-15..17) 2.11.0 (ADR-095: cada solicitud de rol dice quien la pide, quienes reciben, los permisos de riesgo alto y cuando vence; AP-CU135-15) y 2.10.0 (ADR-095, 202 y solicitudes de rol tipo ASIGNAR). 2.20.0 = union de 2.19.0 y 2.14.0 (los dos aditivos). 2.19.0 = respuesta 503 `AP-CU04-16` (ver abajo). 2.14.0 = E8 (aditivo, ADR-086): permiso propio de avisos comerciales en /identidad/permiso-de-avisos, y su consulta por lote para notificaciones. 2.11.0 = E7 (CU-145, aditivo): cuenta nueva en `invitarUsuarioDeSocio` (telefono y fechaNacimiento; el 501 pasa a 422 AP-CU145-09), `buscarPersonaParaSocio`, `consultarAccesosDeSocio` y `reenviarInvitacionDeSocio`. 2.10.0 = E17 (aditivo): `pedirClaveOlvidada` y `confirmarClaveOlvidada` (CU-09 §4). 2.9.0 = CUENTA_DESTINO (ver abajo). 2.8.0 = E12 (aditivo; CU-194 a CU-197): permiso de primer enrolamiento en `autenticar`, codigos de respaldo (`regenerarCodigosDeRespaldo`) y estado y reenvio de la invitacion del operador. 2.7.0 = PAGO_QR, TRANSFERENCIA y COMPRA (ver abajo). 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
   description: >-
     Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -371,6 +371,69 @@ paths:
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
           # AP-CU04-04 CODIGO_INVALIDO · AP-CU04-06 FACTOR_NO_ENROLADO · AP-CU04-07 NO_ES_PERSONAL_INTERNO
           # AP-CU04-02 CUENTA_BLOQUEADA · AP-CU04-05 DEMASIADOS_INTENTOS
+
+  /sesion/correo:
+    get:
+      operationId: consultarMiCorreo            # CU-194
+      summary: Saber si el correo de la cuenta del operador ya esta confirmado
+      description: >-
+        El titular sale del token. Sin confirmar no le llega ningun aviso de seguridad por correo. El correo viaja
+        enmascarado; `destinoEnmascarado` es null si la cuenta no tiene ninguno cargado.
+      tags: [CorreoDeLaCuenta]
+      responses:
+        '200':
+          description: Estado del correo
+          headers:
+            Cache-Control:
+              description: Cambia al confirmar; no se guarda en cache.
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaEstadoDeMiCorreo' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /sesion/correo/codigo:
+    post:
+      operationId: enviarCodigoDeMiCorreo       # CU-194
+      summary: Mandar un codigo al correo de la propia cuenta
+      description: >-
+        El destino es el correo de la cuenta del token: no se elige. Mismos limites que el codigo del alta. Si el correo no
+        sale responde AP-CU01-07 y el codigo queda invalidado; el backoffice deja seguir sin confirmar.
+      tags: [CorreoDeLaCuenta]
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '202':
+          description: Codigo enviado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VerificacionCorreoSolicitada' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU01-07 ENVIO_FALLIDO · AP-CU01-08 LIMITE_DE_CODIGOS · AP-CU194-01 SIN_CORREO
+
+  /sesion/correo/confirmacion:
+    post:
+      operationId: confirmarMiCorreo            # CU-194
+      summary: Confirmar el correo de la propia cuenta con el codigo recibido
+      description: >-
+        Un codigo incorrecto cuenta un intento. Repetirlo con el correo ya confirmado responde lo mismo. Desde ahi le llegan
+        los avisos de seguridad.
+      tags: [CorreoDeLaCuenta]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaConfirmacionDeMiCorreo' }
+      responses:
+        '200':
+          description: Correo confirmado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaEstadoDeMiCorreo' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU01-09 CODIGO_INCORRECTO · AP-CU01-10 CODIGO_VENCIDO · AP-CU194-01 SIN_CORREO
 
   /sesion/factores/totp/{factorId}/confirmacion:
     post:
@@ -2617,6 +2680,20 @@ components:
       description: 'CU-195: codigos de un solo uso. Se muestran una sola vez; vacio si la cuenta no los lleva.'
       maxItems: 10
       items: { type: string, maxLength: 40 }
+    SalidaEstadoDeMiCorreo:
+      type: object
+      additionalProperties: false
+      required: [confirmado]
+      properties:
+        confirmado: { type: boolean }
+        destinoEnmascarado: { type: [string, 'null'], maxLength: 40 }
+    EntradaConfirmacionDeMiCorreo:
+      type: object
+      additionalProperties: false
+      required: [verificacionId, codigo]
+      properties:
+        verificacionId: { type: string, format: uuid }
+        codigo: { type: string, pattern: '^[0-9]{6}$' }
     SalidaCodigosDeRespaldo:
       type: object
       additionalProperties: false

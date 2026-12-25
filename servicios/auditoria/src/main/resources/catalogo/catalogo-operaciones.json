@@ -38377,6 +38377,275 @@
     }
   },
   {
+    "id": "identidad-consultarMiCorreo",
+    "servicio": "identidad",
+    "metodo": "GET",
+    "ruta": "/sesion/correo",
+    "operationId": "consultarMiCorreo",
+    "modulo": "CorreoDeLaCuenta",
+    "cu": null,
+    "proposito": "Saber si el correo de la cuenta del operador ya esta confirmado",
+    "explicacionNegocio": "El titular sale del token. Sin confirmar no le llega ningun aviso de seguridad por correo. El correo viaja enmascarado; `destinoEnmascarado` es null si la cuenta no tiene ninguno cargado.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `consultarMiCorreo`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "sesion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `sesion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "SalidaEstadoDeMiCorreo",
+      "campos": [
+        {
+          "nombre": "confirmado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo confirmado de la operación"
+        },
+        {
+          "nombre": "destinoEnmascarado",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 40",
+          "descripcion": "Campo destinoEnmascarado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "confirmado": true,
+      "destinoEnmascarado": "valor"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Estado del correo",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-enviarCodigoDeMiCorreo",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/sesion/correo/codigo",
+    "operationId": "enviarCodigoDeMiCorreo",
+    "modulo": "CorreoDeLaCuenta",
+    "cu": null,
+    "proposito": "Mandar un codigo al correo de la propia cuenta",
+    "explicacionNegocio": "El destino es el correo de la cuenta del token: no se elige. Mismos limites que el codigo del alta. Si el correo no sale responde AP-CU01-07 y el codigo queda invalidado; el backoffice deja seguir sin confirmar.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `enviarCodigoDeMiCorreo`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "sesion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `sesion` al invocar `enviarCodigoDeMiCorreo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_enviarCodigoDeMiCorreo",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 202,
+        "condicion": "Codigo enviado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-confirmarMiCorreo",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/sesion/correo/confirmacion",
+    "operationId": "confirmarMiCorreo",
+    "modulo": "CorreoDeLaCuenta",
+    "cu": null,
+    "proposito": "Confirmar el correo de la propia cuenta con el codigo recibido",
+    "explicacionNegocio": "Un codigo incorrecto cuenta un intento. Repetirlo con el correo ya confirmado responde lo mismo. Desde ahi le llegan los avisos de seguridad.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `confirmarMiCorreo`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "sesion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `sesion` al invocar `confirmarMiCorreo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaConfirmacionDeMiCorreo",
+      "campos": [
+        {
+          "nombre": "verificacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo verificacionId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[0-9]{6}$",
+          "descripcion": "Campo codigo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaEstadoDeMiCorreo",
+      "campos": [
+        {
+          "nombre": "confirmado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo confirmado de la operación"
+        },
+        {
+          "nombre": "destinoEnmascarado",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 40",
+          "descripcion": "Campo destinoEnmascarado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "verificacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "confirmado": true,
+      "destinoEnmascarado": "valor"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Correo confirmado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "identidad-confirmarEnrolamientoTotp",
     "servicio": "identidad",
     "metodo": "POST",

@@ -2,6 +2,7 @@ import { Routes } from '@angular/router'
 import { ShellFinanciero } from './layout/shell-financiero'
 import { requierePermiso, requiereSesion } from './nucleo/permisos'
 import { requiereAutenticador } from './rutas/ingreso/autenticador/requiere-autenticador'
+import { requiereCorreoConfirmado } from './rutas/ingreso/correo/requiere-correo'
 
 /**
  * **El enchufe por dominio.** Lo escribe el shell (F6) UNA vez y se congela: cada
@@ -18,6 +19,12 @@ export const routes: Routes = [
     path: 'ingreso/autenticador',
     loadComponent: () => import('./rutas/ingreso/autenticador/pantalla-de-autenticador-obligatorio').then((m) => m.PantallaDeAutenticadorObligatorio),
     title: 'Activá tu autenticador · AportaYa',
+  },
+  // CU-194 · Con autenticador pero sin haber confirmado nunca el correo: se le pide antes de entrar, y si el correo falla puede seguir.
+  {
+    path: 'ingreso/correo',
+    loadComponent: () => import('./rutas/ingreso/correo/pantalla-de-mi-correo').then((m) => m.PantallaDeMiCorreo),
+    title: 'Confirmá tu correo · AportaYa',
   },
   // CU-04 · Fuera del shell: sin sesión no hay menú que mostrar.
   {
@@ -45,7 +52,7 @@ export const routes: Routes = [
   {
     path: '',
     component: ShellFinanciero,
-    canMatch: [requiereSesion(), requiereAutenticador()],
+    canMatch: [requiereSesion(), requiereCorreoConfirmado(requiereAutenticador())],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'tablero' },
       { path: 'tablero', loadComponent: () => import('./rutas/tablero/tablero').then((m) => m.Tablero), title: 'Tablero · AportaYa' },

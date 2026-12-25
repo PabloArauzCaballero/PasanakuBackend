@@ -49,6 +49,10 @@ class EnrolamientoTotpWebTest {
     @Autowired
     private MockMvc mvc;
 
+    // CU-194: las rutas de /sesion/correo son del mismo controlador.
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.ConfirmarMiCorreo confirmarMiCorreo;
+
     @MockitoBean
     private bo.aportaya.identidad.aplicacion.CU195RegenerarRespaldos regenerarRespaldos;
 
