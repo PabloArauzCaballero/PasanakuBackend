@@ -9669,7 +9669,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 **Casos de uso que la nombran.** CU-110 Dar de alta un anunciante y su cuenta publicitaria (`consultarEstadoDeOrganizador`, `darDeAltaAnunciante`, `postularSocioComercial`, `consultarSocioComercial`, `verificarSocioComercial`) · CU-111 Crear y aprobar una campaña publicitaria (`crearCampana`, `aprobarCampana`, `rechazarCampana`)
 
-**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cuenta_publicitaria`, `identidad.usuario`. La referencian `conjunto_anuncios`. Reglas nombradas: `ck_campana_pub_consumo`, `ck_campana_pub_aprobacion`, `ck_campana_pub_vigencia`.
+**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cuenta_publicitaria`, `identidad.usuario`. La referencian `conjunto_anuncios`, `linea_factura_publicidad`. Reglas nombradas: `ck_campana_pub_consumo`, `ck_campana_pub_aprobacion`, `ck_campana_pub_vigencia`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -9723,6 +9723,8 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 **Cómo se factura, sin inventar un tercer libro**:
 
 `factura_publicidad` es la liquidación de **origen** — cuánto gastó una cuenta publicitaria en un período — y dispara dos caminos que ya existen: `factura_electronica` (M11) para el comprobante fiscal ante el SIN, y `cuenta_por_cobrar` (M13) para el seguimiento de cobro. No hay un tercer sistema de facturación paralelo: publicidad reutiliza lo que la empresa ya tiene para cobrarle a alguien que no es un participante del pasanaku.
+
+**Por qué la factura tiene líneas**: el anunciante tiene que poder ver qué campaña le cuesta qué. Cada línea guarda el `consumo` exacto (cuatro decimales) y el `monto` al centavo. El total se redondea una sola vez y se reparte entre las campañas por piso; los centavos que sobran van de a uno a las de mayor consumo (a igual consumo, por identificador). La suma de las líneas es siempre el `monto_total`.
 
 **Casos de uso que la nombran.** CU-113 Entregar un anuncio y medir su desempeño (`programarAnuncio`, `registrarConversion`, `entregarAnuncio`, `registrarClic`) · CU-114 Liquidar y facturar el gasto publicitario (`consumoDelPeriodo`, `liquidarPeriodo`)
 
@@ -9820,6 +9822,8 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 **Cómo se factura, sin inventar un tercer libro**:
 
 `factura_publicidad` es la liquidación de **origen** — cuánto gastó una cuenta publicitaria en un período — y dispara dos caminos que ya existen: `factura_electronica` (M11) para el comprobante fiscal ante el SIN, y `cuenta_por_cobrar` (M13) para el seguimiento de cobro. No hay un tercer sistema de facturación paralelo: publicidad reutiliza lo que la empresa ya tiene para cobrarle a alguien que no es un participante del pasanaku.
+
+**Por qué la factura tiene líneas**: el anunciante tiene que poder ver qué campaña le cuesta qué. Cada línea guarda el `consumo` exacto (cuatro decimales) y el `monto` al centavo. El total se redondea una sola vez y se reparte entre las campañas por piso; los centavos que sobran van de a uno a las de mayor consumo (a igual consumo, por identificador). La suma de las líneas es siempre el `monto_total`.
 
 **Casos de uso que la nombran.** CU-113 Entregar un anuncio y medir su desempeño (`programarAnuncio`, `registrarConversion`, `entregarAnuncio`, `registrarClic`)
 
@@ -10034,9 +10038,11 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 `factura_publicidad` es la liquidación de **origen** — cuánto gastó una cuenta publicitaria en un período — y dispara dos caminos que ya existen: `factura_electronica` (M11) para el comprobante fiscal ante el SIN, y `cuenta_por_cobrar` (M13) para el seguimiento de cobro. No hay un tercer sistema de facturación paralelo: publicidad reutiliza lo que la empresa ya tiene para cobrarle a alguien que no es un participante del pasanaku.
 
+**Por qué la factura tiene líneas**: el anunciante tiene que poder ver qué campaña le cuesta qué. Cada línea guarda el `consumo` exacto (cuatro decimales) y el `monto` al centavo. El total se redondea una sola vez y se reparte entre las campañas por piso; los centavos que sobran van de a uno a las de mayor consumo (a igual consumo, por identificador). La suma de las líneas es siempre el `monto_total`.
+
 **Casos de uso que la nombran.** CU-104 Cobrar una cuenta por cobrar (`listarCuentasPorCobrar`, `abrirCuentaPorCobrar`, `registrarCobro`) · CU-114 Liquidar y facturar el gasto publicitario (`consumoDelPeriodo`, `liquidarPeriodo`)
 
-**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `cuenta_publicitaria`, `erp.cuenta_por_cobrar`, `tarifas.factura_electronica`. Reglas nombradas: `uq_factura_publicidad_cuenta_periodo`.
+**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `cuenta_publicitaria`, `erp.cuenta_por_cobrar`, `tarifas.factura_electronica`. La referencian `linea_factura_publicidad`. Reglas nombradas: `uq_factura_publicidad_cuenta_periodo`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -10134,6 +10140,8 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 `factura_publicidad` es la liquidación de **origen** — cuánto gastó una cuenta publicitaria en un período — y dispara dos caminos que ya existen: `factura_electronica` (M11) para el comprobante fiscal ante el SIN, y `cuenta_por_cobrar` (M13) para el seguimiento de cobro. No hay un tercer sistema de facturación paralelo: publicidad reutiliza lo que la empresa ya tiene para cobrarle a alguien que no es un participante del pasanaku.
 
+**Por qué la factura tiene líneas**: el anunciante tiene que poder ver qué campaña le cuesta qué. Cada línea guarda el `consumo` exacto (cuatro decimales) y el `monto` al centavo. El total se redondea una sola vez y se reparte entre las campañas por piso; los centavos que sobran van de a uno a las de mayor consumo (a igual consumo, por identificador). La suma de las líneas es siempre el `monto_total`.
+
 **Casos de uso que la nombran.** CU-113 Entregar un anuncio y medir su desempeño (`programarAnuncio`, `registrarConversion`, `entregarAnuncio`, `registrarClic`) · CU-114 Liquidar y facturar el gasto publicitario (`consumoDelPeriodo`, `liquidarPeriodo`)
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `anuncio`, `identidad.usuario`. La referencian `clic_anuncio`, `conversion_anuncio`. Reglas nombradas: `uq_impresion_clave`.
@@ -10147,6 +10155,31 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `costo` | DECIMAL(10,4) | Atributo que representa costo en el modelo de `impresion_anuncio`. | DECIMAL(10,4), obligatoria. | NINGUNA |
 | `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
 | `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), opcional. | NINGUNA |
+
+### `linea_factura_publicidad`
+
+**Qué es.** Lo que esa factura cobra por cada campaña.
+
+**Por qué existe.** `impresion_anuncio` y `clic_anuncio` pueden crecer mucho más rápido que cualquier otra tabla del sistema. Se marcaron `APPEND_ONLY` desde ya. **No** se particionaron por fecha todavía porque `conversion_anuncio` las referencia por FK, y este modelo solo particiona tablas que nadie referencia (ver `scripts/modelo.py`, `PARTICIONADAS`, y la nota de `bitacora_evento`/`notificacion` sobre el mismo trade-off). Cuando el volumen lo justifique, la migración es mover esas FK a clave compuesta antes de particionar — está declarado como riesgo en el plan de implementación, no ignorado.
+
+**Cómo se factura, sin inventar un tercer libro**:
+
+`factura_publicidad` es la liquidación de **origen** — cuánto gastó una cuenta publicitaria en un período — y dispara dos caminos que ya existen: `factura_electronica` (M11) para el comprobante fiscal ante el SIN, y `cuenta_por_cobrar` (M13) para el seguimiento de cobro. No hay un tercer sistema de facturación paralelo: publicidad reutiliza lo que la empresa ya tiene para cobrarle a alguien que no es un participante del pasanaku.
+
+**Por qué la factura tiene líneas**: el anunciante tiene que poder ver qué campaña le cuesta qué. Cada línea guarda el `consumo` exacto (cuatro decimales) y el `monto` al centavo. El total se redondea una sola vez y se reparte entre las campañas por piso; los centavos que sobran van de a uno a las de mayor consumo (a igual consumo, por identificador). La suma de las líneas es siempre el `monto_total`.
+
+**Casos de uso que la nombran.** CU-114 Liquidar y facturar el gasto publicitario (`consumoDelPeriodo`, `liquidarPeriodo`)
+
+**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `campana_publicitaria`, `factura_publicidad`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `factura_publicidad_id` | UUID | Referencia por clave foránea a la entidad `factura_publicidad`. | UUID, obligatoria, referencia a `factura_publicidad`, restricción única. | NINGUNA |
+| `campana_publicitaria_id` | UUID | Referencia por clave foránea a la entidad `campana_publicitaria`. | UUID, obligatoria, referencia a `campana_publicitaria`, índice b-tree. | NINGUNA |
+| `consumo` | DECIMAL(14,4) | Atributo que representa consumo en el modelo de `linea_factura_publicidad`. | DECIMAL(14,4), obligatoria. | NINGUNA |
+| `monto` | DECIMAL(14,2) | Importe monetario principal de la transacción o concepto financiero. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
+| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
 
 ### `pieza_creativa`
 
