@@ -185,32 +185,11 @@ reglas:
     evento_notificable: OPERACION_CONTROL_INCOMPLETO
     runbook: docs/operacion/alarmas/ALR-07-control-de-operaciones.md
     detector: |
-      SELECT (SELECT count(*) FROM cumplimiento.fn_uif_formularios_faltantes(current_date - :uif_dias, current_date))
-           + (SELECT count(*) FROM cumplimiento.operacion_evaluada_uif
-             WHERE estado IN ('PENDIENTE_TIPO_CAMBIO', 'PENDIENTE_UMBRAL')
-               AND registrada_en < now() - make_interval(hours => :uif_pendiente_horas)
-               AND fecha_operacion >= (SELECT coalesce(min(vigente_desde), '-infinity') FROM catalogo.umbral_reporte_uif WHERE activo))
-           + (SELECT count(*) FROM nucleo_financiero.transaccion_billetera t
-             WHERE t.estado = 'APLICADA' AND t.registrada_en >= current_date - :uif_dias
-               AND t.registrada_en < now() - make_interval(mins => :uif_sin_recibir_minutos)
-               AND NOT EXISTS (SELECT 1 FROM cumplimiento.operacion_evaluada_uif o WHERE o.transaccion_id = t.id))
+      SELECT sin_registro + sin_medir + sin_recibir
+        FROM aportes.fn_ops_control_de_operaciones(:uif_dias, :uif_pendiente_horas, :uif_sin_recibir_minutos)
     evidencia: |
-      SELECT 'sin_registro' AS motivo, (SELECT count(*) FROM cumplimiento.fn_uif_formularios_faltantes(current_date - :uif_dias, current_date)) AS cuantas,
-             (SELECT min(vigente_desde) FROM catalogo.umbral_reporte_uif WHERE activo) AS umbrales_desde
-      UNION ALL
-      SELECT 'sin_medir', (SELECT count(*) FROM cumplimiento.operacion_evaluada_uif
-             WHERE estado IN ('PENDIENTE_TIPO_CAMBIO', 'PENDIENTE_UMBRAL')
-               AND registrada_en < now() - make_interval(hours => :uif_pendiente_horas)
-               AND fecha_operacion >= (SELECT coalesce(min(vigente_desde), '-infinity') FROM catalogo.umbral_reporte_uif WHERE activo)), (SELECT min(vigente_desde) FROM catalogo.umbral_reporte_uif WHERE activo)
-      UNION ALL
-      SELECT 'sin_recibir', (SELECT count(*) FROM nucleo_financiero.transaccion_billetera t
-             WHERE t.estado = 'APLICADA' AND t.registrada_en >= current_date - :uif_dias
-               AND t.registrada_en < now() - make_interval(mins => :uif_sin_recibir_minutos)
-               AND NOT EXISTS (SELECT 1 FROM cumplimiento.operacion_evaluada_uif o WHERE o.transaccion_id = t.id)), (SELECT min(vigente_desde) FROM catalogo.umbral_reporte_uif WHERE activo)
-      UNION ALL
-      SELECT 'anteriores_informativo', (SELECT count(*) FROM cumplimiento.operacion_evaluada_uif
-             WHERE estado IN ('PENDIENTE_TIPO_CAMBIO', 'PENDIENTE_UMBRAL')
-               AND fecha_operacion < (SELECT min(vigente_desde) FROM catalogo.umbral_reporte_uif WHERE activo)), (SELECT min(vigente_desde) FROM catalogo.umbral_reporte_uif WHERE activo)
+      SELECT sin_registro, sin_medir, sin_recibir, anteriores AS anteriores_informativo, umbrales_desde
+        FROM aportes.fn_ops_control_de_operaciones(:uif_dias, :uif_pendiente_horas, :uif_sin_recibir_minutos)
 
   - id: ALR-05
     nombre: correo_cerca_del_tope
@@ -837,21 +816,9 @@ reglas:
     evento_notificable: OPERACION_ADMINISTRADOR_SIN_CORREO
     runbook: docs/operacion/alarmas/ALR-06-administrador-sin-correo.md
     detector: |
-      SELECT count(DISTINCT u.id) FROM identidad.usuario u
-        JOIN identidad.asignacion_rol a ON a.usuario_id = u.id
-        JOIN identidad.rol r ON r.id = a.rol_id
-       WHERE u.estado = 'ACTIVO' AND u.correo_verificado_en IS NULL AND a.revocada_en IS NULL
-         AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now())
-         AND r.codigo IN ('SUPER_ADMIN', 'ADMIN_PLATAFORMA', 'SYSTEMS_ADMIN', 'RESPONSABLE_SEGURIDAD')
+      SELECT cuantos FROM aportes.fn_ops_administradores_sin_correo() WHERE rol = 'TODOS'
     evidencia: |
-      SELECT left(u.id::text, 8) AS persona, r.codigo AS rol
-        FROM identidad.usuario u
-        JOIN identidad.asignacion_rol a ON a.usuario_id = u.id
-        JOIN identidad.rol r ON r.id = a.rol_id
-       WHERE u.estado = 'ACTIVO' AND u.correo_verificado_en IS NULL AND a.revocada_en IS NULL
-         AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now())
-         AND r.codigo IN ('SUPER_ADMIN', 'ADMIN_PLATAFORMA', 'SYSTEMS_ADMIN', 'RESPONSABLE_SEGURIDAD')
-       ORDER BY 2, 1 LIMIT 5
+      SELECT rol, cuantos FROM aportes.fn_ops_administradores_sin_correo() WHERE rol <> 'TODOS' ORDER BY rol
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.

@@ -6075,6 +6075,39 @@ RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
      AND r.ejecutada_en < now() - make_interval(hours => p_horas)
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
+-- ALR-06 · personal con cargo de administracion o seguridad que nunca confirmo su correo, por cargo. Solo cuenta: no dice quien.
+CREATE OR REPLACE FUNCTION fn_ops_administradores_sin_correo()
+RETURNS TABLE (rol TEXT, cuantos BIGINT) AS $$
+  SELECT CASE WHEN grouping(r.codigo) = 1 THEN 'TODOS' ELSE r.codigo::text END, count(DISTINCT u.id)
+    FROM identidad.usuario u
+    JOIN identidad.asignacion_rol a ON a.usuario_id = u.id
+    JOIN identidad.rol r ON r.id = a.rol_id
+   WHERE u.estado = 'ACTIVO' AND u.correo_verificado_en IS NULL AND a.revocada_en IS NULL
+     AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now())
+     AND r.codigo IN ('SUPER_ADMIN', 'ADMIN_PLATAFORMA', 'SYSTEMS_ADMIN', 'RESPONSABLE_SEGURIDAD')
+   GROUP BY GROUPING SETS ((r.codigo), ())
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-07 · lo que al control de operaciones de Cumplimiento le falta, por motivo (R-UIF-20 y R-UIF-21). Solo conteos: ni quien
+-- ni que operacion. `anteriores` es un dato: lo de antes de que rigieran los umbrales no dispara la alarma.
+CREATE OR REPLACE FUNCTION fn_ops_control_de_operaciones(p_dias INTEGER, p_horas INTEGER, p_minutos INTEGER)
+RETURNS TABLE (sin_registro BIGINT, sin_medir BIGINT, sin_recibir BIGINT, anteriores BIGINT, umbrales_desde DATE) AS $$
+  WITH rige AS (SELECT min(vigente_desde) AS desde FROM catalogo.umbral_reporte_uif WHERE activo)
+  SELECT (SELECT count(*) FROM cumplimiento.fn_uif_formularios_faltantes(current_date - p_dias, current_date)),
+         (SELECT count(*) FROM cumplimiento.operacion_evaluada_uif
+           WHERE estado IN ('PENDIENTE_TIPO_CAMBIO', 'PENDIENTE_UMBRAL')
+             AND registrada_en < now() - make_interval(hours => p_horas)
+             AND fecha_operacion >= coalesce(rige.desde, '-infinity')),
+         (SELECT count(*) FROM nucleo_financiero.transaccion_billetera t
+           WHERE t.estado = 'APLICADA' AND t.registrada_en >= current_date - p_dias
+             AND t.registrada_en < now() - make_interval(mins => p_minutos)
+             AND NOT EXISTS (SELECT 1 FROM cumplimiento.operacion_evaluada_uif o WHERE o.transaccion_id = t.id)),
+         (SELECT count(*) FROM cumplimiento.operacion_evaluada_uif
+           WHERE estado IN ('PENDIENTE_TIPO_CAMBIO', 'PENDIENTE_UMBRAL') AND fecha_operacion < rige.desde),
+         rige.desde
+    FROM rige
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
 -- ALR-41 · personas con la identidad aprobada y la cuenta todavia en revision. Solo cuantas y desde cuando: no dice quienes.
 CREATE OR REPLACE FUNCTION fn_ops_aprobadas_sin_activar(p_minutos INTEGER)
 RETURNS TABLE (cuantas BIGINT, desde TIMESTAMPTZ) AS $$
@@ -6137,6 +6170,10 @@ $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SE
 
 REVOKE ALL ON FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(INTEGER) FROM PUBLIC;
 REVOKE ALL ON FUNCTION fn_ops_devoluciones_sin_resolver(INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION fn_ops_administradores_sin_correo() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_administradores_sin_correo() TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_control_de_operaciones(INTEGER, INTEGER, INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_control_de_operaciones(INTEGER, INTEGER, INTEGER) TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_aprobadas_sin_activar(INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_aprobadas_sin_activar(INTEGER) TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_correos_del_dia() FROM PUBLIC;
