@@ -112,8 +112,9 @@ lectura de dato personal ([[ADR-031 Lecturas, réplica y rol auditor]]).
 7. **Los objetos no se sobrescriben ni se borran.** Reemplazar es guardar uno nuevo y
    apuntar la fila; dar de baja es lógico, y el barrido de retención es el único que
    borra bytes, cuando vence el plazo de `politica_retencion`.
-8. **Cada servicio entra al almacén con su propia cuenta, que solo alcanza su carpeta** (enmienda 2026-12-25). `kyc`
-   → `identidad/`, `identidad` → `perfil/`, `conversaciones` → `chat/`, `publicidad` → `socios/`. Lee y guarda ahí, no borra
+8. **Cada servicio entra al almacén con su propia cuenta, que solo alcanza lo suyo** (enmienda 2026-12-25). `kyc`
+   → `identidad/`, `identidad` → `perfil/`, `conversaciones` → `chat/`, `publicidad` → `socios/` y
+   `paginas-de-enlaces/`. Lee y guarda ahí, no borra
    y no ve lo demás: nadie fuera de `kyc` lee un documento de identidad. Las crea y las prueba
    `despliegue/host/cuentas-del-almacen.sh`; fuera de `local` y `test`, un servicio cuya cuenta alcanza una carpeta ajena no
    arranca (`CuentaDelAlmacen`).

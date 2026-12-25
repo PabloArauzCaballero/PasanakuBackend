@@ -26,8 +26,8 @@ public class ConfiguracionDeLaCuentaDelAlmacen {
             @Value("${aportaya.archivos.usuario:}") String usuario,
             @Value("${aportaya.archivos.clave:}") String clave,
             @Value("${aportaya.archivos.bucket}") String bucket,
-            @Value("${aportaya.archivos.carpeta:}") String carpeta) {
-        return new CuentaDelAlmacen(url, usuario, clave, bucket, carpeta);
+            @Value("${aportaya.archivos.carpeta:}") String[] carpetas) {
+        return new CuentaDelAlmacen(url, usuario, clave, bucket, carpetas);
     }
 
     static class ConAlmacenFueraDePrueba extends SpringBootCondition {

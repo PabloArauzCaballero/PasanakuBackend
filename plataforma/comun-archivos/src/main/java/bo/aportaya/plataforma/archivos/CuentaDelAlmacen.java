@@ -12,7 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
 
 /**
- * Cada servicio entra al almacen con su propia cuenta, que solo alcanza su carpeta (ADR-034, regla 8). Esto
+ * Cada servicio entra al almacen con su propia cuenta, que solo alcanza sus carpetas (ADR-034, regla 8). Esto
  * lo comprueba al arrancar, preguntandole al almacen y no a la configuracion: una cuenta con permiso de mas anda
  * perfecto y nadie se entera. Si la cuenta ve la carpeta de otro, o no ve la suya, el servicio no arranca.
  *
@@ -22,7 +22,7 @@ import org.springframework.beans.factory.InitializingBean;
 public class CuentaDelAlmacen implements InitializingBean {
 
     /** Toda carpeta del almacen. Una nueva se suma aca y en {@code despliegue/host/cuentas-del-almacen.sh}. */
-    static final List<String> CARPETAS = List.of("chat", "comprobante", "identidad", "perfil", "reporte", "socios");
+    static final List<String> CARPETAS = List.of("chat", "comprobante", "identidad", "paginas-de-enlaces", "perfil", "reporte", "socios");
 
     /** El archivo sin datos que el guion deja en cada carpeta: una cuenta puede leer lo ajeno sin poder listarlo. */
     static final String CENTINELA = "comprobacion-de-acceso/centinela.txt";
@@ -42,20 +42,20 @@ public class CuentaDelAlmacen implements InitializingBean {
     private final String usuario;
     private final String clave;
     private final String bucket;
-    private final String carpeta;
+    private final List<String> propias;
 
-    public CuentaDelAlmacen(String url, String usuario, String clave, String bucket, String carpeta) {
+    public CuentaDelAlmacen(String url, String usuario, String clave, String bucket, String... carpetas) {
         this.url = url;
         this.usuario = usuario;
         this.clave = clave;
         this.bucket = bucket;
-        this.carpeta = carpeta;
+        this.propias = List.of(carpetas);
     }
 
     @Override
     public void afterPropertiesSet() {
-        if (!CARPETAS.contains(carpeta)) {
-            throw new IllegalStateException("aportaya.archivos.carpeta tiene que ser la carpeta de este servicio");
+        if (propias.isEmpty() || !CARPETAS.containsAll(propias)) {
+            throw new IllegalStateException("aportaya.archivos.carpeta tiene que decir las carpetas de este servicio");
         }
         if (usuario.isBlank() || clave.isBlank()) {
             throw new IllegalStateException(
@@ -65,30 +65,32 @@ public class CuentaDelAlmacen implements InitializingBean {
                 MinioClient.builder().endpoint(url).credentials(usuario, clave).build();
         cliente.setTimeout(ESPERA_MS, ESPERA_MS, ESPERA_MS);
 
-        switch (alcance(cliente, carpeta + "/")) {
-            case NO_LA_VE ->
-                throw new IllegalStateException(
-                        "La cuenta del almacen no tiene permiso sobre su propia carpeta: " + carpeta);
-            case RECHAZADA ->
-                throw new IllegalStateException(
-                        "El almacen de archivos rechaza la cuenta de este servicio: no existe, su clave es otra o el bucket no es ese");
-            case NO_SE_SABE -> {
-                BITACORA.error("no se pudo comprobar el alcance de la cuenta del almacen: no responde");
-                return;
+        for (String carpeta : propias) {
+            switch (alcance(cliente, carpeta + "/")) {
+                case NO_LA_VE ->
+                    throw new IllegalStateException(
+                            "La cuenta del almacen no tiene permiso sobre su propia carpeta: " + carpeta);
+                case RECHAZADA ->
+                    throw new IllegalStateException(
+                            "El almacen de archivos rechaza la cuenta de este servicio: no existe, su clave es otra o el bucket no es ese");
+                case NO_SE_SABE -> {
+                    BITACORA.error("no se pudo comprobar el alcance de la cuenta del almacen: no responde");
+                    return;
+                }
+                case LA_VE -> {}
             }
-            case LA_VE -> {}
         }
         var ajenas = new ArrayList<String>();
         if (alcance(cliente, "") == Alcance.LA_VE) {
             ajenas.add("todas");
         }
         for (String otra : CARPETAS) {
-            if (!otra.equals(carpeta) && (alcance(cliente, otra + "/") == Alcance.LA_VE || lee(cliente, otra))) {
+            if (!propias.contains(otra) && (alcance(cliente, otra + "/") == Alcance.LA_VE || lee(cliente, otra))) {
                 ajenas.add(otra);
             }
         }
         if (!ajenas.isEmpty()) {
-            throw new IllegalStateException("La cuenta del almacen de este servicio (" + carpeta
+            throw new IllegalStateException("La cuenta del almacen de este servicio (" + String.join(", ", propias)
                     + ") alcanza carpetas ajenas: " + String.join(", ", ajenas));
         }
     }
