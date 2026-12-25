@@ -21345,9 +21345,9 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
-        "codigo": "AP-CU100-11",
+        "codigo": "AP-CU100-08",
         "http": null,
-        "condicion": "PERIODO_SIN_TERMINAR · R-CTB-17: el mes se cierra despues de su ultimo dia",
+        "condicion": "SOLO_SERVICIO · de nucleo-financiero (totales del libro); este servicio no lo devuelve",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -21360,6 +21360,12 @@
         "codigo": "AP-CU100-10",
         "http": null,
         "condicion": "ASIENTOS_SIN_PERIODO · el libro tiene asientos que ningun periodo contiene: falta abrir uno",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU100-11",
+        "http": null,
+        "condicion": "PERIODO_SIN_TERMINAR · R-CTB-17: el mes se cierra despues de su ultimo dia",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -21775,9 +21781,9 @@
         "siguiente": "FIN"
       },
       {
-        "codigo": "AP-CU100-11",
+        "codigo": "AP-CU100-08",
         "http": null,
-        "condicion": "PERIODO_SIN_TERMINAR · R-CTB-17: el mes se cierra despues de su ultimo dia",
+        "condicion": "SOLO_SERVICIO · de nucleo-financiero (totales del libro); este servicio no lo devuelve",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -21790,6 +21796,12 @@
         "codigo": "AP-CU100-10",
         "http": null,
         "condicion": "ASIENTOS_SIN_PERIODO · el libro tiene asientos que ningun periodo contiene: falta abrir uno",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU100-11",
+        "http": null,
+        "condicion": "PERIODO_SIN_TERMINAR · R-CTB-17: el mes se cierra despues de su ultimo dia",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

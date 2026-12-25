@@ -19,9 +19,10 @@
 #   AP-CU100-05  EJERCICIO_INEXISTENTE        · ese ejercicio fiscal no existe
 #   AP-CU100-06  LIBRO_NO_DISPONIBLE          · nucleo-financiero no entrego el libro del periodo: no se cierra (H4.S5.M1)
 #   AP-CU100-07  MONEDAS_MEZCLADAS            · el periodo tiene asientos en mas de una moneda: no se sella una suma
-#   AP-CU100-11  PERIODO_SIN_TERMINAR         · R-CTB-17: el mes se cierra despues de su ultimo dia
+#   AP-CU100-08  SOLO_SERVICIO                · de nucleo-financiero (totales del libro); este servicio no lo devuelve
 #   AP-CU100-09  CIERRE_DESPLAZADO            · R-CTB-17: otro cierre del mismo periodo se adelanto
 #   AP-CU100-10  ASIENTOS_SIN_PERIODO         · el libro tiene asientos que ningun periodo contiene: falta abrir uno
+#   AP-CU100-11  PERIODO_SIN_TERMINAR         · R-CTB-17: el mes se cierra despues de su ultimo dia
 #
 # CU-101 · Presupuestar por centro de costo
 #   AP-CU101-01  CENTRO_COSTO_INEXISTENTE     · el centro no existe o esta inactivo
