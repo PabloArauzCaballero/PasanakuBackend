@@ -337,6 +337,33 @@ paths:
         '401':
           description: Sin sesion
 
+  /conversaciones/{conversacionId}/adjuntos/{adjuntoId}/contenido:
+    get:
+      operationId: verContenidoDeAdjunto           # CU-152
+      summary: Los bytes de un adjunto, servidos por el servicio dueno; la lectura deja rastro
+      description: >-
+        El binario y no un enlace (ADR-034): el almacen vive en la red interna, y la URL de `verAdjunto` no abre en un
+        telefono ni en un navegador. Mismo acceso que `verAdjunto`, comprobado en cada pedido. Content-Type es el tipo
+        detectado al subir (foto o audio), viaja Content-Length y nada se guarda en cache. `verAdjunto` convive hasta que
+        la app y el portal usen esta operacion.
+      parameters:
+        - $ref: '#/components/parameters/ConversacionId'
+        - $ref: '#/components/parameters/AdjuntoId'
+      responses:
+        '200':
+          description: La foto o el audio
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        '404':
+          description: No existe, no es de esa conversacion, esta de baja o la persona no participa
+        '503':
+          $ref: '#/components/responses/DependenciaNoDisponible'
+        '403':
+          description: Sin rol de participante ni PORTAL_SOCIO (el lado SOCIO entra con PORTAL_SOCIO; el acceso por objeto sigue en el servicio)
+        '401':
+          description: Sin sesion
+
   /conversaciones/{conversacionId}/mensajes/{mensajeId}/reaccion:
     put:
       operationId: reaccionarAMensaje              # CU-154

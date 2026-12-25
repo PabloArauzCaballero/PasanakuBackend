@@ -62,6 +62,12 @@ class EsqueletoWebTest {
                         p),
                 new Operacion("listarMensajes", HttpMethod.GET, C + "/mensajes", null, p),
                 new Operacion("verAdjunto", HttpMethod.GET, C + "/adjuntos/" + UUID.randomUUID(), null, p),
+                new Operacion(
+                        "verContenidoDeAdjunto",
+                        HttpMethod.GET,
+                        C + "/adjuntos/" + UUID.randomUUID() + "/contenido",
+                        null,
+                        p),
                 new Operacion("reaccionarAMensaje", HttpMethod.PUT, M + "/reaccion", "{\"reaccion\":\"ME_GUSTA\"}", p),
                 new Operacion("quitarReaccion", HttpMethod.DELETE, M + "/reaccion", null, p),
                 new Operacion("borrarMensaje", HttpMethod.POST, M + "/borrado", "{\"alcance\":\"PARA_MI\"}", p),
