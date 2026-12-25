@@ -4,8 +4,9 @@
 #   PGHOST=... PGUSER=... PGPASSWORD=... bash scripts/ci/esquema_sobre_base_existente.sh <commit>
 #   PGHOST=... PGUSER=... PGPASSWORD=... bash scripts/ci/esquema_sobre_base_existente.sh --comparar <base> <otra base>
 #
-# Es el UNICO comparador de esquemas del repositorio: no hagas una copia. Con --comparar no escribe nada; muestra toda
-# diferencia entre dos bases que ya existen y sale 1 si hay alguna. Que ve cada pieza: test_esquema_comparar.sh.
+# Es el UNICO comparador de esquemas del repositorio: no hagas una copia. Con --comparar no escribe nada; muestra lo que
+# difiere entre dos bases que ya existen y sale 1 si hay algo. Lo que ve, con un caso de cada cosa: test_esquema_comparar.sh.
+# No mira datos, comentarios, parametros de la base (ALTER DATABASE ... SET) ni los roles.
 #
 # El resto de CI arma siempre una base nueva, y ahi un CREATE TABLE IF NOT EXISTS nunca tropieza con la tabla vieja.
 #   1. arma una base con el SQL de <commit>, sus semillas y sus datos de desarrollo;
@@ -51,10 +52,11 @@ SELECT format('SELECT %L, count(*) FROM %I.%I;', n.nspname || '.' || c.relname, 
 SQL
 }
 
-# Cada pieza con su definicion: columnas, restricciones, indices, disparadores, politicas, vistas,
-# funciones y permisos. Un
+# Cada pieza con su definicion: esquemas, tipos, tablas y su dueño, particiones, columnas, restricciones, indices,
+# disparadores, politicas, vistas, secuencias, funciones y permisos (tambien los de PUBLIC y los de por omision). Un
 # CREATE TABLE IF NOT EXISTS no refresca un CHECK que crecio: el nombre esta y la lista de valores es la vieja.
-# PostgreSQL escribe la lista de un IN con casts y parentesis distintos segun como se creo: se comparan sin ellos.
+# PostgreSQL escribe la lista de un IN con casts y parentesis distintos segun como se creo. Se sacan SOLO esos: el cast a
+# texto y el parentesis que envuelve un nombre o la lista. Los demas agrupan condiciones, y moverlos cambia lo que permiten.
 piezas() {
   psql -d "$1" -v ON_ERROR_STOP=1 -qtA << 'SQL' | sort -u
 SET search_path TO '';
@@ -80,15 +82,32 @@ piezas(pieza, definicion) AS (
          pg_get_expr(polqual, polrelid), pg_get_expr(polwithcheck, polrelid))
     FROM t JOIN pg_policy ON polrelid = t.oid
   UNION ALL SELECT 'seguridad por fila ' || tabla, relrowsecurity || ' ' || relforcerowsecurity FROM t
-  UNION ALL SELECT 'permiso ' || tabla || ' de ' || x.grantee::regrole, string_agg(x.privilege_type, ',' ORDER BY x.privilege_type)
-    FROM t, aclexplode(t.relacl) x WHERE x.grantee <> 0 AND x.grantee <> t.relowner GROUP BY tabla, x.grantee
-  UNION ALL SELECT 'permiso ' || tabla || '.' || attname || ' de ' || x.grantee::regrole,
-         string_agg(x.privilege_type, ',' ORDER BY x.privilege_type)
+  UNION ALL SELECT 'dueno ' || tabla, relowner::regrole::text FROM t
+  UNION ALL SELECT 'particion ' || h.oid::regclass, 'de ' || i.inhparent::regclass || ' ' || pg_get_expr(h.relpartbound, h.oid)
+         || ' ' || h.relrowsecurity || ' ' || h.relforcerowsecurity || ' ' || coalesce(h.relacl::text, 'sin permisos propios')
+    FROM pg_class h JOIN pg_namespace n ON n.oid = h.relnamespace JOIN pg_inherits i ON i.inhrelid = h.oid
+   WHERE h.relispartition AND h.relkind IN ('r', 'p') AND n.nspname !~ '^pg_'
+  UNION ALL SELECT 'esquema ' || nspname, nspowner::regrole::text
+    FROM pg_namespace WHERE nspname !~ '^pg_' AND nspname <> 'information_schema'
+  UNION ALL SELECT 'tipo ' || y.oid::regtype, CASE y.typtype
+         WHEN 'e' THEN (SELECT string_agg(enumlabel, ',' ORDER BY enumsortorder) FROM pg_enum WHERE enumtypid = y.oid)
+         ELSE format_type(y.typbasetype, y.typtypmod) || ' ' || y.typnotnull
+              || coalesce((SELECT string_agg(pg_get_constraintdef(k.oid), ' ' ORDER BY conname) FROM pg_constraint k WHERE contypid = y.oid), '') END
+    FROM pg_type y JOIN pg_namespace n ON n.oid = y.typnamespace
+   WHERE y.typtype IN ('e', 'd') AND n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'
+     AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = y.oid AND d.deptype = 'e')
+  UNION ALL SELECT 'omision ' || coalesce(n.nspname, 'todos') || ' ' || a.defaclobjtype::text || ' de ' || a.defaclrole::regrole, a.defaclacl::text
+    FROM pg_default_acl a LEFT JOIN pg_namespace n ON n.oid = a.defaclnamespace
+  UNION ALL SELECT 'permiso ' || tabla || ' de ' || CASE x.grantee WHEN 0 THEN 'PUBLIC' ELSE x.grantee::regrole::text END,
+         string_agg(x.privilege_type || CASE WHEN x.is_grantable THEN ' y puede darlo' ELSE '' END, ',' ORDER BY x.privilege_type)
+    FROM t, aclexplode(t.relacl) x WHERE x.grantee <> t.relowner GROUP BY tabla, x.grantee
+  UNION ALL SELECT 'permiso ' || tabla || '.' || attname || ' de ' || CASE x.grantee WHEN 0 THEN 'PUBLIC' ELSE x.grantee::regrole::text END,
+         string_agg(x.privilege_type || CASE WHEN x.is_grantable THEN ' y puede darlo' ELSE '' END, ',' ORDER BY x.privilege_type)
     FROM t JOIN pg_attribute ON attrelid = t.oid, aclexplode(attacl) x GROUP BY tabla, attname, x.grantee
-  UNION ALL SELECT 'permiso esquema ' || nspname || ' de ' || x.grantee::regrole,
-         string_agg(x.privilege_type, ',' ORDER BY x.privilege_type)
+  UNION ALL SELECT 'permiso esquema ' || nspname || ' de ' || CASE x.grantee WHEN 0 THEN 'PUBLIC' ELSE x.grantee::regrole::text END,
+         string_agg(x.privilege_type || CASE WHEN x.is_grantable THEN ' y puede darlo' ELSE '' END, ',' ORDER BY x.privilege_type)
     FROM pg_namespace, aclexplode(nspacl) x WHERE nspname !~ '^pg_' AND nspname <> 'information_schema' GROUP BY nspname, x.grantee
-  UNION ALL SELECT 'vista ' || c.oid::regclass, pg_get_viewdef(c.oid) || ' ' || coalesce(c.relacl::text, '')
+  UNION ALL SELECT 'vista ' || c.oid::regclass, pg_get_viewdef(c.oid) || ' ' || coalesce(c.reloptions::text, '') || ' ' || coalesce(c.relacl::text, '')
     FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
    WHERE c.relkind IN ('v', 'm') AND n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'
   UNION ALL SELECT 'secuencia ' || c.oid::regclass, coalesce((SELECT string_agg(x.grantee::regrole || ':' || x.privilege_type,
@@ -101,7 +120,11 @@ piezas(pieza, definicion) AS (
     FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
    WHERE n.nspname !~ '^pg_' AND n.nspname <> 'information_schema' AND p.prokind IN ('f', 'p')
      AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = p.oid AND d.deptype = 'e'))
-SELECT pieza || ' => ' || regexp_replace(regexp_replace(definicion, '::(character varying|text)(\[\])?|[()]', '', 'g'), '\s+', ' ', 'g')
+SELECT pieza || ' => ' || regexp_replace(regexp_replace(regexp_replace(regexp_replace(definicion,
+         '::(character varying|text)(\[\])?', '', 'g'),
+         '(^|[^\w"])\((\w+)\)', '\1\2', 'g'),
+         '\(\((ARRAY\[[^]]*\])\)\)', '(\1)', 'g'),
+         '\s+', ' ', 'g')
   FROM piezas;
 SQL
 }
@@ -140,8 +163,8 @@ directo() { psql -d ci_directa -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql && psql 
 sobrantes() {
   awk -F ' => ' '
     NR == FNR { nueva[$1] = 1; if ($1 ~ /^seguridad por fila /) { sub(/^seguridad por fila /, "", $1); tabla[$1] = 1 }; next }
-    $1 in nueva || $1 ~ /^columna / || ($1 ~ /^indice / && $2 !~ /^CREATE UNIQUE/) { next }
-    $1 ~ /^(restriccion|indice|disparador|politica|permiso|seguridad)/ && $1 !~ /^permiso esquema/ {
+    $1 in nueva || $1 ~ /^(columna|particion) / || ($1 ~ /^indice / && $2 !~ /^CREATE UNIQUE/) { next }
+    $1 ~ /^(restriccion|indice|disparador|politica|permiso|seguridad|dueno)/ && $1 !~ /^permiso esquema/ {
       n = split($1, palabra, " "); objeto = palabra[1] == "seguridad" ? palabra[4] : palabra[2]
       split(objeto, parte, "."); if (!((parte[1] "." parte[2]) in tabla)) next
     }

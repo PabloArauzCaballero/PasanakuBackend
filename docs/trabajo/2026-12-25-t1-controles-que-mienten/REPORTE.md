@@ -11,10 +11,11 @@
 | `ci.yml`, paso que decide si se prueba el portal | git no podía comparar los commits: se leía «no cambió nada» | rojo |
 | `boveda-y-esquema.yml`, inventario y límites | si alguien borraba el guion, sólo un aviso | rojo |
 | `inventario_endpoints.py` | su propia autoprueba estaba rota y nadie la corría: no veía un controlador fuera de `web/` ni la anotación con el nombre completo | los ve, y CI corre la autoprueba |
-| `verificar_contratos_limites.py` | un contrato nuevo sin límites en otro servicio sumaba a una lista de 88 que no bloquea | la lista sólo puede bajar |
+| `verificar_contratos_limites.py` | un contrato nuevo sin límites en otro servicio sumaba a una lista de 88 que no bloquea | cada servicio tiene su tope, y sólo puede bajar |
 | `sin_capturas.sh` | un patrón roto se leía como «no hay capturas» | rojo |
 | límites, criterios, matriz negativa, rol real, pruebas web, inventario, eventos y rutas del frontend (con y sin `--app`); estados del frontend | la carpeta que recorren estaba vacía o había cambiado de nombre | rojo y lo dice |
 | `verificar_identidad_local.py` | sin `servicios/` seguía viendo 642 archivos y se daba por hecho | exige haber visto el código Java |
+| `esquema_sobre_base_existente.sh`, el comparador (lo encontró R4) | no veía un permiso dado a `PUBLIC`, una política con los paréntesis en otro lugar, las particiones, los tipos, el dueño ni los permisos por omisión | los ve todos |
 | `verificar_en_telefono.sh` | no se armó el resumen o no se probó ninguna fila | sale 5 |
 | `probar_concurrencia.sh` | fallaban los dos débitos: saldo y libro coincidían en 100 | exige que hayan entrado los dos |
 | `comparar_esquemas.sh` y el ensayo de actualización | mostraba la diferencia o las filas perdidas y salía 0 | sale distinto de 0 |
@@ -27,7 +28,7 @@ se muestra. El de `probar_guardia.sh:277` puede dar un rojo de más, nunca un ve
 |---|---|---|---|
 | H1.S1.M1 | La lista de arriba | lectura y fallas puestas a mano | — |
 | H1.S1.M2 | 39 fallas puestas, 39 vistas; queda como paso `6b7` de CI | `python3 scripts/test_controles_en_rojo.py` | PASS |
-| H1.S1.M3 | `esquema_sobre_base_existente.sh --comparar` es el único comparador; el del ensayo lo llama | `bash scripts/ci/test_esquema_comparar.sh` | PASS, 15 casos |
+| H1.S1.M3 | `esquema_sobre_base_existente.sh --comparar` es el único comparador; el del ensayo lo llama | `bash scripts/ci/test_esquema_comparar.sh` | PASS, 31 casos |
 | H1.S1.M4 | Un número de alarma con dos nombres es rojo | `contractTest --tests '*AlarmasConUnSoloNombre*'` | PASS; con una constante puesta a propósito, FAIL |
 | H1.S1.M5 | `antes_de_subir.sh` corre los 26 controles sin base y los ejemplos contra su contrato | `bash scripts/antes_de_subir.sh` | PASS; con un ejemplo roto, FAIL |
 
@@ -60,7 +61,15 @@ PASS seguridad por fila apagada: rojo
 PASS cuerpo de una funcion: rojo
 PASS permiso de tabla: rojo
 PASS permiso de columna: rojo
+PASS permiso a cualquiera: rojo
+PASS politica con los parentesis movidos: rojo
+PASS particion sin seguridad por fila: rojo
+PASS la misma lista, creada de otra manera: verde
 ...
+
+Con el comparador ya estricto, desde las bases que existen:
+OK · una base de e74ddb1b6 (test) se actualiza dos veces por los dos caminos, sin perder filas, y queda igual que una nueva.
+OK · una base de b5a47bbe8 (dev) se actualiza dos veces por los dos caminos, sin perder filas, y queda igual que una nueva.
 
 Con una constante PRUEBA = "ALR-03" puesta en el código:
 Expecting empty but was: ["Relevo.PRUEBA usa ALR-03, que es «cola_detenida»"]
@@ -68,6 +77,7 @@ Expecting empty but was: ["Relevo.PRUEBA usa ALR-03, que es «cola_detenida»"]
 - Artifact de capturas: ninguno, sin cambio visual.
 
 ## No cubierto
+- El comparador no mira los datos, los comentarios, los parámetros de la base (`ALTER DATABASE … SET`) ni los roles.
 - `verificar_en_telefono.sh` necesita un teléfono: se probó sólo su decisión final, con cuatro resúmenes.
 - `probar_concurrencia.sh` no se ejecutó: usa tablas sin esquema y no corre en CI ni en ningún otro guion.
 - `arranque_completo.sh` y `comparar_esquemas.sh` no se ejecutaron enteros: hace falta el entorno del ensayo. Se probó la comparación a

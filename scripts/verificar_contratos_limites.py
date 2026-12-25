@@ -43,8 +43,25 @@ SERVICIOS = RAIZ / "servicios"
 FORMATOS_YA_ACOTADOS = {"uuid", "date", "date-time", "duration"}
 
 # Servicios cuyo contrato este carril corrige de verdad. El resto es hallazgo.
-# Lo que ya estaba en los servicios que no bloquean. Solo puede bajar: uno nuevo, en cualquier servicio, es rojo.
-TOPE_PENDIENTES = 88
+# Lo que ya estaba en los servicios que no bloquean, uno por uno. Solo puede bajar: uno nuevo es rojo aunque otro servicio
+# haya corregido uno. Un servicio que no esta aca no puede tener ninguno.
+TOPE_PENDIENTES = {
+    "auditoria": 3,
+    "conversaciones": 1,
+    "cumplimiento": 11,
+    "entregas": 2,
+    "erp": 3,
+    "garantia": 5,
+    "grupos": 1,
+    "identidad": 4,
+    "kyc": 1,
+    "notificaciones": 8,
+    "nucleo-financiero": 1,
+    "organizador": 8,
+    "publicidad": 3,
+    "tarifas": 5,
+    "transparencia": 32,
+}
 CORRIGE_ESTE_CARRIL = {"aportes"}
 
 
@@ -204,10 +221,14 @@ def main(argv: list[str] | None = None) -> int:
         for h in pendientes:
             print(f"  - {h}")
 
-    if len(pendientes) > TOPE_PENDIENTES:
-        bloquean.append(f"{len(pendientes)} pendientes y el tope es {TOPE_PENDIENTES}: hay uno nuevo, ponele limites")
-    elif len(pendientes) < TOPE_PENDIENTES:
-        print(f"AVISO quedan {len(pendientes)} pendientes: baja TOPE_PENDIENTES")
+    for servicio in sorted(set(por_servicio) | set(TOPE_PENDIENTES)):
+        hay, tope = len(por_servicio.get(servicio, [])), TOPE_PENDIENTES.get(servicio, 0)
+        if servicio in CORRIGE_ESTE_CARRIL or args.estricto:
+            continue
+        if hay > tope:
+            bloquean.append(f"{servicio}: {hay} pendientes y su tope es {tope}: hay uno nuevo, ponele limites")
+        elif hay < tope:
+            print(f"AVISO {servicio}: quedan {hay} pendientes, baja su tope de {tope}")
 
     if bloquean:
         print(f"\n{len(bloquean)} FALLAS (bloquean):")
