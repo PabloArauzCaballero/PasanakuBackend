@@ -1,6 +1,6 @@
 # Reporte — Preparar los pases a `test` y a `main` (D1)
 
-> **AVANCE: 47 / 54 — 87,0 %.** Hoy no se puede fusionar: 84 de las 97 condiciones siguen abiertas.
+> **AVANCE: 48 / 55 — 87,3 %.** Hoy no se puede fusionar: 94 de las 107 condiciones siguen abiertas.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/d1-pases-20261225` (esto), `-h2` (#1010), `-h3` (#1014), `-h4` (#1018), `-h5` (#1021), `-h7` (#1024), `-h8` (#1027), `-h9` (#1028), `-h10` (#1030), `-h11` (#1038), `-h12` (#1039), `-h16` (#1054), `-h13` (#1049), `-h14` (#1050), `-h15` (#1051)
 - Peldaño: `VERIFIED` en Docker para `test` 5b391ffd8 → `dev` d3d7f9ca5. **Nada se comprobó en un servidor.** Se repite con el `dev` final.
@@ -29,8 +29,9 @@
 | H3.S2.M29 | Lectura de Coolify antes del corte | `ensayo/mirar-cuentas.sh` | PASS con Coolify simulado |
 | H3.S2.M31 | El pase desde las dos versiones posibles de TEST | `ensayo/dos-bases.sh` | PASS: mismo esquema y mismas filas en 524 tablas |
 | H3.S2.M32 | Las consultas previas de la guía, en las dos versiones | `ensayo/consultas-de-la-guia.sh` | PASS |
-| H3.S2.M34 | Una base de `main` se actualiza a `dev` (#1071) | `ensayo/base-de-main.sh` | PASS: dos pasadas, 9.185 piezas, ninguna faltante; sin revisar |
+| H3.S2.M30 | La exigencia de cuenta solo se apaga con perfil `local` o `test` (#1051) | `probar_reconstruir.sh` | PASS: 48 bien, 0 fallas |
 | H3.S2.M35 | Ensayo del esquema sobre una copia, antes del corte (#1071) | `evidencia/ensayo-en-copia.txt` | PASS: siete situaciones |
+| H3.S2.M36 | Controles nuevos de la guía: corrida completa del CI, tipo de cambio, espera de la cuenta destino, superusuarios, funciones incompatibles | `evidencia/consultas-nuevas.txt` | PASS: casos bien, límite y mal. La corrida completa en verde se probó con respuesta simulada: todavía no hay ninguna real |
 | H3.S2.M21 | Cada afirmación pública con su respaldo (#1039) | `AFIRMACIONES-PUBLICAS.md` | PASS; aprobado por R3 |
 | H3.S2.M10 | Kafka 8.2.5 con los 17 servicios, ida, vuelta e ida; PR preparado sin abrir (`pr-kafka.md`) | `ensayo/kafka.sh`, `ensayo/kafka-trafico.sh` | PASS, `evidencia/kafka-17-servicios.txt` |
 | H3.S2.M11 | Prueba intermitente `accesibilidad-teclado` (#1024): el botón de ayuda llega tarde y la prueba no lo esperaba | navegador retrasado 1,5 s | PASS: antes 3 de 3 mal, después 5 de 5 bien; aprobado por R4 |
@@ -48,11 +49,17 @@
 en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van a cambiar más: por eso se repite.
 
 ## A medias
-### H3.S2.M33 — #1038 deja rojas tres pruebas de arranque de `nucleo-financiero`
-- Qué anda: las tres pasan con una cuenta sintética, y una nueva comprueba que sin cuenta no arranca.
-- Qué no anda: #1038, #1051 y #1054 todavía no tienen el arreglo subido.
-- Qué falta exactamente: la suite entera de los 17 servicios en las tres ramas, subir las puntas y que R6 y R4 las aprueben.
-- Dónde quedó: arreglo guardado en local, rama `-h11`. Lo encontró R4: yo había probado el arranque real, pero no la suite entera.
+### H3.S2.M33 — La suite entera en #1038, #1051 y #1054
+- Qué anda: #1038 y #1051 están subidas. #1051: 8.820 pruebas; tres se pasaron de su tope de 5 segundos con la máquina cargada, y sus dos módulos completos dieron verde después.
+- Qué no anda: nada que haya visto fallar por el cambio.
+- Qué falta exactamente: la suite de #1054, subir su punta, y que R6 y R4 aprueben las dos.
+- Dónde quedó: #1054 en local, rama `-h16`, compila. El defecto lo encontró R4: yo no había corrido la suite entera.
+
+### H3.S2.M34 — Una base de `main` se actualiza a `dev` (#1071)
+- Qué anda: dos pasadas terminan bien, sin perder filas ni piezas.
+- Qué no anda: R4 no la aprobó. Tres columnas de `notificaciones` quedaban en 150 caracteres y el código espera 255; y una restricción nueva que fallara dejaba la base a medias. Mi ensayo comparaba nombres, no tipos.
+- Qué falta exactamente: repetir los casos de R4 sobre el arreglo, ya escrito, y que lo apruebe.
+- Dónde quedó: rama `-h17`, arreglo en local y sin ejecutar.
 
 ### H3.S2.M20 — Las pruebas de navegador de la app en CI (#1050)
 - Qué anda: el comando corre las cinco y pasan, con la misma versión de Flutter que el CI.
@@ -64,7 +71,6 @@ en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H4.S1.M1 a M3 | BLOQUEADO (`DECISION_REQUIRED`) | La orquestadora declara `dev` completo |
-| H3.S2.M30 | TODO | Que #1038 entre a `dev`: la punta de #1051 está aprobada y se mueve una sola vez |
 | H4.S1.M4 | TODO | Este reporte se cierra con los pases |
 
 ## Evidencia

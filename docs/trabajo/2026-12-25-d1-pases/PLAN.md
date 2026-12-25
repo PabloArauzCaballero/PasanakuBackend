@@ -86,12 +86,13 @@
 | H3.S2.M27 | Orden de #1034 a #1036 sin retiros a medias | rechaza sin retener si falta alguien | `CU11RetiroRechazadoTest` y `CU11DespachoDeRetirosTest`: 18 de 18 | HECHO |
 | H3.S2.M28 | Repetidos que harían fallar los índices de #1043 | la consulta los ve antes del corte | sembrados dos: la consulta da 1 y el esquema falla | HECHO |
 | H3.S2.M29 | Probar la lectura de Coolify antes del corte | SEGUIR o PARAR con motivo, sin desplegar | `ensayo/mirar-cuentas.sh`, cinco casos con Coolify simulado | HECHO |
-| H3.S2.M30 | P2 de R6 en #1051: la excepción solo vale si `PERFIL_SPRING` es `local` o `test` | con otro perfil, frena | `probar_reconstruir.sh` con ese caso | TODO |
+| H3.S2.M30 | P2 de R6 en #1051: la excepción solo vale si `PERFIL_SPRING` es `local` o `test` | con otro perfil, frena | `probar_reconstruir.sh` con ese caso | HECHO |
 | H3.S2.M31 | El pase desde `test` 5b391ffd8 y desde e74ddb1b6 | mismo esquema y filas | `ensayo/dos-bases.sh` | HECHO |
 | H3.S2.M32 | Las consultas previas andan en las dos versiones | ninguna da error | `ensayo/consultas-de-la-guia.sh` | HECHO |
 | H3.S2.M33 | Pruebas de arranque con cuenta sintética en #1038, #1051 y #1054 | suite de los 17 en verde en las tres | los cinco corredores, sin fallas | A MEDIAS |
-| H3.S2.M34 | Una base de `main` se actualiza a `dev` sin cortarse | dos pasadas bien, mismas filas, ninguna pieza faltante | `ensayo/base-de-main.sh` | HECHO |
+| H3.S2.M34 | Una base de `main` se actualiza a `dev` sin cortarse | dos pasadas bien, mismas filas, ninguna pieza faltante | `ensayo/base-de-main.sh` | A MEDIAS |
 | H3.S2.M35 | La guía aplica el esquema nuevo sobre la copia del respaldo antes del corte | una fila en falta se ve ahí y la base viva no cambia | ensayo con una fila mala y sin ella | HECHO |
+| H3.S2.M36 | La guía comprueba la corrida completa del CI, el tipo de cambio, la espera de la cuenta destino, los superusuarios y las funciones incompatibles | cada control dice `SEGUIR` o `PARAR` en los casos bien, límite y mal | `evidencia/consultas-nuevas.txt` | HECHO |
 | H3.S2.M21 | Cada afirmación pública con su respaldo (#1039) | la que no lo tiene, se saca | `AFIRMACIONES-PUBLICAS.md` | HECHO |
 
 ## H4 — Pases abiertos

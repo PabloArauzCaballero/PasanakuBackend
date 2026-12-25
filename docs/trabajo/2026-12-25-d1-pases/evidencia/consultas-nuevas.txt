@@ -1,0 +1,54 @@
+2026-12-25
+* cambio: vacia
+BOB a USD | toda operacion en bolivianos |  |  |  | no vence sola | PARAR: no hay ninguna
+USD a BOB | comisiones con tarifa en dolares |  |  |  |  | AVISAR: no hay vigente
+* cambio: al dia
+BOB a USD | toda operacion en bolivianos | 0.140000 | MANUAL | 2026-01-01 | no vence sola | SEGUIR
+USD a BOB | comisiones con tarifa en dolares | 6.960000 | BCB | 2026-12-25 | 2026-12-30 | SEGUIR
+* cambio: del Banco Central, de hace 4 dias
+BOB a USD | toda operacion en bolivianos |  |  |  | no vence sola | PARAR: no hay ninguna
+USD a BOB | comisiones con tarifa en dolares | 6.960000 | BCB | 2026-12-21 | 2026-12-26 | AVISAR: vence hoy o manana
+* cambio: del Banco Central, de hace 5 dias
+BOB a USD | toda operacion en bolivianos |  |  |  | no vence sola | PARAR: no hay ninguna
+USD a BOB | comisiones con tarifa en dolares | 6.960000 | BCB | 2026-12-20 | 2026-12-25 | AVISAR: vence hoy o manana
+* cambio: del Banco Central, de hace 6 dias
+BOB a USD | toda operacion en bolivianos |  |  |  | no vence sola | PARAR: no hay ninguna
+USD a BOB | comisiones con tarifa en dolares | 6.960000 | BCB | 2026-12-19 | 2026-12-24 | AVISAR: no hay vigente
+* cambio: otra fuente, y otra futura
+BOB a USD | toda operacion en bolivianos |  |  |  | no vence sola | PARAR: no hay ninguna
+USD a BOB | comisiones con tarifa en dolares |  |  |  |  | AVISAR: no hay vigente
+* espera: ninguna
+PARAR: no hay ninguna vigente
+* previas v1
+politicas de recargo que frenan el pase | 0
+mensajes en cola que podrian salir | 0
+asientos descuadrados | 0
+rescates de inversion viejos | 0
+cuentas de desarrollo con datos reales | 0
+representantes de negocio sin rol | 0
+comprobantes de publicidad repetidos | 0
+tarifas cargadas, sin la de entrega | 0
+* previas v2
+politicas de recargo que frenan el pase | 0
+mensajes en cola que podrian salir | 0
+asientos descuadrados | 0
+rescates de inversion viejos | 0
+cuentas de desarrollo con datos reales | 0
+representantes de negocio sin rol | 0
+comprobantes de publicidad repetidos | 0
+tarifas cargadas, sin la de entrega | 0
+* dos comprobantes iguales
+comprobantes de publicidad repetidos | 1
+* tarifa sobre otro hecho
+tarifas cargadas, sin la de entrega | 1
+* espera: 1 aprobada
+SEGUIR
+* espera: rige manana
+PARAR: no hay ninguna vigente
+* espera: vale 2
+PARAR: vale 2.000000, tenia que ser 1
+* superusuarios: base sembrada
+0 | 
+* superusuarios: con los 12 casos de operadores (G no confirmo su correo, H si)
+1 | G-SUPERDUDA
+superusuarios en la base | G-SUPERDUDA ACTIVO; H-SUPERBIEN ACTIVO

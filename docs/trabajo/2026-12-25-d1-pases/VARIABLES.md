@@ -16,7 +16,7 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | `INVITACIONES_CLAVE` 🔒 | sí | 32 o más. **Si ya tiene valor, no cambiarla**: anula enlaces y códigos de respaldo | Las invitaciones fallan |
 | `NOTIFICATION_EMAIL_PROVIDER` y las cuatro `GMAIL_*` 🔒 | sí | `gmail_api` y su credencial, si se va a invitar al personal por correo | Con `local` no se invita a nadie |
 | `IDENTIDAD_SIEMBRA_OPERADORES` | dato personal | La lista de correos, **solo en Coolify**. Formato en `docs/operacion/ingreso-al-backoffice.md` | No se invita a nadie |
-| `NOTIFICACIONES_CORREO_PROVEEDOR` | no | Nada, o `gmail_api` para que salgan avisos por correo | Queda en `simulado`: no sale ningún aviso. Con `gmail_api` y alguna `GMAIL_*` vacía, notificaciones no arranca |
+| `NOTIFICACIONES_CORREO_PROVEEDOR` | no | `gmail_api`, junto con `CONTACTO_LLAVES` | Queda en `simulado`: no sale ningún aviso. Con `gmail_api` y alguna `GMAIL_*` vacía, notificaciones no arranca |
 | `NOTIFICACIONES_DESPACHO_HABILITADO` | no | Nada | Queda en `true`. **Empieza a despachar la cola acumulada**: ver la guía, paso 3 |
 | Las once cuentas de servicio: `<SERVICIO>_SERVICIO_TELEFONO`, `_CLAVE` 🔒, `_TOTP_SEMILLA` 🔒 | sí | Las 33, con `aprovisionar_cuentas_servicio_test.sh` (guía, paso 3) | Con #1038 ese servicio **no arranca**; con #1051 el despliegue ni empieza |
 | `RETIRO_DESEMBOLSO_MODO` | no | `prueba`, para ensayar retiros en TEST. **Nunca en producción**: ahí no arranca | Queda en `proveedor`: todo retiro se rechaza antes de retener |
@@ -29,11 +29,11 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | Variable | 🔒 | PR | Qué cargar | Si falta |
 |---|---|---|---|---|
 | `TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` | no | #1037 | **`true` las dos** (condiciones 1, 2 y 16) | Quedan en `false`: se transfiere y se compra sin segunda confirmación |
-| `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` | no | E1 `-h15`, E2 `-h7` | **`true`** | Queda en `true`. Si faltara la app habría que cargar `false` a mano, y la condición 65 queda sin cumplir |
+| `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` | no | #1073 (E1), E2 `-h7` | **`true`**, con las dos partes en el mismo pase | Queda en `true`. Con `true` y la app sin `-h7` nadie puede cargar la cuenta donde cobra: por eso la guía para si falta esa pieza. `false` es solo para probar #1073 antes de que entre `-h7`; en producción impide arrancar |
 | `PUBLICIDAD_ENTREGA_PEPPER` | 🔒 | #977 | 32 caracteres o más | Nadie puede entregar una compra (503) y a los 7 días el dinero vuelve al cliente |
 | `SOCIOS_CUENTAS_PIMIENTA` | 🔒 | #977 | 32 caracteres o más. **No cambiarla después** | No se puede registrar la cuenta de un negocio (503), así que ninguno se aprueba |
 | `PORTAL_SOCIOS_URL` | no | ya existe | `https://socios.aportaya.161.97.85.216.sslip.io`, si se usa ese dominio en el paso 6-B | El enlace de invitación sale vacío |
-| `CONTACTO_LLAVES` 🔒 y `CONTACTO_LLAVE_VIGENTE` | 🔒 | rama E12 `-h3`, sin PR | `1:<llave>` y `1`. **No reemplazarla después**: agregar una versión | No salen avisos por correo |
+| `CONTACTO_LLAVES` 🔒 y `CONTACTO_LLAVE_VIGENTE` | 🔒 | #1070 | `1:<llave>` y `1`, **recién cuando entre el reparto por prioridad** (condición 103). **No reemplazarla después**: agregar una versión. Es la misma para `identidad` y `notificaciones` | No salen los avisos de seguridad: **el pase no sigue** |
 | `CRIBADO_LISTAS_SIMULADAS` | no | #977 (E7) | `true`, solo en TEST | Queda en `false`: el control responde 503 y ningún alta de proveedor termina |
 | `URL_COMPROBAR_EXTRACTO` | no | E15, sin entrar todavía | La dirección pública donde se comprueba un extracto | Sin ella, o sin la cuenta de servicio de `nucleo-financiero`, el extracto responde 503 |
 | `INVERSIONES_ORDENES_HABILITADAS` | no | #1004 | **Nada** | Queda en `false`, que es lo decidido |

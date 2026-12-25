@@ -1,9 +1,9 @@
 # Las condiciones del pase, con evidencia comprobada
 
-Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 95 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001), `main` = `38e5fe977`.
+Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 105 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 97: 1 cerrada, 12 preparadas, 84 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 107: 1 cerrada, 12 preparadas, 94 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -19,7 +19,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 8 | #976 y el libro de asientos de E11 juntos | Abierta | #976 perdió la aprobación por el mismo P1 de #991. La rama `claude/e11-libro-asientos-20261225` no tiene PR | E1, E11, R1 | TEST |
 | 9 | Rescate de inversión, o inversiones apagadas | Abierta | #1004 lo corrige y apaga las órdenes por omisión; sin revisión. Antes de desplegar, la consulta de rescates viejos tiene que dar 0 (guía, paso 3) | E11, R1, operador | TEST y producción |
 | 10 | #991 antes que #976; sin tarifas cargadas | Abierta | Ninguno de los dos está en `dev`. Que TEST no tenga tarifas no se puede ver desde el repositorio: consulta en la guía | E1, F1, operador | TEST y producción |
-| 11 | `CONTACTO_LLAVES` y tópicos | Abierta | Las variables solo están en la rama E12 `-h3`, sin PR | E12; el usuario carga la secreta; operador | TEST y producción |
+| 11 | `CONTACTO_LLAVES` y tópicos | Abierta | #1070 (E12 `-h3`), sin aprobar. Que falte la llave corta el pase; se carga cuando esté la condición 103 | E12; el usuario carga la secreta; operador | TEST y producción |
 | 12 | Dos personas que aprueben el cambio de autenticador | Abierta | Depende de #993: aprobado, con conflicto y CI cancelado. Son dos personas reales, no código | El usuario | Producción |
 | 13 | No cobrar publicidad con dinero real | Abierta | `git grep erp.cobro_registrado` en `servicios/*/src/main` de `dev`: 0 resultados. #998 no aprobado (5 P1), con su cobro apagado por omisión | Contabilidad, E8 | Producción |
 | 14 | Fuente real de listas de sancionados | Abierta | Es una decisión de Cumplimiento | Cumplimiento | Producción |
@@ -106,10 +106,20 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 93 | Acreditar y conciliar piden permisos distintos | Abierta | No lo reproduje | E13 | TEST |
 | 94 | Un presupuesto lo aprueba otra persona | Abierta | No lo reproduje | E14 | TEST |
 | 95 | El tarifario, las reglas automáticas y los cobros del ERP exigen una segunda persona | Abierta | No lo reproduje | E13, E14 | Producción |
+| 96 | Los avisos de turno acreditado, grupo completo y sorteo llegan a cada integrante | Abierta | Lo pidió E12; no lo reproduje | E12 | TEST |
+| 97 | Un pago al negocio que quedó a mitad se retoma solo cuando `tarifas` vuelve | Abierta | Lo pidió E3; no lo reproduje | E3, E1 | TEST |
+| 98 | Una operación sin tarifa definida se rechaza y queda avisada | Abierta | Lo pidió E1; no lo reproduje | E1 | Producción |
+| 99 | Corrida de CI completa y lanzada a mano, sin controles salteados, sobre el commit exacto que pasa | Abierta | `ci.yml` admite `workflow_dispatch` y ahí no filtra por cambios. La guía la comprueba primero | F1, orquestadora | TEST y producción |
+| 100 | La cotización del Banco Central avisa antes de vencer | Abierta | `CotizacionOficialDiaria` avisa cuando una vuelta falla; no encontré un aviso de «vence pronto». Vale 5 días, valor propuesto sin confirmar por negocio | E18 o E6; el usuario confirma los días | TEST |
+| 101 | Los hallazgos viejos del escaneo de secretos están revisados uno por uno | Abierta | Lo lleva R4; no lo reproduje | R4, F1 | TEST y producción |
+| 102 | La cotización de bolivianos a dólares que usa el control de umbrales se carga cada día con su fuente, y avisa si queda vieja | Abierta | Control a comprobar antes de producción; el detalle se lo pasé a la orquestadora | E18; Cumplimiento confirma la fuente y los días | Producción |
+| 103 | El correo se reparte por prioridad y con tope diario antes de prender los avisos de seguridad | Abierta | Lo está haciendo E12; sin eso no se carga `CONTACTO_LLAVES` | E12 | TEST |
+| 104 | La liquidación de publicidad cubre solo meses terminados, y todo consumo queda facturado o pendiente | Abierta | Lo lleva E14, con #998; la guía cuenta antes los comprobantes repetidos | E14, E8 | TEST |
+| 105 | Un reverso no lo pide ni lo autoriza quien participa en la operación | Abierta | Lo lleva E5; no lo reproduje | E5 | TEST |
 
 ## Fuera de la lista, y también frena
 
 | Qué | Evidencia | Quién |
 |---|---|---|
-| **#1001 está abierto, no es borrador y va a `test` con un `dev` anterior a las 21 condiciones.** `test` no tiene ninguna protección: quien tenga permiso de escritura puede fusionarlo | `rules/branches/test` → `[]`; `protected: false` | La orquestadora con la otra sesión |
+| **`test` no tiene protección:** quien tenga permiso de escritura puede fusionar ahí. #1001 entró así el 25/12 a las 08:09 UTC | `rules/branches/test` → `[]`; `protected: false` | El usuario |
 | La unión de T2 necesitó 7 destrabes propios que no están en `dev` | Reporte de T2 | T2 y las dueñas |

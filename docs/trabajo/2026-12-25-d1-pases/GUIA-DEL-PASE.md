@@ -15,6 +15,7 @@ Quien opere TEST: **no aprobar reembolsos de cuotas en grupos que ya entregaron*
 
 ## Antes de empezar
 
+- [ ] **Lo primero: la corrida completa del CI**, abajo, dice `SEGUIR`. El verde normal de `dev` no alcanza, porque saltea lo que no cambió.
 - [ ] La comprobación «piezas del segundo factor», abajo, dice `SEGUIR`.
 - [ ] #1037 (código para transferir y comprar) y #1049 (aviso de versión nueva) están **los dos** en el pase, y el APK nuevo se puede descargar. Si falta uno, no empezar.
 - [ ] La orquestadora confirmó que las condiciones de TEST están cerradas y que el PR del pase tiene el CI en verde.
@@ -28,15 +29,39 @@ cd /opt/aportaya
 PG=aportaya-postgres
 ADMIN=$(docker exec $PG printenv POSTGRES_USER)
 sql() { docker exec -i $PG psql -U "$ADMIN" -d pasanaku -v ON_ERROR_STOP=1 "$@"; }
-sql -tAc 'select 1'
+mkdir -p respaldos; sql -tAc 'select 1'
 ```
 
 Tiene que salir: `1`.
 
+**Corrida completa del CI.** La orquestadora la lanza a mano sobre la punta exacta del PR del pase y pasa su número. Cambiar `NUMERO` y `CORRIDA`:
+
+```bash
+corrida() {
+  local a=https://api.github.com/repos/PabloArauzCaballero/PasanakuBackend/actions/runs/$2
+  { curl -fsS "$a"; echo; curl -fsS "$a/jobs?per_page=100"; } 2>/dev/null | python3 -c '
+import json,sys
+try:
+    t=sys.stdin.read(); d=json.JSONDecoder(); c,i=d.raw_decode(t); j,_=d.raw_decode(t[i:].lstrip())
+except ValueError: sys.exit(print("PARAR: no se pudo leer esa corrida"))
+mal=[]
+if c["head_sha"]!=sys.argv[1]: mal.append("es de otro commit, "+c["head_sha"][:9])
+if c["event"]!="workflow_dispatch": mal.append("no es la completa, la lanzo "+c["event"])
+if not c["path"].startswith(".github/workflows/ci.yml"): mal.append("es de otro flujo")
+if c["conclusion"]!="success": mal.append("termino en "+str(c["conclusion"] or c["status"]))
+if j["total_count"]!=len(j["jobs"]) or not j["jobs"]: mal.append("no se leyeron todos los controles")
+mal+=["%s: %s" % (x["name"],x["conclusion"] or x["status"]) for x in j["jobs"] if x["conclusion"]!="success" and "solo en main" not in x["name"]]
+print("PARAR: "+"\n       ".join(mal) if mal else "SEGUIR, %d controles" % len(j["jobs"]))' "$1"
+}
+git -C repo fetch -q origin refs/pull/NUMERO/head && corrida "$(git -C repo rev-parse FETCH_HEAD)" CORRIDA | tee respaldos/corrida-del-pase.txt
+```
+
+Tiene que salir `SEGUIR`. Un control salteado cuenta como falla; el único que se admite es «Punta a punta — solo en main». Si después entra un commit más al pase, hay que lanzar otra corrida.
+
 **Qué versión corre hoy TEST.** Puede ser la de antes de #1001 o la de #1001. La guía sirve para las dos; hay que anotarla, porque es a la que se vuelve si algo falla:
 
 ```bash
-mkdir -p respaldos; { cut -c1-9 ultimo-construido; grep 'listo en' logs/autodespliegue.log | tail -1; cat ultimo-fallido esquema-adelantado 2>/dev/null; } | tee respaldos/version-antes-del-pase.txt
+{ cut -c1-9 ultimo-construido; grep 'listo en' logs/autodespliegue.log | tail -1; cat ultimo-fallido esquema-adelantado 2>/dev/null; } | tee respaldos/version-antes-del-pase.txt
 sql -tAc "SELECT 'base con #1001: '||(to_regclass('auditoria.despliegue_registrado') IS NOT NULL)||', base con este pase: '||(to_regclass('garantia.reverso_sin_recargo') IS NOT NULL)" | tee -a respaldos/version-antes-del-pase.txt
 ```
 
@@ -57,7 +82,8 @@ piezas() {
   mira "app, comprar (E4, #1033)" apps/movil/lib/pantallas/alianzas/dominio/cu139_comprar_a_aliado.dart evidenciaMfa
   mira "publicidad (E3, #977)" servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/BilleteraPorHttp.java evidenciaMfa
   mira "cuenta destino, servidor (E1)" servicios/entregas/src/main/resources/application.yml 'CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR'
-  git -C "$r" grep -q CAMBIO_CUENTA "$c" -- apps/movil/lib && echo "bien   cuenta destino, app (E2)" || { echo "FALTA  cuenta destino, app (E2)"; f=1; }
+  mira "cuenta destino, app (E2 -h7)" apps/movil/lib/dominio/operacion_a_confirmar.dart CUENTA_DESTINO
+  mira "cuenta destino, app conectada" apps/movil/lib/pantallas/pasanaku/cobro/dominio/cobro_por_api.dart '/cuentas-bancarias/confirmacion'
   mira "aviso de version nueva (#1049)" apps/movil/lib/dominio/verificacion_contrato.dart "versionDeContratoCompilada = '2'"
   [ $f = 0 ] && echo SEGUIR || echo "PARAR: no empezar el pase y avisar a la orquestadora"
 }
@@ -77,6 +103,9 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
   una app instalada vieja **no va a poder transferir ni comprar** hasta actualizarla, y no se mueve plata. La app misma le muestra «Hay una versión
   nueva de AportaYa. Actualizala». Repartir la app nueva recién después del pase.
 - **`CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` también va en `true`.** Ojo: al revés que las otras dos, **si no se carga ya vale `true`**.
+- **Avisos de seguridad por correo: `CONTACTO_LLAVES`, `CONTACTO_LLAVE_VIGENTE=1` y `NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api`.** Se cargan recién cuando la orquestadora
+  confirme que el pase trae el reparto de correos por prioridad con tope diario (condición 103). Mientras no esté, **no se cargan y el pase no empieza**. Una sola
+  variable alimenta a `identidad` y a `notificaciones`: no cargar valores distintos por servicio.
 - **`NOTIFICACIONES_CAMPANAS_HABILITADO` no se carga.** Los avisos comerciales siguen apagados hasta probar la cuenta de servicio de
   `notificaciones` y un envío real por Firebase y por Apple.
 
@@ -212,7 +241,12 @@ UNION ALL SELECT 'asientos descuadrados', count(*) FROM (SELECT 1 FROM nucleo_fi
 UNION ALL SELECT 'rescates de inversion viejos', count(*) FROM nucleo_financiero.transaccion_billetera WHERE tipo = 'RESCATE_INVERSION' AND estado = 'APLICADA'
 UNION ALL SELECT 'cuentas de desarrollo con datos reales', count(*) FROM identidad.usuario WHERE codigo_publico IN ('USR000090','USR000091') AND correo NOT LIKE '%@example.com'
 UNION ALL SELECT 'representantes de negocio sin rol', count(*) FROM publicidad.representante_socio_comercial WHERE estado = 'ACTIVO' AND rol IS NULL
-UNION ALL SELECT 'tarifas cargadas', count(*) FROM tarifas.regla_tarifa WHERE COALESCE(valor_porcentual, 0) > 0 OR COALESCE(valor_fijo, 0) > 0;
+UNION ALL SELECT 'comprobantes de publicidad repetidos', count(*) FROM (
+ SELECT 1 FROM publicidad.factura_publicidad WHERE factura_electronica_id IS NOT NULL GROUP BY factura_electronica_id HAVING count(*) > 1
+ UNION ALL SELECT 1 FROM erp.cuenta_por_cobrar WHERE origen_tipo = 'FACTURA_PUBLICIDAD' GROUP BY origen_id HAVING count(*) > 1) y
+UNION ALL SELECT 'tarifas cargadas, sin la de entrega', count(*) FROM tarifas.concepto_tarifa c JOIN tarifas.catalogo_hecho_generador h ON h.id = c.hecho_generador_id
+ WHERE h.codigo <> 'ENTREGA_FONDO_ACREDITADA' AND (COALESCE(c.valor_porcentual, 0) > 0 OR COALESCE(c.valor_fijo, 0) > 0
+  OR EXISTS (SELECT 1 FROM tarifas.regla_tarifa r WHERE r.concepto_tarifa_id = c.id AND (COALESCE(r.valor_porcentual, 0) > 0 OR COALESCE(r.valor_fijo, 0) > 0)));
 Q
 N=$(docker ps --format '{{.Names}}' | grep ^nucleo-financiero- | head -1)
 echo "asientos=$(docker exec $N printenv CONSUMO_DE_ASIENTOS_HABILITADO) socios=$(docker exec $N printenv CONSUMO_DE_SOCIOS_HABILITADO)"
@@ -229,8 +263,9 @@ Tiene que salir: `0` en todas, `asientos=true socios=true`, y `2` personas de co
 | Asientos descuadrados | **Parar.** Hay que explicarlo antes de tocar nada |
 | Rescates de inversión viejos | **Parar.** Se resuelven uno por uno con el archivo `antes-de-desplegar.sql` de #1004 |
 | Cuentas con datos reales | Seguir y avisar: se corrigen con un guion versionado, no a mano |
+| Comprobantes de publicidad repetidos | **Parar.** El índice que lo impide no se podría crear. Los resuelve Contabilidad con E14, antes del pase |
 | Representantes sin rol | Seguir y anotar la cantidad: **dejan de entrar** hasta que alguien les asigne un rol desde Accesos. Hacerlo apenas termine el pase |
-| Tarifas cargadas | **Parar** y avisar: no se carga ninguna antes del arreglo de comisiones |
+| Tarifas cargadas | **Parar** y avisar: no se carga ninguna antes del arreglo de comisiones. La de la entrega de turno no cuenta: viene de fábrica |
 
 - `asientos=false`: borrar esa variable en Coolify. Con `false` las entregas quedan sin asiento.
 - `socios=false`: **borrar esa variable en Coolify, o ponerla en `true`, antes de desplegar.** Con el código nuevo y `false`, el servicio de dinero
@@ -406,6 +441,40 @@ Q
 - `FIRME`: pasarle la lista a Riesgos. **No sancionar, cobrar ni restringir a nadie por esos expedientes hasta que los revise.** La lista tiene
   solo identificadores.
 
+**Tipo de cambio.** Dos cotizaciones, para dos cosas distintas:
+
+```bash
+sql -X <<'Q' | tee respaldos/tipo-de-cambio-antes-del-pase.txt
+WITH c(origen, destino, para, dias) AS (VALUES ('BOB', 'USD', 'toda operacion en bolivianos', NULL::int), ('USD', 'BOB', 'comisiones con tarifa en dolares', 5)),
+u AS (SELECT c.*, t.fecha, t.fuente, t.tipo_cambio FROM c LEFT JOIN LATERAL (SELECT * FROM catalogo.tipo_cambio x
+        WHERE x.moneda_origen = c.origen AND x.moneda_destino = c.destino AND x.fecha <= (now() AT TIME ZONE 'America/La_Paz')::date AND (c.dias IS NULL OR x.fuente = 'BCB')
+        ORDER BY x.fecha DESC LIMIT 1) t ON true)
+SELECT origen || ' a ' || destino AS par, para, tipo_cambio AS valor, fuente, fecha, CASE WHEN dias IS NULL THEN 'no vence sola' ELSE (fecha + dias)::text END AS vale_hasta,
+       CASE WHEN fecha IS NULL AND dias IS NULL THEN 'PARAR: no hay ninguna'
+            WHEN fecha IS NULL OR fecha + dias < (now() AT TIME ZONE 'America/La_Paz')::date THEN 'AVISAR: no hay vigente'
+            WHEN fecha + dias <= (now() AT TIME ZONE 'America/La_Paz')::date + 1 THEN 'AVISAR: vence hoy o manana'
+            ELSE 'SEGUIR' END AS que
+  FROM u ORDER BY 1;
+Q
+```
+
+- **`BOB a USD`** la usa el control de umbrales en cada movimiento de plata. Si dice `PARAR`, nadie podría mover plata. En TEST es un valor sintético, de fuente `MANUAL`, que se carga con
+  `despliegue/ensayos/tipo_cambio_test.sh` (`despliegue/TEST.md`). **En producción ese guion no se usa**: va la cotización real, con su fuente (condición 102).
+- **`USD a BOB`** la baja sola `tarifas` de la página del Banco Central, a las 8 y a las 12. Vale cinco días. Si dice `AVISAR`, el pase puede seguir, pero no se cobran comisiones con
+  tarifa en dólares hasta que se cargue: avisar a quien opera `tarifas`.
+
+**Personas con funciones incompatibles.** Con la consulta que trae el pase. Cambiar `NUMERO`:
+
+```bash
+git -C repo fetch -q origin refs/pull/NUMERO/head && git -C repo show FETCH_HEAD:despliegue/diagnosticos/personas_con_permisos_incompatibles.sql | sql -X | tee respaldos/funciones-incompatibles.txt
+```
+
+- `S1`: personas que reúnen dos funciones incompatibles. No frena, pero se corrige **ahora** desde el backoffice, quitando uno de los dos roles con su motivo.
+- `S2`: tiene que salir vacía. Si no, **parar**: hay un rol mal armado.
+- `S3`: al menos **dos** personas que administran accesos. Con menos, sumar otra antes de seguir: desde este pase, los roles de riesgo alto necesitan a una segunda.
+- `S4`: tiene que decir `t`. Si dice `f`, falta el permiso del paso 2-B.
+- Si el archivo no existe, esa parte no entró en el pase: avisar a la orquestadora.
+
 **Cuentas de servicio y fondo de garantía:**
 
 ```bash
@@ -432,8 +501,8 @@ E=/opt/aportaya/ensayo-$(date -u +%Y%m%dT%H%M%SZ); mkdir "$E" && git -C repo arc
 bash "$E/despliegue/host/ensayar-en-copia.sh" $PG pasanaku "$E" | tee respaldos/ensayo-en-copia.txt
 ```
 
-Tiene que terminar en `SEGUIR`. Muestra solo nombres de tablas y restricciones, y cantidades; la copia se borra sola. Mirar la lista de lo que
-«se quita a proposito». Si dice `PARAR`, **no hacer el corte** y pasar esa salida a la orquestadora: TEST sigue andando igual. Si el paso 4 se hace otro día, repetir este.
+Tiene que terminar en `SEGUIR`. Muestra solo nombres de tablas y restricciones, y cantidades; la copia se borra sola. Si se corta la luz o
+alguien lo mata a la fuerza, la copia queda, con datos reales: al volver a correrlo dice cómo borrarla. Mirar la lista de lo que «se quita a proposito» y la de tipos ensanchados. Si dice `PARAR`, **no hacer el corte** y pasar esa salida a la orquestadora: TEST sigue andando igual. Si el paso 4 se hace otro día, repetir este.
 
 ## Paso 4 · Cerrar la entrada y hacer el respaldo
 
@@ -500,15 +569,13 @@ cp -a "$F.antes-del-pase" "$F"; (cd "$(dirname "$F")" && docker compose -f "$F" 
 
 La orquestadora fusiona el PR del pase en `test`. Nadie más. Esperar su confirmación.
 
-Con el código ya en `test` y antes de construir, mirar los permisos (no cambia nada):
+Con el código ya en `test` y antes de construir, repetir la consulta de funciones incompatibles (no cambia nada):
 
 ```bash
-git -C /opt/aportaya/repo fetch -q origin test
-git -C /opt/aportaya/repo show FETCH_HEAD:despliegue/diagnosticos/personas_con_permisos_incompatibles.sql | sql -X
+git -C repo fetch -q origin test && git -C repo show FETCH_HEAD:despliegue/diagnosticos/personas_con_permisos_incompatibles.sql | sql -X | diff respaldos/funciones-incompatibles.txt - && echo IGUAL
 ```
 
-Tiene que salir: ninguna persona, y `t` en la línea `S4`. Si `S4` dice `f`, **parar**: falta el permiso del paso 2-B. Si sale alguna, avisar antes de seguir: podría quedar sin acceso. Confirmar también que al menos un
-administrador puede entrar. Si el archivo no existe, esa parte no entró en este pase y se saltea.
+Tiene que salir `IGUAL`, o solo menos personas en `S1`. Con otra diferencia, **parar** y avisar: el backoffice ya está cerrado y no se puede corregir desde ahí.
 
 ## Paso 5-B · Crear los canales de mensajes nuevos
 
@@ -649,14 +716,46 @@ nombra: sin espacios, mayúsculas ni comillas.
 - [ ] Pedir y descargar un extracto desde la app. Si responde 503, falta la cuenta de servicio de `nucleo-financiero`.
 - [ ] **Alta de un cliente nuevo, completa:** registrarse en la app con datos inventados, subir el documento y las fotos, aprobarlo desde Cumplimiento,
       y volver a entrar. Tiene que quedar activo y con su billetera.
+- [ ] **Requerimientos de la UIF**, si el pase trae la doble firma de E13: hay dos personas distintas, una con el permiso de gestionar y otra con el de aprobar. Una prepara la respuesta y la
+      otra la aprueba. Hacerlo con el backoffice nuevo y la sesión renovada: con una pestaña vieja la respuesta quedaría preparada y sin entregar.
 - [ ] **Dar un rol** a una persona de prueba del personal desde el backoffice. Si es un rol de riesgo alto, tiene que pedir una segunda persona.
 
-Ninguna puede mostrar un error inesperado. Por último, repetir la consulta del paso 3: asientos descuadrados en `0`.
+Ninguna puede mostrar un error inesperado. Por último, repetir dos consultas del paso 3: asientos descuadrados en `0`, y tipo de cambio, con `BOB a USD` en `SEGUIR`.
+
+**Avisos de seguridad por correo.** Que los dos servicios tengan la misma llave (muestra un resumen, no la llave) y que ningún superusuario quede sin aviso:
+
+```bash
+for s in identidad notificaciones; do docker exec "$(docker ps --format '{{.Names}}' | grep "^$s-" | head -1)" sh -c '[ -n "$CONTACTO_LLAVES" ] && [ -n "$CONTACTO_LLAVE_VIGENTE" ] && printf "%s|%s" "$CONTACTO_LLAVES" "$CONTACTO_LLAVE_VIGENTE" | sha256sum | cut -c1-12 || echo "PARAR: falta"'; done
+sql -X <<'Q'
+SET row_security = off;
+SELECT count(*) AS superusuarios_sin_correo_confirmado, string_agg(u.codigo_publico, ' ' ORDER BY u.codigo_publico) AS quienes
+  FROM identidad.usuario u
+ WHERE u.estado NOT IN ('ELIMINADO', 'BAJA_LABORAL', 'BAJA_VOLUNTARIA')
+   AND EXISTS (SELECT 1 FROM identidad.asignacion_rol a JOIN identidad.rol r ON r.id = a.rol_id WHERE a.usuario_id = u.id AND a.revocada_en IS NULL
+                AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now()) AND r.codigo = 'SUPER_ADMIN')
+   AND (coalesce(btrim(u.correo), '') = '' OR NOT EXISTS (SELECT 1 FROM identidad.token_verificacion t WHERE t.usuario_id = u.id AND t.estado = 'CONSUMIDO'
+                AND t.proposito IN ('VERIFICACION_CORREO', 'INVITACION_OPERADOR', 'RECUPERACION_OPERADOR_CLAVE', 'REINSCRIPCION_FACTOR')));
+Q
+```
+
+Tienen que salir dos resúmenes **iguales** y la cantidad en `0`. Si no, no avisar que TEST volvió.
 
 ## Paso 7-B · Cargar la espera de la cuenta destino
 
 El usuario decidió **1 día** entre que alguien cambia su cuenta y puede retirar. Sin este dato nadie puede verificar una cuenta ni retirar.
 En el backoffice, en Parámetros financieros: `ENFRIAMIENTO_DE_CUENTA_DESTINO`, valor `1` (son días). Una persona lo propone y **otra distinta** lo aprueba.
+
+Comprobar que quedó **vigente**. Cada persona que cargue una cuenta para cobrar la necesita:
+
+```bash
+sql -X <<'Q'
+SELECT CASE WHEN count(*) = 0 THEN 'PARAR: no hay ninguna vigente' WHEN max(v.valor) = 1 THEN 'SEGUIR' ELSE 'PARAR: vale ' || max(v.valor) || ', tenia que ser 1' END AS espera_de_cuenta_destino
+  FROM (SELECT v.valor FROM tarifas.version_parametro v JOIN tarifas.parametro_financiero p ON p.id = v.parametro_id
+         WHERE p.codigo = 'ENFRIAMIENTO_DE_CUENTA_DESTINO' AND v.estado = 'APROBADA' AND v.vigente_desde <= now() ORDER BY v.vigente_desde DESC, v.id DESC LIMIT 1) v;
+Q
+```
+
+Tiene que salir `SEGUIR`. **Sin eso no se avisa que TEST volvió.**
 
 - [ ] Un retiro de prueba a una cuenta recién cambiada: tiene que rechazarlo por la espera, y el saldo no cambia.
 
@@ -678,7 +777,8 @@ Los pasos están en `docs/operacion/ingreso-al-backoffice.md` (secciones 4 y 5).
 - [ ] Hay **dos personas activas o más** que pueden restablecer accesos (`SUPER_ADMIN`, `ADMIN_PLATAFORMA` o `RESPONSABLE_SEGURIDAD`), cada una con sus códigos de
       respaldo guardados. Con una sola, si pierde el teléfono queda afuera.
 - [ ] Hay **al menos una persona en Tesorería y otra distinta en Contabilidad**. Con una sola en los dos lados, hay operaciones que nadie puede terminar.
-- Los avisos de seguridad por correo todavía no salen, ni con `gmail_api`. Es conocido y no frena el pase.
+- [ ] **Un aviso real a cada superusuario:** cada uno entra una vez con un código de respaldo y confirma que le llegó el aviso a su correo (mirar también correo no deseado). Ese
+      código queda gastado. Si a uno no le llega, no pasar al paso 8.
 
 ## Paso 8 · Volver a prender lo automático
 
