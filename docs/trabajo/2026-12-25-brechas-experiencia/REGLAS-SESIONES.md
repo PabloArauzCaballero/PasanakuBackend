@@ -199,6 +199,16 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 53 | TEST | El reverso del pago de una compra se ve en el negocio | E3 |
 | 54 | TEST | La cotización de comisión interrumpida se retoma | E3 |
 | 55 | TEST | El cierre de mes sella el mismo total que el libro | E14 |
+| 56 | TEST | Quien aprueba un permiso de un rol ve quiénes lo reciben; si la lista cambia, la aprobación se invalida | E13 |
+| 57 | TEST | Los servicios que usan cuenta de servicio no arrancan sin ella fuera de desarrollo, con error claro | D1 |
+| 58 | TEST | Una dependencia caída no saca de servicio a todo el servicio en Kong | E10 |
+| 59 | TEST | El segundo factor está encendido para compra y transferencia, y se comprueba que sin código se rechaza | D1 |
+| 60 | PRODUCCIÓN | La baja de cuenta pedida por la persona se completa | E17 |
+| 61 | PRODUCCIÓN | Ningún texto público promete cobertura del fondo mientras esté apagado | D1 |
+| 62 | TEST | Quien espera cobrar recibe aviso cuando falta un aporte del grupo | E12 |
+| 63 | TEST | La persona puede leer sus avisos dentro de la app | E8 |
+| 64 | TEST | Un grupo con alguien que no paga nunca tiene salida operable y con el libro cuadrado | E7, A1 |
+| 65 | TEST | Registrar o cambiar la cuenta destino de una persona pide código | E1 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
