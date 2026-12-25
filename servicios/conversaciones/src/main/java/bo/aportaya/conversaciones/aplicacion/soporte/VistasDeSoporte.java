@@ -1,5 +1,6 @@
 package bo.aportaya.conversaciones.aplicacion.soporte;
 
+import java.io.InputStream;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -71,7 +72,8 @@ public final class VistasDeSoporte {
 
     public record Pagina<T>(List<T> elementos, String proximoCursor) {}
 
-    public record UrlDeAdjunto(String url, OffsetDateTime venceEn) {}
+    /** Los bytes de una foto; el tipo es el que se detecto al subirla, no el que diga el almacen. */
+    public record FotoDelTicket(InputStream datos, long bytes, String tipo) {}
 
     public record Atencion(
             List<java.time.DayOfWeek> dias,

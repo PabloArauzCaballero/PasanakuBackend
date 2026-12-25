@@ -73,7 +73,11 @@ class CU160PedirAyudaTest extends BaseDeSoporte {
         assertThatThrownBy(() -> conversar.leer(t, Lado.PERSONA, 1, como(otra)))
                 .isInstanceOf(ErroresDelChat.NoEncontrado.class);
         assertThat(pedir.listar(20, null, como(otra)).elementos()).isEmpty();
-        assertThat(fotos.ver(t, foto, Lado.PERSONA, IP, como(persona)).url()).contains("vence=300");
+        var vista = fotos.ver(t, foto, Lado.PERSONA, IP, como(persona));
+        assertThat(vista.datos()).hasBinaryContent(JPEG);
+        assertThat(vista.tipo()).as("el detectado al subir, no el del almacen").isEqualTo("image/jpeg");
+        almacen.caer();
+        rechaza(() -> fotos.ver(t, foto, Lado.PERSONA, IP, como(persona)), "AP-CU160-07");
     }
 
     @Test
@@ -83,16 +87,16 @@ class CU160PedirAyudaTest extends BaseDeSoporte {
         UUID persona = usuario();
         UUID operador = usuario();
         UUID t = tomadoPor(persona, operador);
-        var antes = bandeja.ver(t, como(operador)).venceResolucionEn();
+        var antes = bandeja.ver(t, IP, como(operador)).venceResolucionEn();
         atender.cambiarEstado(t, "ESPERANDO_PERSONA", "¿Tenés el comprobante?", como(operador));
-        assertThat(bandeja.ver(t, como(operador)).proximoVencimientoEn())
+        assertThat(bandeja.ver(t, IP, como(operador)).proximoVencimientoEn())
                 .as("en pausa")
                 .isNull();
 
         reloj.avanzar(Duration.ofHours(1));
         escribe(t, Lado.PERSONA, persona, "Sí, acá está");
 
-        var despues = bandeja.ver(t, como(operador));
+        var despues = bandeja.ver(t, IP, como(operador));
         assertThat(despues.comun().estado()).isEqualTo("EN_ATENCION");
         assertThat(Duration.between(antes, despues.venceResolucionEn())).isEqualTo(Duration.ofHours(1));
     }

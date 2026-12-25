@@ -36,9 +36,12 @@ persona no debe ver nunca.
 4. **Las notas internas no tienen camino hacia la persona:** tabla aparte, rutas que exigen `TICKET_ATENDER`, y un
    evento que la persona no recibe. Tampoco ve la versión interna del ticket, que delataría actividad oculta.
 5. **Permiso propio `TICKET_ATENDER`** para `SOPORTE` y `SUPPORT_AGENT`. Leer exige el permiso y deja rastro en
-   `registro_acceso_datos`; escribir exige además tener el ticket asignado. Nadie ve ni atiende su propio ticket.
+   `registro_acceso_datos` (ficha, hilo, notas, historial y adjuntos). La bandeja no lo deja: es la lista de trabajo,
+   se relee sola con cada aviso y muestra el asunto y un identificador, sin nombre ni mensajes. Escribir exige
+   además tener el ticket asignado. Nadie ve ni atiende su propio ticket.
 6. **El SLA es un dato guardado** (regla de plazos): se calcula al abrir, en horas de atención, con los feriados del
-   catálogo. Se pausa mientras se espera a la persona. Horario y tiempos son configuración con **valores de prueba**.
+   catálogo. Se pausa mientras se espera a la persona, y solo
+   después de haberle escrito. Cambiar la prioridad corre los vencimientos por la diferencia. Horario y tiempos son configuración con **valores de prueba**.
 7. **Un ticket no es un reclamo.** El reclamo formal sigue en `cumplimiento` (CU-52), con su número, su plazo legal y
    su segunda instancia. Un ticket no lo reemplaza ni lo convierte solo.
 8. `auditoria.ticket_soporte` queda superada. La retira su dueño con el mecanismo `CONTRAER_*`; acá no se toca.
@@ -62,7 +65,9 @@ persona no debe ver nunca.
 
 ## Consecuencias
 
-- `notificaciones` todavía no consume `conversaciones.ticket_actualizado`: con la app cerrada no llega un push.
+- `notificaciones` todavía no consume `conversaciones.ticket_actualizado`: con la app cerrada no llega un push ni a la persona («te
+  respondieron») ni al equipo («hay un ticket por vencer»). Los vencidos se ven arriba de la bandeja, pero nadie los
+  avisa: queda para el dueño de `notificaciones`.
 - El permiso de otro operador no se puede consultar sin llamar a identidad: solo se reasigna a quien usó la bandeja
   hace poco (`operador_soporte`), que la abrió con el permiso en su token.
 - Nada se purga hasta que se defina la retención.

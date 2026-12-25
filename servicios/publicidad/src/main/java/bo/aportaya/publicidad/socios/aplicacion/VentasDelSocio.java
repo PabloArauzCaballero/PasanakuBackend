@@ -54,7 +54,7 @@ public class VentasDelSocio {
         int n = Cursor.limite(limite, 20, 50);
         Optional<Cursor> desde = Cursor.leer(cursor);
         return tx.comoSistema(ctx, dsl -> {
-            roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.VENTAS_VER, "AP-CU150-02");
+            var acceso = roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.VENTAS_VER, "AP-CU150-02");
             List<VentaDelSocio> filas = dsl.fetch(
                             VENTAS
                                     + """
@@ -63,6 +63,7 @@ public class VentasDelSocio {
                                     OR (? = 'VENCIDA' AND v.estado = 'LIBERADA'
                                         AND v.motivo_cierre IS DISTINCT FROM 'CANCELADA')
                                     OR v.estado = ?)
+                               AND (? OR v.sucursal_socio_id = ANY (?::uuid[]))
                                AND (?::timestamptz IS NULL OR (v.creada_en, v.id) < (?::timestamptz, ?::uuid))
                              ORDER BY v.creada_en DESC, v.id DESC LIMIT ?
                             """,
@@ -71,6 +72,8 @@ public class VentasDelSocio {
                             estado,
                             estado,
                             estado,
+                            acceso.todasLasSucursales(),
+                            acceso.sucursales().toArray(UUID[]::new),
                             desde.map(Cursor::marca).orElse(null),
                             desde.map(Cursor::marca).orElse(null),
                             desde.map(Cursor::id).orElse(null),
@@ -86,11 +89,16 @@ public class VentasDelSocio {
         });
     }
 
-    /** Una venta del negocio, para quien confirma entregas (el rol lo decide {@link RolesDelSocio}, igual que en la lista). */
+    /** Una venta del negocio, con la misma regla que la lista: permiso y sucursal. */
     public VentaDelSocio una(UUID socioId, UUID compraId, ContextoSesion ctx) {
         return tx.comoSistema(ctx, dsl -> {
-            roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.VENTAS_VER, "AP-CU150-02");
-            return dsl.fetchOptional(VENTAS + " AND v.id = ?::uuid", socioId, compraId)
+            var acceso = roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.VENTAS_VER, "AP-CU150-02");
+            return dsl.fetchOptional(
+                            VENTAS + " AND v.id = ?::uuid AND (? OR v.sucursal_socio_id = ANY (?::uuid[]))",
+                            socioId,
+                            compraId,
+                            acceso.todasLasSucursales(),
+                            acceso.sucursales().toArray(UUID[]::new))
                     .map(VentasDelSocio::venta)
                     .orElseThrow(ErrorDeSocio::noEncontrado);
         });

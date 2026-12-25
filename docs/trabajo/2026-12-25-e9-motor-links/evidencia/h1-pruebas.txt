@@ -1,0 +1,15 @@
+$ ./gradlew :servicios:publicidad:test webTest integrationTest testBarrido check jacocoTestCoverageVerification
+BUILD SUCCESSFUL in 2m 29s   (602 pruebas, 0 fallas; las de enlaces abren con el rol svc_publicidad)
+$ ./gradlew :servicios:auditoria:test :servicios:auditoria:webTest spotlessCheck
+BUILD SUCCESSFUL in 47s
+$ psql -f sql/aplicar.sql (dos veces)            EXIT 0 · EXIT 0
+$ psql -f sql/60_semillas/sembrar.sql (dos veces) permisos|rol_permiso: 86|284 · 86|284
+$ python3 scripts/probar_humo.py                 159 OK · 0 FALLA
+$ yarn test:front (backoffice)                   264 archivos · 1838 pruebas en verde
+$ yarn test:a11y (backoffice)                    109 en verde
+$ yarn typecheck · yarn lint                     0 · 0
+$ playwright e2e/visual-enlaces.e2e.ts           4 passed · 36 capturas (360/768/1280 px, claro y oscuro)
+$ lector de QR (OpenCV) sobre la captura de la ficha
+https://ir.aportaya.example/q/Kx7mPq2RtZ
+$ verificadores: boveda, seguridad, matriz negativa, carriles, criterios, narrativas, servicios, gateway, pruebas web,
+  flujos, compose, permisos, rutas del frontend, maqueta → todos en 0

@@ -12,6 +12,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -20,6 +22,7 @@ import bo.aportaya.conversaciones.aplicacion.soporte.CU160Conversar;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU160Conversar.Lado;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU161Atender;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU161Bandeja;
+import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.FotoDelTicket;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.Pagina;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaEnAtencion;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaEvento;
@@ -31,6 +34,7 @@ import bo.aportaya.conversaciones.dominio.soporte.ErroresDeSoporte;
 import bo.aportaya.conversaciones.dominio.tiempo_real.AmbitoDeBoleto;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
+import java.io.ByteArrayInputStream;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -92,12 +96,31 @@ class AtencionWebTest {
     }
 
     @Test
+    @DisplayName("la foto la sirve este servicio: bytes, tipo de imagen y sin cache; nunca un enlace al almacen")
+    void foto() throws Exception {
+        byte[] bytes = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1};
+        when(adjuntos.ver(eq(T), eq(A), eq(Lado.SOPORTE), any(), any()))
+                .thenReturn(new FotoDelTicket(new ByteArrayInputStream(bytes), bytes.length, "image/jpeg"))
+                .thenThrow(ErroresDeSoporte.noEncontrado());
+        var pedido = get("/conversaciones/soporte/atencion/tickets/" + T + "/adjuntos/" + A)
+                .with(operador())
+                .accept(MediaType.APPLICATION_OCTET_STREAM, MediaType.APPLICATION_JSON);
+        mvc.perform(pedido)
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("image/jpeg"))
+                .andExpect(content().bytes(bytes))
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"));
+        mvc.perform(pedido).andExpect(status().isNotFound());
+    }
+
+    @Test
     @DisplayName("un ticket inexistente o del propio operador responde 404 en cada operacion")
     void propioOInexistente() throws Exception {
         var no = ErroresDeSoporte.noEncontrado();
-        when(bandeja.ver(any(), any())).thenThrow(no);
-        when(bandeja.notas(any(), anyInt(), any(), any())).thenThrow(no);
-        when(bandeja.historial(any(), anyInt(), any(), any())).thenThrow(no);
+        when(bandeja.ver(any(), any(), any())).thenThrow(no);
+        when(bandeja.notas(any(), anyInt(), any(), any(), any())).thenThrow(no);
+        when(bandeja.historial(any(), anyInt(), any(), any(), any())).thenThrow(no);
         when(conversar.listar(any(), eq(Lado.SOPORTE), any(), any(), anyInt(), any(), any()))
                 .thenThrow(no);
         when(conversar.escribir(any(), eq(Lado.SOPORTE), any(), any(), any(), any()))
@@ -206,7 +229,7 @@ class AtencionWebTest {
                 .content(NOTA);
         mvc.perform(nota).andExpect(status().isCreated());
         mvc.perform(nota).andExpect(status().isOk());
-        when(bandeja.historial(any(), anyInt(), any(), any()))
+        when(bandeja.historial(any(), anyInt(), any(), any(), any()))
                 .thenReturn(new Pagina<>(
                         List.of(new VistaEvento(3, "PRIORIDAD", autor, false, "ALTA", "BAJA", "error", EN)), null));
         mvc.perform(get("/conversaciones/soporte/atencion/tickets/" + T + "/historial")

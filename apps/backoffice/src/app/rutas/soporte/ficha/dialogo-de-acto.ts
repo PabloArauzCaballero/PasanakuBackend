@@ -34,7 +34,7 @@ export type DatosDelActo = { eleccion: string; texto: string }
           @case ('cerrar') { <p>{{ t.preguntaCerrar }}</p> }
         }
         @if (pideTexto() && !esperandoEquipo() && !sinCompaneros()) {
-          <ap-area-de-texto [etiqueta]="acto() === 'resolver' ? t.mensajeResolver : t.motivo" [ayuda]="acto() === 'resolver' ? t.mensajeResolverAyuda : t.motivoAyuda" [maximo]="maximo()" [(valor)]="texto" [deshabilitado]="enviando()" [error]="intento() && !textoValido() ? falta() : undefined" />
+          <ap-area-de-texto [etiqueta]="caja().etiqueta" [ayuda]="caja().ayuda" [maximo]="caja().maximo" [(valor)]="texto" [deshabilitado]="enviando()" [error]="intento() && !textoValido() ? caja().falta : undefined" />
         }
         <ap-error-de-envio [error]="error()" />
       </div>
@@ -47,6 +47,8 @@ export class DialogoDeActo {
   readonly operadores = input<readonly Operador[]>([])
   readonly asignadoA = input<string | undefined>(undefined)
   readonly prioridadActual = input<Prioridad>('MEDIA')
+  /** Si lo último del hilo lo escribió la persona: esperarla exige contestarle antes. */
+  readonly debeRespuesta = input(true)
   readonly ejecutar = input.required<(acto: Acto, datos: DatosDelActo) => Promise<unknown>>()
   /** Trae el equipo al abrir «Reasignar», con el diálogo ya abierto: si esperara antes, el botón perdería el foco que hay que devolver. */
   readonly traerEquipo = input.required<() => Promise<unknown>>()
@@ -60,10 +62,16 @@ export class DialogoDeActo {
   protected readonly enviando = signal(false)
   protected readonly error = signal<ErrorTraducido | null>(null)
   protected readonly titulo = computed(() => this.t[this.acto()])
-  protected readonly pideTexto = computed(() => ['reasignar', 'prioridad', 'resolver'].includes(this.acto()))
-  protected readonly maximo = computed(() => (this.acto() === 'resolver' ? TEXTO_MAXIMO : MOTIVO_MAXIMO))
-  protected readonly falta = computed(() => (this.acto() === 'resolver' ? this.t.faltaMensaje : this.t.faltaMotivo))
-  protected readonly textoValido = computed(() => this.texto().trim().length >= (this.acto() === 'resolver' ? 1 : MOTIVO_MINIMO))
+  protected readonly pideTexto = computed(() => this.acto() !== 'cerrar')
+  /** Qué se escribe: un mensaje que la persona recibe, o un motivo que solo ve el equipo. */
+  protected readonly caja = computed(() => {
+    const t = this.t
+    if (this.acto() === 'resolver') return { etiqueta: t.mensajeResolver, ayuda: t.mensajeResolverAyuda, falta: t.faltaMensaje, minimo: 1, maximo: TEXTO_MAXIMO }
+    if (this.acto() !== 'esperar') return { etiqueta: t.motivo, ayuda: t.motivoAyuda, falta: t.faltaMotivo, minimo: MOTIVO_MINIMO, maximo: MOTIVO_MAXIMO }
+    const debe = this.debeRespuesta()
+    return { etiqueta: t.mensajeEsperar, ayuda: debe ? t.mensajeEsperarAyuda : t.mensajeEsperarOpcional, falta: t.faltaPedido, minimo: debe ? 1 : 0, maximo: TEXTO_MAXIMO }
+  })
+  protected readonly textoValido = computed(() => this.texto().trim().length >= this.caja().minimo)
   protected readonly companeros = computed(() =>
     this.operadores().filter((o) => o.operadorId !== this.asignadoA()).map((o) => ({ valor: o.operadorId, texto: o.soyYo ? `${o.alias} (vos)` : o.alias })),
   )

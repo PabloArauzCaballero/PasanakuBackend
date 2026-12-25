@@ -12,7 +12,7 @@ export const NOMBRE_DE_PLANTILLA: Readonly<Record<Plantilla, string>> = { ADMIN:
 const ALCANCE: Readonly<Record<Plantilla, string>> = {
   ADMIN: 'Todo: productos, ventas, billetera, retiros, perfil y usuarios.',
   VENTAS: 'Productos, importación, ventas y billetera. No retira ni administra usuarios.',
-  ATENCION: 'Conversaciones, reseñas, sugerencias, analítica y entregas. No ve productos ni dinero.',
+  ATENCION: 'Conversaciones, reseñas, sugerencias y analítica. No ve productos ni dinero.',
   A_MEDIDA: 'Elegís una por una las acciones que puede hacer.',
 }
 export const OPCIONES_DE_PLANTILLA: OpcionDeRadio[] = (['ADMIN', 'VENTAS', 'ATENCION', 'A_MEDIDA'] as const).map((r) => ({ valor: r, texto: NOMBRE_DE_PLANTILLA[r], detalle: ALCANCE[r] }))

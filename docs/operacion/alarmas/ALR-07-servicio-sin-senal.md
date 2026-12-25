@@ -5,14 +5,15 @@ Escala a: `ADMIN_PLATAFORMA`. Los dos reciben el aviso en la campana del backoff
 
 ## Síntomas
 
-- Un servicio que mandó métricas en las últimas 6 horas lleva más de 5 minutos sin mandarlas; o Prometheus no responde y no se sabe nada de ninguno.
+- Un servicio de la lista esperada lleva más de 10 minutos sin mandar métricas, o nunca mandó; o Prometheus no responde y no se sabe nada de ninguno.
 
 ## Diagnóstico
 
 1. Sistemas → Servicios: ¿figura caído?
 2. En el servidor: `docker ps` y el log del servicio.
 3. Si faltan **todos**: el problema es el Collector o Prometheus, no los servicios.
-4. Un servicio retirado a propósito también la dispara: se cierra sola a las 6 horas.
+4. No se cierra sola: solo cuando el servicio vuelve a informar. Uno retirado a propósito se saca de `outbox.esquemas` en `reglas.yml`.
+5. En el primer despliegue puede sonar mientras los servicios arrancan; se resuelve cuando informan.
 
 ## Acciones seguras
 
@@ -20,7 +21,7 @@ Escala a: `ADMIN_PLATAFORMA`. Los dos reciben el aviso en la campana del backoff
 
 ## Recuperación
 
-- El servicio vuelve a aparecer en el tablero en menos de un minuto.
+- El servicio vuelve a aparecer en el tablero en menos de un minuto; el aviso de «Resuelta» llega después de 10 minutos de calma.
 
 ## Validación
 

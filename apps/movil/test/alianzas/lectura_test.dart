@@ -1,5 +1,5 @@
 import 'package:aportaya_movil/pantallas/alianzas/dominio/compra.dart';
-import 'package:aportaya_movil/pantallas/alianzas/dominio/cu160_codigo_de_entrega.dart';
+import 'package:aportaya_movil/pantallas/alianzas/dominio/cu167_codigo_de_entrega.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/filtros_de_la_tienda.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/lectura_de_la_tienda.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/oferta.dart';

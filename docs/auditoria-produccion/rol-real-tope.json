@@ -1,0 +1,366 @@
+{
+ "aportes": {
+  "operaciones": [
+   "consultarAportadoPorParticipante",
+   "consultarExcepcionesDelGrupo",
+   "consultarObligacionParaDeclaracion",
+   "consultarPuntualidadDelGrupo",
+   "consultarRecaudoDiario",
+   "contarMorosos",
+   "generarObligacionesDelPeriodo"
+  ],
+  "conexiones": []
+ },
+ "auditoria": {
+  "operaciones": [
+   "consultarEventoBitacora",
+   "consultarOutboxPorServicio",
+   "consultarSaludDeServicios",
+   "listarDefinicionesDeReporte",
+   "listarEjecucionesDeReporte",
+   "listarEndpointsDelDia",
+   "listarTablasDelCatalogo",
+   "obtenerFichaDeServicio",
+   "obtenerResumenDelCatalogo",
+   "obtenerTablaDelCatalogo"
+  ],
+  "conexiones": []
+ },
+ "conversaciones": {
+  "operaciones": [
+   "bloquearConversacion",
+   "borrarCarpeta",
+   "borrarMensaje",
+   "cambiarPreferenciasDeChat",
+   "cambiarPreferenciasDeConversacion",
+   "crearCarpeta",
+   "denunciarMensaje",
+   "desbloquearConversacion",
+   "editarCarpeta",
+   "emitirBoletoDeTiempoReal",
+   "enviarMensaje",
+   "iniciarConversacion",
+   "listarBandejaDelSocio",
+   "listarCarpetasDelSocio",
+   "listarDenunciasDeMensajes",
+   "listarEventosDeConversacion",
+   "listarMensajes",
+   "listarMisConversaciones",
+   "marcarLectura",
+   "moverConversacionACarpeta",
+   "quitarReaccion",
+   "reaccionarAMensaje",
+   "resolverDenunciaDeMensaje",
+   "subirAdjunto",
+   "verAdjunto",
+   "verPreferenciasDeChat"
+  ],
+  "conexiones": [
+   "BaseDeTiempoReal",
+   "BaseDelChat",
+   "ServidorDeSocket"
+  ]
+ },
+ "cumplimiento": {
+  "operaciones": [
+   "aprobarYEnviarReporte",
+   "generarReporteRegulatorio",
+   "listarActasDeComite",
+   "listarEventosDeRiesgo",
+   "listarIncidentesDeSeguridad",
+   "listarPruebasDeContinuidad",
+   "listarReportesRegulatorios",
+   "listarRequerimientosDeAutoridad",
+   "registrarPruebaDeContinuidad",
+   "registrarRequerimientoDeAutoridad",
+   "responderRequerimientoDeAutoridad",
+   "sesionarComite"
+  ],
+  "conexiones": []
+ },
+ "entregas": {
+  "operaciones": [
+   "consultarRecibidoPorParticipante",
+   "listarDesembolsos",
+   "recibirAvisoDelProveedorDeDesembolso"
+  ],
+  "conexiones": []
+ },
+ "erp": {
+  "operaciones": [
+   "consultarPeriodoVigente"
+  ],
+  "conexiones": []
+ },
+ "garantia": {
+  "operaciones": [
+   "consultarAtrasosDelGrupo",
+   "consultarExpediente",
+   "listarDescargosPendientes"
+  ],
+  "conexiones": []
+ },
+ "grupos": {
+  "operaciones": [
+   "consultarActividad",
+   "consultarCalendarioDeAportes",
+   "consultarGrupoDeBackoffice",
+   "consultarMisLimites",
+   "consultarPaqueteDelSorteo",
+   "consultarSiCompartenGrupo",
+   "consultarSiCreoUnGrupo",
+   "listarBandejaDeAdmisiones",
+   "listarGruposDeBackoffice"
+  ],
+  "conexiones": [
+   "ArranqueCalendarioDeAportesTest"
+  ]
+ },
+ "identidad": {
+  "operaciones": [
+   "abrirFichaDeParticipante",
+   "actualizarUsuarioInterno",
+   "apelarMedidaDeCuenta",
+   "aprobarSolicitudDeRol",
+   "asignarRolDeOperador",
+   "buscarParticipantes",
+   "cambiarClave",
+   "cambiarMiFotoDePerfil",
+   "cerrarSesion",
+   "completarInvitacion",
+   "comprobarVerificacionDeCorreo",
+   "confirmarVerificacionCorreo",
+   "consultarExpedienteDeMedida",
+   "consultarFactorTotp",
+   "consultarInvitacion",
+   "consultarMedidaVigente",
+   "consultarMiPerfil",
+   "consultarNivelKyc",
+   "consultarUsuarioInterno",
+   "crearUsuarioInterno",
+   "darDeBajaUsuarioInterno",
+   "desbloquearUsuarioInterno",
+   "exportarUsuariosInternos",
+   "informeDeAccesos",
+   "iniciarFactorDeInvitacion",
+   "iniciarRotacionTotp",
+   "invitarUsuarioDeSocio",
+   "liberarEntregaRetenidaPorMedida",
+   "listarCandidatasACuentaDeServicio",
+   "listarCuentasDeServicio",
+   "listarPermisos",
+   "listarRoles",
+   "listarSolicitudesDeRol",
+   "pedirRecuperacion",
+   "proponerMedidaDeCuenta",
+   "rechazarRecuperacion",
+   "rechazarSolicitudDeRol",
+   "registrarCuentaDeServicio",
+   "registrarUsuario",
+   "resolverApelacionDeMedida",
+   "resolverNombresDeUsuariosInternos",
+   "retirarRol",
+   "revocarAccesoDeSocio",
+   "revocarAsignacionDeRol",
+   "revocarCuentaDeServicio",
+   "rotarCredencialDeCuentaDeServicio",
+   "solicitarVerificacionCorreo",
+   "validarTokenDeInvitacion",
+   "verMiFotoDePerfil"
+  ],
+  "conexiones": [
+   "BaseDeCU01",
+   "BaseDeCU04",
+   "BaseDeCU08",
+   "BaseDeCU09",
+   "BaseDeEmisionDeInvitacion",
+   "BaseDeGobiernoCU08",
+   "BaseDeInvitacionDeSocio",
+   "BaseDeReplicasDeIdentidad",
+   "BorradorOnboardingRepositorioTest",
+   "BuscarPorTelefonoRepositorioTest",
+   "CU02NivelKycTest",
+   "CU04RolDeSesionPorAmbitoTest",
+   "CU07FotoDePerfilTest",
+   "CU07MiPerfilTest",
+   "CU08RlsPorOperacionTest",
+   "CU08StepUpConRolRealTest",
+   "CU69PoliticaVersionadaTest",
+   "CU69TokenInvitacionTest",
+   "CU69ValidarTokenDeInvitacionTest",
+   "CUActivacionPorKycTest",
+   "CUConsultarTitularesConRolRealTest",
+   "CUSelladoAppendOnlyRolRealTest",
+   "ContactoEnGrupoRepositorioTest",
+   "EscenarioDeCU134",
+   "EsquemaAlDiaRepositorioTest",
+   "EvidenciaStepUpConsumidaRepositorioTest",
+   "ProgresoDeTutorialRepositorioTest",
+   "UsuariosInternosLecturaRepositorioTest",
+   "UsuariosInternosRepositorioTest"
+  ]
+ },
+ "inversiones": {
+  "operaciones": [],
+  "conexiones": []
+ },
+ "kyc": {
+  "operaciones": [],
+  "conexiones": [
+   "BaseDeAutorizacionNegativa"
+  ]
+ },
+ "notificaciones": {
+  "operaciones": [
+   "aprobarVersionDePlantilla",
+   "consultarAvisosInternos",
+   "consultarEstadoDeLaMensajeria",
+   "darDeAltaProveedorDeMensajeria",
+   "emitirAvisoInterno",
+   "emitirNotificacion",
+   "listarEnvios",
+   "listarEventosDeEntregaRecibidos",
+   "listarPlantillas",
+   "listarProveedoresDeMensajeria",
+   "marcarAvisoLeido",
+   "marcarTodosAvisosLeidos",
+   "procesarRespuestaEntrante",
+   "proponerPlantilla",
+   "proponerVersionDePlantilla",
+   "rechazarVersionDePlantilla",
+   "verVersionDePlantilla",
+   "verificarSupresion"
+  ],
+  "conexiones": [
+   "BaseDeCanalPush",
+   "BaseDeDespachoConRolReal",
+   "BaseDeNotificaciones",
+   "BaseDePushDelChat",
+   "CU83CorreoPorGmailTest"
+  ]
+ },
+ "nucleo-financiero": {
+  "operaciones": [
+   "acreditarRecarga",
+   "acreditarRescate",
+   "bloquearPorAutoridad",
+   "cerrarRetencion",
+   "conciliarCustodia",
+   "consultarBilleteraDeSocio",
+   "consultarConsumoDeLimites",
+   "consultarCuentaBancariaDeSocio",
+   "consultarCuentaPropia",
+   "consultarCuentasContables",
+   "consultarHechosDelGrupo",
+   "consultarMasaDelGrupo",
+   "consultarSaldo",
+   "consultarSaldoDelPozo",
+   "consultarSaldosDelPeriodo",
+   "cotizarOperacion",
+   "debitarInversion",
+   "ejecutarCierreDiario",
+   "emitirQr",
+   "leerQr",
+   "levantarBloqueoPorAutoridad",
+   "liberarRetencionDeCompra",
+   "liberarRetencionDelMercado",
+   "listarBloqueosPorAutoridad",
+   "listarCierresDiarios",
+   "listarConciliaciones",
+   "listarMovimientosBilletera",
+   "listarMovimientosDeSocio",
+   "listarRecargas",
+   "listarRetirosDeSocio",
+   "listarReversos",
+   "marcarEjecucionPendiente",
+   "pagarAlAliado",
+   "pagarQr",
+   "pagarRecargaDePrueba",
+   "registrarCuentaBancariaDeSocio",
+   "solicitarCierreBilletera",
+   "solicitarRecarga",
+   "solicitarRetiroDeSocio",
+   "verRecarga",
+   "verRecargaParaOperacion",
+   "verificarCuentaBancariaDeSocio"
+  ],
+  "conexiones": [
+   "BaseDeBilletera",
+   "BaseDeCU24",
+   "BaseDeSocios"
+  ]
+ },
+ "organizador": {
+  "operaciones": [],
+  "conexiones": []
+ },
+ "publicidad": {
+  "operaciones": [
+   "abrirExpedienteDeSocio",
+   "aprobarCampana",
+   "calificarCompra",
+   "cambiarEstadoDeProducto",
+   "cargarImportacionDeCatalogo",
+   "comprarAAliado",
+   "confirmarImportacionDeCatalogo",
+   "consultarRepresentacion",
+   "consultarSocioComercial",
+   "crearProductoDelSocio",
+   "denunciarResena",
+   "descargarDocumentoDeSocio",
+   "descargarPlantillaDeCatalogo",
+   "descartarImportacionDeCatalogo",
+   "designarRepresentanteLegal",
+   "editarPerfilDelSocio",
+   "editarProductoDelSocio",
+   "liquidarPeriodo",
+   "listarAnunciantes",
+   "listarCampanas",
+   "listarCatalogoDeAliados",
+   "listarCatalogoDelSocio",
+   "listarCategoriasDeLaTienda",
+   "listarExpedientesDeSocio",
+   "listarMisSugerencias",
+   "listarPiezasCreativas",
+   "listarProductosDelSocio",
+   "listarResenasDePublicacion",
+   "listarResenasDeSocio",
+   "listarResenasDelPortal",
+   "listarSugerenciasDelPortal",
+   "listarSugerenciasDelSocio",
+   "marcarSugerenciaLeida",
+   "marcarSugerenciasLeidas",
+   "moderarPiezaCreativa",
+   "postularSocioComercial",
+   "rechazarCampana",
+   "resolverExpedienteDeSocio",
+   "responderResena",
+   "responderResenaDesdeElPortal",
+   "solicitarCribadoDeSocio",
+   "subirDocumentoDeSocio",
+   "subirImagenDeProducto",
+   "sugerirAlSocio",
+   "verExpedienteDeSocio",
+   "verImportacionDeCatalogo",
+   "verPerfilDelPortal",
+   "verPublicacionDeAliado",
+   "verificarSocioComercial"
+  ],
+  "conexiones": [
+   "BaseDePublicidad",
+   "BaseDeSocios",
+   "CU143RepresentanteYCribadoTest",
+   "CU147ProductosDelSocioTest"
+  ]
+ },
+ "tarifas": {
+  "operaciones": [],
+  "conexiones": []
+ },
+ "transparencia": {
+  "operaciones": [
+   "listarBloques"
+  ],
+  "conexiones": []
+ }
+}

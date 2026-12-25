@@ -30,6 +30,27 @@ public class PlazosDelTicket {
         proximo(t);
     }
 
+    /**
+     * Cambiar la prioridad corre los vencimientos por la DIFERENCIA entre los dos plazos: lo ya consumido, lo pausado y
+     * el plazo nuevo de una reapertura se conservan. La primera respuesta ya dada no se vuelve a juzgar.
+     */
+    public void cambiarPrioridad(TicketAtencionRecord t, String prioridad) {
+        var antes = parametros.sla().get(t.getPrioridad());
+        var ahora = parametros.sla().get(prioridad);
+        t.setPrioridad(prioridad);
+        if (t.getPrimeraRespuestaEn() == null) {
+            t.setVencePrimeraRespuestaEn(
+                    correr(t.getVencePrimeraRespuestaEn(), antes.primeraRespuesta(), ahora.primeraRespuesta()));
+        }
+        t.setVenceResolucionEn(correr(t.getVenceResolucionEn(), antes.resolucion(), ahora.resolucion()));
+        proximo(t);
+    }
+
+    private OffsetDateTime correr(OffsetDateTime vence, Duration antes, Duration ahora) {
+        Duration diferencia = ahora.minus(antes);
+        return diferencia.isNegative() ? horario.restar(vence, diferencia.negated()) : horario.sumar(vence, diferencia);
+    }
+
     public void pausar(TicketAtencionRecord t, OffsetDateTime ahora) {
         t.setPausadoDesde(ahora);
         proximo(t);

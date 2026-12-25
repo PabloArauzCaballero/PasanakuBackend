@@ -36,6 +36,7 @@ final class MapeoDeProveedores {
                         f.encendido(),
                         OperacionDeProveedor.EncendidoPorEnum.fromValue(
                                 f.encendidoPor().name()),
+                        f.sePuedeEncender(),
                         f.consumo().envios(),
                         f.consumo().fallidos(),
                         f.consumo().costos().stream()

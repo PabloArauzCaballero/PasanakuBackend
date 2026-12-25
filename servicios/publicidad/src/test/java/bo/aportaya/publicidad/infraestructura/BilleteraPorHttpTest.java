@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
+import bo.aportaya.publicidad.dominio.BilleteraDeCompras.Apartado;
 import bo.aportaya.publicidad.dominio.BilleteraDeCompras.Resultado;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
@@ -37,6 +38,7 @@ class BilleteraPorHttpTest {
 
     private HttpServer servidor;
     private final AtomicReference<String> autorizacion = new AtomicReference<>();
+    private final AtomicReference<String> cuerpoRecibido = new AtomicReference<>();
     private final AtomicReference<String> clave = new AtomicReference<>();
     private final AtomicReference<String> ruta = new AtomicReference<>();
 
@@ -53,6 +55,7 @@ class BilleteraPorHttpTest {
         servidor = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         servidor.createContext("/billetera/", intercambio -> {
             ruta.set(intercambio.getRequestURI().getPath());
+            cuerpoRecibido.set(new String(intercambio.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
             autorizacion.set(intercambio.getRequestHeaders().getFirst("Authorization"));
             clave.set(intercambio.getRequestHeaders().getFirst("Idempotency-Key"));
             byte[] bytes = cuerpo.getBytes(StandardCharsets.UTF_8);
@@ -82,6 +85,18 @@ class BilleteraPorHttpTest {
         return "{\"codigo\":\"" + codigo + "\",\"mensaje\":\"x\",\"trazaId\":\"t\"}";
     }
 
+    static Apartado apartado(BigDecimal monto) {
+        return new Apartado(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                monto,
+                "BOB",
+                VENCE,
+                UUID.fromString("00000000-0000-4000-8000-00000000000a"),
+                "clave-de-la-persona",
+                java.util.Optional.of("evidencia-sintetica"));
+    }
+
     @Test
     @DisplayName("correcto: retener 201 → HECHO con la retención y su vencimiento; la clave viaja tal cual")
     void retener() throws IOException {
@@ -90,12 +105,48 @@ class BilleteraPorHttpTest {
                 "{\"retencionId\":\"" + RETENCION + "\",\"saldoDisponible\":{\"monto\":\"0.00\",\"moneda\":\"BOB\"},"
                         + "\"saldoRetenido\":{\"monto\":\"120.00\",\"moneda\":\"BOB\"},\"expiraEn\":\"" + VENCE + "\"}",
                 SERVICIO);
-        var r = b.retener(UUID.randomUUID(), new BigDecimal("120.00"), "BOB", UUID.randomUUID(), VENCE, "k-1");
+        var r = b.retener(apartado(new BigDecimal("120.00")), "k-1");
         assertThat(r.resultado()).isEqualTo(Resultado.HECHO);
         assertThat(r.referenciaId()).contains(RETENCION);
         assertThat(r.expiraEn()).contains(VENCE);
         assertThat(clave.get()).isEqualTo("k-1");
         assertThat(ruta.get()).isEqualTo("/billetera/retenciones");
+        assertThat(cuerpoRecibido.get())
+                .contains("\"confirmacionDeCompra\":{")
+                .contains("\"publicacionId\":\"00000000-0000-4000-8000-00000000000a\"")
+                .contains("\"claveDeCompra\":\"clave-de-la-persona\"")
+                .contains("\"evidenciaMfa\":\"evidencia-sintetica\"");
+    }
+
+    @Test
+    @DisplayName(
+            "límite: lo que se arregla del otro lado (tarifas sin contestar, servicio sin permiso, 429) se reintenta")
+    void pasajeros() throws IOException {
+        for (var caso : java.util.Map.of("AP-CU13-11", 422, "AP-CU13-09", 403, "AP-SEG-01", 403, "OTRO", 429)
+                .entrySet()) {
+            assertThat(contra(caso.getValue(), error(caso.getKey()), SERVICIO)
+                            .pagar(RETENCION, "k")
+                            .resultado())
+                    .as(caso.getKey())
+                    .isEqualTo(Resultado.NO_DISPONIBLE);
+        }
+        assertThat(contra(422, error("AP-CU13-10"), SERVICIO)
+                        .pagar(RETENCION, "k")
+                        .resultado())
+                .isEqualTo(Resultado.RECHAZADA);
+    }
+
+    @Test
+    @DisplayName("inválido: AP-CU13-12 y AP-CU13-13 de núcleo se distinguen de cualquier otro rechazo")
+    void sinConfirmar() throws IOException {
+        assertThat(contra(422, error("AP-CU13-12"), SERVICIO)
+                        .retener(apartado(BigDecimal.TEN), "k")
+                        .resultado())
+                .isEqualTo(Resultado.SIN_CONFIRMACION);
+        assertThat(contra(422, error("AP-CU13-13"), SERVICIO)
+                        .retener(apartado(BigDecimal.TEN), "k")
+                        .resultado())
+                .isEqualTo(Resultado.CONFIRMACION_INVALIDA);
     }
 
     @Test
@@ -137,7 +188,7 @@ class BilleteraPorHttpTest {
                         .resultado())
                 .isEqualTo(Resultado.YA_CERRADA);
         assertThat(contra(422, error("AP-CU13-01"), SERVICIO)
-                        .retener(UUID.randomUUID(), BigDecimal.TEN, "BOB", UUID.randomUUID(), VENCE, "k")
+                        .retener(apartado(BigDecimal.TEN), "k")
                         .resultado())
                 .isEqualTo(Resultado.SALDO_INSUFICIENTE);
         // Cancelar una compra cuya entrega ya se confirmo (o que ya se cerro): AP-CU13-03 → YA_CERRADA; una retencion
@@ -185,9 +236,7 @@ class BilleteraPorHttpTest {
         int puerto = servidor.getAddress().getPort();
         apagar();
         var apagado = adaptador("http://127.0.0.1:" + puerto, SERVICIO);
-        assertThat(apagado.retener(UUID.randomUUID(), BigDecimal.TEN, "BOB", UUID.randomUUID(), VENCE, "k")
-                        .resultado())
-                .isEqualTo(Resultado.NO_DISPONIBLE);
+        assertThat(apagado.retener(apartado(BigDecimal.TEN), "k").resultado()).isEqualTo(Resultado.NO_DISPONIBLE);
         assertThat(apagado.marcarEjecucionPendiente(RETENCION, "k").resultado()).isEqualTo(Resultado.NO_DISPONIBLE);
         assertThat(apagado.pagar(RETENCION, "k").resultado()).isEqualTo(Resultado.NO_DISPONIBLE);
         assertThat(apagado.liberar(RETENCION, "k").resultado()).isEqualTo(Resultado.NO_DISPONIBLE);

@@ -98,8 +98,7 @@ class CU140TiendaTest extends BaseDeLaTienda {
         UUID vieja = tiendaFixtura.publicacion(socio, pieza, almacen, "12.00", 2, AHORA.minusDays(3));
         UUID t1 = tiendaFixtura.publicacion(socio, pieza, tecnologia, "13.00", 2, AHORA.minusMinutes(5));
 
-        var pagina = pag(
-                new FixturaDeLaTienda.Pedido().categoria("ALMACEN").limite(50).armar(), contexto());
+        var pagina = pag(new Pedido().categoria("ALMACEN").limite(50).armar(), contexto());
         assertThat(pagina.items())
                 .allSatisfy(
                         f -> assertThat(f.categoria().orElseThrow().codigo()).isEqualTo("ALMACEN"));
@@ -229,7 +228,7 @@ class CU140TiendaTest extends BaseDeLaTienda {
     private List<UUID> recorrer(UUID socio, String orden) {
         var vistas = new ArrayList<UUID>();
         var tamanos = new ArrayList<Integer>();
-        var pedido = new FixturaDeLaTienda.Pedido().socio(socio).orden(orden);
+        var pedido = new Pedido().socio(socio).orden(orden);
         for (int vuelta = 0; vuelta < 10; vuelta++) {
             var p = pag(pedido.armar(), contexto());
             tamanos.add(p.items().size());
@@ -259,12 +258,12 @@ class CU140TiendaTest extends BaseDeLaTienda {
                 contexto());
     }
 
-    private static FixturaDeLaTienda.Pedido pedido(UUID socio) {
-        return new FixturaDeLaTienda.Pedido().socio(socio).limite(50);
+    private static Pedido pedido(UUID socio) {
+        return new Pedido().socio(socio).limite(50);
     }
 
     static Consulta consulta(String q) {
-        return new FixturaDeLaTienda.Pedido().q(q).limite(50).armar();
+        return new Pedido().q(q).limite(50).armar();
     }
 
     /** Fuera de Spring no hay @Transactional: la transaccion la abre la prueba, como en produccion el servicio. */

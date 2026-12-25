@@ -41,6 +41,18 @@ class HorarioDeAtencionTest {
     void suma(OffsetDateTime inicio, Duration plazo, OffsetDateTime esperado) {
         assertThat(HORARIO.sumar(inicio, plazo)).isAtSameInstantAs(esperado);
         assertThat(HORARIO.entre(inicio, esperado)).isEqualTo(plazo);
+        // La vuelta: cae en el mismo instante, o en el cierre anterior si empezo con la puerta cerrada.
+        var vuelta = HORARIO.restar(esperado, plazo);
+        assertThat(HORARIO.sumar(vuelta, plazo)).isAtSameInstantAs(esperado);
+        assertThat(HORARIO.entre(vuelta, inicio)).isZero();
+    }
+
+    @Test
+    @DisplayName("restar hasta la apertura cae en el cierre anterior: ida y vuelta da el mismo momento")
+    void restarHastaLaApertura() {
+        var cierre = OffsetDateTime.parse("2027-03-12T18:30-04:00"); // viernes
+        assertThat(HORARIO.restar(HORARIO.sumar(cierre, Duration.ofHours(10)), Duration.ofHours(10)))
+                .isAtSameInstantAs(cierre);
     }
 
     @Test

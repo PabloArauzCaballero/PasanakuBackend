@@ -1,38 +1,8 @@
-import type { HttpTestingController } from '@angular/common/http/testing'
-import { TestBed, type ComponentFixture } from '@angular/core/testing'
 import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
-import { boton, elegir, esperar, texto } from '../../publicidad/publicidad.apoyo'
-import { A, BETO, configurar, contestarFicha, evento, ID, mensaje, mio, nota, SocketDePrueba, T, ticket, YO } from '../soporte.apoyo'
-import { PantallaDeTicket } from './pantalla-de-ticket'
-
-type F = ComponentFixture<PantallaDeTicket>
-async function abrir(permisos?: string[]): Promise<{ http: HttpTestingController; f: F }> {
-  const http = configurar(permisos)
-  const f = TestBed.createComponent(PantallaDeTicket)
-  f.componentRef.setInput('ticketId', ID)
-  await esperar(f)
-  return { http, f }
-}
-async function escribir(f: F, etiqueta: string, valor: string): Promise<HTMLTextAreaElement> {
-  const caja = [...document.querySelectorAll('ap-area-de-texto')].find((a) => a.textContent?.includes(etiqueta))!
-  const area = caja.querySelector('textarea')!
-  area.value = valor
-  area.dispatchEvent(new Event('input'))
-  await esperar(f)
-  return area
-}
-/** Tras un acto la ficha pide lo nuevo: primero el hilo y después el resto. */
-async function contestarRefresco(http: HttpTestingController, f: F, ...x: Parameters<typeof contestarFicha> extends [unknown, ...infer R] ? R : never): Promise<void> {
-  const [t, m = [], n = [], h = [evento(1, {})]] = x
-  await esperar(f)
-  http.expectOne((r) => r.method === 'GET' && r.url === `${T}/mensajes`).flush({ elementos: m, hayAnteriores: false, hayPosteriores: false })
-  await esperar(f)
-  http.expectOne((r) => r.method === 'GET' && r.url === T).flush(t)
-  http.expectOne((r) => r.method === 'GET' && r.url === `${T}/notas`).flush({ elementos: n })
-  http.expectOne((r) => r.method === 'GET' && r.url === `${T}/historial`).flush({ elementos: h })
-  await esperar(f)
-}
+import { boton, esperar, texto } from '../../publicidad/publicidad.apoyo'
+import { BETO, contestarFicha, evento, mensaje, mio, nota, T, ticket } from '../soporte.apoyo'
+import { abrir, contestarRefresco, escribir } from './ficha.apoyo'
 
 describe('PantallaDeTicket · CU-161', () => {
   it('correcto · sin tomar: se lee todo, no se puede responder y se ofrece tomarlo', async () => {
@@ -100,63 +70,6 @@ describe('PantallaDeTicket · CU-161', () => {
     await contestarRefresco(http, f, mio({ version: 3 }), [], [nota('Revisar con pagos')])
     expect(f.nativeElement.querySelector('ap-panel-interno')!.textContent).toContain('Revisar con pagos')
     expect(f.nativeElement.querySelector('ap-hilo-del-ticket')!.textContent).not.toContain('Revisar con pagos')
-  })
-
-  it('resolver exige el mensaje; reasignar exige a quién y motivo', async () => {
-    const { http, f } = await abrir()
-    contestarFicha(http, mio())
-    await esperar(f)
-    boton(f.nativeElement, 'Resolver')!.click()
-    await esperar(f)
-    const dialogo = () => document.querySelector('ap-dialogo-de-acto')!
-    boton(dialogo(), 'Resolver')!.click()
-    await esperar(f)
-    expect(dialogo().textContent).toContain('Contale a la persona cómo se resolvió.')
-    http.expectNone(`${T}/estado`)
-    await escribir(f, 'Qué le decimos a la persona', 'Tu pago ya figura.')
-    boton(dialogo(), 'Resolver')!.click()
-    await esperar(f)
-    const p = http.expectOne(`${T}/estado`)
-    expect(p.request.body).toEqual({ estado: 'RESUELTO', mensaje: 'Tu pago ya figura.' })
-    p.flush({ codigo: 'AP-CU161-04', mensaje: 'x' }, { status: 422, statusText: 'x' })
-    await esperar(f)
-    expect(dialogo().querySelector('textarea')!.value).toBe('Tu pago ya figura.')
-    boton(dialogo(), 'Cancelar')!.click()
-    await esperar(f)
-
-    boton(f.nativeElement, 'Reasignar')!.click()
-    await esperar(f)
-    http.expectOne(`${A}/operadores`).flush({ elementos: [YO, BETO] })
-    await esperar(f)
-    boton(dialogo(), 'Reasignar')!.click()
-    await esperar(f)
-    expect(dialogo().textContent).toContain('Elegí a quién se lo pasás.')
-    await elegir(f, 'A quién', BETO.operadorId)
-    await escribir(f, 'Motivo', 'Cambio de turno')
-    boton(dialogo(), 'Reasignar')!.click()
-    await esperar(f)
-    expect(http.expectOne(`${T}/reasignacion`).request.body).toEqual({ operadorId: BETO.operadorId, motivo: 'Cambio de turno' })
-  })
-
-  it('en vivo · un aviso más nuevo trae solo lo que falta; uno viejo o de otro ticket no pide nada', async () => {
-    const { http, f } = await abrir()
-    contestarFicha(http, mio())
-    http.expectOne(`${A}/tiempo-real/boletos`).flush({ boleto: 'b', ruta: '/r', subprotocolo: 's' })
-    await esperar(f)
-    const socket = SocketDePrueba.ultimo!
-    socket.marco({ tipo: 'novedad_soporte', ticketId: ID, secuencia: 1, version: 2 })
-    socket.marco({ tipo: 'novedad_soporte', ticketId: 'otro', secuencia: 9, version: 9 })
-    await esperar(f)
-    http.expectNone((r) => r.method === 'GET' && r.url === `${T}/mensajes`)
-    await escribir(f, 'Tu respuesta a la persona', 'borrador')
-    socket.marco({ tipo: 'novedad_soporte', ticketId: ID, secuencia: 2, version: 3 })
-    await esperar(f)
-    const p = http.expectOne((r) => r.method === 'GET' && r.url === `${T}/mensajes`)
-    expect(p.request.params.get('despuesDeSecuencia')).toBe('1')
-    p.flush({ elementos: [mensaje(2, 'PERSONA', 'Sigo sin verlo')], hayAnteriores: true, hayPosteriores: false })
-    await esperar(f)
-    expect(f.nativeElement.querySelector('ap-hilo-del-ticket')!.textContent).toContain('Sigo sin verlo')
-    expect([...document.querySelectorAll('textarea')].some((x) => x.value === 'borrador')).toBe(true)
   })
 
   it('inválido · 404 (inexistente o propio): error accionable, sin datos', async () => {

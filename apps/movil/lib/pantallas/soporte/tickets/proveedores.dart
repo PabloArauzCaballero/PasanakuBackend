@@ -1,4 +1,6 @@
-import 'package:flutter/painting.dart';
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart' show XFile;
 
@@ -29,9 +31,9 @@ final atencionDeSoporteProvider = FutureProvider.autoDispose<AtencionDeSoporte>(
   (ref) => ref.watch(apiDeSoporteProvider).consultarAtencion(),
 );
 
-/// URL temporal de una foto. Se pide al verla, nunca se guarda.
-final urlDeFotoProvider = FutureProvider.autoDispose
-    .family<Uri, ({String ticketId, String adjuntoId})>(
+/// Los bytes de una foto. Se piden al verla, con la sesión, y no se guardan.
+final fotoDeSoporteProvider = FutureProvider.autoDispose
+    .family<Uint8List, ({String ticketId, String adjuntoId})>(
       (ref, a) =>
           ref.watch(apiDeSoporteProvider).verFoto(a.ticketId, a.adjuntoId),
     );
@@ -42,22 +44,60 @@ final leerFotoProvider = Provider<Future<List<int>> Function(String ruta)>(
       (ruta) => XFile(ruta).readAsBytes(),
 );
 
-/// Las capturas inyectan una imagen local para no depender de la red.
-final imagenDeFotoProvider = Provider<ImageProvider Function(Uri)>(
-  (_) =>
-      (u) => NetworkImage(u.toString()),
-);
-
-/// Mis tickets, el último movido primero. Un aviso en vivo la vuelve a pedir.
+/// Mis tickets, el último movido primero. Un aviso en vivo pone al día lo de arriba sin
+/// perder las páginas que la persona ya abrió.
 class MisTickets extends AsyncNotifier<PaginaDeTickets> {
+  int _avisos = 0;
+  bool _poniendoAlDia = false;
+
   @override
-  Future<PaginaDeTickets> build() {
+  Future<PaginaDeTickets> build() async {
     ref.watch(generacionDeSesionProvider);
-    final escucha = ref
-        .watch(avisosDeSoporteProvider)
-        .listen((_) => ref.invalidateSelf());
+    final escucha = ref.watch(avisosDeSoporteProvider).listen((_) {
+      _avisos++;
+      if (state.value != null) unawaited(_ponerAlDia());
+    });
     ref.onDispose(escucha.cancel);
-    return ref.watch(apiDeSoporteProvider).listarMisTickets();
+    final api = ref.watch(apiDeSoporteProvider);
+    PaginaDeTickets pagina;
+    int vistos;
+    do {
+      vistos = _avisos;
+      pagina = await api.listarMisTickets();
+    } while (vistos != _avisos);
+    return pagina;
+  }
+
+  /// Uno a la vez; un aviso que llega en el medio da otra vuelta. Si falla, queda lo que
+  /// se veía: el próximo aviso o deslizar para actualizar lo reintentan.
+  Future<void> _ponerAlDia() async {
+    if (_poniendoAlDia) return;
+    _poniendoAlDia = true;
+    try {
+      int vistos;
+      do {
+        vistos = _avisos;
+        final arriba = await ref.read(apiDeSoporteProvider).listarMisTickets();
+        final antes = ref.mounted ? state.value : null;
+        if (antes == null) return;
+        final nuevos = {for (final t in arriba.elementos) t.id};
+        final resto = [
+          for (final t in antes.elementos)
+            if (!nuevos.contains(t.id)) t,
+        ];
+        state = AsyncData((
+          elementos: [...arriba.elementos, ...resto],
+          // Si queda algo de más abajo, se sigue desde donde se había llegado.
+          proximoCursor: resto.isEmpty
+              ? arriba.proximoCursor
+              : antes.proximoCursor,
+        ));
+      } while (vistos != _avisos);
+    } on Object {
+      return;
+    } finally {
+      _poniendoAlDia = false;
+    }
   }
 
   /// Agrega la página siguiente sin repetir; lo cargado se conserva si falla.
@@ -69,10 +109,12 @@ class MisTickets extends AsyncNotifier<PaginaDeTickets> {
         .read(apiDeSoporteProvider)
         .listarMisTickets(cursor: cursor);
     if (!ref.mounted) return;
-    final vistos = {for (final t in actual.elementos) t.id};
+    // Mientras se pedía pudo llegar un aviso: se agrega a lo que se ve ahora.
+    final ahora = state.value ?? actual;
+    final vistos = {for (final t in ahora.elementos) t.id};
     state = AsyncData((
       elementos: [
-        ...actual.elementos,
+        ...ahora.elementos,
         ...mas.elementos.where((t) => !vistos.contains(t.id)),
       ],
       proximoCursor: mas.proximoCursor,

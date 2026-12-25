@@ -1,0 +1,119 @@
+package bo.aportaya.notificaciones;
+
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import bo.aportaya.notificaciones.aplicacion.AdaptadoresConectados;
+import bo.aportaya.notificaciones.aplicacion.GobernarProveedores;
+import bo.aportaya.notificaciones.aplicacion.GobernarProveedores.Pedido;
+import bo.aportaya.notificaciones.dominio.GobiernoDeProveedor.Accion;
+import bo.aportaya.notificaciones.dominio.GobiernoDeProveedor.Cambio;
+import bo.aportaya.notificaciones.infraestructura.CambioDeProveedorRepositorio;
+import bo.aportaya.notificaciones.infraestructura.EvidenciaDeStepUpJwt;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.Traza;
+import java.util.Locale;
+import java.util.UUID;
+import java.util.function.Supplier;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+
+/** Lo común de las pruebas de R-NOT-05: dos operadores, un proveedor sintético y un doble declarado de identidad. */
+abstract class BaseDeCambiosDeProveedor extends BaseDeNotificaciones {
+
+    protected static final EmisorDeEvidenciaDeOperador IDENTIDAD = new EmisorDeEvidenciaDeOperador();
+
+    protected final GobernarProveedores gobierno = gobierno(true);
+
+    /** {@code simuladorAdmitido}: true en local y test; false en producción. */
+    protected GobernarProveedores gobierno(boolean simuladorAdmitido) {
+        return new GobernarProveedores(
+                new Datos(dsl),
+                new CambioDeProveedorRepositorio(),
+                new EvidenciaDeStepUpJwt(IDENTIDAD.decodificador(), "aportaya-notificaciones"),
+                new AdaptadoresConectados("simulado", false, "simulado", simuladorAdmitido),
+                Reloj.delSistema());
+    }
+
+    protected final ContextoSesion ana = operador();
+    protected final ContextoSesion beto = operador();
+    protected UUID proveedor;
+    protected String codigo;
+
+    protected static ContextoSesion operador() {
+        return ContextoSesion.de(
+                UUID.randomUUID(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
+    }
+
+    @BeforeEach
+    void sembrar() {
+        codigo = "PRV_" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(Locale.ROOT);
+        proveedor = nuevo(codigo, "SMS");
+    }
+
+    protected static UUID nuevo(String codigo, String canales) {
+        return dslFixtura
+                .fetchOne(
+                        """
+                        INSERT INTO notificaciones.proveedor_mensajeria (codigo, nombre, canales_soportados, url_base,
+                          referencia_credenciales, limite_mensajes_por_segundo, prioridad, activo, salud_porcentaje)
+                        VALUES (?, 'Sintetico', ?, 'https://proveedor.invalid', 'SECRETO_DE_PRUEBA', 1, 50, true, 100)
+                        RETURNING id
+                        """,
+                        codigo,
+                        canales)
+                .get("id", UUID.class);
+    }
+
+    @AfterEach
+    void limpiar() {
+        dslFixtura.execute("ALTER TABLE notificaciones.evidencia_step_up_mensajeria DISABLE TRIGGER USER");
+        dslFixtura.execute("DELETE FROM notificaciones.evidencia_step_up_mensajeria");
+        dslFixtura.execute("ALTER TABLE notificaciones.evidencia_step_up_mensajeria ENABLE TRIGGER USER");
+        dslFixtura.execute("ALTER TABLE notificaciones.cambio_proveedor DISABLE TRIGGER USER");
+        dslFixtura.execute("DELETE FROM notificaciones.cambio_proveedor");
+        dslFixtura.execute("ALTER TABLE notificaciones.cambio_proveedor ENABLE TRIGGER USER");
+        dslFixtura.execute("DELETE FROM notificaciones.proveedor_mensajeria WHERE codigo LIKE 'PRV\\_%'");
+        fixtura.limpiar();
+    }
+
+    protected Cambio proponer(ContextoSesion quien, Accion accion, Integer prioridad, String evidencia, UUID clave) {
+        return comoServicio(() -> gobierno.proponer(
+                new Pedido(proveedor, accion, prioridad, " Mantenimiento del operador ", evidencia), clave, quien));
+    }
+
+    protected Cambio proponer(ContextoSesion quien, Accion accion, Integer prioridad) {
+        return proponer(quien, accion, prioridad, IDENTIDAD.correcta(quien.usuarioId(), proveedor), UUID.randomUUID());
+    }
+
+    protected Cambio aprobar(ContextoSesion quien, UUID cambio) {
+        return aprobar(quien, cambio, IDENTIDAD.correcta(quien.usuarioId(), cambio));
+    }
+
+    protected Cambio aprobar(ContextoSesion quien, UUID cambio, String evidencia) {
+        return comoServicio(() -> gobierno.aprobar(cambio, evidencia, quien));
+    }
+
+    protected Object deLaBase(String columna) {
+        return dslFixtura
+                .fetchOne("SELECT activo, prioridad FROM notificaciones.proveedor_mensajeria WHERE id = ?", proveedor)
+                .get(columna);
+    }
+
+    protected static void rechaza(String esperado, ThrowingCallable acto) {
+        assertThatThrownBy(acto)
+                .extracting(e -> ((ErrorDeNegocio) e).codigo().valor())
+                .isEqualTo(esperado);
+    }
+
+    /** Con el rol de producción, no como dueño de la base: si a {@code svc_notificaciones} le falta un permiso, se ve acá. */
+    protected static <R> R comoServicio(Supplier<R> acto) {
+        return transaccion.execute(estado -> {
+            dsl.execute("SET LOCAL ROLE svc_notificaciones");
+            return acto.get();
+        });
+    }
+}

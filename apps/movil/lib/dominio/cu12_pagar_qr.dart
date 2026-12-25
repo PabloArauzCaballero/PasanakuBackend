@@ -9,6 +9,7 @@ import 'cu11_estado_del_segundo_factor.dart' show montoConDosDecimales;
 import 'cu11_retirar_saldo.dart' show RetirarSaldo;
 import 'cu12_cobro_por_qr.dart';
 import 'cu13_consultar_saldo.dart';
+import 'operacion_sin_respuesta.dart';
 
 /// Lo que se pagó, tal como lo confirmó el servidor.
 class ComprobanteDePago {
@@ -38,7 +39,8 @@ class ComprobanteDePago {
 /// CU-12 · pagar un QR interno con el saldo. Se paga en el acto y una sola vez: la clave de
 /// idempotencia es por QR + billetera + importe, así que un doble toque o un reintento tras
 /// quedarse sin señal —aunque se salga y se vuelva a escanear— llevan la MISMA clave y el
-/// servidor devuelve el mismo comprobante. Un 4xx la libera (no se movió nada).
+/// servidor devuelve el mismo comprobante. Solo un rechazo
+/// definitivo la libera (no se movió nada).
 ///
 /// Siempre lleva la evidencia del segundo factor, ligada a ESTE pago (nucleo-financiero 3.0.0).
 /// El cliente generado de esta rama todavía no trae `evidenciaMfa` ni `pagadoEn`: van a mano.
@@ -59,6 +61,7 @@ class PagarQr extends AsyncNotifier<ComprobanteDePago?> {
     required String evidenciaMfa,
   }) async {
     if (state.isLoading || state.value != null) return;
+    final yaEnDuda = state.error is ErrorEnDuda;
     state = const AsyncLoading<ComprobanteDePago?>();
     final dio = ref.read(dioProvider);
     // La clave vive en un proveedor global: se cierra aunque la pantalla ya no esté.
@@ -109,7 +112,10 @@ class PagarQr extends AsyncNotifier<ComprobanteDePago?> {
     } catch (e) {
       idempotencia.trasElFallo(formulario, e);
       if (!ref.mounted) return;
-      state = AsyncError(errorDeDominio(e), StackTrace.current);
+      state = AsyncError(
+        errorDeOperacion(e, yaEnDuda: yaEnDuda),
+        StackTrace.current,
+      );
     }
   }
 }

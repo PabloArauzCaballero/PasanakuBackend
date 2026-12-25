@@ -3,7 +3,7 @@ package bo.aportaya.conversaciones.aplicacion.soporte;
 import bo.aportaya.conversaciones.aplicacion.chat.CU152Adjuntos.ArchivoSubido;
 import bo.aportaya.conversaciones.aplicacion.chat.TransaccionDelChat;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU160Conversar.Lado;
-import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.UrlDeAdjunto;
+import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.FotoDelTicket;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaAdjunto;
 import bo.aportaya.conversaciones.dominio.soporte.ErroresDeSoporte;
 import bo.aportaya.conversaciones.infraestructura.chat.RastroDeLecturas;
@@ -19,7 +19,6 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeDominio;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.io.ByteArrayInputStream;
-import java.time.Duration;
 import java.util.Arrays;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -45,7 +44,6 @@ public class AdjuntosDelTicket {
     private final RastroDeLecturas rastro;
     private final ObjectProvider<AlmacenDeArchivos> almacen;
     private final long imagenMaxBytes;
-    private final Duration vigenciaDeUrl;
 
     public AdjuntosDelTicket(
             TransaccionDelChat tx,
@@ -54,8 +52,7 @@ public class AdjuntosDelTicket {
             LimitesDeSoporte limites,
             RastroDeLecturas rastro,
             ObjectProvider<AlmacenDeArchivos> almacen,
-            @Value("${aportaya.conversaciones.adjuntos.imagen-max-bytes}") long imagenMaxBytes,
-            @Value("${aportaya.conversaciones.adjuntos.url-temporal}") Duration vigenciaDeUrl) {
+            @Value("${aportaya.conversaciones.adjuntos.imagen-max-bytes}") long imagenMaxBytes) {
         this.tx = tx;
         this.conversar = conversar;
         this.hilo = hilo;
@@ -63,7 +60,6 @@ public class AdjuntosDelTicket {
         this.rastro = rastro;
         this.almacen = almacen;
         this.imagenMaxBytes = imagenMaxBytes;
-        this.vigenciaDeUrl = vigenciaDeUrl;
     }
 
     public VistaAdjunto subir(UUID ticketId, Lado lado, ArchivoSubido archivo, ContextoSesion ctx) {
@@ -77,6 +73,9 @@ public class AdjuntosDelTicket {
         ArchivoGuardado guardado = guardar(ticketId, archivo);
         try {
             return tx.ejecutar(ctx, dsl -> {
+                // Primero el ticket y despues el autor, igual que al escribir: al reves, una foto y un texto a la vez
+                // se bloquean entre si. De paso se vuelve a mirar que siga abierto.
+                CU160Conversar.exigirQuePuedaEscribir(conversar.exigir(dsl, ticketId, lado, autor, true), lado, autor);
                 limites.exigirAdjunto(dsl, autor, tx.ahora());
                 return ArmadoDeTickets.adjunto(hilo.guardarAdjunto(
                         dsl,
@@ -94,7 +93,11 @@ public class AdjuntosDelTicket {
         }
     }
 
-    public UrlDeAdjunto ver(UUID ticketId, UUID adjuntoId, Lado lado, String ip, ContextoSesion ctx) {
+    /**
+     * Los bytes, servidos por este servicio (ADR-034, igual que las fotos del expediente en kyc): el almacen no es
+     * publico y un enlace prefirmado contra el no abre en un telefono. El permiso se mira en cada pedido.
+     */
+    public FotoDelTicket ver(UUID ticketId, UUID adjuntoId, Lado lado, String ip, ContextoSesion ctx) {
         var a = tx.ejecutar(ctx, dsl -> {
             conversar.exigir(dsl, ticketId, lado, ctx.usuarioId(), false);
             var adjunto =
@@ -104,8 +107,8 @@ public class AdjuntosDelTicket {
             return adjunto;
         });
         try {
-            String url = disponible().urlTemporal(ClaveObjeto.de(a.getClaveObjeto()), vigenciaDeUrl);
-            return new UrlDeAdjunto(url, tx.ahora().plus(vigenciaDeUrl));
+            var contenido = disponible().leer(ClaveObjeto.de(a.getClaveObjeto()));
+            return new FotoDelTicket(contenido.datos(), contenido.bytes(), a.getTipoDetectado());
         } catch (RuntimeException caida) {
             throw ErroresDeSoporte.almacenNoDisponible();
         }

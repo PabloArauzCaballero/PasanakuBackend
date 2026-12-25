@@ -66,7 +66,8 @@ class CU52MonedaTest extends BaseDeCumplimiento {
     }
 
     private String monedaGuardada(UUID reclamo) {
-        return dsl.fetchOne("SELECT moneda FROM cumplimiento.reclamo_cliente WHERE id = ?", reclamo)
+        return dslFixtura
+                .fetchOne("SELECT moneda FROM cumplimiento.reclamo_cliente WHERE id = ?", reclamo)
                 .get(0, String.class);
     }
 

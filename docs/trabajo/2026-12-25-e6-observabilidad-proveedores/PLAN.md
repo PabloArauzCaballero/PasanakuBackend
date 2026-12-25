@@ -78,14 +78,18 @@
 
 ## H4 — Proveedores: pantalla
 **CA:** Dado alguien que no es de sistemas, cuando abre Proveedores, entonces entiende cómo está cada uno y qué puede hacer.
-**DoD:** Vitest, axe y capturas en tres anchos y dos temas. **Estado:** A MEDIAS (H4.S1.M2: ver REPORTE.md)
+**DoD:** Vitest, axe y capturas en tres anchos y dos temas. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H4.S1.M1 | Salud, prioridad, adaptador, latencia, error, consumo y costo | Sin dato se lee «Sin medición» | Vitest | HECHO |
-| H4.S1.M2 | Proponer y resolver cambios | Dinero e identidad no ofrecen acciones | Vitest | A MEDIAS |
+| H4.S1.M2 | Proponer y resolver cambios | Dinero e identidad no ofrecen acciones | Vitest | HECHO |
 | H4.S1.M3 | Enlace a los tableros | Sin dirección configurada se explica cómo entrar | Vitest | HECHO |
+| H4.S1.M5 | El acto en `identidad` y encender los cambios | Dos personas aplican un cambio con evidencia firmada por `identidad` | prueba de contrato + ciclo HTTP sin doble | HECHO |
 | H4.S1.M4 | Capturas miradas y corregidas | 3 anchos × 2 temas | Playwright | HECHO |
+
+H4.S1.M2 y M5 se cierran en la rama `-h2`: `identidad` 2.8.0 firma el acto y el ciclo se repitió sin dobles (`evidencia/H3-ciclo-http.txt`). Se fusiona
+después del PR 2 de E1.
 
 ## H5 — Cierre
 | ID | Microtarea | CA (binario) | DoD | Estado |
@@ -93,6 +97,20 @@
 | H5.S1.M1 | Variables de despliegue escritas | Cada una dice qué pasa si falta | `despliegue/TEST.md` | HECHO |
 | H5.S1.M2 | Generados y regresión en verde | Guardias de CI sin diferencias | guardias + suites | HECHO |
 | H5.S1.M3 | Reporte y PR a `dev` | Sin fusionar | enlace del PR | HECHO |
+
+## H6 — Correcciones de la revisión
+**CA:** Dados los hallazgos de R3 y de la orquestadora, cuando se repiten sus pruebas, entonces no queda ningún P0 ni P1.
+**DoD:** cada hallazgo con su prueba. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H6.S1.M1 | ALR-07 contra la lista esperada | Caída de 24 h sigue disparada | `promtool test rules` | HECHO |
+| H6.S1.M2 | Histéresis y recordatorios | Oscilar una hora da 2 avisos | `test_avisos.py` | HECHO |
+| H6.S1.M3 | Cifra de tablas selladas | Humo sin fallas | `prueba_humo.sql` | HECHO |
+| H6.S1.M4 | Registro del cambio sellado | Reescribir o borrar falla en la base | `*CambioDeProveedor*` | HECHO |
+| H6.S1.M5 | Clave usada en otro pedido | 409 | `*CambioDeProveedor*` | HECHO |
+| H6.S1.M6 | Simulador prohibido fuera de local y test | 422 al proponer y al aprobar | `*CambioDeProveedor*` | HECHO |
+| H6.S1.M7 | La pantalla no ofrece lo que va a fallar | Explica que no está habilitado | Vitest + Playwright | HECHO |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

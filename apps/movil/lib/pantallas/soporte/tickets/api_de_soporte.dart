@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 
 import 'fallo_de_soporte.dart';
@@ -22,15 +24,15 @@ abstract interface class ApiDeSoporte {
     String? texto,
     String? adjuntoId,
   });
-  Future<String> subirFoto(String id, List<int> bytes, String nombre);
-  Future<Uri> verFoto(String id, String adjuntoId);
+  Future<String> subirFoto(String id, List<int> bytes);
+  Future<Uint8List> verFoto(String id, String adjuntoId);
   Future<void> marcarLeido(String id, int hastaSecuencia);
   Future<Ticket> cerrar(String id);
   Future<String> emitirBoleto();
 }
 
 /// Sobre el `Dio` de la app (gateway, bearer, traza y refresco ya puestos), igual que
-/// el chat: la app no lleva el cliente generado de `conversaciones` (brecha B1 de L3).
+/// el chat: la app no lleva ese cliente generado (brecha B1 de L3).
 class ApiDeSoporteDio implements ApiDeSoporte {
   ApiDeSoporteDio(this._dio);
   final Dio _dio;
@@ -143,28 +145,34 @@ class ApiDeSoporteDio implements ApiDeSoporte {
   );
 
   @override
-  Future<String> subirFoto(String id, List<int> bytes, String nombre) async =>
-      _texto(
-        await _json(
-          () => _dio.post(
-            '${_t(id)}/adjuntos',
-            data: FormData.fromMap({
-              'archivo': MultipartFile.fromBytes(bytes, filename: nombre),
-            }),
-          ),
-        ),
-        'adjuntoId',
-      );
+  Future<String> subirFoto(String id, List<int> bytes) async => _texto(
+    await _json(
+      () => _dio.post(
+        '${_t(id)}/adjuntos',
+        data: FormData.fromMap({
+          'archivo': MultipartFile.fromBytes(bytes, filename: 'foto'),
+        }),
+      ),
+    ),
+    'adjuntoId',
+  );
 
   @override
-  Future<Uri> verFoto(String id, String adjuntoId) async => Uri.parse(
-    _texto(
-      await _json(
-        () => _dio.get('${_t(id)}/adjuntos/${Uri.encodeComponent(adjuntoId)}'),
+  Future<Uint8List> verFoto(String id, String adjuntoId) async {
+    final r = await _pedir(
+      () => _dio.get<List<int>>(
+        '${_t(id)}/adjuntos/${Uri.encodeComponent(adjuntoId)}',
+        options: Options(
+          responseType: ResponseType.bytes,
+          headers: {'Accept': '*/*'},
+        ),
       ),
-      'url',
-    ),
-  );
+    );
+    final datos = r.data;
+    return datos is List<int> && datos.isNotEmpty
+        ? Uint8List.fromList(datos)
+        : throw const FormatException('Contrato roto: la foto vino vacía');
+  }
 
   @override
   Future<void> marcarLeido(String id, int hastaSecuencia) => _pedir(

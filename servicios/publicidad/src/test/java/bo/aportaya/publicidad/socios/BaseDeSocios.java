@@ -3,9 +3,7 @@ package bo.aportaya.publicidad.socios;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import bo.aportaya.publicidad.ComoElServicio;
 import bo.aportaya.publicidad.socios.aplicacion.ApoyoDeUsuariosDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.AsignacionDeAcceso;
@@ -38,11 +36,11 @@ import bo.aportaya.publicidad.socios.infraestructura.PaquetesDeSocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ProductosDelSocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.RespuestaDeResenaTransitoria;
 import bo.aportaya.publicidad.socios.infraestructura.SucursalesDelSocio;
+import bo.aportaya.publicidad.socios.infraestructura.SucursalesDelSocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.UsuariosDelSocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.VinculosDelSocioRepositorio;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicLong;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
@@ -57,12 +55,9 @@ import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
  * piezas se construyen a mano, los colaboradores de otros servicios son los {@link DoblesDeSocios} declarados. Datos
  * SINTETICOS: razones sociales «Comercio de prueba N», NIT de secuencia, usuarios «Prueba Socios».
  */
-abstract class BaseDeSocios {
-
-    static final AtomicLong SECUENCIA = new AtomicLong(System.nanoTime() % 1_000_000_000L);
+abstract class BaseDeSocios extends FixturaDeSocios {
 
     static DSLContext dsl;
-    static DSLContext fixtura;
     static TransaccionDeSocios tx;
     static ConfiguracionDeSocios config;
     static ExpedienteKybRepositorio expedientesRepo;
@@ -86,9 +81,6 @@ abstract class BaseDeSocios {
     CargarExpediente cargar;
     CribarExpediente cribar;
     CU165PaquetesDeSocio cu165;
-    /** DOBLE de las sucursales (las modela otro lote): sucursal → negocio. */
-    final java.util.Map<UUID, UUID> sucursales = new java.util.HashMap<>();
-
     CU146PerfilDelSocio cu146;
     CU147ProductosDelSocio cu147;
     CU150AnaliticaDelSocio cu150;
@@ -151,9 +143,7 @@ abstract class BaseDeSocios {
                 new LimitesDelPaquete(paquetesRepo),
                 new BitacoraDelSocio(),
                 Reloj.delSistema());
-        SucursalesDelSocio delNegocio = (d, socio, pedidas) -> pedidas.stream()
-                .filter(s -> socio.equals(sucursales.get(s)))
-                .collect(java.util.stream.Collectors.toSet());
+        SucursalesDelSocio delNegocio = new SucursalesDelSocioRepositorio();
         cu145 = new CU145UsuariosDelSocio(tx, roles, usuariosRepo, accesos, delNegocio, apoyo);
         cambios = new CambiarAccesoDelUsuario(tx, usuariosRepo, accesos, delNegocio, apoyo);
         cu146 = new CU146PerfilDelSocio(tx, roles);
@@ -173,27 +163,6 @@ abstract class BaseDeSocios {
 
     // ------------------------------------------------------------------ fixtura sintetica
 
-    static UUID usuario() {
-        UUID id = UUID.randomUUID();
-        long n = SECUENCIA.incrementAndGet();
-        fixtura.execute(
-                """
-                INSERT INTO identidad.usuario
-                    (id, codigo_publico, nombres, apellidos, telefono_e164, fecha_nacimiento,
-                     estado, nivel_kyc, idioma, zona_horaria, fecha_registro)
-                VALUES (?, ?, 'Prueba', 'Socios', ?, DATE '1990-01-01', 'ACTIVO', 'COMPLETO', 'es', 'America/La_Paz', now())
-                """,
-                id,
-                "SOC-" + id.toString().substring(0, 8),
-                "+5917" + String.format("%07d", n % 10_000_000L));
-        return id;
-    }
-
-    static ContextoSesion sesionDe(UUID usuarioId) {
-        return ContextoSesion.de(
-                usuarioId, "OPERADOR_PUBLICIDAD", new Traza(UUID.randomUUID().toString()));
-    }
-
     static EntradaExpediente entradaSintetica() {
         long n = SECUENCIA.incrementAndGet();
         return new EntradaExpediente(
@@ -204,22 +173,6 @@ abstract class BaseDeSocios {
                 "Comercio",
                 "contacto" + n + "@ejemplo.bo",
                 null);
-    }
-
-    /** Contenido SINTETICO con la firma real de cada tipo (no es un documento de nadie). */
-    static byte[] pdf() {
-        return "%PDF-1.4\n% documento sintetico de prueba\n".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
-    }
-
-    static byte[] png() {
-        // Un PNG de 1x1 completo: la carga lo recorre para quitarle los metadatos y rechaza uno cortado.
-        return java.util.Base64.getDecoder()
-                .decode(
-                        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
-    }
-
-    static byte[] ejecutable() {
-        return new byte[] {'M', 'Z', (byte) 0x90, 0, 3, 0, 0, 0, 4, 0, 0, 0};
     }
 
     /**
@@ -300,87 +253,10 @@ abstract class BaseDeSocios {
         return socio;
     }
 
-    /** Una pieza y su publicacion (fixtura SINTETICA) con ese estado y esa moderacion. Devuelve la publicacion. */
-    static UUID productoSintetico(UUID socio, String estado, String moderacion) {
-        UUID anunciante = fixtura.fetchOne("SELECT id FROM publicidad.anunciante WHERE socio_comercial_id = ?", socio)
-                .get(0, UUID.class);
-        UUID pieza = UUID.randomUUID();
-        UUID publicacion = UUID.randomUUID();
-        fixtura.execute(
-                """
-                INSERT INTO publicidad.pieza_creativa (id, anunciante_id, titulo, texto, url_recurso, tipo_recurso, estado_moderacion)
-                VALUES (?, ?, 'Producto de prueba', 'Sintetico', 'socios/prueba/productos/x', 'IMAGEN', ?)
-                """,
-                pieza,
-                anunciante,
-                moderacion);
-        fixtura.execute(
-                """
-                INSERT INTO publicidad.publicacion_comercial
-                    (id, socio_comercial_id, pieza_creativa_id, precio, moneda, entrega_estimada_dias, vigente_desde, estado)
-                VALUES (?, ?, ?, 45.00, 'BOB', 3, now(), ?)
-                """,
-                publicacion,
-                socio,
-                pieza,
-                estado);
-        return publicacion;
-    }
-
     /** Un socio recien abierto (POSTULADO) por un operador sintetico. */
     UUID socioNuevo() {
         return cu143.abrir(entradaSintetica(), UUID.randomUUID().toString(), sesionDe(usuario()))
                 .ficha()
                 .socioId();
-    }
-
-    /** Un usuario sintetico con un vinculo ACTIVO y ese rol en el socio. */
-    static UUID vinculado(UUID socio, String rol) {
-        UUID u = usuario();
-        fixtura.execute(
-                """
-                INSERT INTO publicidad.representante_socio_comercial (socio_comercial_id, usuario_id, estado, rol, registrado_por)
-                VALUES (?, ?, 'ACTIVO', ?, ?)
-                """,
-                socio,
-                u,
-                rol,
-                u);
-        return u;
-    }
-
-    static ContextoSesion portal(UUID usuarioId) {
-        return ContextoSesion.de(
-                usuarioId, "ANUNCIANTE", new Traza(UUID.randomUUID().toString()));
-    }
-
-    /** Un ZIP con esas entradas (nombre → bytes). */
-    static byte[] zip(java.util.Map<String, byte[]> entradas) {
-        var b = new java.io.ByteArrayOutputStream();
-        try (var z = new java.util.zip.ZipOutputStream(b)) {
-            for (var e : entradas.entrySet()) {
-                z.putNextEntry(new java.util.zip.ZipEntry(e.getKey()));
-                z.write(e.getValue());
-                z.closeEntry();
-            }
-        } catch (java.io.IOException e) {
-            throw new IllegalStateException(e);
-        }
-        return b.toByteArray();
-    }
-
-    static byte[] csv(String... filas) {
-        return (String.join(",", bo.aportaya.publicidad.socios.dominio.PlanillaDeCatalogo.COLUMNAS) + "\n"
-                        + String.join("\n", filas) + "\n")
-                .getBytes(java.nio.charset.StandardCharsets.UTF_8);
-    }
-
-    static int contar(String sql, Object... p) {
-        return ((Number) fixtura.fetchOne(sql, p).get(0)).intValue();
-    }
-
-    static String uno(String sql, Object... p) {
-        var f = fixtura.fetchOne(sql, p);
-        return f == null ? null : String.valueOf(f.get(0));
     }
 }

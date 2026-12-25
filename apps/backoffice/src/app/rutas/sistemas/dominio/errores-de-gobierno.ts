@@ -69,6 +69,8 @@ const POR_CODIGO: Readonly<Record<string, { mensaje: string; campo?: CampoDeGobi
   'AP-CU83-14': { mensaje: 'Otra persona ya resolvió este cambio. Actualizá la pantalla.' },
   'AP-CU83-15': { mensaje: 'El proveedor cambió desde que se pidió esto, así que no se aplicó nada. Rechazalo y pedí uno nuevo.' },
   'AP-CU83-16': { mensaje: 'Falta confirmar con tu segundo factor, o el código ya se usó o venció. Ingresá uno nuevo.', campo: 'codigo' },
+  'AP-CU83-17': { mensaje: 'No se puede encender: en este entorno no tiene una conexión real y sus mensajes no llegarían a nadie.' },
+  'AP-CU83-18': { mensaje: 'Ese pedido ya se usó para otro cambio. Cerrá este cuadro y empezá de nuevo.' },
   'AP-CU04-04': { mensaje: 'Ese código no sirve: revisalo en tu aplicación de autenticación o esperá al siguiente.', campo: 'codigo' },
   'AP-CU04-06': { mensaje: 'Tu segundo factor no está configurado. Configuralo antes de hacer cambios de acceso.', campo: 'codigo' },
   'AP-CU04-08': { mensaje: 'El código ya se usó o venció. Ingresá uno nuevo de tu aplicación.', campo: 'codigo' },

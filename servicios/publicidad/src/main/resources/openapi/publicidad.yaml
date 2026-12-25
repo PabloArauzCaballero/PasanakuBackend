@@ -47,7 +47,7 @@
 #   AP-CU140-03  CATEGORIA_DESCONOCIDA       · codigo de categoria inexistente o inactivo
 #   AP-CU140-04  BUSQUEDA_FUERA_DE_RANGO     · q normalizado con menos de 2 o mas de 80 caracteres
 #   AP-CU140-05  CURSOR_INVALIDO             · cursor ilegible, de otro orden, o junto al cursor de 1.1.0
-#   AP-CU140-06  UBICACION_INCOMPLETA        · latitud sin longitud, o radio/CERCANIA sin ubicacion (3.0.0)
+#   AP-CU140-06  UBICACION_INCOMPLETA        · latitud sin longitud, o radio/CERCANIA sin ubicacion (4.0.0)
 #
 # CU-141 · Calificar y resenar una compra (1.3.0)
 #   AP-CU141-01  COMPRA_NO_CALIFICABLE       · la compra es de la persona pero no esta entregada
@@ -64,7 +64,7 @@
 #   AP-CU142-02  CLAVE_DE_OTRA_OPERACION     · la clave ya identifica otra operacion
 #   AP-CU142-03  TEXTO_NO_PUBLICABLE         · despues del filtro automatico no queda texto
 #
-# CU-167 · Entregar una compra con un codigo de un solo uso (3.0.0)
+# CU-167 · Entregar una compra con un codigo de un solo uso (4.0.0)
 #   AP-CU167-01  COMPRA_SIN_ENTREGA_PENDIENTE · solo una compra RETENIDA tiene codigo
 #   AP-CU167-02  CODIGO_INCORRECTO           · no coincide; `detalle.intentosRestantes` dice cuantos quedan
 #   AP-CU167-03  CODIGO_VENCIDO              · vencio, se anulo o nunca se emitio: la persona pide otro
@@ -72,14 +72,24 @@
 #   AP-CU167-05  CODIGO_NO_DISPONIBLE        · 503: falta la configuracion del secreto; falla cerrado
 #   AP-CU167-06  ROL_INSUFICIENTE            · 403: ATENCION no confirma entregas (libera dinero)
 #
-# CU-168 · Administrar las sucursales del socio (3.0.0)
+# CU-168 · Administrar las sucursales del socio (4.0.0)
 #   AP-CU168-01  ROL_INSUFICIENTE            · 403: solo ADMIN crea y edita
 #   AP-CU168-02  HORARIO_INVALIDO            · un tramo que no cierra despues de abrir, o dos que se pisan
 #   AP-CU168-03  NOMBRE_REPETIDO             · 409: el negocio ya tiene una sucursal con ese nombre
 #   AP-CU168-04  LIMITE_DE_SUCURSALES        · un negocio tiene como mucho 100
 #
-# CU-169 · Guardar publicaciones de la tienda (3.0.0)
+# CU-169 · Guardar publicaciones de la tienda (4.0.0)
 #   AP-CU169-01  LIMITE_DE_GUARDADOS         · una persona guarda como mucho 500
+# CU-185 · Crear y administrar un enlace corto con su QR (2.1.0)
+#   AP-CU185-01  DESTINO_NO_ADMITIDO         · no es una direccion https a un dominio publico (detalle.razon)
+#   AP-CU185-02  ENLACE_CAMBIO               · otra persona lo cambio despues de que lo abriste (409)
+#   AP-CU185-03  APRUEBA_QUIEN_PROPUSO       · R-ENL-03: lo decide otra persona
+#   AP-CU185-04  PROPUESTA_YA_DECIDIDA       · se decide una sola vez (409)
+#   AP-CU185-05  MOTIVO_OBLIGATORIO          · rechazar o pausar sin motivo no le dice nada a nadie
+#   AP-CU185-06  ENLACE_SIN_DESTINO          · todavia no hay un destino aprobado: no se pausa ni se reanuda (409)
+#   AP-CU185-07  VENCIMIENTO_PASADO          · la fecha de vencimiento tiene que ser futura
+#   AP-CU185-08  CURSOR_INVALIDO             · cursor a medias
+#   AP-CU185-09  ENLACE_NO_ENCONTRADO        · el enlace o la propuesta no existe (404)
 #
 # NOTA · divergencias declaradas contra la boveda, con su detalle en
 # docs/planes/informes/carril-3E-publicidad.md:
@@ -107,12 +117,10 @@ info:
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
 
-    3.0.0 (2026-12-25) · E7 · KYP del negocio, paquetes y subusuarios (CU-143, CU-145, CU-165). INCOMPATIBLE en un punto:
-    `cambiarRolDeUsuarioDelSocio` exige `version` (RFC 9110 13.1.1: sin ella, la ultima edicion pisaba a la otra en
-    silencio); una version vieja responde 409. Sin periodo de convivencia, por la misma decision de 2.0.0 (DEV, el unico
-    consumidor es el portal). El resto es aditivo: editar los datos del expediente, beneficiarios finales, envio a
-    revision, representante por correo, paquetes con sus topes, permisos por accion y por sucursal, estado del acceso y
-    reenvio de la invitacion.
+    2.1.0 (2026-12-25) · MOTOR DE ENLACES (CU-185), aditivo y con prefijo propio `/enlaces`: enlaces cortos con QR,
+    destino editable, vencimiento, pausa, historial y aprobacion por otra persona del destino que no esta en la lista
+    permitida. `abrirEnlace` es publica y solo redirige a un destino guardado y aprobado.
+
 
     4.0.0 (2026-12-25) · MARKETPLACE E3 (CU-139, CU-140, CU-147, CU-167, CU-168, CU-169). INCOMPATIBLE en una operacion:
     `confirmarEntregaDeCompra` exige el codigo de un solo uso que muestra quien compro (antes el negocio se confirmaba solo);
@@ -128,6 +136,14 @@ info:
     UBICACION: `lat` y `lon` admiten como mucho DOS decimales (alrededor de 1,1 km). La app redondea ANTES de mandar: la
     posicion exacta de una persona no viaja en una URL. Para mostrar la distancia fina a una sucursal, la app la calcula en el
     telefono con `latitud`/`longitud` de la sucursal.
+
+
+    3.0.0 (2026-12-25) · E7 · KYP del negocio, paquetes y subusuarios (CU-143, CU-145, CU-165). INCOMPATIBLE en un punto:
+    `cambiarRolDeUsuarioDelSocio` exige `version` (RFC 9110 13.1.1: sin ella, la ultima edicion pisaba a la otra en
+    silencio); una version vieja responde 409. Sin periodo de convivencia, por la misma decision de 2.0.0 (DEV, el unico
+    consumidor es el portal). El resto es aditivo: editar los datos del expediente, beneficiarios finales, envio a
+    revision, representante por correo, paquetes con sus topes, permisos por accion y por sucursal, estado del acceso y
+    reenvio de la invitacion.
 
 
     2.0.0 (2026-12-10) · S2 (dec9 lote5; supuesto a confirmar con Pablo, D25), INCOMPATIBLE (reglas 96.4.1 y 98.1.3):
@@ -260,7 +276,8 @@ paths:
         entrega se le paga; si no, se libera sola. El precio lo fija el servidor desde la publicacion: `montoEsperado`
         es el que vio la persona y si no coincide responde AP-CU139-01 sin reservar nada. La misma
         `Idempotency-Key` devuelve la misma compra sin una segunda retencion (R-PUB-08). Si la billetera no responde,
-        503 y la compra queda pendiente: reintentar con la misma clave la retoma.
+        503 y la compra queda pendiente: reintentar con la misma clave la retoma. Repetir la clave de una compra RECHAZADA
+        responde el mismo 422 que la primera vez.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -280,6 +297,8 @@ paths:
           # AP-CU139-04 SALDO_INSUFICIENTE · AP-CU139-05 PLAZO_DE_ENTREGA_FUERA_DE_RETENCION
           # AP-CU139-08 CLAVE_DE_OTRA_OPERACION · AP-CU139-10 BILLETERA_RECHAZADA
           # AP-CU139-11 SUCURSAL_NO_DISPONIBLE
+          # AP-CU13-12 FALTA_CONFIRMAR_LA_COMPRA · AP-CU13-13 CONFIRMACION_NO_SIRVE (de nucleo, tal cual; no se aparta saldo
+          # y la compra queda RECHAZADA: se vuelve a intentar con otra clave y otra confirmacion)
         '503':
           $ref: '#/components/responses/BilleteraNoDisponible'
         '403':
@@ -296,7 +315,7 @@ paths:
         sin contar por que. Marca la compra ENTREGA_CONFIRMADA, pide a nucleo que la retencion ya no venza y la
         ejecuta (`pagarAlAliado`). Si el vencimiento gano, AP-CU139-07 y la plata ya volvio a la persona. Si nucleo no
         responde, 503 y la compra queda ENTREGA_CONFIRMADA: repetir con la misma clave termina el pago.
-        3.0.0 · EN DESUSO: usar `confirmarEntregaDeVenta`. Exige el codigo de la persona (CU-167): sin cuerpo, AP-CU167-03.
+        4.0.0 · EN DESUSO: usar `confirmarEntregaDeVenta`. Exige el codigo de la persona (CU-167): sin cuerpo, AP-CU167-03.
       parameters:
         - $ref: '#/components/parameters/CompraId'
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -354,7 +373,7 @@ paths:
 
   /publicidad/compras/{compraId}/codigo-de-entrega:
     post:
-      operationId: emitirCodigoDeEntrega         # CU-167 (3.0.0)
+      operationId: emitirCodigoDeEntrega         # CU-167 (4.0.0)
       summary: 'Quien compro pide el codigo de un solo uso para retirar su compra'
       description: >-
         Solo quien compro (otra persona: 404) y solo con la compra RETENIDA. Devuelve ocho digitos y el texto del QR; vale 10
@@ -388,7 +407,7 @@ paths:
 
   /publicidad/imagenes/{piezaId}:
     get:
-      operationId: verImagenDeLaTienda           # CU-147 (3.0.0)
+      operationId: verImagenDeLaTienda           # CU-147 (4.0.0)
       summary: 'Los bytes de una imagen APROBADA de la tienda, sin sesion'
       description: >-
         Publica porque un visor de imagenes no manda el token: solo sirve piezas APROBADAS (R-PUB-04) por su id; cualquier otra
@@ -408,7 +427,7 @@ paths:
 
   /publicidad/piezas-creativas/{piezaId}/contenido:
     get:
-      operationId: verContenidoDePieza           # CU-112 (3.0.0)
+      operationId: verContenidoDePieza           # CU-112 (4.0.0)
       summary: 'Los bytes de una pieza en cualquier estado, para quien modera'
       description: 'Permiso de moderacion. Sin esto la foto que sube un socio se aprobaria sin verla.'
       parameters:
@@ -426,7 +445,7 @@ paths:
 
   /publicidad/catalogo/{publicacionId}/guardado:
     put:
-      operationId: guardarPublicacion            # CU-169 (3.0.0)
+      operationId: guardarPublicacion            # CU-169 (4.0.0)
       summary: 'Guarda una publicacion para despues; repetirlo no cambia nada'
       parameters:
         - $ref: '#/components/parameters/PublicacionId'
@@ -439,7 +458,7 @@ paths:
         '403': { description: 'Sin rol de participante' }
         '401': { description: 'Sin sesion' }
     delete:
-      operationId: quitarGuardado                # CU-169 (3.0.0)
+      operationId: quitarGuardado                # CU-169 (4.0.0)
       summary: 'Quita una publicacion de los guardados; repetirlo no cambia nada'
       parameters:
         - $ref: '#/components/parameters/PublicacionId'
@@ -450,7 +469,7 @@ paths:
 
   /publicidad/guardados:
     get:
-      operationId: listarGuardados               # CU-169 (3.0.0)
+      operationId: listarGuardados               # CU-169 (4.0.0)
       summary: 'Lo que guardo la persona, de lo ultimo a lo primero'
       description: >-
         Solo lo de quien tiene la sesion. Lo que ya no esta a la venta sigue en la lista con `disponible` en false; lo que
@@ -474,7 +493,7 @@ paths:
 
   /publicidad/socios/{socioId}/sucursales:
     get:
-      operationId: listarSucursalesDeSocio       # CU-168 (3.0.0)
+      operationId: listarSucursalesDeSocio       # CU-168 (4.0.0)
       summary: 'Las sucursales ACTIVAS de un socio, donde se retira una compra'
       description: >-
         Como mucho 100, por nombre. Cada una entrega todos los productos del socio (el stock no se lleva por sucursal). Un
@@ -959,7 +978,7 @@ paths:
       operationId: listarAnunciantes            # CU-110 (backoffice carril A · H7)
       summary: Anunciantes con su cuenta publicitaria, del mas nuevo al mas viejo
       description: >-
-        Para la pantalla publicidad/anunciantes. Cursor (creadoEn, id) descendente. Trae la razon social de facturacion (dato comercial que la pantalla necesita) y la cuenta publicitaria con su limite; no trae datos personales del organizador ni del socio. Exige PUBLICIDAD_ANUNCIANTES.
+        Para la pantalla publicidad/anunciantes. Cursor (creadoEn, id) descendente. Trae la razon social de facturacion (dato comercial que la pantalla necesita) y la cuenta publicitaria con su limite; no trae datos personales del organizador ni del socio. Exige PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR.
       parameters:
         - name: estados
           in: query
@@ -1014,7 +1033,7 @@ paths:
       operationId: listarCampanas            # CU-111 (backoffice carril A · H7)
       summary: Campanas, la que empieza antes primero
       description: >-
-        Cola de aprobacion de publicidad/campanas. Sin estados devuelve EN_REVISION. Cursor (fechaInicio, id). Importes como Dinero con su moneda. Exige PUBLICIDAD_APROBAR_CAMPANA: es la vista de Operaciones, no la del anunciante.
+        Cola de aprobacion de publicidad/campanas. Sin estados devuelve EN_REVISION. Cursor (fechaInicio, id). Importes como Dinero con su moneda. Exige PUBLICIDAD_APROBAR_CAMPANA, o PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR para que quien las crea desde backoffice las siga: es la vista de Operaciones, no la del anunciante.
       parameters:
         - name: estados
           in: query
@@ -1046,7 +1065,7 @@ paths:
     post:
       operationId: crearCampana
       summary: CU-111 · Crea la campana con sus conjuntos y la manda a revision
-      description: Exige PUBLICIDAD_CAMPANA_GESTIONAR para el anunciante autenticado (el mismo permiso que declara el codigo).
+      description: Exige PUBLICIDAD_CAMPANA_GESTIONAR para el anunciante autenticado, sobre sus cuentas, o PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR desde backoffice.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -1135,7 +1154,7 @@ paths:
     post:
       operationId: subirPiezaCreativa
       summary: CU-112 · El anunciante sube una pieza, que nace PENDIENTE
-      description: Exige PUBLICIDAD_ANUNCIANTES para el anunciante autenticado.
+      description: Exige PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR desde backoffice, o PUBLICIDAD_CAMPANA_GESTIONAR para el anunciante autenticado.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -1276,7 +1295,7 @@ paths:
       operationId: consumoDelPeriodo
       summary: CU-114 · Lo consumido en un mes, sin emitir nada
       description: >-
-        Exige PUBLICIDAD_ANUNCIANTES. Sin efecto, asi que no exige clave: es lo que
+        Exige PUBLICIDAD_ANUNCIANTES, PUBLICIDAD_ADMINISTRAR o PUBLICIDAD_CAMPANA_GESTIONAR. Sin efecto, asi que no exige clave: es lo que
         mira Contabilidad antes de correr la liquidacion.
       parameters:
         - $ref: '#/components/parameters/CuentaId'
@@ -2356,7 +2375,7 @@ paths:
 
   /socios/{socioId}/ventas/{compraId}/entrega:
     post:
-      operationId: confirmarEntregaDeVenta       # CU-167 (3.0.0)
+      operationId: confirmarEntregaDeVenta       # CU-167 (4.0.0)
       summary: 'El negocio confirma la entrega con el codigo que muestra quien compro, y cobra'
       description: >-
         PORTAL_SOCIO con rol ADMIN o VENTAS en ese socio; ATENCION, 403 AP-CU167-06; quien no lo representa, 404. `codigo`
@@ -2396,7 +2415,7 @@ paths:
 
   /socios/{socioId}/sucursales:
     get:
-      operationId: listarSucursalesDelPortal     # CU-168 (3.0.0)
+      operationId: listarSucursalesDelPortal     # CU-168 (4.0.0)
       summary: 'Todas las sucursales del negocio, activas e inactivas (cualquier rol del socio)'
       parameters:
         - $ref: '#/components/parameters/SocioId'
@@ -2410,7 +2429,7 @@ paths:
         '403': { description: 'Sin PORTAL_SOCIO' }
         '401': { description: 'Sin sesion' }
     post:
-      operationId: crearSucursal                 # CU-168 (3.0.0)
+      operationId: crearSucursal                 # CU-168 (4.0.0)
       summary: 'Agrega una sucursal ACTIVA (ADMIN)'
       parameters:
         - $ref: '#/components/parameters/SocioId'
@@ -2444,7 +2463,7 @@ paths:
 
   /socios/{socioId}/sucursales/{sucursalId}:
     put:
-      operationId: editarSucursal                # CU-168 (3.0.0)
+      operationId: editarSucursal                # CU-168 (4.0.0)
       summary: 'Reemplaza los datos de una sucursal, incluido su estado (ADMIN)'
       description: >-
         INACTIVA deja de ofrecerse para compras nuevas; las compras que ya la eligieron la conservan. Una sucursal no se borra:
@@ -2482,7 +2501,7 @@ paths:
 
   /socios/{socioId}/productos/{publicacionId}/fotos:
     get:
-      operationId: listarFotosDeProducto         # CU-147 (3.0.0)
+      operationId: listarFotosDeProducto         # CU-147 (4.0.0)
       summary: 'Las fotos del producto en cualquier estado de moderacion; la portada va primera'
       parameters:
         - $ref: '#/components/parameters/SocioId'
@@ -2497,7 +2516,7 @@ paths:
         '403': { description: 'AP-CU147-04 ROL_INSUFICIENTE' }
         '401': { description: 'Sin sesion' }
     post:
-      operationId: agregarFotoDeProducto         # CU-147 (3.0.0)
+      operationId: agregarFotoDeProducto         # CU-147 (4.0.0)
       summary: 'Agrega una foto adicional; se ve en la tienda cuando moderacion la aprueba'
       description: >-
         JPEG, PNG o WebP por su contenido, hasta 5 MB. Agregar una foto NO saca el producto de la venta: cada foto se modera por
@@ -2538,7 +2557,7 @@ paths:
 
   /socios/{socioId}/productos/{publicacionId}/fotos/orden:
     put:
-      operationId: ordenarFotosDeProducto        # CU-147 (3.0.0)
+      operationId: ordenarFotosDeProducto        # CU-147 (4.0.0)
       summary: 'Fija el orden de las fotos adicionales (todas, una vez cada una; la portada no se nombra)'
       parameters:
         - $ref: '#/components/parameters/SocioId'
@@ -2566,7 +2585,7 @@ paths:
 
   /socios/{socioId}/productos/{publicacionId}/fotos/{fotoId}:
     delete:
-      operationId: quitarFotoDeProducto          # CU-147 (3.0.0)
+      operationId: quitarFotoDeProducto          # CU-147 (4.0.0)
       summary: 'Quita una foto adicional; repetirlo no cambia nada'
       parameters:
         - $ref: '#/components/parameters/SocioId'
@@ -2580,7 +2599,7 @@ paths:
 
   /socios/{socioId}/productos/{publicacionId}/fotos/{fotoId}/contenido:
     get:
-      operationId: verFotoDeProducto             # CU-147 (3.0.0)
+      operationId: verFotoDeProducto             # CU-147 (4.0.0)
       summary: 'Los bytes de una foto propia en cualquier estado (el portal la muestra antes de que se apruebe)'
       parameters:
         - $ref: '#/components/parameters/SocioId'
@@ -2731,8 +2750,217 @@ paths:
         '403': { description: No es el servicio autorizado }
         '401': { description: Sin token }
 
+  /enlaces:
+    get:
+      operationId: listarEnlaces                    # CU-185
+      summary: Los enlaces cortos, el mas nuevo primero
+      description: Cursor (creadoEn, id). Exige ENLACES_GESTIONAR o ENLACES_APROBAR.
+      parameters:
+        - name: situacion
+          in: query
+          required: false
+          description: Sin filtro, todos.
+          schema: { $ref: '#/components/schemas/SituacionDeEnlace' }
+        - { name: porAprobar, in: query, required: false, description: Solo los que tienen un destino esperando aprobacion, schema: { type: boolean, default: false } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDeFecha, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina del listado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeEnlaces' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+    post:
+      operationId: crearEnlace                      # CU-185
+      summary: Crea un enlace corto y propone su primer destino
+      description: >-
+        Exige ENLACES_GESTIONAR. Con el dominio en la lista permitida nace ACTIVO; si no, SIN_DESTINO y con la propuesta
+        esperando a otra persona.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaEnlace' }
+      responses:
+        '201':
+          description: Enlace creado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Enlace' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /enlaces/ir/{codigo}:
+    get:
+      operationId: abrirEnlace                      # CU-185 (publica)
+      summary: Redirige al destino vigente
+      description: >-
+        SIN sesion: la usa quien toca el enlace o escanea el QR. 302 y sin cache, para que un cambio de destino valga
+        desde la proxima vez. Un codigo inexistente, pausado, vencido o sin destino responde la MISMA pagina 404: no
+        cuenta cual es. Nunca recibe una direccion, solo un codigo.
+      security: []
+      parameters:
+        - { name: codigo, in: path, required: true, description: 'Sin limite de forma a proposito: uno mal escrito recibe la misma pagina 404', schema: { type: string } }
+      responses:
+        '302':
+          description: Al destino vigente
+          headers:
+            Location: { schema: { type: string, format: uri } }
+        '404': { description: Pagina «este enlace no esta disponible» (text/html) }
+
+  /enlaces/{enlaceId}:
+    get:
+      operationId: verEnlace                        # CU-185
+      summary: Un enlace con su propuesta pendiente, si la hay
+      description: Exige ENLACES_GESTIONAR o ENLACES_APROBAR.
+      parameters:
+        - $ref: '#/components/parameters/EnlaceId'
+      responses:
+        '200':
+          description: El enlace
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Enlace' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU185-09 ENLACE_NO_ENCONTRADO, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    put:
+      operationId: editarEnlace                     # CU-185
+      summary: Cambia el nombre y el vencimiento
+      description: Exige ENLACES_GESTIONAR. El codigo no se puede cambiar (R-ENL-01).
+      parameters:
+        - $ref: '#/components/parameters/EnlaceId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDatosDeEnlace' }
+      responses:
+        '200':
+          description: Guardado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Enlace' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU185-09 ENLACE_NO_ENCONTRADO, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: 'AP-CU185-02, 04 o 06: el enlace o la propuesta cambio de estado', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /enlaces/{enlaceId}/destinos:
+    post:
+      operationId: proponerDestinoDeEnlace          # CU-185
+      summary: Cambia el destino sin cambiar el QR
+      description: >-
+        Exige ENLACES_GESTIONAR. En la lista permitida se publica ya; si no, el destino anterior sigue vigente hasta que
+        otra persona apruebe. Una propuesta pendiente anterior queda REEMPLAZADA.
+      parameters:
+        - $ref: '#/components/parameters/EnlaceId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDestinoDeEnlace' }
+      responses:
+        '200':
+          description: El enlace con el destino nuevo o con la propuesta pendiente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Enlace' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU185-09 ENLACE_NO_ENCONTRADO, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: 'AP-CU185-02, 04 o 06: el enlace o la propuesta cambio de estado', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /enlaces/{enlaceId}/destinos/{propuestaId}/decision:
+    post:
+      operationId: decidirDestinoDeEnlace           # CU-185
+      summary: Otra persona aprueba o rechaza el destino
+      description: Exige ENLACES_APROBAR. Quien lo propuso no lo decide (R-ENL-03); rechazar exige motivo.
+      parameters:
+        - $ref: '#/components/parameters/EnlaceId'
+        - { name: propuestaId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDecisionDeDestino' }
+      responses:
+        '200':
+          description: Decidido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Enlace' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU185-09 ENLACE_NO_ENCONTRADO, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: 'AP-CU185-02, 04 o 06: el enlace o la propuesta cambio de estado', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /enlaces/{enlaceId}/estado:
+    post:
+      operationId: cambiarEstadoDeEnlace            # CU-185
+      summary: Pausa o reanuda
+      description: Exige ENLACES_GESTIONAR. Pausar corta la redireccion al instante y exige motivo.
+      parameters:
+        - $ref: '#/components/parameters/EnlaceId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaEstadoDeEnlace' }
+      responses:
+        '200':
+          description: Con el estado nuevo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Enlace' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU185-09 ENLACE_NO_ENCONTRADO, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: 'AP-CU185-02, 04 o 06: el enlace o la propuesta cambio de estado', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /enlaces/{enlaceId}/historial:
+    get:
+      operationId: verHistorialDeEnlace             # CU-185
+      summary: Quien cambio que, lo ultimo primero
+      description: Exige ENLACES_GESTIONAR o ENLACES_APROBAR. Cursor (hechoEn, id).
+      parameters:
+        - $ref: '#/components/parameters/EnlaceId'
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDeFecha, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina del historial
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeHistorialDeEnlace' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU185-09 ENLACE_NO_ENCONTRADO, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
 components:
   parameters:
+    EnlaceId:
+      name: enlaceId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
     ClaveIdempotencia:
       name: Idempotency-Key
       in: header
@@ -2800,7 +3028,7 @@ components:
       required: false
       description: >-
         Lista blanca (AP-CU140-01). RECIENTES = vigente_desde DESC, id DESC; PRECIO_ASC / PRECIO_DESC = precio y id;
-        MEJOR_CALIFICADOS = promedio DESC, cantidad de resenas DESC, id DESC; CERCANIA (3.0.0) = distancia a la sucursal
+        MEJOR_CALIFICADOS = promedio DESC, cantidad de resenas DESC, id DESC; CERCANIA (4.0.0) = distancia a la sucursal
         activa mas cercana e id, exige `lat` y `lon`, y deja al final lo que no tiene sucursal. Se valida como texto en el servidor para
         devolver el codigo propio, no un error generico de enum.
       schema: { type: string, maxLength: 30, default: RECIENTES }
@@ -2894,6 +3122,111 @@ components:
       required: true
       schema: { type: string, format: uuid }
   schemas:
+    SituacionDeEnlace:
+      type: string
+      description: El estado que ve una persona. VENCIDO sale de la fecha; los otros, de lo que alguien decidio.
+      enum: [ACTIVO, PAUSADO, SIN_DESTINO, VENCIDO]
+    EntradaEnlace:
+      type: object
+      additionalProperties: false
+      required: [nombre, destino]
+      properties:
+        nombre: { type: string, minLength: 3, maxLength: 80, pattern: '^\S.*\S$' }
+        destino: { type: string, minLength: 1, maxLength: 2048 }
+        venceEn: { type: [string, 'null'], format: date-time }
+        motivo: { type: string, maxLength: 300, description: Para quien tenga que aprobar el destino }
+    EntradaDatosDeEnlace:
+      type: object
+      additionalProperties: false
+      required: [nombre, version]
+      properties:
+        nombre: { type: string, minLength: 3, maxLength: 80, pattern: '^\S.*\S$' }
+        venceEn: { type: [string, 'null'], format: date-time, description: Ausente o null = sin vencimiento }
+        version: { type: integer, minimum: 1 }
+    EntradaDestinoDeEnlace:
+      type: object
+      additionalProperties: false
+      required: [destino, version]
+      properties:
+        destino: { type: string, minLength: 1, maxLength: 2048 }
+        motivo: { type: string, maxLength: 300 }
+        version: { type: integer, minimum: 1 }
+    EntradaDecisionDeDestino:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [APROBAR, RECHAZAR] }
+        motivo: { type: string, maxLength: 300 }
+    EntradaEstadoDeEnlace:
+      type: object
+      additionalProperties: false
+      required: [estado, version]
+      properties:
+        estado: { type: string, enum: [ACTIVO, PAUSADO] }
+        motivo: { type: string, maxLength: 300 }
+        version: { type: integer, minimum: 1 }
+    PropuestaDeDestino:
+      type: object
+      additionalProperties: false
+      required: [propuestaId, destino, anfitrion, propuestaPor, propuestaEn, laPropuseYo]
+      properties:
+        propuestaId: { type: string, format: uuid }
+        destino: { type: string }
+        anfitrion: { type: string, description: El dominio tal como lo interpreta el navegador }
+        motivo: { type: [string, 'null'] }
+        propuestaPor: { type: string, format: uuid }
+        propuestaEn: { type: string, format: date-time }
+        laPropuseYo: { type: boolean, description: Si quien consulta la propuso (no puede decidirla) }
+    Enlace:
+      type: object
+      additionalProperties: false
+      required: [enlaceId, codigo, nombre, situacion, version, creadoPor, creadoEn, actualizadoEn]
+      properties:
+        enlaceId: { type: string, format: uuid }
+        codigo: { type: string }
+        nombre: { type: string }
+        situacion: { $ref: '#/components/schemas/SituacionDeEnlace' }
+        destinoVigente: { type: [string, 'null'] }
+        venceEn: { type: [string, 'null'], format: date-time }
+        urlCorta: { type: [string, 'null'], description: Para compartir. Null mientras no haya dominio configurado (ENLACES_URL_BASE) }
+        urlDelQr: { type: [string, 'null'], description: Lo que va dentro del QR. Null mientras no haya dominio configurado }
+        propuestaPendiente:
+          oneOf:
+            - { $ref: '#/components/schemas/PropuestaDeDestino' }
+            - { type: 'null' }
+        version: { type: integer }
+        creadoPor: { type: string, format: uuid }
+        creadoEn: { type: string, format: date-time }
+        actualizadoEn: { type: string, format: date-time }
+    PaginaDeEnlaces:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Enlace' } }
+        proximoFecha: { type: [string, 'null'], format: date-time }
+        proximoId: { type: [string, 'null'], format: uuid }
+    CambioDeEnlace:
+      type: object
+      additionalProperties: false
+      required: [cambioId, accion, hechoPor, hechoEn]
+      properties:
+        cambioId: { type: string, format: uuid }
+        accion: { type: string, enum: [CREADO, DATOS_EDITADOS, DESTINO_PROPUESTO, DESTINO_PUBLICADO, DESTINO_RECHAZADO, PAUSADO, REANUDADO] }
+        antes: { type: [string, 'null'] }
+        despues: { type: [string, 'null'] }
+        motivo: { type: [string, 'null'] }
+        hechoPor: { type: string, format: uuid }
+        hechoEn: { type: string, format: date-time }
+    PaginaDeHistorialDeEnlace:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/CambioDeEnlace' } }
+        proximoFecha: { type: [string, 'null'], format: date-time }
+        proximoId: { type: [string, 'null'], format: uuid }
     Monto:
       type: string
       pattern: '^-?\d+\.\d{2}$'
@@ -3154,8 +3487,16 @@ components:
           type: [string, 'null']
           format: uuid
           description: >-
-            3.0.0 · donde se retira (`listarSucursalesDeSocio`). ACTIVA y del mismo negocio, o AP-CU139-11. Sin ella, la entrega se
+            4.0.0 · donde se retira (`listarSucursalesDeSocio`). ACTIVA y del mismo negocio, o AP-CU139-11. Sin ella, la entrega se
             coordina por chat con el negocio.
+        evidenciaMfa:
+          type: [string, 'null']
+          format: password
+          maxLength: 4096
+          description: >-
+            4.0.0 · la confirmacion con segundo factor de ESTA compra: la entrega `identidad` al resolver el reto que se
+            abre con `POST /billetera/compras/destino` y la misma `Idempotency-Key` que lleva este pedido. Toda compra la
+            necesita. Publicidad la pasa a nucleo-financiero, que la verifica y la consume; no se guarda ni se registra.
     SalidaCompra:
       type: object
       additionalProperties: false
@@ -3169,7 +3510,7 @@ components:
         monto:         { $ref: '#/components/schemas/PrecioDelCatalogo' }
         venceEn:       { type: [string, 'null'], format: date-time }
         sucursal:
-          description: '3.0.0 · donde se retira; null si no se eligio.'
+          description: '4.0.0 · donde se retira; null si no se eligio.'
           oneOf:
             - { $ref: '#/components/schemas/Sucursal' }
             - { type: 'null' }
@@ -3336,16 +3677,16 @@ components:
         calificacion:
           description: 1.3.0 · el agregado de las resenas PUBLICADAS del producto.
           $ref: '#/components/schemas/CalificacionResumida'
-        guardada: { type: boolean, description: '3.0.0 · si quien consulta la tiene en sus guardados' }
+        guardada: { type: boolean, description: '4.0.0 · si quien consulta la tiene en sus guardados' }
         cercania:
-          description: '3.0.0 · la sucursal activa mas cercana; solo si se pidio con `lat` y `lon`, null si el negocio no tiene ninguna.'
+          description: '4.0.0 · la sucursal activa mas cercana; solo si se pidio con `lat` y `lon`, null si el negocio no tiene ninguna.'
           oneOf:
             - { $ref: '#/components/schemas/CercaniaDeLaOferta' }
             - { type: 'null' }
         fotos:
           type: array
           maxItems: 10
-          description: '3.0.0 · SOLO en `verPublicacionDeAliado`; las aprobadas, con la portada primera. En los listados no viene.'
+          description: '4.0.0 · SOLO en `verPublicacionDeAliado`; las aprobadas, con la portada primera. En los listados no viene.'
           items: { $ref: '#/components/schemas/FotoDeLaTienda' }
     AliadoDelCatalogo:
       type: object
@@ -3552,11 +3893,11 @@ components:
         creadaEn: { type: string, format: date-time }
         puedeCalificar: { type: boolean, description: Indicio para la app; el servidor re-verifica (R-PUB-10) }
         resenaId: { type: [string, 'null'], format: uuid }
-        venceEn: { type: [string, 'null'], format: date-time, description: '3.0.0 · hasta cuando el saldo queda apartado' }
-        entregadaEn: { type: [string, 'null'], format: date-time, description: '3.0.0 · cuando se confirmo la entrega' }
-        puedeRetirar: { type: boolean, description: '3.0.0 · si corresponde ofrecer «Mostrar codigo»; el servidor re-verifica' }
+        venceEn: { type: [string, 'null'], format: date-time, description: '4.0.0 · hasta cuando el saldo queda apartado' }
+        entregadaEn: { type: [string, 'null'], format: date-time, description: '4.0.0 · cuando se confirmo la entrega' }
+        puedeRetirar: { type: boolean, description: '4.0.0 · si corresponde ofrecer «Mostrar codigo»; el servidor re-verifica' }
         sucursal:
-          description: '3.0.0 · donde se retira; null si no se eligio.'
+          description: '4.0.0 · donde se retira; null si no se eligio.'
           oneOf:
             - { $ref: '#/components/schemas/Sucursal' }
             - { type: 'null' }
@@ -4158,8 +4499,8 @@ components:
         estado: { type: string, enum: [RETENIDA, ENTREGA_CONFIRMADA, PAGADA, CANCELADA, VENCIDA, PAGO_FALLIDO] }
         creadaEn: { type: string, format: date-time }
         entregadaEn: { type: [string, 'null'], format: date-time }
-        venceEn: { type: [string, 'null'], format: date-time, description: '3.0.0 · hasta cuando se puede confirmar la entrega' }
-        sucursal: { type: [string, 'null'], description: '3.0.0 · nombre de la sucursal elegida para retirar' }
+        venceEn: { type: [string, 'null'], format: date-time, description: '4.0.0 · hasta cuando se puede confirmar la entrega' }
+        sucursal: { type: [string, 'null'], description: '4.0.0 · nombre de la sucursal elegida para retirar' }
     PaginaDeVentasDelSocio:
       type: object
       additionalProperties: false

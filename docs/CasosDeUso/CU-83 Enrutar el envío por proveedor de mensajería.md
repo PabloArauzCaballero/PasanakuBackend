@@ -106,6 +106,8 @@ export const ErroresCU83 = {
   YA_RESUELTO: 'AP-CU83-14',
   EL_PROVEEDOR_CAMBIO: 'AP-CU83-15',
   SEGUNDO_FACTOR_INVALIDO: 'AP-CU83-16',
+  SIN_CONEXION_REAL: 'AP-CU83-17',
+  CLAVE_YA_USADA: 'AP-CU83-18',
 } as const
 ```
 
@@ -127,6 +129,8 @@ export const ErroresCU83 = {
 | `YA_RESUELTO` | Otra persona ya lo aprobó o rechazó (409) |
 | `EL_PROVEEDOR_CAMBIO` | El proveedor cambió después de la propuesta; hay que proponer de nuevo (409) |
 | `SEGUNDO_FACTOR_INVALIDO` | La evidencia falta, venció, ya se usó o no corresponde a este acto (422) |
+| `SIN_CONEXION_REAL` | Encender, fuera de TEST, un proveedor que solo tiene el simulador (422) |
+| `CLAVE_YA_USADA` | La clave de idempotencia es de otro pedido o de otra persona (409) |
 
 **Intentos de envío para Auditoría (backoffice carril A · A6).** `GET /notificaciones/envios`
 (`listarEnvios`, `AUDITORIA_LEER`) lista cada envío con su estado, proveedor, orden, intentos y máximo,

@@ -55,6 +55,33 @@ public record HorarioDeAtencion(
         throw new IllegalStateException("El calendario no deja horas de atencion: revisar feriados y horario");
     }
 
+    /** El momento que quedo {@code plazo} horas de atencion antes de {@code fin}: la vuelta de {@link #sumar}. */
+    public OffsetDateTime restar(OffsetDateTime fin, Duration plazo) {
+        Duration falta = plazo;
+        ZonedDateTime cursor = fin.atZoneSameInstant(zona);
+        LocalDate limite = cursor.toLocalDate().minusYears(1);
+        for (LocalDate dia = cursor.toLocalDate(); dia.isAfter(limite); dia = dia.minusDays(1)) {
+            if (!seAtiende(dia)) {
+                continue;
+            }
+            ZonedDateTime abre = dia.atTime(desde).atZone(zona);
+            ZonedDateTime cierra = dia.atTime(hasta).atZone(zona);
+            if (cierra.isAfter(cursor)) {
+                cierra = cursor;
+            }
+            if (!abre.isBefore(cierra)) {
+                continue;
+            }
+            Duration tramo = Duration.between(abre, cierra);
+            // Justo en la apertura equivale al cierre anterior, que es lo que habria dado sumar.
+            if (falta.compareTo(tramo) < 0) {
+                return cierra.minus(falta).toOffsetDateTime().withOffsetSameInstant(ZoneOffset.UTC);
+            }
+            falta = falta.minus(tramo);
+        }
+        throw new IllegalStateException("El calendario no deja horas de atencion: revisar feriados y horario");
+    }
+
     /** Horas de atencion entre dos momentos; cero si {@code fin} no es posterior. */
     public Duration entre(OffsetDateTime inicio, OffsetDateTime fin) {
         ZonedDateTime a = inicio.atZoneSameInstant(zona);

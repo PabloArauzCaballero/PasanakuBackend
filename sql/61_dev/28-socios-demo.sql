@@ -73,6 +73,30 @@ BEGIN
   END IF;
 END $siembra$;
 
+-- SINTETICO · ANUNCIANTE GLOBAL para los tres usuarios del portal: trae PORTAL_SOCIO; sin él entran como PARTICIPANTE y el portal responde 403. Lo firma el operador sintético.
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO asignacion_rol (id, usuario_id, rol_id, ambito, ambito_id, otorgada_por, otorgada_en, vigente_hasta) VALUES
+      ('5a5d0000-0000-4000-8000-0000000002d1', (SELECT id FROM usuario WHERE codigo_publico = 'SINT-SOC-ADM'), (SELECT id FROM rol WHERE codigo = 'ANUNCIANTE'), 'GLOBAL', NULL, (SELECT id FROM usuario WHERE codigo_publico = 'SINT-SOC-OPE'), now() - interval '1 hour', NULL),
+      ('5a5d0000-0000-4000-8000-0000000002d2', (SELECT id FROM usuario WHERE codigo_publico = 'SINT-SOC-VEN'), (SELECT id FROM rol WHERE codigo = 'ANUNCIANTE'), 'GLOBAL', NULL, (SELECT id FROM usuario WHERE codigo_publico = 'SINT-SOC-OPE'), now() - interval '1 hour', NULL),
+      ('5a5d0000-0000-4000-8000-0000000002d3', (SELECT id FROM usuario WHERE codigo_publico = 'SINT-SOC-ATE'), (SELECT id FROM rol WHERE codigo = 'ANUNCIANTE'), 'GLOBAL', NULL, (SELECT id FROM usuario WHERE codigo_publico = 'SINT-SOC-OPE'), now() - interval '1 hour', NULL)
+    ON CONFLICT (id) DO NOTHING;
+  END IF;
+END $siembra$;
+
+-- MARCADOR de TOTP (no autentica nada), igual que en 22: R-SEG-10 le exige TOTP a un rol operativo. El secreto es un literal de demostración; para entrar hay que enrolar uno real.
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO factor_mfa (id, usuario_id, tipo, secreto_cifrado, activo, es_principal, confirmado_en, version_llave) VALUES
+      ('5a5d0000-0000-4000-8000-0000000003d1', (SELECT id FROM usuario WHERE codigo_publico = 'SINT-SOC-ADM'), 'TOTP', 'enc:v1:demo-totp-socio-1', TRUE, TRUE, now() - interval '1 hour', 1),
+      ('5a5d0000-0000-4000-8000-0000000003d2', (SELECT id FROM usuario WHERE codigo_publico = 'SINT-SOC-VEN'), 'TOTP', 'enc:v1:demo-totp-socio-2', TRUE, TRUE, now() - interval '1 hour', 1),
+      ('5a5d0000-0000-4000-8000-0000000003d3', (SELECT id FROM usuario WHERE codigo_publico = 'SINT-SOC-ATE'), 'TOTP', 'enc:v1:demo-totp-socio-3', TRUE, TRUE, now() - interval '1 hour', 1)
+    ON CONFLICT (id) DO NOTHING;
+  END IF;
+END $siembra$;
+
 -- SINTETICO · una pieza APROBADA y una PENDIENTE de moderación (CU-112).
 DO $siembra$
 BEGIN
@@ -110,3 +134,21 @@ BEGIN
     ON CONFLICT (id) DO NOTHING;
   END IF;
 END $siembra$;
+
+-- SINTETICO · expediente APROBADO de los tres aliados de demostración (semilla 21). La tienda solo muestra y vende lo de un negocio verificado (R-PUB-12): sin esto sus productos no aparecen.
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO expediente_kyb_socio (id, socio_comercial_id, estado, cribado_id, resultado_cribado, kyc_representante_aprobado, abierto_por, resuelto_por, resuelto_en, clave_idempotencia, creado_en, actualizado_en) VALUES
+      ('5a5d0000-0000-4000-8000-0000000001e1', 'c47a0000-0000-4000-8000-0000000000a1', 'APROBADO', '5a5d0000-0000-4000-8000-0000000001f1', 'SIN_COINCIDENCIA', TRUE, '5a5d0000-0000-4000-8000-000000000004', '5a5d0000-0000-4000-8000-000000000005', now(), 'demo-aliado-expediente-001', now(), now()),
+      ('5a5d0000-0000-4000-8000-0000000001e2', 'c47a0000-0000-4000-8000-0000000000a2', 'APROBADO', '5a5d0000-0000-4000-8000-0000000001f2', 'SIN_COINCIDENCIA', TRUE, '5a5d0000-0000-4000-8000-000000000004', '5a5d0000-0000-4000-8000-000000000005', now(), 'demo-aliado-expediente-002', now(), now()),
+      ('5a5d0000-0000-4000-8000-0000000001e3', 'c47a0000-0000-4000-8000-0000000000a3', 'APROBADO', '5a5d0000-0000-4000-8000-0000000001f3', 'SIN_COINCIDENCIA', TRUE, '5a5d0000-0000-4000-8000-000000000004', '5a5d0000-0000-4000-8000-000000000005', now(), 'demo-aliado-expediente-003', now(), now())
+    ON CONFLICT (id) DO NOTHING;
+  END IF;
+END $siembra$;
+
+-- SINTETICO · el paquete GENERAL de los tres aliados de demostración: con expediente no se publica sin paquete vigente (R-PUB-31). Si ya tienen uno, no escribe nada.
+INSERT INTO paquete_asignado_socio (id, socio_comercial_id, paquete_socio_id, clave_idempotencia, vigente_desde)
+SELECT ('5a5d0000-0000-4000-8000-0000000001d' || n)::uuid, ('c47a0000-0000-4000-8000-0000000000a' || n)::uuid, 'e7000000-0000-4000-8000-000000000001', 'demo:paquete:aliado:' || n, now()
+  FROM generate_series(1, 3) AS n
+ WHERE NOT EXISTS (SELECT 1 FROM paquete_asignado_socio p WHERE p.socio_comercial_id = ('c47a0000-0000-4000-8000-0000000000a' || n)::uuid AND p.vigente_hasta IS NULL);

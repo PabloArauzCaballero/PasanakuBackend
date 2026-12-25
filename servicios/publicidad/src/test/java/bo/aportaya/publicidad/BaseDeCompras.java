@@ -2,17 +2,21 @@ package bo.aportaya.publicidad;
 
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
-import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.EntradaCompra;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.Vista;
 import bo.aportaya.publicidad.aplicacion.CU167EntregarConCodigo;
+import bo.aportaya.publicidad.aplicacion.EsperaDeReintentos;
 import bo.aportaya.publicidad.consumo.ConsumidorDeLiberacionesKafka;
 import bo.aportaya.publicidad.infraestructura.CodigosDeEntregaRepositorio;
 import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio;
 import bo.aportaya.publicidad.infraestructura.SucursalesRepositorio;
+import bo.aportaya.publicidad.socios.aplicacion.AutorizacionDeEntrega;
+import bo.aportaya.publicidad.socios.aplicacion.RolesDelSocio;
+import bo.aportaya.publicidad.socios.infraestructura.VinculosDelSocioRepositorio;
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Optional;
@@ -29,6 +33,9 @@ abstract class BaseDeCompras extends BaseDeLaTienda {
     static final String SECRETO = "secreto-sintetico-de-las-pruebas-de-entrega";
 
     DobleDeNucleo nucleo;
+    /** Cuanto adelanta el reloj del servicio: para llegar a un reintento o a un vencimiento sin esperar. */
+    Duration adelanto = Duration.ZERO;
+
     CU139ComprarAAliado cu139;
     ConsumidorDeLiberacionesKafka consumidor;
     UUID socio;
@@ -47,8 +54,10 @@ abstract class BaseDeCompras extends BaseDeLaTienda {
                 nucleo,
                 new CU167EntregarConCodigo(new CodigosDeEntregaRepositorio(), SECRETO, Duration.ofMinutes(10), 5),
                 new SucursalesRepositorio(),
+                new AutorizacionDeEntrega(new RolesDelSocio(new VinculosDelSocioRepositorio())),
+                new EsperaDeReintentos(Duration.ofMinutes(1), Duration.ofMinutes(30), 3),
                 transaccion.getTransactionManager(),
-                Reloj.delSistema(),
+                () -> Instant.now().plus(adelanto),
                 7);
         consumidor = new ConsumidorDeLiberacionesKafka(datos, cu139, transaccion.getTransactionManager());
         socio = fixtura.socio("ACTIVO");
@@ -58,7 +67,7 @@ abstract class BaseDeCompras extends BaseDeLaTienda {
         representante = fixtura.usuario();
         dslFixtura.execute(
                 """
-                INSERT INTO publicidad.representante_socio_comercial (id, socio_comercial_id, usuario_id, estado, registrado_por, creado_en) VALUES (gen_random_uuid(), ?, ?, 'ACTIVO', ?, now())
+                INSERT INTO publicidad.representante_socio_comercial (id, socio_comercial_id, usuario_id, estado, rol, registrado_por, creado_en) VALUES (gen_random_uuid(), ?, ?, 'ACTIVO', 'VENTAS', ?, now())
                 """,
                 socio,
                 representante,
@@ -70,7 +79,8 @@ abstract class BaseDeCompras extends BaseDeLaTienda {
 
     Vista comprar(String clave, UUID publicacion, String monto) {
         return cu139.comprar(
-                new EntradaCompra(publicacion, billetera, new BigDecimal(monto), "BOB", Optional.empty()),
+                new EntradaCompra(
+                        publicacion, billetera, new BigDecimal(monto), "BOB", Optional.empty(), Optional.empty()),
                 clave,
                 contextoDe(comprador));
     }
@@ -143,7 +153,13 @@ abstract class BaseDeCompras extends BaseDeLaTienda {
 
     Vista comprarEn(UUID publicacion, UUID sucursal) {
         return cu139.comprar(
-                new EntradaCompra(publicacion, billetera, new BigDecimal("120.00"), "BOB", Optional.of(sucursal)),
+                new EntradaCompra(
+                        publicacion,
+                        billetera,
+                        new BigDecimal("120.00"),
+                        "BOB",
+                        Optional.of(sucursal),
+                        Optional.empty()),
                 UUID.randomUUID().toString(),
                 contextoDe(comprador));
     }

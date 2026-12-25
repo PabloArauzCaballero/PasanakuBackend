@@ -9,7 +9,7 @@
     "licencia": "No aplica: contenido propio del proyecto, sin datos de terceros.",
     "autor": "MKT Ola 2 · lote L1 (L1.M20)"
   },
-  "advertencia": "SOLO DEV Y TEST. La razón social dice «de demostración», el NIT y la matrícula llevan el prefijo DEMO-SOCIO-, los correos usan el dominio reservado .invalid y los teléfonos son de la serie sintética +591700092xx. Los documentos y la imagen apuntan a claves de objeto que no existen en ningún almacén: la descarga responde 503/404, que es lo esperado en una demo sin MinIO. El cribado es un identificador inventado (no hay cribado real en cumplimiento). El nivel KYC COMPLETO del ADMIN es una asignación de la semilla, no el resultado de una verificación. Sin credenciales: el acceso al portal lo da la invitación de identidad (lote L3).",
+  "advertencia": "SOLO DEV Y TEST. La razón social dice «de demostración», el NIT y la matrícula llevan el prefijo DEMO-SOCIO-, los correos usan el dominio reservado .invalid y los teléfonos son de la serie sintética +591700092xx. Los documentos apuntan a claves de objeto que no existen en ningún almacén: su descarga responde 503/404, que es lo esperado. Las imágenes son ilustraciones 3D propias del proyecto (herramientas/iconos-3d/PROCEDENCIA.md, licencia propia). El contenedor `minio_bucket` del entorno de desarrollo las copia al almacén con la clave `demo/<categoría>`; publicidad las sirve en `/publicidad/imagenes/{piezaId}`. El cribado es un identificador inventado (no hay cribado real en cumplimiento). El nivel KYC COMPLETO del ADMIN es una asignación de la semilla, no el resultado de una verificación. Sin credenciales: el acceso al portal lo da la invitación de identidad (lote L3).",
   "nota": "Identificadores estables (prefijo 5a5d0000-) y ON CONFLICT DO NOTHING: la segunda corrida no inserta nada. El orden respeta R-PUB-12 (el trigger también corre en el INSERT): el socio entra POSTULADO, después su expediente APROBADO (cribado limpio, KYC, abierto por un operador y resuelto por OTRO, que no es el representante legal) y recién entonces un UPDATE lo pasa a ACTIVO (solo si sigue POSTULADO, así la segunda corrida no escribe nada). El paquete (E7) entra antes que los productos: R-PUB-31 lo exige para publicar.",
   "bloques": [
     {
@@ -275,6 +275,132 @@
       ]
     },
     {
+      "tabla": "asignacion_rol",
+      "conflicto": [
+        "id"
+      ],
+      "comentario": "SINTETICO · ANUNCIANTE GLOBAL para los tres usuarios del portal: trae PORTAL_SOCIO; sin él entran como PARTICIPANTE y el portal responde 403. Lo firma el operador sintético.",
+      "filas": [
+        {
+          "id": "5a5d0000-0000-4000-8000-0000000002d1",
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-SOC-ADM"
+          },
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ANUNCIANTE"
+          },
+          "ambito": "GLOBAL",
+          "ambito_id": null,
+          "otorgada_por": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-SOC-OPE"
+          },
+          "otorgada_en": {
+            "$sql": "now() - interval '1 hour'"
+          },
+          "vigente_hasta": null
+        },
+        {
+          "id": "5a5d0000-0000-4000-8000-0000000002d2",
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-SOC-VEN"
+          },
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ANUNCIANTE"
+          },
+          "ambito": "GLOBAL",
+          "ambito_id": null,
+          "otorgada_por": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-SOC-OPE"
+          },
+          "otorgada_en": {
+            "$sql": "now() - interval '1 hour'"
+          },
+          "vigente_hasta": null
+        },
+        {
+          "id": "5a5d0000-0000-4000-8000-0000000002d3",
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-SOC-ATE"
+          },
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ANUNCIANTE"
+          },
+          "ambito": "GLOBAL",
+          "ambito_id": null,
+          "otorgada_por": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-SOC-OPE"
+          },
+          "otorgada_en": {
+            "$sql": "now() - interval '1 hour'"
+          },
+          "vigente_hasta": null
+        }
+      ]
+    },
+    {
+      "tabla": "factor_mfa",
+      "conflicto": [
+        "id"
+      ],
+      "comentario": "MARCADOR de TOTP (no autentica nada), igual que en 22: R-SEG-10 le exige TOTP a un rol operativo. El secreto es un literal de demostración; para entrar hay que enrolar uno real.",
+      "filas": [
+        {
+          "id": "5a5d0000-0000-4000-8000-0000000003d1",
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-SOC-ADM"
+          },
+          "tipo": "TOTP",
+          "secreto_cifrado": "enc:v1:demo-totp-socio-1",
+          "activo": true,
+          "es_principal": true,
+          "confirmado_en": {
+            "$sql": "now() - interval '1 hour'"
+          },
+          "version_llave": 1
+        },
+        {
+          "id": "5a5d0000-0000-4000-8000-0000000003d2",
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-SOC-VEN"
+          },
+          "tipo": "TOTP",
+          "secreto_cifrado": "enc:v1:demo-totp-socio-2",
+          "activo": true,
+          "es_principal": true,
+          "confirmado_en": {
+            "$sql": "now() - interval '1 hour'"
+          },
+          "version_llave": 1
+        },
+        {
+          "id": "5a5d0000-0000-4000-8000-0000000003d3",
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-SOC-ATE"
+          },
+          "tipo": "TOTP",
+          "secreto_cifrado": "enc:v1:demo-totp-socio-3",
+          "activo": true,
+          "es_principal": true,
+          "confirmado_en": {
+            "$sql": "now() - interval '1 hour'"
+          },
+          "version_llave": 1
+        }
+      ]
+    },
+    {
       "tabla": "pieza_creativa",
       "conflicto": [
         "id"
@@ -392,6 +518,79 @@
           }
         }
       ]
+    },
+    {
+      "tabla": "expediente_kyb_socio",
+      "conflicto": [
+        "id"
+      ],
+      "comentario": "SINTETICO · expediente APROBADO de los tres aliados de demostración (semilla 21). La tienda solo muestra y vende lo de un negocio verificado (R-PUB-12): sin esto sus productos no aparecen.",
+      "filas": [
+        {
+          "id": "5a5d0000-0000-4000-8000-0000000001e1",
+          "socio_comercial_id": "c47a0000-0000-4000-8000-0000000000a1",
+          "estado": "APROBADO",
+          "cribado_id": "5a5d0000-0000-4000-8000-0000000001f1",
+          "resultado_cribado": "SIN_COINCIDENCIA",
+          "kyc_representante_aprobado": true,
+          "abierto_por": "5a5d0000-0000-4000-8000-000000000004",
+          "resuelto_por": "5a5d0000-0000-4000-8000-000000000005",
+          "resuelto_en": {
+            "$sql": "now()"
+          },
+          "clave_idempotencia": "demo-aliado-expediente-001",
+          "creado_en": {
+            "$sql": "now()"
+          },
+          "actualizado_en": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "5a5d0000-0000-4000-8000-0000000001e2",
+          "socio_comercial_id": "c47a0000-0000-4000-8000-0000000000a2",
+          "estado": "APROBADO",
+          "cribado_id": "5a5d0000-0000-4000-8000-0000000001f2",
+          "resultado_cribado": "SIN_COINCIDENCIA",
+          "kyc_representante_aprobado": true,
+          "abierto_por": "5a5d0000-0000-4000-8000-000000000004",
+          "resuelto_por": "5a5d0000-0000-4000-8000-000000000005",
+          "resuelto_en": {
+            "$sql": "now()"
+          },
+          "clave_idempotencia": "demo-aliado-expediente-002",
+          "creado_en": {
+            "$sql": "now()"
+          },
+          "actualizado_en": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "5a5d0000-0000-4000-8000-0000000001e3",
+          "socio_comercial_id": "c47a0000-0000-4000-8000-0000000000a3",
+          "estado": "APROBADO",
+          "cribado_id": "5a5d0000-0000-4000-8000-0000000001f3",
+          "resultado_cribado": "SIN_COINCIDENCIA",
+          "kyc_representante_aprobado": true,
+          "abierto_por": "5a5d0000-0000-4000-8000-000000000004",
+          "resuelto_por": "5a5d0000-0000-4000-8000-000000000005",
+          "resuelto_en": {
+            "$sql": "now()"
+          },
+          "clave_idempotencia": "demo-aliado-expediente-003",
+          "creado_en": {
+            "$sql": "now()"
+          },
+          "actualizado_en": {
+            "$sql": "now()"
+          }
+        }
+      ]
+    },
+    {
+      "comentario": "SINTETICO · el paquete GENERAL de los tres aliados de demostración: con expediente no se publica sin paquete vigente (R-PUB-31). Si ya tienen uno, no escribe nada.",
+      "sql": "INSERT INTO paquete_asignado_socio (id, socio_comercial_id, paquete_socio_id, clave_idempotencia, vigente_desde)\nSELECT ('5a5d0000-0000-4000-8000-0000000001d' || n)::uuid, ('c47a0000-0000-4000-8000-0000000000a' || n)::uuid, 'e7000000-0000-4000-8000-000000000001', 'demo:paquete:aliado:' || n, now()\n  FROM generate_series(1, 3) AS n\n WHERE NOT EXISTS (SELECT 1 FROM paquete_asignado_socio p WHERE p.socio_comercial_id = ('c47a0000-0000-4000-8000-0000000000a' || n)::uuid AND p.vigente_hasta IS NULL);"
     }
   ]
 }

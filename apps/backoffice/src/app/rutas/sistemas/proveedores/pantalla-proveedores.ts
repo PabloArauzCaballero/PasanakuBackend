@@ -18,6 +18,7 @@ import { CajonProveedor } from './cajon-proveedor'
 import { DialogoAltaProveedor } from './dialogo-alta-proveedor'
 import { DialogoProponerCambio } from './dialogo-proponer-cambio'
 import { DialogoResolverCambio } from './dialogo-resolver-cambio'
+import { CAMBIOS_DE_PROVEEDOR_HABILITADOS } from './dominio/cambios-de-proveedor'
 import { COLUMNAS, EXPORTABLES, type FilaDeProveedor as Fila } from './dominio/columnas-de-proveedores'
 import type { ProveedorDeMensajeriaResumen } from './dominio/alta-de-proveedor'
 import { adaptadorDe, costoDe, enlaceSeguro, errorDe, estadoDe, latenciaDe, resumenDeCambio, saludDe, SIN_MEDICION, tonoDeSalud, type AccionDeProveedor, type ProveedorConOperacion } from './dominio/operacion-de-proveedor'
@@ -41,7 +42,7 @@ import { PanelDeCambios } from './panel-de-cambios'
         <ap-boton acciones variante="primario" icono="mas" (pulsado)="abrirAlta()">Dar de alta proveedor</ap-boton>
       </ap-cabecera-de-pagina>
       @if (aviso(); as a) { <div role="status"><ap-alerta tono="ok" [titulo]="a.titulo">{{ a.texto }}</ap-alerta></div> }
-      <ap-panel-de-cambios [cambios]="cambios()" [puedeResolver]="administra()" (resolver)="resolviendo.set($event)" />
+      <ap-panel-de-cambios [cambios]="cambios()" [puedeResolver]="administra() && habilitado" (resolver)="resolviendo.set($event)" />
       <ap-cifras-de-sistemas etiqueta="Resumen de proveedores" [cifras]="cifras()" [carga]="carga()" />
       @if (sinOperacion()) { <ap-alerta tono="aviso" titulo="No pudimos ver cómo están respondiendo">La lista está completa, pero faltan la conexión en uso y las mediciones. Actualizá en un momento.</ap-alerta> }
       @else if (sinMetricas()) { <ap-alerta tono="aviso" titulo="Sin datos de velocidad ni de errores">La herramienta que los mide no contestó. Lo demás está al día.</ap-alerta> }
@@ -69,10 +70,10 @@ import { PanelDeCambios } from './panel-de-cambios'
         }
         <p>El verificador de identidad no figura en esta lista: su servicio todavía no informa cuál usa.</p>
       </section>
-      <ap-cajon-proveedor [proveedor]="elegido()" [cambios]="cambios()" [puedePedir]="administra()" [(abierto)]="fichaAbierta" (pedir)="pidiendo.set($event)" />
+      <ap-cajon-proveedor [proveedor]="elegido()" [cambios]="cambios()" [puedePedir]="administra()" [habilitado]="habilitado" [(abierto)]="fichaAbierta" (pedir)="pidiendo.set($event)" />
       @if (altaAbierta()) { <ap-dialogo-alta-proveedor (cerrar)="altaAbierta.set(false)" (creado)="creado($event)" /> }
       @if (pidiendo(); as accion) { @if (elegido(); as p) { <ap-dialogo-proponer-cambio [proveedor]="p" [accion]="accion" [todos]="filas()" (cerrar)="pidiendo.set(null)" (propuesto)="propuesto($event)" /> } }
-      @if (resolviendo(); as r) { <ap-dialogo-resolver-cambio [cambio]="r.cambio" [aprueba]="r.aprueba" (cerrar)="resolviendo.set(null)" (resuelto)="resuelto($event)" /> }
+      @if (resolviendo(); as r) { <ap-dialogo-resolver-cambio [cambio]="r.cambio" [aprueba]="r.aprueba" [todos]="filas()" (cerrar)="resolviendo.set(null)" (resuelto)="resuelto($event)" /> }
     </section>
   `,
   styles: `
@@ -101,6 +102,7 @@ export class PantallaProveedores {
   private readonly sesion = inject(Sesion)
   /** Solo decide qué se ofrece: el permiso lo exige el servidor (regla 95.6.1). */
   protected readonly administra = computed(() => this.sesion.permisos().includes('ADMIN_PLATAFORMA'))
+  protected readonly habilitado = inject(CAMBIOS_DE_PROVEEDOR_HABILITADOS)
   protected readonly altaAbierta = signal(false)
   protected readonly aviso = signal<{ titulo: string; texto: string } | null>(null)
   protected readonly fichaAbierta = signal(false)

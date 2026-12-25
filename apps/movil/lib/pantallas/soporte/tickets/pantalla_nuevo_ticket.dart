@@ -94,7 +94,8 @@ class _Estado extends ConsumerState<PantallaNuevoTicket> {
       if (mounted) {
         context.pushReplacement('$rutaMisTickets/${Uri.encodeComponent(t.id)}');
       }
-    } on FalloDeSoporte catch (f) {
+    } on Object catch (e) {
+      final f = FalloDeSoporte.de(e);
       if (f.definitivo) claves.cerrar(formulario);
       if (mounted) setState(() => _error = f);
     } finally {

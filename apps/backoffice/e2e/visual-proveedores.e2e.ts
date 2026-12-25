@@ -28,9 +28,9 @@ const COSTOS = [{ proveedorId: uuid(10), costoTotal: '1840.50', moneda: 'BOB' }]
 const operacion = (tablerosUrl: string | null) => ({
   metricasDisponibles: true, ventanaDeMedicionHoras: 24, consumoDesde: '2026-11-25T00:00:00Z', tablerosUrl,
   proveedores: [
-    { proveedorId: uuid(1), adaptador: 'GMAIL_API', adaptadorReal: true, encendido: true, encendidoPor: 'ENTORNO', latenciaP95Ms: 1240, errorPorcentaje: '8.00', envios: 1250, fallidos: 100, costos: [{ monto: '0.0000', moneda: 'BOB' }] },
-    { proveedorId: uuid(2), adaptador: 'FCM', adaptadorReal: true, encendido: true, encendidoPor: 'OPERADORES', latenciaP95Ms: 310, errorPorcentaje: '0.00', envios: 4830, fallidos: 0, costos: [] },
-    { proveedorId: uuid(3), adaptador: 'SIMULADO', adaptadorReal: false, encendido: true, encendidoPor: 'OPERADORES', envios: 25, fallidos: 0, costos: [{ monto: '5.2500', moneda: 'BOB' }] },
+    { proveedorId: uuid(1), adaptador: 'GMAIL_API', adaptadorReal: true, encendido: true, encendidoPor: 'ENTORNO', sePuedeEncender: false, latenciaP95Ms: 1240, errorPorcentaje: '8.00', envios: 1250, fallidos: 100, costos: [{ monto: '0.0000', moneda: 'BOB' }] },
+    { proveedorId: uuid(2), adaptador: 'FCM', adaptadorReal: true, encendido: true, encendidoPor: 'OPERADORES', sePuedeEncender: true, latenciaP95Ms: 310, errorPorcentaje: '0.00', envios: 4830, fallidos: 0, costos: [] },
+    { proveedorId: uuid(3), adaptador: 'SIMULADO', adaptadorReal: false, encendido: true, encendidoPor: 'OPERADORES', sePuedeEncender: true, envios: 25, fallidos: 0, costos: [{ monto: '5.2500', moneda: 'BOB' }] },
   ],
 })
 const CAMBIOS = [

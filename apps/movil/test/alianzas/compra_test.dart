@@ -4,6 +4,7 @@ import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
 import 'package:aportaya_movil/pantallas/alianzas/pantalla_publicacion.dart';
+import 'package:aportaya_movil/proveedores/idempotencia.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -72,12 +73,13 @@ Future<_Contador> _montar(
   ({Dio dio, DioAdapter adaptador}) simulado, {
   bool conCuenta = true,
   List<Map<String, dynamic>> sucursales = const [],
+  int estadoDeSucursales = 200,
 }) async {
   final (:dio, :adaptador) = simulado;
   adaptador.onGet('/publicidad/catalogo/$_pub', (s) => s.reply(200, _oferta()));
   adaptador.onGet(
     '/publicidad/socios/$socioA/sucursales',
-    (s) => s.reply(200, {'items': sucursales}),
+    (s) => s.reply(estadoDeSucursales, {'items': sucursales}),
   );
   adaptador.onGet(
     '/billetera/cuentas/propia',
@@ -314,6 +316,98 @@ void main() {
       await asentar(t);
       expect(find.textContaining('Esa sucursal ya no entrega'), findsOneWidget);
       expect(find.textContaining('texto crudo'), findsNothing);
+    },
+  );
+
+  /// Repetir una clave devuelve la compra anterior con 201, en el estado que esté (R2, P1).
+  Future<_Contador> comprarCon(WidgetTester t, String estado) async {
+    final simulado = dioSimulado();
+    simulado.adaptador.onPost(
+      '/publicidad/compras',
+      (s) => s.reply(201, {..._salida(), 'estado': estado}),
+      data: Matchers.any,
+    );
+    final contador = await _montar(t, simulado);
+    await _abrirHoja(t);
+    await t.tap(find.text('Comprar por Bs 85,00'));
+    await asentar(t);
+    return contador;
+  }
+
+  final seguimiento = find.text(
+    'destino:/alianzas/tienda/mis-compras/$_compra',
+  );
+
+  for (final (estado, aviso) in [
+    ('RETENIDA', 'Compra hecha'),
+    ('PENDIENTE_RETENCION', 'Estamos procesando tu compra'),
+    ('ENTREGA_CONFIRMADA', 'Ya habías hecho esta compra'),
+    ('PAGADA', 'Ya habías hecho esta compra'),
+    ('PAGO_FALLIDO', 'Ya habías hecho esta compra'),
+  ]) {
+    testWidgets('201 $estado: dice «$aviso» y abre su seguimiento', (t) async {
+      await comprarCon(t, estado);
+      expect(find.textContaining(aviso), findsOneWidget);
+      if (estado != 'RETENIDA') {
+        expect(find.textContaining('Compra hecha'), findsNothing);
+      }
+      expect(seguimiento, findsOneWidget);
+      final claves = ProviderScope.containerOf(
+        t.element(seguimiento),
+      ).read(idempotenciaProvider);
+      expect(
+        claves.isNotEmpty,
+        estado == 'PENDIENTE_RETENCION',
+        reason: 'mientras se procesa, comprar de nuevo retoma la misma compra',
+      );
+    });
+  }
+
+  for (final (estado, mensaje) in [
+    ('RECHAZADA', 'No se pudo hacer la compra y no se movió plata'),
+    ('LIBERADA', 'Esa compra ya se cerró'),
+  ]) {
+    testWidgets(
+      '201 $estado: no es una compra hecha; se explica y el toque siguiente es otro intento',
+      (t) async {
+        final contador = await comprarCon(t, estado);
+        expect(find.textContaining('Compra hecha'), findsNothing);
+        expect(seguimiento, findsNothing);
+        expect(find.textContaining(mensaje), findsOneWidget);
+        await t.tap(find.text('Comprar por Bs 85,00'));
+        await asentar(t);
+        expect(contador.claves.toSet(), hasLength(2));
+      },
+    );
+  }
+
+  testWidgets(
+    'sucursales · inválido: si no cargaron, no compra; lo dice y al traerlas sí',
+    (t) async {
+      final simulado = dioSimulado();
+      simulado.adaptador.onPost(
+        '/publicidad/compras',
+        (s) => s.reply(201, _salida()),
+        data: Matchers.any,
+      );
+      final contador = await _montar(t, simulado, estadoDeSucursales: 500);
+      await _abrirHoja(t);
+      await t.tap(find.text('Comprar por Bs 85,00'));
+      await asentar(t);
+      expect(contador.compras, 0);
+      expect(find.textContaining('Antes de comprar'), findsOneWidget);
+      simulado.adaptador.onGet(
+        '/publicidad/socios/$socioA/sucursales',
+        (s) => s.reply(200, {
+          'items': [sucursal(1)],
+        }),
+      );
+      await t.tap(find.byKey(const ValueKey('sucursales-reintentar')).last);
+      await asentar(t);
+      expect(find.textContaining('Antes de comprar'), findsNothing);
+      await t.tap(find.text('Comprar por Bs 85,00'));
+      await asentar(t);
+      expect(contador.cuerpo?['sucursalId'], idDe(0xa01));
     },
   );
 }

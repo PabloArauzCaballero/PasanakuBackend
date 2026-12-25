@@ -584,6 +584,15 @@
           "exige_motivo": false
         },
         {
+          "codigo": "CONTABILIDAD_LIBRO_LEER",
+          "descripcion": "Leer el libro de asientos y su control (CU-192). No es la bitácora: esa es AUDITORIA_LEER",
+          "recurso": "asiento_contable",
+          "accion": "LEER",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
+        },
+        {
           "codigo": "CUMPLIMIENTO_ALERTAS",
           "descripcion": "Ver y tratar alertas de monitoreo",
           "recurso": "alerta_monitoreo_lft",
@@ -681,6 +690,27 @@
           "requiere_mfa": false,
           "nivel_riesgo": "BAJO",
           "exige_motivo": false
+        },
+        {
+          "codigo": "PUBLICIDAD_ADMINISTRAR",
+          "descripcion": "Ver y administrar campañas y anuncios, sin dar de alta anunciantes ni socios",
+          "recurso": "campana_publicitaria",
+          "codigo": "ENLACES_GESTIONAR",
+          "descripcion": "Crear, editar y pausar enlaces cortos y proponer su destino",
+          "recurso": "enlace_corto",
+          "accion": "GESTIONAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "ENLACES_APROBAR",
+          "descripcion": "Aprobar o rechazar un destino fuera de la lista permitida",
+          "recurso": "enlace_corto",
+          "accion": "APROBAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": true
         },
         {
           "codigo": "PUBLICIDAD_ANUNCIANTES",
@@ -1792,6 +1822,26 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "PUBLICIDAD_ANUNCIANTES"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PUBLICIDAD_ADMINISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PUBLICIDAD_ADMINISTRAR"
           }
         },
         {
@@ -3917,6 +3967,56 @@
         {
           "rol_id": {
             "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_LIBRO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "FINANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_LIBRO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "TESORERIA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_LIBRO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "AUDITOR_INTERNO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_LIBRO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "AUDITOR_READONLY"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_LIBRO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
             "codigo": "AUDITOR_READONLY"
           },
           "permiso_id": {
@@ -4033,6 +4133,66 @@
             "$ref": "permiso",
             "codigo": "PARTICIPANTES_LEER"
           }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OPERADOR_PUBLICIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ENLACES_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "APROBADOR_PUBLICIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ENLACES_APROBAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ENLACES_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ENLACES_APROBAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ENLACES_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ENLACES_APROBAR"
+          }
         }
       ]
     },
@@ -4046,7 +4206,7 @@
     },
     {
       "comentario": "F1.L4.M11 (D-supuesto, a confirmar con Pablo): los pares de segregacion de funciones (R-SEG-04) son dato de catalogo con FK a `permiso`; esta es la lista cerrada de P-3 que antes estaba escrita en SegregacionDeFunciones. El orden canonico (a < b por id) lo exige ck_par_incompatible_orden. Los pares de entrega-y-aprobacion-de-retiro desaparecen con F2. Los actos de cuatro ojos de P-13 (reembolsos, reversos, cierre de billetera, PEP, LFT, UIF) son DOS ACTOS de DOS personas validados al actuar, no pares de permisos: no se inventan pares sin una definicion de negocio (97.5.2). Re-ejecutable: ON CONFLICT DO NOTHING.",
-      "sql": "INSERT INTO par_incompatible (permiso_a_id, permiso_b_id, motivo)\nSELECT LEAST(pa.id, pb.id), GREATEST(pa.id, pb.id), v.motivo\n  FROM (VALUES\n  ('ENTREGA_AUTORIZAR','ENTREGA_EJECUTAR','Quien autoriza una entrega no la ejecuta (P-3).'),\n  ('CONTABILIDAD_ERP_CUENTAS_POR_PAGAR','CONTABILIDAD_ERP_PAGAR','Quien aprueba una factura de proveedor no la paga (P-3).'),\n  ('BLOQUEO_AUTORIDAD_REGISTRAR','BLOQUEO_AUTORIDAD_LEVANTAR','Quien registra un bloqueo por autoridad no lo levanta (P-3).'),\n  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_APROBAR_CAMPANA','Alta de anunciantes y aprobacion de campanas son de personas distintas (P-3).'),\n  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_MODERAR','Alta de anunciantes y moderacion de piezas son de personas distintas (P-3).'),\n  ('PUBLICIDAD_APROBAR_CAMPANA','PUBLICIDAD_MODERAR','Aprobacion de campanas y moderacion de piezas son de personas distintas (P-3).')\n  ) AS v(a, b, motivo)\n  JOIN permiso pa ON pa.codigo = v.a\n  JOIN permiso pb ON pb.codigo = v.b\nON CONFLICT (permiso_a_id, permiso_b_id) DO NOTHING;"
+      "sql": "INSERT INTO par_incompatible (permiso_a_id, permiso_b_id, motivo)\nSELECT LEAST(pa.id, pb.id), GREATEST(pa.id, pb.id), v.motivo\n  FROM (VALUES\n  ('ENTREGA_AUTORIZAR','ENTREGA_EJECUTAR','Quien autoriza una entrega no la ejecuta (P-3).'),\n  ('CONTABILIDAD_ERP_CUENTAS_POR_PAGAR','CONTABILIDAD_ERP_PAGAR','Quien aprueba una factura de proveedor no la paga (P-3).'),\n  ('BLOQUEO_AUTORIDAD_REGISTRAR','BLOQUEO_AUTORIDAD_LEVANTAR','Quien registra un bloqueo por autoridad no lo levanta (P-3).'),\n  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_APROBAR_CAMPANA','Alta de anunciantes y aprobacion de campanas son de personas distintas (P-3).'),\n  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_MODERAR','Alta de anunciantes y moderacion de piezas son de personas distintas (P-3).'),\n  ('PUBLICIDAD_ADMINISTRAR','PUBLICIDAD_APROBAR_CAMPANA','Quien crea una campana no la aprueba (P-3).'),\n  ('PUBLICIDAD_ADMINISTRAR','PUBLICIDAD_MODERAR','Quien sube una pieza no la modera (P-3, R-PUB-05).'),\n  ('PUBLICIDAD_APROBAR_CAMPANA','PUBLICIDAD_MODERAR','Aprobacion de campanas y moderacion de piezas son de personas distintas (P-3).')\n  ) AS v(a, b, motivo)\n  JOIN permiso pa ON pa.codigo = v.a\n  JOIN permiso pb ON pb.codigo = v.b\nON CONFLICT (permiso_a_id, permiso_b_id) DO NOTHING;"
     }
   ]
 }

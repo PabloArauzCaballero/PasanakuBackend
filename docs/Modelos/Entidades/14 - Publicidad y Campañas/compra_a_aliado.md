@@ -7,7 +7,7 @@ clase: CompraAAliado
 modulo: "14 — Publicidad y Campañas"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 18
+columnas: 21
 fk_salientes: 5
 fk_entrantes: 4
 append_only: false
@@ -39,6 +39,9 @@ append_only: false
 | `sucursal_socio_id` | UUID | FK IDX | sí | FK, IDX, NULL |
 | `entregada_en` | TIMESTAMPTZ | — | sí | NULL |
 | `entregada_por` | UUID | FK | sí | FK, NULL |
+| `cancelacion_pedida_en` | TIMESTAMPTZ | — | sí | NULL |
+| `intentos_de_cierre` | INTEGER | — | sí | NULL |
+| `proximo_intento_en` | TIMESTAMPTZ | — | sí | NULL |
 
 ## Reglas del catálogo
 
@@ -46,8 +49,11 @@ append_only: false
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
+| `ck_compra_a_aliado_cancelacion` | CHECK | `cancelacion_pedida_en`, `estado` |
+| `ck_compra_a_aliado_intentos` | CHECK | `intentos_de_cierre` |
 | `ck_compra_a_aliado_moneda` | CHECK | `moneda` |
 | `ck_compra_a_aliado_retenida` | CHECK | `estado`, `retencion_id` |
+| `ix_compra_a_aliado_cancelandose` | INDEX parcial | `cancelacion_pedida_en` |
 | `ix_compra_a_aliado_pendientes` | INDEX parcial | `actualizada_en` |
 
 ## Claves foráneas salientes

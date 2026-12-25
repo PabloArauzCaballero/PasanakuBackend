@@ -8,6 +8,8 @@ import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.dominio.FotoDelProducto;
 import bo.aportaya.publicidad.socios.dominio.ImagenSinMetadatos;
+import bo.aportaya.publicidad.socios.dominio.MedidasDeImagen;
+import bo.aportaya.publicidad.socios.dominio.PermisoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.TipoRealDeArchivo;
 import bo.aportaya.publicidad.socios.infraestructura.FotosDelProductoRepositorio;
 import java.nio.charset.StandardCharsets;
@@ -63,13 +65,15 @@ public class FotosDelProducto {
         return TipoRealDeArchivo.de(datos)
                 .filter(IMAGENES::contains)
                 .flatMap(tipo -> ImagenSinMetadatos.de(datos, tipo).map(limpia -> new Archivo(limpia, tipo)))
-                .orElseThrow(
-                        () -> new ErrorDeNegocio(CodigoError.de(147, 5), "La imagen tiene que ser JPEG, PNG o WebP."));
+                .filter(a -> MedidasDeImagen.admite(a.datos(), a.tipo()))
+                .orElseThrow(() -> new ErrorDeNegocio(
+                        CodigoError.de(147, 5),
+                        "La imagen tiene que ser un JPEG, PNG o WebP que se pueda abrir, de hasta 25 megapixeles."));
     }
 
     public List<FotoDelProducto> listar(UUID socioId, UUID publicacionId, ContextoSesion ctx, boolean operador) {
         return tx.en(ctx, dsl -> {
-            gestiona(dsl, socioId, ctx, operador);
+            exigir(dsl, socioId, ctx, operador, PermisoDelSocio.PRODUCTOS_VER);
             return deProducto(dsl, socioId, publicacionId);
         });
     }
@@ -85,7 +89,7 @@ public class FotosDelProducto {
         UUID id = UUID.nameUUIDFromBytes(("foto-producto:" + clave).getBytes(StandardCharsets.UTF_8));
         // Antes de subir nada al almacen: que pueda, que el producto exista y que no sea un reintento.
         boolean repetida = tx.en(ctx, dsl -> {
-            gestiona(dsl, socioId, ctx, operador);
+            exigir(dsl, socioId, ctx, operador, PermisoDelSocio.PRODUCTOS_EDITAR);
             exigirEditable(dsl, socioId, publicacionId, false);
             return fotos.existe(dsl, publicacionId, id);
         });
@@ -100,7 +104,7 @@ public class FotosDelProducto {
             throw CU143AltaDeSocioConKyb.dependenciaCaida();
         }
         return tx.en(ctx, dsl -> {
-            gestiona(dsl, socioId, ctx, operador);
+            exigir(dsl, socioId, ctx, operador, PermisoDelSocio.PRODUCTOS_EDITAR);
             exigirEditable(dsl, socioId, publicacionId, true);
             if (!fotos.existe(dsl, publicacionId, id)) {
                 int lugar = fotos.primerLugarLibre(dsl, publicacionId, ADICIONALES)
@@ -122,7 +126,7 @@ public class FotosDelProducto {
     public List<FotoDelProducto> ordenar(
             UUID socioId, UUID publicacionId, List<UUID> orden, ContextoSesion ctx, boolean operador) {
         return tx.en(ctx, dsl -> {
-            gestiona(dsl, socioId, ctx, operador);
+            exigir(dsl, socioId, ctx, operador, PermisoDelSocio.PRODUCTOS_EDITAR);
             exigirEditable(dsl, socioId, publicacionId, true);
             var actuales = new HashSet<>(fotos.adicionales(dsl, publicacionId));
             if (orden.size() != actuales.size() || !actuales.equals(new HashSet<>(orden))) {
@@ -138,7 +142,7 @@ public class FotosDelProducto {
 
     public void quitar(UUID socioId, UUID publicacionId, UUID fotoId, ContextoSesion ctx, boolean operador) {
         tx.en(ctx, dsl -> {
-            gestiona(dsl, socioId, ctx, operador);
+            exigir(dsl, socioId, ctx, operador, PermisoDelSocio.PRODUCTOS_EDITAR);
             fotos.bloquear(dsl, socioId, publicacionId).orElseThrow(ErrorDeSocio::noEncontrado);
             fotos.quitar(dsl, publicacionId, fotoId, reloj.ahora().atOffset(ZoneOffset.UTC));
             return null;
@@ -148,7 +152,7 @@ public class FotosDelProducto {
     /** El objeto de una foto propia, en cualquier estado de moderacion. */
     public String objeto(UUID socioId, UUID publicacionId, UUID fotoId, ContextoSesion ctx, boolean operador) {
         return tx.en(ctx, dsl -> {
-            gestiona(dsl, socioId, ctx, operador);
+            exigir(dsl, socioId, ctx, operador, PermisoDelSocio.PRODUCTOS_VER);
             return deProducto(dsl, socioId, publicacionId).stream()
                     .filter(f -> f.id().equals(fotoId))
                     .map(FotoDelProducto::objeto)
@@ -175,9 +179,7 @@ public class FotosDelProducto {
         }
     }
 
-    private void gestiona(DSLContext dsl, UUID socioId, ContextoSesion ctx, boolean operador) {
-        if (!roles.resolver(dsl, socioId, ctx, operador).gestionaProductos()) {
-            throw ErrorDeSocio.rolInsuficiente("AP-CU147-04");
-        }
+    private void exigir(DSLContext dsl, UUID socioId, ContextoSesion ctx, boolean operador, PermisoDelSocio permiso) {
+        roles.exigir(dsl, socioId, ctx, operador, permiso, "AP-CU147-04");
     }
 }

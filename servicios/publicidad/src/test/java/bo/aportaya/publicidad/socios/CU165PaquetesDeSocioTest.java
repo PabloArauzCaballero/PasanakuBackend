@@ -276,4 +276,15 @@ class CU165PaquetesDeSocioTest extends BaseDeSocios {
                         ErrorDeSocio.class,
                         x -> assertThat(x.detalle()).containsEntry("maximo", 1).containsEntry("tope", "PRODUCTOS"));
     }
+
+    @Test
+    @DisplayName(
+            "cuadre: quien mira su paquete desde el portal ve cuántos usuarios tiene el negocio, no solo a sí mismo")
+    void cuentaATodos() {
+        UUID socio = socioActivoConProducto();
+        UUID admin = vinculado(socio, "ADMIN");
+        vinculado(socio, "VENTAS");
+        vinculado(socio, "ATENCION");
+        assertThat(cu165.ver(socio, portal(admin), false).usuarios()).isEqualTo(3);
+    }
 }

@@ -60,7 +60,8 @@ abstract class RutasDeComprasAAliados extends RutasDeResenasYSugerencias {
                                 cuerpo.getCuentaBilleteraId(),
                                 new BigDecimal(cuerpo.getMontoEsperado().getMonto()),
                                 cuerpo.getMontoEsperado().getMoneda().getValue(),
-                                Optional.ofNullable(cuerpo.getSucursalId())),
+                                Optional.ofNullable(cuerpo.getSucursalId()),
+                                Optional.ofNullable(cuerpo.getEvidenciaMfa())),
                         idempotencyKey.toString(),
                         sesionDeCompras.actual());
         return ResponseEntity.status(HttpStatus.CREATED).body(salida(vista));

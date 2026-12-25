@@ -1,4 +1,5 @@
 import { signal, type WritableSignal } from '@angular/core'
+import { PERMISOS_DE } from '../../../../pruebas/doble/permisos'
 import { TestBed } from '@angular/core/testing'
 import { FABRICA_DE_SOCKET } from '@aportaya/chat-socios/dominio/puertos'
 import { describe, expect, it } from 'vitest'
@@ -27,6 +28,6 @@ describe('Chats con clientes (CU-155 en el portal)', () => {
   })
 
   it('la entrada del menú es de ADMIN y ATENCIÓN; VENTAS no la ve (D14)', () => {
-    expect((['ADMIN', 'ATENCION', 'VENTAS'] as const).map((r) => permite('chats', r))).toEqual([true, true, false])
+    expect((['ADMIN', 'ATENCION', 'VENTAS'] as const).map((r) => permite('chats', new Set(PERMISOS_DE[r])))).toEqual([true, true, false])
   })
 })

@@ -5,6 +5,7 @@ import { Boton } from '@aportaya/ui/boton/boton'
 import { CajonLateral } from '@aportaya/ui/cajon-lateral/cajon-lateral'
 import { formatearFecha } from '@aportaya/ui/fecha/fecha'
 import { SeccionClaveValor } from '@aportaya/ui/seccion-clave-valor/seccion-clave-valor'
+import { AUN_NO_HABILITADO } from './dominio/cambios-de-proveedor'
 import { accionesDe, comoResponde, comoTrabaja, NOMBRE_DE_ACCION, porQueNoSeCambia, resumenDeCambio, type AccionDeProveedor, type ProveedorConOperacion } from './dominio/operacion-de-proveedor'
 
 /**
@@ -18,7 +19,8 @@ import { accionesDe, comoResponde, comoTrabaja, NOMBRE_DE_ACCION, porQueNoSeCamb
   template: `
     <ap-cajon-lateral [titulo]="proveedor()?.nombre ?? 'Proveedor'" [(abierto)]="abierto">
       @if (proveedor(); as p) {
-        <div class="cuerpo">
+        <!-- Enfocable: sin acciones no hay otro control adentro, y con teclado no se podría bajar a leer el resto. -->
+        <div class="cuerpo" tabindex="0" role="group" aria-label="Datos del proveedor">
           <ap-seccion-clave-valor titulo="Cómo trabaja" [items]="trabaja()" />
           <ap-seccion-clave-valor titulo="Cómo responde" [descripcion]="'«Sin medición» quiere decir que nadie lo midió, no que sea cero.'" [items]="responde()" />
           @if (historial().length) {
@@ -31,8 +33,10 @@ import { accionesDe, comoResponde, comoTrabaja, NOMBRE_DE_ACCION, porQueNoSeCamb
           }
           <section aria-labelledby="titulo-acciones" class="bloque">
             <h2 id="titulo-acciones">Pedir un cambio</h2>
-            @if (porQueNo(); as motivo) { <ap-alerta tono="info">{{ motivo }}</ap-alerta> }
-            @if (pendiente(); as c) {
+            @if (motivo(); as motivo) { <ap-alerta tono="info">{{ motivo }}</ap-alerta> }
+            @if (acciones().length && !habilitado()) {
+              <ap-alerta tono="info">{{ aunNo }}</ap-alerta>
+            } @else if (pendiente(); as c) {
               <p>Ya hay un cambio esperando aprobación: {{ resumen(c) }}.</p>
             } @else if (acciones().length && !puedePedir()) {
               <p>Tu rol puede mirar los proveedores, pero no cambiarlos: hace falta el rol de administrador de la plataforma.</p>
@@ -50,6 +54,7 @@ import { accionesDe, comoResponde, comoTrabaja, NOMBRE_DE_ACCION, porQueNoSeCamb
   `,
   styles: `
     .cuerpo { display: grid; gap: var(--s4); }
+    .cuerpo:focus-visible { outline: var(--borde-foco) solid var(--brand); outline-offset: var(--borde-desfase); }
     .bloque { display: grid; gap: var(--s2); }
     h2 { margin: 0; font: var(--t-cuerpo-fuerte); color: var(--text); }
     p { margin: 0; font: var(--t-cuerpo-chico); color: var(--text-2); }
@@ -62,9 +67,11 @@ export class CajonProveedor {
   readonly proveedor = input<ProveedorConOperacion | null>(null)
   readonly cambios = input<readonly CambioDeProveedor[]>([])
   readonly puedePedir = input(false)
+  readonly habilitado = input(false)
   readonly abierto = model(false)
   readonly pedir = output<AccionDeProveedor>()
   protected readonly nombre = NOMBRE_DE_ACCION
+  protected readonly aunNo = AUN_NO_HABILITADO
   protected readonly resumen = resumenDeCambio
 
   private con<T>(f: (p: ProveedorConOperacion) => T, sin: T): T {
@@ -74,7 +81,8 @@ export class CajonProveedor {
   protected readonly trabaja = computed(() => this.con(comoTrabaja, []))
   protected readonly responde = computed(() => this.con(comoResponde, []))
   protected readonly acciones = computed(() => this.con(accionesDe, []))
-  protected readonly porQueNo = computed(() => this.con(porQueNoSeCambia, null))
+  /** Con los cambios apagados alcanza con decir eso: «acá solo se cambia la prioridad» lo contradiría. */
+  protected readonly motivo = computed(() => (this.acciones().length && !this.habilitado() ? null : this.con(porQueNoSeCambia, null)))
   private readonly suyos = computed(() => this.cambios().filter((c) => c.proveedorId === this.proveedor()?.id))
   protected readonly pendiente = computed(() => this.suyos().find((c) => c.estado === 'PENDIENTE'))
   protected readonly historial = computed(() => this.suyos().filter((c) => c.estado !== 'PENDIENTE').slice(0, 5))

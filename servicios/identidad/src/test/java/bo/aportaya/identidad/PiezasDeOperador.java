@@ -1,0 +1,78 @@
+package bo.aportaya.identidad;
+
+import bo.aportaya.identidad.aplicacion.BitacoraDeCuenta;
+import bo.aportaya.identidad.aplicacion.CU194AccesoDeOperador;
+import bo.aportaya.identidad.aplicacion.CodigosDeRespaldo;
+import bo.aportaya.identidad.aplicacion.EmisorDeInvitaciones;
+import bo.aportaya.identidad.aplicacion.RegistroDeEnvios;
+import bo.aportaya.identidad.dominio.puertos.CorreoDeCuenta;
+import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
+import bo.aportaya.identidad.infraestructura.CodigosDeRespaldoRepositorio;
+import bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio;
+import bo.aportaya.identidad.infraestructura.FactorTotpRepositorio;
+import bo.aportaya.identidad.infraestructura.ProteccionDeVerificacionCorreo;
+import bo.aportaya.identidad.infraestructura.RecuperacionesRepositorio;
+import bo.aportaya.identidad.infraestructura.SecretoDeInvitacion;
+import bo.aportaya.identidad.infraestructura.TokensDeCuentaRepositorio;
+import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.mensajeria.Outbox;
+import org.springframework.transaction.PlatformTransactionManager;
+
+/** Las piezas REALES del acceso del operador, armadas a mano para las pruebas que no levantan Spring. */
+public final class PiezasDeOperador {
+
+    static final String PEPPER = "pepper-de-prueba-de-al-menos-32-caracteres";
+    private static final ProteccionDeVerificacionCorreo PROTECCION =
+            new ProteccionDeVerificacionCorreo("pimienta-de-prueba");
+
+    private PiezasDeOperador() {}
+
+    public static TokensDeCuentaRepositorio tokens() {
+        return new TokensDeCuentaRepositorio(new SecretoDeInvitacion(PEPPER));
+    }
+
+    public static CorreoDeAccesoRepositorio correos() {
+        return new CorreoDeAccesoRepositorio(PROTECCION, tokens());
+    }
+
+    public static CodigosDeRespaldo respaldos() {
+        return new CodigosDeRespaldo(
+                new CodigosDeRespaldoRepositorio(new SecretoDeInvitacion(PEPPER)),
+                new UsuarioRepositorio(),
+                new AccesosRepositorio(),
+                bitacora());
+    }
+
+    public static CU194AccesoDeOperador acceso() {
+        return new CU194AccesoDeOperador(
+                new FactorTotpRepositorio(),
+                correos(),
+                tokens(),
+                new RecuperacionesRepositorio(),
+                respaldos(),
+                bitacora());
+    }
+
+    public static RegistroDeEnvios envios(Datos datos, PlatformTransactionManager gestor) {
+        return new RegistroDeEnvios(datos, tokens(), Reloj.delSistema(), gestor);
+    }
+
+    /** El emisor de invitaciones como en un entorno desplegado: URL https obligatoria. */
+    public static EmisorDeInvitaciones emisor(
+            TokensDeCuentaRepositorio tokens, CorreoDeCuenta correo, Datos datos, PlatformTransactionManager gestor) {
+        return new EmisorDeInvitaciones(
+                tokens,
+                correo,
+                bitacora(),
+                Reloj.delSistema(),
+                envios(datos, gestor),
+                false,
+                "https://backoffice.ejemplo.test");
+    }
+
+    static BitacoraDeCuenta bitacora() {
+        return new BitacoraDeCuenta(new Outbox("identidad"));
+    }
+}

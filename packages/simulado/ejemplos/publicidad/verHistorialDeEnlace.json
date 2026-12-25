@@ -1,0 +1,61 @@
+{
+  "servicio": "publicidad",
+  "operacion": "verHistorialDeEnlace",
+  "metodo": "get",
+  "ruta": "/enlaces/{enlaceId}/historial",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "cambioId": "6377641c-a596-45be-86e1-b1a2090e39da",
+            "accion": "CREADO",
+            "antes": "antes",
+            "despues": "despues",
+            "motivo": "motivo",
+            "hechoPor": "31700620-cf4e-4e60-8e3e-284000be3480",
+            "hechoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "c37e22eb-6ba3-46a5-88dd-944e2f21d990"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "c37e22eb-6ba3-46a5-88dd-944e2f21d990"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "cambioId": "6377641c-a596-45be-86e1-b1a2090e39da",
+            "accion": "CREADO",
+            "antes": "antes",
+            "despues": "despues",
+            "motivo": "motivo",
+            "hechoPor": "31700620-cf4e-4e60-8e3e-284000be3480",
+            "hechoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "c37e22eb-6ba3-46a5-88dd-944e2f21d990"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU185-09",
+        "mensaje": "Enlace no encontrado",
+        "detalle": {},
+        "trazaId": "traza-verHistorialDeEnlace-rechazo"
+      }
+    }
+  }
+}

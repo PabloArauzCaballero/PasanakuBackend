@@ -152,7 +152,8 @@ abstract class BaseDeNotificaciones {
                 java.time.Duration.ofSeconds(2),
                 adaptador,
                 new DataSourceTransactionManager(fuente),
-                new RespaldoDeCanales(notificaciones, despachoCU, Reloj.delSistema()));
+                new RespaldoDeCanales(notificaciones, despachoCU, Reloj.delSistema()),
+                MedicionDePrueba.nueva());
     }
 
     protected ContextoSesion contexto() {

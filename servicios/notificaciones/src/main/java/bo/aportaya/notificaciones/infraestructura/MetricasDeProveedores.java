@@ -63,7 +63,7 @@ public class MetricasDeProveedores {
             if (llamadas.signum() > 0) {
                 BigDecimal error = malas.get()
                         .getOrDefault(proveedor, BigDecimal.ZERO)
-                        .multiply(BigDecimal.valueOf(100))
+                        .movePointRight(2)
                         .divide(llamadas, 2, RoundingMode.HALF_UP);
                 salida.put(
                         proveedor,

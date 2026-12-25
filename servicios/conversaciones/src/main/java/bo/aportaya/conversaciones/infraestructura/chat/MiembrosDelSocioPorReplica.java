@@ -16,7 +16,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * {@link MiembrosDelSocio} sobre la replica {@code miembro_socio_chat} (ADR-070 §2): nunca se lee la base de
- * publicidad (regla 98.1.1). La alimenta {@link ConsumidorDeMiembrosKafka}.
+ * publicidad (regla 98.1.1). Mientras la Ola 2 no publique el evento de miembros, la replica se alimenta solo en las
+ * pruebas (sembrada) y la bandeja del socio queda verificada SOLO contra ese doble (L1-A6, regla 65).
  *
  * <p>La lectura corre con el rol de sistema dentro de la transaccion en curso (o una propia): la tabla tiene
  * {@code usuario_id} y su politica de fila deniega por omision lo que no es del titular (L1-A8).
@@ -67,14 +68,20 @@ public class MiembrosDelSocioPorReplica implements MiembrosDelSocio {
     }
 
     /**
-     * Aplica un cambio de miembro que llega de publicidad. Solo pisa la fila
+     * Aplica un cambio de miembro que llega de publicidad (evento de la Ola 2, todavia sin publicar). Solo pisa la fila
      * si la version de origen es MAYOR: un evento viejo que llega tarde no deshace uno nuevo (at-least-once, desorden).
      *
      * @return si cambio algo
      */
     public boolean aplicar(
-            UUID socioId, UUID usuarioId, RolDeSocio rol, boolean activo, long versionOrigen, OffsetDateTime ahora) {
-        return leer(() -> dsl.insertInto(MIEMBRO_SOCIO_CHAT)
+            DSLContext dsl,
+            UUID socioId,
+            UUID usuarioId,
+            RolDeSocio rol,
+            boolean activo,
+            long versionOrigen,
+            OffsetDateTime ahora) {
+        return dsl.insertInto(MIEMBRO_SOCIO_CHAT)
                         .set(MIEMBRO_SOCIO_CHAT.ID, UUID.randomUUID())
                         .set(MIEMBRO_SOCIO_CHAT.SOCIO_COMERCIAL_ID, socioId)
                         .set(MIEMBRO_SOCIO_CHAT.USUARIO_ID, usuarioId)
@@ -90,7 +97,7 @@ public class MiembrosDelSocioPorReplica implements MiembrosDelSocio {
                         .set(MIEMBRO_SOCIO_CHAT.ACTUALIZADO_EN, ahora)
                         .where(MIEMBRO_SOCIO_CHAT.VERSION_ORIGEN.lt(versionOrigen))
                         .execute()
-                == 1);
+                == 1;
     }
 
     private <T> T leer(java.util.function.Supplier<T> consulta) {

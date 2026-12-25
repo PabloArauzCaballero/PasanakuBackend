@@ -17,7 +17,9 @@ export type DestinoDeEstado = 'EN_ATENCION' | 'ESPERANDO_PERSONA' | 'RESUELTO' |
  * un mensaje) y nunca se mezcla con las notas, que vienen de otra operación. Debe llamarse en contexto de inyección.
  */
 export function fichaDeTicket(id: () => string) {
-  const api = new DefaultService(inject(HttpClient), inject(GATEWAY))
+  const http = inject(HttpClient)
+  const gateway = inject(GATEWAY)
+  const api = new DefaultService(http, gateway)
   const ticket = signal<Ticket | null>(null)
   const mensajes = signal<readonly Mensaje[]>([])
   const hayAnteriores = signal(false)
@@ -27,6 +29,9 @@ export function fichaDeTicket(id: () => string) {
   const error = signal<ErrorTraducido | null>(null)
   const cargando = signal(true)
   let vuelta = 0
+  /** Las lecturas de la ficha van en fila: dos a la vez podrían dejar en pantalla la más vieja. */
+  let ultimaLectura: Promise<void> = Promise.resolve()
+  let enFila: Promise<void> | null = null
 
   const unir = (nuevos: readonly Mensaje[]) =>
     mensajes.update((a) => [...new Map([...a, ...nuevos].map((m) => [m.secuencia, m])).values()].sort((x, y) => x.secuencia - y.secuencia))
@@ -38,7 +43,12 @@ export function fichaDeTicket(id: () => string) {
     if (hasta > 0) await firstValueFrom(api.marcarLeidoEnAtencion(id(), { hastaSecuencia: hasta })).catch(() => undefined)
   }
 
-  async function cargar(): Promise<void> {
+  function cargar(): Promise<void> {
+    enFila = null
+    return (ultimaLectura = cargarTodo())
+  }
+
+  async function cargarTodo(): Promise<void> {
     const yo = ++vuelta
     cargando.set(true)
     error.set(null)
@@ -64,9 +74,20 @@ export function fichaDeTicket(id: () => string) {
     }
   }
 
-  /** Lo que cambió, sin volver a «cargando» ni perder lo escrito. Pide todas las páginas que falten del hilo. */
-  async function refrescar(): Promise<void> {
+  /** Los pedidos que llegan mientras otra lectura está en curso se juntan en una sola, que empieza cuando esa termina. */
+  function refrescar(): Promise<void> {
+    if (enFila) return enFila
     const yo = vuelta
+    const mia: Promise<void> = ultimaLectura.then(() => {
+      if (enFila === mia) enFila = null
+      return yo === vuelta && ticket() ? traerLoNuevo(yo) : undefined
+    })
+    enFila = mia
+    return (ultimaLectura = mia)
+  }
+
+  /** Lo que cambió, sin volver a «cargando» ni perder lo escrito. Pide todas las páginas que falten del hilo. */
+  async function traerLoNuevo(yo: number): Promise<void> {
     try {
       let quedan = true
       while (quedan) {
@@ -128,7 +149,8 @@ export function fichaDeTicket(id: () => string) {
       historial.update((a) => [...a, ...p.elementos])
       masHistorial.set(p.proximoCursor)
     },
-    urlDe: (adjuntoId: string) => firstValueFrom(api.verAdjuntoEnAtencion(id(), adjuntoId)).then((u) => u.url),
+    /** Los bytes, con la sesión del operador: el almacén no es público (ADR-034). A mano porque el cliente generado solo acepta el binario y un rechazo, que es JSON, perdería su estado. */
+    foto: (adjuntoId: string): Promise<Blob> => firstValueFrom(http.get(`${gateway}/conversaciones/soporte/atencion/tickets/${id()}/adjuntos/${adjuntoId}`, { responseType: 'blob' })),
     responder: (texto: string, idCliente: string) => acto(api.responderTicket(id(), { idCliente, texto })),
     anotar: (texto: string, idCliente: string) => acto(api.anotarTicket(id(), { idCliente, texto })),
     tomar: () => acto(api.tomarTicket(id())),

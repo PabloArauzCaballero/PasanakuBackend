@@ -4,6 +4,7 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.web.seguridad.ActorAutenticado;
 import bo.aportaya.plataforma.web.seguridad.CuatroOjos;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.tarifas.aplicacion.CU30CotizarComision;
@@ -20,6 +21,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -31,6 +33,11 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 public class ComisionesController implements ComisionesApi {
+
+    private static final String OPERAR = "BILLETERA_OPERAR";
+    private static final String SERVICIO_PUBLICIDAD = "SERVICIO_PUBLICIDAD";
+    /** El unico hecho que el servicio puede cotizar: la compra a un aliado que nucleo-financiero esta pagando. */
+    private static final String COMPRA_A_ALIADO = "COMPRA_A_ALIADO";
 
     private final CU30CotizarComision cu30;
     private final CU33DevolverComision cu33;
@@ -45,10 +52,17 @@ public class ComisionesController implements ComisionesApi {
         this.cuatroOjos = cuatroOjos;
     }
 
+    /**
+     * La cotiza quien opera su billetera. La alternativa es la identidad de servicio de {@code publicidad}, que llega
+     * reenviada por {@code nucleo-financiero} al pagarle a un aliado una compra entregada: ningun rol de persona la
+     * tiene, y con ella solo se cotiza ESE hecho ({@link #exigirAlcanceDelServicio}).
+     */
     @Override
-    @Permiso("BILLETERA_OPERAR")
+    @Permiso(OPERAR)
+    @PermisoAlternativo(SERVICIO_PUBLICIDAD)
     public ResponseEntity<SalidaCotizacion> cotizarComision(UUID idempotencyKey, EntradaCotizacion cuerpo) {
         Traza.marcarCasoDeUso("CU-30", cuerpo.getHechoGenerador());
+        exigirAlcanceDelServicio(cuerpo);
 
         var salida = cu30.cotizar(
                 new CU30CotizarComision.EntradaCotizacion(
@@ -80,6 +94,15 @@ public class ComisionesController implements ComisionesApi {
 
         var estado = salida.esNueva() ? HttpStatus.CREATED : HttpStatus.OK;
         return ResponseEntity.status(estado).body(respuesta);
+    }
+
+    /** Quien entro sin {@code BILLETERA_OPERAR} entro por la alternativa: solo cotiza la compra a un aliado. */
+    private void exigirAlcanceDelServicio(EntradaCotizacion cuerpo) {
+        boolean operaSuBilletera = sesion.permisos().contains(OPERAR)
+                || OPERAR.equals(sesion.actual().rol());
+        if (!operaSuBilletera && !COMPRA_A_ALIADO.equals(cuerpo.getHechoGenerador())) {
+            throw new AccessDeniedException("el servicio solo cotiza " + COMPRA_A_ALIADO);
+        }
     }
 
     @Override

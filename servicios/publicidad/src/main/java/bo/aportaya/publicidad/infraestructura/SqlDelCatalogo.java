@@ -34,6 +34,7 @@ final class SqlDelCatalogo {
             + """
 
              WHERE p.estado = 'PUBLICADA' AND s.estado = 'ACTIVO' AND a.estado = 'ACTIVO'
+               AND publicidad.socio_verificado(s.id)
                AND a.socio_comercial_id = p.socio_comercial_id
                AND p.vigente_desde <= ?::timestamptz
                AND (p.vigente_hasta IS NULL OR p.vigente_hasta > ?::timestamptz)""";

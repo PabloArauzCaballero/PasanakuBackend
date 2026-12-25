@@ -189,6 +189,9 @@ paths:
           # AP-CU04-02 tambien para cuenta no habilitada (SUSPENDIDO, BLOQUEADO_SEGURIDAD, BAJA_VOLUNTARIA, BAJA_LABORAL, ELIMINADO)
           # AP-CU04-13 TRIPLE_FACTOR_REQUERIDO: SUPER_ADMIN necesita codigoCorreo y TOTP, ademas de su credencial.
           # AP-CU04-10 FACTOR_ENVIADO_POR_CORREO: el codigo ya salio al correo verificado (vence en 10 minutos)
+          # AP-CU04-14 ENROLAMIENTO_REQUERIDO (CU-194): operador sin autenticador; el codigo ya salio a su correo.
+          #   Con `codigoCorreo` valido responde 200 con `enrolamiento` y SIN tokenAcceso ni cookie.
+          # AP-CU04-15 CORREO_NO_ENVIADO: el proveedor no acepto el mensaje; se puede reintentar.
       # Con `plataforma: WEB` la respuesta 200 trae ademas `Set-Cookie: aportaya_refresco`
       # (HttpOnly; Secure; SameSite=Strict; Path=/api/v1/sesion), el refresh de ADR-010.
       # Android/iOS reciben el refresh rotatorio en tokenRefresco (cuerpo); WEB lo recibe
@@ -206,6 +209,9 @@ paths:
         revoca la familia y la sesion (R-SEG-09); dos usos casi simultaneos del mismo
         refresh (ventana de gracia corta) responden 401 sin revocar. Sin credencial,
         vencida, revocada o reusada -> 401.
+      # Triple factor (2026-12-25, sin cambio de forma ni de codigo): si el titular tiene una asignacion SUPER_ADMIN
+      # vigente otorgada despues de iniciada la sesion, la sesion nunca acredito clave + codigo de correo + TOTP como
+      # SUPER_ADMIN; se revoca (motivo TRIPLE_FACTOR_REQUERIDO) y responde el mismo 401 AP-SES-01. Ver CU-04.
       requestBody:
         required: false
         content:
@@ -219,7 +225,7 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaRenovacion' }
         '401':
           $ref: '#/components/responses/NoAutenticado'
-          # AP-SES-01 sin refresh valido (ausente, vencido, revocado o reusado)
+          # AP-SES-01 sin refresh valido (ausente, vencido, revocado o reusado) o sesion previa al SUPER_ADMIN
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU04-08 POLITICA_FALTANTE: no hay fila REFRESCO_SESION en politica_token
@@ -315,6 +321,33 @@ paths:
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
           # AP-CU04-04 CODIGO_INVALIDO · AP-CU04-06 FACTOR_NO_ENROLADO
           # AP-CU04-11 FACTOR_EN_ENFRIAMIENTO · AP-CU04-02 CUENTA_BLOQUEADA · AP-CU04-05 DEMASIADOS_INTENTOS
+
+  /sesion/factores/respaldo:
+    post:
+      operationId: regenerarCodigosDeRespaldo   # CU-195
+      summary: Generar codigos de respaldo nuevos y anular los anteriores
+      description: >-
+        El titular sale del token. Exige un codigo vigente de su autenticador (no admite uno de respaldo) y aplica la
+        politica de intentos y bloqueo del ingreso. Devuelve los codigos UNA sola vez; en la base queda solo su hash.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaConfirmacionTotp' }
+      responses:
+        '201':
+          description: Codigos nuevos
+          headers:
+            Cache-Control:
+              description: La respuesta lleva credenciales; no se guarda en ningun cache.
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaCodigosDeRespaldo' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU04-04 CODIGO_INVALIDO · AP-CU04-06 FACTOR_NO_ENROLADO · AP-CU04-07 NO_ES_PERSONAL_INTERNO
+          # AP-CU04-02 CUENTA_BLOQUEADA · AP-CU04-05 DEMASIADOS_INTENTOS
 
   /sesion/factores/totp/{factorId}/confirmacion:
     post:
@@ -1061,6 +1094,49 @@ paths:
               schema: { $ref: '#/components/schemas/UsuarioInternoDetalle' }
         '404': { $ref: '#/components/responses/ReglaDeNegocio' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /usuarios-internos/{id}/invitacion:
+    get:
+      operationId: consultarInvitacionDeOperador   # CU-197
+      summary: Saber si la invitacion del operador salio, se uso o vencio
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Estado de la ultima invitacion
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EstadoDeInvitacionDeOperador' }
+        '404': { $ref: '#/components/responses/ReglaDeNegocio' }
+    post:
+      operationId: reenviarInvitacionDeOperador    # CU-197
+      summary: Mandar otra invitacion al correo registrado y anular la anterior
+      description: >-
+        Solo mientras la persona no definio su clave. El destino es siempre el correo registrado: no se puede indicar
+        otro. Hay una espera entre envios y un tope diario (politica INVITACION_OPERADOR). El cooldown hace que repetir
+        el pedido no mande dos correos.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaReenvioDeInvitacion' }
+      responses:
+        '200':
+          description: Estado de la invitacion nueva
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EstadoDeInvitacionDeOperador' }
+        '404': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU08-10 CUENTA_NO_ACTIVA · AP-CU08-17 INVITACION_YA_USADA · AP-CU08-18 ESPERAR_PARA_REENVIAR
 
   /usuarios-internos/{id}/roles:
     put:
@@ -2324,7 +2400,7 @@ components:
       additionalProperties: false
       required: [alcance, venceEn, requiereClaveActual, requiereFactor]
       properties:
-        alcance: { type: string, maxLength: 10, description: 'ALTA, CLAVE o FACTOR' }
+        alcance: { type: string, maxLength: 10, description: 'ALTA, CLAVE, FACTOR o ENROLAR' }
         nombres: { type: string, maxLength: 80 }
         venceEn: { type: string, format: date-time }
         requiereClaveActual: { type: boolean }
@@ -2344,8 +2420,43 @@ components:
       additionalProperties: false
       required: [alcance, sesionesCerradas]
       properties:
-        alcance: { type: string, maxLength: 10, description: 'ALTA, CLAVE o FACTOR' }
+        alcance: { type: string, maxLength: 10, description: 'ALTA, CLAVE, FACTOR o ENROLAR' }
         sesionesCerradas: { type: integer, minimum: 0 }
+        codigosDeRespaldo: { $ref: '#/components/schemas/CodigosDeRespaldo' }
+    CodigosDeRespaldo:
+      type: array
+      description: 'CU-195: codigos de un solo uso. Se muestran una sola vez; vacio si la cuenta no los lleva.'
+      maxItems: 10
+      items: { type: string, maxLength: 40 }
+    SalidaCodigosDeRespaldo:
+      type: object
+      additionalProperties: false
+      required: [codigos]
+      properties:
+        codigos: { $ref: '#/components/schemas/CodigosDeRespaldo' }
+    EntradaReenvioDeInvitacion:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 5, maxLength: 200 }
+    EstadoDeInvitacionDeOperador:
+      type: object
+      additionalProperties: false
+      required: [estado, puedeReenviar]
+      properties:
+        estado:
+          type: string
+          enum: [SIN_INVITACION, SIN_CONFIRMAR, ENVIADA, ACEPTADA, VENCIDA, ANULADA]
+          description: >-
+            SIN_CONFIRMAR es que el proveedor de correo no confirmo haber aceptado el mensaje. ENVIADA es que lo acepto:
+            no prueba que la persona lo haya leido.
+        destinoEnmascarado: { type: string, maxLength: 40 }
+        emitidaEn:          { type: string, format: date-time }
+        enviadaEn:          { type: string, format: date-time }
+        venceEn:            { type: string, format: date-time }
+        puedeReenviar:      { type: boolean }
+        reenviarDesde:      { type: string, format: date-time, description: Presente si hay que esperar para reenviar. }
     EntradaCambioDeClave:
       type: object
       additionalProperties: false
@@ -2612,7 +2723,7 @@ components:
         proposito: { type: string, enum: [RETIRO, PAGO_QR, TRANSFERENCIA, COMPRA, CAMBIO_CUENTA, ADMIN] }
         audiencia:
           type: string
-          enum: [aportaya-entregas, aportaya-nucleo-financiero, aportaya-identidad]
+          enum: [aportaya-entregas, aportaya-nucleo-financiero, aportaya-identidad, aportaya-notificaciones]
           description: El servicio que ejecuta el acto (aud de la evidencia). aportaya-identidad para los actos de gobierno de identidad (R10-15).
         acto:
           type: string
@@ -2621,6 +2732,7 @@ components:
             - EMITIR_DESEMBOLSO
             - ANULAR_DESEMBOLSO
             - VERIFICAR_CUENTA_DESTINO
+            - CAMBIAR_PROVEEDOR_DE_MENSAJERIA
             - APROBAR_RETIRO
             - RECHAZAR_RETIRO
             - CREAR_ROL
@@ -2646,7 +2758,8 @@ components:
             AUTORIZAR_ENTREGA y EMITIR_DESEMBOLSO (recurso = la entrega, monto = su neto) y ANULAR_DESEMBOLSO
             (recurso = la orden, monto = el de la orden; R10-31) van con aportaya-entregas, con monto y moneda;
             VERIFICAR_CUENTA_DESTINO (P-25, recurso = la cuenta destino) va con aportaya-entregas SIN monto ni
-            moneda (excepcion cerrada, R10-26); APROBAR_RETIRO y RECHAZAR_RETIRO con
+            moneda (excepcion cerrada, R10-26); CAMBIAR_PROVEEDOR_DE_MENSAJERIA (E6) va con aportaya-notificaciones, tambien
+            SIN monto ni moneda; APROBAR_RETIRO y RECHAZAR_RETIRO con
             aportaya-nucleo-financiero; el resto son actos de gobierno con aportaya-identidad (R10-15), sin monto ni
             moneda, y con recurso salvo las altas (CREAR_ROL, CREAR_USUARIO_INTERNO, REGISTRAR_CUENTA_DE_SERVICIO).
         recurso:
@@ -2654,7 +2767,8 @@ components:
           format: uuid
           description: >-
             Lo que el acto toca: la entrega (AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO), la orden de desembolso
-            (ANULAR_DESEMBOLSO), la cuenta destino (VERIFICAR_CUENTA_DESTINO), la orden de retiro (APROBAR_RETIRO,
+            (ANULAR_DESEMBOLSO), la cuenta destino (VERIFICAR_CUENTA_DESTINO), el proveedor al
+            proponer o el cambio al aprobar (CAMBIAR_PROVEEDOR_DE_MENSAJERIA), la orden de retiro (APROBAR_RETIRO,
             RECHAZAR_RETIRO) o el recurso del acto de gobierno.
         monto:
           type: string
@@ -2662,7 +2776,7 @@ components:
           maxLength: 15
           description: >-
             Cadena decimal exacta, sin signo, en la moneda de `moneda` (neto de la entrega, monto de la orden o del
-            retiro). Ausente en los actos de gobierno y en VERIFICAR_CUENTA_DESTINO.
+            retiro). Ausente en los actos de gobierno, en VERIFICAR_CUENTA_DESTINO y en CAMBIAR_PROVEEDOR_DE_MENSAJERIA.
         moneda: { type: string, enum: [BOB, USD], description: ISO-4217. }
         ligadura:
           $ref: '#/components/schemas/LigaduraDeRetiro'
@@ -2704,12 +2818,17 @@ components:
       required: [confirmado]
       properties:
         confirmado: { type: boolean, description: 'true si el titular tiene un TOTP activo y confirmado.' }
+        codigosDeRespaldoDisponibles: { type: integer, minimum: 0, description: 'CU-195: cuantos quedan sin usar.' }
     EntradaRotacionTotp:
       type: object
       additionalProperties: false
       required: [codigoActual]
       properties:
-        codigoActual: { type: string, pattern: '^[0-9]{6}$', description: 'Codigo vigente del TOTP que se va a reemplazar.' }
+        codigoActual:
+          type: string
+          maxLength: 40
+          pattern: '^([0-9]{6}|[0-9A-Za-z -]{24,40})$'
+          description: Codigo vigente del TOTP que se va a reemplazar o, si se perdio, un codigo de respaldo (CU-195).
     EntradaConfirmacionTotp:
       type: object
       additionalProperties: false
@@ -2723,6 +2842,7 @@ components:
       properties:
         factorId:     { type: string, format: uuid }
         confirmadoEn: { type: string, format: date-time }
+        codigosDeRespaldo: { $ref: '#/components/schemas/CodigosDeRespaldo' }
     SalidaDesafioDeStepUp:
       type: object
       additionalProperties: false
@@ -2754,8 +2874,8 @@ components:
       additionalProperties: false
       required: [tipo, valor]
       properties:
-        tipo:  { type: string, enum: [OTP, BIOMETRIA, TOTP] }
-        valor: { type: string, maxLength: 12 }
+        tipo:  { type: string, enum: [OTP, BIOMETRIA, TOTP, RESPALDO] }
+        valor: { type: string, maxLength: 40 }
     EntradaAutenticacion:
       type: object
       additionalProperties: false
@@ -2791,6 +2911,7 @@ components:
         expiraEn:                { type: string, format: date-time }
         requiereFactorAdicional: { type: boolean }
         dispositivoConfiable:    { type: boolean }
+        enrolamiento:            { $ref: '#/components/schemas/PermisoDeEnrolamiento' }
         tokenAcceso:
           type: string
           description: >-
@@ -2803,6 +2924,16 @@ components:
             Solo para ANDROID/IOS: token rotatorio que el teléfono guarda en almacenamiento
             seguro y manda en el cuerpo a /sesion/refrescar. WEB recibe el valor solo en
             la cookie HttpOnly.
+    PermisoDeEnrolamiento:
+      type: object
+      additionalProperties: false
+      description: >-
+        CU-194: permiso opaco, corto y de un solo uso para activar el primer autenticador. No es un token de acceso: solo
+        lo aceptan, en el cuerpo, las operaciones de `/cuenta/invitacion`.
+      required: [token, venceEn]
+      properties:
+        token:   { type: string, minLength: 20, maxLength: 200 }
+        venceEn: { type: string, format: date-time }
     EntradaRenovacion:
       type: object
       additionalProperties: false

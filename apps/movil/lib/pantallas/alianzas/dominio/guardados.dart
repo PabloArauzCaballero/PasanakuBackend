@@ -53,7 +53,19 @@ final estaGuardadaProvider = Provider.autoDispose.family<bool?, Oferta>((
       o.guardada;
 });
 
-/// Las ofertas guardadas (CU-162), de la última a la primera, paginadas. Las que ya no están a
+/// ¿El servidor ofrece guardar? Lo dice informando si cada oferta está guardada. Uno anterior a
+/// eso no tiene la lista: la entrada a «Guardados» no se muestra.
+final hayGuardadosProvider = Provider.autoDispose<bool>(
+  (ref) =>
+      ref
+          .watch(catalogoDeAliadosProvider)
+          .value
+          ?.items
+          .any((o) => o.guardada != null) ??
+      false,
+);
+
+/// Las ofertas guardadas (CU-169), de la última a la primera, paginadas. Las que ya no están a
 /// la venta siguen en la lista y lo dicen.
 class OfertasGuardadas extends AsyncNotifier<EstadoDelCatalogo>
     with PaginasDeLaTienda {
@@ -85,7 +97,11 @@ class OfertasGuardadas extends AsyncNotifier<EstadoDelCatalogo>
         ),
       );
     } catch (e) {
-      throw errorDeLaTienda(e);
+      final error = errorDeLaTienda(e);
+      // Quien llega por un enlace a un servidor que no tiene la lista: no es una falla.
+      throw error is ErrorDeLaTienda && error.estado == 404
+          ? const ErrorDeLaTienda(mensaje: mensajeNoDisponible, estado: 501)
+          : error;
     }
   }
 }

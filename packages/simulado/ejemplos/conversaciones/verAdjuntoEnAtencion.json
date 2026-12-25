@@ -6,24 +6,15 @@
   "escenarios": {
     "ok": {
       "estado": 200,
-      "cuerpo": {
-        "url": "url",
-        "venceEn": "2026-01-15T10:30:00Z"
-      }
+      "cuerpo": null
     },
     "vacio": {
       "estado": 200,
-      "cuerpo": {
-        "url": "url",
-        "venceEn": "2026-01-15T10:30:00Z"
-      }
+      "cuerpo": null
     },
     "adverso": {
       "estado": 200,
-      "cuerpo": {
-        "url": "url",
-        "venceEn": "2026-01-15T10:30:00Z"
-      }
+      "cuerpo": null
     },
     "rechazo": {
       "estado": 404,

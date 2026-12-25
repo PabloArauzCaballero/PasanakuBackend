@@ -239,6 +239,7 @@ REVOKE UPDATE, DELETE ON notificaciones.evidencia_step_up_mensajeria FROM svc_no
 REVOKE UPDATE, DELETE ON erp.factura_proveedor FROM svc_erp;
 REVOKE UPDATE, DELETE ON publicidad.factura_publicidad FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON kyc.foto_expediente FROM svc_kyc;
+REVOKE UPDATE, DELETE ON publicidad.historial_enlace FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON entregas.historial_estado_entrega FROM svc_entregas;
 REVOKE UPDATE, DELETE ON garantia.historial_estado_incumplimiento FROM svc_garantia;
 REVOKE UPDATE, DELETE ON identidad.historial_estado_medida_cuenta FROM svc_identidad;

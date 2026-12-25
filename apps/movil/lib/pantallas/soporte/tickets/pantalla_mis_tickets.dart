@@ -4,7 +4,6 @@ import 'package:aportaya_diseno/atomos/chip_estado.dart';
 import 'package:aportaya_diseno/atomos/fecha.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
-import 'package:aportaya_diseno/errores.dart';
 import 'package:aportaya_diseno/moleculas/barra_de_accion.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/moviles/mostrar_snackbar.dart';
@@ -16,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'accesos_a_soporte.dart';
+import 'fallo_de_soporte.dart';
 import 'proveedores.dart';
 import 'textos_de_tickets.dart';
 import 'ticket.dart';
@@ -138,8 +138,8 @@ class _VerMasState extends ConsumerState<_VerMas> {
     setState(() => _cargando = true);
     try {
       await ref.read(misTicketsProvider.notifier).cargarMas();
-    } on ErrorPresentable catch (e) {
-      if (mounted) mostrarSnackbar(context, e.mensaje);
+    } on Object catch (e) {
+      if (mounted) mostrarSnackbar(context, FalloDeSoporte.de(e).mensaje);
     } finally {
       if (mounted) setState(() => _cargando = false);
     }

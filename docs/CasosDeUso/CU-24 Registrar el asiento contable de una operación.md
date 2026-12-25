@@ -115,7 +115,7 @@ export const ErroresCU24 = {
 ## Interfaz
 
 - **App:** No tiene pantalla: sostiene lo que el usuario ve en el panel de transparencia.
-- **Backoffice:** Libro mayor con filtro por cuenta, período y origen: `GET /contabilidad/asientos` (2.2.0), con `AUDITORIA_LEER` o `CONTABILIDAD`; cada lectura deja rastro en `registro_acceso_datos`.
+- **Backoffice:** Libro mayor con filtro por cuenta, período y origen: `GET /contabilidad/asientos` (2.2.0), con `CONTABILIDAD_LIBRO_LEER`; cada lectura deja rastro en `registro_acceso_datos`.
 
 ## Restricciones aplicables
 
@@ -183,4 +183,4 @@ Y un rango al revés se rechaza con AP-CU24-08
 
 ## Ver también
 
-[[CU-35 Cerrar la liquidación mensual de ingresos]] · [[CU-50 Conciliar la custodia y verificar el encaje]] · [[CU-51 Ejecutar el cierre diario]] · [[CU-67 Disolver el grupo anticipadamente]] · [[CU-103 Registrar y pagar una factura de proveedor]]
+[[CU-35 Cerrar la liquidación mensual de ingresos]] · [[CU-50 Conciliar la custodia y verificar el encaje]] · [[CU-51 Ejecutar el cierre diario]] · [[CU-67 Disolver el grupo anticipadamente]] · [[CU-103 Registrar y pagar una factura de proveedor]] · [[CU-192 Controlar que toda operación con plata tenga su asiento]] · [[CU-193 Exportar el libro de asientos]]

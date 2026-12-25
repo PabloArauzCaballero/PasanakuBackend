@@ -40,3 +40,25 @@ Resuelta: mensajes en cola muerta|2
 Resuelta: proveedor fallando|2
 Resuelta: servicio con errores|2
 Resuelta: servicio sin senal|2
+
+# Después de la revisión de R3 (alarmas con histéresis, lista esperada de servicios y recordatorios). Corren 5 de 17 servicios
+2026-12-25T02:13:03.443872459Z alarmas: 8 reglas cada 60 s
+2026-12-25T02:14:05.629796111Z alarmas: 8 reglas cada 60 s
+2026-12-25T02:14:45.435063819Z alarmas: 8 reglas cada 60 s
+2026-12-25T02:14:45.435102514Z estado anterior ilegible o de otra version: se empieza de cero
+2026-12-25T02:15:46.344181481Z [ALR-03] cola_detenida: DISPARADA (3)
+2026-12-25T02:15:47.641143854Z [ALR-07] servicio_sin_senal: DISPARADA (12)
+2026-12-25T02:15:47.686372271Z [ALR-08] mensajes_en_cola_muerta: DISPARADA (36)
+Avisos de esos minutos (uno por rol):
+Alarma: cola detenida|2
+Alarma: mensajes en cola muerta|2
+Alarma: servicio sin senal|2
+
+# promtool test rules sobre la consulta de ALR-07: caída de 24 h (sigue en 2), servicio que nunca informó, todos sanos, reinicio de 5 min
+  SUCCESS
+
+
+# test_avisos.py
+Ran 18 tests in 1.556s
+
+OK

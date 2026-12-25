@@ -1,4 +1,4 @@
-> **AVANCE: 29 / 29 — 100 %.** Verificado contra dobles y contra el servicio real en el contenedor; **no** se probó en TEST ni en un teléfono.
+> **AVANCE: 42 / 50 — 84,0 %.** Lo de este PR está cerrado; faltan las 8 de H6, que van en otro PR. Verificado contra dobles y contra el servicio real en el contenedor; **no** se probó en TEST ni en un teléfono.
 
 # Reporte — E5 · Motor de soporte y reclamo formal
 
@@ -21,11 +21,19 @@
 | H4.S1.M1 | Recorrido contra el servicio real (jar, PostgreSQL con su rol, Kafka, MinIO, JWT) | guion | TODO OK · `evidencia/h4-recorrido-real.txt` |
 | H4.S1.M2 | Gates del repo | scripts del CI | ver «Evidencia» |
 
+| H5.S1 | Correcciones de R3 en el servidor: esperar exige haberle escrito (P1-1); la prioridad conserva pausa y reapertura (P1-2); foto y texto a la vez no se interbloquean (P2-1); rastro en ficha, notas e historial (P2-2) | `*CU161PlazosTest*`, `*CU161AtenderTest*` | PASS; sin los arreglos fallan 5 de 6, con `deadlock detected` incluido |
+| H5.S1.M5 | La foto la entrega el servicio (P1-4), como ya hacía `kyc`; no sale ningún enlace a MinIO | webTest y recorrido real | bytes iguales, `no-store`, 401/403/404 |
+| H5.S2 | Backoffice y app se ponen al día en **todo** `listo` (P1-3); «Esperar» pide el mensaje; ningún fallo al enviar queda callado; «Mis tickets» conserva las páginas | `ng test` de soporte, `flutter test test/widget/soporte`, Playwright | 24, 54 y 10 en verde |
+| H5.S3 | Suite del servicio y recorrido real repetidos | `:servicios:conversaciones:{test,webTest,integrationTest}`; guion | 22 + 133 + 166, 0 fallas; TODO OK; con `dev` integrado, `ng test` completo 1950 de 1950 y 788 de la app (soporte, conversaciones y unidad) · `evidencia/h5-recorrido-real.txt` |
+
 ## A medias
 ninguna
 
 ## Pendiente
-ninguna microtarea del plan. Lo que depende de decisiones está en «Decisiones y ambigüedades».
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| H6 | TODO | Va en otro PR: miembros del socio en el chat, chat cliente-negocio con el rol real, adjuntos del chat (siguen firmando contra MinIO), `test/conversaciones` en el CI, «mis reclamos» y quitar una reacción (hoy falla con el rol real, también en `dev`) |
+| Aviso de «ticket por vencer» y push «te respondieron» | sin empezar, fuera de este carril | Un consumidor en `notificaciones` (E8). Hoy un vencido solo se ve arriba de la bandeja: **no le avisa a nadie** |
 
 ## Evidencia
 ```text
@@ -43,6 +51,8 @@ OK    · con Kafka y almacen caidos se sigue conversando
 - Capturas de la app y del backoffice juntas: galería privada https://claude.ai/artifact/SYbGFnFrSRtW4kRgr9PByZ (la ve solo quien es dueño de la sesión hasta que la comparta).
 
 **Seguridad (90.6).** Amenaza principal: que una nota interna llegue a la persona. Control: tabla, operación y ruta aparte, y avisos sin contenido (ADR-075). Mutación hecha: marcar la nota como visible rompe la prueba. Riesgo residual: un operador puede pegar en una respuesta lo que iba en una nota; la pantalla separa los dos campos y lo rotula.
+
+**Qué encontró el recorrido real y las pruebas no:** al bajar y volver a subir la prioridad, el vencimiento podía caer en la apertura siguiente en vez del cierre anterior. Corregido, con prueba.
 
 **Qué encontré mirando capturas o usando el servicio real, y corregí:** el redactor de notas se metía en la cabecera de la tarjeta; «Reasignar» perdía el foco al cerrar; Enter más clic mandaba dos veces el alias; la burbuja de soporte se confundía con el fondo claro; un buscador que no filtraba nada; y el acceso a soporte empujaba los tutoriales fuera de la pantalla de Ayuda (ahora es «Escribinos», en la cabecera).
 
@@ -64,6 +74,8 @@ OK    · con Kafka y almacen caidos se sigue conversando
 ## Riesgos residuales
 - Los E1–E4 tocan la app a la vez; el PR de E2 rehace Inicio y puede chocar en `lista_de_movimientos.dart`.
 - Dos oyentes de `notificaciones` siguen sin cola muerta en el listado de tópicos (`test_listar_topicos.py`: 2 FALLAS que ya venían de `dev`). Es de otro carril.
+- Un cliente que pida la foto con `Accept` solo binario recibe un error sin su código si es rechazada (el manejador común responde JSON). La app y el backoffice aceptan los dos. `kyc` tiene el mismo borde.
+- `test:front` completo, como en el CI: 1671 en verde y 1 rojo ajeno, `identidad/nota_de_custodia_visible_test.dart` (comparación de imagen). Sola pasó 3 de 3 y con toda su carpeta 228 de 228. Es **intermitente**, no se tocó y puede volver a aparecer en el CI.
 - El CI de la app no corre `test/conversaciones` (`package.json`, `test:front`).
 
 ## Decisiones y ambigüedades
@@ -72,10 +84,10 @@ OK    · con Kafka y almacen caidos se sigue conversando
 | Horario y SLA | Valores **de prueba** en `application.yml` (`aportaya.conversaciones.soporte`) | Pablo |
 | Quién puede reasignar | Cualquier operador con `TICKET_ATENDER`, con motivo | Pablo |
 | Retención de tickets | No se borra ninguno | Legal |
-| Aviso push «te respondieron» | No existe: falta un consumidor en `notificaciones` | Orquestadora |
+| Bandeja sin rastro de lectura | Es la lista de trabajo y muestra asunto e identificador (ADR-075 §5) | Cumplimiento |
+| Operación adjunta al ticket | Es la que declaró la app; el servidor **no** comprueba que sea de esa persona, y la ficha dice «que indicó» | Orquestadora |
 | Ver mis reclamos | `cumplimiento` no publica esa lectura: la app muestra la constancia una sola vez | Dueño de `cumplimiento` |
 | `producto` del reclamo | El contrato lo pide sin catálogo; la app manda BILLETERA, PASANAKU, TIENDA o CUENTA | Cumplimiento |
 | Cuenta restringida (CU-134) | No puede abrir tickets: la lista de operaciones permitidas es cerrada | Pablo |
 | `auditoria.ticket_soporte` | Queda sin uso; no la retiré | Dueño de `auditoria` |
 | Plazo de reclamo de la ASFI | La norma no se pudo abrir (HTTP 503); la app muestra el plazo que da el servidor | Legal |
-| ADR-075, CU-160 y CU-161 | Números tomados sin confirmación | Orquestadora |

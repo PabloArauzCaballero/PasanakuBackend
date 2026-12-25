@@ -1,0 +1,89 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarEnlaces",
+  "metodo": "get",
+  "ruta": "/enlaces",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "enlaceId": "de4223a8-8d91-42c6-83d3-a16e6bd3a66e",
+            "codigo": "codigo",
+            "nombre": "nombre",
+            "situacion": "ACTIVO",
+            "destinoVigente": "destinoVigente",
+            "venceEn": "2026-01-15T10:30:00Z",
+            "urlCorta": "urlCorta",
+            "urlDelQr": "urlDelQr",
+            "propuestaPendiente": {
+              "propuestaId": "932cf024-ada7-4670-8e8b-965440d45694",
+              "destino": "destino",
+              "anfitrion": "anfitrion",
+              "motivo": "motivo",
+              "propuestaPor": "3bd39d92-12b1-4fae-8962-923c4e84ad40",
+              "propuestaEn": "2026-01-15T10:30:00Z",
+              "laPropuseYo": true
+            },
+            "version": 1,
+            "creadoPor": "c23b0220-bb90-483e-89ab-ea1e7dcbea5e",
+            "creadoEn": "2026-01-15T10:30:00Z",
+            "actualizadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "404be86c-3abb-438c-8af0-6be07b076bf8"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "404be86c-3abb-438c-8af0-6be07b076bf8"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "enlaceId": "de4223a8-8d91-42c6-83d3-a16e6bd3a66e",
+            "codigo": "codigo",
+            "nombre": "nombre",
+            "situacion": "ACTIVO",
+            "destinoVigente": "destinoVigente",
+            "venceEn": "2026-01-15T10:30:00Z",
+            "urlCorta": "urlCorta",
+            "urlDelQr": "urlDelQr",
+            "propuestaPendiente": {
+              "propuestaId": "932cf024-ada7-4670-8e8b-965440d45694",
+              "destino": "destino",
+              "anfitrion": "anfitrion",
+              "motivo": "motivo",
+              "propuestaPor": "3bd39d92-12b1-4fae-8962-923c4e84ad40",
+              "propuestaEn": "2026-01-15T10:30:00Z",
+              "laPropuseYo": true
+            },
+            "version": 1,
+            "creadoPor": "c23b0220-bb90-483e-89ab-ea1e7dcbea5e",
+            "creadoEn": "2026-01-15T10:30:00Z",
+            "actualizadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "404be86c-3abb-438c-8af0-6be07b076bf8"
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU185-01",
+        "mensaje": "Destino no admitido",
+        "detalle": {},
+        "trazaId": "traza-listarEnlaces-rechazo"
+      }
+    }
+  }
+}

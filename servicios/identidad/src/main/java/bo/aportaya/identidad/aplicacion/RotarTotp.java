@@ -78,7 +78,7 @@ public class RotarTotp {
             }
             return null;
         });
-        intentos.exigir(codigoActual, ctx, ip, agente);
+        intentos.exigir(codigoActual, ctx, ip, agente, true);
         return datos.conContexto(ctx.comoSistema(), dsl -> enrolar.nuevoPendiente(dsl, ctx.usuarioId()));
     }
 }

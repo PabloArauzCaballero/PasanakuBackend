@@ -53,12 +53,12 @@ class RolDelSocioTest {
                 .contains(
                         PermisoDelSocio.RESENAS_RESPONDER,
                         PermisoDelSocio.CHAT_ATENDER,
-                        PermisoDelSocio.VENTAS_ENTREGAR,
                         PermisoDelSocio.ANALITICA_VER,
                         PermisoDelSocio.PERFIL_VER)
                 .doesNotContain(
                         PermisoDelSocio.PRODUCTOS_VER,
                         PermisoDelSocio.VENTAS_VER,
+                        PermisoDelSocio.VENTAS_ENTREGAR,
                         PermisoDelSocio.BILLETERA_VER,
                         PermisoDelSocio.USUARIOS_ADMINISTRAR);
         assertThat(RolDelSocio.A_MEDIDA.permisos()).isEmpty();

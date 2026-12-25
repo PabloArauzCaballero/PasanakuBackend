@@ -74,11 +74,15 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 5.2.0
+  version: 5.3.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    5.3.0 (2026-12-25) · ADITIVO (P0: ninguna compra entregada a un aliado se pagaba). `cotizarComision` admite ademas la
+    identidad de servicio `SERVICIO_PUBLICIDAD`, que `nucleo-financiero` reenvia al pagarle a un aliado, SOLO para el hecho
+    generador `COMPRA_A_ALIADO`; con cualquier otro hecho es 403. No cambia lo que puede una persona ni ningun esquema.
 
     5.2.0 (2026-12-12) · Carril L9 (formulario «Nueva version» del backoffice; la 5.1.0 es del carril L10, PR #949). ADITIVO: `publicarTarifario` responde
     422 `AP-CU34-07` cuando el tarifario base ya tiene una version posterior del mismo codigo (en cualquier estado).
@@ -185,7 +189,8 @@ paths:
         Que el usuario vea el numero final ANTES de aceptar, y que ese numero quede
         guardado con su desglose. El reclamo tipico no es «me cobraron de mas»: es
         «nadie me aviso». Si la operacion pertenece a un grupo con tarifa congelada,
-        manda el snapshot (R-TAR-07).
+        manda el snapshot (R-TAR-07). La pide quien opera su billetera (`BILLETERA_OPERAR`) o el servicio
+        `publicidad` (`SERVICIO_PUBLICIDAD`), y ese servicio solo para el hecho `COMPRA_A_ALIADO`.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:

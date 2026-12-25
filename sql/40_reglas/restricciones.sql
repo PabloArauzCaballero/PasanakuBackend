@@ -2258,10 +2258,16 @@ DECLARE
   -- factor, sus tokens y sus aceptaciones. Con `cond_escritura := cond` (regimen anterior) un participante podia
   -- `UPDATE verificacion_kyc SET estado='APROBADA'` sobre la suya y ponerse un rol: la escritura es del sistema y de los
   -- privilegiados, como la de `organizador`.
+  --
+  -- ADR-093 (inversiones): la persona LEE sus ordenes, posiciones, rescates, comprobantes, intereses y el
+  -- estado en el libro de cada movimiento (su reporte fiscal). Sin esto ninguna podia ver ni ordenar una inversion. No los escribe: fabricarse una posicion o darla por
+  -- liquidada es cosa del servicio como sistema, despues de validar la propiedad.
   lectura_por_titular TEXT[] := ARRAY['organizador','participante','movimiento_billetera','solicitud_ingreso',
                                       'snapshot_reputacion','registro_incumplimiento',
                                       'asignacion_rol','verificacion_kyc','reputacion_usuario','perfil_financiero',
                                       'factor_mfa','token_verificacion','aceptacion_contrato',
+                                      'orden_inversion','posicion_inversion','rescate_inversion',
+                                      'comprobante_inversion','distribucion_interes','instruccion_libro',
                                       -- E3 (F3/F4): quien compra LEE sus compras y quien representa a un negocio LEE
                                       -- su vinculo. Caian en «denegar por omision» tambien para el titular: con
                                       -- svc_publicidad nadie podia comprar y el portal no veia ningun negocio. Escribir
@@ -2482,6 +2488,13 @@ BEGIN
       'USING (fn_seg_rol_privilegiado()) WITH CHECK (fn_seg_rol_privilegiado())',
       nombre, rel);
   END LOOP;
+  -- ADR-093 · el detector de operaciones inusuales corre como sistema (consumidor de Kafka) y LEE las reglas activas. Con
+  -- sólo la política reservada leía cero reglas: no levantaba ninguna alerta y daba el evento por procesado. Sólo SELECT:
+  -- crear o calibrar una regla sigue siendo de cumplimiento.
+  DROP POLICY IF EXISTS pol_regla_monitoreo_lft_sistema ON regla_monitoreo_lft;
+  CREATE POLICY pol_regla_monitoreo_lft_sistema ON regla_monitoreo_lft
+    FOR SELECT TO rol_aplicacion
+    USING (fn_seg_es_sistema());
   -- B-34 (EJEC10, 2026-12-02) · la regla 90.2.7 exige rastro de TODA lectura de
   -- datos financieros, también la de la propia persona (su cobro). Con sólo la
   -- política reservada, el rastro de una lectura propia no se podía escribir y la
@@ -2590,16 +2603,21 @@ ALTER TABLE incidente_seguridad
   );
 
 -- R-SEG-06 · no anonimizar antes de tiempo
+-- SECURITY DEFINER: la retención vive en `cumplimiento.expediente_cliente` y quien dispara el trigger es `svc_auditoria`, que no lee
+-- esa tabla por diseño (invariante 11). Sin esto toda supresión de datos fallaba con 42501 (ADR-093). Solo contesta si la
+-- retención legal sigue vigente: no devuelve la fila.
 CREATE OR REPLACE FUNCTION fn_seg_validar_anonimizacion() RETURNS trigger AS $$
 DECLARE v_retencion DATE;
 BEGIN
-  SELECT retencion_hasta INTO v_retencion
-    FROM expediente_cliente WHERE usuario_id = NEW.usuario_id;
-  IF NEW.estrategia = 'BORRADO_FISICO' AND v_retencion > current_date THEN
+  SELECT max(retencion_hasta) INTO v_retencion
+    FROM cumplimiento.expediente_cliente WHERE usuario_id = NEW.usuario_id;
+  -- Decia 'BORRADO_FISICO', un valor que la tabla no admite: la regla no frenaba nada. Si 'BORRADO_PARCIAL' tambien debe
+  -- frenarse es decision de cumplimiento (pendiente): borra solo lo que el catalogo de retencion ya libero.
+  IF NEW.estrategia = 'BORRADO_TOTAL' AND v_retencion > current_date THEN
     RAISE EXCEPTION 'R-SEG-06: retención legal vigente hasta %; use seudonimización', v_retencion;
   END IF;
   RETURN NEW;
-END $$ LANGUAGE plpgsql;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
 
 DROP TRIGGER IF EXISTS tg_anonimizacion_retencion ON proceso_anonimizacion;
 CREATE TRIGGER tg_anonimizacion_retencion
@@ -3529,6 +3547,29 @@ ALTER TABLE cambio_proveedor
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cambio_proveedor_pendiente
   ON cambio_proveedor (proveedor_id)
   WHERE estado = 'PENDIENTE';
+-- El registro es la prueba de quién pidió qué: nace pendiente, de él solo se escribe la resolución, una vez, y no se borra.
+-- Sin esto, cambiar propuesto_por esquivaría el CHECK de cuatro ojos.
+CREATE OR REPLACE FUNCTION fn_not_sellar_cambio_proveedor() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-NOT-05: un cambio de proveedor no se borra';
+  ELSIF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'PENDIENTE' THEN
+      RAISE EXCEPTION 'R-NOT-05: un cambio de proveedor nace PENDIENTE';
+    END IF;
+  ELSIF OLD.estado <> 'PENDIENTE' THEN
+    RAISE EXCEPTION 'R-NOT-05: un cambio de proveedor resuelto esta sellado';
+  ELSIF to_jsonb(NEW) - ARRAY['estado', 'revisado_por', 'revisado_en', 'motivo_rechazo']
+        IS DISTINCT FROM to_jsonb(OLD) - ARRAY['estado', 'revisado_por', 'revisado_en', 'motivo_rechazo'] THEN
+    RAISE EXCEPTION 'R-NOT-05: de un cambio de proveedor solo se escribe su resolucion';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+DROP TRIGGER IF EXISTS tg_cambio_proveedor_sellado ON notificaciones.cambio_proveedor;
+DROP TRIGGER IF EXISTS tg_cambio_proveedor_sellado ON notificaciones.cambio_proveedor;
+CREATE TRIGGER tg_cambio_proveedor_sellado
+  BEFORE INSERT OR UPDATE OR DELETE ON notificaciones.cambio_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_not_sellar_cambio_proveedor();
 
 -- R-NOT-02 · tope diario configurable, denegando por omisión
 CREATE OR REPLACE FUNCTION fn_not_puede_enviar(
@@ -5097,6 +5138,47 @@ CREATE TRIGGER tg_compra_a_aliado_sucursal
   BEFORE INSERT OR UPDATE ON publicidad.compra_a_aliado
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_compra_sucursal();
 
+-- R-PUB-33 · la sucursal que se le da a un usuario existe y es de SU negocio (E3, sobre la tabla de E7).
+ALTER TABLE publicidad.sucursal_usuario_socio DROP CONSTRAINT IF EXISTS fk_sucursal_usuario_socio_sucursal;
+ALTER TABLE publicidad.sucursal_usuario_socio
+  ADD CONSTRAINT fk_sucursal_usuario_socio_sucursal
+  FOREIGN KEY (sucursal_id) REFERENCES publicidad.sucursal_socio (id);
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_sucursal_del_mismo_socio() RETURNS trigger AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM publicidad.representante_socio_comercial r
+                   JOIN publicidad.sucursal_socio s ON s.socio_comercial_id = r.socio_comercial_id
+                  WHERE r.id = NEW.representante_socio_comercial_id AND s.id = NEW.sucursal_id) THEN
+    RAISE EXCEPTION 'R-PUB-33: la sucursal % no es del negocio de ese usuario', NEW.sucursal_id
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_sucursal_usuario_socio_mismo_socio ON publicidad.sucursal_usuario_socio;
+CREATE TRIGGER tg_sucursal_usuario_socio_mismo_socio
+  BEFORE INSERT OR UPDATE OF sucursal_id, representante_socio_comercial_id ON publicidad.sucursal_usuario_socio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_sucursal_del_mismo_socio();
+
+-- R-PUB-12 · solo vende un negocio verificado (E3): con el expediente KYB APROBADO. Un socio ACTIVO anterior a la Ola 2, sin
+-- expediente, no aparece en la tienda ni se le compra hasta que lo complete. La usan la tienda y la compra.
+CREATE OR REPLACE FUNCTION publicidad.socio_verificado(p_socio UUID) RETURNS BOOLEAN AS $$
+  SELECT EXISTS (SELECT 1 FROM publicidad.expediente_kyb_socio e
+                  WHERE e.socio_comercial_id = p_socio AND e.estado = 'APROBADO')
+$$ LANGUAGE sql STABLE PARALLEL SAFE;
+
+-- R-PUB-08 · cancelar primero deja su pedido escrito: con el pedido hecho, la entrega no se confirma (E3, CU-139).
+ALTER TABLE publicidad.compra_a_aliado DROP CONSTRAINT IF EXISTS ck_compra_a_aliado_cancelacion;
+ALTER TABLE publicidad.compra_a_aliado DROP CONSTRAINT IF EXISTS ck_compra_a_aliado_intentos;
+ALTER TABLE publicidad.compra_a_aliado
+  ADD CONSTRAINT ck_compra_a_aliado_cancelacion CHECK (
+      cancelacion_pedida_en IS NULL OR estado IN ('RETENIDA', 'LIBERADA')),
+  ADD CONSTRAINT ck_compra_a_aliado_intentos CHECK (intentos_de_cierre IS NULL OR intentos_de_cierre >= 0);
+
+CREATE INDEX IF NOT EXISTS ix_compra_a_aliado_cancelandose
+  ON publicidad.compra_a_aliado (cancelacion_pedida_en)
+  WHERE estado = 'RETENIDA' AND cancelacion_pedida_en IS NOT NULL;
+
 -- R-PUB-18 · fotos adicionales (E3, CU-147). El lugar es unico y se revisa al cerrar la transaccion: reordenar mueve
 -- varias filas y el estado intermedio repite lugares. Quitar es una baja logica (ningun servicio tiene DELETE): la
 -- quitada libera su lugar, y por eso es una exclusion parcial y no un UNIQUE.
@@ -5117,6 +5199,21 @@ ALTER TABLE publicidad.publicacion_guardada
 
 CREATE INDEX IF NOT EXISTS ix_publicacion_guardada_lista
   ON publicidad.publicacion_guardada (usuario_id, guardada_en DESC, id DESC) WHERE quitada_en IS NULL;
+
+-- R-PUB-20 · el codigo y las claves de una compra son del sistema: ni quien compro ni el negocio los leen de la base. No
+-- llevan usuario_id, asi que el recorrido de politicas por titular no las alcanza (regla 90.1.3, denegar por omision).
+DO $$
+DECLARE
+  t TEXT;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['codigo_de_entrega', 'compra_a_aliado_operacion'] LOOP
+    EXECUTE format('ALTER TABLE publicidad.%I ENABLE ROW LEVEL SECURITY', t);
+    EXECUTE format('ALTER TABLE publicidad.%I FORCE ROW LEVEL SECURITY', t);
+    EXECUTE format('DROP POLICY IF EXISTS pol_%s_sistema ON publicidad.%I', t, t);
+    EXECUTE format('CREATE POLICY pol_%s_sistema ON publicidad.%I FOR ALL TO rol_aplicacion '
+                   'USING (fn_seg_es_sistema()) WITH CHECK (fn_seg_es_sistema())', t, t);
+  END LOOP;
+END $$;
 
 -- R-PUB-20 · un codigo de entrega vigente por compra (E3, CU-167); usado o anulado es terminal.
 ALTER TABLE publicidad.codigo_de_entrega DROP CONSTRAINT IF EXISTS ck_codigo_de_entrega_vigencia;
@@ -5149,30 +5246,6 @@ CREATE TRIGGER tg_codigo_de_entrega_terminal
   BEFORE UPDATE ON publicidad.codigo_de_entrega
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_codigo_terminal();
 
--- R-PUB-22 · la version de un vinculo (E3, CU-145): el que consume el aviso se queda con la mayor. La pone la base para que
--- ningun camino de escritura (portal, operador, semilla) cambie un rol sin avisar.
-CREATE OR REPLACE FUNCTION publicidad.fn_pub_version_de_miembro() RETURNS trigger AS $$
-BEGIN
-  IF TG_OP = 'INSERT' THEN
-    NEW.version := 1;
-    NEW.version_difundida := NULL;
-  ELSIF NEW.rol IS DISTINCT FROM OLD.rol OR NEW.estado IS DISTINCT FROM OLD.estado THEN
-    NEW.version := coalesce(OLD.version, 0) + 1;
-  ELSIF NEW.version IS DISTINCT FROM OLD.version THEN
-    RAISE EXCEPTION 'R-PUB-22: la version del vinculo % solo sube con un cambio de rol o de acceso', OLD.id;
-  END IF;
-  RETURN NEW;
-END $$ LANGUAGE plpgsql;
-
-DROP TRIGGER IF EXISTS tg_representante_socio_version ON publicidad.representante_socio_comercial;
-CREATE TRIGGER tg_representante_socio_version
-  BEFORE INSERT OR UPDATE ON publicidad.representante_socio_comercial
-  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_version_de_miembro();
-
-CREATE INDEX IF NOT EXISTS ix_representante_socio_sin_difundir
-  ON publicidad.representante_socio_comercial (id)
-  WHERE rol IS NOT NULL AND (version_difundida IS NULL OR version_difundida < coalesce(version, 0));
-
 -- R-PUB-21 · nadie cobra sin el codigo de quien compro (E3, CU-167). Las confirmadas antes de esta regla no se tocan: el
 -- trigger mira la TRANSICION.
 CREATE OR REPLACE FUNCTION publicidad.fn_pub_entrega_con_codigo() RETURNS trigger AS $$
@@ -5190,6 +5263,82 @@ DROP TRIGGER IF EXISTS tg_compra_a_aliado_entrega_con_codigo ON publicidad.compr
 CREATE TRIGGER tg_compra_a_aliado_entrega_con_codigo
   BEFORE UPDATE OF estado ON publicidad.compra_a_aliado
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_entrega_con_codigo();
+
+
+-- ---------------------------------------------------------------------
+-- R-ENL — Enlaces para compartir
+-- ---------------------------------------------------------------------
+
+-- R-ENL-01 · el codigo tiene forma fija (sin caracteres que se confunden) y no cambia.
+ALTER TABLE publicidad.enlace_corto DROP CONSTRAINT IF EXISTS ck_enlace_corto_codigo;
+ALTER TABLE publicidad.enlace_corto
+  ADD CONSTRAINT ck_enlace_corto_codigo CHECK (codigo ~ '^[2-9A-HJ-NP-Za-km-z]{10}$');
+
+CREATE OR REPLACE FUNCTION publicidad.fn_enl_enlace_coherente() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND (NEW.codigo, NEW.creado_por, NEW.creado_en)
+     IS DISTINCT FROM (OLD.codigo, OLD.creado_por, OLD.creado_en) THEN
+    RAISE EXCEPTION 'R-ENL-01: el enlace % no cambia de codigo ni de autor', OLD.id;
+  END IF;
+  -- R-ENL-02 · el destino vigente sale SIEMPRE de una propuesta aprobada de este enlace.
+  IF NEW.destino_vigente IS NOT NULL
+     AND (TG_OP = 'INSERT' OR NEW.destino_vigente IS DISTINCT FROM OLD.destino_vigente)
+     AND NOT EXISTS (SELECT 1 FROM publicidad.propuesta_destino_enlace p
+                      WHERE p.enlace_corto_id = NEW.id AND p.estado = 'APROBADA'
+                        AND p.destino = NEW.destino_vigente) THEN
+    RAISE EXCEPTION 'R-ENL-02: el destino del enlace % no esta aprobado', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_enlace_corto_coherente ON publicidad.enlace_corto;
+CREATE TRIGGER tg_enlace_corto_coherente
+  BEFORE INSERT OR UPDATE ON publicidad.enlace_corto
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_enl_enlace_coherente();
+
+-- R-ENL-02 · con destino redirige o esta en pausa; sin destino, ninguna de las dos.
+ALTER TABLE publicidad.enlace_corto DROP CONSTRAINT IF EXISTS ck_enlace_corto_destino;
+ALTER TABLE publicidad.enlace_corto
+  ADD CONSTRAINT ck_enlace_corto_destino CHECK ((estado = 'SIN_DESTINO') = (destino_vigente IS NULL));
+ALTER TABLE publicidad.propuesta_destino_enlace DROP CONSTRAINT IF EXISTS ck_propuesta_destino_enlace_https;
+ALTER TABLE publicidad.propuesta_destino_enlace
+  ADD CONSTRAINT ck_propuesta_destino_enlace_https CHECK (destino ~ '^https://[a-z0-9]');
+
+-- R-ENL-03 · cuatro ojos: lo de la lista permitida se aprueba solo; lo demas, con otra persona.
+ALTER TABLE publicidad.propuesta_destino_enlace DROP CONSTRAINT IF EXISTS ck_propuesta_destino_enlace_cuatro_ojos;
+ALTER TABLE publicidad.propuesta_destino_enlace DROP CONSTRAINT IF EXISTS ck_propuesta_destino_enlace_rechazo;
+ALTER TABLE publicidad.propuesta_destino_enlace
+  ADD CONSTRAINT ck_propuesta_destino_enlace_cuatro_ojos CHECK (
+        (via = 'LISTA_PERMITIDA' AND resuelta_por IS NULL AND estado = 'APROBADA')
+     OR (via = 'OTRA_PERSONA' AND (
+            (estado IN ('PENDIENTE', 'REEMPLAZADA') AND resuelta_por IS NULL)
+         OR (estado IN ('APROBADA', 'RECHAZADA') AND resuelta_por IS NOT NULL
+             AND resuelta_en IS NOT NULL AND resuelta_por <> propuesta_por)))),
+  ADD CONSTRAINT ck_propuesta_destino_enlace_rechazo CHECK (
+        estado <> 'RECHAZADA' OR length(btrim(coalesce(motivo_decision, ''))) > 0);
+
+CREATE OR REPLACE FUNCTION publicidad.fn_enl_propuesta_decidida() RETURNS trigger AS $$
+BEGIN
+  IF OLD.estado <> 'PENDIENTE' THEN
+    RAISE EXCEPTION 'R-ENL-03: la propuesta % ya esta %; no cambia mas', OLD.id, OLD.estado;
+  END IF;
+  IF (NEW.enlace_corto_id, NEW.destino, NEW.anfitrion, NEW.via, NEW.propuesta_por, NEW.propuesta_en)
+     IS DISTINCT FROM
+     (OLD.enlace_corto_id, OLD.destino, OLD.anfitrion, OLD.via, OLD.propuesta_por, OLD.propuesta_en) THEN
+    RAISE EXCEPTION 'R-ENL-03: lo propuesto en % no se edita; se propone otro destino', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_propuesta_destino_enlace_decidida ON publicidad.propuesta_destino_enlace;
+CREATE TRIGGER tg_propuesta_destino_enlace_decidida
+  BEFORE UPDATE ON publicidad.propuesta_destino_enlace
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_enl_propuesta_decidida();
+
+-- R-ENL-04 · una sola propuesta pendiente por enlace.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_propuesta_destino_enlace_pendiente
+  ON publicidad.propuesta_destino_enlace (enlace_corto_id)
+  WHERE estado = 'PENDIENTE';
 
 
 -- ---------------------------------------------------------------------

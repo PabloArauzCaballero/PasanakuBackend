@@ -96,28 +96,65 @@ class Campana:
             raise NoEntregado(f"notificaciones respondio {estado}")
 
 
+VERSION_DEL_ESTADO = 2
+
+
 def leer(ruta):
+    """El estado guardado. Si esta dañado o es de otra version se empieza de cero: repetir un aviso es mejor que quedar mudo."""
     try:
-        return json.loads(ruta.read_text(encoding="utf-8"))
+        guardado = json.loads(ruta.read_text(encoding="utf-8"))
+        if guardado["version"] == VERSION_DEL_ESTADO:
+            return guardado["alarmas"]
     except FileNotFoundError:
         return {}
+    except (ValueError, KeyError, TypeError):
+        pass
+    print("estado anterior ilegible o de otra version: se empieza de cero", file=sys.stderr, flush=True)
+    return {}
 
 
 def guardar(ruta, estado):
     """Se escribe al lado y se renombra: un corte a mitad no deja el archivo por la mitad."""
     nuevo = ruta.with_suffix(".nuevo")
-    nuevo.write_text(json.dumps(estado, ensure_ascii=False, indent=1), encoding="utf-8")
+    nuevo.write_text(json.dumps({"version": VERSION_DEL_ESTADO, "alarmas": estado}, ensure_ascii=False, indent=1), encoding="utf-8")
     nuevo.replace(ruta)
 
 
-def textos(regla, tipo, apto):
+def textos(regla, actual, apto):
     nombre = regla["nombre"].replace("_", " ")
-    if tipo == "resuelta":
+    if actual["tipo"] == "resuelta":
         return f"Resuelta: {nombre}", f"La alarma {regla['id']} ({nombre}) volvió a la normalidad."
     mensaje = f"{regla['aviso']} Severidad: {regla['severidad'].lower()}. Procedimiento: {regla['id']}."
     if not apto:
         mensaje += " El límite que la dispara es provisorio."
-    return f"Alarma: {nombre}", mensaje
+    if actual["recordatorios"]:
+        return f"Sigue sin resolverse: {nombre}", mensaje
+    return f"{'Volvió' if actual['volvio'] else 'Alarma'}: {nombre}", mensaje
+
+
+def transicion(actual, conteo, limites, t):
+    """La nueva situacion de una alarma tras una lectura (`None`: no se pudo leer, no cuenta para ningun lado). Pura."""
+    a = dict(actual or {"tipo": "en calma", "ventana": [], "ceros": 0})
+    if conteo is not None:
+        a["ventana"] = (a["ventana"] + [1 if conteo else 0])[-limites["de_las_ultimas"]:]
+        a["ceros"] = 0 if conteo else a["ceros"] + 1
+    hace = lambda campo: t - datetime.datetime.fromisoformat(a[campo])  # noqa: E731
+    if a["tipo"] == "disparada":
+        if a["ceros"] >= limites["calma_tras_reapertura" if a["volvio"] else "vueltas_en_calma"]:
+            # Solo se avisa que se resolvio a quien supo que estaba disparada.
+            return a | {"tipo": "resuelta", "resuelta_en": t.isoformat(), "ventana": [], "para": a["supieron"], "avisados": []}
+        if (set(a["para"]) <= set(a["avisados"]) and a["recordatorios"] < limites["recordatorios_maximo"]
+                and hace("ultimo") >= datetime.timedelta(hours=limites["recordatorio_horas"])):
+            return a | {"recordatorios": a["recordatorios"] + 1, "avisados": [], "ultimo": t.isoformat()}
+        return a
+    if conteo and sum(a["ventana"]) >= limites["vueltas_positivas"]:
+        # Empieza de nuevo aunque quede una «resuelta» sin entregar: importa lo que pasa ahora.
+        return {"tipo": "disparada", "desde": t.isoformat(), "ultimo": t.isoformat(), "ventana": a["ventana"], "ceros": 0,
+                "volvio": a["tipo"] == "resuelta", "recordatorios": 0, "avisados": [], "supieron": []}
+    if a["tipo"] == "resuelta" and hace("resuelta_en") >= datetime.timedelta(minutes=limites["reapertura_minutos"]) \
+            and set(a["para"]) <= set(a["avisados"]):
+        return {"tipo": "en calma", "ventana": a["ventana"], "ceros": a["ceros"]}
+    return a
 
 
 def vuelta(config, estado, contar, campana, ahora=ev.ahora):
@@ -130,31 +167,26 @@ def vuelta(config, estado, contar, campana, ahora=ev.ahora):
         except ev.ErrorDeEjecucion as e:
             problemas.append(f"{rid}: no se pudo evaluar ({str(e).splitlines()[0][:160]})")
             conteo = None
-        actual = estado.get(rid)
-        if conteo and (actual is None or actual["tipo"] == "resuelta"):
-            # Empieza de nuevo aunque quede una «resuelta» sin entregar: importa lo que pasa ahora.
-            estado[rid] = actual = {"tipo": "disparada", "desde": ahora().isoformat(), "avisados": []}
-            print(f"[{rid}] {regla['nombre']}: DISPARADA ({conteo})", flush=True)
-        elif conteo == 0 and actual and actual["tipo"] == "disparada":
-            # Solo se avisa que se resolvio a quien se le habia avisado.
-            estado[rid] = actual = {"tipo": "resuelta", "desde": actual["desde"], "avisados": [],
-                                    "para": actual["avisados"]}
-            print(f"[{rid}] {regla['nombre']}: RESUELTA", flush=True)
-        if actual is None:
+        antes = estado.get(rid)
+        actual = estado[rid] = transicion(antes, conteo, config["avisos"], ahora())
+        if actual["tipo"] == "en calma":
             continue
-        roles = actual.get("para", [regla["responsable_rol"], regla["escalamiento_rol"]])
-        titulo, mensaje = textos(regla, actual["tipo"], config["apto_produccion"])
-        for rol in roles:
+        if actual["tipo"] == "disparada":
+            actual.setdefault("para", [regla["responsable_rol"], regla["escalamiento_rol"]])
+        if antes is None or antes["tipo"] != actual["tipo"]:
+            print(f"[{rid}] {regla['nombre']}: {actual['tipo'].upper()}" + (f" ({conteo})" if conteo else ""), flush=True)
+        titulo, mensaje = textos(regla, actual, config["apto_produccion"])
+        for rol in actual["para"]:
             if rol in actual["avisados"]:
                 continue
-            clave = uuid.uuid5(ESPACIO, "|".join((rid, actual["tipo"], actual["desde"], rol)))
+            clave = uuid.uuid5(ESPACIO, "|".join((rid, actual["tipo"], actual["desde"], str(actual["recordatorios"]), rol)))
             try:
                 campana.avisar(rol, titulo, mensaje, regla["enlace"], clave)
                 actual["avisados"].append(rol)
+                if rol not in actual["supieron"]:
+                    actual["supieron"].append(rol)
             except NoEntregado as e:
                 problemas.append(f"{rid}: aviso a {rol} sin entregar ({e})")
-        if actual["tipo"] == "resuelta" and set(actual["avisados"]) == set(roles):
-            del estado[rid]
     return problemas
 
 

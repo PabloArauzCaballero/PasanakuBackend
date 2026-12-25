@@ -85,8 +85,10 @@ ver 'API común: llega al gateway sin upgrade' \
   "$(curl -s "$base/api/v1/algo.0123456789abcdef.js")"
 
 ws="$base/api/v1/conversaciones/tiempo-real"
+# La clave del saludo no es un secreto: 16 bytes al azar por conexión (RFC 6455 §4.1).
+saludo="$(head -c 16 /dev/urandom | base64)"
 respuesta="$(curl -s -i --http1.1 --max-time 2 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' \
-  -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' -H 'Sec-WebSocket-Protocol: aportaya.chat.v1' "$ws" | tr -d '\r\0' || true)"
+  -H "Sec-WebSocket-Key: $saludo" -H 'Sec-WebSocket-Protocol: aportaya.chat.v1' "$ws" | tr -d '\r\0' || true)"
 ver 'WebSocket: 101' 'HTTP/1.1 101 Switching Protocols' "$(head -1 <<<"$respuesta")"
 ver 'WebSocket: subprotocolo' 'aportaya.chat.v1' "$(awk 'tolower($1)=="sec-websocket-protocol:"{print $2}' <<<"$respuesta")"
 ver 'WebSocket: llega una trama' 1 "$(grep -ac 'hola' <<<"$respuesta")"

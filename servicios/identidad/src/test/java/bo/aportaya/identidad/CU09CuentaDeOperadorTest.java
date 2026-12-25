@@ -166,7 +166,9 @@ class CU09CuentaDeOperadorTest extends BaseDeCuentaDeOperador {
 
         assertThat(resultado.exito()).isFalse();
         assertThat(resultado.rechazo().codigo().valor()).isEqualTo("AP-CU04-04");
-        assertThat(estadoDelUltimoToken(operador)).isEqualTo("EMITIDO");
+        assertThat(estadoDelUltimoToken(operador))
+                .as("sigue vivo: enviado y sin consumir")
+                .isEqualTo("ENVIADO");
         assertThat(dsl.fetchOne(
                                 "SELECT intentos_fallidos FROM identidad.token_verificacion WHERE usuario_id = ?",
                                 operador)
@@ -189,6 +191,8 @@ class CU09CuentaDeOperadorTest extends BaseDeCuentaDeOperador {
 
         assertThat(resultado.exito()).isFalse();
         assertThat(resultado.rechazo().codigo().valor()).isEqualTo("AP-CU09-02");
-        assertThat(estadoDelUltimoToken(operador)).isEqualTo("EMITIDO");
+        assertThat(estadoDelUltimoToken(operador))
+                .as("sigue vivo: enviado y sin consumir")
+                .isEqualTo("ENVIADO");
     }
 }

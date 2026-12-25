@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.socios.infraestructura;
 
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.publicidad.socios.dominio.PaqueteDeSocio;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -119,8 +120,9 @@ public class PaquetesDeSocioRepositorio {
                 .get(0, Integer.class);
     }
 
+    /** Como sistema: una persona del negocio solo ve su propio vinculo, y contaria un solo usuario. */
     public Optional<PaqueteDeSocio.Vigente> vigente(DSLContext dsl, UUID socioId) {
-        return dsl.fetchOptional(
+        return Datos.comoSistema(dsl, () -> dsl.fetchOptional(
                         """
                         SELECT paquete_socio_id, vigente_desde,
                                (SELECT count(*)::int FROM publicidad.publicacion_comercial p
@@ -136,7 +138,7 @@ public class PaquetesDeSocioRepositorio {
                         porId(dsl, f.get("paquete_socio_id", UUID.class)).orElseThrow(),
                         f.get("vigente_desde", OffsetDateTime.class),
                         f.get("productos", Integer.class),
-                        f.get("usuarios", Integer.class)));
+                        f.get("usuarios", Integer.class))));
     }
 
     /** Bloquea la asignacion vigente: quien cuenta para sumar uno mas se ordena con los otros (R-PUB-32). */

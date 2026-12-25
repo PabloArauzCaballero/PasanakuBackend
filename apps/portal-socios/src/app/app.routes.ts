@@ -7,6 +7,9 @@ const T = (titulo: string) => `${titulo} · Portal del socio · AportaYa`
 export const routes: Routes = [
   { path: 'ingreso', title: T('Ingresar'), canMatch: [sinSesion], loadComponent: () => import('./rutas/acceso/pantalla-de-ingreso').then((m) => m.PantallaDeIngreso) },
   { path: 'invitacion', title: T('Invitación'), loadComponent: () => import('./rutas/acceso/pantalla-de-invitacion').then((m) => m.PantallaDeInvitacion) },
+  // El correo de invitación de identidad puede traer la ruta del backoffice (`/acceso/invitacion#token=…`): la misma pantalla,
+  // sin redirigir, para que el token del fragmento no se pierda.
+  { path: 'acceso/invitacion', title: T('Invitación'), loadComponent: () => import('./rutas/acceso/pantalla-de-invitacion').then((m) => m.PantallaDeInvitacion) },
   {
     path: '',
     canMatch: [conSesion],

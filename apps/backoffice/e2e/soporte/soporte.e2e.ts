@@ -40,6 +40,16 @@ test.describe('soporte · backoffice', () => {
     await expect(page.getByRole('region', { name: 'Notas internas' }).getByText('Nota sintética')).toBeVisible()
     await expect(hilo.getByText('Nota sintética')).toHaveCount(0)
 
+    escribeLaPersona(e, '¿Ya está?')
+    await expect(hilo.getByText('¿Ya está?')).toBeVisible()
+    await page.getByRole('button', { name: 'Esperar a la persona' }).click()
+    await dialogo(page).getByRole('button', { name: 'Esperar a la persona' }).click()
+    await expect(dialogo(page).getByText('Contale a la persona qué necesitás de ella.')).toBeVisible()
+    await dialogo(page).getByLabel('Qué necesitamos de la persona').fill('¿Me pasás la hora del pago?')
+    await dialogo(page).getByRole('button', { name: 'Esperar a la persona' }).click()
+    await expect(dialogo(page)).toBeHidden()
+    await expect(hilo.getByText('¿Me pasás la hora del pago?')).toBeVisible()
+
     await page.getByRole('button', { name: 'Resolver' }).click()
     await dialogo(page).getByRole('button', { name: 'Resolver' }).click()
     await expect(dialogo(page).getByText('Contale a la persona cómo se resolvió.')).toBeVisible()

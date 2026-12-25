@@ -27,13 +27,20 @@
             "version": 1,
             "negocios": 0
           }
+        ],
+        "categoriasDisponibles": [
+          {
+            "codigo": "codigo",
+            "nombre": "nombre"
+          }
         ]
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
-        "items": []
+        "items": [],
+        "categoriasDisponibles": []
       }
     },
     "adverso": {
@@ -58,6 +65,12 @@
             "estado": "ACTIVO",
             "version": 1,
             "negocios": 0
+          }
+        ],
+        "categoriasDisponibles": [
+          {
+            "codigo": "codigo",
+            "nombre": "nombre"
           }
         ]
       }

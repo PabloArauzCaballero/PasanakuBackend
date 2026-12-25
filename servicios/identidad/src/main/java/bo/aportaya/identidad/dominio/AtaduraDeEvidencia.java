@@ -22,8 +22,8 @@ import java.util.regex.Pattern;
  * se atan al acto y, si recae sobre algo existente, al recurso; no llevan monto ni moneda.
  *
  * <p>R10-26 (P-25): EXCEPCION CERRADA. Un acto de un servicio de dinero que no mueve plata se firma sin monto ni moneda
- * solo si el par (acto, audiencia) esta en {@link #ACTOS_SIN_DINERO}; hoy es uno solo: verificar la cuenta destino de
- * una entrega ({@code recurso} = la cuenta). Cualquier otro acto de esas audiencias sigue exigiendo recurso, monto y
+ * solo si el par (acto, audiencia) esta en {@link #ACTOS_SIN_DINERO}; hoy son dos: verificar la cuenta destino de
+ * una entrega ({@code recurso} = la cuenta) y cambiar un proveedor de mensajeria (E6). Cualquier otro acto de esas audiencias sigue exigiendo recurso, monto y
  * moneda, y el acto sin dinero NO admite monto (una evidencia con monto se firmo para otra cosa).
  *
  * @param recurso nulo solo en un acto de gobierno de alta.
@@ -55,7 +55,10 @@ public record AtaduraDeEvidencia(String audiencia, String acto, UUID recurso, Bi
     private static final Map<String, String> ACTOS_SIN_DINERO = Map.of(
             // P-25 · entregas (EJEC-10 @ f72f4580, CU-18): un operador verifica la cuenta destino de un beneficiario;
             // recurso = la cuenta destino.
-            "VERIFICAR_CUENTA_DESTINO", "aportaya-entregas");
+            "VERIFICAR_CUENTA_DESTINO", "aportaya-entregas",
+            // E6 · notificaciones (CU-83, R-NOT-05): encender, apagar o priorizar un proveedor de mensajeria con dos
+            // personas; recurso = el proveedor al proponer, el cambio (inmutable) al aprobar.
+            "CAMBIAR_PROVEEDOR_DE_MENSAJERIA", "aportaya-notificaciones");
 
     /** Los actos de dinero que identidad firma, con la audiencia de su servicio (para la prueba de contrato). */
     public static Map<String, String> actosDeDinero() {

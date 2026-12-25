@@ -8,7 +8,7 @@ export const moduloContabilidadExplicacion: ExplicacionDeModulo = {
   modulo: 'Contabilidad ERP',
   prefijos: ['/contabilidad'],
   sistemas:
-    'Sistema de contabilidad de partida doble integrado (CU-100 a CU-106). Cada movimiento financiero de la plataforma genera automáticamente asientos contables balanceados (débitos = créditos) con cuentas del plan contable oficial. Gestiona ejercicios fiscales, centros de costo, devengamiento de comisiones, impuestos de ley y generación de estados financieros auditables.',
+    'Sistema de contabilidad de partida doble integrado (CU-100 a CU-106). Las operaciones con dinero generan asientos contables balanceados (débitos = créditos) con cuentas del plan contable; las que todavía no lo hacen se ven en «Control de asientos». Gestiona ejercicios fiscales, centros de costo, devengamiento de comisiones, impuestos de ley y generación de estados financieros auditables.',
   negocio:
     'La gestión financiera transparente de la empresa. Garantiza que los números de AportaYa sean exactos, auditables y claros como el agua: qué dinero ingresa por comisiones de servicio, qué gastos operativos se pagan y que los impuestos se liquiden con puntualidad y honestidad ante el Servicio de Impuestos Nacionales.',
   vistas: {
@@ -23,6 +23,30 @@ export const moduloContabilidadExplicacion: ExplicacionDeModulo = {
         'Detalle de un ejercicio fiscal histórico o futuro: lista los períodos mensuales, su estado (ABIERTO, BLOQUEADO, CERRADO) y el balance de comprobación preliminar.',
       negocio:
         'Revisión histórica de un año fiscal concreto. Permite consultar cómo cerró la contabilidad en años anteriores para preparar auditorías externas o declaraciones tributarias oficiales.',
+    },
+    '/contabilidad/asientos': {
+      sistemas:
+        'Libro de asientos (CU-192): `GET /contabilidad/asientos` de nucleo-financiero, dueño del mayor. Paginado por número de asiento, con los filtros en la dirección. Exige `CONTABILIDAD_LIBRO_LEER`; exportar (CU-193) exige `CONTABILIDAD_ERP_REPORTES`. Cada lectura queda en el registro de acceso a datos.',
+      negocio:
+        'Todos los asientos de la empresa, del más nuevo al más antiguo, con su debe, su haber y la operación que los originó. Se busca por fecha, cuenta, tipo de operación, moneda o situación, y se puede bajar a una planilla.',
+    },
+    '/contabilidad/asientos/[asientoId]': {
+      sistemas:
+        'Un asiento con sus líneas (`GET /contabilidad/asientos/{asientoId}`). Los totales y el cuadre los calcula el servidor desde las líneas. El original y su contra-asiento se enlazan en los dos sentidos.',
+      negocio:
+        'El detalle de un asiento: qué cuentas tocó, cuánto fue al debe y cuánto al haber, y de qué operación nació. Si fue corregido, muestra con cuál.',
+    },
+    '/contabilidad/operaciones/[clase]/[operacionId]': {
+      sistemas:
+        'De una operación a su asiento (`GET /contabilidad/operaciones/{clase}/{operacionId}`), por cualquiera de los caminos con que se enlazan. Distingue «falta» de «ese tipo todavía no genera asiento».',
+      negocio:
+        'Lo que el libro sabe de una recarga, un retiro, un pago o una entrega. Si no tiene asiento, explica por qué.',
+    },
+    '/contabilidad/control': {
+      sistemas:
+        'Control de asientos (CU-192): parte de los movimientos de billetera y no de los asientos, porque un asiento que falta no aparece en ningún listado de asientos. Las entregas se comparan con los desembolsos acreditados del servicio de entregas.',
+      negocio:
+        'La lista de lo que hay que resolver antes de cerrar el mes: plata que se movió sin asiento, asientos que no cuadran y entregas pagadas que no llegaron al libro.',
     },
     '/contabilidad/presupuesto': {
       sistemas:
@@ -106,6 +130,26 @@ export const moduloPublicidadExplicacion: ExplicacionDeModulo = {
         'Liquidación y facturación a anunciantes (CU-114). Cruza las impresiones y clics validados contra el tarifario contratado, genera la liquidación comercial y emite la factura fiscal para cobro bancario.',
       negocio:
         'El cobro transparente a las empresas patrocinadoras. Garantiza que los anunciantes paguen exactamente por los resultados obtenidos, generando ingresos legítimos para financiar la seguridad y tecnología de la plataforma.',
+    },
+  },
+}
+
+/** CU-185 · Enlaces cortos con QR. */
+export const moduloEnlacesExplicacion: ExplicacionDeModulo = {
+  modulo: 'Enlaces y QR',
+  prefijos: ['/enlaces'],
+  sistemas:
+    'Módulo `enlaces` del servicio publicidad (ADR-088). Cada enlace es un código al azar que redirige con 302 sin caché al destino vigente. Un dominio fuera de `ENLACES_DOMINIOS_PERMITIDOS` exige la aprobación de otra persona (`ENLACES_APROBAR`, R-ENL-03).',
+  negocio:
+    'Direcciones cortas y códigos QR para carteles, volantes y mensajes. Se imprimen una sola vez y después se puede corregir a dónde llevan.',
+  vistas: {
+    '/enlaces': {
+      sistemas: 'Lista por cursor de `GET /enlaces`, con filtro por situación y por destinos que esperan aprobación. Crear exige `ENLACES_GESTIONAR`.',
+      negocio: 'Todos los enlaces que compartimos, cuáles funcionan hoy y cuáles esperan que alguien los revise.',
+    },
+    '/enlaces/[enlaceId]': {
+      sistemas: 'Ficha de un enlace: destino vigente, propuesta pendiente, QR para imprimir e historial que no se edita. Los cambios mandan la versión vista y reciben 409 si otra persona lo cambió antes.',
+      negocio: 'Acá se baja el QR, se cambia a dónde lleva, se pausa si algo salió mal y se ve quién hizo cada cambio.',
     },
   },
 }

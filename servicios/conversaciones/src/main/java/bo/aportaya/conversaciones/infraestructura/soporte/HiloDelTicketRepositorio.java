@@ -73,6 +73,16 @@ public class HiloDelTicketRepositorio {
                 .reversed();
     }
 
+    /** De que lado es el ultimo mensaje. */
+    public Optional<String> ultimoLado(DSLContext dsl, UUID ticket) {
+        return dsl.select(MENSAJE_TICKET.LADO)
+                .from(MENSAJE_TICKET)
+                .where(MENSAJE_TICKET.TICKET_ATENCION_ID.eq(ticket))
+                .orderBy(MENSAJE_TICKET.SECUENCIA.desc())
+                .limit(1)
+                .fetchOptional(MENSAJE_TICKET.LADO);
+    }
+
     public List<OffsetDateTime> enviadosDesde(DSLContext dsl, UUID autor, OffsetDateTime desde) {
         return dsl.select(MENSAJE_TICKET.ENVIADO_EN)
                 .from(MENSAJE_TICKET)

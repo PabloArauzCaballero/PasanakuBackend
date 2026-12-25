@@ -6,21 +6,21 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.dominio.BilleteraDeCompras;
+import bo.aportaya.publicidad.dominio.BilleteraDeCompras.Apartado;
 import bo.aportaya.publicidad.dominio.BilleteraDeCompras.Respuesta;
-import bo.aportaya.publicidad.dominio.BilleteraDeCompras.Resultado;
 import bo.aportaya.publicidad.dominio.Sucursal;
 import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio;
 import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio.Compra;
+import bo.aportaya.publicidad.infraestructura.ComprasAMediasRepositorio;
 import bo.aportaya.publicidad.infraestructura.SucursalesRepositorio;
+import bo.aportaya.publicidad.socios.aplicacion.AutorizacionDeEntrega;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.BiConsumer;
 import java.util.function.Function;
 import org.jooq.DSLContext;
 import org.slf4j.Logger;
@@ -60,6 +60,8 @@ public class CU139ComprarAAliado {
     private final Reloj reloj;
     private final int diasDeRetencion;
     private final EntregaDeCompra entrega;
+    private final CierreDeCompra cierre;
+    private final PendientesDeCompra pendientes;
     private final AltaDeCompra alta;
     private final SucursalesRepositorio sucursales;
 
@@ -69,6 +71,8 @@ public class CU139ComprarAAliado {
             BilleteraDeCompras billetera,
             CU167EntregarConCodigo codigos,
             SucursalesRepositorio sucursales,
+            AutorizacionDeEntrega autorizacion,
+            EsperaDeReintentos espera,
             PlatformTransactionManager transacciones,
             Reloj reloj,
             @Value("${aportaya.publicidad.compras.dias-de-retencion}") int diasDeRetencion) {
@@ -83,7 +87,10 @@ public class CU139ComprarAAliado {
         this.diasDeRetencion = diasDeRetencion;
         this.sucursales = sucursales;
         this.alta = new AltaDeCompra(this, compras, sucursales, diasDeRetencion);
-        this.entrega = new EntregaDeCompra(this, compras, billetera, codigos);
+        this.entrega = new EntregaDeCompra(this, compras, billetera, codigos, autorizacion);
+        var aMedias = new ComprasAMediasRepositorio();
+        this.cierre = new CierreDeCompra(this, compras, aMedias, billetera);
+        this.pendientes = new PendientesDeCompra(this, aMedias, entrega, cierre, espera, diasDeRetencion);
     }
 
     // ------------------------------------------------------------------ comprar
@@ -94,29 +101,26 @@ public class CU139ComprarAAliado {
 
     private Compra comprarCompra(EntradaCompra e, String clave, ContextoSesion ctx) {
         Compra compra = enTransaccion(ctx, dsl -> alta.registrarOReanudar(dsl, e, clave, ctx));
+        if ("RECHAZADA".equals(compra.estado())) {
+            throw RechazoDeCompra.por(compra.motivoCierre().orElse("")); // la misma respuesta que la primera vez
+        }
         if (!"PENDIENTE_RETENCION".equals(compra.estado())) {
             return compra;
         }
         OffsetDateTime vence = compra.creadaEn().plusDays(diasDeRetencion);
         Respuesta r = billetera.retener(
-                compra.cuentaBilleteraId(),
-                compra.monto(),
-                compra.moneda(),
-                compra.id(),
-                vence,
+                new Apartado(
+                        compra.id(),
+                        compra.cuentaBilleteraId(),
+                        compra.monto(),
+                        compra.moneda(),
+                        vence,
+                        compra.publicacionId(),
+                        clave,
+                        e.evidenciaMfa()),
                 derivada("retener", compra.id()));
-        switch (r.resultado()) {
-            case HECHO -> {
-                return enTransaccion(ctx, dsl -> {
-                    compras.retenida(
-                            dsl,
-                            compra.id(),
-                            r.referenciaId().orElseThrow(),
-                            r.expiraEn().orElse(vence),
-                            ahora());
-                    return compras.ver(dsl, compra.id()).orElseThrow();
-                });
-            }
+        return switch (r.resultado()) {
+            case HECHO -> cierre.apartada(compra, r, vence, ctx);
             case NO_DISPONIBLE -> throw noDisponible();
             default -> {
                 enTransaccion(
@@ -130,13 +134,9 @@ public class CU139ComprarAAliado {
                                 true,
                                 ahora()));
                 BITACORA.info("compra {} rechazada por la billetera: {}", compra.id(), r.resultado());
-                if (r.resultado() == Resultado.SALDO_INSUFICIENTE) {
-                    throw new ErrorDeNegocio(
-                            CodigoError.de(139, 4), "No te alcanza el saldo disponible para esta compra.");
-                }
-                throw new ErrorDeNegocio(CodigoError.de(139, 10), "Tu billetera no permitio esta compra.");
+                throw RechazoDeCompra.por(r.resultado().name());
             }
-        }
+        };
     }
 
     // ------------------------------------------------------------------ confirmar la entrega
@@ -146,44 +146,39 @@ public class CU139ComprarAAliado {
         return entrega.emitirCodigo(compraId, ctx);
     }
 
-    /** La confirmacion en desuso (3.0.0): cualquier representante activo, con el mismo codigo. */
+    /** La ruta en desuso (4.0.0): sin decir el negocio. Quien puede es la misma regla que en el portal. */
     public Vista confirmarEntrega(UUID compraId, String codigo, String clave, ContextoSesion ctx) {
-        return vista(
-                entrega.confirmar(compraId, codigo, clave, ctx, (dsl, c) -> {
-                    if (!compras.representa(dsl, ctx.usuarioId(), c.socioId())) {
-                        throw noEncontrada();
-                    }
-                }),
-                ctx);
+        return vista(entrega.confirmar(compraId, Optional.empty(), codigo, clave, ctx), ctx);
+    }
+
+    /** La confirmacion desde el portal de {@code socioId}: una compra de otro negocio es 404. */
+    public void confirmarEntrega(UUID socioId, UUID compraId, String codigo, String clave, ContextoSesion ctx) {
+        entrega.confirmar(compraId, Optional.of(socioId), codigo, clave, ctx);
     }
 
     /**
-     * La confirmacion desde el portal. {@code autorizar} decide si esta persona puede (rol en ESE negocio, y que la compra
-     * sea suya) dentro de la misma transaccion que usa el codigo; lanza si no.
+     * Lo que quedo a medias con nucleo caido (CU-167 5a, CU-139): entregas confirmadas sin pagar, cancelaciones sin
+     * liberar y compras que nunca supieron si su saldo se aparto. Devuelve cuantas se terminaron.
      */
-    public void confirmarEntrega(
-            UUID compraId, String codigo, String clave, ContextoSesion ctx, BiConsumer<DSLContext, UUID> autorizar) {
-        entrega.confirmar(compraId, codigo, clave, ctx, (dsl, c) -> autorizar.accept(dsl, c.socioId()));
+    public int retomar(int tope) {
+        return pendientes.correr(tope);
     }
 
-    /**
-     * Las entregas confirmadas que nucleo no llego a pagar (F5). Devuelve cuantas quedaron PAGADAS. Con nucleo caido corta:
-     * las demas fallarian igual. Cada una se paga con claves derivadas de la compra: repetir no paga dos veces.
-     */
-    public int retomarPagos(Duration antiguedad, int tope) {
-        return entrega.retomarPagos(antiguedad, tope);
+    /** Cuantas compras con plata apartada necesitan que las mire una persona. */
+    public int trabadas() {
+        return pendientes.trabadas();
     }
 
     public Vista cancelar(UUID compraId, String clave, ContextoSesion ctx) {
-        return vista(entrega.cancelar(compraId, clave, ctx), ctx);
+        return vista(cierre.cancelar(compraId, clave, ctx), ctx);
     }
 
     /**
      * {@code nucleo_financiero.retencion_liberada} de una compra (vencio o se cancelo): la compra queda LIBERADA y
-     * devuelve su stock UNA vez (ver {@link EntregaDeCompra}). La deduplicacion por evento la hace el consumidor.
+     * devuelve su stock UNA vez (ver {@link CierreDeCompra}). La deduplicacion por evento la hace el consumidor.
      */
     public boolean alLiberarseLaRetencion(DSLContext dsl, UUID compraId, UUID retencionId) {
-        return entrega.alLiberarseLaRetencion(dsl, compraId, retencionId);
+        return cierre.alLiberarseLaRetencion(dsl, compraId, retencionId);
     }
 
     // ------------------------------------------------------------------ compartido
@@ -259,5 +254,13 @@ public class CU139ComprarAAliado {
             UUID cuentaBilleteraId,
             BigDecimal montoEsperado,
             String moneda,
-            Optional<UUID> sucursalId) {}
+            Optional<UUID> sucursalId,
+            Optional<String> evidenciaMfa) {
+
+        /** Nunca la evidencia (regla 90.2.9). */
+        @Override
+        public String toString() {
+            return "EntradaCompra[publicacionId=" + publicacionId + "]";
+        }
+    }
 }

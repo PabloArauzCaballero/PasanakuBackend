@@ -218,14 +218,18 @@ class CU167EntregarConCodigoTest extends BaseDeCompras {
         assertThat(estado(compra.compraId())).isEqualTo("ENTREGA_CONFIRMADA");
 
         String claveDeEsta = nucleo.clavesDePago.get(0);
-        assertThat(cu139.retomarPagos(Duration.ofMinutes(1), 50))
+        int pedidos = nucleo.clavesDePago.size();
+        cu139.retomar(500);
+        assertThat(nucleo.clavesDePago)
                 .as("todavia es reciente: la esta terminando quien la confirmo")
-                .isZero();
-        assertThat(cu139.retomarPagos(Duration.ZERO, 50))
-                .as("nucleo sigue caido")
-                .isZero();
+                .filteredOn(claveDeEsta::equals)
+                .hasSize(pedidos);
+        adelanto = Duration.ofMinutes(2);
+        cu139.retomar(500);
+        assertThat(estado(compra.compraId())).as("nucleo sigue caido").isEqualTo("ENTREGA_CONFIRMADA");
         nucleo.alPagar = BilleteraDeCompras.Resultado.HECHO;
-        cu139.retomarPagos(Duration.ZERO, 50);
+        adelanto = Duration.ofMinutes(4);
+        cu139.retomar(500);
         assertThat(estado(compra.compraId())).isEqualTo("PAGADA");
         // Otras pruebas de la misma base dejan entregas pendientes: se mira la clave de ESTA compra.
         assertThat(nucleo.clavesDePago).filteredOn(claveDeEsta::equals).hasSizeGreaterThanOrEqualTo(2);

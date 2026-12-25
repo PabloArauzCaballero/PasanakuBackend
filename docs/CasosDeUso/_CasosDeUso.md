@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 136
+total_casos: 139
 fecha: 2026-08-14
 ---
 
@@ -209,6 +209,8 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-104 Cobrar una cuenta por cobrar]] | Todo lo que nos deben, por un solo camino | Sistema · Tesorería | Ley 393 · NIIF |
 | [[CU-105 Depreciar un activo fijo]] | El gasto se reconoce a lo largo de la vida útil | Sistema · Contabilidad | NIIF |
 | [[CU-106 Generar el estado financiero del período]] | Un balance reproducible, no recalculado cada vez | Sistema · Contabilidad | NIIF · Ley 393 |
+| [[CU-192 Controlar que toda operación con plata tenga su asiento]] | De la operación a su asiento y vuelta; lo que falta y lo que no cuadra | Contabilidad · Auditoría · Tesorería | Ley 393 · Regla 91.1.5 |
+| [[CU-193 Exportar el libro de asientos]] | Lo filtrado, con tope, totales y rastro | Contabilidad · Auditoría | Ley 393 · Regla 90.2.7 |
 
 ### Publicidad y campañas
 
@@ -233,6 +235,9 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-149 Retirar el saldo del socio]] | Retiro a cuenta verificada con enfriamiento y segundo factor, solo en TEST | Socio comercial · Operaciones | Regla 91.3.3 · D4 · D15 |
 | [[CU-150 Ver la analítica y el sentimiento del socio]] | Calificaciones y sentimiento por reglas, sin IA | Socio comercial | D3 |
 | [[CU-165 Definir paquetes y habilitárselos a un socio]] | Qué puede vender y usar cada negocio, exigido en el servidor | Operaciones · Socio comercial | Regla 96.3 |
+| [[CU-167 Entregar una compra con un código de un solo uso]] | Quien compró muestra un código y el negocio cobra | Participante · Socio comercial · Sistema | Regla 91.3 · NIST SP 800-63B-4 |
+| [[CU-168 Administrar las sucursales del socio]] | Dónde atiende el negocio y dónde se retira | Socio comercial · Participante | RFC 7946 · Regla 90.1.3 |
+| [[CU-169 Guardar publicaciones de la tienda]] | Lo que la persona guardó, solo para ella | Participante | Regla 90.2 |
 
 ### Conversaciones del marketplace
 
@@ -249,6 +254,10 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-160 Pedir ayuda y conversar con soporte]] | Abrir un ticket desde Ayuda o desde un movimiento y seguirlo en vivo | Participante | ADR-075 · Regla 90.1.3 |
 | [[CU-161 Atender los tickets de soporte]] | Bandeja con vencimientos, tomar, reasignar, notas internas e historial | Soporte | ADR-075 · Regla 90.2.7 |
 | [[CU-159 Declarar un incidente operativo y llevarlo hasta resuelto]] | Incidente con etapa vigente y bitácora de cada paso | Sistemas | Regla 96.3 |
+| [[CU-194 Activar el primer autenticador desde el ingreso]] | Permiso corto y de un uso que solo enrola | Operador | NIST SP 800-63B-4 |
+| [[CU-195 Usar y regenerar códigos de respaldo]] | Entrar sin el teléfono, una vez por código | Operador | NIST SP 800-63B-4 |
+| [[CU-196 Recuperar el autenticador sin abrir un atajo]] | Otra persona aprueba; el dueño puede frenarlo | Operador · Seguridad | OWASP MFA |
+| [[CU-197 Invitar operadores por correo y sembrar uno por rol]] | Invitación con estado, reenvío y siembra | Sistemas | ISO/IEC 27001 A.5.16 |
 
 ### Inversiones voluntarias
 

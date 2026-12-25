@@ -45,7 +45,7 @@ normas: [Política comercial interna, Regla 90.2 (datos personales)]
 
 ## Contrato · `openapi/publicidad.yaml`
 
-Publicidad 3.0.0: `guardarPublicacion`, `quitarGuardado` y `listarGuardados` (`PARTICIPANTE`). El catálogo
+Publicidad 4.0.0: `guardarPublicacion`, `quitarGuardado` y `listarGuardados` (`PARTICIPANTE`). El catálogo
 trae `guardada` en cada oferta.
 
 ```ts

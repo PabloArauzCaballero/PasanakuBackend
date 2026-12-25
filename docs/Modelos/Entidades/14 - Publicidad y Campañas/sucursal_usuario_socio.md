@@ -52,8 +52,7 @@ append_only: false
 ## Notas del modelo
 
 > E7: las sucursales de un usuario con alcance ELEGIDAS.
-> sucursal_id es referencia por valor hasta que exista la
-> tabla de sucursales.
+> Cada una es una sucursal de su mismo negocio (R-PUB-33).
 
 ## Ver también
 

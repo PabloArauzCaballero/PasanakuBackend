@@ -18,6 +18,9 @@ public record BeneficiarioFinal(
         boolean expuestoPoliticamente,
         String resultadoCribado) {
 
+    /** El cien por ciento: el todo, no un umbral. */
+    private static final BigDecimal EL_TOTAL = BigDecimal.TEN.pow(2);
+
     public enum Criterio {
         PARTICIPACION,
         CONTROL,
@@ -56,7 +59,7 @@ public record BeneficiarioFinal(
                 }
             }
         }
-        if (suma.compareTo(new BigDecimal("100")) > 0) {
+        if (suma.compareTo(EL_TOTAL) > 0) {
             throw invalido("Las participaciones suman mas de 100 %.", "SUMA", 0);
         }
         for (int i = 0; hayOtroCriterio && i < declarados.size(); i++) {

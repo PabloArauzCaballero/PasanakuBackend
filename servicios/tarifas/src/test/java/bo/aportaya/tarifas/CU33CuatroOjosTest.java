@@ -72,7 +72,7 @@ class CU33CuatroOjosTest extends BaseDeTarifas {
 
     private String estado(UUID devolucion) {
         return String.valueOf(
-                dsl.fetchValue("SELECT estado FROM tarifas.devolucion_comision WHERE id = ?", devolucion));
+                dslFixtura.fetchValue("SELECT estado FROM tarifas.devolucion_comision WHERE id = ?", devolucion));
     }
 
     private int notas(UUID devolucion) {
@@ -151,6 +151,14 @@ class CU33CuatroOjosTest extends BaseDeTarifas {
                 .isEqualTo(1);
         assertThat(notas(devolucion)).isEqualTo(1);
         assertThat(eventos(devolucion)).isEqualTo(1);
+        // s6 · regla 91.1.2: el importe viaja con su moneda (el mayor la contrasta con la del devengo).
+        assertThat(dsl.fetchValue(
+                        """
+                        SELECT payload->>'moneda' FROM tarifas.evento_dominio
+                         WHERE tipo = 'tarifas.comision_devuelta' AND agregado_id = ?
+                        """,
+                        devolucion))
+                .isEqualTo("BOB");
     }
 
     @Test

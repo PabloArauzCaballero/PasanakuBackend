@@ -22,7 +22,7 @@ import org.springframework.stereotype.Repository;
 
 /**
  * El historial (append-only) y las notas internas. SOLO lo usan los casos de uso de CU-161 y el avance del ticket:
- * ninguna ruta de participante llega a esta clase, y {@code NotasNoSeFiltranTest} lo comprueba.
+ * ninguna ruta de participante llega a esta clase, y {@code CU161AtenderTest} lo comprueba.
  */
 @Repository
 public class HistorialDelTicketRepositorio {

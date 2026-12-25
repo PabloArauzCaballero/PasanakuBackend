@@ -29,7 +29,7 @@ normas: [ADR-075, Regla 90.2.7 (rastro de lectura), Regla 96.3.1 (transiciones a
 2. Toma un ticket: pasa a `EN_ATENCION` y queda a su nombre.
 3. Responde en el hilo. La primera respuesta cierra ese vencimiento.
 4. Anota lo interno en las notas, que la persona no recibe.
-5. Si espera algo de la persona, lo marca `ESPERANDO_PERSONA` y el plazo se pausa.
+5. Si espera algo de la persona, se lo escribe y lo marca `ESPERANDO_PERSONA`: el plazo se pausa.
 6. Lo resuelve con un mensaje para la persona, y se cierra cuando ella confirma, cuando lo cierra soporte o al vencer el plazo de cierre automático.
 
 ## Flujos alternativos
@@ -39,6 +39,8 @@ normas: [ADR-075, Regla 90.2.7 (rastro de lectura), Regla 96.3.1 (transiciones a
 | 2a | Otro operador lo tomó antes | 409 `AP-CU161-01` |
 | 3a | Escribe, cambia el estado o resuelve sin tenerlo asignado | 409 `AP-CU161-02` |
 | 5a | El estado actual no admite ese cambio | 409 `AP-CU161-03` |
+| 5b | Lo pone a esperar, o lo resuelve, sin haberle escrito a la persona | 422 `AP-CU160-02`, y el plazo sigue corriendo |
+| — | Cambia la prioridad | Los vencimientos se corren por la diferencia de plazos; lo pausado y la reapertura se conservan |
 | — | Reasigna a quien no está atendiendo, o a la propia persona del ticket | 422 `AP-CU161-04` |
 | — | El ticket no existe o es del propio operador | 404 |
 | — | Sin sesión / sin `TICKET_ATENDER` | 401 / 403 |
@@ -46,7 +48,7 @@ normas: [ADR-075, Regla 90.2.7 (rastro de lectura), Regla 96.3.1 (transiciones a
 ## Postcondiciones
 
 - Cada toma, reasignación, cambio de prioridad, de estado, nota y mensaje es una fila del historial con quién y cuándo.
-- Cada lectura del hilo por un operador queda en `registro_acceso_datos`.
+- Cada lectura de la ficha, el hilo, las notas, el historial o un adjunto por un operador queda en `registro_acceso_datos`. Listar la bandeja no (ADR-075 §5).
 
 ## Contrato · `openapi/conversaciones.yaml` 0.2.0
 
@@ -119,6 +121,26 @@ Entonces no aparece y recibe 404
 Dado un operador sin el ticket asignado
 Cuando responde
 Entonces recibe 409 AP-CU161-02
+
+Dado un ticket tomado al que nadie le respondió
+Cuando el operador lo pone a esperar sin escribirle
+Entonces recibe 422 AP-CU160-02 y el vencimiento sigue corriendo
+
+Dado un operador que ya respondió
+Cuando la persona vuelve a escribir
+Entonces para ponerlo a esperar tiene que contestarle de nuevo
+
+Dado un ticket que estuvo en pausa
+Cuando cambia la prioridad para arriba o para abajo
+Entonces el tiempo de la pausa se conserva
+
+Dado un ticket reabierto
+Cuando cambia la prioridad
+Entonces el plazo cuenta desde la reapertura y no nace vencido
+
+Dado un ticket sin responder
+Cuando sube la prioridad
+Entonces se adelantan los dos vencimientos y no se regala lo ya consumido
 ```
 
 ## Ver también

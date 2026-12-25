@@ -8552,7 +8552,7 @@
       "description": "Humo de `subirAdjuntoAMiTicket`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
     },
     {
-      "name": "verAdjuntoDeMiTicket · URL temporal de un adjunto; la lectura deja rastro",
+      "name": "verAdjuntoDeMiTicket · Los bytes de un adjunto, servidos por el servicio dueno; la lectura deja rastro",
       "item": [
         {
           "name": "1 · valido",
@@ -8614,7 +8614,7 @@
                   "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
                   "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
                   "    const cuerpo = pm.response.json();",
-                  "    for (const campo of [\"url\", \"venceEn\"]) {",
+                  "    for (const campo of []) {",
                   "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
                   "    }",
                   "});",
@@ -10741,7 +10741,7 @@
       "description": "Humo de `subirAdjuntoEnAtencion`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
     },
     {
-      "name": "verAdjuntoEnAtencion · URL temporal de un adjunto; la lectura deja rastro",
+      "name": "verAdjuntoEnAtencion · Los bytes de un adjunto, servidos por el servicio dueno; la lectura deja rastro",
       "item": [
         {
           "name": "1 · valido",
@@ -10804,7 +10804,7 @@
                   "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
                   "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
                   "    const cuerpo = pm.response.json();",
-                  "    for (const campo of [\"url\", \"venceEn\"]) {",
+                  "    for (const campo of []) {",
                   "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
                   "    }",
                   "});",
@@ -11813,7 +11813,7 @@
       "description": "Humo de `reasignarTicket`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
     },
     {
-      "name": "cambiarPrioridadDeTicket · Cambia la prioridad y recalcula los vencimientos, con motivo",
+      "name": "cambiarPrioridadDeTicket · Cambia la prioridad y corre los vencimientos, con motivo",
       "item": [
         {
           "name": "1 · valido",

@@ -55,7 +55,7 @@ const _bolivia = Duration(hours: 4);
   return (abierta: false, hasta: null);
 }
 
-/// Las sucursales de un comercio (CU-161, `GET /publicidad/socios/{id}/sucursales`), por nombre.
+/// Las sucursales de un comercio (CU-168, `GET /publicidad/socios/{id}/sucursales`), por nombre.
 /// Vacía = no cargó ninguna; también si el servidor todavía no tiene la operación (404/501): en
 /// los dos casos la entrega se acuerda por mensaje.
 final sucursalesDelSocioProvider = FutureProvider.autoDispose

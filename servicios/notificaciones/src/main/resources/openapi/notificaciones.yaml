@@ -223,7 +223,8 @@ paths:
         CAMBIAR_PROVEEDOR_DE_MENSAJERIA, recurso = el proveedor). Solo mensajeria: los proveedores de dinero y de identidad
         no se cambian por aca.
         AP-CU83-09 NO_EXISTE (404) - AP-CU83-10 NO_SE_CAMBIA_DESDE_ACA (422) - AP-CU83-11 YA_ESTA_ASI (409) -
-        AP-CU83-12 YA_HAY_UN_CAMBIO_PENDIENTE (409) - AP-CU83-16 SEGUNDO_FACTOR_INVALIDO (422)
+        AP-CU83-12 YA_HAY_UN_CAMBIO_PENDIENTE (409) - AP-CU83-16 SEGUNDO_FACTOR_INVALIDO (422) -
+        AP-CU83-17 SIN_CONEXION_REAL (422) - AP-CU83-18 CLAVE_YA_USADA (409)
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
         - { name: proveedorId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -246,7 +247,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '409':
-          description: Ya esta asi, o ya tiene un cambio pendiente (AP-CU83-11, AP-CU83-12)
+          description: Ya esta asi, ya tiene un cambio pendiente o la clave es de otro pedido (AP-CU83-11, AP-CU83-12, AP-CU83-18)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -265,7 +266,7 @@ paths:
         Exige ADMIN_PLATAFORMA, que quien aprueba no sea quien propuso, y su segundo factor (`evidenciaMfa`: mismo acto,
         recurso = el cambio). Se aplica en la misma transaccion. Repetirlo responde 409: ya se resolvio.
         AP-CU83-09 NO_EXISTE (404) - AP-CU83-13 MISMA_PERSONA (409) - AP-CU83-14 YA_RESUELTO (409) -
-        AP-CU83-15 EL_PROVEEDOR_CAMBIO (409) - AP-CU83-16 SEGUNDO_FACTOR_INVALIDO (422)
+        AP-CU83-15 EL_PROVEEDOR_CAMBIO (409) - AP-CU83-16 SEGUNDO_FACTOR_INVALIDO (422) - AP-CU83-17 SIN_CONEXION_REAL (422)
       parameters:
         - { name: cambioId, in: path, required: true, schema: { type: string, format: uuid } }
       requestBody:
@@ -1048,7 +1049,7 @@ components:
     OperacionDeProveedor:
       type: object
       additionalProperties: false
-      required: [proveedorId, adaptador, adaptadorReal, encendido, encendidoPor, envios, fallidos, costos]
+      required: [proveedorId, adaptador, adaptadorReal, encendido, encendidoPor, sePuedeEncender, envios, fallidos, costos]
       properties:
         proveedorId: { type: string, format: uuid }
         adaptador:
@@ -1058,6 +1059,7 @@ components:
         adaptadorReal: { type: boolean, description: 'true: sale de verdad hacia un tercero' }
         encendido: { type: boolean, description: 'Si entra al enrutamiento de verdad (para Gmail lo decide el entorno)' }
         encendidoPor: { type: string, enum: [OPERADORES, ENTORNO, FIJO] }
+        sePuedeEncender: { type: boolean, description: 'false: lo decide otro, o fuera de TEST no tiene conexion real (AP-CU83-17)' }
         latenciaP95Ms: { type: integer, nullable: true, minimum: 0, description: 'Nulo o ausente si no se midio: nunca cero' }
         errorPorcentaje: { type: string, nullable: true, pattern: '^\d{1,3}\.\d{2}$', description: 'Nulo o ausente si no se midio: nunca cero' }
         envios: { type: integer, format: int64, minimum: 0 }

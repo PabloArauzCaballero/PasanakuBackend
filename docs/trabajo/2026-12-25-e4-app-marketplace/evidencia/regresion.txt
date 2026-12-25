@@ -36,3 +36,14 @@ movil test:front exit=0 04:54 +1697: All tests passed!
 movil test:a11y exit=0 00:08 +32: All tests passed!
 movil test:goldens exit=0 01:28 +492: All tests passed!
 inventario+conversaciones exit=0 00:24 +281: All tests passed!
+
+== Después de integrar dev (a113bf50c) y corregir lo de R2 (2026-12-25) ==
+yarn workspace @aportaya/movil lint          -> 0 · TODO OK
+dart analyze --fatal-infos lib test          -> 0 · No issues found!
+yarn workspace @aportaya/movil test:front    -> 0 · +1707: All tests passed!
+flutter test a11y + alianzas + conversaciones -> 0 · +457: All tests passed!
+flutter test test/goldens                    -> 0 · +492: All tests passed!
+flutter test test/capturas/rediseno          -> 0 · +6: All tests passed!
+scripts/ci/sin_capturas.sh                   -> OK
+Las 6 imágenes de la tienda se regeneraron porque el doble ahora informa guardados; se miraron 4.
+Los textos nuevos de la hoja de compra (por estado y sin sucursales) tienen prueba, pero no se miraron en captura.

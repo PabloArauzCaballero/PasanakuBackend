@@ -34,6 +34,14 @@ class FalloDeSoporte implements Exception, ErrorPresentable, ConEstadoHttp {
     this.definitivo = false,
   });
 
+  /// Para lo que no vino del servidor (respuesta ilegible, un archivo que ya no está):
+  /// también se dice, en vez de apagar el girador como si hubiera salido bien.
+  static FalloDeSoporte de(Object e) =>
+      e is FalloDeSoporte ? e : const FalloDeSoporte(noSalio);
+
+  static const noSalio =
+      'No pudimos hacerlo. Lo que escribiste sigue acá: probá de nuevo.';
+
   factory FalloDeSoporte.desde(DioException e) {
     final traducido = e.error;
     final estado = e.response?.statusCode;

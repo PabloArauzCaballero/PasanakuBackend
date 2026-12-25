@@ -855,10 +855,13 @@ ALTER TABLE publicidad.clic_anuncio ALTER COLUMN clave_idempotencia DROP NOT NUL
 ALTER TABLE publicidad.clic_anuncio ALTER COLUMN usuario_id DROP NOT NULL;
 ALTER TABLE publicidad.codigo_de_entrega ALTER COLUMN anulado_en DROP NOT NULL;
 ALTER TABLE publicidad.codigo_de_entrega ALTER COLUMN usado_en DROP NOT NULL;
+ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN cancelacion_pedida_en DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN entregada_en DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN entregada_por DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN expira_en DROP NOT NULL;
+ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN intentos_de_cierre DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN motivo_cierre DROP NOT NULL;
+ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN proximo_intento_en DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN retencion_id DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN sucursal_socio_id DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN transaccion_pago_id DROP NOT NULL;
@@ -867,6 +870,8 @@ ALTER TABLE publicidad.conversion_anuncio ALTER COLUMN impresion_id DROP NOT NUL
 ALTER TABLE publicidad.conversion_anuncio ALTER COLUMN referencia_id DROP NOT NULL;
 ALTER TABLE publicidad.cuenta_publicitaria ALTER COLUMN limite_gasto_mensual DROP NOT NULL;
 ALTER TABLE publicidad.denuncia_resena ALTER COLUMN detalle DROP NOT NULL;
+ALTER TABLE publicidad.enlace_corto ALTER COLUMN destino_vigente DROP NOT NULL;
+ALTER TABLE publicidad.enlace_corto ALTER COLUMN vence_en DROP NOT NULL;
 ALTER TABLE publicidad.expediente_kyb_socio ALTER COLUMN cribado_id DROP NOT NULL;
 ALTER TABLE publicidad.expediente_kyb_socio ALTER COLUMN motivo_decision DROP NOT NULL;
 ALTER TABLE publicidad.expediente_kyb_socio ALTER COLUMN resuelto_en DROP NOT NULL;
@@ -877,6 +882,9 @@ ALTER TABLE publicidad.factura_publicidad ALTER COLUMN cuenta_por_cobrar_id DROP
 ALTER TABLE publicidad.factura_publicidad ALTER COLUMN factura_electronica_id DROP NOT NULL;
 ALTER TABLE publicidad.fila_importacion_catalogo ALTER COLUMN errores DROP NOT NULL;
 ALTER TABLE publicidad.fila_importacion_catalogo ALTER COLUMN publicacion_comercial_id DROP NOT NULL;
+ALTER TABLE publicidad.historial_enlace ALTER COLUMN antes DROP NOT NULL;
+ALTER TABLE publicidad.historial_enlace ALTER COLUMN despues DROP NOT NULL;
+ALTER TABLE publicidad.historial_enlace ALTER COLUMN motivo DROP NOT NULL;
 ALTER TABLE publicidad.importacion_catalogo ALTER COLUMN clave_objeto_imagenes DROP NOT NULL;
 ALTER TABLE publicidad.importacion_catalogo ALTER COLUMN confirmada_en DROP NOT NULL;
 ALTER TABLE publicidad.importacion_catalogo ALTER COLUMN confirmada_por DROP NOT NULL;
@@ -895,6 +903,10 @@ ALTER TABLE publicidad.paquete_socio_categoria ALTER COLUMN retirada_en DROP NOT
 ALTER TABLE publicidad.permiso_usuario_socio ALTER COLUMN revocado_en DROP NOT NULL;
 ALTER TABLE publicidad.permiso_usuario_socio ALTER COLUMN revocado_por DROP NOT NULL;
 ALTER TABLE publicidad.pieza_creativa ALTER COLUMN texto DROP NOT NULL;
+ALTER TABLE publicidad.propuesta_destino_enlace ALTER COLUMN motivo DROP NOT NULL;
+ALTER TABLE publicidad.propuesta_destino_enlace ALTER COLUMN motivo_decision DROP NOT NULL;
+ALTER TABLE publicidad.propuesta_destino_enlace ALTER COLUMN resuelta_en DROP NOT NULL;
+ALTER TABLE publicidad.propuesta_destino_enlace ALTER COLUMN resuelta_por DROP NOT NULL;
 ALTER TABLE publicidad.publicacion_comercial ALTER COLUMN categoria_id DROP NOT NULL;
 ALTER TABLE publicidad.publicacion_comercial ALTER COLUMN stock_total DROP NOT NULL;
 ALTER TABLE publicidad.publicacion_comercial ALTER COLUMN vigente_hasta DROP NOT NULL;
@@ -904,7 +916,6 @@ ALTER TABLE publicidad.publicacion_imagen ALTER COLUMN texto_alternativo DROP NO
 ALTER TABLE publicidad.representante_socio_comercial ALTER COLUMN alcance_sucursales DROP NOT NULL;
 ALTER TABLE publicidad.representante_socio_comercial ALTER COLUMN rol DROP NOT NULL;
 ALTER TABLE publicidad.representante_socio_comercial ALTER COLUMN version DROP NOT NULL;
-ALTER TABLE publicidad.representante_socio_comercial ALTER COLUMN version_difundida DROP NOT NULL;
 ALTER TABLE publicidad.resena_compra ALTER COLUMN clave_respuesta DROP NOT NULL;
 ALTER TABLE publicidad.resena_compra ALTER COLUMN respondida_en DROP NOT NULL;
 ALTER TABLE publicidad.resena_compra ALTER COLUMN respondida_por DROP NOT NULL;

@@ -114,12 +114,20 @@ def consultar_prometheus(url, promql, parametros):
     return max((int(float(s["value"][1])) for s in series), default=0)
 
 
+def promql_de(regla, config):
+    """La consulta de la regla. `@servicios_esperados` es una serie por servicio que tiene que existir, este o no en Prometheus."""
+    if "@servicios_esperados" not in regla["detector"]:
+        return regla["detector"]
+    series = [f'label_replace(vector(1), "service_name", "{e.replace("_", "-")}", "", "")' for e in config["outbox"]["esquemas"]]
+    return regla["detector"].replace("@servicios_esperados", " or ".join(series))
+
+
 def contar(psql, prometheus, regla, config, parametros):
     """El conteo del detector, contra la fuente de la regla."""
     if regla.get("fuente") != "prometheus":
         return int(float(consultar(psql, sql_de(regla, "detector", config), parametros)[0][0]))
     try:
-        return consultar_prometheus(prometheus, regla["detector"], parametros)
+        return consultar_prometheus(prometheus, promql_de(regla, config), parametros)
     except ErrorDeEjecucion:
         if regla.get("sin_fuente_dispara"):
             return 1

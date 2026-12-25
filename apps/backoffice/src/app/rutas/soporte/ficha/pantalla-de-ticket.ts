@@ -63,6 +63,8 @@ export class PantallaDeTicket {
     if (t.asignadoAMi) return ''
     return t.operador ? this.t.deOtro(t.operador.alias) : this.t.sinTomar
   })
+  /** Lo último lo dijo la persona: ponerla a esperar exige contestarle (el servidor lo vuelve a exigir). */
+  protected readonly debeRespuesta = computed(() => this.ficha.mensajes().at(-1)?.lado !== 'SOPORTE')
   protected readonly responder = (texto: string, idCliente: string) => this.ficha.responder(texto, idCliente)
   protected readonly anotar = (texto: string, idCliente: string) => this.ficha.anotar(texto, idCliente)
   protected readonly ejecutar = (acto: Acto, d: DatosDelActo): Promise<unknown> => {
@@ -74,7 +76,7 @@ export class PantallaDeTicket {
       case 'resolver':
         return this.ficha.cambiarEstado('RESUELTO', d.texto)
       case 'esperar':
-        return this.ficha.cambiarEstado('ESPERANDO_PERSONA')
+        return this.ficha.cambiarEstado('ESPERANDO_PERSONA', d.texto)
       case 'cerrar':
         return this.ficha.cambiarEstado('CERRADO')
     }
@@ -88,7 +90,7 @@ export class PantallaDeTicket {
     this.avisos.novedades.pipe(takeUntilDestroyed()).subscribe((n) => {
       if (n.ticketId === this.ticketId() && n.version > this.ficha.version()) void this.ficha.refrescar()
     })
-    this.avisos.reconectado.pipe(takeUntilDestroyed()).subscribe(() => void this.ficha.refrescar())
+    this.avisos.conectado.pipe(takeUntilDestroyed()).subscribe(() => void this.ficha.refrescar())
     this.avisos.iniciar()
     const reloj = setInterval(() => this.ahora.set(Date.now()), MINUTO)
     inject(DestroyRef).onDestroy(() => clearInterval(reloj))
@@ -121,8 +123,10 @@ export class PantallaDeTicket {
     if (pestana) pestana.opener = null
     void this.hacer('foto', async () => {
       try {
-        const url = await this.ficha.urlDe(adjuntoId)
+        const url = URL.createObjectURL(await this.ficha.foto(adjuntoId))
         if (pestana) pestana.location.href = url
+        // La pestaña ya la leyó: no se deja la foto de una persona en memoria hasta cerrar el backoffice.
+        setTimeout(() => URL.revokeObjectURL(url), MINUTO)
       } catch (e) {
         pestana?.close()
         throw e

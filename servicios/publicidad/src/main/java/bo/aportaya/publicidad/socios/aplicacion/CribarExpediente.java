@@ -125,7 +125,7 @@ public class CribarExpediente {
         String propia = UUID.nameUUIDFromBytes((clave + ":" + b.id()).getBytes(StandardCharsets.UTF_8))
                 .toString();
         var r = cribado.cribar(
-                        new Pedido(f.socioId(), f.razonSocial(), f.nit(), null, b.nombre(), b.documento()), propia)
+                        new Pedido(f.socioId(), f.razonSocial(), f.nit(), b.id(), b.nombre(), b.documento()), propia)
                 .orElseThrow(CU143AltaDeSocioConKyb::dependenciaCaida);
         tx.en(ctx, dsl -> {
             Ficha actual = expedientes.fichaParaDecidir(dsl, f.socioId()).orElseThrow(ErrorDeSocio::noEncontrado);

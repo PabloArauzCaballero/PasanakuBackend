@@ -270,12 +270,6 @@ recibe 404.
 **Por qué debe existir**: el modelo no tenía cómo decir qué persona actúa por un comercio;
 confiar en un rol genérico dejaría que cualquier aliado confirme compras de otro.
 
-- `version`: sube con cada cambio de rol o de acceso (R-PUB-22). Vacía en las filas anteriores a esa
-  regla: vale 0.
-- `version_difundida`: la última versión que se avisó a los demás servicios con
-  `publicidad.miembro_de_socio_actualizado`. El chat arma con ese aviso quién atiende a cada negocio
-  ([[ADR-070 Servicio conversaciones]]).
-
 ## Tienda: categorías, reseñas y sugerencias
 
 Marketplace Ola 1 (decisiones de Pablo del 2026-12-05, `docs/trabajo/2026-12-05-marketplace-socios/DECISIONES.md`):
@@ -623,6 +617,68 @@ sin topes, que es lo que ya podía cada negocio.
 - `clave_idempotencia`: repetir el pedido no lo asigna dos veces.
 - `vigente_desde`: desde cuándo vale.
 - `vigente_hasta`: hasta cuándo valió; vacío en el vigente (uno por negocio).
+## Enlaces para compartir: `enlace_corto` y su historial
+
+El motor de links (CU-185). Por qué vive en publicidad y no en un servicio nuevo está en
+[[ADR-088 Motor de enlaces dentro de publicidad]].
+
+### `enlace_corto`
+
+**Qué es**: una dirección corta con su QR que lleva a un destino que se puede cambiar.
+
+**Para qué sirve**: imprimir un QR una sola vez y corregir después a dónde lleva, pausarlo o ponerle
+vencimiento, sin volver a imprimir.
+
+**Por qué debe existir**: un QR con el destino adentro queda fijo el día que se imprime. Con el código en
+el medio, un error o un sitio comprometido se corta en segundos.
+
+- `codigo`: lo que va en la dirección. Al azar, para que nadie recorra los demás sumando uno; no cambia nunca porque está impreso.
+- `nombre`: cómo lo reconoce quien lo administra. No es público.
+- `destino_vigente`: a dónde lleva hoy. Vacío hasta que haya un destino aprobado.
+- `estado`: `SIN_DESTINO` (espera aprobación), `ACTIVO` o `PAUSADO`.
+- `vence_en`: desde cuándo deja de redirigir. Vacío es sin vencimiento.
+- `version`: sube con cada cambio; evita que dos personas se pisen.
+- `creado_por`: quién lo creó.
+- `creado_en`: cuándo se creó.
+- `actualizado_en`: cuándo cambió por última vez.
+
+### `propuesta_destino_enlace`
+
+**Qué es**: cada destino que alguien quiso ponerle a un enlace, con su decisión.
+
+**Para qué sirve**: que un destino fuera de la lista permitida no se publique hasta que lo mire otra persona.
+
+**Por qué debe existir**: sin este paso, quien administra enlaces podría mandar a cualquiera a un sitio
+falso con la marca de la casa (redirección abierta).
+
+- `enlace_corto_id`: el enlace que cambiaría.
+- `destino`: la dirección completa propuesta, siempre https.
+- `anfitrion`: el dominio del destino, tal como lo interpreta el navegador; es lo que mira quien aprueba.
+- `via`: `LISTA_PERMITIDA` si el dominio ya estaba autorizado, `OTRA_PERSONA` si hubo que pedir aprobación.
+- `estado`: `PENDIENTE`, `APROBADA`, `RECHAZADA` o `REEMPLAZADA` (se propuso otra antes de decidir).
+- `motivo`: por qué se pidió el cambio.
+- `propuesta_por`: quién lo pidió.
+- `propuesta_en`: cuándo se pidió.
+- `resuelta_por`: quién decidió; nunca la misma persona que lo pidió.
+- `resuelta_en`: cuándo se decidió.
+- `motivo_decision`: por qué se rechazó, o el comentario de quien aprobó.
+
+### `historial_enlace`
+
+**Qué es**: una fila por cada cambio de un enlace. No se edita ni se borra.
+
+**Para qué sirve**: responder quién cambió qué y cuándo.
+
+**Por qué debe existir**: si un QR impreso llevó a un lugar equivocado, hay que poder reconstruirlo sin
+depender de la memoria de nadie.
+
+- `enlace_corto_id`: el enlace que cambió.
+- `accion`: qué se hizo (`CREADO`, `DATOS_EDITADOS`, `DESTINO_PROPUESTO`, `DESTINO_PUBLICADO`, `DESTINO_RECHAZADO`, `PAUSADO`, `REANUDADO`).
+- `antes`: el valor anterior, si lo había.
+- `despues`: el valor nuevo.
+- `motivo`: lo que escribió quien hizo el cambio.
+- `hecho_por`: quién lo hizo.
+- `hecho_en`: cuándo.
 
 ## Entrega y facturación
 

@@ -359,8 +359,7 @@ package "Creatividad y moderacion" {
     - alcanceSucursales: String <<TODAS | ELEGIDAS>>
     - registradoPor: UUID
     - creadoEn: DateTime
-    - version: Long
-    - versionDifundida: Long
+    - version: Integer
   }
 
   class PermisoUsuarioSocio {
@@ -559,6 +558,54 @@ package "Creatividad y moderacion" {
     --
     + activar()
     + pausar(motivo)
+  }
+}
+
+' ============================================================
+package "Enlaces para compartir (ADR-088)" {
+
+  class EnlaceCorto <<AR>> {
+    - id: UUID
+    - codigo: String <<al azar, no cambia nunca: esta impreso>>
+    - nombre: String
+    - destinoVigente: String <<NULL hasta que haya uno aprobado>>
+    - estado: String <<SIN_DESTINO | ACTIVO | PAUSADO>>
+    - venceEn: DateTime
+    - version: Integer
+    - creadoPor: UUID
+    - creadoEn: DateTime
+    - actualizadoEn: DateTime
+    --
+    + proponerDestino(url, motivo)
+    + pausar(motivo)
+    + reanudar()
+    + redirige(ahora): Boolean
+  }
+
+  class PropuestaDestinoEnlace {
+    - id: UUID
+    - enlaceCortoId: UUID
+    - destino: String <<https>>
+    - anfitrion: String
+    - via: String <<LISTA_PERMITIDA | OTRA_PERSONA>>
+    - estado: String <<PENDIENTE | APROBADA | RECHAZADA | REEMPLAZADA>>
+    - motivo: String
+    - propuestaPor: UUID
+    - propuestaEn: DateTime
+    - resueltaPor: UUID <<distinta de propuestaPor>>
+    - resueltaEn: DateTime
+    - motivoDecision: String
+  }
+
+  class HistorialEnlace {
+    - id: UUID
+    - enlaceCortoId: UUID
+    - accion: String <<CREADO | DATOS_EDITADOS | DESTINO_PROPUESTO | DESTINO_PUBLICADO | DESTINO_RECHAZADO | PAUSADO | REANUDADO>>
+    - antes: String
+    - despues: String
+    - motivo: String
+    - hechoPor: UUID
+    - hechoEn: DateTime
   }
 }
 
@@ -835,6 +882,9 @@ entity "compra_a_aliado" as compali {
   # sucursal_socio_id : UUID <<FK, IDX, NULL>>
   entregada_en : TIMESTAMPTZ <<NULL>>
   # entregada_por : UUID <<FK, NULL>>
+  cancelacion_pedida_en : TIMESTAMPTZ <<NULL>>
+  intentos_de_cierre : INTEGER <<NULL>>
+  proximo_intento_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "sucursal_socio" as sucsoc {
@@ -896,8 +946,7 @@ entity "representante_socio_comercial" as repsoc {
   alcance_sucursales : VARCHAR(10) <<CK, NULL>>
   # registrado_por : UUID <<FK>>
   creado_en : TIMESTAMPTZ
-  version : BIGINT <<NULL>>
-  version_difundida : BIGINT <<NULL>>
+  version : INTEGER <<NULL>>
 }
 
 entity "permiso_usuario_socio" as perusu {
@@ -1050,6 +1099,48 @@ entity "fila_importacion_catalogo" as filimp {
   errores : JSONB <<NULL>>
   estado : VARCHAR(10) <<CK>>
   # publicacion_comercial_id : UUID <<FK, NULL>>
+}
+
+entity "enlace_corto" as enlcor {
+  * id : UUID <<PK>>
+  --
+  codigo : VARCHAR(16) <<UQ>>
+  nombre : VARCHAR(80)
+  destino_vigente : VARCHAR(2048) <<NULL>>
+  estado : VARCHAR(12) <<CK, IDX>>
+  vence_en : TIMESTAMPTZ <<NULL>>
+  version : INTEGER <<CK: >= 1>>
+  creado_por : UUID <<M1>>
+  creado_en : TIMESTAMPTZ
+  actualizado_en : TIMESTAMPTZ
+}
+
+entity "propuesta_destino_enlace" as propdes {
+  * id : UUID <<PK>>
+  --
+  # enlace_corto_id : UUID <<FK, IDX>>
+  destino : VARCHAR(2048)
+  anfitrion : VARCHAR(253)
+  via : VARCHAR(16) <<CK>>
+  estado : VARCHAR(12) <<CK, IDX>>
+  motivo : VARCHAR(300) <<NULL>>
+  propuesta_por : UUID <<M1>>
+  propuesta_en : TIMESTAMPTZ
+  resuelta_por : UUID <<NULL, M1>>
+  resuelta_en : TIMESTAMPTZ <<NULL>>
+  motivo_decision : VARCHAR(300) <<NULL>>
+}
+
+entity "historial_enlace" as histenl {
+  * id : UUID <<PK>>
+  --
+  # enlace_corto_id : UUID <<FK, IDX>>
+  accion : VARCHAR(20) <<CK>>
+  antes : VARCHAR(2048) <<NULL>>
+  despues : VARCHAR(2048) <<NULL>>
+  motivo : VARCHAR(300) <<NULL>>
+  hecho_por : UUID <<M1>>
+  hecho_en : TIMESTAMPTZ
 }
 
 entity "termino_sentimiento" as termsen {
@@ -1310,8 +1401,7 @@ end note
 
 note bottom of sucusu
   E7: las sucursales de un usuario con alcance ELEGIDAS.
-  sucursal_id es referencia por valor hasta que exista la
-  tabla de sucursales.
+  Cada una es una sucursal de su mismo negocio (R-PUB-33).
 end note
 
 note bottom of benfin
@@ -1340,6 +1430,15 @@ note bottom of expkyb
   cumplimiento (sin FK entre servicios, ADR-017).
   Los documentos viven en MinIO (ADR-034); aca solo
   la clave del objeto y su huella.
+end note
+
+enlcor ||--o{ propdes : "destinos propuestos"
+enlcor ||--o{ histenl : "quien cambio que"
+
+note bottom of enlcor
+  R-ENL-01/02 (ADR-088): el codigo no cambia; ACTIVO exige
+  un destino aprobado. Los *_por son usuario.id (M1) por
+  REFERENCIA LOGICA, sin clave foranea (regla 98.1.1).
 end note
 
 note bottom of impcat

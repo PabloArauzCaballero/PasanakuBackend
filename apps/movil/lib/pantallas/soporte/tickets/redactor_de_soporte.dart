@@ -1,12 +1,12 @@
 import 'package:aportaya_diseno/atomos/boton_icono.dart';
 import 'package:aportaya_diseno/atomos/girador.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
-import 'package:aportaya_diseno/errores.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../identidad/dominio/camara_identidad.dart' show camaraProvider;
+import 'fallo_de_soporte.dart';
 import 'textos_de_tickets.dart';
 
 /// Escribir en el ticket: texto, foto o los dos, uno por vez. Si no sale, lo escrito y la
@@ -40,7 +40,13 @@ class _Estado extends ConsumerState<RedactorDeSoporte> {
   bool get _hayAlgo => _foto != null || _texto.text.trim().isNotEmpty;
 
   Future<void> _adjuntar() async {
-    final ruta = await ref.read(camaraProvider).elegirDeLasFotos();
+    final String? ruta;
+    try {
+      ruta = await ref.read(camaraProvider).elegirDeLasFotos();
+    } on Object {
+      if (mounted) setState(() => _error = TextosDeTickets.fotosNoDisponibles);
+      return;
+    }
     if (ruta != null && mounted) {
       setState(() {
         _foto = ruta;
@@ -61,8 +67,9 @@ class _Estado extends ConsumerState<RedactorDeSoporte> {
       if (!mounted) return;
       _texto.clear();
       _foto = null;
-    } on ErrorPresentable catch (e) {
-      _error = e.mensaje;
+    } on Object catch (e) {
+      // Cualquier fallo se dice: sin esto el girador se apaga y parece enviado.
+      _error = FalloDeSoporte.de(e).mensaje;
     } finally {
       if (mounted) setState(() => _enviando = false);
     }

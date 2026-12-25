@@ -14,6 +14,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class ConfiguracionDeSocios {
 
+    /** El cien por ciento: el todo, no un umbral. */
+    private static final BigDecimal EL_TOTAL = BigDecimal.TEN.pow(2);
+
     private static final Set<String> DOCUMENTOS = Set.of("NIT", "MATRICULA_SEPREC", "PODER_REPRESENTANTE", "OTRO");
     private static final List<String> NIVELES = List.of("NINGUNO", "BASICO", "INTERMEDIO", "COMPLETO");
 
@@ -25,7 +28,7 @@ public class ConfiguracionDeSocios {
             @Value("${aportaya.socios.kyb.documentos-obligatorios}") List<String> documentosObligatorios,
             @Value("${aportaya.socios.kyb.nivel-kyc-minimo}") String nivelKycMinimo,
             @Value("${aportaya.socios.kyb.umbral-participacion}") BigDecimal umbralDeParticipacion) {
-        if (umbralDeParticipacion.signum() <= 0 || umbralDeParticipacion.compareTo(new BigDecimal("100")) > 0) {
+        if (umbralDeParticipacion.signum() <= 0 || umbralDeParticipacion.compareTo(EL_TOTAL) > 0) {
             throw new IllegalStateException("aportaya.socios.kyb.umbral-participacion: va de 0 a 100");
         }
         this.umbralDeParticipacion = umbralDeParticipacion;

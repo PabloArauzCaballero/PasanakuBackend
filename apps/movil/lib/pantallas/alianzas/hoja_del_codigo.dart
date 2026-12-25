@@ -13,7 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'dominio/compra.dart';
-import 'dominio/cu160_codigo_de_entrega.dart';
+import 'dominio/cu167_codigo_de_entrega.dart';
 import 'dominio/mis_compras.dart';
 import 'mostrar_hoja.dart';
 import 'textos_de_mis_compras.dart';

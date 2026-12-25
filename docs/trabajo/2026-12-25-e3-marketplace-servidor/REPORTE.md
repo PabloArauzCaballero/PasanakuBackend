@@ -1,6 +1,6 @@
 # Reporte — E3 · Marketplace: servidor y portal del proveedor
 
-> **AVANCE: 24 / 25 — 96,0 %.**
+> **AVANCE: 43 / 46 — 93.5 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225`
 - Peldaño de evidencia alcanzado: `TESTED`. El pago se probó contra un doble declarado de núcleo y el portal contra un
@@ -9,9 +9,9 @@
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S1.M1 | Contrato de publicidad 3.0.0 | `./gradlew generateOpenApiClients` | PASS |
+| H1.S1.M1 | Contrato de publicidad 4.0.0, encima de la 3.0.0 de E7 | `./gradlew generateOpenApiClients` | PASS |
 | H1.S1.M2 | Cuatro tablas y columnas nuevas; el esquema se aplica dos veces y sobre una base existente | `psql -f sql/aplicar.sql` ×2 | PASS, salida 0 |
-| H1.S1.M3 | R-PUB-17 a R-PUB-22 y política de fila; las pruebas de la tienda corren con `svc_publicidad` | `integrationTest` | PASS, ver Evidencia |
+| H1.S1.M3 | R-PUB-17 a R-PUB-21 y política de fila; las pruebas de la tienda corren con `svc_publicidad` | `integrationTest` | PASS, ver Evidencia |
 | H1.S1.M4 | CU-167, CU-168 y CU-169 nuevos; CU-139, 140, 145 y 147 actualizados | `verificar_boveda.py`, `verificar_criterios.py` | PASS |
 | H2.S1.M1 | Se puede comprar, ver y cancelar con el rol real de base (antes fallaba) | `--tests '*CU139*'` | PASS |
 | H2.S1.M2 | Sucursal de retiro; una inactiva o ajena da AP-CU139-11 sin reservar nada | `--tests '*CU139CompraAAliado*' --tests '*CU168Retiro*'` | PASS |
@@ -23,41 +23,54 @@
 | H3.S1.M3 | Las imágenes se sirven por id, solo aprobadas y sin metadatos | `test --tests '*Metadatos*'`, `webTest --tests '*Imagenes*'` | PASS |
 | H3.S1.M4 | Orden y radio por distancia, sin repetir entre páginas | `--tests '*CU140Cercania*'` | PASS |
 | H3.S1.M5 | Guardados; cada persona ve solo los suyos | `--tests '*CU169*'` | PASS |
-| H4.S1.M1 a M4 | Portal: confirmar entrega, sucursales, fotos y chat | `yarn test`, `yarn lint`, `yarn build` | PASS, 149 pruebas |
+| H4.S1.M1 a M4 | Portal: confirmar entrega, sucursales, fotos y chat | `yarn test`, `yarn lint`, `yarn build` | PASS, 157 pruebas |
 | H4.S1.M5 | Doce vistas en 3 anchos × 2 temas, con datos, vacío y error; axe sin faltas serias | `playwright test` | PASS, capturas miradas |
-| H4.S1.M6 | Aviso de miembros: abre la bandeja del negocio | `--tests '*CU145*'`, `--tests '*CU155*'` | PASS |
 | H4.S2.M1 | Imagen del portal: responde 200, reenvía `/api/` y sostiene el WebSocket | `docker build` + `curl` + cliente WebSocket | PASS |
 | H4.S2.M2 | Portal en el compose generado | `generar_compose.py --coolify`, `test_generar_compose.py` | PASS |
-| H5.S1.M1 | Regresión y verificadores | ver Evidencia | PASS |
+| H4.S2.M3 | Demostración con imágenes: la copia al almacén corre dos veces contra MinIO real sin duplicar, y las nueve aprobadas responden 200 con los mismos bytes | `minio_bucket` del compose + `curl` al jar real | PASS, `evidencia/minio-real.txt` y `semillas-verificadas.txt` |
+| H6.S1.M1 | Toda compra lleva la confirmación con segundo factor a núcleo, sin guardarla ni registrarla | `--tests '*CU139Confirmacion*'` | PASS |
+| H6.S1.M2 y M3 | Una compra trabada no frena a las demás, y las pendientes se cierran solas | `--tests '*ComprasAMedias*'` | PASS |
+| H6.S1.M4 | Repetir una compra rechazada da el mismo 422 | `--tests '*CU139Confirmacion*'` | PASS |
+| H6.S1.M5 | La ruta vieja de entrega pide el mismo permiso que el portal | `--tests '*CU167QuienConfirma*'` | PASS |
+| H6.S1.M6 | Cancelar y confirmar a la vez: gana uno solo y queda el motivo real | `--tests '*ComprasAMedias*'` | PASS |
+| H6.S1.M7, M9 y M10 | Fotos de lo retirado, códigos reservados al sistema y solo negocios verificados | `--tests '*CU140SoloVerificados*'` | PASS |
+| H6.S1.M8 | Bomba de imagen y archivos que no abren | `test --tests '*MedidasDeImagen*'` | PASS |
+| H6.S1.M11 | En producción no arranca sin el secreto de los códigos | jar con `production` | PASS, salida 1, `evidencia/pepper-produccion.txt` |
+| H6.S1.M13 | Las compras trabadas en `PAGO_FALLIDO` se pagan una sola vez; un rechazo definitivo queda para una persona | `--tests '*ComprasAMedias*'` | PASS, 5 vueltas con 4 hilos |
+| H6.S1.M14 | Las tres cuentas de demostración del portal tienen su rol | siembra en base nueva | PASS |
+| H7.S1.M1 a M4 | Permisos por acción y sucursal en ventas, entregas, sucursales, productos y fotos | `integrationTest` completo | PASS |
+| H7.S1.M5 | El portal decide por permisos | `yarn test`, `playwright test` | PASS |
+| H6.S1.M15 | Métrica `aportaya.publicidad.compras.trabadas` para la alarma de Operaciones | `--tests '*ComprasAMedias*'` | PASS |
+| H5.S1.M1 | Regresión, barrido y verificadores | ver Evidencia | PASS |
 | H5.S1.M2 | Este reporte y el PR a `dev` | `gh api …/pulls` | PASS |
 
 ## A medias
-### H4.S2.M3 — Demostración con imágenes
-- Qué anda: la segunda siembra no cambia nada. Con el servicio real y la base sembrada, las nueve imágenes aprobadas
-  responden 200 con los mismos bytes que el original, y la que no está aprobada da 404 (`evidencia/imagenes-demo.txt`).
-- Qué no anda: no se comprobó la copia al almacén en `despliegue/compose/base.yml` (`minio_bucket`). El almacén de esa
-  verificación fue un doble de S3.
-- Qué falta exactamente: levantar `minio` y `minio_bucket`, y ver los tres objetos `demo/`. Desde esta sesión `quay.io`
-  respondió 401 y Docker Hub denegó la descarga.
-- Dónde quedó: en la rama; compila y siembra.
+### H6.S1.M12 — La compra contra el núcleo real de E1
+- Qué anda: publicidad manda `confirmacionDeCompra` y distingue AP-CU13-12 y AP-CU13-13, contra un doble del contrato de E1
+  en los tres niveles (correcta, repetida y caída; vencida, ajena o con otro importe).
+- Qué no anda: no se comprobó contra núcleo. La versión de núcleo que está en `dev` no conoce ese campo.
+- Qué falta exactamente: que E1 suba su código, y una compra con los dos servicios levantados. **Núcleo se despliega antes que publicidad.**
+- Dónde quedó: en la rama; compila y pasa sus pruebas.
 
 ## Pendiente
-Ninguna.
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| H7.S1.M6 · dividir el PR | DESCARTADO | La orquestadora decidió un PR único, con lo de E7 adentro |
+| H4.S1.M6 · aviso de miembros del chat | DESCARTADO | Lo hacen E7 (evento) y E5 (consumidor), por decisión de la orquestadora |
 
 ## Evidencia
 ```text
-$ ./gradlew --continue :servicios:publicidad:{test,webTest,integrationTest,testBarrido,check} :servicios:conversaciones:{…}
-BUILD SUCCESSFUL in 4m 5s (incluye jacocoTestCoverageVerification)
-publicidad test: 118 pruebas, 0 fallos, 0 omitidas
-publicidad webTest: 171 pruebas, 0 fallos, 0 omitidas
-publicidad integrationTest: 281 pruebas, 0 fallos, 0 omitidas
-publicidad testBarrido: 2 pruebas, 0 fallos, 0 omitidas
-conversaciones test: 10 pruebas, 0 fallos, 0 omitidas
-conversaciones webTest: 122 pruebas, 0 fallos, 0 omitidas
-conversaciones integrationTest: 143 pruebas, 0 fallos, 0 omitidas
-conversaciones testBarrido: 2 pruebas, 0 fallos, 0 omitidas
-verificar_boveda, criterios, seguridad, matriz_negativa (publicidad con=65 huecos=0), pruebas_web, narrativas, validar_flujos: salida 0
+$ ./gradlew :servicios:publicidad:{check,webTest,integrationTest,testBarrido} --continue
+BUILD SUCCESSFUL in 3m 33s
+integrationTest tests 332 fallos 0 omitidos 0
+test tests 124 fallos 0 omitidos 0
+testBarrido tests 2 fallos 0 omitidos 0
+webTest tests 178 fallos 0 omitidos 0
+verificar_boveda, criterios, seguridad, matriz_negativa, narrativas: salida 0
 ```
+
+Contraprueba: con diez arreglos deshechos a propósito fallaron 11 pruebas de integración y 2 unitarias, las que
+corresponden (`evidencia/contraprueba-r2.txt`). Después se restauró el código.
 
 Entrega con código, con las salidas de las propias pruebas:
 ```text
@@ -73,8 +86,11 @@ IDEMPOTENCIA | comprarAAliado x2 misma clave -> compraId=f78abd2a-3db4-478c-ba29
 IDEMPOTENCIA | confirmarEntrega x2 misma clave -> PAGADA/PAGADA pagos en nucleo=1
 ```
 
-Portal: `149 passed` (Vitest), `80 passed` (chat-socios), 13 E2E de flujo y accesibilidad, 42 de capturas. En la primera
-pasada fallaron tres capturas porque Ventas desbordaba en tablet; se corrigió y se repitieron las afectadas (8 de 8).
+Portal: `157 passed` (Vitest). Playwright: 59 de 60 en la pasada completa. Falló axe en tema claro, con los cajones recién
+abiertos: medía antes de que empezara la animación de entrada (con la vista quieta, 0 faltas en 4 mediciones). Se corrigió la
+espera, sin tocar la aserción, y las dos pruebas de axe pasaron 3 de 3; después la suite completa dio `60 passed`. Capturas de Ventas,
+Usuarios, Sucursales y Productos miradas de nuevo en 3 anchos y 2 temas. `80 passed` (chat-socios), sin cambios desde entonces.
+En una pasada anterior fallaron tres capturas porque Ventas desbordaba en tablet; se corrigió y se repitieron las afectadas (8 de 8).
 
 Imagen del portal (`CONF_NGINX=nginx.desplegado.conf`), contra un gateway de prueba:
 ```text
@@ -98,17 +114,20 @@ ws: hola aportaya.chat.v1 · usuario 101 (sin root) · 74,8 MB
 | El negocio cobra sin entregar | Código que solo ve quien compró, exigido también por la base (R-PUB-21) | `CU167EntregarConCodigoTest`, `CU139EntregaDeCompraTest` |
 | Adivinar el código | Ocho dígitos, 10 minutos, cinco intentos, y pedir otro anula el anterior | «ingresa uno distinto cinco veces» |
 | Leer el código de la base o de un log | Solo su HMAC con secreto; la ruta rechaza `Idempotency-Key` para que no se guarde la respuesta | «el código no queda guardado en la base»; web, 400 |
-| Tocar compras, sucursales o fotos ajenas | Rol en ese negocio, resuelto en cada operación | matriz negativa 65/65 |
+| Comprar con una sesión robada | Confirmación con segundo factor ligada a publicación, clave e importe; la verifica núcleo | `CU139ConfirmacionDeCompraTest` |
+| Un empleado de otra sucursal cobra una venta que no es suya | Permiso y sucursal resueltos dentro de la transacción que usa el código | `CU167QuienConfirmaTest` |
+| Agotar la memoria con una imagen | Medidas leídas de la cabecera antes de abrirla: 8000 px y 25 megapíxeles | `MedidasDeImagenTest` |
+| Tocar compras, sucursales o fotos ajenas | Permiso en ese negocio, resuelto en cada operación | matriz negativa 65/65 |
 | Servir un documento privado como imagen | Solo claves de producto, piezas aprobadas y a la vista | «rechaza servir un documento del expediente» |
 | Filtrar la casa de quien sacó la foto | Se quitan EXIF, XMP, IPTC y la cola del archivo | `ImagenSinMetadatosTest` |
 
 Riesgo residual: la imagen pública queda hasta una hora en cachés después de que moderación la retira.
 
 ### Entre servicios (regla 98.8)
-- Saltos: portal → publicidad → núcleo (pago); publicidad → Kafka → conversaciones (miembros).
-- Duplicado y desorden: el mismo aviso dos veces cambia la réplica una vez, y uno viejo no devuelve un acceso quitado.
+- Saltos: portal → publicidad → núcleo (pago).
+- Duplicado: el mismo aviso de liberación dos veces cierra la compra y devuelve el stock una sola vez.
 - Caída: con núcleo sin responder, la entrega queda confirmada y el trabajo programado la paga después.
-- Inconsistencia posible: hasta unos 5 segundos entre quitar a alguien del negocio y que pierda el chat.
+- Inconsistencia posible: con núcleo caído, una compra confirmada o cancelada queda a medias hasta el próximo intento (de 1 a 30 minutos).
 
 ## No cubierto
 - El recorrido completo con núcleo, Kafka, Kong y conversaciones reales a la vez, ni la traza que los cruza.
@@ -119,7 +138,10 @@ Riesgo residual: la imagen pública queda hasta una hora en cachés después de 
 
 ## Desvíos del plan
 - Quitar fotos y guardados es una baja lógica, porque ningún servicio tiene permiso de borrar.
-- Se agregó el aviso de miembros (H4.S1.M6), que tocó tres archivos existentes o nuevos de `servicios/conversaciones`.
+- El aviso de miembros del chat salió de esta rama: el chat del portal sigue probado contra un doble.
+- Los siete avisos del barrido en archivos de E7 se corrigieron acá, por pedido de la orquestadora: se partieron archivos y las pruebas se movieron enteras.
+- Del commit 79c3c1b35 de E7 se tomaron dos arreglos (conteo de usuarios del paquete y resolución del expediente con el rol real); el resto ya estaba resuelto.
+- Se le quitó `VENTAS_ENTREGAR` a la plantilla ATENCION de E7: confirmaba, cobraba y recién después recibía 403.
 - Se corrigieron los bordes del chat en tema oscuro (`packages/chat-socios`), que salían blancos.
 - La demo usa ilustraciones propias en lugar de fotos de un tercero.
 
@@ -127,9 +149,14 @@ Riesgo residual: la imagen pública queda hasta una hora en cachés después de 
 - **F8 · importante, fuera de alcance**: la entrega de anuncios falla con el rol real de base. Va en la tanda siguiente.
 - **F10 · de E5**: las fotos del chat no cargan en un entorno desplegado, porque su enlace apunta a una dirección interna.
 - El backoffice muestra la clave del objeto al moderar. Ya existe `GET /publicidad/piezas-creativas/{id}/contenido` para mostrar la foto.
-- Una compra que quedó `PENDIENTE_RETENCION` sin reintento conserva su stock reservado; ya era así.
+- La alarma sobre `aportaya.publicidad.compras.trabadas` todavía no está conectada: es de E6.
+- `docs/trabajo/2026-12-25-e7-kyp-proveedores/` viaja en esta rama sin su `REPORTE.md`, que tiene que escribir E7.
+- Una compra que nunca supo si su saldo se apartó conserva su unidad hasta 8 días. Cerrarla antes exige que núcleo deje consultar una retención por compra; hoy no existe esa operación.
+- Las rutas viejas de reseñas y sugerencias (CU-141, CU-142) dejan actuar a cualquier representante, sin mirar su permiso. Es del modelo de E7: se le informa.
+- WebP no se decodifica (Java no trae decodificador): solo se verifican sus medidas y su estructura.
+- El CI va a mostrar en rojo el escaneo de Trivy de las imágenes Java: es externo y ya conocido.
 - Si núcleo sigue caído hasta que vence la retención, una entrega confirmada puede terminar liberada al cliente.
-- Al desplegar hay que cargar `PUBLICIDAD_ENTREGA_PEPPER`; sin ella nadie puede entregar (`despliegue/TEST.md`).
+- Al desplegar hay que cargar `PUBLICIDAD_ENTREGA_PEPPER`; en producción publicidad no arranca sin ella (`despliegue/TEST.md`).
 - `contratos/esquemas-eventos` tiene 32 esquemas desactualizados de otros servicios; solo se agregó el propio.
 
 ## Decisiones y ambigüedades
@@ -137,5 +164,5 @@ Riesgo residual: la imagen pública queda hasta una hora en cachés después de 
 |---|---|---|
 | D1 | ¿El stock es por sucursal? | No, es del negocio |
 | D2 | ¿Es obligatorio elegir sucursal al comprar? | No |
-| D3 | ¿Quién confirma entregas? | Administración y Ventas |
+| D3 | ¿Quién confirma entregas? | Quien tenga ese permiso en la sucursal: Administración y Ventas |
 | D4 | ¿Qué pasa si el negocio entregó y el cliente no muestra el código? | Sin definir: a los 7 días el dinero vuelve al cliente |
