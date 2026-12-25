@@ -66,7 +66,11 @@ class CU25ExpedienteAutomaticoTest extends BaseDeGarantia {
 
     /** Como lo corre el consumidor, con el rol real, el titular que diga el doble y aportes confirmando la deuda. */
     private Resultado procesar(CuotaEnMora cuota, TitularDelParticipante titular) {
-        var apertura = new AperturaAutomaticaDelExpediente(new Datos(dsl), expedienteCU);
+        var apertura = new AperturaAutomaticaDelExpediente(
+                new Datos(dsl),
+                expedienteCU,
+                new bo.aportaya.garantia.infraestructura.ExpedienteRepositorio(),
+                bo.aportaya.plataforma.dominio.Reloj.delSistema());
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_garantia");
             return new ExpedientePorCuotaEnMora(

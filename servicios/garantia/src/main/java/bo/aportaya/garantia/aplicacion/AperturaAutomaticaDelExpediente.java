@@ -1,6 +1,8 @@
 package bo.aportaya.garantia.aplicacion;
 
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaDeclaracion;
+import bo.aportaya.garantia.dominio.EstadoDelExpediente;
+import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -9,6 +11,7 @@ import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -23,6 +26,9 @@ import org.springframework.transaction.annotation.Transactional;
  * expediente por obligacion ({@code porObligacion} dentro de {@code declarar}): el mismo hecho republicado con otro
  * {@code event_id}, o un expediente que el organizador ya declaro a mano, no abre otro.
  *
+ * <p><b>Se revisa una vez</b>: al abrir queda la marca {@link #POR_REVISAR}. Si despues de abrir la cuota ya no se debe, el
+ * expediente se anula. La marca es durable: si aportes no contesta, el reintento retoma desde ahi.
+ *
  * <p><b>No sanciona</b> (regla 91.4): el expediente nace {@code NOTIFICADO} con su plazo de descargo guardado y la
  * evidencia automatica; restringir, cubrir con el fondo, reemplazar o bajar reputacion siguen exigiendo los pasos
  * posteriores de CU-25 (descargo, resolucion) y sus propios casos de uso.
@@ -32,6 +38,11 @@ public class AperturaAutomaticaDelExpediente {
 
     public static final String CONSUMIDOR = "garantia.cuotas-en-mora";
 
+    /** El expediente se abrio y falta volver a preguntar si la cuota se sigue debiendo. */
+    static final String POR_REVISAR = CONSUMIDOR + ".por-revisar";
+
+    static final String REVISADO = CONSUMIDOR + ".revisado";
+
     /** El identificador de proceso del actor Sistema; no es una persona ni una fila de usuario. */
     static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-0000000000f1");
 
@@ -40,7 +51,15 @@ public class AperturaAutomaticaDelExpediente {
         YA_EXISTIA,
         DUPLICADO,
         /** El aviso llego cuando la cuota ya no se debia: no hay de que acusar a nadie. */
-        YA_NO_SE_DEBE
+        YA_NO_SE_DEBE,
+        /** El pago entro mientras se abria: el expediente quedo anulado, sin efecto. */
+        ANULADO
+    }
+
+    enum Avance {
+        NUEVO,
+        POR_REVISAR,
+        TERMINADO
     }
 
     /** Lo que {@code aportes.cuota_en_mora} trae, ya con tipos: el borde con Kafka valida y convierte. */
@@ -76,11 +95,34 @@ public class AperturaAutomaticaDelExpediente {
 
     private final Datos datos;
     private final CU25DeclararIncumplimiento cu25;
+    private final ExpedienteRepositorio expedientes;
+    private final Reloj reloj;
     private final Consumidos consumidos = new Consumidos("garantia");
 
-    public AperturaAutomaticaDelExpediente(Datos datos, CU25DeclararIncumplimiento cu25) {
+    public AperturaAutomaticaDelExpediente(
+            Datos datos, CU25DeclararIncumplimiento cu25, ExpedienteRepositorio expedientes, Reloj reloj) {
         this.datos = datos;
         this.cu25 = cu25;
+        this.expedientes = expedientes;
+        this.reloj = reloj;
+    }
+
+    /** Hasta donde llego este aviso. Los consumidos antes de que existiera la revision cuentan como terminados. */
+    @Transactional(readOnly = true)
+    public Avance avanceDe(CuotaEnMora e) {
+        return datos.conContexto(contexto(e), dsl -> {
+            var marcas = dsl.fetch(
+                            "SELECT consumidor FROM garantia.evento_consumido WHERE id_evento = ? AND consumidor IN (?, ?, ?)",
+                            e.eventoId(),
+                            CONSUMIDOR,
+                            POR_REVISAR,
+                            REVISADO)
+                    .getValues("consumidor", String.class);
+            if (marcas.isEmpty()) {
+                return Avance.NUEVO;
+            }
+            return marcas.contains(POR_REVISAR) && !marcas.contains(REVISADO) ? Avance.POR_REVISAR : Avance.TERMINADO;
+        });
     }
 
     /** El codigo del expediente automatico: determinista por obligacion (20 caracteres, {@code uq_..._codigo}). */
@@ -91,8 +133,7 @@ public class AperturaAutomaticaDelExpediente {
 
     @Transactional
     public Resultado abrir(CuotaEnMora e, UUID usuarioId) {
-        ContextoSesion ctx =
-                ContextoSesion.deSistema(PROCESO, new Traza(e.correlationId().toString()));
+        ContextoSesion ctx = contexto(e);
         boolean nuevo = datos.conContexto(ctx, dsl -> consumidos.registrar(dsl, e.eventoId(), CONSUMIDOR));
         if (!nuevo) {
             return Resultado.DUPLICADO;
@@ -120,6 +161,50 @@ public class AperturaAutomaticaDelExpediente {
                         null,
                         null),
                 ctx);
-        return salida.esNuevo() ? Resultado.ABIERTO : Resultado.YA_EXISTIA;
+        if (!salida.esNuevo()) {
+            return Resultado.YA_EXISTIA;
+        }
+        datos.conContexto(ctx, dsl -> consumidos.registrar(dsl, e.eventoId(), POR_REVISAR));
+        return Resultado.ABIERTO;
+    }
+
+    /** Despues de abrir se confirmo que la cuota se sigue debiendo: el expediente sigue su curso. */
+    @Transactional
+    public Resultado confirmar(CuotaEnMora e) {
+        datos.conContexto(contexto(e), dsl -> consumidos.registrar(dsl, e.eventoId(), REVISADO));
+        return Resultado.ABIERTO;
+    }
+
+    /** El pago entro mientras se abria. Se cierra como error nuestro: no cuenta como atraso ni como reincidencia. */
+    @Transactional
+    public Resultado anular(CuotaEnMora e) {
+        return datos.conContexto(contexto(e), dsl -> {
+            if (!consumidos.registrar(dsl, e.eventoId(), REVISADO)) {
+                return Resultado.DUPLICADO;
+            }
+            var expediente = expedientes
+                    .porObligacion(dsl, e.obligacionId())
+                    .flatMap(x -> expedientes.bloquear(dsl, x.id()))
+                    .orElseThrow();
+            String actual = expedientes.estadoCorriente(dsl, expediente.id());
+            if (EstadoDelExpediente.esTerminal(actual)) {
+                return Resultado.DUPLICADO;
+            }
+            expedientes.registrarTransicion(
+                    dsl,
+                    expediente.id(),
+                    actual,
+                    EstadoDelExpediente.ANULADO_POR_ERROR,
+                    "Improcedente: la cuota se pago mientras se abria el expediente",
+                    expediente.montoInvolucrado(),
+                    null,
+                    true,
+                    reloj.ahora().atOffset(ZoneOffset.UTC));
+            return Resultado.ANULADO;
+        });
+    }
+
+    private static ContextoSesion contexto(CuotaEnMora e) {
+        return ContextoSesion.deSistema(PROCESO, new Traza(e.correlationId().toString()));
     }
 }

@@ -61,7 +61,11 @@ class CU25AvisoViejoTest extends BaseDeGarantia {
     }
 
     private Resultado procesar(CuotaEnMora cuota, Caso c, ObligacionesEnMora aportes) {
-        var apertura = new AperturaAutomaticaDelExpediente(new Datos(dsl), expedienteCU);
+        var apertura = new AperturaAutomaticaDelExpediente(
+                new Datos(dsl),
+                expedienteCU,
+                new bo.aportaya.garantia.infraestructura.ExpedienteRepositorio(),
+                bo.aportaya.plataforma.dominio.Reloj.delSistema());
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_garantia");
             return new ExpedientePorCuotaEnMora(
@@ -150,5 +154,116 @@ class CU25AvisoViejoTest extends BaseDeGarantia {
                          WHERE r.obligacion_id = ? AND e.descripcion LIKE '%Pasaron 6 días %'""",
                         vieja.obligacionId()))
                 .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "compensa: si el pago entra entre la pregunta y la apertura, el expediente queda anulado y no es reincidencia")
+    void pagadaEnElMedio() {
+        var c = caso();
+        var cuota = cuota(c, UUID.randomUUID());
+        var respuestas = new java.util.concurrent.atomic.AtomicInteger();
+        ObligacionesEnMora pagaEnElMedio = id -> debiendo(
+                        cuota, respuestas.getAndIncrement() == 0 ? cuota.montoPendiente() : Dinero.cero(Moneda.BOB))
+                .de(id);
+
+        assertThat(procesar(cuota, c, pagaEnElMedio)).isEqualTo(Resultado.ANULADO);
+        assertThat(anulados(cuota)).isEqualTo(1);
+        assertThat(contarPrevios(c.usuario())).as("no cuenta como antecedente").isZero();
+
+        assertThat(procesar(cuota, c, pagaEnElMedio)).isEqualTo(Resultado.DUPLICADO);
+        assertThat(anulados(cuota)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("reintento: si aportes se cae después de abrir, la revisión queda pendiente y el reintento la termina")
+    void seCaeDespuesDeAbrir() {
+        var c = caso();
+        var cuota = cuota(c, UUID.randomUUID());
+        var respuestas = new java.util.concurrent.atomic.AtomicInteger();
+        var fallo = org.assertj.core.api.Assertions.catchThrowable(() -> enDosTransacciones(
+                cuota,
+                c,
+                id -> respuestas.getAndIncrement() == 0
+                        ? seDebe(cuota).de(id)
+                        : ObligacionesEnMora.Resultado.sinRespuesta()));
+        assertThat(fallo).isInstanceOf(ExpedientePorCuotaEnMora.DeudaSinConfirmar.class);
+        assertThat(expedientes(cuota.obligacionId())).isEqualTo(1);
+
+        assertThat(enDosTransacciones(cuota, c, debiendo(cuota, Dinero.cero(Moneda.BOB))))
+                .isEqualTo(Resultado.ANULADO);
+        assertThat(anulados(cuota)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "evento duplicado: releer el aviso de quien pagó tarde no le anula el expediente ni vuelve a preguntar")
+    void releerNoAnula() {
+        var c = caso();
+        var cuota = cuota(c, UUID.randomUUID());
+        assertThat(procesar(cuota, c, seDebe(cuota))).isEqualTo(Resultado.ABIERTO);
+        assertThat(procesar(cuota, c, id -> {
+                    throw new AssertionError("no se vuelve a preguntar");
+                }))
+                .isEqualTo(Resultado.DUPLICADO);
+        assertThat(anulados(cuota)).isZero();
+    }
+
+    @Test
+    @DisplayName("rechaza abrir con saldo pero sin días de mora: la cuota se reprogramó")
+    void reprogramada() {
+        var c = caso();
+        var cuota = cuota(c, UUID.randomUUID());
+        procesar(
+                cuota,
+                c,
+                id -> ObligacionesEnMora.Resultado.de(new ObligacionesEnMora.Lectura(
+                        id,
+                        cuota.grupoId(),
+                        cuota.periodoId(),
+                        cuota.cupoId(),
+                        cuota.participanteId(),
+                        cuota.montoPendiente(),
+                        0)));
+        assertThat(expedientes(cuota.obligacionId())).isZero();
+    }
+
+    private int anulados(CuotaEnMora cuota) {
+        return contar(
+                """
+                SELECT count(*)::int FROM garantia.historial_estado_incumplimiento h
+                  JOIN garantia.registro_incumplimiento r ON r.id = h.registro_id
+                 WHERE r.obligacion_id = ? AND h.estado_nuevo = 'ANULADO_POR_ERROR'""",
+                cuota.obligacionId());
+    }
+
+    private int contarPrevios(UUID usuario) {
+        return new bo.aportaya.garantia.infraestructura.ExpedienteRepositorio()
+                .expedientesPreviosDe(dslFixtura, usuario);
+    }
+
+    /** Como en el servicio: cada paso confirma lo suyo, y un fallo de aportes no deshace lo ya abierto. */
+    private Resultado enDosTransacciones(CuotaEnMora cuota, Caso c, ObligacionesEnMora aportes) {
+        var real = new AperturaAutomaticaDelExpediente(
+                new Datos(dsl),
+                expedienteCU,
+                new bo.aportaya.garantia.infraestructura.ExpedienteRepositorio(),
+                bo.aportaya.plataforma.dominio.Reloj.delSistema());
+        var apertura = org.mockito.Mockito.mock(
+                AperturaAutomaticaDelExpediente.class,
+                llamada -> transaccion.execute(t -> {
+                    dsl.execute("SET LOCAL ROLE svc_garantia");
+                    try {
+                        return llamada.getMethod().invoke(real, llamada.getArguments());
+                    } catch (ReflectiveOperationException e) {
+                        throw new IllegalStateException(e);
+                    }
+                }));
+        return new ExpedientePorCuotaEnMora(
+                        p -> Optional.of(c.usuario()),
+                        aportes,
+                        apertura,
+                        bo.aportaya.plataforma.dominio.Reloj.delSistema())
+                .procesar(cuota);
     }
 }
