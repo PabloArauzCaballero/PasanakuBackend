@@ -18,11 +18,14 @@ export 'package:aportaya_cliente_cumplimiento/src/model/asistente_de_sesion.dart
 export 'package:aportaya_cliente_cumplimiento/src/model/asunto_de_sesion.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/caso_de_reclamo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/caso_en_bandeja.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/coincidencia_con_lista.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/compromiso_de_sesion.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/contrato_vigente.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/control_de_operaciones.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/control_de_personas_vista.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/cribado.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/cribado_de_persona_en_bandeja.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/detalle_de_cribado_de_persona.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/dinero.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/efecto_de_reclamos.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_aceptacion.dart';
@@ -57,6 +60,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/operacion_sin_medir.dart
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_actas.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_alertas.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_casos.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_cribados_de_personas.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_eventos_de_riesgo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_formularios_de_operacion.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_incidentes.dart';

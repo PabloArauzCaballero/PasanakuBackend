@@ -7,7 +7,7 @@ clase: CribadoContraparte
 modulo: "12 — Cumplimiento Regulatorio y Consumidor Financiero"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 16
+columnas: 17
 fk_salientes: 3
 fk_entrantes: 1
 append_only: false
@@ -35,6 +35,7 @@ append_only: false
 | `solicitado_por` | VARCHAR(40) | — | no | — |
 | `resuelto_por` | UUID | FK | sí | FK, NULL |
 | `resuelto_en` | TIMESTAMPTZ | — | sí | NULL |
+| `fundamento` | VARCHAR(1000) | — | sí | NULL |
 | `clave_idempotencia` | VARCHAR(100) | UQ | no | UQ |
 | `creado_en` | TIMESTAMPTZ | — | no | — |
 

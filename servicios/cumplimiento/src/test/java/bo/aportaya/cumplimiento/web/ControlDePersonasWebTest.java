@@ -47,6 +47,9 @@ class ControlDePersonasWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private CribadosDePersonasWeb cribadosDePersonas;
+
+    @MockitoBean
     private CU143CribarContraparte cribar;
 
     @MockitoBean

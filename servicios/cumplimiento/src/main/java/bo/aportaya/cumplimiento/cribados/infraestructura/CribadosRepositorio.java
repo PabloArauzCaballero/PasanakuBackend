@@ -140,14 +140,16 @@ public class CribadosRepositorio {
      * Resuelve una coincidencia potencial. La precondicion va en la escritura (regla 96.3.2): solo cambia si sigue en
      * {@code COINCIDENCIA_POTENCIAL}; dos oficiales a la vez → uno gana y el otro ve 0 filas.
      */
-    public boolean resolver(DSLContext dsl, UUID id, String decision, UUID oficial, OffsetDateTime ahora) {
+    public boolean resolver(
+            DSLContext dsl, UUID id, String decision, String fundamento, UUID oficial, OffsetDateTime ahora) {
         return dsl.execute(
                         """
                         UPDATE cumplimiento.cribado_contraparte
-                           SET resultado = ?, resuelto_por = ?, resuelto_en = ?::timestamptz
+                           SET resultado = ?, fundamento = ?, resuelto_por = ?, resuelto_en = ?::timestamptz
                          WHERE id = ? AND resultado = 'COINCIDENCIA_POTENCIAL'
                         """,
                         decision,
+                        fundamento,
                         oficial,
                         ahora,
                         id)

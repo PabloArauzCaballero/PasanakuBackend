@@ -195,6 +195,7 @@ ALTER TABLE cumplimiento.control_interno ALTER COLUMN responsable_id DROP NOT NU
 ALTER TABLE cumplimiento.cribado_contraparte ALTER COLUMN decision_previa_id DROP NOT NULL;
 ALTER TABLE cumplimiento.cribado_contraparte ALTER COLUMN documento_comparado DROP NOT NULL;
 ALTER TABLE cumplimiento.cribado_contraparte ALTER COLUMN fuerza DROP NOT NULL;
+ALTER TABLE cumplimiento.cribado_contraparte ALTER COLUMN fundamento DROP NOT NULL;
 ALTER TABLE cumplimiento.cribado_contraparte ALTER COLUMN huella_coincidencias DROP NOT NULL;
 ALTER TABLE cumplimiento.cribado_contraparte ALTER COLUMN resuelto_en DROP NOT NULL;
 ALTER TABLE cumplimiento.cribado_contraparte ALTER COLUMN resuelto_por DROP NOT NULL;

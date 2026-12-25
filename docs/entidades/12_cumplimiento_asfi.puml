@@ -2132,6 +2132,7 @@ entity "cribado_contraparte" as cribcon {
   solicitado_por : VARCHAR(40)
   # resuelto_por : UUID <<FK, NULL>>
   resuelto_en : TIMESTAMPTZ <<NULL>>
+  fundamento : VARCHAR(1000) <<NULL>>
   clave_idempotencia : VARCHAR(100) <<UQ>>
   creado_en : TIMESTAMPTZ
 }

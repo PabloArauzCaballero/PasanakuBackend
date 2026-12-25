@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS cumplimiento.cribado_contraparte (
   solicitado_por                     VARCHAR(40) NOT NULL,
   resuelto_por                       UUID,
   resuelto_en                        TIMESTAMPTZ,
+  fundamento                         VARCHAR(1000),
   clave_idempotencia                 VARCHAR(100) NOT NULL,
   creado_en                          TIMESTAMPTZ DEFAULT now() NOT NULL,
   CONSTRAINT pk_cribado_contraparte PRIMARY KEY (id),

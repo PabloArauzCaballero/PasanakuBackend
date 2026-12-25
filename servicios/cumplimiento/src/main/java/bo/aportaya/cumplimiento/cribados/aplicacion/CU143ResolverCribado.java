@@ -89,7 +89,7 @@ public class CU143ResolverCribado {
             if (actual.isEmpty()) {
                 return Optional.<FichaDeCribado>empty();
             }
-            if (!cribados.resolver(dsl, cribadoId, decision, ctx.usuarioId(), ahora)) {
+            if (!cribados.resolver(dsl, cribadoId, decision, fundamento, ctx.usuarioId(), ahora)) {
                 FichaDeCribado ahoraEsta = cribados.porId(dsl, cribadoId).orElseThrow();
                 if (RESUELTOS.contains(ahoraEsta.resultado())) {
                     boolean mismoPedido = decision.equals(ahoraEsta.resultado())

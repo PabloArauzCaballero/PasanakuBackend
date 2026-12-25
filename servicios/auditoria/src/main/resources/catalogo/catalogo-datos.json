@@ -79,7 +79,7 @@
    "descripcion": "Cumplimiento Regulatorio y Consumidor Financiero. Que una inspección se responda con consultas, no armando carpetas.",
    "tablas": 60,
    "tablasDeNegocio": 57,
-   "columnas": 679,
+   "columnas": 680,
    "relaciones": 118,
    "appendOnly": 6,
    "conDatosPersonales": 13,
@@ -18469,7 +18469,7 @@
    "negocio": {
     "queEs": "El cribado de una contraparte (hoy: un socio comercial y su representante legal) contra las listas restrictivas vigentes (MKT Ola 2, CU-143, D11).",
     "negocio": "Que un socio no quede activo sin haber sido contrastado con las listas, y que una coincidencia potencial la resuelva un oficial de cumplimiento y no una regla automática.",
-    "porQue": "coincidencia_lista es de personas usuarias; un socio es una empresa. La fila no guarda nombres ni documentos: solo el resultado, cuántas coincidencias hubo y qué versiones de las listas se consultaron.\n\n- tipo_contraparte: PERSONA_JURIDICA o PERSONA_NATURAL.\n- referencia_id: la contraparte por valor (el socio comercial de publicidad), sin FK entre servicios.\n- usuario_id: el representante, cuando se cribó también a la persona.\n- resultado: SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA, DESCARTADA o DESCARTE_VIGENTE (coincide con lo mismo que una persona ya descartó, en decision_previa_id, y nada cambió).\n- coincidencias: cuántas coincidencias encontró; cero o más.\n- versiones_listas: qué versiones de las listas se consultaron.\n- solicitado_por: el servicio que lo pidió.\n- resuelto_por: el oficial que resolvió la coincidencia.\n- resuelto_en: cuándo se resolvió.\n- clave_idempotencia: la clave del pedido; reintentar devuelve el mismo cribado.\n- creado_en: cuándo se cribó."
+    "porQue": "coincidencia_lista es de personas usuarias; un socio es una empresa. La fila no guarda nombres ni documentos: solo el resultado, cuántas coincidencias hubo y qué versiones de las listas se consultaron.\n\n- tipo_contraparte: PERSONA_JURIDICA o PERSONA_NATURAL.\n- referencia_id: la contraparte por valor (el socio comercial de publicidad), sin FK entre servicios.\n- usuario_id: el representante, cuando se cribó también a la persona.\n- resultado: SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA, DESCARTADA o DESCARTE_VIGENTE (coincide con lo mismo que una persona ya descartó, en decision_previa_id, y nada cambió).\n- fundamento: por qué se confirmó o se descartó. Solo se ve en la pantalla de Cumplimiento, para que la segunda persona sepa qué revisa.\n- coincidencias: cuántas coincidencias encontró; cero o más.\n- versiones_listas: qué versiones de las listas se consultaron.\n- solicitado_por: el servicio que lo pidió.\n- resuelto_por: el oficial que resolvió la coincidencia.\n- resuelto_en: cuándo se resolvió.\n- clave_idempotencia: la clave del pedido; reintentar devuelve el mismo cribado.\n- creado_en: cuándo se cribó."
    },
    "reglas": [
     "ck_cribado_contraparte_resuelto",
@@ -18623,6 +18623,16 @@
      "negocio": "cuándo se resolvió.",
      "origenNegocio": "ficha",
      "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "fundamento",
+     "tipo": "VARCHAR(1000)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "por qué se confirmó o se descartó. Solo se ve en la pantalla de Cumplimiento, para que la segunda persona sepa qué revisa.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(1000), opcional.",
      "sensibilidad": "NINGUNA"
     },
     {

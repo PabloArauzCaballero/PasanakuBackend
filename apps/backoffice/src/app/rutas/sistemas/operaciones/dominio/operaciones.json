@@ -18633,6 +18633,306 @@
     }
   },
   {
+    "id": "cumplimiento-listarCribadosDePersonas",
+    "servicio": "cumplimiento",
+    "metodo": "GET",
+    "ruta": "/cribados/personas",
+    "operationId": "listarCribadosDePersonas",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "Coincidencias de personas que esperan a Cumplimiento, de la mas vieja a la mas nueva",
+    "explicacionNegocio": "Exige CRIBADO_VER. La persona viaja enmascarada. Lo propio y lo de quien comparte grupo o negocio con quien pregunta no aparece (R-UIF-26). Cada cribado visto deja rastro. Cursor ascendente (creadoEn, id). Deber de reserva: ninguna superficie de la persona lee ni nombra esta operacion.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `listarCribadosDePersonas`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "control_de_personas",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `control_de_personas` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarCribadosDePersonas",
+      "campos": [
+        {
+          "nombre": "situacion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro situacion"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDeFecha",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeFecha"
+        },
+        {
+          "nombre": "despuesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeCribadosDePersonas",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoDespuesDeFecha",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoDespuesDeFecha de la operación"
+        },
+        {
+          "nombre": "proximoDespuesDeId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoDespuesDeId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "situacion": "1",
+      "limite": "1",
+      "despuesDeFecha": "1",
+      "despuesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoDespuesDeFecha": "2026-10-20T14:30:00Z",
+      "proximoDespuesDeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si no hay nada)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin CRIBADO_VER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "cumplimiento-verCribadoDePersona",
+    "servicio": "cumplimiento",
+    "metodo": "GET",
+    "ruta": "/cribados/personas/{cribadoId}",
+    "operationId": "verCribadoDePersona",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "Con que coincide una persona, para decidir",
+    "explicacionNegocio": "Exige CRIBADO_VER y deja rastro. Con que coincide no se guarda: se vuelve a comparar al abrirlo. `coincidencias` o `nombre` AUSENTES quieren decir que una fuente no contesto, no que no haya. No trae el documento ni la fecha de la persona: solo si coinciden. 404 si no existe, si es propio o si hay parte (R-UIF-26).",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `verCribadoDePersona`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "control_de_personas",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `control_de_personas` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verCribadoDePersona",
+      "campos": [
+        {
+          "nombre": "cribadoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro cribadoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "DetalleDeCribadoDePersona",
+      "campos": [
+        {
+          "nombre": "cribado",
+          "tipo": "CribadoDePersonaEnBandeja",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cribado de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 250",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "versionesListas",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 200",
+          "descripcion": "Campo versionesListas de la operación"
+        },
+        {
+          "nombre": "coincidencias",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo coincidencias de la operación"
+        },
+        {
+          "nombre": "resueltoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltoEn de la operación"
+        },
+        {
+          "nombre": "fundamento",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 1000",
+          "descripcion": "Por que se confirmo o se descarto"
+        },
+        {
+          "nombre": "puedeResolver",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo puedeResolver de la operación"
+        },
+        {
+          "nombre": "puedeLiberar",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "En false si lo descarto quien pregunta"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "cribadoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "cribado": {
+        "cribadoId": {},
+        "tipo": {},
+        "persona": {},
+        "situacion": {},
+        "resultado": {},
+        "fuerza": {},
+        "documentoComparado": {},
+        "frenada": {},
+        "creadoEn": {}
+      },
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombre": "Ejemplo de texto",
+      "versionesListas": "Ejemplo de texto",
+      "coincidencias": [
+        {}
+      ],
+      "resueltoEn": "2026-10-20T14:30:00Z",
+      "fundamento": "Ejemplo de texto",
+      "puedeResolver": true,
+      "puedeLiberar": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El detalle",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin CRIBADO_VER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe para quien pregunta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "cumplimiento-consultarControlDePersonas",
     "servicio": "cumplimiento",
     "metodo": "GET",

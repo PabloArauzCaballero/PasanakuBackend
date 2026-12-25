@@ -1,0 +1,65 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "listarCribadosDePersonas",
+  "metodo": "get",
+  "ruta": "/cribados/personas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "cribadoId": "d34c9b60-9824-4b60-8b68-d0006b70e6c0",
+            "tipo": "PERSONA_NATURAL",
+            "persona": "persona",
+            "situacion": "POR_RESOLVER",
+            "resultado": "COINCIDENCIA_POTENCIAL",
+            "fuerza": "FUERTE",
+            "documentoComparado": true,
+            "frenada": true,
+            "creadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoDespuesDeFecha": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "a7cbe0e8-9d05-4478-8ace-d49044d11560"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoDespuesDeFecha": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "a7cbe0e8-9d05-4478-8ace-d49044d11560"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "cribadoId": "d34c9b60-9824-4b60-8b68-d0006b70e6c0",
+            "tipo": "PERSONA_NATURAL",
+            "persona": "persona",
+            "situacion": "POR_RESOLVER",
+            "resultado": "COINCIDENCIA_POTENCIAL",
+            "fuerza": "FUERTE",
+            "documentoComparado": true,
+            "frenada": true,
+            "creadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoDespuesDeFecha": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "a7cbe0e8-9d05-4478-8ace-d49044d11560"
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU143-16",
+        "mensaje": "Cursor incompleto",
+        "detalle": {},
+        "trazaId": "traza-listarCribadosDePersonas-rechazo"
+      }
+    }
+  }
+}

@@ -101,6 +101,7 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · R-UIF-23: con que coincidio (resumen con clave) y que decision anterior se aplico. NULL en los de antes.
     ("cribado_contraparte", "huella_coincidencias"),
     ("cribado_contraparte", "decision_previa_id"),
+    ("cribado_contraparte", "fundamento"),
     # 2026-12-25 · CU-41: a que se destinan los fondos (art. 52, origen y destino). NULL en las declaraciones de antes, que
     # solo traian el origen.
     ("declaracion_origen_fondos", "destino"),

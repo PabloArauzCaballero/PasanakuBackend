@@ -118,14 +118,15 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 2.3.0
+  version: 2.4.0
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
 
-    2.3.0 (2026-12-25) · ADITIVO. `liberarSalidasDePersona`: la segunda persona de Cumplimiento devuelve las salidas de dinero
-    despues de que otra descarto la coincidencia (CU-143). Ninguna operacion existente cambia.
+    2.4.0 (2026-12-25) · CRIBADO DE PERSONAS (CU-06, CU-143). ADITIVO: `listarCribadosDePersonas`, `verCribadoDePersona`,
+    `liberarSalidasDePersona`, `consultarControlDePersonas`, `proponerControlDePersonas` y `aprobarControlDePersonas`.
+    `consultarCribado` y `resolverCribado` piden CRIBADO_VER y CRIBADO_RESOLVER en lugar del cargo; los tienen los mismos cargos.
 
 
     2.2.0 (2026-12-25) · ADITIVO. Lecturas `listarFormulariosDeOperacion` y `consultarControlDeOperaciones` para
@@ -1260,6 +1261,7 @@ paths:
   #
   # CU-143 · Dar de alta un socio comercial con su expediente KYB (lado cumplimiento)
   #   AP-CU143-09  SOLO_SERVICIO        · cribarContraparte solo la pide SERVICIO_PUBLICIDAD
+  #   AP-CU143-16  CURSOR_INCOMPLETO    · listarCribadosDePersonas: la fecha y el identificador van juntos
   #   AP-CU143-10  CRIBADO_YA_RESUELTO  · una coincidencia se resuelve una vez (R-UIF-14)
   #   AP-CU143-11  NADA_QUE_RESOLVER    · solo se resuelve una COINCIDENCIA_POTENCIAL
   #   AP-CU143-13  COINCIDENCIA_SIN_DESCARTAR · no se liberan salidas sin descartar antes (R-UIF-22)
@@ -1387,6 +1389,53 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '403': { description: Sin permiso de oficial de cumplimiento }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /cribados/personas:
+    get:
+      operationId: listarCribadosDePersonas       # CU-06
+      summary: Coincidencias de personas que esperan a Cumplimiento, de la mas vieja a la mas nueva
+      description: >-
+        Exige CRIBADO_VER. La persona viaja enmascarada. Lo propio y lo de quien comparte grupo o negocio con quien pregunta no
+        aparece (R-UIF-26). Cada cribado visto deja rastro. Cursor ascendente (creadoEn, id). Deber de reserva: ninguna superficie
+        de la persona lee ni nombra esta operacion.
+      parameters:
+        - { name: situacion, in: query, required: true, schema: { type: string, maxLength: 12, pattern: '^(POR_RESOLVER|POR_LIBERAR|CERRADO)$' } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDeFecha, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay nada)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeCribadosDePersonas' }
+        '422':
+          # AP-CU143-16 CURSOR_INCOMPLETO
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403': { description: Sin CRIBADO_VER }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /cribados/personas/{cribadoId}:
+    get:
+      operationId: verCribadoDePersona            # CU-06
+      summary: Con que coincide una persona, para decidir
+      description: >-
+        Exige CRIBADO_VER y deja rastro. Con que coincide no se guarda: se vuelve a comparar al abrirlo. `coincidencias` o `nombre`
+        AUSENTES quieren decir que una fuente no contesto, no que no haya. No trae el documento ni la fecha de la persona: solo si
+        coinciden. 404 si no existe, si es propio o si hay parte (R-UIF-26).
+      parameters:
+        - { name: cribadoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: El detalle
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DetalleDeCribadoDePersona' }
+        '404': { description: No existe para quien pregunta }
+        '403': { description: Sin CRIBADO_VER }
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2483,6 +2532,57 @@ components:
         versionesListas: { type: string, maxLength: 200 }
         resueltoEn: { type: [string, 'null'], format: date-time }
         creadoEn: { type: string, format: date-time }
+    CribadoDePersonaEnBandeja:
+      type: object
+      additionalProperties: false
+      required: [cribadoId, tipo, persona, situacion, resultado, documentoComparado, frenada, creadoEn]
+      properties:
+        cribadoId: { type: string, format: uuid }
+        tipo: { type: string, enum: [PERSONA_NATURAL, BENEFICIARIO_FINAL] }
+        persona: { type: string, maxLength: 12, description: Enmascarada; distingue a dos personas sin identificarlas }
+        situacion: { type: string, enum: [POR_RESOLVER, POR_LIBERAR, CERRADO] }
+        resultado: { type: string, enum: [COINCIDENCIA_POTENCIAL, CONFIRMADA, DESCARTADA, DESCARTE_VIGENTE] }
+        fuerza: { type: string, enum: [FUERTE, A_REVISAR] }
+        documentoComparado: { type: boolean, description: En false no se pudo comparar el documento; no es «limpio» }
+        frenada: { type: boolean, description: Hoy no puede sacar dinero por este cribado }
+        creadoEn: { type: string, format: date-time }
+    PaginaDeCribadosDePersonas:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/CribadoDePersonaEnBandeja' }
+        proximoDespuesDeFecha: { type: string, format: date-time }
+        proximoDespuesDeId: { type: string, format: uuid }
+    CoincidenciaConLista:
+      type: object
+      additionalProperties: false
+      required: [nombreEnLista, documento, fecha, fuerza]
+      properties:
+        nombreEnLista: { type: string, maxLength: 300, description: Sin acentos ni mayusculas, como se compara }
+        documento: { type: string, enum: [IGUAL, MISMO_NUMERO, DISTINTO] }
+        fecha: { type: string, enum: [IGUAL, DISTINTA, SIN_DATO] }
+        fuerza: { type: string, enum: [FUERTE, A_REVISAR] }
+    DetalleDeCribadoDePersona:
+      type: object
+      additionalProperties: false
+      required: [cribado, usuarioId, versionesListas, puedeResolver, puedeLiberar]
+      properties:
+        cribado: { $ref: '#/components/schemas/CribadoDePersonaEnBandeja' }
+        usuarioId: { type: string, format: uuid }
+        nombre: { type: string, maxLength: 250 }
+        versionesListas: { type: string, maxLength: 200 }
+        coincidencias:
+          type: array
+          maxItems: 200
+          items: { $ref: '#/components/schemas/CoincidenciaConLista' }
+        resueltoEn: { type: string, format: date-time }
+        fundamento: { type: string, maxLength: 1000, description: Por que se confirmo o se descarto }
+        puedeResolver: { type: boolean }
+        puedeLiberar: { type: boolean, description: En false si lo descarto quien pregunta }
     ControlDePersonasVista:
       type: object
       additionalProperties: false

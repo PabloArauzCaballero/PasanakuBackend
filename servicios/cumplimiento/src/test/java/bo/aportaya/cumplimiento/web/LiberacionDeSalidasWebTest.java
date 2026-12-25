@@ -38,6 +38,9 @@ class LiberacionDeSalidasWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private CribadosDePersonasWeb cribadosDePersonas;
+
+    @MockitoBean
     private CU143CribarContraparte cribar;
 
     @MockitoBean

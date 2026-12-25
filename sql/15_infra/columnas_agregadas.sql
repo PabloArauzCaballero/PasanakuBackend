@@ -41,6 +41,8 @@ ALTER TABLE cumplimiento.cribado_contraparte ADD COLUMN IF NOT EXISTS fuerza VAR
 ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_fuerza;
 ALTER TABLE cumplimiento.cribado_contraparte ADD CONSTRAINT ck_cribado_contraparte_fuerza CHECK (fuerza IN ('A_REVISAR', 'FUERTE'));
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.fuerza IS 'CK, NULL';
+ALTER TABLE cumplimiento.cribado_contraparte ADD COLUMN IF NOT EXISTS fundamento VARCHAR(1000);
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.fundamento IS 'por qué se confirmó o se descartó. Solo se ve en la pantalla de Cumplimiento, para que la segunda persona sepa qué revisa.';
 ALTER TABLE cumplimiento.cribado_contraparte ADD COLUMN IF NOT EXISTS huella_coincidencias VARCHAR(64);
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.huella_coincidencias IS 'NULL';
 ALTER TABLE cumplimiento.declaracion_origen_fondos ADD COLUMN IF NOT EXISTS destino VARCHAR(300);
