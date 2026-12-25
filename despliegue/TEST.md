@@ -853,6 +853,7 @@ El compose agrega dos servicios: `grafana` (tableros sobre el Prometheus que ya 
 | `ALARMAS_BD_CLAVE` | `migrar` (la fija) y `alarmas` (la usa) | **sí** | 24 caracteres o más | las alarmas que leen la base no se evalúan; `alarmas` queda **no sano** |
 | `ALARMAS_SERVICIO_TELEFONO`, `ALARMAS_SERVICIO_CLAVE`, `ALARMAS_SERVICIO_TOTP_SEMILLA` | `alarmas` | **sí** (las dos últimas) | las escribe el guion de cuentas de servicio | se calcula pero no se avisa: el log lo dice y `alarmas` queda **no sano** |
 | `ALARMAS_CORREO_HABILITADO` | `alarmas` | no | `true` o `false` (omisión: `false`) | las alarmas críticas llegan solo a la campana. No encender hasta que `identidad` tenga `POST /interno/avisos/superusuarios` |
+| `ALARMAS_EN_CAMINO_RESPALDA` | `alarmas` | no | en TEST, `true` (omisión: `false`) | ALR-33 suena siempre en TEST: la pasarela simulada nunca liquida, y lo cobrado se queda en «Bancos recaudadores». En producción no se carga |
 
 **Crear la cuenta de las alarmas.** `despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh` conoce el servicio `alarmas` (rol
 `SERVICIO_ALARMAS`, que solo puede emitir avisos de alerta). Se corre con el argumento `alarmas`, después de desplegar el

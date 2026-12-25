@@ -113,6 +113,23 @@ class VueltaTest(unittest.TestCase):
         self.vuelta(1), self.vuelta(0, 3), self.vuelta(1)
         self.assertEqual(self.titulos(), ["Alarma"])
 
+    def test_limite_una_regla_con_su_propio_tiempo_avisa_a_las_quince_y_no_antes(self):
+        for rid in ("ALR-33", "ALR-34"):
+            regla = next(r for r in yaml.safe_load(ev.REGLAS.read_text(encoding="utf-8"))["reglas"] if r["id"] == rid)
+            config = CONFIG | {"reglas": [REGLA | {"avisos": regla["avisos"]}]}
+            self.campana.recibidos.clear(), self.estado.clear()
+            self.vuelta(1, 14, config), self.vuelta(0, 1, config), self.vuelta(1, 14, config)
+            self.assertEqual(self.campana.recibidos, [], rid)
+            self.vuelta(1, 1, config)
+            self.assertEqual(self.titulos(), ["Alarma"], rid)
+
+    def test_invalido_no_poder_leer_no_suma_minutos_ni_los_borra(self):
+        config = CONFIG | {"reglas": [REGLA | {"avisos": {"vueltas_positivas": 15, "de_las_ultimas": 15}}]}
+        self.vuelta(1, 14, config), self.vuelta(ev.ErrorDeEjecucion("base caida"), 30, config)
+        self.assertEqual(self.campana.recibidos, [])
+        self.vuelta(1, 1, config)
+        self.assertEqual(self.titulos(), ["Alarma"])
+
     def test_limite_una_condicion_que_oscila_no_inunda_la_campana(self):
         # Revision de R3 (P1-2): alternar 0 y 1 cada minuto durante una hora daba 118 avisos.
         for minuto in range(60):
@@ -345,6 +362,22 @@ class PrometheusTest(unittest.TestCase):
         with self.assertRaises(ev.ErrorDeEjecucion):
             ev.contar(None, "http://127.0.0.1:1", regla, {}, {})
         self.assertEqual(ev.contar(None, "http://127.0.0.1:1", regla | {"sin_fuente_dispara": True}, {}, {}), 1)
+
+
+class ParametrosTest(unittest.TestCase):
+    """Que lo cobrado en camino respalde la custodia es una excepcion: solo con la variable en `true`."""
+
+    CONFIG = yaml.safe_load(ev.REGLAS.read_text(encoding="utf-8"))
+
+    def test_correcto_con_la_variable_encendida_respalda(self):
+        self.assertEqual(ev.parametros_de(self.CONFIG, {"ALARMAS_EN_CAMINO_RESPALDA": "true"})["en_camino_respalda"], "1")
+
+    def test_limite_sin_la_variable_rige_lo_estricto(self):
+        self.assertEqual(ev.parametros_de(self.CONFIG, {})["en_camino_respalda"], "0")
+
+    def test_invalido_un_valor_mal_escrito_rige_lo_estricto(self):
+        for valor in ("", "si", "1", "verdadero"):
+            self.assertEqual(ev.parametros_de(self.CONFIG, {"ALARMAS_EN_CAMINO_RESPALDA": valor})["en_camino_respalda"], "0")
 
 
 if __name__ == "__main__":

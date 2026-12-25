@@ -1,0 +1,8 @@
+OK     libro vacio (en camino respalda=false): ALR-33=0 ALR-34=0
+OK     cuadrado, con una comision cobrada (en camino respalda=false): ALR-33=0 ALR-34=0
+OK     50 cobrados que no llegaron a la custodia (en camino respalda=false): ALR-33=1 ALR-34=0
+OK     50 cobrados que no llegaron a la custodia (en camino respalda=true): ALR-33=0 ALR-34=0
+OK     ademas falta un centavo (en camino respalda=true): ALR-33=1 ALR-34=0
+OK     llego lo que faltaba y sobra un centavo (en camino respalda=false): ALR-33=0 ALR-34=1
+OK     contraasiento: vuelve a cuadrar (en camino respalda=false): ALR-33=0 ALR-34=0
+ENSAYO DE CUSTODIA: PASS

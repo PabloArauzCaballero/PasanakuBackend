@@ -267,6 +267,8 @@ services:
       ALARMAS_SERVICIO_TOTP_SEMILLA: ${ALARMAS_SERVICIO_TOTP_SEMILLA:-}
       # Correo de las CRITICA a los superusuarios. Apagado hasta que identidad tenga la operacion (E13).
       ALARMAS_CORREO_HABILITADO: ${ALARMAS_CORREO_HABILITADO:-false}
+      # Lo cobrado que aun no llego a la custodia respalda (ALR-33 y 34). Solo TEST: la pasarela simulada nunca liquida.
+      ALARMAS_EN_CAMINO_RESPALDA: ${ALARMAS_EN_CAMINO_RESPALDA:-false}
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     deploy:

@@ -208,7 +208,8 @@ def vuelta(config, estado, contar, campana, ahora=ev.ahora, correo=False):
             problemas.append(f"{rid}: no se pudo evaluar ({str(e).splitlines()[0][:160]})")
             conteo = None
         antes = estado.get(rid)
-        actual = estado[rid] = transicion(antes, conteo, config["avisos"], ahora(), regla.get("cuenta_casos", False))
+        actual = estado[rid] = transicion(antes, conteo, config["avisos"] | regla.get("avisos", {}), ahora(),
+                                          regla.get("cuenta_casos", False))
         if actual["tipo"] == "en calma":
             continue
         if actual["tipo"] == "disparada":
@@ -244,7 +245,7 @@ def correr(psql, prometheus, cada, carpeta):
         while True:
             time.sleep(3600)
     config = yaml.safe_load(ev.REGLAS.read_text(encoding="utf-8"))
-    parametros = {k: str(v) for k, v in config["parametros"].items()}
+    parametros = ev.parametros_de(config)
     campana = Campana(os.environ.get("IDENTIDAD_URL", "http://identidad:8080"),
                       os.environ.get("NOTIFICACIONES_URL", "http://notificaciones:8080"),
                       *(os.environ[v] for v in VARIABLES[:3]))

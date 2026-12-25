@@ -164,9 +164,20 @@ def anotar(ruta, evento):
             f.write(json.dumps(evento, ensure_ascii=False) + "\n")
 
 
+def parametros_de(config, entorno=os.environ):
+    """Los parametros de las reglas. Lo unico que cambia por ambiente es si lo cobrado que va en camino respalda (ALR-33 y 34).
+
+    Solo un `true` escrito tal cual lo enciende: vacio o mal escrito rige lo estricto, que avisa de mas y no de menos.
+    """
+    parametros = {k: str(v) for k, v in config["parametros"].items()}
+    if entorno.get("ALARMAS_EN_CAMINO_RESPALDA", "").strip().lower() == "true":
+        parametros["en_camino_respalda"] = "1"
+    return parametros
+
+
 def evaluar(psql, ruta_registro, prometheus=None):
     config = yaml.safe_load(REGLAS.read_text(encoding="utf-8"))
-    parametros = {k: str(v) for k, v in config["parametros"].items()}
+    parametros = parametros_de(config)
     previo = leer_registro(ruta_registro)
     disparadas = []
     sin_destinatario = 0
