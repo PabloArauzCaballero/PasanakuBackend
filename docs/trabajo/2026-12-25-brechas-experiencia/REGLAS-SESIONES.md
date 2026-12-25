@@ -279,6 +279,10 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 131 | TEST | Endurecimiento de funciones y roles de la base, con verificación en la prueba de humo del esquema | D1 |
 | 132 | TEST | La reversa directa de una compra entregada se rechaza salvo que nazca de un reclamo resuelto; la de un pago QR queda apagada hasta que se decida | E5 |
 | 133 | TEST y PRODUCCIÓN | Un retiro de negocio autorizado y sin despachar se ve en Tesorería con su antigüedad (TEST); se despacha solo, con las mismas reglas que el de personas (PRODUCCIÓN) | E1 |
+| 134 | PRODUCCIÓN | Reclamo del comprador por una compra ya pagada al negocio; plazo y compensación los decide el usuario | E5 |
+| 135 | TEST | Por cada movimiento original, lo devuelto por todas las vías juntas nunca supera el importe, con garantía en la base | E11 |
+| 136 | TEST | Garantía restringe por mora con los permisos reales: consulta de sí o no sobre reclamos abiertos, con permiso propio y rastro | E4 |
+| 137 | PRODUCCIÓN | Un incidente con datos personales no figura notificado sin lista confirmada por dos personas y constancia de entrega | E12 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
