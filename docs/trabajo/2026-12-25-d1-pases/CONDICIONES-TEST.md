@@ -7,7 +7,7 @@ puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a �
 |---|---|
 | 1. Ya fusionada en `dev` | 11 |
 | 2. Aprobada, esperando CI y fusión | 22 |
-| 3. Todavía sin aprobar | 45: 27 en revisión, 11 en trabajo y 7 esperando al usuario |
+| 3. Todavía sin aprobar | 45: 28 en revisión, 10 en trabajo y 7 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 9 |
 | **Total** | **87** |
 
@@ -62,6 +62,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **28** · La comisión devengada entra al mayor (E15 `-h2`, sin PR)
 - **30** · `CONSUMO_DE_SOCIOS_HABILITADO` encendido (E15 `-h6`, sin PR)
 - **33** · Recuperar la clave sin haber ingresado (#1080)
+- **34** · Datos del registro validados en el servidor (#1098)
 - **39** · El balance incluye los asientos automáticos, también los viejos sin período (#1075)
 - **48** · Dar de alta a personal con permisos críticos pide una segunda persona (#1068)
 - **57** · Desplegado, un servicio no arranca sin su cuenta de servicio y dice qué variable falta (#1051 aprobado, falta #1099)
@@ -96,7 +97,6 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 
 **En trabajo** (no encontré su PR; le pregunté a cada dueña):
 
-- **34** · Datos del registro validados en el servidor
 - **35** · El bloqueo por claves malas no deja afuera a la dueña
 - **42** · La devolución a quien deja un grupo se paga de verdad
 - **52** · A quien se retira se le anulan las cuotas futuras y no cae en mora por ellas
