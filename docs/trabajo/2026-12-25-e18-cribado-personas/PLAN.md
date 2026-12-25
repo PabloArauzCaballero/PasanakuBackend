@@ -38,12 +38,13 @@
 | D15 | Lo que ya está en el proveedor y las compras ya confirmadas se completan: son compromisos anteriores. Un retiro autorizado que no salió espera con su importe apartado | E18 |
 | D17 | En `entregas` la espera usa el estado, el código y el texto de la retención que ya existía: quien opera ve la entrega retenida y no la causa | E18 |
 | D18 | Para saber si coincide lo mismo se guarda un resumen con clave (`R-UIF-23`), no nombres ni documentos. Sin la clave, todo se revisa de nuevo. Quien vuelve a verificar su identidad se revisa siempre | E18 |
-| D19 | El control de alta rige hasta el primer cribado hecho por una identidad aprobada, aunque un recorrido la haya alcanzado antes. Quien ya tenía cuenta antes de este cambio pasa por él una vez, la próxima que verifique su identidad | E18 |
+| D19 | El control de alta rige hasta el primer cribado hecho por una identidad aprobada, aunque un recorrido la haya alcanzado antes. Quien ya operaba al encender el control no pasa por él: lo dice la primera aprobación, que informa `kyc` (corregido por R1) | E18 |
 | D22 | Las aprobaciones anteriores a encender el control no frenan a nadie: a esas personas las alcanza el recorrido, que empieza solo contando. Pasar a aplicar no vuelve atrás; lo proponen y aprueban dos personas (R-UIF-25) | E18 |
 | D23 | «Comparte grupo» es estar o haber estado en uno; postularse o estar invitado no cuenta, para que nadie pueda apartar a un oficial creando el vínculo. «Comparte negocio» es representarlo o haberlo representado | E18, a confirmar con Cumplimiento |
 | D24 | Una inversión con el importe ya apartado se completa, como una compra confirmada: va a la custodia propia y el rescate vuelve a la misma billetera. Una nueva se rechaza | E18, a confirmar con Cumplimiento |
 | D25 | Antes de cargar, la app dice si hoy no puede salir dinero de esa billetera. Es el mismo aviso para cualquier causa, y solo lo ve quien cotiza una recarga propia | E18, a revisar por R4 |
 | D26 | Un depósito que no salió en su fecha se le dice a la persona mirando solo la fecha, con un texto único para cualquier causa. A quien opera, «lo está revisando el equipo correspondiente», también cuando es una medida de CU-134 | E18, por lo que pidió la orquestadora |
+| D27 | «En revisión» para CU-02 es tener un caso abierto o las salidas detenidas. El pedido queda `PENDIENTE_2DA`, el mismo estado que un PEP, y la segunda revisión responde AP-CU02-07 hasta que termine | Orquestadora y E18 |
 | D20 | No entra a `dev` sin las rutas de identidad y kyc. En producción no se enciende sin una causa común funcionando ni sin el plazo detenido (condición 142) | Orquestadora |
 | D21 | A quien está cribado se le contesta que ese cribado no existe: decirle que no puede ya le avisa | E18 |
 | D16 | El plazo detenido se repite a diario, también el reanudado reciente, con el mismo `decididoEn`. La hora de cada decisión es siempre posterior a la anterior de esa persona, aunque los relojes difieran | E4 y E18 |
@@ -125,6 +126,10 @@
 | H3.S2.M9 | Candados en un solo orden | Dos corridas a la vez no se traban | `integrationTest --tests '*CribadoDePersonas*'` → verde | HECHO |
 | H3.S2.M11 | Un caso propio no deja hueco | Los conteos y la numeración que ve esa persona no delatan que falta uno; el caso queda asignado a otra y visible para el Oficial, y si es el Oficial, para su reemplazo o Dirección | prueba del listado con y sin caso propio → verde | HECHO |
 | H3.S2.M10 | Causa común | La 107 y la medida de CU-134 usan el mismo rechazo; ni el perfil ni los tiempos los distinguen | prueba de R4 sobre las tres causas | TODO |
+| H3.S2.M12 | Subir de nivel a quien está en revisión (CU-02) | Quien opera recibe lo mismo que con cualquier diligencia que espera; el pedido queda guardado y no se completa | `:servicios:cumplimiento:integrationTest --tests '*CU02EnRevision*'` → verde | HECHO |
+| H3.S2.M13 | Renovación de quien ya operaba (P2 de R1) | Se criba y se cuenta; no la frena una coincidencia débil ni la espera; alguien nuevo sí | `integrationTest --tests '*PrimerRecorrido*'` → verde | HECHO |
+| H3.S2.M14 | Descartar mientras se aplica (P3 de R1) | No queda frenado lo ya descartado | el mismo | HECHO |
+| H2.S1.M8 | `kyc` dice cuándo fue la primera aprobación | `verificacion_resuelta` suma `primeraAprobacionEn`; pacto de los dos lados | `:servicios:kyc:contractTest` → verde | TODO |
 
 ## H4 — Lo que ve Cumplimiento
 **CA:** una persona de Cumplimiento resuelve una coincidencia desde el backoffice. **DoD:** pruebas de `apps/backoffice` y visual → verde
@@ -136,7 +141,7 @@
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H4.S1.M3 | Permisos propios del cribado | Ver y resolver piden su permiso; con solo el cargo, 403; nadie firma por otro | `:servicios:cumplimiento:webTest` e `integrationTest --tests '*CU06Freno*'` → verde | HECHO |
-| H4.S1.M1 | Resolver un cribado | Lista, detalle y decisión con fundamento | pruebas del módulo y visual → verde | TODO |
+| H4.S1.M1 | Resolver un cribado | Lista, detalle y decisión con fundamento | pruebas del módulo y visual → verde | HECHO |
 | H4.S1.M2 | Registros posteriores al reporte de su mes (condición 148) | El control los cuenta, se listan con mes y antigüedad, suena una alarma sin importes ni nombres, y el reporte ya generado no cambia | `integrationTest --tests '*FueraDeReporte*'` y `ensayo_alarmas.sh` → verde | HECHO |
 
 ## Orden

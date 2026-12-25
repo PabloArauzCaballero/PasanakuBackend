@@ -68,6 +68,11 @@ class PrimerRecorridoRepositorioTest extends BaseDeCribados {
     }
 
     private boolean aprobada(UUID persona, Instant cuando) {
+        return aprobada(persona, cuando, "");
+    }
+
+    /** {@code primera}: el instante de su primera aprobacion, como lo dice kyc. */
+    private boolean aprobada(UUID persona, Instant cuando, String primera) {
         return new ConsumidorDeVerificacionesKafka(
                         new Datos(dslServicio),
                         transaccion,
@@ -78,8 +83,8 @@ class PrimerRecorridoRepositorioTest extends BaseDeCribados {
                 .procesar(
                         UUID.randomUUID(),
                         cuando,
-                        "{\"decision\":\"APROBADA\",\"usuarioId\":\"%s\",\"verificacionId\":\"%s\"}"
-                                .formatted(persona, UUID.randomUUID()));
+                        "{\"decision\":\"APROBADA\",\"usuarioId\":\"%s\",\"verificacionId\":\"%s\",\"primeraAprobacionEn\":\"%s\"}"
+                                .formatted(persona, UUID.randomUUID(), primera));
     }
 
     private static boolean frenada(UUID persona) {
@@ -144,6 +149,76 @@ class PrimerRecorridoRepositorioTest extends BaseDeCribados {
         assertThat(vista().conteo().esperandoDesde()).isPresent();
         cribado(200).pedidas();
         assertThat(frenada(nueva)).isFalse();
+    }
+
+    @Test
+    @DisplayName("quien ya operaba y renueva su identidad se criba y se cuenta, pero no se la frena; alguien nuevo si")
+    void renovacion() {
+        Instant hace400Dias = Instant.now().minusSeconds(400L * 86_400);
+        // Una llego con el aviso viejo; de la otra ese aviso se perdio con el control apagado y lo dice kyc.
+        UUID conAviso = persona("Persona Sintetica Listada", "5555555 SC");
+        UUID sinAviso = persona("Persona Sintetica Listada", "6666666 SC");
+        UUID limpia = persona("Alguien Que Ya Operaba", "7777777 LP");
+        UUID fuerte = persona("Persona Sintetica Listada", "1234567 LP");
+        UUID nueva = persona("Persona Sintetica Listada", "8888888 SC");
+        aprobada(conAviso, hace400Dias);
+        cribado(200).todas();
+        for (UUID p : java.util.List.of(limpia, fuerte, sinAviso)) {
+            assertThat(aprobada(p, Instant.now(), hace400Dias.toString())).isTrue();
+            assertThat(frenada(p)).isFalse();
+        }
+        assertThat(aprobada(conAviso, Instant.now())).isTrue();
+        assertThat(aprobada(nueva, Instant.now())).isTrue();
+        assertThat(frenada(conAviso)).isFalse();
+        assertThat(frenada(nueva)).as("es un alta").isTrue();
+        cribado(200).pedidas();
+        for (UUID p : java.util.List.of(conAviso, sinAviso, limpia, fuerte)) {
+            assertThat(frenada(p)).as("solo cuenta").isFalse();
+        }
+        assertThat(frenada(nueva))
+                .as("alta con una coincidencia, aunque sea debil")
+                .isTrue();
+
+        controlEncendido(true);
+        aprobada(fuerte, Instant.now(), hace400Dias.toString());
+        aprobada(sinAviso, Instant.now(), hace400Dias.toString());
+        cribado(200).pedidas();
+        assertThat(frenada(fuerte)).as("fuerte, y ya se aplica").isTrue();
+        assertThat(frenada(sinAviso)).as("debil: sigue operando").isFalse();
+    }
+
+    @Test
+    @DisplayName("concurrencia: una coincidencia que se descarta mientras se aplica el control no queda frenada")
+    void descartadaMientrasSeAplica() throws Exception {
+        UUID persona = persona("Persona Sintetica Listada", "1234567 LP");
+        cribado(200).todas();
+        UUID suyo = dslFixtura
+                .fetchOne("SELECT id FROM cumplimiento.cribado_contraparte WHERE usuario_id = ?", persona)
+                .get(0, UUID.class);
+        controlEncendido(true);
+        UUID oficial = usuario();
+        try (var hilos = Executors.newSingleThreadExecutor()) {
+            var aplicando = transaccion.execute(t -> {
+                resolver.ejecutar(suyo, "DESCARTADA", "homonimo sin relacion", oficial(oficial));
+                var otro = hilos.submit(() -> cribado(200).aplicar());
+                esperarBloqueado();
+                return otro;
+            });
+            aplicando.get();
+        }
+        assertThat(frenada(persona)).isFalse();
+    }
+
+    /** Hasta que la otra transaccion este esperando un candado. */
+    private static void esperarBloqueado() {
+        long limite = System.nanoTime() + java.time.Duration.ofSeconds(10).toNanos();
+        while (dslFixtura
+                        .fetchOne("SELECT count(*)::int FROM pg_stat_activity WHERE wait_event_type = 'Lock'")
+                        .get(0, Integer.class)
+                == 0) {
+            assertThat(System.nanoTime()).as("nadie espero").isLessThan(limite);
+            Thread.onSpinWait();
+        }
     }
 
     @Test

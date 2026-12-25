@@ -89,6 +89,8 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
     # 2026-12-10 · H3.S8.M3 (D21): la linea de comision de Pasanaku dentro del mismo QR. 0 en las ordenes de antes: ninguna
     # llevaba comision, y su cuota al pozo es todo `monto_exacto`.
     ("orden_cobro", "monto_comision"),
+    # 2026-12-25 · R-UIF-25: quien ya tenia una identidad aprobada al encender el control. FALSE en las de antes: eran altas.
+    ("persona_por_cribar", "ya_operaba"),
 }
 
 COLUMNAS_AGREGADAS = {

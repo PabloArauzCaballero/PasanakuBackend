@@ -2192,7 +2192,7 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 
 **Por qué existe.** Es requisito regulatorio, y sin gestión de coincidencias el requisito se cumple mal en cualquiera de las dos direcciones.
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-02 Elevar nivel de debida diligencia (`consultarTitulares`, `consultarEstadoDeVerificacion`, `iniciarVerificacion`, `designarRepresentanteLegal`) · CU-03 Declaración PEP y beneficiario final
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-03 Declaración PEP y beneficiario final
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `lista_restrictiva_externa`.
 
@@ -3056,6 +3056,7 @@ Tenerlos como tablas convierte "sí, capacitamos" en un reporte con nombres y fe
 | `verificacion_id` | UUID | por valor, sin clave foránea entre servicios. La verificación no se repite. | UUID, obligatoria, restricción única. | NINGUNA |
 | `pedido_en` | TIMESTAMPTZ | cuándo llegó el aviso y cuándo se cribó; vacío mientras espera. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `cribada_en` | TIMESTAMPTZ | cuándo llegó el aviso y cuándo se cribó; vacío mientras espera. | TIMESTAMPTZ, opcional, índice b-tree. | NINGUNA |
+| `ya_operaba` | BOOLEAN | la persona ya tenía una identidad aprobada cuando se encendió el control. No pasa por el control de alta. | BOOLEAN, obligatoria. | NINGUNA |
 
 ### `plan_accion_riesgo`
 

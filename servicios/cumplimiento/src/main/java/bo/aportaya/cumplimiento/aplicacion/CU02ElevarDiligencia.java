@@ -32,8 +32,9 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>Subir de nivel es lo que desbloquea topes mas altos, asi que la puerta tiene que
  * ser exactamente igual de dura que los topes que abre. Cuatro razones la cierran:
- * documentacion incompleta, un PEP con una sola firma, una coincidencia de lista sin
- * resolver, y un destino que no es superior al actual.
+ * documentacion incompleta, un PEP con una sola firma, una revision de Cumplimiento
+ * abierta, y un destino que no es superior al actual. La tercera no se le dice a quien
+ * opera (deber de reserva): se ve igual que la segunda.
  *
  * <p>Nunca baja de nivel. Bajar por la via de «elevar» dejaria a alguien con los
  * topes de un nivel que ya no le corresponde sin que nadie lo haya decidido.
@@ -98,14 +99,6 @@ public class CU02ElevarDiligencia {
                         "El nivel " + destino + " no es superior al actual (" + actual + "): esto no eleva nada.");
             }
 
-            // AP-CU02-03. Una coincidencia sin resolver congela el ascenso: subirle
-            // los topes a quien esta bajo investigacion es exactamente al reves.
-            if (casos.hayCasoAbiertoDe(dsl, entrada.usuarioId())) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(2, 3),
-                        "Hay una coincidencia de lista sin resolver: el nivel no sube hasta que se cierre.");
-            }
-
             // AP-CU02-01.
             List<String> faltantes = requisitos.faltantes(destino, entrada.tiposDeDocumento());
             if (!faltantes.isEmpty()) {
@@ -126,8 +119,13 @@ public class CU02ElevarDiligencia {
             // AP-CU02-02 · R-UIF-10 (cuatro ojos reales, dec6). La primera firma es la del actor del token: nadie
             // se aprueba a si mismo por el cuerpo. Un PEP no se completa aca: queda esperando a OTRA persona
             // (confirmarSegundaRevisionDiligencia). La base lo vuelve a comprobar con tg_ddd_pep y ck_ddd_cuatro_ojos.
+            // Lo mismo si Cumplimiento esta revisando a la persona: el pedido queda guardado esperando, y la respuesta
+            // es la
+            // de cualquier diligencia que espera. Se preguntan siempre las dos cosas: ni el estado ni la demora dicen
+            // cual es.
             boolean esPep = declaraciones.esPepVigente(dsl, entrada.usuarioId());
-            if (esPep) {
+            boolean enRevision = casos.enRevision(dsl, entrada.usuarioId());
+            if (esPep || enRevision) {
                 // Un reintento, o un segundo analista que vuelve a pedir lo mismo, no cambia ni quien firmo
                 // primero ni el nivel que esa firma aprobo.
                 var esperando =

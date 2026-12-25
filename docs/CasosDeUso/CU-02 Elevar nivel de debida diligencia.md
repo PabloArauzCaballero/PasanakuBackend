@@ -51,7 +51,7 @@ normas: [UIF EBR, límites BCB]
 | :-: | --- | --- |
 | 3a | Documentación insuficiente | `debida_diligencia.estado='OBSERVADA'` con `observaciones`; el nivel no cambia |
 | 3b | El usuario es PEP | Se fuerza `tipo='REFORZADA'` y aprobación de nivel superior (`R-UIF-10`) |
-| 4a | Existe [[coincidencia_lista]] pendiente | Se bloquea la elevación hasta resolverla |
+| 4a | Cumplimiento está revisando a la persona | El pedido queda `PENDIENTE_2DA` y no se completa hasta que termine. Quien opera ve lo mismo que en cualquier diligencia que espera, sin el motivo |
 | — | La debida diligencia vence (`vence_en < now()`) | La cuenta pasa a `LIMITADA`: puede recibir y retirar su saldo, no puede aumentar posición |
 
 ## Postcondiciones
@@ -90,7 +90,8 @@ export const ErroresCU02 = {
 | `REQUIERE_SEGUNDA_REVISION` | Ya no se emite: el PEP queda `PENDIENTE_2DA` (dec6) |
 | `MISMA_PERSONA` (`AP-CU02-05`) | Quien aprobó primero intenta dar la segunda revisión |
 | `NO_ESPERA_SEGUNDA_REVISION` (`AP-CU02-06`) | La diligencia no está en `PENDIENTE_2DA` |
-| `COINCIDENCIA_PENDIENTE` | Hay coincidencia de lista sin resolver |
+| `COINCIDENCIA_PENDIENTE` | Ya no se emite: el pedido queda `PENDIENTE_2DA`, sin decir por qué |
+| `EN_REVISION` (`AP-CU02-07`) | Se quiere dar la segunda revisión y Cumplimiento todavía no terminó la suya. No dice por qué |
 | `NIVEL_NO_ASCENDENTE` | El destino no es superior al actual |
 
 ## Descomposición atómica

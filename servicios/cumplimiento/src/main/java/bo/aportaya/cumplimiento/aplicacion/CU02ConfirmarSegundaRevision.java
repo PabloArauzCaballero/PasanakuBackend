@@ -2,6 +2,8 @@ package bo.aportaya.cumplimiento.aplicacion;
 
 import bo.aportaya.cumplimiento.dominio.NivelDeDiligencia;
 import bo.aportaya.cumplimiento.infraestructura.CalificacionRiesgoRepositorio;
+import bo.aportaya.cumplimiento.infraestructura.CasoLftRepositorio;
+import bo.aportaya.cumplimiento.infraestructura.DeclaracionPepRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.DiligenciaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -16,7 +18,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * CU-02 · Segunda revision de la diligencia de un PEP (R-UIF-10, cuatro ojos reales).
+ * CU-02 · Segunda revision de una diligencia que la espera (R-UIF-10, cuatro ojos reales): la de un PEP o la de quien Cumplimiento
+ * esta revisando.
  *
  * <p>La primera firma la dio otra persona en {@link CU02ElevarDiligencia}; esta es la segunda y
  * sale del token, nunca del cuerpo. Quien aprobo primero no puede dar la segunda: se rechaza aca
@@ -32,6 +35,8 @@ public class CU02ConfirmarSegundaRevision {
     private final Datos datos;
     private final DiligenciaRepositorio diligencias;
     private final CalificacionRiesgoRepositorio calificaciones;
+    private final DeclaracionPepRepositorio declaraciones;
+    private final CasoLftRepositorio casos;
     private final CU02ElevarDiligencia elevacion;
     private final Reloj reloj;
 
@@ -39,11 +44,15 @@ public class CU02ConfirmarSegundaRevision {
             Datos datos,
             DiligenciaRepositorio diligencias,
             CalificacionRiesgoRepositorio calificaciones,
+            DeclaracionPepRepositorio declaraciones,
+            CasoLftRepositorio casos,
             CU02ElevarDiligencia elevacion,
             Reloj reloj) {
         this.datos = datos;
         this.diligencias = diligencias;
         this.calificaciones = calificaciones;
+        this.declaraciones = declaraciones;
+        this.casos = casos;
         this.elevacion = elevacion;
         this.reloj = reloj;
     }
@@ -64,13 +73,19 @@ public class CU02ConfirmarSegundaRevision {
             if (ctx.usuarioId().equals(d.aprobadaPor())) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(2, 5),
-                        "Un PEP necesita dos revisores distintos: la segunda revision la da otra persona.");
+                        "La segunda revision la da otra persona, distinta de quien aprobo primero.");
             }
 
             // Se lee para cambiar (candado por persona), igual que la elevacion: R6-10 / R6-12.
             var vigente = calificaciones.vigenteParaCambiar(dsl, d.usuarioId());
             OffsetDateTime ahora =
                     CalificacionRiesgoRepositorio.instanteDeCambio(reloj.ahora().atOffset(ZoneOffset.UTC), vigente);
+            boolean esPep = declaraciones.esPepVigente(dsl, d.usuarioId());
+            // AP-CU02-07. No dice que hay detras: es el mismo texto para cualquier revision de Cumplimiento.
+            if (casos.enRevision(dsl, d.usuarioId())) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(2, 7), "No se puede subir de nivel por ahora; lo revisa Cumplimiento.");
+            }
 
             diligencias.completarConSegundaRevision(dsl, diligenciaId, ctx.usuarioId(), ahora);
             return elevacion.completarYPublicar(
@@ -79,7 +94,7 @@ public class CU02ConfirmarSegundaRevision {
                     d.usuarioId(),
                     diligenciaId,
                     NivelDeDiligencia.valueOf(d.tipo()),
-                    true,
+                    esPep,
                     d.aprobadaPor(),
                     ahora);
         });

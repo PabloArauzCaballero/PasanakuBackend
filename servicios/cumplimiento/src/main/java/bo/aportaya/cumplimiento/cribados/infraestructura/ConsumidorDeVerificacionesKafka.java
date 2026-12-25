@@ -11,6 +11,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -87,18 +88,28 @@ public class ConsumidorDeVerificacionesKafka {
         UUID verificacionId = UUID.fromString(e.path("verificacionId").asText());
         ContextoSesion ctx = ContextoSesion.deSistema(PROCESO, new Traza(correlacion.toString()));
         return Boolean.TRUE.equals(transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
-            // Una aprobacion de antes de encenderlo es de alguien que ya opera: la alcanza el recorrido, que empieza
-            // solo contando.
-            if (control.estado(dsl)
-                    .flatMap(SituacionDelControl.Estado::desde)
-                    .filter(desde -> !ocurrida.isBefore(desde.toInstant()))
-                    .isEmpty()) {
+            OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+            var desde = control.estado(dsl).flatMap(SituacionDelControl.Estado::desde);
+            if (desde.isEmpty()) {
                 return false;
             }
-            var espera =
-                    esperas.pedir(dsl, usuarioId, verificacionId, reloj.ahora().atOffset(ZoneOffset.UTC));
+            // Una aprobacion de antes de encenderlo es de alguien que ya opera: la alcanza el recorrido.
+            if (ocurrida.isBefore(desde.get().toInstant())) {
+                esperas.yaOperaba(dsl, usuarioId, verificacionId, ahora);
+                return false;
+            }
+            var espera = esperas.pedir(dsl, usuarioId, verificacionId, yaOperaba(e, desde.get()), ahora);
             espera.ifPresent(id -> freno.porAlta(dsl, usuarioId, id, correlacion));
             return espera.isPresent();
         })));
+    }
+
+    /**
+     * Si la primera aprobacion de esa persona es anterior al control: esta es una renovacion. Lo dice kyc, su dueno, porque el
+     * aviso viejo pudo llegar con el control apagado. Sin el dato se la toma por un alta: falla cerrado.
+     */
+    private static boolean yaOperaba(JsonNode e, OffsetDateTime desde) {
+        String primera = e.path("primeraAprobacionEn").asText("");
+        return !primera.isEmpty() && Instant.parse(primera).isBefore(desde.toInstant());
     }
 }

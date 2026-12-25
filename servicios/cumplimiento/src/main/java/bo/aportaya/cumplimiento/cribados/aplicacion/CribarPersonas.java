@@ -195,8 +195,10 @@ public class CribarPersonas {
                     return 0;
                 }
                 var estas = control.sinFrenar(dsl, porTanda);
-                estas.forEach(
-                        x -> freno.poner(dsl, x.usuarioId(), Causa.COINCIDENCIA, x.cribadoId(), UUID.randomUUID()));
+                estas.stream()
+                        .filter(x -> control.sigueSinResolver(dsl, x.cribadoId()))
+                        .forEach(x ->
+                                freno.poner(dsl, x.usuarioId(), Causa.COINCIDENCIA, x.cribadoId(), UUID.randomUUID()));
                 return estas.size();
             });
             frenadas += n;

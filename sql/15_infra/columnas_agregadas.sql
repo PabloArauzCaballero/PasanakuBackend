@@ -49,6 +49,8 @@ ALTER TABLE cumplimiento.declaracion_origen_fondos ADD COLUMN IF NOT EXISTS dest
 COMMENT ON COLUMN cumplimiento.declaracion_origen_fondos.destino IS 'NULL';
 ALTER TABLE cumplimiento.entorno_prueba_regulado ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN cumplimiento.entorno_prueba_regulado.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
+ALTER TABLE cumplimiento.persona_por_cribar ADD COLUMN IF NOT EXISTS ya_operaba BOOLEAN DEFAULT FALSE NOT NULL;
+COMMENT ON COLUMN cumplimiento.persona_por_cribar.ya_operaba IS 'la persona ya tenía una identidad aprobada cuando se encendió el control. No pasa por el control de alta.';
 ALTER TABLE cumplimiento.reclamo_cliente ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN cumplimiento.reclamo_cliente.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
 ALTER TABLE cumplimiento.reporte_regulatorio ADD COLUMN IF NOT EXISTS formulario VARCHAR(10);

@@ -82,13 +82,14 @@ public class FrenosRepositorio {
 
     /**
      * Si ya se la cribo por una identidad aprobada: el control de alta es solo la primera vez. No alcanza con que la haya
-     * alcanzado el recorrido de una lista, que puede pasar antes de que llegue el aviso de su alta.
+     * alcanzado el recorrido de una lista, que puede pasar antes de que llegue el aviso de su alta. Quien ya operaba cuando se
+     * encendio el control no pasa por el (R-UIF-25).
      */
     public boolean yaPasoElAlta(DSLContext dsl, UUID usuarioId) {
         return dsl.fetchOne(
                         """
                         SELECT EXISTS (SELECT 1 FROM cumplimiento.persona_por_cribar
-                                        WHERE usuario_id = ? AND cribada_en IS NOT NULL)
+                                        WHERE usuario_id = ? AND (cribada_en IS NOT NULL OR ya_operaba))
                         """,
                         usuarioId)
                 .get(0, Boolean.class);

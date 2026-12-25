@@ -87,6 +87,16 @@ public class ControlDePersonasRepositorio {
                 .map(f -> new SinFrenar(f.get("id", UUID.class), f.get("usuario_id", UUID.class)));
     }
 
+    /** Con la fila tomada: si alguien la resuelve a la vez, uno de los dos espera al otro y no se frena lo ya descartado. */
+    public boolean sigueSinResolver(DSLContext dsl, UUID cribadoId) {
+        return dsl.fetchOptional(
+                        """
+                        SELECT 1 FROM cumplimiento.cribado_contraparte WHERE id = ? AND resultado = 'COINCIDENCIA_POTENCIAL' FOR UPDATE
+                        """,
+                        cribadoId)
+                .isPresent();
+    }
+
     public Conteo contar(DSLContext dsl) {
         var f = dsl.fetchOne(
                 """

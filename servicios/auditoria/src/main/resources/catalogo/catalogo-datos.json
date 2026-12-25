@@ -79,7 +79,7 @@
    "descripcion": "Cumplimiento Regulatorio y Consumidor Financiero. Que una inspección se responda con consultas, no armando carpetas.",
    "tablas": 60,
    "tablasDeNegocio": 57,
-   "columnas": 680,
+   "columnas": 681,
    "relaciones": 118,
    "appendOnly": 6,
    "conDatosPersonales": 13,
@@ -17363,36 +17363,6 @@
      ]
     },
     {
-     "casoDeUso": "CU-02",
-     "titulo": "Elevar nivel de debida diligencia",
-     "endpoints": [
-      {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/titulares/consulta",
-       "operationId": "consultarTitulares"
-      },
-      {
-       "servicio": "kyc",
-       "metodo": "GET",
-       "ruta": "/usuarios/{usuarioId}/verificacion",
-       "operationId": "consultarEstadoDeVerificacion"
-      },
-      {
-       "servicio": "kyc",
-       "metodo": "POST",
-       "ruta": "/usuarios/{usuarioId}/verificacion",
-       "operationId": "iniciarVerificacion"
-      },
-      {
-       "servicio": "publicidad",
-       "metodo": "PUT",
-       "ruta": "/socios/expedientes/{socioId}/representante-legal",
-       "operationId": "designarRepresentanteLegal"
-      }
-     ]
-    },
-    {
      "casoDeUso": "CU-03",
      "titulo": "Declaración PEP y beneficiario final",
      "endpoints": []
@@ -24489,7 +24459,7 @@
     "negocio": "Que ninguna alta quede sin comparar con las listas aunque un servicio esté caído en ese momento.",
     "porQue": "El aviso de la verificación llega una vez. Anotarlo separa «me enteré» de «ya la cribé», y permite contar cuántas esperan."
    },
-   "notaDeSistema": "- usuario_id y verificacion_id: por valor, sin clave foránea entre servicios. La verificación no se repite.\n- pedido_en y cribada_en: cuándo llegó el aviso y cuándo se cribó; vacío mientras espera.",
+   "notaDeSistema": "- usuario_id y verificacion_id: por valor, sin clave foránea entre servicios. La verificación no se repite.\n- pedido_en y cribada_en: cuándo llegó el aviso y cuándo se cribó; vacío mientras espera.\n- ya_operaba: la persona ya tenía una identidad aprobada cuando se encendió el control. No pasa por el control de alta.",
    "reglas": [],
    "columnas": [
     {
@@ -24541,6 +24511,16 @@
      "negocio": "cuándo llegó el aviso y cuándo se cribó; vacío mientras espera.",
      "origenNegocio": "ficha",
      "sistema": "TIMESTAMPTZ, opcional, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ya_operaba",
+     "tipo": "BOOLEAN",
+     "nulable": false,
+     "pk": false,
+     "negocio": "la persona ya tenía una identidad aprobada cuando se encendió el control. No pasa por el control de alta.",
+     "origenNegocio": "ficha",
+     "sistema": "BOOLEAN, obligatoria.",
      "sensibilidad": "NINGUNA"
     }
    ],

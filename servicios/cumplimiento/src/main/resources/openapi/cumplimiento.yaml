@@ -126,6 +126,8 @@ info:
 
     2.4.0 (2026-12-25) · CRIBADO DE PERSONAS (CU-06, CU-143). ADITIVO: `listarCribadosDePersonas`, `verCribadoDePersona`,
     `liberarSalidasDePersona`, `consultarControlDePersonas`, `proponerControlDePersonas` y `aprobarControlDePersonas`.
+    `elevarDiligencia` deja de responder AP-CU02-03: el pedido de quien Cumplimiento esta revisando queda en PENDIENTE_2DA, como
+    cualquiera que espera la segunda revision, y `confirmarSegundaRevisionDiligencia` suma AP-CU02-07.
     `consultarCribado` y `resolverCribado` piden CRIBADO_VER y CRIBADO_RESOLVER en lugar del cargo; los tienen los mismos cargos.
 
 
@@ -197,7 +199,7 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU02-01 DOCUMENTACION_INSUFICIENTE - AP-CU02-02 REQUIERE_SEGUNDA_REVISION (ya no se emite: el PEP queda en PENDIENTE_2DA)
-          # AP-CU02-03 COINCIDENCIA_PENDIENTE     - AP-CU02-04 NIVEL_NO_ASCENDENTE
+          # AP-CU02-03 COINCIDENCIA_PENDIENTE (ya no se emite: queda en PENDIENTE_2DA, 2.4.0) - AP-CU02-04 NIVEL_NO_ASCENDENTE
 
   /cumplimiento/diligencias/{diligenciaId}/segunda-revision:
     post:
@@ -224,6 +226,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU02-05 MISMA_PERSONA (quien aprobo primero no da la segunda revision)
           # AP-CU02-06 NO_ESPERA_SEGUNDA_REVISION (la diligencia no esta en PENDIENTE_2DA)
+          # AP-CU02-07 EN_REVISION (Cumplimiento la esta revisando; no dice por que)
 
   /cumplimiento/usuarios/{usuarioId}/pep:
     post:

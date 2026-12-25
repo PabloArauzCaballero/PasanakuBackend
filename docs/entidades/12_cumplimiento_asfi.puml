@@ -2157,6 +2157,7 @@ entity "persona_por_cribar" as persporcrib {
   verificacion_id : UUID <<UQ>>
   pedido_en : TIMESTAMPTZ
   cribada_en : TIMESTAMPTZ <<NULL, IDX>>
+  ya_operaba : BOOLEAN
 }
 
 note bottom of persporcrib

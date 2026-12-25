@@ -556,6 +556,7 @@ contar cuántas esperan.
 
 - `usuario_id` y `verificacion_id`: por valor, sin clave foránea entre servicios. La verificación no se repite.
 - `pedido_en` y `cribada_en`: cuándo llegó el aviso y cuándo se cribó; vacío mientras espera.
+- `ya_operaba`: la persona ya tenía una identidad aprobada cuando se encendió el control. No pasa por el control de alta.
 
 ---
 

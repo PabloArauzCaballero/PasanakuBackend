@@ -1,0 +1,8 @@
+$ ./gradlew :servicios:cumplimiento:integrationTest --tests '*CU02*' --tests '*cribados*'  -> BUILD SUCCESSFUL
+CU02EnRevisionTest
+  PASS limite: con un caso abierto o las salidas detenidas, la respuesta y lo guardado son los de cualquiera que espera
+  PASS rechaza completar la segunda revision mientras Cumplimiento la revisa, con un texto que no dice por que
+  PASS limite: terminada la revision, la segunda persona la completa con el riesgo que le toca
+PrimerRecorridoRepositorioTest
+  PASS quien ya operaba y renueva su identidad se criba y se cuenta, pero no se la frena; alguien nuevo si
+  PASS concurrencia: una coincidencia que se descarta mientras se aplica el control no queda frenada

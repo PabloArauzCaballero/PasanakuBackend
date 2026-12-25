@@ -132,4 +132,19 @@ public class CasoLftRepositorio {
                                 DSL.field("cerrado_en").isNull()))
                 > 0;
     }
+
+    /**
+     * Si Cumplimiento esta revisando a esa persona: un caso abierto o las salidas detenidas. Se pregunta como sistema, y en una
+     * sola consulta: ni quien opera ni la demora distinguen cual de las dos es.
+     */
+    public boolean enRevision(DSLContext dsl, UUID usuarioId) {
+        return Datos.comoSistema(dsl, () -> dsl.fetchOne(
+                        """
+                        SELECT EXISTS (SELECT 1 FROM cumplimiento.caso_investigacion_lft WHERE usuario_id = ? AND cerrado_en IS NULL)
+                            OR EXISTS (SELECT 1 FROM cumplimiento.freno_de_salidas WHERE usuario_id = ? AND liberado_en IS NULL)
+                        """,
+                        usuarioId,
+                        usuarioId)
+                .get(0, Boolean.class));
+    }
 }

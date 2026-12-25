@@ -1,4 +1,4 @@
-> **AVANCE: 28 / 33 — 84,8 %.**
+> **AVANCE: 32 / 37 — 86,5 %.**
 
 # Reporte — Cribado de personas contra listas (condición 125, E18)
 
@@ -37,6 +37,10 @@
 | H3.S2.M7 | Una inversión ya apartada se completa una vez, la nueva se rechaza y lo rescatado entra | `*InversionConSalidasFrenadas*` | PASS, el mismo |
 | H3.S2.M8 | La app trata `AP-CU11-22` y `AP-CU13-20` como definitivos y no pide reintentar | `test_front.sh` (2067 pruebas) | PASS, el mismo |
 | H4.S1.M3 | Ver y resolver piden su permiso, el cargo solo no alcanza, y la base exige que firme quien está en sesión | `*CU06Freno*`, `webTest` | PASS, `evidencia/H4.S1.M3.txt` |
+| H4.S1.M1 | Cumplimiento ve las coincidencias, con quién y en qué coinciden, decide con su porqué, y otra persona devuelve las salidas; desde ahí también se aplica el control | `cribados.spec.ts`, a11y, visual, `*BandejaDeCribados*`, `*CribadosDePersonasWeb*` | PASS, `evidencia/H4.S1.M1.txt` |
+| H3.S2.M12 | Subir de nivel a quien está en revisión espera, y quien opera no ve por qué | `*CU02EnRevision*` | PASS, `evidencia/H3.S2.M12-M14.txt` |
+| H3.S2.M13 | Quien ya operaba y renueva su identidad se cuenta y no se frena | `*PrimerRecorrido*` | PASS, el mismo |
+| H3.S2.M14 | Descartar mientras se aplica el control no deja un freno suelto | `*PrimerRecorrido*` | PASS, el mismo |
 
 Además, sobre el trabajo anterior: una prueba de que una operación confirmada tarde hace registrar la posterior ya medida.
 
@@ -46,9 +50,8 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H2.S1.M1, M5, M6 | TODO | La base que dé F1 después de #1080 y #1097 |
+| H2.S1.M1, M5, M6, M8 | TODO | La base que dé F1 después de #1080 y #1097 |
 | H3.S2.M10 | TODO | Acordar con E17 la 107 y la medida de CU-134 |
-| H4.S1.M1 | TODO | Nada: es lo siguiente |
 | Fuente de las listas | DECISION_REQUIRED | Cumplimiento, por la orquestadora |
 
 ## Evidencia
@@ -64,6 +67,8 @@ ninguna
 - `evidencia/H3.S2.M3-M11.txt`
 - `evidencia/H3.S2.M6-M7-M8.txt`
 - `evidencia/H4.S1.M3.txt`
+- `evidencia/H4.S1.M1.txt`
+- `evidencia/H3.S2.M12-M14.txt`
 - Artifact de capturas: pendiente de publicar con el PR (30 capturas del control de operaciones, miradas por muestra).
 
 ## No cubierto
@@ -94,7 +99,7 @@ ninguna
 ## Riesgos residuales
 - El publicador común de la bandeja de salida toma cada tanda sin orden: dos avisos seguidos de una misma persona pueden salir al
   revés. Los oyentes de este trabajo ordenan por la hora de la decisión. No se tocó: es de la plataforma y quedó informado.
-- Quien ya tenía cuenta antes de este cambio pasa una vez por el control de alta, la próxima que verifique su identidad (D19).
+- Hasta que `kyc` informe la primera aprobación (H2.S1.M8), quien renueve su identidad y cuyo aviso viejo no llegó se trata como un alta.
 - `CRIBADO_HUELLA_CLAVE` hay que cargarla en cada ambiente. Sin ella el servicio anda y todo se revisa de nuevo.
 - Mientras el aviso viaja, una salida ya pedida puede completarse. Si el aviso no llega a publicarse suena la alarma de
   `outbox` detenido, y si no se puede aplicar queda en la cola de fallos.
@@ -105,8 +110,6 @@ ninguna
 
 - Para que alguien vea el caso cuando el observado es el Oficial hace falta otra persona con el permiso: hoy es organización, no
   código. Los permisos propios (H4.S1.M3) se lo dan a dos cargos.
-- `CU-02` le contesta a quien opera que hay una coincidencia sin resolver, también si comparte grupo con esa persona. No se tocó: es de otro caso
-  de uso y queda informado a la orquestadora.
 
 - El grupo hoy no tiene ninguna pantalla que muestre si el pago de un turno salió: ve lo mismo en todos los casos porque no ve nada.
   Si se agrega una, tiene que usar el mismo texto para cualquier causa.

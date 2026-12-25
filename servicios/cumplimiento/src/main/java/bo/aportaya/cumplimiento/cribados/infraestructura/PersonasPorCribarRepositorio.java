@@ -19,16 +19,34 @@ public class PersonasPorCribarRepositorio {
     public record Recorrido(Optional<UUID> ultimo, boolean terminado) {}
 
     /** Vacio si esa verificacion ya estaba anotada. */
-    public Optional<UUID> pedir(DSLContext dsl, UUID usuarioId, UUID verificacionId, OffsetDateTime ahora) {
+    public Optional<UUID> pedir(
+            DSLContext dsl, UUID usuarioId, UUID verificacionId, boolean yaOperaba, OffsetDateTime ahora) {
         return dsl.fetchOptional(
                         """
-                        INSERT INTO cumplimiento.persona_por_cribar (usuario_id, verificacion_id, pedido_en)
-                        VALUES (?, ?, ?::timestamptz) ON CONFLICT (verificacion_id) DO NOTHING RETURNING id
+                        INSERT INTO cumplimiento.persona_por_cribar (usuario_id, verificacion_id, ya_operaba, pedido_en)
+                        VALUES (?, ?, ?, ?::timestamptz) ON CONFLICT (verificacion_id) DO NOTHING RETURNING id
                         """,
                         usuarioId,
                         verificacionId,
+                        yaOperaba,
                         ahora)
                 .map(f -> f.get("id", UUID.class));
+    }
+
+    /**
+     * Una aprobacion de antes de encender el control: la persona ya operaba. No espera nada (la alcanza el recorrido, que
+     * empieza solo contando), pero queda anotado para que su proxima verificacion no se tome por un alta (R-UIF-25).
+     */
+    public void yaOperaba(DSLContext dsl, UUID usuarioId, UUID verificacionId, OffsetDateTime ahora) {
+        dsl.execute(
+                """
+                INSERT INTO cumplimiento.persona_por_cribar (usuario_id, verificacion_id, ya_operaba, pedido_en, cribada_en)
+                VALUES (?, ?, true, ?::timestamptz, ?::timestamptz) ON CONFLICT (verificacion_id) DO NOTHING
+                """,
+                usuarioId,
+                verificacionId,
+                ahora,
+                ahora);
     }
 
     /** Las que esperan, de la mas vieja a la mas nueva, despues de {@code tras}. */
