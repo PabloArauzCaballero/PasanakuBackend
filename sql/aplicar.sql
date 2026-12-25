@@ -183,6 +183,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 --    módulo 08 — Garantía, Incumplimiento, Cobranza y Sanciones
 \ir 10_tablas/08_garantia_incumplimiento/fondo_garantia.sql
 \ir 10_tablas/08_garantia_incumplimiento/movimiento_fondo.sql
+\ir 10_tablas/08_garantia_incumplimiento/reverso_sin_recargo.sql
 \ir 10_tablas/08_garantia_incumplimiento/devolucion_fondo.sql
 \ir 10_tablas/08_garantia_incumplimiento/registro_incumplimiento.sql
 \ir 10_tablas/08_garantia_incumplimiento/evidencia_incumplimiento.sql

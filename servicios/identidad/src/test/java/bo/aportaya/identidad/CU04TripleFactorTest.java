@@ -10,7 +10,6 @@ import bo.aportaya.identidad.dominio.ResultadoDeAutenticacion;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.Argon2Hasheador;
 import bo.aportaya.identidad.infraestructura.CodigosDeDesafioEnBase;
-import bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.DesafioLocal;
 import bo.aportaya.identidad.infraestructura.DesafioPorTipo;
 import bo.aportaya.identidad.infraestructura.FactorTotpRepositorio;
@@ -27,7 +26,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -42,7 +40,7 @@ class CU04TripleFactorTest extends BaseDeCU04 {
 
     @BeforeEach
     void preparar() {
-        telefono = "+5917" + ThreadLocalRandom.current().nextInt(10_000_000, 100_000_000);
+        telefono = TelefonosDePrueba.unico();
         usuario = participanteConCredencial(telefono);
         destino = UUID.randomUUID() + "@example.test";
         fixtura.correoConfirmadoEnAlta(usuario, destino, proteccion.huellaDestino(destino));
@@ -83,10 +81,11 @@ class CU04TripleFactorTest extends BaseDeCU04 {
                 new AccesoRepositorio(),
                 new Argon2Hasheador("pimienta-de-prueba"),
                 desafio,
-                new CorreoDeAccesoRepositorio(proteccion),
+                PiezasDeOperador.correos(),
                 new Outbox("identidad"),
                 Reloj.delSistema(),
-                FactorPorCorreoDeOperador.APAGADO);
+                FactorPorCorreoDeOperador.APAGADO,
+                PiezasDeOperador.acceso());
     }
 
     private ResultadoDeAutenticacion ingresar(String clave, String email, String totp) {

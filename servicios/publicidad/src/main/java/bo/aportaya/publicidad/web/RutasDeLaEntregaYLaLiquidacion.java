@@ -133,7 +133,7 @@ abstract class RutasDeLaEntregaYLaLiquidacion extends RutasDeComprasAAliados {
 
     @Override
     @Permiso("PUBLICIDAD_ANUNCIANTES")
-    @PermisoAlternativo("PUBLICIDAD_CAMPANA_GESTIONAR")
+    @PermisoAlternativo({"PUBLICIDAD_CAMPANA_GESTIONAR", "PUBLICIDAD_ADMINISTRAR"})
     public ResponseEntity<SalidaConsumo> consumoDelPeriodo(UUID cuentaId, String periodo) {
         Traza.marcarCasoDeUso("CU-114", periodo);
         propiedadDeEntrega.exigirCuenta(cuentaId, sesionDeEntrega.actual(), sesionDeEntrega.permisos());

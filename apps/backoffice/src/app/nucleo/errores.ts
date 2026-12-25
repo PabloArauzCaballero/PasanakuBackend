@@ -17,8 +17,10 @@ const CATALOGO: Readonly<Record<string, string>> = {
   // El backend usa el mismo código para un código equivocado y uno vencido (CU04Autenticar).
   'AP-CU04-04': 'Ese código no sirve: revisalo o pedí uno nuevo.',
   'AP-CU04-05': 'Demasiados intentos. Esperá unos minutos antes de volver a probar.',
-  'AP-CU04-07': 'Ese segundo factor no está permitido para operadores.',
-  'AP-CU04-06': 'Tu segundo factor no está enrolado. Pedí el enrolamiento a otra persona con permiso.',
+  'AP-CU04-07': 'Tu cuenta no puede entrar con ese factor, o su correo no está comprobado. Pedí ayuda a quien administra los accesos.',
+  'AP-CU04-06': 'Tu autenticador no está activo y no podés activarlo desde acá. Elegí «No puedo entrar» para pedir el cambio.',
+  'AP-CU04-14': 'Te enviamos un código a tu correo para activar tu autenticador.',
+  'AP-CU04-15': 'No pudimos enviarte el correo. Esperá un momento y volvé a intentar.',
   // CU-68 · admisión y sustitución de administrador. Algunos números los reutilizan operaciones distintas del
   // servidor (06, 08, 09 y 10): el texto cubre ambos sentidos y dice qué hacer en cada uno.
   'AP-CU34-01': 'Todavía no se cumple el preaviso de este tarifario. Podrás ponerlo en vigencia cuando venza.',
@@ -122,6 +124,10 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU09-09': 'No podés decidir tu propia solicitud. La tiene que decidir otra persona con este mismo permiso.',
   'AP-CU09-11': 'Esa solicitud ya no existe. Actualizá la bandeja.',
   'AP-CU09-12': 'Esa solicitud ya fue decidida por otra persona. Actualizá la bandeja para ver cómo quedó.',
+  'AP-CU09-13': 'Hay otra recuperación en curso o reciente. Por seguridad, la clave y el autenticador no se restablecen juntos: esperá a que pasen 72 horas.',
+  // CU-197 · invitación del operador.
+  'AP-CU08-17': 'Esta persona ya definió su clave. Si no puede entrar, tiene que pedir la recuperación desde el ingreso.',
+  'AP-CU08-18': 'Ya se mandó una invitación hace poco o se llegó al máximo del día. Esperá antes de mandar otra.',
 }
 
 export function mensajeDe(codigo: string | undefined, estado: number): string {

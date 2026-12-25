@@ -1,7 +1,7 @@
 package bo.aportaya.identidad.socios;
 
+import bo.aportaya.identidad.PiezasDeOperador;
 import bo.aportaya.identidad.aplicacion.BitacoraDeCuenta;
-import bo.aportaya.identidad.aplicacion.EmisorDeInvitaciones;
 import bo.aportaya.identidad.aplicacion.InvitacionesDeCuenta;
 import bo.aportaya.identidad.dominio.AlcanceDeCuenta;
 import bo.aportaya.identidad.dominio.puertos.CorreoDeCuenta;
@@ -32,7 +32,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import javax.sql.DataSource;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
@@ -131,8 +130,7 @@ abstract class BaseDeInvitacionDeSocio extends LecturasDeSocio {
                 new VerificadorTotp(datos, factores, llaves, Reloj.delSistema(), transaccion.getTransactionManager());
         var bitacora = new BitacoraDeCuenta(new Outbox("identidad"));
         correo = new CorreoEnMemoria();
-        var emisor = new EmisorDeInvitaciones(
-                tokens, correo, bitacora, Reloj.delSistema(), "https://backoffice.ejemplo.invalid");
+        var emisor = PiezasDeOperador.emisor(tokens, correo, datos, transaccion.getTransactionManager());
         socios = new InvitacionesDeSocio(
                 datos,
                 tokensDeSocio,
@@ -154,7 +152,8 @@ abstract class BaseDeInvitacionDeSocio extends LecturasDeSocio {
                 Reloj.delSistema(),
                 10,
                 5,
-                new AceptacionDeSocio(tokensDeSocio, new BitacoraDeSocio()));
+                new AceptacionDeSocio(tokensDeSocio, new BitacoraDeSocio()),
+                PiezasDeOperador.respaldos());
         servicio = usuario(null);
     }
 
@@ -163,7 +162,7 @@ abstract class BaseDeInvitacionDeSocio extends LecturasDeSocio {
     /** Un participante con correo (o sin correo si {@code correo} es null) y su credencial de CU-01. */
     protected static UUID usuario(String correoDeLaPersona) {
         UUID id = UUID.randomUUID();
-        String telefono = "+5917" + ThreadLocalRandom.current().nextInt(1_000_000, 10_000_000);
+        String telefono = bo.aportaya.identidad.TelefonosDePrueba.unico();
         dsl.execute(
                 """
                 INSERT INTO identidad.usuario

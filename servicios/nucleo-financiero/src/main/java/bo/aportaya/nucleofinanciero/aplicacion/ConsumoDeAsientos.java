@@ -91,6 +91,11 @@ public class ConsumoDeAsientos {
 
     public record Salida(Resultado resultado, Optional<UUID> asientoId) {}
 
+    /** Para quien encontro el hecho ya asentado y no llega a {@link #procesar}. Va en la transaccion de quien llama. */
+    void anotarAtendido(org.jooq.DSLContext dsl, EventoRecibido evento) {
+        consumidos.registrar(dsl, evento.eventoId(), CONSUMIDOR);
+    }
+
     @Transactional
     public Salida procesar(EventoRecibido evento) {
         JsonNode asiento = evento.carga().path("asiento");
