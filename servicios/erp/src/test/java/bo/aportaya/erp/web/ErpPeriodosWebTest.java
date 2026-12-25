@@ -59,6 +59,15 @@ class ErpPeriodosWebTest {
     private CU103FacturaDeProveedor cu103;
 
     @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU103AprobarFactura aprobarFactura;
+
+    @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU102ReconfirmarAutor autores;
+
+    @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU210AnularDocumento cu210;
+
+    @MockitoBean
     private CU104CobrarCuenta cu104;
 
     @MockitoBean
@@ -175,7 +184,8 @@ class ErpPeriodosWebTest {
                                         LocalDate.of(2026, 1, 31),
                                         Optional.of(java.time.OffsetDateTime.parse("2026-02-02T15:00:00Z")),
                                         Optional.of(new java.math.BigDecimal("1500.00")),
-                                        Optional.of(new java.math.BigDecimal("1500.00"))),
+                                        Optional.of(new java.math.BigDecimal("1500.00")),
+                                        2),
                                 new CU100AbrirCerrarPeriodo.PeriodoConCierre(
                                         UUID.randomUUID(),
                                         2,
@@ -184,7 +194,8 @@ class ErpPeriodosWebTest {
                                         LocalDate.of(2026, 2, 28),
                                         Optional.empty(),
                                         Optional.empty(),
-                                        Optional.empty()))));
+                                        Optional.empty(),
+                                        0))));
         when(cu100.periodosDelEjercicio(eq(PERIODO), any()))
                 .thenThrow(new ErrorDeNegocio(CodigoError.de(100, 5), "Ese ejercicio fiscal no existe."));
 
@@ -192,6 +203,7 @@ class ErpPeriodosWebTest {
                         .with(Sesiones.como("TESORERIA", "CONTABILIDAD_ERP_COBRAR")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.periodos[0].totalDebe").value("1500.00"))
+                .andExpect(jsonPath("$.periodos[0].facturasSinAprobar").value(2))
                 .andExpect(jsonPath("$.periodos[1].totalDebe").doesNotExist())
                 .andExpect(jsonPath("$.periodos[1].estado").value("ABIERTO"));
         mvc.perform(get("/erp/ejercicios/{id}/periodos", PERIODO)

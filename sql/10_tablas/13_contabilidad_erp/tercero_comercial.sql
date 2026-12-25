@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS erp.tercero_comercial (
   telefono                           VARCHAR(20),
   cuenta_contable_id                 UUID,
   estado                             VARCHAR(15) NOT NULL,
+  creado_por                         UUID,
   creado_en                          TIMESTAMPTZ DEFAULT now() NOT NULL,
   CONSTRAINT pk_tercero_comercial PRIMARY KEY (id),
   CONSTRAINT ck_tercero_comercial_tipo CHECK (tipo IN ('AMBOS', 'CLIENTE', 'PROVEEDOR')),

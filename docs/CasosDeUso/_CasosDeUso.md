@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 139
+total_casos: 140
 fecha: 2026-08-14
 ---
 
@@ -209,6 +209,7 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-104 Cobrar una cuenta por cobrar]] | Todo lo que nos deben, por un solo camino | Sistema · Tesorería | Ley 393 · NIIF |
 | [[CU-105 Depreciar un activo fijo]] | El gasto se reconoce a lo largo de la vida útil | Sistema · Contabilidad | NIIF |
 | [[CU-106 Generar el estado financiero del período]] | Un balance reproducible, no recalculado cada vez | Sistema · Contabilidad | NIIF · Ley 393 |
+| [[CU-210 Anular un documento de compra o de cobro]] | Corregir sin borrar: motivo, dos personas y contra-asiento | Contabilidad · Tesorería | Código de Comercio · NIIF |
 
 ### Publicidad y campañas
 

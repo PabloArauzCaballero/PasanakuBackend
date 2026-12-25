@@ -1,6 +1,5 @@
 package bo.aportaya.erp.aplicacion;
 
-import bo.aportaya.erp.dominio.CuadreContable;
 import bo.aportaya.erp.dominio.LibroContable;
 import bo.aportaya.erp.infraestructura.CierresDelEjercicioRepositorio;
 import bo.aportaya.erp.infraestructura.PeriodoRepositorio;
@@ -14,7 +13,6 @@ import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.YearMonth;
-import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -46,6 +44,7 @@ public class CU100AbrirCerrarPeriodo {
     private final Outbox outbox;
     private final Reloj reloj;
     private final TransactionTemplate transaccion;
+    private final SelloDelPeriodo sello;
 
     public CU100AbrirCerrarPeriodo(
             Datos datos,
@@ -60,6 +59,7 @@ public class CU100AbrirCerrarPeriodo {
         this.outbox = outbox;
         this.reloj = reloj;
         this.transaccion = new TransactionTemplate(transacciones);
+        this.sello = new SelloDelPeriodo(periodos, outbox, reloj);
     }
 
     /** Abre los doce periodos del ejercicio de una vez: un calendario a medias se olvida. */
@@ -89,72 +89,48 @@ public class CU100AbrirCerrarPeriodo {
     }
 
     /**
-     * Cierra el periodo con el debe y el haber del libro.
+     * Cierra el periodo con el debe y el haber del libro, en tres pasos (R-CTB-17):
      *
-     * <p>El libro es de {@code nucleo-financiero}: sus totales se le preguntan por contrato ANTES y FUERA de la
-     * transaccion del cierre (H4.S5.M1, reglas 98.1.1 e invariante 6). Si no responde, el periodo NO se cierra
-     * (AP-CU100-06): un cierre contra totales que no se pudieron leer sellaria un cuadre que nadie verifico. Y un
-     * periodo con asientos en mas de una moneda no se sella en una sola cifra (AP-CU100-07, regla 91.1.2).
+     * <ol>
+     *   <li>toma el mes: queda EN_CIERRE y ya no recibe asientos;
+     *   <li>le pide los totales al libro, que es de {@code nucleo-financiero}, FUERA de toda transaccion (invariante 6);
+     *   <li>sella esos totales y lo cierra.
+     * </ol>
+     *
+     * <p>Leer antes de tomar el mes dejaria en el un asiento que el total sellado no cuenta. Si el libro no responde, no
+     * cuadra o tiene mas de una moneda, el mes vuelve a ABIERTO y no se sella nada.
      */
     public SalidaCierre cerrarPeriodo(EntradaCierre entrada, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        var totales = TotalesDelLibro.de(libro, entrada.periodoId());
+        UUID intento = UUID.randomUUID();
+        transaccion.executeWithoutResult(estado -> datos.conContexto(
+                ctx,
+                dsl -> sello.tomar(
+                        dsl,
+                        periodos.periodoPorId(dsl, entrada.periodoId())
+                                .orElseThrow(
+                                        () -> new ErrorDeNegocio(CodigoError.de(100, 1), "Ese periodo no existe.")),
+                        intento,
+                        reloj.hoy())));
+        try {
+            var totales = TotalesDelLibro.de(libro, entrada.periodoId());
+            return transaccion.execute(
+                    estado -> datos.conContexto(ctx, dsl -> sello.sellar(dsl, entrada, intento, totales, ctx)));
+        } catch (RuntimeException causa) {
+            soltar(entrada.periodoId(), intento, ctx, causa);
+            throw AsientosSinPeriodo.traducir(causa);
+        }
+    }
 
-        return transaccion.execute(estado -> datos.conContexto(ctx, dsl -> {
-            var periodo = periodos.periodoPorId(dsl, entrada.periodoId())
-                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(100, 1), "Ese periodo no existe."));
-            // AP-CU100-01.
-            if (!"ABIERTO".equals(periodo.estado())) {
-                throw new ErrorDeNegocio(CodigoError.de(100, 1), "El periodo " + periodo.mes() + " ya esta cerrado.");
-            }
-            // AP-CU100-02 · los periodos se cierran en orden. Cerrar marzo con febrero
-            // abierto deja un hueco que despues nadie puede explicar: el balance de
-            // marzo incluiria asientos que febrero todavia puede recibir.
-            var anterior = periodos.primerPeriodoAbierto(dsl, periodo.ejercicioId());
-            if (anterior.isPresent() && anterior.get().mes() < periodo.mes()) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(100, 2),
-                        "El periodo %d sigue abierto: los periodos se cierran en orden."
-                                .formatted(anterior.get().mes()));
-            }
-
-            var cuadre = CuadreContable.verificar(totales.debe(), totales.haber());
-            // AP-CU100-04. Se dice POR CUANTO y de que lado: un «no cuadra» a secas
-            // obliga a buscar la diferencia a mano entre miles de asientos.
-            if (!cuadre.cuadra()) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(100, 3),
-                        "El periodo no cuadra: debe %s, haber %s, diferencia %s."
-                                .formatted(
-                                        cuadre.totalDebe().toPlainString(),
-                                        cuadre.totalHaber().toPlainString(),
-                                        cuadre.diferencia().toPlainString()));
-            }
-
-            UUID cierreId = periodos.cerrar(
-                    dsl,
-                    entrada.periodoId(),
-                    ctx.usuarioId(),
-                    cuadre.totalDebe(),
-                    cuadre.totalHaber(),
-                    entrada.observaciones(),
-                    ahora);
-
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "erp.periodo_cerrado",
-                            "periodo_contable",
-                            entrada.periodoId(),
-                            Map.of(
-                                    "mes", Integer.toString(periodo.mes()),
-                                    "totalDebe", cuadre.totalDebe().toPlainString(),
-                                    "totalHaber", cuadre.totalHaber().toPlainString()),
-                            UUID.fromString(ctx.traza().id())));
-
-            return new SalidaCierre(
-                    cierreId, entrada.periodoId(), cuadre.totalDebe(), cuadre.totalHaber(), true, ahora);
-        }));
+    /** Si ni siquiera se puede soltar, el mes queda EN_CIERRE: cerrado para asientos y listo para volver a intentar. */
+    private void soltar(UUID periodoId, UUID intento, ContextoSesion ctx, RuntimeException causa) {
+        try {
+            transaccion.executeWithoutResult(estado -> datos.conContexto(ctx, dsl -> {
+                sello.soltar(dsl, periodoId, intento);
+                return null;
+            }));
+        } catch (RuntimeException alSoltar) {
+            causa.addSuppressed(alSoltar);
+        }
     }
 
     /**
@@ -262,7 +238,8 @@ public class CU100AbrirCerrarPeriodo {
                             p.hasta(),
                             Optional.ofNullable(p.cerradoEn()),
                             Optional.ofNullable(p.totalDebe()),
-                            Optional.ofNullable(p.totalHaber())))
+                            Optional.ofNullable(p.totalHaber()),
+                            p.facturasSinAprobar()))
                     .toList();
             return new PeriodosDelEjercicio(ejercicio.id(), ejercicio.anio(), ejercicio.estado(), filas);
         });
@@ -276,7 +253,8 @@ public class CU100AbrirCerrarPeriodo {
             LocalDate hasta,
             Optional<OffsetDateTime> cerradoEn,
             Optional<java.math.BigDecimal> totalDebe,
-            Optional<java.math.BigDecimal> totalHaber) {}
+            Optional<java.math.BigDecimal> totalHaber,
+            int facturasSinAprobar) {}
 
     public record PeriodosDelEjercicio(UUID ejercicioId, int anio, String estado, List<PeriodoConCierre> periodos) {}
 }

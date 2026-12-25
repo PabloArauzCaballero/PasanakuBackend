@@ -62,8 +62,12 @@ public final class BaseDePrueba {
      */
     public static synchronized KafkaContainer kafka() {
         if (kafka == null) {
-            kafka = new KafkaContainer(IMAGEN_KAFKA);
-            kafka.start();
+            // Se guarda recien cuando arranco: guardado antes, un arranque fallido lo heredaban todas las clases de la
+            // JVM
+            // y un solo fallo salia como cinco («Mapped port can only be obtained after the container is started»).
+            KafkaContainer nuevo = new KafkaDePrueba(IMAGEN_KAFKA);
+            nuevo.start();
+            kafka = nuevo;
         }
         return kafka;
     }

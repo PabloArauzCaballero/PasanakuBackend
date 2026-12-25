@@ -3,13 +3,21 @@ import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { Pestanas, type Pestana } from '@aportaya/ui/pestanas/pestanas'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
+import { Sesion } from '../../../nucleo/sesion'
+import { TablaDeAnulaciones } from '../anulaciones/tabla-de-anulaciones'
 import { TablaDeOrdenes } from './tabla-de-ordenes'
 import { TablaDeFacturas } from './tabla-de-facturas'
+import { TablaDeDocumentosSinAutor } from './tabla-de-documentos-sin-autor'
 import { textosContabilidad } from '../textos'
 
-const PESTANAS: Pestana[] = [
-  { valor: 'ordenes', texto: 'Órdenes de compra' },
-  { valor: 'facturas', texto: 'Facturas de proveedor' },
+const [COMPRAS, POR_PAGAR, PAGAR] = ['CONTABILIDAD_ERP_COMPRAS', 'CONTABILIDAD_ERP_CUENTAS_POR_PAGAR', 'CONTABILIDAD_ERP_PAGAR'] as const
+
+/** Cada pestaña pide lo mismo que el servidor para leer su lista: así nadie abre una que solo le devuelve un rechazo. */
+const PESTANAS: readonly (Pestana & { requiere: readonly string[] })[] = [
+  { valor: 'ordenes', texto: 'Órdenes de compra', requiere: [COMPRAS, POR_PAGAR] },
+  { valor: 'facturas', texto: 'Facturas de proveedor', requiere: [POR_PAGAR, PAGAR] },
+  { valor: 'anulaciones', texto: 'Anulaciones', requiere: [POR_PAGAR, PAGAR] },
+  { valor: 'sin-autor', texto: 'Por reconfirmar', requiere: [COMPRAS, POR_PAGAR] },
 ]
 
 /**
@@ -24,15 +32,19 @@ const PESTANAS: Pestana[] = [
 @Component({
   selector: 'ap-pantalla-de-compras',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, CabeceraDePagina, Pestanas, TablaDeOrdenes, TablaDeFacturas],
+  imports: [Alerta, CabeceraDePagina, Pestanas, TablaDeOrdenes, TablaDeFacturas, TablaDeAnulaciones, TablaDeDocumentosSinAutor],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Contabilidad" [titulo]="t.titulo" [descripcion]="t.proposito" />
       <ap-alerta tono="info" titulo="Registrar no es pagar">{{ t.segregacionGeneral }}</ap-alerta>
-      <ap-pestanas etiqueta="Compras y cuentas por pagar" [pestanas]="PESTANAS" [(elegida)]="pestana" />
+      <ap-pestanas etiqueta="Compras y cuentas por pagar" [pestanas]="pestanas" [(elegida)]="pestana" />
       <div role="tabpanel" [id]="'panel-' + pestana()" [attr.aria-labelledby]="'pestana-' + pestana()">
         @if (pestana() === 'ordenes') {
           <ap-tabla-de-ordenes />
+        } @else if (pestana() === 'anulaciones') {
+          <ap-tabla-de-anulaciones />
+        } @else if (pestana() === 'sin-autor') {
+          <ap-tabla-de-documentos-sin-autor />
         } @else {
           <ap-tabla-de-facturas />
         }
@@ -50,6 +62,7 @@ export class PantallaDeCompras {
   }
 
   protected readonly t = textosContabilidad.compras
-  protected readonly PESTANAS = PESTANAS
-  protected readonly pestana = signal('ordenes')
+  private readonly sesion = inject(Sesion)
+  protected readonly pestanas = PESTANAS.filter((p) => p.requiere.some((permiso) => this.sesion.puede(permiso)))
+  protected readonly pestana = signal(this.pestanas[0]?.valor ?? 'ordenes')
 }

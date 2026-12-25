@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Test;
  */
 class CU106DescargaTest extends BaseDeErp {
 
-    private static final AtomicInteger ANIO = new AtomicInteger(2850);
+    private static final AtomicInteger ANIO = new AtomicInteger(1850);
 
     private ContextoSesion ctx;
     private UUID ejercicioId;
