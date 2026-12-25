@@ -2948,7 +2948,7 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Cadena decimal exacta"
+          "descripcion": "Cadena decimal exacta, nunca negativa. Lo que se debe hoy: 0.00 si la cuota no esta en PENDIENTE, PAGADO_PARCIAL, VENCIDO o EN_MORA (por ejemplo, anulada o exonerada)."
         },
         {
           "nombre": "moneda",

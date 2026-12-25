@@ -1176,7 +1176,7 @@ components:
         periodoId:      { type: string, format: uuid }
         cupoId:         { type: string, format: uuid }
         participanteId: { type: string, format: uuid }
-        saldoPendiente: { type: string, description: Cadena decimal exacta, nunca negativa por el CHECK del saldo }
+        saldoPendiente: { type: string, description: 'Cadena decimal exacta, nunca negativa. Lo que se debe hoy: 0.00 si la cuota no esta en PENDIENTE, PAGADO_PARCIAL, VENCIDO o EN_MORA (por ejemplo, anulada o exonerada).' }
         moneda:         { type: string, enum: [BOB, USD] }
         diasMora:       { type: integer, minimum: 0 }
         estado:         { type: string }

@@ -137,7 +137,10 @@ public class RecaudoDiarioRepositorio {
         return dsl
                 .fetch(
                         """
-                SELECT id, grupo_id, periodo_id, cupo_id, participante_id, saldo_pendiente, moneda, dias_mora, estado,
+                SELECT id, grupo_id, periodo_id, cupo_id, participante_id,
+                       CASE WHEN estado IN ('PENDIENTE', 'PAGADO_PARCIAL', 'VENCIDO', 'EN_MORA')
+                            THEN saldo_pendiente ELSE 0.00 END AS saldo_pendiente,
+                       moneda, dias_mora, estado,
                        fecha_fin_gracia
                   FROM aportes.obligacion_aporte WHERE id = ?
                 """,

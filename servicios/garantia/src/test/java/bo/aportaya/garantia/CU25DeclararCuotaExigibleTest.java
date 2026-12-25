@@ -53,7 +53,12 @@ class CU25DeclararCuotaExigibleTest extends BaseDeGarantia {
         var proveedor = new StaticListableBeanFactory();
         proveedor.addBean("duenos", aportes);
         var servicio = new DeclararConLaObligacionDeSuDueno(
-                expedienteCU, proveedor.getBeanProvider(ObligacionesEnMora.class), Reloj.fijo(ahora));
+                expedienteCU,
+                proveedor.getBeanProvider(ObligacionesEnMora.class),
+                Reloj.fijo(ahora),
+                new bo.aportaya.garantia.aplicacion.ExpedienteDeLaCuota(
+                        new bo.aportaya.plataforma.datos.Datos(dsl),
+                        new bo.aportaya.garantia.infraestructura.ExpedienteRepositorio()));
         var pedido = new Declaracion(
                 "EXP-" + UUID.randomUUID().toString().substring(0, 8),
                 c.usuario(),

@@ -29,12 +29,17 @@ public class DeclararConLaObligacionDeSuDueno {
     private final CU25DeclararIncumplimiento cu25;
     private final ObjectProvider<ObligacionesEnMora> duenos;
     private final Reloj reloj;
+    private final ExpedienteDeLaCuota previos;
 
     public DeclararConLaObligacionDeSuDueno(
-            CU25DeclararIncumplimiento cu25, ObjectProvider<ObligacionesEnMora> duenos, Reloj reloj) {
+            CU25DeclararIncumplimiento cu25,
+            ObjectProvider<ObligacionesEnMora> duenos,
+            Reloj reloj,
+            ExpedienteDeLaCuota previos) {
         this.cu25 = cu25;
         this.duenos = duenos;
         this.reloj = reloj;
+        this.previos = previos;
     }
 
     /** Lo que sigue afirmando quien declara: todo menos las cifras de la obligacion. */
@@ -60,7 +65,9 @@ public class DeclararConLaObligacionDeSuDueno {
         if (!d.participanteId().equals(lectura.participanteId()) || !d.grupoId().equals(lectura.grupoId())) {
             throw new ErrorDeNegocio(CodigoError.de(25, 11), "Esa obligacion no existe para ese participante.");
         }
-        exigirQueSeDeba(d, lectura);
+        if (!previos.existe(d.obligacionId(), ctx)) {
+            exigirQueSeDeba(d, lectura);
+        }
         return cu25.declarar(
                 new CU25DeclararIncumplimiento.EntradaDeclaracion(
                         d.codigoExpediente(),

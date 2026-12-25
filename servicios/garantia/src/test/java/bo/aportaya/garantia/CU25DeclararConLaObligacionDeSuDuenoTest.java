@@ -40,7 +40,12 @@ class CU25DeclararConLaObligacionDeSuDuenoTest extends BaseDeGarantia {
         var proveedor = new StaticListableBeanFactory();
         proveedor.addBean("duenos", dueno);
         return new DeclararConLaObligacionDeSuDueno(
-                expedienteCU, proveedor.getBeanProvider(ObligacionesEnMora.class), RELOJ);
+                expedienteCU,
+                proveedor.getBeanProvider(ObligacionesEnMora.class),
+                RELOJ,
+                new bo.aportaya.garantia.aplicacion.ExpedienteDeLaCuota(
+                        new bo.aportaya.plataforma.datos.Datos(dsl),
+                        new bo.aportaya.garantia.infraestructura.ExpedienteRepositorio()));
     }
 
     private static Declaracion declaracion(
@@ -99,14 +104,15 @@ class CU25DeclararConLaObligacionDeSuDuenoTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("reintento (limite) · la misma declaracion dos veces abre un solo expediente")
+    @DisplayName(
+            "reintento (limite) · la misma declaracion dos veces abre un solo expediente, y devuelve ese aunque se haya pagado en el medio")
     void reintento() {
         UUID usuario = fixtura.usuario();
         var e = fixtura.escenario(usuario);
         AtomicInteger consultas = new AtomicInteger();
         var servicio = con(id -> {
             consultas.incrementAndGet();
-            return Resultado.de(lectura(e, "120.00", 1));
+            return Resultado.de(lectura(e, consultas.get() == 1 ? "120.00" : "0.00", 1));
         });
         var pedido = declaracion(e, usuario, "EXP-" + corto(), e.participanteId());
 

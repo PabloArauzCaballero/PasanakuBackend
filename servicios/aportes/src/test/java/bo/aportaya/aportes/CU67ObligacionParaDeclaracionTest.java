@@ -75,6 +75,51 @@ class CU67ObligacionParaDeclaracionTest extends BaseDeAportes {
     }
 
     @Test
+    @DisplayName(
+            "rechaza (limite) · una cuota anulada no debe nada, aunque su columna de saldo siga diciendo la cuota entera")
+    void laQueSeAnulo() {
+        var o = fixtura.obligacion(fixtura.usuario(), "300.00", -5);
+        Boolean anulada = transaccion.execute(
+                t -> new bo.aportaya.aportes.infraestructura.CuotasDelRetiradoRepositorio().anular(dslFixtura, o.id()));
+        assertThat(anulada).isTrue();
+        assertThat(dslFixtura
+                        .fetchOne("SELECT saldo_pendiente FROM aportes.obligacion_aporte WHERE id = ?", o.id())
+                        .get(0, java.math.BigDecimal.class))
+                .isEqualByComparingTo("300.00");
+
+        assertThat(saldoQueSeInforma(o.id())).isEqualByComparingTo("0.00");
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest(name = "{0} → {1}")
+    @org.junit.jupiter.params.provider.CsvSource({
+        "PENDIENTE, 300.00",
+        "PAGADO_PARCIAL, 300.00",
+        "VENCIDO, 300.00",
+        "EN_MORA, 300.00",
+        "ANULADO, 0.00",
+        "EXONERADO, 0.00",
+        "CONDONADO, 0.00",
+        "CUBIERTO_POR_GARANTIA, 0.00",
+        "PAGADO, 0.00",
+        "PROGRAMADO, 0.00",
+        "REPROGRAMADO, 0.00"
+    })
+    @DisplayName("cuadre (limite) · solo se informa saldo en los cuatro estados en que la cuota se debe")
+    void soloLoQueSeDebe(String estado, String saldo) {
+        var o = fixtura.obligacion(fixtura.usuario(), "300.00", -5);
+        dslFixtura.execute("UPDATE aportes.obligacion_aporte SET estado = ? WHERE id = ?", estado, o.id());
+
+        assertThat(saldoQueSeInforma(o.id())).isEqualByComparingTo(saldo);
+    }
+
+    private static java.math.BigDecimal saldoQueSeInforma(java.util.UUID obligacionId) {
+        return transaccion
+                .execute(t -> consulta().de(obligacionId, como("SERVICIO_GARANTIA")))
+                .orElseThrow()
+                .saldoPendiente();
+    }
+
+    @Test
     @DisplayName("rechaza (invalido) · otra identidad de servicio o una persona no lee la obligacion: AP-CU25-21")
     void otraIdentidad() {
         var o = fixtura.obligacion(fixtura.usuario(), "100.00", 5);
