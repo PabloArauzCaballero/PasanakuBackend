@@ -157,3 +157,28 @@ Sigue abierto: vencimiento y devengo de la factura de publicidad, asientos por d
 | `PAGOS_DE_PRUEBA` en los guiones de TEST; portal del proveedor en Coolify | D1 |
 
 Condiciones nuevas para `test`: 22, pasada final en tres escenarios sin P0 ni P1; 23, portal del proveedor desplegado con su dominio.
+
+## Condiciones 24 a 42 (05:15 a 05:54 UTC)
+
+La matriz con su estado la lleva D1. Kafka actualizado es la 37 de D1 y es condición de producción.
+
+| N.º | Para | Condición | Dueño |
+|---|---|---|---|
+| 24 | Producción | Pagos y cobros del ERP cerrados en el gateway hasta tener dos personas y asientos | D1 |
+| 25 | Producción | Separación de funciones en la base, consulta de personas en conflicto y al menos una administradora con acceso | E13 |
+| 26 | Producción | Tableros: valores ocultos, cada área lo suyo y sin mezclar versiones | E16 |
+| 27 | TEST | Contar representantes activos sin rol antes de desplegar #977 y asignarles uno | E7, D1 |
+| 28 | TEST | La comisión devengada llega al mayor | E15 |
+| 29 | TEST | Un período cerrado no admite asientos | E15 |
+| 30 | TEST | `CONSUMO_DE_SOCIOS_HABILITADO` coherente con el marketplace encendido | E15 |
+| 31 | TEST | La billetera del grupo coincide con el mayor después de una entrega, cobertura incluida | E15 |
+| 32 | TEST | #1013 entra junto con los permisos de erp de T1 | E14, T1 |
+| 33 a 35 | TEST | Recuperar la clave, datos del alta y bloqueo de ingreso | E17 |
+| 36 | TEST | Alarma por operación sin asiento | E6 |
+| 38 | TEST | Una devolución de cuota pagada por QR no figura hecha sin mover la plata | E15 |
+| 39 | TEST | El balance incluye los asientos automáticos, también los que no tienen período | E15 |
+| 40 | TEST | Pagar una cuota sin saldo suficiente no responde «pagado» | E1 |
+| 41 | TEST | Dueño del esquema comprobado antes de aplicarlo | E13, D1 |
+| 42 | TEST | La devolución a quien deja un grupo se paga | E11 |
+
+Decisiones de la orquestadora: el rol del representante de un negocio se exige siempre; la reserva corta de idempotencia se declara por operación y solo donde el reintento retoma sin duplicar; un código de error publicado no cambia de significado.
