@@ -114,9 +114,8 @@ class _AppAportaYaState extends ConsumerState<AppAportaYa>
     });
   }
 
-  /// Un enlace que el SO entrega con la app abierta (`pushRouteInformation`). Sin enrutador
-  /// todavía, se guarda y es su ubicación inicial; con enrutador va con `go`, sin depender de
-  /// que su `Router` ya escuche (docs/trabajo/2026-12-05-deep-link-intermitente).
+  /// Un enlace que el SO entrega con la app abierta. Sin enrutador todavía, se guarda; con
+  /// enrutador va con `go`, sin depender de que su `Router` ya escuche (2026-12-05).
   @override
   Future<bool> didPushRouteInformation(RouteInformation routeInformation) {
     final enrutador = _enrutador;
