@@ -171,10 +171,9 @@ class CU12AsientoDeTransferenciaTest extends BaseDeBilletera {
 
         Throwable rechazo = catchThrowable(() -> transferir(sinCuenta, bob("5.00"), "sin-" + remitente));
 
-        assertThat(rechazo)
-                .isInstanceOfSatisfying(
-                        ErrorDeNegocio.class,
-                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU24-02"));
+        assertThat(rechazo).isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(
+                        e.codigo().valor())
+                .isEqualTo("AP-CU24-02"));
         assertThat(contar(
                         "SELECT count(*) FROM nucleo_financiero.transferencia_p2p WHERE cuenta_billetera_origen_id = ?",
                         origen))
