@@ -5,6 +5,9 @@ Escala a: `COMPLIANCE_MANAGER` (jefatura de cumplimiento). Evento de aviso: `OPE
 
 El aviso no dice qué negocio es ni por qué: solo cuántos hay.
 
+**Apagada** en `reglas.yml` hasta que el proceso de alarmas sepa avisar fuera de Cumplimiento sin decir de qué tipo es. Mientras tanto,
+Cumplimiento ve estos casos en su pantalla de coincidencias.
+
 ## Síntomas
 
 - En Cumplimiento → «Coincidencias de negocios» hay una fila «Por aclarar: negocio frenado».

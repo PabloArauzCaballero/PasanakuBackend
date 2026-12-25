@@ -105,6 +105,8 @@ reglas:
 
   - id: ALR-50
     nombre: control_de_negocio_por_aclarar
+    # Se enciende (borrando esta linea) cuando el proceso de E6 sepa callar fuera de Cumplimiento el codigo de una alarma reservada.
+    apagada: "espera el aviso reservado: el correo a los superusuarios diria de que tipo es"
     aviso: "Hay un negocio frenado que Cumplimiento tiene que aclarar. Entrá a Cumplimiento para ver cuál."
     al_resolver: "Ya no queda ninguno por aclarar. Un negocio puede seguir frenado si apareció el control que faltaba."
     enlace: /cumplimiento
