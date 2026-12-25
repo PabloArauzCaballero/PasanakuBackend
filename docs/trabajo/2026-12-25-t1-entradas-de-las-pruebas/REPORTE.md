@@ -27,11 +27,19 @@ ninguna
 ```
 El defecto era más ancho que `contractTest`: sin el arreglo, cambiar `sql/` no volvía a correr **ninguna** de las 94
 tareas, tampoco `integrationTest`, que arma su base con ese SQL.
+
+Con la caché llena y cambiando solo `sql/40_reglas/restricciones.sql`, en inversiones:
+```text
+[sin el arreglo] integrationTest FROM-CACHE · contractTest FROM-CACHE · sagaTest FROM-CACHE · BUILD SUCCESSFUL in 2s
+[con el arreglo] integrationTest · contractTest · sagaTest corren · BUILD SUCCESSFUL in 2m 57s
+```
 - Artifact de capturas: ninguno: sin cambio visual
 
 ## No cubierto
-- Una ruta armada por partes en una prueba de un servicio, fuera de `sql`, `contratos`, `infra/seeders`, los OpenAPI y su
-  propio `src`: no se detecta sola. Hoy la medición no encontró ninguna en las tareas rápidas.
+- Una ruta armada por partes en una prueba de un servicio, fuera de lo declarado, no se detecta sola.
+- **Corrección:** la primera versión de este reporte decía que no había ninguna. Había una, y la encontró R6: una prueba
+  de aportes lee `calendario-de-aportes.json` de grupos con `Path.of("..", …)`. La medición descartaba las rutas
+  relativas. Reprocesada, era la única; los ejemplos de todos los servicios ya se declaran.
 - Las lecturas de `integrationTest` y `e2eTest` se revisaron en el código, no se midieron. `integrationTest` no se corrió
   forzado en este trabajo.
 - El registro mide archivos abiertos, no carpetas recorridas.
