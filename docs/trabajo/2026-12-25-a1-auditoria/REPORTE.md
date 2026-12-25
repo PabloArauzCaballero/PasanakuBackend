@@ -1,6 +1,6 @@
 # Reporte — A1: auditoría del pedido original y pasada final
 
-> **AVANCE: 11 / 14 — 78,6 % de las microtareas de A1.** Auditoría y matriz entregadas; celdas de mayor daño ejecutadas contra `dev`; **vuelta adelantada P1 dinero** sobre `dev 6bbe43ddd` + pila aprobada. **No es la pasada final.** Cuota verificada; retiro parcial (comisión 0 confirmada); hallazgo del tope de saldo por nivel. **Dos correcciones EN CURSO, a la espera de insumos de otras sesiones:** (1) el caso UIF real de E18 (umbral 1.000 USD/3d por trigger de base) exige cuenta de nivel alto y el detalle del trigger → pedidos a E18; (2) la compra exige la punta #977 y la guía de E3. El primer «umbral» que probé (tope de núcleo) no era el caso de E18; de ahí salió el hallazgo del saldo por nivel.
+> **AVANCE: 12 / 15 — 80,0 % de las microtareas de A1.** Auditoría y matriz entregadas; celdas de mayor daño ejecutadas contra `dev`; **vuelta adelantada P1 dinero** sobre `dev 6bbe43ddd` + pila aprobada. **No es la pasada final.** Cuota verificada; retiro parcial (comisión 0 confirmada); hallazgo del tope de saldo por nivel. **Dos correcciones EN CURSO, a la espera de insumos de otras sesiones:** (1) el caso UIF real de E18 (umbral 1.000 USD/3d por trigger de base) exige cuenta de nivel alto y el detalle del trigger → pedidos a E18; (2) la compra exige la punta #977 y la guía de E3. El primer «umbral» que probé (tope de núcleo) no era el caso de E18; de ahí salió el hallazgo del saldo por nivel.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/a1-auditoria-20261225`
 - Peldaño de evidencia: la auditoría es `DISCOVERED` (lectura de código); las celdas ejecutadas son `VERIFIED` por observación en runtime. Primera tanda contra `dev d3d7f9ca5`; vuelta P1 dinero contra el banco `dev 6bbe43ddd` + pila (#993/#1053/#1007), worktree `wip/a1-banco-p1-20261225`, 17 servicios + Kong + NGINX reales (almacén S3 y correo, dobles; datos sintéticos).
@@ -61,6 +61,7 @@ El detalle de cada uno (qué se observó, con qué datos y qué control falta) s
 | P2 | Mensaje cuando no se puede comprobar el destino de una transferencia | E1 |
 | P2 | Transferencia a la propia cuenta | E1 |
 | P1 | Comisión del retiro sale 0,00 (concepto de tarifa desalineado en la rama) | tarifas / E1 |
+| P1 (TEST) | Verificar la identidad NO sube el nivel de la cuenta: queda SIMPLIFICADA (tope más bajo). Falta el evento identidad→núcleo que eleve `nivel_debida_diligencia`; no existe | identidad + núcleo-financiero |
 | P2 | Tope de saldo por nivel de debida diligencia no se aplica en la recarga | núcleo-financiero + cumplimiento |
 | ~~A confirmar~~ RETRACTADO | `pago-con-saldo` con saldo insuficiente: **se comporta bien** (422 AP-CU21-03, cuota PENDIENTE). Mi hallazgo previo del centavo era falso | — |
 | P3 | Error genérico ante importe cero o dato inválido | E1 |
