@@ -2616,6 +2616,10 @@ ALTER TABLE solicitud_cambio_rol
         (estado = 'PENDIENTE' AND resuelta_por IS NULL AND resuelta_en IS NULL)
      OR (estado <> 'PENDIENTE' AND resuelta_por IS NOT NULL AND resuelta_en IS NOT NULL AND motivo_resolucion IS NOT NULL)),
   ADD CONSTRAINT ck_solicitud_cambio_rol_rol_requerido CHECK (tipo = 'CREAR' OR rol_id IS NOT NULL);
+-- ADR-095 · un solo pedido en espera por persona y rol: dos iguales a la vez no quedan los dos
+CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_asignacion_pendiente
+  ON solicitud_cambio_rol (rol_id, (propuesta ->> 'usuarioId'))
+  WHERE (tipo = 'ASIGNAR' AND estado = 'PENDIENTE');
 -- GU-18 · una cuenta de servicio revocada dice quién, cuándo y por qué
 ALTER TABLE cuenta_servicio DROP CONSTRAINT IF EXISTS ck_cuenta_servicio_revocacion;
 ALTER TABLE cuenta_servicio

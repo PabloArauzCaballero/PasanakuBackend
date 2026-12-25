@@ -89,7 +89,7 @@ normas: [ASFI Seguridad de la Información, ASFI control interno, segregación d
 | 6a | Una asignación vencida todavía sin revocar al reasignar el mismo rol | Se la cierra como vencida (`revocada_en = vigente_hasta`) y se escribe la nueva |
 | — | El listado del personal interno (`GET /usuarios-internos`, GU-17) llega con el cursor a medias: `antesDe` sin `antesDeId`, o `antesDeId` sin `antesDe` | Rechazo `FILTRO_DE_LISTADO_INVALIDO` (`AP-CU08-12`, HTTP 422) **antes de consultar la base**: una sola mitad del cursor no identifica la última fila vista, y tomarla por la siguiente repetiría o saltearía operadores sin aviso. El cursor va completo (las dos mitades de la última fila de la página anterior) o no va (primera página) |
 | — | Llega el reemplazo deprecado `PUT /usuarios-internos/{id}/roles` | Rechazo `OPERACION_RETIRADA` (`AP-CU08-16`, HTTP 410) sin tocar nada: el reemplazo no pedía step-up y ningún cliente lo usa (2026-12-02, R2-01). Los roles se asignan y revocan de a uno, con su justificación y step-up |
-| — | El rol tiene un permiso `ALTO` o `CRITICO` | 202: queda pedido y otra persona, ni quien lo pidió ni quien lo recibe, lo aprueba o lo rechaza (CU-135, ADR-095) |
+| — | El rol tiene un permiso `ALTO` o `CRITICO` | 202: queda pedido y otra persona, ni quien lo pidió ni quien lo recibe, lo aprueba o lo rechaza (CU-135, ADR-095). En el alta de un operador rige lo mismo: la cuenta nace sin ese rol |
 | — | Acceso de emergencia fuera de horario | Se otorga con `vigente_hasta` de horas y queda marcado para revisión obligatoria del oficial de cumplimiento |
 
 ## Postcondiciones

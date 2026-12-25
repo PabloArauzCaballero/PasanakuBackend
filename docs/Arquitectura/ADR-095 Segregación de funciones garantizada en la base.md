@@ -29,7 +29,10 @@ llega por otro camino.
 6. **Quitar acceso nunca se rechaza,** aunque la persona ya esté en conflicto.
 7. **Un par nuevo no revoca a nadie.** Es paso obligatorio del pase: antes de aplicar el esquema se corre `personas_con_permisos_incompatibles.sql`, que solo lee. Los
    casos se corrigen a mano, cuidando que siempre quede quien administre accesos.
-8. **Dar un rol con un permiso `ALTO` o `CRITICO` pide dos personas,** el mismo umbral que ya usa CU-135. Quien aprueba no pidió ni recibe.
+8. **Dar un rol con un permiso `ALTO` o `CRITICO` pide dos personas,** el mismo umbral que ya usa CU-135. Quien aprueba no pidió ni recibe,
+   y no le debe su acceso solo a quien pide. Rige igual en el alta, y nadie decide sumarle permisos a un rol que tiene. Un pedido vence a
+   los siete días. Por ahora lo garantiza el servicio: `EscritoresDeAccesosBarridoTest` enumera cada lugar que da un rol. Llevarlo a la
+   base es el paso siguiente.
 9. **La excepción es la asignación del segundo rol, con vencimiento.** Al vencer cae ese rol. Los pares sin excepción posible los rechaza
    la base aunque haya una aprobación.
 10. **Las rutas internas piden permisos, no roles.** Un código de rol en `@Permiso` no lo ven los pares. Un barrido lee las rutas del

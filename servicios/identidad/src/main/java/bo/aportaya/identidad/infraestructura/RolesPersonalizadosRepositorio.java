@@ -204,6 +204,32 @@ public class RolesPersonalizadosRepositorio {
                 .get(S_ID);
     }
 
+    /**
+     * Si todos los accesos de riesgo alto vigentes de una persona se los dio {@code otorgante} por si solo. Un acceso que
+     * paso por una solicitud aprobada lo confirmo otra persona: con uno asi alcanza.
+     */
+    public boolean debeSuAccesoSoloA(DSLContext dsl, UUID persona, UUID otorgante, OffsetDateTime ahora) {
+        return dsl.fetchSingle(
+                        """
+                        SELECT count(*) > 0 AND bool_and(a.otorgada_por = ? AND NOT EXISTS (
+                                 SELECT 1 FROM identidad.solicitud_cambio_rol s
+                                  WHERE s.tipo = 'ASIGNAR' AND s.estado = 'APROBADA' AND s.rol_id = a.rol_id
+                                    AND s.propuesta ->> 'usuarioId' = a.usuario_id::text))
+                          FROM identidad.asignacion_rol a
+                         WHERE a.usuario_id = ? AND a.revocada_en IS NULL
+                           AND (a.vigente_hasta IS NULL OR a.vigente_hasta > ?::timestamptz)
+                           AND EXISTS (SELECT 1 FROM identidad.rol_permiso rp
+                                         JOIN identidad.permiso p ON p.id = rp.permiso_id
+                                        WHERE rp.rol_id = a.rol_id AND p.nivel_riesgo IN ('ALTO', 'CRITICO')
+                                          AND (rp.vigente_hasta IS NULL OR rp.vigente_hasta > ?::timestamptz))
+                        """,
+                        otorgante,
+                        persona,
+                        ahora,
+                        ahora)
+                .get(0, Boolean.class);
+    }
+
     /** La solicitud que ya espera por el mismo rol para la misma persona. */
     public Optional<UUID> asignacionPendiente(DSLContext dsl, UUID rolId, UUID usuarioId) {
         return dsl.select(S_ID)

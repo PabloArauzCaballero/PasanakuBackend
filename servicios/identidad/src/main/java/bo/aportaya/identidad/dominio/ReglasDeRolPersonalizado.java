@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.dominio;
 
 import bo.aportaya.plataforma.dominio.CodigoError;
+import java.time.Duration;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -33,6 +34,12 @@ public final class ReglasDeRolPersonalizado {
     public static final CodigoError ASIGNADO_QUEDARIA_EN_CONFLICTO = CodigoError.de(CU, 13);
     public static final CodigoError SOLICITUD_YA_RESUELTA = CodigoError.de(CU, 14);
     public static final CodigoError SOLICITUD_DESACTUALIZADA = CodigoError.de(CU, 15);
+    public static final CodigoError YA_HAY_OTRA_SOLICITUD = CodigoError.de(CU, 16);
+    public static final CodigoError TITULAR_DEL_ROL = CodigoError.de(CU, 17);
+    public static final CodigoError APROBADOR_SIN_CONFIRMAR = CodigoError.de(CU, 18);
+
+    /** Cuanto espera un pedido a la segunda persona. Pasado el plazo hay que pedirlo de nuevo (ADR-095, provisorio). */
+    public static final Duration VIGENCIA_DE_LA_SOLICITUD = Duration.ofDays(7);
 
     /** El ambito unico de un rol personalizado. */
     public static final String AMBITO = AmbitoDeRol.GLOBAL.name();

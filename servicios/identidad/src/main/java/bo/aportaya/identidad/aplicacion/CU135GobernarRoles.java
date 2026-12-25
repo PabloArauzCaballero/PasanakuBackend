@@ -49,6 +49,7 @@ public class CU135GobernarRoles {
     private final ReglasDeGobiernoDeRoles reglas;
     private final CambiosDeRoles cambios;
     private final AsignacionesPedidas asignaciones;
+    private final ReglasDeSegundaPersona segunda;
     private final Reloj reloj;
 
     public CU135GobernarRoles(
@@ -65,6 +66,7 @@ public class CU135GobernarRoles {
         this.eventos = new EventosDeRoles(outbox, reloj);
         this.reglas = new ReglasDeGobiernoDeRoles(roles, accesos, evidencias, datos);
         this.cambios = new CambiosDeRoles(roles);
+        this.segunda = new ReglasDeSegundaPersona(roles);
         this.asignaciones = new AsignacionesPedidas(datos, accesos, outbox, reloj);
         this.reloj = reloj;
     }
@@ -147,6 +149,7 @@ public class CU135GobernarRoles {
             Set<String> actuales = accesos.permisosDelRol(dsl, rolId);
             Set<String> agregados = ReglasDeGobiernoDeRoles.diferencia(p.permisos(), actuales);
             Set<String> quitados = ReglasDeGobiernoDeRoles.diferencia(actuales, p.permisos());
+            segunda.exigirQueNoSeaTitular(dsl, rolId, agregados, ctx, ahora);
             reglas.exigirQueNadieQuedeEnConflicto(dsl, rolId, p.permisos(), ahora);
 
             if (exigeCuatroOjos(agregados, riesgo)) {
@@ -220,6 +223,7 @@ public class CU135GobernarRoles {
         OffsetDateTime ahora = ahora();
         return datos.conContexto(ctx, dsl -> {
             FilaDeSolicitud fila = reglas.pendiente(dsl, solicitudId, ctx);
+            segunda.exigirQuePuedaAprobar(dsl, fila, ctx, ahora);
             Solicitud s = PropuestaDeRol.leer(fila);
             Map<String, String> riesgo = reglas.validarPermisos(dsl, s.permisos());
             if (!roles.resolver(dsl, solicitudId, "APROBADA", ctx.usuarioId(), motivo, ahora)) {
@@ -248,6 +252,7 @@ public class CU135GobernarRoles {
             Set<String> actuales = accesos.permisosDelRol(dsl, s.rolId());
             Set<String> agregados = ReglasDeGobiernoDeRoles.diferencia(s.permisos(), actuales);
             Set<String> quitados = ReglasDeGobiernoDeRoles.diferencia(actuales, s.permisos());
+            segunda.exigirQueNoSeaTitular(dsl, s.rolId(), agregados, ctx, ahora);
             reglas.exigirQueNadieQuedeEnConflicto(dsl, s.rolId(), s.permisos(), ahora);
             cambios.aplicarEdicion(dsl, s.rolId(), s.nombre(), s.descripcion(), agregados, quitados);
             eventos.emitir(

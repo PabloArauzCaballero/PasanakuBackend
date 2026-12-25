@@ -102,6 +102,9 @@ const ERRORES_CU135 = {
   ASIGNADO_QUEDARIA_EN_CONFLICTO: 'AP-CU135-13',
   SOLICITUD_YA_RESUELTA:        'AP-CU135-14',
   SOLICITUD_DESACTUALIZADA:     'AP-CU135-15',
+  YA_HAY_OTRA_SOLICITUD:        'AP-CU135-16',
+  TITULAR_DEL_ROL:              'AP-CU135-17',
+  APROBADOR_SIN_CONFIRMAR:      'AP-CU135-18',
 } as const;
 ```
 
@@ -121,7 +124,10 @@ const ERRORES_CU135 = {
 | `APROBADOR_ES_EL_PROPONENTE` | Quien propuso intentó resolver |
 | `ASIGNADO_QUEDARIA_EN_CONFLICTO` | Un titular vigente quedaría con un par incompatible |
 | `SOLICITUD_YA_RESUELTA` | La solicitud ya no está pendiente |
-| `SOLICITUD_DESACTUALIZADA` | Desde que se pidió dar el rol cambiaron sus permisos, venció el plazo o la persona ya no está activa |
+| `SOLICITUD_DESACTUALIZADA` | Pasaron siete días, quien lo pidió ya no está activo, cambiaron los permisos del rol, venció el plazo o la persona ya no está activa |
+| `YA_HAY_OTRA_SOLICITUD` | Hay un pedido del mismo rol para la misma persona con otro plazo u otra justificación, o vencido |
+| `TITULAR_DEL_ROL` | Quien tiene el rol propone o aprueba sumarle permisos |
+| `APROBADOR_SIN_CONFIRMAR` | Quien aprueba debe su acceso solo a quien pide, y ningún tercero lo confirmó |
 
 ### Contrato de eventos (bitácora) · forma v1
 

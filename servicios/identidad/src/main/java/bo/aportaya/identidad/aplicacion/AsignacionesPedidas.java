@@ -60,6 +60,7 @@ final class AsignacionesPedidas {
         asignar.exigirSinConflicto(dsl, pedida.usuarioId(), rolId, ahora);
         Optional<UUID> yaPedida = roles.asignacionPendiente(dsl, rolId, pedida.usuarioId());
         if (yaPedida.isPresent()) {
+            exigirQueSeaElMismo(dsl, yaPedida.get(), pedida, ahora);
             return yaPedida;
         }
         var rol = roles.rol(dsl, rolId).orElseThrow();
@@ -84,6 +85,24 @@ final class AsignacionesPedidas {
                         "solicitudId", solicitud.toString(),
                         "afectadoId", pedida.usuarioId().toString()));
         return Optional.of(solicitud);
+    }
+
+    /** Con otro plazo u otra razon, o ya vencido, no es el mismo pedido: decir que si dejaria aprobado algo distinto. */
+    private void exigirQueSeaElMismo(DSLContext dsl, UUID solicitud, AsignacionPedida nueva, OffsetDateTime ahora) {
+        Solicitud vieja = PropuestaDeRol.leer(roles.solicitud(dsl, solicitud).orElseThrow());
+        AsignacionPedida anterior = vieja.asignacion().orElseThrow();
+        boolean mismoPlazo = anterior.vigenteHasta()
+                .map(OffsetDateTime::toInstant)
+                .equals(nueva.vigenteHasta().map(OffsetDateTime::toInstant));
+        boolean vigente = !vieja.propuestaEn()
+                .plus(ReglasDeRolPersonalizado.VIGENCIA_DE_LA_SOLICITUD)
+                .isBefore(ahora);
+        if (!mismoPlazo || !vigente || !anterior.justificacion().equals(nueva.justificacion())) {
+            throw new ErrorDeNegocio(
+                    ReglasDeRolPersonalizado.YA_HAY_OTRA_SOLICITUD,
+                    "Ya hay un pedido de este rol para esa persona, con otro plazo u otra justificacion, o vencido. Otra"
+                            + " persona tiene que resolverlo antes de pedirlo de nuevo.");
+        }
     }
 
     /** La segunda persona aprobo: recien ahora se escribe la asignacion, a su nombre y con todas las reglas de nuevo. */

@@ -1,8 +1,10 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.ActoDeGobierno;
+import bo.aportaya.identidad.dominio.AmbitoDeRol;
 import bo.aportaya.identidad.dominio.FechaDeNacimientoDelOperador;
 import bo.aportaya.identidad.dominio.HechoDeAcceso;
+import bo.aportaya.identidad.dominio.RolesParaPersonalInterno;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio.Asignacion;
@@ -46,6 +48,7 @@ public class GestionarUsuariosInternos {
     private final UsuariosInternosRepositorio repositorio;
     private final RolesYPermisosRepositorio rolesYPermisos;
     private final GobiernoDeAccesosRepositorio gobierno;
+    private final AccesosRepositorio accesos;
     private final ReglasDeGobierno reglas;
     private final RetiroDeAccesos retiro;
     private final BitacoraDeAccesos bitacora;
@@ -68,6 +71,7 @@ public class GestionarUsuariosInternos {
         this.repositorio = repositorio;
         this.rolesYPermisos = rolesYPermisos;
         this.gobierno = gobierno;
+        this.accesos = accesos;
         this.reglas = reglas;
         this.retiro = new RetiroDeAccesos(accesos, gobierno);
         this.bitacora = new BitacoraDeAccesos(outbox, gobierno);
@@ -85,6 +89,7 @@ public class GestionarUsuariosInternos {
         FechaDeNacimientoDelOperador.exigirReal(entrada.getFechaNacimiento(), ahora.toLocalDate());
         return datos.conContexto(ctx, dsl -> {
             UUID rolId = repositorio.rolDelAlta(dsl, entrada);
+            exigirRolDePersonalInterno(dsl, rolId, entrada.getRolCodigo());
             // Un rol de riesgo alto no se da en el alta: la cuenta nace sin rol y lo aprueba otra persona (ADR-095).
             boolean rolPendiente = pedidas.haceFalta(dsl, rolId);
             UsuarioInternoDetalle detalle = repositorio.crear(dsl, entrada, ctx.usuarioId(), ahora, !rolPendiente);
@@ -108,6 +113,15 @@ public class GestionarUsuariosInternos {
             invitador.invitar(dsl, detalle.getUsuarioId(), ctx, motivo);
             return detalle;
         });
+    }
+
+    /** La misma lista blanca que la asignacion: ni participantes, ni socios, ni identidades de servicio (F1.L4.M10). */
+    private void exigirRolDePersonalInterno(DSLContext dsl, UUID rolId, String codigo) {
+        String ambito = accesos.ambitoDelRol(dsl, rolId).orElse("");
+        if (!AmbitoDeRol.GLOBAL.name().equals(ambito) || !RolesParaPersonalInterno.admite(codigo, ambito)) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "El rol " + codigo + " no esta en la lista de roles que se otorgan a personal interno");
+        }
     }
 
     /** F1.L4.M10: ¿ese id es de personal interno? Si no, la ruta responde 404 sin tocar nada. */
