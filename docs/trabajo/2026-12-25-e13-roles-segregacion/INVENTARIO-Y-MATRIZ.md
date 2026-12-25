@@ -23,10 +23,10 @@
 |---|---|---|
 | B-1 | **Los pares no ven todas las puertas.** Identidad agrega el código del rol a los permisos (`EmitirAcceso.java:93`) y hay rutas que piden el rol, no un permiso: 41 piden `ADMIN_PLATAFORMA`. Los pares solo comparan permisos | P0 |
 | B-2 | **Quien concilia también acredita.** `conciliarCustodia` y `acreditarRecarga` piden las dos el rol `TESORERIA` | P0 |
-| B-3 | **La base no valida los pares.** Solo el servicio los mira al asignar. Una escritura directa, o dos asignaciones a la vez, pueden dejar a alguien con las dos funciones | P0 |
+| B-3 | **La base no garantiza los pares.** Hoy los controla solo el servicio. El control nuevo (R-SEG-21) los garantiza en la base, por todos los caminos y también con cambios simultáneos | P0 |
 | B-4 | **`SUPER_ADMIN` y `ADMIN_PLATAFORMA` juntan lo incompatible:** administran accesos, restablecen credenciales, proponen y publican tarifas y tienen permisos de fondos. Ningún par lo prohíbe | P0 |
 | B-5 | **El correo y el teléfono del personal viajan completos** en el listado y la ficha (`UsuarioInternoMapeador`) | P0 |
-| B-6 | **Buscar sirve para adivinar.** El personal se busca por un pedazo del correo. El directorio de participantes confirma a quién pertenece un teléfono, y una búsqueda sin resultados no deja rastro | P0 |
+| B-6 | **La búsqueda de personas necesita más control.** El control nuevo: rastro de toda búsqueda sin guardar el dato buscado, tope por persona y coincidencia exacta en los datos de contacto | P0 |
 | B-7 | **Los avisos de seguridad no salen por correo.** Nadie registra el correo como canal verificado y `notificaciones` los suprime (lo halló E12). Hoy además solo se avisa al afectado y a `OFICIAL_CUMPLIMIENTO`; Sistemas no figura | P0 |
 | B-8 | En compras y presupuesto, la misma persona puede crear y aprobar: el servicio no lo compara y las tablas no guardan quién creó. Es de E14 | P1 |
 | B-9 | 21 de los 84 permisos no los menciona el código de ningún servicio (entre ellos `TESORERIA_OPERAR`, `PAGO_REEMBOLSAR`, `FONDO_ADMINISTRAR`). Prohibir juntarlos no protege nada hasta que una ruta los pida | P1 |
@@ -94,7 +94,8 @@ Los cuatro ojos por acto (otra persona aprueba esta operación puntual) siguen a
 3. **B-3:** disparador en la base sobre `asignacion_rol` y `rol_permiso`, con candado por persona para el caso simultáneo. Antes de
    activarlo, una consulta de solo lectura lista a quienes ya están en conflicto. No se revoca nada en silencio.
 4. **Excepción:** tabla propia con pedido, motivo, quién aprueba y vencimiento obligatorio. La aprueba alguien que no la pidió ni la
-   recibe. Vence sola y cierra la sesión.
+   recibe. La excepción **es** la asignación del segundo rol, con su vencimiento: al vencer cae ese rol y queda el de siempre. Las
+   reglas marcadas «Nunca» las rechaza la base aunque exista una excepción aprobada.
 5. **B-10:** un permiso de solo lectura, `LECTURA_GENERAL`, como alternativa en las lecturas del personal interno. No abre ninguna
    escritura. Una lectura solo lo acepta si su respuesta ya sale enmascarada.
 6. **B-5, B-6:** enmascarado en el servidor. Por contacto se busca solo por valor exacto, con límite por persona, rastro también sin
@@ -106,10 +107,16 @@ Los cuatro ojos por acto (otra persona aprueba esta operación puntual) siguen a
 9. **Vencimiento:** los permisos viajan en el token. Un token nunca dura más que el rol o la excepción que lo habilita, así que al vencer
    deja de valer sin esperar a la tarea programada.
 10. **Quién asigna qué:** nadie se asigna a sí mismo ni aprueba su excepción. Exigir «no otorgar lo que no tenés» no sirve acá: quien
-    administra accesos no debe tener permisos de dinero para poder darlos. Lo reemplazan dos personas para todo rol con riesgo `CRITICO`.
+    administra accesos no debe tener permisos de dinero para poder darlos. Lo reemplazan dos personas para dar cualquier rol con un
+    permiso `ALTO` o `CRITICO`, el mismo umbral que CU-135. Quien aprueba no pidió ni recibe.
 11. **Caminos indirectos:** el disparador calcula la unión de todos los roles vigentes. Cambiar los permisos de un rol, reactivar una
     asignación o alargar su vigencia pasan por el mismo control. No hay roles heredados ni permisos sueltos.
-12. **Aviso sin destinatarios:** si no queda ningún superusuario activo con correo, el hecho ocurre igual, queda registrado y se
+12. **Lista cerrada de avisos:** dar o quitar un rol `ALTO` o `CRITICO`; excepción pedida, aprobada y vencida; alta, baja, suspensión y
+    reactivación de un operador; cambio de permisos de un rol; restablecer una clave o un autenticador; revelar un dato; cambio del
+    correo de un superusuario, que se avisa también al correo anterior. El asunto tampoco lleva datos.
+13. **Nombre completo:** la ficha del participante lo devuelve entero. En la parte B sale abreviado, como en el listado.
+14. **Auditoría:** la fila 11 rige también para `AUDITOR_READONLY`, y las asignaciones vigentes de los duplicados entran en el control.
+15. **Aviso sin destinatarios:** si no queda ningún superusuario activo con correo, el hecho ocurre igual, queda registrado y se
     enciende la alarma. No se bloquea una baja urgente porque falle un correo.
 
 ### Permisos para el ERP (pedido de E14)

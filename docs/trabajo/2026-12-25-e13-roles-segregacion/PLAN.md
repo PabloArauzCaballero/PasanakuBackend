@@ -2,13 +2,18 @@
 
 - Fecha: 2026-12-25 · Rama: `claude/e13-roles-segregacion-20261225` · Repos: este · Predecesor: #993 (E12) · ADR-095 · Revisa: R6
 - Resultado observable: cada área entra con su rol, ve los datos de otras personas enmascarados y nadie puede juntar dos funciones incompatibles, ni por pantalla ni por la base.
-- Kill-test: con `svc_identidad`, insertar en `asignacion_rol` un segundo rol que complete un par. Si entra, esto no está hecho.
+- Kill-test: `CU08SegregacionEnLaBaseTest`, que corre con `svc_identidad`. Si un caso no se rechaza, esto no está hecho.
 
 ## Alcance
 - IN: catálogo de roles, permisos y pares; asignación y excepciones; padrón, revelación y descargas; avisos a Sistemas; revisión de accesos; sus pantallas.
 - OUT: autenticador e invitación (E12), cuatro ojos de ERP (E14), registro de asientos (E15), servidores, TEST y fusiones.
 - Hallazgos, matriz y decisiones técnicas: [INVENTARIO-Y-MATRIZ.md](INVENTARIO-Y-MATRIZ.md).
 - Ambigüedades: D-1 a D-8 de ese documento, a confirmar con el usuario (`DECISION_REQUIRED`). Supuesto mientras tanto: la recomendación escrita ahí.
+
+## Entregas
+Orden pedido por la orquestadora el 2026-12-25. **Parte A** (primer pase, obligatoria antes de producción): H1.S2.M1 a M3, H1.S2.M6, H1.S3, H2.S1.M1,
+H2.S1.M2, H2.S1.M6, H3.S1.M1 a M3 y H1.S1.M4. **Parte B**: el resto, con D-1 a D-8 provisorias. No se le quita ninguna capacidad a los dos
+superadministradores sin el sí del usuario.
 
 ## H0 — Inventario y propuesta
 **CA:** Dado el pedido, cuando la orquestadora lee la propuesta, entonces sabe qué hay, qué falta y qué tiene que decidir el usuario.
@@ -34,16 +39,18 @@
 | H1.S1.M1 | ADR-095 y casos de uso | La decisión y sus alternativas están escritas | `scripts` de control de la bóveda en verde | TODO |
 | H1.S1.M2 | Permisos nuevos, pares y concesiones corregidas | Ningún rol interno junta un par | prueba de semilla en verde; segunda corrida inserta 0 | TODO |
 | H1.S1.M3 | Duplicados fuera de las asignaciones nuevas | No se ofrecen, y las asignaciones vigentes siguen valiendo | `integrationTest` de roles asignables | TODO |
+| H1.S1.M4 | Permisos de tablero por área, para E16 | Cada área lee el suyo; `AUDITORIA_LEER` sigue igual hasta que E16 cambie sus rutas | prueba de semilla | TODO |
 
 ### H1.S2 — Rechazo en servidor y base
 **CA:** ningún camino de escritura evita la regla. **DoD:** kill-test rechazado. **Estado:** TODO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Consulta de conflictos ya existentes | Lista los casos sin escribir nada | correrla sobre datos con un conflicto sembrado | TODO |
-| H1.S2.M2 | Disparador en la base | El kill-test falla con `svc_identidad` | `integrationTest` con rol real | TODO |
-| H1.S2.M3 | Dos asignaciones simultáneas | Entra una sola | prueba de concurrencia real | TODO |
+| H1.S2.M1 | Consulta de conflictos ya existentes | Lista los casos sin escribir nada | correrla sobre datos con un conflicto sembrado | HECHO |
+| H1.S2.M2 | Disparador en la base | La base rechaza cada caso del kill-test | `integrationTest` con rol real | HECHO |
+| H1.S2.M3 | Dos asignaciones simultáneas | Entra una sola | prueba de concurrencia real | HECHO |
 | H1.S2.M4 | Excepción temporal con segunda persona | Sin aprobación o vencida, se rechaza | `integrationTest` | TODO |
+| H1.S2.M6 | Dos personas para dar un rol `ALTO` o `CRITICO` | Con una sola persona queda pendiente | `integrationTest` | TODO |
 | H1.S2.M5 | Pantalla de asignación y excepciones | Muestra el conflicto antes de enviar | prueba de pantalla y capturas miradas | TODO |
 
 ### H1.S3 — Puertas por permiso
@@ -66,6 +73,7 @@
 |---|---|---|---|---|
 | H2.S1.M1 | Correo y teléfono del personal enmascarados | La respuesta no contiene el dato sembrado | `webTest` | TODO |
 | H2.S1.M2 | Búsqueda que no permite adivinar | Un fragmento no encuentra; sin resultados queda rastro; hay límite | `integrationTest` | TODO |
+| H2.S1.M6 | Tope de búsquedas por persona | Pasado el tope responde 429 | `integrationTest` | TODO |
 | H2.S1.M3 | Descarga enmascarada y con rastro | El archivo no trae el dato y hay una fila por persona | `integrationTest` | TODO |
 | H2.S1.M4 | `LECTURA_GENERAL` | Abre las lecturas y recibe 403 en toda escritura | matriz negativa por rol | TODO |
 | H2.S1.M5 | Pantalla del padrón | Los cuatro estados, tres anchos y dos temas | capturas miradas | TODO |
