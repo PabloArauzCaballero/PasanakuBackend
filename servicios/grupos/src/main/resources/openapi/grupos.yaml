@@ -8,14 +8,15 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 3.3.0
+  version: 3.5.0
   description: >-
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
-    3.3.0 (2026-12-25, compatible): solicitarRetiro suma AP-CU65-06 CUOTA_VENCIDA, con `monto` y `moneda` en `detalle`, y 503
+    3.5.0 (2026-12-25, compatible): solicitarRetiro suma AP-CU65-06 CUOTA_VENCIDA, con `monto` y `moneda` en `detalle`, y 503
     AP-CU65-07 si `aportes` no contesta; antes, sin respuesta, el retiro pasaba como si no debiera nada. traspasarCupo cuenta
-    tambien la cuota vencida que esta en gracia.
+    tambien la cuota vencida que esta en gracia. Se AGREGA consultarPreviaDeRetiro: lo que se le devolveria y desde cuando,
+    antes de pedirlo.
 
     3.2.0 (2026-12-25, compatible): se AGREGA listarMisRetirosDeGrupos: que pasa con lo que aporto quien se fue y desde
     cuando puede esperarlo (CU-65, CU-215).
@@ -617,6 +618,34 @@ paths:
           # AP-CU65-07 CUOTAS_NO_DISPONIBLES: aportes no contesto; no se retiro a nadie y se puede reintentar
         '403':
           description: Quien llama no es participante activo del grupo, o el `participanteId` deprecado no es el suyo (AP-SEG-01)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /grupos/{grupoId}/retiros/previa:
+    get:
+      operationId: consultarPreviaDeRetiro     # CU-65
+      summary: Que pasaria si me retiro ahora, sin pedirlo
+      description: >-
+        Solo lo propio. No escribe nada y usa la misma cuenta que `solicitarRetiro`: si no puede irse, responde el mismo rechazo.
+        `montoADevolver` es lo que aporto; el importe final sale del libro al cerrar el grupo y puede ser menor, nunca mayor.
+        `desde` es la fecha prevista de la ultima entrega, no una promesa.
+      parameters:
+        - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Puede irse, y como quedaria
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PreviaDeRetiro' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # Los mismos de solicitarRetiro: AP-CU65-01, 02, 04, 05 y 06
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+          # AP-CU65-07 CUOTAS_NO_DISPONIBLES
+        '403':
+          description: Quien llama no es participante del grupo (AP-SEG-01)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -1504,6 +1533,15 @@ components:
       properties:
         solicitudId: { type: string, format: uuid }
         posicion:    { type: string, enum: [ACREEDORA, DEUDORA, NEUTRA] }
+    PreviaDeRetiro:
+      type: object
+      additionalProperties: false
+      required: [posicion, momento]
+      properties:
+        posicion:  { type: string, enum: [ACREEDORA, NEUTRA] }
+        momento:   { type: string, enum: [AL_INSTANTE, AL_CIERRE] }
+        montoADevolver: { $ref: '#/components/schemas/Dinero' }
+        desde:     { type: string, format: date, description: Solo con AL_CIERRE }
     MiRetiroDeGrupo:
       type: object
       additionalProperties: false

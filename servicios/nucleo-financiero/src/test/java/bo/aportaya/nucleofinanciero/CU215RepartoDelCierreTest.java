@@ -169,7 +169,7 @@ class CU215RepartoDelCierreTest extends BaseDeReparto {
 
     @Test
     @DisplayName(
-            "rechaza: R-BIL-41, la base no admite un segundo pago por la misma entrega ni uno pagado sin su transaccion")
+            "rechaza: R-BIL-50, la base no admite un segundo pago por la misma entrega ni uno pagado sin su transaccion")
     void laBaseLoSostiene() {
         var c = cicloConRetiro();
         repartir(aviso(c, "100.00"));

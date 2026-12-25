@@ -34,8 +34,11 @@ class SalidasDelGrupoTest {
                     .toList();
             assertThat(quienes).containsExactly("RetiroRepositorio.java", "TraspasoRepositorio.java");
         }
-        String pagina = leer(codigo.resolve("bo/aportaya/grupos/web/GruposController.java"));
-        assertThat(pagina).contains("estadoDePagosSiResponde(participanteId)").contains("saliente.vencido()");
+        Path paquete = codigo.resolve("bo/aportaya/grupos");
+        assertThat(leer(paquete.resolve("web/GruposController.java")))
+                .contains("cu65.solicitar(", "pagosParaIrse(participanteId)", "saliente.vencido()");
+        assertThat(leer(paquete.resolve("web/RutasDelGrupo.java"))).contains("estadoDePagosSiResponde(participanteId)");
+        assertThat(leer(paquete.resolve("aplicacion/CU65Retirarse.java"))).contains("EvaluacionDeRetiro.de(");
     }
 
     private static String leer(Path p) {

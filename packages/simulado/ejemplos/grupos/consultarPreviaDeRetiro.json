@@ -1,0 +1,53 @@
+{
+  "servicio": "grupos",
+  "operacion": "consultarPreviaDeRetiro",
+  "metodo": "get",
+  "ruta": "/grupos/{grupoId}/retiros/previa",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "posicion": "ACREEDORA",
+        "momento": "AL_INSTANTE",
+        "aDevolver": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "desde": "2026-01-15"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "posicion": "ACREEDORA",
+        "momento": "AL_INSTANTE",
+        "aDevolver": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "desde": "2026-01-15"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "posicion": "ACREEDORA",
+        "momento": "AL_INSTANTE",
+        "aDevolver": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "desde": "2026-01-15"
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU65-01",
+        "mensaje": "Participante no activo",
+        "detalle": {},
+        "trazaId": "traza-consultarPreviaDeRetiro-rechazo"
+      }
+    }
+  }
+}

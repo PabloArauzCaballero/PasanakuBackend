@@ -3809,7 +3809,7 @@ DROP POLICY IF EXISTS pol_reverso_sin_recargo_alta ON reverso_sin_recargo;
 CREATE POLICY pol_reverso_sin_recargo_alta ON reverso_sin_recargo
   FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
 
--- R-BIL-41 · el reparto al terminar el grupo (CU-215)
+-- R-BIL-50 · el reparto al terminar el grupo (CU-215)
 CREATE UNIQUE INDEX IF NOT EXISTS uq_reparto_del_cierre_referencia
   ON reparto_del_cierre (tipo, referencia_id);
 ALTER TABLE reparto_del_cierre DROP CONSTRAINT IF EXISTS ck_reparto_del_cierre_pagado;

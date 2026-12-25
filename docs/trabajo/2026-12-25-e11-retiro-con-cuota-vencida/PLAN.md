@@ -28,6 +28,7 @@
 | H1.S1.M3 | Si `aportes` no responde, no se retira a nadie | 503 AP-CU65-07 | `*GruposRetiroWebTest*` | HECHO |
 | H1.S1.M4 | El traspaso tampoco la saltea | Rechazo de CU-64 por mora | `*TraspasoKycDelEntranteWebTest*` | HECHO |
 | H1.S1.M5 | Un camino nuevo que saque a alguien hace fallar una prueba | Lista cerrada de quienes escriben una salida | `test --tests '*SalidasDelGrupo*'` | HECHO |
+| H1.S1.M7 | Antes de pedirlo, la persona ve cuánto se le devolvería y desde cuándo (pedido de la orquestadora) | La misma cuenta que el pedido; no escribe; nadie ve la ajena | `*CU65RetiroConCuotaVencida*`, `*GruposRetiroWebTest*` | A MEDIAS: corriendo |
 | H1.S1.M6 | Regresión, controles y PR | 0 fallos | suites y URL | A MEDIAS: regresión y controles en verde; falta abrir el PR, que espera turno |
 
 ## Riesgos y bloqueos previstos

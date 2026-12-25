@@ -150,6 +150,16 @@ public class RetiroRepositorio {
             java.math.BigDecimal porAbrir,
             String moneda) {}
 
+    public Optional<java.time.LocalDate> ultimaEntregaPrevista(DSLContext dsl, UUID participanteId) {
+        return Optional.ofNullable(dsl.fetchOne(
+                        """
+                        SELECT max(pe.fecha_entrega_prevista) AS desde FROM grupos.periodo pe
+                         WHERE pe.grupo_id = (SELECT p.grupo_id FROM grupos.participante p WHERE p.id = ?)
+                        """,
+                        participanteId)
+                .get("desde", java.time.LocalDate.class));
+    }
+
     /** Toma los turnos de esta persona: el aviso de que cobro espera, y {@link #cicloDe} lee lo que de verdad paso. */
     public void tomarSusTurnos(DSLContext dsl, UUID participanteId) {
         dsl.fetch(

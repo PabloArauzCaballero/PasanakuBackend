@@ -29592,6 +29592,124 @@
     }
   },
   {
+    "id": "grupos-consultarPreviaDeRetiro",
+    "servicio": "grupos",
+    "metodo": "GET",
+    "ruta": "/grupos/{grupoId}/retiros/previa",
+    "operationId": "consultarPreviaDeRetiro",
+    "modulo": "grupos",
+    "cu": null,
+    "proposito": "Que pasaria si me retiro ahora, sin pedirlo",
+    "explicacionNegocio": "Solo lo propio. No escribe nada y usa la misma cuenta que `solicitarRetiro`: si no puede irse, responde el mismo rechazo. `montoADevolver` es lo que aporto; el importe final sale del libro al cerrar el grupo y puede ser menor, nunca mayor. `desde` es la fecha prevista de la ultima entrega, no una promesa.",
+    "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `consultarPreviaDeRetiro`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "grupos",
+        "tabla": "grupo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `grupo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarPreviaDeRetiro",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro grupoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PreviaDeRetiro",
+      "campos": [
+        {
+          "nombre": "posicion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACREEDORA, NEUTRA",
+          "descripcion": "Campo posicion de la operación"
+        },
+        {
+          "nombre": "momento",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: AL_INSTANTE, AL_CIERRE",
+          "descripcion": "Campo momento de la operación"
+        },
+        {
+          "nombre": "montoADevolver",
+          "tipo": "Dinero",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo montoADevolver de la operación"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo con AL_CIERRE"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "posicion": "ACREEDORA",
+      "momento": "AL_INSTANTE",
+      "montoADevolver": {
+        "monto": {},
+        "moneda": {}
+      },
+      "desde": "2026-10-20"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Puede irse, y como quedaria",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Quien llama no es participante del grupo (AP-SEG-01)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "Un servicio del que depende la decision no contesto (503, no 422: la persona no hizo nada mal). La operacion fallo cerrada y no dejo efecto; reintentar es seguro despues de `Retry-After` segundos.",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "creacion-y-sorteo-grupo",
+      "nombre": "Crear el grupo, llenarlo y fijar el orden de cobro",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "grupos-traspasarCupo",
     "servicio": "grupos",
     "metodo": "POST",

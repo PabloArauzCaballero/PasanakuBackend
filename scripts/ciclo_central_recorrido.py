@@ -1208,6 +1208,27 @@ PASOS = [("P1", paso1_alta_y_kyc), ("P2", paso2_organizador_y_grupo), ("P3", pas
          ("Cuadre", cuadre_final), ("P7", paso7_periodo2), ("Traza", traza_de_punta_a_punta),
          ("Traza·id invalido", traza_invalida), ("Reversa", reversa_del_aporte), ("B-58", rotulo_del_cobro)]
 
+def nadie_sale_debiendo(gid: str, tk: str, periodo: str, participante: str) -> None:
+    """E11 · la persona ve como quedaria sin pedirlo; con la cuota vencida, aunque este en gracia, ni la previa ni el pedido la dejan
+    salir. DOBLE DECLARADO del reloj: su cuota vence ayer y despues vuelve a su fecha."""
+    previa = http("GET", f"/grupos/{gid}/retiros/previa", token=tk, etiqueta="CU-65 como quedaria si me voy")
+    suya = f"periodo_id = '{periodo}' AND participante_id = '{participante}'"
+    fecha = uno(f"SELECT fecha_vencimiento FROM aportes.obligacion_aporte WHERE {suya}")
+    sql(f"UPDATE aportes.obligacion_aporte SET fecha_vencimiento = (now() AT TIME ZONE 'America/La_Paz')::date - 1 WHERE {suya}")
+    no_ve = http("GET", f"/grupos/{gid}/retiros/previa", token=tk, etiqueta="LIMITE previa con la cuota vencida en gracia")
+    no_sale = http("POST", f"/grupos/{gid}/retiros", token=tk, idem=True, cuerpo={"motivo": "me mudo de ciudad"},
+                   etiqueta="INVALIDO CU-65 irse con la cuota vencida en gracia")
+    estado, cuota = sql(f"SELECT p.estado, o.estado FROM grupos.participante p JOIN aportes.obligacion_aporte o ON o.participante_id = p.id "
+                        f"WHERE p.id = '{participante}' AND o.periodo_id = '{periodo}'")[0]
+    sql(f"UPDATE aportes.obligacion_aporte SET fecha_vencimiento = '{fecha}' WHERE {suya}")
+    ok = (previa.estado == 200 and previa.get("montoADevolver", {}).get("monto") == "100.00" and previa.get("momento") == "AL_CIERRE"
+          and previa.get("desde") and [(r.estado, r.get("codigo")) for r in (no_ve, no_sale)] == [(422, "AP-CU65-06")] * 2
+          and (no_sale.get("detalle") or {}).get("monto") == "100.00" and estado == "ACTIVO")
+    B.veredicto("P8·nadie sale debiendo", "PASS" if ok else "FAIL",
+                f"previa {previa.estado} {previa.get('montoADevolver')} {previa.get('momento')} desde {previa.get('desde')}; con la cuota vencida "
+                f"({cuota}) previa {no_ve.estado} {no_ve.get('codigo')} y pedido {no_sale.estado} {no_sale.get('codigo')} {no_sale.get('detalle')}; sigue {estado}")
+
+
 def paso8_alguien_se_va(prep: dict) -> None:
     """P8 · E11: quien tiene el turno 3 se va sin haber cobrado, con el periodo 2 abierto y SU CUOTA SIN PAGAR. Deja de deberla y no
     pasa a mora; con la de los demas el periodo se completa y el turno 2 se entrega. Despues los otros dos PAGAN el periodo de
@@ -1227,6 +1248,7 @@ def paso8_alguien_se_va(prep: dict) -> None:
                       FROM grupos.periodo WHERE id = '{per2}') d WHERE p.grupo_id = '{gid}'""")
     esperar(f"SELECT count(*) FROM aportes.obligacion_aporte WHERE periodo_id = '{per2}'", lambda v: v is not None and int(v) >= 3, 150)
     esperar_cuotas_confirmadas(gid)
+    nadie_sale_debiendo(gid, tk3, per2, part3)
     ret = http("POST", f"/grupos/{gid}/retiros", token=tk3, idem=True, cuerpo={"motivo": "me mudo de ciudad"}, etiqueta="CU-65 se va sin haber cobrado")
     suya = esperar(f"SELECT estado FROM aportes.obligacion_aporte WHERE periodo_id = '{per2}' AND participante_id = '{part3}'", lambda v: v == "ANULADO", 60, 2)
     mis = http("GET", "/grupos/mis-retiros", token=tk3, etiqueta="CU-65 que pasa con lo que aporte").get("items") or []

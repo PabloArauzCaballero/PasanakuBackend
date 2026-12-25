@@ -91,6 +91,9 @@ class GruposRetiroWebTest {
     private ConsultarMisRetirosDeGrupos misRetiros;
 
     @MockitoBean
+    private bo.aportaya.grupos.aplicacion.VerAntesDeRetirarse previas;
+
+    @MockitoBean
     private HechosDeOtrosServicios afuera;
 
     private ResultActions retirar(RequestPostProcessor quien, String cuerpo) throws Exception {
@@ -221,5 +224,42 @@ class GruposRetiroWebTest {
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.codigo").value("AP-CU65-07"));
         org.mockito.Mockito.verifyNoInteractions(cu65);
+    }
+
+    @Test
+    @DisplayName("previa · dice cuanto, cuando y desde cuando sin pedir el retiro")
+    void previa() throws Exception {
+        titularEnElGrupo();
+        when(previas.calcular(any(), any()))
+                .thenReturn(new bo.aportaya.grupos.aplicacion.VerAntesDeRetirarse.Previa(
+                        new PosicionAlRetirarse(
+                                PosicionAlRetirarse.Tipo.ACREEDORA,
+                                Dinero.de(new BigDecimal("500.00"), Moneda.BOB),
+                                PosicionAlRetirarse.Momento.AL_CIERRE_DEL_CICLO),
+                        Optional.of(java.time.LocalDate.parse("2027-02-28"))));
+        mvc.perform(get("/grupos/{g}/retiros/previa", GRUPO).with(Sesiones.como("PARTICIPANTE")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.posicion").value("ACREEDORA"))
+                .andExpect(jsonPath("$.momento").value("AL_CIERRE"))
+                .andExpect(jsonPath("$.montoADevolver.monto").value("500.00"))
+                .andExpect(jsonPath("$.montoADevolver.moneda").value("BOB"))
+                .andExpect(jsonPath("$.desde").value("2027-02-28"));
+        verifyNoInteractions(cu65);
+    }
+
+    @Test
+    @DisplayName("previa · sin sesion 401, sin permiso 403, de un grupo ajeno 403 y sin aportes 503")
+    void previaAjena() throws Exception {
+        titularEnElGrupo();
+        mvc.perform(get("/grupos/{g}/retiros/previa", GRUPO)).andExpect(status().isUnauthorized());
+        mvc.perform(get("/grupos/{g}/retiros/previa", GRUPO).with(Sesiones.sinPermisos()))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/grupos/{g}/retiros/previa", GRUPO).with(Sesiones.comoOtro("PARTICIPANTE")))
+                .andExpect(status().isForbidden());
+        when(afuera.estadoDePagosSiResponde(PROPIO)).thenReturn(Optional.empty());
+        mvc.perform(get("/grupos/{g}/retiros/previa", GRUPO).with(Sesiones.como("PARTICIPANTE")))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.codigo").value("AP-CU65-07"));
+        verifyNoInteractions(previas);
     }
 }

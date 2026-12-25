@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class RepartoRepositorio {
 
-    /** {@code false} si ya estaba anotado: hay uno solo por entrega y uno por retiro (R-BIL-41). */
+    /** {@code false} si ya estaba anotado: hay uno solo por entrega y uno por retiro (R-BIL-50). */
     public boolean anotar(
             DSLContext dsl,
             UUID grupoId,
