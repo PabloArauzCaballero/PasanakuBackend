@@ -40,7 +40,8 @@
 #   AP-CU26-05  FUERA_DE_ALCANCE      · reservado
 #   AP-CU26-06  DEUDA_YA_SALDADA      · reservado
 #   AP-CU26-08  AVAL_RETIRADO         · 410: el aval entre participantes se elimino (P-03, F2.L2.M04)
-#   AP-CU26-07  RECLAMO_EN_CURSO      · la persona tiene un reclamo que frena (o cumplimiento no contesto): H13.S1.M6
+#   AP-CU26-07  RECLAMO_EN_CURSO      · la persona tiene un reclamo que frena: H13.S1.M6
+#   AP-CU26-09  RECLAMO_SIN_CONFIRMAR · reservado: cumplimiento no contesto (503); la ejecucion se retiro
 #
 # CU-27 · Restringir al deudor
 #   AP-CU27-01  SIN_CAUSA_VIGENTE     · el expediente no existe
@@ -50,7 +51,8 @@
 #   AP-CU27-05  NIVEL_DESPROPORCIONADO · reservado
 #   AP-CU27-06  —                     · quien aplica es el restringido (R-SEG-04)
 #   AP-CU27-08  INCUMPLIMIENTO_NO_FIRME · el expediente aun esta en descargo o apelacion: no se sanciona antes de FIRME (H3.S6.M1)
-#   AP-CU27-07  RECLAMO_EN_CURSO      · la persona tiene un reclamo que frena (o cumplimiento no contesto): H13.S1.M6
+#   AP-CU27-07  RECLAMO_EN_CURSO      · la persona tiene un reclamo que frena: H13.S1.M6
+#   AP-CU27-09  RECLAMO_SIN_CONFIRMAR · cumplimiento no contesto si lo tiene: no se restringe (503, reintentable)
 #
 # CU-29 · Devolver los aportes del fondo
 #   AP-CU29-01  COBERTURA_EN_CURSO    · el grupo no termino, o carrera perdida
@@ -100,7 +102,7 @@
 openapi: 3.1.0
 info:
   title: garantia
-  version: 5.2.0
+  version: 5.3.0
   description: >-
     Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -139,6 +141,9 @@ info:
     llama (busqueda en apps/, packages/ y clientes/: solo el ejemplo del simulador, retirado en este cambio). La
     cobertura la aplica el sistema con el fondo del grupo (modelo A); `AP-CU23-14` queda reservado. `ejecutarAval` y
     `devolverFondo` siguen `deprecated` con 410 (1.1.0).
+
+    5.3.0 (2026-12-25, compatible) · `restringirDeudor` separa «hay un reclamo» (422 AP-CU27-07) de «no se pudo confirmar»
+    (503 AP-CU27-09, con `Retry-After`): antes los dos eran AP-CU27-07. En ninguno de los dos se aplica nada.
 
     5.0.0 (2026-12-10) · H3.S1.M1 (dec9 lote5; decision de Pablo de que cada cifra la afirma su dueno, a confirmar con
     Pablo), INCOMPATIBLE (96.4.1): `EntradaDeclaracion` pierde `montoInvolucrado` y `diasMora`. `garantia` los lee de
@@ -545,6 +550,11 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaRestriccion' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '503':
+          description: Cumplimiento no contesto si la persona tiene un reclamo en curso (AP-CU27-09). No se aplico nada; reintentable
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /cobranza/restricciones/{restriccionId}/levantamiento:
     post:

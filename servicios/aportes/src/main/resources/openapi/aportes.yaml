@@ -20,6 +20,7 @@
 #   AP-CU21-18  PAGO_EN_PROCESO        · esa cuota ya tiene un pago esperando el debito (3.0.0)
 #   AP-CU21-19  SALDO_COMPROMETIDO     · el saldo no alcanza para esta y para otra que esta en proceso (3.0.0)
 #   AP-CU21-16  PAGO_AUTOMATICO_NO_DISPONIBLE · todavia no cobra ninguna cuota: no se deja encender (2.4.0)
+#   AP-CU21-20  OBLIGACION_INEXISTENTE · 404: la obligacion que pregunta otro servicio no existe (3.2.0)
 #   AP-CU21-04  PERIODO_CERRADO       · el periodo del grupo ya no admite cobros
 #
 # CU-19 · Reembolsar un pago y atender una disputa
@@ -71,10 +72,13 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 3.1.0
+  version: 3.2.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    3.2.0 (2026-12-25, compatible) · el 404 de `consultarObligacionParaDeclaracion` lleva cuerpo con AP-CU21-20, como ya decia el
+    contrato: salia vacio. Quien pregunta puede distinguirlo de una ruta que falta.
 
     3.1.0 (2026-12-25, compatible) · `consultarEstadoDelParticipante` suma `vencido`: lo que ya paso su fecha, tambien en gracia; y
     `pagoEnProceso`.
@@ -792,7 +796,7 @@ paths:
         (regla 98.1.1 y 91.1.5: el dueno del dato es aportes). `saldoPendiente` es el generado de la obligacion (esperado +
         recargo - pagado - condonado - cubierto), cadena decimal exacta; `diasMora` es el que aportes guarda. La moneda
         viaja al lado del importe (regla 91.1.2). Exige la identidad de servicio SERVICIO_GARANTIA (ADR-024). Una
-        obligacion inexistente es 404. Version 2.2.0 del contrato (aditiva).
+        obligacion inexistente es 404 con AP-CU21-20; cualquier otro 404 no dice nada de la obligacion.
       parameters:
         - name: obligacionId
           in: path
@@ -815,7 +819,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '404':
-          description: La obligacion no existe
+          description: La obligacion no existe (AP-CU21-20)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }

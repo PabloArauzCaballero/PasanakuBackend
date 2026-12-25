@@ -1073,7 +1073,7 @@
             }
           ]
         },
-        "description": "## Restringir al deudor\n\nUna restriccion vigente por usuario (R-GAR-05). **No le cierra la puerta a pagar ni a ver su estado**: bloquear al deudor de todo, incluido el camino para regularizarse, garantiza que no se regularice.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `restringirDeudor` |\n| **Ruta** | `POST /api/v1/incumplimientos/{expedienteId}/restriccion` |\n| **Permiso** | `SERVICIO_GARANTIA` |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Restringir al deudor\n\nUna restriccion vigente por usuario (R-GAR-05). **No le cierra la puerta a pagar ni a ver su estado**: bloquear al deudor de todo, incluido el camino para regularizarse, garantiza que no se regularice.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `restringirDeudor` |\n| **Ruta** | `POST /api/v1/incumplimientos/{expedienteId}/restriccion` |\n| **Permiso** | `SERVICIO_GARANTIA` |\n| **Respuestas** | `201`, `422`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"nivel\": \"OBSERVACION\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"duracionDias\": 1\n}",
@@ -1092,7 +1092,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 422];",
+              "const esperadas = [201, 422, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",

@@ -2201,6 +2201,12 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU21-20",
+        "http": 404,
+        "condicion": "OBLIGACION_INEXISTENTE · 404: la obligacion que pregunta otro servicio no existe (3.2.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU21-04",
         "http": null,
         "condicion": "PERIODO_CERRADO · el periodo del grupo ya no admite cobros",
@@ -2876,7 +2882,7 @@
     "modulo": "aportes",
     "cu": null,
     "proposito": "Lo que aportes afirma de una obligacion para declarar un incumplimiento (saldo y dias de mora)",
-    "explicacionNegocio": "Lo que `garantia` necesita para declarar un incumplimiento sin que el cliente afirme el monto ni los dias de mora (regla 98.1.1 y 91.1.5: el dueno del dato es aportes). `saldoPendiente` es el generado de la obligacion (esperado + recargo - pagado - condonado - cubierto), cadena decimal exacta; `diasMora` es el que aportes guarda. La moneda viaja al lado del importe (regla 91.1.2). Exige la identidad de servicio SERVICIO_GARANTIA (ADR-024). Una obligacion inexistente es 404. Version 2.2.0 del contrato (aditiva).",
+    "explicacionNegocio": "Lo que `garantia` necesita para declarar un incumplimiento sin que el cliente afirme el monto ni los dias de mora (regla 98.1.1 y 91.1.5: el dueno del dato es aportes). `saldoPendiente` es el generado de la obligacion (esperado + recargo - pagado - condonado - cubierto), cadena decimal exacta; `diasMora` es el que aportes guarda. La moneda viaja al lado del importe (regla 91.1.2). Exige la identidad de servicio SERVICIO_GARANTIA (ADR-024). Una obligacion inexistente es 404 con AP-CU21-20; cualquier otro 404 no dice nada de la obligacion.",
     "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `consultarObligacionParaDeclaracion`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -3009,7 +3015,7 @@
       {
         "codigo": "HTTP_404",
         "http": 404,
-        "condicion": "La obligacion no existe",
+        "condicion": "La obligacion no existe (AP-CU21-20)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -27184,7 +27190,13 @@
       {
         "codigo": "AP-CU27-07",
         "http": null,
-        "condicion": "RECLAMO_EN_CURSO · la persona tiene un reclamo que frena (o cumplimiento no contesto): H13.S1.M6",
+        "condicion": "RECLAMO_EN_CURSO · la persona tiene un reclamo que frena: H13.S1.M6",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU27-09",
+        "http": 503,
+        "condicion": "RECLAMO_SIN_CONFIRMAR · cumplimiento no contesto si lo tiene: no se restringe (503, reintentable)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -27574,6 +27586,12 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "Cumplimiento no contesto si la persona tiene un reclamo en curso (AP-CU27-09). No se aplico nada; reintentable",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

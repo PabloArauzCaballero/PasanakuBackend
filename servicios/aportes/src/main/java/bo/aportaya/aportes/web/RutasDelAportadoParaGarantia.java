@@ -6,6 +6,7 @@ import bo.aportaya.aportes.aplicacion.ConsultarAportadoDelGrupo;
 import bo.aportaya.aportes.aplicacion.ConsultarObligacionParaDeclaracion;
 import bo.aportaya.aportes.aplicacion.ConsultarObligacionesDelParticipante;
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
+import bo.aportaya.aportes.aplicacion.ObligacionInexistente;
 import bo.aportaya.aportes.web.generado.modelo.AportadoDeUnParticipante;
 import bo.aportaya.aportes.web.generado.modelo.AportadoDelGrupo;
 import bo.aportaya.aportes.web.generado.modelo.AportadoEnUnaMoneda;
@@ -68,7 +69,7 @@ abstract class RutasDelAportadoParaGarantia extends RutasDeObligacionesDelPartic
                         .diasMora(o.diasMora())
                         .estado(o.estado()))
                 .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .orElseThrow(ObligacionInexistente::new);
     }
 
     /** CU-67 (dec8): garantia pide lo aportado por cada participante para disolver con las cifras de su dueno. */

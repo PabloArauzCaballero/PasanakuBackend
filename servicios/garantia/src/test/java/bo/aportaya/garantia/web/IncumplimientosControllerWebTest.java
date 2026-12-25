@@ -1,10 +1,13 @@
 package bo.aportaya.garantia.web;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -14,8 +17,11 @@ import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
 import bo.aportaya.garantia.aplicacion.ConsultarExpediente;
 import bo.aportaya.garantia.aplicacion.ReclamosEnCurso;
+import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.time.OffsetDateTime;
@@ -29,6 +35,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
 /**
  * CU-23, CU-25, CU-26 y CU-27 · el debido proceso de un incumplimiento.
@@ -223,27 +230,28 @@ class IncumplimientosControllerWebTest {
     @Nested
     @DisplayName("H13.S1.M6 · un reclamo en curso no es una deuda ejecutable ni una restriccion firme")
     class ReclamoEnCurso {
-
-        private void reclamoQueFrena(int casoDeUso) {
-            org.mockito.Mockito.doThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
-                            bo.aportaya.plataforma.dominio.CodigoError.de(casoDeUso, 7),
-                            "Hay un reclamo en curso de esa persona."))
-                    .when(reclamosEnCurso)
-                    .exigirQueNoFrene(any(), org.mockito.ArgumentMatchers.eq(casoDeUso), any());
+        private ResultActions restringirSiendo(RuntimeException loQuePasa, String codigo) throws Exception {
+            doThrow(loQuePasa).when(reclamosEnCurso).exigirQueNoFrene(any(), eq(27), any());
+            var respuesta = mvc.perform(post("/incumplimientos/{id}/restriccion", EXPEDIENTE)
+                    .with(Sesiones.como("SERVICIO_GARANTIA", "SERVICIO_GARANTIA"))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"nivel\":\"LIMITADO\",\"motivo\":\"Deuda sin regularizar\"}"));
+            verifyNoInteractions(cu27);
+            return respuesta.andExpect(jsonPath("$.codigo").value(codigo));
         }
 
         @Test
         @DisplayName("rechaza: restringir con un reclamo que frena responde 422 AP-CU27-07 y NO llega al caso de uso")
         void restringirConReclamo() throws Exception {
-            reclamoQueFrena(27);
+            restringirSiendo(new ErrorDeNegocio(CodigoError.de(27, 7), "Hay un reclamo en curso."), "AP-CU27-07")
+                    .andExpect(status().isUnprocessableEntity());
+        }
 
-            mvc.perform(post("/incumplimientos/{id}/restriccion", EXPEDIENTE)
-                            .with(Sesiones.como("SERVICIO_GARANTIA", "SERVICIO_GARANTIA"))
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"nivel\":\"LIMITADO\",\"motivo\":\"Deuda sin regularizar\"}"))
-                    .andExpect(status().isUnprocessableEntity())
-                    .andExpect(jsonPath("$.codigo").value("AP-CU27-07"));
-            verifyNoInteractions(cu27);
+        @Test
+        @DisplayName("rechaza: si cumplimiento no contesto responde 503 AP-CU27-09 con Retry-After y NO aplica nada")
+        void restringirSinSaberSiHayReclamo() throws Exception {
+            restringirSiendo(new ServicioNoDisponible(CodigoError.de(27, 9), "No se supo.", 30), "AP-CU27-09")
+                    .andExpectAll(status().isServiceUnavailable(), header().string("Retry-After", "30"));
         }
 
         @Test

@@ -25,7 +25,7 @@ import org.springframework.web.client.RestClient;
 /**
  * dec9 lote5 (H3.S1.M1) · el adaptador HTTP hacia {@code aportes} contra un servidor local REAL del JDK que sirve el
  * ejemplo del pacto {@code contratos/pactos/garantia-aportes-obligacion-para-declaracion.json}, en tres niveles: correcto
- * (la obligacion en mora), limite (404 = no existe; respuesta de otra obligacion; escala de importe distinta de 2) e
+ * (la obligacion en mora), limite (404 con el codigo pactado = no existe; respuesta de otra obligacion; escala de importe distinta de 2) e
  * invalido (5xx, cuerpo ilegible, timeout, servidor caido, sin credencial). Lado CONSUMIDOR; el productor lo cubre
  * {@code ObligacionParaDeclaracionPactoWebTest} de aportes.
  */
@@ -45,6 +45,10 @@ class ObligacionesEnMoraPorHttpTest {
     }
 
     private static JsonNode ejemplo() throws IOException {
+        return respuesta("en-mora");
+    }
+
+    private static JsonNode respuesta(String interaccion) throws IOException {
         Path p = Path.of("").toAbsolutePath();
         String archivo = "contratos/pactos/garantia-aportes-obligacion-para-declaracion.json";
         while (p != null && !Files.isRegularFile(p.resolve(archivo))) {
@@ -53,11 +57,11 @@ class ObligacionesEnMoraPorHttpTest {
         assertThat(p).as("existe el pacto").isNotNull();
         var pacto = JSON.readTree(Files.readString(p.resolve(archivo), StandardCharsets.UTF_8));
         for (JsonNode i : pacto.get("interacciones")) {
-            if ("en-mora".equals(i.get("id").asText())) {
+            if (interaccion.equals(i.get("id").asText())) {
                 return i.at("/respuesta/ejemplo");
             }
         }
-        throw new IllegalStateException("sin interaccion en-mora");
+        throw new IllegalStateException("sin interaccion " + interaccion);
     }
 
     private ObligacionesEnMoraPorHttp contra(int estado, String cuerpo, long demoraMs, CredencialDeServicio cred)
@@ -108,12 +112,15 @@ class ObligacionesEnMoraPorHttpTest {
 
     @Test
     @DisplayName(
-            "LIMITE · 404 es «no existe»; la respuesta de OTRA obligacion o con escala 3 es «sin respuesta», nunca cero")
+            "LIMITE · el 404 con el codigo del pacto es «no existe»; la respuesta de OTRA obligacion o con escala 3 es «sin respuesta», nunca cero")
     void limite() throws Exception {
         JsonNode e = ejemplo();
         UUID id = UUID.fromString(e.get("obligacionId").asText());
 
-        assertThat(contra(404, "", 0, SERVICIO).de(id).inexistente()).isTrue();
+        assertThat(contra(404, JSON.writeValueAsString(respuesta("inexistente")), 0, SERVICIO)
+                        .de(id)
+                        .inexistente())
+                .isTrue();
         apagar();
 
         var deOtra = (com.fasterxml.jackson.databind.node.ObjectNode) e.deepCopy();
@@ -140,6 +147,28 @@ class ObligacionesEnMoraPorHttpTest {
                         .lectura()
                         .isPresent())
                 .isFalse();
+    }
+
+    @Test
+    @DisplayName(
+            "INVALIDO · un 404 que no es el del pacto (ruta que falta, vacio, otro codigo, ilegible) no dice «no existe»")
+    void cuatrocientosCuatroAmbiguo() throws Exception {
+        UUID id = UUID.randomUUID();
+        for (String cuerpo : new String[] {
+            "",
+            "{}",
+            "null",
+            "[]",
+            "<html>404</html>",
+            "{\"codigo\":null}",
+            "{\"codigo\":\"AP-VAL-05\",\"mensaje\":\"Esa ruta no existe.\"}",
+            "{\"codigo\":\"AP-CU21-2\"}"
+        }) {
+            Resultado r = contra(404, cuerpo, 0, SERVICIO).de(id);
+            assertThat(r.inexistente()).as("«%s»", cuerpo).isFalse();
+            assertThat(r.lectura()).as("«%s»", cuerpo).isEmpty();
+            apagar();
+        }
     }
 
     @Test

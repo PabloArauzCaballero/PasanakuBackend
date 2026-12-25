@@ -21,10 +21,13 @@ import org.springframework.web.client.RestClient;
  * identidad de SERVICIO de garantia (regla 98.6), tiempo maximo y circuit breaker ({@link ClienteConCircuito}), sin
  * reintento (es una lectura). Pacto {@code garantia-aportes-obligacion-para-declaracion}. Falla CERRADO: sin credencial,
  * red, timeout, circuito abierto, 401/403/5xx, cuerpo ilegible, la obligacion de OTRO id, un importe negativo o con escala
- * distinta de 2, moneda desconocida o dias negativos → sin respuesta. Solo un 404 es «no existe».
+ * distinta de 2, moneda desconocida o dias negativos → sin respuesta. Solo un 404 con el codigo
+ * pactado ({@code AP-CU21-20}) es «no existe»: el de una ruta que falta o uno vacio no dice nada de la deuda.
  */
 @Component
 public class ObligacionesEnMoraPorHttp implements ObligacionesEnMora {
+
+    private static final String OBLIGACION_INEXISTENTE = "AP-CU21-20";
 
     private final ClienteConCircuito aportes;
     private final CredencialDeServicio servicio;
@@ -52,12 +55,22 @@ public class ObligacionesEnMoraPorHttp implements ObligacionesEnMora {
                     .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.get())
                     .retrieve()
                     .body(JsonNode.class));
-        } catch (HttpClientErrorException.NotFound noExiste) {
-            return Resultado.noExiste();
+        } catch (HttpClientErrorException.NotFound noEsta) {
+            return loDiceAportes(noEsta) ? Resultado.noExiste() : Resultado.sinRespuesta();
         } catch (RuntimeException noSePudo) {
             return Resultado.sinRespuesta();
         }
         return leer(cuerpo, obligacionId);
+    }
+
+    private static boolean loDiceAportes(HttpClientErrorException.NotFound noEsta) {
+        try {
+            var cuerpo = noEsta.getResponseBodyAs(JsonNode.class);
+            return cuerpo != null
+                    && OBLIGACION_INEXISTENTE.equals(cuerpo.path("codigo").asText(null));
+        } catch (RuntimeException ilegible) {
+            return false;
+        }
     }
 
     /** Lectura de referencia del pacto: cualquier cosa fuera de forma es «no se pudo saber». */

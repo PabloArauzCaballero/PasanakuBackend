@@ -16,7 +16,7 @@ import org.springframework.web.client.RestClient;
  * SERVICIO de garantia (regla 98.6) y el permiso {@code RECLAMO_FRENO_LEER}, que solo abre esa ruta. Pacto {@code
  * garantia-cumplimiento-reclamo-que-frena}.
  *
- * <p>PROCEDE solo con un 200 que diga {@code frena: false} de la persona por la que se pregunto. Todo lo demas FRENA: sin
+ * <p>PROCEDE y FRENA salen solo de un 200 entendible de la persona por la que se pregunto. Todo lo demas es NO_SE_SUPO: sin
  * credencial, red, timeout, circuito abierto, 4xx, 5xx, cuerpo ilegible, otra persona. Sin reintento: la consulta se repite
  * sola en el proximo pedido.
  */
@@ -44,7 +44,7 @@ public class EfectoDeReclamosPorHttp implements EfectoDeReclamos {
     public Decision sobreLaDeudaDe(UUID usuarioId) {
         var token = servicio.vigente();
         if (token.isEmpty()) {
-            return Decision.FRENA;
+            return Decision.NO_SE_SUPO;
         }
         try {
             return leer(
@@ -55,7 +55,7 @@ public class EfectoDeReclamosPorHttp implements EfectoDeReclamos {
                             .body(JsonNode.class)),
                     usuarioId);
         } catch (RuntimeException noSePudo) {
-            return Decision.FRENA;
+            return Decision.NO_SE_SUPO;
         }
     }
 
@@ -63,6 +63,9 @@ public class EfectoDeReclamosPorHttp implements EfectoDeReclamos {
         boolean entendible = cuerpo != null
                 && usuarioId.toString().equals(cuerpo.path("usuarioId").asText())
                 && cuerpo.path("frena").isBoolean();
-        return entendible && !cuerpo.path("frena").asBoolean() ? Decision.PROCEDE : Decision.FRENA;
+        if (!entendible) {
+            return Decision.NO_SE_SUPO;
+        }
+        return cuerpo.path("frena").asBoolean() ? Decision.FRENA : Decision.PROCEDE;
     }
 }

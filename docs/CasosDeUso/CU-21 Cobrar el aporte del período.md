@@ -134,6 +134,7 @@ export const ErroresCU21 = {
   GRUPO_POSTERIOR_A_LA_CLAVE: 'AP-CU21-17',
   PAGO_EN_PROCESO: 'AP-CU21-18',
   SALDO_COMPROMETIDO: 'AP-CU21-19',
+  OBLIGACION_INEXISTENTE: 'AP-CU21-20',
 } as const
 ```
 
@@ -158,6 +159,7 @@ export const ErroresCU21 = {
 | `GRUPO_POSTERIOR_A_LA_CLAVE` | (`AP-CU21-17`) Reservado para la espera tras recuperar la clave; todavía no se emite |
 | `PAGO_EN_PROCESO` | (`AP-CU21-18`) Esa cuota ya tiene un pago con saldo esperando el débito: no se paga dos veces, ni con saldo ni por QR |
 | `SALDO_COMPROMETIDO` | (`AP-CU21-19`) El saldo alcanza para esta cuota pero no también para otra que ya está en proceso |
+| `OBLIGACION_INEXISTENTE` | (404, `AP-CU21-20`) Otro servicio pregunta por una obligación que no está. Solo ese código quiere decir «no existe»: un 404 sin él es «no contestó» y no da por saldada ninguna cuota |
 
 ## Descomposición atómica
 

@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
@@ -127,13 +128,17 @@ class ObligacionParaDeclaracionPactoWebTest {
     }
 
     @Test
-    @DisplayName("pacto · limite: una obligacion inexistente es 404")
+    @DisplayName("pacto · limite: una obligacion inexistente es 404 con el codigo del pacto, no un 404 vacio")
     void inexistente() throws Exception {
         JsonNode i = interaccion("inexistente");
         when(paraDeclaracion.de(any(), any())).thenReturn(Optional.empty());
 
         mvc.perform(get(i.at("/peticion/ruta").asText()).with(Sesiones.como("SERVICIO_GARANTIA")))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.codigo")
+                        .value(i.at("/respuesta/ejemplo/codigo").asText()))
+                .andExpect(jsonPath("$.mensaje")
+                        .value(i.at("/respuesta/ejemplo/mensaje").asText()));
     }
 
     @Test
