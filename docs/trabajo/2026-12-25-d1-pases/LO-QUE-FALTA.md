@@ -1,4 +1,4 @@
-# Lo que falta aprobar para TEST: 32
+# Lo que falta aprobar para TEST: 31
 
 Mirado contra GitHub el 25/12, 21:55 UTC, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
@@ -27,12 +27,11 @@ Mirado contra GitHub el 25/12, 21:55 UTC, con las correcciones de F1. «Unión»
 | 215 | La campana de la app muestra los avisos de la persona, los conserva al cerrar y cuenta bien los no leídos | E8, con V1 | R2 | última | Subir la rama |
 | 224 | Tocar un aviso y «Ver mis grupos» llevan siempre a la pantalla que corresponde | E8, con V1 | R2 | última | Va con la 215 |
 | 63 | La persona puede leer sus avisos dentro de la app | E8 | R2 | última | Subir la rama `-h5` |
-| 111 | Las fotos se guardan sin metadatos | E9 | sin asignar | última | Subir la rama de fotos |
-| 127 | Subir archivos comprueba permiso y peso antes de leer, y mantiene acotada la memoria | E9 | sin asignar | última | Subir la rama |
+| 111 | Las fotos se guardan sin metadatos | E9 | R3 | última | Subir la rama de fotos |
+| 127 | Subir archivos comprueba permiso y peso antes de leer, y mantiene acotada la memoria | E9 | R3 | última | Subir la rama |
 | 217 | Un hecho contable que queda en espera o es rechazado avisa con una alarma a una persona, no solo en el registro | E6 y E14 | R3 y R7 | última | No encontré rama; #1177 la pide antes de fusionar |
-| 225 | El detalle de un grupo iniciado dice «En curso» y los indicadores lo cuentan | E11, E2, E16 | sin asignar | última, si llega | No encontré rama; no frena el pase (orquestadora) |
-| 197 | Avisar a la persona cuando su reembolso se cierra porque la cuota ya fue revertida | E12 | sin asignar | ninguna | Está en a615e5528; puede pasar a después |
-| 202 | Decisión del usuario del 2026-12-25 («Visuales antes de TEST»): la tanda visual está en dev, con pantallas miradas en 360/412/768, claro y o | V1, V2, V3 | R1, R2 y R6 | última | Solo encontré la rama de V1 (dfc28e5fe) |
+| 225 | El detalle de un grupo iniciado dice «En curso» y los indicadores lo cuentan | E11, E2, E16 | R2 (R7 si toca indicadores de plata) | última, si llega | No encontré rama; no frena el pase (orquestadora) |
+| 202 | Decisión del usuario del 2026-12-25 («Visuales antes de TEST»): la tanda visual está en dev, con pantallas miradas en 360/412/768, claro y o | V1; E2 (dinero en la app); E10 (webs) | R1, R2 y R6 | última | V1 publicada (dfc28e5fe), falta sacarle la carpeta de una skill; extracto de E15 en 5999c53de. E2 y E10: no publicadas. E4 y E8: sin confirmar |
 | 7 | #977 con sucursal validada y alta de proveedor completa | E7 y T2 | R2 | ya en `dev` | Un alta de proveedor completa, de punta a punta |
 | 70 | Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte | E17 | R4 | ya en `dev` | Que E17 confirme su parte |
 | 204 | Pasos previos del pase, con freno si fallan: topics de Kafka declarados creados antes de arrancar, cuentas de servicio resincronizadas y aut | D1 y T1 | orquestadora | la guía, y la 8 | Entrar la 8 (alarmas) y repetir los frenos en el ensayo final |

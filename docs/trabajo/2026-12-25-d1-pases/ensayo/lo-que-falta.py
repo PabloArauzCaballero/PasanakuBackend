@@ -25,12 +25,11 @@ FILAS = '''
 215 | E8, con V1 | R2 | última | Subir la rama
 224 | E8, con V1 | R2 | última | Va con la 215
 63 | E8 | R2 | última | Subir la rama `-h5`
-111 | E9 | sin asignar | última | Subir la rama de fotos
-127 | E9 | sin asignar | última | Subir la rama
+111 | E9 | R3 | última | Subir la rama de fotos
+127 | E9 | R3 | última | Subir la rama
 217 | E6 y E14 | R3 y R7 | última | No encontré rama; #1177 la pide antes de fusionar
-225 | E11, E2, E16 | sin asignar | última, si llega | No encontré rama; no frena el pase (orquestadora)
-197 | E12 | sin asignar | ninguna | Está en a615e5528; puede pasar a después
-202 | V1, V2, V3 | R1, R2 y R6 | última | Solo encontré la rama de V1 (dfc28e5fe)
+225 | E11, E2, E16 | R2 (R7 si toca indicadores de plata) | última, si llega | No encontré rama; no frena el pase (orquestadora)
+202 | V1; E2 (dinero en la app); E10 (webs) | R1, R2 y R6 | última | V1 publicada (dfc28e5fe), falta sacarle la carpeta de una skill; extracto de E15 en 5999c53de. E2 y E10: no publicadas. E4 y E8: sin confirmar
 7 | E7 y T2 | R2 | ya en `dev` | Un alta de proveedor completa, de punta a punta
 70 | E17 | R4 | ya en `dev` | Que E17 confirme su parte
 204 | D1 y T1 | orquestadora | la guía, y la 8 | Entrar la 8 (alarmas) y repetir los frenos en el ensayo final

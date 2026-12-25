@@ -209,7 +209,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 194 | Tope único de duración en el servidor para cada salida de dinero (TEST); consultar y cerrar una operación por su clave, con respuesta exacta (PRODUCCIÓN) | Abierta | No lo reproduje. En el pase a TEST alcanza con el tope | E1, con E2, E3 y E9 | TEST y producción |
 | 195 | Una votación la cancela solo quien la propuso y sin votos emitidos; requisito para encender disolución y reemplazo | Abierta | No lo reproduje | E12 | Producción |
 | 196 | Antes de cada salida de dinero de un negocio se consulta el freno a Cumplimiento en el momento; sin respuesta, no sale. Requisito para encender retiros de negocios | Abierta | No lo reproduje | E7, con E1 | Producción |
-| 197 | Avisar a la persona cuando su reembolso se cierra porque la cuota ya fue revertida | Abierta | No lo reproduje | E12 | TEST y producción |
+| 197 | Avisar a la persona cuando su reembolso se cierra porque la cuota ya fue revertida | Abierta | No lo reproduje. Pasa a después de TEST; E12 en a615e5528 | E12 | Producción |
 | 198 | La persona titular consulta, responde y apela una medida sobre su propia cuenta, probado con su rol real de base | Abierta | No lo reproduje | E17 | TEST |
 | 199 | Toda medida sobre una cuenta se avisa, la entrega queda registrada y sin aviso no queda abierta en silencio | Abierta | No lo reproduje | E17, con E12 | Producción |
 | 200 | Tesorería cierra una restitución pendiente como recuperada, acordada en pagos o asumida por la empresa (aprobado por el usuario), entre dos personas, con constancia y asiento; nunca se descuenta sola del saldo | Abierta | No lo reproduje | E11, con E6 | Producción |
