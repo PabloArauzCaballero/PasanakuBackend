@@ -48,9 +48,11 @@ HECHO significa ataque ejecutado, no defensa correcta. El detalle se comparte so
 |---|---|---|---|---|
 | H3.S1.M4 | E14, #1013 en fd02bcef6 | Veredicto enviado | Ataques con `svc_erp` y suite de `erp` → aprobado, 135 pruebas y 0 fallas | HECHO |
 | H3.S1.M5 | E13, primera parte en 474868c3b | Veredicto enviado | Ataques con `svc_identidad` → no aprobado, detalle reservado | HECHO |
+| H3.S1.M6 | E13, primera parte corregida en f073f3cb3 | Veredicto enviado | Ataques con `svc_identidad` y 28 pruebas dirigidas → aprobado | HECHO |
+| H3.S1.M7 | E16, cambio chico en a3e3e6940 | Veredicto enviado | Ataques con `svc_auditoria`, 47 pruebas dirigidas y 8 recorridos de pantalla → aprobado | HECHO |
 | H3.S1.M1 | Ejecutar el resto de E13 | Veredicto enviado | Suite de ataques de roles, padrón y correos | BLOQUEADO |
 | H3.S1.M2 | Ejecutar el resto de E14 | Veredicto enviado | Suite de ataques del ERP | BLOQUEADO |
-| H3.S1.M3 | Ejecutar E16 | Veredicto enviado | Suite de ataques de tableros | BLOQUEADO |
+| H3.S1.M3 | Ejecutar el resto de E16 | Veredicto enviado | Suite de ataques de tableros | BLOQUEADO |
 
 Bloqueo de H3: DECISION_REQUIRED (D-1, D-5 y D-8 de E13 definen los permisos) y el código restante no existe todavía; los contratos ya presentes en `dev` se atacaron en los niveles correcto, límite e inválido (H1). Lo destraban E13, E14 y E16.
 
