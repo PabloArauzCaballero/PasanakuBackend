@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 
 /** Cuantos codigos de alta salen: por correo de destino, por red y entre todos (condicion 158). */
 @Component
-class LimitesDelCodigoDeAlta {
+public class LimitesDelCodigoDeAlta {
 
     /** Desde esta red ya se pidieron los del dia. */
     static final CodigoError RED_AL_TOPE = CodigoError.de(1, 15);
@@ -27,7 +27,7 @@ class LimitesDelCodigoDeAlta {
     private final CupoDeCorreosEnBase cupo;
     private final GeneradorDeCodigoDeCorreo codigos;
 
-    LimitesDelCodigoDeAlta(CupoDeCorreosEnBase cupo, GeneradorDeCodigoDeCorreo codigos) {
+    public LimitesDelCodigoDeAlta(CupoDeCorreosEnBase cupo, GeneradorDeCodigoDeCorreo codigos) {
         this.cupo = cupo;
         this.codigos = codigos;
     }

@@ -170,6 +170,8 @@ reglas:
 
   - id: ALR-07
     nombre: control_de_operaciones
+    aviso: Hay operaciones que no se evaluaron para los informes a la UIF, o que no coinciden con lo informado. Revisalas hoy.
+    enlace: /cumplimiento/uif/operaciones
     descripcion: >-
       El control de operaciones de cumplimiento esta incompleto: falta un registro que correspondia, hay operaciones sin
       medir desde hace mas de :uif_pendiente_horas horas, u operaciones confirmadas que no llegaron en
@@ -177,6 +179,7 @@ reglas:
       aparte, como dato. La evidencia son conteos por motivo y nunca nombra una persona ni una operacion: el
       detalle solo se ve en cumplimiento, con su permiso.
     severidad: CRITICA
+    reservada: true
     responsable_rol: OFICIAL_CUMPLIMIENTO
     escalamiento_rol: COMPLIANCE_MANAGER
     evento_notificable: OPERACION_CONTROL_INCOMPLETO
@@ -787,10 +790,13 @@ reglas:
 
   - id: ALR-20
     nombre: requerimiento_por_vencer
+    aviso: Un pedido de una autoridad está por vencer, o ya venció, y su respuesta no salió. Hace falta quien la prepare y otra persona que la apruebe.
+    enlace: /cumplimiento/uif/requerimientos
     descripcion: >-
       Un requerimiento de autoridad sin responder vence en menos de :requerimiento_horas horas, o ya vencio. La respuesta la
       prepara una persona y la aprueba otra: si falta una firma, el plazo legal se pierde.
     severidad: CRITICA
+    reservada: true
     responsable_rol: OFICIAL_CUMPLIMIENTO
     escalamiento_rol: COMPLIANCE_MANAGER
     evento_notificable: OPERACION_REQUERIMIENTO_POR_VENCER
@@ -819,10 +825,13 @@ reglas:
       SELECT cuantas, desde FROM aportes.fn_ops_aprobadas_sin_activar(:activacion_minutos)
   - id: ALR-06
     nombre: administrador_sin_correo
+    aviso: Hay personal con un cargo de administración o seguridad que no recibe los avisos de seguridad. Tiene que confirmar su correo.
+    enlace: /sistemas/usuarios-internos
     descripcion: >-
       Hay personal activo con cargo de administracion o seguridad que no recibe ningun aviso de seguridad por correo:
       nunca confirmo el suyo, o falta la llave de contacto. Si alguien toca su cuenta, no se entera.
     severidad: ALTA
+    reservada: false
     responsable_rol: RESPONSABLE_SEGURIDAD
     escalamiento_rol: ADMIN_PLATAFORMA
     evento_notificable: OPERACION_ADMINISTRADOR_SIN_CORREO

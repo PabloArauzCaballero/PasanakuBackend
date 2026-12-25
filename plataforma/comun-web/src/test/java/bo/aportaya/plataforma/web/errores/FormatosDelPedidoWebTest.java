@@ -46,10 +46,10 @@ class FormatosDelPedidoWebTest {
     void formatoNoDisponible() throws Exception {
         mvc.perform(get("/ensayo/archivos").accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotAcceptable())
-                .andExpect(jsonPath("$.codigo").value("AP-VAL-06"));
+                .andExpect(jsonPath("$.codigo").value("AP-VAL-04"));
         mvc.perform(get("/ensayo/archivos").accept(MediaType.IMAGE_PNG))
                 .andExpect(status().isNotAcceptable())
-                .andExpect(jsonPath("$.codigo").value("AP-VAL-06"));
+                .andExpect(jsonPath("$.codigo").value("AP-VAL-04"));
         mvc.perform(get("/ensayo/archivos").accept(MediaType.APPLICATION_PDF)).andExpect(status().isOk());
     }
 

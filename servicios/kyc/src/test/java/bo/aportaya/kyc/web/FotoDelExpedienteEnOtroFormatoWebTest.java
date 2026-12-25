@@ -31,20 +31,22 @@ class FotoDelExpedienteEnOtroFormatoWebTest {
     @DisplayName(
             "tipo de respuesta: pedir JSON da el archivo igual, y un rechazo sale en JSON aunque solo se acepte el archivo")
     void tipoDeRespuesta() throws Exception {
-        when(revision.contenido(any(), any(), any(), any()))
+        when(revision.contenido(any(), any(), any(), any(), any()))
                 .thenReturn(new bo.aportaya.plataforma.archivos.ContenidoAlmacenado(
                         new java.io.ByteArrayInputStream(new byte[] {1}), 1, "image/png"))
                 .thenThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
                         bo.aportaya.plataforma.dominio.CodigoError.de(1, 1), "No se puede."));
 
         mvc.perform(get("/identidad/verificaciones/{id}/fotos/{cara}/contenido", UUID.randomUUID(), "ANVERSO")
+                        .param("motivo", "REVISION_DEL_ALTA")
                         .header("Accept", "application/json")
-                        .with(Sesiones.como("BACKOFFICE", "VERIFICACION_RESOLVER")))
+                        .with(Sesiones.como("BACKOFFICE", "DOCUMENTO_IDENTIDAD_VER")))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith("image/png"));
         mvc.perform(get("/identidad/verificaciones/{id}/fotos/{cara}/contenido", UUID.randomUUID(), "ANVERSO")
+                        .param("motivo", "REVISION_DEL_ALTA")
                         .header("Accept", "application/octet-stream")
-                        .with(Sesiones.como("BACKOFFICE", "VERIFICACION_RESOLVER")))
+                        .with(Sesiones.como("BACKOFFICE", "DOCUMENTO_IDENTIDAD_VER")))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(content().contentTypeCompatibleWith("application/json"))
                 .andExpect(jsonPath("$.codigo").value("AP-CU01-01"));

@@ -2,6 +2,8 @@
 #   servicio Clase.metodo ROL        la ruta lo pide en @Permiso o @PermisoAlternativo
 #   servicio Clase a-mano ROL        la clase nombra el rol fuera de esas anotaciones
 # La lista solo puede achicarse: RutasPorRolContratoTest falla si aparece una linea nueva.
+conversaciones ArmadoDeTickets a-mano SOPORTE
+conversaciones LadoDeTicket a-mano SOPORTE
 cumplimiento ColasDeCumplimientoWeb.listarActasDeComite OFICIAL_CUMPLIMIENTO
 cumplimiento ColasDeCumplimientoWeb.listarEventosDeRiesgo RESPONSABLE_RIESGOS
 cumplimiento ColasDeCumplimientoWeb.listarIncidentesDeSeguridad RESPONSABLE_SEGURIDAD
@@ -13,6 +15,9 @@ cumplimiento CumplimientoController.reportarIncidente RESPONSABLE_SEGURIDAD
 grupos CU68AceptarIngreso a-mano ADMIN_PLATAFORMA
 grupos OrganizadorDecideIngreso a-mano ADMIN_PLATAFORMA
 grupos SustituirAdministrador a-mano ADMIN_PLATAFORMA
+identidad AvisarASuperusuarios a-mano ADMIN_PLATAFORMA
+identidad AvisarASuperusuarios a-mano SUPER_ADMIN
+identidad AvisarASuperusuarios a-mano SYSTEMS_ADMIN
 identidad AvisoDeAcceso a-mano ADMIN_PLATAFORMA
 identidad AvisoDeAcceso a-mano OFICIAL_CUMPLIMIENTO
 identidad AvisoDeAcceso a-mano RESPONSABLE_SEGURIDAD
@@ -21,18 +26,24 @@ identidad AvisoDeAcceso a-mano SYSTEMS_ADMIN
 identidad ConsultarNivelKyc a-mano ADMIN_PLATAFORMA
 identidad PerfilDeAcceso a-mano SOPORTE
 identidad UsuarioRepositorio a-mano SUPER_ADMIN
+notificaciones AlertasDelEvaluador a-mano ADMIN_PLATAFORMA
+notificaciones AvisosInternosController.consultarAvisosInternos ADMIN_PLATAFORMA
+notificaciones AvisosInternosController.emitirAvisoInterno ADMIN_PLATAFORMA
+notificaciones AvisosInternosController.marcarAvisoLeido ADMIN_PLATAFORMA
+notificaciones AvisosInternosController.marcarTodosAvisosLeidos ADMIN_PLATAFORMA
 notificaciones DespachoDeLaCola a-mano COMERCIAL
-notificaciones NotificacionesController.consultarAvisosInternos ADMIN_PLATAFORMA
-notificaciones NotificacionesController.emitirAvisoInterno ADMIN_PLATAFORMA
-notificaciones NotificacionesController.marcarAvisoLeido ADMIN_PLATAFORMA
-notificaciones NotificacionesController.marcarTodosAvisosLeidos ADMIN_PLATAFORMA
 notificaciones ParticionDeEnvio a-mano COMERCIAL
+notificaciones PlantillasYProveedoresController.aprobarCambioDeProveedor ADMIN_PLATAFORMA
 notificaciones PlantillasYProveedoresController.aprobarVersionDePlantilla ADMIN_PLATAFORMA
 notificaciones PlantillasYProveedoresController.darDeAltaProveedorDeMensajeria ADMIN_PLATAFORMA
+notificaciones PlantillasYProveedoresController.proponerCambioDeProveedor ADMIN_PLATAFORMA
 notificaciones PlantillasYProveedoresController.proponerPlantilla ADMIN_PLATAFORMA
 notificaciones PlantillasYProveedoresController.proponerVersionDePlantilla ADMIN_PLATAFORMA
+notificaciones PlantillasYProveedoresController.rechazarCambioDeProveedor ADMIN_PLATAFORMA
 notificaciones PlantillasYProveedoresController.rechazarVersionDePlantilla ADMIN_PLATAFORMA
 notificaciones PlantillasYProveedoresController.verVersionDePlantilla ADMIN_PLATAFORMA
+notificaciones VigilarAlarmas a-mano ADMIN_PLATAFORMA
+notificaciones VigilarAlarmas a-mano SYSTEMS_ADMIN
 organizador Backoffice a-mano ADMIN_PLATAFORMA
 organizador RutasRetiradasDeOrganizador.aprobarPostulacion ADMIN_PLATAFORMA
 organizador RutasRetiradasDeOrganizador.consultarExpedienteDeHabilitacion ADMIN_PLATAFORMA

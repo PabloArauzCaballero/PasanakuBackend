@@ -6,7 +6,9 @@ import bo.aportaya.identidad.aplicacion.ConfirmarMiCorreo;
 import bo.aportaya.identidad.aplicacion.ConsumoDelCodigoDeCorreo;
 import bo.aportaya.identidad.aplicacion.CorreoDeContacto;
 import bo.aportaya.identidad.infraestructura.BorradorOnboardingRepositorio;
+import bo.aportaya.identidad.infraestructura.GeneradorDeCodigoDeCorreo;
 import bo.aportaya.identidad.infraestructura.IndicadoresDeIdentidadRepositorio;
+import bo.aportaya.identidad.infraestructura.LimitesDelCodigoDeAlta;
 import bo.aportaya.identidad.infraestructura.ProteccionDeVerificacionCorreo;
 import bo.aportaya.identidad.infraestructura.RegistroRepositorio;
 import bo.aportaya.identidad.infraestructura.VerificacionCorreoRepositorio;
@@ -31,37 +33,40 @@ class CU194ConfirmarMiCorreoTest extends BaseDeAccesoDeOperador {
 
     private static final String AGENTE = "prueba";
 
+    /** El tope de las altas; la prueba de los cupos lo llena. */
+    private static final int UNA_ALTA = 1;
+
     private final CorreoEnMemoria casilla = new CorreoEnMemoria();
     private ConfirmarMiCorreo miCorreo;
+    private VerificacionCorreoRepositorio verificaciones;
 
     @BeforeEach
     void armarConfirmacion() {
-        dsl.execute(
-                """
-                INSERT INTO identidad.politica_token
-                    (proposito, ttl_segundos, longitud_codigo, max_intentos_validacion,
-                     max_reenvios_por_hora, cooldown_reenvio_segundos, max_emisiones_por_dia,
-                     canales_permitidos, exige_dispositivo_conocido, invalida_anteriores, vigente_desde)
-                VALUES ('VERIFICACION_CORREO', 600, 6, 5, 2, 60, 5, 'CORREO', false, true,
-                        '2026-10-07T00:00:00-04:00'::timestamptz)
-                ON CONFLICT (proposito, vigente_desde) DO NOTHING
-                """);
+        PiezasDeOperador.politicaDelCodigoDeCorreo(dsl);
         Datos datos = new Datos(dsl);
         var azar = new java.security.SecureRandom();
-        var verificaciones = new VerificacionCorreoRepositorio(
+        GeneradorDeCodigoDeCorreo codigos = () -> "%06d".formatted(azar.nextInt(1_000_000));
+        var cupo = PiezasDeOperador.cupo(
+                datos,
+                transaccion.getTransactionManager(),
+                Reloj.delSistema(),
+                PiezasDeOperador.reparto(UNA_ALTA, 9, 9, 9, 100_000, 1_000, 9));
+        verificaciones = new VerificacionCorreoRepositorio(
                 datos,
                 Ids.seguros(),
                 new ProteccionDeVerificacionCorreo("pimienta-de-prueba"),
                 new RegistroRepositorio(),
                 new BorradorOnboardingRepositorio(),
-                () -> "%06d".formatted(azar.nextInt(1_000_000)));
+                codigos,
+                new LimitesDelCodigoDeAlta(cupo, codigos));
         miCorreo = new ConfirmarMiCorreo(
                 datos,
                 PiezasDeOperador.correos(),
                 verificaciones,
                 new ConsumoConRolReal(verificaciones),
                 casilla,
-                () -> "sin uso",
+                codigos,
+                cupo,
                 new ConRolReal(),
                 Reloj.delSistema());
     }
@@ -171,6 +176,44 @@ class CU194ConfirmarMiCorreoTest extends BaseDeAccesoDeOperador {
         assertThat(repetido.verificacionId()).isEqualTo(primero.verificacionId());
         assertThat(casilla.enviados).hasSize(1);
         assertThat(rechazoDe(() -> pedir(operador))).isEqualTo("AP-CU01-08");
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza que las altas al tope dejen a un operador sin su código: sale de la parte del personal, y si el envío falla el lugar vuelve")
+    void saleDeLaParteDelPersonal() {
+        UUID operador = operadorSinAutenticador(TelefonosDePrueba.unico());
+        rechazoDe(this::pedirAlta); // Si ya no habia lugar, tampoco lo hay ahora.
+        assertThat(rechazoDe(this::pedirAlta)).as("las altas, al tope").isEqualTo("AP-CU01-16");
+
+        casilla.fallar(new IllegalStateException("proveedor caido"));
+        assertThat(rechazoDe(() -> pedir(operador))).isEqualTo("AP-CU01-07");
+        assertThat(lugares(operador, true)).isEqualTo(1);
+
+        casilla.fallar(null);
+        pasaUnMinuto(operador);
+        pedir(operador);
+        assertThat(lugares(operador, false)).isEqualTo(1);
+    }
+
+    private void pedirAlta() {
+        transaccion.executeWithoutResult(t -> verificaciones.preparar(
+                "alta-" + UUID.randomUUID() + "@example.com",
+                UUID.randomUUID(),
+                "203.0.113.9",
+                AGENTE,
+                java.time.OffsetDateTime.now(),
+                comoOperador(UUID.randomUUID())));
+    }
+
+    private int lugares(UUID operador, boolean devueltos) {
+        return contar(
+                """
+                SELECT count(*) FROM identidad.envio_de_correo
+                 WHERE usuario_id = ? AND parte = 'INTERNO' AND (devuelto_en IS NOT NULL) = ?
+                """,
+                operador,
+                devueltos);
     }
 
     private long administradoresSinCorreo() {

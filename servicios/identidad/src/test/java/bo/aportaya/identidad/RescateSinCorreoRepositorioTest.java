@@ -159,6 +159,7 @@ class RescateSinCorreoRepositorioTest extends BaseDeAccesoDeOperador {
                     throw new IllegalStateException("proveedor caido");
                 },
                 PiezasDeOperador.bitacora(),
+                new CupoLibre(),
                 Reloj.delSistema(),
                 PiezasDeOperador.envios(new Datos(dsl), transaccion.getTransactionManager()),
                 false,

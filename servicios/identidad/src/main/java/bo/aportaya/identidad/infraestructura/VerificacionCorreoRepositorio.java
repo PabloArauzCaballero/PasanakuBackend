@@ -8,6 +8,7 @@ import bo.aportaya.plataforma.dominio.Ids;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
 import org.jooq.DSLContext;
 import org.jooq.Record;
 import org.springframework.stereotype.Component;
@@ -52,8 +53,21 @@ public class VerificacionCorreoRepositorio {
         return datos.conContexto(ctx, dsl -> registros.correoConCuentaActiva(dsl, correo));
     }
 
+    /** El codigo de quien abre una cuenta: gasta el cupo de las altas. */
     public Preparada preparar(
             String correo, UUID claveIdempotencia, String ip, String agente, OffsetDateTime ahora, ContextoSesion ctx) {
+        return preparar(correo, claveIdempotencia, ip, agente, ahora, ctx, dsl -> limites.reservar(dsl, ip));
+    }
+
+    /** @param lugar de que cupo de correos sale: se pide solo si hace falta un codigo nuevo */
+    public Preparada preparar(
+            String correo,
+            UUID claveIdempotencia,
+            String ip,
+            String agente,
+            OffsetDateTime ahora,
+            ContextoSesion ctx,
+            Function<DSLContext, UUID> lugar) {
         return datos.conContexto(ctx, dsl -> {
             String huella = proteccion.huellaDestino(correo);
             Record existente = dsl.fetchOne(
@@ -86,7 +100,7 @@ public class VerificacionCorreoRepositorio {
                 throw new ErrorDeNegocio(CodigoError.de(1, 7), "No hay una politica vigente para el codigo de correo.");
             }
             limites.verificar(dsl, huella, ahora, pol);
-            UUID reserva = limites.reservar(dsl, ip);
+            UUID reserva = lugar.apply(dsl);
             dsl.execute(
                     "UPDATE identidad.token_verificacion SET estado = 'INVALIDADO', invalidado_en = ?::timestamptz, motivo_invalidacion = 'Reemplazado por un codigo nuevo' WHERE proposito = ? AND firma_hmac = ? AND estado IN ('EMITIDO', 'ENVIADO')",
                     ahora,

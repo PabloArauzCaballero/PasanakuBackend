@@ -3,7 +3,6 @@ package bo.aportaya.plataforma.pruebas.seguridad;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.Normalizer;
@@ -180,7 +179,7 @@ class AlarmasContratoTest {
     void detectoresDeSoloLectura() throws IOException {
         Set<String> declarados = ((Map<?, ?>) config.get("parametros"))
                 .keySet().stream().map(String::valueOf).collect(Collectors.toSet());
-        Set<String> tablas = tablasDelEsquema();
+        Set<String> tablas = TablasDelEsquema.leer(raiz);
         List<String> faltas = new ArrayList<>();
         for (Map<String, Object> r : reglasDe(null)) {
             for (String clave : List.of("detector", "evidencia")) {
@@ -246,7 +245,7 @@ class AlarmasContratoTest {
                     .collect(Collectors.toCollection(TreeSet::new));
         }
         assertThat(enLaRegla).isEqualTo(servicios);
-        Set<String> tablas = tablasDelEsquema();
+        Set<String> tablas = TablasDelEsquema.leer(raiz);
         assertThat(enLaRegla.stream().filter(e -> !tablas.contains(e + ".evento_dominio")))
                 .as("esquemas sin outbox")
                 .isEmpty();
@@ -286,43 +285,6 @@ class AlarmasContratoTest {
             }
         }
         return roles;
-    }
-
-    /** schema.tabla de cada CREATE TABLE de sql/10_tablas y de la infraestructura de mensajeria. */
-    private static Set<String> tablasDelEsquema() throws IOException {
-        Pattern crear = Pattern.compile("CREATE TABLE IF NOT EXISTS ([a-z_]+\\.[a-z_]+)");
-        Set<String> tablas = new HashSet<>();
-        // Las funciones de conteo de rol_alarmas (fn_ops_*) viven en el esquema de las funciones de regla.
-        Matcher f = Pattern.compile("CREATE (?:OR REPLACE )?FUNCTION (fn_ops_[a-z_]+)")
-                .matcher(Files.readString(raiz.resolve("sql/40_reglas/restricciones.sql")));
-        while (f.find()) {
-            tablas.add("aportes." + f.group(1));
-        }
-        try (Stream<Path> sql = Files.walk(raiz.resolve("sql"))) {
-            for (Path archivo : sql.filter(p -> p.toString().endsWith(".sql"))
-                    .filter(p -> {
-                        String ruta = p.toString().replace('\\', '/');
-                        return ruta.contains("/10_tablas/") || ruta.contains("/15_infra/");
-                    })
-                    .toList()) {
-                Matcher m = crear.matcher(Files.readString(archivo));
-                while (m.find()) {
-                    tablas.add(m.group(1));
-                }
-            }
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
-        // Tambien las funciones de consulta: solo las STABLE, que PostgreSQL no deja escribir.
-        Pattern nombre = Pattern.compile("^ ([a-z_]+\\.[a-z_]+)\\(");
-        for (String funcion : Files.readString(raiz.resolve("sql/40_reglas/restricciones.sql"))
-                .split("CREATE OR REPLACE FUNCTION")) {
-            Matcher consulta = nombre.matcher(funcion);
-            if (consulta.find() && funcion.contains("$$ LANGUAGE sql STABLE")) {
-                tablas.add(consulta.group(1));
-            }
-        }
-        return tablas;
     }
 
     private static String sinAcentos(String texto) {
