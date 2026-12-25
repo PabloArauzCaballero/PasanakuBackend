@@ -15,7 +15,7 @@
 | `-h8` | 63108ab50 | Ocho rutas de `cumplimiento` piden permiso | **Aprobada** |
 | `-h10` | dd1be1ac8 | Dos personas para responder a una autoridad, y aviso de plazo | Aprobada en a63d36000; lo nuevo, en espera |
 | `-h11` | 4c7130dae | Qué tarea no puede terminar cada rol | **Aprobada** |
-| `-h12` (sobre `-h5`) | f434c474c | Acreditar, conciliar y cerrar el día piden su permiso; Tesorería ya no concilia | Enviada, en espera |
+| `-h12` (sobre `-h5`) | f434c474c | Acreditar, conciliar y cerrar el día piden su permiso; Tesorería ya no concilia | **Aprobada** |
 | `-h13` (sobre `-h10`, `-h11` y `-h12`) | a539adb2c | El resto de las rutas de dinero, tarifas e ingreso a grupos; se abren las pantallas que faltaban | Enviada, en espera |
 | `-h14` (sobre #978 de E8) | 6fa88d77b | `MARKETING` y `MARKETING_MANAGER` | Enviada, en espera |
 
@@ -111,7 +111,7 @@ R-SEG-21: conflicto; el usuario … reuniría ENTREGA_EJECUTAR con ENTREGA_AUTOR
 - El dueño del esquema necesita `BYPASSRLS`. Sin eso nadie puede asignar roles, tampoco el alta de clientes.
 - Los conflictos anteriores a la regla siguen vigentes hasta que alguien los corrige.
 
-- Contabilidad ahora concilia la custodia y cierra el día; antes eran dos cargos. Se le preguntó a R6.
+- Contabilidad ahora concilia la custodia y cierra el día; antes eran dos cargos. R6 lo aceptó: ninguna de las dos mueve plata. Si el cierre llega a corregir diferencias a mano, hay que separarlos.
 - `SUPER_ADMIN` pasa a resolver solicitudes de ingreso: ya tenía el permiso y el servidor no lo aceptaba.
 - Cuatro roles que ya podían revelar un dato reciben la ficha enmascarada donde se pide. No se consultó con Cumplimiento.
 - Un backoffice viejo contra el servidor nuevo de `-h10` dice «Respuesta registrada» cuando solo quedó preparada: se despliegan juntos.
