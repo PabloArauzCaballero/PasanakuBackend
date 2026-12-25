@@ -20,3 +20,10 @@ Corridas
   verificar_boveda, verificar_criterios, verificar_matriz_negativa (0 huecos), verificar_seguridad (26 avisos): sin fallas
 
 CSV (P3 de R1): CsvDelLibroTest cubre espacio, espacio duro, caracteres invisibles y los signos = + - @ de ancho completo.
+
+Cómo llega a una base que ya existe: base creada con el SQL de da4e1bb25 y actualizada con el de esta rama (aplicar.sql + sembrar.sql,
+los dos pasos de despliegue/aplicar-esquema.sh)
+  antes:    84 permisos, 278 concesiones, libro: 0
+  después:  85 permisos, 283 concesiones, libro: 5
+  repetido: 85 permisos, 283 concesiones, libro: 5
+No se corrió la imagen del servicio esquema ni se tocó TEST.

@@ -96,8 +96,9 @@ Es una propuesta, no está implementada. Todos los códigos salen del plan sembr
 
 ## Decisiones y ambigüedades
 - **A3 · DECISION_REQUIRED (Contabilidad):** con qué cuentas se asientan la transferencia, la inversión y su rescate. Hoy no generan asiento; la propuesta está arriba.
-- **A4 (usuario, supuesto a confirmar):** leen el libro `CONTABILIDAD`, `FINANCE_MANAGER`, `TESORERIA`, `AUDITOR_INTERNO` y `AUDITOR_READONLY`, con el permiso nuevo `CONTABILIDAD_LIBRO_LEER`. Dejan de poder, respecto de #976: `ADMIN_PLATAFORMA`, `SUPER_ADMIN`, `SYSTEMS_ADMIN`, `INTERNAL_IDENTITY_ADMIN`, `FRAUD_ANALYST`, `RESPONSABLE_SEGURIDAD`, `RESPONSABLE_RIESGOS`, `RISK_MANAGER`, `OFICIAL_CUMPLIMIENTO`, `SUPERVISOR_CUMPLIMIENTO` y `COMPLIANCE_MANAGER`.
-- **Para desplegar:** hay que aplicar las semillas (`60_semillas`); sin ellas nadie abre el libro. Las sesiones abiertas necesitan un token nuevo.
+- **A4 · decisión pendiente del usuario** (los cinco roles son una propuesta)**:** leen el libro `CONTABILIDAD`, `FINANCE_MANAGER`, `TESORERIA`, `AUDITOR_INTERNO` y `AUDITOR_READONLY`, con el permiso nuevo `CONTABILIDAD_LIBRO_LEER`. Dejan de poder, respecto de #976: `ADMIN_PLATAFORMA`, `SUPER_ADMIN`, `SYSTEMS_ADMIN`, `INTERNAL_IDENTITY_ADMIN`, `FRAUD_ANALYST`, `RESPONSABLE_SEGURIDAD`, `RESPONSABLE_RIESGOS`, `RISK_MANAGER`, `OFICIAL_CUMPLIMIENTO`, `SUPERVISOR_CUMPLIMIENTO` y `COMPLIANCE_MANAGER`.
+- **Para desplegar:** el permiso nuevo llega con las semillas. En TEST las vuelve a aplicar el servicio `esquema` en cada despliegue (`despliegue/aplicar-esquema.sh`); no hay paso manual, pero su imagen tiene que construirse con este cambio. En otro entorno hay que correr `60_semillas/sembrar.sql`. Sin eso nadie abre el libro. Las sesiones abiertas necesitan un token nuevo.
+- **Convivencia con #976:** hasta que entre este PR, #976 publica la lectura del libro con `AUDITORIA_LEER`, que tienen 16 roles. Los dos tienen que pasar juntos a TEST.
 - **A1 (usuario):** exporta quien tiene `CONTABILIDAD_ERP_REPORTES`, sin permiso nuevo. La orquestadora lo mantiene y lo informa.
 - **A2 (usuario):** tope de 5000 asientos por archivo. Ídem.
 - No verificado: el texto oficial de ISA 240 y el esquema SAF-T; se usaron fuentes secundarias.
