@@ -15,6 +15,8 @@ import java.util.Optional;
 public record CodigoDeComprobacion(String valor) {
 
     /** Base 32 de Crockford: sin I, L, O ni U, que se confunden al copiarlas de un papel. */
+    private static final char SIGNO_MENOS = '\u2212';
+
     private static final String ALFABETO = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 
     private static final int LARGO = 20;
@@ -40,11 +42,19 @@ public record CodigoDeComprobacion(String valor) {
                     };
             if (ALFABETO.indexOf(igual) >= 0) {
                 limpio.append(igual);
-            } else if (c != '-' && !Character.isWhitespace(c)) {
+            } else if (!esSeparador(c)) {
                 return Optional.empty();
             }
         }
         return limpio.length() == LARGO ? Optional.of(new CodigoDeComprobacion(limpio.toString())) : Optional.empty();
+    }
+
+    /** Guiones y espacios de cualquier clase: al copiar de un PDF o de un chat, el guion comun suele volver largo. */
+    private static boolean esSeparador(char c) {
+        return switch (Character.getType(c)) {
+            case Character.DASH_PUNCTUATION, Character.FORMAT, Character.SPACE_SEPARATOR -> true;
+            default -> Character.isWhitespace(c) || c == SIGNO_MENOS;
+        };
     }
 
     /** Como va impreso: XXXXX-XXXXX-XXXXX-XXXXX. */

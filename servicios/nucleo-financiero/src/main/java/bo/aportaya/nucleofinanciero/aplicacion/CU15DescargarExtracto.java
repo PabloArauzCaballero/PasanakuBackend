@@ -102,7 +102,6 @@ public class CU15DescargarExtracto {
         var emision = new Emision(
                 armado.cuentaId(),
                 ctx.usuarioId(),
-                titular,
                 ajena ? pedido.motivo().map(Enum::name) : Optional.empty(),
                 armado.extracto(),
                 pedido.formato().name(),
