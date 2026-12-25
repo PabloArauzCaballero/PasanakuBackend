@@ -142,7 +142,10 @@ psql -X -v ON_ERROR_STOP=1 -f despliegue/diagnosticos/personas_con_permisos_inco
    esquema se aplica igual: el control mira los cambios nuevos.
 2. **S2** tiene que salir vacía. Si no, un rol reúne las dos funciones y hay que corregirlo antes.
 3. **S3** cuenta quién administra accesos. Con menos de dos, primero se suma a otra persona.
-4. El dueño del esquema tiene que ser superusuario o tener `BYPASSRLS`. Si no, la base se niega a asignar roles.
+4. El rol que aplica el esquema tiene que ser superusuario o tener `BYPASSRLS`. Si no, no se podría asignar ningún rol, tampoco en el
+   alta de un cliente. `aplicar-esquema.sh` lo comprueba primero y termina sin tocar nada; identidad lo vuelve a comprobar al arrancar
+   y no levanta. Los dos dicen qué rol hay que corregir. Para mirarlo antes del pase:
+   `psql -X -tAc "select current_user, rolsuper or rolbypassrls from pg_roles where rolname = current_user"` tiene que terminar en `t`.
 
 ## Operador de TEST con código por correo (D39, 2026-12-11)
 
