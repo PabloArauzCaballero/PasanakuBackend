@@ -354,6 +354,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 206 | Previa a encender los retiros de negocios, en cualquier ambiente | `SOCIOS_RETIROS_HABILITADOS` queda en false hasta que el retiro de un negocio tenga el mismo control de repetición que el de una persona, en portal y servidor, con el visto de R7 | E1, E3, R7, D1 |
 | 207 | PRODUCCIÓN | Si `alarmas` y `notificaciones` caen a la vez, una persona de guardia se entera por un canal que no depende de ninguna de las dos ni del mismo servidor, probado apagándolas | E6, D1 |
 | 208 | TEST | La persona registra su cuenta bancaria desde la app con la segunda confirmación que pide el servidor, y cada rechazo de cargar, registrar y retirar explica el motivo; probado en la app contra los servicios reales | E2, E8, R1 |
+| 209 | TEST | El borde distingue un servicio caído de una respuesta de error puntual, y un archivo inexistente se contesta como tal; probado con servicios reales | E10, E3, R3, E8 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
