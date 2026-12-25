@@ -13,6 +13,8 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.mensajeria.PublicacionDeIndicadores;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -46,8 +48,11 @@ public class CU98PublicarTablero {
     private final Datos datos;
     private final IndicadorRepositorio indicadores;
     private final IndicadorSinValorRepositorio huecos;
+    private final Reloj reloj;
 
-    public CU98PublicarTablero(Datos datos, IndicadorRepositorio indicadores, IndicadorSinValorRepositorio huecos) {
+    public CU98PublicarTablero(
+            Datos datos, IndicadorRepositorio indicadores, IndicadorSinValorRepositorio huecos, Reloj reloj) {
+        this.reloj = reloj;
         this.datos = datos;
         this.indicadores = indicadores;
         this.huecos = huecos;
@@ -100,7 +105,7 @@ public class CU98PublicarTablero {
     private List<SinValor> sinValor(org.jooq.DSLContext dsl, String periodo, Set<String> familias) {
         return huecos.delPeriodo(dsl, periodo, RegistroDeIndicadores.inicio(periodo)).stream()
                 .filter(s -> familias.contains(s.familia()))
-                .map(s -> new SinValor(s.codigo(), s.motivo(), s.calculadoEn()))
+                .map(s -> new SinValor(s.codigo(), s.motivo(), s.calculadoEn(), s.corregido()))
                 .toList();
     }
 
@@ -167,17 +172,23 @@ public class CU98PublicarTablero {
     }
 
     /** Un promedio de tres personas identifica a las tres ({@code R-SEG-03}). Si se ve ya esta decidido; aca se explica. */
-    private static MotivoOculto motivoDe(IndicadorRepositorio.Fila fila, String periodo, Publico publico) {
+    private MotivoOculto motivoDe(IndicadorRepositorio.Fila fila, String codigoDelPeriodo, Publico publico) {
+        var periodo = PeriodoDeTablero.de(codigoDelPeriodo);
+        boolean importe = IndicadorRepositorio.esImporte(fila.unidad());
+        var yaNoCambia = periodo.rango().fin().plusDays(PublicacionDeIndicadores.DIAS_QUE_RECUPERA);
         return VisibilidadDeIndicador.motivo(
                 publico,
                 new VisibilidadDeIndicador.Valor(
-                        PeriodoDeTablero.de(periodo),
-                        IndicadorRepositorio.esImporte(fila.unidad()),
+                        periodo,
+                        importe,
                         fila.minimoCasos(),
                         fila.personas().map(Integer::longValue).orElse(null),
                         Set.of(),
                         0,
-                        false));
+                        false,
+                        importe
+                                && fila.cantidadCorrecciones() == 0
+                                && !reloj.hoy().isAfter(yaNoCambia)));
     }
 
     /**
@@ -243,8 +254,8 @@ public class CU98PublicarTablero {
             List<Indicador> indicadores,
             List<SinValor> sinValor) {}
 
-    /** Un indicador sin valor en el periodo: el motivo, y nunca un cero. */
-    public record SinValor(String codigo, String motivo, OffsetDateTime calculadoEn) {}
+    /** Un indicador sin valor en el periodo: el motivo, y nunca un cero. {@code corregido}: antes se publico un valor. */
+    public record SinValor(String codigo, String motivo, OffsetDateTime calculadoEn, boolean corregido) {}
 
     public record Indicador(
             String codigo,

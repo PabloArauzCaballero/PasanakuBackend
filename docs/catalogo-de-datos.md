@@ -1037,7 +1037,7 @@ Una tabla sin ficha se muestra **activa y detectada**: está en el modelo y nadi
 
 **Casos de uso que la nombran.** CU-98 Publicar el tablero de indicadores (`publicarTablero`, `listarEndpointsDelDia`)
 
-**Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `definicion_indicador`.
+**Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `definicion_indicador`. La referencian `indicador_visible`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -1054,6 +1054,7 @@ Una tabla sin ficha se muestra **activa y detectada**: está en el modelo y nadi
 | `variacion_periodo_anterior` | DECIMAL(8,4) | Atributo que representa variacion periodo anterior en el modelo de `indicador_kpi`. | DECIMAL(8,4), opcional. | NINGUNA |
 | `provisorio` | BOOLEAN | Atributo que representa provisorio en el modelo de `indicador_kpi`. | BOOLEAN, obligatoria. | NINGUNA |
 | `casos` | INTEGER | Atributo que representa casos en el modelo de `indicador_kpi`. | INTEGER, opcional. | NINGUNA |
+| `personas` | INTEGER | Atributo que representa personas en el modelo de `indicador_kpi`. | INTEGER, opcional. | NINGUNA |
 | `cantidad_correcciones` | SMALLINT | Atributo que representa cantidad correcciones en el modelo de `indicador_kpi`. | SMALLINT, obligatoria. | NINGUNA |
 | `calculado_en` | TIMESTAMPTZ | Marca temporal o fecha de calculado en `indicador_kpi`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
@@ -1063,7 +1064,7 @@ Una tabla sin ficha se muestra **activa y detectada**: está en el modelo y nadi
 
 **Para qué sirve.** Que un hueco en el tablero se explique. Mostrar cero diría que se midió y dio nada; no mostrar nada parece una falla de la pantalla.
 
-**Por qué existe.** `indicador_kpi` no admite un valor nulo. Si más tarde llega el valor, manda el valor: por eso esta tabla se actualiza y la otra solo agrega.
+**Por qué existe.** `indicador_kpi` no admite un valor nulo. Manda lo calculado más tarde: si se reversaron todas las operaciones de un día ya publicado, el hueco retira el importe del tablero sin borrarlo. Por eso esta tabla se actualiza y la otra solo agrega.
 
 **Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.
 
@@ -1072,8 +1073,27 @@ Una tabla sin ficha se muestra **activa y detectada**: está en el modelo y nadi
 | `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
 | `codigo` | VARCHAR(40) | Código mnemotécnico o identificador legible para operadores y personas usuarias. | VARCHAR(40), obligatoria, restricción única. | NINGUNA |
 | `periodo` | VARCHAR(10) | Atributo que representa periodo en el modelo de `indicador_sin_valor`. | VARCHAR(10), obligatoria. | NINGUNA |
+| `unidad` | VARCHAR(15) | Atributo que representa unidad en el modelo de `indicador_sin_valor`. | VARCHAR(15), opcional. | NINGUNA |
 | `motivo` | VARCHAR(25) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(25), obligatoria. | NINGUNA |
+| `reconstruible` | BOOLEAN | Atributo que representa reconstruible en el modelo de `indicador_sin_valor`. | BOOLEAN, obligatoria. | NINGUNA |
 | `calculado_en` | TIMESTAMPTZ | Marca temporal o fecha de calculado en `indicador_sin_valor`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
+### `indicador_visible`
+
+**Qué es.** A qué público se le muestra cada valor de un indicador, y desde cuándo. Hay dos: los cargos que ya ven cada movimiento en el libro contable, y las demás áreas.
+
+**Para qué sirve.** Que ningún tablero, reporte o descarga delate lo que hizo una persona, tampoco restando: si un día quedó oculto, el mes que lo descubriría se retiene.
+
+**Por qué existe.** La decisión se toma una sola vez, al guardar, y todas las salidas la leen. Solo agrega: lo que alguien ya vio no se puede volver a ocultar.
+
+**Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `indicador_kpi`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `indicador_kpi_id` | UUID | Referencia por clave foránea a la entidad `indicador_kpi`. | UUID, obligatoria, referencia a `indicador_kpi`, índice b-tree. | NINGUNA |
+| `publico` | VARCHAR(10) | Atributo que representa publico en el modelo de `indicador_visible`. | VARCHAR(10), obligatoria, restricción única. | NINGUNA |
+| `visible_desde` | TIMESTAMPTZ | Atributo que representa visible desde en el modelo de `indicador_visible`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
 ### `politica_retencion`
 

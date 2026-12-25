@@ -8,12 +8,15 @@
  "agregado": "indicador",
  "cabeceras": [
   "event_id",
-  "correlation_id"
+  "correlation_id",
+  "occurred_at"
  ],
  "campos": {
   "codigo": "código de la definición",
   "periodo": "AAAA | AAAA-MM | AAAA-MM-DD",
-  "motivo": "SIN_DATOS | MUESTRA_INSUFICIENTE | NO_IMPLEMENTADO | FUENTE_NO_CONFIGURADA | SIN_HISTORIA"
+  "motivo": "SIN_DATOS | MUESTRA_INSUFICIENTE | NO_IMPLEMENTADO | FUENTE_NO_CONFIGURADA | SIN_HISTORIA",
+  "unidad": "la moneda, o la unidad si no es dinero; ausente si es dinero y no se sabe en qué moneda: vale para todas",
+  "reconstruible": "booleano; ausente = false. true: si ya había un valor publicado de ese período, deja de mostrarse"
  },
  "consumidorExige": [
   "codigo",
@@ -23,9 +26,11 @@
  "ejemplo": {
   "codigo": "SALDO_CARGADO",
   "periodo": "2026-10-15",
-  "motivo": "SIN_DATOS"
+  "motivo": "SIN_DATOS",
+  "unidad": "BOB",
+  "reconstruible": true
  },
  "garantias": [
-  "si hay valor para ese período, manda el valor"
+  "manda lo calculado más tarde, según la cabecera del sobre: un hueco nuevo retira el valor viejo solo si es reconstruible, y un valor nuevo tapa el hueco"
  ]
 }

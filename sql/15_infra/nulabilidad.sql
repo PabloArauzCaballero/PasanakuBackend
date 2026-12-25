@@ -78,6 +78,7 @@ ALTER TABLE auditoria.indicador_kpi ALTER COLUMN dimension_id DROP NOT NULL;
 ALTER TABLE auditoria.indicador_kpi ALTER COLUMN meta DROP NOT NULL;
 ALTER TABLE auditoria.indicador_kpi ALTER COLUMN personas DROP NOT NULL;
 ALTER TABLE auditoria.indicador_kpi ALTER COLUMN variacion_periodo_anterior DROP NOT NULL;
+ALTER TABLE auditoria.indicador_sin_valor ALTER COLUMN unidad DROP NOT NULL;
 ALTER TABLE auditoria.proceso_anonimizacion ALTER COLUMN ejecutado_en DROP NOT NULL;
 ALTER TABLE auditoria.proceso_anonimizacion ALTER COLUMN solicitud_id DROP NOT NULL;
 ALTER TABLE auditoria.programacion_reporte ALTER COLUMN ultima_ejecucion_en DROP NOT NULL;

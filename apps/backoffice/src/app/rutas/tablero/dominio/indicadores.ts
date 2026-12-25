@@ -67,18 +67,26 @@ export type MotivoSinValor = NonNullable<SalidaTablero['sinValor']>[number]['mot
 const MONEDAS = new Set(['BOB', 'USD'])
 
 export function tarjetas(salida: SalidaTablero | undefined, esperados: readonly Esperado[]): Tarjeta[] {
-  const motivos = new Map((salida?.sinValor ?? []).map((s) => [s.codigo, s.motivo]))
+  const motivos = new Map((salida?.sinValor ?? []).map((s) => [s.codigo, s]))
   return esperados.flatMap((e) => {
     // Un importe trae una entrada por moneda: una tarjeta cada una, nunca una suma.
     const suyos = (salida?.indicadores ?? []).filter((i) => i.codigo === e.codigo)
-    if (!suyos.length) return [{ codigo: e.codigo, nombre: e.nombre, grupo: e.grupo, estado: 'sinDatos' as const, motivo: motivos.get(e.codigo) }]
+    if (!suyos.length) return [{ codigo: e.codigo, nombre: e.nombre, grupo: e.grupo, estado: 'sinDatos' as const, motivo: motivos.get(e.codigo)?.motivo, corregido: motivos.get(e.codigo)?.corregido || undefined }]
     return suyos.map((i) => tarjeta(i, e))
   })
 }
 
 function tarjeta(i: IndicadorPublicado, e: Esperado): Tarjeta {
   if (i.suprimidoPorPrivacidad || i.valor === undefined) {
-    return { codigo: e.codigo, nombre: e.nombre, grupo: e.grupo, estado: 'suprimido', minimoCasos: i.minimoCasos, oculto: i.motivoOculto ?? 'POCAS_PERSONAS' }
+    return {
+      codigo: e.codigo,
+      nombre: e.nombre,
+      grupo: e.grupo,
+      estado: 'suprimido',
+      minimoCasos: i.minimoCasos,
+      oculto: i.motivoOculto ?? 'POCAS_PERSONAS',
+      moneda: MONEDAS.has(i.unidad) ? i.unidad : undefined,
+    }
   }
   const esDinero = MONEDAS.has(i.unidad)
   const exacto = esDinero ? montoExacto(i.valor) : undefined

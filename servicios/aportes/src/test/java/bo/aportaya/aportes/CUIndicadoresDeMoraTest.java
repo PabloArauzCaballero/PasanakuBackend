@@ -13,6 +13,7 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.mensajeria.MinimosDeIndicadores;
 import bo.aportaya.plataforma.mensajeria.PersonasDetras;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -24,6 +25,9 @@ import org.junit.jupiter.api.Test;
 
 /** Tableros · H4.S1.M3 — tasa de mora, dinero en mora y lo cobrado tarde. Se mide el DELTA de cada prueba. */
 class CUIndicadoresDeMoraTest extends BaseDeAportes {
+
+    private static final MinimosDeIndicadores MINIMOS = new MinimosDeIndicadores(
+            java.util.Map.of("TASA_MORA", 20, "DINERO_EN_MORA", 5, "PENDIENTES_COBRADOS_PROPIO", 5));
 
     private final IndicadoresDeAportesRepositorio repositorio = new IndicadoresDeAportesRepositorio();
     private final PersonasDeAportesRepositorio personas = new PersonasDeAportesRepositorio();
@@ -96,7 +100,7 @@ class CUIndicadoresDeMoraTest extends BaseDeAportes {
     @Test
     @DisplayName("límite: un período viejo no publica dinero en mora (SIN_HISTORIA) y uno vacío no tiene valores")
     void sinHistoria() {
-        var calculador = new IndicadoresDeMora(repositorio, personas, Reloj.delSistema());
+        var calculador = new IndicadoresDeMora(repositorio, personas, Reloj.delSistema(), MINIMOS);
 
         var viejo = leer(d -> calculador.calcular(d, PeriodoDeTablero.de("2001-01")));
 
@@ -168,7 +172,7 @@ class CUIndicadoresDeMoraTest extends BaseDeAportes {
     @DisplayName("privacidad: con el período de ayer, los tres indicadores dicen cuántas personas hay detrás")
     void todosCuentanPersonas() {
         var ayer = PeriodoDeTablero.dia(hoy().minusDays(1));
-        var c = leer(d -> new IndicadoresDeMora(repositorio, personas, Reloj.delSistema()).calcular(d, ayer));
+        var c = leer(d -> new IndicadoresDeMora(repositorio, personas, Reloj.delSistema(), MINIMOS).calcular(d, ayer));
 
         assertThat(c).filteredOn(x -> x.indicador().valor() != null).allSatisfy(x -> assertThat(x.personas())
                 .isNotNull());

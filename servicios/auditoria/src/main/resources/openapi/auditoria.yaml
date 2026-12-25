@@ -1694,6 +1694,11 @@ components:
         motivo:
           type: string
           enum: [SIN_DATOS, MUESTRA_INSUFICIENTE, NO_IMPLEMENTADO, FUENTE_NO_CONFIGURADA, SIN_HISTORIA]
+        corregido:
+          type: boolean
+          description: >-
+            Verdadero si antes se habia publicado un valor de ese periodo: sus operaciones
+            se reversaron.
         calculadoEn: { type: string, format: date-time }
     Indicador:
       type: object
@@ -1767,11 +1772,12 @@ components:
             `motivoOculto` dice por que.
         motivoOculto:
           type: string
-          enum: [POCAS_PERSONAS, IMPORTE_DIARIO, SE_DEDUCE]
+          enum: [POCAS_PERSONAS, IMPORTE_DIARIO, TODAVIA_CAMBIA, SE_DEDUCE]
           description: >-
             Solo si `suprimidoPorPrivacidad`. POCAS_PERSONAS: detras hay menos personas
             distintas que `minimoCasos`. IMPORTE_DIARIO: los importes de un dia solo los
-            ven los cargos que ya ven el libro contable. SE_DEDUCE: restandole lo que ya
+            ven los cargos que ya ven el libro contable. TODAVIA_CAMBIA: el periodo se
+            recalcula una semana y se muestra al terminar. SE_DEDUCE: restandole lo que ya
             se publico se descubriria un periodo oculto.
         casos:
           type: integer

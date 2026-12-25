@@ -12,6 +12,7 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.CalculadorDeIndicadores;
+import bo.aportaya.plataforma.mensajeria.MinimosDeIndicadores;
 import java.util.List;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
@@ -24,19 +25,18 @@ import org.springframework.stereotype.Component;
 @Component
 public class IndicadoresComerciales implements CalculadorDeIndicadores {
 
+    private final MinimosDeIndicadores minimos;
+
     private final IndicadoresComercialesRepositorio repositorio;
-    /** Los {@code minimo_casos} de estas definiciones. Si difieren del catalogo, auditoria retiene de mas, nunca de menos. */
-    private static final int MINIMO_DE_GRUPOS = 3;
-
-    private static final int MINIMO = 5;
-
-    private static final int MINIMO_DE_TASA = 20;
-
     private final PersonasDeGruposRepositorio personas;
     private final Reloj reloj;
 
     public IndicadoresComerciales(
-            IndicadoresComercialesRepositorio repositorio, PersonasDeGruposRepositorio personas, Reloj reloj) {
+            IndicadoresComercialesRepositorio repositorio,
+            PersonasDeGruposRepositorio personas,
+            Reloj reloj,
+            MinimosDeIndicadores minimos) {
+        this.minimos = minimos;
         this.repositorio = repositorio;
         this.personas = personas;
         this.reloj = reloj;
@@ -74,18 +74,19 @@ public class IndicadoresComerciales implements CalculadorDeIndicadores {
                                         new Medicion(llenado.total(), null, null, llenado.casos()),
                                         null),
                                 "Días hasta llenar un grupo")
-                        .con(personas.gruposConformados(dsl, periodo, MINIMO_DE_GRUPOS)),
+                        .con(personas.gruposConformados(dsl, periodo, minimos.de("DIAS_LLENADO_GRUPO"))),
                 new Calculado(
                                 Indicador.publicar(
                                         new Definicion("RETENCION_60D", Unidad.PORCENTAJE, 0, false),
                                         Medicion.tasa(retencion.numerador(), retencion.denominador()),
                                         null),
                                 "Retención a 60 días")
-                        .con(personas.deGruposFinalizados(dsl, periodo, MINIMO_DE_TASA)),
+                        .con(personas.deGruposFinalizados(dsl, periodo, minimos.de("RETENCION_60D"))),
                 new Calculado(volumenHoy, "Volumen comprometido")
                         .con(
                                 vigente
-                                        ? personas.delVolumenComprometido(dsl, periodo, Moneda.BOB.name(), MINIMO)
+                                        ? personas.delVolumenComprometido(
+                                                dsl, periodo, Moneda.BOB.name(), minimos.de("VOLUMEN_COMPROMETIDO"))
                                         : null));
     }
 

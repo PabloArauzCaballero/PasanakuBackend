@@ -16,6 +16,7 @@ public final class VisibilidadDeIndicador {
     public enum MotivoOculto {
         POCAS_PERSONAS,
         IMPORTE_DIARIO,
+        TODAVIA_CAMBIA,
         SE_DEDUCE
     }
 
@@ -26,6 +27,7 @@ public final class VisibilidadDeIndicador {
      * @param partesOcultas los dias (o meses) que, segun el dueño, no llegan al minimo
      * @param enPartesOcultas personas distintas de todas esas partes juntas
      * @param esSaldo una foto al cierre: no es la suma de sus dias, es el ultimo
+     * @param puedeCambiar el dueño todavia lo recalcula cada noche: quien viera los dos valores restaria la diferencia
      */
     public record Valor(
             PeriodoDeTablero periodo,
@@ -34,7 +36,8 @@ public final class VisibilidadDeIndicador {
             Long personas,
             Set<String> partesOcultas,
             long enPartesOcultas,
-            boolean esSaldo) {}
+            boolean esSaldo,
+            boolean puedeCambiar) {}
 
     /**
      * Lo que ese publico ya puede ver del mismo indicador.
@@ -76,7 +79,10 @@ public final class VisibilidadDeIndicador {
         if (publico == Publico.AREAS && v.importe() && v.periodo().codigo().length() == 10) {
             return MotivoOculto.IMPORTE_DIARIO;
         }
-        return v.personas() == null || v.personas() < v.minimo() ? MotivoOculto.POCAS_PERSONAS : MotivoOculto.SE_DEDUCE;
+        if (v.personas() == null || v.personas() < v.minimo()) {
+            return MotivoOculto.POCAS_PERSONAS;
+        }
+        return publico == Publico.AREAS && v.puedeCambiar() ? MotivoOculto.TODAVIA_CAMBIA : MotivoOculto.SE_DEDUCE;
     }
 
     private static Set<String> partes(PeriodoDeTablero periodo) {

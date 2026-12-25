@@ -8,6 +8,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.mensajeria.MinimosDeIndicadores;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
@@ -19,6 +20,9 @@ import org.junit.jupiter.api.Test;
 
 /** Tableros · H4.S1.M5 — entregas pendientes y tiempo hasta el desembolso, reconstruidos con el historial. */
 class CUIndicadoresDeEntregasTest extends BaseDeEntregas {
+
+    private static final MinimosDeIndicadores MINIMOS =
+            new MinimosDeIndicadores(java.util.Map.of("TIEMPO_TURNO_DESEMBOLSO", 5));
 
     private static final ZoneId LA_PAZ = ZoneId.of("America/La_Paz");
     private final IndicadoresDeEntregasRepositorio repositorio = new IndicadoresDeEntregasRepositorio();
@@ -96,8 +100,8 @@ class CUIndicadoresDeEntregasTest extends BaseDeEntregas {
     @Test
     @DisplayName("límite: cero pendientes se publica (cero real); el tiempo sin entregas en el período no tiene valor")
     void ceroRealYSinDatos() {
-        var calculados =
-                leer(x -> new IndicadoresDeEntregas(repositorio).calcular(x, PeriodoDeTablero.de("1990-01-01")));
+        var calculados = leer(
+                x -> new IndicadoresDeEntregas(repositorio, MINIMOS).calcular(x, PeriodoDeTablero.de("1990-01-01")));
 
         assertThat(calculados.get(0).indicador().codigo()).isEqualTo("ENTREGAS_PENDIENTES");
         assertThat(calculados.get(0).indicador().valor()).isEqualByComparingTo("0");

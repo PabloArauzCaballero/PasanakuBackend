@@ -3,25 +3,12 @@ package bo.aportaya.auditoria;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
-import bo.aportaya.auditoria.aplicacion.CU98PublicarTablero.EntradaTablero;
 import bo.aportaya.auditoria.aplicacion.CU98PublicarTablero.Indicador;
-import bo.aportaya.auditoria.aplicacion.CU98PublicarTablero.SalidaTablero;
 import bo.aportaya.auditoria.aplicacion.CU98PublicarTablero.SinValor;
-import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores;
-import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.Detras;
-import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.IndicadorCalculado;
-import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.IndicadorSinValor;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.Resultado;
-import bo.aportaya.auditoria.dominio.FamiliasVisibles;
-import bo.aportaya.auditoria.dominio.Publico;
-import bo.aportaya.auditoria.infraestructura.IndicadorRepositorio;
-import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.dominio.Reloj;
 import java.math.BigDecimal;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -29,68 +16,7 @@ import org.junit.jupiter.api.Test;
  * Tableros · H4.S0.M3 — lo que un servicio dueño calculo entra a {@code indicador_kpi} y CU-98 lo publica. Cada
  * prueba usa su propio codigo: la tabla es append-only y el contenedor se comparte.
  */
-class CURegistroDeIndicadoresTest extends BaseDeAuditoria {
-
-    private final RegistroDeIndicadores registro = new RegistroDeIndicadores(
-            new Datos(dsl),
-            new IndicadorRepositorio(),
-            new bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio(),
-            new bo.aportaya.auditoria.infraestructura.IndicadorVisibleRepositorio(),
-            Reloj.delSistema());
-
-    private static String codigoNuevo() {
-        return "T_" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(java.util.Locale.ROOT);
-    }
-
-    private static IndicadorCalculado calculado(String codigo, String valor, String periodo) {
-        return calculado(codigo, valor, "BOB", periodo, 6, false);
-    }
-
-    private static IndicadorCalculado calculado(
-            String codigo, String valor, String unidad, String periodo, long casos, boolean reconstruible) {
-        return new IndicadorCalculado(
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                codigo,
-                "Saldo cargado",
-                new BigDecimal(valor),
-                unidad,
-                periodo,
-                casos,
-                false,
-                reconstruible,
-                Detras.SIN_CONTAR);
-    }
-
-    private void sinValor(String codigo, String periodo, String motivo) {
-        transaccion.executeWithoutResult(t -> registro.registrarSinValor(
-                new IndicadorSinValor(UUID.randomUUID(), UUID.randomUUID(), codigo, periodo, motivo)));
-    }
-
-    private static SalidaTablero tableroDe(String periodo, Set<String> familias) {
-        return transaccion.execute(t -> {
-            dsl.execute("SET LOCAL ROLE svc_auditoria");
-            return tableroCU.ejecutar(
-                    new EntradaTablero(periodo, "GLOBAL", Optional.empty(), 6), contexto(), familias, Publico.AREAS);
-        });
-    }
-
-    private static List<Indicador> publicados(String codigo, String periodo) {
-        return tableroDe(periodo, FamiliasVisibles.TODAS).indicadores().stream()
-                .filter(i -> i.codigo().equals(codigo))
-                .toList();
-    }
-
-    private Resultado registrar(IndicadorCalculado e) {
-        return transaccion.execute(t -> registro.registrar(e));
-    }
-
-    private int filas(String codigo) {
-        return ((Number) dslFixtura
-                        .fetchOne("SELECT count(*) FROM auditoria.indicador_kpi WHERE codigo = ?", codigo)
-                        .get(0))
-                .intValue();
-    }
+class CURegistroDeIndicadoresTest extends BaseDeRegistroDeIndicadores {
 
     @Test
     @DisplayName("correcto: un indicador calculado se guarda atado a su definición y CU-98 lo publica con su valor")

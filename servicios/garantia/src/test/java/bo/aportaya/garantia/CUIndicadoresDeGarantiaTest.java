@@ -11,6 +11,7 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.mensajeria.MinimosDeIndicadores;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -27,8 +28,18 @@ import org.junit.jupiter.api.Test;
  */
 class CUIndicadoresDeGarantiaTest extends BaseDeGarantia {
 
+    private static final MinimosDeIndicadores MINIMOS = new MinimosDeIndicadores(java.util.Map.of(
+            "IMPAGOS_CUBIERTOS",
+            5,
+            "PENDIENTES_COBRADOS_RECUPERADO",
+            5,
+            "RECUPERACION_CUBIERTO",
+            20,
+            "COBERTURA_FONDO",
+            5));
+
     private final IndicadoresDeGarantiaRepositorio repositorio = new IndicadoresDeGarantiaRepositorio();
-    private final IndicadoresDeGarantia calculador = new IndicadoresDeGarantia(repositorio);
+    private final IndicadoresDeGarantia calculador = new IndicadoresDeGarantia(repositorio, MINIMOS);
 
     @AfterEach
     void limpiar() {

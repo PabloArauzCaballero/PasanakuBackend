@@ -35,11 +35,11 @@
   {
    "nombre": "auditoria",
    "descripcion": "Auditoría, Reportes y Cumplimiento. Poder demostrar todo lo anterior ante un reclamo o un regulador.",
-   "tablas": 23,
-   "tablasDeNegocio": 19,
-   "columnas": 236,
-   "relaciones": 15,
-   "appendOnly": 3,
+   "tablas": 24,
+   "tablasDeNegocio": 20,
+   "columnas": 243,
+   "relaciones": 16,
+   "appendOnly": 4,
    "conDatosPersonales": 0,
    "servicio": "auditoria"
   },
@@ -7935,6 +7935,16 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "personas",
+     "tipo": "INTEGER",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa personas en el modelo de indicador_kpi.",
+     "origenNegocio": "convencion",
+     "sistema": "INTEGER, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
      "nombre": "cantidad_correcciones",
      "tipo": "SMALLINT",
      "nulable": false,
@@ -7968,9 +7978,20 @@
       "obligatoria": true
      }
     ],
-    "entrantes": []
+    "entrantes": [
+     {
+      "columna": "indicador_kpi_id",
+      "tabla": "indicador_visible",
+      "esquema": "auditoria",
+      "columnaDestino": "id",
+      "restriccion": "fk_indicador_visible_indicador_kpi_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ]
    },
-   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de definicion_indicador.",
+   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de definicion_indicador. La referencian indicador_visible.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -8009,7 +8030,7 @@
    "negocio": {
     "queEs": "Los períodos en que un indicador no tiene valor, con el motivo: no hubo datos, la muestra no alcanza, falta la fuente o esa foto ya no se puede reconstruir.",
     "negocio": "Que un hueco en el tablero se explique. Mostrar cero diría que se midió y dio nada; no mostrar nada parece una falla de la pantalla.",
-    "porQue": "indicador_kpi no admite un valor nulo. Si más tarde llega el valor, manda el valor: por eso esta tabla se actualiza y la otra solo agrega."
+    "porQue": "indicador_kpi no admite un valor nulo. Manda lo calculado más tarde: si se reversaron todas las operaciones de un día ya publicado, el hueco retira el importe del tablero sin borrarlo. Por eso esta tabla se actualiza y la otra solo agrega."
    },
    "reglas": [],
    "columnas": [
@@ -8044,6 +8065,16 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "unidad",
+     "tipo": "VARCHAR(15)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa unidad en el modelo de indicador_sin_valor.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(15), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
      "nombre": "motivo",
      "tipo": "VARCHAR(25)",
      "nulable": false,
@@ -8051,6 +8082,16 @@
      "negocio": "Justificación declarada o causal que originó la creación, rechazo o transición del registro.",
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(25), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "reconstruible",
+     "tipo": "BOOLEAN",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa reconstruible en el modelo de indicador_sin_valor.",
+     "origenNegocio": "convencion",
+     "sistema": "BOOLEAN, obligatoria.",
      "sensibilidad": "NINGUNA"
     },
     {
@@ -8069,6 +8110,88 @@
     "entrantes": []
    },
    "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
+   "tabla": "indicador_visible",
+   "esquema": "auditoria",
+   "tipo": "NEGOCIO",
+   "modulo": "09",
+   "nombreModulo": "Auditoría, Reportes y Cumplimiento",
+   "servicio": "auditoria",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "A qué público se le muestra cada valor de un indicador, y desde cuándo. Hay dos: los cargos que ya ven cada movimiento en el libro contable, y las demás áreas.",
+    "negocio": "Que ningún tablero, reporte o descarga delate lo que hizo una persona, tampoco restando: si un día quedó oculto, el mes que lo descubriría se retiene.",
+    "porQue": "La decisión se toma una sola vez, al guardar, y todas las salidas la leen. Solo agrega: lo que alguien ya vio no se puede volver a ocultar."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "indicador_kpi_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "indicador_kpi",
+     "negocio": "Referencia por clave foránea a la entidad indicador_kpi.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a indicador_kpi, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "auditoria"
+    },
+    {
+     "nombre": "publico",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa publico en el modelo de indicador_visible.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "visible_desde",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa visible desde en el modelo de indicador_visible.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "indicador_kpi_id",
+      "tabla": "indicador_kpi",
+      "esquema": "auditoria",
+      "columnaDestino": "id",
+      "restriccion": "fk_indicador_visible_indicador_kpi_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de indicador_kpi.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

@@ -351,8 +351,9 @@ datos, la muestra no alcanza, falta la fuente o esa foto ya no se puede reconstr
 **Para qué sirve (negocio).** Que un hueco en el tablero se explique. Mostrar cero
 diría que se midió y dio nada; no mostrar nada parece una falla de la pantalla.
 
-**Por qué debe existir.** `indicador_kpi` no admite un valor nulo. Si más tarde llega el
-valor, manda el valor: por eso esta tabla se actualiza y la otra solo agrega.
+**Por qué debe existir.** `indicador_kpi` no admite un valor nulo. Manda lo calculado más
+tarde: si se reversaron todas las operaciones de un día ya publicado, el hueco retira el
+importe del tablero sin borrarlo. Por eso esta tabla se actualiza y la otra solo agrega.
 
 ---
 

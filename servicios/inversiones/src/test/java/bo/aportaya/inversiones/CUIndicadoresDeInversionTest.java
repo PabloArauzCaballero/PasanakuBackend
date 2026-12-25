@@ -6,6 +6,7 @@ import bo.aportaya.inversiones.aplicacion.IndicadoresDeInversion;
 import bo.aportaya.inversiones.infraestructura.IndicadoresDeInversionRepositorio;
 import bo.aportaya.plataforma.dominio.Indicador;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
+import bo.aportaya.plataforma.mensajeria.MinimosDeIndicadores;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -14,6 +15,9 @@ import org.junit.jupiter.api.Test;
 
 /** Tableros · H4.S1.M6 — saldo invertido al cierre, reconstruible por fecha. Se mide el DELTA de cada prueba. */
 class CUIndicadoresDeInversionTest extends BaseDeInversiones {
+
+    private static final MinimosDeIndicadores MINIMOS =
+            new MinimosDeIndicadores(java.util.Map.of("SALDO_INVERTIDO", 5));
 
     private final IndicadoresDeInversionRepositorio repositorio = new IndicadoresDeInversionRepositorio();
 
@@ -67,8 +71,8 @@ class CUIndicadoresDeInversionTest extends BaseDeInversiones {
     @Test
     @DisplayName("límite: antes de toda posición no hay saldo invertido (SIN_DATOS), nunca un cero")
     void sinDatos() {
-        var c = tx.en(() -> datos.conContexto(
-                sistema(), d -> new IndicadoresDeInversion(repositorio).calcular(d, PeriodoDeTablero.de("1990"))));
+        var c = tx.en(() -> datos.conContexto(sistema(), d -> new IndicadoresDeInversion(repositorio, MINIMOS)
+                .calcular(d, PeriodoDeTablero.de("1990"))));
 
         assertThat(c.get(0).indicador().codigo()).isEqualTo("SALDO_INVERTIDO");
         assertThat(c.get(0).indicador().valor()).isNull();
@@ -84,7 +88,7 @@ class CUIndicadoresDeInversionTest extends BaseDeInversiones {
         // Fixtura: ningun flujo real crea posiciones USD todavia (el aliado no informa la moneda del producto).
         dslFixtura.execute("update inversiones.posicion_inversion set moneda = 'USD' where id = ?", usd);
 
-        var c = tx.en(() -> datos.conContexto(sistema(), d -> new IndicadoresDeInversion(repositorio)
+        var c = tx.en(() -> datos.conContexto(sistema(), d -> new IndicadoresDeInversion(repositorio, MINIMOS)
                 .calcular(
                         d,
                         PeriodoDeTablero.de(

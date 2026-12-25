@@ -34,7 +34,7 @@ public class PublicacionDeIndicadores {
      * que nadie lo pida. Lo que ya estaba guardado no cambia, y una foto del momento (un saldo de hoy) no se inventa hacia
      * atras: sale SIN_HISTORIA y ese dia queda como hueco.
      */
-    static final int DIAS_QUE_RECUPERA = 7;
+    public static final int DIAS_QUE_RECUPERA = 7;
 
     private final Datos datos;
     private final TransactionTemplate transaccion;

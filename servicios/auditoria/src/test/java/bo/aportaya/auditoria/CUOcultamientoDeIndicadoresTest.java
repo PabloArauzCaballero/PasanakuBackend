@@ -11,12 +11,13 @@ import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.IndicadorCalculado
 import bo.aportaya.auditoria.dominio.FamiliasVisibles;
 import bo.aportaya.auditoria.dominio.Publico;
 import bo.aportaya.auditoria.dominio.VisibilidadDeIndicador.MotivoOculto;
-import bo.aportaya.auditoria.infraestructura.IndicadorRepositorio;
+import bo.aportaya.auditoria.infraestructura.IndicadorGuardadoRepositorio;
 import bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio;
 import bo.aportaya.auditoria.infraestructura.IndicadorVisibleRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
 import java.time.YearMonth;
 import java.util.Optional;
 import java.util.Set;
@@ -34,10 +35,13 @@ class CUOcultamientoDeIndicadoresTest extends BaseDeAuditoria {
 
     private final RegistroDeIndicadores registro = new RegistroDeIndicadores(
             new Datos(dsl),
-            new IndicadorRepositorio(),
+            new IndicadorGuardadoRepositorio(),
             new IndicadorSinValorRepositorio(),
             new IndicadorVisibleRepositorio(),
             Reloj.delSistema());
+    /** Cuando ya no se recalcula nada de lo que usan estas pruebas. */
+    private OffsetDateTime calculo = OffsetDateTime.parse("2046-01-01T06:15:00Z");
+
     private String codigo;
 
     @BeforeEach
@@ -65,6 +69,7 @@ class CUOcultamientoDeIndicadoresTest extends BaseDeAuditoria {
                     40,
                     false,
                     true,
+                    calculo,
                     detras));
         });
     }
@@ -186,16 +191,37 @@ class CUOcultamientoDeIndicadoresTest extends BaseDeAuditoria {
     }
 
     @Test
-    @DisplayName("corrección: lo que ya se vio se sigue viendo, y lo que estaba oculto no se abre por corregirse")
+    @DisplayName(
+            "corrección ya vista: quien ve el libro la ve; las áreas no, porque restando sabrían qué operación la cambió")
     void correccion() {
-        tasa("2044-02-01", "10", 8);
-        tasa("2044-02-01", "12", 2);
-        assertThat(ve(Publico.AREAS, "2044-02-01").valor())
-                .hasValueSatisfying(v -> assertThat(v).isEqualByComparingTo("12"));
+        llega("2044-02", "10.00", "BOB", 8, Set.of(), 0);
+        llega("2044-02", "12.00", "BOB", 9, Set.of(), 0);
 
-        tasa("2044-02-02", "10", 2);
-        tasa("2044-02-02", "12", 3);
-        assertThat(ve(Publico.AREAS, "2044-02-02").oculto()).contains(MotivoOculto.POCAS_PERSONAS);
+        assertThat(ve(Publico.LIBRO, "2044-02").valor())
+                .hasValueSatisfying(v -> assertThat(v).isEqualByComparingTo("12"));
+        assertThat(ve(Publico.AREAS, "2044-02").valor()).isEmpty();
+        assertThat(ve(Publico.AREAS, "2044-02").oculto()).contains(MotivoOculto.SE_DEDUCE);
+        assertThat(ve(Publico.AREAS, "2044-02").corregido()).isTrue();
+    }
+
+    @Test
+    @DisplayName(
+            "mientras se recalcula cada noche, las áreas no lo ven; a la semana del cierre sale el definitivo, ya corregido")
+    void esperaALaSemana() {
+        calculo = OffsetDateTime.parse("2044-03-01T06:15:00Z");
+        llega("2044-02", "10.00", "BOB", 8, Set.of(), 0);
+        assertThat(ve(Publico.AREAS, "2044-02").valor()).isEmpty();
+        assertThat(ve(Publico.AREAS, "2044-02").oculto()).contains(MotivoOculto.TODAVIA_CAMBIA);
+        assertThat(ve(Publico.LIBRO, "2044-02").valor()).isPresent();
+
+        calculo = OffsetDateTime.parse("2044-03-06T06:15:00Z");
+        llega("2044-02", "12.00", "BOB", 9, Set.of(), 0);
+        assertThat(ve(Publico.AREAS, "2044-02").valor()).isEmpty();
+
+        calculo = OffsetDateTime.parse("2044-03-07T06:15:00Z");
+        llega("2044-02", "12.00", "BOB", 9, Set.of(), 0);
+        assertThat(ve(Publico.AREAS, "2044-02").valor())
+                .hasValueSatisfying(v -> assertThat(v).isEqualByComparingTo("12"));
     }
 
     @Test
@@ -238,6 +264,7 @@ class CUOcultamientoDeIndicadoresTest extends BaseDeAuditoria {
                 40,
                 false,
                 true,
+                calculo,
                 Detras.SIN_CONTAR)));
 
         assertThat(ve(Publico.AREAS, "2044-02-01").oculto()).contains(MotivoOculto.POCAS_PERSONAS);

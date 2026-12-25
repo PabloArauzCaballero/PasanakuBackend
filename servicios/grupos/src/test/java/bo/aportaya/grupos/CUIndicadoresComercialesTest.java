@@ -11,6 +11,7 @@ import bo.aportaya.plataforma.dominio.Indicador.Motivo;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.mensajeria.MinimosDeIndicadores;
 import java.time.LocalDate;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -22,6 +23,9 @@ import org.junit.jupiter.api.Test;
  * contenedor se comparte y asi el conteo es solo el de la prueba.
  */
 class CUIndicadoresComercialesTest extends BaseDeCU60 {
+
+    private static final MinimosDeIndicadores MINIMOS = new MinimosDeIndicadores(
+            java.util.Map.of("DIAS_LLENADO_GRUPO", 3, "RETENCION_60D", 20, "VOLUMEN_COMPROMETIDO", 5));
 
     private final IndicadoresComercialesRepositorio repositorio = new IndicadoresComercialesRepositorio();
     private final PersonasDeGruposRepositorio personas = new PersonasDeGruposRepositorio();
@@ -98,7 +102,7 @@ class CUIndicadoresComercialesTest extends BaseDeCU60 {
     @Test
     @DisplayName("límite: un período viejo no publica activos ni volumen (SIN_HISTORIA); sin hechos, nada tiene valor")
     void sinHistoria() {
-        var c = leer(x -> new IndicadoresComerciales(repositorio, personas, Reloj.delSistema())
+        var c = leer(x -> new IndicadoresComerciales(repositorio, personas, Reloj.delSistema(), MINIMOS)
                 .calcular(x, PeriodoDeTablero.de("1970-01-01")));
 
         assertThat(c)

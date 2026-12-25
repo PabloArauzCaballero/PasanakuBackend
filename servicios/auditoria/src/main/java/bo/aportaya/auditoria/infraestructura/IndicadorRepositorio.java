@@ -16,10 +16,10 @@ import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
 /**
- * Lee {@code auditoria.indicador_kpi}, y guarda lo que los servicios dueños calcularon.
+ * Lee {@code auditoria.indicador_kpi}. Lo guarda {@link IndicadorGuardadoRepositorio}.
  *
- * <p>El valor lo calcula el servicio dueño del dato y llega por evento ({@code <modulo>.indicador_calculado}); aca
- * solo se guarda tal cual. **El tablero publica, no calcula** — si publicara calculando, habria dos lugares donde
+ * <p>El valor lo calcula el servicio dueño del dato y llega por evento ({@code <modulo>.indicador_calculado}); se
+ * guarda tal cual. **El tablero publica, no calcula** — si publicara calculando, habria dos lugares donde
  * nace el mismo numero, y entonces hay dos numeros.
  */
 @Component
@@ -92,6 +92,7 @@ public class IndicadorRepositorio {
                 .where(DSL.field("k.periodo").eq(periodo))
                 .and(DSL.field("k.dimension").eq(dimension))
                 .and(condicionDeDimension(dimensionId))
+                .andNot(IndicadorSinValorRepositorio.RETIRADO)
                 .orderBy(
                         DSL.field("k.codigo").asc(),
                         UNIDAD.asc(),
@@ -150,6 +151,7 @@ public class IndicadorRepositorio {
                 .where(DSL.field("k.codigo").eq(codigo))
                 .and(DSL.field("k.dimension").eq(dimension))
                 .and(condicionDeDimension(dimensionId))
+                .andNot(IndicadorSinValorRepositorio.RETIRADO)
                 .and(UNIDAD.eq(unidad))
                 .and(periodo.lessThan(hastaPeriodo))
                 .and(DSL.length(periodo).eq(hastaPeriodo.length()))
@@ -181,82 +183,6 @@ public class IndicadorRepositorio {
             Publico publico) {
         return serieDe(dsl, codigo, dimension, dimensionId, periodo, version, unidad, 1, publico).stream()
                 .findFirst();
-    }
-
-    /** Lo que un servicio dueño calculo para un periodo cerrado. */
-    public record Calculado(
-            UUID definicionId,
-            String codigo,
-            String nombre,
-            BigDecimal valor,
-            String unidad,
-            String periodo,
-            long casos,
-            Long personas,
-            boolean provisorio,
-            OffsetDateTime calculadoEn) {}
-
-    public record DefinicionVigente(UUID id, int minimoCasos) {}
-
-    /**
-     * La definicion vigente al INICIO del periodo: el numero queda atado a la version con que se calculo (CU-98 §6).
-     */
-    public Optional<DefinicionVigente> definicionVigente(
-            DSLContext dsl, String codigo, OffsetDateTime inicioDelPeriodo) {
-        return dsl.select(DSL.field("id", UUID.class), DSL.field("minimo_casos", Integer.class))
-                .from(DSL.table(DEFINICION))
-                .where(DSL.field("codigo").eq(codigo))
-                .and(DSL.field("vigente_desde", OffsetDateTime.class).le(inicioDelPeriodo))
-                .and(DSL.field("vigente_hasta")
-                        .isNull()
-                        .or(DSL.field("vigente_hasta", OffsetDateTime.class).gt(inicioDelPeriodo)))
-                .orderBy(DSL.field("vigente_desde").desc())
-                .limit(1)
-                .fetchOptional(f -> new DefinicionVigente(f.value1(), f.value2()));
-    }
-
-    /** Lo ultimo guardado de un periodo GLOBAL, con esa definicion y esa unidad. */
-    public record Guardado(UUID id, BigDecimal valor, long casos, int cantidadCorrecciones) {}
-
-    public Optional<Guardado> ultimoGuardado(DSLContext dsl, Calculado c) {
-        return dsl.select(
-                        DSL.field("k.id", UUID.class),
-                        DSL.field("k.valor", BigDecimal.class),
-                        DSL.field("k.casos", Integer.class),
-                        CORRECCIONES)
-                .from(DSL.table(TABLA).as("k"))
-                .where(DSL.field("k.definicion_indicador_id", UUID.class).eq(c.definicionId()))
-                .and(DSL.field("k.codigo", String.class).eq(c.codigo()))
-                .and(DSL.field("k.dimension", String.class).eq("GLOBAL"))
-                .and(DSL.field("k.periodo", String.class).eq(c.periodo()))
-                .and(UNIDAD.eq(c.unidad()))
-                .orderBy(CORRECCIONES.desc())
-                .limit(1)
-                .fetchOptional(
-                        f -> new Guardado(f.value1(), f.value2(), f.value3() == null ? 0 : f.value3(), f.value4()));
-    }
-
-    /**
-     * Guarda un valor GLOBAL sin pisar ninguno: la tabla es append-only y la unicidad (codigo, dimension, periodo,
-     * definicion, unidad, correcciones) es del modelo. Repetirla es un error, no un caso: quien llama tiene el turno del codigo.
-     */
-    public UUID guardar(DSLContext dsl, Calculado c, int cantidadCorrecciones) {
-        return dsl.insertInto(DSL.table(TABLA))
-                .set(DSL.field("definicion_indicador_id", UUID.class), c.definicionId())
-                .set(DSL.field("codigo", String.class), c.codigo())
-                .set(DSL.field("nombre", String.class), c.nombre())
-                .set(DSL.field("valor", BigDecimal.class), c.valor())
-                .set(DSL.field("unidad", String.class), c.unidad())
-                .set(DSL.field("dimension", String.class), "GLOBAL")
-                .set(DSL.field("periodo", String.class), c.periodo())
-                .set(DSL.field("provisorio", Boolean.class), c.provisorio())
-                .set(DSL.field("casos", Integer.class), Math.toIntExact(c.casos()))
-                .set(DSL.field("personas", Integer.class), c.personas() == null ? null : Math.toIntExact(c.personas()))
-                .set(DSL.field("cantidad_correcciones", Integer.class), cantidadCorrecciones)
-                .set(DSL.field("calculado_en", OffsetDateTime.class), c.calculadoEn())
-                .returningResult(DSL.field("id", UUID.class))
-                .fetchSingle()
-                .value1();
     }
 
     /**
