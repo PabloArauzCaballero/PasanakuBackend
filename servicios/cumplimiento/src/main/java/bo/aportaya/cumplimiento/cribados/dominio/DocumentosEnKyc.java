@@ -20,6 +20,14 @@ public interface DocumentosEnKyc {
         return true;
     }
 
+    /**
+     * Si kyc dice cuando fue la primera aprobacion de cada persona. Sin ese dato una renovacion se confunde con un alta y se
+     * frenaria a quien ya opera, asi que el control no se puede encender: por omision, no.
+     */
+    default boolean informaLaPrimeraAprobacion() {
+        return false;
+    }
+
     List<Coincidencia> coincidencias(List<DocumentoNormalizado> deLasListas);
 
     /** De esas personas, las que no tienen un documento que se pueda comparar. */

@@ -7,9 +7,8 @@ import bo.aportaya.cumplimiento.cribados.dominio.PersonasDeIdentidad;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.util.UUID;
+import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.ApplicationArguments;
-import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
 import org.springframework.stereotype.Component;
@@ -17,10 +16,11 @@ import org.springframework.stereotype.Component;
 /**
  * Al arrancar: si se pide cribar personas y falta con que, el servicio NO arranca y dice que falta; encenderlo a medias dejaria a
  * toda persona nueva sin poder sacar dinero. Apagado arranca igual, y queda anotado: donde es exigido suena la alarma ALR-42.
+ * Va antes de que arranquen los oyentes: si no, la primera alta tras encenderlo se anotaria como de alguien que ya operaba.
  * Que una fuente este caida un rato no es esto: ahi se reintenta y suena ALR-08.
  */
 @Component
-public class GuardiaDelControlDePersonas implements ApplicationRunner {
+public class GuardiaDelControlDePersonas implements SmartInitializingSingleton {
 
     private static final UUID PROCESO = UUID.fromString("00000000-0000-0000-0000-000000000126");
 
@@ -50,7 +50,7 @@ public class GuardiaDelControlDePersonas implements ApplicationRunner {
     }
 
     @Override
-    public void run(ApplicationArguments argumentos) {
+    public void afterSingletonsInstantiated() {
         var faltan = ControlDePersonas.loQueFalta(listas, identidad, kyc);
         if (encendido && !faltan.isEmpty()) {
             throw new IllegalStateException(

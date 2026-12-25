@@ -1,7 +1,7 @@
 # ALR-40 · Registros fuera de reporte
 
 Regla: `despliegue/alertas/reglas.yml` (`ALR-40`, severidad CRITICA). Responsable: rol `OFICIAL_CUMPLIMIENTO`.
-Escala a: `ADMIN_PLATAFORMA`. Evento de aviso: `OPERACION_FUERA_DE_REPORTE`.
+Escala a: `COMPLIANCE_MANAGER` (es reservada: no sale de Cumplimiento). Evento de aviso: `OPERACION_FUERA_DE_REPORTE`.
 
 **Reserva.** El aviso dice cuántos y desde qué día; nunca de quién ni cuáles. El detalle se mira en cumplimiento,
 con su permiso. No se copia a un chat, un ticket ni un correo, y no se habla del tema con la persona.

@@ -54,6 +54,8 @@ public class ControlDePersonas {
         }
         if (!kyc.configurado()) {
             faltan.add("kyc");
+        } else if (!kyc.informaLaPrimeraAprobacion()) {
+            faltan.add("la fecha de la primera aprobacion, que informa kyc");
         }
         return List.copyOf(faltan);
     }

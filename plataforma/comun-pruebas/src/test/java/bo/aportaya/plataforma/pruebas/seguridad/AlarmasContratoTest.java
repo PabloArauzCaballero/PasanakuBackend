@@ -178,10 +178,14 @@ class AlarmasContratoTest {
     @DisplayName("reserva: las alarmas de cumplimiento solo cuentan; no nombran personas, operaciones ni importes")
     void lasDeCumplimientoNoIdentifican() {
         for (String id : List.of("ALR-07", "ALR-08", "ALR-40", "ALR-42")) {
-            soloCuenta(reglas().stream()
+            Map<String, Object> regla = reglas().stream()
                     .filter(r -> id.equals(r.get("id")))
                     .findFirst()
-                    .orElseThrow());
+                    .orElseThrow();
+            soloCuenta(regla);
+            assertThat(List.of(regla.get("responsable_rol"), regla.get("escalamiento_rol")))
+                    .as(id + " no sale de Cumplimiento")
+                    .containsExactly("OFICIAL_CUMPLIMIENTO", "COMPLIANCE_MANAGER");
         }
     }
 

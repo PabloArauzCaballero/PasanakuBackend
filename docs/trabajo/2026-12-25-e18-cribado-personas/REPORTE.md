@@ -1,4 +1,4 @@
-> **AVANCE: 33 / 38 — 86,8 %.**
+> **AVANCE: 35 / 40 — 87,5 %.**
 
 # Reporte — Cribado de personas contra listas (condición 125, E18)
 
@@ -42,6 +42,8 @@
 | H3.S2.M13 | Quien ya operaba y renueva su identidad se cuenta y no se frena | `*PrimerRecorrido*` | PASS, el mismo |
 | H3.S2.M14 | Descartar mientras se aplica el control no deja un freno suelto | `*PrimerRecorrido*` | PASS, el mismo |
 | H3.S2.M10 | Otro servicio también puede detener las salidas: sale recién cuando ninguno lo impide y el rechazo es el mismo | `*Salidas*`, `*Plazos*`, `*TurnoRetenido*`, `contractTest`, Kafka real con los dos avisos | PASS, `evidencia/H3.S2.M10.txt` |
+| H3.S2.M16 | Con el control apagado se anota a quien se aprueba, sin frenarlo; y no se puede encender si `kyc` no informa la primera aprobación | `*GuardiaDelControl*`, `*PrimerRecorrido*` | PASS, `evidencia/H3.S2.M16-M17.txt` |
+| H3.S2.M17 | ALR-07, 08, 40 y 42 van a la Oficialía de Cumplimiento y escalan a su Jefatura, a nadie más | `*AlarmasContrato*`, `ensayo_alarmas.sh` | PASS, el mismo |
 
 Además, sobre el trabajo anterior: una prueba de que una operación confirmada tarde hace registrar la posterior ya medida.
 
@@ -67,6 +69,7 @@ ninguna
 - `evidencia/H3.S2.M4-M5-M9.txt`
 - `evidencia/H3.S2.M3-M11.txt`
 - `evidencia/H3.S2.M6-M7-M8.txt`
+- `evidencia/H3.S2.M16-M17.txt`
 - `evidencia/H4.S1.M3.txt`
 - `evidencia/H4.S1.M1.txt`
 - `evidencia/H3.S2.M12-M14.txt`
@@ -101,7 +104,8 @@ ninguna
 ## Riesgos residuales
 - El publicador común de la bandeja de salida toma cada tanda sin orden: dos avisos seguidos de una misma persona pueden salir al
   revés. Los oyentes de este trabajo ordenan por la hora de la decisión. No se tocó: es de la plataforma y quedó informado.
-- Hasta que `kyc` informe la primera aprobación (H2.S1.M8), quien renueve su identidad y cuyo aviso viejo no llegó se trata como un alta.
+- Hasta que `kyc` informe la primera aprobación (H2.S1.M8) el control no se puede encender: el servicio no arranca y lo dice. Quien se aprobó antes de esta
+  versión solo queda cubierto por ese dato.
 - `CRIBADO_HUELLA_CLAVE` hay que cargarla en cada ambiente. Sin ella el servicio anda y todo se revisa de nuevo.
 - Mientras el aviso viaja, una salida ya pedida puede completarse. Si el aviso no llega a publicarse suena la alarma de
   `outbox` detenido, y si no se puede aplicar queda en la cola de fallos.

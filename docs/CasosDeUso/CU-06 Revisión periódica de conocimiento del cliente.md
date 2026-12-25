@@ -41,6 +41,8 @@ normas: [UIF EBR]
    A quien ya operaba cuando se encendió el control solo se lo cuenta, hasta que dos personas deciden aplicarlo
    ([[control_de_personas]], `R-UIF-25`); la misma persona no puede las dos cosas (409 `AP-CU143-14`), y sin nada que decidir
    responde 409 `AP-CU143-15`.
+   Con el control apagado se anota igual a quien se aprueba, para no tomar después su renovación por un alta. No se puede
+   encender si `kyc` no informa la primera aprobación de cada persona.
    Una coincidencia ya descartada no se vuelve a revisar mientras no cambie nada (`R-UIF-23`); cada vez que se aplica queda
    anotada con la decisión de la que sale.
 4. Se recalculan los [[factor_riesgo_evaluado]] con la [[matriz_riesgo_lft]]

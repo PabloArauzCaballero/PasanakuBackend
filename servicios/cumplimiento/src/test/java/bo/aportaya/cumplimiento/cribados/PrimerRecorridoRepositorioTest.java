@@ -232,9 +232,18 @@ class PrimerRecorridoRepositorioTest extends BaseDeCribados {
         transaccion.executeWithoutResult(t -> decision.alArrancar(false, true, servicio));
         assertThat(vista().estado().orElseThrow().desde()).isEmpty();
         assertThatThrownBy(() -> proponer(usuario())).isInstanceOf(Conflicto.class);
+        UUID conElApagado = persona("Persona Sintetica Listada", "5555555 SC");
+        assertThat(aprobada(conElApagado, Instant.now())).isFalse();
+        assertThat(frenada(conElApagado)).as("apagado no frena a nadie").isFalse();
         var antes = java.time.OffsetDateTime.now().minusSeconds(1);
         transaccion.executeWithoutResult(t -> decision.alArrancar(true, true, servicio));
         assertThat(vista().estado().orElseThrow().desde().orElseThrow()).isAfter(antes);
+        assertThat(aprobada(conElApagado, Instant.now()))
+                .as("renueva: se criba")
+                .isTrue();
+        assertThat(frenada(conElApagado))
+                .as("ya operaba, aunque kyc no diga desde cuando")
+                .isFalse();
         proponer(usuario());
         aprobar(usuario());
         transaccion.executeWithoutResult(t -> decision.alArrancar(true, true, servicio));

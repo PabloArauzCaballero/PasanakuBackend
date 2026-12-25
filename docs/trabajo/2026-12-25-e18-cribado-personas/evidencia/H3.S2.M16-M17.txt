@@ -1,0 +1,19 @@
+$ ./gradlew :servicios:cumplimiento:{test,integrationTest,webTest,contractTest} :plataforma:comun-pruebas:{contractTest,testBarrido} --rerun-tasks
+BUILD SUCCESSFUL in 3m 43s
+cumplimiento:test pruebas=77 fallas=0
+cumplimiento:integrationTest pruebas=532 fallas=0
+cumplimiento:webTest pruebas=164 fallas=0
+cumplimiento:contractTest pruebas=6 fallas=0
+
+$ PYTHON=python3 bash despliegue/ensayos/alarmas/ensayo_alarmas.sh
+ENSAYO DE ALARMAS · 2026-12-25T17:29:42Z · contenedor aportaya-pg-s2-alarmas · puerto 5439
+   ALR-01 CRITICA  nivel=responsable  rol=TESORERIA              runbook existe=True cuerpo valido=True
+   ALR-02 ALTA     nivel=responsable  rol=SOPORTE                runbook existe=True cuerpo valido=True
+   ALR-03 ALTA     nivel=escalamiento rol=RESPONSABLE_SEGURIDAD  runbook existe=True cuerpo valido=True
+   ALR-04 CRITICA  nivel=responsable  rol=TESORERIA              runbook existe=True cuerpo valido=True
+   ALR-07 CRITICA  nivel=responsable  rol=OFICIAL_CUMPLIMIENTO   runbook existe=True cuerpo valido=True
+   ALR-08 CRITICA  nivel=responsable  rol=OFICIAL_CUMPLIMIENTO   runbook existe=True cuerpo valido=True
+   ALR-40 CRITICA  nivel=responsable  rol=OFICIAL_CUMPLIMIENTO   runbook existe=True cuerpo valido=True
+   ALR-42 CRITICA  nivel=responsable  rol=OFICIAL_CUMPLIMIENTO   runbook existe=True cuerpo valido=True
+fallas: 0
+ENSAYO DE ALARMAS: PASS

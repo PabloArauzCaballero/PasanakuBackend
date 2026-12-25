@@ -16,7 +16,6 @@ import java.time.ZoneOffset;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.common.header.Header;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -24,10 +23,11 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * Condicion 125 · una identidad aprobada en {@code kyc} deja a la persona en espera de su cribado. Solo anota y la frena
  * hasta que se la criba: no llama a nadie, asi una dependencia caida no traba el topico. Idempotente por {@code verificacion_id}: repetir no agrega nada.
+ *
+ * <p>Con el control apagado no frena a nadie, pero escucha igual y anota a quien se aprueba: esa persona ya opera, y al encenderlo
+ * su proxima verificacion no se tiene que tomar por un alta.
  */
-/* Apagado por omision: sin identidad ni kyc nadie se cribaria y toda alta quedaria frenada. */
 @Component
-@ConditionalOnProperty(name = "cumplimiento.cribado.personas.habilitado", havingValue = "true")
 public class ConsumidorDeVerificacionesKafka {
 
     private static final ObjectMapper JSON = new ObjectMapper();
@@ -90,11 +90,8 @@ public class ConsumidorDeVerificacionesKafka {
         return Boolean.TRUE.equals(transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
             OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
             var desde = control.estado(dsl).flatMap(SituacionDelControl.Estado::desde);
-            if (desde.isEmpty()) {
-                return false;
-            }
-            // Una aprobacion de antes de encenderlo es de alguien que ya opera: la alcanza el recorrido.
-            if (ocurrida.isBefore(desde.get().toInstant())) {
+            // Con el control apagado, o de antes de encenderlo: es alguien que ya opera y la alcanza el recorrido.
+            if (desde.isEmpty() || ocurrida.isBefore(desde.get().toInstant())) {
                 esperas.yaOperaba(dsl, usuarioId, verificacionId, ahora);
                 return false;
             }

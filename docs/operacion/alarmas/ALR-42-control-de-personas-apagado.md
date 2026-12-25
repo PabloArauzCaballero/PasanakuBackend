@@ -1,7 +1,7 @@
 # ALR-42 · Control de personas apagado
 
 Regla: `despliegue/alertas/reglas.yml` (`ALR-42`, severidad CRITICA). Responsable: rol `OFICIAL_CUMPLIMIENTO`.
-Escala a: `ADMIN_PLATAFORMA`. Evento de aviso: `OPERACION_CONTROL_APAGADO`.
+Escala a: `COMPLIANCE_MANAGER` (es reservada: no sale de Cumplimiento). Evento de aviso: `OPERACION_CONTROL_APAGADO`.
 
 ## Síntomas
 

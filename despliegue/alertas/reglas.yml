@@ -118,7 +118,7 @@ reglas:
       detalle solo se ve en cumplimiento, con su permiso.
     severidad: CRITICA
     responsable_rol: OFICIAL_CUMPLIMIENTO
-    escalamiento_rol: ADMIN_PLATAFORMA
+    escalamiento_rol: COMPLIANCE_MANAGER
     evento_notificable: OPERACION_CONTROL_INCOMPLETO
     runbook: docs/operacion/alarmas/ALR-07-control-de-operaciones.md
     detector: |
@@ -157,7 +157,7 @@ reglas:
       conteos y nunca nombra una persona.
     severidad: CRITICA
     responsable_rol: OFICIAL_CUMPLIMIENTO
-    escalamiento_rol: ADMIN_PLATAFORMA
+    escalamiento_rol: COMPLIANCE_MANAGER
     evento_notificable: OPERACION_RECORRIDO_INCOMPLETO
     runbook: docs/operacion/alarmas/ALR-08-recorrido-a-medias.md
     detector: |
@@ -180,7 +180,7 @@ reglas:
       importes ni operaciones.
     severidad: CRITICA
     responsable_rol: OFICIAL_CUMPLIMIENTO
-    escalamiento_rol: ADMIN_PLATAFORMA
+    escalamiento_rol: COMPLIANCE_MANAGER
     evento_notificable: OPERACION_FUERA_DE_REPORTE
     runbook: docs/operacion/alarmas/ALR-40-registros-fuera-de-reporte.md
     detector: |
@@ -196,7 +196,7 @@ reglas:
       con dinero real asi. Donde no es exigido no suena.
     severidad: CRITICA
     responsable_rol: OFICIAL_CUMPLIMIENTO
-    escalamiento_rol: ADMIN_PLATAFORMA
+    escalamiento_rol: COMPLIANCE_MANAGER
     evento_notificable: OPERACION_CONTROL_APAGADO
     runbook: docs/operacion/alarmas/ALR-42-control-de-personas-apagado.md
     detector: |

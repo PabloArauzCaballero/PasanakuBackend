@@ -8,6 +8,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import bo.aportaya.cumplimiento.cribados.aplicacion.ControlDePersonas;
 import bo.aportaya.cumplimiento.cribados.dominio.DocumentosEnKyc;
@@ -36,7 +37,8 @@ class GuardiaDelControlDePersonasTest {
             String... perfiles) {
         var entorno = new MockEnvironment();
         entorno.setActiveProfiles(perfiles);
-        new GuardiaDelControlDePersonas(control, listas, identidad, kyc, entorno, encendido).run(null);
+        new GuardiaDelControlDePersonas(control, listas, identidad, kyc, entorno, encendido)
+                .afterSingletonsInstantiated();
     }
 
     @Test
@@ -47,6 +49,10 @@ class GuardiaDelControlDePersonasTest {
                 .hasMessageContainingAll("la fuente de listas", "identidad", "kyc");
         assertThatThrownBy(() -> arrancar(true, new FuenteDeListasDoble(true, "V", ""), fuentes, sinKyc, "production"))
                 .hasMessageContaining("falta kyc.");
+        when(sinKyc.configurado()).thenReturn(true);
+        assertThatThrownBy(() -> arrancar(true, new FuenteDeListasDoble(true, "V", ""), fuentes, sinKyc, "staging"))
+                .as("sin ese dato una renovacion se tomaria por un alta")
+                .hasMessageContaining("falta la fecha de la primera aprobacion, que informa kyc.");
         verify(control, never()).alArrancar(anyBoolean(), anyBoolean(), any());
     }
 

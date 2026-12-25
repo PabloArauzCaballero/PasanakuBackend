@@ -1,7 +1,7 @@
 # ALR-08 · Recorrido a medias
 
 Regla: `despliegue/alertas/reglas.yml` (`ALR-08`, severidad CRITICA). Responsable: rol `OFICIAL_CUMPLIMIENTO`.
-Escala a: `ADMIN_PLATAFORMA`. Evento de aviso: `OPERACION_RECORRIDO_INCOMPLETO`.
+Escala a: `COMPLIANCE_MANAGER` (es reservada: no sale de Cumplimiento). Evento de aviso: `OPERACION_RECORRIDO_INCOMPLETO`.
 
 **Reserva.** El aviso dice cuántas, nunca quiénes. No se copia a un chat, un ticket ni un correo, y no se habla del tema con la
 persona.
