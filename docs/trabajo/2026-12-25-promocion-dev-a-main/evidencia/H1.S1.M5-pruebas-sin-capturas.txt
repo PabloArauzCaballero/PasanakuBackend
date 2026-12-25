@@ -1,0 +1,21 @@
+## A1 promoción #972 (dceb31b4) contra origin/main — script anterior
+rc=1 sin_capturas: el cambio agrega 328 captura(s) o video(s) respecto de merge-base(HEAD, origin/main) = 38e5fe977
+  docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_escritorio_claro_isolatedDiff.png
+  docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_escritorio_claro_maskedDiff.png
+  docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_escritorio_claro_masterImage.png
+## A2 promoción #972 contra origin/main — script nuevo (aceptado)
+rc=0 sin_capturas: OK — ninguna captura nueva respecto de merge-base(HEAD, origin/main) = 38e5fe977073b8e9ee64c50
+## B promoción + captura que dev no tiene — script nuevo (inválido: debe fallar)
+rc=1 sin_capturas: el cambio agrega 1 captura(s) o video(s) respecto de merge-base(HEAD, origin/main) = 38e5fe97707
+  docs/trabajo/zz-prueba/sintetica.png
+## C1 PR a dev sin capturas — script nuevo (límite)
+rc=0 sin_capturas: OK — ninguna captura nueva respecto de merge-base(HEAD, origin/dev) = a1839f59fabeb2b00b8ab257
+## C2 PR a dev con captura nueva — script anterior
+rc=1 sin_capturas: el cambio agrega 1 captura(s) o video(s) respecto de merge-base(HEAD, origin/dev) = a1839f59fabe
+  docs/trabajo/zz-prueba/sintetica.png
+## C3 PR a dev con captura nueva — script nuevo (igual que antes)
+rc=1 sin_capturas: el cambio agrega 1 captura(s) o video(s) respecto de merge-base(HEAD, origin/dev) = a1839f59fabe
+  docs/trabajo/zz-prueba/sintetica.png
+## D golden permitida sigue permitida — script nuevo
+rc=0 sin_capturas: OK — ninguna captura nueva respecto de merge-base(HEAD, origin/dev) = a1839f59fabeb2b00b8ab257
+bash -n scripts/ci/sin_capturas.sh → OK; shellcheck no instalado en el contenedor (no corrido)

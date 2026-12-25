@@ -1,22 +1,24 @@
 # Reporte — Promover dev a main
 
-> **AVANCE: 2 / 4 — 50,0 %.** El PR #972 (árbol idéntico a dev) está abierto y su CI corre. Todavía no se mergeó: el merge a main publica la landing y saltea test, y lo confirma el usuario.
+> **AVANCE: 4 / 6 — 66,7 %.** El primer CI de #972 falló en «Detectar impacto» (el guard `sin_capturas.sh` contaba 328 capturas de dev como nuevas) y saltó los otros 15 jobs. El arreglo está en #973 (a dev) y en #972 (HEAD 9375d26a), cuyo CI corre de nuevo. No se mergeó nada a main.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/promocion-dev-a-main-20261225` (PR #972 → main), `claude/promocion-plan-20261225` (este plan → dev)
-- Peldaño de evidencia: `WRITTEN` para la promoción (commit en GitHub con el árbol comprobado contra dev). Sin CI leído todavía.
+- Peldaño de evidencia: promoción en `WRITTEN` (CI pendiente). Arreglo del guard en `TESTED` (7 corridas locales del script real).
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
 | H1.S1.M1 | Rama desde main con merge de dev; árbol = dev; sin reescribir historial | `git diff --quiet origin/dev HEAD` · `git merge-base --is-ancestor origin/main HEAD` | PASS: 0 y 0 · `evidencia/H1.S1-rama-y-pr.txt` |
 | H1.S1.M2 | PR de promoción abierto | `gh api pulls/972` | PASS: #972 open, base=main, head=dceb31b4 |
+| H1.S1.M3 | CI del primer HEAD leído y causa nombrada | `gh api commits/dceb31b4/check-runs` + log del job 159807147792 | FAIL del CI explicado: `sin_capturas.sh` → 328 capturas, todas presentes en origin/dev; 15 jobs skipped · `evidencia/H1.S1.M3-ci-dceb31b4.txt` |
+| H1.S1.M5 | El guard no cuenta las capturas que dev ya tiene, sin aflojarlo para capturas nuevas | 7 corridas locales del script | PASS · `evidencia/H1.S1.M5-pruebas-sin-capturas.txt` |
 
 ## A medias
-### H1.S1.M3 — CI de #972
-- Qué anda: el PR existe y GitHub lanzó su CI.
-- Qué no anda: todavía no hay resultado.
-- Qué falta exactamente: leer los check-runs de dceb31b4, pegarlos en `evidencia/` y nombrar la causa de cada rojo.
-- Dónde quedó: rama `claude/promocion-dev-a-main-20261225`, commit dceb31b4.
+### H1.S1.M6 — CI completo de #972 con el arreglo
+- Qué anda: #973 abierto a dev; #972 integra ese commit (9375d26a = dev + 11 líneas de `sin_capturas.sh`).
+- Qué no anda: todavía no hay resultado del CI de 9375d26a, y #973 no está en dev, así que el árbol de #972 difiere de dev en ese archivo.
+- Qué falta exactamente: leer los check-runs de 9375d26a y nombrar la causa de cada rojo; que #973 entre a dev.
+- Dónde quedó: ramas `claude/promocion-dev-a-main-20261225` (9375d26a) y `claude/sin-capturas-promocion-20261225` (19899620).
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -39,6 +41,7 @@ $ git log --no-merges --format="%an" origin/dev..origin/main | sort | uniq -c
 - No se sabe si algún entorno fuera del repo (Coolify) despliega desde main. Hay que preguntarlo antes del merge.
 
 ## Desvíos del plan
+- Se agregaron H1.S1.M5 y H1.S1.M6, que aparecieron en el CI. El arreglo es de `scripts/ci/`: es un guard de CI y no afloja la regla 95.7 (una captura que dev no tiene sigue fallando).
 - El plan va a dev en una rama aparte (`claude/promocion-plan-20261225`) para que el árbol de #972 sea exactamente el de dev.
 
 ## Riesgos residuales

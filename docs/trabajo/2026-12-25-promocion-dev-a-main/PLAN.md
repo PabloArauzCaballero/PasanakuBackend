@@ -25,7 +25,9 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Rama desde main con merge de dev, árbol = dev | sin diff contra dev | `git diff --quiet origin/dev HEAD; echo $?` → 0 + `git merge-base --is-ancestor origin/main HEAD` → 0 | HECHO (`evidencia/H1.S1-rama-y-pr.txt`: dceb31b4, padres main 38e5fe97 + dev a1839f59; diff vs dev rc=0; main ancestro rc=0) |
 | H1.S1.M2 | Push y PR a main | PR abierto | `gh api pulls/<n>` | HECHO — PR #972 (`evidencia/H1.S1-rama-y-pr.txt`) |
-| H1.S1.M3 | CI del PR leído | check-runs con causa por rojo | `gh api commits/<sha>/check-runs` → `evidencia/` | EN CURSO — CI de #972 corriendo; falta leer los check-runs del HEAD dceb31b4 |
+| H1.S1.M3 | CI del PR leído | check-runs con causa por rojo | `gh api commits/<sha>/check-runs` → `evidencia/` | HECHO — dceb31b4: «Detectar impacto del cambio» failure por `sin_capturas.sh` (328 capturas de dev contadas como nuevas respecto de main) y 15 jobs skipped por depender de él (`evidencia/H1.S1.M3-ci-dceb31b4.txt`) |
+| H1.S1.M5 | (descubierta en CI) `sin_capturas.sh` no cuenta como nuevas las capturas que ya están en `origin/dev` | en #972 el candado da OK; un PR que agrega una captura que dev no tiene sigue fallando; un PR a dev se comporta igual que antes | corridas locales del script: promoción → exit 0 · captura sintética nueva → exit 1 · rama desde dev con captura → exit 1 | HECHO (`evidencia/H1.S1.M5-pruebas-sin-capturas.txt`: promoción 328 → exit 0; + PNG nuevo → exit 1; PR a dev con PNG → exit 1 igual que antes; golden → 0). Commit 19899620, PR #973 a dev |
+| H1.S1.M6 | El arreglo llega a dev (PR) y a #972 (merge de esa rama) | #972 con CI completo, no skipped | check-runs del nuevo HEAD de #972 | EN CURSO — #973 abierto a dev (sin mergear); #972 integra el arreglo en 9375d26a y su CI corre. Falta: CI completo de 9375d26a y que #973 entre a dev (árbol de #972 = dev otra vez) |
 | H1.S1.M4 | Merge a main | main = dev | confirmación del usuario + `gh api pulls/<n>/merge` | TODO — DECISION_REQUIRED: el merge publica la landing y saltea test; lo confirma el usuario después de ver el CI |
 
 ## Riesgos y bloqueos previstos
