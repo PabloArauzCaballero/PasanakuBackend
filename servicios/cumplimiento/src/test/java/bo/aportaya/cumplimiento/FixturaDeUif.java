@@ -47,13 +47,7 @@ class FixturaDeUif {
     /**
      * Un umbral propio de la prueba, para no depender del catalogo real al medir.
      *
-     * <p>Nace **inactivo** y se enciende con {@link #activarUmbral}. No es capricho: el
-     * disparador {@code tg_movimiento_umbrales_uif} de la boveda corre al insertar un
-     * movimiento de billetera y, si hay un PCC-01 activo, intenta escribir una fila que
-     * {@code ck_operelev_declaracion} rechaza — y **aborta la transaccion de billetera
-     * entera**. Es el hueco H-1 del carril, y la prueba
-     * {@code CU41RechazosTest.rechazaRUIF02} lo demuestra. Mientras exista, la fixtura
-     * arma las transacciones antes de encender el umbral.
+     * <p>Nace **inactivo** y se enciende con {@link #activarUmbral}: asi la prueba decide desde cuando rige.
      */
     UUID umbral(String formulario, String concepto, boolean acumulado, String umbralUsd, Integer ventanaDias) {
         // `ex_umbral_vigencia` impide dos vigencias solapadas del mismo formulario y
@@ -104,9 +98,7 @@ class FixturaDeUif {
     /**
      * Escribe una transaccion aplicada con el umbral apagado, y lo vuelve a encender.
      *
-     * <p>**No es una comodidad: es la unica forma de armar el escenario hoy.** Con un
-     * PCC-01 activo, {@code tg_movimiento_umbrales_uif} intenta escribir una fila que
-     * {@code ck_operelev_declaracion} rechaza y aborta la recarga entera (hueco H-1).
+     * <p>Escribir en el libro no evalua umbrales: eso lo hace el motor de este servicio cuando se lo llama.
      * Apagar y encender el catalogo alrededor de la escritura NO relaja ninguna
      * restriccion: la fila que despues escribe el caso de uso pasa por todas.
      */
@@ -170,17 +162,22 @@ class FixturaDeUif {
         // dispararia antes de que existan los movimientos.
         dsl.transaction(config -> {
             var t = DSL.using(config);
+            // Un rescate sale del capital de su propia inversion (R-BIL-39): se siembra antes, sin persona.
+            UUID inversion =
+                    "RESCATE_INVERSION".equals(tipo) ? inversionPrevia(t, puente, monto, moneda, cuando) : null;
             t.execute(
                     """
                     INSERT INTO nucleo_financiero.transaccion_billetera
-                        (id, tipo, estado, moneda, monto_total, origen_tipo, origen_id,
+                        (id, tipo, estado, moneda, monto_total, origen_tipo, orden_inversion_id, origen_id,
                          clave_idempotencia, canal, ocurrida_en, registrada_en)
-                    VALUES (?, ?, 'APLICADA', ?, ?::numeric, 'ORDEN_RECARGA', ?, ?, 'APP', ?::timestamptz, ?::timestamptz)
+                    VALUES (?, ?, 'APLICADA', ?, ?::numeric, 'ORDEN_RECARGA', ?::uuid, ?, ?, 'APP', ?::timestamptz,
+                            ?::timestamptz)
                     """,
                     id,
                     tipo,
                     moneda,
                     monto,
+                    inversion,
                     UUID.randomUUID(),
                     "uif-" + id,
                     cuando.toString(),
@@ -192,6 +189,29 @@ class FixturaDeUif {
             movimiento(t, id, cuentaId, "CREDITO", monto, 2);
         });
         return id;
+    }
+
+    private UUID inversionPrevia(DSLContext t, UUID puente, String monto, String moneda, OffsetDateTime cuando) {
+        UUID id = UUID.randomUUID();
+        UUID orden = UUID.randomUUID();
+        t.execute(
+                """
+                INSERT INTO nucleo_financiero.transaccion_billetera
+                    (id, tipo, estado, moneda, monto_total, origen_tipo, origen_id,
+                     clave_idempotencia, canal, ocurrida_en, registrada_en)
+                VALUES (?, 'INVERSION', 'APLICADA', ?, ?::numeric, 'ORDEN_RECARGA', ?, ?, 'APP', ?::timestamptz,
+                        ?::timestamptz)
+                """,
+                id,
+                moneda,
+                monto,
+                orden,
+                "uif-" + id,
+                cuando.toString(),
+                cuando.toString());
+        movimiento(t, id, puente, "DEBITO", monto, 1);
+        movimiento(t, id, puente, "CREDITO", monto, 2);
+        return orden;
     }
 
     private void movimiento(DSLContext t, UUID transaccionId, UUID cuentaId, String sentido, String monto, int orden) {

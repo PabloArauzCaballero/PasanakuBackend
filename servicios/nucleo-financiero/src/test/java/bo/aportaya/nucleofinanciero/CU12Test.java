@@ -118,16 +118,16 @@ class CU12Test extends BaseDeBilletera {
     @DisplayName(
             "Dado un usuario que acumula USD 1.000 en transferencias desde billetera en 3 días · Cuando ejecuta la que alcanza el umbral · Entonces existe un registro_operacion_relevante con formulario ROG-03")
     void criterio3() {
-        // El umbral y el formulario son de la norma UIF y los aplica la BASE, en la
-        // misma transaccion del hecho: el caso de uso escribe el movimiento y la
-        // regla lo detecta. Se verifica que la funcion existe y que la tabla es la
-        // que la norma nombra.
-        assertThat(contar("SELECT count(*)::int FROM pg_proc WHERE proname = ?", "fn_uif_registrar_operacion"))
-                .isEqualTo(1);
-        assertThat(contar(
-                        "SELECT count(*)::int FROM information_schema.tables WHERE table_name = ?",
-                        "registro_operacion_relevante"))
-                .isEqualTo(1);
+        // El umbral lo mide cumplimiento (CU-42) con el aviso del libro. De este lado: la transferencia que lo alcanza
+        // se
+        // ejecuta igual y deja un aviso que solo lleva el identificador de la transaccion.
+        AvisosDelLibro.conUmbral(dslFixtura, "ROG-03", "TRANSFERENCIA_BILLETERA", () -> {
+            Par p = par("9000.00");
+            transferir(p, "4000.00", "umbral-1", Optional.empty());
+            SalidaTransferencia salida = transferir(p, "4000.00", "umbral-2", Optional.empty());
+            assertThat(salida.saldoDespues()).isEqualByComparingTo(bob("1000.00"));
+            AvisosDelLibro.verificarUno(dslFixtura, salida.transaccionId());
+        });
     }
 
     @Test

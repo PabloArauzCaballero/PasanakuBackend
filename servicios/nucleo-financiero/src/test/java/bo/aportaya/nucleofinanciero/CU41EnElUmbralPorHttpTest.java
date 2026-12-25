@@ -136,20 +136,19 @@ class CU41EnElUmbralPorHttpTest {
     }
 
     @Test
-    @DisplayName("carga por HTTP: la que llega al umbral se acredita, queda registrada y responde con la misma forma")
+    @DisplayName("carga por HTTP: la que llega al umbral se acredita, se avisa y responde con la misma forma")
     void carga() throws Exception {
         var debajo = cargar("6000.00");
-        assertThat(registros("PCC-01")).isZero();
+        int antes = avisos();
         var enElUmbral = cargar("4000.00");
-        assertThat(registros("PCC-01")).isEqualTo(1);
+        assertThat(avisos()).isEqualTo(antes + 1);
 
         assertThat(saldo(suya)).isEqualByComparingTo("10000.00");
         mismaForma(debajo, enElUmbral);
     }
 
     @Test
-    @DisplayName(
-            "transferencia por HTTP: la que llega al umbral se ejecuta, queda registrada y responde con la misma forma")
+    @DisplayName("transferencia por HTTP: la que llega al umbral se ejecuta, se avisa y responde con la misma forma")
     void transferencia() throws Exception {
         UUID amiga = FIXTURA.usuario();
         UUID deAmiga = FIXTURA.billetera(amiga, "ESTANDAR", BigDecimal.ZERO);
@@ -158,9 +157,9 @@ class CU41EnElUmbralPorHttpTest {
         cargar("9000.00");
 
         var debajo = transferir("6000.00");
-        assertThat(registros("ROG-03")).isZero();
+        int antes = avisos();
         var enElUmbral = transferir("4000.00");
-        assertThat(registros("ROG-03")).isEqualTo(1);
+        assertThat(avisos()).isEqualTo(antes + 1);
 
         assertThat(saldo(deAmiga)).isEqualByComparingTo("10000.00");
         mismaForma(debajo, enElUmbral);
@@ -219,15 +218,9 @@ class CU41EnElUmbralPorHttpTest {
         return JSON.readTree(r.body());
     }
 
-    private int registros(String formulario) {
-        return DUENO.fetchOne(
-                        """
-                        SELECT count(*)::int FROM cumplimiento.registro_operacion_relevante
-                         WHERE usuario_id = ? AND formulario = ?
-                        """,
-                        persona,
-                        formulario)
-                .get(0, Integer.class);
+    /** El libro avisa cada operacion confirmada solo con su identificador; medirla es de {@code cumplimiento}. */
+    private static int avisos() {
+        return AvisosDelLibro.total(DUENO);
     }
 
     private static BigDecimal saldo(UUID cuenta) {

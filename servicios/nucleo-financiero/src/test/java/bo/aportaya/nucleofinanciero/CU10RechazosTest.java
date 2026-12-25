@@ -202,32 +202,29 @@ class CU10RechazosTest extends BaseDeBilletera {
     @Test
     @DisplayName("rechaza por R-UIF-02")
     void rechazaRUIF02() {
-        // La operacion relevante se registra en la MISMA transaccion del hecho, no
-        // en un proceso posterior: un lote nocturno que falla deja al supervisor sin
-        // el reporte y a nadie enterado.
-        assertThat(contar("SELECT count(*)::int FROM pg_proc WHERE proname = ?", "fn_uif_registrar_operacion"))
-                .isEqualTo(1);
-
-        // Sin tipo de cambio no se puede evaluar. La recarga ya cobrada se acredita igual y queda la constancia de que
-        // falta evaluarla: no se da por cumplida.
-        dslFixtura.execute("DELETE FROM catalogo.tipo_cambio");
+        // El aviso al motor de umbrales nace en la MISMA transaccion del hecho: una acreditacion que no se confirma no
+        // deja
+        // ni transaccion ni aviso, y la que se confirma deja uno.
         UUID cuenta = fixtura.billetera(fixtura.usuario(), ESTANDAR, BigDecimal.ZERO);
         fixtura.limite("RECARGA", ESTANDAR, "MES", new BigDecimal("10000.00"), null);
         ContextoSesion ctx = contextoDe(fixtura.titular(cuenta));
         var orden = transaccion.execute(e -> recargaCU.solicitar(
                 new SolicitudDeRecarga("uif02", cuenta, bob("30.00"), bob("0.00"), "QR", Optional.empty()), ctx));
-        int antes = sinEvaluar();
-        transaccion.execute(e -> recargaCU.acreditar(
-                orden.ordenRecargaId(), ConfirmacionesDePrueba.para(dsl, orden.ordenRecargaId()), ctx));
-        assertThat(contar(
-                        "SELECT count(*)::int FROM nucleo_financiero.cuenta_billetera WHERE id = ? AND saldo_disponible = 30",
-                        cuenta))
-                .isEqualTo(1);
-        assertThat(sinEvaluar()).isEqualTo(antes + 1);
-    }
+        int antes = AvisosDelLibro.total(dslFixtura);
 
-    private int sinEvaluar() {
-        return contar("SELECT count(*)::int FROM aportes.fn_uif_pendientes()");
+        assertThatThrownBy(() -> transaccion.execute(e -> {
+                    recargaCU.acreditar(
+                            orden.ordenRecargaId(), ConfirmacionesDePrueba.para(dsl, orden.ordenRecargaId()), ctx);
+                    throw new IllegalStateException("se cae antes de confirmar");
+                }))
+                .hasMessageContaining("se cae antes de confirmar");
+        assertThat(AvisosDelLibro.total(dslFixtura)).isEqualTo(antes);
+
+        // Y medir el umbral no condiciona la plata: sin cotizacion cargada, el cobro ya confirmado se acredita.
+        dslFixtura.execute("DELETE FROM catalogo.tipo_cambio");
+        var acreditada = transaccion.execute(e -> recargaCU.acreditar(
+                orden.ordenRecargaId(), ConfirmacionesDePrueba.para(dsl, orden.ordenRecargaId()), ctx));
+        AvisosDelLibro.verificarUno(dslFixtura, acreditada.transaccionId());
     }
 
     @Test

@@ -104,8 +104,12 @@ INSERT INTO aportes.obligacion_aporte (grupo_id, periodo_id, cupo_id, participan
 VALUES (uuid_in(md5('s2:grupo')::cstring), uuid_in(md5('s2:periodo')::cstring), uuid_in(md5('s2:cupo')::cstring), uuid_in(md5('s2:part')::cstring),
         'APORTE_PERIODICO', 100, 'BOB', 0, 0, 0, 0, 'EN_MORA', current_date - 20, current_date - 15, 15);
 COMMIT;
--- ALR-07 control de operaciones: la constancia de una operacion que no se pudo evaluar.
-SELECT aportes.fn_uif_anotar_pendiente(uuid_in(md5('s2:tx')::cstring), 'CREACION', 'codigo de ensayo');
+-- ALR-07 control de operaciones: una operacion confirmada hace una hora que cumplimiento nunca recibio.
+BEGIN;
+SET LOCAL session_replication_role = replica;
+INSERT INTO nucleo_financiero.transaccion_billetera (id, tipo, estado, moneda, monto_total, origen_tipo, origen_id, canal, clave_idempotencia, hash_registro, ocurrida_en, registrada_en)
+VALUES (uuid_in(md5('s2:tx')::cstring), 'RECARGA', 'APLICADA', 'BOB', 100, 'ORDEN_RECARGA', uuid_in(md5('s2:orden')::cstring), 'APP', 's2-tx', 'relleno-s2', now() - interval '1 hour', now() - interval '1 hour');
+COMMIT;
 -- ALR-03 cola detenida: un evento pendiente hace una hora y otro TOMADO por un relevo que murio.
 INSERT INTO nucleo_financiero.evento_dominio (tipo, agregado, agregado_id, payload, correlation_id, ocurrido_en, estado)
 VALUES ('s2.inyectado', 'asiento', uuid_in(md5('s2:ev1')::cstring), '{}', uuid_in(md5('s2:c1')::cstring), now() - interval '1 hour', 'PENDIENTE');
@@ -165,8 +169,9 @@ INSERT INTO nucleo_financiero.conciliacion_custodia (cuenta_custodia_id, fecha, 
 VALUES ('c0570d1a-0000-4000-8000-000000000002', current_date, 0, 0, 0, true, 'CUADRADA');
 -- ALR-02 (procedimiento: cobrar o llevar a debido proceso): el participante paga.
 UPDATE aportes.obligacion_aporte SET monto_pagado = monto_esperado, estado = 'PAGADO', fecha_pago_efectivo = now() WHERE dias_mora = 15;
--- ALR-07 (procedimiento: corregir la causa y volver a evaluar; aca solo se simula el resultado).
-SELECT aportes.fn_uif_anotar_pendiente(uuid_in(md5('s2:tx')::cstring), 'CAMBIO_ESTADO', 'evaluada');
+-- ALR-07 (procedimiento: el oyente vuelve y la puesta al dia recupera la operacion).
+INSERT INTO cumplimiento.operacion_evaluada_uif (transaccion_id, secuencia, tipo_transaccion, concepto_operacion, monto, moneda, fecha_operacion, ocurrida_en, estado)
+SELECT id, secuencia, tipo, 'CARGA_BILLETERA', monto_total, moneda, ocurrida_en::date, ocurrida_en, 'SIN_TITULAR' FROM nucleo_financiero.transaccion_billetera WHERE clave_idempotencia = 's2-tx';
 -- ALR-03 (procedimiento: reiniciar el relevo; NUNCA marcar a mano): el relevo vuelve y publica lo pendiente.
 UPDATE nucleo_financiero.evento_dominio SET estado = 'PUBLICADO', publicado_en = now() WHERE tipo = 's2.inyectado';
 UPDATE aportes.evento_dominio SET estado = 'PUBLICADO', publicado_en = now(), tomado_en = NULL, tomado_por = NULL WHERE tipo = 's2.inyectado';

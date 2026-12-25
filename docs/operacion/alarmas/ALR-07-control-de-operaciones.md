@@ -3,41 +3,56 @@
 Regla: `despliegue/alertas/reglas.yml` (`ALR-07`, severidad CRITICA). Responsable: rol `OFICIAL_CUMPLIMIENTO`.
 Escala a: `ADMIN_PLATAFORMA`. Evento de aviso: `OPERACION_CONTROL_INCOMPLETO`.
 
-**Reserva.** El aviso dice cuántas, nunca de quién ni cuáles. No se copia a un chat, un ticket ni un correo, y no se
-habla del tema con la persona.
+**Reserva.** El aviso dice cuántas y por qué motivo, nunca de quién ni cuáles. El detalle se mira en cumplimiento, con su
+permiso. No se copia a un chat, un ticket ni un correo, y no se habla del tema con la persona.
 
 ## Síntomas
 
-- La evidencia trae un conteo, `sin_evaluar`: operaciones que se completaron y que el control de cumplimiento todavía no
-  pudo evaluar. A la persona no le falta nada: su operación está hecha.
+La evidencia trae tres conteos:
+
+| Motivo | Qué significa |
+|---|---|
+| `sin_registro` | Una operación medida debía dejar registro (CU-41 o CU-42) y no lo tiene |
+| `sin_medir` | Una operación sigue pendiente: falta la cotización de esa moneda o no regía ningún umbral ese día |
+| `sin_recibir` | Una operación confirmada en el libro no llegó a cumplimiento |
+
+La operación de la persona ya se completó en los tres casos: esto no frena ni deshace dinero.
 
 ## Diagnóstico
 
-- El motivo está en la bitácora (`entidad = 'operacion_sin_evaluar'`): un código de PostgreSQL, sin datos de nadie.
-- La causa más común es que falta la cotización de la moneda (`catalogo.tipo_cambio`).
+- `sin_recibir`: mirar primero [[ALR-03-cola-detenida]] y [[kafka-down]]. Después, si `cumplimiento` está arriba y si
+  llega a `nucleo-financiero`: la puesta al día corre cada pocos minutos y avisa en su bitácora cuando el libro no responde.
+- `sin_medir`: revisar si hay cotización cargada hasta esa fecha (`catalogo.tipo_cambio`) y si el catálogo tiene un umbral
+  vigente ese día (`catalogo.umbral_reporte_uif`).
+- `sin_registro`: es un defecto del motor. El control mide aparte, sin usar su código.
 
 ## Acciones seguras
 
-- Cargar la cotización que falta por el camino habitual, con su fuente. Prohibido inventar un valor.
-- Volver a evaluar: `SELECT aportes.fn_uif_reevaluar_pendientes();`. Devuelve cuántas resolvió. Repetirlo no duplica nada.
-- **Nunca** borrar ni editar la constancia, ni escribir un registro a mano.
+- Reiniciar `cumplimiento`. Repetir una operación no duplica nada: hay una sola fila por operación y un solo registro
+  por operación y umbral.
+- Cargar la cotización que falta por el camino habitual, con su fuente. Prohibido inventar un valor o copiar el de otro día.
+- **Nunca** escribir a mano una fila evaluada ni un registro. (El ensayo de alarmas lo hace solo para simular al oyente
+  que vuelve, sobre una base desechable.)
 
 ## Recuperación
 
-- Cada operación resuelta suma su segunda constancia y sale del conteo. La que vuelve a fallar sigue pendiente.
+- `sin_recibir` y `sin_medir` se resuelven solos en la corrida siguiente de la puesta al día.
+- `sin_registro`: avisar al equipo de desarrollo con el conteo y la fecha, sin datos de personas. Mientras se corrige, la
+  Oficialía de Cumplimiento decide si completa el formulario por su cuenta, por el plazo de remisión.
 
 ## Validación
 
 ```bash
 python despliegue/alertas/evaluar_alarmas.py --psql "<comando psql>" --registro alarmas.jsonl
-# ALR-07 RESUELTA: el conteo en cero
+# ALR-07 RESUELTA: los tres conteos en cero
 ```
 
 ## Escalamiento
 
-- Sin cotización al final del día: Tesorería. Cualquier otro código: el equipo de desarrollo, con el código y el conteo.
-- Si sigue abierta cerca de la fecha de remisión, la Oficialía de Cumplimiento avisa a la dirección.
+- `sin_medir` sin cotización disponible al final del día: Tesorería, que es quien la carga.
+- Cualquier conteo que siga abierto cerca de la fecha de remisión: la Oficialía de Cumplimiento avisa a la dirección.
+- Los plazos de esta regla son sintéticos (`apto_produccion: false`): los fija Cumplimiento antes de producción.
 
 ## Ver también
 
-[[ALR-03-cola-detenida]] · [[postgres-down]]
+[[ALR-03-cola-detenida]] · [[kafka-down]] · [[postgres-down]]

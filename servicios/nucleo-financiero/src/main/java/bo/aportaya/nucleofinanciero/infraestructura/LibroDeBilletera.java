@@ -2,6 +2,7 @@ package bo.aportaya.nucleofinanciero.infraestructura;
 
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -186,6 +187,7 @@ public class LibroDeBilletera {
                     ahora);
         }
         insert.execute();
+        new Outbox("nucleo_financiero").emitir(dsl, TransaccionAplicada.de(id));
         return id;
     }
 

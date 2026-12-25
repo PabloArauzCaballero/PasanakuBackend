@@ -40,8 +40,9 @@
 | A6 | ¿El instructivo de entidades de intermediación financiera aplica tal cual? | Sí, como dice `docs/Cumplimiento.md` |
 
 ## Orden de entrega (decisión de la orquestadora, 2026-12-25)
-1. PR chico con H0. 2. H1 a H3 en otro PR: el motor de cumplimiento entra y el de la base sale juntos, con prueba de que ven
-las mismas operaciones, incluidas las que se confirman durante el cambio.
+1. H0 y H1 a H3 van juntas en un PR (cambio del mismo día, por el costo medido en H0.S1.M10). El commit `ac67c38c`, con H0 solo,
+queda de reserva. El motor de cumplimiento entra y el de la base sale juntos, con prueba de que ven las mismas operaciones,
+incluidas las que se confirman durante el cambio.
 
 ## H0 — Alcanzar un umbral no frena la operación y deja su registro
 **CA:** Dada una persona cuya operación alcanza un umbral, cuando la confirma, entonces se completa como cualquier otra y
@@ -69,65 +70,67 @@ queda un registro para Cumplimiento.
 **CA:** Dado un umbral vigente, cuando las operaciones confirmadas de una persona lo alcanzan, entonces existe un registro por
 umbral, una sola vez, aunque el aviso llegue repetido, tarde, desordenado o después de una caída.
 **DoD:** suites de cumplimiento y nucleo-financiero en verde con su rol de base; punta a punta con Kafka real; deriva vacía.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H1.S1 — nucleo-financiero publica el hecho y responde por él
 **CA:** cada transacción confirmada avisa solo con su identificador y Cumplimiento puede leerla. **DoD:** pruebas del
-servicio. **Estado:** TODO
+servicio. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Evento `transaccion_aplicada` por outbox en la escritura del libro | La carga tiene solo `transaccionId`; si la transacción falla no hay evento | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*TransaccionAplicada*'` → verde | TODO |
-| H1.S1.M2 | Lectura de servicio: una operación y página por secuencia | Solo `SERVICIO_CUMPLIMIENTO`; otra identidad recibe 403 | `./gradlew :servicios:nucleo-financiero:webTest --tests '*OperacionesParaCumplimiento*'` → verde | TODO |
+| H1.S1.M1 | Evento `transaccion_aplicada` por outbox en la escritura del libro | La carga tiene solo `transaccionId`; si la transacción falla no hay evento | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*OperacionesConfirmadas*'` → verde | HECHO |
+| H1.S1.M2 | Lectura de servicio: una operación y página por secuencia | Solo `SERVICIO_CUMPLIMIENTO`; otra identidad recibe 403 | `./gradlew :servicios:nucleo-financiero:webTest --tests '*OperacionesConfirmadas*'` → verde | HECHO |
 
 ### H1.S2 — Cumplimiento evalúa
 **CA:** el registro sale del motor con ventana, tipo de cambio y umbral aplicados. **DoD:** pruebas del motor y del caso de
-uso con `svc_cumplimiento`. **Estado:** TODO
+uso con `svc_cumplimiento`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Tabla `operacion_evaluada_uif` desde el modelo | Una fila por transacción, con RLS y rol real | `python3 scripts/verificar_boveda.py` y aplicar `sql/` dos veces → sin error | TODO |
-| H1.S2.M2 | Motor puro de ventanas | Reinicio por operación, bordes, menores, tardíos | `./gradlew :servicios:cumplimiento:test --tests '*VentanaDeAcumulacion*'` → verde | TODO |
-| H1.S2.M3 | Caso de uso con inbox y candado por persona | Repetido, desordenado, simultáneo y reverso: un registro por umbral | `./gradlew :servicios:cumplimiento:integrationTest --tests '*EvaluarOperacion*'` → verde | TODO |
-| H1.S2.M4 | Oyente de Kafka | Mensaje mal formado va a la cola muerta; el válido se evalúa | `./gradlew :servicios:cumplimiento:e2eTest` → verde | TODO |
-| H1.S2.M5 | Puesta al día por secuencia y reintento de pendientes | Tras una caída no falta ninguna operación | `./gradlew :servicios:cumplimiento:integrationTest --tests '*PuestaAlDia*'` → verde | TODO |
-| H1.S2.M6 | Un solo motor: el de cumplimiento reemplaza al de la base | La operación se confirma y su registro aparece | `./gradlew :servicios:nucleo-financiero:integrationTest` → verde | TODO |
-| H1.S2.M7 | Sin umbral vigente con norma no arranca fuera de local y test | El arranque falla y dice cuál falta | `./gradlew :servicios:cumplimiento:integrationTest --tests '*GuardiaDeUmbrales*'` → verde | TODO |
+| H1.S2.M1 | Tabla `operacion_evaluada_uif` desde el modelo | Una fila por transacción, con RLS y rol real | `python3 scripts/verificar_boveda.py` y aplicar `sql/` dos veces → sin error | HECHO |
+| H1.S2.M2 | Motor puro de ventanas | Reinicio por operación, bordes, menores, tardíos | `./gradlew :servicios:cumplimiento:test --tests '*VentanaDeAcumulacion*'` → verde | HECHO |
+| H1.S2.M3 | Caso de uso con inbox y candado por persona | Repetido, desordenado, simultáneo y reverso: un registro por umbral | `./gradlew :servicios:cumplimiento:integrationTest --tests '*EvaluacionDeOperaciones*' --tests '*OperacionesSimultaneas*'` → verde | HECHO |
+| H1.S2.M4 | Oyente de Kafka | Mensaje mal formado va a la cola muerta; el válido se evalúa | `./gradlew :servicios:cumplimiento:integrationTest --tests '*OperacionesPorKafka*'` → verde | HECHO |
+| H1.S2.M5 | Puesta al día por secuencia y reintento de pendientes | Tras una caída no falta ninguna operación | `./gradlew :servicios:cumplimiento:integrationTest --tests '*PuestaAlDiaDeOperaciones*'` → verde | HECHO |
+| H1.S2.M6 | Un solo motor: el de cumplimiento reemplaza al de la base | La operación se confirma y su registro aparece | `./gradlew :servicios:nucleo-financiero:integrationTest` → verde | HECHO |
+| H1.S2.M7 | Sin umbral vigente con norma no arranca fuera de local y test | El arranque falla y dice cuál falta | `./gradlew :servicios:cumplimiento:integrationTest --tests '*GuardiaDeUmbrales*'` → verde | HECHO |
+| H1.S2.M8 | Orden de confirmación y cruzadas | 1.600 transferencias cruzadas entre dos personas: ninguna falla y hay un aviso por cada una | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*TransferenciasCruzadas*' --tests '*OperacionesConfirmadas*'` → verde | HECHO |
 
 ## H2 — Cumplimiento lo ve y se entera si falta
 **CA:** Dada una persona con el permiso, cuando abre la pantalla, entonces ve generados, pendientes y faltantes, y queda rastro.
-**DoD:** pruebas web, de backoffice y capturas inspeccionadas. **Estado:** TODO
+**DoD:** pruebas web, de backoffice y capturas inspeccionadas. **Estado:** A MEDIAS
 
 ### H2.S1 — Lecturas y control
-**CA:** la comparación entre debidos y generados se consulta y alarma. **DoD:** pruebas del servicio. **Estado:** TODO
+**CA:** la comparación entre debidos y generados se consulta y alarma. **DoD:** pruebas del servicio. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Listado con permiso propio y rastro de lectura | Sin permiso 403; con permiso, una fila de rastro por persona vista | `./gradlew :servicios:cumplimiento:webTest --tests '*FormulariosUif*'` → verde | TODO |
-| H2.S1.M2 | Comparación de debidos y generados | Un faltante provocado aparece | `./gradlew :servicios:cumplimiento:integrationTest --tests '*ControlDeFormularios*'` → verde | TODO |
-| H2.S1.M3 | Métrica y alarma | La alarma existe y nombra la métrica real | `./gradlew :plataforma:comun-pruebas:contractTest --tests '*Alarmas*'` → verde | TODO |
+| H2.S1.M1 | Listado con permiso propio y rastro de lectura | Sin permiso 403; con permiso, una fila de rastro por persona vista | `./gradlew :servicios:cumplimiento:webTest --tests '*OperacionesUif*'` → verde | HECHO |
+| H2.S1.M2 | Comparación de debidos y generados | Un faltante provocado aparece | `./gradlew :servicios:cumplimiento:integrationTest --tests '*PuestaAlDiaDeOperaciones*'` → verde | HECHO |
+| H2.S1.M3 | Métrica y alarma | La alarma existe y nombra la métrica real | `./gradlew :plataforma:comun-pruebas:contractTest --tests '*Alarmas*'` → verde | HECHO |
+| H2.S1.M4 | Declaración que llega después y reporte mensual | La declaración se une por la operación, con origen y destino; al preparar el reporte se ve cuántas faltan | `./gradlew :servicios:cumplimiento:integrationTest --tests '*FormulariosDeOperaciones*' --tests '*CU43*'` → verde | HECHO |
 
 ### H2.S2 — Pantalla
-**CA:** cuatro estados resueltos, en tres anchos y dos temas. **DoD:** pruebas y capturas. **Estado:** TODO
+**CA:** cuatro estados resueltos, en tres anchos y dos temas. **DoD:** pruebas y capturas. **Estado:** A MEDIAS
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S2.M1 | Página de formularios UIF en el backoffice | Solo la ve quien tiene el permiso | pruebas de `apps/backoffice` del módulo → verde | TODO |
-| H2.S2.M2 | Prueba visual | Capturas inspeccionadas, consola sin errores | observación de las capturas publicadas como artifact | TODO |
+| H2.S2.M1 | Página de formularios UIF en el backoffice | Solo la ve quien tiene el permiso | pruebas de `apps/backoffice` del módulo → verde | HECHO |
+| H2.S2.M2 | Prueba visual | Capturas inspeccionadas, consola sin errores | observación de las capturas publicadas como artifact | A MEDIAS |
 
 ## H3 — Los eventos no llevan datos sensibles y nadie delata
 **CA:** ningún evento de estos temas lleva condición PEP, nivel de riesgo ni montos; la persona no se entera.
-**DoD:** esquemas verificados y prueba de reserva. **Estado:** TODO
+**DoD:** esquemas verificados y prueba de reserva. **Estado:** HECHO
 
 ### H3.S1 — Eventos y reserva
-**CA:** lo de arriba, demostrado. **DoD:** los comandos de la tabla. **Estado:** TODO
+**CA:** lo de arriba, demostrado. **DoD:** los comandos de la tabla. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Eventos UIF, PEP y límites: identificadores o fuera | El esquema extraído no tiene esos campos | `python3 scripts/registrar_esquemas.py extraer --verificar` → 0 | TODO |
-| H3.S1.M2 | Prueba de reserva | Al cruzar el umbral, respuesta, avisos y eventos de la persona son iguales a los de quien no lo cruza | `./gradlew :servicios:cumplimiento:integrationTest --tests '*Reserva*'` → verde | TODO |
-| H3.S1.M3 | Fichas CU-41, CU-42, CU-03 y reglas al día | La documentación dice lo que el código hace | `python3 scripts/verificar_boveda.py` → 0 | TODO |
-| H3.S1.M4 | Barridos y generados antes de subir | Todo verde, un solo push | `./gradlew :plataforma:comun-pruebas:testBarrido` → verde | TODO |
+| H3.S1.M1 | Eventos UIF, PEP y límites: identificadores o fuera | El esquema extraído no tiene esos campos | `./gradlew :servicios:cumplimiento:contractTest --tests '*EventosReservados*'` → verde | HECHO |
+| H3.S1.M2 | Prueba de reserva | Al cruzar el umbral, respuesta, avisos y eventos de la persona son iguales a los de quien no lo cruza | `./gradlew :servicios:cumplimiento:integrationTest --tests '*ReservaDeOperaciones*'` → verde | HECHO |
+| H3.S1.M3 | Fichas CU-41, CU-42, CU-03 y reglas al día | La documentación dice lo que el código hace | `python3 scripts/verificar_boveda.py` → 0 | HECHO |
+| H3.S1.M4 | Barridos y generados antes de subir | Todo verde, un solo push | `./gradlew :plataforma:comun-pruebas:testBarrido` → verde | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

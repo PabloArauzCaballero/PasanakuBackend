@@ -179,7 +179,7 @@ class AlarmasContratoTest {
         assertThat(evidencia).doesNotContain("usuario_id", "monto", "left(", "formulario AS", "r.formulario");
         assertThat(evidencia.lines().filter(l -> l.startsWith("SELECT")))
                 .as("cada fila es un motivo y un conteo")
-                .allMatch(l -> l.matches("SELECT '[a-z_]+'( AS motivo)?, (\\(SELECT )?count\\(\\*\\).*"));
+                .allMatch(l -> l.matches("SELECT '[a-z_]+'( AS motivo)?, \\(SELECT count\\(\\*\\) FROM .*"));
         assertThat(String.valueOf(regla.get("evento_notificable")).toLowerCase(java.util.Locale.ROOT))
                 .doesNotContain("uif", "umbral", "sospech");
     }

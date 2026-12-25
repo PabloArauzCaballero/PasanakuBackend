@@ -19,12 +19,12 @@ import bo.aportaya.cumplimiento.aplicacion.CU02ElevarDiligencia;
 import bo.aportaya.cumplimiento.aplicacion.CU03DeclararPep;
 import bo.aportaya.cumplimiento.aplicacion.CU05AceptarContrato;
 import bo.aportaya.cumplimiento.aplicacion.CU05ConsultarContratosVigentes;
-import bo.aportaya.cumplimiento.aplicacion.CU43RemitirReportes.SalidaReporte;
 import bo.aportaya.cumplimiento.aplicacion.CU54RegistrarRiesgoOperativo;
 import bo.aportaya.cumplimiento.aplicacion.CU55GestionarIncidente;
 import bo.aportaya.cumplimiento.aplicacion.CU56EjecutarPruebaDeContinuidad.EntradaPrueba;
 import bo.aportaya.cumplimiento.aplicacion.CU56EjecutarPruebaDeContinuidad.SalidaPrueba;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarBandejasLft;
+import bo.aportaya.cumplimiento.aplicacion.SalidaReporte;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
@@ -57,6 +57,9 @@ class AccionesDeCumplimientoWebTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @MockitoBean
+    private OperacionesUifWeb operacionesUif;
 
     @MockitoBean
     private AccionesDeCumplimiento acciones;

@@ -92,6 +92,9 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · CU-41: a que se destinan los fondos (art. 52, origen y destino). NULL en las declaraciones de antes, que
+    # solo traian el origen.
+    ("declaracion_origen_fondos", "destino"),
     # 2026-12-25 · R-BIL-39 (ADR-094): de que inversion es un rescate, para que salga de su propio capital. NULL en todo lo que
     # no es un rescate y en los rescates de antes.
     ("transaccion_billetera", "orden_inversion_id"),
@@ -329,6 +332,7 @@ VALORES = {
     ("umbral_reporte_uif", "formulario"): FORMULARIOS_UIF,
     ("registro_operacion_relevante", "formulario"): FORMULARIOS_UIF,
     ("registro_operacion_relevante", "concepto_operacion"): CONCEPTOS_UIF,
+    ("operacion_evaluada_uif", "concepto_operacion"): CONCEPTOS_UIF,
     ("regla_monitoreo_lft", "accion_automatica"):
         ["SOLO_ALERTAR", "RETENER_OPERACION", "BLOQUEAR_CUENTA"],
     ("caso_investigacion_lft", "estado"):

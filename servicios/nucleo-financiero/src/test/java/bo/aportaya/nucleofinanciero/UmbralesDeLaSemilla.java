@@ -23,7 +23,7 @@ final class UmbralesDeLaSemilla {
         dsl.execute(leer().replace("INSERT INTO umbral_reporte_uif", "INSERT INTO catalogo.umbral_reporte_uif"));
         dsl.execute(
                 """
-                UPDATE catalogo.umbral_reporte_uif SET vigente_desde = current_date - 60
+                UPDATE catalogo.umbral_reporte_uif SET vigente_desde = current_date - 30
                  WHERE base_normativa LIKE 'Instructivo EIF%'
                 """);
     }

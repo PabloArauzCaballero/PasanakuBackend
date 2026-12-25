@@ -197,6 +197,7 @@ ALTER TABLE cumplimiento.debida_diligencia ALTER COLUMN observaciones DROP NOT N
 ALTER TABLE cumplimiento.debida_diligencia ALTER COLUMN segunda_revision_por DROP NOT NULL;
 ALTER TABLE cumplimiento.debida_diligencia ALTER COLUMN vence_en DROP NOT NULL;
 ALTER TABLE cumplimiento.debida_diligencia ALTER COLUMN verificacion_kyc_id DROP NOT NULL;
+ALTER TABLE cumplimiento.declaracion_origen_fondos ALTER COLUMN destino DROP NOT NULL;
 ALTER TABLE cumplimiento.declaracion_origen_fondos ALTER COLUMN documento_respaldo_url DROP NOT NULL;
 ALTER TABLE cumplimiento.declaracion_origen_fondos ALTER COLUMN hash_documento DROP NOT NULL;
 ALTER TABLE cumplimiento.declaracion_origen_fondos ALTER COLUMN transaccion_id DROP NOT NULL;
@@ -257,6 +258,11 @@ ALTER TABLE cumplimiento.observacion_regulatoria ALTER COLUMN responsable_id DRO
 ALTER TABLE cumplimiento.observacion_regulatoria ALTER COLUMN respuesta DROP NOT NULL;
 ALTER TABLE cumplimiento.oficial_cumplimiento ALTER COLUMN comunicada_al_regulador_en DROP NOT NULL;
 ALTER TABLE cumplimiento.oficial_cumplimiento ALTER COLUMN fecha_baja DROP NOT NULL;
+ALTER TABLE cumplimiento.operacion_evaluada_uif ALTER COLUMN cotejada_en DROP NOT NULL;
+ALTER TABLE cumplimiento.operacion_evaluada_uif ALTER COLUMN evaluada_en DROP NOT NULL;
+ALTER TABLE cumplimiento.operacion_evaluada_uif ALTER COLUMN monto_equivalente_usd DROP NOT NULL;
+ALTER TABLE cumplimiento.operacion_evaluada_uif ALTER COLUMN tipo_cambio_aplicado DROP NOT NULL;
+ALTER TABLE cumplimiento.operacion_evaluada_uif ALTER COLUMN usuario_id DROP NOT NULL;
 ALTER TABLE cumplimiento.perfil_transaccional ALTER COLUMN codigo_ciiu DROP NOT NULL;
 ALTER TABLE cumplimiento.plan_accion_riesgo ALTER COLUMN evento_riesgo_id DROP NOT NULL;
 ALTER TABLE cumplimiento.plan_accion_riesgo ALTER COLUMN evidencia_url DROP NOT NULL;

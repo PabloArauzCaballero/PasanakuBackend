@@ -16,6 +16,9 @@ parametros:
   atraso_dias: 3            # dias despues del fin de gracia para alertar        (sintetico)
   cola_minutos: 15          # minutos que un evento puede estar sin publicar     (sintetico)
   conciliacion_horas: 36    # horas sin conciliar una cuenta de custodia activa  (sintetico)
+  uif_dias: 35              # dias hacia atras que revisa el control de operaciones (sintetico)
+  uif_pendiente_horas: 4    # horas que una operacion puede seguir sin medir: se mira el mismo dia (sintetico)
+  uif_sin_recibir_minutos: 5 # minutos que una operacion confirmada puede tardar en llegar (orquestadora, 2026-12-25)
 
 reglas:
   - id: ALR-01
@@ -106,21 +109,35 @@ reglas:
   - id: ALR-07
     nombre: control_de_operaciones
     descripcion: >-
-      Hay operaciones que se completaron y que el control de cumplimiento todavia no pudo evaluar. La evidencia es un
-      conteo y nunca nombra una persona ni una operacion.
+      El control de operaciones de cumplimiento esta incompleto: falta un registro que correspondia, hay operaciones sin
+      medir desde hace mas de :uif_pendiente_horas horas, u operaciones confirmadas que no llegaron en
+      :uif_sin_recibir_minutos minutos. La evidencia son conteos por motivo y nunca nombra una persona ni una operacion: el
+      detalle solo se ve en cumplimiento, con su permiso.
     severidad: CRITICA
     responsable_rol: OFICIAL_CUMPLIMIENTO
     escalamiento_rol: ADMIN_PLATAFORMA
     evento_notificable: OPERACION_CONTROL_INCOMPLETO
     runbook: docs/operacion/alarmas/ALR-07-control-de-operaciones.md
     detector: |
-      SELECT count(*) FROM (
-        SELECT entidad_id FROM comun.bitacora_evento WHERE entidad = 'operacion_sin_evaluar'
-         GROUP BY entidad_id HAVING NOT bool_or(accion = 'CAMBIO_ESTADO')) p
+      SELECT (SELECT count(*) FROM cumplimiento.fn_uif_formularios_faltantes(current_date - :uif_dias, current_date))
+           + (SELECT count(*) FROM cumplimiento.operacion_evaluada_uif
+             WHERE estado IN ('PENDIENTE_TIPO_CAMBIO', 'PENDIENTE_UMBRAL')
+               AND registrada_en < now() - make_interval(hours => :uif_pendiente_horas))
+           + (SELECT count(*) FROM nucleo_financiero.transaccion_billetera t
+             WHERE t.estado = 'APLICADA' AND t.registrada_en >= current_date - :uif_dias
+               AND t.registrada_en < now() - make_interval(mins => :uif_sin_recibir_minutos)
+               AND NOT EXISTS (SELECT 1 FROM cumplimiento.operacion_evaluada_uif o WHERE o.transaccion_id = t.id))
     evidencia: |
-      SELECT 'sin_evaluar' AS motivo, count(*) AS cuantas FROM (
-        SELECT entidad_id FROM comun.bitacora_evento WHERE entidad = 'operacion_sin_evaluar'
-         GROUP BY entidad_id HAVING NOT bool_or(accion = 'CAMBIO_ESTADO')) p
+      SELECT 'sin_registro' AS motivo, (SELECT count(*) FROM cumplimiento.fn_uif_formularios_faltantes(current_date - :uif_dias, current_date)) AS cuantas
+      UNION ALL
+      SELECT 'sin_medir', (SELECT count(*) FROM cumplimiento.operacion_evaluada_uif
+             WHERE estado IN ('PENDIENTE_TIPO_CAMBIO', 'PENDIENTE_UMBRAL')
+               AND registrada_en < now() - make_interval(hours => :uif_pendiente_horas))
+      UNION ALL
+      SELECT 'sin_recibir', (SELECT count(*) FROM nucleo_financiero.transaccion_billetera t
+             WHERE t.estado = 'APLICADA' AND t.registrada_en >= current_date - :uif_dias
+               AND t.registrada_en < now() - make_interval(mins => :uif_sin_recibir_minutos)
+               AND NOT EXISTS (SELECT 1 FROM cumplimiento.operacion_evaluada_uif o WHERE o.transaccion_id = t.id))
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.

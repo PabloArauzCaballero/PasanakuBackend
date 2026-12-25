@@ -142,7 +142,7 @@ export const ErroresCU48 = {
 | --- | --- | --- |
 | `regla.activada` | Recarga de reglas en el evaluador, sin reinicio | `CUMPLIMIENTO_REGLAS` |
 | `alerta.generada` | Asignación a analista y reloj de plazo | — |
-| `alerta.concluida` | Caso de investigación si merita; recalibración si corresponde | `CUMPLIMIENTO_CASOS` |
+| — (no viaja por la mensajería: queda en su tabla) | Caso de investigación si merita; recalibración si corresponde | `CUMPLIMIENTO_CASOS` |
 | — | Trabajo diario que escala alertas vencidas y arma el tablero por regla | — |
 
 ## Interfaz

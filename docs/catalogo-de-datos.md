@@ -2404,6 +2404,7 @@ La aceptación guarda IP, dispositivo, token de firma y hash de evidencia: eso e
 | `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
 | `origen` | VARCHAR(20) | Atributo que representa origen en el modelo de `declaracion_origen_fondos`. | VARCHAR(20), obligatoria. | NINGUNA |
 | `descripcion` | VARCHAR(300) | Detalle descriptivo que explica el contenido, propósito o contexto de la entidad. | VARCHAR(300), obligatoria. | NINGUNA |
+| `destino` | VARCHAR(300) | Atributo que representa destino en el modelo de `declaracion_origen_fondos`. | VARCHAR(300), opcional. | NINGUNA |
 | `documento_respaldo_url` | VARCHAR(255) | Localizador uniforme de recursos (URL/URI) correspondiente a documento respaldo. | VARCHAR(255), opcional, sensibilidad personal. | PERSONAL |
 | `hash_documento` | VARCHAR(64) | Resumen criptográfico SHA-256 para verificación inmutable de documento. | VARCHAR(64), opcional, sensibilidad derivado. | DERIVADO |
 | `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria. | NINGUNA |
@@ -2922,6 +2923,37 @@ Tenerlos como tablas convierte "sí, capacitamos" en un reporte con nombres y fe
 | `comunicada_al_regulador_en` | DATE | Marca temporal o fecha de comunicada al regulador en `oficial_cumplimiento`. | DATE, opcional. | NINGUNA |
 | `fecha_baja` | DATE | Marca temporal o fecha de baja en `oficial_cumplimiento`. | DATE, opcional. | NINGUNA |
 | `activo` | BOOLEAN | Indicador booleano que determina si el registro se encuentra actualmente operativo. | BOOLEAN, obligatoria, índice b-tree. | NINGUNA |
+
+### `operacion_evaluada_uif`
+
+**Qué es.** Una fila por cada transacción confirmada del libro que cumplimiento ya recibió, con el resultado de medirla contra los umbrales de la UIF.
+
+**Para qué sirve.** Acumular por persona dentro de la ventana que manda la norma, y poder demostrar que ninguna operación quedó sin evaluar: lo que debía reportarse se compara con lo que se reportó.
+
+**Por qué existe.** [[registro_operacion_relevante]] solo guarda lo que alcanzó un umbral. Sin las demás no se puede acumular, ni reconocer un aviso repetido o tardío, ni saber si falta alguna.
+
+**Casos de uso que la nombran.** CU-41 Detectar umbral y registrar formulario PCC-01 · CU-42 Detectar umbral y registrar ROG
+
+**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Reglas nombradas: `ck_opevaluif_estado_coherente`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `transaccion_id` | UUID | la transacción del libro, por valor y sin clave foránea entre servicios. | UUID, obligatoria, restricción única. | NINGUNA |
+| `secuencia` | BIGINT | su orden en el libro; la usa la puesta al día para detectar huecos. | BIGINT, obligatoria, índice b-tree. | NINGUNA |
+| `usuario_id` | UUID | el titular. Vacío cuando ninguna de las cuentas es de una persona. | UUID, opcional, índice b-tree. | NINGUNA |
+| `tipo_transaccion` | VARCHAR(30) | el tipo del libro y su concepto en el instructivo. | VARCHAR(30), obligatoria. | NINGUNA |
+| `concepto_operacion` | VARCHAR(30) | el tipo del libro y su concepto en el instructivo. | VARCHAR(30), obligatoria. | NINGUNA |
+| `monto` | DECIMAL(16,2) | los de la transacción. | DECIMAL(16,2), obligatoria, sensibilidad financiero. | FINANCIERO |
+| `moneda` | CHAR(3) | los de la transacción. | CHAR(3), obligatoria. | NINGUNA |
+| `tipo_cambio_aplicado` | DECIMAL(12,6) | con qué cotización se midió; vacíos mientras falte. | DECIMAL(12,6), opcional. | NINGUNA |
+| `monto_equivalente_usd` | DECIMAL(16,2) | con qué cotización se midió; vacíos mientras falte. | DECIMAL(16,2), opcional, sensibilidad financiero. | FINANCIERO |
+| `fecha_operacion` | DATE | el día calendario de La Paz, que es el que cuenta para la ventana y el período. | DATE, obligatoria, índice b-tree. | NINGUNA |
+| `ocurrida_en` | TIMESTAMPTZ | el instante en que ocurrió. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `estado` | VARCHAR(25) | `EVALUADA`, `PENDIENTE_TIPO_CAMBIO`, `PENDIENTE_UMBRAL` o `SIN_TITULAR`. | VARCHAR(25), obligatoria, índice b-tree. | NINGUNA |
+| `evaluada_en` | TIMESTAMPTZ | cuándo se midió. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `cotejada_en` | TIMESTAMPTZ | cuándo la puesta al día confirmó que el libro la tiene y cumplimiento también. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `registrada_en` | TIMESTAMPTZ | cuándo se recibió. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
 ### `perfil_transaccional`
 

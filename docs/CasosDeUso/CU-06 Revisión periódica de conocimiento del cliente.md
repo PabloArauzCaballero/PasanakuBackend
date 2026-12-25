@@ -102,8 +102,8 @@ export const ErroresCU06 = {
 
 | Emite | Dispara | Exige |
 | --- | --- | --- |
-| `kyc.revisado` | Reprograma la siguiente revisión | Interno |
-| `perfil.desviado` | Alerta de monitoreo si la severidad lo amerita | — |
+| — (no viaja por la mensajería: queda en su tabla) | Reprograma la siguiente revisión | Interno |
+| — (no viaja por la mensajería: queda en su tabla) | Alerta de monitoreo si la severidad lo amerita | — |
 
 ## Interfaz
 

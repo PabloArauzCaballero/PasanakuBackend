@@ -51,6 +51,9 @@ class UifControllerWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private OperacionesUifWeb operacionesUif;
+
+    @MockitoBean
     private ConsultarTableroDeCumplimiento tablero;
 
     @MockitoBean
