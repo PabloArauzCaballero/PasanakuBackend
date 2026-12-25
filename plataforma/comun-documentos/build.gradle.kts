@@ -17,3 +17,11 @@ dependencies {
     testRuntimeOnly(platform(libs.spring.boot.bom))
     testRuntimeOnly(libs.spring.jcl)
 }
+
+// `SoloGeneraTest` lee los guiones de los servicios: sin declararlo, sumar el modulo a uno no la vuelve a correr y queda un
+// verde guardado.
+tasks.named<Test>("test") {
+    inputs.files(fileTree(rootDir.resolve("servicios")) { include("*/build.gradle.kts") })
+        .withPropertyName("guionesDeLosServicios")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+}
