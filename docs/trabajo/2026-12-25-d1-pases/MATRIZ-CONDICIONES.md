@@ -1,9 +1,9 @@
 # Las condiciones del pase, con evidencia comprobada
 
-Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 36 las sumó la orquestadora después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8`, `main` = `38e5fe977`.
+Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 40 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8`, `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 37: 1 cerrada, 4 preparadas, 32 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 40: 1 cerrada, 4 preparadas, 35 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -39,18 +39,20 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 28 | La comisión devengada entra al mayor | Abierta | Según la matriz de E15; no lo reproduje | E15 | TEST |
 | 29 | Un mes cerrado no acepta asientos | Abierta | Según la matriz de E15; no lo reproduje | E15 | TEST |
 | 30 | `CONSUMO_DE_SOCIOS_HABILITADO` encendido | Abierta | La omisión del compose de TEST es `false` (línea 860). E15 la pasa a `true` y agrega la guardia de arranque; hasta entonces hay que cargarla | E15, operador | TEST |
-| 31 | Tras una entrega, la billetera del grupo coincide con el mayor | Abierta | Según la matriz de E15; no lo reproduje. Falta la consulta de grupos que ya discrepan | E15 | TEST |
-| 32 | A `test` no llega #989 sin el PR chico de E14 (#1013) | Abierta | Es condición de `test`: #989 puede entrar a `dev` antes. Se comprueba en la rama del pase | E14, D1 | TEST |
+| 31 | Tras una entrega, la billetera del grupo coincide con el mayor | Abierta | Arreglo de E15 en su rama `-h4`. Su consulta de grupos que discrepan corre sobre el esquema de hoy: la probé, sin escribir nada | E15, operador | TEST |
+| 32 | A `test` no llega #989 sin el PR chico de E14 (#1013) | Abierta | #989 ya está en `dev` (`19f4dba49`). #1013 todavía no: mientras tanto, este `dev` no puede ir a `test` | E14, D1 | TEST |
 | 33 | Recuperar la clave sin haber ingresado | Abierta | E17 no publicó rama todavía | E17 | TEST |
 | 34 | Datos del registro validados en el servidor | Abierta | Ídem. Falta la consulta de cuentas ya cargadas | E17, operador | TEST |
 | 35 | El bloqueo por claves malas no deja afuera a la dueña | Abierta | Ídem | E17 | TEST |
 | 36 | Alarma por operación sin asiento | Abierta | Depende de #979 | E6 | TEST |
 | 37 | Kafka del servidor actualizado | Abierta | Plan y ensayo chico en `PLAN-ACTUALIZACIONES.md`. Sin fecha ni responsable | El usuario | Producción |
+| 38 | El reembolso de una cuota pagada por QR no queda EJECUTADO sin que la plata se mueva | Abierta | Lo informó E15; no lo reproduje. Falta la consulta de los ya marcados | E15 | TEST |
+| 39 | El balance incluye los asientos automáticos, también los viejos sin período | Abierta | Lo informó E15; no lo reproduje | E15 | TEST |
+| 40 | Pagar una cuota sin saldo suficiente no responde «pagado» | Abierta | Asignada a E1; no lo reproduje | E1 | TEST |
 
 ## Fuera de la lista, y también frena
 
 | Qué | Evidencia | Quién |
 |---|---|---|
 | **#1001 está abierto, no es borrador y va a `test` con un `dev` anterior a las 21 condiciones.** `test` no tiene ninguna protección: quien tenga permiso de escritura puede fusionarlo | `rules/branches/test` → `[]`; `protected: false` | La orquestadora con la otra sesión |
-| #989 (permisos reales) corrige operaciones que fallan con el rol real del servicio | Aprobado por R4 en `3dd4a8694`; CI en curso | F1 |
 | La unión de T2 necesitó 7 destrabes propios que no están en `dev` | Reporte de T2 | T2 y las dueñas |

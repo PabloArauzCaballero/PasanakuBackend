@@ -8,6 +8,10 @@ salir», no seguir**: ir a «Si algo sale mal».
 - El respaldo contiene datos personales: no sacarlo del servidor.
 - **Avisar antes**: durante el pase nadie puede usar TEST.
 
+## Desde hoy y hasta el pase
+
+Quien opere TEST: **no aprobar reembolsos de cuotas en grupos que ya entregaron**, hasta que entre el arreglo de E15.
+
 ## Antes de empezar
 
 - [ ] La orquestadora confirmó que las condiciones de TEST están cerradas y que el PR del pase tiene el CI en verde.
@@ -67,10 +71,13 @@ UNION ALL SELECT 'cuentas de desarrollo con datos reales', count(*) FROM identid
 UNION ALL SELECT 'representantes de negocio sin rol', count(*) FROM publicidad.representante_socio_comercial WHERE estado = 'ACTIVO' AND rol IS NULL
 UNION ALL SELECT 'tarifas cargadas', count(*) FROM tarifas.regla_tarifa WHERE COALESCE(valor_porcentual, 0) > 0 OR COALESCE(valor_fijo, 0) > 0;
 Q
-docker exec "$(docker ps --format '{{.Names}}' | grep ^nucleo-financiero- | head -1)" printenv CONSUMO_DE_ASIENTOS_HABILITADO
+N=$(docker ps --format '{{.Names}}' | grep ^nucleo-financiero- | head -1)
+echo "asientos=$(docker exec $N printenv CONSUMO_DE_ASIENTOS_HABILITADO) socios=$(docker exec $N printenv CONSUMO_DE_SOCIOS_HABILITADO)"
+sql -tAc "SELECT 'personas con rol CONTABILIDAD: ' || count(DISTINCT a.usuario_id) FROM identidad.asignacion_rol a JOIN identidad.rol r ON r.id = a.rol_id
+ JOIN identidad.usuario u ON u.id = a.usuario_id WHERE r.codigo = 'CONTABILIDAD' AND a.revocada_en IS NULL AND u.estado = 'ACTIVO'"
 ```
 
-Tiene que salir: `0` en todas, y `true` al final. Si alguna no da `0`:
+Tiene que salir: `0` en todas, `asientos=true socios=true`, y `2` personas de contabilidad o más. Si alguna no da `0`:
 
 | Fila | Qué hacer |
 |---|---|
@@ -82,7 +89,20 @@ Tiene que salir: `0` en todas, y `true` al final. Si alguna no da `0`:
 | Representantes sin rol | Seguir y anotar la cantidad: después del pase hay que volver a invitarlos con un rol |
 | Tarifas cargadas | **Parar** y avisar: no se carga ninguna antes del arreglo de comisiones |
 
-Si la última línea dice `false`, borrar esa variable en Coolify: con `false` las entregas quedan sin asiento.
+- `asientos=false`: borrar esa variable en Coolify. Con `false` las entregas quedan sin asiento.
+- `socios=false` o vacío: **avisar a la orquestadora con el valor exacto** y cargar `true`. Las compras y los retiros de negocios hechos
+  hasta ahora pueden no tener asiento.
+- Menos de 2 personas de contabilidad: seguir y avisar. Una sola no puede crear y aprobar una orden de compra.
+
+**Grupos con plata que ya se entregó.** Guardar el resultado antes del pase, porque después un trabajo automático lo corrige:
+
+```bash
+git -C repo fetch -q origin claude/e15-contabilidad-extracto-20261225-h4
+( umask 077; git -C repo show FETCH_HEAD:despliegue/diagnosticos/grupos_con_billetera_distinta_del_mayor.sql | sql -X > respaldos/grupos-antes-del-pase.txt ); grep -c . respaldos/grupos-antes-del-pase.txt; tail -3 respaldos/grupos-antes-del-pase.txt
+```
+
+Tiene que salir: tres listas, cada una con su cantidad de filas, y `ROLLBACK` al final. Si hay filas, seguir y avisar **cuántas**. No copiar el
+archivo a un chat ni al repositorio: tiene importes.
 
 ## Paso 4 · Cerrar la entrada y hacer el respaldo
 
@@ -272,8 +292,8 @@ Medido en Docker, en una máquina de 4 núcleos, con una base chica y sintética
 | Construcción de imágenes, que también es corte | No la medí en el servidor. Reservar al menos 1 hora |
 | Vuelta atrás | 3 minutos 1 segundo, con las imágenes viejas ya construidas. Si hay que reconstruirlas, se suma ese tiempo |
 
-**Faltan dos consultas para el paso 3**, que todavía no están escritas: grupos cuya billetera no coincide con el mayor (E15) y
-cuentas con datos de registro mal cargados (E17). Se suman antes del pase.
+**Faltan tres consultas para el paso 3:** retiros de grupo pedidos y no hechos (T1), reembolsos marcados sin mover plata (E15) y cuentas
+con datos de registro mal cargados (E17). Se suman antes del pase.
 
 **No ensayado:** el servidor, Coolify, Traefik, los certificados, los guiones del servidor que no están en el repositorio, el portal y
 los datos reales de TEST. En una corrida de la vuelta atrás PostgreSQL se reinició solo y el
