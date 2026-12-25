@@ -1,0 +1,28 @@
+H3.S1.M1 — Trabajos programados apagados en el classpath de pruebas de nucleo-financiero
+Base: origin/dev d121a339f (luego c0f5aae63/0391f473c). Postgres 16 local en 5433 + sql/aplicar.sql (exit 0) para generateJooq; Testcontainers con dockerd local.
+
+1) CON el arreglo, corrida 1
+$ ./gradlew -q :servicios:nucleo-financiero:integrationTest --rerun   -> exit=0
+tests 747 (CU10: 115) fallas 0 errores 0
+archivos de resultado con "scheduling-": 0
+
+2) Contraprueba SIN el arreglo (config/application.yml retirado temporalmente)
+$ ./gradlew -q :servicios:nucleo-financiero:integrationTest --rerun   -> exit=0
+SIN arreglo: tests 747 fallas 0 errores 0   (el fallo es intermitente; esta corrida no lo mostró)
+archivos de resultado con "scheduling-": 3
+      4 scheduling-7 ... trabajos.ReconciliacionDeRetiros ... "CU-11 reconciliaci...
+      2 scheduling-5 ... trabajos.ReconciliacionDeRetiros ...
+      1 scheduling-6 ... trabajos.ReconciliacionDeRetiros ...
+      1 scheduling-4 ... trabajos.ExpiracionDeRecargas ... "CU-10 expiracion · 1...
+      1 scheduling-4 ... aplicacion.CU10ExpirarRecargas ... "CU-10 · Ordenes de ...
+=> los hilos del planificador corren durante la suite y expiran órdenes en la base compartida (mecanismo que S1 describe).
+
+3) CON el arreglo, corrida 2
+$ ./gradlew -q :servicios:nucleo-financiero:integrationTest :servicios:nucleo-financiero:test --rerun   -> exit=0
+integrationTest tests 747 fallas 0 errores 0 · con scheduling-: 0
+test            tests 161 fallas 0 errores 0 · con scheduling-: 0
+
+4) El jar de producción no incluye el archivo
+$ ./gradlew -q :servicios:nucleo-financiero:bootJar -> 0 ; unzip -l ... | grep -c config/application.yml -> 0
+
+No cubierto: no se puede demostrar con una cantidad finita de corridas que ya no exista ninguna otra fuente de intermitencia; lo que se demuestra es que se eliminó la causa observada (0 hilos scheduling-* en dos corridas con el arreglo, frente a 3 archivos con actividad sin él).
