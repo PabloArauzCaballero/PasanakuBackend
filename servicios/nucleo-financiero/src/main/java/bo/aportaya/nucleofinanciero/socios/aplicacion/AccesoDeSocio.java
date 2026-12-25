@@ -32,6 +32,12 @@ public class AccesoDeSocio {
 
     /** El rol de quien pide en ese socio, si esta entre los permitidos; si no, el rechazo con su estado. */
     public RolDelSocio exigir(UUID socioId, ContextoSesion ctx, Set<RolDelSocio> permitidos, CodigoError siNoAlcanza) {
+        return exigirRepresentacion(socioId, ctx, permitidos, siNoAlcanza).rol();
+    }
+
+    /** Igual, con el estado del socio: para lo que ademas exige que el negocio este ACTIVO (cobrar por QR). */
+    public Representa exigirRepresentacion(
+            UUID socioId, ContextoSesion ctx, Set<RolDelSocio> permitidos, CodigoError siNoAlcanza) {
         RepresentacionDeSocios.Veredicto veredicto;
         try {
             veredicto = representacion.consultar(socioId, ctx.usuarioId());
@@ -51,7 +57,7 @@ public class AccesoDeSocio {
                     throw new ErrorDeSocio(
                             HttpStatus.FORBIDDEN, siNoAlcanza, "Tu rol en el socio no permite esta operacion.");
                 }
-                yield r.rol();
+                yield r;
             }
         };
     }

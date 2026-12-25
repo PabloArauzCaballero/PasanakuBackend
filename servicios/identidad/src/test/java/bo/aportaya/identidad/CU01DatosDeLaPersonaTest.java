@@ -73,9 +73,11 @@ class CU01DatosDeLaPersonaTest extends BaseDeCU01 {
 
     private void insertar(UUID id, String nombres, String apellidos, LocalDate fecha) {
         dsl.execute(
-                "INSERT INTO identidad.usuario (id, codigo_publico, nombres, apellidos, telefono_e164, fecha_nacimiento,"
-                        + " estado, nivel_kyc, idioma, zona_horaria, fecha_registro) VALUES (?, ?, ?, ?, ?, ?, 'ACTIVO',"
-                        + " 'NINGUNO', 'es', 'America/La_Paz', now())",
+                """
+                INSERT INTO identidad.usuario (id, codigo_publico, nombres, apellidos, telefono_e164,
+                    fecha_nacimiento, estado, nivel_kyc, idioma, zona_horaria, fecha_registro)
+                VALUES (?, ?, ?, ?, ?, ?, 'ACTIVO', 'NINGUNO', 'es', 'America/La_Paz', now())
+                """,
                 id,
                 "T-" + id.toString().substring(0, 8),
                 nombres,
@@ -114,8 +116,11 @@ class CU01DatosDeLaPersonaTest extends BaseDeCU01 {
             dsl.execute("ALTER TABLE identidad.usuario ENABLE TRIGGER tg_datos_de_la_persona");
 
             assertThat(dsl.execute(
-                            "UPDATE identidad.usuario SET estado = 'SUSPENDIDO', nombres = nombres,"
-                                    + " fecha_nacimiento = fecha_nacimiento WHERE id = ?",
+                            """
+                            UPDATE identidad.usuario SET estado = 'SUSPENDIDO', nombres = nombres,
+                                fecha_nacimiento = fecha_nacimiento
+                            WHERE id = ?
+                            """,
                             vieja))
                     .isEqualTo(1);
             assertThat(dsl.execute(

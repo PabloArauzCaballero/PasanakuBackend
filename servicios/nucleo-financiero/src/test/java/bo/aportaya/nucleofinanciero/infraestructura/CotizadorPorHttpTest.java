@@ -180,14 +180,14 @@ class CotizadorPorHttpTest {
     }
 
     @Test
-    @DisplayName("la aceptacion va a la ruta del contrato y solo cuenta si tarifas responde aceptada=true")
+    @DisplayName("la aceptacion va a la ruta del contrato y cuenta si es nueva o si ya estaba aceptada")
     void aceptacion() {
         UUID id = UUID.randomUUID();
         respuesta.set("{\"aceptada\":true}");
         assertThat(cotizador.aceptar(id)).isTrue();
         assertThat(rutas).contains("POST /comisiones/cotizaciones/" + id + "/aceptacion");
         respuesta.set("{\"aceptada\":false}");
-        assertThat(cotizador.aceptar(id)).isFalse();
+        assertThat(cotizador.aceptar(id)).as("ya estaba aceptada").isTrue();
         estado.set(422);
         respuesta.set("{\"codigo\":\"AP-CU30-03\"}");
         assertThat(cotizador.aceptar(id)).as("vencida").isFalse();

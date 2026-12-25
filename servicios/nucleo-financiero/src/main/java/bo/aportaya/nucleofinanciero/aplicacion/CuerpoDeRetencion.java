@@ -46,6 +46,13 @@ final class CuerpoDeRetencion {
         }
     }
 
+    static CU13RetenerSaldo.SalidaRetencion respuesta(
+            String cuerpo, bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio.Cuenta cuenta) {
+        var guardado = leer(cuerpo);
+        return new CU13RetenerSaldo.SalidaRetencion(
+                guardado.retencionId(), cuenta.disponible(), cuenta.retenido(), guardado.expiraEn());
+    }
+
     /**
      * La huella de la peticion. El socio entra SOLO cuando viene (MKT Ola 2): una retencion de 1.9.0 reintentada con su
      * misma clave conserva la huella que ya tenia guardada, y la misma clave con otro socio es otra peticion.
