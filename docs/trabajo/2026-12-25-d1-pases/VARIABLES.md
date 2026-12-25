@@ -31,7 +31,8 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | `TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` | no | #1037 | **`true` las dos** (condiciones 1, 2 y 16) | Quedan en `false`: se transfiere y se compra sin segunda confirmación |
 | `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` | no | #1073 (E1, ya en `dev`), E2 `-h7` | **`true`**, con la app nueva publicada antes de instalar (paso 5) | Queda en `true`. Con la app anterior nadie puede registrar la cuenta donde cobra. En producción `false` impide arrancar |
 | `REEMPLAZO_Y_DISOLUCION_HABILITADO` | no | E12 `-h24` (condición 185) | **no cargarla**, ni en TEST ni en producción | Queda apagado, que es lo correcto. La leen `garantia` y `grupos` |
-| `APORTAYA_RETENCION_VENCIMIENTO_CRON` | no | E1, condición 250 | No cargarla, salvo que la guía diga `ARRANCAR APAGADO`: ahí va `-` | Corre cada minuto. **Falta declararla en el compose** (pedido a E1): sin eso, cargarla no hace nada |
+| `APORTAYA_RETENCION_VENCIMIENTO_CRON` | no | E1, condición 250 (6e968e9c7) | **No cargarla.** Solo si la guía dice `ARRANCAR APAGADO` va `-`, y se borra antes de cerrar el pase | Corre cada minuto. Con `-` no corre y la condición no se cumple |
+| `APORTAYA_RETENCION_VENCIMIENTO_MARGEN` | no | E1, condición 250 | No cargarla | Vale `PT24H`. Con menos de `PT1H`, `nucleo-financiero` no arranca |
 | `RECARGA_VENCIDAS_CADA` y `RECARGA_VENCIDAS_PLAZO` | no | #1186 (E6), condición 203 | No cargarlas | Valen `PT15M` y `PT72H`, que es lo correcto |
 | `REEMBOLSO_DE_OTROS_CANALES_HABILITADO` | no | E5, condición 38 | **no cargarla**, ni en TEST ni en producción; encenderla lo decide el usuario | Queda en `false`, que es lo correcto. La lee `aportes` |
 | `TRASPASO_DE_CUPO_HABILITADO` | no | E12 (condición 185) | **no cargarla**, ni en TEST ni en producción | Queda apagado, que es lo correcto |

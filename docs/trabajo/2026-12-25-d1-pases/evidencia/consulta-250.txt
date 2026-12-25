@@ -1,9 +1,16 @@
-2026-12-25, PostgreSQL 16 de ensayo, tablas de `test` 3e2d52360 (sin restricciones), datos sinteticos.
-consultas/compras-con-plazo-cumplido.sql:
-  vacia                                     -> 1 fila con ve_todo=1 y vencidas=0
-  2 vencidas de compra en billetera activa  -> se_suelta=t, 2, 25.00
-  1 con la billetera congelada              -> se_suelta=f
-  1 por orden de autoridad                  -> se_suelta=f
-  no vencida, de un retiro, y ya liberada   -> no aparecen
-  rol con politicas de fila                 -> ERROR: division by zero (no da 0)
-No cubierto: contra la base de TEST ni con el proceso de E1 corriendo.
+2026-12-25, PostgreSQL 16 de ensayo con las tablas de `test` 3e2d52360 (sin restricciones de fila), Prometheus 3.1.0 real, datos sinteticos.
+Versiones de E1 en 6e968e9c7.
+
+compras-con-plazo-cumplido.sql y entregas-sin-pagar.sql, con la decision de la guia:
+  vacias                                                     -> 0 y 0, SEGUIR
+  una compra vencida hace 2 h (dentro del margen de 24 h) y otra hace 25 h -> 1 y 0, SEGUIR
+  ademas, una entrega con PAGO_FALLIDO vencida y otra sin vencer           -> 1 y 1, ARRANCAR APAGADO
+  rol que no ve todas las filas                              -> ERROR: division by zero, PARAR
+  (mas de 50, y que no se cuenten billeteras congeladas ni otros motivos: probado con la version anterior)
+
+plazos_andan, con el contenedor del servicio simulado y la consulta a un Prometheus real:
+  encendido y con corrida reciente -> SEGUIR
+  «-», o la variable ausente       -> PARAR
+  sin la metrica                   -> PARAR
+  con una corrida vieja            -> PARAR
+No cubierto: el servicio de E1 corriendo, y la metrica llegando por OTLP al Prometheus de TEST.

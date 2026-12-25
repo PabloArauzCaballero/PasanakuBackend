@@ -571,19 +571,25 @@ sql -tAc "SELECT count(DISTINCT a.usuario_id) FROM identidad.asignacion_rol a JO
 
 Se espera `0`, o `1` con la persona de prueba de T2. Si hay más, avisar a la orquestadora; no quitar el rol sin su respuesta.
 
-**Compras con el plazo cumplido** (condición 250). **Ningún pase a TEST sale sin la 250** (R1), porque el marketplace nuevo (#1178) la necesita. Al desplegar, las reservas de saldo vencidas se liberan solas y la plata vuelve a estar disponible para quien compró. No mueve plata entre cuentas ni crea asientos. Contarlas antes:
+**Compras con el plazo cumplido** (condición 250). **Ningún pase a TEST sale sin la 250** (R1), porque el marketplace nuevo (#1178) la necesita. Al desplegar, las reservas de saldo vencidas se liberan solas y la plata vuelve a estar disponible para quien compró. No mueve plata entre cuentas ni crea asientos. Dos cuentas, solo lectura:
 
 ```bash
-vencidas() { git -C repo fetch -q origin claude/d1-pases-20261225 && git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/compras-con-plazo-cumplido.sql | sql -X "$@"; }
-vencidas | tee respaldos/compras-vencidas-antes.txt
-n=$(vencidas -tA -F'|' | awk -F'|' '$1 == 1 {v=1} $2 == "t" {n += $6} END {print v ? n+0 : "sin leer"}'); echo "se van a liberar: $n"; case $n in 'sin leer') echo PARAR;; *) [ "$n" -le 50 ] && echo SEGUIR || echo "ARRANCAR APAGADO";; esac
+de_d1() { git -C repo fetch -q origin claude/d1-pases-20261225 && git -C repo show "FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/$1.sql" | sql -X "${@:2}"; }
+vencidas() { de_d1 compras-con-plazo-cumplido "$@"; }
+sin_pagar() { de_d1 entregas-sin-pagar "$@"; }
+vencidas | tee respaldos/compras-vencidas-antes.txt; sin_pagar | tee respaldos/entregas-sin-pagar-antes.txt
+n=$(vencidas -tA -F'|' | awk -F'|' '$1 == 1 {v=1} $2 == "t" {n += $6} END {print v ? n+0 : "sin leer"}'); m=$(sin_pagar -tA -F'|' | awk -F'|' '$1 == 1 {v=1; n += $4} END {print v ? n+0 : "sin leer"}')
+echo "se van a liberar: $n · entregadas sin pagar: $m"
+if [ "$n" = 'sin leer' ] || [ "$m" = 'sin leer' ]; then echo PARAR; elif [ "$n" -le 50 ] && [ "$m" = 0 ]; then echo SEGUIR; else echo "ARRANCAR APAGADO"; fi
 ```
 
 - `se_suelta` en `t`: las libera el sistema, hasta 200 por minuto. En `f`: quedan para que las mire una persona; avisar cuántas a la orquestadora.
-- **`SEGUIR`:** 50 o menos. No hay que hacer nada.
-- **`ARRANCAR APAGADO`:** más de 50. Cada compra avisa a quien compró y a quienes atienden el negocio, por la app y a veces por correo, y se puede agotar el tope del día. Antes de desplegar, cargar en Coolify `APORTAYA_RETENCION_VENCIMIENTO_CRON` con el valor `-`, y avisar a E1 para soltarlas de a poco.
+- **`SEGUIR`:** no hay que hacer nada. Arranca encendido.
+- **`ARRANCAR APAGADO`:** hay entregas sin pagar, y esos negocios podrían no cobrar; o son más de 50, y los avisos pueden agotar el tope del día. Antes de desplegar, cargar en Coolify `APORTAYA_RETENCION_VENCIMIENTO_CRON` con el valor `-` y avisar a E1 y a E3. **Es solo por un rato:** el pase no se cierra hasta resolverlas, borrar la variable, redesplegar `nucleo-financiero` y pasar la comprobación del paso 7.
 - **Error de división por cero, o `PARAR`:** el usuario de la base no ve todas las filas. No sirve: volver al paso 2-B.
-- No copiar el archivo a un chat: tiene importes.
+- No copiar los archivos a un chat: tienen importes.
+
+**Descargos ya aceptados** (condición 261). **Falta la consulta de E6**, que los cuenta: al desplegar, el sistema también los trata. Sin ella, no empezar.
 
 **Días ya cerrados** (condición 238). Solo lee:
 
@@ -1395,13 +1401,24 @@ Tiene que decir `healthy`, y una persona de Sistemas tiene que **verla en la cam
 4. **Si el evaluador se calla:** `notificaciones` avisa a los 10 minutos (ALR-44). Con `ALARMAS_VIGIA_HABILITADO` sin cargar, queda encendido. Si se caen los dos a la vez, el vigía del servidor los levanta y lo anota en su bitácora, pero **no le avisa a nadie**: el día del pase, una persona mira esa bitácora.
 5. Una cola detenida (ALR-03) suena entre 16 y 18 minutos después de trabarse. Por eso el freno 3 no se reemplaza con la alarma.
 
-**Compras con el plazo cumplido** (condición 250). Cinco minutos después de abrir, si arrancó encendido, y con `publicidad` sano:
+**Compras con el plazo cumplido** (condición 250; freno para cerrar el pase). El trabajo tiene que quedar **encendido**: apagado, la condición no se cumple. Cinco minutos después de abrir, con `publicidad` sano:
 
 ```bash
+plazos_andan() {
+  local c v p t mal=0
+  c=$(docker ps --format '{{.Names}}' | grep '^nucleo-financiero-' | head -1)
+  v=$(docker inspect "$c" --format '{{range .Config.Env}}{{println .}}{{end}}' | sed -n 's/^APORTAYA_RETENCION_VENCIMIENTO_CRON=//p')
+  case "$v" in ''|-) echo "apagado, o la variable no llega al servicio"; mal=1;; *) echo "encendido";; esac
+  p=$(docker ps --format '{{.Names}}' | grep '^prometheus-' | head -1)
+  t=$(docker exec "$p" wget -qO- 'http://127.0.0.1:9090/api/v1/query?query=time()-max(retenciones_vencidas_ultima_corrida)' | sed -nE 's/.*"value":\[[0-9.]+,"(-?[0-9]+)[^"]*"\].*/\1/p')
+  if [ -n "$t" ] && [ "$t" -ge -60 ] && [ "$t" -le 300 ]; then echo "ultima corrida hace $t segundos"; else echo "sin corridas en los ultimos 5 minutos: ${t:-sin dato}"; mal=1; fi
+  [ $mal = 0 ] && echo SEGUIR || echo PARAR
+}
+plazos_andan
 vencidas | tee respaldos/compras-vencidas-despues.txt; n=$(vencidas -tA -F'|' | awk -F'|' '$1 == 1 {v=1} $2 == "t" {n += $6} END {print v ? n+0 : "sin leer"}'); [ "$n" = 0 ] && echo SEGUIR || echo "PARAR: $n"
 ```
 
-Con `PARAR`, esperar un minuto y repetir una vez: puede haber vencido otra. Si se repite, avisar a E1.
+Tienen que salir dos `SEGUIR`. Con `PARAR`, esperar un minuto y repetir una vez: puede haber vencido otra. Si se repite, avisar a E1.
 
 **Listas simuladas** (condición 216), si el pase la trae. **Solo en TEST, y solo con el cartel a la vista; en producción nunca.** `CRIBADO_LISTAS_SIMULADAS=true` en Coolify y redesplegar `cumplimiento`. Después, dar de alta un negocio de prueba: tiene que verse el cartel de listas simuladas y llegar hasta aprobado. **Sin el cartel, sacarla.** Trae dos nombres inventados que sí dan coincidencia, a propósito. Sin negocios reales. Si el pase no trae la 216, no se carga y ningún negocio se aprueba.
 
@@ -1789,7 +1806,7 @@ sql -x -c "SELECT (SELECT max(fecha) FROM nucleo_financiero.cierre_diario) AS ul
 
    Si hay un último cerrado, sigue el día siguiente. Si no hay ninguno, **empezar por el primer día con movimientos** (provisorio, orquestadora): los anteriores al primero que se cierre ya no se pueden cerrar.
 
-2. Cerrar **de a uno y en orden**, del más viejo hasta ayer. Hoy se cierra mañana, desde las 00:05. Si se saltea uno, lo rechaza con `AP-CU51-09` y dice cuál sigue. Todos quedan «con observaciones»: es lo esperado, no es una falla, y lo resuelve la 246, de producción. El extracto de la persona no depende de este cierre.
+2. Cerrar **de a uno y en orden**, del más viejo hasta ayer. Hoy se cierra mañana, desde las 00:05. Si se saltea uno, lo rechaza con `AP-CU51-09` y dice cuál sigue. **«Conciliado 0, 0 excepciones» no prueba nada:** la conciliación con el banco todavía no se ejecuta (condición 264, de producción). Todos quedan «con observaciones»: es lo esperado, no es una falla, y lo resuelve la 246, de producción. El extracto de la persona no depende de este cierre.
 
 3. **Después de cada uno**, comprobar que lo guardado es el saldo de ese día:
 

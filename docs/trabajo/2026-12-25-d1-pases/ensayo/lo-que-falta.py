@@ -14,9 +14,9 @@ FILAS = '''
 38 | E5 | R5, R1 y R7 ya aprobaron | última (d430fcbb1, contiene la 219 y #1174); **frena** | T2 en ejecución sobre d430fcbb1. TEST no se abre sin esta rama. La función completa va después
 238 | E15 | R7 y R1; E4 repite | última (b09415008, que ya trae #1184); **frena** | Los vistos. El paso para los días atrasados ya está en la guía
 245 | E2 | R1 | última | En trabajo; no tengo el commit
-250 | E1, con E3 | R1 y R7 | última (72073f7fe); **frena** | La regresión, los vistos, y declarar el freno en el compose. La consulta previa ya está en la guía
+250 | E1, con E3 | R1 y R7 | última (6e968e9c7); **frena** | La regresión y los vistos. Las consultas y la comprobación ya están en la guía
 258 | E17, con E4 | R5 y R4 | última, junto con la 239; **frena** | El arreglo y los vistos
-261 | E6 | R1 y R4 | última | Comprobarlo en ejecución
+261 | E6 | R1 y R7, y T2 | última, o una corrida chica propia; **obligatoria** | El arreglo, los vistos, y la consulta de E6 para la guía
 262 | E5 | R3; T2 la prueba | última | Sumar c481a129b, de E5 `-h2`: la app ya lo usa y no está en ninguna unión. Ver QUE-QUEDO-AFUERA.md
 215 | E8, con V1 | R2 | última | En el mismo commit que la 63
 224 | E8, con V1 | R2 | última | En el mismo commit que la 63
