@@ -1,18 +1,18 @@
-> **AVANCE: 0 / 5 — 0,0 %.**
+> **AVANCE: 5 / 5 — 100,0 %.**
 
 # Reporte — Una salida de plata termina en 20 segundos o no pasó
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e1-dinero-servidor-20261225-h45`, sobre la corrida 4 (#1162)
-- Peldaño de evidencia alcanzado: `WRITTEN`
+- Peldaño de evidencia alcanzado: `TESTED`: PostgreSQL real, sin los servicios encendidos juntos ni TEST
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S1.M1 | Vencido antes del `COMMIT`, se deshace; la base corta la espera de un bloqueo y una transacción quieta | `:plataforma:comun-datos:integrationTest` (`GestorConPlazoRepositorioTest`) | SIN CORRER |
-| H1.S1.M2 | Vencido, 503 `AP-CU00-04`; a tiempo no cambia nada; el guardado de la respuesta queda afuera | `:plataforma:comun-web:test` (`FiltroDePlazoTest`) | SIN CORRER |
-| H1.S1.M3 | Retiro con la billetera trabada y transferencia con `grupos` lento: no queda nada, y repetir con la misma clave lo hace una vez | `*TopeDeDuracion*` | SIN CORRER |
-| H1.S1.M4 | `AP-CU00-04` en el ADR-046, sin otro uso en ninguna rama remota | `git grep AP-CU00-04` | SIN CORRER |
-| H1.S1.M5 | Regresión de `plataforma`, `nucleo-financiero` y `aportes` | `check`, `webTest`, `integrationTest`, `contractTest`, `testBarrido` | SIN CORRER |
+| H1.S1.M1 | Vencido antes del `COMMIT`, se deshace; la base corta la espera de un bloqueo y una transacción quieta | `:plataforma:comun-datos:integrationTest` (`GestorConPlazoRepositorioTest`) | PASS, `evidencia/pruebas.txt` |
+| H1.S1.M2 | Vencido, 503 `AP-CU00-04`; a tiempo no cambia nada; el guardado de la respuesta queda afuera | `:plataforma:comun-web:test` (`FiltroDePlazoTest`) | PASS, `evidencia/pruebas.txt` |
+| H1.S1.M3 | Retiro con la billetera trabada y transferencia con `grupos` lento: no queda nada, y repetir con la misma clave lo hace una vez | `*TopeDeDuracion*` | PASS, `evidencia/pruebas.txt` |
+| H1.S1.M4 | `AP-CU00-04` en el ADR-046, sin otro uso en ninguna rama remota | `git grep AP-CU00-04` | PASS, `evidencia/pruebas.txt` |
+| H1.S1.M5 | Regresión de `plataforma`, `nucleo-financiero` y `aportes` | `check`, `webTest`, `integrationTest`, `contractTest`, `testBarrido` | PASS, `evidencia/pruebas.txt` |
 
 ## A medias
 ninguna
@@ -42,6 +42,7 @@ ninguna
 - Con PgBouncer encendido, con el gateway delante, y en TEST.
 - El pedido de pagar una cuota no tiene prueba propia del corte: usa las mismas piezas, y la suite de `aportes` corre con el plazo puesto.
 - El guardado de la respuesta y la reserva de la clave no tienen plazo.
+- La suite de los demás servicios: reciben la pieza apagada (sin `aportaya.plazo-del-pedido` no se activa) y los corre el CI.
 
 ## Desvíos del plan
 - El código del 503 iba a ser `AP-CU00-02`, que ya quiere decir «en proceso», y después `AP-CU00-03`, que ya es de la condición 183 (E6). Se cambió por uno propio después de la regresión completa: se volvieron a correr `comun-web` entero, las pruebas del tope y `testBarrido`.

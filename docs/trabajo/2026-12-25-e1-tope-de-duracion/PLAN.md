@@ -27,17 +27,17 @@
 - Ambigüedades: ninguna. Los 20 y 60 segundos los aceptó la orquestadora.
 
 ## H1 — Hay un tope
-**CA:** Dado un pedido que no terminó en 20 segundos, cuando la base se destraba, entonces no queda nada hecho, y repetirlo con la misma clave funciona. **DoD:** los de abajo. **Estado:** EN CURSO
+**CA:** Dado un pedido que no terminó en 20 segundos, cuando la base se destraba, entonces no queda nada hecho, y repetirlo con la misma clave funciona. **DoD:** los de abajo. **Estado:** HECHO
 
 ### H1.S1 — El tope
-**CA:** ídem. **DoD:** ídem. **Estado:** EN CURSO
+**CA:** ídem. **DoD:** ídem. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | El plazo en la transacción | Vencido antes del COMMIT, se deshace; sin plazo, todo igual; la base corta la espera de un bloqueo | `*GestorConPlazo*` | TODO |
-| H1.S1.M2 | El plazo en el pedido | Vencido, o cortado al confirmar, 503 y no 500; el guardado de la respuesta no lo sufre | `*FiltroDePlazo*` | TODO |
-| H1.S1.M3 | El retiro con la base trabada | No queda nada; repetir con la misma clave lo hace una vez | `*TopeDeDuracion*` | TODO |
-| H1.S1.M4 | El código nuevo, documentado | En el ADR-046, y sin otro uso en ninguna rama remota | `git grep AP-CU00-04` | TODO |
-| H1.S1.M5 | Regresión | 0 fallas | `plataforma`, `nucleo-financiero`, `aportes`, `testBarrido` | TODO |
+| H1.S1.M1 | El plazo en la transacción | Vencido antes del COMMIT, se deshace; sin plazo, todo igual; la base corta la espera de un bloqueo | `*GestorConPlazo*` | HECHO |
+| H1.S1.M2 | El plazo en el pedido | Vencido, o cortado al confirmar, 503 y no 500; el guardado de la respuesta no lo sufre | `*FiltroDePlazo*` | HECHO |
+| H1.S1.M3 | El retiro con la base trabada | No queda nada; repetir con la misma clave lo hace una vez | `*TopeDeDuracion*` | HECHO |
+| H1.S1.M4 | El código nuevo, documentado | En el ADR-046, y sin otro uso en ninguna rama remota | `git grep AP-CU00-04` | HECHO |
+| H1.S1.M5 | Regresión | 0 fallas | `plataforma`, `nucleo-financiero`, `aportes`, `testBarrido` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
