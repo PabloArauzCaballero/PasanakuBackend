@@ -34,37 +34,37 @@ COMMIT;
 SQL
 }
 
-# espera <que se ensaya> <respalda en camino> <ALR-33> <ALR-34>: cuenta como el modo continuo, que es el que se despliega.
+# espera <que se ensaya> <ALR-33> <ALR-34>: cuenta como el modo continuo, que es el que se despliega.
 espera() {
-  ALARMAS_EN_CAMINO_RESPALDA="$2" python3 -B - "$REPO/despliegue/alertas" \
+  python3 -B - "$REPO/despliegue/alertas" \
     "docker exec -i -e PGOPTIONS=-crole=rol_alarmas $CT psql -U pasanaku -d $BASE" > "$SALIDA" 2>&1 <<'PY'
 import sys
 sys.path.insert(0, sys.argv[1])
 import yaml, evaluar_alarmas as ev
 config = yaml.safe_load(ev.REGLAS.read_text(encoding="utf-8"))
-print(*(ev.contar(sys.argv[2], None, r, config, ev.parametros_de(config)) for r in config["reglas"] if r["id"] in ("ALR-33", "ALR-34")))
+print(*(ev.contar(sys.argv[2], None, r, config, {k: str(v) for k, v in config["parametros"].items()}) for r in config["reglas"] if r["id"] in ("ALR-33", "ALR-34")))
 PY
-  if [ "$(cat "$SALIDA")" = "$3 $4" ]; then
-    echo "OK     $1 (en camino respalda=$2): ALR-33=$3 ALR-34=$4"
+  if [ "$(cat "$SALIDA")" = "$2 $3" ]; then
+    echo "OK     $1: ALR-33=$2 ALR-34=$3"
   else
-    echo "FALLA  $1 (en camino respalda=$2): debia dar «$3 $4» y dio «$(tail -1 "$SALIDA")»"; FALLAS=$((FALLAS + 1))
+    echo "FALLA  $1: debia dar «$2 $3» y dio «$(tail -1 "$SALIDA")»"; FALLAS=$((FALLAS + 1))
   fi
 }
 
-espera "libro vacio" false 0 0
+espera "libro vacio" 0 0
 asiento 1.1.01 2.1.01 1000.00
 asiento 2.1.01 4.1.01 87.00
-espera "cuadrado, con una comision cobrada" false 0 0
-asiento 1.1.02 2.1.01 50.00
-espera "50 cobrados que no llegaron a la custodia" false 1 0
-espera "50 cobrados que no llegaron a la custodia" true 0 0
+espera "cuadrado, con una comision cobrada" 0 0
+asiento 1.2.02 2.1.03 60.00
+espera "el fondo cubrio una cuota y el moroso todavia no pago" 0 0
+asiento 1.1.02 1.2.02 60.00
+espera "el moroso pago y la plata va en camino" 0 0
 asiento 5.1.01 1.1.01 0.01
-espera "ademas falta un centavo" true 1 0
-asiento 1.1.01 1.1.02 50.00
+espera "falta un centavo" 1 0
 asiento 1.1.01 5.1.01 0.02
-espera "llego lo que faltaba y sobra un centavo" false 0 1
+espera "sobra un centavo" 0 1
 asiento 5.1.01 1.1.01 0.01
-espera "contraasiento: vuelve a cuadrar" false 0 0
+espera "contraasiento: vuelve a cuadrar" 0 0
 
 [ "$FALLAS" = 0 ] && echo "ENSAYO DE CUSTODIA: PASS" || echo "ENSAYO DE CUSTODIA: FAIL ($FALLAS)"
 exit $((FALLAS > 0))

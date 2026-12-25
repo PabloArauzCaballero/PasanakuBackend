@@ -13,15 +13,16 @@ Escala a: `CONTABILIDAD`. Los dos reciben el aviso en la campana del backoffice.
 
 ## Diagnóstico
 
-1. Ver si es un faltante de verdad o plata que todavía no llegó del recaudador:
+1. Ver en cuántas monedas falta:
 
 ```sql
 SELECT * FROM aportes.fn_ops_diferencia_de_custodia();
 ```
 
-   Si `faltan` es mayor que cero y `faltan_con_en_camino` es cero, la plata está cobrada y falta la liquidación del recaudador.
-2. Si las dos son mayores que cero, Tesorería o Contabilidad abre el balance de comprobación en el backoffice y compara «Cuentas de
-   custodia» con las cuentas de lo que se debe.
+   La alarma mira `faltan_con_en_camino`. Si solo `faltan` es mayor que cero no suena: la plata está cobrada y figura en «Bancos
+   recaudadores», porque hoy ningún asiento la pasa a la custodia.
+2. Tesorería o Contabilidad abre el balance de comprobación en el backoffice y compara «Cuentas de custodia» más «Bancos
+   recaudadores» con las cuentas de lo que se debe.
 3. Buscar el último movimiento que sacó plata de la custodia antes de que empezara la alarma.
 4. Ver si también suena `ALR-01` (lo que dice el banco), `ALR-22` o `ALR-27`. Si suena `ALR-27`, resolver esa primero: esta cuenta sale
    de los saldos que aquella dice que están mal.
@@ -33,7 +34,6 @@ SELECT * FROM aportes.fn_ops_diferencia_de_custodia();
 
 ## Recuperación
 
-- Liquidación demorada: reclamarla al recaudador. Al entrar, la alarma se resuelve sola.
 - Un asiento equivocado: se corrige con un contraasiento, con la aprobación de dos personas.
 - Si ya se pasan las comisiones a la cuenta de la empresa, revisar que la función reste esa cuenta: si no, avisa que falta sin ser así.
 

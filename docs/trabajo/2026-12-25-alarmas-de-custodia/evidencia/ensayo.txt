@@ -1,8 +1,8 @@
-OK     libro vacio (en camino respalda=false): ALR-33=0 ALR-34=0
-OK     cuadrado, con una comision cobrada (en camino respalda=false): ALR-33=0 ALR-34=0
-OK     50 cobrados que no llegaron a la custodia (en camino respalda=false): ALR-33=1 ALR-34=0
-OK     50 cobrados que no llegaron a la custodia (en camino respalda=true): ALR-33=0 ALR-34=0
-OK     ademas falta un centavo (en camino respalda=true): ALR-33=1 ALR-34=0
-OK     llego lo que faltaba y sobra un centavo (en camino respalda=false): ALR-33=0 ALR-34=1
-OK     contraasiento: vuelve a cuadrar (en camino respalda=false): ALR-33=0 ALR-34=0
+OK     libro vacio: ALR-33=0 ALR-34=0
+OK     cuadrado, con una comision cobrada: ALR-33=0 ALR-34=0
+OK     el fondo cubrio una cuota y el moroso todavia no pago: ALR-33=0 ALR-34=0
+OK     el moroso pago y la plata va en camino: ALR-33=0 ALR-34=0
+OK     falta un centavo: ALR-33=1 ALR-34=0
+OK     sobra un centavo: ALR-33=0 ALR-34=1
+OK     contraasiento: vuelve a cuadrar: ALR-33=0 ALR-34=0
 ENSAYO DE CUSTODIA: PASS

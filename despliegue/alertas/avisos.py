@@ -248,7 +248,7 @@ def correr(psql, prometheus, cada, carpeta):
         while True:
             time.sleep(3600)
     config = yaml.safe_load(ev.REGLAS.read_text(encoding="utf-8"))
-    parametros = ev.parametros_de(config)
+    parametros = {k: str(v) for k, v in config["parametros"].items()}
     campana = Campana(os.environ.get("IDENTIDAD_URL", "http://identidad:8080"),
                       os.environ.get("NOTIFICACIONES_URL", "http://notificaciones:8080"),
                       *(os.environ[v] for v in VARIABLES[:3]))

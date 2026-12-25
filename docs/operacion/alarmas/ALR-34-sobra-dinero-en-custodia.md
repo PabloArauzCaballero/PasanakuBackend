@@ -18,6 +18,7 @@ Escala a: `CONTABILIDAD`. Los dos reciben el aviso en la campana del backoffice.
 SELECT * FROM aportes.fn_ops_diferencia_de_custodia();
 ```
 
+   La alarma mira `sobran_con_en_camino`.
 2. En el backoffice, abrir el balance de comprobación y buscar qué cuenta recibió la contrapartida de la última entrada a custodia.
 3. Revisar los depósitos sin identificar y los cobros que quedaron sin aplicar.
 

@@ -376,21 +376,5 @@ class PrometheusTest(unittest.TestCase):
         self.assertEqual(ev.contar(None, "http://127.0.0.1:1", regla | {"sin_fuente_dispara": True}, {}, {}), 1)
 
 
-class ParametrosTest(unittest.TestCase):
-    """Que lo cobrado en camino respalde la custodia es una excepcion: solo con la variable en `true`."""
-
-    CONFIG = yaml.safe_load(ev.REGLAS.read_text(encoding="utf-8"))
-
-    def test_correcto_con_la_variable_encendida_respalda(self):
-        self.assertEqual(ev.parametros_de(self.CONFIG, {"ALARMAS_EN_CAMINO_RESPALDA": "true"})["en_camino_respalda"], "1")
-
-    def test_limite_sin_la_variable_rige_lo_estricto(self):
-        self.assertEqual(ev.parametros_de(self.CONFIG, {})["en_camino_respalda"], "0")
-
-    def test_invalido_un_valor_mal_escrito_rige_lo_estricto(self):
-        for valor in ("", "si", "1", "verdadero"):
-            self.assertEqual(ev.parametros_de(self.CONFIG, {"ALARMAS_EN_CAMINO_RESPALDA": valor})["en_camino_respalda"], "0")
-
-
 if __name__ == "__main__":
     unittest.main()

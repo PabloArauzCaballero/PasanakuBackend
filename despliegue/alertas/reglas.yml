@@ -28,7 +28,6 @@ parametros:
   aviso_minutos: 15         # minutos que un aviso de seguridad puede tardar en salir (provisorio)
   cotizacion_dias: 3        # dias de atraso de la cotizacion del BCB para avisar; vence a los 5 (provisorio)
   cola_muerta_maximo: 0     # mensajes que agotaron sus intentos sin reprocesar  (provisorio)
-  en_camino_respalda: 0     # 1 = lo cobrado que aun no llego a la custodia cuenta como si estuviera. Lo enciende ALARMAS_EN_CAMINO_RESPALDA (TEST)
 
 # E6 · Cuando avisar. PROVISORIO. Se dispara con `vueltas_positivas` de las ultimas `de_las_ultimas` (una vuelta por minuto): una
 # lectura suelta no despierta a nadie y una condicion que va y viene si. Se da por resuelta con `vueltas_en_calma` seguidas; si
@@ -594,7 +593,8 @@ reglas:
           and sum((entregas_titularidad_sin_comprobar_total{causa!~"http_401|http_403|sin_credencial"} offset 5m - entregas_titularidad_sin_comprobar_total{causa!~"http_401|http_403|sin_credencial"} offset 10m) >= 0 or entregas_titularidad_sin_comprobar_total{causa!~"http_401|http_403|sin_credencial"} offset 5m) > 0))
 
   # ALR-33 y ALR-34 (E6): la cuenta la hace la base (E16). Un cobro y su asiento no se ven en el mismo instante, asi que se avisa
-  # recien si la diferencia aguanta 15 vueltas seguidas. PROVISORIO. En el aviso va cuantas monedas, nunca cuanto.
+  # recien si la diferencia aguanta 15 vueltas seguidas. PROVISORIO. Se mira contando lo cobrado que va en camino (1.1.02): hoy ningun
+  # asiento lo pasa a custodia. En el aviso va cuantas monedas, nunca cuanto.
   - id: ALR-33
     nombre: falta_dinero_en_custodia
     apagada: el calculo de la funcion esta en revision; hoy podria avisar un faltante que no existe (orquestadora, 2026-12-25)
@@ -611,8 +611,7 @@ reglas:
     runbook: docs/operacion/alarmas/ALR-33-falta-dinero-en-custodia.md
     avisos: {vueltas_positivas: 15, de_las_ultimas: 15}
     detector: |
-      SELECT CASE WHEN :en_camino_respalda = 1 THEN faltan_con_en_camino ELSE faltan END
-        FROM aportes.fn_ops_diferencia_de_custodia()
+      SELECT faltan_con_en_camino FROM aportes.fn_ops_diferencia_de_custodia()
     evidencia: |
       SELECT faltan, faltan_con_en_camino, calculada_en FROM aportes.fn_ops_diferencia_de_custodia()
 
@@ -631,8 +630,7 @@ reglas:
     runbook: docs/operacion/alarmas/ALR-34-sobra-dinero-en-custodia.md
     avisos: {vueltas_positivas: 15, de_las_ultimas: 15}
     detector: |
-      SELECT CASE WHEN :en_camino_respalda = 1 THEN sobran_con_en_camino ELSE sobran END
-        FROM aportes.fn_ops_diferencia_de_custodia()
+      SELECT sobran_con_en_camino FROM aportes.fn_ops_diferencia_de_custodia()
     evidencia: |
       SELECT sobran, sobran_con_en_camino, calculada_en FROM aportes.fn_ops_diferencia_de_custodia()
 
