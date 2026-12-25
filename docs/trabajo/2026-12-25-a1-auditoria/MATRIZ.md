@@ -358,6 +358,24 @@ Se suman a la pasada final. Los flujos en vivo (G-*) ya los ejecutó A1 contra `
 | G3-P | Intentos fallidos repetidos contra una cuenta | Frenar el abuso sin bloquear a la titular legítima | Control pendiente (E17) |
 | G3-L | 4.º y 5.º intento; minuto 29 y 31 del bloqueo | Límite y liberación claros | A1: los umbrales existen |
 
+## G6 · Impago y la promesa del fondo de garantía — daño 2 (ejecutado por A1; dueñas E6 y landing)
+El fondo de garantía (Modelo A) está **apagado**: `AporteAlFondoDelModeloA` es `@ConditionalOnProperty(aportaya.modelo-a.habilitado=true)` y el compose trae `MODELO_A_HABILITADO:-false`. Nadie nutre el fondo.
+Ejecutado (grupo de 3, le toca a «beto» el turno 1; pagan 2, el tercero no): el período 1 queda ABIERTO con 2 PAGADO / 1 PENDIENTE; **no** se emite `aportes.periodo_recaudado`; entregas **no crea ninguna entrega**; el turno 1 sigue PROGRAMADO; «beto» (beneficiario) queda con saldo 0,00: **no cobra**. No se entrega menos ni se adelanta; la empresa no pone plata; el fondo no cubre (está apagado). Ningún aviso le dice al beneficiario que su entrega espera por un impago; sí salen avisos de cuota (varios SUPRIMIDA por el correo sin canal verificado).
+| ID | Pasos | Resultado esperado | Estado |
+|---|---|---|---|
+| G6-F | Grupo de 3, todos pagan, le toca a uno | Cobra el período completo | OK (ciclo verde) |
+| G6-P | Uno no paga y llega la fecha de entrega | La entrega espera; el beneficiario sabe por qué y cuándo; el moroso entra en mora | A1: la entrega no se crea y el beneficiario no cobra (correcto que espere), **pero nada le avisa por qué**; el fondo no cubre porque está apagado |
+| G6-L | Texto público sobre el fondo | Solo promete lo que hoy es verdad | **La landing afirma cobertura activa que hoy no existe** (ver abajo); el tour de la app es honesto |
+
+### Promesas del fondo, con ruta y si hoy es verdad
+| Dónde | Texto | ¿Verdad hoy? |
+|---|---|---|
+| App, tour 4 (`apps/movil/lib/pantallas/identidad/textos.dart`, `tour4Texto`) | «Si el fondo del grupo alcanza, cubre la cuota y la deuda pasa a deberse al fondo; si no, la entrega espera. La empresa no pone plata.» | **Sí** (honesto: no garantiza cobertura; con el fondo apagado siempre «espera») |
+| App, portada (`garantias_de_portada.dart`/`textos.dart`) | «Plata en custodia · Todo queda registrado · Tu turno a la vista» | Sí (no promete fondo) |
+| Landing `landing/index.html:389` «Fondo del grupo» | «Cada integrante aporta un poco extra a un fondo del propio grupo… Si alguien no paga, el fondo cubre su cuota y esa persona queda debiéndole al fondo.» | **No**: el aporte al fondo está apagado; el fondo no se nutre ni cubre |
+| Landing `landing/index.html:123` y ejemplo `:445` | sección «Fondo de garantía»; «el fondo de garantía cubrió el que faltó» | **No** (presentado como función activa; es un ejemplo) |
+| Avisos sembrados `COBERTURA_APLICADA` (IN_APP/PUSH/CORREO/WA) | «El fondo de garantía cubrió tu aporte» | Nunca se disparan (fondo apagado) |
+
 ## G5 · Fin del ciclo del grupo — daño 1 (ejecutado por A1; dueñas E11 y E6)
 Confirmado en `dev`: la cadena de cierre está cortada. Tras entregar el fondo del primer turno, el turno sigue PROGRAMADO (no COBRADO), el período sigue ABIERTO (no LIQUIDADO/CERRADO), el grupo sigue CONFORMADO (no FINALIZADO) y el evento `grupos.ciclo_cerrado` no se emite nunca (0 en la base). Causa (leída): nadie escribe turno COBRADO ni cierra un período; grupos no consume el evento de entrega; `CierreDelCicloDiaria` cierra solo grupos cuyo último período ya esté CERRADO, y ninguno lo está. Garantía espera `grupos.ciclo_cerrado`, que no llega.
 | ID | Pasos | Resultado esperado | Estado |
