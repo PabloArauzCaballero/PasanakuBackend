@@ -49,7 +49,6 @@ ninguna
 - Con #998 `e0936901a` unido, 0 fallas y 0 salteadas: `notificaciones` 498 sin contar `contractTest`, `identidad` 1053, integración de `publicidad` 400, `contractTest` de todos y barrido de plataforma. Backoffice: 1995, tipos y lint. App: 403 (identidad, notificaciones, contrato, alianzas) y `analyze`.
 - Esquema y semillas dos veces sobre bases creadas con `dev` 9046448f5 y con `test` e74ddb1b6, y una nueva: 0 errores. Humo 167 OK, 0 FALLA en la de `dev` y la nueva. En la de `test`, 28 FALLA por claves repetidas: esa base ya tenía los datos de una corrida anterior del humo. No es una prueba limpia sobre `test`.
 - `evidencia/h1.txt`, `evidencia/h2-avisos.txt`, `evidencia/h3-anuncios-rol-real.txt`. Artifact de capturas: `backoffice-capturas-<sha>` del CI de #978.
-- `evidencia/h1.txt`. Artifact de capturas: `backoffice-capturas-<sha>` del CI de #978.
 - Fuentes para H2 y H3: [entrega en FCM](https://firebase.google.com/docs/cloud-messaging/understand-delivery) («recibido» solo en Android), [App Review 4.5.4](https://developer.apple.com/app-store/review/guidelines/) (consentimiento y baja dentro de la app) y [norma MRC móvil](https://mediaratingcouncil.org/sites/default/files/Standards/062816%20Mobile%20Viewable%20Guidelines%20Final.pdf) (50 % visible durante 1 s).
 
 ## No cubierto
