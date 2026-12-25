@@ -16,7 +16,7 @@ public class SesionRestringida extends AccessDeniedException {
     public static final String CODIGO = "AP-SEG-02";
 
     public static final String MENSAJE =
-            "Tu cuenta está suspendida. Por ahora podés ver tu suspensión, pagar tu cuota y hacer un reclamo.";
+            "Tu cuenta está suspendida y esto no está disponible. En la app ves lo que sí podés hacer.";
 
     private static final long serialVersionUID = 1L;
 
