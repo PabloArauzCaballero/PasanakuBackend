@@ -3697,6 +3697,19 @@ BEGIN
   END IF;
 END $$;
 
+-- R-GAR-19 · el reverso que llegó antes que su recargo. Solo lo escribe y lo lee el sistema (el consumidor de eventos): ni
+-- una persona ni el backoffice tienen nada que hacer acá. Append-only: ver scripts/modelo.py.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_reverso_sin_recargo_original
+  ON reverso_sin_recargo (transaccion_original_id);
+ALTER TABLE reverso_sin_recargo ENABLE ROW LEVEL SECURITY;
+ALTER TABLE reverso_sin_recargo FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_reverso_sin_recargo_lectura ON reverso_sin_recargo;
+CREATE POLICY pol_reverso_sin_recargo_lectura ON reverso_sin_recargo
+  FOR SELECT TO rol_aplicacion USING (fn_seg_es_sistema());
+DROP POLICY IF EXISTS pol_reverso_sin_recargo_alta ON reverso_sin_recargo;
+CREATE POLICY pol_reverso_sin_recargo_alta ON reverso_sin_recargo
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+
 -- R-GAR-16 · el descargo y su expediente (REV1-R3-03, regla 91.4). Las tres tablas hijas del expediente no tenían RLS:
 -- con svc_garantia y el contexto del imputado se podía `UPDATE descargo_participante SET estado = 'ACEPTADO'` (se
 -- auto-absolvía) y leer los descargos de todos los expedientes. Que «no se resuelve a sí mismo» viviera en un `if` del
