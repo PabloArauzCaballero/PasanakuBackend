@@ -170,8 +170,7 @@ class CU135QuitarPermisoRolRealTest extends BaseDeGobiernoCU08 {
                     new PedidoDeCreacion(
                             "B08_" + sufijo(), "Rol de prueba", "descripcion", Set.of(queda, sale), "Alta", EVIDENCIA),
                     como(actor));
-            UUID titular = fixtura.usuario(
-                    "+5917" + Math.abs(UUID.randomUUID().getLeastSignificantBits() % 9_000_000L + 1_000_000L));
+            UUID titular = fixtura.usuario(TelefonosDePrueba.unico());
             fixtura.asignarRol(titular, creado.rolId(), operador());
             var ahora = java.time.OffsetDateTime.now().plusSeconds(1);
             assertThat(accesos.permisosDelRol(dsl, creado.rolId())).containsExactlyInAnyOrder(queda, sale);

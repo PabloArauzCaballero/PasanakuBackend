@@ -67,11 +67,9 @@ class CU69TokenInvitacionTest {
     @BeforeEach
     void caso() {
         AHORA.set(Instant.parse("2030-01-01T12:00:00Z"));
-        String sufijo = String.format("%08d", Math.abs(UUID.randomUUID().hashCode() % 100000000));
-        telefono = "+591" + sufijo;
+        telefono = TelefonosDePrueba.unico();
         destinatario = fixtura.usuario(telefono);
-        emisor = fixtura.usuario(
-                "+591" + String.format("%08d", Math.abs(UUID.randomUUID().hashCode() % 100000000)));
+        emisor = fixtura.usuario(TelefonosDePrueba.unico());
         grupo = UUID.randomUUID();
         clave = UUID.randomUUID();
     }
