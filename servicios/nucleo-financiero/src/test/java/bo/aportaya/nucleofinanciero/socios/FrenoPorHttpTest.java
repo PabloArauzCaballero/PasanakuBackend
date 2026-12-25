@@ -7,6 +7,8 @@ import bo.aportaya.nucleofinanciero.socios.dominio.FrenoDeSocios.Freno;
 import bo.aportaya.nucleofinanciero.socios.infraestructura.FrenoPorHttp;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import com.sun.net.httpserver.HttpServer;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -17,6 +19,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClient;
 
 /**
@@ -106,6 +109,39 @@ class FrenoPorHttpTest {
         cuerpo = freno(SOCIO, false, 1);
         demoraMs = 1500;
         assertThatThrownBy(this::consultar).isInstanceOf(RuntimeException.class);
+    }
+
+    @Test
+    @DisplayName("limite: publicidad todavia no puede confirmar un negocio; ese no sale, y el circuito sigue cerrado para los demas")
+    void unoSinConfirmarNoFrenaALosDemas() {
+        var circuito = CircuitBreaker.of(
+                "freno",
+                CircuitBreakerConfig.custom()
+                        .slidingWindowSize(10)
+                        .minimumNumberOfCalls(5)
+                        .failureRateThreshold(50)
+                        .build());
+        estado = 503;
+        cuerpo = "{\"codigo\":\"AP-CU143-08\",\"mensaje\":\"x\"}";
+        for (int i = 0; i < 10; i++) {
+            assertThat(circuito.executeSupplier(this::consultar)).isEmpty();
+        }
+        assertThat(circuito.getState()).isEqualTo(CircuitBreaker.State.CLOSED);
+        estado = 200;
+        cuerpo = freno(SOCIO, false, 3);
+        assertThat(circuito.executeSupplier(this::consultar)).contains(new Freno(false, 3));
+
+        // Una caida de verdad si lo abre: sin codigo, con otro, o con el codigo en otro lado.
+        estado = 503;
+        for (String caida : new String[] {"", "<html>", "{\"codigo\":\"AP-CU00-03\",\"mensaje\":\"AP-CU143-08\"}"}) {
+            cuerpo = caida;
+            assertThatThrownBy(this::consultar).as(caida).isInstanceOf(HttpServerErrorException.class);
+        }
+        for (int i = 0; i < 5; i++) {
+            assertThatThrownBy(() -> circuito.executeSupplier(this::consultar))
+                    .isInstanceOf(HttpServerErrorException.class);
+        }
+        assertThat(circuito.getState()).isEqualTo(CircuitBreaker.State.OPEN);
     }
 
     @Test
