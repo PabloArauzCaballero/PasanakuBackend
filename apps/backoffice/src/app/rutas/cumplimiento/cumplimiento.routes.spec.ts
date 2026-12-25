@@ -34,9 +34,11 @@ describe('rutasCumplimiento · el listado no tapa la ruta de su detalle', () => 
     expect(await navegar(url, permisos)).toBe(url)
   })
 
-  it('la ficha de un caso pide el permiso que el servidor exige para leerlo', async () => {
-    expect(await navegar('/cumplimiento/casos/caso-1', ['CUMPLIMIENTO_CASOS'])).toBe('/cumplimiento/casos/caso-1')
-    expect(await navegar('/cumplimiento/casos/caso-1', ['VERIFICACION_RESOLVER'])).toBe('/tablero')
+  it.each([
+    ['CUMPLIMIENTO_CASOS', '/cumplimiento/casos/caso-1'],
+    ['VERIFICACION_RESOLVER', '/tablero'],
+  ])('la ficha de un caso pide el permiso que el servidor exige para leerlo: con %s va a %s', async (permiso, destino) => {
+    expect(await navegar('/cumplimiento/casos/caso-1', [permiso])).toBe(destino)
   })
 
   it('el listado sin su permiso sigue redirigiendo al tablero', async () => {
