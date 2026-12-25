@@ -12,6 +12,7 @@ import bo.aportaya.notificaciones.aplicacion.CU82ProcesarRespuesta;
 import bo.aportaya.notificaciones.aplicacion.ConsultarSupresion;
 import bo.aportaya.notificaciones.aplicacion.SolicitarAviso;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
+import bo.aportaya.plataforma.pruebas.web.SesionDeCargo;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.util.List;
 import java.util.Map;
@@ -95,7 +96,7 @@ class AlarmasOperativasWebTest {
 
         for (String evento : EVENTOS) {
             emitir(
-                            Sesiones.como("SOPORTE"),
+                            SesionDeCargo.de("SOPORTE"),
                             alarma(
                                     evento,
                                     "{\"regla\":\"ALR-01\",\"severidad\":\"CRITICA\",\"conteo\":\"2\","
@@ -121,7 +122,7 @@ class AlarmasOperativasWebTest {
     void losBordes() throws Exception {
         when(avisos.ejecutar(any(), any())).thenReturn(new SolicitarAviso.Salida(UUID.randomUUID(), List.of("IN_APP")));
 
-        emitir(Sesiones.como("SOPORTE"), alarma("OPERACION_CONCILIACION_VENCIDA", "{}"))
+        emitir(SesionDeCargo.de("SOPORTE"), alarma("OPERACION_CONCILIACION_VENCIDA", "{}"))
                 .andExpect(status().isAccepted());
         assertThat("OPERACION_CONCILIACION_VENCIDA".length()).isLessThanOrEqualTo(40);
     }
@@ -129,18 +130,18 @@ class AlarmasOperativasWebTest {
     @Test
     @DisplayName("rechaza: sin destinatario, con campos de mas o con datos que no son un objeto, el aviso no se acepta")
     void rechazaLoInvalido() throws Exception {
-        emitir(Sesiones.como("SOPORTE"), "{\"evento\":\"OPERACION_COLA_DETENIDA\",\"datos\":{}}")
+        emitir(SesionDeCargo.de("SOPORTE"), "{\"evento\":\"OPERACION_COLA_DETENIDA\",\"datos\":{}}")
                 .andExpect(status().isBadRequest());
         emitir(
-                        Sesiones.como("SOPORTE"),
+                        SesionDeCargo.de("SOPORTE"),
                         "{\"destinatarioId\":\"" + RESPONSABLE
                                 + "\",\"evento\":\"OPERACION_COLA_DETENIDA\",\"datos\":{}," + "\"canal\":\"CORREO\"}")
                 .andExpect(status().isBadRequest());
         // `datos` es un objeto, no una cadena ni una lista: pasa el generador (lo tipa Object) y lo ataja el
         // controlador.
-        emitir(Sesiones.como("SOPORTE"), alarma("OPERACION_COLA_DETENIDA", "\"no es un objeto\""))
+        emitir(SesionDeCargo.de("SOPORTE"), alarma("OPERACION_COLA_DETENIDA", "\"no es un objeto\""))
                 .andExpect(status().isUnprocessableEntity());
-        emitir(Sesiones.como("SOPORTE"), alarma("OPERACION_COLA_DETENIDA", "[1,2]"))
+        emitir(SesionDeCargo.de("SOPORTE"), alarma("OPERACION_COLA_DETENIDA", "[1,2]"))
                 .andExpect(status().isUnprocessableEntity());
 
         verifyNoInteractions(avisos);

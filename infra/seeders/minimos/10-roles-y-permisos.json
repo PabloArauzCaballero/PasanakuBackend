@@ -1321,6 +1321,42 @@
           "requiere_mfa": false,
           "nivel_riesgo": "MEDIO",
           "exige_motivo": false
+        },
+        {
+          "codigo": "RIESGO_OPERATIVO_REGISTRAR",
+          "descripcion": "Registrar un evento de riesgo operativo y una prueba de continuidad (CU-55, CU-56)",
+          "recurso": "evento_riesgo_operativo",
+          "accion": "REGISTRAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "RIESGO_ALERTA_RESOLVER",
+          "descripcion": "Evaluar el riesgo y cerrar una alerta temprana con su resultado (CU-97)",
+          "recurso": "alerta_riesgo",
+          "accion": "RESOLVER",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "REPUTACION_CORREGIR",
+          "descripcion": "Compensar un evento de reputación mal registrado y revocar una insignia",
+          "recurso": "evento_reputacion",
+          "accion": "CORREGIR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "NOTIFICACION_EMITIR",
+          "descripcion": "Emitir una notificación a una persona (CU-80)",
+          "recurso": "notificacion",
+          "accion": "EMITIR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
         }
       ],
       "comentario": "`requiere_mfa` marca los permisos que exigen segundo factor en el momento de usarlos, no solo al iniciar sesión: todo lo que mueve dinero, publica precios, edita catálogos o lee datos de terceros."
@@ -4471,6 +4507,86 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "PUBLICIDAD_ADMINISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RESPONSABLE_RIESGOS"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RIESGO_OPERATIVO_REGISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RISK_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RIESGO_OPERATIVO_REGISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ANALISTA_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RIESGO_ALERTA_RESOLVER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_ANALYST"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RIESGO_ALERTA_RESOLVER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SOPORTE"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REPUTACION_CORREGIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPPORT_AGENT"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REPUTACION_CORREGIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SOPORTE"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "NOTIFICACION_EMITIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPPORT_AGENT"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "NOTIFICACION_EMITIR"
           }
         }
       ]

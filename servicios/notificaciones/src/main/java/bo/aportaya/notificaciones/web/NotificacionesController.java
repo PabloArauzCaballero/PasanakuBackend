@@ -117,7 +117,7 @@ public class NotificacionesController extends PlantillasYProveedoresController {
     }
 
     @Override
-    @Permiso("SOPORTE")
+    @Permiso("NOTIFICACION_EMITIR")
     public ResponseEntity<SalidaNotificacion> emitirNotificacion(UUID idempotencyKey, EntradaNotificacion cuerpo) {
         Traza.marcarCasoDeUso("CU-80", cuerpo.getEvento());
 

@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core'
+import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Campo } from '@aportaya/ui/campo/campo'
 import { Esqueleto } from '@aportaya/ui/esqueleto/esqueleto'
 import { ListaDeOpciones, type Opcion } from '@aportaya/ui/lista-de-opciones/lista-de-opciones'
 import { mensajeDeError } from '../compartido/carga'
-import { accionesDeAccesos, rolesAsignables, type AmbitoDeRol, type RespuestaDeAsignacion } from '../dominio/gobierno-de-accesos'
+import { ROL_SIN_PERMISOS, accionesDeAccesos, rolesAsignables, type AmbitoDeRol, type RespuestaDeAsignacion } from '../dominio/gobierno-de-accesos'
 import type { ErrorDeGobierno } from '../dominio/errores-de-gobierno'
 import { DialogoDeActo } from '../compartido/dialogo-de-acto'
 
@@ -28,7 +29,7 @@ export function finDelDia(fecha: string): string | null {
 @Component({
   selector: 'ap-modal-asignar-rol',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Campo, DialogoDeActo, Esqueleto, ListaDeOpciones],
+  imports: [Alerta, Campo, DialogoDeActo, Esqueleto, ListaDeOpciones],
   template: `
     <ap-dialogo-de-acto [atadura]="{ acto: 'ASIGNAR_ROL', recurso: usuarioId() }" titulo="Asignar un rol" textoDeConfirmar="Asignar rol" etiquetaDeMotivo="Justificación" [minimoDeMotivo]="10" [maximoDeMotivo]="200" [valido]="esValido()" [accion]="accion" [abierto]="true" (abiertoChange)="!$event && cerrar.emit()" [(error)]="error" (completado)="alCompletar($event)">
       @if (roles.isLoading()) {
@@ -44,6 +45,7 @@ export function finDelDia(fecha: string): string | null {
           }
           <ap-campo etiqueta="Vigente hasta (opcional)" tipo="date" [(valor)]="hasta" [error]="errorDeVigencia()" [ayuda]="hasta() ? 'El acceso vence al terminar ese día.' : 'Sin fecha, el acceso no vence.'" />
         </div>
+        @if (sinPermisos()) { <ap-alerta tono="aviso">{{ avisoSinPermisos }}</ap-alerta> }
       }
     </ap-dialogo-de-acto>
   `,
@@ -68,6 +70,8 @@ export class ModalAsignarRol {
   protected readonly hasta = signal('')
 
   protected readonly opcionesDeRol = computed<Opcion[]>(() => (this.roles.hasValue() ? (this.roles.value() ?? []) : []).map((r) => ({ valor: r.id, texto: r.departamento ? `${r.nombre} (${r.departamento})` : r.nombre })))
+  protected readonly avisoSinPermisos = ROL_SIN_PERMISOS
+  protected readonly sinPermisos = computed(() => (this.roles.hasValue() ? (this.roles.value() ?? []) : []).some((r) => r.id === this.rolId() && r.permisos.length === 0))
   protected readonly errorDeCatalogo = computed(() => mensajeDeError(this.roles.error(), 'No se pudo cargar la lista de roles. Cerrá y volvé a abrir.').mensaje)
   protected readonly idValido = computed(() => UUID.test(this.ambitoId().trim()))
   private readonly vigenciaVencida = computed(() => {

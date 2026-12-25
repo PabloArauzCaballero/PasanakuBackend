@@ -155,7 +155,11 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('TABLERO_COMPARTIR', 'Compartir un tablero con los cargos que ya pueden ver sus datos (ADR-098)', 'tablero', 'COMPARTIR', FALSE, 'BAJO', FALSE),
   ('TABLERO_META_APROBAR', 'Aprobar la meta de un indicador; sin asignar hasta que lo decida la dirección (ADR-098)', 'tablero', 'APROBAR_META', FALSE, 'MEDIO', TRUE),
   ('CIERRE_DIARIO_EJECUTAR', 'Cerrar un día operativo con el recaudo y la custodia conciliada (CU-51)', 'cierre_diario', 'EJECUTAR', TRUE, 'ALTO', FALSE),
-  ('PUBLICIDAD_ADMINISTRAR', 'Ver y administrar campañas y anuncios, sin dar de alta anunciantes ni socios', 'campana_publicitaria', 'GESTIONAR', FALSE, 'MEDIO', FALSE)
+  ('PUBLICIDAD_ADMINISTRAR', 'Ver y administrar campañas y anuncios, sin dar de alta anunciantes ni socios', 'campana_publicitaria', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
+  ('RIESGO_OPERATIVO_REGISTRAR', 'Registrar un evento de riesgo operativo y una prueba de continuidad (CU-55, CU-56)', 'evento_riesgo_operativo', 'REGISTRAR', FALSE, 'MEDIO', TRUE),
+  ('RIESGO_ALERTA_RESOLVER', 'Evaluar el riesgo y cerrar una alerta temprana con su resultado (CU-97)', 'alerta_riesgo', 'RESOLVER', FALSE, 'MEDIO', TRUE),
+  ('REPUTACION_CORREGIR', 'Compensar un evento de reputación mal registrado y revocar una insignia', 'evento_reputacion', 'CORREGIR', FALSE, 'MEDIO', TRUE),
+  ('NOTIFICACION_EMITIR', 'Emitir una notificación a una persona (CU-80)', 'notificacion', 'EMITIR', FALSE, 'MEDIO', FALSE)
 ON CONFLICT (codigo) DO UPDATE SET nivel_riesgo = EXCLUDED.nivel_riesgo, exige_motivo = EXCLUDED.exige_motivo
   WHERE permiso.nivel_riesgo IS NULL;
 
@@ -474,7 +478,15 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'COMERCIAL'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_COMPARTIR')),
   ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'CIERRE_DIARIO_EJECUTAR')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'PUBLICIDAD_ADMINISTRAR')),
-  ((SELECT id FROM rol WHERE codigo = 'SUPER_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'PUBLICIDAD_ADMINISTRAR'))
+  ((SELECT id FROM rol WHERE codigo = 'SUPER_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'PUBLICIDAD_ADMINISTRAR')),
+  ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_RIESGOS'), (SELECT id FROM permiso WHERE codigo = 'RIESGO_OPERATIVO_REGISTRAR')),
+  ((SELECT id FROM rol WHERE codigo = 'RISK_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'RIESGO_OPERATIVO_REGISTRAR')),
+  ((SELECT id FROM rol WHERE codigo = 'ANALISTA_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'RIESGO_ALERTA_RESOLVER')),
+  ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'RIESGO_ALERTA_RESOLVER')),
+  ((SELECT id FROM rol WHERE codigo = 'SOPORTE'), (SELECT id FROM permiso WHERE codigo = 'REPUTACION_CORREGIR')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'REPUTACION_CORREGIR')),
+  ((SELECT id FROM rol WHERE codigo = 'SOPORTE'), (SELECT id FROM permiso WHERE codigo = 'NOTIFICACION_EMITIR')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'NOTIFICACION_EMITIR'))
 ON CONFLICT (rol_id, permiso_id) DO NOTHING;
 
 -- P-3 (decisión de Pablo, 2026-11-24): nadie reúne funciones incompatibles. El oficial de cumplimiento registra los bloqueos por autoridad y el supervisor los levanta; el operador de publicidad da de alta anunciantes y liquida, y el aprobador de publicidad aprueba campañas. La siembra es DO NOTHING, así que una base ya sembrada conservaría las concesiones viejas: estos DELETE las retiran y son re-ejecutables (la segunda corrida no borra nada).

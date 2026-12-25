@@ -14,6 +14,7 @@ import bo.aportaya.notificaciones.aplicacion.SolicitarAviso;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
+import bo.aportaya.plataforma.pruebas.web.SesionDeCargo;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.util.List;
 import java.util.UUID;
@@ -86,7 +87,7 @@ class NotificacionesControllerWebTest {
 
         private org.springframework.test.web.servlet.ResultActions emitir(String cuerpo) throws Exception {
             return mvc.perform(post("/notificaciones")
-                    .with(Sesiones.como("SOPORTE"))
+                    .with(SesionDeCargo.de("SOPORTE"))
                     .header("Idempotency-Key", CLAVE)
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(cuerpo));

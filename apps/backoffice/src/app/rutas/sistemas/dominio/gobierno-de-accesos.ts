@@ -5,6 +5,9 @@ import type { RolCatalogo, UsuarioInternoDetalle, UsuarioInternoResumen } from '
 import { GATEWAY } from '../../../nucleo/gateway'
 import { contextoIdempotente } from '../../../nucleo/idempotencia.interceptor'
 
+/** Un cargo sin permisos (los hay a propósito) se puede asignar, pero no sin decirlo. */
+export const ROL_SIN_PERMISOS = 'Este rol todavía no tiene ningún permiso: la persona va a poder entrar, pero no va a poder hacer nada.'
+
 export type AmbitoDeRol = 'GLOBAL' | 'GRUPO' | 'ORGANIZACION'
 export const AMBITOS_DE_ROL: readonly AmbitoDeRol[] = ['GLOBAL', 'GRUPO', 'ORGANIZACION']
 

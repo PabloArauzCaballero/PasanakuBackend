@@ -193,7 +193,7 @@ class AccionesDeCumplimientoWebTest {
                         {"planContinuidadId":"%s","tipo":"PARCIAL","fecha":"2026-07-01","ejecutadaPor":"%s",
                          "rtoObtenido":95,"rpoObtenido":10,"impactoEnClientes":false}"""
                                 .formatted(ID, ID),
-                        "RESPONSABLE_RIESGOS")
+                        "RIESGO_OPERATIVO_REGISTRAR")
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.resultado").value("PARCIAL"));
     }
@@ -211,9 +211,9 @@ class AccionesDeCumplimientoWebTest {
         pedir(
                         "/cumplimiento/continuidad/pruebas",
                         cuerpo.formatted(ID, ID, ",\"moneda\":\"USD\""),
-                        "RESPONSABLE_RIESGOS")
+                        "RIESGO_OPERATIVO_REGISTRAR")
                 .andExpect(status().isCreated());
-        pedir("/cumplimiento/continuidad/pruebas", cuerpo.formatted(ID, ID, ""), "RESPONSABLE_RIESGOS")
+        pedir("/cumplimiento/continuidad/pruebas", cuerpo.formatted(ID, ID, ""), "RIESGO_OPERATIVO_REGISTRAR")
                 .andExpect(status().isCreated());
 
         var capturada = ArgumentCaptor.forClass(EntradaPrueba.class);
@@ -234,7 +234,7 @@ class AccionesDeCumplimientoWebTest {
                          "rtoObtenido":95,"rpoObtenido":10,"impactoEnClientes":true,"perdidaCuantificada":"1.00",
                          "moneda":"EUR"}"""
                                 .formatted(ID, ID),
-                        "RESPONSABLE_RIESGOS")
+                        "RIESGO_OPERATIVO_REGISTRAR")
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(acciones);
     }
