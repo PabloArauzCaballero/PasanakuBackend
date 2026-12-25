@@ -35,8 +35,8 @@
 #   AP-CU113-01  SIN_ANUNCIO_ELEGIBLE        · el espacio no muestra nada. NO es un error
 #                                              de cliente: viaja con 200 y anuncioId nulo
 #   AP-CU113-02  ESPACIO_SIN_CUPO            · el espacio esta en su capacidad maxima
-#   AP-CU113-03  PRESUPUESTO_AGOTADO         · el cargo supera el presupuesto restante de la campana (422)
-#   AP-CU113-04  LIMITE_MENSUAL_ALCANZADO    · R-PUB-02: el cargo pasa el limite mensual de la cuenta (422)
+#   AP-CU113-03  PRESUPUESTO_AGOTADO         · el cargo de una impresion supera lo que le queda a la campana (422)
+#   AP-CU113-04  LIMITE_MENSUAL_ALCANZADO    · R-PUB-02: el cargo de una impresion pasa el limite mensual de la cuenta (422)
 #
 # CU-114 · Liquidar y facturar el gasto publicitario
 #   AP-CU114-01  SIN_CONSUMO_EN_EL_PERIODO   · no hay obligacion de facturar cero
@@ -1252,7 +1252,9 @@ paths:
     post:
       operationId: registrarClic
       summary: CU-113 · Registra el clic sobre una impresion
-      description: Interno del motor de entrega. En CPC, es el clic el que cuesta.
+      description: >-
+        Interno del motor de entrega. En CPC, es el clic el que cuesta. Si no entra en lo que queda del dia, de la
+        campana o del mes, o si la vista ya tuvo un clic cobrado, se registra con costo cero.
       parameters:
         - $ref: '#/components/parameters/ImpresionId'
         - $ref: '#/components/parameters/ClaveIdempotencia'

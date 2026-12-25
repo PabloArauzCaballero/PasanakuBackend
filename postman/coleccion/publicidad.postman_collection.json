@@ -3255,7 +3255,7 @@
             }
           ]
         },
-        "description": "## CU-113 · Registra el clic sobre una impresion\n\nInterno del motor de entrega. En CPC, es el clic el que cuesta.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `registrarClic` |\n| **Ruta** | `POST /api/v1/publicidad/impresiones/{impresionId}/clic` |\n| **Permiso** | `PUBLICIDAD_CAMPANA_GESTIONAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## CU-113 · Registra el clic sobre una impresion\n\nInterno del motor de entrega. En CPC, es el clic el que cuesta. Si no entra en lo que queda del dia, de la campana o del mes, o si la vista ya tuvo un clic cobrado, se registra con costo cero.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `registrarClic` |\n| **Ruta** | `POST /api/v1/publicidad/impresiones/{impresionId}/clic` |\n| **Permiso** | `PUBLICIDAD_CAMPANA_GESTIONAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [

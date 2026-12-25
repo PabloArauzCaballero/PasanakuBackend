@@ -67,15 +67,44 @@ public class CandidatosRepositorio {
     }
 
     /**
-     * Lo que le queda hoy a un conjunto, con el bloqueado: dos toques a la vez no leen el mismo resto. Bloquear primero y
-     * sumar despues, en otra sentencia, es lo que hace que el segundo vea lo que gasto el primero.
+     * Lo que se le puede cobrar a un toque: el menor resto entre el dia, el total de la campana y el mes de la cuenta.
+     *
+     * <p>Bloquea el conjunto, la campana y la cuenta, en el mismo orden que el cargo: dos toques a la vez no leen el
+     * mismo resto ni se esperan entre si. Lo del dia se suma en otra sentencia, ya con el conjunto bloqueado.
      */
-    public BigDecimal quedaHoy(DSLContext dsl, UUID conjuntoId, LocalDate dia) {
-        var diario = dsl.fetchOne(
+    public BigDecimal quedaParaUnToque(DSLContext dsl, EntregaRepositorio.Origen origen, LocalDate dia) {
+        BigDecimal delDia = importe(
+                        dsl,
                         "SELECT presupuesto_diario FROM publicidad.conjunto_anuncios WHERE id = ? FOR UPDATE",
-                        conjuntoId)
-                .get(0, BigDecimal.class);
-        return diario.subtract(gastadoHoy(dsl, conjuntoId, dia)).max(BigDecimal.ZERO);
+                        origen.conjuntoId())
+                .subtract(gastadoHoy(dsl, origen.conjuntoId(), dia));
+        BigDecimal delTotal = importe(
+                dsl,
+                """
+                SELECT presupuesto_total - presupuesto_consumido FROM publicidad.campana_publicitaria
+                 WHERE id = ? FOR UPDATE
+                """,
+                origen.campanaId());
+        String mes = YearMonth.from(dia).toString();
+        // Sin limite no hay resto que mirar (NULL). Si la cuenta ya esta en un mes posterior, el toque llego tarde:
+        // cero.
+        BigDecimal delMes = importe(
+                dsl,
+                """
+                SELECT CASE WHEN mes_consumido > ? THEN 0
+                            ELSE limite_gasto_mensual
+                                 - CASE WHEN mes_consumido = ? THEN saldo_consumido_mes ELSE 0 END END
+                  FROM publicidad.cuenta_publicitaria WHERE id = ? FOR UPDATE
+                """,
+                mes,
+                mes,
+                origen.cuentaPublicitariaId());
+        BigDecimal queda = delDia.min(delTotal);
+        return (delMes == null ? queda : queda.min(delMes)).max(BigDecimal.ZERO);
+    }
+
+    private static BigDecimal importe(DSLContext dsl, String consulta, Object... parametros) {
+        return dsl.fetchOne(consulta, parametros).get(0, BigDecimal.class);
     }
 
     /**

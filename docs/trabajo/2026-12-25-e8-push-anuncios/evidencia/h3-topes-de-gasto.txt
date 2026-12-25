@@ -58,3 +58,12 @@ publicidad: integrationTest 395 · test 132 · testBarrido 2 · webTest 202 · c
 publicidad: integrationTest 398 · test 133 · testBarrido 2 · webTest 202 · contractTest 17 = 752. erp: 212. cumplimiento: 615.
 contractTest de todos los servicios, barrido de plataforma, controles de documentos y generadores: sin fallas.
 Backoffice: 1963 pruebas y tipos. Total: 0 fallas, 0 salteadas.
+
+--- Revisión de R5 sobre ffa998e24: APROBADO, con un P2 ---
+- P2: con el límite del mes o el total agotado, el toque daba 422 y la persona no llegaba al anuncio. Ahora se guarda con costo cero, igual
+  que con el del día. Se decide con el conjunto, la campaña y la cuenta bloqueados, en el orden del cargo.
+- Tres pruebas nuevas, en rojo antes del arreglo: tres toques a la vez con límite del mes 5,00 y toque a 3,00 → 3 guardados, 1 cobrado;
+  lo mismo con el total; un toque del mes anterior que llega tarde se guarda sin costo.
+- Dos pruebas de F1.L5.M29 esperaban el 422 y se actualizaron por esta decisión: siguen exigiendo que el consumido no pase el total.
+- Una vista que no entra en un tope sigue respondiendo 422 y no se muestra.
+publicidad: integrationTest 400 · test 133 · testBarrido 2 · webTest 202 · contractTest 17 = 754. 0 fallas, 0 salteadas.
