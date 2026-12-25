@@ -79,11 +79,11 @@ en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van 
 
 ### Ensayo con todos los servicios, `dev` 7dffa87c8, corrido por T1
 
-La primera ida **falló** por dos errores de mis guiones, no del producto: `identidad` con menos memoria que en el despliegue real, y `aportes` sin su cuenta. Con esos dos arreglos, 18 de 18 sanos en 65 segundos, y la vuelta atrás completa en 117. Los pasé a `ensayo/stack.sh` y todavía no se volvieron a correr desde ahí. También mostró que, con todo sano, el gateway tarda hasta un minuto en encontrar a un servicio recreado: la guía ahora lo espera con `gateway_ve`, probada con el Kong real y servicios simulados (todos caídos, todos arriba, uno que falta y uno que vuelve en 60 segundos). Salida en `evidencia/ensayo-pase-7dffa87c8-t1.txt`.
+La primera ida **falló** por dos errores de mis guiones, no del producto: `identidad` con menos memoria que en el despliegue real, y `aportes` sin su cuenta. Con esos dos arreglos, 18 de 18 sanos en 65 segundos, y la vuelta atrás completa en 117. Los pasé a `ensayo/stack.sh`, y T1 confirmó que anda sin su copia. También mostró que, con todo sano, el gateway tarda hasta un minuto en encontrar a un servicio recreado: la guía ahora lo espera con `gateway_ve`, probada con el Kong real y servicios simulados (todos caídos, todos arriba, uno que falta y uno que vuelve en 60 segundos). Salida en `evidencia/ensayo-pase-7dffa87c8-t1.txt`.
 
 ### `test` cambió a las 21:28 UTC
 
-#1167 llevó a `test` el tramo 1 (`fc3963287`). No se sabe desde acá si se desplegó. La guía reconoce las dos situaciones. T1 ensayó los datos con `dev` 9c52b00de desde las dos versiones: ninguna fila perdida, sin deriva, el mayor cuadra, la vuelta atrás deja la base igual, y los dos caminos terminan en el mismo esquema y las mismas filas en 546 tablas (`evidencia/ensayo-datos-desde-fc3963287-t1.txt`). Son datos sintéticos: no dicen nada de filas raras que pueda haber en TEST. Falta levantar los servicios de `fc3963287`.
+#1167 llevó a `test` el tramo 1 (`fc3963287`). No se sabe desde acá si se desplegó. La guía reconoce las dos situaciones. T1 ensayó los datos con `dev` 9c52b00de desde las dos versiones: ninguna fila perdida, sin deriva, el mayor cuadra, la vuelta atrás deja la base igual, y los dos caminos terminan en el mismo esquema y las mismas filas en 546 tablas (`evidencia/ensayo-datos-desde-fc3963287-t1.txt`). Son datos sintéticos: no dicen nada de filas raras que pueda haber en TEST. Con los servicios, T1 confirmó que `fc3963287` no levanta sin la cuenta de `aportes`: caen 14 de 17 (`evidencia/servicios-fc3963287-t1.txt`). Falta ver el retiro y la cuenta de cobro.
 
 ### Ensayo de datos con `dev` 7dffa87c8, corrido por T1
 

@@ -1,0 +1,12 @@
+Lo corrio T1 en su contenedor, con ensayo/stack.sh de esta rama; copiado de su mensaje (22:04 UTC). Datos sinteticos.
+
+fc3963287 SIN APORTES_SERVICIO_*, con las otras diez cuentas: NO LEVANTA
+  compose up devolvio error: dependency failed to start: container aportaya-d3-aportes-1 is unhealthy
+  aportes: «El servicio aportes exige su cuenta de servicio y no arranca sin ella. Faltan: APORTES_SERVICIO_TELEFONO,
+  APORTES_SERVICIO_CLAVE, APORTES_SERVICIO_TOTP_SEMILLA.»
+  sin arrancar, ademas: transparencia, publicidad, nucleo-financiero, organizador, tarifas, inversiones, kyc, grupos,
+  notificaciones, erp, cumplimiento, entregas y garantia. Arriba: auditoria, conversaciones, identidad y el gateway.
+  por el gateway: ingreso y perfil andan; grupos y billetera, 503
+  (levanto el compose directo: no paso por el freno de reconstruir-si-cambio.sh)
+
+gateway_ve con el codigo viejo: SEGUIR a los 130 s; el ejercicio, 0 mal a la primera. stack.sh, sin la copia de T1: anda.

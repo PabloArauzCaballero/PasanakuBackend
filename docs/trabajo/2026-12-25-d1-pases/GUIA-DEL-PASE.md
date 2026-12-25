@@ -1205,7 +1205,7 @@ Tiene que decir `listo en el intento`. Si dice `sin completar`, no frena, pero o
 
 ### Que el gateway encuentre a todos
 
-Un servicio sano no alcanza: el gateway tarda hasta un minuto en encontrar a uno recreado, y mientras tanto contesta `503` (`AP-BOR-02`). Un pase bueno parecería malo. **Antes de los frenos:**
+Un servicio sano no alcanza: el gateway tarda uno o dos minutos en encontrar a uno recreado (130 segundos en el ensayo de T1), y mientras tanto contesta `503` (`AP-BOR-02`). Un pase bueno parecería malo. **Antes de los frenos:**
 
 ```bash
 gateway_ve() {
