@@ -1,7 +1,12 @@
+import 'dart:async';
+
+import 'package:aportaya_cliente_aportes/aportaya_cliente_aportes.dart'
+    show EstadoDelParticipante;
 import 'package:aportaya_cliente_identidad/aportaya_cliente_identidad.dart';
 import 'package:aportaya_movil/pantallas/billetera/pantalla_de_saldo.dart';
 import 'package:aportaya_movil/pantallas/identidad/dominio/kyc_del_titular.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/proxima_cuota.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/dominio/estado_de_mora.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/dominio/mis_grupos.dart';
 import 'cuotas_de_golden.dart';
 import 'package:flutter/material.dart';
@@ -50,6 +55,7 @@ void main() {
             conApp(
               const PantallaDeSaldo(cuentaId: _cuenta),
               dio: dio,
+              pagosDePrueba: false,
               brillo: brillo,
               movimientoReducido: true,
               extra: [
@@ -67,6 +73,13 @@ void main() {
                     CuotasDeGolden.porVencer,
                     pendiente: '250.00',
                   )).first,
+                ),
+                // Sin fijarlo, «Tus pasanakus» salía a pedirlo de verdad y el resultado dependía
+                // de en qué cuadro caía el pedido.
+                estadoDelParticipanteProvider(
+                  'c6900000-0000-4000-8000-000000000101',
+                ).overrideWith(
+                  (ref) => Completer<EstadoDelParticipante>().future,
                 ),
                 misGruposProvider.overrideWith(
                   (ref) async => progreso == _Progreso.dos

@@ -37,6 +37,8 @@ ninguna
 
 Riesgo residual: un dominio permitido que tenga su propia redirección abierta. Está en ADR-088 como condición para sumarlo a la lista.
 
+- Unión con `dev`: [h1-union-con-dev.txt](./evidencia/h1-union-con-dev.txt)
+
 ## No cubierto
 - El ingreso real: los tokens los firmó una clave de prueba y un servidor local hizo de `identidad`.
 - Un teléfono real leyendo un QR en papel; se leyó con un decodificador sobre la captura.
