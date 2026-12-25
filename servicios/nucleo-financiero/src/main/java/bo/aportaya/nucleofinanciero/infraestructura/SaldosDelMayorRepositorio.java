@@ -39,25 +39,22 @@ public class SaldosDelMayorRepositorio {
     }
 
     /**
-     * Lo que salio de los grupos hacia sus beneficiarios: el DEBE del asiento de cada entrega, sin lo que volvio al fondo de
-     * garantia. Un contra-asiento resta el dia en que ocurre.
+     * Lo que salio de la custodia hacia los beneficiarios en los asientos de entrega: el neto, sin ninguna deduccion. Un
+     * contra-asiento resta el dia en que ocurre.
      */
-    public Saldo entregado(DSLContext dsl, Periodo periodo, Moneda moneda, String fondoDeGarantia) {
+    public Saldo entregado(DSLContext dsl, Periodo periodo, Moneda moneda, String custodia) {
         Record r = dsl.fetchSingle(
                 """
-                SELECT COALESCE(SUM(CASE WHEN c.codigo = ? THEN m.debe - m.haber
-                                         WHEN a.asiento_reversa_id IS NULL THEN m.debe
-                                         ELSE -m.haber END), 0),
-                       count(DISTINCT a.id)
+                SELECT COALESCE(SUM(m.haber - m.debe), 0), count(DISTINCT a.id)
                   FROM nucleo_financiero.asiento_contable a
                   LEFT JOIN nucleo_financiero.asiento_contable o ON o.id = a.asiento_reversa_id
                   JOIN nucleo_financiero.movimiento_contable m ON m.asiento_id = a.id AND m.moneda = ?
-                  JOIN nucleo_financiero.cuenta_contable c ON c.id = m.cuenta_id
+                  JOIN nucleo_financiero.cuenta_contable c ON c.id = m.cuenta_id AND c.codigo = ?
                  WHERE COALESCE(o.origen_tipo, a.origen_tipo) = 'ENTREGA' AND a.estado IN ('CONFIRMADO', 'REVERSADO')
                    AND (a.fecha AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
                 """,
-                fondoDeGarantia,
                 moneda.name(),
+                custodia,
                 periodo.inicio(),
                 periodo.fin());
         return new Saldo(Dinero.de(r.get(0, BigDecimal.class), moneda), r.get(1, Long.class));
