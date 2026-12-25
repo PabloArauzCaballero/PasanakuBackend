@@ -278,6 +278,70 @@ void main() {
     },
   );
 
+  /// El almacén baja a disco en diferido: matar el proceso en el instante del pago pierde lo
+  /// último que se escribió, pero no lo que se anotó al pedir el código.
+  testWidgets(
+    'límite: la app muere al pagar sin que baje la última escritura → igual se sabe que se hizo',
+    (t) async {
+      await abrirLaApp(t);
+      await t.tap(pagar);
+      await asentar(t);
+      final antesDeMandar = await guardado();
+      expect(recibidos, isEmpty);
+      expect(antesDeMandar, contains('"mandada":false'));
+      corte = _Corte.despuesDePagar;
+      await escribirCodigo(t);
+      expect(cobros, hasLength(1));
+      await cerrarLaApp(t);
+      await telefono.guardar('operacion_en_duda_$_ana', antesDeMandar!);
+
+      corte = _Corte.no;
+      ahora = ahora.add(const Duration(minutes: 2));
+      await abrirLaApp(t);
+      expect(find.text('Tu operación anterior sí se hizo'), findsOneWidget);
+      expect(cobros, hasLength(1));
+    },
+  );
+
+  testWidgets(
+    'límite: la app muere escribiendo el código → al volver paga sin avisos de algo que no pasó',
+    (t) async {
+      await abrirLaApp(t);
+      await t.tap(pagar);
+      await asentar(t);
+      final antesDeMandar = await guardado();
+      await cerrarLaApp(t);
+      await telefono.guardar('operacion_en_duda_$_ana', antesDeMandar!);
+
+      ahora = ahora.add(const Duration(minutes: 2));
+      await abrirLaApp(t);
+      expect(find.textContaining('operación anterior'), findsNothing);
+      expect(await guardado(), isNull);
+      await pagarConCodigo(t);
+      expect(cobros, hasLength(1));
+    },
+  );
+
+  testWidgets(
+    'correcto: volver sin pagar o salir de la pantalla borra lo anotado',
+    (t) async {
+      await abrirLaApp(t);
+      await t.tap(pagar);
+      await asentar(t);
+      expect(await guardado(), isNotNull);
+      await t.tap(find.text('Volver sin pagar'));
+      await asentar(t);
+      expect(await guardado(), isNull);
+      await t.tap(pagar);
+      await asentar(t);
+      expect(await guardado(), isNotNull);
+      await cerrarLaApp(t);
+      await asentar(t);
+      expect(await guardado(), isNull);
+      expect(recibidos, isEmpty);
+    },
+  );
+
   testWidgets(
     'límite: recién mandado, «no la tengo» no alcanza; pasado el margen sí',
     (t) async {

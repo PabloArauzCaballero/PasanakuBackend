@@ -41,10 +41,8 @@ class PantallaTransferir extends ConsumerStatefulWidget {
 class _PantallaTransferirState extends ConsumerState<PantallaTransferir>
     with ConProteccionDePantalla<PantallaTransferir> {
   String? _monto;
-  String _destino = '';
-  String _concepto = '';
-  EntradaTransferenciaDestinoTipoEnum _tipo =
-      EntradaTransferenciaDestinoTipoEnum.ALIAS;
+  String _destino = '', _concepto = '';
+  var _tipo = EntradaTransferenciaDestinoTipoEnum.ALIAS;
 
   String? get _motivo => TextosBilletera.motivoTransferencia(
     hayMonto: _monto != null,
@@ -78,13 +76,15 @@ class _PantallaTransferirState extends ConsumerState<PantallaTransferir>
       destinatario: destino.destinatario,
     );
     if (!confirmo || !mounted) return;
+    notifier.anotar(que).ignore();
     final evidencia = await confirmarOperacion(
       context,
       operacion: notifier.aConfirmar(que, destino),
       destinatario: '${que.valor} · ${destino.destinatario}',
       textos: TextosDeLoQueSeConfirma.transferencia,
     );
-    if (evidencia == null || !mounted) return;
+    if (evidencia == null) return notifier.desistir();
+    if (!mounted) return;
     _enviada = (que: que, evidencia: evidencia);
     await notifier.enviar(que, evidenciaMfa: evidencia);
   }

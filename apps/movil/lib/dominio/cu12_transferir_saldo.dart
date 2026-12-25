@@ -54,6 +54,10 @@ class TransferirSaldo extends AsyncNotifier<SalidaTransferencia?> {
   @override
   Future<SalidaTransferencia?> build() async {
     ref.watch(generacionDeSesionProvider);
+    _anotador = AnotadorDeOperacion(
+      ref.watch(almacenDeOperacionEnDudaProvider),
+    );
+    ref.onDispose(_anotador.desistir);
     return null;
   }
 
@@ -96,6 +100,28 @@ class TransferirSaldo extends AsyncNotifier<SalidaTransferencia?> {
     claveIdempotencia: _claveDe(t),
   );
 
+  late AnotadorDeOperacion _anotador;
+
+  /// Al pedir el código: si la app se cierra de golpe desde acá, al volver se comprueba.
+  Future<void> anotar(Transferencia t) =>
+      _anotador.anotar(_operacion(t, mandada: false));
+
+  Future<void> desistir() => _anotador.desistir();
+
+  OperacionEnDuda _operacion(Transferencia t, {required bool mandada}) =>
+      OperacionEnDuda(
+        ruta: ruta,
+        cuerpo: EntradaTransferencia(
+          cuentaOrigenId: t.cuentaOrigenId,
+          destino: t.destino,
+          monto: Importe(monto: t.monto, moneda: ImporteMonedaEnum.BOB),
+          concepto: t.concepto,
+        ).toJson(),
+        clave: _claveDe(t),
+        desde: ref.read(ahoraProvider)(),
+        mandada: mandada,
+      );
+
   String _claveDe(Transferencia t) => ref
       .read(idempotenciaProvider.notifier)
       .claveDe(t.formularioId, contenido: t._contenido);
@@ -107,30 +133,17 @@ class TransferirSaldo extends AsyncNotifier<SalidaTransferencia?> {
     final dio = ref.read(dioProvider);
     // Se libera al salir de la pantalla: lo global se toma antes de esperar.
     final idempotencia = ref.read(idempotenciaProvider.notifier);
-    final enDuda = ref.read(almacenDeOperacionEnDudaProvider);
-    final clave = _claveDe(t);
-    final cuerpo = EntradaTransferencia(
-      cuentaOrigenId: t.cuentaOrigenId,
-      destino: t.destino,
-      monto: Importe(monto: t.monto, moneda: ImporteMonedaEnum.BOB),
-      concepto: t.concepto,
-    ).toJson();
-    await enDuda.guardar(
-      OperacionEnDuda(
-        ruta: ruta,
-        cuerpo: cuerpo,
-        clave: clave,
-        desde: ref.read(ahoraProvider)(),
-      ),
-    );
+    final enDuda = _anotador;
+    final o = _operacion(t, mandada: true);
+    await enDuda.anotar(o);
     try {
       final r = await dio.post<Map<String, dynamic>>(
         ruta,
-        data: {...cuerpo, 'evidenciaMfa': evidenciaMfa},
-        options: Options(headers: {'Idempotency-Key': clave}),
+        data: {...o.cuerpo, 'evidenciaMfa': evidenciaMfa},
+        options: Options(headers: {'Idempotency-Key': o.clave}),
       );
       idempotencia.cerrar(t.formularioId);
-      await enDuda.borrar();
+      await enDuda.resuelta();
       if (!ref.mounted) return;
       state = AsyncData(SalidaTransferencia.fromJson(r.data!));
       ref
@@ -139,7 +152,7 @@ class TransferirSaldo extends AsyncNotifier<SalidaTransferencia?> {
     } catch (e) {
       idempotencia.trasElFallo(t.formularioId, e);
       final error = errorDeOperacion(e, yaEnDuda: yaEnDuda);
-      if (error is! ErrorEnDuda) await enDuda.borrar();
+      if (error is! ErrorEnDuda) await enDuda.resuelta();
       if (!ref.mounted) return;
       state = AsyncError(error, StackTrace.current);
     }

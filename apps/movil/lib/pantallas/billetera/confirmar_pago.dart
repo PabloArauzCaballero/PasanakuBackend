@@ -62,13 +62,15 @@ class _ConfirmarPagoState extends ConsumerState<ConfirmarPago> {
         evidenciaMfa: evidencia,
       );
 
-  Future<void> _pedirCodigo(String cuentaId) => ref
-      .read(segundoFactorDePagoProvider(_pago).notifier)
-      .abrir(
-        cuentaId: cuentaId,
-        monto: _monto!,
-        instrumentoDestinoId: _cobro.destinoDeConfirmacion,
-      );
+  void _pedirCodigo(String cuentaId) {
+    ref.read(pagarQrProvider.notifier).anotar(_cobro, cuentaId, _monto!);
+    final factor = ref.read(segundoFactorDePagoProvider(_pago).notifier);
+    factor.abrir(
+      cuentaId: cuentaId,
+      monto: _monto!,
+      instrumentoDestinoId: _cobro.destinoDeConfirmacion,
+    );
+  }
 
   Future<void> _cargar(String cuentaId) async {
     await context.pushNamed(
@@ -89,8 +91,7 @@ class _ConfirmarPagoState extends ConsumerState<ConfirmarPago> {
   Widget build(BuildContext context) {
     final pago = ref.watch(pagarQrProvider);
     final enDuda = pago.hasError && pagoEnDuda(pago.error!);
-    // Con un pago en duda el cobro puede figurar vencido o usado justamente porque SALIÓ: lo que
-    // corresponde es comprobarlo, no pedir otro QR.
+    // En duda, el cobro puede figurar vencido porque SALIÓ: se comprueba, no se pide otro QR.
     if (_vencido && !enDuda && !pago.isLoading) {
       return EstadoVacio(
         titulo: TextosDePago.vencido,
@@ -118,8 +119,7 @@ class _ConfirmarPagoState extends ConsumerState<ConfirmarPago> {
     final cuentaId =
         billetera.value?.cuentaId ??
         ref.watch(cuentaPropiaProvider).value?.cuentaId;
-    // Verificado el código, se paga. Un rechazo gasta la evidencia; un corte la conserva, para
-    // comprobar el MISMO pago.
+    // Verificado el código, se paga. Un rechazo gasta la evidencia; un corte la conserva.
     ref
       ..listen(segundoFactorDePagoProvider(_pago), (antes, ahora) {
         final evidencia = ahora.evidencia;

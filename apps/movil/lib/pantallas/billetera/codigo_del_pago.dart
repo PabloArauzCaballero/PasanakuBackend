@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../dominio/cu10_seguimiento_de_recarga.dart' show ahoraProvider;
 import '../../dominio/cu12_cobro_por_qr.dart';
+import '../../dominio/cu12_pagar_qr.dart';
 import '../../dominio/cu12_segundo_factor_de_pago.dart';
 import 'notas_del_pago.dart';
 import 'panel_del_segundo_factor.dart';
@@ -62,7 +63,10 @@ class CodigoDelPago extends ConsumerWidget {
               ahora: ahora(),
             ),
             alPedirOtroCodigo: alPedirOtro,
-            alCambiarElRetiro: factor.reiniciar,
+            alCambiarElRetiro: () {
+              factor.reiniciar();
+              ref.read(pagarQrProvider.notifier).desistir().ignore();
+            },
             alActivarElFactor: () => context.push('/identidad/segundo-factor'),
           ),
         ],

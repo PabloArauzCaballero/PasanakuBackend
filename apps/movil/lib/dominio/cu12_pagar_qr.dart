@@ -55,7 +55,53 @@ class PagarQr extends AsyncNotifier<ComprobanteDePago?> {
   @override
   Future<ComprobanteDePago?> build() async {
     ref.watch(generacionDeSesionProvider);
+    _anotador = AnotadorDeOperacion(
+      ref.watch(almacenDeOperacionEnDudaProvider),
+    );
+    ref.onDispose(_anotador.desistir);
     return null;
+  }
+
+  late AnotadorDeOperacion _anotador;
+
+  /// Al pedir el código: si la app se cierra de golpe desde acá, al volver se comprueba.
+  Future<void> anotar(CobroLeido cobro, String cuentaId, String monto) async {
+    if (state.error is ErrorEnDuda) return;
+    await _anotador.anotar(_operacion(cobro, cuentaId, monto, mandada: false));
+  }
+
+  Future<void> desistir() => _anotador.desistir();
+
+  OperacionEnDuda _operacion(
+    CobroLeido cobro,
+    String cuentaId,
+    String monto, {
+    required bool mandada,
+  }) {
+    // El mismo texto que se ligó al código: dos decimales.
+    final exacto = montoConDosDecimales(monto) ?? monto;
+    return OperacionEnDuda(
+      ruta: ruta,
+      cuerpo: EntradaPagoQr(
+        contenido: cobro.contenido,
+        cuentaOrigenId: cuentaId,
+        monto: Importe(
+          monto: exacto,
+          moneda: ImporteMonedaEnum.values.byName(cobro.moneda),
+        ),
+      ).toJson(),
+      clave: ref
+          .read(idempotenciaProvider.notifier)
+          .claveDe(
+            formularioId(cobro.qrId, cuentaId),
+            contenido: RetirarSaldo.contenidoDe(
+              exacto,
+              cobro.destinoDeConfirmacion,
+            ),
+          ),
+      desde: ref.read(ahoraProvider)(),
+      mandada: mandada,
+    );
   }
 
   Future<void> pagar({
@@ -68,36 +114,19 @@ class PagarQr extends AsyncNotifier<ComprobanteDePago?> {
     final yaEnDuda = state.error is ErrorEnDuda;
     state = const AsyncLoading<ComprobanteDePago?>();
     final dio = ref.read(dioProvider);
-    final ahora = ref.read(ahoraProvider);
     // La clave vive en un proveedor global: se cierra aunque la pantalla ya no esté.
     final idempotencia = ref.read(idempotenciaProvider.notifier);
-    // El mismo texto que se ligó al código: dos decimales.
-    final exacto = montoConDosDecimales(monto) ?? monto;
     final formulario = formularioId(cobro.qrId, cuentaId);
-    final clave = idempotencia.claveDe(
-      formulario,
-      contenido: RetirarSaldo.contenidoDe(exacto, cobro.destinoDeConfirmacion),
-    );
-    final cuerpo = EntradaPagoQr(
-      contenido: cobro.contenido,
-      cuentaOrigenId: cuentaId,
-      monto: Importe(
-        monto: exacto,
-        moneda: ImporteMonedaEnum.values.byName(cobro.moneda),
-      ),
-    ).toJson();
-    final enDuda = ref.read(almacenDeOperacionEnDudaProvider);
-    // Antes de mandarla: si la app se cierra en el medio, al volver se sabe qué comprobar.
-    await enDuda.guardar(
-      OperacionEnDuda(ruta: ruta, cuerpo: cuerpo, clave: clave, desde: ahora()),
-    );
+    final enDuda = _anotador;
+    final o = _operacion(cobro, cuentaId, monto, mandada: true);
+    await enDuda.anotar(o);
     try {
       final r = await dio.post<Map<String, dynamic>>(
         ruta,
-        data: {...cuerpo, 'evidenciaMfa': evidenciaMfa},
-        options: Options(headers: {'Idempotency-Key': clave}),
+        data: {...o.cuerpo, 'evidenciaMfa': evidenciaMfa},
+        options: Options(headers: {'Idempotency-Key': o.clave}),
       );
-      await enDuda.borrar();
+      await enDuda.resuelta();
       final p = SalidaPagoQr.fromJson(r.data!);
       idempotencia.cerrar(formulario);
       if (!ref.mounted) return;
@@ -121,7 +150,7 @@ class PagarQr extends AsyncNotifier<ComprobanteDePago?> {
     } catch (e) {
       idempotencia.trasElFallo(formulario, e);
       final error = errorDeOperacion(e, yaEnDuda: yaEnDuda);
-      if (error is! ErrorEnDuda) await enDuda.borrar();
+      if (error is! ErrorEnDuda) await enDuda.resuelta();
       if (!ref.mounted) return;
       state = AsyncError(error, StackTrace.current);
     }

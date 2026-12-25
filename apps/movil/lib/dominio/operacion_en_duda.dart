@@ -16,6 +16,7 @@ class OperacionEnDuda {
     required this.cuerpo,
     required this.clave,
     required this.desde,
+    this.mandada = true,
   });
 
   factory OperacionEnDuda.desdeTexto(String texto) {
@@ -25,6 +26,7 @@ class OperacionEnDuda {
       cuerpo: j['cuerpo'] as Map<String, dynamic>,
       clave: j['clave'] as String,
       desde: DateTime.parse(j['desde'] as String),
+      mandada: j['mandada'] != false,
     );
   }
 
@@ -35,11 +37,16 @@ class OperacionEnDuda {
   final String clave;
   final DateTime desde;
 
+  /// `false` mientras se escribe el código: se anota ANTES de mandar porque el almacén baja a
+  /// disco en diferido, y cerrar la app de golpe en el instante del pago perdía la marca.
+  final bool mandada;
+
   String get texto => jsonEncode({
     'ruta': ruta,
     'cuerpo': cuerpo,
     'clave': clave,
     'desde': desde.toUtc().toIso8601String(),
+    'mandada': mandada,
   });
 
   ({String monto, String moneda})? get importe => switch (cuerpo['monto']) {
@@ -94,6 +101,30 @@ class AlmacenDeOperacionEnDuda {
   }
 }
 
+/// Lo que comparten pagar y transferir: anotar la operación mientras se escribe el código y
+/// borrarla si la persona desiste o se va. Lo ya mandado no se toca.
+class AnotadorDeOperacion {
+  AnotadorDeOperacion(this._almacen);
+  final AlmacenDeOperacionEnDuda _almacen;
+  String? _clave;
+
+  Future<void> anotar(OperacionEnDuda o) {
+    _clave = o.mandada ? null : o.clave;
+    return _almacen.guardar(o);
+  }
+
+  /// Solo borra lo que anotó esta pantalla: nunca la duda de otra operación o de otra persona.
+  Future<void> desistir() async {
+    final clave = _clave;
+    if (clave == null) return;
+    _clave = null;
+    final guardada = await _almacen.leer();
+    if (guardada?.clave == clave && !guardada!.mandada) await _almacen.borrar();
+  }
+
+  Future<void> resuelta() => _almacen.borrar();
+}
+
 final almacenDeOperacionEnDudaProvider = Provider<AlmacenDeOperacionEnDuda>(
   (ref) => AlmacenDeOperacionEnDuda(
     ref.watch(almacenSeguroProvider),
@@ -144,6 +175,8 @@ final dudaAnteriorProvider = FutureProvider.autoDispose<DudaResuelta?>((
     final enCamino = ahora().difference(o.desde) < margenDeUnPedidoEnCamino;
     if (!enCamino && esRechazoDefinitivo(e)) {
       await almacen.borrar();
+      // Se cerró sin confirmar el código: nunca hubo nada que contar.
+      if (!o.mandada) return null;
       return (operacion: o, como: ResultadoDeLaDuda.noSalio);
     }
     return (operacion: o, como: ResultadoDeLaDuda.sinSaber);

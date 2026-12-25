@@ -4,8 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../comun.dart';
 import '../comun_retiro.dart';
+import '../rendimiento/red_simulada.dart' show sesionConUsuario;
+import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:aportaya_movil/pantallas/billetera/pantalla_transferir.dart';
 
+const _ana = 'b8000000-0000-4000-8000-0000000000a1';
 const cuenta = '11111111-1111-4111-8111-111111111111';
 const _destino = '7d7d7d7d-1111-4111-8111-7d7d7d7d7d7d';
 const ruta = '/billetera/transferencias';
@@ -19,6 +22,7 @@ void main() {
     WidgetTester tester, {
     int cortes = 0,
     String? destinoRechazado,
+    AlmacenEnMemoria? telefono,
   }) async {
     var porCortar = cortes;
     enviados = [];
@@ -73,7 +77,15 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      conApp(const PantallaTransferir(cuentaOrigenId: cuenta), dio: dio),
+      conApp(
+        const PantallaTransferir(cuentaOrigenId: cuenta),
+        dio: dio,
+        almacen: telefono,
+        extra: [
+          if (telefono != null)
+            sesionProvider.overrideWithValue(await sesionConUsuario(_ana)),
+        ],
+      ),
     );
     await tester.pump();
     return (dio, claves);
@@ -164,6 +176,31 @@ void main() {
     expect(claves, isEmpty);
     expect(find.text('maria.lopez'), findsWidgets);
   });
+
+  testWidgets(
+    'límite: al pedir el código ya queda anotada; volver la borra y un corte la deja mandada',
+    (tester) async {
+      final telefono = AlmacenEnMemoria();
+      Future<String?> anotada() => telefono.leer('operacion_en_duda_$_ana');
+      await montar(tester, cortes: 1, telefono: telefono);
+      await hastaElCodigo(tester);
+      expect(await anotada(), contains('"mandada":false'));
+      expect(enviados, isEmpty);
+      await tester.tap(find.text('Volver sin transferir'));
+      await asentar(tester);
+      expect(await anotada(), isNull);
+      await tester.tap(find.widgetWithText(FilledButton, 'Transferir'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Confirmar transferencia'));
+      await asentar(tester);
+      await escribirCodigo(tester);
+      expect(await anotada(), contains('"mandada":true'));
+      expect(await anotada(), isNot(contains(evidenciaDePrueba)));
+      await tester.tap(find.text('Comprobar la transferencia'));
+      await asentar(tester);
+      expect(await anotada(), isNull);
+    },
+  );
 
   testWidgets(
     'inválido: el alias no existe → lo dice antes de pedir nada, sin el texto crudo',
