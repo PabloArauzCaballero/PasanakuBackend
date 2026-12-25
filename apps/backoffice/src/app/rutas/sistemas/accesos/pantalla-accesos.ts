@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
-import { Casilla } from '@aportaya/ui/casilla/casilla'
 import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pantalla'
 import { Fecha } from '@aportaya/ui/fecha/fecha'
 import { ListaDeOpciones } from '@aportaya/ui/lista-de-opciones/lista-de-opciones'
@@ -31,7 +30,7 @@ type FilaVisible = FilaDeAcceso & { accion?: undefined }
 @Component({
   selector: 'ap-pantalla-accesos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, Casilla, DialogoDeActo, EstadoDePantalla, Fecha, ListaDeOpciones, Paginacion, TablaDeDatos],
+  imports: [Alerta, Boton, CabeceraDePagina, DialogoDeActo, EstadoDePantalla, Fecha, ListaDeOpciones, Paginacion, TablaDeDatos],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Personal y accesos" [titulo]="t.titulo" [descripcion]="t.proposito">
@@ -58,9 +57,8 @@ type FilaVisible = FilaDeAcceso & { accion?: undefined }
       </ap-estado-de-pantalla>
 
       @if (paraRevocar(); as fila) {
-        <ap-dialogo-de-acto [atadura]="{ acto: 'REVOCAR_ASIGNACION', recurso: fila.asignacionId }" titulo="Revocar asignación" textoDeConfirmar="Revocar acceso" [destructivo]="true" [maximoDeMotivo]="120" efecto="La persona pierde este acceso. Para devolverlo, hay que otorgar otra asignación." [accion]="revocar" [abierto]="true" (abiertoChange)="!$event && paraRevocar.set(null)" (completado)="alRevocar($event)">
+        <ap-dialogo-de-acto [atadura]="{ acto: 'REVOCAR_ASIGNACION', recurso: fila.asignacionId }" titulo="Revocar asignación" textoDeConfirmar="Revocar acceso" [destructivo]="true" [maximoDeMotivo]="120" efecto="La persona pierde este acceso y se cierran sus sesiones: si está trabajando, tiene que volver a entrar. Para devolverlo, hay que otorgar otra asignación." [accion]="revocar" [abierto]="true" (abiertoChange)="!$event && paraRevocar.set(null)" (completado)="alRevocar($event)">
           <p>{{ fila.nombre }} · {{ fila.rolCodigo }}</p>
-          <ap-casilla [(marcada)]="cerrarSesiones">Cerrar también sus sesiones activas</ap-casilla>
         </ap-dialogo-de-acto>
       }
     </section>
@@ -88,7 +86,6 @@ export class PantallaAccesos {
   protected readonly estaVacio = (informe: PaginaDeAccesos) => informe.total === 0
   protected readonly identidad = (fila: FilaDeAcceso) => fila.asignacionId
   protected readonly paraRevocar = signal<FilaDeAcceso | null>(null)
-  protected readonly cerrarSesiones = signal(true)
   protected readonly aviso = signal<string | null>(null)
   protected readonly gestiona = computed(() => PERMISOS_DE_GESTION_DE_PERSONAL.some((p) => this.sesion.permisos().includes(p)))
   protected readonly columnas = computed<Columna<FilaVisible>[]>(() => {
@@ -119,13 +116,12 @@ export class PantallaAccesos {
 
   protected pedirRevocacion(fila: FilaDeAcceso): void {
     if (!this.gestiona()) return
-    this.cerrarSesiones.set(true)
     this.aviso.set(null)
     this.paraRevocar.set(fila)
   }
 
   protected readonly revocar = (evidenciaMfa: string, motivoRevocacion: string) =>
-    this.acciones.revocar(this.paraRevocar()!.asignacionId, { motivoRevocacion, cerrarSesiones: this.cerrarSesiones(), evidenciaMfa })
+    this.acciones.revocar(this.paraRevocar()!.asignacionId, { motivoRevocacion, evidenciaMfa })
 
   protected alRevocar(resultado: unknown): void {
     const r = resultado as SalidaRevocacionDeRol

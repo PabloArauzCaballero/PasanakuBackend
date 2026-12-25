@@ -203,8 +203,7 @@ public class GobiernoDeAccesos {
     }
 
     @Transactional
-    public ResultadoDeRevocacion revocar(
-            UUID asignacionId, String motivo, boolean cerrarSesiones, String evidenciaMfa, ContextoSesion ctx) {
+    public ResultadoDeRevocacion revocar(UUID asignacionId, String motivo, String evidenciaMfa, ContextoSesion ctx) {
         reglas.exigirStepUp(ctx, evidenciaMfa, ActoDeGobierno.REVOCAR_ASIGNACION, asignacionId);
 
         return datos.conContexto(ctx, dsl -> {
@@ -219,7 +218,7 @@ public class GobiernoDeAccesos {
                         0,
                         true);
             }
-            int sesiones = revocar.ejecutar(asignacionId, motivo, cerrarSesiones, ctx);
+            int sesiones = revocar.ejecutar(asignacionId, motivo, ctx);
             OffsetDateTime revocadaEn = gobierno.asignacion(dsl, asignacionId)
                     .flatMap(Asignacion::revocadaEn)
                     .orElseThrow();

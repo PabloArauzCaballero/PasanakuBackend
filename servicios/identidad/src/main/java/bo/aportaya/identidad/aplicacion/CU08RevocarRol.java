@@ -24,7 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>Revocar y cerrar las sesiones van en la MISMA transaccion. Separarlas deja una
  * ventana en la que el permiso ya no existe y la sesion que lo usaba sigue viva —y esa
- * ventana es exactamente el momento en que uno revoca porque tiene una razon urgente.
+ * ventana es exactamente el momento en que uno revoca porque tiene una razon urgente. No se elige: el token
+ * de una sesion viva sigue llevando el permiso revocado.
  *
  * <p>Revocar dos veces la misma asignacion no la revoca dos veces ni deja dos rastros: la
  * precondicion {@code revocada_en IS NULL} va en la escritura y la bitacora solo se escribe si la
@@ -49,7 +50,7 @@ public class CU08RevocarRol {
     }
 
     @Transactional
-    public int ejecutar(UUID asignacionId, String motivo, boolean cerrarSesiones, ContextoSesion ctx) {
+    public int ejecutar(UUID asignacionId, String motivo, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
@@ -64,7 +65,7 @@ public class CU08RevocarRol {
             if (accesos.revocar(dsl, asignacionId, motivo, ahora) == 0) {
                 return 0;
             }
-            int sesionesCerradas = cerrarSesiones ? accesos.cerrarSesionesDe(dsl, titular, motivo, ahora) : 0;
+            int sesionesCerradas = accesos.cerrarSesionesDe(dsl, titular, motivo, ahora);
 
             Map<String, Object> detalle = new HashMap<>();
             detalle.put("asignacionId", asignacionId.toString());

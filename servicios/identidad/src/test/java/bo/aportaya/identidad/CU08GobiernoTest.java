@@ -138,7 +138,7 @@ class CU08GobiernoTest extends BaseDeGobiernoCU08 {
             ResultadoDeAsignacion propia = asignar(otorgante, administrador, rol(ADMINISTRAR));
 
             assertThatThrownBy(() -> gobierno.revocar(
-                            propia.asignacionId(), "Me quito el acceso", true, EVIDENCIA, como(administrador)))
+                            propia.asignacionId(), "Me quito el acceso", EVIDENCIA, como(administrador)))
                     .isInstanceOf(ErrorDeNegocio.class)
                     .hasMessageContaining("propio acceso");
         });
@@ -154,7 +154,7 @@ class CU08GobiernoTest extends BaseDeGobiernoCU08 {
             ResultadoDeAsignacion asignacion = asignar(otorgante, unico, rol(ADMINISTRAR));
 
             assertThatThrownBy(() -> gobierno.revocar(
-                            asignacion.asignacionId(), "Cambio de funcion aprobado", true, EVIDENCIA, como(otorgante)))
+                            asignacion.asignacionId(), "Cambio de funcion aprobado", EVIDENCIA, como(otorgante)))
                     .isInstanceOf(ErrorDeNegocio.class)
                     .hasMessageContaining("administre accesos");
         });
@@ -174,7 +174,7 @@ class CU08GobiernoTest extends BaseDeGobiernoCU08 {
             dsl.execute("UPDATE identidad.usuario SET estado = 'SUSPENDIDO' WHERE id = ?", suspendido);
 
             assertThatThrownBy(() -> gobierno.revocar(
-                            delActivo.asignacionId(), "Cambio de funcion aprobado", true, EVIDENCIA, como(otorgante)))
+                            delActivo.asignacionId(), "Cambio de funcion aprobado", EVIDENCIA, como(otorgante)))
                     .isInstanceOf(ErrorDeNegocio.class)
                     .hasMessageContaining("administre accesos");
         });
@@ -189,10 +189,10 @@ class CU08GobiernoTest extends BaseDeGobiernoCU08 {
             UUID destinatario = operador();
             ResultadoDeAsignacion a = asignar(administrador, destinatario, rol("GU_B_SOPORTE_LEER"));
 
-            ResultadoDeRevocacion primera = gobierno.revocar(
-                    a.asignacionId(), "Cambio de funcion aprobado", true, EVIDENCIA, como(administrador));
+            ResultadoDeRevocacion primera =
+                    gobierno.revocar(a.asignacionId(), "Cambio de funcion aprobado", EVIDENCIA, como(administrador));
             ResultadoDeRevocacion segunda =
-                    gobierno.revocar(a.asignacionId(), "Otro motivo distinto", true, EVIDENCIA, como(administrador));
+                    gobierno.revocar(a.asignacionId(), "Otro motivo distinto", EVIDENCIA, como(administrador));
 
             assertThat(primera.yaEstaba()).isFalse();
             assertThat(segunda.yaEstaba()).isTrue();

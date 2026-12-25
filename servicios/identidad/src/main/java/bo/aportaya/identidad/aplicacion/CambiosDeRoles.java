@@ -2,6 +2,7 @@ package bo.aportaya.identidad.aplicacion;
 
 import static bo.aportaya.identidad.dominio.ReglasDeRolPersonalizado.ROL_DE_SISTEMA;
 
+import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.RolesPersonalizadosRepositorio;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -14,9 +15,11 @@ import org.jooq.DSLContext;
 final class CambiosDeRoles {
 
     private final RolesPersonalizadosRepositorio roles;
+    private final AccesosRepositorio accesos;
 
-    CambiosDeRoles(RolesPersonalizadosRepositorio roles) {
+    CambiosDeRoles(RolesPersonalizadosRepositorio roles, AccesosRepositorio accesos) {
         this.roles = roles;
+        this.accesos = accesos;
     }
 
     UUID aplicarCreacion(
@@ -32,17 +35,27 @@ final class CambiosDeRoles {
         return rolId;
     }
 
+    /**
+     * Si el rol pierde un permiso, las sesiones de quienes lo tienen se cierran en la misma transaccion: su token todavia lo
+     * lleva. Al volver a entrar reciben lo que quedo. Sumar un permiso no cierra nada.
+     */
     void aplicarEdicion(
             DSLContext dsl,
             UUID rolId,
             String nombre,
             String descripcion,
             Set<String> agregados,
-            Set<String> quitados) {
+            Set<String> quitados,
+            OffsetDateTime ahora) {
         if (!roles.actualizarRol(dsl, rolId, nombre, descripcion)) {
             throw new ErrorDeNegocio(ROL_DE_SISTEMA, "Ese rol no se puede editar.");
         }
         roles.agregarPermisos(dsl, rolId, agregados);
         roles.quitarPermisos(dsl, rolId, quitados);
+        if (!quitados.isEmpty()) {
+            roles.titularesVigentes(dsl, rolId, ahora)
+                    .forEach(titular ->
+                            accesos.cerrarSesionesDe(dsl, titular, "Su rol perdio permisos (CU-135)", ahora));
+        }
     }
 }

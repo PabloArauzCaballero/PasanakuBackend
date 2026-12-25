@@ -90,12 +90,9 @@ abstract class RutasDeAccesos implements UsuariosInternosApi {
     @PermisoAlternativo("USUARIOS_INTERNOS_GESTIONAR")
     public ResponseEntity<SalidaRevocacionDeRol> revocarAsignacionDeRol(
             UUID idempotencyKey, UUID asignacionId, EntradaRevocacionDeRol entrada) {
+        // `cerrarSesiones` sigue en el contrato por compatibilidad y no se lee: revocar cierra siempre.
         ResultadoDeRevocacion r = gobierno.revocar(
-                asignacionId,
-                entrada.getMotivoRevocacion(),
-                !Boolean.FALSE.equals(entrada.getCerrarSesiones()),
-                entrada.getEvidenciaMfa(),
-                sesion.actual());
+                asignacionId, entrada.getMotivoRevocacion(), entrada.getEvidenciaMfa(), sesion.actual());
         SalidaRevocacionDeRol salida = new SalidaRevocacionDeRol();
         salida.setAsignacionId(r.asignacionId());
         salida.setUsuarioId(r.usuarioId());

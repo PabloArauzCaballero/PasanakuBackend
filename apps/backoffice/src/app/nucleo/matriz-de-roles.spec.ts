@@ -178,17 +178,8 @@ describe('contrato de permisos · lo que el backoffice pide existe en el catálo
     const quienes = (permiso: string) => [...CATALOGO.roles].filter((r) => tokenDe(r).includes(permiso)).sort()
     expect(CATALOGO.permisos.has('RECLAMO_VER')).toBe(true)
     expect(quienes('RECLAMO_VER')).toEqual([
-      'ADMIN_PLATAFORMA',
-      'COLLECTIONS_AGENT',
-      'COLLECTIONS_MANAGER',
-      'COMPLIANCE_MANAGER',
-      'OFICIAL_CUMPLIMIENTO',
-      'OPERATIONS_ANALYST',
-      'OPERATIONS_MANAGER',
-      'PUNTO_RECLAMO',
-      'SOPORTE',
-      'SUPER_ADMIN',
-      'SUPPORT_AGENT',
+      ...['ADMIN_PLATAFORMA', 'COLLECTIONS_AGENT', 'COLLECTIONS_MANAGER', 'COMPLIANCE_MANAGER', 'OFICIAL_CUMPLIMIENTO', 'OPERATIONS_ANALYST'],
+      ...['OPERATIONS_MANAGER', 'PUNTO_RECLAMO', 'SOPORTE', 'SUPER_ADMIN', 'SUPPORT_AGENT'],
     ])
     expect(quienes('SOLICITUD_INGRESO_VER')).toEqual(['ADMIN_PLATAFORMA', 'OPERATIONS_ANALYST', 'OPERATIONS_MANAGER', 'SOPORTE', 'SUPER_ADMIN', 'SUPPORT_AGENT'])
     expect(quienes('SOLICITUD_INGRESO_RESOLVER')).toEqual(['ADMIN_PLATAFORMA', 'OPERATIONS_MANAGER', 'SUPER_ADMIN'])

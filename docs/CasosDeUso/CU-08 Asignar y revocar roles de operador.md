@@ -55,7 +55,7 @@ normas: [ASFI Seguridad de la Información, ASFI control interno, segregación d
    cálculo más allá de la vida del token de sesión.
 5. Al revocar se escribe `revocada_en` y `motivo_revocacion`; **la fila no se
    borra** (`R-AUD-01`). Las [[sesion]] activas del usuario se invalidan en el acto:
-   revocar un permiso y dejar viva la sesión que lo usaba no es revocar nada.
+   revocar un permiso y dejar viva la sesión que lo usaba no es revocar nada. No se elige: `cerrarSesiones` del contrato se ignora.
    **Agregar** un rol no cierra sesiones ni reescribe quién y cuándo otorgó los roles
    que el operador ya tenía (GU-06).
 6. Un trabajo diario (`VencimientoDeAccesos`, 00:05 America/La_Paz) vence las asignaciones
