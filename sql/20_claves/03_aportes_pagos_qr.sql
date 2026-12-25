@@ -209,6 +209,26 @@ ALTER TABLE aportes.pago
   ADD CONSTRAINT fk_pago_registrado_por
   FOREIGN KEY (registrado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE aportes.pago_sin_aplicar DROP CONSTRAINT IF EXISTS fk_pago_sin_aplicar_obligacion_id;
+ALTER TABLE aportes.pago_sin_aplicar
+  ADD CONSTRAINT fk_pago_sin_aplicar_obligacion_id
+  FOREIGN KEY (obligacion_id) REFERENCES aportes.obligacion_aporte (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE aportes.pago_sin_aplicar DROP CONSTRAINT IF EXISTS fk_pago_sin_aplicar_orden_cobro_id;
+ALTER TABLE aportes.pago_sin_aplicar
+  ADD CONSTRAINT fk_pago_sin_aplicar_orden_cobro_id
+  FOREIGN KEY (orden_cobro_id) REFERENCES aportes.orden_cobro (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE aportes.pago_sin_aplicar DROP CONSTRAINT IF EXISTS fk_pago_sin_aplicar_pago_id;
+ALTER TABLE aportes.pago_sin_aplicar
+  ADD CONSTRAINT fk_pago_sin_aplicar_pago_id
+  FOREIGN KEY (pago_id) REFERENCES aportes.pago (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE aportes.pago_sin_aplicar DROP CONSTRAINT IF EXISTS fk_pago_sin_aplicar_proveedor_id;
+ALTER TABLE aportes.pago_sin_aplicar
+  ADD CONSTRAINT fk_pago_sin_aplicar_proveedor_id
+  FOREIGN KEY (proveedor_id) REFERENCES aportes.proveedor_pago (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE aportes.plan_regularizacion DROP CONSTRAINT IF EXISTS fk_plan_regularizacion_aprobado_por;
 ALTER TABLE aportes.plan_regularizacion
   ADD CONSTRAINT fk_plan_regularizacion_aprobado_por
@@ -248,6 +268,11 @@ ALTER TABLE aportes.reembolso DROP CONSTRAINT IF EXISTS fk_reembolso_solicitado_
 ALTER TABLE aportes.reembolso
   ADD CONSTRAINT fk_reembolso_solicitado_por
   FOREIGN KEY (solicitado_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE aportes.resolucion_pago_sin_aplicar DROP CONSTRAINT IF EXISTS fk_resolucion_pago_sin_aplicar_pago_sin_aplicar_id;
+ALTER TABLE aportes.resolucion_pago_sin_aplicar
+  ADD CONSTRAINT fk_resolucion_pago_sin_aplicar_pago_sin_aplicar_id
+  FOREIGN KEY (pago_sin_aplicar_id) REFERENCES aportes.pago_sin_aplicar (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE aportes.webhook_pasarela DROP CONSTRAINT IF EXISTS fk_webhook_pasarela_pago_id;
 ALTER TABLE aportes.webhook_pasarela

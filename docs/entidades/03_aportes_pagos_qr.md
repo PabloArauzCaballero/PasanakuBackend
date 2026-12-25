@@ -117,9 +117,11 @@ retroactivamente los recargos ya aplicados.
 billetera. Una fila por participante (`UNIQUE`), con el interruptor `activo`.
 
 **Para qué sirve (negocio).** Evita que alguien caiga en mora por un olvido cuando ya tiene el saldo. El
-cobro ocurre **al vencer** la fecha límite de pago, solo si el saldo cubre la cuota **completa**; si no
-alcanza no se cobra nada parcial y la cuota sigue por el camino normal (pago manual y mora). Es opcional y
+cobro se pide **al vencer** la fecha límite de pago, y cada día mientras la cuota no esté en mora, solo si el saldo cubre la
+cuota **completa**; si no alcanza no se cobra nada, se le avisa y la cuota sigue por el camino normal (pago manual y mora). Es opcional y
 nunca se enciende por defecto (supuesto recomendado, a confirmar con Pablo).
+`encendido_por` es quien lo confirmó con su segundo factor: si la participación cambia de manos, a la persona nueva no se le
+cobra hasta que lo encienda ella. Vacío cuando está apagado y en las filas anteriores a esa columna, que no se cobran.
 
 **Por qué debe existir.** La preferencia es un dato de la persona que el trabajo diario necesita leer; sin
 tabla propia habría que preguntarle al cliente, y el cliente no es fuente de verdad. El cobro en sí lo hace
@@ -513,6 +515,32 @@ diario.** Esa es la regla que impide que los descuadres se arrastren. Sin la
 entidad no hay qué bloquear.
 
 ---
+
+### `PagoSinAplicar` / `pago_sin_aplicar`
+
+**Qué es.** Un pago que la pasarela confirmó con firma válida y que no se pudo acreditar a ninguna cuota: la orden no existe, el importe es otro, la cuota ya estaba pagada.
+
+**Para qué sirve (negocio).** Que ninguna plata que entró quede sin dueño. La persona pagó y tiene derecho a saber dónde está; Tesorería la ve y la resuelve.
+
+**Por qué debe existir.** Antes el aviso quedaba descartado: la plata estaba en el banco y ningún registro lo decía. No sirve [[excepcion_conciliacion]], que nace de conciliar un pago que ya existe.
+
+**A nivel de sistema.** Una fila por aviso (`webhook_id` único). El importe es lo que confirmó la pasarela, no lo que pedía la orden; sin importe legible queda en `NULL` y no se asienta. Lo recibido no
+se edita: solo avanza de `PENDIENTE` a `APLICADO` o `ANULADO`, una vez (`R-BIL-41`).
+
+*Fuente: E6 (2026-12-25), condición 74 de producción.*
+
+### `ResolucionPagoSinAplicar` / `resolucion_pago_sin_aplicar`
+
+**Qué es.** La propuesta de una persona de Tesorería para resolver un pago sin aplicar, y quién la aprobó o la rechazó.
+
+**Para qué sirve (negocio).** Mover plata de alguien sin una segunda mirada es la forma más simple de desviarla o de equivocarse.
+
+**Por qué debe existir.** Sin la propuesta guardada, la segunda persona no sabría qué está aprobando ni quedaría rastro de quién decidió.
+
+**A nivel de sistema.** Una sola propuesta `PENDIENTE` por pago (`uq_resolucion_pago_sin_aplicar_viva`). La base impide que quien propone revise. A dónde vuelve la plata que no va a la cuota no está
+decidido: no hay acción para eso.
+
+*Fuente: E6 (2026-12-25); R-SEG-04.*
 
 ### `WebhookPasarela` / `webhook_pasarela`
 

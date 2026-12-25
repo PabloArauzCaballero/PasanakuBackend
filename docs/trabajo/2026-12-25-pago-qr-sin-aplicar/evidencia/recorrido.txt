@@ -1,0 +1,44 @@
+# Recorrido con servicios reales: aportes, nucleo-financiero e identidad de esta rama, PostgreSQL, Kafka y Redis reales; avisos firmados por HTTP.
+# Datos sinteticos. Ana y Beto son dos operadores de Tesoreria. La base ya traia pagos sin aplicar de corridas anteriores: por eso no arranca en cero.
+  al empezar: cuota=PENDIENTE 0.00 · billetera del grupo=5300.00 · pagos por aplicar en el libro=1750.00
+1. QR vencido, cuota pendiente: (200, 'PROCESADO', None)
+  se acredita: cuota=PAGADO 500.00 · billetera del grupo=5800.00 · pagos por aplicar en el libro=1750.00
+2. otro QR de la misma cuota: (200, 'SIN_APLICAR', 'la cuota no admite este pago')
+  queda sin aplicar: cuota=PAGADO 500.00 · billetera del grupo=5800.00 · pagos por aplicar en el libro=2250.00
+   el mismo aviso: (200, 'DUPLICADO', None)
+  igual: cuota=PAGADO 500.00 · billetera del grupo=5800.00 · pagos por aplicar en el libro=2250.00
+3. orden inexistente: (200, 'SIN_APLICAR', 'no hay ninguna orden de cobro con esa referencia')
+  registrada: cuota=PAGADO 500.00 · billetera del grupo=5800.00 · pagos por aplicar en el libro=2330.00
+4. paga 300 de 500: (200, 'SIN_APLICAR', 'el monto o la moneda no coinciden con la orden')
+  sin aplicar: cuota=PENDIENTE 0.00 · billetera del grupo=5800.00 · pagos por aplicar en el libro=2630.00
+5. firma mala: 401
+5b. pago rechazado: (200, 'DESCARTADO', 'el aviso no confirma un pago') (200, 'DESCARTADO', 'el aviso no confirma un pago')
+  no mueve nada: cuota=PENDIENTE 0.00 · billetera del grupo=5800.00 · pagos por aplicar en el libro=2630.00
+6. Ana propone acreditar los 300: 201
+   Ana aprueba lo suyo: 422 AP-CU173-03
+   Beto aprueba: 204
+  acreditada en parte: cuota=PAGADO_PARCIAL 300.00 · billetera del grupo=6100.00 · pagos por aplicar en el libro=2330.00
+7. Beto propone anular el segundo QR: 201
+   Ana aprueba: 204
+  anulado: cuota=PAGADO 500.00 · billetera del grupo=6100.00 · pagos por aplicar en el libro=1830.00
+8. dos QR y diez avisos a la vez: ['DUPLICADO', 'DUPLICADO', 'DUPLICADO', 'DUPLICADO', 'DUPLICADO', 'DUPLICADO', 'DUPLICADO', 'DUPLICADO', 'PROCESADO', 'SIN_APLICAR']
+  una cuota pagada y uno sin aplicar: cuota=PAGADO 500.00 · billetera del grupo=6600.00 · pagos por aplicar en el libro=2330.00
+pendientes: ORDEN_INEXISTENTE 80.00, CUOTA_CERRADA 500.00, ORDEN_INEXISTENTE 80.00, CUOTA_CERRADA 500.00, CUOTA_CERRADA 500.00, ORDEN_INEXISTENTE 90.00, ORDEN_INEXISTENTE 80.00, CUOTA_CERRADA 500.00
+libro: t
+9. nucleo apagado, se paga dos veces: (200, 'PROCESADO', None) (200, 'SIN_APLICAR', 'la cuota no admite este pago')
+  apagado: cuota=PAGADO 500.00 · billetera del grupo=6600.00 · pagos por aplicar en el libro=2330.00
+  encendido otra vez: cuota=PAGADO 500.00 · billetera del grupo=7100.00 · pagos por aplicar en el libro=2830.00
+libro: t
+
+# Ultimos asientos y cuadre
+55 PAGO CONFIRMADO · 1.1.01 debe 500.00 haber 0.00 | 2.1.02 debe 0.00 haber 500.00 · suma 500.00=500.00
+54 PAGO CONFIRMADO · 1.1.01 debe 500.00 haber 0.00 | 2.1.04 debe 0.00 haber 500.00 · suma 500.00=500.00
+53 PAGO CONFIRMADO · 1.1.01 debe 500.00 haber 0.00 | 2.1.02 debe 0.00 haber 500.00 · suma 500.00=500.00
+52 PAGO CONFIRMADO · 1.1.01 debe 500.00 haber 0.00 | 2.1.04 debe 0.00 haber 500.00 · suma 500.00=500.00
+51 PAGO REVERSADO · 2.1.04 debe 500.00 haber 0.00 | 1.1.01 debe 0.00 haber 500.00 · suma 500.00=500.00
+50 PAGO REVERSADO · 2.1.04 debe 300.00 haber 0.00 | 1.1.01 debe 0.00 haber 300.00 · suma 300.00=300.00
+49 PAGO CONFIRMADO · 1.1.01 debe 300.00 haber 0.00 | 2.1.02 debe 0.00 haber 300.00 · suma 300.00=300.00
+48 PAGO CONFIRMADO · 1.1.01 debe 300.00 haber 0.00 | 2.1.04 debe 0.00 haber 300.00 · suma 300.00=300.00
+47 PAGO CONFIRMADO · 1.1.01 debe 80.00 haber 0.00 | 2.1.04 debe 0.00 haber 80.00 · suma 80.00=80.00
+46 PAGO CONFIRMADO · 1.1.01 debe 500.00 haber 0.00 | 2.1.04 debe 0.00 haber 500.00 · suma 500.00=500.00
+pendientes en aportes: 2830.00 · cuenta 2.1.04: 2830.00

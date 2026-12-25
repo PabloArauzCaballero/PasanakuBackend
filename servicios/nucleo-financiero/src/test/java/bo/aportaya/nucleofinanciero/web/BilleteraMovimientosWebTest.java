@@ -41,7 +41,7 @@ class BilleteraMovimientosWebTest extends BaseDeOperacionesWeb {
     @Test
     @DisplayName("retención · 201 con disponible y retenido; la clave llega al caso de uso")
     void retener() throws Exception {
-        when(retenciones.retener(any(), eq(CLAVE), any(), any()))
+        when(retenciones.retener(any(), eq(CLAVE), any(), any(), any()))
                 .thenReturn(new CU13RetenerSaldo.SalidaRetencion(RETENCION, bob("400.00"), bob("100.00"), null));
 
         mvc.perform(operar(

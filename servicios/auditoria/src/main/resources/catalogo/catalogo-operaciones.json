@@ -88,7 +88,7 @@
     "modulo": "aportes",
     "cu": null,
     "proposito": "Pagar el pendiente de una cuota con el saldo de la billetera",
-    "explicacionNegocio": "F1.L1.M11. El cliente no dicta nada del cobro: el monto es el pendiente de la obligacion leido por el servidor, el canal es el saldo de la billetera (P-06) y la referencia la fija el servidor. El cuerpo es opcional y no admite campos: un `monto`, `canal` o `recargo` se rechaza como campo no declarado (400). El recargo por mora es su propia obligacion.",
+    "explicacionNegocio": "F1.L1.M11. El cliente no dicta nada del cobro: el monto es el pendiente de la obligacion leido por el servidor, el canal es el saldo de la billetera (P-06) y la referencia la fija el servidor. El cuerpo trae solo la confirmacion de la persona (3.0.0): un `monto`, `canal` o `recargo` se rechaza como campo no declarado (400). El recargo por mora es su propia obligacion.",
     "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `pagarCuotaConSaldo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -131,7 +131,22 @@
     ],
     "dtoEntrada": {
       "nombre": "EntradaPagoConSaldo",
-      "campos": []
+      "campos": [
+        {
+          "nombre": "cuentaBilleteraId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La billetera que nombra la confirmacion. Solo sirve para comprobarla"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "El JWT de step-up (`proposito: PAGO_CUOTA`)"
+        }
+      ]
     },
     "dtoSalida": {
       "nombre": "SalidaCobro",
@@ -170,10 +185,20 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "false cuando la respuesta viene de un reintento con la misma clave"
+        },
+        {
+          "nombre": "estadoPago",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: EN_PROCESO, ACREDITADO, RECHAZADO, REVERSADO",
+          "descripcion": "3.0.0 · Viene siempre; no figura como obligatorio para no romper a los clientes ya generados. EN_PROCESO: falta el debito, no digas que esta pagada. ACREDITADO: pagada. RECHAZADO: no se cobro nada. Los demas son posteriores a un pago que ya valio."
         }
       ]
     },
-    "payloadEjemplo": {},
+    "payloadEjemplo": {
+      "cuentaBilleteraId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "evidenciaMfa": "Ejemplo de texto"
+    },
     "payloadRespuesta": {
       "pagoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "obligacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -182,7 +207,8 @@
         "monto": {},
         "moneda": {}
       },
-      "esNuevo": true
+      "esNuevo": true,
+      "estadoPago": "EN_PROCESO"
     },
     "decisiones": [
       {
@@ -871,6 +897,436 @@
     }
   },
   {
+    "id": "aportes-listarPagosSinAplicar",
+    "servicio": "aportes",
+    "metodo": "GET",
+    "ruta": "/pagos/sin-aplicar",
+    "operationId": "listarPagosSinAplicar",
+    "modulo": "aportes",
+    "cu": null,
+    "proposito": "Los pagos que la pasarela confirmo y no se pudieron acreditar",
+    "explicacionNegocio": "Del mas nuevo al mas viejo. Para la pagina siguiente, `despuesDe` con el ultimo identificador. Sin nombre, documento ni cuenta de nadie: solo identificadores.",
+    "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `listarPagosSinAplicar`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "aportes",
+        "tabla": "pago",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `pago` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "pago_sin_aplicar",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `pago_sin_aplicar` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "resolucion_pago_sin_aplicar",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `resolucion_pago_sin_aplicar` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarPagosSinAplicar",
+      "campos": [
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro estado"
+        },
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDe"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PagosSinAplicar",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "estado": "1",
+      "despuesDe": "ejemplo-uuid",
+      "limite": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Una pagina de pagos sin aplicar",
+        "siguiente": "Respuesta de la operación"
+      }
+    ],
+    "flujo": {
+      "id": "aporte-mora-cobertura",
+      "nombre": "Del aporte del período a la mora, el recargo y la declaración de incumplimiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "aportes-proponerResolucionDePago",
+    "servicio": "aportes",
+    "metodo": "POST",
+    "ruta": "/pagos/sin-aplicar/{pagoSinAplicarId}/resoluciones",
+    "operationId": "proponerResolucionDePago",
+    "modulo": "aportes",
+    "cu": null,
+    "proposito": "Proponer como se resuelve un pago sin aplicar",
+    "explicacionNegocio": "Primer acto: no mueve nada. APLICAR_A_LA_CUOTA acredita lo que entro a la cuota de su orden. ANULAR es para un aviso repetido: el extracto del banco muestra que esa plata no entro. Lo ejecuta otra persona al aprobarlo.",
+    "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `proponerResolucionDePago`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "aportes",
+        "tabla": "pago",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `pago` al invocar `proponerResolucionDePago`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "pago_sin_aplicar",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `pago_sin_aplicar` al invocar `proponerResolucionDePago`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "resolucion_pago_sin_aplicar",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `resolucion_pago_sin_aplicar` al invocar `proponerResolucionDePago`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaResolucionDePago",
+      "campos": [
+        {
+          "nombre": "accion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: APLICAR_A_LA_CUOTA, ANULAR",
+          "descripcion": "Campo accion de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResolucionDePago",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "accion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: APLICAR_A_LA_CUOTA, ANULAR",
+          "descripcion": "Campo accion de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "propuestaPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "para no ofrecerle la aprobacion a la misma persona"
+        },
+        {
+          "nombre": "propuestaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo propuestaEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "accion": "APLICAR_A_LA_CUOTA",
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "accion": "APLICAR_A_LA_CUOTA",
+      "motivo": "Ejemplo de texto",
+      "propuestaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "propuestaEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Propuesta registrada (o la misma, si la clave se repite)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "aporte-mora-cobertura",
+      "nombre": "Del aporte del período a la mora, el recargo y la declaración de incumplimiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "aportes-aprobarResolucionDePago",
+    "servicio": "aportes",
+    "metodo": "POST",
+    "ruta": "/pagos/sin-aplicar/resoluciones/{resolucionId}/aprobacion",
+    "operationId": "aprobarResolucionDePago",
+    "modulo": "aportes",
+    "cu": null,
+    "proposito": "Aprobar y ejecutar la propuesta de otra persona",
+    "explicacionNegocio": "Aprobar y ejecutar la propuesta de otra persona",
+    "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `aprobarResolucionDePago`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "aportes",
+        "tabla": "pago",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `pago` al invocar `aprobarResolucionDePago`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "pago_sin_aplicar",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `pago_sin_aplicar` al invocar `aprobarResolucionDePago`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "resolucion_pago_sin_aplicar",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `resolucion_pago_sin_aplicar` al invocar `aprobarResolucionDePago`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_aprobarResolucionDePago",
+      "campos": [
+        {
+          "nombre": "resolucionId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro resolucionId"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "resolucionId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Aprobada y ejecutada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "aporte-mora-cobertura",
+      "nombre": "Del aporte del período a la mora, el recargo y la declaración de incumplimiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "aportes-rechazarResolucionDePago",
+    "servicio": "aportes",
+    "metodo": "POST",
+    "ruta": "/pagos/sin-aplicar/resoluciones/{resolucionId}/rechazo",
+    "operationId": "rechazarResolucionDePago",
+    "modulo": "aportes",
+    "cu": null,
+    "proposito": "Rechazar la propuesta de otra persona",
+    "explicacionNegocio": "El pago sigue pendiente y se puede proponer otra cosa.",
+    "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `rechazarResolucionDePago`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "aportes",
+        "tabla": "pago",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `pago` al invocar `rechazarResolucionDePago`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "pago_sin_aplicar",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `pago_sin_aplicar` al invocar `rechazarResolucionDePago`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "resolucion_pago_sin_aplicar",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `resolucion_pago_sin_aplicar` al invocar `rechazarResolucionDePago`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRechazoDeResolucion",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Rechazada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "aporte-mora-cobertura",
+      "nombre": "Del aporte del período a la mora, el recargo y la declaración de incumplimiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "aportes-listarWebhooksRecibidos",
     "servicio": "aportes",
     "metodo": "GET",
@@ -1144,7 +1600,7 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: PROCESADO, DUPLICADO, DESCARTADO",
+          "validacion": "@NotNull / Requerido; Valores: PROCESADO, DUPLICADO, DESCARTADO, SIN_APLICAR",
           "descripcion": "Campo estado de la operación"
         },
         {
@@ -1169,7 +1625,7 @@
           ],
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "por que se descarto; null cuando el estado no es DESCARTADO"
+          "descripcion": "por que se descarto o quedo sin aplicar; null en los demas estados"
         }
       ]
     },
@@ -1184,7 +1640,7 @@
       {
         "codigo": "EXITO",
         "http": 200,
-        "condicion": "Evento recibido: PROCESADO (primera vez, pago conciliado), DUPLICADO (mismo resultado que la primera entrega) o DESCARTADO (firma valida pero la regla de negocio lo rechaza: pago no encontrado o monto distinto)",
+        "condicion": "Evento recibido: PROCESADO (primera vez, pago conciliado), DUPLICADO (mismo resultado que la primera entrega), SIN_APLICAR (4.2.0: la plata entro y quedo registrada, pero no corresponde a ninguna cuota que la admita; la resuelve Tesoreria) o DESCARTADO (firma valida, pero el cuerpo es ilegible o el aviso no confirma un pago: un rechazo o un vencimiento no mueven dinero)",
         "siguiente": "Respuesta de la operación"
       },
       {
@@ -1427,6 +1883,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo vence de la operación"
+        },
+        {
+          "nombre": "pagoEnProceso",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "3.0.0 · Viene siempre (opcional por la misma razon que `estadoPago`). La persona ya mando a pagarla con su saldo y falta el debito: no se puede pagar otra vez. Se lee junto con `estado`: si es false, `estado` ya es el definitivo."
         }
       ]
     },
@@ -1443,7 +1906,8 @@
         "moneda": {}
       },
       "estado": "ANULADO",
-      "vence": "2026-10-20"
+      "vence": "2026-10-20",
+      "pagoEnProceso": true
     },
     "decisiones": [
       {
@@ -1677,6 +2141,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo activo de la operación"
+        },
+        {
+          "nombre": "disponible",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "2.4.0 · si es false, encenderlo se rechaza con AP-CU21-16 y la app no lo ofrece."
         }
       ]
     },
@@ -1685,7 +2156,8 @@
     },
     "payloadRespuesta": {
       "participanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "activo": true
+      "activo": true,
+      "disponible": true
     },
     "decisiones": [
       {
@@ -1725,7 +2197,7 @@
     "modulo": "aportes",
     "cu": null,
     "proposito": "Encender o apagar el pago automatico de la cuota con el saldo de la billetera",
-    "explicacionNegocio": "Idempotente: repetir el mismo valor deja la misma preferencia. Encendido, al VENCER la fecha limite de pago un trabajo cobra la cuota COMPLETA con el saldo de la billetera, solo si el saldo la cubre (nunca parcial); si no alcanza, la cuota sigue por el camino normal (pago manual y mora). Solo la persona titular de la participacion: la ajena es 404 sin cuerpo y no se escribe nada. Cuerpo cerrado: un campo no declarado es 400.",
+    "explicacionNegocio": "Idempotente: repetir el mismo valor deja la misma preferencia. Encendido, al VENCER la fecha limite de pago un trabajo cobra la cuota COMPLETA con el saldo de la billetera, solo si el saldo la cubre (nunca parcial); si no alcanza, la cuota sigue por el camino normal (pago manual y mora). Solo la persona titular de la participacion: la ajena es 404 sin cuerpo y no se escribe nada. Cuerpo cerrado: un campo no declarado es 400. Encenderlo pide segundo factor (3.0.0): sin el, AP-CU21-13; si no vale, o es anterior al ultimo cambio de la preferencia, AP-CU21-14.",
     "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `fijarMiPagoAutomatico`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -1775,6 +2247,20 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo activo de la operación"
+        },
+        {
+          "nombre": "cuentaBilleteraId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La billetera que nombra la confirmacion. Solo sirve para comprobarla"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "El JWT de step-up (`proposito: PAGO_AUTOMATICO`)"
         }
       ]
     },
@@ -1794,15 +2280,25 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo activo de la operación"
+        },
+        {
+          "nombre": "disponible",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "2.4.0 · si es false, encenderlo se rechaza con AP-CU21-16 y la app no lo ofrece."
         }
       ]
     },
     "payloadEjemplo": {
-      "activo": true
+      "activo": true,
+      "cuentaBilleteraId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "evidenciaMfa": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "participanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "activo": true
+      "activo": true,
+      "disponible": true
     },
     "decisiones": [
       {
@@ -2129,6 +2625,30 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU21-17",
+        "http": null,
+        "condicion": "GRUPO_POSTERIOR_A_LA_CLAVE · RESERVADO para la espera tras recuperar la clave; hoy no se emite",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU21-18",
+        "http": null,
+        "condicion": "PAGO_EN_PROCESO · AP-CU21-19 SALDO_COMPROMETIDO: tampoco",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU21-19",
+        "http": null,
+        "condicion": "SALDO_COMPROMETIDO · el saldo no alcanza para esta y para otra que esta en proceso (3.0.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU21-16",
+        "http": null,
+        "condicion": "PAGO_AUTOMATICO_NO_DISPONIBLE · todavia no cobra ninguna cuota: no se deja encender (2.4.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU21-04",
         "http": null,
         "condicion": "PERIODO_CERRADO · el periodo del grupo ya no admite cobros",
@@ -2149,7 +2669,7 @@
       {
         "codigo": "AP-CU21-07",
         "http": null,
-        "condicion": "NO_VERIFICABLE · grupos no contesta al verificarla: se deniega",
+        "condicion": "NO_VERIFICABLE · AP-CU21-16 PAGO_AUTOMATICO_NO_DISPONIBLE",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -3182,7 +3702,7 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: PROCESADO, DUPLICADO, DESCARTADO",
+          "validacion": "@NotNull / Requerido; Valores: PROCESADO, DUPLICADO, DESCARTADO, SIN_APLICAR",
           "descripcion": "Campo estado de la operación"
         },
         {
@@ -3453,7 +3973,7 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: PROCESADO, DUPLICADO, DESCARTADO",
+          "validacion": "@NotNull / Requerido; Valores: PROCESADO, DUPLICADO, DESCARTADO, SIN_APLICAR",
           "descripcion": "Campo estado de la operación"
         },
         {
@@ -34957,7 +35477,7 @@
           "tipo": "LigaduraDeRetiro",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "F1.L4.M17 (desde 2.1.0, aditivo): con `proposito: RETIRO` y, desde 2.7.0, con PAGO_QR, TRANSFERENCIA y COMPRA (ahi es obligatoria e `instrumentoDestinoId` es el `destinoDeConfirmacion` de nucleo-financiero). Liga la evidencia a UN retiro: la cuenta de la billetera, el instrumento de destino, el monto exacto con su moneda y la clave de idempotencia con que se va a enviar. Identidad firma la huella SHA-256 de esos cinco valores en el claim `ligadura` y `nucleo-financiero` la recalcula con el retiro que ejecuta (contratos/pactos/nucleo-financiero-identidad-step-up-ligado-al-retiro.json): la evidencia obtenida para un retiro de 10 BOB no sirve para uno de 1000 BOB ni para otro destino. Sin `ligadura`, la evidencia v1 de siempre. Los cinco campos juntos o ninguno; con CAMBIO_CUENTA o ADMIN responde 422 AP-CU04-12."
+          "descripcion": "F1.L4.M17 (desde 2.1.0, aditivo): con `proposito: RETIRO` y, desde 2.7.0, con PAGO_QR, TRANSFERENCIA y COMPRA (ahi es obligatoria e `instrumentoDestinoId` es el `destinoDeConfirmacion` de nucleo-financiero), PAGO_CUOTA (la obligacion), PAGO_AUTOMATICO (el participante) y COMPRA_EN_MERCADO (la oferta). Liga la evidencia a UN retiro: la cuenta de la billetera, el instrumento de destino, el monto exacto con su moneda y la clave de idempotencia con que se va a enviar. Identidad firma la huella SHA-256 de esos cinco valores en el claim `ligadura` y `nucleo-financiero` la recalcula con el retiro que ejecuta (contratos/pactos/nucleo-financiero-identidad-step-up-ligado-al-retiro.json): la evidencia obtenida para un retiro de 10 BOB no sirve para uno de 1000 BOB ni para otro destino. Sin `ligadura`, la evidencia v1 de siempre. Los cinco campos juntos o ninguno; con CAMBIO_CUENTA o ADMIN responde 422 AP-CU04-12."
         }
       ]
     },
@@ -53606,6 +54126,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Lo que la persona confirmo. La publicacion y el negocio los pone publicidad de SUS datos, no de lo que mando la app."
+        },
+        {
+          "nombre": "confirmacionDeMercado",
+          "tipo": "ConfirmacionDeMercado",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo confirmacionDeMercado de la operación"
         }
       ]
     },
@@ -53657,6 +54184,9 @@
       "confirmacionDeCompra": {
         "publicacionId": {},
         "claveDeCompra": {},
+        "evidenciaMfa": {}
+      },
+      "confirmacionDeMercado": {
         "evidenciaMfa": {}
       }
     },

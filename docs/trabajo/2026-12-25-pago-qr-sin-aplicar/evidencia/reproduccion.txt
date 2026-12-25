@@ -1,0 +1,6 @@
+# Servicio aportes real (imagen de esta rama antes del arreglo), PostgreSQL real, aviso firmado por HTTP. Datos sinteticos.
+orden vencida, cuota pendiente: 200 {"estado":"DESCARTADO","motivo":"la orden esta vencida o ya no esta abierta"}
+  cuota PENDIENTE, pagada 0.00 · pagos 0 · eventos publicados 0
+dos QR vigentes de la misma cuota, los dos pagados:
+  el primero: PROCESADO
+  el segundo: 200 {"estado":"DESCARTADO","motivo":"la obligacion no admite este pago"} · pagos registrados 1 (500.00), entraron 1000.00

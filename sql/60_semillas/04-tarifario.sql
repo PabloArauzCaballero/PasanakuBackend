@@ -8,6 +8,7 @@ INSERT INTO catalogo_hecho_generador (codigo, descripcion, entidad_evento, campo
   ('RECARGA_ACREDITADA', 'El usuario cargó saldo en su billetera', 'orden_recarga', 'monto_bruto', 'RECARGA', '10', TRUE),
   ('RETIRO_EJECUTADO', 'El usuario retiró saldo de su billetera', 'orden_retiro', 'monto_solicitado', 'RETIRO', '10', TRUE),
   ('TRANSFERENCIA_EJECUTADA', 'Transferencia entre billeteras', 'transferencia_p2p', 'monto', 'TRANSFERENCIA', '10', TRUE),
+  ('COMPRA_A_ALIADO', 'Una compra en la tienda se entregó y se le paga al negocio', 'retencion_saldo', 'monto', 'COMPRA', '10', TRUE),
   ('CICLO_INICIADO', 'Arrancó un ciclo del grupo', 'periodo', NULL, 'CICLO', '02', TRUE),
   ('PARTICIPANTE_INSCRITO', 'Un participante tomó un cupo', 'participante', NULL, 'PARTICIPANTE', '02', TRUE)
 ON CONFLICT (codigo) DO NOTHING;

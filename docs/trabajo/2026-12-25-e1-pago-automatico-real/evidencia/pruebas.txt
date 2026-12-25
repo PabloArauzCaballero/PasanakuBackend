@@ -1,0 +1,19 @@
+== El defecto, antes (ver 2026-12-25-e1-pago-automatico/evidencia/pruebas.txt) ==
+No cobraba nada; conectado contra un doble, el pago salia a nombre del proceso y la cuota quedaba PAGADO sin debito.
+
+== Regresion de aportes: check webTest integrationTest contractTest y cobertura ==
+unitarias 139 · web 156 · barrido 4 · integracion 384 · contrato 6 -> 0 fallas, 0 omitidas
+BUILD SUCCESSFUL in 3m 12s
+
+== Esquema: sobre una base con el de #1052, y despues el de esta rama, dos veces ==
+aplicar 1 rc=0
+aplicar 2 rc=0
+ encendido_por   | uuid   (opcional)
+
+== Generados y verificadores == rc=0 · clientes Dart y simulado sin desfase
+
+== Avisos solo del primer fallo y del ultimo intento (cambio posterior) ==
+./gradlew :servicios:aportes:{check,webTest,integrationTest,contractTest,sagaTest}
+unitarias 139 · web 156 · barrido 4 · integracion 387 · contrato 6 -> 0 fallas, 0 omitidas
+BUILD SUCCESSFUL in 3m 16s
+CU21PagoAutomaticoTest: 7 pruebas, 0 fallas

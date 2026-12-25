@@ -3,6 +3,7 @@ package bo.aportaya.nucleofinanciero.socios.infraestructura;
 import bo.aportaya.nucleofinanciero.socios.dominio.RepresentacionDeSocios;
 import bo.aportaya.nucleofinanciero.socios.dominio.RolDelSocio;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import java.net.http.HttpClient;
 import java.time.Duration;
@@ -83,6 +84,10 @@ public class RepresentacionPorHttp implements RepresentacionDeSocios {
         return new NoVerificable(falla.getClass().getSimpleName());
     }
 
-    /** El esquema {@code Representacion} de publicidad 1.4.0. */
+    /**
+     * El esquema {@code Representacion} de publicidad 1.4.0. Ignora lo que no usa A PROPOSITO: el JSON del servicio es estricto,
+     * y un campo que publicidad agregue dejaria a todos los negocios sin portal.
+     */
+    @JsonIgnoreProperties(ignoreUnknown = true)
     record Cuerpo(UUID socioId, UUID usuarioId, RolDelSocio rol, String estadoSocio) {}
 }

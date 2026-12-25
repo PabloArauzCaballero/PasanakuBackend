@@ -128,6 +128,7 @@ public class CU100SimularPagosDePasarela {
         PROCESADO,
         DUPLICADO,
         DESCARTADO,
+        SIN_APLICAR,
         NO_ES_DEL_PERIODO
     }
 

@@ -111,6 +111,8 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/03_aportes_pagos_qr/movimiento_bancario.sql
 \ir 10_tablas/03_aportes_pagos_qr/conciliacion.sql
 \ir 10_tablas/03_aportes_pagos_qr/excepcion_conciliacion.sql
+\ir 10_tablas/03_aportes_pagos_qr/pago_sin_aplicar.sql
+\ir 10_tablas/03_aportes_pagos_qr/resolucion_pago_sin_aplicar.sql
 \ir 10_tablas/03_aportes_pagos_qr/webhook_pasarela.sql
 \ir 10_tablas/03_aportes_pagos_qr/webhook_clave.sql
 \ir 10_tablas/03_aportes_pagos_qr/tipo_cambio.sql

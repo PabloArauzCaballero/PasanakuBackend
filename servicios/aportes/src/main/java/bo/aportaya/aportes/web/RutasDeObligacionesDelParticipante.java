@@ -1,9 +1,10 @@
 package bo.aportaya.aportes.web;
 
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
-import bo.aportaya.aportes.aplicacion.CU21PagarConSaldo;
 import bo.aportaya.aportes.aplicacion.ConsultarObligacionesDelParticipante;
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
+import bo.aportaya.aportes.aplicacion.PagarCuotaConfirmada;
+import bo.aportaya.aportes.dominio.ObligacionAPagar;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
@@ -26,7 +27,7 @@ abstract class RutasDeObligacionesDelParticipante extends RutasDelCobroDeAportes
             CU21CobrarAporte cu21,
             SesionDeLaPeticion sesion,
             HechosDeGrupos grupos,
-            CU21PagarConSaldo conSaldo,
+            PagarCuotaConfirmada conSaldo,
             ObjectProvider<ConsultarObligacionesDelParticipante> obligacionesDelParticipante) {
         super(cu21, sesion, grupos, conSaldo);
         this.sesion = sesion;
@@ -79,8 +80,7 @@ abstract class RutasDeObligacionesDelParticipante extends RutasDelCobroDeAportes
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    private static bo.aportaya.aportes.web.generado.modelo.ObligacionDelParticipante aObligacion(
-            bo.aportaya.aportes.dominio.ObligacionAPagar o) {
+    private static bo.aportaya.aportes.web.generado.modelo.ObligacionDelParticipante aObligacion(ObligacionAPagar o) {
         var salida = new bo.aportaya.aportes.web.generado.modelo.ObligacionDelParticipante();
         salida.setObligacionId(o.id());
         salida.setGrupoId(o.grupoId());
@@ -90,6 +90,7 @@ abstract class RutasDeObligacionesDelParticipante extends RutasDelCobroDeAportes
         salida.setEstado(
                 bo.aportaya.aportes.web.generado.modelo.ObligacionDelParticipante.EstadoEnum.fromValue(o.estado()));
         salida.setVence(o.vence());
+        salida.setPagoEnProceso(o.pagoEnProceso());
         return salida;
     }
 }

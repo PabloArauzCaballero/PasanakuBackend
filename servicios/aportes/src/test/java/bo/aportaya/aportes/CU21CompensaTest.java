@@ -35,7 +35,7 @@ class CU21CompensaTest extends BaseDeCompensacion {
         assertThat(pagosVigentes(c.obligacion())).isEqualByComparingTo(pagadoDe(c.obligacion()));
         assertThat(eventos("aportes.aporte_compensado", c.obligacion())).isEqualTo(1);
         assertThat(contar(
-                        "SELECT count(*)::int FROM comun.bitacora_evento WHERE entidad = 'pago' AND entidad_id = ?",
+                        "SELECT count(*)::int FROM comun.bitacora_evento WHERE entidad = 'pago' AND entidad_id = ? AND valor_nuevo->>'estado' = 'REVERSADO'",
                         c.pago()))
                 .isEqualTo(1);
         System.out.println("COMPENSA | pago=" + c.pago() + " ACREDITADO -> " + estadoDelPago(c.pago())
