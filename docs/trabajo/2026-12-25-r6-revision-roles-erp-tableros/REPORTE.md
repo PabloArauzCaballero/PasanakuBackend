@@ -1,4 +1,4 @@
-> **AVANCE: 75 / 78 — 96,2 %.**
+> **AVANCE: 76 / 79 — 96,2 %.**
 
 # Reporte — Revisión R6: roles, ERP comercial y tableros
 
@@ -69,7 +69,7 @@
 | H3.S1.M60 | E13 -h15 1b10c18fd y -h20 01eb73241 | -h15: 32, 55, 18, 70 y 11; -h20: 69, 160, 184, 7, 70 y 11; 0 fallas | Aprobadas |
 | H3.S1.M61 | E13 -h18, hasta 4793d86eb | auditoría 121 y 101, comun-dominio 139, cumplimiento 27, entregas 26, 0 fallas; ataque propio de textos y valores | Aprobada; ca8a60863 se había rechazado |
 | H3.S1.M62 | #1078 de E11, 59dcdde74, en lugar de R1 | todos los órdenes de llegada de 2, 3 y 4 avisos; grupos 43, 154 y 10, 0 fallas | Aprobada |
-| H3.S1.M63 | #1081 de E1, ba753c659 y unión 2a9b72914 | ba753c659: 5 y 22, 0 fallas; la unión, solo leída | Aprobadas |
+| H3.S1.M63 | #1081 de E1, ba753c659 y unión 2a9b72914 | ba753c659: 5 y 22; la unión, primero aprobada solo leyéndola y después ejecutada: núcleo 935, 172, 14 y 16, cumplimiento 423, 48, 141 y 2; 0 fallas | Aprobadas |
 | H3.S1.M64 | E7, reemplazos (64-A), 8c067005a | garantía 129, 239 y 95, 0 fallas; ataque original repetido | Aprobada solo esa parte |
 | H3.S1.M65 | #1088 de E5, f15955991 | 156, 30, 33, 120 y 14, 0 fallas; ataque propio repetido | Aprobada; 9c48d2701 se había rechazado |
 | H3.S1.M66 | #1061 de E1, 4ab0eb354, en lugar de R1 | aportes 221 y 140, 0 fallas; ataque propio repetido | Aprobada; 7c27cee2b se había rechazado |
@@ -78,6 +78,7 @@
 | H3.S1.M69 | #1082 de E13 unida, 282f9922f | 98 permisos y 310 asignaciones sin pérdidas; 13 pares, ningún cargo con los dos lados; CU-08 100, 0 fallas | Aprobada |
 | H3.S1.M70 | E18, segunda entrega, 958cae3c y eeabc58c3 | 60 historias con 300 formularios, ninguno de más ni de menos; cumplimiento 60, 470 y 141; núcleo 628; 0 fallas | Aprobadas; falta R4 |
 | H3.S1.M71 | Condición 121 de E15, 938392c84 | 25 facturas en desorden y con seis hilos, 0 diferencias; núcleo 221 y 194, 0 fallas | Aprobada; importes R1 |
+| H3.S1.M72 | E13 -h22, 3eec6ae3a, sus dos commits | semillas 314 a 322 sin pérdidas e idempotentes; 3 millones de textos sin diferencias; 0 fallas en 7 módulos; 12 capturas miradas, servidor simulado | Aprobada; falta R4 por la unión -h21 |
 
 ## A medias
 ninguna
@@ -94,7 +95,7 @@ La salida literal no se publica: el repositorio es público y hay correcciones e
 La rama base de T1 (#989), la suite completa de identidad, servicios completos levantados, gateway, pantallas, correos y tableros.
 
 ## Desvíos del plan
-Se agregaron H1.S1.M4, y H3.S1.M4 a M71 (M36 y M64, de E7, M41, M44, M45, M58, M59, M62 y M66 a pedido de la orquestadora). La aprobación de M19 se retiró en M20, y la de M26 en M31: no se habían ejecutado las pruebas de arranque de los servicios. La orquestadora pasó a R5 las partes 6 y 7 de E16. En M22, M23 y M24 la base local quedó con un esquema de otro commit: solo afecta a la generación de clases jOOQ; M23 y M25 se repitieron con el esquema correcto, M22 no depende de él y M24 no usa base. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
+Se agregaron H1.S1.M4, y H3.S1.M4 a M72 (M36 y M64, de E7, M41, M44, M45, M58, M59, M62 y M66 a pedido de la orquestadora). La aprobación de M19 se retiró en M20, y la de M26 en M31: no se habían ejecutado las pruebas de arranque de los servicios. La orquestadora pasó a R5 las partes 6 y 7 de E16. En M22, M23 y M24 la base local quedó con un esquema de otro commit: solo afecta a la generación de clases jOOQ; M23 y M25 se repitieron con el esquema correcto, M22 no depende de él y M24 no usa base. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
 
 ## Riesgos residuales
 Hay hallazgos sin corregir en `dev`, comunicados a la orquestadora. El detalle se agrega cuando estén corregidos.

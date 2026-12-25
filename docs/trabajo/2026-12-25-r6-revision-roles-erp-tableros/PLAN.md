@@ -105,7 +105,7 @@ HECHO significa ataque ejecutado, no defensa correcta. El detalle se comparte so
 | H3.S1.M60 | E13 -h15 1b10c18fd y -h20 01eb73241 | Veredicto enviado: Aprobadas | -h15: 32, 55, 18, 70 y 11; -h20: 69, 160, 184, 7, 70 y 11; 0 fallas | HECHO |
 | H3.S1.M61 | E13 -h18, hasta 4793d86eb | Veredicto enviado: Aprobada; ca8a60863 se había rechazado | auditoría 121 y 101, comun-dominio 139, cumplimiento 27, entregas 26, 0 fallas; ataque propio de textos y valores | HECHO |
 | H3.S1.M62 | #1078 de E11, 59dcdde74, en lugar de R1 | Veredicto enviado: Aprobada | todos los órdenes de llegada de 2, 3 y 4 avisos; grupos 43, 154 y 10, 0 fallas | HECHO |
-| H3.S1.M63 | #1081 de E1, ba753c659 y unión 2a9b72914 | Veredicto enviado: Aprobadas | ba753c659: 5 y 22, 0 fallas; la unión, solo leída | HECHO |
+| H3.S1.M63 | #1081 de E1, ba753c659 y unión 2a9b72914 | Veredicto enviado: Aprobadas | ba753c659: 5 y 22; la unión, primero aprobada solo leyéndola y después ejecutada: núcleo 935, 172, 14 y 16, cumplimiento 423, 48, 141 y 2; 0 fallas | HECHO |
 | H3.S1.M64 | E7, reemplazos (64-A), 8c067005a | Veredicto enviado: Aprobada solo esa parte | garantía 129, 239 y 95, 0 fallas; ataque original repetido | HECHO |
 | H3.S1.M65 | #1088 de E5, f15955991 | Veredicto enviado: Aprobada; 9c48d2701 se había rechazado | 156, 30, 33, 120 y 14, 0 fallas; ataque propio repetido | HECHO |
 | H3.S1.M66 | #1061 de E1, 4ab0eb354, en lugar de R1 | Veredicto enviado: Aprobada; 7c27cee2b se había rechazado | aportes 221 y 140, 0 fallas; ataque propio repetido | HECHO |
@@ -114,6 +114,7 @@ HECHO significa ataque ejecutado, no defensa correcta. El detalle se comparte so
 | H3.S1.M69 | #1082 de E13 unida, 282f9922f | Veredicto enviado: Aprobada | 98 permisos y 310 asignaciones sin pérdidas; 13 pares, ningún cargo con los dos lados; CU-08 100, 0 fallas | HECHO |
 | H3.S1.M70 | E18, segunda entrega, 958cae3c y eeabc58c3 | Veredicto enviado: Aprobadas; falta R4 | 60 historias con 300 formularios, ninguno de más ni de menos; cumplimiento 60, 470 y 141; núcleo 628; 0 fallas | HECHO |
 | H3.S1.M71 | Condición 121 de E15, 938392c84 | Veredicto enviado: Aprobada; importes R1 | 25 facturas en desorden y con seis hilos, 0 diferencias; núcleo 221 y 194, 0 fallas | HECHO |
+| H3.S1.M72 | E13 -h22, 3eec6ae3a, sus dos commits | Veredicto enviado: Aprobada; falta R4 por la unión -h21 | semillas 314 a 322 sin pérdidas e idempotentes; 3 millones de textos sin diferencias; 0 fallas en 7 módulos; 12 capturas miradas, servidor simulado | HECHO |
 | H3.S1.M1 | Ejecutar el resto de E13 | Veredicto enviado | Suite de ataques de roles, padrón y correos | BLOQUEADO |
 | H3.S1.M2 | Ejecutar el resto de E14 | Veredicto enviado | Suite de ataques del ERP | BLOQUEADO |
 | H3.S1.M3 | Ejecutar el resto de E16 | Veredicto enviado | Suite de ataques de tableros | BLOQUEADO |
