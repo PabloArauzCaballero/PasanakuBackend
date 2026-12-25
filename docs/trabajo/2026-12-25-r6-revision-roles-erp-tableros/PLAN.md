@@ -55,6 +55,10 @@ HECHO significa ataque ejecutado, no defensa correcta. El detalle se comparte so
 | H3.S1.M10 | E13, permisos y control de rutas en 3febc0677 | Veredicto enviado | Siembra en base poblada y rutas de prueba → no aprobado, detalle reservado | HECHO |
 | H3.S1.M11 | E16, CSV en 00ed94ab0 y PDF en f8eea730f | Veredicto enviado | Suite de `comun-documentos`, apertura en una planilla y PDF mirado → aprobados | HECHO |
 | H3.S1.M12 | E16, ADR-098 en 0c14d5e4c | Veredicto enviado | Lectura del diseño contra la lista de ataques → aprobado | HECHO |
+| H3.S1.M13 | E13, padrón y avisos corregidos en d32d9e38f y permisos en 9f6095c51 | Veredicto enviado | Ataques repetidos y pruebas dirigidas → aprobados | HECHO |
+| H3.S1.M14 | E13, segunda persona para dar un rol en 6d7af26e2 | Veredicto enviado | Diez ataques al caso de uso → no aprobado, detalle reservado | HECHO |
+| H3.S1.M15 | E16, documentos en 3da62db0e | Veredicto enviado | Archivos abiertos y salidas lentas → no aprobado, detalle reservado | HECHO |
+| H3.S1.M16 | E16, días recuperados en 39c8d65c7 | Veredicto enviado | Pruebas dirigidas y arranque de kyc → aprobado | HECHO |
 | H3.S1.M1 | Ejecutar el resto de E13 | Veredicto enviado | Suite de ataques de roles, padrón y correos | BLOQUEADO |
 | H3.S1.M2 | Ejecutar el resto de E14 | Veredicto enviado | Suite de ataques del ERP | BLOQUEADO |
 | H3.S1.M3 | Ejecutar el resto de E16 | Veredicto enviado | Suite de ataques de tableros | BLOQUEADO |
