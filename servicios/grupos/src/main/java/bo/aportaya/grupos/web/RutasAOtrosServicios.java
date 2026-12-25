@@ -10,6 +10,7 @@ import bo.aportaya.grupos.web.generado.modelo.ActividadEnGrupos;
 import bo.aportaya.grupos.web.generado.modelo.AliasResuelto;
 import bo.aportaya.grupos.web.generado.modelo.PaqueteDelSorteo;
 import bo.aportaya.grupos.web.generado.modelo.TitularDelParticipante;
+import bo.aportaya.grupos.web.generado.modelo.TitularDelTurno;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.Publico;
@@ -118,6 +119,14 @@ abstract class RutasAOtrosServicios extends RutasDelGrupo {
     public ResponseEntity<TitularDelParticipante> consultarTitularDelParticipante(UUID participanteId) {
         Traza.marcarCasoDeUso("CU-25", participanteId.toString());
         return respuestas.consultarTitularDelParticipante(participanteId, sesion.actual());
+    }
+
+    /** Quien es hoy el dueño de un turno: solo la identidad de servicio de entregas, antes de pagar (regla 98.6). */
+    @Override
+    @Permiso("SERVICIO_ENTREGAS")
+    public ResponseEntity<TitularDelTurno> consultarTitularDelTurno(UUID turnoId) {
+        Traza.marcarCasoDeUso("CU-22", turnoId.toString());
+        return respuestas.consultarTitularDelTurno(turnoId, sesion.actual());
     }
 
     /** Deprecada (ADR-059): solo sirve a los sorteos historicos, que conservan su orden. */

@@ -15,6 +15,8 @@ import bo.aportaya.entregas.aplicacion.PasosDeEntregaAutomatica.Pendiente;
 import bo.aportaya.entregas.dominio.FondeoDelPozo;
 import bo.aportaya.entregas.dominio.puertos.MetodoDeDesembolso;
 import bo.aportaya.entregas.dominio.puertos.RecaudoDelPozo;
+import bo.aportaya.entregas.dominio.puertos.TitularDelTurno;
+import bo.aportaya.entregas.dominio.puertos.TitularDelTurno.Respuesta;
 import bo.aportaya.entregas.infraestructura.SagaDeEntregaAutomaticaRepositorio.Saga;
 import bo.aportaya.entregas.infraestructura.TurnoDelGrupoRepositorio.Turno;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -38,6 +40,10 @@ import org.mockito.ArgumentCaptor;
  */
 class EntregaAutomaticaTest {
 
+    private static final UUID TITULAR = UUID.randomUUID();
+
+    private static final TitularDelTurno CON_DUENO = turno -> Optional.of(new Respuesta(Optional.of(TITULAR)));
+
     private static final UUID GRUPO = UUID.randomUUID();
     private static final UUID PERIODO = UUID.randomUUID();
     private static final UUID TURNO = UUID.randomUUID();
@@ -57,24 +63,17 @@ class EntregaAutomaticaTest {
     }
 
     /** DOBLE del puerto {@link MetodoDeDesembolso} con la PROPUESTA del diseño (DECISION_REQUIRED). */
-    private static final class MetodoPorCuentaVerificada implements MetodoDeDesembolso {
-        Optional<String> respuesta = Optional.of("BILLETERA_MOVIL");
+    private Optional<String> metodoElegido = Optional.of("BILLETERA_MOVIL");
 
-        @Override
-        public Optional<String> para(UUID beneficiarioParticipanteId) {
-            return respuesta;
-        }
-    }
-
-    private final MetodoPorCuentaVerificada metodo = new MetodoPorCuentaVerificada();
+    private final MetodoDeDesembolso metodo = beneficiario -> metodoElegido;
     private final PasosDeEntregaAutomatica pasos = mock(PasosDeEntregaAutomatica.class);
     private final RegistroDelFondeo registro = mock(RegistroDelFondeo.class);
     private final Aportes aportes = new Aportes();
     /** DOBLE del paso que sigue al fondeo (se prueba en CU133DesembolsoAutomatico*Test). */
     private final DesembolsoAutomatico desembolso = mock(DesembolsoAutomatico.class);
 
-    private final EntregaAutomatica automatica =
-            new EntregaAutomatica(pasos, new CU22EntregarPozoCompleto(aportes, registro), RELOJ, metodo, desembolso);
+    private final EntregaAutomatica automatica = new EntregaAutomatica(
+            pasos, new CU22EntregarPozoCompleto(aportes, registro, CON_DUENO), RELOJ, metodo, desembolso);
 
     private void elDesembolsoDa(DesembolsoAutomatico.Resultado resultado) {
         when(desembolso.avanzar(any(), eq(PERIODO), eq("BILLETERA_MOVIL"), eq(CORRELACION)))
@@ -91,7 +90,7 @@ class EntregaAutomaticaTest {
     }
 
     private static Optional<Turno> turnoDe(UUID grupo) {
-        return Optional.of(new Turno(TURNO, grupo, PERIODO, UUID.randomUUID(), UUID.randomUUID(), 1));
+        return Optional.of(new Turno(TURNO, grupo, PERIODO, UUID.randomUUID(), TITULAR, 1));
     }
 
     private void aportesConfirma(UUID grupo, String confirmado) {
@@ -263,7 +262,7 @@ class EntregaAutomaticaTest {
     @DisplayName("limite: sin cuenta verificada todavia no hay metodo: la saga espera y no se fondea")
     void sinMetodoEspera() {
         hayAviso(turnoDe(GRUPO));
-        metodo.respuesta = Optional.empty();
+        metodoElegido = Optional.empty();
 
         assertThat(automatica.avanzar(PERIODO)).isEqualTo(Resultado.ESPERA_METODO);
         assertThat(aportes.consultas).hasValue(0);
@@ -275,7 +274,7 @@ class EntregaAutomaticaTest {
     @DisplayName("invalido: un metodo fuera del contrato del puerto rechaza la saga y no fondea")
     void metodoFueraDelContrato() {
         hayAviso(turnoDe(GRUPO));
-        metodo.respuesta = Optional.of("EFECTIVO_ORGANIZADOR");
+        metodoElegido = Optional.of("EFECTIVO_ORGANIZADOR");
 
         assertThat(automatica.avanzar(PERIODO)).isEqualTo(Resultado.RECHAZADO);
         verify(registro, never()).refondear(any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyBoolean());

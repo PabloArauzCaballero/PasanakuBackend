@@ -99,6 +99,9 @@ DE_DESARROLLO = {
     # servicio no emite/valida. En el entorno desplegado las pone el almacen de secretos.
     "INVITACIONES_CLAVE": "invitaciones-local-no-es-la-de-produccion-0001",
     "QR_INTERNO_CLAVE": "qr-interno-local-no-es-el-de-produccion-0001",
+    # identidad y notificaciones: cifra el correo confirmado que viaja en el evento. La misma en los dos.
+    "CONTACTO_LLAVES": "1:contacto-local-no-es-la-de-produccion-0001",
+    "CONTACTO_LLAVE_VIGENTE": "1",
     # Inversiones (SINTETICO): el aliado queda DESHABILITADO. Es el unico modo que arranca en un
     # entorno productivo (GuardiaDeProduccion) y no hay aliado contratado (DR-INV-01).
     # B-20 (EJEC10) · fin de la convivencia del segundo factor de operador (autorizar entrega,
@@ -114,6 +117,7 @@ DE_DESARROLLO = {
     "ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO": "true",
     "ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO": "ach-simulado-local-no-es-el-de-produccion-0001",
     "ENTREGAS_ACH_SIMULADO_HABILITADO": "true",
+    "ENTREGAS_COMPLETAR_TURNOS_HABILITADO": "false",
     "INVERSIONES_ALIADO_MODO": "deshabilitado",
     # Inversiones NUEVAS apagadas en todos los ambientes (decision del usuario 2026-12-25, ADR-094). No frena rescates.
     "INVERSIONES_ORDENES_HABILITADAS": "${INVERSIONES_ORDENES_HABILITADAS:-false}",
@@ -315,6 +319,7 @@ DE_DESARROLLO = {
     "TIPO_CAMBIO_BCB_URL": "https://www.bcb.gob.bo/",
     "TIPO_CAMBIO_BCB_CRON": "0 0 8,12 * * *",
     "APERTURA_CONSUMO_HABILITADO": "true",
+    "TURNOS_ENTREGADOS_CONSUMO_HABILITADO": "true",
     # nucleo-financiero · consumo de aportes.aporte_cobrado (debita al participante, acredita al grupo, asienta en el mayor):
     # ENCENDIDO. Sin el, el aporte queda PAGADO en `aportes` y no mueve billetera ni mayor.
     "CONSUMO_DE_APORTES_HABILITADO": "true",
@@ -401,6 +406,7 @@ COMUNES_DESPLEGADO = {
     "ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO": "${ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO:-false}",
     "ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO": "${ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO:-}",
     "ENTREGAS_ACH_SIMULADO_HABILITADO": "${ENTREGAS_ACH_SIMULADO_HABILITADO:-false}",
+    "ENTREGAS_COMPLETAR_TURNOS_HABILITADO": "${ENTREGAS_COMPLETAR_TURNOS_HABILITADO:-false}",
 }
 
 DE_ENTORNO = {
@@ -457,6 +463,9 @@ DE_ENTORNO = {
     # Secretos nuevos: se cargan en Coolify; el servicio no levanta sin ellos (regla 90.3.4).
     "INVITACIONES_CLAVE": "${INVITACIONES_CLAVE}",
     "QR_INTERNO_CLAVE": "${QR_INTERNO_CLAVE}",
+    # Opcional: sin ella los servicios arrancan, lo avisan y los avisos por correo no salen.
+    "CONTACTO_LLAVES": "${CONTACTO_LLAVES:-}",
+    "CONTACTO_LLAVE_VIGENTE": "${CONTACTO_LLAVE_VIGENTE:-}",
     # Inversiones queda con el aliado DESHABILITADO hasta que exista uno contratado (DR-INV-01).
     "INVERSIONES_ALIADO_MODO": "deshabilitado",
     # Inversiones NUEVAS apagadas en todos los ambientes (decision del usuario 2026-12-25, ADR-094). No frena rescates.
@@ -645,6 +654,7 @@ DE_ENTORNO = {
     "TIPO_CAMBIO_BCB_URL": "${TIPO_CAMBIO_BCB_URL:-https://www.bcb.gob.bo/}",
     "TIPO_CAMBIO_BCB_CRON": "${TIPO_CAMBIO_BCB_CRON:-0 0 8,12 * * *}",
     "APERTURA_CONSUMO_HABILITADO": "${APERTURA_CONSUMO_HABILITADO:-true}",
+    "TURNOS_ENTREGADOS_CONSUMO_HABILITADO": "${TURNOS_ENTREGADOS_CONSUMO_HABILITADO:-true}",
     "CONSUMO_DE_APORTES_HABILITADO": "${CONSUMO_DE_APORTES_HABILITADO:-true}",
     "COMPENSACION_CONSUMO_HABILITADO": "${COMPENSACION_CONSUMO_HABILITADO:-true}",
     "APORTES_PASARELA_MODO": "${APORTES_PASARELA_MODO:-simulada}",
