@@ -200,6 +200,9 @@ paths:
         revoca la familia y la sesion (R-SEG-09); dos usos casi simultaneos del mismo
         refresh (ventana de gracia corta) responden 401 sin revocar. Sin credencial,
         vencida, revocada o reusada -> 401.
+      # Triple factor (2026-12-25, sin cambio de forma ni de codigo): si el titular tiene una asignacion SUPER_ADMIN
+      # vigente otorgada despues de iniciada la sesion, la sesion nunca acredito clave + codigo de correo + TOTP como
+      # SUPER_ADMIN; se revoca (motivo TRIPLE_FACTOR_REQUERIDO) y responde el mismo 401 AP-SES-01. Ver CU-04.
       requestBody:
         required: false
         content:
@@ -213,7 +216,7 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaRenovacion' }
         '401':
           $ref: '#/components/responses/NoAutenticado'
-          # AP-SES-01 sin refresh valido (ausente, vencido, revocado o reusado)
+          # AP-SES-01 sin refresh valido (ausente, vencido, revocado o reusado) o sesion previa al SUPER_ADMIN
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU04-08 POLITICA_FALTANTE: no hay fila REFRESCO_SESION en politica_token

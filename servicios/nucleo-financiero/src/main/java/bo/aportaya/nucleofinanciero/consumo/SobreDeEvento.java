@@ -59,6 +59,18 @@ final class SobreDeEvento {
         return cuerpo.get(campo).asText();
     }
 
+    /** Un campo de texto que los eventos anteriores a el no traen: vacio si falta; en blanco se rechaza. */
+    java.util.Optional<String> opcional(String campo) {
+        JsonNode nodo = cuerpo.get(campo);
+        if (nodo == null || nodo.isNull()) {
+            return java.util.Optional.empty();
+        }
+        if (nodo.asText().isBlank()) {
+            throw new IllegalArgumentException("El campo " + campo + " viene en blanco");
+        }
+        return java.util.Optional.of(nodo.asText());
+    }
+
     /** Los elementos de un campo-lista; vacio si el evento no lo trae (eventos anteriores al campo). */
     java.util.List<JsonNode> lista(String campo) {
         JsonNode nodo = cuerpo.get(campo);
