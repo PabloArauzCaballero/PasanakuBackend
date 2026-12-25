@@ -23,7 +23,7 @@ import java.util.regex.Pattern;
  *
  * <p>Desde 2.9.0, CUENTA_DESTINO: la persona dice en que cuenta cobra. No mueve plata (monto 0.00); los cinco campos los arma y
  * los verifica {@code entregas}.
- * <p>Desde 2.27.0, tambien PAGO_CUOTA ({@code destinoId} = la obligacion; la verifica {@code aportes}), PAGO_AUTOMATICO (la
+ * <p>Desde 2.29.0, tambien PAGO_CUOTA ({@code destinoId} = la obligacion; la verifica {@code aportes}), PAGO_AUTOMATICO (la
  * participacion) y COMPRA_EN_MERCADO ({@code destinoId} = la oferta).
  *
  * <p>El texto canonico y el algoritmo son un contrato entre los dos servicios, con el mismo vector de prueba fijo de los dos

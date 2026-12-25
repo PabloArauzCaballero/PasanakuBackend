@@ -59,14 +59,14 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.24.0
+  version: 3.35.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
 
-    3.24.0 (2026-12-25) · COMPRAR EN EL MERCADO ENTRE PERSONAS PIDE SIEMPRE SEGUNDO FACTOR (decision del usuario). `retenerSaldo` con
-    motivo `COMPRA_EN_MERCADO` lleva `confirmacionDeMercado.evidenciaMfa`: desafio de identidad 2.27.0 con `proposito`
+    3.35.0 (2026-12-25) · COMPRAR EN EL MERCADO ENTRE PERSONAS PIDE SIEMPRE SEGUNDO FACTOR (decision del usuario). `retenerSaldo` con
+    motivo `COMPRA_EN_MERCADO` lleva `confirmacionDeMercado.evidenciaMfa`: desafio de identidad 2.29.0 con `proposito`
     COMPRA_EN_MERCADO y `ligadura` con `instrumentoDestinoId` = la oferta (`referenciaId`, ahora obligatoria con ese motivo) y
     `claveIdempotencia` = la `Idempotency-Key` de la retencion. Sin ella AP-CU13-12; si no vale, AP-CU13-13; no se aparta nada.
     Repetir la misma clave devuelve la misma retencion. Ningun cliente usaba ese motivo; no tiene interruptor.
