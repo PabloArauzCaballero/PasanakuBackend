@@ -23,3 +23,9 @@ ab12-sin: reinicios=1 de 12 intentos; proceso 1 = postgres
 
 ## Huerfano provocado: docker exec <c> sh -c "(sleep 1; exit 2) &", 5 veces
 sin init: 5 reinicios; con init: 0
+
+## Tres vueltas atras completas mas (caidas = acumuladas; las 4 son de los bloqueos provocados antes)
+[05:58:38] completa 1: caidas=4 sanos: 18 de 18 en 163s 
+[06:02:09] completa 2: caidas=4 sanos: 18 de 18 en 186s 
+[06:06:25] completa 3: caidas=4 sanos: 18 de 18 en 199s 
+TOTAL caidas: 4

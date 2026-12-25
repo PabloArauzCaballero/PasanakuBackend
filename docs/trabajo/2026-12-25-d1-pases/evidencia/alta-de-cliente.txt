@@ -1,0 +1,22 @@
+BIEN contratos vigentes, sin sesion HTTP 200 
+BIEN pedir el codigo del correo HTTP 202 
+BIEN confirmar el correo HTTP 200 
+BIEN crear la cuenta, con documento HTTP 202 
+BIEN la cuenta existe en la base PENDIENTE_VERIFICACION
+BIEN estado de la verificacion HTTP 200 
+BIEN foto ANVERSO HTTP 201 
+BIEN foto REVERSO HTTP 201 
+BIEN foto SELFIE HTTP 201 
+BIEN foto PERFIL_IZQUIERDO HTTP 201 
+BIEN foto PERFIL_DERECHO HTTP 201 
+BIEN ingreso de Cumplimiento HTTP 200 
+BIEN Cumplimiento aprueba HTTP 200 
+BIEN recibio su rol de cliente PARTICIPANTE
+BIEN la cuenta quedo activa 
+BIEN ingresar con la clave elegida HTTP 200 
+BIEN tiene su billetera 
+BIEN ingreso del administrador HTTP 200 
+BIEN abrir la firma del administrador HTTP 201 
+BIEN firmar HTTP 200 
+BIEN dar un rol al personal HTTP 201 
+operaciones mal: 0

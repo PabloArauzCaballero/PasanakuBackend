@@ -1,0 +1,42 @@
+# Kafka 7.7.1 -> 8.2.5 -> 7.7.1 -> 8.2.5 con los 17 servicios arriba (codigo d3d7f9ca5, datos sinteticos)
+## ensayo/kafka.sh
+topicos con oyente: 70; sin cola de error: 3
+  falta aportaya.conversaciones.evento_publicado.DLT
+  falta aportaya.conversaciones.mensaje_recibido.DLT
+  falta aportaya.identidad.aviso_de_acceso_solicitado.DLT
+   antes: topicos 370, mensajes 1740, posiciones 51
+ Container aportaya-d3-infra-kafka-1 Started 
+[06:11:57] nueva: confluentinc/cp-kafka:8.2.5, sano en 19s
+   nueva: topicos 370, mensajes 1740, posiciones 51
+   topicos que retroceden: 0; lectores que retroceden: 0; contenedores sanos: 19
+operaciones mal: 0
+ Container aportaya-d3-infra-kafka-1 Started 
+[06:13:11] vuelta: confluentinc/cp-kafka:7.7.1, sano en 19s
+   vuelta: topicos 370, mensajes 1741, posiciones 51
+   topicos que retroceden: 0; lectores que retroceden: 0; contenedores sanos: 19
+operaciones mal: 0
+ Container aportaya-d3-infra-kafka-1 Started 
+[06:14:16] nueva-otra-vez: confluentinc/cp-kafka:8.2.5, sano en 14s
+   nueva-otra-vez: topicos 370, mensajes 1761, posiciones 51
+   topicos que retroceden: 0; lectores que retroceden: 0; contenedores sanos: 19
+operaciones mal: 0
+reinicios de servicios: 0
+eventos de las bandejas de salida, por estado:
+   PUBLICADO|467
+
+## ensayo/kafka-trafico.sh, con 8.2.5
+broker: confluentinc/cp-kafka:8.2.5
+antes: mensajes y colas de error: 1762 0; asientos|movimientos|debe-haber|movs. billetera|saldo: 25|53|0.00|52|-900.00
+aportes|12
+auditoria|200
+entregas|154
+garantia|23
+grupos|26
+identidad|43
+nucleo_financiero|9
+eventos a republicar: 467
+sin publicar al cabo de 4s: 0
+despues: mensajes y colas de error: 2348 0; mayor y billetera: 25|53|0.00|52|-900.00
+particiones leidas: 51 ; atraso: 0
+mayor y billetera: IGUAL
+PASS

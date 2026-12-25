@@ -67,8 +67,12 @@
 | H3.S2.M7 | Plan de Kafka y Spring Boot | versiones, riesgo y prueba | `PLAN-ACTUALIZACIONES.md` | HECHO |
 | H3.S2.M8 | Causa del reinicio de PostgreSQL | causa demostrada | reproducirlo | HECHO |
 | H3.S2.M9 | Dueño del esquema sin superusuario | los dos casos ensayados | con y sin `BYPASSRLS` | HECHO |
-| H3.S2.M10 | Kafka 4.2.2 con los 17 servicios, y PR preparado sin abrir | 17 sanos y mensajes conservados | ensayo sobre el stack | TODO |
+| H3.S2.M10 | Kafka 8.2.5 con los 17 servicios, y PR preparado sin abrir | 17 sanos y mensajes conservados | `ensayo/kafka.sh` y `ensayo/kafka-trafico.sh` | HECHO |
 | H3.S2.M11 | Prueba intermitente `accesibilidad-teclado` del sitio público (#1024) | falla reproducida a voluntad y corregida sin reintentos ni plazos | navegador retrasado 1,5 s: antes 3 de 3 mal, después 5 de 5 bien | HECHO |
+| H3.S2.M12 | La cabecera del sitio no se mueve cuando llega la ayuda (#1027) | nada se mueve ni se desborda, en 5 anchos y 2 temas | `cabecera-estable`: 6 de 7 mal con el código viejo, 7 de 7 bien con el nuevo; capturas miradas | HECHO |
+| H3.S2.M13 | El guion del esquema frena sin `BYPASSRLS` (#1028) | la base queda idéntica | `ensayo/permiso-esquema.sh` | HECHO |
+| H3.S2.M14 | Alta de cliente completa y rol a personal, después del pase | 0 pasos mal | `ensayo/alta.py` | HECHO |
+| H3.S2.M15 | Grafana con dirección https e ingreso, preparado sin publicar | se entra solo con clave; Prometheus y Loki no se ven desde afuera | ensayo en Docker | TODO |
 
 ## H4 — Pases abiertos
 **CA:** Dado el aviso de la orquestadora, cuando se abre cada PR, entonces no tiene conflictos y su CI está en verde.

@@ -1,9 +1,9 @@
 # Las condiciones del pase, con evidencia comprobada
 
-Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 45 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8`, `main` = `38e5fe977`.
+Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 56 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8`, `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 45: 1 cerrada, 5 preparadas, 39 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 56: 1 cerrada, 6 preparadas, 49 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -45,15 +45,26 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 34 | Datos del registro validados en el servidor | Abierta | Ídem. Falta la consulta de cuentas ya cargadas | E17, operador | TEST |
 | 35 | El bloqueo por claves malas no deja afuera a la dueña | Abierta | Ídem | E17 | TEST |
 | 36 | Alarma por operación sin asiento | Abierta | Depende de #979 | E6 | TEST |
-| 37 | Kafka del servidor actualizado | Abierta | Plan y ensayo chico en `PLAN-ACTUALIZACIONES.md`. Sin fecha ni responsable | El usuario | Producción |
+| 37 | Kafka del servidor actualizado | Preparada | Ensayado con los 17 servicios, ida y vuelta. Rama `-h6`, PR sin abrir: va entre TEST y producción | Orquestadora, operador | Producción |
 | 38 | El reembolso de una cuota pagada por QR no queda EJECUTADO sin que la plata se mueva | Abierta | Lo informó E15; no lo reproduje. Falta la consulta de los ya marcados | E15 | TEST |
 | 39 | El balance incluye los asientos automáticos, también los viejos sin período | Abierta | Lo informó E15; no lo reproduje | E15 | TEST |
-| 40 | Pagar una cuota sin saldo suficiente no responde «pagado» | Abierta | Asignada a E1; no lo reproduje | E1 | TEST |
-| 41 | El dueño del esquema tiene `BYPASSRLS` o es superusuario | Preparada | Ensayado: con un dueño común sin `BYPASSRLS` las semillas ya fallan en `dev`; con `BYPASSRLS` y **sin** superusuario entra todo, E13 incluido, y se asignan roles. Falta mirar el servidor (guía, paso 2-B) | Operador, E13 | TEST y producción |
+| 40 | Pagar una cuota sin saldo suficiente no responde «pagado» | Abierta | No se cierra solo con #1022: también dos cuotas pagadas seguidas con saldo para una (otro PR de E1). No lo reproduje | E1 | TEST |
+| 41 | El dueño del esquema tiene `BYPASSRLS` o es superusuario | Preparada | Ensayado: con un dueño común sin `BYPASSRLS` las semillas ya fallan en `dev`; con `BYPASSRLS` y **sin** superusuario entra todo, E13 incluido, y se asignan roles. Quitándoselo a propósito, el guion corregido frena sin tocar nada (#1028). Falta mirar el servidor (guía, pasos 2-B y 4) | Operador, E13 | TEST y producción |
 | 42 | La devolución a quien deja un grupo se paga de verdad | Abierta | Lo informó T1; no lo reproduje. Falta la consulta de las ya anunciadas | E11 | TEST |
 | 43 | `crear-topicos.sh` crea la cola de error de todos los oyentes | Abierta | T1 lo reprodujo y tiene el arreglo sin PR. La guía crea los canales antes de los servicios (paso 5-B) | T1 | TEST |
 | 44 | Una cuenta suspendida puede pagar sus cuotas | Abierta | No lo reproduje | E17 | TEST |
 | 45 | Un reverso que dejaría a alguien en negativo queda pendiente y visible en Tesorería | Abierta | No lo reproduje | E6 | TEST |
+| 46 | Alarma si no queda ningún superusuario a quien avisar | Abierta | No lo reproduje | E6 | TEST |
+| 47 | Las rutas de dinero, accesos, tarifas y datos personales piden permiso, no rol | Abierta | Hoy 75 rutas piden rol, según la orquestadora | E13 | Producción |
+| 48 | Dar de alta a personal con permisos críticos pide una segunda persona | Abierta | Aprobada por R6 en `576f65b6f`; falta que entre a `dev` | E13 | TEST |
+| 49 | El pago automático de cuotas funciona de punta a punta, o no se puede activar | Abierta | No lo reproduje. Falta la consulta de quienes ya lo activaron | E1 | TEST |
+| 50 | El fondo de garantía de un grupo terminado con atraso, o que no arrancó, se devuelve o queda pendiente y visible | Abierta | No lo reproduje | E6 | Antes de encender el fondo de garantía |
+| 51 | Un grupo llega a su fin de verdad, y quien ya cobró no puede retirarse como si no | Abierta | No lo reproduje. Falta su consulta | E11 | TEST |
+| 52 | A quien se retira se le anulan las cuotas futuras y no cae en mora por ellas | Abierta | No lo reproduje. Falta su consulta | E11 | TEST |
+| 53 | Si se deshace el pago de una compra, el negocio deja de verla cobrada | Abierta | No lo reproduje | E3 | TEST |
+| 54 | Si `tarifas` se corta al cotizar, el cobro al negocio se retoma solo | Abierta | No lo reproduje | E3 | TEST |
+| 55 | El cierre de mes nunca sella un total distinto al del libro | Abierta | El disparador ya está en `dev`; no lo probé | E14 | TEST |
+| 56 | Quien aprueba sumar un permiso a un rol ve quiénes lo reciben, y si la lista cambió se vuelve a pedir | Abierta | No lo reproduje | E13 | TEST |
 
 ## Fuera de la lista, y también frena
 

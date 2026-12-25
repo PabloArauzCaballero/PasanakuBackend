@@ -1,8 +1,8 @@
 # Reporte — Preparar los pases a `test` y a `main` (D1)
 
-> **AVANCE: 25 / 30 — 83,3 %.** Hoy no se puede fusionar: 39 de las 45 condiciones siguen abiertas.
+> **AVANCE: 29 / 34 — 85,3 %.** Hoy no se puede fusionar: 49 de las 56 condiciones siguen abiertas.
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/d1-pases-20261225` (esto), `-h2` (#1010), `-h3` (#1014), `-h4` (#1018), `-h5` (#1021), `-h7` (#1024)
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/d1-pases-20261225` (esto), `-h2` (#1010), `-h3` (#1014), `-h4` (#1018), `-h5` (#1021), `-h7` (#1024), `-h8` (#1027), `-h9` (#1028)
 - Peldaño: `VERIFIED` en Docker para `test` 5b391ffd8 → `dev` d3d7f9ca5. **Nada se comprobó en un servidor.** Se repite con el `dev` final.
 
 ## Completado
@@ -12,6 +12,10 @@
 | H2.S1 | Datos: 0 filas perdidas, 0 columnas borradas, 0 deriva en 11.813 objetos, segunda pasada sin cambios, 17.000 = 17.000 | `ensayo/datos.sh` | PASS, `evidencia/ensayo-datos-d3d7f9ca5.txt` |
 | H2.S2 | 17 servicios y Kong sanos después del pase; vuelta atrás completa; tiempos | `ensayo/stack.sh` | PASS en la segunda corrida, `evidencia/ensayo-pase-d3d7f9ca5.txt` |
 | H3.S1 | Variables y guía única | consultas de la guía corridas sobre la base vieja | PASS |
+| H3.S2.M12 | La cabecera del sitio público no se mueve cuando llega la ayuda (#1027) | `cabecera-estable` | PASS; sin revisar por R4 |
+| H3.S2.M13 | El guion del esquema frena sin tocar nada si falta `BYPASSRLS` (#1028) | `ensayo/permiso-esquema.sh` | PASS; sin revisar |
+| H3.S2.M14 | Alta de cliente completa y un rol a personal, con el código nuevo | `ensayo/alta.py` | PASS, `evidencia/alta-de-cliente.txt` |
+| H3.S2.M10 | Kafka 8.2.5 con los 17 servicios, ida, vuelta e ida; PR preparado sin abrir (`pr-kafka.md`) | `ensayo/kafka.sh`, `ensayo/kafka-trafico.sh` | PASS, `evidencia/kafka-17-servicios.txt` |
 | H3.S2.M11 | Prueba intermitente `accesibilidad-teclado` (#1024): el botón de ayuda llega tarde y la prueba no lo esperaba | navegador retrasado 1,5 s | PASS: antes 3 de 3 mal, después 5 de 5 bien; sin revisar por R4 |
 | H3.S2.M1 | Landing sin datos falsos y publicación a mano (#1010) | capturas en 360, 768 y 1440, dos temas | PASS; sin revisar por R4 |
 | H3.S2.M2 | Los 13 avisos contra las excepciones | `api.osv.dev` y búsqueda en el código | PASS |
@@ -32,7 +36,7 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H3.S2.M10 | TODO | Kafka 4.2.2 con los 17 servicios; es lo que sigue |
+| H3.S2.M15 | TODO | Grafana con ingreso, preparado sin publicar |
 | H4.S1.M1 a M3 | BLOQUEADO (`DECISION_REQUIRED`) | La orquestadora declara `dev` completo |
 | H4.S1.M4 | TODO | Este reporte se cierra con los pases |
 
@@ -61,7 +65,7 @@ ninguna
 - **PostgreSQL puede reiniciarse por el control de salud** hasta que entre el arreglo. No sé qué configuración corre en el servidor: la guía
   la revisa en el paso 2-B.
 - `test` y `main` no tienen protección de rama, y #1001 sigue abierto hacia `test`.
-- La actualización de Kafka y la de Spring Boot 4 no tienen dueño ni fecha.
+- La actualización de Kafka está preparada, sin fecha. La de Spring Boot 4 no tiene dueño ni fecha.
 
 ## Decisiones y ambigüedades
 | Qué | Supuesto | A quién confirmar |

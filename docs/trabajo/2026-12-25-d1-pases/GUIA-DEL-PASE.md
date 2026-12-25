@@ -64,8 +64,8 @@ sql -c "SELECT current_user AS usuario, rolsuper AS superusuario, rolbypassrls A
 docker inspect -f 'init={{.HostConfig.Init}} control={{json .Config.Healthcheck}}' $PG
 ```
 
-- **Usuario:** `superusuario` o `bypassrls` tiene que decir `t`. Si las dos dicen `f`, **parar**: la base rechazaría las semillas y no se podrían
-  asignar roles. No hace falta dar superusuario: alcanza con que quien administra PostgreSQL corra `ALTER ROLE <usuario> BYPASSRLS`.
+- **Usuario:** `superusuario` o `bypassrls` tiene que decir `t`. Si las dos dicen `f`, **parar**: la base rechazaría las semillas, no se podrían
+  asignar roles y ningún cliente nuevo quedaría activo. No hace falta dar superusuario: alcanza con que quien administra PostgreSQL corra `ALTER ROLE <usuario> BYPASSRLS`.
 - **Control de salud:** si `init` no dice `true` y el `Timeout` es de `3000000000` o menos, hay riesgo de que
   PostgreSQL se reinicie solo si la base queda bloqueada unos segundos. El paso 4-B lo corrige: no se puede saltear.
 
@@ -119,6 +119,19 @@ Q
   Los reversos pueden aparecer aunque estén bien.
 - Menos de 2 personas de contabilidad: seguir y avisar. Una sola no puede crear y aprobar una orden de compra.
 
+**Administradores y altas del personal:**
+
+```bash
+sql <<'Q'
+SELECT r.codigo AS rol, count(DISTINCT u.id) AS personas_activas, count(DISTINCT u.id) FILTER (WHERE a.otorgada_en > now() - interval '30 days') AS altas_de_30_dias
+  FROM identidad.asignacion_rol a JOIN identidad.rol r ON r.id = a.rol_id JOIN identidad.usuario u ON u.id = a.usuario_id
+ WHERE a.revocada_en IS NULL AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now()) AND u.estado = 'ACTIVO' AND a.ambito = 'GLOBAL' GROUP BY 1 ORDER BY 1;
+Q
+```
+
+- **Hacen falta al menos 2 administradores activos.** Con uno solo, después del pase no se podrán dar roles de riesgo alto. **Parar** y avisar.
+- Una persona de Sistemas revisa la lista: cada rol alto tiene que ser de alguien conocido. Si alguno no lo es, **parar** y avisar, sin escribir nombres en un chat.
+
 **Grupos con plata que ya se entregó.** Guardar el resultado antes del pase. Incluye las coberturas del fondo:
 
 ```bash
@@ -150,7 +163,27 @@ git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/retiros-q
 hacer. Si no, **el pase sigue**, pero hay que guardar la lista y avisar: cada caso lo decide una persona. Repetir el pedido de retiro no sirve,
 y no se corrige a mano en la base.
 
+**Cuentas de servicio y fondo de garantía:**
+
+```bash
+for s in aportes cumplimiento entregas erp garantia grupos inversiones kyc nucleo-financiero publicidad transparencia; do
+  c=$(docker ps --format '{{.Names}}' | grep "^$s-" | head -1); v=$(echo "$s" | tr a-z- A-Z_)_SERVICIO
+  for x in TELEFONO CLAVE TOTP_SEMILLA; do [ -n "$(docker exec "$c" printenv "${v}_$x")" ] || echo "FALTA ${v}_$x"; done
+done
+echo "modelo A: $(docker exec "$(docker ps --format '{{.Names}}' | grep ^garantia- | head -1)" printenv MODELO_A_HABILITADO)"
+```
+
+- Tiene que salir: ninguna línea `FALTA`. No muestra valores. Si falta alguna, anotarla y avisar: ese servicio arranca, pero no puede consultar a los
+  otros. **Si falta una de `KYC`, Cumplimiento no puede aprobar a ningún cliente nuevo: parar.**
+- `modelo A` tiene que estar vacío o en `false`. Con `true`, `garantia` no arranca: borrar la variable en Coolify.
+
 ## Paso 4 · Cerrar la entrada y hacer el respaldo
+
+Última comprobación antes de cortar. Si no dice `SEGUIR`, **no pasar de acá**:
+
+```bash
+[ "$(sql -tAc 'SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname = current_user')" = t ] && echo SEGUIR || echo "PARAR: falta BYPASSRLS, ver paso 2-B"
+```
 
 Desde acá TEST queda sin servicio.
 
@@ -306,6 +339,9 @@ Tiene que salir: `0` dos veces.
 - [ ] Iniciar un grupo.
 - [ ] Activar un autenticador.
 - [ ] En el backoffice: entrar y abrir el libro de asientos.
+- [ ] **Alta de un cliente nuevo, completa:** registrarse en la app con datos inventados, subir el documento y las fotos, aprobarlo desde Cumplimiento,
+      y volver a entrar. Tiene que quedar activo y con su billetera.
+- [ ] **Dar un rol** a una persona de prueba del personal desde el backoffice. Si es un rol de riesgo alto, tiene que pedir una segunda persona.
 
 Ninguna puede mostrar un error inesperado. Por último, repetir la consulta del paso 3: asientos descuadrados en `0`.
 
@@ -318,6 +354,8 @@ systemctl start aportaya-vigia.timer 2>/dev/null; systemctl list-timers 'aportay
 ```
 
 Guardar el respaldo hasta que la orquestadora diga que se puede borrar.
+
+**Proveedores ya cargados:** no figura quién los dio de alta. Antes de poder pagarles, una persona tiene que reconfirmarlos uno por uno en el backoffice.
 
 ## Paso 8-B · Completar las billeteras de los grupos (cuando Contabilidad lo apruebe)
 
@@ -387,8 +425,8 @@ Medido en Docker, en una máquina de 4 núcleos, con una base chica y sintética
 | Construcción de imágenes, que también es corte | No la medí en el servidor. Reservar al menos 1 hora |
 | Vuelta atrás | 3 minutos 1 segundo, con las imágenes viejas ya construidas. Si hay que reconstruirlas, se suma ese tiempo |
 
-**Faltan dos consultas para el paso 3:** devoluciones de retiro anunciadas y no pagadas (E11) y
-cuentas con datos de registro mal cargados (E17). Se suman antes del pase.
+**Faltan consultas para el paso 3:** devoluciones de retiro anunciadas y no pagadas (E11) y
+cuentas con datos de registro mal cargados (E17). También faltan las de quienes ya activaron el pago automático (E1) y las de grupos terminados y retiros (E11). Se suman antes del pase.
 
 **No ensayado:** el servidor, Coolify, Traefik, los certificados, los guiones del servidor que no están en el repositorio, el portal y
 los datos reales de TEST. **El reinicio de PostgreSQL visto en el ensayo ya tiene causa**: el control de salud de Docker, cuando la base queda bloqueada, puede

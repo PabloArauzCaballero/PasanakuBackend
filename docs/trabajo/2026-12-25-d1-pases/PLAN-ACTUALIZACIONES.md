@@ -22,7 +22,9 @@ idénticas en 8.2.5. OSV no lista avisos para Kafka 4.2.2.
 
 - Con `apache/kafka:4.2.2` y pocos datos: conserva mensajes y posición de lectura, y se puede volver a 7.7.1.
 - Con `cp-kafka:8.2.5`: el control de salud da sano y `kafka_estado.py`, que habla el protocolo a mano, pasa su prueba sin fallos.
-- Con los 17 servicios y los 369 tópicos: EN CURSO (`ensayo/kafka.sh`).
+- Con los 17 servicios y 370 tópicos: subir, volver y subir otra vez, sin perder mensajes ni posiciones y sin reinicios. Con 8.2.5 se
+  republicaron 467 eventos: todos leídos, ninguno en colas de error, y el mayor igual (`evidencia/kafka-17-servicios.txt`).
+- PR preparado y **sin abrir**: rama `-h6`, texto en `pr-kafka.md`.
 
 **Pasos en el servidor**
 
