@@ -195,3 +195,9 @@ Con #1100. Cada servicio que guarda archivos (`kyc`, `identidad`, `conversacione
 - [ ] El ERP va a guardar facturas de proveedor en `factura/` (E14; todavía no hay código). Su cuenta ya está en `claude/d1-pases-20261225-h26`, encima de #1100: 40 combinaciones bien contra un almacén real. Cualquier otro servicio, primero suma su carpeta y su cuenta en el guion y en `CuentaDelAlmacen`.
 
 Falta ensayar el cambio de a uno y el cambio de clave: está probado que cada cuenta alcanza solo lo suyo, no el paso de una a otra.
+
+## 15. Requisitos para encender (condiciones 195, 196 y 199)
+
+- [ ] **Disolución y reemplazo:** solo con la 195 cerrada.
+- [ ] **Retiros de negocios:** solo con la 196 cerrada. Sin respuesta de Cumplimiento, la plata no sale.
+- [ ] **Medidas sobre cuentas:** solo con la 199 cerrada: cada medida se avisa y la entrega queda registrada.

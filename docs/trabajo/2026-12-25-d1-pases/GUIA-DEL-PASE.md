@@ -1544,6 +1544,8 @@ Una persona del área legal valida los textos legales del sitio y la tabla `AFIR
   apaga con `false`, y dejan de pedirse débitos.
 - **Fondo de garantía:** `MODELO_A_HABILITADO` sigue en `false`, además, hasta que se corrija lo que R3 anotó en #1123.
 - **Devolver un pago hecho con QR** (condición 132): `REVERSO_DE_PAGO_CON_QR_HABILITADO` queda en `false`. Encenderlo lo decide el usuario.
+- **Medidas cautelares:** hasta que se cierre la condición 199, en TEST no se aplica ninguna sobre una cuenta que alguien necesite usar. Avisarle a quien trabaje en Cumplimiento antes de abrir.
+- **Disolución, reemplazo y retiros de negocios:** no se encienden sin las condiciones 195 (los dos primeros) y 196 (los retiros).
 - **Pedir ayuda con la cuenta suspendida** (E5 `-h15`): `CUENTA_SUSPENDIDA_PIDE_SOPORTE` queda sin cargar en todos los entornos, hasta que el usuario decida.
 - **Código de retiro de un negocio atado al importe y al destino** (condición 108, #1113): `SOCIOS_RETIRO_EXIGIR_LIGADO=false` hasta que esté desplegado el portal nuevo de E9; ese día pasa a `true`.
 

@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001; desde las 16:51 UTC, `e0e600dbc`, por #1132). `dev` pasó a `09133123a` a las 17:28 UTC (tramo 1), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 198: 1 cerrada, 25 preparadas, 172 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 203: 1 cerrada, 25 preparadas, 177 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -207,6 +207,11 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 192 | La app dice «Tu turno está en proceso» cuando el cobro se atrasa, exista o no la entrega, sin motivo interno | Abierta | No lo reproduje | E4 | Producción |
 | 193 | Un pago a proveedor cargado con un dato equivocado se corrige entre dos personas, sin perder rastro ni duplicar el comprobante; requisito para encender esos pagos | Abierta | No lo reproduje | E14 | Producción |
 | 194 | Tope único de duración en el servidor para cada salida de dinero (TEST); consultar y cerrar una operación por su clave, con respuesta exacta (PRODUCCIÓN) | Abierta | No lo reproduje. En el pase a TEST alcanza con el tope | E1, con E2, E3 y E9 | TEST y producción |
+| 195 | Una votación la cancela solo quien la propuso y sin votos emitidos; requisito para encender disolución y reemplazo | Abierta | No lo reproduje | E12 | Producción |
+| 196 | Antes de cada salida de dinero de un negocio se consulta el freno a Cumplimiento en el momento; sin respuesta, no sale. Requisito para encender retiros de negocios | Abierta | No lo reproduje | E7, con E1 | Producción |
+| 197 | Avisar a la persona cuando su reembolso se cierra porque la cuota ya fue revertida | Abierta | No lo reproduje | E12 | TEST y producción |
+| 198 | La persona titular consulta, responde y apela una medida sobre su propia cuenta, probado con su rol real de base | Abierta | No lo reproduje | E17 | TEST |
+| 199 | Toda medida sobre una cuenta se avisa, la entrega queda registrada y sin aviso no queda abierta en silencio | Abierta | No lo reproduje | E17, con E12 | Producción |
 
 ## Fuera de la lista, y también frena
 
