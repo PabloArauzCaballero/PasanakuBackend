@@ -62,7 +62,8 @@ class CuentasRestringidasRepositorioTest extends EscenarioDeCU134 {
     }
 
     @Test
-    @DisplayName("con cada cambio sale tambien si puede sacar dinero, a la misma hora, con los campos del pacto y sin el motivo")
+    @DisplayName(
+            "con cada cambio sale tambien si puede sacar dinero, a la misma hora, con los campos del pacto y sin el motivo")
     void salidasDeDinero() throws Exception {
         UUID analista = persona();
         UUID participante = persona();
@@ -85,14 +86,13 @@ class CuentasRestringidasRepositorioTest extends EscenarioDeCU134 {
                 participante);
         assertThat(cargas.getValues(1, String.class)).containsExactly("false", "true");
         var json = new ObjectMapper();
-        JsonNode pacto = json.readTree(
-                Files.readString(Path.of("../../contratos/pactos/identidad-nucleo-financiero-salidas-actualizadas.json")));
+        JsonNode pacto = json.readTree(Files.readString(
+                Path.of("../../contratos/pactos/identidad-nucleo-financiero-salidas-actualizadas.json")));
         assertThat(cargas.getValues(2, String.class))
                 .containsOnly(pacto.path("agregado").asText());
         assertThat(json.readTree(cargas.get(0).get(0, String.class)).fieldNames())
                 .toIterable()
-                .containsExactlyInAnyOrderElementsOf(
-                        () -> pacto.path("campos").fieldNames());
+                .containsExactlyInAnyOrderElementsOf(() -> pacto.path("campos").fieldNames());
     }
 
     @Test

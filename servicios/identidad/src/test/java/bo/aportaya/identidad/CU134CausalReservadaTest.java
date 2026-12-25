@@ -87,6 +87,7 @@ class CU134CausalReservadaTest extends EscenarioDeCU134 {
                                 true,
                                 nota,
                                 List.of(new Evidencia(nota, null)),
+                                Optional.empty(),
                                 Optional.empty()),
                         UUID.randomUUID().toString(),
                         como(analista)))
@@ -98,8 +99,8 @@ class CU134CausalReservadaTest extends EscenarioDeCU134 {
         avisar(id, analista);
         leido.add(sinIdsNiFechas(
                 servicio.execute(e -> reales.descargo(id, "Presento mis comprobantes.", List.of(), titular(ana)))));
-        transaccion.execute(e -> medidas.decidir(
-                id, "CONFIRMADA", nota, Optional.of(RAZONES), EVIDENCIA, como(responsable)));
+        transaccion.execute(
+                e -> medidas.decidir(id, "CONFIRMADA", nota, Optional.of(RAZONES), EVIDENCIA, como(responsable)));
         leido.add(sinIdsNiFechas(servicio.execute(e -> reales.consultar(id, titular(ana), "10.0.0.1"))));
         leido.add(sinIdsNiFechas(servicio.execute(e -> reales.apelar(id, "Esos retiros los hice yo.", titular(ana)))));
         leido.add(error(id, ana));

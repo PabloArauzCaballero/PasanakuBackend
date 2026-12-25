@@ -30,7 +30,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** CU-134 · lo que lee la persona de su medida, quien lo escribe, quien lo revisa y desde cuando corre su plazo. */
@@ -272,11 +271,13 @@ class CU134TextosParaLaPersonaTest extends EscenarioDeCU134 {
         assertThat(leer(id, eva)).isEmpty();
         assertThatThrownBy(() -> servicio.execute(
                         e -> reales.descargo(id, "Contesto por otra persona", List.of(), titular(eva))))
-                .isInstanceOf(AccessDeniedException.class);
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class, e -> assertThat(e.getMessage()).isEqualTo("No existe ese expediente."));
         contestar(id, ana);
         decidir(persona(), id, "CONFIRMADA");
         assertThatThrownBy(() -> servicio.execute(e -> reales.apelar(id, "Apelo por otra persona", titular(eva))))
-                .isInstanceOf(AccessDeniedException.class);
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class, e -> assertThat(e.getMessage()).isEqualTo("No existe ese expediente."));
         var apelada = servicio.execute(e -> reales.apelar(id, "Apelo: esos retiros los hice yo.", titular(ana)));
         assertThat(apelada.expediente().estado()).isEqualTo("EN_APELACION");
         assertThat(apelada.lineaDeTiempo()).isEmpty();
