@@ -1,5 +1,5 @@
 import { httpResource } from '@angular/common/http'
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
 import type { PaginaDeSugerencias } from 'clientes/angular/publicidad'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
@@ -13,6 +13,7 @@ import { crearMasPorCursor } from '../../nucleo/mas-por-cursor'
 import { crearApiDelSocio } from '../../nucleo/api-del-socio'
 import type { ErrorTraducido } from '../../nucleo/errores'
 import type { Plano } from '../../nucleo/plano'
+import { SocioActivo } from '../../nucleo/socio-activo'
 import { crearUrlDelSocio } from '../../nucleo/url-del-socio'
 import { LIMITE_DE_LISTA } from '../comun/estados'
 import { ErrorDeLectura } from '../comun/error-de-lectura'
@@ -52,7 +53,7 @@ const TIPO: Readonly<Record<string, string>> = { PRODUCTO: 'Pide un producto', M
               <ap-estrellas [valor]="s.estrellas" etiqueta="Cómo calificó al negocio" />
               <p class="texto">{{ s.texto }}</p>
               @if (s.textoFiltrado) { <p class="meta">Ocultamos parte del texto por las normas de la tienda.</p> }
-              @if (s.estado === 'RECIBIDA') {
+              @if (gestiona() && s.estado === 'RECIBIDA') {
                 <ap-boton tamano="sm" variante="secundario" icono="aprobar" [cargando]="marcando() === s.sugerenciaId" [deshabilitado]="!!marcando()" (pulsado)="marcar(s)">Marcar como leída</ap-boton>
               }
             </article>
@@ -78,6 +79,8 @@ const TIPO: Readonly<Record<string, string>> = { PRODUCTO: 'Pide un producto', M
 export class VistaDeSugerencias {
   private readonly url = crearUrlDelSocio()
   private readonly api = crearApiDelSocio()
+  private readonly socio = inject(SocioActivo)
+  protected readonly gestiona = computed(() => this.socio.tiene('SUGERENCIAS_GESTIONAR'))
   protected readonly filtros = FILTROS
   protected readonly estado = signal('RECIBIDA')
   readonly sugerencias = httpResource<Pagina>(() => this.url('/sugerencias', { estado: this.estado(), limite: LIMITE_DE_LISTA }))

@@ -50,9 +50,9 @@ public class CU141CalificarCompra {
     private final ResenaDeCompraRepositorio resenas;
     private final SugerenciaAlSocioRepositorio sugerencias;
     private final CompraAAliadoRepositorio compras;
-    private final RolesDelSocio roles;
     private final TransactionTemplate escritura;
     private final TransactionTemplate lectura;
+    private final RolesDelSocio roles;
     private final Reloj reloj;
 
     public CU141CalificarCompra(
@@ -60,16 +60,16 @@ public class CU141CalificarCompra {
             ResenaDeCompraRepositorio resenas,
             SugerenciaAlSocioRepositorio sugerencias,
             CompraAAliadoRepositorio compras,
-            RolesDelSocio roles,
             PlatformTransactionManager transacciones,
+            RolesDelSocio roles,
             Reloj reloj) {
         this.datos = datos;
         this.resenas = resenas;
         this.sugerencias = sugerencias;
         this.compras = compras;
-        this.roles = roles;
         this.escritura = new TransactionTemplate(transacciones);
         this.lectura = ConsultarMisCompras.soloLectura(transacciones);
+        this.roles = roles;
         this.reloj = reloj;
     }
 
@@ -127,8 +127,10 @@ public class CU141CalificarCompra {
                 return mismaRespuesta(previa.get(), resenaId, ctx);
             }
             exigirClaveLibre(dsl, clave);
-            Resena aResponder = resenas.ver(dsl, resenaId).orElseThrow(NoEncontrado::new);
-            roles.exigir(dsl, aResponder.socioId(), ctx, false, PermisoDelSocio.RESENAS_RESPONDER, "AP-CU150-02");
+            Resena resena = resenas.ver(dsl, resenaId)
+                    .filter(x -> compras.representa(dsl, ctx.usuarioId(), x.socioId()))
+                    .orElseThrow(NoEncontrado::new);
+            roles.exigirEnRutaPrevia(dsl, resena.socioId(), ctx, PermisoDelSocio.RESENAS_RESPONDER, "AP-CU150-02");
             String filtrado = ConsultarMisCompras.publicable(texto, 141).texto();
             if (resenas.responder(dsl, resenaId, filtrado, ctx.usuarioId(), clave, ahora())) {
                 return resenas.ver(dsl, resenaId).orElseThrow();

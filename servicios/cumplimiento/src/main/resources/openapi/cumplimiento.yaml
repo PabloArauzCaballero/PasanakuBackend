@@ -116,7 +116,7 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 2.0.0
+  version: 2.1.0   # 2.1.0 = E7 (CU-143, aditivo): `listasSimuladas` en `Cribado`
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -2213,13 +2213,14 @@ components:
     Cribado:
       type: object
       additionalProperties: false
-      required: [cribadoId, referenciaId, resultado, coincidencias, versionesListas, creadoEn]
+      required: [cribadoId, referenciaId, resultado, coincidencias, versionesListas, listasSimuladas, creadoEn]
       properties:
         cribadoId: { type: string, format: uuid }
         referenciaId: { type: string, format: uuid }
         resultado: { type: string, enum: [SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA, DESCARTADA] }
         coincidencias: { type: integer, minimum: 0 }
         versionesListas: { type: string, maxLength: 200 }
+        listasSimuladas: { type: boolean, description: 'true = se cotejo contra registros inventados (TEST): no vale como control real' }
         resueltoEn: { type: [string, 'null'], format: date-time }
         creadoEn: { type: string, format: date-time }
     EntradaResolucionDeCribado:

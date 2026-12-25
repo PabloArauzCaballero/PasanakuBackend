@@ -31,8 +31,11 @@ public final class Cotejo {
         }
     }
 
-    /** Las listas vigentes en el momento del cotejo y sus versiones (lo unico que se guarda). */
-    public record Instantanea(List<Registro> registros, String versiones) {
+    /**
+     * Las listas vigentes en el momento del cotejo. Se guardan sus versiones y si eran {@code simuladas}: lo cotejado
+     * contra registros inventados no cuenta como control real.
+     */
+    public record Instantanea(List<Registro> registros, String versiones, boolean simuladas) {
         public Instantanea {
             registros = List.copyOf(registros);
             Objects.requireNonNull(versiones, "versiones");

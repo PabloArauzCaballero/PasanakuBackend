@@ -3,6 +3,7 @@ import { Boton } from '@aportaya/ui/boton/boton'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { ErrorDeEnvio } from '@aportaya/ui/error-de-envio/error-de-envio'
 import type { Tono } from '@aportaya/ui/tono/tono'
+import { AvisoDeListasSimuladas } from './aviso-de-listas-simuladas'
 import { accionesDeExpediente } from './dominio/expedientes'
 import { traducirRechazo, type Rechazo } from './dominio/rechazos'
 import type { ExpedienteDeSocio, ResultadoDeCribado } from './dominio/tipos'
@@ -18,9 +19,10 @@ const TONO: Record<ResultadoDeCribado, Tono> = { SIN_COINCIDENCIA: 'ok', DESCART
 @Component({
   selector: 'ap-seccion-de-cribado',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Boton, ChipEstado, ErrorDeEnvio],
+  imports: [AvisoDeListasSimuladas, Boton, ChipEstado, ErrorDeEnvio],
   template: `
     <h2 class="titulo">{{ t.ficha.cribado }}</h2>
+    <ap-aviso-de-listas-simuladas [expediente]="expediente()" />
     @if (expediente().cribado; as c) { <p class="fila"><ap-chip-estado [tono]="tono[c.resultado]">{{ t.cribados[c.resultado] }}</ap-chip-estado></p> }
     @else { <p class="nota">{{ t.ficha.sinCribado }}</p> }
     @if (expediente().beneficiarios?.length) {
@@ -38,19 +40,20 @@ const TONO: Record<ResultadoDeCribado, Tono> = { SIN_COINCIDENCIA: 'ok', DESCART
     }
   `,
   styles: `
-    :host { display: grid; gap: var(--s3); justify-items: start; }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); justify-items: start; }
     .titulo { font: var(--t-titulo-3); margin: 0; }
     .subtitulo { font: var(--t-cuerpo-fuerte); margin: 0; }
     .nota { color: var(--text-2); margin: 0; font: var(--t-cuerpo-chico); }
     .fila { margin: 0; }
-    ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+    ul { list-style: none; width: 100%; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
     li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
   `,
 })
 export class SeccionDeCribado {
   readonly expediente = input.required<ExpedienteDeSocio>()
   readonly editable = input(true)
-  readonly cambio = output<void>()
+  /** El expediente como quedó; vacío si hay que volver a pedirlo. */
+  readonly cambio = output<ExpedienteDeSocio | undefined>()
 
   private readonly acciones = accionesDeExpediente()
   protected readonly t = t
@@ -67,8 +70,7 @@ export class SeccionDeCribado {
     this.cribando.set(true)
     this.error.set(null)
     try {
-      await this.acciones.solicitarCribado(this.expediente().socioId)
-      this.cambio.emit()
+      this.cambio.emit(await this.acciones.solicitarCribado(this.expediente().socioId))
     } catch (e) {
       this.error.set(traducirRechazo(e))
     } finally {

@@ -101,10 +101,17 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 4.0.0
+  version: 5.0.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    5.0.0 (2026-12-25) · E7 · INCOMPATIBLE en dos cuerpos: `resolverExpedienteDeSocio` y `designarRepresentanteLegal` exigen la
+    `version` leida: se decide sobre los papeles que se miraron (subir un documento la cambia) y dos personas no designan a
+    dos representantes en silencio; una vieja responde 409 AP-CU143-13. Sin convivencia: el unico consumidor es el
+    backoffice, que se publica junto. Aditivo: permiso `CUENTA_BANCARIA_GESTIONAR`, aparte de retirar, y la interna
+    `consultarPermisosDeDinero`. Los paquetes pasan a CU-175 (antes CU-165), con sus codigos AP-CU175-xx.
 
 
     4.0.0 (2026-12-25) · MARKETPLACE E3 (CU-139, CU-140, CU-147, CU-167, CU-168, CU-169). INCOMPATIBLE en una operacion:
@@ -2734,6 +2741,26 @@ paths:
         '404': { description: No lo representa (o el socio no existe) }
         '403': { description: No es el servicio autorizado }
         '401': { description: Sin token }
+  /socios/interno/{socioId}/usuarios/{usuarioId}/permisos-de-dinero:
+    get:
+      operationId: consultarPermisosDeDinero       # CU-145 / CU-148 / CU-149 (E7, interna)
+      summary: "[CONTRATO · SOLO SERVICIO] Que puede hacer el usuario con el dinero del socio"
+      description: >-
+        Solo `SERVICIO_NUCLEO_FINANCIERO`. Reemplaza a `consultarRepresentacion` para autorizar por permiso: retirar y
+        cambiar la cuenta bancaria son dos permisos distintos. Mientras nucleo-financiero use la anterior, `rol` es ADMIN
+        solo para quien tiene los dos. Sin vinculo ACTIVO con rol → 404.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Lo que puede
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PermisosDeDinero' }
+        '404': { description: No lo representa (o el socio no existe) }
+        '403': { description: No es el servicio autorizado }
+        '401': { description: Sin token }
 
 components:
   parameters:
@@ -3037,7 +3064,7 @@ components:
     EntradaRevision:
       type: object
       additionalProperties: false
-      required: [decision]
+      required: [decision, version]
       properties:
         decision: { type: string, enum: [APROBADA, RECHAZADA] }
         motivo:
@@ -3684,7 +3711,7 @@ components:
       enum: [ADMIN, VENTAS, ATENCION, A_MEDIDA]
     PermisoDelSocio:
       type: string
-      enum: [PRODUCTOS_VER, PRODUCTOS_EDITAR, PRODUCTOS_PUBLICAR, SUCURSALES_VER, SUCURSALES_GESTIONAR, VENTAS_VER, VENTAS_ENTREGAR, BILLETERA_VER, BILLETERA_RETIRAR, RESENAS_VER, RESENAS_RESPONDER, SUGERENCIAS_VER, SUGERENCIAS_GESTIONAR, CHAT_ATENDER, ANALITICA_VER, PERFIL_VER, PERFIL_EDITAR, PUBLICIDAD_GESTIONAR, USUARIOS_ADMINISTRAR]
+      enum: [PRODUCTOS_VER, PRODUCTOS_EDITAR, PRODUCTOS_PUBLICAR, SUCURSALES_VER, SUCURSALES_GESTIONAR, VENTAS_VER, VENTAS_ENTREGAR, BILLETERA_VER, BILLETERA_RETIRAR, CUENTA_BANCARIA_GESTIONAR, RESENAS_VER, RESENAS_RESPONDER, SUGERENCIAS_VER, SUGERENCIAS_GESTIONAR, CHAT_ATENDER, ANALITICA_VER, PERFIL_VER, PERFIL_EDITAR, PUBLICIDAD_GESTIONAR, USUARIOS_ADMINISTRAR]
     EntradaDeVersion:
       type: object
       additionalProperties: false
@@ -3937,6 +3964,7 @@ components:
             paqueteId: { type: string, format: uuid }
             nombre: { type: string }
         usuariosActivos: { type: integer, minimum: 0 }
+        listasSimuladas: { type: boolean, description: 'true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa' }
         pasoActual: { type: string, enum: [DATOS, DOCUMENTOS, PERSONAS, CUENTA, DECISION, PAQUETE, ACCESOS, LISTO, RECHAZADO], description: El primer paso pendiente; es donde retoma el asistente }
         resueltoEn: { type: [string, 'null'], format: date-time }
         creadoEn: { type: string, format: date-time }
@@ -3961,8 +3989,10 @@ components:
     EntradaRepresentanteLegal:
       type: object
       additionalProperties: false
-      description: Exactamente uno de los dos. El correo es lo que un operador conoce; viaja en el cuerpo.
+      required: [version]
+      description: Exactamente uno de los dos, y la version leida. El correo es lo que un operador conoce; viaja en el cuerpo.
       properties:
+        version: { type: integer, minimum: 0, description: 'La del expediente que se estaba mirando: si otra persona lo cambio, 409 AP-CU143-13' }
         usuarioId: { type: [string, 'null'], format: uuid }
         correo: { type: [string, 'null'], format: email, maxLength: 120 }
     EntradaDecisionDeExpediente:
@@ -4227,6 +4257,18 @@ components:
             sinLeer: { type: integer, minimum: 0 }
             promedioEstrellas: { type: [string, 'null'], pattern: '^[1-5]\.\d$' }
         ventasConfirmadas: { type: integer, minimum: 0, description: Cantidad de compras ENTREGA_CONFIRMADA o PAGADA; los importes salen de la billetera (CU-148) }
+    PermisosDeDinero:
+      type: object
+      additionalProperties: false
+      required: [socioId, usuarioId, permisos, estadoSocio]
+      properties:
+        socioId: { type: string, format: uuid }
+        usuarioId: { type: string, format: uuid }
+        permisos:
+          type: array
+          description: 'De BILLETERA_VER, BILLETERA_RETIRAR y CUENTA_BANCARIA_GESTIONAR, los que tiene. Vacio: no ve dinero'
+          items: { $ref: '#/components/schemas/PermisoDelSocio' }
+        estadoSocio: { type: string, enum: [POSTULADO, ACTIVO, SUSPENDIDO, DADO_DE_BAJA] }
     Representacion:
       type: object
       additionalProperties: false

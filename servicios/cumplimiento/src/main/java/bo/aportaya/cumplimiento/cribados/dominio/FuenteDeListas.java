@@ -12,6 +12,11 @@ public interface FuenteDeListas {
 
     Cotejo.Instantanea vigentes();
 
+    /** Las vigentes para cotejar a quien se consulta. A una fuente real no le cambia nada quien sea. */
+    default Cotejo.Instantanea vigentesPara(NombreNormalizado consultado) {
+        return vigentes();
+    }
+
     /** Las listas no se pudieron leer: el cribado no se registra y el llamador reintenta. */
     final class ListasNoDisponibles extends RuntimeException {
         private static final long serialVersionUID = 1L;

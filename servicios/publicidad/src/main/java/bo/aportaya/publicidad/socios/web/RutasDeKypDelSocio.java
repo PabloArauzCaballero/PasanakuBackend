@@ -75,8 +75,8 @@ public abstract class RutasDeKypDelSocio extends RutasDelPortalDelSocio {
     public ResponseEntity<ExpedienteDeSocio> designarRepresentanteLegal(
             UUID socioId, UUID idempotencyKey, EntradaRepresentanteLegal e) {
         Traza.marcarCasoDeUso("CU-143", "representante");
-        return ResponseEntity.ok(MapeoDeExpedientes.expediente(
-                cargar.getObject().designarRepresentante(socioId, e.getUsuarioId(), e.getCorreo(), sesion.actual())));
+        return ResponseEntity.ok(MapeoDeExpedientes.expediente(cargar.getObject()
+                .designarRepresentante(socioId, e.getUsuarioId(), e.getCorreo(), e.getVersion(), sesion.actual())));
     }
 
     @Override
@@ -91,9 +91,9 @@ public abstract class RutasDeKypDelSocio extends RutasDelPortalDelSocio {
     @Permiso("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<ListaDePaquetes> listarPaquetesDeSocio() {
         Traza.marcarCasoDeUso("CU-175", "listar");
-        return ResponseEntity.ok(MapeoDePaquetes.lista(
-                paquetes.getObject().listar(sesion.actual()),
-                paquetes.getObject().categorias(sesion.actual())));
+        var cu175 = paquetes.getObject();
+        return ResponseEntity.ok(
+                MapeoDePaquetes.lista(cu175.listar(sesion.actual()), cu175.categorias(sesion.actual())));
     }
 
     @Override

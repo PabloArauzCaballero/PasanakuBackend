@@ -41,7 +41,7 @@ const TEXTOS: Readonly<Record<string, string>> = {
   'AP-CU145-02': 'Todavía no se pueden invitar usuarios: tu negocio tiene que estar activo y con un paquete.',
   'AP-CU145-03': 'No tenés permiso para administrar a los usuarios.',
   'AP-CU145-09': 'Esa persona todavía no tiene cuenta: completá su teléfono y su fecha de nacimiento.',
-  'AP-CU145-10': 'No pudimos abrir la cuenta con esos datos. Revisalos con la persona.',
+  'AP-CU145-10': 'No pudimos crear la cuenta con esos datos. Revisalos, o invitá con el correo que esa persona ya usa en AportaYa.',
   'AP-CU145-11': 'No podés dar un permiso o una sucursal que vos no tenés, ni cambiar a quien puede más que vos.',
   'AP-CU145-12': 'Otra persona cambió este acceso mientras lo editabas. No guardamos nada para no pisar su cambio.',
   'AP-CU145-13': 'Tu paquete no admite más usuarios. Quitale el acceso a alguien o pedí un paquete más grande.',

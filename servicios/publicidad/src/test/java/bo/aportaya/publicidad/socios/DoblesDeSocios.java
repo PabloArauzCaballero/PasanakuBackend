@@ -50,6 +50,9 @@ final class DoblesDeSocios {
         /** El resultado de una persona puntual, por su documento (los beneficiarios finales). */
         final Map<String, String> porDocumento = new HashMap<>();
 
+        /** Si cumplimiento avisa que cotejo contra listas inventadas. */
+        boolean simuladas = false;
+
         @Override
         public Optional<Cribado> cribar(Pedido pedido, String clave) {
             if (caida) {
@@ -57,13 +60,17 @@ final class DoblesDeSocios {
             }
             pedidos.add(pedido);
             durante.run();
-            if (pedido.personaNombre() == null || pedido.personaNombre().isBlank()) {
-                return Optional.empty(); // como el real: sin nombre, 422 AP-CU143-12 (E7, C3)
+            var quien = pedido.representante();
+            if (!pedido.documento().matches("\\d{5,15}")
+                    || quien != null
+                            && (quien.nombre() == null
+                                    || quien.nombre().isBlank()
+                                    || !BaseDeSocios.existe(quien.usuarioId()))) {
+                // Como el real: 400 si no es un numero, 422 sin nombre (C3), 409 si no es el id de una cuenta (C14).
+                return Optional.empty();
             }
-            String r = pedido.personaDocumento() == null
-                    ? resultado
-                    : porDocumento.getOrDefault(pedido.personaDocumento(), "SIN_COINCIDENCIA");
-            return Optional.of(porClave.computeIfAbsent(clave, c -> new Cribado(UUID.randomUUID(), r)));
+            String r = quien != null ? resultado : porDocumento.getOrDefault(pedido.documento(), "SIN_COINCIDENCIA");
+            return Optional.of(porClave.computeIfAbsent(clave, c -> new Cribado(UUID.randomUUID(), r, simuladas)));
         }
     }
 

@@ -201,13 +201,15 @@ DE_DESARROLLO = {
     "COMPRA_EXIGIR_SEGUNDO_FACTOR": "true",
     "QR_NEGOCIO_DE_PRUEBA_SOCIO": "5a5d0000-0000-4000-8000-0000000000a1",
     "PORTAL_SOCIOS_URL": "http://localhost:4300",
-    # Cumplimiento · doble declarado de listas (R0 #639 H2): solo el perfil local lo habilita (`habilitado`); estos dos
-    # valores son sus datos SINTETICOS de desarrollo.
+    # Cumplimiento · listas simuladas (R0 #639 H2, E7): se prenden solo con esta variable; los otros valores son sus
+    # datos SINTETICOS.
+    "CRIBADO_LISTAS_SIMULADAS": "true",
     "CRIBADO_DOBLE_DISPONIBLE": "true",
     "CRIBADO_DOBLE_REGISTROS": "Empresa Sintetica Restringida SRL|9990001;Comercial Ficticia de Prueba SA|",
+    "CRIBADO_DOBLE_SIN_RESPUESTA": "Empresa Sintetica Sin Fuente SRL",
     # MKT Ola 2 (CU-143, CU-147): configuracion NO secreta del socio; mismos valores que el application.yml de publicidad.
     "SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS": "NIT,MATRICULA_SEPREC,PODER_REPRESENTANTE",
-    "SOCIOS_KYB_NIVEL_KYC_MINIMO": "INTERMEDIO",
+    "SOCIOS_KYB_NIVEL_KYC_MINIMO": "BASICO",
     # CU-167: con esto se protege la huella del codigo de entrega. Valor de DESARROLLO, publico a proposito.
     "PUBLICIDAD_ENTREGA_PEPPER": "solo-desarrollo-local-no-es-un-secreto-0001",
     "SOCIOS_KYB_UMBRAL_PARTICIPACION": "20",
@@ -553,13 +555,16 @@ DE_ENTORNO = {
     "QR_NEGOCIO_DE_PRUEBA_SOCIO": "${QR_NEGOCIO_DE_PRUEBA_SOCIO:-}",
     # CU-145: la URL publica del portal del socio en TEST (la pone quien opera el entorno).
     "PORTAL_SOCIOS_URL": "${PORTAL_SOCIOS_URL:-}",
-    # Cumplimiento · el doble de listas NO se habilita en TEST (R0 #639 H2): sin fuente real el cribado falla cerrado (503).
-    "CRIBADO_DOBLE_DISPONIBLE": "${CRIBADO_DOBLE_DISPONIBLE:-false}",
-    "CRIBADO_DOBLE_REGISTROS": "${CRIBADO_DOBLE_REGISTROS:-}",
+    # Cumplimiento · listas SIMULADAS (decision del usuario, 2026-12-25): solo TEST, y solo si se carga esta variable en
+    # true. Sin ella el cribado falla cerrado (503); con PERFIL_SPRING=production el servicio no arranca. Ver despliegue/TEST.md.
+    "CRIBADO_LISTAS_SIMULADAS": "${CRIBADO_LISTAS_SIMULADAS:-false}",
+    "CRIBADO_DOBLE_DISPONIBLE": "${CRIBADO_DOBLE_DISPONIBLE:-true}",
+    "CRIBADO_DOBLE_REGISTROS": "${CRIBADO_DOBLE_REGISTROS:-Empresa Sintetica Restringida SRL|9990001;Comercial Ficticia de Prueba SA|}",
+    "CRIBADO_DOBLE_SIN_RESPUESTA": "${CRIBADO_DOBLE_SIN_RESPUESTA:-Empresa Sintetica Sin Fuente SRL}",
     # CU-143 / CU-147: lista de documentos que el expediente exige (a confirmar con legal), nivel de KYC del representante.
-    # Se pueden pisar desde Coolify; no son secretos.
+    # BASICO: decision del 2026-12-25 (es el que kyc otorga). Se pueden pisar desde Coolify; no son secretos.
     "SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS": "${SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS:-NIT,MATRICULA_SEPREC,PODER_REPRESENTANTE}",
-    "SOCIOS_KYB_NIVEL_KYC_MINIMO": "${SOCIOS_KYB_NIVEL_KYC_MINIMO:-INTERMEDIO}",
+    "SOCIOS_KYB_NIVEL_KYC_MINIMO": "${SOCIOS_KYB_NIVEL_KYC_MINIMO:-BASICO}",
     # CU-167 · secreto de los codigos de entrega (32 caracteres o mas). Vacio: con PERFIL_SPRING=production el servicio NO
     # arranca; en TEST (local) arranca y las entregas responden 503 AP-CU167-05 (falla cerrado). Cambiarlo solo anula los codigos vigentes, que duran 10 minutos.
     "PUBLICIDAD_ENTREGA_PEPPER": "${PUBLICIDAD_ENTREGA_PEPPER:-}",

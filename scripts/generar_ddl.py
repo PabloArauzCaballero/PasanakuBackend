@@ -92,6 +92,11 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · E7 (CU-143): si el cribado se hizo contra listas inventadas. NULL en los de antes, que se leen como
+    # simulados: hasta hoy nunca hubo una fuente real.
+    ("cribado_contraparte", "listas_simuladas"),
+    ("expediente_kyb_socio", "listas_simuladas"),
+    ("beneficiario_final_socio", "listas_simuladas"),
     # 2026-12-25 · E3 (CU-139, CU-167): donde se retira la compra y quien confirmo la entrega. NULL en las de antes: no habia
     # sucursales, y ninguna se confirmo con codigo.
     ("compra_a_aliado", "sucursal_socio_id"),
@@ -212,6 +217,7 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · E7 (CU-143/145): version de la fila (NULL = 0) contra la edicion simultanea, y el alcance por
     # sucursal del usuario (NULL = TODAS, lo que tenian los de antes).
     ("representante_socio_comercial", "alcance_sucursales"),
+    ("representante_socio_comercial", "version_difundida"),
     ("representante_socio_comercial", "version"),
     ("expediente_kyb_socio", "version"),
     ("cuenta_billetera", "socio_comercial_id"),

@@ -69,6 +69,8 @@ const borradorDe = (p: Paquete | null): Borrador => ({
     </ap-dialogo>
   `,
   styles: `
+    /* El control nativo va oculto con posición absoluta: así el foco por teclado lo trae a la vista dentro del diálogo. */
+    ap-casilla { display: block; position: relative; }
     .formulario { display: grid; gap: var(--s4); min-width: 0; }
     fieldset { display: grid; gap: var(--s1); min-width: 0; margin: 0; padding: 0; border: 0; justify-items: start; }
     legend { padding: 0; font-weight: 600; }

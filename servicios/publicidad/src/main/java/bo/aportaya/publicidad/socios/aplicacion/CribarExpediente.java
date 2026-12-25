@@ -7,6 +7,7 @@ import bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad.Persona;
 import bo.aportaya.publicidad.socios.dominio.BeneficiarioFinal;
 import bo.aportaya.publicidad.socios.dominio.CribadoDeCumplimiento;
 import bo.aportaya.publicidad.socios.dominio.CribadoDeCumplimiento.Pedido;
+import bo.aportaya.publicidad.socios.dominio.CribadoDeCumplimiento.Representante;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Actuacion;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Ficha;
@@ -80,9 +81,7 @@ public class CribarExpediente {
                                 socioId,
                                 f.razonSocial(),
                                 f.nit(),
-                                f.representanteLegalId(),
-                                representante.nombreCompleto(),
-                                null),
+                                new Representante(f.representanteLegalId(), representante.nombreCompleto())),
                         clave)
                 .orElseThrow(CU143AltaDeSocioConKyb::dependenciaCaida);
         int guardado = tx.en(ctx, dsl -> {
@@ -93,6 +92,7 @@ public class CribarExpediente {
                             f.representanteLegalId(),
                             resultado.cribadoId(),
                             resultado.resultado(),
+                            resultado.listasSimuladas(),
                             ahora())
                     : 0;
             if (n == 1) {
@@ -125,12 +125,17 @@ public class CribarExpediente {
         String propia = UUID.nameUUIDFromBytes((clave + ":" + b.id()).getBytes(StandardCharsets.UTF_8))
                 .toString();
         var r = cribado.cribar(
-                        new Pedido(f.socioId(), f.razonSocial(), f.nit(), b.id(), b.nombre(), b.documento()), propia)
+                        new Pedido(
+                                f.socioId(),
+                                b.nombre(),
+                                b.documentoParaCotejar().orElse(f.nit()),
+                                null),
+                        propia)
                 .orElseThrow(CU143AltaDeSocioConKyb::dependenciaCaida);
         tx.en(ctx, dsl -> {
             Ficha actual = expedientes.fichaParaDecidir(dsl, f.socioId()).orElseThrow(ErrorDeSocio::noEncontrado);
             if (mismaEmpresa(f, actual) && !CU143AltaDeSocioConKyb.yaResuelto(actual)) {
-                carga.guardarCribado(dsl, b.id(), r.cribadoId(), r.resultado());
+                carga.guardarCribado(dsl, b.id(), r.cribadoId(), r.resultado(), r.listasSimuladas());
             }
             return null;
         });

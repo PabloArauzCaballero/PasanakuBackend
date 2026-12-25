@@ -61,9 +61,13 @@ export const textosSocios = {
     PODER_REPRESENTANTE: 'Poder del representante',
     OTRO: 'Otro',
   } satisfies Record<TipoDeDocumento, string>,
+  listasSimuladas: {
+    titulo: 'Listas simuladas: no sirve como control real',
+    detalle: 'El resultado se comparó con nombres inventados para pruebas. Este negocio no fue controlado contra las listas de verdad.',
+  },
   cribados: {
     SIN_COINCIDENCIA: 'Sin coincidencias',
-    COINCIDENCIA_POTENCIAL: 'Coincidencia potencial: la revisa cumplimiento',
+    COINCIDENCIA_POTENCIAL: 'Coincidencia en revisión',
     CONFIRMADA: 'Coincidencia confirmada',
     DESCARTADA: 'Coincidencia descartada',
   } satisfies Record<ResultadoDeCribado, string>,

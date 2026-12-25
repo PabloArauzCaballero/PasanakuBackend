@@ -184,8 +184,8 @@ class ExpedienteDeSocioWebTest {
             "designar representante: 200; sin KYC 409 AP-CU143-04; identidad caída 503 AP-CU143-08; desde el portal 403")
     void designar() throws Exception {
         UUID usuario = UUID.randomUUID();
-        String cuerpo = "{\"usuarioId\":\"" + usuario + "\"}";
-        when(cargar.designarRepresentante(eq(SOCIO), eq(usuario), isNull(), any()))
+        String cuerpo = "{\"usuarioId\":\"" + usuario + "\",\"version\":3}";
+        when(cargar.designarRepresentante(eq(SOCIO), eq(usuario), isNull(), eq(3), any()))
                 .thenReturn(VistaDeExpediente.vista())
                 .thenThrow(ErrorDeSocio.conflicto("AP-CU143-04", "sin kyc"))
                 .thenThrow(ErrorDeSocio.noDisponible("AP-CU143-08", "caido"));
@@ -245,7 +245,7 @@ class ExpedienteDeSocioWebTest {
             var r = mvc.perform(post("/socios/expedientes/" + SOCIO + "/decision")
                     .header("Idempotency-Key", UUID.randomUUID())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("{\"decision\":\"APROBAR\",\"version\":3}")
+                    .content("{\"version\":3,\"decision\":\"APROBAR\"}")
                     .with(Sesiones.como(OPERADOR, "PUBLICIDAD_ANUNCIANTES")));
             switch (i) {
                 case 0 -> r.andExpect(status().isOk());
@@ -260,20 +260,22 @@ class ExpedienteDeSocioWebTest {
         mvc.perform(post("/socios/expedientes/" + SOCIO + "/decision")
                         .header("Idempotency-Key", UUID.randomUUID())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"decision\":\"QUIZAS\"}")
+                        .content("{\"version\":3,\"decision\":\"QUIZAS\"}")
                         .with(Sesiones.como(OPERADOR, "PUBLICIDAD_ANUNCIANTES")))
                 .andExpect(status().isBadRequest());
     }
 
     @Test
-    @DisplayName("decidir sin decir qué versión se miró: 400, y no se decide nada")
-    void resolverSinVersion() throws Exception {
-        mvc.perform(post("/socios/expedientes/" + SOCIO + "/decision")
-                        .header("Idempotency-Key", UUID.randomUUID())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"decision\":\"APROBAR\"}")
-                        .with(Sesiones.como(OPERADOR, "PUBLICIDAD_ANUNCIANTES")))
-                .andExpect(status().isBadRequest());
+    @DisplayName("rechaza decidir sin decir qué versión se miraba: 400, no un error del servidor, y nada se decide")
+    void decidirSinVersion() throws Exception {
+        for (String decision : List.of("APROBAR", "RECHAZAR")) {
+            mvc.perform(post("/socios/expedientes/" + SOCIO + "/decision")
+                            .header("Idempotency-Key", UUID.randomUUID())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"decision\":\"" + decision + "\",\"motivo\":\"Motivo de prueba\"}")
+                            .with(Sesiones.como(OPERADOR, "PUBLICIDAD_ANUNCIANTES")))
+                    .andExpect(status().isBadRequest());
+        }
         org.mockito.Mockito.verifyNoInteractions(cu143);
     }
 }

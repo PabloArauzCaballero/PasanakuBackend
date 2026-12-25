@@ -629,6 +629,8 @@ PARTICIONADAS = {
 # idempotente, igual que la evolucion del outbox (ADR-027). Solo se AMPLIA: ninguna
 # fila existente queda invalida.
 CK_AMPLIADOS = {
+    # E7 (CU-145): cambiar la cuenta bancaria del negocio es un permiso aparte de retirar.
+    "permiso_usuario_socio": ["permiso"],
     # 2026-12-25: E7 — A_MEDIDA, el usuario del socio con permisos elegidos uno por uno (CU-145).
     "representante_socio_comercial": ["rol"],
     # 2026-12-25: el usuario confirma con segundo factor cada pago por QR, transferencia y compra: propositos PAGO_QR,

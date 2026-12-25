@@ -28,7 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class PersonasDeSocio {
 
     static final CodigoError FALTAN_DATOS = CodigoError.de(145, 9);
-    static final CodigoError DATOS_NO_ACEPTADOS = CodigoError.de(145, 10);
+    static final CodigoError DATOS_NO_ADMITIDOS = CodigoError.de(145, 10);
     private static final int MAYORIA_DE_EDAD = 18;
 
     private final Datos datos;
@@ -70,7 +70,8 @@ public class PersonasDeSocio {
         }
         if (personas.telefonoOcupado(dsl, telefono)) {
             throw new ErrorDeNegocio(
-                    DATOS_NO_ACEPTADOS, "No pudimos abrir la cuenta con esos datos. Revisalos con la persona.");
+                    DATOS_NO_ADMITIDOS,
+                    "No pudimos crear la cuenta con esos datos. Revisalos, o invita con el correo que esa persona ya usa en AportaYa.");
         }
         String[] partes = nombre.trim().split("\\s+");
         // Dos apellidos desde tres palabras: es la costumbre local. La persona lo corrige al verificar su identidad.

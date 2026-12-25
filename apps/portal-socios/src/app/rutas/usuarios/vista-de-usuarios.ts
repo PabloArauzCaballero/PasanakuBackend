@@ -47,7 +47,7 @@ import { InvitacionDeUsuario } from './invitacion-de-usuario'
             @case ('rol') { <span class="pila">{{ nombre(u) }} <span class="sub">{{ detalle(u) }}</span></span> }
             @case ('estado') {
               @let e = textoDeAcceso(u);
-              <span class="pila"><ap-chip-estado [tono]="e.tono">{{ e.texto }}</ap-chip-estado>@if (u.acceso?.invitacionVenceEn; as v) { <span class="sub">vence <ap-fecha [iso]="v" /></span> }</span>
+              <span class="pila"><ap-chip-estado [tono]="e.tono">{{ e.texto }}</ap-chip-estado>@if (u.acceso?.invitacionVenceEn; as v) { <span class="sub">{{ u.acceso?.estado === 'INVITACION_VENCIDA' ? 'venció' : 'vence' }} <ap-fecha [iso]="v" /></span> }</span>
             }
             @case ('creadoEn') { <ap-fecha [iso]="u.creadoEn" /> }
             @case ('representanteId') {
@@ -130,7 +130,7 @@ export class VistaDeUsuarios {
   }
 
   protected alInvitar(u: Plano<{ nombre: string; invitacionEnviada?: boolean | null }>): void {
-    const texto = u.invitacionEnviada === false ? `${u.nombre} ya tenía cuenta: le avisamos por correo y entra con su clave de siempre.` : `Invitamos a ${u.nombre}. Le llega un correo para crear su clave.`
+    const texto = u.invitacionEnviada === false ? `${u.nombre} ya tenía cuenta: le avisamos por correo y entra con su clave de siempre.` : `Invitamos a ${u.nombre}${u.nombre.endsWith('.') ? '' : '.'} Le llega un correo para crear su clave.`
     this.aviso.set({ tono: 'ok', texto })
     this.usuarios.reload()
   }

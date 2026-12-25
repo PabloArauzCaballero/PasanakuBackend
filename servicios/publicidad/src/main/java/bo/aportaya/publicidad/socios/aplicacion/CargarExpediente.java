@@ -80,7 +80,7 @@ public class CargarExpediente {
 
     /** Por correo (lo que un operador conoce) o por id. Con el KYC que exige la configuracion, si no 409 AP-CU143-04. */
     public ExpedientesDeSocio.Vista designarRepresentante(
-            UUID socioId, UUID usuarioId, String correo, ContextoSesion ctx) {
+            UUID socioId, UUID usuarioId, String correo, int version, ContextoSesion ctx) {
         if ((usuarioId == null) == (correo == null || correo.isBlank())) {
             throw new ErrorDeSocio(
                     400, "AP-VAL-01", "Indica el correo de la persona o su identificador.", Map.of("campo", "correo"));
@@ -91,7 +91,7 @@ public class CargarExpediente {
             throw ErrorDeSocio.conflicto("AP-CU143-04", "Esa persona no tiene la verificacion de identidad aprobada.");
         }
         tx.en(ctx, dsl -> {
-            abierto(expedientes.fichaParaDecidir(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado));
+            conVersion(dsl, socioId, version);
             expedientes.designarRepresentante(dsl, socioId, persona.usuarioId(), true, ahora());
             carga.anotar(dsl, socioId, ctx.usuarioId(), Actuacion.REPRESENTANTE, ahora());
             return null;

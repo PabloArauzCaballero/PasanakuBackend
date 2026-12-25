@@ -365,7 +365,7 @@ package "Creatividad y moderacion" {
   class PermisoUsuarioSocio {
     - id: UUID
     - representanteSocioComercialId: UUID
-    - permiso: String <<PRODUCTOS_VER | PRODUCTOS_EDITAR | PRODUCTOS_PUBLICAR | SUCURSALES_VER | SUCURSALES_GESTIONAR | VENTAS_VER | VENTAS_ENTREGAR | BILLETERA_VER | BILLETERA_RETIRAR | RESENAS_VER | RESENAS_RESPONDER | SUGERENCIAS_VER | SUGERENCIAS_GESTIONAR | CHAT_ATENDER | ANALITICA_VER | PERFIL_VER | PERFIL_EDITAR | PUBLICIDAD_GESTIONAR | USUARIOS_ADMINISTRAR>>
+    - permiso: String <<PRODUCTOS_VER | PRODUCTOS_EDITAR | PRODUCTOS_PUBLICAR | SUCURSALES_VER | SUCURSALES_GESTIONAR | VENTAS_VER | VENTAS_ENTREGAR | BILLETERA_VER | BILLETERA_RETIRAR | CUENTA_BANCARIA_GESTIONAR | RESENAS_VER | RESENAS_RESPONDER | SUGERENCIAS_VER | SUGERENCIAS_GESTIONAR | CHAT_ATENDER | ANALITICA_VER | PERFIL_VER | PERFIL_EDITAR | PUBLICIDAD_GESTIONAR | USUARIOS_ADMINISTRAR>>
     - otorgadoPor: UUID
     - otorgadoEn: DateTime
     - revocadoPor: UUID
@@ -899,6 +899,7 @@ entity "representante_socio_comercial" as repsoc {
   # registrado_por : UUID <<FK>>
   creado_en : TIMESTAMPTZ
   version : INTEGER <<NULL>>
+  version_difundida : INTEGER <<NULL>>
 }
 
 entity "permiso_usuario_socio" as perusu {
@@ -934,6 +935,7 @@ entity "beneficiario_final_socio" as benfin {
   expuesto_politicamente : BOOLEAN
   cribado_id : UUID <<NULL, polimorfica>>
   resultado_cribado : VARCHAR(25) <<CK, NULL>>
+  listas_simuladas : BOOLEAN <<NULL>>
   # declarado_por : UUID <<FK>>
   declarado_en : TIMESTAMPTZ
   sustituido_en : TIMESTAMPTZ <<NULL>>
@@ -997,6 +999,7 @@ entity "expediente_kyb_socio" as expkyb {
   estado : VARCHAR(12) <<CK, IDX>>
   cribado_id : UUID <<NULL, polimorfica>>
   resultado_cribado : VARCHAR(25) <<CK, NULL>>
+  listas_simuladas : BOOLEAN <<NULL>>
   kyc_representante_aprobado : BOOLEAN
   motivo_decision : VARCHAR(500) <<NULL>>
   # abierto_por : UUID <<FK>>

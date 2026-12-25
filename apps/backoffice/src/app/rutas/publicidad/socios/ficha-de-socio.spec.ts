@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { boton, configurar, esperar, GW, texto } from '../publicidad.apoyo'
 import { FichaDeSocio } from './ficha-de-socio'
-import { SOCIO, errorApi, expediente, montarCon } from './socios.apoyo'
+import { SOCIO, errorApi, escribir, expediente, montarCon } from './socios.apoyo'
 
 const EXP = `${GW}/socios/expedientes/${SOCIO}`
 const CUENTA = `${GW}/billeteras-de-socio/${SOCIO}/cuenta-bancaria`
@@ -31,7 +31,7 @@ describe('FichaDeSocio · CU-143', () => {
 
   it('aceptado · la URL manda sobre el paso, y completar algo no salta solo de paso', async () => {
     const { http, f } = await abrir({}, 'cuenta')
-    expect(actual(f)).toContain('Cuenta y control en listas')
+    expect(actual(f)).toContain('Cuenta y listas')
     expect(texto(f)).toContain('Todavía no hay cuenta registrada')
     boton(f.nativeElement, 'Pedir cribado')!.click()
     boton(f.nativeElement, 'Pedir cribado')!.click()
@@ -42,11 +42,29 @@ describe('FichaDeSocio · CU-143', () => {
     const luego = expediente({ cribado: { cribadoId: 'c-1', resultado: 'COINCIDENCIA_POTENCIAL' }, pasoActual: 'DECISION' })
     pedidos[0]!.flush(luego)
     await esperar(f)
-    http.expectOne(EXP).flush(luego)
-    await esperar(f)
-    expect(actual(f)).toContain('Cuenta y control en listas')
-    expect(texto(f)).toContain('Coincidencia potencial: la revisa cumplimiento')
+    http.expectNone(EXP) // la respuesta ya trae el expediente como quedó
+    expect(actual(f)).toContain('Cuenta y listas')
+    expect(texto(f)).toContain('Coincidencia en revisión')
     expect(texto(f)).toContain('no informa el motivo')
+  })
+
+  it('límite · guardar dos cosas seguidas: la segunda viaja con la versión que devolvió la primera, sin conflicto falso', async () => {
+    const { http, f } = await abrir({ beneficiarios: [], version: 3 }, 'personas')
+    await escribir(f, 'Correo de la cuenta del representante', 'ana@ejemplo.invalid')
+    boton(f.nativeElement, 'Cambiar representante')!.click()
+    await esperar(f)
+    const primero = http.expectOne(`${EXP}/representante-legal`)
+    expect(primero.request.body.version).toBe(3)
+    primero.flush(expediente({ beneficiarios: [], version: 5 }))
+    await esperar(f)
+    boton(f.nativeElement, 'Declarar beneficiarios')!.click()
+    await esperar(f)
+    await escribir(f, 'Nombre completo', 'Dueña Sintética')
+    await escribir(f, 'Documento de identidad', '1234567')
+    await escribir(f, 'Participación', '100')
+    boton(f.nativeElement, 'Guardar declaración')!.click()
+    await esperar(f)
+    expect(http.expectOne(`${EXP}/beneficiarios`).request.body.version).toBe(5)
   })
 
   it('inválido · cribado con la dependencia caída (503) explica que no cambió nada', async () => {

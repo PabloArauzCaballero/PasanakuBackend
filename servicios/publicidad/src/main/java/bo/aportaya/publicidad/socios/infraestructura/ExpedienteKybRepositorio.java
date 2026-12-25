@@ -130,6 +130,8 @@ public class ExpedienteKybRepositorio {
                                          ELSE e.cribado_id END,
                        resultado_cribado = CASE WHEN s.representante_legal_id IS DISTINCT FROM ?::uuid THEN NULL
                                                 ELSE e.resultado_cribado END,
+                       listas_simuladas = CASE WHEN s.representante_legal_id IS DISTINCT FROM ?::uuid THEN NULL
+                                               ELSE e.listas_simuladas END,
                        estado = CASE WHEN s.representante_legal_id IS NOT DISTINCT FROM ?::uuid THEN e.estado
                                      WHEN e.cribado_id IS NULL THEN e.estado
                                      WHEN e.estado = 'OBSERVADO' AND e.motivo_decision IS NOT NULL THEN e.estado
@@ -140,6 +142,7 @@ public class ExpedienteKybRepositorio {
                    AND e.estado NOT IN ('APROBADO', 'RECHAZADO')
                 """,
                 kyc,
+                usuarioId,
                 usuarioId,
                 usuarioId,
                 usuarioId,
@@ -165,13 +168,14 @@ public class ExpedienteKybRepositorio {
             UUID representanteCribadoId,
             UUID cribadoId,
             String resultado,
+            boolean listasSimuladas,
             OffsetDateTime ahora) {
         String estado =
                 "SIN_COINCIDENCIA".equals(resultado) || "DESCARTADA".equals(resultado) ? "EN_REVISION" : "OBSERVADO";
         return dsl.execute(
                 """
                 UPDATE publicidad.expediente_kyb_socio
-                   SET cribado_id = ?::uuid, resultado_cribado = ?,
+                   SET cribado_id = ?::uuid, resultado_cribado = ?, listas_simuladas = ?,
                        estado = CASE WHEN estado = 'OBSERVADO' AND motivo_decision IS NOT NULL THEN estado ELSE ? END,
                        actualizado_en = ?::timestamptz
                  WHERE socio_comercial_id = ?::uuid AND estado NOT IN ('APROBADO', 'RECHAZADO')
@@ -181,6 +185,7 @@ public class ExpedienteKybRepositorio {
                 """,
                 cribadoId,
                 resultado,
+                listasSimuladas,
                 estado,
                 ahora,
                 socioId,

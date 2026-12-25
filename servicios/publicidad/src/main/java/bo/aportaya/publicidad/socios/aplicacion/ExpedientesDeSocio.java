@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.socios.aplicacion;
 
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.datos.RastroDeLectura;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad;
@@ -74,7 +75,8 @@ public class ExpedientesDeSocio {
             List<BeneficiarioFinal> beneficiarios,
             String umbralDeParticipacion,
             Optional<PaqueteDeSocio.Vigente> paquete,
-            String pasoActual) {}
+            String pasoActual,
+            boolean listasSimuladas) {}
 
     public record Fila(Resumen resumen, int faltantes) {}
 
@@ -91,14 +93,18 @@ public class ExpedientesDeSocio {
         tx.comoSistema(ctx, dsl -> {
             Ficha f = expedientes.ficha(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado);
             if (f.representanteLegalId() != null) {
-                RastroDeLectura.registrar(
-                        dsl,
-                        ctx.usuarioId(),
-                        f.representanteLegalId(),
-                        "FICHA_PARTICIPANTE",
-                        "CU-143: ficha del expediente KYB (PUBLICIDAD_ANUNCIANTES)",
-                        ipOrigen,
-                        java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
+                // Como sistema: la politica de fila no deja que una persona escriba el rastro de otra (E7, C13).
+                Datos.comoSistema(dsl, () -> {
+                    RastroDeLectura.registrar(
+                            dsl,
+                            ctx.usuarioId(),
+                            f.representanteLegalId(),
+                            "FICHA_PARTICIPANTE",
+                            "CU-143: ficha del expediente KYB (PUBLICIDAD_ANUNCIANTES)",
+                            ipOrigen,
+                            java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
+                    return null;
+                });
             }
             return null;
         });
@@ -126,7 +132,8 @@ public class ExpedientesDeSocio {
                     carga.beneficiarios(dsl, socioId),
                     config.umbralDeParticipacion().toPlainString(),
                     paquete,
-                    PasoDelAlta.de(f.estado(), faltan, paquete));
+                    PasoDelAlta.de(f.estado(), faltan, paquete),
+                    carga.conListasSimuladas(dsl, socioId));
         });
         return conNombre(vista);
     }
@@ -151,7 +158,8 @@ public class ExpedientesDeSocio {
                 v.beneficiarios(),
                 v.umbralDeParticipacion(),
                 v.paquete(),
-                v.pasoActual());
+                v.pasoActual(),
+                v.listasSimuladas());
     }
 
     public Pagina listar(String estado, Integer limite, String cursor, ContextoSesion ctx) {
@@ -195,7 +203,10 @@ public class ExpedientesDeSocio {
                         vigentes,
                         f.representanteLegalId() != null,
                         f.kycAprobado(),
-                        f.resultadoCribado(),
+                        // Un resultado de listas inventadas no respalda nada fuera de TEST: es como no tener cribado.
+                        config.admiteListasSimuladas() || !carga.conListasSimuladas(dsl, f.socioId())
+                                ? f.resultadoCribado()
+                                : null,
                         verificacionDeCuenta,
                         beneficiarios.size(),
                         beneficiarios.stream().allMatch(BeneficiarioFinal::cribadoLimpio)),

@@ -105,9 +105,9 @@ public class CU143CribarContraparte {
             return previo.get();
         }
         // Fuera de la escritura y antes de ella: si las listas no responden, no queda fila a medias.
-        Cotejo.Instantanea vigentes = listas.vigentes();
-        Cotejo.Veredicto empresa =
-                Cotejo.cotejar(NombreNormalizado.de(entrada.razonSocial()), entrada.nit(), vigentes, umbralDeSimilitud);
+        NombreNormalizado nombre = NombreNormalizado.de(entrada.razonSocial());
+        Cotejo.Instantanea vigentes = listas.vigentesPara(nombre);
+        Cotejo.Veredicto empresa = Cotejo.cotejar(nombre, entrada.nit(), vigentes, umbralDeSimilitud);
         Cotejo.Veredicto veredicto = conRepresentante
                 ? empresa.sumar(Cotejo.cotejar(
                         NombreNormalizado.de(entrada.representanteNombre()),
@@ -125,6 +125,7 @@ public class CU143CribarContraparte {
                             veredicto.resultado().name(),
                             veredicto.coincidencias(),
                             vigentes.versiones(),
+                            vigentes.simuladas(),
                             SOLICITANTE,
                             claveGuardada,
                             ahora));

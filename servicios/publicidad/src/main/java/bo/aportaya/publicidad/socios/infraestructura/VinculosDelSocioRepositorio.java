@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.socios.infraestructura;
 
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.publicidad.socios.dominio.AccesoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.PermisoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.RolDelSocio;
@@ -12,20 +13,23 @@ import org.jooq.DSLContext;
 import org.jooq.Record;
 import org.springframework.stereotype.Component;
 
-/** El vinculo ACTIVO de un usuario con un socio y lo que puede (control a nivel de objeto del portal, ADR-065). */
+/**
+ * El vinculo ACTIVO de un usuario con un socio y lo que puede (control a nivel de objeto del portal, ADR-065).
+ * Se lee como sistema: la politica de fila niega el vinculo tambien a su titular (ver {@link UsuariosDelSocioRepositorio}).
+ */
 @Component
 public class VinculosDelSocioRepositorio {
 
     /** Vacio si no hay vinculo activo, el socio no existe o el vinculo no tiene rol (anterior al portal). */
     public Optional<AccesoDelSocio> acceso(DSLContext dsl, UUID socioId, UUID usuarioId) {
-        return Optional.ofNullable(dsl.fetchOne(
+        return Datos.comoSistema(dsl, () -> Optional.ofNullable(dsl.fetchOne(
                         """
                         SELECT r.id, r.rol, r.alcance_sucursales FROM publicidad.representante_socio_comercial r
                          WHERE r.socio_comercial_id = ?::uuid AND r.usuario_id = ?::uuid AND r.estado = 'ACTIVO'
                         """,
                         socioId,
                         usuarioId))
-                .flatMap(f -> accesoDe(dsl, f));
+                .flatMap(f -> accesoDe(dsl, f)));
     }
 
     /** De una fila con {@code id}, {@code rol} y {@code alcance_sucursales}. */
@@ -61,6 +65,18 @@ public class VinculosDelSocioRepositorio {
                         """,
                         vinculo)
                 .map(f -> f.get(0, UUID.class)));
+    }
+
+    /** Un representante de CU-139, de antes de que el vinculo llevara rol. */
+    public boolean activoSinRol(DSLContext dsl, UUID socioId, UUID usuarioId) {
+        return Datos.comoSistema(
+                dsl,
+                () -> dsl.fetchExists(dsl.selectOne()
+                        .from("publicidad.representante_socio_comercial")
+                        .where(
+                                "socio_comercial_id = ?::uuid AND usuario_id = ?::uuid AND estado = 'ACTIVO' AND rol IS NULL",
+                                socioId,
+                                usuarioId)));
     }
 
     public boolean existeSocio(DSLContext dsl, UUID socioId) {

@@ -69,7 +69,8 @@ class CribadosControllerWebTest {
     private CU143ResolverCribado resolver;
 
     private static FichaDeCribado ficha(String resultado, int coincidencias, OffsetDateTime resuelto) {
-        return new FichaDeCribado(CRIBADO, SOCIO, resultado, coincidencias, "DOBLE-DECLARADO-A2-11", resuelto, CREADO);
+        return new FichaDeCribado(
+                CRIBADO, SOCIO, resultado, coincidencias, "DOBLE-DECLARADO-A2-11", true, resuelto, CREADO);
     }
 
     private static MockHttpServletRequestBuilder cribarCon(String cuerpo) {
@@ -158,6 +159,7 @@ class CribadosControllerWebTest {
                 .andExpect(jsonPath("$.resultado").value("COINCIDENCIA_POTENCIAL"))
                 .andExpect(jsonPath("$.coincidencias").value(1))
                 .andExpect(jsonPath("$.versionesListas").value("DOBLE-DECLARADO-A2-11"))
+                .andExpect(jsonPath("$.listasSimuladas").value(true))
                 .andExpect(content().string(Matchers.not(Matchers.containsString("Sintetico"))))
                 .andExpect(content().string(Matchers.not(Matchers.containsString("1234567"))));
     }

@@ -2096,10 +2096,10 @@ BEGIN
     RAISE EXCEPTION 'R-UIF-14: una coincidencia potencial solo se resuelve como CONFIRMADA o DESCARTADA (cribado %)', OLD.id;
   END IF;
   IF (NEW.id, NEW.tipo_contraparte, NEW.referencia_id, NEW.usuario_id, NEW.coincidencias,
-      NEW.versiones_listas, NEW.solicitado_por, NEW.clave_idempotencia, NEW.creado_en)
+      NEW.versiones_listas, NEW.listas_simuladas, NEW.solicitado_por, NEW.clave_idempotencia, NEW.creado_en)
      IS DISTINCT FROM
      (OLD.id, OLD.tipo_contraparte, OLD.referencia_id, OLD.usuario_id, OLD.coincidencias,
-      OLD.versiones_listas, OLD.solicitado_por, OLD.clave_idempotencia, OLD.creado_en) THEN
+      OLD.versiones_listas, OLD.listas_simuladas, OLD.solicitado_por, OLD.clave_idempotencia, OLD.creado_en) THEN
     RAISE EXCEPTION 'R-UIF-14: al resolver el cribado % solo cambian resultado, resuelto_por y resuelto_en', OLD.id;
   END IF;
   RETURN NEW;
@@ -4892,11 +4892,11 @@ CREATE TRIGGER tg_socio_comercial_activo_con_expediente
 CREATE OR REPLACE FUNCTION publicidad.fn_pub_expediente_kyb_coherente() RETURNS trigger AS $$
 BEGIN
   IF TG_OP = 'UPDATE' AND OLD.estado IN ('APROBADO', 'RECHAZADO')
-     AND (NEW.estado, NEW.socio_comercial_id, NEW.cribado_id, NEW.resultado_cribado,
+     AND (NEW.estado, NEW.socio_comercial_id, NEW.cribado_id, NEW.resultado_cribado, NEW.listas_simuladas,
           NEW.kyc_representante_aprobado, NEW.motivo_decision, NEW.abierto_por, NEW.resuelto_por,
           NEW.resuelto_en, NEW.clave_idempotencia)
          IS DISTINCT FROM
-         (OLD.estado, OLD.socio_comercial_id, OLD.cribado_id, OLD.resultado_cribado,
+         (OLD.estado, OLD.socio_comercial_id, OLD.cribado_id, OLD.resultado_cribado, OLD.listas_simuladas,
           OLD.kyc_representante_aprobado, OLD.motivo_decision, OLD.abierto_por, OLD.resuelto_por,
           OLD.resuelto_en, OLD.clave_idempotencia) THEN
     RAISE EXCEPTION 'R-PUB-12: el expediente % ya esta %; la decision no cambia', OLD.id, OLD.estado;
@@ -4943,8 +4943,45 @@ CREATE TRIGGER tg_importacion_catalogo_terminal
   BEFORE UPDATE ON publicidad.importacion_catalogo
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_importacion_terminal();
 
+-- R-PUB-22 · la version de un vinculo (E3, CU-145): el que consume el aviso se queda con la mayor. La pone la base para que
+-- ningun camino de escritura (portal, operador, semilla) cambie un rol sin avisar.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_version_de_miembro() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    NEW.version := 1;
+    NEW.version_difundida := NULL;
+  ELSIF NEW.rol IS DISTINCT FROM OLD.rol OR NEW.estado IS DISTINCT FROM OLD.estado
+        OR NEW.alcance_sucursales IS DISTINCT FROM OLD.alcance_sucursales
+        OR coalesce(NEW.version, 0) = coalesce(OLD.version, 0) + 1 THEN
+    -- E7: cambiar solo los permisos o las sucursales tambien la sube; lo pide quien edita, y siempre es de a uno.
+    NEW.version := coalesce(OLD.version, 0) + 1;
+  ELSIF NEW.version IS DISTINCT FROM OLD.version THEN
+    RAISE EXCEPTION 'R-PUB-22: la version del vinculo % solo sube', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_representante_socio_version ON publicidad.representante_socio_comercial;
+CREATE TRIGGER tg_representante_socio_version
+  BEFORE INSERT OR UPDATE ON publicidad.representante_socio_comercial
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_version_de_miembro();
+
+CREATE INDEX IF NOT EXISTS ix_representante_socio_sin_difundir
+  ON publicidad.representante_socio_comercial (id)
+  WHERE rol IS NOT NULL AND (version_difundida IS NULL OR version_difundida < coalesce(version, 0));
+
 -- R-PUB-30 · quien cargo no aprueba (E7, CU-143): R-PUB-12 solo miraba a quien ABRIO el expediente; quien subio los
 -- documentos o designo al representante podia aprobarlo. Y un beneficiario final con el cribado sin limpiar no deja aprobar.
+-- Migracion: lo cargado antes de E7 tambien cuenta. El documento ya decia quien lo subio.
+INSERT INTO publicidad.actuacion_expediente_kyb (socio_comercial_id, realizada_por, tipo, realizada_en)
+SELECT d.socio_comercial_id, d.subido_por, 'DOCUMENTO', min(d.creado_en)
+  FROM publicidad.documento_socio_comercial d
+ WHERE NOT EXISTS (SELECT 1 FROM publicidad.actuacion_expediente_kyb a
+                    WHERE a.socio_comercial_id = d.socio_comercial_id AND a.realizada_por = d.subido_por
+                      AND a.tipo = 'DOCUMENTO')
+ GROUP BY d.socio_comercial_id, d.subido_por
+ON CONFLICT DO NOTHING;
+
 CREATE OR REPLACE FUNCTION publicidad.fn_pub_expediente_carga_no_aprueba() RETURNS trigger AS $$
 BEGIN
   IF NEW.estado = 'APROBADO' AND OLD.estado IS DISTINCT FROM 'APROBADO' THEN
@@ -5025,6 +5062,8 @@ DECLARE
   v_paquete UUID;
   v publicidad.paquete_socio;
 BEGIN
+  -- Primero el negocio: si alguien le esta cambiando el paquete, se espera y se lee el nuevo, no ninguno.
+  PERFORM 1 FROM publicidad.socio_comercial WHERE id = p_socio FOR SHARE;
   SELECT a.paquete_socio_id INTO v_paquete FROM publicidad.paquete_asignado_socio a
    WHERE a.socio_comercial_id = p_socio AND a.vigente_hasta IS NULL FOR UPDATE;
   IF v_paquete IS NOT NULL THEN
@@ -5094,6 +5133,24 @@ DROP TRIGGER IF EXISTS tg_representante_socio_en_paquete ON publicidad.represent
 CREATE TRIGGER tg_representante_socio_en_paquete
   BEFORE INSERT OR UPDATE OF estado, rol ON publicidad.representante_socio_comercial
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_usuario_en_paquete();
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_sucursal_en_paquete() RETURNS trigger AS $$
+DECLARE
+  v publicidad.paquete_socio;
+BEGIN
+  v := publicidad.fn_pub_paquete_vigente(NEW.socio_comercial_id);
+  IF v.id IS NOT NULL AND v.max_sucursales IS NOT NULL
+     AND (SELECT count(*) FROM publicidad.sucursal_socio s
+           WHERE s.socio_comercial_id = NEW.socio_comercial_id AND s.id <> NEW.id) >= v.max_sucursales THEN
+    RAISE EXCEPTION 'R-PUB-32: el paquete % admite % sucursales', v.codigo, v.max_sucursales USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_sucursal_socio_en_paquete ON publicidad.sucursal_socio;
+CREATE TRIGGER tg_sucursal_socio_en_paquete
+  BEFORE INSERT ON publicidad.sucursal_socio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_sucursal_en_paquete();
 
 CREATE OR REPLACE FUNCTION publicidad.fn_pub_importacion_en_paquete() RETURNS trigger AS $$
 DECLARE

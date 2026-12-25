@@ -4585,6 +4585,7 @@ COMMENT ON COLUMN cumplimiento.cribado_contraparte.usuario_id IS '[NEGOCIO] el r
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.resultado IS '[NEGOCIO] `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`. [SISTEMA] varchar(25), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.coincidencias IS '[NEGOCIO] cuántas coincidencias encontró; cero o más. [SISTEMA] smallint, obligatoria (NOT NULL).';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.versiones_listas IS '[NEGOCIO] qué versiones de las listas se consultaron. [SISTEMA] varchar(200), obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.listas_simuladas IS '[NEGOCIO] si se cotejó contra registros inventados para pruebas y no contra las listas reales; vacío en los cribados anteriores a la marca, que se leen como simulados porque nunca hubo otra fuente. [SISTEMA] boolean, opcional.';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.solicitado_por IS '[NEGOCIO] el servicio que lo pidió. [SISTEMA] varchar(40), obligatoria (NOT NULL).';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.resuelto_por IS '[NEGOCIO] el oficial que resolvió la coincidencia. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.resuelto_en IS '[NEGOCIO] cuándo se resolvió. [SISTEMA] timestamptz, opcional.';
@@ -4973,6 +4974,7 @@ COMMENT ON COLUMN publicidad.representante_socio_comercial.alcance_sucursales IS
 COMMENT ON COLUMN publicidad.representante_socio_comercial.registrado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN publicidad.representante_socio_comercial.creado_en IS '[NEGOCIO] Marca temporal UTC en que el registro fue creado en la base de datos. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN publicidad.representante_socio_comercial.version IS '[NEGOCIO] Número de versión para control de concurrencia optimista y auditoría de modificaciones. [SISTEMA] integer, opcional.';
+COMMENT ON COLUMN publicidad.representante_socio_comercial.version_difundida IS '[NEGOCIO] Atributo que representa version difundida en el modelo de `representante_socio_comercial`. [SISTEMA] integer, opcional.';
 COMMENT ON TABLE publicidad.permiso_usuario_socio IS '[NEGOCIO] un permiso dado a un usuario `A_MEDIDA` de un negocio.
 
 **Para qué sirve**: que el negocio decida acción por acción qué puede hacer cada persona suya.. tres roles fijos obligaban a dar de más («que retire plata para que pueda cargar una foto»). Lo que se quita no se borra: queda quién lo dio, quién lo quitó y cuándo.
@@ -4995,14 +4997,14 @@ COMMENT ON TABLE publicidad.sucursal_usuario_socio IS '[NEGOCIO] una sucursal a 
 **Para qué sirve**: que quien atiende una sucursal vea y toque solo lo de esa sucursal.. el permiso dice qué acción; la sucursal dice sobre qué. Sin separarlos haría falta un permiso por sucursal.
 
 - `representante_socio_comercial_id`: el vínculo limitado.
-- `sucursal_id`: la sucursal, por valor; se valida que sea del mismo negocio antes de guardarla.
+- `sucursal_id`: la sucursal; el servidor y la base exigen que sea del mismo negocio que el usuario.
 - `otorgado_por`: quién la asignó.
 - `otorgado_en`: cuándo.
 - `revocado_por`: quién la quitó.
 - `revocado_en`: cuándo; vacío mientras vale (R-PUB-33). [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
 COMMENT ON COLUMN publicidad.sucursal_usuario_socio.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN publicidad.sucursal_usuario_socio.representante_socio_comercial_id IS '[NEGOCIO] el vínculo limitado. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `representante_socio_comercial`, con índice B-tree.';
-COMMENT ON COLUMN publicidad.sucursal_usuario_socio.sucursal_id IS '[NEGOCIO] la sucursal, por valor; se valida que sea del mismo negocio antes de guardarla. [SISTEMA] uuid, obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN publicidad.sucursal_usuario_socio.sucursal_id IS '[NEGOCIO] la sucursal; el servidor y la base exigen que sea del mismo negocio que el usuario. [SISTEMA] uuid, obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN publicidad.sucursal_usuario_socio.otorgado_por IS '[NEGOCIO] quién la asignó. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN publicidad.sucursal_usuario_socio.otorgado_en IS '[NEGOCIO] cuándo. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN publicidad.sucursal_usuario_socio.revocado_por IS '[NEGOCIO] quién la quitó. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
@@ -5019,6 +5021,7 @@ COMMENT ON TABLE publicidad.beneficiario_final_socio IS '[NEGOCIO] una persona n
 - `expuesto_politicamente`: si declaró serlo.
 - `cribado_id`: el cribado de cumplimiento de esa persona, por valor.
 - `resultado_cribado`: su resultado; sin uno limpio no se aprueba (R-PUB-30).
+- `listas_simuladas`: si ese resultado salió de listas inventadas para pruebas; vacío con resultado se lee como que sí.
 - `declarado_por`: el operador que la cargó.
 - `declarado_en`: cuándo.
 - `sustituido_en`: cuándo dejó de valer; vacío mientras es parte de la declaración vigente. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
@@ -5031,6 +5034,7 @@ COMMENT ON COLUMN publicidad.beneficiario_final_socio.porcentaje IS '[NEGOCIO] s
 COMMENT ON COLUMN publicidad.beneficiario_final_socio.expuesto_politicamente IS '[NEGOCIO] si declaró serlo. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN publicidad.beneficiario_final_socio.cribado_id IS '[NEGOCIO] el cribado de cumplimiento de esa persona, por valor. [SISTEMA] uuid, opcional.';
 COMMENT ON COLUMN publicidad.beneficiario_final_socio.resultado_cribado IS '[NEGOCIO] su resultado; sin uno limpio no se aprueba (R-PUB-30). [SISTEMA] varchar(25), opcional.';
+COMMENT ON COLUMN publicidad.beneficiario_final_socio.listas_simuladas IS '[NEGOCIO] si ese resultado salió de listas inventadas para pruebas; vacío con resultado se lee como que sí. [SISTEMA] boolean, opcional.';
 COMMENT ON COLUMN publicidad.beneficiario_final_socio.declarado_por IS '[NEGOCIO] el operador que la cargó. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN publicidad.beneficiario_final_socio.declarado_en IS '[NEGOCIO] cuándo. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN publicidad.beneficiario_final_socio.sustituido_en IS '[NEGOCIO] cuándo dejó de valer; vacío mientras es parte de la declaración vigente. [SISTEMA] timestamptz, opcional.';
@@ -5124,6 +5128,7 @@ COMMENT ON TABLE publicidad.expediente_kyb_socio IS '[NEGOCIO] el expediente de 
 - `estado`: `BORRADOR`, `EN_REVISION`, `OBSERVADO`, `APROBADO` o `RECHAZADO`.
 - `cribado_id`: el cribado de cumplimiento que respalda la decisión, por valor (sin FK entre servicios).
 - `resultado_cribado`: `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`.
+- `listas_simuladas`: si ese resultado salió de listas inventadas para pruebas; vacío con resultado se lee como que sí.
 - `kyc_representante_aprobado`: si identidad informó el KYC del representante legal aprobado.
 - `motivo_decision`: por qué se observó o rechazó; sin datos personales.
 - `abierto_por`: el operador que abrió el expediente.
@@ -5138,6 +5143,7 @@ COMMENT ON COLUMN publicidad.expediente_kyb_socio.socio_comercial_id IS '[NEGOCI
 COMMENT ON COLUMN publicidad.expediente_kyb_socio.estado IS '[NEGOCIO] `BORRADOR`, `EN_REVISION`, `OBSERVADO`, `APROBADO` o `RECHAZADO`. [SISTEMA] varchar(12), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN publicidad.expediente_kyb_socio.cribado_id IS '[NEGOCIO] el cribado de cumplimiento que respalda la decisión, por valor (sin FK entre servicios). [SISTEMA] uuid, opcional.';
 COMMENT ON COLUMN publicidad.expediente_kyb_socio.resultado_cribado IS '[NEGOCIO] `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`. [SISTEMA] varchar(25), opcional.';
+COMMENT ON COLUMN publicidad.expediente_kyb_socio.listas_simuladas IS '[NEGOCIO] si ese resultado salió de listas inventadas para pruebas; vacío con resultado se lee como que sí. [SISTEMA] boolean, opcional.';
 COMMENT ON COLUMN publicidad.expediente_kyb_socio.kyc_representante_aprobado IS '[NEGOCIO] si identidad informó el KYC del representante legal aprobado. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN publicidad.expediente_kyb_socio.motivo_decision IS '[NEGOCIO] por qué se observó o rechazó; sin datos personales. [SISTEMA] varchar(500), opcional.';
 COMMENT ON COLUMN publicidad.expediente_kyb_socio.abierto_por IS '[NEGOCIO] el operador que abrió el expediente. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';

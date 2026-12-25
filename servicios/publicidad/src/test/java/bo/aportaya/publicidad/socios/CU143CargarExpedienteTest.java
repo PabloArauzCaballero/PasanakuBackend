@@ -129,6 +129,39 @@ class CU143CargarExpedienteTest extends BaseDeSocios {
     }
 
     @Test
+    @DisplayName(
+            "rechaza aprobar si mientras tanto se reemplazó un documento: se decide sobre el papel que se miró (409)")
+    void documentoReemplazado() {
+        UUID abre = usuario();
+        UUID socio = expedienteCompleto(abre);
+        int mirada = version(socio);
+        String clave = UUID.randomUUID().toString();
+        documentos.subir(socio, "PODER_REPRESENTANTE", pdf(), clave, sesionDe(abre));
+        rechaza(409, "AP-CU143-13", () -> cu143.resolver(socio, "APROBAR", null, mirada, sesionDe(usuario())));
+        int conElNuevo = version(socio);
+        documentos.subir(socio, "PODER_REPRESENTANTE", pdf(), clave, sesionDe(abre)); // el mismo envio, repetido
+        assertThat(version(socio)).isEqualTo(conElNuevo);
+        assertThat(cu143.resolver(socio, "APROBAR", null, conElNuevo, sesionDe(usuario()))
+                        .ficha()
+                        .estado())
+                .isEqualTo("APROBADO");
+    }
+
+    @Test
+    @DisplayName("rechaza designar a otro representante sobre una versión que ya cambió (409 AP-CU143-13)")
+    void dosDesignaciones() {
+        UUID opera = usuario();
+        UUID socio = socioNuevo();
+        UUID una = usuario();
+        UUID otra = usuario();
+        identidad.niveles.put(una, "INTERMEDIO");
+        identidad.niveles.put(otra, "INTERMEDIO");
+        int mirada = version(socio);
+        cargar.designarRepresentante(socio, una, null, mirada, sesionDe(opera));
+        rechaza(409, "AP-CU143-13", () -> cargar.designarRepresentante(socio, otra, null, mirada, sesionDe(usuario())));
+    }
+
+    @Test
     @DisplayName("rechaza una declaración que no respeta la cascada del D.S. 4904 art. 17 (422 AP-CU143-14, R-PUB-34)")
     void cascada() {
         UUID quien = usuario();
@@ -241,17 +274,22 @@ class CU143CargarExpedienteTest extends BaseDeSocios {
         rechaza(
                 404,
                 "AP-VAL-05",
-                () -> cargar.designarRepresentante(socio, null, "nadie@ejemplo.bo", sesionDe(operador)));
-        rechaza(400, "AP-VAL-01", () -> cargar.designarRepresentante(socio, null, " ", sesionDe(operador)));
+                () -> cargar.designarRepresentante(
+                        socio, null, "nadie@ejemplo.bo", version(socio), sesionDe(operador)));
         rechaza(
                 400,
                 "AP-VAL-01",
-                () -> cargar.designarRepresentante(socio, persona, "rep@ejemplo.bo", sesionDe(operador)));
-        var v = cargar.designarRepresentante(socio, null, "rep@ejemplo.bo", sesionDe(operador));
+                () -> cargar.designarRepresentante(socio, null, " ", version(socio), sesionDe(operador)));
+        rechaza(
+                400,
+                "AP-VAL-01",
+                () -> cargar.designarRepresentante(
+                        socio, persona, "rep@ejemplo.bo", version(socio), sesionDe(operador)));
+        var v = cargar.designarRepresentante(socio, null, "rep@ejemplo.bo", version(socio), sesionDe(operador));
         assertThat(v.ficha().representanteLegalId()).isEqualTo(persona);
         assertThat(v.nombreDelRepresentante()).contains("Prueba S.");
         cribar(socio, UUID.randomUUID().toString(), sesionDe(operador));
-        assertThat(cumplimiento.pedidos.get(0).personaNombre())
+        assertThat(cumplimiento.pedidos.get(0).representante().nombre())
                 .as("cumplimiento coteja nombres: sin él rechaza el cribado (C3)")
                 .isEqualTo("Prueba Sintetica Socios");
     }

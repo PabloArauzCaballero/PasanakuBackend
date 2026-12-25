@@ -89,13 +89,16 @@ aportaya:
     clave: ${ARCHIVOS_CLAVE}
     bucket: ${ARCHIVOS_BUCKET:aportaya-archivos}
   socios:
+    # CU-145: cada cuanto se avisa quien representa a cada negocio (ADR-070 tolera 60 s de desfase en el chat).
+    difusion-de-miembros-intervalo: PT5S
     kyb:
       # CU-143 (A2-1): documentos que el expediente exige para APROBAR. Lista a confirmar con legal; es configuracion,
       # no codigo. Valores admitidos: NIT, MATRICULA_SEPREC, PODER_REPRESENTANTE, OTRO.
       documentos-obligatorios: ${SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS:NIT,MATRICULA_SEPREC,PODER_REPRESENTANTE}
       # CU-143 (L1-A1): nivel de identidad.consultarNivelKyc que cuenta como «KYC aprobado» del representante.
-      # INTERMEDIO = CI + selfie de CU-02. Supuesto a confirmar con legal / cumplimiento.
-      nivel-kyc-minimo: ${SOCIOS_KYB_NIVEL_KYC_MINIMO:INTERMEDIO}
+      # Sin valor por omision a proposito: quien despliega lo declara, y sin el no arranca. Decision del 2026-12-25: BASICO, el
+      # unico que kyc otorga hoy (documento, cinco fotos y la revision de una persona). Con INTERMEDIO nadie podia ser designado.
+      nivel-kyc-minimo: ${SOCIOS_KYB_NIVEL_KYC_MINIMO}
       # CU-143 (E7): porcentaje desde el que un socio de la empresa es beneficiario final. Fuente: D.S. 4904 (Bolivia),
       # art. 17, par. II, inc. a): «igual o mayor al veinte por ciento (20%)», leido el 2026-12-25. A confirmar con
       # cumplimiento si la reglamentacion de la UIF aplicable pide uno menor.

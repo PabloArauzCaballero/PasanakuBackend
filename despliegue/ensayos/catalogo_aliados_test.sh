@@ -76,6 +76,13 @@ BEGIN
   END IF;
 END $siembra$;
 
+-- SINTETICO · E7 (CU-175): los aliados de demostración ya operan, así que llevan el paquete GENERAL (sin topes). Con uno vigente no escribe nada.
+INSERT INTO paquete_asignado_socio (socio_comercial_id, paquete_socio_id, clave_idempotencia, vigente_desde)
+SELECT s.id, 'e7000000-0000-4000-8000-000000000001', 'demo:paquete:' || s.id, now()
+  FROM socio_comercial s
+ WHERE s.id IN ('c47a0000-0000-4000-8000-0000000000a1', 'c47a0000-0000-4000-8000-0000000000a2', 'c47a0000-0000-4000-8000-0000000000a3')
+   AND NOT EXISTS (SELECT 1 FROM paquete_asignado_socio a WHERE a.socio_comercial_id = s.id AND a.vigente_hasta IS NULL);
+
 -- SINTETICO · el anunciante de cada aliado (tipo SOCIO_COMERCIAL, R-PUB-01).
 DO $siembra$
 BEGIN

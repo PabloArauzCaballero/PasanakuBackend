@@ -32,7 +32,12 @@ export class SocioActivo {
   })
   readonly socio = computed(() => this.lista().find((s) => s.socioId === this.elegidoId()) ?? null)
   /** Lo que la persona puede en ESTE negocio. Sin la lista del servidor no puede nada: falla cerrado. */
-  readonly permisos = computed<ReadonlySet<Permiso>>(() => new Set(this.socio()?.permisos ?? []))
+  readonly permisos = computed<ReadonlySet<Permiso>>(() => {
+    const suyos = new Set<Permiso>(this.socio()?.permisos ?? [])
+    // La analítica son los números de todo el negocio: no se abre a quien trabaja en algunas sucursales (AP-CU150-02).
+    if (!this.todasLasSucursales()) suyos.delete('ANALITICA_VER')
+    return suyos
+  })
   readonly plantilla = computed(() => this.socio()?.plantilla ?? this.socio()?.rol ?? null)
   readonly todasLasSucursales = computed(() => this.socio()?.todasLasSucursales ?? false)
 

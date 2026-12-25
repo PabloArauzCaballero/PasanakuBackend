@@ -30,6 +30,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * declarado de listas (regla 65, A2-11, registros SINTETICOS) y los ayudantes de lectura de la base.
  */
 abstract class BaseDeCribados {
+
+    static final String SIN_FUENTE = "Empresa Sintetica Sin Fuente SRL";
     static final String REGISTROS = "Empresa Sintetica Restringida SRL|9990001;Comercial Ficticia de Prueba SA|";
     static final AtomicInteger TELEFONO = new AtomicInteger(31_000_000);
 
@@ -49,9 +51,17 @@ abstract class BaseDeCribados {
         Datos datos = new Datos(dsl);
         CribadosRepositorio repositorio = new CribadosRepositorio();
         cribar = new CU143CribarContraparte(
-                datos, repositorio, new FuenteDeListasDoble(true, "DOBLE-PRUEBA", REGISTROS), Reloj.delSistema(), 0.9);
+                datos,
+                repositorio,
+                new FuenteDeListasDoble(true, "DOBLE-PRUEBA", REGISTROS, SIN_FUENTE),
+                Reloj.delSistema(),
+                0.9);
         cribarSinListas = new CU143CribarContraparte(
-                datos, repositorio, new FuenteDeListasDoble(false, "DOBLE-PRUEBA", REGISTROS), Reloj.delSistema(), 0.9);
+                datos,
+                repositorio,
+                new FuenteDeListasDoble(false, "DOBLE-PRUEBA", REGISTROS, SIN_FUENTE),
+                Reloj.delSistema(),
+                0.9);
         BitacoraDeCribados bitacora = new BitacoraDeCribados();
         consultar = new CU143ConsultarCribado(datos, repositorio, bitacora, Reloj.delSistema());
         resolver =

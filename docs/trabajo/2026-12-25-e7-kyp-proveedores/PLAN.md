@@ -59,6 +59,7 @@ aceptan lo que los servicios reales rechazan (C3, C6).
 | D3 | Orden credenciales/catálogo: el pedido del 2026-12-05 exigía catálogo antes | Manda el pedido nuevo: alcanza con aprobado + paquete | Usuario |
 | D4 | Datos para una cuenta nueva (L3-A7) | Los declara quien invita (teléfono y fecha de nacimiento), como GU-17 con los operadores; solo si el correo no tiene cuenta | Usuario / legal |
 | D5 | Umbral 20 % y si alcanza el nivel de KYC exigido | Configuración | Cumplimiento |
+| D10 | Nivel de identidad del representante: ¿alcanza BASICO o hay que construir cómo se obtiene INTERMEDIO? | **Decidido** (2026-12-25, trasladado por la orquestadora): BASICO, declarado en la configuración | Usuario |
 | D6 | «Quien carga no aprueba» | No aprueba nadie que haya cargado **algo** del expediente, no solo quien lo abrió | Usuario |
 
 ## H1 — Reproducción real

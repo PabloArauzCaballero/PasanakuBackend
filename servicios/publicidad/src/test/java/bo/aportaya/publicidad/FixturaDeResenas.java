@@ -12,8 +12,6 @@ import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio;
 import bo.aportaya.publicidad.infraestructura.MisComprasRepositorio;
 import bo.aportaya.publicidad.infraestructura.ResenaDeCompraRepositorio;
 import bo.aportaya.publicidad.infraestructura.SugerenciaAlSocioRepositorio;
-import bo.aportaya.publicidad.socios.aplicacion.RolesDelSocio;
-import bo.aportaya.publicidad.socios.infraestructura.VinculosDelSocioRepositorio;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.UUID;
@@ -38,26 +36,21 @@ abstract class FixturaDeResenas extends BaseDeCompras {
 
     @BeforeEach
     void prepararResenas() {
+        // Responder resenas y leer sugerencias piden su permiso: quien representa en estas pruebas administra el
+        // negocio.
+        dslFixtura.execute(
+                "UPDATE publicidad.representante_socio_comercial SET rol = 'ADMIN' WHERE usuario_id = ?",
+                representante);
         var datos = new Datos(dsl);
         var transacciones = transaccion.getTransactionManager();
         var resenas = new ResenaDeCompraRepositorio();
         var sugerencias = new SugerenciaAlSocioRepositorio();
         var compras = new CompraAAliadoRepositorio();
+        var roles = new bo.aportaya.publicidad.socios.aplicacion.RolesDelSocio(
+                new bo.aportaya.publicidad.socios.infraestructura.VinculosDelSocioRepositorio());
         cu141 = new CU141CalificarCompra(
-                datos,
-                resenas,
-                sugerencias,
-                compras,
-                new RolesDelSocio(new VinculosDelSocioRepositorio()),
-                transacciones,
-                Reloj.delSistema());
-        cu142 = new CU142SugerirAlSocio(
-                datos,
-                sugerencias,
-                resenas,
-                new RolesDelSocio(new VinculosDelSocioRepositorio()),
-                transacciones,
-                Reloj.delSistema());
+                datos, resenas, sugerencias, compras, transacciones, roles, Reloj.delSistema());
+        cu142 = new CU142SugerirAlSocio(datos, sugerencias, resenas, compras, transacciones, roles, Reloj.delSistema());
         misCompras = new ConsultarMisCompras(
                 datos,
                 new MisComprasRepositorio(),
@@ -106,7 +99,7 @@ abstract class FixturaDeResenas extends BaseDeCompras {
     void representar(UUID socioId, UUID usuario, String estado) {
         dslFixtura.execute(
                 """
-                INSERT INTO publicidad.representante_socio_comercial (id, socio_comercial_id, usuario_id, estado, rol, registrado_por, creado_en) VALUES (gen_random_uuid(), ?, ?, ?, 'ADMIN', ?, now())
+                INSERT INTO publicidad.representante_socio_comercial (id, socio_comercial_id, usuario_id, estado, registrado_por, creado_en) VALUES (gen_random_uuid(), ?, ?, ?, ?, now())
                 """,
                 socioId,
                 usuario,

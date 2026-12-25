@@ -191,12 +191,44 @@ class UsuariosDelSocioWebTest {
         UUID usuario = UUID.randomUUID();
         String ruta = "/socios/interno/" + SOCIO + "/representantes/" + usuario;
         when(cu145.representacion(eq(SOCIO), eq(usuario), any()))
-                .thenReturn(new CU145UsuariosDelSocio.Representacion(SOCIO, usuario, "ADMIN", "ACTIVO"))
+                .thenReturn(
+                        new CU145UsuariosDelSocio.Representacion(SOCIO, usuario, "ADMIN", java.util.Set.of(), "ACTIVO"))
                 .thenThrow(ErrorDeSocio.noEncontrado());
         mvc.perform(get(ruta).with(Sesiones.como("SERVICIO_NUCLEO_FINANCIERO", "SERVICIO_NUCLEO_FINANCIERO")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.rol").value("ADMIN"))
-                .andExpect(jsonPath("$.estadoSocio").value("ACTIVO"));
+                .andExpect(jsonPath("$.estadoSocio").value("ACTIVO"))
+                // nucleo-financiero rechaza un campo que no conoce: esta respuesta no crece (E7).
+                .andExpect(jsonPath("$.length()").value(4));
+        mvc.perform(get(ruta).with(Sesiones.como("SERVICIO_NUCLEO_FINANCIERO", "SERVICIO_NUCLEO_FINANCIERO")))
+                .andExpect(status().isNotFound());
+        mvc.perform(get(ruta).with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO"))).andExpect(status().isForbidden());
+        mvc.perform(get(ruta).with(Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_ANUNCIANTES")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get(ruta)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName(
+            "consultarPermisosDeDinero: distingue retirar de cambiar la cuenta; solo para SERVICIO_NUCLEO_FINANCIERO; sin vínculo 404")
+    void permisosDeDinero() throws Exception {
+        UUID usuario = UUID.randomUUID();
+        String ruta = "/socios/interno/" + SOCIO + "/usuarios/" + usuario + "/permisos-de-dinero";
+        when(cu145.representacion(eq(SOCIO), eq(usuario), any()))
+                .thenReturn(new CU145UsuariosDelSocio.Representacion(
+                        SOCIO,
+                        usuario,
+                        "VENTAS",
+                        java.util.Set.of(
+                                bo.aportaya.publicidad.socios.dominio.PermisoDelSocio.BILLETERA_VER,
+                                bo.aportaya.publicidad.socios.dominio.PermisoDelSocio.BILLETERA_RETIRAR),
+                        "ACTIVO"))
+                .thenThrow(ErrorDeSocio.noEncontrado());
+        mvc.perform(get(ruta).with(Sesiones.como("SERVICIO_NUCLEO_FINANCIERO", "SERVICIO_NUCLEO_FINANCIERO")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.permisos[0]").value("BILLETERA_VER"))
+                .andExpect(jsonPath("$.permisos[1]").value("BILLETERA_RETIRAR"))
+                .andExpect(jsonPath("$.permisos.length()").value(2));
         mvc.perform(get(ruta).with(Sesiones.como("SERVICIO_NUCLEO_FINANCIERO", "SERVICIO_NUCLEO_FINANCIERO")))
                 .andExpect(status().isNotFound());
         mvc.perform(get(ruta).with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO"))).andExpect(status().isForbidden());

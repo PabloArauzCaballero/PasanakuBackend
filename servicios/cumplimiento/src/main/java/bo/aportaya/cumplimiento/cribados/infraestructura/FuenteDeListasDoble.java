@@ -17,13 +17,13 @@ import java.util.List;
  *   <li><b>aceptado</b>: una contraparte que no esta en los registros → SIN_COINCIDENCIA;
  *   <li><b>limite</b>: el mismo nombre con otra grafia (acentos, mayusculas, puntos) o con una letra de diferencia, o
  *       el mismo NIT → COINCIDENCIA_POTENCIAL;
- *   <li><b>invalido</b>: {@code disponible = false} → {@link FuenteDeListas.ListasNoDisponibles}, el cribado falla
- *       cerrado y no se registra.
+ *   <li><b>invalido</b>: {@code disponible = false}, o se consulta al nombre inventado {@code sinRespuesta} →
+ *       {@link FuenteDeListas.ListasNoDisponibles}: el cribado falla cerrado y no se registra. El nombre permite probar la
+ *       fuente caida en TEST sin volver a desplegar.
  * </ul>
  *
  * <p>NO es un bean por si mismo (R0-H2): lo instala {@link ConfiguracionDeFuenteDeListas} SOLO con
- * {@code cumplimiento.cribado.doble.habilitado=true} (perfil {@code local} o una prueba que lo pida). En cualquier otro
- * entorno la fuente es {@link FuenteDeListasNoConfigurada}, que falla cerrado: un doble nunca da por limpia a una
+ * {@code cumplimiento.cribado.doble.habilitado=true} (variable {@code CRIBADO_LISTAS_SIMULADAS}). Sin ella la fuente es {@link FuenteDeListasNoConfigurada}, que falla cerrado: un doble nunca da por limpia a una
  * empresa real (regla 65.4.3).
  */
 public class FuenteDeListasDoble implements FuenteDeListas {
@@ -31,11 +31,13 @@ public class FuenteDeListasDoble implements FuenteDeListas {
     private final boolean disponible;
     private final String version;
     private final List<Cotejo.Registro> registros;
+    private final NombreNormalizado sinRespuesta;
 
-    public FuenteDeListasDoble(boolean disponible, String version, String registros) {
+    public FuenteDeListasDoble(boolean disponible, String version, String registros, String sinRespuesta) {
         this.disponible = disponible;
         this.version = version;
         this.registros = leer(registros);
+        this.sinRespuesta = NombreNormalizado.de(sinRespuesta);
     }
 
     @Override
@@ -43,7 +45,15 @@ public class FuenteDeListasDoble implements FuenteDeListas {
         if (!disponible) {
             throw new ListasNoDisponibles("Las listas restrictivas no estan disponibles (doble declarado apagado)");
         }
-        return new Cotejo.Instantanea(registros, version);
+        return new Cotejo.Instantanea(registros, version, true);
+    }
+
+    @Override
+    public Cotejo.Instantanea vigentesPara(NombreNormalizado consultado) {
+        if (!sinRespuesta.estaVacio() && sinRespuesta.equals(consultado)) {
+            throw new ListasNoDisponibles("Las listas simuladas hacen de fuente caida para este nombre inventado");
+        }
+        return vigentes();
     }
 
     static List<Cotejo.Registro> leer(String crudo) {

@@ -54,7 +54,7 @@ public class CargaDelExpedienteRepositorio {
                 version);
     }
 
-    /** Sube la version de un expediente ya bloqueado: cambio algo de lo que alguien puede estar mirando para decidir. */
+    /** Cambio algo de lo que se decide sin que quien lo hace edite sobre una version leida (un documento). */
     public void subirVersion(DSLContext dsl, UUID socioId, OffsetDateTime ahora) {
         dsl.execute(
                 """
@@ -88,13 +88,15 @@ public class CargaDelExpedienteRepositorio {
     public void invalidarCribados(DSLContext dsl, UUID socioId) {
         dsl.execute(
                 """
-                UPDATE publicidad.expediente_kyb_socio SET cribado_id = NULL, resultado_cribado = NULL
+                UPDATE publicidad.expediente_kyb_socio SET cribado_id = NULL, resultado_cribado = NULL,
+                       listas_simuladas = NULL
                  WHERE socio_comercial_id = ?::uuid AND estado NOT IN ('APROBADO', 'RECHAZADO')
                 """,
                 socioId);
         dsl.execute(
                 """
-                UPDATE publicidad.beneficiario_final_socio SET cribado_id = NULL, resultado_cribado = NULL
+                UPDATE publicidad.beneficiario_final_socio SET cribado_id = NULL, resultado_cribado = NULL,
+                       listas_simuladas = NULL
                  WHERE socio_comercial_id = ?::uuid AND sustituido_en IS NULL
                 """,
                 socioId);
@@ -165,14 +167,17 @@ public class CargaDelExpedienteRepositorio {
     }
 
     /** Solo si esa declaracion sigue vigente: si la sustituyeron mientras se cribaba, el resultado no entra. */
-    public void guardarCribado(DSLContext dsl, UUID beneficiarioId, UUID cribadoId, String resultado) {
+    public void guardarCribado(
+            DSLContext dsl, UUID beneficiarioId, UUID cribadoId, String resultado, boolean listasSimuladas) {
         dsl.execute(
                 """
-                UPDATE publicidad.beneficiario_final_socio SET cribado_id = ?::uuid, resultado_cribado = ?
+                UPDATE publicidad.beneficiario_final_socio SET cribado_id = ?::uuid, resultado_cribado = ?,
+                       listas_simuladas = ?
                  WHERE id = ?::uuid AND sustituido_en IS NULL
                 """,
                 cribadoId,
                 resultado,
+                listasSimuladas,
                 beneficiarioId);
     }
 
@@ -187,5 +192,24 @@ public class CargaDelExpedienteRepositorio {
                 """,
                 resultado,
                 cribadoId);
+    }
+
+    /**
+     * Si algun resultado del expediente, el de la empresa o el de un beneficiario, salio de listas inventadas (TEST). Uno
+     * sin marca es de antes de que existiera, cuando no habia otra fuente: cuenta como simulado.
+     */
+    public boolean conListasSimuladas(DSLContext dsl, UUID socioId) {
+        return Boolean.TRUE.equals(dsl.fetchOne(
+                        """
+                        SELECT EXISTS (SELECT 1 FROM publicidad.expediente_kyb_socio
+                                        WHERE socio_comercial_id = ?::uuid AND resultado_cribado IS NOT NULL
+                                          AND listas_simuladas IS NOT FALSE)
+                            OR EXISTS (SELECT 1 FROM publicidad.beneficiario_final_socio
+                                        WHERE socio_comercial_id = ?::uuid AND sustituido_en IS NULL
+                                          AND resultado_cribado IS NOT NULL AND listas_simuladas IS NOT FALSE) AS hay
+                        """,
+                        socioId,
+                        socioId)
+                .get("hay", Boolean.class));
     }
 }

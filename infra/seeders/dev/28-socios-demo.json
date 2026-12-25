@@ -233,6 +233,10 @@
       ]
     },
     {
+      "comentario": "SINTETICO · E7 (CU-143): quien subió los documentos de demostración figura como quien cargó el expediente, igual que en una carga real (R-PUB-30).",
+      "sql": "INSERT INTO actuacion_expediente_kyb (socio_comercial_id, realizada_por, tipo, realizada_en)\nSELECT d.socio_comercial_id, d.subido_por, 'DOCUMENTO', min(d.creado_en)\n  FROM documento_socio_comercial d\n WHERE d.socio_comercial_id = '5a5d0000-0000-4000-8000-0000000000a1'\n   AND NOT EXISTS (SELECT 1 FROM actuacion_expediente_kyb a WHERE a.socio_comercial_id = d.socio_comercial_id AND a.realizada_por = d.subido_por AND a.tipo = 'DOCUMENTO')\n GROUP BY d.socio_comercial_id, d.subido_por;"
+    },
+    {
       "tabla": "representante_socio_comercial",
       "conflicto": [
         "id"

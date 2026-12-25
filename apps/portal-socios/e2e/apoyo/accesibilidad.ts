@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test'
 import path from 'node:path'
+import { esperarAnimaciones } from './doble'
 
 /**
  * Apoyo de las pruebas de accesibilidad WCAG 2.2 AA (H12.S1.M4). axe-core se inyecta directo: `@axe-core/playwright` no
@@ -12,11 +13,6 @@ const AXE = path.resolve(__dirname, '../../../../node_modules/axe-core/axe.min.j
 
 /** Etiquetas de reglas WCAG 2.x A/AA (incluye 2.2 AA que axe 4.10 conoce). */
 const ETIQUETAS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
-
-/** Espera a que terminen las animaciones y transiciones: axe mide el contraste con el color calculado en ese instante. */
-async function esperarAnimaciones(page: Page): Promise<void> {
-  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))))
-}
 
 export async function violacionesGraves(page: Page): Promise<string[]> {
   await esperarAnimaciones(page)
