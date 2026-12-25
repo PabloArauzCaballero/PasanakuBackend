@@ -123,6 +123,8 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · CU-189 (P2 de R3): las versiones que ya mandaron el error, para no marcarlo «reaparecido» de mas. NULL en
     # las filas de antes: ahi cuenta la ultima version conocida.
     ("grupo_error_cliente", "versiones_vistas"),
+    # ADR-086 · el permiso de avisos comerciales es por canal; lo ya guardado no tiene canal y queda NULL.
+    ("consentimiento", "canal"),
     # 2026-12-12 · L10 (cuatro ojos visibles): quien rechaza una version de parametro, cuando y por que. NULL en las
     # filas de antes: no existia flujo de rechazo, ninguna quedo RECHAZADA.
     ("version_parametro", "rechazado_por"),
@@ -379,6 +381,7 @@ VALORES = {
     # --- organismos y envíos regulatorios ---
     ("envio_regulatorio", "organismo"): ORGANISMO,
     ("observacion_regulatoria", "organismo"): ORGANISMO,
+    ("consentimiento", "canal"): ["CORREO", "IN_APP", "LLAMADA_VOZ", "PUSH", "SMS", "WHATSAPP"],
     ("envio_regulatorio", "canal"):
         ["PORTAL_WEB", "SERVICIO_WEB", "CORREO", "MEDIO_FISICO"],
     ("envio_regulatorio", "estado"):

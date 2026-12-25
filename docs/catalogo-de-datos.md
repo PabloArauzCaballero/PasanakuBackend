@@ -6413,7 +6413,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 
 **Por qué existe.** Es requisito de la normativa de protección de datos y es la única defensa ante una disputa sobre las condiciones pactadas.
 
-**Casos de uso que la nombran.** CU-05 Aceptar contrato de adhesión y tarifario · CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`)
+**Casos de uso que la nombran.** CU-05 Aceptar contrato de adhesión y tarifario · CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`) · CU-181 Enviar un aviso comercial a quienes lo aceptaron
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `usuario`.
 
@@ -6422,6 +6422,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 | `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
 | `usuario_id` | UUID | Referencia al usuario titular de la cuenta o actor principal de la operación. | UUID, obligatoria, referencia a `usuario`, índice b-tree. | NINGUNA |
 | `tipo` | VARCHAR(30) | Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. | VARCHAR(30), obligatoria. | NINGUNA |
+| `canal` | VARCHAR(15) | Atributo que representa canal en el modelo de `consentimiento`. | VARCHAR(15), opcional. | NINGUNA |
 | `version_documento` | VARCHAR(20) | Atributo que representa version documento en el modelo de `consentimiento`. | VARCHAR(20), obligatoria, sensibilidad personal. | PERSONAL |
 | `hash_documento` | VARCHAR(64) | Resumen criptográfico SHA-256 para verificación inmutable de documento. | VARCHAR(64), obligatoria, sensibilidad derivado. | DERIVADO |
 | `otorgado` | BOOLEAN | Atributo que representa otorgado en el modelo de `consentimiento`. | BOOLEAN, obligatoria. | NINGUNA |
@@ -8113,6 +8114,32 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 | `fecha` | TIMESTAMPTZ | Fecha calendario correspondiente al devengo o ejecución de la operación. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `reprocesado_en` | TIMESTAMPTZ | Marca temporal o fecha de reprocesado en `cola_muerta`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
+### `destinatario_campana`
+
+**Qué es.** Una persona dentro de una campaña y lo que pasó con su envío.
+
+**Para qué sirve.** Que cada persona reciba la campaña una sola vez, aunque el envío se corte y se retome.
+
+**Por qué existe.** La unicidad por campaña y persona es lo que impide el duplicado, y de sus fechas salen los números. `contado_en` es la hora del último intento que pudo haber llegado: es lo que cuenta para el tope por persona.
+
+**Casos de uso que la nombran.** CU-181 Enviar un aviso comercial a quienes lo aceptaron · CU-182 Medir un aviso comercial sin inventar
+
+**Sistema.** Vive en el esquema `notificaciones`; la escribe y la lee solo el servicio `notificaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `campana_push`, `identidad.usuario`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `campana_id` | UUID | Referencia por clave foránea a la entidad `campana_push`. | UUID, obligatoria, referencia a `campana_push`, índice b-tree. | NINGUNA |
+| `usuario_id` | UUID | Referencia al usuario titular de la cuenta o actor principal de la operación. | UUID, obligatoria, referencia a `usuario`, restricción única, índice b-tree. | NINGUNA |
+| `estado` | VARCHAR(12) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(12), obligatoria, índice b-tree. | NINGUNA |
+| `motivo` | VARCHAR(40) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(40), opcional. | NINGUNA |
+| `intentos` | SMALLINT | Atributo que representa intentos en el modelo de `destinatario_campana`. | SMALLINT, obligatoria. | NINGUNA |
+| `reservado_hasta` | TIMESTAMPTZ | Atributo que representa reservado hasta en el modelo de `destinatario_campana`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `contado_en` | TIMESTAMPTZ | Marca temporal o fecha de contado en `destinatario_campana`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `aceptado_en` | TIMESTAMPTZ | Marca temporal o fecha de aceptado en `destinatario_campana`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `tocado_en` | TIMESTAMPTZ | Marca temporal o fecha de tocado en `destinatario_campana`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `convertido_en` | TIMESTAMPTZ | Marca temporal o fecha de convertido en `destinatario_campana`. | TIMESTAMPTZ, opcional. | NINGUNA |
+
 ### `enlace_pago_notificado`
 
 **Qué es.** El enlace de pago que viaja dentro de una notificación, con su seguimiento de clics y conversión.
@@ -8355,6 +8382,27 @@ La diferencia con el opt-out del `CanalVinculado` es importante: la supresión e
 | `finalizada_en` | TIMESTAMPTZ | Marca temporal o fecha de finalizada en `notificacion`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `correlation_id` | UUID | Identificador de referencia para el concepto de correlation en `notificacion`. | UUID, obligatoria, índice b-tree. | NINGUNA |
 
+### `permiso_marketing`
+
+**Qué es.** La copia local del consentimiento de marketing vigente por canal. El dueño es `identidad` (`consentimiento`).
+
+**Para qué sirve.** Saber, en el momento de mandar, si la persona sigue de acuerdo.
+
+**Por qué existe.** Sin constancia vigente no sale nada comercial, y preguntarle a otro servicio por cada persona no escala.
+
+**Casos de uso que la nombran.** CU-181 Enviar un aviso comercial a quienes lo aceptaron
+
+**Sistema.** Vive en el esquema `notificaciones`; la escribe y la lee solo el servicio `notificaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `usuario_id` | UUID | Referencia al usuario titular de la cuenta o actor principal de la operación. | UUID, obligatoria, referencia a `usuario`, restricción única. | NINGUNA |
+| `canal` | VARCHAR(15) | Atributo que representa canal en el modelo de `permiso_marketing`. | VARCHAR(15), obligatoria. | NINGUNA |
+| `otorgado` | BOOLEAN | Atributo que representa otorgado en el modelo de `permiso_marketing`. | BOOLEAN, obligatoria. | NINGUNA |
+| `version_texto` | VARCHAR(20) | Atributo que representa version texto en el modelo de `permiso_marketing`. | VARCHAR(20), obligatoria. | NINGUNA |
+| `ocurrido_en` | TIMESTAMPTZ | Marca temporal o fecha de ocurrido en `permiso_marketing`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `plantilla_mensaje`
 
 **Qué es.** Una plantilla de mensaje para un evento y un canal, con su estado de aprobación ante el proveedor.
@@ -8384,6 +8432,31 @@ La diferencia con el opt-out del `CanalVinculado` es importante: la supresión e
 | `estado_aprobacion` | VARCHAR(15) | Atributo que representa estado aprobacion en el modelo de `plantilla_mensaje`. | VARCHAR(15), obligatoria. | NINGUNA |
 | `id_plantilla_proveedor` | VARCHAR(80) | Atributo que representa id plantilla proveedor en el modelo de `plantilla_mensaje`. | VARCHAR(80), opcional. | NINGUNA |
 | `activa` | BOOLEAN | Indicador booleano que determina si la entidad se encuentra actualmente operativa. | BOOLEAN, obligatoria. | NINGUNA |
+
+### `politica_marketing`
+
+**Qué es.** El horario de descanso y cuántos avisos comerciales puede recibir una persona en un período.
+
+**Para qué sirve.** Que lo comercial no moleste. Se cambia sin tocar código, y cada cambio queda como fila nueva.
+
+**Por qué existe.** El negocio tiene que poder ajustar los valores sin tocar código.
+
+**Casos de uso que la nombran.** CU-181 Enviar un aviso comercial a quienes lo aceptaron
+
+**Sistema.** Vive en el esquema `notificaciones`; la escribe y la lee solo el servicio `notificaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `propuesta_politica_marketing`. Reglas nombradas: `ck_politica_marketing_cuatro_ojos`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `descanso_desde` | TIME | Atributo que representa descanso desde en el modelo de `politica_marketing`. | TIME, obligatoria. | NINGUNA |
+| `descanso_hasta` | TIME | Atributo que representa descanso hasta en el modelo de `politica_marketing`. | TIME, obligatoria. | NINGUNA |
+| `maximo_envios` | SMALLINT | Atributo que representa maximo envios en el modelo de `politica_marketing`. | SMALLINT, obligatoria. | NINGUNA |
+| `ventana_dias` | SMALLINT | Atributo que representa ventana dias en el modelo de `politica_marketing`. | SMALLINT, obligatoria. | NINGUNA |
+| `provisoria` | BOOLEAN | Atributo que representa provisoria en el modelo de `politica_marketing`. | BOOLEAN, obligatoria. | NINGUNA |
+| `definida_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
+| `aprobada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
+| `propuesta_id` | UUID | Referencia por clave foránea a la entidad `propuesta_politica_marketing`. | UUID, opcional, referencia a `propuesta_politica_marketing`, restricción única. | NINGUNA |
+| `vigente_desde` | TIMESTAMPTZ | Desde cuándo rige esta versión de la fila: las condiciones se versionan, no se pisan. | TIMESTAMPTZ, obligatoria, restricción única. | NINGUNA |
 
 ### `programacion_recordatorio`
 
@@ -8418,6 +8491,32 @@ La diferencia con el opt-out del `CanalVinculado` es importante: la supresión e
 | `max_repeticiones` | SMALLINT | Atributo que representa max repeticiones en el modelo de `programacion_recordatorio`. | SMALLINT, obligatoria. | NINGUNA |
 | `condicion` | VARCHAR(200) | Atributo que representa condicion en el modelo de `programacion_recordatorio`. | VARCHAR(200), obligatoria. | NINGUNA |
 | `activa` | BOOLEAN | Indicador booleano que determina si la entidad se encuentra actualmente operativa. | BOOLEAN, obligatoria. | NINGUNA |
+
+### `propuesta_politica_marketing`
+
+**Qué es.** Un cambio de horario o de tope que una persona pidió y otra tiene que aprobar.
+
+**Para qué sirve.** Que nadie pueda, solo, quitarle a la gente el descanso o llenarla de avisos.
+
+**Por qué existe.** La política vigente solo agrega filas y rige al instante: lo que todavía no aprobó nadie vive aparte.
+
+**Casos de uso que la nombran.** CU-181 Enviar un aviso comercial a quienes lo aceptaron
+
+**Sistema.** Vive en el esquema `notificaciones`; la escribe y la lee solo el servicio `notificaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `politica_marketing`. Reglas nombradas: `ck_propuesta_politica_revision`, `ck_propuesta_politica_cuatro_ojos`, `ck_propuesta_politica_descanso`, `uq_propuesta_politica_pendiente`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `descanso_desde` | TIME | Atributo que representa descanso desde en el modelo de `propuesta_politica_marketing`. | TIME, obligatoria. | NINGUNA |
+| `descanso_hasta` | TIME | Atributo que representa descanso hasta en el modelo de `propuesta_politica_marketing`. | TIME, obligatoria. | NINGUNA |
+| `maximo_envios` | SMALLINT | Atributo que representa maximo envios en el modelo de `propuesta_politica_marketing`. | SMALLINT, obligatoria. | NINGUNA |
+| `ventana_dias` | SMALLINT | Atributo que representa ventana dias en el modelo de `propuesta_politica_marketing`. | SMALLINT, obligatoria. | NINGUNA |
+| `estado` | VARCHAR(12) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(12), obligatoria, índice b-tree. | NINGUNA |
+| `propuesta_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, obligatoria, referencia a `usuario`. | NINGUNA |
+| `propuesta_en` | TIMESTAMPTZ | Marca temporal o fecha de propuesta en `propuesta_politica_marketing`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `revisada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
+| `revisada_en` | TIMESTAMPTZ | Marca temporal o fecha de revisada en `propuesta_politica_marketing`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `clave_idempotencia` | UUID | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | UUID, obligatoria, restricción única. | NINGUNA |
 
 ### `proveedor_mensajeria`
 

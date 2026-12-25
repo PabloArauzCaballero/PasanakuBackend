@@ -1,0 +1,47 @@
+H1 · 2026-12-25 · contenedor local, PostgreSQL 16 en Testcontainers
+
+$ ./gradlew :servicios:notificaciones:test :webTest :integrationTest --continue
+test 126 pruebas 0 fallas 0 salteadas
+webTest 63 pruebas 0 fallas 0 salteadas
+integrationTest 210 pruebas 0 fallas 0 salteadas
+(la corrida terminó en BUILD FAILED solo por spotlessJavaCheck: faltaba aplicar formato; corregido después)
+
+$ ./gradlew ... test --tests '*AvisoEnPantalla*' --tests '*Arquitectura*' integrationTest --tests '*PushPorHecho*' --tests '*PushDelChat*'
+BUILD SUCCESSFUL   (después de renombrar una constante; PushPorHechoRolReal corre con SET ROLE svc_notificaciones)
+
+$ ./gradlew :servicios:publicidad:webTest
+BUILD SUCCESSFUL in 37s
+$ ./gradlew :servicios:identidad:test --tests '*SegregacionDeFunciones*' :servicios:publicidad:integrationTest --tests '*AutorizacionNegativa*' --tests '*Arranque*'
+BUILD SUCCESSFUL in 48s
+
+$ ng test (rutas/publicidad + nucleo)
+Tests  9 failed | 426 passed (435)   <- faltaba construir packages/simulado en el contenedor
+$ yarn workspace @aportaya/simulado build && ng test entrada-estricta.spec.ts
+Tests  9 passed (9)
+$ yarn typecheck (backoffice)   -> 0
+
+$ psql -f 60_semillas/sembrar.sql   (dos veces; filas de rol_permiso | concesiones nuevas)
+siembra1=0   280|2
+siembra2=0   280|2
+
+$ integrationTest --tests PushDelChat (con la aserción de bandeja_entrada.url_accion)
+BUILD SUCCESSFUL in 17s
+
+--- Corrección tras la revisión de R3 a 9a4bccc5 ---
+
+$ ./gradlew :servicios:publicidad:webTest :servicios:nucleo-financiero:webTest --tests '*AdministrarPublicidad*'
+BUILD SUCCESSFUL   (19 rutas de socios + 7 de cuentas y saldo: 403)
+$ ./gradlew :servicios:identidad:test --tests '*SegregacionDeFunciones*'
+32 pruebas, 0 fallas
+$ ./gradlew :servicios:publicidad:testBarrido :servicios:publicidad:webTest :servicios:notificaciones:testBarrido
+BUILD SUCCESSFUL in 32s
+$ ng test (rutas/publicidad + nucleo)          -> Tests 438 passed (438)
+$ yarn lint / typecheck / a11y de publicidad   -> 0 / 0 / 7 passed
+$ flutter test test/unidad/ruta_del_aviso_test.dart
+00:00 +41: All tests passed!
+$ playwright test e2e/visual-campanas-por-permiso.e2e.ts
+3 passed   (administrar, aprobar, sin permiso; 3 anchos x 2 temas; consola sin errores en los dos primeros)
+Capturas miradas: el menú aparece según el permiso y «Socios» no se ofrece a quien administra. En tablet, la columna
+«Presupuesto» queda cortada por el desplazamiento horizontal de la tabla compartida (ya existía).
+$ flutter test test/unidad test/navegacion   (después de generar los .g.dart del contenedor)
+00:36 +493: All tests passed!

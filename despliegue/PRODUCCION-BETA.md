@@ -30,6 +30,7 @@ Mismo detalle que `despliegue/TEST.md` («Correo real, URL del backoffice y mét
 | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | cliente OAuth y refresh token de la cuenta de **producción** (alcance `gmail.send`), del gestor de secretos; **no** los de TEST | **sí** | con `gmail_api`, notificaciones no arranca |
 | `GMAIL_FROM_EMAIL` | la dirección remitente de producción (la dueña del refresh token) | no | con `gmail_api`, notificaciones no arranca |
 | `NOTIFICACIONES_DESPACHO_HABILITADO` | `true` (omisión del compose) | no | `false` → no sale ningún mensaje |
+| `NOTIFICACIONES_CAMPANAS_HABILITADO` | `false` (omisión del compose) | no | `true` → salen los avisos comerciales aprobados (ADR-086) |
 | `PROMETHEUS_URL` | `http://prometheus:9090` (omisión del compose) | no | indicadores de operación «fuente no disponible» |
 | `METRICAS_OTLP_HABILITADAS` | `true` (omisión del compose) | no | Prometheus vacío |
 

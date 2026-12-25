@@ -1,0 +1,23 @@
+{
+  "descripcion": "Política inicial de los avisos comerciales por push (ADR-086): horario de descanso y tope por persona.",
+  "entorno": "minimo",
+  "estado": "Decisión de negocio del 2026-12-25 (docs/trabajo/2026-12-25-e8-push-anuncios): la orquestadora informó que el usuario confirmó 20:00 a 09:00 y dos avisos cada siete días. Sin fuente normativa. Se cambian desde el backoffice, entre dos personas.",
+  "bloques": [
+    {
+      "tabla": "politica_marketing",
+      "conflicto": ["vigente_desde"],
+      "comentario": "Dos avisos comerciales por persona cada siete días, y ninguno entre las 20:00 y las 09:00 de La Paz.",
+      "filas": [
+        {
+          "descanso_desde": "20:00",
+          "descanso_hasta": "09:00",
+          "maximo_envios": 2,
+          "ventana_dias": 7,
+          "provisoria": false,
+          "definida_por": null,
+          "vigente_desde": "2026-12-25T00:00:00-04:00"
+        }
+      ]
+    }
+  ]
+}

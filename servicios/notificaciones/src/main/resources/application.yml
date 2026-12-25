@@ -54,11 +54,13 @@ aportaya:
       habilitado: false
       cron: "0 15 8 * * *"          # 08:15 en la zona de la plataforma, dentro de la ventana de envío (sintético)
     consultas:
-      # Sin esto encendido no hay credencial: toda consulta falla cerrada sin salir. Encendido, la cuenta de servicio
-      # SERVICIO_NOTIFICACIONES es OBLIGATORIA y NO se declara acá (sin valor por omisión: si falta, no arranca, regla
-      # 90.3.4): llega por entorno con el enlace relajado de Spring, APORTAYA_NOTIFICACIONES_CONSULTAS_CUENTASERVICIO_
-      # {TELEFONO,CLAVE,FACTORTOTPSEMILLA}. PENDIENTE al encender: sumarlas a scripts/generar_compose.py (fuera del lote).
-      habilitado: false
+      # Sin esto encendido no hay credencial: toda consulta falla cerrada sin salir (las campanas push esperan). Encendido,
+      # la cuenta de servicio SERVICIO_NOTIFICACIONES es OBLIGATORIA: con alguna vacia no arranca (regla 90.3.4).
+      habilitado: ${NOTIFICACIONES_CONSULTAS_HABILITADO:false}
+      cuenta-servicio:
+        telefono: ${NOTIFICACIONES_SERVICIO_TELEFONO:}
+        clave: ${NOTIFICACIONES_SERVICIO_CLAVE:}
+        factor-totp-semilla: ${NOTIFICACIONES_SERVICIO_TOTP_SEMILLA:}
       # Resiliencia (regla 98.2). SINTÉTICOS: los fija el dueño con tráfico real.
       tiempo-maximo: PT2S            # lectura por intento
       intentos: 3                    # solo GET (idempotente)
@@ -79,9 +81,18 @@ aportaya:
       habilitado: false
       proveedor: simulado
       tiempo-maximo: PT5S
-      # Texto FIJO y sin datos de nadie (C4): CU-83 no le pasa la plantilla renderizada al adaptador.
+      # Texto de RESPALDO, sin datos de nadie (C4): sale solo si el hecho todavia no tiene el suyo en
+      # dominio/AvisoEnPantallaBloqueada (o no se pudo leer). Abre la bandeja.
       titulo: "AportaYa"
       cuerpo: "Tenés una novedad en la app."
+    # CU-181 (ADR-086): el envio de campanas push. APAGADO por omision; con el push simulado no sale nada a la red.
+    # El descanso y el tope por persona NO van aca: son la tabla politica_marketing, que se cambia desde el backoffice.
+    campanas:
+      habilitado: ${NOTIFICACIONES_CAMPANAS_HABILITADO:false}
+      intervalo: PT10S
+      lote: 50                      # 50 x 5 s (push.tiempo-maximo) = 250 s < candado PT5M
+      reserva: PT6M                 # mayor que el lote entero: lo reclamado no vence mientras se manda
+      max-intentos: 3
     # L4 (2026-12-12): el proveedor de CORREO. `simulado` (por omision): no sale nada y la fila CORREO_GMAIL_API del
     # catalogo queda fuera del enrutamiento. `gmail_api`: correo real por la API de Gmail (CorreoPorGmail) y la fila
     # habilitada; las cuatro credenciales son OBLIGATORIAS y llegan por entorno, SIN valor por omision (regla 90.3.4):

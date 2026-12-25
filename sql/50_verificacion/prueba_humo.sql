@@ -191,6 +191,10 @@ SELECT CASE WHEN count(*) = 70
 SELECT CASE WHEN count(*) = 72
             THEN 'OK    · R-AUD-01 las 72 tablas append-only están selladas'
             ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 72 tablas selladas' END
+-- 69 → 70 al sellar notificaciones.politica_marketing (ADR-086, 2026-12-25).
+SELECT CASE WHEN count(*) = 70
+            THEN 'OK    · R-AUD-01 las 70 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 70 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
@@ -517,6 +521,18 @@ $q$);
 -- =====================================================================
 --  M14 · Publicidad y campañas (R-PUB)
 -- =====================================================================
+
+-- R-NOT-10 · el descanso y el tope de los avisos comerciales se cambian entre dos personas
+SELECT pg_temp.debe_pasar('alta de la primera política de avisos comerciales', $q$
+  INSERT INTO politica_marketing (descanso_desde, descanso_hasta, maximo_envios, ventana_dias, provisoria, vigente_desde)
+  SELECT '20:00', '09:00', 2, 7, FALSE, '2026-01-01'
+   WHERE NOT EXISTS (SELECT 1 FROM politica_marketing)  -- con la semilla puesta ya hay una, y otra se rechaza
+$q$);
+
+SELECT pg_temp.debe_fallar('R-NOT-10 política de avisos sin una propuesta aprobada', $q$
+  INSERT INTO politica_marketing (descanso_desde, descanso_hasta, maximo_envios, ventana_dias, provisoria, vigente_desde)
+  VALUES ('12:00', '12:01', 30, 1, FALSE, now())
+$q$);
 
 -- R-PUB-01 · un anunciante es organizador o socio comercial, nunca ninguno
 SELECT pg_temp.debe_fallar('R-PUB-01 anunciante sin ninguna referencia', $q$

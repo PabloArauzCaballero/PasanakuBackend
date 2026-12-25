@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "notificaciones.politica_de_avisos_cambiada",
+  "description": "Carga de aportaya.notificaciones.politica_de_avisos_cambiada. Extraido de: servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/aplicacion/CambiarPoliticaDeAvisos.java",
+  "type": "object",
+  "properties": {
+    "actorId": {
+      "type": "string"
+    },
+    "estado": {},
+    "propuestaPor": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "actorId",
+    "estado",
+    "propuestaPor"
+  ],
+  "additionalProperties": false
+}

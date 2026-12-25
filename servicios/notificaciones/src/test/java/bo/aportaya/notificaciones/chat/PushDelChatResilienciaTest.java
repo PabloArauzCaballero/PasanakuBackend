@@ -32,9 +32,13 @@ class PushDelChatResilienciaTest extends BaseDePushDelChat {
 
         assertThat(pushesA(tokenSintetico)).isEqualTo(1);
         var aviso = PROVEEDOR.avisos.get(0);
-        assertThat(aviso.titulo()).isEqualTo("AportaYa");
-        assertThat(aviso.cuerpo()).isEqualTo("Tenés una novedad en la app.");
-        assertThat(aviso.datos()).containsOnlyKeys("envioId", "ruta");
+        assertThat(aviso.titulo()).isEqualTo("Tenés un mensaje nuevo");
+        assertThat(aviso.cuerpo()).isEqualTo("Leelo en tus conversaciones.");
+        assertThat(aviso.datos()).containsOnlyKeys("envioId", "ruta").containsEntry("ruta", "/conversaciones");
+        // La bandeja lleva a la misma pantalla que el push.
+        assertThat(dslFixtura.fetchValue(
+                        "SELECT url_accion FROM notificaciones.bandeja_entrada WHERE usuario_id = ?", destinatario))
+                .isEqualTo("/conversaciones");
         assertThat(dslFixtura.fetchCount(
                         DSL.table(DSL.name("notificaciones", "envio_notificacion")),
                         DSL.field("canal")
