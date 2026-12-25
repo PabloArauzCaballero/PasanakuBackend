@@ -25,7 +25,21 @@ public final class VistasDeSoporte {
             OffsetDateTime ultimoMovimientoEn,
             OffsetDateTime resueltoEn,
             OffsetDateTime cerradoEn,
-            boolean repetido) {}
+            boolean repetido,
+            VistaReclamo reclamo) {}
+
+    /** El reclamo de entrega (CU-162). Los dos lados ven lo mismo; quien resolvio no sale. */
+    public record VistaReclamo(
+            UUID id,
+            UUID socioId,
+            String motivo,
+            String monto,
+            String moneda,
+            String estado,
+            OffsetDateTime venceRespuestaEn,
+            OffsetDateTime respondidoEn,
+            String resolucion,
+            OffsetDateTime terminadoEn) {}
 
     public record VistaOperador(UUID id, String alias, boolean soyYo) {}
 

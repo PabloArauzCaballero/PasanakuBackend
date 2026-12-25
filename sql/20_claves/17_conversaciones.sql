@@ -169,6 +169,26 @@ ALTER TABLE conversaciones.reaccion_chat
   ADD CONSTRAINT fk_reaccion_chat_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE conversaciones.reclamo_entrega DROP CONSTRAINT IF EXISTS fk_reclamo_entrega_abierto_por;
+ALTER TABLE conversaciones.reclamo_entrega
+  ADD CONSTRAINT fk_reclamo_entrega_abierto_por
+  FOREIGN KEY (abierto_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE conversaciones.reclamo_entrega DROP CONSTRAINT IF EXISTS fk_reclamo_entrega_cliente_id;
+ALTER TABLE conversaciones.reclamo_entrega
+  ADD CONSTRAINT fk_reclamo_entrega_cliente_id
+  FOREIGN KEY (cliente_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE conversaciones.reclamo_entrega DROP CONSTRAINT IF EXISTS fk_reclamo_entrega_resuelto_por;
+ALTER TABLE conversaciones.reclamo_entrega
+  ADD CONSTRAINT fk_reclamo_entrega_resuelto_por
+  FOREIGN KEY (resuelto_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE conversaciones.reclamo_entrega DROP CONSTRAINT IF EXISTS fk_reclamo_entrega_ticket_atencion_id;
+ALTER TABLE conversaciones.reclamo_entrega
+  ADD CONSTRAINT fk_reclamo_entrega_ticket_atencion_id
+  FOREIGN KEY (ticket_atencion_id) REFERENCES conversaciones.ticket_atencion (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE conversaciones.ticket_atencion DROP CONSTRAINT IF EXISTS fk_ticket_atencion_asignado_a;
 ALTER TABLE conversaciones.ticket_atencion
   ADD CONSTRAINT fk_ticket_atencion_asignado_a

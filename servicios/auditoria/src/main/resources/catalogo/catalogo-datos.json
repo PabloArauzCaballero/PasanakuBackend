@@ -17194,6 +17194,279 @@
    "operaciones": []
   },
   {
+   "tabla": "reclamo_entrega",
+   "esquema": "conversaciones",
+   "tipo": "NEGOCIO",
+   "modulo": "17",
+   "nombreModulo": "Conversaciones del marketplace",
+   "servicio": "conversaciones",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "El reclamo de un negocio que entregó una compra y no recibió el código del cliente.",
+    "negocio": "Que una persona de soporte escuche a los dos y decida a quién le corresponde el dinero retenido.",
+    "porQue": "Sin caso ni plazo, el dinero vuelve solo al cliente al vencer la retención aunque el negocio haya entregado."
+   },
+   "notaDeSistema": "Su id es el reclamoId de publicidad: el mismo evento dos veces no abre otro. Cuelga de un ticket del cliente. La resolución se escribe una vez (R-TKT-05) y sale por conversaciones.reclamo_de_entrega_resuelto; este servicio no mueve dinero.",
+   "reglas": [
+    "ck_reclamo_entrega_coherente",
+    "ck_reclamo_entrega_no_es_parte"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ticket_atencion_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "ticket_atencion",
+     "negocio": "Referencia por clave foránea a la entidad ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a ticket_atencion, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true,
+     "esquemaReferencia": "conversaciones"
+    },
+    {
+     "nombre": "compra_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de compra en reclamo_entrega.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "socio_comercial_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de socio comercial en reclamo_entrega.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cliente_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a usuario, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "abierto_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(1000)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Justificación declarada o causal que originó la creación, rechazo o transición del registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(1000), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "monto",
+     "tipo": "DECIMAL(14,2)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Importe monetario principal de la transacción o concepto financiero.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(14,2), obligatoria, sensibilidad financiero.",
+     "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vence_respuesta_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de vence respuesta en reclamo_entrega.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "respondido_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de respondido en reclamo_entrega.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "resolucion",
+     "tipo": "VARCHAR(10)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa resolucion en el modelo de reclamo_entrega.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_resolucion",
+     "tipo": "VARCHAR(1000)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa motivo resolucion en el modelo de reclamo_entrega.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(1000), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "resuelto_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "resuelto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de resuelto en reclamo_entrega.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "causa_cierre",
+     "tipo": "VARCHAR(40)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa causa cierre en el modelo de reclamo_entrega.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(40), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cerrado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de cerrado en reclamo_entrega.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "abierto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de abierto en reclamo_entrega.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "ticket_atencion_id",
+      "tabla": "ticket_atencion",
+      "esquema": "conversaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_reclamo_entrega_ticket_atencion_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "1:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "cliente_id",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_reclamo_entrega_cliente_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "abierto_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_reclamo_entrega_abierto_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "resuelto_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_reclamo_entrega_resuelto_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema conversaciones; la escribe y la lee solo el servicio conversaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, ticket_atencion. Reglas nombradas: ck_reclamo_entrega_coherente, ck_reclamo_entrega_no_es_parte.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 1,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "shedlock",
    "esquema": "conversaciones",
    "tipo": "INFRAESTRUCTURA",
@@ -17611,10 +17884,20 @@
       "alBorrar": "RESTRICT",
       "cardinalidad": "N:1",
       "obligatoria": true
+     },
+     {
+      "columna": "ticket_atencion_id",
+      "tabla": "reclamo_entrega",
+      "esquema": "conversaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_reclamo_entrega_ticket_atencion_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "1:1",
+      "obligatoria": true
      }
     ]
    },
-   "sistema": "Vive en el esquema conversaciones; la escribe y la lee solo el servicio conversaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian adjunto_ticket, evento_ticket, mensaje_ticket, nota_ticket. Reglas nombradas: ck_ticket_atencion_no_a_si_mismo, ck_ticket_atencion_coherente.",
+   "sistema": "Vive en el esquema conversaciones; la escribe y la lee solo el servicio conversaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian adjunto_ticket, evento_ticket, mensaje_ticket, nota_ticket, reclamo_entrega. Reglas nombradas: ck_ticket_atencion_no_a_si_mismo, ck_ticket_atencion_coherente.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -68308,6 +68591,36 @@
       "alBorrar": "RESTRICT",
       "cardinalidad": "N:1",
       "obligatoria": true
+     },
+     {
+      "columna": "cliente_id",
+      "tabla": "reclamo_entrega",
+      "esquema": "conversaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_reclamo_entrega_cliente_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "abierto_por",
+      "tabla": "reclamo_entrega",
+      "esquema": "conversaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_reclamo_entrega_abierto_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "resuelto_por",
+      "tabla": "reclamo_entrega",
+      "esquema": "conversaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_reclamo_entrega_resuelto_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
      },
      {
       "columna": "operador_id",

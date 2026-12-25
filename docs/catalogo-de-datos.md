@@ -2281,6 +2281,38 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 | `reaccion` | VARCHAR(15) | Atributo que representa reaccion en el modelo de `reaccion_chat`. | VARCHAR(15), obligatoria. | NINGUNA |
 | `creada_en` | TIMESTAMPTZ | Marca temporal UTC en que la entidad fue creada en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `reclamo_entrega`
+
+**Qué es.** El reclamo de un negocio que entregó una compra y no recibió el código del cliente.
+
+**Para qué sirve.** Que una persona de soporte escuche a los dos y decida a quién le corresponde el dinero retenido.
+
+**Por qué existe.** Sin caso ni plazo, el dinero vuelve solo al cliente al vencer la retención aunque el negocio haya entregado.
+
+**Sistema.** Vive en el esquema `conversaciones`; la escribe y la lee solo el servicio `conversaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `ticket_atencion`. Reglas nombradas: `ck_reclamo_entrega_coherente`, `ck_reclamo_entrega_no_es_parte`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `ticket_atencion_id` | UUID | Referencia por clave foránea a la entidad `ticket_atencion`. | UUID, obligatoria, referencia a `ticket_atencion`, restricción única. | NINGUNA |
+| `compra_id` | UUID | Identificador de referencia para el concepto de compra en `reclamo_entrega`. | UUID, obligatoria, índice b-tree. | NINGUNA |
+| `socio_comercial_id` | UUID | Identificador de referencia para el concepto de socio comercial en `reclamo_entrega`. | UUID, obligatoria, índice b-tree. | NINGUNA |
+| `cliente_id` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, obligatoria, referencia a `usuario`, índice b-tree. | NINGUNA |
+| `abierto_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, obligatoria, referencia a `usuario`. | NINGUNA |
+| `motivo` | VARCHAR(1000) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(1000), obligatoria. | NINGUNA |
+| `monto` | DECIMAL(14,2) | Importe monetario principal de la transacción o concepto financiero. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
+| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
+| `estado` | VARCHAR(20) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(20), obligatoria, índice b-tree. | NINGUNA |
+| `vence_respuesta_en` | TIMESTAMPTZ | Marca temporal o fecha de vence respuesta en `reclamo_entrega`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `respondido_en` | TIMESTAMPTZ | Marca temporal o fecha de respondido en `reclamo_entrega`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `resolucion` | VARCHAR(10) | Atributo que representa resolucion en el modelo de `reclamo_entrega`. | VARCHAR(10), opcional. | NINGUNA |
+| `motivo_resolucion` | VARCHAR(1000) | Atributo que representa motivo resolucion en el modelo de `reclamo_entrega`. | VARCHAR(1000), opcional. | NINGUNA |
+| `resuelto_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
+| `resuelto_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelto en `reclamo_entrega`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `causa_cierre` | VARCHAR(40) | Atributo que representa causa cierre en el modelo de `reclamo_entrega`. | VARCHAR(40), opcional. | NINGUNA |
+| `cerrado_en` | TIMESTAMPTZ | Marca temporal o fecha de cerrado en `reclamo_entrega`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `abierto_en` | TIMESTAMPTZ | Marca temporal o fecha de abierto en `reclamo_entrega`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `shedlock`
 
 **Qué es.** Bloqueo de trabajos programados entre replicas (ADR-018).
@@ -2304,7 +2336,7 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 
 **Por qué existe.** Es la raíz de autorización: lo ve la persona que lo abrió y quien tiene `TICKET_ATENDER`; nadie más. No es un reclamo formal, que vive en `cumplimiento` (CU-52).
 
-**Sistema.** Vive en el esquema `conversaciones`; la escribe y la lee solo el servicio `conversaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `adjunto_ticket`, `evento_ticket`, `mensaje_ticket`, `nota_ticket`. Reglas nombradas: `ck_ticket_atencion_no_a_si_mismo`, `ck_ticket_atencion_coherente`.
+**Sistema.** Vive en el esquema `conversaciones`; la escribe y la lee solo el servicio `conversaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `adjunto_ticket`, `evento_ticket`, `mensaje_ticket`, `nota_ticket`, `reclamo_entrega`. Reglas nombradas: `ck_ticket_atencion_no_a_si_mismo`, `ck_ticket_atencion_coherente`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
