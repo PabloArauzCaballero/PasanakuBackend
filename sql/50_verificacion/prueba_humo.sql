@@ -201,6 +201,12 @@ SELECT CASE WHEN count(*) = 87
 SELECT CASE WHEN count(*) = 71
             THEN 'OK    · R-AUD-01 las 71 tablas append-only están selladas'
             ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 71 tablas selladas' END
+-- 69 → 75 al sellar erp.enlace_asiento_documento, erp.aprobacion_factura_proveedor, erp.reconfirmacion_de_autor,
+-- erp.anulacion_de_documento, erp.resolucion_de_anulacion y erp.ejecucion_presupuestaria
+-- (ADR-096, 2026-12-25).
+SELECT CASE WHEN count(*) = 75
+            THEN 'OK    · R-AUD-01 las 75 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 74 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'

@@ -8,7 +8,7 @@ modulo: "13 — Contabilidad Financiera y ERP"
 clave_primaria: [id]
 columnas: 7
 fk_salientes: 3
-fk_entrantes: 0
+fk_entrantes: 1
 append_only: false
 ---
 
@@ -44,9 +44,15 @@ append_only: false
 | `periodo_contable_id` | [[periodo_contable]] | 13 | no | [[partida_presupuestaria.periodo_contable_id → periodo_contable]] |
 | `presupuesto_id` | [[presupuesto]] | 13 | no | [[partida_presupuestaria.presupuesto_id → presupuesto]] |
 
+## Referenciada por
+
+| Entidad | Columna | Módulo | Relación |
+| --- | --- | :-: | --- |
+| [[ejecucion_presupuestaria]] | `partida_presupuestaria_id` | 13 | [[ejecucion_presupuestaria.partida_presupuestaria_id → partida_presupuestaria]] |
+
 ## Entidades vecinas
 
-[[cuenta_contable]] · [[periodo_contable]] · [[presupuesto]]
+[[cuenta_contable]] · [[ejecucion_presupuestaria]] · [[periodo_contable]] · [[presupuesto]]
 
 ## Ver también
 

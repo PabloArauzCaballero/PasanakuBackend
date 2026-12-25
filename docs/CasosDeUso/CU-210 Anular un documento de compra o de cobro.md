@@ -32,7 +32,8 @@ normas: [Código de Comercio, NIIF]
    contando como pagado**, para que no se pague dos veces.
 3. **Otra persona** la confirma: queda una fila en [[resolucion_de_anulacion]]. En un pago, tampoco puede ser quien lo
    hizo ni quien cargó la factura.
-4. **En la misma transacción** se informa `erp.hecho_contable_anulado`, y el libro registra el contra-asiento
+4. **En la misma transacción**, la factura anulada devuelve a su partida lo que había gastado
+   ([[ejecucion_presupuestaria]]), una sola vez y aunque ese mes ya haya cerrado. También se informa `erp.hecho_contable_anulado`, y el libro registra el contra-asiento
    en el mes abierto, citando al original (ADR-096).
 
 ## Flujos alternativos
@@ -74,6 +75,7 @@ export const ErroresCU210 = {
   DOCUMENTO_ANULADO: 'AP-CU210-07',
   CORRECCION_NO_ADMITIDA: 'AP-CU210-08',
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU210-09',
+  DEVOLUCION_REPETIDA: 'AP-CU210-10',
 } as const
 ```
 
@@ -88,6 +90,7 @@ export const ErroresCU210 = {
 | `DOCUMENTO_ANULADO` | Se quiere aprobar, pagar o cobrar un documento anulado o con la anulación pedida |
 | `CORRECCION_NO_ADMITIDA` | La factura corrige a una que no está anulada |
 | `FILTRO_DE_LISTADO_INVALIDO` | El cursor del listado de pendientes llega a medias |
+| `DEVOLUCION_REPETIDA` | Ese número de devolución del banco ya respalda la anulación de otro pago |
 
 Las rutas son una por documento, `POST …/anulacion` y `POST …/anulacion/resolucion`, para que cada una exija el permiso
 de quien lo opera. `GET /erp/anulaciones-pendientes` devuelve la cola, de la más vieja a la más nueva.
@@ -119,11 +122,23 @@ de quien lo opera. `GET /erp/anulaciones-pendientes` devuelve la cola, de la má
 
 ## Evidencia que deja
 
-[[anulacion_de_documento]] · [[resolucion_de_anulacion]]
+[[anulacion_de_documento]] · [[resolucion_de_anulacion]] · [[ejecucion_presupuestaria]]
 
 ## Criterios de aceptación
 
 ```gherkin
+Dada una factura que gastó su partida
+Cuando se anula y se carga su corrección
+Entonces la partida queda con un solo gasto
+
+Dada una factura de un mes que ya cerró
+Cuando se anula
+Entonces su partida recupera lo gastado una sola vez
+
+Dada una anulación descartada
+Cuando se mira el presupuesto
+Entonces el gasto sigue
+
 Dado un pago que nunca salió
 Cuando una persona pide anularlo y otra lo confirma
 Entonces la factura recupera su saldo, el pago sigue registrado y el libro recibe un solo hecho para revertir

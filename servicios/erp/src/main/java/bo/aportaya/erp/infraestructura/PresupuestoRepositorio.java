@@ -81,24 +81,53 @@ public class PresupuestoRepositorio {
     }
 
     /**
-     * Suma lo ejecutado en la partida de esa cuenta y ese periodo.
+     * Imputa la factura a la partida de esa cuenta, ese periodo y esa moneda, y deja escrito cuanto y donde: es lo que
+     * despues permite devolverlo si la factura se anula.
      *
      * <p>Devuelve false si no hay partida: **gastar en una cuenta sin presupuestar no se
      * bloquea**, se registra sin partida. Bloquearlo pararia la operacion por un olvido
      * del area de planificacion, y el control de ejecucion existe para informar, no para
      * frenar el negocio.
      */
-    public boolean ejecutar(DSLContext dsl, UUID cuentaId, UUID periodoId, BigDecimal monto) {
-        return dsl.update(DSL.table(DSL.name("erp", "partida_presupuestaria")))
-                        .set(
-                                DSL.field("monto_ejecutado", BigDecimal.class),
-                                DSL.field("monto_ejecutado", BigDecimal.class).plus(monto))
-                        .where(DSL.field("cuenta_contable_id", UUID.class)
-                                .eq(cuentaId)
-                                .and(DSL.field("periodo_contable_id", UUID.class)
-                                        .eq(periodoId)))
-                        .execute()
+    public boolean imputar(
+            DSLContext dsl, UUID facturaId, UUID cuentaId, UUID periodoId, BigDecimal monto, String moneda) {
+        return dsl.execute(
+                        """
+                WITH p AS (
+                  UPDATE erp.partida_presupuestaria SET monto_ejecutado = monto_ejecutado + ?
+                   WHERE cuenta_contable_id = ? AND periodo_contable_id = ? AND moneda = ?
+                  RETURNING id)
+                INSERT INTO erp.ejecucion_presupuestaria
+                    (factura_proveedor_id, partida_presupuestaria_id, movimiento, monto, moneda, registrada_en)
+                SELECT ?, p.id, 'IMPUTACION', ?, ?, now() FROM p
+                """,
+                        monto,
+                        cuentaId,
+                        periodoId,
+                        moneda,
+                        facturaId,
+                        monto,
+                        moneda)
                 > 0;
+    }
+
+    /**
+     * Devuelve a cada partida lo que esta factura le habia gastado, aunque su mes ya haya cerrado: el presupuesto es de
+     * planificacion, no del libro. Una sola vez: la segunda devolucion choca con el unico de la tabla.
+     */
+    public void devolver(DSLContext dsl, UUID facturaId) {
+        dsl.execute(
+                """
+                WITH d AS (
+                  INSERT INTO erp.ejecucion_presupuestaria
+                      (factura_proveedor_id, partida_presupuestaria_id, movimiento, monto, moneda, registrada_en)
+                  SELECT factura_proveedor_id, partida_presupuestaria_id, 'DEVOLUCION', monto, moneda, now()
+                    FROM erp.ejecucion_presupuestaria WHERE factura_proveedor_id = ? AND movimiento = 'IMPUTACION'
+                  RETURNING partida_presupuestaria_id, monto)
+                UPDATE erp.partida_presupuestaria p SET monto_ejecutado = p.monto_ejecutado - d.monto
+                  FROM d WHERE p.id = d.partida_presupuestaria_id
+                """,
+                facturaId);
     }
 
     public List<Partida> partidas(DSLContext dsl, UUID presupuestoId) {

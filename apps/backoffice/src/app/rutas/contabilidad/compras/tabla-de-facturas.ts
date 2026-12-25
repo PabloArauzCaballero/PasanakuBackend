@@ -12,7 +12,7 @@ import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import { Sesion } from '../../../nucleo/sesion'
 import { textoDeImporte } from '../dominio/contrato-erp'
-import { admiteAnulacion, cargadorDeFacturas, crearAprobacionDeFactura, esperaAprobacion, motivoParaNoAprobar, motivoParaNoPagar, vencida, type FacturaDeProveedor } from '../dominio/cu103-facturas'
+import { admiteAnulacion, cargadorDeFacturas, crearAprobacionDeFactura, esperaAprobacion, motivoParaNoAprobar, motivoParaNoPagar, PAGOS_SIN_HABILITAR, vencida, type FacturaDeProveedor } from '../dominio/cu103-facturas'
 import { crearListadoPorCursor, filtroInicialDeLaUrl, opcionesDe } from '../listado/listado-por-cursor'
 import { TablaPorCursor } from '../listado/tabla-por-cursor'
 import { AnularDocumento } from '../anulaciones/anular-documento'
@@ -57,7 +57,7 @@ const EXPORTABLES = [
   imports: [AccionesDeFila, Alerta, AnularDocumento, PagosDeFactura, ChipEstado, DialogoDeConfirmacion, ErrorDeEnvio, Icono, Monto, TablaPorCursor, FichaDeFactura],
   template: `
     @if (pagada(); as numero) { <ap-alerta tono="ok" titulo="Pago registrado">El pago de la factura {{ numero }} quedó registrado. La lista ya muestra el saldo nuevo.</ap-alerta> }
-    @if (aprobada(); as numero) { <ap-alerta tono="ok" titulo="Factura aprobada">La factura {{ numero }} ya se puede pagar. La tiene que pagar otra persona.</ap-alerta> }
+    @if (aprobada(); as numero) { <ap-alerta tono="ok" titulo="Factura aprobada">La factura {{ numero }} {{ pagosHabilitados() ? 'ya se puede pagar. La tiene que pagar otra persona.' : 'quedó aprobada. ' + PAGOS_SIN_HABILITAR }}</ap-alerta> }
     @if (porAnular(); as texto) { <ap-alerta tono="aviso" titulo="Anulación pedida">{{ texto }}</ap-alerta> }
     <ap-error-de-envio [error]="errorDeEnvio()" />
     <ap-tabla-por-cursor [titulo]="t.facturas" explicacionVacio="No hay facturas de compra cargadas. Registrá la primera desde una orden recibida y aparece acá." [columnas]="COLUMNAS" [listado]="listado" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="facturas" [textoVacio]="t.enCeroFacturas" ayudaDeBusqueda="Busca por número o proveedor en la página cargada: el servidor no busca por texto.">
@@ -89,7 +89,7 @@ const EXPORTABLES = [
           </ap-acciones-de-fila>
         }
         <div class="otras">
-          @if (f.estado !== 'REGISTRADA') {
+          @if (f.estado !== 'REGISTRADA' && f.pagoHabilitado !== false) {
             <ap-acciones-de-fila [fila]="'Factura ' + f.numeroFactura" [ver]="true" textoVer="Pagos" (verPulsado)="conPagos.set(f)" />
           }
           @if (anulable(f)) { <ap-anular-documento tipo="FACTURA" [documentoId]="f.facturaProveedorId" [nombre]="'Factura ' + f.numeroFactura" (pedida)="alPedirAnulacion(f)" /> }
@@ -132,6 +132,8 @@ export class TablaDeFacturas {
   /** Un vencimiento es un día, sin hora ni zona: pasarlo por La Paz lo correría al anterior. */
   protected readonly dia = formatearDia
   protected readonly anulable = admiteAnulacion
+  protected readonly PAGOS_SIN_HABILITAR = PAGOS_SIN_HABILITAR
+  protected readonly pagosHabilitados = computed(() => this.listado.filas().every((f) => f.pagoHabilitado !== false))
   protected readonly conPagos = signal<FacturaDeProveedor | null>(null)
   protected readonly porAnular = signal<string | null>(null)
   protected readonly porAprobar = signal<FacturaDeProveedor | null>(null)

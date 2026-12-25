@@ -102,7 +102,7 @@ abstract class BaseDeErp {
     /** Los listados del backoffice (carril A · A6) con el reloj que la prueba necesite. */
     static ConsultarListadosDeErp listados(Reloj reloj) {
         return new ConsultarListadosDeErp(
-                new Datos(dsl), new ListadosDeErpRepositorio(), new ListadosDeTercerosRepositorio(), reloj);
+                new Datos(dsl), new ListadosDeErpRepositorio(), new ListadosDeTercerosRepositorio(), reloj, true);
     }
 
     protected ContextoSesion contextoDe(UUID usuarioId) {

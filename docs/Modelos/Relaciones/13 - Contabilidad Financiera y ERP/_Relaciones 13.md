@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/13-contabilidad-financiera-y-erp
 modulo: "13 — Contabilidad Financiera y ERP"
-relaciones_fk: 49
+relaciones_fk: 51
 ---
 
 # 13 — Contabilidad Financiera y ERP · relaciones
 
-Las **49 claves foráneas** que salen de las tablas de este módulo.
+Las **51 claves foráneas** que salen de las tablas de este módulo.
 
 [[_Relaciones|← Todas las relaciones]] · [[Index]]
 
@@ -32,6 +32,8 @@ Las **49 claves foráneas** que salen de las tablas de este módulo.
 | [[depreciacion_activo.activo_fijo_id → activo_fijo]] | [[activo_fijo]] | — | no |
 | [[depreciacion_activo.asiento_contable_id → asiento_contable]] | [[asiento_contable]] | ↗ 03 | sí |
 | [[depreciacion_activo.periodo_contable_id → periodo_contable]] | [[periodo_contable]] | — | no |
+| [[ejecucion_presupuestaria.factura_proveedor_id → factura_proveedor]] | [[factura_proveedor]] | — | no |
+| [[ejecucion_presupuestaria.partida_presupuestaria_id → partida_presupuestaria]] | [[partida_presupuestaria]] | — | no |
 | [[ejercicio_fiscal.cerrado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[enlace_asiento_documento.asiento_contable_id → asiento_contable]] | [[asiento_contable]] | ↗ 03 | no |
 | [[estado_financiero_generado.generado_por → usuario]] | [[usuario]] | ↗ 01 | no |

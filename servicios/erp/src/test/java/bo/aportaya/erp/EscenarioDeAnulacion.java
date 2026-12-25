@@ -65,7 +65,7 @@ abstract class EscenarioDeAnulacion extends EscenarioDeFactura {
     protected static void rechaza(int numero, ThrowingCallable accion) {
         assertThatThrownBy(accion).isInstanceOf(ErrorDeNegocio.class).satisfies(e -> assertThat(
                         ((ErrorDeNegocio) e).codigo().valor())
-                .isEqualTo("AP-CU210-0" + numero));
+                .isEqualTo("AP-CU210-%02d".formatted(numero)));
     }
 
     protected int anulados(UUID origen) {

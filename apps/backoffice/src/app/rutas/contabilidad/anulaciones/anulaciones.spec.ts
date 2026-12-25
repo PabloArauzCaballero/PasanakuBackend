@@ -93,7 +93,7 @@ describe('TablaDeAnulaciones · responder', () => {
     await esperar(f)
     http.expectOne(COLA).flush({ items: [], hayMas: false })
     await esperar(f)
-    expect(textoDe(f)).toContain('Pago de la factura F-0009: anulado')
+    expect(textoDe(f)).toContain('Anulación confirmada: Pago de la factura F-0009')
     expect(textoDe(f)).toContain('No hay anulaciones por confirmar')
   })
 
@@ -112,7 +112,7 @@ describe('TablaDeAnulaciones · responder', () => {
     expect(textoDe(f)).toContain('La responde quien opera ese documento')
   })
 
-  it('error · el rechazo del servidor se dice con sus palabras y la fila sigue', async () => {
+  it('error · el rechazo del servidor se dice con sus palabras y la cola se vuelve a leer', async () => {
     const http = configurarListado(['CONTABILIDAD_ERP_PAGAR'])
     const f = await montarListado(http, TablaDeAnulaciones, COLA, { cuerpo: { items: [pendiente()], hayMas: false } })
     boton('Confirmar', f.nativeElement)!.click()
@@ -121,8 +121,10 @@ describe('TablaDeAnulaciones · responder', () => {
     await esperar(f)
     http.expectOne(`${PAGO}/resolucion`).flush({ codigo: 'AP-CU210-04', mensaje: 'interno', trazaId: 't' }, { status: 422, statusText: 'x' })
     await esperar(f)
+    http.expectOne((r) => r.url.includes('anulaciones-pendientes')).flush({ items: [], hayMas: false })
+    await esperar(f)
     expect(textoDe(f)).toContain('La tiene que confirmar otra persona')
-    expect(textoDe(f)).toContain('Proveedor Andino SRL')
+    expect(textoDe(f)).not.toContain('Proveedor Andino SRL')
   })
 })
 

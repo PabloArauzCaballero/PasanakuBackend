@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -50,13 +51,27 @@ public class ConsultarListadosDeErp {
     private final ListadosDeErpRepositorio listados;
     private final ListadosDeTercerosRepositorio terceros;
     private final Reloj reloj;
+    private final boolean dineroHabilitado;
 
     public ConsultarListadosDeErp(
-            Datos datos, ListadosDeErpRepositorio listados, ListadosDeTercerosRepositorio terceros, Reloj reloj) {
+            Datos datos,
+            ListadosDeErpRepositorio listados,
+            ListadosDeTercerosRepositorio terceros,
+            Reloj reloj,
+            @Value("${aportaya.erp.dinero.habilitado}") boolean dineroHabilitado) {
         this.datos = datos;
         this.listados = listados;
         this.terceros = terceros;
         this.reloj = reloj;
+        this.dineroHabilitado = dineroHabilitado;
+    }
+
+    /**
+     * Si en este ambiente se registran pagos y cobros. Solo informa a la pantalla: quien los corta es el borde
+     * ({@code despliegue/kong/rutas-solo-test.yml}), y las dos cosas se habilitan juntas.
+     */
+    public boolean dineroHabilitado() {
+        return dineroHabilitado;
     }
 
     /** CU-101 · AP-CU101-04 si el filtro no es valido. */

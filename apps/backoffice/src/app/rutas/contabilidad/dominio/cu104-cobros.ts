@@ -36,6 +36,8 @@ export type CuentaPorCobrar = {
   saldoPendiente: Importe
   /** Cierto si alguien pidió anularla y falta que otra persona responda: no se cobra (AP-CU210-07). */
   anulacionPendiente?: boolean
+  /** Falso si este ambiente todavía no registra cobros: lo dice el servidor. */
+  cobroHabilitado?: boolean
 }
 
 /** `calcularSaldoPendiente` (átomo de CU-104): `monto - monto_cobrado`, en centavos enteros. */
@@ -49,6 +51,7 @@ export function admiteCobro(cuenta: CuentaPorCobrar): boolean {
 }
 
 export function motivoParaNoCobrar(cuenta: CuentaPorCobrar, tienePermiso: boolean): string | null {
+  if (cuenta.cobroHabilitado === false && admiteCobro(cuenta)) return 'En este ambiente todavía no se registran cobros. La cuenta queda abierta; el cobro se registra acá cuando se habilite.'
   if (!tienePermiso) return 'Registrar el cobro es de Tesorería: esta cuenta no tiene CONTABILIDAD_ERP_COBRAR.'
   if (cuenta.estado === 'ANULADA') return 'Cuenta anulada: no se cobra.'
   if (cuenta.anulacionPendiente) return 'Alguien pidió anular esta cuenta. No se cobra hasta que otra persona responda.'

@@ -47,6 +47,11 @@ aportaya:
     facturas-de-publicidad:
       habilitado: ${ERP_FACTURAS_PUBLICIDAD_HABILITADO:false}
       dias-de-vencimiento: ${ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO:}
+    dinero:
+      # Si este ambiente registra pagos a proveedor y cobros. Apagado por omision: produccion lo corta en el borde
+      # (despliegue/kong/rutas-solo-test.yml) y la pantalla lo dice en vez de ofrecer un boton que responde 404.
+      # Se enciende junto con esa lista, con decision registrada.
+      habilitado: false
     nucleo-financiero:
       timeout: PT3S
       # Identidad de SERVICIO con que erp lee el libro (rol SERVICIO_ERP, regla 98.6). Vacia = sin credencial: el

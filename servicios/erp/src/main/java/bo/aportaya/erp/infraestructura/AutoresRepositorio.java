@@ -46,6 +46,18 @@ public class AutoresRepositorio {
                         f.get("razon_social", String.class)));
     }
 
+    public boolean yaLaReconfirmo(DSLContext dsl, String tipo, UUID documentoId, UUID persona) {
+        return dsl.fetchOne(
+                        """
+                SELECT 1 FROM erp.reconfirmacion_de_autor
+                 WHERE documento_tipo = ? AND documento_id = ? AND reconfirmada_por = ?
+                """,
+                        tipo,
+                        documentoId,
+                        persona)
+                != null;
+    }
+
     public void reconfirmar(
             DSLContext dsl, String tipo, UUID documentoId, UUID persona, String motivo, OffsetDateTime ahora) {
         dsl.execute(

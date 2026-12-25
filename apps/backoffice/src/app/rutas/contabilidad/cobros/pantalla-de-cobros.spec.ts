@@ -41,6 +41,18 @@ describe('PantallaDeCobros · CU-104 por cursor', () => {
     expect(cobrar.getAttribute('aria-label')).toBe('Registrar el cobro de Anunciante del Valle SA')
   })
 
+  it('aceptado · al volver de «Anulaciones» las cuentas se leen de nuevo: una pudo dejar de contar', async () => {
+    const f = await montarListado(http, PantallaDeCobros, URL, { cuerpo: { items: [cuenta()] } })
+    botonDe(f.nativeElement, 'Anulaciones')!.click()
+    await esperar(f)
+    http.expectOne((r) => r.url.includes('anulaciones-pendientes')).flush({ items: [], hayMas: false })
+    botonDe(f.nativeElement, 'Cuentas')!.click()
+    await esperar(f)
+    http.expectOne(URL).flush({ items: [cuenta({ estado: 'ANULADA' })] })
+    await esperar(f)
+    expect(textoDe(f)).toContain('Cuenta anulada: no se cobra')
+  })
+
   it('aceptado · el origen filtra la página; el tercero se encuentra por búsqueda sin acentos', async () => {
     const f = await montarListado(http, PantallaDeCobros, URL, {
       cuerpo: { items: [cuenta(), cuenta({ cuentaPorCobrarId: 'cxc-2', origenTipo: 'VENTA_SERVICIO', terceroRazonSocial: 'Cooperativa Ñuñoa' })] },

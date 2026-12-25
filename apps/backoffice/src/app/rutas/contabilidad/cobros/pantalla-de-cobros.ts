@@ -68,7 +68,7 @@ const EXPORTABLES = [
       }
       @if (cobrada(); as nombre) { <ap-alerta tono="ok" titulo="Cobro registrado">El cobro de {{ nombre }} quedó registrado. La lista ya muestra el saldo nuevo.</ap-alerta> }
       @if (porAnular(); as texto) { <ap-alerta tono="aviso" titulo="Anulación pedida">{{ texto }}</ap-alerta> }
-      <ap-pestanas etiqueta="Cuentas por cobrar" [pestanas]="PESTANAS" [(elegida)]="pestana" />
+      <ap-pestanas etiqueta="Cuentas por cobrar" [pestanas]="PESTANAS" [elegida]="pestana()" (elegidaChange)="cambiarPestana($event)" />
       <div role="tabpanel" [id]="'panel-' + pestana()" [attr.aria-labelledby]="'pestana-' + pestana()">
       @if (pestana() === 'anulaciones') { <ap-tabla-de-anulaciones /> } @else {
       <ap-tabla-por-cursor [titulo]="t.titulo" explicacionVacio="No hay cuentas por cobrar abiertas. Cuando se emita un cobro pendiente aparece acá hasta que se cancele." [columnas]="COLUMNAS" [listado]="listado" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="cuentas" [textoVacio]="t.enCero" ayudaDeBusqueda="Busca por origen o tercero en la página cargada: el servidor no busca por texto.">
@@ -145,6 +145,12 @@ export class PantallaDeCobros {
   })
   protected readonly porCobrar = computed(() => this.listado.filas().filter((c) => c.estado === 'PENDIENTE' || c.estado === 'COBRADA_PARCIAL').length)
   protected readonly incobrables = computed(() => this.listado.filas().filter((c) => c.estado === 'INCOBRABLE').length)
+
+  /** Las cuentas se vuelven a leer al regresar: en «Anulaciones» una pudo dejar de contar. */
+  protected cambiarPestana(cual: string): void {
+    this.pestana.set(cual)
+    if (cual === 'cuentas') this.listado.recargar()
+  }
 
   protected alPedirAnulacion(c: CuentaPorCobrar): void {
     this.porAnular.set(textosContabilidad.anulaciones.pedida(`la cuenta de ${tercero(c)}`))

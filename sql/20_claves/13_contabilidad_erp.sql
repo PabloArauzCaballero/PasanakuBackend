@@ -99,6 +99,16 @@ ALTER TABLE erp.depreciacion_activo
   ADD CONSTRAINT fk_depreciacion_activo_periodo_contable_id
   FOREIGN KEY (periodo_contable_id) REFERENCES erp.periodo_contable (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE erp.ejecucion_presupuestaria DROP CONSTRAINT IF EXISTS fk_ejecucion_presupuestaria_factura_proveedor_id;
+ALTER TABLE erp.ejecucion_presupuestaria
+  ADD CONSTRAINT fk_ejecucion_presupuestaria_factura_proveedor_id
+  FOREIGN KEY (factura_proveedor_id) REFERENCES erp.factura_proveedor (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE erp.ejecucion_presupuestaria DROP CONSTRAINT IF EXISTS fk_ejecucion_presupuestaria_partida_presupuestaria_id;
+ALTER TABLE erp.ejecucion_presupuestaria
+  ADD CONSTRAINT fk_ejecucion_presupuestaria_partida_presupuestaria_id
+  FOREIGN KEY (partida_presupuestaria_id) REFERENCES erp.partida_presupuestaria (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE erp.ejercicio_fiscal DROP CONSTRAINT IF EXISTS fk_ejercicio_fiscal_cerrado_por;
 ALTER TABLE erp.ejercicio_fiscal
   ADD CONSTRAINT fk_ejercicio_fiscal_cerrado_por

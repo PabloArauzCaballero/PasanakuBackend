@@ -4,6 +4,7 @@ import bo.aportaya.erp.infraestructura.AnulacionesRepositorio;
 import bo.aportaya.erp.infraestructura.AnulacionesRepositorio.Pago;
 import bo.aportaya.erp.infraestructura.AnulacionesRepositorio.Pedido;
 import bo.aportaya.erp.infraestructura.AnulacionesRepositorio.Pendiente;
+import bo.aportaya.erp.infraestructura.PresupuestoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -35,6 +36,7 @@ public class CU210AnularDocumento {
     private final Outbox outbox;
     private final Reloj reloj;
     private final AnulacionesRepositorio anulaciones = new AnulacionesRepositorio();
+    private final PresupuestoRepositorio presupuestos = new PresupuestoRepositorio();
 
     public CU210AnularDocumento(Datos datos, Outbox outbox, Reloj reloj) {
         this.datos = datos;
@@ -73,6 +75,9 @@ public class CU210AnularDocumento {
                         CodigoError.de(210, 6), "Otra persona ya respondio esa anulacion. Mira como quedo.");
             }
             if (resultado == Resultado.CONFIRMADA) {
+                if (tipo == Tipo.FACTURA) {
+                    presupuestos.devolver(dsl, documentoId);
+                }
                 informarAlLibro(dsl, tipo, documentoId, anulacionId, ctx);
             }
             return null;
@@ -87,7 +92,7 @@ public class CU210AnularDocumento {
                         dsl,
                         new EventoDominio(
                                 "erp.hecho_contable_anulado",
-                                "documento_erp",
+                                "comprobante_erp",
                                 documentoId,
                                 Map.of(
                                         "hecho", hecho,

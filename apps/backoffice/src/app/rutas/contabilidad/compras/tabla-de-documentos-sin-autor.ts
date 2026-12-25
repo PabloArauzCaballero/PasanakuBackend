@@ -54,7 +54,7 @@ const EXPORTABLES = [
 
     @if (elegido(); as d) {
       <ap-dialogo [titulo]="'Reconfirmar: ' + nombre(d)" textoDeConfirmar="Reconfirmar" [cargando]="enviando()" [abierto]="true" [hayCambiosSinGuardar]="motivo().trim() !== ''" (abiertoChange)="cambiarApertura($event)" (confirmar)="reconfirmar(d)" (cancelar)="cambiarApertura(false)">
-        <p>{{ t.confirmar }}</p>
+        <p>{{ t.confirmar[d.documentoTipo] }}</p>
         <ap-error-de-envio [error]="errorDeEnvio()" />
         <ap-area-de-texto [etiqueta]="t.motivo" [(valor)]="motivo" [error]="errorDeMotivo()" [maximo]="300" />
       </ap-dialogo>
@@ -111,6 +111,7 @@ export class TablaDeDocumentosSinAutor {
       error: (e: ErrorTraducido) => {
         this.enviando.set(false)
         this.errorDeEnvio.set(e)
+        this.listado.recargar() // otra persona pudo haberse adelantado
       },
     })
   }

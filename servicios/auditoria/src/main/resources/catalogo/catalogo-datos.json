@@ -99,11 +99,11 @@
   {
    "nombre": "erp",
    "descripcion": "Contabilidad Financiera y ERP. Que cerrar un mes no dependa de un Excel armado a mano.",
-   "tablas": 27,
-   "tablasDeNegocio": 23,
-   "columnas": 215,
-   "relaciones": 49,
-   "appendOnly": 12,
+   "tablas": 28,
+   "tablasDeNegocio": 24,
+   "columnas": 222,
+   "relaciones": 51,
+   "appendOnly": 13,
    "conDatosPersonales": 4,
    "servicio": "erp"
   },
@@ -35040,6 +35040,136 @@
    ]
   },
   {
+   "tabla": "ejecucion_presupuestaria",
+   "esquema": "erp",
+   "tipo": "NEGOCIO",
+   "modulo": "13",
+   "nombreModulo": "Contabilidad Financiera y ERP",
+   "servicio": "erp",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "Cuánto gastó cada factura en su partida, y la devolución si la factura se anula. Una vez cada una.",
+    "porQue": "tercero_comercial no es usuario ni proveedor_pago (módulo 03). usuario es alguien con billetera en la plataforma; proveedor_pago es la pasarela que procesa cobros. tercero_comercial es la imprenta que factura por las tarjetas de bienvenida, el proveedor de hosting, el estudio contable externo — gente a la que la empresa le compra, no que compra en la plataforma. Fusionarlo con usuario obligaría a darle una billetera a un proveedor de oficina, que no tiene sentido."
+   },
+   "notaDeSistema": "factura_proveedor.aprobada_por (quien autoriza que la factura es legítima y se debe pagar) y pago_a_proveedor.autorizado_por (quien ejecuta el pago) no pueden ser la misma persona sobre la misma factura. Es el mismo principio que ya aplica \"autorizar entrega / ejecutar desembolso\" en roles-y-accesos: la verificación se hace al asignar el rol, no al momento de pagar. El par se agrega a la tabla de segregación de funciones en fase 4. orden_compra.creada_por guarda quién pidió la compra, porque quien la pide no la aprueba (R-CTB-14). Las facturas de una orden van en su misma moneda y todas juntas no superan lo aprobado (R-CTB-13). aprobacion_factura_proveedor es una fila aparte porque la factura no se edita: quien la carga no la aprueba (R-CTB-15). factura_proveedor.aprobada_por queda solo para las facturas anteriores a esa tabla. reconfirmacion_de_autor es la salida para lo que se cargó antes de guardar quién lo cargaba: una persona lo revisa, dice qué revisó y responde por él. Nada se da por bueno por antiguo. factura_proveedor es append-only (mueve dinero): se anula con un registro de anulación (anulacion_de_documento y su resolucion_de_anulacion), nunca se borra ni se edita el monto.",
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "factura_proveedor_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "factura_proveedor",
+     "negocio": "Referencia por clave foránea a la entidad factura_proveedor.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a factura_proveedor, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "erp"
+    },
+    {
+     "nombre": "partida_presupuestaria_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "partida_presupuestaria",
+     "negocio": "Referencia por clave foránea a la entidad partida_presupuestaria.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a partida_presupuestaria, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "erp"
+    },
+    {
+     "nombre": "movimiento",
+     "tipo": "VARCHAR(12)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa movimiento en el modelo de ejecucion_presupuestaria.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(12), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "monto",
+     "tipo": "DECIMAL(14,2)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Importe monetario principal de la transacción o concepto financiero.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(14,2), obligatoria, sensibilidad financiero.",
+     "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "registrada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de registrada en ejecucion_presupuestaria.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "factura_proveedor_id",
+      "tabla": "factura_proveedor",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_ejecucion_presupuestaria_factura_proveedor_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "partida_presupuestaria_id",
+      "tabla": "partida_presupuestaria",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_ejecucion_presupuestaria_partida_presupuestaria_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de factura_proveedor, partida_presupuestaria.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 1,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-210",
+     "titulo": "Anular un documento de compra o de cobro",
+     "endpoints": []
+    }
+   ]
+  },
+  {
    "tabla": "ejercicio_fiscal",
    "esquema": "erp",
    "tipo": "NEGOCIO",
@@ -36064,10 +36194,20 @@
       "alBorrar": "RESTRICT",
       "cardinalidad": "1:1",
       "obligatoria": true
+     },
+     {
+      "columna": "factura_proveedor_id",
+      "tabla": "ejecucion_presupuestaria",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_ejecucion_presupuestaria_factura_proveedor_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
      }
     ]
    },
-   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de centro_costo, identidad.usuario, nucleo_financiero.asiento_contable, orden_compra, tercero_comercial. La referencian activo_fijo, aprobacion_factura_proveedor, pago_a_proveedor. Reglas nombradas: ck_factura_proveedor_pagado, ck_factura_proveedor_vencimiento, ck_factura_proveedor_aprobacion, uq_factura_proveedor_numero.",
+   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de centro_costo, identidad.usuario, nucleo_financiero.asiento_contable, orden_compra, tercero_comercial. La referencian activo_fijo, aprobacion_factura_proveedor, ejecucion_presupuestaria, pago_a_proveedor. Reglas nombradas: ck_factura_proveedor_pagado, ck_factura_proveedor_vencimiento, ck_factura_proveedor_aprobacion, uq_factura_proveedor_numero.",
    "clasificacion": {
     "personales": 0,
     "financieros": 3,
@@ -36939,9 +37079,20 @@
       "obligatoria": true
      }
     ],
-    "entrantes": []
+    "entrantes": [
+     {
+      "columna": "partida_presupuestaria_id",
+      "tabla": "ejecucion_presupuestaria",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_ejecucion_presupuestaria_partida_presupuestaria_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ]
    },
-   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de nucleo_financiero.cuenta_contable, periodo_contable, presupuesto. Reglas nombradas: uq_partida_presupuesto_cuenta_periodo.",
+   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de nucleo_financiero.cuenta_contable, periodo_contable, presupuesto. La referencian ejecucion_presupuestaria. Reglas nombradas: uq_partida_presupuesto_cuenta_periodo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 2,

@@ -264,6 +264,16 @@ package "Terceros comerciales, compras y cuentas por pagar" {
     - resueltaEn: DateTime
   }
 
+  class EjecucionPresupuestaria {
+    - id: UUID
+    - facturaProveedorId: UUID
+    - partidaPresupuestariaId: UUID
+    - movimiento: String <<IMPUTACION | DEVOLUCION>>
+    - monto: Decimal
+    - moneda: String
+    - registradaEn: DateTime
+  }
+
   class EnlaceDeAsiento {
     - id: UUID
     - origenTipo: String
@@ -747,6 +757,17 @@ entity "resolucion_de_anulacion" as resanu {
   resultado : VARCHAR(12) <<CK>>
   # resuelta_por : UUID <<FK, IDX>>
   resuelta_en : TIMESTAMPTZ
+}
+
+entity "ejecucion_presupuestaria" as ejepre {
+  * id : UUID <<PK>>
+  --
+  # factura_proveedor_id : UUID <<FK, IDX>>
+  # partida_presupuestaria_id : UUID <<FK, IDX>>
+  movimiento : VARCHAR(12) <<CK, UQ+factura_proveedor_id+partida_presupuestaria_id>>
+  monto : DECIMAL(14,2) <<CK: > 0>>
+  moneda : CHAR(3)
+  registrada_en : TIMESTAMPTZ
 }
 
 entity "enlace_asiento_documento" as enlasi {

@@ -110,6 +110,7 @@ de operar publicidad, no solo el ingreso que genera.
 | `aprobacion_factura_proveedor` | Quién aprobó la factura y cuándo. Una sola por factura. |
 | `anulacion_de_documento` | Quién pidió anular una factura, un pago o una cuenta por cobrar, y por qué. El documento no se toca. |
 | `resolucion_de_anulacion` | Quién la confirmó o la descartó. Una sola por pedido, y la confirma otra persona. |
+| `ejecucion_presupuestaria` | Cuánto gastó cada factura en su partida, y la devolución si la factura se anula. Una vez cada una. |
 | `reconfirmacion_de_autor` | Quién responde por un proveedor, una orden o una factura de antes, que no decía quién la cargó. |
 | `pago_a_proveedor` | El egreso que la cancela, total o parcial, con el número de su comprobante. |
 

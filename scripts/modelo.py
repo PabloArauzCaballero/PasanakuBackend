@@ -605,7 +605,7 @@ APPEND_ONLY = {
     # --- M13: contabilidad financiera y ERP ---
     "factura_proveedor", "pago_a_proveedor", "cuenta_por_cobrar",
     "enlace_asiento_documento", "aprobacion_factura_proveedor", "reconfirmacion_de_autor",
-    "anulacion_de_documento", "resolucion_de_anulacion",
+    "anulacion_de_documento", "resolucion_de_anulacion", "ejecucion_presupuestaria",
     "cobro_cuenta_por_cobrar", "depreciacion_activo", "estado_financiero_generado",
     "cierre_periodo_contable",
     # --- M14: publicidad y campañas ---

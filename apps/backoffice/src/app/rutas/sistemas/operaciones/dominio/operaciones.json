@@ -30608,6 +30608,12 @@
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · cursor a medias",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-10",
+        "http": null,
+        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otro pago",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -30751,6 +30757,12 @@
         "codigo": "AP-CU210-09",
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · cursor a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-10",
+        "http": null,
+        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otro pago",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -30925,6 +30937,12 @@
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · cursor a medias",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-10",
+        "http": null,
+        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otro pago",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -31068,6 +31086,12 @@
         "codigo": "AP-CU210-09",
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · cursor a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-10",
+        "http": null,
+        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otro pago",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -31226,6 +31250,12 @@
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · cursor a medias",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-10",
+        "http": null,
+        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otro pago",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -31369,6 +31399,12 @@
         "codigo": "AP-CU210-09",
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · cursor a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-10",
+        "http": null,
+        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otro pago",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -31528,6 +31564,12 @@
         "codigo": "AP-CU210-09",
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · cursor a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-10",
+        "http": null,
+        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otro pago",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

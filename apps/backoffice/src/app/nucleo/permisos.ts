@@ -9,7 +9,7 @@ import { Sesion } from './sesion'
 /**
  * `canMatch` funcional por permiso (con varios, alcanza uno): si el rol no lo tiene, la ruta **no monta** (regla 4
  * del shell — «el rol oculta, no protege»; el servidor es quien de verdad decide). Sin
- * permiso, se redirige al tablero en vez de mostrar una pantalla vacía sin explicación.
+ * ninguno de los permisos pedidos, se redirige al tablero en vez de mostrar una pantalla vacía sin explicación.
  */
 export function requierePermiso(...alternativos: string[]): CanMatchFn {
   return () => {
