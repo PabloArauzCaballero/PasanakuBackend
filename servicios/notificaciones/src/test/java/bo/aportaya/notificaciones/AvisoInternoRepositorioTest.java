@@ -39,7 +39,7 @@ class AvisoInternoRepositorioTest extends BaseDeNotificaciones {
         operador = fixtura.usuario();
         // Un rol propio de cada prueba: los avisos de otras pruebas no se cuelan en los conteos.
         rol = "ROL_" + UUID.randomUUID().toString().substring(0, 8);
-        ctx = contextoDe(operador);
+        ctx = operador(operador);
     }
 
     @AfterEach
@@ -123,7 +123,7 @@ class AvisoInternoRepositorioTest extends BaseDeNotificaciones {
         UUID operadorB = fixtura.usuario();
 
         Optional<AvisoInterno> deB =
-                transaccion.execute(s -> avisos.marcarLeido(deA.getId(), Set.of("OTRO_ROL"), contextoDe(operadorB)));
+                transaccion.execute(s -> avisos.marcarLeido(deA.getId(), Set.of("OTRO_ROL"), operador(operadorB)));
 
         assertThat(deB).isEmpty();
         assertThat(consultar(operador, Set.of(), true).getElementos())
@@ -138,7 +138,7 @@ class AvisoInternoRepositorioTest extends BaseDeNotificaciones {
         UUID operadorDelRol = fixtura.usuario();
 
         Optional<AvisoInterno> marcado =
-                transaccion.execute(s -> avisos.marcarLeido(delRol.getId(), Set.of(rol), contextoDe(operadorDelRol)));
+                transaccion.execute(s -> avisos.marcarLeido(delRol.getId(), Set.of(rol), operador(operadorDelRol)));
         assertThat(marcado).isPresent();
     }
 
@@ -164,13 +164,13 @@ class AvisoInternoRepositorioTest extends BaseDeNotificaciones {
     @DisplayName("crear · sin fecha la toma del momento, y buscar por id lo devuelve")
     void crearSinFechaYBuscar() {
         OffsetDateTime antes = OffsetDateTime.now().minusMinutes(1);
-        UUID id = transaccion.execute(s -> repo.crear(dsl, operador, null, "Sin fecha", "Mensaje", "INFO", null, null)
+        UUID id = enSesion(ctx, d -> repo.crear(d, operador, null, "Sin fecha", "Mensaje", "INFO", null, null)
                 .getId());
 
-        var guardado = transaccion.execute(s -> repo.buscarPorId(dsl, id)).orElseThrow();
+        var guardado = enSesion(ctx, d -> repo.buscarPorId(d, id)).orElseThrow();
 
         assertThat(guardado.getCreadoEn()).isAfter(antes);
-        Optional<AvisoInternoRecord> otro = transaccion.execute(s -> repo.buscarPorId(dsl, UUID.randomUUID()));
+        Optional<AvisoInternoRecord> otro = enSesion(ctx, d -> repo.buscarPorId(d, UUID.randomUUID()));
         assertThat(otro).isEmpty();
     }
 

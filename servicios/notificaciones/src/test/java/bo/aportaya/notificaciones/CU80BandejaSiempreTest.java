@@ -58,11 +58,11 @@ class CU80BandejaSiempreTest extends BaseDeNotificaciones {
     }
 
     private void prepararYConfirmar(UUID evento, UUID usuario, List<String> canales) {
-        ContextoSesion ctx = contextoDe(usuario);
-        transaccion.execute(e -> {
+        ContextoSesion ctx = delSistema();
+        enSesion(ctx, d -> {
             for (String canal : canales) {
                 despachoCU.prepararEn(
-                        dsl,
+                        d,
                         new EntradaDespacho(
                                 evento,
                                 usuario,
@@ -73,16 +73,16 @@ class CU80BandejaSiempreTest extends BaseDeNotificaciones {
                                 "H:" + evento + ":" + canal),
                         ctx);
             }
-            return despachoCU.confirmarEn(dsl, "H:" + evento + ":", ctx);
+            return despachoCU.confirmarEn(d, "H:" + evento + ":", ctx);
         });
     }
 
     /** Como lo hacen AvisosConsultados y RecordatoriosDeAportes: cada canal del hecho, en UNA transaccion. */
     private List<SalidaDespacho> despacharHecho(UUID evento, UUID usuario, String hecho, List<String> canales) {
-        ContextoSesion ctx = contextoDe(usuario);
-        return transaccion.execute(e -> canales.stream()
+        ContextoSesion ctx = delSistema();
+        return enSesion(ctx, d -> canales.stream()
                 .map(canal -> despachoCU.despacharEn(
-                        dsl,
+                        d,
                         new EntradaDespacho(
                                 evento, usuario, canal, "PL-" + canal, Map.of("nombre", "Ana"), false, hecho + canal),
                         ctx))
@@ -149,7 +149,7 @@ class CU80BandejaSiempreTest extends BaseDeNotificaciones {
         dslFixtura.execute("UPDATE notificaciones.envio_notificacion SET max_intentos = 1 WHERE canal = 'PUSH'");
         adaptador.proveedoresQueFallan = Set.of("PUSH_D15");
 
-        loteCU.ejecutar(new EntradaLote("TRANSACCIONAL", 10), contextoDe(fixtura.usuario()));
+        loteCU.ejecutar(new EntradaLote("TRANSACCIONAL", 10), delSistema());
 
         assertThat(String.valueOf(dslFixtura.fetchValue(
                         "SELECT estado FROM notificaciones.notificacion WHERE clave_deduplicacion = ?",

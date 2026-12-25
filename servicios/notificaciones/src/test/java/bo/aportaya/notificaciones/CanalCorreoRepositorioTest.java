@@ -78,7 +78,7 @@ class CanalCorreoRepositorioTest extends BaseDeCanalPush {
     void respetaElPedido() {
         UUID usuario = fixtura.usuario();
         registrar(UUID.randomUUID(), usuario, casilla(usuario), AHORA);
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE notificaciones.canal_vinculado SET estado = 'BLOQUEADO_POR_USUARIO' WHERE usuario_id = ? AND tipo = 'CORREO'",
                 usuario);
 
@@ -96,7 +96,7 @@ class CanalCorreoRepositorioTest extends BaseDeCanalPush {
         UUID ahora = fixtura.usuario();
         String compartida = casilla(antes);
         registrar(UUID.randomUUID(), antes, compartida, AHORA);
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE notificaciones.canal_vinculado SET estado = 'BLOQUEADO_POR_USUARIO', opt_out_en = now(), motivo_opt_out = 'x' WHERE usuario_id = ? AND tipo = 'CORREO'",
                 antes);
 

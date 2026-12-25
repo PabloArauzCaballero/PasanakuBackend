@@ -174,7 +174,7 @@ class CU80CadenaDeRespaldoD16Test extends BaseDeAvisosConsultados {
         dslFixtura.execute("UPDATE notificaciones.envio_notificacion SET max_intentos = 1 WHERE canal = 'PUSH'");
         adaptador.proveedoresQueFallan = Set.of("D16_PUSH");
         // GRUPO_COMPLETO es categoria COMERCIAL: su particion de cola_envio (ParticionDeEnvio).
-        loteCU.ejecutar(new EntradaLote("COMERCIAL", 10), contextoDe(fixtura.usuario()));
+        loteCU.ejecutar(new EntradaLote("COMERCIAL", 10), delSistema());
 
         assertThat(estadoDe("GRUPO_COMPLETO:" + g + ":" + u + ":CORREO")).isIn("EN_COLA", "ENVIADA", "ENTREGADA");
         assertThat(externos(u)).containsExactly("CORREO", "PUSH");

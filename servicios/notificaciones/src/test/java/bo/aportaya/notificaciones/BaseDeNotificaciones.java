@@ -24,19 +24,19 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -94,11 +94,9 @@ abstract class BaseDeNotificaciones {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_notificaciones");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        dslFixtura = DSL.using(fuente, SQLDialect.POSTGRES);
+        dslFixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         fixtura = new FixturaDeNotificaciones(dslFixtura);
         consumidos = new Consumidos("notificaciones");
@@ -165,17 +163,38 @@ abstract class BaseDeNotificaciones {
                 usuarioId, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
     }
 
-    protected int contar(String consulta, Object... parametros) {
-        return ((Number) dsl.fetchOne(consulta, parametros).get(0)).intValue();
+    /** La sesion del backoffice y de las cuentas de servicio. */
+    protected ContextoSesion operador(UUID usuarioId) {
+        return ComoElServicio.operador(contextoDe(usuarioId));
     }
+
+    /** La de los trabajos con reloj y de los avisos que llegan por evento: no hay una persona detras. */
+    protected static ContextoSesion delSistema() {
+        return ContextoSesion.deSistema(
+                UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+    }
+
+    /** Las piezas que reciben el {@code DSLContext} trabajan dentro de la sesion que ya abrio quien las llama. */
+    protected static <T> T enSesion(ContextoSesion ctx, Function<DSLContext, T> trabajo) {
+        return transaccion.execute(e -> new Datos(dsl).conContexto(ctx, trabajo));
+    }
+
+    protected int contar(String consulta, Object... parametros) {
+        return ((Number) dslFixtura.fetchOne(consulta, parametros).get(0)).intValue();
+    }
+
+    /** La base acepto la escritura: se deshace igual. */
+    private static final class Deshacer extends RuntimeException {}
 
     protected String rechazaLaBase(String sql) {
         try {
-            transaccion.execute(estado -> {
-                dsl.execute(sql);
-                estado.setRollbackOnly();
-                return null;
+            // Como el dueno, para llegar a la restriccion que se prueba y no quedarse en la politica de fila.
+            dslFixtura.transaction(t -> {
+                t.dsl().execute(sql);
+                throw new Deshacer();
             });
+            return "";
+        } catch (Deshacer aceptada) {
             return "";
         } catch (RuntimeException e) {
             Throwable raiz = e;

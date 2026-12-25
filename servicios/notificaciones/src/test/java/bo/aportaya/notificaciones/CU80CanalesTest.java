@@ -49,11 +49,11 @@ class CU80CanalesTest extends BaseDeNotificaciones {
     }
 
     private List<SalidaDespacho> prepararYConfirmar(UUID evento, UUID usuario, List<String> canales) {
-        ContextoSesion ctx = contextoDe(usuario);
-        return transaccion.execute(e -> {
+        ContextoSesion ctx = delSistema();
+        return enSesion(ctx, d -> {
             for (String canal : canales) {
                 despachoCU.prepararEn(
-                        dsl,
+                        d,
                         new EntradaDespacho(
                                 evento,
                                 usuario,
@@ -64,7 +64,7 @@ class CU80CanalesTest extends BaseDeNotificaciones {
                                 "H:" + evento + ":" + canal),
                         ctx);
             }
-            return despachoCU.confirmarEn(dsl, "H:" + evento + ":", ctx);
+            return despachoCU.confirmarEn(d, "H:" + evento + ":", ctx);
         });
     }
 
@@ -114,7 +114,7 @@ class CU80CanalesTest extends BaseDeNotificaciones {
     }
 
     private void despacharLote() {
-        loteCU.ejecutar(new EntradaLote("TRANSACCIONAL", 10), contextoDe(fixtura.usuario()));
+        loteCU.ejecutar(new EntradaLote("TRANSACCIONAL", 10), delSistema());
     }
 
     @Test
@@ -129,7 +129,7 @@ class CU80CanalesTest extends BaseDeNotificaciones {
         assertThat(envios("CORREO")).isZero();
         assertThat(estadoDe(evento, "CORREO")).isEqualTo("CREADA");
         // Limite: una segunda confirmacion del mismo hecho (aplicado re-emitido) con PUSH en curso no larga CORREO.
-        var otra = transaccion.execute(e -> despachoCU.confirmarEn(dsl, "H:" + evento + ":", contextoDe(usuario)));
+        var otra = enSesion(delSistema(), d -> despachoCU.confirmarEn(d, "H:" + evento + ":", delSistema()));
         assertThat(otra).singleElement().satisfies(s -> assertThat(s.motivoNoEnvio())
                 .isEqualTo("Respaldo en espera de la entrega por PUSH."));
         assertThat(envios("CORREO")).isZero();
