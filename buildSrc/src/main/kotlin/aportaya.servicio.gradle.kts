@@ -41,7 +41,7 @@ extra["jooq.version"] = catalogo.findVersion("jooq").get().requiredVersion
 // Parches de seguridad posteriores al ultimo BOM OSS de Boot 3.5. Se mantienen
 // juntas las familias que Boot administra para no mezclar versiones incompatibles.
 extra["jackson-bom.version"] = "2.21.7"
-extra["tomcat.version"] = "10.1.60"
+extra["tomcat.version"] = "10.1.62"
 extra["netty.version"] = "4.1.138.Final"
 extra["log4j2.version"] = "2.25.5"
 extra["postgresql.version"] = "42.7.12"
