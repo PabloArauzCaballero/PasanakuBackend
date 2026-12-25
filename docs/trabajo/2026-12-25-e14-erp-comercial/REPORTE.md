@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 72 / 74 — 97,3 %.**
+> **AVANCE: 72 / 76 — 94,7 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -83,6 +83,8 @@ ninguna
 |---|---|---|
 | H2.S2.M31 · nota de crédito | TODO | La parte de E15 en dev; la cuenta y el saldo a favor los decide Contabilidad |
 | H2.S3.M5 · ficha con su asiento | TODO | #1076, que trae la pantalla del asiento |
+| H2.S2.M49 · la alarma falla si le faltan los minutos | TODO | Después de TEST: R5 ya aprobó la punta que va |
+| H2.S2.M50 · ensayo de `ALR-59` | TODO | Después de TEST |
 | Entregas 2 a 7 | Sin descomponer: no cuentan en el total | Terminar la entrega 1 y las respuestas del usuario |
 
 ## Evidencia
