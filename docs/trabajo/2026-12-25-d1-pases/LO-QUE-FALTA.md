@@ -17,7 +17,7 @@ Generado el 25/12, 23:55 UTC, mirado contra GitHub ese día, con las correccione
 | 245 | La pantalla de una recarga sin QR muestra cómo terminó | E2 | R1 | última | En trabajo; no tengo el commit |
 | 250 | Los plazos de una compra se cumplen solos, probado con el reloj adelantado | E1, con E3 | R1 y R7 | última (59e8c56a6); **frena** | Los vistos sobre esa punta. Las consultas y la comprobación ya están en la guía |
 | 258 | El cambio de contraseña, del lado del servidor | E17, con E4 | R5 y R4 | última, junto con la 239; **frena** | El arreglo y los vistos |
-| 261 | Efectos de un descargo aceptado, comprobados en ejecución | E6 | R1 y R7, y T2 | última, o una corrida chica propia; **obligatoria** | El arreglo, los vistos, y la consulta de E6 para la guía |
+| 261 | Efectos de un descargo aceptado, comprobados en ejecución | E6 | R1 y R7, y T2 | última, o una corrida chica propia; **obligatoria** | Que E6 suba el arreglo y la consulta (`-h31`), y los vistos |
 | 262 | Las fotos y los audios del chat se ven, y solo los ve quien está en la conversación | E5 | R3 y R4; T2 la prueba | última | Pasar desde la `-h2`, como mínimo: fotos y audios, «te respondieron» y comprobar la operación adjunta |
 | 269 | Pantallas de salir del grupo y ver mi reparto, y la bandeja de Contabilidad | E11 | R1 y R2 | última, o la corrida chica de la 261 | Pasar las pantallas desde la `-h15` (dfd552f66) |
 | 270 | El asiento de una transferencia entre personas, comprobado en ejecución | E15 | por definir | última, o la corrida chica; **frena** | El arreglo, los vistos, y las dos piezas de E15 para la guía (pasos 3 y 7-I) |

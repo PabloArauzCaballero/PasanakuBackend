@@ -30,7 +30,7 @@ Y **nadie cierra días** (cierre diario) en TEST hasta que esté desplegado el p
 
 **Registrar la cuenta donde se cobra puede no andar hoy desde la app** (AP-CU18-17). La versión de TEST 3e2d52360 ya pide la confirmación, salvo que `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` esté cargada en `false`, y la app de ese mismo código todavía no la manda. Leído en el código, sin probar en TEST. Se arregla con la app de E2 (`-h7`), que llega con el pase. **No cambiar esa variable sin decisión de la orquestadora**: apaga una confirmación.
 
-**No encender las inversiones con el aliado (`INVERSIONES_ALIADO_MODO`) ni los retiros de negocios (`SOCIOS_RETIROS_HABILITADOS`)** en TEST. Se comprueba en el paso 1-D, y otra vez en el paso 7. Los retiros de negocios, además, no se encienden en ningún ambiente hasta que #1181 esté dentro y probado con dos equipos distintos retirando a la vez (orquestadora).
+**No encender las inversiones con el aliado (`INVERSIONES_ALIADO_MODO`) ni los retiros de negocios (`SOCIOS_RETIROS_HABILITADOS`)** en TEST. Se comprueba en el paso 1-D, y otra vez en el paso 7. Los retiros de negocios, además, no se encienden en ningún ambiente hasta que #1181 esté dentro y probado con dos equipos distintos retirando a la vez (orquestadora). El resto de los requisitos está en `RIESGOS-MAIN.md`.
 
 ## Antes de empezar
 
@@ -590,7 +590,7 @@ if [ "$n" = 'sin leer' ] || [ "$m" = 'sin leer' ]; then echo PARAR; else echo SE
 - **Error de división por cero, o `PARAR`:** el usuario de la base no ve todas las filas. No sirve: volver al paso 2-B.
 - No copiar los archivos a un chat: tienen importes.
 
-**Descargos ya aceptados** (condición 261). **Falta la consulta de E6**, que los cuenta: al desplegar, el sistema también los trata. Sin ella, no empezar.
+**Descargos ya aceptados** (condición 261). Al desplegar, el sistema también los trata. **Falta la consulta de E6** (`despliegue/diagnosticos/recargos_de_descargos_aceptados.sql`, escrita y sin subir). Sin ella, no empezar. Solo lee, y da error si el rol no ve todas las filas. Anotar las tres cantidades: `SE_ANULA`, `PARA_TESORERIA` y `ESPERA_UN_PAGO`.
 
 **Control previo del libro** (condición 270). **Faltan las dos piezas de E15**: la consulta, que solo lee, y la regularización del paso 7-I. Sin las dos, no empezar. El resultado se anota: se compara en el paso 7-I.
 
@@ -1413,6 +1413,13 @@ Tiene que decir `healthy`, y una persona de Sistemas tiene que **verla en la cam
 3. **El correo**, recién con la campana comprobada (`POST /identidad/avisos/superusuarios` ya está en `dev`): `ALARMAS_CORREO_HABILITADO=true`, redesplegar `alarmas`, repetir la prueba y confirmar que llegó a la casilla. Sin esa operación queda en `false`, y se anota que las alarmas llegan solo a la campana.
 4. **Si el evaluador se calla:** `notificaciones` avisa a los 10 minutos (ALR-44). Con `ALARMAS_VIGIA_HABILITADO` sin cargar, queda encendido. Si se caen los dos a la vez, el vigía del servidor los levanta y lo anota en su bitácora, pero **no le avisa a nadie**: el día del pase, una persona mira esa bitácora.
 5. Una cola detenida (ALR-03) suena entre 16 y 18 minutos después de trabarse. Por eso el freno 3 no se reemplaza con la alarma.
+
+**Descargos aceptados** (condición 261; freno para cerrar el pase). Quince minutos después de actualizar los dos servicios, repetir la consulta del paso 3:
+
+- `SE_ANULA` y `ESPERA_UN_PAGO`: sin filas.
+- `PARA_TESORERIA`: la misma cantidad que muestra el backoffice en Operación → Pagos sin aplicar → Recargos por devolver. Los devuelven dos personas, por pantalla.
+
+Si `SE_ANULA` sigue con filas, **PARAR**: mirar en Sistemas → Eventos y reprocesar el aviso. Repetirlo no hace el efecto dos veces (E6). Nadie corrige datos a mano.
 
 **Compras con el plazo cumplido** (condición 250; freno para cerrar el pase). Se desplegó apagado; se enciende acá, en este orden:
 

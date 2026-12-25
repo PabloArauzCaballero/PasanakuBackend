@@ -18,7 +18,7 @@ C | e14-borrador-factura-20261225 | Lo escrito de una factura no se pierde al ce
 C | e14-ficha-y-aviso-20261225 | El aviso de un estado financiero dice si es provisorio; cuenta documentos revertidos a mano | No | Lo que falta son sobre todo esquemas de eventos. E14
 C | e11-libro-asientos-20261225-h22 | Los importes de Cumplimiento se leen con el formato común | No | Ocho líneas, sin PR. E11
 C | e12-autenticador-20261225-h18 | Avisos de resoluciones | No | Marcada como en curso. E12
-C | e6-observabilidad-proveedores-20261225-h20 | Tres alarmas: almacén de archivos, documentos sin asiento, control del ERP (#1112) | No | PR abierto, sin número. **Mirarla para TEST:** la 217 cubre solo parte
+P | e6-observabilidad-proveedores-20261225-h20 | Tres alarmas: almacén de archivos, documentos sin asiento, control del ERP (#1112) | No | No hace falta para TEST (E6, comparando reglas). La del almacén, ALR-30, va a producción; las otras dos las cubre la ALR-59, y falta confirmar un caso
 C | e1-dinero-servidor-20261225-h47 | El rechazo por límite dice cuánto se puede todavía (#1180) | No | PR abierto, sin número
 C | e5-soporte-20261225-h5 | Simular recargas y retiros desde el menú (#1023) | No | Es la 234, de TEST. E5 la rehace: que no se pierda
 C | v1-visual-app-20261225 | Accesos que no se corren y letra grande (8761c5b5f) | No | Commit posterior a dfc28e5fe, el que está en la lista visual. Sumarlo
