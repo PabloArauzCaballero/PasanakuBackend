@@ -21,7 +21,6 @@ import 'resultado_de_recarga.dart';
 import 'saldo_de_la_recarga.dart';
 import 'tarjeta_del_qr.dart';
 import 'textos.dart';
-import 'textos_de_recarga.dart';
 
 /// La orden de recarga con su QR dinámico. Arriba, la tarjeta protagonista (el estado del pago,
 /// cuánto se acredita, el QR y cuánto falta para que venza); al lado o debajo, cómo pagar, el
@@ -65,10 +64,6 @@ class _CobroDeRecargaState extends ConsumerState<CobroDeRecarga> {
     // El saldo y los movimientos se vuelven a LEER del servidor (regla 91.1.5).
     ref.invalidate(saldoProvider(widget.cuentaId));
     ref.invalidate(movimientosBilleteraProvider(widget.cuentaId));
-    final mensajes = ScaffoldMessenger.maybeOf(context);
-    mensajes?.showSnackBar(
-      const SnackBar(content: Text(TextosDeRecarga.recargaAcreditadaAviso)),
-    );
     _anunciarExito();
   }
 

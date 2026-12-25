@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
 import '../comun.dart';
+import '../comun_retiro.dart';
 
 /// H12.S1.M4 · accesibilidad WCAG 2.2 AA de los flujos críticos de la app: ingreso, alta, inicio (saldo), grupo,
 /// aporte, pago con QR y retiro, en tema claro y oscuro. Cada pantalla pasa las cuatro guías de Flutter
@@ -144,9 +145,10 @@ final _flujos = <_Flujo>[
     },
     etiquetas: [
       'Saldo disponible: Bs 1.240,00',
-      'Aportar',
-      'Recargar',
+      'Cargar',
+      'Pagar',
       'Retirar',
+      'Transferir',
     ],
   ),
   _Flujo(
@@ -203,11 +205,12 @@ final _flujos = <_Flujo>[
     etiquetas: [
       'Monto a retirar',
       'Cuenta de destino',
-      'Confirmar con tu segundo factor',
+      'Ver cuánto recibís',
       'Borrar',
     ],
     (a, d) async {
       _saldo(a);
+      conRetiroDisponible(a, anteriores: [miRetiroJson()]);
       return const PantallaRetirar(cuentaId: _cuenta);
     },
   ),

@@ -167,6 +167,12 @@ sed -i '/^  grupos:$/{n;a\      APORTAYA_GRUPOS_TRABAJOS_APERTURA_PERIODOS_CRON:
 # margen de 1 minuto en vez de 15 para no esperar en el ensayo).
 sed -i '/^  grupos:$/{n;a\      APORTAYA_GRUPOS_TRABAJOS_RECONCILIACION_CUOTAS_CRON: "45 * * * * *"\n      APORTAYA_GRUPOS_TRABAJOS_RECONCILIACION_CUOTAS_MARGEN: "PT1M"
 }' "$OVR"
+# E11: la entrega automatica reintenta cada 30 segundos en el ensayo (5 minutos en el repo).
+sed -i '/^  entregas:$/{n;a\      APORTAYA_ENTREGA_AUTOMATICA_ESPERA_ENTRE_INTENTOS: "PT30S"
+}' "$OVR"
+# E11: el cierre del ciclo (cada hora en el repo) corre cada minuto en el ensayo.
+sed -i '/^  grupos:$/{n;a\      APORTAYA_GRUPOS_TRABAJOS_CIERRE_DE_CICLO_CRON: "30 * * * * *"
+}' "$OVR"
 umask 022
 log "arrancando 17 servicios + gateway (Kong)"
 docker compose -f "$BASE" -f "$SERV" -f "$OVR" --profile todo --profile base up -d --no-build --no-deps "${SERVICIOS[@]}" gateway >"$TMP/up.log" 2>&1 || { tail -20 "$TMP/up.log"; exit 9; }

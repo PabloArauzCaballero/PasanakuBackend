@@ -70,8 +70,7 @@ export const textosPublicidad = {
     columnaConsumido: 'Consumido',
     columnaInicio: 'Inicio',
     revisar: 'Revisar',
-    soloOperaciones:
-      'La lista de campañas es la cola de Operaciones: la ve quien tiene PUBLICIDAD_APROBAR_CAMPANA. Desde acá podés crear campañas.',
+    soloOperaciones: 'No tenés permiso para ver las campañas. Pedíselo a quien administra los accesos.',
     porOmision: 'Las campañas que se crean llegan acá en revisión. Elegí «Todos» en Estado para ver las demás.',
     estados: {
       BORRADOR: 'Borrador',
