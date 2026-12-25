@@ -11,6 +11,7 @@ import bo.aportaya.publicidad.dominio.Sucursal;
 import bo.aportaya.publicidad.infraestructura.PerfilDeSocioRepositorio;
 import bo.aportaya.publicidad.infraestructura.SucursalesRepositorio;
 import bo.aportaya.publicidad.socios.aplicacion.CU168Sucursales;
+import bo.aportaya.publicidad.socios.aplicacion.LimitesDelPaquete;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import java.math.BigDecimal;
 import java.util.List;
@@ -37,6 +38,7 @@ class CU168SucursalesTest extends BaseDeSocios {
                 roles,
                 new SucursalesRepositorio(),
                 new PerfilDeSocioRepositorio(),
+                new LimitesDelPaquete(paquetesRepo),
                 Reloj.delSistema(),
                 POR_NEGOCIO);
         socio = socioActivoConProducto();
@@ -110,7 +112,7 @@ class CU168SucursalesTest extends BaseDeSocios {
         esperar(404, "AP-VAL-05", () -> cu168.editar(otroSocio, s.id(), datos("X4", PARTIDO), true, portal(ajeno)));
         esperar(404, "AP-VAL-05", () -> cu168.delPortal(socio, portal(ajeno)));
         assertThat(cu168.delPortal(socio, portal(ventas))).containsExactly(s);
-        assertThat(cu168.delPortal(socio, portal(atencion))).containsExactly(s);
+        esperar(403, "AP-CU168-01", () -> cu168.delPortal(socio, portal(atencion)));
     }
 
     @Test
@@ -149,6 +151,72 @@ class CU168SucursalesTest extends BaseDeSocios {
         fixtura.execute("UPDATE publicidad.socio_comercial SET estado = 'SUSPENDIDO' WHERE id = ?", socio);
         assertThat(cu168.publicas(socio, sesionDe(usuario()))).isEmpty();
         esperar(422, "AP-CU144-04", () -> cu168.crear(socio, datos("Otra", PARTIDO), clave(), portal(admin)));
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza a quien está limitado a una sucursal editar otra (404) o abrir una nueva (403), y le muestra solo la suya")
+    void soloLasSuyas() {
+        Sucursal suya = cu168.crear(socio, datos("Centro", PARTIDO), clave(), portal(admin));
+        Sucursal otra = cu168.crear(socio, datos("Norte", PARTIDO), clave(), portal(admin));
+        UUID invitado = usuario();
+        UUID vinculo = fixtura.fetchOne(
+                        "INSERT INTO publicidad.representante_socio_comercial (socio_comercial_id, usuario_id, estado, rol, alcance_sucursales, registrado_por) VALUES (?, ?, 'ACTIVO', 'A_MEDIDA', 'ELEGIDAS', ?) RETURNING id",
+                        socio,
+                        invitado,
+                        admin)
+                .get(0, UUID.class);
+        fixtura.execute(
+                "INSERT INTO publicidad.permiso_usuario_socio (representante_socio_comercial_id, permiso, otorgado_por, otorgado_en) SELECT ?, p, ?, now() FROM unnest(ARRAY['SUCURSALES_VER', 'SUCURSALES_GESTIONAR']) p",
+                vinculo,
+                admin);
+        fixtura.execute(
+                "INSERT INTO publicidad.sucursal_usuario_socio (representante_socio_comercial_id, sucursal_id, otorgado_por, otorgado_en) VALUES (?, ?, ?, now())",
+                vinculo,
+                suya.id(),
+                admin);
+        var ctx = portal(invitado);
+        assertThat(cu168.delPortal(socio, ctx)).containsExactly(suya);
+        esperar(404, "AP-VAL-05", () -> cu168.editar(socio, otra.id(), datos("Tomada", PARTIDO), true, ctx));
+        esperar(403, "AP-CU168-01", () -> cu168.crear(socio, datos("Nueva", PARTIDO), clave(), ctx));
+        assertThat(cu168.editar(socio, suya.id(), datos("Centro 2", PARTIDO), true, ctx)
+                        .nombre())
+                .isEqualTo("Centro 2");
+    }
+
+    @Test
+    @DisplayName("rechaza una sucursal más que las que admite el paquete del negocio (409)")
+    void topeDelPaquete() {
+        fixtura.execute(
+                "UPDATE publicidad.paquete_asignado_socio SET vigente_hasta = now() WHERE socio_comercial_id = ?",
+                socio);
+        UUID paquete = fixtura.fetchOne(
+                        "INSERT INTO publicidad.paquete_socio SELECT (jsonb_populate_record(p, jsonb_build_object('id', gen_random_uuid(), 'codigo', 'P' || substr(gen_random_uuid()::text, 1, 8), 'max_sucursales', 1))).* FROM publicidad.paquete_socio p WHERE id = ? RETURNING id",
+                        GENERAL)
+                .get(0, UUID.class);
+        fixtura.execute(
+                "INSERT INTO publicidad.paquete_asignado_socio (id, socio_comercial_id, paquete_socio_id, clave_idempotencia, vigente_desde) VALUES (gen_random_uuid(), ?, ?, gen_random_uuid()::text, now())",
+                socio,
+                paquete);
+        cu168.crear(socio, datos("Centro", PARTIDO), clave(), portal(admin));
+        esperar(409, "AP-CU165-05", () -> cu168.crear(socio, datos("Norte", PARTIDO), clave(), portal(admin)));
+    }
+
+    @Test
+    @DisplayName("rechaza la base darle a un usuario una sucursal de otro negocio o que no existe (R-PUB-33)")
+    void sucursalDeOtroNegocio() {
+        UUID ajena = sucursalDe(socioActivoConProducto());
+        UUID vinculo = fixtura.fetchOne(
+                        "SELECT id FROM publicidad.representante_socio_comercial WHERE usuario_id = ?", admin)
+                .get(0, UUID.class);
+        for (UUID mala : List.of(ajena, UUID.randomUUID())) {
+            assertThatThrownBy(() -> fixtura.execute(
+                            "INSERT INTO publicidad.sucursal_usuario_socio (representante_socio_comercial_id, sucursal_id, otorgado_por, otorgado_en) VALUES (?, ?, ?, now())",
+                            vinculo,
+                            mala,
+                            admin))
+                    .hasMessageContaining("R-PUB-33");
+        }
     }
 
     @Test

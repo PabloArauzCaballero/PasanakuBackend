@@ -1,8 +1,11 @@
 package bo.aportaya.publicidad.socios.infraestructura;
 
+import bo.aportaya.publicidad.socios.dominio.AccesoDelSocio;
+import bo.aportaya.publicidad.socios.dominio.RolDelSocio;
 import bo.aportaya.publicidad.socios.dominio.VinculoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.VinculoDelSocio.MiSocio;
 import java.time.OffsetDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -20,22 +23,55 @@ import org.springframework.stereotype.Component;
 public class UsuariosDelSocioRepositorio {
 
     private static final String COLUMNAS =
-            "SELECT id, socio_comercial_id, usuario_id, rol, estado, creado_en FROM publicidad.representante_socio_comercial";
+            """
+            SELECT id, socio_comercial_id, usuario_id, rol, estado, creado_en, alcance_sucursales,
+                   COALESCE(version, 0) AS version FROM publicidad.representante_socio_comercial
+            """;
+    private static final String QUITAR_PERMISOS =
+            """
+            UPDATE publicidad.permiso_usuario_socio SET revocado_por = ?::uuid, revocado_en = ?::timestamptz
+             WHERE representante_socio_comercial_id = ?::uuid AND revocado_en IS NULL
+               AND NOT (permiso = ANY (string_to_array(?, ',')))
+            """;
+    private static final String DAR_PERMISOS =
+            """
+            INSERT INTO publicidad.permiso_usuario_socio
+                (representante_socio_comercial_id, permiso, otorgado_por, otorgado_en)
+            SELECT ?::uuid, v, ?::uuid, ?::timestamptz FROM unnest(string_to_array(?, ',')) v
+             WHERE NOT EXISTS (SELECT 1 FROM publicidad.permiso_usuario_socio x
+                                WHERE x.representante_socio_comercial_id = ?::uuid AND x.permiso = v
+                                  AND x.revocado_en IS NULL)
+            """;
+    private static final String QUITAR_SUCURSALES =
+            """
+            UPDATE publicidad.sucursal_usuario_socio SET revocado_por = ?::uuid, revocado_en = ?::timestamptz
+             WHERE representante_socio_comercial_id = ?::uuid AND revocado_en IS NULL
+               AND NOT (sucursal_id::text = ANY (string_to_array(?, ',')))
+            """;
+    private static final String DAR_SUCURSALES =
+            """
+            INSERT INTO publicidad.sucursal_usuario_socio
+                (representante_socio_comercial_id, sucursal_id, otorgado_por, otorgado_en)
+            SELECT ?::uuid, v::uuid, ?::uuid, ?::timestamptz FROM unnest(string_to_array(?, ',')) v
+             WHERE NOT EXISTS (SELECT 1 FROM publicidad.sucursal_usuario_socio x
+                                WHERE x.representante_socio_comercial_id = ?::uuid AND x.sucursal_id = v::uuid
+                                  AND x.revocado_en IS NULL)
+            """;
 
     public Optional<VinculoDelSocio> porId(DSLContext dsl, UUID id) {
-        return dsl.fetchOptional(COLUMNAS + " WHERE id = ?::uuid", id).map(UsuariosDelSocioRepositorio::vinculo);
+        return dsl.fetchOptional(COLUMNAS + " WHERE id = ?::uuid", id).map(f -> vinculo(dsl, f));
     }
 
     public Optional<VinculoDelSocio> deSocio(DSLContext dsl, UUID socioId, UUID representanteId) {
         return dsl.fetchOptional(
                         COLUMNAS + " WHERE id = ?::uuid AND socio_comercial_id = ?::uuid", representanteId, socioId)
-                .map(UsuariosDelSocioRepositorio::vinculo);
+                .map(f -> vinculo(dsl, f));
     }
 
     public Optional<VinculoDelSocio> deUsuario(DSLContext dsl, UUID socioId, UUID usuarioId) {
         return dsl.fetchOptional(
                         COLUMNAS + " WHERE socio_comercial_id = ?::uuid AND usuario_id = ?::uuid", socioId, usuarioId)
-                .map(UsuariosDelSocioRepositorio::vinculo);
+                .map(f -> vinculo(dsl, f));
     }
 
     /** Los vinculos CON rol del socio, por fecha de alta e id (tope 100: la lista es corta por contrato). */
@@ -44,76 +80,130 @@ public class UsuariosDelSocioRepositorio {
                         COLUMNAS
                                 + " WHERE socio_comercial_id = ?::uuid AND rol IS NOT NULL ORDER BY creado_en, id LIMIT 100",
                         socioId)
-                .map(UsuariosDelSocioRepositorio::vinculo);
+                .map(f -> vinculo(dsl, f));
     }
 
-    /** Precondicion del primer ADMIN por el operador (A2-3): socio ACTIVO y al menos una publicacion cargada. */
-    public boolean versionInicialLista(DSLContext dsl, UUID socioId) {
+    /** Precondicion del primer ADMIN por el operador (E7): negocio aprobado y con su paquete habilitado. */
+    public boolean listoParaAccesos(DSLContext dsl, UUID socioId) {
         return dsl.fetchExists(dsl.selectOne()
                 .from("publicidad.socio_comercial s")
                 .where(
-                        "s.id = ?::uuid AND s.estado = 'ACTIVO' AND EXISTS (SELECT 1 FROM publicidad.publicacion_comercial p"
-                                + " WHERE p.socio_comercial_id = s.id)",
+                        "s.id = ?::uuid AND s.estado = 'ACTIVO' AND EXISTS (SELECT 1 FROM publicidad.paquete_asignado_socio a"
+                                + " WHERE a.socio_comercial_id = s.id AND a.vigente_hasta IS NULL)",
                         socioId));
+    }
+
+    /** Cuantos usuarios activos con acceso al portal tiene el negocio (contra el tope del paquete). */
+    public int activos(DSLContext dsl, UUID socioId) {
+        return dsl.fetchOne(
+                        """
+                        SELECT count(*)::int FROM publicidad.representante_socio_comercial
+                         WHERE socio_comercial_id = ?::uuid AND estado = 'ACTIVO' AND rol IS NOT NULL
+                        """,
+                        socioId)
+                .get(0, Integer.class);
     }
 
     /** Inserta el vinculo ACTIVO con su rol; 0 si la clave ya lo habia creado (ON CONFLICT por la PK). */
     public int vincular(
-            DSLContext dsl, UUID id, UUID socioId, UUID usuarioId, String rol, UUID quien, OffsetDateTime ahora) {
+            DSLContext dsl, UUID id, UUID socioId, UUID usuarioId, AccesoDelSocio a, UUID quien, OffsetDateTime ahora) {
         return dsl.execute(
                 """
                 INSERT INTO publicidad.representante_socio_comercial
-                    (id, socio_comercial_id, usuario_id, estado, rol, registrado_por, creado_en)
-                VALUES (?::uuid, ?::uuid, ?::uuid, 'ACTIVO', ?, ?::uuid, ?::timestamptz)
+                    (id, socio_comercial_id, usuario_id, estado, rol, alcance_sucursales, registrado_por, creado_en, version)
+                VALUES (?::uuid, ?::uuid, ?::uuid, 'ACTIVO', ?, ?, ?::uuid, ?::timestamptz, 0)
                 ON CONFLICT (id) DO NOTHING
                 """,
                 id,
                 socioId,
                 usuarioId,
-                rol,
+                a.rol().name(),
+                a.todasLasSucursales() ? "TODAS" : "ELEGIDAS",
                 quien,
                 ahora);
     }
 
     /** Un vinculo REVOCADO (o sin rol, de CU-139) vuelve ACTIVO con el rol nuevo. */
-    public int reactivar(DSLContext dsl, UUID socioId, UUID usuarioId, String rol) {
+    public int reactivar(DSLContext dsl, UUID socioId, UUID usuarioId, AccesoDelSocio a) {
         return dsl.execute(
                 """
-                UPDATE publicidad.representante_socio_comercial SET estado = 'ACTIVO', rol = ?
+                UPDATE publicidad.representante_socio_comercial
+                   SET estado = 'ACTIVO', rol = ?, alcance_sucursales = ?, version = COALESCE(version, 0) + 1
                  WHERE socio_comercial_id = ?::uuid AND usuario_id = ?::uuid AND (estado = 'REVOCADO' OR rol IS NULL)
                 """,
-                rol,
+                a.rol().name(),
+                a.todasLasSucursales() ? "TODAS" : "ELEGIDAS",
                 socioId,
                 usuarioId);
     }
 
-    /** Bloquea los ADMIN activos del socio: serializa toda baja de un ADMIN (la precondicion va despues, en el UPDATE). */
-    public void bloquearAdmins(DSLContext dsl, UUID socioId) {
-        dsl.fetch(
-                """
-                SELECT id FROM publicidad.representante_socio_comercial
-                 WHERE socio_comercial_id = ?::uuid AND estado = 'ACTIVO' AND rol = 'ADMIN' ORDER BY id FOR UPDATE
-                """,
-                socioId);
+    /**
+     * Bloquea los ADMIN activos del socio y los devuelve: serializa toda baja de un ADMIN (la precondicion va despues, en
+     * el UPDATE).
+     */
+    public List<UUID> bloquearAdmins(DSLContext dsl, UUID socioId) {
+        return dsl.fetch(
+                        """
+                        SELECT usuario_id FROM publicidad.representante_socio_comercial
+                         WHERE socio_comercial_id = ?::uuid AND estado = 'ACTIVO' AND rol = 'ADMIN' ORDER BY id FOR UPDATE
+                        """,
+                        socioId)
+                .map(f -> f.get(0, UUID.class));
     }
 
-    /** Cambia rol o estado si el vinculo esta ACTIVO y, si deja de ser ADMIN activo, queda otro ADMIN activo. */
-    public int cambiar(DSLContext dsl, UUID socioId, UUID representanteId, String rol, String estado) {
+    /**
+     * Cambia rol, alcance o estado si el vinculo esta ACTIVO y nadie lo toco desde {@code version}. Si deja de ser ADMIN
+     * activo tiene que quedar otro ADMIN de {@code conAcceso}: uno que ya puede entrar, no una invitacion sin abrir.
+     */
+    public int cambiar(
+            DSLContext dsl,
+            UUID socioId,
+            VinculoDelSocio v,
+            String rol,
+            boolean todas,
+            String estado,
+            Collection<UUID> conAcceso,
+            boolean exigirOtroAdmin) {
         return dsl.execute(
                 """
-                UPDATE publicidad.representante_socio_comercial r SET rol = ?, estado = ?
+                UPDATE publicidad.representante_socio_comercial r
+                   SET rol = ?, alcance_sucursales = ?, estado = ?, version = COALESCE(r.version, 0) + 1
                  WHERE r.id = ?::uuid AND r.socio_comercial_id = ?::uuid AND r.estado = 'ACTIVO'
-                   AND (r.rol IS DISTINCT FROM 'ADMIN' OR (? = 'ADMIN' AND ? = 'ACTIVO')
+                   AND COALESCE(r.version, 0) = ?
+                   AND (NOT ? OR r.rol IS DISTINCT FROM 'ADMIN' OR (? = 'ADMIN' AND ? = 'ACTIVO')
                         OR EXISTS (SELECT 1 FROM publicidad.representante_socio_comercial o
                                     WHERE o.socio_comercial_id = r.socio_comercial_id AND o.id <> r.id
-                                      AND o.estado = 'ACTIVO' AND o.rol = 'ADMIN'))
+                                      AND o.estado = 'ACTIVO' AND o.rol = 'ADMIN'
+                                      AND o.usuario_id::text = ANY (string_to_array(?, ','))))
                 """,
                 rol,
+                todas ? "TODAS" : "ELEGIDAS",
                 estado,
-                representanteId,
+                v.id(),
                 socioId,
+                v.version(),
+                exigirOtroAdmin,
                 rol,
-                estado);
+                estado,
+                conAcceso.stream().map(UUID::toString).collect(java.util.stream.Collectors.joining(",")));
+    }
+
+    /** Deja vigentes exactamente esos permisos y sucursales; lo que sale queda revocado con su autor (R-PUB-33). */
+    public void fijarAcceso(DSLContext dsl, UUID vinculo, AccesoDelSocio a, UUID quien, OffsetDateTime ahora) {
+        String permisos = a.rol() == RolDelSocio.A_MEDIDA
+                ? a.permisos().stream().map(Enum::name).collect(java.util.stream.Collectors.joining(","))
+                : "";
+        String sucursales =
+                a.sucursales().stream().map(UUID::toString).collect(java.util.stream.Collectors.joining(","));
+        fijar(dsl, QUITAR_PERMISOS, DAR_PERMISOS, vinculo, permisos, quien, ahora);
+        fijar(dsl, QUITAR_SUCURSALES, DAR_SUCURSALES, vinculo, sucursales, quien, ahora);
+    }
+
+    /** Quita lo que ya no va y agrega lo que falta: lo que sigue igual conserva quien y cuando lo dio. */
+    private static void fijar(
+            DSLContext dsl, String quitar, String dar, UUID vinculo, String valores, UUID quien, OffsetDateTime ahora) {
+        dsl.execute(quitar, quien, ahora, vinculo, valores);
+        dsl.execute(dar, vinculo, quien, ahora, valores, vinculo);
     }
 
     public boolean otrosVinculosActivos(DSLContext dsl, UUID usuarioId) {
@@ -125,7 +215,7 @@ public class UsuariosDelSocioRepositorio {
     public List<MiSocio> misSocios(DSLContext dsl, UUID usuarioId) {
         return dsl.fetch(
                         """
-                        SELECT s.id, s.razon_social, s.logo_url, s.estado, r.rol
+                        SELECT r.id, r.rol, r.alcance_sucursales, s.id AS socio_id, s.razon_social, s.logo_url, s.estado
                           FROM publicidad.representante_socio_comercial r
                           JOIN publicidad.socio_comercial s ON s.id = r.socio_comercial_id
                          WHERE r.usuario_id = ?::uuid AND r.estado = 'ACTIVO' AND r.rol IS NOT NULL
@@ -133,11 +223,11 @@ public class UsuariosDelSocioRepositorio {
                         """,
                         usuarioId)
                 .map(r -> new MiSocio(
-                        r.get(0, UUID.class),
-                        r.get(1, String.class),
-                        r.get(2, String.class),
-                        r.get(3, String.class),
-                        r.get(4, String.class)));
+                        r.get("socio_id", UUID.class),
+                        r.get("razon_social", String.class),
+                        r.get("logo_url", String.class),
+                        r.get("estado", String.class),
+                        VinculosDelSocioRepositorio.accesoDe(dsl, r).orElseThrow()));
     }
 
     public Optional<String> estadoDelSocio(DSLContext dsl, UUID socioId) {
@@ -145,13 +235,15 @@ public class UsuariosDelSocioRepositorio {
                 .map(r -> r.get(0, String.class));
     }
 
-    private static VinculoDelSocio vinculo(Record r) {
+    private static VinculoDelSocio vinculo(DSLContext dsl, Record r) {
         return new VinculoDelSocio(
                 r.get("id", UUID.class),
                 r.get("socio_comercial_id", UUID.class),
                 r.get("usuario_id", UUID.class),
                 r.get("rol", String.class),
                 r.get("estado", String.class),
-                r.get("creado_en", OffsetDateTime.class));
+                r.get("creado_en", OffsetDateTime.class),
+                VinculosDelSocioRepositorio.accesoDe(dsl, r).orElse(null),
+                r.get("version", Integer.class));
     }
 }

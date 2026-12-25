@@ -20,7 +20,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;
 
 /**
- * Lo que sumo el contrato 3.0.0 a la tienda: guardados (CU-169), sucursales de un negocio (CU-168) y los bytes de las
+ * Lo que sumo el contrato 4.0.0 a la tienda: guardados (CU-169), sucursales de un negocio (CU-168) y los bytes de las
  * imagenes (CU-147). Mismo patron que {@link RutasDeLaTienda}: dependencias por setter, traduce y delega.
  */
 abstract class RutasDeGuardadosEImagenes implements PublicidadApi {

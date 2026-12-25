@@ -2,10 +2,10 @@ import type { Type } from '@angular/core'
 import { TestBed, type ComponentFixture } from '@angular/core/testing'
 import { olvidarIntentos } from '../../../nucleo/idempotencia.interceptor'
 import { esperar } from '../publicidad.apoyo'
-import type { ExpedienteDeSocio, ImportacionDeCatalogo } from './dominio/tipos'
+import type { ExpedienteDeSocio, ImportacionDeCatalogo, Paquete } from './dominio/tipos'
 
 /**
- * Datos SINTÉTICOS con la forma exacta de `publicidad.yaml` 1.4.0 / `nucleo-financiero.yaml` 1.10.0 para las pruebas
+ * Datos SINTÉTICOS con la forma exacta de `publicidad.yaml` 3.0.0 / `nucleo-financiero.yaml` 1.10.0 para las pruebas
  * del alta del socio (doble declarado del gateway, regla 65). Ningún dato es de una persona o empresa real.
  */
 export const SOCIO = '6e7a3f12-8b4c-4d2e-9f1a-0c5b7d9e2a41'
@@ -25,10 +25,26 @@ export const expediente = (p: Partial<ExpedienteDeSocio> = {}): ExpedienteDeSoci
   faltantes: ['DOCUMENTO_NIT', 'CRIBADO', 'CUENTA_BANCARIA_VERIFICADA'],
   motivoDecision: null,
   abiertoPorMi: false,
+  cargadoPorMi: false,
+  version: 3,
+  rubro: 'Alimentos',
+  emailContacto: 'contacto@ejemplo.invalid',
+  telefonoContacto: null,
+  beneficiarios: [{ beneficiarioId: 'b-1', nombre: 'Dueña Sintética', documentoEnmascarado: '***567', criterio: 'PARTICIPACION', porcentaje: '60.00', expuestoPoliticamente: false, resultadoCribado: null }],
+  umbralDeParticipacion: '20',
+  paquete: null,
+  usuariosActivos: 0,
+  pasoActual: 'DOCUMENTOS',
   resueltoEn: null,
   creadoEn: '2026-12-01T12:00:00Z',
   ...p,
 })
+
+export const paquete = (p: Partial<Paquete> = {}): Paquete => ({
+  paqueteId: 'p-1', codigo: 'GENERAL', nombre: 'General', descripcion: 'Todo habilitado', maxProductos: null, maxSucursales: 1, maxUsuarios: 3,
+  incluyeChat: true, incluyePublicidad: false, incluyeImportacion: true, todasLasCategorias: false, categorias: ['HOGAR'], estado: 'ACTIVO', version: 2, negocios: 4, ...p,
+})
+export const CATEGORIAS = [{ codigo: 'HOGAR', nombre: 'Hogar' }, { codigo: 'MODA', nombre: 'Moda' }]
 
 export const importacion = (p: Partial<ImportacionDeCatalogo> = {}): ImportacionDeCatalogo => ({
   importacionId: 'i-1',

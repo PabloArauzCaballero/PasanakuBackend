@@ -43918,7 +43918,7 @@
     "modulo": "identidad",
     "cu": null,
     "proposito": "[CONTRATO · SOLO SERVICIO] Crea (o reusa) la cuenta del usuario del socio y le manda la invitacion",
-    "explicacionNegocio": "Idempotente por `Idempotency-Key`: la misma clave devuelve el mismo usuario y NO manda otro correo. Si el correo ya es de un participante, se reusa su cuenta y se le agrega ANUNCIANTE (`yaExistia = true`); si es de personal interno → 422 AP-CU145-07 (RolesParaPersonalInterno). El token se emite con `EmisorDeInvitaciones` (hash con pepper, invalida los anteriores del mismo proposito) y el correo sale DESPUES del commit. Respuesta minima: ni el token ni el correo vuelven. Un correo SIN cuenta responde 501 sin escribir nada (brecha L3-A7: el contrato no transporta telefono ni fecha de nacimiento, que `identidad.usuario` exige): el llamador lo trata como dependencia no disponible.",
+    "explicacionNegocio": "Idempotente por `Idempotency-Key`: la misma clave devuelve el mismo usuario y NO manda otro correo. Si el correo ya es de un participante, se reusa su cuenta y se le agrega ANUNCIANTE (`yaExistia = true`); si es de personal interno → 422 AP-CU145-07 (RolesParaPersonalInterno). El token se emite con `EmisorDeInvitaciones` (hash con pepper, invalida los anteriores del mismo proposito) y el correo sale DESPUES del commit. Respuesta minima: ni el token ni el correo vuelven. Un correo SIN cuenta la crea con el telefono y la fecha de nacimiento que declara quien invita (la base los exige, R-SEG-18); si faltan, 422 AP-CU145-09 sin escribir nada. A quien ya entra con segundo factor no se le manda credencial, sino un aviso de que lo sumaron al negocio.",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `invitarUsuarioDeSocio`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -43974,6 +43974,23 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Solo para el texto del correo y la auditoria; el vinculo vive en publicidad"
+        },
+        {
+          "nombre": "telefono",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Patrón: ^\\+[1-9]\\d{7,14}$",
+          "descripcion": "Solo si el correo no tiene cuenta"
+        },
+        {
+          "nombre": "fechaNacimiento",
+          "tipo": "['string', 'null'] (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo fechaNacimiento de la operación"
         }
       ]
     },
@@ -44006,7 +44023,9 @@
     "payloadEjemplo": {
       "correo": "Ejemplo de texto",
       "nombre": "Ejemplo de texto",
-      "socioComercialId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      "socioComercialId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "telefono": "valor",
+      "fechaNacimiento": "2026-10-20"
     },
     "payloadRespuesta": {
       "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -44037,11 +44056,397 @@
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-buscarPersonaParaSocio",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/usuarios-de-socio/busqueda",
+    "operationId": "buscarPersonaParaSocio",
+    "modulo": "identidad",
+    "cu": null,
+    "proposito": "[CONTRATO · SOLO SERVICIO] La persona de ese correo, con su nivel de KYC, para designarla representante legal",
+    "explicacionNegocio": "El correo viaja en el cuerpo. publicidad la pide a nombre de un operador y deja ella el rastro de lectura.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `buscarPersonaParaSocio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `usuario` al invocar `buscarPersonaParaSocio`.",
+        "principal": true,
+        "auditoria": false
       },
       {
-        "codigo": "HTTP_501",
-        "http": 501,
-        "condicion": "El correo no tiene cuenta y el contrato no transporta los datos para crearla (L3-A7). No se escribio nada",
+        "esquema": "identidad",
+        "tabla": "tope_de_consulta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `buscarPersonaParaSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "CorreoAComprobar",
+      "campos": [
+        {
+          "nombre": "correo",
+          "tipo": "string (email)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 150",
+          "descripcion": "Campo correo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PersonaParaSocio",
+      "campos": [
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "nombres",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombres de la operación"
+        },
+        {
+          "nombre": "apellidos",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo apellidos de la operación"
+        },
+        {
+          "nombre": "correoEnmascarado",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo correoEnmascarado de la operación"
+        },
+        {
+          "nombre": "nivelKyc",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: NINGUNO, BASICO, INTERMEDIO, COMPLETO",
+          "descripcion": "Campo nivelKyc de la operación"
+        },
+        {
+          "nombre": "estadoDeAcceso",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: INVITACION_PENDIENTE, INVITACION_VENCIDA, ACTIVO, SIN_ACCESO",
+          "descripcion": "Campo estadoDeAcceso de la operación"
+        },
+        {
+          "nombre": "invitacionVenceEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo invitacionVenceEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "correo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombres": "Ejemplo de texto",
+      "apellidos": "Ejemplo de texto",
+      "correoEnmascarado": "valor",
+      "nivelKyc": "NINGUNO",
+      "estadoDeAcceso": "INVITACION_PENDIENTE",
+      "invitacionVenceEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La persona",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "AP-CU145-06 SOLO_SERVICIO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "Ningun participante tiene ese correo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-consultarAccesosDeSocio",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/usuarios-de-socio/consulta",
+    "operationId": "consultarAccesosDeSocio",
+    "modulo": "identidad",
+    "cu": null,
+    "proposito": "[CONTRATO · SOLO SERVICIO] Nombre, KYC y estado del acceso de unas personas; un id sin cuenta no aparece",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] Nombre, KYC y estado del acceso de unas personas; un id sin cuenta no aparece",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `consultarAccesosDeSocio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `usuario` al invocar `consultarAccesosDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "tope_de_consulta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `consultarAccesosDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "ConsultaDeTitulares",
+      "campos": [
+        {
+          "nombre": "usuarioIds",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioIds de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "usuarioIds": [
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      ]
+    },
+    "payloadRespuesta": [
+      {
+        "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "nombres": "Ejemplo de texto",
+        "apellidos": "Ejemplo de texto",
+        "correoEnmascarado": "valor",
+        "nivelKyc": "NINGUNO",
+        "estadoDeAcceso": "INVITACION_PENDIENTE",
+        "invitacionVenceEn": "2026-10-20T14:30:00Z"
+      }
+    ],
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Las que existen, en cualquier orden",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "AP-CU145-06 SOLO_SERVICIO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-reenviarInvitacionDeSocio",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/usuarios-de-socio/{usuarioId}/reenvio",
+    "operationId": "reenviarInvitacionDeSocio",
+    "modulo": "identidad",
+    "cu": null,
+    "proposito": "[CONTRATO · SOLO SERVICIO] Emite un enlace nuevo e invalida el anterior",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] Emite un enlace nuevo e invalida el anterior",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `reenviarInvitacionDeSocio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `usuario` al invocar `reenviarInvitacionDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "tope_de_consulta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `reenviarInvitacionDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_reenviarInvitacionDeSocio",
+      "campos": [
+        {
+          "nombre": "usuarioId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro usuarioId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaInvitacionDeSocio",
+      "campos": [
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "yaExistia",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "El correo ya tenia cuenta (se le agrego ANUNCIANTE)"
+        },
+        {
+          "nombre": "invitacionEnviada",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "false si la cuenta ya estaba activa y no hace falta credencial nueva"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "usuarioId": "ejemplo-uuid",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "yaExistia": true,
+      "invitacionEnviada": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Reenviada (o la misma si se repite la clave)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "AP-CU145-06 SOLO_SERVICIO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El usuario no existe o no tiene acceso de socio",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -62504,7 +62909,7 @@
       {
         "codigo": "AP-CU140-06",
         "http": null,
-        "condicion": "UBICACION_INCOMPLETA · latitud sin longitud, o radio/CERCANIA sin ubicacion (3.0.0)",
+        "condicion": "UBICACION_INCOMPLETA · latitud sin longitud, o radio/CERCANIA sin ubicacion (4.0.0)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -62662,21 +63067,21 @@
           "tipo": "boolean",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "3.0.0 · si quien consulta la tiene en sus guardados"
+          "descripcion": "4.0.0 · si quien consulta la tiene en sus guardados"
         },
         {
           "nombre": "cercania",
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "3.0.0 · la sucursal activa mas cercana; solo si se pidio con `lat` y `lon`, null si el negocio no tiene ninguna."
+          "descripcion": "4.0.0 · la sucursal activa mas cercana; solo si se pidio con `lat` y `lon`, null si el negocio no tiene ninguna."
         },
         {
           "nombre": "fotos",
           "tipo": "array",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "3.0.0 · SOLO en `verPublicacionDeAliado`; las aprobadas, con la portada primera. En los listados no viene."
+          "descripcion": "4.0.0 · SOLO en `verPublicacionDeAliado`; las aprobadas, con la portada primera. En los listados no viene."
         }
       ]
     },
@@ -62755,7 +63160,7 @@
     "modulo": "publicidad",
     "cu": "CU-13",
     "proposito": "Compra una oferta de la tienda con el saldo de la billetera personal, retenido hasta la entrega",
-    "explicacionNegocio": "Rol participante. El saldo queda RETENIDO 7 dias (CU-13, motivo `COMPRA_A_ALIADO`): si el aliado confirma la entrega se le paga; si no, se libera sola. El precio lo fija el servidor desde la publicacion: `montoEsperado` es el que vio la persona y si no coincide responde AP-CU139-01 sin reservar nada. La misma `Idempotency-Key` devuelve la misma compra sin una segunda retencion (R-PUB-08). Si la billetera no responde, 503 y la compra queda pendiente: reintentar con la misma clave la retoma.",
+    "explicacionNegocio": "Rol participante. El saldo queda RETENIDO 7 dias (CU-13, motivo `COMPRA_A_ALIADO`): si el aliado confirma la entrega se le paga; si no, se libera sola. El precio lo fija el servidor desde la publicacion: `montoEsperado` es el que vio la persona y si no coincide responde AP-CU139-01 sin reservar nada. La misma `Idempotency-Key` devuelve la misma compra sin una segunda retencion (R-PUB-08). Si la billetera no responde, 503 y la compra queda pendiente: reintentar con la misma clave la retoma. Repetir la clave de una compra RECHAZADA responde el mismo 422 que la primera vez.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `comprarAAliado`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -62809,7 +63214,14 @@
           "tipo": "['string', 'null'] (uuid)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "3.0.0 · donde se retira (`listarSucursalesDeSocio`). ACTIVA y del mismo negocio, o AP-CU139-11. Sin ella, la entrega se coordina por chat con el negocio."
+          "descripcion": "4.0.0 · donde se retira (`listarSucursalesDeSocio`). ACTIVA y del mismo negocio, o AP-CU139-11. Sin ella, la entrega se coordina por chat con el negocio."
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "['string', 'null'] (password)",
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "4.0.0 · la confirmacion con segundo factor de ESTA compra: la entrega `identidad` al resolver el reto que se abre con `POST /billetera/compras/destino` y la misma `Idempotency-Key` que lleva este pedido. Toda compra la necesita. Publicidad la pasa a nucleo-financiero, que la verifica y la consume; no se guarda ni se registra."
         }
       ]
     },
@@ -62856,7 +63268,7 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "3.0.0 · donde se retira; null si no se eligio."
+          "descripcion": "4.0.0 · donde se retira; null si no se eligio."
         }
       ]
     },
@@ -62867,7 +63279,8 @@
         "monto": {},
         "moneda": {}
       },
-      "sucursalId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      "sucursalId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "evidenciaMfa": "valor"
     },
     "payloadRespuesta": {
       "compraId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -62910,6 +63323,12 @@
         "http": 503,
         "condicion": "AP-CU139-09 BILLETERA_NO_DISPONIBLE — nucleo-financiero no respondio; nada se cobro dos veces y reintentar con la misma clave retoma",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU13-12",
+        "http": null,
+        "condicion": "FALTA_CONFIRMAR_LA_COMPRA · AP-CU13-13 CONFIRMACION_NO_SIRVE (de nucleo, tal cual; no se aparta saldo",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -62930,7 +63349,7 @@
     "modulo": "publicidad",
     "cu": "CU-167",
     "proposito": "El aliado confirma que entrego; se le paga desde la retencion",
-    "explicacionNegocio": "Solo un representante ACTIVO del socio comercial dueno de la compra (BOLA): cualquier otra persona recibe 404, sin contar por que. Marca la compra ENTREGA_CONFIRMADA, pide a nucleo que la retencion ya no venza y la ejecuta (`pagarAlAliado`). Si el vencimiento gano, AP-CU139-07 y la plata ya volvio a la persona. Si nucleo no responde, 503 y la compra queda ENTREGA_CONFIRMADA: repetir con la misma clave termina el pago. 3.0.0 · EN DESUSO: usar `confirmarEntregaDeVenta`. Exige el codigo de la persona (CU-167): sin cuerpo, AP-CU167-03.",
+    "explicacionNegocio": "Solo un representante ACTIVO del socio comercial dueno de la compra (BOLA): cualquier otra persona recibe 404, sin contar por que. Marca la compra ENTREGA_CONFIRMADA, pide a nucleo que la retencion ya no venza y la ejecuta (`pagarAlAliado`). Si el vencimiento gano, AP-CU139-07 y la plata ya volvio a la persona. Si nucleo no responde, 503 y la compra queda ENTREGA_CONFIRMADA: repetir con la misma clave termina el pago. 4.0.0 · EN DESUSO: usar `confirmarEntregaDeVenta`. Exige el codigo de la persona (CU-167): sin cuerpo, AP-CU167-03.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `confirmarEntregaDeCompra`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -63018,7 +63437,7 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "3.0.0 · donde se retira; null si no se eligio."
+          "descripcion": "4.0.0 · donde se retira; null si no se eligio."
         }
       ]
     },
@@ -63215,7 +63634,7 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "3.0.0 · donde se retira; null si no se eligio."
+          "descripcion": "4.0.0 · donde se retira; null si no se eligio."
         }
       ]
     },
@@ -69001,6 +69420,85 @@
           "descripcion": "Si quien consulta lo abrio (no puede resolverlo)"
         },
         {
+          "nombre": "cargadoPorMi",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Si quien consulta cargo algo del expediente (no puede resolverlo"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "rubro",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo rubro de la operación"
+        },
+        {
+          "nombre": "emailContacto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo emailContacto de la operación"
+        },
+        {
+          "nombre": "telefonoContacto",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo telefonoContacto de la operación"
+        },
+        {
+          "nombre": "beneficiarios",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo beneficiarios de la operación"
+        },
+        {
+          "nombre": "umbralDeParticipacion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Porcentaje desde el que un socio es beneficiario final (configuracion, D.S. 4904 art. 17)"
+        },
+        {
+          "nombre": "paquete",
+          "tipo": [
+            "object",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo paquete de la operación"
+        },
+        {
+          "nombre": "usuariosActivos",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Campo usuariosActivos de la operación"
+        },
+        {
+          "nombre": "pasoActual",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: DATOS, DOCUMENTOS, PERSONAS, CUENTA",
+          "descripcion": "El primer paso pendiente; es donde retoma el asistente"
+        },
+        {
           "nombre": "resueltoEn",
           "tipo": "['string', 'null'] (date-time)",
           "requerido": false,
@@ -69045,6 +69543,18 @@
       ],
       "motivoDecision": "valor",
       "abiertoPorMi": true,
+      "cargadoPorMi": true,
+      "version": 0,
+      "rubro": "valor",
+      "emailContacto": "Ejemplo de texto",
+      "telefonoContacto": "valor",
+      "beneficiarios": [
+        {}
+      ],
+      "umbralDeParticipacion": "Ejemplo de texto",
+      "paquete": "valor",
+      "usuariosActivos": 0,
+      "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
     },
@@ -69373,6 +69883,85 @@
           "descripcion": "Si quien consulta lo abrio (no puede resolverlo)"
         },
         {
+          "nombre": "cargadoPorMi",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Si quien consulta cargo algo del expediente (no puede resolverlo"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "rubro",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo rubro de la operación"
+        },
+        {
+          "nombre": "emailContacto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo emailContacto de la operación"
+        },
+        {
+          "nombre": "telefonoContacto",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo telefonoContacto de la operación"
+        },
+        {
+          "nombre": "beneficiarios",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo beneficiarios de la operación"
+        },
+        {
+          "nombre": "umbralDeParticipacion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Porcentaje desde el que un socio es beneficiario final (configuracion, D.S. 4904 art. 17)"
+        },
+        {
+          "nombre": "paquete",
+          "tipo": [
+            "object",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo paquete de la operación"
+        },
+        {
+          "nombre": "usuariosActivos",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Campo usuariosActivos de la operación"
+        },
+        {
+          "nombre": "pasoActual",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: DATOS, DOCUMENTOS, PERSONAS, CUENTA",
+          "descripcion": "El primer paso pendiente; es donde retoma el asistente"
+        },
+        {
           "nombre": "resueltoEn",
           "tipo": "['string', 'null'] (date-time)",
           "requerido": false,
@@ -69410,6 +69999,18 @@
       ],
       "motivoDecision": "valor",
       "abiertoPorMi": true,
+      "cargadoPorMi": true,
+      "version": 0,
+      "rubro": "valor",
+      "emailContacto": "Ejemplo de texto",
+      "telefonoContacto": "valor",
+      "beneficiarios": [
+        {}
+      ],
+      "umbralDeParticipacion": "Ejemplo de texto",
+      "paquete": "valor",
+      "usuariosActivos": 0,
+      "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
     },
@@ -69436,6 +70037,1098 @@
         "codigo": "HTTP_404",
         "http": 404,
         "condicion": "No existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-editarExpedienteDeSocio",
+    "servicio": "publicidad",
+    "metodo": "PATCH",
+    "ruta": "/socios/expedientes/{socioId}",
+    "operationId": "editarExpedienteDeSocio",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Corrige los datos del negocio mientras el expediente no este resuelto",
+    "explicacionNegocio": "Cambiar la razon social o el NIT invalida el cribado: era de otra empresa. Queda registrado quien edito, y no puede aprobar (R-PUB-30).",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `editarExpedienteDeSocio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `socio_comercial` al invocar `editarExpedienteDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaEdicionDeExpediente",
+      "campos": [
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "razonSocial",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 150",
+          "descripcion": "Campo razonSocial de la operación"
+        },
+        {
+          "nombre": "nit",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^\\d{5,15}$; Máx: 15",
+          "descripcion": "Campo nit de la operación"
+        },
+        {
+          "nombre": "matriculaSeprec",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 30",
+          "descripcion": "Campo matriculaSeprec de la operación"
+        },
+        {
+          "nombre": "domicilioLegal",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 250",
+          "descripcion": "Campo domicilioLegal de la operación"
+        },
+        {
+          "nombre": "rubro",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 60",
+          "descripcion": "Campo rubro de la operación"
+        },
+        {
+          "nombre": "emailContacto",
+          "tipo": "string (email)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Campo emailContacto de la operación"
+        },
+        {
+          "nombre": "telefonoContacto",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Patrón: ^\\+?\\d{7,15}$",
+          "descripcion": "Campo telefonoContacto de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ExpedienteDeSocio",
+      "campos": [
+        {
+          "nombre": "socioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo socioId de la operación"
+        },
+        {
+          "nombre": "razonSocial",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo razonSocial de la operación"
+        },
+        {
+          "nombre": "nit",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo nit de la operación"
+        },
+        {
+          "nombre": "matriculaSeprec",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo matriculaSeprec de la operación"
+        },
+        {
+          "nombre": "domicilioLegal",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo domicilioLegal de la operación"
+        },
+        {
+          "nombre": "estadoSocio",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: POSTULADO, ACTIVO, SUSPENDIDO, DADO_DE_BAJA",
+          "descripcion": "Campo estadoSocio de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BORRADOR, EN_REVISION, OBSERVADO, APROBADO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "documentos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo documentos de la operación"
+        },
+        {
+          "nombre": "representanteLegal",
+          "tipo": [
+            "object",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo representanteLegal de la operación"
+        },
+        {
+          "nombre": "cribado",
+          "tipo": [
+            "object",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo cribado de la operación"
+        },
+        {
+          "nombre": "cuentaBancaria",
+          "tipo": [
+            "object",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que informa nucleo-financiero (`consultarCuentaBancariaDeSocio`); nunca el numero completo."
+        },
+        {
+          "nombre": "faltantes",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Lo que falta para poder APROBAR (vacio = listo). Codigos estables para la UI."
+        },
+        {
+          "nombre": "motivoDecision",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoDecision de la operación"
+        },
+        {
+          "nombre": "abiertoPorMi",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Si quien consulta lo abrio (no puede resolverlo)"
+        },
+        {
+          "nombre": "cargadoPorMi",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Si quien consulta cargo algo del expediente (no puede resolverlo"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "rubro",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo rubro de la operación"
+        },
+        {
+          "nombre": "emailContacto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo emailContacto de la operación"
+        },
+        {
+          "nombre": "telefonoContacto",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo telefonoContacto de la operación"
+        },
+        {
+          "nombre": "beneficiarios",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo beneficiarios de la operación"
+        },
+        {
+          "nombre": "umbralDeParticipacion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Porcentaje desde el que un socio es beneficiario final (configuracion, D.S. 4904 art. 17)"
+        },
+        {
+          "nombre": "paquete",
+          "tipo": [
+            "object",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo paquete de la operación"
+        },
+        {
+          "nombre": "usuariosActivos",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Campo usuariosActivos de la operación"
+        },
+        {
+          "nombre": "pasoActual",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: DATOS, DOCUMENTOS, PERSONAS, CUENTA",
+          "descripcion": "El primer paso pendiente; es donde retoma el asistente"
+        },
+        {
+          "nombre": "resueltoEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltoEn de la operación"
+        },
+        {
+          "nombre": "creadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "version": 0,
+      "razonSocial": "Ejemplo de texto",
+      "nit": "Ejemplo de texto",
+      "matriculaSeprec": "Ejemplo de texto",
+      "domicilioLegal": "Ejemplo de texto",
+      "rubro": "valor",
+      "emailContacto": "Ejemplo de texto",
+      "telefonoContacto": "valor"
+    },
+    "payloadRespuesta": {
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "razonSocial": "Ejemplo de texto",
+      "nit": "Ejemplo de texto",
+      "matriculaSeprec": "valor",
+      "domicilioLegal": "valor",
+      "estadoSocio": "POSTULADO",
+      "estado": "BORRADOR",
+      "documentos": [
+        {}
+      ],
+      "representanteLegal": "valor",
+      "cribado": "valor",
+      "cuentaBancaria": "valor",
+      "faltantes": [
+        "DOCUMENTO_NIT"
+      ],
+      "motivoDecision": "valor",
+      "abiertoPorMi": true,
+      "cargadoPorMi": true,
+      "version": 0,
+      "rubro": "valor",
+      "emailContacto": "Ejemplo de texto",
+      "telefonoContacto": "valor",
+      "beneficiarios": [
+        {}
+      ],
+      "umbralDeParticipacion": "Ejemplo de texto",
+      "paquete": "valor",
+      "usuariosActivos": 0,
+      "pasoActual": "DATOS",
+      "resueltoEn": "2026-10-20T14:30:00Z",
+      "creadoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Expediente con los datos nuevos",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin PUBLICIDAD_ANUNCIANTES",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El socio no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU143-01 DOCUMENTO_DEL_SOCIO_REPETIDO · AP-CU143-07 EXPEDIENTE_YA_RESUELTO · AP-CU143-13 VERSION_DESACTUALIZADA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-declararBeneficiariosFinales",
+    "servicio": "publicidad",
+    "metodo": "PUT",
+    "ruta": "/socios/expedientes/{socioId}/beneficiarios",
+    "operationId": "declararBeneficiariosFinales",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Reemplaza la declaracion de beneficiarios finales del negocio",
+    "explicacionNegocio": "Cascada del D.S. 4904, art. 17: participacion igual o mayor al umbral configurado; si nadie llega, control por otros medios; si tampoco, el maximo cargo gerencial. La declaracion anterior se conserva como sustituida. Cada persona nueva se criba.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `declararBeneficiariosFinales`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `socio_comercial` al invocar `declararBeneficiariosFinales`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaBeneficiariosFinales",
+      "campos": [
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "beneficiarios",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo beneficiarios de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ExpedienteDeSocio",
+      "campos": [
+        {
+          "nombre": "socioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo socioId de la operación"
+        },
+        {
+          "nombre": "razonSocial",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo razonSocial de la operación"
+        },
+        {
+          "nombre": "nit",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo nit de la operación"
+        },
+        {
+          "nombre": "matriculaSeprec",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo matriculaSeprec de la operación"
+        },
+        {
+          "nombre": "domicilioLegal",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo domicilioLegal de la operación"
+        },
+        {
+          "nombre": "estadoSocio",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: POSTULADO, ACTIVO, SUSPENDIDO, DADO_DE_BAJA",
+          "descripcion": "Campo estadoSocio de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BORRADOR, EN_REVISION, OBSERVADO, APROBADO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "documentos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo documentos de la operación"
+        },
+        {
+          "nombre": "representanteLegal",
+          "tipo": [
+            "object",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo representanteLegal de la operación"
+        },
+        {
+          "nombre": "cribado",
+          "tipo": [
+            "object",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo cribado de la operación"
+        },
+        {
+          "nombre": "cuentaBancaria",
+          "tipo": [
+            "object",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que informa nucleo-financiero (`consultarCuentaBancariaDeSocio`); nunca el numero completo."
+        },
+        {
+          "nombre": "faltantes",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Lo que falta para poder APROBAR (vacio = listo). Codigos estables para la UI."
+        },
+        {
+          "nombre": "motivoDecision",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoDecision de la operación"
+        },
+        {
+          "nombre": "abiertoPorMi",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Si quien consulta lo abrio (no puede resolverlo)"
+        },
+        {
+          "nombre": "cargadoPorMi",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Si quien consulta cargo algo del expediente (no puede resolverlo"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "rubro",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo rubro de la operación"
+        },
+        {
+          "nombre": "emailContacto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo emailContacto de la operación"
+        },
+        {
+          "nombre": "telefonoContacto",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo telefonoContacto de la operación"
+        },
+        {
+          "nombre": "beneficiarios",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo beneficiarios de la operación"
+        },
+        {
+          "nombre": "umbralDeParticipacion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Porcentaje desde el que un socio es beneficiario final (configuracion, D.S. 4904 art. 17)"
+        },
+        {
+          "nombre": "paquete",
+          "tipo": [
+            "object",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo paquete de la operación"
+        },
+        {
+          "nombre": "usuariosActivos",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Campo usuariosActivos de la operación"
+        },
+        {
+          "nombre": "pasoActual",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: DATOS, DOCUMENTOS, PERSONAS, CUENTA",
+          "descripcion": "El primer paso pendiente; es donde retoma el asistente"
+        },
+        {
+          "nombre": "resueltoEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltoEn de la operación"
+        },
+        {
+          "nombre": "creadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "version": 0,
+      "beneficiarios": [
+        {}
+      ]
+    },
+    "payloadRespuesta": {
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "razonSocial": "Ejemplo de texto",
+      "nit": "Ejemplo de texto",
+      "matriculaSeprec": "valor",
+      "domicilioLegal": "valor",
+      "estadoSocio": "POSTULADO",
+      "estado": "BORRADOR",
+      "documentos": [
+        {}
+      ],
+      "representanteLegal": "valor",
+      "cribado": "valor",
+      "cuentaBancaria": "valor",
+      "faltantes": [
+        "DOCUMENTO_NIT"
+      ],
+      "motivoDecision": "valor",
+      "abiertoPorMi": true,
+      "cargadoPorMi": true,
+      "version": 0,
+      "rubro": "valor",
+      "emailContacto": "Ejemplo de texto",
+      "telefonoContacto": "valor",
+      "beneficiarios": [
+        {}
+      ],
+      "umbralDeParticipacion": "Ejemplo de texto",
+      "paquete": "valor",
+      "usuariosActivos": 0,
+      "pasoActual": "DATOS",
+      "resueltoEn": "2026-10-20T14:30:00Z",
+      "creadoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Expediente con la declaracion nueva",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin PUBLICIDAD_ANUNCIANTES",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El socio no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU143-07 EXPEDIENTE_YA_RESUELTO · AP-CU143-13 VERSION_DESACTUALIZADA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "AP-CU143-14 BENEFICIARIOS_INVALIDOS",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-enviarExpedienteARevision",
+    "servicio": "publicidad",
+    "metodo": "POST",
+    "ruta": "/socios/expedientes/{socioId}/revision",
+    "operationId": "enviarExpedienteARevision",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Avisa que la carga termino y otra persona puede decidir",
+    "explicacionNegocio": "Levanta una observacion ya corregida. No exige la cuenta verificada: la verifica otra persona en paralelo.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `enviarExpedienteARevision`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "revision_creativa",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `revision_creativa` al invocar `enviarExpedienteARevision`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDeVersion",
+      "campos": [
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "La que trajo la ultima lectura"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ExpedienteDeSocio",
+      "campos": [
+        {
+          "nombre": "socioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo socioId de la operación"
+        },
+        {
+          "nombre": "razonSocial",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo razonSocial de la operación"
+        },
+        {
+          "nombre": "nit",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo nit de la operación"
+        },
+        {
+          "nombre": "matriculaSeprec",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo matriculaSeprec de la operación"
+        },
+        {
+          "nombre": "domicilioLegal",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo domicilioLegal de la operación"
+        },
+        {
+          "nombre": "estadoSocio",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: POSTULADO, ACTIVO, SUSPENDIDO, DADO_DE_BAJA",
+          "descripcion": "Campo estadoSocio de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BORRADOR, EN_REVISION, OBSERVADO, APROBADO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "documentos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo documentos de la operación"
+        },
+        {
+          "nombre": "representanteLegal",
+          "tipo": [
+            "object",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo representanteLegal de la operación"
+        },
+        {
+          "nombre": "cribado",
+          "tipo": [
+            "object",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo cribado de la operación"
+        },
+        {
+          "nombre": "cuentaBancaria",
+          "tipo": [
+            "object",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que informa nucleo-financiero (`consultarCuentaBancariaDeSocio`); nunca el numero completo."
+        },
+        {
+          "nombre": "faltantes",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Lo que falta para poder APROBAR (vacio = listo). Codigos estables para la UI."
+        },
+        {
+          "nombre": "motivoDecision",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoDecision de la operación"
+        },
+        {
+          "nombre": "abiertoPorMi",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Si quien consulta lo abrio (no puede resolverlo)"
+        },
+        {
+          "nombre": "cargadoPorMi",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Si quien consulta cargo algo del expediente (no puede resolverlo"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "rubro",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo rubro de la operación"
+        },
+        {
+          "nombre": "emailContacto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo emailContacto de la operación"
+        },
+        {
+          "nombre": "telefonoContacto",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo telefonoContacto de la operación"
+        },
+        {
+          "nombre": "beneficiarios",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo beneficiarios de la operación"
+        },
+        {
+          "nombre": "umbralDeParticipacion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Porcentaje desde el que un socio es beneficiario final (configuracion, D.S. 4904 art. 17)"
+        },
+        {
+          "nombre": "paquete",
+          "tipo": [
+            "object",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo paquete de la operación"
+        },
+        {
+          "nombre": "usuariosActivos",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Campo usuariosActivos de la operación"
+        },
+        {
+          "nombre": "pasoActual",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: DATOS, DOCUMENTOS, PERSONAS, CUENTA",
+          "descripcion": "El primer paso pendiente; es donde retoma el asistente"
+        },
+        {
+          "nombre": "resueltoEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltoEn de la operación"
+        },
+        {
+          "nombre": "creadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "version": 0
+    },
+    "payloadRespuesta": {
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "razonSocial": "Ejemplo de texto",
+      "nit": "Ejemplo de texto",
+      "matriculaSeprec": "valor",
+      "domicilioLegal": "valor",
+      "estadoSocio": "POSTULADO",
+      "estado": "BORRADOR",
+      "documentos": [
+        {}
+      ],
+      "representanteLegal": "valor",
+      "cribado": "valor",
+      "cuentaBancaria": "valor",
+      "faltantes": [
+        "DOCUMENTO_NIT"
+      ],
+      "motivoDecision": "valor",
+      "abiertoPorMi": true,
+      "cargadoPorMi": true,
+      "version": 0,
+      "rubro": "valor",
+      "emailContacto": "Ejemplo de texto",
+      "telefonoContacto": "valor",
+      "beneficiarios": [
+        {}
+      ],
+      "umbralDeParticipacion": "Ejemplo de texto",
+      "paquete": "valor",
+      "usuariosActivos": 0,
+      "pasoActual": "DATOS",
+      "resueltoEn": "2026-10-20T14:30:00Z",
+      "creadoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Expediente EN_REVISION",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin PUBLICIDAD_ANUNCIANTES",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El socio no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU143-05 EXPEDIENTE_INCOMPLETO · AP-CU143-07 EXPEDIENTE_YA_RESUELTO · AP-CU143-13 VERSION_DESACTUALIZADA",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -69725,10 +71418,17 @@
       "campos": [
         {
           "nombre": "usuarioId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
           "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "correo",
+          "tipo": "['string', 'null'] (email)",
+          "requerido": false,
+          "validacion": "Máx: 120",
+          "descripcion": "Campo correo de la operación"
         }
       ]
     },
@@ -69852,6 +71552,85 @@
           "descripcion": "Si quien consulta lo abrio (no puede resolverlo)"
         },
         {
+          "nombre": "cargadoPorMi",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Si quien consulta cargo algo del expediente (no puede resolverlo"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "rubro",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo rubro de la operación"
+        },
+        {
+          "nombre": "emailContacto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo emailContacto de la operación"
+        },
+        {
+          "nombre": "telefonoContacto",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo telefonoContacto de la operación"
+        },
+        {
+          "nombre": "beneficiarios",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo beneficiarios de la operación"
+        },
+        {
+          "nombre": "umbralDeParticipacion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Porcentaje desde el que un socio es beneficiario final (configuracion, D.S. 4904 art. 17)"
+        },
+        {
+          "nombre": "paquete",
+          "tipo": [
+            "object",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo paquete de la operación"
+        },
+        {
+          "nombre": "usuariosActivos",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Campo usuariosActivos de la operación"
+        },
+        {
+          "nombre": "pasoActual",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: DATOS, DOCUMENTOS, PERSONAS, CUENTA",
+          "descripcion": "El primer paso pendiente; es donde retoma el asistente"
+        },
+        {
           "nombre": "resueltoEn",
           "tipo": "['string', 'null'] (date-time)",
           "requerido": false,
@@ -69868,7 +71647,8 @@
       ]
     },
     "payloadEjemplo": {
-      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "correo": "valor"
     },
     "payloadRespuesta": {
       "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -69889,6 +71669,18 @@
       ],
       "motivoDecision": "valor",
       "abiertoPorMi": true,
+      "cargadoPorMi": true,
+      "version": 0,
+      "rubro": "valor",
+      "emailContacto": "Ejemplo de texto",
+      "telefonoContacto": "valor",
+      "beneficiarios": [
+        {}
+      ],
+      "umbralDeParticipacion": "Ejemplo de texto",
+      "paquete": "valor",
+      "usuariosActivos": 0,
+      "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
     },
@@ -70112,6 +71904,85 @@
           "descripcion": "Si quien consulta lo abrio (no puede resolverlo)"
         },
         {
+          "nombre": "cargadoPorMi",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Si quien consulta cargo algo del expediente (no puede resolverlo"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "rubro",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo rubro de la operación"
+        },
+        {
+          "nombre": "emailContacto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo emailContacto de la operación"
+        },
+        {
+          "nombre": "telefonoContacto",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo telefonoContacto de la operación"
+        },
+        {
+          "nombre": "beneficiarios",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo beneficiarios de la operación"
+        },
+        {
+          "nombre": "umbralDeParticipacion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Porcentaje desde el que un socio es beneficiario final (configuracion, D.S. 4904 art. 17)"
+        },
+        {
+          "nombre": "paquete",
+          "tipo": [
+            "object",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo paquete de la operación"
+        },
+        {
+          "nombre": "usuariosActivos",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Campo usuariosActivos de la operación"
+        },
+        {
+          "nombre": "pasoActual",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: DATOS, DOCUMENTOS, PERSONAS, CUENTA",
+          "descripcion": "El primer paso pendiente; es donde retoma el asistente"
+        },
+        {
           "nombre": "resueltoEn",
           "tipo": "['string', 'null'] (date-time)",
           "requerido": false,
@@ -70149,6 +72020,18 @@
       ],
       "motivoDecision": "valor",
       "abiertoPorMi": true,
+      "cargadoPorMi": true,
+      "version": 0,
+      "rubro": "valor",
+      "emailContacto": "Ejemplo de texto",
+      "telefonoContacto": "valor",
+      "beneficiarios": [
+        {}
+      ],
+      "umbralDeParticipacion": "Ejemplo de texto",
+      "paquete": "valor",
+      "usuariosActivos": 0,
+      "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
     },
@@ -70242,6 +72125,16 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Valores: APROBAR, OBSERVAR, RECHAZAR",
           "descripcion": "Campo decision de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": [
+            "integer",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "La del expediente que se estaba mirando: si otra persona lo cambio, 409 AP-CU143-13"
         },
         {
           "nombre": "motivo",
@@ -70375,6 +72268,85 @@
           "descripcion": "Si quien consulta lo abrio (no puede resolverlo)"
         },
         {
+          "nombre": "cargadoPorMi",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Si quien consulta cargo algo del expediente (no puede resolverlo"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "rubro",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo rubro de la operación"
+        },
+        {
+          "nombre": "emailContacto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo emailContacto de la operación"
+        },
+        {
+          "nombre": "telefonoContacto",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo telefonoContacto de la operación"
+        },
+        {
+          "nombre": "beneficiarios",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo beneficiarios de la operación"
+        },
+        {
+          "nombre": "umbralDeParticipacion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Porcentaje desde el que un socio es beneficiario final (configuracion, D.S. 4904 art. 17)"
+        },
+        {
+          "nombre": "paquete",
+          "tipo": [
+            "object",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo paquete de la operación"
+        },
+        {
+          "nombre": "usuariosActivos",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Campo usuariosActivos de la operación"
+        },
+        {
+          "nombre": "pasoActual",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: DATOS, DOCUMENTOS, PERSONAS, CUENTA",
+          "descripcion": "El primer paso pendiente; es donde retoma el asistente"
+        },
+        {
           "nombre": "resueltoEn",
           "tipo": "['string', 'null'] (date-time)",
           "requerido": false,
@@ -70392,6 +72364,7 @@
     },
     "payloadEjemplo": {
       "decision": "APROBAR",
+      "version": "valor",
       "motivo": "valor"
     },
     "payloadRespuesta": {
@@ -70413,6 +72386,18 @@
       ],
       "motivoDecision": "valor",
       "abiertoPorMi": true,
+      "cargadoPorMi": true,
+      "version": 0,
+      "rubro": "valor",
+      "emailContacto": "Ejemplo de texto",
+      "telefonoContacto": "valor",
+      "beneficiarios": [
+        {}
+      ],
+      "umbralDeParticipacion": "Ejemplo de texto",
+      "paquete": "valor",
+      "usuariosActivos": 0,
+      "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
     },
@@ -70451,6 +72436,1054 @@
         "codigo": "HTTP_503",
         "http": 503,
         "condicion": "AP-CU143-08 DEPENDENCIA_NO_DISPONIBLE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-listarPaquetesDeSocio",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/socios/paquetes",
+    "operationId": "listarPaquetesDeSocio",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Los paquetes definidos, activos primero",
+    "explicacionNegocio": "Los paquetes definidos, activos primero",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarPaquetesDeSocio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `socio_comercial` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "ListaDePaquetes",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "categoriasDisponibles",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Las categorias activas de la tienda, para armar un paquete"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "categoriasDisponibles": [
+        {
+          "codigo": {},
+          "nombre": {}
+        }
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Lista corta",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin PUBLICIDAD_ANUNCIANTES",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-crearPaqueteDeSocio",
+    "servicio": "publicidad",
+    "metodo": "POST",
+    "ruta": "/socios/paquetes",
+    "operationId": "crearPaqueteDeSocio",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Define un paquete nuevo",
+    "explicacionNegocio": "El precio no forma parte del contrato: es una decision de negocio pendiente.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `crearPaqueteDeSocio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `socio_comercial` al invocar `crearPaqueteDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaPaquete",
+      "campos": [
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[A-Z][A-Z0-9_]{1,39}$",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 60",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Campo descripcion de la operación"
+        },
+        {
+          "nombre": "maxProductos",
+          "tipo": [
+            "integer",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Mín: 1",
+          "descripcion": "null = sin tope"
+        },
+        {
+          "nombre": "maxSucursales",
+          "tipo": [
+            "integer",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Mín: 1",
+          "descripcion": "Campo maxSucursales de la operación"
+        },
+        {
+          "nombre": "maxUsuarios",
+          "tipo": [
+            "integer",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Mín: 1",
+          "descripcion": "Campo maxUsuarios de la operación"
+        },
+        {
+          "nombre": "incluyeChat",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo incluyeChat de la operación"
+        },
+        {
+          "nombre": "incluyePublicidad",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo incluyePublicidad de la operación"
+        },
+        {
+          "nombre": "incluyeImportacion",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo incluyeImportacion de la operación"
+        },
+        {
+          "nombre": "todasLasCategorias",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo todasLasCategorias de la operación"
+        },
+        {
+          "nombre": "categorias",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Codigos; se ignora con todasLasCategorias"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Paquete",
+      "campos": [
+        {
+          "nombre": "paqueteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo paqueteId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo descripcion de la operación"
+        },
+        {
+          "nombre": "maxProductos",
+          "tipo": [
+            "integer",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo maxProductos de la operación"
+        },
+        {
+          "nombre": "maxSucursales",
+          "tipo": [
+            "integer",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo maxSucursales de la operación"
+        },
+        {
+          "nombre": "maxUsuarios",
+          "tipo": [
+            "integer",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo maxUsuarios de la operación"
+        },
+        {
+          "nombre": "incluyeChat",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo incluyeChat de la operación"
+        },
+        {
+          "nombre": "incluyePublicidad",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo incluyePublicidad de la operación"
+        },
+        {
+          "nombre": "incluyeImportacion",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo incluyeImportacion de la operación"
+        },
+        {
+          "nombre": "todasLasCategorias",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo todasLasCategorias de la operación"
+        },
+        {
+          "nombre": "categorias",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo categorias de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACTIVO, RETIRADO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "negocios",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Cuantos negocios lo tienen vigente"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "codigo": "Ejemplo de texto",
+      "nombre": "Ejemplo de texto",
+      "descripcion": "Ejemplo de texto",
+      "maxProductos": "valor",
+      "maxSucursales": "valor",
+      "maxUsuarios": "valor",
+      "incluyeChat": true,
+      "incluyePublicidad": true,
+      "incluyeImportacion": true,
+      "todasLasCategorias": true,
+      "categorias": [
+        "Ejemplo de texto"
+      ]
+    },
+    "payloadRespuesta": {
+      "paqueteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "nombre": "Ejemplo de texto",
+      "descripcion": "Ejemplo de texto",
+      "maxProductos": "valor",
+      "maxSucursales": "valor",
+      "maxUsuarios": "valor",
+      "incluyeChat": true,
+      "incluyePublicidad": true,
+      "incluyeImportacion": true,
+      "todasLasCategorias": true,
+      "categorias": [
+        "Ejemplo de texto"
+      ],
+      "estado": "ACTIVO",
+      "version": 1,
+      "negocios": 0
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Paquete creado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin PUBLICIDAD_ANUNCIANTES",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU165-03 CODIGO_REPETIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "AP-CU165-06 NO_INCLUIDO · una categoria no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-editarPaqueteDeSocio",
+    "servicio": "publicidad",
+    "metodo": "PATCH",
+    "ruta": "/socios/paquetes/{paqueteId}",
+    "operationId": "editarPaqueteDeSocio",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Cambia un paquete; rige al instante para los negocios que lo tienen",
+    "explicacionNegocio": "Bajar un tope no borra lo que ya existe, impide sumar. Un paquete RETIRADO no se habilita a nadie mas.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `editarPaqueteDeSocio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `socio_comercial` al invocar `editarPaqueteDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaEdicionDePaquete",
+      "campos": [
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 60",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Campo descripcion de la operación"
+        },
+        {
+          "nombre": "maxProductos",
+          "tipo": [
+            "integer",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Mín: 1",
+          "descripcion": "Campo maxProductos de la operación"
+        },
+        {
+          "nombre": "maxSucursales",
+          "tipo": [
+            "integer",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Mín: 1",
+          "descripcion": "Campo maxSucursales de la operación"
+        },
+        {
+          "nombre": "maxUsuarios",
+          "tipo": [
+            "integer",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Mín: 1",
+          "descripcion": "Campo maxUsuarios de la operación"
+        },
+        {
+          "nombre": "incluyeChat",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo incluyeChat de la operación"
+        },
+        {
+          "nombre": "incluyePublicidad",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo incluyePublicidad de la operación"
+        },
+        {
+          "nombre": "incluyeImportacion",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo incluyeImportacion de la operación"
+        },
+        {
+          "nombre": "todasLasCategorias",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo todasLasCategorias de la operación"
+        },
+        {
+          "nombre": "categorias",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo categorias de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACTIVO, RETIRADO",
+          "descripcion": "Campo estado de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Paquete",
+      "campos": [
+        {
+          "nombre": "paqueteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo paqueteId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo descripcion de la operación"
+        },
+        {
+          "nombre": "maxProductos",
+          "tipo": [
+            "integer",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo maxProductos de la operación"
+        },
+        {
+          "nombre": "maxSucursales",
+          "tipo": [
+            "integer",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo maxSucursales de la operación"
+        },
+        {
+          "nombre": "maxUsuarios",
+          "tipo": [
+            "integer",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo maxUsuarios de la operación"
+        },
+        {
+          "nombre": "incluyeChat",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo incluyeChat de la operación"
+        },
+        {
+          "nombre": "incluyePublicidad",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo incluyePublicidad de la operación"
+        },
+        {
+          "nombre": "incluyeImportacion",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo incluyeImportacion de la operación"
+        },
+        {
+          "nombre": "todasLasCategorias",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo todasLasCategorias de la operación"
+        },
+        {
+          "nombre": "categorias",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo categorias de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACTIVO, RETIRADO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "negocios",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Cuantos negocios lo tienen vigente"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "version": 0,
+      "nombre": "Ejemplo de texto",
+      "descripcion": "Ejemplo de texto",
+      "maxProductos": "valor",
+      "maxSucursales": "valor",
+      "maxUsuarios": "valor",
+      "incluyeChat": true,
+      "incluyePublicidad": true,
+      "incluyeImportacion": true,
+      "todasLasCategorias": true,
+      "categorias": [
+        "Ejemplo de texto"
+      ],
+      "estado": "ACTIVO"
+    },
+    "payloadRespuesta": {
+      "paqueteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "nombre": "Ejemplo de texto",
+      "descripcion": "Ejemplo de texto",
+      "maxProductos": "valor",
+      "maxSucursales": "valor",
+      "maxUsuarios": "valor",
+      "incluyeChat": true,
+      "incluyePublicidad": true,
+      "incluyeImportacion": true,
+      "todasLasCategorias": true,
+      "categorias": [
+        "Ejemplo de texto"
+      ],
+      "estado": "ACTIVO",
+      "version": 1,
+      "negocios": 0
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Paquete actualizado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin PUBLICIDAD_ANUNCIANTES",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El paquete no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU165-02 VERSION_DESACTUALIZADA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Una categoria no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-verPaqueteDelSocio",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/socios/{socioId}/paquete",
+    "operationId": "verPaqueteDelSocio",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "El paquete vigente del negocio, sus topes y cuanto lleva usado",
+    "explicacionNegocio": "El paquete vigente del negocio, sus topes y cuanto lleva usado",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `verPaqueteDelSocio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "paquete_socio",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `paquete_socio` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "paquete_socio_categoria",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `paquete_socio_categoria` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "paquete_asignado_socio",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `paquete_asignado_socio` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verPaqueteDelSocio",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaqueteDelSocio",
+      "campos": [
+        {
+          "nombre": "paquete",
+          "tipo": "Paquete",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo paquete de la operación"
+        },
+        {
+          "nombre": "vigenteDesde",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vigenteDesde de la operación"
+        },
+        {
+          "nombre": "uso",
+          "tipo": "object",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo uso de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "paquete": {
+        "paqueteId": {},
+        "codigo": {},
+        "nombre": {},
+        "descripcion": {},
+        "maxProductos": {},
+        "maxSucursales": {},
+        "maxUsuarios": {},
+        "incluyeChat": {},
+        "incluyePublicidad": {},
+        "incluyeImportacion": {},
+        "todasLasCategorias": {},
+        "categorias": {},
+        "estado": {},
+        "version": {},
+        "negocios": {}
+      },
+      "vigenteDesde": "2026-10-20T14:30:00Z",
+      "uso": {
+        "productos": 0,
+        "usuarios": 0
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Paquete y uso",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe, no lo representa o no tiene paquete",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-habilitarPaqueteAlSocio",
+    "servicio": "publicidad",
+    "metodo": "PUT",
+    "ruta": "/socios/{socioId}/paquete",
+    "operationId": "habilitarPaqueteAlSocio",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Le habilita un paquete al negocio aprobado",
+    "explicacionNegocio": "Le habilita un paquete al negocio aprobado",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `habilitarPaqueteAlSocio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "paquete_socio",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `paquete_socio` al invocar `habilitarPaqueteAlSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "paquete_socio_categoria",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `paquete_socio_categoria` al invocar `habilitarPaqueteAlSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "paquete_asignado_socio",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `paquete_asignado_socio` al invocar `habilitarPaqueteAlSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaPaqueteDelSocio",
+      "campos": [
+        {
+          "nombre": "paqueteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo paqueteId de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaqueteDelSocio",
+      "campos": [
+        {
+          "nombre": "paquete",
+          "tipo": "Paquete",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo paquete de la operación"
+        },
+        {
+          "nombre": "vigenteDesde",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vigenteDesde de la operación"
+        },
+        {
+          "nombre": "uso",
+          "tipo": "object",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo uso de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "paqueteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "motivo": "valor"
+    },
+    "payloadRespuesta": {
+      "paquete": {
+        "paqueteId": {},
+        "codigo": {},
+        "nombre": {},
+        "descripcion": {},
+        "maxProductos": {},
+        "maxSucursales": {},
+        "maxUsuarios": {},
+        "incluyeChat": {},
+        "incluyePublicidad": {},
+        "incluyeImportacion": {},
+        "todasLasCategorias": {},
+        "categorias": {},
+        "estado": {},
+        "version": {},
+        "negocios": {}
+      },
+      "vigenteDesde": "2026-10-20T14:30:00Z",
+      "uso": {
+        "productos": 0,
+        "usuarios": 0
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Paquete vigente",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin PUBLICIDAD_ANUNCIANTES",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El socio no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU165-01 PAQUETE_NO_DISPONIBLE · AP-CU165-04 SOCIO_NO_APROBADO",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -71903,7 +74936,7 @@
     "modulo": "publicidad",
     "cu": null,
     "proposito": "Invita a un usuario al portal; identidad le manda las credenciales por correo",
-    "explicacionNegocio": "El operador invita al PRIMER ADMIN cuando la version inicial esta lista (socio ACTIVO y al menos una publicacion cargada; si no → 409 AP-CU145-02, A2-3). Despues, solo un ADMIN del socio invita (VENTAS → 403 AP-CU145-03). publicidad llama a identidad `invitarUsuarioDeSocio` con la MISMA clave (idempotente de punta a punta) y recien con su respuesta crea el vinculo con el rol. Identidad caida → 503 AP-CU145-05 sin vinculo a medias.",
+    "explicacionNegocio": "El operador invita al PRIMER ADMIN con el socio ACTIVO y un paquete vigente (si no → 409 AP-CU145-02). Despues, solo un ADMIN del socio invita (VENTAS → 403 AP-CU145-03). publicidad llama a identidad `invitarUsuarioDeSocio` con la MISMA clave (idempotente de punta a punta) y recien con su respuesta crea el vinculo con el rol. Identidad caida → 503 AP-CU145-05 sin vinculo a medias.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `invitarUsuarioDelSocio`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -71947,10 +74980,48 @@
         },
         {
           "nombre": "rol",
-          "tipo": "RolDelSocio",
+          "tipo": "PlantillaDeAcceso",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: ADMIN, VENTAS, ATENCION",
-          "descripcion": "Campo rol de la operación"
+          "validacion": "@NotNull / Requerido; Valores: ADMIN, VENTAS, ATENCION, A_MEDIDA",
+          "descripcion": "ADMIN, VENTAS y ATENCION traen sus permisos; con A_MEDIDA se eligen uno por uno"
+        },
+        {
+          "nombre": "telefono",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Patrón: ^\\+[1-9]\\d{7,14}$",
+          "descripcion": "Solo si el correo no tiene cuenta (422 AP-CU145-09 lo pide)"
+        },
+        {
+          "nombre": "fechaNacimiento",
+          "tipo": "['string', 'null'] (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo fechaNacimiento de la operación"
+        },
+        {
+          "nombre": "permisos",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo con A_MEDIDA"
+        },
+        {
+          "nombre": "todasLasSucursales",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo todasLasSucursales de la operación"
+        },
+        {
+          "nombre": "sucursales",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Obligatorias si no son todas"
         }
       ]
     },
@@ -71993,7 +75064,7 @@
           "tipo": "RolDelSocio",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Valores: ADMIN, VENTAS, ATENCION",
-          "descripcion": "Campo rol de la operación"
+          "descripcion": "El rol de 1.4.0. Para un usuario A_MEDIDA es el mas cercano por debajo de lo que puede; quien decide que mostrar tiene que leer `permisos`."
         },
         {
           "nombre": "estado",
@@ -72008,13 +75079,81 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo creadoEn de la operación"
+        },
+        {
+          "nombre": "plantilla",
+          "tipo": "PlantillaDeAcceso",
+          "requerido": false,
+          "validacion": "Valores: ADMIN, VENTAS, ATENCION, A_MEDIDA",
+          "descripcion": "ADMIN, VENTAS y ATENCION traen sus permisos; con A_MEDIDA se eligen uno por uno"
+        },
+        {
+          "nombre": "permisos",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo permisos de la operación"
+        },
+        {
+          "nombre": "todasLasSucursales",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo todasLasSucursales de la operación"
+        },
+        {
+          "nombre": "sucursales",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo sucursales de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "esMio",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Si es quien consulta"
+        },
+        {
+          "nombre": "acceso",
+          "tipo": "AccesoDeUsuario",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que informa identidad. SIN_DATO = no respondio; no es una negativa."
+        },
+        {
+          "nombre": "invitacionEnviada",
+          "tipo": [
+            "boolean",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo al invitar. false = ya tenia acceso y entra con su clave de siempre"
         }
       ]
     },
     "payloadEjemplo": {
       "correo": "Ejemplo de texto",
       "nombre": "Ejemplo de texto",
-      "rol": "ADMIN"
+      "rol": "ADMIN",
+      "telefono": "valor",
+      "fechaNacimiento": "2026-10-20",
+      "permisos": [
+        {}
+      ],
+      "todasLasSucursales": true,
+      "sucursales": [
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      ]
     },
     "payloadRespuesta": {
       "representanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -72023,7 +75162,22 @@
       "correoEnmascarado": "valor",
       "rol": "ADMIN",
       "estado": "ACTIVO",
-      "creadoEn": "2026-10-20T14:30:00Z"
+      "creadoEn": "2026-10-20T14:30:00Z",
+      "plantilla": "ADMIN",
+      "permisos": [
+        {}
+      ],
+      "todasLasSucursales": true,
+      "sucursales": [
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      ],
+      "version": 0,
+      "esMio": true,
+      "acceso": {
+        "estado": {},
+        "invitacionVenceEn": {}
+      },
+      "invitacionEnviada": "valor"
     },
     "decisiones": [
       {
@@ -72053,7 +75207,7 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "AP-CU145-01 USUARIO_YA_VINCULADO · AP-CU145-02 VERSION_INICIAL_NO_LISTA",
+        "condicion": "AP-CU145-01 USUARIO_YA_VINCULADO · AP-CU145-02 VERSION_INICIAL_NO_LISTA · AP-CU145-13 TOPE_DE_USUARIOS",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -72080,8 +75234,8 @@
     "operationId": "cambiarRolDeUsuarioDelSocio",
     "modulo": "publicidad",
     "cu": null,
-    "proposito": "Cambia el rol de un usuario del socio (solo ADMIN); nunca deja al socio sin ADMIN",
-    "explicacionNegocio": "Cambia el rol de un usuario del socio (solo ADMIN); nunca deja al socio sin ADMIN",
+    "proposito": "Cambia el rol, los permisos y las sucursales de un usuario; nunca deja al socio sin ADMIN",
+    "explicacionNegocio": "Cambia el rol, los permisos y las sucursales de un usuario; nunca deja al socio sin ADMIN",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `cambiarRolDeUsuarioDelSocio`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -72110,11 +75264,39 @@
       "nombre": "EntradaRolDelSocio",
       "campos": [
         {
-          "nombre": "rol",
-          "tipo": "RolDelSocio",
+          "nombre": "version",
+          "tipo": "integer",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: ADMIN, VENTAS, ATENCION",
-          "descripcion": "Campo rol de la operación"
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "rol",
+          "tipo": "PlantillaDeAcceso",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ADMIN, VENTAS, ATENCION, A_MEDIDA",
+          "descripcion": "ADMIN, VENTAS y ATENCION traen sus permisos; con A_MEDIDA se eligen uno por uno"
+        },
+        {
+          "nombre": "permisos",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo con A_MEDIDA"
+        },
+        {
+          "nombre": "todasLasSucursales",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo todasLasSucursales de la operación"
+        },
+        {
+          "nombre": "sucursales",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Obligatorias si no son todas"
         }
       ]
     },
@@ -72157,7 +75339,7 @@
           "tipo": "RolDelSocio",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Valores: ADMIN, VENTAS, ATENCION",
-          "descripcion": "Campo rol de la operación"
+          "descripcion": "El rol de 1.4.0. Para un usuario A_MEDIDA es el mas cercano por debajo de lo que puede; quien decide que mostrar tiene que leer `permisos`."
         },
         {
           "nombre": "estado",
@@ -72172,11 +75354,78 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo creadoEn de la operación"
+        },
+        {
+          "nombre": "plantilla",
+          "tipo": "PlantillaDeAcceso",
+          "requerido": false,
+          "validacion": "Valores: ADMIN, VENTAS, ATENCION, A_MEDIDA",
+          "descripcion": "ADMIN, VENTAS y ATENCION traen sus permisos; con A_MEDIDA se eligen uno por uno"
+        },
+        {
+          "nombre": "permisos",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo permisos de la operación"
+        },
+        {
+          "nombre": "todasLasSucursales",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo todasLasSucursales de la operación"
+        },
+        {
+          "nombre": "sucursales",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo sucursales de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "esMio",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Si es quien consulta"
+        },
+        {
+          "nombre": "acceso",
+          "tipo": "AccesoDeUsuario",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que informa identidad. SIN_DATO = no respondio; no es una negativa."
+        },
+        {
+          "nombre": "invitacionEnviada",
+          "tipo": [
+            "boolean",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo al invitar. false = ya tenia acceso y entra con su clave de siempre"
         }
       ]
     },
     "payloadEjemplo": {
-      "rol": "ADMIN"
+      "version": 0,
+      "rol": "ADMIN",
+      "permisos": [
+        {}
+      ],
+      "todasLasSucursales": true,
+      "sucursales": [
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      ]
     },
     "payloadRespuesta": {
       "representanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -72185,7 +75434,22 @@
       "correoEnmascarado": "valor",
       "rol": "ADMIN",
       "estado": "ACTIVO",
-      "creadoEn": "2026-10-20T14:30:00Z"
+      "creadoEn": "2026-10-20T14:30:00Z",
+      "plantilla": "ADMIN",
+      "permisos": [
+        {}
+      ],
+      "todasLasSucursales": true,
+      "sucursales": [
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      ],
+      "version": 0,
+      "esMio": true,
+      "acceso": {
+        "estado": {},
+        "invitacionVenceEn": {}
+      },
+      "invitacionEnviada": "valor"
     },
     "decisiones": [
       {
@@ -72203,7 +75467,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "AP-CU145-03 ROL_INSUFICIENTE",
+        "condicion": "AP-CU145-03 ROL_INSUFICIENTE · AP-CU145-11 PERMISO_NO_OTORGABLE",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -72215,7 +75479,7 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "AP-CU145-04 ULTIMO_ADMIN",
+        "condicion": "AP-CU145-04 ULTIMO_ADMIN · AP-CU145-12 VERSION_DESACTUALIZADA",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -72327,7 +75591,7 @@
           "tipo": "RolDelSocio",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Valores: ADMIN, VENTAS, ATENCION",
-          "descripcion": "Campo rol de la operación"
+          "descripcion": "El rol de 1.4.0. Para un usuario A_MEDIDA es el mas cercano por debajo de lo que puede; quien decide que mostrar tiene que leer `permisos`."
         },
         {
           "nombre": "estado",
@@ -72342,6 +75606,65 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo creadoEn de la operación"
+        },
+        {
+          "nombre": "plantilla",
+          "tipo": "PlantillaDeAcceso",
+          "requerido": false,
+          "validacion": "Valores: ADMIN, VENTAS, ATENCION, A_MEDIDA",
+          "descripcion": "ADMIN, VENTAS y ATENCION traen sus permisos; con A_MEDIDA se eligen uno por uno"
+        },
+        {
+          "nombre": "permisos",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo permisos de la operación"
+        },
+        {
+          "nombre": "todasLasSucursales",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo todasLasSucursales de la operación"
+        },
+        {
+          "nombre": "sucursales",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo sucursales de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "esMio",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Si es quien consulta"
+        },
+        {
+          "nombre": "acceso",
+          "tipo": "AccesoDeUsuario",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que informa identidad. SIN_DATO = no respondio; no es una negativa."
+        },
+        {
+          "nombre": "invitacionEnviada",
+          "tipo": [
+            "boolean",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo al invitar. false = ya tenia acceso y entra con su clave de siempre"
         }
       ]
     },
@@ -72355,7 +75678,22 @@
       "correoEnmascarado": "valor",
       "rol": "ADMIN",
       "estado": "ACTIVO",
-      "creadoEn": "2026-10-20T14:30:00Z"
+      "creadoEn": "2026-10-20T14:30:00Z",
+      "plantilla": "ADMIN",
+      "permisos": [
+        {}
+      ],
+      "todasLasSucursales": true,
+      "sucursales": [
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      ],
+      "version": 0,
+      "esMio": true,
+      "acceso": {
+        "estado": {},
+        "invitacionVenceEn": {}
+      },
+      "invitacionEnviada": "valor"
     },
     "decisiones": [
       {
@@ -72373,7 +75711,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "AP-CU145-03 ROL_INSUFICIENTE",
+        "condicion": "AP-CU145-03 ROL_INSUFICIENTE · AP-CU145-11 PERMISO_NO_OTORGABLE",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -72385,7 +75723,257 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "AP-CU145-04 ULTIMO_ADMIN",
+        "condicion": "AP-CU145-04 ULTIMO_ADMIN · AP-CU145-12 VERSION_DESACTUALIZADA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-reenviarInvitacionDelSocio",
+    "servicio": "publicidad",
+    "metodo": "POST",
+    "ruta": "/socios/{socioId}/usuarios/{representanteId}/reenvio",
+    "operationId": "reenviarInvitacionDelSocio",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Manda un enlace nuevo; el anterior deja de servir",
+    "explicacionNegocio": "Manda un enlace nuevo; el anterior deja de servir",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `reenviarInvitacionDelSocio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `socio_comercial` al invocar `reenviarInvitacionDelSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_reenviarInvitacionDelSocio",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "UsuarioDelSocio",
+      "campos": [
+        {
+          "nombre": "representanteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo representanteId de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Nombre de pila e inicial del apellido"
+        },
+        {
+          "nombre": "correoEnmascarado",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "p. ej. m***@d***.bo; nunca el correo completo"
+        },
+        {
+          "nombre": "rol",
+          "tipo": "RolDelSocio",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ADMIN, VENTAS, ATENCION",
+          "descripcion": "El rol de 1.4.0. Para un usuario A_MEDIDA es el mas cercano por debajo de lo que puede; quien decide que mostrar tiene que leer `permisos`."
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACTIVO, REVOCADO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "creadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadoEn de la operación"
+        },
+        {
+          "nombre": "plantilla",
+          "tipo": "PlantillaDeAcceso",
+          "requerido": false,
+          "validacion": "Valores: ADMIN, VENTAS, ATENCION, A_MEDIDA",
+          "descripcion": "ADMIN, VENTAS y ATENCION traen sus permisos; con A_MEDIDA se eligen uno por uno"
+        },
+        {
+          "nombre": "permisos",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo permisos de la operación"
+        },
+        {
+          "nombre": "todasLasSucursales",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo todasLasSucursales de la operación"
+        },
+        {
+          "nombre": "sucursales",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo sucursales de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "esMio",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Si es quien consulta"
+        },
+        {
+          "nombre": "acceso",
+          "tipo": "AccesoDeUsuario",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que informa identidad. SIN_DATO = no respondio; no es una negativa."
+        },
+        {
+          "nombre": "invitacionEnviada",
+          "tipo": [
+            "boolean",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo al invitar. false = ya tenia acceso y entra con su clave de siempre"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "representanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombre": "Ejemplo de texto",
+      "correoEnmascarado": "valor",
+      "rol": "ADMIN",
+      "estado": "ACTIVO",
+      "creadoEn": "2026-10-20T14:30:00Z",
+      "plantilla": "ADMIN",
+      "permisos": [
+        {}
+      ],
+      "todasLasSucursales": true,
+      "sucursales": [
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      ],
+      "version": 0,
+      "esMio": true,
+      "acceso": {
+        "estado": {},
+        "invitacionVenceEn": {}
+      },
+      "invitacionEnviada": "valor"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Usuario con el estado de su acceso",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso · AP-CU145-03 · AP-CU145-11",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe o es de otro socio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU145-01 USUARIO_YA_VINCULADO · la persona ya activo su acceso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU145-05 IDENTIDAD_NO_DISPONIBLE",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -73798,7 +77386,7 @@
           "tipo": "['string', 'null'] (date-time)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "3.0.0 · hasta cuando se puede confirmar la entrega"
+          "descripcion": "4.0.0 · hasta cuando se puede confirmar la entrega"
         },
         {
           "nombre": "sucursal",
@@ -73808,7 +77396,7 @@
           ],
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "3.0.0 · nombre de la sucursal elegida para retirar"
+          "descripcion": "4.0.0 · nombre de la sucursal elegida para retirar"
         }
       ]
     },
@@ -75846,7 +79434,7 @@
           "tipo": "RolDelSocio",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Valores: ADMIN, VENTAS, ATENCION",
-          "descripcion": "Campo rol de la operación"
+          "descripcion": "El rol de 1.4.0. Para un usuario A_MEDIDA es el mas cercano por debajo de lo que puede; quien decide que mostrar tiene que leer `permisos`."
         },
         {
           "nombre": "estadoSocio",

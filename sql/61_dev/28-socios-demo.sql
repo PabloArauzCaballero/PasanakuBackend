@@ -85,6 +85,11 @@ BEGIN
   END IF;
 END $siembra$;
 
+-- SINTETICO · E7 (CU-165): el paquete GENERAL (sin topes) de la semilla de reglas. R-PUB-31: con expediente no se publica sin paquete vigente. Si la migración ya le asignó uno, no escribe nada.
+INSERT INTO paquete_asignado_socio (id, socio_comercial_id, paquete_socio_id, clave_idempotencia, vigente_desde)
+SELECT '5a5d0000-0000-4000-8000-0000000000d1', '5a5d0000-0000-4000-8000-0000000000a1', 'e7000000-0000-4000-8000-000000000001', 'demo:paquete:1', now()
+ WHERE NOT EXISTS (SELECT 1 FROM paquete_asignado_socio WHERE socio_comercial_id = '5a5d0000-0000-4000-8000-0000000000a1' AND vigente_hasta IS NULL);
+
 -- SINTETICO · un producto PUBLICADA y uno BORRADOR, en BOB (precio de forma, no un parámetro comercial).
 DO $siembra$
 BEGIN
@@ -105,3 +110,21 @@ BEGIN
     ON CONFLICT (id) DO NOTHING;
   END IF;
 END $siembra$;
+
+-- SINTETICO · expediente APROBADO de los tres aliados de demostración (semilla 21). La tienda solo muestra y vende lo de un negocio verificado (R-PUB-12): sin esto sus productos no aparecen.
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO expediente_kyb_socio (id, socio_comercial_id, estado, cribado_id, resultado_cribado, kyc_representante_aprobado, abierto_por, resuelto_por, resuelto_en, clave_idempotencia, creado_en, actualizado_en) VALUES
+      ('5a5d0000-0000-4000-8000-0000000001e1', 'c47a0000-0000-4000-8000-0000000000a1', 'APROBADO', '5a5d0000-0000-4000-8000-0000000001f1', 'SIN_COINCIDENCIA', TRUE, '5a5d0000-0000-4000-8000-000000000004', '5a5d0000-0000-4000-8000-000000000005', now(), 'demo-aliado-expediente-001', now(), now()),
+      ('5a5d0000-0000-4000-8000-0000000001e2', 'c47a0000-0000-4000-8000-0000000000a2', 'APROBADO', '5a5d0000-0000-4000-8000-0000000001f2', 'SIN_COINCIDENCIA', TRUE, '5a5d0000-0000-4000-8000-000000000004', '5a5d0000-0000-4000-8000-000000000005', now(), 'demo-aliado-expediente-002', now(), now()),
+      ('5a5d0000-0000-4000-8000-0000000001e3', 'c47a0000-0000-4000-8000-0000000000a3', 'APROBADO', '5a5d0000-0000-4000-8000-0000000001f3', 'SIN_COINCIDENCIA', TRUE, '5a5d0000-0000-4000-8000-000000000004', '5a5d0000-0000-4000-8000-000000000005', now(), 'demo-aliado-expediente-003', now(), now())
+    ON CONFLICT (id) DO NOTHING;
+  END IF;
+END $siembra$;
+
+-- SINTETICO · el paquete GENERAL de los tres aliados de demostración: con expediente no se publica sin paquete vigente (R-PUB-31). Si ya tienen uno, no escribe nada.
+INSERT INTO paquete_asignado_socio (id, socio_comercial_id, paquete_socio_id, clave_idempotencia, vigente_desde)
+SELECT ('5a5d0000-0000-4000-8000-0000000001d' || n)::uuid, ('c47a0000-0000-4000-8000-0000000000a' || n)::uuid, 'e7000000-0000-4000-8000-000000000001', 'demo:paquete:aliado:' || n, now()
+  FROM generate_series(1, 3) AS n
+ WHERE NOT EXISTS (SELECT 1 FROM paquete_asignado_socio p WHERE p.socio_comercial_id = ('c47a0000-0000-4000-8000-0000000000a' || n)::uuid AND p.vigente_hasta IS NULL);

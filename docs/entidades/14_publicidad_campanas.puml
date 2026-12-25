@@ -355,9 +355,93 @@ package "Creatividad y moderacion" {
     - socioComercialId: UUID
     - usuarioId: UUID
     - estado: String <<ACTIVO | REVOCADO>>
-    - rol: String <<ADMIN | VENTAS | ATENCION>>
+    - rol: String <<ADMIN | VENTAS | ATENCION | A_MEDIDA>>
+    - alcanceSucursales: String <<TODAS | ELEGIDAS>>
     - registradoPor: UUID
     - creadoEn: DateTime
+    - version: Integer
+  }
+
+  class PermisoUsuarioSocio {
+    - id: UUID
+    - representanteSocioComercialId: UUID
+    - permiso: String <<PRODUCTOS_VER | PRODUCTOS_EDITAR | PRODUCTOS_PUBLICAR | SUCURSALES_VER | SUCURSALES_GESTIONAR | VENTAS_VER | VENTAS_ENTREGAR | BILLETERA_VER | BILLETERA_RETIRAR | RESENAS_VER | RESENAS_RESPONDER | SUGERENCIAS_VER | SUGERENCIAS_GESTIONAR | CHAT_ATENDER | ANALITICA_VER | PERFIL_VER | PERFIL_EDITAR | PUBLICIDAD_GESTIONAR | USUARIOS_ADMINISTRAR>>
+    - otorgadoPor: UUID
+    - otorgadoEn: DateTime
+    - revocadoPor: UUID
+    - revocadoEn: DateTime
+  }
+
+  class SucursalUsuarioSocio {
+    - id: UUID
+    - representanteSocioComercialId: UUID
+    - sucursalId: UUID
+    - otorgadoPor: UUID
+    - otorgadoEn: DateTime
+    - revocadoPor: UUID
+    - revocadoEn: DateTime
+  }
+
+  class BeneficiarioFinalSocio {
+    - id: UUID
+    - socioComercialId: UUID
+    - nombre: String
+    - documento: String
+    - criterio: String <<PARTICIPACION | CONTROL | ALTA_GERENCIA>>
+    - porcentaje: Decimal
+    - expuestoPoliticamente: Boolean
+    - cribadoId: UUID
+    - resultadoCribado: String <<SIN_COINCIDENCIA | COINCIDENCIA_POTENCIAL | CONFIRMADA | DESCARTADA>>
+    - declaradoPor: UUID
+    - declaradoEn: DateTime
+    - sustituidoEn: DateTime
+  }
+
+  class ActuacionExpedienteKyb {
+    - id: UUID
+    - socioComercialId: UUID
+    - realizadaPor: UUID
+    - tipo: String <<DATOS | DOCUMENTO | REPRESENTANTE | BENEFICIARIOS | ENVIO_A_REVISION | CRIBADO | DECISION>>
+    - realizadaEn: DateTime
+  }
+
+  class PaqueteSocio <<AR>> {
+    - id: UUID
+    - codigo: String
+    - nombre: String
+    - descripcion: String
+    - maxProductos: Integer
+    - maxSucursales: Integer
+    - maxUsuarios: Integer
+    - incluyeChat: Boolean
+    - incluyePublicidad: Boolean
+    - incluyeImportacion: Boolean
+    - todasLasCategorias: Boolean
+    - estado: String <<ACTIVO | RETIRADO>>
+    - version: Integer
+    - creadoPor: UUID
+    - creadoEn: DateTime
+    - actualizadoPor: UUID
+    - actualizadoEn: DateTime
+  }
+
+  class PaqueteSocioCategoria {
+    - id: UUID
+    - paqueteSocioId: UUID
+    - categoriaId: UUID
+    - agregadaEn: DateTime
+    - retiradaEn: DateTime
+  }
+
+  class PaqueteAsignadoSocio {
+    - id: UUID
+    - socioComercialId: UUID
+    - paqueteSocioId: UUID
+    - asignadoPor: UUID
+    - motivo: String
+    - claveIdempotencia: String
+    - vigenteDesde: DateTime
+    - vigenteHasta: DateTime
   }
 
   class ImportacionCatalogo <<AR>> {
@@ -750,6 +834,9 @@ entity "compra_a_aliado" as compali {
   # sucursal_socio_id : UUID <<FK, IDX, NULL>>
   entregada_en : TIMESTAMPTZ <<NULL>>
   # entregada_por : UUID <<FK, NULL>>
+  cancelacion_pedida_en : TIMESTAMPTZ <<NULL>>
+  intentos_de_cierre : INTEGER <<NULL>>
+  proximo_intento_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "sucursal_socio" as sucsoc {
@@ -808,8 +895,99 @@ entity "representante_socio_comercial" as repsoc {
   # usuario_id : UUID <<FK, IDX>>
   estado : VARCHAR(10) <<CK>>
   rol : VARCHAR(10) <<CK, NULL>>
+  alcance_sucursales : VARCHAR(10) <<CK, NULL>>
   # registrado_por : UUID <<FK>>
   creado_en : TIMESTAMPTZ
+  version : INTEGER <<NULL>>
+}
+
+entity "permiso_usuario_socio" as perusu {
+  * id : UUID <<PK>>
+  --
+  # representante_socio_comercial_id : UUID <<FK, IDX>>
+  permiso : VARCHAR(30) <<CK>>
+  # otorgado_por : UUID <<FK>>
+  otorgado_en : TIMESTAMPTZ
+  # revocado_por : UUID <<FK, NULL>>
+  revocado_en : TIMESTAMPTZ <<NULL>>
+}
+
+entity "sucursal_usuario_socio" as sucusu {
+  * id : UUID <<PK>>
+  --
+  # representante_socio_comercial_id : UUID <<FK, IDX>>
+  sucursal_id : UUID <<polimorfica, IDX>>
+  # otorgado_por : UUID <<FK>>
+  otorgado_en : TIMESTAMPTZ
+  # revocado_por : UUID <<FK, NULL>>
+  revocado_en : TIMESTAMPTZ <<NULL>>
+}
+
+entity "beneficiario_final_socio" as benfin {
+  * id : UUID <<PK>>
+  --
+  # socio_comercial_id : UUID <<FK, IDX>>
+  nombre : VARCHAR(150)
+  documento : VARCHAR(20)
+  criterio : VARCHAR(15) <<CK>>
+  porcentaje : DECIMAL(5,2) <<NULL>>
+  expuesto_politicamente : BOOLEAN
+  cribado_id : UUID <<NULL, polimorfica>>
+  resultado_cribado : VARCHAR(25) <<CK, NULL>>
+  # declarado_por : UUID <<FK>>
+  declarado_en : TIMESTAMPTZ
+  sustituido_en : TIMESTAMPTZ <<NULL>>
+}
+
+entity "actuacion_expediente_kyb" as actkyb {
+  * id : UUID <<PK>>
+  --
+  # socio_comercial_id : UUID <<FK, IDX>>
+  # realizada_por : UUID <<FK>>
+  tipo : VARCHAR(20) <<CK>>
+  realizada_en : TIMESTAMPTZ
+}
+
+entity "paquete_socio" as paqsoc {
+  * id : UUID <<PK>>
+  --
+  codigo : VARCHAR(40) <<UQ>>
+  nombre : VARCHAR(60)
+  descripcion : VARCHAR(300)
+  max_productos : INTEGER <<NULL>>
+  max_sucursales : INTEGER <<NULL>>
+  max_usuarios : INTEGER <<NULL>>
+  incluye_chat : BOOLEAN
+  incluye_publicidad : BOOLEAN
+  incluye_importacion : BOOLEAN
+  todas_las_categorias : BOOLEAN
+  estado : VARCHAR(10) <<CK>>
+  version : INTEGER
+  # creado_por : UUID <<FK, NULL>>
+  creado_en : TIMESTAMPTZ
+  # actualizado_por : UUID <<FK, NULL>>
+  actualizado_en : TIMESTAMPTZ <<NULL>>
+}
+
+entity "paquete_socio_categoria" as paqcat {
+  * id : UUID <<PK>>
+  --
+  # paquete_socio_id : UUID <<FK, IDX>>
+  # categoria_id : UUID <<FK, IDX>>
+  agregada_en : TIMESTAMPTZ
+  retirada_en : TIMESTAMPTZ <<NULL>>
+}
+
+entity "paquete_asignado_socio" as paqasi {
+  * id : UUID <<PK>>
+  --
+  # socio_comercial_id : UUID <<FK, IDX>>
+  # paquete_socio_id : UUID <<FK, IDX>>
+  # asignado_por : UUID <<FK, NULL>>
+  motivo : VARCHAR(300) <<NULL>>
+  clave_idempotencia : VARCHAR(100) <<UQ>>
+  vigente_desde : TIMESTAMPTZ
+  vigente_hasta : TIMESTAMPTZ <<NULL>>
 }
 
 entity "expediente_kyb_socio" as expkyb {
@@ -827,6 +1005,7 @@ entity "expediente_kyb_socio" as expkyb {
   clave_idempotencia : VARCHAR(100) <<UQ>>
   creado_en : TIMESTAMPTZ
   actualizado_en : TIMESTAMPTZ
+  version : INTEGER <<NULL>>
 }
 
 entity "documento_socio_comercial" as docsoc {
@@ -1046,6 +1225,14 @@ sociocom ||--o{ sugsoc : "recibe"
 compali ||--o{ sugsoc : "habilita"
 sociocom ||--o| expkyb : "se verifica con"
 sociocom ||--o{ docsoc : "respalda con"
+sociocom ||--o{ benfin : "lo controla"
+sociocom ||--o{ actkyb : "quien cargo que"
+sociocom ||--o{ paqasi : "opera con"
+paqsoc ||--o{ paqasi : "se habilita en"
+paqsoc ||--o{ paqcat : "admite"
+catcom ||--o{ paqcat : "se vende en"
+repsoc ||--o{ perusu : "puede"
+repsoc ||--o{ sucusu : "trabaja en"
 sociocom ||--o{ impcat : "carga"
 sociocom ||--o{ sucsoc : "atiende en"
 sucsoc ||--o{ compali : "se retira en"
@@ -1113,6 +1300,36 @@ note bottom of repsoc
   MKT Ola 2 (CU-145, D14): rol del usuario en el
   portal del socio (ADMIN | VENTAS | ATENCION). NULL
   = representante anterior a la Ola 2, sin portal.
+end note
+
+note bottom of perusu
+  E7 (CU-145): permisos por accion de un usuario con rol
+  A_MEDIDA. ADMIN, VENTAS y ATENCION son plantillas: sus
+  permisos salen del rol y no se copian aca. Sin DELETE:
+  quitar un permiso lo marca revocado (R-PUB-33).
+end note
+
+note bottom of sucusu
+  E7: las sucursales de un usuario con alcance ELEGIDAS.
+  Cada una es una sucursal de su mismo negocio (R-PUB-33).
+end note
+
+note bottom of benfin
+  E7 (CU-143): beneficiario final en cascada (D.S. 4904,
+  art. 17): participacion, control por otros medios o
+  maximo cargo gerencial. Una declaracion nueva sustituye
+  a la anterior, que no se borra (R-PUB-34).
+end note
+
+note bottom of actkyb
+  E7: quien cargo que del expediente. APPEND_ONLY. Quien
+  cargo algo no lo aprueba (R-PUB-30).
+end note
+
+note bottom of paqasi
+  E7: el paquete vigente del socio. Uno solo a la vez, y
+  solo con el socio ACTIVO (R-PUB-31). Los topes los exige
+  la base (R-PUB-32).
 end note
 
 note bottom of expkyb

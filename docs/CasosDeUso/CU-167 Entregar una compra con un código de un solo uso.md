@@ -16,7 +16,7 @@ normas: [Regla 91 (dinero), NIST SP 800-63B-4]
 
 ## Actores y disparador
 
-- **Actor principal:** un usuario `ADMIN` o `VENTAS` del socio, en el mostrador.
+- **Actor principal:** un usuario del socio con el permiso `VENTAS_ENTREGAR` (lo tienen `ADMIN` y `VENTAS`), en el mostrador.
 - **Actor secundario:** quien compró, que muestra el código o su QR en la app.
 - **Sistema:** el trabajo que retoma los pagos que núcleo no pudo asentar.
 - **Disparador:** «Mostrar código» en la app y «Confirmar entrega» en Ventas del portal.
@@ -24,7 +24,8 @@ normas: [Regla 91 (dinero), NIST SP 800-63B-4]
 ## Precondiciones
 
 1. La [[compra_a_aliado]] está `RETENIDA` y su retención no venció.
-2. El usuario del negocio tiene un [[representante_socio_comercial]] `ACTIVO` con rol `ADMIN` o `VENTAS`.
+2. El usuario del negocio tiene un [[representante_socio_comercial]] `ACTIVO` con `VENTAS_ENTREGAR`, y la sucursal de
+   la compra le toca. Una compra sin sucursal la confirma solo quien trabaja en todas.
 
 ## Flujo principal
 
@@ -49,10 +50,11 @@ normas: [Regla 91 (dinero), NIST SP 800-63B-4]
 | 3a | El código no coincide | 422 `AP-CU167-02` con los intentos que quedan; el intento queda contado aunque se rechace |
 | 3b | Venció, se anuló o nunca se pidió | 422 `AP-CU167-03` |
 | 3c | Quinto intento fallido | 422 `AP-CU167-04`; quien compró tiene que pedir otro |
-| 3d | Rol `ATENCION` | 403 `AP-CU167-06` |
-| 3e | La compra es de otro negocio, o la persona no lo representa | 404, sin contar por qué |
+| 3d | Rol `ATENCION`, o ve las ventas sin poder entregarlas | 403 `AP-CU167-06`, también por la ruta en desuso |
+| 3e | La compra es de otro negocio o de una sucursal que no le toca, o la persona no representa al negocio | 404, sin contar por qué |
+| 3f | Quien compró pidió cancelarla | 422 `AP-CU139-06`; desde ese momento no se entrega |
 | 4a | Dos personas confirman a la vez con el mismo código | Una lo usa; la otra ve la compra ya confirmada. Un solo pago |
-| 5a | Núcleo no responde | 503; la entrega ya quedó confirmada y el trabajo programado termina el pago |
+| 5a | Núcleo no responde | 503; la entrega ya quedó confirmada y el trabajo programado termina el pago. Cada fallo duplica la espera de esa compra (tope 30 minutos), sin frenar a las demás; desde el octavo se avisa como error |
 
 ## Postcondiciones
 
@@ -61,7 +63,7 @@ normas: [Regla 91 (dinero), NIST SP 800-63B-4]
 
 ## Contrato · `openapi/publicidad.yaml`
 
-Publicidad 3.0.0: `emitirCodigoDeEntrega` (`PARTICIPANTE`), `confirmarEntregaDeVenta`
+Publicidad 4.0.0: `emitirCodigoDeEntrega` (`PARTICIPANTE`), `confirmarEntregaDeVenta`
 (`PORTAL_SOCIO`) y `confirmarEntregaDeCompra` en desuso, que exige el mismo código.
 
 ```ts
@@ -86,7 +88,7 @@ export const ErroresCU167 = {
 | `CODIGO_VENCIDO` | No hay un código vigente: venció, se anuló o no se pidió |
 | `CODIGO_BLOQUEADO` | Se agotaron los intentos de ese código |
 | `CODIGO_NO_DISPONIBLE` | El servicio no tiene configurado el secreto con el que protege los códigos |
-| `ROL_INSUFICIENTE` | El rol del usuario en el negocio no confirma entregas |
+| `ROL_INSUFICIENTE` | El usuario no tiene `VENTAS_ENTREGAR` en ese negocio |
 
 ## Descomposición atómica
 
@@ -102,7 +104,7 @@ export const ErroresCU167 = {
 
 | Emite | Dispara | Exige |
 | --- | --- | --- |
-| `nucleo_financiero.pago_a_aliado_asentado` | `ReintentoDePagos`, cada minuto, sobre las `ENTREGA_CONFIRMADA` sin pagar | `PARTICIPANTE` dueño de la compra (emite) · `PORTAL_SOCIO` con `ADMIN`/`VENTAS` (confirma) |
+| `nucleo_financiero.pago_a_aliado_asentado` | `ReintentoDePagos`, cada minuto, sobre las `ENTREGA_CONFIRMADA` sin pagar y las cancelaciones sin liberar | `PARTICIPANTE` dueño de la compra (emite) · `PORTAL_SOCIO` con `VENTAS_ENTREGAR` en esa sucursal (confirma) |
 
 ## Interfaz
 
@@ -148,6 +150,11 @@ Entonces la entrega se confirma y el código no queda guardado en la base
 Dada una compra a la que le quedan dos minutos de retención
 Cuando quien compró pide el código
 Entonces el código vence con la compra, y una compra vencida ya no lo emite
+
+Escenario: confirmar una entrega de otra sucursal
+Dado un usuario limitado a una sucursal
+Cuando mira las ventas o confirma una entrega de otra
+Entonces no la ve, recibe 404 y el código sigue sin usar
 ```
 
 ## Ver también

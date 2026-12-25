@@ -55,6 +55,9 @@ COMUNES = {
 # de aca. Ahi los pone el almacen de secretos, y el servicio no levanta sin ellos.
 DE_DESARROLLO = {
     "SEGURIDAD_PIMIENTA": "pimienta-local-no-es-la-de-produccion",
+    # nucleo-financiero · pimienta del HMAC del numero de cuenta de un negocio (CU-149, HuellaDeCuenta). Faltaba en todos
+    # los compose (brecha B-L2-3): registrar la cuenta respondia 503 y ningun negocio se podia aprobar (E7, C12).
+    "SOCIOS_CUENTAS_PIMIENTA": "pimienta-local-de-cuentas-de-socio-no-es-la-de-produccion",
     # Llaves del secreto TOTP (identidad, F1.S3.M2): formato "<version>:<llave de 32+>". Valor de
     # desarrollo a la vista a proposito; en el desplegado lo pone el almacen de secretos.
     "MFA_LLAVES": "1:llave-local-mfa-no-es-la-de-produccion-0001",
@@ -199,6 +202,7 @@ DE_DESARROLLO = {
     "SOCIOS_KYB_NIVEL_KYC_MINIMO": "INTERMEDIO",
     # CU-167: con esto se protege la huella del codigo de entrega. Valor de DESARROLLO, publico a proposito.
     "PUBLICIDAD_ENTREGA_PEPPER": "solo-desarrollo-local-no-es-un-secreto-0001",
+    "SOCIOS_KYB_UMBRAL_PARTICIPACION": "20",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
     # H4.S1.M1: el arbol 9 sintetico se retiro; las tres cuentas logicas del fondo, el pozo y el desembolso mapean al plan MINIMO
     # real (mismos defaults que el application.yml de nucleo-financiero). El plan no tiene cuentas en USD: vacio = se rechaza.
@@ -342,7 +346,7 @@ VARIABLES_SIN_PLACEHOLDER = {
     # nucleo-financiero · clave de su cuenta de servicio (ConfiguracionDeSocios: `@Value` con omision
     # ${NUCLEO_FINANCIERO_SERVICIO_CLAVE:}); el yml nombra telefono y semilla pero no la clave. Sin ella la cuenta queda
     # a medias y la billetera del socio responde 503 AP-CU148-02 (visto en TEST el 2026-12-08).
-    "nucleo-financiero": ["NUCLEO_FINANCIERO_SERVICIO_CLAVE"],
+    "nucleo-financiero": ["NUCLEO_FINANCIERO_SERVICIO_CLAVE", "SOCIOS_CUENTAS_PIMIENTA"],
     # notificaciones · push (ConfiguracionDePush, PR #642): interruptor + proveedor + credenciales de FCM HTTP v1.
     "notificaciones": [
         "APORTAYA_NOTIFICACIONES_PUSH_HABILITADO",
@@ -394,6 +398,8 @@ DE_ENTORNO = {
     "ARCHIVOS_USUARIO": "${ARCHIVOS_USUARIO}",
     "ARCHIVOS_CLAVE": "${ARCHIVOS_CLAVE}",
     "SEGURIDAD_PIMIENTA": "${SEGURIDAD_PIMIENTA}",
+    # Vacia = registrar la cuenta de un negocio responde 503 y no escribe (falla cerrado); el resto del servicio arranca.
+    "SOCIOS_CUENTAS_PIMIENTA": "${SOCIOS_CUENTAS_PIMIENTA:-}",
     # Llaves del secreto TOTP (identidad, F1.S3.M2). Se cargan en Coolify desde el almacen de
     # secretos; sin ellas identidad NO arranca (regla 90.3.4). Nunca un valor en el repositorio.
     "MFA_LLAVES": "${MFA_LLAVES}",
@@ -536,6 +542,7 @@ DE_ENTORNO = {
     # CU-167 · secreto de los codigos de entrega (32 caracteres o mas). Vacio: el servicio arranca y las entregas responden
     # 503 AP-CU167-05 (falla cerrado). Cambiarlo solo anula los codigos vigentes, que duran 10 minutos.
     "PUBLICIDAD_ENTREGA_PEPPER": "${PUBLICIDAD_ENTREGA_PEPPER:-}",
+    "SOCIOS_KYB_UMBRAL_PARTICIPACION": "${SOCIOS_KYB_UMBRAL_PARTICIPACION:-20}",
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encenderlo exige cargar antes
     # sus parametros financieros, que no tienen valor por defecto: sin ellos garantia no arranca (F3.L2.M14).
     "MODELO_A_HABILITADO": "${MODELO_A_HABILITADO:-false}",

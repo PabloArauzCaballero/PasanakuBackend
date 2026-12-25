@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.socios.aplicacion;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Set;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,10 +19,16 @@ public class ConfiguracionDeSocios {
 
     private final List<String> documentosObligatorios;
     private final String nivelKycMinimo;
+    private final BigDecimal umbralDeParticipacion;
 
     public ConfiguracionDeSocios(
             @Value("${aportaya.socios.kyb.documentos-obligatorios}") List<String> documentosObligatorios,
-            @Value("${aportaya.socios.kyb.nivel-kyc-minimo}") String nivelKycMinimo) {
+            @Value("${aportaya.socios.kyb.nivel-kyc-minimo}") String nivelKycMinimo,
+            @Value("${aportaya.socios.kyb.umbral-participacion}") BigDecimal umbralDeParticipacion) {
+        if (umbralDeParticipacion.signum() <= 0 || umbralDeParticipacion.compareTo(new BigDecimal("100")) > 0) {
+            throw new IllegalStateException("aportaya.socios.kyb.umbral-participacion: va de 0 a 100");
+        }
+        this.umbralDeParticipacion = umbralDeParticipacion;
         for (String d : documentosObligatorios) {
             if (!DOCUMENTOS.contains(d.trim())) {
                 throw new IllegalStateException("aportaya.socios.kyb.documentos-obligatorios: tipo desconocido " + d);
@@ -44,5 +51,10 @@ public class ConfiguracionDeSocios {
     public boolean kycAlcanza(String nivel) {
         int i = NIVELES.indexOf(nivel);
         return i >= 0 && i >= NIVELES.indexOf(nivelKycMinimo);
+    }
+
+    /** Desde que porcentaje un socio de la empresa es beneficiario final (D.S. 4904, art. 17: 20). */
+    public BigDecimal umbralDeParticipacion() {
+        return umbralDeParticipacion;
     }
 }

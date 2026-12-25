@@ -1,0 +1,52 @@
+  clave_dev.py rc=0: Dispositivo 08436974… marcado como de confianza.
+  operadores sinteticos listos: SINT-E7-CAR, SINT-E7-APR
+  carga POST /sesiones X-Request-Id=3ba8f84a-a1e9-4c4c-92d6-24196a2bf7a9
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "8d84a808-46ed-4c1c-b593-9fc7d645a169", "expiraEn": "2026-12-25T08:55:59.280075Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  aprueba POST /sesiones X-Request-Id=f11a7527-c219-45e4-8f07-b39037f5abfa
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "cd6164a6-4ada-41aa-a550-9425e8f27d66", "expiraEn": "2026-12-25T08:55:59.644326Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+
+== 1. abrir el expediente (la API existe; el backoffice no la llama: C1)
+   POST /socios/expedientes X-Request-Id=7549799e-86e1-49f2-93f4-3c43048a085f Idempotency-Key=c95274de-fb9b-4993-9558-1b0bf808b836
+    pedido: {"razonSocial": "Negocio Sintetico 64439800", "nit": "164439800", "matriculaSeprec": "SEP-64439800", "domicilioLegal": "Calle Ficticia 123", "emailContacto": "n64439800@ejemplo.invalid"}
+    -> 201 {"socioId": "ab17f3da-935d-410c-b9f7-4066a00ff749", "razonSocial": "Negocio Sintetico 64439800", "nit": "164439800", "matriculaSeprec": "SEP-64439800", "domicilioLegal": "Calle Ficticia 123", "estadoSocio": "POSTULADO", "estado": "BORRADOR", "documentos": [], "representanteLegal": null, "cribado": null, "cuentaBancaria": null, "faltantes": ["DOCUMENTO_NIT", "DOCUMENTO_MATRICULA_SEPREC", "DOCUMENTO_PODER_RE
+
+== 2. documentos
+   POST /socios/expedientes/ab17f3da-935d-410c-b9f7-4066a00ff749/documentos X-Request-Id=dacd178d-4599-4044-8937-01a1a7737287 Idempotency-Key=a3c8f1dd-940f-429f-9d46-c3e03ef26286
+    pedido: "<multipart>"
+    -> 400 {"codigo": "AP-VAL-02", "mensaje": "Revisa el formato de los datos enviados.", "trazaId": "dacd178d-4599-4044-8937-01a1a7737287"}
+   POST /socios/expedientes/ab17f3da-935d-410c-b9f7-4066a00ff749/documentos X-Request-Id=b3ac2dca-734f-4d34-a288-64d5fd0b4220 Idempotency-Key=f3273aa0-9e89-4fdd-8e35-98559c2d08d1
+    pedido: "<multipart>"
+    -> 400 {"codigo": "AP-VAL-02", "mensaje": "Revisa el formato de los datos enviados.", "trazaId": "b3ac2dca-734f-4d34-a288-64d5fd0b4220"}
+   POST /socios/expedientes/ab17f3da-935d-410c-b9f7-4066a00ff749/documentos X-Request-Id=6cf7369f-688a-4952-b24b-6b942ca488e1 Idempotency-Key=6d8e0a05-fd2a-48de-965c-6bc8784bb916
+    pedido: "<multipart>"
+    -> 400 {"codigo": "AP-VAL-02", "mensaje": "Revisa el formato de los datos enviados.", "trazaId": "6cf7369f-688a-4952-b24b-6b942ca488e1"}
+
+== 3. representante legal: hay que conocer su UUID (C2). Se toma de la base
+   PUT /socios/expedientes/ab17f3da-935d-410c-b9f7-4066a00ff749/representante-legal X-Request-Id=f8fd692d-4add-463a-a664-d0dc6c91694c Idempotency-Key=8b869eaa-5d5e-4ab4-93be-21d3fb7a1aca
+    pedido: {"usuarioId": "5a5d0000-0000-4000-8000-000000000001"}
+    -> 503 {"codigo": "AP-CU143-08", "mensaje": "Un servicio que necesitamos para verificar al socio no respondio. Proba de nuevo.", "detalle": {}, "trazaId": "f8fd692d-4add-463a-a664-d0dc6c91694c"}
+
+== 4. cribado (C3)
+   POST /socios/expedientes/ab17f3da-935d-410c-b9f7-4066a00ff749/cribado X-Request-Id=e8ceb7de-649e-4f93-9a01-3235538e7ef7 Idempotency-Key=45f26106-1c31-4d42-93d4-3e8d90c332df
+    pedido: {}
+    -> 409 {"codigo": "AP-CU143-05", "mensaje": "Antes del cribado hay que designar al representante legal.", "detalle": {"faltantes": ["REPRESENTANTE_LEGAL"]}, "trazaId": "e8ceb7de-649e-4f93-9a01-3235538e7ef7"}
+
+== 5. cuenta del negocio y su verificacion
+   PUT /billeteras-de-socio/ab17f3da-935d-410c-b9f7-4066a00ff749/cuenta-bancaria X-Request-Id=f5acca2f-0601-4d73-bea9-4dbf2d7dc9c4 Idempotency-Key=b26f2aba-9697-4ef5-bb55-b54facaf5a3b
+    pedido: {"entidadFinanciera": "Banco Sintetico", "numeroCuenta": "<enmascarado>", "titularNombre": "<enmascarado>", "titularDocumento": "<enmascarado>"}
+    -> 503 {"codigo": "AP-CU148-02", "mensaje": "El registro de la cuenta del negocio no esta disponible por ahora. Volve a intentar en unos minutos.", "trazaId": "f5acca2f-0601-4d73-bea9-4dbf2d7dc9c4"}
+   POST /billeteras-de-socio/ab17f3da-935d-410c-b9f7-4066a00ff749/cuenta-bancaria/verificacion X-Request-Id=6b51fc7b-6916-4219-b616-4d4f907a930b Idempotency-Key=acbe56bb-e459-4578-bdb6-50198d5839bc
+    pedido: {"decision": "VERIFICAR"}
+    -> 404 {"codigo": "AP-CU148-03", "mensaje": "Ese socio no tiene una cuenta del negocio registrada.", "trazaId": "6b51fc7b-6916-4219-b616-4d4f907a930b"}
+
+== 6. aprobar
+   POST /socios/expedientes/ab17f3da-935d-410c-b9f7-4066a00ff749/decision X-Request-Id=c9ea0a42-4b4e-4605-9f0a-9bbc5be45297 Idempotency-Key=aa51848e-1c08-4d07-b08c-d8ff6faa1957
+    pedido: {"decision": "APROBAR"}
+    -> 409 {"codigo": "AP-CU143-05", "mensaje": "Al expediente le falta algo para aprobarlo.", "detalle": {"faltantes": ["DOCUMENTO_NIT", "DOCUMENTO_MATRICULA_SEPREC", "DOCUMENTO_PODER_REPRESENTANTE", "REPRESENTANTE_LEGAL", "KYC_REPRESENTANTE", "CRIBADO", "CUENTA_BANCARIA_VERIFICADA"]}, "trazaId": "c9ea0a42-4b4e-4605-9f0a-9bbc5be45297"}
+
+== 7. credenciales en un socio ya ACTIVO de la semilla (se saltea el corte anterior): correo SIN cuenta (C6)
+   POST /socios/5a5d0000-0000-4000-8000-0000000000a1/usuarios X-Request-Id=a49ff3f7-d36e-4311-a69a-cd5f9a7461ba Idempotency-Key=ceec8a68-7b60-454e-b436-371de270622b
+    pedido: {"correo": "<enmascarado>", "nombre": "<enmascarado>", "rol": "ADMIN"}
+    -> 503 {"codigo": "AP-CU145-05", "mensaje": "No pudimos enviar la invitacion ahora. Proba de nuevo en unos minutos.", "detalle": {}, "trazaId": "a49ff3f7-d36e-4311-a69a-cd5f9a7461ba"}

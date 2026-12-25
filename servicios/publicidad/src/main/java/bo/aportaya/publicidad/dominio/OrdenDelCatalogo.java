@@ -19,7 +19,7 @@ public enum OrdenDelCatalogo {
     PRECIO_DESC(2),
     /** {@code promedio DESC, cantidad DESC, id DESC}; las ofertas sin resenas van al final. */
     MEJOR_CALIFICADOS(3),
-    /** {@code metros ASC, id ASC} hasta la sucursal activa mas cercana (3.0.0); exige ubicacion. */
+    /** {@code metros ASC, id ASC} hasta la sucursal activa mas cercana (4.0.0); exige ubicacion. */
     CERCANIA(2);
 
     /** AP-CU140-01 · ORDEN_NO_ADMITIDO. */

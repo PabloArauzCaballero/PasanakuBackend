@@ -50,8 +50,10 @@ public class CribadoPorHttp implements CribadoDeCumplimiento {
         cuerpo.put("referenciaId", pedido.socioId().toString());
         cuerpo.put("razonSocial", pedido.razonSocial());
         cuerpo.put("nit", pedido.nit());
-        if (pedido.representanteUsuarioId() != null) {
-            cuerpo.put("representanteUsuarioId", pedido.representanteUsuarioId().toString());
+        cuerpo.put("representanteUsuarioId", pedido.personaId().toString());
+        cuerpo.put("representanteNombre", pedido.personaNombre());
+        if (pedido.personaDocumento() != null) {
+            cuerpo.put("representanteDocumento", pedido.personaDocumento());
         }
         JsonNode r;
         try {

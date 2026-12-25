@@ -8,6 +8,8 @@ import bo.aportaya.publicidad.dominio.Sucursal;
 import bo.aportaya.publicidad.infraestructura.PerfilDeSocioRepositorio;
 import bo.aportaya.publicidad.infraestructura.SucursalesRepositorio;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
+import bo.aportaya.publicidad.socios.dominio.PaqueteDeSocio.Tope;
+import bo.aportaya.publicidad.socios.dominio.PermisoDelSocio;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -20,7 +22,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 /**
- * CU-168 · las sucursales de un negocio. Escribe solo ADMIN; las mira cualquier rol del negocio, y quien compra ve las
+ * CU-168 · las sucursales de un negocio. Escribe quien tiene {@code SUCURSALES_GESTIONAR} y las
+ * mira quien tiene {@code SUCURSALES_VER}, cada uno en las que le tocan; quien compra ve las
  * ACTIVAS de un negocio ACTIVO. Quien no representa al negocio recibe 404. El id se deriva de la clave del alta: repetirla
  * devuelve la misma sucursal.
  */
@@ -31,6 +34,7 @@ public class CU168Sucursales {
     private final RolesDelSocio roles;
     private final SucursalesRepositorio sucursales;
     private final PerfilDeSocioRepositorio perfiles;
+    private final LimitesDelPaquete limites;
     private final Reloj reloj;
     private final int porNegocio;
 
@@ -39,12 +43,14 @@ public class CU168Sucursales {
             RolesDelSocio roles,
             SucursalesRepositorio sucursales,
             PerfilDeSocioRepositorio perfiles,
+            LimitesDelPaquete limites,
             Reloj reloj,
             @Value("${aportaya.publicidad.tienda.sucursales-por-negocio}") int porNegocio) {
         this.tx = tx;
         this.roles = roles;
         this.sucursales = sucursales;
         this.perfiles = perfiles;
+        this.limites = limites;
         this.reloj = reloj;
         this.porNegocio = porNegocio;
     }
@@ -57,8 +63,10 @@ public class CU168Sucursales {
 
     public List<Sucursal> delPortal(UUID socioId, ContextoSesion ctx) {
         return tx.en(ctx, dsl -> {
-            roles.resolver(dsl, socioId, ctx, false);
-            return sucursales.delSocio(dsl, socioId, false, porNegocio);
+            var acceso = roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.SUCURSALES_VER, "AP-CU168-01");
+            return sucursales.delSocio(dsl, socioId, false, porNegocio).stream()
+                    .filter(s -> acceso.alcanza(s.id()))
+                    .toList();
         });
     }
 
@@ -66,7 +74,10 @@ public class CU168Sucursales {
         validar(d);
         UUID id = UUID.nameUUIDFromBytes(("sucursal-socio:" + clave).getBytes(StandardCharsets.UTF_8));
         return conNombreUnico(() -> tx.en(ctx, dsl -> {
-            exigirAdmin(roles.resolver(dsl, socioId, ctx, false).administra());
+            var acceso = roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.SUCURSALES_GESTIONAR, "AP-CU168-01");
+            if (!acceso.todasLasSucursales()) {
+                throw ErrorDeSocio.rolInsuficiente("AP-CU168-01"); // quien esta limitado a unas no abre otras
+            }
             String estado = sucursales.bloquearSocio(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado);
             var previa = sucursales.una(dsl, socioId, id);
             if (previa.isPresent()) {
@@ -79,6 +90,7 @@ public class CU168Sucursales {
                 throw new ErrorDeNegocio(
                         CodigoError.de(168, 4), "Un negocio puede tener hasta " + porNegocio + " sucursales.");
             }
+            limites.exigirCupo(dsl, socioId, Tope.SUCURSALES, () -> sucursales.cuantas(dsl, socioId));
             sucursales.crear(dsl, id, socioId, d, clave, ahora());
             return sucursales.una(dsl, socioId, id).orElseThrow();
         }));
@@ -87,7 +99,8 @@ public class CU168Sucursales {
     public Sucursal editar(UUID socioId, UUID sucursalId, Sucursal.Datos d, boolean activa, ContextoSesion ctx) {
         validar(d);
         return conNombreUnico(() -> tx.en(ctx, dsl -> {
-            exigirAdmin(roles.resolver(dsl, socioId, ctx, false).administra());
+            roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.SUCURSALES_GESTIONAR, "AP-CU168-01")
+                    .exigirEnSucursal(PermisoDelSocio.SUCURSALES_GESTIONAR, sucursalId, "AP-CU168-01");
             if (sucursales.editar(dsl, socioId, sucursalId, d, activa, ahora()) != 1) {
                 throw ErrorDeSocio.noEncontrado();
             }
@@ -102,12 +115,6 @@ public class CU168Sucursales {
                     "Revisa el horario: un tramo tiene que cerrar despues de abrir y no pisar a otro del mismo dia.",
                     Map.of("campo", "horario", "dia", t.dia(), "abre", t.abre()));
         });
-    }
-
-    private static void exigirAdmin(boolean administra) {
-        if (!administra) {
-            throw ErrorDeSocio.rolInsuficiente("AP-CU168-01");
-        }
     }
 
     private static Sucursal conNombreUnico(Supplier<Sucursal> escritura) {

@@ -65,6 +65,15 @@ final class FixturaDeLaTienda {
                 "contacto-" + n + "@ejemplo.invalid",
                 estado);
         creadas.push(new String[] {"DELETE FROM publicidad.socio_comercial WHERE id = ?", id.toString()});
+        if ("ACTIVO".equals(estado)) {
+            base.verificar(id);
+            creadas.push(new String[] {
+                "DELETE FROM publicidad.expediente_kyb_socio WHERE socio_comercial_id = ?", id.toString()
+            });
+            creadas.push(new String[] {
+                "DELETE FROM publicidad.paquete_asignado_socio WHERE socio_comercial_id = ?", id.toString()
+            });
+        }
         UUID anunciante = UUID.randomUUID();
         dsl.execute(
                 """
