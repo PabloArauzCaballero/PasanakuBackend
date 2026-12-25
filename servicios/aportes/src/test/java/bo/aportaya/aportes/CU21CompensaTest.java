@@ -45,6 +45,41 @@ class CU21CompensaTest extends BaseDeCompensacion {
 
     @Test
     @DisplayName(
+            "compensa y dice QUIEN pago, como exige el pacto con notificaciones; el pago automatico va sin persona")
+    void diceQuienPago() throws Exception {
+        Caso c = pagado("500.00", 10);
+        compensar(aviso(c));
+        assertThat(cargaCompensada(c.obligacion()).path("usuarioId").asText())
+                .isEqualTo(c.usuario().toString());
+
+        // Como el trabajo diario: paga el sistema y el pago no guarda persona.
+        var cuota = fixtura.obligacion(fixtura.usuario(), "500.00", 10).id();
+        var sistema = ContextoSesion.deSistema(
+                UUID.randomUUID(),
+                new bo.aportaya.plataforma.dominio.Traza(UUID.randomUUID().toString()));
+        Caso automatico = new Caso(null, cuota, pagar(cuota, sistema, "500.00").pagoId(), sistema);
+        compensar(aviso(automatico));
+        assertThat(cargaCompensada(automatico.obligacion()).path("usuarioId").asText())
+                .isEmpty();
+    }
+
+    private com.fasterxml.jackson.databind.JsonNode cargaCompensada(UUID obligacion) throws Exception {
+        var json = new com.fasterxml.jackson.databind.ObjectMapper();
+        var carga = json.readTree(dslFixtura
+                .fetchOne(
+                        "SELECT payload::text FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_compensado' AND agregado_id = ?",
+                        obligacion)
+                .get(0, String.class));
+        var raiz = java.nio.file.Path.of("").toAbsolutePath().resolve("../..").normalize();
+        var pacto = json.readTree(java.nio.file.Files.readString(
+                raiz.resolve("contratos/pactos/aportes-notificaciones-aporte-compensado.json")));
+        assertThat(carga.fieldNames()).toIterable().containsExactlyInAnyOrderElementsOf(() -> pacto.path("campos")
+                .fieldNames());
+        return carga;
+    }
+
+    @Test
+    @DisplayName(
             "evento duplicado: el mismo aporte_no_aplicado dos veces compensa UNA vez y publica UN aporte_compensado")
     void eventoDuplicado() {
         Caso c = pagado("500.00", 10);

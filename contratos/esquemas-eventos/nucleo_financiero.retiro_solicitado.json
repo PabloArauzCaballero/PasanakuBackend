@@ -16,6 +16,7 @@
     "neto": {
       "type": "string"
     },
+    "titularTipo": {},
     "usuarioId": {
       "type": "string"
     }
@@ -25,6 +26,7 @@
     "moneda",
     "monto",
     "neto",
+    "titularTipo",
     "usuarioId"
   ],
   "additionalProperties": false

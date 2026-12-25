@@ -59,7 +59,7 @@ class CU80AvisosDeMovimientosKafkaTest extends BaseDeAvisosPorKafka {
         var registro = new ProducerRecord<>(
                 "aportaya.nucleo_financiero.retiro_solicitado",
                 UUID.randomUUID().toString(),
-                "{\"cuentaBilleteraId\":\"%s\",\"usuarioId\":\"%s\",\"monto\":\"400.00\",\"neto\":\"395.00\",\"moneda\":\"BOB\"}"
+                "{\"cuentaBilleteraId\":\"%s\",\"usuarioId\":\"%s\",\"titularTipo\":\"PERSONA\",\"monto\":\"400.00\",\"neto\":\"395.00\",\"moneda\":\"BOB\"}"
                         .formatted(UUID.randomUUID(), persona));
         for (var cabecera : Map.of(
                         "event_id", evento.toString(),

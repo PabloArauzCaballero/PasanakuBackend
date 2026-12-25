@@ -14,22 +14,25 @@
  "campos": {
   "transaccionId": "uuid: el comprobante",
   "cuentaBilleteraId": "uuid",
-  "usuarioId": "uuid de la persona a la que se avisa (aditivo)",
+  "usuarioId": "uuid de quien pidio el retiro (aditivo)",
   "monto": "importe, cadena decimal con dos decimales",
-  "moneda": "ISO-4217 del importe (regla 91.1.2) (aditivo)"
+  "moneda": "ISO-4217 del importe (regla 91.1.2) (aditivo)",
+  "titularTipo": "PERSONA | NEGOCIO: de quien es el saldo; el del negocio se avisa a quien lo pidio, con sus propios textos (aditivo)"
  },
  "consumidorExige": [
   "usuarioId",
   "transaccionId",
   "monto",
-  "moneda"
+  "moneda",
+  "titularTipo"
  ],
  "ejemplo": {
   "transaccionId": "ea000000-0000-4000-8000-000000000031",
   "cuentaBilleteraId": "ea000000-0000-4000-8000-000000000032",
   "usuarioId": "ea000000-0000-4000-8000-000000000033",
   "monto": "400.00",
-  "moneda": "BOB"
+  "moneda": "BOB",
+  "titularTipo": "PERSONA"
  },
  "garantias": [
   "un aviso por hecho: el mismo evento dos veces no avisa dos veces",

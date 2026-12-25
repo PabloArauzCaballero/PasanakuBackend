@@ -45,7 +45,7 @@ abstract class BaseDeMovimientos extends BaseDeAvisosDelCiclo {
                 reloj,
                 "notificaciones",
                 Duration.ofHours(24),
-                21);
+                40);
     }
 
     protected Resultado llega(String tema, UUID evento, UUID agregado, Instant cuando, String cuerpo) {
@@ -54,7 +54,7 @@ abstract class BaseDeMovimientos extends BaseDeAvisosDelCiclo {
     }
 
     protected static String dinero(String titular, UUID persona) {
-        return "{\"%s\":\"%s\",\"transaccionId\":\"%s\",\"monto\":\"400.00\",\"moneda\":\"BOB\",\"motivo\":\"PROVEEDOR_RECHAZO\"}"
+        return "{\"titularTipo\":\"PERSONA\",\"%s\":\"%s\",\"transaccionId\":\"%s\",\"monto\":\"400.00\",\"moneda\":\"BOB\",\"motivo\":\"PROVEEDOR_RECHAZO\"}"
                 .formatted(titular, persona, UUID.randomUUID());
     }
 

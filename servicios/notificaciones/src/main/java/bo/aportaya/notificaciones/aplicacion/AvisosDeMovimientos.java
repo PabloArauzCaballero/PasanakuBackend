@@ -21,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * CU-80 · la persona se entera cuando su plata se mueve: recarga, transferencia recibida, retiro (pedido, enviado y
- * fallido), cuenta de retiro nueva y cada paso de una compra. Todo sale del evento, sin consultar a nadie.
+ * fallido), cuenta de retiro nueva, aporte que no quedo, turno que le toco y cada paso de una compra. Todo sale del evento, sin consultar a nadie.
  *
  * <p>La marca de consumido y los avisos van en UNA transaccion: el mismo evento dos veces deja un solo aviso (98.3.4). El
  * catalogo los declara obligatorios: no los frena la ventana de envio ni una baja.

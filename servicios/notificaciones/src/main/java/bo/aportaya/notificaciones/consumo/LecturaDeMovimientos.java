@@ -13,8 +13,10 @@ import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeSet;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 
@@ -32,6 +34,9 @@ final class LecturaDeMovimientos {
     static final String CUENTA_REGISTRADA = "aportaya.entregas.cuenta_destino_registrada";
     static final String COMPRA = "aportaya.publicidad.compra_actualizada";
     static final String VENTA_EN_LOCAL = "aportaya.publicidad.venta_en_local";
+    static final String CUENTA_DEL_NEGOCIO = "aportaya.publicidad.cuenta_de_negocio_cambiada";
+    static final String APORTE_COMPENSADO = "aportaya.aportes.aporte_compensado";
+    static final String TURNOS = "aportaya.grupos.turnos_asignados";
 
     private static final ObjectMapper JSON = new ObjectMapper();
 
@@ -39,15 +44,18 @@ final class LecturaDeMovimientos {
 
     static Movimiento leer(ConsumerRecord<String, String> registro) {
         JsonNode cuerpo = cuerpo(registro);
-        UUID agregado = UUID.fromString(registro.key());
+        UUID evento = UUID.fromString(ConsumidorDeAvisosDelCicloKafka.cabecera(registro, "event_id"));
+        UUID agregado = hecho(registro, cuerpo, evento);
         List<Aviso> avisos =
                 switch (registro.topic()) {
                     case RECARGA -> deDinero("RECARGA_ACREDITADA", "usuarioId", "transaccionId", cuerpo, agregado);
                     case TRANSFERENCIA ->
                         deDinero("TRANSFERENCIA_RECIBIDA", "destinoUsuarioId", null, cuerpo, agregado);
-                    case RETIRO_SOLICITADO -> deDinero("RETIRO_SOLICITADO", "usuarioId", null, cuerpo, agregado);
-                    case RETIRO_PAGADO -> deDinero("RETIRO_EJECUTADO", "usuarioId", "transaccionId", cuerpo, agregado);
-                    case RETIRO_RECHAZADO -> deDinero("RETIRO_FALLIDO", "usuarioId", null, cuerpo, agregado);
+                    case RETIRO_SOLICITADO ->
+                        deDinero(deRetiro("SOLICITADO", cuerpo), "usuarioId", null, cuerpo, agregado);
+                    case RETIRO_PAGADO ->
+                        deDinero(deRetiro("EJECUTADO", cuerpo), "usuarioId", "transaccionId", cuerpo, agregado);
+                    case RETIRO_RECHAZADO -> deDinero(deRetiro("FALLIDO", cuerpo), "usuarioId", null, cuerpo, agregado);
                     case CUENTA_REGISTRADA ->
                         List.of(new Aviso(
                                 "CUENTA_DE_RETIRO_REGISTRADA",
@@ -57,14 +65,34 @@ final class LecturaDeMovimientos {
                                         "entidad", texto(cuerpo, "entidad"))));
                     case COMPRA -> deCompra(cuerpo);
                     case VENTA_EN_LOCAL -> deVentaEnLocal(cuerpo);
+                    case CUENTA_DEL_NEGOCIO -> {
+                        List<Aviso> alNegocio = new ArrayList<>();
+                        alNegocio(alNegocio, "CUENTA_DE_NEGOCIO_CAMBIADA", destinatariosDelNegocio(cuerpo), Map.of());
+                        yield alNegocio;
+                    }
+                    case APORTE_COMPENSADO -> deDinero("APORTE_RECHAZADO", "usuarioId", "pagoId", cuerpo, agregado);
+                    case TURNOS -> deTurnos(cuerpo);
                     default -> throw new IllegalArgumentException("Topico sin aviso: " + registro.topic());
                 };
         Instant ocurridoEn = ocurridoEn(registro);
         return new Movimiento(
-                UUID.fromString(ConsumidorDeAvisosDelCicloKafka.cabecera(registro, "event_id")),
+                evento,
                 agregado,
                 ocurridoEn,
                 avisos.stream().map(a -> conFecha(a, ocurridoEn)).toList());
+    }
+
+    /**
+     * Lo que identifica al hecho para no avisarlo dos veces. Casi siempre es el agregado del evento, salvo dos: volver a
+     * registrar la misma cuenta del negocio avisa OTRA vez (acordado con publicidad), y una cuota puede fallar con mas de
+     * un pago.
+     */
+    private static UUID hecho(ConsumerRecord<String, String> registro, JsonNode cuerpo, UUID evento) {
+        return switch (registro.topic()) {
+            case CUENTA_DEL_NEGOCIO -> evento;
+            case APORTE_COMPENSADO -> uuid(cuerpo, "pagoId");
+            default -> UUID.fromString(registro.key());
+        };
     }
 
     /** Todos dicen cuando paso: el aviso se guarda aunque llegue tarde. */
@@ -74,7 +102,26 @@ final class LecturaDeMovimientos {
         return new Aviso(aviso.tipo(), aviso.usuarioId(), variables);
     }
 
-    /** Sin titular (evento anterior al pacto, o la billetera de un socio) no hay a quien avisar: lista vacia. */
+    /**
+     * El retiro de un negocio (CU-149) se avisa a quien lo pidio, pero la plata es del negocio: decirle «volvio a tu
+     * billetera» seria falso. Un titular que no se conoce no se adivina.
+     */
+    private static String deRetiro(String paso, JsonNode cuerpo) {
+        return switch (cuerpo.path("titularTipo").asText("")) {
+            case "NEGOCIO" -> "RETIRO_DEL_NEGOCIO_" + paso;
+            case "PERSONA" -> "RETIRO_" + paso;
+            case "" -> {
+                if (cuerpo.hasNonNull("usuarioId")) {
+                    throw new IllegalArgumentException(
+                            "El retiro no dice si el saldo es de una persona o de un negocio");
+                }
+                yield "RETIRO_" + paso; // anterior al pacto: no trae a quien avisar y no sale nada
+            }
+            default -> throw new IllegalArgumentException("titularTipo fuera del pacto");
+        };
+    }
+
+    /** Sin persona (evento anterior al pacto, o una transferencia a la billetera de un socio) no hay a quien avisar: lista vacia. */
     private static List<Aviso> deDinero(
             String tipo, String titular, String comprobante, JsonNode cuerpo, UUID agregado) {
         if (cuerpo.path(titular).asText("").isBlank()) {
@@ -118,6 +165,38 @@ final class LecturaDeMovimientos {
                 "VENTA_EN_LOCAL",
                 destinatariosDelNegocio(cuerpo),
                 Map.of("comprobante", uuid(cuerpo, "transaccionId").toString()));
+        return avisos;
+    }
+
+    /**
+     * Los turnos de un grupo recien ordenado: un aviso por persona, con todos los suyos. Un evento con UN solo turno es un
+     * cambio de titular (el grupo mas chico tiene tres cupos): quienes lo acordaron ya lo saben.
+     */
+    private static List<Aviso> deTurnos(JsonNode cuerpo) {
+        JsonNode turnos = cuerpo.path("turnos");
+        if (!turnos.isArray()) {
+            throw new IllegalArgumentException("turnos no cumple el pacto");
+        }
+        if (turnos.size() <= 1) {
+            return List.of();
+        }
+        Map<UUID, TreeSet<Integer>> porPersona = new LinkedHashMap<>();
+        for (JsonNode turno : turnos) {
+            int numero = turno.path("numero").asInt();
+            if (numero < 1 || numero > turnos.size()) {
+                throw new IllegalArgumentException("El numero de turno no cumple el pacto");
+            }
+            if (turno.hasNonNull("titularUsuarioId")) { // pacto v1: sin el usuario no se adivina de quien es
+                porPersona
+                        .computeIfAbsent(uuid(turno, "titularUsuarioId"), u -> new TreeSet<>())
+                        .add(numero);
+            }
+        }
+        List<Aviso> avisos = new ArrayList<>();
+        porPersona.forEach((usuario, suyos) -> avisos.add(new Aviso(
+                "TURNO_ASIGNADO",
+                usuario,
+                Map.of("turno", VariablesDelAviso.enumerar(suyos), "total", String.valueOf(turnos.size())))));
         return avisos;
     }
 

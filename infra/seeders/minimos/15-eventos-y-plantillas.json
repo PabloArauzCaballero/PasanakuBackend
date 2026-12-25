@@ -140,6 +140,45 @@
           "canales_permitidos": "IN_APP,PUSH,CORREO",
           "cadena_respaldo": "CORREO>PUSH",
           "activo": true
+        },
+        {
+          "tipo": "RETIRO_DEL_NEGOCIO_SOLICITADO",
+          "descripcion": "Se pidió un retiro del saldo de un negocio",
+          "categoria": "SEGURIDAD",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
+          "tipo": "CUENTA_DE_NEGOCIO_CAMBIADA",
+          "descripcion": "Cambió la cuenta bancaria en la que cobra un negocio",
+          "categoria": "SEGURIDAD",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
+          "tipo": "TURNO_ASIGNADO",
+          "descripcion": "Se definió el orden de cobro del grupo",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
         }
       ]
     },
@@ -374,6 +413,32 @@
         {
           "tipo": "VENTA_EN_LOCAL",
           "descripcion": "Alguien pagó con QR en el local",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "RETIRO_DEL_NEGOCIO_EJECUTADO",
+          "descripcion": "El retiro del negocio salió hacia su cuenta",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 5,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "RETIRO_DEL_NEGOCIO_FALLIDO",
+          "descripcion": "El retiro del negocio fue rechazado y el dinero volvió a su saldo",
           "categoria": "TRANSACCIONAL",
           "es_obligatorio": true,
           "prioridad": "ALTA",
@@ -2703,6 +2768,201 @@
           },
           "canal": "CORREO",
           "descripcion": "Recibiste un pago en tu local",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RETIRO_DEL_NEGOCIO_SOLICITADO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RETIRO_DEL_NEGOCIO_SOLICITADO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Pediste un retiro del negocio",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RETIRO_DEL_NEGOCIO_SOLICITADO_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RETIRO_DEL_NEGOCIO_SOLICITADO"
+          },
+          "canal": "PUSH",
+          "descripcion": "Pediste un retiro del negocio",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RETIRO_DEL_NEGOCIO_SOLICITADO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RETIRO_DEL_NEGOCIO_SOLICITADO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Pediste un retiro del negocio",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RETIRO_DEL_NEGOCIO_EJECUTADO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RETIRO_DEL_NEGOCIO_EJECUTADO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Retiro del negocio enviado",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RETIRO_DEL_NEGOCIO_EJECUTADO_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RETIRO_DEL_NEGOCIO_EJECUTADO"
+          },
+          "canal": "PUSH",
+          "descripcion": "Retiro del negocio enviado",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RETIRO_DEL_NEGOCIO_EJECUTADO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RETIRO_DEL_NEGOCIO_EJECUTADO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Retiro del negocio enviado",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RETIRO_DEL_NEGOCIO_FALLIDO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RETIRO_DEL_NEGOCIO_FALLIDO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "El retiro del negocio no se pudo completar",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RETIRO_DEL_NEGOCIO_FALLIDO_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RETIRO_DEL_NEGOCIO_FALLIDO"
+          },
+          "canal": "PUSH",
+          "descripcion": "El retiro del negocio no se pudo completar",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RETIRO_DEL_NEGOCIO_FALLIDO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RETIRO_DEL_NEGOCIO_FALLIDO"
+          },
+          "canal": "CORREO",
+          "descripcion": "El retiro del negocio no se pudo completar",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "CUENTA_DE_NEGOCIO_CAMBIADA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "CUENTA_DE_NEGOCIO_CAMBIADA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Cambió la cuenta de cobro del negocio",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "CUENTA_DE_NEGOCIO_CAMBIADA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "CUENTA_DE_NEGOCIO_CAMBIADA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Cambió la cuenta de cobro del negocio",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "CUENTA_DE_NEGOCIO_CAMBIADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "CUENTA_DE_NEGOCIO_CAMBIADA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Cambió la cuenta de cobro del negocio",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "TURNO_ASIGNADO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "TURNO_ASIGNADO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Ya está el orden de tu pasanaku",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "TURNO_ASIGNADO_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "TURNO_ASIGNADO"
+          },
+          "canal": "PUSH",
+          "descripcion": "Ya está el orden de tu pasanaku",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "TURNO_ASIGNADO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "TURNO_ASIGNADO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Ya está el orden de tu pasanaku",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -6402,6 +6662,342 @@
           "asunto": "Recibiste un pago en tu local",
           "cuerpo": "{{fecha}} · Te pagaron con QR en el local y ya está en el saldo del negocio. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RETIRO_DEL_NEGOCIO_SOLICITADO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Pediste un retiro del negocio",
+          "cuerpo": "{{fecha}} · Pediste retirar {{monto}} del saldo del negocio. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RETIRO_DEL_NEGOCIO_SOLICITADO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Pediste un retiro del negocio",
+          "cuerpo": "{{fecha}} · Pediste retirar {{monto}} del saldo del negocio. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RETIRO_DEL_NEGOCIO_SOLICITADO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Pediste un retiro del negocio",
+          "cuerpo": "{{fecha}} · Pediste retirar {{monto}} del saldo del negocio. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RETIRO_DEL_NEGOCIO_EJECUTADO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Retiro del negocio enviado",
+          "cuerpo": "{{fecha}} · Enviamos el retiro de {{monto}} a la cuenta del negocio. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RETIRO_DEL_NEGOCIO_EJECUTADO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Retiro del negocio enviado",
+          "cuerpo": "{{fecha}} · Enviamos el retiro de {{monto}} a la cuenta del negocio. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RETIRO_DEL_NEGOCIO_EJECUTADO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Retiro del negocio enviado",
+          "cuerpo": "{{fecha}} · Enviamos el retiro de {{monto}} a la cuenta del negocio. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RETIRO_DEL_NEGOCIO_FALLIDO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "El retiro del negocio no se pudo completar",
+          "cuerpo": "{{fecha}} · El retiro de {{monto}} no se completó y el dinero volvió al saldo del negocio. Comprobante {{comprobante}}.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RETIRO_DEL_NEGOCIO_FALLIDO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "El retiro del negocio no se pudo completar",
+          "cuerpo": "{{fecha}} · El retiro de {{monto}} no se completó y el dinero volvió al saldo del negocio. Comprobante {{comprobante}}.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RETIRO_DEL_NEGOCIO_FALLIDO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "El retiro del negocio no se pudo completar",
+          "cuerpo": "{{fecha}} · El retiro de {{monto}} no se completó y el dinero volvió al saldo del negocio. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "CUENTA_DE_NEGOCIO_CAMBIADA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Cambió la cuenta de cobro del negocio",
+          "cuerpo": "{{fecha}} · Se registró una cuenta bancaria nueva para recibir el dinero de un negocio que administrás. ¿No fue nadie del negocio? Avisanos ahora desde Ayuda.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "CUENTA_DE_NEGOCIO_CAMBIADA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Cambió la cuenta de cobro del negocio",
+          "cuerpo": "{{fecha}} · Se registró una cuenta bancaria nueva para recibir el dinero de un negocio que administrás. ¿No fue nadie del negocio? Avisanos ahora desde Ayuda.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "CUENTA_DE_NEGOCIO_CAMBIADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Cambió la cuenta de cobro del negocio",
+          "cuerpo": "{{fecha}} · Se registró una cuenta bancaria nueva para recibir el dinero de un negocio que administrás. ¿No fue nadie del negocio? Avisanos ahora desde Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "TURNO_ASIGNADO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Ya está el orden de tu pasanaku",
+          "cuerpo": "{{fecha}} · Se definió el orden de cobro. Tu turno: {{turno}} de {{total}}. Mirá las fechas en la app.",
+          "variables": {
+            "turno": "string",
+            "total": "number",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "TURNO_ASIGNADO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Ya está el orden de tu pasanaku",
+          "cuerpo": "{{fecha}} · Se definió el orden de cobro. Tu turno: {{turno}} de {{total}}. Mirá las fechas en la app.",
+          "variables": {
+            "turno": "string",
+            "total": "number",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "TURNO_ASIGNADO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Ya está el orden de tu pasanaku",
+          "cuerpo": "{{fecha}} · Se definió el orden de cobro. Tu turno: {{turno}} de {{total}}. Mirá las fechas en la app.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "turno": "string",
+            "total": "number",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "APORTE_RECHAZADO_IN_APP"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "No pudimos registrar tu aporte",
+          "cuerpo": "{{fecha}} · Tu aporte de {{monto}} no se pudo registrar. No se descontó nada de tu saldo y la cuota sigue pendiente: revisá que te alcance el saldo y volvé a pagarla. Comprobante {{comprobante}}.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "APORTE_RECHAZADO_PUSH"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "No pudimos registrar tu aporte",
+          "cuerpo": "{{fecha}} · Tu aporte de {{monto}} no se pudo registrar. No se descontó nada de tu saldo y la cuota sigue pendiente: revisá que te alcance el saldo y volvé a pagarla. Comprobante {{comprobante}}.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "APORTE_RECHAZADO_CORREO"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "No pudimos registrar tu aporte",
+          "cuerpo": "{{fecha}} · Tu aporte de {{monto}} no se pudo registrar. No se descontó nada de tu saldo y la cuota sigue pendiente: revisá que te alcance el saldo y volvé a pagarla. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "monto": "money",
             "comprobante": "string",
             "fecha": "string"
           },

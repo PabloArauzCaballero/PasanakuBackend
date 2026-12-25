@@ -93,7 +93,8 @@ class LecturaDeMovimientosTest {
         "nucleo-financiero-notificaciones-retiro-solicitado, usuarioId",
         "nucleo-financiero-notificaciones-retiro-pagado, usuarioId",
         "nucleo-financiero-notificaciones-retiro-rechazado, usuarioId",
-        "entregas-notificaciones-cuenta-destino-registrada, usuarioId"
+        "entregas-notificaciones-cuenta-destino-registrada, usuarioId",
+        "aportes-notificaciones-aporte-compensado, usuarioId"
     })
     @DisplayName("pacto · consumidor: el ejemplo avisa a su titular con plantillas que se pueden escribir")
     void pactoDeDinero(String nombre, String titular) throws IOException {
@@ -132,6 +133,41 @@ class LecturaDeMovimientosTest {
     }
 
     @Test
+    @DisplayName("pacto de turnos: cada titular recibe todos los suyos; un turno sin usuario no se adivina")
+    void pactoDeTurnos() throws IOException {
+        JsonNode pacto = pacto("grupos-notificaciones-turnos-asignados");
+        String tema = pacto.path("topico").asText();
+        ObjectNode cuerpo = pacto.path("ejemplo").deepCopy();
+
+        var movimiento = leer(tema, cuerpo);
+        assertThat(movimiento.avisos())
+                .extracting(
+                        a -> a.variables().get("turno") + "/" + a.variables().get("total"))
+                .containsExactlyInAnyOrder("1 y 3/3", "2/3");
+        sePuedenEscribir(movimiento);
+
+        ((ObjectNode) cuerpo.path("turnos").get(1)).remove("titularUsuarioId");
+        assertThat(leer(tema, cuerpo).avisos()).hasSize(1);
+        ((ObjectNode) cuerpo.path("turnos").get(0)).put("numero", 9);
+        assertThatThrownBy(() -> leer(tema, cuerpo)).isInstanceOf(IllegalArgumentException.class);
+        cuerpo.remove("turnos");
+        assertThatThrownBy(() -> leer(tema, cuerpo)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    @DisplayName("pacto de la cuenta de un negocio (doble declarado): avisa a cada uno, sin numero de cuenta")
+    void pactoDeCuentaDelNegocio() throws IOException {
+        JsonNode pacto = json(Path.of(
+                "src/test/resources/pactos-en-camino/publicidad-notificaciones-cuenta-de-negocio-cambiada.json"));
+
+        var movimiento = leer(pacto.path("topico").asText(), pacto.path("ejemplo"));
+
+        assertThat(movimiento.avisos()).hasSize(2).allSatisfy(a -> assertThat(a.variables())
+                .containsOnlyKeys("fecha"));
+        sePuedenEscribir(movimiento);
+    }
+
+    @Test
     @DisplayName("limite: un evento anterior al pacto, o la billetera de un socio, no avisa a nadie")
     void sinTitular() throws IOException {
         JsonNode pacto = pacto("nucleo-financiero-notificaciones-transferencia-ejecutada");
@@ -155,5 +191,25 @@ class LecturaDeMovimientosTest {
 
         assertThatThrownBy(() -> leer(pacto.path("topico").asText(), cuerpo))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"solicitado", "pagado", "rechazado"})
+    @DisplayName("retiro de un negocio: tiene sus plantillas; un titular desconocido o ausente se rechaza")
+    void retiroDelNegocio(String paso) throws IOException {
+        JsonNode pacto = pacto("nucleo-financiero-notificaciones-retiro-" + paso);
+        String tema = pacto.path("topico").asText();
+        ObjectNode cuerpo = pacto.path("ejemplo").deepCopy();
+
+        cuerpo.put("titularTipo", "NEGOCIO");
+        var movimiento = leer(tema, cuerpo);
+        assertThat(movimiento.avisos()).singleElement().satisfies(a -> assertThat(a.tipo())
+                .startsWith("RETIRO_DEL_NEGOCIO_"));
+        sePuedenEscribir(movimiento);
+
+        cuerpo.put("titularTipo", "OTRO");
+        assertThatThrownBy(() -> leer(tema, cuerpo)).isInstanceOf(IllegalArgumentException.class);
+        cuerpo.remove("titularTipo");
+        assertThatThrownBy(() -> leer(tema, cuerpo)).isInstanceOf(IllegalArgumentException.class);
     }
 }

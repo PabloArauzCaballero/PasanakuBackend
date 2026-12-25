@@ -13,6 +13,7 @@
     "monto": {
       "type": "string"
     },
+    "titularTipo": {},
     "transaccionId": {
       "type": "string"
     },
@@ -24,6 +25,7 @@
     "cuentaBilleteraId",
     "moneda",
     "monto",
+    "titularTipo",
     "transaccionId",
     "usuarioId"
   ],

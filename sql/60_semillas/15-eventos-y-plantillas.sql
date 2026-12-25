@@ -12,7 +12,10 @@ INSERT INTO evento_notificable (tipo, descripcion, categoria, es_obligatorio, pr
   ('ACCESO_DE_OPERADOR_CAMBIADO', 'Cambió el acceso de un operador del backoffice (rol, estado, clave o factor): se avisa al afectado y a cumplimiento', 'SEGURIDAD', TRUE, 'ALTA', TRUE, FALSE, 0, 'CORREO', 'CORREO', TRUE),
   ('ALTA_CON_TUS_DATOS_INTENTADA', 'Alguien intentó abrir una cuenta con un dato tuyo (teléfono, correo o documento): se avisa al dueño por su canal verificado', 'SEGURIDAD', TRUE, 'ALTA', TRUE, FALSE, 0, 'CORREO', 'CORREO', TRUE),
   ('RETIRO_SOLICITADO', 'Se pidió un retiro desde la billetera', 'SEGURIDAD', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
-  ('CUENTA_DE_RETIRO_REGISTRADA', 'Se registró una cuenta bancaria a la que se puede retirar', 'SEGURIDAD', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE)
+  ('CUENTA_DE_RETIRO_REGISTRADA', 'Se registró una cuenta bancaria a la que se puede retirar', 'SEGURIDAD', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
+  ('RETIRO_DEL_NEGOCIO_SOLICITADO', 'Se pidió un retiro del saldo de un negocio', 'SEGURIDAD', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
+  ('CUENTA_DE_NEGOCIO_CAMBIADA', 'Cambió la cuenta bancaria en la que cobra un negocio', 'SEGURIDAD', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
+  ('TURNO_ASIGNADO', 'Se definió el orden de cobro del grupo', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
 ON CONFLICT (tipo) DO NOTHING;
 
 -- Transaccionales: cada movimiento de dinero se avisa. El comprobante que el cliente guarda sale de acá.
@@ -34,7 +37,9 @@ INSERT INTO evento_notificable (tipo, descripcion, categoria, es_obligatorio, pr
   ('VENTA_COBRADA', 'El negocio entregó y cobró una venta', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('VENTA_ANULADA', 'Una venta del negocio se canceló o venció sin entrega', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('VENTA_PAGO_EN_REVISION', 'El pago de una venta entregada quedó en revisión', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('VENTA_EN_LOCAL', 'Alguien pagó con QR en el local', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
+  ('VENTA_EN_LOCAL', 'Alguien pagó con QR en el local', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('RETIRO_DEL_NEGOCIO_EJECUTADO', 'El retiro del negocio salió hacia su cuenta', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 5, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('RETIRO_DEL_NEGOCIO_FALLIDO', 'El retiro del negocio fue rechazado y el dinero volvió a su saldo', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
 ON CONFLICT (tipo) DO NOTHING;
 
 -- Cobranza: sí se agrupan y sí cuentan contra el tope de contactos por semana de la estrategia de cobranza (archivo 18).
@@ -226,7 +231,22 @@ INSERT INTO plantilla_mensaje (codigo, evento_id, canal, descripcion, categoria_
   ('VENTA_PAGO_EN_REVISION_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'VENTA_PAGO_EN_REVISION'), 'CORREO', 'Estamos revisando un pago', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('VENTA_EN_LOCAL_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'VENTA_EN_LOCAL'), 'IN_APP', 'Recibiste un pago en tu local', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('VENTA_EN_LOCAL_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'VENTA_EN_LOCAL'), 'PUSH', 'Recibiste un pago en tu local', 'UTILITY', 'APROBADA', NULL, TRUE),
-  ('VENTA_EN_LOCAL_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'VENTA_EN_LOCAL'), 'CORREO', 'Recibiste un pago en tu local', 'UTILITY', 'APROBADA', NULL, TRUE)
+  ('VENTA_EN_LOCAL_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'VENTA_EN_LOCAL'), 'CORREO', 'Recibiste un pago en tu local', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RETIRO_DEL_NEGOCIO_SOLICITADO_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'RETIRO_DEL_NEGOCIO_SOLICITADO'), 'IN_APP', 'Pediste un retiro del negocio', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RETIRO_DEL_NEGOCIO_SOLICITADO_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'RETIRO_DEL_NEGOCIO_SOLICITADO'), 'PUSH', 'Pediste un retiro del negocio', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RETIRO_DEL_NEGOCIO_SOLICITADO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'RETIRO_DEL_NEGOCIO_SOLICITADO'), 'CORREO', 'Pediste un retiro del negocio', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RETIRO_DEL_NEGOCIO_EJECUTADO_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'RETIRO_DEL_NEGOCIO_EJECUTADO'), 'IN_APP', 'Retiro del negocio enviado', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RETIRO_DEL_NEGOCIO_EJECUTADO_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'RETIRO_DEL_NEGOCIO_EJECUTADO'), 'PUSH', 'Retiro del negocio enviado', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RETIRO_DEL_NEGOCIO_EJECUTADO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'RETIRO_DEL_NEGOCIO_EJECUTADO'), 'CORREO', 'Retiro del negocio enviado', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RETIRO_DEL_NEGOCIO_FALLIDO_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'RETIRO_DEL_NEGOCIO_FALLIDO'), 'IN_APP', 'El retiro del negocio no se pudo completar', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RETIRO_DEL_NEGOCIO_FALLIDO_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'RETIRO_DEL_NEGOCIO_FALLIDO'), 'PUSH', 'El retiro del negocio no se pudo completar', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RETIRO_DEL_NEGOCIO_FALLIDO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'RETIRO_DEL_NEGOCIO_FALLIDO'), 'CORREO', 'El retiro del negocio no se pudo completar', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('CUENTA_DE_NEGOCIO_CAMBIADA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'CUENTA_DE_NEGOCIO_CAMBIADA'), 'IN_APP', 'Cambió la cuenta de cobro del negocio', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('CUENTA_DE_NEGOCIO_CAMBIADA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'CUENTA_DE_NEGOCIO_CAMBIADA'), 'PUSH', 'Cambió la cuenta de cobro del negocio', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('CUENTA_DE_NEGOCIO_CAMBIADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'CUENTA_DE_NEGOCIO_CAMBIADA'), 'CORREO', 'Cambió la cuenta de cobro del negocio', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('TURNO_ASIGNADO_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'TURNO_ASIGNADO'), 'IN_APP', 'Ya está el orden de tu pasanaku', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('TURNO_ASIGNADO_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'TURNO_ASIGNADO'), 'PUSH', 'Ya está el orden de tu pasanaku', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('TURNO_ASIGNADO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'TURNO_ASIGNADO'), 'CORREO', 'Ya está el orden de tu pasanaku', 'UTILITY', 'APROBADA', NULL, TRUE)
 ON CONFLICT (codigo) DO NOTHING;
 
 -- El texto es dato versionado: corregir una redacción es publicar la versión 2 y cerrar la 1, para que un envío viejo se pueda reproducir tal como salió.
@@ -522,5 +542,35 @@ AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'VENTA_EN_LOCAL_PUSH'), 1, 'es-BO', 'Recibiste un pago en tu local', '{{fecha}} · Te pagaron con QR en el local y ya está en el saldo del negocio. Comprobante {{comprobante}}.', '{"comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'VENTA_EN_LOCAL_CORREO'), 1, 'es-BO', 'Recibiste un pago en tu local', '{{fecha}} · Te pagaron con QR en el local y ya está en el saldo del negocio. Comprobante {{comprobante}}.
 
-AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RETIRO_DEL_NEGOCIO_SOLICITADO_IN_APP'), 1, 'es-BO', 'Pediste un retiro del negocio', '{{fecha}} · Pediste retirar {{monto}} del saldo del negocio. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.', '{"monto": "money", "comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RETIRO_DEL_NEGOCIO_SOLICITADO_PUSH'), 1, 'es-BO', 'Pediste un retiro del negocio', '{{fecha}} · Pediste retirar {{monto}} del saldo del negocio. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.', '{"monto": "money", "comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RETIRO_DEL_NEGOCIO_SOLICITADO_CORREO'), 1, 'es-BO', 'Pediste un retiro del negocio', '{{fecha}} · Pediste retirar {{monto}} del saldo del negocio. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"monto": "money", "comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RETIRO_DEL_NEGOCIO_EJECUTADO_IN_APP'), 1, 'es-BO', 'Retiro del negocio enviado', '{{fecha}} · Enviamos el retiro de {{monto}} a la cuenta del negocio. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.', '{"monto": "money", "comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RETIRO_DEL_NEGOCIO_EJECUTADO_PUSH'), 1, 'es-BO', 'Retiro del negocio enviado', '{{fecha}} · Enviamos el retiro de {{monto}} a la cuenta del negocio. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.', '{"monto": "money", "comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RETIRO_DEL_NEGOCIO_EJECUTADO_CORREO'), 1, 'es-BO', 'Retiro del negocio enviado', '{{fecha}} · Enviamos el retiro de {{monto}} a la cuenta del negocio. Comprobante {{comprobante}}. ¿No fuiste vos? Avisanos ahora desde Ayuda.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"monto": "money", "comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RETIRO_DEL_NEGOCIO_FALLIDO_IN_APP'), 1, 'es-BO', 'El retiro del negocio no se pudo completar', '{{fecha}} · El retiro de {{monto}} no se completó y el dinero volvió al saldo del negocio. Comprobante {{comprobante}}.', '{"monto": "money", "comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RETIRO_DEL_NEGOCIO_FALLIDO_PUSH'), 1, 'es-BO', 'El retiro del negocio no se pudo completar', '{{fecha}} · El retiro de {{monto}} no se completó y el dinero volvió al saldo del negocio. Comprobante {{comprobante}}.', '{"monto": "money", "comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RETIRO_DEL_NEGOCIO_FALLIDO_CORREO'), 1, 'es-BO', 'El retiro del negocio no se pudo completar', '{{fecha}} · El retiro de {{monto}} no se completó y el dinero volvió al saldo del negocio. Comprobante {{comprobante}}.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"monto": "money", "comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'CUENTA_DE_NEGOCIO_CAMBIADA_IN_APP'), 1, 'es-BO', 'Cambió la cuenta de cobro del negocio', '{{fecha}} · Se registró una cuenta bancaria nueva para recibir el dinero de un negocio que administrás. ¿No fue nadie del negocio? Avisanos ahora desde Ayuda.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'CUENTA_DE_NEGOCIO_CAMBIADA_PUSH'), 1, 'es-BO', 'Cambió la cuenta de cobro del negocio', '{{fecha}} · Se registró una cuenta bancaria nueva para recibir el dinero de un negocio que administrás. ¿No fue nadie del negocio? Avisanos ahora desde Ayuda.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'CUENTA_DE_NEGOCIO_CAMBIADA_CORREO'), 1, 'es-BO', 'Cambió la cuenta de cobro del negocio', '{{fecha}} · Se registró una cuenta bancaria nueva para recibir el dinero de un negocio que administrás. ¿No fue nadie del negocio? Avisanos ahora desde Ayuda.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'TURNO_ASIGNADO_IN_APP'), 1, 'es-BO', 'Ya está el orden de tu pasanaku', '{{fecha}} · Se definió el orden de cobro. Tu turno: {{turno}} de {{total}}. Mirá las fechas en la app.', '{"turno": "string", "total": "number", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'TURNO_ASIGNADO_PUSH'), 1, 'es-BO', 'Ya está el orden de tu pasanaku', '{{fecha}} · Se definió el orden de cobro. Tu turno: {{turno}} de {{total}}. Mirá las fechas en la app.', '{"turno": "string", "total": "number", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'TURNO_ASIGNADO_CORREO'), 1, 'es-BO', 'Ya está el orden de tu pasanaku', '{{fecha}} · Se definió el orden de cobro. Tu turno: {{turno}} de {{total}}. Mirá las fechas en la app.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"turno": "string", "total": "number", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'APORTE_RECHAZADO_IN_APP'), 2, 'es-BO', 'No pudimos registrar tu aporte', '{{fecha}} · Tu aporte de {{monto}} no se pudo registrar. No se descontó nada de tu saldo y la cuota sigue pendiente: revisá que te alcance el saldo y volvé a pagarla. Comprobante {{comprobante}}.', '{"monto": "money", "comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'APORTE_RECHAZADO_PUSH'), 2, 'es-BO', 'No pudimos registrar tu aporte', '{{fecha}} · Tu aporte de {{monto}} no se pudo registrar. No se descontó nada de tu saldo y la cuota sigue pendiente: revisá que te alcance el saldo y volvé a pagarla. Comprobante {{comprobante}}.', '{"monto": "money", "comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'APORTE_RECHAZADO_CORREO'), 2, 'es-BO', 'No pudimos registrar tu aporte', '{{fecha}} · Tu aporte de {{monto}} no se pudo registrar. No se descontó nada de tu saldo y la cuota sigue pendiente: revisá que te alcance el saldo y volvé a pagarla. Comprobante {{comprobante}}.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"monto": "money", "comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
 ON CONFLICT (plantilla_id, idioma, version) DO NOTHING;

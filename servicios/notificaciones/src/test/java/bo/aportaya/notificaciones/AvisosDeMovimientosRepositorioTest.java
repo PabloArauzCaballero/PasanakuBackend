@@ -45,6 +45,31 @@ class AvisosDeMovimientosRepositorioTest extends BaseDeMovimientos {
         assertThat(enviosPorPush(persona)).as(estados(persona)).isEqualTo(1);
     }
 
+    @ParameterizedTest(name = "{0} -> {1}")
+    @CsvSource({
+        "nucleo_financiero.retiro_solicitado, Pediste un retiro del negocio",
+        "nucleo_financiero.retiro_pagado, Retiro del negocio enviado",
+        "nucleo_financiero.retiro_rechazado, El retiro del negocio no se pudo completar"
+    })
+    @DisplayName("el retiro de un negocio se avisa a quien lo pidio y nunca habla de «tu billetera»")
+    void retiroDelNegocio(String tema, String titulo) {
+        UUID administra = fixtura.usuario();
+
+        llega(
+                tema,
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                DE_NOCHE,
+                dinero("usuarioId", administra).replace("PERSONA", "NEGOCIO"));
+
+        assertThat(bandeja(administra))
+                .singleElement()
+                .asString()
+                .startsWith(titulo + " |")
+                .contains("400.00 BOB")
+                .doesNotContain("tu billetera", "a tu cuenta");
+    }
+
     @Test
     @DisplayName("la cuenta de retiro nueva se avisa con el numero enmascarado")
     void cuentaNueva() {
@@ -62,6 +87,88 @@ class AvisosDeMovimientosRepositorioTest extends BaseDeMovimientos {
                 .singleElement()
                 .asString()
                 .contains("****5678", "Banco de Prueba", "¿No fuiste vos?");
+    }
+
+    @Test
+    @DisplayName("un aporte que no quedo se avisa a quien pago: no se desconto nada y la cuota sigue pendiente")
+    void aporteNoAplicado() {
+        UUID persona = fixtura.usuario();
+        UUID cuota = UUID.randomUUID();
+        String tema = "aportes.aporte_compensado";
+        String primero = aporte(persona);
+
+        llega(tema, UUID.randomUUID(), cuota, DE_NOCHE, primero);
+        llega(tema, UUID.randomUUID(), cuota, DE_NOCHE, primero);
+        assertThat(bandeja(persona))
+                .singleElement()
+                .asString()
+                .startsWith("No pudimos registrar tu aporte |")
+                .contains("400.00 BOB", "sigue pendiente")
+                .doesNotContain("SALDO_INSUFICIENTE");
+
+        // Otro pago de la MISMA cuota que tampoco queda es otro hecho.
+        llega(tema, UUID.randomUUID(), cuota, DE_NOCHE, aporte(persona));
+        assertThat(bandeja(persona)).hasSize(2);
+        // El pago automatico no guarda de quien es: no se adivina.
+        assertThat(llega(
+                        tema,
+                        UUID.randomUUID(),
+                        cuota,
+                        DE_NOCHE,
+                        aporte(persona).replace(persona.toString(), "")))
+                .isEqualTo(Resultado.SIN_DESTINATARIO);
+    }
+
+    private static String aporte(UUID persona) {
+        return "{\"pagoId\":\"%s\",\"usuarioId\":\"%s\",\"monto\":\"400.00\",\"moneda\":\"BOB\",\"motivo\":\"SALDO_INSUFICIENTE\"}"
+                .formatted(UUID.randomUUID(), persona);
+    }
+
+    @Test
+    @DisplayName("el orden de cobro: un aviso por persona con todos sus turnos; un cambio de titular no avisa")
+    void turnos() {
+        UUID conDos = fixtura.usuario();
+        UUID conUno = fixtura.usuario();
+        UUID grupo = UUID.randomUUID();
+        String tema = "grupos.turnos_asignados";
+        String cuerpo = "{\"turnos\":[%s,%s,%s]}".formatted(turno(3, conDos), turno(2, conUno), turno(1, conDos));
+
+        llega(tema, UUID.randomUUID(), grupo, DE_NOCHE, cuerpo);
+        assertThat(llega(tema, UUID.randomUUID(), grupo, DE_NOCHE, "{\"turnos\":[%s]}".formatted(turno(2, conDos))))
+                .isEqualTo(Resultado.SIN_DESTINATARIO);
+
+        assertThat(bandeja(conDos)).singleElement().asString().contains("Tu turno: 1 y 3 de 3");
+        assertThat(bandeja(conUno)).singleElement().asString().contains("Tu turno: 2 de 3");
+    }
+
+    private static String turno(int numero, UUID usuario) {
+        return "{\"numero\":%d,\"titularUsuarioId\":\"%s\"}".formatted(numero, usuario);
+    }
+
+    @Test
+    @DisplayName(
+            "la cuenta de cobro de un negocio: avisa a cada uno, de nuevo si se registra otra vez, y sale aunque sea vieja")
+    void cuentaDelNegocio() {
+        proveedorDePush();
+        UUID una = personaConTelefono();
+        UUID otra = fixtura.usuario();
+        UUID instrumento = UUID.randomUUID();
+        UUID evento = UUID.randomUUID();
+        String tema = "publicidad.cuenta_de_negocio_cambiada";
+        String cuerpo = "{\"destinatariosDelNegocio\":[\"%s\",\"%s\"]}".formatted(una, otra);
+
+        llega(tema, evento, instrumento, DE_NOCHE, cuerpo);
+        assertThat(llega(tema, evento, instrumento, DE_NOCHE, cuerpo)).isEqualTo(Resultado.YA_PROCESADO);
+        assertThat(bandeja(una)).singleElement().asString().contains("¿No fue nadie del negocio?");
+        assertThat(bandeja(otra)).hasSize(1);
+
+        var haceUnaSemana = DE_NOCHE.minus(java.time.Duration.ofDays(7));
+        assertThat(llega(tema, UUID.randomUUID(), instrumento, haceUnaSemana, cuerpo))
+                .isEqualTo(Resultado.AVISADO_TARDE);
+        assertThat(bandeja(una)).hasSize(2);
+        assertThat(enviosPorPush(una)).as(estados(una)).isEqualTo(2);
+        assertThat(llega(tema, UUID.randomUUID(), instrumento, DE_NOCHE, "{\"destinatariosDelNegocio\":[]}"))
+                .isEqualTo(Resultado.SIN_DESTINATARIO);
     }
 
     @Test
@@ -120,7 +227,7 @@ class AvisosDeMovimientosRepositorioTest extends BaseDeMovimientos {
         UUID compra = UUID.randomUUID();
         UUID uno = fixtura.usuario();
         String muchos = java.util.stream.Stream.generate(() -> "\"" + uno + "\"")
-                .limit(22)
+                .limit(41)
                 .collect(java.util.stream.Collectors.joining(","));
         String cuerpo = compra(compra, "APARTADA", uno, uno).replace("[\"" + uno + "\"]", "[" + muchos + "]");
 

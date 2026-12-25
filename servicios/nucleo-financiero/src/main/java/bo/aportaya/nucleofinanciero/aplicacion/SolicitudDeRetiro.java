@@ -240,6 +240,7 @@ public final class SolicitudDeRetiro {
                         Map.of(
                                 "cuentaBilleteraId", cuenta.id().toString(),
                                 "usuarioId", ctx.usuarioId().toString(),
+                                "titularTipo", cuenta.titularTipo(),
                                 "monto", entrada.monto().toString(),
                                 "neto", neto.toString(),
                                 "moneda", entrada.monto().moneda().name()),

@@ -138,6 +138,7 @@ class LibroTitularEnLosEventosTest extends BaseDeContraAsiento {
             assertThat(carga.path("usuarioId").asText()).isEqualTo(usuario.toString());
             assertThat(carga.path("monto").asText()).isEqualTo("400.00");
             assertThat(carga.path("moneda").asText()).isEqualTo("BOB");
+            assertThat(carga.path("titularTipo").asText()).isEqualTo("PERSONA");
         }
     }
 
