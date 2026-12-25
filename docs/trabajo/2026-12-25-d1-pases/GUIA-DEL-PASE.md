@@ -1162,9 +1162,9 @@ for s in conversaciones notificaciones; do docker logs "$(docker ps --format '{{
 
 Tiene que salir: `0` dos veces.
 
-### Tres frenos, antes de avisar que TEST volvió
+### Cuatro frenos, antes de avisar que TEST volvió
 
-El paso 6 ya abrió la entrada. **Si uno de los tres dice `PARAR`, cerrarla en el momento** con `docker stop $(docker ps -q --filter name='^gateway-')`, resolver, volver a abrir y repetir los tres.
+El paso 6 ya abrió la entrada. **Si uno dice `PARAR`, cerrarla en el momento** con `docker stop $(docker ps -q --filter name='^gateway-')`, resolver, volver a abrir y repetir los cuatro.
 
 **1 · Ningún canal sin crear.** La misma comparación del paso 5-B, ahora con todo arriba:
 
@@ -1184,6 +1184,15 @@ sin_publicar | tee respaldos/eventos-despues-1.txt; sleep 300; sin_publicar > re
 ```
 
 Con `PARAR`, repetir una vez. Si el mismo servicio no baja, seguir `docs/operacion/alarmas/ALR-03-cola-detenida.md`. **Nunca marcar eventos como publicados a mano.** Antes de cerrar el pase tienen que estar todos en `0`.
+
+**4 · Los retiros de negocios, apagados** (condición 206). No alcanza con el valor por omisión: se mira el servicio ya levantado, lo que recibió y lo que leyó. Con la función `apagados` del paso 1-D:
+
+```bash
+apagados
+c=$(docker ps --format '{{.Names}}' | grep '^nucleo-financiero-' | head -1); [ -n "$c" ] && [ "$(docker logs "$c" 2>&1 | grep -oE 'interruptor aportaya\.socios\.retiros\.habilitados=[a-z]*' | tail -1)" = 'interruptor aportaya.socios.retiros.habilitados=false' ] && echo SEGUIR || echo PARAR
+```
+
+Tiene que decir `SEGUIR` dos veces. Después, en el portal del proveedor, con quien administra un negocio de prueba: el menú no muestra «Retirar», y al abrir a mano la dirección `/retirar` no se puede cargar un importe. Si aparece un aviso, dice «Los retiros todavía no están habilitados». El servidor rechaza el pedido directo con `AP-CU149-01`; ese intento se hace en el ensayo final. **No se encienden sin el visto de R7**, aunque sus arreglos ya estén en `dev`.
 
 ### Las alarmas andan
 
@@ -1629,7 +1638,7 @@ Una persona del área legal valida los textos legales del sitio y la tabla `AFIR
 - **Fondo de garantía:** `MODELO_A_HABILITADO` sigue en `false`, además, hasta que se corrija lo que R3 anotó en #1123.
 - **Devolver un pago hecho con QR** (condición 132): `REVERSO_DE_PAGO_CON_QR_HABILITADO` queda en `false`. Encenderlo lo decide el usuario.
 - **Medidas cautelares:** hasta que se cierre la condición 199, en TEST no se aplica ninguna sobre una cuenta que alguien necesite usar. Avisarle a quien trabaje en Cumplimiento antes de abrir.
-- **Disolución, reemplazo y retiros de negocios:** no se encienden sin las condiciones 195 (los dos primeros) y 196 (los retiros).
+- **Disolución, reemplazo y retiros de negocios:** no se encienden sin las condiciones 195 (los dos primeros) y 196 y 206 (los retiros).
 - **Condiciones que pueden pasar después del pase a TEST** (decisión de la orquestadora del 25/12; si llegan a tiempo, entran igual):
   - **64-A**, grupos trabados y reemplazos con expediente: solo si el pase trae la 185, que los deja apagados.
   - **159**, elegir a la persona de la lista al transferir (#1138): solo si el pase trae #1153, que rechaza un nombre repetido.

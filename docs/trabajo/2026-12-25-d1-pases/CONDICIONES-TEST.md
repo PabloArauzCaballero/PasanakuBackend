@@ -1,15 +1,15 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 19:40 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 19:46 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
 | 1. Ya fusionada en `dev` | 46 |
 | 2. Aprobada, esperando CI y fusión | 21 |
-| 3. Todavía sin aprobar | 45: 39 en revisión, 1 en trabajo y 5 esperando al usuario |
+| 3. Todavía sin aprobar | 46: 40 en revisión, 1 en trabajo y 5 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 11 |
-| **Total** | **123** |
+| **Total** | **124** |
 
 **Capacidad de TEST:** con la casilla actual, unos 7 grupos completos de 4 personas por día, si nadie usa autenticador (28 códigos por grupo; contado por E17 en el código, no medido). Con autenticador no se gasta correo: quien prueba lo
 activa antes de empezar.
@@ -132,6 +132,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **203** · Toda recarga cobrada por el proveedor termina acreditada una sola vez o visible para Tesorería con alarma y aviso, también si se confirma tarde (#1107), con un control que compara lo cobrado por el proveedor con lo acreditado o en revisión (#1107, E6; la revisan R1, R7 y T2)
 - **204** · Pasos previos del pase, con freno si fallan: topics de Kafka declarados creados antes de arrancar, cuentas de servicio resincronizadas y autenticando, eventos sin publicar bajando a cero, y el evaluador de alarmas programado y probado con una alarma real (los frenos ya están en la guía; falta #1164 y repetirlo en el ensayo final)
 - **205** · #1160 no llega a TEST sin la app que maneja AP-CU11-25 (segundo retiro igual con el primero en camino) (falta la rama de E2)
+- **206** · Los retiros de negocios quedan apagados en todos los ambientes hasta que tengan el mismo control de repetición que los de una persona, en portal y servidor, con el visto de R7 (el freno ya está en la guía; para encenderlos faltan E1 `-h38` y el portal de E3)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
 

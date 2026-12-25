@@ -196,10 +196,10 @@ Con #1100. Cada servicio que guarda archivos (`kyc`, `identidad`, `conversacione
 
 Falta ensayar el cambio de a uno y el cambio de clave: está probado que cada cuenta alcanza solo lo suyo, no el paso de una a otra.
 
-## 15. Requisitos para encender (condiciones 195, 196, 199, 200 y 201)
+## 15. Requisitos para encender (condiciones 195, 196, 199, 200, 201 y 206)
 
 - [ ] **Disolución y reemplazo:** solo con la 195 cerrada.
-- [ ] **Retiros de negocios:** solo con la 196 cerrada. Sin respuesta de Cumplimiento, la plata no sale.
+- [ ] **Retiros de negocios:** solo con la 196 y la 206 cerradas, y el visto de R7. Sin respuesta de Cumplimiento, la plata no sale.
 - [ ] **Medidas sobre cuentas:** solo con la 199 cerrada: cada medida se avisa y la entrega queda registrada.
 - [ ] **Reversar cuotas pagadas por QR:** solo con la 201 cerrada. Es obligatoria antes de producción.
 - [ ] **Restituciones pendientes:** Tesorería las cierra como dice la 200, entre dos personas y con su asiento.
