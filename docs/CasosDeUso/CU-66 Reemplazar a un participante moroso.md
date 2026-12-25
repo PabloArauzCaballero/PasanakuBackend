@@ -53,8 +53,8 @@ normas: [Debido proceso, gobernanza del grupo]
 5. El grupo recibe el aviso con el nuevo integrante y su turno.
 
 > **Estado (2026-12-25, garantia 6.0.0).** El reemplazo exige el incumplimiento firme, y proponer, aprobar y ejecutar lo hacen
-> personas distintas, y ninguna es la que sale ni la que entra (`R-GAR-22`), con registro de cada una. El cupo es el del
-> expediente, quien entra es de ese grupo y está al día, y hay uno en curso por expediente (`R-GAR-23`): el que no va se descarta. **Ejecutar está apagado** (`AP-CU66-09`): el paso 4 todavía no cambia el
+> personas distintas, y ninguna es la que sale ni la que entra (`R-GAR-40`), con registro de cada una. El cupo es el del
+> expediente, quien entra es de ese grupo y está al día, y hay uno en curso por expediente (`R-GAR-41`): el que no va se descarta. **Ejecutar está apagado** (`AP-CU66-09`): el paso 4 todavía no cambia el
 > titular del cupo. El acuerdo de expulsión no se comprueba: falta decidir si el grupo vota.
 
 ## Flujos alternativos
@@ -149,7 +149,7 @@ export const ErroresCU66 = {
 
 ## Restricciones aplicables
 
-`R-GRP-10` · `R-GRP-11` · `R-AUD-01` · `R-AUD-04` · `R-GAR-22` (personas distintas) · `R-GAR-23` (del expediente, y uno en curso)
+`R-GRP-10` · `R-GRP-11` · `R-AUD-01` · `R-AUD-04` · `R-GAR-40` (personas distintas) · `R-GAR-41` (del expediente, y uno en curso)
 
 ## Evidencia que deja
 

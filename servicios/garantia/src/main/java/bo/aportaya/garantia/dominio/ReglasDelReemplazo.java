@@ -5,7 +5,7 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.util.UUID;
 
-/** Quien puede intervenir en un reemplazo y quien puede entrar (CU-66, regla 91.4). La base lo repite: R-GAR-22 y R-GAR-23. */
+/** Quien puede intervenir en un reemplazo y quien puede entrar (CU-66, regla 91.4). La base lo repite: R-GAR-40 y R-GAR-41. */
 public final class ReglasDelReemplazo {
 
     private ReglasDelReemplazo() {}

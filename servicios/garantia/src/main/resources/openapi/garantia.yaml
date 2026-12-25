@@ -64,10 +64,10 @@
 #   AP-CU66-03  CANDIDATO_NO_ELEGIBLE · el entrante es el que sale, no existe, no es de ese grupo o no esta al dia
 #   AP-CU66-04  MOROSO_REGULARIZADO   · aca: el reemplazo no estaba aprobado
 #   AP-CU66-07  AUN_SIN_FIRMEZA       · descargo o apelacion en curso, o el expediente ya se cerro (regla 91.4)
-#   AP-CU66-08  MISMA_PERSONA         · proponer, aprobar y ejecutar lo hacen personas distintas, y ninguna es la que sale o entra (R-GAR-22)
+#   AP-CU66-08  MISMA_PERSONA         · proponer, aprobar y ejecutar lo hacen personas distintas, y ninguna es la que sale o entra (R-GAR-40)
 #   AP-CU66-09  REEMPLAZO_APAGADO     · ejecutar esta apagado: el cupo todavia no cambiaria de titular
-#   AP-CU66-10  REEMPLAZO_EN_CURSO    · ya hay uno para ese expediente; se descarta antes de proponer otro (R-GAR-23)
-#   AP-CU66-11  CUPO_AJENO            · el cupo no es el de quien se quiere reemplazar (R-GAR-23)
+#   AP-CU66-10  REEMPLAZO_EN_CURSO    · ya hay uno para ese expediente; se descarta antes de proponer otro (R-GAR-41)
+#   AP-CU66-11  CUPO_AJENO            · el cupo no es el de quien se quiere reemplazar (R-GAR-41)
 #
 # CU-67 · Disolver el grupo anticipadamente
 #   AP-CU67-01  SIN_ACUERDO_NI_CAUSAL · sin motivo escrito no se disuelve

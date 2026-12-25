@@ -40,7 +40,7 @@ Mostrar «reemplazo ejecutado» o «disuelto» sobre esto sería informar algo q
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Firmeza al proponer, aprobar y ejecutar | `AP-CU66-07` | `CU66DebidoProcesoTest` → verde | HECHO |
-| H1.S1.M2 | Tres personas distintas, con quién y cuándo | `AP-CU66-08`, R-GAR-22 y bitácora | `CU66DebidoProcesoTest` → verde | HECHO |
+| H1.S1.M2 | Tres personas distintas, con quién y cuándo | `AP-CU66-08`, R-GAR-40 y bitácora | `CU66DebidoProcesoTest` → verde | HECHO |
 | H1.S1.M3 | Quien organiza no aprueba | 403 | `AdministracionDelGrupoWebTest` → verde | HECHO |
 
 ## H2 — Nada informa lo que no pasó
@@ -127,8 +127,8 @@ Revisado con lo que contestaron E11 (`grupos`, `entregas`) y E1 (`aportes`, `nuc
 **CA:** servidor y base dicen lo mismo. **DoD:** `CU66DelExpedienteTest`. **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H5.S1.M1 | Ni quien sale ni quien entra interviene en ningún paso; si no se sabe quién entra, no se propone | `AP-CU66-08`, `AP-CU66-06`, R-GAR-22 | `CU66DelExpedienteTest` → verde | HECHO |
-| H5.S1.M2 | El cupo es el del expediente y quien entra es de ese grupo y está al día | `AP-CU66-11`, `AP-CU66-03`, R-GAR-23 | `CU66DelExpedienteTest`, `TitularDelParticipantePorHttpTest` → verde | HECHO |
+| H5.S1.M1 | Ni quien sale ni quien entra interviene en ningún paso; si no se sabe quién entra, no se propone | `AP-CU66-08`, `AP-CU66-06`, R-GAR-40 | `CU66DelExpedienteTest` → verde | HECHO |
+| H5.S1.M2 | El cupo es el del expediente y quien entra es de ese grupo y está al día | `AP-CU66-11`, `AP-CU66-03`, R-GAR-41 | `CU66DelExpedienteTest`, `TitularDelParticipantePorHttpTest` → verde | HECHO |
 | H5.S1.M3 | Uno en curso por expediente, también a la vez; el que no va se descarta | `AP-CU66-10`, índice único | `CU66DelExpedienteTest` → verde | HECHO |
 | H5.S1.M4 | Los que quedaron a medias sin autor terminan en `FALLIDO`; lo escrito no cambia | Aplicar dos veces da lo mismo | base de dev con filas viejas, actualizada dos veces → `EJECUTADO 1, FALLIDO 5` | HECHO |
 | H5.S1.M5 | La pantalla no dice «ejecutado» de algo que no cambió el cupo, y muestra la diferencia con el libro | Tres anchos, dos temas | specs y `e2e/grupos-en-problemas.e2e.ts` → verde | HECHO |

@@ -214,7 +214,7 @@ public class GestionRepositorio {
                 == 1;
     }
 
-    /** La precondicion va en la escritura (y la base la repite, R-GAR-22): propuesto, y por otra persona. */
+    /** La precondicion va en la escritura (y la base la repite, R-GAR-40): propuesto, y por otra persona. */
     public boolean aprobarReemplazo(DSLContext dsl, UUID id, UUID quien, OffsetDateTime ahora) {
         return dsl.execute(
                         """

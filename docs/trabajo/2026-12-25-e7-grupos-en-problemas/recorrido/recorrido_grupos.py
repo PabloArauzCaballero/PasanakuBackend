@@ -127,8 +127,8 @@ def la_base_rechaza(que, regla, *a):
         cierto(que, False)
     except Exception as x:  # noqa: BLE001
         cierto(que, regla in (str(x) + str(getattr(x, "stderr", ""))), regla)
-la_base_rechaza("la base no acepta otro cupo del grupo", "R-GAR-23", otro_cupo, id_riesgos, uuid.uuid4())
-la_base_rechaza("ni que lo proponga quien entra", "R-GAR-22", cup, entra, uuid.uuid4())
+la_base_rechaza("la base no acepta otro cupo del grupo", "R-GAR-41", otro_cupo, id_riesgos, uuid.uuid4())
+la_base_rechaza("ni que lo proponga quien entra", "R-GAR-40", cup, entra, uuid.uuid4())
 insertar(cup, id_riesgos, RE)
 la_base_rechaza("ni dos en curso para el mismo expediente", "uq_reemplazo_en_curso_por_expediente", cup, id_riesgos, uuid.uuid4())
 aprobar = lambda t: c.http("POST", f"/garantia/reemplazos/{RE}/aprobacion", token=t, idem=True)

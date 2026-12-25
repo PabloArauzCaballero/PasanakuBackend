@@ -41,9 +41,9 @@ $ gates python -> todos con salida 0
 | Amenaza | Control | Prueba |
 |---|---|---|
 | Sacar a alguien que todavía puede defenderse | `exigirFirme` en los tres pasos | `CU66DebidoProcesoTest.sinFirmeza` |
-| Quien sale o quien entra decide su propio reemplazo | `ReglasDelReemplazo` en los tres pasos y R-GAR-22; si `grupos` no dice quién es, 503 | `nadieDecideLoSuyo`, `gruposNoContesta` |
-| Reemplazar en el cupo de otro, o meter a alguien de otro grupo | `exigirQueSeaDelExpediente`, `exigirElegible` y R-GAR-23 | `elCupoYQuienEntra` |
-| Una sola persona lo hace todo | servicio, `UPDATE` con precondición y R-GAR-22 en la base | `personasDistintas`, `laBaseTambien` |
+| Quien sale o quien entra decide su propio reemplazo | `ReglasDelReemplazo` en los tres pasos y R-GAR-40; si `grupos` no dice quién es, 503 | `nadieDecideLoSuyo`, `gruposNoContesta` |
+| Reemplazar en el cupo de otro, o meter a alguien de otro grupo | `exigirQueSeaDelExpediente`, `exigirElegible` y R-GAR-41 | `elCupoYQuienEntra` |
+| Una sola persona lo hace todo | servicio, `UPDATE` con precondición y R-GAR-40 en la base | `personasDistintas`, `laBaseTambien` |
 | Mirar los atrasos o la plata de otros | permisos de backoffice y rastro por persona; sin rastro no se lee | `GruposTrabadosWebTest.nadieMas`, `vistaPreviaSinDuenos` |
 
 ## Dinero (regla 91.6)
@@ -60,7 +60,7 @@ importes desparejos y suma igual. No hay división, así que no hay redondeo ni 
 
 ## Desvíos del plan
 - El recorrido real encontró un defecto: si nadie había aportado, la vista previa respondía 422 y la pantalla mostraba un error. Ahora sale vacía y lo explica.
-- La regla R-GAR-19 pasó a R-GAR-22: el número lo usó E6 y entró primero.
+- La regla R-GAR-19 pasó a R-GAR-40: el número lo usó E6 y entró primero.
 - El alcance original era una pantalla con acciones. La orquestadora lo partió en 64-A y 64-B tras el diagnóstico.
 - Se agregó una entrada en `nucleo/menu.ts`, que es de E5.
 

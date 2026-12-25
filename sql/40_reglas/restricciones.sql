@@ -3965,10 +3965,10 @@ BEGIN
   END LOOP;
 END $r_gar_18$;
 
--- R-GAR-22 y R-GAR-23 · un reemplazo (regla 91.4). Por disparador y no por CHECK: las filas de antes no guardaban quien
+-- R-GAR-40 y R-GAR-41 · un reemplazo (regla 91.4). Por disparador y no por CHECK: las filas de antes no guardaban quien
 -- intervino y no se inventa. Las que quedaron a medio camino sin saberlo terminan como FALLIDO: se proponen de nuevo.
 DROP TRIGGER IF EXISTS tg_reemplazo_personas_distintas ON garantia.reemplazo_participante;
-DO $r_gar_23$ BEGIN
+DO $r_gar_41$ BEGIN
 UPDATE garantia.reemplazo_participante SET estado = 'FALLIDO'
  WHERE (estado IN ('PROPUESTO', 'APROBADO')
         AND (propuesto_por IS NULL OR titular_entrante_id IS NULL OR (estado = 'APROBADO' AND aprobado_por IS NULL)))
@@ -3979,7 +3979,7 @@ UPDATE garantia.reemplazo_participante r SET estado = 'FALLIDO'
    AND EXISTS (SELECT 1 FROM garantia.reemplazo_participante o
                 WHERE o.registro_id = r.registro_id AND o.estado IN ('BUSCANDO', 'PROPUESTO', 'APROBADO')
                   AND (o.fecha, o.id) > (r.fecha, r.id));
-END $r_gar_23$;
+END $r_gar_41$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_reemplazo_en_curso_por_expediente
   ON garantia.reemplazo_participante (registro_id) WHERE estado IN ('BUSCANDO', 'PROPUESTO', 'APROBADO');
 
@@ -3990,28 +3990,28 @@ DECLARE
 BEGIN
   IF TG_OP = 'INSERT' THEN
     IF NEW.estado NOT IN ('BUSCANDO', 'PROPUESTO') OR NEW.aprobado_por IS NOT NULL OR NEW.ejecutado_por IS NOT NULL THEN
-      RAISE EXCEPTION 'R-GAR-22: un reemplazo nace buscando o propuesto, sin aprobar' USING ERRCODE = 'check_violation';
+      RAISE EXCEPTION 'R-GAR-40: un reemplazo nace buscando o propuesto, sin aprobar' USING ERRCODE = 'check_violation';
     END IF;
   ELSE
     IF OLD.estado IN ('EJECUTADO', 'FALLIDO') AND NEW IS DISTINCT FROM OLD THEN
-      RAISE EXCEPTION 'R-GAR-23: el reemplazo % ya termino y no cambia', OLD.id USING ERRCODE = 'check_violation';
+      RAISE EXCEPTION 'R-GAR-41: el reemplazo % ya termino y no cambia', OLD.id USING ERRCODE = 'check_violation';
     END IF;
     IF (to_jsonb(NEW) - 'estado' - 'aprobado_por' - 'aprobado_en' - 'ejecutado_por')
          <> (to_jsonb(OLD) - 'estado' - 'aprobado_por' - 'aprobado_en' - 'ejecutado_por')
        OR (OLD.aprobado_por IS NOT NULL
            AND (NEW.aprobado_por, NEW.aprobado_en) IS DISTINCT FROM (OLD.aprobado_por, OLD.aprobado_en)) THEN
-      RAISE EXCEPTION 'R-GAR-23: lo escrito en el reemplazo % no cambia', OLD.id USING ERRCODE = 'check_violation';
+      RAISE EXCEPTION 'R-GAR-41: lo escrito en el reemplazo % no cambia', OLD.id USING ERRCODE = 'check_violation';
     END IF;
     IF NEW.estado = OLD.estado THEN
       IF NEW IS DISTINCT FROM OLD THEN
-        RAISE EXCEPTION 'R-GAR-22: el reemplazo % no cambia de personas sin cambiar de estado', OLD.id
+        RAISE EXCEPTION 'R-GAR-40: el reemplazo % no cambia de personas sin cambiar de estado', OLD.id
           USING ERRCODE = 'check_violation';
       END IF;
       RETURN NEW;
     END IF;
     IF NEW.estado IN ('BUSCANDO', 'PROPUESTO', 'APROBADO', 'EJECUTADO')
        AND (OLD.estado, NEW.estado) NOT IN (('PROPUESTO', 'APROBADO'), ('APROBADO', 'EJECUTADO')) THEN
-      RAISE EXCEPTION 'R-GAR-23: el reemplazo % no pasa de % a %', OLD.id, OLD.estado, NEW.estado
+      RAISE EXCEPTION 'R-GAR-41: el reemplazo % no pasa de % a %', OLD.id, OLD.estado, NEW.estado
         USING ERRCODE = 'check_violation';
     END IF;
     IF NEW.estado = 'FALLIDO' THEN
@@ -4022,26 +4022,26 @@ BEGIN
   SELECT * INTO v FROM garantia.registro_incumplimiento WHERE id = NEW.registro_id;
   IF v.id IS NULL OR v.cupo_id IS NULL
      OR (NEW.grupo_id, NEW.cupo_id, NEW.participante_saliente_id) IS DISTINCT FROM (v.grupo_id, v.cupo_id, v.participante_id) THEN
-    RAISE EXCEPTION 'R-GAR-23: el reemplazo no es del cupo, el grupo y la persona de su expediente'
+    RAISE EXCEPTION 'R-GAR-41: el reemplazo no es del cupo, el grupo y la persona de su expediente'
       USING ERRCODE = 'check_violation';
   END IF;
   IF NEW.estado = 'BUSCANDO' AND (NEW.participante_entrante_id IS NOT NULL OR NEW.titular_entrante_id IS NOT NULL)
      OR NEW.estado <> 'BUSCANDO'
         AND (NEW.participante_entrante_id IS NULL OR NEW.titular_entrante_id IS NULL
              OR NEW.participante_entrante_id = v.participante_id OR NEW.titular_entrante_id = v.usuario_id) THEN
-    RAISE EXCEPTION 'R-GAR-23: quien entra tiene que estar identificado y ser otra persona que quien sale'
+    RAISE EXCEPTION 'R-GAR-41: quien entra tiene que estar identificado y ser otra persona que quien sale'
       USING ERRCODE = 'check_violation';
   END IF;
   IF NEW.propuesto_por IS NULL
      OR (NEW.estado IN ('APROBADO', 'EJECUTADO') AND (NEW.aprobado_por IS NULL OR NEW.aprobado_por = NEW.propuesto_por))
      OR (NEW.estado = 'EJECUTADO'
          AND (NEW.ejecutado_por IS NULL OR NEW.ejecutado_por IN (NEW.propuesto_por, NEW.aprobado_por))) THEN
-    RAISE EXCEPTION 'R-GAR-22: el reemplazo % lo propone, lo aprueba y lo ejecuta gente distinta', NEW.id
+    RAISE EXCEPTION 'R-GAR-40: el reemplazo % lo propone, lo aprueba y lo ejecuta gente distinta', NEW.id
       USING ERRCODE = 'check_violation';
   END IF;
   FOREACH v_quien IN ARRAY ARRAY[NEW.propuesto_por, NEW.aprobado_por, NEW.ejecutado_por] LOOP
     IF v_quien = v.usuario_id OR v_quien = NEW.titular_entrante_id THEN
-      RAISE EXCEPTION 'R-GAR-22: en el reemplazo % no interviene quien sale ni quien entra', NEW.id
+      RAISE EXCEPTION 'R-GAR-40: en el reemplazo % no interviene quien sale ni quien entra', NEW.id
         USING ERRCODE = 'check_violation';
     END IF;
   END LOOP;

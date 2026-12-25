@@ -21,7 +21,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** CU-66 · quien entra, que cupo y cuantos a la vez (R-GAR-22, R-GAR-23). Datos SINTETICOS. */
+/** CU-66 · quien entra, que cupo y cuantos a la vez (R-GAR-40, R-GAR-41). Datos SINTETICOS. */
 class CU66DelExpedienteTest extends BaseDeGarantia {
 
     private UUID moroso;
@@ -132,7 +132,7 @@ class CU66DelExpedienteTest extends BaseDeGarantia {
                             "UPDATE garantia.reemplazo_participante SET estado = 'APROBADO', aprobado_por = ?, aprobado_en = now() WHERE id = ?",
                             parte.usuarioId(),
                             reemplazo))
-                    .contains("R-GAR-22");
+                    .contains("R-GAR-40");
         }
         transaccion.execute(t -> reemplazoCU.aprobar(reemplazo, operador()));
         for (ContextoSesion parte : List.of(quienEntra, quienSale)) {
@@ -141,7 +141,7 @@ class CU66DelExpedienteTest extends BaseDeGarantia {
                             "UPDATE garantia.reemplazo_participante SET estado = 'EJECUTADO', ejecutado_por = ? WHERE id = ?",
                             parte.usuarioId(),
                             reemplazo))
-                    .contains("R-GAR-22");
+                    .contains("R-GAR-40");
         }
         assertThat(estado(reemplazo)).isEqualTo("APROBADO");
     }
@@ -181,7 +181,7 @@ class CU66DelExpedienteTest extends BaseDeGarantia {
                         entrante,
                         usuarioDe(entrante),
                         organizador.usuarioId()))
-                .contains("R-GAR-23");
+                .contains("R-GAR-41");
         assertThat(rechazaLaBase(
                         insertar,
                         escenario.grupoId(),
@@ -191,7 +191,7 @@ class CU66DelExpedienteTest extends BaseDeGarantia {
                         entrante,
                         null,
                         organizador.usuarioId()))
-                .contains("R-GAR-23");
+                .contains("R-GAR-41");
         assertThat(rechazaLaBase(
                         insertar.replace("'PROPUESTO'", "'EJECUTADO'"),
                         escenario.grupoId(),
@@ -201,7 +201,7 @@ class CU66DelExpedienteTest extends BaseDeGarantia {
                         entrante,
                         usuarioDe(entrante),
                         organizador.usuarioId()))
-                .contains("R-GAR-22");
+                .contains("R-GAR-40");
     }
 
     @Test
@@ -243,7 +243,7 @@ class CU66DelExpedienteTest extends BaseDeGarantia {
         assertThat(descartar(primero, riesgos)).isFalse();
         assertThat(rechazaLaBase(
                         "UPDATE garantia.reemplazo_participante SET estado = 'PROPUESTO' WHERE id = ?", primero))
-                .contains("R-GAR-23");
+                .contains("R-GAR-41");
         assertThat(contar(
                         "SELECT count(*) FROM comun.bitacora_evento WHERE entidad_id = ? AND actor_usuario_id = ? AND motivo LIKE '%ya no quiere entrar'",
                         primero, riesgos.usuarioId()))
@@ -266,7 +266,7 @@ class CU66DelExpedienteTest extends BaseDeGarantia {
                             fixtura.usuario(),
                             reemplazo))
                     .as(columna)
-                    .contains("R-GAR-23");
+                    .contains("R-GAR-41");
         }
     }
 }
