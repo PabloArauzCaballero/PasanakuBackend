@@ -109,6 +109,7 @@ public class ArmarExtracto {
                     llegaAHoy
                             ? Optional.of(new SaldoDeHoy(guardada.disponible(), guardada.retenido()))
                             : Optional.empty(),
+                    libro.hayDiasSinCerrar(dsl, cuentaId, desde, hasta),
                     contradiccion);
         });
     }
@@ -153,6 +154,7 @@ public class ArmarExtracto {
 
     /**
      * @param saldoDeHoy solo si el periodo llega a hoy: de un dia pasado no se sabe cuanto estaba retenido
+     * @param diasSinCerrar si Contabilidad todavia no cerro algun dia del periodo: se emite igual y el documento lo dice
      * @param contradiccion el saldo que no coincide con el libro; si hay uno, el extracto no se emite
      */
     public record Armado(
@@ -161,6 +163,7 @@ public class ArmarExtracto {
             String cuentaEnmascarada,
             Extracto extracto,
             Optional<SaldoDeHoy> saldoDeHoy,
+            boolean diasSinCerrar,
             Optional<Dinero> contradiccion) {}
 
     public record SaldoDeHoy(Dinero disponible, Dinero retenido) {}

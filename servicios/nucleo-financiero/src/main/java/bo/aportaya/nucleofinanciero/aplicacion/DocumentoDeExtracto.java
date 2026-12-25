@@ -43,6 +43,9 @@ final class DocumentoDeExtracto {
         datos.add(new Dato("Moneda", e.moneda() == Moneda.BOB ? "Bolivianos (BOB)" : "Dólares (USD)"));
         datos.add(new Dato("Período", "del " + DIA.format(e.desde()) + " al " + DIA.format(e.hasta())));
         datos.add(new Dato("Emitido", DIA_Y_HORA.format(emitidoEn.atZone(Reloj.ZONA)) + ", hora de Bolivia"));
+        if (armado.diasSinCerrar()) {
+            datos.add(new Dato("Cierre", "incluye días que Contabilidad todavía no cerró."));
+        }
         if (e.incluyeSimulados()) {
             datos.add(new Dato("Aviso", "los movimientos marcados como simulados son de prueba y no son dinero real."));
         }
