@@ -218,6 +218,8 @@ public class CU10RecargarSaldo {
                 throw new ErrorDeNegocio(CodigoError.de(10, 5), "Esa orden de recarga ya vencio.");
             }
 
+            // Antes de escribirla en el libro: CU-40 abre la ventana con lo que el libro ya tiene.
+            var topes = limites.exigirDentroDe(dsl, new EntradaLimites(cuenta.id(), CONCEPTO, orden.acreditado()), ctx);
             // El asiento espejo PRIMERO (apunta a la transaccion que va a existir) y la transaccion nace ya
             // enlazada: el libro es append-only, enlazarlos despues exigiria un UPDATE (regla 91.1.3).
             UUID transaccionId = UUID.randomUUID();
@@ -251,9 +253,7 @@ public class CU10RecargarSaldo {
                 throw new ErrorDeNegocio(CodigoError.de(10, 5), "Otra confirmacion acredito esa orden primero.");
             }
 
-            var aplicados =
-                    limites.exigirDentroDe(dsl, new EntradaLimites(cuenta.id(), CONCEPTO, orden.acreditado()), ctx);
-            limites.acumularDentroDe(dsl, cuenta.id(), aplicados, orden.acreditado());
+            limites.acumularDentroDe(dsl, cuenta.id(), topes, orden.acreditado());
 
             outbox.emitir(
                     dsl,

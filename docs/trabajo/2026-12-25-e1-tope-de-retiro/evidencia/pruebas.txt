@@ -1,11 +1,12 @@
 $ ./gradlew {check,webTest,integrationTest,contractTest,sagaTest} de nucleo-financiero y auditoria --continue
-BUILD SUCCESSFUL in 8m 15s
+BUILD SUCCESSFUL in 9m 33s (nucleo-financiero, ultima version; auditoria no cambio desde su corrida)
 nucleo-financiero/build/test-results/test -> 172 pruebas, 0 fallas, 0 omitidas
 nucleo-financiero/build/test-results/webTest -> 182 pruebas, 0 fallas, 0 omitidas
-  CU11CupoDelRetiroVuelveTest: 7 pruebas, 0 fallas
+  CU11CupoDelRetiroVuelveTest: 8 pruebas, 0 fallas
+  CU40HoraDeLaPazTest: 4 pruebas, 0 fallas
   CU11TopeDelRetiroTest: 2 pruebas, 0 fallas
   CU149TopeDelRetiroTest: 1 pruebas, 0 fallas
-nucleo-financiero/build/test-results/integrationTest -> 932 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/integrationTest -> 937 pruebas, 0 fallas, 0 omitidas
 nucleo-financiero/build/test-results/contractTest -> 16 pruebas, 0 fallas, 0 omitidas
 auditoria/build/test-results/test -> 92 pruebas, 0 fallas, 0 omitidas
 auditoria/build/test-results/webTest -> 101 pruebas, 0 fallas, 0 omitidas

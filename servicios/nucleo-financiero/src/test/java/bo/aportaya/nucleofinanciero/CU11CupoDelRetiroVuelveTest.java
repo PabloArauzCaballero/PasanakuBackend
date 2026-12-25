@@ -5,10 +5,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion.EntradaReverso;
+import bo.aportaya.nucleofinanciero.aplicacion.CU40EvaluarLimites;
 import bo.aportaya.nucleofinanciero.aplicacion.PonerAlDiaElCupoDeRetiros;
 import bo.aportaya.nucleofinanciero.infraestructura.ConsumoDeRetirosRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
+import bo.aportaya.nucleofinanciero.infraestructura.LimiteRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.MonitoreoDeRetirosPorMonto;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -53,7 +55,12 @@ class CU11CupoDelRetiroVuelveTest extends BaseDeBilletera {
                 new CuentaBilleteraRepositorio(),
                 new OrdenRetiroRepositorio(),
                 retencionCU,
-                limitesCU,
+                new CU40EvaluarLimites(
+                        new Datos(dsl),
+                        new CuentaBilleteraRepositorio(),
+                        new LimiteRepositorio(),
+                        new Outbox("nucleo_financiero"),
+                        () -> ahora),
                 new LibroDeBilletera(),
                 new Outbox("nucleo_financiero"),
                 () -> ahora,
@@ -140,6 +147,18 @@ class CU11CupoDelRetiroVuelveTest extends BaseDeBilletera {
 
         assertThat(anotado("MES", ULTIMO)).isEqualTo("2500.00 en 3");
         assertThat(anotado("MES", PRIMERO)).isEqualTo("1000.00 en 1");
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · un tope cargado de noche (rige desde la fecha de la base, UTC) frena desde ese momento, no desde manana")
+    void topeCargadoDeNoche() {
+        dslFixtura.execute(
+                "UPDATE catalogo.limite_operativo_billetera SET vigente_desde = ?::date WHERE concepto = 'RETIRO'",
+                PRIMERO);
+        ahora = alas(ULTIMO, "21:00");
+        pedir("600.00");
+        noEntra("600.00", "AP-CU40-02");
     }
 
     @Test

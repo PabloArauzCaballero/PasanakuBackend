@@ -1,6 +1,6 @@
-> **AVANCE: 7 / 7 — 100 %.**
+> **AVANCE: 8 / 8 — 100 %.**
 
-# Reporte — El tope de retiro por día y por mes frena los retiros
+# Reporte — El tope de retiro por día y por mes frena, y todos cambian de día a la medianoche de La Paz
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e1-dinero-servidor-20261225-h23` (sale de `dev` 9046448f5)
 - Peldaño: `TESTED` con PostgreSQL real. Falta el recorrido por HTTP con los servicios reales.
@@ -14,6 +14,7 @@
 | H1.S1.M4 | Día y mes en hora de La Paz: a las 20:00 sigue siendo el mismo día; a las 00:00 empieza otro | `*CU11CupoDelRetiroVuelve*` | PASS |
 | H1.S1.M5 | El retiro del negocio tiene el mismo freno, sobre su propia cuenta | `*CU149TopeDelRetiro*` | PASS |
 | H1.S1.M6 | Puesta al día contada; dos veces da lo mismo | `*CU11CupoDelRetiroVuelve*` | PASS |
+| H1.S1.M8 | Transferir: 19:59, 20:01 y 23:59 son el mismo día, a las 00:01 empieza otro; el mes termina a las 24:00 del último día. El día del cambio, 700 de la noche anterior y 200 de hoy cuentan una vez cada uno, en su día y en el mes | `*CU40HoraDeLaPaz*` | PASS |
 | H1.S1.M7 | Regresión de `nucleo-financiero` y `auditoria` | cinco corredores | 0 fallas |
 
 ## A medias
@@ -39,11 +40,13 @@ ninguna
 - El arranque con `RETIROS_CUPO_PONER_AL_DIA=true`: se probó lo que ejecuta, no el disparador.
 
 ## Desvíos del plan
-ninguno
+- Se sumó el cambio de día de los otros movimientos, a pedido de la orquestadora.
+- Al acreditar una recarga, el tope se evalúa antes de escribir en el libro y no después. El resultado es el mismo: si no entra, no se escribe nada.
+- Corregido antes de la revisión: el primer commit buscaba el límite vigente con la fecha de La Paz, y uno cargado de noche no frenaba hasta la medianoche. Tiene su prueba.
 
 ## Riesgos residuales y deuda
 - **El día del despliegue, quien ya pasó su tope no podrá retirar hasta el día o el mes siguiente.** Se cuenta antes con la consulta de `docs/operacion/cupo-de-retiros.md`.
-- Recargar, transferir y pagarle a un negocio sí suman, pero cambian de día y de mes a las 20:00 de La Paz (UTC). Está en `CU40EvaluarLimites`, que es de E18; se lo pedí.
+- Al abrir una ventana se consulta el libro de esa billetera una vez por día y por mes. No se midió con volumen.
 - La reversa de esos otros movimientos no devuelve cupo, y CU-40 lo pide. Va en un PR aparte.
 - Después de reversar un retiro ya pagado, `consumo_limite` muestra el valor viejo hasta el próximo retiro. El freno ya usa el correcto.
 

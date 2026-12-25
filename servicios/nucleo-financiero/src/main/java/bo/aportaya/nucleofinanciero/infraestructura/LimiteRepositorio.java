@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
+import bo.aportaya.nucleofinanciero.dominio.VentanaDeLimite.Rango;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -73,6 +74,53 @@ public class LimiteRepositorio {
         return new Consumo(
                 Dinero.de(fila.get("monto_acumulado", BigDecimal.class), moneda),
                 fila.get("cantidad_acumulada", Integer.class));
+    }
+
+    /**
+     * Abre la ventana, si todavia no tiene fila, con lo que el libro ya movio en ella por ese concepto. En la primera operacion de
+     * cada dia o mes no hay nada y queda en cero. RETIRO no sale de aca: cuenta desde que se pide, antes de llegar al libro
+     * ({@link ConsumoDeRetirosRepositorio}).
+     */
+    public void abrirDesdeElLibro(
+            DSLContext dsl, UUID cuentaId, Limite limite, String concepto, Rango rango, OffsetDateTime ahora) {
+        Datos.comoSistema(
+                dsl,
+                () -> dsl.execute(
+                        """
+                        INSERT INTO nucleo_financiero.consumo_limite
+                            (id, cuenta_billetera_id, limite_id, ventana_inicio, ventana_fin, monto_acumulado,
+                             cantidad_acumulada, actualizado_en)
+                        SELECT gen_random_uuid(), ?, ?, ?::timestamptz, ?::timestamptz, COALESCE(SUM(m.monto), 0), count(*),
+                               ?::timestamptz
+                          FROM nucleo_financiero.movimiento_billetera m
+                          JOIN nucleo_financiero.transaccion_billetera t ON t.id = m.transaccion_id
+                         WHERE m.cuenta_billetera_id = ? AND t.estado = 'APLICADA'
+                           AND t.ocurrida_en BETWEEN ?::timestamptz AND ?::timestamptz
+                           AND CASE ?
+                                 WHEN 'RECARGA' THEN t.tipo = 'RECARGA' AND m.sentido = 'CREDITO'
+                                 WHEN 'TRANSFERENCIA' THEN m.sentido = 'DEBITO'
+                                      AND (t.tipo = 'TRANSFERENCIA_P2P'
+                                           OR (t.tipo = 'COMPRA_A_ALIADO'
+                                               AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.retencion_saldo r
+                                                                WHERE r.id = t.origen_id)))
+                                 ELSE false END
+                         HAVING NOT EXISTS (SELECT 1 FROM nucleo_financiero.consumo_limite c
+                                             WHERE c.cuenta_billetera_id = ? AND c.limite_id = ?
+                                               AND c.ventana_inicio = ?::timestamptz)
+                        ON CONFLICT (cuenta_billetera_id, limite_id, ventana_inicio) DO NOTHING
+                        """,
+                        cuentaId,
+                        limite.id(),
+                        rango.inicio(),
+                        rango.fin(),
+                        ahora,
+                        cuentaId,
+                        rango.inicio(),
+                        rango.fin(),
+                        concepto,
+                        cuentaId,
+                        limite.id(),
+                        rango.inicio()));
     }
 
     /**

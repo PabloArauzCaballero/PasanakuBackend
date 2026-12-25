@@ -194,8 +194,9 @@ public final class SolicitudDeRetiro {
         // compara
         // contra el dia en que empezo a esperar.
         OffsetDateTime momento = reloj.ahora().atOffset(ZoneOffset.UTC);
-        limites.exigirDentroDe(dsl, new EntradaLimites(cuenta.id(), CONCEPTO, entrada.monto()), ctx);
-        cupo.exigir(dsl, cuenta, entrada.monto(), momento);
+        cupo.anotar(dsl, cuenta, momento, momento);
+        limites.exigirDentroDe(
+                dsl, new EntradaLimites(cuenta.id(), CONCEPTO, entrada.monto()), ctx, momento.toInstant());
 
         Dinero neto = CostoDeOperacion.netoDeRetiro(entrada.monto(), entrada.costo());
 

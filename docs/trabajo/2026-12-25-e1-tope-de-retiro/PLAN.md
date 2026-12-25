@@ -12,15 +12,17 @@
 - Rechazo (`rechazar`) y vuelta del banco (el reverso deja la orden `REVERSADA`) quedan en el estado de la orden.
 
 ## Diseño
-Lo consumido **se calcula de las órdenes**, no se lleva en un contador aparte que haya que sumar y restar bien: es la suma de lo pedido en esa ventana, menos lo rechazado o reversado.
-1. Al pedir, con la cuenta bloqueada, se suma, se compara y recién entonces se crea la orden, todo en la misma transacción y con el mismo instante.
+Lo retirado **se calcula de las órdenes**, no se lleva en un contador aparte que haya que sumar y restar bien: es la suma de lo pedido en esa ventana, menos lo rechazado o reversado.
+1. Al pedir, con la cuenta bloqueada: se escribe esa suma en `consumo_limite`, CU-40 la compara, se crea la orden y se vuelve a escribir. Todo en la misma transacción y con el mismo instante.
 2. Rechazar o reversar cambia el estado de la orden: el cupo vuelve solo, una vez y en el día y el mes en que se había usado.
 3. Los retiros anteriores al despliegue cuentan desde el primer pedido, sin migrar datos.
-4. `consumo_limite` se escribe con ese resultado, para que lo que se muestra coincida. Una puesta al día contada lo deja escrito para todos.
-5. Día y mes en hora de La Paz.
+4. Una puesta al día contada deja escrito lo consumido para todos, para lo que se muestra.
+5. El día y el mes son los de La Paz, **para todos los movimientos** (agregado por la orquestadora; E18 cedió `CU40EvaluarLimites` y `LimiteRepositorio`). La primera vez que se usa una ventana se parte de lo que dice el libro, no de cero: así, el día del cambio no se pierde ni se cuenta dos veces lo ya movido.
+6. Qué límite rige se mira con la fecha de la base (UTC), que es la que pone el catálogo.
+7. CU-40 admite el instante de la operación, que E6 necesita para las recargas.
 
 ## Alcance
-- IN: retiro de la persona y del negocio. OUT: `CU40EvaluarLimites`, `LimiteRepositorio` y los montos (E18, condición 92); la hora de los otros movimientos y la devolución de cupo en sus reversas (PR aparte).
+- IN: retiro de la persona y del negocio; el cambio de día y de mes de recargar, transferir y pagar a un negocio. OUT: los montos (E18, condición 92); devolver el cupo en las reversas de los otros movimientos (PR aparte).
 - Ambigüedades: ninguna.
 
 ## H1 — El tope frena
@@ -36,4 +38,5 @@ Lo consumido **se calcula de las órdenes**, no se lleva en un contador aparte q
 | H1.S1.M4 | Medianoche y fin de mes en La Paz | 23:59 y 00:00 son días distintos; las 20:00 no | `*CU11CupoDelRetiroVuelve*` | HECHO |
 | H1.S1.M5 | El negocio | El mismo freno | `*CU149TopeDelRetiro*` | HECHO |
 | H1.S1.M6 | Puesta al día contada | Deja escrito lo consumido; dos veces da lo mismo | `*CU11CupoDelRetiroVuelve*` | HECHO |
+| H1.S1.M8 | Medianoche y fin de mes de los otros movimientos, y el día del cambio | 19:59, 20:01, 23:59, 00:01 y fin de mes; lo ya movido cuenta una vez | `*CU40HoraDeLaPaz*` | HECHO |
 | H1.S1.M7 | Regresión | 0 fallas | cinco corredores | HECHO |
