@@ -10,7 +10,6 @@ import bo.aportaya.nucleofinanciero.infraestructura.CuentasDeSistemaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.DestinoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
-import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Vinculos;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -228,8 +227,7 @@ public class ConsumoDeAportes {
         }
         // El saldo sale del LIBRO, no de la cache: lo que autoriza un debito es lo que el libro dice ahora.
         if (!porQr && monto.esMayorQue(origen.disponible()) && !origen.permiteNegativo()) {
-            // Rechazo DEFINITIVO (no se arregla reprocesando): se compensa. Nada se escribio todavia, asi que se
-            // publica el
+            // Rechazo DEFINITIVO (no se arregla reprocesando): se compensa. Nada se escribio todavia: se publica el
             // hecho en la misma transaccion que la marca de consumo y `aportes` revierte el pago (saga, regla 98.3).
             AvisosDeAportes.rechazar(outbox, consumidos, dsl, aporte, AvisosDeAportes.SALDO_INSUFICIENTE, 1);
             return Salida.sinEfecto(Resultado.RECHAZADO_POR_SALDO);
@@ -261,7 +259,7 @@ public class ConsumoDeAportes {
                 clave,
                 Optional.of(aporte.usuarioId()),
                 List.of(Pata.debito(cuentaUsuario, monto, glosa), Pata.credito(cuentaGrupo, monto, glosa)),
-                new Vinculos(Optional.of(aporte.grupoId()), Optional.of(asiento.asientoId())),
+                aporte.vinculos(asiento.asientoId()),
                 ahora);
 
         outbox.emitir(

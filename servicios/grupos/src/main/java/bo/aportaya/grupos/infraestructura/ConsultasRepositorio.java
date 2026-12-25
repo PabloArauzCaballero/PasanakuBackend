@@ -27,38 +27,6 @@ import org.springframework.stereotype.Component;
 public class ConsultasRepositorio {
 
     /**
-     * La cuenta de billetera detras de un alias.
-     *
-     * <p>Devuelve la cuenta y **nada mas**: ni el nombre ni el telefono de nadie. Quien
-     * transfiere ya sabe a quien le manda; esta consulta no es un directorio.
-     */
-    public Optional<UUID> usuarioDelAlias(DSLContext dsl, String alias) {
-        var usuarios = usuariosDelAlias(dsl, alias);
-        return usuarios.size() == 1 ? Optional.of(usuarios.get(0)) : Optional.empty();
-    }
-
-    /**
-     * Hasta DOS usuarios distintos que la sesion ve con ese alias (0, 1 o "mas de uno").
-     *
-     * <p>D1 (Pablo, 2026-12-08): ya NO se lee con rol de sistema. La politica de fila `pol_participante_companero`
-     * deja ver el participante ACTIVO de un grupo al que la sesion tambien pertenece (ACTIVA), y a nadie mas.
-     * La consulta devuelve unicamente ids de usuario, no la fila. El alias es visible y no es unico: con mas de
-     * uno no hay destino y quien llama debe distinguirlo de "no existe" (tanda2-l3l5 H1.S1.M5, DINERO-002).
-     */
-    public java.util.List<UUID> usuariosDelAlias(DSLContext dsl, String alias) {
-        return dsl.fetch(
-                        """
-                SELECT DISTINCT p.usuario_id AS usuario
-                  FROM grupos.participante p
-                 WHERE p.alias = ? AND p.estado = 'ACTIVO'
-                 ORDER BY p.usuario_id
-                 LIMIT 2
-                """,
-                        alias)
-                .map(fila -> fila.get("usuario", UUID.class));
-    }
-
-    /**
      * En cuantos grupos vivos participa hoy. Cero significa que se puede ir.
      *
      * <p>Los estados salen del dominio ({@link EstadoDeGrupo#TERMINALES}, {@link EstadoDeParticipante#VINCULADOS}),
