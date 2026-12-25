@@ -11,13 +11,9 @@ import type { SalidaRevision } from 'clientes/angular/publicidad/model/salidaRev
 
 /**
  * CU-112 · Moderar una pieza creativa. **Gate del carril: la moderación es previa a la
- * entrega.** Ninguna pantalla de este carril programa un anuncio (CU-113 no está en el
- * alcance de F14 más que el panel de desempeño de lectura — ver `docs/Flujo de
- * pantallas · backoffice administrador.md` §6), así que no existe, hoy, ni una ruta ni
- * un botón que lleve una pieza a un anuncio sin pasar por acá. `puedeUsarseEnUnAnuncio`
- * es la función que cualquier pantalla futura que programe anuncios tendría que
- * consultar (regla R-PUB-04): se prueba en el spec de este archivo y es la evidencia
- * del gate.
+ * entrega.** La única pantalla que arma un anuncio (CU-183, `anuncios/`) ofrece solo lo que
+ * `puedeUsarseEnUnAnuncio` deja pasar (regla R-PUB-04), y el servidor lo vuelve a exigir. El
+ * spec de este archivo es la evidencia del gate.
  *
  * Listado: `GET /publicidad/piezas-creativas` (`listarPiezasCreativas`, cursor (creadaEn, id), sin
  * `estadoModeracion` devuelve PENDIENTE; exige `PUBLICIDAD_MODERAR`). El contrato **no** dice quién subió la pieza ni
@@ -41,6 +37,11 @@ export type PiezaCreativa = {
 
 /** Código con el que el servidor rechaza que quien subió la pieza la modere (R-PUB-05). */
 export const MODERADOR_ES_EL_ANUNCIANTE = 'AP-CU112-03'
+
+/** Las imágenes de CU-183 se guardan como archivo propio y se piden con la sesión; las viejas son una dirección externa. */
+export function esArchivoPropio(pieza: Pick<PiezaCreativa, 'urlRecurso'>): boolean {
+  return !/^https?:\/\//i.test(pieza.urlRecurso)
+}
 
 /** R-PUB-04: una pieza que no está APROBADA no entra a ningún anuncio. */
 export function puedeUsarseEnUnAnuncio(pieza: Pick<PiezaCreativa, 'estadoModeracion'>): boolean {

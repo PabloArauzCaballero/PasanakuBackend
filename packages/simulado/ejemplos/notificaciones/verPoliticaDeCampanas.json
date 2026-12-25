@@ -37,8 +37,8 @@
     "rechazo": {
       "estado": 401,
       "cuerpo": {
-        "codigo": "AP-CU82-01",
-        "mensaje": "Firma invalida",
+        "codigo": "AP-CU181-02",
+        "mensaje": "El texto cambio",
         "detalle": {},
         "trazaId": "traza-verPoliticaDeCampanas-rechazo"
       }

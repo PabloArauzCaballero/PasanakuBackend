@@ -1,0 +1,51 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarLugaresDeAnuncio",
+  "metodo": "get",
+  "ruta": "/anuncios/lugares",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "codigo": "INICIO",
+            "nombre": "nombre",
+            "descripcion": "descripcion",
+            "capacidad": 1,
+            "ocupados": 1
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "codigo": "INICIO",
+            "nombre": "nombre",
+            "descripcion": "descripcion",
+            "capacidad": 1,
+            "ocupados": 1
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU183-01",
+        "mensaje": "Imagen no admitida",
+        "detalle": {},
+        "trazaId": "traza-listarLugaresDeAnuncio-rechazo"
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarImagenesDeAnuncio",
+  "metodo": "get",
+  "ruta": "/anuncios/imagenes",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "piezaCreativaId": "a116aca2-72ab-47d8-83bd-0b7a13c2547a",
+            "titulo": "titulo",
+            "texto": "texto",
+            "estadoModeracion": "PENDIENTE",
+            "motivo": "motivo",
+            "creadaEn": "2026-01-15T10:30:00Z"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "piezaCreativaId": "a116aca2-72ab-47d8-83bd-0b7a13c2547a",
+            "titulo": "titulo",
+            "texto": "texto",
+            "estadoModeracion": "PENDIENTE",
+            "motivo": "motivo",
+            "creadaEn": "2026-01-15T10:30:00Z"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU183-01",
+        "mensaje": "Imagen no admitida",
+        "detalle": {},
+        "trazaId": "traza-listarImagenesDeAnuncio-rechazo"
+      }
+    }
+  }
+}

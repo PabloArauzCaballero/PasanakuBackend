@@ -1,0 +1,29 @@
+{
+  "servicio": "publicidad",
+  "operacion": "verImagenDeLaVista",
+  "metodo": "get",
+  "ruta": "/anuncios/vistas/{impresionId}/imagen",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU113-01",
+        "mensaje": "Sin anuncio elegible",
+        "detalle": {},
+        "trazaId": "traza-verImagenDeLaVista-rechazo"
+      }
+    }
+  }
+}

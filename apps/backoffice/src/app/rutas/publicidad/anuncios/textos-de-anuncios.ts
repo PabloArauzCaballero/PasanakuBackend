@@ -1,0 +1,64 @@
+import type { Tono } from '@aportaya/ui/tono/tono'
+import type { Anuncio, Desempeno, Imagen, Publico } from '../dominio/cu183-anuncios'
+
+/** Los textos de los anuncios (CU-183), para quien no es de sistemas: sin «CPM», «puja», «segmento» ni identificadores. */
+export const textosAnuncios = {
+  titulo: 'Anuncios',
+  proposito: 'Subí una imagen, elegí dónde sale, a quién y cuánto se gasta, y mirá qué resultado tuvo. Nada sale hasta que otra persona lo apruebe.',
+  nuevo: 'Armar un anuncio',
+  tituloLista: 'Anuncios',
+  vacio: 'Todavía no hay anuncios.',
+  explicacionVacio: 'Armá el primero. Vas a necesitar una imagen: la revisa otra persona antes de poder usarla.',
+  busqueda: 'Busca por nombre, anunciante o por lo que dice el anuncio, en los cargados.',
+  volver: 'Volver a los anuncios',
+  sinMedicion: 'Sin medición',
+  estados: { BORRADOR: 'Borrador', EN_REVISION: 'Espera aprobación', ACTIVA: 'Saliendo', PAUSADA: 'En pausa', RECHAZADA: 'Rechazado', FINALIZADA: 'Terminado' } satisfies Record<Anuncio['estado'], string>,
+  tonos: { BORRADOR: 'apagado', EN_REVISION: 'aviso', ACTIVA: 'ok', PAUSADA: 'neutro', RECHAZADA: 'error', FINALIZADA: 'apagado' } satisfies Record<Anuncio['estado'], Tono>,
+  queSigue: {
+    BORRADOR: 'Todavía no se mandó a revisar.',
+    EN_REVISION: 'Lo tiene que aprobar otra persona. Mientras tanto no sale.',
+    ACTIVA: 'Está aprobado. Sale entre las fechas elegidas, mientras le quede presupuesto del día.',
+    PAUSADA: 'Está en pausa: no lo ve nadie ni gasta. Lo ya gastado no cambia.',
+    RECHAZADA: 'No se aprobó. Armá uno nuevo con lo que haya que corregir.',
+    FINALIZADA: 'Se gastó todo el presupuesto y no sale más.',
+  } satisfies Record<Anuncio['estado'], string>,
+  revision: { PENDIENTE: 'Espera revisión', APROBADA: 'Lista para usar', RECHAZADA: 'No se aprobó' } satisfies Record<Imagen['estadoModeracion'], string>,
+  tonosDeRevision: { PENDIENTE: 'aviso', APROBADA: 'ok', RECHAZADA: 'error' } satisfies Record<Imagen['estadoModeracion'], Tono>,
+  cobros: { POR_MIL_VISTAS: 'Cada mil vistas', POR_TOQUE: 'Cada toque' } satisfies Record<Anuncio['cobro'], string>,
+  detalleDePublico: {
+    TODAS: 'Cualquier persona que use la app.',
+    ANDROID: 'Solo en teléfonos Android.',
+    IPHONE: 'Solo en iPhone.',
+    COMPRO_EN_LA_TIENDA: 'Personas con al menos una compra pagada.',
+    SIN_COMPRAS: 'Personas que todavía no hicieron una compra.',
+  } satisfies Record<Publico['codigo'], string>,
+  /** El mensaje del servidor nunca llega a la pantalla (`errores.interceptor`): cada código dice acá qué revisar. */
+  errores: {
+    'AP-CU183-01': 'Esa imagen no se puede usar. Tiene que ser JPG o PNG, pesar hasta 2 MB y tener entre 600 y 4096 píxeles de lado.',
+    'AP-CU183-03': 'Algo no cierra. Revisá las fechas, que lo máximo por día no pase del total y que el anunciante tenga página en la tienda si cobrás por toque.',
+    'AP-CU183-02': 'Esa imagen todavía no está aprobada. Elegí otra o esperá la revisión.',
+    'AP-CU183-04': 'Ese anuncio no existe. Volvé a la lista.',
+    'AP-CU183-05': 'El anuncio cambió de estado mientras lo mirabas. Actualizá y volvé a probar.',
+    'AP-CU183-06': 'Ese pedido ya se usó para otro anuncio. Volvé a apretar el botón.',
+    'AP-CU183-07': 'No pudimos guardar o abrir la imagen. Probá de nuevo en unos minutos.',
+    'AP-CU111-01': 'El presupuesto es mayor que lo que le queda al anunciante este mes.',
+  } as Readonly<Record<string, string>>,
+} as const
+
+const conMiles = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+export const vistasEnPalabras = (d: Desempeno) => (d.medicion === 'SIN_MEDICION' ? textosAnuncios.sinMedicion : `${conMiles(d.vistas)} ${d.vistas === 1 ? 'vista' : 'vistas'}`)
+/** El porcentaje viene calculado del servidor; acá solo se lo escribe como se lee. */
+export const porcentajeEnPalabras = (d: Desempeno) => (d.porcentajeDeToques ? `${d.porcentajeDeToques.replace('.', ',')} %` : null)
+
+export type Resultado = { nombre: string; valor: string; definicion: string }
+export function resultadosDe(d: Desempeno, moneda: string): Resultado[] {
+  const medido = d.medicion === 'CON_DATOS'
+  const porcentaje = porcentajeEnPalabras(d)
+  return [
+    { nombre: 'Vistas', valor: medido ? conMiles(d.vistas) : textosAnuncios.sinMedicion, definicion: 'Veces que la app lo mostró con el lugar en pantalla.' },
+    { nombre: 'Personas', valor: medido ? conMiles(d.personas) : textosAnuncios.sinMedicion, definicion: 'Personas distintas que lo vieron.' },
+    { nombre: 'Toques', valor: !d.admiteToques ? 'No se puede tocar' : medido ? conMiles(d.toques) : textosAnuncios.sinMedicion, definicion: d.admiteToques ? 'Cada vista cuenta un solo toque, aunque toquen varias veces.' : 'El anunciante no tiene página en la tienda a donde llevar.' },
+    { nombre: 'Porcentaje de toques', valor: porcentaje ?? (d.admiteToques ? textosAnuncios.sinMedicion : 'No corresponde'), definicion: 'Toques sobre vistas.' },
+    { nombre: 'Gastado', valor: `${d.gastado.replace('.', ',')} ${moneda}`, definicion: 'Lo que se le va a facturar por estas vistas y toques.' },
+  ]
+}

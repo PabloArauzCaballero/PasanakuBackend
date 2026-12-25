@@ -1,0 +1,29 @@
+{
+  "servicio": "publicidad",
+  "operacion": "verImagenDeAnuncio",
+  "metodo": "get",
+  "ruta": "/anuncios/imagenes/{piezaId}/contenido",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU183-01",
+        "mensaje": "Imagen no admitida",
+        "detalle": {},
+        "trazaId": "traza-verImagenDeAnuncio-rechazo"
+      }
+    }
+  }
+}

@@ -95,6 +95,24 @@ export const moduloPublicidadExplicacion: ExplicacionDeModulo = {
       negocio:
         'La protección de la comunidad contra contenido inadecuado. Bloquea de raíz cualquier anuncio dudoso, préstamos informales o contenido que no respete los valores de respeto y protección familiar de AportaYa.',
     },
+    '/publicidad/anuncios': {
+      sistemas:
+        'Anuncios (CU-183), `/anuncios/campanas` de publicidad: campaña, conjunto y anuncio en una fila, con vistas, toques y porcentaje. Con cero vistas dice «Sin medición».',
+      negocio:
+        'Los anuncios que se ven en la app, con el resultado de cada uno. Se arman acá y salen cuando otra persona los aprueba.',
+    },
+    '/publicidad/anuncios/nuevo': {
+      sistemas:
+        'Alta de un anuncio en una sola operación idempotente. La imagen se valida por su contenido y tiene que estar aprobada; lugares y públicos salen de listas cerradas.',
+      negocio:
+        'Acá se arma el anuncio: qué se ve, dónde, a quién, cuándo y cuánto se gasta como máximo.',
+    },
+    '/publicidad/anuncios/[anuncioId]': {
+      sistemas:
+        'Ficha del anuncio: aprobación con `PUBLICIDAD_APROBAR_CAMPANA`, pausa y reanudación, y desempeño con la definición de cada número.',
+      negocio:
+        'Cómo se ve el anuncio, en qué está y qué resultado tuvo. Si nadie lo vio, lo dice.',
+    },
     '/publicidad/avisos': {
       sistemas:
         'Campañas push (CU-180 a CU-182), `/campanas-push` de notificaciones: escribe `PUSH_CAMPANA_GESTIONAR` y aprueba otra persona con `PUSH_CAMPANA_APROBAR`. Solo sale a quien tiene permiso de marketing vigente, fuera del horario de descanso y dentro del tope por persona.',
