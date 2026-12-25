@@ -49,10 +49,8 @@ class ComprobanteDePagoVista extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              FilaDeDato(
-                etiqueta: TextosDePago.fecha,
-                valor: fechaYHora(pago.recibidoEn),
-              ),
+              if (pago.pagadoEn case final d?)
+                FilaDeDato(etiqueta: TextosDePago.fecha, valor: fechaYHora(d)),
               if (pago.nombreDelNegocio != null)
                 FilaDeDato(
                   etiqueta: TextosDePago.cuentaDelNegocio,

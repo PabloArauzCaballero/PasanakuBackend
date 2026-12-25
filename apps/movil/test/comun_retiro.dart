@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/atomos/campo_o_t_p.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
@@ -91,6 +92,57 @@ Future<void> llegarAlCodigo(WidgetTester t, {String monto = '50'}) async {
   await asentar(t);
   await t.tap(
     find.widgetWithText(FilledButton, 'Confirmar con tu segundo factor'),
+  );
+  await asentar(t);
+}
+
+/// Evidencia SINTÉTICA: la app la trata como texto opaco.
+const evidenciaDePrueba = 'evidencia-sintetica-e2';
+
+/// DOBLE declarado del segundo factor de `identidad`: abre un desafío de app de autenticación y
+/// acepta el código, salvo que [rechazos] diga otra cosa para ese intento.
+void conSegundoFactor(
+  DioAdapter adaptador, {
+  List<String> rechazos = const [],
+}) {
+  final pendientes = [...rechazos];
+  var numero = 0;
+  final vence = DateTime.now().toUtc().add(const Duration(minutes: 5));
+  adaptador
+    ..onPost(
+      '/sesiones/desafios',
+      (s) => s.replyCallback(
+        201,
+        (_) => {
+          'desafioId': '3333333${numero++}-3333-4333-8333-333333333333',
+          'expiraEn': vence.toIso8601String(),
+          'tipoDeFactor': 'TOTP',
+        },
+      ),
+    )
+    ..onPost(
+      RegExp(r'/sesiones/desafios/[^/]+/verificacion'),
+      (s) => pendientes.isEmpty
+          ? s.reply(200, {
+              'evidencia': evidenciaDePrueba,
+              'expiraEn': vence.toIso8601String(),
+              'jti': '44444444-4444-4444-8444-444444444444',
+            })
+          : s.reply(422, {
+              'codigo': pendientes.first,
+              'mensaje': 'texto crudo del servidor',
+              'trazaId': 'traza-2f',
+            }),
+    );
+}
+
+/// Escribe el código: se pega en la primera celda y se reparte entre las seis.
+Future<void> escribirCodigo(WidgetTester t, [String codigo = '123456']) async {
+  await t.enterText(
+    find
+        .descendant(of: find.byType(CampoOTP), matching: find.byType(TextField))
+        .first,
+    codigo,
   );
   await asentar(t);
 }

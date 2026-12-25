@@ -156,6 +156,7 @@ RedSimulada _red(_Mundo m) {
         'clase': 'INTERNO',
         'modalidad': m.importeDelQr == null ? 'ESTATICO' : 'DINAMICO',
         'destinatario': '****4321',
+        'destinoDeConfirmacion': _cuenta,
         'monto': ?(m.importeDelQr == null ? null : _bs(m.importeDelQr!)),
         'negocio': ?(m.negocio == null
             ? null
@@ -181,6 +182,7 @@ RedSimulada _red(_Mundo m) {
               'negocio': {'socioId': _cuenta, 'nombre': 'Pollos Doña Rosa'},
               'concepto': 'Almuerzo',
               'saldoDespues': _bs('305.00'),
+              'pagadoEn': '2026-12-25T14:05:00Z',
             },
           ),
     RegExp(r'^/cuentas-bancarias/mia$'): (_) =>
@@ -199,6 +201,14 @@ RedSimulada _red(_Mundo m) {
             ? null
             : '2026-12-25T14:32:00Z',
       ),
+    ),
+    RegExp(r'^/sesiones/desafios/[^/]+/verificacion$'): (_) => (
+      200,
+      {
+        'evidencia': evidenciaDePrueba,
+        'expiraEn': '2030-01-01T00:00:00Z',
+        'jti': _cuenta,
+      },
     ),
     RegExp(r'^/sesiones/desafios$'): (_) => (
       201,
@@ -220,6 +230,11 @@ typedef _Escena = ({
   void Function(_Mundo) mundo,
   Future<void> Function(WidgetTester) pasos,
 });
+
+Future<void> _pagar(WidgetTester t) async {
+  await _tocar(t, 'Pagar Bs 45,00');
+  await escribirCodigo(t);
+}
 
 Future<void> _nada(WidgetTester t) async {}
 
@@ -328,10 +343,16 @@ final _escenas = <_Escena>[
     nombre: '13-pago-en-duda',
     ruta: '/billetera/pagar/confirmar',
     mundo: (m) => m.cortarElPago = true,
-    pasos: (t) => _tocar(t, 'Pagar Bs 45,00'),
+    pasos: _pagar,
   ),
   (
     nombre: '14-comprobante',
+    ruta: '/billetera/pagar/confirmar',
+    mundo: (_) {},
+    pasos: _pagar,
+  ),
+  (
+    nombre: '21-pagar-codigo',
     ruta: '/billetera/pagar/confirmar',
     mundo: (_) {},
     pasos: (t) => _tocar(t, 'Pagar Bs 45,00'),

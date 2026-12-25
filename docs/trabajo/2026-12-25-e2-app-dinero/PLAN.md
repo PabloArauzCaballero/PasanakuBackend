@@ -40,7 +40,7 @@
 - OUT: `pantallas/alianzas`, `pantallas/conversaciones` (E4), `pantallas/soporte` (E5), `servicios/*`, `apps/backoffice`, ramas `test` y `main`, servidor de TEST.
 - Ambigüedades registradas:
   - **A1 (del pedido, sin confirmar):** la cuenta de retiro es la misma que la de cobro. Supuesto: sí; «Registrar mi cuenta» lleva a `/pasanaku/mi-cuenta-de-cobro`. Confirmar con: el usuario.
-  - **A2:** ¿un pago por QR pide segundo factor o huella? El contrato no lo pide y la decisión es «paga al instante». Supuesto: alcanza la confirmación explícita. Confirmar con: el usuario.
+  - **A2 (resuelta):** ¿un pago por QR pide segundo factor? **Sí, siempre**: decisión del usuario según el contrato 3.0.0 de E1 (`8aa6fe8e`, 2026-12-25). Sigue siendo inmediato después de confirmarlo. Agrega H2.S1.M5.
   - **A3:** «Aportar» era la acción destacada de Inicio; ahora lo es «Cargar» y «Aportar» queda cuarta (y con su tarjeta propia cuando hay cuota). Confirmar con: el usuario.
   - **A4:** en pantalla el verbo pasa a «Cargar»; el sustantivo («tu recarga») y los nombres del dominio (CU-10) no cambian. El tutorial que dice «Recargar» es de E5: se le avisa.
 
@@ -83,6 +83,7 @@
 | H2.S1.M2 | Dominio: leer y pagar el QR con clave de idempotencia por intento | Doble toque y reintento tras timeout llevan la misma clave; un 4xx la libera | `flutter test test/billetera/pagar_con_qr_test.dart` → PASS | HECHO |
 | H2.S1.M3 | Pantalla de confirmación: negocio, importe, saldo; importe a mano si el QR es estático | «Pagar Bs X» recién con importe válido y saldo suficiente | `flutter test test/billetera/pagar_con_qr_test.dart` → PASS | HECHO |
 | H2.S1.M4 | Comprobante con negocio, importe, fecha, número y saldo nuevo; se relee el saldo | Solo aparece con el 201 en mano | misma suite → PASS | HECHO |
+| H2.S1.M5 | Segundo factor en el pago por QR (nucleo-financiero 3.0.0) | Sin código no se paga; la evidencia va ligada a QR, billetera, importe y clave; ante un corte se comprueba con la misma | `flutter test test/billetera/pagar_con_qr_test.dart` → PASS | HECHO |
 
 ## H3 — Inicio más rápido
 **CA:** Dado un usuario con 6 grupos y 150 ms por llamada, cuando abre Inicio, entonces `/grupos/participaciones` se pide una vez y el tiempo hasta ver la próxima cuota baja, con los dos números medidos.
@@ -143,6 +144,7 @@ Simulación del contrato de E1 (regla 65), en tres niveles:
 | H6.S1.M2 | Regresión de la app | Suite y accesibilidad en verde | `yarn workspace @aportaya/movil test:front` y `test:a11y` | HECHO |
 | H6.S1.M3 | Capturas en 3 anchos y 2 temas, miradas y criticadas | Sin P0/P1 abierto | generador + lista de críticas en `evidencia/critica-visual.md` | HECHO |
 | H6.S1.M5 | Goldens que cambian, regenerados en Linux y mirados | Pasan sin `--update-goldens`; los no tocados ya pasaban | `flutter test test/goldens` → PASS | HECHO |
+| H6.S1.M6 | Prueba intermitente `nota_de_custodia_visible_test` (ajena, hacía fallar la regresión) | Causa demostrada; estable en repetición sin tocar aserciones | la prueba repetida 3 veces y la regresión → PASS | HECHO |
 | H6.S1.M4 | REPORTE.md, PR a `dev` y aviso a la orquestadora | PR abierto | enlace del PR | HECHO |
 
 ## Riesgos y bloqueos previstos

@@ -1,6 +1,6 @@
 # Reporte — E2: cargar, pagar, retirar e inicio rápido en la app
 
-> **AVANCE: 27 / 27 — 100,0 %.** Probado contra **dobles** del contrato, no contra el servidor: el retiro y el QR de negocio dependen de E1, que sigue en curso. No se probó en un teléfono, con la cámara ni en TEST.
+> **AVANCE: 29 / 29 — 100,0 %.** Probado contra **dobles** del contrato, no contra el servidor. **Este cambio va después del de E1:** pagar por QR y retirar necesitan su nucleo-financiero 3.0.0. No se probó en un teléfono, con la cámara ni en TEST.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e2-app-dinero-20261225` (desde dev a1839f59)
 - Peldaño de evidencia: `TESTED` en la app (pruebas dirigidas, regresión, goldens y capturas miradas; servidor simulado). `VERIFIED` en el nginx (servidor real, gateway simulado) y en la bandera de la web (dos builds abiertas en Chromium). El trabajo queda en el más bajo: `TESTED`.
@@ -13,14 +13,16 @@
 | H1.S1.M3 | Acceso a «Simular carga» en Inicio, solo con la bandera | misma suite | PASS |
 | H1.S1.M4 | `ARG PAGOS_DE_PRUEBA=false`; apagado, el texto ni siquiera está en el binario | dos builds web y `grep` | PASS · `evidencia/bandera-web.txt` |
 | H1.S2.M1–M3 | Sin identidad verificada las acciones siguen; al tocarlas se dice para qué se pide, qué falta, y se lleva a completarlo | `flutter test test/identidad/identidad_requerida_test.dart test/unidad/acceso_a_rutas_test.dart` | PASS |
+| H2.S1.M5 | Pagar por QR pide siempre el segundo factor, ligado a ese QR, billetera, importe y clave (contrato 3.0.0). Ante un corte se comprueba con la misma evidencia y clave | `flutter test test/billetera/pagar_con_qr_test.dart` | PASS |
 | H2.S1.M1–M4 | Pagar a un negocio: el escáner distingue invitación, cobro y QR de banco; negocio e importe antes de autorizar; comprobante con saldo releído | `flutter test test/billetera/pagar_con_qr_test.dart test/widget/pantalla_escanear_test.dart` | PASS |
 | H3.S1.M1–M4 | Inicio pide 17 llamadas en vez de 18; la próxima cuota aparece a los 450 ms en vez de 1500 | `flutter test test/rendimiento/latencia_de_inicio_test.dart` | PASS · `evidencia/latencia.txt` |
 | H4.S1.M1–M4 | Retirar a la cuenta guardada, sin identificador; costo antes de confirmar; solicitado, en proceso, acreditado, rechazado o devuelto; sin cuenta, la registra y vuelve | `flutter test test/widget/pantalla_retirar_test.dart test/billetera/seguimiento_de_retiro_test.dart test/contrato/contrato_del_retiro_test.dart` | PASS |
 | H5.S1.M1–M3 | nginx: un año solo para lo que lleva huella; el resto revalida; el WebSocket del chat pasa | `bash apps/movil/docker/probar-nginx.sh` | PASS · `evidencia/nginx.txt` (antes: 6 fallas) |
 | H6.S1.M1 | Formato, análisis y gate de frontend | ver Evidencia | PASS |
 | H6.S1.M2 | Regresión de la app, accesibilidad incluida | ver Evidencia | PASS |
-| H6.S1.M3 | 120 capturas en 3 anchos y 2 temas, miradas y corregidas | `evidencia/critica-visual.md` | sin P0 ni P1 propio abierto |
+| H6.S1.M3 | 126 capturas en 3 anchos y 2 temas, miradas y corregidas | `evidencia/critica-visual.md` | sin P0 ni P1 propio abierto |
 | H6.S1.M5 | Goldens que cambiaban a propósito, regenerados en Linux | `flutter test test/goldens` | PASS |
+| H6.S1.M6 | Prueba intermitente ajena, corregida: el logo se lee en diferido y cambia el alto de la banda (178 o 227 px), así que la primera captura salía de dos formas. Se precarga con el ayudante que ya existía; ninguna aserción cambió | `flutter test test/identidad/nota_de_custodia_visible_test.dart` ×3 | PASS |
 | H6.S1.M4 | PR a `dev` | enlace en «PR» | abierto |
 
 ## A medias
@@ -31,7 +33,7 @@ Del plan, ninguna. Fuera de él, y de otros:
 
 | Qué | Lo destraba |
 |---|---|
-| Probar retiro, seguimiento y QR de negocio contra el servidor real | Que E1 publique su implementación (hoy está el contrato, commit 9e32f239) |
+| Probar retiro, seguimiento y QR de negocio contra el servidor real | Que se fusione E1 y se despliegue; la app usa su contrato 3.0.0 (commit 8aa6fe8e) |
 | Que «Simular» se vea en la web de TEST | Quien mantiene el guion del host agrega `--build-arg PAGOS_DE_PRUEBA=true` (`despliegue/TEST.md`) |
 | El tutorial todavía dice «Tres cosas para hacer» y «Recargar» | E5, dueña de `pantallas/soporte`; avisada |
 
@@ -56,7 +58,8 @@ Del plan, ninguna. Fuera de él, y de otros:
 | Amenaza | Control | Prueba | Riesgo residual |
 |---|---|---|---|
 | Pagar a otro, o un importe distinto del que se ve | Negocio e importe antes de autorizar y junto al botón; leer nunca paga (`confirmar_pago.dart`) | `pagar_con_qr_test.dart` | Un QR pegado encima por un tercero: lo delata solo el nombre que manda el servidor |
-| Cobrar dos veces por reintento | Misma clave ante corte; doble toque bloqueado (`cu12_pagar_qr.dart:62`) | casos «se corta al pagar» y «paga una vez» | La clave vive en memoria: ver Riesgos |
+| Que otro pague con el teléfono abierto | Segundo factor en cada pago, ligado a esa operación (`cu12_segundo_factor_de_pago.dart`) | casos «código incorrecto» y «no acepta la evidencia» | La validez de la evidencia la decide el servidor |
+| Cobrar dos veces por reintento | Misma clave ante corte; doble toque bloqueado (`cu12_pagar_qr.dart`) | casos «se corta al pagar» y «paga una vez» | La clave vive en memoria: ver Riesgos |
 | Simular dinero en producción | Constante de compilación apagada por omisión | dos builds comparadas | Si se enciende por error en producción, debe rechazarlo el servidor |
 | Operar sin identidad | `acceso_a_rutas.dart:36` | `acceso_a_rutas_test.dart` | Es comodidad: la barrera es el servidor |
 | Filtrar el QR en la URL | Viaja en el cuerpo y queda en memoria (`cu12_cobro_por_qr.dart`) | `pagar_con_qr_test.dart` | ninguno conocido |
@@ -71,17 +74,19 @@ Del plan, ninguna. Fuera de él, y de otros:
 - El doble de la cuenta de retiro iba a activarse por `--dart-define`; vive solo en las pruebas, así ninguna build puede llevarlo.
 - Dos archivos de prueba previstos en `test/dominio` se resolvieron en las suites de pantalla; el plan quedó corregido.
 - El plan creía que los goldens se comparaban en macOS. Es Linux: se agregó H6.S1.M5.
+- E1 cambió su contrato a mitad de camino (2.2.0 → 3.0.0): se agregó H2.S1.M5.
 - Alcance sumado al planificar: la app pedía el retiro sin cotización previa y el servidor lo rechaza con `AP-CU11-10`. Sin arreglarlo, retirar con costo no andaba.
 
 ## Riesgos residuales
-- **Doble pago si se mata la app con un pago en duda.** La clave de idempotencia está en memoria. Con un QR sin importe, volver a escanear y pagar es otro pago. Lo mitiga mirar los movimientos; se cierra guardando la clave en el almacén seguro.
+- **Doble pago si se mata la app con un pago en duda.** La clave de idempotencia está en memoria. Con un QR sin importe, volver a escanear y pagar es otro pago. Lo mitigan el código nuevo que se pide y mirar los movimientos; se cierra guardando la clave en el almacén seguro.
+- El logo de la banda de ingreso no reserva su alto y la pantalla salta al cargarlo (`logo_aporteo.dart`). Es del sistema de diseño: anotado, no tocado.
 - El nginx de la web no comprime: `main.dart.js` viaja entero. Fuera de lo pedido; conviene sumarlo.
-- `GET /billetera/{id}/retiros` se lee a mano porque el cliente generado de esta rama no lo trae; al fusionar E1 conviene pasar al generado.
+- Los retiros propios, `evidenciaMfa`, `pagadoEn` y `destinoDeConfirmacion` se leen o mandan a mano porque el cliente generado de esta rama no los trae; al fusionar E1 conviene pasar al generado.
 
 ## Decisiones y ambigüedades
 | # | Supuesto tomado | Confirmar con |
 |---|---|---|
 | A1 | La cuenta de retiro es la misma que la de cobro (sin confirmar en el pedido) | el usuario |
-| A2 | Pagar con QR no pide segundo factor ni huella: alcanza la confirmación. Retirar sí lo pide | el usuario |
+| A2 | Resuelta: pagar por QR pide siempre segundo factor (decisión del usuario, registrada en el contrato de E1) | — |
 | A3 | «Cargar» es la acción destacada de Inicio; «Aportar» pasa al cuarto lugar | el usuario |
 | A4 | En pantalla se dice «Cargar» en vez de «Recargar» | el usuario |

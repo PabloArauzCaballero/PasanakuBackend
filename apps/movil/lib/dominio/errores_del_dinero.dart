@@ -20,6 +20,9 @@ const Map<String, String> pagoPorQr = {
 };
 
 const Map<String, String> retiroDeSaldo = {
+  'AP-CU12-15': 'Falta confirmar el pago con tu segundo factor.',
+  'AP-CU12-16':
+      'El código ya no vale para este pago. No se pagó nada: pedí uno nuevo.',
   'AP-CU11-01':
       'No te alcanza el saldo disponible para este retiro. Probá con un monto menor.',
   'AP-CU11-02': 'Falta confirmar el retiro con tu segundo factor.',

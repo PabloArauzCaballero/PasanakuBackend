@@ -1,6 +1,6 @@
 # Crítica visual — E2
 
-Generador: `apps/movil/test/capturas/e2_dinero_capturas_test.dart` · 20 escenas × 360, 768 y 1280 px × claro y oscuro = 120 capturas, con la tipografía real y datos sintéticos. No se versionan (regla 40). Es la app dibujada por `flutter test`: no un teléfono, ni la cámara, ni TEST.
+Generador: `apps/movil/test/capturas/e2_dinero_capturas_test.dart` · 21 escenas × 360, 768 y 1280 px × claro y oscuro = 126 capturas, con la tipografía real y datos sintéticos. No se versionan (regla 40). Es la app dibujada por `flutter test`: no un teléfono, ni la cámara, ni TEST.
 
 | # | Lo que se vio | Gravedad | Qué se hizo |
 |---|---|---|---|
@@ -14,6 +14,8 @@ Generador: `apps/movil/test/capturas/e2_dinero_capturas_test.dart` · 20 escenas
 | 8 | Con el importe escrito a mano, a quién se le paga quedaba fuera de vista al autorizar | P1 | «Le pagás a …» fijo junto al botón |
 | 9 | El retiro que no salió mostraba el neto (Bs 49) y un costo, aunque volvió el monto entero (Bs 50) | P1 | Muestra el monto que volvió, sin costo |
 | 10 | En la escena 08 el doble acreditaba 50 con un neto cotizado de 49 | — (doble) | Se corrigió el doble; la app muestra lo que dice el servidor |
+| 11 | El golden de la lámina de la tienda (`aso_1_inicio`) salía con la tarjeta «Entorno de prueba» | P1 | Los goldens de Inicio se dibujan como los ve el público |
+| 12 | El paso del código del pago (contrato 3.0.0) se hizo con destinatario e importe arriba | — | Escena 21, en los tres anchos |
 
 **Quedan, P2:** en Inicio de escritorio sin billetera activa las cuatro acciones se separan mucho; la cabecera de «Pagar con QR» y de «Tu identidad» pone el título debajo de la flecha, como ya hacían esas pantallas.
 

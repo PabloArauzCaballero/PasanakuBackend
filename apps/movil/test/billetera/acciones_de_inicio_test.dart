@@ -78,6 +78,7 @@ void main() {
           'modalidad': 'DINAMICO',
           'monto': {'monto': '45.00', 'moneda': 'BOB'},
           'destinatario': '****4321',
+          'destinoDeConfirmacion': 'c6900000-0000-4000-8000-0000000000dd',
           'negocio': {'socioId': _cuenta, 'nombre': 'Pollos Doña Rosa'},
         }),
       );
@@ -218,6 +219,7 @@ void main() {
                 'clase': 'INTERNO',
                 'modalidad': 'ESTATICO',
                 'destinatario': '****4321',
+                'destinoDeConfirmacion': 'c6900000-0000-4000-8000-0000000000dd',
                 'concepto': 'Almuerzo',
                 'negocio': {'socioId': _cuenta, 'nombre': 'Pollos Doña Rosa'},
               }),

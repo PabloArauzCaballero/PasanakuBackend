@@ -98,3 +98,12 @@ class SaldoParaPagar extends StatelessWidget {
 
 String _texto(Importe i) =>
     formatearMonto(monto: i.monto, moneda: i.moneda).replaceAll(' ', '\u00a0');
+
+/// Por qué el saldo no deja pagar, o `null` si alcanza.
+String? motivoDeSaldo(SaldoParaLaCuota saldo) => switch (saldo) {
+  SaldoAlcanza() => null,
+  SaldoLeyendo() => TextosDePago.motivoLeyendoSaldo,
+  SaldoNoLeido() || BilleteraInactiva() => TextosDePago.motivoSinLeer,
+  SaldoEnOtraMoneda() => TextosDePago.motivoOtraMoneda,
+  SaldoNoAlcanza() => TextosDePago.motivoSinSaldo,
+};
