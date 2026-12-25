@@ -176,13 +176,16 @@
 | H8.S1.M5 | Reseñas y sugerencias piden su permiso por las rutas viejas | 403 sin el permiso | `--tests '*CU141CU142ActorAjeno*'` → verde | HECHO |
 | H8.S1.M6 | Integrar la rama de T1 y su control de rol real | sin operaciones nuevas sin probar | `python3 scripts/verificar_rol_real.py` → salida 0 | HECHO |
 | H8.S1.M7 | CU-165 pasa a CU-175 | bóveda coherente | `python3 scripts/verificar_boveda.py` → `TODO OK` | HECHO |
-| H8.S1.M8 | Comprar sin confirmar dice que falta confirmar | AP-CU13-12, sin compra ni stock tomado, y la misma clave sirve después | `--tests '*CU139Confirmacion*'` → verde | HECHO |
+| H8.S1.M8 | Comprar sin confirmar: decide núcleo | se acepta con la convivencia prendida; si no, AP-CU13-12 sin saldo apartado, y la misma clave sirve al confirmar | `--tests '*CU139Confirmacion*'` y los cuatro casos contra el código de E1 → verde | HECHO |
 | H8.S1.M9 | Las tres subidas de archivos por HTTP real | entran, repetidas no se duplican, otro archivo da 409 | `--tests '*SubidasPorHttpReal*'` → verde | HECHO |
 | H8.S1.M10 | El portal no desborda en tablet con la fuente del CI | 0 px de sobra en las doce vistas | `playwright test` con DejaVu Sans → verde | HECHO |
 | H8.S1.M11 | Barridos del CI: 300 líneas y salidas sensibles | sin excepciones nuevas | `./gradlew testBarrido` de los cuatro módulos → verde | HECHO |
 | H8.S1.M12 | Invitar con un teléfono ajeno no lo delata | aviso neutro, sin señalar el campo | `:servicios:identidad:integrationTest --tests '*CU145Invitar*'` → verde | HECHO |
 | H8.S1.M13 | La prueba del almacén colgado no depende de la carga | baja de 3,5 s a 2,0 s con las mismas aserciones | `test --tests '*AlmacenDelSocioPorMinio*'` → verde | HECHO |
-| H8.S1.M14 | Una comisión mal cargada no deja al negocio sin cobrar, y la métrica no nace en 0 | AP-CU13-06 se reintenta; la métrica aparece con la primera medición | `test --tests '*BilleteraPorHttp*'` y `integrationTest --tests '*ComprasAMedias*'` → verde | HECHO |
+| H8.S1.M14 | Una falta de configuración no deja al negocio sin cobrar, y la métrica no nace en 0 | AP-CU13-06 y 07 se reintentan; la métrica aparece con la primera medición | `test --tests '*BilleteraPorHttp*'` y `integrationTest --tests '*ComprasAMedias*'` → verde | HECHO |
+| H8.S1.M16 | El reintento de una compra pide exactamente lo mismo | mismos bytes, también desde otro proceso; un 409 no la cierra | `test --tests '*CuerpoDeLaRetencion*'` → verde | HECHO |
+| H8.S1.M17 | Volver a confirmar una compra hecha la devuelve | la original; con otro importe, producto o sucursal, 409 | `integrationTest --tests '*CompraPorHttpReal*'` → verde | HECHO |
+| H8.S1.M18 | Dos avisos de liberación a la vez durante la compra | el stock vuelve una vez | `--tests '*ComprasAMedias*'` → verde | HECHO |
 | H8.S1.M15 | La app móvil compila con el contrato 4.0.0 | análisis y pruebas de la app en verde con el renombre de E4 | `flutter analyze` y `flutter test` → verde | TODO |
 
 ## H5 — Cierre

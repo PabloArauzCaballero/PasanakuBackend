@@ -47,13 +47,16 @@
 | H8.S1.M5 | Reseñas y sugerencias piden su permiso también por las rutas viejas | `--tests '*CU141CU142ActorAjeno*'` | PASS |
 | H8.S1.M6 | Rama de T1 integrada; identidad y publicidad se prueban con su rol real | `verificar_rol_real.py` | PASS |
 | H8.S1.M7 | CU-165 pasó a CU-175 | `verificar_boveda.py` | PASS |
-| H8.S1.M8 | Comprar sin confirmar da AP-CU13-12, sin compra ni stock tomado; la misma clave sirve al confirmar | `--tests '*CU139Confirmacion*'` | PASS |
+| H8.S1.M8 | Comprar sin confirmar lo decide núcleo: se acepta en convivencia, o AP-CU13-12 y la misma clave sirve al confirmar | `--tests '*CU139Confirmacion*'` | PASS; también contra el código de E1, `evidencia/confirmacion-nucleo-real.txt` |
 | H8.S1.M9 | Las tres subidas de archivos, por HTTP real y con el rol de base | `--tests '*SubidasPorHttpReal*'` | PASS; sin el arreglo del filtro dan 400, 500 y 500 |
 | H8.S1.M10 | El portal no desborda en tablet con la fuente del CI | `playwright test` con DejaVu Sans | PASS, 60 de 60; antes sobraban 9 px |
 | H8.S1.M11 | Los barridos del CI pasan sin excepciones nuevas | `testBarrido` | PASS |
 | H8.S1.M12 | Invitar con un teléfono ajeno no confirma que tiene cuenta | `--tests '*CU145Invitar*'` | PASS |
 | H8.S1.M13 | La prueba del almacén colgado ya no depende de la carga | `--tests '*AlmacenDelSocioPorMinio*'` | PASS, de 3,5 s a 2,0 s |
-| H8.S1.M14 | Una comisión mal cargada se reintenta, y la métrica no nace en 0 | `--tests '*BilleteraPorHttp*' --tests '*ComprasAMedias*'` | PASS |
+| H8.S1.M14 | Una comisión o una cuenta mal cargada se reintenta, y la métrica no nace en 0 | `--tests '*BilleteraPorHttp*' --tests '*ComprasAMedias*'` | PASS |
+| H8.S1.M16 | El reintento de una compra manda los mismos bytes; un 409 de núcleo ya no la cierra | `--tests '*CuerpoDeLaRetencion*'` | PASS en tres procesos distintos |
+| H8.S1.M17 | Volver a confirmar una compra ya hecha devuelve la compra | `--tests '*CompraPorHttpReal*'` | PASS; sin el arreglo, 409 AP-CU00-01 |
+| H8.S1.M18 | Dos avisos de liberación a la vez durante la compra devuelven el stock una vez | `--tests '*ComprasAMedias*'` | PASS |
 | H5.S1.M1 | Regresión, barrido y verificadores | ver Evidencia | PASS |
 | H5.S1.M2 | Este reporte y el PR a `dev` | `gh api …/pulls` | PASS |
 
@@ -61,8 +64,10 @@
 ### H6.S1.M12 — La compra contra el núcleo real de E1
 - Qué anda: T2 y E4 compraron con los servicios reales sobre `3b9c6bf41` y la rama de E1: compra confirmada, código, entrega
   y pago al negocio, con su asiento cuadrado (80 = 80). Repetir devuelve la misma compra, y un cajero de otra sucursal no la ve.
-- Qué no anda: en esa prueba, comprar sin confirmar daba AP-CU139-10. Ya se corrigió, pero solo se probó contra un doble.
-- Qué falta exactamente: repetir esa prueba y la de una confirmación vencida sobre el commit final. **Núcleo se despliega antes que publicidad.**
+- Qué no anda: en esa prueba, comprar sin confirmar daba AP-CU139-10. Ya se corrigió y se probó contra
+  el código de núcleo de E1, sin levantar los dos servicios juntos.
+- Qué falta exactamente: repetir el recorrido sobre el commit final, con una confirmación vencida y reiniciando publicidad
+  entre el pedido de retención y su respuesta. Lo hacen T2 y R2. **Núcleo se despliega antes que publicidad.**
 - Dónde quedó: en la rama; compila y pasa sus pruebas.
 
 ## Pendiente
@@ -169,6 +174,7 @@ Riesgo residual: la imagen pública queda hasta una hora en cachés después de 
 - Una compra que nunca supo si su saldo se apartó conserva su unidad hasta 8 días. Cerrarla antes exige que núcleo deje consultar una retención por compra; hoy no existe esa operación.
 - `designarRepresentante` no pide la versión: si dos personas designan a la vez, queda la última. Quien aprueba se entera, porque la versión cambia (P2 de R4).
 - **Orden con E1**: si esta rama llega a un entorno antes que el núcleo de E1, comprar falla. Núcleo rechaza los campos que no conoce, y `confirmacionDeCompra` es nuevo.
+- Al desplegar, un reintento que cruce el cambio de versión puede recibir un 409 una vez: la huella de idempotencia se calcula distinto. No se cobra dos veces.
 - WebP no se decodifica (Java no trae decodificador): solo se verifican sus medidas y su estructura.
 - El CI va a mostrar en rojo el escaneo de Trivy de las imágenes Java: es externo y ya conocido.
 - Si núcleo sigue caído hasta que vence la retención, una entrega confirmada puede terminar liberada al cliente.
