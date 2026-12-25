@@ -3,6 +3,8 @@
 --   psql -v ON_ERROR_STOP=1 -f reembolsos_ejecutados_sin_devolver.sql
 -- Un reembolso de los ultimos minutos puede estar en camino. No pegar la salida en el repositorio: son importes.
 BEGIN TRANSACTION READ ONLY;
+-- Las politicas de fila esconden todo a un rol comun: sin esto, un rol sin permiso responderia «0 filas» en vez de fallar.
+SET LOCAL row_security = off;
 
 SELECT r.id AS reembolso_id, p.canal, r.monto, r.moneda, h.fecha_hora AS ejecutado_en
   FROM aportes.reembolso r
