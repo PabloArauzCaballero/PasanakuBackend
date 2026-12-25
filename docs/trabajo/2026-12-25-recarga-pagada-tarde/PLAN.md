@@ -21,25 +21,25 @@
 |---|---|
 | Lo registra y lo resuelve `nucleo-financiero`, no `aportes`; la pantalla es la misma | La orden y la billetera son suyas (98.1). Pasarlo por `aportes` agrega saltos sin ganar nada |
 | Preguntar cada 15 minutos durante 72 horas; la hora de la última pregunta va en la base | La mayoría de las vencidas son abandonadas: hacerlo cada 10 segundos ahogaría a la pasarela |
-| Topes y fecha del movimiento con el día en que la persona pagó | Pedido de la orquestadora; a confirmar con E18 |
+| Topes y fecha del movimiento con el día en que la persona pagó | Pedido de la orquestadora; E18 confirmó que la UIF usa esa fecha |
 | Se decide si se puede acreditar antes de escribir, sin lanzar | Un error adentro deshace la transacción que tiene la orden, y con ella el registro |
 | Aprobar entre dos no salta un tope | Un tope legal no se exceptúa: si la persona sube de nivel, entra; si no, sigue pendiente |
 
 ## H1 — Lo pagado siempre queda
-**CA:** Dada una orden vencida que el banco confirma, cuando se pregunta, entonces se acredita una sola vez; si no se puede, queda registrada con su asiento. **DoD:** abajo. **Estado:** EN CURSO
+**CA:** Dada una orden vencida que el banco confirma, cuando se pregunta, entonces se acredita una sola vez; si no se puede, queda registrada con su asiento. **DoD:** abajo. **Estado:** HECHO
 
 SIMULACION-65 (no hay pasarela real): aceptado = confirmada con la orden vencida. limite = repetida, dos réplicas a la vez, paga justo al vencer, a las 72 horas. invalido = otro importe, billetera bloqueada, tope superado, orden cerrada, segundo pago, proveedor caído.
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Reproducir | La orden vencida y pagada no se acredita ni se registra | prueba en rojo | TODO |
-| H1.S1.M2 | Acreditar la vencida, con el día en que se pagó | Un solo abono; topes y fecha de ese día | prueba con base | TODO |
-| H1.S1.M3 | Seguir preguntando 72 horas | Una vez cada 15 minutos por orden, aun con dos réplicas | prueba con base | TODO |
-| H1.S2.M1 | Tablas y R-BIL-42 | Lo recibido no se edita; quien propone no aprueba | base real | TODO |
-| H1.S2.M2 | Registrar lo que no se puede acreditar | Una fila y un asiento por pago, con su motivo | prueba con base | TODO |
-| H1.S2.M3 | Resolver entre dos personas (CU-174) | Acreditar o anular, con su contra-asiento | web y base real | TODO |
-| H1.S3.M1 | Pantalla de Tesorería | Cuotas y cargas en el mismo lugar | capturas en tres anchos y dos temas | TODO |
-| H1.S4.M1 | Suites, guardias, recorrido real, reporte y PR | En verde | suites | TODO |
+| H1.S1.M1 | Reproducir | La orden vencida y pagada no se acredita ni se registra | prueba en rojo | HECHO |
+| H1.S1.M2 | Acreditar la vencida, con el día en que se pagó | Un solo abono; topes y fecha de ese día | prueba con base | HECHO |
+| H1.S1.M3 | Seguir preguntando 72 horas | Una vez cada 15 minutos por orden, aun con dos réplicas | prueba con base | HECHO |
+| H1.S2.M1 | Tablas y R-BIL-42 | Lo recibido no se edita; quien propone no aprueba | base real | HECHO |
+| H1.S2.M2 | Registrar lo que no se puede acreditar | Una fila y un asiento por pago, con su motivo | prueba con base | HECHO |
+| H1.S2.M3 | Resolver entre dos personas (CU-174) | Acreditar o anular, con su contra-asiento | web y base real | HECHO |
+| H1.S3.M1 | Pantalla de Tesorería | Cuotas y cargas en el mismo lugar | capturas en tres anchos y dos temas | HECHO |
+| H1.S4.M1 | Suites, guardias, recorrido real, reporte y PR | En verde | suites | HECHO |
 
 ## Riesgos
 | Riesgo | Mitigación |
