@@ -407,6 +407,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 259 | PRODUCCIÓN | Auditoría interna no se combina con roles que operan, aprueban o administran accesos | E13, R6, R4 |
 | 260 | PRODUCCIÓN | Los plazos de las inversiones se cumplen solos, antes de reabrirlas | E11, R1 |
 | 261 | por confirmar | Efectos de un descargo aceptado, comprobados en ejecución | E6, R1, R4 |
+| 262 | TEST | Las fotos y los audios del chat se ven, y solo los ve quien está en la conversación | E5, R3, T2 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
