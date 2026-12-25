@@ -10,7 +10,6 @@ import '../../../dominio/errores.dart' show ErrorDeRed;
 import '../../../proveedores/sesion.dart';
 import 'cu09_clave_olvidada.dart' show PedidoDeClave;
 
-/// Las tres fotos del pedido, con el nombre que usa el contrato.
 enum FotoDeRecuperacion {
   anverso('ANVERSO'),
   reverso('REVERSO'),
@@ -20,7 +19,7 @@ enum FotoDeRecuperacion {
   final String valorApi;
 }
 
-/// El pedido que este teléfono tiene abierto. La credencial es lo único que permite seguirlo.
+/// El pedido abierto en este teléfono; solo con la credencial se lo puede seguir.
 class PedidoAsistido {
   const PedidoAsistido({required this.id, required this.credencial});
   final String id;
@@ -72,6 +71,7 @@ class RecuperacionConAyuda {
     required String pedidoId,
     required String identificador,
     required String correoNuevo,
+    required bool perdioAutenticador,
   }) => _conErrores(() async {
     final porCorreo = identificador.contains('@');
     final r = await _api.pedirRecuperacionAsistida(
@@ -80,6 +80,7 @@ class RecuperacionConAyuda {
         telefonoE164: porCorreo ? null : identificador,
         correo: porCorreo ? identificador : null,
         correoNuevo: correoNuevo,
+        perdioAutenticador: perdioAutenticador,
       ),
     );
     final s = _dato(r.data);
@@ -164,7 +165,7 @@ class RecuperacionConAyuda {
         );
       });
 
-  /// Con la sesión de la dueña: desde cuándo podría entrar quien pidió su cuenta. `null` si nadie.
+  /// Con sesión: desde cuándo podría entrar quien pidió MI cuenta. `null` si nadie.
   Future<DateTime?> enEspera() => _conErrores(
     () async =>
         (await _api.consultarRecuperacionEnEspera()).data?.habilitadaDesde,

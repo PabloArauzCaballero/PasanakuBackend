@@ -2700,6 +2700,10 @@ components:
         telefonoE164: { type: string, pattern: '^\+591\d{8}$' }
         correo:       { type: string, format: email, maxLength: 150 }
         correoNuevo:  { type: string, format: email, maxLength: 150 }
+        perdioAutenticador:
+          type: boolean
+          default: false
+          description: Si perdio tambien su aplicacion de codigos. Al completar, la anterior deja de servir.
     EntradaCodigoDeRecuperacion:
       type: object
       additionalProperties: false
@@ -2748,7 +2752,7 @@ components:
     RecuperacionAsistida:
       type: object
       additionalProperties: false
-      required: [id, usuarioId, nombres, apellidos, estado, enviadaEn, correoNuevoDeOtraCuenta]
+      required: [id, usuarioId, nombres, apellidos, estado, enviadaEn, correoNuevoDeOtraCuenta, perdioAutenticador, vecesFrenada, otrosPedidosVivos]
       properties:
         id: { type: string, format: uuid }
         usuarioId: { type: string, format: uuid }
@@ -2757,6 +2761,9 @@ components:
         estado: { type: string, enum: [EN_REVISION, VERIFICADA, APROBADA, RECHAZADA, FRENADA, EMITIDA, COMPLETADA, VENCIDA] }
         enviadaEn: { type: string, format: date-time }
         correoNuevoDeOtraCuenta: { type: boolean, description: 'El correo nuevo ya es de otra cuenta; asi no se puede aprobar.' }
+        perdioAutenticador: { type: boolean, description: 'Declaro que perdio su aplicacion de codigos; al completar deja de servir.' }
+        vecesFrenada: { type: integer, minimum: 0, description: 'Cuantas veces la duena dijo que no fue ella.' }
+        otrosPedidosVivos: { type: integer, minimum: 0, description: 'Otros pedidos sin terminar por la misma cuenta.' }
         verificadaPor: { type: string, format: uuid, nullable: true }
         verificadaEn: { type: string, format: date-time, nullable: true }
         motivoVerificacion: { type: string, maxLength: 200, nullable: true }

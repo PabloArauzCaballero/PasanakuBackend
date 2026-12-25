@@ -182,6 +182,19 @@ public class AvisoDeAccesoDeOperador {
             return Resultado.DESPACHADO;
         }
         for (UUID destinatario : aviso.destinatarios()) {
+            if (EVENTO_ALTA_AJENA.equals(aviso.eventoNotificable())) {
+                // Primero en su bandeja: sin el correo verificado, el correo no sale y no le quedaba ningun aviso.
+                despacho.ejecutar(
+                        new EntradaDespacho(
+                                evento,
+                                destinatario,
+                                "IN_APP",
+                                EVENTO_ALTA_AJENA + "_IN_APP",
+                                Map.of(),
+                                true,
+                                eventoId + ":" + destinatario + ":IN_APP"),
+                        ctx);
+            }
             despacho.ejecutar(
                     new EntradaDespacho(
                             evento,

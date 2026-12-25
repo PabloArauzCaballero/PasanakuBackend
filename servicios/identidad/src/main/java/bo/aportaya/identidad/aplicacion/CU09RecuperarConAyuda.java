@@ -57,6 +57,8 @@ public class CU09RecuperarConAyuda {
     private final AlmacenDeArchivos almacen;
     private final Reloj reloj;
     private final int pedidosPorDia;
+    private final int subidasPorPedido;
+    private final int pedidosPorOrigen;
     private final PisoDeRespuesta piso;
     private final SecureRandom azar = new SecureRandom();
 
@@ -73,6 +75,8 @@ public class CU09RecuperarConAyuda {
             AlmacenDeArchivos almacen,
             Reloj reloj,
             @Value("${aportaya.acceso.recuperacion.asistidas-por-correo-y-dia:3}") int pedidosPorDia,
+            @Value("${aportaya.acceso.recuperacion.fotos-por-pedido:12}") int subidasPorPedido,
+            @Value("${aportaya.acceso.recuperacion.asistidas-por-origen-y-dia:30}") int pedidosPorOrigen,
             @Value("${aportaya.identidad.sin-enumeracion.piso-ms:0}") long pisoMs) {
         this.datos = datos;
         this.transaccion = transaccion;
@@ -86,10 +90,12 @@ public class CU09RecuperarConAyuda {
         this.almacen = almacen;
         this.reloj = reloj;
         this.pedidosPorDia = pedidosPorDia;
+        this.subidasPorPedido = subidasPorPedido;
+        this.pedidosPorOrigen = pedidosPorOrigen;
         this.piso = new PisoDeRespuesta(pisoMs);
     }
 
-    public record Solicitud(UUID pedidoId, String identificador, String correoNuevo) {
+    public record Solicitud(UUID pedidoId, String identificador, String correoNuevo, boolean perdioAutenticador) {
         @Override
         public String toString() {
             return "Solicitud[pedidoId=" + pedidoId + "]";
@@ -108,7 +114,8 @@ public class CU09RecuperarConAyuda {
             String destino = proteccion.normalizar(s.correoNuevo());
             String codigo = nuevoCodigo(politica.digitos());
             boolean creado = enTransaccion(ctx, dsl -> {
-                if (pedidos.pedidosDelDiaA(dsl, destino, ahora) >= pedidosPorDia) {
+                if (pedidos.pedidosDelDiaA(dsl, destino, ahora) >= pedidosPorDia
+                        || pedidos.pedidosDelDiaDesde(dsl, origen.ip(), ahora) >= pedidosPorOrigen) {
                     return false;
                 }
                 return pedidos.crear(
@@ -119,7 +126,8 @@ public class CU09RecuperarConAyuda {
                                 destino,
                                 huella("correo-nuevo", s.pedidoId(), codigo),
                                 ahora.plusSeconds(politica.vigenciaSegundos()),
-                                origen.ip()),
+                                origen.ip(),
+                                s.perdioAutenticador()),
                         ahora);
             });
             if (creado) {
@@ -159,20 +167,27 @@ public class CU09RecuperarConAyuda {
     public Estado subirFoto(
             UUID id, String credencial, String cara, ContenidoEntrante foto, InvitacionesDeCuenta.Origen origen) {
         ContextoSesion ctx = sistema(origen);
-        Pedido previo = enTransaccion(ctx, dsl -> suyo(pedidos.ver(dsl, id), credencial));
-        if (!"FOTOS_PENDIENTES".equals(previo.estado())) {
-            throw pedidoInvalido();
-        }
+        // La subida se cuenta y se confirma en la base antes de tocar el almacen.
+        Optional<String> anterior = enTransaccion(ctx, dsl -> {
+            suyo(pedidos.ver(dsl, id), credencial);
+            if (!pedidos.reservarSubida(dsl, id, subidasPorPedido)) {
+                throw pedidoInvalido();
+            }
+            return pedidos.claveDe(dsl, id, cara);
+        });
         var guardado = almacen.guardar(
                 foto,
                 AmbitoArchivo.IDENTIDAD,
                 DestinoDeObjeto.deExpediente(id, "recuperacion-" + cara.toLowerCase(java.util.Locale.ROOT)));
-        return enTransaccion(ctx, dsl -> {
+        Estado estado = enTransaccion(ctx, dsl -> {
             if (!pedidos.anotarFoto(dsl, id, cara, guardado.clave().toString())) {
                 throw pedidoInvalido();
             }
             return estado(pedidos.ver(dsl, id).orElseThrow());
         });
+        anterior.ifPresent(clave -> almacen.marcarDeBaja(
+                bo.aportaya.plataforma.archivos.ClaveObjeto.de(clave), "reemplazada por otra foto del mismo pedido"));
+        return estado;
     }
 
     public Estado enviar(UUID id, String credencial, InvitacionesDeCuenta.Origen origen) {
@@ -195,6 +210,8 @@ public class CU09RecuperarConAyuda {
             UUID id, String credencial, InvitacionesDeCuenta.Origen origen) {
         ContextoSesion ctx = sistema(origen);
         var emitido = enTransaccion(ctx, dsl -> {
+            // Primero la persona y despues el expediente, como al frenar y al confirmar: al reves se trababan entre si.
+            codigoFinal.serializar(dsl, suyo(pedidos.ver(dsl, id), credencial));
             Pedido p = suyo(pedidos.paraActualizar(dsl, id), credencial);
             if (!"LISTA".equals(estado(p).estado())) {
                 throw pedidoInvalido();

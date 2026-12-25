@@ -499,6 +499,8 @@ COMMENT ON COLUMN identidad.recuperacion_asistida.solicitada_en IS '[NEGOCIO] Ma
 COMMENT ON COLUMN identidad.recuperacion_asistida.clave_anverso IS '[NEGOCIO] Atributo que representa clave anverso en el modelo de `recuperacion_asistida`. [SISTEMA] varchar(255), opcional, sensibilidad SECRETO.';
 COMMENT ON COLUMN identidad.recuperacion_asistida.clave_reverso IS '[NEGOCIO] Atributo que representa clave reverso en el modelo de `recuperacion_asistida`. [SISTEMA] varchar(255), opcional, sensibilidad SECRETO.';
 COMMENT ON COLUMN identidad.recuperacion_asistida.clave_selfie IS '[NEGOCIO] Atributo que representa clave selfie en el modelo de `recuperacion_asistida`. [SISTEMA] varchar(255), opcional, sensibilidad SECRETO.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.fotos_subidas IS '[NEGOCIO] Atributo que representa fotos subidas en el modelo de `recuperacion_asistida`. [SISTEMA] smallint, obligatoria (NOT NULL).';
+COMMENT ON COLUMN identidad.recuperacion_asistida.perdio_autenticador IS '[NEGOCIO] Atributo que representa perdio autenticador en el modelo de `recuperacion_asistida`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN identidad.recuperacion_asistida.enviada_en IS '[NEGOCIO] Marca temporal o fecha de enviada en `recuperacion_asistida`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN identidad.recuperacion_asistida.verificada_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN identidad.recuperacion_asistida.verificada_en IS '[NEGOCIO] Marca temporal o fecha de verificada en `recuperacion_asistida`. [SISTEMA] timestamptz, opcional.';
@@ -514,6 +516,7 @@ COMMENT ON COLUMN identidad.recuperacion_asistida.frenada_en IS '[NEGOCIO] Marca
 COMMENT ON COLUMN identidad.recuperacion_asistida.token_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `token_verificacion`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `token_verificacion`, restricción UNIQUE, sensibilidad SECRETO.';
 COMMENT ON COLUMN identidad.recuperacion_asistida.emitida_en IS '[NEGOCIO] Marca temporal o fecha de emitida en `recuperacion_asistida`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN identidad.recuperacion_asistida.completada_en IS '[NEGOCIO] Marca temporal o fecha de completada en `recuperacion_asistida`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN identidad.recuperacion_asistida.fotos_de_baja_en IS '[NEGOCIO] Marca temporal o fecha de fotos de baja en `recuperacion_asistida`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN identidad.recuperacion_asistida.ip_origen IS '[NEGOCIO] Dirección IP desde la cual se ejecutó la solicitud, registrada para auditoría de seguridad. [SISTEMA] inet, obligatoria (NOT NULL).';
 
 -- ===========================================================================

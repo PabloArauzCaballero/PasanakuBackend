@@ -12,6 +12,7 @@ abstract final class TextosDeAsistida {
       'Vas a necesitar tu carnet y un correo que puedas abrir ahora.';
   static const correoNuevo = 'Tu correo de ahora';
   static const correoNuevoAyuda = 'Ahí te mandamos los códigos.';
+  static const sinAutenticador = 'También perdí mi aplicación de códigos';
   static const seguir = 'Mandarme el código';
   static const siguiendo = 'Mandando el código…';
   static const datosBloqueo =

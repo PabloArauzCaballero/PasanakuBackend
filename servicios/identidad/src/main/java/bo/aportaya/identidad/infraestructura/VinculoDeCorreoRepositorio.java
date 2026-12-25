@@ -21,6 +21,20 @@ public class VinculoDeCorreoRepositorio {
                 .where("lower(correo) = lower(?) AND id <> ?", correo, usuario));
     }
 
+    public java.util.Optional<String> actual(DSLContext dsl, UUID usuario) {
+        return dsl.fetchOptional("SELECT correo FROM identidad.usuario WHERE id = ?", usuario)
+                .map(f -> f.get("correo", String.class));
+    }
+
+    public void quitarAutenticador(DSLContext dsl, UUID usuario) {
+        dsl.execute(
+                """
+                UPDATE identidad.factor_mfa SET activo = false, es_principal = false
+                WHERE usuario_id = ? AND tipo = 'TOTP' AND activo
+                """,
+                usuario);
+    }
+
     /** La prueba de que se confirmo es la misma que deja el alta: un token de verificacion consumido con la huella. */
     public void reemplazar(DSLContext dsl, UUID usuario, String correo, String huella, OffsetDateTime ahora) {
         dsl.execute(

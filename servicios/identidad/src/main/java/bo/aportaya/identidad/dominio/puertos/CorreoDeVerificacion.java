@@ -20,4 +20,9 @@ public interface CorreoDeVerificacion {
     default void enviarCodigoDeRecuperacionAsistida(String destino, String codigo, Duration vigencia) {
         throw new UnsupportedOperationException("Este canal no manda codigos de recuperacion asistida");
     }
+
+    /** Sin codigo: le dice al correo de antes que la cuenta se recupero con otro (CU-09 §4b). */
+    default void avisarCorreoReemplazado(String anterior) {
+        throw new UnsupportedOperationException("Este canal no avisa del cambio de correo");
+    }
 }

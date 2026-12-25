@@ -84,6 +84,23 @@ public class EnvioDeClaveOlvidada {
         }
     }
 
+    /** Un aviso sin codigo; si no sale, quedan los demas canales. */
+    void avisarCorreoReemplazado(String anterior) {
+        try {
+            ejecutor.execute(() -> {
+                try {
+                    correo.avisarCorreoReemplazado(anterior);
+                } catch (RuntimeException fallo) {
+                    BITACORA.warn(
+                            "el aviso al correo anterior no salio ({})",
+                            fallo.getClass().getSimpleName());
+                }
+            });
+        } catch (RejectedExecutionException llena) {
+            BITACORA.warn("cola de correos llena: el aviso al correo anterior no sale");
+        }
+    }
+
     private void enviar(CU09PedirClaveOlvidada.PorEnviar envio) {
         try {
             correo.enviarCodigoDeClaveOlvidada(envio.destino(), envio.codigo(), envio.vigencia());

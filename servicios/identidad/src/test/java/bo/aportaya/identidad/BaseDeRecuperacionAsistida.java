@@ -46,6 +46,9 @@ abstract class BaseDeRecuperacionAsistida extends BaseDeClaveOlvidada {
     protected CU09DecidirRecuperacionAsistida equipo;
     protected CU09FrenarRecuperacionAsistida freno;
     protected AlmacenDeArchivos almacen;
+    /** Lo que declara quien pide en los pedidos que arma la prueba. */
+    protected boolean perdioAutenticador;
+
     protected UUID ana;
     protected UUID beto;
 
@@ -75,6 +78,8 @@ abstract class BaseDeRecuperacionAsistida extends BaseDeClaveOlvidada {
                 almacen,
                 reloj,
                 3,
+                5,
+                1000,
                 0);
         equipo = new CU09DecidirRecuperacionAsistida(
                 datos,
@@ -84,7 +89,15 @@ abstract class BaseDeRecuperacionAsistida extends BaseDeClaveOlvidada {
                 almacen,
                 reloj,
                 ESPERA);
-        freno = new CU09FrenarRecuperacionAsistida(datos, expedientes, rastro, almacen, reloj, Duration.ofDays(7));
+        freno = new CU09FrenarRecuperacionAsistida(
+                datos,
+                new bo.aportaya.identidad.infraestructura.CierreDeRecuperacionesRepositorio(),
+                new bo.aportaya.identidad.infraestructura.AccesoRepositorio(),
+                rastro,
+                almacen,
+                reloj,
+                Duration.ofDays(7),
+                Duration.ofDays(90));
         ana = persona().id();
         beto = persona().id();
     }
@@ -97,7 +110,8 @@ abstract class BaseDeRecuperacionAsistida extends BaseDeClaveOlvidada {
 
     protected Pedido correoConfirmado(String identificador, String correoNuevo) {
         UUID id = UUID.randomUUID();
-        ayuda.solicitar(new CU09RecuperarConAyuda.Solicitud(id, identificador, correoNuevo), origen());
+        ayuda.solicitar(
+                new CU09RecuperarConAyuda.Solicitud(id, identificador, correoNuevo, perdioAutenticador), origen());
         String credencial =
                 ayuda.confirmarCorreo(id, correo.ultimo().codigo(), origen()).orElseThrow();
         return new Pedido(id, credencial, correoNuevo);

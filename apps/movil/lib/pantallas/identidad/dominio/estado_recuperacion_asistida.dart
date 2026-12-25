@@ -98,25 +98,29 @@ class AsistidaNotifier extends Notifier<EstadoAsistida> {
     );
   });
 
-  Future<void> pedir(String identificador, String correoNuevo) =>
-      _hacer(() async {
-        final idempotencia = ref.read(idempotenciaProvider.notifier);
-        final id = idempotencia.claveDe(
-          _formulario,
-          contenido: '$identificador|$correoNuevo',
-        );
-        await _ayuda.pedir(
-          pedidoId: id,
-          identificador: identificador,
-          correoNuevo: correoNuevo,
-        );
-        idempotencia.cerrar(_formulario);
-        return state.con(
-          paso: PasoAsistido.codigo,
-          pedidoId: id,
-          correoNuevo: correoNuevo,
-        );
-      });
+  Future<void> pedir(
+    String identificador,
+    String correoNuevo, {
+    bool perdioAutenticador = false,
+  }) => _hacer(() async {
+    final idempotencia = ref.read(idempotenciaProvider.notifier);
+    final id = idempotencia.claveDe(
+      _formulario,
+      contenido: '$identificador|$correoNuevo|$perdioAutenticador',
+    );
+    await _ayuda.pedir(
+      pedidoId: id,
+      identificador: identificador,
+      correoNuevo: correoNuevo,
+      perdioAutenticador: perdioAutenticador,
+    );
+    idempotencia.cerrar(_formulario);
+    return state.con(
+      paso: PasoAsistido.codigo,
+      pedidoId: id,
+      correoNuevo: correoNuevo,
+    );
+  });
 
   Future<void> confirmarCorreo(String codigo) => _hacer(() async {
     final pedido = await _ayuda.confirmarCorreo(state.pedidoId!, codigo);

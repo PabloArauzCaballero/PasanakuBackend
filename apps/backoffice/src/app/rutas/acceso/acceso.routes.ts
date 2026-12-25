@@ -20,4 +20,10 @@ export const rutasAcceso: Routes = [
     loadComponent: () => import('./recuperaciones/pantalla-de-recuperaciones').then((m) => m.PantallaDeRecuperaciones),
     title: 'Recuperaciones de acceso · AportaYa',
   },
+  {
+    path: 'recuperaciones-asistidas',
+    canMatch: [requierePermiso('RECUPERACION_PERSONA_VERIFICAR', 'RECUPERACION_PERSONA_APROBAR')],
+    loadComponent: () => import('./recuperaciones-asistidas/pantalla-de-recuperaciones-asistidas').then((m) => m.PantallaDeRecuperacionesAsistidas),
+    title: 'Recuperar cuentas de personas · AportaYa',
+  },
 ]

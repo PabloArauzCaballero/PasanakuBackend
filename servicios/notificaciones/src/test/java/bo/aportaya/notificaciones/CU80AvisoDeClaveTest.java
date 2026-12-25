@@ -141,6 +141,29 @@ class CU80AvisoDeClaveTest extends BaseDeNotificaciones {
     }
 
     @Test
+    @DisplayName("evento duplicado · alguien usó sus datos en un alta y no tiene correo verificado: queda UNA vez en su bandeja")
+    void altaAjenaSinCorreo() {
+        enTransaccionQueSeDeshace(() -> {
+            UUID persona = fixtura.usuario();
+            UUID evento = UUID.randomUUID();
+            Aviso aviso = Aviso.deV1(
+                    "1",
+                    "ALTA_CON_TUS_DATOS_INTENTADA",
+                    "CORREO",
+                    "ALTA_AJENA",
+                    persona,
+                    List.of(persona),
+                    UUID.randomUUID());
+            comoServicio(() -> avisos.registrar(evento, aviso));
+            comoServicio(() -> avisos.registrar(evento, aviso));
+            assertThat(dsl.fetchCount(
+                            org.jooq.impl.DSL.table("notificaciones.bandeja_entrada"),
+                            org.jooq.impl.DSL.condition("usuario_id = ?", persona)))
+                    .isEqualTo(1);
+        });
+    }
+
+    @Test
     @DisplayName("rechaza · el aviso de clave con el canal de otro aviso se rechaza sin consumir")
     void conCanalAjeno() {
         UUID persona = UUID.randomUUID();

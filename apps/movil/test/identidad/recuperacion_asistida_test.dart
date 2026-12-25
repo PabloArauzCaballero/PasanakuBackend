@@ -30,6 +30,7 @@ class _Servidor extends Interceptor {
   String estado = 'FOTOS_PENDIENTES';
   String? desde;
   Object? proxima;
+  Object? perdioAutenticador;
 
   @override
   void onRequest(RequestOptions o, RequestInterceptorHandler h) {
@@ -65,6 +66,10 @@ class _Servidor extends Interceptor {
     }
     if (o.data case final FormData f) {
       fotos.add(f.fields.firstWhere((c) => c.key == 'cara').value);
+    }
+    if (accion == 'recuperacion-asistida') {
+      final cuerpo = o.data is String ? jsonDecode(o.data as String) : o.data;
+      perdioAutenticador = (cuerpo as Map)['perdioAutenticador'];
     }
     if (accion == 'envio') estado = 'EN_REVISION';
     final cuerpo = switch (accion) {
@@ -198,7 +203,9 @@ void main() {
     await tester.enterText(find.byType(TextField).at(0), '60000001');
     await tester.enterText(find.byType(TextField).at(1), 'ana@ejemplo.test');
     await tester.pump();
+    await tocar(tester, find.text('También perdí mi aplicación de códigos'));
     await tocar(tester, find.text('Mandarme el código'));
+    expect(servidor.perdioAutenticador, isTrue);
     expect(find.textContaining('ana@ejemplo.test'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), '01234567');

@@ -20,7 +20,12 @@ public class FirmasDeRecuperacionRepositorio {
             """
             SELECT r.*, u.nombres, u.apellidos,
                    EXISTS (SELECT 1 FROM identidad.usuario o WHERE lower(o.correo) = r.correo_nuevo AND o.id <> r.usuario_id)
-                       AS correo_ajeno
+                       AS correo_ajeno,
+                   (SELECT count(*)::int FROM identidad.recuperacion_asistida f
+                     WHERE f.usuario_id = r.usuario_id AND f.estado = 'FRENADA') AS veces_frenada,
+                   (SELECT count(*)::int FROM identidad.recuperacion_asistida v
+                     WHERE v.usuario_id = r.usuario_id AND v.id <> r.id
+                       AND v.estado IN ('EN_REVISION','VERIFICADA','APROBADA','EMITIDA')) AS otros_vivos
               FROM identidad.recuperacion_asistida r JOIN identidad.usuario u ON u.id = r.usuario_id
              WHERE r.enviada_en IS NOT NULL
             """;
@@ -127,7 +132,10 @@ public class FirmasDeRecuperacionRepositorio {
                         f.get("apellidos", String.class),
                         RecuperacionAsistida.EstadoEnum.fromValue(f.get("estado", String.class)),
                         f.get("enviada_en", OffsetDateTime.class),
-                        f.get("correo_ajeno", Boolean.class))
+                        f.get("correo_ajeno", Boolean.class),
+                        f.get("perdio_autenticador", Boolean.class),
+                        f.get("veces_frenada", Integer.class),
+                        f.get("otros_vivos", Integer.class))
                 .verificadaPor(f.get("verificada_por", UUID.class))
                 .verificadaEn(f.get("verificada_en", OffsetDateTime.class))
                 .motivoVerificacion(f.get("motivo_verificacion", String.class))

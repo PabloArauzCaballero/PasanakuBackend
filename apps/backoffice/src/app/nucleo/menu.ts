@@ -164,6 +164,7 @@ export const MENU: readonly Grupo[] = [
           { ruta: '/configuracion/reportes', texto: 'Reportes', icono: 'documento', requiere: [CONFIGURACION, p('AUDITORIA_LEER')] },
           sis('catalogos-operativos', 'Catálogos operativos', 'engranaje'),
           { ruta: '/acceso/recuperaciones', texto: 'Recuperaciones de acceso', icono: 'llave', requiere: [p('SEGURIDAD_ACCESO_RESTABLECER')] },
+          { ruta: '/acceso/recuperaciones-asistidas', texto: 'Recuperar cuentas de personas', icono: 'llave', requiere: [p('RECUPERACION_PERSONA_VERIFICAR', 'RECUPERACION_PERSONA_APROBAR')] },
           { ruta: '/tablero/catalogo-de-datos', texto: 'Catálogo de datos', icono: 'baseDeDatos', requiere: [p('TABLERO_SISTEMAS_VER')] },
         ],
       },

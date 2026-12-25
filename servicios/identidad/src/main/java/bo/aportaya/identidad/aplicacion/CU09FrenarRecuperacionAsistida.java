@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.aplicacion;
 
-import bo.aportaya.identidad.infraestructura.RecuperacionAsistidaRepositorio;
+import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
+import bo.aportaya.identidad.infraestructura.CierreDeRecuperacionesRepositorio;
 import bo.aportaya.plataforma.archivos.AlmacenDeArchivos;
 import bo.aportaya.plataforma.archivos.ClaveObjeto;
 import bo.aportaya.plataforma.datos.Datos;
@@ -26,25 +27,32 @@ public class CU09FrenarRecuperacionAsistida {
     private static final Logger LOG = LoggerFactory.getLogger(CU09FrenarRecuperacionAsistida.class);
 
     private final Datos datos;
-    private final RecuperacionAsistidaRepositorio pedidos;
+    private final CierreDeRecuperacionesRepositorio pedidos;
+    private final AccesoRepositorio accesos;
     private final RastroDeRecuperacionAsistida rastro;
     private final AlmacenDeArchivos almacen;
     private final Reloj reloj;
     private final Duration vigencia;
+    private final Duration conservacion;
 
     public CU09FrenarRecuperacionAsistida(
             Datos datos,
-            RecuperacionAsistidaRepositorio pedidos,
+            CierreDeRecuperacionesRepositorio pedidos,
+            AccesoRepositorio accesos,
             RastroDeRecuperacionAsistida rastro,
             AlmacenDeArchivos almacen,
             Reloj reloj,
-            @Value("${aportaya.acceso.recuperacion.vigencia-del-pedido:P7D}") Duration vigencia) {
+            @Value("${aportaya.acceso.recuperacion.vigencia-del-pedido:P7D}") Duration vigencia,
+            // A confirmar con Cumplimiento: cuanto se conservan las fotos de un pedido que termino.
+            @Value("${aportaya.acceso.recuperacion.conservacion-de-fotos:P90D}") Duration conservacion) {
         this.datos = datos;
         this.pedidos = pedidos;
+        this.accesos = accesos;
         this.rastro = rastro;
         this.almacen = almacen;
         this.reloj = reloj;
         this.vigencia = vigencia;
+        this.conservacion = conservacion;
     }
 
     // Como sistema: la fila no es legible para la persona (dice quien la reviso); de aca sale solo la fecha.
@@ -59,6 +67,8 @@ public class CU09FrenarRecuperacionAsistida {
         return datos.conContexto(
                 ctx,
                 dsl -> Datos.comoSistema(dsl, () -> {
+                    // Primero la persona, como quien pide y confirma el codigo: asi no se traban entre si.
+                    accesos.serializarPorUsuario(dsl, ctx.usuarioId());
                     List<UUID> frenadas = pedidos.frenar(dsl, ctx.usuarioId(), ahora);
                     frenadas.forEach(id -> rastro.registrar(
                             dsl,
@@ -72,15 +82,16 @@ public class CU09FrenarRecuperacionAsistida {
                 }));
     }
 
-    /** El trabajo diario: cierra lo abandonado y marca sus fotos para que la retencion las borre. */
+    /** El trabajo diario: cierra lo abandonado y da de baja las fotos que ya cumplieron su plazo. */
     @Transactional
     public int vencer(Traza traza) {
-        List<String> fotos = datos.conContexto(
-                ContextoSesion.deSistema(CU09PedirClaveOlvidada.PROCESO, traza),
-                dsl -> pedidos.vencer(dsl, ahora().minus(vigencia)));
+        List<String> fotos = datos.conContexto(ContextoSesion.deSistema(CU09PedirClaveOlvidada.PROCESO, traza), dsl -> {
+            pedidos.vencer(dsl, ahora().minus(vigencia));
+            return pedidos.fotosParaDarDeBaja(dsl, ahora().minus(conservacion), ahora());
+        });
         for (String clave : fotos) {
             try {
-                almacen.marcarDeBaja(ClaveObjeto.de(clave), "recuperacion asistida vencida");
+                almacen.marcarDeBaja(ClaveObjeto.de(clave), "recuperacion asistida terminada");
             } catch (RuntimeException fallo) {
                 LOG.warn(
                         "recuperacion asistida: una foto vencida no se pudo dar de baja ({})",

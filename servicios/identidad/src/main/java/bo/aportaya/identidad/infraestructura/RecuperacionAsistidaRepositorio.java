@@ -1,7 +1,6 @@
 package bo.aportaya.identidad.infraestructura;
 
 import java.time.OffsetDateTime;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
@@ -20,7 +19,13 @@ public class RecuperacionAsistidaRepositorio {
 
     /** Quien pide: {@code usuarioId} vacio si no coincide con ninguna cuenta; el recorrido es el mismo. */
     public record Nuevo(
-            UUID id, UUID usuarioId, String correoNuevo, String hashCodigo, OffsetDateTime expiraEn, String ip) {
+            UUID id,
+            UUID usuarioId,
+            String correoNuevo,
+            String hashCodigo,
+            OffsetDateTime expiraEn,
+            String ip,
+            boolean perdioAutenticador) {
         @Override
         public String toString() {
             return "Nuevo[id=" + id + "]";
@@ -38,7 +43,8 @@ public class RecuperacionAsistidaRepositorio {
             int codigoIntentos,
             String hashCredencial,
             Set<String> fotos,
-            OffsetDateTime esperaHasta) {
+            OffsetDateTime esperaHasta,
+            boolean perdioAutenticador) {
         @Override
         public String toString() {
             return "Pedido[id=" + id + ", estado=" + estado + "]";
@@ -48,7 +54,8 @@ public class RecuperacionAsistidaRepositorio {
     private static final String COLUMNAS =
             """
             SELECT id, usuario_id, estado, correo_nuevo, hash_codigo, codigo_expira_en, codigo_intentos::int AS intentos,
-                   hash_credencial, clave_anverso, clave_reverso, clave_selfie, espera_hasta
+                   hash_credencial, clave_anverso, clave_reverso, clave_selfie, espera_hasta,
+                   perdio_autenticador
               FROM identidad.recuperacion_asistida WHERE id = ?
             """;
 
@@ -59,12 +66,19 @@ public class RecuperacionAsistidaRepositorio {
                 .where("correo_nuevo = ? AND solicitada_en > ?::timestamptz", correoNuevo, ahora.minusDays(1)));
     }
 
+    /** Y desde una misma direccion: quien manda pedidos por muchas cuentas no inunda la bandeja del equipo. */
+    public int pedidosDelDiaDesde(DSLContext dsl, String ip, OffsetDateTime ahora) {
+        return dsl.fetchCount(dsl.selectOne()
+                .from("identidad.recuperacion_asistida")
+                .where("ip_origen = ?::inet AND solicitada_en > ?::timestamptz", ip, ahora.minusDays(1)));
+    }
+
     public boolean crear(DSLContext dsl, Nuevo nuevo, OffsetDateTime ahora) {
         return dsl.execute(
                         """
                         INSERT INTO identidad.recuperacion_asistida (id, usuario_id, estado, correo_nuevo, hash_codigo,
-                        codigo_expira_en, codigo_intentos, solicitada_en, ip_origen)
-                        VALUES (?, ?, 'CORREO_POR_CONFIRMAR', ?, ?, ?::timestamptz, 0, ?::timestamptz, ?::inet)
+                        codigo_expira_en, codigo_intentos, fotos_subidas, solicitada_en, ip_origen, perdio_autenticador)
+                        VALUES (?, ?, 'CORREO_POR_CONFIRMAR', ?, ?, ?::timestamptz, 0, 0, ?::timestamptz, ?::inet, ?)
                         ON CONFLICT DO NOTHING
                         """,
                         nuevo.id(),
@@ -73,7 +87,8 @@ public class RecuperacionAsistidaRepositorio {
                         nuevo.hashCodigo(),
                         nuevo.expiraEn(),
                         ahora,
-                        nuevo.ip())
+                        nuevo.ip(),
+                        nuevo.perdioAutenticador())
                 == 1;
     }
 
@@ -99,6 +114,29 @@ public class RecuperacionAsistidaRepositorio {
                 """,
                 hashCredencial,
                 id);
+    }
+
+    /**
+     * Cuenta la subida ANTES de guardar el archivo, en su propia transaccion: sin sesion, el tope es lo unico que impide
+     * llenar el almacen. {@code false} si no queda ninguna o el pedido ya no admite fotos.
+     */
+    public boolean reservarSubida(DSLContext dsl, UUID id, int tope) {
+        return dsl.execute(
+                        """
+                        UPDATE identidad.recuperacion_asistida SET fotos_subidas = fotos_subidas + 1
+                        WHERE id = ? AND estado = 'FOTOS_PENDIENTES' AND fotos_subidas < ?
+                        """,
+                        id,
+                        tope)
+                == 1;
+    }
+
+    /** La que habia para esa cara, si alguna: al reemplazarla se da de baja. */
+    public Optional<String> claveDe(DSLContext dsl, UUID id, String cara) {
+        return dsl.fetchOptional(
+                        "SELECT clave_anverso, clave_reverso, clave_selfie FROM identidad.recuperacion_asistida WHERE id = ?",
+                        id)
+                .map(f -> f.get("clave_" + cara.toLowerCase(java.util.Locale.ROOT), String.class));
     }
 
     /** {@code false} si el pedido ya no admite fotos: lo que se reviso no se cambia despues. */
@@ -161,60 +199,6 @@ public class RecuperacionAsistidaRepositorio {
                 id);
     }
 
-    /** Desde cuando podria entrar quien esta recuperando esta cuenta. Vacio si nadie. */
-    public Optional<OffsetDateTime> enEspera(DSLContext dsl, UUID usuarioId) {
-        return dsl.fetchOptional(
-                        """
-                        SELECT min(espera_hasta) AS hasta FROM identidad.recuperacion_asistida
-                        WHERE usuario_id = ? AND estado IN ('APROBADA','EMITIDA')
-                        """,
-                        usuarioId)
-                .map(fila -> fila.get("hasta", OffsetDateTime.class));
-    }
-
-    /** La duena dice que no fue ella: se frena todo pedido vivo y muere el codigo que hubiera salido. */
-    public List<UUID> frenar(DSLContext dsl, UUID usuarioId, OffsetDateTime ahora) {
-        dsl.execute(
-                """
-                UPDATE identidad.token_verificacion SET estado = 'INVALIDADO', invalidado_en = ?::timestamptz,
-                motivo_invalidacion = 'LA_DUENA_LO_FRENO'
-                WHERE estado IN ('EMITIDO','ENVIADO') AND id IN (
-                      SELECT token_id FROM identidad.recuperacion_asistida WHERE usuario_id = ? AND estado = 'EMITIDA')
-                """,
-                ahora,
-                usuarioId);
-        return dsl.fetch(
-                        """
-                        UPDATE identidad.recuperacion_asistida SET estado = 'FRENADA', frenada_en = ?::timestamptz
-                        WHERE usuario_id = ? AND estado IN ('EN_REVISION','VERIFICADA','APROBADA','EMITIDA')
-                        RETURNING id
-                        """,
-                        ahora,
-                        usuarioId)
-                .getValues("id", UUID.class);
-    }
-
-    /** Los que nadie siguio. Devuelve las fotos que ya no hacen falta. */
-    public List<String> vencer(DSLContext dsl, OffsetDateTime antesDe) {
-        return dsl
-                .fetch(
-                        """
-                        UPDATE identidad.recuperacion_asistida SET estado = 'VENCIDA'
-                        WHERE (estado IN ('CORREO_POR_CONFIRMAR','FOTOS_PENDIENTES') AND solicitada_en < ?::timestamptz)
-                           OR (estado IN ('EN_REVISION','VERIFICADA') AND enviada_en < ?::timestamptz)
-                           OR (estado IN ('APROBADA','EMITIDA') AND espera_hasta < ?::timestamptz)
-                        RETURNING clave_anverso, clave_reverso, clave_selfie
-                        """,
-                        antesDe,
-                        antesDe,
-                        antesDe)
-                .stream()
-                .flatMap(f -> java.util.stream.Stream.of("clave_anverso", "clave_reverso", "clave_selfie")
-                        .map(c -> f.get(c, String.class)))
-                .filter(java.util.Objects::nonNull)
-                .toList();
-    }
-
     private static Pedido leer(Record f) {
         Set<String> fotos = new TreeSet<>();
         if (f.get("clave_anverso") != null) fotos.add("ANVERSO");
@@ -230,6 +214,7 @@ public class RecuperacionAsistidaRepositorio {
                 f.get("intentos", Integer.class),
                 f.get("hash_credencial", String.class),
                 fotos,
-                f.get("espera_hasta", OffsetDateTime.class));
+                f.get("espera_hasta", OffsetDateTime.class),
+                f.get("perdio_autenticador", Boolean.class));
     }
 }

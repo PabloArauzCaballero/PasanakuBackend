@@ -116,7 +116,8 @@ class CU09RecuperacionAsistidaTest extends BaseDeRecuperacionAsistida {
 
         UUID tercero = UUID.randomUUID();
         ayuda.solicitar(
-                new CU09RecuperarConAyuda.Solicitud(tercero, duenia.telefono(), "nuevo-" + tercero + "@ejemplo.test"),
+                new CU09RecuperarConAyuda.Solicitud(
+                        tercero, duenia.telefono(), "nuevo-" + tercero + "@ejemplo.test", false),
                 origen());
         String bueno = correo.ultimo().codigo();
         for (int i = 0; i < 3; i++) {
@@ -140,7 +141,8 @@ class CU09RecuperacionAsistidaTest extends BaseDeRecuperacionAsistida {
         String destino = "mismo-" + UUID.randomUUID() + "@ejemplo.test";
         for (int i = 0; i < 5; i++) {
             var r = ayuda.solicitar(
-                    new CU09RecuperarConAyuda.Solicitud(UUID.randomUUID(), duenia.telefono(), destino), origen());
+                    new CU09RecuperarConAyuda.Solicitud(UUID.randomUUID(), duenia.telefono(), destino, false),
+                    origen());
             assertThat(r.vigenciaSegundos()).isEqualTo(900);
         }
         assertThat(correo.enviados.stream().filter(e -> e.destino().equals(destino)))

@@ -1,4 +1,5 @@
 import 'package:aportaya_diseno/atomos/campo.dart';
+import 'package:aportaya_diseno/atomos/casilla.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/moleculas/intro_de_pantalla.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
@@ -21,8 +22,12 @@ class PasoDatosDeAsistida extends StatelessWidget {
     required this.correoNuevo,
     required this.estado,
     required this.onChanged,
+    required this.perdioAutenticador,
+    required this.onPerdioAutenticador,
   });
 
+  final bool perdioAutenticador;
+  final ValueChanged<bool> onPerdioAutenticador;
   final IdentificadorDeIngreso identificador;
   final TextEditingController correoNuevo;
   final EstadoAsistida estado;
@@ -65,6 +70,12 @@ class PasoDatosDeAsistida extends StatelessWidget {
                   ? null
                   : errorCorreo(correoNuevo.text.trim()),
               onChanged: (_) => onChanged(),
+            ),
+            const SizedBox(height: Espacio.s2),
+            Casilla(
+              etiqueta: TextosDeAsistida.sinAutenticador,
+              valor: perdioAutenticador,
+              onChanged: estado.enviando ? null : onPerdioAutenticador,
             ),
           ],
         ),

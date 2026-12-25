@@ -56,9 +56,26 @@ public class CodigoDeRecuperacionAsistida {
         }
     }
 
+    void serializar(DSLContext dsl, Pedido p) {
+        if (p.usuarioId() == null) {
+            throw CU09RecuperarConAyuda.pedidoInvalido();
+        }
+        accesos.serializarPorUsuario(dsl, p.usuarioId());
+    }
+
+    /** Como quedo el cierre: si el codigo sirve y, si cambio, a que correo anterior hay que avisarle. */
+    record Cierre(boolean sirve, java.util.Optional<String> correoAnterior) {
+        static final Cierre SIN_CAMBIOS = new Cierre(true, java.util.Optional.empty());
+        static final Cierre NO_SIRVE = new Cierre(false, java.util.Optional.empty());
+
+        @Override
+        public String toString() {
+            return "Cierre[sirve=" + sirve + "]";
+        }
+    }
+
     Emitido emitir(
             DSLContext dsl, Pedido p, InvitacionesDeCuenta.Origen origen, ContextoSesion ctx, OffsetDateTime ahora) {
-        accesos.serializarPorUsuario(dsl, p.usuarioId());
         var politica = codigos.politica(dsl, ahora);
         if (!codigos.hayCupo(dsl, p.usuarioId(), politica, ahora)
                 || codigos.erroresDelDia(dsl, p.usuarioId(), ahora) >= erroresPorDia) {
@@ -98,6 +115,11 @@ public class CodigoDeRecuperacionAsistida {
                         ctx));
     }
 
+    /** Al correo de antes, fuera de la respuesta: es quien puede no haber sido (NIST SP 800-63B-4 §4.6). */
+    void avisarAlAnterior(Cierre cierre) {
+        cierre.correoAnterior().ifPresent(envio::avisarCorreoReemplazado);
+    }
+
     void mandar(Emitido emitido) {
         envio.mandar(emitido.porEnviar());
     }
@@ -107,18 +129,25 @@ public class CodigoDeRecuperacionAsistida {
      * la cuenta. Al quedar completada, los telefonos de antes dejan de ser conocidos hasta que vuelvan a ingresar
      * ({@code PersonaQueRecuperaRepositorio.dispositivoConocido}): uno de ellos puede ser el que se perdio.
      *
-     * @return {@code false} si el pedido ya no esta en pie o el correo es ahora de otra cuenta: el codigo no sirve
+     * <p>Si declaro que perdio tambien el autenticador, el anterior deja de servir: lo vieron las dos personas que firmaron.
+     * Enrolar uno nuevo espera el mismo plazo que sacar plata.
+     *
+     * @return que no sirve si el pedido ya no esta en pie o el correo es ahora de otra cuenta
      */
-    boolean completar(DSLContext dsl, UUID token, UUID usuario, OffsetDateTime ahora) {
+    Cierre completar(DSLContext dsl, UUID token, UUID usuario, OffsetDateTime ahora) {
         if (!correos.esDeUnaAsistida(dsl, token)) {
-            return true;
+            return Cierre.SIN_CAMBIOS;
         }
         Pedido p = pedidos.delCodigo(dsl, token).orElse(null);
         if (p == null || correos.esDeOtraCuenta(dsl, p.correoNuevo(), usuario)) {
-            return false;
+            return Cierre.NO_SIRVE;
         }
+        var anterior = correos.actual(dsl, usuario);
         correos.reemplazar(dsl, usuario, p.correoNuevo(), proteccion.huellaDestino(p.correoNuevo()), ahora);
+        if (p.perdioAutenticador()) {
+            correos.quitarAutenticador(dsl, usuario);
+        }
         pedidos.completar(dsl, p.id(), ahora);
-        return true;
+        return new Cierre(true, anterior);
     }
 }

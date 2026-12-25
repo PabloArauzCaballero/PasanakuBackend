@@ -1396,6 +1396,8 @@ entity "recuperacion_asistida" as recasi {
   clave_anverso : VARCHAR(255) <<NULL>>
   clave_reverso : VARCHAR(255) <<NULL>>
   clave_selfie : VARCHAR(255) <<NULL>>
+  fotos_subidas : SMALLINT <<CK: >= 0>>
+  perdio_autenticador : BOOLEAN
   enviada_en : TIMESTAMPTZ <<NULL>>
   verificada_por : UUID <<FK, NULL>>
   verificada_en : TIMESTAMPTZ <<NULL>>
@@ -1411,6 +1413,7 @@ entity "recuperacion_asistida" as recasi {
   # token_id : UUID <<FK, NULL, UQ>>
   emitida_en : TIMESTAMPTZ <<NULL>>
   completada_en : TIMESTAMPTZ <<NULL>>
+  fotos_de_baja_en : TIMESTAMPTZ <<NULL>>
   ip_origen : INET
 }
 

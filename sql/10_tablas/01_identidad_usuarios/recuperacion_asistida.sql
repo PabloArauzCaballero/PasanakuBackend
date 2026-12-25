@@ -14,6 +14,8 @@ CREATE TABLE IF NOT EXISTS identidad.recuperacion_asistida (
   clave_anverso                      VARCHAR(255),
   clave_reverso                      VARCHAR(255),
   clave_selfie                       VARCHAR(255),
+  fotos_subidas                      SMALLINT NOT NULL,
+  perdio_autenticador                BOOLEAN DEFAULT FALSE NOT NULL,
   enviada_en                         TIMESTAMPTZ,
   verificada_por                     UUID,
   verificada_en                      TIMESTAMPTZ,
@@ -29,10 +31,12 @@ CREATE TABLE IF NOT EXISTS identidad.recuperacion_asistida (
   token_id                           UUID,
   emitida_en                         TIMESTAMPTZ,
   completada_en                      TIMESTAMPTZ,
+  fotos_de_baja_en                   TIMESTAMPTZ,
   ip_origen                          INET NOT NULL,
   CONSTRAINT pk_recuperacion_asistida PRIMARY KEY (id),
   CONSTRAINT ck_recuperacion_asistida_estado CHECK (estado IN ('CORREO_POR_CONFIRMAR', 'FOTOS_PENDIENTES', 'EN_REVISION', 'VERIFICADA', 'APROBADA', 'RECHAZADA', 'FRENADA', 'EMITIDA', 'COMPLETADA', 'VENCIDA')),
-  CONSTRAINT ck_recuperacion_asistida_codigo_intentos CHECK (codigo_intentos >= 0)
+  CONSTRAINT ck_recuperacion_asistida_codigo_intentos CHECK (codigo_intentos >= 0),
+  CONSTRAINT ck_recuperacion_asistida_fotos_subidas CHECK (fotos_subidas >= 0)
 );
 
 COMMENT ON TABLE identidad.recuperacion_asistida IS 'Módulo 01 — Identidad, Usuarios y Seguridad. El expediente con el que una persona que perdió el teléfono o el correo recupera su cuenta: qué correo nuevo confirmó, qué fotos mandó, quién verificó su identidad, quién lo aprobó y hasta cuándo dura la espera.';
@@ -45,6 +49,7 @@ COMMENT ON COLUMN identidad.recuperacion_asistida.hash_credencial IS 'NULL, UQ';
 COMMENT ON COLUMN identidad.recuperacion_asistida.clave_anverso IS 'NULL';
 COMMENT ON COLUMN identidad.recuperacion_asistida.clave_reverso IS 'NULL';
 COMMENT ON COLUMN identidad.recuperacion_asistida.clave_selfie IS 'NULL';
+COMMENT ON COLUMN identidad.recuperacion_asistida.fotos_subidas IS 'CK: >= 0';
 COMMENT ON COLUMN identidad.recuperacion_asistida.enviada_en IS 'NULL';
 COMMENT ON COLUMN identidad.recuperacion_asistida.verificada_por IS 'FK, NULL';
 COMMENT ON COLUMN identidad.recuperacion_asistida.verificada_en IS 'NULL';
@@ -60,3 +65,4 @@ COMMENT ON COLUMN identidad.recuperacion_asistida.frenada_en IS 'NULL';
 COMMENT ON COLUMN identidad.recuperacion_asistida.token_id IS 'FK, NULL, UQ';
 COMMENT ON COLUMN identidad.recuperacion_asistida.emitida_en IS 'NULL';
 COMMENT ON COLUMN identidad.recuperacion_asistida.completada_en IS 'NULL';
+COMMENT ON COLUMN identidad.recuperacion_asistida.fotos_de_baja_en IS 'NULL';

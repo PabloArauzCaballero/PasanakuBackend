@@ -112,7 +112,13 @@ public class CU09ConfirmarClaveOlvidada {
         try {
             ContextoSesion ctx = ContextoSesion.deSistema(CU09PedirClaveOlvidada.PROCESO, origen.traza());
             OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-            return enTransaccion(ctx, dsl -> confirmarEn(dsl, entrada, origen, ahora));
+            var alTerminar = new java.util.concurrent.atomic.AtomicReference<CodigoDeRecuperacionAsistida.Cierre>();
+            Resultado resultado = enTransaccion(ctx, dsl -> confirmarEn(dsl, entrada, origen, ahora, alTerminar));
+            // Recien con el cambio confirmado en la base (regla 96.3.4).
+            if (alTerminar.get() != null) {
+                asistida.avisarAlAnterior(alTerminar.get());
+            }
+            return resultado;
         } finally {
             piso.completar(inicio);
         }
@@ -124,7 +130,11 @@ public class CU09ConfirmarClaveOlvidada {
     }
 
     private Resultado confirmarEn(
-            DSLContext dsl, Entrada entrada, InvitacionesDeCuenta.Origen origen, OffsetDateTime ahora) {
+            DSLContext dsl,
+            Entrada entrada,
+            InvitacionesDeCuenta.Origen origen,
+            OffsetDateTime ahora,
+            java.util.concurrent.atomic.AtomicReference<CodigoDeRecuperacionAsistida.Cierre> alTerminar) {
         Optional<UUID> duenia = codigos.personaDe(dsl, entrada.pedidoId());
         if (duenia.isEmpty()) {
             return rechazo(codigoInvalido());
@@ -157,7 +167,8 @@ public class CU09ConfirmarClaveOlvidada {
 
         // Si el codigo salio de una recuperacion asistida, el correo nuevo pasa a ser el de la cuenta en este mismo
         // acto.
-        if (!asistida.completar(dsl, emitido.id(), usuario, ahora)) {
+        var cierre = asistida.completar(dsl, emitido.id(), usuario, ahora);
+        if (!cierre.sirve()) {
             return rechazo(codigoInvalido());
         }
         credenciales.fijarClave(
@@ -169,6 +180,7 @@ public class CU09ConfirmarClaveOlvidada {
         frenos.levantarFrenoPorIntentos(dsl, usuario, ahora);
         anotar(dsl, emitido, "VALIDO", origen, ahora);
         rastro.registrar(dsl, usuario, cerradas, UUID.fromString(origen.traza().id()), ahora);
+        alTerminar.set(cierre);
         return new Resultado(cerradas, ahora.plus(espera), null);
     }
 

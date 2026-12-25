@@ -30,6 +30,8 @@ const POR_CODIGO: Readonly<Record<string, Omit<ErrorDeCuenta, 'mensaje'> & { men
   'AP-CU09-09': { mensaje: 'No podés decidir tu propia solicitud. La tiene que decidir otra persona con este mismo permiso.' },
   'AP-CU09-11': { mensaje: 'Esa solicitud ya no existe. Actualizá la bandeja.' },
   'AP-CU09-12': { mensaje: 'Esa solicitud ya fue decidida por otra persona. Actualizá la bandeja para ver cómo quedó.' },
+  'AP-CU09-17': { mensaje: 'Vos verificaste la identidad: la aprobación la da otra persona.' },
+  'AP-CU09-18': { mensaje: 'El correo nuevo ya es de otra cuenta, así no se puede seguir. Rechazá el pedido para que la persona pida con otro correo.' },
   // Approving a recovery needs step-up evidence bound to APROBAR_RECUPERACION + the request id (ADR-038 §3).
   'AP-CU08-09': { campo: 'codigo', mensaje: 'Falta confirmar con tu segundo factor, o el código ya se usó o venció. Escribí uno nuevo.' },
   // El token NO se consume: la invitación sigue vigente y se puede reintentar con el código siguiente.

@@ -36,6 +36,11 @@ public class CorreoDeVerificacionLocal implements CorreoDeVerificacion, CorreoDe
         BITACORA.info("correo de recuperacion asistida preparado para un destino local ({} digitos)", codigo.length());
     }
 
+    @Override
+    public void avisarCorreoReemplazado(String anterior) {
+        BITACORA.info("aviso de correo reemplazado preparado para un destino local");
+    }
+
     /** El enlace lleva el token: ni siquiera en desarrollo se escribe en el log. */
     @Override
     public void enviarInvitacion(String destino, String enlace, AlcanceDeCuenta alcance, Duration vigencia) {

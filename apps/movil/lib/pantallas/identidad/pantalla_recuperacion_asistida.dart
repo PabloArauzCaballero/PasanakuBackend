@@ -38,6 +38,7 @@ class _PantallaDeRecuperacionAsistidaState
   final _identificador = IdentificadorDeIngreso();
   final _correoNuevo = TextEditingController();
   final _codigo = TextEditingController();
+  var _perdioAutenticador = false;
 
   @override
   void dispose() {
@@ -83,13 +84,19 @@ class _PantallaDeRecuperacionAsistidaState
           correoNuevo: _correoNuevo,
           estado: estado,
           onChanged: redibujar,
+          perdioAutenticador: _perdioAutenticador,
+          onPerdioAutenticador: (v) => setState(() => _perdioAutenticador = v),
         ),
         _boton(
           estado.enviando
               ? TextosDeAsistida.siguiendo
               : TextosDeAsistida.seguir,
           _identificador.valido && errorCorreo(_correoNuevo.text.trim()) == null
-              ? () => _n.pedir(_identificador.valor, _correoNuevo.text.trim())
+              ? () => _n.pedir(
+                  _identificador.valor,
+                  _correoNuevo.text.trim(),
+                  perdioAutenticador: _perdioAutenticador,
+                )
               : null,
           icono: IconosDeMarca.correo,
           bloqueo: TextosDeAsistida.datosBloqueo,
