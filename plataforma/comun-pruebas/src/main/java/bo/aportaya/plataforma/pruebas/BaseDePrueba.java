@@ -124,7 +124,7 @@ public final class BaseDePrueba {
     }
 
     /** Sube desde el directorio del modulo hasta el que tiene {@code sql/}. */
-    private static Path raizDelRepositorio() {
+    static Path raizDelRepositorio() {
         Path actual = Path.of("").toAbsolutePath();
         while (actual != null && !Files.isDirectory(actual.resolve("sql"))) {
             actual = actual.getParent();
