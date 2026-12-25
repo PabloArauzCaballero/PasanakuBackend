@@ -160,9 +160,10 @@ def cc_():
     if not s: raise Corte(f"retiro {d['estado']}, saldo {antes} -> {f}, sin asiento en 45 s")
     return f"sin confirmar -> {sin.estado} {sin.get('codigo')}; {d['estado']}; saldo {antes} -> {f}; {s}"
 
+DU, CJ = "dueno", "cajero"
 def d():
     """Alta completa de un proveedor + paquete + dueno + sucursales + subusuario limitado."""
-    dueno = persona("dueno"); n = secrets.randbelow(10**7); ca, ap = op("carga"), op("aprueba")
+    dueno = persona(DU); n = secrets.randbelow(10**7); ca, ap = op("carga"), op("aprueba")
     e = ok(http("POST", "/socios/expedientes", ca, {"razonSocial": f"Negocio Sintetico {n}", "nit": str(10**8 + n), "matriculaSeprec": f"SEP-{n}", "domicilioLegal": "Calle Ficticia 123", "emailContacto": f"n{n}@ejemplo.invalid", "categoriaPrincipal": "HOGAR"}, idem=True), "abrir expediente")
     s = e["socioId"]; x = f"/socios/expedientes/{s}"
     for t in ("NIT", "MATRICULA_SEPREC", "PODER_REPRESENTANTE"):
@@ -182,14 +183,14 @@ def d():
     ok(http("PUT", f"/socios/{s}/paquete", ca, {"paqueteId": pq["paqueteId"]}, idem=True), "habilitar paquete")
     r = http("POST", f"/socios/{s}/usuarios", ca, {"correo": dueno["correo"], "nombre": dueno["nombre"], "rol": "ADMIN"}, idem=True)
     if r.estado not in (200, 201, 409): ok(r, "vincular al dueno")
-    TOK.pop("dueno", None); td = tok("dueno")
+    TOK.pop(DU, None); td = tok(DU)
     if not any(i["socioId"] == s for i in (lambda j: j if isinstance(j, list) else j.get("items", j.get("socios", [])))(ok(http("GET", "/socios/mios", td), "mis socios").cuerpo)): raise Corte("el dueno no ve su negocio en /socios/mios")
     suc = [ok(http("POST", f"/socios/{s}/sucursales", td, {"nombre": f"Sucursal {l}", "direccion": f"Avenida {l}", "ciudad": "Santa Cruz", "latitud": "-17.783300", "longitud": "-63.182100", "horario": [{"dia": 1, "abre": "09:00", "cierra": "18:00"}]}, idem=True), "crear sucursal " + l)["sucursalId"] for l in "AB"]
     tercera = http("POST", f"/socios/{s}/sucursales", td, {"nombre": "Sucursal C", "direccion": "Avenida C", "ciudad": "Santa Cruz", "latitud": "-17.783300", "longitud": "-63.182100", "horario": [{"dia": 1, "abre": "09:00", "cierra": "18:00"}]}, idem=True)
-    E["socio"] = {"id": s, "suc": suc}; E.pop("prod", None); guardar()
-    cajero = persona("cajero")
+    E["socio" if DU == "dueno" else "socio2"] = {"id": s, "suc": suc}; DU == "dueno" and E.pop("prod", None); guardar()
+    cajero = persona(CJ)
     u = ok(http("POST", f"/socios/{s}/usuarios", td, {"correo": cajero["correo"], "nombre": cajero["nombre"], "rol": "A_MEDIDA", "permisos": ["VENTAS_ENTREGAR"], "todasLasSucursales": False, "sucursales": [suc[0]]}, idem=True), "invitar subusuario")
-    TOK.pop("cajero", None); tc = tok("cajero"); neg = {}
+    TOK.pop(CJ, None); tc = tok(CJ); neg = {}
     for q, m, ruta, cu in (("crear producto", "POST", f"/socios/{s}/productos", {"titulo": "Producto ajeno", "texto": "De prueba", "stock": 1, "precio": "1.00", "entregaEstimadaDias": 1, "categoria": "HOGAR"}), ("ver billetera", "GET", f"/billeteras-de-socio/{s}", None), ("crear sucursal", "POST", f"/socios/{s}/sucursales", {"nombre": "Sucursal Zeta", "direccion": "Avenida Zeta 1", "ciudad": "Santa Cruz", "latitud": "-17.783300", "longitud": "-63.182100", "horario": [{"dia": 1, "abre": "09:00", "cierra": "18:00"}]}), ("invitar", "POST", f"/socios/{s}/usuarios", {"correo": "z@ejemplo.invalid", "nombre": "Zeta", "rol": "ADMIN"})):
         neg[q] = http(m, ruta, tc, cu, idem=m == "POST").estado
     lista = ok(http("GET", f"/socios/{s}/usuarios", td), "el dueno lista a sus usuarios")
@@ -713,7 +714,54 @@ def kyb():
     if mal: raise Corte(f"DISTINTO DE LO ESPERADO en {mal} · " + " · ".join(q))
     return " · ".join(q)
 
-F = {"kyb": kyb, "corr": corr, "sub": sub, "adj": adj, "rp": rp, "rn2": rn2, "rn": rn, "r12b": r12, "r12": r12, "r13": r13, "m3": muertes_3, "m2": muertes_2, "mte": muerte_tarifas_entrega, "m": muertes, "mt": muerte_tarifas, "r10": r10, "r11": r11, "r5": r5, "r6": r6, "r7": r7, "r8": r8, "r9": r9, "inv": inv, "conf": confirmacion, "r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
+def otro():
+    """Otro negocio, tambien real y activo, con su propia sesion: no ve ni toca nada del primero, ni por la ruta ajena ni metiendo un id ajeno en la suya."""
+    global DU, CJ
+    if "socio2" not in E:
+        DU, CJ = "dueno2", "cajero2"
+        try: d()
+        finally: DU, CJ = "dueno", "cajero"
+    s, z = E["socio"]["id"], E["socio2"]["id"]; suc = listo(); t = tok("dueno2"); p = E["prod"]; co = ok(comprar(suc), "comprar")["compraId"]
+    cod = ok(http("POST", f"/publicidad/compras/{co}/codigo-de-entrega", tok("ana")), "codigo")["codigo"]; us = ok(http("GET", f"/socios/{s}/usuarios", tok("dueno")), "usuarios").cuerpo
+    rp = (us if isinstance(us, list) else us.get("items") or us.get("usuarios"))[0]; rp = rp.get("representanteId") or rp.get("id")
+    foto = lambda q: ({}, ("f.png", c.png_sintetico(9), "image/png")); H = [{"dia": 1, "abre": "09:00", "cierra": "18:00"}]; SU = {"nombre": "Sucursal Zeta", "direccion": "Avenida Zeta 1", "ciudad": "Santa Cruz", "latitud": "-17.783300", "longitud": "-63.182100", "horario": H, "estado": "ACTIVA"}
+    antes = c.sql(f"SELECT md5(string_agg(x::text, '|' ORDER BY x.id)) FROM publicidad.publicacion_comercial x WHERE x.id = '{p}'"), c.sql(f"SELECT md5(string_agg(x::text, '|' ORDER BY x.id)) FROM publicidad.compra_a_aliado x WHERE x.id = '{co}'")
+    evd = evidencia("ana", E["ana"].get("destino") or str(uuid.uuid4()), "5.00", str(uuid.uuid4()))   # real, pero de otra persona
+    casos = [("GET", f"/socios/{s}/{r}", None) for r in ("perfil", "usuarios", "productos", "ventas", "sucursales", "paquete", "analitica", "resenas", "sugerencias", f"productos/{p}/fotos")]
+    casos += [("GET", f"/billeteras-de-socio/{s}{r}", None) for r in ("", "/movimientos", "/cuenta-bancaria", "/retiros")] + [("GET", f"/conversaciones/socios/{s}/bandeja", None), ("GET", f"/socios/expedientes/{s}", None)]
+    casos += [("PATCH", f"/socios/{x}/productos/{p}", {"titulo": "Cambiado por otro"}) for x in (s, z)] + [("POST", f"/socios/{x}/productos/{p}/estado", {"accion": "PAUSAR"}) for x in (s, z)] + [("POST", f"/socios/{x}/ventas/{co}/entrega", {"codigo": cod}) for x in (s, z)]
+    casos += [("PUT", f"/socios/{x}/sucursales/{suc}", SU) for x in (s, z)] + [("POST", f"/socios/{x}/usuarios/{rp}/revocacion", {}) for x in (s, z)] + [("POST", f"/socios/{x}/productos/{p}/imagen", "foto") for x in (s, z)]
+    casos += [("POST", f"/socios/{s}/usuarios", {"correo": "z@ejemplo.invalid", "nombre": "Zeta", "rol": "ADMIN"}), ("POST", f"/billeteras-de-socio/{s}/qr", {"modalidad": "DINAMICO", "monto": bob("5.00")}), ("POST", f"/billeteras-de-socio/{s}/retiros", {"monto": bob("5.00"), "evidenciaMfa": evd}), ("PUT", f"/billeteras-de-socio/{s}/cuenta-bancaria", {"entidadFinanciera": "Banco Zeta", "numeroCuenta": "3999999999", "titularNombre": "Zeta", "titularDocumento": "399999999"})]
+    q, mal = {}, []
+    for m, ruta, cu in casos:
+        r = http(m, ruta, t, None if cu == "foto" else cu, idem=m != "GET", **({"multipart": foto(0)} if cu == "foto" else {})); corto = ruta.replace(s, "{A}").replace(z, "{B}").replace(p, "{prod}").replace(co, "{compra}").replace(suc, "{suc}").replace(rp, "{rep}")
+        q.setdefault(f"{r.estado} {r.get('codigo') or ''}".strip(), []).append(m + " " + corto)
+        if r.estado not in (403, 404): mal.append(f"{m} {corto} -> {r.estado} {r.get('codigo') or ''}")
+    despues = c.sql(f"SELECT md5(string_agg(x::text, '|' ORDER BY x.id)) FROM publicidad.publicacion_comercial x WHERE x.id = '{p}'"), c.sql(f"SELECT md5(string_agg(x::text, '|' ORDER BY x.id)) FROM publicidad.compra_a_aliado x WHERE x.id = '{co}'")
+    fila = "producto y compra IGUALES" if antes == despues else "OJO: CAMBIO la fila del producto o de la compra"; propia = http("GET", f"/billeteras-de-socio/{z}", t).estado
+    det = f"{len(casos)} pedidos con la sesion del otro negocio; {({k: len(v) for k, v in q.items()})}; la suya {propia}; {fila}"
+    if mal or antes != despues or propia != 200: raise Corte(det + " · NO dieron 403/404: " + " | ".join(mal))
+    return det
+def desh():
+    """Deshacer una compra: la cancela quien compro. Repetida, por otra persona, por el negocio, entregada despues, y cancelar lo ya entregado."""
+    suc = listo(); s = E["socio"]["id"]; persona("beto"); a0, s0 = saldo("ana"), stock(); i = ok(comprar(suc), "comprar")["compraId"]; a1, s1 = saldo("ana"), stock(); R = f"/publicidad/compras/{i}/cancelacion"; v = lambda z: f"{z.estado} {z.get('codigo') or z.get('estado') or ''}".strip()
+    cod = ok(http("POST", f"/publicidad/compras/{i}/codigo-de-entrega", tok("ana")), "codigo")["codigo"]; k = str(uuid.uuid4()); aj, ne = http("POST", R, tok("beto"), {}, idem=True), http("POST", R, tok("dueno"), {}, idem=True); q = [f"otra persona {v(aj)}, el negocio {v(ne)}"]
+    with cf.ThreadPoolExecutor(6) as ex: z = list(ex.map(lambda n: http("POST", R, tok("ana"), {}, idem=k if n < 3 else str(uuid.uuid4())), range(6)))
+    est = c.esperar(f"SELECT estado FROM publicidad.compra_a_aliado WHERE id='{i}'", lambda x: x == "LIBERADA", 60); time.sleep(2); a2, s2 = saldo("ana"), stock(); en = http("POST", f"/socios/{s}/ventas/{i}/entrega", tok("dueno"), {"codigo": cod}, idem=True)
+    q.append(f"seis cancelaciones a la vez {sorted(v(x) for x in z)} -> {est}; saldo {a0} -> {a1} -> {a2}; stock {s0} -> {s1} -> {s2}; entregarla despues {v(en)}")
+    j = ok(comprar(suc), "comprar otra")["compraId"]; cod = ok(http("POST", f"/publicidad/compras/{j}/codigo-de-entrega", tok("ana")), "codigo")["codigo"]; ok(http("POST", f"/socios/{s}/ventas/{j}/entrega", tok("dueno"), {"codigo": cod}, idem=True), "entregar"); c.esperar(f"SELECT estado FROM publicidad.compra_a_aliado WHERE id='{j}'", lambda x: x == "PAGADA", 60)
+    b0 = saldo("ana"); ta = http("POST", f"/publicidad/compras/{j}/cancelacion", tok("ana"), {}, idem=True); time.sleep(1); b1 = saldo("ana"); q.append(f"cancelar lo ya entregado {v(ta)}, saldo igual {b0 == b1}")
+    # A la vez: el negocio entrega y quien compro cancela. Gana una sola.
+    g = []
+    for _ in range(4):
+        c0, x = saldo("ana"), ok(comprar(suc), "comprar para la carrera")["compraId"]; cod = ok(http("POST", f"/publicidad/compras/{x}/codigo-de-entrega", tok("ana")), "codigo")["codigo"]; td, ta_ = tok("dueno"), tok("ana")
+        with cf.ThreadPoolExecutor(2) as ex: f1, f2 = ex.submit(http, "POST", f"/socios/{s}/ventas/{x}/entrega", td, {"codigo": cod}, idem=str(uuid.uuid4())), ex.submit(http, "POST", f"/publicidad/compras/{x}/cancelacion", ta_, {}, idem=str(uuid.uuid4())); f1, f2 = f1.result(), f2.result()
+        fin = c.esperar(f"SELECT estado FROM publicidad.compra_a_aliado WHERE id='{x}'", lambda y: y in ("PAGADA", "LIBERADA"), 90); time.sleep(1); c1 = saldo("ana"); dif = round(float(c0[0]) - float(c1[0]), 2); g.append((fin, dif, v(f1), v(f2)))
+    q.append(f"entregar y cancelar a la vez: {g}")
+    if not (aj.estado == 404 and ne.estado in (403, 404) and est == "LIBERADA" and a0 == a2 and s0 == s2 and en.estado >= 400 and ta.estado >= 400 and b0 == b1 and all((f, x) in (("PAGADA", 80.0), ("LIBERADA", 0.0)) for f, x, _, _ in g)): raise Corte(" · ".join(q))
+    return " · ".join(q)
+
+F = {"otro": otro, "desh": desh, "kyb": kyb, "corr": corr, "sub": sub, "adj": adj, "rp": rp, "rn2": rn2, "rn": rn, "r12b": r12, "r12": r12, "r13": r13, "m3": muertes_3, "m2": muertes_2, "mte": muerte_tarifas_entrega, "m": muertes, "mt": muerte_tarifas, "r10": r10, "r11": r11, "r5": r5, "r6": r6, "r7": r7, "r8": r8, "r9": r9, "inv": inv, "conf": confirmacion, "r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
 for n in PEDIDOS:
     t0 = time.time()
     try: RES[n] = ("ANDA", F[n]())
