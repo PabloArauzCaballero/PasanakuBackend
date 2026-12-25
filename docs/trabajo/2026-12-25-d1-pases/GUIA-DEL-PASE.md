@@ -14,7 +14,7 @@ Quien opere TEST: **no aprobar reembolsos de cuotas en grupos que ya entregaron*
 
 ## Antes de empezar
 
-- [ ] Están en el pase la app de E2 y publicidad de E3. Si falta una, dejar en `false` `TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR`, y avisar: la condición 2 queda sin cumplir.
+- [ ] La comprobación «piezas del segundo factor», abajo, dice `SEGUIR`.
 - [ ] #1037 (código para transferir y comprar) y #1049 (aviso de versión nueva) están **los dos** en el pase, y el APK nuevo se puede descargar. Si falta uno, no empezar.
 - [ ] La orquestadora confirmó que las condiciones de TEST están cerradas y que el PR del pase tiene el CI en verde.
 - [ ] Se sabe quién decide si hay que volver atrás, y está disponible.
@@ -32,13 +32,32 @@ sql -tAc 'select 1'
 
 Tiene que salir: `1`.
 
+**Piezas del segundo factor.** Cambiar `NUMERO` por el del PR del pase. No cambia nada:
+
+```bash
+piezas() {
+  local r=$1 c=$2 f=0
+  mira() { git -C "$r" show "$c:$2" 2>/dev/null | grep -qE "$3" && echo "bien   $1" || { echo "FALTA  $1"; f=1; }; }
+  mira "servidor (#1037)" servicios/identidad/src/main/resources/openapi/identidad.yaml 'enum: \[.*TRANSFERENCIA, COMPRA'
+  mira "app, transferir (E2)" apps/movil/lib/dominio/cu12_transferir_saldo.dart "'evidenciaMfa'"
+  mira "app, comprar (E4, #1033)" apps/movil/lib/pantallas/alianzas/dominio/cu139_comprar_a_aliado.dart evidenciaMfa
+  mira "publicidad (E3, #977)" servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/BilleteraPorHttp.java evidenciaMfa
+  mira "aviso de version nueva (#1049)" apps/movil/lib/dominio/verificacion_contrato.dart "versionDeContratoCompilada = '2'"
+  [ $f = 0 ] && echo SEGUIR || echo "PARAR: no empezar el pase y avisar a la orquestadora"
+}
+git -C repo fetch -q origin refs/pull/NUMERO/head && piezas repo FETCH_HEAD
+```
+
+Tiene que salir `SEGUIR`. Con los dos interruptores en `true` y una pieza de menos, nadie podría transferir o comprar. **No se resuelve apagándolos**: se para
+y se avisa.
+
 ## Paso 1 · Cargar las variables
 
 En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista está en [VARIABLES.md](./VARIABLES.md): secciones 1, 2 y 3.
 
 **Todavía no redesplegar desde Coolify.** La más importante es `URL_BACKOFFICE`: sin ella nadie puede entrar.
 
-- **`TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` van en `true`.** Rigen al reabrir, junto con la app web nueva. Quien tenga
+- **`TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` van en `true`, cargadas a mano**: si no se cargan quedan en `false`. Rigen al reabrir, junto con la app web nueva. Quien tenga
   una app instalada vieja **no va a poder transferir ni comprar** hasta actualizarla, y no se mueve plata. La app misma le muestra «Hay una versión
   nueva de AportaYa. Actualizala». Repartir la app nueva recién después del pase.
 - **`NOTIFICACIONES_CAMPANAS_HABILITADO` no se carga.** Los avisos comerciales siguen apagados hasta probar la cuenta de servicio de
