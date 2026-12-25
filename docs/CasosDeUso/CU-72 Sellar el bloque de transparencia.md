@@ -47,6 +47,9 @@ normas: [Transparencia, integridad de la evidencia, ISO 27001 A.5.33]
 | 2a | El período tiene excepciones de conciliación abiertas | **No se sella**: primero se resuelve. Un bloque con datos provisorios miente con firma |
 | 3a | El bloque anterior no existe o su hash no coincide | Se detiene el sellado y se abre [[incidente_operativo]]: la cadena está rota y eso es grave |
 | — | Se corrige un hecho ya sellado | El bloque no se reescribe: la corrección entra al bloque siguiente como movimiento compensatorio, y ambos quedan visibles |
+| 1a | Es el primer bloque del grupo | Arranca en el primer asiento que el mayor tiene de ese grupo |
+| 1b | La ventana pasa los 366 días que aceptan el mayor y aportes | Se lee en tramos contiguos y se sella un solo bloque |
+| — | Dos avisos del mismo grupo a la vez | Uno sella; el otro se rechaza, se reintenta y sigue desde donde quedó la cadena |
 | — | Sellado concurrente del mismo grupo | `UNIQUE (grupo_id, numero_bloque)` lo impide (`R-REP-04`) |
 
 ## Postcondiciones
@@ -76,6 +79,9 @@ export const ErroresCU72 = {
   PERIODO_CON_EXCEPCIONES: 'AP-CU72-01',
   CADENA_ROTA:             'AP-CU72-02',
   BLOQUE_DUPLICADO:        'AP-CU72-03',
+  HECHOS_RECHAZADOS:       'AP-CU72-04',
+  HECHOS_SIN_RESPUESTA:    'AP-CU72-05',
+  SIN_HECHOS:              'AP-CU72-06',
 } as const
 ```
 
@@ -83,7 +89,10 @@ export const ErroresCU72 = {
 | --- | --- |
 | `PERIODO_CON_EXCEPCIONES` | Quedan excepciones de conciliación abiertas: un bloque con datos provisorios miente con firma |
 | `CADENA_ROTA` | El `hash_bloque` del anterior no coincide con lo encadenado. **Detiene el sellado y abre incidente** |
-| `BLOQUE_DUPLICADO` | Ya existe ese `numero_bloque` para el grupo (`R-REP-04`) |
+| `BLOQUE_DUPLICADO` | Ya existe ese `numero_bloque` para el grupo (`R-REP-04`), o parte de la ventana del mayor ya está sellada |
+| `HECHOS_SIN_RESPUESTA` | El mayor o aportes no contestaron: 503, se reintenta |
+| `SIN_HECHOS` | El mayor no tiene asientos en esa ventana |
+| `HECHOS_RECHAZADOS` | El mayor o aportes rechazaron el pedido: 422, no se reintenta |
 
 ## Descomposición atómica
 

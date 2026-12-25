@@ -33,12 +33,17 @@ abstract class BaseDeSelloDesdeElMayor extends BaseDeTransparencia {
     protected static final OffsetDateTime T0 =
             OffsetDateTime.now(ZoneOffset.UTC).withNano(0).minusDays(10);
 
+    /** Encendido, los duenos rechazan todo con 422: el estado en que quedaban los avisos de un grupo nuevo. */
+    protected static final java.util.concurrent.atomic.AtomicBoolean RECHAZA =
+            new java.util.concurrent.atomic.AtomicBoolean();
+
     protected HttpServer mayor;
     protected HttpServer aportes;
     protected final AtomicInteger asientos = new AtomicInteger(2);
 
     @AfterEach
     void apagar() {
+        RECHAZA.set(false);
         if (mayor != null) {
             mayor.stop(0);
         }
@@ -61,10 +66,18 @@ abstract class BaseDeSelloDesdeElMayor extends BaseDeTransparencia {
         var servidor = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         servidor.createContext(prefijo, intercambio -> {
             String grupo = intercambio.getRequestURI().getPath().split("/")[3];
-            byte[] bytes = cuerpo.apply(grupo, intercambio.getRequestURI().getRawQuery())
+            String consulta = intercambio.getRequestURI().getRawQuery();
+            // Como los duenos reales (AP-CU72-08 y AP-CU72-10): un doble que aceptaba cualquier ventana escondio que
+            // ningun grupo nuevo se sellaba.
+            boolean pasada = RECHAZA.get()
+                    || consulta != null
+                            && OffsetDateTime.parse(param(consulta, "desde"))
+                                    .plusDays(366)
+                                    .isBefore(OffsetDateTime.parse(param(consulta, "hasta")));
+            byte[] bytes = (pasada ? "{\"codigo\":\"AP-CU72-08\"}" : cuerpo.apply(grupo, consulta))
                     .getBytes(StandardCharsets.UTF_8);
             intercambio.getResponseHeaders().add("Content-Type", "application/json");
-            intercambio.sendResponseHeaders(200, bytes.length);
+            intercambio.sendResponseHeaders(pasada ? 422 : 200, bytes.length);
             intercambio.getResponseBody().write(bytes);
             intercambio.close();
         });
@@ -74,6 +87,11 @@ abstract class BaseDeSelloDesdeElMayor extends BaseDeTransparencia {
 
     protected CU72SellarAlRecaudarseElPeriodo conDuenos() throws IOException {
         mayor = servir("/contabilidad/grupos/", (grupo, consulta) -> {
+            if (consulta == null) { // .../hechos/primero
+                return asientos.get() == 0
+                        ? "{\"grupoId\":\"%s\"}".formatted(grupo)
+                        : "{\"grupoId\":\"%s\",\"ocurridoEn\":\"%s\"}".formatted(grupo, T0.plusHours(1));
+            }
             var hechos = new StringBuilder();
             for (int i = 0; i < asientos.get(); i++) {
                 if (i > 0) {

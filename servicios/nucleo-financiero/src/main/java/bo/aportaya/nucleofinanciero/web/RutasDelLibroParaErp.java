@@ -8,6 +8,7 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.CuentasContables;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.Dinero;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.HechoDelMayor;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.HechosDelGrupo;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.PrimerHechoDelGrupo;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SaldoDeCuentaContable;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SaldosDelPeriodo;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.TotalDelPeriodo;
@@ -76,6 +77,20 @@ abstract class RutasDelLibroParaErp implements ContabilidadApi {
                     return b;
                 })
                 .toList());
+        return ResponseEntity.ok(respuesta);
+    }
+
+    /** CU-72: desde cuando hay hechos que sellar en el grupo. Solo {@code SERVICIO_TRANSPARENCIA}. */
+    @Override
+    @Permiso("SERVICIO_TRANSPARENCIA")
+    public ResponseEntity<PrimerHechoDelGrupo> consultarPrimerHechoDelGrupo(UUID grupoId) {
+        Traza.marcarCasoDeUso("CU-72", grupoId.toString());
+        var respuesta = new PrimerHechoDelGrupo();
+        respuesta.setGrupoId(grupoId);
+        hechosDelGrupo
+                .getObject()
+                .primero(grupoId, IdentidadDeServicio.como(sesionDelLibro, "SERVICIO_TRANSPARENCIA"))
+                .ifPresent(respuesta::setOcurridoEn);
         return ResponseEntity.ok(respuesta);
     }
 

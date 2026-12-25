@@ -24,12 +24,18 @@ public class CadenaRepositorio {
 
     /** El ultimo bloque del grupo. Vacio si es el primero. */
     public Optional<Ultimo> ultimoBloque(DSLContext dsl, UUID grupoId) {
-        return dsl.select(DSL.field("numero_bloque", Long.class), DSL.field("hash_bloque", String.class))
+        return dsl.select(
+                        DSL.field("numero_bloque", Long.class),
+                        DSL.field("hash_bloque", String.class),
+                        DSL.field("periodo_cubierto_hasta", OffsetDateTime.class))
                 .from(DSL.table(DSL.name("transparencia", "bloque_transparencia")))
                 .where(DSL.field("grupo_id", UUID.class).eq(grupoId))
                 .orderBy(DSL.field("numero_bloque").desc())
                 .limit(1)
-                .fetchOptional(f -> new Ultimo(f.get("numero_bloque", Long.class), f.get("hash_bloque", String.class)));
+                .fetchOptional(f -> new Ultimo(
+                        f.get("numero_bloque", Long.class),
+                        f.get("hash_bloque", String.class),
+                        f.get("periodo_cubierto_hasta", OffsetDateTime.class)));
     }
 
     /** Hasta donde llega lo ya sellado del grupo (limite superior excluyente del ultimo bloque), si hay bloques. */
@@ -70,8 +76,10 @@ public class CadenaRepositorio {
         return id;
     }
 
-    public UUID sellarRegistro(
+    /** El {@code id} lo elige quien sella: junto con {@code ocurrido_en} fija el orden en que se verifica. */
+    public void sellarRegistro(
             DSLContext dsl,
+            UUID id,
             UUID bloqueId,
             String tipoEntidad,
             UUID entidadId,
@@ -79,7 +87,6 @@ public class CadenaRepositorio {
             String resumenJson,
             OffsetDateTime ocurridoEn) {
 
-        UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("transparencia", "registro_sellado")))
                 .set(DSL.field("id", UUID.class), id)
                 .set(DSL.field("bloque_id", UUID.class), bloqueId)
@@ -89,7 +96,6 @@ public class CadenaRepositorio {
                 .set(DSL.field("resumen_publico", JSONB.class), JSONB.valueOf(resumenJson))
                 .set(DSL.field("ocurrido_en", OffsetDateTime.class), ocurridoEn)
                 .execute();
-        return id;
     }
 
     /** La cadena entera de un grupo, en orden. Es lo que se verifica. */
@@ -213,7 +219,7 @@ public class CadenaRepositorio {
             OffsetDateTime hasta,
             OffsetDateTime selladoEn) {}
 
-    public record Ultimo(long numero, String hash) {}
+    public record Ultimo(long numero, String hash, OffsetDateTime hasta) {}
 
     public record Verificacion(String codigo, String resultado, int consultas) {}
 }
