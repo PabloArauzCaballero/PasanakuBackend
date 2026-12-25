@@ -56,14 +56,20 @@ class CU25AvisoViejoTest extends BaseDeGarantia {
                 e.cupoId(),
                 e.participanteId(),
                 Dinero.de("500.00", Moneda.BOB),
-                1);
+                1,
+                java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
     }
 
     private Resultado procesar(CuotaEnMora cuota, Caso c, ObligacionesEnMora aportes) {
         var apertura = new AperturaAutomaticaDelExpediente(new Datos(dsl), expedienteCU);
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_garantia");
-            return new ExpedientePorCuotaEnMora(p -> Optional.of(c.usuario()), aportes, apertura).procesar(cuota);
+            return new ExpedientePorCuotaEnMora(
+                            p -> Optional.of(c.usuario()),
+                            aportes,
+                            apertura,
+                            bo.aportaya.plataforma.dominio.Reloj.delSistema())
+                    .procesar(cuota);
         });
     }
 
@@ -110,5 +116,39 @@ class CU25AvisoViejoTest extends BaseDeGarantia {
                                 cuota.obligacionId())
                         .get(0, String.class))
                 .isEqualTo("120.00");
+    }
+
+    @Test
+    @DisplayName("rechaza anotar los días del aviso: con uno de hace cinco días, el expediente dice los de hoy")
+    void losDiasDeMoraSonLosDeHoy() {
+        var c = caso();
+        var hoy = cuota(c, UUID.randomUUID());
+        var vieja = new CuotaEnMora(
+                hoy.eventoId(),
+                hoy.correlationId(),
+                hoy.obligacionId(),
+                hoy.grupoId(),
+                hoy.periodoId(),
+                hoy.cupoId(),
+                hoy.participanteId(),
+                hoy.montoPendiente(),
+                1,
+                hoy.avisadaEn().minusDays(5));
+
+        assertThat(procesar(vieja, c, seDebe(vieja))).isEqualTo(Resultado.ABIERTO);
+
+        assertThat(dslFixtura
+                        .fetchOne(
+                                "SELECT dias_mora_al_detectar || '/' || dias_mora_actuales FROM garantia.registro_incumplimiento WHERE obligacion_id = ?",
+                                vieja.obligacionId())
+                        .get(0, String.class))
+                .isEqualTo("6/6");
+        assertThat(contar(
+                        """
+                        SELECT count(*)::int FROM garantia.evidencia_incumplimiento e
+                          JOIN garantia.registro_incumplimiento r ON r.id = e.registro_id
+                         WHERE r.obligacion_id = ? AND e.descripcion LIKE '%: 6 dia(s)%'""",
+                        vieja.obligacionId()))
+                .isEqualTo(1);
     }
 }

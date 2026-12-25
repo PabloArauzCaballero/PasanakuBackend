@@ -4,8 +4,12 @@ import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaDeclara
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,9 +53,13 @@ public class AperturaAutomaticaDelExpediente {
             UUID cupoId,
             UUID participanteId,
             Dinero montoPendiente,
-            int diasMora) {
+            int diasMora,
+            OffsetDateTime avisadaEn) {
 
-        CuotaEnMora con(Dinero loQueSeDebeHoy) {
+        /** Lo que se debe hoy y los dias de mora de hoy: los que decia el aviso mas los que pasaron desde entonces. */
+        CuotaEnMora alDia(Dinero loQueSeDebeHoy, LocalDate hoy) {
+            long pasaron = ChronoUnit.DAYS.between(
+                    avisadaEn.atZoneSameInstant(Reloj.ZONA).toLocalDate(), hoy);
             return new CuotaEnMora(
                     eventoId,
                     correlationId,
@@ -61,7 +69,8 @@ public class AperturaAutomaticaDelExpediente {
                     cupoId,
                     participanteId,
                     loQueSeDebeHoy,
-                    diasMora);
+                    diasMora + (int) Math.max(0, pasaron),
+                    avisadaEn);
         }
     }
 

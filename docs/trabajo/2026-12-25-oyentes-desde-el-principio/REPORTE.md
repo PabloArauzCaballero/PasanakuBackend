@@ -9,7 +9,7 @@
 **Qué cambia:** los seis leen desde el principio, y la CI frena a un servicio con oyentes que no lo haga.
 
 **El otro lado:** revisé los 16 oyentes uno por uno; la tabla está en [OYENTES.md](./OYENTES.md). Dos necesitaban cuidado:
-- **Cuota en mora (`garantia`):** un aviso viejo podía abrirle un expediente a quien ya había pagado. Ahora pregunta la deuda de hoy; si ya no debe, no hace nada.
+- **Cuota en mora (`garantia`):** un aviso viejo podía abrirle un expediente a quien ya había pagado. Ahora pregunta la deuda de hoy; si ya no debe, no hace nada. Si debe, el expediente lleva los días de mora de hoy, no los del aviso (lo encontró R3).
 - **Chat en vivo (`conversaciones`):** sigue leyendo desde ahora, a propósito.
 
 ## Completado
@@ -17,7 +17,7 @@
 |---|---|---|---|
 | H1.S1.M1 | Una prueba por servicio: publicar dos veces, arrancar, procesar una | [rojo-sin-el-cambio.txt](./evidencia/rojo-sin-el-cambio.txt) | Rojo sin el cambio, PASS con él |
 | H1.S1.M2 | Los seis leen desde el principio | la misma prueba, en cinco servicios | PASS |
-| H1.S1.M3 | Mora: con la cuota pagada no abre; sin respuesta de `aportes`, reintenta | `CU25AvisoViejoTest` | PASS |
+| H1.S1.M3 | Mora: con la cuota pagada no abre; sin respuesta de `aportes`, reintenta; con un aviso de hace cinco días anota 6, no 1 | `CU25AvisoViejoTest` | PASS |
 | H1.S1.M4 | Control de CI | [control-de-ci.txt](./evidencia/control-de-ci.txt) | Frena si falta |
 | H1.S1.M5 | Tabla, suites y guardias | abajo | PASS |
 
@@ -29,7 +29,7 @@ Ninguno.
 
 ## Evidencia
 ```text
-auditoria 316 · conversaciones 274 · entregas 476 · garantia 453 · publicidad 524 · transparencia 349 · comun-pruebas 126 (con testBarrido) -> 0 fallas
+auditoria 316 · conversaciones 274 · entregas 476 · garantia 454 · publicidad 524 · transparencia 349 · comun-pruebas 126 (con testBarrido) -> 0 fallas
 guardias del repositorio -> todas en 0
 ```
 - **Dinero (91.6):** no hay asientos nuevos. Los oyentes que mueven plata ya eran únicos por transacción o por fondo.

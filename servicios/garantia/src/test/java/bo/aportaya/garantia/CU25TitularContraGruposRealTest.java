@@ -80,14 +80,20 @@ class CU25TitularContraGruposRealTest extends BaseDeGarantia {
                 e.cupoId(),
                 e.participanteId(),
                 Dinero.de("500.00", Moneda.BOB),
-                1);
+                1,
+                java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
     }
 
     private Resultado procesar(CuotaEnMora cuota, TitularDelParticipantePorHttp titulares) {
         var apertura = new AperturaAutomaticaDelExpediente(new Datos(dsl), expedienteCU);
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_garantia");
-            return new ExpedientePorCuotaEnMora(titulares, CU25AvisoViejoTest.seDebe(cuota), apertura).procesar(cuota);
+            return new ExpedientePorCuotaEnMora(
+                            titulares,
+                            CU25AvisoViejoTest.seDebe(cuota),
+                            apertura,
+                            bo.aportaya.plataforma.dominio.Reloj.delSistema())
+                    .procesar(cuota);
         });
     }
 
