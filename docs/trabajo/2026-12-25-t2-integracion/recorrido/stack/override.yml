@@ -60,6 +60,7 @@ services:
     environment:
       <<: *pozo
       APORTAYA_PUBLICIDAD_ENTREGA_REINTENTO_AVISAR_DESDE: '2'
+      SOCIOS_KYB_NIVEL_KYC_MINIMO: BASICO
   notificaciones:
     environment:
       <<: *pozo

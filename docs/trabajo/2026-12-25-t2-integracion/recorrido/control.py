@@ -19,6 +19,7 @@ ACEPTADAS = [(re.compile(r + r"\Z"), m) for r, m in (
     (r"RETIRO_DESEMBOLSO_MODO|CRIBADO_LISTAS_SIMULADAS|QR_NEGOCIO_DE_PRUEBA_SOCIO", "doble declarado; la guia de TEST carga el mismo modo de prueba"),
     (r"INVERSIONES_(ALIADO_[A-Z_]+|ORDENES_HABILITADAS)", "aliado simulado: en TEST las ordenes estan apagadas"),
     (r"ENTREGAS_(ACH_SIMULADO_HABILITADO|ENTREGA_AUTOMATICA_HABILITADA|METODO_DESEMBOLSO|PROVEEDOR_DESEMBOLSO_(HABILITADO|ID))", "banco simulado: sin esto nadie cobra su turno en el ensayo"),
+    (r"CRIBADO_DOBLE_(DISPONIBLE|REGISTROS)", "nombres sinteticos para provocar una coincidencia; las listas de verdad no se prueban"),
     (r"CONSUMO_DE_SOCIOS_HABILITADO|SOCIOS_RETIROS_(HABILITADOS|ENFRIAMIENTO)", "para poder probar el retiro del negocio; la espera real (PT72H) no se prueba"),
     (r"PILOTO_MAX_(GRUPOS|PERSONAS)", "el ensayo crea mas personas que el piloto"),
     (r"PORTAL_SOCIOS_URL|TABLEROS_URL|TRAZAS_HABILITADAS", "direcciones y trazas locales"))]

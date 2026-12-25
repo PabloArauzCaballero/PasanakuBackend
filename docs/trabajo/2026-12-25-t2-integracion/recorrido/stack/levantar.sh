@@ -9,6 +9,7 @@
 # Dobles: S3 en memoria, aliado de inversiones simulado, correo y mensajeria apagados. Todo lo demas es real.
 set -euo pipefail
 TMP=$(mkdir -p "${1:?falta la carpeta temporal}" && cd "$1" && pwd); shift; AQUI=$(cd "$(dirname "$0")" && pwd); cd "$(git -C "$AQUI" rev-parse --show-toplevel)"
+[ -s despliegue/compose/servicios.yml ] || python3 scripts/generar_compose.py >/dev/null   # en un arbol limpio no esta (E8)
 PASOS=${*:-jars imagenes stack webs}; pide() { [[ " $PASOS " == *" $1 "* ]]; }; log() { echo "$@"; }; mkdir -p "$TMP/secretos" "$TMP/topicos"; chmod 700 "$TMP/secretos"
 dc() { docker compose -f despliegue/compose/base.yml -f despliegue/compose/servicios.yml $([ -f "$TMP/secretos/override.yml" ] && echo -f "$TMP/secretos/override.yml") -f "$AQUI/override.yml" -f "$TMP/secretos/aliado.yml" --profile todo "$@"; }
 sql() { docker exec -i aportaya-postgres psql -v ON_ERROR_STOP=1 -U pasanaku -d pasanaku -q "$@"; }
