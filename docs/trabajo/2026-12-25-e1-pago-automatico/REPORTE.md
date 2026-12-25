@@ -25,9 +25,10 @@ No mueve plata, no crea asientos y no toca cuotas ni importes. Los cinco puntos 
 
 ## Seguridad (regla 90.6)
 - Amenaza: que el rechazo sirva para saber si una participación ajena existe. Control: la pertenencia se comprueba antes. Prueba: `sinConectarNoSeEnciende`.
-- El aviso lleva solo identificadores y el motivo.
+- El aviso lleva solo identificadores y el motivo. `usuarioId` va si la persona ya pagó alguna cuota con su saldo; si no, `aportes` no sabe quién es y el campo no sale.
 
 ## No cubierto
+- La regresión completa se corrió antes de sumar `usuarioId`; después, solo las pruebas dirigidas.
 - Que `notificaciones` mande el aviso: lo hace E12, y todavía no está.
 - La corrida en un servidor desplegado.
 

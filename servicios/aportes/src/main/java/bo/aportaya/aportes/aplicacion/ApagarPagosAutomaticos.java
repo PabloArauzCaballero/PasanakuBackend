@@ -71,6 +71,9 @@ public class ApagarPagosAutomaticos {
                 if (a.grupoId() != null) {
                     carga.put("grupoId", a.grupoId().toString());
                 }
+                if (a.usuarioId() != null) {
+                    carga.put("usuarioId", a.usuarioId().toString());
+                }
                 carga.put("motivo", MOTIVO);
                 outbox.emitir(
                         dsl,

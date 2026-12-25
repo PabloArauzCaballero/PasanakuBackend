@@ -13,3 +13,6 @@ BUILD SUCCESSFUL in 2m 57s
 == Generados y verificadores ==
 gen: sin diferencias pendientes · clientes Dart y simulado sin desfase · boveda, seguridad, criterios, matriz negativa,
 pruebas web, carriles, narrativas, maqueta, rol real y flujos: rc=0
+
+== Agregado despues de la regresion: usuarioId en el aviso, si se conoce ==
+integrationTest --tests "*PagoAutomatico*" 16 pruebas, 0 fallas · barrido, seguridad, criterios y rol real en 0

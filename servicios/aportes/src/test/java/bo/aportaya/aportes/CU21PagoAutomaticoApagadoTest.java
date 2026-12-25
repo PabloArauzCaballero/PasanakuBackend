@@ -87,6 +87,39 @@ class CU21PagoAutomaticoApagadoTest extends BaseDeObligacionesDelParticipante {
     }
 
     @Test
+    @DisplayName("cuadre · si la persona ya pago una cuota con su saldo, el aviso dice a quien; si no, el campo no va")
+    void diceAQuien() {
+        Caso c = caso();
+        UUID sinPagos = caso().primera().participanteId();
+        encendido(c.primera().participanteId());
+        encendido(sinPagos);
+        dslFixtura.execute(
+                """
+                INSERT INTO aportes.pago (obligacion_id, monto, moneda, canal, estado, fecha_hora_pago, referencia_proveedor,
+                                          registrado_por, clave_idempotencia)
+                VALUES (?, 10.00, 'BOB', 'BILLETERA_MOVIL', 'ACREDITADO', now(), 'ref-' || gen_random_uuid(), ?, 'k-aviso')
+                """,
+                c.primera().id(),
+                c.usuario());
+
+        corridaDelDia();
+
+        assertThat(aQuien(c.primera().participanteId())).isEqualTo(c.usuario().toString());
+        assertThat(aQuien(sinPagos)).isNull();
+    }
+
+    private String aQuien(UUID participante) {
+        return dslFixtura
+                .fetchOne(
+                        """
+                        SELECT payload->>'usuarioId' FROM aportes.evento_dominio
+                         WHERE tipo = 'aportes.pago_automatico_apagado' AND agregado_id = ?
+                        """,
+                        participante)
+                .get(0, String.class);
+    }
+
+    @Test
     @DisplayName("rechaza avisar a quien no lo tenia encendido")
     void apagadaNoAvisa() {
         Caso c = caso();
