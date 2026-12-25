@@ -26,7 +26,7 @@ Un archivo ajeno no se toca: se pide el cambio a su dueña con `send_message` y 
 
 ## Contratos compartidos
 
-- `publicidad.yaml`: E7 publica la 3.0.0 y E3 la 4.0.0, encima. E7 se fusiona primero.
+- `publicidad.yaml`: E3 publica la 3.0.0 y E7 la 4.0.0, encima (cambio del 02:27 UTC: E7 ya integra a E3). Antes entra el PR chico de reglas de fila de T1.
 - E3 usa CU-167 a 170 y E7 CU-175 a 179; se renombran también sus códigos de error.
 
 ## Condiciones antes de pedir el pase de `dev` a TEST
@@ -36,6 +36,8 @@ Un archivo ajeno no se toca: se pide el cambio a su dueña con `send_message` y 
 3. T2 recorrió todo junto con servicios reales, sin P0 ni P1 abiertos.
 4. Una persona puede abrir su segundo factor con el rol real `svc_identidad` (E1).
 5. La app conserva la clave de idempotencia ante un 409 de operación en proceso (E2).
+6. El comercio cobra con `tarifas` real: permiso del servicio y formato de la clave (E1).
+7. E3 y E7 pasan juntas, nunca una sola: el permiso por acción en la entrega lo pone E7.
 
 ## Trabajo
 
