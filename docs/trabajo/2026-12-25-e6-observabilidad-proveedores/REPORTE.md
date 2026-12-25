@@ -2,6 +2,7 @@
 
 # Reporte — E6 · Observabilidad (Grafana, alertas) y control de proveedores
 
+- PR: https://github.com/PabloArauzCaballero/PasanakuBackend/pull/979 (a `dev`, sin fusionar)
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e6-observabilidad-proveedores-20261225`
 - Peldaño: servidor, alarmas y tableros `VERIFIED` en un stack levantado en el contenedor; pantalla `VERIFIED` contra dobles; el cambio de
   proveedor de punta a punta queda en `TESTED` hasta que `identidad` acepte el acto.
@@ -38,7 +39,7 @@
 $ ./gradlew :servicios:notificaciones:test :servicios:notificaciones:webTest :servicios:notificaciones:integrationTest
 RC=0 · 408 pruebas, 0 omitidas, 0 fallas, 0 errores
 $ ng test --watch=false            (suite completa del backoffice)
-Test Files  315 passed · Tests  1936 passed        (después: sistemas 347 passed con los últimos cambios)
+Test Files  315 passed · Tests  1938 passed
 $ playwright test e2e/visual-proveedores.e2e.ts
 13 passed
 $ aplicar.sql + prueba_humo.sql sobre base vacía · semillas dos veces
