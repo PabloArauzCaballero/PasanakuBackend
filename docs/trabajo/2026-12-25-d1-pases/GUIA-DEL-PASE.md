@@ -1448,6 +1448,25 @@ Q
 Si las tres dan `0`, seguir. Si no, **parar**: pasarle las cantidades a la orquestadora y a Tesorería, y encender solo cuando digan que esas entregas se pueden pagar juntas. Un turno viejo cuyo aviso ya no esté en Kafka
 no se paga solo: hay que tratarlo aparte.
 
+**Entregas automáticas detenidas** (condición 181, de E4). Ve también las `FALLIDA`, que la cuenta de arriba no muestra. Solo lee; trae identificadores internos, así que el resultado queda en el servidor:
+
+```bash
+git -C repo fetch -q origin 307a18e0b3c04eb96e4b2d6b7c5a622445d61e0f
+( umask 077; git -C repo show FETCH_HEAD:despliegue/diagnosticos/entregas_automaticas_detenidas.sql | sql -X | tee respaldos/entregas-detenidas-antes.txt )
+```
+
+Correrla también antes del corte, junto con el paso 3. Si falla con `row-level security`, es el permiso del paso 2-B.
+
+| Situación | Qué hacer |
+|---|---|
+| `FALLIDA` | No se recupera sola. La retoman dos personas, **de a una**, en el backoffice, Operación > Entregas detenidas. Hace falta `entregas` 6.2.0; si no está en el pase, **no encender** mientras haya alguna |
+| `FALLIDA` con `orden_viva` en `t` | **No retomarla** hasta que Tesorería mire esa orden: ya hay un pago pedido |
+| `SIN_TITULAR` | El turno se quedó sin dueño y la plata espera en el grupo. Avisar a la orquestadora |
+| `ABIERTA_VIEJA` o `FALTA_RECAUDO` | Llevan más de un día. Mirarlas antes de encender |
+| `ATASCADA` o `ABIERTA` | Siguen solas |
+
+Con 6.2.0 desplegado, repetirla antes de retomar: recién ahí dice el motivo.
+
 **Encender.** El proveedor simulado de esta base:
 
 ```bash
