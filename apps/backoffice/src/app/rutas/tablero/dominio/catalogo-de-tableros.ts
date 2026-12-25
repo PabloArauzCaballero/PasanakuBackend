@@ -24,6 +24,8 @@ export type Esperado = { codigo: string; nombre: string; grupo: string }
 export const ESPERADOS_FINANCIERO: readonly Esperado[] = [
   { codigo: 'DINERO_DE_CLIENTES', nombre: 'Dinero de clientes', grupo: 'Dinero de clientes' },
   { codigo: 'DINERO_EN_CUSTODIA', nombre: 'Dinero en custodia', grupo: 'Dinero de clientes' },
+  { codigo: 'DINERO_POR_LIQUIDAR', nombre: 'Dinero por liquidar', grupo: 'Dinero de clientes' },
+  { codigo: 'DINERO_DE_NEGOCIOS', nombre: 'Dinero de negocios', grupo: 'Dinero de clientes' },
   { codigo: 'COBERTURA_DE_CUSTODIA', nombre: 'Cobertura de custodia', grupo: 'Dinero de clientes' },
   { codigo: 'SALDO_CARGADO', nombre: 'Saldo cargado', grupo: 'Dinero entrante' },
   { codigo: 'APORTES_COBRADOS', nombre: 'Aportes cobrados', grupo: 'Dinero entrante' },

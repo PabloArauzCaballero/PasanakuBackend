@@ -486,12 +486,34 @@
           "vigente_desde": "2025-01-01T00:00:00-04:00"
         },
         {
+          "codigo": "DINERO_POR_LIQUIDAR",
+          "version": "v1",
+          "familia": "FINANZAS",
+          "dueno_familia": "Tesorería",
+          "sentido_meta": "MENOR_ES_MEJOR",
+          "formula": "Saldo al cierre del período de la cuenta 1.1.02: lo cobrado que todavía va en camino a la custodia",
+          "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
+          "minimo_casos": 5,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
+          "codigo": "DINERO_DE_NEGOCIOS",
+          "version": "v1",
+          "familia": "FINANZAS",
+          "dueno_familia": "Tesorería",
+          "sentido_meta": "MAYOR_ES_MEJOR",
+          "formula": "Saldo al cierre del período de la cuenta 2.3.02: lo que se les debe a los negocios por lo que ya les compraron",
+          "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
+          "minimo_casos": 5,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
           "codigo": "COBERTURA_DE_CUSTODIA",
           "version": "v1",
           "familia": "FINANZAS",
           "dueno_familia": "Tesorería",
           "sentido_meta": "MAYOR_ES_MEJOR",
-          "formula": "Dinero en custodia sobre dinero de clientes al cierre, en veces: 1 es que hay exactamente lo que se debe",
+          "formula": "Lo que hay en custodia y por liquidar (1.1.01 y 1.1.02) sobre todo lo ajeno al cierre: personas, grupos, fondo de garantía, saldos sin identificar y negocios (2.1.01 a 2.1.04 y 2.3.02). En veces: 1 es que hay exactamente lo que se debe",
           "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
           "minimo_casos": 5,
           "vigente_desde": "2025-01-01T00:00:00-04:00"
@@ -502,7 +524,7 @@
           "familia": "FINANZAS",
           "dueno_familia": "Tesorería",
           "sentido_meta": "MAYOR_ES_MEJOR",
-          "formula": "Suma del DEBE de los asientos cuya transacción es APORTE_A_GRUPO, menos la de sus contra-asientos, en el período. Un reverso resta el día en que ocurre, no el de la operación",
+          "formula": "Suma del DEBE de los asientos cuya transacción es APORTE_A_GRUPO, menos la de sus contra-asientos, en el período. Un reverso resta el día en que ocurre, no el de la operación. Incluye lo pagado tarde (PENDIENTES_COBRADOS_PROPIO): por eso lo ve solo quien ve el libro",
           "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable, por transaccion_billetera.tipo",
           "minimo_casos": 5,
           "vigente_desde": "2025-01-01T00:00:00-04:00"
@@ -535,7 +557,7 @@
           "familia": "FINANZAS",
           "dueno_familia": "Tesorería",
           "sentido_meta": "MAYOR_ES_MEJOR",
-          "formula": "Suma del DEBE de los asientos de entrega (origen ENTREGA), sin lo que volvió al fondo de garantía y menos sus contra-asientos, en el período",
+          "formula": "Suma de lo que salió de la custodia (HABER de 1.1.01) en los asientos de entrega (origen ENTREGA), menos sus contra-asientos, en el período. Es el neto: no incluye ninguna deducción",
           "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable, por asiento_contable.origen_tipo",
           "minimo_casos": 5,
           "vigente_desde": "2025-01-01T00:00:00-04:00"

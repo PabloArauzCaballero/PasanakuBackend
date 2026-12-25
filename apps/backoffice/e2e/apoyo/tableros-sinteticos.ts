@@ -34,6 +34,8 @@ const salida = (indicadores: Ind[], sinValor: { codigo: string; motivo: string }
 export const FINANCIERO = salida([
   { codigo: 'DINERO_DE_CLIENTES', valor: '910000.0000', unidad: 'BOB', familia: 'FINANZAS' },
   { codigo: 'DINERO_EN_CUSTODIA', valor: '910000.0000', unidad: 'BOB', familia: 'FINANZAS' },
+  { codigo: 'DINERO_POR_LIQUIDAR', valor: '12000.0000', unidad: 'BOB', familia: 'FINANZAS' },
+  { codigo: 'DINERO_DE_NEGOCIOS', valor: '12000.0000', unidad: 'BOB', familia: 'FINANZAS' },
   { codigo: 'COBERTURA_DE_CUSTODIA', valor: '1.0000', unidad: 'VECES', familia: 'FINANZAS' },
   { codigo: 'APORTES_COBRADOS', valor: '240000.0000', unidad: 'BOB', familia: 'FINANZAS', variacion: '3.00' },
   { codigo: 'RETIROS_PENDIENTES', valor: '4', unidad: 'CONTEO', familia: 'FINANZAS' },
