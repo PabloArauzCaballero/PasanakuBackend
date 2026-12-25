@@ -2,6 +2,7 @@ package bo.aportaya.nucleofinanciero.web;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU192ControlarElLibro;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarLibroDeAsientos;
+import bo.aportaya.nucleofinanciero.aplicacion.PedirReversoDesdeElLibro;
 import bo.aportaya.nucleofinanciero.dominio.SituacionContable;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.ClaseDeOperacion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.ControlContable;
@@ -26,23 +27,32 @@ abstract class RutasDelControlContable extends RutasDelPozoParaAportes {
     private SesionDeLaPeticion sesionDelControl;
     private ObjectProvider<CU192ControlarElLibro> control;
     private ObjectProvider<ConsultarLibroDeAsientos> libroDelControl;
+    private ObjectProvider<PedirReversoDesdeElLibro> pedirReverso;
 
     @Autowired
     void conControlContable(
             SesionDeLaPeticion sesion,
             ObjectProvider<CU192ControlarElLibro> control,
-            ObjectProvider<ConsultarLibroDeAsientos> libro) {
+            ObjectProvider<ConsultarLibroDeAsientos> libro,
+            ObjectProvider<PedirReversoDesdeElLibro> pedirReverso) {
         this.sesionDelControl = sesion;
         this.control = control;
         this.libroDelControl = libro;
+        this.pedirReverso = pedirReverso;
     }
 
     @Override
     @Permiso("CONTABILIDAD_LIBRO_LEER")
     public ResponseEntity<OperacionContable> verOperacionContable(ClaseDeOperacion clase, UUID operacionId) {
         Traza.marcarCasoDeUso("CU-192", operacionId.toString());
-        return ResponseEntity.ok(
-                MapeoDelLibro.operacion(operaciones(clase, List.of(operacionId)).get(0)));
+        var operacion = operaciones(clase, List.of(operacionId)).get(0);
+        var salida = MapeoDelLibro.operacion(operacion);
+        pedirReverso
+                .getObject()
+                .de(operacion.movimientos(), sesionDelControl.actual())
+                .map(MapeoDeSolicitudesDeReverso::pedido)
+                .ifPresent(salida::setReverso);
+        return ResponseEntity.ok(salida);
     }
 
     @Override

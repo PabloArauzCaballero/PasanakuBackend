@@ -359,6 +359,147 @@
     }
   },
   {
+    "id": "aportes-listarReembolsos",
+    "servicio": "aportes",
+    "metodo": "GET",
+    "ruta": "/pagos/reembolsos",
+    "operationId": "listarReembolsos",
+    "modulo": "aportes",
+    "cu": null,
+    "proposito": "Todo reembolso pedido, en cualquier estado, del mas nuevo al mas viejo",
+    "explicacionNegocio": "Con quien lo pidio, quien lo resolvio y, si se rechazo, por que. No autoriza nada. Cursor (solicitadoEn, id) descendente. Exige CONTABILIDAD_LIBRO_LEER; deja rastro de lectura.",
+    "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `listarReembolsos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "aportes",
+        "tabla": "pago",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `pago` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "reembolso",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `reembolso` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarReembolsos",
+      "campos": [
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro estado"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "antesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDe"
+        },
+        {
+          "nombre": "antesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeReembolsos",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoAntesDe",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoAntesDe de la operación"
+        },
+        {
+          "nombre": "proximoAntesDeId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoAntesDeId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "estado": "1",
+      "limite": "1",
+      "antesDe": "1",
+      "antesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoAntesDe": "2026-10-20T14:30:00Z",
+      "proximoAntesDeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si no hay ninguno)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "AP-VAL-02 · limite fuera de rango, estado desconocido o cursor a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin CONTABILIDAD_LIBRO_LEER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "aporte-mora-cobertura",
+      "nombre": "Del aporte del período a la mora, el recargo y la declaración de incumplimiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "aportes-listarReembolsosPendientes",
     "servicio": "aportes",
     "metodo": "GET",
@@ -62902,6 +63043,155 @@
     }
   },
   {
+    "id": "nucleo-financiero-listarSolicitudesDeReverso",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/billetera/reversos",
+    "operationId": "listarSolicitudesDeReverso",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Todo reverso pedido, en cualquier estado, del mas nuevo al mas viejo",
+    "explicacionNegocio": "Lo pedido, lo hecho, lo rechazado y lo que caduco, con quien lo pidio y quien lo resolvio. Los de antes de que existiera la solicitud vienen sin `solicitadaPor`: no quedo registrado. `impedimento` dice por que uno pendiente no se puede autorizar, sea quien sea. No autoriza nada. Cursor (solicitadaEn, id) descendente. Exige CONTABILIDAD_LIBRO_LEER; deja rastro de lectura.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `listarSolicitudesDeReverso`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "cuenta_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `cuenta_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "saldo_diario_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `saldo_diario_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarSolicitudesDeReverso",
+      "campos": [
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro estado"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "antesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDe"
+        },
+        {
+          "nombre": "antesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeSolicitudesDeReverso",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoAntesDe",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoAntesDe de la operación"
+        },
+        {
+          "nombre": "proximoAntesDeId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoAntesDeId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "estado": "1",
+      "limite": "1",
+      "antesDe": "1",
+      "antesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoAntesDe": "2026-10-20T14:30:00Z",
+      "proximoAntesDeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si no hay ninguno)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin CONTABILIDAD_LIBRO_LEER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "nucleo-financiero-solicitarReverso",
     "servicio": "nucleo-financiero",
     "metodo": "POST",
@@ -62910,7 +63200,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Solicitar el reverso de una transaccion aplicada",
-    "explicacionNegocio": "Reversar es escribir el espejo, no borrar el original. Cuatro ojos reales (P-13): este acto solo registra la solicitud, con quien la pide tomado del token. Nada se mueve hasta que OTRA persona la autoriza con su propio token en /billetera/reversos/{solicitudId}/autorizacion. El cuerpo no declara ningun autorizador: si un cliente lo manda, se rechaza como campo no declarado.",
+    "explicacionNegocio": "Reversar es escribir el espejo, no borrar el original. Cuatro ojos reales (P-13): este acto solo registra la solicitud, con quien la pide tomado del token. Nada se mueve hasta que OTRA persona la autoriza con su propio token en /billetera/reversos/{solicitudId}/autorizacion. El cuerpo no declara ningun autorizador: si un cliente lo manda, se rechaza como campo no declarado. Exige REVERSO_SOLICITAR o REVERSO_AUTORIZAR: el primero pide y no autoriza.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `solicitarReverso`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -66290,6 +66580,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo movimientos de la operación"
+        },
+        {
+          "nombre": "reverso",
+          "tipo": "PedidoDeReverso",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El movimiento que se reversaria, si la operacion tiene uno. `impedimento` dice por que hoy no se puede pedir; ausente no lo garantiza: al pedirlo se comprueba todo otra vez."
         }
       ]
     },
@@ -66307,7 +66604,11 @@
       },
       "movimientos": [
         {}
-      ]
+      ],
+      "reverso": {
+        "transaccionOriginalId": {},
+        "impedimento": {}
+      }
     },
     "decisiones": [
       {

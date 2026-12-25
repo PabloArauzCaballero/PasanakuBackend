@@ -16,6 +16,7 @@ import bo.aportaya.aportes.aplicacion.CU19RechazarReembolso;
 import bo.aportaya.aportes.aplicacion.CU19ReembolsarPago;
 import bo.aportaya.aportes.aplicacion.CU99EnrutarProveedor;
 import bo.aportaya.aportes.aplicacion.ConsultarPlataformaDePagos;
+import bo.aportaya.aportes.aplicacion.ListarReembolsos;
 import bo.aportaya.aportes.aplicacion.ReembolsosPendientes;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
@@ -110,5 +111,32 @@ class ReembolsosPorAutorizarWebTest {
                         .content(bien))
                 .andExpect(status().isNoContent());
         verify(rechazar).rechazar(any(), any(), eq(false), any());
+    }
+
+    @MockitoBean
+    private ListarReembolsos reembolsos;
+
+    @Test
+    @DisplayName("listado: con el permiso del libro 200; sin el 403, sin token 401; limite, estado o cursor malos 400")
+    void listado() throws Exception {
+        var ruta = "/pagos/reembolsos";
+        var contador = Sesiones.como("BACKOFFICE", "CONTABILIDAD_LIBRO_LEER");
+        mvc.perform(get(ruta)).andExpect(status().isUnauthorized());
+        for (String permiso : new String[] {"REVERSO_AUTORIZAR", "AUDITORIA_LEER"}) {
+            mvc.perform(get(ruta).with(Sesiones.como("BACKOFFICE", permiso))).andExpect(status().isForbidden());
+        }
+        mvc.perform(get(ruta).with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR")))
+                .andExpect(status().isForbidden());
+        for (String malo :
+                new String[] {"?limite=101", "?limite=0", "?estado=INVENTADO", "?antesDe=2026-12-25T10:00:00Z"}) {
+            mvc.perform(get(ruta + malo).with(contador)).andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(reembolsos);
+
+        when(reembolsos.listar(eq("RECHAZADO"), isNull(), isNull(), eq(25), any(), any()))
+                .thenReturn(new ListarReembolsos.Pagina(List.of(), false));
+        mvc.perform(get(ruta + "?estado=RECHAZADO").with(contador))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items").isEmpty());
     }
 }

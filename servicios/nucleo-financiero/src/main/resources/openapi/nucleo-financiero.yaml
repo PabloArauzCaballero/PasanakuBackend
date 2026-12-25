@@ -61,7 +61,7 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.31.0
+  version: 3.32.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -1195,6 +1195,31 @@ paths:
           $ref: '#/components/responses/NoAutenticado'
 
   /billetera/reversos:
+    get:
+      operationId: listarSolicitudesDeReverso  # CU-14
+      summary: Todo reverso pedido, en cualquier estado, del mas nuevo al mas viejo
+      description: >-
+        Lo pedido, lo hecho, lo rechazado y lo que caduco, con quien lo pidio y quien lo resolvio. Los de antes de que existiera la
+        solicitud vienen sin `solicitadaPor`: no quedo registrado. `impedimento` dice por que uno pendiente no se puede autorizar,
+        sea quien sea. No autoriza nada. Cursor (solicitadaEn, id) descendente. Exige CONTABILIDAD_LIBRO_LEER; deja rastro de lectura.
+      parameters:
+        - { name: estado, in: query, required: false, schema: { $ref: '#/components/schemas/EstadoDeSolicitudDeReverso' } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: antesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: antesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay ninguno)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeSolicitudesDeReverso' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU14-04 FILTRO_DE_LISTADO_INVALIDO
+        '403':
+          description: Sin CONTABILIDAD_LIBRO_LEER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
     post:
       operationId: solicitarReverso            # CU-14, primer acto
       summary: Solicitar el reverso de una transaccion aplicada
@@ -1203,7 +1228,8 @@ paths:
         este acto solo registra la solicitud, con quien la pide tomado del token. Nada se
         mueve hasta que OTRA persona la autoriza con su propio token en
         /billetera/reversos/{solicitudId}/autorizacion. El cuerpo no declara ningun
-        autorizador: si un cliente lo manda, se rechaza como campo no declarado.
+        autorizador: si un cliente lo manda, se rechaza como campo no declarado. Exige
+        REVERSO_SOLICITAR o REVERSO_AUTORIZAR: el primero pide y no autoriza.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -3302,7 +3328,7 @@ components:
     ClaseDeOperacion:
       type: string
       description: Con que identificador se nombra la operacion. MOVIMIENTO es la transaccion de billetera misma.
-      enum: [RECARGA, RETIRO, COMPRA, APORTE, ENTREGA, TRANSFERENCIA, INVERSION, RESCATE, MOVIMIENTO]
+      enum: [RECARGA, RETIRO, COMPRA, APORTE, REEMBOLSO, ENTREGA, TRANSFERENCIA, INVERSION, RESCATE, MOVIMIENTO]
     SituacionContable:
       type: string
       description: >-
@@ -3358,6 +3384,49 @@ components:
         situacion: { $ref: '#/components/schemas/SituacionContable' }
         asiento: { $ref: '#/components/schemas/AsientoEnlazado' }
         movimientos: { type: array, items: { $ref: '#/components/schemas/MovimientoContable' } }
+        reverso: { $ref: '#/components/schemas/PedidoDeReverso' }
+    PedidoDeReverso:
+      type: object
+      description: >-
+        El movimiento que se reversaria, si la operacion tiene uno. `impedimento` dice por que hoy no se puede pedir; ausente no lo
+        garantiza: al pedirlo se comprueba todo otra vez.
+      additionalProperties: false
+      required: [transaccionOriginalId]
+      properties:
+        transaccionOriginalId: { type: string, format: uuid }
+        impedimento: { type: string, enum: [COMPRA_ENTREGADA, PAGO_CON_QR, CUOTA_CON_QR, YA_DEVUELTA, YA_PEDIDO] }
+    EstadoDeSolicitudDeReverso:
+      type: string
+      enum: [SOLICITADA, EJECUTADA, RECHAZADA, CADUCADA]
+    PaginaDeSolicitudesDeReverso:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/SolicitudDeReverso' } }
+        proximoAntesDe: { type: string, format: date-time }
+        proximoAntesDeId: { type: string, format: uuid }
+    SolicitudDeReverso:
+      type: object
+      additionalProperties: false
+      required: [id, transaccionOriginalId, tipoDeTransaccion, tipo, motivo, importe, estado, solicitadaEn, restitucionPendiente]
+      properties:
+        id: { type: string, format: uuid }
+        transaccionOriginalId: { type: string, format: uuid }
+        tipoDeTransaccion: { $ref: '#/components/schemas/TipoDeMovimiento' }
+        obligacionId: { type: string, format: uuid, description: La cuota, si lo que se reversa es el pago de una }
+        tipo: { type: string, enum: [ANULACION, CONTRACARGO, ERROR_OPERATIVO, ORDEN_AUTORIDAD] }
+        motivo: { type: string }
+        importe: { $ref: '#/components/schemas/Dinero' }
+        estado: { $ref: '#/components/schemas/EstadoDeSolicitudDeReverso' }
+        solicitadaPor: { type: string, format: uuid }
+        solicitadaEn: { type: string, format: date-time }
+        resueltaPor: { type: string, format: uuid, description: Quien la autorizo o la rechazo. Ausente si sigue pendiente o si caduco sola }
+        resueltaEn: { type: string, format: date-time }
+        motivoRechazo: { type: string }
+        transaccionReversoId: { type: string, format: uuid, description: El movimiento que devolvio la plata }
+        restitucionPendiente: { type: boolean, description: Se autorizo pero no habia saldo; no se movio plata y quedo una deuda }
+        impedimento: { type: string, enum: [COMPRA_ENTREGADA, PAGO_CON_QR, CUOTA_CON_QR] }
     OperacionesCruzadas:
       type: object
       additionalProperties: false

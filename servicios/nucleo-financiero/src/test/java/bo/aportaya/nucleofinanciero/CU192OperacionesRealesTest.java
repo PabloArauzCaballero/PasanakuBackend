@@ -3,7 +3,6 @@ package bo.aportaya.nucleofinanciero;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion.EntradaReverso;
-import bo.aportaya.nucleofinanciero.dominio.Ajenos;
 import bo.aportaya.nucleofinanciero.dominio.ClaseDeOperacion;
 import bo.aportaya.nucleofinanciero.dominio.MovimientoDelLibro;
 import bo.aportaya.nucleofinanciero.dominio.SituacionContable;
@@ -37,15 +36,17 @@ class CU192OperacionesRealesTest extends BaseDeEntregas {
     }
 
     private void reversar(UUID original) {
+        var pide = operador();
         var pedida = conRolReal(() -> reversoCU.solicitar(
                 new EntradaReverso(
                         UUID.randomUUID().toString(),
                         original,
                         "ERROR_OPERATIVO",
                         "se hizo por error y se devuelve completo"),
-                Ajenos.NINGUNO,
-                operador()));
-        conRolReal(() -> reversoCU.autorizar(pedida.solicitudId(), Ajenos.NINGUNO, operador()));
+                Reversos.ajenos(reversoCU, original, pide),
+                pide));
+        var firma = operador();
+        conRolReal(() -> reversoCU.autorizar(pedida.solicitudId(), Reversos.ajenos(reversoCU, original, firma), firma));
     }
 
     @Test
@@ -82,6 +83,13 @@ class CU192OperacionesRealesTest extends BaseDeEntregas {
                             .as(nombre + " " + m.tipo())
                             .isEqualTo(SituacionContable.ASENTADA));
         });
+        // El reembolso se abre con su propio identificador, y no con el de la cuota que devolvio.
+        assertThat(de(ClaseDeOperacion.REEMBOLSO, reembolso.reembolsoId()))
+                .singleElement()
+                .satisfies(m -> {
+                    assertThat(m.transaccionId()).isEqualTo(reales.get("reembolso"));
+                    assertThat(m.situacion()).isEqualTo(SituacionContable.ASENTADA);
+                });
         assertThat(de(ClaseDeOperacion.ENTREGA, entregaId)).singleElement().satisfies(m -> assertThat(m.situacion())
                 .isEqualTo(SituacionContable.ASENTADA));
     }

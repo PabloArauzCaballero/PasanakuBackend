@@ -61,6 +61,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_transferenci
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_transferencia_destino.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_verificacion_de_cuenta_de_socio.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/error.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/estado_de_solicitud_de_reverso.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/grupo_por_revisar.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/hecho_del_mayor.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/hechos_del_grupo.dart';
@@ -96,7 +97,9 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_retiros_de
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_retiros_pendientes.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_reversos.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_reversos_pendientes.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_solicitudes_de_reverso.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_recargas.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/pedido_de_reverso.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/reparto.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/retiro_de_socio.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/retiro_pendiente.dart';
@@ -131,6 +134,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_solicitud_rev
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_transferencia.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/situacion_contable.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/situacion_de_asiento.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/solicitud_de_reverso.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/tipo_de_movimiento.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/total_de_asiento.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/total_del_periodo.dart';

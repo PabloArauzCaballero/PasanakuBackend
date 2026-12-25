@@ -83,6 +83,8 @@ normas: [Ley 393 (conservación e integridad), ASFI riesgo operativo]
 
 `listarReversosPendientes` (3.13.0): lo que espera la segunda firma, con el asiento que saldría y por qué quien mira no puede autorizar. No autoriza nada: al firmar se comprueba todo otra vez.
 
+`listarSolicitudesDeReverso` (3.32.0, `CONTABILIDAD_LIBRO_LEER`): todo reverso pedido en cualquier estado, con quién lo pidió, quién lo resolvió, su cuota y la transacción que devolvió la plata. Los de antes de [[solicitud_reverso]] salen sin solicitante. Deja rastro de lectura. Se pide desde la operación del libro (`verOperacionContable` trae `reverso`, con su impedimento si hoy no se puede) con `REVERSO_SOLICITAR`, que pide y no autoriza ni rechaza lo ajeno; `REVERSO_AUTORIZAR` también pide, como hasta ahora.
+
 ```ts
 export const EntradaCU14 = z.object({
   claveIdempotencia: z.string().uuid(),

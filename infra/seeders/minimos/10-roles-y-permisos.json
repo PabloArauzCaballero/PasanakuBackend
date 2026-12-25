@@ -782,6 +782,15 @@
           "exige_motivo": false
         },
         {
+          "codigo": "REVERSO_SOLICITAR",
+          "descripcion": "Pedir el reverso de una transacción desde el libro (CU-14); no autoriza: lo firma otra persona",
+          "recurso": "transaccion_billetera",
+          "accion": "SOLICITAR_REVERSO",
+          "requiere_mfa": true,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": true
+        },
+        {
           "codigo": "REVERSO_AUTORIZAR",
           "descripcion": "Autorizar el reverso de una transacción",
           "recurso": "transaccion_billetera",
@@ -4009,6 +4018,36 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "CONTABILIDAD_LIBRO_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REVERSO_SOLICITAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "FINANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REVERSO_SOLICITAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "TESORERIA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REVERSO_SOLICITAR"
           }
         },
         {

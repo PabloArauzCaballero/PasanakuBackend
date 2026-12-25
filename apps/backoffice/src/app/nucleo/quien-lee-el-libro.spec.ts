@@ -15,4 +15,12 @@ describe('quién lee el libro de asientos, según las semillas', () => {
     for (const r of quienes) expect(alcanza('ver:contabilidad', tokenDe(r), true), r).toBe(true)
     for (const r of ['SYSTEMS_ADMIN', 'INTERNAL_IDENTITY_ADMIN', 'FRAUD_ANALYST', 'RESPONSABLE_SEGURIDAD']) expect(alcanza('AUDITORIA_LEER', tokenDe(r), true), r).toBe(true)
   })
+
+  it('reverso (CU-14): lo piden contabilidad, finanzas y tesorería, y ninguno lo autoriza', () => {
+    const con = (permiso: string) => [...CATALOGO.roles].filter((r) => alcanza(permiso, tokenDe(r), true)).sort()
+    expect(con('REVERSO_SOLICITAR')).toEqual(['CONTABILIDAD', 'FINANCE_MANAGER', 'TESORERIA'])
+    expect(con('REVERSO_AUTORIZAR').filter((r) => con('REVERSO_SOLICITAR').includes(r))).toEqual([])
+    // Se pide desde la operación del libro: quien pide lo tiene que poder leer.
+    for (const r of con('REVERSO_SOLICITAR')) expect(alcanza('CONTABILIDAD_LIBRO_LEER', tokenDe(r), true), r).toBe(true)
+  })
 })

@@ -88,6 +88,7 @@ normas: [ASFI Consumidor Financiero, reglas de marca y contracargo, contabilidad
 ## Contrato · `openapi/aportes.yaml`
 
 `listarReembolsosPendientes` (2.4.0): lo que espera la segunda firma, con el importe del pago, sus otros reembolsos y lo que queda. No autoriza nada: al aprobar se comprueba todo otra vez.
+`listarReembolsos` (3.3.0, `CONTABILIDAD_LIBRO_LEER`): todo reembolso pedido en cualquier estado, con quién lo pidió, quién lo resolvió, el motivo del rechazo y su cuota. `porLaBilletera` en falso dice que no tiene movimiento en el libro. Deja rastro de lectura a nombre de quien lo pidió.
 `rechazarReembolso` (2.4.0): la otra salida de `SOLICITADO`, con motivo de 20 letras o más.
 
 ```ts

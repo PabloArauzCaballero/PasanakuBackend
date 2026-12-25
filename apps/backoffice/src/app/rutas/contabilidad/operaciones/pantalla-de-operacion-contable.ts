@@ -13,6 +13,7 @@ import { TablaDeDatos, type Columna } from '@aportaya/ui/tabla-de-datos/tabla-de
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { Sesion } from '../../../nucleo/sesion'
 import { libroContable, type MovimientoContable, type OperacionContable } from '../dominio/cu192-libro'
+import { PedirReverso } from '../devoluciones/pedir-reverso'
 import { crearFicha } from '../dominio/ficha-por-id'
 import { CLASES, nombreDelTipo, SITUACION_CONTABLE, textosDelLibro } from '../textos-del-libro'
 
@@ -31,7 +32,7 @@ const COLUMNAS: Columna<MovimientoContable>[] = [
 @Component({
   selector: 'ap-pantalla-de-operacion-contable',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, CabeceraDePagina, ChipEstado, CodigoCopiable, Esqueleto, EstadoDeError, EstadoVacio, Fecha, Monto, RouterLink, TablaDeDatos],
+  imports: [Alerta, CabeceraDePagina, ChipEstado, CodigoCopiable, Esqueleto, EstadoDeError, EstadoVacio, Fecha, Monto, PedirReverso, RouterLink, TablaDeDatos],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina [eyebrow]="seccion" [titulo]="titulo()" [descripcion]="t.proposito">
@@ -49,6 +50,7 @@ const COLUMNAS: Columna<MovimientoContable>[] = [
               @if (o.asiento; as a) { <a class="enlace" [routerLink]="['/contabilidad/asientos', a.asientoId]">{{ t.verAsiento(a.numero) }}</a> }
               @if (propia(); as p) { <a class="enlace" [routerLink]="p.ruta">{{ p.texto }}</a> }
             </div>
+            @if (o.reverso; as r) { <ap-pedir-reverso [pedido]="r" /> }
             <p class="linea">{{ t.identificador }}: <ap-codigo-copiable [valor]="o.operacionId" [nombre]="t.identificador" /></p>
             @if (o.movimientos.length > 0) {
               <h2>{{ t.movimientos }}</h2>

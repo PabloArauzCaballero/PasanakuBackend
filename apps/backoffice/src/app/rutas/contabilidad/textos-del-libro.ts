@@ -41,6 +41,7 @@ export const CLASES: Readonly<Record<string, string>> = {
   RETIRO: 'Retiro a cuenta bancaria',
   COMPRA: 'Compra o pago a un negocio',
   APORTE: 'Aporte a un grupo',
+  REEMBOLSO: 'Reembolso de una cuota',
   ENTREGA: 'Entrega del fondo',
   TRANSFERENCIA: 'Transferencia entre personas',
   INVERSION: 'Inversión',

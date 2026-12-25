@@ -8,6 +8,8 @@ public enum ClaseDeOperacion {
     RETIRO("ORDEN_RETIRO"),
     COMPRA("COMPRA_A_ALIADO"),
     APORTE("OBLIGACION_APORTE"),
+    /** Se pide con el identificador del reembolso, que es el origen de su movimiento; el {@code origen_tipo} es el de la cuota. */
+    REEMBOLSO("OBLIGACION_APORTE"),
     /** Las de antes de que el pozo saliera de la billetera solo tienen su asiento, con {@code origen_tipo = ENTREGA}. */
     ENTREGA("ENTREGA_FONDO"),
     TRANSFERENCIA("TRANSFERENCIA_P2P"),
