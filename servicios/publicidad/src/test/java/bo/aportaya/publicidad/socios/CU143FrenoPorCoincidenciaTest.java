@@ -256,8 +256,9 @@ class CU143FrenoPorCoincidenciaTest extends BaseDeSocios {
             "rechaza vender mientras el negocio está frenado, aunque ya estuviera aprobado; liberado, vuelve a vender")
     void unNegocioFrenadoNoVende() {
         UUID socio = socioActivoConProducto();
-        // Cumplimiento contesto cuando el alta ya estaba aprobada: publicidad se entera por el aviso.
-        UUID cribado = UUID.randomUUID();
+        // Una coincidencia que seguia sin resolver cuando el alta ya estaba aprobada: publicidad se entera por el
+        // aviso.
+        UUID cribado = controlAnotado(socio);
         aviso(socio, cribado, "CONFIRMADA", usuario());
         assertThat(uno("SELECT publicidad.socio_verificado(?)", socio)).isEqualTo("false");
         liberados.procesar(UUID.randomUUID(), UUID.randomUUID(), liberacion(socio, cribado, usuario()));

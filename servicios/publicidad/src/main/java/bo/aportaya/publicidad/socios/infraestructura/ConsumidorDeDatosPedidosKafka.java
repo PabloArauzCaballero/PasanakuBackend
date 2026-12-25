@@ -25,7 +25,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * CU-143 paso 6a (E7) · consume {@code cumplimiento.cribado_datos_pedidos} ({cribadoId, referenciaId, datos}): el oficial
  * necesita algo mas antes de decidir y el expediente queda OBSERVADO con esa lista. Idempotente por evento, en la MISMA
- * transaccion que el cambio; si la coincidencia ya se resolvio, no cambia nada. Un dato fuera de la lista se rechaza (cola
+ * transaccion que el cambio; si la coincidencia ya se resolvio, no cambia nada, y si todavia no esta anotada se reintenta. Un dato fuera de la lista se rechaza (cola
  * muerta): nunca se muestra un texto libre de cumplimiento.
  */
 @Component
@@ -37,14 +37,20 @@ public class ConsumidorDeDatosPedidosKafka {
 
     private final Datos datos;
     private final CoincidenciasRepositorio coincidencias;
+    private final ControlesEnListasRepositorio controles;
     private final TransactionTemplate transaccion;
     private final Reloj reloj;
     private final Consumidos consumidos = new Consumidos("publicidad");
 
     public ConsumidorDeDatosPedidosKafka(
-            Datos datos, CoincidenciasRepositorio coincidencias, PlatformTransactionManager tx, Reloj reloj) {
+            Datos datos,
+            CoincidenciasRepositorio coincidencias,
+            ControlesEnListasRepositorio controles,
+            PlatformTransactionManager tx,
+            Reloj reloj) {
         this.datos = datos;
         this.coincidencias = coincidencias;
+        this.controles = controles;
         this.transaccion = new TransactionTemplate(tx);
         this.reloj = reloj;
     }
@@ -75,6 +81,7 @@ public class ConsumidorDeDatosPedidosKafka {
             if (!consumidos.registrar(dsl, eventoId, CONSUMIDOR)) {
                 return false; // ya procesado
             }
+            controles.exigirAnotado(dsl, cribadoId);
             return coincidencias.observar(
                             dsl,
                             cribadoId,

@@ -1,4 +1,4 @@
-> **AVANCE: 69 / 70 — 98,6 %.**
+> **AVANCE: 70 / 71 — 98,6 %.**
 
 Describe toda la rama de E7, no solo lo que entró en #977.
 
@@ -40,6 +40,7 @@ Describe toda la rama de E7, no solo lo que entró en #977.
 | H5.S8.M5 | El freno sale por Kafka y por una lectura de servicio, con versión y sin motivo | `CU143FrenoParaElDineroTest` y recorrido, paso 18 | PASS |
 | H5.S8.M6 | El poder y los documentos sueltos, que pueden traer una cédula, los abre solo Cumplimiento, con motivo y rastro; el operador ve que están y su estado | `CU143DocumentosDelExpedienteTest`, `DocumentoDeSocioWebTest`, `e2e/coincidencias.e2e.ts` | PASS, capturas miradas |
 | H5.S8.M7 | En tableta se ve entero si cada persona tiene acceso; antes lo tapaba la columna de acciones | `npx playwright test e2e/usuarios.e2e.ts` | PASS; sin el arreglo falla (394,8 contra 386,9 px) |
+| H5.S8.M8 | Un aviso de Cumplimiento que llega antes de que el control esté anotado se reintenta y no se pierde; lo mismo un pedido de datos | `CU143AvisoAntesDelControlTest` | PASS, 5 casos; uno con Kafka real y la cola de fallos |
 | H5.S3.M8 | Control de rol real de T1 | `verificar_rol_real.py` | salida 0 |
 
 La matriz negativa del encargo, contra los servicios reales: otro negocio (403/404), subusuario sin permiso (403), sucursal
@@ -120,6 +121,8 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 - Se tocó el filtro de idempotencia de plataforma (C10): sin eso ningún archivo sube.
 
 ## Riesgos residuales
+- **Una coincidencia confirmada cuyo control nunca se anotó no frena al negocio** hasta que alguien atienda la cola de fallos. Antes se
+  fabricaba un control y frenaba, pero ese mismo control dejaba altas pendientes para siempre. Atenderla: `docs/operacion/reproceso-cola-muerta.md`.
 - **El esquema de #977 no se aplica sobre una base de `dev` existente**: falta declarar `transaccion_billetera.orden_inversion_id` como columna agregada (viene de #1007, avisado). Con ese arreglo en una copia, la migración de este trabajo pasó dos veces sobre `dev` con cuatro altas: recupera una confirmada ya borrada, frena a un negocio aprobado que la tenía y deja vendiendo al limpio.
 - **Al migrar, un negocio que hoy vende puede quedar frenado** si tuvo una coincidencia confirmada que un cambio borró. Contarlos antes: `SELECT count(DISTINCT referencia_id) FROM cumplimiento.cribado_contraparte WHERE resultado = 'CONFIRMADA';`
 - Un aviso de coincidencia resuelto por alguien que pasó a ser parte del negocio en el medio queda en la cola muerta y el negocio sigue frenado.

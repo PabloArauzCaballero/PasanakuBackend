@@ -36,27 +36,35 @@ public class ControlesEnListasRepositorio {
                 ahora);
     }
 
+    /** El aviso de cumplimiento llego antes que el control: se reintenta, y si nunca aparece queda en la cola de fallos. */
+    public static final class TodaviaSinAnotar extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        TodaviaSinAnotar(UUID cribadoId) {
+            super("el control en listas " + cribadoId + " todavia no esta anotado: se reintenta");
+        }
+    }
+
     /**
-     * El oficial resolvio: cambia el control y, si es el vigente, tambien el expediente o el beneficiario. Si publicidad no
-     * alcanzo a anotarlo (se corto despues de que cumplimiento respondio), se anota ahora.
+     * El control se anota junto con el expediente cuando cumplimiento contesta. Un aviso sobre uno que no esta no se puede dar
+     * por atendido: lo que se guarde despues quedaria pendiente para siempre. Uno que ya no es el vigente si esta.
+     */
+    public void exigirAnotado(DSLContext dsl, UUID cribadoId) {
+        if (!dsl.fetchExists(
+                dsl.selectOne().from("publicidad.cribado_de_socio").where("cribado_id = ?::uuid", cribadoId))) {
+            throw new TodaviaSinAnotar(cribadoId);
+        }
+    }
+
+    /**
+     * El oficial resolvio: cambia el control y, si es el vigente, tambien el expediente o el beneficiario.
      *
      * @param quien nulo solo en un aviso emitido antes de que dijera quien resolvio
-     * @return 0 si ya estaba resuelto o el negocio no existe
+     * @return 0 si ya estaba resuelto
      */
     public int resolver(
             DSLContext dsl, UUID socioId, UUID cribadoId, String resultado, UUID quien, OffsetDateTime ahora) {
-        dsl.execute(
-                """
-                INSERT INTO publicidad.cribado_de_socio
-                    (socio_comercial_id, cribado_id, sobre, nombre, documento, representante_id, resultado, creado_en)
-                SELECT s.id, ?::uuid, 'NEGOCIO', s.razon_social, s.numero_documento, s.representante_legal_id,
-                       'COINCIDENCIA_POTENCIAL', ?::timestamptz
-                  FROM publicidad.socio_comercial s WHERE s.id = ?::uuid
-                ON CONFLICT DO NOTHING
-                """,
-                cribadoId,
-                ahora,
-                socioId);
+        exigirAnotado(dsl, cribadoId);
         int n = dsl.execute(
                 """
                 UPDATE publicidad.cribado_de_socio

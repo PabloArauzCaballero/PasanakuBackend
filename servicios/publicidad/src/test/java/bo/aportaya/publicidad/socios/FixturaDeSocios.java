@@ -92,6 +92,25 @@ abstract class FixturaDeSocios {
         return u;
     }
 
+    /** Un control en listas con coincidencia sin resolver, anotado como lo anota el alta. Devuelve su cribado. */
+    static UUID controlAnotado(UUID socio) {
+        UUID cribado = UUID.randomUUID();
+        new bo.aportaya.publicidad.socios.infraestructura.ControlesEnListasRepositorio()
+                .anotar(
+                        fixtura,
+                        new bo.aportaya.publicidad.socios.dominio.ControlEnListas.Nuevo(
+                                socio,
+                                cribado,
+                                false,
+                                "Persona Sintetica",
+                                "3000020",
+                                null,
+                                "COINCIDENCIA_POTENCIAL",
+                                false),
+                        java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
+        return cribado;
+    }
+
     /** Una sucursal ACTIVA de ese negocio (fixtura SINTETICA). */
     static UUID sucursalDe(UUID socio) {
         return fixtura.fetchOne(

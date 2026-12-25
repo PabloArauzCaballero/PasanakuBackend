@@ -24,7 +24,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * CU-143 paso 5 · consume {@code cumplimiento.cribado_resuelto} ({cribadoId, referenciaId, resultado, resueltoPor}) cuando el oficial
  * confirma o descarta una coincidencia: DESCARTADA → el expediente vuelve a EN_REVISION; CONFIRMADA → el negocio queda frenado (R-PUB-35).
  * Idempotente por evento ({@code evento_consumido}, en la MISMA transaccion que el cambio) y por estado (el UPDATE no
- * toca un expediente ya resuelto): la entrega es at-least-once (regla 98.3.4). Un sobre ilegible o con un resultado
+ * toca un expediente ya resuelto): la entrega es at-least-once (regla 98.3.4). Si llega antes de que el control este anotado no
+ * se da por atendido: se reintenta con tope y, si nunca aparece, queda en la cola de fallos con su alarma (condicion 168). Un sobre ilegible o con un resultado
  * fuera del enumerado, o resuelto por alguien del negocio (lo rechaza la base), no se aplica (excepcion: reintento / cola muerta). La bitacora lleva ids, nunca razon social ni NIT.
  */
 @Component

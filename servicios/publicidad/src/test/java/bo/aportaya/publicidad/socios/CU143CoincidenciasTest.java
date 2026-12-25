@@ -126,7 +126,7 @@ class CU143CoincidenciasTest extends BaseDeSocios {
         UUID operador = usuario();
         UUID socio = conCoincidencias(operador);
         var consumidor = new ConsumidorDeDatosPedidosKafka(
-                datos, new CoincidenciasRepositorio(), transacciones, Reloj.delSistema());
+                datos, new CoincidenciasRepositorio(), controlesRepo, transacciones, Reloj.delSistema());
         UUID cribado = de(socio, usuario()).stream()
                 .filter(c -> !c.delNegocio())
                 .findFirst()

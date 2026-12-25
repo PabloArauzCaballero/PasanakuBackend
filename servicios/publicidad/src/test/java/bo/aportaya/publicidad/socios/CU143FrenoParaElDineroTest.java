@@ -39,7 +39,7 @@ class CU143FrenoParaElDineroTest extends BaseDeSocios {
     }
 
     private UUID resolver(String resultado) {
-        UUID cribado = UUID.randomUUID();
+        UUID cribado = controlAnotado(socio);
         resueltos.procesar(
                 UUID.randomUUID(),
                 UUID.randomUUID(),

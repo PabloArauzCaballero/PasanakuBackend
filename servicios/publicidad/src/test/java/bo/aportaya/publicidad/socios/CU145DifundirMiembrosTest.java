@@ -23,9 +23,42 @@ class CU145DifundirMiembrosTest extends BaseDeSocios {
     }
 
     private void todos() {
-        while (difundir.correr(200) > 0) {
-            // otras pruebas dejan vinculos pendientes
+        // Otras pruebas dejan vinculos pendientes, y el trabajo real puede tener tomada una fila que aca se saltea.
+        while (difundir.correr(200) > 0 || sinAvisar() > 0) {
+            Thread.onSpinWait();
         }
+    }
+
+    /**
+     * Un vinculo como quedo antes de R-PUB-22: sin version, sin fecha de baja y sin avisar. En un solo paso: el trabajo que
+     * avisa cada segundo corre en esta misma maquina virtual y, entre dos pasos, avisaba el estado intermedio.
+     */
+    private static UUID deAntes(UUID socio, String rol, String estado) {
+        UUID u = usuario();
+        fixtura.transaction(t -> {
+            t.dsl().execute("SET LOCAL session_replication_role = replica");
+            t.dsl()
+                    .execute(
+                            """
+                            INSERT INTO publicidad.representante_socio_comercial
+                                (socio_comercial_id, usuario_id, estado, rol, registrado_por)
+                            VALUES (?, ?, ?, ?, ?)
+                            """,
+                            socio,
+                            u,
+                            estado,
+                            rol,
+                            u);
+        });
+        return u;
+    }
+
+    private static int sinAvisar() {
+        return contar(
+                """
+                SELECT count(*) FROM publicidad.representante_socio_comercial
+                 WHERE rol IS NOT NULL AND (version_difundida IS NULL OR version_difundida < coalesce(version, 0))
+                """);
     }
 
     private static String avisos(UUID usuario) {
@@ -46,9 +79,16 @@ class CU145DifundirMiembrosTest extends BaseDeSocios {
         UUID u = vinculado(socio, "VENTAS");
         todos();
         assertThat(avisos(u)).isEqualTo("VENTAS:true:1");
-        fixtura.execute("UPDATE publicidad.representante_socio_comercial SET rol = 'ATENCION' WHERE usuario_id = ?", u);
-        fixtura.execute(
-                "UPDATE publicidad.representante_socio_comercial SET estado = 'REVOCADO' WHERE usuario_id = ?", u);
+        fixtura.transaction(t -> {
+            t.dsl()
+                    .execute(
+                            "UPDATE publicidad.representante_socio_comercial SET rol = 'ATENCION' WHERE usuario_id = ?",
+                            u);
+            t.dsl()
+                    .execute(
+                            "UPDATE publicidad.representante_socio_comercial SET estado = 'REVOCADO' WHERE usuario_id = ?",
+                            u);
+        });
         todos();
         todos();
         assertThat(avisos(u)).isEqualTo("VENTAS:true:1,ATENCION:false:3");
@@ -59,21 +99,8 @@ class CU145DifundirMiembrosTest extends BaseDeSocios {
             "cuadre de la puesta al día: los vínculos que ya existían, de un negocio aprobado antes, se avisan una vez con su estado, también el revocado")
     void losQueYaExistian() {
         UUID socio = socioActivoConProducto();
-        UUID antiguo = vinculado(socio, "ADMIN");
-        UUID exIntegrante = vinculado(socio, "ATENCION");
-        fixtura.execute(
-                "UPDATE publicidad.representante_socio_comercial SET estado = 'REVOCADO' WHERE usuario_id = ?",
-                exIntegrante);
-        // Como quedaron antes de este cambio: sin version y sin marca de avisado.
-        for (UUID u : java.util.List.of(antiguo, exIntegrante)) {
-            fixtura.transaction(t -> {
-                t.dsl().execute("SET LOCAL session_replication_role = replica");
-                t.dsl()
-                        .execute(
-                                "UPDATE publicidad.representante_socio_comercial SET version = NULL, version_difundida = NULL WHERE usuario_id = ?",
-                                u);
-            });
-        }
+        UUID antiguo = deAntes(socio, "ADMIN", "ACTIVO");
+        UUID exIntegrante = deAntes(socio, "ATENCION", "REVOCADO");
         todos();
         todos();
         assertThat(avisos(antiguo)).isEqualTo("ADMIN:true:0");
