@@ -62,6 +62,7 @@ const importe = (d: { monto: string; moneda: string }) => `${d.monto.replace('.'
               </dl>
             </section>
             <ap-seccion-clave-valor titulo="El anuncio" [items]="detalle()" />
+            @if (a.cobro === 'POR_TOQUE') { <p>{{ t.diarioAproximado }}</p> }
           </div>
           <aside aria-label="Vista previa del anuncio"><ap-vista-previa-de-anuncio [pieza]="a.piezaCreativaId" [anunciante]="a.anunciante" [titulo]="a.titulo" [texto]="a.texto" /></aside>
         </div>

@@ -66,6 +66,7 @@ import { VistaPreviaDeAnuncio } from './vista-previa-de-anuncio'
               <ap-lista-de-opciones etiqueta="Cuántas veces por día lo ve la misma persona" [opciones]="topes" [(valor)]="tope" [error]="mal('tope')" />
             </div>
           </fieldset>
+          @if (cobro() === 'POR_TOQUE') { <ap-alerta tono="info">{{ t.diarioAproximado }}</ap-alerta> }
           <ap-error-de-envio [error]="error()" />
           @if (intento() && !entrada()) { <p class="revisar" role="alert">Falta algo: revisá lo marcado arriba.</p> }
           <ap-boton tipo="submit" variante="primario" icono="enviar" [cargando]="mandando()">Mandar a aprobar</ap-boton>

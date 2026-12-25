@@ -11,6 +11,7 @@ export const textosAnuncios = {
   explicacionVacio: 'Armá el primero. Vas a necesitar una imagen: la revisa otra persona antes de poder usarla.',
   busqueda: 'Busca por nombre, anunciante o por lo que dice el anuncio, en los cargados.',
   volver: 'Volver a los anuncios',
+  diarioAproximado: 'Con cobro por toque, lo máximo por día es aproximado: alguien puede tocar más tarde un anuncio que ya vio. Lo máximo en total y el límite del mes no se pasan nunca.',
   sinMedicion: 'Sin medición',
   estados: { BORRADOR: 'Borrador', EN_REVISION: 'Espera aprobación', ACTIVA: 'Saliendo', PAUSADA: 'En pausa', RECHAZADA: 'Rechazado', FINALIZADA: 'Terminado' } satisfies Record<Anuncio['estado'], string>,
   tonos: { BORRADOR: 'apagado', EN_REVISION: 'aviso', ACTIVA: 'ok', PAUSADA: 'neutro', RECHAZADA: 'error', FINALIZADA: 'apagado' } satisfies Record<Anuncio['estado'], Tono>,
