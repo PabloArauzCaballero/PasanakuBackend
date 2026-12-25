@@ -106,6 +106,20 @@ public class NotificacionRepositorio {
                         .startsWith(prefijo)));
     }
 
+    /** Cuando quedo en la bandeja de esa persona el ultimo aviso de ese hecho; vacio si no quedo ninguno. */
+    public Optional<OffsetDateTime> guardadoEn(DSLContext dsl, UUID usuarioId, String prefijo) {
+        return dsl.fetchOptional(
+                        """
+                        SELECT n.creada_en FROM notificaciones.bandeja_entrada b
+                          JOIN notificaciones.notificacion n ON n.id = b.notificacion_id
+                         WHERE b.usuario_id = ? AND starts_with(n.clave_deduplicacion, ?)
+                         ORDER BY n.creada_en DESC LIMIT 1
+                        """,
+                        usuarioId,
+                        prefijo)
+                .map(f -> f.get(0, OffsetDateTime.class));
+    }
+
     /** El canal verificado del destinatario, o vacio si no lo tiene. */
     public Optional<CanalDestino> canalVerificado(DSLContext dsl, UUID usuarioId, Canal canal) {
         Record fila = dsl.select(DSL.field("id", UUID.class), DSL.field("identificador", String.class))
@@ -122,6 +136,7 @@ public class NotificacionRepositorio {
     /** El evento notificable y su politica: categoria, prioridad y si es obligatorio. */
     public Optional<Evento> evento(DSLContext dsl, UUID eventoId) {
         Record fila = dsl.select(
+                        DSL.field("tipo", String.class),
                         DSL.field("categoria", String.class),
                         DSL.field("prioridad", String.class),
                         DSL.field("es_obligatorio", Boolean.class),
@@ -134,6 +149,7 @@ public class NotificacionRepositorio {
                 .fetchOne();
         return Optional.ofNullable(fila)
                 .map(f -> new Evento(
+                        f.get("tipo", String.class),
                         f.get("categoria", String.class),
                         f.get("prioridad", String.class),
                         f.get("es_obligatorio", Boolean.class),
@@ -264,10 +280,12 @@ public class NotificacionRepositorio {
     public record CanalDestino(UUID id, String identificador) {}
 
     /**
+     * @param tipo el codigo del hecho en el catalogo ({@code APORTE_ACREDITADO}).
      * @param canalesPermitidos los canales por los que este evento PUEDE salir (catalogo, en orden).
      * @param cadenaRespaldo el orden de los canales externos: sale por el primero que se pueda; los demas son respaldo.
      */
     public record Evento(
+            String tipo,
             String categoria,
             String prioridad,
             boolean esObligatorio,

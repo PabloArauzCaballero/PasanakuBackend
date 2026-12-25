@@ -1,5 +1,7 @@
 package bo.aportaya.aportes.trabajos;
 
+import bo.aportaya.aportes.aplicacion.ApagarPagosAutomaticos;
+import bo.aportaya.aportes.aplicacion.DatosAjenosDelPagoAutomatico;
 import bo.aportaya.aportes.aplicacion.PagoAutomaticoAlVencer;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
@@ -27,17 +29,30 @@ public class PagoAutomaticoDiario {
     static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-000000000031");
 
     private final PagoAutomaticoAlVencer pagoAutomatico;
+    private final ApagarPagosAutomaticos apagar;
+    private final DatosAjenosDelPagoAutomatico ajenos;
 
-    public PagoAutomaticoDiario(PagoAutomaticoAlVencer pagoAutomatico) {
+    public PagoAutomaticoDiario(
+            PagoAutomaticoAlVencer pagoAutomatico, ApagarPagosAutomaticos apagar, DatosAjenosDelPagoAutomatico ajenos) {
         this.pagoAutomatico = pagoAutomatico;
+        this.apagar = apagar;
+        this.ajenos = ajenos;
     }
 
     @Scheduled(cron = "${aportaya.aportes.trabajos.pago-automatico.cron:0 30 0 * * *}", zone = "America/La_Paz")
     @SchedulerLock(name = "aportes-pago-automatico", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     public void correr() {
         try {
-            var r = pagoAutomatico.correr(ContextoSesion.deSistema(
-                    PROCESO, new Traza(UUID.randomUUID().toString())));
+            var ctx = ContextoSesion.deSistema(
+                    PROCESO, new Traza(UUID.randomUUID().toString()));
+            if (!ajenos.conectado()) {
+                int apagadas = apagar.correr(ctx);
+                if (apagadas > 0) {
+                    LOG.warn("pago automatico · no esta conectado: apagado y avisado a {} participacion(es)", apagadas);
+                }
+                return;
+            }
+            var r = pagoAutomatico.correr(ctx);
             // Solo conteos: nunca montos ni personas (regla 90.2.1).
             LOG.info(
                     "pago automatico · cobradas={} insuficientes={} sinDatos={} fallidas={}",

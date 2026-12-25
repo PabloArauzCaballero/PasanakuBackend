@@ -9,6 +9,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.common.header.Header;
@@ -73,8 +75,9 @@ public class ConsumidorDeCuotasEnMoraKafka {
                     uuid(cuerpo, "cupoId"),
                     uuid(cuerpo, "participanteId"),
                     Dinero.de(monto.setScale(2).toPlainString(), Moneda.valueOf(texto(cuerpo, "moneda"))),
-                    cuerpo.path("diasMora").asInt());
-        } catch (JsonProcessingException | IllegalArgumentException ilegible) {
+                    cuerpo.path("diasMora").asInt(),
+                    OffsetDateTime.parse(cabecera(registro, "occurred_at")));
+        } catch (JsonProcessingException | IllegalArgumentException | DateTimeParseException ilegible) {
             throw new IllegalArgumentException("El evento no se puede leer: " + ilegible.getMessage(), ilegible);
         }
     }

@@ -18,11 +18,11 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -50,7 +50,9 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class CU04StepUp {
-    private static final Set<String> PROPOSITOS = Set.of("RETIRO", "CAMBIO_CUENTA", "ADMIN");
+    private static final Set<String> PROPOSITOS = Stream.concat(
+                    LigaduraDeRetiro.PROPOSITOS.stream(), Stream.of("CAMBIO_CUENTA", "ADMIN"))
+            .collect(Collectors.toUnmodifiableSet());
     private static final Duration VIDA_DEL_DESAFIO = Duration.ofMinutes(5);
     /** Contrato: {@code exp - iat <= PT5M}. Una configuracion mas larga no arranca (regla 90.3.4). */
     static final Duration VIGENCIA_MAXIMA_DE_LA_EVIDENCIA = Duration.ofMinutes(5);
@@ -153,31 +155,27 @@ public class CU04StepUp {
         if (!PROPOSITOS.contains(proposito)) {
             throw new ErrorDeNegocio(CodigoError.de(4, 8), "Ese proposito no admite segundo factor.");
         }
+        EsperaTrasRecuperarClave.exigirCumplida(datos, accesos, proposito, enfriamientoDelFactor, reloj.ahora(), ctx);
         if (atadura.isPresent() && !AtaduraDeEvidencia.PROPOSITO.equals(proposito)) {
             throw new ErrorDeNegocio(
                     AtaduraDeEvidencia.ATADURA_INVALIDA,
                     "Solo una firma de operador (ADMIN) se ata a un acto, un recurso y un monto.");
         }
-        if (ligadura.isPresent() && !"RETIRO".equals(proposito)) {
+        if (ligadura.filter(l -> !l.proposito().equals(proposito)).isPresent()) {
+            throw new ErrorDeNegocio(
+                    AtaduraDeEvidencia.ATADURA_INVALIDA, "La ligadura es de otro proposito que el del desafio.");
+        }
+        if (ligadura.isEmpty() && LigaduraDeRetiro.obligatoriaPara(proposito)) {
             throw new ErrorDeNegocio(
                     AtaduraDeEvidencia.ATADURA_INVALIDA,
-                    "Solo el segundo factor de un retiro se liga a una cuenta, un destino y un monto.");
+                    "Para confirmar un pago hacen falta la cuenta, el destino, el monto, la moneda y la clave.");
         }
         String tipo = datos.conContexto(ctx, dsl -> accesos.factorActivo(dsl, ctx.usuarioId()))
                 .or(() -> factorDeCorreoDelOperador(ctx))
                 .orElseThrow(() -> new ErrorDeNegocio(
                         CodigoError.de(4, 6), "Tenes que enrolar tu segundo factor antes de continuar."));
         Instant ahora = reloj.ahora();
-        // ADR-038 §5: el factor recien reinscrito entra, pero no habilita acciones con step-up.
-        OffsetDateTime desde = ahora.atOffset(ZoneOffset.UTC).minus(enfriamientoDelFactor);
-        // La persona no ve sus solicitudes de recuperacion: leidas con su rol salian vacias y la espera nunca se
-        // aplicaba.
-        if (datos.conContexto(
-                ctx, dsl -> Datos.comoSistema(dsl, () -> accesos.factorReinscritoDesde(dsl, ctx.usuarioId(), desde)))) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(4, 11),
-                    "Tu factor se acaba de reinscribir. Esta accion se habilita pasado el plazo de seguridad.");
-        }
+        EsperaTrasReinscribir.exigirCumplida(datos, accesos, enfriamientoDelFactor, ahora, ctx);
         // F1.L4.M16: una sola resolucion de factor y de entrega para el login y el step-up. Antes el step-up llamaba la
         // sobrecarga SIN destino y el titular nunca recibia el codigo por correo.
         String destino = "CORREO".equals(tipo)
@@ -241,6 +239,9 @@ public class CU04StepUp {
                                 dsl, () -> desafios.consumir(dsl, desafioId, ctx.usuarioId(), reloj.ahora())))
                 .orElseThrow(
                         () -> new ErrorDeNegocio(CodigoError.de(4, 8), "Ese desafio ya se uso, vencio o no es tuyo."));
+        // Tambien al cerrar: un desafio abierto antes de recuperar la clave no firma nada despues.
+        EsperaTrasRecuperarClave.exigirCumplida(
+                datos, accesos, a.proposito(), enfriamientoDelFactor, reloj.ahora(), ctx);
         if (!desafio.validar(ctx.usuarioId(), a.tipoDeFactor(), valor)) {
             throw new ErrorDeNegocio(CodigoError.de(4, 4), "Ese codigo ya no sirve. Pedi uno nuevo.");
         }
@@ -250,7 +251,7 @@ public class CU04StepUp {
                 desafioId,
                 amr(a.tipoDeFactor()),
                 vigenciaDeLaEvidencia,
-                audiencia,
+                LigaduraDeRetiro.audienciaDe(a.proposito(), audiencia),
                 a.atadura(),
                 a.huellaDeLigadura());
         UUID jti = jtiDe(emitida.token());

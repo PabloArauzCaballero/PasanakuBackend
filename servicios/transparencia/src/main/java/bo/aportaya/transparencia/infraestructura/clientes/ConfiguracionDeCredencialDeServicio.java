@@ -25,8 +25,9 @@ class ConfiguracionDeCredencialDeServicio {
             @Value("${aportaya.transparencia.mayor.timeout:PT3S}") Duration timeout,
             @Value("${aportaya.transparencia.mayor.cuenta-servicio.telefono:}") String telefono,
             @Value("${aportaya.transparencia.mayor.cuenta-servicio.clave}") String clave,
-            @Value("${aportaya.transparencia.mayor.cuenta-servicio.factor-totp-semilla:}") String semilla) {
+            @Value("${aportaya.transparencia.mayor.cuenta-servicio.factor-totp-semilla:}") String semilla,
+            @Value("${aportaya.servicios.credencial-obligatoria:false}") boolean obligatoria) {
         return CredencialDeServicioConfigurada.de(
-                "transparencia", "TRANSPARENCIA", identidad, timeout, "", telefono, clave, semilla);
+                "transparencia", "TRANSPARENCIA", identidad, timeout, "", telefono, clave, semilla, obligatoria);
     }
 }

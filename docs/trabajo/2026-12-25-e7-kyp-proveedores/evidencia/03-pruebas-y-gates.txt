@@ -1,0 +1,14 @@
+$ ./gradlew :servicios:publicidad:{spotlessCheck,test,webTest,integrationTest}
+BUILD SUCCESSFUL in 4m 22s   (608 pruebas en build/test-results; PostgreSQL real, con el rol svc_publicidad)
+$ ./gradlew :servicios:identidad:integrationTest --tests '*CU145*' :servicios:identidad:webTest
+BUILD SUCCESSFUL in 1m 3s
+$ yarn workspace @aportaya/backoffice test:front      ->  Tests 1837 passed (1837)
+$ yarn workspace @aportaya/backoffice test:a11y       ->  Tests 107 passed (107)
+$ yarn playwright test e2e/socios (backoffice)        ->  15 de 15 (alta completa, errores, 3 anchos x 2 temas)
+$ yarn workspace @aportaya/portal-socios test         ->  Tests 154 passed (154)
+$ yarn playwright test portal, accesibilidad, teclado ->  18 passed
+$ yarn playwright test capturas -g usuarios           ->  4 de 4
+$ sql: aplicar + semillas + dev x2, base vacia        ->  sin errores; segunda siembra: mismo numero de filas en todas las tablas
+$ sql: base de origin/dev con datos, y encima la nueva x2 -> sin errores
+$ prueba_humo.sql en las dos bases                    ->  160 OK (el ERROR R-BIL-01 es deliberado del guion)
+$ verificadores python del CI                         ->  todos con salida 0

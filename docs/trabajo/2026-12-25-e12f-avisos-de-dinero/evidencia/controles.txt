@@ -1,0 +1,9 @@
+[0] verificar_boveda
+[0] verificar_seguridad
+[0] verificar_criterios
+[0] verificar_contratos_limites
+[0] verificar_carriles
+[0] verificar_narrativas
+[0] test_catalogo_de_datos
+[0] test_catalogo_de_servicios
+[0] test_generar_compose

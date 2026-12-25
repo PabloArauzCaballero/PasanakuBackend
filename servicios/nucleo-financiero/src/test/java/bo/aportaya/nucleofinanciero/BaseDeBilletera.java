@@ -127,7 +127,8 @@ abstract class BaseDeBilletera {
                 puente,
                 proveedorDeRetiro,
                 metricas,
-                new bo.aportaya.nucleofinanciero.infraestructura.MonitoreoDeRetirosPorMonto());
+                new bo.aportaya.nucleofinanciero.infraestructura.MonitoreoDeRetirosPorMonto(),
+                FixturaDeEspejo.actual().salida());
         reconciliacionCU =
                 new bo.aportaya.nucleofinanciero.trabajos.ReconciliacionDeRetiros(proveedorDeRetiro, retiroCU);
         transferenciaCU = new CU12TransferirSaldo(
@@ -147,7 +148,11 @@ abstract class BaseDeBilletera {
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema(),
                 new bo.aportaya.nucleofinanciero.aplicacion.CargoDelReverso(
-                        new ReversoRepositorio(), new Outbox("nucleo_financiero")),
+                        new ReversoRepositorio(),
+                        new OrdenRetiroRepositorio(),
+                        new CuentaBilleteraRepositorio(),
+                        Reloj.delSistema(),
+                        new Outbox("nucleo_financiero")),
                 // B-47: el contra-asiento del reverso lo escribe CU-24 en la misma transaccion.
                 new bo.aportaya.nucleofinanciero.aplicacion.ContraAsientoDelReverso(
                         new ReversoRepositorio(),

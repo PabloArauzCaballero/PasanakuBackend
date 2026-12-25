@@ -55,6 +55,8 @@ public class CU100RecibirWebhookPasarela {
 
     private static final Logger BITACORA = LoggerFactory.getLogger(CU100RecibirWebhookPasarela.class);
 
+    private static final String NO_CONFIRMA = "el aviso no confirma un pago";
+
     private final Datos datos;
     private final ProveedorPagoRepositorio proveedores;
     private final WebhookRepositorio webhooks;
@@ -156,6 +158,13 @@ public class CU100RecibirWebhookPasarela {
                         .orElseGet(() -> Resultado.duplicado(null, null));
             }
             UUID webhookId = registrado.get();
+
+            // Solo un aviso que CONFIRMA el pago mueve dinero: el de rechazo tambien trae firma, orden e importe.
+            if (!evento.confirmaPago()) {
+                BITACORA.warn("webhook que no confirma un pago: queda guardado y no acredita nada, id={}", webhookId);
+                webhooks.marcarProcesado(dsl, webhookId, "DESCARTADO", NO_CONFIRMA, null, ahora);
+                return Resultado.descartado(webhookId, NO_CONFIRMA);
+            }
 
             // Paso 3 — la regla de negocio: nunca se acredita "lo que vino".
             String referencia = evento.referenciaProveedor();

@@ -1,0 +1,62 @@
+{
+  "servicio": "garantia",
+  "operacion": "listarExpedientesSinAviso",
+  "metodo": "get",
+  "ruta": "/incumplimientos/sin-aviso",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "expedienteId": "d7e2b64c-f611-43fa-81f3-95b6cdf3da46",
+            "codigoExpediente": "codigoExpediente",
+            "avisoQueFalta": "DESCARGO_HABILITADO",
+            "desde": "2026-01-15T10:30:00Z",
+            "habriaVencidoEl": "2026-01-15T10:30:00Z",
+            "restringida": true
+          }
+        ],
+        "pagina": 1,
+        "limite": 1,
+        "total": 1
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "pagina": 0,
+        "limite": 0,
+        "total": 0
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "expedienteId": "d7e2b64c-f611-43fa-81f3-95b6cdf3da46",
+            "codigoExpediente": "codigoExpediente",
+            "avisoQueFalta": "DESCARGO_HABILITADO",
+            "desde": "2026-01-15T10:30:00Z",
+            "habriaVencidoEl": "2026-01-15T10:30:00Z",
+            "restringida": true
+          }
+        ],
+        "pagina": 1,
+        "limite": 1,
+        "total": 1
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU23-01",
+        "mensaje": "Fondo insuficiente",
+        "detalle": {},
+        "trazaId": "traza-listarExpedientesSinAviso-rechazo"
+      }
+    }
+  }
+}

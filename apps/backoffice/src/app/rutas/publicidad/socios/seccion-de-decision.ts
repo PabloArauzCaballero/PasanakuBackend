@@ -14,7 +14,7 @@ const t = textosSocios.decision
 
 /**
  * CU-143 · La decisión del expediente. Observar y rechazar exigen motivo (5–500, sin datos personales); aprobar pide
- * confirmación enumerando lo que pasa (el socio queda ACTIVO). Quien abrió el expediente no lo aprueba: la interfaz lo
+ * confirmación enumerando lo que pasa (el socio queda ACTIVO). Quien cargó algo del expediente no lo aprueba: la interfaz lo
  * avisa y no ofrece el botón, y el servidor igual lo rechaza (403 AP-CU143-06). Un 409 AP-CU143-05 trae faltantes:
  * la ficha se vuelve a pedir para listarlos al día. El motivo escrito queda si el envío falla.
  */
@@ -24,7 +24,7 @@ const t = textosSocios.decision
   imports: [Alerta, AreaDeTexto, Boton, DialogoDeConfirmacion, ErrorDeEnvio, ListaDeOpciones],
   template: `
     <h2 class="titulo">{{ t.titulo }}</h2>
-    @if (expediente().abiertoPorMi) { <ap-alerta tono="info">{{ t.abiertoPorVos }}</ap-alerta> }
+    @if (cargue()) { <ap-alerta tono="info">{{ t.cargadoPorVos }}</ap-alerta> }
     <div class="formulario">
       <ap-lista-de-opciones [etiqueta]="t.titulo" [opciones]="opciones()" [(valor)]="decision" />
       @if (decision() !== 'APROBAR') {
@@ -36,7 +36,7 @@ const t = textosSocios.decision
     <ap-dialogo-de-confirmacion [titulo]="t.aprobar" [descripcion]="t.confirmarAprobar" [textoDeConfirmar]="t.aprobar" [cargando]="enviando()" [(abierto)]="confirmando" (confirmar)="enviar()" (cancelar)="confirmando.set(false)" />
   `,
   styles: `
-    :host { display: grid; gap: var(--s3); }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
     .titulo { font: var(--t-titulo-3); margin: 0; }
     .formulario { display: grid; gap: var(--s3); max-width: 36rem; }
   `,
@@ -48,6 +48,8 @@ export class SeccionDeDecision {
 
   private readonly acciones = accionesDeExpediente()
   protected readonly t = t
+  /** Quien abrió el expediente o cargó algo en él no lo aprueba (R-PUB-30). */
+  protected readonly cargue = () => !!(this.expediente().cargadoPorMi || this.expediente().abiertoPorMi)
   protected readonly decision = signal<string>('OBSERVAR')
   protected readonly motivo = signal('')
   protected readonly faltaMotivo = signal(false)
@@ -56,10 +58,10 @@ export class SeccionDeDecision {
   protected readonly rechazo = signal<Rechazo | null>(null)
   protected readonly general = () => errorGeneral(this.rechazo())
   protected readonly errorDelMotivo = () => errorDe(this.rechazo(), 'motivo')
-  /** Quien abrió no ve «Aprobar» entre las opciones: la segregación de funciones también se respeta en la interfaz. */
+  /** Quien cargó no ve «Aprobar» entre las opciones: la segregación de funciones también se respeta en la interfaz. */
   protected readonly opciones = () =>
     (['APROBAR', 'OBSERVAR', 'RECHAZAR'] as const)
-      .filter((d) => d !== 'APROBAR' || !this.expediente().abiertoPorMi)
+      .filter((d) => d !== 'APROBAR' || !this.cargue())
       .map((d) => ({ valor: d, texto: t[d === 'APROBAR' ? 'aprobar' : d === 'OBSERVAR' ? 'observar' : 'rechazar'] }))
   protected readonly textoDelBoton = () => (this.decision() === 'APROBAR' ? t.aprobar : this.decision() === 'RECHAZAR' ? t.rechazar : t.observar)
 
@@ -76,14 +78,14 @@ export class SeccionDeDecision {
     this.enviando.set(true)
     this.rechazo.set(null)
     try {
-      await this.acciones.resolver(this.expediente().socioId, decision, decision === 'APROBAR' ? null : this.motivo().trim())
+      await this.acciones.resolver(this.expediente().socioId, decision, decision === 'APROBAR' ? null : this.motivo().trim(), this.expediente().version)
       this.confirmando.set(false)
       this.cambio.emit()
     } catch (e) {
       const r = traducirRechazo(e, 'archivo', decision === 'APROBAR' ? undefined : 'motivo')
       this.rechazo.set(r)
       this.confirmando.set(false)
-      if (r.codigo === 'AP-CU143-05' || r.codigo === 'AP-CU143-07') this.cambio.emit()
+      if (['AP-CU143-05', 'AP-CU143-07', 'AP-CU143-13'].includes(r.codigo ?? '')) this.cambio.emit()
     } finally {
       this.enviando.set(false)
     }

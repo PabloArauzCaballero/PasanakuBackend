@@ -4,6 +4,7 @@ import bo.aportaya.cumplimiento.dominio.EfectoDelReclamo;
 import bo.aportaya.cumplimiento.infraestructura.ReclamoRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.ReclamoRepositorio.CasoDelReclamo;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.datos.RastroDeLectura;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.OffsetDateTime;
@@ -51,11 +52,38 @@ public class ConsultarEfectoDelReclamo {
      */
     @Transactional(readOnly = true)
     public Resultado delUsuario(UUID usuarioId, Optional<String> producto, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         List<CasoDelReclamo> casos = datos.conContexto(ctx, dsl -> reclamos.casosDelUsuario(dsl, usuarioId)).stream()
                 .filter(c -> producto.map(c.producto()::equals).orElse(true))
                 .toList();
 
+        return evaluar(usuarioId, casos, reloj.ahora().atOffset(ZoneOffset.UTC));
+    }
+
+    /**
+     * Lo unico que garantia necesita saber antes de restringir (CU-27): si o no. Se lee como sistema porque quien pregunta es
+     * otro servicio: si la politica de fila le escondiera los reclamos, la respuesta seria «no frena» y se castigaria a quien
+     * esta reclamando. El rastro va en la misma transaccion: si no se puede escribir, no se contesta.
+     */
+    @Transactional
+    public boolean frenaLaDeuda(UUID usuarioId, ContextoSesion ctx, String ipOrigen) {
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        return datos.conContexto(
+                ctx,
+                dsl -> Datos.comoSistema(dsl, () -> {
+                    RastroDeLectura.registrar(
+                            dsl,
+                            ctx.usuarioId(),
+                            usuarioId,
+                            "FICHA_PARTICIPANTE",
+                            "CU-27: si un reclamo frena restringir a la persona",
+                            ipOrigen,
+                            ahora);
+                    return evaluar(usuarioId, reclamos.casosDelUsuario(dsl, usuarioId), ahora)
+                            .bloqueaDeudaEjecutable();
+                }));
+    }
+
+    private Resultado evaluar(UUID usuarioId, List<CasoDelReclamo> casos, OffsetDateTime ahora) {
         List<Caso> evaluados = casos.stream()
                 .map(c -> new Caso(
                         c.id(),

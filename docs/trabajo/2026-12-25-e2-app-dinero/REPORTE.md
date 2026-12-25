@@ -1,8 +1,8 @@
 # Reporte — E2: cargar, pagar, retirar e inicio rápido en la app
 
-> **AVANCE: 47 / 48 — 97,9 %.** El escaneo de secretos de #980 sigue en rojo: marca la clave de ejemplo pública del RFC 6455 en un commit viejo (no es un secreto). Se resuelve con una rama nueva sin ese commit, que espera permiso para subirse. La app se recorrió contra el servidor real de E1 levantado en el contenedor, sin parches. **Necesita la parte de E1 con identidad 2.7.0, que todavía no tiene PR:** con #976 y #991 solos, pagar y transferir fallan al pedir el código. **Este cambio va después del de E1:** pagar por QR y retirar necesitan su nucleo-financiero 3.0.0. No se probó en un teléfono, con la cámara ni en TEST.
+> **AVANCE: 47 / 48 — 97,9 %.** Lo que falta es H7.S1.M5, cedido a E8. La app se recorrió contra el servidor de E1 levantado en el contenedor, sin parches, antes de H7.S2.M7. Ese servidor ya está en `dev` (#1036 y #1037), y esta rama lo trae. No se probó en un teléfono, con la cámara ni en TEST.
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e2-app-dinero-20261225` (desde dev a1839f59)
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e2-app-dinero-20261225-h3` (unida con dev 44d763347; reemplaza a #980)
 - Peldaño de evidencia: `TESTED` en la app (pruebas dirigidas, regresión, goldens y capturas miradas; servidor simulado). `VERIFIED` en el nginx (servidor real, gateway simulado) y en la bandera de la web (dos builds abiertas en Chromium). El trabajo queda en el más bajo: `TESTED`.
 
 ## Completado
@@ -56,12 +56,12 @@ Fuera del plan, y de otros:
 
 | Qué | Lo destraba |
 |---|---|
-| Probar retiro, seguimiento y QR de negocio contra el servidor real | Que se fusione E1 y se despliegue; la app usa su contrato 3.0.0 (commit 8aa6fe8e) |
+| Probar retiro, seguimiento y QR de negocio en TEST | Que se despliegue; el servidor de E1 ya está en `dev` |
 | Que «Simular» se vea en la web de TEST | Quien mantiene el guion del host agrega `--build-arg PAGOS_DE_PRUEBA=true` (`despliegue/TEST.md`) |
 | El tutorial todavía dice «Tres cosas para hacer» y «Recargar» | E5, dueña de `pantallas/soporte`; avisada |
 
 ## PR
-https://github.com/PabloArauzCaballero/PasanakuBackend/pull/980, a `dev`.
+A `dev`, desde `claude/e2-app-dinero-20261225-h3`. Reemplaza a #980, que se cierra cuando este entre: su historia arrastra un commit que el escaneo de secretos marca (la clave de ejemplo pública del RFC 6455, no es un secreto).
 
 ## Evidencia
 ```text

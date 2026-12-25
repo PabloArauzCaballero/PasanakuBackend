@@ -1,11 +1,13 @@
 package bo.aportaya.nucleofinanciero.socios.aplicacion;
 
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
+import bo.aportaya.nucleofinanciero.socios.dominio.CuentaDelNegocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.MovimientoDeSocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.MovimientoDeSocio.Cursor;
 import bo.aportaya.nucleofinanciero.socios.dominio.RolDelSocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.SaldoDeSocio;
 import bo.aportaya.nucleofinanciero.socios.infraestructura.BilleteraDeSocioRepositorio;
+import bo.aportaya.nucleofinanciero.socios.infraestructura.CuentaDelNegocioRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -40,6 +42,7 @@ public class CU148ConsultarBilleteraDeSocio {
     private final AccesoDeSocio acceso;
     private final CuentaBilleteraRepositorio cuentas;
     private final BilleteraDeSocioRepositorio libro;
+    private final CuentaDelNegocioRepositorio cuentaBancaria;
     private final BanderaDeRetirosDeSocio bandera;
     private final Reloj reloj;
 
@@ -49,6 +52,7 @@ public class CU148ConsultarBilleteraDeSocio {
             AccesoDeSocio acceso,
             CuentaBilleteraRepositorio cuentas,
             BilleteraDeSocioRepositorio libro,
+            CuentaDelNegocioRepositorio cuentaBancaria,
             BanderaDeRetirosDeSocio bandera,
             Reloj reloj) {
         this.datos = datos;
@@ -57,13 +61,20 @@ public class CU148ConsultarBilleteraDeSocio {
         this.acceso = acceso;
         this.cuentas = cuentas;
         this.libro = libro;
+        this.cuentaBancaria = cuentaBancaria;
         this.bandera = bandera;
         this.reloj = reloj;
     }
 
     public Billetera consultar(UUID socioId, ContextoSesion ctx) {
-        acceso.exigir(socioId, ctx, VEN_LA_BILLETERA, CodigoError.de(148, 1));
-        return lectura.execute(t -> leer(socioId, ctx));
+        RolDelSocio rol = acceso.exigir(socioId, ctx, VEN_LA_BILLETERA, CodigoError.de(148, 1));
+        return lectura.execute(t -> {
+            var b = leer(socioId, ctx);
+            // La cuenta bancaria la ve quien puede retirar, como en CU-149: a VENTAS no se le manda.
+            return rol == RolDelSocio.ADMIN
+                    ? b.con(datos.conContexto(ctx, dsl -> cuentaBancaria.vigente(dsl, socioId)))
+                    : b;
+        });
     }
 
     /** La lectura sin autorizar: la usan el retiro (ya autorizado como ADMIN) y las pruebas del libro. */
@@ -78,7 +89,7 @@ public class CU148ConsultarBilleteraDeSocio {
                             libro.enRetiro(dsl, id, MONEDA),
                             porLiberar))
                     .orElseGet(() -> SaldoDeSocio.sinCuenta(MONEDA, porLiberar));
-            return new Billetera(socioId, cuenta, MONEDA, saldo, bandera.habilitados(), ahora);
+            return new Billetera(socioId, cuenta, MONEDA, saldo, bandera.habilitados(), ahora, Optional.empty());
         });
     }
 
@@ -114,7 +125,13 @@ public class CU148ConsultarBilleteraDeSocio {
             Moneda moneda,
             SaldoDeSocio saldo,
             boolean retirosHabilitados,
-            OffsetDateTime calculadoEn) {}
+            OffsetDateTime calculadoEn,
+            Optional<CuentaDelNegocio> cuentaBancaria) {
+
+        Billetera con(Optional<CuentaDelNegocio> cuenta) {
+            return new Billetera(socioId, cuentaBilleteraId, moneda, saldo, retirosHabilitados, calculadoEn, cuenta);
+        }
+    }
 
     public record Pagina(List<MovimientoDeSocio> items, Optional<String> proximoCursor) {}
 }

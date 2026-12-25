@@ -3,15 +3,18 @@ package bo.aportaya.nucleofinanciero.infraestructura;
 import bo.aportaya.nucleofinanciero.dominio.puertos.CotizadorDeComision;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.web.clientes.ClienteDeServicio;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.retry.annotation.Retry;
 import java.math.BigDecimal;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.time.OffsetDateTime;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.locks.LockSupport;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
@@ -51,6 +54,8 @@ import org.springframework.web.client.RestClientResponseException;
 public class CotizadorPorHttp implements CotizadorDeComision {
 
     private static final String SIN_CONCEPTO = "AP-CU30-01";
+    private static final String EN_PROCESO = "AP-CU00-02";
+    private static final Duration ESPERA_POR_LA_IGUAL = Duration.ofSeconds(2);
 
     private final RestClient rest;
     private final String codigoTarifario;
@@ -84,7 +89,7 @@ public class CotizadorPorHttp implements CotizadorDeComision {
     public Optional<Dinero> costoDe(
             String hechoGenerador, UUID referenciaId, Dinero montoBase, String claveIdempotencia) {
         var moneda = montoBase.moneda();
-        return Optional.of(pedir(hechoGenerador, referenciaId, montoBase, claveIdempotencia)
+        return Optional.of(pedirEsperandoLaIgual(hechoGenerador, referenciaId, montoBase, claveIdempotencia)
                 .map(r -> Dinero.de(new BigDecimal(r.montoTotal().monto()), moneda))
                 .orElseGet(() -> Dinero.cero(moneda)));
     }
@@ -100,12 +105,40 @@ public class CotizadorPorHttp implements CotizadorDeComision {
     public Optional<Cotizacion> cotizar(
             String hechoGenerador, UUID referenciaId, Dinero montoBase, String claveIdempotencia) {
         try {
-            return Optional.of(pedir(hechoGenerador, referenciaId, montoBase, claveIdempotencia)
+            return Optional.of(pedirEsperandoLaIgual(hechoGenerador, referenciaId, montoBase, claveIdempotencia)
                     .map(r -> aCotizacion(r, montoBase))
                     .orElseGet(() -> gratuita(montoBase)));
         } catch (RuntimeException noSePudoSaber) {
             return Optional.empty();
         }
+    }
+
+    /**
+     * Dos envios simultaneos de la MISMA operacion cotizan con la misma clave, y {@code tarifas} contesta 409 AP-CU00-02
+     * («en proceso») al segundo. No es una falla ni un rechazo: se espera un poco y se vuelve a preguntar, y entonces
+     * responde lo mismo que al primero. Con tope: pasado el tiempo maximo, el 409 se propaga y quien pregunta rechaza.
+     */
+    private Optional<Respuesta> pedirEsperandoLaIgual(
+            String hechoGenerador, UUID referenciaId, Dinero montoBase, String claveIdempotencia) {
+        long limite = System.nanoTime() + ESPERA_POR_LA_IGUAL.toNanos();
+        while (true) {
+            try {
+                return pedir(hechoGenerador, referenciaId, montoBase, claveIdempotencia);
+            } catch (RestClientResponseException respondio) {
+                if (!esEnProceso(respondio) || System.nanoTime() >= limite) {
+                    throw respondio;
+                }
+                // Con azar: si todos vuelven a la vez, vuelven a chocar.
+                LockSupport.parkNanos(
+                        Duration.ofMillis(ThreadLocalRandom.current().nextLong(20, 120))
+                                .toNanos());
+            }
+        }
+    }
+
+    private static boolean esEnProceso(RestClientResponseException respondio) {
+        return respondio.getStatusCode().value() == 409
+                && respondio.getResponseBodyAsString().contains(EN_PROCESO);
     }
 
     /**
@@ -115,21 +148,13 @@ public class CotizadorPorHttp implements CotizadorDeComision {
      */
     private Optional<Respuesta> pedir(
             String hechoGenerador, UUID referenciaId, Dinero montoBase, String claveIdempotencia) {
-        Map<String, Object> cuerpo = Map.of(
-                "codigoTarifario",
+        var cuerpo = new Pedido(
                 codigoTarifario,
-                "hechoGenerador",
                 hechoGenerador,
-                // El contrato de tarifas solo admite ENTREGA_FONDO, ORDEN_RECARGA, ORDEN_RETIRO, PAGO,
-                // PERIODO y TRANSACCION_BILLETERA; con "OPERACION" respondia 400 y ningun retiro cotizaba.
-                "referenciaTipo",
                 referenciaTipoDe(hechoGenerador),
-                "referenciaId",
-                referenciaId.toString(),
-                "montoBase",
-                Map.of(
-                        "monto", montoBase.monto().toPlainString(),
-                        "moneda", montoBase.moneda().name()));
+                referenciaId,
+                new Importe(
+                        montoBase.monto().toPlainString(), montoBase.moneda().name()));
         try {
             var salida = rest.post()
                     .uri("/comisiones/cotizaciones")
@@ -141,12 +166,23 @@ public class CotizadorPorHttp implements CotizadorDeComision {
             if (salida == null) {
                 throw new IllegalStateException("tarifas respondio sin cuerpo");
             }
+            exigirQueSeaDeEsteImporte(salida, montoBase);
             return Optional.of(salida);
         } catch (RestClientResponseException respondio) {
             if (esGratuita(respondio)) {
                 return Optional.empty();
             }
             throw respondio;
+        }
+    }
+
+    /** El precio de otro importe no es el precio de esta operacion. Un tarifas anterior a 5.3.0 no lo informa. */
+    private static void exigirQueSeaDeEsteImporte(Respuesta salida, Dinero montoBase) {
+        var cotizado = salida.montoBase();
+        if (cotizado != null
+                && (!montoBase.moneda().name().equals(cotizado.moneda())
+                        || montoBase.monto().compareTo(new BigDecimal(cotizado.monto())) != 0)) {
+            throw new IllegalStateException("tarifas cotizo otro importe que el pedido");
         }
     }
 
@@ -175,7 +211,10 @@ public class CotizadorPorHttp implements CotizadorDeComision {
                     .headers(ClienteDeServicio::propagarElToken)
                     .retrieve()
                     .body(Aceptacion.class);
-            return salida != null && salida.aceptada();
+            // El contrato: 200 es «aceptada, o ya estaba aceptada», y `aceptada=false` es lo segundo. Dos envios
+            // simultaneos
+            // del mismo retiro aceptan el mismo precio: el que llega despues no es un rechazo.
+            return salida != null;
         } catch (RuntimeException sinAceptar) {
             // Vencida, inexistente o sin respuesta: la persona no acepto un precio vigente.
             return false;
@@ -209,14 +248,40 @@ public class CotizadorPorHttp implements CotizadorDeComision {
         return cuerpo.contains(SIN_CONCEPTO) && cuerpo.contains("\"gratuita\"");
     }
 
+    /**
+     * Lo que este servicio usa de la respuesta. Ignora el resto A PROPOSITO: el JSON del servicio es estricto ({@code
+     * fail-on-unknown-properties}) y {@code tarifas} manda ademas {@code desglose} y {@code esNueva}. Sin esto, con
+     * cualquier tarifa cargada no habia precio: ni retiro, ni pago a un negocio; solo andaba lo gratuito.
+     */
+    @JsonIgnoreProperties(ignoreUnknown = true)
     private record Respuesta(
             UUID cotizacionId,
+            Importe montoBase,
             Importe montoComision,
             Importe montoImpuesto,
             Importe montoTotal,
-            OffsetDateTime validaHasta) {
-        private record Importe(String monto, String moneda) {}
-    }
+            OffsetDateTime validaHasta) {}
 
+    /**
+     * Lo que se pide, en orden FIJO: {@code tarifas} resume los bytes del cuerpo para reconocer un reintento. Con un {@code
+     * Map.of}, cuyo orden cambia en cada arranque, reintentar un cobro despues de un reinicio daba 409 «con otro cuerpo» y el
+     * negocio quedaba sin cobrar hasta que la clave vencia (24 horas).
+     *
+     * @param referenciaTipo tarifas solo admite ENTREGA_FONDO, ORDEN_RECARGA, ORDEN_RETIRO, PAGO, PERIODO y
+     *     TRANSACCION_BILLETERA
+     */
+    @JsonPropertyOrder({"codigoTarifario", "hechoGenerador", "referenciaTipo", "referenciaId", "montoBase"})
+    private record Pedido(
+            String codigoTarifario,
+            String hechoGenerador,
+            String referenciaTipo,
+            UUID referenciaId,
+            Importe montoBase) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    @JsonPropertyOrder({"monto", "moneda"})
+    private record Importe(String monto, String moneda) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
     private record Aceptacion(boolean aceptada) {}
 }

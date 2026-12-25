@@ -20,6 +20,8 @@ import bo.aportaya.publicidad.infraestructura.ResenaDeCompraRepositorio.Denuncia
 import bo.aportaya.publicidad.infraestructura.ResenaDeCompraRepositorio.NuevaResena;
 import bo.aportaya.publicidad.infraestructura.ResenaDeCompraRepositorio.Resena;
 import bo.aportaya.publicidad.infraestructura.SugerenciaAlSocioRepositorio;
+import bo.aportaya.publicidad.socios.aplicacion.RolesDelSocio;
+import bo.aportaya.publicidad.socios.dominio.PermisoDelSocio;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Optional;
@@ -48,6 +50,7 @@ public class CU141CalificarCompra {
     private final ResenaDeCompraRepositorio resenas;
     private final SugerenciaAlSocioRepositorio sugerencias;
     private final CompraAAliadoRepositorio compras;
+    private final RolesDelSocio roles;
     private final TransactionTemplate escritura;
     private final TransactionTemplate lectura;
     private final Reloj reloj;
@@ -57,12 +60,14 @@ public class CU141CalificarCompra {
             ResenaDeCompraRepositorio resenas,
             SugerenciaAlSocioRepositorio sugerencias,
             CompraAAliadoRepositorio compras,
+            RolesDelSocio roles,
             PlatformTransactionManager transacciones,
             Reloj reloj) {
         this.datos = datos;
         this.resenas = resenas;
         this.sugerencias = sugerencias;
         this.compras = compras;
+        this.roles = roles;
         this.escritura = new TransactionTemplate(transacciones);
         this.lectura = ConsultarMisCompras.soloLectura(transacciones);
         this.reloj = reloj;
@@ -122,9 +127,8 @@ public class CU141CalificarCompra {
                 return mismaRespuesta(previa.get(), resenaId, ctx);
             }
             exigirClaveLibre(dsl, clave);
-            resenas.ver(dsl, resenaId)
-                    .filter(x -> compras.representa(dsl, ctx.usuarioId(), x.socioId()))
-                    .orElseThrow(NoEncontrado::new);
+            Resena aResponder = resenas.ver(dsl, resenaId).orElseThrow(NoEncontrado::new);
+            roles.exigir(dsl, aResponder.socioId(), ctx, false, PermisoDelSocio.RESENAS_RESPONDER, "AP-CU150-02");
             String filtrado = ConsultarMisCompras.publicable(texto, 141).texto();
             if (resenas.responder(dsl, resenaId, filtrado, ctx.usuarioId(), clave, ahora())) {
                 return resenas.ver(dsl, resenaId).orElseThrow();
