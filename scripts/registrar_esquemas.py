@@ -31,7 +31,12 @@ Con la carga `Map.of(...)` LITERAL de cada sitio arma un JSON Schema (draft-07):
 - `additionalProperties: false`: la carga es un `Map.of` cerrado, no lleva otras claves.
 
 Si un tipo se emite desde varios sitios (incluidos los de tipo calculado) con claves distintas, o en algun sitio su carga
-no es un `Map.of` literal, NO se escribe esquema: se lista como hallazgo `SIN_PAYLOAD_ESTABLE` con las citas.
+no es un `Map.of` literal, NO se escribe esquema: se lista como hallazgo `SIN_PAYLOAD_ESTABLE` con las citas. Si ese
+esquema ya esta en disco, esta escrito a mano y se CONSERVA mientras alguien emita el tipo (sale como `A MANO`): borrarlo
+dejaria sin contrato un evento vivo. Lo que el codigo si dice se comprueba igual: cada sitio con claves literales tiene que
+traer todas las obligatorias y ninguna que no este declarada; si no, es deriva. Se borra cuando nadie lo emite.
+
+Lo mismo con el tipo de un dato: donde el codigo no lo dice (`{}`), vale el que este escrito a mano en el esquema.
 
 `--verificar` no escribe: compara lo extraido con lo que hay en disco y sale 1 si difieren (deriva codigo <-> esquemas)
 o si hay algun DESCARTE.
@@ -434,8 +439,28 @@ def _props(carga: str, constantes: dict[str, str]) -> tuple[dict | None, str]:
     return props, ""
 
 
-def extraer() -> tuple[dict[str, dict], dict[str, str], list[dict], int]:
+def a_mano(tipo: str, claves_por_sitio: list[set[str]], actual: dict | None) -> dict | None:
+    """El esquema escrito a mano de un tipo sin payload estable, o None si no hay o si contradice al codigo."""
+    if actual is None:
+        return None
+    declaradas, obligatorias = set(actual["properties"]), set(actual["required"])
+    return actual if all(obligatorias <= claves <= declaradas for claves in claves_por_sitio) else None
+
+
+def completar_tipos(esquema: dict, actual: dict | None) -> dict:
+    """Donde el codigo no dice el tipo (`{}`), vale el que esta escrito en el esquema."""
+    previas = (actual or {}).get("properties", {})
+    esquema["properties"] = {k: v or previas.get(k, {}) for k, v in esquema["properties"].items()}
+    return esquema
+
+
+def en_disco() -> dict[str, dict]:
+    return {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in DESTINO.glob("*.json")} if DESTINO.is_dir() else {}
+
+
+def extraer(actuales: dict[str, dict] | None = None) -> tuple[dict[str, dict], dict[str, str], list[dict], int]:
     """-> (esquemas, sin_payload_estable {tipo: motivo}, descartes [{cita, motivo}], sitios leidos)."""
+    actuales = en_disco() if actuales is None else actuales
     resueltos, descartes, _ = sitios()
     por_tipo: dict[str, list[tuple[str, dict | None, str]]] = {}
     for s in resueltos:
@@ -447,11 +472,11 @@ def extraer() -> tuple[dict[str, dict], dict[str, str], list[dict], int]:
     hallazgos: dict[str, str] = {}
     for tipo, lista in sorted(por_tipo.items()):
         malos = [f"{mot} en {c}" for c, p, mot in lista if p is None]
-        if malos:
-            hallazgos[tipo] = "; ".join(malos)
-            continue
-        if len({tuple(sorted(p)) for _, p, _ in lista}) > 1:
-            hallazgos[tipo] = "claves distintas segun el sitio: " + "; ".join(c for c, _, _ in lista)
+        if malos or len({tuple(sorted(p)) for _, p, _ in lista}) > 1:
+            hallazgos[tipo] = "; ".join(malos) or "claves distintas segun el sitio: " + "; ".join(c for c, _, _ in lista)
+            conservado = a_mano(tipo, [set(p) for _, p, _ in lista if p is not None], actuales.get(tipo))
+            if conservado:
+                esquemas[tipo] = conservado
             continue
         props: dict[str, dict] = {}
         for _, p, _ in lista:
@@ -460,7 +485,7 @@ def extraer() -> tuple[dict[str, dict], dict[str, str], list[dict], int]:
                     props[k] = {}  # dos sitios no coinciden en el tipo: no se restringe
                 else:
                     props.setdefault(k, v)
-        esquemas[tipo] = {
+        esquemas[tipo] = completar_tipos({
             "$schema": "http://json-schema.org/draft-07/schema#",
             "title": tipo,
             # Sin numero de linea: moverse una linea no es un cambio de contrato ni merece una version nueva.
@@ -470,7 +495,7 @@ def extraer() -> tuple[dict[str, dict], dict[str, str], list[dict], int]:
             "properties": dict(sorted(props.items())),
             "required": sorted(props),
             "additionalProperties": False,
-        }
+        }, actuales.get(tipo))
     return esquemas, hallazgos, descartes, len(resueltos) + len(descartes)
 
 
@@ -480,6 +505,9 @@ def _texto(esquema: dict) -> str:
 
 def cmd_extraer(verificar: bool) -> int:
     esquemas, hallazgos, descartes, leidos = extraer()
+    if not leidos:
+        print("FALLA no se encontro ningun `new EventoDominio(` en servicios/: este control no miro nada.")
+        return 1
     actuales = {p.stem: p.read_text(encoding="utf-8") for p in DESTINO.glob("*.json")} if DESTINO.is_dir() else {}
     nuevos = {t: _texto(e) for t, e in esquemas.items()}
     # Ningun sitio se pierde en silencio (REV-G): lo que no se pudo leer o resolver sale como DESCARTE con su cita.
@@ -490,21 +518,27 @@ def cmd_extraer(verificar: bool) -> int:
     if verificar:
         difieren = sorted(set(actuales) ^ set(nuevos) | {t for t in nuevos if actuales.get(t) != nuevos[t]})
         for t in difieren:
-            print(f"DERIVA {t}")
+            porque = ("nadie lo emite" if t not in nuevos and t not in hallazgos else
+                      "esta escrito a mano y el codigo ya no cumple sus claves" if t not in nuevos else
+                      "falta el esquema" if t not in actuales else "el codigo cambio")
+            print(f"FALLA DERIVA {t}: {porque}")
         print(resumen)
         print(f"extraer --verificar: {len(nuevos)} esquemas en el codigo, {len(actuales)} en disco, {len(difieren)} con deriva")
         # Un descarte es un evento que el registro no ve: tan grave como la deriva.
         return 1 if difieren or descartes else 0
     DESTINO.mkdir(parents=True, exist_ok=True)
-    for viejo in set(actuales) - set(nuevos):
+    contradichos = sorted((set(actuales) - set(nuevos)) & set(hallazgos))
+    for viejo in set(actuales) - set(nuevos) - set(hallazgos):
         (DESTINO / f"{viejo}.json").unlink()
+    for t in contradichos:
+        print(f"FALLA {t}: esta escrito a mano y el codigo ya no cumple sus claves; corregilo en {DESTINO.relative_to(R)}/{t}.json")
     for t, txt in nuevos.items():
         (DESTINO / f"{t}.json").write_text(txt, encoding="utf-8")
     for clave, motivo in sorted(hallazgos.items()):
-        print(f"SIN_PAYLOAD_ESTABLE {clave}: {motivo}")
+        print(f"{'A MANO' if clave in nuevos else 'SIN_PAYLOAD_ESTABLE'} {clave}: {motivo}")
     print(resumen)
     print(f"extraer: {len(nuevos)} esquemas escritos en {DESTINO.relative_to(R)}, {len(hallazgos)} tipos sin payload estable")
-    return 1 if descartes else 0
+    return 1 if descartes or contradichos else 0
 
 
 def cmd_tipos() -> int:

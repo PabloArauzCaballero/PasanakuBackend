@@ -54,6 +54,10 @@ fecha: 2026-12-03
    Entre esos 50 están `inversiones.orden_rechazada` y `nucleo_financiero.retiro_rechazado`, que la primera corrida
    registró con las claves de un solo sitio: el otro sitio (tipo calculado) emite claves distintas, así que el esquema
    cerrado rechazaría eventos reales. Se retiraron.
+   **Desde el 2026-12-25:** un tipo sin payload estable puede tener su esquema **escrito a mano**, y `extraer` lo conserva
+   mientras alguien lo emita (antes lo borraba, y así se iban a perder los de `desembolso_acreditado` y `retencion_liberada`).
+   Se comprueba contra las claves que el código sí dice. `extraer --verificar` corre en CI y `extraer`, en `regenerar.sh`:
+   sin eso, 36 de los 242 esquemas habían quedado viejos. Hoy son 246, cuatro de ellos a mano.
 6. **Fuera del registro**: `aportaya.identidad.revocacion` (no pasa por el outbox, GU-15) y las `.DLT` (copian el
    mensaje original con cabeceras de error).
 

@@ -4,6 +4,7 @@
   "description": "Carga de aportaya.aportes.aporte_revertido. Extraido de: servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/CU14RevertirAporte.java",
   "type": "object",
   "properties": {
+    "canal": {},
     "estadoDeLaObligacion": {},
     "moneda": {
       "type": "string"
@@ -20,18 +21,17 @@
     "transaccionOriginalId": {
       "type": "string"
     },
-    "usuarioId": {},
-    "canal": {}
+    "usuarioId": {}
   },
   "required": [
+    "canal",
     "estadoDeLaObligacion",
     "moneda",
     "monto",
     "obligacionId",
     "pagoId",
     "transaccionOriginalId",
-    "usuarioId",
-    "canal"
+    "usuarioId"
   ],
   "additionalProperties": false
 }

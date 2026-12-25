@@ -24,6 +24,7 @@
     "asiento",
     "beneficiarios",
     "consumidoPorCoberturas",
+    "devoluciones",
     "grupoId",
     "totalAportado",
     "totalDevuelto"

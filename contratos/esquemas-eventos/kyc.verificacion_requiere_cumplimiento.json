@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "kyc.verificacion_requiere_cumplimiento",
+  "description": "Carga de aportaya.kyc.verificacion_requiere_cumplimiento. Extraido de: servicios/kyc/src/main/java/bo/aportaya/kyc/aplicacion/VerificacionAutomatica.java",
+  "type": "object",
+  "properties": {
+    "motivo": {
+      "type": "string"
+    },
+    "usuarioId": {
+      "type": "string"
+    },
+    "verificacionId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "motivo",
+    "usuarioId",
+    "verificacionId"
+  ],
+  "additionalProperties": false
+}

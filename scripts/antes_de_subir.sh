@@ -120,6 +120,8 @@ python3 scripts/verificar_eventos_sin_oyente.py
 python3 scripts/verificar_identidad_local.py
 python3 scripts/auditoria/verificar_limites_compose.py
 python3 scripts/inventario_endpoints.py --check
+python3 scripts/registrar_esquemas.py extraer --verificar
+python3 -I scripts/test_registrar_esquemas.py
 python3 scripts/generar_k8s.py
 python3 scripts/inventario_endpoints.py --self-test
 python3 -I scripts/test_listar_topicos.py

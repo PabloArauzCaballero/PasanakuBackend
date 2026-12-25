@@ -49,6 +49,7 @@ paso "catalogo de datos" python3 -I scripts/catalogo_de_datos.py --escribir
 paso "catalogo de servicios" python3 -I scripts/catalogo_de_servicios.py --escribir
 paso "Kong" python3 scripts/generar_gateway.py
 paso "compose de Coolify" python3 scripts/generar_compose.py --coolify
+paso "esquemas de eventos" python3 scripts/registrar_esquemas.py extraer
 paso "coleccion de Postman" python3 scripts/generar_postman.py
 paso "catalogo de operaciones" python3 scripts/generar_catalogo_operaciones.py
 if [ "$rapido" = 0 ]; then

@@ -209,6 +209,12 @@ jobs:
           python3 scripts/verificar_eventos_sin_oyente.py --self-test
           python3 scripts/verificar_eventos_sin_oyente.py
 
+      # El esquema de cada evento sale del codigo. Sin este paso quedaban viejos: 36 de 242 no decian lo que se publica.
+      - name: 6b8 · registrar_esquemas.py — cada evento cumple el esquema publicado
+        run: |
+          python3 -I scripts/test_registrar_esquemas.py
+          python3 scripts/registrar_esquemas.py extraer --verificar
+
       # Un control que da verde sin mirar es peor que no tenerlo: a cada uno se le pone una falla y tiene que dar rojo.
       - name: 6b7 · test_controles_en_rojo.py — cada control ve la falla que busca
         run: |

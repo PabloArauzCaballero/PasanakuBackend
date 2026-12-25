@@ -1,19 +1,37 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "nucleo_financiero.retencion_liberada",
-  "description": "Carga de aportaya.nucleo_financiero.retencion_liberada. Extraido de: servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/CU13RetenerSaldo.java",
+  "description": "Carga de aportaya.nucleo_financiero.retencion_liberada. Escrito a mano (la carga no es un Map.of unico): servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/CuerpoDelCierre.java",
   "type": "object",
   "properties": {
+    "cerradaEn": {
+      "type": "string"
+    },
     "cuentaBilleteraId": {
       "type": "string"
     },
     "monto": {
       "type": "string"
+    },
+    "motivo": {
+      "type": "string"
+    },
+    "referenciaId": {
+      "type": "string"
+    },
+    "referenciaTipo": {
+      "type": "string"
+    },
+    "retencionId": {
+      "type": "string"
     }
   },
   "required": [
+    "cerradaEn",
     "cuentaBilleteraId",
-    "monto"
+    "monto",
+    "motivo",
+    "retencionId"
   ],
   "additionalProperties": false
 }
