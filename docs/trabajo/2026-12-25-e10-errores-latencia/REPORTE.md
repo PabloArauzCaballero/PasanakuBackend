@@ -50,6 +50,8 @@ ninguna
 - El guardián `sin-acciones-ajenas.spec.ts` del sitio ahora admite una escritura, con archivo y ruta exactos: el registro de errores.
 
 ## Riesgos residuales
+- Los errores que Kong corta por IP se pierden **sin contarse**: no entran en la métrica ni en el aviso de la pantalla.
+- Se recuerdan 50 versiones por error. Quien mande 50 inventadas puede provocar un «Reapareció» de más.
 - El tope por IP se verificó en la configuración generada, no con Kong corriendo. Una red compartida reparte ese tope entre todos.
 - Con la base caída, cada envío ocupa al servidor 30 s antes de fallar. Lo acotan los topes de frecuencia; se revisa en H5.
 - Los códigos compilados abrevian nombres y sin su build no se leen los pasos.

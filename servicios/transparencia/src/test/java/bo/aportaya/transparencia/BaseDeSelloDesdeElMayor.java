@@ -38,6 +38,10 @@ abstract class BaseDeSelloDesdeElMayor extends BaseDeTransparencia {
     protected static final java.util.concurrent.atomic.AtomicBoolean RECHAZA =
             new java.util.concurrent.atomic.AtomicBoolean();
 
+    /** Cuanto tarda el mayor: con demora, dos avisos a la vez leen la misma punta de la cadena. */
+    protected static final java.util.concurrent.atomic.AtomicLong DEMORA_MS =
+            new java.util.concurrent.atomic.AtomicLong();
+
     protected HttpServer mayor;
     protected HttpServer aportes;
     protected final AtomicInteger asientos = new AtomicInteger(8);
@@ -45,6 +49,7 @@ abstract class BaseDeSelloDesdeElMayor extends BaseDeTransparencia {
     @AfterEach
     void apagar() {
         RECHAZA.set(false);
+        DEMORA_MS.set(0);
         if (mayor != null) {
             mayor.stop(0);
         }
@@ -67,6 +72,7 @@ abstract class BaseDeSelloDesdeElMayor extends BaseDeTransparencia {
         var servidor = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         servidor.createContext(prefijo, intercambio -> {
             String grupo = intercambio.getRequestURI().getPath().split("/")[3];
+            java.util.concurrent.locks.LockSupport.parkNanos(DEMORA_MS.get() * 1_000_000);
             String consulta = intercambio.getRequestURI().getRawQuery();
             // Como los duenos reales (AP-CU72-08 y AP-CU72-10): un doble que aceptaba cualquier ventana escondio que
             // ningun grupo nuevo se sellaba.
@@ -82,6 +88,7 @@ abstract class BaseDeSelloDesdeElMayor extends BaseDeTransparencia {
             intercambio.getResponseBody().write(bytes);
             intercambio.close();
         });
+        servidor.setExecutor(java.util.concurrent.Executors.newCachedThreadPool());
         servidor.start();
         return servidor;
     }
@@ -133,7 +140,11 @@ abstract class BaseDeSelloDesdeElMayor extends BaseDeTransparencia {
         beans.addBean("mayor", adaptador);
         var desdeElMayor = new CU72SellarDesdeElMayor(bloqueCU, beans.getBeanProvider(HechosDelMayor.class));
         return new CU72SellarAlRecaudarseElPeriodo(
-                new Datos(dsl), new CadenaRepositorio(), desdeElMayor, Reloj.delSistema());
+                new Datos(dsl),
+                new CadenaRepositorio(),
+                desdeElMayor,
+                Reloj.delSistema(),
+                java.time.Duration.ofSeconds(45));
     }
 
     protected int bloquesDe(UUID grupo) {

@@ -1,4 +1,4 @@
-> **AVANCE: 8 / 8 — 100 %.**
+> **AVANCE: 11 / 11 — 100 %.**
 
 # Reporte — Los grupos nuevos vuelven a sellar su historia (E10)
 
@@ -16,6 +16,9 @@
 | H1.S2.M1 | Un pedido rechazado sale como 422 `AP-CU72-04`, con el código del dueño, y no se reintenta | Kafka real | PASS |
 | H1.S2.M2 | Los avisos que cayeron se recuperan, con [procedimiento](../../operacion/reproceso-cola-muerta.md) | Kafka real | PASS |
 | H1.S2.M3 | Lo que llega tarde entra en el bloque siguiente; un aviso del futuro no tapa lo que venga; un sello a mano no hace repetir ni saltear | `SelloTardioResilienciaTest`, 6/0 con el núcleo real | PASS |
+| H1.S2.M4 | Un control diario encuentra asientos sin sellar en cualquier grupo y los publica en una métrica y un WARN | núcleo real | PASS |
+| H1.S2.M5 | Dos avisos a la vez terminan bien los dos; ninguno va a la cola muerta | Kafka real | PASS |
+| H1.S2.M6 | A mano se exige `asientoId`; un bloque sellado con el orden anterior verifica | web y PostgreSQL | PASS |
 
 ## A medias
 ninguna
@@ -33,6 +36,8 @@ ninguna
 - Dueño apagado: 503, sin bloque; al volver, el mismo aviso sella (`SelloAlRecaudarseElPeriodoResilienciaTest`).
 
 ## No cubierto
+- **Un bloque sellado antes de este cambio con asientos del mismo instante sigue figurando roto.** Ya pasaba y no se
+  puede corregir sin reescribir la cadena. No se buscó si hay alguno en TEST.
 - TEST: no se tocó. El reproceso se probó con un aviso creado por la prueba, no con los siete que encontró T2.
 - `garantia` y `entregas` como procesos reales: sus avisos usan el mismo camino, con el mayor doblado.
 - Los 5.000 hechos que declara el contrato como máximo por respuesta: no se midió un grupo tan grande.
@@ -46,9 +51,12 @@ ninguna
 ## Riesgos residuales
 - **Orden de despliegue:** primero el núcleo. Al revés, el 404 se toma como «no contestó» y los avisos esperan en la cola muerta.
 - Un aviso sin asientos nuevos en su ventana (`AP-CU72-06`) sigue yendo a la cola muerta, como antes.
-- **Un asiento que aparece después del último aviso de un grupo cerrado no se sella solo**, y nada avisa. Hay una consulta
-  para encontrarlo en el procedimiento; un control periódico queda propuesto.
-- Un sello a mano cuyos hechos no traen `asientoId` no se reconoce como el mismo asiento: el aviso siguiente lo sella otra vez.
+- **Un asiento posterior al último aviso de un grupo cerrado se detecta, pero no se sella solo**: lo sella una persona.
+  Hacerlo automático queda para otro PR. La detección espera 75 días (supuesto: período bimensual más gracia).
+- La métrica necesita una alarma; es de E6.
+- Si el asiento de un aviso tarda más de 45 s en llegar al mayor, el aviso termina bien sin él. Lo recoge el sello siguiente
+  o el control diario.
+- El control compara cantidades: un asiento inventado en un sello a mano podría tapar otro que falta.
 - Cada sello relee la historia del grupo. Son cientos de asientos; no se midió con miles.
 - Los bloques viejos no se tocan y la verificación no cambió: el que verificaba, verifica. Uno con asientos del mismo
   instante ya figuraba roto y sigue así.

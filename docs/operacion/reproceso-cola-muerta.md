@@ -89,7 +89,9 @@ Hasta el arreglo, el primer sello de **todo** grupo fallaba y su aviso quedaba e
     group by a.grupo_id;
    ```
    Es normal que aparezcan los del período en curso. Los de un grupo **cerrado** no se sellan solos, porque no llega otro
-   aviso: sellarlos a mano. Se corre con un usuario de solo lectura; ningún servicio lee el esquema de otro.
+   aviso: sellarlos a mano con `POST /reputacion/bloques/desde-el-mayor`. El control diario hace esta cuenta solo (04:25 de
+   La Paz), deja un WARN con los grupos y publica `aportaya_transparencia_control_del_sello_asientos_sin_sellar` y
+   `..._ultimo_exito_epoch_segundos`. Mira lo que tiene más de 75 días. Se corre con un usuario de solo lectura; ningún servicio lee el esquema de otro.
 5. Verificar la cadena de un grupo con `GET /publico/grupos/{grupoId}/verificacion`.
 
 Reprocesar más de una vez no repite bloques: la marca se toma por período, entrega o disolución, y una ventana ya sellada se

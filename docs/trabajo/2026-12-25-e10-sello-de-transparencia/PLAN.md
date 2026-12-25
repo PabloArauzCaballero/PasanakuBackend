@@ -35,4 +35,7 @@
 |---|---|---|---|---|
 | H1.S2.M1 | Un pedido rechazado se dice como tal y no se reintenta | 4xx del dueño: 422 con su código y directo a la cola muerta | prueba con Kafka | HECHO |
 | H1.S2.M3 | Un asiento que llega tarde, un aviso con fecha futura y un sello a mano no dejan asientos afuera ni repetidos (revisión previa de R3) | Cada asiento queda en un solo bloque | `SelloTardioResilienciaTest` | HECHO |
+| H1.S2.M4 | Un control diario encuentra asientos sin bloque en cualquier grupo, también cerrado o nunca sellado | Los cuenta en una métrica y un WARN; si no pudo preguntar, no dice «cero» | `ControlDeAsientosSinSellarResilienciaTest`, `ControlDiarioDelSelloTest` | HECHO |
+| H1.S2.M5 | El aviso que pierde contra otro termina bien, sin ir a la cola muerta | Dos avisos a la vez con Kafka real: cero en las dos colas | `SelloDesdeLaColaMuertaResilienciaTest` | HECHO |
+| H1.S2.M6 | A mano, un hecho del mayor lleva su asiento; un bloque viejo sigue verificando | 422 sin él; íntegra | `SellarCadenaWebTest`, `SelloTardioResilienciaTest` | HECHO |
 | H1.S2.M2 | Los eventos que ya cayeron se reprocesan sin repetir bloques, con procedimiento escrito | Reproceso dos veces: un bloque | prueba y runbook | HECHO |

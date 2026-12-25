@@ -59,4 +59,33 @@ class HechosRechazadosYPrimeroPorHttpTest extends BaseDeHechosDelMayorPorHttp {
         mayor.estado = 404;
         assertThat(a.primero(CON_ASIENTOS)).as("el nucleo todavia sin la ruta").isEmpty();
     }
+
+    @Test
+    @DisplayName("CONTEO · el ejemplo del pacto; 403, 500, JSON roto o un conteo ilegible → vacio, nunca «ninguno»")
+    void conteo() throws Exception {
+        adaptador(SERVICIO, ConfiguracionDeCircuito.porOmision());
+        var c = new ConteoDeHechosPorHttp(
+                org.springframework.web.client.RestClient.builder(),
+                mayor.url(),
+                ConfiguracionDeCircuito.porOmision(),
+                SERVICIO);
+        String bueno = ejemplo("transparencia-nucleo-financiero-conteo-de-hechos", "con-grupos");
+        mayor.cuerpo = bueno;
+        assertThat(c.pagina(DESDE, java.util.Optional.of(CON_ASIENTOS), 500).orElseThrow())
+                .containsExactly(java.util.Map.entry(CON_ASIENTOS, 3), java.util.Map.entry(SIN_ASIENTOS, 1));
+        assertThat(java.net.URLDecoder.decode(mayor.consulta.get(), java.nio.charset.StandardCharsets.UTF_8))
+                .isEqualTo("limite=500&antesDe=2026-12-01T00:00Z&despuesDe=" + CON_ASIENTOS);
+        for (String malo :
+                new String[] {"no es json", "{}", bueno.replace(":3", ":\"3\""), bueno.replace("f72", "x")}) {
+            mayor.cuerpo = malo;
+            assertThat(c.pagina(DESDE, java.util.Optional.empty(), 500))
+                    .as(malo)
+                    .isEmpty();
+        }
+        mayor.cuerpo = bueno;
+        for (int estado : new int[] {403, 500}) {
+            mayor.estado = estado;
+            assertThat(c.pagina(DESDE, java.util.Optional.empty(), 500)).isEmpty();
+        }
+    }
 }

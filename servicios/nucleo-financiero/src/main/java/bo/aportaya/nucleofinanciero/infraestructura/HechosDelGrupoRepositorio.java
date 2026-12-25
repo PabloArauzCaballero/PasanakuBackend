@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarHechosDelGrupo.Asiento;
+import bo.aportaya.nucleofinanciero.aplicacion.ConsultarHechosDelGrupo.Conteo;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarHechosDelGrupo.PorMoneda;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -43,6 +44,23 @@ public class HechosDelGrupoRepositorio {
                 .and(DSL.field("estado", String.class).ne("BORRADOR"))
                 .and(DSL.field("origen_tipo", String.class).in(ORIGENES_SELLABLES))
                 .fetchOptional(primera);
+    }
+
+    /** Cuantos hechos sellables tiene cada grupo antes de {@code antesDe}, por grupo y de a paginas. */
+    public List<Conteo> porGrupo(DSLContext dsl, OffsetDateTime antesDe, Optional<UUID> despuesDe, int limite) {
+        var grupo = DSL.field("grupo_id", UUID.class);
+        var cuantos = DSL.count().as("cuantos");
+        return dsl.select(grupo, cuantos)
+                .from(DSL.table(DSL.name(ESQUEMA, "asiento_contable")))
+                .where(grupo.isNotNull())
+                .and(despuesDe.map(grupo::gt).orElse(DSL.noCondition()))
+                .and(DSL.field("estado", String.class).ne("BORRADOR"))
+                .and(DSL.field("origen_tipo", String.class).in(ORIGENES_SELLABLES))
+                .and(DSL.field("fecha", OffsetDateTime.class).lt(antesDe))
+                .groupBy(grupo)
+                .orderBy(grupo)
+                .limit(limite)
+                .fetch(f -> new Conteo(f.get(grupo), f.get(cuantos)));
     }
 
     public List<Asiento> deLosAsientos(DSLContext dsl, UUID grupoId, OffsetDateTime desde, OffsetDateTime hasta) {

@@ -31,6 +31,7 @@
 #   AP-CU72-07 a AP-CU72-10: no salen de aca. Los responden nucleo-financiero (07 solo servicio, AP-CU72-08 periodo) y
 #               aportes (AP-CU72-09 solo servicio, AP-CU72-10 periodo); llegan como detalle de AP-CU72-04
 #   AP-CU72-11  PERIODO_FUTURO       · a mano solo se sella lo que ya ocurrio
+#   AP-CU72-12  HECHO_SIN_ASIENTO    · un hecho del mayor sin campos.asientoId
 #   AP-CU72-04  HECHOS_RECHAZADOS    · el mayor o aportes rechazaron el pedido: reintentar no lo arregla
 #
 # CU-73 · Verificar la cadena de transparencia
@@ -1104,7 +1105,8 @@ components:
           additionalProperties: { type: string }
           description: >-
             Todo como cadena, y las claves se ordenan al serializar. Un hash solo sirve
-            si dos implementaciones producen el mismo.
+            si dos implementaciones producen el mismo. PAGO, ENTREGA y COBERTURA llevan `asientoId`, el asiento del
+            mayor (AP-CU72-12).
         ocurridoEn: { type: string, format: date-time }
     EntradaSellado:
       type: object

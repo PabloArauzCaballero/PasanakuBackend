@@ -56,6 +56,18 @@ public class ConsultarHechosDelGrupo {
         return datos.conContexto(ctx, dsl -> hechos.primero(dsl, grupoId));
     }
 
+    /**
+     * Cuantos hechos sellables tiene cada grupo, para que transparencia encuentre los que quedaron sin sello. De a paginas
+     * por grupo: {@code despuesDe} es el ultimo de la anterior.
+     */
+    @Transactional(readOnly = true)
+    public List<Conteo> porGrupo(OffsetDateTime antesDe, Optional<UUID> despuesDe, int limite, ContextoSesion ctx) {
+        ReglasDeEjecucion.exigirServicio(ctx, SERVICIO_TRANSPARENCIA, CodigoError.de(72, 7));
+        return datos.conContexto(ctx, dsl -> hechos.porGrupo(dsl, antesDe, despuesDe, limite));
+    }
+
+    public record Conteo(UUID grupoId, int hechos) {}
+
     /** Un asiento del grupo con sus importes por moneda; el repositorio lo arma y la web lo publica. */
     public record Asiento(
             UUID id,

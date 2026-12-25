@@ -69,9 +69,10 @@ public class CU72SellarDesdeElMayor {
      * mayor despues de que se leyo su ventana; sin volver a mirar quedaria fuera de todo sello y nadie lo sabria. Se relee
      * la historia del grupo (unos cientos de asientos) y entra lo que no este en ningun bloque, con su fecha verdadera.
      *
+     * @return vacio si el grupo tiene asientos y todos los que caen antes de {@code hasta} ya estan sellados
      * @param yaSellados se consulta DESPUES de leer el mayor: si otro aviso sello en el medio, {@code sellarSinPisar} lo nota
      */
-    public SalidaBloque sellarAlDia(
+    public Optional<SalidaBloque> sellarAlDia(
             UUID grupoId,
             String motivo,
             Optional<OffsetDateTime> selladoHasta,
@@ -85,7 +86,7 @@ public class CU72SellarDesdeElMayor {
         OffsetDateTime desde = selladoHasta.orElse(inicio);
         OffsetDateTime tope = hasta.truncatedTo(ChronoUnit.MICROS);
         if (!tope.isAfter(desde)) {
-            throw sinHechos();
+            throw sinHechos(); // el primer asiento del grupo es posterior al aviso
         }
         var ventana = leerPorTramos(grupoId, desde, tope);
         var atras = leerPorTramos(grupoId, inicio, desde);
@@ -94,14 +95,15 @@ public class CU72SellarDesdeElMayor {
         int tardios = hechos.size();
         hechos.addAll(sinSellar(ventana.hechos(), sellados));
         if (hechos.isEmpty()) {
-            throw sinHechos();
+            return Optional.empty();
         }
         int excepciones = ventana.excepcionesDeConciliacionAbiertas();
         if (tardios > 0) {
             BITACORA.warn("grupo {}: {} asiento(s) de un periodo ya sellado entran en este bloque", grupoId, tardios);
             excepciones += atras.excepcionesDeConciliacionAbiertas();
         }
-        return sello.sellarSinPisar(new EntradaBloque(grupoId, motivo, hechos, desde, tope, excepciones), ctx);
+        return Optional.of(
+                sello.sellarSinPisar(new EntradaBloque(grupoId, motivo, hechos, desde, tope, excepciones), ctx));
     }
 
     private static List<CU72SellarBloque.Hecho> sinSellar(List<CU72SellarBloque.Hecho> hechos, Set<String> sellados) {

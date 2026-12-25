@@ -105,4 +105,44 @@ class PrimerHechoPactoWebTest {
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(hechos);
     }
+
+    @Test
+    @DisplayName("conteo por grupo: responde el ejemplo de su pacto; 401, 403 y limite fuera de rango 400")
+    void conteo() throws Exception {
+        String ruta = "/contabilidad/hechos/conteo-por-grupo";
+        mvc.perform(get(ruta).param("antesDe", "2026-12-01T00:00:00Z")).andExpect(status().isUnauthorized());
+        for (String rol : new String[] {"SERVICIO_ERP", "CONTABILIDAD", "BACKOFFICE", "PARTICIPANTE"}) {
+            mvc.perform(get(ruta).param("antesDe", "2026-12-01T00:00:00Z").with(Sesiones.como(rol)))
+                    .andExpect(status().isForbidden());
+        }
+        for (String limite : new String[] {"0", "501"}) {
+            mvc.perform(get(ruta)
+                            .param("antesDe", "2026-12-01T00:00:00Z")
+                            .param("limite", limite)
+                            .with(Sesiones.como("SERVICIO_TRANSPARENCIA")))
+                    .andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(hechos);
+
+        when(hechos.porGrupo(any(), any(), org.mockito.ArgumentMatchers.eq(500), any()))
+                .thenReturn(java.util.List.of(
+                        new ConsultarHechosDelGrupo.Conteo(UUID.fromString("f7200000-0000-4000-8000-000000000001"), 3),
+                        new ConsultarHechosDelGrupo.Conteo(
+                                UUID.fromString("f7200000-0000-4000-8000-000000000002"), 1)));
+        String cuerpo = mvc.perform(get(ruta)
+                        .param("antesDe", "2026-12-01T00:00:00Z")
+                        .with(Sesiones.como("SERVICIO_TRANSPARENCIA")))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        Path p = Path.of("").toAbsolutePath();
+        String conteo = "contratos/pactos/transparencia-nucleo-financiero-conteo-de-hechos.json";
+        while (!Files.isRegularFile(p.resolve(conteo))) {
+            p = p.getParent();
+        }
+        assertThat(json.readTree(cuerpo))
+                .isEqualTo(json.readTree(Files.readString(p.resolve(conteo), StandardCharsets.UTF_8))
+                        .at("/interacciones/0/respuesta/ejemplo"));
+    }
 }

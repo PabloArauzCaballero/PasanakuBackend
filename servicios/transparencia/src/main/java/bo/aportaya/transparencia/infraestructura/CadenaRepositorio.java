@@ -59,6 +59,21 @@ public class CadenaRepositorio {
                 .intoSet("asiento", String.class);
     }
 
+    /** Cuantos asientos distintos del mayor, anteriores a {@code antesDe}, estan sellados en cada grupo pedido. */
+    public Map<UUID, Integer> cuantosAsientosSellados(DSLContext dsl, Set<UUID> grupos, OffsetDateTime antesDe) {
+        return dsl.fetch(
+                        """
+                        select b.grupo_id, count(distinct r.resumen_publico ->> 'asientoId')::int as n
+                          from transparencia.bloque_transparencia b
+                          join transparencia.registro_sellado r on r.bloque_id = b.id
+                         where b.grupo_id = any(?::uuid[]) and r.ocurrido_en < ?::timestamptz
+                         group by b.grupo_id
+                        """,
+                        (Object) grupos.toArray(new UUID[0]),
+                        antesDe)
+                .intoMap(f -> f.get("grupo_id", UUID.class), f -> f.get("n", Integer.class));
+    }
+
     public UUID sellarBloque(
             DSLContext dsl,
             UUID grupoId,

@@ -27,6 +27,13 @@ aportaya:
     # (F1.L5.M22; ENTREGA y DISOLUCION, l3l5 H1.S2.M14). ENCENDIDO por omision: apagado, el sello
     # vuelve a depender de que una persona lo pida.
     consumo-habilitado: ${SELLO_POR_PERIODO_CONSUMO_HABILITADO:true}
+    # Un aviso puede llegar antes que su asiento al mayor. Pasado esto, si el grupo ya tiene bloques y no hay nada nuevo,
+    # el aviso termina bien. Menos que los 61 s de reintentos: si no, terminaria en la cola muerta.
+    espera-de-asientos: PT45S
+    control:
+      cron: "0 25 4 * * *"
+      # Lo mas nuevo que esto espera a su periodo. El mas largo es BIMENSUAL (62 dias) mas los dias de gracia. Supuesto.
+      margen: P75D
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
   jwt:

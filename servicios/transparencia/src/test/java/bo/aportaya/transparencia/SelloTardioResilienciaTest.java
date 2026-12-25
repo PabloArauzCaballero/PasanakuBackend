@@ -5,6 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.transparencia.aplicacion.CU72SellarBloque.EntradaBloque;
 import bo.aportaya.transparencia.aplicacion.CU72SellarBloque.Hecho;
+import bo.aportaya.transparencia.dominio.CadenaDeBloques;
+import bo.aportaya.transparencia.dominio.ContenidoCanonico;
+import bo.aportaya.transparencia.infraestructura.CadenaRepositorio;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
@@ -128,5 +131,57 @@ class SelloTardioResilienciaTest extends BaseDeSelloContraServiciosReales {
                                 0),
                         contextoDeSistema())))
                 .hasMessageContaining("futuro");
+    }
+
+    @Test
+    @DisplayName("un bloque sellado con el orden anterior (por numero de asiento, ids al azar) sigue verificando")
+    void bloqueViejo() {
+        UUID grupo = fixtura.grupo();
+        OffsetDateTime desde = AHORA.minusDays(30);
+        OffsetDateTime hasta = AHORA.minusDays(10);
+        var hojas = new java.util.ArrayList<String>();
+        var contenidos = new java.util.ArrayList<String>();
+        for (int i = 1; i <= 5; i++) {
+            contenidos.add(ContenidoCanonico.serializar(
+                    Map.of("numero", "" + i, "asientoId", UUID.randomUUID().toString())));
+            hojas.add(CadenaDeBloques.sha256(contenidos.get(i - 1)));
+        }
+        String raiz = CadenaDeBloques.raizMerkle(hojas);
+        String hash = CadenaDeBloques.hashDelBloque(
+                CadenaDeBloques.PRIMER_NUMERO,
+                CadenaDeBloques.GENESIS,
+                raiz,
+                ContenidoCanonico.instante(desde),
+                ContenidoCanonico.instante(hasta));
+        var cadenas = new CadenaRepositorio();
+        transaccion.executeWithoutResult(t -> {
+            UUID bloque = cadenas.sellarBloque(
+                    dsl,
+                    grupo,
+                    CadenaDeBloques.PRIMER_NUMERO,
+                    CadenaDeBloques.GENESIS,
+                    raiz,
+                    hash,
+                    5,
+                    desde,
+                    hasta,
+                    hasta);
+            for (int i = 0; i < 5; i++) {
+                cadenas.sellarRegistro(
+                        dsl,
+                        UUID.randomUUID(),
+                        bloque,
+                        "PAGO",
+                        UUID.randomUUID(),
+                        hojas.get(i),
+                        contenidos.get(i),
+                        desde.plusDays(i + 1));
+            }
+        });
+        assertThat(integra(grupo)).isTrue();
+
+        asiento(grupo, AHORA.minusDays(2), "PAGO", "100.00");
+        avisar(grupo, AHORA.minusDays(1));
+        assertThat(integra(grupo)).as("con un bloque nuevo encima").isTrue();
     }
 }

@@ -9,6 +9,7 @@ import bo.aportaya.transparencia.aplicacion.CU72SellarAlRecaudarseElPeriodo.Peri
 import bo.aportaya.transparencia.aplicacion.CU72SellarDesdeElMayor;
 import bo.aportaya.transparencia.dominio.puertos.HechosDelMayor;
 import bo.aportaya.transparencia.infraestructura.CadenaRepositorio;
+import bo.aportaya.transparencia.infraestructura.clientes.ConteoDeHechosPorHttp;
 import bo.aportaya.transparencia.infraestructura.clientes.HechosDelMayorPorHttp;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
@@ -48,6 +49,7 @@ abstract class BaseDeSelloContraServiciosReales extends BaseDeTransparencia {
     private static ServicioReal aportes;
     protected static CU72SellarAlRecaudarseElPeriodo sellar;
     protected static HechosDelMayorPorHttp duenos;
+    protected static ConteoDeHechosPorHttp conteo;
     private static UUID caja;
     private static UUID pasivo;
 
@@ -88,6 +90,11 @@ abstract class BaseDeSelloContraServiciosReales extends BaseDeTransparencia {
                 aportes.url(),
                 ConfiguracionDeCircuito.porOmision(),
                 CredencialDeServicio.fija(token(clave)));
+        conteo = new ConteoDeHechosPorHttp(
+                RestClient.builder().requestFactory(fabrica),
+                nucleo.url(),
+                ConfiguracionDeCircuito.porOmision(),
+                CredencialDeServicio.fija(token(clave)));
 
         var beans = new StaticListableBeanFactory();
         beans.addBean("mayor", duenos);
@@ -95,7 +102,8 @@ abstract class BaseDeSelloContraServiciosReales extends BaseDeTransparencia {
                 new Datos(dsl),
                 new CadenaRepositorio(),
                 new CU72SellarDesdeElMayor(bloqueCU, beans.getBeanProvider(HechosDelMayor.class)),
-                Reloj.delSistema());
+                Reloj.delSistema(),
+                java.time.Duration.ofSeconds(45));
         caja = cuenta("ACTIVO", "DEUDORA");
         pasivo = cuenta("PASIVO", "ACREEDORA");
     }

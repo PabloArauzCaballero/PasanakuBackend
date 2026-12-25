@@ -50,6 +50,7 @@ normas: [Transparencia, integridad de la evidencia, ISO 27001 A.5.33]
 | 1a | Es el primer bloque del grupo | Arranca en el primer asiento que el mayor tiene de ese grupo |
 | 1b | La ventana pasa los 366 días que aceptan el mayor y aportes | Se lee en tramos contiguos y se sella un solo bloque |
 | 1c | Un asiento aparece en el mayor después de sellada su ventana | Entra en el bloque siguiente, con su fecha verdadera, y queda un aviso en el registro del servidor |
+| 1e | Un asiento queda sin sellar porque su grupo ya no recibe avisos | El control diario lo cuenta y avisa a operaciones |
 | 1d | El aviso trae una fecha futura | Se sella hasta el momento actual |
 | — | Dos avisos del mismo grupo a la vez | Uno sella; el otro se rechaza, se reintenta y sigue desde donde quedó la cadena |
 | — | Sellado concurrente del mismo grupo | `UNIQUE (grupo_id, numero_bloque)` lo impide (`R-REP-04`) |
@@ -89,6 +90,7 @@ export const ErroresCU72 = {
   SOLO_SERVICIO_APORTES:   'AP-CU72-09',   // lo responde aportes
   PERIODO_APORTES:         'AP-CU72-10',   // lo responde aportes
   PERIODO_FUTURO:          'AP-CU72-11',
+  HECHO_SIN_ASIENTO:       'AP-CU72-12',
 } as const
 ```
 
@@ -104,6 +106,7 @@ export const ErroresCU72 = {
 | `SOLO_SERVICIO_APORTES` | Pide las excepciones alguien que no es `SERVICIO_TRANSPARENCIA` |
 | `PERIODO_APORTES` | Período invertido o de más de 366 días |
 | `PERIODO_FUTURO` | Se quiere sellar a mano hasta una fecha que todavía no llegó |
+| `HECHO_SIN_ASIENTO` | A mano, un hecho `PAGO`, `ENTREGA` o `COBERTURA` sin su `asientoId` |
 | `HECHOS_RECHAZADOS` | El mayor o aportes rechazaron el pedido: 422, no se reintenta |
 
 ## Descomposición atómica

@@ -6,9 +6,11 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.transparencia.infraestructura.CadenaRepositorio;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,14 +48,20 @@ public class CU72SellarAlRecaudarseElPeriodo {
     private final CadenaRepositorio cadenas;
     private final CU72SellarDesdeElMayor sello;
     private final Reloj reloj;
+    private final Duration esperaDeAsientos;
     private final Consumidos consumidos = new Consumidos("transparencia");
 
     public CU72SellarAlRecaudarseElPeriodo(
-            Datos datos, CadenaRepositorio cadenas, CU72SellarDesdeElMayor sello, Reloj reloj) {
+            Datos datos,
+            CadenaRepositorio cadenas,
+            CU72SellarDesdeElMayor sello,
+            Reloj reloj,
+            @Value("${aportaya.sello-por-periodo.espera-de-asientos}") Duration esperaDeAsientos) {
         this.datos = datos;
         this.cadenas = cadenas;
         this.sello = sello;
         this.reloj = reloj;
+        this.esperaDeAsientos = esperaDeAsientos;
     }
 
     @Transactional
@@ -107,7 +115,16 @@ public class CU72SellarAlRecaudarseElPeriodo {
                 hasta.isAfter(ahora) ? ahora : hasta,
                 () -> datos.conContexto(ctx, dsl -> cadenas.asientosSellados(dsl, grupoId)),
                 ctx);
-        return new Salida(Resultado.SELLADO, bloque.bloqueId());
+        if (bloque.isPresent()) {
+            return new Salida(Resultado.SELLADO, bloque.get().bloqueId());
+        }
+        // Nada nuevo. Si el aviso es de recien, su asiento puede estar en camino: se reintenta. Si no, otro aviso ya
+        // sello
+        // lo suyo (dos a la vez) y esto termino bien; lo que apareciera despues lo recoge el sello siguiente.
+        if (hasta.plus(esperaDeAsientos).isAfter(ahora)) {
+            throw CU72SellarDesdeElMayor.sinHechos();
+        }
+        return new Salida(Resultado.YA_SELLADO, null);
     }
 
     /** Lo que dice el pacto {@code aportes-transparencia-periodo-recaudado}: sin importes ni datos de personas. */
@@ -130,7 +147,8 @@ public class CU72SellarAlRecaudarseElPeriodo {
     public enum Resultado {
         SELLADO,
         DUPLICADO,
-        YA_CUBIERTO
+        YA_CUBIERTO,
+        YA_SELLADO
     }
 
     public record Salida(Resultado resultado, UUID bloqueId) {}

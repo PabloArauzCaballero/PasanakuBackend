@@ -251,4 +251,31 @@ class HechosDelGrupoRepositorioTest extends BaseDeBilletera {
         assertThatThrownBy(() -> comoServicio.execute(t -> consulta.primero(grupo, erp)))
                 .isInstanceOf(ErrorDeNegocio.class);
     }
+
+    @Test
+    @DisplayName("conteo por grupo: solo sellables anteriores al corte, por grupo ascendente y a partir del cursor")
+    void porGrupo() {
+        UUID grupo = grupo();
+        UUID caja = contable.cuentaDeMovimiento(codigo(), "ACTIVO", "DEUDORA");
+        UUID pasivo = contable.cuentaDeMovimiento(codigo(), "PASIVO", "ACREEDORA");
+        asiento(grupo, DESDE, "CONFIRMADO", caja, pasivo, "1.00", "BOB");
+        asiento(grupo, DESDE.plusDays(1), "CONFIRMADO", caja, pasivo, "1.00", "BOB");
+        asiento(grupo, DESDE.plusDays(2), "CONFIRMADO", caja, pasivo, "1.00", "BOB");
+        asiento(grupo, DESDE, "BORRADOR", caja, pasivo, "1.00", "BOB");
+        asientoDe("AJUSTE", grupo, DESDE, "CONFIRMADO", null, new Pata(caja, pasivo, "1.00", "BOB"));
+        var corte = DESDE.plusDays(2);
+
+        List<ConsultarHechosDelGrupo.Conteo> todos =
+                comoServicio.execute(t -> consulta.porGrupo(corte, Optional.empty(), 500, transparencia()));
+        assertThat(todos).contains(new ConsultarHechosDelGrupo.Conteo(grupo, 2));
+        assertThat(todos).extracting(c -> c.grupoId().toString()).isSorted();
+        List<ConsultarHechosDelGrupo.Conteo> despues =
+                comoServicio.execute(t -> consulta.porGrupo(corte, Optional.of(grupo), 500, transparencia()));
+        assertThat(despues).extracting(ConsultarHechosDelGrupo.Conteo::grupoId).allSatisfy(g -> assertThat(g.toString())
+                .isGreaterThan(grupo.toString()));
+        var erp = ContextoSesion.de(
+                UUID.randomUUID(), "SERVICIO_ERP", new Traza(UUID.randomUUID().toString()));
+        assertThatThrownBy(() -> comoServicio.execute(t -> consulta.porGrupo(corte, Optional.empty(), 1, erp)))
+                .isInstanceOf(ErrorDeNegocio.class);
+    }
 }
