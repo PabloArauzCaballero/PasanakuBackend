@@ -2,6 +2,9 @@ package bo.aportaya.nucleofinanciero;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.nucleofinanciero.dominio.ContenidoDeQr;
+import bo.aportaya.nucleofinanciero.dominio.DestinoDeConfirmacion;
+import bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -12,8 +15,8 @@ abstract class BaseDeNegocioPorQr extends BaseConRolReal {
     protected UUID negocio;
     protected UUID cajero;
 
-    /** La obligacion con aliados solo si nacio sin cuenta del plan: la base se comparte entre clases y se la devuelve igual. */
-    private UUID obligacionPrestada;
+    /** La que se le presta a la obligacion con aliados si nacio sin cuenta del plan: la base se comparte y se devuelve igual. */
+    private UUID cuentaPrestada;
 
     @BeforeEach
     void negocioActivo() {
@@ -21,8 +24,11 @@ abstract class BaseDeNegocioPorQr extends BaseConRolReal {
         var declarada = dslFixtura.fetchOne(
                 "SELECT cuenta_contable_id FROM nucleo_financiero.cuenta_billetera WHERE id = ?", obligacion);
         if (declarada.get(0) == null) {
-            obligacionPrestada = obligacion;
-            declarar(obligacion, contable.cuentaDeMovimiento("RC-5-" + codigoCorto(), "PASIVO", "ACREEDORA"));
+            cuentaPrestada = contable.cuentaDeMovimiento("RC-5-" + codigoCorto(), "PASIVO", "ACREEDORA");
+            dslFixtura.execute(
+                    "UPDATE nucleo_financiero.cuenta_billetera SET cuenta_contable_id = ? WHERE id = ?",
+                    cuentaPrestada,
+                    obligacion);
         }
         negocio = UUID.randomUUID();
         cajero = fixtura.usuario();
@@ -33,19 +39,12 @@ abstract class BaseDeNegocioPorQr extends BaseConRolReal {
     /** Como {@code BaseDeMayorDelSocio}: sin esto, otras clases verian al mismo socio repartido entre dos cuentas del plan. */
     @AfterEach
     void devolverLasBilleteras() {
-        if (obligacionPrestada != null) {
-            declarar(obligacionPrestada, null);
+        if (cuentaPrestada != null) {
+            // Todas las que la heredaron, tambien la del negocio de prueba.
             dslFixtura.execute(
-                    "UPDATE nucleo_financiero.cuenta_billetera SET cuenta_contable_id = NULL WHERE socio_comercial_id = ?",
-                    negocio);
+                    "UPDATE nucleo_financiero.cuenta_billetera SET cuenta_contable_id = NULL WHERE cuenta_contable_id = ?",
+                    cuentaPrestada);
         }
-    }
-
-    private void declarar(UUID billeteraDeSistema, UUID cuentaDelPlan) {
-        dslFixtura.execute(
-                "UPDATE nucleo_financiero.cuenta_billetera SET cuenta_contable_id = ? WHERE id = ?",
-                cuentaDelPlan,
-                billeteraDeSistema);
     }
 
     protected void activo(UUID socio) {
@@ -81,14 +80,39 @@ abstract class BaseDeNegocioPorQr extends BaseConRolReal {
         return enviar(persona, "/billetera/qr/lecturas", null, "{\"contenido\":\"" + contenido + "\"}");
     }
 
+    /** Con el segundo factor de ESTE pago, como lo manda la app. */
     protected Http pagar(UUID quien, UUID desde, String contenido, String monto, UUID clave) {
+        return pagarCon(quien, desde, contenido, monto, clave, confirmacion(quien, desde, contenido, monto, clave));
+    }
+
+    protected Http pagarCon(UUID quien, UUID desde, String contenido, String monto, UUID clave, String evidencia) {
+        String mfa = evidencia == null ? "" : ",\"evidenciaMfa\":\"" + evidencia + "\"";
         return enviar(
                 quien,
                 "/billetera/qr/pagos",
                 clave,
                 """
-                {"contenido":"%s","cuentaOrigenId":"%s","monto":{"monto":"%s","moneda":"BOB"}}"""
-                        .formatted(contenido, desde, monto));
+                {"contenido":"%s","cuentaOrigenId":"%s","monto":{"monto":"%s","moneda":"BOB"}%s}"""
+                        .formatted(contenido, desde, monto, mfa));
+    }
+
+    protected String confirmacion(UUID quien, UUID desde, String contenido, String monto, UUID clave) {
+        return identidad.ligada(
+                quien,
+                UUID.randomUUID(),
+                new LigaduraDeRetiro(desde, destinoDe(contenido), EscenarioDeRetiro.bob(monto), clave.toString())
+                        .huella());
+    }
+
+    /** El {@code destinoDeConfirmacion} que devuelve {@code leerQr}, tambien cuando ya no se puede leer (usado, suspendido). */
+    protected UUID destinoDe(String contenido) {
+        UUID qr = new ContenidoDeQr("clave-de-prueba-de-los-qr-internos-0001")
+                .verificar(contenido)
+                .orElseThrow();
+        UUID cobra = dslFixtura
+                .fetchOne("SELECT cuenta_billetera_id FROM nucleo_financiero.qr_transferencia WHERE id = ?", qr)
+                .get(0, UUID.class);
+        return DestinoDeConfirmacion.de(qr, cobra);
     }
 
     protected UUID cuentaDelNegocio() {

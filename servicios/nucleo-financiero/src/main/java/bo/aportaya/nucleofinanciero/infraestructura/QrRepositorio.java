@@ -146,4 +146,12 @@ public class QrRepositorio {
             return "DINAMICO".equals(modalidad);
         }
     }
+    /** Cuando ocurrio el pago, segun el libro: el reintento muestra la hora del original. */
+    public OffsetDateTime pagadoEn(DSLContext dsl, UUID transaccionId) {
+        return Datos.comoSistema(dsl, () -> dsl.select(DSL.field("ocurrida_en", OffsetDateTime.class))
+                .from(DSL.table(DSL.name("nucleo_financiero", "transaccion_billetera")))
+                .where(DSL.field("id", UUID.class).eq(transaccionId))
+                .fetchSingle()
+                .value1());
+    }
 }

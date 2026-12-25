@@ -135,7 +135,8 @@ class QrControllerWebTest {
                                 "****1234",
                                 Optional.of("almuerzo"),
                                 Optional.empty(),
-                                Optional.empty()),
+                                Optional.empty(),
+                                QR),
                         Optional.of(new CobroPorQr.Negocio(CUENTA, "Comercio Sintetico"))));
         mvc.perform(post("/billetera/qr/lecturas")
                         .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
@@ -197,7 +198,8 @@ class QrControllerWebTest {
                                 bob("50.00"),
                                 "****1234",
                                 Optional.empty(),
-                                bob("950.00")),
+                                bob("950.00"),
+                                OffsetDateTime.parse("2026-12-25T12:00:00Z")),
                         Optional.empty()));
         mvc.perform(post("/billetera/qr/pagos")
                         .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
@@ -208,6 +210,7 @@ class QrControllerWebTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.monto.monto").value("50.00"))
                 .andExpect(jsonPath("$.saldoDespues.monto").value("950.00"))
+                .andExpect(jsonPath("$.pagadoEn").value("2026-12-25T12:00:00Z"))
                 // Entre personas no hay negocio: el campo no viaja.
                 .andExpect(jsonPath("$.negocio").doesNotExist());
     }

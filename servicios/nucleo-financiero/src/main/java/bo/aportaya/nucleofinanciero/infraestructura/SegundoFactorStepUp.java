@@ -80,7 +80,7 @@ public class SegundoFactorStepUp implements SegundoFactor {
      */
     @Override
     public boolean verificado(UUID usuarioId, String factor) {
-        return jtiValido(usuarioId, factor, PROPOSITO_RETIRO, null)
+        return jtiValido(usuarioId, factor, PROPOSITO_RETIRO, null, exigirLigadura)
                 // Ultimo paso a proposito: todo lo anterior es gratis (sin escritura); el
                 // consumo es lo unico con efecto, y solo se paga si el resto ya paso.
                 .map(jti -> consumo.consumir(jti, usuarioId, PROPOSITO_RETIRO))
@@ -95,13 +95,20 @@ public class SegundoFactorStepUp implements SegundoFactor {
      */
     @Override
     public boolean verificadoPara(UUID usuarioId, String factor, LigaduraDeRetiro ligadura) {
-        return jtiValido(usuarioId, factor, PROPOSITO_RETIRO, ligadura)
+        return jtiValido(usuarioId, factor, PROPOSITO_RETIRO, ligadura, exigirLigadura)
                 .map(jti -> consumo.consumir(jti, usuarioId, PROPOSITO_RETIRO))
                 .orElse(false);
     }
 
+    /** La convivencia ({@code exigir-step-up-ligado=false}) es del retiro: lo nuevo nace exigiendo la ligadura. */
+    @Override
+    public java.util.Optional<Evidencia> evidenciaPara(UUID usuarioId, String factor, LigaduraDeRetiro ligadura) {
+        return jtiValido(usuarioId, factor, PROPOSITO_RETIRO, ligadura, true)
+                .map(jti -> new Evidencia(java.util.Optional.of(jti)));
+    }
+
     private java.util.Optional<UUID> jtiValido(
-            UUID usuarioId, String factor, String proposito, LigaduraDeRetiro esperada) {
+            UUID usuarioId, String factor, String proposito, LigaduraDeRetiro esperada, boolean ligaduraObligatoria) {
         if (factor == null || factor.isBlank()) {
             return java.util.Optional.empty();
         }
@@ -154,7 +161,7 @@ public class SegundoFactorStepUp implements SegundoFactor {
                 return java.util.Optional.empty();
             }
         } else if (ligada == null) {
-            if (exigirLigadura) {
+            if (ligaduraObligatoria) {
                 BITACORA.warn("Evidencia MFA rechazada: no esta ligada a este retiro");
                 return java.util.Optional.empty();
             }

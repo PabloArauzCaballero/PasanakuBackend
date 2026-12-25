@@ -50,8 +50,9 @@ normas: [UIF art. 53 inc. g, límites BCB]
 
 1. El negocio (ADMIN o VENTAS, socio ACTIVO) emite su QR: estático para el mostrador o dinámico con importe.
 2. La persona lo lee y ve el nombre verificado del negocio, consultado a `publicidad` en ese momento.
-3. Al pagar se debita su saldo y el negocio lo tiene **disponible al instante**, sin retención: la compra en la tienda, en cambio, sigue retenida hasta confirmar la entrega.
-4. En la misma transacción nace el asiento (debe saldo de usuarios; haber obligación con aliados y comisión, si la hay).
+3. Confirma con su segundo factor (3.0.0), siempre y también si cobra una persona: la evidencia queda ligada a la billetera, el QR y su destinatario, el importe, la moneda y la clave, y sirve una sola vez.
+4. Al pagar se debita su saldo y el negocio lo tiene **disponible al instante**, sin retención: la compra en la tienda, en cambio, sigue retenida hasta confirmar la entrega.
+5. En la misma transacción nace el asiento (debe saldo de usuarios; haber obligación con aliados y comisión, si la hay).
 
 ## Flujos alternativos
 
@@ -102,6 +103,8 @@ export const ErroresCU12 = {
   NEGOCIO_NO_VERIFICABLE: 'AP-CU12-12',
   NEGOCIO_NO_HABILITADO: 'AP-CU12-13',
   REPARTO_NO_VERIFICABLE: 'AP-CU12-14',
+  SEGUNDO_FACTOR_REQUERIDO: 'AP-CU12-15',
+  SEGUNDO_FACTOR_INVALIDO: 'AP-CU12-16',
 } as const
 ```
 
@@ -121,6 +124,8 @@ export const ErroresCU12 = {
 | `NEGOCIO_NO_VERIFICABLE` | `publicidad` no pudo decir si el negocio puede cobrar: no se paga |
 | `NEGOCIO_NO_HABILITADO` | El negocio del QR no existe o no está activo |
 | `REPARTO_NO_VERIFICABLE` | `tarifas` no contestó la comisión del pago al negocio: no se paga |
+| `SEGUNDO_FACTOR_REQUERIDO` | Pagar por QR sin evidencia de segundo factor |
+| `SEGUNDO_FACTOR_INVALIDO` | La evidencia venció, ya se usó, o confirma otro QR, importe, billetera, clave o acto |
 
 ## Descomposición atómica
 
@@ -234,6 +239,12 @@ Y si el negocio no está activo no se emite
 Dado un pago a un negocio que se cobró por error
 Cuando dos operadores lo reversan
 Entonces la persona recupera el importe, el negocio lo pierde y nace el contra-asiento exacto
+
+# Segundo factor del pago por QR (nucleo-financiero 3.0.0): siempre, sin importar el monto
+Dado un QR de una persona o de un negocio
+Cuando quien paga lo confirma con su segundo factor
+Entonces se paga una vez y la evidencia queda gastada
+Y repetir la misma clave devuelve el mismo pago sin pedir otra
 ```
 
 ## Ver también

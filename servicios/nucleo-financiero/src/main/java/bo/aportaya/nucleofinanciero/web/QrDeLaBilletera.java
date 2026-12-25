@@ -65,6 +65,7 @@ class QrDeLaBilletera {
         respuesta.setModalidad(SalidaQrLeido.ModalidadEnum.fromValue(leido.modalidad()));
         leido.monto().map(MapeoDeBilletera::dinero).ifPresent(respuesta::setMonto);
         respuesta.setDestinatario(leido.destinatario());
+        respuesta.setDestinoDeConfirmacion(leido.destinoDeConfirmacion());
         lectura.negocio().map(QrDeLaBilletera::negocio).ifPresent(respuesta::setNegocio);
         leido.concepto().ifPresent(respuesta::setConcepto);
         leido.expiraEn().ifPresent(respuesta::setExpiraEn);
@@ -78,7 +79,8 @@ class QrDeLaBilletera {
                                 cuerpo.getContenido(),
                                 cuerpo.getCuentaOrigenId(),
                                 MapeoDeBilletera.dineroOpcional(cuerpo.getMonto()),
-                                clave.toString()),
+                                clave.toString(),
+                                Optional.ofNullable(cuerpo.getEvidenciaMfa())),
                         ctx);
         var comprobante = pago.comprobante();
 
@@ -89,6 +91,7 @@ class QrDeLaBilletera {
         respuesta.setDestinatario(comprobante.destinatario());
         pago.negocio().map(QrDeLaBilletera::negocio).ifPresent(respuesta::setNegocio);
         comprobante.concepto().ifPresent(respuesta::setConcepto);
+        respuesta.setPagadoEn(comprobante.pagadoEn());
         respuesta.setSaldoDespues(MapeoDeBilletera.dinero(comprobante.saldoDespues()));
         return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
     }

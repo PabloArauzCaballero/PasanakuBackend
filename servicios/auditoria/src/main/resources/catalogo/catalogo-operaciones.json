@@ -56936,6 +56936,13 @@
           "descripcion": "2.2.0 · solo si el QR es de un negocio. El nombre es la razon social verificada (publicidad)."
         },
         {
+          "nombre": "destinoDeConfirmacion",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Identifica este QR y a quien cobra. Va como `instrumentoDestinoId` en la ligadura del segundo factor (3.0.0)."
+        },
+        {
           "nombre": "concepto",
           "tipo": "string",
           "requerido": false,
@@ -56967,6 +56974,7 @@
         "socioId": {},
         "nombre": {}
       },
+      "destinoDeConfirmacion": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "concepto": "Ejemplo de texto",
       "expiraEn": "2026-10-20T14:30:00Z"
     },
@@ -57008,7 +57016,7 @@
     "modulo": "qr",
     "cu": "CU-12",
     "proposito": "Pagar un QR interno confirmando destinatario e importe",
-    "explicacionNegocio": "[CONTRATO] Es una transferencia comun entre billeteras (CU-12), atada al QR en la misma transaccion. Un QR dinamico se paga por SU importe, que quien paga tiene que confirmar; y una sola vez: el segundo pago, de quien sea, se rechaza. Si el QR es de un NEGOCIO (2.2.0), le acredita el saldo al instante, sin retencion, y deja su asiento en el mayor. Repetir la misma `Idempotency-Key` devuelve el mismo comprobante sin mover plata de nuevo.",
+    "explicacionNegocio": "[CONTRATO] Es una transferencia comun entre billeteras (CU-12), atada al QR en la misma transaccion. Un QR dinamico se paga por SU importe, que quien paga tiene que confirmar; y una sola vez: el segundo pago, de quien sea, se rechaza. Si el QR es de un NEGOCIO (2.2.0), le acredita el saldo al instante, sin retencion, y deja su asiento en el mayor. Siempre pide segundo factor (3.0.0): la evidencia confirma la billetera que paga, el QR y su destinatario, el importe, la moneda y la `Idempotency-Key`, y sirve una sola vez. Repetir la misma `Idempotency-Key` devuelve el mismo comprobante sin mover plata de nuevo y sin pedir otra evidencia.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `pagarQr`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -57065,6 +57073,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo cuentaOrigenId de la operación"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "El JWT de step-up de identidad ligado a ESTE pago. Obligatoria (sin ella, 422 AP-CU12-15), salvo al repetir un pago ya hecho con la misma Idempotency-Key."
         },
         {
           "nombre": "monto",
@@ -57126,12 +57141,20 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo saldoDespues de la operación"
+        },
+        {
+          "nombre": "pagadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pagadoEn de la operación"
         }
       ]
     },
     "payloadEjemplo": {
       "contenido": "Ejemplo de texto",
       "cuentaOrigenId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "evidenciaMfa": "Ejemplo de texto",
       "monto": {
         "monto": {},
         "moneda": {}
@@ -57153,7 +57176,8 @@
       "saldoDespues": {
         "monto": {},
         "moneda": {}
-      }
+      },
+      "pagadoEn": "2026-10-20T14:30:00Z"
     },
     "decisiones": [
       {
@@ -57184,6 +57208,18 @@
         "codigo": "AP-CU12-13",
         "http": null,
         "condicion": "NEGOCIO_NO_HABILITADO · el negocio del QR no existe o no esta ACTIVO (2.2.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-15",
+        "http": null,
+        "condicion": "SEGUNDO_FACTOR_REQUERIDO · AP-CU12-16 SEGUNDO_FACTOR_INVALIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-16",
+        "http": null,
+        "condicion": "SEGUNDO_FACTOR_INVALIDO · la evidencia vencio, se uso, o confirma otra cosa: no se paga (3.0.0)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

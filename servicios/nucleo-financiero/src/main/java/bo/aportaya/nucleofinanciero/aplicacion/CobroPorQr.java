@@ -29,13 +29,22 @@ public class CobroPorQr {
     private static final Logger BITACORA = LoggerFactory.getLogger(CobroPorQr.class);
 
     private final QrInterno internos;
+    private final PagarAPersonaPorQr personas;
     private final PagarANegocioPorQr negocios;
     private final DirectorioDeNegocios directorio;
+    private final AutorizacionDePagoQr autorizacion;
 
-    public CobroPorQr(QrInterno internos, PagarANegocioPorQr negocios, DirectorioDeNegocios directorio) {
+    public CobroPorQr(
+            QrInterno internos,
+            PagarAPersonaPorQr personas,
+            PagarANegocioPorQr negocios,
+            DirectorioDeNegocios directorio,
+            AutorizacionDePagoQr autorizacion) {
         this.internos = internos;
+        this.personas = personas;
         this.negocios = negocios;
         this.directorio = directorio;
+        this.autorizacion = autorizacion;
     }
 
     public Lectura leer(String contenido, ContextoSesion ctx) {
@@ -46,7 +55,10 @@ public class CobroPorQr {
     public Pago pagar(EntradaPagoQr entrada, ContextoSesion ctx) {
         Optional<UUID> negocio = internos.negocioQueCobra(entrada.contenido(), ctx);
         if (negocio.isEmpty()) {
-            return new Pago(internos.pagar(entrada, ctx), Optional.empty());
+            var hecho = personas.previo(entrada, ctx);
+            return new Pago(
+                    hecho.isPresent() ? hecho.get() : personas.pagar(entrada, confirmado(entrada, ctx), ctx),
+                    Optional.empty());
         }
         UUID id = negocio.get();
         var previo = negocios.previo(entrada, ctx);
@@ -58,8 +70,15 @@ public class CobroPorQr {
                             ? Optional.of(new Negocio(id, h.nombre()))
                             : Optional.empty());
         }
+        var permiso = confirmado(entrada, ctx);
         String nombre = exigirHabilitado(id);
-        return new Pago(negocios.pagar(entrada, ctx), Optional.of(new Negocio(id, nombre)));
+        return new Pago(negocios.pagar(entrada, permiso, ctx), Optional.of(new Negocio(id, nombre)));
+    }
+
+    /** El segundo factor de este pago, y de ningun otro. Un pago ya hecho no llega aca: se devuelve sin pedirlo. */
+    private AutorizacionDePagoQr.Permiso confirmado(EntradaPagoQr entrada, ContextoSesion ctx) {
+        var acto = internos.acto(entrada, ctx);
+        return autorizacion.exigir(entrada, acto.destinoDeConfirmacion(), acto.importe(), ctx);
     }
 
     private String exigirHabilitado(UUID socioId) {

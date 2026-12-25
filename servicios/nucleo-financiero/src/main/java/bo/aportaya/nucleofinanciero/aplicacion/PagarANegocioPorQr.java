@@ -61,6 +61,7 @@ public class PagarANegocioPorQr {
     private final CU40EvaluarLimites limites;
     private final AsientoEspejoDeSalida asientos;
     private final CotizadorDeComision tarifas;
+    private final AutorizacionDePagoQr autorizacion;
     private final Outbox outbox;
     private final Reloj reloj;
 
@@ -76,6 +77,7 @@ public class PagarANegocioPorQr {
             CU40EvaluarLimites limites,
             AsientoEspejoDeSalida asientos,
             CotizadorDeComision tarifas,
+            AutorizacionDePagoQr autorizacion,
             Outbox outbox,
             Reloj reloj) {
         this.datos = datos;
@@ -88,6 +90,7 @@ public class PagarANegocioPorQr {
         this.limites = limites;
         this.asientos = asientos;
         this.tarifas = tarifas;
+        this.autorizacion = autorizacion;
         this.outbox = outbox;
         this.reloj = reloj;
     }
@@ -100,7 +103,7 @@ public class PagarANegocioPorQr {
     }
 
     /** Quien llama ya comprobo que el negocio puede cobrar ({@link CobroPorQr}). */
-    public ComprobanteQr pagar(EntradaPagoQr entrada, ContextoSesion ctx) {
+    public ComprobanteQr pagar(EntradaPagoQr entrada, AutorizacionDePagoQr.Permiso permiso, ContextoSesion ctx) {
         UUID qrId = internos.identificar(entrada.contenido());
         Dinero importe = transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
             var qr = qrs.ver(dsl, qrId).orElseThrow(QrInterno::noValido);
@@ -113,11 +116,17 @@ public class PagarANegocioPorQr {
                         CodigoError.de(12, 14),
                         "No pudimos completar el pago en este momento. No se te cobro nada: volve a intentar."));
         return transaccion.execute(
-                t -> datos.conContexto(ctx, dsl -> escribir(dsl, qrId, pagoId, comision, entrada, ctx)));
+                t -> datos.conContexto(ctx, dsl -> escribir(dsl, qrId, pagoId, comision, entrada, permiso, ctx)));
     }
 
     private ComprobanteQr escribir(
-            DSLContext dsl, UUID qrId, UUID pagoId, Dinero comision, EntradaPagoQr entrada, ContextoSesion ctx) {
+            DSLContext dsl,
+            UUID qrId,
+            UUID pagoId,
+            Dinero comision,
+            EntradaPagoQr entrada,
+            AutorizacionDePagoQr.Permiso permiso,
+            ContextoSesion ctx) {
         libro.bloquearIdempotencia(dsl, Optional.of(ctx.usuarioId()), ORIGEN, entrada.claveIdempotencia());
         var qr = qrs.bloquear(dsl, qrId).orElseThrow(QrInterno::noValido);
         var repetido = previo(dsl, qr, entrada, ctx);
@@ -127,6 +136,7 @@ public class PagarANegocioPorQr {
         OffsetDateTime ahora = ahora();
         ReglasDeQr.exigirVigente(qr, ahora);
         Dinero importe = ReglasDeQr.importeConfirmado(qr, entrada);
+        autorizacion.gastar(dsl, permiso, qr, entrada, importe, ctx);
         Dinero alNegocio = CU13PagarAlAliado.repartir(importe, comision);
         Dinero comisionCobrada = importe.menos(alNegocio);
 
@@ -228,7 +238,14 @@ public class PagarANegocioPorQr {
     private ComprobanteQr comprobante(
             DSLContext dsl, Qr qr, UUID transaccionId, Dinero importe, EntradaPagoQr entrada) {
         var saldo = cuentas.ver(dsl, entrada.cuentaOrigenId()).orElseThrow().disponible();
-        return new ComprobanteQr(transaccionId, qr.id(), importe, internos.destinatario(dsl, qr), qr.concepto(), saldo);
+        return new ComprobanteQr(
+                transaccionId,
+                qr.id(),
+                importe,
+                internos.destinatario(dsl, qr),
+                qr.concepto(),
+                saldo,
+                qrs.pagadoEn(dsl, transaccionId));
     }
 
     /** Estable para (persona, clave): el reintento cotiza y escribe con el mismo identificador. */

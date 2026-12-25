@@ -1,6 +1,8 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
+import bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro;
 import bo.aportaya.nucleofinanciero.dominio.puertos.SegundoFactor;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.stereotype.Component;
@@ -21,5 +23,10 @@ public class SegundoFactorLocal implements SegundoFactor {
     public boolean verificado(UUID usuarioId, String factor) {
         // Se sigue pidiendo que el campo venga: un cliente que no lo manda no esta preparado para donde se exige.
         return factor != null && !factor.isBlank();
+    }
+
+    @Override
+    public Optional<Evidencia> evidenciaPara(UUID usuarioId, String factor, LigaduraDeRetiro ligadura) {
+        return verificado(usuarioId, factor) ? Optional.of(new Evidencia(Optional.empty())) : Optional.empty();
     }
 }
