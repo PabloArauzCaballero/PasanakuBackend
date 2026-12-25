@@ -1,4 +1,4 @@
-> **AVANCE: 38 / 38 — 100 %.**
+> **AVANCE: 40 / 40 — 100 %.**
 
 # Reporte — V1: base visual común y pantallas de tienda, compras, chat y permiso de avisos
 
@@ -28,15 +28,16 @@
 | H5.S1 | Marcador guardado en disco sólido, «Entregada y pagada» en un renglón a 360, color por negocio y fondo en no leídos | `flutter test test/alianzas test/conversaciones` | PASS, 484 |
 | H5.S2.M1 a M4 | Segundo lote: grupos, perfil, campana, Inicio y vacíos | `test/capturas/v1_segundo_lote_capturas_test.dart` | 48 capturas; miradas las de los seis formatos en una muestra por pantalla |
 | H5.S2.M5 | `CampoMontoGrande(accion:)` para E2 | `flutter test test/widget/campo_monto_grande_test.dart` | PASS, 9 |
-| H5.S2.M6 | Suite, puertas, lint y tipos | ver pruebas.txt, tercera vuelta | App 2891 PASS y 2 omitidas; paquete 503 PASS; lint y tipos 0 |
+| H5.S2.M6 | Suite, puertas, lint y tipos | ver pruebas.txt, tercera vuelta | App 2893 PASS y 2 omitidas; paquete 636 PASS con imágenes; lint y tipos 0 |
 | H5.S3 | P2-1 y P2-2 de R2: aviso arriba del detalle, compra sin foto en tono de marca | `flutter test test/alianzas test/conversaciones` | PASS, 486 |
+| H5.S3.M3 y M4 | Vacíos y errores dejan la acción a la vista con alto justo; títulos sin palabras partidas | `flutter test test/widget/estados_con_alto_justo_test.dart test/widget/titulo_entero_test.dart` | PASS, 17; con el código anterior fallan |
 | H3.S1.M1 | Skill impeccable, solo texto, con licencia y procedencia | `find .claude/skills/impeccable -type f ! -name '*.md' ! -name LICENSE` | Vacío |
 
 ## A medias
 ninguna
 
 ## Pendiente
-ninguna del plan. Abierto y fuera de él: los P2 y P3 de la crítica, y de R2: títulos partidos y «Volver a intentar» fuera de la primera vista en 320 con letra al doble (P2), renglones pegados en botones de dos líneas, «Cancelada, plata devuelta» en dos renglones, botones a todo el ancho en tablet y la estrella del comercio desalineada (P3). R2 revisó 31f1f9d38; falta que mire el segundo lote.
+ninguna del plan. Abierto y fuera de él: los P2 y P3 de la crítica, y de R2: en la tienda a 320 con letra al doble, a «Volver a intentar» se llega desplazando, porque arriba están el buscador, los filtros y las categorías (P2); nombres de integrantes cortados en el detalle del grupo, renglones pegados en botones de dos líneas, «Cancelada, plata devuelta» en dos renglones, botones a todo el ancho en tablet y la estrella del comercio desalineada (P3). R2 revisó 9a3c2a8b3, segundo lote incluido, sin P0 ni P1. `pantalla_mis_grupos` y `pantalla_perfil`, después de TEST.
 
 ## Evidencia
 - [pruebas.txt](./evidencia/pruebas.txt): comandos y salidas. · [critica.md](./evidencia/critica.md): puntaje y hallazgos.
@@ -54,6 +55,7 @@ ninguna del plan. Abierto y fuera de él: los P2 y P3 de la crítica, y de R2: t
 - `resumen_de_pasanakus.dart` se partió en dos archivos con la suite ya andando; después se repitió `test/billetera` (148 PASS), no la suite entera.
 
 ## Desvíos del plan
+- El dibujo grande de vacíos y errores se desbordaba en lugares de alto fijo y podía cortar «Volver a intentar». Lo encontró R2: yo había atribuido esos rojos del paquete a la imagen de referencia sin leerlos uno por uno.
 - El avatar iba con fondo de marca. Una prueba de la casa exige que sea neutro (la identidad no es un estado), así que se resolvió con contorno.
 - Aparecieron en el camino y se corrigieron: perilla del interruptor apagado, pie de burbuja en oscuro, alfiler del mapa en oscuro y nombres de categoría partidos al 200 %.
 - La crítica quedó en un archivo con las dos columnas, no en dos.
@@ -67,7 +69,6 @@ ninguna del plan. Abierto y fuera de él: los P2 y P3 de la crítica, y de R2: t
 ## Riesgos residuales
 - La campana está vacía siempre: nada en `lib` llama a `BandejaNotificaciones.agregar`. El icono por tema se verá cuando alguien la conecte. No es visual; avisado a la orquestadora.
 - El comentario de `Notificacion.tono` promete `exito` y `alerta`; la pantalla entiende `ok` y `aviso`. Quien conecte la campana tiene que elegir uno.
-- Con letra al 200 %, «Notificaciones» y «Movimientos» se parten por el medio. Ya pasaba.
 - En las hojas de confirmación el botón ahora se ve sin desplazar. Si el detalle no entra, se puede tocar sin haber leído todo; ahora el texto se desvanece sobre el botón para avisarlo. Pasa, por ejemplo, con el aviso de compra en duda a 360 de ancho. Lo tiene que mirar R2.
 - `contornoDeControl` usa `text3` porque `fieldBorder` no llega a 3:1 y su valor lo fija la bóveda.
 - V2 va a tener que regenerar las imágenes de billetera cuando cambie esas pantallas.

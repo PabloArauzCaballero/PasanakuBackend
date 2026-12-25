@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../atomos/disco_de_estado.dart';
 import '../atomos/entrada_de_estado.dart';
 import '../atomos/iconos_de_marca.dart';
+import '../atomos/marco_de_estado.dart';
 import '../atomos/movimiento.dart';
 import '../errores.dart';
 import '../tokens/tokens.dart';
@@ -41,47 +41,38 @@ class EstadoError extends StatelessWidget {
         'Algo salió mal de nuestro lado. Probá de nuevo en un momento.';
     final traza = presentable?.trazaId;
     return EntradaDeEstado(
-      child: Padding(
-        padding: const EdgeInsets.all(Espacio.s5),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            DiscoDeEstado(
-              icono: sinConexion
-                  ? IconosDeMarca.sinConexion
-                  : IconosDeMarca.falloDeCarga,
-              fondo: t.errBg,
-              tinta: t.errTexto,
-            ),
-            const SizedBox(height: Espacio.s4),
-            Semantics(
-              header: true,
-              child: Text(
-                titulo ??
-                    (sinConexion ? 'Sin conexión' : 'No pudimos cargarlo'),
-                textAlign: TextAlign.center,
-                style: Tipo.titulo3.copyWith(color: t.text),
-              ),
-            ),
-            const SizedBox(height: Espacio.s1),
-            Text(
-              mensaje,
+      child: MarcoDeEstado(
+        icono: sinConexion
+            ? IconosDeMarca.sinConexion
+            : IconosDeMarca.falloDeCarga,
+        fondo: t.errBg,
+        tinta: t.errTexto,
+        textos: [
+          Semantics(
+            header: true,
+            child: Text(
+              titulo ?? (sinConexion ? 'Sin conexión' : 'No pudimos cargarlo'),
               textAlign: TextAlign.center,
-              style: Tipo.cuerpo.copyWith(color: t.text2),
+              style: Tipo.titulo3.copyWith(color: t.text),
             ),
-            if (traza != null && traza.isNotEmpty) ...[
-              const SizedBox(height: Espacio.s2),
-              Text(
-                '$etiquetaDeTraza: $traza',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: t.text3),
-              ),
-            ],
-            const SizedBox(height: Espacio.s4),
-            _BotonDeReintento(onPressed: reintentar),
+          ),
+          const SizedBox(height: Espacio.s1),
+          Text(
+            mensaje,
+            textAlign: TextAlign.center,
+            style: Tipo.cuerpo.copyWith(color: t.text2),
+          ),
+          if (traza != null && traza.isNotEmpty) ...[
+            const SizedBox(height: Espacio.s2),
+            Text(
+              '$etiquetaDeTraza: $traza',
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: t.text3),
+            ),
           ],
-        ),
+        ],
+        accion: _BotonDeReintento(onPressed: reintentar),
       ),
     );
   }

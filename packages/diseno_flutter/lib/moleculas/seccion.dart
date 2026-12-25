@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/texto_grande.dart';
+import '../atomos/titulo_entero.dart';
 import '../tokens/tokens.dart';
 
 /// Un título de sección con su acción al costado («Movimientos … Todos»).
@@ -25,22 +27,30 @@ class TituloDeSeccion extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Tokens.of(context);
+    final encabezado = Semantics(
+      header: true,
+      child: TituloEntero(titulo, estilo: Tipo.titulo3.copyWith(color: t.text)),
+    );
+    final costado = <Widget>[
+      ?alCostado,
+      if (accion != null)
+        TextButton(onPressed: alTocarAccion, child: Text(accion!)),
+    ];
     return Padding(
       padding: const EdgeInsets.only(bottom: Espacio.s2),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(titulo, style: Tipo.titulo3.copyWith(color: t.text)),
+      // Con letra grande no entran los dos: el enlace baja de renglón.
+      child: esTextoGrande(context) && costado.isNotEmpty
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [encabezado, ...costado],
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(child: encabezado),
+                ...costado,
+              ],
             ),
-          ),
-          ?alCostado,
-          if (accion != null)
-            TextButton(onPressed: alTocarAccion, child: Text(accion!)),
-        ],
-      ),
     );
   }
 }

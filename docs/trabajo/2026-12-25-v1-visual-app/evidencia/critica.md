@@ -43,6 +43,7 @@ Mirado por V1 sobre su propio trabajo, sin puntaje nuevo: los criterios son los 
 | P1 | Lista y detalle de grupos: bloques y acciones sin ninguna señal de qué tratan | Corregido |
 | P1 | Todos los avisos de la campana con el mismo icono | Corregido |
 | P2 | En la tarjeta de grupo, nombre y rol se partían por compartir renglón con el estado | Corregido |
-| P2 | Títulos largos partidos con letra al 200 % («Notificaciones», «Movimientos») | Abierto; ya estaba |
+| P2 | Títulos largos partidos con letra al 200 % («Notificaciones», «Movimientos») | Corregido |
+| P2 | Vacíos y errores desbordados con alto justo (hallazgo de R2) | Corregido |
 | P2 | «Cerrar sesión» sin icono: el archivo lo cambia otra rama | Abierto |
 | P2 | El vacío de «Movimientos» es solo texto: el archivo es de E2 | Abierto |

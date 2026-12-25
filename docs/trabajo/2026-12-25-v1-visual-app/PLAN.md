@@ -149,6 +149,8 @@ Pedida por la orquestadora («visuales antes de TEST») y por E2. Lista cerrada 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H5.S3.M1 | Aviso de la compra arriba del detalle | Se ve desde su comienzo a 360, también con letra al doble | `flutter test test/alianzas/retomar_compra_test.dart` → verde | HECHO |
+| H5.S3.M3 | Vacíos y errores con alto justo: la acción siempre a la vista | Sin desborde a 320 de ancho y 200, 260 y 340 de alto, letra normal y al doble, dos temas | `flutter test test/widget/estados_con_alto_justo_test.dart` → verde | HECHO |
+| H5.S3.M4 | Títulos sin palabras partidas con letra al doble | «Notificaciones», «Guardados» y «Movimientos» enteras | `flutter test test/widget/titulo_entero_test.dart` → verde | HECHO |
 | H5.S3.M2 | Compra sin foto en tono de marca | No sale en amarillo junto al estado | captura `mis-compras` mirada | HECHO |
 
 ## H3 — Skill impeccable en el repositorio
