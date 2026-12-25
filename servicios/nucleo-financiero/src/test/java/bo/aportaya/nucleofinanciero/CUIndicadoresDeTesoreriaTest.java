@@ -37,13 +37,13 @@ class CUIndicadoresDeTesoreriaTest extends BaseDeAportes {
             {"2.1.02", "PASIVO", "ACREEDORA"},
             {"2.1.03", "PASIVO", "ACREEDORA"}
         }) {
-            crearSiFalta(c);
+            crearSiFalta(contable, c);
         }
     }
 
-    private void crearSiFalta(String... c) {
+    private void crearSiFalta(FixturaDeNucleoFinanciero fixtura, String... c) {
         if (contar("SELECT count(*) FROM nucleo_financiero.cuenta_contable WHERE codigo = ?", c[0]) == 0) {
-            contable.cuentaDeMovimiento(c[0], c[1], c[2]);
+            fixtura.cuentaDeMovimiento(c[0], c[1], c[2]);
         }
     }
 
@@ -138,9 +138,11 @@ class CUIndicadoresDeTesoreriaTest extends BaseDeAportes {
         // suyos.
         transaccion.executeWithoutResult(t -> {
             t.setRollbackOnly();
-            crearSiFalta("2.1.04", "PASIVO", "ACREEDORA");
-            crearSiFalta("2.3.02", "PASIVO", "ACREEDORA");
-            crearSiFalta("5.9.99", "EGRESO", "DEUDORA");
+            // Con la conexion de la transaccion: `contable` usa otra y dejaria las cuentas creadas.
+            var enEsta = new FixturaDeNucleoFinanciero(dsl);
+            crearSiFalta(enEsta, "2.1.04", "PASIVO", "ACREEDORA");
+            crearSiFalta(enEsta, "2.3.02", "PASIVO", "ACREEDORA");
+            crearSiFalta(enEsta, "5.9.99", "EGRESO", "DEUDORA");
             coberturaPasoAPaso();
         });
     }
