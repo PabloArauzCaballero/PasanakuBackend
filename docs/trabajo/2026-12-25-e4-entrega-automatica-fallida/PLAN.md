@@ -61,6 +61,18 @@
 | H3.S1.M2 | Pedir con motivo y confirmar | cada botón solo con su permiso; sin doble envío; el motivo no se pierde ante un error | ídem | HECHO |
 | H3.S1.M3 | Mirada en tres anchos y dos temas | sin desbordes, con teclado y foco | capturas y `test:a11y` | HECHO |
 
+## H4 — Pedidos posteriores de la orquestadora (2026-12-25)
+**CA:** Dado un ambiente con entregas detenidas, cuando Operaciones lo revisa, entonces sabe cuántas hay; y quien cobra sabe que su turno está en proceso.
+**DoD:** los de cada microtarea. **Estado:** A MEDIAS
+
+### H4.S1 — Contarlas y decirlo
+**CA:** ídem hito. **DoD:** ídem. **Estado:** A MEDIAS
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Consulta de solo lectura para contarlas en TEST antes de prender lo automático | una fila por situación; un rol sin permiso falla en vez de decir cero | `despliegue/diagnosticos/entregas_automaticas_detenidas.sql` sobre datos sintéticos | HECHO |
+| H4.S1.M2 | La app dice «Tu turno está en proceso» cuando se atrasa, sin motivo interno (PRODUCCIÓN) | con la fecha programada pasada y sin acreditar, no dice «Programada» | prueba de la tarjeta y capturas | TODO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

@@ -1,4 +1,4 @@
-> **AVANCE: 15 / 15 — 100,0 %.**
+> **AVANCE: 16 / 17 — 94,1 %.**
 
 # Reporte — Una entrega automática no se da por perdida ante un error pasajero (condición 181)
 
@@ -17,6 +17,7 @@
 | H2.S1.M1 a M6 | Tesorería pide volver a intentar una fallida y otra persona, de Riesgos, lo confirma; no se paga dos veces y cada acto queda en la bitácora | suite de `entregas` | PASS, 550 pruebas, [`retoma.txt`](./evidencia/retoma.txt) |
 | H3.S1.M1 y M2 | «Entregas detenidas» en el backoffice, con sus estados, su motivo y un botón solo para quien puede | `entregas-detenidas.spec.ts` | PASS, 14 |
 | H3.S1.M3 | Mirada en tres anchos y dos temas, con teclado y foco; la etapa entera de frontend del CI en verde | `entregas-detenidas.e2e.ts` y etapa de frontend | PASS, 7 y [`pantalla.txt`](./evidencia/pantalla.txt) |
+| H4.S1.M1 | Consulta de solo lectura que cuenta las entregas detenidas y dice cuáles | `psql -f despliegue/diagnosticos/entregas_automaticas_detenidas.sql` | PASS con 8 casos sintéticos; un rol sin permiso falla, no dice cero |
 
 ## A medias
 Ninguna.
@@ -24,7 +25,7 @@ Ninguna.
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| ninguna | — | — |
+| H4.S1.M2 | TODO | Que la app diga «Tu turno está en proceso» cuando se atrasa. Para producción, después de la corrida 5 |
 
 ## Evidencia
 - [`reintento.txt`](./evidencia/reintento.txt), [`retoma.txt`](./evidencia/retoma.txt) y [`pantalla.txt`](./evidencia/pantalla.txt).
@@ -57,6 +58,6 @@ Ninguna.
 - Un pedido de retoma no se puede retirar ni rechazar (R4, P3): si el motivo está mal, queda sin confirmar, y así no paga nada.
 
 ## Decisiones y ambigüedades
-- «Tope» se tomó como tope de la espera (1 hora) y de los intentos en silencio (6). A confirmar con la orquestadora.
+- «Tope» se tomó como tope de la espera (1 hora) y de los intentos en silencio (6). Confirmado por la orquestadora.
 - Pedir y confirmar no piden segundo factor, aunque la semilla marca esos permisos con `requiere_mfa`: no eligen monto ni destino, y el
   sistema repite todas las barreras del pago. R1 y R4 están de acuerdo.
