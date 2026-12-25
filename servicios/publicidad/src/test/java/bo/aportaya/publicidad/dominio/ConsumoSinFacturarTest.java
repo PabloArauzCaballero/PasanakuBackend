@@ -10,6 +10,8 @@ import java.math.RoundingMode;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -175,6 +177,93 @@ class ConsumoSinFacturarTest {
                     .as("vuelta %d, sin cobrar", vuelta)
                     .isLessThan(new BigDecimal("0.02"));
         }
+    }
+
+    @Test
+    @DisplayName(
+            "cuadre: lo atrasado de una factura vieja sin lineas se cobra una vez, aunque se liquiden varios meses despues")
+    void viejaConVariasDespues() {
+        var consumos = List.of(
+                consumo(A, ENERO, "140"),
+                consumo(A, FEBRERO, "10"),
+                consumo(A, MARZO, "5"),
+                consumo(A, MARZO.plusMonths(1), "7"));
+        var cobrado = facturarHasta(MARZO.plusMonths(1), consumos, List.of(linea(ENERO, ENERO, null, "100.00")));
+        assertThat(cobrado)
+                .extracting(f -> f.factura() + " " + f.mes() + " " + f.monto().setScale(2))
+                .containsExactlyInAnyOrder(
+                        "2026-01 2026-01 100.00",
+                        "2026-02 2026-01 40.00",
+                        "2026-02 2026-02 10.00",
+                        "2026-03 2026-03 5.00",
+                        "2026-04 2026-04 7.00");
+    }
+
+    @Test
+    @DisplayName(
+            "cuadre: facturas viejas sin lineas, meses salteados y consumo que llega entre liquidaciones no cobran de mas ni pierden nada")
+    void conFacturasViejas() {
+        var azar = new Sucesion();
+        List<UUID> campanas = List.of(A, B, new UUID(0, 3));
+        for (int vuelta = 0; vuelta < 3000; vuelta++) {
+            int tope = vuelta % 2 == 0 ? 400 : 90_000;
+            Map<String, ConsumoDeCampana> consumos = new TreeMap<>();
+            List<Facturado> cobrado = new ArrayList<>();
+            int viejas = 1 + azar.menorQue(3);
+            for (int m = 0; m < viejas; m++) {
+                YearMonth mes = ENERO.plusMonths(m);
+                consumir(consumos, campanas, mes, tope, azar);
+                BigDecimal total = gastado(consumos, mes).setScale(2, RoundingMode.HALF_UP);
+                if (total.signum() > 0) {
+                    cobrado.add(new Facturado(mes, mes, null, total, total));
+                }
+            }
+            for (int m = viejas; m < viejas + 4; m++) {
+                YearMonth mes = ENERO.plusMonths(m);
+                consumir(consumos, campanas, mes, tope, azar);
+                // Y algo mas en un mes cualquiera de los que ya pasaron.
+                consumir(consumos, campanas, ENERO.plusMonths(azar.menorQue(m)), tope, azar);
+                if (azar.menorQue(4) > 0) {
+                    new ConsumoSinFacturar(List.copyOf(consumos.values()), List.copyOf(cobrado))
+                            .paraLaFacturaDe(mes)
+                            .forEach(l ->
+                                    cobrado.add(new Facturado(mes, l.mes(), l.campanaId(), l.consumo(), l.monto())));
+                }
+                assertThat(suma(cobrado.stream()
+                                .map(f -> new Linea(null, null, f.consumo(), f.monto()))
+                                .toList()))
+                        .as("vuelta %d, mes %s: nunca de mas", vuelta, mes)
+                        .isLessThanOrEqualTo(gastado(consumos, null)
+                                .add(new BigDecimal("0.005").multiply(BigDecimal.valueOf(viejas))));
+            }
+            var ultimo = new ConsumoSinFacturar(List.copyOf(consumos.values()), List.copyOf(cobrado));
+            BigDecimal pendiente = ultimo.queNoCierranHasta(ENERO.plusYears(1)).stream()
+                    .map(ConsumoSinFacturar.Mes::pendiente)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            assertThat(gastado(consumos, null)
+                            .subtract(pendiente)
+                            .subtract(cobrado.stream().map(Facturado::monto).reduce(BigDecimal.ZERO, BigDecimal::add))
+                            .abs())
+                    .as("vuelta %d: consumido = facturado + pendiente", vuelta)
+                    .isLessThan(new BigDecimal("0.05"));
+        }
+    }
+
+    private static void consumir(
+            Map<String, ConsumoDeCampana> consumos, List<UUID> campanas, YearMonth mes, int tope, Sucesion azar) {
+        for (UUID campana : campanas) {
+            consumos.merge(
+                    mes + "|" + campana,
+                    new ConsumoDeCampana(campana, mes, BigDecimal.valueOf(azar.menorQue(tope), 4)),
+                    (a, b) -> new ConsumoDeCampana(campana, mes, a.consumo().add(b.consumo())));
+        }
+    }
+
+    private static BigDecimal gastado(Map<String, ConsumoDeCampana> consumos, YearMonth mes) {
+        return consumos.values().stream()
+                .filter(c -> mes == null || c.mes().equals(mes))
+                .map(ConsumoDeCampana::consumo)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     /** Numeros variados y siempre los mismos: si una vuelta falla, vuelve a fallar. */

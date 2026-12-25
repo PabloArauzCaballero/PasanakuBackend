@@ -52,6 +52,9 @@ Reversa: la factura no se edita ni se borra. Redondeo: una vez, sobre el acumula
 - El disparo programado del control; se probó la corrida, no la hora.
 
 ## Desvíos del plan
+- R5 encontró que el redondeo por acumulado cobraba dos veces lo atrasado de una factura vieja sin líneas, desde la segunda
+  liquidación. Corregido: el total viejo cubre sólo lo que ninguna línea cobró. Pruebas: `viejaConVariasDespues` y
+  `conFacturasViejas`, 3.000 historias (corridas también con 40.000), en rojo antes del arreglo.
 - El plan se escribió después de los primeros cambios, no antes (regla 20).
 - Las reglas se numeraron 43 a 45, después 44 a 46, y quedaron 50 a 52, el rango asignado.
 - Las pruebas de CU-114 consumían en el mes vigente y adelantaban el reloj: ahora consumen en un mes terminado.

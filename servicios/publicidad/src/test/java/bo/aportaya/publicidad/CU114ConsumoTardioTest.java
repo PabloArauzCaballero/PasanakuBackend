@@ -7,6 +7,7 @@ import bo.aportaya.publicidad.aplicacion.ConsultarLiquidacionesPendientes;
 import bo.aportaya.publicidad.aplicacion.ConsultarLiquidacionesPendientes.Pendiente;
 import bo.aportaya.publicidad.trabajos.ControlDiarioDeLiquidaciones;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -79,6 +80,12 @@ class CU114ConsumoTardioTest extends EscenarioDeLiquidacion {
             assertThat(p.liquidado()).isTrue();
         });
         assertThat(liquidar(FEBRERO).montoTotal()).isEqualByComparingTo("100.00");
+        // Lo atrasado ya se cobro: los meses que siguen cobran solo lo suyo.
+        consumir(MARZO, "5", "BOB");
+        assertThat(liquidar(MARZO).montoTotal()).isEqualByComparingTo("5.00");
+        YearMonth abril = MARZO.plusMonths(1);
+        consumir(abril, "7", "BOB");
+        assertThat(liquidar(abril).montoTotal()).isEqualByComparingTo("7.00");
         assertThat(pendientes()).isEmpty();
     }
 

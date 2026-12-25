@@ -134,17 +134,34 @@ public final class ConsumoSinFacturar {
                         == 0;
     }
 
-    /** Un cobro, por campana. Un total de antes se reparte con la regla de siempre; si cerro, cubrio todo lo consumido. */
+    /**
+     * Un cobro, por campana. Un total de antes se reparte entre lo del mes que ninguna linea cobro: lo que llego tarde y ya se
+     * facturo tiene la suya, y contarlo tambien aca lo cobraria otra vez. Si el total cierra con eso, lo cubrio entero.
+     */
     private Stream<Linea> porCampana(YearMonth mes, Facturado f) {
         if (f.campanaId() != null) {
             return Stream.of(new Linea(f.campanaId(), mes, f.consumo(), f.monto()));
         }
-        List<ConsumoDeCampana> delMes = consumos.getOrDefault(mes, List.of());
-        if (delMes.isEmpty()) {
+        Map<UUID, BigDecimal> conLinea = facturados.get(mes).stream()
+                .filter(l -> l.campanaId() != null)
+                .collect(Collectors.toMap(Facturado::campanaId, Facturado::consumo, BigDecimal::add));
+        List<ConsumoDeCampana> resto = consumos.getOrDefault(mes, List.of()).stream()
+                .map(c -> new ConsumoDeCampana(
+                        c.campanaId(),
+                        mes,
+                        c.consumo().subtract(conLinea.getOrDefault(c.campanaId(), BigDecimal.ZERO))))
+                .filter(c -> c.consumo().signum() > 0)
+                .toList();
+        if (resto.isEmpty()) {
             return Stream.empty();
         }
-        boolean cubrioTodo = cerroConRedondeo(mes);
-        return LineasDeFactura.repartir(f.monto(), delMes).stream()
+        boolean cubrioTodo = resto.stream()
+                        .map(ConsumoDeCampana::consumo)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add)
+                        .setScale(CENTAVOS, RoundingMode.HALF_UP)
+                        .compareTo(f.monto())
+                == 0;
+        return LineasDeFactura.repartir(f.monto(), resto).stream()
                 .map(l -> new Linea(l.campanaId(), mes, cubrioTodo ? l.consumo() : l.monto(), l.monto()));
     }
 
