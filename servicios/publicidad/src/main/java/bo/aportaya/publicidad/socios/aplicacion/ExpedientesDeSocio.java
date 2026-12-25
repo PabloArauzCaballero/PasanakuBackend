@@ -162,7 +162,8 @@ public class ExpedientesDeSocio {
                 v.listasSimuladas());
     }
 
-    public Pagina listar(String estado, Integer limite, String cursor, ContextoSesion ctx) {
+    public Pagina listar(
+            String estado, boolean soloSinAdministrador, Integer limite, String cursor, ContextoSesion ctx) {
         if (estado != null && !ESTADOS.contains(estado)) {
             throw new ErrorDeSocio(400, "AP-VAL-01", "Estado desconocido.", java.util.Map.of("campo", "estado"));
         }
@@ -172,6 +173,7 @@ public class ExpedientesDeSocio {
             List<Resumen> filas = expedientes.listar(
                     dsl,
                     estado,
+                    soloSinAdministrador,
                     desde.map(Cursor::marca).orElse(null),
                     desde.map(Cursor::id).orElse(null),
                     n + 1);

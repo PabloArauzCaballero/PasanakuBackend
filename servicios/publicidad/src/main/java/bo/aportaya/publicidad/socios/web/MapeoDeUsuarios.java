@@ -11,6 +11,7 @@ import bo.aportaya.publicidad.web.generado.modelo.ListaDeMisSocios;
 import bo.aportaya.publicidad.web.generado.modelo.ListaDeUsuariosDelSocio;
 import bo.aportaya.publicidad.web.generado.modelo.PermisoDelSocio;
 import bo.aportaya.publicidad.web.generado.modelo.PermisosDeDinero;
+import bo.aportaya.publicidad.web.generado.modelo.PersonaSinRol;
 import bo.aportaya.publicidad.web.generado.modelo.PlantillaDeAcceso;
 import bo.aportaya.publicidad.web.generado.modelo.Representacion;
 import bo.aportaya.publicidad.web.generado.modelo.RolDelSocio;
@@ -57,8 +58,23 @@ public final class MapeoDeUsuarios {
     }
 
     public static ListaDeUsuariosDelSocio lista(List<Usuario> us) {
-        return new ListaDeUsuariosDelSocio(
-                us.stream().map(MapeoDeUsuarios::usuario).toList());
+        return new ListaDeUsuariosDelSocio(us.stream()
+                        .filter(u -> u.vinculo().acceso() != null)
+                        .map(MapeoDeUsuarios::usuario)
+                        .toList())
+                .sinRol(us.stream()
+                        .filter(u -> u.vinculo().acceso() == null)
+                        .map(MapeoDeUsuarios::sinRol)
+                        .toList());
+    }
+
+    private static PersonaSinRol sinRol(Usuario u) {
+        return new PersonaSinRol(
+                        u.vinculo().id(),
+                        u.persona().map(Persona::nombreCorto).orElse(MapeoDeExpedientes.NOMBRE_NO_DISPONIBLE),
+                        u.vinculo().creadoEn(),
+                        u.vinculo().version())
+                .correoEnmascarado(u.persona().map(Persona::correoEnmascarado).orElse(null));
     }
 
     public static ListaDeMisSocios misSocios(List<MiSocio> ms) {

@@ -7,6 +7,7 @@ import { GATEWAY } from '../../../../nucleo/gateway'
 import { contextoIdempotente } from '../../../../nucleo/idempotencia.interceptor'
 import { cargadorPorCursor } from '../../../../nucleo/tabla/cursor'
 import type { CargadorDePagina } from '../../../../nucleo/tabla/tipos'
+import type { ExpedienteDeSocio } from '../../../publicidad/socios/dominio/tipos'
 import { textosCoincidencias, type DatoPedido } from '../textos'
 
 /**
@@ -52,13 +53,14 @@ export function accionesDeCoincidencia() {
   const id = encodeURIComponent
   return {
     ver: (cribadoId: string) => firstValueFrom(http.get<CoincidenciaDeSocio>(`${gateway}/socios/coincidencias/${id(cribadoId)}`)),
+    /** El alta del negocio, para mirarla junto a la coincidencia. */
+    verExpediente: (socioId: string) => firstValueFrom(http.get<ExpedienteDeSocio>(`${gateway}/socios/expedientes/${id(socioId)}`)),
     decidir: (cribadoId: string, b: Borrador): Promise<unknown> => {
       const fundamento = b.fundamento.trim()
-      const pedido =
-        b.decision === 'PEDIR_DATOS'
-          ? { ruta: 'pedidos-de-datos', cuerpo: { datos: DATOS.filter((d) => b.datos.has(d)), fundamento } }
-          : { ruta: 'resolucion', cuerpo: { decision: b.decision, fundamento, evidencia: b.evidencia.trim() } }
-      return firstValueFrom(http.post(`${gateway}/cribados/${id(cribadoId)}/${pedido.ruta}`, pedido.cuerpo, { context: contextoIdempotente() }))
+      const context = contextoIdempotente()
+      if (b.decision === 'PEDIR_DATOS')
+        return firstValueFrom(http.post(`${gateway}/cribados/${id(cribadoId)}/pedidos-de-datos`, { datos: DATOS.filter((d) => b.datos.has(d)), fundamento }, { context }))
+      return firstValueFrom(http.post(`${gateway}/cribados/${id(cribadoId)}/resolucion`, { decision: b.decision, fundamento, evidencia: b.evidencia.trim() }, { context }))
     },
   }
 }

@@ -149,7 +149,8 @@ public final class MapeoDeExpedientes {
                         PaginaDeExpedientesItemsInner.EstadoEnum.fromValue(
                                 f.resumen().estado()),
                         f.faltantes(),
-                        f.resumen().creadoEn()))
+                        f.resumen().creadoEn(),
+                        f.resumen().sinAdministrador()))
                 .toList());
         p.proximoCursor().ifPresent(salida::proximoCursor);
         return salida;

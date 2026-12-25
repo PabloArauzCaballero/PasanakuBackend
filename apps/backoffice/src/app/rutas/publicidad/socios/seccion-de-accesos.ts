@@ -11,6 +11,7 @@ import type { Tono } from '@aportaya/ui/tono/tono'
 import { accionesDeCredenciales, recursoDeAccesos } from './dominio/credenciales'
 import { traducirRechazo, type Rechazo } from './dominio/rechazos'
 import type { EstadoDeAcceso, ExpedienteDeSocio, UsuarioDelSocio } from './dominio/tipos'
+import { PersonasSinRol } from './personas-sin-rol'
 import { SeccionDeCredenciales } from './seccion-de-credenciales'
 import { textosSocios } from './textos'
 
@@ -24,7 +25,7 @@ const TONO: Record<EstadoDeAcceso, Tono> = { ACTIVO: 'ok', INVITACION_PENDIENTE:
 @Component({
   selector: 'ap-seccion-de-accesos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, ChipEstado, DialogoDeConfirmacion, ErrorDeEnvio, Esqueleto, EstadoDeError, Fecha, SeccionDeCredenciales],
+  imports: [Alerta, Boton, ChipEstado, DialogoDeConfirmacion, ErrorDeEnvio, Esqueleto, EstadoDeError, Fecha, PersonasSinRol, SeccionDeCredenciales],
   template: `
     <h2 class="titulo">{{ t.titulo }}</h2>
     <p class="nota">{{ t.proposito }}</p>
@@ -33,8 +34,9 @@ const TONO: Record<EstadoDeAcceso, Tono> = { ACTIVO: 'ok', INVITACION_PENDIENTE:
       @if (aviso()) { <div role="status"><ap-alerta tono="ok">{{ aviso() }}</ap-alerta></div> }
       @if (usuarios.isLoading() && !usuarios.hasValue()) { <ap-esqueleto forma="filas" [lineas]="2" etiqueta="Cargando los accesos" /> }
       @else if (usuarios.error()) { <ap-estado-de-error [mensaje]="falla().mensaje" [trazaId]="falla().trazaId" (reintentar)="usuarios.reload()" /> }
-      @else if (activos().length === 0) { <p class="nota">{{ t.vacio }}</p> }
+      @else if (activos().length === 0 && sinRol().length === 0) { <p class="nota">{{ t.vacio }}</p> }
       @else {
+        @if (!hayAdministrador()) { <ap-alerta tono="aviso">{{ t.sinAdministrador }}</ap-alerta> }
         <ul>
           @for (u of activos(); track u.representanteId) {
             <li>
@@ -49,6 +51,7 @@ const TONO: Record<EstadoDeAcceso, Tono> = { ACTIVO: 'ok', INVITACION_PENDIENTE:
         </ul>
       }
       <ap-error-de-envio [error]="rechazo()" />
+      <ap-personas-sin-rol [socioId]="expediente().socioId" [personas]="sinRol()" (intentado)="alAsignar($event)" />
       <ap-seccion-de-credenciales [socioId]="expediente().socioId" (enviada)="alInvitar()" />
       <ap-dialogo-de-confirmacion [titulo]="t.revocar" [descripcion]="t.confirmarRevocar(aRevocar()?.nombre ?? '')" [textoDeConfirmar]="t.revocar" [destructivo]="true" [cargando]="!!ocupado()" [(abierto)]="confirmando" (confirmar)="revocar()" (cancelar)="confirmando.set(false)" />
     }
@@ -57,6 +60,7 @@ const TONO: Record<EstadoDeAcceso, Tono> = { ACTIVO: 'ok', INVITACION_PENDIENTE:
     :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
     .titulo { font: var(--t-titulo-3); margin: 0; }
     .nota { color: var(--text-2); margin: 0; font: var(--t-cuerpo-chico); overflow-wrap: anywhere; }
+    ul:not(:has(li)) { display: none; }
     ul { list-style: none; margin: 0; padding: 0; }
     li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s4); padding: var(--s3) 0; border-bottom: var(--borde-fino) solid var(--border); }
     .quien { display: grid; min-width: 0; flex: 1 1 14rem; }
@@ -75,6 +79,8 @@ export class SeccionDeAccesos {
   protected readonly habilitado = computed(() => this.expediente().estado === 'APROBADO' && (!!this.expediente().paquete || (this.expediente().usuariosActivos ?? 0) > 0))
   protected readonly usuarios = recursoDeAccesos(() => (this.habilitado() ? this.expediente().socioId : undefined))
   protected readonly activos = computed(() => (this.usuarios.hasValue() ? this.usuarios.value().items.filter((u) => u.estado === 'ACTIVO') : []))
+  protected readonly sinRol = computed(() => (this.usuarios.hasValue() ? (this.usuarios.value().sinRol ?? []) : []))
+  protected readonly hayAdministrador = computed(() => this.activos().some((u) => u.rol === 'ADMIN'))
   protected readonly falla = computed(() => traducirRechazo(this.usuarios.error()))
   protected readonly acceso = (u: UsuarioDelSocio): EstadoDeAcceso => u.acceso?.estado ?? 'SIN_DATO'
   protected readonly pendiente = (u: UsuarioDelSocio) => ['INVITACION_PENDIENTE', 'INVITACION_VENCIDA'].includes(this.acceso(u))
@@ -88,6 +94,11 @@ export class SeccionDeAccesos {
     this.aviso.set(null)
     this.usuarios.reload()
     this.cambio.emit()
+  }
+
+  protected alAsignar(listo: boolean): void {
+    this.usuarios.reload()
+    if (listo) this.cambio.emit()
   }
 
   protected reenviar(u: UsuarioDelSocio): Promise<void> {

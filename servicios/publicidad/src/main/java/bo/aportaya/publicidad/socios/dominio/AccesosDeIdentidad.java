@@ -83,6 +83,9 @@ public interface AccesosDeIdentidad {
     /** RECHAZADO con codigo nulo: identidad no conoce a esa persona. */
     Invitacion reenviar(UUID usuarioId, String clave);
 
+    /** Da acceso a quien ya estaba vinculada; RECHAZADO con codigo nulo: identidad no conoce a esa persona. */
+    Invitacion habilitar(UUID usuarioId, String clave);
+
     /** true si identidad confirmo (204, o 404: el usuario ya no existe); false si no respondio. */
     boolean revocar(UUID usuarioId, String clave);
 

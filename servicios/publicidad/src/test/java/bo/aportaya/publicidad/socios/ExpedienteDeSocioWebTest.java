@@ -157,14 +157,16 @@ class ExpedienteDeSocioWebTest {
                         "Comercio de prueba",
                         "BORRADOR",
                         VistaDeExpediente.vista().ficha().creadoEn(),
-                        UUID.randomUUID()),
+                        UUID.randomUUID(),
+                        true),
                 3);
-        when(expedientes.listar(eq("BORRADOR"), eq(10), isNull(), any()))
+        when(expedientes.listar(eq("BORRADOR"), eq(false), eq(10), isNull(), any()))
                 .thenReturn(new ExpedientesDeSocio.Pagina(List.of(fila), Optional.of("c1")));
         mvc.perform(get("/socios/expedientes?estado=BORRADOR&limite=10")
                         .with(Sesiones.como(OPERADOR, "PUBLICIDAD_ANUNCIANTES")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].faltantes").value(3))
+                .andExpect(jsonPath("$.items[0].sinAdministrador").value(true))
                 .andExpect(jsonPath("$.proximoCursor").value("c1"));
         mvc.perform(get("/socios/expedientes").with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
                 .andExpect(status().isForbidden());

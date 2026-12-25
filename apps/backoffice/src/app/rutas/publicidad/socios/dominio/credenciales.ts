@@ -3,7 +3,7 @@ import { inject } from '@angular/core'
 import { firstValueFrom } from 'rxjs'
 import { GATEWAY } from '../../../../nucleo/gateway'
 import { contextoIdempotente } from '../../../../nucleo/idempotencia.interceptor'
-import type { EntradaInvitacionAlPortal, UsuarioDelSocio } from './tipos'
+import type { EntradaInvitacionAlPortal, PersonaSinRol, PlantillaDeAcceso, UsuarioDelSocio } from './tipos'
 
 /**
  * CU-145 · Los accesos del socio, del lado del operador (`publicidad.yaml` 3.0.0): invitar al primer administrador, ver en
@@ -14,7 +14,7 @@ import type { EntradaInvitacionAlPortal, UsuarioDelSocio } from './tipos'
  */
 export function recursoDeAccesos(socioId: () => string | undefined) {
   const gateway = inject(GATEWAY)
-  return httpResource<{ items: UsuarioDelSocio[] }>(() => (socioId() ? `${gateway}/socios/${socioId()}/usuarios` : undefined))
+  return httpResource<{ items: UsuarioDelSocio[]; sinRol?: PersonaSinRol[] }>(() => (socioId() ? `${gateway}/socios/${socioId()}/usuarios` : undefined))
 }
 
 export function accionesDeCredenciales() {
@@ -27,6 +27,10 @@ export function accionesDeCredenciales() {
     },
     reenviar(socioId: string, representanteId: string): Promise<UsuarioDelSocio> {
       return firstValueFrom(http.post<UsuarioDelSocio>(`${base}/${socioId}/usuarios/${representanteId}/reenvio`, {}, idem()))
+    },
+    /** Con la versión leída: si otra persona se lo dio antes, 409 AP-CU145-12 y no se pisa nada. */
+    asignarRol(socioId: string, p: PersonaSinRol, rol: PlantillaDeAcceso): Promise<UsuarioDelSocio> {
+      return firstValueFrom(http.post<UsuarioDelSocio>(`${base}/${socioId}/usuarios/${p.representanteId}/rol`, { rol, version: p.version }, idem()))
     },
     revocar(socioId: string, representanteId: string): Promise<UsuarioDelSocio> {
       return firstValueFrom(http.post<UsuarioDelSocio>(`${base}/${socioId}/usuarios/${representanteId}/revocacion`, {}, idem()))

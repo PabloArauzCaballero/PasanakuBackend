@@ -18,6 +18,7 @@ import bo.aportaya.publicidad.socios.dominio.VinculoDelSocio.MiSocio;
 import bo.aportaya.publicidad.socios.infraestructura.SucursalesDelSocio;
 import bo.aportaya.publicidad.socios.infraestructura.UsuariosDelSocioRepositorio;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -135,7 +136,7 @@ public class CU145UsuariosDelSocio {
         }
     }
 
-    private static ErrorDeSocio yaEsUsuaria() {
+    static ErrorDeSocio yaEsUsuaria() {
         return ErrorDeSocio.conflicto("AP-CU145-01", "Esa persona ya es usuaria de este socio.");
     }
 
@@ -147,8 +148,9 @@ public class CU145UsuariosDelSocio {
     public List<Usuario> listar(UUID socioId, ContextoSesion ctx, boolean operador, String ipOrigen) {
         List<VinculoDelSocio> vinculos = tx.comoSistema(ctx, dsl -> {
             roles.exigir(dsl, socioId, ctx, operador, PermisoDelSocio.USUARIOS_ADMINISTRAR, "AP-CU145-03");
-            List<VinculoDelSocio> todos = usuarios.delSocio(dsl, socioId);
+            List<VinculoDelSocio> todos = new ArrayList<>(usuarios.delSocio(dsl, socioId));
             if (operador) {
+                todos.addAll(usuarios.sinRol(dsl, socioId)); // para que les asigne uno; el negocio los reinvita
                 // Como sistema: la politica de fila no deja que una persona escriba el rastro de otra (E7, C13).
                 Datos.comoSistema(dsl, () -> {
                     todos.stream()

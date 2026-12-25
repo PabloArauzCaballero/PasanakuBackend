@@ -9,7 +9,7 @@
 export type EstadoExpediente = 'BORRADOR' | 'EN_REVISION' | 'OBSERVADO' | 'APROBADO' | 'RECHAZADO'
 export const ESTADOS_DE_EXPEDIENTE: readonly EstadoExpediente[] = ['BORRADOR', 'EN_REVISION', 'OBSERVADO', 'APROBADO', 'RECHAZADO']
 
-export type ExpedienteEnLista = { socioId: string; razonSocial: string; estado: EstadoExpediente; faltantes: number; creadoEn: string }
+export type ExpedienteEnLista = { socioId: string; razonSocial: string; estado: EstadoExpediente; faltantes: number; creadoEn: string; sinAdministrador: boolean }
 export type PaginaDeExpedientes = { items: ExpedienteEnLista[]; proximoCursor?: string | null }
 
 export type TipoDeDocumento = 'NIT' | 'MATRICULA_SEPREC' | 'PODER_REPRESENTANTE' | 'OTRO'
@@ -138,6 +138,9 @@ export type PlantillaDeAcceso = 'ADMIN' | 'VENTAS' | 'ATENCION' | 'A_MEDIDA'
 /** Teléfono y nacimiento: solo si el correo todavía no tiene cuenta (422 AP-CU145-09 los pide). */
 export type EntradaInvitacionAlPortal = { correo: string; nombre: string; rol: PlantillaDeAcceso; telefono?: string; fechaNacimiento?: string }
 export type EstadoDeAcceso = 'INVITACION_PENDIENTE' | 'INVITACION_VENCIDA' | 'ACTIVO' | 'SIN_ACCESO' | 'SIN_DATO'
+/** Vinculada al negocio antes de que existieran los roles: no entra hasta que alguien le asigne uno. */
+export type PersonaSinRol = { representanteId: string; nombre: string; correoEnmascarado?: string | null; desde: string; version: number }
+
 export type UsuarioDelSocio = {
   representanteId: string
   usuarioId: string

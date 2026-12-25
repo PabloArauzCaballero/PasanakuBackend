@@ -89,6 +89,15 @@ public class UsuariosDelSocioRepositorio {
                 .map(f -> vinculo(dsl, f)));
     }
 
+    /** Los vinculos ACTIVOS sin rol (anteriores a los roles del portal): no entran hasta que se les asigne uno. */
+    public List<VinculoDelSocio> sinRol(DSLContext dsl, UUID socioId) {
+        return Datos.comoSistema(dsl, () -> dsl.fetch(
+                        COLUMNAS
+                                + " WHERE socio_comercial_id = ?::uuid AND rol IS NULL AND estado = 'ACTIVO' ORDER BY creado_en, id LIMIT 100",
+                        socioId)
+                .map(f -> vinculo(dsl, f)));
+    }
+
     /** Precondicion del primer ADMIN por el operador (E7): negocio aprobado y con su paquete habilitado. */
     public boolean listoParaAccesos(DSLContext dsl, UUID socioId) {
         return dsl.fetchExists(dsl.selectOne()

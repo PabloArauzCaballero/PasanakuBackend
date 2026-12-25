@@ -24,6 +24,7 @@ export function estadoInicial() {
     beneficiarios: [] as Record<string, unknown>[],
     paquete: null as null | Record<string, unknown>,
     usuarios: [] as Record<string, unknown>[],
+    sinRol: [] as Record<string, unknown>[],
     documentos: [] as Doc[],
     cribado: null as null | { cribadoId: string; resultado: string },
     cuenta: null as null | Record<string, unknown>,
@@ -94,8 +95,10 @@ export async function instalarDoble(page: Page, fallas: Fallas = {}, estado: Est
 
     if (metodo === 'GET' && ruta === '/socios/expedientes') {
       if (fallas.bandeja) return error(route, fallas.bandeja, 'AP-SISTEMA-01')
-      const otro = { socioId: OTRO, razonSocial: 'Ferretería Ficticia SA', estado: 'OBSERVADO', faltantes: 2, creadoEn: '2026-11-28T12:00:00Z' }
-      return json(route, 200, { items: [{ socioId: SOCIO, razonSocial: 'Panadería Sintética SRL', estado: estado.estado, faltantes: faltantes(estado).length, creadoEn: '2026-12-01T12:00:00Z' }, otro], proximoCursor: null })
+      const sinNadie = { socioId: OTRO, razonSocial: 'Librería Inventada SRL', estado: 'APROBADO', faltantes: 0, sinAdministrador: true, creadoEn: '2026-11-20T12:00:00Z' }
+      if (new URL(req.url()).searchParams.get('sinAdministrador') === 'true') return json(route, 200, { items: [sinNadie], proximoCursor: null })
+      const otro = { socioId: OTRO, razonSocial: 'Ferretería Ficticia SA', estado: 'OBSERVADO', faltantes: 2, sinAdministrador: false, creadoEn: '2026-11-28T12:00:00Z' }
+      return json(route, 200, { items: [{ socioId: SOCIO, razonSocial: 'Panadería Sintética SRL', estado: estado.estado, faltantes: faltantes(estado).length, sinAdministrador: false, creadoEn: '2026-12-01T12:00:00Z' }, otro], proximoCursor: null })
     }
     if (metodo === 'GET' && ruta === `/socios/expedientes/${SOCIO}`) return json(route, 200, expediente(estado))
     if (metodo === 'POST' && ruta === '/socios/expedientes') return json(route, 201, expediente(estado))
@@ -129,7 +132,7 @@ export async function instalarDoble(page: Page, fallas: Fallas = {}, estado: Est
       if (!estado.paquete) return error(route, 404, 'AP-VAL-05')
       return json(route, 200, { paquete: PAQUETE, vigenteDesde: '2026-12-05T12:00:00Z', uso: { productos: 0, usuarios: estado.usuarios.length } })
     }
-    if (metodo === 'GET' && ruta === `/socios/${SOCIO}/usuarios`) return json(route, 200, { items: estado.usuarios })
+    if (metodo === 'GET' && ruta === `/socios/${SOCIO}/usuarios`) return json(route, 200, { items: estado.usuarios, sinRol: estado.sinRol })
     if (metodo === 'POST' && ruta === `/socios/expedientes/${SOCIO}/documentos`) {
       const cuerpo = req.postDataBuffer()?.toString('latin1') ?? ''
       const tipo = /name="tipo"\r\n\r\n([A-Z_]+)/.exec(cuerpo)?.[1] ?? 'OTRO'
@@ -164,6 +167,11 @@ export async function instalarDoble(page: Page, fallas: Fallas = {}, estado: Est
       if (!estado.cuenta) return error(route, 404, 'AP-VAL-404')
       estado.cuenta = { ...estado.cuenta, estadoVerificacion: 'VERIFICADO', verificadoEn: '2026-12-05T12:30:00Z' }
       return json(route, 200, estado.cuenta)
+    }
+    if (metodo === 'POST' && ruta === `/socios/${SOCIO}/usuarios/r-9/rol`) {
+      const u = { ...estado.sinRol[0], usuarioId: 'u-9', rol: (req.postDataJSON() as { rol: string }).rol, permisos: [], todasLasSucursales: true, sucursales: [], version: 2, estado: 'ACTIVO', acceso: { estado: 'INVITACION_PENDIENTE', invitacionVenceEn: '2026-12-08T12:00:00Z' }, invitacionEnviada: true, creadoEn: '2026-10-05T12:00:00Z' }
+      Object.assign(estado, { usuarios: [...estado.usuarios, u], sinRol: [] })
+      return json(route, 200, u)
     }
     if (metodo === 'POST' && ruta === `/socios/${SOCIO}/usuarios`) {
       const u = { representanteId: 'r-1', usuarioId: 'u-2', nombre: 'Bruno S.', correoEnmascarado: 'b***@e***.invalid', rol: 'ADMIN', plantilla: 'ADMIN', permisos: [], todasLasSucursales: true, sucursales: [], version: 1, estado: 'ACTIVO', acceso: { estado: 'INVITACION_PENDIENTE', invitacionVenceEn: '2026-12-08T12:00:00Z' }, invitacionEnviada: true, creadoEn: '2026-12-05T12:00:00Z' }

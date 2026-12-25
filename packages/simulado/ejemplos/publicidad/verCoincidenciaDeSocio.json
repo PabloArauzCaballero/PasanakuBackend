@@ -1,0 +1,62 @@
+{
+  "servicio": "publicidad",
+  "operacion": "verCoincidenciaDeSocio",
+  "metodo": "get",
+  "ruta": "/socios/coincidencias/{cribadoId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "cribadoId": "bcbae70a-f38f-4f9a-8f35-f890b04a06a4",
+        "socioId": "a3a8c4d9-8471-4ecd-87d9-da142819e3a6",
+        "razonSocial": "razonSocial",
+        "sobre": "NEGOCIO",
+        "nombre": "nombre",
+        "documentoEnmascarado": "documentoEnmascarado",
+        "estado": "POR_RESOLVER",
+        "intervine": true,
+        "listasSimuladas": true,
+        "desde": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "cribadoId": "bcbae70a-f38f-4f9a-8f35-f890b04a06a4",
+        "socioId": "a3a8c4d9-8471-4ecd-87d9-da142819e3a6",
+        "razonSocial": "razonSocial",
+        "sobre": "NEGOCIO",
+        "nombre": "nombre",
+        "documentoEnmascarado": "documentoEnmascarado",
+        "estado": "POR_RESOLVER",
+        "intervine": false,
+        "listasSimuladas": false,
+        "desde": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "cribadoId": "bcbae70a-f38f-4f9a-8f35-f890b04a06a4",
+        "socioId": "a3a8c4d9-8471-4ecd-87d9-da142819e3a6",
+        "razonSocial": "razonSocial",
+        "sobre": "NEGOCIO",
+        "nombre": "nombre",
+        "documentoEnmascarado": "documentoEnmascarado",
+        "estado": "POR_RESOLVER",
+        "intervine": true,
+        "listasSimuladas": true,
+        "desde": "2026-01-15T10:30:00Z"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU143-09",
+        "mensaje": "Solo servicio",
+        "detalle": {},
+        "trazaId": "traza-verCoincidenciaDeSocio-rechazo"
+      }
+    }
+  }
+}

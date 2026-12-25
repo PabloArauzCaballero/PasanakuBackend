@@ -1,0 +1,25 @@
+{
+  "productor": "kyc",
+  "consumidor": "cumplimiento",
+  "version": 1,
+  "descripcion": "CU-03 2a (E7, 2026-12-25). La verificacion automatica encontro a una persona expuesta politicamente: kyc la deja en su bandeja y avisa por el outbox (VerificacionAutomatica). Cumplimiento (ConsumidorDeVerificacionesPepKafka) levanta una alerta en su bandeja si la persona no lo habia declarado; si lo declaro, su diligencia reforzada ya esta en curso. No aprueba ni rechaza a nadie. Sin datos de personas: solo identificadores.",
+  "topico": "aportaya.kyc.verificacion_requiere_cumplimiento",
+  "tipo": "kyc.verificacion_requiere_cumplimiento",
+  "agregado": "verificacion_kyc",
+  "cabeceras": ["event_id", "correlation_id"],
+  "campos": {
+    "verificacionId": "uuid de kyc.verificacion_kyc (clave del mensaje)",
+    "usuarioId": "uuid de identidad.usuario (referencia logica, 98.1.1)",
+    "motivo": "PEP"
+  },
+  "consumidorExige": ["verificacionId", "usuarioId", "motivo"],
+  "ejemplo": {
+    "verificacionId": "f1000000-0000-4000-8000-000000000011",
+    "usuarioId": "f1000000-0000-4000-8000-000000000012",
+    "motivo": "PEP"
+  },
+  "garantias": [
+    "cumplimiento procesa una vez por event_id y deja una sola alerta sin cerrar por persona, aunque lleguen dos avisos distintos",
+    "un motivo fuera del contrato o un uuid mal formado se rechaza sin tocar la base y va a la cola muerta"
+  ]
+}

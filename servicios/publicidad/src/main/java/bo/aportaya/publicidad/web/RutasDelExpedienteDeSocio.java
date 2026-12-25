@@ -167,9 +167,11 @@ abstract class RutasDelExpedienteDeSocio extends RutasDeKypDelSocio {
 
     @Override
     @Permiso("PUBLICIDAD_ANUNCIANTES")
-    public ResponseEntity<PaginaDeExpedientes> listarExpedientesDeSocio(String estado, Integer limite, String cursor) {
-        return ResponseEntity.ok(
-                MapeoDeExpedientes.pagina(expedientes.getObject().listar(estado, limite, cursor, sesion.actual())));
+    public ResponseEntity<PaginaDeExpedientes> listarExpedientesDeSocio(
+            String estado, Boolean sinAdministrador, Integer limite, String cursor) {
+        return ResponseEntity.ok(MapeoDeExpedientes.pagina(expedientes
+                .getObject()
+                .listar(estado, Boolean.TRUE.equals(sinAdministrador), limite, cursor, sesion.actual())));
     }
 
     @Override

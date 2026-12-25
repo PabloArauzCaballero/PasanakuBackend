@@ -45,6 +45,15 @@ public class CoincidenciasRepositorio {
              LIMIT ?
             """;
 
+    private static final String PARTICIPACION = """
+            SELECT
+            """
+            + INTERVINO
+            + """
+                    AS intervino
+              FROM publicidad.expediente_kyb_socio e WHERE e.socio_comercial_id = ?::uuid
+            """;
+
     /** {@code soloEsta}: una en particular, o nulo para la pagina que sigue a {@code (despuesDe, despuesDeId)}. */
     public List<CoincidenciaDeSocio> pendientes(
             DSLContext dsl, UUID quienMira, UUID soloEsta, OffsetDateTime despuesDe, UUID despuesDeId, int limite) {
@@ -65,12 +74,7 @@ public class CoincidenciasRepositorio {
 
     /** Si abrio, cargo o envio el expediente. Vacio: ese negocio no tiene expediente. */
     public java.util.Optional<Boolean> intervino(DSLContext dsl, UUID socioId, UUID usuarioId) {
-        return dsl.fetchOptional(
-                        "SELECT " + INTERVINO
-                                + " AS intervino FROM publicidad.expediente_kyb_socio e WHERE e.socio_comercial_id = ?::uuid",
-                        usuarioId,
-                        usuarioId,
-                        socioId)
+        return dsl.fetchOptional(PARTICIPACION, usuarioId, usuarioId, socioId)
                 .map(f -> f.get("intervino", Boolean.class));
     }
 

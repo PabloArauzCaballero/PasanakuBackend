@@ -1,0 +1,58 @@
+{
+  "servicio": "identidad",
+  "operacion": "habilitarAccesoDeSocio",
+  "metodo": "post",
+  "ruta": "/usuarios-de-socio/{usuarioId}/acceso",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "usuarioId": "937d2ffe-ce0b-4b44-8d76-b4ba6188cb42",
+        "yaExistia": true,
+        "invitacionEnviada": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "usuarioId": "937d2ffe-ce0b-4b44-8d76-b4ba6188cb42",
+        "yaExistia": false,
+        "invitacionEnviada": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "usuarioId": "937d2ffe-ce0b-4b44-8d76-b4ba6188cb42",
+        "yaExistia": true,
+        "invitacionEnviada": true
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "usuarioId": "937d2ffe-ce0b-4b44-8d76-b4ba6188cb42",
+        "yaExistia": true,
+        "invitacionEnviada": true
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU145-07",
+        "mensaje": "Personal interno",
+        "detalle": {},
+        "trazaId": "traza-habilitarAccesoDeSocio-rechazo"
+      }
+    }
+  }
+}

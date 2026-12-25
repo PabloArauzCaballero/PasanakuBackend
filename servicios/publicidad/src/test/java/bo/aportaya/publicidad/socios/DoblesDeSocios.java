@@ -165,6 +165,11 @@ final class DoblesDeSocios {
         }
 
         @Override
+        public Invitacion habilitar(UUID usuarioId, String clave) {
+            return reenviar(usuarioId, clave);
+        }
+
+        @Override
         public boolean revocar(UUID usuarioId, String clave) {
             if (caida) {
                 return false;

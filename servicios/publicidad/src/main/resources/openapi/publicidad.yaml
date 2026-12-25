@@ -1465,6 +1465,7 @@ paths:
       summary: La bandeja de expedientes KYB del backoffice, del mas nuevo al mas viejo
       parameters:
         - { name: estado, in: query, required: false, schema: { type: string, enum: [BORRADOR, EN_REVISION, OBSERVADO, APROBADO, RECHAZADO] } }
+        - { name: sinAdministrador, in: query, required: false, description: 'true = solo los aprobados que hoy no tienen a nadie que administre', schema: { type: boolean, default: false } }
         - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
         - $ref: '#/components/parameters/CursorOpaco'
       responses:
@@ -2227,6 +2228,50 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '401': { description: 'Sin sesion' }
+
+  /socios/{socioId}/usuarios/{representanteId}/rol:
+    post:
+      operationId: asignarRolAPersonaVinculada         # CU-145 (5.0.0)
+      summary: Da rol y acceso a quien quedo vinculada sin rol, de antes de los roles del portal
+      description: >-
+        Un vinculo sin rol no deja entrar y el sistema no le adivina uno. Mismas reglas que invitar: negocio aprobado y
+        con paquete, cupo de usuarios, nadie da lo que no tiene, y dinero solo con todas las sucursales. Identidad le da
+        el acceso y le manda su enlace si todavia no puede entrar. Repetir el pedido devuelve lo mismo.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/RepresentanteId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRolDelSocio' }
+      responses:
+        '200':
+          description: Usuario con su rol y el estado de su acceso
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UsuarioDelSocio' }
+        '404': { description: 'No existe, es de otro socio o su vinculo esta revocado' }
+        '409':
+          description: AP-CU145-02 NEGOCIO_NO_LISTO · AP-CU145-12 VERSION_DESACTUALIZADA (o ya tiene rol) · AP-CU145-13 TOPE_DE_USUARIOS
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU145-07 PERSONAL_INTERNO · AP-CU145-14 SUCURSAL_AJENA · AP-CU145-16 DINERO_CON_SUCURSALES
+        '503':
+          description: AP-CU145-05 IDENTIDAD_NO_DISPONIBLE (el vinculo sigue sin rol)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin permiso · AP-CU145-03 ROL_INSUFICIENTE · AP-CU145-11 PERMISO_NO_OTORGABLE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { description: Sin sesion }
 
   /socios/{socioId}/usuarios/{representanteId}/reenvio:
     post:
@@ -4069,13 +4114,14 @@ components:
           items:
             type: object
             additionalProperties: false
-            required: [socioId, razonSocial, estado, faltantes, creadoEn]
+            required: [socioId, razonSocial, estado, faltantes, creadoEn, sinAdministrador]
             properties:
               socioId: { type: string, format: uuid }
               razonSocial: { type: string }
               estado: { type: string, enum: [BORRADOR, EN_REVISION, OBSERVADO, APROBADO, RECHAZADO] }
               faltantes: { type: integer, minimum: 0 }
               creadoEn: { type: string, format: date-time }
+              sinAdministrador: { type: boolean, description: Aprobado y sin ningun usuario administrador activo }
         proximoCursor: { type: [string, 'null'], maxLength: 200 }
     EntradaRepresentanteLegal:
       type: object
@@ -4200,6 +4246,17 @@ components:
       required: [items]
       properties:
         items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/UsuarioDelSocio' } }
+        sinRol: { type: array, maxItems: 100, description: 'Solo para el operador: personas vinculadas sin rol, que no entran hasta que se les asigne uno', items: { $ref: '#/components/schemas/PersonaSinRol' } }
+    PersonaSinRol:
+      type: object
+      additionalProperties: false
+      required: [representanteId, nombre, desde, version]
+      properties:
+        representanteId: { type: string, format: uuid }
+        nombre: { type: string }
+        correoEnmascarado: { type: [string, 'null'] }
+        desde: { type: string, format: date-time }
+        version: { type: integer, minimum: 0 }
     EntradaInvitacionAlPortal:
       type: object
       additionalProperties: false

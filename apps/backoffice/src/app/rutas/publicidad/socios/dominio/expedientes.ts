@@ -26,12 +26,12 @@ export function lotesDeExpedientes() {
   const siguiente = signal<string | null>(null)
   const cargandoMas = signal(false)
   const errorDeMas = signal<string | null>(null)
-  let estado = ''
+  let filtros: Readonly<Record<string, string>> = {}
   let consulta = 0
 
   const pedir = (cursor: string | null) => {
     let params = new HttpParams().set('limite', TAMANO_DE_LOTE_DE_EXPEDIENTES)
-    if (estado) params = params.set('estado', estado)
+    for (const [clave, valor] of Object.entries(filtros)) if (valor) params = params.set(clave, valor)
     if (cursor) params = params.set('cursor', cursor)
     return firstValueFrom(http.get<PaginaDeExpedientes>(url, { params }))
   }
@@ -80,13 +80,19 @@ export function lotesDeExpedientes() {
     cargandoMas: cargandoMas.asReadonly(),
     errorDeMas: errorDeMas.asReadonly(),
     recargar(nuevos?: Readonly<Record<string, string>>): void {
-      if (nuevos) estado = nuevos['estado'] ?? ''
+      if (nuevos) filtros = nuevos
       void tareas.run(primerLote)
     },
     cargarMas(): void {
       void tareas.run(loteSiguiente)
     },
   }
+}
+
+/** Los aprobados sin nadie que administre, en toda la bandeja y no solo en lo cargado (hasta un lote). */
+export function recursoSinAdministrador() {
+  const gateway = inject(GATEWAY)
+  return httpResource<PaginaDeExpedientes>(() => ({ url: `${gateway}/socios/expedientes`, params: { sinAdministrador: true, limite: TAMANO_DE_LOTE_DE_EXPEDIENTES } }))
 }
 
 /** La ficha: se vuelve a pedir tras cada acción (invalidación explícita, no recarga de todo). */

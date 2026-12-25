@@ -102,31 +102,70 @@ public class InvitacionesDeSocio {
                     ? existente.get()
                     : personas.abrirCuenta(
                             dsl, correo, entrada.nombre(), entrada.telefono(), entrada.fechaNacimiento());
-            if (esPersonalInterno(dsl, usuario)) {
-                throw new ErrorDeNegocio(
-                        PERSONAL_INTERNO_NO_INVITABLE,
-                        "Ese correo es de una persona del equipo interno: no puede ser usuario de un socio.");
-            }
-            asegurarRol(dsl, usuario, servicio.usuarioId(), ahora);
-            String origenDeLaTraza = servicio.traza().id();
-            if (tieneTotpConfirmado(dsl, usuario)) {
-                // R0-H3: la clave queda tomada aunque no se emita credencial; si no, reusarla con otro correo
-                // invitaba a otra persona (AP-CU145-08 nunca saltaba).
-                tokens.registrarSinCredencial(
-                        dsl,
-                        usuario,
-                        TokensDeCuentaRepositorio.enmascarar(correo),
-                        clave,
-                        ahora,
-                        "0.0.0.0",
-                        "servicio-publicidad",
-                        correlacion(origenDeLaTraza));
-                emisor.avisarAccesoDeSocio(correo, portal.valor());
-                return new Invitado(usuario, existente.isPresent(), false);
-            }
-            emitir(dsl, usuario, correo, clave, ahora, origenDeLaTraza);
-            return new Invitado(usuario, existente.isPresent(), true);
+            return darAcceso(dsl, usuario, correo, clave, existente.isPresent(), servicio, ahora);
         });
+    }
+
+    /**
+     * E7 · el acceso de alguien que el negocio ya tenia vinculado: lo mismo que invitar, sin que nadie escriba su correo.
+     * Vacio si la persona no existe (404).
+     */
+    @Transactional
+    public Optional<Invitado> habilitar(UUID clave, UUID usuarioId, ContextoSesion servicio) {
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        return datos.conContexto(deSistema(servicio), dsl -> {
+            dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "invitacion-socio:" + clave);
+            Optional<String> correo = correoDe(dsl, usuarioId);
+            if (correo.isEmpty()) {
+                return Optional.empty();
+            }
+            Optional<TokensDeInvitacionDeSocio.Previa> previa = tokens.porClave(dsl, clave);
+            return Optional.of(
+                    previa.isPresent()
+                            ? repetida(dsl, previa.get(), correo.get())
+                            : darAcceso(dsl, usuarioId, correo.get(), clave, true, servicio, ahora));
+        });
+    }
+
+    /** El rol del portal y, si todavia no puede entrar, su credencial; a quien ya entra solo se le avisa. */
+    private Invitado darAcceso(
+            DSLContext dsl,
+            UUID usuario,
+            String correo,
+            UUID clave,
+            boolean yaExistia,
+            ContextoSesion servicio,
+            OffsetDateTime ahora) {
+        if (esPersonalInterno(dsl, usuario)) {
+            throw new ErrorDeNegocio(
+                    PERSONAL_INTERNO_NO_INVITABLE,
+                    "Ese correo es de una persona del equipo interno: no puede ser usuario de un socio.");
+        }
+        asegurarRol(dsl, usuario, servicio.usuarioId(), ahora);
+        String origenDeLaTraza = servicio.traza().id();
+        if (tieneTotpConfirmado(dsl, usuario)) {
+            // R0-H3: la clave queda tomada aunque no se emita credencial; si no, reusarla con otro correo
+            // invitaba a otra persona (AP-CU145-08 nunca saltaba).
+            tokens.registrarSinCredencial(
+                    dsl,
+                    usuario,
+                    TokensDeCuentaRepositorio.enmascarar(correo),
+                    clave,
+                    ahora,
+                    "0.0.0.0",
+                    "servicio-publicidad",
+                    correlacion(origenDeLaTraza));
+            emisor.avisarAccesoDeSocio(correo, portal.valor());
+            return new Invitado(usuario, yaExistia, false);
+        }
+        emitir(dsl, usuario, correo, clave, ahora, origenDeLaTraza);
+        return new Invitado(usuario, yaExistia, true);
+    }
+
+    private static Optional<String> correoDe(DSLContext dsl, UUID usuarioId) {
+        return dsl.fetchOptional(
+                        "SELECT correo FROM identidad.usuario WHERE id = ? AND eliminado_en IS NULL", usuarioId)
+                .map(f -> f.get(0, String.class));
     }
 
     /**
@@ -138,10 +177,7 @@ public class InvitacionesDeSocio {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(deSistema(servicio), dsl -> {
             dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "invitacion-socio:" + clave);
-            String correo = dsl.fetchOptional(
-                            "SELECT correo FROM identidad.usuario WHERE id = ? AND eliminado_en IS NULL", usuarioId)
-                    .map(f -> f.get(0, String.class))
-                    .orElse(null);
+            String correo = correoDe(dsl, usuarioId).orElse(null);
             if (correo == null
                     || !accesos.codigosDeRolesVigentes(dsl, usuarioId, ahora).contains(ROL)) {
                 return Optional.empty();

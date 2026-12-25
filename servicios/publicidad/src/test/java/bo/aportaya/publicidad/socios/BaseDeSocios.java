@@ -7,6 +7,7 @@ import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.publicidad.socios.aplicacion.ApoyoDeUsuariosDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.AsignacionDeAcceso;
+import bo.aportaya.publicidad.socios.aplicacion.AsignarRolAVinculo;
 import bo.aportaya.publicidad.socios.aplicacion.CU143AltaDeSocioConKyb;
 import bo.aportaya.publicidad.socios.aplicacion.CU143AltaDeSocioConKyb.EntradaExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.CU144CargarCatalogo;
@@ -78,6 +79,7 @@ abstract class BaseDeSocios extends FixturaDeSocios {
     CU144CargarCatalogo cu144;
     CU145UsuariosDelSocio cu145;
     CambiarAccesoDelUsuario cambios;
+    AsignarRolAVinculo asignarRol;
     CargarExpediente cargar;
     CribarExpediente cribar;
     CU175PaquetesDeSocio cu175;
@@ -153,6 +155,7 @@ abstract class BaseDeSocios extends FixturaDeSocios {
         SucursalesDelSocio delNegocio = new SucursalesDelSocioRepositorio();
         cu145 = new CU145UsuariosDelSocio(tx, roles, usuariosRepo, accesos, delNegocio, apoyo);
         cambios = new CambiarAccesoDelUsuario(tx, usuariosRepo, accesos, delNegocio, apoyo);
+        asignarRol = new AsignarRolAVinculo(tx, usuariosRepo, accesos, delNegocio, apoyo);
         cu146 = new CU146PerfilDelSocio(tx, roles);
         cu147 = new CU147ProductosDelSocio(
                 tx,

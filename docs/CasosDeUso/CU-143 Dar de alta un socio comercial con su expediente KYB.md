@@ -93,8 +93,11 @@ Publicidad 1.4.0, prefijo `/socios`: `abrirExpedienteDeSocio`, `listarExpediente
 `verExpedienteDeSocio`, `subirDocumentoDeSocio`, `descargarDocumentoDeSocio`,
 `designarRepresentanteLegal`, `solicitarCribadoDeSocio`, `resolverExpedienteDeSocio`
 (`PUBLICIDAD_ANUNCIANTES`). Publicidad 3.0.0 (E7) suma `editarExpedienteDeSocio`,
-`declararBeneficiariosFinales` y `enviarExpedienteARevision`, todos con la `version` leída. `listarCoincidenciasDeSocios` y `verCoincidenciaDeSocio` (`OFICIAL_CUMPLIMIENTO`). Cumplimiento 3.0.0, prefijo `/cribados`: `cribarContraparte`
-(`SERVICIO_PUBLICIDAD`), `consultarCribado`, `resolverCribado` y `pedirDatosDeCribado` (`OFICIAL_CUMPLIMIENTO`).
+`declararBeneficiariosFinales` y `enviarExpedienteARevision`, todos con la `version` leída. `listarCoincidenciasDeSocios` y `verCoincidenciaDeSocio` (`OFICIAL_CUMPLIMIENTO`).
+Cumplimiento 3.0.0, prefijo `/cribados`: `cribarContraparte` (`SERVICIO_PUBLICIDAD`), `consultarCribado`,
+`resolverCribado` y `pedirDatosDeCribado` (`OFICIAL_CUMPLIMIENTO`). Sus pruebas viven en ese servicio (`CU143DecidirCoincidenciaTest`):
+un oficial ajeno al expediente descarta y queda quién, cuándo, por qué y con qué evidencia; si pide datos, la
+coincidencia sigue pendiente y viaja qué falta, no por qué.
 
 ```ts
 export const EntradaCU143 = z.object({
@@ -220,14 +223,6 @@ Entonces queda designado con su KYC, y si nadie tiene ese correo recibe 404
 Dado un negocio y su beneficiaria con coincidencia
 Cuando el oficial abre la bandeja
 Entonces ve las dos, sin el documento entero
-
-Dado un oficial ajeno al expediente
-Cuando descarta
-Entonces queda quien, cuando, por que y con que evidencia
-
-Dado que faltan datos
-Cuando el oficial los pide
-Entonces la coincidencia sigue pendiente y viaja que falta, no por que
 ```
 
 ## Ver también

@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -172,7 +171,7 @@ class CU145InvitarUsuarioDeSocioTest extends BaseDeInvitacionDeSocio {
     }
 
     private static String telefonoNuevo() {
-        return "+5916" + ThreadLocalRandom.current().nextInt(1_000_000, 10_000_000);
+        return bo.aportaya.identidad.TelefonosDePrueba.unico();
     }
 
     @Test

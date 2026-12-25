@@ -244,8 +244,7 @@ class CU145PermisosDelUsuarioTest extends BaseDePermisos {
     }
 
     @Test
-    @DisplayName(
-            "Dado un vínculo anterior a los roles (CU-139), que no entra · Cuando lo vuelven a invitar con un rol · Entonces entra con el rol elegido")
+    @DisplayName("rechaza a un vínculo anterior a los roles (CU-139) hasta que lo vuelven a invitar con un rol")
     void reinvitarSinRol() {
         UUID socio = socioActivoConProducto();
         UUID admin = vinculado(socio, "ADMIN");
@@ -271,7 +270,7 @@ class CU145PermisosDelUsuarioTest extends BaseDePermisos {
 
     @Test
     @DisplayName(
-            "límite: las sucursales donde puede operar van siempre explícitas, solo las activas, también con todas")
+            "rechaza informar una sucursal cerrada: las que puede operar van siempre explícitas, también con todas")
     void sucursalesPermitidas() {
         UUID socio = socioActivoConProducto();
         UUID admin = vinculado(socio, "ADMIN");

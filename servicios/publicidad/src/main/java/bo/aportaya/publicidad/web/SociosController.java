@@ -3,6 +3,7 @@ package bo.aportaya.publicidad.web;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.traza.Traza;
+import bo.aportaya.publicidad.socios.aplicacion.AsignarRolAVinculo;
 import bo.aportaya.publicidad.socios.aplicacion.CU145UsuariosDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.CU146PerfilDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.CambiarAccesoDelUsuario;
@@ -37,13 +38,16 @@ public class SociosController extends RutasDelExpedienteDeSocio {
     private ObjectProvider<CU145UsuariosDelSocio> cu145;
     private ObjectProvider<CU146PerfilDelSocio> cu146;
     private ObjectProvider<CambiarAccesoDelUsuario> accesos;
+    private ObjectProvider<AsignarRolAVinculo> asignarRol;
 
     /** Por setter y {@link ObjectProvider}: los cortes web que no ejercitan estas rutas no declaran sus dobles. */
     @Autowired
     void conUsuarios(
             ObjectProvider<CU145UsuariosDelSocio> cu145,
             ObjectProvider<CU146PerfilDelSocio> cu146,
-            ObjectProvider<CambiarAccesoDelUsuario> accesos) {
+            ObjectProvider<CambiarAccesoDelUsuario> accesos,
+            ObjectProvider<AsignarRolAVinculo> asignarRol) {
+        this.asignarRol = asignarRol;
         this.accesos = accesos;
         this.cu145 = cu145;
         this.cu146 = cu146;
@@ -77,6 +81,28 @@ public class SociosController extends RutasDelExpedienteDeSocio {
         Traza.marcarCasoDeUso("CU-145", "reenviar");
         return ResponseEntity.ok(MapeoDeUsuarios.usuario(cu145.getObject()
                 .reenviar(socioId, representanteId, idempotencyKey.toString(), sesion.actual(), operador())));
+    }
+
+    @Override
+    @Permiso("PORTAL_SOCIO")
+    @PermisoAlternativo("PUBLICIDAD_ANUNCIANTES")
+    public ResponseEntity<UsuarioDelSocio> asignarRolAPersonaVinculada(
+            UUID socioId, UUID representanteId, UUID idempotencyKey, EntradaRolDelSocio entradaRolDelSocio) {
+        Traza.marcarCasoDeUso("CU-145", "asignar-rol");
+        return ResponseEntity.ok(MapeoDeUsuarios.usuario(asignarRol
+                .getObject()
+                .asignar(
+                        socioId,
+                        representanteId,
+                        MapeoDeUsuarios.asignacion(
+                                entradaRolDelSocio.getRol(),
+                                entradaRolDelSocio.getPermisos(),
+                                entradaRolDelSocio.getTodasLasSucursales(),
+                                entradaRolDelSocio.getSucursales()),
+                        entradaRolDelSocio.getVersion(),
+                        idempotencyKey.toString(),
+                        sesion.actual(),
+                        operador())));
     }
 
     @Override

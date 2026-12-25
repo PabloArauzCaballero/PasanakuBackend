@@ -45105,6 +45105,151 @@
     }
   },
   {
+    "id": "identidad-habilitarAccesoDeSocio",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/usuarios-de-socio/{usuarioId}/acceso",
+    "operationId": "habilitarAccesoDeSocio",
+    "modulo": "identidad",
+    "cu": null,
+    "proposito": "[CONTRATO · SOLO SERVICIO] Da acceso al portal a una persona que el negocio ya tenia vinculada",
+    "explicacionNegocio": "Lo mismo que `invitarUsuarioDeSocio`, para quien ya tiene cuenta: se la nombra por su id y nadie escribe su correo. Quien ya entra con su segundo factor recibe un aviso, no otra credencial (`invitacionEnviada = false`).",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `habilitarAccesoDeSocio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `usuario` al invocar `habilitarAccesoDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "credencial_acceso",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `credencial_acceso` al invocar `habilitarAccesoDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "tope_de_consulta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `habilitarAccesoDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_habilitarAccesoDeSocio",
+      "campos": [
+        {
+          "nombre": "usuarioId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro usuarioId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaInvitacionDeSocio",
+      "campos": [
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "yaExistia",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "El correo ya tenia cuenta (se le agrego ANUNCIANTE)"
+        },
+        {
+          "nombre": "invitacionEnviada",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "false si la cuenta ya estaba activa y no hace falta credencial nueva"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "usuarioId": "ejemplo-uuid",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "yaExistia": true,
+      "invitacionEnviada": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Con acceso (o el mismo resultado si se repite la clave)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "AP-CU145-06 SOLO_SERVICIO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El usuario no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "identidad-revocarAccesoDeSocio",
     "servicio": "identidad",
     "metodo": "POST",
@@ -70289,6 +70434,13 @@
           "descripcion": "Parámetro estado"
         },
         {
+          "nombre": "sinAdministrador",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "true = solo los aprobados que hoy no tienen a nadie que administre"
+        },
+        {
           "nombre": "limite",
           "tipo": "integer",
           "requerido": false,
@@ -70328,6 +70480,7 @@
     },
     "payloadEjemplo": {
       "estado": "1",
+      "sinAdministrador": "1",
       "limite": "1",
       "null": "1"
     },
@@ -70338,7 +70491,8 @@
           "razonSocial": {},
           "estado": {},
           "faltantes": {},
-          "creadoEn": {}
+          "creadoEn": {},
+          "sinAdministrador": {}
         }
       ],
       "proximoCursor": "valor"
@@ -75985,6 +76139,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "sinRol",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo para el operador: personas vinculadas sin rol, que no entran hasta que se les asigne uno"
         }
       ]
     },
@@ -75993,6 +76154,9 @@
     },
     "payloadRespuesta": {
       "items": [
+        {}
+      ],
+      "sinRol": [
         {}
       ]
     },
@@ -76828,6 +76992,284 @@
         "codigo": "HTTP_409",
         "http": 409,
         "condicion": "AP-CU145-04 ULTIMO_ADMIN · AP-CU145-12 VERSION_DESACTUALIZADA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-asignarRolAPersonaVinculada",
+    "servicio": "publicidad",
+    "metodo": "POST",
+    "ruta": "/socios/{socioId}/usuarios/{representanteId}/rol",
+    "operationId": "asignarRolAPersonaVinculada",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Da rol y acceso a quien quedo vinculada sin rol, de antes de los roles del portal",
+    "explicacionNegocio": "Un vinculo sin rol no deja entrar y el sistema no le adivina uno. Mismas reglas que invitar: negocio aprobado y con paquete, cupo de usuarios, nadie da lo que no tiene, y dinero solo con todas las sucursales. Identidad le da el acceso y le manda su enlace si todavia no puede entrar. Repetir el pedido devuelve lo mismo.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `asignarRolAPersonaVinculada`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `socio_comercial` al invocar `asignarRolAPersonaVinculada`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRolDelSocio",
+      "campos": [
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "rol",
+          "tipo": "PlantillaDeAcceso",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ADMIN, VENTAS, ATENCION, A_MEDIDA",
+          "descripcion": "ADMIN, VENTAS y ATENCION traen sus permisos; con A_MEDIDA se eligen uno por uno"
+        },
+        {
+          "nombre": "permisos",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo con A_MEDIDA"
+        },
+        {
+          "nombre": "todasLasSucursales",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo todasLasSucursales de la operación"
+        },
+        {
+          "nombre": "sucursales",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Obligatorias si no son todas"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "UsuarioDelSocio",
+      "campos": [
+        {
+          "nombre": "representanteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo representanteId de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Nombre de pila e inicial del apellido"
+        },
+        {
+          "nombre": "correoEnmascarado",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "p. ej. m***@d***.bo; nunca el correo completo"
+        },
+        {
+          "nombre": "rol",
+          "tipo": "RolDelSocio",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ADMIN, VENTAS, ATENCION",
+          "descripcion": "El rol de 1.4.0. Para un usuario A_MEDIDA es el mas cercano por debajo de lo que puede; quien decide que mostrar tiene que leer `permisos`."
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACTIVO, REVOCADO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "creadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadoEn de la operación"
+        },
+        {
+          "nombre": "plantilla",
+          "tipo": "PlantillaDeAcceso",
+          "requerido": false,
+          "validacion": "Valores: ADMIN, VENTAS, ATENCION, A_MEDIDA",
+          "descripcion": "ADMIN, VENTAS y ATENCION traen sus permisos; con A_MEDIDA se eligen uno por uno"
+        },
+        {
+          "nombre": "permisos",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo permisos de la operación"
+        },
+        {
+          "nombre": "todasLasSucursales",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo todasLasSucursales de la operación"
+        },
+        {
+          "nombre": "sucursales",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo sucursales de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "esMio",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Si es quien consulta"
+        },
+        {
+          "nombre": "acceso",
+          "tipo": "AccesoDeUsuario",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que informa identidad. SIN_DATO = no respondio; no es una negativa."
+        },
+        {
+          "nombre": "invitacionEnviada",
+          "tipo": [
+            "boolean",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo al invitar. false = ya tenia acceso y entra con su clave de siempre"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "version": 0,
+      "rol": "ADMIN",
+      "permisos": [
+        {}
+      ],
+      "todasLasSucursales": true,
+      "sucursales": [
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      ]
+    },
+    "payloadRespuesta": {
+      "representanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombre": "Ejemplo de texto",
+      "correoEnmascarado": "valor",
+      "rol": "ADMIN",
+      "estado": "ACTIVO",
+      "creadoEn": "2026-10-20T14:30:00Z",
+      "plantilla": "ADMIN",
+      "permisos": [
+        {}
+      ],
+      "todasLasSucursales": true,
+      "sucursales": [
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      ],
+      "version": 0,
+      "esMio": true,
+      "acceso": {
+        "estado": {},
+        "invitacionVenceEn": {}
+      },
+      "invitacionEnviada": "valor"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Usuario con su rol y el estado de su acceso",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso · AP-CU145-03 ROL_INSUFICIENTE · AP-CU145-11 PERMISO_NO_OTORGABLE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe, es de otro socio o su vinculo esta revocado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU145-02 NEGOCIO_NO_LISTO · AP-CU145-12 VERSION_DESACTUALIZADA (o ya tiene rol) · AP-CU145-13 TOPE_DE_USUARIOS",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU145-05 IDENTIDAD_NO_DISPONIBLE (el vinculo sigue sin rol)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

@@ -25,7 +25,7 @@ class ExpedientesDeSocioRepositorioTest extends BaseDeSocios {
         String cursor = null;
         int paginas = 0;
         do {
-            var p = expedientes.listar("BORRADOR", 2, cursor, sesionDe(operador));
+            var p = expedientes.listar("BORRADOR", false, 2, cursor, sesionDe(operador));
             p.filas().forEach(f -> assertThat(vistos.add(f.resumen().socioId())).isTrue());
             p.filas().forEach(f -> assertThat(f.resumen().estado()).isEqualTo("BORRADOR"));
             cursor = p.proximoCursor().orElse(null);
@@ -53,7 +53,7 @@ class ExpedientesDeSocioRepositorioTest extends BaseDeSocios {
                         "BENEFICIARIOS_FINALES",
                         "CUENTA_BANCARIA_VERIFICADA");
         assertThat(v.cuenta()).isPresent();
-        var fila = expedientes.listar(null, 100, null, sesionDe(operador)).filas().stream()
+        var fila = expedientes.listar(null, false, 100, null, sesionDe(operador)).filas().stream()
                 .filter(f -> f.resumen().socioId().equals(v.ficha().socioId()))
                 .findFirst();
         // la bandeja no pregunta a nucleo: cuenta los faltantes locales (7)
@@ -77,10 +77,10 @@ class ExpedientesDeSocioRepositorioTest extends BaseDeSocios {
         assertThatThrownBy(() -> expedientes.consultar(UUID.randomUUID(), sesionDe(operador), "10.0.0.8"))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, e -> assertThat(e.estado()).isEqualTo(404));
-        assertThatThrownBy(() -> expedientes.listar(null, 10, "no-es-un-cursor", sesionDe(operador)))
+        assertThatThrownBy(() -> expedientes.listar(null, false, 10, "no-es-un-cursor", sesionDe(operador)))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, e -> assertThat(e.estado()).isEqualTo(400));
-        assertThatThrownBy(() -> expedientes.listar("CUALQUIERA", 10, null, sesionDe(operador)))
+        assertThatThrownBy(() -> expedientes.listar("CUALQUIERA", false, 10, null, sesionDe(operador)))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, e -> assertThat(e.estado()).isEqualTo(400));
     }

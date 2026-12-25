@@ -66,6 +66,11 @@ public class AccesosDeIdentidadPorHttp implements AccesosDeIdentidad {
         return invitacion("/usuarios-de-socio/" + usuarioId + "/reenvio", Map.of(), clave);
     }
 
+    @Override
+    public Invitacion habilitar(UUID usuarioId, String clave) {
+        return invitacion("/usuarios-de-socio/" + usuarioId + "/acceso", Map.of(), clave);
+    }
+
     private Invitacion invitacion(String ruta, Map<String, Object> cuerpo, String clave) {
         var token = servicio.vigente();
         if (token.isEmpty()) {

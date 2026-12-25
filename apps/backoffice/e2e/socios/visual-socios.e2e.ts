@@ -55,7 +55,11 @@ for (const v of VIEWPORTS) {
 
       await navegarSinRecargar(page, '/publicidad/socios')
       await expect(page.getByText('Ferretería Ficticia SA').first()).toBeVisible()
+      await expect(page.getByText('Hay 1 negocio aprobado sin nadie')).toBeVisible()
       await foto(page, 'bandeja', v, tema)
+      await page.getByRole('button', { name: 'Ver esos negocios' }).click()
+      await expect(page.getByText('Librería Inventada SRL').first()).toBeVisible()
+      await foto(page, 'bandeja-sin-administrador', v, tema)
 
       await navegarSinRecargar(page, '/publicidad/socios/nuevo')
       await page.getByRole('button', { name: 'Guardar y seguir' }).click()
@@ -82,6 +86,14 @@ for (const v of VIEWPORTS) {
       Object.assign(estado, { estado: 'APROBADO', cribado: { cribadoId: 'c', resultado: 'SIN_COINCIDENCIA' }, beneficiarios: estado.beneficiarios.map((b) => ({ ...b, resultadoCribado: 'DESCARTADA' })), cuenta: { ...estado.cuenta, estadoVerificacion: 'VERIFICADO' } })
       await abrir('paquete', 'Sintético de prueba')
       estado.paquete = { paqueteId: PAQUETE.paqueteId, codigo: PAQUETE.codigo, nombre: PAQUETE.nombre }
+      estado.sinRol = [{ representanteId: 'r-9', nombre: 'Rosa M.', correoEnmascarado: 'r***@e***.invalid', desde: '2026-10-05T12:00:00Z', version: 1 }]
+      await abrir('accesos', 'Rosa M.', 'paso-accesos-sin-rol')
+      await page.getByRole('button', { name: 'Dar acceso' }).click()
+      await expect(page.getByText('Elegí qué rol le corresponde.')).toBeVisible()
+      await page.getByLabel('Rol de Rosa M.').selectOption('ADMIN')
+      await page.getByRole('button', { name: 'Dar acceso' }).click()
+      await expect(page.getByText('Rosa M. ya tiene rol. Le mandamos el enlace')).toBeVisible()
+      await foto(page, 'paso-accesos-rol-dado', v, tema)
       estado.usuarios = [
         { representanteId: 'r-1', usuarioId: 'u-1', nombre: 'Bruno S.', correoEnmascarado: 'b***@e***.invalid', rol: 'ADMIN', plantilla: 'ADMIN', permisos: [], todasLasSucursales: true, sucursales: [], version: 1, estado: 'ACTIVO', acceso: { estado: 'ACTIVO' }, creadoEn: '2026-12-05T12:00:00Z' },
         { representanteId: 'r-2', usuarioId: 'u-2', nombre: 'Carla S.', correoEnmascarado: 'c***@e***.invalid', rol: 'A_MEDIDA', plantilla: 'A_MEDIDA', permisos: ['VENTAS_VER'], todasLasSucursales: true, sucursales: [], version: 1, estado: 'ACTIVO', acceso: { estado: 'INVITACION_VENCIDA', invitacionVenceEn: '2026-12-01T12:00:00Z' }, creadoEn: '2026-12-05T12:00:00Z' },

@@ -1,7 +1,5 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal, untracked } from '@angular/core'
-import { HttpClient } from '@angular/common/http'
+import { ChangeDetectionStrategy, Component, effect, input, signal, untracked } from '@angular/core'
 import { RouterLink } from '@angular/router'
-import { firstValueFrom } from 'rxjs'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { Esqueleto } from '@aportaya/ui/esqueleto/esqueleto'
@@ -9,7 +7,6 @@ import { EstadoDeError } from '@aportaya/ui/estado-de-error/estado-de-error'
 import { EstadoVacio } from '@aportaya/ui/estado-vacio/estado-vacio'
 import { Icono } from '@aportaya/ui/icono/icono'
 import type { ErrorTraducido } from '../../../nucleo/errores'
-import { GATEWAY } from '../../../nucleo/gateway'
 import type { ExpedienteDeSocio } from '../../publicidad/socios/dominio/tipos'
 import { traducirError } from '../compartido/errores-de-cumplimiento'
 import { accionesDeCoincidencia, type CoincidenciaDeSocio, type Decision } from './dominio/coincidencias'
@@ -59,8 +56,6 @@ export class PantallaDeCoincidencia {
   protected readonly t = textosCoincidencias.detalle
   protected readonly proposito = textosCoincidencias.lista.proposito
   private readonly acciones = accionesDeCoincidencia()
-  private readonly http = inject(HttpClient)
-  private readonly gateway = inject(GATEWAY)
   protected readonly carga = signal<Carga>({ tipo: 'cargando' })
   protected readonly hecho = signal<Decision | null>(null)
   private ultima = 0
@@ -80,7 +75,7 @@ export class PantallaDeCoincidencia {
     this.carga.set({ tipo: 'cargando' })
     try {
       const coincidencia = await this.acciones.ver(this.cribadoId())
-      const expediente = await firstValueFrom(this.http.get<ExpedienteDeSocio>(`${this.gateway}/socios/expedientes/${coincidencia.socioId}`))
+      const expediente = await this.acciones.verExpediente(coincidencia.socioId)
       if (esta === this.ultima) this.carga.set({ tipo: 'lista', coincidencia, expediente })
     } catch (x) {
       if (esta === this.ultima) this.carga.set({ tipo: 'error', error: traducirError(x) })

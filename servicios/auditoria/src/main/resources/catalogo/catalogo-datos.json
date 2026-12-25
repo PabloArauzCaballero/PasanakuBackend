@@ -15872,6 +15872,11 @@
    },
    "operaciones": [
     {
+     "casoDeUso": "CU-03",
+     "titulo": "Declaración PEP y beneficiario final",
+     "endpoints": []
+    },
+    {
      "casoDeUso": "CU-06",
      "titulo": "Revisión periódica de conocimiento del cliente",
      "endpoints": []

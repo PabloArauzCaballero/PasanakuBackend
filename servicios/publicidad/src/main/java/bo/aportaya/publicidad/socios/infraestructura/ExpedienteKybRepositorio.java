@@ -77,14 +77,32 @@ public class ExpedienteKybRepositorio {
                 .map(FilasDelExpediente::ficha);
     }
 
-    public List<Resumen> listar(DSLContext dsl, String estado, OffsetDateTime antesDe, UUID antesDeId, int limite) {
+    /**
+     * {@code sinAdministrador}: el negocio esta aprobado, sigue en pie y nadie lo administra. Como sistema: la politica de
+     * fila de los vinculos se los oculta a quien no es del negocio, y sin verlos todos pareceria que no tienen a nadie.
+     */
+    public List<Resumen> listar(
+            DSLContext dsl,
+            String estado,
+            boolean soloSinAdministrador,
+            OffsetDateTime antesDe,
+            UUID antesDeId,
+            int limite) {
         List<Object> p = new ArrayList<>();
         StringBuilder sql = new StringBuilder(
                 """
-                SELECT s.id AS socio_id, s.razon_social, e.estado, e.creado_en, e.id AS expediente_id
+                SELECT s.id AS socio_id, s.razon_social, e.estado, e.creado_en, e.id AS expediente_id, a.sin_administrador
                   FROM publicidad.expediente_kyb_socio e
                   JOIN publicidad.socio_comercial s ON s.id = e.socio_comercial_id
+                 CROSS JOIN LATERAL (
+                       SELECT e.estado = 'APROBADO' AND s.estado <> 'DADO_DE_BAJA'
+                              AND NOT EXISTS (SELECT 1 FROM publicidad.representante_socio_comercial r
+                                               WHERE r.socio_comercial_id = s.id AND r.estado = 'ACTIVO'
+                                                 AND r.rol = 'ADMIN') AS sin_administrador) a
                  WHERE TRUE""");
+        if (soloSinAdministrador) {
+            sql.append(" AND a.sin_administrador");
+        }
         if (estado != null) {
             sql.append(" AND e.estado = ?");
             p.add(estado);
@@ -96,13 +114,14 @@ public class ExpedienteKybRepositorio {
         }
         sql.append(" ORDER BY e.creado_en DESC, e.id DESC LIMIT ?");
         p.add(limite);
-        return dsl.fetch(sql.toString(), p.toArray())
+        return Datos.comoSistema(dsl, () -> dsl.fetch(sql.toString(), p.toArray())
                 .map(f -> new Resumen(
                         f.get("socio_id", UUID.class),
                         f.get("razon_social", String.class),
                         f.get("estado", String.class),
                         f.get("creado_en", OffsetDateTime.class),
-                        f.get("expediente_id", UUID.class)));
+                        f.get("expediente_id", UUID.class),
+                        f.get("sin_administrador", Boolean.class))));
     }
 
     public List<Documento> documentos(DSLContext dsl, UUID socioId) {

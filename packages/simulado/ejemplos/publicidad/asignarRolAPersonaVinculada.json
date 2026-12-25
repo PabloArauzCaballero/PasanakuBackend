@@ -1,0 +1,130 @@
+{
+  "servicio": "publicidad",
+  "operacion": "asignarRolAPersonaVinculada",
+  "metodo": "post",
+  "ruta": "/socios/{socioId}/usuarios/{representanteId}/rol",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "representanteId": "4f11c0e4-2957-408e-8646-d06a7868d172",
+        "usuarioId": "f2842a90-7d8e-47be-8f0a-9d2e7012e24e",
+        "nombre": "nombre",
+        "correoEnmascarado": "correoEnmascarado",
+        "rol": "ADMIN",
+        "estado": "ACTIVO",
+        "creadoEn": "2026-01-15T10:30:00Z",
+        "plantilla": "ADMIN",
+        "permisos": [
+          "PRODUCTOS_VER"
+        ],
+        "todasLasSucursales": true,
+        "sucursales": [
+          "9666b645-dbd5-43f1-8db3-95b4723bda36"
+        ],
+        "version": 0,
+        "esMio": true,
+        "acceso": {
+          "estado": "INVITACION_PENDIENTE",
+          "invitacionVenceEn": "2026-01-15T10:30:00Z"
+        },
+        "invitacionEnviada": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "representanteId": "4f11c0e4-2957-408e-8646-d06a7868d172",
+        "usuarioId": "f2842a90-7d8e-47be-8f0a-9d2e7012e24e",
+        "nombre": "nombre",
+        "correoEnmascarado": "correoEnmascarado",
+        "rol": "ADMIN",
+        "estado": "ACTIVO",
+        "creadoEn": "2026-01-15T10:30:00Z",
+        "plantilla": "ADMIN",
+        "permisos": [],
+        "todasLasSucursales": false,
+        "sucursales": [],
+        "version": 0,
+        "esMio": false,
+        "acceso": {
+          "estado": "INVITACION_PENDIENTE",
+          "invitacionVenceEn": "2026-01-15T10:30:00Z"
+        },
+        "invitacionEnviada": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "representanteId": "4f11c0e4-2957-408e-8646-d06a7868d172",
+        "usuarioId": "f2842a90-7d8e-47be-8f0a-9d2e7012e24e",
+        "nombre": "nombre",
+        "correoEnmascarado": "correoEnmascarado",
+        "rol": "ADMIN",
+        "estado": "ACTIVO",
+        "creadoEn": "2026-01-15T10:30:00Z",
+        "plantilla": "ADMIN",
+        "permisos": [
+          "PRODUCTOS_VER"
+        ],
+        "todasLasSucursales": true,
+        "sucursales": [
+          "9666b645-dbd5-43f1-8db3-95b4723bda36"
+        ],
+        "version": 0,
+        "esMio": true,
+        "acceso": {
+          "estado": "INVITACION_PENDIENTE",
+          "invitacionVenceEn": "2026-01-15T10:30:00Z"
+        },
+        "invitacionEnviada": true
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "representanteId": "4f11c0e4-2957-408e-8646-d06a7868d172",
+        "usuarioId": "f2842a90-7d8e-47be-8f0a-9d2e7012e24e",
+        "nombre": "nombre",
+        "correoEnmascarado": "correoEnmascarado",
+        "rol": "ADMIN",
+        "estado": "ACTIVO",
+        "creadoEn": "2026-01-15T10:30:00Z",
+        "plantilla": "ADMIN",
+        "permisos": [
+          "PRODUCTOS_VER"
+        ],
+        "todasLasSucursales": true,
+        "sucursales": [
+          "9666b645-dbd5-43f1-8db3-95b4723bda36"
+        ],
+        "version": 0,
+        "esMio": true,
+        "acceso": {
+          "estado": "INVITACION_PENDIENTE",
+          "invitacionVenceEn": "2026-01-15T10:30:00Z"
+        },
+        "invitacionEnviada": true
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU145-02",
+        "mensaje": "Negocio no listo",
+        "detalle": {},
+        "trazaId": "traza-asignarRolAPersonaVinculada-rechazo"
+      }
+    }
+  }
+}

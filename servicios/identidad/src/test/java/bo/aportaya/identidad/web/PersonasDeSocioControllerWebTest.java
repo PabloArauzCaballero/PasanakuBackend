@@ -48,6 +48,7 @@ class PersonasDeSocioControllerWebTest {
     private static Stream<MockHttpServletRequestBuilder> nuevas() {
         return Stream.of(
                 post("/usuarios-de-socio/" + USUARIO + "/reenvio").header("Idempotency-Key", CLAVE),
+                post("/usuarios-de-socio/" + USUARIO + "/acceso").header("Idempotency-Key", CLAVE),
                 post("/usuarios-de-socio/busqueda")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"correo\":\"ana@ejemplo.invalid\"}"),
@@ -92,15 +93,32 @@ class PersonasDeSocioControllerWebTest {
         when(invitaciones.reenviar(any(), eq(USUARIO), any())).thenReturn(Optional.empty());
         var pedidos = nuevas().toList();
         var servicio = Sesiones.como("SERVICIO_PUBLICIDAD");
-        mvc.perform(pedidos.get(1).with(servicio))
+        mvc.perform(pedidos.get(2).with(servicio))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estadoDeAcceso").value("INVITACION_VENCIDA"))
                 .andExpect(content().string(Matchers.not(Matchers.containsString("ana@ejemplo"))));
-        mvc.perform(pedidos.get(1).with(servicio)).andExpect(status().isNotFound());
-        mvc.perform(pedidos.get(2).with(servicio))
+        mvc.perform(pedidos.get(2).with(servicio)).andExpect(status().isNotFound());
+        mvc.perform(pedidos.get(3).with(servicio))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].nivelKyc").value("INTERMEDIO"));
         mvc.perform(pedidos.get(0).with(servicio)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("habilitar por id: 200 con lo que se mandó; quien no existe 404")
+    void habilitarAcceso() throws Exception {
+        when(invitaciones.habilitar(any(), eq(USUARIO), any()))
+                .thenReturn(Optional.of(new InvitacionesDeSocio.Invitado(USUARIO, true, true)))
+                .thenReturn(Optional.empty());
+        mvc.perform(post("/usuarios-de-socio/" + USUARIO + "/acceso")
+                        .header("Idempotency-Key", CLAVE)
+                        .with(Sesiones.como("SERVICIO_PUBLICIDAD")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.invitacionEnviada").value(true));
+        mvc.perform(post("/usuarios-de-socio/" + USUARIO + "/acceso")
+                        .header("Idempotency-Key", CLAVE)
+                        .with(Sesiones.como("SERVICIO_PUBLICIDAD")))
+                .andExpect(status().isNotFound());
     }
 
     @Test
