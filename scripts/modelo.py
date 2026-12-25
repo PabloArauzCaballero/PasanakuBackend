@@ -465,7 +465,8 @@ RUTAS_SENSIBLES = {
                           "/usuarios/{usuarioId}/verificacion", "/usuarios/{usuarioId}/titularidad/verificacion",
                           "/usuarios/verificaciones/correo/{verificacionId}/borrador"],
     # L6 (2026-12-12): los dos receptores firmados de /plataforma no tienen sesion; los corta la tasa ademas de la firma.
-    "auditoria":         ["/plataforma/despliegues/registros", "/plataforma/respaldos/registros"],
+    "auditoria":         ["/plataforma/despliegues/registros", "/plataforma/respaldos/registros",
+                          "/plataforma/errores-de-cliente"],  # CU-189: recepcion publica
 }
 
 # H3.S3 (ADR-060): cuantas replicas de cada servicio ve Kong como `targets` de su

@@ -7,12 +7,15 @@ import { erroresInterceptor } from './nucleo/errores.interceptor'
 import { timeoutInterceptor } from './nucleo/timeout.interceptor'
 import { trazaInterceptor } from './nucleo/traza.interceptor'
 import { GATEWAY, gatewayPorDefecto } from './nucleo/gateway'
+import { proveerManejadorDeErrores } from './nucleo/manejador-de-errores'
 import { conRecargaPorVersionNueva } from './nucleo/version-nueva'
 import { proveerTutorialesDelSitio } from './tutoriales/proveer'
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    // CU-189: lo que ninguna pantalla atrapó se registra, sin el mensaje del error.
+    proveerManejadorDeErrores(),
     provideZonelessChangeDetection(),
     provideRouter(routes, withComponentInputBinding(), conRecargaPorVersionNueva()),
     // Hidratación incremental: los verificadores se hidratan cuando se ven; el contenido no.

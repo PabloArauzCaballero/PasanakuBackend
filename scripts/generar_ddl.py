@@ -1189,6 +1189,8 @@ BORRABLES = {
                    "cola técnica: el envío queda en envio_notificacion y el agotado en cola_muerta"),
     "reaccion_chat": ("conversaciones", "ReaccionRepositorio.quitar (CU-154)",
                       "la reacción vigente: ponerla y quitarla queda en evento_conversacion, que es append-only"),
+    "sesion_error_cliente": ("auditoria", "ErroresDeClienteRepositorio.olvidarSesiones (CU-189)",
+                             "detalle técnico con plazo de conservación; el total queda en grupo_error_cliente"),
 }
 
 

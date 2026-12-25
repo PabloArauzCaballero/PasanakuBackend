@@ -129,6 +129,21 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_incidente_operativo_codigo
 CREATE UNIQUE INDEX IF NOT EXISTS uq_disponibilidad_servicio_dia_dia_servicio
   ON auditoria.disponibilidad_servicio_dia (dia, servicio);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_grupo_error_cliente_huella
+  ON auditoria.grupo_error_cliente (huella);
+
+CREATE INDEX IF NOT EXISTS ix_grupo_error_cliente_estado
+  ON auditoria.grupo_error_cliente (estado);
+
+CREATE INDEX IF NOT EXISTS ix_grupo_error_cliente_ultima_vez_en
+  ON auditoria.grupo_error_cliente (ultima_vez_en);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_sesion_error_cliente_grupo_error_cliente_id_version_0c3f89
+  ON auditoria.sesion_error_cliente (grupo_error_cliente_id, version_app, sesion_id);
+
+CREATE INDEX IF NOT EXISTS ix_sesion_error_cliente_ultima_vez_en
+  ON auditoria.sesion_error_cliente (ultima_vez_en);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_despliegue_registrado_clave_evento
   ON auditoria.despliegue_registrado (clave_evento);
 
