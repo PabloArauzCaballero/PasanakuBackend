@@ -1,0 +1,116 @@
+# Las condiciones de TEST, en grupos
+
+Foto del 2026-12-25 10:59 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
+
+| Grupo | Cuántas |
+|---|---|
+| 1. Ya fusionada en `dev` | 11 |
+| 2. Aprobada, esperando CI y fusión | 21 |
+| 3. Todavía sin aprobar | 44: 18 con PR abierto y 26 sin un PR que yo pueda señalar |
+| 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 9 |
+| **Total** | **85** |
+
+En el grupo 2, a varias les cambió la punta después de la aprobación (por unir `dev`): la revisora tiene que confirmarla.
+
+## 1. Ya fusionada en `dev`
+
+- **4** · Abrir el segundo factor con `svc_identidad` (#982)
+- **5** · La app conserva la clave ante un 409 en proceso (#996)
+- **6** · El comercio cobra con `tarifas` real (#1034)
+- **9** · Rescate de inversión, o inversiones apagadas (#1007)
+- **10** · #991 antes que #976; sin tarifas cargadas (#1034 y #1036)
+- **17** · Fondo de garantía: reverso antes que recargo (#1002)
+- **20** · Datos personales de la semilla (#994)
+- **31** · Tras una entrega, la billetera del grupo coincide con el mayor (#1043)
+- **67** · Dos operaciones cruzadas sobre las mismas cuentas del libro no se traban (#1053)
+- **90** · Repetir un retiro en proceso devuelve el mismo retiro, sin error y sin saldo apartado de más (#1063)
+- **91** · El portal muestra la cuenta para retirar (#1063)
+
+## 2. Aprobada, esperando CI y fusión
+
+- **1** · Segunda confirmación completa en `dev` (#1033, #1056 y #977)
+- **11** · `CONTACTO_LLAVES` y tópicos (#1070)
+- **15** · `auto-offset-reset: earliest` en todo servicio con oyente (#1070)
+- **18** · Sellado de grupos nuevos (#995)
+- **29** · Un mes cerrado no acepta asientos (#1075)
+- **36** · Alarma por operación sin asiento (#979 y #1026)
+- **40** · Pagar una cuota sin saldo suficiente no responde «pagado» (#1052)
+- **43** · `crear-topicos.sh` crea la cola de error de todos los oyentes (#1069)
+- **44** · Una cuenta suspendida puede pagar sus cuotas (#1045)
+- **45** · Un reverso que dejaría a alguien en negativo queda pendiente y visible en Tesorería (#1041 y #1042)
+- **46** · Alarma si no queda ningún superusuario a quien avisar (#1026)
+- **49** · El pago automático de cuotas funciona de punta a punta, o no se puede activar (#1040)
+- **51** · Un grupo llega a su fin de verdad, y quien ya cobró no puede retirarse como si no (#1048)
+- **55** · El cierre de mes nunca sella un total distinto al del libro, y el sistema rechaza cerrar un mes hasta que E15 `-h3` esté en la misma versión (#1029 y #1075)
+- **57** · Desplegado, un servicio no arranca sin su cuenta de servicio y dice qué variable falta (#1051)
+- **73** · A quien se retiró del grupo nunca se le paga el pozo; la plata de su turno queda retenida (#1048)
+- **79** · Una transferencia no acepta decir que paga una cuota (#1057)
+- **83** · No se puede transferir a un grupo sin decir qué cuota: se rechaza y lleva a pagarla (#1057)
+- **101** · Los hallazgos viejos del escaneo de secretos están revisados uno por uno (#1077)
+- **103** · El correo se reparte por prioridad y con tope diario antes de prender los avisos de seguridad (#1083)
+- **109** · El chat en vivo funciona con el rol real de la base (#1084)
+
+## 3. Todavía sin aprobar
+
+Con PR abierto, o aprobado solo en parte:
+
+- **7** · #977 con sucursal validada y alta de proveedor completa (#977)
+- **8** · #976 y el libro de asientos de E11 juntos (#1076)
+- **16** · Convivencia de #977 apagada (#977)
+- **32** · A `test` no llega #989 sin el PR chico de E14 (#1013) (#1013)
+- **33** · Recuperar la clave sin haber ingresado (#1080)
+- **48** · Dar de alta a personal con permisos críticos pide una segunda persona (#1068)
+- **58** · Una dependencia caída no hace que Kong deje afuera a un servicio entero (#1018)
+- **65** · Registrar o cambiar la cuenta destino de una persona pide código (#1073, falta la app)
+- **66-A** · A quien se le abre un expediente le llega el aviso con la fecha límite; sin aviso guardado, el plazo no corre ni queda firme (#1065)
+- **70** · Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte; no se revela el motivo si es de prevención de lavado (#1065)
+- **72** · Un interruptor de dinero o seguridad mal escrito no deja arrancar, y nunca apaga una protección en silencio (#1054)
+- **77** · El personal de todos los departamentos, Comercial y Ejecutivo incluidos, puede usar su segundo factor (#1072)
+- **93** · Acreditar y conciliar piden permisos distintos (#1082)
+- **96** · Los avisos de turno acreditado, grupo completo y sorteo llegan a cada integrante (#1089)
+- **104** · La liquidación de publicidad cubre solo meses terminados, y todo consumo queda facturado o pendiente (#998, falta E14)
+- **105** · Un reverso no lo pide ni lo autoriza quien participa en la operación (#1088)
+- **106** · El tope de la cuenta sube al aprobarse la diligencia (#1081)
+- **110** · Un aviso de pago rechazado no acredita (#1079)
+
+Sin un PR que yo pueda señalar:
+
+- **28** · La comisión devengada entra al mayor
+- **30** · `CONSUMO_DE_SOCIOS_HABILITADO` encendido
+- **34** · Datos del registro validados en el servidor
+- **35** · El bloqueo por claves malas no deja afuera a la dueña
+- **38** · El reembolso de una cuota pagada por QR no queda EJECUTADO sin que la plata se mueva
+- **39** · El balance incluye los asientos automáticos, también los viejos sin período
+- **42** · La devolución a quien deja un grupo se paga de verdad
+- **52** · A quien se retira se le anulan las cuotas futuras y no cae en mora por ellas
+- **53** · Si se deshace el pago de una compra, el negocio deja de verla cobrada
+- **54** · Si `tarifas` se corta al cotizar, el cobro al negocio se retoma solo
+- **56** · Quien aprueba sumar un permiso a un rol ve quiénes lo reciben, y si la lista cambió se vuelve a pedir
+- **62** · Quien espera cobrar recibe un aviso cuando falta un aporte
+- **63** · La persona puede leer sus avisos dentro de la app
+- **64-A** · Reemplazar a un integrante y disolver un grupo quedan apagados hasta estar completos; exigen expediente firme y personas distintas, y el backoffice muestra los grupos trabados
+- **78** · Cada rol sembrado puede terminar las tareas de su cargo en el backoffice, y no hay tarea que ningún rol pueda terminar
+- **80** · La persona recibe aviso si su cobro, retiro o recarga se rechaza, y si se carga o cambia su cuenta de cobro
+- **88** · Una operación que cruza un umbral acumulado se completa y queda registrada para evaluar
+- **94** · Un presupuesto lo aprueba otra persona
+- **97** · Un pago al negocio que quedó a mitad se retoma solo cuando `tarifas` vuelve
+- **100** · La cotización del Banco Central avisa antes de vencer
+- **111** · Las fotos se guardan sin metadatos
+- **113** · Los topes de gasto de los anuncios se cumplen
+- **115** · El extracto, la retención y el cierre de billetera funcionan con el rol real de la base y con sus frenos
+- **116** · Los documentos de identidad los abre solo Cumplimiento
+- **118** · Un producto aprobado que se corrige puede volver a revisarse y no queda sin venta
+- **119** · Los topes diario y mensual se aplican a todas las salidas de dinero
+
+## 4. Se cierran en el servidor o en la pasada final
+
+- **2** · Los dos interruptores de E1 encendidos en TEST (cargar las dos variables)
+- **3** · Recorrido conjunto de T2 sin P0 ni P1 (recorrido de T2)
+- **19** · `CONSUMO_DE_ASIENTOS_HABILITADO` no apagado (mirar la variable)
+- **22** · Pasada final de cada flujo en tres escenarios, sin P0 ni P1 (pasada final de A1 y T2)
+- **23** · Portal del proveedor creado en Coolify, con dominio (crear el portal en Coolify)
+- **27** · Representantes de negocio activos sin rol (asignar los roles)
+- **41** · El dueño del esquema tiene `BYPASSRLS` o es superusuario (mirar el permiso)
+- **59** · Transferir y comprar exigen segundo factor en TEST (cargar las dos variables)
+- **99** · Corrida de CI completa y lanzada a mano, sin controles salteados, sobre el commit exacto que pasa (lanzar la corrida completa)

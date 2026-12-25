@@ -93,6 +93,7 @@
 | H3.S2.M34 | Una base de `main` se actualiza a `dev` sin cortarse | dos pasadas bien, mismas filas, ninguna pieza faltante | `ensayo/base-de-main.sh` | A MEDIAS |
 | H3.S2.M35 | La guía aplica el esquema nuevo sobre la copia del respaldo antes del corte | una fila en falta se ve ahí y la base viva no cambia | ensayo con una fila mala y sin ella | HECHO |
 | H3.S2.M36 | La guía comprueba la corrida completa del CI, el tipo de cambio, la espera de la cuenta destino, los superusuarios y las funciones incompatibles | cada control dice `SEGUIR` o `PARAR` en los casos bien, límite y mal | `evidencia/consultas-nuevas.txt` | HECHO |
+| H3.S2.M37 | Condición 117: cada servicio con su cuenta del almacén de archivos, limitada a su carpeta | con la cuenta de uno, leer, listar o escribir en la carpeta de otro da error; en producción un servicio con una cuenta amplia no arranca | ensayo con MinIO real, las 16 combinaciones, y suite de `comun-archivos` | EN CURSO |
 | H3.S2.M21 | Cada afirmación pública con su respaldo (#1039) | la que no lo tiene, se saca | `AFIRMACIONES-PUBLICAS.md` | HECHO |
 
 ## H4 — Pases abiertos

@@ -1,31 +1,31 @@
 # Las condiciones del pase, con evidencia comprobada
 
-Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 111 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001), `main` = `38e5fe977`.
+Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 119 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 113: 1 cerrada, 15 preparadas, 97 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 121: 1 cerrada, 18 preparadas, 102 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
 | # | Condición | Estado | Evidencia que comprobé | Quién la cierra | Frena |
 |---|---|---|---|---|---|
-| 1 | Segunda confirmación completa en `dev` | Abierta | No está en `dev`. Servidor en #1006, marketplace en #977, app en #980 y en la rama E4 `-h2`, que no tiene PR | E1, E3, E2, E4, F1 | TEST |
+| 1 | Segunda confirmación completa en `dev` | Abierta | Servidor en `dev` (#1037). Faltan #1033, #1056 y #977, aprobados; la guía comprueba las piezas | E1, E3, E2, E4, F1 | TEST |
 | 2 | Los dos interruptores de E1 encendidos en TEST | Abierta | En `docker-compose.coolify.yml` de #1006 y de la unión de T2, `TRANSFERENCIA_` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` traen omisión `false`. Hay que cambiar la omisión o cargar `true` en Coolify | E1 y E4 (código) u operador | TEST |
 | 3 | Recorrido conjunto de T2 sin P0 ni P1 | Abierta | Reporte de T2 en `2f0b7c485`: 17 de 23, con 1 P0 y 6 P1 abiertos | T2 y las dueñas | TEST |
 | 4 | Abrir el segundo factor con `svc_identidad` | **Cerrada en código** | #982 está en `dev` (`c0f5aae63`). En mi ensayo, el código de `test` responde 500 y el de `dev`, 201, con el rol real | — | TEST |
-| 5 | La app conserva la clave ante un 409 en proceso | Preparada | #996 aprobado por R2 en `6e4785417`; CI sin terminar | F1 | TEST |
-| 6 | El comercio cobra con `tarifas` real | Abierta | #991: R1 **retiró la aprobación** a las 04:42 por un P1 (reintento rechazado hasta 24 h tras reiniciar) | E1, R1 | TEST |
+| 5 | La app conserva la clave ante un 409 en proceso | Preparada | #996 está en `dev`. No lo reproduje | F1 | TEST |
+| 6 | El comercio cobra con `tarifas` real | Preparada | #1034 está en `dev`. Probé que su cambio de base no toca cotizaciones viejas; el cobro no lo reproduje | E1, R1 | TEST |
 | 7 | #977 con sucursal validada y alta de proveedor completa | Abierta | #977 sin aprobar, P1 nuevo a las 04:11, 3 checks en rojo, conflicto con `dev` | E3, E7, R2 | TEST |
-| 8 | #976 y el libro de asientos de E11 juntos | Abierta | #976 perdió la aprobación por el mismo P1 de #991. La rama `claude/e11-libro-asientos-20261225` no tiene PR | E1, E11, R1 | TEST |
+| 8 | #976 y el libro de asientos de E11 juntos | Abierta | #1036 está en `dev`. El libro de asientos de E11 es #1076, sin aprobar | E1, E11, R1 | TEST |
 | 9 | Rescate de inversión, o inversiones apagadas | Preparada | #1007 está en `dev` (`9046448f5`, dentro de #1063). Falta mirar en el servidor: los rescates viejos y los créditos pendientes tienen que dar 0 (guía, paso 3) | E11, R1, operador | TEST y producción |
-| 10 | #991 antes que #976; sin tarifas cargadas | Abierta | Ninguno de los dos está en `dev`. Que TEST no tenga tarifas no se puede ver desde el repositorio: consulta en la guía | E1, F1, operador | TEST y producción |
+| 10 | #991 antes que #976; sin tarifas cargadas | Preparada | #1034 y #1036 están en `dev`, en ese orden. Falta mirar en el servidor que no haya tarifas cargadas (guía, paso 3) | E1, F1, operador | TEST y producción |
 | 11 | `CONTACTO_LLAVES` y tópicos | Abierta | #1070 (E12 `-h3`), sin aprobar. Que falte la llave corta el pase; se carga cuando esté la condición 103 | E12; el usuario carga la secreta; operador | TEST y producción |
 | 12 | Dos personas que aprueben el cambio de autenticador | Abierta | Depende de #993: aprobado, con conflicto y CI cancelado. Son dos personas reales, no código | El usuario | Producción |
 | 13 | No cobrar publicidad con dinero real | Abierta | `git grep erp.cobro_registrado` en `servicios/*/src/main` de `dev`: 0 resultados. #998 no aprobado (5 P1), con su cobro apagado por omisión | Contabilidad, E8 | Producción |
 | 14 | Fuente real de listas de sancionados | Abierta | Es una decisión de Cumplimiento | Cumplimiento | Producción |
 | 15 | `auto-offset-reset: earliest` en todo servicio con oyente | Abierta | En `dev` faltan 5: auditoria, entregas, publicidad y transparencia (E12 `-h3`, sin PR) y garantia, que va después de #1002. conversaciones queda fuera a propósito: repetiría mensajes viejos | E12, E8 | TEST |
 | 16 | Convivencia de #977 apagada | Abierta | La omisión es `false`, o sea convivencia prendida. R2 probó además que ese modo no funciona: comprar sin evidencia da 422 (leído) | E4, E3 | TEST |
-| 17 | Fondo de garantía: reverso antes que recargo | Preparada | #1002 aprobado por R1 en `f195e4bfe`; CI cancelado, hay que repetirlo. La consulta de diagnóstico que vale es la de #1008 | F1; operador corre la consulta | TEST y producción |
+| 17 | Fondo de garantía: reverso antes que recargo | Preparada | #1002 está en `dev`. Falta la consulta de diagnóstico en el servidor | F1; operador corre la consulta | TEST y producción |
 | 18 | Sellado de grupos nuevos | Abierta | `ConsultarHechosDelGrupo.java:28` en `dev` sigue en 366 días. El arreglo va dentro de #995. Orden: núcleo antes que transparencia, y después reprocesar la cola muerta | E10, R3 | TEST |
 | 19 | `CONSUMO_DE_ASIENTOS_HABILITADO` no apagado | Preparada | La omisión del compose de TEST es `true` (línea 859). Falta mirar si Coolify guardó `false` | Operador | TEST |
 | 20 | Datos personales de la semilla | Preparada | #994 está en `dev` (`24a7b8e76`). Falta el conteo en el servidor (guía, paso 3) | F1; operador corre el conteo | TEST |
@@ -39,7 +39,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 28 | La comisión devengada entra al mayor | Abierta | Según la matriz de E15; no lo reproduje | E15 | TEST |
 | 29 | Un mes cerrado no acepta asientos | Abierta | Según la matriz de E15; no lo reproduje | E15 | TEST |
 | 30 | `CONSUMO_DE_SOCIOS_HABILITADO` encendido | Abierta | E15 pasa la omisión a `true` y agrega la guardia (`-h6`, `dcad30394`, sin revisar). Si en Coolify hay un `false` cargado, hay que quitarlo antes | E15, operador | TEST |
-| 31 | Tras una entrega, la billetera del grupo coincide con el mayor | Abierta | Arreglo de E15 en su rama `-h4`. Su consulta de grupos que discrepan corre sobre el esquema de hoy: la probé, sin escribir nada | E15, operador | TEST |
+| 31 | Tras una entrega, la billetera del grupo coincide con el mayor | Preparada | #1043 está en `dev`. Con movimientos repetidos el esquema falla, y la consulta de la guía los detecta antes. Falta correrla en el servidor | E15, operador | TEST |
 | 32 | A `test` no llega #989 sin el PR chico de E14 (#1013) | Abierta | #989 ya está en `dev` (`19f4dba49`). #1013 todavía no: mientras tanto, este `dev` no puede ir a `test` | E14, D1 | TEST |
 | 33 | Recuperar la clave sin haber ingresado | Abierta | E17 no publicó rama todavía | E17 | TEST |
 | 34 | Datos del registro validados en el servidor | Abierta | Ídem. Falta la consulta de cuentas ya cargadas | E17, operador | TEST |
@@ -122,6 +122,14 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 109 | El chat en vivo funciona con el rol real de la base | Abierta | Lo lleva T1; no lo reproduje | T1, E5 | TEST |
 | 110 | Un aviso de pago rechazado no acredita | Abierta | Lo lleva E6; no lo reproduje | E6 | TEST |
 | 111 | Las fotos se guardan sin metadatos | Abierta | Lo lleva E9; no lo reproduje | E9 | TEST |
+| 112 | El alta del segundo factor pide la clave y un código | Abierta | Lo lleva E17; no lo reproduje | E17 | Producción |
+| 113 | Los topes de gasto de los anuncios se cumplen | Abierta | Lo lleva E8; no lo reproduje | E8 | TEST |
+| 114 | Las operaciones de dinero a mano exigen dos personas | Abierta | Lo lleva E11; no lo reproduje | E11 | Producción |
+| 115 | El extracto, la retención y el cierre de billetera funcionan con el rol real de la base y con sus frenos | Abierta | Lo lleva T1; no lo reproduje | T1 | TEST |
+| 116 | Los documentos de identidad los abre solo Cumplimiento | Abierta | Lo llevan E13 y E7; no lo reproduje | E13, E7 | TEST |
+| 117 | Cada servicio que guarda archivos usa su propia cuenta del almacén, con permiso solo sobre su carpeta | Abierta | La hago yo, encima de #1051 | D1 | Producción |
+| 118 | Un producto aprobado que se corrige puede volver a revisarse y no queda sin venta | Abierta | Lo lleva E16; no lo reproduje | E16 | TEST |
+| 119 | Los topes diario y mensual se aplican a todas las salidas de dinero | Abierta | Lo lleva E1, con puesta al día contada en el despliegue; no lo reproduje | E1 | TEST |
 
 ## Fuera de la lista, y también frena
 
