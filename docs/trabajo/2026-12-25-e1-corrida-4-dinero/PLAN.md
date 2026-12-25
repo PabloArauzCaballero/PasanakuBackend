@@ -18,15 +18,15 @@
 | Cifras de los documentos | Las del verificador: 407 tablas, 256 restricciones, 147 casos |
 
 ## H1 — Los siete juntos
-**CA:** Dado los siete cambios unidos, cuando se levanta sobre una base nueva o una que ya existe, entonces todo compila y ninguna prueba falla. **DoD:** los de abajo. **Estado:** EN CURSO
+**CA:** Dado los siete cambios unidos, cuando se levanta sobre una base nueva o una que ya existe, entonces todo compila y ninguna prueba falla. **DoD:** los de abajo. **Estado:** HECHO
 
 ### H1.S1 — La unión
-**CA:** ídem. **DoD:** ídem. **Estado:** EN CURSO
+**CA:** ídem. **DoD:** ídem. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Compila | Todo el repo, con sus pruebas | `./gradlew compileJava compileTestJava` | HECHO |
 | H1.S1.M2 | Base | Nueva y sobre las de `dev` y `test`; humo; semillas dos veces | Los pasos del CI, en local | HECHO |
 | H1.S1.M3 | Front | Clientes y simulado al día; 0 fallas | `generateOpenApiClients`, `test:front` | HECHO |
-| H1.S1.M4 | Servicios | 0 fallas | `nucleo-financiero`, `grupos`, `aportes`, `cumplimiento`, `auditoria`, `testBarrido` | TODO |
-| H1.S1.M5 | App | Compila | `flutter analyze` (E4) | TODO |
-| H1.S1.M6 | CI | Todos los controles en verde | El CI del PR | TODO |
+| H1.S1.M4 | Servicios | 0 fallas | `nucleo-financiero`, `grupos`, `aportes`, `cumplimiento`, `auditoria`, `testBarrido` | HECHO |
+| H1.S1.M5 | App | Compila | `flutter analyze` (E4) | HECHO |
+| H1.S1.M6 | CI | Todos los controles en verde | El CI del PR | HECHO |

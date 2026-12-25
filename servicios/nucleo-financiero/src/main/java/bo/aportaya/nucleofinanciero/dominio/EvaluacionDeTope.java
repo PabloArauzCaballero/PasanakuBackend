@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero.dominio;
 
 import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.Moneda;
 import java.util.List;
 import java.util.Optional;
 
@@ -30,7 +31,13 @@ public final class EvaluacionDeTope {
         }
     }
 
-    public record Resultado(boolean permitido, List<Tope> evaluados, String motivoRechazo) {}
+    /** @param queda lo que todavia se puede mover, si lo que freno fue un importe. */
+    public record Resultado(boolean permitido, List<Tope> evaluados, String motivoRechazo, Optional<Dinero> queda) {
+
+        Resultado(boolean permitido, List<Tope> evaluados, String motivoRechazo) {
+            this(permitido, evaluados, motivoRechazo, Optional.empty());
+        }
+    }
 
     /**
      * @param topes los limites vigentes para el concepto y el nivel de la cuenta. Si
@@ -49,8 +56,9 @@ public final class EvaluacionDeTope {
                     return new Resultado(
                             false,
                             topes,
-                            "Supera el limite " + tope.concepto() + " por " + tope.ventana() + ": queda "
-                                    + tope.disponible() + ".");
+                            // Sin el importe: este texto va a la bitacora y al evento.
+                            "Supera el limite " + tope.concepto() + " por " + tope.ventana() + ".",
+                            Optional.of(loQueQueda(topes, monto.moneda())));
                 }
             }
             if (tope.cantidadMaxima().isPresent()
@@ -60,5 +68,16 @@ public final class EvaluacionDeTope {
             }
         }
         return new Resultado(true, topes, null);
+    }
+
+    /** El menor entre todas las ventanas con importe: el que alcanza para todas. Un tope que ya se paso deja cero, no un negativo. */
+    private static Dinero loQueQueda(List<Tope> topes, Moneda moneda) {
+        Dinero cero = Dinero.cero(moneda);
+        return topes.stream()
+                .filter(t -> t.montoMaximo().isPresent())
+                .map(Tope::disponible)
+                .reduce((a, b) -> b.esMenorQue(a) ? b : a)
+                .filter(cero::esMenorQue)
+                .orElse(cero);
     }
 }

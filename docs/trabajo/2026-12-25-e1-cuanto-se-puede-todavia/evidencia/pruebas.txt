@@ -1,0 +1,29 @@
+$ ./gradlew :servicios:nucleo-financiero:check :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest :servicios:nucleo-financiero:contractTest :plataforma:comun-pruebas:testBarrido --continue
+BUILD SUCCESSFUL in 16m 18s
+54 actionable tasks: 10 executed, 44 up-to-date
+nucleo-financiero: 1469 pruebas, 0 fallas, 0 omitidas. comun-pruebas: 10, 0 fallas.
+
+Las tres clases de este cambio:
+  EvaluacionDeTopeTest: 3 pruebas, 0 fallas
+nucleo-financiero/build/test-results/test -> 178 pruebas, 0 fallas, 0 omitidas
+  CU11OtraEvidenciaTest: 1 pruebas, 0 fallas
+  CU40CuantoQuedaTest: 3 pruebas, 0 fallas
+nucleo-financiero/build/test-results/integrationTest -> 1072 pruebas, 0 fallas, 0 omitidas
+
+$ yarn turbo run lint (sin los dos paquetes de Flutter: no hay dart en este contenedor)
+rc=0
+
+$ ./gradlew generateOpenApiClients && yarn turbo run test:front (idem)
+@aportaya/tokens:test:front:       Tests  52 passed (52)
+@aportaya/dominio-cliente:test:front:       Tests  63 passed (63)
+@aportaya/simulado:test:front:       Tests  681 passed (681)
+@aportaya/ui:test:front:       Tests  257 passed (257)
+@aportaya/tutoriales:test:front:       Tests  9 passed (9)
+@aportaya/web:test:front:       Tests  129 passed (129)
+@aportaya/chat-socios:test:front:       Tests  81 passed (81)
+@aportaya/portal-socios:test:front:       Tests  156 passed (156)
+@aportaya/backoffice:test:front:       Tests  1945 passed (1945)
+ Tasks:    14 successful, 14 total
+rc=0
+
+Generados y verificadores de scripts/: sin diferencias, todos rc=0.
