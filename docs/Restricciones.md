@@ -2236,6 +2236,8 @@ ALTER TABLE estado_cuenta_billetera
 | R-SEG-15 | Una medida no queda firme sin decisión confirmada, ni se decide sin fundamento | Debido proceso (regla 91.4) | [[CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso]] |
 | R-SEG-16 | Nadie aprueba su propia recuperación de acceso, y una recuperación aprobada tiene aprobador, fecha y enfriamiento | ISO 27001 A.5.17, A.8.2 · ADR-038 §4 | [[CU-09 Cambiar credenciales y solicitar la baja]] |
 | R-SEG-18 | Solo el personal interno puede no tener fecha de nacimiento («sin dato»); todo otro usuario la tiene | GU-17 (decisión de Pablo 2026-11-26) · ISO 27001 A.5.34 | [[CU-08 Asignar y revocar roles de operador]] |
+| R-SEG-21 | Lo que se le dice a la persona sobre su medida lo revisa alguien distinto de quien lo escribió, y una vez revisado no se edita | Debido proceso (regla 91.4) | [[CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso]] |
+| R-SEG-22 | Lo que pasó con cada aviso de una medida se anota una sola vez por mensaje y no se edita | Debido proceso (regla 91.4) · prueba del aviso | [[CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso]] |
 | R-SEG-31 | Nadie entra con un nombre vacío, una fecha de nacimiento imposible o sin la mayoría de edad | Código Civil, art. 4 (mayoría de edad a los 18) | [[CU-01 Registro y apertura de billetera]] |
 
 ```sql
@@ -2973,7 +2975,7 @@ ALTER TABLE expediente_medida_cuenta
   ADD CONSTRAINT ck_expediente_medida_firme_confirmada CHECK (
         firme_en IS NULL OR resultado_decision = 'CONFIRMADA');
 
--- R-SEG-15 (sigue) · lo que se le dice a la persona lo revisa otra, y una vez revisado no cambia
+-- R-SEG-21 · lo que se le dice a la persona lo revisa otra, y una vez revisado no cambia
 --
 -- El texto se escribe solo si el caso no tiene relación con Cumplimiento. Después de revisado, una aclaración es otra fila.
 ALTER TABLE texto_de_medida_cuenta
@@ -2992,7 +2994,7 @@ BEGIN
         IS DISTINCT FROM
         (OLD.id, OLD.expediente_medida_cuenta_id, OLD.tipo, OLD.relacion_con_cumplimiento, OLD.escrito_por, OLD.escrito_en)
      OR NEW.texto IS DISTINCT FROM OLD.texto THEN
-    RAISE EXCEPTION 'R-SEG-15: un texto para la persona no se edita; se agrega una aclaracion';
+    RAISE EXCEPTION 'R-SEG-21: un texto para la persona no se edita; se agrega una aclaracion';
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
@@ -3000,6 +3002,12 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_texto_de_medida_no_se_edita
   BEFORE UPDATE ON texto_de_medida_cuenta
   FOR EACH ROW EXECUTE FUNCTION fn_seg_texto_de_medida_no_se_edita();
+
+-- R-SEG-22 · el mismo hecho del mismo mensaje se anota una vez, y solo un rechazo dice de dónde salió.
+CREATE UNIQUE INDEX uq_hecho_del_aviso_de_medida
+  ON hecho_del_aviso_de_medida (mensaje_id, hecho);
+ALTER TABLE hecho_del_aviso_de_medida
+  ADD CONSTRAINT ck_hecho_del_aviso_fuente CHECK ((hecho = 'CORREO_RECHAZADO') = (fuente IS NOT NULL));
 
 -- Un solo texto esperando revisión por expediente.
 CREATE UNIQUE INDEX uq_texto_de_medida_por_revisar

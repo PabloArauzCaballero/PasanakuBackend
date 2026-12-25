@@ -26,6 +26,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
             bo.aportaya.identidad.aplicacion.CU134ExplicarMedida.class,
             bo.aportaya.identidad.aplicacion.CU134ResolverApelacion.class,
             bo.aportaya.identidad.aplicacion.ProgresoDeTutoriales.class,
+            bo.aportaya.identidad.aplicacion.CU134AvisarMedida.class,
             bo.aportaya.identidad.aplicacion.CU181PermitirAvisosComerciales.class
         })
 @interface ConDoblesDeIdentidadApi {}

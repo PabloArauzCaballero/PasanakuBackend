@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.UUID;
 import org.jooq.DSLContext;
 
-/** CU-134 · lo que se le dice a la persona. Un texto revisado no se edita (lo impide la base, R-SEG-15). */
+/** CU-134 · lo que se le dice a la persona. Un texto revisado no se edita (lo impide la base, R-SEG-21). */
 public final class TextosDeMedidaRepositorio {
 
     public List<Texto> de(DSLContext dsl, UUID expedienteId) {

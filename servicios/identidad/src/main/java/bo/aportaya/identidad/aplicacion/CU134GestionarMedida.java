@@ -155,25 +155,6 @@ public class CU134GestionarMedida {
         });
     }
 
-    /** El acuse de entrega hace correr el plazo de descargo, que se guarda y no se recalcula. */
-    @Transactional
-    public Vista notificar(UUID expedienteId, OffsetDateTime entregadaEn, ContextoSesion ctx) {
-        OffsetDateTime ahora = ahora();
-        return datos.conContexto(ctx, dsl -> {
-            Expediente e = efectos.abierto(dsl, expedienteId);
-            if (e.fechaLimiteDescargo() == null) {
-                efectos.noPrescrito(e, ahora);
-                ReglasDelTexto.exigirAvisable(efectos.textos.de(dsl, e.id()), entregadaEn);
-                var plazos = medidas.politica(dsl, e.politicaId()).plazos();
-                OffsetDateTime limite =
-                        PlazosDeMedida.limiteDescargo(entregadaEn, plazos, efectos.calendario(dsl, entregadaEn));
-                medidas.marcarNotificada(dsl, e.id(), entregadaEn, limite);
-                medidas.transicion(dsl, e, "EN_DESCARGO", ctx.usuarioId(), "Aviso entregado", ahora);
-            }
-            return efectos.vista(dsl, expedienteId);
-        });
-    }
-
     /** La politica de fila solo deja ver expedientes al personal: lo de la titular lo hace el proceso, tras exigir que sea suyo. */
     @Transactional
     public Vista descargo(UUID expedienteId, String argumento, List<Evidencia> aportadas, ContextoSesion ctx) {

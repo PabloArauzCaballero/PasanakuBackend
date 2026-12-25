@@ -16,7 +16,7 @@ import org.jooq.DSLContext;
 
 /**
  * CU-134 · cuando se puede avisar y confirmar una medida: solo si la persona recibe algo de lo que defenderse. El largo minimo
- * lo exigen el contrato y la base (R-SEG-15); aca se exige que haya texto.
+ * lo exigen el contrato y la base (R-SEG-21); aca se exige que haya texto.
  */
 final class ReglasDelTexto {
 

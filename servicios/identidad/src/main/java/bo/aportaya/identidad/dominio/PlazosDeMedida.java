@@ -34,6 +34,14 @@ public final class PlazosDeMedida {
         return finDelDia(notificadaEn, PlazoHabil.sumar(notificadaEn.toLocalDate(), p.descargoDiasHabiles(), cal));
     }
 
+    /** Desde cuando vale un correo aceptado: el comienzo del dia habil siguiente, en Bolivia. */
+    public static OffsetDateTime valeElCorreoDesde(OffsetDateTime aceptadoEn, CalendarioHabil cal) {
+        OffsetDateTime local = aceptadoEn.atZoneSameInstant(Reloj.ZONA).toOffsetDateTime();
+        return PlazoHabil.sumar(local.toLocalDate(), 1, cal)
+                .atStartOfDay(Reloj.ZONA)
+                .toOffsetDateTime();
+    }
+
     public static OffsetDateTime limiteApelacion(OffsetDateTime decididaEn, Politica p, CalendarioHabil cal) {
         return finDelDia(decididaEn, PlazoHabil.sumar(decididaEn.toLocalDate(), p.apelacionDiasHabiles(), cal));
     }

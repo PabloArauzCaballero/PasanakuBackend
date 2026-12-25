@@ -44181,6 +44181,185 @@
     }
   },
   {
+    "id": "identidad-listarMedidasSinAviso",
+    "servicio": "identidad",
+    "metodo": "GET",
+    "ruta": "/identidad/medidas-cuenta/sin-aviso",
+    "operationId": "listarMedidasSinAviso",
+    "modulo": "Participantes",
+    "cu": "CU-134",
+    "proposito": "Medidas abiertas cuya persona todavia no quedo avisada (CU-134)",
+    "explicacionNegocio": "Del caso que mas espera al que menos. Mientras un caso esta aca, su plazo de descargo no corre. No dice de quien es ni la causal: para eso se abre el expediente, con su rastro.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `listarMedidasSinAviso`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "bloqueo_cuenta",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `bloqueo_cuenta` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "cuenta_servicio",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `cuenta_servicio` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "politica_medida_cuenta",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_medida_cuenta` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarMedidasSinAviso",
+      "campos": [
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDe"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "MedidasSinAviso",
+      "campos": [
+        {
+          "nombre": "medidas",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo medidas de la operación"
+        },
+        {
+          "nombre": "siguiente",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Se manda en `despuesDe` para la pagina que sigue; ausente si no hay mas"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "despuesDe": "ejemplo-uuid",
+      "limite": "1"
+    },
+    "payloadRespuesta": {
+      "medidas": [
+        {}
+      ],
+      "siguiente": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina de casos (vacia si no hay ninguno)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-01",
+        "http": null,
+        "condicion": "JUSTIFICACION_INSUFICIENTE · AP-CU134-02 ACTUA_SOBRE_SI_MISMO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-03",
+        "http": null,
+        "condicion": "SEGUNDO_FACTOR_REQUERIDO · AP-CU134-04 CAUSAL_FUERA_DE_CATALOGO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-05",
+        "http": null,
+        "condicion": "CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-07",
+        "http": null,
+        "condicion": "PLAZO_DESCARGO_ABIERTO · AP-CU134-08 MISMA_PERSONA · AP-CU134-10 · AP-CU134-11 RECLAMO_EN_CURSO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-09",
+        "http": null,
+        "condicion": "APELACION_DUPLICADA · AP-CU134-10 EXPEDIENTE_PRESCRITO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-11",
+        "http": null,
+        "condicion": "RECLAMO_EN_CURSO · AP-CU134-12 ENTREGA_NO_RETENIDA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-13",
+        "http": null,
+        "condicion": "SIN_TEXTO_PARA_LA_PERSONA · AP-CU134-14 TEXTO_NO_CORRESPONDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-04",
+        "http": null,
+        "condicion": "CAUSAL_FUERA_DE_CATALOGO · AP-CU134-05 CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-08",
+        "http": null,
+        "condicion": "MISMA_PERSONA · AP-CU134-10 · AP-CU134-14 TEXTO_NO_CORRESPONDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-02",
+        "http": null,
+        "condicion": "ACTUA_SOBRE_SI_MISMO · AP-CU134-03 · AP-CU134-10 · AP-CU134-12 ENTREGA_NO_RETENIDA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "identidad-consultarExpedienteDeMedida",
     "servicio": "identidad",
     "metodo": "GET",
@@ -44511,8 +44690,8 @@
     "operationId": "registrarNotificacionDeMedida",
     "modulo": "Participantes",
     "cu": "CU-134",
-    "proposito": "Acredita la entrega del aviso y hace correr el plazo de descargo (CU-134)",
-    "explicacionNegocio": "La invoca el servicio de notificaciones con el acuse de entrega. El plazo de descargo se calcula aca, en dias habiles, y se guarda; un segundo acuse no lo mueve.",
+    "proposito": "Lo que paso con un aviso de la medida (CU-134)",
+    "explicacionNegocio": "La invoca solo el servicio de notificaciones, una vez por mensaje y hecho; repetirla no cambia nada. Identidad decide cuando queda avisada la persona y calcula el plazo de descargo, en dias habiles: vale lo primero entre el aviso mostrado en su bandeja y, si la configuracion lo permite, el dia habil siguiente al correo aceptado. Si ese correo despues se rechaza, el plazo se detiene. La respuesta no trae las notas internas. `entregadaEn` es cuando ocurrio el hecho; `hecho` y `mensajeId` son obligatorios desde 2.31.0 (sin ellos, AP-CU134-13).",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `registrarNotificacionDeMedida`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -44569,6 +44748,20 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo mensajeId de la operación"
+        },
+        {
+          "nombre": "hecho",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: VISTO_EN_BANDEJA, CORREO_ACEPTADO, CORREO_RECHAZADO",
+          "descripcion": "Campo hecho de la operación"
+        },
+        {
+          "nombre": "fuente",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: AL_ENVIAR, REBOTE",
+          "descripcion": "Solo con CORREO_RECHAZADO: no lo acepto el proveedor, o volvio despues"
         }
       ]
     },
@@ -44719,7 +44912,9 @@
     },
     "payloadEjemplo": {
       "entregadaEn": "2026-10-20T14:30:00Z",
-      "mensajeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      "mensajeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "hecho": "VISTO_EN_BANDEJA",
+      "fuente": "AL_ENVIAR"
     },
     "payloadRespuesta": {
       "expedienteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -47455,9 +47650,9 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "tope_de_consulta",
+        "tabla": "hecho_del_aviso_de_medida",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `invitarUsuarioDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `hecho_del_aviso_de_medida` al invocar `invitarUsuarioDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -47621,9 +47816,9 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "tope_de_consulta",
+        "tabla": "hecho_del_aviso_de_medida",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `buscarPersonaParaSocio`.",
+        "impacto": "Afecta el estado de negocio de `hecho_del_aviso_de_medida` al invocar `buscarPersonaParaSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -47787,9 +47982,9 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "tope_de_consulta",
+        "tabla": "hecho_del_aviso_de_medida",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `consultarAccesosDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `hecho_del_aviso_de_medida` al invocar `consultarAccesosDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -47898,9 +48093,9 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "tope_de_consulta",
+        "tabla": "hecho_del_aviso_de_medida",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `reenviarInvitacionDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `hecho_del_aviso_de_medida` al invocar `reenviarInvitacionDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -48037,9 +48232,9 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "tope_de_consulta",
+        "tabla": "hecho_del_aviso_de_medida",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `revocarAccesoDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `hecho_del_aviso_de_medida` al invocar `revocarAccesoDeSocio`.",
         "principal": true,
         "auditoria": false
       },

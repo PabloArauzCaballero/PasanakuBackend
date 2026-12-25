@@ -526,6 +526,7 @@ APPEND_ONLY = {
     # CU-134 · el expediente de una medida sobre la cuenta se prueba con filas que no se tocan.
     "evidencia_medida_cuenta",
     "historial_estado_medida_cuenta",
+    "hecho_del_aviso_de_medida",
     # F3.S8.M6 · el congelamiento de parámetros de un grupo no se corrige: rige el ciclo entero.
     "parametro_congelado_grupo",
     "decision_ingreso",

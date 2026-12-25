@@ -149,6 +149,11 @@ ALTER TABLE identidad.factor_mfa
   ADD CONSTRAINT fk_factor_mfa_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE identidad.hecho_del_aviso_de_medida DROP CONSTRAINT IF EXISTS fk_hecho_del_aviso_de_medida_expediente_medida_cuenta_id;
+ALTER TABLE identidad.hecho_del_aviso_de_medida
+  ADD CONSTRAINT fk_hecho_del_aviso_de_medida_expediente_medida_cuenta_id
+  FOREIGN KEY (expediente_medida_cuenta_id) REFERENCES identidad.expediente_medida_cuenta (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE identidad.historial_credencial DROP CONSTRAINT IF EXISTS fk_historial_credencial_usuario_id;
 ALTER TABLE identidad.historial_credencial
   ADD CONSTRAINT fk_historial_credencial_usuario_id

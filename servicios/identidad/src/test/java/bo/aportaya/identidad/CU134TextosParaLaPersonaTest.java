@@ -3,6 +3,7 @@ package bo.aportaya.identidad;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.identidad.aplicacion.CU134AvisarMedida;
 import bo.aportaya.identidad.aplicacion.CU134ExplicarMedida;
 import bo.aportaya.identidad.aplicacion.CU134GestionarMedida;
 import bo.aportaya.identidad.aplicacion.CU134GestionarMedida.Vista;
@@ -37,6 +38,7 @@ class CU134TextosParaLaPersonaTest extends EscenarioDeCU134 {
 
     private static CU134GestionarMedida reales;
     private static CU134ExplicarMedida textosReales;
+    private static CU134AvisarMedida avisosReales;
     private static TransactionTemplate servicio;
 
     /** Lo que se prueba corre con {@code svc_identidad}; el armado de cada caso, no. */
@@ -49,6 +51,8 @@ class CU134TextosParaLaPersonaTest extends EscenarioDeCU134 {
         EvidenciaDeStepUp stepUp = (actor, evidencia, acto, recurso) -> EVIDENCIA.equals(evidencia);
         reales = new CU134GestionarMedida(
                 datos, repo, new AccesosRepositorio(), stepUp, new Outbox("identidad"), Reloj.delSistema());
+        avisosReales = new CU134AvisarMedida(
+                datos, repo, new AccesosRepositorio(), stepUp, new Outbox("identidad"), Reloj.delSistema(), false);
         textosReales = new CU134ExplicarMedida(
                 datos, repo, new AccesosRepositorio(), stepUp, new Outbox("identidad"), Reloj.delSistema());
     }
@@ -174,13 +178,13 @@ class CU134TextosParaLaPersonaTest extends EscenarioDeCU134 {
     void sinTextoNoHayAviso() {
         UUID analista = persona();
         UUID id = cautelar(analista, persona());
-        rechaza("AP-CU134-13", () -> reales.notificar(id, OffsetDateTime.now(), como(analista)));
+        rechaza("AP-CU134-13", () -> avisosReales.registrar(id, visto(OffsetDateTime.now()), notificaciones()));
         servicio.execute(e -> textosReales.escribir(id, new Hechos(Relacion.NINGUNA, HECHOS), como(analista)));
-        rechaza("AP-CU134-13", () -> reales.notificar(id, OffsetDateTime.now(), como(analista)));
+        rechaza("AP-CU134-13", () -> avisosReales.registrar(id, visto(OffsetDateTime.now()), notificaciones()));
         rechaza("AP-CU134-08", () -> textosReales.revisar(id, true, null, como(analista)));
         rechaza("AP-CU134-14", () -> textosReales.revisar(id, false, " ", como(persona())));
         servicio.execute(e -> textosReales.revisar(id, false, "Falta la fecha", como(persona())));
-        rechaza("AP-CU134-13", () -> reales.notificar(id, OffsetDateTime.now(), como(analista)));
+        rechaza("AP-CU134-13", () -> avisosReales.registrar(id, visto(OffsetDateTime.now()), notificaciones()));
         rechaza("AP-CU134-14", () -> textosReales.escribir(id, new Hechos(Relacion.TIENE, HECHOS), como(analista)));
         rechaza("AP-CU134-13", () -> textosReales.escribir(id, new Hechos(Relacion.NINGUNA, "  "), como(analista)));
     }
@@ -202,8 +206,8 @@ class CU134TextosParaLaPersonaTest extends EscenarioDeCU134 {
                 "AP-CU134-07",
                 () -> reales.decidir(
                         id, "CONFIRMADA", "x".repeat(60), Optional.of(RAZONES), EVIDENCIA, como(persona())));
-        rechaza("AP-CU134-13", () -> reales.notificar(id, acuseViejo, como(analista)));
-        servicio.execute(e -> reales.notificar(id, OffsetDateTime.now(), como(analista)));
+        rechaza("AP-CU134-13", () -> avisosReales.registrar(id, visto(acuseViejo), notificaciones()));
+        servicio.execute(e -> avisosReales.registrar(id, visto(OffsetDateTime.now()), notificaciones()));
         rechaza(
                 "AP-CU134-07",
                 () -> reales.decidir(
@@ -216,7 +220,7 @@ class CU134TextosParaLaPersonaTest extends EscenarioDeCU134 {
         assertThat(rechazaLaBase(
                         "UPDATE identidad.texto_de_medida_cuenta SET texto = texto || ' .' WHERE expediente_medida_cuenta_id = ?",
                         id))
-                .contains("R-SEG-15");
+                .contains("R-SEG-21");
     }
 
     @Test

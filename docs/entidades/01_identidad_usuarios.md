@@ -933,6 +933,21 @@ proceso que demostrar (regla 91.4).
 
 *Fuente: CU-134; `servicios/identidad/.../TextosParaLaPersona.java`.*
 
+### `HechoDelAvisoDeMedida` / `hecho_del_aviso_de_medida`
+
+**Qué es.** Lo que pasó con cada aviso de una medida: se mostró en la bandeja, el correo se aceptó o el correo se rechazó.
+
+**Para qué sirve (negocio).** El plazo para defenderse corre desde que la persona fue avisada. Esta tabla prueba cómo y cuándo pasó, y si después un correo volvió.
+
+**Por qué debe existir.** Sin el hecho guardado, un plazo vencido no se puede sostener ante un reclamo.
+
+**A nivel de sistema.** La escribe `notificaciones` por la API, una fila por mensaje y hecho; no se edita ni se borra. Cuál de los avisos valió queda en `expediente_medida_cuenta.avisada_por`.
+
+- `mensaje_id`: identificador del envío en `notificaciones`.
+- `fuente`: de dónde salió un rechazo: el proveedor no lo aceptó, o volvió después.
+
+*Fuente: CU-134; `servicios/identidad/.../CU134AvisarMedida.java`.*
+
 ### `EvidenciaMedidaCuenta` / `evidencia_medida_cuenta`
 
 **Qué es.** Cada evidencia del expediente y cada descargo del afectado, una fila por aporte.

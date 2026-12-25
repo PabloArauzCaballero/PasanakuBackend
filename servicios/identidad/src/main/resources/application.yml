@@ -35,6 +35,10 @@ aportaya:
   identidad:
     # CU-01: la edad para abrir una cuenta. Se puede pedir mas; por debajo de 18 el servicio no arranca (R-SEG-31).
     edad-minima: ${IDENTIDAD_EDAD_MINIMA:18}
+    medidas:
+      # CU-134: si un correo aceptado alcanza para dar por avisada a la persona. En false hasta que se informen los que
+      # vuelven y lo confirmen Cumplimiento y Legal: mientras tanto vale solo el aviso mostrado en su bandeja.
+      correo-alcanza: ${IDENTIDAD_MEDIDAS_CORREO_ALCANZA:false}
     # F1.L4.M13: el alta y el codigo de correo tardan lo mismo exista o no la cuenta (el piso de la respuesta), y quien
     # ya tiene una cuenta recibe como mucho este numero de avisos por dia («alguien intento abrir una cuenta con tus datos»).
     sin-enumeracion:

@@ -557,6 +557,7 @@ ALTER TABLE identidad.envio_de_correo ALTER COLUMN huella_de_red DROP NOT NULL;
 ALTER TABLE identidad.envio_de_correo ALTER COLUMN negocio_id DROP NOT NULL;
 ALTER TABLE identidad.envio_de_correo ALTER COLUMN usuario_id DROP NOT NULL;
 ALTER TABLE identidad.evidencia_medida_cuenta ALTER COLUMN referencia_id DROP NOT NULL;
+ALTER TABLE identidad.expediente_medida_cuenta ALTER COLUMN avisada_por DROP NOT NULL;
 ALTER TABLE identidad.expediente_medida_cuenta ALTER COLUMN cerrada_en DROP NOT NULL;
 ALTER TABLE identidad.expediente_medida_cuenta ALTER COLUMN decidida_en DROP NOT NULL;
 ALTER TABLE identidad.expediente_medida_cuenta ALTER COLUMN decidida_por DROP NOT NULL;
@@ -572,6 +573,7 @@ ALTER TABLE identidad.expediente_medida_cuenta ALTER COLUMN resultado_decision D
 ALTER TABLE identidad.expediente_medida_cuenta ALTER COLUMN vigente_hasta DROP NOT NULL;
 ALTER TABLE identidad.factor_mfa ALTER COLUMN confirmado_en DROP NOT NULL;
 ALTER TABLE identidad.factor_mfa ALTER COLUMN ultimo_uso_en DROP NOT NULL;
+ALTER TABLE identidad.hecho_del_aviso_de_medida ALTER COLUMN fuente DROP NOT NULL;
 ALTER TABLE identidad.historial_estado_medida_cuenta ALTER COLUMN ejecutado_por DROP NOT NULL;
 ALTER TABLE identidad.historial_estado_medida_cuenta ALTER COLUMN estado_anterior DROP NOT NULL;
 ALTER TABLE identidad.historial_estado_medida_cuenta ALTER COLUMN motivo DROP NOT NULL;

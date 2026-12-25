@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · identidad",
-    "description": "# AportaYa · identidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**90 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · identidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**91 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -6013,6 +6013,87 @@
       ]
     },
     {
+      "name": "listarMedidasSinAviso · Medidas abiertas cuya persona todavia no quedo avisada (CU-134)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/identidad/medidas-cuenta/sin-aviso",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "identidad",
+            "medidas-cuenta",
+            "sin-aviso"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "despuesDe",
+              "value": "{{despuesDe}}",
+              "description": "",
+              "disabled": true
+            },
+            {
+              "key": "limite",
+              "value": "1",
+              "description": "",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "## Medidas abiertas cuya persona todavia no quedo avisada (CU-134)\n\nDel caso que mas espera al que menos. Mientras un caso esta aca, su plazo de descargo no corre. No dice de quien es ni la causal: para eso se abre el expediente, con su rastro.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `listarMedidasSinAviso` |\n| **Ruta** | `GET /api/v1/identidad/medidas-cuenta/sin-aviso` |\n| **Permiso** | `PARTICIPANTES_LEER` |\n| **Respuestas** | `200`, `401`, `403` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "consultarExpedienteDeMedida · Expediente con su linea de tiempo y sus plazos (operador o titular) (CU-134)",
       "request": {
         "method": "GET",
@@ -6086,7 +6167,7 @@
       ]
     },
     {
-      "name": "registrarNotificacionDeMedida · Acredita la entrega del aviso y hace correr el plazo de descargo (CU-134)",
+      "name": "registrarNotificacionDeMedida · Lo que paso con un aviso de la medida (CU-134)",
       "request": {
         "method": "POST",
         "header": [
@@ -6123,10 +6204,10 @@
             }
           ]
         },
-        "description": "## Acredita la entrega del aviso y hace correr el plazo de descargo (CU-134)\n\nLa invoca el servicio de notificaciones con el acuse de entrega. El plazo de descargo se calcula aca, en dias habiles, y se guarda; un segundo acuse no lo mueve.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `registrarNotificacionDeMedida` |\n| **Ruta** | `POST /api/v1/identidad/medidas-cuenta/{expedienteId}/notificacion` |\n| **Permiso** | `PARTICIPANTES_MEDIDA_PROPONER` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU134-10` | Expediente prescrito |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Lo que paso con un aviso de la medida (CU-134)\n\nLa invoca solo el servicio de notificaciones, una vez por mensaje y hecho; repetirla no cambia nada. Identidad decide cuando queda avisada la persona y calcula el plazo de descargo, en dias habiles: vale lo primero entre el aviso mostrado en su bandeja y, si la configuracion lo permite, el dia habil siguiente al correo aceptado. Si ese correo despues se rechaza, el plazo se detiene. La respuesta no trae las notas internas. `entregadaEn` es cuando ocurrio el hecho; `hecho` y `mensajeId` son obligatorios desde 2.31.0 (sin ellos, AP-CU134-13).\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `registrarNotificacionDeMedida` |\n| **Ruta** | `POST /api/v1/identidad/medidas-cuenta/{expedienteId}/notificacion` |\n| **Permiso** | `SERVICIO_NOTIFICACIONES` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU134-10` | Expediente prescrito |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"entregadaEn\": \"{{momento_ahora}}\",\n  \"mensajeId\": \"{{mensajeId}}\"\n}",
+          "raw": "{\n  \"entregadaEn\": \"{{momento_ahora}}\",\n  \"mensajeId\": \"{{mensajeId}}\",\n  \"hecho\": \"VISTO_EN_BANDEJA\",\n  \"fuente\": \"AL_ENVIAR\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -7346,6 +7427,10 @@
     },
     {
       "key": "desafioId",
+      "value": ""
+    },
+    {
+      "key": "despuesDe",
       "value": ""
     },
     {

@@ -1,11 +1,13 @@
 package bo.aportaya.identidad;
 
+import bo.aportaya.identidad.aplicacion.CU134AvisarMedida;
 import bo.aportaya.identidad.aplicacion.CU134ConsultarParticipante;
 import bo.aportaya.identidad.aplicacion.CU134ExplicarMedida;
 import bo.aportaya.identidad.aplicacion.CU134GestionarMedida;
 import bo.aportaya.identidad.aplicacion.CU134GestionarMedida.Evidencia;
 import bo.aportaya.identidad.aplicacion.CU134GestionarMedida.Propuesta;
 import bo.aportaya.identidad.aplicacion.CU134ResolverApelacion;
+import bo.aportaya.identidad.dominio.AvisoDeMedida;
 import bo.aportaya.identidad.dominio.LoQueLeeLaPersona.Hechos;
 import bo.aportaya.identidad.dominio.LoQueLeeLaPersona.Relacion;
 import bo.aportaya.identidad.dominio.puertos.EvidenciaDeStepUp;
@@ -19,6 +21,7 @@ import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -26,6 +29,7 @@ import javax.sql.DataSource;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
@@ -47,6 +51,8 @@ abstract class EscenarioDeCU134 {
     static CU134GestionarMedida medidas;
     static CU134ExplicarMedida textos;
     static CU134ResolverApelacion apelaciones;
+    static CU134AvisarMedida avisos;
+    private static final List<UUID> CREADAS = new ArrayList<>();
 
     @BeforeAll
     static void armar() {
@@ -67,6 +73,8 @@ abstract class EscenarioDeCU134 {
                 datos, repo, new AccesosRepositorio(), stepUp, new Outbox("identidad"), Reloj.delSistema());
         apelaciones = new CU134ResolverApelacion(
                 datos, repo, new AccesosRepositorio(), stepUp, new Outbox("identidad"), Reloj.delSistema());
+        avisos = new CU134AvisarMedida(
+                datos, repo, new AccesosRepositorio(), stepUp, new Outbox("identidad"), Reloj.delSistema(), false);
         dsl.execute(
                 """
                 INSERT INTO identidad.politica_medida_cuenta
@@ -79,7 +87,27 @@ abstract class EscenarioDeCU134 {
     }
 
     static UUID persona() {
-        return fixtura.usuario(TelefonosDePrueba.unico());
+        UUID id = fixtura.usuario(TelefonosDePrueba.unico());
+        CREADAS.add(id);
+        return id;
+    }
+
+    /** La base de prueba es compartida y el piloto tiene cupo de personas: lo que se crea aca no lo ocupa despues. */
+    @AfterAll
+    static void liberarElPiloto() {
+        CREADAS.forEach(id -> dsl.execute("UPDATE identidad.usuario SET estado = 'ELIMINADO' WHERE id = ?", id));
+        CREADAS.clear();
+    }
+
+    static AvisoDeMedida visto(OffsetDateTime cuando) {
+        return new AvisoDeMedida(UUID.randomUUID(), AvisoDeMedida.Hecho.VISTO_EN_BANDEJA, Optional.empty(), cuando);
+    }
+
+    static ContextoSesion notificaciones() {
+        return ContextoSesion.de(
+                persona(),
+                "SERVICIO_NOTIFICACIONES",
+                new Traza(UUID.randomUUID().toString()));
     }
 
     static ContextoSesion como(UUID usuario) {
@@ -121,7 +149,7 @@ abstract class EscenarioDeCU134 {
 
     static CU134GestionarMedida.Vista avisar(UUID expediente, UUID analista) {
         explicar(expediente, analista, new Hechos(Relacion.NINGUNA, HECHOS));
-        return transaccion.execute(e -> medidas.notificar(expediente, OffsetDateTime.now(), como(analista)));
+        return transaccion.execute(e -> avisos.registrar(expediente, visto(OffsetDateTime.now()), notificaciones()));
     }
 
     static CU134GestionarMedida.Vista decidir(UUID por, UUID expediente, String resultado) {

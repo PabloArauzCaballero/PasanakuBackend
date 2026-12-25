@@ -1276,6 +1276,7 @@ entity "expediente_medida_cuenta" as expmed {
   # propuesta_por : UUID <<FK>>
   propuesta_en : TIMESTAMPTZ
   notificada_en : TIMESTAMPTZ <<NULL>>
+  avisada_por : VARCHAR(10) <<CK: BANDEJA|CORREO, NULL>>
   fecha_limite_descargo : TIMESTAMPTZ <<NULL>>
   # decidida_por : UUID <<FK, NULL>>
   decidida_en : TIMESTAMPTZ <<NULL>>
@@ -1317,6 +1318,17 @@ entity "texto_de_medida_cuenta" as txtmed {
   observacion : VARCHAR(500) <<NULL>>
   # revisado_por : UUID <<FK, NULL>>
   revisado_en : TIMESTAMPTZ <<NULL>>
+}
+
+entity "hecho_del_aviso_de_medida" as hecavi {
+  * id : UUID <<PK>>
+  --
+  # expediente_medida_cuenta_id : UUID <<FK, IDX>>
+  mensaje_id : UUID
+  hecho : VARCHAR(20) <<CK: VISTO_EN_BANDEJA|CORREO_ACEPTADO|CORREO_RECHAZADO>>
+  fuente : VARCHAR(10) <<NULL, CK: AL_ENVIAR|REBOTE>>
+  ocurrido_en : TIMESTAMPTZ
+  registrado_en : TIMESTAMPTZ
 }
 
 entity "historial_estado_medida_cuenta" as histmed {
@@ -1438,6 +1450,7 @@ usuario ||--o{ expmed : "es objeto de"
 polmed ||--o{ expmed : "fija los plazos de"
 expmed ||--o{ evimed : "se sustenta en"
 expmed ||--o{ txtmed : "le explica a la persona"
+expmed ||--o{ hecavi : "se le avisa con"
 expmed ||--o{ histmed : "registra"
 expmed ||--o| apemed : "se apela en"
 

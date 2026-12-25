@@ -39,6 +39,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
         types = {
             bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo.class,
             bo.aportaya.identidad.aplicacion.ProgresoDeTutoriales.class,
+            bo.aportaya.identidad.aplicacion.CU134AvisarMedida.class,
             bo.aportaya.identidad.aplicacion.CU181PermitirAvisosComerciales.class
         })
 @MockitoBean(

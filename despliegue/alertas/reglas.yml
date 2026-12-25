@@ -26,6 +26,7 @@ parametros:
   correo_identidad_interno: 30
   correo_identidad_alta_por_red: 20  # altas en 24 h desde una misma red: el mismo valor que IDENTIDAD_CORREO_ALTA_POR_RED
   correo_identidad_aviso: 80         # por ciento de cada parte con que se avisa (orquestadora, 2026-12-25)
+  medida_sin_aviso_dias: 3           # dias que una medida de cuenta puede esperar sin que conste el aviso  (sintetico)
 
 reglas:
   - id: ALR-01
@@ -162,6 +163,36 @@ reglas:
          GROUP BY huella_de_red
         HAVING count(*) * 100 >= :correo_identidad_alta_por_red * :correo_identidad_aviso) t
        ORDER BY correos DESC LIMIT 5
+
+  - id: ALR-58
+    nombre: medida_de_cuenta_sin_aviso
+    descripcion: >-
+      Hay una medida sobre la cuenta de una persona que hace mas de :medida_sin_aviso_dias dias espera que conste el aviso,
+      o cuyo correo volvio despues de decidirse. Mientras tanto su plazo para defenderse no corre y el caso no avanza.
+    severidad: ALTA
+    responsable_rol: OFICIAL_CUMPLIMIENTO
+    escalamiento_rol: RESPONSABLE_SEGURIDAD
+    evento_notificable: OPERACION_MEDIDA_SIN_AVISO
+    runbook: docs/operacion/alarmas/ALR-58-medida-de-cuenta-sin-aviso.md
+    detector: |
+      SELECT count(*)
+        FROM identidad.expediente_medida_cuenta e
+        LEFT JOIN LATERAL (SELECT max(t.revisado_en) AS listo_en FROM identidad.texto_de_medida_cuenta t
+                            WHERE t.expediente_medida_cuenta_id = e.id AND t.tipo = 'HECHOS'
+                              AND t.revision = 'APROBADO') t ON TRUE
+       WHERE e.cerrada_en IS NULL
+         AND ((e.decidida_en IS NULL AND e.fecha_limite_descargo IS NULL
+               AND coalesce(t.listo_en, e.propuesta_en) < now() - make_interval(days => :medida_sin_aviso_dias))
+           OR (e.avisada_por = 'CORREO' AND e.decidida_en IS NOT NULL AND EXISTS (
+                 SELECT 1 FROM identidad.hecho_del_aviso_de_medida h
+                  WHERE h.expediente_medida_cuenta_id = e.id AND h.hecho = 'CORREO_RECHAZADO'
+                    AND h.ocurrido_en >= coalesce(t.listo_en, e.propuesta_en))))
+    evidencia: |
+      SELECT e.id, e.estado, e.cautelar, e.propuesta_en
+        FROM identidad.expediente_medida_cuenta e
+       WHERE e.cerrada_en IS NULL
+         AND ((e.decidida_en IS NULL AND e.fecha_limite_descargo IS NULL) OR e.avisada_por = 'CORREO')
+       ORDER BY e.propuesta_en LIMIT 5
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.

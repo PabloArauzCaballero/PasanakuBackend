@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.web;
 
+import bo.aportaya.identidad.aplicacion.CU134AvisarMedida;
 import bo.aportaya.identidad.aplicacion.CU134ConsultarParticipante;
 import bo.aportaya.identidad.aplicacion.CU134ExplicarMedida;
 import bo.aportaya.identidad.aplicacion.CU134GestionarMedida;
@@ -15,16 +16,17 @@ import bo.aportaya.identidad.web.generado.modelo.EntradaRevisionDeHechos;
 import bo.aportaya.identidad.web.generado.modelo.ExpedienteDeMedida;
 import bo.aportaya.identidad.web.generado.modelo.HechosParaLaPersona;
 import bo.aportaya.identidad.web.generado.modelo.MedidaVigente;
+import bo.aportaya.identidad.web.generado.modelo.MedidasSinAviso;
 import bo.aportaya.identidad.web.generado.modelo.MiMedidaDeCuenta;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
-import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.PermitidoEnRestriccion;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -37,6 +39,7 @@ abstract class RutasDeLaMedida extends RutasDeParticipantes {
     private final CU134ExplicarMedida textos;
     private final CU134ResolverApelacion apelaciones;
     private final SesionDeLaPeticion sesion;
+    private CU134AvisarMedida avisos;
 
     protected RutasDeLaMedida(
             CU134ConsultarParticipante consulta,
@@ -53,6 +56,11 @@ abstract class RutasDeLaMedida extends RutasDeParticipantes {
         this.textos = textos;
         this.apelaciones = apelaciones;
         this.sesion = sesion;
+    }
+
+    @Autowired
+    void conAvisosDeMedida(CU134AvisarMedida avisos) {
+        this.avisos = avisos;
     }
 
     @Override
@@ -109,12 +117,18 @@ abstract class RutasDeLaMedida extends RutasDeParticipantes {
     }
 
     @Override
-    @Permiso("PARTICIPANTES_MEDIDA_PROPONER")
-    @PermisoAlternativo({"SERVICIO_NOTIFICACIONES"})
+    @Permiso("SERVICIO_NOTIFICACIONES")
     public ResponseEntity<ExpedienteDeMedida> registrarNotificacionDeMedida(
             UUID idempotencyKey, UUID expedienteId, EntradaNotificacionDeMedida e) {
-        return ResponseEntity.ok(
-                TraductorDeMedida.expediente(medidas.notificar(expedienteId, e.getEntregadaEn(), sesion.actual())));
+        return ResponseEntity.ok(TraductorDeMedida.expediente(
+                avisos.registrar(expedienteId, TraductorDeMedida.aviso(e), sesion.actual())));
+    }
+
+    @Override
+    @Permiso("PARTICIPANTES_LEER")
+    public ResponseEntity<MedidasSinAviso> listarMedidasSinAviso(UUID despuesDe, Integer limite) {
+        var fila = avisos.sinAviso(despuesDe, limite, sesion.actual());
+        return ResponseEntity.ok(TraductorDeMedida.sinAviso(fila, limite));
     }
 
     @Override
