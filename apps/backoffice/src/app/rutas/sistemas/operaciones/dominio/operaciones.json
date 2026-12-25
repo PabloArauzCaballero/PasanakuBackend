@@ -72916,8 +72916,8 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: POR_RESOLVER, ESPERA_DATOS, CONFIRMADA",
-          "descripcion": "CONFIRMADA = el negocio esta frenado hasta que cumplimiento lo libere"
+          "validacion": "@NotNull / Requerido; Valores: POR_RESOLVER, ESPERA_DATOS, CONFIRMADA, POR_ACLARAR",
+          "descripcion": "CONFIRMADA y POR_ACLARAR = el negocio esta frenado hasta que cumplimiento lo libere. POR_ACLARAR: llego confirmada y aca no hay un control que la respalde, asi que nombre y documento son los del negocio"
         },
         {
           "nombre": "intervine",

@@ -410,6 +410,17 @@ package "Creatividad y moderacion" {
     - resueltoEn: DateTime
   }
 
+  class CoincidenciaPorAclarar {
+    - id: UUID
+    - socioComercialId: UUID
+    - cribadoId: UUID
+    - estado: String <<ABIERTA | TRASLADADA | DESCARTADA | LIBERADA>>
+    - confirmadaPor: UUID
+    - recibidaEn: DateTime
+    - aclaradaPor: UUID
+    - aclaradaEn: DateTime
+  }
+
   class CribadoDeSocio {
     - id: UUID
     - socioComercialId: UUID
@@ -985,6 +996,18 @@ entity "posible_vinculo_negocio" as posvin {
   resuelto_en : TIMESTAMPTZ <<NULL>>
 }
 
+entity "coincidencia_por_aclarar" as poracl {
+  * id : UUID <<PK>>
+  --
+  # socio_comercial_id : UUID <<FK, IDX>>
+  cribado_id : UUID <<UQ, polimorfica>>
+  estado : VARCHAR(12) <<CK>>
+  # confirmada_por : UUID <<FK, NULL>>
+  recibida_en : TIMESTAMPTZ
+  # aclarada_por : UUID <<FK, NULL>>
+  aclarada_en : TIMESTAMPTZ <<NULL>>
+}
+
 entity "cribado_de_socio" as cribsoc {
   * id : UUID <<PK>>
   --
@@ -1294,6 +1317,7 @@ sociocom ||--o{ benfin : "lo controla"
 sociocom ||--o{ posvin : "podria ser de alguien del equipo"
 benfin ||--o{ posvin : "se parece a"
 sociocom ||--o{ cribsoc : "se controla en listas"
+sociocom ||--o{ poracl : "la frena sin control"
 sociocom ||--o{ actkyb : "quien cargo que"
 sociocom ||--o{ paqasi : "opera con"
 paqsoc ||--o{ paqasi : "se habilita en"
@@ -1393,6 +1417,12 @@ note bottom of posvin
   E7: si alguien del equipo es el dueno declarado. Uno
   por persona y dueno; lo resuelve otra persona de
   cumplimiento, con el documento (R-PUB-35).
+end note
+
+note bottom of poracl
+  E7 (condicion 168): cumplimiento confirmo una
+  coincidencia y aca no hay control anotado. Frena
+  igual, sin inventar el control (R-PUB-35).
 end note
 
 note bottom of cribsoc

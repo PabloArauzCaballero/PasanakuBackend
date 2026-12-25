@@ -134,6 +134,14 @@ describe('Coincidencias de negocios · CU-143', () => {
     expect(textoDe(fixture)).toContain(T.errores.yaLiberada)
   })
 
+  it('por aclarar · dice que el negocio está frenado sin un control que la respalde y solo ofrece liberar', async () => {
+    const { fixture } = await abrir({ estado: 'POR_ACLARAR' })
+    expect(textoDe(fixture)).toContain(T.estado.POR_ACLARAR)
+    expect(textoDe(fixture)).toContain(T.decidir.explicacionPorAclarar)
+    expect(el(fixture).querySelector('input[type=radio]')).toBeNull()
+    expect(textoDe(fixture)).toContain('Liberar negocio')
+  })
+
   it('confirmada por quien la mira · dice que la libera otra persona y no ofrece hacerlo', async () => {
     const { fixture } = await abrir({ estado: 'CONFIRMADA', laConfirme: true })
     expect(textoDe(fixture)).toContain(T.errores.laConfirmaste)

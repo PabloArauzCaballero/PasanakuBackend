@@ -4666,7 +4666,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_clave
 | R-PUB-32 | Los topes del paquete vigente (productos, sucursales, usuarios, categorías, importación y publicidad) se cumplen aunque dos personas carguen a la vez | E7 · regla 96.3.2 (precondición en la escritura) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-PUB-33 | Un permiso o una sucursal se otorga una sola vez a la vez a cada usuario del socio, quien lo quita queda registrado, y la sucursal es del mismo negocio que el usuario | R-SEG-08 · regla 96.8.3 | [[CU-145 Invitar y administrar a los usuarios del socio]] |
 | R-PUB-34 | Un beneficiario final declarado por participación lleva su porcentaje, entre 0 y 100, y los vigentes no suman más de 100 | D.S. 4904, art. 17 | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
-| R-PUB-35 | Una coincidencia en listas sin resolver, o confirmada y sin liberar, frena al negocio aunque cambien sus dueños o su representante: no se aprueba ni vende. Quien es dueño, representante o administra el negocio no resuelve nada de él, y quien resolvió o liberó una coincidencia no lo aprueba | UIF debida diligencia · segregación de funciones | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
+| R-PUB-35 | Una coincidencia en listas sin resolver, o confirmada y sin liberar, frena al negocio aunque cambien sus dueños o su representante: no se aprueba ni vende. También si llega confirmada y acá no hay un control que la respalde, hasta aclararla. Quien es dueño, representante o administra el negocio no resuelve nada de él, y quien resolvió o liberó una coincidencia no lo aprueba | UIF debida diligencia · segregación de funciones | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 
 ```sql
 -- R-PUB-01 · exactamente una referencia según el tipo de anunciante
@@ -5344,6 +5344,9 @@ CREATE TRIGGER tg_posible_vinculo_negocio
 CREATE OR REPLACE FUNCTION publicidad.negocio_frenado(p_socio UUID) RETURNS BOOLEAN AS $$
   SELECT EXISTS (SELECT 1 FROM publicidad.cribado_de_socio c
                   WHERE c.socio_comercial_id = p_socio AND c.resultado = 'CONFIRMADA' AND c.liberado_en IS NULL)
+      -- o confirmada sin que aca haya un control que la respalde (condicion 168)
+      OR EXISTS (SELECT 1 FROM publicidad.coincidencia_por_aclarar m
+                  WHERE m.socio_comercial_id = p_socio AND m.estado = 'ABIERTA')
 $$ LANGUAGE sql STABLE PARALLEL SAFE;
 
 ALTER TABLE publicidad.cribado_de_socio
@@ -5352,6 +5355,38 @@ ALTER TABLE publicidad.cribado_de_socio
    OR (liberado_en IS NOT NULL AND liberado_por IS NOT NULL AND resultado = 'CONFIRMADA'
        -- la libera otra persona; vacio solo si el aviso que la confirmo no decia quien fue
        AND liberado_por IS DISTINCT FROM resuelto_por));
+
+-- R-PUB-35 · la marca nace abierta y se aclara una vez. A mano la levanta otra persona, sin relacion con el negocio.
+ALTER TABLE publicidad.coincidencia_por_aclarar
+  ADD CONSTRAINT ck_coincidencia_por_aclarar_cierre CHECK (
+      (estado = 'ABIERTA') = (aclarada_en IS NULL)
+  AND (estado = 'LIBERADA') = (aclarada_por IS NOT NULL)
+  AND (aclarada_por IS NULL OR aclarada_por IS DISTINCT FROM confirmada_por));
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_coincidencia_por_aclarar() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'ABIERTA' THEN
+      RAISE EXCEPTION 'R-PUB-35: una coincidencia por aclarar nace abierta' USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF OLD.estado <> 'ABIERTA'
+     OR (to_jsonb(NEW) - 'estado' - 'aclarada_por' - 'aclarada_en')
+        <> (to_jsonb(OLD) - 'estado' - 'aclarada_por' - 'aclarada_en') THEN
+    RAISE EXCEPTION 'R-PUB-35: la coincidencia por aclarar % se aclara una vez y no se reescribe', OLD.cribado_id
+      USING ERRCODE = 'check_violation';
+  END IF;
+  IF NEW.aclarada_por IS NOT NULL AND publicidad.es_parte_del_negocio(OLD.socio_comercial_id, NEW.aclarada_por) THEN
+    RAISE EXCEPTION 'R-PUB-35: quien es parte del negocio no libera su coincidencia %', OLD.cribado_id
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_coincidencia_por_aclarar
+  BEFORE INSERT OR UPDATE ON publicidad.coincidencia_por_aclarar
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_coincidencia_por_aclarar();
 
 CREATE INDEX IF NOT EXISTS ix_cribado_de_socio_abiertos
   ON publicidad.cribado_de_socio (creado_en, cribado_id)
@@ -5446,13 +5481,17 @@ BEGIN
     IF EXISTS (SELECT 1 FROM publicidad.cribado_de_socio c
                 WHERE c.socio_comercial_id = NEW.socio_comercial_id
                   AND (c.resultado = 'COINCIDENCIA_POTENCIAL'
-                       OR (c.resultado = 'CONFIRMADA' AND c.liberado_en IS NULL))) THEN
+                       OR (c.resultado = 'CONFIRMADA' AND c.liberado_en IS NULL)))
+       OR publicidad.negocio_frenado(NEW.socio_comercial_id) THEN
       RAISE EXCEPTION 'R-PUB-35: el expediente % tiene una coincidencia sin resolver o sin liberar', NEW.id
         USING ERRCODE = 'check_violation';
     END IF;
     IF EXISTS (SELECT 1 FROM publicidad.cribado_de_socio c
                 WHERE c.socio_comercial_id = NEW.socio_comercial_id
-                  AND NEW.resuelto_por IN (c.resuelto_por, c.liberado_por)) THEN
+                  AND NEW.resuelto_por IN (c.resuelto_por, c.liberado_por))
+       OR EXISTS (SELECT 1 FROM publicidad.coincidencia_por_aclarar m
+                   WHERE m.socio_comercial_id = NEW.socio_comercial_id
+                     AND NEW.resuelto_por IN (m.confirmada_por, m.aclarada_por)) THEN
       RAISE EXCEPTION 'R-PUB-35: quien resolvio una coincidencia del expediente % no lo aprueba', NEW.id
         USING ERRCODE = 'check_violation';
     END IF;

@@ -15,6 +15,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class ControlesEnListasRepositorio {
 
+    private final CoincidenciasPorAclarar porAclarar = new CoincidenciasPorAclarar();
+
     /** Idempotente: el mismo cribado se anota una vez y su resultado solo cambia al resolverse. */
     public void anotar(DSLContext dsl, ControlEnListas.Nuevo c, OffsetDateTime ahora) {
         dsl.execute(
@@ -34,6 +36,35 @@ public class ControlesEnListasRepositorio {
                 c.resultado(),
                 c.listasSimuladas(),
                 ahora);
+    }
+
+    /**
+     * Anota el control y, si cumplimiento ya habia confirmado ese cribado, aclara la marca que lo esperaba. Va dentro de
+     * {@link FrenoDelNegocio#avisando}: puede levantar o conservar el freno.
+     *
+     * @param pedidoEn cuando se le pregunto a cumplimiento, antes de la llamada
+     */
+    public int anotarYAclarar(DSLContext dsl, ControlEnListas.Nuevo c, OffsetDateTime pedidoEn, OffsetDateTime ahora) {
+        anotar(dsl, c, ahora);
+        if (porAclarar.existe(dsl, c.cribadoId())) {
+            switch (c.resultado()) {
+                case "CONFIRMADA" -> porAclarar.trasladar(dsl, c.cribadoId(), ahora);
+                case "DESCARTADA", "SIN_COINCIDENCIA" -> porAclarar.descartar(dsl, c.cribadoId(), pedidoEn, ahora);
+                default -> {
+                    // sin resolver: la confirmacion que falta aplicar sigue frenando
+                }
+            }
+        }
+        return 1;
+    }
+
+    /** Confirmada y sin un control que la respalde: frena igual (condicion 168). */
+    public int marcarPorAclarar(DSLContext dsl, UUID socioId, UUID cribadoId, UUID quien, OffsetDateTime ahora) {
+        int n = porAclarar.marcar(dsl, socioId, cribadoId, quien, ahora);
+        if (n > 0) {
+            observarSiEstaFrenado(dsl, socioId, ahora);
+        }
+        return n;
     }
 
     /** El aviso de cumplimiento llego antes que el control: se reintenta, y si nunca aparece queda en la cola de fallos. */
@@ -79,7 +110,22 @@ public class ControlesEnListasRepositorio {
         if (n > 0) {
             enElVigente(dsl, socioId, cribadoId, resultado, ahora);
         }
+        if ("CONFIRMADA".equals(resultado)) {
+            porAclarar.trasladar(dsl, cribadoId, ahora);
+            if (n == 0 && dice(dsl, cribadoId, "DESCARTADA", "SIN_COINCIDENCIA")) {
+                return marcarPorAclarar(dsl, socioId, cribadoId, quien, ahora); // aca dice que no y cumplimiento que si
+            }
+        }
         return n;
+    }
+
+    private static boolean dice(DSLContext dsl, UUID cribadoId, String... resultados) {
+        return dsl.fetchExists(dsl.selectOne()
+                .from("publicidad.cribado_de_socio")
+                .where(
+                        "cribado_id = ?::uuid AND resultado = ANY (string_to_array(?, ','))",
+                        cribadoId,
+                        String.join(",", resultados)));
     }
 
     /** El oficial levanto el freno: el control sigue confirmado y liberado; el vigente deja de impedir el alta. */
@@ -97,7 +143,8 @@ public class ControlesEnListasRepositorio {
         if (n > 0) {
             enElVigente(dsl, socioId, cribadoId, "DESCARTADA", ahora);
         }
-        return n;
+        // Sin control confirmado, lo que frena es la marca: la levanta la misma decision.
+        return n + porAclarar.liberar(dsl, socioId, cribadoId, quien, ahora);
     }
 
     private void enElVigente(DSLContext dsl, UUID socioId, UUID cribadoId, String resultado, OffsetDateTime ahora) {
@@ -164,10 +211,20 @@ public class ControlesEnListasRepositorio {
                         f.get("liberado_en", OffsetDateTime.class)));
     }
 
+    public boolean frenado(DSLContext dsl, UUID socioId) {
+        return Boolean.TRUE.equals(dsl.fetchValue("SELECT publicidad.negocio_frenado(?::uuid)", socioId));
+    }
+
     /** Si esa persona resolvio o libero una coincidencia del negocio: entonces no lo aprueba. */
     public boolean resolvio(DSLContext dsl, UUID socioId, UUID usuarioId) {
         return dsl.fetchExists(dsl.selectOne()
                 .from("publicidad.cribado_de_socio")
-                .where("socio_comercial_id = ?::uuid AND ?::uuid IN (resuelto_por, liberado_por)", socioId, usuarioId));
+                .where("socio_comercial_id = ?::uuid AND ?::uuid IN (resuelto_por, liberado_por)", socioId, usuarioId)
+                .unionAll(dsl.selectOne()
+                        .from("publicidad.coincidencia_por_aclarar")
+                        .where(
+                                "socio_comercial_id = ?::uuid AND ?::uuid IN (confirmada_por, aclarada_por)",
+                                socioId,
+                                usuarioId)));
     }
 }

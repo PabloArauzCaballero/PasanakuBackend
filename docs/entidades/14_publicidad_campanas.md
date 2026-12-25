@@ -571,6 +571,24 @@ documento. El nombre alcanza para sospechar, no para concluir: concluye otra per
 - `motivo`: con qué se comparó.
 - `resuelto_en`: cuándo.
 
+### `coincidencia_por_aclarar`
+
+**Qué es**: el aviso de que Cumplimiento confirmó una coincidencia de un negocio y acá no hay un control que la respalde.
+
+**Para qué sirve**: frenar al negocio de inmediato, sin cobrar ni retirar, mientras se aclara (R-PUB-35).
+
+**Por qué debe existir**: si `publicidad` se corta justo después de pedir el control, el aviso llega y no hay dónde
+aplicarlo. Fabricar un control dejaba altas pendientes para siempre; no hacer nada dejaba operar al negocio.
+
+- `socio_comercial_id`: el negocio.
+- `cribado_id`: el cribado de cumplimiento, por valor; una fila por cada uno.
+- `estado`: `ABIERTA` frena. `TRASLADADA`: apareció el control confirmado y frena él. `DESCARTADA`: apareció y su resultado
+  vigente es negativo. `LIBERADA`: la levantó otra persona de Cumplimiento.
+- `confirmada_por`: quien la confirmó; no la libera ni aprueba a este negocio.
+- `recibida_en`: cuándo llegó el aviso. Un resultado negativo pedido antes no la levanta.
+- `aclarada_por`: quien la liberó; vacío si se aclaró sola.
+- `aclarada_en`: cuándo dejó de frenar por sí misma.
+
 ### `cribado_de_socio`
 
 **Qué es**: cada control en listas que se le hizo al negocio, a su representante o a un beneficiario final.

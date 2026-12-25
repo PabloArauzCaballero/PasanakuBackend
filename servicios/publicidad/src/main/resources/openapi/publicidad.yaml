@@ -4252,7 +4252,7 @@ components:
         sobre: { type: string, enum: [NEGOCIO, BENEFICIARIO], description: NEGOCIO incluye a su representante legal }
         nombre: { type: string }
         documentoEnmascarado: { type: string }
-        estado: { type: string, enum: [POR_RESOLVER, ESPERA_DATOS, CONFIRMADA], description: CONFIRMADA = el negocio esta frenado hasta que cumplimiento lo libere }
+        estado: { type: string, enum: [POR_RESOLVER, ESPERA_DATOS, CONFIRMADA, POR_ACLARAR], description: 'CONFIRMADA y POR_ACLARAR = el negocio esta frenado hasta que cumplimiento lo libere. POR_ACLARAR: llego confirmada y aca no hay un control que la respalde, asi que nombre y documento son los del negocio' }
         intervine: { type: boolean }
         laConfirme: { type: boolean, description: true = quien consulta la confirmo y por eso no la libera }
         listasSimuladas: { type: boolean }

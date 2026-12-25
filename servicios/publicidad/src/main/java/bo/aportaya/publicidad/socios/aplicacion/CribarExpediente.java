@@ -15,12 +15,14 @@ import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Ficha;
 import bo.aportaya.publicidad.socios.infraestructura.CargaDelExpedienteRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ControlesEnListasRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ExpedienteKybRepositorio;
+import bo.aportaya.publicidad.socios.infraestructura.FrenoDelNegocio;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 
 /**
@@ -36,6 +38,7 @@ public class CribarExpediente {
     private final ExpedienteKybRepositorio expedientes;
     private final CargaDelExpedienteRepositorio carga;
     private final ControlesEnListasRepositorio controles;
+    private final FrenoDelNegocio freno;
     private final ExpedientesDeSocio lectura;
     private final AccesosDeIdentidad identidad;
     private final CribadoDeCumplimiento cribado;
@@ -46,6 +49,7 @@ public class CribarExpediente {
             ExpedienteKybRepositorio expedientes,
             CargaDelExpedienteRepositorio carga,
             ControlesEnListasRepositorio controles,
+            FrenoDelNegocio freno,
             ExpedientesDeSocio lectura,
             AccesosDeIdentidad identidad,
             CribadoDeCumplimiento cribado,
@@ -54,6 +58,7 @@ public class CribarExpediente {
         this.expedientes = expedientes;
         this.carga = carga;
         this.controles = controles;
+        this.freno = freno;
         this.lectura = lectura;
         this.identidad = identidad;
         this.cribado = cribado;
@@ -81,6 +86,7 @@ public class CribarExpediente {
                 .stream()
                 .findFirst()
                 .orElseThrow(CU143AltaDeSocioConKyb::dependenciaCaida);
+        OffsetDateTime pedidoEn = ahora();
         var resultado = cribado.cribar(
                         new Pedido(
                                 socioId,
@@ -91,8 +97,10 @@ public class CribarExpediente {
                 .orElseThrow(CU143AltaDeSocioConKyb::dependenciaCaida);
         int guardado = tx.en(ctx, dsl -> {
             // Se anota siempre: si mientras tanto cambio el representante, lo que se encontro no se pierde (R-PUB-35).
-            controles.anotar(
+            anotar(
                     dsl,
+                    ctx,
+                    pedidoEn,
                     new ControlEnListas.Nuevo(
                             socioId,
                             resultado.cribadoId(),
@@ -101,8 +109,7 @@ public class CribarExpediente {
                             f.nit(),
                             f.representanteLegalId(),
                             resultado.resultado(),
-                            resultado.listasSimuladas()),
-                    ahora());
+                            resultado.listasSimuladas()));
             int n = mismaEmpresa(f, expedientes.fichaParaDecidir(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado))
                     ? expedientes.guardarCribado(
                             dsl,
@@ -143,6 +150,7 @@ public class CribarExpediente {
     private void cribar(Ficha f, BeneficiarioFinal b, String clave, ContextoSesion ctx) {
         String propia = UUID.nameUUIDFromBytes((clave + ":" + b.id()).getBytes(StandardCharsets.UTF_8))
                 .toString();
+        OffsetDateTime pedidoEn = ahora();
         var r = cribado.cribar(
                         new Pedido(
                                 f.socioId(),
@@ -152,8 +160,10 @@ public class CribarExpediente {
                         propia)
                 .orElseThrow(CU143AltaDeSocioConKyb::dependenciaCaida);
         tx.en(ctx, dsl -> {
-            controles.anotar(
+            anotar(
                     dsl,
+                    ctx,
+                    pedidoEn,
                     new ControlEnListas.Nuevo(
                             f.socioId(),
                             r.cribadoId(),
@@ -162,14 +172,22 @@ public class CribarExpediente {
                             b.documento(),
                             null,
                             r.resultado(),
-                            r.listasSimuladas()),
-                    ahora());
+                            r.listasSimuladas()));
             Ficha actual = expedientes.fichaParaDecidir(dsl, f.socioId()).orElseThrow(ErrorDeSocio::noEncontrado);
             if (mismaEmpresa(f, actual) && !CU143AltaDeSocioConKyb.yaResuelto(actual)) {
                 carga.guardarCribado(dsl, b.id(), r.cribadoId(), r.resultado(), r.listasSimuladas());
             }
             return null;
         });
+    }
+
+    /** Un control puede confirmar o aclarar una coincidencia que cumplimiento ya habia informado: el freno avisa si cambia. */
+    private void anotar(DSLContext dsl, ContextoSesion ctx, OffsetDateTime pedidoEn, ControlEnListas.Nuevo control) {
+        freno.avisando(
+                dsl,
+                control.socioId(),
+                UUID.fromString(ctx.traza().id()),
+                () -> controles.anotarYAclarar(dsl, control, pedidoEn, ahora()));
     }
 
     private static boolean mismaEmpresa(Ficha a, Ficha b) {

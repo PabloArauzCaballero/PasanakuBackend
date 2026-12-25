@@ -75,6 +75,13 @@ for (const [nombre, width, height] of [['movil', 360, 800], ['tablet', 768, 1024
       await expect(page.getByRole('heading', { name: 'Liberar al negocio' })).toBeVisible()
       await page.evaluate(() => window.scrollTo(0, 0))
       await foto('liberar')
+      await page.route(`**/api/v1/socios/coincidencias/${ID}`, (r) => r.fulfill({ json: { ...coincidencia, sobre: 'NEGOCIO', nombre: coincidencia.razonSocial, listasSimuladas: false, estado: 'POR_ACLARAR' } }))
+      await navegarSinRecargar(page, '/cumplimiento/coincidencias')
+      await navegarSinRecargar(page, `/cumplimiento/coincidencias/${ID}`)
+      await expect(page.getByText(/por aclarar/i).first()).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Liberar al negocio' })).toBeVisible()
+      await page.evaluate(() => window.scrollTo(0, 0))
+      await foto('por-aclarar')
     })
   }
 }

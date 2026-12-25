@@ -22,7 +22,8 @@ public final class FaltantesDelExpediente {
             String verificacionDeCuenta,
             int beneficiarios,
             boolean beneficiariosCribados,
-            List<ControlEnListas> controles) {}
+            List<ControlEnListas> controles,
+            boolean frenado) {}
 
     public static List<String> de(Estado e, List<String> documentosObligatorios) {
         List<String> faltan = new ArrayList<>();
@@ -49,7 +50,7 @@ public final class FaltantesDelExpediente {
         if (e.controles().stream().anyMatch(c -> c.estado() == ControlEnListas.Estado.SIN_RESOLVER && !c.vigente())) {
             faltan.add("COINCIDENCIA_SIN_RESOLVER");
         }
-        if (e.controles().stream().anyMatch(c -> c.estado() == ControlEnListas.Estado.CONFIRMADA)) {
+        if (e.frenado()) {
             faltan.add("COINCIDENCIA_CONFIRMADA");
         }
         if (!"VERIFICADO".equals(e.verificacionDeCuenta())) {

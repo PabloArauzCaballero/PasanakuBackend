@@ -60,6 +60,9 @@ public final class MapeoDeCoincidencias {
     }
 
     private static CoincidenciaDeSocio.EstadoEnum estado(bo.aportaya.publicidad.socios.dominio.CoincidenciaDeSocio c) {
+        if (c.porAclarar()) {
+            return CoincidenciaDeSocio.EstadoEnum.POR_ACLARAR;
+        }
         if (c.confirmada()) {
             return CoincidenciaDeSocio.EstadoEnum.CONFIRMADA;
         }

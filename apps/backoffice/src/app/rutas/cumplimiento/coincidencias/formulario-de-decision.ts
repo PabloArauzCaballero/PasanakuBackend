@@ -6,7 +6,7 @@ import { Casilla } from '@aportaya/ui/casilla/casilla'
 import { DialogoDeConfirmacion } from '@aportaya/ui/dialogo-de-confirmacion/dialogo-de-confirmacion'
 import { GrupoRadio, type OpcionDeRadio } from '@aportaya/ui/grupo-radio/grupo-radio'
 import type { ErrorTraducido } from '../../../nucleo/errores'
-import { accionesDeCoincidencia, BORRADOR, DATOS, DECISIONES, LARGO, problemasDe, rechazoDe, type Borrador, type CampoDeDecision, type EstadoDeCoincidencia, type DatoPedido, type Decision } from './dominio/coincidencias'
+import { accionesDeCoincidencia, BORRADOR, DATOS, DECISIONES, LARGO, frena, problemasDe, rechazoDe, type Borrador, type CampoDeDecision, type EstadoDeCoincidencia, type DatoPedido, type Decision } from './dominio/coincidencias'
 import { textosCoincidencias } from './textos'
 
 const T = textosCoincidencias.decidir
@@ -25,7 +25,7 @@ const T = textosCoincidencias.decidir
       <h2 id="t-decidir">{{ frenado() ? t.tituloDeFrenado : t.titulo }}</h2>
       @if (aviso(); as m) { <ap-alerta tono="error">{{ m }}</ap-alerta> }
       <form novalidate (submit)="$event.preventDefault(); revisar()">
-        @if (frenado()) { <p class="nota">{{ t.explicacionDeFrenado }}</p> }
+        @if (frenado()) { <p class="nota">{{ estado() === 'POR_ACLARAR' ? t.explicacionPorAclarar : t.explicacionDeFrenado }}</p> }
         @else { <ap-grupo-radio [etiqueta]="t.pregunta" [opciones]="opciones" [elegido]="b().decision" (elegidoChange)="poner({ decision: $any($event) })" /> }
         @if (falta('decision')) { <p class="error" role="alert">{{ e.decision }}</p> }
         @if (b().decision === 'PEDIR_DATOS') {
@@ -61,7 +61,7 @@ export class FormularioDeDecision {
   protected readonly opciones: OpcionDeRadio[] = DECISIONES.map((valor) => ({ valor, texto: T.opciones[valor] }))
   private readonly borrador = signal<Borrador>(BORRADOR)
   /** Una confirmada solo se libera: no hay nada que elegir. */
-  protected readonly frenado = computed(() => this.estado() === 'CONFIRMADA')
+  protected readonly frenado = computed(() => frena(this.estado()))
   protected readonly b = computed<Borrador>(() => (this.frenado() ? { ...this.borrador(), decision: 'LIBERAR' } : this.borrador()))
   protected readonly intento = signal(false)
   protected readonly enviando = signal(false)

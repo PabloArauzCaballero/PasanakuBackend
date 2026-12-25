@@ -134,6 +134,7 @@ class CoincidenciasDeSocioWebTest {
                                 "Persona Duena",
                                 "1000001",
                                 false,
+                                false,
                                 true,
                                 false,
                                 false,

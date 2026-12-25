@@ -18,7 +18,9 @@ import { textosCoincidencias, type DatoPedido } from '../textos'
  */
 export type { CoincidenciaDeSocio, DatoPedido }
 export type EstadoDeCoincidencia = `${CoincidenciaDeSocio['estado']}`
-export const TONO_DE_ESTADO: Record<EstadoDeCoincidencia, Tono> = { POR_RESOLVER: 'aviso', ESPERA_DATOS: 'info', CONFIRMADA: 'error' }
+export const TONO_DE_ESTADO: Record<EstadoDeCoincidencia, Tono> = { POR_RESOLVER: 'aviso', ESPERA_DATOS: 'info', CONFIRMADA: 'error', POR_ACLARAR: 'error' }
+/** Confirmada, o confirmada sin un control que la respalde: el negocio está frenado y solo queda liberarlo. */
+export const frena = (e: EstadoDeCoincidencia) => e === 'CONFIRMADA' || e === 'POR_ACLARAR'
 export type Decision = 'DESCARTADA' | 'CONFIRMADA' | 'PEDIR_DATOS' | 'LIBERAR'
 export type Borrador = { decision: Decision | null; fundamento: string; evidencia: string; datos: ReadonlySet<DatoPedido> }
 export type CampoDeDecision = 'decision' | 'fundamento' | 'evidencia' | 'datos'

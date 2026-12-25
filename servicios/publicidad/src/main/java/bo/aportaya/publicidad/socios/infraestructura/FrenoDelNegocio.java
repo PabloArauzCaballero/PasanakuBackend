@@ -48,7 +48,9 @@ public class FrenoDelNegocio {
                         """
                         SELECT publicidad.negocio_frenado(s.id) AS frenado,
                                (SELECT count(*) + count(c.liberado_en) FROM publicidad.cribado_de_socio c
-                                 WHERE c.socio_comercial_id = s.id AND c.resultado = 'CONFIRMADA') AS version
+                                 WHERE c.socio_comercial_id = s.id AND c.resultado = 'CONFIRMADA')
+                               + (SELECT count(*) + count(m.aclarada_en) FROM publicidad.coincidencia_por_aclarar m
+                                   WHERE m.socio_comercial_id = s.id) AS version
                           FROM publicidad.socio_comercial s WHERE s.id = ?::uuid
                         """,
                         socioId)

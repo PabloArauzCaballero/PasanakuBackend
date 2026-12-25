@@ -78,6 +78,7 @@ razón social o el NIT anula los cribados: cubrían a otra empresa.
 | 6a.3 | El oficial la confirma | El negocio queda frenado (R-PUB-35): no se aprueba ni vende. Cambiar al dueño, al representante o los datos no la borra: el control nuevo se suma y quien aprueba ve los dos |
 | 6a.4 | El oficial levanta el freno (`liberarCribado`) | Con motivo y evidencia, y otra persona que la que la confirmó (si no, 403 `AP-CU143-15`); la coincidencia sigue confirmada y liberada, con quién y cuándo. Sin segunda persona, el negocio sigue frenado. Sin confirmar, o ya liberada por otro, 409 `AP-CU143-16` |
 | 6a.10 | El aviso de Cumplimiento llega antes de que publicidad anote ese control | No se da por atendido: se reintenta y, si el control nunca aparece, queda en la cola de fallos con su alarma. No se inventa un control. Si el control ya no es el vigente, se atiende sin tocar el expediente |
+| 6a.11 | Ese aviso es una confirmación | El negocio queda frenado en el acto con una marca «por aclarar» ([[coincidencia_por_aclarar]]), visible en la bandeja de Cumplimiento. Se levanta sola si aparece el control y su resultado, pedido después, es negativo; si aparece confirmado, frena el control. A mano la libera otra persona de Cumplimiento |
 | 6a.5 | Quien va a decidir se llama igual que un dueño declarado (sin contar tildes, orden ni partículas) | No decide todavía: 403, y se abre un caso (`posible_vinculo_negocio`) que resuelve otra persona de Cumplimiento con el documento (`resolverPosibleVinculo`). Si es otra persona, puede decidir; si es la misma, no decide nada de ningún negocio que declare ese documento |
 | 6a.6 | Se llama parecido (un nombre y un apellido, con errores de tipeo) | Puede decidir y se abre el caso para revisarlo |
 | 6a.7 | Dos personas del equipo se llaman como la dueña | Dos casos: el de una no resuelve ni bloquea el de la otra. Cada una ve el suyo |
@@ -200,7 +201,7 @@ por tipo) · `R-PUB-30` (quien cargó no aprueba) · `R-PUB-34` (beneficiarios f
 
 ## Evidencia que deja
 
-[[expediente_kyb_socio]] · [[actuacion_expediente_kyb]] · [[beneficiario_final_socio]] · [[cribado_de_socio]] ·
+[[expediente_kyb_socio]] · [[actuacion_expediente_kyb]] · [[coincidencia_por_aclarar]] · [[beneficiario_final_socio]] · [[cribado_de_socio]] ·
 [[posible_vinculo_negocio]] · [[documento_socio_comercial]] · [[cribado_contraparte]] ·
 [[socio_comercial]] · [[representante_socio_comercial]].
 

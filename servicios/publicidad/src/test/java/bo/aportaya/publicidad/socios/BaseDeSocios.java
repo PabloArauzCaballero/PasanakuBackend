@@ -67,6 +67,7 @@ abstract class BaseDeSocios extends FixturaDeSocios {
     static ExpedienteKybRepositorio expedientesRepo;
     static RolesDelSocio roles;
     static final CargaDelExpedienteRepositorio cargaRepo = new CargaDelExpedienteRepositorio();
+    static final Reloj RELOJ = Reloj.delSistema();
     static final ControlesEnListasRepositorio controlesRepo = new ControlesEnListasRepositorio();
     static final bo.aportaya.publicidad.socios.infraestructura.FrenoDelNegocio frenoRepo =
             new bo.aportaya.publicidad.socios.infraestructura.FrenoDelNegocio(new Outbox("publicidad"));
@@ -143,7 +144,7 @@ abstract class BaseDeSocios extends FixturaDeSocios {
         cargar = new CargarExpediente(
                 tx, expedientesRepo, cargaRepo, controlesRepo, expedientes, accesos, config, Reloj.delSistema());
         cribar = new CribarExpediente(
-                tx, expedientesRepo, cargaRepo, controlesRepo, expedientes, accesos, cumplimiento, Reloj.delSistema());
+                tx, expedientesRepo, cargaRepo, controlesRepo, frenoRepo, expedientes, accesos, cumplimiento, RELOJ);
         cu175 = new CU175PaquetesDeSocio(
                 tx,
                 roles,

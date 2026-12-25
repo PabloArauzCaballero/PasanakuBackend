@@ -20,7 +20,7 @@ public class CoincidenciasRepositorio {
              OR publicidad.es_parte_del_negocio(e.socio_comercial_id, ?::uuid))
             """;
 
-    /** Sin resolver, o confirmadas que siguen frenando. Tambien las de quien ya no es dueno ni representante (R-PUB-35). */
+    /** Sin resolver, o confirmadas que siguen frenando, con control o por aclarar. Tambien las de quien ya no es dueno ni representante (R-PUB-35). */
     private static final String ABIERTAS =
             """
             SELECT c.cribado_id, c.sobre, c.nombre, c.documento, c.listas_simuladas, c.resultado, s.id AS socio_id,
@@ -28,16 +28,24 @@ public class CoincidenciasRepositorio {
             """
                     + INTERVINO
                     + """
-                    AS intervine, coalesce(c.resuelto_por = ?::uuid, FALSE) AS la_confirme
-              FROM publicidad.cribado_de_socio c
+                    AS intervine, coalesce(c.resuelto_por = ?::uuid, FALSE) AS la_confirme, c.por_aclarar
+              FROM (SELECT cribado_id, socio_comercial_id, sobre, nombre, documento, listas_simuladas, resultado, resuelto_por,
+                           creado_en, FALSE AS por_aclarar
+                      FROM publicidad.cribado_de_socio
+                     WHERE resultado = 'COINCIDENCIA_POTENCIAL' OR (resultado = 'CONFIRMADA' AND liberado_en IS NULL)
+                    UNION ALL
+                    SELECT m.cribado_id, m.socio_comercial_id, 'NEGOCIO', n.razon_social, n.numero_documento, FALSE,
+                           'CONFIRMADA', m.confirmada_por, m.recibida_en, TRUE
+                      FROM publicidad.coincidencia_por_aclarar m
+                      JOIN publicidad.socio_comercial n ON n.id = m.socio_comercial_id
+                     WHERE m.estado = 'ABIERTA') c
               JOIN publicidad.expediente_kyb_socio e ON e.socio_comercial_id = c.socio_comercial_id
               JOIN publicidad.socio_comercial s ON s.id = c.socio_comercial_id
              WHERE e.estado <> 'RECHAZADO'
-               AND (c.resultado = 'COINCIDENCIA_POTENCIAL' OR (c.resultado = 'CONFIRMADA' AND c.liberado_en IS NULL))
                AND (?::text IS NULL OR c.resultado = ?)
                AND (?::uuid IS NULL OR c.cribado_id = ?::uuid)
                AND (?::timestamptz IS NULL OR (c.creado_en, c.cribado_id) > (?::timestamptz, ?::uuid))
-             ORDER BY c.creado_en, c.cribado_id
+             ORDER BY c.creado_en, c.cribado_id, c.por_aclarar DESC
              LIMIT ?
             """;
 
@@ -91,6 +99,7 @@ public class CoincidenciasRepositorio {
                         f.get("nombre", String.class),
                         f.get("documento", String.class),
                         "CONFIRMADA".equals(f.get("resultado", String.class)),
+                        f.get("por_aclarar", Boolean.class),
                         f.get("espera_datos", Boolean.class),
                         f.get("intervine", Boolean.class),
                         f.get("la_confirme", Boolean.class),

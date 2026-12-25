@@ -9,7 +9,7 @@ import { Icono } from '@aportaya/ui/icono/icono'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import type { ExpedienteDeSocio } from '../../publicidad/socios/dominio/tipos'
 import { traducirError } from '../compartido/errores-de-cumplimiento'
-import { accionesDeCoincidencia, type CoincidenciaDeSocio, type Decision } from './dominio/coincidencias'
+import { accionesDeCoincidencia, frena, type CoincidenciaDeSocio, type Decision } from './dominio/coincidencias'
 import { FichaDeLaCoincidencia } from './ficha-de-la-coincidencia'
 import { FormularioDeDecision } from './formulario-de-decision'
 import { textosCoincidencias } from './textos'
@@ -61,7 +61,7 @@ export class PantallaDeCoincidencia {
   protected readonly hecho = signal<Decision | null>(null)
   protected readonly frenado = computed(() => {
     const c = this.carga()
-    return c.tipo === 'lista' && c.coincidencia.estado === 'CONFIRMADA'
+    return c.tipo === 'lista' && frena(c.coincidencia.estado)
   })
   private ultima = 0
 

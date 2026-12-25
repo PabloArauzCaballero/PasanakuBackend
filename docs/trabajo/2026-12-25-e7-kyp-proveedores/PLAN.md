@@ -226,6 +226,7 @@ tiene su propio caso, no decide hasta que otra persona lo resuelva con el docume
 | H5.S8.M6 | El operador ve que el poder y los documentos sueltos están presentados, y no los abre; los abre Cumplimiento con motivo (condición 116) | 403 `AP-CU143-18` y rastro con el motivo | `CU143DocumentosDelExpedienteTest`, `DocumentoDeSocioWebTest`, `seccion-de-documentos.spec.ts` | HECHO |
 | H5.S8.M7 | En tableta, la columna de acciones de «Usuarios» del portal no tapa el estado de acceso (lo encontró E9) | El chip termina antes de donde empiezan las acciones, a 768 px | `apps/portal-socios/e2e/usuarios.e2e.ts` | HECHO |
 | H5.S8.M8 | El aviso de Cumplimiento que llega antes de anotar el control no se pierde (condición 168, parte B; la encontró T1) | Se reintenta con tope; si nunca aparece, cola de fallos; uno viejo se atiende sin efecto | `CU143AvisoAntesDelControlTest` | HECHO |
+| H5.S8.M9 | Una confirmada sin control anotado frena en el acto con una marca «por aclarar», sin fabricar un control (decisión de la orquestadora sobre la condición 168, parte B) | Queda frenado y visible para Cumplimiento; se levanta sola solo con un resultado negativo pedido después, o a mano por otra persona | `CU143CoincidenciaPorAclararTest`, `e2e/coincidencias.e2e.ts` | HECHO |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

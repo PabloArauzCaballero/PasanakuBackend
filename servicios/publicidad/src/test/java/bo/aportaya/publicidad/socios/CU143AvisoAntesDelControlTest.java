@@ -121,8 +121,7 @@ class CU143AvisoAntesDelControlTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName(
-            "concurrencia: con el control anotándose en ese momento, el aviso se rechaza y al reintentar se aplica")
+    @DisplayName("concurrencia: con el control anotándose en ese momento, el aviso espera y se aplica una vez")
     void aLaVez() throws Exception {
         UUID operador = usuario();
         UUID cribado = UUID.randomUUID();
@@ -132,7 +131,7 @@ class CU143AvisoAntesDelControlTest extends BaseDeSocios {
         String aviso = cuerpo(socio, cribado, "CONFIRMADA");
         var bloqueado = new CountDownLatch(1);
         var soltar = new CountDownLatch(1);
-        try (var hilos = Executors.newFixedThreadPool(2)) {
+        try (var hilos = Executors.newFixedThreadPool(3)) {
             // Con el expediente tomado, el control queda escrito y sin confirmar: esa es la ventana.
             var candado = hilos.submit(() -> fixtura.transaction(t -> {
                 t.dsl()
@@ -147,13 +146,18 @@ class CU143AvisoAntesDelControlTest extends BaseDeSocios {
             while (contar("SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock'") == 0) {
                 Thread.onSpinWait();
             }
-            assertThatThrownBy(() -> consumidor.procesar(evento, UUID.randomUUID(), aviso))
-                    .isInstanceOf(TodaviaSinAnotar.class);
+            // El aviso espera a que ese control termine de anotarse, y recien ahi se aplica.
+            var aplicado = hilos.submit(() -> consumidor.procesar(evento, UUID.randomUUID(), aviso));
+            while (contar("SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock'") < 2) {
+                Thread.onSpinWait();
+            }
             soltar.countDown();
             candado.get(30, TimeUnit.SECONDS);
             pedido.get(30, TimeUnit.SECONDS);
+            assertThat(aplicado.get(30, TimeUnit.SECONDS)).isTrue();
         }
-        assertThat(consumidor.procesar(evento, UUID.randomUUID(), aviso)).isTrue();
+        assertThat(contar("SELECT count(*) FROM publicidad.coincidencia_por_aclarar WHERE cribado_id = ?", cribado))
+                .isZero();
         assertThat(resultado(socio)).isEqualTo("OBSERVADO:CONFIRMADA");
     }
 
@@ -253,7 +257,9 @@ class CU143AvisoAntesDelControlTest extends BaseDeSocios {
         }
         assertThat(atendidos(eventoPerdido)).isZero();
         assertThat(controles(nunca)).isZero();
-        assertThat(resultado(socio)).isEqualTo("EN_REVISION:DESCARTADA");
+        // El control aplicado salio limpio, pero la confirmada que nunca aparecio frena al negocio.
+        assertThat(resultado(socio)).isEqualTo("OBSERVADO:DESCARTADA");
+        assertThat(frenado(socio)).isTrue();
         assertThat(intentos).hasValue(2);
     }
 

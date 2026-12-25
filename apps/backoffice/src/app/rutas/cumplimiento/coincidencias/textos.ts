@@ -14,7 +14,7 @@ export const textosCoincidencias = {
     columnas: { nombre: 'Quién coincide', sobre: 'Es', razonSocial: 'Negocio', estado: 'Estado', desde: 'Control hecho' },
   },
   sobre: { NEGOCIO: 'El negocio o su representante', BENEFICIARIO: 'Beneficiario final' },
-  estado: { POR_RESOLVER: 'Por resolver', ESPERA_DATOS: 'Espera datos', CONFIRMADA: 'Confirmada: negocio frenado' },
+  estado: { POR_RESOLVER: 'Por resolver', ESPERA_DATOS: 'Espera datos', CONFIRMADA: 'Confirmada: negocio frenado', POR_ACLARAR: 'Por aclarar: negocio frenado' },
   detalle: {
     titulo: 'Resolver la coincidencia',
     tituloDeFrenado: 'Negocio frenado',
@@ -41,6 +41,7 @@ export const textosCoincidencias = {
     pregunta: '¿Es la misma persona o empresa de la lista?',
     tituloDeFrenado: 'Liberar al negocio',
     explicacionDeFrenado: 'Esta coincidencia está confirmada y frena al negocio. Liberalo solo si hay un motivo que lo respalde: la coincidencia queda registrada igual.',
+    explicacionPorAclarar: 'Cumplimiento la confirmó, pero el alta no tiene guardado ese control: puede ser del negocio, de su representante o de un beneficiario. Mientras tanto no cobra ni retira. Avisale a Sistemas: si el control aparece y es negativo, se libera solo. Liberalo a mano solo con un motivo que lo respalde.',
     opciones: { DESCARTADA: 'No es: descartar la coincidencia', CONFIRMADA: 'Sí es: confirmar la coincidencia', PEDIR_DATOS: 'No alcanza para saberlo: pedir más datos' },
     datos: 'Qué hace falta',
     datosAyuda: 'Quien carga el alta ve solo esta lista, nunca el motivo.',

@@ -92,6 +92,10 @@ abstract class FixturaDeSocios {
         return u;
     }
 
+    static boolean frenado(UUID socio) {
+        return "true".equals(uno("SELECT publicidad.negocio_frenado(?)", socio));
+    }
+
     /** Un control en listas con coincidencia sin resolver, anotado como lo anota el alta. Devuelve su cribado. */
     static UUID controlAnotado(UUID socio) {
         UUID cribado = UUID.randomUUID();

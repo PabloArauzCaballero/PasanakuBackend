@@ -220,7 +220,8 @@ public class ExpedientesDeSocio {
                         verificacionDeCuenta,
                         beneficiarios.size(),
                         beneficiarios.stream().allMatch(BeneficiarioFinal::cribadoLimpio),
-                        controles.conHallazgo(dsl, f.socioId())),
+                        controles.conHallazgo(dsl, f.socioId()),
+                        controles.frenado(dsl, f.socioId())),
                 config.documentosObligatorios());
     }
 
