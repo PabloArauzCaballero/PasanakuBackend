@@ -25,22 +25,22 @@
 
 ## H1 — El host se vigila solo
 **CA:** Dado un servicio de AportaYa apagado o unhealthy sostenido, cuando corre el vigía, entonces lo recupera con freno y no toca nada ajeno.
-**DoD:** `despliegue/host/pruebas/probar_vigia.sh` en verde + shellcheck. **Estado:** TODO
+**DoD:** `despliegue/host/pruebas/probar_vigia.sh` en verde + shellcheck. **Estado:** HECHO
 
 ### H1.S1 — Healthcheck liviano de Kafka
-**CA:** detecta un broker colgado y cuesta menos CPU. **DoD:** medición antes/después y SIGSTOP. **Estado:** TODO
+**CA:** detecta un broker colgado y cuesta menos CPU. **DoD:** medición antes/después y SIGSTOP. **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Healthcheck ApiVersions por /dev/tcp, límite y heap en `base.yml` e `infra.yml` | sano→healthy, SIGSTOP→unhealthy | `pruebas/medir_kafka.sh` | HECHO |
 
 ### H1.S2 — Infraestructura versionada
-**CA:** el compose del host está en el repo sin secretos. **DoD:** control en verde y en rojo ante falta. **Estado:** TODO
+**CA:** el compose del host está en el repo sin secretos. **DoD:** control en verde y en rojo ante falta. **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | `infra-compose.yml`, `verificar_infra.py`, `comparar-infra.sh`, tests | falla si falta restart o healthcheck | `python3 -I scripts/test_generar_compose.py` | HECHO |
 
 ### H1.S3 — Vigía
-**CA:** ver H1. **DoD:** pruebas reales con Docker. **Estado:** TODO
+**CA:** ver H1. **DoD:** pruebas reales con Docker. **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H1.S3.M1 | `kafka_estado.py`: grupos y atraso sin JVM | ve grupo sin consumidor y atraso contra un broker real | `pruebas/probar_kafka_estado.sh` | HECHO |
@@ -48,21 +48,21 @@
 
 ## H2 — Un despliegue fallido no queda clavado
 **CA:** Dado un fallo pasajero, se reintenta con tope; dado un sha desplegado, se puede volver al anterior con un comando.
-**DoD:** `pruebas/probar_reconstruir.sh` en verde. **Estado:** TODO
+**DoD:** `pruebas/probar_reconstruir.sh` en verde. **Estado:** HECHO
 
 ### H2.S1 — Retención, reintento y orden
-**CA:** ver H2. **DoD:** prueba del guion real contra un repo de juguete. **Estado:** TODO
+**CA:** ver H2. **DoD:** prueba del guion real contra un repo de juguete. **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | `imagenes.sh`, `volver-a.sh`, reintento, orden del esquema, caché Gradle `sharing=locked` | etiquetas sha, retención, vuelta atrás, reintento, sin esquema si falla un front | `pruebas/probar_reconstruir.sh` | TODO |
+| H2.S1.M1 | `imagenes.sh`, `volver-a.sh`, reintento, orden del esquema, caché Gradle `sharing=locked` | etiquetas sha, retención, vuelta atrás, reintento, sin esquema si falla un front | `pruebas/probar_reconstruir.sh` | HECHO |
 
 ## H3 — Entrega
-**CA:** quien no vio la sesión instala y revierte. **DoD:** INSTALAR.md, REPORTE.md, PR contra dev. **Estado:** TODO
+**CA:** quien no vio la sesión instala y revierte. **DoD:** INSTALAR.md, REPORTE.md, PR contra dev. **Estado:** HECHO
 ### H3.S1 — Documentos
-**CA:** comandos exactos. **DoD:** archivos en disco y PR abierto. **Estado:** TODO
+**CA:** comandos exactos. **DoD:** archivos en disco y PR abierto. **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | README del host, INSTALAR.md, REPORTE.md, PR | instalación y vuelta atrás escritas | `gh api …/pulls` | TODO |
+| H3.S1.M1 | README del host, INSTALAR.md, REPORTE.md, PR | instalación y vuelta atrás escritas | `gh api …/pulls` | HECHO |
 
 ## Riesgos
 | Riesgo | Mitigación |
