@@ -47,7 +47,7 @@ aportaya:
   zona-horaria: America/La_Paz      # plazos habiles
   servicios:
     # F1.L2.M14: true = el servicio NO ARRANCA sin su cuenta de servicio completa (se enciende en TEST y produccion).
-    # Supuesto a confirmar con Pablo: apagado por omision para no romper el arranque local sin identidad.
+    # Apagado por omision solo para el arranque local; el compose desplegado lo enciende.
     credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
     # A quien se le pregunta (invariante 11): el recaudo del pozo lo afirma aportes, no el cliente.
     aportes: ${URL_APORTES:http://aportes:8080}
