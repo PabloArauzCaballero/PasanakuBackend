@@ -1,0 +1,47 @@
+# Regresion de la parte 2 (confirmacion por acto), con #991, #976 y dev d3d7f9ca5 integrados. 2026-12-25
+
+## ./gradlew check webTest integrationTest jacocoTestCoverageVerification (nucleo-financiero e identidad)
+nucleo-financiero/test -> 171 pruebas, 0 fallas
+nucleo-financiero/webTest -> 179 pruebas, 0 fallas
+nucleo-financiero/testBarrido -> 4 pruebas, 0 fallas
+nucleo-financiero/integrationTest, primera vuelta -> 66 fallas, TEST_BUG: la base de prueba se quedo sin conexiones («too many clients already»).
+  Cada contexto de Spring dejaba 20 conexiones ociosas; ahora 1 en pruebas, con el mismo maximo.
+nucleo-financiero/integrationTest, segunda -> 1 falla, TEST_BUG: ObligacionConAliadosSemillaRepositorioTest dependia del orden de las clases (otra deja la 2.3.02 suelta).
+nucleo-financiero/integrationTest, tercera -> 880 pruebas, 0 fallas (BUILD SUCCESSFUL in 6m 34s)
+identidad/build/test-results/test -> 260 pruebas, 0 fallas, 0 omitidas
+identidad/build/test-results/webTest -> 227 pruebas, 0 fallas, 0 omitidas
+identidad/build/test-results/testBarrido -> 3 pruebas, 0 fallas, 0 omitidas
+  CU04StepUpAtadoTest: 1 pruebas, 0 fallas
+  CU04StepUpBitacoraTest: 2 pruebas, 0 fallas
+  CU04StepUpDePersonaConRolRealTest: 5 pruebas, 0 fallas
+  CU04StepUpLigadoTest: 2 pruebas, 0 fallas
+  CU04StepUpPorPropositoTest: 7 pruebas, 0 fallas
+identidad/build/test-results/integrationTest -> 469 pruebas, 0 fallas, 0 omitidas
+  Cobertura: jacocoTestCoverageVerification PASS en los dos servicios
+
+## Despues se sumaron el arreglo del reinicio (#991) y la prueba de retomar con otra confirmacion: dirigidas
+nucleo-financiero/build/test-results/testBarrido -> 4 pruebas, 0 fallas, 0 omitidas
+  CU12ConfirmacionCruzadaTest: 8 pruebas, 0 fallas
+  CU12ContraTarifasRealTest: 5 pruebas, 0 fallas
+  CU13ContraTarifasRealTest: 4 pruebas, 0 fallas
+  CU13ConvivenciaSinConfirmarTest: 3 pruebas, 0 fallas
+nucleo-financiero/build/test-results/integrationTest -> 20 pruebas, 0 fallas, 0 omitidas
+BUILD SUCCESSFUL in 1m 13s
+
+## Los dos CHECK ampliados, aplicados dos veces sobre una base creada desde dev
+== base creada desde dev, antes
+ck_desafio_step_up_proposito CHECK (((proposito)::text = ANY ((ARRAY['RETIRO'::character varying, 'CAMBIO_CUENTA'::character varying, 'ADMIN'::character varying])::text[])))
+ck_evidencia_mfa_consumida_proposito CHECK (((proposito)::text = ANY ((ARRAY['ADMIN'::character varying, 'CAMBIO_CUENTA'::character varying, 'RETIRO'::character varying])::text[])))
+== corrida 1
+rc=0 desafio_step_up.sql
+rc=0 evidencia_mfa_consumida.sql
+== corrida 2
+rc=0 desafio_step_up.sql
+rc=0 evidencia_mfa_consumida.sql
+== despues
+ck_desafio_step_up_proposito CHECK (((proposito)::text = ANY ((ARRAY['RETIRO'::character varying, 'PAGO_QR'::character varying, 'TRANSFERENCIA'::character varying, 'COMPRA'::character varying, 'CAMBIO_CUENTA'::character varying, 'ADMIN'::character varying])::text[])))
+ck_evidencia_mfa_consumida_proposito CHECK (((proposito)::text = ANY ((ARRAY['ADMIN'::character varying, 'CAMBIO_CUENTA'::character varying, 'COMPRA'::character varying, 'PAGO_QR'::character varying, 'RETIRO'::character varying, 'TRANSFERENCIA'::character varying])::text[])))
+
+## Rol real (control de #989, copiado y corrido): nucleo-financiero 0 operaciones sin probar
+
+## Simulado: 607 de 607 (vitest)

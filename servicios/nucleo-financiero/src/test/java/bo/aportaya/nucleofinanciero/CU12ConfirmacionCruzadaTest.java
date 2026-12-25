@@ -28,6 +28,8 @@ class CU12ConfirmacionCruzadaTest extends BaseDeNegocioPorQr {
     private final Map<Proposito, UUID> destinos = new EnumMap<>(Proposito.class);
     private String contenido;
 
+    private final UUID compra = UUID.randomUUID();
+
     @BeforeEach
     void losCuatro() {
         UUID recibe = fixtura.usuario();
@@ -63,8 +65,7 @@ class CU12ConfirmacionCruzadaTest extends BaseDeNegocioPorQr {
                         {"cuentaBilleteraId":"%s","monto":{"monto":"%s","moneda":"BOB"},"motivo":"COMPRA_A_ALIADO",
                          "referenciaTipo":"COMPRA_A_ALIADO","referenciaId":"%s","expiraEn":"2030-01-01T00:00:00Z","socioComercialId":"%s",
                          "confirmacionDeCompra":{"publicacionId":"%s","claveDeCompra":"%s","evidenciaMfa":"%s"}}"""
-                                .formatted(
-                                        billetera, MONTO, UUID.randomUUID(), negocio, publicacion, clave, evidencia));
+                                .formatted(billetera, MONTO, compra, negocio, publicacion, clave, evidencia));
         };
     }
 
@@ -101,5 +102,29 @@ class CU12ConfirmacionCruzadaTest extends BaseDeNegocioPorQr {
 
         var propia = hacer(acto, evidencia(acto, acto, destinos.get(acto)));
         assertThat(propia.estado()).as(propia.crudo()).isEqualTo(201);
+    }
+
+    @ParameterizedTest(name = "acto {0}")
+    @EnumSource(Proposito.class)
+    @DisplayName(
+            "reintento · con una confirmacion NUEVA se devuelve lo ya hecho: autoriza, no identifica, y no se gasta")
+    void retomarConOtraConfirmacion(Proposito acto) {
+        var primera = hacer(acto, evidencia(acto, acto, destinos.get(acto)));
+        assertThat(primera.estado()).as(primera.crudo()).isEqualTo(201);
+        String quedo = saldos(billetera);
+
+        var otraVez = hacer(acto, evidencia(acto, acto, destinos.get(acto)));
+
+        assertThat(otraVez.estado()).as(otraVez.crudo()).isEqualTo(201);
+        String id =
+                acto == Proposito.RETIRO ? "ordenRetiroId" : acto == Proposito.COMPRA ? "retencionId" : "transaccionId";
+        assertThat(otraVez.json().path(id).asText())
+                .isNotBlank()
+                .isEqualTo(primera.json().path(id).asText());
+        assertThat(saldos(billetera)).isEqualTo(quedo).isNotEqualTo("1000.00/0.00");
+        assertThat(contar(
+                        "SELECT count(*)::int FROM nucleo_financiero.evidencia_mfa_consumida WHERE usuario_id = ?",
+                        persona))
+                .isEqualTo(1);
     }
 }

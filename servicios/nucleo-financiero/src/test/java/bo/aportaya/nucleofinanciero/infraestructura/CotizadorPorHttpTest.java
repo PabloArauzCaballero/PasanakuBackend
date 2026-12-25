@@ -194,4 +194,26 @@ class CotizadorPorHttpTest {
         server.stop(0);
         assertThat(cotizador.aceptar(id)).as("sin respuesta").isFalse();
     }
+
+    @Test
+    @DisplayName(
+            "Dado un cobro que se reintenta después de un reinicio · Cuando se vuelve a cotizar · Entonces el cuerpo sale con los mismos bytes")
+    void mismosBytesDespuesDeUnReinicio() {
+        // tarifas resume los bytes: con un Map.of, cuyo orden cambia en cada arranque, contestaba 409 «con otro
+        // cuerpo».
+        respuesta.set(SALIDA.formatted(UUID.randomUUID()));
+        UUID referencia = UUID.randomUUID();
+
+        cotizador.cotizar(
+                "RETIRO_EJECUTADO",
+                referencia,
+                Dinero.de("300.00", Moneda.BOB),
+                UUID.randomUUID().toString());
+
+        assertThat(cuerpoRecibido.get())
+                .isEqualTo(
+                        "{\"codigoTarifario\":\"GENERAL\",\"hechoGenerador\":\"RETIRO_EJECUTADO\",\"referenciaTipo\":\"ORDEN_RETIRO\","
+                                + "\"referenciaId\":\"" + referencia
+                                + "\",\"montoBase\":{\"monto\":\"300.00\",\"moneda\":\"BOB\"}}");
+    }
 }

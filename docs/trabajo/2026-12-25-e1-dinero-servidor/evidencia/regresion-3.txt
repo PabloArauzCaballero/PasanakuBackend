@@ -53,3 +53,8 @@ nucleo-financiero/build/test-results/integrationTest -> 860 pruebas, 0 fallas, 0
 E1 R-TAR-23 retiro: plantada por 1.00; retiro de 100.00 -> neto 97.00
 E1 R-TAR-23 QR: plantada por 1.00; pago de 120.00 -> negocio 114.00/0.00
 E1 TARIFAS REAL pago por QR -> [PASIVO debe=120.00 haber=0.00 BOB, INGRESO debe=0.00 haber=6.00 BOB, PASIVO debe=0.00 haber=114.00 BOB]
+
+# Carrera al copiar la cuenta de destino (R1, E11)
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU11MismaCuenta*'
+antes:   2 tests completed, 2 failed · duplicate key value violates unique constraint · new row violates row-level security policy
+despues: BUILD SUCCESSFUL, junto con CU11* y *ContraTarifas*, con dev 0975c55e4 integrado

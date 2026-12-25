@@ -1,8 +1,8 @@
-> **AVANCE: 21 / 30 — 70,0 %.** Este reporte cubre el PR 1 (retiro, pago por QR y libro de asientos). Las microtareas H4.S2 van en el PR 2.
+> **AVANCE: 27 / 35 — 77,1 %.** Este reporte cubre el PR 1 (retiro, pago por QR y libro de asientos) y el PR 2 (confirmación por acto).
 
 # Reporte — E1: dinero en el servidor
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e1-dinero-servidor-20261225-h2` (PR 1), sobre `dev`
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `…-h2` (PR 1) y `…-h3` (PR 2), sobre `dev`
 - Peldaño de evidencia: `TESTED`. Se probó por HTTP y con el rol real, contra la `tarifas` real como proceso aparte y dobles de los demás vecinos. T2 recorrió una versión anterior con los 17 servicios juntos; falta repetirlo sobre esta.
 
 ## Completado
@@ -18,6 +18,7 @@ Comando de cada fila: `./gradlew :servicios:<servicio>:<tarea> --tests '<clase>'
 | H4.S1 | Pagar por QR a un negocio verificado, al instante, con asiento e idempotencia; siempre con segundo factor, también entre personas | `CU12PagoANegocioPorQr`, `CU12PagoPorQrRechazado`, `CU12SegundoFactorDelPago` | PASS |
 | H5.S1 | Libro de asientos para operadores: por operación, fecha y cuenta, paginado, con rastro de lectura | `CU24LibroDeAsientos`, `LibroDeAsientosWeb` | PASS |
 | H6.S1.M1 | Regresión después de la revisión: `nucleo-financiero` 860 de integración, 161 unitarias, 179 web y 4 de barrido, sin fallas (`evidencia/regresion-3.txt`); `entregas` 265 de integración y 117 web; cobertura sobre el mínimo en los dos | `evidencia/regresion-*.txt` | PASS |
+| H4.S2.M1 a M5, M8 | Cada acto se confirma por separado: `PAGO_QR`, `TRANSFERENCIA` (también a un grupo) y `COMPRA`. Sin confirmación no se mueve ni se aparta saldo, y la de un acto no sirve para otro. Dos interruptores de convivencia, que en producción no se pueden apagar (`evidencia/regresion-4.txt`) | `CU04StepUpPorProposito`, `CU12TransferenciaConfirmada`, `CU13CompraConfirmada`, `CU12ConfirmacionCruzada`, `CU13ConvivenciaSinConfirmar`, `ArranqueSimulaciones` | PASS |
 | Revisión de R1 y T2 | Los hallazgos de la tabla «Corregido en la revisión» | `CU11RetiroSimultaneo`, `CU12ClaveCompartida`, `CU12PactoTarifas`, `CU12ContraTarifasReal`, `CU24AsientosConRolReal` | PASS |
 
 ## A medias
@@ -28,12 +29,13 @@ Comando de cada fila: `./gradlew :servicios:<servicio>:<tarea> --tests '<clase>'
 - Dónde quedó: esta rama, compila.
 
 ### H6.S1.M3 — Entrega
-- Qué anda: PR 1 abierto. Qué no anda: el PR 2 no está abierto. Qué falta exactamente: cerrar H4.S2. Dónde quedó: en la rama sin sufijo.
+- Qué anda: los dos PR abiertos. Qué no anda: faltan los PR de H4.S2.M9 a M12, M6 y M7. Qué falta exactamente: lo que dice cada fila de Pendiente. Dónde quedó: M9 a M11 escritos y sin probar en `…-h6` (local); el resto, sin empezar.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H4.S2.M1 a M5 | EN CURSO | Nada externo: es el PR 2 |
+| H4.S2.M9 a M11 | TODO | Nada externo: es el PR siguiente (comisión cero explícita del QR, nombres del catálogo de tarifas, 24 horas de espera) |
+| H4.S2.M12 | TODO | Nada externo: confirmar la cuota pagada con saldo (`aportes`) |
 | H4.S2.M6 | TODO | Que E2 y E3 estén en `dev` |
 | H4.S2.M7 | TODO | Que E7 se fusione |
 
@@ -54,6 +56,12 @@ Comando de cada fila: `./gradlew :servicios:<servicio>:<tarea> --tests '<clase>'
 | P0 | E1 | Con cualquier tarifa cargada, `nucleo-financiero` no podía leer la respuesta de `tarifas`: ni retiro ni pago | Ignora los campos que no usa. También va en #991 |
 | P0 | R1 | Otra cuenta podía cotizar antes por Bs 1 con la misma referencia y clave, y el retiro o el QR usaban ese precio | La cotización es de la cuenta que la pide (#991, integrado). Retirar 100,00 deja 97,00 y pagar 120,00 le deja 114,00 al negocio |
 | P1 | R1 | Dos toques al retirar: el segundo recibía un rechazo | Los dos reciben la misma orden; la confirmación se gasta una vez |
+| P2 | R1, E11 | Varios envíos juntos del primer retiro a una cuenta: cada tanto uno recibía un 409 de la base | Se turnan por cuenta. 250 cuentas nuevas con ocho envíos cada una: ninguna falla (`CU11MismaCuentaALaVez`; en rojo antes del arreglo) |
+| P2 | E1 | Si la cuenta ya era de otra persona, la base respondía un error en vez de un rechazo | Se rechaza con AP-CU11-04 y no se pisa |
+| P1 | T2 | Después de un reinicio, el reintento de un cobro se rechazaba hasta 24 horas | El pedido a `tarifas` sale siempre igual; probado con cinco arranques de Java (#991, integrado) |
+| P1 | R2 | Retomar una compra con otra confirmación daba 409 en `publicidad` | De este lado ya devolvía lo hecho; ahora está probado para retiro, QR, transferencia y compra: no gasta la confirmación nueva ni mueve saldo |
+| Prueba | E1 | La base de prueba se quedaba sin conexiones al sumar contextos, y `ObligacionConAliadosSemilla` dependía del orden de las clases | Los contextos ociosos sueltan sus conexiones; la prueba crea ella misma el caso que la rompía |
+| Prueba | E1 | `CU17Listado` fallaba al azar cuando un UUID contenía «777» | Busca el importe, no los dígitos |
 | P1 | R1 | Una clave ya usada en una transferencia marcaba como usado el QR de otro | Se rechaza (AP-CU12-06) y el QR queda intacto |
 | P1 | R1 | El registro escribía importes junto al identificador de la persona | Solo identificadores |
 | P1 | T2 | Con varios toques al pagar, algunos leían «no se te cobró nada» aunque se cobró | Todos reciben el comprobante; ante la duda, no se afirma que no se cobró |
@@ -84,7 +92,11 @@ Salida literal y consultas en `evidencia/dinero-91-6.txt`.
 | Leer o terminar el retiro de otro | 404 igual que si no existiera | `CU11RetiroDePuntaAPunta`, `MisRetirosWeb` |
 | Leer el mayor sin rol | 403 y sin rastro; con rol, el rastro va en la misma transacción | `CU24LibroDeAsientos` |
 
-Riesgo residual: la evidencia del pago por QR usa en este PR el propósito `RETIRO`, así que la auditoría de identidad la nombra mal. El PR 2 la pasa a `PAGO_QR`.
+| Usar la confirmación de un acto para otro | Propósito y huella propios por acto; se gasta en la misma transacción que mueve la plata | `CU12ConfirmacionCruzada`, `CU04StepUpPorProposito` |
+| Apagar la confirmación en producción | El proceso no arranca; en otro perfil lo avisa al arrancar y en la métrica `segundo_factor_exigido` | `ArranqueSimulaciones` |
+| Aprovechar el interruptor apagado con una evidencia falsa | Apagado solo perdona que falte: una presente se valida siempre | `CU13ConvivenciaSinConfirmar` |
+
+Riesgo residual: en TEST los dos interruptores quedan apagados hasta que la app y publicidad manden la confirmación. Mientras tanto, ahí se transfiere y se compra sin ella.
 
 ## Entre servicios (regla 98.8)
 - **Saltos.** Retiro: nucleo → entregas (cuenta) y tarifas (costo). Pago a un negocio: nucleo → publicidad (¿activo?) y tarifas (comisión). Todos fuera de la transacción, con tiempo máximo y circuito.
@@ -103,7 +115,8 @@ Riesgo residual: la evidencia del pago por QR usa en este PR el propósito `RETI
 ## Qué hay que configurar en TEST
 - `RETIRO_DESEMBOLSO_MODO=prueba` para poder terminar un retiro.
 - `QR_NEGOCIO_DE_PRUEBA_SOCIO=<id de un socio ACTIVO>` para el QR de prueba.
-- El parámetro `ENFRIAMIENTO_DE_CUENTA_DESTINO` de `tarifas` (en días, admite fracción): mientras no pase, la cuenta nueva no recibe retiros. **Hoy no tiene valor cargado: sin él la verificación de la cuenta responde 422 y nadie puede retirar** (lo halló T2). El número lo decide el usuario.
+- El parámetro `ENFRIAMIENTO_DE_CUENTA_DESTINO` de `tarifas` (en días, admite fracción): mientras no pase, la cuenta nueva no recibe retiros. **Hoy no tiene valor cargado: sin él la verificación de la cuenta responde 422 y nadie puede retirar** (lo halló T2). El usuario decidió 24 horas; cómo cargarlo se documenta en H4.S2.M11.
+- `TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR`: van en `false` en el compose de TEST hasta que la app y publicidad confirmen.
 
 ## Desvíos del plan
 - El destino del retiro se guarda como copia enmascarada en `instrumento_fondeo`, para que el historial muestre a dónde fue.
@@ -112,7 +125,8 @@ Riesgo residual: la evidencia del pago por QR usa en este PR el propósito `RETI
 
 ## Riesgos residuales
 - Este PR integra #991, que debe entrar antes.
-- Con `identidad` 2.6.0 la app no puede pedir la confirmación con el propósito `PAGO_QR`: lo habilita el PR siguiente.
+- `identidad` 2.7.0 se despliega **antes** que `nucleo-financiero` 3.0.0: con la anterior, la app no puede pedir la confirmación de un pago por QR.
+- El valor por omisión de los interruptores en el compose de TEST es `false`. R1 lo marcó como P2; se dejó por decisión de la orquestadora, con comentario, hasta H4.S2.M6.
 - El puerto viejo `ProveedorDeRetiro`, `instruirPago` y `ReconciliacionDeRetiros` siguen en el código, sin uso: deuda para otro trabajo.
 - Cada retiro deja una línea en el rastro de lectura de la cuenta de cobro.
 - El retiro del saldo de un socio no lo despacha este trabajo: sigue detrás de su bandera.
@@ -120,12 +134,12 @@ Riesgo residual: la evidencia del pago por QR usa en este PR el propósito `RETI
 ## Decisiones y ambigüedades
 | # | Qué | A quién |
 |---|---|---|
-| A1 | La cuenta de retiro es la misma que la de cobro. **Sin confirmar** | Usuario |
-| A2 | El pago por QR en el local usa la comisión de la compra en la tienda (hoy, cero) | Usuario |
+| A1 | Cerrada por el usuario: una sola cuenta para cobrar y retirar | — |
+| A2 | Decidida por el usuario: el pago por QR en el local no cobra comisión. Hoy es cero porque no hay tarifa cargada; falta dejarlo explícito (H4.S2.M9) | — |
 | A3 | El pago por QR consume el límite de transferencias: el catálogo no tiene uno propio | Cumplimiento |
 | A4 | Cerrada por el usuario: el pago por QR pide siempre segundo factor | — |
 | A5 | El costo del retiro va entero a ingresos; si lleva impuesto, hay que separar la línea | Contabilidad |
 | A6 | Emiten el QR del negocio ADMIN y VENTAS, no ATENCIÓN | Usuario |
-| A8 | La cuota pagada con saldo no pide segundo factor | Usuario |
+| A8 | Decidida por el usuario: la cuota pagada con saldo también se confirma. Falta implementarlo (H4.S2.M12) | — |
 | A9 | Las inversiones no escriben asiento al debitar ni al rescatar | Contabilidad |
 | — | El asiento de transferencias entre personas sigue sin decidir: no se implementó | Usuario |

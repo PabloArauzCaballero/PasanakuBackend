@@ -135,4 +135,20 @@ class CU13ContraTarifasRealTest extends BaseDePagoAlAliado {
         assertThat(pago.comision().monto()).isEqualByComparingTo("6.00");
         assertThat(pago.montoAlAliado().monto()).isEqualByComparingTo("114.00");
     }
+
+    @Test
+    @DisplayName("reintento · cinco arranques distintos del servicio reciben la misma cotizacion para la misma clave")
+    void despuesDeUnReinicio() throws Exception {
+        String clave = UUID.randomUUID().toString();
+        String tarifario = TarifasReal.tarifario(dslFixtura, "COMPRA_A_ALIADO", "0.05");
+        var contestaron = new ArrayList<String>();
+        for (int i = 0; i < 5; i++) {
+            contestaron.add(OtroArranque.cotizar(tarifario, retencion, clave));
+        }
+
+        System.out.println("REINICIO | cinco arranques, misma clave -> "
+                + contestaron.stream().distinct().count() + " cotizacion");
+        assertThat(contestaron).doesNotContain("SIN_PRECIO").containsOnly(contestaron.get(0));
+        assertThat(TarifasReal.cotizacionesDe(dslFixtura, retencion)).isEqualTo(1);
+    }
 }
