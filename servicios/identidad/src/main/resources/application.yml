@@ -187,7 +187,13 @@ aportaya:
       dinero:                          # el codigo que confirma una operacion; quien tiene autenticador no lo usa
         total: ${IDENTIDAD_CORREO_DINERO:200}
         por-persona: ${IDENTIDAD_CORREO_DINERO_POR_PERSONA:10}
-      interno:                         # reservado: codigos del personal e invitaciones
+      socio:                           # invitaciones y avisos del portal de negocios: los pide alguien de afuera
+        total: ${IDENTIDAD_CORREO_SOCIO:10}
+        por-persona: ${IDENTIDAD_CORREO_SOCIO_POR_PERSONA:2}
+        por-negocio: ${IDENTIDAD_CORREO_SOCIO_POR_NEGOCIO:4}
+      # Reservado para el personal: sus codigos e invitaciones. Usa ademas lo que no usaron el alta y los negocios; nunca lo de
+      # dinero, recuperacion ni ingreso.
+      interno:
         total: ${IDENTIDAD_CORREO_INTERNO:30}
         por-persona: ${IDENTIDAD_CORREO_INTERNO_POR_PERSONA:10}
       aviso-por-ciento: 80

@@ -362,7 +362,7 @@ vale para siempre.
 
 **Por qué debe existir.** La casilla admite un número fijo de correos cada 24 horas corridas; si se pasa, deja de mandar todos. Un tope por destinatario no alcanza, y uno en memoria vale por réplica.
 
-**A nivel de sistema.** Una fila por correo pedido, con `reservado_en`. Se cuentan las de las últimas 24 horas bajo un candado de base, así que dos réplicas a la vez no se pasan. `devuelto_en` se escribe si el correo no salió: ese lugar no cuenta. `usuario_id` está vacío en el alta, porque todavía no hay cuenta; `huella_de_red` es un HMAC de la red, nunca la IP, y solo la lleva el alta. No guarda destinatario ni contenido. Las filas viejas se depuran por mantenimiento.
+**A nivel de sistema.** Una fila por correo pedido, con `reservado_en`. Se cuentan las de las últimas 24 horas bajo un candado de base, así que dos réplicas a la vez no se pasan. `devuelto_en` se escribe si el correo no salió: ese lugar no cuenta. `usuario_id` está vacío en el alta, porque todavía no hay cuenta; `huella_de_red` es un HMAC de la red, nunca la IP, y solo la lleva el alta. `negocio_id` es el socio comercial que pidió una invitación para su portal (referencia lógica a publicidad): sirve para que un negocio no gaste lo de los otros. No guarda destinatario ni contenido. Las filas viejas se depuran por mantenimiento.
 
 *Fuente: CU-01, CU-04, CU-09, CU-197; `servicios/identidad/.../CupoDeCorreosEnBase.java`.*
 
