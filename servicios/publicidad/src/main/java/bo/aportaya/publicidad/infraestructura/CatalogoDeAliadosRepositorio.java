@@ -131,7 +131,7 @@ public class CatalogoDeAliadosRepositorio {
                 .map(CatalogoDeAliadosRepositorio::publicacion);
     }
 
-    /** Esas publicaciones, esten o no a la venta (CU-162), con su pieza APROBADA. */
+    /** Esas publicaciones, esten o no a la venta (CU-169), con su pieza APROBADA. */
     public List<Encontrada> porIds(DSLContext dsl, List<UUID> ids, OffsetDateTime ahora) {
         if (ids.isEmpty()) {
             return List.of();

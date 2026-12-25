@@ -21,12 +21,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 /**
- * CU-161 · las sucursales de un negocio. Escribe solo ADMIN; las mira cualquier rol del negocio, y quien compra ve las
+ * CU-168 · las sucursales de un negocio. Escribe solo ADMIN; las mira cualquier rol del negocio, y quien compra ve las
  * ACTIVAS de un negocio ACTIVO. Quien no representa al negocio recibe 404. El id se deriva de la clave del alta: repetirla
  * devuelve la misma sucursal.
  */
 @Service
-public class CU161Sucursales {
+public class CU168Sucursales {
 
     private final TransaccionDeSocios tx;
     private final RolesDelSocio roles;
@@ -35,7 +35,7 @@ public class CU161Sucursales {
     private final Reloj reloj;
     private final int porNegocio;
 
-    public CU161Sucursales(
+    public CU168Sucursales(
             TransaccionDeSocios tx,
             RolesDelSocio roles,
             SucursalesRepositorio sucursales,
@@ -58,7 +58,7 @@ public class CU161Sucursales {
 
     public List<Sucursal> delPortal(UUID socioId, ContextoSesion ctx) {
         return tx.en(ctx, dsl -> {
-            roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.SUCURSALES_VER, "AP-CU161-01");
+            roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.SUCURSALES_VER, "AP-CU168-01");
             return sucursales.delSocio(dsl, socioId, false, porNegocio);
         });
     }
@@ -67,7 +67,7 @@ public class CU161Sucursales {
         validar(d);
         UUID id = UUID.nameUUIDFromBytes(("sucursal-socio:" + clave).getBytes(StandardCharsets.UTF_8));
         return conNombreUnico(() -> tx.en(ctx, dsl -> {
-            roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.SUCURSALES_GESTIONAR, "AP-CU161-01");
+            roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.SUCURSALES_GESTIONAR, "AP-CU168-01");
             String estado = sucursales.bloquearSocio(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado);
             var previa = sucursales.una(dsl, socioId, id);
             if (previa.isPresent()) {
@@ -78,7 +78,7 @@ public class CU161Sucursales {
             }
             if (sucursales.cuantas(dsl, socioId) >= porNegocio) {
                 throw new ErrorDeNegocio(
-                        CodigoError.de(161, 4), "Un negocio puede tener hasta " + porNegocio + " sucursales.");
+                        CodigoError.de(168, 4), "Un negocio puede tener hasta " + porNegocio + " sucursales.");
             }
             sucursales.crear(dsl, id, socioId, d, clave, ahora());
             return sucursales.una(dsl, socioId, id).orElseThrow();
@@ -88,7 +88,7 @@ public class CU161Sucursales {
     public Sucursal editar(UUID socioId, UUID sucursalId, Sucursal.Datos d, boolean activa, ContextoSesion ctx) {
         validar(d);
         return conNombreUnico(() -> tx.en(ctx, dsl -> {
-            roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.SUCURSALES_GESTIONAR, "AP-CU161-01");
+            roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.SUCURSALES_GESTIONAR, "AP-CU168-01");
             if (sucursales.editar(dsl, socioId, sucursalId, d, activa, ahora()) != 1) {
                 throw ErrorDeSocio.noEncontrado();
             }
@@ -99,7 +99,7 @@ public class CU161Sucursales {
     private static void validar(Sucursal.Datos d) {
         d.horario().primerTramoInvalido().ifPresent(t -> {
             throw new ErrorDeNegocio(
-                    CodigoError.de(161, 2),
+                    CodigoError.de(168, 2),
                     "Revisa el horario: un tramo tiene que cerrar despues de abrir y no pisar a otro del mismo dia.",
                     Map.of("campo", "horario", "dia", t.dia(), "abre", t.abre()));
         });
@@ -111,7 +111,7 @@ public class CU161Sucursales {
         } catch (RuntimeException e) {
             if (TransaccionDeSocios.violo(e, "uq_sucursal_socio_nombre")) {
                 throw new ErrorDeSocio(
-                        409, "AP-CU161-03", "Ya tenes una sucursal con ese nombre.", Map.of("campo", "nombre"));
+                        409, "AP-CU168-03", "Ya tenes una sucursal con ese nombre.", Map.of("campo", "nombre"));
             }
             throw e;
         }

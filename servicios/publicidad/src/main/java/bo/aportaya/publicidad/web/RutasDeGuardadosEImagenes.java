@@ -4,9 +4,9 @@ import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.Publico;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
-import bo.aportaya.publicidad.aplicacion.CU162Guardados;
+import bo.aportaya.publicidad.aplicacion.CU169Guardados;
 import bo.aportaya.publicidad.aplicacion.ImagenesDeLaTienda;
-import bo.aportaya.publicidad.socios.aplicacion.CU161Sucursales;
+import bo.aportaya.publicidad.socios.aplicacion.CU168Sucursales;
 import bo.aportaya.publicidad.socios.web.MapeoDeSucursales;
 import bo.aportaya.publicidad.socios.web.RespuestaDeImagen;
 import bo.aportaya.publicidad.web.generado.PublicidadApi;
@@ -20,49 +20,49 @@ import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;
 
 /**
- * Lo que sumo el contrato 3.0.0 a la tienda: guardados (CU-162), sucursales de un negocio (CU-161) y los bytes de las
+ * Lo que sumo el contrato 3.0.0 a la tienda: guardados (CU-169), sucursales de un negocio (CU-168) y los bytes de las
  * imagenes (CU-147). Mismo patron que {@link RutasDeLaTienda}: dependencias por setter, traduce y delega.
  */
 abstract class RutasDeGuardadosEImagenes implements PublicidadApi {
 
     private SesionDeLaPeticion sesionDeGuardados;
-    private ObjectProvider<CU162Guardados> cu162;
-    private ObjectProvider<CU161Sucursales> cu161;
+    private ObjectProvider<CU169Guardados> cu169;
+    private ObjectProvider<CU168Sucursales> cu168;
     private ObjectProvider<ImagenesDeLaTienda> imagenes;
 
     @Autowired
     void conGuardados(
             SesionDeLaPeticion sesion,
-            ObjectProvider<CU162Guardados> cu162,
-            ObjectProvider<CU161Sucursales> cu161,
+            ObjectProvider<CU169Guardados> cu169,
+            ObjectProvider<CU168Sucursales> cu168,
             ObjectProvider<ImagenesDeLaTienda> imagenes) {
         this.sesionDeGuardados = sesion;
-        this.cu162 = cu162;
-        this.cu161 = cu161;
+        this.cu169 = cu169;
+        this.cu168 = cu168;
         this.imagenes = imagenes;
     }
 
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<Void> guardarPublicacion(UUID publicacionId) {
-        Traza.marcarCasoDeUso("CU-162", publicacionId.toString());
-        cu162.getObject().guardar(publicacionId, sesionDeGuardados.actual());
+        Traza.marcarCasoDeUso("CU-169", publicacionId.toString());
+        cu169.getObject().guardar(publicacionId, sesionDeGuardados.actual());
         return ResponseEntity.noContent().build();
     }
 
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<Void> quitarGuardado(UUID publicacionId) {
-        Traza.marcarCasoDeUso("CU-162", publicacionId.toString());
-        cu162.getObject().quitar(publicacionId, sesionDeGuardados.actual());
+        Traza.marcarCasoDeUso("CU-169", publicacionId.toString());
+        cu169.getObject().quitar(publicacionId, sesionDeGuardados.actual());
         return ResponseEntity.noContent().build();
     }
 
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<PaginaDeGuardados> listarGuardados(Integer limite, String cursor) {
-        Traza.marcarCasoDeUso("CU-162", "listar");
-        var p = cu162.getObject().listar(limite, cursor, sesionDeGuardados.actual());
+        Traza.marcarCasoDeUso("CU-169", "listar");
+        var p = cu169.getObject().listar(limite, cursor, sesionDeGuardados.actual());
         var salida = new PaginaDeGuardados(p.items().stream()
                 .map(g ->
                         new Guardado(CatalogoDeAliadosWeb.publicacion(g.publicacion()), g.disponible(), g.guardadoEn()))
@@ -74,9 +74,9 @@ abstract class RutasDeGuardadosEImagenes implements PublicidadApi {
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<ListaDeSucursales> listarSucursalesDeSocio(UUID socioId) {
-        Traza.marcarCasoDeUso("CU-161", socioId.toString());
+        Traza.marcarCasoDeUso("CU-168", socioId.toString());
         return ResponseEntity.of(
-                cu161.getObject().publicas(socioId, sesionDeGuardados.actual()).map(MapeoDeSucursales::lista));
+                cu168.getObject().publicas(socioId, sesionDeGuardados.actual()).map(MapeoDeSucursales::lista));
     }
 
     @Override

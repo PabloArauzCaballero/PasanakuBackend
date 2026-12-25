@@ -10,7 +10,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * CU-160 5a · termina el pago de las entregas que se confirmaron con nucleo caido. Sin esto el negocio entrego y la
+ * CU-167 5a · termina el pago de las entregas que se confirmaron con nucleo caido. Sin esto el negocio entrego y la
  * retencion podia vencer sin que nadie le pagara. Un solo ejecutor entre replicas (ShedLock); la logica vive en
  * {@link CU139ComprarAAliado#retomarPagos}.
  */

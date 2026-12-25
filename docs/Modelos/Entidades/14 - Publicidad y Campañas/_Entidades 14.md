@@ -28,7 +28,7 @@ Las **31 tablas** de este módulo. Justificación de negocio en [[14_publicidad_
 | [[publicacion_imagen]] | 7 | 2 | 0 |
 | [[publicacion_guardada]] | 5 | 2 | 0 |
 | [[codigo_de_entrega]] | 8 | 1 | 0 |
-| [[representante_socio_comercial]] | 7 | 3 | 0 |
+| [[representante_socio_comercial]] | 9 | 3 | 0 |
 | [[expediente_kyb_socio]] | 13 | 3 | 0 |
 | [[documento_socio_comercial]] | 11 | 2 | 0 |
 | [[importacion_catalogo]] | 15 | 3 | 1 |

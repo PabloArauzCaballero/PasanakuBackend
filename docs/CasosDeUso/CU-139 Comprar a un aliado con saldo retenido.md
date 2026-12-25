@@ -41,7 +41,7 @@ normas: [Política comercial interna, Regla 91 (dinero)]
 3. Publicidad pide a núcleo `retenerSaldo` (motivo `COMPRA_A_ALIADO`, referencia la compra,
    vence en 7 días) con una clave derivada de la de la compra; la compra pasa a `RETENIDA`.
 4. El aliado confirma la entrega con el código de quien compró
-   ([[CU-160 Entregar una compra con un código de un solo uso]]): publicidad marca la compra `ENTREGA_CONFIRMADA`, pone
+   ([[CU-167 Entregar una compra con un código de un solo uso]]): publicidad marca la compra `ENTREGA_CONFIRMADA`, pone
    `ejecucion_pendiente` en la retención y pide `pagarAlAliado`; núcleo ejecuta la
    retención y asienta en la misma transacción; la compra pasa a `PAGADA`.
 
@@ -131,7 +131,7 @@ export const ErroresCU139 = {
 - **App:** detalle de la oferta con «Comprar con mi saldo» y hoja de confirmación
   (precio, plazo de retención, qué pasa si el aliado no entrega); botón bloqueado mientras
   la compra está en curso.
-- **Portal del socio:** «Confirmar entrega» en Ventas, con el código (CU-160).
+- **Portal del socio:** «Confirmar entrega» en Ventas, con el código (CU-167).
 
 ## Restricciones aplicables
 
@@ -174,4 +174,4 @@ Entonces recibe AP-CU139-11 y no se reserva stock ni saldo
 ## Ver también
 
 [[CU-138 Consultar el catálogo de aliados]] · [[CU-13 Retener y liberar saldo]] · [[CU-141 Calificar y reseñar una compra]] ·
-[[CU-160 Entregar una compra con un código de un solo uso]] · [[CU-161 Administrar las sucursales del socio]]
+[[CU-167 Entregar una compra con un código de un solo uso]] · [[CU-168 Administrar las sucursales del socio]]

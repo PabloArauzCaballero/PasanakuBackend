@@ -19,10 +19,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * CU-160 · la entrega con codigo de un solo uso, contra PostgreSQL real con el rol del servicio y el doble declarado de
- * nucleo. El rol del negocio (ADMIN, VENTAS, ATENCION) se prueba en {@link CU160QuienConfirmaTest}.
+ * CU-167 · la entrega con codigo de un solo uso, contra PostgreSQL real con el rol del servicio y el doble declarado de
+ * nucleo. El rol del negocio (ADMIN, VENTAS, ATENCION) se prueba en {@link CU167QuienConfirmaTest}.
  */
-class CU160EntregarConCodigoTest extends BaseDeCompras {
+class CU167EntregarConCodigoTest extends BaseDeCompras {
 
     private Vista confirmarCon(Vista compra, String codigo) {
         return cu139.confirmarEntrega(
@@ -90,14 +90,14 @@ class CU160EntregarConCodigoTest extends BaseDeCompras {
             int restantes = 5 - i;
             assertThatThrownBy(() -> confirmarCon(compra, distinto(codigo)))
                     .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> {
-                        assertThat(e.codigo().valor()).isEqualTo("AP-CU160-02");
+                        assertThat(e.codigo().valor()).isEqualTo("AP-CU167-02");
                         assertThat(e.detalle()).containsEntry("intentosRestantes", restantes);
                     });
         }
         assertThatThrownBy(() -> confirmarCon(compra, distinto(codigo)))
-                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU160-04"));
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU167-04"));
         assertThatThrownBy(() -> confirmarCon(compra, codigo))
-                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU160-04"));
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU167-04"));
         assertThat(intentos(compra)).as("el rechazo confirma el intento").isEqualTo(5);
         assertThat(estado(compra.compraId())).isEqualTo("RETENIDA");
         assertThat(nucleo.pagos).isEmpty();
@@ -115,27 +115,27 @@ class CU160EntregarConCodigoTest extends BaseDeCompras {
         var emitido = cu139.emitirCodigo(una.compraId(), contextoDe(comprador));
         confirmarCon(una, emitido.codigo());
         assertThatThrownBy(() -> confirmarCon(otra, emitido.codigo()))
-                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU160-03"));
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU167-03"));
         codigoDe(otra);
         assertThatThrownBy(() -> confirmarCon(otra, emitido.contenidoQr()))
-                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU160-02"));
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU167-02"));
         assertThat(estado(otra.compraId())).isEqualTo("RETENIDA");
         assertThat(nucleo.pagos).hasSize(1);
     }
 
     @Test
-    @DisplayName("rechaza un código vencido, uno reemplazado por otro y la confirmación sin código (AP-CU160-03 / 02)")
+    @DisplayName("rechaza un código vencido, uno reemplazado por otro y la confirmación sin código (AP-CU167-03 / 02)")
     void vencidoAnuladoOAusente() {
         Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
         for (String sinCodigo : new String[] {null, "", "12345678"}) {
             assertThatThrownBy(() -> confirmarCon(compra, sinCodigo))
-                    .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU160-03"));
+                    .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU167-03"));
         }
         String viejo = codigoDe(compra);
         String nuevo = codigoDe(compra);
         if (!viejo.equals(nuevo)) {
             assertThatThrownBy(() -> confirmarCon(compra, viejo))
-                    .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU160-02"));
+                    .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU167-02"));
         }
         // La vigencia no se puede mover desde el servicio (R-PUB-20): la fixtura lo hace como dueno, sin el trigger.
         dslFixtura.transaction(t -> {
@@ -146,7 +146,7 @@ class CU160EntregarConCodigoTest extends BaseDeCompras {
                             compra.compraId());
         });
         assertThatThrownBy(() -> confirmarCon(compra, nuevo))
-                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU160-03"));
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU167-03"));
         assertThat(estado(compra.compraId())).isEqualTo("RETENIDA");
     }
 
@@ -165,7 +165,7 @@ class CU160EntregarConCodigoTest extends BaseDeCompras {
                 "UPDATE publicidad.compra_a_aliado SET expira_en = now() - interval '1 minute' WHERE id = ?",
                 compra.compraId());
         assertThatThrownBy(() -> cu139.emitirCodigo(compra.compraId(), contextoDe(comprador)))
-                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU160-01"));
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU167-01"));
     }
 
     @Test
@@ -178,7 +178,7 @@ class CU160EntregarConCodigoTest extends BaseDeCompras {
         }
         cu139.cancelar(compra.compraId(), UUID.randomUUID().toString(), contextoDe(comprador));
         assertThatThrownBy(() -> cu139.emitirCodigo(compra.compraId(), contextoDe(comprador)))
-                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU160-01"));
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU167-01"));
     }
 
     @Test

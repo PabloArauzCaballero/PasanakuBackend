@@ -2,13 +2,13 @@
 tags:
   - caso-uso
   - modulo/14-publicidad-campanas
-codigo: CU-160
+codigo: CU-167
 criticidad: alta
 actores: [Participante, Socio comercial, Sistema]
 normas: [Regla 91 (dinero), NIST SP 800-63B-4]
 ---
 
-# CU-160 — Entregar una compra con un código de un solo uso
+# CU-167 — Entregar una compra con un código de un solo uso
 
 > **Objetivo.** Que el negocio cobre lo que entrega y solo lo que entrega: quien compró pide un
 > código cuando tiene el producto en la mano, el negocio lo ingresa en su portal, y recién ahí se
@@ -42,14 +42,14 @@ normas: [Regla 91 (dinero), NIST SP 800-63B-4]
 
 | # | Situación | Resultado |
 | :-: | --- | --- |
-| 1a | La compra no está `RETENIDA` | 422 `AP-CU160-01` |
+| 1a | La compra no está `RETENIDA` | 422 `AP-CU167-01` |
 | 1b | Pide otro código | El anterior queda anulado y ya no sirve |
 | 1c | Llega con `Idempotency-Key` | 400: la respuesta quedaría guardada en claro |
-| 1d | Falta el secreto del servicio | 503 `AP-CU160-05`; no se emite ni se verifica nada |
-| 3a | El código no coincide | 422 `AP-CU160-02` con los intentos que quedan; el intento queda contado aunque se rechace |
-| 3b | Venció, se anuló o nunca se pidió | 422 `AP-CU160-03` |
-| 3c | Quinto intento fallido | 422 `AP-CU160-04`; quien compró tiene que pedir otro |
-| 3d | Rol `ATENCION` | 403 `AP-CU160-06` |
+| 1d | Falta el secreto del servicio | 503 `AP-CU167-05`; no se emite ni se verifica nada |
+| 3a | El código no coincide | 422 `AP-CU167-02` con los intentos que quedan; el intento queda contado aunque se rechace |
+| 3b | Venció, se anuló o nunca se pidió | 422 `AP-CU167-03` |
+| 3c | Quinto intento fallido | 422 `AP-CU167-04`; quien compró tiene que pedir otro |
+| 3d | Rol `ATENCION` | 403 `AP-CU167-06` |
 | 3e | La compra es de otro negocio, o la persona no lo representa | 404, sin contar por qué |
 | 4a | Dos personas confirman a la vez con el mismo código | Una lo usa; la otra ve la compra ya confirmada. Un solo pago |
 | 5a | Núcleo no responde | 503; la entrega ya quedó confirmada y el trabajo programado termina el pago |
@@ -65,17 +65,17 @@ Publicidad 3.0.0: `emitirCodigoDeEntrega` (`PARTICIPANTE`), `confirmarEntregaDeV
 (`PORTAL_SOCIO`) y `confirmarEntregaDeCompra` en desuso, que exige el mismo código.
 
 ```ts
-export const EntradaCU160 = z.object({
+export const EntradaCU167 = z.object({
   codigo: z.string().min(8).max(100), // ocho dígitos o el texto del QR
 }).strict()
 
-export const ErroresCU160 = {
-  COMPRA_SIN_ENTREGA_PENDIENTE: 'AP-CU160-01',
-  CODIGO_INCORRECTO: 'AP-CU160-02',
-  CODIGO_VENCIDO: 'AP-CU160-03',
-  CODIGO_BLOQUEADO: 'AP-CU160-04',
-  CODIGO_NO_DISPONIBLE: 'AP-CU160-05',
-  ROL_INSUFICIENTE: 'AP-CU160-06',
+export const ErroresCU167 = {
+  COMPRA_SIN_ENTREGA_PENDIENTE: 'AP-CU167-01',
+  CODIGO_INCORRECTO: 'AP-CU167-02',
+  CODIGO_VENCIDO: 'AP-CU167-03',
+  CODIGO_BLOQUEADO: 'AP-CU167-04',
+  CODIGO_NO_DISPONIBLE: 'AP-CU167-05',
+  ROL_INSUFICIENTE: 'AP-CU167-06',
 } as const
 ```
 
@@ -94,7 +94,7 @@ export const ErroresCU160 = {
 | --- | --- | --- |
 | Átomo | `CodigoSecreto` | Genera, protege y compara el código en tiempo constante; lee el texto del QR |
 | Molécula | `CodigosDeEntregaRepositorio` | Emite, cuenta intentos y consume con la precondición en la escritura |
-| Organismo | `CU160EntregarConCodigo` | Emisión y verificación |
+| Organismo | `CU167EntregarConCodigo` | Emisión y verificación |
 | Organismo | `EntregaDeCompra` | Confirma y paga; lo retoma `ReintentoDePagos` |
 | Página | Ventas del portal y Mis compras de la app | Diálogo de confirmación y pantalla del código |
 
@@ -152,4 +152,4 @@ Entonces el código vence con la compra, y una compra vencida ya no lo emite
 
 ## Ver también
 
-[[CU-139 Comprar a un aliado con saldo retenido]] · [[CU-161 Administrar las sucursales del socio]]
+[[CU-139 Comprar a un aliado con saldo retenido]] · [[CU-168 Administrar las sucursales del socio]]

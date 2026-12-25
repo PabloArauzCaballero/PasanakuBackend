@@ -3,7 +3,7 @@ package bo.aportaya.publicidad.dominio;
 import java.math.BigDecimal;
 import java.util.UUID;
 
-/** Un local de un negocio (CU-161): donde atiende y donde se retira una compra. Coordenadas WGS 84 con seis decimales. */
+/** Un local de un negocio (CU-168): donde atiende y donde se retira una compra. Coordenadas WGS 84 con seis decimales. */
 public record Sucursal(
         UUID id,
         UUID socioId,

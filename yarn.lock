@@ -510,7 +510,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@aportaya/chat-socios@workspace:packages/chat-socios":
+"@aportaya/chat-socios@workspace:*, @aportaya/chat-socios@workspace:packages/chat-socios":
   version: 0.0.0-use.local
   resolution: "@aportaya/chat-socios@workspace:packages/chat-socios"
   dependencies:
@@ -585,6 +585,7 @@ __metadata:
     "@angular/forms": "npm:^22.1.0"
     "@angular/platform-browser": "npm:^22.1.0"
     "@angular/router": "npm:^22.1.0"
+    "@aportaya/chat-socios": "workspace:*"
     "@aportaya/dominio-cliente": "workspace:*"
     "@aportaya/simulado": "workspace:*"
     "@aportaya/tokens": "workspace:*"

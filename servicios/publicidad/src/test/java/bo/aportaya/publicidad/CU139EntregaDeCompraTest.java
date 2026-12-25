@@ -187,7 +187,7 @@ class CU139EntregaDeCompraTest extends BaseDeCompras {
         Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
         assertThatThrownBy(() -> cu139.confirmarEntrega(
                         compra.compraId(), null, UUID.randomUUID().toString(), contextoDe(representante)))
-                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU160-03"));
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU167-03"));
         assertThat(estado(compra.compraId())).isEqualTo("RETENIDA");
         assertThat(nucleo.pagos).isEmpty();
     }

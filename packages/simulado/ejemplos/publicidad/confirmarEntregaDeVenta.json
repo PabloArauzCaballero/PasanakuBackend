@@ -88,7 +88,7 @@
     "rechazo": {
       "estado": 404,
       "cuerpo": {
-        "codigo": "AP-CU160-06",
+        "codigo": "AP-CU167-06",
         "mensaje": "Rol insuficiente",
         "detalle": {},
         "trazaId": "traza-confirmarEntregaDeVenta-rechazo"

@@ -286,7 +286,7 @@
           "anunciante_id": "5a5d0000-0000-4000-8000-0000000000b1",
           "titulo": "Taza de demostración",
           "texto": "Producto SINTÉTICO de demostración: no existe ni se vende.",
-          "url_recurso": "https://imagenes.ejemplo.invalid/demo/socio-taza.png",
+          "url_recurso": "demo/hogar",
           "tipo_recurso": "IMAGEN",
           "estado_moderacion": "APROBADA",
           "creada_en": {
@@ -298,13 +298,16 @@
           "anunciante_id": "5a5d0000-0000-4000-8000-0000000000b1",
           "titulo": "Jarra de demostración",
           "texto": "Producto SINTÉTICO de demostración: no existe ni se vende.",
-          "url_recurso": "socios/sin-imagen",
+          "url_recurso": "demo/hogar",
           "tipo_recurso": "IMAGEN",
           "estado_moderacion": "PENDIENTE",
           "creada_en": {
             "$sql": "now()"
           }
         }
+      ],
+      "actualizar": [
+        "url_recurso"
       ]
     },
     {
@@ -355,6 +358,36 @@
           "estado": "BORRADOR",
           "stock_total": null,
           "creada_en": {
+            "$sql": "now()"
+          }
+        }
+      ]
+    },
+    {
+      "tabla": "sucursal_socio",
+      "conflicto": [
+        "id"
+      ],
+      "comentario": "SINTETICO · la sucursal del negocio de demostración del portal (CU-168).",
+      "filas": [
+        {
+          "id": "5a5d0000-0000-4000-8000-000000000201",
+          "socio_comercial_id": "5a5d0000-0000-4000-8000-0000000000a1",
+          "nombre": "Sopocachi",
+          "direccion": "Calle de demostración 505",
+          "ciudad": "La Paz",
+          "referencia": null,
+          "latitud": "-16.510850",
+          "longitud": "-68.129410",
+          "horario": {
+            "$sql": "'[{\"dia\":1,\"abre\":\"08:30\",\"cierra\":\"12:30\"},{\"dia\":2,\"abre\":\"08:30\",\"cierra\":\"12:30\"},{\"dia\":3,\"abre\":\"08:30\",\"cierra\":\"12:30\"},{\"dia\":4,\"abre\":\"08:30\",\"cierra\":\"12:30\"},{\"dia\":5,\"abre\":\"08:30\",\"cierra\":\"12:30\"},{\"dia\":1,\"abre\":\"14:30\",\"cierra\":\"18:30\"},{\"dia\":2,\"abre\":\"14:30\",\"cierra\":\"18:30\"},{\"dia\":3,\"abre\":\"14:30\",\"cierra\":\"18:30\"},{\"dia\":4,\"abre\":\"14:30\",\"cierra\":\"18:30\"},{\"dia\":5,\"abre\":\"14:30\",\"cierra\":\"18:30\"},{\"dia\":6,\"abre\":\"09:00\",\"cierra\":\"13:00\"}]'::jsonb"
+          },
+          "estado": "ACTIVA",
+          "clave_idempotencia": "demo-sucursal-5a5d0000-01",
+          "creada_en": {
+            "$sql": "now()"
+          },
+          "actualizada_en": {
             "$sql": "now()"
           }
         }

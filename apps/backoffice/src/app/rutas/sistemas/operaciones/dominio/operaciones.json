@@ -70149,9 +70149,9 @@
     "ruta": "/publicidad/compras/{compraId}/entrega",
     "operationId": "confirmarEntregaDeCompra",
     "modulo": "publicidad",
-    "cu": "CU-160",
+    "cu": "CU-167",
     "proposito": "El aliado confirma que entrego; se le paga desde la retencion",
-    "explicacionNegocio": "Solo un representante ACTIVO del socio comercial dueno de la compra (BOLA): cualquier otra persona recibe 404, sin contar por que. Marca la compra ENTREGA_CONFIRMADA, pide a nucleo que la retencion ya no venza y la ejecuta (`pagarAlAliado`). Si el vencimiento gano, AP-CU139-07 y la plata ya volvio a la persona. Si nucleo no responde, 503 y la compra queda ENTREGA_CONFIRMADA: repetir con la misma clave termina el pago. 3.0.0 · EN DESUSO: usar `confirmarEntregaDeVenta`. Exige el codigo de la persona (CU-160): sin cuerpo, AP-CU160-03.",
+    "explicacionNegocio": "Solo un representante ACTIVO del socio comercial dueno de la compra (BOLA): cualquier otra persona recibe 404, sin contar por que. Marca la compra ENTREGA_CONFIRMADA, pide a nucleo que la retencion ya no venza y la ejecuta (`pagarAlAliado`). Si el vencimiento gano, AP-CU139-07 y la plata ya volvio a la persona. Si nucleo no responde, 503 y la compra queda ENTREGA_CONFIRMADA: repetir con la misma clave termina el pago. 3.0.0 · EN DESUSO: usar `confirmarEntregaDeVenta`. Exige el codigo de la persona (CU-167): sin cuerpo, AP-CU167-03.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `confirmarEntregaDeCompra`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -70295,37 +70295,37 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
-        "codigo": "AP-CU160-01",
+        "codigo": "AP-CU167-01",
         "http": null,
         "condicion": "COMPRA_SIN_ENTREGA_PENDIENTE · solo una compra RETENIDA tiene codigo",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
-        "codigo": "AP-CU160-02",
+        "codigo": "AP-CU167-02",
         "http": null,
-        "condicion": "CODIGO_INCORRECTO · AP-CU160-03 CODIGO_VENCIDO · AP-CU160-04 CODIGO_BLOQUEADO",
+        "condicion": "CODIGO_INCORRECTO · AP-CU167-03 CODIGO_VENCIDO · AP-CU167-04 CODIGO_BLOQUEADO",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
-        "codigo": "AP-CU160-03",
+        "codigo": "AP-CU167-03",
         "http": null,
         "condicion": "CODIGO_VENCIDO · vencio, se anulo o nunca se emitio: la persona pide otro",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
-        "codigo": "AP-CU160-04",
+        "codigo": "AP-CU167-04",
         "http": null,
         "condicion": "CODIGO_BLOQUEADO · se agotaron los intentos: la persona pide otro",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
-        "codigo": "AP-CU160-05",
+        "codigo": "AP-CU167-05",
         "http": 503,
         "condicion": "CODIGO_NO_DISPONIBLE · 503: falta la configuracion del secreto; falla cerrado",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
-        "codigo": "AP-CU160-06",
+        "codigo": "AP-CU167-06",
         "http": 403,
         "condicion": "ROL_INSUFICIENTE · 403: ATENCION no confirma entregas (libera dinero)",
         "siguiente": "Rechazo: el flujo no avanza"
@@ -70645,7 +70645,7 @@
       {
         "codigo": "HTTP_503",
         "http": 503,
-        "condicion": "AP-CU160-05 CODIGO_NO_DISPONIBLE",
+        "condicion": "AP-CU167-05 CODIGO_NO_DISPONIBLE",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -83494,7 +83494,7 @@
       {
         "codigo": "AP-CU139-10",
         "http": null,
-        "condicion": "BILLETERA_RECHAZADA · AP-CU160-02 · AP-CU160-03 · AP-CU160-04",
+        "condicion": "BILLETERA_RECHAZADA · AP-CU167-02 · AP-CU167-03 · AP-CU167-04",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -84087,7 +84087,7 @@
     "modulo": "publicidad",
     "cu": null,
     "proposito": "El negocio confirma la entrega con el codigo que muestra quien compro, y cobra",
-    "explicacionNegocio": "PORTAL_SOCIO con rol ADMIN o VENTAS en ese socio; ATENCION, 403 AP-CU160-06; quien no lo representa, 404. `codigo` admite los ocho digitos o el texto completo del QR. Con el codigo correcto la compra pasa a ENTREGA_CONFIRMADA y nucleo paga desde la retencion. Si nucleo no responde, 503: la entrega YA quedo confirmada, el servidor reintenta el pago solo y repetir tambien sirve (el codigo no se vuelve a pedir).",
+    "explicacionNegocio": "PORTAL_SOCIO con rol ADMIN o VENTAS en ese socio; ATENCION, 403 AP-CU167-06; quien no lo representa, 404. `codigo` admite los ocho digitos o el texto completo del QR. Con el codigo correcto la compra pasa a ENTREGA_CONFIRMADA y nucleo paga desde la retencion. Si nucleo no responde, 503: la entrega YA quedo confirmada, el servidor reintenta el pago solo y repetir tambien sirve (el codigo no se vuelve a pedir).",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `confirmarEntregaDeVenta`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -84236,7 +84236,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "AP-CU160-06 ROL_INSUFICIENTE (ATENCION)",
+        "condicion": "AP-CU167-06 ROL_INSUFICIENTE (ATENCION)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -84562,7 +84562,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "AP-CU161-01 ROL_INSUFICIENTE",
+        "condicion": "AP-CU168-01 ROL_INSUFICIENTE",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -84574,7 +84574,7 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "AP-CU161-03 NOMBRE_REPETIDO",
+        "condicion": "AP-CU168-03 NOMBRE_REPETIDO",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -84803,7 +84803,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "AP-CU161-01 ROL_INSUFICIENTE",
+        "condicion": "AP-CU168-01 ROL_INSUFICIENTE",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -84815,7 +84815,7 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "AP-CU161-03 NOMBRE_REPETIDO",
+        "condicion": "AP-CU168-03 NOMBRE_REPETIDO",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

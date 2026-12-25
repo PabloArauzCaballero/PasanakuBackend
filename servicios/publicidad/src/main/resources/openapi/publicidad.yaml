@@ -64,22 +64,22 @@
 #   AP-CU142-02  CLAVE_DE_OTRA_OPERACION     · la clave ya identifica otra operacion
 #   AP-CU142-03  TEXTO_NO_PUBLICABLE         · despues del filtro automatico no queda texto
 #
-# CU-160 · Entregar una compra con un codigo de un solo uso (3.0.0)
-#   AP-CU160-01  COMPRA_SIN_ENTREGA_PENDIENTE · solo una compra RETENIDA tiene codigo
-#   AP-CU160-02  CODIGO_INCORRECTO           · no coincide; `detalle.intentosRestantes` dice cuantos quedan
-#   AP-CU160-03  CODIGO_VENCIDO              · vencio, se anulo o nunca se emitio: la persona pide otro
-#   AP-CU160-04  CODIGO_BLOQUEADO            · se agotaron los intentos: la persona pide otro
-#   AP-CU160-05  CODIGO_NO_DISPONIBLE        · 503: falta la configuracion del secreto; falla cerrado
-#   AP-CU160-06  ROL_INSUFICIENTE            · 403: ATENCION no confirma entregas (libera dinero)
+# CU-167 · Entregar una compra con un codigo de un solo uso (3.0.0)
+#   AP-CU167-01  COMPRA_SIN_ENTREGA_PENDIENTE · solo una compra RETENIDA tiene codigo
+#   AP-CU167-02  CODIGO_INCORRECTO           · no coincide; `detalle.intentosRestantes` dice cuantos quedan
+#   AP-CU167-03  CODIGO_VENCIDO              · vencio, se anulo o nunca se emitio: la persona pide otro
+#   AP-CU167-04  CODIGO_BLOQUEADO            · se agotaron los intentos: la persona pide otro
+#   AP-CU167-05  CODIGO_NO_DISPONIBLE        · 503: falta la configuracion del secreto; falla cerrado
+#   AP-CU167-06  ROL_INSUFICIENTE            · 403: ATENCION no confirma entregas (libera dinero)
 #
-# CU-161 · Administrar las sucursales del socio (3.0.0)
-#   AP-CU161-01  ROL_INSUFICIENTE            · 403: solo ADMIN crea y edita
-#   AP-CU161-02  HORARIO_INVALIDO            · un tramo que no cierra despues de abrir, o dos que se pisan
-#   AP-CU161-03  NOMBRE_REPETIDO             · 409: el negocio ya tiene una sucursal con ese nombre
-#   AP-CU161-04  LIMITE_DE_SUCURSALES        · un negocio tiene como mucho 100
+# CU-168 · Administrar las sucursales del socio (3.0.0)
+#   AP-CU168-01  ROL_INSUFICIENTE            · 403: solo ADMIN crea y edita
+#   AP-CU168-02  HORARIO_INVALIDO            · un tramo que no cierra despues de abrir, o dos que se pisan
+#   AP-CU168-03  NOMBRE_REPETIDO             · 409: el negocio ya tiene una sucursal con ese nombre
+#   AP-CU168-04  LIMITE_DE_SUCURSALES        · un negocio tiene como mucho 100
 #
-# CU-162 · Guardar publicaciones de la tienda (3.0.0)
-#   AP-CU162-01  LIMITE_DE_GUARDADOS         · una persona guarda como mucho 500
+# CU-169 · Guardar publicaciones de la tienda (3.0.0)
+#   AP-CU169-01  LIMITE_DE_GUARDADOS         · una persona guarda como mucho 500
 #
 # NOTA · divergencias declaradas contra la boveda, con su detalle en
 # docs/planes/informes/carril-3E-publicidad.md:
@@ -114,7 +114,7 @@ info:
     revision, representante por correo, paquetes con sus topes, permisos por accion y por sucursal, estado del acceso y
     reenvio de la invitacion.
 
-    4.0.0 (2026-12-25) · MARKETPLACE E3 (CU-139, CU-140, CU-147, CU-160, CU-161, CU-162). INCOMPATIBLE en una operacion:
+    4.0.0 (2026-12-25) · MARKETPLACE E3 (CU-139, CU-140, CU-147, CU-167, CU-168, CU-169). INCOMPATIBLE en una operacion:
     `confirmarEntregaDeCompra` exige el codigo de un solo uso que muestra quien compro (antes el negocio se confirmaba solo);
     queda en desuso a favor de `confirmarEntregaDeVenta`, con permiso del portal. Ninguna pantalla la llamaba. Lo demas es
     ADITIVO: sucursales del socio, `sucursalId` opcional al comprar, codigo de entrega, varias fotos por producto, imagenes
@@ -296,7 +296,7 @@ paths:
         sin contar por que. Marca la compra ENTREGA_CONFIRMADA, pide a nucleo que la retencion ya no venza y la
         ejecuta (`pagarAlAliado`). Si el vencimiento gano, AP-CU139-07 y la plata ya volvio a la persona. Si nucleo no
         responde, 503 y la compra queda ENTREGA_CONFIRMADA: repetir con la misma clave termina el pago.
-        3.0.0 · EN DESUSO: usar `confirmarEntregaDeVenta`. Exige el codigo de la persona (CU-160): sin cuerpo, AP-CU160-03.
+        3.0.0 · EN DESUSO: usar `confirmarEntregaDeVenta`. Exige el codigo de la persona (CU-167): sin cuerpo, AP-CU167-03.
       parameters:
         - $ref: '#/components/parameters/CompraId'
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -316,7 +316,7 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU139-06 COMPRA_YA_CERRADA · AP-CU139-07 COMPRA_VENCIDA · AP-CU139-08 CLAVE_DE_OTRA_OPERACION
-          # AP-CU139-10 BILLETERA_RECHAZADA · AP-CU160-02 · AP-CU160-03 · AP-CU160-04
+          # AP-CU139-10 BILLETERA_RECHAZADA · AP-CU167-02 · AP-CU167-03 · AP-CU167-04
         '503':
           $ref: '#/components/responses/BilleteraNoDisponible'
         '403':
@@ -354,7 +354,7 @@ paths:
 
   /publicidad/compras/{compraId}/codigo-de-entrega:
     post:
-      operationId: emitirCodigoDeEntrega         # CU-160 (3.0.0)
+      operationId: emitirCodigoDeEntrega         # CU-167 (3.0.0)
       summary: 'Quien compro pide el codigo de un solo uso para retirar su compra'
       description: >-
         Solo quien compro (otra persona: 404) y solo con la compra RETENIDA. Devuelve ocho digitos y el texto del QR; vale 10
@@ -377,9 +377,9 @@ paths:
         '404': { description: 'No existe o no es de la persona' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU160-01 COMPRA_SIN_ENTREGA_PENDIENTE
+          # AP-CU167-01 COMPRA_SIN_ENTREGA_PENDIENTE
         '503':
-          description: 'AP-CU160-05 CODIGO_NO_DISPONIBLE'
+          description: 'AP-CU167-05 CODIGO_NO_DISPONIBLE'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -426,7 +426,7 @@ paths:
 
   /publicidad/catalogo/{publicacionId}/guardado:
     put:
-      operationId: guardarPublicacion            # CU-162 (3.0.0)
+      operationId: guardarPublicacion            # CU-169 (3.0.0)
       summary: 'Guarda una publicacion para despues; repetirlo no cambia nada'
       parameters:
         - $ref: '#/components/parameters/PublicacionId'
@@ -435,11 +435,11 @@ paths:
         '404': { description: 'No esta a la venta' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU162-01 LIMITE_DE_GUARDADOS
+          # AP-CU169-01 LIMITE_DE_GUARDADOS
         '403': { description: 'Sin rol de participante' }
         '401': { description: 'Sin sesion' }
     delete:
-      operationId: quitarGuardado                # CU-162 (3.0.0)
+      operationId: quitarGuardado                # CU-169 (3.0.0)
       summary: 'Quita una publicacion de los guardados; repetirlo no cambia nada'
       parameters:
         - $ref: '#/components/parameters/PublicacionId'
@@ -450,7 +450,7 @@ paths:
 
   /publicidad/guardados:
     get:
-      operationId: listarGuardados               # CU-162 (3.0.0)
+      operationId: listarGuardados               # CU-169 (3.0.0)
       summary: 'Lo que guardo la persona, de lo ultimo a lo primero'
       description: >-
         Solo lo de quien tiene la sesion. Lo que ya no esta a la venta sigue en la lista con `disponible` en false; lo que
@@ -474,7 +474,7 @@ paths:
 
   /publicidad/socios/{socioId}/sucursales:
     get:
-      operationId: listarSucursalesDeSocio       # CU-161 (3.0.0)
+      operationId: listarSucursalesDeSocio       # CU-168 (3.0.0)
       summary: 'Las sucursales ACTIVAS de un socio, donde se retira una compra'
       description: >-
         Como mucho 100, por nombre. Cada una entrega todos los productos del socio (el stock no se lleva por sucursal). Un
@@ -2356,10 +2356,10 @@ paths:
 
   /socios/{socioId}/ventas/{compraId}/entrega:
     post:
-      operationId: confirmarEntregaDeVenta       # CU-160 (3.0.0)
+      operationId: confirmarEntregaDeVenta       # CU-167 (3.0.0)
       summary: 'El negocio confirma la entrega con el codigo que muestra quien compro, y cobra'
       description: >-
-        PORTAL_SOCIO con rol ADMIN o VENTAS en ese socio; ATENCION, 403 AP-CU160-06; quien no lo representa, 404. `codigo`
+        PORTAL_SOCIO con rol ADMIN o VENTAS en ese socio; ATENCION, 403 AP-CU167-06; quien no lo representa, 404. `codigo`
         admite los ocho digitos o el texto completo del QR. Con el codigo correcto la compra pasa a ENTREGA_CONFIRMADA y nucleo
         paga desde la retencion. Si nucleo no responde, 503: la entrega YA quedo confirmada, el servidor reintenta el pago solo y
         repetir tambien sirve (el codigo no se vuelve a pedir).
@@ -2381,14 +2381,14 @@ paths:
         '404': { description: 'No existe, es de otro socio o la persona no lo representa' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU160-02 CODIGO_INCORRECTO · AP-CU160-03 CODIGO_VENCIDO · AP-CU160-04 CODIGO_BLOQUEADO
+          # AP-CU167-02 CODIGO_INCORRECTO · AP-CU167-03 CODIGO_VENCIDO · AP-CU167-04 CODIGO_BLOQUEADO
           # AP-CU139-06 COMPRA_YA_CERRADA · AP-CU139-07 COMPRA_VENCIDA · AP-CU139-08 CLAVE_DE_OTRA_OPERACION
           # AP-CU139-10 BILLETERA_RECHAZADA
         '503':
           $ref: '#/components/responses/BilleteraNoDisponible'
-          # tambien AP-CU160-05 CODIGO_NO_DISPONIBLE
+          # tambien AP-CU167-05 CODIGO_NO_DISPONIBLE
         '403':
-          description: 'AP-CU160-06 ROL_INSUFICIENTE (ATENCION)'
+          description: 'AP-CU167-06 ROL_INSUFICIENTE (ATENCION)'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -2396,7 +2396,7 @@ paths:
 
   /socios/{socioId}/sucursales:
     get:
-      operationId: listarSucursalesDelPortal     # CU-161 (3.0.0)
+      operationId: listarSucursalesDelPortal     # CU-168 (3.0.0)
       summary: 'Todas las sucursales del negocio, activas e inactivas (cualquier rol del socio)'
       parameters:
         - $ref: '#/components/parameters/SocioId'
@@ -2410,7 +2410,7 @@ paths:
         '403': { description: 'Sin PORTAL_SOCIO' }
         '401': { description: 'Sin sesion' }
     post:
-      operationId: crearSucursal                 # CU-161 (3.0.0)
+      operationId: crearSucursal                 # CU-168 (3.0.0)
       summary: 'Agrega una sucursal ACTIVA (ADMIN)'
       parameters:
         - $ref: '#/components/parameters/SocioId'
@@ -2428,15 +2428,15 @@ paths:
               schema: { $ref: '#/components/schemas/Sucursal' }
         '404': { description: 'No existe o la persona no lo representa' }
         '409':
-          description: 'AP-CU161-03 NOMBRE_REPETIDO'
+          description: 'AP-CU168-03 NOMBRE_REPETIDO'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU161-02 HORARIO_INVALIDO · AP-CU161-04 LIMITE_DE_SUCURSALES
+          # AP-CU168-02 HORARIO_INVALIDO · AP-CU168-04 LIMITE_DE_SUCURSALES
         '403':
-          description: 'AP-CU161-01 ROL_INSUFICIENTE'
+          description: 'AP-CU168-01 ROL_INSUFICIENTE'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -2444,7 +2444,7 @@ paths:
 
   /socios/{socioId}/sucursales/{sucursalId}:
     put:
-      operationId: editarSucursal                # CU-161 (3.0.0)
+      operationId: editarSucursal                # CU-168 (3.0.0)
       summary: 'Reemplaza los datos de una sucursal, incluido su estado (ADMIN)'
       description: >-
         INACTIVA deja de ofrecerse para compras nuevas; las compras que ya la eligieron la conservan. Una sucursal no se borra:
@@ -2466,15 +2466,15 @@ paths:
               schema: { $ref: '#/components/schemas/Sucursal' }
         '404': { description: 'No existe o es de otro socio' }
         '409':
-          description: 'AP-CU161-03 NOMBRE_REPETIDO'
+          description: 'AP-CU168-03 NOMBRE_REPETIDO'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU161-02 HORARIO_INVALIDO
+          # AP-CU168-02 HORARIO_INVALIDO
         '403':
-          description: 'AP-CU161-01 ROL_INSUFICIENTE'
+          description: 'AP-CU168-01 ROL_INSUFICIENTE'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }

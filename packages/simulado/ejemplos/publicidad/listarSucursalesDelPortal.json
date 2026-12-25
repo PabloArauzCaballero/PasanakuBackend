@@ -127,7 +127,7 @@
     "rechazo": {
       "estado": 404,
       "cuerpo": {
-        "codigo": "AP-CU161-01",
+        "codigo": "AP-CU168-01",
         "mensaje": "Rol insuficiente",
         "detalle": {},
         "trazaId": "traza-listarSucursalesDelPortal-rechazo"

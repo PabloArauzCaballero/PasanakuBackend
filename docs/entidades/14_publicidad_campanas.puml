@@ -359,7 +359,8 @@ package "Creatividad y moderacion" {
     - alcanceSucursales: String <<TODAS | ELEGIDAS>>
     - registradoPor: UUID
     - creadoEn: DateTime
-    - version: Integer
+    - version: Long
+    - versionDifundida: Long
   }
 
   class PermisoUsuarioSocio {
@@ -895,7 +896,8 @@ entity "representante_socio_comercial" as repsoc {
   alcance_sucursales : VARCHAR(10) <<CK, NULL>>
   # registrado_por : UUID <<FK>>
   creado_en : TIMESTAMPTZ
-  version : INTEGER <<NULL>>
+  version : BIGINT <<NULL>>
+  version_difundida : BIGINT <<NULL>>
 }
 
 entity "permiso_usuario_socio" as perusu {
@@ -1348,7 +1350,7 @@ note bottom of impcat
 end note
 
 note bottom of codent
-  E3 (CU-160): un solo codigo vigente por compra, de un
+  E3 (CU-167): un solo codigo vigente por compra, de un
   uso, 10 minutos, 5 intentos. Se guarda su HMAC con
   pepper, nunca el codigo (regla 90.2.9). Sin un codigo
   USADO la compra no pasa a ENTREGA_CONFIRMADA (R-PUB-21).

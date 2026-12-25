@@ -2,13 +2,13 @@
 tags:
   - caso-uso
   - modulo/14-publicidad-campanas
-codigo: CU-162
+codigo: CU-169
 criticidad: baja
 actores: [Participante]
 normas: [Política comercial interna, Regla 90.2 (datos personales)]
 ---
 
-# CU-162 — Guardar publicaciones de la tienda
+# CU-169 — Guardar publicaciones de la tienda
 
 > **Objetivo.** Que una persona guarde lo que le interesa de la tienda y lo encuentre después, desde
 > cualquier teléfono. Es dato suyo: no se le informa al negocio ni a nadie más.
@@ -34,7 +34,7 @@ normas: [Política comercial interna, Regla 90.2 (datos personales)]
 | :-: | --- | --- |
 | 1a | Ya estaba guardada | 204, sin otra fila |
 | 1b | La oferta no existe o no está a la venta | 404 |
-| 1c | La persona ya guardó 500 | 422 `AP-CU162-01` |
+| 1c | La persona ya guardó 500 | 422 `AP-CU169-01` |
 | 2a | Una guardada ya no está a la venta | Sigue en la lista con `disponible` en falso |
 | 2b | Moderación la retiró | No se muestra |
 | 3a | No estaba guardada | 204, nada cambia |
@@ -49,13 +49,13 @@ Publicidad 3.0.0: `guardarPublicacion`, `quitarGuardado` y `listarGuardados` (`P
 trae `guardada` en cada oferta.
 
 ```ts
-export const ConsultaCU162 = z.object({
+export const ConsultaCU169 = z.object({
   limite: z.number().int().min(1).max(50).default(20),
   cursor: z.string().max(200).optional(),
 }).strict()
 
-export const ErroresCU162 = {
-  LIMITE_DE_GUARDADOS: 'AP-CU162-01',
+export const ErroresCU169 = {
+  LIMITE_DE_GUARDADOS: 'AP-CU169-01',
 } as const
 ```
 
@@ -68,7 +68,7 @@ export const ErroresCU162 = {
 | Nivel | Pieza | Responsabilidad |
 | --- | --- | --- |
 | Molécula | `GuardadosRepositorio` | Alta y baja idempotentes, y la página |
-| Organismo | `CU162Guardados` | Exige que esté a la venta y el límite |
+| Organismo | `CU169Guardados` | Exige que esté a la venta y el límite |
 | Página | Guardados en `apps/movil` | Lista y corazón |
 
 ## Eventos, trabajos y permisos

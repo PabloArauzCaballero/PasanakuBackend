@@ -5,7 +5,7 @@ import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.publicidad.aplicacion.ImagenesDeLaTienda;
-import bo.aportaya.publicidad.socios.aplicacion.CU161Sucursales;
+import bo.aportaya.publicidad.socios.aplicacion.CU168Sucursales;
 import bo.aportaya.publicidad.socios.aplicacion.EntregasDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.FotosDelProducto;
 import bo.aportaya.publicidad.socios.dominio.FotoDelProducto;
@@ -29,7 +29,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
- * Las rutas del portal que sumo el contrato 3.0.0: confirmar entregas (CU-160), sucursales (CU-161) y fotos (CU-147 6).
+ * Las rutas del portal que sumo el contrato 3.0.0: confirmar entregas (CU-167), sucursales (CU-168) y fotos (CU-147 6).
  * Aparte de {@link RutasDelPortalDelSocio} por el tope de lineas del barrido. Traduce y delega; el rol EN ese negocio lo
  * resuelve cada caso de uso.
  */
@@ -37,7 +37,7 @@ public abstract class RutasDeEntregasYSucursales implements SociosApi {
 
     protected SesionDeLaPeticion sesion;
     private ObjectProvider<EntregasDelSocio> entregas;
-    private ObjectProvider<CU161Sucursales> cu161;
+    private ObjectProvider<CU168Sucursales> cu168;
     private ObjectProvider<FotosDelProducto> fotos;
     private ObjectProvider<ImagenesDeLaTienda> imagenes;
 
@@ -45,12 +45,12 @@ public abstract class RutasDeEntregasYSucursales implements SociosApi {
     public void conEntregas(
             SesionDeLaPeticion sesion,
             ObjectProvider<EntregasDelSocio> entregas,
-            ObjectProvider<CU161Sucursales> cu161,
+            ObjectProvider<CU168Sucursales> cu168,
             ObjectProvider<FotosDelProducto> fotos,
             ObjectProvider<ImagenesDeLaTienda> imagenes) {
         this.sesion = sesion;
         this.entregas = entregas;
-        this.cu161 = cu161;
+        this.cu168 = cu168;
         this.fotos = fotos;
         this.imagenes = imagenes;
     }
@@ -60,31 +60,31 @@ public abstract class RutasDeEntregasYSucursales implements SociosApi {
         return sesion.permisos().contains("PUBLICIDAD_ANUNCIANTES");
     }
 
-    // ------------------------------------------------------------------ CU-160
+    // ------------------------------------------------------------------ CU-167
 
     @Override
     @Permiso("PORTAL_SOCIO")
     public ResponseEntity<VentaDelSocio> confirmarEntregaDeVenta(
             UUID socioId, UUID compraId, UUID idempotencyKey, EntradaConfirmacionDeEntrega cuerpo) {
-        Traza.marcarCasoDeUso("CU-160", compraId.toString());
+        Traza.marcarCasoDeUso("CU-167", compraId.toString());
         return ResponseEntity.ok(MapeoDeVentas.venta(entregas.getObject()
                 .confirmar(socioId, compraId, cuerpo.getCodigo(), idempotencyKey.toString(), sesion.actual())));
     }
 
-    // ------------------------------------------------------------------ CU-161
+    // ------------------------------------------------------------------ CU-168
 
     @Override
     @Permiso("PORTAL_SOCIO")
     public ResponseEntity<ListaDeSucursales> listarSucursalesDelPortal(UUID socioId) {
-        Traza.marcarCasoDeUso("CU-161", "listar");
-        return ResponseEntity.ok(MapeoDeSucursales.lista(cu161.getObject().delPortal(socioId, sesion.actual())));
+        Traza.marcarCasoDeUso("CU-168", "listar");
+        return ResponseEntity.ok(MapeoDeSucursales.lista(cu168.getObject().delPortal(socioId, sesion.actual())));
     }
 
     @Override
     @Permiso("PORTAL_SOCIO")
     public ResponseEntity<Sucursal> crearSucursal(UUID socioId, UUID idempotencyKey, EntradaSucursal cuerpo) {
-        Traza.marcarCasoDeUso("CU-161", "crear");
-        var s = cu161.getObject()
+        Traza.marcarCasoDeUso("CU-168", "crear");
+        var s = cu168.getObject()
                 .crear(socioId, MapeoDeSucursales.datos(cuerpo), idempotencyKey.toString(), sesion.actual());
         return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeSucursales.sucursal(s));
     }
@@ -93,9 +93,9 @@ public abstract class RutasDeEntregasYSucursales implements SociosApi {
     @Permiso("PORTAL_SOCIO")
     public ResponseEntity<Sucursal> editarSucursal(
             UUID socioId, UUID sucursalId, UUID idempotencyKey, EntradaEdicionDeSucursal cuerpo) {
-        Traza.marcarCasoDeUso("CU-161", "editar");
+        Traza.marcarCasoDeUso("CU-168", "editar");
         boolean activa = cuerpo.getEstado() == EntradaEdicionDeSucursal.EstadoEnum.ACTIVA;
-        return ResponseEntity.ok(MapeoDeSucursales.sucursal(cu161.getObject()
+        return ResponseEntity.ok(MapeoDeSucursales.sucursal(cu168.getObject()
                 .editar(socioId, sucursalId, MapeoDeSucursales.datos(cuerpo), activa, sesion.actual())));
     }
 

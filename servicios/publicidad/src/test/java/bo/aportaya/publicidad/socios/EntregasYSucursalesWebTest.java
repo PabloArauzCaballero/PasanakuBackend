@@ -22,7 +22,7 @@ import bo.aportaya.publicidad.aplicacion.ImagenesDeLaTienda;
 import bo.aportaya.publicidad.aplicacion.ImagenesDeLaTienda.Imagen;
 import bo.aportaya.publicidad.dominio.HorarioDeAtencion;
 import bo.aportaya.publicidad.dominio.Sucursal;
-import bo.aportaya.publicidad.socios.aplicacion.CU161Sucursales;
+import bo.aportaya.publicidad.socios.aplicacion.CU168Sucursales;
 import bo.aportaya.publicidad.socios.aplicacion.EntregasDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.FotosDelProducto;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
@@ -48,7 +48,7 @@ import org.springframework.test.web.servlet.request.AbstractMockHttpServletReque
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
-/** CU-160, CU-161 y CU-147 6 · el contrato HTTP del portal (3.0.0) y su matriz negativa. Casos de uso DOBLES. */
+/** CU-167, CU-168 y CU-147 6 · el contrato HTTP del portal (3.0.0) y su matriz negativa. Casos de uso DOBLES. */
 @PruebaWeb(SociosController.class)
 class EntregasYSucursalesWebTest {
 
@@ -69,7 +69,7 @@ class EntregasYSucursalesWebTest {
     private EntregasDelSocio entregas;
 
     @MockitoBean
-    private CU161Sucursales cu161;
+    private CU168Sucursales cu168;
 
     @MockitoBean
     private FotosDelProducto fotos;
@@ -104,8 +104,8 @@ class EntregasYSucursalesWebTest {
                 null);
         when(entregas.confirmar(eq(SOCIO), eq(ID), eq("1234 5678"), eq(CLAVE), any()))
                 .thenReturn(venta)
-                .thenThrow(new ErrorDeNegocio(CodigoError.de(160, 2), "No coincide.", Map.of("intentosRestantes", 4)))
-                .thenThrow(ErrorDeSocio.rolInsuficiente("AP-CU160-06"))
+                .thenThrow(new ErrorDeNegocio(CodigoError.de(167, 2), "No coincide.", Map.of("intentosRestantes", 4)))
+                .thenThrow(ErrorDeSocio.rolInsuficiente("AP-CU167-06"))
                 .thenThrow(ErrorDeSocio.noEncontrado());
         String cuerpo = "{\"codigo\":\"1234 5678\"}";
         mvc.perform(json(post(ENTREGA), cuerpo).with(portal()))
@@ -114,11 +114,11 @@ class EntregasYSucursalesWebTest {
                 .andExpect(jsonPath("$.comprador").value("Cliente de AportaYa"));
         mvc.perform(json(post(ENTREGA), cuerpo).with(portal()))
                 .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.codigo").value("AP-CU160-02"))
+                .andExpect(jsonPath("$.codigo").value("AP-CU167-02"))
                 .andExpect(jsonPath("$.detalle.intentosRestantes").value(4));
         mvc.perform(json(post(ENTREGA), cuerpo).with(portal()))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.codigo").value("AP-CU160-06"));
+                .andExpect(jsonPath("$.codigo").value("AP-CU167-06"));
         mvc.perform(json(post(ENTREGA), cuerpo).with(portal())).andExpect(status().isNotFound());
         for (String malo : List.of("{}", "{\"codigo\":\"1\"}", "{\"codigo\":\"12345678\",\"otro\":1}")) {
             mvc.perform(json(post(ENTREGA), malo).with(portal())).andExpect(status().isBadRequest());
@@ -144,9 +144,9 @@ class EntregasYSucursalesWebTest {
                 new BigDecimal("-68.133600"),
                 new HorarioDeAtencion(List.of(new HorarioDeAtencion.Tramo(1, "08:30", "12:30"))),
                 true);
-        when(cu161.crear(eq(SOCIO), any(), eq(CLAVE), any())).thenReturn(s);
-        when(cu161.editar(eq(SOCIO), eq(ID), any(), eq(false), any())).thenReturn(s);
-        when(cu161.delPortal(eq(SOCIO), any())).thenReturn(List.of(s));
+        when(cu168.crear(eq(SOCIO), any(), eq(CLAVE), any())).thenReturn(s);
+        when(cu168.editar(eq(SOCIO), eq(ID), any(), eq(false), any())).thenReturn(s);
+        when(cu168.delPortal(eq(SOCIO), any())).thenReturn(List.of(s));
         String ruta = RAIZ + "/sucursales";
         mvc.perform(json(post(ruta), "{" + DATOS + "}").with(portal()))
                 .andExpect(status().isCreated())
@@ -230,6 +230,6 @@ class EntregasYSucursalesWebTest {
             mvc.perform(ruta.get().with(Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_ANUNCIANTES")))
                     .andExpect(status().isForbidden());
         }
-        verifyNoInteractions(entregas, cu161, fotos, imagenes);
+        verifyNoInteractions(entregas, cu168, fotos, imagenes);
     }
 }

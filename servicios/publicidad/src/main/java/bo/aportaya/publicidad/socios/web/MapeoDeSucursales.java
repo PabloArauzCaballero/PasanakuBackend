@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
 
-/** CU-161 · la sucursal al contrato y de vuelta. Las coordenadas viajan como cadena con seis decimales. */
+/** CU-168 · la sucursal al contrato y de vuelta. Las coordenadas viajan como cadena con seis decimales. */
 public final class MapeoDeSucursales {
 
     private static final int DECIMALES = 6;

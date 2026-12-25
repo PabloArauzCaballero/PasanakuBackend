@@ -84467,7 +84467,7 @@
    },
    "operaciones": [
     {
-     "casoDeUso": "CU-160",
+     "casoDeUso": "CU-167",
      "titulo": "Entregar una compra con un código de un solo uso",
      "endpoints": []
     }
@@ -84842,12 +84842,12 @@
      ]
     },
     {
-     "casoDeUso": "CU-160",
+     "casoDeUso": "CU-167",
      "titulo": "Entregar una compra con un código de un solo uso",
      "endpoints": []
     },
     {
-     "casoDeUso": "CU-161",
+     "casoDeUso": "CU-168",
      "titulo": "Administrar las sucursales del socio",
      "endpoints": []
     }
@@ -84969,7 +84969,7 @@
      ]
     },
     {
-     "casoDeUso": "CU-160",
+     "casoDeUso": "CU-167",
      "titulo": "Entregar una compra con un código de un solo uso",
      "endpoints": []
     }
@@ -88502,7 +88502,7 @@
      "endpoints": []
     },
     {
-     "casoDeUso": "CU-162",
+     "casoDeUso": "CU-169",
      "titulo": "Guardar publicaciones de la tienda",
      "endpoints": []
     }
@@ -88614,7 +88614,7 @@
    },
    "operaciones": [
     {
-     "casoDeUso": "CU-162",
+     "casoDeUso": "CU-169",
      "titulo": "Guardar publicaciones de la tienda",
      "endpoints": []
     }
@@ -88763,10 +88763,11 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "el vínculo entre un usuario y el socio comercial al que representa, ACTIVO o REVOCADO, con quién lo registró.\n\nPara qué sirve: es el control a nivel de objeto (BOLA) de la confirmación de entrega: solo un representante activo del socio dueño de la compra la confirma; cualquier otra persona recibe 404.",
-    "porQue": "el modelo no tenía cómo decir qué persona actúa por un comercio; confiar en un rol genérico dejaría que cualquier aliado confirme compras de otro."
+    "porQue": "el modelo no tenía cómo decir qué persona actúa por un comercio; confiar en un rol genérico dejaría que cualquier aliado confirme compras de otro.\n\n- version: sube con cada cambio de rol o de acceso (R-PUB-22). Vacía en las filas anteriores a esa regla: vale 0.\n- version_difundida: la última versión que se avisó a los demás servicios con publicidad.miembro_de_socio_actualizado. El chat arma con ese aviso quién atiende a cada negocio ([[ADR-070 Servicio conversaciones]])."
    },
    "reglas": [
-    "uq_representante_socio_usuario"
+    "uq_representante_socio_usuario",
+    "ix_representante_socio_sin_difundir"
    ],
    "columnas": [
     {
@@ -89025,12 +89026,12 @@
      ]
     },
     {
-     "casoDeUso": "CU-160",
+     "casoDeUso": "CU-167",
      "titulo": "Entregar una compra con un código de un solo uso",
      "endpoints": []
     },
     {
-     "casoDeUso": "CU-161",
+     "casoDeUso": "CU-168",
      "titulo": "Administrar las sucursales del socio",
      "endpoints": []
     }
@@ -90207,7 +90208,7 @@
      "endpoints": []
     },
     {
-     "casoDeUso": "CU-161",
+     "casoDeUso": "CU-168",
      "titulo": "Administrar las sucursales del socio",
      "endpoints": []
     }
@@ -90413,7 +90414,7 @@
      ]
     },
     {
-     "casoDeUso": "CU-161",
+     "casoDeUso": "CU-168",
      "titulo": "Administrar las sucursales del socio",
      "endpoints": []
     }

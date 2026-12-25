@@ -2239,7 +2239,7 @@ DECLARE
       -- CU-90: quien postula crea y ve SU solicitud. Sin esto, postular a organizador
       -- violaba la politica de fila con un 500 para el propio titular.
       'solicitud_organizador',
-      -- E3 (CU-162): los guardados de la tienda son de quien los guarda y de nadie mas.
+      -- E3 (CU-169): los guardados de la tienda son de quien los guarda y de nadie mas.
       'publicacion_guardada'];
   -- Solo LECTURA para el titular. El titular ve su fila de `organizador` (para saber si
   -- esta habilitado), su fila de `participante` y los movimientos de su billetera, pero
@@ -5110,7 +5110,7 @@ ALTER TABLE publicidad.publicacion_imagen
   EXCLUDE USING btree (publicacion_comercial_id WITH =, orden WITH =) WHERE (quitada_en IS NULL)
   DEFERRABLE INITIALLY DEFERRED;
 
--- R-PUB-19 · un guardado por persona y publicacion (E3, CU-162). Quitarlo es una baja logica; guardar de nuevo la revive.
+-- R-PUB-19 · un guardado por persona y publicacion (E3, CU-169). Quitarlo es una baja logica; guardar de nuevo la revive.
 ALTER TABLE publicidad.publicacion_guardada DROP CONSTRAINT IF EXISTS uq_publicacion_guardada_persona;
 ALTER TABLE publicidad.publicacion_guardada
   ADD CONSTRAINT uq_publicacion_guardada_persona UNIQUE (usuario_id, publicacion_comercial_id);
@@ -5118,7 +5118,7 @@ ALTER TABLE publicidad.publicacion_guardada
 CREATE INDEX IF NOT EXISTS ix_publicacion_guardada_lista
   ON publicidad.publicacion_guardada (usuario_id, guardada_en DESC, id DESC) WHERE quitada_en IS NULL;
 
--- R-PUB-20 · un codigo de entrega vigente por compra (E3, CU-160); usado o anulado es terminal.
+-- R-PUB-20 · un codigo de entrega vigente por compra (E3, CU-167); usado o anulado es terminal.
 ALTER TABLE publicidad.codigo_de_entrega DROP CONSTRAINT IF EXISTS ck_codigo_de_entrega_vigencia;
 ALTER TABLE publicidad.codigo_de_entrega DROP CONSTRAINT IF EXISTS ck_codigo_de_entrega_cierre;
 ALTER TABLE publicidad.codigo_de_entrega DROP CONSTRAINT IF EXISTS ck_codigo_de_entrega_hash;
@@ -5149,7 +5149,31 @@ CREATE TRIGGER tg_codigo_de_entrega_terminal
   BEFORE UPDATE ON publicidad.codigo_de_entrega
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_codigo_terminal();
 
--- R-PUB-21 · nadie cobra sin el codigo de quien compro (E3, CU-160). Las confirmadas antes de esta regla no se tocan: el
+-- R-PUB-22 · la version de un vinculo (E3, CU-145): el que consume el aviso se queda con la mayor. La pone la base para que
+-- ningun camino de escritura (portal, operador, semilla) cambie un rol sin avisar.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_version_de_miembro() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    NEW.version := 1;
+    NEW.version_difundida := NULL;
+  ELSIF NEW.rol IS DISTINCT FROM OLD.rol OR NEW.estado IS DISTINCT FROM OLD.estado THEN
+    NEW.version := coalesce(OLD.version, 0) + 1;
+  ELSIF NEW.version IS DISTINCT FROM OLD.version THEN
+    RAISE EXCEPTION 'R-PUB-22: la version del vinculo % solo sube con un cambio de rol o de acceso', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_representante_socio_version ON publicidad.representante_socio_comercial;
+CREATE TRIGGER tg_representante_socio_version
+  BEFORE INSERT OR UPDATE ON publicidad.representante_socio_comercial
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_version_de_miembro();
+
+CREATE INDEX IF NOT EXISTS ix_representante_socio_sin_difundir
+  ON publicidad.representante_socio_comercial (id)
+  WHERE rol IS NOT NULL AND (version_difundida IS NULL OR version_difundida < coalesce(version, 0));
+
+-- R-PUB-21 · nadie cobra sin el codigo de quien compro (E3, CU-167). Las confirmadas antes de esta regla no se tocan: el
 -- trigger mira la TRANSICION.
 CREATE OR REPLACE FUNCTION publicidad.fn_pub_entrega_con_codigo() RETURNS trigger AS $$
 BEGIN

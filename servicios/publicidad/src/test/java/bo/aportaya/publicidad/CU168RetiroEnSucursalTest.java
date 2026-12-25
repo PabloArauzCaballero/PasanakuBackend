@@ -8,8 +8,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** CU-161 visto desde la compra (CU-139): donde se retira, contra PostgreSQL real con el rol del servicio. */
-class CU161RetiroEnSucursalTest extends BaseDeCompras {
+/** CU-168 visto desde la compra (CU-139): donde se retira, contra PostgreSQL real con el rol del servicio. */
+class CU168RetiroEnSucursalTest extends BaseDeCompras {
 
     @Test
     @DisplayName(

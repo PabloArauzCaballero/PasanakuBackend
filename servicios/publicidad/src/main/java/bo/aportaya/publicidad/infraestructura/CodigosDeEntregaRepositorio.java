@@ -7,7 +7,7 @@ import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
 
 /**
- * {@code codigo_de_entrega} (CU-160, R-PUB-20): un codigo vigente por compra. Quien llama ya bloqueo la compra, asi que
+ * {@code codigo_de_entrega} (CU-167, R-PUB-20): un codigo vigente por compra. Quien llama ya bloqueo la compra, asi que
  * emitir, contar un intento y usar no se cruzan; la unicidad y el cierre terminal los sostiene ademas la base.
  */
 @Component

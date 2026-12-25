@@ -6,7 +6,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.EntradaCompra;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.Vista;
-import bo.aportaya.publicidad.aplicacion.CU160EntregarConCodigo;
+import bo.aportaya.publicidad.aplicacion.CU167EntregarConCodigo;
 import bo.aportaya.publicidad.consumo.ConsumidorDeLiberacionesKafka;
 import bo.aportaya.publicidad.infraestructura.CodigosDeEntregaRepositorio;
 import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio;
@@ -45,7 +45,7 @@ abstract class BaseDeCompras extends BaseDeLaTienda {
                 datos,
                 new CompraAAliadoRepositorio(),
                 nucleo,
-                new CU160EntregarConCodigo(new CodigosDeEntregaRepositorio(), SECRETO, Duration.ofMinutes(10), 5),
+                new CU167EntregarConCodigo(new CodigosDeEntregaRepositorio(), SECRETO, Duration.ofMinutes(10), 5),
                 new SucursalesRepositorio(),
                 transaccion.getTransactionManager(),
                 Reloj.delSistema(),
@@ -75,7 +75,7 @@ abstract class BaseDeCompras extends BaseDeLaTienda {
                 contextoDe(comprador));
     }
 
-    /** El codigo que quien compro pide en su app cuando tiene el producto (CU-160). */
+    /** El codigo que quien compro pide en su app cuando tiene el producto (CU-167). */
     String codigoDe(Vista compra) {
         return cu139.emitirCodigo(compra.compraId(), contextoDe(comprador)).codigo();
     }

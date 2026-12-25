@@ -128,7 +128,7 @@
     "rechazo": {
       "estado": 404,
       "cuerpo": {
-        "codigo": "AP-CU161-03",
+        "codigo": "AP-CU168-03",
         "mensaje": "Nombre repetido",
         "detalle": {},
         "trazaId": "traza-editarSucursal-rechazo"

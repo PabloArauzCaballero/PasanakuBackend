@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
 
-/** {@code publicacion_guardada} (CU-162, R-PUB-19). La politica de fila ya limita a la persona; el filtro lo repite. */
+/** {@code publicacion_guardada} (CU-169, R-PUB-19). La politica de fila ya limita a la persona; el filtro lo repite. */
 @Component
 public class GuardadosRepositorio {
 

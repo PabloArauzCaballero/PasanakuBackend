@@ -70,20 +70,20 @@ abstract class RutasDeComprasAAliados extends RutasDeResenasYSugerencias {
     @Permiso("PARTICIPANTE")
     public ResponseEntity<SalidaCompra> confirmarEntregaDeCompra(
             UUID compraId, UUID idempotencyKey, EntradaConfirmacionDeEntrega cuerpo) {
-        Traza.marcarCasoDeUso("CU-160", compraId.toString());
+        Traza.marcarCasoDeUso("CU-167", compraId.toString());
         String codigo = cuerpo == null ? null : cuerpo.getCodigo();
         return ResponseEntity.ok(salida(cu139.getObject()
                 .confirmarEntrega(compraId, codigo, idempotencyKey.toString(), sesionDeCompras.actual())));
     }
 
     /**
-     * CU-160 · el codigo de un solo uso. Con Idempotency-Key se rechaza: el filtro de la plataforma guardaria la respuesta,
+     * CU-167 · el codigo de un solo uso. Con Idempotency-Key se rechaza: el filtro de la plataforma guardaria la respuesta,
      * y con ella el codigo en claro (regla 90.2.9). El filtro solo guarda un 2xx, asi que el 400 no deja nada.
      */
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<CodigoDeEntrega> emitirCodigoDeEntrega(UUID compraId) {
-        Traza.marcarCasoDeUso("CU-160", compraId.toString());
+        Traza.marcarCasoDeUso("CU-167", compraId.toString());
         if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes pedido
                 && pedido.getRequest().getHeader("Idempotency-Key") != null) {
             throw new ConstraintViolationException("Idempotency-Key no se admite aca", Set.of());

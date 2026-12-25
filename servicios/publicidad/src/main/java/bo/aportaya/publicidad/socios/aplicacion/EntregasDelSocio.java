@@ -9,7 +9,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 /**
- * CU-160 · el negocio confirma una entrega desde su portal. Quien puede: ADMIN o VENTAS de ESE negocio, sobre una compra
+ * CU-167 · el negocio confirma una entrega desde su portal. Quien puede: ADMIN o VENTAS de ESE negocio, sobre una compra
  * de ESE negocio; se decide dentro de la transaccion que usa el codigo. Una compra ajena es 404, igual que inexistente.
  */
 @Service
@@ -31,7 +31,7 @@ public class EntregasDelSocio {
             if (!socioDeLaCompra.equals(socioId)) {
                 throw ErrorDeSocio.noEncontrado();
             }
-            rol.exigir(PermisoDelSocio.VENTAS_ENTREGAR, "AP-CU160-06");
+            rol.exigir(PermisoDelSocio.VENTAS_ENTREGAR, "AP-CU167-06");
         });
         return ventas.una(socioId, compraId, ctx);
     }

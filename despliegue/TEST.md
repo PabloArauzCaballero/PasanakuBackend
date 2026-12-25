@@ -826,6 +826,8 @@ Plan y evidencia: `docs/trabajo/2026-12-12-l4-config-despliegue/`.
 | Variable | La lee | ¿Secreta? | Valor en TEST | Sin ella / mal cargada |
 | --- | --- | --- | --- | --- |
 | `URL_BACKOFFICE` | `identidad` (`EmisorDeInvitaciones`) | no | la URL pública del backoffice de TEST, `https://…` (la misma que publica Traefik para el front `backoffice`) | **identidad no arranca** (sin `:-`, Coolify la pide): vacía, que no sea http(s) o en `localhost` → «aportaya.acceso.url-backoffice (URL_BACKOFFICE) …». Como identidad va en la primera ola, ningún otro servicio valida tokens. Antes, el enlace de invitación del operador salía con `http://localhost:4200` |
+| `PUBLICIDAD_ENTREGA_PEPPER` | `publicidad` (CU-167) | **sí** | 32 caracteres o más, al azar: `openssl rand -hex 32` | publicidad arranca, pero pedir o confirmar un código de entrega responde 503 `AP-CU167-05`: nadie puede entregar y las compras vuelven al cliente a los 7 días. Cambiarla solo anula los códigos vigentes (10 minutos) |
+| `PORTAL_SOCIOS_URL` | `identidad` | no | la URL pública del portal del socio, `https://…` | el enlace de invitación al portal sale vacío |
 | `NOTIFICACIONES_CORREO_PROVEEDOR` | `notificaciones` (`ConfiguracionDeCorreo`) | no | `gmail_api` para que salga correo de verdad; por omisión `simulado` | `simulado`: no sale ningún correo y la fila `CORREO_GMAIL_API` no enruta (los avisos por CORREO no se crean). Un valor distinto de `simulado`/`gmail_api` → **notificaciones no arranca** |
 | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | `identidad` y, desde L4, también `notificaciones` | **sí** (las tres) | las mismas que ya usa identidad (cliente OAuth de Google con alcance `https://www.googleapis.com/auth/gmail.send`) | con `gmail_api` y alguna vacía → **notificaciones no arranca** y el error nombra la variable (nunca el valor). Refresh token revocado → los envíos quedan con `CREDENCIAL_RECHAZADA` y, tras 5 intentos, en cola muerta |
 | `GMAIL_FROM_EMAIL` | `identidad` y `notificaciones` | no | la cuenta de Gmail dueña del refresh token | con `gmail_api`, vacía o que no sea una dirección → **notificaciones no arranca** |
@@ -897,3 +899,28 @@ Prometheus guarda 15 días o 2 GB, lo que se cumpla primero.
 
 **Comprobar después del despliegue.** `grafana` y `alarmas` sanos (`alarmas` tarda hasta tres minutos); los cuatro tableros con datos;
 y en el log de `alarmas`, una línea por vuelta sin errores. Los umbrales son **provisorios** (`apto_produccion: false`).
+## El portal del socio, por primera vez (2026-12-25)
+
+El portal (`apps/portal-socios`) tiene su Dockerfile y su bloque en `scripts/generar_compose.py`, que escribe
+`despliegue/coolify/portal-socios.yml`. **Todavía no se desplegó.** El orden importa (ver «Dos cosas de Coolify que
+cuestan caro»):
+
+1. Cargar `PUBLICIDAD_ENTREGA_PEPPER` y `PORTAL_SOCIOS_URL` en las variables de `aportaya-api`.
+2. Instalar en el host la versión nueva de `despliegue/host/reconstruir-si-cambio.sh`: construye `aportaya/portal-socios:test`.
+   A mano:
+
+   ```bash
+   cd /opt/aportaya/repo && /opt/aportaya/bin/generar-clientes.sh
+   docker build -f apps/portal-socios/docker/Dockerfile.portal-socios \
+     --build-arg CONF_NGINX=apps/portal-socios/docker/nginx.desplegado.conf -t aportaya/portal-socios:test .
+   ```
+3. Crear en Coolify la aplicación `aportaya-portal-socios` con ese compose y su dominio, el mismo de `PORTAL_SOCIOS_URL`.
+4. Comprobar: la página abre, `/api/v1/socios/mios` sin sesión responde 401 y en «Chats con clientes» dice «Mensajes en vivo».
+
+Las fotos de los productos de demostración se copian una vez al almacén, con el `mc` que ya apunta al MinIO de TEST:
+
+```bash
+for n in almacen tecnologia hogar; do
+  mc cp --attr Content-Type=image/png herramientas/iconos-3d/maestros/$n.png <alias>/aportaya-archivos/demo/$n
+done
+```
