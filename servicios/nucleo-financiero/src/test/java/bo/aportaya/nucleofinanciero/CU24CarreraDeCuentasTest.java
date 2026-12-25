@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento.EntradaAsiento;
 import bo.aportaya.nucleofinanciero.dominio.OrigenAsiento;
 import bo.aportaya.nucleofinanciero.dominio.Partida;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,23 +14,46 @@ import java.util.UUID;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
+import java.util.function.Function;
+import javax.sql.DataSource;
+import org.jooq.DSLContext;
+import org.jooq.SQLDialect;
+import org.jooq.impl.DSL;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
+import org.springframework.transaction.support.TransactionTemplate;
 
-/** CU-24 · Los asientos que tocan las mismas dos cuentas en orden contrario, a la vez. */
+/** CU-24 · Los asientos que tocan las mismas dos cuentas en orden contrario, a la vez y con el rol real de la base. */
 class CU24CarreraDeCuentasTest extends BaseDeCU24 {
 
     private static final int POR_LADO = 4;
     private static final int VUELTAS = 10;
     private static final BigDecimal UNO = new BigDecimal("1.00");
 
+    private static DSLContext comoElServicio;
+    private static TransactionTemplate enSuTransaccion;
+
     private String personas;
     private String grupos;
 
+    @BeforeAll
+    static void conSuRol() {
+        DataSource fuente = ComoElServicio.conRol("svc_nucleo_financiero");
+        comoElServicio = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
+        enSuTransaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
+    }
+
+    private <T> T comoServicio(Function<DSLContext, T> que) {
+        return enSuTransaccion.execute(e -> new Datos(comoElServicio).conContexto(comoSistema(), que::apply));
+    }
+
     /** Personas a grupos es una transferencia; grupos a personas, un reembolso; el tercero reversa lo que asienta. */
     private void asentar(String debe, String haber, boolean yReversar) {
-        var salida = transaccion.execute(e -> registrar.ejecutar(
-                dsl,
+        var salida = comoServicio(tx -> registrar.ejecutar(
+                tx,
                 new EntradaAsiento(
                         OrigenAsiento.AJUSTE,
                         UUID.randomUUID(),
@@ -36,7 +61,7 @@ class CU24CarreraDeCuentasTest extends BaseDeCU24 {
                         "carrera"),
                 comoSistema()));
         if (yReversar) {
-            transaccion.execute(e -> registrar.reversar(dsl, salida.asientoId(), "carrera", comoSistema()));
+            comoServicio(tx -> registrar.reversar(tx, salida.asientoId(), "carrera", comoSistema()));
         }
     }
 
