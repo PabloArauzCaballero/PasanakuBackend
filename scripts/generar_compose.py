@@ -211,6 +211,8 @@ DE_DESARROLLO = {
     "REEMBOLSO_DE_OTROS_CANALES_HABILITADO": "false",
     # conversaciones · con la cuenta suspendida se pide ayuda a soporte. Apagado: CU-134 A-4 (Pablo, 2026-11-26) no lo permite.
     "CUENTA_SUSPENDIDA_PIDE_SOPORTE": "false",
+    # auditoria · cuantos tableros propios puede guardar cada persona (CU-240); el mismo valor que su application.yml.
+    "TABLEROS_POR_PERSONA": "30",
     # nucleo-financiero · consumo de socios (MKT Ola 2 L2, decision B): asienta en el mayor el pago al socio, su retiro y la
     # reversa. ENCENDIDO en desarrollo (igual que application-local.yml); sin el, esos eventos no llegan al mayor.
     "CONSUMO_DE_SOCIOS_HABILITADO": "true",
@@ -691,6 +693,8 @@ DE_ENTORNO = {
     # conversaciones · con la cuenta suspendida se pide ayuda a soporte . Apagado en TEST y en produccion: CU-134 A-4
     # (Pablo, 2026-11-26) deja bloqueado reclamar. Encenderlo lo decide el usuario.
     "CUENTA_SUSPENDIDA_PIDE_SOPORTE": "${CUENTA_SUSPENDIDA_PIDE_SOPORTE:-false}",
+    # auditoria · cuantos tableros propios puede guardar cada persona (CU-240); el mismo valor que su application.yml.
+    "TABLEROS_POR_PERSONA": "${TABLEROS_POR_PERSONA:-30}",
     # identidad · el telefono de un integrante para su grupo: APAGADO por omision en TEST y produccion (condicion 210).
     "CONTACTO_EN_GRUPO_HABILITADO": "${CONTACTO_EN_GRUPO_HABILITADO:-false}",
     # MKT Ola 2 (CU-149, D4, ADR-065 §2): retiros del socio APAGADOS por omision en todo entorno del compose de Coolify

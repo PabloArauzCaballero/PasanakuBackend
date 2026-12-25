@@ -72768,7 +72768,7 @@
     "modulo": "nucleo-financiero",
     "cu": "CU-174",
     "proposito": "Fuerza la consulta al banco de una orden de recarga (tesoreria)",
-    "explicacionNegocio": "[CONTRATO] Exige RECARGA_ACREDITAR. Tesoreria (que no tiene que ser la titular) fuerza la consulta al banco sin esperar a la consulta automatica. Nunca acredita por su cuenta: solo si el banco confirma el pago por el importe exacto. Es idempotente por la orden: si dos confirmaciones llegan juntas, una acredita y la otra encuentra la orden ya acreditada — la red duplica, y eso no puede duplicar el saldo. Si el banco todavia no confirma, responde 422 AP-CU10-05 y la orden sigue pendiente.",
+    "explicacionNegocio": "[CONTRATO] Exige RECARGA_ACREDITAR. Tesoreria (que no tiene que ser la titular) fuerza la consulta al banco sin esperar a la consulta automatica. Nunca acredita por su cuenta: solo si el banco confirma el pago por el importe exacto; que haya vencido no lo impide (CU-174). Es idempotente por la orden: si dos confirmaciones llegan juntas, una acredita y la otra encuentra la orden ya acreditada — la red duplica, y eso no puede duplicar el saldo. Si el banco todavia no confirma, responde 422 AP-CU10-05 y la orden sigue pendiente.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `acreditarRecarga`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
