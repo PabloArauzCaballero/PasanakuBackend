@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.infraestructura;
 
+import bo.aportaya.publicidad.dominio.VersionDePieza;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
@@ -40,13 +41,17 @@ public class CreativaRepositorio {
      * La pieza, con bloqueo.
      *
      * <p>{@code FOR UPDATE} porque «ya fue revisada» se decide leyendo su estado, y no
-     * hay unico en {@code revision_creativa} que impida dos revisiones simultaneas.
+     * hay unico en {@code revision_creativa} que impida dos revisiones simultaneas. Y porque lo que se aprueba es el
+     * contenido leido aca: hasta el commit nadie lo puede editar.
      */
     public Optional<Pieza> bloqueada(DSLContext dsl, UUID id) {
         return dsl.select(
                         DSL.field("id", UUID.class),
                         DSL.field("anunciante_id", UUID.class),
                         DSL.field("titulo", String.class),
+                        DSL.field("texto", String.class),
+                        DSL.field("url_recurso", String.class),
+                        DSL.field("tipo_recurso", String.class),
                         DSL.field("estado_moderacion", String.class))
                 .from(DSL.table(DSL.name(ESQUEMA, "pieza_creativa")))
                 .where(DSL.field("id", UUID.class).eq(id))
@@ -54,7 +59,11 @@ public class CreativaRepositorio {
                 .fetchOptional(f -> new Pieza(
                         f.get("id", UUID.class),
                         f.get("anunciante_id", UUID.class),
-                        f.get("titulo", String.class),
+                        VersionDePieza.de(
+                                f.get("titulo", String.class),
+                                f.get("texto", String.class),
+                                f.get("url_recurso", String.class),
+                                f.get("tipo_recurso", String.class)),
                         f.get("estado_moderacion", String.class)));
     }
 
@@ -97,5 +106,5 @@ public class CreativaRepositorio {
                 .fetchOptional(f -> f.get("a.usuario_dueno_id", UUID.class));
     }
 
-    public record Pieza(UUID id, UUID anuncianteId, String titulo, String estadoModeracion) {}
+    public record Pieza(UUID id, UUID anuncianteId, String version, String estadoModeracion) {}
 }

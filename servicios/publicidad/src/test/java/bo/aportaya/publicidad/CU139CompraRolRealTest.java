@@ -2,6 +2,7 @@ package bo.aportaya.publicidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -11,6 +12,10 @@ import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras;
 import bo.aportaya.publicidad.infraestructura.MisComprasRepositorio;
 import bo.aportaya.publicidad.infraestructura.SucursalesRepositorio;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
+import bo.aportaya.publicidad.socios.infraestructura.ProductosDelSocioRepositorio;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.UUID;
 import java.util.function.Function;
 import org.jooq.DSLContext;
@@ -52,6 +57,88 @@ class CU139CompraRolRealTest extends BaseDeCompras {
         assertThat(misCompras.listar(null, null, contextoDe(comprador)).items())
                 .singleElement()
                 .satisfies(c -> assertThat(c.compraId()).isEqualTo(compra.compraId()));
+    }
+
+    @Test
+    @DisplayName(
+            "rls: el negocio corrige dos veces y quien compro sigue viendo lo que compro, tambien en compras de antes")
+    void seVeLoQueSeCompro() throws IOException {
+        String titulo = tituloDe(oferta);
+        var deAntes = comprar(UUID.randomUUID().toString(), oferta, "120.00");
+        sinPieza(deAntes.compraId());
+        // Como el dueño del esquema, que es quien corre aplicar.sql.
+        String correccion = correccion();
+        dslFixtura.transaction(t -> t.dsl().execute(correccion));
+        var deAhora = comprar(UUID.randomUUID().toString(), oferta, "120.00");
+
+        for (String nuevo : new String[] {"Segundo titulo", "Tercer titulo"}) {
+            assertThat(corregir(nuevo)).isEqualTo(1);
+            dslFixtura.execute(
+                    """
+                    UPDATE publicidad.pieza_creativa SET estado_moderacion = 'APROBADA'
+                     WHERE id = (SELECT pieza_creativa_id FROM publicidad.publicacion_comercial WHERE id = ?)
+                    """,
+                    oferta);
+            dslFixtura.execute("UPDATE publicidad.publicacion_comercial SET estado = 'PUBLICADA' WHERE id = ?", oferta);
+        }
+        var corregida = comprar(UUID.randomUUID().toString(), oferta, "120.00");
+
+        assertThat(tituloDe(oferta)).isEqualTo("Tercer titulo");
+        assertThat(misCompras.listar(null, null, contextoDe(comprador)).items())
+                .extracting(
+                        c -> c.compraId(), c -> c.titulo(), c -> c.imagenUrl().orElseThrow())
+                .containsExactlyInAnyOrder(
+                        tuple(deAntes.compraId(), titulo, "https://cdn.aportaya.bo/pieza.png"),
+                        tuple(deAhora.compraId(), titulo, "https://cdn.aportaya.bo/pieza.png"),
+                        tuple(corregida.compraId(), "Tercer titulo", "https://cdn.aportaya.bo/otra.png"));
+    }
+
+    @Test
+    @DisplayName("concurrencia: corregir el producto no espera a una compra que se esta cancelando, ni a una de antes")
+    void corregirNoTomaLasCompras() {
+        UUID compra = comprar(UUID.randomUUID().toString(), oferta, "120.00").compraId();
+        sinPieza(compra);
+
+        // Cancelar toma la compra y despues el producto. Si corregir tomara el producto y despues la compra, se
+        // trabarian.
+        transaccion.executeWithoutResult(t -> {
+            dsl.execute("SELECT 1 FROM publicidad.compra_a_aliado WHERE id = ? FOR UPDATE", compra);
+            assertThat(corregir("Corregido mientras se cancela")).isEqualTo(1);
+        });
+        assertThat(tituloDe(oferta)).isEqualTo("Corregido mientras se cancela");
+    }
+
+    private int corregir(String titulo) {
+        return enElServicio.execute(t -> datosDelServicio.conContexto(contextoDe(representante), d -> {
+            d.execute("SET LOCAL lock_timeout = '2s'");
+            return new ProductosDelSocioRepositorio()
+                    .editarContenido(d, socio, oferta, titulo, null, "https://cdn.aportaya.bo/otra.png");
+        }));
+    }
+
+    /** Como quedaron las compras de antes de que se guardara la pieza. */
+    private void sinPieza(UUID compraId) {
+        dslFixtura.execute("UPDATE publicidad.compra_a_aliado SET pieza_creativa_id = NULL WHERE id = ?", compraId);
+    }
+
+    /** La que corre {@code aplicar.sql}. */
+    private static String correccion() throws IOException {
+        Path p = Path.of("").toAbsolutePath();
+        while (!Files.isDirectory(p.resolve("sql/15_infra"))) {
+            p = p.getParent();
+        }
+        return Files.readString(p.resolve("sql/15_infra/correccion_126_pieza_de_la_compra.sql"));
+    }
+
+    private String tituloDe(UUID publicacionId) {
+        return dslFixtura
+                .fetchOne(
+                        """
+                        SELECT c.titulo FROM publicidad.publicacion_comercial p
+                          JOIN publicidad.pieza_creativa c ON c.id = p.pieza_creativa_id WHERE p.id = ?
+                        """,
+                        publicacionId)
+                .get(0, String.class);
     }
 
     @Test

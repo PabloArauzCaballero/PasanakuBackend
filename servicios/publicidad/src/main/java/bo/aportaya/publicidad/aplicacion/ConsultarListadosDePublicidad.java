@@ -4,6 +4,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.publicidad.dominio.VersionDePieza;
 import bo.aportaya.publicidad.infraestructura.ListadosDePublicidadRepositorio;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -94,6 +95,7 @@ public class ConsultarListadosDePublicidad {
                         Optional.ofNullable(p.texto()),
                         p.urlRecurso(),
                         p.tipoRecurso(),
+                        VersionDePieza.de(p.titulo(), p.texto(), p.urlRecurso(), p.tipoRecurso()),
                         p.estadoModeracion(),
                         p.creadaEn()))
                 .toList();
@@ -156,6 +158,7 @@ public class ConsultarListadosDePublicidad {
             Optional<String> texto,
             String urlRecurso,
             String tipoRecurso,
+            String version,
             String estadoModeracion,
             OffsetDateTime creadaEn) {}
 }

@@ -158,6 +158,8 @@ ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS entregada_por UU
 COMMENT ON COLUMN publicidad.compra_a_aliado.entregada_por IS 'qué usuario del negocio la confirmó.';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS intentos_de_cierre INTEGER;
 COMMENT ON COLUMN publicidad.compra_a_aliado.intentos_de_cierre IS 'NULL';
+ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS pieza_creativa_id UUID;
+COMMENT ON COLUMN publicidad.compra_a_aliado.pieza_creativa_id IS 'FK, NULL, IDX';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS proximo_intento_en TIMESTAMPTZ;
 COMMENT ON COLUMN publicidad.compra_a_aliado.proximo_intento_en IS 'NULL';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS sucursal_socio_id UUID;

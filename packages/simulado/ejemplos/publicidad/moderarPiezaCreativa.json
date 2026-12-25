@@ -44,8 +44,8 @@
     "rechazo": {
       "estado": 422,
       "cuerpo": {
-        "codigo": "AP-CU110-01",
-        "mensaje": "Organizador no habilitado",
+        "codigo": "AP-CU112-06",
+        "mensaje": "La operación fue rechazada por la regla AP-CU112-06.",
         "detalle": {},
         "trazaId": "traza-moderarPiezaCreativa-rechazo"
       }

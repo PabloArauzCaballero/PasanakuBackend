@@ -2991,10 +2991,10 @@
             }
           ]
         },
-        "description": "## CU-112 · Un moderador aprueba o rechaza la pieza\n\nExige PUBLICIDAD_MODERAR. Quien subio la pieza no la modera (R-PUB-05), y un rechazo exige motivo.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `moderarPiezaCreativa` |\n| **Ruta** | `POST /api/v1/publicidad/piezas-creativas/{piezaId}/revision` |\n| **Permiso** | `PUBLICIDAD_MODERAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## CU-112 · Un moderador aprueba o rechaza la pieza\n\nExige PUBLICIDAD_MODERAR. Quien subio la pieza no la modera (R-PUB-05), y un rechazo exige motivo. La decision lleva la version que se leyo en listarPiezasCreativas: si el contenido cambio despues, no se registra nada y hay que leerlo de nuevo.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `moderarPiezaCreativa` |\n| **Ruta** | `POST /api/v1/publicidad/piezas-creativas/{piezaId}/revision` |\n| **Permiso** | `PUBLICIDAD_MODERAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `409`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivo\": \"motivo-de-prueba\"\n}",
+          "raw": "{\n  \"versionLeida\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"decision\": \"APROBADA\",\n  \"motivo\": \"motivo-de-prueba\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -3010,7 +3010,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 422];",
+              "const esperadas = [201, 409, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",

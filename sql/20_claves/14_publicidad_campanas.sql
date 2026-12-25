@@ -79,6 +79,11 @@ ALTER TABLE publicidad.compra_a_aliado
   ADD CONSTRAINT fk_compra_a_aliado_entregada_por
   FOREIGN KEY (entregada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE publicidad.compra_a_aliado DROP CONSTRAINT IF EXISTS fk_compra_a_aliado_pieza_creativa_id;
+ALTER TABLE publicidad.compra_a_aliado
+  ADD CONSTRAINT fk_compra_a_aliado_pieza_creativa_id
+  FOREIGN KEY (pieza_creativa_id) REFERENCES publicidad.pieza_creativa (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE publicidad.compra_a_aliado DROP CONSTRAINT IF EXISTS fk_compra_a_aliado_publicacion_comercial_id;
 ALTER TABLE publicidad.compra_a_aliado
   ADD CONSTRAINT fk_compra_a_aliado_publicacion_comercial_id

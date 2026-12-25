@@ -473,6 +473,9 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 -- 2c''-bis) R-PUB-02/03: lo gastado en publicidad, con 4 decimales y contado desde los cargos (una sola vez).
 \ir 15_infra/correccion_topes_de_publicidad.sql
 
+-- 2c'') condicion 126: las compras de antes toman la pieza de su producto (solo donde falta).
+\ir 15_infra/correccion_126_pieza_de_la_compra.sql
+
 -- 2c''') H4.S5.M6: tablas AML/listas/ROS de auditoria a cumplimiento (copia idempotente, antes de las FK).
 \ir 15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql
 

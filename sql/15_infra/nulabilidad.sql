@@ -885,6 +885,7 @@ ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN entregada_por DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN expira_en DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN intentos_de_cierre DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN motivo_cierre DROP NOT NULL;
+ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN pieza_creativa_id DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN proximo_intento_en DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN retencion_id DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN sucursal_socio_id DROP NOT NULL;

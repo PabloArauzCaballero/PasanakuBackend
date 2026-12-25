@@ -200,8 +200,8 @@
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
    "tablas": 43,
    "tablasDeNegocio": 39,
-   "columnas": 390,
-   "relaciones": 81,
+   "columnas": 391,
+   "relaciones": 82,
    "appendOnly": 6,
    "conDatosPersonales": 3,
    "servicio": "publicidad"
@@ -85991,6 +85991,18 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "pieza_creativa_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "pieza_creativa",
+     "negocio": "Referencia por clave foránea a la entidad pieza_creativa.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a pieza_creativa, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "publicidad"
+    },
+    {
      "nombre": "creada_en",
      "tipo": "TIMESTAMPTZ",
      "nulable": false,
@@ -86108,6 +86120,16 @@
       "obligatoria": true
      },
      {
+      "columna": "pieza_creativa_id",
+      "tabla": "pieza_creativa",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_compra_a_aliado_pieza_creativa_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
       "columna": "sucursal_socio_id",
       "tabla": "sucursal_socio",
       "esquema": "publicidad",
@@ -86171,7 +86193,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, publicacion_comercial, socio_comercial, sucursal_socio. La referencian codigo_de_entrega, compra_a_aliado_operacion, resena_compra, sugerencia_socio. Reglas nombradas: ck_compra_a_aliado_moneda, ck_compra_a_aliado_retenida, ix_compra_a_aliado_pendientes, ck_compra_a_aliado_cancelacion, ck_compra_a_aliado_intentos, ix_compra_a_aliado_cancelandose.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, pieza_creativa, publicacion_comercial, socio_comercial, sucursal_socio. La referencian codigo_de_entrega, compra_a_aliado_operacion, resena_compra, sugerencia_socio. Reglas nombradas: ck_compra_a_aliado_moneda, ck_compra_a_aliado_retenida, ix_compra_a_aliado_pendientes, ck_compra_a_aliado_cancelacion, ck_compra_a_aliado_intentos, ix_compra_a_aliado_cancelandose.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -89634,6 +89656,16 @@
      },
      {
       "columna": "pieza_creativa_id",
+      "tabla": "compra_a_aliado",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_compra_a_aliado_pieza_creativa_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "pieza_creativa_id",
       "tabla": "publicacion_imagen",
       "esquema": "publicidad",
       "columnaDestino": "id",
@@ -89664,7 +89696,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de anunciante. La referencian anuncio, publicacion_comercial, publicacion_imagen, revision_creativa. Reglas nombradas: ix_pieza_creativa_busqueda.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de anunciante. La referencian anuncio, compra_a_aliado, publicacion_comercial, publicacion_imagen, revision_creativa. Reglas nombradas: ix_pieza_creativa_busqueda.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
