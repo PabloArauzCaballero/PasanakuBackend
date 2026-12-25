@@ -1,13 +1,13 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 11:36 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 11:37 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
 | 1. Ya fusionada en `dev` | 12 |
 | 2. Aprobada, esperando CI y fusión | 24 |
-| 3. Todavía sin aprobar | 43: 31 en revisión, 5 en trabajo y 7 esperando al usuario |
+| 3. Todavía sin aprobar | 43: 32 en revisión, 3 en trabajo y 8 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 9 |
 | **Total** | **88** |
 
@@ -72,6 +72,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **52** · A quien se retira se le anulan las cuotas futuras y no cae en mora por ellas (E11 `-h9`, sin PR)
 - **56** · Quien aprueba sumar un permiso a un rol ve quiénes lo reciben, y si la lista cambió se vuelve a pedir (E13 `-h9`, sin PR)
 - **58** · Una dependencia caída no hace que Kong deje afuera a un servicio entero (#1018)
+- **64-A** · Reemplazar a un integrante y disolver un grupo quedan apagados hasta estar completos; exigen expediente firme y personas distintas, y el backoffice muestra los grupos trabados (E7, sin PR)
 - **66-A** · A quien se le abre un expediente le llega el aviso con la fecha límite; sin aviso guardado, el plazo no corre ni queda firme (#1065)
 - **70** · Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte; no se revela el motivo si es de prevención de lavado (#1065)
 - **77** · El personal de todos los departamentos, Comercial y Ejecutivo incluidos, puede usar su segundo factor (#1072)
@@ -87,7 +88,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **110** · Un aviso de pago rechazado no acredita (#1090)
 - **113** · Los topes de gasto de los anuncios se cumplen (#998)
 - **115** · El extracto, la retención y el cierre de billetera funcionan con el rol real de la base y con sus frenos (#1091)
-- **116** · Los documentos de identidad los abre solo Cumplimiento (E13 `-h16`, sin PR)
+- **116** · Los documentos de identidad los abre solo Cumplimiento (E13 `-h16` y E7, sin PR)
 - **118** · Un producto aprobado que se corrige puede volver a revisarse y no queda sin venta (#1101)
 - **119** · Los topes diario y mensual se aplican a todas las salidas de dinero (#1095)
 
@@ -100,12 +101,11 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **65** · Registrar o cambiar la cuenta destino de una persona pide código (E2 `-h7`; el servidor es #1073, aprobado)
 - **97** · Un pago al negocio que quedó a mitad se retoma solo cuando `tarifas` vuelve (E3 `-h2`)
 - **111** · Las fotos se guardan sin metadatos (E9, rama de fotos sin subir; el commit va a cambiar)
+- **120** · Solo quien atiende hoy un negocio lee sus chats; al perder el acceso deja de leerlos en segundos, y cada negocio ve solo los suyos (E7, rama nueva)
 
 **En trabajo** (no encontré su PR; le pregunté a cada dueña):
 
 - **35** · El bloqueo por claves malas no deja afuera a la dueña
-- **64-A** · Reemplazar a un integrante y disolver un grupo quedan apagados hasta estar completos; exigen expediente firme y personas distintas, y el backoffice muestra los grupos trabados
-- **120** · Los miembros de un negocio atienden sus chats, y pierden el acceso al ser quitados
 - **121-A** · Los cobros y pagos del ERP emiten su aviso y se muestran «sin asentar»
 - **124** · Un oyente nuevo no se saltea lo publicado antes de su primer arranque
 

@@ -130,7 +130,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 117 | Cada servicio que guarda archivos usa su propia cuenta del almacén, con permiso solo sobre su carpeta | Abierta | #1100, sin revisar. Probada contra un almacén real. Falta sumarle la carpeta `paginas-de-enlaces/`, nueva en la rama de E9. Entra después de TEST | D1 | Producción |
 | 118 | Un producto aprobado que se corrige puede volver a revisarse y no queda sin venta | Abierta | Lo lleva E16; no lo reproduje | E16 | TEST |
 | 119 | Los topes diario y mensual se aplican a todas las salidas de dinero | Abierta | Lo lleva E1, con puesta al día contada en el despliegue; #1095. No lo reproduje | E1 | TEST |
-| 120 | Los miembros de un negocio atienden sus chats, y pierden el acceso al ser quitados | Abierta | Lo lleva E7; no lo reproduje | E7 | TEST |
+| 120 | Solo quien atiende hoy un negocio lee sus chats; al perder el acceso deja de leerlos en segundos, y cada negocio ve solo los suyos | Abierta | E7 la tiene lista sin subir. No lo reproduje | E7 | TEST |
 | 121-A | Los cobros y pagos del ERP emiten su aviso y se muestran «sin asentar» | Abierta | Lo lleva E14; no lo reproduje | E14 | TEST |
 | 121-B | El mayor asienta una sola vez los cobros y pagos del ERP | Abierta | Lo lleva E15; no lo reproduje | E15 | Producción |
 | 123 | Las recargas con dinero real siguen cerradas hasta tener pasarela real, cero órdenes con discrepancia y el reintento de las vencidas | Abierta | Control en `RIESGOS-MAIN.md`, sección 9 | E6 | Producción |
