@@ -28,13 +28,13 @@ Secundarias; el texto oficial lo confirma Contabilidad.
 - Ambigüedades, para Contabilidad: si el decreto ya salió; si la base del IT (3 %) es el total facturado; el método de hoy, antes de cobrar la primera comisión.
 
 ## H1 — Una sola cuenta de impuestos
-**CA:** Dada una factura, cuando se emite, entonces su IVA es el de su fecha. **DoD:** los de abajo. **Estado:** EN CURSO
+**CA:** Dada una factura, cuando se emite, entonces su IVA es el de su fecha. **DoD:** los de abajo. **Estado:** HECHO
 
 ### H1.S1 — Los cambios
-**CA:** neto más impuestos siempre es el total. **DoD:** los de abajo. **Estado:** EN CURSO
+**CA:** neto más impuestos siempre es el total. **DoD:** los de abajo. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | La cuenta | 10,50 da 1,37 por dentro y 1,21 por fuera; suma en 5.001 importes | `*ImpuestosDelImporte*` | TODO |
-| H1.S1.M2 | La factura | Correcta a los dos lados del cambio; un IVA ajeno se rechaza | `*CU32MetodoDelIva*` | TODO |
-| H1.S1.M3 | La consulta | Contabilidad y publicidad la leen; una persona, 403 | `*FacturasController*` | TODO |
-| H1.S1.M4 | Regresión | 0 fallas | cinco corredores y `testBarrido` | TODO |
+| H1.S1.M1 | La cuenta | 10,50 da 1,37 por dentro y 1,21 por fuera; suma en 5.001 importes | `*ImpuestosDelImporte*` | HECHO |
+| H1.S1.M2 | La factura | Correcta a los dos lados del cambio; un IVA ajeno se rechaza | `*CU32MetodoDelIva*` | HECHO |
+| H1.S1.M3 | La consulta | Contabilidad y publicidad la leen; una persona, 403 | `*FacturasController*` | HECHO |
+| H1.S1.M4 | Regresión | 0 fallas | cinco corredores y `testBarrido` | HECHO |
