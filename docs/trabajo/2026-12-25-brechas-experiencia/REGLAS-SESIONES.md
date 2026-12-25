@@ -97,3 +97,19 @@ Un archivo ajeno no se toca: se pide el cambio a su dueña con `send_message` y 
 | E10 | session_017i5ct9eqhGnS8F4JgcFdYF |
 | E11 | session_017i5ctArQVNz4qnnfhruCuz |
 | E12 | session_017i5ct7cbSrz3PiuqGNYVTr |
+
+## Decisiones del usuario del 2026-12-25 (03:44 UTC): «sí a todo lo mas recomendado»
+
+1. Las sesiones pueden subir ramas propias adicionales `claude/<slug>-20261225-h2`, `-h3`… y abrir PR a `dev`. Nunca a `test` ni a `main`.
+2. Fusión más rápida: los PR aprobados por su revisora y con su CI en verde que no compartan archivos con lo que entró después de su base se fusionan seguidos, sin repetir el CI. Si `dev` queda rojo, se frena todo. Dinero, identidad y permisos de base siguen con el control completo. Sin saltear las protecciones de GitHub.
+3. El correo de Gmail de los datos de desarrollo se reemplaza por uno inventado. El historial no se reescribe.
+4. El negocio puede abrir un reclamo antes de los 7 días si el cliente no muestra el código. El dinero queda retenido hasta que resuelva soporte.
+5. Una sola cuenta para cobrar y para retirar.
+6. Comisión cero en el pago por QR.
+7. Segunda confirmación también al pagar una cuota con saldo.
+8. Corrección de una factura de publicidad ya pagada: saldo a favor para el mes siguiente.
+9. Nivel BASICO de identidad para el representante del negocio.
+10. Avisos comerciales: ninguno de 20:00 a 09:00 y hasta 2 cada 7 días.
+11. Las inversiones no se abren a la gente hasta resolver el rescate.
+
+Sigue abierto: días de espera al cambiar la cuenta de destino, vencimiento y devengo de la factura de publicidad, asientos por definir con Contabilidad, y el pase a TEST, que se pide aparte.
