@@ -105,13 +105,15 @@ public class BilleteraController extends RutasDeRetirosPropios {
     @Permiso("BILLETERA_VER")
     @PermisoAlternativo({"BILLETERA_VER_TERCEROS"})
     @PermitidoEnRestriccion // CU-134: como consultarCuentaPropia
-    public ResponseEntity<SaldoBilletera> consultarSaldo(UUID cuentaId) {
+    public ResponseEntity<SaldoBilletera> consultarSaldo(UUID cuentaId, Boolean soloLibro) {
         Traza.marcarCasoDeUso("CU-13", cuentaId.toString());
         // D2: la cuenta ajena exige el permiso. En una sesion restringida no vale: solo la propia, para pagar lo que
         // debe.
         var delegado = !sesion.restringida() && sesion.permisos().contains("BILLETERA_VER_TERCEROS");
-        return ResponseEntity.ok(
-                MapeoDeBilletera.saldo(saldos.ejecutar(cuentaId, sesion.actual(), delegado, OrigenDeLaPeticion.ip())));
+        var salida = Boolean.TRUE.equals(soloLibro)
+                ? saldos.soloLibro(cuentaId, sesion.actual(), delegado, OrigenDeLaPeticion.ip())
+                : saldos.ejecutar(cuentaId, sesion.actual(), delegado, OrigenDeLaPeticion.ip());
+        return ResponseEntity.ok(MapeoDeBilletera.saldo(salida));
     }
 
     @Override

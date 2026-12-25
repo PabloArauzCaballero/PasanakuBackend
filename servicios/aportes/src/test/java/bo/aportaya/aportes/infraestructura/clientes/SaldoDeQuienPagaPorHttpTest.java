@@ -94,7 +94,7 @@ class SaldoDeQuienPagaPorHttpTest {
         assertThat(pedidos)
                 .containsExactly(
                         "/billetera/cuentas/propia?moneda=BOB",
-                        "/billetera/f2100000-0000-4000-8000-0000000000a1/saldo");
+                        "/billetera/f2100000-0000-4000-8000-0000000000a1/saldo?soloLibro=true");
     }
 
     @Test
