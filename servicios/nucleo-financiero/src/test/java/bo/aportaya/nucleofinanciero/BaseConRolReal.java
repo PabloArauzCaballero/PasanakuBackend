@@ -33,8 +33,13 @@ import org.springframework.test.web.servlet.MockMvc;
         properties = {
             "spring.datasource.hikari.connection-init-sql=SET ROLE svc_nucleo_financiero",
             "RETIRO_DESEMBOLSO_MODO=prueba",
-            // La prueba decide cuando corre el despacho.
+            // Ningun trabajo corre solo: este contexto queda en cache y la base la comparten las demas clases, que se
+            // encontrarian sus ordenes tomadas (CU10ConsultaConcurrenciaTest). La prueba decide cuando corre el
+            // despacho.
             "aportaya.retiro.despacho.cron=-",
+            "aportaya.retiro.reconciliacion.cron=-",
+            "aportaya.recarga.expiracion.cron=-",
+            "aportaya.recarga.consulta.cadencia-ms=86400000",
             "aportaya.retiro.destino.timeout=PT0.5S",
             "aportaya.socios.publicidad.timeout=PT0.5S",
             "aportaya.socios.publicidad.credencial-servicio=token-de-servicio-sintetico",

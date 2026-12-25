@@ -43,8 +43,10 @@ record FixturaDeEspejo(
         // Como en la semilla (4.1.01): la billetera de ingresos declara su cuenta del plan, o un costo no se asienta.
         UUID ingresos = contable.cuentaDeMovimiento("RC-4-" + sufijo, "INGRESO", "ACREEDORA");
         dsl.execute(
-                "UPDATE nucleo_financiero.cuenta_billetera SET cuenta_contable_id = ?"
-                        + " WHERE tipo = 'PLATAFORMA_INGRESOS' AND moneda = 'BOB' AND cuenta_contable_id IS NULL",
+                """
+                UPDATE nucleo_financiero.cuenta_billetera SET cuenta_contable_id = ?
+                 WHERE tipo = 'PLATAFORMA_INGRESOS' AND moneda = 'BOB' AND cuenta_contable_id IS NULL
+                """,
                 ingresos);
         var cu24 = new CU24RegistrarAsiento(
                 new CuentaContableRepositorio(),

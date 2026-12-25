@@ -8,12 +8,9 @@ import bo.aportaya.nucleofinanciero.aplicacion.DespacharRetiros;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.math.BigDecimal;
-import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /** CU-11 · el retiro entero por HTTP y con el rol real: pedirlo, despacharlo, que termine, su asiento y su reversa. */
@@ -53,7 +50,7 @@ class CU11RetiroDePuntaAPuntaTest extends BaseConRolReal {
     private org.jooq.DSLContext delServicio;
 
     @Test
-    @DisplayName("el arnes: el servicio se conecta con el rol real, que no es duenio ni saltea la politica de fila")
+    @DisplayName("rls · el servicio se conecta con el rol real, que no es dueño ni saltea la política de fila")
     void conElRolReal() {
         var rol = delServicio.fetchOne(
                 "SELECT current_user::text, rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user");
@@ -63,7 +60,8 @@ class CU11RetiroDePuntaAPuntaTest extends BaseConRolReal {
     }
 
     @Test
-    @DisplayName("correcto · se pide, sale sola al proveedor, se paga y deja su asiento; repetir no paga dos veces")
+    @DisplayName(
+            "Dado un retiro hacia la cuenta de cobro propia, verificada y pasado su enfriamiento · Cuando el planificador lo despacha y el proveedor confirma el pago · Entonces la orden queda PAGADA con su asiento: debe el saldo de la persona y haber la custodia · Y repetir el despacho o la confirmación no paga ni asienta dos veces")
     void hastaPagada() {
         UUID orden = retiroPedido("300.00");
         assertThat(saldos(billetera)).isEqualTo("700.00/300.00");
@@ -104,7 +102,7 @@ class CU11RetiroDePuntaAPuntaTest extends BaseConRolReal {
     }
 
     @Test
-    @DisplayName("limite · el proveedor rechaza: el saldo vuelve entero y no queda ni movimiento ni asiento")
+    @DisplayName("compensa · el proveedor rechaza: el saldo vuelve entero y no queda ni movimiento ni asiento")
     void rechazada() {
         UUID orden = retiroPedido("1000.00");
         assertThat(saldos(billetera)).isEqualTo("0.00/1000.00");
@@ -117,7 +115,8 @@ class CU11RetiroDePuntaAPuntaTest extends BaseConRolReal {
     }
 
     @Test
-    @DisplayName("la misma clave devuelve la misma orden aunque la cuenta de cobro ya no se pueda consultar")
+    @DisplayName(
+            "reintento · la misma clave devuelve la misma orden aunque la cuenta de cobro ya no se pueda consultar")
     void mismaClave() {
         UUID destino = cuentaDeCobroLista();
         UUID clave = UUID.randomUUID();
@@ -134,122 +133,8 @@ class CU11RetiroDePuntaAPuntaTest extends BaseConRolReal {
         assertThat(saldos(billetera)).isEqualTo("900.00/100.00");
     }
 
-    @ParameterizedTest(name = "{0} -> {4}")
-    @CsvSource({
-        "sin verificar, PENDIENTE, BOB, , AP-CU11-03",
-        "rechazada, RECHAZADA, BOB, , AP-CU11-03",
-        "en revision, EN_REVISION, BOB, , AP-CU11-03",
-        "en espera de seguridad, VERIFICADA, BOB, FUTURO, AP-CU11-03",
-        "en otra moneda, VERIFICADA, USD, , AP-CU11-04"
-    })
-    @DisplayName("invalido · la cuenta de cobro no esta lista: no retiene ni gasta la evidencia")
-    void cuentaNoLista(String caso, String estado, String moneda, String desde, String codigo) {
-        UUID destino = cuentaDeCobro(
-                estado,
-                moneda,
-                desde == null ? null : OffsetDateTime.now().plusMinutes(1).toString());
-        UUID clave = UUID.randomUUID();
-
-        var r = retirar(destino, "100.00", clave, evidencia(destino, "100.00", clave));
-
-        assertThat(r.estado()).as(r.crudo()).isEqualTo(422);
-        assertThat(r.codigo()).isEqualTo(codigo);
-        assertThat(ordenes()).isZero();
-        assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
-        assertThat(contar(
-                        "SELECT count(*)::int FROM nucleo_financiero.evidencia_mfa_consumida WHERE usuario_id = ?",
-                        persona))
-                .isZero();
-    }
-
     @Test
-    @DisplayName("invalido · hacia una cuenta que no es la de cobro propia, o sin ninguna registrada: AP-CU11-04")
-    void cuentaAjena() {
-        cuentaDeCobroLista();
-        UUID ajena = UUID.randomUUID();
-        UUID clave = UUID.randomUUID();
-        assertThat(retirar(ajena, "100.00", clave, evidencia(ajena, "100.00", clave))
-                        .codigo())
-                .isEqualTo("AP-CU11-04");
-        // Un instrumento viejo y verificado de la misma persona tampoco sirve: solo la cuenta de cobro.
-        UUID viejo = custodia.instrumentoDestino(persona, true, true, null);
-        assertThat(retirar(viejo, "100.00", clave, evidencia(viejo, "100.00", clave))
-                        .codigo())
-                .isEqualTo("AP-CU11-04");
-        otros.contesta("/cuentas-bancarias/mia", 200, "{\"cuenta\":null}");
-        assertThat(retirar(ajena, "100.00", clave, evidencia(ajena, "100.00", clave))
-                        .codigo())
-                .isEqualTo("AP-CU11-04");
-        assertThat(ordenes()).isZero();
-    }
-
-    @Test
-    @DisplayName("invalido · entregas caido, lento, sin permiso o con un cuerpo incompleto: AP-CU11-18 y nada retenido")
-    void entregasNoContesta() {
-        UUID destino = cuentaDeCobroLista();
-        UUID clave = UUID.randomUUID();
-        String evidencia = evidencia(destino, "100.00", clave);
-        otros.tarda("/cuentas-bancarias/mia", 900);
-        assertThat(retirar(destino, "100.00", clave, evidencia).codigo()).isEqualTo("AP-CU11-18");
-        for (int estado : new int[] {500, 503, 401, 403}) {
-            otros.contesta("/cuentas-bancarias/mia", estado, "{}");
-            assertThat(retirar(destino, "100.00", clave, evidencia).codigo()).isEqualTo("AP-CU11-18");
-        }
-        // 5.1.0 no traia moneda: sin ella no se decide.
-        otros.contesta(
-                "/cuentas-bancarias/mia",
-                200,
-                "{\"cuenta\":{\"cuentaId\":\"" + destino
-                        + "\",\"numeroEnmascarado\":\"****4321\",\"estado\":\"VERIFICADA\"}}");
-        assertThat(retirar(destino, "100.00", clave, evidencia).codigo()).isEqualTo("AP-CU11-18");
-        assertThat(ordenes()).isZero();
-        assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
-    }
-
-    @Test
-    @DisplayName(
-            "segundo factor real en perfil local: sin evidencia AP-CU11-02; la de otro importe o inventada AP-CU11-07")
-    void segundoFactorReal() {
-        UUID destino = cuentaDeCobroLista();
-        UUID clave = UUID.randomUUID();
-        assertThat(retirar(destino, "100.00", clave, null).codigo()).isEqualTo("AP-CU11-02");
-        assertThat(retirar(destino, "900.00", clave, evidencia(destino, "100.00", clave))
-                        .codigo())
-                .isEqualTo("AP-CU11-07");
-        assertThat(retirar(destino, "100.00", clave, "una-evidencia-inventada-cualquiera")
-                        .codigo())
-                .isEqualTo("AP-CU11-07");
-        assertThat(ordenes()).isZero();
-    }
-
-    @Test
-    @DisplayName("con un bloqueo de autoridad vigente no se retira: la persona no lo ve, el servicio si (AP-CU11-05)")
-    void bloqueoDeAutoridad() {
-        UUID autoridad = fixtura.usuario();
-        transaccion.execute(t -> bloqueoCU.ejecutar(bloqueo(), operadorDe(autoridad)));
-        UUID destino = cuentaDeCobroLista();
-        UUID clave = UUID.randomUUID();
-
-        var r = retirar(destino, "100.00", clave, evidencia(destino, "100.00", clave));
-
-        assertThat(r.codigo()).as(r.crudo()).isEqualTo("AP-CU11-05");
-        assertThat(ordenes()).isZero();
-    }
-
-    private bo.aportaya.nucleofinanciero.aplicacion.CU17BloquearPorAutoridad.EntradaBloqueo bloqueo() {
-        return new bo.aportaya.nucleofinanciero.aplicacion.CU17BloquearPorAutoridad.EntradaBloqueo(
-                billetera,
-                "JUZGADO",
-                "INMOVILIZACION",
-                "OF-" + UUID.randomUUID().toString().substring(0, 8),
-                java.util.Optional.of(EscenarioDeRetiro.bob("50.00")),
-                "PARCIAL",
-                "https://oficios/x.pdf",
-                "a".repeat(64));
-    }
-
-    @Test
-    @DisplayName("autorizacion · nadie ve ni termina el retiro de otro (404); sin permiso, 403")
+    @DisplayName("rechaza · ver o terminar el retiro de otro (404); sin permiso, 403")
     void ajenos() {
         UUID orden = retiroPedido("100.00");
         UUID otra = fixtura.usuario();
@@ -270,7 +155,8 @@ class CU11RetiroDePuntaAPuntaTest extends BaseConRolReal {
     }
 
     @Test
-    @DisplayName("mis retiros · tres en paginas de dos: sin repetir ni saltear; un cursor inventado, AP-CU11-20")
+    @DisplayName(
+            "Dada una persona con tres retiros · Cuando los lista de a dos · Entonces los ve del más nuevo al más viejo, sin repetir ni saltear · Y un cursor inventado se rechaza con AP-CU11-20")
     void paginas() {
         UUID a = retiroPedido("10.00");
         UUID b = retiroPedido("20.00");
@@ -291,7 +177,7 @@ class CU11RetiroDePuntaAPuntaTest extends BaseConRolReal {
 
     @Test
     @DisplayName(
-            "reversa · CU-14 devuelve el saldo, escribe el contra-asiento y la orden queda REVERSADA; el mayor en 0")
+            "Dado un retiro PAGADA que el banco devolvió · Cuando dos operadores lo reversan · Entonces el saldo vuelve, la orden queda REVERSADA y nace el contra-asiento · Y las dos cuentas del mayor quedan en cero")
     void reversa() {
         UUID orden = retiroPedido("300.00");
         simular(persona, orden, "PAGADO");

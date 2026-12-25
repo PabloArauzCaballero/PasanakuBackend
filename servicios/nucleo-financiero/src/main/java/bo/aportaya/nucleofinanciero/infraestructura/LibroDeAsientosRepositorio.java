@@ -1,5 +1,7 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
+import bo.aportaya.nucleofinanciero.dominio.AsientoDelLibro;
+import bo.aportaya.nucleofinanciero.dominio.AsientoDelLibro.Linea;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.Collection;
@@ -22,7 +24,7 @@ public class LibroDeAsientosRepositorio {
     private static final String ESQUEMA = "nucleo_financiero";
 
     /** Una pagina por {@code numero} descendente: es unico, asi que dos paginas no repiten ni saltean. */
-    public List<Asiento> asientos(DSLContext dsl, Filtro f, int limite) {
+    public List<AsientoDelLibro> asientos(DSLContext dsl, Filtro f, int limite) {
         var numero = DSL.field("a.numero", Long.class);
         Condition condicion = DSL.noCondition();
         if (f.origenTipo().isPresent()) {
@@ -55,11 +57,11 @@ public class LibroDeAsientosRepositorio {
         return leer(dsl, condicion, limite);
     }
 
-    public Optional<Asiento> asiento(DSLContext dsl, UUID id) {
+    public Optional<AsientoDelLibro> asiento(DSLContext dsl, UUID id) {
         return leer(dsl, DSL.field("a.id", UUID.class).eq(id), 1).stream().findFirst();
     }
 
-    private static List<Asiento> leer(DSLContext dsl, Condition condicion, int limite) {
+    private static List<AsientoDelLibro> leer(DSLContext dsl, Condition condicion, int limite) {
         return dsl.select(
                         DSL.field("a.id", UUID.class).as("id"),
                         DSL.field("a.numero", Long.class).as("numero"),
@@ -79,7 +81,7 @@ public class LibroDeAsientosRepositorio {
                 .where(condicion)
                 .orderBy(DSL.field("a.numero", Long.class).desc())
                 .limit(limite)
-                .fetch(f -> new Asiento(
+                .fetch(f -> new AsientoDelLibro(
                         f.get("id", UUID.class),
                         f.get("numero", Long.class),
                         f.get("fecha", OffsetDateTime.class),
@@ -164,18 +166,4 @@ public class LibroDeAsientosRepositorio {
             Optional<OffsetDateTime> antesDe,
             Optional<String> cuentaCodigo,
             Optional<Long> antesDeNumero) {}
-
-    public record Asiento(
-            UUID id,
-            long numero,
-            OffsetDateTime fecha,
-            String glosa,
-            String origenTipo,
-            UUID origenId,
-            Optional<UUID> grupoId,
-            String estado,
-            Optional<UUID> reversaDe,
-            Optional<UUID> reversadoPor) {}
-
-    public record Linea(String codigo, String nombre, BigDecimal debe, BigDecimal haber, String moneda) {}
 }

@@ -37,14 +37,17 @@ class CU24LibroDeAsientosTest extends BaseConRolReal {
 
     private int rastros(UUID afectado) {
         return contar(
-                "SELECT count(*)::int FROM comun.registro_acceso_datos"
-                        + " WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?",
+                """
+                SELECT count(*)::int FROM comun.registro_acceso_datos
+                 WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?
+                """,
                 auditor,
                 afectado);
     }
 
     @Test
-    @DisplayName("por operacion · trae el asiento con sus lineas y totales, y deja rastro de a quien se leyo")
+    @DisplayName(
+            "Dada una operación asentada · Cuando un auditor la busca por su origen · Entonces ve el asiento con sus líneas y sus totales iguales · Y queda registrado a quién se leyó")
     void porOperacion() {
         UUID transaccion = retiroPagado("120.00");
 
@@ -69,7 +72,8 @@ class CU24LibroDeAsientosTest extends BaseConRolReal {
     }
 
     @Test
-    @DisplayName("por cuenta · de a dos por pagina, en orden, sin repetir ni saltear")
+    @DisplayName(
+            "Dados más asientos de una cuenta que los que entran en una página · Cuando se recorren las páginas · Entonces salen todos, del último al primero, sin repetir ni saltear")
     void porCuentaYPaginas() {
         UUID transaccion = retiroPagado("10.00");
         for (int i = 0; i < 4; i++) {
@@ -108,7 +112,8 @@ class CU24LibroDeAsientosTest extends BaseConRolReal {
     }
 
     @Test
-    @DisplayName("por fecha · el dia es el de Bolivia, incluye los dos extremos; al reves, AP-CU24-08")
+    @DisplayName(
+            "Dado un asiento de las 23:30 de Bolivia · Cuando se filtra por ese día · Entonces aparece, porque los días son los de Bolivia y los dos extremos se incluyen · Y un rango al revés se rechaza con AP-CU24-08")
     void porFecha() {
         UUID transaccion = retiroPagado("15.00");
         LocalDate hoy = LocalDate.now(ZoneId.of("America/La_Paz"));
@@ -164,7 +169,7 @@ class CU24LibroDeAsientosTest extends BaseConRolReal {
     }
 
     @Test
-    @DisplayName("autorizacion · Auditoria o Contabilidad; una persona, aunque opere su billetera, 403 y sin rastro")
+    @DisplayName("rechaza · quien no es de Auditoría ni de Contabilidad: 403 y sin rastro")
     void soloOperadores() {
         assertThat(pedirComo(auditor, "CONTADOR", "/contabilidad/asientos?limite=1", "CONTABILIDAD")
                         .estado())

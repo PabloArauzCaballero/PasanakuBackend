@@ -64,7 +64,8 @@ class CU11DespachoDeRetirosTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("sin proveedor habilitado no se toca nada: la orden sigue AUTORIZADA y nadie recibe un envio")
+    @DisplayName(
+            "Dado que no hay proveedor de desembolso habilitado · Cuando corre el planificador · Entonces no toca nada: la orden sigue AUTORIZADA y nadie recibe un envío")
     void sinProveedor() {
         UUID orden = pedir(EscenarioDeRetiro.nuevo("500.00"), "100.00");
         proveedor.contratado = false;
@@ -74,7 +75,7 @@ class CU11DespachoDeRetirosTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("sin proveedor habilitado un retiro nuevo se rechaza con AP-CU11-15 antes de preguntar por la cuenta")
+    @DisplayName("rechaza · sin proveedor habilitado un retiro nuevo, antes de preguntar por la cuenta (AP-CU11-15)")
     void sinProveedorNoSeAcepta() {
         var e = EscenarioDeRetiro.nuevo("500.00");
         proveedor.contratado = false;
@@ -94,7 +95,8 @@ class CU11DespachoDeRetirosTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("la respuesta del envio se pierde despues de pagar: se paga una vez y la corrida siguiente no reenvia")
+    @DisplayName(
+            "reintento · la respuesta del envío se pierde después de pagar: se paga una vez y la corrida siguiente no reenvía")
     void respuestaPerdida() {
         var e = EscenarioDeRetiro.nuevo("500.00");
         UUID orden = pedir(e, "200.00");
@@ -111,7 +113,8 @@ class CU11DespachoDeRetirosTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("proveedor caido: queda EN_PROCESO con el saldo retenido, y cuando vuelve se envia y se paga")
+    @DisplayName(
+            "reintento · proveedor caído: queda EN_PROCESO con el saldo retenido, y cuando vuelve se envía y se paga")
     void proveedorCaido() {
         var e = EscenarioDeRetiro.nuevo("500.00");
         UUID orden = pedir(e, "200.00");
@@ -126,7 +129,7 @@ class CU11DespachoDeRetirosTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("una orden cuyo importe no coincide no se paga ni frena a la que viene detras")
+    @DisplayName("rechaza · una orden cuyo importe no coincide no se paga, ni frena a la que viene detrás")
     void unaMalaNoFrenaAlResto() {
         UUID mala = pedir(EscenarioDeRetiro.nuevo("500.00"), "100.00");
         UUID buena = pedir(EscenarioDeRetiro.nuevo("500.00"), "50.00");
@@ -144,7 +147,8 @@ class CU11DespachoDeRetirosTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("dos replicas a la vez sobre las mismas ordenes: cada una se paga una sola vez, con un solo asiento")
+    @DisplayName(
+            "concurrencia · dos réplicas sobre las mismas órdenes: cada una se paga una sola vez, con un solo asiento")
     void dosReplicas() throws Exception {
         for (int vuelta = 0; vuelta < 5; vuelta++) {
             UUID orden = pedir(EscenarioDeRetiro.nuevo("500.00"), "100.00");
@@ -168,7 +172,7 @@ class CU11DespachoDeRetirosTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("D8 · con el encaje roto no sale una orden nueva, pero la que ya salio se cierra")
+    @DisplayName("rechaza · con el encaje roto no sale una orden nueva, pero la que ya salió se cierra")
     void encajeRoto() {
         UUID yaSalio = pedir(EscenarioDeRetiro.nuevo("500.00"), "100.00");
         despacho.correr(sistema());
@@ -184,7 +188,8 @@ class CU11DespachoDeRetirosTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("el costo del retiro es su propia linea del asiento: 100.00 = 98.00 de custodia + 2.00 de ingreso")
+    @DisplayName(
+            "Dado un retiro de 100.00 con un costo de 2.00 · Cuando se paga · Entonces el asiento debe 100.00 al saldo de la persona y haber 98.00 de custodia y 2.00 de ingreso")
     void costoEnElAsiento() {
         var e = EscenarioDeRetiro.nuevo("500.00");
         UUID orden = e.solicitar(UUID.randomUUID().toString(), "100.00", "2.00").ordenRetiroId();
@@ -208,7 +213,7 @@ class CU11DespachoDeRetirosTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("sin cuenta del mayor para la moneda no se retiene: se rechaza al pedir, no cuando ya se pago")
+    @DisplayName("rechaza · sin cuenta del mayor para la moneda: al pedir y sin retener, no cuando ya se pagó")
     void sinCuentaDelMayor() {
         var e = EscenarioDeRetiro.nuevo("500.00");
         dslFixtura.execute(
@@ -223,8 +228,10 @@ class CU11DespachoDeRetirosTest extends BaseDeBilletera {
                     .isZero();
         } finally {
             dslFixtura.execute(
-                    "UPDATE nucleo_financiero.cuenta_billetera SET cuenta_contable_id ="
-                            + " (SELECT id FROM nucleo_financiero.cuenta_contable WHERE codigo = ?) WHERE id = ?",
+                    """
+                    UPDATE nucleo_financiero.cuenta_billetera SET cuenta_contable_id =
+                     (SELECT id FROM nucleo_financiero.cuenta_contable WHERE codigo = ?) WHERE id = ?
+                    """,
                     FixturaDeEspejo.actual().codigoCustodia(),
                     puente);
         }

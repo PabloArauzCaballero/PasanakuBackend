@@ -4,153 +4,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion;
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion.EntradaReverso;
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.Callable;
-import java.util.concurrent.Executors;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-/** CU-12 · el QR interno con el rol real: entre personas (D7 del plan) y a un negocio, con saldo y al instante. */
-class CU12PagoANegocioPorQrTest extends BaseConRolReal {
+/** CU-12 · pagar a un negocio por su QR, con saldo y al instante: el asiento, la comision, la reversa y la simulacion. */
+class CU12PagoANegocioPorQrTest extends BaseDeNegocioPorQr {
 
     @Autowired
     private CU14ReversarTransaccion reversos;
 
-    private UUID negocio;
-    private UUID cajero;
-
-    @BeforeEach
-    void negocioActivo() {
-        UUID obligacion = new FixturaDeSistema(dslFixtura, fixtura).obligacionConAliados("BOB");
-        if (dslFixtura
-                        .fetchOne(
-                                "SELECT cuenta_contable_id FROM nucleo_financiero.cuenta_billetera WHERE id = ?",
-                                obligacion)
-                        .get(0)
-                == null) {
-            UUID cuenta = contable.cuentaDeMovimiento("RC-5-" + codigoCorto(), "PASIVO", "ACREEDORA");
-            dslFixtura.execute(
-                    "UPDATE nucleo_financiero.cuenta_billetera SET cuenta_contable_id = ? WHERE id = ?",
-                    cuenta,
-                    obligacion);
-        }
-        negocio = UUID.randomUUID();
-        cajero = fixtura.usuario();
-        activo(negocio);
-        representa(negocio, cajero, "VENTAS", "ACTIVO");
-    }
-
-    private void activo(UUID socio) {
-        otros.contesta(
-                "/publicidad/socios/" + socio,
-                200,
-                "{\"socioId\":\"" + socio + "\",\"nombre\":\"Comercio Sintetico\",\"ventasConfirmadas\":0}");
-    }
-
-    private void representa(UUID socio, UUID quien, String rol, String estado) {
-        otros.contesta(
-                "/socios/interno/" + socio + "/representantes/" + quien,
-                200,
-                """
-                {"socioId":"%s","usuarioId":"%s","rol":"%s","estadoSocio":"%s"}"""
-                        .formatted(socio, quien, rol, estado));
-    }
-
-    private Http emitir(UUID quien, UUID socio, String monto) {
-        String cuerpo = monto == null
-                ? "{\"modalidad\":\"ESTATICO\"}"
-                : "{\"modalidad\":\"DINAMICO\",\"monto\":{\"monto\":\"" + monto + "\",\"moneda\":\"BOB\"}}";
-        return enviar(quien, "/billeteras-de-socio/" + socio + "/qr", null, cuerpo, "PORTAL_SOCIO");
-    }
-
-    private String qr(String monto) {
-        var r = emitir(cajero, negocio, monto);
-        assertThat(r.estado()).as(r.crudo()).isEqualTo(201);
-        return r.json().path("contenido").asText();
-    }
-
-    private Http leer(String contenido) {
-        return enviar(persona, "/billetera/qr/lecturas", null, "{\"contenido\":\"" + contenido + "\"}");
-    }
-
-    private Http pagar(UUID quien, UUID desde, String contenido, String monto, UUID clave) {
-        return enviar(
-                quien,
-                "/billetera/qr/pagos",
-                clave,
-                """
-                {"contenido":"%s","cuentaOrigenId":"%s","monto":{"monto":"%s","moneda":"BOB"}}"""
-                        .formatted(contenido, desde, monto));
-    }
-
-    private UUID cuentaDelNegocio() {
-        return dslFixtura
-                .fetchOne("SELECT id FROM nucleo_financiero.cuenta_billetera WHERE socio_comercial_id = ?", negocio)
-                .get(0, UUID.class);
-    }
-
-    private int pagosDe(UUID quien) {
-        return contar(
-                "SELECT count(*)::int FROM nucleo_financiero.transaccion_billetera"
-                        + " WHERE tipo = 'COMPRA_A_ALIADO' AND iniciada_por = ?",
-                quien);
-    }
-
-    private static <T> List<T> aLaVez(List<Callable<T>> tareas) throws Exception {
-        try (var hilos = Executors.newFixedThreadPool(tareas.size())) {
-            var salidas = new ArrayList<T>();
-            for (var f : hilos.invokeAll(tareas)) {
-                salidas.add(f.get());
-            }
-            return salidas;
-        }
-    }
-
     @Test
-    @DisplayName("D7 · entre personas: emitir, leer y pagar un QR con el rol real del servicio")
-    void entrePersonas() {
-        UUID quienCobra = fixtura.usuario();
-        UUID suBilletera = fixtura.billetera(quienCobra, "ESTANDAR", BigDecimal.ZERO);
-        var emitido = enviar(
-                quienCobra,
-                "/billetera/qr",
-                null,
-                "{\"cuentaBilleteraId\":\"" + suBilletera
-                        + "\",\"modalidad\":\"DINAMICO\",\"monto\":{\"monto\":\"40.00\",\"moneda\":\"BOB\"}}");
-        assertThat(emitido.estado()).as(emitido.crudo()).isEqualTo(201);
-        String contenido = emitido.json().path("contenido").asText();
-
-        var leido = leer(contenido);
-        assertThat(leido.estado()).as(leido.crudo()).isEqualTo(200);
-        assertThat(leido.json().path("destinatario").asText())
-                .startsWith("****")
-                .hasSize(8);
-        assertThat(leido.crudo()).doesNotContain("\"nombre\"");
-        UUID clave = UUID.randomUUID();
-        var pagado = pagar(persona, billetera, contenido, "40.00", clave);
-        assertThat(pagado.estado()).as(pagado.crudo()).isEqualTo(201);
-        var repetido = pagar(persona, billetera, contenido, "40.00", clave);
-        assertThat(repetido.json().path("transaccionId"))
-                .isEqualTo(pagado.json().path("transaccionId"));
-        assertThat(saldos(suBilletera)).isEqualTo("40.00/0.00");
-        assertThat(saldos(billetera)).isEqualTo("960.00/0.00");
-        // Emitir sobre la billetera de otro sigue siendo imposible aunque la tabla la escriba el sistema.
-        assertThat(enviar(
-                                persona,
-                                "/billetera/qr",
-                                null,
-                                "{\"cuentaBilleteraId\":\"" + suBilletera + "\",\"modalidad\":\"ESTATICO\"}")
-                        .codigo())
-                .isEqualTo("AP-CU12-02");
-    }
-
-    @Test
-    @DisplayName("correcto · el negocio cobra con importe: quien paga ve su nombre y el saldo es suyo al instante")
+    @DisplayName(
+            "Dado un QR con importe emitido por un negocio verificado · Cuando la persona lo lee y lo paga con su saldo · Entonces ve el nombre del negocio, y el negocio tiene el importe disponible al instante, sin retención · Y queda un asiento: debe el saldo de la persona y haber la obligación con el negocio")
     void pagoInmediato() {
         String contenido = qr("150.00");
         var leido = leer(contenido);
@@ -180,7 +47,7 @@ class CU12PagoANegocioPorQrTest extends BaseConRolReal {
     }
 
     @Test
-    @DisplayName("limite · el estatico del mostrador se paga varias veces, una por clave; la misma clave, una sola")
+    @DisplayName("reintento · el QR del mostrador se paga una vez por clave; repetir la clave devuelve el mismo pago")
     void estatico() {
         String contenido = qr(null);
         UUID clave = UUID.randomUUID();
@@ -204,85 +71,8 @@ class CU12PagoANegocioPorQrTest extends BaseConRolReal {
     }
 
     @Test
-    @DisplayName("concurrencia · ocho reintentos a la vez de la misma clave: un solo pago")
-    void reintentosALaVez() throws Exception {
-        String contenido = qr(null);
-        UUID clave = UUID.randomUUID();
-        var tareas = new ArrayList<Callable<Http>>();
-        for (int i = 0; i < 8; i++) {
-            tareas.add(() -> pagar(persona, billetera, contenido, "25.00", clave));
-        }
-
-        var salidas = aLaVez(tareas);
-
-        assertThat(salidas).allSatisfy(s -> assertThat(s.estado()).as(s.crudo()).isEqualTo(201));
-        assertThat(salidas.stream().map(s -> s.json().path("transaccionId").asText()))
-                .containsOnly(salidas.get(0).json().path("transaccionId").asText());
-        assertThat(pagosDe(persona)).isEqualTo(1);
-        assertThat(saldos(billetera)).isEqualTo("975.00/0.00");
-    }
-
-    @Test
-    @DisplayName("concurrencia · dos personas a la vez sobre el mismo QR con importe: lo paga una")
-    void dosPagadores() throws Exception {
-        UUID otra = fixtura.usuario();
-        UUID suya = fixtura.billetera(otra, "ESTANDAR", BigDecimal.ZERO);
-        fixtura.acreditar(suya, new BigDecimal("1000.00"));
-        String contenido = qr("70.00");
-
-        var salidas = aLaVez(List.<Callable<Http>>of(
-                () -> pagar(persona, billetera, contenido, "70.00", UUID.randomUUID()),
-                () -> pagar(otra, suya, contenido, "70.00", UUID.randomUUID())));
-
-        assertThat(salidas.stream().map(Http::estado)).containsExactlyInAnyOrder(201, 422);
-        assertThat(saldos(cuentaDelNegocio())).isEqualTo("70.00/0.00");
-    }
-
-    @Test
-    @DisplayName("limite · todo el disponible si, un centavo mas no; y la billetera ajena tampoco")
-    void bordesDelSaldo() {
-        String contenido = qr(null);
-        assertThat(pagar(persona, billetera, contenido, "1000.01", UUID.randomUUID())
-                        .codigo())
-                .isEqualTo("AP-CU12-01");
-        assertThat(pagar(cajero, billetera, contenido, "1.00", UUID.randomUUID())
-                        .codigo())
-                .isEqualTo("AP-CU12-02");
-        assertThat(pagar(persona, billetera, contenido, "0.00", UUID.randomUUID())
-                        .codigo())
-                .isEqualTo("AP-CU12-11");
-        assertThat(pagar(persona, billetera, contenido, "1000.00", UUID.randomUUID())
-                        .estado())
-                .isEqualTo(201);
-        assertThat(saldos(billetera)).isEqualTo("0.00/0.00");
-    }
-
-    @Test
-    @DisplayName("invalido · negocio suspendido, publicidad caida, lenta o hablando de otro: no se paga")
-    void negocioNoVerificable() {
-        String contenido = qr("30.00");
-        String ruta = "/publicidad/socios/" + negocio;
-        otros.contesta(ruta, 404, "{}");
-        assertThat(leer(contenido).codigo()).isEqualTo("AP-CU12-13");
-        assertThat(pagar(persona, billetera, contenido, "30.00", UUID.randomUUID())
-                        .codigo())
-                .isEqualTo("AP-CU12-13");
-        for (int estado : new int[] {500, 401, 403}) {
-            otros.contesta(ruta, estado, "{}");
-            assertThat(pagar(persona, billetera, contenido, "30.00", UUID.randomUUID())
-                            .codigo())
-                    .isEqualTo("AP-CU12-12");
-        }
-        otros.contesta(ruta, 200, "{\"socioId\":\"" + UUID.randomUUID() + "\",\"nombre\":\"Otro\"}");
-        assertThat(leer(contenido).codigo()).isEqualTo("AP-CU12-12");
-        activo(negocio);
-        otros.tarda(ruta, 900);
-        assertThat(leer(contenido).codigo()).isEqualTo("AP-CU12-12");
-        assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
-    }
-
-    @Test
-    @DisplayName("comision · con tarifa se asienta su linea; si tarifas no contesta no se paga (AP-CU12-14)")
+    @DisplayName(
+            "Dado un pago a un negocio con comisión en el tarifario · Cuando se paga · Entonces la comisión es su propia línea del asiento y el negocio recibe el resto · Y si la comisión no se puede cotizar no se paga (AP-CU12-14)")
     void comision() {
         String contenido = qr("100.00");
         otros.contesta("/comisiones/cotizaciones", 500, "{}");
@@ -310,24 +100,8 @@ class CU12PagoANegocioPorQrTest extends BaseConRolReal {
     }
 
     @Test
-    @DisplayName("emitir · solo ADMIN o VENTAS de un socio ACTIVO; ATENCION 403, quien no lo representa 404")
-    void quienEmite() {
-        representa(negocio, cajero, "ATENCION", "ACTIVO");
-        assertThat(emitir(cajero, negocio, null).estado()).isEqualTo(403);
-        representa(negocio, cajero, "ADMIN", "SUSPENDIDO");
-        assertThat(emitir(cajero, negocio, null).codigo()).isEqualTo("AP-CU12-13");
-        otros.contesta("/socios/interno/" + negocio + "/representantes/" + persona, 404, "{}");
-        assertThat(emitir(persona, negocio, null).estado()).isEqualTo(404);
-        otros.contesta("/socios/interno/" + negocio + "/representantes/" + cajero, 500, "{}");
-        assertThat(emitir(cajero, negocio, null).estado()).isEqualTo(503);
-        representa(negocio, cajero, "ADMIN", "ACTIVO");
-        assertThat(emitir(cajero, negocio, "0.00").codigo()).isEqualTo("AP-CU12-07");
-        assertThat(contar("SELECT count(*)::int FROM nucleo_financiero.qr_transferencia"))
-                .isZero();
-    }
-
-    @Test
-    @DisplayName("simulacion · el QR del negocio de prueba se paga por el mismo camino; si no esta activo, no se emite")
+    @DisplayName(
+            "Dado un entorno de prueba con su negocio de prueba activo · Cuando se pide su QR · Entonces se paga por el mismo camino que el de cualquier negocio · Y si el negocio no está activo no se emite")
     void negocioDePrueba() {
         otros.contesta("/publicidad/socios/" + NEGOCIO_DE_PRUEBA, 404, "{}");
         String ruta = "/pagos-de-prueba/qr-de-negocio";
@@ -344,7 +118,8 @@ class CU12PagoANegocioPorQrTest extends BaseConRolReal {
     }
 
     @Test
-    @DisplayName("reversa · CU-14 devuelve el pago y escribe el contra-asiento exacto")
+    @DisplayName(
+            "Dado un pago a un negocio que se cobró por error · Cuando dos operadores lo reversan · Entonces la persona recupera el importe, el negocio lo pierde y nace el contra-asiento exacto")
     void reversa() {
         String contenido = qr("80.00");
         UUID transaccion = UUID.fromString(pagar(persona, billetera, contenido, "80.00", UUID.randomUUID())

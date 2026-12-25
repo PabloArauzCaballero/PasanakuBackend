@@ -1,9 +1,9 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
+import bo.aportaya.nucleofinanciero.dominio.AsientoDelLibro;
+import bo.aportaya.nucleofinanciero.dominio.AsientoDelLibro.Linea;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeAsientosRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.LibroDeAsientosRepositorio.Asiento;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeAsientosRepositorio.Filtro;
-import bo.aportaya.nucleofinanciero.infraestructura.LibroDeAsientosRepositorio.Linea;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -74,9 +74,9 @@ public class ConsultarLibroDeAsientos {
     }
 
     private List<AsientoConLineas> completar(
-            DSLContext dsl, List<Asiento> asientos, String motivo, String ip, ContextoSesion ctx) {
-        var personas =
-                libro.personasDe(dsl, asientos.stream().map(Asiento::origenId).toList());
+            DSLContext dsl, List<AsientoDelLibro> asientos, String motivo, String ip, ContextoSesion ctx) {
+        var personas = libro.personasDe(
+                dsl, asientos.stream().map(AsientoDelLibro::origenId).toList());
         // Una consulta que no toca la plata de nadie tambien deja rastro: de quien pregunto.
         libro.registrarLectura(
                 dsl,
@@ -86,7 +86,8 @@ public class ConsultarLibroDeAsientos {
                 asientos.size(),
                 ip,
                 reloj.ahora().atOffset(ZoneOffset.UTC));
-        var lineas = libro.lineasDe(dsl, asientos.stream().map(Asiento::id).toList());
+        var lineas =
+                libro.lineasDe(dsl, asientos.stream().map(AsientoDelLibro::id).toList());
         return asientos.stream()
                 .map(a -> new AsientoConLineas(a, List.copyOf(lineas.getOrDefault(a.id(), List.of()))))
                 .toList();
@@ -103,7 +104,7 @@ public class ConsultarLibroDeAsientos {
     public record Pagina(List<AsientoConLineas> items, Optional<Long> proximoAntesDeNumero) {}
 
     /** Los totales se suman de las lineas: el asiento no guarda un total que pueda contradecirlas. */
-    public record AsientoConLineas(Asiento asiento, List<Linea> lineas) {
+    public record AsientoConLineas(AsientoDelLibro asiento, List<Linea> lineas) {
 
         public BigDecimal totalDebe() {
             return lineas.stream().map(Linea::debe).reduce(BigDecimal.ZERO, BigDecimal::add);
