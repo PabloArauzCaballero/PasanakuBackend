@@ -48,7 +48,7 @@ public class CU143DecidirCoincidencia {
         public Intervino() {
             super(
                     INTERVINO,
-                    "Cargaste este expediente o sos parte del negocio: la coincidencia la resuelve otra persona.");
+                    "Cargaste este expediente, sos parte del negocio o te llamas como uno de sus duenos: la resuelve otra persona.");
         }
 
         Intervino(String mensaje) {

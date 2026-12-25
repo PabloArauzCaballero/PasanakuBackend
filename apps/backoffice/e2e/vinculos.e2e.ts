@@ -27,6 +27,7 @@ test('el supervisor resuelve un caso, con el teclado y sin perder el foco', asyn
   await expect(page.getByText('Tu nombre es igual o parecido al del dueño')).toBeVisible()
   const resolver = page.getByRole('button', { name: /Resolver el caso de María/ })
   await resolver.press('Enter')
+  await expect(page.getByRole('dialog', { name: '¿Es la misma persona?' })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(resolver).toBeFocused()
   await resolver.press('Enter')

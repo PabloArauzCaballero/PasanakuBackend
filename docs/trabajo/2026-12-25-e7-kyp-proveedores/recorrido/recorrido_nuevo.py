@@ -25,7 +25,8 @@ c.PYLIB, c.SECRETOS = TMP / "pylib", TMP / "secretos-e7"
 c.OPERADORES = {"carga": ("SINT-E7-CAR", "+59170009701", "OPERADOR_PUBLICIDAD"),
                 "aprueba": ("SINT-E7-APR", "+59170009702", "OPERADOR_PUBLICIDAD"),
                 "cumplimiento": ("SINT-E7-CUM", "+59170009703", "OFICIAL_CUMPLIMIENTO"),
-                "cumplimiento2": ("SINT-E7-CU2", "+59170009704", "OFICIAL_CUMPLIMIENTO")}
+                "cumplimiento2": ("SINT-E7-CU2", "+59170009704", "OFICIAL_CUMPLIMIENTO"),
+                "supervisa": ("SINT-E7-SUP", "+59170009705", "SUPERVISOR_CUMPLIMIENTO")}
 CLAVE_LOCAL = "invitaciones-local-no-es-la-de-produccion-0001"
 fallas, total = [], 0
 
@@ -228,6 +229,11 @@ def freno_por_coincidencia(n):
     k = str(uuid.uuid4())
     ver("18 otro oficial lo libera, con motivo", libera(otro, k), 200)
     ver("18 repetirlo no hace nada nuevo", libera(otro, k), 200)
+    avisos = lambda: c.uno(f"SELECT string_agg(split_part(tipo, '_', 2) || (payload ->> 'version'), ',' ORDER BY (payload ->> 'version')::int) FROM publicidad.evento_dominio WHERE agregado_id='{e['socioId']}' AND tipo IN ('publicidad.socio_frenado', 'publicidad.socio_liberado')")
+    c.esperar(f"SELECT count(*) FROM publicidad.evento_dominio WHERE agregado_id='{e['socioId']}' AND tipo='publicidad.socio_liberado'", lambda v: v == "1", 40)
+    cierto("18 a quien mueve la plata le llega un freno y una liberacion", avisos() == "frenado1,liberado2", avisos())
+    cierto("18 y salieron a Kafka", c.esperar(f"SELECT count(*) FROM publicidad.evento_dominio WHERE agregado_id='{e['socioId']}' AND tipo LIKE 'publicidad.socio\\_%ado' AND estado='PUBLICADO'", lambda v: v == "2", 40) == "2")
+    ver("18 ese dato no lo lee una persona", c.http("GET", f"/socios/interno/{e['socioId']}/freno", of), 403)
     cierto("18 sale un solo aviso, sin el motivo", c.uno(f"SELECT count(*) || '-' || bool_or(payload::text LIKE '%judicial%') FROM cumplimiento.evento_dominio WHERE agregado_id='{cid}' AND tipo='cumplimiento.cribado_liberado'") == "1-false")
     r = espera(ruta, lambda r: "LIBERADA" in estados(r))
     cierto("18 deja de frenar y quien aprueba ve que hubo una", "COINCIDENCIA_CONFIRMADA" not in r["faltantes"] and estados(r) == ["LIBERADA"])
@@ -237,6 +243,42 @@ def freno_por_coincidencia(n):
     for _ in range(3):
         c.http("POST", f"/cribados/{otra}/pedidos-de-datos", of, pedido, idem=k)
     cierto("18 tres pedidos de datos con la misma clave son uno", c.uno(f"SELECT count(*) FROM cumplimiento.evento_dominio WHERE agregado_id='{otra}'") == "1")
+
+
+def homonimos(n):
+    """Los dos oficiales se llaman como la duena: ninguno ocupa el lugar del otro y el supervisor los destraba."""
+    uno, dos, sup = tok["cumplimiento"], tok["cumplimiento2"], tok["supervisa"]
+    viejos = {k: [c.uno(f"SELECT {x} FROM identidad.usuario WHERE codigo_publico='{k}'") for x in ("nombres", "apellidos")] for k in ("SINT-E7-CUM", "SINT-E7-CU2")}
+    for k in viejos:
+        c.sql(f"UPDATE identidad.usuario SET nombres='Delfina Rosaura', apellidos='Homónima Arancibia' WHERE codigo_publico='{k}'")
+    try:
+        e = c.http("POST", "/socios/expedientes", CARGA, {"razonSocial": f"Negocio Homonimo {n}", "nit": str(4 * 10**8 + n), "matriculaSeprec": f"HOM-{n}", "domicilioLegal": "Calle Ficticia 1", "emailContacto": f"ho{n}@ejemplo.invalid"}, idem=True)
+        ruta = f"/socios/expedientes/{e['socioId']}"
+        c.http("PUT", f"{ruta}/representante-legal", CARGA, {"version": e["version"], "correo": REPRESENTANTE["correo"]}, idem=True)
+        c.http("PUT", f"{ruta}/beneficiarios", CARGA, {"version": c.http("GET", ruta, CARGA)["version"], "beneficiarios": [{"nombre": "ARANCIBIA HOMONIMA DELFINA", "documento": f"77{n}", "criterio": "PARTICIPACION", "porcentaje": "50", "expuestoPoliticamente": False}, {"nombre": "Comercial Ficticia de Prueba SA", "documento": f"78{n}", "criterio": "PARTICIPACION", "porcentaje": "50", "expuestoPoliticamente": False}]}, idem=True)
+        cid = c.http("POST", f"{ruta}/cribado", CARGA, {}, idem=True)["coincidencias"][0]["cribadoId"]
+        descarta = lambda t: c.http("POST", f"/cribados/{cid}/resolucion", t, {"decision": "DESCARTADA", "fundamento": "Otra persona, caso sintetico", "evidencia": "Documento sintetico revisado"}, idem=True)
+        ver("19 el primer oficial se llama como la duena y no resuelve", descarta(uno), 403, "AP-CU143-15")
+        ver("19 el segundo tampoco, aunque consulte despues", descarta(dos), 403, "AP-CU143-15")
+        lista = lambda t: [x for x in c.http("GET", "/socios/posibles-vinculos?limite=50", t)["items"] if x["socioId"] == e["socioId"]]
+        casos = lista(sup)
+        cierto("19 el supervisor ve un caso por cada uno, sin el documento entero", len(casos) == 2 and all(x["parecido"] == "IGUAL" and not x["esSobreMi"] and x["documentoEnmascarado"].startswith("***") for x in casos))
+        mio = next(x for x in lista(uno) if x["esSobreMi"])
+        suyo = next(x for x in casos if x["vinculoId"] != mio["vinculoId"])
+        resuelve = lambda t, x, d="OTRA_PERSONA", k=True: c.http("POST", f"/socios/posibles-vinculos/{x['vinculoId']}/resolucion", t, {"decision": d, "motivo": "Comparado el documento sintetico"}, idem=k)
+        ver("19 nadie resuelve el suyo", resuelve(uno, mio), 403, "AP-CU143-15")
+        ver("19 ni el del otro que se llama igual", resuelve(uno, suyo), 403, "AP-CU143-15")
+        ver("19 quien vende no los ve", c.http("GET", "/socios/posibles-vinculos", CARGA), 403)
+        ver("19 sin sesion", c.http("GET", "/socios/posibles-vinculos", None), 401)
+        ver("19 el supervisor dice que el primero es otra persona", resuelve(sup, mio), 200)
+        ver("19 y no se cambia despues", resuelve(sup, mio, "MISMA_PERSONA"), 409, "AP-CU143-17")
+        ver("19 el segundo es la duena: sigue sin poder", resuelve(sup, suyo, "MISMA_PERSONA"), 200)
+        ver("19 la duena no resuelve", descarta(dos), 403, "AP-CU143-15")
+        ver("19 el homonimo ya si", descarta(uno), 200)
+        cierto("19 queda quien lo resolvio", c.uno(f"SELECT count(*) FROM comun.bitacora_evento WHERE entidad_id IN ('{mio['vinculoId']}','{suyo['vinculoId']}')") == "2")
+    finally:
+        for k, (nom, ape) in viejos.items():
+            c.sql(f"UPDATE identidad.usuario SET nombres='{nom}', apellidos='{ape}' WHERE codigo_publico='{k}'")
 
 
 GENERAL = "e7000000-0000-4000-8000-000000000001"
@@ -370,6 +412,8 @@ print("\n### Listas simuladas: los otros dos casos")
 listas_simuladas(n)
 print("\n### Freno por coincidencia confirmada")
 freno_por_coincidencia(n)
+print("\n### Alguien del equipo se llama como la duena")
+homonimos(n)
 print("\n### El chat se entera por Kafka (servicio conversaciones real)")
 bandeja = f"/conversaciones/socios/{A}/bandeja"
 def se_entera(que, token, estados):

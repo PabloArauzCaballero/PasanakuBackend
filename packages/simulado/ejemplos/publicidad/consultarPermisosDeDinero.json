@@ -9,10 +9,15 @@
       "cuerpo": {
         "socioId": "aedb5b36-8b41-4fe2-859a-74d43a1c8b18",
         "usuarioId": "a30e3e65-b8ac-44c9-8ba2-baac5bbac32e",
+        "todasLasSucursales": true,
+        "sucursalesPermitidas": [
+          "d3fd391e-0790-4f60-846d-567edb8da87e"
+        ],
         "permisos": [
           "PRODUCTOS_VER"
         ],
-        "estadoSocio": "POSTULADO"
+        "estadoSocio": "POSTULADO",
+        "frenado": true
       }
     },
     "vacio": {
@@ -20,8 +25,11 @@
       "cuerpo": {
         "socioId": "aedb5b36-8b41-4fe2-859a-74d43a1c8b18",
         "usuarioId": "a30e3e65-b8ac-44c9-8ba2-baac5bbac32e",
+        "todasLasSucursales": false,
+        "sucursalesPermitidas": [],
         "permisos": [],
-        "estadoSocio": "POSTULADO"
+        "estadoSocio": "POSTULADO",
+        "frenado": false
       }
     },
     "adverso": {
@@ -29,10 +37,15 @@
       "cuerpo": {
         "socioId": "aedb5b36-8b41-4fe2-859a-74d43a1c8b18",
         "usuarioId": "a30e3e65-b8ac-44c9-8ba2-baac5bbac32e",
+        "todasLasSucursales": true,
+        "sucursalesPermitidas": [
+          "d3fd391e-0790-4f60-846d-567edb8da87e"
+        ],
         "permisos": [
           "PRODUCTOS_VER"
         ],
-        "estadoSocio": "POSTULADO"
+        "estadoSocio": "POSTULADO",
+        "frenado": true
       }
     },
     "rechazo": {

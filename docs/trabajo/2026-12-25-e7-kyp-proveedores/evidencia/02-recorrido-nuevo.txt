@@ -36,7 +36,7 @@ PASS  6 aprueba otra persona -> 200
 PASS  6 el paso siguiente es el paquete 
 
 ### Paquete con topes
-PASS  7 crear un paquete -> 201 E7_8216636
+PASS  7 crear un paquete -> 201 E7_1325828
 PASS  7 habilitarlo -> 200 
 
 ### Accesos
@@ -212,9 +212,27 @@ PASS  18 el oficial la ve entre las que frenan
 PASS  18 quien la confirmo no la libera -> 403 AP-CU143-15
 PASS  18 otro oficial lo libera, con motivo -> 200 
 PASS  18 repetirlo no hace nada nuevo -> 200 
+PASS  18 a quien mueve la plata le llega un freno y una liberacion frenado1,liberado2
+PASS  18 y salieron a Kafka 
+PASS  18 ese dato no lo lee una persona -> 403 AP-SEG-01
 PASS  18 sale un solo aviso, sin el motivo 
 PASS  18 deja de frenar y quien aprueba ve que hubo una 
 PASS  18 tres pedidos de datos con la misma clave son uno 
+
+### Alguien del equipo se llama como la duena
+PASS  19 el primer oficial se llama como la duena y no resuelve -> 403 AP-CU143-15
+PASS  19 el segundo tampoco, aunque consulte despues -> 403 AP-CU143-15
+PASS  19 el supervisor ve un caso por cada uno, sin el documento entero 
+PASS  19 nadie resuelve el suyo -> 403 AP-CU143-15
+PASS  19 ni el del otro que se llama igual -> 403 AP-CU143-15
+PASS  19 quien vende no los ve -> 403 AP-SEG-01
+PASS  19 sin sesion -> 401 
+PASS  19 el supervisor dice que el primero es otra persona -> 200 
+PASS  19 y no se cambia despues -> 409 AP-CU143-17
+PASS  19 el segundo es la duena: sigue sin poder -> 200 
+PASS  19 la duena no resuelve -> 403 AP-CU143-15
+PASS  19 el homonimo ya si -> 200 
+PASS  19 queda quien lo resolvio 
 
 ### El chat se entera por Kafka (servicio conversaciones real)
 PASS  15 la administradora ve la bandeja -> 200 
@@ -235,4 +253,4 @@ PASS  15 vuelve a verla -> 200
 PASS  15 revocar a quien atiende -> 200 
 PASS  15 revocado: ya no la ve -> 401 
 
-212 de 212 PASS · fallas: ninguna
+228 de 228 PASS · fallas: ninguna

@@ -25,7 +25,7 @@ Describe toda la rama de E7, no solo lo que entró en #977.
 | H5.S4.M5 | Alta, aprobación, invitación y subusuario por las pantallas, contra los servicios reales | `recorrido/pantallas-reales.cjs` | **17 de 17 PASS** · `evidencia/04-pantallas-reales.txt` |
 | H5.S4.M6 | El chat se entera por Kafka real de permisos, paquete y revocación | recorrido, paso 15 | PASS |
 | H5.S4.M7–M8 | Observaciones menores de R4 y propuesta de paquetes | specs · `PROPUESTA-PAQUETES.md` | PASS |
-| H5 | Recorrido real con matriz negativa, gates e integración con E3 | `recorrido/recorrido_nuevo.py` | **212 de 212 PASS** |
+| H5 | Recorrido real con matriz negativa, gates e integración con E3 | `recorrido/recorrido_nuevo.py` | **228 de 228 PASS** |
 | H5.S5 | Unión con #977 y #993; dinero solo con todas las sucursales; sesión cortada bien explicada | suites, recorrido y pantallas sobre la unión | PASS |
 | H5.S6.M1–M3 | El oficial resuelve coincidencias por pantalla, con cuatro ojos, y abre los documentos del alta | suites, recorrido 14, pantallas reales | PASS |
 | H5.S6.M4–M5 | Personas sin rol: el operador se lo asigna en un paso. La bandeja avisa y filtra los negocios sin administrador | `*CU145*` y recorrido, paso 16 | PASS |
@@ -35,6 +35,9 @@ Describe toda la rama de E7, no solo lo que entró en #977.
 | H5.S7.M6 | Un pedido de datos repetido con la misma clave sale una vez | `IdempotenciaPersistidaTest` de cumplimiento y recorrido 18 | PASS |
 | H5.S7.M7 | El oficial ve los negocios frenados y los libera; quien aprueba ve la coincidencia | specs, `e2e/coincidencias.e2e.ts`, `e2e/socios` | PASS, capturas miradas |
 | H5.S7.M8 | Confirmar, cambiar de dueña, intentar aprobar y liberar, con servicios reales y Kafka | recorrido, paso 18 | PASS |
+| H5.S8.M1–M3 | Quien del equipo se llama como la dueña de un negocio tiene su propio caso: lo resuelve otra persona con el documento, una vez; si no queda oficial libre, el supervisor. El homónimo que consulta primero no ocupa el lugar de la dueña | `CU143PosibleVinculoTest`, `NombreDePersonaTest` y recorrido, paso 19, con los dos oficiales llamándose igual | PASS |
+| H5.S8.M4 | Pantalla «Equipo y dueños de negocios», que también le avisa a la persona del caso | specs y `e2e/vinculos.e2e.ts`, 7 de 7 | PASS, capturas miradas |
+| H5.S8.M5 | El freno sale por Kafka y por una lectura de servicio, con versión y sin motivo | `CU143FrenoParaElDineroTest` y recorrido, paso 18 | PASS |
 | H5.S3.M8 | Control de rol real de T1 | `verificar_rol_real.py` | salida 0 |
 
 La matriz negativa del encargo, contra los servicios reales: otro negocio (403/404), subusuario sin permiso (403), sucursal
@@ -79,7 +82,11 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 ## No cubierto
 - La pantalla del freno, contra los servicios reales: se miró con backend simulado; el mismo camino por HTTP sí es real (paso 18).
 - Un dueño que además es personal se reconoce por el nombre (al menos dos palabras iguales): del personal no hay documento
-  guardado. Con un nombre distinto al declarado no se lo reconoce; desde H5.S8 un homónimo tiene su propio caso, lo resuelve otra persona con el documento, y no afecta a la dueña verdadera.
+  guardado. Con un nombre muy distinto al declarado no se lo reconoce; desde H5.S8 un homónimo tiene su propio caso, lo resuelve otra persona con el documento, y no afecta a la dueña verdadera.
+- El aviso a la persona del caso está en la pantalla, no le llega una notificación: ningún servicio emite hoy avisos internos solo.
+- Que nadie de Cumplimiento esté libre no se detecta: el supervisor ve y puede resolver todos los casos desde el principio.
+- Que `nucleo-financiero` escuche el freno: es de E1. A un negocio frenado antes de este cambio no le sale aviso; se lee con `consultarFrenoDelSocio`.
+- Aprobar justo mientras un control en listas está en camino: si después da coincidencia y se confirma, el negocio queda frenado; hasta entonces vende.
 - Una coincidencia que aparece con el negocio ya aprobado lo saca de la tienda, pero no hay un control periódico de listas que la busque.
 - Que `nucleo-financiero` use `consultarPermisosDeDinero`: es de E1. Hasta entonces, quien solo tiene «retirar» o solo
   «cuenta bancaria» puede mirar la billetera y nada más (falla cerrado).
@@ -137,6 +144,7 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 | D11 | Dinero y sucursales | **Provisorio, de la orquestadora:** ver el saldo, retirar y cambiar la cuenta, solo con todas las sucursales. Ventas limitada a una pierde el saldo | Usuario |
 | D12 | Persona vinculada sin rol | **De la orquestadora, lo confirma R4:** no entra; el rol lo elige una persona, nunca el sistema | Usuario |
 | D13 | Severidad de una persona expuesta que no lo declaró | ALTA, solo alerta: no bloquea ni recalifica a nadie | Cumplimiento |
+| D15 | Quién del equipo es dueño de un negocio | **De la orquestadora:** manda el documento; llamarse igual frena hasta que una persona lo resuelva, parecerse solo abre el caso | Usuario / Cumplimiento |
 | D14 | Coincidencia confirmada | **Provisorio, de la orquestadora:** frena al negocio y solo Cumplimiento lo libera, con motivo | Usuario / Cumplimiento |
 | D15 | ¿Puede liberar el mismo oficial que confirmó? | **Provisorio, de la orquestadora:** no; libera otra persona y ninguna de las dos aprueba. Sin segunda persona, sigue frenado | Cumplimiento |
 | D7 | ¿Atención confirma entregas? | No, como decidió E3; se puede dar a medida | Usuario |
