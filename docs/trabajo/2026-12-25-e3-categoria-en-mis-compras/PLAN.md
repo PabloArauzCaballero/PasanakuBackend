@@ -20,6 +20,16 @@
 | H1.S1.M1 | La lectura trae el código | con categoría, su código; sin ella, vacío; con el rol real | `integrationTest --tests '*CU139CompraRolReal*'` → verde | HECHO |
 | H1.S1.M2 | El contrato solo agrega | campo opcional y anulable, no obligatorio | `webTest --tests '*MisCompras*'` → verde | HECHO |
 
+## H2 — Un error de validación no resuelve un retiro en duda (P3 de R7)
+**CA:** Dado un retiro en duda, cuando el servidor contesta cualquier `AP-VAL`, entonces la clave se conserva. **DoD:** el comando de la tabla. **Estado:** HECHO
+
+### H2.S1 — Portal
+**CA:** ver H2. **DoD:** el comando de la tabla. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Con duda previa, ningún `AP-VAL` suelta la clave; sin duda, solo `01` y `02` | cinco combinaciones | `yarn test retiro-en-duda` → verde | HECHO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

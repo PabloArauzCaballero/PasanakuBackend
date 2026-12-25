@@ -150,7 +150,7 @@ export class FlujoDeRetiro {
     const pedido = this.pidiendoRetiro
     this.pidiendoRetiro = false
     if (!pedido) this.claveDesafio.cerrar(e) // falló el código o su desafío: del retiro no dice nada
-    const fin = !pedido || (this.habiaDuda && e.codigo && ANTES_DE_LA_CLAVE.has(e.codigo)) ? 'noDiceNada' : desenlace(e)
+    const fin = !pedido || (this.habiaDuda && e.codigo && (ANTES_DE_LA_CLAVE.has(e.codigo) || e.codigo.startsWith('AP-VAL-'))) ? 'noDiceNada' : desenlace(e)
     if (fin === 'enDuda') {
       // No sabemos si llegó: se conserva todo (clave, evidencia, monto) y reintentar es seguro.
       this.error.set({ mensaje: e.codigo === 'AP-CU00-01' ? YA_REGISTRADO : `${e.mensaje} Podés volver a intentarlo: no se retira dos veces.` })

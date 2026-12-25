@@ -1,6 +1,6 @@
 # Reporte — E3 · La categoría del producto en «Mis compras»
 
-> **AVANCE: 2 / 2 — 100 %.**
+> **AVANCE: 3 / 3 — 100 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: local, sobre `9acea03e6`
 - Peldaño de evidencia alcanzado: `TESTED`
@@ -10,6 +10,7 @@
 |---|---|---|---|
 | H1.S1.M1 | «Mis compras» trae `categoriaCodigo`; vacío si el producto no tiene categoría | `integrationTest --tests '*CU139CompraRolReal*'` | PASS, con el rol real de la base |
 | H1.S1.M2 | Publicidad 5.2.0: un campo opcional y anulable | `webTest --tests '*MisCompras*'` | PASS |
+| H2.S1.M1 | Un error de validación no suelta la clave de un retiro en duda | `yarn workspace @aportaya/portal-socios test` | PASS, 173 |
 
 ## A medias
 ninguna
