@@ -100,7 +100,7 @@
 openapi: 3.1.0
 info:
   title: garantia
-  version: 5.2.0
+  version: 5.4.0
   description: >-
     Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -139,6 +139,9 @@ info:
     llama (busqueda en apps/, packages/ y clientes/: solo el ejemplo del simulador, retirado en este cambio). La
     cobertura la aplica el sistema con el fondo del grupo (modelo A); `AP-CU23-14` queda reservado. `ejecutarAval` y
     `devolverFondo` siguen `deprecated` con 410 (1.1.0).
+
+    5.4.0 (2026-12-25) · `consultarRestriccion` contesta solo a la propia persona; por otra, 403. Los consumidores del monorepo
+    (app y `grupos`) ya preguntaban solo por la persona de la sesion. 5.3.0 es de la condicion 182.
 
     5.0.0 (2026-12-10) · H3.S1.M1 (dec9 lote5; decision de Pablo de que cada cifra la afirma su dueno, a confirmar con
     Pablo), INCOMPATIBLE (96.4.1): `EntradaDeclaracion` pierde `montoInvolucrado` y `diasMora`. `garantia` los lee de
@@ -886,8 +889,8 @@ paths:
       operationId: consultarRestriccion
       summary: Si alguien esta en la lista de restriccion interna
       description: >-
-        La pregunta CU-68 de `grupos` antes de aceptar a alguien. La lista es de este
-        servicio y nadie mas la puede leer (invariante 11).
+        La pregunta CU-68: `grupos` la hace con el token de quien postula o acepta. Cada persona
+        consulta SOLO lo suyo; por otra, 403 con cualquier rol y exista o no.
 
         Devuelve tambien cuanto tendria que pagar para salir: una restriccion sin
         salida es una condena, y quien consulta necesita poder decirle a la persona que
@@ -903,6 +906,11 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/RestriccionVigente' }
+        '403':
+          description: No es la restriccion de quien pregunta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
 
 components:

@@ -28860,7 +28860,7 @@
     "modulo": "garantia",
     "cu": "CU-68",
     "proposito": "Si alguien esta en la lista de restriccion interna",
-    "explicacionNegocio": "La pregunta CU-68 de `grupos` antes de aceptar a alguien. La lista es de este servicio y nadie mas la puede leer (invariante 11).\nDevuelve tambien cuanto tendria que pagar para salir: una restriccion sin salida es una condena, y quien consulta necesita poder decirle a la persona que hacer, no solo que no puede entrar.",
+    "explicacionNegocio": "La pregunta CU-68: `grupos` la hace con el token de quien postula o acepta. Cada persona consulta SOLO lo suyo; por otra, 403 con cualquier rol y exista o no.\nDevuelve tambien cuanto tendria que pagar para salir: una restriccion sin salida es una condena, y quien consulta necesita poder decirle a la persona que hacer, no solo que no puede entrar.",
     "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `consultarRestriccion`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -28972,6 +28972,12 @@
         "http": 200,
         "condicion": "La restriccion vigente, si la hay",
         "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "No es la restriccion de quien pregunta",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {

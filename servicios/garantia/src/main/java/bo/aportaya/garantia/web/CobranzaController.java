@@ -46,10 +46,11 @@ public class CobranzaController implements CobranzaApi {
     public ResponseEntity<RestriccionVigente> consultarRestriccion(UUID usuarioId) {
         Traza.marcarCasoDeUso("CU-27", usuarioId.toString());
 
-        // Cada participante consulta lo suyo (lo hace `grupos` al postular o aceptar una
-        // invitacion con su propio token); consultar a otro exige administrar grupos.
-        if (!usuarioId.equals(sesion.actual().usuarioId()) && !sesion.permisos().contains("GRUPO_ADMINISTRAR")) {
-            throw new org.springframework.security.access.AccessDeniedException("falta GRUPO_ADMINISTRAR");
+        // Cada persona consulta SOLO lo suyo: la app en «Mi estado» y `grupos` al postular o aceptar una invitacion,
+        // con
+        // el token de esa persona. Nadie pregunta por otro, con ningun permiso; exista o no, la negativa es la misma.
+        if (!usuarioId.equals(sesion.actual().usuarioId())) {
+            throw new org.springframework.security.access.AccessDeniedException("solo la restriccion propia");
         }
 
         var restriccion = restricciones.ejecutar(usuarioId, sesion.actual(), OrigenDeLaPeticion.ip());

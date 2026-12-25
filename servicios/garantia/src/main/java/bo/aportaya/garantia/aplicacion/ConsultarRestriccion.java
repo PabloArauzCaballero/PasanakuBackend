@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Si alguien esta en la lista de restriccion interna, y con que nivel.
  *
- * <p>La pregunta CU-68 antes de aceptar a alguien en un grupo. La lista es de este
+ * <p>La pregunta CU-68 de cada persona sobre si misma, antes de entrar a un grupo. La lista es de este
  * servicio y {@code grupos} no la puede leer (invariante 11).
  *
  * <p>Devuelve tambien **cuanto tendria que pagar para salir**: una restriccion sin
@@ -40,8 +40,8 @@ public class ConsultarRestriccion {
 
     /**
      * D9 (H7.S5.M2 fila 16): consultar la restriccion y la deuda de una persona deja UNA fila de rastro sobre ella,
-     * en la misma transaccion; sin origen de la peticion no se lee. Quien consulta a un tercero (organizador con
-     * GRUPO_ADMINISTRAR) no es el afectado: el rastro se escribe con el contexto de sistema, acotado a ese INSERT.
+     * en la misma transaccion; sin origen de la peticion no se lee. El rastro
+     * se escribe con el contexto de sistema, acotado a ese INSERT.
      */
     @Transactional
     public Restriccion ejecutar(UUID usuarioId, ContextoSesion ctx, String ipOrigen) {
@@ -49,8 +49,8 @@ public class ConsultarRestriccion {
         return datos.conContexto(ctx, dsl -> {
             // Como sistema: la persona no lee `lista_restriccion_interna` ni `deuda_participante` (politica de fila).
             // Con su
-            // propia sesion la fila no aparecia y una persona restringida figuraba SIN restriccion (ADR-093). Que puede
-            // preguntar por ese usuario lo valida el controlador.
+            // propia sesion la fila no aparecia y una persona restringida figuraba SIN restriccion (ADR-093). Que es
+            // la propia persona lo valida el controlador.
             var restriccion = Datos.comoSistema(dsl, () -> gestion.restriccionVigente(dsl, usuarioId, ahora)
                     .map(r -> new Restriccion(true, r.nivel(), gestion.deudaViva(dsl, usuarioId)))
                     .orElseGet(() -> new Restriccion(false, null, List.of())));
@@ -60,7 +60,7 @@ public class ConsultarRestriccion {
                         ctx.usuarioId(),
                         usuarioId,
                         "HISTORIAL_PAGOS",
-                        "CU-27: consulta de restriccion y deuda viva (PARTICIPANTE/GRUPO_ADMINISTRAR)",
+                        "CU-27: consulta de restriccion y deuda viva (la propia persona)",
                         ipOrigen,
                         ahora);
                 return null;
