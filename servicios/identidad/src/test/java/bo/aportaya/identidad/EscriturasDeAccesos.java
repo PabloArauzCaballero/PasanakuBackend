@@ -2,9 +2,8 @@ package bo.aportaya.identidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -114,11 +113,9 @@ abstract class EscriturasDeAccesos extends BaseDeCU08 {
     }
 
     protected static void ejecutar(String rolDeContexto, Escritura escritura) throws SQLException {
-        var c = BaseDePrueba.contenedor();
-        try (Connection conexion = DriverManager.getConnection(c.getJdbcUrl(), c.getUsername(), c.getPassword())) {
+        try (Connection conexion = ComoElServicio.conRol("svc_identidad").getConnection()) {
             conexion.setAutoCommit(false);
             DSLContext propia = DSL.using(conexion, SQLDialect.POSTGRES);
-            propia.execute("SET LOCAL ROLE svc_identidad");
             propia.execute("SELECT set_config('app.rol', ?, true)", rolDeContexto);
             escritura.en(propia);
             conexion.commit();
