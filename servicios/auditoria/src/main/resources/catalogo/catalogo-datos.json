@@ -176,10 +176,10 @@
   {
    "nombre": "nucleo_financiero",
    "descripcion": "Billetera, Custodia y Dinero Electrónico. El saldo no se guarda: se deriva, y todos los días cuadra contra el banco.",
-   "tablas": 38,
-   "tablasDeNegocio": 35,
-   "columnas": 439,
-   "relaciones": 82,
+   "tablas": 40,
+   "tablasDeNegocio": 37,
+   "columnas": 464,
+   "relaciones": 87,
    "appendOnly": 10,
    "conDatosPersonales": 5,
    "servicio": "nucleo-financiero"
@@ -73232,7 +73232,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de asiento_contable, erp.periodo_contable, grupos.grupo, identidad.usuario. La referencian asiento_contable, erp.cobro_cuenta_por_cobrar, erp.depreciacion_activo, erp.factura_proveedor, erp.pago_a_proveedor, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.movimiento_fondo, movimiento_contable, tarifas.devengo_comision, tarifas.liquidacion_ingresos, transaccion_billetera. Reglas nombradas: ck_asiento_reversa_distinta, ck_asiento_reversado_enlazado, uq_asiento_contable_reversa_unica, ix_asiento_contable_sin_periodo.",
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de asiento_contable, erp.periodo_contable, grupos.grupo, identidad.usuario. La referencian asiento_contable, erp.cobro_cuenta_por_cobrar, erp.depreciacion_activo, erp.factura_proveedor, erp.pago_a_proveedor, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.movimiento_fondo, movimiento_contable, recarga_sin_acreditar, tarifas.devengo_comision, tarifas.liquidacion_ingresos, transaccion_billetera. Reglas nombradas: ck_asiento_reversa_distinta, ck_asiento_reversado_enlazado, uq_asiento_contable_reversa_unica, ix_asiento_contable_sin_periodo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -73726,6 +73726,16 @@
        "operationId": "listarVentasDelSocio"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-173",
+     "titulo": "Resolver un pago por QR sin aplicar",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-174",
+     "titulo": "Resolver una recarga sin acreditar",
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-215",
@@ -80715,6 +80725,165 @@
    "operaciones": []
   },
   {
+   "tabla": "resolucion_recarga_sin_acreditar",
+   "esquema": "nucleo_financiero",
+   "tipo": "NEGOCIO",
+   "modulo": "10",
+   "nombreModulo": "Billetera, Custodia y Dinero Electrónico",
+   "servicio": "nucleo-financiero",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "La propuesta de una persona de Tesorería para resolver una recarga sin acreditar, y quién la aprobó o la rechazó.",
+    "negocio": "Mover plata de alguien sin una segunda mirada es la forma más simple de desviarla o de equivocarse.",
+    "porQue": "Sin la propuesta guardada, la segunda persona no sabría qué está aprobando ni quedaría rastro de quién decidió."
+   },
+   "notaDeSistema": "Una sola propuesta PENDIENTE por recarga (uq_resolucion_recarga_sin_acreditar_viva). La base impide que quien propone revise. A dónde vuelve la plata que no se puede acreditar no está decidido: no hay acción para eso.\n\n*Fuente: E6 (2026-12-25); R-SEG-04.*",
+   "reglas": [
+    "ck_resolucion_recarga_cuatro_ojos",
+    "ck_resolucion_recarga_revision",
+    "ck_resolucion_recarga_rechazo",
+    "uq_resolucion_recarga_sin_acreditar_viva"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "recarga_sin_acreditar_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "recarga_sin_acreditar",
+     "negocio": "Referencia por clave foránea a la entidad recarga_sin_acreditar.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a recarga_sin_acreditar, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "nucleo_financiero"
+    },
+    {
+     "nombre": "accion",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa accion en el modelo de resolucion_recarga_sin_acreditar.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(300)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Justificación declarada o causal que originó la creación, rechazo o transición del registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(300), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesta_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa propuesta por en el modelo de resolucion_recarga_sin_acreditar.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesta_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de propuesta en resolucion_recarga_sin_acreditar.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "revisada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa revisada por en el modelo de resolucion_recarga_sin_acreditar.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "revisada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de revisada en resolucion_recarga_sin_acreditar.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_rechazo",
+     "tipo": "VARCHAR(300)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa motivo rechazo en el modelo de resolucion_recarga_sin_acreditar.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(300), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "recarga_sin_acreditar_id",
+      "tabla": "recarga_sin_acreditar",
+      "esquema": "nucleo_financiero",
+      "columnaDestino": "id",
+      "restriccion": "fk_resolucion_recarga_sin_acreditar_recarga_sin_acreditar_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de recarga_sin_acreditar. Reglas nombradas: ck_resolucion_recarga_cuatro_ojos, ck_resolucion_recarga_revision, ck_resolucion_recarga_rechazo, uq_resolucion_recarga_sin_acreditar_viva.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "respuesta_idempotente",
    "esquema": "nucleo_financiero",
    "tipo": "NEGOCIO",
@@ -82712,7 +82881,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de asiento_contable, grupos.grupo, identidad.dispositivo, identidad.sesion, identidad.usuario. La referencian cumplimiento.alerta_monitoreo_lft, cumplimiento.declaracion_origen_fondos, cumplimiento.registro_operacion_relevante, devolucion_de_movimiento, evaluacion_antifraude, movimiento_billetera, orden_recarga, orden_retiro, qr_transferencia, reparto_del_cierre, retencion_saldo, reverso_transaccion, solicitud_reverso, tarifas.cargo_comision, tarifas.costo_proveedor_operacion, tarifas.devolucion_comision, transferencia_p2p. Reglas nombradas: uq_tx_idem, uq_tx_inversion_origen, uq_tx_rescate_origen, uq_tx_compra_mercado_origen, uq_tx_compra_aliado_origen, uq_tx_entrega_origen, uq_tx_cobertura_origen, ck_transaccion_billetera_moneda, uq_transaccion_billetera_asiento, ix_transaccion_ocurrida.",
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de asiento_contable, grupos.grupo, identidad.dispositivo, identidad.sesion, identidad.usuario. La referencian cumplimiento.alerta_monitoreo_lft, cumplimiento.declaracion_origen_fondos, cumplimiento.registro_operacion_relevante, devolucion_de_movimiento, evaluacion_antifraude, movimiento_billetera, orden_recarga, orden_retiro, qr_transferencia, recarga_sin_acreditar, reparto_del_cierre, retencion_saldo, reverso_transaccion, solicitud_reverso, tarifas.cargo_comision, tarifas.costo_proveedor_operacion, tarifas.devolucion_comision, transferencia_p2p. Reglas nombradas: uq_tx_idem, uq_tx_inversion_origen, uq_tx_rescate_origen, uq_tx_compra_mercado_origen, uq_tx_compra_aliado_origen, uq_tx_entrega_origen, uq_tx_cobertura_origen, ck_transaccion_billetera_moneda, uq_transaccion_billetera_asiento, ix_transaccion_ocurrida.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -83054,6 +83223,11 @@
     {
      "casoDeUso": "CU-149",
      "titulo": "Retirar el saldo del socio",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-174",
+     "titulo": "Resolver una recarga sin acreditar",
      "endpoints": []
     },
     {

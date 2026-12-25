@@ -53,7 +53,7 @@ class AlarmasContratoTest {
             "errores_de_la_app_sin_registrar",
             "dinero_sin_asentar",
             "libro_contable_apagado",
-            "devoluciones_sin_resolver",
+            "devoluciones_sin_resolver", "plata_sin_acreditar",
             "asientos_sin_sellar",
             "control_del_sello_detenido",
             "aviso_de_seguridad_sin_salir",

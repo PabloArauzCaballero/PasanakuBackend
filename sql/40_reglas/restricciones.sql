@@ -5495,6 +5495,20 @@ RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
                         AND m.referencia_tipo = d.camino AND m.referencia_id = d.transaccion_devolucion_id)
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
+-- ALR-54 · plata que el banco cobro y no se pudo sumar: recargas (CU-174) y cuotas (CU-173) que esperan a Tesoreria.
+CREATE OR REPLACE FUNCTION fn_ops_plata_sin_acreditar(p_minutos INTEGER)
+RETURNS TABLE (origen TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT 'RECARGA', count(*), min(r.recibida_en)
+    FROM nucleo_financiero.recarga_sin_acreditar r
+   WHERE r.estado = 'PENDIENTE' AND r.recibida_en < now() - make_interval(mins => p_minutos)
+  HAVING count(*) > 0
+  UNION ALL
+  SELECT 'CUOTA', count(*), min(p.recibido_en)
+    FROM aportes.pago_sin_aplicar p
+   WHERE p.estado = 'PENDIENTE' AND p.recibido_en < now() - make_interval(mins => p_minutos)
+  HAVING count(*) > 0
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
 -- ALR-19 · reversos autorizados que no se pudieron hacer porque la plata ya se habia gastado (AP-CU14-03): quedan sin transaccion de
 -- reverso. No hay todavia una operacion que los cierre: siguen contando hasta que exista (decision de negocio).
 CREATE OR REPLACE FUNCTION fn_ops_restituciones_pendientes(p_horas INTEGER)
@@ -5529,12 +5543,14 @@ RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
 REVOKE ALL ON FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION fn_ops_plata_sin_acreditar(INTEGER) FROM PUBLIC;
 REVOKE ALL ON FUNCTION fn_ops_devoluciones_sin_resolver(INTEGER) FROM PUBLIC;
 REVOKE ALL ON FUNCTION fn_ops_avisos_de_seguridad_sin_salir(INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_avisos_de_seguridad_sin_salir(INTEGER) TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_compras_a_medio_pedir(INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_compras_a_medio_pedir(INTEGER) TO rol_alarmas;
 GRANT EXECUTE ON FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(INTEGER) TO rol_alarmas;
+GRANT EXECUTE ON FUNCTION fn_ops_plata_sin_acreditar(INTEGER) TO rol_alarmas;
 GRANT EXECUTE ON FUNCTION fn_ops_devoluciones_sin_resolver(INTEGER) TO rol_alarmas;
 -- ALR-21, 22 y 23 · incidentes que abrio el sistema (R-AUD-17) y nadie resolvio todavia, por el hecho que los abrio.
 CREATE OR REPLACE FUNCTION fn_ops_incidentes_detectados()

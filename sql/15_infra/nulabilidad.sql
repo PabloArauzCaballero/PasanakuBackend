@@ -841,6 +841,9 @@ ALTER TABLE nucleo_financiero.regla_antifraude ALTER COLUMN aprobada_por DROP NO
 ALTER TABLE nucleo_financiero.reparto_del_cierre ALTER COLUMN motivo_espera DROP NOT NULL;
 ALTER TABLE nucleo_financiero.reparto_del_cierre ALTER COLUMN pagado_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.reparto_del_cierre ALTER COLUMN transaccion_id DROP NOT NULL;
+ALTER TABLE nucleo_financiero.resolucion_recarga_sin_acreditar ALTER COLUMN motivo_rechazo DROP NOT NULL;
+ALTER TABLE nucleo_financiero.resolucion_recarga_sin_acreditar ALTER COLUMN revisada_en DROP NOT NULL;
+ALTER TABLE nucleo_financiero.resolucion_recarga_sin_acreditar ALTER COLUMN revisada_por DROP NOT NULL;
 ALTER TABLE nucleo_financiero.retencion_saldo ALTER COLUMN expira_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.retencion_saldo ALTER COLUMN liberada_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.retencion_saldo ALTER COLUMN liberada_por DROP NOT NULL;

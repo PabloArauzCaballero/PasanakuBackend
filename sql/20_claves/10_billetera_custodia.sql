@@ -264,6 +264,11 @@ ALTER TABLE nucleo_financiero.reparto_del_cierre
   ADD CONSTRAINT fk_reparto_del_cierre_transaccion_id
   FOREIGN KEY (transaccion_id) REFERENCES nucleo_financiero.transaccion_billetera (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE nucleo_financiero.resolucion_recarga_sin_acreditar DROP CONSTRAINT IF EXISTS fk_resolucion_recarga_sin_acreditar_recarga_sin_acreditar_id;
+ALTER TABLE nucleo_financiero.resolucion_recarga_sin_acreditar
+  ADD CONSTRAINT fk_resolucion_recarga_sin_acreditar_recarga_sin_acreditar_id
+  FOREIGN KEY (recarga_sin_acreditar_id) REFERENCES nucleo_financiero.recarga_sin_acreditar (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE nucleo_financiero.respuesta_idempotente DROP CONSTRAINT IF EXISTS fk_respuesta_idempotente_usuario_id;
 ALTER TABLE nucleo_financiero.respuesta_idempotente
   ADD CONSTRAINT fk_respuesta_idempotente_usuario_id

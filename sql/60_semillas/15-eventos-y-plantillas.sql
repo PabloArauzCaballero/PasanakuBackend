@@ -92,6 +92,7 @@ INSERT INTO evento_notificable (tipo, descripcion, categoria, es_obligatorio, pr
   ('RECLAMO_DE_ENTREGA_ABIERTO', 'El negocio dice que entregó una compra y falta la respuesta del cliente', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('RECLAMO_DE_ENTREGA_RESUELTO', 'Se resolvió el reclamo de una entrega', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('PAGO_SIN_APLICAR', 'Entró un pago que todavía no se pudo aplicar a la cuota', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('RECARGA_SIN_ACREDITAR', 'El banco cobró una recarga que todavía no se pudo sumar al saldo', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('PAGO_APLICADO_DESPUES', 'El pago que estaba sin aplicar quedó en la cuota', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('PAGO_DEVUELTO', 'El pago que no se pudo aplicar se devolvió', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('REPARTO_COMPLETA_BOLSA', 'Al terminar el pasanaku se acreditó en el saldo plata que faltaba de una bolsa', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
@@ -328,6 +329,9 @@ INSERT INTO plantilla_mensaje (codigo, evento_id, canal, descripcion, categoria_
   ('PAGO_SIN_APLICAR_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'PAGO_SIN_APLICAR'), 'IN_APP', 'Recibimos tu pago', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('PAGO_SIN_APLICAR_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'PAGO_SIN_APLICAR'), 'PUSH', 'Recibimos tu pago', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('PAGO_SIN_APLICAR_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'PAGO_SIN_APLICAR'), 'CORREO', 'Recibimos tu pago', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RECARGA_SIN_ACREDITAR_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'RECARGA_SIN_ACREDITAR'), 'IN_APP', 'Recibimos tu recarga', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RECARGA_SIN_ACREDITAR_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'RECARGA_SIN_ACREDITAR'), 'PUSH', 'Recibimos tu recarga', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RECARGA_SIN_ACREDITAR_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'RECARGA_SIN_ACREDITAR'), 'CORREO', 'Recibimos tu recarga', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('PAGO_APLICADO_DESPUES_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'PAGO_APLICADO_DESPUES'), 'IN_APP', 'Tu pago ya figura en tu cuota', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('PAGO_APLICADO_DESPUES_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'PAGO_APLICADO_DESPUES'), 'PUSH', 'Tu pago ya figura en tu cuota', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('PAGO_APLICADO_DESPUES_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'PAGO_APLICADO_DESPUES'), 'CORREO', 'Tu pago ya figura en tu cuota', 'UTILITY', 'APROBADA', NULL, TRUE),
@@ -779,6 +783,11 @@ AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'PAGO_SIN_APLICAR_IN_APP'), 1, 'es-BO', 'Recibimos tu pago', '{{fecha}} · Recibimos tu pago de {{monto}} y todavía no figura en tu cuota. Lo estamos resolviendo: no pagues de nuevo. Comprobante {{comprobante}}.', '{"fecha": "string", "monto": "money", "comprobante": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'PAGO_SIN_APLICAR_PUSH'), 1, 'es-BO', 'Recibimos tu pago', '{{fecha}} · Recibimos tu pago de {{monto}} y todavía no figura en tu cuota. Lo estamos resolviendo: no pagues de nuevo. Comprobante {{comprobante}}.', '{"fecha": "string", "monto": "money", "comprobante": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'PAGO_SIN_APLICAR_CORREO'), 1, 'es-BO', 'Recibimos tu pago', '{{fecha}} · Recibimos tu pago de {{monto}} y todavía no figura en tu cuota. Lo estamos resolviendo: no pagues de nuevo. Comprobante {{comprobante}}.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "monto": "money", "comprobante": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECARGA_SIN_ACREDITAR_IN_APP'), 1, 'es-BO', 'Recibimos tu recarga', '{{fecha}} · Recibimos tu recarga de {{monto}} y todavía no figura en tu saldo. Lo estamos resolviendo: no pagues de nuevo. Comprobante {{comprobante}}.', '{"fecha": "string", "monto": "money", "comprobante": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECARGA_SIN_ACREDITAR_PUSH'), 1, 'es-BO', 'Recibimos tu recarga', '{{fecha}} · Recibimos tu recarga de {{monto}} y todavía no figura en tu saldo. Lo estamos resolviendo: no pagues de nuevo. Comprobante {{comprobante}}.', '{"fecha": "string", "monto": "money", "comprobante": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECARGA_SIN_ACREDITAR_CORREO'), 1, 'es-BO', 'Recibimos tu recarga', '{{fecha}} · Recibimos tu recarga de {{monto}} y todavía no figura en tu saldo. Lo estamos resolviendo: no pagues de nuevo. Comprobante {{comprobante}}.
 
 AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "monto": "money", "comprobante": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'PAGO_APLICADO_DESPUES_IN_APP'), 1, 'es-BO', 'Tu pago ya figura en tu cuota', '{{fecha}} · El pago que estábamos resolviendo ya figura en tu cuota. No tenés que hacer nada más.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),

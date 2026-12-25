@@ -105,7 +105,7 @@ public class RecibirPagoDeRecarga {
             if (motivo.isEmpty()) {
                 return new Recibo(Optional.of(recargas.acreditar(ordenId, confirmacion, ctx)), Optional.empty());
             }
-            registrar(dsl, orden, confirmacion, motivo.get(), pagadaEn, ahora, ctx);
+            registrar(dsl, orden, cuenta, confirmacion, motivo.get(), pagadaEn, ahora, ctx);
             return new Recibo(Optional.empty(), motivo);
         });
     }
@@ -132,6 +132,7 @@ public class RecibirPagoDeRecarga {
     private void registrar(
             DSLContext dsl,
             Orden orden,
+            Cuenta cuenta,
             Confirmacion confirmacion,
             MotivoSinAcreditar motivo,
             OffsetDateTime pagadaEn,
@@ -154,6 +155,13 @@ public class RecibirPagoDeRecarga {
                             pagadaEn,
                             ahora,
                             Optional.empty()));
+            abono.avisarSinAcreditar(
+                    dsl,
+                    cuenta,
+                    orden.id(),
+                    id,
+                    confirmacion.monto(),
+                    UUID.fromString(ctx.traza().id()));
             return null;
         });
         BITACORA.warn("CU-174 · recarga cobrada sin acreditar: id={}, orden={}, motivo={}", id, orden.id(), motivo);

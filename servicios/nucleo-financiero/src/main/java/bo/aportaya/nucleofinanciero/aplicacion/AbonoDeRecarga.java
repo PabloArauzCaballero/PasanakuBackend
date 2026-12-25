@@ -123,6 +123,23 @@ public class AbonoDeRecarga {
         return espejo.asentarPorAplicar(dsl, cuentaPuenteDeCustodia, ordenId, registroId, monto, ctx);
     }
 
+    /** La persona pago y todavia no lo ve en su saldo: se le dice, para que no pague otra vez. */
+    void avisarSinAcreditar(DSLContext dsl, Cuenta cuenta, UUID ordenId, UUID registroId, Dinero monto, UUID traza) {
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "nucleo_financiero.recarga_sin_acreditar",
+                        "recarga_sin_acreditar",
+                        registroId,
+                        Map.of(
+                                "ordenId", ordenId.toString(),
+                                "cuentaBilleteraId", cuenta.id().toString(),
+                                "usuarioId", cuenta.usuarioId().toString(),
+                                "monto", monto.toString(),
+                                "moneda", monto.moneda().name()),
+                        traza));
+    }
+
     void deshacerPorAplicar(DSLContext dsl, UUID asientoId, String motivo, ContextoSesion ctx) {
         espejo.deshacer(dsl, asientoId, motivo, ctx);
     }
