@@ -35,7 +35,6 @@ public final class SolicitudDeRetiro {
     private static final String CONCEPTO = "RETIRO";
     private static final String MOTIVO_RETENCION = "COMISION_PENDIENTE";
 
-
     private final RetiroIgual iguales = new RetiroIgual();
     private final Datos datos;
     private final CuentaBilleteraRepositorio cuentas;

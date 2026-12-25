@@ -34,7 +34,8 @@ final class QuienTieneParte {
 
     private boolean preguntar(UUID negocio, UUID persona) {
         if (System.nanoTime() - hasta >= 0) {
-            throw sinComprobar("No llegamos a comprobar todos esos negocios. No se firmo nada: proba con menos retiros.");
+            throw sinComprobar(
+                    "No llegamos a comprobar todos esos negocios. No se firmo nada: proba con menos retiros.");
         }
         Vinculo vinculo;
         try {
