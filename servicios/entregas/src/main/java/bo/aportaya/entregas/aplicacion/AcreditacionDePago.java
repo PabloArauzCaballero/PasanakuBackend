@@ -6,10 +6,12 @@ import bo.aportaya.entregas.dominio.AsientoDeEntrega;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio.Orden;
 import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
+import bo.aportaya.entregas.infraestructura.TurnosEntregadosRepositorio.Entregado;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -67,34 +69,49 @@ final class AcreditacionDePago {
                 RegistroDelFondeo.autorDe(ctx),
                 ahora);
 
+        Map<String, Object> carga = new LinkedHashMap<>(Map.of(
+                "entregaId", orden.entregaId().toString(),
+                // tanda2-l3l5 H1.S2.M14 (aditivo, convivencia): lo que `transparencia` necesita para
+                // sellar
+                // el grupo sin una persona. El grupo es de la entrega; el instante, el de la
+                // acreditacion.
+                "grupoId", entrega.grupoId().toString(),
+                "acreditadoEn", ahora.toString(),
+                "referenciaProveedor", entrada.referenciaProveedor(),
+                "monto", orden.monto().toString(),
+                "moneda", orden.monto().moneda().name(),
+                // El mayor lo escribe nucleo-financiero: aca viaja la propuesta que cuadra.
+                "asiento",
+                        new AsientoDeEntrega(
+                                        orden.entregaId(),
+                                        orden.monto(),
+                                        entregas.deduccionesVigentes(
+                                                dsl,
+                                                orden.entregaId(),
+                                                orden.monto().moneda()))
+                                .comoCarga()));
+        // A quien avisarle que cobro. Si el turno que publico grupos no lo dice, el campo no va: no se avisa a nadie.
+        entregas.usuarioBeneficiario(dsl, entrega.id())
+                .ifPresent(usuario -> carga.put("usuarioId", usuario.toString()));
         outbox.emitir(
                 dsl,
                 new EventoDominio(
                         "entregas.desembolso_acreditado",
                         "orden_desembolso",
                         orden.id(),
-                        Map.of(
-                                "entregaId", orden.entregaId().toString(),
-                                // tanda2-l3l5 H1.S2.M14 (aditivo, convivencia): lo que `transparencia` necesita para
-                                // sellar
-                                // el grupo sin una persona. El grupo es de la entrega; el instante, el de la
-                                // acreditacion.
-                                "grupoId", entrega.grupoId().toString(),
-                                "acreditadoEn", ahora.toString(),
-                                "referenciaProveedor", entrada.referenciaProveedor(),
-                                "monto", orden.monto().toString(),
-                                "moneda", orden.monto().moneda().name(),
-                                // El mayor lo escribe nucleo-financiero: aca viaja la propuesta que cuadra.
-                                "asiento",
-                                        new AsientoDeEntrega(
-                                                        orden.entregaId(),
-                                                        orden.monto(),
-                                                        entregas.deduccionesVigentes(
-                                                                dsl,
-                                                                orden.entregaId(),
-                                                                orden.monto().moneda()))
-                                                .comoCarga()),
+                        carga,
                         UUID.fromString(ctx.traza().id())));
+        TurnoEntregado.emitir(
+                dsl,
+                outbox,
+                new Entregado(
+                        entrega.id(),
+                        entrega.grupoId(),
+                        entrega.periodoId(),
+                        entrega.turnoId(),
+                        entrega.beneficiarioId()),
+                ahora,
+                UUID.fromString(ctx.traza().id()));
 
         return new SalidaIntento(orden.id(), "ACREDITADA", numero, null, true);
     }
