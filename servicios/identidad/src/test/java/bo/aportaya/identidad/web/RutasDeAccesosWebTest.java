@@ -75,6 +75,9 @@ class RutasDeAccesosWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU197InvitacionDeOperador invitacionDeOperador;
+
+    @MockitoBean
     private GobiernoDeAccesos gobierno;
 
     @MockitoBean
