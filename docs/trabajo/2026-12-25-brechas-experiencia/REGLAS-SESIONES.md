@@ -193,7 +193,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 47 | PRODUCCIÓN | Las rutas de dinero, accesos, tarifas y datos personales piden permiso, no rol | E13 |
 | 48 | TEST | El alta de personal con permisos críticos pide segunda persona | E13 |
 | 49 | TEST | El pago automático de cuotas funciona de punta a punta o no se puede activar | E1 |
-| 50 | TEST | El fondo de garantía de todo grupo terminado se devuelve o queda pendiente visible | E6 |
+| 50 | ANTES DE ENCENDER EL MODELO A | El fondo de garantía se reparte según ADR-056 A5 y todo grupo terminado lo recibe (hoy está apagado, T11-2) | E6 |
 | 51 | TEST | Un grupo llega a su fin: turno cobrado, período liquidado y cierre | E11 |
 | 52 | TEST | A quien se retira se le anulan las cuotas futuras | E11 |
 | 53 | TEST | El reverso del pago de una compra se ve en el negocio | E3 |
