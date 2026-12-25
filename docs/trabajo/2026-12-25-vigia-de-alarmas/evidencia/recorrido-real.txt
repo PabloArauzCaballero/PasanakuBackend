@@ -25,3 +25,19 @@ ultima senal 15:50:49
 Pedida. En un minuto suena ALR-43 en la campana de Sistemas. Procedimiento: ALR-43.
 evento de identidad: identidad.aviso_a_superusuarios_solicitado [{"codigo": "ALR-43", "situacion": "DISPARADA"}] destinatarios 3
 pedidos contados hoy: 1
+
+Segunda corrida, con la punta aprobada de E13 (0816491d8), su contrato final y el evento de ALR-44.
+== 16:31:03 otra prueba a pedido
+Pedida. En un minuto suena ALR-43 en la campana de Sistemas. Procedimiento: ALR-43.
+identidad: [{"codigo": "ALR-43", "prueba": true, "situacion": "DISPARADA"}] a 3 personas
+== 16:32:14 se apaga el contenedor alarmas
+== 10 minutos y 22 segundos despues de la ultima senal (16:31:31). Lo que publica notificaciones:
+16:29:50 PUBLICADO {"codigo": "ALR-44", "situacion": "DISPARADA", "ultimaSenalEn": "2026-12-25T16:13:17.548789Z"}
+16:30:36 PUBLICADO {"codigo": "ALR-44", "situacion": "RESUELTA", "ultimaSenalEn": "2026-12-25T16:13:17.548789Z"}
+16:41:53 PUBLICADO {"codigo": "ALR-44", "situacion": "DISPARADA", "ultimaSenalEn": "2026-12-25T16:31:31.371225Z"}
+Lo que identidad pide mandar por correo (los topicos se crearon a las 16:44 en este Kafka local; hasta ahi los eventos esperaron):
+16:30:36 [{"codigo": "ALR-43", "prueba": true, "situacion": "RESUELTA"}] a 3 personas
+16:31:31 [{"codigo": "ALR-43", "prueba": true, "situacion": "DISPARADA"}] a 3 personas
+16:44:08 [{"codigo": "ALR-44", "prueba": false, "situacion": "DISPARADA"}] a 3 personas
+16:44:08 [{"codigo": "ALR-44", "prueba": false, "situacion": "RESUELTA"}] a 3 personas
+16:44:09 [{"codigo": "ALR-44", "prueba": false, "situacion": "DISPARADA"}] a 3 personas

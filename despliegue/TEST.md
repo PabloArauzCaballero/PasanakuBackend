@@ -853,6 +853,7 @@ El compose agrega dos servicios: `grafana` (tableros sobre el Prometheus que ya 
 | `ALARMAS_BD_CLAVE` | `migrar` (la fija) y `alarmas` (la usa) | **sí** | 24 caracteres o más | las alarmas que leen la base no se evalúan; `alarmas` queda **no sano** |
 | `ALARMAS_SERVICIO_TELEFONO`, `ALARMAS_SERVICIO_CLAVE`, `ALARMAS_SERVICIO_TOTP_SEMILLA` | `alarmas` | **sí** (las dos últimas) | las escribe el guion de cuentas de servicio | se calcula pero no se avisa: el log lo dice y `alarmas` queda **no sano** |
 | `ALARMAS_CORREO_HABILITADO` | `alarmas` | no | `true` o `false` (omisión: `false`) | las alarmas críticas llegan solo a la campana. No encender hasta que `identidad` tenga `POST /identidad/avisos/superusuarios` (E13) |
+| `ALARMAS_VIGIA_HABILITADO` | `notificaciones` | no | `true` o `false` (omisión: `true`) | en `false`, si el servicio `alarmas` se cae no se entera nadie |
 
 **Crear la cuenta de las alarmas.** `despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh` conoce el servicio `alarmas` (rol
 `SERVICIO_ALARMAS`, que solo puede emitir avisos de alerta). Se corre con el argumento `alarmas`, después de desplegar el
@@ -877,6 +878,8 @@ al tope, lo primero a recortar en `despliegue/observabilidad/prometheus.yml` son
 (14.559 de 21.645 series). También los usan los indicadores de operación del backoffice: con menos tramos, el p95 es menos fino.
 
 Prometheus guarda 15 días o 2 GB, lo que se cumpla primero.
+
+**Alarma de prueba.** Con todo levantado, pedirla y comprobar que una persona la vio: `docs/operacion/alarmas/ALR-43-prueba-de-alarmas.md`.
 
 **Comprobar después del despliegue.** `grafana` y `alarmas` sanos (`alarmas` tarda hasta tres minutos); los cuatro tableros con datos;
 y en el log de `alarmas`, una línea por vuelta sin errores. Los umbrales son **provisorios** (`apto_produccion: false`).

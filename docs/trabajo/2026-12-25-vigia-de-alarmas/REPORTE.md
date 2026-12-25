@@ -11,22 +11,22 @@
 | H1.S1.M1 | El evaluador deja una señal en `notificaciones` y solo su cuenta puede hacerlo | `:servicios:notificaciones:integrationTest`, `webTest` | PASS, 235 / 68 |
 | H1.S1.M2 | A los 10 minutos sin señal, `notificaciones` avisa a Sistemas; lo repite cada 4 horas, hasta 6 veces, y avisa cuando vuelve. Con ocho réplicas sale un aviso por rol | mismo comando, con el rol `svc_notificaciones` | PASS |
 | H1.S1.M3 | Cada aviso guarda quién lo vio primero (`leido_por`) | mismo comando | PASS |
-| H1.S1.M4 | La señal sale solo tras una vuelta en la que todo se evaluó y se entregó | `python3 -B despliegue/alertas/test_avisos.py` | PASS, 39 |
+| H1.S1.M4 | La señal sale solo tras una vuelta en la que todo se evaluó y se entregó | `python3 -B despliegue/alertas/test_avisos.py` | PASS, 40 |
 | H1.S1.M5 | Alarma de prueba a pedido (ALR-43), que se apaga sola a los 5 minutos | mismo comando | PASS |
-| H1.S1.M6 | Las críticas de una misma vuelta van en un solo correo, de a 20 | mismo comando | PASS |
+| H1.S1.M6 | Las críticas de una misma vuelta van en un solo correo, de a 20: al dispararse, a las 24 horas y al resolverse. La prueba va marcada como prueba | mismo comando | PASS |
 | H1.S1.M7 | Recorrido con procesos reales | [recorrido-real.txt](./evidencia/recorrido-real.txt) | PASS |
 
 ## A medias
 Ninguna.
 
 ## Pendiente
-- Que «las alarmas dejaron de revisarse» (ALR-44) salga también por correo. `notificaciones` no tiene cuenta de servicio para llamar a identidad; se le propuso
-  a E13 un evento. Hoy llega a la campana.
-- Encender el correo (`ALARMAS_CORREO_HABILITADO=true`) cuando la operación de E13 esté en dev.
+- Encender el correo (`ALARMAS_CORREO_HABILITADO=true`) cuando la operación de E13 (`0816491d8`) esté en dev.
 
 ## Evidencia
 [recorrido-real.txt](./evidencia/recorrido-real.txt): la prueba llega y una operadora la marca como vista; se apaga el contenedor `alarmas` y a los 10 minutos
-y 36 segundos de la última señal avisa el vigía; vuelve el contenedor y llega el segundo aviso; con el código de E13, identidad acepta el correo para tres personas.
+y 36 segundos de la última señal avisa el vigía; vuelve el contenedor y llega el segundo aviso; con el código de E13, identidad acepta el correo
+para tres personas. Segunda corrida, con su contrato final: la prueba viaja marcada, y «las alarmas dejaron de revisarse» (ALR-44) llega a identidad por un
+evento, una vez por situación.
 
 Esquema sobre una base que ya existe, desde dev y desde test, con datos: OK las dos. Artifact de capturas: ninguno, sin cambio visual.
 
@@ -35,7 +35,7 @@ Esquema sobre una base que ya existe, desde dev y desde test, con datos: OK las 
 alarmas puede dejar la señal.
 
 **Entre servicios (98.8).** Saltos: `alarmas` → `identidad` (sesión y correo) y `alarmas` → `notificaciones` (aviso y señal). Duplicado: la clave de cada aviso lo
-hace único. Caída del dependido: se apagó `alarmas` y avisó `notificaciones`; con `identidad` reiniciándose, el evaluador lo dijo en su log y siguió al volver.
+hace único, y el evento sale una vez por episodio. Contrato: `contratos/pactos/notificaciones-identidad-alarmas-sin-revisar.json`. Caída del dependido: se apagó `alarmas` y avisó `notificaciones`; con `identidad` reiniciándose, el evaluador lo dijo en su log y siguió al volver.
 
 ## No cubierto
 - Un correo de verdad saliendo a una casilla, y el oyente de E13 en `notificaciones` que lo manda.
@@ -52,5 +52,6 @@ hace único. Caída del dependido: se apagó `alarmas` y avisó `notificaciones`
 - Una regla que no se puede evaluar durante 10 minutos también hace sonar ALR-44: es a propósito, y el procedimiento lo dice.
 
 ## Decisiones y ambigüedades
+- Los recordatorios de cada 4 horas no van por correo: identidad admite 40 correos por día y así quedan para lo nuevo. En la campana salen todos.
 - La prueba se pide desde el servidor, no desde el backoffice.
 - 10 minutos lo fijó la orquestadora. Repetir cada 4 horas y hasta 6 veces es lo que ya hacen las demás alarmas.
