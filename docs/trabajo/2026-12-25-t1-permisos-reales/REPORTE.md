@@ -1,4 +1,4 @@
-> **AVANCE: 28 / 32 — 87,5 %.** Falta terminar la regresión completa.
+> **AVANCE: 25 / 29 — 86,2 %.** Falta terminar la regresión completa.
 
 # Reporte — Permisos reales de base en todos los servicios (T1)
 
@@ -16,8 +16,8 @@ a su dueña, sin corregir.
 |---|---|---|---|
 | H1.S1.M1 | Pieza común `ComoElServicio`: conexión con el rol del servicio, la del dueño y la sesión de personal | `./gradlew :plataforma:comun-pruebas:integrationTest` | PASS |
 | H1.S1.M2 | Relevamiento de los 12 servicios antes de corregir | `integrationTest --continue` | `evidencia/relevamiento.txt` |
-| H2.S1.M1 a M12 | Las 12 suites corren con su rol y pasan | `./gradlew :servicios:<x>:integrationTest` | PASS, `evidencia/verificacion.txt` |
-| H2.S2.M1 a M10 | Defectos del producto corregidos (tabla siguiente) | las suites de cada servicio | PASS |
+| H2.S1 (menos M9 y M12) | Las suites corren con su rol y pasan | `./gradlew :servicios:<x>:integrationTest` | PASS, `evidencia/verificacion.txt` |
+| H2.S2 (menos M4 y M10) | Defectos del producto corregidos (tabla siguiente) | las suites de cada servicio | PASS |
 | H3.S1.M1 y M2 | Casos de los 5 servicios ajenos reproducidos y enviados | `evidencia/ajenos.txt` | 7 mensajes entregados (E1, E3, E5, E6, E7, E8, E12) |
 | H4.S1.M1 a M3 | Control en CI con autoprueba, y ADR-093 | `python3 scripts/verificar_rol_real.py --self-test` | PASS |
 
@@ -37,7 +37,11 @@ En aportes, entregas, organizador, tarifas y transparencia los fallos eran de la
 
 ## A medias
 
-ninguna
+### H2.S1.M9, H2.S1.M12, H2.S2.M4 y H2.S2.M10 — tarifas y auditoria
+- Qué anda: las dos suites pasaron con su rol real antes del último cambio.
+- Qué no anda: nada conocido.
+- Qué falta exactamente: repetir tarifas con la prueba nueva y auditoria con la versión final de `fn_seg_validar_anonimizacion`.
+- Dónde quedó: en esta rama, dentro de la regresión completa que está corriendo.
 
 ## Pendiente
 
