@@ -126,3 +126,4 @@ Están en «Cambios al plan» del PLAN: dos cambios chicos en `packages/diseno_f
 | A3 | ¿Se cancela en cualquier momento mientras está apartada? | Sí, sin costo | Usuario |
 | A4 | ¿Se puede comprar sin sucursal? | Sí: se acuerda por mensaje | Usuario |
 | A5 | El plazo de 7 días, ¿es definitivo? | Sí; es la decisión del 2026-12-04 | Usuario |
+| A6 | El comercio reclama porque no le muestran el código, ¿y si la persona no responde? | La plata sigue apartada y decide soporte (decisión del usuario, transmitida por la orquestadora). Plazo de 3 días hábiles, configurable: supuesto de la orquestadora. La pantalla espera el contrato de E3 | Usuario |
