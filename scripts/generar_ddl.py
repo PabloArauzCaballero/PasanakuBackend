@@ -92,6 +92,9 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · condicion 126: el titulo y la imagen que tenia el producto al comprarlo. NULL en las compras de antes: se
+    # fija con la pieza vigente cuando el socio corrige el producto (CU-147).
+    ("compra_a_aliado", "pieza_creativa_id"),
     # 2026-12-25 · R-BIL-39 (ADR-094): de que inversion es un rescate, para que salga de su propio capital. NULL en todo lo que
     # no es un rescate y en los rescates de antes.
     ("transaccion_billetera", "orden_inversion_id"),

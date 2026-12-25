@@ -1,0 +1,8 @@
+origin/dev = 9046448f5
+dev-sql -> pasanaku: exit 0 errores=0
+repo-sql -> pasanaku: exit 0 errores=0
+repo-sql -> pasanaku: exit 0 errores=0
+repo-sql -> nueva: exit 0 errores=0
+columnas de publicidad, migrada contra nueva: 0 diferencias
+pg_dump, lineas distintas (ordenadas): 0
+humo en base nueva: OK=160 FALLA=0

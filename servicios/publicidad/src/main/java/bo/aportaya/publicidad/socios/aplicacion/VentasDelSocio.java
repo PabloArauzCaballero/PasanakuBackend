@@ -50,7 +50,7 @@ public class VentasDelSocio {
                                    v.motivo_cierre, v.creada_en
                               FROM publicidad.compra_a_aliado v
                               JOIN publicidad.publicacion_comercial p ON p.id = v.publicacion_comercial_id
-                              JOIN publicidad.pieza_creativa c ON c.id = p.pieza_creativa_id
+                              JOIN publicidad.pieza_creativa c ON c.id = coalesce(v.pieza_creativa_id, p.pieza_creativa_id)
                              WHERE v.socio_comercial_id = ?::uuid
                                AND v.estado NOT IN ('PENDIENTE_RETENCION', 'RECHAZADA')
                                AND (?::text IS NULL

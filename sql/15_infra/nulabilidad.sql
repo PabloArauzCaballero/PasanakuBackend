@@ -834,6 +834,7 @@ ALTER TABLE publicidad.clic_anuncio ALTER COLUMN clave_idempotencia DROP NOT NUL
 ALTER TABLE publicidad.clic_anuncio ALTER COLUMN usuario_id DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN expira_en DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN motivo_cierre DROP NOT NULL;
+ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN pieza_creativa_id DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN retencion_id DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN transaccion_pago_id DROP NOT NULL;
 ALTER TABLE publicidad.conversion_anuncio ALTER COLUMN clic_id DROP NOT NULL;

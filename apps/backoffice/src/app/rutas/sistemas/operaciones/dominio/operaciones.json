@@ -68692,6 +68692,12 @@
         "http": null,
         "condicion": "DUENO_NO_VERIFICABLE · organizador no respondio: no se modera la pieza de un organizador (R-PUB-05)",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU112-06",
+        "http": 409,
+        "condicion": "PIEZA_CAMBIO_AL_REVISARLA · 409: el contenido no es el que leyo quien modera; se vuelve a leer",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -68712,7 +68718,7 @@
     "modulo": "publicidad",
     "cu": "CU-112",
     "proposito": "CU-112 · Un moderador aprueba o rechaza la pieza",
-    "explicacionNegocio": "Exige PUBLICIDAD_MODERAR. Quien subio la pieza no la modera (R-PUB-05), y un rechazo exige motivo.",
+    "explicacionNegocio": "Exige PUBLICIDAD_MODERAR. Quien subio la pieza no la modera (R-PUB-05), y un rechazo exige motivo. La decision lleva la version que se leyo en listarPiezasCreativas: si el contenido cambio despues, no se registra nada y hay que leerlo de nuevo.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `moderarPiezaCreativa`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -68748,6 +68754,13 @@
     "dtoEntrada": {
       "nombre": "EntradaRevision",
       "campos": [
+        {
+          "nombre": "versionLeida",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[0-9a-f]{64}$",
+          "descripcion": "La `version` de la pieza que se tuvo en pantalla (listarPiezasCreativas)."
+        },
         {
           "nombre": "decision",
           "tipo": "string",
@@ -68787,6 +68800,7 @@
       ]
     },
     "payloadEjemplo": {
+      "versionLeida": "Ejemplo de texto",
       "decision": "APROBADA",
       "motivo": "valor"
     },
@@ -68800,6 +68814,12 @@
         "http": 201,
         "condicion": "Revision registrada y pieza con su estado de moderacion",
         "siguiente": "programar-anuncio"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU112-06, la pieza cambio despues de leerla",
+        "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "HTTP_422",
@@ -68835,6 +68855,12 @@
         "codigo": "AP-CU112-05",
         "http": null,
         "condicion": "DUENO_NO_VERIFICABLE · organizador no respondio: no se modera la pieza de un organizador (R-PUB-05)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU112-06",
+        "http": 409,
+        "condicion": "PIEZA_CAMBIO_AL_REVISARLA · 409: el contenido no es el que leyo quien modera; se vuelve a leer",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -72141,6 +72167,12 @@
         "codigo": "AP-CU112-05",
         "http": null,
         "condicion": "DUENO_NO_VERIFICABLE · organizador no respondio: no se modera la pieza de un organizador (R-PUB-05)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU112-06",
+        "http": 409,
+        "condicion": "PIEZA_CAMBIO_AL_REVISARLA · 409: el contenido no es el que leyo quien modera; se vuelve a leer",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

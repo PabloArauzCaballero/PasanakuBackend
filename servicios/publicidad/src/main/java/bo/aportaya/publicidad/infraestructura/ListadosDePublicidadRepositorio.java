@@ -99,7 +99,10 @@ public class ListadosDePublicidadRepositorio {
                         f.get("aprobada_por", UUID.class)));
     }
 
-    /** Piezas en un estado de moderacion, la mas antigua primero (cola FIFO del moderador). */
+    /**
+     * Piezas en un estado de moderacion, la mas antigua primero (cola FIFO del moderador). Una PENDIENTE que ya tiene revision
+     * no se puede volver a decidir (AP-CU112-01): no va en la cola. Quedaron asi las que se corregian en el lugar.
+     */
     public List<Pieza> piezas(
             DSLContext dsl, String estado, Optional<OffsetDateTime> despuesDe, Optional<UUID> despuesDeId, int limite) {
         var parametros = new ArrayList<Object>();
@@ -116,7 +119,9 @@ public class ListadosDePublicidadRepositorio {
                 SELECT p.id, p.anunciante_id, p.titulo, p.texto, p.url_recurso, p.tipo_recurso, p.estado_moderacion,
                        p.creada_en
                   FROM publicidad.pieza_creativa p
-                 WHERE p.estado_moderacion = ?"""
+                 WHERE p.estado_moderacion = ?
+                   AND (p.estado_moderacion <> 'PENDIENTE'
+                        OR NOT EXISTS (SELECT 1 FROM publicidad.revision_creativa r WHERE r.pieza_creativa_id = p.id))"""
                                 + cursor
                                 + " ORDER BY p.creada_en, p.id LIMIT ?",
                         parametros.toArray())

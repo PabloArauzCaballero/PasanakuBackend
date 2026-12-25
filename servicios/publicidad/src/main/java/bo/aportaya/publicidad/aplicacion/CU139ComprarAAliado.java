@@ -172,7 +172,7 @@ public class CU139ComprarAAliado {
                 Optional.empty(),
                 Optional.empty(),
                 ahora);
-        compras.registrar(dsl, compra);
+        compras.registrar(dsl, compra, oferta.piezaId());
         return compra;
     }
 

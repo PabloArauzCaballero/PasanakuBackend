@@ -101,6 +101,9 @@ CREATE INDEX IF NOT EXISTS ix_compra_a_aliado_estado
 CREATE UNIQUE INDEX IF NOT EXISTS uq_compra_a_aliado_clave_idempotencia
   ON publicidad.compra_a_aliado (clave_idempotencia);
 
+CREATE INDEX IF NOT EXISTS ix_compra_a_aliado_pieza_creativa_id
+  ON publicidad.compra_a_aliado (pieza_creativa_id);
+
 CREATE INDEX IF NOT EXISTS ix_representante_socio_comercial_socio_comercial_id
   ON publicidad.representante_socio_comercial (socio_comercial_id);
 

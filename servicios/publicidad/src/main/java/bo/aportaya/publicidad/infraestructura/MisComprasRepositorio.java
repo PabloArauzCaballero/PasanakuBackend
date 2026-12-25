@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
  * «Mis compras» (MKT Ola 1, CU-141, H1.S4.M6): las compras de quien tiene la sesion y nada mas. El filtro por
  * {@code comprada_por} va en la consulta (BOLA a nivel de lista), de la mas nueva a la mas vieja con desempate por id
  * para que la paginacion no repita ni pierda filas. Del socio se lee la razon social y el logo publicos, nunca su
- * documento ni su contacto; de la compra, nunca la billetera ni la retencion (respuesta minima, regla 90.1.8).
+ * documento ni su contacto; el titulo y la imagen son los de la compra, no los de ahora; de la compra, nunca la billetera ni la retencion (respuesta minima, regla 90.1.8).
  */
 @Component
 public class MisComprasRepositorio {
@@ -26,7 +26,7 @@ public class MisComprasRepositorio {
               FROM publicidad.compra_a_aliado c
               JOIN publicidad.socio_comercial s ON s.id = c.socio_comercial_id
               JOIN publicidad.publicacion_comercial p ON p.id = c.publicacion_comercial_id
-              JOIN publicidad.pieza_creativa pc ON pc.id = p.pieza_creativa_id
+              JOIN publicidad.pieza_creativa pc ON pc.id = coalesce(c.pieza_creativa_id, p.pieza_creativa_id)
               LEFT JOIN publicidad.resena_compra r ON r.compra_a_aliado_id = c.id
              WHERE c.comprada_por = ?::uuid
                AND (?::timestamptz IS NULL OR (c.creada_en, c.id) < (?::timestamptz, ?::uuid))

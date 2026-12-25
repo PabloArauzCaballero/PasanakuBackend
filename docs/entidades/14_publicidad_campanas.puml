@@ -695,6 +695,7 @@ entity "compra_a_aliado" as compali {
   expira_en : TIMESTAMPTZ <<NULL>>
   transaccion_pago_id : UUID <<NULL>>
   motivo_cierre : VARCHAR(40) <<NULL>>
+  # pieza_creativa_id : UUID <<FK, NULL, IDX>>
   creada_en : TIMESTAMPTZ
   actualizada_en : TIMESTAMPTZ
 }
@@ -932,6 +933,7 @@ cuentapub ||--o{ facpub : "liquida"
 sociocom ||--o{ pubcom : "ofrece"
 piezacre ||--o{ pubcom : "la presenta"
 pubcom ||--o{ compali : "se compra en"
+piezacre |o--o{ compali : "se ve en"
 sociocom ||--o{ compali : "cobra"
 compali ||--o{ compaliop : "se opera con"
 sociocom ||--o{ repsoc : "lo representa"

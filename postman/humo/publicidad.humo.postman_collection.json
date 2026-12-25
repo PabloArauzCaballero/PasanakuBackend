@@ -7572,7 +7572,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivo\": \"motivo-de-prueba\"\n}",
+              "raw": "{\n  \"versionLeida\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"decision\": \"APROBADA\",\n  \"motivo\": \"motivo-de-prueba\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -7677,7 +7677,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"decision\": \"RECHAZADA\",\n  \"motivo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\"\n}",
+              "raw": "{\n  \"versionLeida\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"decision\": \"RECHAZADA\",\n  \"motivo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -7748,7 +7748,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivo\": \"motivo-de-prueba\"\n}",
+              "raw": "{\n  \"versionLeida\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"decision\": \"APROBADA\",\n  \"motivo\": \"motivo-de-prueba\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -7823,7 +7823,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

@@ -192,7 +192,7 @@ public class PublicidadController extends RutasDeLaEntregaYLaLiquidacion impleme
 
         var salida = cu112.moderar(
                 new CU112ModerarPieza.EntradaRevision(
-                        piezaId, cuerpo.getDecision().getValue(), cuerpo.getMotivo()),
+                        piezaId, cuerpo.getVersionLeida(), cuerpo.getDecision().getValue(), cuerpo.getMotivo()),
                 sesion.actual());
 
         var respuesta = new SalidaRevision();

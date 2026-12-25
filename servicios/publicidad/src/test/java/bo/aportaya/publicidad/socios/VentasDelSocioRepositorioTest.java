@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.publicidad.socios.aplicacion.VentasDelSocio;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
+import bo.aportaya.publicidad.socios.dominio.ProductoDelSocio.Datos;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -48,6 +49,23 @@ class VentasDelSocioRepositorioTest extends BaseDeSocios {
         var lector = new bo.aportaya.publicidad.socios.infraestructura.SocioDeLaCompraRepositorio(tx);
         assertThat(lector.de(compra)).contains(socio);
         assertThat(lector.de(UUID.randomUUID())).isEmpty();
+    }
+
+    @Test
+    @DisplayName("la venta se ve con el titulo que tenia el producto al venderse, aunque despues se corrija")
+    void tituloDeLaVenta() {
+        UUID socio = socioActivoConProducto();
+        UUID admin = vinculado(socio, "ADMIN");
+        UUID pub = productoSintetico(socio, "PUBLICADA", "APROBADA");
+        compra(socio, pub, "PAGADA", null, "100.00");
+
+        cu147.editar(socio, pub, new Datos("Otro titulo", null, null, null, null, null, null), portal(admin), false);
+
+        assertThat(new VentasDelSocio(tx, roles)
+                        .listar(socio, null, 50, null, portal(admin))
+                        .items())
+                .singleElement()
+                .satisfies(v -> assertThat(v.titulo()).isEqualTo("Producto de prueba"));
     }
 
     @Test

@@ -2,6 +2,7 @@ package bo.aportaya.publicidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -11,6 +12,7 @@ import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras;
 import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio;
 import bo.aportaya.publicidad.infraestructura.MisComprasRepositorio;
+import bo.aportaya.publicidad.socios.infraestructura.ProductosDelSocioRepositorio;
 import java.util.UUID;
 import java.util.function.Function;
 import org.jooq.DSLContext;
@@ -52,6 +54,52 @@ class CU139CompraRolRealTest extends BaseDeCompras {
         assertThat(misCompras.listar(null, null, contextoDe(comprador)).items())
                 .singleElement()
                 .satisfies(c -> assertThat(c.compraId()).isEqualTo(compra.compraId()));
+    }
+
+    @Test
+    @DisplayName(
+            "rls: el negocio corrige dos veces y quien compro sigue viendo lo que compro, tambien en compras de antes")
+    void seVeLoQueSeCompro() {
+        String titulo = tituloDe(oferta);
+        var deAntes = comprar(UUID.randomUUID().toString(), oferta, "120.00");
+        dslFixtura.execute(
+                "UPDATE publicidad.compra_a_aliado SET pieza_creativa_id = NULL WHERE id = ?", deAntes.compraId());
+        var deAhora = comprar(UUID.randomUUID().toString(), oferta, "120.00");
+
+        for (String nuevo : new String[] {"Segundo titulo", "Tercer titulo"}) {
+            int corregidos = enElServicio.execute(
+                    t -> datosDelServicio.conContexto(contextoDe(representante), d -> new ProductosDelSocioRepositorio()
+                            .editarContenido(d, socio, oferta, nuevo, null, "socios/otra-imagen")));
+            assertThat(corregidos).isEqualTo(1);
+            dslFixtura.execute(
+                    """
+                    UPDATE publicidad.pieza_creativa SET estado_moderacion = 'APROBADA'
+                     WHERE id = (SELECT pieza_creativa_id FROM publicidad.publicacion_comercial WHERE id = ?)
+                    """,
+                    oferta);
+            dslFixtura.execute("UPDATE publicidad.publicacion_comercial SET estado = 'PUBLICADA' WHERE id = ?", oferta);
+        }
+        var corregida = comprar(UUID.randomUUID().toString(), oferta, "120.00");
+
+        assertThat(tituloDe(oferta)).isEqualTo("Tercer titulo");
+        assertThat(misCompras.listar(null, null, contextoDe(comprador)).items())
+                .extracting(
+                        c -> c.compraId(), c -> c.titulo(), c -> c.imagenUrl().orElseThrow())
+                .containsExactlyInAnyOrder(
+                        tuple(deAntes.compraId(), titulo, "https://cdn.aportaya.bo/pieza.png"),
+                        tuple(deAhora.compraId(), titulo, "https://cdn.aportaya.bo/pieza.png"),
+                        tuple(corregida.compraId(), "Tercer titulo", "socios/otra-imagen"));
+    }
+
+    private String tituloDe(UUID publicacionId) {
+        return dslFixtura
+                .fetchOne(
+                        """
+                        SELECT c.titulo FROM publicidad.publicacion_comercial p
+                          JOIN publicidad.pieza_creativa c ON c.id = p.pieza_creativa_id WHERE p.id = ?
+                        """,
+                        publicacionId)
+                .get(0, String.class);
     }
 
     @Test

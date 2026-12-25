@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.socios.infraestructura;
 
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.publicidad.socios.dominio.ProductoDelSocio;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -149,6 +150,10 @@ public class ProductosDelSocioRepositorio {
      */
     public int editarContenido(
             DSLContext dsl, UUID socioId, UUID publicacionId, String titulo, String texto, String claveImagen) {
+        // Primero el producto y despues su pieza: si otra correccion a la vez lo deja apuntando a otra pieza, la
+        // consulta de
+        // abajo ya la ve. En una sola sentencia no encontraba ninguna y la segunda correccion se rechazaba.
+        dsl.execute("SELECT 1 FROM publicidad.publicacion_comercial WHERE id = ?::uuid FOR UPDATE", publicacionId);
         var pieza = dsl.fetchOptional(
                 """
                 SELECT c.id, c.estado_moderacion <> 'PENDIENTE'
@@ -165,6 +170,7 @@ public class ProductosDelSocioRepositorio {
         UUID actual = pieza.get().get("id", UUID.class);
         UUID corregida = actual;
         if (pieza.get().get("revisada", Boolean.class)) {
+            fijarEnLasComprasDeAntes(dsl, publicacionId, actual);
             corregida = UUID.randomUUID();
             dsl.execute(
                     """
@@ -201,7 +207,22 @@ public class ProductosDelSocioRepositorio {
                 publicacionId);
     }
 
-    /** La transicion con la precondicion en la escritura; {@code exigeAprobada} agrega la pieza APROBADA. */
+    /**
+     * Las compras de antes de que se guardara la pieza se quedan con la que se vendia hasta esta correccion. Como sistema: la
+     * politica de fila no le deja al negocio escribir una compra, y aca solo se completa el dato que falta.
+     */
+    private static void fijarEnLasComprasDeAntes(DSLContext dsl, UUID publicacionId, UUID piezaId) {
+        Datos.comoSistema(
+                dsl,
+                () -> dsl.execute(
+                        """
+                        UPDATE publicidad.compra_a_aliado SET pieza_creativa_id = ?::uuid
+                         WHERE publicacion_comercial_id = ?::uuid AND pieza_creativa_id IS NULL
+                        """,
+                        piezaId,
+                        publicacionId));
+    }
+
     /** El estado del socio (para explicar por que una escritura condicionada no aplico). */
     public Optional<String> estadoDelSocio(DSLContext dsl, UUID socioId) {
         return dsl.fetchOptional("SELECT estado FROM publicidad.socio_comercial WHERE id = ?::uuid", socioId)
