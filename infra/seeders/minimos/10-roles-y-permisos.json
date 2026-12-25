@@ -783,6 +783,15 @@
           "exige_motivo": true
         },
         {
+          "codigo": "DOCUMENTO_IDENTIDAD_VER",
+          "descripcion": "Abrir las fotos del documento y de la cara de una persona, con motivo y registro de la lectura (CU-01)",
+          "recurso": "documento_identidad",
+          "accion": "VER",
+          "requiere_mfa": true,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": true
+        },
+        {
           "codigo": "RECLAMO_VER",
           "descripcion": "Ver el rastro de reclamos de una persona y su efecto sobre sanciones y deudas (CU-52)",
           "recurso": "reclamo_cliente",
@@ -1933,6 +1942,46 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "VERIFICACION_RESOLVER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "DOCUMENTO_IDENTIDAD_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ANALISTA_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "DOCUMENTO_IDENTIDAD_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "DOCUMENTO_IDENTIDAD_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_ANALYST"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "DOCUMENTO_IDENTIDAD_VER"
           }
         },
         {

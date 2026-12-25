@@ -22,6 +22,15 @@ export const textosCumplimiento = {
     caras: { ANVERSO: 'Anverso', REVERSO: 'Reverso', SELFIE: 'Selfie', PERFIL_IZQUIERDO: 'Perfil izquierdo', PERFIL_DERECHO: 'Perfil derecho' } as Record<string, string>,
     verFotos: 'Ver las fotos',
     ocultarFotos: 'Ocultar las fotos',
+    paraQue: '¿Para qué abrís las fotos? Queda registrado con tu nombre.',
+    motivos: {
+      REVISION_DEL_ALTA: 'Revisión del alta',
+      RECLAMO_DEL_TITULAR: 'Reclamo del titular',
+      PEDIDO_DE_AUTORIDAD: 'Pedido de una autoridad',
+      REVISION_DE_CUMPLIMIENTO: 'Revisión de cumplimiento',
+    },
+    sinDocumentoPorCargo:
+      'Tu cargo trabaja esta cola con los datos de la persona ocultos y sin las fotos. El documento lo abre alguien de Cumplimiento.',
     cargandoFoto: 'Cargando…',
     fotoFallo: 'No se pudo cargar. Reintentar',
     carpeta: 'Carpeta en el servidor de archivos',

@@ -8,6 +8,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /**
@@ -46,6 +48,26 @@ public final class SesionDeCargo {
         }
         permisos.add(cargo);
         return permisos;
+    }
+
+    /** Los cargos a los que la siembra les da ese permiso: la lista de quien llega, sin escribirla a mano. */
+    public static Set<String> cargosCon(String permiso) {
+        Set<String> cargos = new TreeSet<>();
+        try {
+            for (JsonNode bloque :
+                    new ObjectMapper().readTree(semilla().toFile()).get("bloques")) {
+                if ("rol_permiso".equals(bloque.path("tabla").asText())) {
+                    for (JsonNode fila : bloque.get("filas")) {
+                        if (permiso.equals(fila.at("/permiso_id/codigo").asText())) {
+                            cargos.add(fila.at("/rol_id/codigo").asText());
+                        }
+                    }
+                }
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return cargos;
     }
 
     private static Path semilla() {

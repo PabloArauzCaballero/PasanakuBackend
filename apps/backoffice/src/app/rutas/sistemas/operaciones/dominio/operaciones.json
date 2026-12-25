@@ -47640,7 +47640,7 @@
     "modulo": "kyc",
     "cu": null,
     "proposito": "La cola de expedientes esperando una decision humana",
-    "explicacionNegocio": "El portal de riesgo. Devuelve quien espera, desde cuando y que fotos tiene cargadas — nunca las fotos en si, que se piden una por una y quedan en la bitacora como cualquier lectura de dato personal.",
+    "explicacionNegocio": "El portal de riesgo. Devuelve quien espera, desde cuando y que fotos tiene cargadas — nunca las fotos en si, que se piden una por una y quedan en la bitacora como cualquier lectura de dato personal. Sin DOCUMENTO_IDENTIDAD_VER el nombre, el telefono y el correo llegan ofuscados.",
     "explicacionSistema": "Servicio `kyc`; contrato `servicios/kyc/src/main/resources/openapi/kyc.yaml`, operación `listarVerificaciones`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -47754,6 +47754,13 @@
           "requerido": true,
           "validacion": "Ubicación: path",
           "descripcion": "Parámetro cara"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
         }
       ]
     },
@@ -47778,7 +47785,8 @@
     },
     "payloadEjemplo": {
       "verificacionId": "ejemplo-uuid",
-      "cara": "1"
+      "cara": "1",
+      "null": "1"
     },
     "payloadRespuesta": {
       "url": "Ejemplo de texto",
@@ -47790,6 +47798,12 @@
         "http": 200,
         "condicion": "El enlace",
         "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin DOCUMENTO_IDENTIDAD_VER",
+        "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "HTTP_422",
@@ -47849,6 +47863,13 @@
           "requerido": true,
           "validacion": "Ubicación: path",
           "descripcion": "Parámetro cara"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
         }
       ]
     },
@@ -47858,7 +47879,8 @@
     },
     "payloadEjemplo": {
       "verificacionId": "ejemplo-uuid",
-      "cara": "1"
+      "cara": "1",
+      "null": "1"
     },
     "payloadRespuesta": "Ejemplo de texto",
     "decisiones": [
@@ -47867,6 +47889,12 @@
         "http": 200,
         "condicion": "La foto",
         "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin DOCUMENTO_IDENTIDAD_VER",
+        "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "HTTP_422",

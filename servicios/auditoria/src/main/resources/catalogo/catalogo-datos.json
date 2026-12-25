@@ -12265,6 +12265,78 @@
    },
    "operaciones": [
     {
+     "casoDeUso": "CU-01",
+     "titulo": "Registro y apertura de billetera",
+     "endpoints": [
+      {
+       "servicio": "cumplimiento",
+       "metodo": "GET",
+       "ruta": "/cumplimiento/contratos/vigentes",
+       "operationId": "listarContratosVigentes"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios",
+       "operationId": "registrarUsuario"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios/verificaciones/correo",
+       "operationId": "solicitarVerificacionCorreo"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios/verificaciones/correo/{verificacionId}/comprobacion",
+       "operationId": "comprobarVerificacionDeCorreo"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios/verificaciones/correo/{verificacionId}/confirmacion",
+       "operationId": "confirmarVerificacionCorreo"
+      },
+      {
+       "servicio": "kyc",
+       "metodo": "POST",
+       "ruta": "/kyc/altas/{usuarioId}/documento",
+       "operationId": "registrarDocumentoDelAlta"
+      },
+      {
+       "servicio": "kyc",
+       "metodo": "POST",
+       "ruta": "/kyc/borradores/consulta",
+       "operationId": "consultarBorradorDelAlta"
+      },
+      {
+       "servicio": "kyc",
+       "metodo": "POST",
+       "ruta": "/kyc/borradores/eliminacion",
+       "operationId": "eliminarBorradorDelAlta"
+      },
+      {
+       "servicio": "kyc",
+       "metodo": "POST",
+       "ruta": "/kyc/documentos/disponibilidad",
+       "operationId": "consultarDisponibilidadDeDocumento"
+      },
+      {
+       "servicio": "kyc",
+       "metodo": "PUT",
+       "ruta": "/usuarios/verificaciones/correo/{verificacionId}/borrador",
+       "operationId": "guardarBorradorOnboarding"
+      },
+      {
+       "servicio": "kyc",
+       "metodo": "POST",
+       "ruta": "/usuarios/{usuarioId}/titularidad/verificacion",
+       "operationId": "verificarTitularidad"
+      }
+     ]
+    },
+    {
      "casoDeUso": "CU-07",
      "titulo": "Ejercer derechos sobre datos personales",
      "endpoints": [

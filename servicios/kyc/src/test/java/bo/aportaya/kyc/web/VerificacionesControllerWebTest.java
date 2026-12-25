@@ -47,12 +47,12 @@ import org.springframework.test.web.servlet.MockMvc;
 @PruebaWeb(VerificacionesController.class)
 class VerificacionesControllerWebTest {
 
-    private static final UUID VERIFICACION = UUID.fromString("dddddddd-0000-4000-8000-000000000001");
+    static final UUID VERIFICACION = UUID.fromString("dddddddd-0000-4000-8000-000000000001");
     private static final UUID USUARIO = UUID.fromString("dddddddd-0000-4000-8000-000000000002");
     private static final UUID CLAVE = UUID.fromString("dddddddd-0000-4000-8000-000000000003");
     private static final OffsetDateTime CUANDO = OffsetDateTime.of(2026, 3, 15, 14, 0, 0, 0, ZoneOffset.UTC);
 
-    private static final ExpedienteDeIdentidad EN_REVISION = new ExpedienteDeIdentidad(
+    static final ExpedienteDeIdentidad EN_REVISION = new ExpedienteDeIdentidad(
             VERIFICACION,
             USUARIO,
             "Marisol Quispe",
@@ -83,7 +83,7 @@ class VerificacionesControllerWebTest {
 
             mvc.perform(get("/identidad/verificaciones")
                             .param("estado", "EN_REVISION")
-                            .with(Sesiones.como("BACKOFFICE", "VERIFICACION_RESOLVER")))
+                            .with(Sesiones.como("BACKOFFICE", "VERIFICACION_RESOLVER", "DOCUMENTO_IDENTIDAD_VER")))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$[0].verificacionId").value(VERIFICACION.toString()))
                     .andExpect(jsonPath("$[0].estado").value("EN_REVISION"))
@@ -139,33 +139,22 @@ class VerificacionesControllerWebTest {
         @Test
         @DisplayName("CU-02 · devuelve un enlace con vencimiento, nunca la imagen")
         void fotoConPermiso() throws Exception {
-            when(revision.foto(eq(VERIFICACION), eq("ANVERSO"), any(), any()))
+            when(revision.foto(eq(VERIFICACION), eq("ANVERSO"), any(), any(), any()))
                     .thenReturn(new CU02RevisarExpediente.Enlace("https://almacen/interno/anverso?firma=xyz", CUANDO));
 
             mvc.perform(get("/identidad/verificaciones/{id}/fotos/{cara}", VERIFICACION, "ANVERSO")
-                            .with(Sesiones.como("BACKOFFICE", "VERIFICACION_RESOLVER")))
+                            .param("motivo", "REVISION_DEL_ALTA")
+                            .with(Sesiones.como("BACKOFFICE", "DOCUMENTO_IDENTIDAD_VER")))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.url").value("https://almacen/interno/anverso?firma=xyz"))
                     .andExpect(jsonPath("$.vigenteHasta").exists());
         }
 
         @Test
-        @DisplayName("CU-02 · tambien devuelve un enlace para el perfil izquierdo, la cuarta cara")
-        void fotoDePerfilIzquierdo() throws Exception {
-            when(revision.foto(eq(VERIFICACION), eq("PERFIL_IZQUIERDO"), any(), any()))
-                    .thenReturn(
-                            new CU02RevisarExpediente.Enlace("https://almacen/interno/perfil-izq?firma=xyz", CUANDO));
-
-            mvc.perform(get("/identidad/verificaciones/{id}/fotos/{cara}", VERIFICACION, "PERFIL_IZQUIERDO")
-                            .with(Sesiones.como("BACKOFFICE", "VERIFICACION_RESOLVER")))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.url").value("https://almacen/interno/perfil-izq?firma=xyz"));
-        }
-
-        @Test
         @DisplayName("CU-02 · sin el permiso, la cedula de otro no se abre")
         void fotoSinPermiso() throws Exception {
             mvc.perform(get("/identidad/verificaciones/{id}/fotos/{cara}", VERIFICACION, "ANVERSO")
+                            .param("motivo", "REVISION_DEL_ALTA")
                             .with(Sesiones.como("BACKOFFICE", "AUDITORIA_LEER")))
                     .andExpect(status().isForbidden());
             verifyNoInteractions(revision);
@@ -175,7 +164,8 @@ class VerificacionesControllerWebTest {
         @DisplayName("CU-02 · una cara que no existe se rechaza en el borde, no con un 500")
         void caraFueraDelContrato() throws Exception {
             mvc.perform(get("/identidad/verificaciones/{id}/fotos/{cara}", VERIFICACION, "PERFIL")
-                            .with(Sesiones.como("BACKOFFICE", "VERIFICACION_RESOLVER")))
+                            .param("motivo", "REVISION_DEL_ALTA")
+                            .with(Sesiones.como("BACKOFFICE", "DOCUMENTO_IDENTIDAD_VER")))
                     .andExpect(status().isUnprocessableEntity());
             verifyNoInteractions(revision);
         }
@@ -190,12 +180,13 @@ class VerificacionesControllerWebTest {
         @Test
         @DisplayName("CU-02 · los sirve el servicio dueno, con su tipo y sin dejarlos en cache")
         void contenidoConPermiso() throws Exception {
-            when(revision.contenido(eq(VERIFICACION), eq("ANVERSO"), any(), any()))
+            when(revision.contenido(eq(VERIFICACION), eq("ANVERSO"), any(), any(), any()))
                     .thenReturn(new bo.aportaya.plataforma.archivos.ContenidoAlmacenado(
                             new java.io.ByteArrayInputStream(PNG), PNG.length, "image/png"));
 
             mvc.perform(get("/identidad/verificaciones/{id}/fotos/{cara}/contenido", VERIFICACION, "ANVERSO")
-                            .with(Sesiones.como("BACKOFFICE", "VERIFICACION_RESOLVER")))
+                            .param("motivo", "REVISION_DEL_ALTA")
+                            .with(Sesiones.como("BACKOFFICE", "DOCUMENTO_IDENTIDAD_VER")))
                     .andExpect(status().isOk())
                     .andExpect(header().string("Content-Type", "image/png"))
                     // Una cedula no se queda en la cache del navegador ni en la de nadie.
@@ -206,6 +197,7 @@ class VerificacionesControllerWebTest {
         @DisplayName("CU-02 · sin el permiso no se leen los bytes, y no se toca el almacen")
         void contenidoSinPermiso() throws Exception {
             mvc.perform(get("/identidad/verificaciones/{id}/fotos/{cara}/contenido", VERIFICACION, "ANVERSO")
+                            .param("motivo", "REVISION_DEL_ALTA")
                             .with(Sesiones.como("BACKOFFICE", "AUDITORIA_LEER")))
                     .andExpect(status().isForbidden());
             verifyNoInteractions(revision);
@@ -215,7 +207,8 @@ class VerificacionesControllerWebTest {
         @DisplayName("CU-02 · una cara inventada se rechaza en el borde, igual que en el enlace")
         void caraFueraDelContrato() throws Exception {
             mvc.perform(get("/identidad/verificaciones/{id}/fotos/{cara}/contenido", VERIFICACION, "PERFIL")
-                            .with(Sesiones.como("BACKOFFICE", "VERIFICACION_RESOLVER")))
+                            .param("motivo", "REVISION_DEL_ALTA")
+                            .with(Sesiones.como("BACKOFFICE", "DOCUMENTO_IDENTIDAD_VER")))
                     .andExpect(status().isUnprocessableEntity());
             verifyNoInteractions(revision);
         }
