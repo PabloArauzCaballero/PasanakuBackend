@@ -19,6 +19,17 @@ for intento in $(seq 1 60); do
   sleep 2
 done
 
+# FRENAR antes de tocar nada si a quien aplica el esquema le falta BYPASSRLS.
+#
+# Las tablas tienen seguridad por fila forzada, tambien para su dueno. Sin ese permiso las semillas fallan DESPUES
+# de cambiar las tablas, y la base queda a medias: ni sirve el codigo viejo ni el nuevo puede asignar roles, y
+# ningun cliente nuevo quedaria activo. No hace falta superusuario: ALTER ROLE <usuario> BYPASSRLS.
+if [ "$(psql -tAc 'select rolsuper or rolbypassrls from pg_roles where rolname = current_user')" != "t" ]; then
+  echo "esquema: FRENADO, no se cambio nada. A ${PGUSER} le falta BYPASSRLS"
+  echo "esquema: quien administra PostgreSQL corre: ALTER ROLE ${PGUSER} BYPASSRLS"
+  exit 4
+fi
+
 # EXPANDIR antes de aplicar (regla 97.3: expandir, migrar, contraer).
 #
 # Los CREATE TABLE son `IF NOT EXISTS`: sobre una base que ya tiene la tabla NO agregan las
