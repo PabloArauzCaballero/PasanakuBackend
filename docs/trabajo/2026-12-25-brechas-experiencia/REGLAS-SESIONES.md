@@ -184,3 +184,22 @@ La matriz con su estado la lleva D1. Kafka actualizado es la 37 de D1 y es condi
 Decisiones de la orquestadora: el rol del representante de un negocio se exige siempre; la reserva corta de idempotencia se declara por operación y solo donde el reintento retoma sin duplicar; un código de error publicado no cambia de significado.
 
 43 (TEST): `crear-topicos.sh` crea las colas de error de todos los oyentes. Dueño: T1.
+
+| N.º | Pase | Condición | Dueña |
+|---|---|---|---|
+| 44 | TEST | Una cuenta suspendida puede pagar sus cuotas | E17 |
+| 45 | TEST | Un reverso que deja saldo negativo queda visible en Tesorería | E6 |
+| 46 | TEST | Alarma si no queda ningún superusuario a quien avisar | E6 |
+| 47 | PRODUCCIÓN | Las rutas de dinero, accesos, tarifas y datos personales piden permiso, no rol | E13 |
+| 48 | TEST | El alta de personal con permisos críticos pide segunda persona | E13 |
+| 49 | TEST | El pago automático de cuotas funciona de punta a punta o no se puede activar | E1 |
+| 50 | TEST | El fondo de garantía de todo grupo terminado se devuelve o queda pendiente visible | E6 |
+| 51 | TEST | Un grupo llega a su fin: turno cobrado, período liquidado y cierre | E11 |
+| 52 | TEST | A quien se retira se le anulan las cuotas futuras | E11 |
+| 53 | TEST | El reverso del pago de una compra se ve en el negocio | E3 |
+| 54 | TEST | La cotización de comisión interrumpida se retoma | E3 |
+| 55 | TEST | El cierre de mes sella el mismo total que el libro | E14 |
+
+La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
+
+Códigos de restricción repartidos: R-CTB-12 a 17 E14, 19 a 29 E15, 30 a 34 E8, 40 a 49 E11; R-PUB-17 a 34 E3 y E7, 40 a 49 E8; R-NOT-05 a 09 E6, 10 a 19 E8.
