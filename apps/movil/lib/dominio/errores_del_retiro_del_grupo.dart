@@ -16,7 +16,8 @@ const Map<String, String> retiroDelGrupo = {
   'AP-CU65-04':
       'Tu turno se está entregando ahora. Esperá a que termine para pedir tu retiro.',
   'AP-CU65-05':
-      'Las cuotas de este grupo se están actualizando. Probá de nuevo en unos minutos.',
+      'Las cuotas de este grupo se están actualizando. Si acabás de pagar una, falta que se acredite. '
+      'Probá de nuevo en unos minutos.',
   cuotaVencidaParaSalir:
       'Tenés una cuota vencida en este grupo: pagala para poder salir.',
   laCuentaCambio:
