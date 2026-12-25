@@ -26,7 +26,7 @@ class _Retiro extends SolicitarRetiro {
     required String grupoId,
     required String participanteId,
     required String motivo,
-    bool aceptaPlanDePago = false,
+    PreviaDeRetiro? loQueVio,
   }) async {
     enviados.add(motivo);
     state = AsyncData(salida);

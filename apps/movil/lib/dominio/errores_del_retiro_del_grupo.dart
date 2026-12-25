@@ -3,6 +3,7 @@
 library;
 
 const cuotaVencidaParaSalir = 'AP-CU65-06';
+
 /// La cuenta cambió entre que la persona la vio y confirmó: se le muestra de nuevo.
 const laCuentaCambio = 'AP-CU65-08';
 const yaCobroYLeFalta = 'AP-CU65-02';

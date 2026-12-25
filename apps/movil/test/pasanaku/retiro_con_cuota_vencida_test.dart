@@ -237,6 +237,44 @@ void main() {
     },
   );
 
+  testWidgets(
+    'si la cuenta cambió, no se va: la ve de nuevo y confirma la de ahora',
+    (t) async {
+      await abrir(t);
+      alPedirlo(422, _rechazo('AP-CU65-08'));
+      adaptador.onGet(
+        '/grupos/$_grupo/retiros/previa',
+        (s) => s.reply(200, {
+          'posicion': 'ACREEDORA',
+          'momento': 'AL_CIERRE',
+          'montoADevolver': {'monto': '150.00', 'moneda': 'BOB'},
+        }),
+      );
+      expect(find.text('Hasta Bs 200,00'), findsOneWidget);
+      await pedir(t);
+      expect(find.text('No pedimos tu retiro'), findsOneWidget);
+      expect(find.text('Hasta Bs 200,00'), findsNothing);
+      expect(find.text('Hasta Bs 150,00'), findsOneWidget);
+      expect(find.text('Me mudo de ciudad'), findsOneWidget);
+      // Lo que se manda es lo que vio.
+      Object? cuerpo;
+      adaptador.onPost(
+        '/grupos/$_grupo/retiros',
+        (s) => s.replyCallback(201, (pedido) {
+          cuerpo = pedido.data;
+          return {
+            'solicitudId': 'c6900000-0000-4000-8000-000000000401',
+            'posicion': 'ACREEDORA',
+          };
+        }),
+        data: Matchers.any,
+      );
+      await pedir(t);
+      expect('$cuerpo', contains('150.00'));
+      expect(find.text('A tu favor'), findsOneWidget);
+    },
+  );
+
   testWidgets('quien ya cobró ve cuánto le falta aportar', (t) async {
     await abrir(t);
     alPedirlo(

@@ -18,6 +18,7 @@ abstract final class TextosDeTramitesDelGrupo {
   static const siTeRetirasAhora = 'Si te retirás ahora';
   static const calculando = 'Calculando cómo quedarías';
   static const noSePudoCalcular = 'No pudimos calcular cómo quedarías';
+  static const noSePidio = 'No pedimos tu retiro';
   static const primeroLaCuenta =
       'Primero tenemos que poder mostrarte cómo quedarías.';
   static String teDevolvemos(String importe, {required bool exacto}) =>

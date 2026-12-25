@@ -16,6 +16,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
 
 import 'aporte/dominio/proveedores_de_obligaciones.dart';
+import '../../dominio/errores.dart';
+import '../../dominio/errores_del_retiro_del_grupo.dart';
 import 'como_quedarias.dart';
 import 'dominio/cu65_solicitar_retiro.dart';
 import 'dominio/previa_de_retiro.dart';
@@ -82,6 +84,7 @@ class _PantallaRetiroState extends ConsumerState<PantallaRetiro> {
               grupoId: widget.grupoId,
               participanteId: widget.participanteId,
               motivo: _motivo.text.trim(),
+              loQueVio: previa,
             );
       },
     ),
@@ -92,6 +95,12 @@ class _PantallaRetiroState extends ConsumerState<PantallaRetiro> {
     final estado = ref.watch(solicitarRetiroProvider);
     final resultado = estado.value;
     final previa = ref.watch(previaDeRetiroProvider(widget.grupoId));
+    // La cuenta que confirmó ya no vale: se pide la de ahora, para que la vea y decida otra vez.
+    ref.listen(solicitarRetiroProvider, (_, ahora) {
+      if (ahora.error case ErrorDeApi(codigo: laCuentaCambio)) {
+        ref.invalidate(previaDeRetiroProvider(widget.grupoId));
+      }
+    });
     final impedimento =
         Impedimento.delRechazo(estado.error) ??
         Impedimento.delRechazo(previa.error);
@@ -156,6 +165,7 @@ class _PantallaRetiroState extends ConsumerState<PantallaRetiro> {
                     const SizedBox(height: Espacio.s4),
                     if (estado.hasError)
                       EstadoError(
+                        titulo: TextosDeTramitesDelGrupo.noSePidio,
                         error: estado.error!,
                         reintentar: () =>
                             ref.invalidate(solicitarRetiroProvider),
