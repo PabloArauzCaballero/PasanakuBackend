@@ -92,6 +92,15 @@ class ServidorDeAvisos implements HttpClientAdapter {
   ResponseBody _pagina(RequestOptions o) {
     final desde = o.queryParameters['antesDeId']?.toString();
     final grupo = o.queryParameters['grupo'].toString();
+    // Igual que el servidor de verdad: la fecha va en ISO-8601, no como la escribe Dart.
+    final antesDe = o.queryParameters['antesDe'];
+    if (antesDe != null && !RegExp(r'^\d{4}-\d\d-\d\dT').hasMatch('$antesDe')) {
+      return _json({
+        'codigo': 'AP-VAL-02',
+        'mensaje': 'x',
+        'trazaId': 't-sintetica',
+      }, 400);
+    }
     final suyos =
         [
           for (final a in avisos)

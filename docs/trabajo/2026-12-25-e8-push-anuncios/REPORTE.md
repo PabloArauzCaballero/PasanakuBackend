@@ -56,7 +56,8 @@
 - FCM y APNs reales y un teléfono: no hay credenciales.
 - Las capturas usan un doble de `publicidad`; el permiso real lo prueban las pruebas web.
 - Tocar un aviso real en la app: se probó la validación de la ruta, no el toque.
-- La bandeja de la app contra el servidor real: cada lado se probó por separado.
+- La bandeja a través del gateway, con un token de `identidad`, y en un teléfono. Contra `notificaciones` de verdad sí se probó.
+- El extracto (CU-15) usa el mismo cliente con fechas en la consulta y probablemente falla con 400 contra el servidor real: avisado, no es de este trabajo.
 
 ## Desvíos del plan
 - Los clientes generados y `packages/simulado` se construyeron en el contenedor; no se versionan.

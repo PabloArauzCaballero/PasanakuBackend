@@ -15,4 +15,13 @@ $ flutter test destinos_de_enlaces_test ruta_del_aviso_test
 +57: All tests passed!   Contraprueba con un destino inventado: «no hay pantalla en /alianzas/tienda/no-existe»
 
 24 goldens (datos, publicidad, vacía y error; tres anchos, dos temas, texto al 130 %), miradas.
-No cubierto: la app contra el servidor real; los avisos que E12 suma deben incluir IN_APP para quedar acá.
+La app contra `notificaciones` de verdad (jar, PostgreSQL con svc_notificaciones, Kafka, JWKS local, datos sintéticos)
+Una base con aplicar.sql + sembrar.sql; dos personas: una con 31 avisos de su cuenta, 1 comercial y 1 código de un solo uso;
+la otra con 1. Tokens firmados con una clave local (iss aportaya-identidad, aud aportaya-notificaciones, PARTICIPANTE) y el
+tema aportaya.identidad.revocacion creado: sin él el servicio rechaza todo token, como corresponde.
+$ E8_BASE_URL=… E8_ACCESO=… E8_ACCESO_DE_OTRA=… flutter test test/e2e_local/bandeja_backend_test.dart
+Primera corrida: «avisos más viejos» daba 400 AP-VAL-02. El cliente generado manda la fecha de la consulta con un espacio en
+vez de la «T». El doble no lo notaba; ahora la exige igual que el servidor.
+Segunda: +1: All tests passed!   En la base: 31 de la cuenta leídos, el comercial y el de la otra persona sin tocar.
+
+No cubierto: a través del gateway, con un token emitido por identidad, y en un teléfono.
