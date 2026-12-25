@@ -975,7 +975,7 @@ paths:
         '403':
           description: Sin el permiso de la operacion
         '404':
-          description: AP-CU180-01 · esa campana no existe
+          description: AP-CU182-01 · ese aviso no existe, o no era de quien lo informa
 
 components:
   parameters:

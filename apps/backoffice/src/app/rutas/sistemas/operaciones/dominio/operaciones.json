@@ -54417,7 +54417,7 @@
       {
         "codigo": "HTTP_404",
         "http": 404,
-        "condicion": "AP-CU180-01 · esa campana no existe",
+        "condicion": "AP-CU182-01 · ese aviso no existe, o no era de quien lo informa",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

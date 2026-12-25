@@ -136,8 +136,10 @@ public class CampanaPushRepositorio {
 
     public void empezar(DSLContext dsl, UUID id, OffsetDateTime ahora) {
         dsl.execute(
-                "UPDATE notificaciones.campana_push SET estado = 'ENVIANDO', preparada_en = ?::timestamptz"
-                        + " WHERE id = ? AND estado = 'APROBADA'",
+                """
+                UPDATE notificaciones.campana_push SET estado = 'ENVIANDO', preparada_en = ?::timestamptz
+                WHERE id = ? AND estado = 'APROBADA'
+                """,
                 ahora,
                 id);
     }

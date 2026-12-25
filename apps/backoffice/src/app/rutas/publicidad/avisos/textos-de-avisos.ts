@@ -32,10 +32,11 @@ export const textosAvisos = {
   objetivos: { INFORMAR: 'Contar una novedad', PAGAR_APORTE: 'Que paguen su aporte' } satisfies Record<Aviso['objetivo'], string>,
   errores: {
     'AP-CU180-01': 'Ese aviso no existe. Volvé a la lista.',
-    'AP-CU180-02': 'La fecha de envío ya pasó. Elegí otra.',
+    'AP-CU180-02': 'Revisá el nombre, el texto, la pantalla que abre y que la fecha no haya pasado.',
     'AP-CU180-03': 'Quien escribió el aviso no lo puede aprobar. Lo tiene que revisar otra persona.',
     'AP-CU180-04': 'Para probarlo, entrá a la app con tu cuenta en tu teléfono y permití los avisos.',
     'AP-CU180-05': 'Contá por qué lo devolvés.',
+    'AP-CU181-01': 'El descanso tiene que empezar y terminar en horas distintas, y el tope va de 1 a 30 avisos en 1 a 90 días.',
     'AP-CU180-06': 'El aviso cambió mientras lo mirabas. Actualizá y volvé a probar.',
   } as Readonly<Record<string, string>>,
 } as const

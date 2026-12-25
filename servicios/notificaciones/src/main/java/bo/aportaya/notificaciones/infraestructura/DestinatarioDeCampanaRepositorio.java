@@ -5,6 +5,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.jooq.Record;
+import org.jooq.ResultQuery;
+import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
 /**
@@ -17,43 +20,44 @@ public class DestinatarioDeCampanaRepositorio {
     /** Con permiso vigente, telefono activo y sin baja comercial. El filtro del publico se suma aparte. */
     private static final String ALCANZABLES =
             """
+            SELECT cv.usuario_id, cv.identificador
               FROM notificaciones.canal_vinculado cv
               JOIN notificaciones.permiso_marketing pm
                 ON pm.usuario_id = cv.usuario_id AND pm.canal = 'PUSH' AND pm.otorgado
+              CROSS JOIN (VALUES (?::varchar)) AS elegido (publico)
              WHERE cv.tipo = 'PUSH' AND cv.estado = 'ACTIVO' AND cv.verificado
                AND NOT EXISTS (SELECT 1 FROM notificaciones.lista_supresion s
                                  JOIN notificaciones.canal_vinculado o ON o.identificador = s.identificador
                                 WHERE o.usuario_id = cv.usuario_id AND s.activa
                                   AND s.categoria IN ('COMERCIAL', 'TODAS'))
+               AND (elegido.publico = 'TODOS'
+                    OR (elegido.publico IN ('ANDROID', 'IOS') AND cv.plataforma = elegido.publico)
+                    OR (elegido.publico = 'TOCARON_ANTES'
+                        AND EXISTS (SELECT 1 FROM notificaciones.destinatario_campana t
+                                     WHERE t.usuario_id = cv.usuario_id AND t.tocado_en IS NOT NULL)))
             """;
 
-    /** El publico, por lista cerrada: el valor nunca se interpola. */
-    private static String filtro(String publico) {
-        return switch (publico) {
-            case "TODOS" -> "";
-            case "ANDROID" -> " AND cv.plataforma = 'ANDROID'";
-            case "IOS" -> " AND cv.plataforma = 'IOS'";
-            case "TOCARON_ANTES" ->
-                " AND EXISTS (SELECT 1 FROM notificaciones.destinatario_campana t"
-                        + " WHERE t.usuario_id = cv.usuario_id AND t.tocado_en IS NOT NULL)";
-            default -> throw new IllegalArgumentException("publico desconocido: " + publico);
-        };
+    /** A quien se le puede mandar, en un solo lugar. Un publico desconocido no alcanza a nadie. */
+    private static ResultQuery<Record> alcanzables(DSLContext dsl, String publico) {
+        return dsl.resultQuery(ALCANZABLES, publico);
     }
 
     /** Cuantas personas recibirian hoy esa campana (sin contar el tope, que se mira al mandar). */
     public int alcance(DSLContext dsl, String publico) {
-        return dsl.resultQuery("SELECT count(DISTINCT cv.usuario_id)::int " + ALCANZABLES + filtro(publico))
+        return dsl.resultQuery("SELECT count(DISTINCT x.usuario_id)::int FROM ({0}) x", alcanzables(dsl, publico))
                 .fetchOne(0, int.class);
     }
 
     /** La lista queda fija al empezar. Repetirlo no suma a nadie dos veces: unicidad por campana y persona. */
     public int preparar(DSLContext dsl, UUID campanaId, String publico) {
         return dsl.execute(
-                "INSERT INTO notificaciones.destinatario_campana (id, campana_id, usuario_id, estado, intentos)"
-                        + " SELECT gen_random_uuid(), ?, x.usuario_id, 'PENDIENTE', 0"
-                        + " FROM (SELECT DISTINCT cv.usuario_id " + ALCANZABLES + filtro(publico) + ") x"
-                        + " ON CONFLICT (campana_id, usuario_id) DO NOTHING",
-                campanaId);
+                """
+                INSERT INTO notificaciones.destinatario_campana (id, campana_id, usuario_id, estado, intentos)
+                SELECT gen_random_uuid(), {0}, x.usuario_id, 'PENDIENTE', 0
+                  FROM (SELECT DISTINCT a.usuario_id FROM ({1}) a) x
+                ON CONFLICT (campana_id, usuario_id) DO NOTHING
+                """,
+                DSL.val(campanaId), alcanzables(dsl, publico));
     }
 
     /** Un lote de las campanas en curso. Lo reclamado por un proceso que murio vuelve a tomarse cuando vence. */
@@ -117,7 +121,9 @@ public class DestinatarioDeCampanaRepositorio {
 
     /** El telefono, solo si en este momento sigue pudiendose: permiso, canal y baja se vuelven a mirar al mandar. */
     public Optional<String> telefonoSiSigueDeAcuerdo(DSLContext dsl, UUID usuarioId) {
-        return dsl.resultQuery("SELECT cv.identificador " + ALCANZABLES + " AND cv.usuario_id = ? LIMIT 1", usuarioId)
+        return dsl.resultQuery(
+                        "SELECT x.identificador FROM ({0}) x WHERE x.usuario_id = {1} LIMIT 1",
+                        alcanzables(dsl, "TODOS"), DSL.val(usuarioId))
                 .fetchOptional(0, String.class);
     }
 
@@ -141,8 +147,10 @@ public class DestinatarioDeCampanaRepositorio {
 
     public void aceptado(DSLContext dsl, UUID id, OffsetDateTime ahora) {
         dsl.execute(
-                "UPDATE notificaciones.destinatario_campana SET estado = 'ACEPTADO', aceptado_en = ?::timestamptz,"
-                        + " reservado_hasta = NULL, motivo = NULL WHERE id = ? AND estado = 'RECLAMADO'",
+                """
+                UPDATE notificaciones.destinatario_campana SET estado = 'ACEPTADO', aceptado_en = ?::timestamptz,
+                reservado_hasta = NULL, motivo = NULL WHERE id = ? AND estado = 'RECLAMADO'
+                """,
                 ahora,
                 id);
     }
@@ -150,8 +158,10 @@ public class DestinatarioDeCampanaRepositorio {
     /** {@code FALLIDO} u {@code OMITIDO}, con su motivo: no vuelve a intentarse. */
     public void cerrar(DSLContext dsl, UUID id, String estado, String motivo) {
         dsl.execute(
-                "UPDATE notificaciones.destinatario_campana SET estado = ?, motivo = ?, reservado_hasta = NULL"
-                        + " WHERE id = ? AND estado = 'RECLAMADO'",
+                """
+                UPDATE notificaciones.destinatario_campana SET estado = ?, motivo = ?, reservado_hasta = NULL
+                WHERE id = ? AND estado = 'RECLAMADO'
+                """,
                 estado,
                 motivo,
                 id);
@@ -160,8 +170,10 @@ public class DestinatarioDeCampanaRepositorio {
     /** Vuelve a la fila y no se toma antes de {@code noAntesDe}. */
     public void devolver(DSLContext dsl, UUID id, OffsetDateTime noAntesDe) {
         dsl.execute(
-                "UPDATE notificaciones.destinatario_campana SET estado = 'PENDIENTE', reservado_hasta = ?::timestamptz"
-                        + " WHERE id = ? AND estado = 'RECLAMADO'",
+                """
+                UPDATE notificaciones.destinatario_campana SET estado = 'PENDIENTE', reservado_hasta = ?::timestamptz
+                WHERE id = ? AND estado = 'RECLAMADO'
+                """,
                 noAntesDe,
                 id);
     }

@@ -123,7 +123,7 @@ public class CU182MedirCampanaPush {
         Boolean suyo = transaccion.execute(t -> datos.conContexto(
                 sistema(ctx), dsl -> destinatarios.registrarToque(dsl, envioId, ctx.usuarioId(), ahora())));
         if (!Boolean.TRUE.equals(suyo)) {
-            throw new CampanaNoEncontrada();
+            throw CampanaNoEncontrada.elAviso();
         }
     }
 

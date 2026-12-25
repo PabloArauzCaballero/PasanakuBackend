@@ -1,0 +1,108 @@
+---
+tags:
+  - caso-uso
+  - modulo/05-notificaciones-y-comunicaciones
+codigo: CU-181
+criticidad: alta
+actores: [Operador de publicidad, Aprobador de publicidad, Participante]
+normas: [Regla 90.2.8 — consentimiento; regla 96.3 — transiciones atómicas]
+---
+
+# CU-181 — Enviar un aviso comercial a quienes lo aceptaron
+
+> **Objetivo.** Que el aviso llegue una sola vez a cada persona que lo aceptó, sin molestar de noche ni cansar, aunque el envío se corte a la mitad.
+
+## Actores y disparador
+
+- **Actor principal:** el sistema, en su corrida periódica.
+- **Disparadores:** hay una campaña aprobada cuya fecha llegó.
+
+## Precondiciones
+
+1. El envío está encendido (`NOTIFICACIONES_CAMPANAS_HABILITADO`).
+2. La persona tiene un [[permiso_marketing]] vigente para PUSH y un teléfono activo.
+
+## Flujo principal
+
+1. Se arma una fila de [[destinatario_campana]] por persona del público con permiso vigente, y la campaña pasa a `ENVIANDO`.
+2. De a un lote, cada réplica reclama filas distintas y las reserva por un plazo.
+3. Antes de mandar se vuelve a mirar el permiso, el tope y el descanso de la [[politica_marketing]].
+4. Se llama al proveedor fuera de la transacción y se anota qué respondió.
+5. Sin filas pendientes, la campaña queda `ENVIADA`.
+
+## Flujos alternativos
+
+| # | Situación | Resultado |
+| :-: | --- | --- |
+| 2a | El proceso se cae a la mitad | Lo reclamado vuelve a estar disponible al vencer la reserva; nadie con envío confirmado lo recibe de nuevo |
+| 2b | Se cae justo después de que el proveedor aceptó y antes de anotarlo | No se sabe si salió: se declara así y no se reintenta a ciegas |
+| 3a | La persona retiró su permiso después de armarse el envío | No sale; queda `OMITIDO` |
+| 3b | Ya recibió el máximo del período | No sale; queda `OMITIDO` |
+| 3c | Es horario de descanso | Espera; no se pierde |
+| — | Se pausa | Lo que falta espera; al reanudar sigue donde quedó |
+
+## Postcondiciones
+
+- Cada persona tiene una fila por campaña con su resultado, y como máximo un envío confirmado.
+
+## Contrato · `openapi/notificaciones.yaml`
+
+`/campanas-push/politica` (ver y cambiar descanso y tope). El envío no tiene ruta: lo hace un trabajo. El permiso llega por `aportaya.identidad.consentimiento_marketing_cambiado`.
+
+```ts
+export const ErroresCU181 = {
+  POLITICA_INVALIDA: 'AP-CU181-01',
+} as const
+```
+
+| Error | Cuándo se devuelve |
+| --- | --- |
+| `POLITICA_INVALIDA` | El descanso empieza y termina a la misma hora, o el tope está fuera de rango |
+
+## Descomposición atómica
+
+| Nivel | Pieza | Responsabilidad |
+| --- | --- | --- |
+| Átomo | `PoliticaDeMarketing` | Descanso en hora de La Paz y ventana del tope; puro |
+| Molécula | `DestinatarioDeCampanaRepositorio` | Reclamo con `SKIP LOCKED`, permiso y conteos |
+| Organismo | `CU181EnviarCampanaPush` · `AplicarPermisoDeMarketing` | El envío por lotes y la copia local del permiso |
+| Página | `EnvioDeCampanas` · `ConsumidorDePermisoDeMarketingKafka` | El reloj y el borde con Kafka |
+
+## Eventos, trabajos y permisos
+
+| Emite | Dispara | Exige |
+| --- | --- | --- |
+| — | `EnvioDeCampanas` (cada 10 s, con candado) | `PUSH_CAMPANA_APROBAR` para la política |
+
+## Interfaz
+
+- **App:** El aviso en la pantalla bloqueada; tocarlo abre una pantalla de la lista cerrada.
+- **Backoffice:** Publicidad › Avisos al teléfono › Cuidado de las personas.
+
+## Restricciones aplicables
+
+`R-SEG-04`
+
+## Evidencia que deja
+
+[[destinatario_campana]] · [[permiso_marketing]] · [[politica_marketing]]
+
+## Criterios de aceptación
+
+```gherkin
+Dado una persona sin permiso de marketing vigente
+Cuando sale una campaña para todos
+Entonces esa persona no la recibe
+
+Dado dos réplicas enviando la misma campaña
+Cuando terminan
+Entonces cada persona la recibió una sola vez
+
+Dado una persona que ya recibió el máximo del período
+Cuando sale otra campaña
+Entonces queda OMITIDO y no la recibe
+```
+
+## Ver también
+
+[[destinatario_campana]] · [[permiso_marketing]] · [[politica_marketing]] · [[ADR-086 Avisos comerciales al teléfono]]
