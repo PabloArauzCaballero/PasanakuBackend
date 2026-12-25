@@ -21,10 +21,6 @@ enum CategoriaDeTicket {
   final String codigo;
   final String texto;
 
-  /// `?tema=SEGURIDAD` en un enlace; uno que no existe se ignora y la persona elige.
-  static CategoriaDeTicket? deLaUrl(String? v) =>
-      values.where((c) => c.codigo == v).firstOrNull;
-
   static CategoriaDeTicket desde(Object? v) =>
       values.where((c) => c.codigo == v).firstOrNull ?? otro;
 }

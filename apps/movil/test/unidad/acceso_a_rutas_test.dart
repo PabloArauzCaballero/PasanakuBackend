@@ -36,6 +36,7 @@ void main() {
     '/soporte/ayuda',
     '/soporte/tickets',
     '/soporte/tickets/nuevo',
+    '/soporte/tickets/nuevo/seguridad',
     '/soporte/tickets/demo',
     '/sesion/verificacion',
   ];
