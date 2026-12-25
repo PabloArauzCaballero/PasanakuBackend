@@ -13,6 +13,7 @@ const Set<String> destinosDeAvisos = {
   '/billetera/extracto',
   '/pasanaku',
   '/pasanaku/expedientes',
+  '/pasanaku/mi-cuenta-de-cobro',
   '/pasanaku/mi-puntaje',
   '/identidad/perfil',
   '/identidad/dispositivos',

@@ -1047,6 +1047,71 @@
           "canales_permitidos": "IN_APP,PUSH,CORREO",
           "cadena_respaldo": "PUSH>CORREO",
           "activo": true
+        },
+        {
+          "tipo": "COBRO_FALTA_CUENTA_ANTES",
+          "descripcion": "Se acerca un turno y la persona no tiene una cuenta con la que cobrarlo; no se puede desactivar y espera al horario de envío",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "BAJA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "COBRO_FALTA_CUENTA",
+          "descripcion": "Le toca cobrar y no tiene una cuenta con la que hacerlo; no se puede desactivar y espera al horario de envío",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "BAJA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "COBRO_FALTA_CUENTA_RECORDATORIO",
+          "descripcion": "Recordatorio único de que le falta la cuenta de cobro; no se puede desactivar y espera al horario de envío",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "BAJA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "COBRO_CUENTA_SIN_VERIFICAR",
+          "descripcion": "Le toca cobrar y su cuenta todavía no está verificada; no se puede desactivar y espera al horario de envío",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "BAJA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "COBRO_CUENTA_EN_ESPERA",
+          "descripcion": "Le toca cobrar y su cuenta está en la espera de seguridad; no se puede desactivar y espera al horario de envío",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "BAJA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
         }
       ]
     },
@@ -4172,6 +4237,201 @@
           },
           "canal": "CORREO",
           "descripcion": "Te devolvimos plata que aportaste",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COBRO_FALTA_CUENTA_ANTES_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COBRO_FALTA_CUENTA_ANTES"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Cargá tu cuenta de cobro",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COBRO_FALTA_CUENTA_ANTES_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COBRO_FALTA_CUENTA_ANTES"
+          },
+          "canal": "PUSH",
+          "descripcion": "Cargá tu cuenta de cobro",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COBRO_FALTA_CUENTA_ANTES_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COBRO_FALTA_CUENTA_ANTES"
+          },
+          "canal": "CORREO",
+          "descripcion": "Cargá tu cuenta de cobro",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COBRO_FALTA_CUENTA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COBRO_FALTA_CUENTA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Falta tu cuenta de cobro",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COBRO_FALTA_CUENTA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COBRO_FALTA_CUENTA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Falta tu cuenta de cobro",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COBRO_FALTA_CUENTA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COBRO_FALTA_CUENTA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Falta tu cuenta de cobro",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COBRO_FALTA_CUENTA_RECORDATORIO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COBRO_FALTA_CUENTA_RECORDATORIO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Todavía falta tu cuenta de cobro",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COBRO_FALTA_CUENTA_RECORDATORIO_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COBRO_FALTA_CUENTA_RECORDATORIO"
+          },
+          "canal": "PUSH",
+          "descripcion": "Todavía falta tu cuenta de cobro",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COBRO_FALTA_CUENTA_RECORDATORIO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COBRO_FALTA_CUENTA_RECORDATORIO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Todavía falta tu cuenta de cobro",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COBRO_CUENTA_SIN_VERIFICAR_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COBRO_CUENTA_SIN_VERIFICAR"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Falta verificar tu cuenta de cobro",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COBRO_CUENTA_SIN_VERIFICAR_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COBRO_CUENTA_SIN_VERIFICAR"
+          },
+          "canal": "PUSH",
+          "descripcion": "Falta verificar tu cuenta de cobro",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COBRO_CUENTA_SIN_VERIFICAR_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COBRO_CUENTA_SIN_VERIFICAR"
+          },
+          "canal": "CORREO",
+          "descripcion": "Falta verificar tu cuenta de cobro",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COBRO_CUENTA_EN_ESPERA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COBRO_CUENTA_EN_ESPERA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Tu cuenta de cobro está en la espera de seguridad",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COBRO_CUENTA_EN_ESPERA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COBRO_CUENTA_EN_ESPERA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Tu cuenta de cobro está en la espera de seguridad",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COBRO_CUENTA_EN_ESPERA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COBRO_CUENTA_EN_ESPERA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Tu cuenta de cobro está en la espera de seguridad",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -9847,6 +10107,264 @@
             "fecha": "string",
             "monto": "money",
             "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COBRO_FALTA_CUENTA_ANTES_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Cargá tu cuenta de cobro",
+          "cuerpo": "{{fecha}} · Se acerca tu turno y todavía no tenés una cuenta de cobro lista. Cargala en la app, en «Mi cuenta de cobro», para poder recibirlo.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COBRO_FALTA_CUENTA_ANTES_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Cargá tu cuenta de cobro",
+          "cuerpo": "{{fecha}} · Se acerca tu turno y todavía no tenés una cuenta de cobro lista. Cargala en la app, en «Mi cuenta de cobro», para poder recibirlo.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COBRO_FALTA_CUENTA_ANTES_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Cargá tu cuenta de cobro",
+          "cuerpo": "{{fecha}} · Se acerca tu turno y todavía no tenés una cuenta de cobro lista. Cargala en la app, en «Mi cuenta de cobro», para poder recibirlo.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COBRO_FALTA_CUENTA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Falta tu cuenta de cobro",
+          "cuerpo": "{{fecha}} · Para recibir tu turno hace falta una cuenta de cobro, y todavía no tenés una lista. Cargala en la app, en «Mi cuenta de cobro».",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COBRO_FALTA_CUENTA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Falta tu cuenta de cobro",
+          "cuerpo": "{{fecha}} · Para recibir tu turno hace falta una cuenta de cobro, y todavía no tenés una lista. Cargala en la app, en «Mi cuenta de cobro».",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COBRO_FALTA_CUENTA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Falta tu cuenta de cobro",
+          "cuerpo": "{{fecha}} · Para recibir tu turno hace falta una cuenta de cobro, y todavía no tenés una lista. Cargala en la app, en «Mi cuenta de cobro».\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COBRO_FALTA_CUENTA_RECORDATORIO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Todavía falta tu cuenta de cobro",
+          "cuerpo": "{{fecha}} · Para recibir tu turno todavía falta tu cuenta de cobro. Cargala en la app, en «Mi cuenta de cobro». No te lo vamos a volver a recordar.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COBRO_FALTA_CUENTA_RECORDATORIO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Todavía falta tu cuenta de cobro",
+          "cuerpo": "{{fecha}} · Para recibir tu turno todavía falta tu cuenta de cobro. Cargala en la app, en «Mi cuenta de cobro». No te lo vamos a volver a recordar.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COBRO_FALTA_CUENTA_RECORDATORIO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Todavía falta tu cuenta de cobro",
+          "cuerpo": "{{fecha}} · Para recibir tu turno todavía falta tu cuenta de cobro. Cargala en la app, en «Mi cuenta de cobro». No te lo vamos a volver a recordar.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COBRO_CUENTA_SIN_VERIFICAR_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Falta verificar tu cuenta de cobro",
+          "cuerpo": "{{fecha}} · Para recibir tu turno falta que tu cuenta de cobro quede verificada. Mirá cómo va en la app, en «Mi cuenta de cobro».",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COBRO_CUENTA_SIN_VERIFICAR_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Falta verificar tu cuenta de cobro",
+          "cuerpo": "{{fecha}} · Para recibir tu turno falta que tu cuenta de cobro quede verificada. Mirá cómo va en la app, en «Mi cuenta de cobro».",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COBRO_CUENTA_SIN_VERIFICAR_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Falta verificar tu cuenta de cobro",
+          "cuerpo": "{{fecha}} · Para recibir tu turno falta que tu cuenta de cobro quede verificada. Mirá cómo va en la app, en «Mi cuenta de cobro».\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COBRO_CUENTA_EN_ESPERA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tu cuenta de cobro está en la espera de seguridad",
+          "cuerpo": "{{fecha}} · Tu cuenta de cobro está en la espera de seguridad y se puede usar desde el {{desde}}. No tenés que hacer nada.",
+          "variables": {
+            "fecha": "string",
+            "desde": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COBRO_CUENTA_EN_ESPERA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tu cuenta de cobro está en la espera de seguridad",
+          "cuerpo": "{{fecha}} · Tu cuenta de cobro está en la espera de seguridad y se puede usar desde el {{desde}}. No tenés que hacer nada.",
+          "variables": {
+            "fecha": "string",
+            "desde": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COBRO_CUENTA_EN_ESPERA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tu cuenta de cobro está en la espera de seguridad",
+          "cuerpo": "{{fecha}} · Tu cuenta de cobro está en la espera de seguridad y se puede usar desde el {{desde}}. No tenés que hacer nada.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "desde": "string"
           },
           "botones": null,
           "url_encabezado_media": null,

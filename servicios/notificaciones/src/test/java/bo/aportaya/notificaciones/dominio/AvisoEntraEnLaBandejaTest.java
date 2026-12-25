@@ -34,7 +34,7 @@ class AvisoEntraEnLaBandejaTest {
         for (String importe : new String[] {"monto", "saldo", "deuda", "monto_mora", "monto_cuota"}) {
             MAS_LARGO.put(importe, IMPORTE);
         }
-        for (String fecha : new String[] {"fecha", "fecha_hora", "fecha_limite"}) {
+        for (String fecha : new String[] {"fecha", "fecha_hora", "fecha_limite", "desde"}) {
             MAS_LARGO.put(fecha, DIA_Y_HORA);
         }
         for (String dia :

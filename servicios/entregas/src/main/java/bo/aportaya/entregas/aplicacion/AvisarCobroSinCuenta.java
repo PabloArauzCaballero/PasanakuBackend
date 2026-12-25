@@ -18,7 +18,6 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -118,7 +117,8 @@ public class AvisarCobroSinCuenta {
         return enTransaccion(UUID.randomUUID(), seguimientos::esperandoCuenta);
     }
 
-    boolean avisar(UUID periodoId) {
+    /** Mira un periodo y, si toca, publica. Repetirlo no publica dos veces. */
+    public boolean avisar(UUID periodoId) {
         UUID correlacion = UUID.randomUUID();
         Optional<Aviso> toca = enTransaccion(correlacion, dsl -> {
             seguimientos.tocar(dsl, periodoId);
@@ -158,14 +158,24 @@ public class AvisarCobroSinCuenta {
     }
 
     private boolean publicar(org.jooq.DSLContext dsl, Aviso a, UUID correlacion) {
-        Map<String, Object> carga = new LinkedHashMap<>();
-        carga.put("periodoId", a.de().periodoId().toString());
-        carga.put("grupoId", a.de().grupoId().toString());
-        carga.put("usuarioId", a.de().usuarioId().toString());
-        carga.put("momento", a.momento().name());
-        carga.put("causa", a.cuenta().causa().name());
-        a.cuenta().saleDesde().ifPresent(d -> carga.put("saleDesde", d.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)));
-        outbox.emitir(dsl, new EventoDominio(TIPO, "periodo", a.de().periodoId(), carga, correlacion));
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        TIPO,
+                        "periodo",
+                        a.de().periodoId(),
+                        Map.of(
+                                "periodoId", a.de().periodoId().toString(),
+                                "grupoId", a.de().grupoId().toString(),
+                                "usuarioId", a.de().usuarioId().toString(),
+                                "momento", a.momento().name(),
+                                "causa", a.cuenta().causa().name(),
+                                "saleDesde",
+                                        a.cuenta()
+                                                .saleDesde()
+                                                .map(d -> d.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME))
+                                                .orElse("")),
+                        correlacion));
         seguimientos.anotar(dsl, a.de().periodoId(), a.momento(), reloj.hoy());
         return true;
     }

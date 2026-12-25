@@ -36,6 +36,7 @@ final class LecturaDeMovimientos {
     static final String ENTREGA_RECHAZADA = "aportaya.entregas.desembolso_rechazado";
     static final String CUENTA_REGISTRADA = "aportaya.entregas.cuenta_destino_registrada";
     static final String ENTREGA_EN_ESPERA = "aportaya.entregas.entrega_en_espera";
+    static final String COBRO_SIN_CUENTA = "aportaya.entregas.cobro_sin_cuenta";
     static final String PAGO_PEDIDO = "aportaya.entregas.desembolso_ordenado";
     static final String COMPRA = "aportaya.publicidad.compra_actualizada";
     static final String VENTA_EN_LOCAL = "aportaya.publicidad.venta_en_local";
@@ -100,6 +101,7 @@ final class LecturaDeMovimientos {
                     case APORTE_REVERTIDO -> deDinero(deReversa(cuerpo), "usuarioId", "pagoId", cuerpo, agregado);
                     case ENTREGA_EN_ESPERA -> aSuPersona("ENTREGA_EN_ESPERA", cuerpo);
                     case PAGO_PEDIDO -> aSuPersona("ENTREGA_DESTRABADA", cuerpo);
+                    case COBRO_SIN_CUENTA -> LecturaDelCobro.sinCuenta(cuerpo);
                     case GRUPO_INICIADO -> LecturaDelGrupo.completo(cuerpo);
                     case TURNOS -> deTurnos(cuerpo);
                     default -> throw new IllegalArgumentException("Topico sin aviso: " + registro.topic());

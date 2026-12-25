@@ -11,6 +11,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.jooq.DSLContext;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -37,6 +38,14 @@ public class AvisosDeMovimientos {
     private static final String PAGO_YA_PEDIDO = "notificaciones.pago-de-la-entrega";
 
     private static final String ENTREGA_DESTRABADA = "ENTREGA_DESTRABADA";
+
+    /** A quien le toca cobrar le falta la cuenta, o le falta algo a la cuenta. */
+    private static final List<String> FALTA_LA_CUENTA =
+            List.of("COBRO_FALTA_CUENTA_ANTES", "COBRO_FALTA_CUENTA", "COBRO_FALTA_CUENTA_RECORDATORIO");
+
+    private static final List<String> COBRO_SIN_CUENTA = Stream.concat(
+                    FALTA_LA_CUENTA.stream(), Stream.of("COBRO_CUENTA_SIN_VERIFICAR", "COBRO_CUENTA_EN_ESPERA"))
+            .toList();
     /** Avisos que dejan de ser ciertos si antes salio alguno de estos del mismo hecho. */
     private static final Map<String, List<String>> SUPERADOS_POR = Map.of(
             "VENTA_NUEVA", List.of("COMPRA_ENTREGADA", "COMPRA_CANCELADA", "COMPRA_DEVUELTA"),
@@ -102,16 +111,29 @@ public class AvisosDeMovimientos {
         if (movimiento.avisos().stream().allMatch(a -> ENTREGA_DESTRABADA.equals(a.tipo()))) {
             // Son dos temas: queda anotado por si «en espera» todavia viene en camino.
             consumidos.registrar(dsl, movimiento.agregadoId(), PAGO_YA_PEDIDO);
+            // «Te falta la cuenta» que todavia no sono ya no es cierto.
+            previos.retirarDeLaCola(dsl, COBRO_SIN_CUENTA, movimiento.agregadoId(), null, ahora());
             // A quien nunca se le dijo que esperaba no se le dice que dejo de esperar.
             return !previos.hayAlguno(dsl, movimiento.agregadoId(), List.of(ENTREGA_EN_ESPERA));
         }
-        if (movimiento.avisos().stream().allMatch(a -> ENTREGA_EN_ESPERA.equals(a.tipo()))) {
+        if (movimiento.avisos().stream().allMatch(a -> "CUENTA_DE_RETIRO_REGISTRADA".equals(a.tipo()))) {
+            movimiento
+                    .avisos()
+                    .forEach(a -> previos.retirarDeLaCola(dsl, FALTA_LA_CUENTA, null, a.usuarioId(), ahora()));
+            return false;
+        }
+        if (movimiento.avisos().stream()
+                .allMatch(a -> ENTREGA_EN_ESPERA.equals(a.tipo()) || COBRO_SIN_CUENTA.contains(a.tipo()))) {
             return previos.anotado(dsl, movimiento.agregadoId(), PAGO_YA_PEDIDO);
         }
         return SUPERADOS_POR.entrySet().stream()
                 .anyMatch(e ->
                         movimiento.avisos().stream().allMatch(a -> e.getKey().equals(a.tipo()))
                                 && previos.hayAlguno(dsl, movimiento.agregadoId(), e.getValue()));
+    }
+
+    private java.time.OffsetDateTime ahora() {
+        return reloj.ahora().atOffset(java.time.ZoneOffset.UTC);
     }
 
     public enum Resultado {

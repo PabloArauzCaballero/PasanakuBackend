@@ -33,7 +33,7 @@ void main() {
       final delServidor = RegExp(
         r'static final String \w+ = "(/[^"]+)"',
       ).allMatches(fuente).map((m) => m.group(1)!).toSet();
-      expect(delServidor, hasLength(11));
+      expect(delServidor, hasLength(12));
       for (final ruta in delServidor) {
         expect(rutaDelAviso(ruta), ruta, reason: ruta);
       }
@@ -50,6 +50,7 @@ void main() {
       ('solo empieza parecido', '/conversacionesx'),
       ('cuelga de uno permitido', '/pasanaku/grupos/nuevo'),
       ('el caso de alguien', '/pasanaku/expedientes/3f2a9c1e'),
+      ('cuelga de la cuenta de cobro', '/pasanaku/mi-cuenta-de-cobro/x'),
       ('responder sin mirar', '/pasanaku/expedientes/3f2a9c1e/descargo'),
       ('pagar', '/billetera/pagar'),
       ('retirar', '/billetera/retirar'),

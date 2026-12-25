@@ -38,6 +38,7 @@ public class ConsumidorDeMovimientosKafka {
                 "aportaya.entregas.cuenta_destino_registrada",
                 "aportaya.entregas.entrega_en_espera",
                 "aportaya.entregas.desembolso_ordenado",
+                "aportaya.entregas.cobro_sin_cuenta",
                 "aportaya.publicidad.compra_actualizada",
                 "aportaya.publicidad.venta_en_local",
                 "aportaya.publicidad.cuenta_de_negocio_cambiada",
