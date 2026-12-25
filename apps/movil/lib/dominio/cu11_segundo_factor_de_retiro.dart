@@ -90,7 +90,7 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
       );
     } catch (e) {
       final error = errorDeDominio(e);
-      idempotencia.trasElFallo(formularioDelDesafio(cuentaId), e);
+      idempotencia.trasElDesafio(formularioDelDesafio(cuentaId), e);
       state = EstadoDelSegundoFactor(
         falla: fallaDelSegundoFactor(error),
         error: error,
@@ -146,9 +146,7 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
       );
     } catch (e) {
       final error = errorDeDominio(e);
-      if (esRechazoDefinitivo(e)) {
-        idempotencia.cerrar(formularioDelDesafio(cuentaId));
-      }
+      idempotencia.trasElDesafio(formularioDelDesafio(cuentaId), e);
       // Sin conexión: no se sabe si el servidor lo alcanzó a consumir; la persona puede
       // reintentar el mismo código o pedir uno nuevo.
       state = antes.conFalla(
