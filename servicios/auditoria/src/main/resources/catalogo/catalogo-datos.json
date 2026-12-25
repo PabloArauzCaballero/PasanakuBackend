@@ -178,7 +178,7 @@
    "descripcion": "Billetera, Custodia y Dinero Electrónico. El saldo no se guarda: se deriva, y todos los días cuadra contra el banco.",
    "tablas": 37,
    "tablasDeNegocio": 34,
-   "columnas": 432,
+   "columnas": 433,
    "relaciones": 82,
    "appendOnly": 9,
    "conDatosPersonales": 5,
@@ -79516,6 +79516,16 @@
      "negocio": "Identificador de referencia para el concepto de orden inversion en transaccion_billetera.",
      "origenNegocio": "convencion",
      "sistema": "UUID, opcional, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "participante_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Referencia al miembro participante en el círculo de ahorro pasanaku.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
      "sensibilidad": "NINGUNA"
     },
     {

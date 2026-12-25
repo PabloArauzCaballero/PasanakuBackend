@@ -61,6 +61,7 @@ entonces cada persona recibe lo que le toca, el grupo queda en cero y lo que no 
 | H3.S1.M7 | El mismo control, para una alarma (ALR-35, la regla la escribe E6) | Da 0; con un caso forzado da 1 | `*CU14UnaSolaDevolucion*` | HECHO |
 | H3.S1.M8 | El reintento del retiro, ya afuera, recibe el mismo 201 (T2) | Misma clave, mismo retiro; la de otra persona, nada | `*GruposRetiroWeb*`, `*CU65RetiroConCuotaVencida*` | HECHO |
 | H3.S1.M9 | La cuota reembolsada de quien ya se fue no se le vuelve a cobrar (T2) | Queda anulada; si el libro no hizo el reembolso, como estaba | `*CU19CierreDelGrupo*` | HECHO |
+| H3.S1.M10 | Lo aportado se mira por participación: quien se fue, volvió y cobró no figura como quien no cobró (P1 de R2) | Reingreso, dos salidas y aportes de antes; también en las historias al azar | `*CU215CierreQueSeRetoma*`, `*CU215InvarianteDelCierre*` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

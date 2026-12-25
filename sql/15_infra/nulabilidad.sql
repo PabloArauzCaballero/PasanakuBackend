@@ -820,6 +820,7 @@ ALTER TABLE nucleo_financiero.transaccion_billetera ALTER COLUMN hash_anterior D
 ALTER TABLE nucleo_financiero.transaccion_billetera ALTER COLUMN iniciada_por DROP NOT NULL;
 ALTER TABLE nucleo_financiero.transaccion_billetera ALTER COLUMN ip_origen DROP NOT NULL;
 ALTER TABLE nucleo_financiero.transaccion_billetera ALTER COLUMN orden_inversion_id DROP NOT NULL;
+ALTER TABLE nucleo_financiero.transaccion_billetera ALTER COLUMN participante_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.transaccion_billetera ALTER COLUMN sesion_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.transferencia_p2p ALTER COLUMN grupo_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.transferencia_p2p ALTER COLUMN obligacion_id DROP NOT NULL;

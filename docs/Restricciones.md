@@ -3837,6 +3837,15 @@ CREATE POLICY pol_reparto_del_cierre_pago ON reparto_del_cierre
 -- La fila CIERRE cierra el movimiento: despues de ella no entra ninguna otra, tampoco si quedo en cero.
 --
 -- El candado consultivo es por el movimiento del que sale toda la cadena: dos vias a la vez se turnan, y la segunda ve la primera.
+-- Lo que dejaron las puntas anteriores de esta regla, que nunca llegaron a dev: su disparador rechazaria todo reembolso.
+DROP TRIGGER IF EXISTS tg_reembolso_con_su_aporte ON transaccion_billetera;
+DROP TRIGGER IF EXISTS tg_reverso_de_aporte_abierto ON reverso_transaccion;
+DROP TRIGGER IF EXISTS tg_devolucion_de_aporte_una_vez ON nucleo_financiero.devolucion_de_aporte;
+DROP FUNCTION IF EXISTS nucleo_financiero.fn_bil_reembolso_con_su_aporte();
+DROP FUNCTION IF EXISTS nucleo_financiero.fn_bil_reverso_de_aporte_abierto();
+DROP FUNCTION IF EXISTS nucleo_financiero.fn_bil_devolver_una_vez();
+DROP FUNCTION IF EXISTS nucleo_financiero.fn_bil_es_de_un_aporte_cerrado(UUID);
+DROP FUNCTION IF EXISTS nucleo_financiero.fn_bil_aporte_vigente(UUID);
 CREATE UNIQUE INDEX IF NOT EXISTS uq_devolucion_de_movimiento_cierre
   ON devolucion_de_movimiento (transaccion_original_id) WHERE via = 'CIERRE';
 CREATE UNIQUE INDEX IF NOT EXISTS uq_devolucion_de_movimiento_transaccion

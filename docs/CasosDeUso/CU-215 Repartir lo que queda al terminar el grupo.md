@@ -40,6 +40,7 @@ normas: [ASFI Consumidor Financiero, contabilidad, transparencia]
 | — | Después del cierre se ejecuta un reembolso, o se pide un reverso, de una cuota de quien se fue | Se rechaza: esa cuota se devuelve una sola vez (`R-BIL-51`). El reembolso queda `RECHAZADO` en `aportes`; el reverso, `AP-CU14-01` |
 | — | Un reembolso se ejecutó antes del cierre | Se descuenta: vuelve solo lo que quedaba de cada cuota |
 | — | Una cuota de quien se fue se debita con el grupo ya repartido | Se le devuelve entera, una sola vez |
+| — | Quien se fue había vuelto a entrar al mismo grupo | Cada participación va por separado: lo que puso con la que cobró no se devuelve |
 | — | Queda en el grupo plata que no es de nadie | No se reparte: Tesorería la ve con su importe (`R-BIL-52`) |
 | — | El aviso llega dos veces | No se anota ni se paga nada nuevo |
 | — | Hay recargos por mora de quien esperó | No entran en este reparto: se apartan |
@@ -137,6 +138,14 @@ Entonces se rechaza y nadie recibe la plata de los demás
 Dada una cuota reembolsada en parte
 Cuando termina el grupo
 Entonces se devuelve lo que quedaba y la cuota no admite otro reembolso
+
+Dado quien se fue de un grupo, volvió a entrar y cobró su turno
+Cuando el grupo termina
+Entonces no se le devuelve lo que puso al volver, y a quien se fue sin cobrar sí
+
+Dado quien se fue de un grupo dos veces, y puso plata las dos
+Cuando el grupo termina
+Entonces se le devuelve lo de cada vez, una sola vez
 
 Dada una persona con un reparto
 Cuando otra consulta los suyos

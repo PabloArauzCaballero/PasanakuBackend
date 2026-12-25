@@ -178,6 +178,7 @@ class CU14UnaSolaDevolucionTest extends BaseDeReparto {
         String control = "SELECT aportes.fn_ops_devoluciones_de_mas()";
         int antes = (Integer) dslFixtura.fetchValue(control);
         assertThat(antes).isZero();
+        UUID otra = cuota().transaccion();
 
         // Como quedaria un caso de antes de la regla: con el disparador apagado, y sin confirmar.
         assertThat(catchThrowable(() -> dslFixtura.transaction(x -> {
@@ -186,24 +187,20 @@ class CU14UnaSolaDevolucionTest extends BaseDeReparto {
                     t.execute(
                             """
                             INSERT INTO nucleo_financiero.devolucion_de_movimiento (transaccion_original_id, via, monto, moneda, transaccion_id)
-                            SELECT ?, 'REVERSO', 100, 'BOB', t.id FROM nucleo_financiero.transaccion_billetera t
-                             WHERE t.tipo = 'APORTE_A_GRUPO' AND t.id <> ? LIMIT 1
+                            VALUES (?, 'REVERSO', 100, 'BOB', ?)
                             """,
                             c.transaccion(),
-                            c.transaccion());
+                            otra);
                     throw new IllegalStateException("da " + t.fetchValue(control));
                 })))
                 .hasMessage("da 1");
     }
 
-    /** Dos devoluciones del mismo movimiento, una por cada via, sin confirmar. */
-    private static String anotarYDeshacer(UUID movimiento, String una, String moneda, String otra) {
+    /** Dos devoluciones del mismo movimiento, una por cada via, sin confirmar. Las dos transacciones son propias: nadie las devolvio. */
+    private String anotarYDeshacer(UUID movimiento, String una, String moneda, String otra) {
+        var de = java.util.List.of(cuota().transaccion(), cuota().transaccion());
         return catchThrowable(() -> dslFixtura.transaction(x -> {
                     var t = org.jooq.impl.DSL.using(x);
-                    var de = t.fetch(
-                                    "SELECT id FROM nucleo_financiero.transaccion_billetera t WHERE id <> ? AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.devolucion_de_movimiento d WHERE d.transaccion_id = t.id) LIMIT 2",
-                                    movimiento)
-                            .getValues(0, UUID.class);
                     String alta =
                             "INSERT INTO nucleo_financiero.devolucion_de_movimiento (transaccion_original_id, via, monto, moneda, transaccion_id) VALUES (?, ?, ?::numeric, ?, ?)";
                     t.execute(alta, movimiento, "REEMBOLSO", una, moneda, de.get(0));

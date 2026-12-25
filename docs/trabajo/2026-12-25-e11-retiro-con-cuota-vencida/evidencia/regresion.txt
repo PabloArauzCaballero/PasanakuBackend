@@ -30,3 +30,10 @@ Esquema: base nueva, desde test (e74ddb1b6) y desde dev (117c01ee7), aplicado do
 
 Mutacion: con fn_bil_devolvible devolviendo siempre el importe original, sin descontar lo ya devuelto:
   *CU14UnaSola* y *CU215Invariante*: 9 pruebas, 9 fallan. Repuesto, las 9 pasan.
+
+# 2026-12-25 14:53 UTC · con lo aportado por participacion (H3.S1.M10), suites completas
+grupos 851 · aportes 680 · nucleo-financiero 1348 (contractTest 16, integrationTest 958, test 175, testBarrido 4, webTest 195) · entregas 485
+0 fallos, 0 salteadas. *CU14*, tres corridas seguidas con --rerun: verdes.
+Esquema: base nueva, desde test, desde dev: 0 diferencias. Desde 91cee974b y 6b53b8cf7 (puntas de esta rama): aplica dos veces sin error.
+Prueba de humo del esquema: 71 tablas selladas, sin FALLA.
+Mutacion: juntando los aportes por persona y no por participacion, fallan 5 de 8 (*CU215Invariante*, *CU215CierreQueSeRetoma*).
