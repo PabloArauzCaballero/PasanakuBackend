@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 /**
  * Tableros · la mora y lo cobrado tarde. Es de {@code aportes} y no del mayor: una obligacion vencida es una cuenta por
  * cobrar que todavia no movio dinero, y el pago tardio solo se distingue del puntual mirando la fecha de gracia de la
- * obligacion. Fechas en hora de La Paz; solo aportes periodicos en la moneda pedida.
+ * obligacion. Fechas en hora de La Paz; solo aportes periodicos. Los importes, en la moneda pedida.
  */
 @Repository
 public class IndicadoresDeAportesRepositorio {
@@ -18,19 +18,18 @@ public class IndicadoresDeAportesRepositorio {
 
     public record Tasa(long enMora, long exigibles) {}
 
-    /** De las obligaciones cuya gracia vencio en el rango, cuantas no estaban pagadas al vencer. */
-    public Tasa mora(DSLContext dsl, LocalDate desde, LocalDate hasta, String moneda) {
+    /** De las obligaciones cuya gracia vencio en el rango, en cualquier moneda, cuantas no estaban pagadas al vencer. */
+    public Tasa mora(DSLContext dsl, LocalDate desde, LocalDate hasta) {
         Record r = dsl.fetchOne(
                 """
                 SELECT count(*) FILTER (WHERE fecha_pago_efectivo IS NULL
                                            OR (fecha_pago_efectivo AT TIME ZONE 'America/La_Paz')::date > fecha_fin_gracia),
                        count(*)
                   FROM aportes.obligacion_aporte
-                 WHERE tipo = 'APORTE_PERIODICO' AND moneda = ?
+                 WHERE tipo = 'APORTE_PERIODICO'
                    AND estado NOT IN ('ANULADO', 'EXONERADO')
                    AND fecha_fin_gracia BETWEEN ? AND ?
                 """,
-                moneda,
                 desde,
                 hasta);
         return new Tasa(r.get(0, Long.class), r.get(1, Long.class));

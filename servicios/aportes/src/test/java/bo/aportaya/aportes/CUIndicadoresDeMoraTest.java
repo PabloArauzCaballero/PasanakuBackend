@@ -77,7 +77,7 @@ class CUIndicadoresDeMoraTest extends BaseDeAportes {
         LocalDate gracia = finDeGracia(o.id());
 
         var moraDespues = leer(d -> repositorio.dineroEnMora(d, hoy().plusDays(1), "BOB"));
-        var tasa = leer(d -> repositorio.mora(d, gracia, gracia, "BOB"));
+        var tasa = leer(d -> repositorio.mora(d, gracia, gracia));
 
         assertThat(moraDespues.total().subtract(moraAntes.total())).isEqualByComparingTo("500.00");
         assertThat(tasa.enMora()).isPositive();
@@ -126,7 +126,8 @@ class CUIndicadoresDeMoraTest extends BaseDeAportes {
 
         assertThat(viejo)
                 .extracting(c -> c.indicador().codigo())
-                .containsExactly("TASA_MORA", "DINERO_EN_MORA", "PENDIENTES_COBRADOS_PROPIO");
+                .containsExactly(
+                        "TASA_MORA", "DINERO_EN_MORA", "PENDIENTES_COBRADOS_PROPIO", "PENDIENTES_COBRADOS_PROPIO");
         assertThat(viejo).allSatisfy(c -> assertThat(c.indicador().valor()).isNull());
         assertThat(viejo.get(1).indicador().motivo())
                 .isEqualTo(bo.aportaya.plataforma.dominio.Indicador.Motivo.SIN_HISTORIA);
@@ -177,7 +178,7 @@ class CUIndicadoresDeMoraTest extends BaseDeAportes {
         assertThat(alEntrar.total() - antes).isEqualTo(1);
         assertThat(alEntrar.esSaldo()).isTrue();
         // Todas las que tenian que pagar ese dia estan en mora: la tasa no puede decir que son todas.
-        assertThat(leer(d -> personas.deLaTasaDeMora(d, gracia, gracia, "BOB")).total())
+        assertThat(leer(d -> personas.deLaTasaDeMora(d, gracia, gracia)).total())
                 .isZero();
         // Deben, pero ese dia no entro nadie.
         var viejo = java.time.LocalDate.parse("2001-01-01");

@@ -28,27 +28,25 @@ public class PersonasDeAportesRepositorio {
             """;
 
     /** En la tasa de mora: las que no pagaron a tiempo, y como tope las que tenian algo que pagar. */
-    public PersonasDetras deLaTasaDeMora(DSLContext dsl, LocalDate desde, LocalDate hasta, String moneda) {
+    public PersonasDetras deLaTasaDeMora(DSLContext dsl, LocalDate desde, LocalDate hasta) {
         PersonasDetras debian = contar(
                 dsl,
                 """
                 SELECT q.usuario_id FROM aportes.obligacion_aporte o JOIN quien q ON q.participante_id = o.participante_id
-                 WHERE o.tipo = 'APORTE_PERIODICO' AND o.moneda = ? AND o.estado NOT IN ('ANULADO', 'EXONERADO')
+                 WHERE o.tipo = 'APORTE_PERIODICO' AND o.estado NOT IN ('ANULADO', 'EXONERADO')
                    AND o.fecha_fin_gracia BETWEEN ? AND ?
                 """,
-                moneda,
                 desde,
                 hasta);
         PersonasDetras noPagaron = contar(
                 dsl,
                 """
                 SELECT q.usuario_id FROM aportes.obligacion_aporte o JOIN quien q ON q.participante_id = o.participante_id
-                 WHERE o.tipo = 'APORTE_PERIODICO' AND o.moneda = ? AND o.estado NOT IN ('ANULADO', 'EXONERADO')
+                 WHERE o.tipo = 'APORTE_PERIODICO' AND o.estado NOT IN ('ANULADO', 'EXONERADO')
                    AND o.fecha_fin_gracia BETWEEN ? AND ?
                    AND (o.fecha_pago_efectivo IS NULL
                         OR (o.fecha_pago_efectivo AT TIME ZONE 'America/La_Paz')::date > o.fecha_fin_gracia)
                 """,
-                moneda,
                 desde,
                 hasta);
         return PersonasDetras.deTasa(noPagaron, debian);
