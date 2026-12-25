@@ -96,3 +96,18 @@ SELECT o.estado, count(*) AS ordenes, o.moneda, sum(o.monto_solicitado) AS impor
 - **`SOCIOS_KYB_NIVEL_KYC_MINIMO`:** qué nivel de identidad se le exige a quien representa a un negocio. Lo deciden Cumplimiento y el usuario. `BASICO` es solo para TEST.
 - **Reglas automáticas apagadas de antes** (E13 `-h15`): hay que volver a definirlas para poder encenderlas, porque no guardan quién las definió.
 - **`kyc` y el backoffice se despliegan juntos** (E13 `-h16`): con un backoffice viejo no se abren las fotos de los expedientes.
+
+## 9. Recargas con dinero real (condición 123)
+
+Siguen cerradas hasta que se cumplan las tres cosas:
+
+1. Hay un adaptador real de la pasarela, contratado y probado. Con otro modo, `nucleo-financiero` no arranca.
+2. Esta consulta, que solo lee, da `0`:
+
+```sql
+SELECT count(DISTINCT o.id) FROM nucleo_financiero.orden_recarga o
+  JOIN nucleo_financiero.discrepancia_proveedor d ON d.referencia_id = o.id AND d.referencia_tipo = 'ORDEN_RECARGA'
+ WHERE o.estado <> 'ACREDITADA' AND d.tipo IN ('ESTADO_CONTRADICTORIO', 'MONTO_DISTINTO');
+```
+
+3. Está desplegado el cambio de E6 que vuelve a preguntar por las órdenes vencidas.

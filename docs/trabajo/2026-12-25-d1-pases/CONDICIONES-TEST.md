@@ -1,13 +1,13 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 11:14 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 11:22 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
 | 1. Ya fusionada en `dev` | 11 |
-| 2. Aprobada, esperando CI y fusión | 22 |
-| 3. Todavía sin aprobar | 45: 16 en revisión, 23 en trabajo y 6 esperando un permiso del usuario |
+| 2. Aprobada, esperando CI y fusión | 23 |
+| 3. Todavía sin aprobar | 44: 26 en revisión, 11 en trabajo y 7 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 9 |
 | **Total** | **87** |
 
@@ -34,6 +34,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **15** · `auto-offset-reset: earliest` en todo servicio con oyente (#1070)
 - **18** · Sellado de grupos nuevos (#995)
 - **29** · Un mes cerrado no acepta asientos (#1075)
+- **32** · A `test` no llega #989 sin el PR chico de E14 (#1013) (#1074, que incluye #1013)
 - **36** · Alarma por operación sin asiento (#979 y #1026)
 - **40** · Pagar una cuota sin saldo suficiente no responde «pagado» (#1052)
 - **43** · `crear-topicos.sh` crea la cola de error de todos los oyentes (#1069)
@@ -54,27 +55,38 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 
 ## 3. Todavía sin aprobar
 
-**En revisión** (con PR abierto, o aprobado solo en parte):
+**En revisión** (con PR o rama lista, o aprobado solo en parte):
 
 - **7** · #977 con sucursal validada y alta de proveedor completa (#977)
 - **8** · #976 y el libro de asientos de E11 juntos (#1076)
 - **16** · Convivencia de #977 apagada (#977)
-- **32** · A `test` no llega #989 sin el PR chico de E14 (#1013) (#1013)
+- **28** · La comisión devengada entra al mayor (E15 `-h2`, sin PR)
+- **30** · `CONSUMO_DE_SOCIOS_HABILITADO` encendido (E15 `-h6`, sin PR)
 - **33** · Recuperar la clave sin haber ingresado (#1080)
+- **39** · El balance incluye los asientos automáticos, también los viejos sin período (#1075)
 - **48** · Dar de alta a personal con permisos críticos pide una segunda persona (#1068)
 - **58** · Una dependencia caída no hace que Kong deje afuera a un servicio entero (#1018)
 - **66-A** · A quien se le abre un expediente le llega el aviso con la fecha límite; sin aviso guardado, el plazo no corre ni queda firme (#1065)
 - **70** · Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte; no se revela el motivo si es de prevención de lavado (#1065)
 - **77** · El personal de todos los departamentos, Comercial y Ejecutivo incluidos, puede usar su segundo factor (#1072)
+- **78** · Cada rol sembrado puede terminar las tareas de su cargo en el backoffice, y no hay tarea que ningún rol pueda terminar (#1074, falta la parte de E13)
+- **88** · Una operación que cruza un umbral acumulado se completa y queda registrada para evaluar (E18, sin PR)
 - **93** · Acreditar y conciliar piden permisos distintos (#1082)
+- **94** · Un presupuesto lo aprueba otra persona (E14 `-h7`, sin PR)
 - **96** · Los avisos de turno acreditado, grupo completo y sorteo llegan a cada integrante (#1089)
+- **100** · La cotización del Banco Central avisa antes de vencer (#1092)
 - **104** · La liquidación de publicidad cubre solo meses terminados, y todo consumo queda facturado o pendiente (#998, falta E14)
 - **105** · Un reverso no lo pide ni lo autoriza quien participa en la operación (#1088)
 - **106** · El tope de la cuenta sube al aprobarse la diligencia (#1081)
-- **110** · Un aviso de pago rechazado no acredita (#1079)
+- **110** · Un aviso de pago rechazado no acredita (#1090)
+- **113** · Los topes de gasto de los anuncios se cumplen (#998)
+- **115** · El extracto, la retención y el cierre de billetera funcionan con el rol real de la base y con sus frenos (#1091)
+- **116** · Los documentos de identidad los abre solo Cumplimiento (E13 `-h16`, sin PR)
+- **119** · Los topes diario y mensual se aplican a todas las salidas de dinero (#1095)
 
-**Espera un permiso del usuario** en el chat de esa sesión, para subir la rama:
+**Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
 
+- **38** · El reembolso de una cuota pagada por QR no queda EJECUTADO sin que la plata se mueva (E15 `-h7`: falta decidir si la plata vuelve al saldo o al banco)
 - **53** · Si se deshace el pago de una compra, el negocio deja de verla cobrada (E3 `-h2`)
 - **54** · Si `tarifas` se corta al cotizar, el cobro al negocio se retoma solo (E3 `-h2`)
 - **63** · La persona puede leer sus avisos dentro de la app (E8 `-h5`)
@@ -84,27 +96,15 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 
 **En trabajo** (no encontré su PR; le pregunté a cada dueña):
 
-- **28** · La comisión devengada entra al mayor
-- **30** · `CONSUMO_DE_SOCIOS_HABILITADO` encendido
 - **34** · Datos del registro validados en el servidor
 - **35** · El bloqueo por claves malas no deja afuera a la dueña
-- **38** · El reembolso de una cuota pagada por QR no queda EJECUTADO sin que la plata se mueva
-- **39** · El balance incluye los asientos automáticos, también los viejos sin período
 - **42** · La devolución a quien deja un grupo se paga de verdad
 - **52** · A quien se retira se le anulan las cuotas futuras y no cae en mora por ellas
 - **56** · Quien aprueba sumar un permiso a un rol ve quiénes lo reciben, y si la lista cambió se vuelve a pedir
 - **62** · Quien espera cobrar recibe un aviso cuando falta un aporte
 - **64-A** · Reemplazar a un integrante y disolver un grupo quedan apagados hasta estar completos; exigen expediente firme y personas distintas, y el backoffice muestra los grupos trabados
-- **78** · Cada rol sembrado puede terminar las tareas de su cargo en el backoffice, y no hay tarea que ningún rol pueda terminar
 - **80** · La persona recibe aviso si su cobro, retiro o recarga se rechaza, y si se carga o cambia su cuenta de cobro
-- **88** · Una operación que cruza un umbral acumulado se completa y queda registrada para evaluar
-- **94** · Un presupuesto lo aprueba otra persona
-- **100** · La cotización del Banco Central avisa antes de vencer
-- **113** · Los topes de gasto de los anuncios se cumplen
-- **115** · El extracto, la retención y el cierre de billetera funcionan con el rol real de la base y con sus frenos
-- **116** · Los documentos de identidad los abre solo Cumplimiento
 - **118** · Un producto aprobado que se corrige puede volver a revisarse y no queda sin venta
-- **119** · Los topes diario y mensual se aplican a todas las salidas de dinero
 - **120** · Los miembros de un negocio atienden sus chats, y pierden el acceso al ser quitados
 - **121-A** · Los cobros y pagos del ERP emiten su aviso y se muestran «sin asentar»
 

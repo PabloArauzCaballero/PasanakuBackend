@@ -499,6 +499,9 @@ sql -tAc "SELECT table_name || '.' || column_name || ': ' || coalesce(character_
 Tienen que salir las tres, y se anota cuánto dicen. Si dicen `150` no frena: el esquema nuevo las ensancha. El paso 3-B compara **todas** las columnas de la base, y después del paso 6
 las tres tienen que decir `255`.
 
+**Topes de retiro, si el pase trae #1095.** Desde el pase, **quien ya superó su tope no puede retirar hasta el día o el mes siguiente**. Correr la consulta «Contar antes» de `docs/operacion/cupo-de-retiros.md`
+(la versión del pase) y guardar la salida en `respaldos/`. Si da más de cero, avisar a quien atiende reclamos antes de reabrir.
+
 **Tamaño de las tablas**, para E10. Son conteos aproximados, sin datos de nadie:
 
 ```bash
@@ -881,9 +884,16 @@ No frena el pase. Si el archivo no existe, esa parte no entró.
 Quien tenía aprobado un límite mayor todavía no lo tiene en su billetera. Con `nucleo-financiero` y `cumplimiento` sanos, seguir `docs/operacion/puesta-al-dia-diligencias.md`:
 
 1. Contar con las dos consultas de ese archivo y guardar el resultado en `respaldos/`.
-2. En Coolify, `DILIGENCIAS_REPUBLICAR_AL_ARRANCAR=true`, y redesplegar `cumplimiento`. Su registro dice cuántas publicó.
+2. **Cumplimiento confirma por escrito que se puede encender**: publica la última diligencia aprobada aunque hoy la persona tenga un caso abierto. Sin esa confirmación, no seguir.
+   Después, en Coolify, `DILIGENCIAS_REPUBLICAR_AL_ARRANCAR=true`, y redesplegar `cumplimiento`. Su registro dice cuántas publicó.
 3. Contar de nuevo: `con_decision` tiene que sumar lo mismo que la primera consulta. Si falta alguna, avisar a E1: no se corrige a mano.
 4. **Volver la variable a `false`** y redesplegar.
+
+## Paso 7-F · Poner al día los topes de retiro (una sola vez, si el pase trae #1095)
+
+1. En Coolify, `RETIROS_CUPO_PONER_AL_DIA=true`, y redesplegar `nucleo-financiero`. Su registro dice en cuántas billeteras lo escribió.
+2. Repetir la consulta del paso 3: tiene que dar lo mismo, salvo por los retiros nuevos.
+3. **Volver la variable a `false`** y redesplegar.
 
 ## Paso 8 · Volver a prender lo automático
 

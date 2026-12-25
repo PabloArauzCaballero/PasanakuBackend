@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 124: 1 cerrada, 18 preparadas, 105 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 125: 1 cerrada, 18 preparadas, 106 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -115,24 +115,25 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 102 | La cotización de bolivianos a dólares que usa el control de umbrales se carga cada día con su fuente, y avisa si queda vieja | Abierta | Control a comprobar antes de producción; el detalle se lo pasé a la orquestadora | E18; Cumplimiento confirma la fuente y los días | Producción |
 | 103 | El correo se reparte por prioridad y con tope diario antes de prender los avisos de seguridad | Abierta | Lo está haciendo E12; sin eso no se carga `CONTACTO_LLAVES` | E12 | TEST |
 | 104 | La liquidación de publicidad cubre solo meses terminados, y todo consumo queda facturado o pendiente | Abierta | Lo lleva E14, con #998; la guía cuenta antes los comprobantes repetidos | E14, E8 | TEST |
-| 105 | Un reverso no lo pide ni lo autoriza quien participa en la operación | Abierta | Lo lleva E5; no lo reproduje | E5 | TEST |
+| 105 | Un reverso no lo pide ni lo autoriza quien participa en la operación | Abierta | Lo lleva E5; #1088. No lo reproduje | E5 | TEST |
 | 106 | El tope de la cuenta sube al aprobarse la diligencia | Abierta | #1081 (E1). La guía suma la puesta al día de lo aprobado antes; el arranque con ese interruptor no lo probó nadie todavía | E1, A1 | TEST |
 | 107 | Una diligencia vencida deja la cuenta `LIMITADA` | Abierta | Lo lleva E17; no lo reproduje | E17 | Producción |
 | 108 | El código del retiro queda atado al importe y al destino | Abierta | Lo lleva E1; no lo reproduje | E1 | Producción |
 | 109 | El chat en vivo funciona con el rol real de la base | Abierta | Lo lleva T1; no lo reproduje | T1, E5 | TEST |
-| 110 | Un aviso de pago rechazado no acredita | Abierta | Lo lleva E6; no lo reproduje | E6 | TEST |
+| 110 | Un aviso de pago rechazado no acredita | Abierta | Lo lleva E6; #1090. No lo reproduje | E6 | TEST |
 | 111 | Las fotos se guardan sin metadatos | Abierta | Lo lleva E9; no lo reproduje | E9 | TEST |
 | 112 | El alta del segundo factor pide la clave y un código | Abierta | Lo lleva E17; no lo reproduje | E17 | Producción |
-| 113 | Los topes de gasto de los anuncios se cumplen | Abierta | Lo lleva E8; no lo reproduje | E8 | TEST |
+| 113 | Los topes de gasto de los anuncios se cumplen | Abierta | Lo lleva E8; #998. No lo reproduje | E8 | TEST |
 | 114 | Las operaciones de dinero a mano exigen dos personas | Abierta | Lo lleva E11; no lo reproduje | E11 | Producción |
-| 115 | El extracto, la retención y el cierre de billetera funcionan con el rol real de la base y con sus frenos | Abierta | Lo lleva T1; no lo reproduje | T1 | TEST |
-| 116 | Los documentos de identidad los abre solo Cumplimiento | Abierta | Lo llevan E13 y E7; no lo reproduje | E13, E7 | TEST |
+| 115 | El extracto, la retención y el cierre de billetera funcionan con el rol real de la base y con sus frenos | Abierta | Lo lleva T1; #1091. No lo reproduje | T1 | TEST |
+| 116 | Los documentos de identidad los abre solo Cumplimiento | Abierta | Lo llevan E13 y E7; E13 `-h16`, sin PR. No lo reproduje | E13, E7 | TEST |
 | 117 | Cada servicio que guarda archivos usa su propia cuenta del almacén, con permiso solo sobre su carpeta | Abierta | Escrita y probada contra un almacén real, encima de #1051. Falta la suite completa y su revisión. Entra después de TEST | D1 | Producción |
 | 118 | Un producto aprobado que se corrige puede volver a revisarse y no queda sin venta | Abierta | Lo lleva E16; no lo reproduje | E16 | TEST |
-| 119 | Los topes diario y mensual se aplican a todas las salidas de dinero | Abierta | Lo lleva E1, con puesta al día contada en el despliegue; no lo reproduje | E1 | TEST |
+| 119 | Los topes diario y mensual se aplican a todas las salidas de dinero | Abierta | Lo lleva E1, con puesta al día contada en el despliegue; #1095. No lo reproduje | E1 | TEST |
 | 120 | Los miembros de un negocio atienden sus chats, y pierden el acceso al ser quitados | Abierta | Lo lleva E7; no lo reproduje | E7 | TEST |
 | 121-A | Los cobros y pagos del ERP emiten su aviso y se muestran «sin asentar» | Abierta | Lo lleva E14; no lo reproduje | E14 | TEST |
 | 121-B | El mayor asienta una sola vez los cobros y pagos del ERP | Abierta | Lo lleva E15; no lo reproduje | E15 | Producción |
+| 123 | Las recargas con dinero real siguen cerradas hasta tener pasarela real, cero órdenes con discrepancia y el reintento de las vencidas | Abierta | Control en `RIESGOS-MAIN.md`, sección 9 | E6 | Producción |
 
 ## Fuera de la lista, y también frena
 
