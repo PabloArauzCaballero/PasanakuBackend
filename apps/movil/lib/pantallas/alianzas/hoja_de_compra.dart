@@ -1,72 +1,139 @@
 import 'package:aportaya_cliente_publicidad/aportaya_cliente_publicidad.dart';
 import 'package:aportaya_diseno/atomos/monto.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
+import 'package:aportaya_diseno/dinero/formatear.dart';
 import 'package:aportaya_diseno/errores.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moviles/hoja_de_confirmacion.dart';
+import 'package:aportaya_diseno/moviles/mostrar_snackbar.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import 'compra_protegida.dart';
 import 'dominio/cu139_comprar_a_aliado.dart';
+import 'dominio/oferta.dart';
+import 'dominio/sucursal.dart';
+import 'mostrar_hoja.dart';
+import 'rutas_de_la_tienda.dart';
+import 'sucursales_de_retiro.dart';
 import 'textos_de_la_tienda.dart';
+import 'textos_de_retiro.dart';
 
-/// La hoja que confirma una compra con saldo (CU-139): dice **qué**, **por cuánto** y qué
-/// pasa con la plata (queda apartada hasta que el comercio entrega). Mientras la compra está
-/// en curso el botón muestra «cargando» y no acepta otro toque (doble envío bloqueado); un
-/// error se muestra en la misma hoja, con lo que pasó y qué hacer, sin perder la oferta.
-class HojaDeCompra extends ConsumerWidget {
-  const HojaDeCompra({super.key, required this.publicacion});
-  final PublicacionDelCatalogo publicacion;
+/// La hoja que confirma una compra con saldo (CU-139): **qué**, **por cuánto**, **dónde se
+/// retira** y qué pasa con la plata. El botón dice el importe. Mientras la compra está en curso
+/// muestra «cargando» y no acepta otro toque (doble envío bloqueado); un error se muestra acá
+/// mismo, con lo que pasó y qué hacer, sin perder lo elegido.
+class HojaDeCompra extends ConsumerStatefulWidget {
+  const HojaDeCompra({super.key, required this.oferta});
+  final Oferta oferta;
 
-  static Future<void> mostrar(BuildContext context, PublicacionDelCatalogo p) =>
-      HojaDeConfirmacion.mostrar<void>(
-        context,
-        hoja: HojaDeCompra(publicacion: p),
-      );
+  static Future<void> mostrar(BuildContext context, Oferta o) =>
+      mostrarHojaDeLaTienda<void>(context, HojaDeCompra(oferta: o));
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final compra = ref.watch(comprarAAliadoProvider);
-    final t = Tokens.of(context);
-    final p = publicacion;
-    final hecha = compra.asData?.value;
-    if (hecha != null) {
-      return HojaDeConfirmacion(
-        key: const ValueKey('compra-hecha'),
-        titulo: TextosDeLaTienda.listoTitulo,
-        detalle: Alerta(
-          titulo: TextosDeLaTienda.listo(p.aliado.nombre),
-          tono: Tono.ok,
-        ),
-        textoConfirmar: TextosDeLaTienda.entendido,
-        onConfirmar: () => Navigator.of(context).maybePop(),
-      );
+  ConsumerState<HojaDeCompra> createState() => _HojaDeCompraState();
+}
+
+class _HojaDeCompraState extends ConsumerState<HojaDeCompra> {
+  bool _faltaElegir = false;
+
+  /// Compra en la sucursal elegida. Con varias hay que elegir una: no se adivina dónde quiere
+  /// ir. Sin ninguna, la entrega se acuerda por mensaje.
+  void _comprar(AsyncValue<List<Sucursal>> traidas, String? elegida) {
+    final sucursales = traidas.value ?? const <Sucursal>[];
+    // Sin saber qué sucursales hay no se compra: después no se puede cambiar dónde se retira.
+    if (traidas.hasError || (sucursales.length > 1 && elegida == null)) {
+      return setState(() => _faltaElegir = true);
     }
+    ref
+        .read(comprarAAliadoProvider.notifier)
+        .enviar(
+          publicacionId: widget.oferta.id,
+          monto: widget.oferta.precio,
+          sucursalId: elegida ?? sucursales.firstOrNull?.id,
+        );
+  }
+
+  /// La compra existe: se cierra la hoja y se abre su seguimiento, que es donde dice qué sigue
+  /// (dónde y con qué código retirar). El aviso dice en qué está; solo RETENIDA es «hecha».
+  void _verla(SalidaCompra compra) {
+    final rutas = GoRouter.of(context);
+    final aviso = TextosDeLaTienda.avisoDe(
+      compra.estado,
+      widget.oferta.socioNombre,
+    );
+    mostrarSnackbar(context, aviso);
+    Navigator.of(context).pop();
+    rutas.push(rutaDeMiCompra(compra.compraId));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final compra = ref.watch(comprarAAliadoProvider);
+    final o = widget.oferta;
+    final importe = formatearMonto(monto: o.precio, moneda: o.moneda);
+    ref.listen(comprarAAliadoProvider, (_, ahora) {
+      final hecha = ahora.asData?.value;
+      if (hecha != null) _verla(hecha);
+    });
+    final t = Tokens.of(context);
     final error = compra.hasError ? compra.error : null;
+    final traidas = ref.watch(sucursalesDelSocioProvider(o.socioId));
+    final sucursales = traidas.value ?? const <Sucursal>[];
+    final elegida = ref.watch(sucursalElegidaProvider(o.id));
     return HojaDeConfirmacion(
       key: const ValueKey('compra-confirmar'),
       titulo: TextosDeLaTienda.confirmarTitulo,
       detalle: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(p.titulo, style: Tipo.cuerpo.copyWith(color: t.text)),
+          Text(o.titulo, style: Tipo.cuerpo.copyWith(color: t.text)),
           Text(
-            TextosDeLaTienda.de(p.aliado.nombre),
+            TextosDeLaTienda.de(o.socioNombre),
             style: Tipo.cuerpoChico.copyWith(color: t.text2),
           ),
           const SizedBox(height: Espacio.s2),
           Monto(
-            monto: p.precio.monto,
-            moneda: p.precio.moneda.value,
+            monto: o.precio,
+            moneda: o.moneda,
             etiqueta: TextosDeLaTienda.precio,
             estilo: Tipo.cifra.copyWith(color: t.text),
           ),
           const SizedBox(height: Espacio.s3),
           Text(
-            TextosDeLaTienda.retencion(diasDeRetencionDeLaCompra),
-            style: Tipo.cuerpoChico.copyWith(color: t.text2),
+            sucursales.length > 1
+                ? TextosDeRetiro.elegir
+                : TextosDeRetiro.titulo,
+            style: Tipo.campoEtiqueta.copyWith(color: t.text),
           ),
+          SucursalesDelComercio(
+            socioId: o.socioId,
+            elegida: elegida,
+            compacta: true,
+            alElegir: compra.isLoading
+                ? null
+                : (s) {
+                    ref
+                        .read(sucursalElegidaProvider(o.id).notifier)
+                        .elegir(s.id);
+                    setState(() => _faltaElegir = false);
+                  },
+          ),
+          if (_faltaElegir && !traidas.isLoading)
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                traidas.hasError
+                    ? TextosDeRetiro.faltanSucursales
+                    : TextosDeRetiro.faltaElegir,
+                key: const ValueKey('compra-falta-sucursal'),
+                style: Tipo.cuerpoChico.copyWith(color: t.errTexto),
+              ),
+            ),
+          const SizedBox(height: Espacio.s3),
+          RetencionEnBreve(importe: importe),
           if (error != null) ...[
             const SizedBox(height: Espacio.s3),
             Alerta(
@@ -77,13 +144,12 @@ class HojaDeCompra extends ConsumerWidget {
           ],
         ],
       ),
-      textoConfirmar: TextosDeLaTienda.confirmar,
+      textoConfirmar: TextosDeLaTienda.confirmar(importe),
       cargando: compra.isLoading,
-      onConfirmar: compra.isLoading
+      // Mientras llegan las sucursales no se compra: podría haber que elegir una.
+      onConfirmar: compra.isLoading || traidas.isLoading
           ? null
-          : () => ref
-                .read(comprarAAliadoProvider.notifier)
-                .enviar(publicacionId: p.publicacionId, monto: p.precio.monto),
+          : () => _comprar(traidas, elegida),
     );
   }
 

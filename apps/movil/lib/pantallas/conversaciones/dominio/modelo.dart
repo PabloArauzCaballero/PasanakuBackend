@@ -134,6 +134,7 @@ class Conversacion {
     required this.noLeidos,
     required this.creadaEn,
     this.logoSocioUrl,
+    this.publicacionOrigenId,
     this.preferencias = const PreferenciasDeConversacion(),
     this.ultimoMensaje,
     this.ultimoMensajeEn,
@@ -143,6 +144,9 @@ class Conversacion {
   final String socioId;
   final String nombreSocio;
   final String? logoSocioUrl;
+
+  /// El producto desde el que se inició, si fue desde uno.
+  final String? publicacionOrigenId;
   final String nombreCliente;
   final Lado miLado;
   final bool activa;
