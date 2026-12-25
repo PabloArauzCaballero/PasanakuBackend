@@ -4,16 +4,18 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { Sesion } from '../../../nucleo/sesion'
 import { asentar, configurar, filasDe, GW, responder, texto } from '../comun/bandeja.apoyo'
-import type { ClaseDeOrden, OrdenPorSimular } from './dominio/ordenes-simuladas'
+import type { DineroMonedaEnum } from 'clientes/angular/nucleo-financiero/model/dinero'
+import type { OrdenPorSimular } from 'clientes/angular/nucleo-financiero/model/ordenPorSimular'
+import type { ClaseDeOrden } from './dominio/ordenes-simuladas'
 import { OrdenesSimuladas } from './ordenes-simuladas'
 
 /**
- * **UI contra un DOBLE del contrato** (regla 65): las operaciones de prueba para operadores todavía no están en `dev`.
- * Datos SINTÉTICOS. Correcto, límite e inválido; que el saldo se mueva una sola vez lo prueba `nucleo-financiero`.
+ * **UI contra un DOBLE del contrato** (regla 65).
+ * Datos SINTÉTICOS. Correcto, límite e inválido; que el saldo se mueva una sola vez lo prueba `CU11SimulacionDeOperacionTest`.
  */
 const A = 'a0000000-0000-4000-8000-00000000000a'
 const B = 'b0000000-0000-4000-8000-00000000000b'
-const orden = (ordenId: string): OrdenPorSimular => ({ ordenId, monto: { monto: '300.00', moneda: 'BOB' }, solicitadoEn: '2026-12-25T12:00:00Z', solicitadaEn: '2026-12-25T12:00:00Z' })
+const orden = (ordenId: string): OrdenPorSimular => ({ ordenId, monto: { monto: '300.00', moneda: 'BOB' as DineroMonedaEnum }, solicitadaEn: '2026-12-25T12:00:00Z' })
 const PAGINA = { items: [orden(A), orden(B)], proximoFecha: null, proximoId: null }
 const VACIA = { items: [], proximoFecha: null, proximoId: null }
 
@@ -94,6 +96,18 @@ describe('OrdenesSimuladas · [UI contra un doble del contrato]', () => {
     expect(texto(f)).not.toContain('quedó pagado')
     expect(texto(f)).not.toContain('crudo')
     await responder(f, lista('retiros'), VACIA)
+  })
+
+  it.each<[ClaseDeOrden, string, string, string]>([
+    ['recargas', 'Acreditar', 'AP-CU10-11', 'es de tu propia billetera'],
+    ['retiros', 'Rechazar', 'AP-CU11-27', 'Este retiro es tuyo'],
+  ])('inválido: lo propio (%s) lo tiene que simular otra persona, y se dice', async (clase, boton, codigo, mensaje) => {
+    const f = await abrir(clase)
+    pulsar(f, boton)
+    envio().flush({ codigo, mensaje: 'crudo', trazaId: 't' }, { status: 422, statusText: 'x' })
+    await asentar(f)
+    expect(texto(f)).toContain(mensaje)
+    await responder(f, lista(clase), VACIA)
   })
 
   it('inválido: la orden no existe (404 sin código) ⇒ lo dice sin confirmar nada más', async () => {

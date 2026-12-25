@@ -37,6 +37,7 @@
 #   AP-CU11-19  DESEMBOLSO_DE_PRUEBA_NO_APLICA · la orden no admite el desembolso simulado (2.2.0)
 #   AP-CU11-20  CURSOR_NO_VALIDO     · listarMisRetiros: el cursor no se puede leer (2.2.0)
 #   AP-CU11-25  RETIRO_IGUAL_RECIENTE · ya hay uno igual en camino o de hace minutos: si es otro, `esOtro: true` (3.22.0)
+#   AP-CU11-27  RETIRO_PROPIO        · simular como operador el retiro que pidio o que es de su billetera (3.40.0)
 #   AP-CU12-12  NEGOCIO_NO_VERIFICABLE · no se pudo confirmar que el negocio este activo: no se paga (2.2.0)
 #   AP-CU12-13  NEGOCIO_NO_HABILITADO · el negocio del QR no existe o no esta ACTIVO (2.2.0)
 #   AP-CU12-15  SEGUNDO_FACTOR_REQUERIDO · pagarQr o transferirSaldo sin evidenciaMfa: no se mueve saldo (3.0.0)
@@ -55,14 +56,23 @@
 #   AP-CU12-19  DESTINO_NO_VERIFICABLE  · 503: grupos no contesto a quien va; se repite con la misma clave (3.21.0)
 #   AP-CU10-09  RECARGA_NO_ENCONTRADA · 404 de verRecarga: la orden no existe o no es de quien pregunta (1.11.0)
 #   AP-CU10-10  CURSOR_INCOMPLETO    · listarRecargas: despuesDeFecha y despuesDeId van juntos o ninguno (1.12.0)
+#   AP-CU10-11  RECARGA_PROPIA       · simular como operador el pago de una recarga de su billetera (3.40.0)
 #   AP-CU11-16  RETIRO_NO_ENCONTRADO · 404 de consultarRetiro: la orden no existe (1.6.0, EJEC10)
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.23.0
+  version: 3.40.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    3.40.0 (2026-12-25) · UN OPERADOR SIMULA RECARGAS Y RETIROS DE PRUEBA. Aditivo. `/pagos-de-prueba/operacion/**` lista y termina
+    recargas (RECARGA_ACREDITAR) y retiros (ENTREGA_EJECUTAR) de otras personas; existe SOLO en `local`/`test` con el proveedor de
+    prueba, y en cualquier otro ambiente es 404 como una ruta inexistente. Nadie termina una operacion propia (AP-CU10-11,
+    AP-CU11-27) cada lectura deja rastro y la
+    bitacora guarda quien contesto, a quien y que. `verSimulaciones` responde 200 en todos los ambientes y dice que se
+    puede simular: es lo que mira el menu del backoffice.
 
 
     3.23.0 (2026-12-25) · TRANSFERIR DICE POR QUE NO SE PUDO. Aditivo: no cambia ningun campo. `transferirSaldo` y
@@ -327,6 +337,25 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU10-05 / AP-CU11-01 no se pudo cotizar (tarifas no respondio)
           # AP-CU10-08 / AP-CU11-12 el costo no puede igualar ni superar el importe
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/simulaciones:
+    get:
+      operationId: verSimulaciones            # CU-10 / CU-11 · menu del backoffice (3.40.0)
+      summary: Que puede simular un operador en este ambiente
+      description: >-
+        Existe y responde 200 en TODOS los ambientes: solo informa. Las dos respuestas son falsas salvo en `local`/`test` con el
+        proveedor de prueba, que es donde existe `/pagos-de-prueba/operacion/**`. No habilita ninguna operacion. Exige RECARGA_VER,
+        RECARGA_ACREDITAR o ENTREGA_EJECUTAR.
+      responses:
+        '200':
+          description: Que se puede simular
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SimulacionesDisponibles' }
+        '403':
+          description: Sin ninguno de esos permisos
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1000,6 +1029,119 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU11-19 el retiro ya termino con otro resultado
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /pagos-de-prueba/operacion/recargas:
+    get:
+      operationId: listarRecargasPorSimular   # CU-10 · solo ambientes de prueba (3.40.0)
+      summary: Recargas de otras personas que esperan al proveedor de PRUEBA, de lo mas nuevo a lo mas antiguo
+      description: >-
+        [CONTRATO] Exige RECARGA_ACREDITAR. Existe SOLO en `local`/`test` con el proveedor de prueba; si no, 404 como una ruta
+        inexistente. Solo trae lo que se puede terminar ahora, sin datos de la persona. Cursor (solicitadaEn, id). Deja rastro
+        de la lectura.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDeFecha, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no espera ninguna)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeOrdenesPorSimular' }
+        '404':
+          description: El ambiente no simula recargas
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU10-10: despuesDeFecha y despuesDeId van juntos
+        '403':
+          description: Sin RECARGA_ACREDITAR
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /pagos-de-prueba/operacion/recargas/{ordenId}/pago:
+    post:
+      operationId: simularPagoDeRecargaAjena   # CU-10 · solo ambientes de prueba (3.40.0)
+      summary: El proveedor de PRUEBA da por pagada la recarga de otra persona
+      description: >-
+        [CONTRATO] Exige RECARGA_ACREDITAR. Existe SOLO en `local`/`test` con el proveedor de prueba; si no, 404 como una ruta
+        inexistente. La acreditacion y su asiento son los de siempre; repetirla no acredita dos veces.
+      parameters:
+        - { name: ordenId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: Como termino la orden
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrdenSimulada' }
+        '404':
+          description: El ambiente no simula, o la orden no existe (AP-CU10-09)
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU10-05 vencida o sin QR de prueba · AP-CU10-11 es una recarga propia
+        '403':
+          description: Sin RECARGA_ACREDITAR
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /pagos-de-prueba/operacion/retiros:
+    get:
+      operationId: listarRetirosPorSimular   # CU-11 · solo ambientes de prueba (3.40.0)
+      summary: Retiros de otras personas que esperan al proveedor de PRUEBA, de lo mas nuevo a lo mas antiguo
+      description: >-
+        [CONTRATO] Exige ENTREGA_EJECUTAR. Existe SOLO en `local`/`test` con el proveedor de prueba; si no, 404 como una ruta
+        inexistente. Solo trae lo que se puede terminar ahora, sin datos de la persona. Cursor (solicitadaEn, id). Deja rastro
+        de la lectura.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDeFecha, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no espera ninguna)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeOrdenesPorSimular' }
+        '404':
+          description: El ambiente no simula retiros
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU11-20: despuesDeFecha y despuesDeId van juntos
+        '403':
+          description: Sin ENTREGA_EJECUTAR
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /pagos-de-prueba/operacion/retiros/{ordenId}/desembolso:
+    post:
+      operationId: simularDesembolsoAjeno   # CU-11 · solo ambientes de prueba (3.40.0)
+      summary: El proveedor de PRUEBA paga o rechaza el retiro de otra persona
+      description: >-
+        [CONTRATO] Exige ENTREGA_EJECUTAR. Existe SOLO en `local`/`test` con el proveedor de prueba; si no, 404 como una ruta
+        inexistente. El pago, su asiento y la devolucion son los de siempre; repetirlo con el mismo resultado no mueve nada.
+      parameters:
+        - { name: ordenId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDesembolsoDePrueba' }
+      responses:
+        '200':
+          description: Como termino la orden
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrdenSimulada' }
+        '404':
+          description: El ambiente no simula, o la orden no existe (AP-CU11-16)
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU11-19 ya termino con otro resultado · AP-CU11-27 es un retiro propio
+        '403':
+          description: Sin ENTREGA_EJECUTAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2921,6 +3063,36 @@ components:
       properties:
         monto: { $ref: '#/components/schemas/Importe' }
         concepto: { type: string, maxLength: 140 }
+    SimulacionesDisponibles:
+      type: object
+      additionalProperties: false
+      required: [recargas, retiros]
+      properties:
+        recargas: { type: boolean }
+        retiros: { type: boolean }
+    PaginaDeOrdenesPorSimular:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/OrdenPorSimular' } }
+        proximoFecha: { type: [string, 'null'], format: date-time }
+        proximoId: { type: [string, 'null'], format: uuid }
+    OrdenPorSimular:
+      type: object
+      additionalProperties: false
+      required: [ordenId, monto, solicitadaEn]
+      properties:
+        ordenId: { type: string, format: uuid }
+        monto: { $ref: '#/components/schemas/Dinero' }   # la recarga, lo que se paga; el retiro, lo que recibe la persona
+        solicitadaEn: { type: string, format: date-time }
+    OrdenSimulada:
+      type: object
+      additionalProperties: false
+      required: [ordenId, estado]
+      properties:
+        ordenId: { type: string, format: uuid }
+        estado: { type: string, enum: [ACREDITADA, PAGADA, RECHAZADA] }
     EntradaDesembolsoDePrueba:
       type: object
       additionalProperties: false

@@ -71,6 +71,8 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/mi_retiro_destino.da
 export 'package:aportaya_cliente_nucleofinanciero/src/model/movimiento_billetera.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/movimiento_de_socio.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/negocio_del_qr.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/orden_por_simular.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/orden_simulada.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/origen_de_asiento.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_asientos.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_bloqueos.dart';
@@ -79,6 +81,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_cierres_po
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_conciliaciones.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_mis_retiros.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_movimientos_de_socio.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_ordenes_por_simular.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_repartos.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_retiros_de_socio.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_retiros_pendientes.dart';
@@ -115,6 +118,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_retiro.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_reverso.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_solicitud_reverso.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_transferencia.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/simulaciones_disponibles.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/total_del_periodo.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/vista_de_recarga_operada.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/vista_de_retiro.dart';

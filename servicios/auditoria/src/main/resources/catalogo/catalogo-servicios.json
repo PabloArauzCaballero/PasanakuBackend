@@ -479,9 +479,9 @@
       "contrato": {
         "ruta": "servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml",
         "titulo": "nucleo-financiero",
-        "version": "3.23.0",
+        "version": "3.40.0",
         "descripcion": "Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 58
+        "rutas": 63
       },
       "fuentes": {
         "contrato": "openapi info",

@@ -63,15 +63,17 @@ describe('menú del backoffice', () => {
     expect(textosDePublicidad([])).toEqual([])
   })
 
-  it('«Pagos simulados» solo existe donde el servidor tiene el simulador; sin él, Recargas queda como una pestaña sola', () => {
+  it('«Pagos simulados» solo existe donde el servidor tiene el simulador; sin él, el grupo queda como si no estuviera', () => {
     const c = sesion(['RECARGA_VER', 'RECARGA_ACREDITAR'])
     const con = pantallasVisibles(entrada('operacion'), { ...c, haySimulador: () => true })
     expect(con[0]!.grupo?.map((h) => h.texto)).toEqual(['Recargas de saldo', 'Pagos simulados'])
+    expect(migasDe('/operacion/pagos-simulados', 'Pagos simulados · AportaYa', { ...c, haySimulador: () => true }).at(-1)).toEqual({ texto: 'Pagos simulados' })
     for (const sin of [c, { ...c, haySimulador: () => false }]) {
       const pantallas = pantallasVisibles(entrada('operacion'), sin)
       expect(pantallas.flatMap(hojas).map((h) => h.ruta)).not.toContain('/operacion/pagos-simulados')
-      expect(pantallas[0]).toMatchObject({ texto: 'Recargas de saldo', ruta: '/operacion/recargas' })
-      expect(pantallas[0]!.grupo).toBeUndefined()
+      expect(pantallas[0]).toMatchObject({ texto: 'Recargas y retiros', ruta: '/operacion/recargas' })
+      expect(pantallas[0]!.grupo?.map((h) => h.texto)).toEqual(['Recargas de saldo'])
+      expect(migasDe('/operacion/pagos-simulados', 'No encontrada · AportaYa', sin).at(-1)).toEqual({ texto: 'No encontrada' })
     }
   })
 

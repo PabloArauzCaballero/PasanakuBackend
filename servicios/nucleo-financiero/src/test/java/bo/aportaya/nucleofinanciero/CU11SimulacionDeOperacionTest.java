@@ -1,0 +1,203 @@
+package bo.aportaya.nucleofinanciero;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+
+import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * CU-10 / CU-11 · un operador hace de proveedor de prueba con recargas y retiros de otras personas. El servicio entero por
+ * HTTP, con el rol real de la base y los mismos dobles que se despliegan en TEST.
+ */
+class CU11SimulacionDeOperacionTest extends BaseDeSimulacionDeOperacion {
+
+    @Test
+    @DisplayName("cuadre · la recarga de otra persona se acredita una sola vez, y su asiento cuadra")
+    void recarga() {
+        UUID orden = recargaPedida("150.00");
+        var pagina = recargas(RECARGAS);
+        assertThat(ordenes(pagina)).containsExactly(orden.toString());
+        assertThat(pagina.json()
+                        .path("items")
+                        .get(0)
+                        .path("monto")
+                        .path("monto")
+                        .asText())
+                .isEqualTo("150.00");
+        assertThat(pagina.crudo()).doesNotContain(persona.toString(), billetera.toString());
+
+        for (int i = 0; i < 2; i++) {
+            var r = acreditar(operador, orden, RECARGAS);
+            assertThat(r.estado()).as(r.crudo()).isEqualTo(200);
+            assertThat(r.json().path("estado").asText()).isEqualTo("ACREDITADA");
+        }
+
+        assertThat(saldos(billetera)).isEqualTo("1150.00/0.00");
+        assertThat(asientoDe(transaccionDe("orden_recarga", orden)))
+                .hasSize(2)
+                .anyMatch(l -> l.contains("debe=150.00 haber=0.00"))
+                .anyMatch(l -> l.contains("debe=0.00 haber=150.00"));
+        assertThat(ordenes(recargas(RECARGAS))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("cuadre · un retiro pagado sale una vez y uno rechazado vuelve entero; ninguno cambia de final")
+    void retiros() {
+        UUID pagado = retiroPedido("100.00");
+        UUID rechazado = retiroPedido("30.00");
+        assertThat(saldos(billetera)).isEqualTo("870.00/130.00");
+        assertThat(ordenes(retiros(RETIROS))).containsExactlyInAnyOrder(pagado.toString(), rechazado.toString());
+
+        assertThat(terminar(operador, pagado, "PAGADO", RETIROS)
+                        .json()
+                        .path("estado")
+                        .asText())
+                .isEqualTo("PAGADA");
+        assertThat(terminar(operador, pagado, "PAGADO", RETIROS).estado()).isEqualTo(200);
+        assertThat(terminar(operador, rechazado, "RECHAZADO", RETIROS)
+                        .json()
+                        .path("estado")
+                        .asText())
+                .isEqualTo("RECHAZADA");
+
+        assertThat(terminar(operador, pagado, "RECHAZADO", RETIROS).codigo()).isEqualTo("AP-CU11-19");
+        assertThat(terminar(operador, rechazado, "PAGADO", RETIROS).codigo()).isEqualTo("AP-CU11-19");
+        assertThat(saldos(billetera)).isEqualTo("900.00/0.00");
+        assertThat(asientoDe(transaccionDe("orden_retiro", pagado)))
+                .anyMatch(l -> l.contains("debe=100.00"))
+                .anyMatch(l -> l.contains("haber=100.00"));
+        assertThat(ordenes(retiros(RETIROS))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("rechaza · nadie simula lo propio como operador, aunque tenga el permiso, y no se mueve nada")
+    void loPropio() {
+        UUID recarga = recargaPedida("150.00");
+        UUID retiro = retiroPedido("100.00");
+
+        assertThat(acreditar(persona, recarga, RECARGAS).codigo()).isEqualTo("AP-CU10-11");
+        assertThat(terminar(persona, retiro, "PAGADO", RETIROS).codigo()).isEqualTo("AP-CU11-27");
+        assertThat(terminar(persona, retiro, "RECHAZADO", RETIROS).codigo()).isEqualTo("AP-CU11-27");
+
+        assertThat(bitacora(recarga)).isEmpty();
+        assertThat(bitacora(retiro)).isEmpty();
+        assertThat(saldos(billetera)).isEqualTo("900.00/100.00");
+        assertThat(ordenes(recargas(RECARGAS))).containsExactly(recarga.toString());
+        assertThat(ordenes(retiros(RETIROS))).containsExactly(retiro.toString());
+    }
+
+    @Test
+    @DisplayName("rechaza · cada permiso abre solo lo suyo; una orden que no existe es 404 y medio cursor no pasa")
+    void permisos() {
+        UUID recarga = recargaPedida("150.00");
+        UUID retiro = retiroPedido("100.00");
+
+        assertThat(recargas(RETIROS).estado()).isEqualTo(403);
+        assertThat(retiros(RECARGAS).estado()).isEqualTo(403);
+        assertThat(acreditar(operador, recarga, RETIROS, "RECARGA_VER", "BILLETERA_OPERAR")
+                        .estado())
+                .isEqualTo(403);
+        assertThat(terminar(operador, retiro, "PAGADO", RECARGAS, "AUDITORIA_LEER", "BILLETERA_OPERAR")
+                        .estado())
+                .isEqualTo(403);
+        assertThat(acreditar(operador, UUID.randomUUID(), RECARGAS).codigo()).isEqualTo("AP-CU10-09");
+        assertThat(terminar(operador, UUID.randomUUID(), "PAGADO", RETIROS).codigo())
+                .isEqualTo("AP-CU11-16");
+        assertThat(recargas(RECARGAS, "despuesDeId", recarga.toString()).codigo())
+                .isEqualTo("AP-CU10-10");
+        assertThat(retiros(RETIROS, "despuesDeId", retiro.toString()).codigo()).isEqualTo("AP-CU11-20");
+        assertThat(saldos(billetera)).isEqualTo("900.00/100.00");
+    }
+
+    @Test
+    @DisplayName("cuadre · leer y simular lo ajeno deja rastro de quien fue, de quien era y que contesto")
+    void rastro() {
+        UUID recarga = recargaPedida("150.00");
+        recargas(RECARGAS);
+        assertThat(rastros(operador, persona)).isEqualTo(1);
+        acreditar(operador, recarga, RECARGAS);
+        assertThat(rastros(operador, persona)).isEqualTo(2);
+
+        UUID retiro = retiroPedido("100.00");
+        retiros(RETIROS);
+        terminar(operador, retiro, "PAGADO", RETIROS);
+        assertThat(rastros(operador, persona)).isEqualTo(4);
+        assertThat(bitacora(recarga)).containsExactly(operador + " PAGADA true");
+        assertThat(bitacora(retiro)).containsExactly(operador + " PAGADA true");
+    }
+
+    @Test
+    @DisplayName(
+            "cuadre · de la mas nueva a la mas antigua y de a paginas; la vencida, la de banco y la que se enfria no estan")
+    void paginas() {
+        UUID vieja = recargaPedida("10.00");
+        UUID nueva = recargaPedida("20.00");
+        UUID vencida = recargaPedida("30.00");
+        UUID deBanco = recargaPedida("40.00");
+        dslFixtura.execute(
+                "UPDATE nucleo_financiero.orden_recarga SET solicitada_en = now() - interval '1 minute' WHERE id = ?",
+                vieja);
+        dslFixtura.execute(
+                "UPDATE nucleo_financiero.orden_recarga SET expira_en = now() - interval '1 minute' WHERE id = ?",
+                vencida);
+        dslFixtura.execute("UPDATE nucleo_financiero.orden_recarga SET qr_origen = 'BANCO' WHERE id = ?", deBanco);
+
+        var primera = recargas(RECARGAS, "limite", "1");
+        assertThat(ordenes(primera)).containsExactly(nueva.toString());
+        var segunda = recargas(
+                RECARGAS,
+                "limite",
+                "1",
+                "despuesDeFecha",
+                primera.json().path("proximoFecha").asText(),
+                "despuesDeId",
+                primera.json().path("proximoId").asText());
+        assertThat(ordenes(segunda)).containsExactly(vieja.toString());
+        assertThat(segunda.json().path("proximoId").asText("null")).isEqualTo("null");
+
+        UUID enfriandose = retiroPedido("100.00");
+        dslFixtura.execute(
+                "UPDATE nucleo_financiero.orden_retiro SET ventana_enfriamiento_hasta = now() + interval '1 day' WHERE id = ?",
+                enfriandose);
+        assertThat(ordenes(retiros(RETIROS))).isEmpty();
+        assertThat(terminar(operador, enfriandose, "PAGADO", RETIROS).codigo()).isEqualTo("AP-CU11-03");
+        assertThat(acreditar(operador, deBanco, RECARGAS).codigo()).isEqualTo("AP-CU10-05");
+        assertThat(saldos(billetera)).isEqualTo("900.00/100.00");
+    }
+
+    @Test
+    @DisplayName("concurrencia · dos operadores a la vez: la recarga entra una vez y el retiro tiene un solo final")
+    void aLaVez() throws Exception {
+        UUID otro = fixtura.usuario();
+        UUID recarga = recargaPedida("150.00");
+        var pagos = juntos(() -> acreditar(operador, recarga, RECARGAS), () -> acreditar(otro, recarga, RECARGAS));
+        assertThat(pagos).anyMatch(r -> r.estado() == 200).noneMatch(r -> r.estado() >= 500);
+        assertThat(saldos(billetera)).isEqualTo("1150.00/0.00");
+
+        UUID retiro = retiroPedido("100.00");
+        var finales = juntos(
+                () -> terminar(operador, retiro, "PAGADO", RETIROS),
+                () -> terminar(otro, retiro, "RECHAZADO", RETIROS));
+        assertThat(finales).noneMatch(r -> r.estado() >= 500);
+        assertThat(finales.stream().filter(r -> r.estado() == 200)).hasSizeLessThanOrEqualTo(1);
+        String estado = dslFixtura
+                .fetchOne("SELECT estado FROM nucleo_financiero.orden_retiro WHERE id = ?", retiro)
+                .get(0, String.class);
+        assertThat(estado).isIn("PAGADA", "RECHAZADA");
+        assertThat(saldos(billetera)).isEqualTo("PAGADA".equals(estado) ? "1050.00/0.00" : "1150.00/0.00");
+    }
+
+    @Test
+    @DisplayName("cuadre · en prueba, el menu sabe que se pueden simular las dos; a una persona no le contesta")
+    void loSimulable() {
+        for (String permiso : List.of("RECARGA_VER", RECARGAS, RETIROS)) {
+            var r = pedirComo(operador, "TESORERIA", get("/billetera/simulaciones"), permiso);
+            assertThat(r.crudo()).contains("\"recargas\":true").contains("\"retiros\":true");
+        }
+        assertThat(pedir(persona, get("/billetera/simulaciones")).estado()).isEqualTo(403);
+        assertThat(rastros(operador, persona)).isZero();
+    }
+}

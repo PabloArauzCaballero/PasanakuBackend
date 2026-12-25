@@ -77,7 +77,8 @@ export function migasDe(url: string, tituloDePagina: string, credenciales?: Cred
   const destino = (credenciales ? destinoDe(entrada, credenciales) : undefined) ?? entrada.pantallas?.[0]?.ruta ?? entrada.destino ?? entrada.prefijos[0]!
   const migas: Miga[] = [{ texto: 'Inicio', ruta: '/tablero' }, { texto: entrada.texto, ruta: destino }]
   const activa = pantallaActiva(entrada, ruta)
-  if (!activa) return [...migas, { texto: titulo || entrada.texto }]
+  // Donde no hay simulador esa pantalla no existe: la miga dice lo que dice la página, no el nombre de lo que no está.
+  if (!activa || (activa.hoja.simulador && !credenciales?.haySimulador?.())) return [...migas, { texto: titulo || entrada.texto }]
   if (activa.pantalla.grupo) migas.push({ texto: activa.pantalla.texto, ruta: activa.pantalla.grupo[0]!.ruta })
   if (ruta === activa.hoja.ruta) return [...migas, { texto: activa.hoja.texto }]
   return [...migas, { texto: activa.hoja.texto, ruta: activa.hoja.ruta }, { texto: titulo || activa.hoja.texto }]

@@ -101,6 +101,7 @@ export const ErroresCU10 = {
 | `INSTRUMENTO_NO_VERIFICADO` | El medio de fondeo no está verificado |
 | `CUENTA_NO_OPERATIVA` | La cuenta está congelada o cerrada |
 | `ORDEN_EXPIRADA` | Se intentó acreditar sobre una orden vencida |
+| `RECARGA_PROPIA` | (AP-CU10-11) Solo ambientes de prueba: un operador quiso simular el pago de una recarga de su propia billetera |
 
 > [!danger] `AGENTE` salió, y con él el efectivo
 > La recarga en efectivo por corresponsal **no existe en el producto**:

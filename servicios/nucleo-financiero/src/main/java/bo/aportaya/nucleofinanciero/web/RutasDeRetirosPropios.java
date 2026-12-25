@@ -16,7 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 
 /** CU-11 y CU-215 · los retiros y los repartos propios, aparte de {@link BilleteraController}, que esta al limite de largo del barrido. */
-abstract class RutasDeRetirosPropios extends RutasDeConfirmacion {
+abstract class RutasDeRetirosPropios extends RutasDeSimulaciones {
 
     private SesionDeLaPeticion sesionDeRetiros;
     private ObjectProvider<ConsultarMisRetiros> misRetiros;

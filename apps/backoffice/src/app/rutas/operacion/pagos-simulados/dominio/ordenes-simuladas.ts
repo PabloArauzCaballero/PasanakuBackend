@@ -1,6 +1,9 @@
 import { HttpClient } from '@angular/common/http'
 import { inject } from '@angular/core'
 import { firstValueFrom } from 'rxjs'
+import type { OrdenPorSimular } from 'clientes/angular/nucleo-financiero/model/ordenPorSimular'
+import type { OrdenSimulada } from 'clientes/angular/nucleo-financiero/model/ordenSimulada'
+import type { PaginaDeOrdenesPorSimular } from 'clientes/angular/nucleo-financiero/model/paginaDeOrdenesPorSimular'
 import { GATEWAY } from '../../../../nucleo/gateway'
 import { contextoIdempotente } from '../../../../nucleo/idempotencia.interceptor'
 import type { PedirPorCursor } from '../../../../nucleo/tabla/cursor'
@@ -11,22 +14,19 @@ import { cursorDe, pedirJson } from '../../dominio/bandeja-por-cursor'
  * - `GET /pagos-de-prueba/operacion/recargas` y `POST …/recargas/{ordenId}/pago` (RECARGA_ACREDITAR)
  * - `GET /pagos-de-prueba/operacion/retiros` y `POST …/retiros/{ordenId}/desembolso` (ENTREGA_EJECUTAR)
  * Fuera de local/test ninguna existe (404). Ninguna es otro camino para mover saldo: solo cambia lo que contesta el
- * proveedor de prueba. Tipos escritos acá hasta que el contrato esté en `dev`; después salen del cliente generado.
+ * proveedor de prueba. Nadie termina una propia.
  */
 export type ClaseDeOrden = 'recargas' | 'retiros'
-export type OrdenPorSimular = { ordenId: string; monto: { monto: string; moneda: string }; solicitadaEn?: string; solicitadoEn?: string }
-export type FinalDeOrden = 'ACREDITADA' | 'PAGADA' | 'RECHAZADA'
-export type OrdenSimulada = { ordenId: string; estado: FinalDeOrden }
-type Pagina = { items: OrdenPorSimular[]; proximoFecha?: string | null; proximoId?: string | null }
+export type FinalDeOrden = `${OrdenSimulada['estado']}`
 type Cursor = { a: string; b: string }
 
-export const urlDeOrdenes = (gateway: string, clase: ClaseDeOrden) => `${gateway}/pagos-de-prueba/operacion/${clase}`
+const urlDeOrdenes = (gateway: string, clase: ClaseDeOrden) => `${gateway}/pagos-de-prueba/operacion/${clase}`
 
 export function pedidorDeOrdenes(clase: ClaseDeOrden): PedirPorCursor<OrdenPorSimular, Cursor> {
   const http = inject(HttpClient)
   const gateway = inject(GATEWAY)
   return async ({ limite, cursor }) => {
-    const p = await pedirJson<Pagina>(http, urlDeOrdenes(gateway, clase), { limite, despuesDeFecha: cursor?.a, despuesDeId: cursor?.b })
+    const p = await pedirJson<PaginaDeOrdenesPorSimular>(http, urlDeOrdenes(gateway, clase), { limite, despuesDeFecha: cursor?.a, despuesDeId: cursor?.b })
     return { items: p.items, siguiente: cursorDe(p.items, p.proximoFecha, p.proximoId) }
   }
 }

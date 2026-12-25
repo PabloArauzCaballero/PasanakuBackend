@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, HostAttributeToken, inject, signal } from '@angular/core'
+import type { OrdenPorSimular } from 'clientes/angular/nucleo-financiero/model/ordenPorSimular'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { Fecha } from '@aportaya/ui/fecha/fecha'
@@ -8,11 +9,10 @@ import type { ErrorTraducido } from '../../../nucleo/errores'
 import { fechaComoSeVe, montoComoSeVe } from '../comun/como-se-ve'
 import { crearListadoPorCursor } from '../comun/listado-por-cursor'
 import { ListadoPorCursorVista } from '../comun/listado-por-cursor-vista'
-import { crearTerminarOrden, pedidorDeOrdenes, type ClaseDeOrden, type FinalDeOrden, type OrdenPorSimular } from './dominio/ordenes-simuladas'
+import { crearTerminarOrden, pedidorDeOrdenes, type ClaseDeOrden, type FinalDeOrden } from './dominio/ordenes-simuladas'
 import { textosPagosSimulados } from './textos'
 
 const T = textosPagosSimulados.ordenes
-const cuando = (o: OrdenPorSimular) => o.solicitadaEn ?? o.solicitadoEn ?? ''
 
 /**
  * Las recargas o los retiros que esperan al proveedor de prueba, cada uno con lo que puede contestar: una recarga se
@@ -33,7 +33,7 @@ const cuando = (o: OrdenPorSimular) => o.solicitadaEn ?? o.solicitadoEn ?? ''
           @switch (columna.clave) {
             @case ('ordenId') { <code>{{ o.ordenId.slice(0, 8) }}</code> }
             @case ('monto') { <ap-monto [monto]="o.monto.monto" [moneda]="o.monto.moneda" /> }
-            @default { <ap-fecha [iso]="cuando(o)" /> }
+            @default { <ap-fecha [iso]="o.solicitadaEn" /> }
           }
         </ng-template>
         <ng-template #acciones let-o>
@@ -62,11 +62,10 @@ export class OrdenesSimuladas {
     { clave: 'monto', titulo: textosPagosSimulados.columnasDeOrden.monto, numerica: true },
     { clave: 'solicitadaEn', titulo: textosPagosSimulados.columnasDeOrden.pedida },
   ]
-  protected readonly cuando = cuando
   protected readonly identidad = (o: OrdenPorSimular) => o.ordenId
   protected readonly l = crearListadoPorCursor({
     pedir: pedidorDeOrdenes(this.clase),
-    camposDeBusqueda: ['ordenId', (o: OrdenPorSimular) => montoComoSeVe(o.monto), (o: OrdenPorSimular) => fechaComoSeVe(cuando(o))],
+    camposDeBusqueda: ['ordenId', (o: OrdenPorSimular) => montoComoSeVe(o.monto), (o: OrdenPorSimular) => fechaComoSeVe(o.solicitadaEn)],
   })
   private readonly mandar = crearTerminarOrden()
   protected readonly enCurso = signal<string | null>(null)
