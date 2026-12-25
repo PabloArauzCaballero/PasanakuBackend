@@ -90,6 +90,18 @@ class ExtractosControllerWebTest {
     }
 
     @Test
+    @DisplayName("CU-134 · una cuenta suspendida baja su extracto como propio; sin el permiso de la ruta, 403")
+    void suspendida() throws Exception {
+        when(cu15.descargar(any(), any())).thenReturn(new Archivo("extracto.pdf", Formato.PDF, new byte[] {1}));
+
+        pedir(Sesiones.restringida("PARTICIPANTE", "GRUPO_VER"), PEDIDO.formatted(CUENTA, "PDF", ""))
+                .andExpect(status().isForbidden());
+        pedir(Sesiones.restringida("PARTICIPANTE", "BILLETERA_VER"), PEDIDO.formatted(CUENTA, "PDF", ""))
+                .andExpect(status().isOk());
+        assertThat(pedidoRecibido().delegado()).isFalse();
+    }
+
+    @Test
     @DisplayName("el permiso de terceros sale del token y el motivo, del cuerpo")
     void operador() throws Exception {
         when(cu15.descargar(any(), any())).thenReturn(new Archivo("extracto.csv", Formato.CSV, new byte[] {1}));

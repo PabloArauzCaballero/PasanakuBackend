@@ -10,6 +10,7 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaComprobacionDeExtr
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
+import bo.aportaya.plataforma.web.seguridad.PermitidoEnRestriccion;
 import bo.aportaya.plataforma.web.seguridad.Publico;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
@@ -42,6 +43,7 @@ public class ExtractosController implements ExtractosApi {
     @Override
     @Permiso("BILLETERA_VER")
     @PermisoAlternativo({"BILLETERA_VER_TERCEROS"})
+    @PermitidoEnRestriccion // CU-134: la constancia de su propia plata, como consultarSaldo. No mueve nada.
     public ResponseEntity<Resource> descargarExtracto(EntradaDescargaDeExtracto cuerpo) {
         Traza.marcarCasoDeUso("CU-15", cuerpo.getCuentaBilleteraId().toString());
         var archivo = cu15.descargar(

@@ -91,6 +91,28 @@ class CU15DescargarExtractoTest extends BaseDeExtracto {
     }
 
     @Test
+    @DisplayName("cuadre: con plata retenida por orden de autoridad dice cuanto, y nunca por que")
+    void retenidoPorAutoridad() {
+        var p = persona();
+        entra(p.cuenta(), "200.00", enLaPaz("2026-11-10T10:00:00"));
+        dueno.execute(
+                """
+                INSERT INTO nucleo_financiero.retencion_saldo (id, cuenta_billetera_id, motivo, monto, estado, creada_en)
+                VALUES (gen_random_uuid(), ?, 'ORDEN_AUTORIDAD', 80.00, 'VIGENTE', now())
+                """,
+                p.cuenta());
+
+        var texto = String.join("\n", renglones(bajar(p, "2026-11-01", hoy().toString(), Formato.CSV)))
+                .toLowerCase(java.util.Locale.ROOT);
+        assertThat(texto).contains("retenido dentro del saldo final;80,00");
+        assertThat(texto)
+                .doesNotContain("autoridad")
+                .doesNotContain("bloque")
+                .doesNotContain("cumplimiento")
+                .doesNotContain("suspen");
+    }
+
+    @Test
     @DisplayName("cuadre: una recarga de prueba sale marcada y con su aviso; una comun, no")
     void simulados() {
         var p = persona();
