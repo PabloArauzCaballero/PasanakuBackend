@@ -23,6 +23,7 @@ Commits: **U** = unión local de `e49283b03` (#1162) con #1161 y #1155, 17 servi
 | Extracto | REAL (anterior) E15 en `75197db70`: PDF y planilla cierran con la app y el libro. P: **NO PASA** para hoy y días sin cierre diario (mensaje genérico) | Parcial: REAL (anterior) 0, 1 y 5 movimientos. Muchos y cambio de mes: solo integración con PostgreSQL | Parcial: REAL (anterior) ajeno 422, sin sesión 401, identidad apagada 503 sin emitir. SIN PROBAR núcleo apagado |
 | Cuota | REAL E. P: el dinero bien; **la pantalla NO PASA** (queda «en proceso» aunque se pagó en 1,2 s) | REAL E: seis toques, cuota y otro gasto a la vez | REAL E. P: respuesta perdida y app cerrada PASA |
 | Cobro del turno | REAL E. P: PASA, de Programada a Entregada | SIN PROBAR en pantalla | SIN PROBAR en pantalla |
+| Traspasar mi cupo (apagado en TEST) | REAL en `4452dfc2a` por HTTP. P (E8, app y `grupos` sobre dev `f1bf21630`, lo demás en `e49283b03`): la tarjeta dice «Todavía no está disponible», tocarla no pide nada y no figura como botón PASA. Disolver y reemplazar no aparecen en la lista ni en el detalle de grupos | SIN PROBAR en pantalla: quien organiza, y grupo en curso con reglamento firmado | REAL en `4452dfc2a`: el servidor lo rechaza aunque se pida por fuera de la app. SIN PROBAR un acuerdo aprobado por Kafka con todo apagado |
 | Recuperar la clave | P: código malo y bueno, clave vieja y nueva PASA (código del correo: doble) | SIN PROBAR | SIN PROBAR |
 
 ## Tienda
