@@ -3,6 +3,7 @@ package bo.aportaya.identidad.aplicacion;
 import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import io.micrometer.core.instrument.Metrics;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -12,6 +13,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * El pedido de aviso por correo de un hecho de acceso ({@code identidad.aviso_de_acceso_solicitado}, forma v1), en la
@@ -34,6 +37,15 @@ final class AvisoDeAcceso {
     /** Superusuarios de Sistemas, Seguridad y Cumplimiento: se enteran de todo hecho de acceso. */
     static final Set<String> ROLES_QUE_SE_ENTERAN =
             Set.of("SUPER_ADMIN", "ADMIN_PLATAFORMA", "SYSTEMS_ADMIN", "RESPONSABLE_SEGURIDAD", "OFICIAL_CUMPLIMIENTO");
+
+    /** De esos, los que administran Sistemas y Seguridad: sin ninguno activo, el pedido del usuario no se cumple. */
+    static final Set<String> SUPERUSUARIOS =
+            Set.of("SUPER_ADMIN", "ADMIN_PLATAFORMA", "SYSTEMS_ADMIN", "RESPONSABLE_SEGURIDAD");
+
+    /** Cuantos hechos de acceso no tuvieron a que superusuario avisar. Distinto de cero es una alarma. */
+    static final String METRICA_SIN_SUPERUSUARIO = "identidad.avisos.sin_superusuario";
+
+    private static final Logger BITACORA = LoggerFactory.getLogger(AvisoDeAcceso.class);
 
     /** El consumidor rechaza un pedido con mas destinatarios: se parte en varios. */
     static final int DESTINATARIOS_POR_PEDIDO = 50;
@@ -58,6 +70,11 @@ final class AvisoDeAcceso {
             Optional<UUID> ademas,
             UUID correlacion,
             OffsetDateTime ahora) {
+        if (gobierno.titularesVigentesDeAlgunRol(dsl, SUPERUSUARIOS, ahora).isEmpty()) {
+            // El hecho no se frena: podria ser la baja urgente de quien abusa. Pero no puede pasar en silencio.
+            BITACORA.error("Aviso de seguridad sin superusuario activo a quien avisar: accion={}", accion);
+            Metrics.counter(METRICA_SIN_SUPERUSUARIO).increment();
+        }
         Set<String> destinatarios = new LinkedHashSet<>();
         ademas.ifPresent(persona -> destinatarios.add(persona.toString()));
         gobierno.titularesVigentesDeAlgunRol(dsl, ROLES_QUE_SE_ENTERAN, ahora)

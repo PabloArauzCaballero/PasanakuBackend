@@ -69,6 +69,55 @@ class CU134ControlesDeLecturaTest extends EscenarioDeCU134 {
     }
 
     @Test
+    @DisplayName(
+            "Dada una busqueda frenada por el tope · Cuando se la registra · Entonces queda su rastro, sin el telefono")
+    void laFrenadaDejaRastro() {
+        UUID operador = persona();
+        var pedida = new Busqueda(
+                Optional.empty(),
+                Optional.of("+59169999993"),
+                Optional.empty(),
+                MOTIVO,
+                null,
+                Optional.empty(),
+                Optional.empty(),
+                5);
+
+        comoServicio(() -> {
+            consultaCon(1, 1).registrarFrenada(pedida, "10.0.0.1", como(operador));
+            return null;
+        });
+
+        assertThat(rastros(operador, "TELEFONO")).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "Dado que no hay ningun superusuario activo · Cuando se revela un dato · Entonces el hecho ocurre y la alarma lo cuenta")
+    void sinSuperusuarioHayAlarma() {
+        var registro = new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
+        io.micrometer.core.instrument.Metrics.addRegistry(registro);
+        try {
+            UUID operador = persona();
+            UUID participante = persona();
+            transaccion.executeWithoutResult(estado -> {
+                estado.setRollbackOnly();
+                dsl.execute(
+                        "UPDATE identidad.asignacion_rol SET revocada_en = now(), motivo_revocacion = 'aislamiento de la prueba' WHERE revocada_en IS NULL");
+                dsl.execute("SET LOCAL ROLE svc_identidad");
+                assertThat(consultaCon(120, 30)
+                                .revelar(participante, "TELEFONO", MOTIVO, EVIDENCIA, "10.0.0.1", como(operador)))
+                        .isPresent();
+            });
+
+            assertThat(registro.counter("identidad.avisos.sin_superusuario").count())
+                    .isEqualTo(1);
+        } finally {
+            io.micrometer.core.instrument.Metrics.removeRegistry(registro);
+        }
+    }
+
+    @Test
     @DisplayName("Dado el tope general alcanzado · Cuando se busca de cualquier forma · Entonces se rechaza")
     void topeGeneral() {
         UUID operador = persona();
@@ -99,7 +148,7 @@ class CU134ControlesDeLecturaTest extends EscenarioDeCU134 {
                 """,
                 operador));
         assertThat(avisos)
-                .contains("DATO_REVELADO", superusuario.toString(), seguridad.toString())
+                .contains("DATO_PERSONAL_VISTO_COMPLETO", superusuario.toString(), seguridad.toString())
                 .doesNotContain(participante.toString())
                 .doesNotContain(telefonoDe(participante));
     }

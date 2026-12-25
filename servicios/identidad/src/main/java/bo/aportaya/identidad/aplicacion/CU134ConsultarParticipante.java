@@ -154,6 +154,28 @@ public class CU134ConsultarParticipante {
         });
     }
 
+    /**
+     * El rastro de una busqueda que freno el tope: es la senal de alguien probando numeros. Va en su propia transaccion,
+     * porque la de la busqueda se deshizo con el rechazo.
+     */
+    @Transactional
+    public void registrarFrenada(Busqueda b, String ip, ContextoSesion ctx) {
+        datos.conContexto(ctx, dsl -> {
+            participantes.registrarLectura(
+                    dsl,
+                    ctx.usuarioId(),
+                    ctx.usuarioId(),
+                    b.telefonoE164().isPresent() ? "TELEFONO" : "FICHA_PARTICIPANTE",
+                    "BUSQUEDA",
+                    "Frenada por el tope de busquedas por hora",
+                    null,
+                    0,
+                    ip,
+                    ahora());
+            return null;
+        });
+    }
+
     private void contarBusqueda(DSLContext dsl, Busqueda b, ContextoSesion ctx, OffsetDateTime ahora) {
         boolean dentro = TopeDeConsultas.contar(dsl, ctx.usuarioId(), "BUSQUEDA_PARTICIPANTE", topes.porHora(), ahora)
                 && (b.telefonoE164().isEmpty()
@@ -218,7 +240,7 @@ public class CU134ConsultarParticipante {
                             dsl, ctx.usuarioId(), usuarioId, tipo, "LECTURA", justificacion, null, 1, ip, ahora);
                     aviso.pedir(
                             dsl,
-                            "DATO_REVELADO",
+                            "DATO_PERSONAL_VISTO_COMPLETO",
                             "identidad.dato_revelado",
                             ctx.usuarioId(),
                             Optional.empty(),
