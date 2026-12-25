@@ -57,12 +57,12 @@ R1 proponía cambiar la clave derivada al reabrir. Se eligió no reabrir: sin co
 | H3.S1.M2 | Los dos pactos | la prueba lee los dos archivos | mismo comando → verde | HECHO |
 
 ## H4 — Si tarifas o núcleo se caen durante una entrega, el negocio cobra apenas vuelven (condición 97)
-**CA:** Dada una entrega confirmada con tarifas caída, cuando tarifas vuelve, entonces se paga sola en 2 minutos como mucho y una sola vez; si pasan 10 minutos sin pagarse, suena la alarma. **DoD:** los comandos de la tabla y el corte con servicios reales de T2. **Estado:** A MEDIAS — falta el corte con servicios reales
+**CA:** Dada una entrega confirmada con tarifas caída, cuando tarifas vuelve, entonces se paga sola en 2 minutos como mucho y una sola vez; si pasan 10 minutos sin pagarse, suena la alarma. **DoD:** los comandos de la tabla y el corte con servicios reales de T2. **Estado:** HECHO
 
 Causa: tarifas reservaba la clave por 24 horas; si moría cotizando, cada reintento recibía 409 «en proceso» ese día entero. Además, publicidad espaciaba sus reintentos hasta 30 minutos.
 
 ### H4.S1 — Tarifas y publicidad
-**CA:** ver H4. **DoD:** los comandos de la tabla. **Estado:** A MEDIAS
+**CA:** ver H4. **DoD:** los comandos de la tabla. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -70,7 +70,7 @@ Causa: tarifas reservaba la clave por 24 horas; si moría cotizando, cada reinte
 | H4.S1.M2 | Cotizaciones iguales a la vez dan una sola; con otro importe, AP-CU30-07 | con dos y con ocho, sin el filtro HTTP | `--tests '*CU30CotizacionAjena*'` → verde | HECHO |
 | H4.S1.M3 | Con otro servicio caído, publicidad reintenta siempre a los 30 segundos | se paga al volver, una sola vez | `:servicios:publicidad:integrationTest --tests '*CU139PagoAlVolver*'` → verde | HECHO |
 | H4.S1.M4 | La métrica de compras trabadas cuenta lo que lleva 10 minutos sin pagarse o sin devolverse | a los 9 minutos no cuenta, a los 11 sí | mismo comando → verde | HECHO |
-| H4.S1.M5 | El corte con los servicios reales | matar tarifas en una entrega y medir desde que vuelve: 2 minutos como mucho, un solo pago | lo repite T2 con la rama subida | A MEDIAS: hecho y probado por partes; falta medirlo entero |
+| H4.S1.M5 | El corte con los servicios reales | matar tarifas en una entrega y medir desde que vuelve: 2 minutos como mucho, un solo pago | `recorridos_t2.py <TMP> mte` ×3 y `r8` → `PAGADA`, un pago | HECHO |
 
 ### H4.S2 — Operaciones ve cuáles son (para producción, no para TEST)
 **CA:** Dada la alarma de compras trabadas, cuando Tesorería o Soporte la abre, entonces ve qué negocio espera, desde cuándo, en qué paso y con qué código falló, sin datos de quien compró. **DoD:** los comandos de la tabla. **Estado:** HECHO
@@ -80,6 +80,21 @@ Causa: tarifas reservaba la clave por 24 horas; si moría cotizando, cada reinte
 | H4.S2.M1 | Guardar con qué código falló el último intento | el de núcleo o el estado HTTP; nunca un mensaje | `test --tests '*BilleteraPorHttp*'` → verde; esquema sin deriva desde `dev` y `test` | HECHO |
 | H4.S2.M2 | `GET /publicidad/compras/trabadas` | la lista y la alarma cuentan lo mismo; paginada y en orden estable | `integrationTest --tests '*CU139ComprasTrabadas*'` → verde | HECHO |
 | H4.S2.M3 | Solo con `BILLETERA_VER_TERCEROS`, que ya tienen Tesorería y Soporte | sin sesión 401; quien compra, el negocio o publicidad, 403 | `webTest --tests '*ComprasTrabadas*'` → verde | HECHO |
+
+## H5 — Lo que las personas ven en el portal
+**CA:** Dado un negocio que usa el portal, cuando retira, cambia su cuenta, administra usuarios, chatea o acepta una invitación, entonces ve lo que de verdad pasó y nada se corta en su pantalla. **DoD:** los comandos de la tabla y capturas miradas. **Estado:** HECHO
+
+### H5.S1 — Defectos vistos por pantalla (E9)
+**CA:** ver H5. **DoD:** los comandos de la tabla. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H5.S1.M1 | Tras retirar se ve el saldo nuevo | el saldo se vuelve a leer y el comprobante queda a la vista | `yarn test saldo-tras-retirar` → verde | HECHO |
+| H5.S1.M2 | La espera de una cuenta recién cambiada se explica | dice hasta cuándo no se puede retirar | `yarn test` → verde | HECHO |
+| H5.S1.M3 | Usuarios no desborda en tablet | las acciones caben, y «Mover a…» tiene nombre accesible | `yarn playwright test` y capturas → verde | HECHO |
+| H5.S1.M4 | El chat dice qué falló | el mensaje del error, no uno genérico | pruebas de `packages/chat-socios` → verde | HECHO |
+| H5.S1.M5 | La invitación cabe en el teléfono | nada sale de la tarjeta | captura «invitación» → mirada | HECHO |
+| H5.S1.M6 | La prueba de la planilla bomba no depende de la carga de la máquina | mismos 260 MB y mismas comprobaciones, armados más rápido | `:servicios:publicidad:test --rerun` → verde | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

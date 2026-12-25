@@ -1,9 +1,10 @@
 # Reporte — E3 · Una compra cuyo pago se reversó se ve como revertida
 
-> **AVANCE: 20 / 21 — 95,2 %.**
+> **AVANCE: 27 / 27 — 100 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225-h2`, sobre #977
-- Peldaño de evidencia alcanzado: `TESTED`. El evento sale del pacto; falta verlo con un reverso de núcleo real.
+- Peldaño de evidencia alcanzado: `TESTED`; el corte de tarifas y de núcleo, `VERIFIED` con servicios
+  reales. El evento del reverso sale del pacto: falta verlo con un reverso de núcleo real.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -28,22 +29,29 @@
 | H4.S2.M1 | Queda el código con que falló el último intento | `test --tests '*BilleteraPorHttp*'`, comparación de esquemas | PASS |
 | H4.S2.M2 | Lista de compras trabadas, la misma cuenta que la alarma | `--tests '*CU139ComprasTrabadas*'` | PASS |
 | H4.S2.M3 | Solo Tesorería y Soporte la ven | `webTest --tests '*ComprasTrabadas*'` | PASS |
+| H4.S1.M5 | Tarifas o núcleo mueren durante una entrega: se paga sola al volver, una vez | `recorridos_t2.py <TMP> mte` ×3 y `r8` | PASS: a los 10, 0 y 0 segundos; `evidencia/corte-de-servicios-reales.txt` |
+| H5.S1.M1 | Tras retirar se ve el saldo nuevo y el comprobante | `yarn test` | PASS |
+| H5.S1.M2 | Se explica la espera de una cuenta recién cambiada | `yarn test` | PASS |
+| H5.S1.M3 | Usuarios no desborda en tablet | `yarn playwright test` | PASS; capturas miradas |
+| H5.S1.M4 | El chat dice qué falló | pruebas de `packages/chat-socios` | PASS, 85 y 20 |
+| H5.S1.M5 | La invitación cabe en el teléfono | captura | mirada en móvil, tablet y tema oscuro |
+| H5.S1.M6 | La prueba de la planilla bomba ya no falla con la máquina cargada | `:servicios:publicidad:test --rerun` | PASS: 0,6 segundos; antes, 2, y venció el tope de 5 una vez con otras suites en paralelo |
 
 ## A medias
-### H4.S1.M5 — El corte con los servicios reales
-- Qué anda: cada parte, probada con la base real y núcleo simulado.
-- Qué no anda: nada conocido.
-- Qué falta exactamente: matar tarifas durante una entrega con los servicios reales y medir. Calculado, el peor caso es de unos 90 segundos.
-- Dónde quedó: en la rama, compila y pasa sus pruebas; T2 la necesita subida.
+ninguna
 
 ## Pendiente
 ninguna dentro de este plan
 
 ## Evidencia
 ```text
-publicidad: integrationTest 375 · webTest 206 · test 129 · contractTest 17 · testBarrido 2, fallos 0
+sobre la unión con #977 (bca126579):
+publicidad: integrationTest 379 · webTest 206 · test 130 · contractTest 17 · testBarrido 2, fallos 0
+cumplimiento: integrationTest 428 · webTest 138 · test 49 · testBarrido 2, fallos 0
+contratos de todos los servicios, comun-web y barrido general: en verde
+esquema: SIN DERIVA desde dev, test y bca126579 (77314 objetos) · semillas dos veces: filas 1321 -> 1321
 tarifas: integrationTest 227 · webTest 114 · test 83 · testBarrido 2, fallos 0
-portal: 157 passed (Vitest) · 61 passed (Playwright)
+portal: 159 passed (Vitest) · 62 passed (Playwright), antes de unir bca126579, que no toca el portal
 aplicar.sql dos veces: salida 0 y 0 · verificar_boveda, criterios, seguridad, matriz_negativa, narrativas: salida 0
 ```
 - Artifact de capturas: `portal-socios-capturas`, del CI, cuando haya PR.

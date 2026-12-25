@@ -1,0 +1,15 @@
+Corte de tarifas y de núcleo durante una entrega, con los 17 servicios reales (2026-12-25), guion recorridos_t2.py de T2.
+El tiempo se cuenta desde que el servicio volvió a responder; la segunda columna es el recorrido entero, con el reinicio.
+Todos los datos son sintéticos. SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO.
+
+[d]   ANDA (56s) negocio activo, 2 sucursales
+[e]   ANDA (31s) compra PAGADA; negocio disponible 78.40; asiento n.º 27 debe 80.00 = haber 80.00
+[mte] ANDA (93s) entrega primero 503 AP-CU139-09; 10 s despues de volver tarifas: PAGADA
+[mte] ANDA (85s) entrega primero 503 AP-CU139-09;  0 s despues de volver tarifas: PAGADA
+[mte] ANDA (81s) entrega primero 503 AP-CU139-09;  0 s despues de volver tarifas: PAGADA
+[r8]  ANDA (86s) núcleo muere antes de pagar; compra ENTREGA_CONFIRMADA; al volver PAGADA en 0 s; transacciones 1;
+      negocio 313.6 -> 392.0; asiento n.º 32 debe 80.00 = haber 80.00
+asientos descuadrados: 0 en cada recorrido
+
+Un solo pago por compra: antes de r8 el negocio tenía 313.60 = 4 x 78.40 (la compra de e y las tres de mte).
+Sin el arreglo, T2 vio la compra sin pagar a los 241 segundos.
