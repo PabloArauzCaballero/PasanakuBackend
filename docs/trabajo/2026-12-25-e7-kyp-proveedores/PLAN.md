@@ -230,6 +230,8 @@ tiene su propio caso, no decide hasta que otra persona lo resuelva con el docume
 | H5.S8.M10 | Un aviso a Cumplimiento, por las alarmas comunes de E6, cuando un negocio queda «por aclarar» (pedido de la orquestadora) | Suena con un caso y se apaga al resolverlo; no dice qué negocio ni por qué | `despliegue/ensayos/alarmas/ensayo_alarmas.sh`, `AlarmasContratoTest` | HECHO |
 | H5.S8.M11 | «Por aclarar» con cumplimiento y publicidad reales, y con publicidad caída en el medio (pedido de la orquestadora) | Frena, solo la libera otra persona, y ningún aviso se pierde ni se repite | `recorrido/recorrido_por_aclarar.py` → 0 fallas | HECHO |
 | H5.S8.M12 | El freno se confirma con cumplimiento antes de cada salida de plata de un negocio (condición 196) | «Libre» se contesta solo si cumplimiento lo dice en el momento; si no, 503 y el retiro espera | `CU143FrenoParaElDineroTest`, `FrenoEnCumplimientoPorHttpTest`, `CU143DecidirCoincidenciaTest`, `CribadosDecisionWebTest` y ensayo real | HECHO |
+| H5.S8.M13 | Cumplimiento ve en el caso qué retiros salieron después de la hora de confirmación (pedido de la orquestadora) | Con un retiro que se cruzó, figura con su hora; sin ninguno, lo dice | specs, prueba contra el contrato de E1 y capturas | TODO |
+| H5.S8.M14 | Cumplimiento libera una sola devolución de un negocio frenado, por otra persona que la que confirmó (provisorio, lo confirma Cumplimiento) | Sale esa devolución y el negocio sigue frenado | pruebas de cumplimiento y recorrido con lo de E5 | TODO |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

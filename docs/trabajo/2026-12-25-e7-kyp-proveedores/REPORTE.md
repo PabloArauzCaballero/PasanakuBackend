@@ -1,4 +1,4 @@
-> **AVANCE: 74 / 75 — 98,7 %.**
+> **AVANCE: 74 / 77 — 96,1 %.**
 
 Describe toda la rama de E7, no solo lo que entró en #977.
 
@@ -58,6 +58,8 @@ propios permisos (403 `AP-CU145-11`) y edición simultánea (una entra, la otra 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
+| H5.S8.M13 | TODO | Que E1 publique los retiros de un negocio desde una hora |
+| H5.S8.M14 | TODO | Que E5 deje el reverso en espera cuando el negocio está frenado |
 | ninguna | | |
 
 ## Evidencia
@@ -133,7 +135,8 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
   error en el registro: `docs/operacion/reproceso-cola-muerta.md`.
 - **Requisito para encender los retiros de negocios:** nucleo-financiero tiene que tratar el 503 `AP-CU143-08` como «esperar» y no como una
   caída; si no, varios seguidos hacen esperar también a los negocios libres. Avisado a E1.
-- **Sin cumplimiento no salen retiros de negocios.** Es lo buscado. Un retiro que se cruza en el mismo instante con la confirmación puede salir.
+- **Sin cumplimiento no salen retiros de negocios.** Es lo buscado. Un retiro que se cruza en el mismo instante con la
+  confirmación puede salir: hasta 0,15 s en el ensayo. Todavía no lo ve nadie en el caso; lo va a ver Cumplimiento (H5.S8.M13).
 - **Un aviso sin control anotado se reintenta 85 s y hace esperar a los que vienen atrás.** Se demoran el aviso y la bandeja; la salida de plata
   no depende de eso.
 - **Un aviso sin `resueltoPor` frena igual, pero la base de `publicidad` no sabe quién confirmó** (P3 de R2). El contrato lo exige; solo
