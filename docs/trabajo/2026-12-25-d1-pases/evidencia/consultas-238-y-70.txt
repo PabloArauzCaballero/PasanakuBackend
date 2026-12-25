@@ -1,0 +1,10 @@
+2026-12-25, PostgreSQL 16 de ensayo, tablas de `dev` f1bf21630 (sin restricciones ni politicas de fila), datos sinteticos.
+Los comandos son los de GUIA-DEL-PASE.md, tal cual.
+
+Base vacia:       suspendidos 0 · con FRAUD_ANALYST 0 · cierres guardados 0 -> SEGUIR
+Con datos:        suspendidos 1 (el del personal no cuenta) · FRAUD_ANALYST 1 (el revocado no cuenta) · cierres guardados 3 -> PARAR
+Desde que dia:    ultimo_cerrado 2026-12-20 · primer_dia_con_movimientos 2026-12-20
+Cuadre por dia:   un dia mal guardado a proposito -> «2026-12-21|1», PARAR · corregido -> SEGUIR · sin la tabla -> «PARAR: no se pudo leer»
+                  el movimiento de las 00:10 de La Paz del 21 no cuenta para el 20
+
+No cubierto: con las politicas de fila de TEST y con el cierre hecho por la pantalla. Lo ve T1 en el ensayo final.

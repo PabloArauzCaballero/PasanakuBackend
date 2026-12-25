@@ -24,7 +24,7 @@ Quien opere TEST: **no aprobar reembolsos de cuotas en grupos que ya entregaron*
 
 Y **nadie cierra días** (cierre diario) en TEST hasta que esté desplegado el pase que trae la condición 238: un día cerrado no se corrige.
 
-**Nadie suspende cuentas ni carga medidas sobre personas en TEST** (condición 70), salvo la persona de prueba que use T2. El rol `FRAUD_ANALYST` no se le asigna a nadie. Ninguna suspensión ocurre sola (E17, leído en el código).
+**Nadie suspende cuentas ni carga medidas sobre personas en TEST** (condición 70), salvo la persona de prueba que use T2. El rol `FRAUD_ANALYST` no se le asigna a nadie más que a ella. Ninguna suspensión ocurre sola (E17, leído en el código).
 
 **No encender las inversiones con el aliado (`INVERSIONES_ALIADO_MODO`) ni los retiros de negocios (`SOCIOS_RETIROS_HABILITADOS`)** en TEST. Se comprueba en el paso 1-D, y otra vez en el paso 7.
 
@@ -539,7 +539,7 @@ Tiene que dar `0`, o `1` si es la persona de prueba de T2. Si hay más, el pase 
 sql -tAc "SELECT count(DISTINCT a.usuario_id) FROM identidad.asignacion_rol a JOIN identidad.rol r ON r.id = a.rol_id WHERE r.codigo = 'FRAUD_ANALYST' AND a.revocada_en IS NULL AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now())"
 ```
 
-Se espera `0`. Si hay alguna, avisar a la orquestadora; no quitar el rol sin su respuesta.
+Se espera `0`, o `1` con la persona de prueba de T2. Si hay más, avisar a la orquestadora; no quitar el rol sin su respuesta.
 
 **Días ya cerrados** (condición 238). Solo lee:
 
@@ -1719,7 +1719,25 @@ Mirar antes la lista de la consulta 2 de E11: **esos grupos van a terminar** al 
 
 ## Paso 8-C-bis · Cerrar los días atrasados (condición 238)
 
-Recién con el pase desplegado y el paso 8 terminado. Los días se cierran **en orden, del más viejo al más nuevo**, sin saltear ninguno, y **cada uno tiene que cuadrar antes de pasar al siguiente**; si uno no cuadra, parar ahí. **El detalle lo escribe E15 y todavía falta: sin él, no cerrar ninguno.**
+Recién con el pase desplegado y el paso 8 terminado. Lo hace alguien con el rol `CONTABILIDAD`, **por pantalla**: backoffice → Operación → Cierres diarios. No hay comando. Lo escribió E15.
+
+1. Desde qué día. Solo lee:
+
+```bash
+sql -x -c "SELECT (SELECT max(fecha) FROM nucleo_financiero.cierre_diario) AS ultimo_cerrado, (SELECT min((registrado_en AT TIME ZONE 'America/La_Paz')::date) FROM nucleo_financiero.movimiento_billetera) AS primer_dia_con_movimientos"
+```
+
+   Si hay un último cerrado, sigue el día siguiente. Si no hay ninguno, **el primero lo elige Contabilidad**; conviene el primer día con movimientos, porque los anteriores al que se elija ya no se pueden cerrar.
+
+2. Cerrar **de a uno y en orden**, del más viejo hasta ayer. Hoy se cierra mañana, desde las 00:05. Todos quedan «con observaciones»: es lo esperado, no es una falla.
+
+3. **Después de cada uno**, comprobar que lo guardado es el saldo de ese día:
+
+```bash
+q=$(sql -tA -c "SELECT s.fecha, count(*) FROM nucleo_financiero.saldo_diario_billetera s WHERE s.saldo_disponible + s.saldo_retenido <> COALESCE((SELECT sum(CASE WHEN m.sentido = 'CREDITO' THEN m.monto ELSE -m.monto END) FROM nucleo_financiero.movimiento_billetera m WHERE m.cuenta_billetera_id = s.cuenta_billetera_id AND m.registrado_en < ((s.fecha + 1)::timestamp AT TIME ZONE 'America/La_Paz')), 0) GROUP BY s.fecha ORDER BY s.fecha") && { [ -z "$q" ] && echo SEGUIR || { echo "$q"; echo PARAR; }; } || echo "PARAR: no se pudo leer"
+```
+
+   Con `PARAR`, no cerrar el siguiente y avisar a E15 con la fecha y la cantidad, sin importes.
 
 ## Paso 8-D · Encender la entrega automática del turno (otro día, solo TEST)
 

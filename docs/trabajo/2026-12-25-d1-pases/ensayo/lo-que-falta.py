@@ -12,8 +12,9 @@ FILAS = '''
 218 | E7 | R4 | última | Escrita en 873594312, sin subir: espera el permiso del usuario
 209 | E10 y T1 | R4 | #1182, dentro de la 9 (4452dfc2a); el resto, última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8)
 38 | E5 | R5, R7 y R1 | última (d430fcbb1, contiene la 219); **frena** | Los tres vistos, y T2 en ejecución. La función completa va después de TEST
-238 | E15 | R7 y R1; E4 repite | última; **frena** | Los dos arreglos juntos (E15), los vistos, y el detalle para cerrar los días atrasados
-203 | E6 | R1, R7 y T2 | última (#1186, 3a3b02238) | En revisión
+238 | E15 | R7 y R1; E4 repite | última; **frena** | Los dos arreglos juntos (E15) y los vistos. El paso para los días atrasados ya está en la guía
+203 | E6 | R1 y R7; T2 ya la pasó en ejecución | última (#1186, 32b835128) | R1 y R7 sobre ese commit
+245 | E2 | R1 | última | En trabajo; no tengo el commit
 215 | E8, con V1 | R2 | última | En el mismo commit que la 63
 224 | E8, con V1 | R2 | última | En el mismo commit que la 63
 63 | E8 | R2 | última | Escrita, sin subir (045ff96ec, destino `-h5`)
