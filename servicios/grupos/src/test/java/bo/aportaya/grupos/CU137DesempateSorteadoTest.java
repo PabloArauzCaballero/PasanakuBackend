@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.grupos.dominio.DesempateSorteado;
 import bo.aportaya.grupos.dominio.SnapshotDeSorteo;
+import bo.aportaya.plataforma.pruebas.IdsAleatorios;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.HexFormat;
