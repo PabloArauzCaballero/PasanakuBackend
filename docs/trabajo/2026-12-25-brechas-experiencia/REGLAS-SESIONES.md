@@ -34,6 +34,8 @@ Un archivo ajeno no se toca: se pide el cambio a su dueña con `send_message` y 
 1. La segunda confirmación en transferencia y compra está en `dev` completa: servidor (E1), marketplace (E3) y app (E2 y E4).
 2. Los dos interruptores de E1 vuelven a quedar encendidos en la configuración de TEST.
 3. T2 recorrió todo junto con servicios reales, sin P0 ni P1 abiertos.
+4. Una persona puede abrir su segundo factor con el rol real `svc_identidad` (E1).
+5. La app conserva la clave de idempotencia ante un 409 de operación en proceso (E2).
 
 ## Trabajo
 
