@@ -826,6 +826,32 @@
           "canales_permitidos": "IN_APP,PUSH,CORREO",
           "cadena_respaldo": "PUSH>CORREO",
           "activo": true
+        },
+        {
+          "tipo": "ENTREGA_NO_ENVIADA",
+          "descripcion": "El banco no aceptó el envío de una entrega",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "RECARGA_NO_CONFIRMADA",
+          "descripcion": "El banco no confirmó una recarga",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
         }
       ]
     },
@@ -3275,6 +3301,84 @@
           },
           "canal": "CORREO",
           "descripcion": "Ya se pidió el envío de tu entrega",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "ENTREGA_NO_ENVIADA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "ENTREGA_NO_ENVIADA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "No pudimos enviar tu entrega",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECARGA_NO_CONFIRMADA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECARGA_NO_CONFIRMADA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Tu recarga no se confirmó",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "ENTREGA_NO_ENVIADA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "ENTREGA_NO_ENVIADA"
+          },
+          "canal": "PUSH",
+          "descripcion": "No pudimos enviar tu entrega",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECARGA_NO_CONFIRMADA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECARGA_NO_CONFIRMADA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Tu recarga no se confirmó",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "ENTREGA_NO_ENVIADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "ENTREGA_NO_ENVIADA"
+          },
+          "canal": "CORREO",
+          "descripcion": "No pudimos enviar tu entrega",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECARGA_NO_CONFIRMADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECARGA_NO_CONFIRMADA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Tu recarga no se confirmó",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -7635,6 +7739,237 @@
           "asunto": "Ya se pidió el envío de tu entrega",
           "cuerpo": "{{fecha}} · Se completaron los aportes del grupo y ya se pidió el envío de tu entrega. Mirá cómo va en la app.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_NO_ENVIADA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "No pudimos enviar tu entrega",
+          "cuerpo": "{{fecha}} · No pudimos enviar tu entrega de {{monto}}: {{motivo}}. El dinero no se perdió: sigue guardado para vos. Corregí o cambiá tu cuenta de cobro en la app para que se pueda enviar de nuevo. Comprobante {{comprobante}}.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string",
+            "motivo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECARGA_NO_CONFIRMADA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tu recarga no se confirmó",
+          "cuerpo": "{{fecha}} · El banco no confirmó tu recarga de {{monto}} y no se sumó a tu saldo. Podés intentarla de nuevo. Si tu banco te descontó el dinero, avisanos desde Ayuda con este comprobante: {{comprobante}}.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RETIRO_FALLIDO_IN_APP"
+          },
+          "version": 3,
+          "idioma": "es-BO",
+          "asunto": "Tu retiro no se pudo completar",
+          "cuerpo": "{{fecha}} · Tu retiro de {{monto}} no se pudo completar. El dinero está en tu billetera. Revisá que la cuenta de destino esté activa y a tu nombre, y pedilo de nuevo. Comprobante {{comprobante}}.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RETIRO_DEL_NEGOCIO_FALLIDO_IN_APP"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "El retiro del negocio no se pudo completar",
+          "cuerpo": "{{fecha}} · El retiro de {{monto}} no se pudo completar. El dinero está en el saldo del negocio. Revisá que la cuenta de destino esté activa y a nombre del negocio, y pedilo de nuevo. Comprobante {{comprobante}}.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_NO_ENVIADA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "No pudimos enviar tu entrega",
+          "cuerpo": "{{fecha}} · No pudimos enviar tu entrega de {{monto}}: {{motivo}}. El dinero no se perdió: sigue guardado para vos. Corregí o cambiá tu cuenta de cobro en la app para que se pueda enviar de nuevo. Comprobante {{comprobante}}.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string",
+            "motivo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECARGA_NO_CONFIRMADA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tu recarga no se confirmó",
+          "cuerpo": "{{fecha}} · El banco no confirmó tu recarga de {{monto}} y no se sumó a tu saldo. Podés intentarla de nuevo. Si tu banco te descontó el dinero, avisanos desde Ayuda con este comprobante: {{comprobante}}.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RETIRO_FALLIDO_PUSH"
+          },
+          "version": 3,
+          "idioma": "es-BO",
+          "asunto": "Tu retiro no se pudo completar",
+          "cuerpo": "{{fecha}} · Tu retiro de {{monto}} no se pudo completar. El dinero está en tu billetera. Revisá que la cuenta de destino esté activa y a tu nombre, y pedilo de nuevo. Comprobante {{comprobante}}.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RETIRO_DEL_NEGOCIO_FALLIDO_PUSH"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "El retiro del negocio no se pudo completar",
+          "cuerpo": "{{fecha}} · El retiro de {{monto}} no se pudo completar. El dinero está en el saldo del negocio. Revisá que la cuenta de destino esté activa y a nombre del negocio, y pedilo de nuevo. Comprobante {{comprobante}}.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_NO_ENVIADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "No pudimos enviar tu entrega",
+          "cuerpo": "{{fecha}} · No pudimos enviar tu entrega de {{monto}}: {{motivo}}. El dinero no se perdió: sigue guardado para vos. Corregí o cambiá tu cuenta de cobro en la app para que se pueda enviar de nuevo. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string",
+            "motivo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECARGA_NO_CONFIRMADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tu recarga no se confirmó",
+          "cuerpo": "{{fecha}} · El banco no confirmó tu recarga de {{monto}} y no se sumó a tu saldo. Podés intentarla de nuevo. Si tu banco te descontó el dinero, avisanos desde Ayuda con este comprobante: {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RETIRO_FALLIDO_CORREO"
+          },
+          "version": 3,
+          "idioma": "es-BO",
+          "asunto": "Tu retiro no se pudo completar",
+          "cuerpo": "{{fecha}} · Tu retiro de {{monto}} no se pudo completar. El dinero está en tu billetera. Revisá que la cuenta de destino esté activa y a tu nombre, y pedilo de nuevo. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RETIRO_DEL_NEGOCIO_FALLIDO_CORREO"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "El retiro del negocio no se pudo completar",
+          "cuerpo": "{{fecha}} · El retiro de {{monto}} no se pudo completar. El dinero está en el saldo del negocio. Revisá que la cuenta de destino esté activa y a nombre del negocio, y pedilo de nuevo. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
             "fecha": "string"
           },
           "botones": null,

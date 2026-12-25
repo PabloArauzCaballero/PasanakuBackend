@@ -85,6 +85,12 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "Tu retiro no se completó",
                     "El dinero volvió a tu billetera. Mirá el motivo en la app.",
                     EXTRACTO),
+            hecho(
+                    "ENTREGA_NO_ENVIADA",
+                    "Revisá tu cuenta de cobro",
+                    "Un envío no se completó. Mirá qué corregir.",
+                    BANDEJA),
+            hecho("RECARGA_NO_CONFIRMADA", "Tu recarga no se confirmó", "Mirá qué pasó en la app.", EXTRACTO),
             hecho("RETIRO_SOLICITADO", "Pediste un retiro", "¿No fuiste vos? Tocá acá y avisanos ahora.", AYUDA),
             hecho(
                     "CUENTA_DE_RETIRO_REGISTRADA",

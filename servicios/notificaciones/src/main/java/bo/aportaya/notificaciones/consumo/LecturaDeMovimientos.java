@@ -31,6 +31,8 @@ final class LecturaDeMovimientos {
     static final String RETIRO_SOLICITADO = "aportaya.nucleo_financiero.retiro_solicitado";
     static final String RETIRO_PAGADO = "aportaya.nucleo_financiero.retiro_pagado";
     static final String RETIRO_RECHAZADO = "aportaya.nucleo_financiero.retiro_rechazado";
+    static final String RECARGA_RECHAZADA = "aportaya.nucleo_financiero.recarga_rechazada";
+    static final String ENTREGA_RECHAZADA = "aportaya.entregas.desembolso_rechazado";
     static final String CUENTA_REGISTRADA = "aportaya.entregas.cuenta_destino_registrada";
     static final String ENTREGA_EN_ESPERA = "aportaya.entregas.entrega_en_espera";
     static final String PAGO_PEDIDO = "aportaya.entregas.desembolso_ordenado";
@@ -59,6 +61,8 @@ final class LecturaDeMovimientos {
                     case RETIRO_PAGADO ->
                         deDinero(deRetiro("EJECUTADO", cuerpo), "usuarioId", "transaccionId", cuerpo, agregado);
                     case RETIRO_RECHAZADO -> deDinero(deRetiro("FALLIDO", cuerpo), "usuarioId", null, cuerpo, agregado);
+                    case RECARGA_RECHAZADA -> LecturaDeRechazos.recarga(cuerpo, agregado);
+                    case ENTREGA_RECHAZADA -> LecturaDeRechazos.entrega(cuerpo, agregado);
                     case CUENTA_REGISTRADA ->
                         List.of(new Aviso(
                                 "CUENTA_DE_RETIRO_REGISTRADA",
@@ -73,7 +77,12 @@ final class LecturaDeMovimientos {
                         alNegocio(alNegocio, "CUENTA_DE_NEGOCIO_CAMBIADA", destinatariosDelNegocio(cuerpo), Map.of());
                         yield alNegocio;
                     }
-                    case APORTE_COMPENSADO -> deDinero("APORTE_RECHAZADO", "usuarioId", "pagoId", cuerpo, agregado);
+                    // El pago automatico reintenta cada dia y solo avisa el primer fallo y el ultimo: lo decide
+                    // aportes.
+                    case APORTE_COMPENSADO ->
+                        cuerpo.path("avisar").asBoolean(true)
+                                ? deDinero("APORTE_RECHAZADO", "usuarioId", "pagoId", cuerpo, agregado)
+                                : List.of();
                     case APORTE_REVERTIDO -> deDinero(deReversa(cuerpo), "usuarioId", "pagoId", cuerpo, agregado);
                     case ENTREGA_EN_ESPERA -> deLaEntrega("ENTREGA_EN_ESPERA", cuerpo);
                     case PAGO_PEDIDO -> deLaEntrega("ENTREGA_DESTRABADA", cuerpo);
@@ -138,8 +147,7 @@ final class LecturaDeMovimientos {
     }
 
     /** Sin persona (evento anterior al pacto, o una transferencia a la billetera de un socio) no hay a quien avisar: lista vacia. */
-    private static List<Aviso> deDinero(
-            String tipo, String titular, String comprobante, JsonNode cuerpo, UUID agregado) {
+    static List<Aviso> deDinero(String tipo, String titular, String comprobante, JsonNode cuerpo, UUID agregado) {
         if (cuerpo.path(titular).asText("").isBlank()) {
             return List.of();
         }
