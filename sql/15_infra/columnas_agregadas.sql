@@ -107,6 +107,8 @@ ALTER TABLE nucleo_financiero.bloqueo_saldo ADD COLUMN IF NOT EXISTS registrado_
 COMMENT ON COLUMN nucleo_financiero.bloqueo_saldo.registrado_por IS 'FK, NULL';
 ALTER TABLE nucleo_financiero.cierre_diario ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN nucleo_financiero.cierre_diario.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
+ALTER TABLE nucleo_financiero.cuenta_billetera ADD COLUMN IF NOT EXISTS nivel_desde TIMESTAMPTZ;
+COMMENT ON COLUMN nucleo_financiero.cuenta_billetera.nivel_desde IS 'NULL';
 ALTER TABLE nucleo_financiero.cuenta_billetera ADD COLUMN IF NOT EXISTS socio_comercial_id UUID;
 COMMENT ON COLUMN nucleo_financiero.cuenta_billetera.socio_comercial_id IS 'NULL, IDX, polimorfica';
 ALTER TABLE nucleo_financiero.instrumento_fondeo ADD COLUMN IF NOT EXISTS socio_comercial_id UUID;

@@ -8661,6 +8661,7 @@ Cuando el ratio baja de 1, el sistema entra en modo restringido de forma automá
 | `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
 | `estado` | VARCHAR(25) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(25), obligatoria, índice b-tree. | NINGUNA |
 | `nivel_debida_diligencia` | VARCHAR(15) | Atributo que representa nivel debida diligencia en el modelo de `cuenta_billetera`. | VARCHAR(15), obligatoria. | NINGUNA |
+| `nivel_desde` | TIMESTAMPTZ | Atributo que representa nivel desde en el modelo de `cuenta_billetera`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `saldo_disponible` | DECIMAL(16,2) | Atributo que representa saldo disponible en el modelo de `cuenta_billetera`. | DECIMAL(16,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `saldo_retenido` | DECIMAL(16,2) | Atributo que representa saldo retenido en el modelo de `cuenta_billetera`. | DECIMAL(16,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `saldo_total` | DECIMAL(16,2) | Atributo que representa saldo total en el modelo de `cuenta_billetera`. | DECIMAL(16,2), obligatoria, calculada por la base, no se escribe, sensibilidad financiero. | FINANCIERO |
