@@ -103,9 +103,3 @@ tasks.named<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("genera
     dependsOn(prepararContratoDelClienteDart)
     inputSpec.set(contratoDelClienteDart.map { it.asFile.toURI().toString() })
 }
-
-// B-04 (2026-12-01): modo barrido. `-Paportaya.pruebas.rol=svc_identidad` corre cada transaccion de las pruebas de
-// integracion con el rol real del servicio (RLS forzada) en vez del superusuario. Ver TransaccionesDePrueba.
-tasks.named<Test>("integrationTest") {
-    providers.gradleProperty("aportaya.pruebas.rol").orNull?.let { systemProperty("aportaya.pruebas.rol", it) }
-}

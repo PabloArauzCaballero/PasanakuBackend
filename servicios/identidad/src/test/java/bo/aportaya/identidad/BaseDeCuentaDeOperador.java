@@ -144,16 +144,19 @@ abstract class BaseDeCuentaDeOperador extends BaseDeCU09 {
     }
 
     protected void emitir(UUID operador, AlcanceDeCuenta alcance) {
-        transaccion.execute(e -> emisor.emitirYEnviar(
+        transaccion.execute(e -> TransaccionesDePrueba.comoOperador(
                 dsl,
-                operador,
-                alcance,
-                BitacoraDeCuenta.Accion.INVITACION_EMITIDA,
-                new BitacoraDeCuenta.Actor(UUID.randomUUID(), "BACKOFFICE", BitacoraDeCuenta.ORIGEN_PANEL),
-                "prueba",
                 UUID.randomUUID(),
-                "127.0.0.1",
-                "prueba"));
+                d -> emisor.emitirYEnviar(
+                        d,
+                        operador,
+                        alcance,
+                        BitacoraDeCuenta.Accion.INVITACION_EMITIDA,
+                        new BitacoraDeCuenta.Actor(UUID.randomUUID(), "BACKOFFICE", BitacoraDeCuenta.ORIGEN_PANEL),
+                        "prueba",
+                        UUID.randomUUID(),
+                        "127.0.0.1",
+                        "prueba")));
     }
 
     protected InvitacionesDeCuenta.Resultado completar(

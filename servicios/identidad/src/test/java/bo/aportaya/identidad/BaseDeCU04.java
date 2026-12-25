@@ -9,14 +9,13 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -41,19 +40,9 @@ abstract class BaseDeCU04 {
 
     @BeforeAll
     static void armar() {
-        String urlExterna = System.getenv("APORTAYA_TEST_DB_URL");
-        DataSource fuente;
-        if (urlExterna != null && !urlExterna.isBlank()) {
-            String usuario = System.getenv().getOrDefault("APORTAYA_TEST_DB_USER", "pasanaku");
-            String clave = System.getenv().getOrDefault("APORTAYA_TEST_DB_PASSWORD", "");
-            fuente = new DriverManagerDataSource(urlExterna, usuario, clave);
-        } else {
-            var contenedor = BaseDePrueba.contenedor();
-            fuente = new DriverManagerDataSource(
-                    contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
-        }
+        DataSource fuente = ComoElServicio.dueno();
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
+        transaccion = new TransactionTemplate(TransaccionesDePrueba.conRol("svc_identidad", fuente));
 
         Argon2Hasheador hasheador = new Argon2Hasheador("pimienta-de-prueba");
         hashDeLaClave = hasheador.hashear("clave-correcta".toCharArray());
@@ -90,7 +79,7 @@ abstract class BaseDeCU04 {
     protected String rechazaLaBase(String sql) {
         try {
             transaccion.execute(estado -> {
-                dsl.execute(sql);
+                TransaccionesDePrueba.comoDueno(dsl).execute(sql);
                 estado.setRollbackOnly();
                 return null;
             });

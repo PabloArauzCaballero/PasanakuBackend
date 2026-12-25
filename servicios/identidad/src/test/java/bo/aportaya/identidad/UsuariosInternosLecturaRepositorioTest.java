@@ -9,20 +9,20 @@ import bo.aportaya.identidad.infraestructura.UsuariosInternosRepositorio;
 import bo.aportaya.identidad.web.generado.modelo.EntradaAltaUsuarioInterno;
 import bo.aportaya.identidad.web.generado.modelo.UsuarioInternoDetalle;
 import bo.aportaya.identidad.web.generado.modelo.UsuarioInternoResumen;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import javax.sql.DataSource;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -42,10 +42,9 @@ class UsuariosInternosLecturaRepositorioTest {
 
     @BeforeAll
     static void preparar() {
-        var pg = BaseDePrueba.contenedor();
-        var ds = new DriverManagerDataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword());
+        DataSource ds = ComoElServicio.dueno();
         dsl = DSL.using(new TransactionAwareDataSourceProxy(ds), SQLDialect.POSTGRES);
-        tx = new TransactionTemplate(TransaccionesDePrueba.gestor(ds));
+        tx = new TransactionTemplate(TransaccionesDePrueba.conRol("svc_identidad", ds));
         fixtura = new FixturaDeIdentidad(dsl);
         var accesos = new AccesosRepositorio();
         repositorio = new UsuariosInternosRepositorio(accesos, new RolesYPermisosRepositorio(accesos));
@@ -77,7 +76,8 @@ class UsuariosInternosLecturaRepositorioTest {
             assertThat(consultar(sinBloqueo).getMotivoBloqueo()).isNull();
         }
 
-        var lista = tx.execute(s -> repositorio.listar(dsl, filtro(rol, 10, null, null), AHORA));
+        var lista = tx.execute(s -> TransaccionesDePrueba.comoOperador(
+                dsl, UUID.randomUUID(), d -> repositorio.listar(d, filtro(rol, 10, null, null), AHORA)));
         assertThat(lista)
                 .filteredOn(u -> u.getUsuarioId().equals(temporal))
                 .singleElement()
@@ -109,11 +109,13 @@ class UsuariosInternosLecturaRepositorioTest {
                 List.of(alta(rol).getId(), alta(rol).getId(), alta(rol).getId());
         alta(rolNuevo()); // de otro rol: el filtro por rol la deja afuera aunque tenga la misma fecha
 
-        List<UsuarioInternoResumen> primera =
-                tx.execute(s -> repositorio.listar(dsl, filtro(rol, 2, null, null), AHORA));
+        List<UsuarioInternoResumen> primera = tx.execute(s -> TransaccionesDePrueba.comoOperador(
+                dsl, UUID.randomUUID(), d -> repositorio.listar(d, filtro(rol, 2, null, null), AHORA)));
         UsuarioInternoResumen ultima = primera.get(primera.size() - 1);
-        List<UsuarioInternoResumen> segunda =
-                tx.execute(s -> repositorio.listar(dsl, filtro(rol, 2, ultima.getCreadoEn(), ultima.getId()), AHORA));
+        List<UsuarioInternoResumen> segunda = tx.execute(s -> TransaccionesDePrueba.comoOperador(
+                dsl,
+                UUID.randomUUID(),
+                d -> repositorio.listar(d, filtro(rol, 2, ultima.getCreadoEn(), ultima.getId()), AHORA)));
 
         assertThat(primera).hasSize(2);
         assertThat(segunda).hasSize(1);
@@ -133,7 +135,9 @@ class UsuariosInternosLecturaRepositorioTest {
     }
 
     private static UsuarioInternoDetalle consultar(UUID usuarioId) {
-        return tx.execute(s -> repositorio.consultar(dsl, usuarioId, AHORA)).orElseThrow();
+        return tx.execute(s -> TransaccionesDePrueba.comoOperador(
+                        dsl, UUID.randomUUID(), d -> repositorio.consultar(d, usuarioId, AHORA)))
+                .orElseThrow();
     }
 
     private static void bloquear(UUID usuarioId, String motivo, OffsetDateTime hasta, OffsetDateTime liberadaEn) {
@@ -167,7 +171,8 @@ class UsuariosInternosLecturaRepositorioTest {
                 "Sistemas",
                 "Operador de pruebas",
                 rol);
-        return tx.execute(s -> repositorio.crear(dsl, entrada, otorgante, AHORA));
+        return tx.execute(s -> TransaccionesDePrueba.comoOperador(
+                dsl, otorgante, d -> repositorio.crear(d, entrada, otorgante, AHORA)));
     }
 
     private static String sufijo() {

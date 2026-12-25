@@ -12,17 +12,17 @@ import bo.aportaya.identidad.dominio.ResultadoConfirmacionCorreo;
 import bo.aportaya.identidad.dominio.puertos.ExpedienteEnKyc;
 import bo.aportaya.identidad.infraestructura.BorradorOnboardingRepositorio;
 import bo.aportaya.identidad.infraestructura.BorradorOnboardingRepositorio.UsuarioIncompleto;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
+import javax.sql.DataSource;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -42,28 +42,36 @@ class BorradorOnboardingRepositorioTest {
 
     @BeforeAll
     static void preparar() {
-        var pg = BaseDePrueba.contenedor();
-        var ds = new DriverManagerDataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword());
+        DataSource ds = ComoElServicio.dueno();
         dsl = DSL.using(new TransactionAwareDataSourceProxy(ds), SQLDialect.POSTGRES);
-        tx = new TransactionTemplate(TransaccionesDePrueba.gestor(ds));
+        tx = new TransactionTemplate(TransaccionesDePrueba.conRol("svc_identidad", ds));
     }
 
     /** Una cuenta INCOMPLETO_KYC sintetica (datos inventados para la prueba). */
     private static String cuentaIncompleta() {
         UUID id = UUID.randomUUID();
         String correo = "incompleto-" + id + "@example.com";
-        tx.execute(s -> dsl.execute(
-                "INSERT INTO identidad.usuario (id, codigo_publico, nombres, apellidos, telefono_e164, correo, fecha_nacimiento, estado, nivel_kyc, idioma, zona_horaria, fecha_registro) VALUES (?, ?, 'Incompleto', 'KYC', ?, ?, DATE '1995-01-01', 'INCOMPLETO_KYC', 'BASICO', 'es', 'America/La_Paz', now())",
-                id,
-                "AY-" + id.toString().substring(0, 8),
-                TelefonosDePrueba.unico(),
-                correo));
+        tx.execute(s -> TransaccionesDePrueba.comoDueno(dsl)
+                .execute(
+                        "INSERT INTO identidad.usuario (id, codigo_publico, nombres, apellidos, telefono_e164, correo, fecha_nacimiento, estado, nivel_kyc, idioma, zona_horaria, fecha_registro) VALUES (?, ?, 'Incompleto', 'KYC', ?, ?, DATE '1995-01-01', 'INCOMPLETO_KYC', 'BASICO', 'es', 'America/La_Paz', now())",
+                        id,
+                        "AY-" + id.toString().substring(0, 8),
+                        TelefonosDePrueba.unico(),
+                        correo));
         return correo;
+    }
+
+    /** La sesion con la que el alta confirma un correo: todavia no hay cuenta de nadie. */
+    private static bo.aportaya.plataforma.dominio.ContextoSesion sistema() {
+        return bo.aportaya.plataforma.dominio.ContextoSesion.deSistema(
+                UUID.randomUUID(),
+                new bo.aportaya.plataforma.dominio.Traza(UUID.randomUUID().toString()));
     }
 
     /** La confirmacion con el codigo ya consumido: la transaccion del codigo se dobla, lo que se prueba es lo de despues. */
     private static ResultadoConfirmacionCorreo confirmar(String correo, ExpedienteEnKyc kyc) {
-        Optional<UsuarioIncompleto> incompleto = tx.execute(s -> repositorio.usuarioIncompleto(dsl, correo));
+        Optional<UsuarioIncompleto> incompleto = tx.execute(s -> new bo.aportaya.plataforma.datos.Datos(dsl)
+                .conContexto(sistema(), d -> repositorio.usuarioIncompleto(d, correo)));
         var consumo = mock(ConsumoDelCodigoDeCorreo.class);
         when(consumo.ejecutar(any(), any(), any(), any(), any(), any()))
                 .thenReturn(new bo.aportaya.identidad.infraestructura.VerificacionCorreoRepositorio.Confirmacion(

@@ -34,7 +34,8 @@ class CU08CodigosDeRolVigentesTest extends BaseDeCU08 {
         transaccion.execute(
                 e -> revocar.ejecutar(revocada.asignacionId(), "prueba", true, comoAdministrador(administrador)));
 
-        var codigos = transaccion.execute(e -> accesos.codigosDeRolesVigentes(dsl, operador, OffsetDateTime.now()));
+        var codigos = transaccion.execute(e -> TransaccionesDePrueba.comoOperador(
+                dsl, administrador, d -> accesos.codigosDeRolesVigentes(d, operador, OffsetDateTime.now())));
 
         assertThat(codigos).contains("CODVIG1").doesNotContain("CODREV1");
     }

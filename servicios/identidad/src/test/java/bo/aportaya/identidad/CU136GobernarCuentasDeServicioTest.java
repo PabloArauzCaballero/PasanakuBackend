@@ -246,4 +246,18 @@ class CU136GobernarCuentasDeServicioTest extends BaseDeGobiernoCU08 {
                     .isEqualTo(0);
         });
     }
+
+    @Test
+    @DisplayName(
+            "Dada una cuenta registrada · Cuando el personal lista las cuentas de servicio · Entonces la ve · Y una sesion de"
+                    + " participante no ve ninguna")
+    void elListadoEsDelPersonal() {
+        enTransaccionQueSeDeshace(() -> {
+            UUID actor = operador();
+            UUID cuenta = registrar(actor, cuentaAprovisionada()).cuentaId();
+
+            assertThat(casoDeUso.listar(como(actor))).extracting(r -> r.id()).contains(cuenta);
+            assertThat(casoDeUso.listar(comoParticipante())).isEmpty();
+        });
+    }
 }

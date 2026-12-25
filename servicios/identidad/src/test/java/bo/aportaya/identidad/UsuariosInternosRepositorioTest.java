@@ -11,17 +11,17 @@ import bo.aportaya.identidad.infraestructura.RolesYPermisosRepositorio;
 import bo.aportaya.identidad.infraestructura.UsuariosInternosRepositorio;
 import bo.aportaya.identidad.web.generado.modelo.EntradaAltaUsuarioInterno;
 import bo.aportaya.identidad.web.generado.modelo.UsuarioInternoDetalle;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
+import javax.sql.DataSource;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -46,10 +46,9 @@ class UsuariosInternosRepositorioTest {
 
     @BeforeAll
     static void preparar() {
-        var pg = BaseDePrueba.contenedor();
-        var ds = new DriverManagerDataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword());
+        DataSource ds = ComoElServicio.dueno();
         dsl = DSL.using(new TransactionAwareDataSourceProxy(ds), SQLDialect.POSTGRES);
-        tx = new TransactionTemplate(TransaccionesDePrueba.gestor(ds));
+        tx = new TransactionTemplate(TransaccionesDePrueba.conRol("svc_identidad", ds));
         fixtura = new FixturaDeIdentidad(dsl);
         var accesos = new AccesosRepositorio();
         hasheador = new Argon2Hasheador("pimienta-de-prueba");
@@ -81,7 +80,8 @@ class UsuariosInternosRepositorioTest {
         String rol = "ROL_" + sufijo.toUpperCase();
         fixtura.rolGlobal(rol);
 
-        UsuarioInternoDetalle detalle = tx.execute(s -> repositorio.crear(dsl, entrada(sufijo, rol), otorgante, AHORA));
+        UsuarioInternoDetalle detalle = tx.execute(s -> TransaccionesDePrueba.comoOperador(
+                dsl, otorgante, d -> repositorio.crear(d, entrada(sufijo, rol), otorgante, AHORA)));
 
         assertThat(detalle).isNotNull();
         assertThat(detalle.getRoles()).containsExactly(rol);
@@ -110,10 +110,14 @@ class UsuariosInternosRepositorioTest {
         String sufijo = UUID.randomUUID().toString().substring(0, 8);
         String rol = "ROL_" + sufijo.toUpperCase();
         fixtura.rolGlobal(rol);
-        UsuarioInternoDetalle detalle = tx.execute(s -> repositorio.crear(dsl, entrada(sufijo, rol), otorgante, AHORA));
+        UsuarioInternoDetalle detalle = tx.execute(s -> TransaccionesDePrueba.comoOperador(
+                dsl, otorgante, d -> repositorio.crear(d, entrada(sufijo, rol), otorgante, AHORA)));
 
-        var lista = tx.execute(s -> repositorio.listar(
-                dsl, new FiltroDeUsuariosInternos(null, null, "prueba." + sufijo, 50, null, null), AHORA));
+        var lista = tx.execute(s -> TransaccionesDePrueba.comoOperador(
+                dsl,
+                otorgante,
+                d -> repositorio.listar(
+                        d, new FiltroDeUsuariosInternos(null, null, "prueba." + sufijo, 50, null, null), AHORA)));
 
         assertThat(lista).hasSize(1);
         assertThat(lista.get(0).getUsuarioId()).isEqualTo(detalle.getUsuarioId());
@@ -127,16 +131,19 @@ class UsuariosInternosRepositorioTest {
         fixtura.rolGlobal(rol);
         String sufijoActivo = UUID.randomUUID().toString().substring(0, 8);
         String sufijoSuspendido = UUID.randomUUID().toString().substring(0, 8);
-        UUID activo = tx.execute(s -> repositorio.crear(dsl, entrada(sufijoActivo, rol), otorgante, AHORA))
+        UUID activo = tx.execute(s -> TransaccionesDePrueba.comoOperador(
+                        dsl, otorgante, d -> repositorio.crear(d, entrada(sufijoActivo, rol), otorgante, AHORA)))
                 .getUsuarioId();
-        UUID suspendido = tx.execute(s -> repositorio.crear(dsl, entrada(sufijoSuspendido, rol), otorgante, AHORA))
+        UUID suspendido = tx.execute(s -> TransaccionesDePrueba.comoOperador(
+                        dsl, otorgante, d -> repositorio.crear(d, entrada(sufijoSuspendido, rol), otorgante, AHORA)))
                 .getUsuarioId();
         dsl.execute("UPDATE identidad.usuario SET estado = 'SUSPENDIDO' WHERE id = ?", suspendido);
         UUID cliente = fixtura.usuario(telefonoUnico());
         UUID inventado = UUID.randomUUID();
 
-        var nombres = tx.execute(s -> new NombresDeUsuariosInternosRepositorio()
-                .activos(dsl, List.of(activo, suspendido, cliente, inventado)));
+        var nombres = tx.execute(
+                s -> TransaccionesDePrueba.comoOperador(dsl, otorgante, d -> new NombresDeUsuariosInternosRepositorio()
+                        .activos(d, List.of(activo, suspendido, cliente, inventado))));
 
         assertThat(nombres).containsOnlyKeys(activo);
         assertThat(nombres.get(activo).nombres()).isEqualTo("Prueba");
