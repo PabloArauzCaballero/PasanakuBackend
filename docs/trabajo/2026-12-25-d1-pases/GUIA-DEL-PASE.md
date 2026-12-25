@@ -30,7 +30,8 @@ Quien opere TEST: **no aprobar reembolsos de cuotas en grupos que ya entregaron*
 - [ ] La comprobación «piezas del segundo factor», abajo, dice `SEGUIR`.
 - [ ] El paquete de E11 (`-h9`, `-h12` y `-h14`, en un solo PR) está en el pase. #1048 ya está en `dev`, y sin ese paquete cada retiro de un integrante deja plata en la billetera del grupo. Si falta, no empezar.
 - [ ] La rama `-h4` de E2 está en el pase (ver el aviso de arriba). #1056 sola no alcanza para #1052.
-- [ ] El APK nuevo sale junto con el servidor (#1056).
+- [ ] **Tanda visual (condición 202), decisión del usuario: «Visuales antes de TEST».** V1, V2 y V3 están en `dev`; sus pantallas se miraron en 360, 412 y 768, en claro y en oscuro; y no queda abierto ningún P0 ni P1 visual o de ergonomía. Lo confirman por escrito R1, R2 y R6. Si falta algo, **no empezar**.
+- [ ] El APK nuevo sale junto con el servidor (#1056). Tiene que traer la tanda visual: el paso 5 comprueba que se haya construido desde el mismo commit que se despliega.
 - [ ] **Bloque de la cuota, las tres juntas o ninguna:** #1052, la rama `-h7` de E17 (trae #1059 y #1060) y la app `-h4` de E2. Con solo una parte, nadie puede pagar su cuota desde la app.
 - [ ] `python3 -I scripts/test_listar_topicos.py`, sobre el commit exacto del pase, termina en `OK` (condición 144). Si no, **no empezar**.
 - [ ] **Memoria de `identidad` (condición 171):** #1136 y el cambio de E17 están **los dos** en el pase. Si falta uno, no empezar.
