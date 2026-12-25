@@ -7,6 +7,7 @@ import bo.aportaya.identidad.aplicacion.BitacoraDeCuenta;
 import bo.aportaya.identidad.aplicacion.RecuperacionesDeAcceso;
 import bo.aportaya.identidad.aplicacion.ReglasDeGobierno;
 import bo.aportaya.identidad.dominio.puertos.EvidenciaDeStepUp;
+import bo.aportaya.identidad.infraestructura.CredencialRepositorio;
 import bo.aportaya.identidad.infraestructura.EvidenciaStepUpConsumidaRepositorio;
 import bo.aportaya.identidad.infraestructura.RecuperacionesRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -52,6 +53,8 @@ class CU09RecuperacionConRolRealTest extends BaseDeCuentaDeOperador {
                 new BitacoraDeCuenta(new Outbox("identidad")),
                 new ReglasDeGobierno(firmaDoble, datos),
                 Reloj.delSistema(),
+                new CredencialRepositorio(),
+                Duration.ofHours(72),
                 Duration.ofHours(24),
                 Duration.ofDays(7),
                 25,

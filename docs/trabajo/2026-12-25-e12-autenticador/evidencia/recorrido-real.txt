@@ -1,0 +1,40 @@
+Entorno: jar de identidad con perfil `local` y sin entorno descartable, PostgreSQL 16 recien sembrado, conexion como
+svc_identidad, Kafka 3.8 local y el backoffice en Chromium. Gmail es un doble local: un proxy con certificado propio que
+responde por oauth2.googleapis.com y gmail.googleapis.com. No salio ningun correo real. Dominio reservado `correo.example`.
+
+1. Sin URL_BACKOFFICE
+   exit=1 · aportaya.acceso.url-backoffice (URL_BACKOFFICE) es obligatoria: sin ella la invitacion del operador sale con un enlace roto.
+2. Siembra `*=persona@correo.example`
+   Gmail caido (503)          siembra de operadores: {CORREO_NO_SALIO=35}   correos: 0  · usuarios: 35
+   Gmail de vuelta, reinicio  siembra de operadores: {REINTENTADO=35}       correos: 35 · usuarios: 35
+   otro reinicio              siembra de operadores: {YA_EXISTIA=35}        correos: 35 · usuarios: 35
+   contrasenas guardadas: 0 · lineas del registro con un correo o un token: 0
+3. TESORERIA y SUPER_ADMIN, desde el enlace del correo
+   OK  invitacion: clave, QR, autenticador activo y 10 codigos de respaldo
+   OK  el enlace no sirve otra vez: 422
+   OK  ingreso con clave (SUPER_ADMIN: ademas el codigo del correo) y autenticador
+   OK  ingreso con un codigo de respaldo
+   OK  el mismo codigo de respaldo se rechaza
+4. Cuenta con clave y sin autenticador (se borraron sus filas de factor_mfa)
+   OK  autenticador activado desde el ingreso, sin sesion previa
+   OK  ingresa con su autenticador
+       /usuarios-internos: con sesion 200 · con permiso 401
+       /sesion/factores/totp: con sesion 200 · con permiso 401
+   OK  el permiso ya usado se rechaza: 422
+5. Ficha del usuario interno con «Invitacion por correo»: 3 anchos x 2 temas, sin desborde.
+
+6. Recuperacion con otra persona (CU-196), desde las pantallas, con `notificaciones` y Kafka levantados
+   OK  rotar con un codigo de respaldo se rechaza: 400
+   OK  pedido desde «No puedo entrar»
+   OK  otra persona aprueba con su segundo factor
+   OK  la sesion abierta del titular deja de servir
+       (se adelantan las 24 h en la base)
+   OK  autenticador nuevo activado con el enlace y la clave actual
+   OK  entra con el autenticador nuevo
+       accion sensible -> 422 AP-CU04-11 · cambiarlo otra vez -> 422 AP-CU04-11
+7. Avisos de seguridad: FAIL. identidad los emite y Kafka los entrega, pero notificaciones los suprime:
+   notificaciones.notificacion_suprimida · «El CORREO del destinatario no esta verificado.» · 152 de 152, 0 envios
+
+Defecto encontrado aca y corregido: la politica ENROLAMIENTO_FACTOR regia desde el 25/12 a medianoche de Bolivia y alla
+todavia era 24. El paso 4 respondia 500. Las pruebas no lo veian porque cargan su propia politica.
+Los pasos 1 a 3 corrieron sin Kafka; el 4 se repitio con Kafka porque sin el toda ruta con sesion responde 401.

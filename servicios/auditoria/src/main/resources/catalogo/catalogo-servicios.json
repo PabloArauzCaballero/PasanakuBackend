@@ -330,7 +330,7 @@
         "titulo": "identidad",
         "version": "2.8.0",
         "descripcion": "Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 67
+        "rutas": 69
       },
       "fuentes": {
         "contrato": "openapi info",
