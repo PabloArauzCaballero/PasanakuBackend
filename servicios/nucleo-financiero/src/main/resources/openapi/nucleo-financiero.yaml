@@ -42,7 +42,8 @@
 #   AP-CU12-13  NEGOCIO_NO_HABILITADO · el negocio del QR no existe o no esta ACTIVO (2.2.0)
 #   AP-CU12-15  SEGUNDO_FACTOR_REQUERIDO · pagarQr sin evidenciaMfa: no se paga (3.0.0)
 #   AP-CU12-16  SEGUNDO_FACTOR_INVALIDO · la evidencia vencio, se uso, o confirma otra cosa: no se paga (3.0.0)
-#   AP-CU12-14  REPARTO_NO_VERIFICABLE · tarifas no informo la comision del pago al negocio: no se paga (2.2.0)
+#   AP-CU12-14  REPARTO_NO_VERIFICABLE · tarifas no informo la comision del pago al negocio y no hay un pago hecho con esa clave (2.2.0).
+#                                            No afirma que no se cobro: reintentar con la MISMA clave devuelve el comprobante si ya se hizo
 #   AP-CU10-09  RECARGA_NO_ENCONTRADA · 404 de verRecarga: la orden no existe o no es de quien pregunta (1.11.0)
 #   AP-CU10-10  CURSOR_INCOMPLETO    · listarRecargas: despuesDeFecha y despuesDeId van juntos o ninguno (1.12.0)
 #   AP-CU11-16  RETIRO_NO_ENCONTRADO · 404 de consultarRetiro: la orden no existe (1.6.0, EJEC10)

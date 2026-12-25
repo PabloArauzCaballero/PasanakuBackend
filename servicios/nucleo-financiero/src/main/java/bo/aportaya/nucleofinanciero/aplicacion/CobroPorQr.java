@@ -95,7 +95,7 @@ public class CobroPorQr {
                 BITACORA.warn("CU-12 negocio no verificable: socio={} causa={}", socioId, nv.causa());
                 throw new ErrorDeNegocio(
                         CodigoError.de(12, 12),
-                        "No pudimos confirmar el negocio en este momento. No se te cobro nada: volve a intentar.");
+                        "No pudimos confirmar el negocio en este momento. Volve a intentar en un momento.");
             }
         };
     }

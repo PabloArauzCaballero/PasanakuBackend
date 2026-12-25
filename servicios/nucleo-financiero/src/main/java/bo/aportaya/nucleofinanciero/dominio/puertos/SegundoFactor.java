@@ -48,6 +48,17 @@ public interface SegundoFactor {
         return Optional.empty();
     }
 
+    /**
+     * Lo mismo para un retiro, con su convivencia ({@code aportaya.retiro.exigir-step-up-ligado}). Por omision delega en {@link
+     * #verificadoPara}: un doble que no firma nada no tiene que gastar.
+     */
+    default Optional<Evidencia> evidenciaDeRetiro(
+            UUID usuarioId, String factor, bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro ligadura) {
+        return verificadoPara(usuarioId, factor, ligadura)
+                ? Optional.of(new Evidencia(Optional.empty()))
+                : Optional.empty();
+    }
+
     /** @param jti lo que se marca como usado; vacio solo en el doble de desarrollo, que no firma nada. */
     record Evidencia(Optional<UUID> jti) {}
 }

@@ -7,7 +7,6 @@ import bo.aportaya.nucleofinanciero.aplicacion.CuentaPropia;
 import bo.aportaya.nucleofinanciero.aplicacion.OrdenesExistentes;
 import bo.aportaya.nucleofinanciero.aplicacion.RecargasConProveedor;
 import bo.aportaya.nucleofinanciero.aplicacion.SolicitudDeRecarga;
-import bo.aportaya.nucleofinanciero.dominio.puertos.SegundoFactor;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.CobroQrRecarga;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.CuentaDeLaSesion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaCotizacionOperacion;
@@ -44,11 +43,12 @@ import org.springframework.stereotype.Component;
 class FondeoDeLaBilletera {
 
     private final RecargasConProveedor recargas;
-    private final CU11RetirarSaldo cu11;
+    private final org.springframework.beans.factory.ObjectProvider<
+                    bo.aportaya.nucleofinanciero.aplicacion.RetiroConfirmado>
+            retiros;
     private final CotizarOperacion cotizaciones;
     private final CuentaPropia cuentaPropia;
     private final OrdenesExistentes existentes;
-    private final SegundoFactor segundoFactor;
     private final org.springframework.beans.factory.ObjectProvider<
                     bo.aportaya.nucleofinanciero.aplicacion.PreparacionDeRetiro>
             preparacion;
@@ -59,11 +59,11 @@ class FondeoDeLaBilletera {
     @SuppressWarnings("checkstyle:ParameterNumber")
     FondeoDeLaBilletera(
             RecargasConProveedor recargas,
-            CU11RetirarSaldo cu11,
+            org.springframework.beans.factory.ObjectProvider<bo.aportaya.nucleofinanciero.aplicacion.RetiroConfirmado>
+                    retiros,
             CotizarOperacion cotizaciones,
             CuentaPropia cuentaPropia,
             OrdenesExistentes existentes,
-            SegundoFactor segundoFactor,
             org.springframework.beans.factory.ObjectProvider<
                             bo.aportaya.nucleofinanciero.aplicacion.PreparacionDeRetiro>
                     preparacion,
@@ -72,11 +72,10 @@ class FondeoDeLaBilletera {
         this.consultarRetiro = consultarRetiro;
         this.peticion = peticion;
         this.recargas = recargas;
-        this.cu11 = cu11;
+        this.retiros = retiros;
         this.cotizaciones = cotizaciones;
         this.cuentaPropia = cuentaPropia;
         this.existentes = existentes;
-        this.segundoFactor = segundoFactor;
         this.preparacion = preparacion;
     }
 
@@ -176,26 +175,19 @@ class FondeoDeLaBilletera {
                 yaPedido);
 
         String evidencia = cuerpo.getEvidenciaMfa() != null ? cuerpo.getEvidenciaMfa() : cuerpo.getFactorMfa();
-        var salida = cu11.solicitar(
-                new CU11RetirarSaldo.EntradaRetiro(
-                        clave.toString(),
-                        cuerpo.getCuentaBilleteraId(),
-                        monto,
-                        costo.costo(),
-                        cuerpo.getInstrumentoDestinoId(),
-                        // F1.L4.M17: la evidencia confirma ESTE retiro (cuenta, destino, monto, moneda y clave), no
-                        // cualquiera.
-                        segundoFactor.verificadoPara(
-                                ctx.usuarioId(),
-                                evidencia,
-                                new bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro(
-                                        cuerpo.getCuentaBilleteraId(),
-                                        cuerpo.getInstrumentoDestinoId(),
-                                        monto,
-                                        clave.toString())),
-                        evidencia != null && !evidencia.isBlank(),
-                        costo.cotizacionId()),
-                ctx);
+        var salida = retiros.getObject()
+                .solicitar(
+                        new CU11RetirarSaldo.EntradaRetiro(
+                                clave.toString(),
+                                cuerpo.getCuentaBilleteraId(),
+                                monto,
+                                costo.costo(),
+                                cuerpo.getInstrumentoDestinoId(),
+                                false,
+                                false,
+                                costo.cotizacionId()),
+                        evidencia,
+                        ctx);
 
         var respuesta = new SalidaRetiro();
         respuesta.setOrdenRetiroId(salida.ordenRetiroId());

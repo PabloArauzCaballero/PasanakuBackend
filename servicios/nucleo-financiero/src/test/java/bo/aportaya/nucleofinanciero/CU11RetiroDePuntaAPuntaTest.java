@@ -1,6 +1,8 @@
 package bo.aportaya.nucleofinanciero;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion;
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion.EntradaReverso;
@@ -30,7 +32,7 @@ class CU11RetiroDePuntaAPuntaTest extends BaseConRolReal {
     private Http simular(UUID quien, UUID orden, String resultado) {
         return enviar(
                 quien,
-                "/pagos-de-prueba/retiros/" + orden + "/desembolso",
+                post("/pagos-de-prueba/retiros/" + orden + "/desembolso"),
                 UUID.randomUUID(),
                 "{\"resultado\":\"" + resultado + "\"}");
     }
@@ -68,8 +70,8 @@ class CU11RetiroDePuntaAPuntaTest extends BaseConRolReal {
 
         assertThat(despacho.correr(sistema()).enProceso()).isEqualTo(1);
         assertThat(despacho.correr(sistema()).enProceso()).isEqualTo(1);
-        var enCamino =
-                pedir(persona, "/billetera/" + billetera + "/retiros/" + orden).json();
+        var enCamino = pedir(persona, get("/billetera/" + billetera + "/retiros/" + orden))
+                .json();
         assertThat(enCamino.path("estado").asText()).isEqualTo("EN_PROCESO");
         assertThat(enCamino.has("resueltoEn") && !enCamino.path("resueltoEn").isNull())
                 .isFalse();
@@ -140,7 +142,8 @@ class CU11RetiroDePuntaAPuntaTest extends BaseConRolReal {
         UUID otra = fixtura.usuario();
         UUID billeteraDeOtra = fixtura.billetera(otra, "ESTANDAR", BigDecimal.ZERO);
 
-        assertThat(pedir(otra, "/billetera/" + billetera + "/retiros").estado()).isEqualTo(404);
+        assertThat(pedir(otra, get("/billetera/" + billetera + "/retiros")).estado())
+                .isEqualTo(404);
         assertThat(pedir(otra, "/billetera/" + billetera + "/retiros/" + orden).estado())
                 .isEqualTo(404);
         assertThat(pedir(otra, "/billetera/" + billeteraDeOtra + "/retiros/" + orden)

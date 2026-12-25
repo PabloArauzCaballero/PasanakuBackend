@@ -111,12 +111,28 @@ public class PagarANegocioPorQr {
             return ReglasDeQr.importeConfirmado(qr, entrada);
         }));
         UUID pagoId = pagoDe(ctx, entrada);
-        Dinero comision = tarifas.costoDe(ORIGEN, pagoId, importe, "comision-" + pagoId)
+        Optional<Dinero> comision = tarifas.costoDe(ORIGEN, pagoId, importe, ClaveDeComision.de(pagoId));
+        if (comision.isEmpty()) {
+            return hechoPorOtroEnvio(qrId, entrada, ctx);
+        }
+        return transaccion.execute(
+                t -> datos.conContexto(ctx, dsl -> escribir(dsl, qrId, pagoId, comision.get(), entrada, permiso, ctx)));
+    }
+
+    /**
+     * Sin comision no se paga, pero otro envio del MISMO pago pudo haberlo hecho: si ya esta, se devuelve su comprobante.
+     * Y si no esta, tampoco se afirma que no se cobro: el otro puede estar por escribir.
+     */
+    private ComprobanteQr hechoPorOtroEnvio(UUID qrId, EntradaPagoQr entrada, ContextoSesion ctx) {
+        return transaccion
+                .execute(t -> datos.conContexto(ctx, dsl -> {
+                    libro.bloquearIdempotencia(dsl, Optional.of(ctx.usuarioId()), ORIGEN, entrada.claveIdempotencia());
+                    return previo(dsl, qrs.ver(dsl, qrId).orElseThrow(QrInterno::noValido), entrada, ctx);
+                }))
                 .orElseThrow(() -> new ErrorDeNegocio(
                         CodigoError.de(12, 14),
-                        "No pudimos completar el pago en este momento. No se te cobro nada: volve a intentar."));
-        return transaccion.execute(
-                t -> datos.conContexto(ctx, dsl -> escribir(dsl, qrId, pagoId, comision, entrada, permiso, ctx)));
+                        "Todavia no pudimos confirmar tu pago. Volve a intentar: si ya se hizo, vas a ver el mismo"
+                                + " comprobante y no se cobra de nuevo."));
     }
 
     private ComprobanteQr escribir(

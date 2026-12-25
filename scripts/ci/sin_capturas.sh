@@ -61,6 +61,17 @@ NUEVAS="$(git diff --no-renames --name-only --diff-filter=A -z "$BASE" HEAD \
   | grep -vE "$EXCEPCION_MAESTROS" \
   | grep -vE "$EXCEPCION_MARCA" || true)"
 
+# PROMOCIÓN (trabajo 2026-12-25-promocion-dev-a-main, H1.S1.M5): en un PR a `test` o a `main`, la base es la rama
+# destino y todo lo que dev ya tiene aparece como "agregado" (PR #972: 328 capturas versionadas en dev entre
+# 2026-10-10 y 2026-12-03, antes del guard). Una captura que YA está en la punta de origin/dev no es nueva: entró a
+# dev por este mismo guard o es preexistente. Solo se descuentan rutas presentes en origin/dev; una captura que dev
+# no tiene sigue fallando. En un PR a dev el filtro no cambia nada (lo que está en dev no figura como agregado).
+REF_DEV="origin/dev"
+if [ -n "$NUEVAS" ] && [ "$REF" != "$REF_DEV" ] && git rev-parse --verify --quiet "${REF_DEV}^{commit}" >/dev/null; then
+  EN_DEV="$(git ls-tree -r --name-only -z "$REF_DEV" | tr '\0' '\n')"
+  NUEVAS="$(printf '%s\n' "$NUEVAS" | grep -vxF -f <(printf '%s\n' "$EN_DEV") || true)"
+fi
+
 if [ -n "$NUEVAS" ]; then
   CANTIDAD="$(printf '%s\n' "$NUEVAS" | wc -l | tr -d ' ')"
   echo "sin_capturas: el cambio agrega ${CANTIDAD} captura(s) o video(s) respecto de merge-base(HEAD, ${REF}) = ${BASE}:" >&2

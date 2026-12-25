@@ -20,6 +20,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /**
  * El servicio entero, por HTTP, como corre en TEST: perfil {@code local}, conectado a PostgreSQL con el rol REAL ({@code SET
@@ -37,8 +38,7 @@ import org.springframework.test.web.servlet.MockMvc;
             "aportaya.socios.publicidad.timeout=PT0.5S",
             "aportaya.socios.publicidad.credencial-servicio=token-de-servicio-sintetico",
             // El circuito se prueba aparte: aca los fallos de un caso no pueden cerrarle la puerta al siguiente.
-            "aportaya.resiliencia.circuito.ventana=100000",
-            "resilience4j.circuitbreaker.instances.cotizador.minimum-number-of-calls=100000"
+            "aportaya.resiliencia.circuito.ventana=100000"
         })
 @AutoConfigureMockMvc
 @ActiveProfiles("local")
@@ -75,10 +75,16 @@ abstract class BaseConRolReal extends BaseDeBilletera {
         registro.add("URL_TARIFAS", otros::url);
     }
 
+    @Autowired
+    private io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry circuitos;
+
     @BeforeEach
     void escenario() {
+        // Los errores que simula un caso no pueden dejarle la puerta cerrada (30 s) al siguiente.
+        circuitos.getAllCircuitBreakers().forEach(io.github.resilience4j.circuitbreaker.CircuitBreaker::reset);
         otros.respuestas.clear();
         otros.pedidos.clear();
+        otros.cotizaciones.clear();
         otros.tarifaGratuita();
         EscenarioDeRetiro.catalogo();
         persona = fixtura.usuario();
@@ -152,9 +158,14 @@ abstract class BaseConRolReal extends BaseDeBilletera {
     }
 
     Http enviar(UUID quien, String ruta, UUID clave, String cuerpo, String... permisos) {
+        return enviar(quien, post(ruta), clave, cuerpo, permisos);
+    }
+
+    /** Con la ruta a la vista en la prueba: asi `scripts/verificar_rol_real.py` (ADR-093) reconoce que operacion prueba. */
+    Http enviar(UUID quien, MockHttpServletRequestBuilder operacion, UUID clave, String cuerpo, String... permisos) {
         String[] con = permisos.length == 0 ? new String[] {"BILLETERA_OPERAR", "BILLETERA_VER"} : permisos;
         try {
-            var pedido = post(ruta)
+            var pedido = operacion
                     .contentType("application/json")
                     .content(cuerpo)
                     .with(Sesiones.de(quien, "PARTICIPANTE", con));
@@ -172,9 +183,17 @@ abstract class BaseConRolReal extends BaseDeBilletera {
         return pedirComo(quien, "PARTICIPANTE", ruta, "BILLETERA_VER");
     }
 
+    Http pedir(UUID quien, MockHttpServletRequestBuilder operacion) {
+        return pedirComo(quien, "PARTICIPANTE", operacion, "BILLETERA_VER");
+    }
+
     Http pedirComo(UUID quien, String rol, String ruta, String... permisos) {
+        return pedirComo(quien, rol, get(ruta), permisos);
+    }
+
+    Http pedirComo(UUID quien, String rol, MockHttpServletRequestBuilder operacion, String... permisos) {
         try {
-            var r = mvc.perform(get(ruta).with(Sesiones.de(quien, rol, permisos)))
+            var r = mvc.perform(operacion.with(Sesiones.de(quien, rol, permisos)))
                     .andReturn()
                     .getResponse();
             return new Http(r.getStatus(), r.getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
