@@ -8,7 +8,7 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 3.6.0
+  version: 3.10.0
   description: >-
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -45,7 +45,7 @@ info:
     2.1.0 (2026-12-07, EJEC-19d, compatible): se AGREGA consultarTitularDelParticipante, solo servicio
     (SERVICIO_GARANTIA): de que usuario es un participante, para que garantia abra el expediente automatico de CU-25.
 
-    3.6.0 (2026-12-25, CU-21, compatible): se AGREGA `consultarTitularParaCobro`, solo servicio
+    3.10.0 (2026-12-25, CU-21, compatible): se AGREGA `consultarTitularParaCobro`, solo servicio
     (SERVICIO_APORTES), para el pago automatico de la cuota.
 
     2.3.0 (2026-12-09, D26, compatible; previo a 3.0.0): `traspasarCupo` suma `503` AP-CU64-07 IDENTIDAD_NO_DISPONIBLE (con

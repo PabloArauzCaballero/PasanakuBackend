@@ -2,7 +2,7 @@
   "consumidor": "aportes",
   "productor": "grupos",
   "version": 1,
-  "estado": "VIGENTE desde grupos 3.6.0. Consumidor: aportes (TitularParaCobroPorHttpTest). Productor: consultarTitularParaCobro en grupos.yaml. Pruebas del productor: TitularParaCobroPactoWebTest (el controlador real responde estos ejemplos) y CU21RotuloDelPeriodoTest (la lectura contra PostgreSQL real). PAGO_AUTOMATICO_HABILITADO sigue en false hasta que aportes lo encienda.",
+  "estado": "VIGENTE desde grupos 3.10.0. Consumidor: aportes (TitularParaCobroPorHttpTest). Productor: consultarTitularParaCobro en grupos.yaml. Pruebas del productor: TitularParaCobroPactoWebTest (el controlador real responde estos ejemplos) y CU21RotuloDelPeriodoTest (la lectura contra PostgreSQL real). PAGO_AUTOMATICO_HABILITADO sigue en false hasta que aportes lo encienda.",
   "descripcion": "consultarTitularParaCobro. De madrugada, sin la sesion de nadie, aportes cobra las cuotas de quienes encendieron el pago automatico. Necesita saber quien es HOY la persona de esa participacion (puede haber cambiado de manos) y si el periodo admite el pago, con la misma regla que consultarAdmisibilidadDePago: CERRADO, LIQUIDADO y CANCELADO no; PROGRAMADO, ABIERTO y EN_GRACIA si. periodoAbierto no dice si hoy toca cobrar: eso sale del vencimiento de la obligacion, que es de aportes. grupoNombre y periodoNumero son los del aviso del cobro (opcionales).",
   "identidades": {
     "SERVICIO_APORTES": "Authorization: Bearer <credencial de servicio de aportes>; cualquier otro rol, incluida la propia persona, 403"
