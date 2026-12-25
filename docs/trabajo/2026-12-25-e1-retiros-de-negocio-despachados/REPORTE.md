@@ -1,4 +1,4 @@
-> **AVANCE: 6 / 6 — 100 %.**
+> **AVANCE: 7 / 7 — 100 %.**
 
 # Reporte — El retiro de un negocio se despacha solo y Tesorería ve lo que espera
 
@@ -13,6 +13,7 @@
 | H1.S1.M3 | En pruebas, el ADMIN del negocio termina su retiro; VENTAS 403 y otro negocio 404. Pagado dos veces, sale una sola vez del libro | `*CU149Despacho*` | PASS |
 | H1.S1.M4 | Lo pedido antes de encender el despacho espera dos firmas de Tesorería: con una, o dos de la misma persona, no sale; el lote es todo o nada; repetir la firma no cambia nada; frenado, ni liberado sale | `*CU149Despacho*`, `*RetirosPendientes*` | PASS |
 | H1.S1.M6 | Quien pidió el retiro no puede ser ninguna de las dos firmas, tampoco escribiendo en la base. La regla se mira otra vez al poner la orden en camino, así que no sale por ningún otro lado | `*CU149Despacho*` | PASS |
+| H1.S1.M7 | Al arrancar el servicio escribe cuántos retiros de negocio esperan firmas y cuántos salen solos; la guía de producción dice que la fecha es la del encendido | `*CU149Despacho*` | PASS |
 | H1.S1.M5 | Regresión de `nucleo-financiero` y `auditoria`, y barrido del repo | cinco corredores, `testBarrido` | 0 fallas |
 
 ## A medias
@@ -51,6 +52,7 @@ ninguna de este plan. Fuera de él: la pantalla de Tesorería (E6) y el texto «
 ninguno
 
 ## Riesgos residuales y deuda
+- Falta la condición 188: que tampoco firme quien es o fue parte del negocio. No va a producción sin eso.
 - Sin `SOCIOS_RETIROS_DESPACHO_DESDE` no sale solo ningún retiro de negocio: hay que cargar la fecha al encender. Una fecha vieja mandaría lo acumulado; la carga quien despliega.
 - En pruebas, terminar un retiro de negocio a mano también respeta la regla: sin la fecha, o pedido antes, hacen falta las firmas.
 - Las firmas quedan en la orden, con persona y hora; no se publica un aviso aparte.

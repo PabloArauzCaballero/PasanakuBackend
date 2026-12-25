@@ -77,5 +77,22 @@ public class ColaDeRetirosRepositorio {
                 .map(f -> f.get(0, UUID.class)));
     }
 
+    /** Los de negocio que no salieron, segun si esperan firmas o los toma la proxima corrida. */
+    public Acumulados deNegocios(DSLContext dsl, Optional<OffsetDateTime> desde) {
+        var f = dsl.fetchSingle(
+                """
+                SELECT count(*) FILTER (WHERE NOT sale)::int AS esperan, count(*) FILTER (WHERE sale)::int AS salen
+                  FROM (SELECT o.liberada_en IS NOT NULL
+                               OR coalesce(o.solicitada_en >= CAST(? AS timestamptz), false) AS sale
+                          FROM nucleo_financiero.orden_retiro o
+                          JOIN nucleo_financiero.cuenta_billetera c ON c.id = o.cuenta_billetera_id
+                         WHERE o.estado = 'AUTORIZADA' AND c.tipo = 'SOCIO_COMERCIAL') r
+                """,
+                desde.orElse(null));
+        return new Acumulados(f.get("esperan", Integer.class), f.get("salen", Integer.class));
+    }
+
+    public record Acumulados(int esperanFirmas, int salenSolos) {}
+
     public record Pendiente(UUID ordenId, OffsetDateTime solicitadaEn) {}
 }

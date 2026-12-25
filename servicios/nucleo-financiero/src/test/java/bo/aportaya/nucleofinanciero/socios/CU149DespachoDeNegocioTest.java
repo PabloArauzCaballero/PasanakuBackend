@@ -49,15 +49,18 @@ class CU149DespachoDeNegocioTest extends BaseDeRetiroDeSocio {
     }
 
     private void despachar(boolean negociosHabilitados, String desde) {
+        despacho(negociosHabilitados, desde).correr(sistema);
+    }
+
+    private DespacharRetiros despacho(boolean negociosHabilitados, String desde) {
         var bandera = new BanderaDeRetirosDeSocio(negociosHabilitados, desde);
-        new DespacharRetiros(
+        return new DespacharRetiros(
                         new Datos(dsl),
                         transaccion.getTransactionManager(),
                         new ColaDeRetirosRepositorio(),
                         DespachoDeSocios.despacho(retiroCU, banco, frenos(), bandera),
                         banco,
-                        bandera)
-                .correr(sistema);
+                        bandera);
     }
 
     private DesembolsoDePrueba prueba() {
@@ -231,6 +234,23 @@ class CU149DespachoDeNegocioTest extends BaseDeRetiroDeSocio {
         rechazado("AP-CU11-23", () -> directo.despachar(orden, sistema));
         assertThat(estadoDe(orden)).isEqualTo("AUTORIZADA");
         assertThat(banco.consultar(orden)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("cuadre · al arrancar se sabe cuantos esperan firmas y cuantos salen solos; apagado, nada")
+    void alArrancar() {
+        String manana = OffsetDateTime.now().plusDays(1).toString();
+        assertThat(despacho(false, manana).acumulados(sistema)).isEmpty();
+        var antes = despacho(true, manana).acumulados(sistema).orElseThrow();
+        var vieja = despacho(true, "2026-01-01T00:00:00-04:00")
+                .acumulados(sistema)
+                .orElseThrow();
+        assertThat(vieja.salenSolos()).as("una fecha vieja los manda sin firmas").isPositive();
+        assertThat(vieja.esperanFirmas() + vieja.salenSolos()).isEqualTo(antes.esperanFirmas() + antes.salenSolos());
+
+        retirar("10.00", UUID.randomUUID().toString());
+        assertThat(despacho(true, manana).acumulados(sistema).orElseThrow().esperanFirmas())
+                .isEqualTo(antes.esperanFirmas() + 1);
     }
 
     @Test
