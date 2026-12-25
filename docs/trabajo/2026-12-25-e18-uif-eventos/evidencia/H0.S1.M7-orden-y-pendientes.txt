@@ -1,0 +1,20 @@
+# Orden de confirmacion, pendientes y alarma. Rol svc_nucleo_financiero.
+cuatro de 5.000 a la vez, 25 vueltas -> 4 registros en todas · diez de 250 a la vez, 10 vueltas -> 2 en todas
+con el control sin poder evaluar: carga, retiro, transferencia y aporte se completan, 1 constancia, y 1 registro al reintentar
+sin tipo de cambio: la recarga cobrada se acredita y queda pendiente
+ensayo_alarmas.sh -> PASS (ALR-05 suena, no se repite, se resuelve)
+sql/ de esta rama sobre una base con el esquema de dev, dos veces -> 0 y 0; funciones iguales a las de una base nueva
+# Regresion
+comun-pruebas contractTest 23 pruebas, 0 fallos
+comun-pruebas testBarrido 10 pruebas, 0 fallos
+cumplimiento integrationTest 423 pruebas, 0 fallos
+cumplimiento test 48 pruebas, 0 fallos
+cumplimiento testBarrido 2 pruebas, 0 fallos
+notificaciones testBarrido 2 pruebas, 0 fallos
+notificaciones webTest 63 pruebas, 0 fallos
+nucleo-financiero contractTest 16 pruebas, 0 fallos
+nucleo-financiero integrationTest 942 pruebas, 0 fallos
+nucleo-financiero test 172 pruebas, 0 fallos
+nucleo-financiero testBarrido 4 pruebas, 0 fallos
+nucleo-financiero webTest 182 pruebas, 0 fallos
+verificar_boveda, seguridad, criterios, rol_real y matriz_negativa -> salida 0

@@ -208,18 +208,26 @@ class CU10RechazosTest extends BaseDeBilletera {
         assertThat(contar("SELECT count(*)::int FROM pg_proc WHERE proname = ?", "fn_uif_registrar_operacion"))
                 .isEqualTo(1);
 
-        // Y sin tipo de cambio no se escribe el movimiento: un umbral que no se
-        // puede evaluar no se puede dar por cumplido.
+        // Sin tipo de cambio no se puede evaluar. La recarga ya cobrada se acredita igual y queda la constancia de que
+        // falta evaluarla: no se da por cumplida.
         dslFixtura.execute("DELETE FROM catalogo.tipo_cambio");
         UUID cuenta = fixtura.billetera(fixtura.usuario(), ESTANDAR, BigDecimal.ZERO);
         fixtura.limite("RECARGA", ESTANDAR, "MES", new BigDecimal("10000.00"), null);
         ContextoSesion ctx = contextoDe(fixtura.titular(cuenta));
         var orden = transaccion.execute(e -> recargaCU.solicitar(
                 new SolicitudDeRecarga("uif02", cuenta, bob("30.00"), bob("0.00"), "QR", Optional.empty()), ctx));
+        int antes = sinEvaluar();
+        transaccion.execute(e -> recargaCU.acreditar(
+                orden.ordenRecargaId(), ConfirmacionesDePrueba.para(dsl, orden.ordenRecargaId()), ctx));
+        assertThat(contar(
+                        "SELECT count(*)::int FROM nucleo_financiero.cuenta_billetera WHERE id = ? AND saldo_disponible = 30",
+                        cuenta))
+                .isEqualTo(1);
+        assertThat(sinEvaluar()).isEqualTo(antes + 1);
+    }
 
-        assertThatThrownBy(() -> transaccion.execute(e -> recargaCU.acreditar(
-                        orden.ordenRecargaId(), ConfirmacionesDePrueba.para(dsl, orden.ordenRecargaId()), ctx)))
-                .isInstanceOf(RuntimeException.class);
+    private int sinEvaluar() {
+        return contar("SELECT count(*)::int FROM aportes.fn_uif_pendientes()");
     }
 
     @Test

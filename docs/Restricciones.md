@@ -130,6 +130,9 @@ CREATE OR REPLACE FUNCTION fn_aud_encadenar_transaccion() RETURNS trigger AS $$
 DECLARE v_anterior VARCHAR(64);
 BEGIN
   PERFORM pg_advisory_xact_lock(hashtext('cadena_transaccion_billetera'));
+  -- El número se toma con el candado ya tomado: así la secuencia es el orden en que las transacciones se confirman, que es
+  -- el que usan la cadena y las ventanas de R-UIF-03. El que trae la fila salió del DEFAULT, antes de esperar.
+  NEW.secuencia := nextval('nucleo_financiero.transaccion_billetera_secuencia_seq');
   SELECT hash_registro INTO v_anterior
     FROM transaccion_billetera ORDER BY secuencia DESC LIMIT 1;
   NEW.hash_anterior := v_anterior;
@@ -1811,10 +1814,11 @@ BEGIN
 END $$ LANGUAGE plpgsql STABLE;
 
 -- R-UIF-03 · acumulado desde el reinicio de la ventana
+DROP FUNCTION IF EXISTS fn_uif_acumulado(UUID, UUID, DATE);
 CREATE OR REPLACE FUNCTION fn_uif_acumulado(
-    p_usuario UUID, p_umbral UUID, p_fecha DATE,
+    p_usuario UUID, p_umbral UUID, p_fecha DATE, p_secuencia BIGINT,
     OUT monto NUMERIC, OUT desde DATE, OUT inicio_id UUID) AS $$
-DECLARE v_u RECORD; v_ultima BIGINT; v_dia DATE;
+DECLARE v_u RECORD; v_ultima BIGINT; v_dia DATE; v_inicio DATE;
 BEGIN
   SELECT * INTO v_u FROM umbral_reporte_uif WHERE id = p_umbral;
   -- El corte de la ventana, en este único lugar: cuenta toda operación posterior a la última que alcanzó el umbral,
@@ -1823,9 +1827,11 @@ BEGIN
   SELECT t.secuencia, t.ocurrida_en::date INTO v_ultima, v_dia
     FROM registro_operacion_relevante r
     JOIN transaccion_billetera t ON t.id = r.transaccion_id
-   WHERE r.usuario_id = p_usuario AND r.umbral_reporte_id = p_umbral
+   WHERE r.usuario_id = p_usuario AND r.umbral_reporte_id = p_umbral AND t.secuencia < p_secuencia
    ORDER BY t.secuencia DESC LIMIT 1;
-  desde := greatest(v_dia, p_fecha - (v_u.ventana_dias_calendario - 1));
+  v_inicio := p_fecha - (v_u.ventana_dias_calendario - 1);
+  -- Lo que se informa como comienzo; lo que decide qué suma es la secuencia, aunque la operación traiga fecha anterior.
+  desde := least(greatest(v_dia, v_inicio), p_fecha);
   -- `inicio_id` es la PRIMERA operación de la ventana en el tiempo, que es lo
   -- que el formulario tiene que citar. No se puede resolver con un agregado
   -- sobre el UUID: PostgreSQL no define min() para uuid —el error delató el
@@ -1839,8 +1845,8 @@ BEGIN
            WHERE t.estado = 'APLICADA'
              AND fn_uif_concepto(t.tipo) = v_u.concepto_operacion
              AND fn_uif_titular(t.id) = p_usuario
-             AND t.secuencia > COALESCE(v_ultima, 0)
-             AND t.ocurrida_en::date BETWEEN desde AND p_fecha) x;
+             AND t.secuencia > COALESCE(v_ultima, 0) AND t.secuencia <= p_secuencia
+             AND t.ocurrida_en::date BETWEEN v_inicio AND p_fecha) x;
 END $$ LANGUAGE plpgsql STABLE;
 
 -- R-UIF-02 · registra la operación relevante en la misma transacción del hecho
@@ -1871,7 +1877,7 @@ BEGIN
   LOOP
     IF v_u.es_acumulado THEN
       SELECT monto, desde, inicio_id INTO v_acum, v_desde, v_inicio
-        FROM fn_uif_acumulado(v_usuario, v_u.id, v_tx.ocurrida_en::date);
+        FROM fn_uif_acumulado(v_usuario, v_u.id, v_tx.ocurrida_en::date, v_tx.secuencia);
     ELSE
       v_acum := v_usd; v_desde := NULL; v_inicio := NULL;
     END IF;
@@ -1882,8 +1888,9 @@ BEGIN
     -- se cita ese registro, que es a lo que apunta operacion_inicio_ventana_id. Vacío si es la primera ventana.
     IF v_u.es_acumulado THEN
       SELECT r.id INTO v_inicio FROM registro_operacion_relevante r
-       WHERE r.usuario_id = v_usuario AND r.umbral_reporte_id = v_u.id
-       ORDER BY (SELECT t.secuencia FROM transaccion_billetera t WHERE t.id = r.transaccion_id) DESC LIMIT 1;
+        JOIN transaccion_billetera t ON t.id = r.transaccion_id
+       WHERE r.usuario_id = v_usuario AND r.umbral_reporte_id = v_u.id AND t.secuencia < v_tx.secuencia
+       ORDER BY t.secuencia DESC LIMIT 1;
     END IF;
 
     -- La operación no se frena por alcanzar un umbral (CU-10 5a, CU-12 4a). El formulario que exige declaración nace
@@ -1916,10 +1923,52 @@ ALTER TABLE registro_operacion_relevante
   ADD CONSTRAINT uq_operelev_tx_umbral UNIQUE (transaccion_id, umbral_reporte_id);
 
 -- El motor se invoca al aplicar la transacción, cuando ya existen sus movimientos
+-- El control nunca decide si la operación de la persona se completa: si no se puede evaluar, por la causa que sea, la
+-- operación sigue y queda la constancia de que falta evaluarla (R-UIF-03, CU-10 5a). La constancia dice qué transacción y
+-- el código del motivo, sin persona ni importe. La cuenta la alarma ALR-05 y la resuelve fn_uif_reevaluar_pendientes().
+CREATE OR REPLACE FUNCTION fn_uif_anotar_pendiente(p_transaccion UUID, p_accion TEXT, p_motivo TEXT) RETURNS void AS $$
+BEGIN
+  INSERT INTO bitacora_evento (entidad, entidad_id, accion, origen, correlation_id, motivo, fecha_hora)
+  VALUES ('operacion_sin_evaluar', p_transaccion, p_accion, 'TAREA_PROGRAMADA', gen_random_uuid(), p_motivo, now());
+END $$ LANGUAGE plpgsql;
+
 CREATE OR REPLACE FUNCTION fn_uif_disparar_registro() RETURNS trigger AS $$
 BEGIN
-  PERFORM fn_uif_registrar_operacion(NEW.transaccion_id);
+  BEGIN
+    PERFORM fn_uif_registrar_operacion(NEW.transaccion_id);
+  EXCEPTION WHEN OTHERS THEN
+    -- Corre una vez por movimiento: una sola constancia por transacción.
+    IF NOT EXISTS (SELECT 1 FROM bitacora_evento b
+                    WHERE b.entidad = 'operacion_sin_evaluar' AND b.entidad_id = NEW.transaccion_id) THEN
+      PERFORM fn_uif_anotar_pendiente(NEW.transaccion_id, 'CREACION', 'codigo ' || SQLSTATE);
+    END IF;
+  END;
   RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
+-- Las que siguen sin evaluar, y su reintento. Repetirlo es inocuo: una resuelta tiene su segunda constancia.
+CREATE OR REPLACE FUNCTION fn_uif_pendientes() RETURNS SETOF UUID AS $$
+  SELECT b.entidad_id FROM bitacora_evento b
+   WHERE b.entidad = 'operacion_sin_evaluar'
+   GROUP BY b.entidad_id HAVING NOT bool_or(b.accion = 'CAMBIO_ESTADO')
+$$ LANGUAGE sql STABLE;
+
+CREATE OR REPLACE FUNCTION fn_uif_reevaluar_pendientes() RETURNS INTEGER AS $$
+DECLARE v_id UUID; v_resueltas INTEGER := 0;
+BEGIN
+  -- El mismo candado con que se confirma: ninguna ventana cambia mientras se evalúa.
+  PERFORM pg_advisory_xact_lock(hashtext('cadena_transaccion_billetera'));
+  FOR v_id IN SELECT t.id FROM transaccion_billetera t
+               WHERE t.id IN (SELECT fn_uif_pendientes()) ORDER BY t.secuencia LOOP
+    BEGIN
+      PERFORM fn_uif_registrar_operacion(v_id);
+      PERFORM fn_uif_anotar_pendiente(v_id, 'CAMBIO_ESTADO', 'evaluada');
+      v_resueltas := v_resueltas + 1;
+    EXCEPTION WHEN OTHERS THEN
+      NULL;  -- sigue pendiente: la alarma no se apaga
+    END;
+  END LOOP;
+  RETURN v_resueltas;
 END $$ LANGUAGE plpgsql;
 
 CREATE CONSTRAINT TRIGGER tg_movimiento_umbrales_uif

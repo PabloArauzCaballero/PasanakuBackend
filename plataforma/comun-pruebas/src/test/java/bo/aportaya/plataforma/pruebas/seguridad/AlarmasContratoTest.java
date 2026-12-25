@@ -38,8 +38,8 @@ class AlarmasContratoTest {
     private static final List<String> SECCIONES =
             List.of("sintomas", "diagnostico", "acciones seguras", "recuperacion", "validacion", "escalamiento");
     private static final Set<String> SEVERIDADES = Set.of("CRITICA", "ALTA", "NORMAL");
-    private static final Set<String> TIPOS_ESPERADOS =
-            Set.of("brecha_de_caja", "atraso_de_aportes", "cola_detenida", "conciliacion_vencida");
+    private static final Set<String> TIPOS_ESPERADOS = Set.of(
+            "brecha_de_caja", "atraso_de_aportes", "cola_detenida", "conciliacion_vencida", "control_de_operaciones");
     private static final Pattern ESCRITURA =
             Pattern.compile("(?i)\\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|copy)\\b");
     private static final Pattern PARAMETRO = Pattern.compile("(?<![:\\w]):([a-z_]+)\\b");
@@ -65,13 +65,13 @@ class AlarmasContratoTest {
 
     @Test
     @DisplayName(
-            "estan las cuatro alarmas que pide el plan: brecha de caja, atraso, cola detenida, conciliacion vencida")
-    void estanLasCuatro() {
+            "estan las cinco alarmas: brecha de caja, atraso, cola detenida, conciliacion vencida y control de operaciones")
+    void estanTodas() {
         assertThat(reglas().stream().map(r -> (String) r.get("nombre")).collect(Collectors.toSet()))
                 .isEqualTo(TIPOS_ESPERADOS);
         assertThat(reglas().stream().map(r -> (String) r.get("id")).distinct().count())
                 .as("ids unicos")
-                .isEqualTo(4);
+                .isEqualTo(TIPOS_ESPERADOS.size());
     }
 
     @Test
@@ -168,6 +168,23 @@ class AlarmasContratoTest {
     }
 
     @Test
+    @DisplayName(
+            "reserva: la alarma del control de operaciones solo cuenta; no nombra personas, operaciones ni importes")
+    void elControlDeOperacionesNoIdentifica() {
+        var regla = reglas().stream()
+                .filter(r -> "ALR-05".equals(r.get("id")))
+                .findFirst()
+                .orElseThrow();
+        String evidencia = String.valueOf(regla.get("evidencia"));
+        assertThat(evidencia).doesNotContain("usuario_id", "monto", "left(", "formulario AS", "r.formulario");
+        assertThat(evidencia.lines().filter(l -> l.startsWith("SELECT")))
+                .as("cada fila es un motivo y un conteo")
+                .allMatch(l -> l.matches("SELECT '[a-z_]+'( AS motivo)?, (\\(SELECT )?count\\(\\*\\).*"));
+        assertThat(String.valueOf(regla.get("evento_notificable")).toLowerCase(java.util.Locale.ROOT))
+                .doesNotContain("uif", "umbral", "sospech");
+    }
+
+    @Test
     @DisplayName("la alarma de cola detenida cubre el outbox de los quince servicios, ni uno menos")
     @SuppressWarnings("unchecked")
     void colaDeLosQuinceServicios() throws IOException {
@@ -240,6 +257,15 @@ class AlarmasContratoTest {
             }
         } catch (IOException e) {
             throw new UncheckedIOException(e);
+        }
+        // Tambien las funciones de consulta: solo las STABLE, que PostgreSQL no deja escribir.
+        Pattern nombre = Pattern.compile("^ ([a-z_]+\\.[a-z_]+)\\(");
+        for (String funcion : Files.readString(raiz.resolve("sql/40_reglas/restricciones.sql"))
+                .split("CREATE OR REPLACE FUNCTION")) {
+            Matcher f = nombre.matcher(funcion);
+            if (f.find() && funcion.contains("$$ LANGUAGE sql STABLE")) {
+                tablas.add(f.group(1));
+            }
         }
         return tablas;
     }

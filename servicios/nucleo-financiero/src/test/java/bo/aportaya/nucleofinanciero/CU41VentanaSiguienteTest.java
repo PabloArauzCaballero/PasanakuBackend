@@ -70,6 +70,41 @@ class CU41VentanaSiguienteTest extends EscenarioDelUmbral {
 
     @Test
     @DisplayName(
+            "una operacion con fecha de ayer se mide por si sola y suma con la siguiente, aunque hoy ya haya un registro")
+    void fechaAnteriorAlUltimoRegistro() {
+        OffsetDateTime ayer = OffsetDateTime.now().minusDays(1);
+        operar("RECARGA", "1000.00");
+        operar("RECARGA", "5000.00", ayer);
+        assertThat(acumuladosRegistrados()).isEqualTo(2);
+        operar("RECARGA", "600.00", ayer);
+        operar("RECARGA", "400.00");
+        assertThat(acumuladosRegistrados()).isEqualTo(3);
+    }
+
+    @ParameterizedTest(name = "{0} de {1} a la vez → {2} registros")
+    @DisplayName("concurrencia: varias a la vez, ninguna queda sin contar")
+    @CsvSource({"4, 5000.00, 4, 25", "10, 250.00, 2, 10"})
+    void variasALaVez(int cuantas, String monto, int registros, int vueltas) throws Exception {
+        for (int vuelta = 0; vuelta < vueltas; vuelta++) {
+            persona();
+            var barrera = new CyclicBarrier(cuantas);
+            try (var hilos = Executors.newFixedThreadPool(cuantas)) {
+                var tareas = java.util.stream.IntStream.range(0, cuantas)
+                        .mapToObj(i -> hilos.submit(() -> {
+                            barrera.await();
+                            return operar("RECARGA", monto);
+                        }))
+                        .toList();
+                for (var tarea : tareas) {
+                    assertThat(tarea.get()).isNotNull();
+                }
+            }
+            assertThat(acumuladosRegistrados()).as("vuelta %d", vuelta).isEqualTo(registros);
+        }
+    }
+
+    @Test
+    @DisplayName(
             "concurrencia: despues de alcanzarlo, dos a la vez que juntas lo alcanzan de nuevo dejan un registro mas")
     void dosALaVezEnLaVentanaSiguiente() throws Exception {
         operar("RECARGA", "1000.00");
