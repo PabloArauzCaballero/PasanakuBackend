@@ -131,12 +131,18 @@ describe('PantallaProveedores · operación y cambios con dos personas (E6)', ()
   })
 
   it('límite: con el interruptor apagado no se ofrece nada que vaya a fallar y se explica', async () => {
-    const { fixture, raiz } = await abrir({ cambios: [pendiente(false)], habilitado: false })
+    const { fixture, raiz } = await abrir({
+      cambios: [pendiente(false)],
+      habilitado: false,
+      // Lo enciende el servidor (como Gmail): su explicación propia contradecía a la de «no está habilitado».
+      operacion: () => Promise.resolve({ ...OPERACION, proveedores: [{ ...OPERACION.proveedores[0]!, encendidoPor: 'ENTORNO' }] } as OperacionDeProveedores),
+    })
     expect(raiz.querySelector('ap-panel-de-cambios button')).toBeNull()
     boton(raiz, 'Ver la ficha de SMS local').click()
     await pintar(fixture)
     const ficha = raiz.querySelector('ap-cajon-proveedor')!
     expect(textoDe(ficha)).toContain('todavía no está habilitado')
+    expect(ficha.querySelectorAll('ap-alerta')).toHaveLength(1)
     expect(Array.from(ficha.querySelectorAll('button')).map((b) => textoDe(b))).not.toContain('Apagar')
   })
 

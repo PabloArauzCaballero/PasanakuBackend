@@ -76,7 +76,8 @@ Riesgo residual: la evidencia se ata al proveedor o al cambio, no a la acción (
 segunda persona, que la ve antes de firmar.
 
 ## No cubierto
-- Los 17 servicios a la vez: se midió con cinco. Los topes nuevos suman 608 MiB. La memoria con todos hay que volver a mirarla en TEST.
+- Memoria con los 17 servicios: la sesión T2 hizo una sola lectura al arrancar. Prometheus 61 MiB de 512, recolector 71 de 256, Grafana 258 de 512
+  (sin estos tableros). Falta medir con esta configuración, con carga sostenida y con el servicio de alarmas. Los topes nuevos suman 608 MiB. La memoria con todos hay que volver a mirarla en TEST.
 - El servidor de TEST (no se tocó) y un arranque por Coolify.
 - Un envío real por Gmail, Firebase o SMS: Gmail se ejercitó con credenciales falsas, para verlo fallar.
 - ALR-01, 02 y 04 no se inyectaron en este trabajo; su ensayo es el de `despliegue/ensayos/alarmas/`, que no se volvió a correr.

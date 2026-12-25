@@ -16,6 +16,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.function.Supplier;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -80,7 +81,7 @@ abstract class BaseDeCambiosDeProveedor extends BaseDeNotificaciones {
     }
 
     protected Cambio proponer(ContextoSesion quien, Accion accion, Integer prioridad, String evidencia, UUID clave) {
-        return transaccion.execute(t -> gobierno.proponer(
+        return comoServicio(() -> gobierno.proponer(
                 new Pedido(proveedor, accion, prioridad, " Mantenimiento del operador ", evidencia), clave, quien));
     }
 
@@ -93,7 +94,7 @@ abstract class BaseDeCambiosDeProveedor extends BaseDeNotificaciones {
     }
 
     protected Cambio aprobar(ContextoSesion quien, UUID cambio, String evidencia) {
-        return transaccion.execute(t -> gobierno.aprobar(cambio, evidencia, quien));
+        return comoServicio(() -> gobierno.aprobar(cambio, evidencia, quien));
     }
 
     protected Object deLaBase(String columna) {
@@ -106,5 +107,13 @@ abstract class BaseDeCambiosDeProveedor extends BaseDeNotificaciones {
         assertThatThrownBy(acto)
                 .extracting(e -> ((ErrorDeNegocio) e).codigo().valor())
                 .isEqualTo(esperado);
+    }
+
+    /** Con el rol de producción, no como dueño de la base: si a {@code svc_notificaciones} le falta un permiso, se ve acá. */
+    protected static <R> R comoServicio(Supplier<R> acto) {
+        return transaccion.execute(estado -> {
+            dsl.execute("SET LOCAL ROLE svc_notificaciones");
+            return acto.get();
+        });
     }
 }
