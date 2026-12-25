@@ -1,0 +1,130 @@
+{
+  "servicio": "publicidad",
+  "operacion": "cambiarEstadoDeEnlace",
+  "metodo": "post",
+  "ruta": "/enlaces/{enlaceId}/estado",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "enlaceId": "d3f8dc12-e979-44c0-8a81-18d2bd72a0d2",
+        "codigo": "codigo",
+        "nombre": "nombre",
+        "situacion": "ACTIVO",
+        "destinoVigente": "destinoVigente",
+        "venceEn": "2026-01-15T10:30:00Z",
+        "urlCorta": "urlCorta",
+        "urlDelQr": "urlDelQr",
+        "propuestaPendiente": {
+          "propuestaId": "a52db202-e7e5-4a7a-82c8-e8788d130c7c",
+          "destino": "destino",
+          "anfitrion": "anfitrion",
+          "motivo": "motivo",
+          "propuestaPor": "21efa87c-8453-43dc-85bc-5ba0a6439c58",
+          "propuestaEn": "2026-01-15T10:30:00Z",
+          "laPropuseYo": true
+        },
+        "version": 1,
+        "creadoPor": "d33be32a-dc31-4fbc-8f0a-5c96af6da2e6",
+        "creadoEn": "2026-01-15T10:30:00Z",
+        "actualizadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "enlaceId": "d3f8dc12-e979-44c0-8a81-18d2bd72a0d2",
+        "codigo": "codigo",
+        "nombre": "nombre",
+        "situacion": "ACTIVO",
+        "destinoVigente": "destinoVigente",
+        "venceEn": "2026-01-15T10:30:00Z",
+        "urlCorta": "urlCorta",
+        "urlDelQr": "urlDelQr",
+        "propuestaPendiente": {
+          "propuestaId": "a52db202-e7e5-4a7a-82c8-e8788d130c7c",
+          "destino": "destino",
+          "anfitrion": "anfitrion",
+          "motivo": "motivo",
+          "propuestaPor": "21efa87c-8453-43dc-85bc-5ba0a6439c58",
+          "propuestaEn": "2026-01-15T10:30:00Z",
+          "laPropuseYo": false
+        },
+        "version": 0,
+        "creadoPor": "d33be32a-dc31-4fbc-8f0a-5c96af6da2e6",
+        "creadoEn": "2026-01-15T10:30:00Z",
+        "actualizadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "enlaceId": "d3f8dc12-e979-44c0-8a81-18d2bd72a0d2",
+        "codigo": "codigo",
+        "nombre": "nombre",
+        "situacion": "ACTIVO",
+        "destinoVigente": "destinoVigente",
+        "venceEn": "2026-01-15T10:30:00Z",
+        "urlCorta": "urlCorta",
+        "urlDelQr": "urlDelQr",
+        "propuestaPendiente": {
+          "propuestaId": "a52db202-e7e5-4a7a-82c8-e8788d130c7c",
+          "destino": "destino",
+          "anfitrion": "anfitrion",
+          "motivo": "motivo",
+          "propuestaPor": "21efa87c-8453-43dc-85bc-5ba0a6439c58",
+          "propuestaEn": "2026-01-15T10:30:00Z",
+          "laPropuseYo": true
+        },
+        "version": 1,
+        "creadoPor": "d33be32a-dc31-4fbc-8f0a-5c96af6da2e6",
+        "creadoEn": "2026-01-15T10:30:00Z",
+        "actualizadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "enlaceId": "d3f8dc12-e979-44c0-8a81-18d2bd72a0d2",
+        "codigo": "codigo",
+        "nombre": "nombre",
+        "situacion": "ACTIVO",
+        "destinoVigente": "destinoVigente",
+        "venceEn": "2026-01-15T10:30:00Z",
+        "urlCorta": "urlCorta",
+        "urlDelQr": "urlDelQr",
+        "propuestaPendiente": {
+          "propuestaId": "a52db202-e7e5-4a7a-82c8-e8788d130c7c",
+          "destino": "destino",
+          "anfitrion": "anfitrion",
+          "motivo": "motivo",
+          "propuestaPor": "21efa87c-8453-43dc-85bc-5ba0a6439c58",
+          "propuestaEn": "2026-01-15T10:30:00Z",
+          "laPropuseYo": true
+        },
+        "version": 1,
+        "creadoPor": "d33be32a-dc31-4fbc-8f0a-5c96af6da2e6",
+        "creadoEn": "2026-01-15T10:30:00Z",
+        "actualizadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU185-09",
+        "mensaje": "Enlace no encontrado",
+        "detalle": {},
+        "trazaId": "traza-cambiarEstadoDeEnlace-rechazo"
+      }
+    }
+  }
+}

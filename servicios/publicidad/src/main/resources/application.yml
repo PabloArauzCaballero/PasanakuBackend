@@ -112,6 +112,11 @@ aportaya:
       # es de minutos). Valores SINTETICOS: un documento es <= 10 MB y una planilla <= 50 MB; no salen de medir trafico.
       timeout-conexion: PT3S
       timeout-lectura: PT30S        # lectura y escritura de un objeto
+  # CU-185 (ADR-088). Las dos vacias son validas: sin dominio no hay direccion para compartir ni QR, y sin lista todo
+  # destino lo aprueba otra persona. Un valor mal escrito NO arranca.
+  enlaces:
+    url-base: ${ENLACES_URL_BASE:}                         # https://<dominio>, sin camino. Sin decidir.
+    dominios-permitidos: ${ENLACES_DOMINIOS_PERMITIDOS:}   # exactos, separados por coma; un subdominio no se hereda
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
   jwt:

@@ -31,6 +31,10 @@ final class PoliticaDeAcceso {
             "verificarSorteo", "verificacion publica del sorteo (CU-61)",
             "verificarCadena", "verificacion publica de la cadena de transparencia (CU-73)",
             "listarBloques", "los eslabones se publican para auditarlos (CU-72)",
+            "abrirEnlace",
+                    "quien toca un enlace o escanea un QR no tiene cuenta; recibe un codigo al azar, nunca una direccion, y solo "
+                            + "redirige a un destino https aprobado. Todo lo que no abre responde la misma pagina. Sin datos de "
+                            + "nadie; el gateway corta a 100 pedidos por segundo por IP (CU-185, R-ENL-02)",
             "verificarCertificado", "un certificado se verifica por su codigo, sin cuenta (CU-75)",
             "verImagenDeLaTienda",
                     "foto de un producto ya aprobada y a la vista en la tienda, sin dato de nadie (CU-147); lo que no se "

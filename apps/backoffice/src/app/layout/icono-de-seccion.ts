@@ -11,6 +11,7 @@ const TRAZOS = {
   sistemas: 'M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01',
   contabilidad: 'M5 4h12a2 2 0 012 2v14H7a2 2 0 01-2-2zM5 18a2 2 0 012-2h12M9 8h6M9 11h4',
   publicidad: 'M4 10v4h3l6 4V6L7 10zM16 9a4 4 0 010 6M19 6a8 8 0 010 12',
+  enlaces: 'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1',
   plataforma: 'M12 3l9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5',
   personal: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 20c0-3.3 3.1-6 7-6s7 2.7 7 6M17 10l2 2 4-4',
   configuracion: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',

@@ -79,6 +79,8 @@ export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> =
     'CONTABILIDAD_ERP_REPORTES',
   ],
   // `CONVERSACIONES_MODERAR` (CU-158): las denuncias del chat se resuelven desde esta sección; quien solo tiene ese permiso también la abre.
+  // CU-185: administrar enlaces y aprobar destinos son permisos distintos; con cualquiera de los dos se entra a mirarlos.
+  'ver:enlaces': ['ENLACES_GESTIONAR', 'ENLACES_APROBAR'],
   'ver:publicidad': ['PUBLICIDAD_ADMINISTRAR', 'PUBLICIDAD_ANUNCIANTES', 'PUBLICIDAD_APROBAR_CAMPANA', 'PUBLICIDAD_LIQUIDAR', 'PUBLICIDAD_MODERAR', 'CONVERSACIONES_MODERAR', 'PUSH_CAMPANA_GESTIONAR', 'PUSH_CAMPANA_APROBAR'],
   // Tarifario, mensajería y reportes: `listarTarifarios` pide TARIFARIO_PUBLICAR o AUDITORIA_LEER (tarifas.yaml); los listados de
   // `notificaciones.yaml` y `auditoria.yaml` piden AUDITORIA_LEER. La sección la abren TARIFARIO_PUBLICAR y los roles a los que el

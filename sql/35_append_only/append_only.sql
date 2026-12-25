@@ -208,6 +208,11 @@ CREATE TRIGGER tg_foto_expediente_append_only
   BEFORE UPDATE OR DELETE ON kyc.foto_expediente
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_historial_enlace_append_only ON publicidad.historial_enlace;
+CREATE TRIGGER tg_historial_enlace_append_only
+  BEFORE UPDATE OR DELETE ON publicidad.historial_enlace
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_historial_estado_entrega_append_only ON entregas.historial_estado_entrega;
 CREATE TRIGGER tg_historial_estado_entrega_append_only
   BEFORE UPDATE OR DELETE ON entregas.historial_estado_entrega
