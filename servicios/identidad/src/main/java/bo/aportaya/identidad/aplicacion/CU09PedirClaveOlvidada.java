@@ -1,6 +1,6 @@
 package bo.aportaya.identidad.aplicacion;
 
-import bo.aportaya.identidad.dominio.RepartoDeCorreos;
+import bo.aportaya.identidad.dominio.RepartoDeCorreos.Parte;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.ClaveOlvidadaRepositorio;
 import bo.aportaya.identidad.infraestructura.ClaveOlvidadaRepositorio.Politica;
@@ -172,7 +172,7 @@ public class CU09PedirClaveOlvidada {
         if (!emitido) {
             return Optional.empty();
         }
-        var lugar = cupo.pedir(dsl, RepartoDeCorreos.Parte.RECUPERACION, usuario, null);
+        var lugar = cupo.pedir(dsl, Parte.RECUPERACION, usuario, null);
         if (!lugar.hay()) {
             // La respuesta es la de siempre: contestar otra cosa diria que la cuenta existe. Un codigo anterior sigue
             // sirviendo.

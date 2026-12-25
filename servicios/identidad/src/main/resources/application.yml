@@ -152,8 +152,8 @@ aportaya:
     # partes mas NOTIFICACIONES_CORREO_TOPE_DIARIO tiene que quedar por debajo del limite de la casilla que comparten (500).
     # SINTETICO, a confirmar con el uso real.
     cupo:
-      alta: ${IDENTIDAD_CORREO_ALTA:60}
-      recuperacion: ${IDENTIDAD_CORREO_RECUPERACION:20}
+      alta: ${IDENTIDAD_CORREO_ALTA:50}
+      recuperacion: ${IDENTIDAD_CORREO_RECUPERACION:30}
       ingreso: ${IDENTIDAD_CORREO_INGRESO:40}
       interno: ${IDENTIDAD_CORREO_INTERNO:30}            # reservado: codigos del personal e invitaciones
       por-persona: ${IDENTIDAD_CORREO_POR_PERSONA:15}    # de una misma parte: una sola cuenta no la agota

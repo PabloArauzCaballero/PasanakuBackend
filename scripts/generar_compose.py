@@ -274,8 +274,8 @@ DE_DESARROLLO = {
     # identidad · codigo de correo fijo (P2, solo local/test): en desarrollo, vacio = aleatorio.
     "CODIGO_CORREO_FIJO": "",
     # identidad · cuantos correos manda en 24 horas (condicion 158). Con NOTIFICACIONES_CORREO_TOPE_DIARIO, menos de 500.
-    "IDENTIDAD_CORREO_ALTA": "60",
-    "IDENTIDAD_CORREO_RECUPERACION": "20",
+    "IDENTIDAD_CORREO_ALTA": "50",
+    "IDENTIDAD_CORREO_RECUPERACION": "30",
     "IDENTIDAD_CORREO_INGRESO": "40",
     "IDENTIDAD_CORREO_INTERNO": "30",
     "IDENTIDAD_CORREO_POR_PERSONA": "15",
@@ -284,8 +284,8 @@ DE_DESARROLLO = {
     "URL_BACKOFFICE": "http://localhost:4200",
     # notificaciones · L4: en desarrollo el correo es el simulado y el despachador queda como estaba (apagado).
     "NOTIFICACIONES_CORREO_PROVEEDOR": "simulado",
-    "NOTIFICACIONES_CORREO_TOPE_DIARIO": "500",
-    "NOTIFICACIONES_CORREO_RESERVADO": "200",
+    "NOTIFICACIONES_CORREO_TOPE_DIARIO": "330",
+    "NOTIFICACIONES_CORREO_RESERVADO": "100",
     "NOTIFICACIONES_DESPACHO_HABILITADO": "false",
     # grupos · interruptores de decision pendiente: en desarrollo conservan el comportamiento de TEST.
     "ADMISION_HUMANA_OBLIGATORIA": "false",
@@ -451,8 +451,8 @@ DE_ENTORNO = {
     "CODIGO_CORREO_FIJO": "${CODIGO_CORREO_FIJO:-}",
     # identidad · cuantos correos manda en 24 horas (condicion 158). Las cuatro partes mas NOTIFICACIONES_CORREO_TOPE_DIARIO
     # tienen que quedar por debajo del limite de la casilla que comparten.
-    "IDENTIDAD_CORREO_ALTA": "${IDENTIDAD_CORREO_ALTA:-60}",
-    "IDENTIDAD_CORREO_RECUPERACION": "${IDENTIDAD_CORREO_RECUPERACION:-20}",
+    "IDENTIDAD_CORREO_ALTA": "${IDENTIDAD_CORREO_ALTA:-50}",
+    "IDENTIDAD_CORREO_RECUPERACION": "${IDENTIDAD_CORREO_RECUPERACION:-30}",
     "IDENTIDAD_CORREO_INGRESO": "${IDENTIDAD_CORREO_INGRESO:-40}",
     "IDENTIDAD_CORREO_INTERNO": "${IDENTIDAD_CORREO_INTERNO:-30}",
     "IDENTIDAD_CORREO_POR_PERSONA": "${IDENTIDAD_CORREO_POR_PERSONA:-15}",
@@ -463,8 +463,8 @@ DE_ENTORNO = {
     # notificaciones · L4: proveedor de CORREO. `simulado` por omision (no sale nada); `gmail_api` manda por la API de
     # Gmail con las mismas GMAIL_* de identidad, y sin ellas notificaciones no arranca.
     "NOTIFICACIONES_CORREO_PROVEEDOR": "${NOTIFICACIONES_CORREO_PROVEEDOR:-simulado}",
-    "NOTIFICACIONES_CORREO_TOPE_DIARIO": "${NOTIFICACIONES_CORREO_TOPE_DIARIO:-500}",
-    "NOTIFICACIONES_CORREO_RESERVADO": "${NOTIFICACIONES_CORREO_RESERVADO:-200}",
+    "NOTIFICACIONES_CORREO_TOPE_DIARIO": "${NOTIFICACIONES_CORREO_TOPE_DIARIO:-330}",
+    "NOTIFICACIONES_CORREO_RESERVADO": "${NOTIFICACIONES_CORREO_RESERVADO:-100}",
     # notificaciones · L4: el despachador de cola_envio (CU-83) nace ENCENDIDO en el desplegado; sin el no sale ningun
     # mensaje. Se apaga con NOTIFICACIONES_DESPACHO_HABILITADO=false.
     "NOTIFICACIONES_DESPACHO_HABILITADO": "${NOTIFICACIONES_DESPACHO_HABILITADO:-true}",

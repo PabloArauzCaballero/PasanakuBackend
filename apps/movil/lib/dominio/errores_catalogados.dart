@@ -37,6 +37,32 @@ String? campoDelDetalle(Object? detalle) => switch (detalle) {
   _ => null,
 };
 
+/// `detalle.desde`: cuándo se puede volver a intentar, si el servidor lo dice.
+DateTime? desdeDelDetalle(Object? detalle) => switch (detalle) {
+  {'desde': final String desde} => DateTime.tryParse(desde),
+  _ => null,
+};
+
+/// El tope de códigos del alta: el de la conexión (15) y el de todos (16). No hay
+/// nada que la persona haya hecho mal, y alcanza con esperar o cambiar de conexión.
+String? topeDeCodigosDelAlta(String codigo, DateTime? desde) {
+  final cuando = desde == null
+      ? 'en unas horas'
+      : 'desde el ${_diaYHora(desde.toLocal())}';
+  return switch (codigo) {
+    'AP-CU01-15' =>
+      'Desde esta conexión ya se pidieron muchos códigos. Probá con otra (por '
+          'ejemplo, tus datos en vez del wifi) o volvé a intentar $cuando.',
+    'AP-CU01-16' =>
+      'Por hoy no podemos mandar más códigos. Volvé a intentar $cuando.',
+    _ => null,
+  };
+}
+
+String _diaYHora(DateTime d) =>
+    '${d.day}/${d.month} a las '
+    '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+
 /// CU-21 · pagar la cuota con saldo (F1.L1.M11). El monto y el canal los fija el
 /// servidor: ninguno de estos textos le pide a la persona que los corrija.
 const Map<String, String> pagoDeCuotaConSaldo = {

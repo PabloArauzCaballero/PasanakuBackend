@@ -9,12 +9,15 @@ casilla hasta 24 horas y **tampoco salen los códigos de ingreso**.
 
 ## Síntomas
 
-- En las últimas 24 horas salieron más del `correo_aviso` por ciento de `correo_tope`.
+- En las últimas 24 horas los avisos pasaron el `correo_aviso` por ciento de `correo_tope`, o una de las partes de identidad
+  pasó el `correo_identidad_aviso` por ciento de la suya.
 - El registro de `notificaciones` dice `Tope diario de envios: van N de TOPE en 24 horas`. La métrica es
   `aportaya.notificaciones.correo.enviados_24h`.
 - Con el tope lleno, envíos con `codigo_error = 'TOPE_DIARIO_DEL_CORREO'`: están esperando, no se perdieron.
 
-La cuenta no incluye los códigos e invitaciones que manda `identidad` por la misma casilla: para eso está lo reservado.
+La casilla la comparten dos servicios y cada uno cuenta lo suyo: 330 `notificaciones` y 150 `identidad` (alta 50, recuperar la
+clave 30, ingreso 40, personal e invitaciones 30). La suma queda por debajo de 500. El registro de `identidad` dice
+`Cupo de envios de PARTE: van N de TOPE`.
 
 ## Diagnóstico
 
@@ -22,13 +25,17 @@ La evidencia lista los cinco avisos que más correos usaron.
 
 - **Un solo tipo domina y no es normal:** puede ser un aviso repetido por un defecto. Buscar su servicio de origen.
 - **Muchos de seguridad:** puede ser un ataque a las cuentas. Tratarlo como incidente.
+- **`identidad ALTA` arriba:** alguien puede estar pidiendo códigos de más. Cada red tiene su tope y el alta el suyo; los
+  ingresos y las invitaciones siguen saliendo. Mirar cuántas redes distintas hay en `identidad.envio_de_correo`
+  (`huella_de_red`; no se puede volver a la IP).
+- **`identidad RECUPERACION` o `INGRESO` arriba:** pueden ser cuentas tomadas. Tratarlo como incidente.
 - **Reparto normal:** hay más personas. El tope quedó chico.
 
 ## Acciones seguras
 
 - Nada se pierde: lo que no entra vuelve a intentarse cada hora y queda siempre en la app. La seguridad sale primero.
-- Subir `NOTIFICACIONES_CORREO_TOPE_DIARIO` **solo** si la casilla de verdad admite más, y cambiar `correo_tope` en
-  `reglas.yml` al mismo valor.
+- Subir `NOTIFICACIONES_CORREO_TOPE_DIARIO` o una `IDENTIDAD_CORREO_*` **solo** si la casilla de verdad admite la suma, y
+  cambiar en `reglas.yml` el parámetro que le corresponde al mismo valor.
 - No borrar filas de `cola_envio` para «vaciar»: son avisos con plazo que alguien espera.
 
 ## Recuperación
