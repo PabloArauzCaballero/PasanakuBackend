@@ -33,8 +33,9 @@ class CU19CarreraConReversaTest extends BaseDeReversaDeAporte {
     private static final Duration TOPE = Duration.ofSeconds(30);
 
     @Test
-    @DisplayName("concurrencia · la solicitud CU-19 abierta gana: la reversa espera el candado, ve el reembolso y no se"
-            + " aplica (NO_REVERTIBLE); el pago sigue ACREDITADO")
+    @DisplayName(
+            "concurrencia · la solicitud CU-19 abierta entra primero: la reversa espera el candado, cierra ese pedido y"
+                    + " se aplica")
     void solicitudPrimero() throws Exception {
         UUID usuario = fixtura.usuario();
         var ob = fixtura.obligacion(usuario, "500.00", 10);
@@ -63,10 +64,10 @@ class CU19CarreraConReversaTest extends BaseDeReversaDeAporte {
         var r = reversa.get().get(TOPE.toSeconds(), TimeUnit.SECONDS);
 
         assertThat(solicitud.estado()).isEqualTo("SOLICITADO");
-        assertThat(r.resultado()).isEqualTo(Resultado.NO_REVERTIBLE);
-        assertThat(estadoDelPago(pago)).isEqualTo("ACREDITADO");
-        assertThat(estadoDe(ob.id())).isEqualTo("PAGADO");
-        assertThat(pagadoDe(ob.id())).isEqualByComparingTo("500.00");
+        assertThat(r.resultado()).isEqualTo(Resultado.REVERTIDO);
+        assertThat(estadoDelPago(pago)).isEqualTo("REVERSADO");
+        assertThat(estadoDe(ob.id())).isEqualTo("PAGADO_PARCIAL");
+        assertThat(pagadoDe(ob.id())).isEqualByComparingTo("250.00");
         assertThat(reembolsosVivosSobreReversados(ob.id())).isZero();
     }
 
@@ -151,6 +152,8 @@ class CU19CarreraConReversaTest extends BaseDeReversaDeAporte {
                  WHERE p.obligacion_id = ?
                    AND EXISTS (SELECT 1 FROM aportes.historial_estado_pago h
                                 WHERE h.pago_id = p.id AND h.estado_nuevo = 'REVERSADO')
+                   AND NOT EXISTS (SELECT 1 FROM aportes.historial_estado_reembolso h
+                                    WHERE h.reembolso_id = r.id AND h.estado_nuevo = 'RECHAZADO')
                 """,
                 obligacion);
     }

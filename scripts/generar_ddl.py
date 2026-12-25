@@ -94,6 +94,16 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · CU-19: por que se cerro un reembolso sin devolver nada. NULL en las demas.
+    ("historial_estado_reembolso", "motivo"),
+    # 2026-12-25 · CU-65: lo que debia al irse. NULL en los retiros de antes.
+    ("solicitud_retiro", "deuda_al_irse"),
+    # 2026-12-25 · CU-65: la clave con que se pidio, para devolver el mismo retiro al reintento. NULL en los de antes.
+    ("solicitud_retiro", "clave_idempotencia"),
+    # 2026-12-25 · CU-215: con que entrega se cobro el turno y que participante la cobro. NULL en los que no se cobraron y en los
+    # cobrados antes.
+    ("turno", "entrega_id"),
+    ("turno", "cobrado_por"),
     # 2026-12-25 · E3 (CU-139, CU-167): donde se retira la compra y quien confirmo la entrega. NULL en las de antes: no habia
     # sucursales, y ninguna se confirmo con codigo.
     ("compra_a_aliado", "sucursal_socio_id"),
@@ -110,6 +120,9 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · R-BIL-39 (ADR-094): de que inversion es un rescate, para que salga de su propio capital. NULL en todo lo que
     # no es un rescate y en los rescates de antes.
     ("transaccion_billetera", "orden_inversion_id"),
+    # 2026-12-25 · CU-215: con que participacion se puso ese aporte. Quien se va y vuelve al mismo grupo tiene dos. NULL en todo lo
+    # que no es un aporte y en los de antes.
+    ("transaccion_billetera", "participante_id"),
     # 2026-12-25 · quien pidio la cotizacion y que pidio (R-TAR-23): la misma clave solo devuelve la cotizacion a la misma
     # cuenta y por el mismo pedido. NULL en las de antes, que vencen a los 15 minutos y ya no se devuelven a nadie.
     ("cotizacion_comision", "cotizada_por"),
@@ -407,6 +420,10 @@ VALORES = {
     ("punto_atencion", "estado"): ["HABILITADO", "SUSPENDIDO", "CERRADO"],
     ("instrumento_fondeo", "estado_verificacion"):
         ["PENDIENTE", "VERIFICADO", "RECHAZADO", "VENCIDO"],
+    ("cierre_de_grupo", "estado"): ["ESPERA_ENTREGAS", "REPARTIDO"],
+    ("devolucion_de_movimiento", "via"): ["CIERRE", "REEMBOLSO", "REVERSO"],
+    ("reparto_del_cierre", "tipo"): ["COMPLETA_BOLSA", "DEVOLUCION"],
+    ("reparto_del_cierre", "estado"): ["PENDIENTE", "PAGADO"],
     ("orden_retiro", "estado"):
         ["BORRADOR", "PENDIENTE", "AUTORIZADA", "EN_PROCESO",
          "PAGADA", "RECHAZADA", "REVERSADA"],

@@ -685,6 +685,7 @@ entity "transaccion_billetera" as txbill {
   origen_tipo : VARCHAR(30) <<CK>>
   origen_id : UUID <<IDX, polimorfica>>
   orden_inversion_id : UUID <<NULL, IDX, polimorfica>>
+  participante_id : UUID <<NULL, polimorfica>>
   canal : VARCHAR(15) <<CK>>
   ip_origen : INET <<NULL>>
   clave_idempotencia : VARCHAR(100)
@@ -832,6 +833,48 @@ entity "orden_retiro" as oretiro {
   clave_idempotencia : VARCHAR(100)
   solicitada_en : TIMESTAMPTZ
   pagada_en : TIMESTAMPTZ <<NULL>>
+}
+
+entity "reparto_del_cierre" as repcierre {
+  * id : UUID <<PK>>
+  --
+  grupo_id : UUID <<IDX, polimorfica>>
+  tipo : VARCHAR(20) <<CK>>
+  referencia_id : UUID <<polimorfica>>
+  participante_id : UUID <<polimorfica>>
+  usuario_id : UUID <<IDX, polimorfica>>
+  orden : INTEGER
+  monto : DECIMAL(14,2) <<CK: > 0>>
+  moneda : CHAR(3)
+  estado : VARCHAR(15) <<CK, IDX>>
+  motivo_espera : VARCHAR(40) <<NULL>>
+  # transaccion_id : UUID <<FK, NULL>>
+  creado_en : TIMESTAMPTZ
+  pagado_en : TIMESTAMPTZ <<NULL>>
+}
+
+entity "cierre_de_grupo" as cierregrupo {
+  * id : UUID <<PK>>
+  --
+  grupo_id : UUID <<polimorfica>>
+  estado : VARCHAR(20) <<CK>>
+  aviso : JSONB
+  queda_sin_dueno : DECIMAL(14,2) <<CK: >= 0>>
+  moneda : CHAR(3)
+  recibido_en : TIMESTAMPTZ
+  revisado_en : TIMESTAMPTZ
+}
+
+entity "devolucion_de_movimiento" as devmov {
+  * id : UUID <<PK>>
+  --
+  # transaccion_original_id : UUID <<FK>>
+  via : VARCHAR(15) <<CK>>
+  monto : DECIMAL(14,2) <<CK: >= 0>>
+  moneda : CHAR(3)
+  # transaccion_id : UUID <<FK, NULL>>
+  solicitud_retiro_id : UUID <<NULL, polimorfica>>
+  creado_en : TIMESTAMPTZ
 }
 
 entity "transferencia_p2p" as p2p {

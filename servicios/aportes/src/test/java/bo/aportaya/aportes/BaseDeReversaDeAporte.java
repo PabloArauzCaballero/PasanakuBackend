@@ -11,6 +11,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
@@ -77,7 +78,25 @@ abstract class BaseDeReversaDeAporte extends BaseDeCompensacion {
 
     protected TransaccionReversada reversoDe(UUID original, UUID obligacion, String monto) {
         return new TransaccionReversada(
-                UUID.randomUUID(), UUID.randomUUID(), original, "OBLIGACION_APORTE", obligacion, bob(monto));
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                original,
+                "OBLIGACION_APORTE",
+                obligacion,
+                bob(monto),
+                Optional.empty());
+    }
+
+    /** El reverso como lo publica {@code nucleo} hoy: dice que pago devolvio. */
+    protected TransaccionReversada reversoDelPago(UUID pago, UUID obligacion, String monto) {
+        return new TransaccionReversada(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                "OBLIGACION_APORTE",
+                obligacion,
+                bob(monto),
+                Optional.of(pago));
     }
 
     /** Reloj parado al mediodia (La Paz) de un dia dado: el borde del fin de gracia no depende de la hora de la corrida. */
