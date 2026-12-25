@@ -244,7 +244,8 @@ class CU100WebhookTest extends BaseDeAportes {
         Resultado r = recibir("QR_TEST", cuerpo, firmaCapturada, Instant.now().getEpochSecond());
 
         assertThat(r.estado()).isEqualTo(Resultado.Estado.FIRMA_INVALIDA);
-        assertThat(dsl.fetchCount(org.jooq.impl.DSL.table(org.jooq.impl.DSL.name("aportes", "webhook_pasarela"))))
+        assertThat(dslFixtura.fetchCount(
+                        org.jooq.impl.DSL.table(org.jooq.impl.DSL.name("aportes", "webhook_pasarela"))))
                 .isZero();
     }
 }

@@ -9,6 +9,7 @@ import bo.aportaya.cumplimiento.aplicacion.CU06RevisarConocimiento.SalidaRevisio
 import bo.aportaya.cumplimiento.dominio.DesvioDePerfil;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.UUID;
@@ -29,8 +30,8 @@ class CU06Test extends BaseDeCumplimiento {
     }
 
     private SalidaRevision revisar(ContextoSesion ctx, Optional<BigDecimal> observado) {
-        return transaccion.execute(
-                e -> revisionCU.ejecutar(new EntradaRevision(ctx.usuarioId(), "PROGRAMADA", observado), ctx));
+        return transaccion.execute(e -> revisionCU.ejecutar(
+                new EntradaRevision(ctx.usuarioId(), "PROGRAMADA", observado), ComoElServicio.operador(ctx)));
     }
 
     @Test
@@ -99,7 +100,7 @@ class CU06Test extends BaseDeCumplimiento {
                 """,
                 ctx.usuarioId());
 
-        int vencidas = transaccion.execute(e -> revisionCU.vencerYPedirLimitacion(ctx));
+        int vencidas = transaccion.execute(e -> revisionCU.vencerYPedirLimitacion(ComoElServicio.operador(ctx)));
 
         assertThat(vencidas).isGreaterThanOrEqualTo(1);
         // El estado LIMITADA vive en nucleo_financiero.cuenta_billetera: cumplimiento

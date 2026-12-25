@@ -117,9 +117,11 @@ class CU137FallosYPrivacidadTest extends BaseDeCU137 {
         calificaciones.conPuntaje(u.get(1), "731.40").conPuntaje(u.get(2), "512.75");
         iniciarConRolReal(grupo, UUID.randomUUID());
 
-        List<String> tipos = dsl.fetch("SELECT tipo FROM grupos.evento_dominio WHERE agregado_id = ?", grupo)
+        List<String> tipos = dslFixtura
+                .fetch("SELECT tipo FROM grupos.evento_dominio WHERE agregado_id = ?", grupo)
                 .map(r -> r.get(0, String.class));
-        List<String> cargas = dsl.fetch("SELECT payload::text FROM grupos.evento_dominio WHERE agregado_id = ?", grupo)
+        List<String> cargas = dslFixtura
+                .fetch("SELECT payload::text FROM grupos.evento_dominio WHERE agregado_id = ?", grupo)
                 .map(r -> r.get(0, String.class));
         assertThat(tipos).contains("grupos.grupo_iniciado", "grupos.turnos_asignados");
         assertThat(String.join("\n", cargas)).doesNotContain("731.40", "512.75", "puntaje", "PUNTUALIDAD");

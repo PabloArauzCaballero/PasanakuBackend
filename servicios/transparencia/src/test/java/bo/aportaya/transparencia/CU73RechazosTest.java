@@ -35,11 +35,12 @@ class CU73RechazosTest extends BaseDeTransparencia {
         // es lo que hace que reescribir la historia obligue a reescribirla entera.
         UUID grupo = fixtura.grupo();
         sellar(grupo, 3);
-        long segundo = dsl.fetchOne(
+        long segundo = dslFixtura
+                .fetchOne(
                         "SELECT min(numero_bloque) + 1 FROM transparencia.bloque_transparencia WHERE grupo_id = ?",
                         grupo)
                 .get(0, Long.class);
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE transparencia.bloque_transparencia SET hash_bloque = repeat('c', 64) WHERE grupo_id = ? AND numero_bloque = ?",
                 grupo,
                 segundo);
@@ -59,10 +60,10 @@ class CU73RechazosTest extends BaseDeTransparencia {
         // hash, se podria recortar un mes de historia sin que nada se notara.
         UUID grupo = fixtura.grupo();
         sellar(grupo, 2);
-        long primero = dsl.fetchOne(
-                        "SELECT min(numero_bloque) FROM transparencia.bloque_transparencia WHERE grupo_id = ?", grupo)
+        long primero = dslFixtura
+                .fetchOne("SELECT min(numero_bloque) FROM transparencia.bloque_transparencia WHERE grupo_id = ?", grupo)
                 .get(0, Long.class);
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 UPDATE transparencia.bloque_transparencia
                    SET periodo_cubierto_desde = periodo_cubierto_desde + interval '10 days'
@@ -86,8 +87,8 @@ class CU73RechazosTest extends BaseDeTransparencia {
         // probaria nada contra la aplicacion.
         UUID grupo = fixtura.grupo();
         sellar(grupo, 1);
-        long numero = dsl.fetchOne(
-                        "SELECT max(numero_bloque) FROM transparencia.bloque_transparencia WHERE grupo_id = ?", grupo)
+        long numero = dslFixtura
+                .fetchOne("SELECT max(numero_bloque) FROM transparencia.bloque_transparencia WHERE grupo_id = ?", grupo)
                 .get(0, Long.class);
 
         assertThat(rechazaLaBase(
@@ -129,11 +130,12 @@ class CU73RechazosTest extends BaseDeTransparencia {
         // se rechaza al escribir; si aun asi llegara, la verificacion lo encuentra.
         UUID grupo = fixtura.grupo();
         sellar(grupo, 3);
-        long tercero = dsl.fetchOne(
+        long tercero = dslFixtura
+                .fetchOne(
                         "SELECT min(numero_bloque) + 2 FROM transparencia.bloque_transparencia WHERE grupo_id = ?",
                         grupo)
                 .get(0, Long.class);
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE transparencia.bloque_transparencia SET hash_bloque_anterior = repeat('7', 64) WHERE grupo_id = ? AND numero_bloque = ?",
                 grupo,
                 tercero);
@@ -153,7 +155,7 @@ class CU73RechazosTest extends BaseDeTransparencia {
         // sale con los dos campos puestos para que el registro no quede a medias.
         UUID grupo = fixtura.grupo();
         sellar(grupo, 2);
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE transparencia.bloque_transparencia SET raiz_merkle = repeat('5', 64) WHERE grupo_id = ?",
                 grupo);
 

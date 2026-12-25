@@ -41,7 +41,8 @@ class CU20AperturaTest extends BaseDeCU20 {
     }
 
     private int historiales(UUID grupo) {
-        return dsl.fetchOne(
+        return dslFixtura
+                .fetchOne(
                         "SELECT count(*)::int FROM grupos.historial_estado_grupo WHERE grupo_id = ? AND estado_nuevo = 'ABIERTO_A_INSCRIPCION'",
                         grupo)
                 .get(0, Integer.class);
@@ -57,7 +58,7 @@ class CU20AperturaTest extends BaseDeCU20 {
         assertThat(procesar(precio(grupo))).isEqualTo(Resultado.ABIERTO);
 
         assertThat(estadoDelGrupo(grupo)).isEqualTo("ABIERTO_A_INSCRIPCION");
-        var historial = dsl.fetchOne(
+        var historial = dslFixtura.fetchOne(
                 "SELECT estado_anterior, ejecutado_por, motivo FROM grupos.historial_estado_grupo WHERE grupo_id = ?",
                 grupo);
         assertThat(historial.get("estado_anterior", String.class)).isEqualTo("BORRADOR");
@@ -79,11 +80,11 @@ class CU20AperturaTest extends BaseDeCU20 {
         assertThat(procesar(precio(grupo))).isEqualTo(Resultado.YA_ABIERTO);
 
         // Fuera de orden: el grupo ya avanzo (se completo, se cancelo) y la respuesta de tarifas llega tarde.
-        dsl.execute("UPDATE grupos.grupo SET estado = 'CONFORMADO' WHERE id = ?", grupo);
+        dslFixtura.execute("UPDATE grupos.grupo SET estado = 'CONFORMADO' WHERE id = ?", grupo);
         assertThat(procesar(precio(grupo))).isEqualTo(Resultado.YA_ABIERTO);
         assertThat(estadoDelGrupo(grupo)).isEqualTo("CONFORMADO");
 
-        dsl.execute("UPDATE grupos.grupo SET estado = 'CANCELADO' WHERE id = ?", grupo);
+        dslFixtura.execute("UPDATE grupos.grupo SET estado = 'CANCELADO' WHERE id = ?", grupo);
         assertThat(procesar(precio(grupo))).isEqualTo(Resultado.YA_ABIERTO);
         assertThat(estadoDelGrupo(grupo)).isEqualTo("CANCELADO");
 
@@ -99,7 +100,8 @@ class CU20AperturaTest extends BaseDeCU20 {
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("no existe");
 
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 "SELECT count(*)::int FROM grupos.evento_consumido WHERE id_evento = ?",
                                 evento.eventoId())
                         .get(0, Integer.class))

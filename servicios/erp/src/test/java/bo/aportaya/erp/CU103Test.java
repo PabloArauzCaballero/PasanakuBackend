@@ -78,8 +78,8 @@ class CU103Test extends EscenarioDeFactura {
     @DisplayName(
             "Dado un período contable cerrado · Cuando se intenta registrar una factura con fecha de emisión dentro de ese período · Entonces el sistema devuelve PERIODO_CERRADO")
     void criterio3() {
-        UUID enero = dsl.fetchOne(
-                        "SELECT id FROM erp.periodo_contable WHERE ejercicio_fiscal_id = ? AND mes = 1", ejercicioId)
+        UUID enero = dslFixtura
+                .fetchOne("SELECT id FROM erp.periodo_contable WHERE ejercicio_fiscal_id = ? AND mes = 1", ejercicioId)
                 .get(0, UUID.class);
         transaccion.execute(t -> periodoCU.cerrarPeriodo(new EntradaCierre(enero, "Cierre"), aprobador));
 
@@ -165,7 +165,8 @@ class CU103Test extends EscenarioDeFactura {
         // Lo pagado mas el saldo iguala el monto, al centavo. Si no cuadrara, la
         // diferencia la absorberia el proveedor sin enterarse.
         assertThat(segundo.montoPagado().add(segundo.saldoPendiente())).isEqualByComparingTo(segundo.monto());
-        var suma = dsl.fetchOne(
+        var suma = dslFixtura
+                .fetchOne(
                         "SELECT COALESCE(SUM(monto), 0) FROM erp.pago_a_proveedor WHERE factura_proveedor_id = ?",
                         registrada.facturaId())
                 .get(0, BigDecimal.class);

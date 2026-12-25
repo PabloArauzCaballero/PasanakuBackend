@@ -37,7 +37,7 @@ class AliasDeTransferenciaRepositorioTest extends BaseDeCU60 {
     }
 
     private void participante(UUID grupo, UUID usuario, String alias, String estado) {
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO grupos.participante
                   (id, grupo_id, usuario_id, alias, estado, es_organizador, fecha_ingreso,
