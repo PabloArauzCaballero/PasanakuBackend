@@ -39,3 +39,6 @@ EN_COLA 1 · FALLIDA 1 · SUPRIMIDA 1
 Ran 24 tests in 2.068s
 
 OK
+== ALR-18 (base local, rol_alarmas): 3 compras en PENDIENTE_RETENCION, de hace 2 h, 40 min y 5 min, y una RECHAZADA vieja; tiene que contar 2
+consulta del procedimiento: 2
+ALR-18=2

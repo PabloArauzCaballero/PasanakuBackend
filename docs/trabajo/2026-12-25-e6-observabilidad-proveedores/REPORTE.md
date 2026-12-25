@@ -1,4 +1,4 @@
-> **AVANCE: 35 / 38 — 92,1 %.**
+> **AVANCE: 36 / 39 — 92,3 %.**
 
 # Reporte — E6 · Observabilidad (Grafana, alertas) y control de proveedores
 
@@ -20,7 +20,7 @@
 | H4.S1.M1, M3, M4 | Salud, prioridad, conexión en uso, demora, fallas, mensajes y costo; enlace a los tableros | Vitest + Playwright con axe | PASS: 7/7 E2E con la pantalla como sale (cambios apagados), 3 anchos × 2 temas; los diálogos se miraron antes con 13/13 y vuelven con su PR |
 | H6.S1.M1–M7 | Correcciones de la revisión de R3 y de la orquestadora (tabla abajo) | `test_avisos.py` · `:servicios:notificaciones` · `promtool` | PASS |
 | H5.S1.M1–M3 | Variables documentadas, guardias en verde, PR abierto | [H5-guardias.txt](./evidencia/H5-guardias.txt) | PASS |
-| H8.S1.M1–M7 | Siete alarmas nuevas (ALR-11 a ALR-17), los dos ajustes de R3 y las críticas también por correo, contra un doble | `evidencia/H8-alarmas-de-dinero-y-sello.txt` | PASS |
+| H8.S1.M1–M7, M9 | Ocho alarmas nuevas (ALR-11 a ALR-18), los dos ajustes de R3 y las críticas también por correo, contra un doble | `evidencia/H8-alarmas-de-dinero-y-sello.txt` | PASS |
 
 ## A medias
 ### H4.S1.M2 — Proponer y resolver cambios desde la pantalla
@@ -88,6 +88,7 @@ Riesgo residual: la evidencia se ata al proveedor o al cambio, no a la acción (
 segunda persona, que la ve antes de firmar.
 
 ## No cubierto
+- **ALR-09 con servicios reales: verificada por T2** (dispara, avisa a los dos roles y un reinicio no la apaga). Falta ver el aviso de «resuelta» y el tablero.
 - **H8:** ALR-12, 14, 15 y 17 se probaron con series inventadas. Las medidas reales llegan con la guarda de asientos (E6), #995 (E10) y la rama de E13; hasta
   entonces esas reglas quedan mudas, sin error. Falta confirmar el nombre final de cada una en Prometheus.
 - **H8:** ALR-11 no mira lo que piden los socios comerciales (`mayor-de-socios`), porque ese consumo nace apagado.

@@ -55,7 +55,8 @@ class AlarmasContratoTest {
             "asientos_sin_sellar",
             "control_del_sello_detenido",
             "aviso_de_seguridad_sin_salir",
-            "sin_superusuario");
+            "sin_superusuario",
+            "compras_a_medio_pedir");
     private static final Pattern ESCRITURA =
             Pattern.compile("(?i)\\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|copy)\\b");
     private static final Pattern PARAMETRO = Pattern.compile("(?<![:\\w]):([a-z_]+)\\b");

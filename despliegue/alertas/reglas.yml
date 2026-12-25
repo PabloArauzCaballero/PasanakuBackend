@@ -24,6 +24,7 @@ parametros:
   compras_trabadas_maximo: 0  # compras con dinero apartado que hay que revisar (provisorio)
   dinero_minutos: 15        # minutos que un pedido de dinero puede esperar a nucleo (provisorio)
   pendiente_horas: 24       # horas que un pendiente de Tesoreria puede seguir abierto antes de avisar (orquestadora, 2026-12-25)
+  compra_minutos: 30        # minutos que una compra puede quedar a medio pedir (provisorio)
   aviso_minutos: 15         # minutos que un aviso de seguridad puede tardar en salir (provisorio)
   cola_muerta_maximo: 0     # mensajes que agotaron sus intentos sin reprocesar  (provisorio)
 
@@ -367,6 +368,23 @@ reglas:
     # El contador no existe hasta el primer caso y vuelve a cero al reiniciar: por eso la resta con `offset` y no el valor.
     detector: |
       ceil(sum((identidad_avisos_sin_superusuario_total - identidad_avisos_sin_superusuario_total offset 24h) >= 0 or identidad_avisos_sin_superusuario_total) > 0)
+
+  - id: ALR-18
+    nombre: compras_a_medio_pedir
+    aviso: "Hay compras que quedaron a medio pedir: puede haber dinero apartado de una persona sin que la compra exista."
+    enlace: /tablero
+    descripcion: >-
+      Hace mas de :compra_minutos minutos que una compra del marketplace esta en PENDIENTE_RETENCION: publicidad se cayo entre
+      apartar el dinero y anotarlo. No tiene intentos, asi que ALR-09 no la cuenta.
+    severidad: ALTA
+    responsable_rol: TESORERIA
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_COMPRA_A_MEDIO_PEDIR
+    runbook: docs/operacion/alarmas/ALR-18-compras-a-medio-pedir.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_compras_a_medio_pedir(:compra_minutos)
+    evidencia: |
+      SELECT cuantos, desde FROM aportes.fn_ops_compras_a_medio_pedir(:compra_minutos)
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.
