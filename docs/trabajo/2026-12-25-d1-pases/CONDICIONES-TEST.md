@@ -1,13 +1,13 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 17:07 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 17:30 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
-| 1. Ya fusionada en `dev` | 16 |
-| 2. Aprobada, esperando CI y fusión | 22 |
-| 3. Todavía sin aprobar | 57: 36 en revisión, 12 en trabajo y 9 esperando al usuario |
+| 1. Ya fusionada en `dev` | 33 |
+| 2. Aprobada, esperando CI y fusión | 12 |
+| 3. Todavía sin aprobar | 50: 29 en revisión, 12 en trabajo y 9 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 10 |
 | **Total** | **105** |
 
@@ -23,53 +23,59 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **6** · El comercio cobra con `tarifas` real (#1034)
 - **9** · Rescate de inversión, o inversiones apagadas (#1007)
 - **10** · #991 antes que #976; sin tarifas cargadas (#1034 y #1036)
+- **11** · `CONTACTO_LLAVES` y tópicos (#1070; falta cargar la llave en el servidor)
+- **15** · `auto-offset-reset: earliest` en todo servicio con oyente (#1070)
 - **17** · Fondo de garantía: reverso antes que recargo (#1002)
 - **20** · Datos personales de la semilla (#994)
 - **31** · Tras una entrega, la billetera del grupo coincide con el mayor (#1043)
+- **33** · Recuperar la clave sin haber ingresado (#1080)
+- **40** · Pagar una cuota sin saldo suficiente no responde «pagado» (#1052; en TEST rige con la app de E2 `-h4`)
+- **44** · Una cuenta suspendida puede pagar sus cuotas (#1045)
+- **49** · El pago automático de cuotas funciona de punta a punta, o no se puede activar (#1040)
 - **51** · Un grupo llega a su fin de verdad, y quien ya cobró no puede retirarse como si no (#1048)
+- **57** · Desplegado, un servicio no arranca sin su cuenta de servicio y dice qué variable falta (#1099 y #1051)
+- **62** · Quien espera cobrar recibe un aviso cuando falta un aporte (#1097)
+- **66-A** · A quien se le abre un expediente le llega el aviso con la fecha límite; sin aviso guardado, el plazo no corre ni queda firme (#1065)
 - **67** · Dos operaciones cruzadas sobre las mismas cuentas del libro no se traban (#1053)
+- **72** · Un interruptor de dinero o seguridad mal escrito no deja arrancar, y nunca apaga una protección en silencio (#1054)
 - **73** · A quien se retiró del grupo nunca se le paga el pozo; la plata de su turno queda retenida (#1048)
 - **77** · El personal de todos los departamentos, Comercial y Ejecutivo incluidos, puede usar su segundo factor (#1072)
+- **80** · La persona recibe aviso si su cobro, retiro o recarga se rechaza, y si se carga o cambia su cuenta de cobro (#1097)
 - **90** · Repetir un retiro en proceso devuelve el mismo retiro, sin error y sin saldo apartado de más (#1063)
 - **91** · El portal muestra la cuenta para retirar (#1063)
+- **96** · Los avisos de turno acreditado, grupo completo y sorteo llegan a cada integrante (#1089)
 - **101** · Los hallazgos viejos del escaneo de secretos están revisados uno por uno (#1077)
+- **103** · El correo se reparte por prioridad y con tope diario antes de prender los avisos de seguridad (#1083, dentro de #1097)
 - **109** · El chat en vivo funciona con el rol real de la base (#1084)
+- **110** · Un aviso de pago rechazado no acredita (#1090)
+- **115** · El extracto, la retención y el cierre de billetera funcionan con el rol real de la base y con sus frenos (#1091)
+- **118** · Un producto aprobado que se corrige puede volver a revisarse y no queda sin venta (#1101)
+- **119** · Los topes diario y mensual se aplican a todas las salidas de dinero (#1095)
 
 ## 2. Aprobada, esperando CI y fusión
 
-- **1** · Segunda confirmación completa en `dev` (#1033, #1056 y #977)
-- **11** · `CONTACTO_LLAVES` y tópicos (#1070)
-- **15** · `auto-offset-reset: earliest` en todo servicio con oyente (#1070)
+- **1** · Segunda confirmación completa en `dev` (#1033; falta la app de E2 para la cuota)
 - **18** · Sellado de grupos nuevos (#995)
 - **29** · Un mes cerrado no acepta asientos (#1075)
 - **32** · A `test` no llega #989 sin el PR chico de E14 (#1013) (#1074, que incluye #1013)
 - **34** · Datos del registro validados en el servidor (#1098)
 - **36** · Alarma por operación sin asiento (#979 y #1026)
-- **40** · Pagar una cuota sin saldo suficiente no responde «pagado» (#1052)
 - **43** · `crear-topicos.sh` crea la cola de error de todos los oyentes (#1069)
-- **44** · Una cuenta suspendida puede pagar sus cuotas (#1045)
 - **45** · Un reverso que dejaría a alguien en negativo queda pendiente y visible en Tesorería (#1041 y #1042)
 - **46** · Alarma si no queda ningún superusuario a quien avisar (#1026)
-- **49** · El pago automático de cuotas funciona de punta a punta, o no se puede activar (#1040)
 - **55** · El cierre de mes nunca sella un total distinto al del libro, y el sistema rechaza cerrar un mes hasta que E15 `-h3` esté en la misma versión (#1029 y #1075)
-- **57** · Desplegado, un servicio no arranca sin su cuenta de servicio y dice qué variable falta (#1099 y #1051)
-- **62** · Quien espera cobrar recibe un aviso cuando falta un aporte (#1097)
-- **72** · Un interruptor de dinero o seguridad mal escrito no deja arrancar, y nunca apaga una protección en silencio (#1054)
 - **79** · Una transferencia no acepta decir que paga una cuota (#1057)
-- **80** · La persona recibe aviso si su cobro, retiro o recarga se rechaza, y si se carga o cambia su cuenta de cobro (#1097)
 - **83** · No se puede transferir a un grupo sin decir qué cuota: se rechaza y lleva a pagarla (#1057)
-- **103** · El correo se reparte por prioridad y con tope diario antes de prender los avisos de seguridad (#1083, dentro de #1097)
 
 ## 3. Todavía sin aprobar
 
 **En revisión** (con PR o rama lista, o aprobado solo en parte):
 
-- **7** · #977 con sucursal validada y alta de proveedor completa (#977)
+- **7** · #977 con sucursal validada y alta de proveedor completa (#977 ya en `dev`; falta confirmar el alta de proveedor completa)
 - **8** · #976 y el libro de asientos de E11 juntos (#1076)
-- **16** · Convivencia de #977 apagada (#977)
+- **16** · Convivencia de #977 apagada (#977 ya en `dev`; la omisión pasa a `true` con #1033)
 - **28** · La comisión devengada entra al mayor (E15 `-h2`, sin PR)
 - **30** · `CONSUMO_DE_SOCIOS_HABILITADO` encendido (E15 `-h6`, sin PR)
-- **33** · Recuperar la clave sin haber ingresado (#1080)
 - **39** · El balance incluye los asientos automáticos, también los viejos sin período (#1075)
 - **42** · La devolución a quien deja un grupo se paga de verdad (E11 `-h12`, sin PR)
 - **48** · Dar de alta a personal con permisos críticos pide una segunda persona (#1068)
@@ -77,23 +83,17 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **56** · Quien aprueba sumar un permiso a un rol ve quiénes lo reciben, y si la lista cambió se vuelve a pedir (E13 `-h9`, sin PR)
 - **58** · Una dependencia caída no hace que Kong deje afuera a un servicio entero (#1018)
 - **64-A** · Reemplazar a un integrante y disolver un grupo quedan apagados hasta estar completos; exigen expediente firme y personas distintas, y el backoffice muestra los grupos trabados (E7, sin PR)
-- **66-A** · A quien se le abre un expediente le llega el aviso con la fecha límite; sin aviso guardado, el plazo no corre ni queda firme (#1065)
-- **70** · Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte; no se revela el motivo si es de prevención de lavado (#1065)
+- **70** · Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte; no se revela el motivo si es de prevención de lavado (#1065 ya en `dev`; falta confirmar la parte de E17)
 - **78** · Cada rol sembrado puede terminar las tareas de su cargo en el backoffice, y no hay tarea que ningún rol pueda terminar (#1074 y E13 `-h13`; quedan 83 tareas que no cierran)
 - **88** · Una operación que cruza un umbral acumulado se completa y queda registrada para evaluar (E18, sin PR)
 - **93** · Acreditar y conciliar piden permisos distintos (#1082)
 - **94** · Un presupuesto lo aprueba otra persona (E14 `-h7`, sin PR)
-- **96** · Los avisos de turno acreditado, grupo completo y sorteo llegan a cada integrante (#1089)
 - **100** · La cotización del Banco Central avisa antes de vencer (#1092)
 - **104** · La liquidación de publicidad cubre solo meses terminados, y todo consumo queda facturado o pendiente (#998, falta E14)
 - **105** · Un reverso no lo pide ni lo autoriza quien participa en la operación (#1088)
 - **106** · El tope de la cuenta sube al aprobarse la diligencia (#1081)
-- **110** · Un aviso de pago rechazado no acredita (#1090)
 - **113** · Los topes de gasto de los anuncios se cumplen (#998)
-- **115** · El extracto, la retención y el cierre de billetera funcionan con el rol real de la base y con sus frenos (#1091)
 - **116** · Los documentos de identidad los abre solo Cumplimiento (E13 `-h16` y E7, sin PR)
-- **118** · Un producto aprobado que se corrige puede volver a revisarse y no queda sin venta (#1101)
-- **119** · Los topes diario y mensual se aplican a todas las salidas de dinero (#1095)
 - **131** · Endurecimiento de funciones y roles de la base, con verificación en la prueba de humo del esquema (#1116)
 - **135** · Un movimiento no se devuelve más de una vez ni por más de su importe, y lo ya excedido queda a la vista de una persona (E11 `-h14`, sin PR)
 - **162** · `notificaciones` puede leer el aviso cuando se apagan los pagos automáticos (E12, sin PR)

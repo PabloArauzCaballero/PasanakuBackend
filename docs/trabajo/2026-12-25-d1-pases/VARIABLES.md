@@ -47,6 +47,11 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | `RETIROS_CUPO_PONER_AL_DIA` | no | #1095 | Nada. `true` solo durante el paso 7-F, y después `false` | Queda en `false` |
 | `PUBLICIDAD_ENTREGA_PEPPER` 🔒 | 🔒 | #977 | Al azar, de 32 caracteres o más | **`publicidad` no arranca**: la guía frena en el paso 1-B |
 | `SOCIOS_CUENTAS_PIMIENTA` | 🔒 | #977 | 32 caracteres o más. **No cambiarla después** | No se puede registrar la cuenta de un negocio (503), así que ninguno se aprueba |
+| `SOCIOS_KYB_UMBRAL_PARTICIPACION` | no | #977 | No cargarla | Queda en `20` (por ciento), con su fuente en `application.yml`. Falta que Cumplimiento lo confirme |
+| `EXPEDIENTE_AVISAR_DE_NUEVO_HABILITADO` y `EXPEDIENTE_AVISOS_DE_PLAZO_HABILITADO` | no | #1065 | No cargarlas | Quedan en `true`: `garantia` avisa el plazo del descargo, y vuelve a avisar una vez por cada expediente abierto sin constancia. Puede verse una tanda de avisos al instalar |
+| `TURNOS_ENTREGADOS_CONSUMO_HABILITADO` | no | E11 | No cargarla | Queda en `true`. En `false` ningún grupo termina |
+| `ENTREGAS_COMPLETAR_TURNOS_HABILITADO` | no | E11 | No cargarla en el pase | Queda en `false`. Se enciende otro día, en el paso 8-C |
+| `IDENTIDAD_SIEMBRA_ARCHIVO` | no | CU-197 | No cargarla | Vacía: no se siembra a nadie |
 | `PORTAL_SOCIOS_URL` | no | ya existe | `https://socios.aportaya.161.97.85.216.sslip.io`, si se usa ese dominio en el paso 6-B | El enlace de invitación sale vacío |
 | `CONTACTO_LLAVES` 🔒 y `CONTACTO_LLAVE_VIGENTE` | 🔒 | #1070 | `1:<llave>` y `1`, **recién cuando entre el reparto por prioridad** (condición 103). **No reemplazarla después**: agregar una versión. Es la misma para `identidad` y `notificaciones` | No salen los avisos de seguridad: **el pase no sigue** |
 | `CRIBADO_DOBLE_DISPONIBLE` | no | #977 | **`true`, solo en TEST** (lo decidió el usuario) | Queda en `false`: el control responde 503 y no se aprueba ningún negocio |

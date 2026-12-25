@@ -128,6 +128,8 @@ piezas() {
   mira "app, transferir (E2)" apps/movil/lib/dominio/cu12_transferir_saldo.dart "'evidenciaMfa'"
   mira "app, comprar (E4, #1033)" apps/movil/lib/pantallas/alianzas/dominio/cu139_comprar_a_aliado.dart evidenciaMfa
   mira "publicidad (E3, #977)" servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/BilleteraPorHttp.java evidenciaMfa
+  mira "cuota, servidor (E17 -h7, #1149)" servicios/aportes/src/main/resources/application.yml 'CUOTA_EXIGIR_SEGUNDO_FACTOR'
+  mira "cuota, app (E2 -h4)" apps/movil/lib/dominio/operacion_a_confirmar.dart PAGO_CUOTA
   mira "cuenta destino, servidor (E1)" servicios/entregas/src/main/resources/application.yml 'CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR'
   mira "cuenta destino, app (E2 -h7)" apps/movil/lib/dominio/operacion_a_confirmar.dart CUENTA_DESTINO
   mira "cuenta destino, app conectada" apps/movil/lib/pantallas/pasanaku/cobro/dominio/cobro_por_api.dart '/cuentas-bancarias/confirmacion'
@@ -327,6 +329,17 @@ apagados
 ```
 
 Con `PARAR`, **no empezar** y avisar a la orquestadora: hay que saber desde cuándo estuvo encendido y qué se movió. No apagarlo sin avisar.
+
+**Interruptores bien escritos** (#1054). Con el código nuevo, un servicio **no arranca** si un interruptor tiene algo que no sea exactamente `true` o `false`: ni espacios, ni mayúsculas, ni comillas. Se mira antes de cortar.
+Cambiar `NUMERO` por el del PR del pase; muestra nombres, nunca valores:
+
+```bash
+git -C repo fetch -q origin refs/pull/NUMERO/head
+LISTA=$(git -C repo show FETCH_HEAD:docker-compose.coolify.yml | grep -oE '\$\{[A-Z0-9_]+:-(true|false)\}' | sed -E 's/^..([A-Z0-9_]+).*/\1/' | sort -u | tr '\n' ' ')
+docker exec -e LISTA="$LISTA" coolify php artisan tinker --execute='$l=array_filter(explode(" ",getenv("LISTA"))); $m=0; $n=0; foreach(\App\Models\Application::find(13)->environment_variables()->orderBy("key")->get() as $v){ if(!in_array($v->key,$l,true)) continue; $n++; $x=(string)$v->value; if($x!=="" && $x!=="true" && $x!=="false"){ $m++; echo "corregir ".$v->key."\n"; } } echo "conocidos: ".count($l).", cargados: ".$n."\n".((count($l)>0 && $m===0) ? "SEGUIR" : "PARAR")."\n";' 2>/dev/null
+```
+
+Tiene que salir `SEGUIR`. Con `PARAR`, corregir en Coolify las que nombra y repetir. Si no sale nada, tampoco seguir: no se pudo leer Coolify.
 
 ## Paso 2 · Frenar lo automático
 

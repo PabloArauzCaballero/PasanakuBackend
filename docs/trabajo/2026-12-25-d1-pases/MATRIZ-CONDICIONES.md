@@ -1,6 +1,6 @@
 # Las condiciones del pase, con evidencia comprobada
 
-Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001; desde las 16:51 UTC, `e0e600dbc`, por #1132), `main` = `38e5fe977`.
+Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001; desde las 16:51 UTC, `e0e600dbc`, por #1132). `dev` pasó a `09133123a` a las 17:28 UTC (tramo 1), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
 **Resumen de 153: 1 cerrada, 25 preparadas, 127 abiertas. Hoy no se puede fusionar a `test`.**
@@ -19,11 +19,11 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 8 | #976 y el libro de asientos de E11 juntos | Abierta | #1036 está en `dev`. El libro de asientos de E11 es #1076, sin aprobar | E1, E11, R1 | TEST |
 | 9 | Rescate de inversión, o inversiones apagadas | Preparada | #1007 está en `dev` (`9046448f5`, dentro de #1063). Falta mirar en el servidor: los rescates viejos y los créditos pendientes tienen que dar 0 (guía, paso 3) | E11, R1, operador | TEST y producción |
 | 10 | #991 antes que #976; sin tarifas cargadas | Preparada | #1034 y #1036 están en `dev`, en ese orden. Falta mirar en el servidor que no haya tarifas cargadas (guía, paso 3) | E1, F1, operador | TEST y producción |
-| 11 | `CONTACTO_LLAVES` y tópicos | Abierta | #1070 (E12 `-h3`), sin aprobar. Que falte la llave corta el pase; se carga cuando esté la condición 103 | E12; el usuario carga la secreta; operador | TEST y producción |
+| 11 | `CONTACTO_LLAVES` y tópicos | Abierta | **Código en `dev` con #1070** (25/12, 17:28 UTC); falta verlo en TEST. #1070 (E12 `-h3`), sin aprobar. Que falte la llave corta el pase; se carga cuando esté la condición 103 | E12; el usuario carga la secreta; operador | TEST y producción |
 | 12 | Dos personas que aprueben el cambio de autenticador | Abierta | Depende de #993: aprobado, con conflicto y CI cancelado. Son dos personas reales, no código | El usuario | Producción |
 | 13 | No cobrar publicidad con dinero real | Abierta | `git grep erp.cobro_registrado` en `servicios/*/src/main` de `dev`: 0 resultados. #998 no aprobado (5 P1), con su cobro apagado por omisión | Contabilidad, E8 | Producción |
 | 14 | Fuente real de listas de sancionados | Abierta | Es una decisión de Cumplimiento | Cumplimiento | Producción |
-| 15 | `auto-offset-reset: earliest` en todo servicio con oyente | Abierta | En `dev` faltan 5: auditoria, entregas, publicidad y transparencia (E12 `-h3`, sin PR) y garantia, que va después de #1002. conversaciones queda fuera a propósito: repetiría mensajes viejos | E12, E8 | TEST |
+| 15 | `auto-offset-reset: earliest` en todo servicio con oyente | Abierta | **Código en `dev` con #1070** (25/12, 17:28 UTC); falta verlo en TEST. En `dev` faltan 5: auditoria, entregas, publicidad y transparencia (E12 `-h3`, sin PR) y garantia, que va después de #1002. conversaciones queda fuera a propósito: repetiría mensajes viejos | E12, E8 | TEST |
 | 16 | Convivencia de #977 apagada | Abierta | La omisión es `false`, o sea convivencia prendida. R2 probó además que ese modo no funciona: comprar sin evidencia da 422 (leído) | E4, E3 | TEST |
 | 17 | Fondo de garantía: reverso antes que recargo | Preparada | #1002 está en `dev`. Falta la consulta de diagnóstico en el servidor | F1; operador corre la consulta | TEST y producción |
 | 18 | Sellado de grupos nuevos | Abierta | `ConsultarHechosDelGrupo.java:28` en `dev` sigue en 366 días. El arreglo va dentro de #995. Orden: núcleo antes que transparencia, y después reprocesar la cola muerta | E10, R3 | TEST |
@@ -41,23 +41,23 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 30 | `CONSUMO_DE_SOCIOS_HABILITADO` encendido | Abierta | E15 pasa la omisión a `true` y agrega la guardia (`-h6`, `dcad30394`, sin revisar). Si en Coolify hay un `false` cargado, hay que quitarlo antes | E15, operador | TEST |
 | 31 | Tras una entrega, la billetera del grupo coincide con el mayor | Preparada | #1043 está en `dev`. Con movimientos repetidos el esquema falla, y la consulta de la guía los detecta antes. Falta correrla en el servidor | E15, operador | TEST |
 | 32 | A `test` no llega #989 sin el PR chico de E14 (#1013) | Abierta | #989 ya está en `dev` (`19f4dba49`). #1013 todavía no: mientras tanto, este `dev` no puede ir a `test` | E14, D1 | TEST |
-| 33 | Recuperar la clave sin haber ingresado | Abierta | E17 no publicó rama todavía | E17 | TEST |
+| 33 | Recuperar la clave sin haber ingresado | Abierta | **Código en `dev` con #1080** (25/12, 17:28 UTC); falta verlo en TEST. E17 no publicó rama todavía | E17 | TEST |
 | 34 | Datos del registro validados en el servidor | Abierta | Ídem. Falta la consulta de cuentas ya cargadas | E17, operador | TEST |
 | 35 | El bloqueo por claves malas no deja afuera a la dueña | Abierta | Ídem | E17 | TEST |
 | 36 | Alarma por operación sin asiento | Abierta | Depende de #979 | E6 | TEST |
 | 37 | Kafka del servidor actualizado | Preparada | Ensayado con los 17 servicios, ida y vuelta. Rama `-h6`, PR sin abrir: va entre TEST y producción | Orquestadora, operador | Producción |
 | 38 | El reembolso de una cuota pagada por QR no queda EJECUTADO sin que la plata se mueva | Abierta | Lo informó E15; no lo reproduje. Falta la consulta de los ya marcados | E15 | TEST |
 | 39 | El balance incluye los asientos automáticos, también los viejos sin período | Abierta | Lo informó E15; no lo reproduje | E15 | TEST |
-| 40 | Pagar una cuota sin saldo suficiente no responde «pagado» | Abierta | No se cierra solo con #1022: también dos cuotas pagadas seguidas con saldo para una (otro PR de E1). No lo reproduje | E1 | TEST |
+| 40 | Pagar una cuota sin saldo suficiente no responde «pagado» | Abierta | **Código en `dev` con #1052** (25/12, 17:28 UTC); falta verlo en TEST. No se cierra solo con #1022: también dos cuotas pagadas seguidas con saldo para una (otro PR de E1). No lo reproduje | E1 | TEST |
 | 41 | El dueño del esquema tiene `BYPASSRLS` o es superusuario | Preparada | Ensayado: con un dueño común sin `BYPASSRLS` las semillas ya fallan en `dev`; con `BYPASSRLS` y **sin** superusuario entra todo, E13 incluido, y se asignan roles. Quitándoselo a propósito, el guion corregido frena sin tocar nada (#1028). Falta mirar el servidor (guía, pasos 2-B y 4) | Operador, E13 | TEST y producción |
 | 42 | La devolución a quien deja un grupo se paga de verdad | Abierta | Lo informó T1; no lo reproduje. Falta la consulta de las ya anunciadas | E11 | TEST |
 | 43 | `crear-topicos.sh` crea la cola de error de todos los oyentes | Abierta | T1 lo reprodujo y tiene el arreglo sin PR. La guía crea los canales antes de los servicios (paso 5-B) | T1 | TEST |
-| 44 | Una cuenta suspendida puede pagar sus cuotas | Abierta | No lo reproduje | E17 | TEST |
+| 44 | Una cuenta suspendida puede pagar sus cuotas | Abierta | **Código en `dev` con #1045** (25/12, 17:28 UTC); falta verlo en TEST. No lo reproduje | E17 | TEST |
 | 45 | Un reverso que dejaría a alguien en negativo queda pendiente y visible en Tesorería | Abierta | No lo reproduje | E6 | TEST |
 | 46 | Alarma si no queda ningún superusuario a quien avisar | Abierta | No lo reproduje | E6 | TEST |
 | 47 | Las rutas de dinero, accesos, tarifas y datos personales piden permiso, no rol | Abierta | Faltan pasar 39 rutas de rol a permiso, según E13 (otras 11, de organizador, están retiradas y contestan 410). Lista en `RUTAS-POR-ROL.md` de su rama; no las conté | E13 | Producción |
 | 48 | Dar de alta a personal con permisos críticos pide una segunda persona | Abierta | Aprobada por R6 en `576f65b6f`; falta que entre a `dev` | E13 | TEST |
-| 49 | El pago automático de cuotas funciona de punta a punta, o no se puede activar | Abierta | #1040 lo apaga y avisa. La consulta ya está en la guía | E1 | TEST |
+| 49 | El pago automático de cuotas funciona de punta a punta, o no se puede activar | Abierta | **Código en `dev` con #1040** (25/12, 17:28 UTC); falta verlo en TEST. #1040 lo apaga y avisa. La consulta ya está en la guía | E1 | TEST |
 | 50 | El fondo de garantía de un grupo terminado con atraso, o que no arrancó, se devuelve o queda pendiente y visible | Abierta | No lo reproduje | E6 | Antes de encender el fondo de garantía |
 | 51 | Un grupo llega a su fin de verdad, y quien ya cobró no puede retirarse como si no | Preparada | #1048 está en `dev` (`9839f7553`). Tiene que ir con el paquete de E11. No lo reproduje. Consultas y paso 8-C en la guía | E11 | TEST |
 | 52 | A quien se retira se le anulan las cuotas futuras y no cae en mora por ellas | Abierta | No lo reproduje. Consulta en la guía | E11 | TEST |
@@ -65,24 +65,24 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 54 | Si `tarifas` se corta al cotizar, el cobro al negocio se retoma solo | Abierta | No lo reproduje | E3 | TEST |
 | 55 | El cierre de mes nunca sella un total distinto al del libro, y el sistema rechaza cerrar un mes hasta que E15 `-h3` esté en la misma versión | Abierta | El disparador ya está en `dev`; no lo probé | E14, E15 | TEST |
 | 56 | Quien aprueba sumar un permiso a un rol ve quiénes lo reciben, y si la lista cambió se vuelve a pedir | Abierta | No lo reproduje | E13 | TEST |
-| 57 | Desplegado, un servicio no arranca sin su cuenta de servicio y dice qué variable falta | Preparada | #1038 y #1051 aprobados. T2 encontró que nadie creaba la cuenta de `aportes`: la crea #1099, aprobado por R4, que tiene que entrar antes | D1 | TEST |
+| 57 | Desplegado, un servicio no arranca sin su cuenta de servicio y dice qué variable falta | Preparada | **Código en `dev` con #1099 y #1051** (25/12, 17:28 UTC); falta verlo en TEST. #1038 y #1051 aprobados. T2 encontró que nadie creaba la cuenta de `aportes`: la crea #1099, aprobado por R4, que tiene que entrar antes | D1 | TEST |
 | 58 | Una dependencia caída no hace que Kong deje afuera a un servicio entero | Abierta | Coordinado con #1018: no chocan en la lógica | E10 | TEST |
 | 59 | Transferir y comprar exigen segundo factor en TEST | Preparada | Es la condición 2. Ensayado con la rama de #1037 y los dos interruptores en `true` (`evidencia/sin-codigo.txt`). La app vieja pide actualizarse, sin tapar el saldo, y la nueva lleva a la descarga (#1049, aprobado por R3; falta su CI). #1037 ya está en `dev`; faltan la app de E2 (transferir), la de E4 (comprar, #1033) y publicidad de E3 (#977). La guía para si falta alguna | D1, E1 | TEST |
 | 60 | La baja de cuenta que pide la persona se completa | Abierta | Hoy nadie la atiende, según la orquestadora | E17 | Producción |
 | 61 | Los textos públicos solo afirman lo que tiene respaldo | Preparada | Tabla en `AFIRMACIONES-PUBLICAS.md`; #1039, en `dev` (`02192335f`). Falta que una persona del área legal valide los textos legales, y publicar la landing: lo decide el usuario | D1 | Producción |
-| 62 | Quien espera cobrar recibe un aviso cuando falta un aporte | Abierta | #1097 (E12), con el visto bueno de R3 al commit; falta confirmar la unión y el CI. Solo avisa con la entrega automática encendida. No lo reproduje | E12 | TEST |
+| 62 | Quien espera cobrar recibe un aviso cuando falta un aporte | Abierta | **Código en `dev` con #1097** (25/12, 17:28 UTC); falta verlo en TEST. #1097 (E12), con el visto bueno de R3 al commit; falta confirmar la unión y el CI. Solo avisa con la entrega automática encendida. No lo reproduje | E12 | TEST |
 | 63 | La persona puede leer sus avisos dentro de la app | Abierta | No lo reproduje | E8 | TEST |
 | 64-A | Reemplazar a un integrante y disolver un grupo quedan apagados hasta estar completos; exigen expediente firme y personas distintas, y el backoffice muestra los grupos trabados | Abierta | No lo reproduje | E7 | TEST |
 | 64-B | El reemplazo cambia el titular del cupo y la disolución le paga a cada integrante, probado de punta a punta | Abierta | No lo reproduje | E7, E11, E1 | Producción |
 | 65 | Registrar o cambiar la cuenta destino de una persona pide código | Abierta | Servidor en E1 `-h15` y app en E2 `-h7`. La guía para si falta una. No lo reproduje | E1, E2 | TEST |
-| 66-A | A quien se le abre un expediente le llega el aviso con la fecha límite; sin aviso guardado, el plazo no corre ni queda firme | Abierta | No lo reproduje | E12, E4 | TEST |
+| 66-A | A quien se le abre un expediente le llega el aviso con la fecha límite; sin aviso guardado, el plazo no corre ni queda firme | Abierta | **Código en `dev` con #1065** (25/12, 17:28 UTC); falta verlo en TEST. No lo reproduje | E12, E4 | TEST |
 | 66-B | Quien queda en mora ve su expediente, presenta su descargo y apela desde la app | Abierta | No lo reproduje | E4 | Producción |
 | 67 | Dos operaciones cruzadas sobre las mismas cuentas del libro no se traban | Preparada | Leído: #1053 está en `dev` (04113f779). No lo reproduje; se mira en el ensayo final | E15 | TEST |
 | 68 | El saldo del libro no se recalcula entero en cada asiento, medido con un millón de líneas | Abierta | No lo reproduje | E15, E6 | Producción |
 | 69 | Si el banco devuelve una entrega ya confirmada, `entregas` lo publica y el turno del grupo vuelve atrás | Abierta | No lo reproduje | E11 | Producción |
 | 70 | Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte; no se revela el motivo si es de prevención de lavado | Abierta | No lo reproduje | E4, E17 | TEST |
 | 71 | Responder un requerimiento de una autoridad exige dos personas distintas y muestra su plazo | Abierta | No lo reproduje | E13 | Producción |
-| 72 | Un interruptor de dinero o seguridad mal escrito no deja arrancar, y nunca apaga una protección en silencio | Preparada | Los 17 servicios reales arrancados con ocho valores: 136 corridas, 0 mal (`evidencia/interruptores.txt`). #1054, aprobado por R4. Convive con lo de E6 en #1032 | D1, E6 | TEST |
+| 72 | Un interruptor de dinero o seguridad mal escrito no deja arrancar, y nunca apaga una protección en silencio | Preparada | **Código en `dev` con #1054** (25/12, 17:28 UTC); falta verlo en TEST. Los 17 servicios reales arrancados con ocho valores: 136 corridas, 0 mal (`evidencia/interruptores.txt`). #1054, aprobado por R4. Convive con lo de E6 en #1032 | D1, E6 | TEST |
 | 73 | A quien se retiró del grupo nunca se le paga el pozo; la plata de su turno queda retenida | Preparada | #1048 está en `dev` (`9839f7553`). Tiene que ir con el paquete de E11. No lo reproduje | E11 | TEST |
 | 74 | Un pago QR confirmado que llega tarde, o con la cuota ya pagada, se registra siempre con su asiento | Abierta | No lo reproduje | E6, avisos E12 | Producción, antes de cualquier pasarela real; deseable en TEST |
 | 75 | Avisos obligatorios con constancia: fuga de datos, sanciones, medidas de cuenta, restricciones, reclamos y bloqueos | Abierta | No lo reproduje. En TEST esos flujos no se usan con gente | E12 | Producción |
@@ -90,7 +90,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 77 | El personal de todos los departamentos, Comercial y Ejecutivo incluidos, puede usar su segundo factor | Preparada | #1072 está en `dev` (`a236a7b30`). No lo reproduje | E17 | TEST |
 | 78 | Cada rol sembrado puede terminar las tareas de su cargo en el backoffice, y no hay tarea que ningún rol pueda terminar | Abierta | No lo reproduje | E13, E14 | TEST |
 | 79 | Una transferencia no acepta decir que paga una cuota | Abierta | No lo reproduje | E1 | TEST |
-| 80 | La persona recibe aviso si su cobro, retiro o recarga se rechaza, y si se carga o cambia su cuenta de cobro | Abierta | #1097 (E12), con el visto bueno de R3 al commit; falta confirmar la unión y el CI. Para no repetir cada día un aviso falta también E1 `-h13`. No lo reproduje | E12 | TEST |
+| 80 | La persona recibe aviso si su cobro, retiro o recarga se rechaza, y si se carga o cambia su cuenta de cobro | Abierta | **Código en `dev` con #1097** (25/12, 17:28 UTC); falta verlo en TEST. #1097 (E12), con el visto bueno de R3 al commit; falta confirmar la unión y el CI. Para no repetir cada día un aviso falta también E1 `-h13`. No lo reproduje | E12 | TEST |
 | 81 | Los consentimientos de contratos quedan guardados y el borrado de datos se ejecuta | Abierta | No lo reproduje | E17 | Producción |
 | 82 | Hay alarmas de descuadres y de incidentes de transparencia | Abierta | No lo reproduje | E6 | Producción |
 | 83 | No se puede transferir a un grupo sin decir qué cuota: se rechaza y lleva a pagarla | Abierta | No lo reproduje. La guía ya lista las transferencias viejas, para Tesorería | E1 | TEST |
@@ -106,30 +106,30 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 93 | Acreditar y conciliar piden permisos distintos | Abierta | No lo reproduje | E13 | TEST |
 | 94 | Un presupuesto lo aprueba otra persona | Abierta | No lo reproduje | E14 | TEST |
 | 95 | El tarifario, las reglas automáticas y los cobros del ERP exigen una segunda persona | Abierta | No lo reproduje | E13, E14 | Producción |
-| 96 | Los avisos de turno acreditado, grupo completo y sorteo llegan a cada integrante | Abierta | Lo pidió E12; no lo reproduje | E12 | TEST |
+| 96 | Los avisos de turno acreditado, grupo completo y sorteo llegan a cada integrante | Abierta | **Código en `dev` con #1089** (25/12, 17:28 UTC); falta verlo en TEST. Lo pidió E12; no lo reproduje | E12 | TEST |
 | 97 | Un pago al negocio que quedó a mitad se retoma solo cuando `tarifas` vuelve | Abierta | Lo pidió E3; no lo reproduje | E3, E1 | TEST |
 | 98 | Una operación sin tarifa definida se rechaza y queda avisada | Abierta | Lo pidió E1; no lo reproduje | E1 | Producción |
 | 99 | Corrida de CI completa y lanzada a mano, sin controles salteados, sobre el commit exacto que pasa | Abierta | `ci.yml` admite `workflow_dispatch` y ahí no filtra por cambios. La guía la comprueba primero | F1, orquestadora | TEST y producción |
 | 100 | La cotización del Banco Central avisa antes de vencer | Abierta | `CotizacionOficialDiaria` avisa cuando una vuelta falla; no encontré un aviso de «vence pronto». Vale 5 días, valor propuesto sin confirmar por negocio | E18 o E6; el usuario confirma los días | TEST |
 | 101 | Los hallazgos viejos del escaneo de secretos están revisados uno por uno | Preparada | #1077 está en `dev` (`c94359af6`). Según F1, R4 revisó los 102 avisos viejos y ninguno es una credencial real | R4, F1 | TEST y producción |
 | 102 | La cotización de bolivianos a dólares que usa el control de umbrales se carga cada día con su fuente, y avisa si queda vieja | Abierta | Control a comprobar antes de producción; el detalle se lo pasé a la orquestadora | E18; Cumplimiento confirma la fuente y los días | Producción |
-| 103 | El correo se reparte por prioridad y con tope diario antes de prender los avisos de seguridad | Abierta | Lo está haciendo E12; sin eso no se carga `CONTACTO_LLAVES` | E12 | TEST |
+| 103 | El correo se reparte por prioridad y con tope diario antes de prender los avisos de seguridad | Abierta | **Código en `dev` con #1083** (25/12, 17:28 UTC); falta verlo en TEST. Lo está haciendo E12; sin eso no se carga `CONTACTO_LLAVES` | E12 | TEST |
 | 104 | La liquidación de publicidad cubre solo meses terminados, y todo consumo queda facturado o pendiente | Abierta | Lo lleva E14, con #998; la guía cuenta antes los comprobantes repetidos | E14, E8 | TEST |
 | 105 | Un reverso no lo pide ni lo autoriza quien participa en la operación | Abierta | Lo lleva E5; #1088. No lo reproduje | E5 | TEST |
 | 106 | El tope de la cuenta sube al aprobarse la diligencia | Abierta | #1081 (E1). La guía suma la puesta al día de lo aprobado antes; el arranque con ese interruptor no lo probó nadie todavía | E1, A1 | TEST |
 | 107 | Una diligencia vencida deja la cuenta `LIMITADA` | Abierta | Lo lleva E17; no lo reproduje | E17 | Producción |
 | 108 | El código del retiro queda atado al importe y al destino | Abierta | #1113, de E1; no lo reproduje | E1 | Producción |
 | 109 | El chat en vivo funciona con el rol real de la base | Preparada | #1084 está en `dev` (`6fdb1c5e1`), aprobado por R4. No lo reproduje | T1, E5 | TEST |
-| 110 | Un aviso de pago rechazado no acredita | Abierta | Lo lleva E6; #1090. No lo reproduje | E6 | TEST |
+| 110 | Un aviso de pago rechazado no acredita | Abierta | **Código en `dev` con #1090** (25/12, 17:28 UTC); falta verlo en TEST. Lo lleva E6; #1090. No lo reproduje | E6 | TEST |
 | 111 | Las fotos se guardan sin metadatos | Abierta | Lo lleva E9; no lo reproduje | E9 | TEST |
 | 112 | El alta del segundo factor pide la clave y un código | Abierta | Lo lleva E17; no lo reproduje | E17 | Producción |
 | 113 | Los topes de gasto de los anuncios se cumplen | Abierta | Lo lleva E8; #998. No lo reproduje | E8 | TEST |
 | 114 | Las operaciones de dinero a mano exigen dos personas | Abierta | Lo lleva E11; no lo reproduje | E11 | Producción |
-| 115 | El extracto, la retención y el cierre de billetera funcionan con el rol real de la base y con sus frenos | Abierta | Lo lleva T1; #1091. No lo reproduje | T1 | TEST |
+| 115 | El extracto, la retención y el cierre de billetera funcionan con el rol real de la base y con sus frenos | Abierta | **Código en `dev` con #1091** (25/12, 17:28 UTC); falta verlo en TEST. Lo lleva T1; #1091. No lo reproduje | T1 | TEST |
 | 116 | Los documentos de identidad los abre solo Cumplimiento | Abierta | Lo llevan E13 y E7; E13 `-h16`, sin PR. No lo reproduje | E13, E7 | TEST |
 | 117 | Cada servicio que guarda archivos usa su propia cuenta del almacén, con permiso solo sobre su carpeta | Abierta | #1100 (df0d3f31c), falta que R4 la apruebe. `publicidad` alcanza `socios/` y `paginas-de-enlaces/`. Probada contra un almacén real: 28 combinaciones. Entra después de TEST | D1 | Producción |
-| 118 | Un producto aprobado que se corrige puede volver a revisarse y no queda sin venta | Abierta | Lo lleva E16; no lo reproduje | E16 | TEST |
-| 119 | Los topes diario y mensual se aplican a todas las salidas de dinero | Abierta | Lo lleva E1, con puesta al día contada en el despliegue; #1095. No lo reproduje | E1 | TEST |
+| 118 | Un producto aprobado que se corrige puede volver a revisarse y no queda sin venta | Abierta | **Código en `dev` con #1101** (25/12, 17:28 UTC); falta verlo en TEST. Lo lleva E16; no lo reproduje | E16 | TEST |
+| 119 | Los topes diario y mensual se aplican a todas las salidas de dinero | Abierta | **Código en `dev` con #1095** (25/12, 17:28 UTC); falta verlo en TEST. Lo lleva E1, con puesta al día contada en el despliegue; #1095. No lo reproduje | E1 | TEST |
 | 120 | Solo quien atiende hoy un negocio lee sus chats; al perder el acceso deja de leerlos en segundos, y cada negocio ve solo los suyos | Abierta | E7 la tiene lista sin subir. No lo reproduje | E7 | TEST |
 | 121-A | Los cobros y pagos del ERP emiten su aviso y se muestran «sin asentar» | Abierta | Lo lleva E14; no lo reproduje | E14 | TEST |
 | 121-B | El mayor asienta una sola vez los cobros y pagos del ERP | Abierta | Lo lleva E15; no lo reproduje | E15 | Producción |
