@@ -11,9 +11,9 @@ Control: iconos donde corresponden · nada cortado ni desbordado a 360 · estado
 | Tableros · Financiero | E16 | **SÍ** | `dev` 9c52b00de |
 | Tableros · Comercial | E16 | **SÍ** | `dev` 9c52b00de |
 | Tableros · Sistemas | E16 | **SÍ** | `dev` 9c52b00de |
-| Tableros · Mis tableros | E16 | no frena: falta captura de cargando | 47c6754f7, que no está en `dev` |
-| Tableros · Armar un tablero | E16 | no frena: falta el claro, cargando y error | 47c6754f7, que no está en `dev` |
-| Tableros · Ver y compartir un tablero propio | E16 | no frena: falta el oscuro, y cargando, vacío y error | 47c6754f7, que no está en `dev` |
+| Tableros · Mis tableros | E16 | **SÍ**. No frena: entra si llega | 60294bd29 (`-h26`), que no está en `dev` |
+| Tableros · Armar un tablero | E16 | **SÍ**. No frena: entra si llega | 60294bd29 (`-h26`), que no está en `dev` |
+| Tableros · Ver y compartir un tablero propio | E16 | **SÍ**. No frena: entra si llega | 60294bd29 (`-h26`), que no está en `dev` |
 | Tableros · Catálogo de datos | E16 | **SÍ**. No miró la pestaña «Esquemas» | `dev` 9c52b00de |
 | Tableros · Ficha de una tabla | E16 | **NO**: una tabla que no existe no ofrece cómo volver; la primera tarjeta de «Columnas» no tiene icono; etiquetas, pestañas y tarjeta pegadas. No miró la pantalla de edición. Lo arregla E16 | `dev` 9c52b00de |
 | Tableros · Inicio (`/tablero`) | E16 | **SÍ** | `dev` 9c52b00de |
