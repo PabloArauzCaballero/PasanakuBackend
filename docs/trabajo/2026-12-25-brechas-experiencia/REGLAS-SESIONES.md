@@ -46,6 +46,7 @@ Un archivo ajeno no se toca: se pide el cambio a su dueña con `send_message` y 
 13. Cobro de facturas de publicidad: hoy no deja asiento (nadie consume `erp.cobro_registrado`). No cobrar publicidad con dinero real hasta que Contabilidad defina el reconocimiento del ingreso y la cuenta de saldos a favor, y E8 conecte el asiento.
 14. En producción, fuente real de listas de sancionados elegida por Cumplimiento antes de dar de alta proveedores.
 15. Todo servicio con oyente de Kafka lee desde el principio la primera vez (`auto-offset-reset: earliest`), comprobando antes que releer no repita efectos. Lo hace E12; erp, E8.
+16. La convivencia de #977 (comprar sin `confirmacionDeCompra`) apagada en TEST: la apaga el PR de la segunda parte de E4. Mientras esté prendida no se pide el pase.
 
 ## Trabajo
 
