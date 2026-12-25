@@ -3,6 +3,7 @@ package bo.aportaya.nucleofinanciero;
 import bo.aportaya.nucleofinanciero.aplicacion.CU12AcreditarRescate;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13EjecutarConDestino;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo.EntradaRetencion;
+import bo.aportaya.nucleofinanciero.infraestructura.CapitalInvertidoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentasDeSistemaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
@@ -44,9 +45,21 @@ abstract class BaseDeInversiones extends BaseDeBilletera {
                 new Datos(dsl),
                 cuentas,
                 new CuentasDeSistemaRepositorio(),
+                new CapitalInvertidoRepositorio(),
                 new LibroDeBilletera(),
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema());
+    }
+
+    /** Una inversion ya debitada: aparta el saldo de la persona y lo pasa a la custodia. Devuelve la orden. */
+    protected UUID invertir(UUID usuario, UUID cuenta, String monto) {
+        UUID orden = UUID.randomUUID();
+        UUID retencion = retenerInversion(usuario, cuenta, monto, orden);
+        transaccion.execute(t -> ejecucionCU.debitarInversion(
+                new CU13EjecutarConDestino.EntradaDebito(
+                        "deb-" + orden, retencion, Dinero.de(monto, Moneda.BOB), Optional.of(usuario)),
+                comoServicio("SERVICIO_INVERSIONES")));
+        return orden;
     }
 
     protected ContextoSesion comoServicio(String servicio) {
