@@ -1,37 +1,103 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../dominio/verificacion_contrato.dart';
 
-/// Aviso angosto y no bloqueante cuando el servidor exige actualizar la app.
-class CapaDeAvisoDeContrato extends ConsumerWidget {
+const String _descargaCruda = String.fromEnvironment('DESCARGA_APP');
+
+/// De dónde se baja la app nueva (`--dart-define=DESCARGA_APP=https://...`), o `null` si el build no lo dice.
+final direccionDeDescargaProvider = Provider<Uri?>((_) {
+  final uri = Uri.tryParse(_descargaCruda);
+  return uri != null && uri.scheme == 'https' && uri.host.isNotEmpty
+      ? uri
+      : null;
+});
+
+final abrirDescargaProvider = Provider<Future<bool> Function(Uri)>(
+  (_) =>
+      (uri) => launchUrl(uri, mode: LaunchMode.externalApplication),
+);
+
+/// Aviso angosto y no bloqueante cuando el servidor exige actualizar la app: lo que hay debajo se sigue usando.
+class CapaDeAvisoDeContrato extends ConsumerStatefulWidget {
   const CapaDeAvisoDeContrato({super.key, required this.child});
 
   final Widget? child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CapaDeAvisoDeContrato> createState() =>
+      _CapaDeAvisoDeContratoState();
+}
+
+class _CapaDeAvisoDeContratoState extends ConsumerState<CapaDeAvisoDeContrato> {
+  bool _noAbrio = false;
+
+  Future<void> _abrir(Uri descarga) async {
+    var abrio = false;
+    try {
+      abrio = await ref.read(abrirDescargaProvider)(descarga);
+    } on Object {
+      abrio = false;
+    }
+    if (mounted) setState(() => _noAbrio = !abrio);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final child = widget.child;
     final estado = ref.watch(verificacionContratoProvider).asData?.value;
     if (estado != EstadoContrato.desactualizado || child == null) {
       return child ?? const SizedBox.shrink();
     }
+    final descarga = ref.watch(direccionDeDescargaProvider);
+    final colores = Theme.of(context).colorScheme;
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Material(
-          color: Theme.of(context).colorScheme.errorContainer,
+          color: colores.errorContainer,
           child: SafeArea(
             bottom: false,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Text(
-                'Hay una versión nueva de AportaYa. Actualizala para seguir '
-                'operando sin problemas.',
-                style: Theme.of(context).textTheme.bodySmall,
+            // Con letra muy grande, el aviso se desplaza: nunca ocupa más de un tercio y siempre se ve el resto.
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height / 3,
+              ),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      _noAbrio
+                          ? 'No pudimos abrir la descarga. Entrá desde el '
+                                'navegador a $descarga'
+                          : 'Hay una versión nueva de AportaYa. Actualizala '
+                                'para seguir operando sin problemas.',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: colores.onErrorContainer,
+                      ),
+                    ),
+                    if (descarga != null)
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          foregroundColor: colores.onErrorContainer,
+                        ),
+                        onPressed: () => _abrir(descarga),
+                        child: const Text('Actualizar'),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
         ),
-        Expanded(child: child!),
+        Expanded(child: child),
       ],
     );
   }
