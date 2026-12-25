@@ -167,7 +167,7 @@ abstract class BaseDeRecuperacionAsistida extends BaseDeClaveOlvidada {
         return dsl.fetch(
                         """
                         SELECT 1 FROM identidad.evento_dominio WHERE agregado_id = ?
-                         AND tipo = 'identidad.aviso_de_acceso_solicitado'
+                         AND tipo = 'identidad.recuperacion_en_espera'
                          AND payload->>'eventoNotificable' = 'RECUPERACION_ASISTIDA_EN_ESPERA'
                         """,
                         usuario)

@@ -5,7 +5,6 @@ import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -34,6 +33,10 @@ public class RastroDeRecuperacionAsistida {
         Paso(String tipo) {
             this.tipo = tipo;
         }
+
+        String tipoDeEvento() {
+            return tipo;
+        }
     }
 
     private final Outbox outbox;
@@ -50,24 +53,30 @@ public class RastroDeRecuperacionAsistida {
             String motivo,
             ContextoSesion ctx,
             OffsetDateTime ahora) {
-        Map<String, Object> carga = new LinkedHashMap<>();
-        carga.put("version", VERSION);
-        carga.put("accion", "RECUPERACION_ASISTIDA_" + paso.name());
-        carga.put("actorId", ctx.usuarioId().toString());
-        carga.put("actorRol", ctx.rol());
-        carga.put("origen", BitacoraDeCuenta.ORIGEN_PANEL);
-        carga.put("afectadoId", duenia.toString());
-        carga.put("motivo", motivo);
-        carga.put("ocurridoEn", ahora.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
-        carga.put("recuperacionId", recuperacion.toString());
-        outbox.emitir(dsl, new EventoDominio(paso.tipo, "usuario", duenia, carga, traza(ctx)));
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        paso.tipoDeEvento(),
+                        "usuario",
+                        duenia,
+                        Map.of(
+                                "version", VERSION,
+                                "accion", "RECUPERACION_ASISTIDA_" + paso.name(),
+                                "actorId", ctx.usuarioId().toString(),
+                                "actorRol", ctx.rol(),
+                                "origen", BitacoraDeCuenta.ORIGEN_PANEL,
+                                "afectadoId", duenia.toString(),
+                                "motivo", motivo,
+                                "ocurridoEn", ahora.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME),
+                                "recuperacionId", recuperacion.toString()),
+                        traza(ctx)));
     }
 
     void avisarEspera(DSLContext dsl, UUID duenia, OffsetDateTime hasta, ContextoSesion ctx) {
         outbox.emitir(
                 dsl,
                 new EventoDominio(
-                        "identidad.aviso_de_acceso_solicitado",
+                        "identidad.recuperacion_en_espera",
                         "usuario",
                         duenia,
                         Map.of(
@@ -76,7 +85,7 @@ public class RastroDeRecuperacionAsistida {
                                 "eventoNotificable",
                                 EVENTO_NOTIFICABLE,
                                 "eventoOrigen",
-                                Paso.APROBADA.tipo,
+                                Paso.APROBADA.tipoDeEvento(),
                                 "accion",
                                 "RECUPERACION_EN_ESPERA",
                                 "afectadoId",

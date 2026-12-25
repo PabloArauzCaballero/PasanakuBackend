@@ -35,6 +35,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class AvisoDeAccesoDeOperador {
 
     public static final String TIPO_DEL_EVENTO = "identidad.aviso_de_acceso_solicitado";
+    /** El mismo sobre, con la fecha en que se habilita (CU-09 §4b). */
+    public static final String TIPO_EN_ESPERA = "identidad.recuperacion_en_espera";
+
     static final String EVENTO_NOTIFICABLE = "ACCESO_DE_OPERADOR_CAMBIADO";
     static final String PLANTILLA = "ACCESO_DE_OPERADOR_CAMBIADO_CORREO";
     /**
