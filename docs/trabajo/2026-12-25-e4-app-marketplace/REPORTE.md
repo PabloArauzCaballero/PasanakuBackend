@@ -1,4 +1,4 @@
-> **AVANCE: 35 / 36 — 97,2 %.**
+> **AVANCE: 36 / 37 — 97,3 %.**
 
 # Reporte — La tienda de la app como un marketplace (E4)
 
@@ -27,7 +27,8 @@
 | H6.S1.M10 | El aviso del servidor al abrir un chat va al medio, y el primer mensaje sugerido aparece | `flutter test test/conversaciones/widget/contexto_test.dart` | PASS |
 | H6.S1.M8 | Las fotos y audios del chat se bajan con la sesión; el audio va a un temporal que se borra al cerrar | `flutter test test/conversaciones` | PASS; y contra el servicio de E5, [evidencia](./evidencia/servidor-real-con-hoja-de-e2.txt) |
 | H6.S1.M1 | Toda compra pide el código con la hoja de E2; equivocarse o volver no compra ni pierde lo elegido | recorrido en Chromium: [evidencia](./evidencia/servidor-real-con-hoja-de-e2.txt) | 201 RETENIDA, después PAGADA |
-| H6.S1.M11 | Volver después de un corte avisa y manda a «Mis compras», sin quedar trabado | `flutter test test/alianzas/compra_en_duda_test.dart` y el mismo recorrido | PASS |
+| H6.S1.M11 | Volver después de un corte recupera la misma compra; una que no terminó se retoma desde su seguimiento | `retomar_compra_test` y [recorrido contra #977](./evidencia/servidor-real-retomar.txt) | PASS; una sola retención |
+| H6.S1.M13 | La barra del audio avanza mientras suena y el archivo temporal se borra aunque se salga antes | `reproductor_test` | PASS, contra un doble del reproductor |
 
 ## A medias
 Ninguna.
@@ -70,8 +71,8 @@ podía duplicarla, y que tres rechazos no soltaban la clave al juntar con E2. Co
 R2 encontró además que una compra RECHAZADA, repetida con la misma clave, se mostraba como hecha (corregido, H6.S1.M4).
 
 El recorrido con la hoja real encontró un defecto que el doble tapaba: si se cortaba la respuesta y la persona salía, al volver el
-servidor respondía 409 `AP-CU00-01` para siempre, porque la confirmación nueva cambia el pedido. Ahora avisa y deja seguir
-(H6.S1.M11). De raíz se resuelve en el servidor, dejando la confirmación fuera de la comparación: queda pedido a la orquestadora.
+servidor respondía 409 `AP-CU00-01`, porque la confirmación nueva cambiaba el pedido. E3 lo corrigió en #977: ahora devuelve la misma
+compra. La app conserva la clave y nunca la cambia sola (H6.S1.M11).
 
 Al cancelar, «Mis compras» se actualiza ante cualquier respuesta del servidor (T2), y las casillas del código entran en 320 px.
 
@@ -106,8 +107,7 @@ Riesgo residual: una captura de pantalla del código sigue siendo posible; vence
 - El reproductor de audio en Android e iOS: sonó en la versión web. Fotos y audios necesitan la rama
   `claude/e5-soporte-20261225-h2`: ese PR tiene que entrar antes que este.
 - El chat en vivo: el servidor respondía 500 al emitir el boleto; lo corrige E5.
-- Una compra que quedó pendiente porque nucleo no respondió, y cuya confirmación ya no está: el servidor la cierra solo; a los 14
-  minutos seguía pendiente, sin plata apartada, y no se esperó el final.
+- El cierre solo, a los 8 días, de una compra pendiente que nadie retoma: lo dice E3, no se vio.
 - Teléfono, TalkBack/VoiceOver, GPS, escaneo del QR por el portal del socio (E3) y teselas reales del mapa.
 - Fluidez al desplazar con fotos reales (`--profile`); se midió que la lista es perezosa, no los cuadros por segundo.
 - E2E (`integration_test`, patrol).
@@ -117,7 +117,10 @@ Están en «Cambios al plan» del PLAN: dos cambios chicos en `packages/diseno_f
 
 ## Riesgos residuales y deuda
 - Orden de despliegue: base, identidad 2.7.0, nucleo 3.0.0, publicidad 4.0.0 y recién entonces la app. Con un servidor anterior no se compra.
-- Con una compra en duda, elegir otra sucursal u otro precio avisa y pide insistir: si insiste, puede terminar con las dos.
+- Con una compra en duda, elegir otra sucursal u otro precio avisa. «Hacer otra compra» es a propósito: puede terminar con las dos.
+- Una compra sin terminar se retoma solo desde el teléfono que la hizo. Si no, el servidor la cierra a los 8 días (lo dice E3).
+- Del servidor, visto acá: tres respuestas 503 seguidas de publicidad (tres fotos con el almacén caído alcanzan) hacen que el gateway
+  saque de servicio toda la tienda por un rato, compras incluidas. Avisado a la orquestadora y a E3.
 - La lista de códigos que dicen «la compra no se hizo» es cerrada (`compra_en_duda.dart`): un código nuevo del servidor hay que sumarlo.
 - El relleno del `Boton` es compartido: cambió cuatro imágenes de referencia de Grupos y Perfil con letra grande; se miraron las cuatro.
 - Con un servidor sin 3.0.0 la app funciona: no ofrece guardar ni código, y la entrega se acuerda por mensaje. El

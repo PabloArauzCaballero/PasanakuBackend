@@ -156,8 +156,9 @@ Mientras faltan las piezas de otros se trabaja contra dobles del contrato en tre
 | H6.S1.M8 | Las fotos y audios del chat se bajan por el servidor, no por un enlace al almacén (pedido de E5) | Se ven con el almacén inaccesible desde el teléfono | `flutter test test/conversaciones` | HECHO |
 | H6.S1.M9 | Las pantallas contra el servidor real, en Chromium, tres anchos y dos temas | Las siete pantallas miradas en las seis combinaciones | página privada con las capturas, enlazada en el REPORTE | HECHO |
 | H6.S1.M10 | El aviso que deja el servidor al abrir un chat no es un mensaje de la persona | El mensaje sugerido aparece; el aviso va al medio | `flutter test test/conversaciones/widget/contexto_test.dart` | HECHO |
-| H6.S1.M11 | Volver después de un corte, con otra confirmación, no deja la compra trabada (hallazgo del recorrido real) | 409 `AP-CU00-01` avisa y manda a «Mis compras»; insistir es otra compra con otra clave | `flutter test test/alianzas/compra_en_duda_test.dart` | HECHO |
+| H6.S1.M11 | Volver después de un corte recupera ESA compra, no hace otra ni queda trabada (recorrido real, R2, R5) | Misma clave siempre; otra solo tras ver «Mis compras» o con «Hacer otra compra» | `flutter test test/alianzas/retomar_compra_test.dart` y recorrido real contra #977 | HECHO |
 | H6.S1.M12 | Apagar la convivencia que deja comprar sin confirmación (pedido de la orquestadora; necesita #977 en `dev`) | Con la configuración por omisión, comprar sin evidencia se rechaza | prueba de nucleo sin evidencia, más `generar_compose.py` sin deriva | TODO |
+| H6.S1.M13 | El audio avanza mientras suena y no deja archivos (R5) | La posición cambia sin cambiar de fase; irse mientras se guarda no deja nada | `flutter test test/conversaciones/unidad/reproductor_test.dart` | HECHO |
 
 Dependen de: E2 (componente), E1 (contrato de la confirmación para la compra) y E3 (4.0.0 con la numeración nueva).
 
