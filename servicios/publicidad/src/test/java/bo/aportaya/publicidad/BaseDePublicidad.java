@@ -82,10 +82,10 @@ abstract class BaseDePublicidad {
                 transaccion.getTransactionManager(),
                 creadores,
                 creadores);
-        campanaCU = new CU111CrearCampana(datos, campanas, anunciantes, outbox);
+        campanaCU = new CU111CrearCampana(datos, campanas, anunciantes, outbox, Reloj.delSistema());
         moderacionCU = new CU112ModerarPieza(
                 datos, creativas, outbox, Reloj.delSistema(), transaccion.getTransactionManager());
-        entregaCU = new CU113EntregarAnuncio(datos, entregas, campanas, outbox, Reloj.delSistema());
+        entregaCU = new CU113EntregarAnuncio(datos, entregas, campanas, anunciantes, outbox, Reloj.delSistema());
         liquidacionCU = new CU114LiquidarPublicidad(datos, facturacion, anunciantes, outbox, Reloj.fijo(MES_CERRADO));
     }
 

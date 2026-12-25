@@ -8,10 +8,12 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.publicidad.dominio.SubastaDelEspacio;
+import bo.aportaya.publicidad.infraestructura.AnuncianteRepositorio;
 import bo.aportaya.publicidad.infraestructura.CampanaRepositorio;
 import bo.aportaya.publicidad.infraestructura.EntregaRepositorio;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.Optional;
@@ -41,14 +43,21 @@ public class CU113EntregarAnuncio {
     private final Datos datos;
     private final EntregaRepositorio entregas;
     private final CampanaRepositorio campanas;
+    private final AnuncianteRepositorio anunciantes;
     private final Outbox outbox;
     private final Reloj reloj;
 
     public CU113EntregarAnuncio(
-            Datos datos, EntregaRepositorio entregas, CampanaRepositorio campanas, Outbox outbox, Reloj reloj) {
+            Datos datos,
+            EntregaRepositorio entregas,
+            CampanaRepositorio campanas,
+            AnuncianteRepositorio anunciantes,
+            Outbox outbox,
+            Reloj reloj) {
         this.datos = datos;
         this.entregas = entregas;
         this.campanas = campanas;
+        this.anunciantes = anunciantes;
         this.outbox = outbox;
         this.reloj = reloj;
     }
@@ -130,7 +139,7 @@ public class CU113EntregarAnuncio {
             }
             UUID impresionId = nueva.get();
 
-            cargar(dsl, origen, costo);
+            cargar(dsl, origen, costo, ahora);
             outbox.emitir(
                     dsl,
                     new EventoDominio(
@@ -172,7 +181,7 @@ public class CU113EntregarAnuncio {
                 return new SalidaClic(ganador.id(), ganador.costo());
             }
             UUID clicId = nuevo.get();
-            cargar(dsl, origen, costo);
+            cargar(dsl, origen, costo, ahora);
             outbox.emitir(
                     dsl,
                     new EventoDominio(
@@ -207,11 +216,12 @@ public class CU113EntregarAnuncio {
     /**
      * Carga el costo a la campana y a la cuenta, y detiene lo que se quedo sin plata.
      *
-     * <p>Cuando la campana llega a su presupuesto total, no se agota el dia: se
+     * <p>Cuando a la campana no le alcanza para nada mas, no se agota el dia: se
      * finaliza entera. Es la diferencia entre «hoy no muestro mas» y «esta campana
      * termino».
      */
-    private void cargar(org.jooq.DSLContext dsl, EntregaRepositorio.Origen origen, BigDecimal costo) {
+    private void cargar(
+            org.jooq.DSLContext dsl, EntregaRepositorio.Origen origen, BigDecimal costo, OffsetDateTime ahora) {
         if (costo.signum() == 0) {
             return;
         }
@@ -219,18 +229,23 @@ public class CU113EntregarAnuncio {
         if (!campanas.sumarConsumo(dsl, origen.campanaId(), costo)) {
             throw new ErrorDeNegocio(CodigoError.de(113, 3), "La campana no tiene presupuesto para este cargo.");
         }
-        var campana = campanas.bloqueada(dsl, origen.campanaId());
-        campana.ifPresent(c -> {
-            if (c.presupuestoConsumido().compareTo(c.presupuestoTotal()) >= 0) {
-                campanas.finalizar(dsl, c.id());
-            }
-        });
+        // AP-CU113-04 · R-PUB-02: el limite es de la cuenta, y lo comparten todas sus campanas.
+        if (!anunciantes.sumarConsumo(dsl, origen.cuentaPublicitariaId(), mesDe(ahora), costo)) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(113, 4), "La cuenta llego a su limite mensual: este cargo no entra.");
+        }
+        campanas.finalizarSiNoAlcanza(dsl, origen.campanaId());
+    }
+
+    /** El mes de La Paz del instante con que se guarda el cargo: el mismo que mira la liquidacion. */
+    private static YearMonth mesDe(OffsetDateTime instante) {
+        return YearMonth.from(instante.atZoneSameInstant(Reloj.ZONA));
     }
 
     /** Los conjuntos que ya no pueden pagar ni una impresion mas dejan de estar ACTIVOS. */
     private void agotarLosQueNoLlegan(org.jooq.DSLContext dsl, java.util.List<SubastaDelEspacio.Candidato> candidatos) {
         candidatos.stream()
-                .filter(c -> !c.puedeEntregar())
+                .filter(c -> !c.alcanzaElDia())
                 .map(SubastaDelEspacio.Candidato::conjuntoId)
                 .distinct()
                 .forEach(conjuntoId -> campanas.agotarConjunto(dsl, conjuntoId));

@@ -731,9 +731,10 @@ entity "cuenta_publicitaria" as cuentapub {
   # anunciante_id : UUID <<FK>>
   limite_gasto_mensual : DECIMAL(14,2) <<NULL>>
   moneda : CHAR(3)
-  saldo_consumido_mes : DECIMAL(14,2)
+  saldo_consumido_mes : DECIMAL(16,4)
   estado : VARCHAR(15) <<CK, IDX>>
   creada_en : TIMESTAMPTZ
+  mes_consumido : CHAR(7) <<NULL>>
 }
 
 entity "campana_publicitaria" as campub {
@@ -743,7 +744,7 @@ entity "campana_publicitaria" as campub {
   nombre : VARCHAR(120)
   objetivo : VARCHAR(25) <<CK>>
   presupuesto_total : DECIMAL(14,2) <<CK: > 0>>
-  presupuesto_consumido : DECIMAL(14,2)
+  presupuesto_consumido : DECIMAL(16,4)
   moneda : CHAR(3)
   fecha_inicio : TIMESTAMPTZ
   fecha_fin : TIMESTAMPTZ <<NULL>>

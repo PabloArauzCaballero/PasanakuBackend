@@ -2,6 +2,7 @@ package bo.aportaya.publicidad.infraestructura;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.time.YearMonth;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -115,6 +116,7 @@ public class AnuncianteRepositorio {
                         DSL.field("anunciante_id", UUID.class),
                         DSL.field("limite_gasto_mensual", BigDecimal.class),
                         DSL.field("saldo_consumido_mes", BigDecimal.class),
+                        DSL.field("mes_consumido", String.class),
                         DSL.field("moneda", String.class),
                         DSL.field("estado", String.class))
                 .from(DSL.table(DSL.name(ESQUEMA, "cuenta_publicitaria")))
@@ -125,22 +127,34 @@ public class AnuncianteRepositorio {
                         f.get("anunciante_id", UUID.class),
                         f.get("limite_gasto_mensual", BigDecimal.class),
                         f.get("saldo_consumido_mes", BigDecimal.class),
+                        f.get("mes_consumido", String.class),
                         f.get("moneda", String.class),
                         f.get("estado", String.class)));
     }
 
     /**
-     * Suma al consumido del mes con la precondicion en la escritura (F1.L5.M29): sin limite mensual siempre suma; con
-     * limite, solo si {@code consumido + monto <= limite}. Devuelve {@code false} si el tope no alcanza.
+     * Suma a lo gastado en ese mes con la precondicion en la escritura (R-PUB-02): sin limite siempre suma; con limite, solo
+     * si no lo pasa. El primer cargo de un mes nuevo empieza de cero: nadie tiene que reiniciar nada. {@code false} si no
+     * alcanza.
      */
-    public boolean sumarConsumo(DSLContext dsl, UUID cuentaId, BigDecimal monto) {
-        var consumido = DSL.field("saldo_consumido_mes", BigDecimal.class);
-        var limite = DSL.field("limite_gasto_mensual", BigDecimal.class);
-        return dsl.update(DSL.table(DSL.name(ESQUEMA, "cuenta_publicitaria")))
-                        .set(consumido, consumido.plus(monto))
-                        .where(DSL.field("id", UUID.class).eq(cuentaId))
-                        .and(limite.isNull().or(consumido.plus(monto).le(limite)))
-                        .execute()
+    public boolean sumarConsumo(DSLContext dsl, UUID cuentaId, YearMonth mes, BigDecimal monto) {
+        return dsl.execute(
+                        """
+                        UPDATE publicidad.cuenta_publicitaria
+                           SET saldo_consumido_mes =
+                                   CASE WHEN mes_consumido = ? THEN saldo_consumido_mes ELSE 0 END + ?::numeric,
+                               mes_consumido = ?
+                         WHERE id = ?
+                           AND (limite_gasto_mensual IS NULL
+                                OR CASE WHEN mes_consumido = ? THEN saldo_consumido_mes ELSE 0 END + ?::numeric
+                                   <= limite_gasto_mensual)
+                        """,
+                        mes.toString(),
+                        monto.toPlainString(),
+                        mes.toString(),
+                        cuentaId,
+                        mes.toString(),
+                        monto.toPlainString())
                 == 1;
     }
 
@@ -151,6 +165,13 @@ public class AnuncianteRepositorio {
             UUID anuncianteId,
             BigDecimal limiteGastoMensual,
             BigDecimal saldoConsumidoMes,
+            String mesConsumido,
             String moneda,
-            String estado) {}
+            String estado) {
+
+        /** Lo gastado en ese mes: lo guardado de otro mes no cuenta. */
+        public BigDecimal consumidoEn(YearMonth mes) {
+            return mes.toString().equals(mesConsumido) ? saldoConsumidoMes : BigDecimal.ZERO;
+        }
+    }
 }

@@ -92,6 +92,8 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # R-PUB-02 · de que mes es saldo_consumido_mes: con otro mes, lo consumido es cero. NULL en las cuentas de antes.
+    ("cuenta_publicitaria", "mes_consumido"),
     # 2026-12-25 · E3 (CU-139, CU-167): donde se retira la compra y quien confirmo la entrega. NULL en las de antes: no habia
     # sucursales, y ninguna se confirmo con codigo.
     ("compra_a_aliado", "sucursal_socio_id"),
@@ -265,6 +267,12 @@ COLUMNAS_AGREGADAS = {
     # reconciliacion solo pregunta por esos o por los que cambiaron de cupos, no por todo ABIERTO cada hora.
     ("periodo", "cuotas_confirmadas"),
     ("periodo", "cuotas_confirmadas_en"),
+}
+# Importes que ganan decimales: (tabla, columna) -> tipo nuevo. Se cambia solo si la base todavia tiene el de antes, y ampliar
+# no pierde nada. Una vista cuesta 4 decimales; guardada con 2, tres vistas de 0,0040 sumaban cero.
+TIPOS_AMPLIADOS = {
+    ("campana_publicitaria", "presupuesto_consumido"): (16, 4),
+    ("cuenta_publicitaria", "saldo_consumido_mes"): (16, 4),
 }
 COMENTARIO_AGREGADA = {}
 # (tabla, columna) -> (nombre, expresion) del CHECK de una columna de COLUMNAS_AGREGADAS.
@@ -812,6 +820,16 @@ def generar():
                 sql += sql_copiar_webhook([c["nombre"] for c in e["cols"]]) + [""]
             if tabla == "webhook_clave":
                 sql += sql_poblar_webhook_clave() + [""]
+            for (t_amp, col_amp), (prec, esc) in TIPOS_AMPLIADOS.items():
+                if t_amp == tabla:
+                    sql += [f"-- Evolucion: importe con mas decimales (ver TIPOS_AMPLIADOS en generar_ddl.py).",
+                            "DO $$ BEGIN",
+                            "  IF EXISTS (SELECT 1 FROM information_schema.columns",
+                            f"              WHERE table_schema = '{TABLA_ESQUEMA[tabla]}' AND table_name = '{tabla}'",
+                            f"                AND column_name = '{col_amp}' AND numeric_scale < {esc}) THEN",
+                            f"    ALTER TABLE {q(tabla)} ALTER COLUMN {col_amp} TYPE NUMERIC({prec},{esc});",
+                            "  END IF;",
+                            "END $$;", ""]
             ampliadas = {ident("ck", tabla, c) for c in CK_AMPLIADOS.get(tabla, [])}
             estrechadas = {ident("ck", tabla, c) for c in CK_ESTRECHADOS.get(tabla, [])}
             for nombre_ck, expr in checks:

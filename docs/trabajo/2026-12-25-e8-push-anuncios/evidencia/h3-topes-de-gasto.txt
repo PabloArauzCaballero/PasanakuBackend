@@ -1,0 +1,20 @@
+# H3 · Topes de gasto del anunciante (condición 113). 2026-12-25, rama -h3.
+
+Qué fallaba, también en dev:
+- lo gastado se guardaba con 2 decimales y una vista cuesta 4: tres de 0,0040 sumaban 0,00
+- el límite mensual de la cuenta no se aplicaba: nada escribía saldo_consumido_mes
+- con un resto que no pagaba una vista, la campaña seguía ganando el lugar y cada pedido respondía 422
+- con cobro por toque, el tope del día no frenaba nada
+Las seis primeras pruebas se escribieron antes del arreglo, en la rama de anuncios: 5 de 6 en rojo.
+
+$ integrationTest --tests '*TopesDeGasto*'   8 de 8. Incluye ocho vistas simultáneas de dos campañas de la misma cuenta: entra una.
+publicidad: integrationTest 391 · test 132 · testBarrido 2 · webTest 202 · contractTest 17. erp 212. 0 fallas.
+(La última corrida completa tenía 1 falla de tamaño de archivo; corregida, se repitieron testBarrido y las 8 de topes.)
+Esquema y semillas dos veces sobre una base creada con test e74ddb1b6: 0 errores. Humo: 164 OK, 0 FALLA en esa y en una nueva.
+
+Cuadre: límite 0,05, vistas de 0,0150 → vistas 0,0450 = consumido de la campaña 0,0450 = consumido del mes 0,0450 → factura 0,05.
+Redondeo: uno solo, al facturar (mitad hacia arriba). El límite tiene 2 decimales, así que la factura de un mes no lo puede pasar.
+Asientos y reversa: este cambio no genera ninguno.
+Límites: con cobro por toque, el tope del día decide si se muestra; un toque sobre una vista ya mostrada puede pasarlo. El total de la
+campaña y el límite mensual no se pasan. Una campaña que cruza varios meses redondea una vez por mes: la suma de sus facturas puede
+diferir de su presupuesto en centavos.

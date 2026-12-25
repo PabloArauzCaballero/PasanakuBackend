@@ -111,6 +111,7 @@
 | H3.S1.M10 | Solo se liquida un mes terminado y existente (R5 P1-2) | el mes en curso se rechaza y nada queda sin cobrar | `integrationTest --tests '*CU114CierreYMoneda*'` | HECHO (`evidencia/h3-revision-r5.txt`) |
 | H3.S1.M11 | Una cuenta por cobrar por factura, decidida por la base (R5 P1-3 y P1-4) | a mano y por evento a la vez, 20 veces, queda una | `:servicios:erp:integrationTest --tests '*CU114CuentaPorFactura*'` | HECHO (`evidencia/h3-revision-r5.txt`) |
 | H3.S1.M12 | Las líneas suman el total y van en su moneda, controlado en la base (R5 P2) | una línea de más se rechaza al confirmar | `prueba_humo.sql` + `--tests '*CU114CierreYMoneda*'` | HECHO (`evidencia/h3-revision-r5.txt`) |
+| H3.S1.M17 | Los topes de quien anuncia se cumplen: total de la campaña, día y límite mensual de la cuenta (condición 113) | ninguna vista pasa un tope, tampoco con vistas simultáneas, y la factura del mes no pasa el límite | `integrationTest --tests '*TopesDeGasto*'` | HECHO (`evidencia/h3-topes-de-gasto.txt`) |
 | H3.S1.M4 | Pantallas del backoffice con vista previa | sin identificadores técnicos | spec + capturas | TODO |
 
 ## H4 — La app (PR 5)

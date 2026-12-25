@@ -77,6 +77,7 @@ export const ErroresCU113 = {
   SIN_ANUNCIO_ELEGIBLE: 'AP-CU113-01',
   ESPACIO_SIN_CUPO: 'AP-CU113-02',
   PRESUPUESTO_AGOTADO: 'AP-CU113-03',
+  LIMITE_MENSUAL_ALCANZADO: 'AP-CU113-04',
 } as const
 ```
 
@@ -85,6 +86,7 @@ export const ErroresCU113 = {
 | `SIN_ANUNCIO_ELEGIBLE` | No hay ningún `anuncio` elegible con presupuesto disponible (no es un error de cliente: el espacio simplemente no muestra nada) |
 | `ESPACIO_SIN_CUPO` | El `espacio_publicitario` ya está en su `capacidad_maxima_simultanea` |
 | `PRESUPUESTO_AGOTADO` | El cargo de una impresión o de un clic supera el presupuesto restante de la `campana_publicitaria` (422; el tope se aplica en la escritura, no con el CHECK) |
+| `LIMITE_MENSUAL_ALCANZADO` | El cargo pasa el límite mensual de la cuenta, que comparten todas sus campañas (R-PUB-02) |
 
 ## Descomposición atómica
 

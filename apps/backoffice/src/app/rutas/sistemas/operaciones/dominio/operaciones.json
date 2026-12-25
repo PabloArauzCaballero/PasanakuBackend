@@ -70658,6 +70658,12 @@
         "http": 422,
         "condicion": "PRESUPUESTO_AGOTADO · el cargo supera el presupuesto restante de la campana (422)",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU113-04",
+        "http": 422,
+        "condicion": "LIMITE_MENSUAL_ALCANZADO · R-PUB-02: el cargo pasa el limite mensual de la cuenta (422)",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -70812,6 +70818,12 @@
         "http": 422,
         "condicion": "PRESUPUESTO_AGOTADO · el cargo supera el presupuesto restante de la campana (422)",
         "siguiente": "FIN"
+      },
+      {
+        "codigo": "AP-CU113-04",
+        "http": 422,
+        "condicion": "LIMITE_MENSUAL_ALCANZADO · R-PUB-02: el cargo pasa el limite mensual de la cuenta (422)",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -70954,6 +70966,12 @@
         "http": 422,
         "condicion": "PRESUPUESTO_AGOTADO · el cargo supera el presupuesto restante de la campana (422)",
         "siguiente": "FIN"
+      },
+      {
+        "codigo": "AP-CU113-04",
+        "http": 422,
+        "condicion": "LIMITE_MENSUAL_ALCANZADO · R-PUB-02: el cargo pasa el limite mensual de la cuenta (422)",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -71096,6 +71114,12 @@
         "codigo": "AP-CU113-03",
         "http": 422,
         "condicion": "PRESUPUESTO_AGOTADO · el cargo supera el presupuesto restante de la campana (422)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU113-04",
+        "http": 422,
+        "condicion": "LIMITE_MENSUAL_ALCANZADO · R-PUB-02: el cargo pasa el limite mensual de la cuenta (422)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

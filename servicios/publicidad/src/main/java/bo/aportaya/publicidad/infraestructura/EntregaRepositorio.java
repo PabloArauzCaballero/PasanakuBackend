@@ -5,6 +5,7 @@ import bo.aportaya.publicidad.dominio.SubastaDelEspacio.Candidato;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -39,9 +40,7 @@ public class EntregaRepositorio {
      * la otra transaccion cometiera. Bloquear primero y sumar despues, en una sentencia
      * nueva, es lo que hace que la segunda entrega vea lo que gasto la primera.
      *
-     * <p>El gasto del dia no se guarda en una columna a proposito: un contador seria un
-     * candado sobre el conjunto entero, y aca las entregas son concurrentes por
-     * definicion.
+     * <p>El gasto del dia no se guarda en una columna: un contador seria un candado sobre el conjunto entero.
      */
     public List<Candidato> candidatos(DSLContext dsl, UUID espacioId, LocalDate dia) {
         var enCarrera = dsl.resultQuery(
@@ -50,7 +49,10 @@ public class EntregaRepositorio {
                                cj.id           AS conjunto_id,
                                cj.modelo_puja  AS modelo_puja,
                                cj.puja_maxima  AS puja_maxima,
-                               cj.presupuesto_diario AS presupuesto_diario
+                               cj.presupuesto_diario AS presupuesto_diario,
+                               c.presupuesto_total - c.presupuesto_consumido AS queda_del_total,
+                               cta.limite_gasto_mensual
+                                 - CASE WHEN cta.mes_consumido = ? THEN cta.saldo_consumido_mes ELSE 0 END AS queda_del_mes
                           FROM publicidad.anuncio a
                           JOIN publicidad.conjunto_anuncios cj ON cj.id = a.conjunto_anuncios_id
                           JOIN publicidad.campana_publicitaria c ON c.id = cj.campana_publicitaria_id
@@ -63,6 +65,7 @@ public class EntregaRepositorio {
                          ORDER BY cj.puja_maxima DESC, a.id
                          FOR UPDATE OF cj
                         """,
+                        YearMonth.from(dia).toString(),
                         espacioId)
                 .fetch();
 
@@ -72,20 +75,16 @@ public class EntregaRepositorio {
                 f.get("modelo_puja", String.class),
                 f.get("puja_maxima", BigDecimal.class),
                 f.get("presupuesto_diario", BigDecimal.class),
-                gastadoHoy(dsl, f.get("conjunto_id", UUID.class), dia)));
+                gastadoHoy(dsl, f.get("conjunto_id", UUID.class), dia),
+                f.get("queda_del_total", BigDecimal.class),
+                Optional.ofNullable(f.get("queda_del_mes", BigDecimal.class))));
     }
 
     /**
      * Lo que un conjunto gasto hoy: la suma de sus impresiones y sus clics.
      *
-     * <p>Los dos bordes del dia viajan como instantes ya calculados en la zona del negocio
-     * ({@link Reloj#ZONA}), no como {@code ?::date}. Con {@code ?::date} la frontera la
-     * decidia la ZONA DE LA SESION, y la sesion la fija el driver JDBC con la zona de la
-     * JVM: el mismo codigo partia el dia en un lugar distinto segun donde corriera. Con la
-     * JVM en La Paz y el dia calculado en UTC daban cuatro horas de desfase, y entre las
-     * 20:00 y la medianoche la consulta no veia NINGUNA impresion del dia — el presupuesto
-     * diario se reiniciaba y la campana podia gastarlo dos veces. La prueba de CU-113 lo
-     * caza; en el CI pasaba porque ahi la JVM es UTC.
+     * <p>Los dos bordes del dia viajan como instantes en la zona del negocio ({@link Reloj#ZONA}), no como {@code ?::date}:
+     * asi la frontera la decidia la zona de la JVM, y entre las 20:00 y la medianoche el presupuesto diario se reiniciaba.
      *
      * <p>Las impresiones y los clics se suman por separado a proposito: con un
      * {@code LEFT JOIN} y las dos sumas en la misma consulta, una impresion con dos clics
