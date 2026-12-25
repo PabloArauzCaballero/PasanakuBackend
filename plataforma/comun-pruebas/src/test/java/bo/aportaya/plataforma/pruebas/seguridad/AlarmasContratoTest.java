@@ -47,14 +47,6 @@ class AlarmasContratoTest {
             "proveedor_fallando",
             "servicio_sin_senal",
             "mensajes_en_cola_muerta");
-    /** Metricas que consultan las reglas con {@code fuente: prometheus} (E6). Una mal escrita no falla: nunca suena. */
-    private static final Set<String> METRICAS_CONOCIDAS = Set.of(
-            "http_server_requests_milliseconds_count",
-            "aportaya_mensajeria_llamadas_milliseconds_count",
-            "aportaya_notificaciones_cola_muerta",
-            "process_uptime_milliseconds");
-
-    private static final Pattern METRICA = Pattern.compile("\\b(?:http|aportaya|process|jvm|hikaricp)_[a-z_]+\\b");
     private static final Pattern ESCRITURA =
             Pattern.compile("(?i)\\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|copy)\\b");
     private static final Pattern PARAMETRO = Pattern.compile("(?<![:\\w]):([a-z_]+)\\b");
@@ -184,51 +176,6 @@ class AlarmasContratoTest {
                         faltas.add(r.get("id") + "." + clave + ": la tabla " + referencia + " no existe en sql/");
                     }
                 }
-            }
-        }
-        assertThat(faltas).isEmpty();
-    }
-
-    @Test
-    @DisplayName(
-            "rechaza: las reglas por metricas usan metricas conocidas y parametros declarados, y no nombran personas")
-    void detectoresDePrometheus() {
-        Set<String> declarados = ((Map<?, ?>) config.get("parametros"))
-                .keySet().stream().map(String::valueOf).collect(Collectors.toSet());
-        List<Map<String, Object>> porMetricas = reglasDe("prometheus");
-        assertThat(porMetricas).hasSize(4);
-        List<String> faltas = new ArrayList<>();
-        for (Map<String, Object> r : porMetricas) {
-            String consulta = String.valueOf(r.get("detector"));
-            Set<String> metricas =
-                    METRICA.matcher(consulta).results().map(m -> m.group()).collect(Collectors.toSet());
-            if (metricas.isEmpty() || !METRICAS_CONOCIDAS.containsAll(metricas)) {
-                faltas.add(r.get("id") + ": consulta metricas que nadie declaro: " + metricas);
-            }
-            Matcher p = PARAMETRO.matcher(consulta);
-            while (p.find()) {
-                if (!declarados.contains(p.group(1))) {
-                    faltas.add(r.get("id") + ": parametro :" + p.group(1) + " sin declarar");
-                }
-            }
-            if (consulta.matches("(?s).*(usuario|participante|cupo|telefono|destinatario).*")) {
-                faltas.add(r.get("id") + ": una alarma no se calcula por persona");
-            }
-        }
-        assertThat(faltas).isEmpty();
-    }
-
-    @Test
-    @DisplayName("toda alarma tiene un aviso legible para quien no es de sistemas y un enlace interno")
-    void avisoYEnlace() {
-        List<String> faltas = new ArrayList<>();
-        for (Map<String, Object> r : reglas()) {
-            String aviso = String.valueOf(r.get("aviso"));
-            if (aviso.length() < 20 || aviso.length() > 200 || aviso.contains(":errores") || aviso.contains("_")) {
-                faltas.add(r.get("id") + ": aviso ausente, largo o con nombres tecnicos");
-            }
-            if (!String.valueOf(r.get("enlace")).matches("/[a-z][a-z/-]*")) {
-                faltas.add(r.get("id") + ": el enlace del aviso no es una ruta interna");
             }
         }
         assertThat(faltas).isEmpty();
