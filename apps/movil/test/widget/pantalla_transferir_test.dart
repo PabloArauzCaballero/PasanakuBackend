@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../comun.dart';
 import '../comun_retiro.dart';
 import '../rendimiento/red_simulada.dart' show sesionConUsuario;
+import 'package:aportaya_movil/dominio/cu10_seguimiento_de_recarga.dart'
+    show ahoraProvider;
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:aportaya_movil/pantallas/billetera/pantalla_transferir.dart';
 
@@ -24,6 +26,7 @@ void main() {
     String? destinoRechazado,
     AlmacenEnMemoria? telefono,
     bool yaSalioUnaIgual = false,
+    Duration adelanto = Duration.zero,
   }) async {
     var porCortar = cortes;
     enviados = [];
@@ -108,6 +111,7 @@ void main() {
         extra: [
           if (telefono != null)
             sesionProvider.overrideWithValue(await sesionConUsuario(_ana)),
+          ahoraProvider.overrideWithValue(() => DateTime.now().add(adelanto)),
         ],
       ),
     );
@@ -220,6 +224,47 @@ void main() {
       await tester.tap(find.text('Sí, es otro pago'));
       await asentar(tester);
       expect(find.text('Revisá antes de transferir'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'inválido: el servidor NO exige el código y la app se cierra escribiéndolo → al volver no transfiere',
+    (tester) async {
+      // El doble acepta la transferencia sin evidencia (TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR=false).
+      final telefono = AlmacenEnMemoria();
+      await montar(tester, telefono: telefono);
+      await hastaElCodigo(tester);
+      final anotada = await telefono.leer('operacion_en_duda_$_ana');
+      expect(anotada, contains('"mandada":false'));
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+      // De golpe: lo anotado sigue en el teléfono.
+      await telefono.guardar('operacion_en_duda_$_ana', anotada!);
+
+      await montar(
+        tester,
+        telefono: telefono,
+        adelanto: const Duration(minutes: 2),
+      );
+      await asentar(tester);
+      expect(enviados, isEmpty);
+      expect(
+        find.text('Tu operación anterior quedó sin confirmar'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('25,50'), findsOneWidget);
+      expect(find.text('Transferencia hecha'), findsNothing);
+      await tester.tap(find.text('Seguir'));
+      await asentar(tester);
+      await hastaElCodigo(tester);
+      expect(
+        enviados,
+        isEmpty,
+        reason: 'se confirma de nuevo, con otro código',
+      );
+      await escribirCodigo(tester);
+      expect(enviados, hasLength(1));
+      expect((enviados.single.data as Map)['evidenciaMfa'], evidenciaDePrueba);
     },
   );
 

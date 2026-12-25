@@ -71,6 +71,11 @@ class _ComprobarDudaAnteriorState extends ConsumerState<ComprobarDudaAnterior> {
         TextosDeDuda.noSalioDetalle(importe),
         Tono.info,
       ),
+      ResultadoDeLaDuda.sinConfirmar => (
+        TextosDeDuda.sinConfirmar,
+        TextosDeDuda.sinConfirmarDetalle(importe),
+        Tono.info,
+      ),
       ResultadoDeLaDuda.sinSaber => (
         TextosDeDuda.sinSaber,
         [

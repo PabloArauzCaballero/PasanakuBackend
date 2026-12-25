@@ -343,7 +343,7 @@ void main() {
   );
 
   testWidgets(
-    'límite: la app muere escribiendo el código → al volver paga sin avisos de algo que no pasó',
+    'límite: la app muere escribiendo el código → al volver dice que quedó sin confirmar y deja empezar de nuevo',
     (t) async {
       await abrirLaApp(t);
       await t.tap(pagar);
@@ -354,8 +354,13 @@ void main() {
 
       ahora = ahora.add(const Duration(minutes: 2));
       await abrirLaApp(t);
-      expect(find.textContaining('operación anterior'), findsNothing);
+      expect(
+        find.text('Tu operación anterior quedó sin confirmar'),
+        findsOneWidget,
+      );
       expect(await guardado(), isNull);
+      await t.tap(find.text('Seguir'));
+      await asentar(t);
       await pagarConCodigo(t);
       expect(cobros, hasLength(1));
     },
@@ -483,7 +488,7 @@ void main() {
       expect(recibidos, isEmpty);
       expect(cobros, isEmpty);
       expect(libro, isEmpty);
-      expect(pagar, findsOneWidget);
+      expect(find.textContaining('quedó sin confirmar'), findsOneWidget);
     },
   );
 

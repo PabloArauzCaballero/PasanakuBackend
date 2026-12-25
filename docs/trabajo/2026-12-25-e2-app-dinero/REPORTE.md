@@ -40,7 +40,7 @@
 | H7.S2.M4 | Matar la app durante un retiro: se ve en «Tus últimos retiros» y repetirlo avisa | `flutter test test/billetera/retiro_igual_reciente_test.dart` y corte real | PASS |
 | H7.S2.M5 | Recorrido y cortes a los 3 s contra el servidor real, sin parches | recorrido en Chromium | PASS · `evidencia/stack-real.txt` |
 | H7.S2.M6 | Soltar un botón que ya se desmontó no rompe | `flutter test test/widget/hundido_al_tocar_desmontado_test.dart` | PASS; sin el arreglo, 2 fallas |
-| H7.S2.M7 | Al volver a entrar, la app busca la operación en los movimientos y nunca la repite. Antes la repetía sin evidencia: con `TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR=false`, el valor de TEST, ejecutaba lo que nadie confirmó | `flutter test test/billetera/operacion_en_duda_test.dart` | PASS; con el código anterior, 7 fallas |
+| H7.S2.M7 | Al volver a entrar, la app busca la operación en los movimientos y nunca la repite; si se cerró escribiendo el código, dice que quedó sin confirmar. Antes la repetía sin evidencia: con `TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR=false`, el valor de TEST, ejecutaba lo que nadie confirmó | `flutter test test/billetera/operacion_en_duda_test.dart` | PASS; con el código anterior, 7 fallas |
 
 ## A medias
 ninguna

@@ -14,6 +14,9 @@ enum ResultadoDeLaDuda {
   /// El servidor no la tiene y no la va a hacer.
   noSalio,
 
+  /// Se cerró escribiendo el código: no salió nada y hay que confirmarla de nuevo.
+  sinConfirmar,
+
   /// Sigue sin saberse: no se deja mover más plata hasta resolverlo.
   sinSaber,
 }
@@ -41,9 +44,12 @@ final dudaAnteriorProvider = FutureProvider.autoDispose<DudaResuelta?>((
   if (o == null) return null;
   final como = await _comoTermino(dio, o, ahora);
   if (como != ResultadoDeLaDuda.sinSaber) await almacen.borrar();
-  // Se cerró sin confirmar el código: nunca hubo nada que contar.
-  if (como == ResultadoDeLaDuda.noSalio && !o.mandada) return null;
-  return (operacion: o, como: como);
+  return (
+    operacion: o,
+    como: como == ResultadoDeLaDuda.noSalio && !o.mandada
+        ? ResultadoDeLaDuda.sinConfirmar
+        : como,
+  );
 });
 
 Future<ResultadoDeLaDuda> _comoTermino(

@@ -398,6 +398,25 @@ final _escenas = <_Escena>[
     pasos: _nada,
   ),
   (
+    nombre: '27-quedo-sin-confirmar',
+    ruta: '/billetera/pagar/confirmar',
+    mundo: (m) {
+      unawaited(
+        m.almacen.guardar(
+          'operacion_en_duda_$_usuario',
+          OperacionEnDuda(
+            ruta: '/billetera/qr/pagos',
+            cuerpo: {'cuentaOrigenId': _cuenta, 'monto': _bs('45.00')},
+            clave: _cuenta,
+            desde: DateTime.now().subtract(const Duration(minutes: 5)),
+            mandada: false,
+          ).texto,
+        ),
+      );
+    },
+    pasos: _nada,
+  ),
+  (
     nombre: '23-transferir-codigo',
     ruta: '/billetera/transferir',
     mundo: (_) {},
