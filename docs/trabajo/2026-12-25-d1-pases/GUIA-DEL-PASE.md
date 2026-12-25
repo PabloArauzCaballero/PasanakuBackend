@@ -38,7 +38,7 @@ Quien opere TEST: **no aprobar reembolsos de cuotas en grupos que ya entregaron*
 - [ ] #1114 y la condición 162 de E12 están **las dos**, o ninguna: `notificaciones` tiene que poder leer el aviso cuando #1052 apague los pagos automáticos.
 - [ ] #1037 (código para transferir y comprar), #1033 (la app pide el código al comprar) y #1049 (aviso de versión nueva) están **los tres** en el pase, y el APK nuevo se puede descargar. Si falta uno, no empezar.
 - [ ] La orquestadora confirmó que las condiciones de TEST están cerradas y que el PR del pase tiene el CI en verde.
-- [ ] **Condición 185:** la disolución de un grupo y el reemplazo de un integrante tienen su propio interruptor, y `REEMPLAZO_Y_DISOLUCION_HABILITADO`, que va **apagado**. Lo trae E12 `-h24`; «piezas del segundo factor», abajo, para si no está en el pase.
+- [ ] **Condición 185:** la disolución de un grupo y el reemplazo de un integrante tienen su propio interruptor, `REEMPLAZO_Y_DISOLUCION_HABILITADO`, y el traspaso de un cupo tiene el suyo, `TRASPASO_DE_CUPO_HABILITADO`. Los dos van **apagados**. Los trae E12 `-h24`; «piezas del segundo factor», abajo, para si falta alguno.
 - [ ] Se sabe quién decide si hay que volver atrás, y está disponible.
 
 Abrir una terminal en el servidor y dejarla abierta hasta el final. Estas líneas preparan los nombres que usan los pasos:
@@ -131,6 +131,7 @@ piezas() {
   mira "cuenta destino, app (E2 -h7)" apps/movil/lib/dominio/operacion_a_confirmar.dart CUENTA_DESTINO
   mira "cuenta destino, app conectada" apps/movil/lib/pantallas/pasanaku/cobro/dominio/cobro_por_api.dart '/cuentas-bancarias/confirmacion'
   for s in garantia grupos; do mira "reemplazo y disolucion, interruptor en $s (E12 -h24)" servicios/$s/src/main/resources/application.yml 'REEMPLAZO_Y_DISOLUCION_HABILITADO:false'; done
+  git -C "$r" grep -qE 'TRASPASO_DE_CUPO_HABILITADO:false' "$c" -- 'servicios/*/src/main/resources/application.yml' && echo "bien   traspaso de cupo, interruptor (E12)" || { echo "FALTA  traspaso de cupo, interruptor (E12)"; f=1; }
   mira "aviso de version nueva (#1049)" apps/movil/lib/dominio/verificacion_contrato.dart "versionDeContratoCompilada = '2'"
   [ $f = 0 ] && echo SEGUIR || echo "PARAR: no empezar el pase y avisar a la orquestadora"
 }
@@ -152,7 +153,7 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
   entre sí: la vieja no compra en el servidor nuevo, ni la nueva en el viejo. Por eso el APK está listo para bajar **antes** de desplegar, se despliega con la entrada cerrada y se
   reparte al terminar el paso 7, **antes de avisar que TEST volvió**.
 - **`CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` va en `true`** (si no se carga, también vale `true`). Con la app anterior nadie puede registrar su cuenta para cobrar: por eso el paso 5 espera la app nueva, con la `-h7` de E2, antes de instalar.
-- **`REEMPLAZO_Y_DISOLUCION_HABILITADO` no se carga.** Si falta, queda apagado, que es como tiene que estar. Si ya está cargado en `true`, borrarlo.
+- **`REEMPLAZO_Y_DISOLUCION_HABILITADO` y `TRASPASO_DE_CUPO_HABILITADO` no se cargan.** Si faltan, quedan apagados, que es como tienen que estar. Si alguno ya está cargado en `true`, borrarlo.
 - **`CUOTA_EXIGIR_SEGUNDO_FACTOR` va en `true`, cargada a mano**: si no se carga queda en `false`. Es seguro porque el paso 5 espera la app nueva antes de instalar. El pago automático y los trabajos programados no usan ese código.
 - **Avisos de seguridad por correo: `CONTACTO_LLAVES`, `CONTACTO_LLAVE_VIGENTE=1` y `NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api`.** Se cargan recién cuando la orquestadora
   confirme que el pase trae el reparto de correos por prioridad con tope diario (condición 103). Mientras no esté, **no se cargan y el pase no empieza**. Una sola
@@ -1073,7 +1074,7 @@ nombra: sin espacios, mayúsculas ni comillas.
 
 - [ ] Registrar o cambiar la cuenta para retirar: **sin código** (con una app sin actualizar) tiene que rechazarla y no guardar nada; con la app nueva pide el código, y entra.
 - [ ] **Reintentos** (condición 181). Con el teléfono: transferir, retirar y comprar, cortando la red apenas se confirma; cerrar la app, volver a abrirla y reintentar. Cada vez tiene que quedar **un solo movimiento** y el saldo bajar una vez.
-- [ ] **Intentar disolver un grupo de prueba y reemplazar a un integrante** (condición 185): los dos intentos tienen que ser rechazados, y el grupo queda igual. Si alguno avanza, **parar** y avisar: TEST no se reabre.
+- [ ] **Intentar disolver un grupo de prueba, reemplazar a un integrante y traspasar un cupo** (condición 185): los tres intentos tienen que ser rechazados, y el grupo queda igual. Si alguno avanza, **parar** y avisar: TEST no se reabre.
 
 Ninguna puede mostrar un error inesperado. Por último, repetir tres consultas del paso 3: asientos descuadrados en `0`; tipo de cambio, con `BOB a USD` en `SEGUIR`; y ancho de las columnas de avisos, en `255`.
 
@@ -1117,15 +1118,16 @@ for c in $(docker ps --format '{{.Names}}'); do docker inspect "$c" --format '{{
 
 Si dice `PARAR`, poner las cuatro en `true` en Coolify, redesplegar y repetir.
 
-**Reemplazo y disolución, apagados** (condición 185; freno, antes de avisar que TEST volvió):
+**Reemplazo, disolución y traspaso, apagados** (condición 185; freno, antes de avisar que TEST volvió):
 
 ```bash
-sin_encender() { local mal=0 s c v; for s in garantia grupos; do c=$(docker ps --format '{{.Names}}' | grep "^$s-" | head -1); if [ -z "$c" ]; then echo "$s: no lo encuentro"; mal=1; continue; fi
-  v=$(docker inspect "$c" --format '{{range .Config.Env}}{{println .}}{{end}}' | sed -n 's/^REEMPLAZO_Y_DISOLUCION_HABILITADO=//p'); case "$v" in ''|false) echo "$s: apagado";; *) echo "$s: revisar"; mal=1;; esac; done; [ $mal = 0 ] && echo SEGUIR || echo PARAR; }
+sin_encender() { local mal=0 c l; for l in garantia grupos; do docker ps --format '{{.Names}}' | grep -q "^$l-" || { echo "$l: no lo encuentro"; mal=1; }; done
+  for c in $(docker ps --format '{{.Names}}'); do while IFS= read -r l; do case "$l" in REEMPLAZO_Y_DISOLUCION_HABILITADO=*|TRASPASO_DE_CUPO_HABILITADO=*) case "${l#*=}" in ''|false) ;; *) echo "$c: ${l%%=*} no esta apagado"; mal=1;; esac;; esac
+  done < <(docker inspect "$c" --format '{{range .Config.Env}}{{println .}}{{end}}'); done; [ $mal = 0 ] && echo SEGUIR || echo PARAR; }
 sin_encender
 ```
 
-Con `PARAR`, borrar la variable en Coolify, redesplegar y repetir. Además se prueba con los dos intentos rechazados de la lista de arriba: esto solo mira la configuración.
+Con `PARAR`, borrar la variable en Coolify, redesplegar y repetir. Además se prueba con los tres intentos rechazados de la lista de arriba: esto solo mira la configuración.
 
 **Un token por cada cuenta de servicio** (freno, antes de reabrir). Con lo que recibió cada contenedor:
 
@@ -1360,7 +1362,7 @@ Una persona del área legal valida los textos legales del sitio y la tabla `AFIR
 - **Consumidor de facturas de `erp`:** hasta correr la consulta de su runbook y tener una alerta sobre su cola de error.
 - **Cobrar anuncios con plata real:** hasta cerrar la condición 13.
 - **Cerrar un mes:** ni en TEST, hasta que E15 `-h3` esté en la misma versión.
-- **Reemplazar a un integrante o disolver un grupo** (condiciones 64-A y 185): hasta que estén completos, con `REEMPLAZO_Y_DISOLUCION_HABILITADO` sin cargar. `MODELO_A_HABILITADO` es otro y no alcanza.
+- **Reemplazar a un integrante, disolver un grupo o traspasar un cupo** (condiciones 64-A y 185): hasta que estén completos, con `REEMPLAZO_Y_DISOLUCION_HABILITADO` y `TRASPASO_DE_CUPO_HABILITADO` sin cargar. `MODELO_A_HABILITADO` es otro y no alcanza.
 - **Pago automático de la cuota** (#1061): `PAGO_AUTOMATICO_HABILITADO=false`. Antes de encenderlo, en cualquier entorno: `grupos` informa de quién es hoy la participación (E17) y `aportes` tiene su cuenta de servicio; `notificaciones` respeta
   el campo `avisar` (E12); hay una alarma en `despliegue/alertas/reglas.yml` para `aportes.debitos{resultado="CONTRADICCION"}`; y se probó con los servicios reales la espera de 24 horas (E17 y T2). El interruptor va último. Se
   apaga con `false`, y dejan de pedirse débitos.

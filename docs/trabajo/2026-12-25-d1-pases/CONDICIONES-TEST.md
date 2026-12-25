@@ -124,7 +124,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **158** · Identidad tiene topes de correo propios
 - **179** · Ninguna cuota figura pagada sin su cobro en el libro, y las inversiones con el aliado y los retiros de negocios siguen apagados
 - **178** · Deshacer el reverso de una cuota deja iguales el libro y la cuota
-- **185** · Disolver un grupo y reemplazar a un integrante quedan apagados con su propio interruptor, y un intento se rechaza después de instalar
+- **185** · Disolver un grupo, reemplazar a un integrante y traspasar un cupo quedan apagados con sus propios interruptores, y un intento se rechaza después de instalar
 - **181** · Un reintento de una salida de dinero devuelve el resultado de la primera, aunque otro servicio no responda o se haya cerrado la app
 - **183** · Un servicio que falla da un mensaje propio y 503, también en los registros
 
