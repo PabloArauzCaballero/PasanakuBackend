@@ -12,7 +12,7 @@ import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { Sesion } from '../../../nucleo/sesion'
 import { textoDeImporte } from '../dominio/contrato-erp'
-import { admiteAnulacion, cargadorDeCuentas, faltaAsentar, motivoParaNoCobrar, type CuentaPorCobrar } from '../dominio/cu104-cobros'
+import { admiteAnulacion, ayudaPorCobroErrado, cargadorDeCuentas, faltaAsentar, motivoParaNoCobrar, type CuentaPorCobrar } from '../dominio/cu104-cobros'
 import { crearListadoPorCursor, filtroInicialDeLaUrl, opcionesDe } from '../listado/listado-por-cursor'
 import { TablaPorCursor } from '../listado/tabla-por-cursor'
 import { AnularDocumento } from '../anulaciones/anular-documento'
@@ -94,6 +94,7 @@ const EXPORTABLES = [
             </ap-acciones-de-fila>
           }
           @if (anulable(c)) { <ap-anular-documento tipo="CUENTA_POR_COBRAR" [documentoId]="c.cuentaPorCobrarId" [nombre]="'Cuenta de ' + tercero(c)" (pedida)="alPedirAnulacion(c)" /> }
+          @if (ayuda(c); as texto) { <span class="motivo">{{ texto }}</span> }
           </div>
         </ng-template>
       </ap-tabla-por-cursor>
@@ -134,6 +135,7 @@ export class PantallaDeCobros {
   protected readonly pestana = signal('cuentas')
   protected readonly anulable = admiteAnulacion
   protected readonly falta = faltaAsentar
+  protected readonly ayuda = ayudaPorCobroErrado
   protected readonly porAnular = signal<string | null>(null)
   protected readonly elegida = signal<CuentaPorCobrar | null>(null)
   protected readonly cobrada = signal<string | null>(null)

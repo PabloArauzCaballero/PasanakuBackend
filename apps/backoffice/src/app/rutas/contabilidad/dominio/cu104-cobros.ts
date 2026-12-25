@@ -80,6 +80,11 @@ export function admiteAnulacion(cuenta: CuentaPorCobrar): boolean {
   return cuenta.estado !== 'ANULADA' && !cuenta.anulacionPendiente && aCentavos(cuenta.cobrado.monto) === 0
 }
 
+/** Un cobro registrado todavía no se anula: la fila dice a quién acudir si está mal. */
+export function ayudaPorCobroErrado(cuenta: CuentaPorCobrar): string | null {
+  return aCentavos(cuenta.cobrado.monto) > 0 ? '¿Un cobro está mal? No se anula desde acá: avisá a Contabilidad.' : null
+}
+
 /** El cobro no puede exceder el saldo: el excedente no se acredita a otra cuenta (`AP-CU104-02`). */
 export function cobroExcedeElSaldo(cuenta: CuentaPorCobrar, monto: string): boolean {
   return aCentavos(monto) > aCentavos(cuenta.saldoPendiente.monto)

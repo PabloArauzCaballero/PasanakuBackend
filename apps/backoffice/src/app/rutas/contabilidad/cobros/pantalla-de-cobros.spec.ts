@@ -110,6 +110,14 @@ describe('PantallaDeCobros · CU-104 por cursor', () => {
     expect(notas).toEqual(['Sin asentar', 'Sin asentar: 3 movimientos', ''])
   })
 
+  it('límite · con un cobro registrado dice a quién acudir si está mal; sin cobros, no', async () => {
+    const f = await montarListado(http, PantallaDeCobros, URL, {
+      cuerpo: { items: [cuenta({ cobrado: { monto: '50.00', moneda: 'BOB' } }), cuenta({ cuentaPorCobrarId: 'cxc-2', cobrado: { monto: '0.00', moneda: 'BOB' } })] },
+    })
+    const filas = [...f.nativeElement.querySelectorAll('tbody tr')].map((r) => (r as HTMLElement).textContent ?? '')
+    expect(filas.map((x) => x.includes('avisá a Contabilidad'))).toEqual([true, false])
+  })
+
   it('límite · vacío sin datos', async () => {
     const f = await montarListado(http, PantallaDeCobros, URL, { cuerpo: { items: [] } })
     expect(textoDe(f)).toContain('No hay cuentas por cobrar con estos filtros.')
