@@ -1,8 +1,11 @@
 package bo.aportaya.nucleofinanciero.web;
 
+import bo.aportaya.nucleofinanciero.aplicacion.CerrarClave;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarMisRetiros;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRepartos;
 import bo.aportaya.nucleofinanciero.dominio.MiRetiro;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.CierreDeClave;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaCierreDeClave;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.MiRetiroDestino;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeMisRetiros;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeRepartos;
@@ -21,13 +24,16 @@ abstract class RutasDeRetirosPropios extends RutasDeConfirmacion {
     private SesionDeLaPeticion sesionDeRetiros;
     private ObjectProvider<ConsultarMisRetiros> misRetiros;
     private ObjectProvider<ConsultarRepartos> misRepartos;
+    private ObjectProvider<CerrarClave> cierres;
 
     /** Por setter y con {@link ObjectProvider}, como {@link RutasDeComprasAAliados}: no cambia el constructor. */
     @Autowired
     void conMisRetiros(
             SesionDeLaPeticion sesion,
             ObjectProvider<ConsultarMisRetiros> misRetiros,
-            ObjectProvider<ConsultarRepartos> misRepartos) {
+            ObjectProvider<ConsultarRepartos> misRepartos,
+            ObjectProvider<CerrarClave> cierres) {
+        this.cierres = cierres;
         this.sesionDeRetiros = sesion;
         this.misRetiros = misRetiros;
         this.misRepartos = misRepartos;
@@ -53,6 +59,35 @@ abstract class RutasDeRetirosPropios extends RutasDeConfirmacion {
             UUID cuentaId, UUID ordenId) {
         Traza.marcarCasoDeUso("CU-11", ordenId.toString());
         return ResponseEntity.ok(retiro(misRetiros.getObject().ver(cuentaId, ordenId, sesionDeRetiros.actual())));
+    }
+
+    @Override
+    @Permiso("BILLETERA_OPERAR")
+    public ResponseEntity<CierreDeClave> cerrarClaveDeBilletera(
+            UUID cuentaId, UUID idempotencyKey, EntradaCierreDeClave cuerpo) {
+        Traza.marcarCasoDeUso("CU-11", "cierre-de-clave");
+        return ResponseEntity.ok(cierre(cierres.getObject()
+                .dePersona(
+                        cuentaId,
+                        CerrarClave.Operacion.valueOf(cuerpo.getOperacion().getValue()),
+                        idempotencyKey.toString(),
+                        sesionDeRetiros.actual())));
+    }
+
+    static CierreDeClave cierre(bo.aportaya.nucleofinanciero.dominio.CierreDeClave c) {
+        var salida = new CierreDeClave();
+        switch (c) {
+            case bo.aportaya.nucleofinanciero.dominio.CierreDeClave.Cerrada cerrada ->
+                salida.setResultado(CierreDeClave.ResultadoEnum.CERRADA);
+            case bo.aportaya.nucleofinanciero.dominio.CierreDeClave.Hecha h -> {
+                salida.setResultado(CierreDeClave.ResultadoEnum.HECHA);
+                salida.setOperacionId(h.operacionId());
+                salida.setEstado(h.estado());
+                salida.setMonto(MapeoDeBilletera.dinero(h.monto()));
+                salida.setHechaEn(h.hechaEn());
+            }
+        }
+        return salida;
     }
 
     @Override
