@@ -31,10 +31,10 @@
 **CA:** Dado un servicio, cuando corre su suite de integración, entonces el código bajo prueba usa `svc_*` y solo las
 fixturas usan al dueño.
 **DoD:** suites de los servicios migrados en verde con el rol real.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H1.S1 — Conexión con el rol del servicio
-**CA:** una sola clase de plataforma da las dos conexiones. **DoD:** su prueba en verde. **Estado:** TODO
+**CA:** una sola clase de plataforma da las dos conexiones. **DoD:** su prueba en verde. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -44,10 +44,10 @@ fixturas usan al dueño.
 ## H2 — Los servicios sin ejecutora
 **CA:** Dada una persona, cuando hace una operación propia con el rol real, entonces funciona; la ajena se rechaza.
 **DoD:** `integrationTest` de cada servicio en verde con el rol real y deriva vacía.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H2.S1 — Un servicio por fila
-**CA:** toda la suite del servicio corre con su rol. **DoD:** `./gradlew :servicios:<x>:integrationTest`. **Estado:** TODO
+**CA:** toda la suite del servicio corre con su rol. **DoD:** `./gradlew :servicios:<x>:integrationTest`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -59,14 +59,14 @@ fixturas usan al dueño.
 | H2.S1.M6 | inversiones | Suite con `svc_inversiones`, roto corregido | `./gradlew :servicios:inversiones:integrationTest` | HECHO |
 | H2.S1.M7 | transparencia | Suite con `svc_transparencia`, roto corregido | `./gradlew :servicios:transparencia:integrationTest` | HECHO |
 | H2.S1.M8 | organizador | Suite con `svc_organizador`, roto corregido | `./gradlew :servicios:organizador:integrationTest` | HECHO |
-| H2.S1.M9 | tarifas | Suite con `svc_tarifas`, roto corregido | `./gradlew :servicios:tarifas:integrationTest` | A MEDIAS: falta correrla con la prueba nueva, ya corregida |
+| H2.S1.M9 | tarifas | Suite con `svc_tarifas`, roto corregido | `./gradlew :servicios:tarifas:integrationTest` | HECHO |
 | H2.S1.M10 | cumplimiento | Suite con `svc_cumplimiento`, roto corregido | `./gradlew :servicios:cumplimiento:integrationTest` | HECHO |
 | H2.S1.M11 | erp | Suite con `svc_erp`, roto corregido | `./gradlew :servicios:erp:integrationTest` | HECHO |
 | H2.S1.M12 | auditoria | Suite con `svc_auditoria`, roto corregido | `./gradlew :servicios:auditoria:integrationTest` | HECHO |
 
 ### H2.S2 — Defectos del producto encontrados al relevar (agregados al plan durante el trabajo)
 **CA:** la persona (o el personal) puede completar la operación con el rol real, y lo ajeno se rechaza.
-**DoD:** la prueba que lo mostró en rojo, en verde. **Estado:** A MEDIAS
+**DoD:** la prueba que lo mostró en rojo, en verde. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -79,15 +79,15 @@ fixturas usan al dueño.
 | H2.S2.M7 | Pruebas de lecturas de la persona sin cobertura con rol real (grupos y aportes) | Lo propio se ve y lo ajeno no | `./gradlew :servicios:grupos:integrationTest --tests '*LecturasDeLaPersona*'` | HECHO |
 | H2.S2.M8 | garantia: apelar la propia sanción daba 42501, y a la persona restringida se le informaba que no lo estaba | Apela y ve su restricción; la ajena se rechaza | `./gradlew :servicios:garantia:integrationTest --tests '*CU2[5-7]*'` | HECHO |
 | H2.S2.M9 | cumplimiento: el detector de operaciones inusuales leía cero reglas como sistema | Con una regla vigente, alerta | `./gradlew :servicios:cumplimiento:integrationTest` | HECHO |
-| H2.S2.M10 | organizador y tarifas: operaciones de la persona sin prueba con rol real | Aprobar una tarea y leer el tarifario corren con `svc_*` | `./gradlew :servicios:organizador:integrationTest :servicios:tarifas:integrationTest --tests '*RolReal*'` | A MEDIAS: organizador paso; falta tarifas |
+| H2.S2.M10 | organizador y tarifas: operaciones de la persona sin prueba con rol real | Aprobar una tarea y leer el tarifario corren con `svc_*` | `./gradlew :servicios:organizador:integrationTest :servicios:tarifas:integrationTest --tests '*RolReal*'` | HECHO |
 | H2.S2.M11 | publicidad (pedido de la orquestadora): comprar a un aliado y administrar un negocio daban 42501 o 404 | Lo propio funciona; otra persona, otro negocio y un vínculo revocado se rechazan | `./gradlew :servicios:publicidad:integrationTest --tests '*RolReal*'` | HECHO |
 | H2.S2.M12 | auditoria (P1 de R4): la retención legal vigente no frenaba un borrado total | La base lo rechaza y CU-07 responde AP-CU07-03 | `./gradlew :servicios:auditoria:integrationTest --tests '*CU07*'` | HECHO |
 
 ## H3 — Los servicios con ejecutora
-**CA:** su dueña tiene el caso reproducido. **DoD:** mensaje enviado y evidencia en disco. **Estado:** TODO
+**CA:** su dueña tiene el caso reproducido. **DoD:** mensaje enviado y evidencia en disco. **Estado:** HECHO
 
 ### H3.S1 — Reproducir y avisar
-**CA:** cada caso tiene operación, error y prueba. **DoD:** `evidencia/ajenos.txt`. **Estado:** TODO
+**CA:** cada caso tiene operación, error y prueba. **DoD:** `evidencia/ajenos.txt`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -96,10 +96,10 @@ fixturas usan al dueño.
 
 ## H4 — Que no vuelva a pasar
 **CA:** Dada una prueba nueva que conecta el código como dueño, cuando corre CI, entonces falla y dice qué usar.
-**DoD:** control en CI con su autoprueba. **Estado:** TODO
+**DoD:** control en CI con su autoprueba. **Estado:** HECHO
 
 ### H4.S1 — Control y decisión
-**CA:** el control falla ante el caso malo y pasa con el árbol actual. **DoD:** autoprueba verde. **Estado:** TODO
+**CA:** el control falla ante el caso malo y pasa con el árbol actual. **DoD:** autoprueba verde. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
