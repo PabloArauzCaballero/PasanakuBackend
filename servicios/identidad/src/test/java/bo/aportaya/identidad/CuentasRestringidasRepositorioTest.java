@@ -62,6 +62,40 @@ class CuentasRestringidasRepositorioTest extends EscenarioDeCU134 {
     }
 
     @Test
+    @DisplayName("con cada cambio sale tambien si puede sacar dinero, a la misma hora, con los campos del pacto y sin el motivo")
+    void salidasDeDinero() throws Exception {
+        UUID analista = persona();
+        UUID participante = persona();
+        UUID expediente = proponer(analista, participante, "FRAUDE_CON_EVIDENCIA", "SUSPENSION_TEMPORAL", true)
+                .expediente()
+                .id();
+        avisar(expediente, analista);
+        transaccion.execute(
+                e -> medidas.descargo(expediente, "Presento mis comprobantes.", List.of(), como(participante)));
+        decidir(persona(), expediente, "DESESTIMADA");
+        var cargas = dsl.fetch(
+                """
+                SELECT s.payload::text, s.payload->>'habilitadas', s.agregado_tipo, s.payload->>'decididaEn' = r.payload->>'desde'
+                  FROM identidad.evento_dominio s
+                  JOIN identidad.evento_dominio r ON r.agregado_id = s.agregado_id AND r.tipo = 'identidad.cuenta_restringida'
+                   AND r.payload->>'desde' = s.payload->>'decididaEn'
+                 WHERE s.tipo = 'identidad.salidas_actualizadas' AND s.agregado_id = ?
+                 ORDER BY s.payload->>'decididaEn'
+                """,
+                participante);
+        assertThat(cargas.getValues(1, String.class)).containsExactly("false", "true");
+        var json = new ObjectMapper();
+        JsonNode pacto = json.readTree(
+                Files.readString(Path.of("../../contratos/pactos/identidad-nucleo-financiero-salidas-actualizadas.json")));
+        assertThat(cargas.getValues(2, String.class))
+                .containsOnly(pacto.path("agregado").asText());
+        assertThat(json.readTree(cargas.get(0).get(0, String.class)).fieldNames())
+                .toIterable()
+                .containsExactlyInAnyOrderElementsOf(
+                        () -> pacto.path("campos").fieldNames());
+    }
+
+    @Test
     @DisplayName("suspendida entra a defenderse: no es lo mismo que no poder entrar")
     void suspendida() {
         UUID participante = persona();
