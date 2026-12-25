@@ -46,11 +46,15 @@ class CU24EntregaEnBilleteraTest extends BaseDeEntregas {
 
         var primera = entregar(evento);
         var segunda = entregar(evento);
-        var otroMensaje = entregar(entrega(id, a.grupo(), "300.00", "0.00"));
+        var repetido = entrega(id, a.grupo(), "300.00", "0.00");
+        var otroMensaje = entregar(repetido);
 
         assertThat(primera.resultado()).isEqualTo(Resultado.APLICADA);
         assertThat(segunda.resultado()).isEqualTo(Resultado.YA_APLICADA);
         assertThat(otroMensaje.resultado()).isEqualTo(Resultado.YA_APLICADA);
+        assertThat(marcas(repetido.eventoId()))
+                .as("sin marca, el control de plata sin aplicar lo contaria para siempre")
+                .isEqualTo(1);
         assertThat(asientosDe(id)).isEqualTo(1);
         assertThat(saldoDelLibro(a.billeteraDelGrupo())).isEqualByComparingTo("200.00");
         assertThat(saldoDelMayor(MAPEO.get("POZO_GRUPO.BOB")).subtract(mayorAntes))

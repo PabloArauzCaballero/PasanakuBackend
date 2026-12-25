@@ -94,8 +94,10 @@ public class AsentarConBilletera {
             // El mismo hecho con otro eventoId tampoco deja un segundo asiento: manda el hecho, no el mensaje.
             asientos.bloquearOrigen(dsl, hecho.origenDelAsiento(), origenId);
             grupoDe(evento).ifPresent(grupo -> billeteras.bloquear(dsl, grupo, monedaDe(evento)));
-            UUID asientoId = asientos.originalSinReversar(dsl, hecho.origenDelAsiento(), origenId)
-                    .or(() -> asentar.procesar(evento).asientoId())
+            Optional<UUID> previo = asientos.originalSinReversar(dsl, hecho.origenDelAsiento(), origenId);
+            // Aunque no quede nada por asentar, el mensaje se atendio: sin anotarlo figuraria como plata sin aplicar.
+            previo.ifPresent(id -> asentar.anotarAtendido(dsl, evento));
+            UUID asientoId = previo.or(() -> asentar.procesar(evento).asientoId())
                     .orElseThrow(() -> new ErrorDeNegocio(
                             CodigoError.de(24, 7),
                             "El evento no trae un asiento que registrar.",
