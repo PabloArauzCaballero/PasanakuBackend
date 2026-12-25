@@ -9266,7 +9266,7 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 
 **Casos de uso que la nombran.** CU-14 Reversar una transacción (`listarReversos`)
 
-**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `reverso_transaccion`, `transaccion_billetera`. Reglas nombradas: `ck_solicitud_reverso_cuatro_ojos`, `ck_solicitud_reverso_resuelta`, `uq_solicitud_reverso_viva`.
+**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `reverso_transaccion`, `transaccion_billetera`. Reglas nombradas: `ck_solicitud_reverso_estado`, `ck_solicitud_reverso_cuatro_ojos`, `ck_solicitud_reverso_resuelta`, `ck_solicitud_reverso_rechazo`, `uq_solicitud_reverso_viva`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -9281,6 +9281,8 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 | `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria. | NINGUNA |
 | `solicitada_en` | TIMESTAMPTZ | Marca temporal o fecha de solicitada en `solicitud_reverso`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `resuelta_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelta en `solicitud_reverso`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `rechazada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
+| `motivo_rechazo` | VARCHAR(300) | Atributo que representa motivo rechazo en el modelo de `solicitud_reverso`. | VARCHAR(300), opcional. | NINGUNA |
 
 ### `transaccion_billetera`
 

@@ -64,6 +64,8 @@ normas: [Ley 393 (conservación e integridad), ASFI riesgo operativo]
 | 2e | Se reversa una inversión que ya se rescató, entera o en parte | `AP-CU14-07`; no se paga dos veces el mismo capital (`R-BIL-39`). Primero se reversa el rescate. Reversar un rescate devuelve ese capital a su orden y se puede volver a rescatar |
 | 2f | Quien pide o quien autoriza tiene una billetera en la transacción, propia, de su negocio o de su grupo | `AP-CU14-08`; nada se mueve (`R-BIL-46`) |
 | 2g | No se puede comprobar si el negocio o el grupo de la transacción es suyo | `AP-CU14-09`; nada se mueve |
+| 2h | La solicitud no se va a autorizar | La rechaza quien la pidió, u otra persona con el permiso y sin parte, con su motivo: queda `RECHAZADA` con quién, cuándo y por qué, no mueve saldo y se puede pedir de nuevo |
+| 2i | Al autorizarla, quien la pidió tiene parte (o pasó a tenerla) | `AP-CU14-10`: la solicitud queda `CADUCADA`, nada se mueve y otra persona la pide de nuevo |
 | 1a | Se intenta reversar dos veces | Rechazo por unicidad (`R-BIL-15`) |
 | — | Se reversa un débito de inversión, un rescate o el pago de una compra del mercado | Es el mismo espejo: cada pata vuelve en sentido contrario (la custodia de inversión o el vendedor devuelven lo recibido), la original queda íntegra y, si la contraparte ya gastó, se genera la obligación de restitución. Probado en `CU13InversionTest`, `CU13MercadoTest` y `CU12RescateTest` (casos `compensa`) |
 | — | Contracargo del proveedor | Además del reverso, se abre disputa y se evalúa cargo al usuario según contrato |
@@ -104,6 +106,7 @@ export const ErroresCU14 = {
   INVERSION_YA_RESCATADA: 'AP-CU14-07',
   BENEFICIARIO_NO_DECIDE: 'AP-CU14-08',
   INTERES_NO_VERIFICABLE: 'AP-CU14-09',
+  SOLICITUD_CADUCADA: 'AP-CU14-10',
 } as const
 ```
 
@@ -118,6 +121,7 @@ export const ErroresCU14 = {
 | `INVERSION_YA_RESCATADA` | Esa inversión ya se rescató: devolverla otra vez saldría del capital de otra persona |
 | `BENEFICIARIO_NO_DECIDE` | Quien pide o quien autoriza tiene una billetera en la transacción: propia, de su negocio o de un grupo que integra, integró o creó (R-BIL-46) |
 | `INTERES_NO_VERIFICABLE` | `publicidad` o `grupos` no contestó si el negocio o el grupo es de esa persona: no se reversa hasta saberlo |
+| `SOLICITUD_CADUCADA` | Al autorizar se vio que quien la pidió tiene parte: la solicitud se cerró sola y se pide de nuevo |
 
 **Listado de reversos (backoffice carril A · H8).** `GET /contabilidad/reversos` (`listarReversos`,
 `AUDITORIA_LEER`) filtra por `estados` (sin filtro: todos) y pagina por `(solicitadaEn, id)` del más
@@ -223,6 +227,18 @@ Dada una transacción que toca la billetera de un grupo
 Cuando un integrante del grupo pide o autoriza su reverso
 Entonces se rechaza con AP-CU14-08
 Y si no se puede saber si lo integra se rechaza con AP-CU14-09
+
+Dada una solicitud de reverso cuyo solicitante pasó a tener parte en la transacción
+Cuando otra persona sin parte la autoriza
+Entonces se rechaza con AP-CU14-10, la solicitud queda CADUCADA sin mover saldo y el reverso se puede pedir de nuevo y ejecutar
+
+Dada una solicitud de reverso pendiente
+Cuando quien la pidió, u otra persona sin parte, la rechaza explicando por qué
+Entonces queda RECHAZADA con quién y por qué, no se mueve saldo y el reverso se puede pedir de nuevo
+
+Dada una solicitud de reverso pendiente
+Cuando la rechaza quien tiene parte en la transacción
+Entonces se rechaza con AP-CU14-08 y la solicitud sigue pendiente
 
 # Listado de reversos (backoffice carril A)
 Dados reversos en estado SOLICITADO y EJECUTADO

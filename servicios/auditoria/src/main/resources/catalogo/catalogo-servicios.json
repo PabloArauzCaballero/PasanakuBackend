@@ -291,7 +291,7 @@
         "titulo": "grupos",
         "version": "3.3.0",
         "descripcion": "Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 43
+        "rutas": 44
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -481,7 +481,7 @@
         "titulo": "nucleo-financiero",
         "version": "3.9.0",
         "descripcion": "Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 53
+        "rutas": 54
       },
       "fuentes": {
         "contrato": "openapi info",

@@ -1,8 +1,11 @@
 package bo.aportaya.nucleofinanciero.web;
 
+import bo.aportaya.nucleofinanciero.aplicacion.CU14RechazarReverso;
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion;
 import bo.aportaya.nucleofinanciero.aplicacion.InteresEnLaBilletera;
+import bo.aportaya.nucleofinanciero.dominio.Ajenos;
 import bo.aportaya.nucleofinanciero.web.generado.BilleteraApi;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaRechazoDeReverso;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaReverso;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaReverso;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaSolicitudReverso;
@@ -32,6 +35,7 @@ abstract class RutasDeReversosDeLaBilletera extends RutasDeConsumoDeLimitesDeLaB
     private CuatroOjos cuatroOjos;
     private CU14ReversarTransaccion cu14;
     private InteresEnLaBilletera interes;
+    private CU14RechazarReverso rechazo;
 
     /** Por setter: el constructor de {@link BilleteraController} no cambia y Spring lo inyecta antes de atender. */
     @Autowired
@@ -39,11 +43,13 @@ abstract class RutasDeReversosDeLaBilletera extends RutasDeConsumoDeLimitesDeLaB
             SesionDeLaPeticion sesion,
             CuatroOjos cuatroOjos,
             CU14ReversarTransaccion cu14,
-            InteresEnLaBilletera interes) {
+            InteresEnLaBilletera interes,
+            CU14RechazarReverso rechazo) {
         this.sesionDelReverso = sesion;
         this.cuatroOjos = cuatroOjos;
         this.cu14 = cu14;
         this.interes = interes;
+        this.rechazo = rechazo;
     }
 
     @Override
@@ -78,9 +84,26 @@ abstract class RutasDeReversosDeLaBilletera extends RutasDeConsumoDeLimitesDeLaB
         UUID solicitante = solicitud.solicitadaPor();
         // AP-CU14-02: otra persona, con su propio token (R-SEG-04, R-BIL-27).
         cuatroOjos.segundaFirma(ActorAutenticado.registrado(solicitante, null), CodigoError.de(14, 2));
-        var ajenos =
-                interes.ajenosAlReverso(solicitud.transaccionOriginalId(), Set.of(solicitante, ctx.usuarioId()), ctx);
+        var ajenos = interes.antesDeAutorizar(solicitudId, solicitud.transaccionOriginalId(), solicitante, ctx);
         var salida = cu14.autorizar(solicitudId, ajenos, ctx);
         return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeBilletera.reverso(salida));
+    }
+
+    @Override
+    @Permiso("REVERSO_AUTORIZAR")
+    public ResponseEntity<SalidaSolicitudReverso> rechazarReverso(UUID solicitudId, EntradaRechazoDeReverso cuerpo) {
+        Traza.marcarCasoDeUso("CU-14", solicitudId.toString());
+        cuatroOjos.actor();
+        var ctx = sesionDelReverso.actual();
+        var solicitud = cu14.verSolicitud(solicitudId, ctx);
+        // Quien la pidio puede retirarla siempre; otra persona, solo si no tiene parte.
+        var ajenos = solicitud.solicitadaPor().equals(ctx.usuarioId())
+                ? Ajenos.NINGUNO
+                : interes.ajenosAlReverso(solicitud.transaccionOriginalId(), Set.of(ctx.usuarioId()), ctx);
+        rechazo.rechazar(solicitudId, cuerpo.getMotivo(), ajenos, ctx);
+        var respuesta = new SalidaSolicitudReverso();
+        respuesta.setSolicitudId(solicitudId);
+        respuesta.setEstado(SalidaSolicitudReverso.EstadoEnum.RECHAZADA);
+        return ResponseEntity.ok(respuesta);
     }
 }

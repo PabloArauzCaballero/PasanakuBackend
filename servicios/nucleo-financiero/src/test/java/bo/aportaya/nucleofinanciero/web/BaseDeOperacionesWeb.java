@@ -79,6 +79,9 @@ abstract class BaseDeOperacionesWeb {
     @MockitoBean
     protected bo.aportaya.nucleofinanciero.aplicacion.InteresEnLaBilletera interesEnLaBilletera;
 
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.CU14RechazarReverso rechazarReverso;
+
     @MockitoBean
     protected CU17BloquearPorAutoridad cu17;
 

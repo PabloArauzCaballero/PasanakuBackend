@@ -50,7 +50,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CU14ReversarTransaccion {
 
-    private static final int MOTIVO_MINIMO = 20;
+    static final int MOTIVO_MINIMO = 20;
 
     private final Datos datos;
     private final ReversoRepositorio reversos;
@@ -83,8 +83,7 @@ public class CU14ReversarTransaccion {
         this.contra = contra;
     }
 
-    /** Primer acto: registra la solicitud, con quien la pide tomado de la sesion. No mueve saldo. */
-    /** {@code comprobados}: los que {@link InteresEnLaBilletera} comprobo que no son de quien pide. */
+    /** Primer acto: registra la solicitud. {@code comprobados}: los que {@link InteresEnLaBilletera} vio que no son de quien pide. */
     @Transactional
     public SalidaSolicitud solicitar(EntradaReverso entrada, Ajenos comprobados, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
@@ -146,9 +145,9 @@ public class CU14ReversarTransaccion {
      * <p>Quien autoriza es {@code ctx.usuarioId()}, del token. La capa web ya lo comparo con
      * {@code CuatroOjos}; aca se vuelve a exigir porque el caso de uso no confia en quien lo
      * llama, y la base lo exige una tercera vez ({@code ck_solicitud_reverso_cuatro_ojos}). Ni quien pidio ni quien autoriza
-     * puede tener una billetera en la transaccion (R-BIL-46, {@link SinInteres}).
+     * puede tener una billetera en la transaccion (R-BIL-46, {@link SinInteres}): {@code comprobados} son los negocios y
+     * grupos que {@link InteresEnLaBilletera} comprobo que no son de ninguno de los dos.
      */
-    /** {@code comprobados}: los que {@link InteresEnLaBilletera} comprobo que no son de quien pidio ni de quien autoriza. */
     @Transactional
     public SalidaReverso autorizar(UUID solicitudId, Ajenos comprobados, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);

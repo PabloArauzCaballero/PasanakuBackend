@@ -59,7 +59,8 @@ info:
     3.9.0 (2026-12-25) · Reversos y bloqueos los deciden personas sin parte en ellos (condicion 105, R-BIL-46). `solicitarReverso`
     y `autorizarReverso`: 422 AP-CU14-08 si quien pide o autoriza tiene una billetera en la transaccion (propia, de su negocio o
     de un grupo suyo) y AP-CU14-09 si no se pudo comprobar. Levantar un bloqueo: AP-CU17-07 y AP-CU17-08. Un cliente que use a
-    otra persona no nota nada; no hay campos nuevos ni quitados.
+    otra persona no nota nada. Se AGREGA `rechazarReverso`, para cerrar una solicitud que no se va a autorizar; `SalidaSolicitudReverso.estado`
+    suma RECHAZADA y CADUCADA. Si quien la pidio tiene parte, al querer autorizarla la solicitud caduca sola (AP-CU14-10).
 
 
     3.1.1 (2026-12-25) · CORRECCION. `SalidaRetiro.estado` suma EN_PROCESO y REVERSADA: repetir con la misma clave un retiro que
@@ -1113,6 +1114,38 @@ paths:
           # AP-CU14-07 INVERSION_YA_RESCATADA (R-BIL-39: devolverla dos veces saldria del capital de otra persona)
           # AP-CU14-08 BENEFICIARIO_NO_DECIDE (quien pidio o quien autoriza tiene una billetera en la transaccion,
           # propia o de su negocio) · AP-CU14-09 INTERES_NO_VERIFICABLE (no se pudo saber: no se reversa)
+          # AP-CU14-10 SOLICITUD_CADUCADA (quien la pidio tiene parte: se cerro sola; se pide de nuevo)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/reversos/{solicitudId}/rechazo:
+    post:
+      operationId: rechazarReverso             # CU-14, la otra salida
+      summary: Rechazar una solicitud de reverso pendiente
+      description: >-
+        No mueve saldo: cierra la solicitud con quien la rechazo, cuando y por que, y libera la transaccion para que se pida
+        de nuevo. La rechaza cualquiera con REVERSO_AUTORIZAR que no tenga parte en la transaccion, y quien la pidio puede retirarla siempre.
+        Repetir el pedido la misma persona devuelve lo mismo.
+      parameters:
+        - name: solicitudId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRechazoDeReverso' }
+      responses:
+        '200':
+          description: La solicitud quedo RECHAZADA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaSolicitudReverso' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU14-02 MOTIVO_INSUFICIENTE · AP-CU14-05 SOLICITUD_NO_PENDIENTE
+          # AP-CU14-08 BENEFICIARIO_NO_DECIDE · AP-CU14-09 INTERES_NO_VERIFICABLE
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2175,7 +2208,13 @@ components:
       required: [solicitudId, estado]
       properties:
         solicitudId: { type: string, format: uuid }
-        estado:      { type: string, enum: [SOLICITADA, EJECUTADA] }
+        estado:      { type: string, enum: [SOLICITADA, EJECUTADA, RECHAZADA, CADUCADA] }
+    EntradaRechazoDeReverso:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 20, maxLength: 300 }
     SalidaReverso:
       type: object
       additionalProperties: false

@@ -75,14 +75,14 @@ class CU28AnulacionTest extends EscenarioDeDesembolso {
 
     @Test
     @DisplayName("Dada una orden RETENIDA sin pago informado · Cuando la anula quien cobra la entrega · Entonces se"
-            + " rechaza con AP-CU28-26 y la orden sigue RETENIDA")
+            + " rechaza con AP-CU28-28 y la orden sigue RETENIDA")
     void quienCobraNoAnula() {
         Caso c = caso(true, true);
         SalidaOrden o = retenida(c, "anula-suya", false);
         UUID cobra = (UUID) dslFixtura.fetchValue("SELECT entregas.fn_ent_usuario_beneficiario(?)", c.entregaId());
         ContextoSesion suya = new ContextoSesion(cobra, tesoreria.rol(), tesoreria.traza(), tesoreria.dispositivo());
 
-        rechaza(() -> anular(o.ordenId(), MOTIVO, suya), "AP-CU28-26");
+        rechaza(() -> anular(o.ordenId(), MOTIVO, suya), "AP-CU28-28");
 
         assertThat(estadoDe(o.ordenId())).isEqualTo("RETENIDA");
         // La base tambien, sea quien sea el que escribe.

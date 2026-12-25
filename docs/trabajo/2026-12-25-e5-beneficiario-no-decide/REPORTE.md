@@ -1,6 +1,6 @@
 # Reporte — Regla: quien tiene parte en un movimiento no lo decide (condición 105)
 
-> **AVANCE: 11 / 11 — 100 %.**
+> **AVANCE: 12 / 12 — 100 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e5-soporte-20261225-h10`
 - Peldaño de evidencia alcanzado: `TESTED` (PostgreSQL real con los roles de producción; `publicidad` y `grupos` como dobles
@@ -14,11 +14,12 @@ ellos. Parte es: una billetera propia, la de un negocio donde se trabaja, o la d
 |---|---|---|---|
 | H1.S1.M1 a M4 | Reverso (CU-14): titular, miembro del negocio e integrante del grupo, rechazados al pedir y al autorizar | `CU14BeneficiarioNoDecideTest` | PASS |
 | H1.S1.M5 | `grupos` contesta la pertenencia solo a `nucleo-financiero` | `PertenenciaAlGrupoWebTest`, `…RepositorioTest`, `PertenenciaAGruposPactoContratoTest` | PASS |
+| H1.S1.M6 | Una solicitud que no se puede autorizar tiene salida: caduca sola si quien la pidió tiene parte, o se rechaza con motivo; después se pide otra | `CU14RechazarReversoTest` | PASS |
 | H1.S2.M1 | Devolución de comisión (CU-33, R-TAR-24) | `CU33CuatroOjosTest` | PASS |
 | H1.S2.M2 | Levantar un bloqueo (CU-17): titular, negocio y grupo | `CU17BeneficiarioNoDecideTest` | PASS |
 | H1.S2.M3 | Anular un desembolso (CU-28, R-DES-07) | `CU28AnulacionTest` | PASS |
 | H1.S2.M4 | Revisión de las demás operaciones | tabla de abajo | hecha |
-| H1.S3.M1 y M2 | Esquema desde `test` y `dev`, y regresión | [`evidencia/suites.txt`](./evidencia/suites.txt) | diferencia cero; 3018 pruebas, 0 fallas |
+| H1.S3.M1 y M2 | Esquema desde `test` y `dev`, y regresión | [`evidencia/suites.txt`](./evidencia/suites.txt) | diferencia cero; 3084 pruebas, 0 fallas |
 
 ## A medias
 ninguna
@@ -57,11 +58,13 @@ circuito, sin reintento. Con cualquiera de los dos sin responder no se escribe n
 ## Desvíos del plan
 - Las pruebas anteriores de reverso y devolución usaban a la propia persona como solicitante o autorizador. Ahora usan a otra;
   sus aserciones no cambiaron.
+- La salida de las solicitudes (H1.S1.M6) se agregó por la revisión.
 - Se agregaron la billetera de grupo y la anulación de desembolsos, pedidas por la orquestadora.
 
 ## Riesgos residuales
+- Una persona dada de baja de un **negocio** deja de contar enseguida; la que sale de un **grupo**, no. A confirmar: orquestadora.
 - Con `grupos` o `publicidad` caídos no se reversan ni se desbloquean billeteras de grupos y negocios hasta que vuelvan.
 
 ## Decisiones y ambigüedades
-- Quien **estuvo** en un grupo también cuenta; quien solo postuló o fue invitado, no. A confirmar: orquestadora.
+- Quien **estuvo** en un grupo también cuenta, sin límite de tiempo (orquestadora, 2026-12-25); quien solo postuló o fue invitado, no.
 - Si no se puede confirmar quién cobra una entrega, su orden no se anula (AP-CU28-13).

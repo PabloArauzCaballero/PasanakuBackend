@@ -6,7 +6,9 @@ import bo.aportaya.nucleofinanciero.socios.dominio.RepresentacionDeSocios;
 import bo.aportaya.nucleofinanciero.socios.dominio.RepresentacionDeSocios.NoRepresenta;
 import bo.aportaya.nucleofinanciero.socios.dominio.RepresentacionDeSocios.NoVerificable;
 import bo.aportaya.nucleofinanciero.socios.dominio.RepresentacionDeSocios.Representa;
+import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -25,16 +27,19 @@ public class InteresEnLaBilletera {
     private static final Logger BITACORA = LoggerFactory.getLogger(InteresEnLaBilletera.class);
 
     private final CU14ReversarTransaccion cu14;
+    private final CU14RechazarReverso solicitudes;
     private final CU17BloquearPorAutoridad cu17;
     private final RepresentacionDeSocios representacion;
     private final PertenenciaAGrupos pertenencia;
 
     public InteresEnLaBilletera(
             CU14ReversarTransaccion cu14,
+            CU14RechazarReverso solicitudes,
             CU17BloquearPorAutoridad cu17,
             RepresentacionDeSocios representacion,
             PertenenciaAGrupos pertenencia) {
         this.cu14 = cu14;
+        this.solicitudes = solicitudes;
         this.cu17 = cu17;
         this.representacion = representacion;
         this.pertenencia = pertenencia;
@@ -43,6 +48,39 @@ public class InteresEnLaBilletera {
     /** Los negocios y grupos de la transaccion, comprobado que no son de ninguna de las personas; si lo son, el rechazo. */
     public Ajenos ajenosAlReverso(UUID transaccionId, Set<UUID> personas, ContextoSesion ctx) {
         return comprobar(cu14.porComprobar(transaccionId, ctx), personas, SinInteres.EN_EL_REVERSO);
+    }
+
+    /**
+     * Antes de autorizar. Primero quien autoriza: alguien con parte no hace caducar la solicitud de otro. Despues quien la
+     * pidio: si tiene parte, la solicitud caduca en su propia transaccion y hay que pedirla de nuevo (AP-CU14-10). Si no se
+     * puede saber, no caduca nada: AP-CU14-09, y se reintenta.
+     */
+    public Ajenos antesDeAutorizar(UUID solicitudId, UUID transaccionId, UUID solicitante, ContextoSesion ctx) {
+        if (solicitudes.esTitular(transaccionId, ctx.usuarioId(), ctx)) {
+            throw SinInteres.EN_EL_REVERSO.loTiene();
+        }
+        Ajenos ajenos = ajenosAlReverso(transaccionId, Set.of(ctx.usuarioId()), ctx);
+        if (tieneParte(transaccionId, solicitante, ctx) && solicitudes.caducar(solicitudId, ctx)) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(14, 10),
+                    "Quien pidio este reverso tiene parte en la operacion: la solicitud caduco. Pedi el reverso de nuevo.");
+        }
+        return ajenos;
+    }
+
+    private boolean tieneParte(UUID transaccionId, UUID persona, ContextoSesion ctx) {
+        if (solicitudes.esTitular(transaccionId, persona, ctx)) {
+            return true;
+        }
+        try {
+            ajenosAlReverso(transaccionId, Set.of(persona), ctx);
+            return false;
+        } catch (ErrorDeNegocio motivo) {
+            if (SinInteres.EN_EL_REVERSO.esPorTenerParte(motivo)) {
+                return true;
+            }
+            throw motivo;
+        }
     }
 
     /** El negocio o el grupo de la billetera bloqueada, comprobado que no es de quien levanta. */

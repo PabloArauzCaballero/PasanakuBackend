@@ -20305,7 +20305,7 @@
     "modulo": "entregas",
     "cu": null,
     "proposito": "Anular una orden RETENIDA para que la entrega admita otra",
-    "explicacionNegocio": "Una orden queda RETENIDA cuando su cuenta destino dejo de estar apta (no verificada, sin referencia del verificador, en enfriamiento o de otro titular) con la orden en vuelo: no se acredita ni se reintenta, y traba la entrega (una orden viva por entrega, R-DES-01). Anularla la pasa a CANCELADA y libera la entrega. Acto de OPERADOR con ENTREGA_EJECUTAR, segundo factor (`evidenciaMfa`, acto ANULAR_DESEMBOLSO, atado a la ORDEN —2.8.0, REV-13 B6: `recurso` = `ordenId`; antes, la entrega— y al monto de la orden; opcional durante la convivencia de `aportaya.step-up.operadores.exigido-desde`) y cuatro ojos: no la anula quien la emitio (R-SEG-04, tambien en la base), ni quien cobra la entrega (422 AP-CU28-26, condicion 105). No se anula una RETENIDA con pago informado por el proveedor: la plata salio y anularla habilitaria un segundo pago; se resuelve por la incidencia. 2.7.0 (R10-23): si la orden LLEGO al proveedor (intento PENDIENTE o TIMEOUT) se le pide la cancelacion; sin su confirmacion la orden queda ANULACION_PENDIENTE (202) y la entrega no admite otra orden, y si la rechaza sigue RETENIDA (409 AP-CU28-21). Idempotente: repetir la anulacion de la misma persona devuelve la orden anulada (200, esNueva=false) o vuelve a preguntarle al proveedor si sigue pendiente. No genera asiento: el de un desembolso solo viaja al acreditarse.",
+    "explicacionNegocio": "Una orden queda RETENIDA cuando su cuenta destino dejo de estar apta (no verificada, sin referencia del verificador, en enfriamiento o de otro titular) con la orden en vuelo: no se acredita ni se reintenta, y traba la entrega (una orden viva por entrega, R-DES-01). Anularla la pasa a CANCELADA y libera la entrega. Acto de OPERADOR con ENTREGA_EJECUTAR, segundo factor (`evidenciaMfa`, acto ANULAR_DESEMBOLSO, atado a la ORDEN —2.8.0, REV-13 B6: `recurso` = `ordenId`; antes, la entrega— y al monto de la orden; opcional durante la convivencia de `aportaya.step-up.operadores.exigido-desde`) y cuatro ojos: no la anula quien la emitio (R-SEG-04, tambien en la base), ni quien cobra la entrega (422 AP-CU28-28, condicion 105). No se anula una RETENIDA con pago informado por el proveedor: la plata salio y anularla habilitaria un segundo pago; se resuelve por la incidencia. 2.7.0 (R10-23): si la orden LLEGO al proveedor (intento PENDIENTE o TIMEOUT) se le pide la cancelacion; sin su confirmacion la orden queda ANULACION_PENDIENTE (202) y la entrega no admite otra orden, y si la rechaza sigue RETENIDA (409 AP-CU28-21). Idempotente: repetir la anulacion de la misma persona devuelve la orden anulada (200, esNueva=false) o vuelve a preguntarle al proveedor si sigue pendiente. No genera asiento: el de un desembolso solo viaja al acreditarse.",
     "explicacionSistema": "Servicio `entregas`; contrato `servicios/entregas/src/main/resources/openapi/entregas.yaml`, operación `anularOrdenDesembolso`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -32391,6 +32391,117 @@
         "codigo": "HTTP_404",
         "http": 404,
         "condicion": "El grupo no existe; sin cuerpo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "creacion-y-sorteo-grupo",
+      "nombre": "Crear el grupo, llenarlo y fijar el orden de cobro",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "grupos-consultarTitularDelTurno",
+    "servicio": "grupos",
+    "metodo": "GET",
+    "ruta": "/grupos/turnos/{turnoId}/titular",
+    "operationId": "consultarTitularDelTurno",
+    "modulo": "grupos",
+    "cu": "CU-22",
+    "proposito": "Quien es hoy el dueño de un turno, antes de pagarlo (CU-22, CU-28)",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] La usa `entregas` al fondear el pozo y otra vez justo antes de ordenar el pago: su copia de los turnos conserva a quien se retiro, y pagarle seria darle la bolsa y ademas la devolucion de lo que aporto. Exige la identidad de servicio `SERVICIO_ENTREGAS`; una persona recibe 403. Respuesta minima (96.5.3): el participante, sin nombre, alias ni motivo. `tieneTitular` falso es una respuesta («nadie»), no una falla. Un turno inexistente es 404 sin cuerpo.",
+    "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `consultarTitularDelTurno`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "grupos",
+        "tabla": "grupo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `grupo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "turno",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `turno` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "sorteo_turnos",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `sorteo_turnos` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarTitularDelTurno",
+      "campos": [
+        {
+          "nombre": "turnoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro turnoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "TitularDelTurno",
+      "campos": [
+        {
+          "nombre": "turnoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo turnoId de la operación"
+        },
+        {
+          "nombre": "tieneTitular",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Falso si se retiro"
+        },
+        {
+          "nombre": "participanteId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo si `tieneTitular`"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "turnoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "turnoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "tieneTitular": true,
+      "participanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El dueño del turno, o que no lo tiene",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El turno no existe; sin cuerpo",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -56514,7 +56625,7 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: SOLICITADA, EJECUTADA",
+          "validacion": "@NotNull / Requerido; Valores: SOLICITADA, EJECUTADA, RECHAZADA, CADUCADA",
           "descripcion": "Campo estado de la operación"
         }
       ]
@@ -56658,6 +56769,123 @@
         "codigo": "EXITO",
         "http": 201,
         "condicion": "Reverso ejecutado, o restitucion generada si el saldo no alcanza",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-rechazarReverso",
+    "servicio": "nucleo-financiero",
+    "metodo": "POST",
+    "ruta": "/billetera/reversos/{solicitudId}/rechazo",
+    "operationId": "rechazarReverso",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Rechazar una solicitud de reverso pendiente",
+    "explicacionNegocio": "No mueve saldo: cierra la solicitud con quien la rechazo, cuando y por que, y libera la transaccion para que se pida de nuevo. La rechaza cualquiera con REVERSO_AUTORIZAR que no tenga parte en la transaccion, y quien la pidio puede retirarla siempre. Repetir el pedido la misma persona devuelve lo mismo.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `rechazarReverso`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_billetera` al invocar `rechazarReverso`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "cuenta_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cuenta_billetera` al invocar `rechazarReverso`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "saldo_diario_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `saldo_diario_billetera` al invocar `rechazarReverso`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRechazoDeReverso",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaSolicitudReverso",
+      "campos": [
+        {
+          "nombre": "solicitudId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo solicitudId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: SOLICITADA, EJECUTADA, RECHAZADA, CADUCADA",
+          "descripcion": "Campo estado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "solicitudId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "SOLICITADA"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La solicitud quedo RECHAZADA",
         "siguiente": "Respuesta de la operación"
       },
       {
@@ -67609,7 +67837,7 @@
     "modulo": "publicidad",
     "cu": null,
     "proposito": "Anunciantes con su cuenta publicitaria, del mas nuevo al mas viejo",
-    "explicacionNegocio": "Para la pantalla publicidad/anunciantes. Cursor (creadoEn, id) descendente. Trae la razon social de facturacion (dato comercial que la pantalla necesita) y la cuenta publicitaria con su limite; no trae datos personales del organizador ni del socio. Exige PUBLICIDAD_ANUNCIANTES.",
+    "explicacionNegocio": "Para la pantalla publicidad/anunciantes. Cursor (creadoEn, id) descendente. Trae la razon social de facturacion (dato comercial que la pantalla necesita) y la cuenta publicitaria con su limite; no trae datos personales del organizador ni del socio. Exige PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarAnunciantes`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -67931,7 +68159,7 @@
     "modulo": "publicidad",
     "cu": null,
     "proposito": "Campanas, la que empieza antes primero",
-    "explicacionNegocio": "Cola de aprobacion de publicidad/campanas. Sin estados devuelve EN_REVISION. Cursor (fechaInicio, id). Importes como Dinero con su moneda. Exige PUBLICIDAD_APROBAR_CAMPANA: es la vista de Operaciones, no la del anunciante.",
+    "explicacionNegocio": "Cola de aprobacion de publicidad/campanas. Sin estados devuelve EN_REVISION. Cursor (fechaInicio, id). Importes como Dinero con su moneda. Exige PUBLICIDAD_APROBAR_CAMPANA, o PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR para que quien las crea desde backoffice las siga: es la vista de Operaciones, no la del anunciante.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarCampanas`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -68064,7 +68292,7 @@
     "modulo": "publicidad",
     "cu": "CU-111",
     "proposito": "CU-111 · Crea la campana con sus conjuntos y la manda a revision",
-    "explicacionNegocio": "Exige PUBLICIDAD_CAMPANA_GESTIONAR para el anunciante autenticado (el mismo permiso que declara el codigo).",
+    "explicacionNegocio": "Exige PUBLICIDAD_CAMPANA_GESTIONAR para el anunciante autenticado, sobre sus cuentas, o PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR desde backoffice.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `crearCampana`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -68649,7 +68877,7 @@
     "modulo": "publicidad",
     "cu": "CU-112",
     "proposito": "CU-112 · El anunciante sube una pieza, que nace PENDIENTE",
-    "explicacionNegocio": "Exige PUBLICIDAD_ANUNCIANTES para el anunciante autenticado.",
+    "explicacionNegocio": "Exige PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR desde backoffice, o PUBLICIDAD_CAMPANA_GESTIONAR para el anunciante autenticado.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `subirPiezaCreativa`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -69517,7 +69745,7 @@
     "modulo": "publicidad",
     "cu": "CU-114",
     "proposito": "CU-114 · Lo consumido en un mes, sin emitir nada",
-    "explicacionNegocio": "Exige PUBLICIDAD_ANUNCIANTES. Sin efecto, asi que no exige clave: es lo que mira Contabilidad antes de correr la liquidacion.",
+    "explicacionNegocio": "Exige PUBLICIDAD_ANUNCIANTES, PUBLICIDAD_ADMINISTRAR o PUBLICIDAD_CAMPANA_GESTIONAR. Sin efecto, asi que no exige clave: es lo que mira Contabilidad antes de correr la liquidacion.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `consumoDelPeriodo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "ALTO",

@@ -1104,9 +1104,17 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_cuenta_benef_principal
   WHERE (es_principal);
 
 -- R-BIL-27 · cuatro ojos reales en el reverso (P-13): la solicitud guarda a quien
--- la pidio; la autorizacion, a otra persona. Ejecutada exige autorizador y reverso.
+-- la pidio; la autorizacion, a otra persona. Ejecutada exige autorizador y reverso; rechazada, quien y por que; caducada,
+-- por que (la cierra el sistema al querer autorizarla, si quien la pidio tiene parte en la transaccion).
+-- Los estados se declaran también acá porque una base existente no vuelve a crear la tabla.
+ALTER TABLE solicitud_reverso DROP CONSTRAINT IF EXISTS ck_solicitud_reverso_estado;
+ALTER TABLE solicitud_reverso DROP CONSTRAINT IF EXISTS ck_solicitud_reverso_estado;
+ALTER TABLE solicitud_reverso
+  ADD CONSTRAINT ck_solicitud_reverso_estado
+    CHECK (estado IN ('CADUCADA', 'EJECUTADA', 'RECHAZADA', 'SOLICITADA'));
 ALTER TABLE solicitud_reverso DROP CONSTRAINT IF EXISTS ck_solicitud_reverso_cuatro_ojos;
 ALTER TABLE solicitud_reverso DROP CONSTRAINT IF EXISTS ck_solicitud_reverso_resuelta;
+ALTER TABLE solicitud_reverso DROP CONSTRAINT IF EXISTS ck_solicitud_reverso_rechazo;
 ALTER TABLE solicitud_reverso
   ADD CONSTRAINT ck_solicitud_reverso_cuatro_ojos CHECK (
       autorizada_por IS NULL OR autorizada_por <> solicitada_por
@@ -1116,6 +1124,12 @@ ALTER TABLE solicitud_reverso
          AND reverso_transaccion_id IS NULL AND resuelta_en IS NULL)
    OR (estado = 'EJECUTADA' AND autorizada_por IS NOT NULL
          AND reverso_transaccion_id IS NOT NULL AND resuelta_en IS NOT NULL)
+   OR (estado IN ('RECHAZADA', 'CADUCADA') AND autorizada_por IS NULL
+         AND reverso_transaccion_id IS NULL AND resuelta_en IS NOT NULL)
+  ),
+  ADD CONSTRAINT ck_solicitud_reverso_rechazo CHECK (
+      (estado = 'RECHAZADA') = (rechazada_por IS NOT NULL)
+      AND (estado IN ('RECHAZADA', 'CADUCADA')) = (motivo_rechazo IS NOT NULL)
   );
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_reverso_viva
@@ -1378,9 +1392,21 @@ RETURNS BOOLEAN AS $$
       JOIN nucleo_financiero.cuenta_billetera c ON c.id = m.cuenta_billetera_id
      WHERE m.transaccion_id = p_transaccion AND c.usuario_id = p_persona);
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+REVOKE ALL ON FUNCTION nucleo_financiero.fn_bil_tiene_billetera_en(UUID, UUID) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION nucleo_financiero.fn_bil_tiene_billetera_en(UUID, UUID) TO svc_nucleo_financiero;
 
+-- Cerrar una solicitud sin ejecutarla no reversa nada: solo se mira a quien la rechaza, salvo que retire la propia. Quien la
+-- pidió puede haber pasado a tener parte después, y esa solicitud tiene que poder cerrarse para que otra persona la pida.
 CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_solicitud_sin_interes() RETURNS trigger AS $$
 BEGIN
+  IF NEW.estado IN ('RECHAZADA', 'CADUCADA') THEN
+    IF NEW.rechazada_por <> NEW.solicitada_por
+       AND nucleo_financiero.fn_bil_tiene_billetera_en(NEW.transaccion_original_id, NEW.rechazada_por) THEN
+      RAISE EXCEPTION 'R-BIL-46: quien tiene una billetera en la transaccion % no rechaza su reverso',
+        NEW.transaccion_original_id;
+    END IF;
+    RETURN NEW;
+  END IF;
   IF nucleo_financiero.fn_bil_tiene_billetera_en(NEW.transaccion_original_id, NEW.solicitada_por)
      OR nucleo_financiero.fn_bil_tiene_billetera_en(NEW.transaccion_original_id, NEW.autorizada_por) THEN
     RAISE EXCEPTION 'R-BIL-46: quien tiene una billetera en la transaccion % no pide ni autoriza su reverso',
@@ -1654,7 +1680,8 @@ CREATE OR REPLACE FUNCTION tarifas.fn_tar_devolucion_ajena() RETURNS trigger AS 
 DECLARE v_obligado UUID;
 BEGIN
   SELECT usuario_obligado_id INTO v_obligado FROM tarifas.devengo_comision WHERE id = NEW.devengo_id;
-  IF v_obligado IN (NEW.solicitada_por, NEW.autorizada_por) THEN
+  -- Rechazar no devuelve nada: la solicitud tiene que poder cerrarse.
+  IF NEW.estado <> 'RECHAZADA' AND v_obligado IN (NEW.solicitada_por, NEW.autorizada_por) THEN
     RAISE EXCEPTION 'R-TAR-24: quien pago la comision % no pide ni autoriza su devolucion', NEW.devengo_id;
   END IF;
   RETURN NEW;

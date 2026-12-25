@@ -39,6 +39,8 @@ normas: [ASFI conciliación, BCB pagos, contabilidad]
    núcleo (CU-21) pueden devolver cuotas a pendiente. Con faltante mayor que el pendiente del fondeo → `AP-CU28-23`;
    sin respuesta de `aportes` (o con el recaudo de otro período) → `AP-CU28-24`. El reintento con la misma clave
    devuelve la orden existente sin volver a preguntar.
+   En el mismo momento `grupos` confirma que el turno sigue teniendo dueño: si se retiró → `AP-CU28-26` y no se paga;
+   sin respuesta, o con otro dueño que la copia local todavía no conoce → `AP-CU28-27`.
 
 ## Flujo principal
 
@@ -147,8 +149,10 @@ export const ErroresCU28 = {
   PAGO_SIN_CONCILIAR: 'AP-CU28-22',
   PERIODO_NO_RECAUDADO:   'AP-CU28-23',
   RECAUDO_NO_CONFIRMADO:  'AP-CU28-24',
-  EMISION_RETIRADA: 'AP-CU28-25',
-  BENEFICIARIO_NO_DECIDE: 'AP-CU28-26',
+  EMISION_RETIRADA:       'AP-CU28-25',
+  TURNO_SIN_TITULAR:      'AP-CU28-26',
+  DUENO_NO_CONFIRMADO:    'AP-CU28-27',
+  BENEFICIARIO_NO_DECIDE: 'AP-CU28-28',
 } as const
 ```
 
@@ -171,7 +175,6 @@ export const ErroresCU28 = {
 | `ORDEN_NO_RETENIDA` | Anular una orden que no está RETENIDA, o que cambió mientras se anulaba |
 | `ORDEN_PAGADA_NO_SE_ANULA` | El proveedor informó que la orden se pagó: no se anula (habilitaría un segundo pago) |
 | `EMISOR_NO_ANULA` | Quien emitió la orden no la anula (R-SEG-04) |
-| `EMISION_RETIRADA` | 410: la orden de una entrega con el pozo fondeado la emite el sistema |
 | `BENEFICIARIO_NO_DECIDE` | Quien cobra la entrega no anula su orden de desembolso (R-DES-07, condición 105) |
 | `MOTIVO_DE_ANULACION_INVALIDO` | Motivo de anulación vacío o fuera de largo |
 | `STEP_UP_ANULACION_REQUERIDO` | Anular sin `evidenciaMfa` (fin de la convivencia) |
@@ -180,6 +183,9 @@ export const ErroresCU28 = {
 | `PAGO_SIN_CONCILIAR` | 409: una orden anterior CANCELADA o RECHAZADA tiene un pago informado sin conciliar (R10-43) |
 | `PERIODO_NO_RECAUDADO` | `aportes` informa HOY un faltante del período mayor que el pendiente del fondeo (una reversa, un reembolso o una compensación devolvió cuotas a pendiente después del fondeo): no sale la plata (R20-01) |
 | `RECAUDO_NO_CONFIRMADO` | `aportes` no respondió, o respondió el recaudo de otro período: denegar por omisión; reintentar con la misma clave |
+| `EMISION_RETIRADA` | `POST /desembolsos` (410): con el pozo fondeado la orden la emite el sistema |
+| `TURNO_SIN_TITULAR` | El dueño del turno ya no está en el grupo: no se le paga la bolsa, aunque la entrega ya estuviera autorizada |
+| `DUENO_NO_CONFIRMADO` | `grupos` no respondió, o nombra a otra persona que la copia local todavía no conoce: se reintenta |
 
 **Bandeja de desembolsos (backoffice carril A · H8).** `GET /desembolsos` (`listarDesembolsos`,
 `ENTREGA_EJECUTAR` o `AUDITORIA_LEER`) muestra por omisión las excepciones que esperan a una persona
@@ -297,7 +303,7 @@ Y la entrega vuelve a admitir una orden hacia una cuenta apta
 
 Dada una orden RETENIDA sin pago informado
 Cuando la anula quien cobra la entrega
-Entonces se rechaza con AP-CU28-26 y la orden sigue RETENIDA
+Entonces se rechaza con AP-CU28-28 y la orden sigue RETENIDA
 
 Dada una orden enviada al proveedor
 Cuando el proveedor contesta TIMEOUT

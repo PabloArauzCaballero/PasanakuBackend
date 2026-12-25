@@ -5,6 +5,7 @@ import bo.aportaya.grupos.web.generado.modelo.ActividadEnGrupos;
 import bo.aportaya.grupos.web.generado.modelo.AliasResuelto;
 import bo.aportaya.grupos.web.generado.modelo.PaqueteDelSorteo;
 import bo.aportaya.grupos.web.generado.modelo.TitularDelParticipante;
+import bo.aportaya.grupos.web.generado.modelo.TitularDelTurno;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -78,6 +79,18 @@ class RespuestasAOtrosServicios {
                         .grupoId(grupoId)
                         .usuarioId(usuarioId)
                         .pertenece(pertenece))
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    /** Quien es hoy el dueño de un turno, y si lo tiene. Turno inexistente: 404 sin cuerpo. */
+    ResponseEntity<TitularDelTurno> consultarTitularDelTurno(UUID turnoId, ContextoSesion ctx) {
+        return consultas
+                .titularDelTurno(turnoId, ctx)
+                .map(titular -> new TitularDelTurno()
+                        .turnoId(turnoId)
+                        .tieneTitular(titular.isPresent())
+                        .participanteId(titular.orElse(null)))
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }

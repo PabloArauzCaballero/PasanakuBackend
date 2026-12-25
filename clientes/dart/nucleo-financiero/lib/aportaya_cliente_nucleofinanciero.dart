@@ -48,6 +48,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_qr.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_qr_de_negocio_de_prueba.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_qr_de_socio.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_recarga.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_rechazo_de_reverso.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_retencion.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_retiro.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_retiro_de_socio.dart';

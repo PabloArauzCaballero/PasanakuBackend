@@ -38,6 +38,10 @@ enum SinInteres {
         }
     }
 
+    boolean esPorTenerParte(ErrorDeNegocio e) {
+        return e.codigo().equals(tieneInteres);
+    }
+
     ErrorDeNegocio loTiene() {
         return new ErrorDeNegocio(
                 tieneInteres,

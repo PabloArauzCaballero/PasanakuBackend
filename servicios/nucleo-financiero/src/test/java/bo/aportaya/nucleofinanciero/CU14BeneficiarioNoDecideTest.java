@@ -193,7 +193,7 @@ class CU14BeneficiarioNoDecideTest extends BaseDeNegocioPorQr {
         UUID tercera = fixtura.usuario();
         ajenoAlNegocio(tercera);
         representa(negocio, otra, "ATENCION", "ACTIVO");
-        assertThat(autoriza(tercera, solicitud).codigo()).isEqualTo("AP-CU14-08");
+        assertThat(autoriza(tercera, solicitud).codigo()).isEqualTo("AP-CU14-10");
         nadaSeMovio();
     }
 

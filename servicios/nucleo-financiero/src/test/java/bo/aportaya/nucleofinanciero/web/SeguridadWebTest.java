@@ -70,6 +70,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     @MockitoBean
     protected bo.aportaya.nucleofinanciero.aplicacion.InteresEnLaBilletera interesEnLaBilletera;
 
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.CU14RechazarReverso rechazarReverso;
+
     @MockitoBean
     private CU17BloquearPorAutoridad cu17BloquearPorAutoridad;
 

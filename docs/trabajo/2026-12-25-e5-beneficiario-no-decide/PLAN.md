@@ -30,6 +30,7 @@ autoriza, entonces se rechaza, no se mueve saldo y no queda solicitud.
 | H1.S1.M3 | La base lo impide para billeteras personales (R-BIL-46) | el INSERT y el UPDATE directos fallan | prueba de base → PASS | HECHO |
 | H1.S1.M4 | Rechaza al integrante del grupo, y sin respuesta no reversa | AP-CU14-08 / AP-CU14-09 | prueba HTTP con rol real → PASS | HECHO |
 | H1.S1.M5 | `grupos` contesta la pertenencia solo a la identidad de `nucleo-financiero` | 200, 404, 403 y 401 | pruebas web, de base y del pacto → PASS | HECHO |
+| H1.S1.M6 | (Pedida en la revisión) la solicitud que no se va a autorizar se cierra con rastro y libera la transacción | RECHAZADA o CADUCADA, y se pide otra | `CU14RechazarReversoTest` → PASS | HECHO |
 
 ### H1.S2 — Devolución de comisión, bloqueo y desembolso
 **CA:** quien pagó no decide su devolución; el titular no levanta su bloqueo; quien cobra no anula su desembolso.
@@ -40,7 +41,7 @@ autoriza, entonces se rechaza, no se mueve saldo y no queda solicitud.
 |---|---|---|---|---|
 | H1.S2.M1 | CU-33 en servicio y base (R-TAR-24) | AP-CU33-06 en los dos actos | pruebas → PASS | HECHO |
 | H1.S2.M2 | CU-17 levantar, en servicio y base | AP-CU17-07 | pruebas → PASS | HECHO |
-| H1.S2.M3 | CU-28 anular, en servicio y base (R-DES-07) | AP-CU28-26 | pruebas → PASS | HECHO |
+| H1.S2.M3 | CU-28 anular, en servicio y base (R-DES-07) | AP-CU28-28 | pruebas → PASS | HECHO |
 | H1.S2.M4 | Revisar las demás operaciones que devuelven o sueltan plata | tabla con cada operación | REPORTE | HECHO |
 
 ### H1.S3 — Cierre

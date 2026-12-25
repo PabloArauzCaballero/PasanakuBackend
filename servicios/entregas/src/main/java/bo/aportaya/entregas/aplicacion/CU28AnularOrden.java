@@ -157,7 +157,7 @@ public class CU28AnularOrden {
         });
     }
 
-    /** Cuatro ojos (AP-CU28-17) y condicion 105 (AP-CU28-26): ni quien la emitio, ni quien va a cobrar la entrega. */
+    /** Cuatro ojos (AP-CU28-17) y condicion 105 (AP-CU28-28): ni quien la emitio, ni quien va a cobrar la entrega. */
     private void exigirAjena(org.jooq.DSLContext dsl, UUID entregaId, ContextoSesion ctx) {
         if (retenciones
                 .ejecutorDe(dsl, entregaId)
@@ -171,7 +171,7 @@ public class CU28AnularOrden {
                         CodigoError.de(28, 13),
                         "No se puede confirmar quien cobra esta entrega: no se anula su orden."));
         if (beneficiario.equals(ctx.usuarioId())) {
-            throw new ErrorDeNegocio(CodigoError.de(28, 26), "Esa entrega es tuya: su orden la anula otra persona.");
+            throw new ErrorDeNegocio(CodigoError.de(28, 28), "Esa entrega es tuya: su orden la anula otra persona.");
         }
     }
 
