@@ -21,6 +21,7 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU04-06': 'Tu autenticador no está activo y no podés activarlo desde acá. Elegí «No puedo entrar» para pedir el cambio.',
   'AP-CU04-14': 'Te enviamos un código a tu correo para activar tu autenticador.',
   'AP-CU04-15': 'No pudimos enviarte el correo. Esperá un momento y volvé a intentar.',
+  'AP-CU04-16': 'Hay mucha gente entrando a la vez. Esperá unos segundos y probá de nuevo.',
   // CU-68 · admisión y sustitución de administrador. Algunos números los reutilizan operaciones distintas del
   // servidor (06, 08, 09 y 10): el texto cubre ambos sentidos y dice qué hacer en cada uno.
   'AP-CU34-01': 'Todavía no se cumple el preaviso de este tarifario. Podrás ponerlo en vigencia cuando venza.',
