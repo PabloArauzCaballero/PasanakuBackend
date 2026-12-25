@@ -225,7 +225,6 @@ DE_DESARROLLO = {
     # CU-167: con esto se protege la huella del codigo de entrega. Valor de DESARROLLO, publico a proposito.
     "PUBLICIDAD_ENTREGA_PEPPER": "solo-desarrollo-local-no-es-un-secreto-0001",
     "SOCIOS_KYB_UMBRAL_PARTICIPACION": "20",
-    "SOCIOS_KYB_NIVEL_KYC_MINIMO": "INTERMEDIO",
     "SOCIOS_URL_IMAGENES": "",
     # CU-185 (ADR-088): el dominio de los enlaces esta sin decidir. Vacias = sin QR, y todo destino lo aprueba otra persona.
     "ENLACES_URL_BASE": "",
@@ -328,7 +327,6 @@ DE_DESARROLLO = {
     "IDENTIDAD_TOPE_AVISOS_ALTA_AJENA": "3",
     # nucleo-financiero · consumo de aportes.aporte_cobrado (debita al participante, acredita al grupo, asienta en el mayor):
     # ENCENDIDO. Sin el, el aporte queda PAGADO en `aportes` y no mueve billetera ni mayor.
-    "CONSUMO_DE_APORTES_HABILITADO": "true",
     # CU-20 (carril P): tarifas congela el precio al consumir grupos.grupo_creado y grupos abre el grupo a inscripciones al
     # consumir tarifas.tarifa_congelada. ENCENDIDOS: sin ellos un grupo creado por la API queda en BORRADOR para siempre.
     "CONGELAMIENTO_CONSUMO_HABILITADO": "true",
@@ -622,7 +620,6 @@ DE_ENTORNO = {
     # arranca; en TEST (local) arranca y las entregas responden 503 AP-CU167-05 (falla cerrado). Cambiarlo solo anula los codigos vigentes, que duran 10 minutos.
     "PUBLICIDAD_ENTREGA_PEPPER": "${PUBLICIDAD_ENTREGA_PEPPER:-}",
     "SOCIOS_KYB_UMBRAL_PARTICIPACION": "${SOCIOS_KYB_UMBRAL_PARTICIPACION:-20}",
-    "SOCIOS_KYB_NIVEL_KYC_MINIMO": "${SOCIOS_KYB_NIVEL_KYC_MINIMO:-INTERMEDIO}",
     "SOCIOS_URL_IMAGENES": "${SOCIOS_URL_IMAGENES:-}",
     "ENLACES_URL_BASE": "${ENLACES_URL_BASE:-}",
     "ENLACES_DOMINIOS_PERMITIDOS": "${ENLACES_DOMINIOS_PERMITIDOS:-}",
@@ -632,7 +629,6 @@ DE_ENTORNO = {
     # garantia · expediente automatico de CU-25 (P-16, EJEC-19b R19-02): ENCENDIDO desde EJEC-19d (grupos expone el titular).
     "EXPEDIENTE_AUTOMATICO_HABILITADO": "${EXPEDIENTE_AUTOMATICO_HABILITADO:-true}",
     "REEMPLAZO_Y_DISOLUCION_HABILITADO": "${REEMPLAZO_Y_DISOLUCION_HABILITADO:-false}",
-    "EXIGIR_CUENTA_DE_SERVICIO": "${EXIGIR_CUENTA_DE_SERVICIO:-false}",
     "EXIGIR_CUENTA_DE_SERVICIO": "${EXIGIR_CUENTA_DE_SERVICIO:-true}",
     # identidad · D39: codigo por correo para operadores, SOLO TEST. Opcional (`:-false`): produccion no lo carga.
     "IDENTIDAD_FACTOR_CORREO_OPERADOR": "${IDENTIDAD_FACTOR_CORREO_OPERADOR:-false}",
@@ -694,7 +690,6 @@ DE_ENTORNO = {
     "INGRESO_SOLO_POR_INVITACION": "${INGRESO_SOLO_POR_INVITACION:-true}",
     "KYC_VERIFICADOR_PROVEEDOR": "${KYC_VERIFICADOR_PROVEEDOR:-ninguno}",
     # Carril I · consumidores del circuito del dinero, ENCENDIDOS por omision (ver DE_DESARROLLO). Opcionales (`:-`).
-    "CONSUMO_DE_APORTES_HABILITADO": "${CONSUMO_DE_APORTES_HABILITADO:-true}",
     "CONGELAMIENTO_CONSUMO_HABILITADO": "${CONGELAMIENTO_CONSUMO_HABILITADO:-true}",
     "TIPO_CAMBIO_FUENTE": "${TIPO_CAMBIO_FUENTE:-BCB}",
     "TIPO_CAMBIO_ANTIGUEDAD_MAXIMA_DIAS": "${TIPO_CAMBIO_ANTIGUEDAD_MAXIMA_DIAS:-5}",

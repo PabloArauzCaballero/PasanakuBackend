@@ -228,6 +228,7 @@ REVOKE UPDATE, DELETE ON inversiones.devengo_dpf FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON garantia.devolucion_sin_saldo FROM svc_garantia;
 REVOKE UPDATE, DELETE ON nucleo_financiero.discrepancia_proveedor FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON inversiones.distribucion_interes FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON conversaciones.encuesta_ticket FROM svc_conversaciones;
 REVOKE UPDATE, DELETE ON erp.enlace_asiento_documento FROM svc_erp;
 REVOKE UPDATE, DELETE ON cumplimiento.envio_regulatorio FROM svc_cumplimiento;
 REVOKE UPDATE, DELETE ON nucleo_financiero.estado_cuenta_billetera FROM svc_nucleo_financiero;
@@ -267,6 +268,7 @@ REVOKE UPDATE, DELETE ON erp.pago_a_proveedor FROM svc_erp;
 REVOKE UPDATE, DELETE ON tarifas.parametro_congelado_grupo FROM svc_tarifas;
 REVOKE UPDATE, DELETE ON entregas.pedido_refondeo FROM svc_entregas;
 REVOKE UPDATE, DELETE ON notificaciones.politica_marketing FROM svc_notificaciones;
+REVOKE UPDATE, DELETE ON erp.reconfirmacion_de_autor FROM svc_erp;
 REVOKE UPDATE, DELETE ON aportes.reembolso FROM svc_aportes;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_aportes;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_auditoria;
@@ -312,6 +314,8 @@ REVOKE DELETE ON transparencia.puntaje_reputacion FROM svc_transparencia;  -- R-
 REVOKE DELETE ON identidad.rol_permiso FROM svc_identidad;  -- D3 (Pablo, 2026-12-08): revocar un permiso cierra su vigencia (`vigente_hasta`), nunca se borra la fila
 -- EnvioRepositorio.sacarDeLaCola/aColaMuerta (CU-83): cola técnica: el envío queda en envio_notificacion y el agotado en cola_muerta.
 GRANT DELETE ON notificaciones.cola_envio TO svc_notificaciones;
+-- ReaccionRepositorio.quitar (CU-154): la reacción vigente: ponerla y quitarla queda en evento_conversacion, que es append-only.
+GRANT DELETE ON conversaciones.reaccion_chat TO svc_conversaciones;
 -- ErroresDeClienteRepositorio.olvidarSesiones (CU-189): detalle técnico con plazo de conservación; el total queda en grupo_error_cliente.
 GRANT DELETE ON auditoria.sesion_error_cliente TO svc_auditoria;
 

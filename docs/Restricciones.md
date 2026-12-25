@@ -4953,29 +4953,6 @@ BEGIN
   IF v_moneda IS DISTINCT FROM NEW.moneda THEN
     RAISE EXCEPTION 'R-CTB-12: la factura % es en % y el pago en %',
       NEW.factura_proveedor_id, v_moneda, NEW.moneda;
--- R-CTB-17 · el mes deja de recibir asientos antes de leer sus totales
--- EN_CIERRE no es ABIERTO: tg_asiento_periodo_abierto ya rechaza el asiento, así que lo que se suma es lo que se sella.
-CREATE OR REPLACE FUNCTION fn_ctb_cierre_del_periodo() RETURNS trigger AS $$
-DECLARE
-  v_cerrado_en TIMESTAMPTZ;
-BEGIN
-  IF OLD.estado = 'CERRADO' THEN
-    RAISE EXCEPTION 'R-CTB-17: el período contable % está CERRADO; no cambia más', OLD.id;
-  END IF;
-  IF (NEW.estado = 'EN_CIERRE') <> (NEW.cierre_en_curso IS NOT NULL) THEN
-    RAISE EXCEPTION 'R-CTB-17: solo un período en cierre lleva su intento de cierre';
-  END IF;
-  IF NEW.estado = 'CERRADO' THEN
-    IF OLD.estado <> 'EN_CIERRE' THEN
-      RAISE EXCEPTION 'R-CTB-17: el período contable % pasa por EN_CIERRE antes de cerrarse', OLD.id;
-    END IF;
-    SELECT cerrado_en INTO v_cerrado_en FROM cierre_periodo_contable WHERE periodo_contable_id = OLD.id;
-    IF v_cerrado_en IS NULL THEN
-      RAISE EXCEPTION 'R-CTB-17: el período contable % no tiene la constancia de su cierre', OLD.id;
-    END IF;
-    IF (v_cerrado_en AT TIME ZONE 'America/La_Paz')::date <= OLD.fecha_fin THEN
-      RAISE EXCEPTION 'R-CTB-17: el período contable % todavía no terminó', OLD.id;
-    END IF;
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
@@ -5061,9 +5038,6 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_orden_compra_segregacion
   BEFORE INSERT OR UPDATE ON orden_compra
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_segregacion_orden();
-CREATE TRIGGER tg_periodo_contable_cierre
-  BEFORE UPDATE ON periodo_contable
-  FOR EACH ROW EXECUTE FUNCTION fn_ctb_cierre_del_periodo();
 
 -- R-CTB-15 · quien carga una factura no la aprueba
 -- La factura nace sin aprobar y dice quien la cargo. La aprobacion es otra fila, unica por factura.
@@ -6114,6 +6088,14 @@ BEGIN
        WHERE socio_comercial_id = NEW.socio_comercial_id AND sustituido_en IS NULL) > 100 THEN
     RAISE EXCEPTION 'R-PUB-34: los beneficiarios finales del socio % suman mas de 100', NEW.socio_comercial_id
       USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
+CREATE CONSTRAINT TRIGGER tg_beneficiario_final_socio_suma
+  AFTER INSERT OR UPDATE ON publicidad.beneficiario_final_socio DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_beneficiarios_suman_cien();
+
 -- R-PUB-40 · las líneas de la factura suman su total, en su moneda
 -- Diferido: la factura y sus líneas se escriben en sentencias distintas de la misma transacción. Se dispara al
 -- insertar cualquiera de las dos, así una línea agregada después a una factura emitida tampoco pasa.
@@ -6141,10 +6123,6 @@ BEGIN
   END IF;
   RETURN NULL;
 END $$ LANGUAGE plpgsql;
-
-CREATE CONSTRAINT TRIGGER tg_beneficiario_final_socio_suma
-  AFTER INSERT OR UPDATE ON publicidad.beneficiario_final_socio DEFERRABLE INITIALLY DEFERRED
-  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_beneficiarios_suman_cien();
 
 -- R-PUB-17 · sucursales (E3, CU-168): WGS 84 dentro de rango (RFC 7946 §4), horario en lista y nombre unico por negocio.
 ALTER TABLE publicidad.sucursal_socio

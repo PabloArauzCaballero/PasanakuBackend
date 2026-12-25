@@ -148,6 +148,11 @@ CREATE TRIGGER tg_distribucion_interes_append_only
   BEFORE UPDATE OR DELETE ON inversiones.distribucion_interes
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_encuesta_ticket_append_only ON conversaciones.encuesta_ticket;
+CREATE TRIGGER tg_encuesta_ticket_append_only
+  BEFORE UPDATE OR DELETE ON conversaciones.encuesta_ticket
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_enlace_asiento_documento_append_only ON erp.enlace_asiento_documento;
 CREATE TRIGGER tg_enlace_asiento_documento_append_only
   BEFORE UPDATE OR DELETE ON erp.enlace_asiento_documento
@@ -341,6 +346,11 @@ CREATE TRIGGER tg_pedido_refondeo_append_only
 DROP TRIGGER IF EXISTS tg_politica_marketing_append_only ON notificaciones.politica_marketing;
 CREATE TRIGGER tg_politica_marketing_append_only
   BEFORE UPDATE OR DELETE ON notificaciones.politica_marketing
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_reconfirmacion_de_autor_append_only ON erp.reconfirmacion_de_autor;
+CREATE TRIGGER tg_reconfirmacion_de_autor_append_only
+  BEFORE UPDATE OR DELETE ON erp.reconfirmacion_de_autor
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_reembolso_append_only ON aportes.reembolso;

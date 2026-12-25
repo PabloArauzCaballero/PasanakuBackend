@@ -35,9 +35,9 @@
   {
    "nombre": "auditoria",
    "descripcion": "Auditoría, Reportes y Cumplimiento. Poder demostrar todo lo anterior ante un reclamo o un regulador.",
-   "tablas": 24,
-   "tablasDeNegocio": 20,
-   "columnas": 253,
+   "tablas": 25,
+   "tablasDeNegocio": 21,
+   "columnas": 261,
    "relaciones": 16,
    "appendOnly": 3,
    "conDatosPersonales": 0,
@@ -112,8 +112,8 @@
    "descripcion": "Garantía, Incumplimiento, Cobranza y Sanciones. El grupo no se detiene, pero la deuda no se perdona sola.",
    "tablas": 36,
    "tablasDeNegocio": 31,
-   "columnas": 393,
-   "relaciones": 88,
+   "columnas": 397,
+   "relaciones": 91,
    "appendOnly": 6,
    "conDatosPersonales": 1,
    "servicio": "garantia"
@@ -132,10 +132,10 @@
   {
    "nombre": "identidad",
    "descripcion": "Identidad, Usuarios y Seguridad. Saber con certeza a quién le estás confiando plata ajena.",
-   "tablas": 41,
-   "tablasDeNegocio": 38,
-   "columnas": 411,
-   "relaciones": 61,
+   "tablas": 42,
+   "tablasDeNegocio": 39,
+   "columnas": 442,
+   "relaciones": 66,
    "appendOnly": 4,
    "conDatosPersonales": 6,
    "servicio": "identidad"
@@ -165,11 +165,11 @@
   {
    "nombre": "notificaciones",
    "descripcion": "Notificaciones y Comunicaciones. WhatsApp como canal real de cobro, sin spam ni doble aviso.",
-   "tablas": 22,
-   "tablasDeNegocio": 18,
-   "columnas": 221,
-   "relaciones": 24,
-   "appendOnly": 1,
+   "tablas": 27,
+   "tablasDeNegocio": 23,
+   "columnas": 277,
+   "relaciones": 34,
+   "appendOnly": 2,
    "conDatosPersonales": 0,
    "servicio": "notificaciones"
   },
@@ -178,9 +178,9 @@
    "descripcion": "Billetera, Custodia y Dinero Electrónico. El saldo no se guarda: se deriva, y todos los días cuadra contra el banco.",
    "tablas": 34,
    "tablasDeNegocio": 31,
-   "columnas": 404,
-   "relaciones": 79,
-   "appendOnly": 8,
+   "columnas": 409,
+   "relaciones": 80,
+   "appendOnly": 9,
    "conDatosPersonales": 5,
    "servicio": "nucleo-financiero"
   },
@@ -198,11 +198,11 @@
   {
    "nombre": "publicidad",
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
-   "tablas": 42,
-   "tablasDeNegocio": 38,
-   "columnas": 385,
-   "relaciones": 79,
-   "appendOnly": 5,
+   "tablas": 46,
+   "tablasDeNegocio": 42,
+   "columnas": 421,
+   "relaciones": 83,
+   "appendOnly": 7,
    "conDatosPersonales": 3,
    "servicio": "publicidad"
   },
@@ -12529,6 +12529,26 @@
     {
      "casoDeUso": "CU-190",
      "titulo": "Atender los errores de la app y de las webs",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-194",
+     "titulo": "Activar el primer autenticador desde el ingreso",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-195",
+     "titulo": "Usar y regenerar códigos de respaldo",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-196",
+     "titulo": "Recuperar el autenticador sin abrir un atajo",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-197",
+     "titulo": "Invitar operadores por correo y sembrar uno por rol",
      "endpoints": []
     }
    ]
@@ -59051,7 +59071,7 @@
     "negocio": "Que perder el teléfono no sea perder la plata, y que decir «perdí el teléfono» no alcance para quedarse con la cuenta de otra persona. Alguien del equipo compara las fotos con el expediente de identidad, otra persona aprueba, y durante la espera la dueña recibe el aviso por sus canales de siempre y puede frenarlo.",
     "porQue": "El autoservicio pide un teléfono conocido y el correo verificado. Quien perdió uno de los dos no tiene cómo probar quién es sin una revisión humana, y esa revisión necesita quedar escrita con sus dos firmas."
    },
-   "notaDeSistema": "Una fila por pedido, exista o no la cuenta: usuario_id queda vacío si no coincide con ninguna, para que la respuesta y el recorrido sean los mismos. estado recorre CORREO_POR_CONFIRMAR → FOTOS_PENDIENTES → EN_REVISION → VERIFICADA → APROBADA → EMITIDA → COMPLETADA (o RECHAZADA / FRENADA / VENCIDA). hash_codigo y hash_credencial llevan pepper; los planos no se guardan. Las fotos son claves del almacén privado. token_id apunta al código que sale al correo nuevo.\n\n*Fuente: CU-09 §4b; ADR-099 §7; docs/Restricciones.md R-SEG-30.*",
+   "notaDeSistema": "Una fila por pedido, exista o no la cuenta: usuario_id queda vacío si no coincide con ninguna, para que la respuesta y el recorrido sean los mismos. estado recorre CORREO_POR_CONFIRMAR → FOTOS_PENDIENTES → EN_REVISION → VERIFICADA → APROBADA → EMITIDA → COMPLETADA (o RECHAZADA / FRENADA / VENCIDA). hash_codigo y hash_credencial llevan pepper; los planos no se guardan. Las fotos son claves del almacén privado; fotos_subidas pone tope a cuántas se aceptan y fotos_de_baja_en dice cuándo se dieron de baja: al vencer el pedido, o pasado el plazo de conservación si terminó de otra forma. perdio_autenticador lo declara quien pide y lo ven las dos personas que firman: al completar, el autenticador anterior deja de servir. token_id apunta al código que sale al correo nuevo.\n\n*Fuente: CU-09 §4b; ADR-099 §7; docs/Restricciones.md R-SEG-30.*",
    "reglas": [
     "ck_recuperacion_asistida_dos_personas",
     "ck_recuperacion_asistida_firmas_completas",
@@ -59180,6 +59200,26 @@
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(255), opcional, sensibilidad secreto.",
      "sensibilidad": "SECRETO"
+    },
+    {
+     "nombre": "fotos_subidas",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa fotos subidas en el modelo de recuperacion_asistida.",
+     "origenNegocio": "convencion",
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "perdio_autenticador",
+     "tipo": "BOOLEAN",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa perdio autenticador en el modelo de recuperacion_asistida.",
+     "origenNegocio": "convencion",
+     "sistema": "BOOLEAN, obligatoria.",
+     "sensibilidad": "NINGUNA"
     },
     {
      "nombre": "enviada_en",
@@ -59341,6 +59381,16 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "fotos_de_baja_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de fotos de baja en recuperacion_asistida.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
      "nombre": "ip_origen",
      "tipo": "INET",
      "nulable": false,
@@ -59413,56 +59463,7 @@
     "secretos": 4,
     "derivados": 2
    },
-   "operaciones": [
-    {
-     "casoDeUso": "CU-09",
-     "titulo": "Cambiar credenciales y solicitar la baja",
-     "endpoints": [
-      {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/cuenta/clave",
-       "operationId": "cambiarClave"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/cuenta/invitacion/completar",
-       "operationId": "completarInvitacion"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/cuenta/invitacion/consultar",
-       "operationId": "consultarInvitacion"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/cuenta/invitacion/factor",
-       "operationId": "iniciarFactorDeInvitacion"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/cuenta/recuperaciones",
-       "operationId": "pedirRecuperacion"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/cuenta/recuperaciones/{id}/aprobacion",
-       "operationId": "aprobarRecuperacion"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/cuenta/recuperaciones/{id}/rechazo",
-       "operationId": "rechazarRecuperacion"
-      }
-     ]
-    }
-   ]
+   "operaciones": []
   },
   {
    "tabla": "referencia_personal",
@@ -61229,7 +61230,8 @@
    "reglas": [
     "ck_solicitud_cambio_rol_cuatro_ojos",
     "ck_solicitud_cambio_rol_resolucion",
-    "ck_solicitud_cambio_rol_rol_requerido"
+    "ck_solicitud_cambio_rol_rol_requerido",
+    "uq_solicitud_asignacion_pendiente"
    ],
    "columnas": [
     {
@@ -61384,7 +61386,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de rol, usuario. Reglas nombradas: ck_solicitud_cambio_rol_cuatro_ojos, ck_solicitud_cambio_rol_resolucion, ck_solicitud_cambio_rol_rol_requerido.",
+   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de rol, usuario. Reglas nombradas: ck_solicitud_cambio_rol_cuatro_ojos, ck_solicitud_cambio_rol_resolucion, ck_solicitud_cambio_rol_rol_requerido, uq_solicitud_asignacion_pendiente.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -65814,7 +65816,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian apelacion_medida_cuenta, aportes.conciliacion, aportes.excepcion_conciliacion, aportes.extracto_bancario, aportes.historial_estado_reembolso, aportes.pago, aportes.plan_regularizacion, aportes.reembolso, asignacion_rol, auditoria.ejecucion_reporte, auditoria.elemento_catalogo_operativo, auditoria.proceso_anonimizacion, auditoria.solicitud_datos_personales, auditoria.ticket_soporte, bloqueo_cuenta, catalogo.licencia_regulatoria, catalogo.tarifario, comun.bitacora_evento, comun.registro_acceso_datos, consentimiento, conversaciones.adjunto_chat, conversaciones.boleto_tiempo_real, conversaciones.carpeta_chat, conversaciones.conversacion, conversaciones.denuncia_mensaje, conversaciones.mensaje_chat, conversaciones.mensaje_oculto, conversaciones.miembro_socio_chat, conversaciones.participante_conversacion, conversaciones.preferencia_chat, conversaciones.reaccion_chat, credencial_acceso, cuenta_servicio, cumplimiento.aceptacion_contrato, cumplimiento.acta_comite, cumplimiento.activo_informacion, cumplimiento.alerta_cumplimiento, cumplimiento.alerta_monitoreo_lft, cumplimiento.beneficiario_final, cumplimiento.calificacion_riesgo_cliente, cumplimiento.capacitacion_cumplimiento, cumplimiento.caso_investigacion_lft, cumplimiento.coincidencia_lista, cumplimiento.contrato_adhesion, cumplimiento.contrato_tercero, cumplimiento.control_interno, cumplimiento.cribado_contraparte, cumplimiento.debida_diligencia, cumplimiento.declaracion_origen_fondos, cumplimiento.declaracion_pep, cumplimiento.designacion_regulatoria, cumplimiento.desvio_perfil, cumplimiento.documento_publicado, cumplimiento.envio_regulatorio, cumplimiento.evaluacion_riesgo_producto, cumplimiento.evaluacion_tercero, cumplimiento.evento_riesgo_operativo, cumplimiento.expediente_cliente, cumplimiento.factor_riesgo_evaluado, cumplimiento.hallazgo_auditoria, cumplimiento.incidente_seguridad, cumplimiento.matriz_riesgo_lft, cumplimiento.observacion_regulatoria, cumplimiento.oficial_cumplimiento, cumplimiento.perfil_transaccional, cumplimiento.plan_accion_riesgo, cumplimiento.plan_continuidad, cumplimiento.politica_interna, cumplimiento.prueba_continuidad, cumplimiento.prueba_control, cumplimiento.punto_reclamo, cumplimiento.reclamo_cliente, cumplimiento.registro_operacion_relevante, cumplimiento.regla_monitoreo_lft, cumplimiento.reporte_operacion_sospechosa, cumplimiento.reporte_regulatorio, cumplimiento.requerimiento_autoridad, cumplimiento.revision_periodica_kyc, desafio_step_up, direccion_usuario, dispositivo, entregas.cuenta_bancaria_beneficiario, entregas.entrega_fondo, entregas.evidencia_step_up_entrega, entregas.fondeo_entrega, entregas.historial_estado_entrega, entregas.incidencia_entrega, entregas.pedido_refondeo, entregas.validacion_pre_entrega, entregas.verificacion_cuenta_destino, erp.asiento_plantilla, erp.cierre_periodo_contable, erp.ejercicio_fiscal, erp.estado_financiero_generado, erp.factura_proveedor, erp.orden_compra, erp.pago_a_proveedor, erp.presupuesto, evidencia_medida_cuenta, evidencia_step_up_consumida, expediente_medida_cuenta, factor_mfa, garantia.abono_recuperacion, garantia.accion_cobranza, garantia.acuerdo_quita, garantia.alerta_temprana, garantia.apelacion_sancion, garantia.candidato_reemplazo, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.descargo_participante, garantia.deuda_participante, garantia.evidencia_incumplimiento, garantia.gestion_cobranza, garantia.historial_estado_incumplimiento, garantia.historial_incumplimiento_usuario, garantia.lista_restriccion_interna, garantia.movimiento_fondo, garantia.promesa_pago, garantia.registro_incumplimiento, garantia.sancion, garantia.score_riesgo_incumplimiento, grupos.acuerdo, grupos.enlace_grupo, grupos.historial_estado_grupo, grupos.invitacion, grupos.participante, grupos.postulacion_emparejamiento, grupos.reglamento_grupo, grupos.solicitud_ingreso, grupos.sorteo_turnos, historial_credencial, historial_estado_medida_cuenta, intento_autenticacion, notificaciones.aviso_interno, notificaciones.bandeja_entrada, notificaciones.canal_vinculado, notificaciones.notificacion, nucleo_financiero.asiento_contable, nucleo_financiero.bloqueo_saldo, nucleo_financiero.certificado_saldo, nucleo_financiero.cierre_diario, nucleo_financiero.conciliacion_custodia, nucleo_financiero.cuenta_billetera, nucleo_financiero.descuadre_custodia, nucleo_financiero.estado_cuenta_billetera, nucleo_financiero.evaluacion_antifraude, nucleo_financiero.evidencia_mfa_consumida, nucleo_financiero.instrumento_fondeo, nucleo_financiero.orden_retiro, nucleo_financiero.politica_billetera, nucleo_financiero.regla_antifraude, nucleo_financiero.respuesta_idempotente, nucleo_financiero.retencion_saldo, nucleo_financiero.reverso_transaccion, nucleo_financiero.solicitud_cierre_billetera, nucleo_financiero.solicitud_reverso, nucleo_financiero.transaccion_billetera, organizador.apelacion_sancion_org, organizador.organizador, organizador.sancion_organizador, perfil_financiero, politica_medida_cuenta, preferencia_notificacion, progreso_tutorial, publicidad.campana_publicitaria, publicidad.clic_anuncio, publicidad.compra_a_aliado, publicidad.denuncia_resena, publicidad.documento_socio_comercial, publicidad.expediente_kyb_socio, publicidad.importacion_catalogo, publicidad.impresion_anuncio, publicidad.representante_socio_comercial, publicidad.resena_compra, publicidad.revision_creativa, publicidad.segmento_audiencia, publicidad.socio_comercial, publicidad.sugerencia_socio, referencia_personal, reputacion_usuario, restriccion_usuario, rol, sesion, solicitud_baja, solicitud_cambio_rol, solicitud_recuperacion_acceso, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.campana_promocional, tarifas.cuenta_por_cobrar_comision, tarifas.datos_facturacion, tarifas.devengo_comision, tarifas.devolucion_comision, tarifas.evento_significativo_sin, tarifas.factura_electronica, tarifas.liquidacion_ingresos, tarifas.simulacion_tarifa, token_verificacion, tope_de_consulta, transparencia.certificado_reputacion, transparencia.evento_reputacion, transparencia.insignia_otorgada, transparencia.puntaje_reputacion, transparencia.resena_participante, transparencia.snapshot_reputacion, usuario_interno.",
+   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian apelacion_medida_cuenta, aportes.conciliacion, aportes.excepcion_conciliacion, aportes.extracto_bancario, aportes.historial_estado_reembolso, aportes.pago, aportes.plan_regularizacion, aportes.reembolso, asignacion_rol, auditoria.ejecucion_reporte, auditoria.elemento_catalogo_operativo, auditoria.proceso_anonimizacion, auditoria.solicitud_datos_personales, auditoria.ticket_soporte, bloqueo_cuenta, catalogo.licencia_regulatoria, catalogo.tarifario, comun.bitacora_evento, comun.registro_acceso_datos, consentimiento, conversaciones.adjunto_chat, conversaciones.adjunto_ticket, conversaciones.boleto_tiempo_real, conversaciones.carpeta_chat, conversaciones.conversacion, conversaciones.denuncia_mensaje, conversaciones.evento_ticket, conversaciones.mensaje_chat, conversaciones.mensaje_oculto, conversaciones.mensaje_ticket, conversaciones.miembro_socio_chat, conversaciones.nota_ticket, conversaciones.operador_soporte, conversaciones.participante_conversacion, conversaciones.preferencia_chat, conversaciones.reaccion_chat, conversaciones.reclamo_entrega, conversaciones.respuesta_guardada, conversaciones.ticket_atencion, conversaciones.version_respuesta_guardada, credencial_acceso, cuenta_servicio, cumplimiento.aceptacion_contrato, cumplimiento.acta_comite, cumplimiento.activo_informacion, cumplimiento.alerta_cumplimiento, cumplimiento.alerta_monitoreo_lft, cumplimiento.beneficiario_final, cumplimiento.calificacion_riesgo_cliente, cumplimiento.capacitacion_cumplimiento, cumplimiento.caso_investigacion_lft, cumplimiento.coincidencia_lista, cumplimiento.contrato_adhesion, cumplimiento.contrato_tercero, cumplimiento.control_interno, cumplimiento.cribado_contraparte, cumplimiento.debida_diligencia, cumplimiento.declaracion_origen_fondos, cumplimiento.declaracion_pep, cumplimiento.designacion_regulatoria, cumplimiento.desvio_perfil, cumplimiento.documento_publicado, cumplimiento.envio_regulatorio, cumplimiento.evaluacion_riesgo_producto, cumplimiento.evaluacion_tercero, cumplimiento.evento_riesgo_operativo, cumplimiento.expediente_cliente, cumplimiento.factor_riesgo_evaluado, cumplimiento.hallazgo_auditoria, cumplimiento.incidente_seguridad, cumplimiento.matriz_riesgo_lft, cumplimiento.observacion_regulatoria, cumplimiento.oficial_cumplimiento, cumplimiento.perfil_transaccional, cumplimiento.plan_accion_riesgo, cumplimiento.plan_continuidad, cumplimiento.politica_interna, cumplimiento.prueba_continuidad, cumplimiento.prueba_control, cumplimiento.punto_reclamo, cumplimiento.reclamo_cliente, cumplimiento.registro_operacion_relevante, cumplimiento.regla_monitoreo_lft, cumplimiento.reporte_operacion_sospechosa, cumplimiento.reporte_regulatorio, cumplimiento.requerimiento_autoridad, cumplimiento.revision_periodica_kyc, desafio_step_up, direccion_usuario, dispositivo, entregas.cuenta_bancaria_beneficiario, entregas.entrega_fondo, entregas.evidencia_step_up_entrega, entregas.fondeo_entrega, entregas.historial_estado_entrega, entregas.incidencia_entrega, entregas.pedido_refondeo, entregas.validacion_pre_entrega, entregas.verificacion_cuenta_destino, erp.anulacion_de_documento, erp.aprobacion_factura_proveedor, erp.asiento_plantilla, erp.cierre_periodo_contable, erp.ejercicio_fiscal, erp.estado_financiero_generado, erp.factura_proveedor, erp.orden_compra, erp.pago_a_proveedor, erp.presupuesto, erp.reconfirmacion_de_autor, erp.resolucion_de_anulacion, erp.tercero_comercial, evidencia_medida_cuenta, evidencia_step_up_consumida, expediente_medida_cuenta, factor_mfa, garantia.abono_recuperacion, garantia.accion_cobranza, garantia.acuerdo_quita, garantia.alerta_temprana, garantia.apelacion_sancion, garantia.candidato_reemplazo, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.descargo_participante, garantia.deuda_participante, garantia.evidencia_incumplimiento, garantia.gestion_cobranza, garantia.historial_estado_incumplimiento, garantia.historial_incumplimiento_usuario, garantia.lista_restriccion_interna, garantia.movimiento_fondo, garantia.promesa_pago, garantia.reemplazo_participante, garantia.registro_incumplimiento, garantia.sancion, garantia.score_riesgo_incumplimiento, grupos.acuerdo, grupos.enlace_grupo, grupos.historial_estado_grupo, grupos.invitacion, grupos.participante, grupos.postulacion_emparejamiento, grupos.reglamento_grupo, grupos.solicitud_ingreso, grupos.sorteo_turnos, historial_credencial, historial_estado_medida_cuenta, intento_autenticacion, notificaciones.aviso_interno, notificaciones.bandeja_entrada, notificaciones.campana_push, notificaciones.canal_vinculado, notificaciones.destinatario_campana, notificaciones.notificacion, notificaciones.permiso_marketing, notificaciones.politica_marketing, notificaciones.propuesta_politica_marketing, nucleo_financiero.asiento_contable, nucleo_financiero.bloqueo_saldo, nucleo_financiero.certificado_saldo, nucleo_financiero.cierre_diario, nucleo_financiero.conciliacion_custodia, nucleo_financiero.cuenta_billetera, nucleo_financiero.descuadre_custodia, nucleo_financiero.estado_cuenta_billetera, nucleo_financiero.evaluacion_antifraude, nucleo_financiero.evidencia_mfa_consumida, nucleo_financiero.instrumento_fondeo, nucleo_financiero.orden_retiro, nucleo_financiero.politica_billetera, nucleo_financiero.regla_antifraude, nucleo_financiero.respuesta_idempotente, nucleo_financiero.retencion_saldo, nucleo_financiero.reverso_transaccion, nucleo_financiero.solicitud_cierre_billetera, nucleo_financiero.solicitud_reverso, nucleo_financiero.transaccion_billetera, organizador.apelacion_sancion_org, organizador.organizador, organizador.sancion_organizador, perfil_financiero, politica_medida_cuenta, preferencia_notificacion, progreso_tutorial, publicidad.actuacion_expediente_kyb, publicidad.beneficiario_final_socio, publicidad.campana_publicitaria, publicidad.clic_anuncio, publicidad.compra_a_aliado, publicidad.denuncia_resena, publicidad.documento_socio_comercial, publicidad.expediente_kyb_socio, publicidad.importacion_catalogo, publicidad.impresion_anuncio, publicidad.paquete_asignado_socio, publicidad.paquete_socio, publicidad.permiso_usuario_socio, publicidad.publicacion_guardada, publicidad.representante_socio_comercial, publicidad.resena_compra, publicidad.revision_creativa, publicidad.segmento_audiencia, publicidad.socio_comercial, publicidad.sucursal_usuario_socio, publicidad.sugerencia_socio, recuperacion_asistida, referencia_personal, reputacion_usuario, restriccion_usuario, rol, sesion, solicitud_baja, solicitud_cambio_rol, solicitud_recuperacion_acceso, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.campana_promocional, tarifas.cuenta_por_cobrar_comision, tarifas.datos_facturacion, tarifas.devengo_comision, tarifas.devolucion_comision, tarifas.evento_significativo_sin, tarifas.factura_electronica, tarifas.liquidacion_ingresos, tarifas.simulacion_tarifa, token_verificacion, tope_de_consulta, transparencia.certificado_reputacion, transparencia.evento_reputacion, transparencia.insignia_otorgada, transparencia.puntaje_reputacion, transparencia.resena_participante, transparencia.snapshot_reputacion, usuario_interno.",
    "clasificacion": {
     "personales": 6,
     "financieros": 0,
@@ -70974,6 +70976,258 @@
     "derivados": 0
    },
    "operaciones": []
+  },
+  {
+   "tabla": "campana_push",
+   "esquema": "notificaciones",
+   "tipo": "NEGOCIO",
+   "modulo": "05",
+   "nombreModulo": "Notificaciones y Comunicaciones",
+   "servicio": "notificaciones",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Un aviso comercial que una persona de marketing escribe, otra aprueba y el sistema manda a un público.",
+    "negocio": "Avisar una novedad sin pedirle nada a sistemas, con vista previa, fecha y resultados.",
+    "porQue": "Un aviso comercial no nace de un hecho del negocio, así que no es una notificacion: tiene autor, aprobación, público y medición propios."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "nombre",
+     "tipo": "VARCHAR(80)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Nombre descriptivo de la entidad para visualización y referencia en el sistema.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(80), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "titulo",
+     "tipo": "VARCHAR(50)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa titulo en el modelo de campana_push.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(50), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cuerpo",
+     "tipo": "VARCHAR(150)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa cuerpo en el modelo de campana_push.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(150), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ruta",
+     "tipo": "VARCHAR(120)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa ruta en el modelo de campana_push.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(120), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "publico",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa publico en el modelo de campana_push.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "objetivo",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa objetivo en el modelo de campana_push.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(15)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(15), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "programada_para",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa programada para en el modelo de campana_push.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "creada_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "creada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal UTC en que la entidad fue creada en la base de datos.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "edicion",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa edicion en el modelo de campana_push.",
+     "origenNegocio": "convencion",
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "revisada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "revisada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de revisada en campana_push.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_rechazo",
+     "tipo": "VARCHAR(300)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa motivo rechazo en el modelo de campana_push.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(300), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "preparada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de preparada en campana_push.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "finalizada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de finalizada en campana_push.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "creada_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_campana_push_creada_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "revisada_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_campana_push_revisada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ],
+    "entrantes": [
+     {
+      "columna": "campana_id",
+      "tabla": "destinatario_campana",
+      "esquema": "notificaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_destinatario_campana_campana_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ]
+   },
+   "sistema": "Vive en el esquema notificaciones; la escribe y la lee solo el servicio notificaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian destinatario_campana.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-180",
+     "titulo": "Armar y aprobar un aviso comercial al teléfono",
+     "endpoints": []
+    }
+   ]
   },
   {
    "tabla": "canal_vinculado",
@@ -91379,6 +91633,138 @@
       }
      ]
     },
+    {
+     "casoDeUso": "CU-114",
+     "titulo": "Liquidar y facturar el gasto publicitario",
+     "endpoints": [
+      {
+       "servicio": "publicidad",
+       "metodo": "GET",
+       "ruta": "/publicidad/cuentas/{cuentaId}/consumo",
+       "operationId": "consumoDelPeriodo"
+      },
+      {
+       "servicio": "publicidad",
+       "metodo": "POST",
+       "ruta": "/publicidad/cuentas/{cuentaId}/liquidaciones",
+       "operationId": "liquidarPeriodo"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tabla": "linea_factura_publicidad",
+   "esquema": "publicidad",
+   "tipo": "NEGOCIO",
+   "modulo": "14",
+   "nombreModulo": "Publicidad y Campañas",
+   "servicio": "publicidad",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "Lo que esa factura cobra por cada campaña.",
+    "porQue": "impresion_anuncio y clic_anuncio pueden crecer mucho más rápido que cualquier otra tabla del sistema. Se marcaron APPEND_ONLY desde ya. No se particionaron por fecha todavía porque conversion_anuncio las referencia por FK, y este modelo solo particiona tablas que nadie referencia (ver scripts/modelo.py, PARTICIONADAS, y la nota de bitacora_evento/notificacion sobre el mismo trade-off). Cuando el volumen lo justifique, la migración es mover esas FK a clave compuesta antes de particionar — está declarado como riesgo en el plan de implementación, no ignorado.\n\nCómo se factura, sin inventar un tercer libro: factura_publicidad es la liquidación de origen — cuánto gastó una cuenta publicitaria en un período — y dispara dos caminos que ya existen: factura_electronica (M11) para el comprobante fiscal ante el SIN, y cuenta_por_cobrar (M13) para el seguimiento de cobro. No hay un tercer sistema de facturación paralelo: publicidad reutiliza lo que la empresa ya tiene para cobrarle a alguien que no es un participante del pasanaku.\n\nPor qué la factura tiene líneas: el anunciante tiene que poder ver qué campaña le cuesta qué. Cada línea guarda el consumo exacto (cuatro decimales) y el monto al centavo. El total se redondea una sola vez y se reparte entre las campañas por piso; los centavos que sobran van de a uno a las de mayor consumo (a igual consumo, por identificador). La suma de las líneas es siempre el monto_total."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "factura_publicidad_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "factura_publicidad",
+     "negocio": "Referencia por clave foránea a la entidad factura_publicidad.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a factura_publicidad, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "campana_publicitaria_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "campana_publicitaria",
+     "negocio": "Referencia por clave foránea a la entidad campana_publicitaria.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a campana_publicitaria, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "consumo",
+     "tipo": "DECIMAL(14,4)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa consumo en el modelo de linea_factura_publicidad.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(14,4), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "monto",
+     "tipo": "DECIMAL(14,2)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Importe monetario principal de la transacción o concepto financiero.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(14,2), obligatoria, sensibilidad financiero.",
+     "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "factura_publicidad_id",
+      "tabla": "factura_publicidad",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_linea_factura_publicidad_factura_publicidad_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "campana_publicitaria_id",
+      "tabla": "campana_publicitaria",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_linea_factura_publicidad_campana_publicitaria_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de campana_publicitaria, factura_publicidad.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 1,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
     {
      "casoDeUso": "CU-114",
      "titulo": "Liquidar y facturar el gasto publicitario",

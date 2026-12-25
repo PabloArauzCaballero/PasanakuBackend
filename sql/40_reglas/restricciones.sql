@@ -4961,6 +4961,112 @@ ALTER TABLE estado_cuenta_billetera
        AND solicitado_por IS NOT NULL AND entregado_en IS NOT NULL
        AND periodo_desde <= periodo_hasta)
   );
+-- R-CTB-30 · una factura de publicidad, una cuenta por cobrar
+-- La cuenta se puede abrir por el evento de publicidad o a mano (CU-104). Los otros orígenes
+-- quedan afuera: su dueño decide si admiten más de una cuenta.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cuenta_por_cobrar_factura_publicidad
+  ON cuenta_por_cobrar (origen_id)
+  WHERE origen_tipo = 'FACTURA_PUBLICIDAD';
+-- R-CTB-12 · el pago va en la moneda de su factura
+-- El saldo es una resta de importes, y solo tiene sentido dentro de una misma moneda (regla 91.1.2).
+CREATE OR REPLACE FUNCTION fn_ctb_moneda_del_pago() RETURNS trigger AS $$
+DECLARE
+  v_moneda CHAR(3);
+BEGIN
+  SELECT moneda INTO v_moneda FROM factura_proveedor WHERE id = NEW.factura_proveedor_id;
+  IF v_moneda IS DISTINCT FROM NEW.moneda THEN
+    RAISE EXCEPTION 'R-CTB-12: la factura % es en % y el pago en %',
+      NEW.factura_proveedor_id, v_moneda, NEW.moneda;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_pago_proveedor_moneda ON pago_a_proveedor;
+CREATE TRIGGER tg_pago_proveedor_moneda
+  BEFORE INSERT ON pago_a_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_moneda_del_pago();
+
+-- Hasta tener tipo de cambio registrado, una compra nueva va en bolivianos. Por disparador: las viejas quedan como están.
+-- El nombre lo deja último: una orden aprobada se rechaza primero por estar congelada (R-CTB-14).
+CREATE OR REPLACE FUNCTION fn_ctb_compra_en_bolivianos() RETURNS trigger AS $$
+BEGIN
+  IF NEW.moneda IS DISTINCT FROM 'BOB' THEN
+    RAISE EXCEPTION 'R-CTB-12: por ahora las compras van en BOB; llegó %', NEW.moneda;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_orden_compra_solo_bolivianos ON orden_compra;
+CREATE TRIGGER tg_orden_compra_solo_bolivianos
+  BEFORE INSERT OR UPDATE OF moneda ON orden_compra
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_compra_en_bolivianos();
+
+DROP TRIGGER IF EXISTS tg_factura_proveedor_solo_bolivianos ON factura_proveedor;
+CREATE TRIGGER tg_factura_proveedor_solo_bolivianos
+  BEFORE INSERT OR UPDATE OF moneda ON factura_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_compra_en_bolivianos();
+
+-- R-CTB-13 · las facturas de una orden no superan juntas lo aprobado
+-- La orden se bloquea ANTES de sumar, para que dos facturas a la vez se evaluen una detras de otra.
+CREATE OR REPLACE FUNCTION fn_ctb_tope_de_la_orden() RETURNS trigger AS $$
+DECLARE
+  v_orden orden_compra%ROWTYPE;
+  v_facturado NUMERIC;
+BEGIN
+  IF NEW.orden_compra_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+  SELECT * INTO v_orden FROM orden_compra WHERE id = NEW.orden_compra_id FOR UPDATE;
+  IF v_orden.tercero_comercial_id IS DISTINCT FROM NEW.tercero_comercial_id THEN
+    RAISE EXCEPTION 'R-CTB-13: la orden % es de otro proveedor', NEW.orden_compra_id;
+  END IF;
+  IF v_orden.estado IN ('BORRADOR', 'CANCELADA') THEN
+    RAISE EXCEPTION 'R-CTB-13: la orden % está %; no admite facturas', NEW.orden_compra_id, v_orden.estado;
+  END IF;
+  IF v_orden.moneda <> NEW.moneda THEN
+    RAISE EXCEPTION 'R-CTB-12: la orden % es en % y la factura en %',
+      NEW.orden_compra_id, v_orden.moneda, NEW.moneda;
+  END IF;
+  SELECT coalesce(sum(monto), 0) INTO v_facturado
+    FROM factura_proveedor WHERE orden_compra_id = NEW.orden_compra_id AND estado <> 'ANULADA'
+     AND NOT erp.fn_ctb_anulado('FACTURA', id);
+  IF v_facturado + NEW.monto > v_orden.monto_total THEN
+    RAISE EXCEPTION 'R-CTB-13: la orden % aprobó %, ya se facturó % y la factura es de %',
+      NEW.orden_compra_id, v_orden.monto_total, v_facturado, NEW.monto;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_factura_proveedor_tope_orden ON factura_proveedor;
+CREATE TRIGGER tg_factura_proveedor_tope_orden
+  BEFORE INSERT ON factura_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_tope_de_la_orden();
+
+-- R-CTB-14 · quien crea una orden de compra no la aprueba
+-- `creada_por` es opcional por las ordenes de antes. Una orden sin autor no se aprueba hasta que alguien
+-- la reconfirme (R-CTB-15): no hay como probar que son dos.
+CREATE OR REPLACE FUNCTION fn_ctb_segregacion_orden() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND NEW.creada_por IS DISTINCT FROM OLD.creada_por THEN
+    RAISE EXCEPTION 'R-CTB-14: el autor de la orden % no se cambia', OLD.id;
+  END IF;
+  IF TG_OP = 'UPDATE' AND OLD.aprobada_por IS NOT NULL
+     AND (NEW.monto_total, NEW.moneda, NEW.tercero_comercial_id, NEW.aprobada_por)
+         IS DISTINCT FROM (OLD.monto_total, OLD.moneda, OLD.tercero_comercial_id, OLD.aprobada_por) THEN
+    RAISE EXCEPTION 'R-CTB-14: la orden % ya está aprobada; no cambia de monto, moneda, proveedor ni aprobador', OLD.id;
+  END IF;
+  IF NEW.aprobada_por IS NOT NULL
+     AND (TG_OP = 'INSERT' OR NEW.aprobada_por IS DISTINCT FROM OLD.aprobada_por)
+     AND coalesce(NEW.creada_por, erp.fn_ctb_autor('ORDEN', NEW.id), NEW.aprobada_por) = NEW.aprobada_por THEN
+    RAISE EXCEPTION 'R-CTB-14: la orden % la aprueba otra persona que quien la creó', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_orden_compra_segregacion ON orden_compra;
+CREATE TRIGGER tg_orden_compra_segregacion
+  BEFORE INSERT OR UPDATE ON orden_compra
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_segregacion_orden();
 
 -- R-CTB-15 · quien carga una factura no la aprueba
 -- La factura nace sin aprobar y dice quien la cargo. La aprobacion es otra fila, unica por factura.
@@ -5264,6 +5370,120 @@ DROP TRIGGER IF EXISTS tg_factura_proveedor_correccion ON factura_proveedor;
 CREATE TRIGGER tg_factura_proveedor_correccion
   BEFORE INSERT ON factura_proveedor
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_correccion_de_factura();
+
+-- ALR-11 · plata que un servicio ya movio o cobro y nucleo-financiero todavia no aplico o no asento. La marca de consumo es la
+-- prueba: se escribe en la misma transaccion que el asiento (ConsumoDeAsientos y sus hermanos). Se mira cada par evento y
+-- consumidor: la devolucion del fondo tiene dos (el asiento y la billetera de cada persona) y puede fallar uno solo. Un evento sin
+-- partidas (devengo exonerado) no pide nada, y del consumo de socios cuentan solo las transacciones donde interviene un socio. Los
+-- pares los compara con los oyentes de nucleo AlarmasDeDineroContratoTest.
+CREATE OR REPLACE FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(p_minutos INTEGER)
+RETURNS TABLE (tipo TEXT, consumidor TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  WITH pedidos AS (
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.asientos-de-eventos' AS consumidor
+      FROM entregas.evento_dominio e WHERE e.tipo = 'entregas.desembolso_acreditado' AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.asientos-de-eventos'
+      FROM tarifas.evento_dominio e WHERE e.tipo = 'tarifas.comision_devengada' AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.asientos-de-eventos'
+      FROM garantia.evento_dominio e
+     WHERE e.tipo IN ('garantia.fondo_devuelto', 'garantia.cobertura_aplicada', 'garantia.deuda_abonada',
+                      'garantia.recargo_aplicado', 'garantia.recargo_anulado', 'garantia.fondo_cerrado')
+       AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.comision-devuelta'
+      FROM tarifas.evento_dominio e WHERE e.tipo = 'tarifas.comision_devuelta'
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.aportes-cobrados'
+      FROM aportes.evento_dominio e WHERE e.tipo = 'aportes.aporte_cobrado'
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.reembolsos-ejecutados'
+      FROM aportes.evento_dominio e WHERE e.tipo = 'aportes.reembolso_ejecutado'
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.fondo-devuelto-billeteras'
+      FROM garantia.evento_dominio e WHERE e.tipo = 'garantia.fondo_devuelto'
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.mayor-de-socios'
+      FROM nucleo_financiero.evento_dominio e
+     WHERE e.tipo IN ('nucleo_financiero.pago_a_aliado_asentado', 'nucleo_financiero.retiro_pagado',
+                      'nucleo_financiero.transaccion_reversada')
+       AND EXISTS (SELECT 1 FROM nucleo_financiero.movimiento_billetera m
+                     JOIN nucleo_financiero.cuenta_billetera b ON b.id = m.cuenta_billetera_id
+                    WHERE b.tipo = 'SOCIO_COMERCIAL'
+                      AND m.transaccion_id = COALESCE(e.payload ->> 'transaccionOriginalId', e.payload ->> 'transaccionId')::uuid)
+  )
+  SELECT p.tipo::text, p.consumidor, count(*), min(p.ocurrido_en)
+    FROM pedidos p
+   WHERE p.ocurrido_en < now() - make_interval(mins => p_minutos)
+     AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.evento_consumido c
+                      WHERE c.id_evento = p.id AND c.consumidor = p.consumidor)
+   GROUP BY p.tipo, p.consumidor
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-13 · devoluciones que un fondo de garantia no pudo descontar (R-GAR-20) y siguen sin resolver.
+CREATE OR REPLACE FUNCTION fn_ops_devoluciones_sin_resolver(p_horas INTEGER)
+RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT count(*), min(d.detectado_en)
+    FROM garantia.devolucion_sin_saldo d
+   WHERE d.detectado_en < now() - make_interval(hours => p_horas)
+     AND NOT EXISTS (SELECT 1 FROM garantia.movimiento_fondo m
+                      WHERE m.fondo_id = d.fondo_id AND m.tipo = 'AJUSTE_CONTABLE'
+                        AND m.referencia_tipo = d.camino AND m.referencia_id = d.transaccion_devolucion_id)
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-19 · reversos autorizados que no se pudieron hacer porque la plata ya se habia gastado (AP-CU14-03): quedan sin transaccion de
+-- reverso. No hay todavia una operacion que los cierre: siguen contando hasta que exista (decision de negocio).
+CREATE OR REPLACE FUNCTION fn_ops_restituciones_pendientes(p_horas INTEGER)
+RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT count(*), min(r.ejecutada_en)
+    FROM nucleo_financiero.reverso_transaccion r
+   WHERE r.estado = 'EJECUTADO' AND r.transaccion_reverso_id IS NULL
+     AND r.ejecutada_en < now() - make_interval(hours => p_horas)
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-16 · avisos de seguridad obligatorios (a los superusuarios) de las ultimas 24 horas que no salieron. ENVIADA quiere decir
+-- que el proveedor lo acepto, no que llego.
+CREATE OR REPLACE FUNCTION fn_ops_avisos_de_seguridad_sin_salir(p_minutos INTEGER)
+RETURNS TABLE (estado TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT n.estado::text, count(*), min(n.creada_en)
+    FROM notificaciones.notificacion n
+    JOIN notificaciones.evento_notificable e ON e.id = n.evento_id
+   WHERE e.tipo = 'ACCESO_DE_OPERADOR_CAMBIADO'
+     AND n.creada_en > now() - interval '24 hours'
+     AND (n.estado IN ('SUPRIMIDA', 'FALLIDA')
+          OR (n.estado IN ('CREADA', 'PROGRAMADA', 'EN_COLA') AND n.programada_para < now() - make_interval(mins => p_minutos)))
+   GROUP BY n.estado
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-18 · compras del marketplace que quedaron a medio pedir: publicidad se cayo entre apartar la plata y anotarlo. No tienen
+-- intentos, asi que la medida de compras trabadas (ALR-09) no las cuenta: aca se cuentan por antiguedad.
+CREATE OR REPLACE FUNCTION fn_ops_compras_a_medio_pedir(p_minutos INTEGER)
+RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT count(*), min(c.creada_en)
+    FROM publicidad.compra_a_aliado c
+   WHERE c.estado = 'PENDIENTE_RETENCION' AND c.creada_en < now() - make_interval(mins => p_minutos)
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+REVOKE ALL ON FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION fn_ops_devoluciones_sin_resolver(INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION fn_ops_avisos_de_seguridad_sin_salir(INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_avisos_de_seguridad_sin_salir(INTEGER) TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_compras_a_medio_pedir(INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_compras_a_medio_pedir(INTEGER) TO rol_alarmas;
+GRANT EXECUTE ON FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(INTEGER) TO rol_alarmas;
+GRANT EXECUTE ON FUNCTION fn_ops_devoluciones_sin_resolver(INTEGER) TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_restituciones_pendientes(INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_restituciones_pendientes(INTEGER) TO rol_alarmas;
+
+-- El evaluador pregunta una vez por minuto: sin esto recorreria el outbox entero de cada servicio.
+CREATE INDEX IF NOT EXISTS ix_aportes_evtdom_dinero ON aportes.evento_dominio (ocurrido_en)
+  WHERE tipo IN ('aportes.aporte_cobrado', 'aportes.reembolso_ejecutado');
+CREATE INDEX IF NOT EXISTS ix_tarifas_evtdom_dinero ON tarifas.evento_dominio (ocurrido_en)
+  WHERE tipo IN ('tarifas.comision_devengada', 'tarifas.comision_devuelta');
+CREATE INDEX IF NOT EXISTS ix_entregas_evtdom_dinero ON entregas.evento_dominio (ocurrido_en)
+  WHERE tipo = 'entregas.desembolso_acreditado';
+CREATE INDEX IF NOT EXISTS ix_nucleo_evtdom_dinero_socios ON nucleo_financiero.evento_dominio (ocurrido_en)
+  WHERE tipo IN ('nucleo_financiero.pago_a_aliado_asentado', 'nucleo_financiero.retiro_pagado', 'nucleo_financiero.transaccion_reversada');
 
 
 -- ---------------------------------------------------------------------
@@ -5926,6 +6146,34 @@ CREATE CONSTRAINT TRIGGER tg_beneficiario_final_socio_suma
   AFTER INSERT OR UPDATE ON publicidad.beneficiario_final_socio DEFERRABLE INITIALLY DEFERRED
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_beneficiarios_suman_cien();
 
+-- R-PUB-40 · las líneas de la factura suman su total, en su moneda
+-- Diferido: la factura y sus líneas se escriben en sentencias distintas de la misma transacción. Se dispara al
+-- insertar cualquiera de las dos, así una línea agregada después a una factura emitida tampoco pasa.
+CREATE OR REPLACE FUNCTION fn_pub_factura_cuadra() RETURNS trigger AS $$
+DECLARE
+  v_factura UUID;
+  v_total   NUMERIC;
+  v_moneda  TEXT;
+  v_lineas  NUMERIC;
+  v_otras   INT;
+BEGIN
+  IF TG_TABLE_NAME = 'factura_publicidad' THEN
+    v_factura := NEW.id;
+  ELSE
+    v_factura := NEW.factura_publicidad_id;
+  END IF;
+  SELECT monto_total, moneda INTO v_total, v_moneda
+    FROM publicidad.factura_publicidad WHERE id = v_factura;
+  SELECT COALESCE(SUM(monto), 0), count(*) FILTER (WHERE moneda <> v_moneda)
+    INTO v_lineas, v_otras
+    FROM publicidad.linea_factura_publicidad WHERE factura_publicidad_id = v_factura;
+  IF v_lineas IS DISTINCT FROM v_total OR v_otras > 0 THEN
+    RAISE EXCEPTION 'R-PUB-40: las lineas de la factura % suman % y su total es % (% en otra moneda)',
+                    v_factura, v_lineas, v_total, v_otras;
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
 -- R-PUB-17 · sucursales (E3, CU-168): WGS 84 dentro de rango (RFC 7946 §4), horario en lista y nombre unico por negocio.
 ALTER TABLE publicidad.sucursal_socio DROP CONSTRAINT IF EXISTS ck_sucursal_socio_ubicacion;
 ALTER TABLE publicidad.sucursal_socio DROP CONSTRAINT IF EXISTS ck_sucursal_socio_horario;
@@ -6097,6 +6345,17 @@ DROP TRIGGER IF EXISTS tg_compra_a_aliado_entrega_con_codigo ON publicidad.compr
 CREATE TRIGGER tg_compra_a_aliado_entrega_con_codigo
   BEFORE UPDATE OF estado ON publicidad.compra_a_aliado
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_entrega_con_codigo();
+DROP TRIGGER IF EXISTS tg_factura_publicidad_cuadra ON factura_publicidad;
+CREATE CONSTRAINT TRIGGER tg_factura_publicidad_cuadra
+  AFTER INSERT ON factura_publicidad
+  DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW EXECUTE FUNCTION fn_pub_factura_cuadra();
+
+DROP TRIGGER IF EXISTS tg_linea_factura_publicidad_cuadra ON linea_factura_publicidad;
+CREATE CONSTRAINT TRIGGER tg_linea_factura_publicidad_cuadra
+  AFTER INSERT ON linea_factura_publicidad
+  DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW EXECUTE FUNCTION fn_pub_factura_cuadra();
 
 
 -- ---------------------------------------------------------------------

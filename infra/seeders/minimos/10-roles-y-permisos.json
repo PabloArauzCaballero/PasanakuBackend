@@ -153,20 +153,6 @@
           "descripcion": "Identidad de servicio: publicidad consulta el estado de un organizador en organizador (H4.S5.M3), nunca con el token de una persona"
         },
         {
-          "codigo": "SERVICIO_ALARMAS",
-          "nombre": "Identidad de servicio: evaluador de alarmas",
-          "ambito": "GLOBAL",
-          "es_sistema": true,
-          "departamento": "SISTEMAS",
-          "descripcion": "Identidad de servicio: el evaluador de alarmas deja avisos de alerta en la campana de los operadores (E6). No lee avisos, no toca dinero y ninguna cuenta de persona lo porta"
-          "codigo": "SERVICIO_NOTIFICACIONES",
-          "nombre": "Identidad de servicio: notificaciones (permiso de avisos)",
-          "ambito": "GLOBAL",
-          "es_sistema": true,
-          "departamento": "SISTEMAS",
-          "descripcion": "Identidad de servicio: notificaciones pregunta a identidad quienes permiten hoy los avisos comerciales antes de mandar una campana (CU-181), nunca con el token de una persona"
-        },
-        {
           "codigo": "SERVICIO_KYC",
           "nombre": "Identidad de servicio: kyc (titular y correo del alta)",
           "ambito": "GLOBAL",
@@ -429,6 +415,22 @@
           "es_sistema": true,
           "departamento": "SOPORTE",
           "descripcion": "Consulta información mínima para soporte a clientes y comercios"
+        },
+        {
+          "codigo": "SERVICIO_ALARMAS",
+          "nombre": "Identidad de servicio: evaluador de alarmas",
+          "ambito": "GLOBAL",
+          "es_sistema": true,
+          "departamento": "SISTEMAS",
+          "descripcion": "Identidad de servicio: el evaluador de alarmas deja avisos de alerta en la campana de los operadores (E6). No lee avisos, no toca dinero y ninguna cuenta de persona lo porta"
+        },
+        {
+          "codigo": "SERVICIO_NOTIFICACIONES",
+          "nombre": "Identidad de servicio: notificaciones (permiso de avisos)",
+          "ambito": "GLOBAL",
+          "es_sistema": true,
+          "departamento": "SISTEMAS",
+          "descripcion": "Identidad de servicio: notificaciones pregunta a identidad quienes permiten hoy los avisos comerciales antes de mandar una campana (CU-181), nunca con el token de una persona"
         }
       ]
     },
@@ -689,39 +691,6 @@
           "exige_motivo": false
         },
         {
-          "codigo": "PUSH_CAMPANA_GESTIONAR",
-          "descripcion": "Crear, probar y seguir campañas push",
-          "recurso": "campana_push",
-          "codigo": "ENLACES_GESTIONAR",
-          "descripcion": "Crear, editar y pausar enlaces cortos y proponer su destino",
-          "recurso": "enlace_corto",
-          "accion": "GESTIONAR",
-          "requiere_mfa": false,
-          "nivel_riesgo": "MEDIO",
-          "exige_motivo": false
-        },
-        {
-          "codigo": "PUSH_CAMPANA_APROBAR",
-          "descripcion": "Aprobar o rechazar una campaña push",
-          "recurso": "campana_push",
-          "codigo": "ENLACES_APROBAR",
-          "descripcion": "Aprobar o rechazar un destino fuera de la lista permitida",
-          "recurso": "enlace_corto",
-          "accion": "APROBAR",
-          "requiere_mfa": true,
-          "nivel_riesgo": "ALTO",
-          "exige_motivo": true
-        },
-        {
-          "codigo": "PUBLICIDAD_ADMINISTRAR",
-          "descripcion": "Ver y administrar campañas y anuncios, sin dar de alta anunciantes ni socios",
-          "recurso": "campana_publicitaria",
-          "accion": "GESTIONAR",
-          "requiere_mfa": false,
-          "nivel_riesgo": "MEDIO",
-          "exige_motivo": false
-        },
-        {
           "codigo": "PUBLICIDAD_ANUNCIANTES",
           "descripcion": "Dar de alta y verificar anunciantes y socios comerciales",
           "recurso": "anunciante",
@@ -774,15 +743,6 @@
           "requiere_mfa": false,
           "nivel_riesgo": "ALTO",
           "exige_motivo": true
-        },
-        {
-          "codigo": "TICKET_ATENDER",
-          "descripcion": "Atender tickets de soporte: ver la bandeja, conversar con la persona y dejar notas internas (CU-161, ADR-075)",
-          "recurso": "ticket_atencion",
-          "accion": "GESTIONAR",
-          "requiere_mfa": false,
-          "nivel_riesgo": "MEDIO",
-          "exige_motivo": false
         },
         {
           "codigo": "RECLAMO_ATENDER",
@@ -1235,15 +1195,6 @@
           "exige_motivo": false
         },
         {
-          "codigo": "ALARMA_EMITIR",
-          "descripcion": "Dejar un aviso de alerta operativa en la campana de los operadores (E6, CU-80); solo avisos de tipo ALERTA y dirigidos a un rol",
-          "recurso": "aviso_interno",
-          "accion": "EMITIR",
-          "requiere_mfa": false,
-          "nivel_riesgo": "MEDIO",
-          "exige_motivo": false
-        },
-        {
           "codigo": "RECARGA_VER",
           "descripcion": "Ver la bandeja y la ficha de las recargas de saldo para operarlas (H4.S2.M1, CU-10); cada lectura de una ficha queda en el registro de acceso a datos",
           "recurso": "orden_recarga",
@@ -1260,6 +1211,62 @@
           "requiere_mfa": false,
           "nivel_riesgo": "MEDIO",
           "exige_motivo": false
+        },
+        {
+          "codigo": "ALARMA_EMITIR",
+          "descripcion": "Dejar un aviso de alerta operativa en la campana de los operadores (E6, CU-80); solo avisos de tipo ALERTA y dirigidos a un rol",
+          "recurso": "aviso_interno",
+          "accion": "EMITIR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "PUSH_CAMPANA_GESTIONAR",
+          "descripcion": "Crear, probar y seguir campañas push",
+          "recurso": "campana_push",
+          "accion": "GESTIONAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "PUSH_CAMPANA_APROBAR",
+          "descripcion": "Aprobar o rechazar una campaña push",
+          "recurso": "campana_push",
+          "accion": "APROBAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "PUBLICIDAD_ADMINISTRAR",
+          "descripcion": "Ver y administrar campañas y anuncios, sin dar de alta anunciantes ni socios",
+          "recurso": "campana_publicitaria",
+          "accion": "GESTIONAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "ENLACES_GESTIONAR",
+          "descripcion": "Crear, editar y pausar enlaces cortos y proponer su destino",
+          "recurso": "enlace_corto",
+          "accion": "GESTIONAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "ENLACES_APROBAR",
+          "descripcion": "Aprobar o rechazar un destino fuera de la lista permitida",
+          "recurso": "enlace_corto",
+          "accion": "APROBAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": true
+        },
+        {
           "codigo": "CUSTODIA_CONCILIAR",
           "descripcion": "Conciliar la custodia bancaria (CU-50); quien concilia no paga ni acredita (ADR-095)",
           "recurso": "conciliacion_custodia",
@@ -1465,6 +1472,15 @@
           "requiere_mfa": true,
           "nivel_riesgo": "CRITICO",
           "exige_motivo": true
+        },
+        {
+          "codigo": "TICKET_ATENDER",
+          "descripcion": "Atender tickets de soporte: ver la bandeja, conversar con la persona y dejar notas internas (CU-161, ADR-075)",
+          "recurso": "ticket_atencion",
+          "accion": "GESTIONAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
         }
       ],
       "comentario": "`requiere_mfa` marca los permisos que exigen segundo factor en el momento de usarlos, no solo al iniciar sesión: todo lo que mueve dinero, publica precios, edita catálogos o lee datos de terceros."
@@ -1834,16 +1850,6 @@
           },
           "permiso_id": {
             "$ref": "permiso",
-            "codigo": "TICKET_ATENDER"
-          }
-        },
-        {
-          "rol_id": {
-            "$ref": "rol",
-            "codigo": "SOPORTE"
-          },
-          "permiso_id": {
-            "$ref": "permiso",
             "codigo": "BILLETERA_VER_TERCEROS"
           }
         },
@@ -2045,66 +2051,6 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "PUBLICIDAD_ANUNCIANTES"
-          }
-        },
-        {
-          "rol_id": {
-            "$ref": "rol",
-            "codigo": "ADMIN_PLATAFORMA"
-          },
-          "permiso_id": {
-            "$ref": "permiso",
-            "codigo": "PUBLICIDAD_ADMINISTRAR"
-          }
-        },
-        {
-          "rol_id": {
-            "$ref": "rol",
-            "codigo": "OPERADOR_PUBLICIDAD"
-          },
-          "permiso_id": {
-            "$ref": "permiso",
-            "codigo": "PUSH_CAMPANA_GESTIONAR"
-          }
-        },
-        {
-          "rol_id": {
-            "$ref": "rol",
-            "codigo": "ADMIN_PLATAFORMA"
-          },
-          "permiso_id": {
-            "$ref": "permiso",
-            "codigo": "PUSH_CAMPANA_GESTIONAR"
-          }
-        },
-        {
-          "rol_id": {
-            "$ref": "rol",
-            "codigo": "SUPER_ADMIN"
-          },
-          "permiso_id": {
-            "$ref": "permiso",
-            "codigo": "PUSH_CAMPANA_GESTIONAR"
-          }
-        },
-        {
-          "rol_id": {
-            "$ref": "rol",
-            "codigo": "APROBADOR_PUBLICIDAD"
-          },
-          "permiso_id": {
-            "$ref": "permiso",
-            "codigo": "PUSH_CAMPANA_APROBAR"
-          }
-        },
-        {
-          "rol_id": {
-            "$ref": "rol",
-            "codigo": "SUPER_ADMIN"
-          },
-          "permiso_id": {
-            "$ref": "permiso",
-            "codigo": "PUBLICIDAD_ADMINISTRAR"
           }
         },
         {
@@ -4190,16 +4136,6 @@
         {
           "rol_id": {
             "$ref": "rol",
-            "codigo": "SERVICIO_ALARMAS"
-          },
-          "permiso_id": {
-            "$ref": "permiso",
-            "codigo": "ALARMA_EMITIR"
-          }
-        },
-        {
-          "rol_id": {
-            "$ref": "rol",
             "codigo": "AUDITOR_READONLY"
           },
           "permiso_id": {
@@ -4265,16 +4201,6 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "RECLAMO_ATENDER"
-          }
-        },
-        {
-          "rol_id": {
-            "$ref": "rol",
-            "codigo": "SUPPORT_AGENT"
-          },
-          "permiso_id": {
-            "$ref": "permiso",
-            "codigo": "TICKET_ATENDER"
           }
         },
         {
@@ -4350,6 +4276,136 @@
         {
           "rol_id": {
             "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RETIRO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "AUDITOR_INTERNO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RETIRO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "TESORERIA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RETIRO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RETIRO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "FINANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RETIRO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "AUDITOR_READONLY"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RETIRO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SERVICIO_ALARMAS"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ALARMA_EMITIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PUBLICIDAD_ADMINISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OPERADOR_PUBLICIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PUSH_CAMPANA_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PUSH_CAMPANA_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PUSH_CAMPANA_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "APROBADOR_PUBLICIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PUSH_CAMPANA_APROBAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PUBLICIDAD_ADMINISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
             "codigo": "OPERADOR_PUBLICIDAD"
           },
           "permiso_id": {
@@ -4374,33 +4430,12 @@
           },
           "permiso_id": {
             "$ref": "permiso",
-            "codigo": "RETIRO_VER"
             "codigo": "ENLACES_GESTIONAR"
           }
         },
         {
           "rol_id": {
             "$ref": "rol",
-            "codigo": "AUDITOR_INTERNO"
-          },
-          "permiso_id": {
-            "$ref": "permiso",
-            "codigo": "RETIRO_VER"
-            "codigo": "CONTABILIDAD"
-          },
-          "permiso_id": {
-            "$ref": "permiso",
-            "codigo": "CUSTODIA_CONCILIAR"
-          }
-        },
-        {
-          "rol_id": {
-            "$ref": "rol",
-            "codigo": "TESORERIA"
-          },
-          "permiso_id": {
-            "$ref": "permiso",
-            "codigo": "RETIRO_VER"
             "codigo": "ADMIN_PLATAFORMA"
           },
           "permiso_id": {
@@ -4415,8 +4450,36 @@
           },
           "permiso_id": {
             "$ref": "permiso",
-            "codigo": "RETIRO_VER"
             "codigo": "ENLACES_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ENLACES_APROBAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CUSTODIA_CONCILIAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "TESORERIA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
             "codigo": "RECARGA_ACREDITAR"
           }
         },
@@ -4427,23 +4490,12 @@
           },
           "permiso_id": {
             "$ref": "permiso",
-            "codigo": "RETIRO_VER"
             "codigo": "RECARGA_ACREDITAR"
           }
         },
         {
           "rol_id": {
             "$ref": "rol",
-            "codigo": "AUDITOR_READONLY"
-          },
-          "permiso_id": {
-            "$ref": "permiso",
-            "codigo": "RETIRO_VER"
-            "codigo": "SUPER_ADMIN"
-          },
-          "permiso_id": {
-            "$ref": "permiso",
-            "codigo": "ENLACES_APROBAR"
             "codigo": "SOPORTE"
           },
           "permiso_id": {
@@ -4860,6 +4912,26 @@
             "$ref": "permiso",
             "codigo": "DILIGENCIA_CONFIRMAR"
           }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SOPORTE"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TICKET_ATENDER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPPORT_AGENT"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TICKET_ATENDER"
+          }
         }
       ]
     },
@@ -4872,10 +4944,8 @@
       "sql": "DELETE FROM rol_permiso\n WHERE rol_id = (SELECT id FROM rol WHERE codigo = 'OPERATIONS_MANAGER')\n   AND permiso_id = (SELECT id FROM permiso WHERE codigo = 'INCUMPLIMIENTO_RESOLVER');\nDELETE FROM rol_permiso\n WHERE rol_id = (SELECT id FROM rol WHERE codigo = 'COLLECTIONS_MANAGER')\n   AND permiso_id = (SELECT id FROM permiso WHERE codigo = 'INCUMPLIMIENTO_RESOLVER');"
     },
     {
-      "comentario": "F1.L4.M11 (D-supuesto, a confirmar con Pablo): los pares de segregacion de funciones (R-SEG-04) son dato de catalogo con FK a `permiso`; esta es la lista cerrada de P-3 que antes estaba escrita en SegregacionDeFunciones. El orden canonico (a < b por id) lo exige ck_par_incompatible_orden. Los pares de entrega-y-aprobacion-de-retiro desaparecen con F2. Los actos de cuatro ojos de P-13 (reembolsos, reversos, cierre de billetera, PEP, LFT, UIF) son DOS ACTOS de DOS personas validados al actuar, no pares de permisos: no se inventan pares sin una definicion de negocio (97.5.2). Re-ejecutable: ON CONFLICT DO NOTHING.",
-      "sql": "INSERT INTO par_incompatible (permiso_a_id, permiso_b_id, motivo)\nSELECT LEAST(pa.id, pb.id), GREATEST(pa.id, pb.id), v.motivo\n  FROM (VALUES\n  ('ENTREGA_AUTORIZAR','ENTREGA_EJECUTAR','Quien autoriza una entrega no la ejecuta (P-3).'),\n  ('CONTABILIDAD_ERP_CUENTAS_POR_PAGAR','CONTABILIDAD_ERP_PAGAR','Quien aprueba una factura de proveedor no la paga (P-3).'),\n  ('BLOQUEO_AUTORIDAD_REGISTRAR','BLOQUEO_AUTORIDAD_LEVANTAR','Quien registra un bloqueo por autoridad no lo levanta (P-3).'),\n  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_APROBAR_CAMPANA','Alta de anunciantes y aprobacion de campanas son de personas distintas (P-3).'),\n  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_MODERAR','Alta de anunciantes y moderacion de piezas son de personas distintas (P-3).'),\n  ('PUSH_CAMPANA_GESTIONAR','PUSH_CAMPANA_APROBAR','Quien arma una campana push no la aprueba (P-3).'),\n  ('PUBLICIDAD_ADMINISTRAR','PUBLICIDAD_APROBAR_CAMPANA','Quien crea una campana no la aprueba (P-3).'),\n  ('PUBLICIDAD_ADMINISTRAR','PUBLICIDAD_MODERAR','Quien sube una pieza no la modera (P-3, R-PUB-05).'),\n  ('PUBLICIDAD_APROBAR_CAMPANA','PUBLICIDAD_MODERAR','Aprobacion de campanas y moderacion de piezas son de personas distintas (P-3).')\n  ) AS v(a, b, motivo)\n  JOIN permiso pa ON pa.codigo = v.a\n  JOIN permiso pb ON pb.codigo = v.b\nON CONFLICT (permiso_a_id, permiso_b_id) DO NOTHING;"
       "comentario": "F1.L4.M11 (D-supuesto, a confirmar con Pablo): los pares de segregacion de funciones (R-SEG-04) son dato de catalogo con FK a `permiso`; esta es la lista cerrada de P-3 que antes estaba escrita en SegregacionDeFunciones. El orden canonico (a < b por id) lo exige ck_par_incompatible_orden. Los pares de entrega-y-aprobacion-de-retiro desaparecen con F2. Los actos de cuatro ojos de P-13 (reembolsos, reversos, cierre de billetera, PEP, LFT, UIF) son DOS ACTOS de DOS personas validados al actuar, no pares de permisos: no se inventan pares sin una definicion de negocio (97.5.2). Re-ejecutable: ON CONFLICT DO NOTHING. ADR-095 (E13, 2026-12-25): se suman los pares de «quien concilia no paga ni acredita» y de «quien verifica la identidad de una persona no aprueba su recuperacion», pedidos por el usuario de la sesion orquestadora; los demas pares propuestos esperan su decision.",
-      "sql": "INSERT INTO par_incompatible (permiso_a_id, permiso_b_id, motivo)\nSELECT LEAST(pa.id, pb.id), GREATEST(pa.id, pb.id), v.motivo\n  FROM (VALUES\n  ('ENTREGA_AUTORIZAR','ENTREGA_EJECUTAR','Quien autoriza una entrega no la ejecuta (P-3).'),\n  ('CONTABILIDAD_ERP_CUENTAS_POR_PAGAR','CONTABILIDAD_ERP_PAGAR','Quien aprueba una factura de proveedor no la paga (P-3).'),\n  ('BLOQUEO_AUTORIDAD_REGISTRAR','BLOQUEO_AUTORIDAD_LEVANTAR','Quien registra un bloqueo por autoridad no lo levanta (P-3).'),\n  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_APROBAR_CAMPANA','Alta de anunciantes y aprobacion de campanas son de personas distintas (P-3).'),\n  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_MODERAR','Alta de anunciantes y moderacion de piezas son de personas distintas (P-3).'),\n  ('PUBLICIDAD_APROBAR_CAMPANA','PUBLICIDAD_MODERAR','Aprobacion de campanas y moderacion de piezas son de personas distintas (P-3).'),\n  ('CUSTODIA_CONCILIAR','RECARGA_ACREDITAR','Quien concilia la custodia no acredita recargas (ADR-095).'),\n  ('CUSTODIA_CONCILIAR','ENTREGA_EJECUTAR','Quien concilia la custodia no ejecuta entregas (ADR-095).'),\n  ('CUSTODIA_CONCILIAR','CONTABILIDAD_ERP_PAGAR','Quien concilia la custodia no paga a proveedores (ADR-095).'),\n  ('CUSTODIA_CONCILIAR','PAGO_REEMBOLSAR','Quien concilia la custodia no reembolsa pagos (ADR-095).'),\n  ('RECUPERACION_PERSONA_VERIFICAR','RECUPERACION_PERSONA_APROBAR','Quien verifica la identidad no aprueba la recuperacion (ADR-095).')\n  ) AS v(a, b, motivo)\n  JOIN permiso pa ON pa.codigo = v.a\n  JOIN permiso pb ON pb.codigo = v.b\nON CONFLICT (permiso_a_id, permiso_b_id) DO NOTHING;"
+      "sql": "INSERT INTO par_incompatible (permiso_a_id, permiso_b_id, motivo)\nSELECT LEAST(pa.id, pb.id), GREATEST(pa.id, pb.id), v.motivo\n  FROM (VALUES\n  ('ENTREGA_AUTORIZAR','ENTREGA_EJECUTAR','Quien autoriza una entrega no la ejecuta (P-3).'),\n  ('CONTABILIDAD_ERP_CUENTAS_POR_PAGAR','CONTABILIDAD_ERP_PAGAR','Quien aprueba una factura de proveedor no la paga (P-3).'),\n  ('BLOQUEO_AUTORIDAD_REGISTRAR','BLOQUEO_AUTORIDAD_LEVANTAR','Quien registra un bloqueo por autoridad no lo levanta (P-3).'),\n  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_APROBAR_CAMPANA','Alta de anunciantes y aprobacion de campanas son de personas distintas (P-3).'),\n  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_MODERAR','Alta de anunciantes y moderacion de piezas son de personas distintas (P-3).'),\n  ('PUBLICIDAD_APROBAR_CAMPANA','PUBLICIDAD_MODERAR','Aprobacion de campanas y moderacion de piezas son de personas distintas (P-3).'),\n  ('PUSH_CAMPANA_GESTIONAR','PUSH_CAMPANA_APROBAR','Quien arma una campana push no la aprueba (P-3).'),\n  ('PUBLICIDAD_ADMINISTRAR','PUBLICIDAD_APROBAR_CAMPANA','Quien crea una campana no la aprueba (P-3).'),\n  ('PUBLICIDAD_ADMINISTRAR','PUBLICIDAD_MODERAR','Quien sube una pieza no la modera (P-3, R-PUB-05).'),\n  ('CUSTODIA_CONCILIAR','RECARGA_ACREDITAR','Quien concilia la custodia no acredita recargas (ADR-095).'),\n  ('CUSTODIA_CONCILIAR','ENTREGA_EJECUTAR','Quien concilia la custodia no ejecuta entregas (ADR-095).'),\n  ('CUSTODIA_CONCILIAR','CONTABILIDAD_ERP_PAGAR','Quien concilia la custodia no paga a proveedores (ADR-095).'),\n  ('CUSTODIA_CONCILIAR','PAGO_REEMBOLSAR','Quien concilia la custodia no reembolsa pagos (ADR-095).'),\n  ('RECUPERACION_PERSONA_VERIFICAR','RECUPERACION_PERSONA_APROBAR','Quien verifica la identidad no aprueba la recuperacion (ADR-095).')\n  ) AS v(a, b, motivo)\n  JOIN permiso pa ON pa.codigo = v.a\n  JOIN permiso pb ON pb.codigo = v.b\nON CONFLICT (permiso_a_id, permiso_b_id) DO NOTHING;"
     }
   ]
 }
