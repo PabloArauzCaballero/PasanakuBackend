@@ -26,7 +26,7 @@ const NOMBRES: Record<CaraAsistida, string> = { ANVERSO: 'Carnet, adelante', REV
     .tira { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--s3); }
     figure { margin: 0; display: flex; flex-direction: column; gap: var(--s1); }
     figcaption { color: var(--text-2); font: var(--t-cuerpo-chico); }
-    .hueco { width: 100%; min-height: var(--s9, 4rem); margin: 0; padding: var(--s4); text-align: center; color: var(--text-2); font: var(--t-cuerpo-chico); background: none; border: var(--borde-fino) dashed var(--border); border-radius: var(--r-md); }
+    .hueco { width: 100%; min-height: var(--s7); margin: 0; padding: var(--s4); text-align: center; color: var(--text-2); font: var(--t-cuerpo-chico); background: none; border: var(--borde-fino) dashed var(--border); border-radius: var(--r-md); }
     button.hueco { cursor: pointer; color: var(--aviso-texto); }
     button.hueco:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
     img { width: 100%; border-radius: var(--r-md); border: var(--borde-fino) solid var(--border); }

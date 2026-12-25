@@ -141,7 +141,8 @@ class CU80AvisoDeClaveTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("evento duplicado · alguien usó sus datos en un alta y no tiene correo verificado: queda UNA vez en su bandeja")
+    @DisplayName(
+            "evento duplicado · alguien usó sus datos en un alta y no tiene correo verificado: queda UNA vez en su bandeja")
     void altaAjenaSinCorreo() {
         enTransaccionQueSeDeshace(() -> {
             UUID persona = fixtura.usuario();

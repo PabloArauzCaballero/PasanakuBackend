@@ -35,11 +35,11 @@ const TEXTOS: Record<FirmaAsistida, { titulo: (n: string) => string; confirmar: 
     <section class="revision" [attr.aria-label]="'Pedido por la cuenta de ' + nombre()">
       <header>
         <h2>{{ nombre() }}</h2>
-        <a [routerLink]="['/cumplimiento/participantes', pedido().usuarioId]">Abrir su ficha para comparar</a>
+        <a class="enlace" [routerLink]="['/cumplimiento/participantes', pedido().usuarioId]">Abrir su ficha para comparar</a>
       </header>
       @if (pedido().correoNuevoDeOtraCuenta) { <ap-alerta tono="error" titulo="El correo nuevo es de otra cuenta">Así no se puede verificar ni aprobar. Rechazalo para que la persona pida con otro correo.</ap-alerta> }
       @if (pedido().vecesFrenada) { <ap-alerta tono="aviso" titulo="La dueña ya frenó un pedido">Dijo que no fue ella {{ pedido().vecesFrenada === 1 ? 'una vez' : pedido().vecesFrenada + ' veces' }}. Mirá las fotos con más cuidado.</ap-alerta> }
-      @if (pedido().otrosPedidosVivos) { <ap-alerta tono="aviso" titulo="Hay más de un pedido por esta cuenta">Quedan {{ pedido().otrosPedidosVivos }} sin terminar además de este.</ap-alerta> }
+      @if (pedido().otrosPedidosVivos) { <ap-alerta tono="aviso" titulo="Hay más de un pedido por esta cuenta">{{ pedido().otrosPedidosVivos === 1 ? 'Queda otro' : 'Quedan otros ' + pedido().otrosPedidosVivos }} sin terminar.</ap-alerta> }
       @if (pedido().perdioAutenticador) { <ap-alerta tono="info" titulo="También perdió su aplicación de códigos">Al completarse, la anterior deja de servir.</ap-alerta> }
       <ap-fotos-de-asistida [id]="pedido().id" [persona]="nombre()" />
       <dl>
@@ -50,7 +50,7 @@ const TEXTOS: Record<FirmaAsistida, { titulo: (n: string) => string; confirmar: 
       </dl>
       @if (loVerifiqueYo()) { <ap-alerta tono="info" titulo="Vos verificaste la identidad">La aprobación la da otra persona.</ap-alerta> }
       <div class="acciones">
-        @if (firma(); as f) { <ap-boton (pulsado)="abierta.set(f)">{{ f === 'verificacion' ? 'Verificar identidad' : 'Aprobar' }}</ap-boton> }
+        @if (firma(); as f) { <ap-boton variante="primario" (pulsado)="abierta.set(f)">{{ f === 'verificacion' ? 'Verificar identidad' : 'Aprobar' }}</ap-boton> }
         @if (abierto()) { <ap-boton variante="peligro" (pulsado)="abierta.set('rechazo')">Rechazar</ap-boton> }
         <ap-boton variante="fantasma" (pulsado)="cerrar.emit()">Volver a la bandeja</ap-boton>
       </div>
@@ -61,6 +61,7 @@ const TEXTOS: Record<FirmaAsistida, { titulo: (n: string) => string; confirmar: 
     .revision { display: grid; gap: var(--s4); min-width: 0; }
     header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s2); }
     h2, dl, dd { margin: 0; }
+    .enlace { display: inline-flex; align-items: center; min-height: var(--area-tactil); color: var(--brand-texto); }
     dl { display: grid; gap: var(--s2); }
     dt { color: var(--text-2); font: var(--t-cuerpo-chico); }
     .acciones { display: flex; flex-wrap: wrap; gap: var(--s2); }

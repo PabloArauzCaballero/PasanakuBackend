@@ -63,6 +63,10 @@ normas: [ASFI Seguridad de la Información, ASFI Consumidor Financiero, Protecci
    código sale al correo nuevo y se confirma como en el paso 4; en esa misma transacción el correo nuevo pasa a ser el de
    la cuenta y los teléfonos de antes dejan de ser conocidos. Después rige la espera para sacar plata. El recorrido es el
    mismo exista o no la cuenta: el pedido se guarda sin persona, el equipo no lo ve y vence solo a los siete días.
+   Quien también perdió su aplicación de códigos lo declara al pedir; el equipo lo ve antes de firmar y, al completarse, la
+   anterior deja de servir. El equipo ve además cuántas veces la dueña frenó un pedido y si hay otro sin terminar. Hay topes
+   de pedidos por origen y por correo, y de subidas de fotos por pedido. El correo que se reemplaza recibe un aviso. Las
+   fotos se dan de baja a los 90 días de terminado el pedido (plazo a confirmar con Cumplimiento).
 5. Tras recuperar, la cuenta entra en **ventana de enfriamiento**: durante las horas
    que fija [[politica_billetera]] no se puede retirar ni cambiar el instrumento de
    cobro. Recuperar el acceso y vaciar la billetera en el mismo minuto es el patrón

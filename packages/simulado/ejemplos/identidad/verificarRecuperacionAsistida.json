@@ -1,0 +1,126 @@
+{
+  "servicio": "identidad",
+  "operacion": "verificarRecuperacionAsistida",
+  "metodo": "post",
+  "ruta": "/recuperaciones-asistidas/{id}/verificacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "92871c4f-e949-43a1-8bce-2fee7bd04ff0",
+        "usuarioId": "72d5f6ff-b57f-47e7-87aa-911828555ee6",
+        "nombres": "nombres",
+        "apellidos": "apellidos",
+        "estado": "EN_REVISION",
+        "enviadaEn": "2026-01-15T10:30:00Z",
+        "correoNuevoDeOtraCuenta": true,
+        "perdioAutenticador": true,
+        "vecesFrenada": 0,
+        "otrosPedidosVivos": 0,
+        "verificadaPor": "e4a56061-9332-43e1-8797-538077d79442",
+        "verificadaEn": "2026-01-15T10:30:00Z",
+        "motivoVerificacion": "motivoVerificacion",
+        "aprobadaPor": "2cbae303-c178-440d-8dc2-070eee33c710",
+        "aprobadaEn": "2026-01-15T10:30:00Z",
+        "motivoAprobacion": "motivoAprobacion",
+        "rechazadaPor": "52ed6bc2-361a-4e0a-84f7-b5c8890849cc",
+        "rechazadaEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo",
+        "esperaHasta": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "92871c4f-e949-43a1-8bce-2fee7bd04ff0",
+        "usuarioId": "72d5f6ff-b57f-47e7-87aa-911828555ee6",
+        "nombres": "nombres",
+        "apellidos": "apellidos",
+        "estado": "EN_REVISION",
+        "enviadaEn": "2026-01-15T10:30:00Z",
+        "correoNuevoDeOtraCuenta": false,
+        "perdioAutenticador": false,
+        "vecesFrenada": 0,
+        "otrosPedidosVivos": 0,
+        "verificadaPor": "e4a56061-9332-43e1-8797-538077d79442",
+        "verificadaEn": "2026-01-15T10:30:00Z",
+        "motivoVerificacion": "motivoVerificacion",
+        "aprobadaPor": "2cbae303-c178-440d-8dc2-070eee33c710",
+        "aprobadaEn": "2026-01-15T10:30:00Z",
+        "motivoAprobacion": "motivoAprobacion",
+        "rechazadaPor": "52ed6bc2-361a-4e0a-84f7-b5c8890849cc",
+        "rechazadaEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo",
+        "esperaHasta": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "92871c4f-e949-43a1-8bce-2fee7bd04ff0",
+        "usuarioId": "72d5f6ff-b57f-47e7-87aa-911828555ee6",
+        "nombres": "nombres",
+        "apellidos": "apellidos",
+        "estado": "EN_REVISION",
+        "enviadaEn": "2026-01-15T10:30:00Z",
+        "correoNuevoDeOtraCuenta": true,
+        "perdioAutenticador": true,
+        "vecesFrenada": 0,
+        "otrosPedidosVivos": 0,
+        "verificadaPor": "e4a56061-9332-43e1-8797-538077d79442",
+        "verificadaEn": "2026-01-15T10:30:00Z",
+        "motivoVerificacion": "motivoVerificacion",
+        "aprobadaPor": "2cbae303-c178-440d-8dc2-070eee33c710",
+        "aprobadaEn": "2026-01-15T10:30:00Z",
+        "motivoAprobacion": "motivoAprobacion",
+        "rechazadaPor": "52ed6bc2-361a-4e0a-84f7-b5c8890849cc",
+        "rechazadaEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo",
+        "esperaHasta": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "id": "92871c4f-e949-43a1-8bce-2fee7bd04ff0",
+        "usuarioId": "72d5f6ff-b57f-47e7-87aa-911828555ee6",
+        "nombres": "nombres",
+        "apellidos": "apellidos",
+        "estado": "EN_REVISION",
+        "enviadaEn": "2026-01-15T10:30:00Z",
+        "correoNuevoDeOtraCuenta": true,
+        "perdioAutenticador": true,
+        "vecesFrenada": 0,
+        "otrosPedidosVivos": 0,
+        "verificadaPor": "e4a56061-9332-43e1-8797-538077d79442",
+        "verificadaEn": "2026-01-15T10:30:00Z",
+        "motivoVerificacion": "motivoVerificacion",
+        "aprobadaPor": "2cbae303-c178-440d-8dc2-070eee33c710",
+        "aprobadaEn": "2026-01-15T10:30:00Z",
+        "motivoAprobacion": "motivoAprobacion",
+        "rechazadaPor": "52ed6bc2-361a-4e0a-84f7-b5c8890849cc",
+        "rechazadaEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo",
+        "esperaHasta": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU08-09",
+        "mensaje": "Step up requerido",
+        "detalle": {},
+        "trazaId": "traza-verificarRecuperacionAsistida-rechazo"
+      }
+    }
+  }
+}

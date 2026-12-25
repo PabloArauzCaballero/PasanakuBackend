@@ -39,7 +39,13 @@ export function pedidorDeAsistidas(): PedirPorCursor<RecuperacionAsistida, { a: 
 export function crearDecidirAsistida(): (id: string, firma: FirmaAsistida, entrada: EntradaDecisionDeRecuperacion) => Observable<RecuperacionAsistida> {
   const http = inject(HttpClient)
   const gateway = inject(GATEWAY)
-  return (id, firma, entrada) => http.post<RecuperacionAsistida>(`${gateway}/recuperaciones-asistidas/${encodeURIComponent(id)}/${firma}`, entrada)
+  return (id, firma, entrada) => {
+    const pedido = encodeURIComponent(id)
+    // Las tres rutas escritas enteras: el barrido de contratos las compara contra identidad.yaml.
+    if (firma === 'verificacion') return http.post<RecuperacionAsistida>(`${gateway}/recuperaciones-asistidas/${pedido}/verificacion`, entrada)
+    if (firma === 'aprobacion') return http.post<RecuperacionAsistida>(`${gateway}/recuperaciones-asistidas/${pedido}/aprobacion`, entrada)
+    return http.post<RecuperacionAsistida>(`${gateway}/recuperaciones-asistidas/${pedido}/rechazo`, entrada)
+  }
 }
 
 /** Los bytes y no un enlace: la foto exige permiso y un `<img src>` no manda el token (igual que en el expediente). */

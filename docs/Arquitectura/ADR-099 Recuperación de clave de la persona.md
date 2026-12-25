@@ -44,6 +44,8 @@ El único canal que hoy se confirma con un código es el **correo** del alta. SM
 7. **Vía asistida para quien perdió también el correo** (segunda entrega): se pide sin sesión, con un correo nuevo
    confirmado y pruebas de identidad; una persona del equipo verifica y **otra** aprueba (lo exige la base); hay una espera
    en la que se avisa a los canales viejos y la dueña puede frenarla; recién entonces sale el código al correo nuevo.
+   El segundo factor solo se retira si la persona declaró haberlo perdido y las dos firmas lo vieron. Los topes se cuentan
+   en la base, antes de guardar una foto. Las fotos se conservan 90 días: es una propuesta, la confirma Cumplimiento.
 
 ## Motivo
 

@@ -33440,6 +33440,27 @@
           "descripcion": "El correo nuevo ya es de otra cuenta; asi no se puede aprobar."
         },
         {
+          "nombre": "perdioAutenticador",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Declaro que perdio su aplicacion de codigos; al completar deja de servir."
+        },
+        {
+          "nombre": "vecesFrenada",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Cuantas veces la duena dijo que no fue ella."
+        },
+        {
+          "nombre": "otrosPedidosVivos",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Otros pedidos sin terminar por la misma cuenta."
+        },
+        {
           "nombre": "verificadaPor",
           "tipo": "string (uuid)",
           "requerido": false,
@@ -33523,6 +33544,9 @@
       "estado": "EN_REVISION",
       "enviadaEn": "2026-10-20T14:30:00Z",
       "correoNuevoDeOtraCuenta": true,
+      "perdioAutenticador": true,
+      "vecesFrenada": 0,
+      "otrosPedidosVivos": 0,
       "verificadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "verificadaEn": "2026-10-20T14:30:00Z",
       "motivoVerificacion": "Ejemplo de texto",
@@ -33675,6 +33699,27 @@
           "descripcion": "El correo nuevo ya es de otra cuenta; asi no se puede aprobar."
         },
         {
+          "nombre": "perdioAutenticador",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Declaro que perdio su aplicacion de codigos; al completar deja de servir."
+        },
+        {
+          "nombre": "vecesFrenada",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Cuantas veces la duena dijo que no fue ella."
+        },
+        {
+          "nombre": "otrosPedidosVivos",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Otros pedidos sin terminar por la misma cuenta."
+        },
+        {
           "nombre": "verificadaPor",
           "tipo": "string (uuid)",
           "requerido": false,
@@ -33758,6 +33803,9 @@
       "estado": "EN_REVISION",
       "enviadaEn": "2026-10-20T14:30:00Z",
       "correoNuevoDeOtraCuenta": true,
+      "perdioAutenticador": true,
+      "vecesFrenada": 0,
+      "otrosPedidosVivos": 0,
       "verificadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "verificadaEn": "2026-10-20T14:30:00Z",
       "motivoVerificacion": "Ejemplo de texto",
@@ -33910,6 +33958,27 @@
           "descripcion": "El correo nuevo ya es de otra cuenta; asi no se puede aprobar."
         },
         {
+          "nombre": "perdioAutenticador",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Declaro que perdio su aplicacion de codigos; al completar deja de servir."
+        },
+        {
+          "nombre": "vecesFrenada",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Cuantas veces la duena dijo que no fue ella."
+        },
+        {
+          "nombre": "otrosPedidosVivos",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Otros pedidos sin terminar por la misma cuenta."
+        },
+        {
           "nombre": "verificadaPor",
           "tipo": "string (uuid)",
           "requerido": false,
@@ -33993,6 +34062,9 @@
       "estado": "EN_REVISION",
       "enviadaEn": "2026-10-20T14:30:00Z",
       "correoNuevoDeOtraCuenta": true,
+      "perdioAutenticador": true,
+      "vecesFrenada": 0,
+      "otrosPedidosVivos": 0,
       "verificadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "verificadaEn": "2026-10-20T14:30:00Z",
       "motivoVerificacion": "Ejemplo de texto",
@@ -35264,6 +35336,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Máx: 150",
           "descripcion": "Campo correoNuevo de la operación"
+        },
+        {
+          "nombre": "perdioAutenticador",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Si perdio tambien su aplicacion de codigos. Al completar, la anterior deja de servir."
         }
       ]
     },
@@ -35272,7 +35351,8 @@
       "pedidoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "telefonoE164": "Ejemplo de texto",
       "correo": "Ejemplo de texto",
-      "correoNuevo": "Ejemplo de texto"
+      "correoNuevo": "Ejemplo de texto",
+      "perdioAutenticador": true
     },
     "payloadRespuesta": null,
     "decisiones": [

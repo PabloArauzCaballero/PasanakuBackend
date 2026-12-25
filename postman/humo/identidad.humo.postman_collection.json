@@ -1765,7 +1765,7 @@
                   "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
                   "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
                   "    const cuerpo = pm.response.json();",
-                  "    for (const campo of [\"id\", \"usuarioId\", \"nombres\", \"apellidos\", \"estado\", \"enviadaEn\", \"correoNuevoDeOtraCuenta\"]) {",
+                  "    for (const campo of [\"id\", \"usuarioId\", \"nombres\", \"apellidos\", \"estado\", \"enviadaEn\", \"correoNuevoDeOtraCuenta\", \"perdioAutenticador\", \"vecesFrenada\", \"otrosPedidosVivos\"]) {",
                   "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
                   "    }",
                   "});",
@@ -2007,7 +2007,7 @@
                   "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
                   "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
                   "    const cuerpo = pm.response.json();",
-                  "    for (const campo of [\"id\", \"usuarioId\", \"nombres\", \"apellidos\", \"estado\", \"enviadaEn\", \"correoNuevoDeOtraCuenta\"]) {",
+                  "    for (const campo of [\"id\", \"usuarioId\", \"nombres\", \"apellidos\", \"estado\", \"enviadaEn\", \"correoNuevoDeOtraCuenta\", \"perdioAutenticador\", \"vecesFrenada\", \"otrosPedidosVivos\"]) {",
                   "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
                   "    }",
                   "});",
@@ -2249,7 +2249,7 @@
                   "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
                   "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
                   "    const cuerpo = pm.response.json();",
-                  "    for (const campo of [\"id\", \"usuarioId\", \"nombres\", \"apellidos\", \"estado\", \"enviadaEn\", \"correoNuevoDeOtraCuenta\"]) {",
+                  "    for (const campo of [\"id\", \"usuarioId\", \"nombres\", \"apellidos\", \"estado\", \"enviadaEn\", \"correoNuevoDeOtraCuenta\", \"perdioAutenticador\", \"vecesFrenada\", \"otrosPedidosVivos\"]) {",
                   "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
                   "    }",
                   "});",
@@ -4837,7 +4837,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"pedidoId\": \"{{id}}\",\n  \"telefonoE164\": \"+59178123456\",\n  \"correo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"correoNuevo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\"\n}",
+              "raw": "{\n  \"pedidoId\": \"{{id}}\",\n  \"telefonoE164\": \"+59178123456\",\n  \"correo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"correoNuevo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"perdioAutenticador\": false\n}",
               "options": {
                 "raw": {
                   "language": "json"

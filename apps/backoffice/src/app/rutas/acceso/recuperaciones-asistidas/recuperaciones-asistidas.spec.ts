@@ -90,7 +90,7 @@ describe('RevisionDeAsistida', () => {
 
   it('límite: quien firma ve que la dueña ya frenó uno, que hay otro pedido y que perdió el autenticador', () => {
     const { el } = crear({ vecesFrenada: 1, otrosPedidosVivos: 2, perdioAutenticador: true }, [VERIFICAR])
-    for (const t of ['Dijo que no fue ella una vez', 'Quedan 2 sin terminar', 'También perdió su aplicación de códigos']) expect(el.textContent).toContain(t)
+    for (const t of ['Dijo que no fue ella una vez', 'Quedan otros 2 sin terminar', 'También perdió su aplicación de códigos']) expect(el.textContent).toContain(t)
   })
 
   it('límite: con un solo permiso no se ofrece la otra firma', () => {

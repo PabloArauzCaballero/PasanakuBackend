@@ -56,10 +56,8 @@ class RecuperacionConAyuda {
     if (crudo == null) return null;
     try {
       final j = jsonDecode(crudo) as Map<String, dynamic>;
-      return PedidoAsistido(
-        id: j['id'] as String,
-        credencial: j['credencial'] as String,
-      );
+      final (id, cred) = (j['id'] as String, j['credencial'] as String);
+      return PedidoAsistido(id: id, credencial: cred);
     } on Object {
       return null;
     }
