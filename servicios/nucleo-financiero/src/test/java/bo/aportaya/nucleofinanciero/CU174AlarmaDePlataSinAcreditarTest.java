@@ -13,6 +13,29 @@ import org.junit.jupiter.api.Test;
 class CU174AlarmaDePlataSinAcreditarTest extends BaseDeRecargaSinAcreditar {
 
     @Test
+    @DisplayName(
+            "limite: pagada 12 segundos antes de vencer con el banco sin contestar, se acredita una vez cuando vuelve")
+    void bancoCaidoJustoAntesDeVencer() {
+        int antes = alarmaDeRecargas();
+        UUID orden = vencida("60.00", Duration.ofMinutes(31));
+        cobrada(orden, "60.00", ahora().minusSeconds(72));
+        bancoCaido = true;
+        assertThat(consulta().consultar(sistema, 10).acreditadas()).isZero();
+        assertThat(estado(orden)).isEqualTo("EXPIRADA");
+        assertThat(saldo()).isZero();
+
+        bancoCaido = false;
+        dslFixtura.execute(
+                "UPDATE nucleo_financiero.orden_recarga SET ultima_consulta_en = now() - interval '16 minutes' WHERE id = ?",
+                orden);
+        consulta().consultar(sistema, 10);
+        flujo.confirmar(orden, sistema); // el aviso repetido
+        assertThat(saldo()).isEqualTo(60);
+        assertThat(estado(orden)).isEqualTo("ACREDITADA");
+        assertThat(alarmaDeRecargas()).isEqualTo(antes);
+    }
+
+    @Test
     @DisplayName("rechaza que una recarga cobrada quede en silencio: la alarma la cuenta hasta que se resuelve")
     void suenaHastaQueSeResuelve() {
         int antes = alarmaDeRecargas();

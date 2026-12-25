@@ -37,6 +37,9 @@ abstract class BaseDeRecargaSinAcreditar extends BaseDeBilletera {
     /** Lo que el banco dice de cada orden; de las demas, que nadie la pago. */
     protected final Map<UUID, Confirmacion> banco = new ConcurrentHashMap<>();
 
+    /** El banco no contesta: cada consulta falla como una conexion que se corta. */
+    protected boolean bancoCaido;
+
     protected final AtomicInteger preguntas = new AtomicInteger();
     protected final ContextoSesion sistema = ContextoSesion.deSistema(
             UUID.fromString("00000000-0000-4000-8000-0000000000ee"),
@@ -67,6 +70,9 @@ abstract class BaseDeRecargaSinAcreditar extends BaseDeBilletera {
             @Override
             public Confirmacion consultar(UUID referencia) {
                 preguntas.incrementAndGet();
+                if (bancoCaido) {
+                    throw new IllegalStateException("el banco no contesta");
+                }
                 return banco.computeIfAbsent(
                         referencia,
                         r -> new Confirmacion(r, UUID.randomUUID(), Dinero.de("0.01", Moneda.BOB), "PENDIENTE", null));
