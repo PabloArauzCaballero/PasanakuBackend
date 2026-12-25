@@ -56,8 +56,9 @@ final class EventoDeInicio {
                 .toPlainString();
         List<Map<String, Object>> cupos = dsl.fetch(
                         """
-                        SELECT id, numero, participante_id FROM grupos.cupo
-                         WHERE grupo_id = ? AND estado = 'OCUPADO' ORDER BY numero
+                        SELECT c.id, c.numero, c.participante_id, p.usuario_id
+                          FROM grupos.cupo c JOIN grupos.participante p ON p.id = c.participante_id
+                         WHERE c.grupo_id = ? AND c.estado = 'OCUPADO' ORDER BY c.numero
                         """,
                         grupoId)
                 .map(c -> {
@@ -67,6 +68,8 @@ final class EventoDeInicio {
                     cupo.put(
                             "participanteId",
                             c.get("participante_id", UUID.class).toString());
+                    // A quien avisarle que el grupo se completo: notificaciones no puede preguntarlo.
+                    cupo.put("usuarioId", c.get("usuario_id", UUID.class).toString());
                     cupo.put("montoAporte", montoAporte);
                     return cupo;
                 });
@@ -86,6 +89,7 @@ final class EventoDeInicio {
                 periodo.get("fecha_entrega_prevista", LocalDate.class).toString());
         Map<String, Object> carga = new LinkedHashMap<>();
         carga.put("grupoId", grupoId.toString());
+        carga.put("grupoNombre", g.get("nombre", String.class));
         carga.put("moneda", g.get("moneda", String.class).trim());
         carga.put("cuposTotales", ocupados);
         carga.put("iniciadoEn", ahora.toString());
