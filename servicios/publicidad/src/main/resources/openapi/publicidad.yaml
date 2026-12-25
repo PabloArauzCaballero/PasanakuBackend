@@ -109,10 +109,16 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 4.0.0
+  version: 4.1.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    4.1.0 (2026-12-25) · E8 · LIQUIDAR LA PUBLICIDAD (CU-114). COMPATIBLE EN FORMA: ningun campo cambia. `liquidarPeriodo` solo
+    acepta un mes terminado y existente (AP-CU114-04 y 05), en la moneda de la cuenta (06); rechaza `cuentaPorCobrarId` con
+    valor (07: la cuenta la abre erp al consumir la factura) y un comprobante ya usado (08) o que no coincide en importe,
+    moneda o estado (09). `crearCampana` y `aprobarCampana` rechazan una moneda distinta a la de la cuenta (AP-CU111-05).
 
 
     4.0.0 (2026-12-25) · MARKETPLACE E3 (CU-139, CU-140, CU-147, CU-167, CU-168, CU-169). INCOMPATIBLE en una operacion:
