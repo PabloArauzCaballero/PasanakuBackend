@@ -1,9 +1,9 @@
 # Las condiciones del pase, con evidencia comprobada
 
-Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 43 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8`, `main` = `38e5fe977`.
+Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 45 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8`, `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 43: 1 cerrada, 5 preparadas, 37 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 45: 1 cerrada, 5 preparadas, 39 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -38,7 +38,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 27 | Representantes de negocio activos sin rol | Abierta | Consulta en la descripción de #977 y en la guía, paso 3 | Operador, E3 | TEST |
 | 28 | La comisión devengada entra al mayor | Abierta | Según la matriz de E15; no lo reproduje | E15 | TEST |
 | 29 | Un mes cerrado no acepta asientos | Abierta | Según la matriz de E15; no lo reproduje | E15 | TEST |
-| 30 | `CONSUMO_DE_SOCIOS_HABILITADO` encendido | Abierta | La omisión del compose de TEST es `false` (línea 860). E15 la pasa a `true` y agrega la guardia de arranque; hasta entonces hay que cargarla | E15, operador | TEST |
+| 30 | `CONSUMO_DE_SOCIOS_HABILITADO` encendido | Abierta | E15 pasa la omisión a `true` y agrega la guardia (`-h6`, `dcad30394`, sin revisar). Si en Coolify hay un `false` cargado, hay que quitarlo antes | E15, operador | TEST |
 | 31 | Tras una entrega, la billetera del grupo coincide con el mayor | Abierta | Arreglo de E15 en su rama `-h4`. Su consulta de grupos que discrepan corre sobre el esquema de hoy: la probé, sin escribir nada | E15, operador | TEST |
 | 32 | A `test` no llega #989 sin el PR chico de E14 (#1013) | Abierta | #989 ya está en `dev` (`19f4dba49`). #1013 todavía no: mientras tanto, este `dev` no puede ir a `test` | E14, D1 | TEST |
 | 33 | Recuperar la clave sin haber ingresado | Abierta | E17 no publicó rama todavía | E17 | TEST |
@@ -51,7 +51,9 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 40 | Pagar una cuota sin saldo suficiente no responde «pagado» | Abierta | Asignada a E1; no lo reproduje | E1 | TEST |
 | 41 | El dueño del esquema tiene `BYPASSRLS` o es superusuario | Preparada | Ensayado: con un dueño común sin `BYPASSRLS` las semillas ya fallan en `dev`; con `BYPASSRLS` y **sin** superusuario entra todo, E13 incluido, y se asignan roles. Falta mirar el servidor (guía, paso 2-B) | Operador, E13 | TEST y producción |
 | 42 | La devolución a quien deja un grupo se paga de verdad | Abierta | Lo informó T1; no lo reproduje. Falta la consulta de las ya anunciadas | E11 | TEST |
-| 43 | `crear-topicos.sh` crea la cola de error de todos los oyentes | Abierta | Según la orquestadora hoy no ve tres. Falta contarlo en el ensayo | T1, D1 | TEST |
+| 43 | `crear-topicos.sh` crea la cola de error de todos los oyentes | Abierta | T1 lo reprodujo y tiene el arreglo sin PR. La guía crea los canales antes de los servicios (paso 5-B) | T1 | TEST |
+| 44 | Una cuenta suspendida puede pagar sus cuotas | Abierta | No lo reproduje | E17 | TEST |
+| 45 | Un reverso que dejaría a alguien en negativo queda pendiente y visible en Tesorería | Abierta | No lo reproduje | E6 | TEST |
 
 ## Fuera de la lista, y también frena
 

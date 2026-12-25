@@ -102,11 +102,24 @@ Tiene que salir: `0` en todas, `asientos=true socios=true`, y `2` personas de co
 | Tarifas cargadas | **Parar** y avisar: no se carga ninguna antes del arreglo de comisiones |
 
 - `asientos=false`: borrar esa variable en Coolify. Con `false` las entregas quedan sin asiento.
-- `socios=false` o vacío: **avisar a la orquestadora con el valor exacto** y cargar `true`. Las compras y los retiros de negocios hechos
-  hasta ahora pueden no tener asiento.
+- `socios=false`: **borrar esa variable en Coolify, o ponerla en `true`, antes de desplegar.** Con el código nuevo y `false`, el servicio de dinero
+  no arranca. Avisar a la orquestadora que estaba apagada: hay compras y retiros de negocios sin asiento. Contarlos así, antes y un día después del
+  pase; si después del pase quedan, avisar a E15:
+
+  ```bash
+  sql <<'Q'
+SELECT t.tipo, count(*) FROM nucleo_financiero.transaccion_billetera t
+ WHERE t.asiento_contable_id IS NULL AND t.estado IN ('APLICADA','REVERSADA')
+   AND EXISTS (SELECT 1 FROM nucleo_financiero.movimiento_billetera m JOIN nucleo_financiero.cuenta_billetera b ON b.id = m.cuenta_billetera_id
+                WHERE m.transaccion_id = t.id AND b.tipo = 'SOCIO_COMERCIAL')
+   AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.asiento_contable a WHERE a.origen_id = t.id) GROUP BY 1;
+Q
+  ```
+
+  Los reversos pueden aparecer aunque estén bien.
 - Menos de 2 personas de contabilidad: seguir y avisar. Una sola no puede crear y aprobar una orden de compra.
 
-**Grupos con plata que ya se entregó.** Guardar el resultado antes del pase, porque después un trabajo automático lo corrige:
+**Grupos con plata que ya se entregó.** Guardar el resultado antes del pase. Incluye las coberturas del fondo:
 
 ```bash
 git -C repo fetch -q origin claude/e15-contabilidad-extracto-20261225-h4
@@ -114,7 +127,17 @@ git -C repo fetch -q origin claude/e15-contabilidad-extracto-20261225-h4
 ```
 
 Tiene que salir: tres listas, cada una con su cantidad de filas, y `ROLLBACK` al final. Si hay filas, seguir y avisar **cuántas**. No copiar el
-archivo a un chat ni al repositorio: tiene importes.
+archivo a un chat ni al repositorio: tiene importes. Contabilidad lo revisa después del pase (paso 8-B).
+
+**Reembolsos que figuran pagados y no volvieron a ninguna billetera:**
+
+```bash
+git -C repo fetch -q origin claude/e15-contabilidad-extracto-20261225-h7
+( umask 077; git -C repo show FETCH_HEAD:despliegue/diagnosticos/reembolsos_ejecutados_sin_devolver.sql | sql -X > respaldos/reembolsos-antes-del-pase.txt ); tail -4 respaldos/reembolsos-antes-del-pase.txt
+```
+
+Tiene que salir: `(0 rows)` y `ROLLBACK`. Si hay filas, el pase sigue, pero **avisar cuántas son, sin importes**: el código nuevo no las arregla solo y E15
+prepara cómo devolverlas. Un reembolso de los últimos minutos puede estar en camino. Este archivo tampoco se copia.
 
 **Personas que pidieron irse de un grupo y siguen activas** (consulta de T1):
 
@@ -191,8 +214,20 @@ git -C /opt/aportaya/repo fetch -q origin test
 git -C /opt/aportaya/repo show FETCH_HEAD:despliegue/diagnosticos/personas_con_permisos_incompatibles.sql | sql -X
 ```
 
-Tiene que salir: ninguna persona. Si sale alguna, avisar antes de seguir: podría quedar sin acceso. Confirmar también que al menos un
+Tiene que salir: ninguna persona, y `t` en la línea `S4`. Si `S4` dice `f`, **parar**: falta el permiso del paso 2-B. Si sale alguna, avisar antes de seguir: podría quedar sin acceso. Confirmar también que al menos un
 administrador puede entrar. Si el archivo no existe, esa parte no entró en este pase y se saltea.
+
+## Paso 5-B · Crear los canales de mensajes nuevos
+
+Van **antes** de los servicios. Si falta la cola de error de un canal, un solo mensaje ilegible lo deja detenido.
+
+```bash
+rm -rf /opt/aportaya/pase-nuevo && mkdir /opt/aportaya/pase-nuevo
+git -C /opt/aportaya/repo archive FETCH_HEAD | tar -x -C /opt/aportaya/pase-nuevo
+bash /opt/aportaya/pase-nuevo/despliegue/host/crear-topicos.sh aportaya-kafka
+```
+
+Tiene que salir la misma cantidad dos veces: `existentes: N de N`. Tarda unos siete minutos, y se puede repetir.
 
 ## Paso 6 · Construir y desplegar
 
@@ -206,15 +241,7 @@ ya lo pone el despliegue, no hay que hacer nada.
 Si dice `SIN DESPLEGAR`: **no abrir el gateway**. La base ya puede tener el esquema nuevo y el código viejo falla con él. Corregir
 la causa y repetir, o volver atrás.
 
-Después, los canales de mensajes entre servicios:
-
-```bash
-bash /opt/aportaya/repo/despliegue/host/crear-topicos.sh
-```
-
-Tiene que salir la misma cantidad dos veces: `existentes: N de N`. Tarda unos cuatro minutos.
-
-Y la consulta de fondos de garantía, que no cambia nada:
+Después, la consulta de fondos de garantía, que no cambia nada:
 
 ```bash
 sql -X < /opt/aportaya/repo/despliegue/diagnosticos/fondos_con_recargo_ya_devuelto.sql
@@ -264,6 +291,14 @@ curl -s -o /dev/null -w '%{http_code} sin sesion\n' https://api.$B/api/v1/usuari
 
 Tiene que salir: nada en la primera línea (esperar hasta 10 minutos), cuatro `200` y un `401`.
 
+Y que ningún canal se quede sin cola de error:
+
+```bash
+for s in conversaciones notificaciones; do docker logs "$(docker ps --format '{{.Names}}' | grep "^$s-" | head -1)" 2>&1 | grep -c 'cola(s) muerta(s)'; done
+```
+
+Tiene que salir: `0` dos veces.
+
 **Que todo esté en verde no alcanza.** Con las cuentas de prueba `SINT-E2E-*`, desde la app y el backoffice:
 
 - [ ] Entrar, y ver el saldo.
@@ -283,6 +318,12 @@ systemctl start aportaya-vigia.timer 2>/dev/null; systemctl list-timers 'aportay
 ```
 
 Guardar el respaldo hasta que la orquestadora diga que se puede borrar.
+
+## Paso 8-B · Completar las billeteras de los grupos (cuando Contabilidad lo apruebe)
+
+`COMPLETAR_BILLETERAS_HABILITADO` viene en `false` y **no se toca durante el pase**. Orden: Contabilidad revisa `respaldos/grupos-antes-del-pase.txt`, da su
+visto bueno, y recién entonces se pone en `true` en Coolify. Mientras siga en `false`, un grupo con una cobertura vieja sin mover puede quedar con su
+próxima entrega en reintento: no es una falla del pase.
 
 ## Paso 9 · Quitar el código por correo de los operadores (otro día)
 
@@ -346,7 +387,7 @@ Medido en Docker, en una máquina de 4 núcleos, con una base chica y sintética
 | Construcción de imágenes, que también es corte | No la medí en el servidor. Reservar al menos 1 hora |
 | Vuelta atrás | 3 minutos 1 segundo, con las imágenes viejas ya construidas. Si hay que reconstruirlas, se suma ese tiempo |
 
-**Faltan tres consultas para el paso 3:** reembolsos marcados sin mover plata (E15), devoluciones de retiro anunciadas y no pagadas (E11) y
+**Faltan dos consultas para el paso 3:** devoluciones de retiro anunciadas y no pagadas (E11) y
 cuentas con datos de registro mal cargados (E17). Se suman antes del pase.
 
 **No ensayado:** el servidor, Coolify, Traefik, los certificados, los guiones del servidor que no están en el repositorio, el portal y

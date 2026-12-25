@@ -1,8 +1,8 @@
 # Reporte — Preparar los pases a `test` y a `main` (D1)
 
-> **AVANCE: 24 / 29 — 82,8 %.** Hoy no se puede fusionar: 37 de las 42 condiciones siguen abiertas.
+> **AVANCE: 25 / 30 — 83,3 %.** Hoy no se puede fusionar: 39 de las 45 condiciones siguen abiertas.
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/d1-pases-20261225` (esto), `-h2` (#1010), `-h3` (#1014)
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/d1-pases-20261225` (esto), `-h2` (#1010), `-h3` (#1014), `-h4` (#1018), `-h5` (#1021), `-h7` (#1024)
 - Peldaño: `VERIFIED` en Docker para `test` 5b391ffd8 → `dev` d3d7f9ca5. **Nada se comprobó en un servidor.** Se repite con el `dev` final.
 
 ## Completado
@@ -12,6 +12,7 @@
 | H2.S1 | Datos: 0 filas perdidas, 0 columnas borradas, 0 deriva en 11.813 objetos, segunda pasada sin cambios, 17.000 = 17.000 | `ensayo/datos.sh` | PASS, `evidencia/ensayo-datos-d3d7f9ca5.txt` |
 | H2.S2 | 17 servicios y Kong sanos después del pase; vuelta atrás completa; tiempos | `ensayo/stack.sh` | PASS en la segunda corrida, `evidencia/ensayo-pase-d3d7f9ca5.txt` |
 | H3.S1 | Variables y guía única | consultas de la guía corridas sobre la base vieja | PASS |
+| H3.S2.M11 | Prueba intermitente `accesibilidad-teclado` (#1024): el botón de ayuda llega tarde y la prueba no lo esperaba | navegador retrasado 1,5 s | PASS: antes 3 de 3 mal, después 5 de 5 bien; sin revisar por R4 |
 | H3.S2.M1 | Landing sin datos falsos y publicación a mano (#1010) | capturas en 360, 768 y 1440, dos temas | PASS; sin revisar por R4 |
 | H3.S2.M2 | Los 13 avisos contra las excepciones | `api.osv.dev` y búsqueda en el código | PASS |
 | H3.S2.M3 | TEST ofrece «Simular carga» (#1014) | `probar_reconstruir.sh` | 37 bien, 0 fallos; sin revisar |

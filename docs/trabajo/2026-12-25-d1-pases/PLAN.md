@@ -68,6 +68,7 @@
 | H3.S2.M8 | Causa del reinicio de PostgreSQL | causa demostrada | reproducirlo | HECHO |
 | H3.S2.M9 | Dueño del esquema sin superusuario | los dos casos ensayados | con y sin `BYPASSRLS` | HECHO |
 | H3.S2.M10 | Kafka 4.2.2 con los 17 servicios, y PR preparado sin abrir | 17 sanos y mensajes conservados | ensayo sobre el stack | TODO |
+| H3.S2.M11 | Prueba intermitente `accesibilidad-teclado` del sitio público (#1024) | falla reproducida a voluntad y corregida sin reintentos ni plazos | navegador retrasado 1,5 s: antes 3 de 3 mal, después 5 de 5 bien | HECHO |
 
 ## H4 — Pases abiertos
 **CA:** Dado el aviso de la orquestadora, cuando se abre cada PR, entonces no tiene conflictos y su CI está en verde.
