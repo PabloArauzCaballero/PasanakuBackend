@@ -2,11 +2,13 @@ package bo.aportaya.publicidad.socios.web;
 
 import bo.aportaya.publicidad.socios.aplicacion.ExpedientesDeSocio;
 import bo.aportaya.publicidad.socios.dominio.BeneficiarioFinal.Criterio;
+import bo.aportaya.publicidad.socios.dominio.ControlEnListas;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.DatosDelNegocio;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Documento;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Ficha;
 import bo.aportaya.publicidad.socios.dominio.PaqueteDeSocio;
 import bo.aportaya.publicidad.web.generado.modelo.BeneficiarioFinal;
+import bo.aportaya.publicidad.web.generado.modelo.CoincidenciaDelExpediente;
 import bo.aportaya.publicidad.web.generado.modelo.CriterioDeBeneficiario;
 import bo.aportaya.publicidad.web.generado.modelo.DocumentoDeSocio;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaBeneficiariosFinales;
@@ -34,6 +36,21 @@ public final class MapeoDeExpedientes {
     public static final String NOMBRE_NO_DISPONIBLE = "Nombre no disponible";
 
     private MapeoDeExpedientes() {}
+
+    private static CoincidenciaDelExpediente coincidencia(ControlEnListas c) {
+        return new CoincidenciaDelExpediente(
+                        c.cribadoId(),
+                        c.delNegocio()
+                                ? CoincidenciaDelExpediente.SobreEnum.NEGOCIO
+                                : CoincidenciaDelExpediente.SobreEnum.BENEFICIARIO,
+                        c.nombre(),
+                        CoincidenciaDelExpediente.EstadoEnum.fromValue(
+                                c.estado().name()),
+                        c.vigente(),
+                        c.hechoEn())
+                .resueltaEn(c.resueltoEn())
+                .liberadaEn(c.liberadoEn());
+    }
 
     public static ExpedienteDeSocio expediente(ExpedientesDeSocio.Vista v) {
         Ficha f = v.ficha();
@@ -67,6 +84,9 @@ public final class MapeoDeExpedientes {
                         .map(MapeoDeExpedientes::beneficiario)
                         .toList())
                 .listasSimuladas(v.listasSimuladas())
+                .coincidencias(v.controles().stream()
+                        .map(MapeoDeExpedientes::coincidencia)
+                        .toList())
                 .resueltoEn(f.resueltoEn());
         if (f.representanteLegalId() != null) {
             salida.representanteLegal(new ExpedienteDeSocioRepresentanteLegal(

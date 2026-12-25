@@ -116,7 +116,7 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 3.0.0   # 3.0.0 = E7 (CU-143): `evidencia` obligatoria en `resolverCribado`, cuatro ojos, `pedirDatosDeCribado` y `listasSimuladas` en `Cribado`. Sin convivencia: ninguna pantalla consumia la resolucion
+  version: 3.0.0   # 3.0.0 = E7 (CU-143): `evidencia` obligatoria en `resolverCribado`, cuatro ojos, `pedirDatosDeCribado`, `liberarCribado` y `listasSimuladas` en `Cribado`. Sin convivencia: ninguna pantalla consumia la resolucion
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -1195,7 +1195,8 @@ paths:
   #   AP-CU143-10  CRIBADO_YA_RESUELTO  · una coincidencia se resuelve una vez (R-UIF-14)
   #   AP-CU143-11  NADA_QUE_RESOLVER    · solo se resuelve una COINCIDENCIA_POTENCIAL
   #   AP-CU143-12  REPRESENTANTE_SIN_DATOS · con representante legal debe venir su nombre (422)
-  #   AP-CU143-15  INTERVINO_EN_EL_EXPEDIENTE · quien cargo o envio el expediente no resuelve su coincidencia (403, E7)
+  #   AP-CU143-15  INTERVINO_EN_EL_EXPEDIENTE · ni quien lo cargo o envio ni quien es parte del negocio (403, E7)
+  #   AP-CU143-16  NADA_QUE_LIBERAR     · solo se libera una confirmada, y una vez (409, E7)
   # =====================================================================================================
 
   /cribados:
@@ -1262,9 +1263,9 @@ paths:
       summary: El oficial de cumplimiento confirma o descarta una coincidencia potencial
       description: >-
         Solo COINCIDENCIA_POTENCIAL (otra → 409 AP-CU143-11), una sola vez (409 AP-CU143-10). Guarda quien y cuando
-        (R-UIF-14) y publica `cumplimiento.cribado_resuelto` por outbox con {cribadoId, referenciaId, resultado};
+        (R-UIF-14) y publica `cumplimiento.cribado_resuelto` por outbox con {cribadoId, referenciaId, resultado, resueltoPor};
         publicidad lo consume idempotente para mover el expediente. Prohibido avisarle a la contraparte del motivo
-        (deber de reserva). Cuatro ojos: quien abrio, cargo o envio el expediente no la resuelve (403 AP-CU143-15); si
+        (deber de reserva). Cuatro ojos: quien abrio, cargo o envio el expediente, o es dueno, representante o usuario del negocio, no la resuelve (403 AP-CU143-15); si
         publicidad no contesta quien intervino, 503 AP-CU143-08 y nada cambia.
       parameters:
         - { name: cribadoId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -1329,6 +1330,48 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '409':
           description: AP-CU143-10 CRIBADO_YA_RESUELTO · AP-CU143-11 NADA_QUE_RESOLVER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: No es el oficial · AP-CU143-15 INTERVINO_EN_EL_EXPEDIENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /cribados/{cribadoId}/liberacion:
+    post:
+      operationId: liberarCribado                 # CU-143 (3.0.0)
+      summary: El oficial levanta el freno de una coincidencia confirmada
+      description: >-
+        Una confirmada frena al negocio (R-PUB-35) aunque cambien sus duenos o su representante; solo esto lo libera. El
+        resultado sigue CONFIRMADA. Guarda quien, cuando y por que, y publica `cumplimiento.cribado_liberado` por outbox con
+        {cribadoId, referenciaId, liberadoPor}: el motivo no viaja. Mismos cuatro ojos que `resolverCribado`. Sin confirmar, o ya
+        liberada por otra persona → 409 AP-CU143-16.
+      parameters:
+        - { name: cribadoId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaLiberacionDeCribado' }
+      responses:
+        '200':
+          description: Liberada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cribado' }
+        '404': { description: No existe }
+        '503':
+          description: AP-CU143-08 DEPENDENCIA_NO_DISPONIBLE · publicidad no dijo quien intervino
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: AP-CU143-16 NADA_QUE_LIBERAR
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -2275,6 +2318,14 @@ components:
         listasSimuladas: { type: boolean, description: 'true = se cotejo contra registros inventados (TEST): no vale como control real' }
         resueltoEn: { type: [string, 'null'], format: date-time }
         creadoEn: { type: string, format: date-time }
+        liberadoEn: { type: [string, 'null'], format: date-time, description: 'Solo CONFIRMADA: cuando dejo de frenar al negocio' }
+    EntradaLiberacionDeCribado:
+      type: object
+      additionalProperties: false
+      required: [fundamento, evidencia]
+      properties:
+        fundamento: { type: string, minLength: 10, maxLength: 1000, description: Por que se libera; no viaja a publicidad }
+        evidencia: { type: string, minLength: 5, maxLength: 500, description: 'Que se reviso para decidir (documento, consulta, fecha)' }
     EntradaPedidoDeDatos:
       type: object
       additionalProperties: false

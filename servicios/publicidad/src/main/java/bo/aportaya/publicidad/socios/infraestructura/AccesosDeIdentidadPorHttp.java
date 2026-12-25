@@ -166,7 +166,8 @@ public class AccesosDeIdentidadPorHttp implements AccesosDeIdentidad {
                 EstadoDeAcceso.valueOf(obligatorio(p, "estadoDeAcceso")),
                 p.hasNonNull("invitacionVenceEn")
                         ? OffsetDateTime.parse(p.path("invitacionVenceEn").asText())
-                        : null);
+                        : null,
+                p.path("personalInterno").asBoolean(false));
     }
 
     private static String obligatorio(JsonNode p, String campo) {

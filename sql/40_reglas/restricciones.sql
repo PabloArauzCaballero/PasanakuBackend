@@ -1955,6 +1955,7 @@ ALTER TABLE oficial_cumplimiento
 ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_resuelto;
 ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_persona;
 ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_coincidencias_resultado;
+ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_liberado;
 ALTER TABLE cumplimiento.cribado_contraparte
   ADD CONSTRAINT ck_cribado_contraparte_resuelto CHECK (
         resultado NOT IN ('CONFIRMADA', 'DESCARTADA')
@@ -1963,7 +1964,11 @@ ALTER TABLE cumplimiento.cribado_contraparte
         tipo_contraparte <> 'PERSONA_NATURAL' OR usuario_id IS NOT NULL),
   -- sin coincidencias <=> SIN_COINCIDENCIA: un resultado limpio con coincidencias es un resultado mentido (H6 de R0 #620)
   ADD CONSTRAINT ck_cribado_contraparte_coincidencias_resultado CHECK (
-        (resultado = 'SIN_COINCIDENCIA') = (coincidencias = 0));
+        (resultado = 'SIN_COINCIDENCIA') = (coincidencias = 0)),
+  ADD CONSTRAINT ck_cribado_contraparte_liberado CHECK (
+        (liberado_en IS NULL AND liberado_por IS NULL AND motivo_liberacion IS NULL)
+     OR (liberado_en IS NOT NULL AND liberado_por IS NOT NULL AND length(trim(motivo_liberacion)) >= 10
+         AND resultado = 'CONFIRMADA'));
 
 -- R-UIF-14 · la decision de cumplimiento no se reescribe (H6 de R0 #620; regla 90.2.7): la unica
 -- transicion es COINCIDENCIA_POTENCIAL -> CONFIRMADA | DESCARTADA, con quien y cuando (el CHECK de
@@ -1971,6 +1976,12 @@ ALTER TABLE cumplimiento.cribado_contraparte
 -- corrige con un cribado nuevo, que deja rastro.
 CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_cribado_transicion() RETURNS trigger AS $$
 BEGIN
+  -- E7: liberar no cambia el resultado. La coincidencia sigue confirmada; se levanta el freno, una vez y con motivo.
+  IF OLD.resultado = 'CONFIRMADA' AND OLD.liberado_en IS NULL AND NEW.liberado_en IS NOT NULL
+     AND (to_jsonb(NEW) - 'liberado_por' - 'liberado_en' - 'motivo_liberacion')
+       = (to_jsonb(OLD) - 'liberado_por' - 'liberado_en' - 'motivo_liberacion') THEN
+    RETURN NEW;
+  END IF;
   IF OLD.resultado <> 'COINCIDENCIA_POTENCIAL' THEN
     RAISE EXCEPTION 'R-UIF-14: el cribado % ya esta %; no cambia mas', OLD.id, OLD.resultado;
   END IF;
@@ -5131,6 +5142,146 @@ CREATE CONSTRAINT TRIGGER tg_beneficiario_final_socio_suma
   AFTER INSERT OR UPDATE ON publicidad.beneficiario_final_socio DEFERRABLE INITIALLY DEFERRED
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_beneficiarios_suman_cien();
 
+-- R-PUB-35 · quien es parte del negocio (E7, CU-143): su representante legal, el de hoy o el de un control anterior; quien
+-- tiene un vinculo activo; y quien se supo que es su dueno, aunque despues se haya declarado a otro.
+CREATE OR REPLACE FUNCTION publicidad.es_parte_del_negocio(p_socio UUID, p_usuario UUID) RETURNS BOOLEAN AS $$
+  SELECT EXISTS (SELECT 1 FROM publicidad.socio_comercial s
+                  WHERE s.id = p_socio AND s.representante_legal_id = p_usuario)
+      OR EXISTS (SELECT 1 FROM publicidad.cribado_de_socio c
+                  WHERE c.socio_comercial_id = p_socio AND c.representante_id = p_usuario)
+      OR EXISTS (SELECT 1 FROM publicidad.representante_socio_comercial r
+                  WHERE r.socio_comercial_id = p_socio AND r.usuario_id = p_usuario AND r.estado = 'ACTIVO')
+      OR EXISTS (SELECT 1 FROM publicidad.beneficiario_final_socio b
+                  WHERE b.socio_comercial_id = p_socio AND b.usuario_dueno_id = p_usuario)
+$$ LANGUAGE sql STABLE;
+
+-- R-PUB-35 · un negocio con una coincidencia confirmada que cumplimiento no libero.
+CREATE OR REPLACE FUNCTION publicidad.negocio_frenado(p_socio UUID) RETURNS BOOLEAN AS $$
+  SELECT EXISTS (SELECT 1 FROM publicidad.cribado_de_socio c
+                  WHERE c.socio_comercial_id = p_socio AND c.resultado = 'CONFIRMADA' AND c.liberado_en IS NULL)
+$$ LANGUAGE sql STABLE PARALLEL SAFE;
+
+ALTER TABLE publicidad.cribado_de_socio DROP CONSTRAINT IF EXISTS ck_cribado_de_socio_liberado;
+ALTER TABLE publicidad.cribado_de_socio
+  ADD CONSTRAINT ck_cribado_de_socio_liberado CHECK (
+      (liberado_en IS NULL AND liberado_por IS NULL)
+   OR (liberado_en IS NOT NULL AND liberado_por IS NOT NULL AND resultado = 'CONFIRMADA'));
+
+CREATE INDEX IF NOT EXISTS ix_cribado_de_socio_abiertos
+  ON publicidad.cribado_de_socio (creado_en, cribado_id)
+  WHERE resultado = 'COINCIDENCIA_POTENCIAL' OR (resultado = 'CONFIRMADA' AND liberado_en IS NULL);
+
+-- Un control se resuelve una vez y se libera una vez; lo demas de la fila no cambia. Borrar, ningun servicio puede.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_cribado_de_socio_transicion() RETURNS trigger AS $$
+BEGIN
+  IF (to_jsonb(NEW) - 'resultado' - 'resuelto_por' - 'resuelto_en' - 'liberado_por' - 'liberado_en')
+     <> (to_jsonb(OLD) - 'resultado' - 'resuelto_por' - 'resuelto_en' - 'liberado_por' - 'liberado_en') THEN
+    RAISE EXCEPTION 'R-PUB-35: el control en listas % no se reescribe', OLD.cribado_id USING ERRCODE = 'check_violation';
+  END IF;
+  IF OLD.resultado = 'COINCIDENCIA_POTENCIAL' AND NEW.resultado IN ('CONFIRMADA', 'DESCARTADA')
+     AND NEW.resuelto_en IS NOT NULL AND NEW.liberado_en IS NULL THEN
+    IF publicidad.es_parte_del_negocio(OLD.socio_comercial_id, NEW.resuelto_por) THEN
+      RAISE EXCEPTION 'R-PUB-35: quien es parte del negocio no resuelve su coincidencia %', OLD.cribado_id
+        USING ERRCODE = 'check_violation';
+    END IF;
+  ELSIF OLD.resultado = 'CONFIRMADA' AND OLD.liberado_en IS NULL AND NEW.liberado_en IS NOT NULL
+     AND (NEW.resultado, NEW.resuelto_por, NEW.resuelto_en) IS NOT DISTINCT FROM (OLD.resultado, OLD.resuelto_por, OLD.resuelto_en) THEN
+    IF publicidad.es_parte_del_negocio(OLD.socio_comercial_id, NEW.liberado_por) THEN
+      RAISE EXCEPTION 'R-PUB-35: quien es parte del negocio no libera su coincidencia %', OLD.cribado_id
+        USING ERRCODE = 'check_violation';
+    END IF;
+  ELSE
+    RAISE EXCEPTION 'R-PUB-35: el control en listas % ya esta %; no cambia mas', OLD.cribado_id, OLD.resultado
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_cribado_de_socio_transicion ON publicidad.cribado_de_socio;
+CREATE TRIGGER tg_cribado_de_socio_transicion
+  BEFORE UPDATE ON publicidad.cribado_de_socio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_cribado_de_socio_transicion();
+
+-- Todo control que se apoya en el expediente o en un beneficiario queda en la lista, lo escriba quien lo escriba.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_anotar_cribado_del_expediente() RETURNS trigger AS $$
+BEGIN
+  IF NEW.cribado_id IS NOT NULL AND NEW.resultado_cribado IS NOT NULL THEN
+    INSERT INTO publicidad.cribado_de_socio
+        (socio_comercial_id, cribado_id, sobre, nombre, documento, representante_id, resultado, listas_simuladas, creado_en)
+    SELECT s.id, NEW.cribado_id, 'NEGOCIO', s.razon_social, s.numero_documento, s.representante_legal_id,
+           NEW.resultado_cribado, NEW.listas_simuladas, now()
+      FROM publicidad.socio_comercial s WHERE s.id = NEW.socio_comercial_id
+    ON CONFLICT DO NOTHING;
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_expediente_kyb_socio_anotar_cribado ON publicidad.expediente_kyb_socio;
+CREATE TRIGGER tg_expediente_kyb_socio_anotar_cribado
+  AFTER INSERT OR UPDATE ON publicidad.expediente_kyb_socio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_anotar_cribado_del_expediente();
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_anotar_cribado_del_beneficiario() RETURNS trigger AS $$
+BEGIN
+  IF NEW.cribado_id IS NOT NULL AND NEW.resultado_cribado IS NOT NULL THEN
+    INSERT INTO publicidad.cribado_de_socio
+        (socio_comercial_id, cribado_id, sobre, nombre, documento, resultado, listas_simuladas, creado_en)
+    VALUES (NEW.socio_comercial_id, NEW.cribado_id, 'BENEFICIARIO', NEW.nombre, NEW.documento, NEW.resultado_cribado,
+            NEW.listas_simuladas, now())
+    ON CONFLICT DO NOTHING;
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_beneficiario_final_socio_anotar_cribado ON publicidad.beneficiario_final_socio;
+CREATE TRIGGER tg_beneficiario_final_socio_anotar_cribado
+  AFTER INSERT OR UPDATE ON publicidad.beneficiario_final_socio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_anotar_cribado_del_beneficiario();
+
+-- Migracion: los controles de antes, tambien los que un cambio de dueno o de representante ya habia borrado del expediente.
+INSERT INTO publicidad.cribado_de_socio
+    (socio_comercial_id, cribado_id, sobre, nombre, documento, representante_id, resultado, listas_simuladas, resuelto_por,
+     resuelto_en, creado_en)
+SELECT s.id, c.id, CASE WHEN b.id IS NULL THEN 'NEGOCIO' ELSE 'BENEFICIARIO' END, coalesce(b.nombre, s.razon_social),
+       coalesce(b.documento, s.numero_documento), CASE WHEN b.id IS NULL THEN c.usuario_id END, c.resultado,
+       c.listas_simuladas, c.resuelto_por, c.resuelto_en, c.creado_en
+  FROM cumplimiento.cribado_contraparte c
+  JOIN publicidad.socio_comercial s ON s.id = c.referencia_id
+  LEFT JOIN LATERAL (SELECT x.id, x.nombre, x.documento FROM publicidad.beneficiario_final_socio x
+                      WHERE x.cribado_id = c.id ORDER BY x.declarado_en LIMIT 1) b ON TRUE
+ON CONFLICT DO NOTHING;
+
+-- La decision: ni frenado, ni con algo sin resolver, ni por alguien del negocio, ni por quien resolvio la coincidencia.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_expediente_sin_freno() RETURNS trigger AS $$
+BEGIN
+  IF NEW.resuelto_por IS NOT NULL AND NEW.resuelto_por IS DISTINCT FROM OLD.resuelto_por
+     AND publicidad.es_parte_del_negocio(NEW.socio_comercial_id, NEW.resuelto_por) THEN
+    RAISE EXCEPTION 'R-PUB-35: quien es parte del negocio no decide su expediente %', NEW.id
+      USING ERRCODE = 'check_violation';
+  END IF;
+  IF NEW.estado = 'APROBADO' AND OLD.estado IS DISTINCT FROM 'APROBADO' THEN
+    IF EXISTS (SELECT 1 FROM publicidad.cribado_de_socio c
+                WHERE c.socio_comercial_id = NEW.socio_comercial_id
+                  AND (c.resultado = 'COINCIDENCIA_POTENCIAL'
+                       OR (c.resultado = 'CONFIRMADA' AND c.liberado_en IS NULL))) THEN
+      RAISE EXCEPTION 'R-PUB-35: el expediente % tiene una coincidencia sin resolver o sin liberar', NEW.id
+        USING ERRCODE = 'check_violation';
+    END IF;
+    IF EXISTS (SELECT 1 FROM publicidad.cribado_de_socio c
+                WHERE c.socio_comercial_id = NEW.socio_comercial_id
+                  AND NEW.resuelto_por IN (c.resuelto_por, c.liberado_por)) THEN
+      RAISE EXCEPTION 'R-PUB-35: quien resolvio una coincidencia del expediente % no lo aprueba', NEW.id
+        USING ERRCODE = 'check_violation';
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_expediente_kyb_socio_sin_freno ON publicidad.expediente_kyb_socio;
+CREATE TRIGGER tg_expediente_kyb_socio_sin_freno
+  BEFORE UPDATE ON publicidad.expediente_kyb_socio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_expediente_sin_freno();
+
 -- R-PUB-17 · sucursales (E3, CU-168): WGS 84 dentro de rango (RFC 7946 §4), horario en lista y nombre unico por negocio.
 ALTER TABLE publicidad.sucursal_socio DROP CONSTRAINT IF EXISTS ck_sucursal_socio_ubicacion;
 ALTER TABLE publicidad.sucursal_socio DROP CONSTRAINT IF EXISTS ck_sucursal_socio_horario;
@@ -5204,6 +5355,7 @@ CREATE TRIGGER tg_sucursal_usuario_socio_mismo_socio
 CREATE OR REPLACE FUNCTION publicidad.socio_verificado(p_socio UUID) RETURNS BOOLEAN AS $$
   SELECT EXISTS (SELECT 1 FROM publicidad.expediente_kyb_socio e
                   WHERE e.socio_comercial_id = p_socio AND e.estado = 'APROBADO')
+     AND NOT publicidad.negocio_frenado(p_socio) -- R-PUB-35 (E7): frenado por cumplimiento, no vende
 $$ LANGUAGE sql STABLE PARALLEL SAFE;
 
 -- R-PUB-08 · cancelar primero deja su pedido escrito: con el pedido hecho, la entrega no se confirma (E3, CU-139).

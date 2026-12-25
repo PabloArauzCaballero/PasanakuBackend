@@ -1,0 +1,93 @@
+package bo.aportaya.publicidad.socios;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
+import bo.aportaya.plataforma.pruebas.web.Sesiones;
+import bo.aportaya.publicidad.socios.aplicacion.ExpedientesDeSocio;
+import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
+import bo.aportaya.publicidad.web.SociosController;
+import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+/**
+ * CU-143 (E7) · quien ve las coincidencias de un negocio y quien solo mira su ficha: el contrato HTTP y su matriz negativa.
+ * Datos SINTETICOS.
+ */
+@PruebaWeb(SociosController.class)
+class CoincidenciasDeSocioWebTest {
+
+    private static final UUID SOCIO = ExpedienteDeSocioWebTest.SOCIO;
+    private static final String OPERADOR = ExpedienteDeSocioWebTest.OPERADOR;
+
+    @Autowired
+    private MockMvc mvc;
+
+    @MockitoBean
+    private ExpedientesDeSocio expedientes;
+
+    @MockitoBean
+    private bo.aportaya.publicidad.socios.aplicacion.CoincidenciasDeSocio coincidencias;
+
+    @Test
+    @DisplayName(
+            "coincidencias: la bandeja es del oficial y la participación de cumplimiento; el resto 403, sin sesión 401, y el oficial mira la ficha sin poder cambiarla")
+    void coincidencias() throws Exception {
+        UUID cribado = UUID.randomUUID();
+        when(coincidencias.listar(org.mockito.ArgumentMatchers.anyBoolean(), any(), any(), any()))
+                .thenReturn(new bo.aportaya.publicidad.socios.aplicacion.CoincidenciasDeSocio.Pagina(
+                        List.of(new bo.aportaya.publicidad.socios.dominio.CoincidenciaDeSocio(
+                                cribado,
+                                SOCIO,
+                                "Comercio de prueba",
+                                false,
+                                "Persona Duena",
+                                "1000001",
+                                false,
+                                true,
+                                false,
+                                true,
+                                java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC))),
+                        java.util.Optional.empty()));
+        when(coincidencias.intervino(any(), any(), any())).thenReturn(true);
+        var oficial = Sesiones.como("OFICIAL_CUMPLIMIENTO");
+        var comercial = Sesiones.como(OPERADOR, "PUBLICIDAD_ANUNCIANTES");
+        String interna = "/socios/interno/" + SOCIO + "/participacion/" + UUID.randomUUID();
+        mvc.perform(get("/socios/coincidencias").with(oficial))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].sobre").value("BENEFICIARIO"))
+                .andExpect(jsonPath("$.items[0].estado").value("ESPERA_DATOS"))
+                .andExpect(jsonPath("$.items[0].documentoEnmascarado").value("***001"));
+        mvc.perform(get(interna).with(Sesiones.como("SERVICIO_CUMPLIMIENTO", "SERVICIO_CUMPLIMIENTO")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.intervino").value(true));
+        mvc.perform(get("/socios/coincidencias").with(comercial)).andExpect(status().isForbidden());
+        mvc.perform(get(interna).with(oficial)).andExpect(status().isForbidden());
+        mvc.perform(get(interna).with(Sesiones.como("SERVICIO_NUCLEO_FINANCIERO", "SERVICIO_NUCLEO_FINANCIERO")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/socios/coincidencias")).andExpect(status().isUnauthorized());
+        when(coincidencias.ver(any(), any())).thenThrow(ErrorDeSocio.noEncontrado());
+        mvc.perform(get("/socios/coincidencias/" + cribado).with(oficial)).andExpect(status().isNotFound());
+        mvc.perform(get("/socios/coincidencias/" + cribado).with(comercial)).andExpect(status().isForbidden());
+        mvc.perform(get("/socios/coincidencias/" + cribado)).andExpect(status().isUnauthorized());
+        when(expedientes.consultar(any(), any(), any())).thenReturn(VistaDeExpediente.vista());
+        mvc.perform(get("/socios/expedientes/" + SOCIO).with(oficial)).andExpect(status().isOk());
+        mvc.perform(post("/socios/expedientes/" + SOCIO + "/decision")
+                        .header("Idempotency-Key", UUID.randomUUID())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"decision\":\"APROBAR\",\"version\":3}")
+                        .with(oficial))
+                .andExpect(status().isForbidden());
+    }
+}

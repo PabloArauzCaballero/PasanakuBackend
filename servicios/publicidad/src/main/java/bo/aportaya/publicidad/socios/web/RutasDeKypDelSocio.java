@@ -52,10 +52,11 @@ public abstract class RutasDeKypDelSocio extends RutasDelPortalDelSocio {
 
     @Override
     @Permiso("OFICIAL_CUMPLIMIENTO")
-    public ResponseEntity<PaginaDeCoincidencias> listarCoincidenciasDeSocios(Integer limite, String cursor) {
+    public ResponseEntity<PaginaDeCoincidencias> listarCoincidenciasDeSocios(
+            Boolean frenan, Integer limite, String cursor) {
         Traza.marcarCasoDeUso("CU-143", "coincidencias");
-        return ResponseEntity.ok(
-                MapeoDeCoincidencias.pagina(coincidencias.getObject().pendientes(limite, cursor, sesion.actual())));
+        return ResponseEntity.ok(MapeoDeCoincidencias.pagina(
+                coincidencias.getObject().listar(Boolean.TRUE.equals(frenan), limite, cursor, sesion.actual())));
     }
 
     @Override

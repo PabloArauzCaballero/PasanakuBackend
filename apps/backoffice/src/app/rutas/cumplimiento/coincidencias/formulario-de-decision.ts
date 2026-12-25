@@ -6,14 +6,13 @@ import { Casilla } from '@aportaya/ui/casilla/casilla'
 import { DialogoDeConfirmacion } from '@aportaya/ui/dialogo-de-confirmacion/dialogo-de-confirmacion'
 import { GrupoRadio, type OpcionDeRadio } from '@aportaya/ui/grupo-radio/grupo-radio'
 import type { ErrorTraducido } from '../../../nucleo/errores'
-import { accionesDeCoincidencia, BORRADOR, DATOS, LARGO, problemasDe, rechazoDe, type Borrador, type CampoDeDecision, type DatoPedido, type Decision } from './dominio/coincidencias'
+import { accionesDeCoincidencia, BORRADOR, DATOS, DECISIONES, LARGO, problemasDe, rechazoDe, type Borrador, type CampoDeDecision, type EstadoDeCoincidencia, type DatoPedido, type Decision } from './dominio/coincidencias'
 import { textosCoincidencias } from './textos'
 
 const T = textosCoincidencias.decidir
-const DECISIONES = Object.keys(T.opciones) as Decision[]
 
 /**
- * CU-143 paso 6a · descartar, confirmar o pedir más datos. Descartar y confirmar no se deshacen y piden confirmación. Lo
+ * CU-143 paso 6a · descartar, confirmar o pedir más datos; una confirmada, liberarla. Descartar y confirmar no se deshacen y piden confirmación. Lo
  * escrito se conserva ante un fallo y cada falta se dice en su campo.
  */
 @Component({
@@ -23,10 +22,11 @@ const DECISIONES = Object.keys(T.opciones) as Decision[]
   styleUrl: './coincidencias.css',
   template: `
     <section class="tarjeta" aria-labelledby="t-decidir">
-      <h2 id="t-decidir">{{ t.titulo }}</h2>
+      <h2 id="t-decidir">{{ frenado() ? t.tituloDeFrenado : t.titulo }}</h2>
       @if (aviso(); as m) { <ap-alerta tono="error">{{ m }}</ap-alerta> }
       <form novalidate (submit)="$event.preventDefault(); revisar()">
-        <ap-grupo-radio [etiqueta]="t.pregunta" [opciones]="opciones" [elegido]="b().decision" (elegidoChange)="poner({ decision: $any($event) })" />
+        @if (frenado()) { <p class="nota">{{ t.explicacionDeFrenado }}</p> }
+        @else { <ap-grupo-radio [etiqueta]="t.pregunta" [opciones]="opciones" [elegido]="b().decision" (elegidoChange)="poner({ decision: $any($event) })" /> }
         @if (falta('decision')) { <p class="error" role="alert">{{ e.decision }}</p> }
         @if (b().decision === 'PEDIR_DATOS') {
           <fieldset [disabled]="enviando()">
@@ -50,6 +50,7 @@ const DECISIONES = Object.keys(T.opciones) as Decision[]
 })
 export class FormularioDeDecision {
   readonly cribadoId = input.required<string>()
+  readonly estado = input<EstadoDeCoincidencia>('POR_RESOLVER')
   readonly decidido = output<Decision>()
 
   private readonly acciones = accionesDeCoincidencia()
@@ -58,7 +59,10 @@ export class FormularioDeDecision {
   protected readonly datos = DATOS
   protected readonly largo = LARGO
   protected readonly opciones: OpcionDeRadio[] = DECISIONES.map((valor) => ({ valor, texto: T.opciones[valor] }))
-  protected readonly b = signal<Borrador>(BORRADOR)
+  private readonly borrador = signal<Borrador>(BORRADOR)
+  /** Una confirmada solo se libera: no hay nada que elegir. */
+  protected readonly frenado = computed(() => this.estado() === 'CONFIRMADA')
+  protected readonly b = computed<Borrador>(() => (this.frenado() ? { ...this.borrador(), decision: 'LIBERAR' } : this.borrador()))
   protected readonly intento = signal(false)
   protected readonly enviando = signal(false)
   protected readonly confirmando = signal(false)
@@ -66,10 +70,13 @@ export class FormularioDeDecision {
   private readonly problemas = computed(() => (this.intento() ? problemasDe(this.b()) : []))
   protected readonly falta = (campo: CampoDeDecision) => this.problemas().includes(campo)
   protected readonly textoDeEnviar = computed(() => (this.b().decision ? T.enviar[this.b().decision!] : T.guardar))
-  protected readonly confirmacion = computed(() => T.confirmar[this.b().decision === 'CONFIRMADA' ? 'CONFIRMADA' : 'DESCARTADA'])
+  protected readonly confirmacion = computed(() => {
+    const d = this.b().decision
+    return T.confirmar[d && d !== 'PEDIR_DATOS' ? d : 'DESCARTADA']
+  })
 
   protected poner(parte: Partial<Borrador>): void {
-    this.b.update((b) => ({ ...b, ...parte }))
+    this.borrador.update((b) => ({ ...b, ...parte }))
   }
   protected marcar(d: DatoPedido, si: boolean): void {
     const datos = new Set(this.b().datos)

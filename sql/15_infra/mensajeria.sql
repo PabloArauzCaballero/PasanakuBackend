@@ -323,6 +323,28 @@ CREATE TABLE IF NOT EXISTS cumplimiento.shedlock (
 );
 COMMENT ON TABLE cumplimiento.shedlock IS 'Bloqueo de trabajos programados entre replicas (ADR-018).';
 
+-- F1.L5.M09 · `Idempotency-Key` persistida: reserva, respuesta guardada y repeticion (plataforma/comun-web).
+-- Misma forma que nucleo_financiero.respuesta_idempotente; sin FK a usuario (referencia logica, regla 98.1).
+CREATE TABLE IF NOT EXISTS cumplimiento.respuesta_idempotente (
+  id                 UUID         NOT NULL DEFAULT gen_random_uuid(),
+  usuario_id         UUID         NOT NULL,
+  operacion          VARCHAR(40)  NOT NULL,
+  clave_idempotencia VARCHAR(100) NOT NULL,
+  hash_solicitud     VARCHAR(64)  NOT NULL,
+  codigo_http        SMALLINT     NOT NULL,
+  cuerpo_respuesta   JSONB        NOT NULL,
+  registrada_en      TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  expira_en          TIMESTAMPTZ  NOT NULL,
+  CONSTRAINT pk_cumplimiento_respidem PRIMARY KEY (id),
+  CONSTRAINT ck_cumplimiento_respidem_hash CHECK (length(hash_solicitud) = 64),
+  CONSTRAINT ck_cumplimiento_respidem_expira CHECK (expira_en > registrada_en),
+  CONSTRAINT ck_cumplimiento_respidem_http CHECK (codigo_http BETWEEN 100 AND 599)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cumplimiento_respidem_identidad
+  ON cumplimiento.respuesta_idempotente (usuario_id, clave_idempotencia, operacion);
+CREATE INDEX IF NOT EXISTS ix_cumplimiento_respidem_expira ON cumplimiento.respuesta_idempotente (expira_en);
+COMMENT ON TABLE cumplimiento.respuesta_idempotente IS 'Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).';
+
 -- ── entregas ──
 -- Outbox del servicio: se escribe en la MISMA transaccion del caso
 -- de uso; el relevo lo publica (UPDATE de estado, ADR-027/018).

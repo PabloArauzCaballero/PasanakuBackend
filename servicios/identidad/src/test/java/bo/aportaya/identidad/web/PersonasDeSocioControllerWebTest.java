@@ -85,7 +85,8 @@ class PersonasDeSocioControllerWebTest {
                 "a***@ejemplo.invalid",
                 "INTERMEDIO",
                 EstadoDeAcceso.INVITACION_VENCIDA,
-                null);
+                null,
+                false);
         when(personas.buscar(eq("ana@ejemplo.invalid"), any()))
                 .thenReturn(Optional.of(persona))
                 .thenReturn(Optional.empty());

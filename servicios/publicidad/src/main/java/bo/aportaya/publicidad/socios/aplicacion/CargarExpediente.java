@@ -10,6 +10,7 @@ import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Actuacion;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.DatosDelNegocio;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Ficha;
 import bo.aportaya.publicidad.socios.infraestructura.CargaDelExpedienteRepositorio;
+import bo.aportaya.publicidad.socios.infraestructura.ControlesEnListasRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ExpedienteKybRepositorio;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -29,11 +30,12 @@ public class CargarExpediente {
 
     /** Lo que otra persona resuelve en paralelo y no frena el aviso de que la carga termino. */
     private static final List<String> NO_SON_CARGA =
-            List.of("CRIBADO", "CRIBADO_BENEFICIARIOS", "CUENTA_BANCARIA_VERIFICADA");
+            List.of("CRIBADO", "CRIBADO_BENEFICIARIOS", "COINCIDENCIA_SIN_RESOLVER", "CUENTA_BANCARIA_VERIFICADA");
 
     private final TransaccionDeSocios tx;
     private final ExpedienteKybRepositorio expedientes;
     private final CargaDelExpedienteRepositorio carga;
+    private final ControlesEnListasRepositorio controles;
     private final ExpedientesDeSocio lectura;
     private final AccesosDeIdentidad identidad;
     private final ConfiguracionDeSocios config;
@@ -43,6 +45,7 @@ public class CargarExpediente {
             TransaccionDeSocios tx,
             ExpedienteKybRepositorio expedientes,
             CargaDelExpedienteRepositorio carga,
+            ControlesEnListasRepositorio controles,
             ExpedientesDeSocio lectura,
             AccesosDeIdentidad identidad,
             ConfiguracionDeSocios config,
@@ -50,6 +53,7 @@ public class CargarExpediente {
         this.tx = tx;
         this.expedientes = expedientes;
         this.carga = carga;
+        this.controles = controles;
         this.lectura = lectura;
         this.identidad = identidad;
         this.config = config;
@@ -93,6 +97,7 @@ public class CargarExpediente {
         tx.en(ctx, dsl -> {
             conVersion(dsl, socioId, version);
             expedientes.designarRepresentante(dsl, socioId, persona.usuarioId(), true, ahora());
+            controles.observarSiEstaFrenado(dsl, socioId, ahora());
             carga.anotar(dsl, socioId, ctx.usuarioId(), Actuacion.REPRESENTANTE, ahora());
             return null;
         });
@@ -158,6 +163,7 @@ public class CargarExpediente {
 
     private Persona porId(UUID usuarioId) {
         return identidad.consultar(List.of(usuarioId)).orElseThrow(CU143AltaDeSocioConKyb::dependenciaCaida).stream()
+                .filter(p -> !p.personalInterno()) // como por correo: no se confirma ni se designa a alguien del equipo
                 .findFirst()
                 .orElseThrow(ErrorDeSocio::noEncontrado); // el contrato: «el usuario no existe» → 404
     }

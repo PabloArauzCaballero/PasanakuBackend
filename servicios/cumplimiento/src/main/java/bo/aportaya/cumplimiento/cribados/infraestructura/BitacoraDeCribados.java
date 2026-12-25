@@ -55,6 +55,36 @@ public class BitacoraDeCribados {
                 ahora);
     }
 
+    /** E7 · el oficial levanto el freno de una confirmada: por que y que reviso, en la misma transaccion. */
+    public void liberacion(
+            DSLContext dsl,
+            UUID cribadoId,
+            String fundamento,
+            String evidencia,
+            ContextoSesion ctx,
+            OffsetDateTime ahora) {
+        dsl.execute(
+                """
+                INSERT INTO comun.bitacora_evento
+                    (id, entidad, entidad_id, accion, actor_usuario_id, actor_rol, origen, correlation_id,
+                     valor_anterior, valor_nuevo, motivo, fecha_hora)
+                VALUES (?, ?, ?, 'APROBACION', ?, ?, ?, ?,
+                        jsonb_build_object('frenaAlNegocio', true),
+                        jsonb_build_object('frenaAlNegocio', false, 'fundamento', ?::text, 'evidencia', ?::text),
+                        'R-UIF-14: el oficial libero una coincidencia confirmada', ?::timestamptz)
+                """,
+                UUID.randomUUID(),
+                ENTIDAD,
+                cribadoId,
+                actor(ctx),
+                ctx.rol(),
+                origen(ctx),
+                correlacion(ctx),
+                fundamento,
+                evidencia,
+                ahora);
+    }
+
     /** E7 · el oficial pidio mas datos: que pidio y por que, en la misma transaccion que el evento. */
     public void pedidoDeDatos(
             DSLContext dsl,

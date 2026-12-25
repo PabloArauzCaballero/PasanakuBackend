@@ -26,24 +26,29 @@ public class CU143DecidirCoincidencia {
     private final ParticipacionEnExpediente participacion;
     private final CU143ResolverCribado resolver;
     private final CU143PedirDatos pedirDatos;
+    private final CU143LiberarCribado liberar;
 
     public CU143DecidirCoincidencia(
             CU143ConsultarCribado consultar,
             ParticipacionEnExpediente participacion,
             CU143ResolverCribado resolver,
-            CU143PedirDatos pedirDatos) {
+            CU143PedirDatos pedirDatos,
+            CU143LiberarCribado liberar) {
         this.consultar = consultar;
         this.participacion = participacion;
         this.resolver = resolver;
         this.pedirDatos = pedirDatos;
+        this.liberar = liberar;
     }
 
-    /** 403: intervino en el expediente. */
+    /** 403: intervino en el expediente o es parte del negocio. */
     public static final class Intervino extends ErrorDeNegocio {
         private static final long serialVersionUID = 1L;
 
         public Intervino() {
-            super(INTERVINO, "Cargaste o enviaste este expediente: la coincidencia la resuelve otra persona.");
+            super(
+                    INTERVINO,
+                    "Cargaste este expediente o sos parte del negocio: la coincidencia la resuelve otra persona.");
         }
     }
 
@@ -67,6 +72,10 @@ public class CU143DecidirCoincidencia {
     public Optional<FichaDeCribado> pedirDatos(
             UUID cribadoId, List<String> datos, String fundamento, ContextoSesion ctx) {
         return siEsAjeno(cribadoId, ctx, () -> pedirDatos.ejecutar(cribadoId, datos, fundamento, ctx));
+    }
+
+    public Optional<FichaDeCribado> liberar(UUID cribadoId, String fundamento, String evidencia, ContextoSesion ctx) {
+        return siEsAjeno(cribadoId, ctx, () -> liberar.ejecutar(cribadoId, fundamento, evidencia, ctx));
     }
 
     private Optional<FichaDeCribado> siEsAjeno(

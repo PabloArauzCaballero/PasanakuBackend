@@ -33,6 +33,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/entrada_diligencia_docum
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_envio_reporte.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_generacion_reporte.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_incidente.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/entrada_liberacion_de_cribado.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_pedido_de_datos.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_pep.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_pep_beneficiarios_finales_inner.dart';

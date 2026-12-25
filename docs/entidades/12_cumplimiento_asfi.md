@@ -538,6 +538,9 @@ listas se consultaron.
 - `resuelto_en`: cuándo se resolvió.
 - `clave_idempotencia`: la clave del pedido; reintentar devuelve el mismo cribado.
 - `creado_en`: cuándo se cribó.
+- `liberado_por`: el oficial que levantó el freno de una coincidencia confirmada (R-UIF-14).
+- `liberado_en`: cuándo; vacío mientras el negocio sigue frenado.
+- `motivo_liberacion`: por qué. Solo lo ve cumplimiento.
 
 ---
 

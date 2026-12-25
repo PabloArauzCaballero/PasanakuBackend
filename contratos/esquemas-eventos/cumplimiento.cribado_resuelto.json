@@ -10,11 +10,15 @@
     "referenciaId": {
       "type": "string"
     },
+    "resueltoPor": {
+      "type": "string"
+    },
     "resultado": {}
   },
   "required": [
     "cribadoId",
     "referenciaId",
+    "resueltoPor",
     "resultado"
   ],
   "additionalProperties": false

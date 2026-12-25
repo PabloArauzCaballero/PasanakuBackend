@@ -353,7 +353,7 @@ def esquemas_de_servicio():
 # lee, inserta y actualiza: guardar la respuesta es un UPDATE de la fila reservada. RLS: la aplica `fn_seg_aplicar_rls`
 # por tener `usuario_id` (esta en la lista de visibles por titular).
 ESQUEMAS_CON_IDEMPOTENCIA = {
-    "transparencia", "notificaciones", "auditoria", "tarifas", "erp", "publicidad", "garantia", "entregas",
+    "transparencia", "notificaciones", "auditoria", "cumplimiento", "tarifas", "erp", "publicidad", "garantia", "entregas",
 }
 INFRA_IDEMPOTENCIA = {"respuesta_idempotente": ["codigo_http", "cuerpo_respuesta", "hash_solicitud",
                                                  "registrada_en", "expira_en"]}
@@ -831,6 +831,8 @@ POR_MODULO = {
     ("14", "categoria_id"): "categoria_comercial",
     # MKT Ola 2 (CU-143): el representante legal del socio es un usuario con KYC (M1).
     ("14", "representante_legal_id"): "usuario",
+    ("14", "representante_id"): "usuario",
+    ("14", "usuario_dueno_id"): "usuario",
 }
 
 ACTOR_A_USUARIO = re.compile(

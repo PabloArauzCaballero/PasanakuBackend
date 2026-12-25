@@ -23,17 +23,20 @@ import bo.aportaya.publicidad.socios.aplicacion.CribarExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.DocumentosDelExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.ExpedientesDeSocio;
 import bo.aportaya.publicidad.socios.aplicacion.LimitesDelPaquete;
+import bo.aportaya.publicidad.socios.aplicacion.PartesDelNegocio;
 import bo.aportaya.publicidad.socios.aplicacion.RolesDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.TransaccionDeSocios;
 import bo.aportaya.publicidad.socios.dominio.BeneficiarioFinal;
 import bo.aportaya.publicidad.socios.dominio.PermisoDelSocio;
 import bo.aportaya.publicidad.socios.infraestructura.BitacoraDelSocio;
 import bo.aportaya.publicidad.socios.infraestructura.CargaDelExpedienteRepositorio;
+import bo.aportaya.publicidad.socios.infraestructura.ControlesEnListasRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.DocumentosDelSocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ExpedienteKybRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ImportacionesRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.OpinionesDelSocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.PaquetesDeSocioRepositorio;
+import bo.aportaya.publicidad.socios.infraestructura.PartesDelNegocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ProductosDelSocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.RespuestaDeResenaTransitoria;
 import bo.aportaya.publicidad.socios.infraestructura.SucursalesDelSocio;
@@ -64,6 +67,8 @@ abstract class BaseDeSocios extends FixturaDeSocios {
     static ExpedienteKybRepositorio expedientesRepo;
     static RolesDelSocio roles;
     static final CargaDelExpedienteRepositorio cargaRepo = new CargaDelExpedienteRepositorio();
+    static final ControlesEnListasRepositorio controlesRepo = new ControlesEnListasRepositorio();
+    static final PartesDelNegocioRepositorio partesRepo = new PartesDelNegocioRepositorio();
     static final PaquetesDeSocioRepositorio paquetesRepo = new PaquetesDeSocioRepositorio();
     static final UUID GENERAL = UUID.fromString("e7000000-0000-4000-8000-000000000001");
     static DataSourceTransactionManager transacciones;
@@ -82,6 +87,7 @@ abstract class BaseDeSocios extends FixturaDeSocios {
     AsignarRolAVinculo asignarRol;
     CargarExpediente cargar;
     CribarExpediente cribar;
+    PartesDelNegocio partes;
     CU175PaquetesDeSocio cu175;
     CU146PerfilDelSocio cu146;
     CU147ProductosDelSocio cu147;
@@ -129,25 +135,38 @@ abstract class BaseDeSocios extends FixturaDeSocios {
         nucleo = new DoblesDeSocios.Nucleo();
         almacen = new DoblesDeSocios.Almacen();
         accesos = new DoblesDeSocios.Accesos(identidad);
-        expedientes = new ExpedientesDeSocio(tx, expedientesRepo, cargaRepo, paquetesRepo, accesos, nucleo, config);
-        cargar = new CargarExpediente(tx, expedientesRepo, cargaRepo, expedientes, accesos, config, Reloj.delSistema());
+        expedientes = new ExpedientesDeSocio(
+                tx, expedientesRepo, cargaRepo, controlesRepo, paquetesRepo, accesos, nucleo, config);
+        partes = new PartesDelNegocio(tx, partesRepo, accesos);
+        cargar = new CargarExpediente(
+                tx, expedientesRepo, cargaRepo, controlesRepo, expedientes, accesos, config, Reloj.delSistema());
         cribar = new CribarExpediente(
-                tx, expedientesRepo, cargaRepo, expedientes, accesos, cumplimiento, Reloj.delSistema());
+                tx, expedientesRepo, cargaRepo, controlesRepo, expedientes, accesos, cumplimiento, Reloj.delSistema());
         cu175 = new CU175PaquetesDeSocio(
                 tx,
                 roles,
                 paquetesRepo,
+                partesRepo,
                 new BitacoraDelSocio(),
                 new bo.aportaya.publicidad.socios.infraestructura.DifusionDeMiembrosRepositorio(),
                 Reloj.delSistema());
         cu143 = new CU143AltaDeSocioConKyb(
-                tx, expedientesRepo, expedientes, cargaRepo, nucleo, new Outbox("publicidad"), Reloj.delSistema());
+                tx,
+                expedientesRepo,
+                expedientes,
+                cargaRepo,
+                controlesRepo,
+                partes,
+                nucleo,
+                new Outbox("publicidad"),
+                Reloj.delSistema());
         documentos = new DocumentosDelExpediente(
                 tx, expedientesRepo, new DocumentosDelSocioRepositorio(), cargaRepo, almacen, Reloj.delSistema());
         var usuariosRepo = new UsuariosDelSocioRepositorio();
         var apoyo = new ApoyoDeUsuariosDelSocio(
                 roles,
                 usuariosRepo,
+                partesRepo,
                 accesos,
                 new LimitesDelPaquete(paquetesRepo),
                 new BitacoraDelSocio(),

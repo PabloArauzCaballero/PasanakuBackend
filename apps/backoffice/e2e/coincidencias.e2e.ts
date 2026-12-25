@@ -64,6 +64,12 @@ for (const [nombre, width, height] of [['movil', 360, 800], ['tablet', 768, 1024
       await expect(page.getByText('Elegí al menos un dato.')).toBeVisible()
       await page.evaluate(() => window.scrollTo(0, 0))
       await foto('decidir')
+      await page.route(`**/api/v1/socios/coincidencias/${ID}`, (r) => r.fulfill({ json: { ...coincidencia, estado: 'CONFIRMADA' } }))
+      await navegarSinRecargar(page, '/cumplimiento/coincidencias')
+      await navegarSinRecargar(page, `/cumplimiento/coincidencias/${ID}`)
+      await expect(page.getByRole('heading', { name: 'Liberar al negocio' })).toBeVisible()
+      await page.evaluate(() => window.scrollTo(0, 0))
+      await foto('liberar')
     })
   }
 }

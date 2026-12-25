@@ -211,23 +211,6 @@ public class ExpedienteKybRepositorio {
                 representanteCribadoId);
     }
 
-    public int alResolverseCribado(DSLContext dsl, UUID cribadoId, String resultado, OffsetDateTime ahora) {
-        String estado =
-                "DESCARTADA".equals(resultado) || "SIN_COINCIDENCIA".equals(resultado) ? "EN_REVISION" : "OBSERVADO";
-        return dsl.execute(
-                """
-                UPDATE publicidad.expediente_kyb_socio
-                   SET resultado_cribado = ?,
-                       estado = CASE WHEN estado = 'OBSERVADO' AND motivo_decision IS NOT NULL THEN estado ELSE ? END,
-                       actualizado_en = ?::timestamptz
-                 WHERE cribado_id = ?::uuid AND estado NOT IN ('APROBADO', 'RECHAZADO')
-                """,
-                resultado,
-                estado,
-                ahora,
-                cribadoId);
-    }
-
     /**
      * La decision, con la precondicion en la escritura: no resuelto, otra persona que la que abrio, y quien decide no es
      * el representante legal del socio ni tiene un vinculo ACTIVO con el (cuatro ojos completo, R0-641 #5).
@@ -246,9 +229,7 @@ public class ExpedienteKybRepositorio {
                    AND NOT EXISTS (SELECT 1 FROM publicidad.socio_comercial s
                                     WHERE s.id = expediente_kyb_socio.socio_comercial_id
                                       AND s.representante_legal_id = ?::uuid FOR SHARE)
-                   AND NOT EXISTS (SELECT 1 FROM publicidad.representante_socio_comercial r
-                                    WHERE r.socio_comercial_id = expediente_kyb_socio.socio_comercial_id
-                                      AND r.usuario_id = ?::uuid AND r.estado = 'ACTIVO')
+                   AND NOT publicidad.es_parte_del_negocio(socio_comercial_id, ?::uuid)
                 """,
                         estado,
                         motivo,

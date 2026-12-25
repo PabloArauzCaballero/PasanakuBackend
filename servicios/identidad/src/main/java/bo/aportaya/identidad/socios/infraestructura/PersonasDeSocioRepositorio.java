@@ -32,7 +32,8 @@ public class PersonasDeSocioRepositorio {
                    AND EXISTS (SELECT 1 FROM identidad.credencial_acceso c WHERE c.usuario_id = u.id) AS puede_entrar,
                    (SELECT max(t.expira_en) FROM identidad.token_verificacion t
                      WHERE t.usuario_id = u.id AND t.proposito = 'INVITACION_SOCIO' AND t.estado IN ('EMITIDO', 'ENVIADO')
-                       AND t.expira_en > ?::timestamptz) AS vence_en
+                       AND t.expira_en > ?::timestamptz) AS vence_en,
+                   EXISTS (SELECT 1 FROM identidad.usuario_interno i WHERE i.usuario_id = u.id) AS interno
               FROM identidad.usuario u
              WHERE u.eliminado_en IS NULL
             """;
@@ -107,6 +108,7 @@ public class PersonasDeSocioRepositorio {
                 correo == null ? null : TokensDeCuentaRepositorio.enmascarar(correo),
                 f.get("nivel_kyc", String.class),
                 acceso,
-                acceso == EstadoDeAcceso.INVITACION_PENDIENTE ? vence : null);
+                acceso == EstadoDeAcceso.INVITACION_PENDIENTE ? vence : null,
+                f.get("interno", Boolean.class));
     }
 }

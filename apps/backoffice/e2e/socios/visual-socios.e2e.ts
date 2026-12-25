@@ -81,6 +81,11 @@ for (const v of VIEWPORTS) {
       await abrir('cuenta', 'Pendiente de verificación')
       await expect(page.getByText('Listas simuladas: no sirve como control real')).toBeVisible()
       await abrir('decision', /Todavía faltan datos o documentos/)
+      const confirmada = { cribadoId: 'c-9', sobre: 'BENEFICIARIO', nombre: 'Dueña Anterior Sintética', estado: 'CONFIRMADA', vigente: false, hechaEn: '2026-12-02T12:00:00Z', resueltaEn: '2026-12-03T12:00:00Z' }
+      estado.coincidencias = [confirmada]
+      await abrir('decision', 'Negocio frenado por Cumplimiento', 'paso-decision-frenado')
+      estado.coincidencias = [{ ...confirmada, estado: 'LIBERADA', liberadaEn: '2026-12-04T12:00:00Z' }]
+      await abrir('decision', 'Confirmada y liberada', 'paso-decision-liberado')
       await abrir('paquete', /cuando el expediente está aprobado/, 'paso-paquete-bloqueado')
       for (const tipo of ['MATRICULA_SEPREC', 'PODER_REPRESENTANTE']) estado.documentos.push({ ...estado.documentos[0]!, documentoId: tipo, tipo })
       Object.assign(estado, { estado: 'APROBADO', cribado: { cribadoId: 'c', resultado: 'SIN_COINCIDENCIA' }, beneficiarios: estado.beneficiarios.map((b) => ({ ...b, resultadoCribado: 'DESCARTADA' })), cuenta: { ...estado.cuenta, estadoVerificacion: 'VERIFICADO' } })

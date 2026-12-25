@@ -11,7 +11,8 @@ public record PersonaDeSocio(
         String correoEnmascarado,
         String nivelKyc,
         EstadoDeAcceso acceso,
-        OffsetDateTime invitacionVenceEn) {
+        OffsetDateTime invitacionVenceEn,
+        boolean personalInterno) {
 
     public enum EstadoDeAcceso {
         INVITACION_PENDIENTE,

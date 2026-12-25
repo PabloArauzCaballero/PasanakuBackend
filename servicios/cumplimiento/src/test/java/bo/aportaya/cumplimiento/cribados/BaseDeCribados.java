@@ -2,6 +2,7 @@ package bo.aportaya.cumplimiento.cribados;
 
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ConsultarCribado;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143CribarContraparte;
+import bo.aportaya.cumplimiento.cribados.aplicacion.CU143LiberarCribado;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143PedirDatos;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ResolverCribado;
 import bo.aportaya.cumplimiento.cribados.dominio.FichaDeCribado;
@@ -43,6 +44,7 @@ abstract class BaseDeCribados {
     static CU143ConsultarCribado consultar;
     static CU143ResolverCribado resolver;
     static CU143PedirDatos pedirDatos;
+    static CU143LiberarCribado liberar;
 
     @BeforeAll
     static void armar() {
@@ -66,6 +68,7 @@ abstract class BaseDeCribados {
                 0.9);
         BitacoraDeCribados bitacora = new BitacoraDeCribados();
         pedirDatos = new CU143PedirDatos(datos, repositorio, bitacora, new Outbox("cumplimiento"), Reloj.delSistema());
+        liberar = new CU143LiberarCribado(datos, repositorio, bitacora, new Outbox("cumplimiento"), Reloj.delSistema());
         consultar = new CU143ConsultarCribado(datos, repositorio, bitacora, Reloj.delSistema());
         resolver =
                 new CU143ResolverCribado(datos, repositorio, bitacora, new Outbox("cumplimiento"), Reloj.delSistema());

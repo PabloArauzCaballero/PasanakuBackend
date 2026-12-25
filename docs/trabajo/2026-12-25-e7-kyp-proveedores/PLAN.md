@@ -198,6 +198,19 @@ aceptan lo que los servicios reales rechazan (C3, C6).
 
 M7 de H5.S3 se destrabó con la decisión D10: BASICO, el nivel que kyc otorga.
 
+### H5.S7 — Freno por coincidencia y quién es parte del negocio (agregada: dos P1 de R5, regla fijada por la orquestadora)
+**CA:** Dado un negocio con una coincidencia confirmada, cuando cambian al dueño, al representante o los datos, entonces sigue frenado hasta que Cumplimiento lo libera. **DoD:** suites y recorrido, paso 18. **Estado:** HECHO
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H5.S7.M1 | Cada control en listas queda guardado; el nuevo se suma | Cambiar de dueño o representante no borra ninguno (R-PUB-35) | `CU143FrenoPorCoincidenciaTest` | HECHO |
+| H5.S7.M2 | Solo Cumplimiento libera, con motivo, evidencia y rastro | Sigue confirmada; una vez | `CU143DecidirCoincidenciaTest` | HECHO |
+| H5.S7.M3 | Dueño, representante o usuario del negocio no resuelve nada de él | Servidor y base, una prueba por condición | `CU143FrenoPorCoincidenciaTest` | HECHO |
+| H5.S7.M4 | Quien resolvió o liberó una coincidencia no aprueba | 403 y R-PUB-35 | `CU143FrenoPorCoincidenciaTest` | HECHO |
+| H5.S7.M5 | Designar por identificador no acepta personal interno | 404, como por correo | `CU143FrenoPorCoincidenciaTest` | HECHO |
+| H5.S7.M6 | Un pedido de datos repetido sale una vez | La clave se guarda en cumplimiento | `IdempotenciaPersistidaTest` | HECHO |
+| H5.S7.M7 | El oficial ve los frenados y los libera; quien aprueba ve la coincidencia | Tres anchos, dos temas | specs y `e2e/coincidencias.e2e.ts` | HECHO |
+| H5.S7.M8 | Todo eso contra los servicios reales | Confirmar, cambiar de dueño, intentar aprobar, liberar | recorrido, paso 18 | HECHO |
+
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

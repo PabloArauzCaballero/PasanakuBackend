@@ -24,11 +24,18 @@ public final class MapeoDeCoincidencias {
                 c.delNegocio() ? CoincidenciaDeSocio.SobreEnum.NEGOCIO : CoincidenciaDeSocio.SobreEnum.BENEFICIARIO,
                 c.nombre(),
                 c.documentoEnmascarado(),
-                c.esperaDatos()
-                        ? CoincidenciaDeSocio.EstadoEnum.ESPERA_DATOS
-                        : CoincidenciaDeSocio.EstadoEnum.POR_RESOLVER,
+                estado(c),
                 c.intervine(),
                 c.listasSimuladas(),
                 c.desde());
+    }
+
+    private static CoincidenciaDeSocio.EstadoEnum estado(bo.aportaya.publicidad.socios.dominio.CoincidenciaDeSocio c) {
+        if (c.confirmada()) {
+            return CoincidenciaDeSocio.EstadoEnum.CONFIRMADA;
+        }
+        return c.esperaDatos()
+                ? CoincidenciaDeSocio.EstadoEnum.ESPERA_DATOS
+                : CoincidenciaDeSocio.EstadoEnum.POR_RESOLVER;
     }
 }

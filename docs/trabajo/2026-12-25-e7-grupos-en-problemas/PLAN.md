@@ -5,7 +5,7 @@
   la plata llega a cada integrante.
 - Kill-test: después de «ejecutar», ¿el cupo cambió de titular? Después de «cerrar», ¿cada integrante tiene su plata?
 
-## Diagnóstico (leído en el código sobre `690260de1`; no ejecutado)
+## Diagnóstico (leído en el código sobre `690260de1`; lo marcado **ejecutado** lo corrió A1 con los servicios reales)
 La pantalla sola no destraba nada: el servidor no exige lo que pide el encargo ni produce el efecto.
 
 | # | Qué pide CU-66 / CU-67 | Qué hace hoy | Dónde |
@@ -20,7 +20,9 @@ La pantalla sola no destraba nada: el servidor no exige lo que pide el encargo n
 | G8 | Una liquidación por integrante, guardada | `liquidacion_participante` existe y nadie la escribe | `DisolucionRepositorio` |
 | G9 | Pagar a cada uno y dejar la cuenta en cero | Nadie paga. El cierre exige saldo cero, así que con plata en el grupo no cierra | `cerrar`, `tg_disolucion_cuadra` |
 | G10 | El grupo deja de aceptar aportes | Nadie lo suspende | `grupos` no escucha la disolución |
-| G11 | Alguien del backoffice puede hacerlo | `GRUPO_ADMINISTRAR` lo tiene solo `ORGANIZADOR` | semilla `10-roles-y-permisos` |
+| G12 | Disolver sin fondo de garantía | **Ejecutado:** con permiso, 404 `AP-CU67-05`, porque busca el fondo y no el grupo. Lo resuelve [ADR-100](../../Arquitectura/ADR-100%20Garantía%20conoce%20los%20grupos%20por%20un%20evento%20de%20grupos.md) | `CU67DisolverGrupo` |
+| G13 | Votar la disolución desde la app | El acuerdo existe en `grupos` y la app no lo ofrece | `apps/movil` |
+| G11 | Alguien del backoffice puede hacerlo | **Ejecutado:** 403 también a quien creó el grupo. `GRUPO_ADMINISTRAR` lo tiene solo `ORGANIZADOR` | semilla `10-roles-y-permisos` |
 
 Mostrar «reemplazo ejecutado» o «disuelto» sobre esto sería informar algo que no pasó.
 
@@ -88,6 +90,11 @@ Estado nuevo en garantia: `EJECUTANDO`. La deuda del saliente no se mueve en nin
 | 4b | nucleo | `nucleo_financiero.liquidacion_rechazada` | disolucionId, codigo | garantia: vuelve a `CALCULADA`, visible; no se cierra |
 | 5 | garantia | `garantia.disolucion_cerrada` | el de hoy | grupos: `DISUELTO_ANTICIPADAMENTE` |
 | c | garantia | `garantia.disolucion_cancelada` | disolucionId, grupoId | grupos: el grupo vuelve a como estaba. Solo antes del paso 3 |
+**Lo que se suma a la disolución:**
+- `garantia` conoce el grupo por `grupos.grupo_activado` ([ADR-100](../../Arquitectura/ADR-100%20Garantía%20conoce%20los%20grupos%20por%20un%20evento%20de%20grupos.md)).
+- Antes del paso 3 no puede quedar una fila abierta en `garantia.devolucion_sin_saldo` (#1012, de E6): esa plata ya tiene dueño.
+- La app ofrece votar la disolución y muestra el resultado.
+
 Si lo que hay no alcanza, falta decidir: esperar a cobrar o pagar a prorrata (CU-67 dice prorrata; el código de hoy lo rechaza).
 
 | ID | Microtarea | CA | DoD | Estado |

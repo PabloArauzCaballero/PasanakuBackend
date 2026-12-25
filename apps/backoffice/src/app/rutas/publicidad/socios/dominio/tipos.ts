@@ -35,6 +35,8 @@ export type Faltante =
   | 'CRIBADO'
   | 'BENEFICIARIOS_FINALES'
   | 'CRIBADO_BENEFICIARIOS'
+  | 'COINCIDENCIA_SIN_RESOLVER'
+  | 'COINCIDENCIA_CONFIRMADA'
   | 'CUENTA_BANCARIA_VERIFICADA'
 
 /** E7 · D.S. 4904, art. 17: en este orden; el siguiente solo si no hay nadie en el anterior. */
@@ -63,6 +65,19 @@ export type DatosDelNegocio = {
   telefonoContacto?: string | null
 }
 
+/** Lo que encontró un control en listas. Sigue aunque esa persona ya no figure en el alta (R-PUB-35). */
+export type CoincidenciaDelExpediente = {
+  cribadoId: string
+  sobre: 'NEGOCIO' | 'BENEFICIARIO'
+  nombre: string
+  estado: 'SIN_RESOLVER' | 'CONFIRMADA' | 'LIBERADA' | 'DESCARTADA'
+  /** `false`: es de un control anterior. */
+  vigente: boolean
+  hechaEn: string
+  resueltaEn?: string | null
+  liberadaEn?: string | null
+}
+
 export type ExpedienteDeSocio = {
   socioId: string
   razonSocial: string
@@ -76,6 +91,7 @@ export type ExpedienteDeSocio = {
   cribado?: { cribadoId: string; resultado: ResultadoDeCribado } | null
   /** Algún control en listas se hizo contra registros inventados (TEST). */
   listasSimuladas?: boolean
+  coincidencias?: CoincidenciaDelExpediente[]
   cuentaBancaria?: { enmascarado: string; estadoVerificacion: EstadoDeVerificacion } | null
   faltantes: Faltante[]
   motivoDecision?: string | null

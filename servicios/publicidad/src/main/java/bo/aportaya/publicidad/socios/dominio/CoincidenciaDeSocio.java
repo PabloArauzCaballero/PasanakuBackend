@@ -4,10 +4,11 @@ import java.time.OffsetDateTime;
 import java.util.UUID;
 
 /**
- * Una coincidencia en listas que falta resolver (E7, CU-143): del negocio con su representante, o de un beneficiario final.
+ * Una coincidencia en listas que espera a cumplimiento (E7, CU-143): del negocio con su representante, o de un beneficiario final.
  *
+ * @param confirmada ya se resolvio que si es: el negocio esta frenado hasta que cumplimiento lo libere
  * @param esperaDatos el expediente esta observado con un motivo: alguien le debe algo a quien decide
- * @param intervine quien mira abrio, cargo o envio este expediente: no puede decidir
+ * @param intervine quien mira abrio, cargo o envio este expediente, o es parte del negocio: no puede decidir
  */
 public record CoincidenciaDeSocio(
         UUID cribadoId,
@@ -16,6 +17,7 @@ public record CoincidenciaDeSocio(
         boolean delNegocio,
         String nombre,
         String documento,
+        boolean confirmada,
         boolean esperaDatos,
         boolean intervine,
         boolean listasSimuladas,

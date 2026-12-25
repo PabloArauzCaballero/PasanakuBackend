@@ -3496,7 +3496,7 @@
             }
           ]
         },
-        "description": "## CU-114 · Factura el gasto publicitario del mes\n\nInterno (worker mensual). El comprobante fiscal y la cuenta por cobrar viven en otros esquemas: llegan como dato, ya emitidos. La factura es append-only y nace con ellos o no los tiene nunca.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `liquidarPeriodo` |\n| **Ruta** | `POST /api/v1/publicidad/cuentas/{cuentaId}/liquidaciones` |\n| **Permiso** | `PUBLICIDAD_LIQUIDAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU143-01` | Documento del socio repetido |\n| `AP-CU143-02` | Clave de otra operacion |\n| `AP-CU143-03` | Archivo no admitido |\n| `AP-CU143-04` | Representante sin kyc |\n| `AP-CU143-05` | Expediente incompleto |\n| `AP-CU143-06` | Aprueba quien abrio |\n| `AP-CU143-07` | Expediente ya resuelto |\n| `AP-CU143-08` | Dependencia no disponible |\n| `AP-CU143-12` | Representante sin nombre |\n| `AP-CU143-13` | Version desactualizada |\n| `AP-CU143-14` | Beneficiarios invalidos |\n| `AP-CU143-15` | Intervino en el expediente |\n| `AP-CU143-09` | Solo servicio |\n| `AP-CU143-10` | Cribado ya resuelto |\n| `AP-CU143-11` | Nada que resolver |\n| `AP-CU144-01` | Planilla ilegible |\n| `AP-CU144-02` | Importacion con errores |\n| `AP-CU144-03` | Importacion cerrada |\n| `AP-CU144-04` | Socio no operable |\n| `AP-CU145-01` | Usuario ya vinculado |\n| `AP-CU145-02` | Version inicial no lista |\n| `AP-CU145-03` | Rol insuficiente |\n| `AP-CU145-04` | Ultimo admin |\n| `AP-CU145-05` | Identidad no disponible |\n| `AP-CU145-06` | Solo servicio |\n| `AP-CU145-07` | Correo de personal interno |\n| `AP-CU145-08` | Clave de otra operacion |\n| `AP-CU145-09` | Faltan datos de la persona |\n| `AP-CU145-10` | Datos no aceptados |\n| `AP-CU145-11` | Permiso no otorgable |\n| `AP-CU145-12` | Version desactualizada |\n| `AP-CU145-13` | Tope de usuarios |\n| `AP-CU145-14` | Sucursal desconocida |\n| `AP-CU145-15` | Demasiados envios |\n| `AP-CU145-16` | Sin rol asignado |\n| `AP-CU145-17` | Dinero sin todas las sucursales |\n| `AP-CU175-01` | Paquete no disponible |\n| `AP-CU175-02` | Version desactualizada |\n| `AP-CU175-03` | Codigo repetido |\n| `AP-CU175-04` | Socio no aprobado |\n| `AP-CU175-05` | Tope alcanzado |\n| `AP-CU175-06` | No incluido |\n| `AP-CU146-01` | Campo protegido |\n| `AP-CU147-01` | Transicion no admitida |\n| `AP-CU147-02` | Pieza sin aprobar |\n| `AP-CU147-03` | Categoria desconocida |\n| `AP-CU147-04` | Rol insuficiente |\n| `AP-CU147-05` | Imagen no admitida |\n| `AP-CU150-01` | Rango invalido |\n| `AP-CU150-02` | Rol insuficiente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## CU-114 · Factura el gasto publicitario del mes\n\nInterno (worker mensual). El comprobante fiscal y la cuenta por cobrar viven en otros esquemas: llegan como dato, ya emitidos. La factura es append-only y nace con ellos o no los tiene nunca.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `liquidarPeriodo` |\n| **Ruta** | `POST /api/v1/publicidad/cuentas/{cuentaId}/liquidaciones` |\n| **Permiso** | `PUBLICIDAD_LIQUIDAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU143-01` | Documento del socio repetido |\n| `AP-CU143-02` | Clave de otra operacion |\n| `AP-CU143-03` | Archivo no admitido |\n| `AP-CU143-04` | Representante sin kyc |\n| `AP-CU143-05` | Expediente incompleto |\n| `AP-CU143-06` | Aprueba quien abrio |\n| `AP-CU143-07` | Expediente ya resuelto |\n| `AP-CU143-08` | Dependencia no disponible |\n| `AP-CU143-12` | Representante sin nombre |\n| `AP-CU143-13` | Version desactualizada |\n| `AP-CU143-14` | Beneficiarios invalidos |\n| `AP-CU143-15` | Intervino en el expediente |\n| `AP-CU143-16` | Nada que liberar |\n| `AP-CU143-09` | Solo servicio |\n| `AP-CU143-10` | Cribado ya resuelto |\n| `AP-CU143-11` | Nada que resolver |\n| `AP-CU144-01` | Planilla ilegible |\n| `AP-CU144-02` | Importacion con errores |\n| `AP-CU144-03` | Importacion cerrada |\n| `AP-CU144-04` | Socio no operable |\n| `AP-CU145-01` | Usuario ya vinculado |\n| `AP-CU145-02` | Version inicial no lista |\n| `AP-CU145-03` | Rol insuficiente |\n| `AP-CU145-04` | Ultimo admin |\n| `AP-CU145-05` | Identidad no disponible |\n| `AP-CU145-06` | Solo servicio |\n| `AP-CU145-07` | Correo de personal interno |\n| `AP-CU145-08` | Clave de otra operacion |\n| `AP-CU145-09` | Faltan datos de la persona |\n| `AP-CU145-10` | Datos no aceptados |\n| `AP-CU145-11` | Permiso no otorgable |\n| `AP-CU145-12` | Version desactualizada |\n| `AP-CU145-13` | Tope de usuarios |\n| `AP-CU145-14` | Sucursal desconocida |\n| `AP-CU145-15` | Demasiados envios |\n| `AP-CU145-16` | Sin rol asignado |\n| `AP-CU145-17` | Dinero sin todas las sucursales |\n| `AP-CU175-01` | Paquete no disponible |\n| `AP-CU175-02` | Version desactualizada |\n| `AP-CU175-03` | Codigo repetido |\n| `AP-CU175-04` | Socio no aprobado |\n| `AP-CU175-05` | Tope alcanzado |\n| `AP-CU175-06` | No incluido |\n| `AP-CU146-01` | Campo protegido |\n| `AP-CU147-01` | Transicion no admitida |\n| `AP-CU147-02` | Pieza sin aprobar |\n| `AP-CU147-03` | Categoria desconocida |\n| `AP-CU147-04` | Rol insuficiente |\n| `AP-CU147-05` | Imagen no admitida |\n| `AP-CU150-01` | Rango invalido |\n| `AP-CU150-02` | Rol insuficiente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"periodo\": \"1111-11\",\n  \"facturaElectronicaId\": \"{{facturaElectronicaId}}\",\n  \"cuentaPorCobrarId\": \"{{cuentaPorCobrarId}}\"\n}",
@@ -3861,7 +3861,7 @@
       ]
     },
     {
-      "name": "listarCoincidenciasDeSocios · Las coincidencias en listas de negocios y beneficiarios que faltan resolver, de la mas vieja a la mas nueva",
+      "name": "listarCoincidenciasDeSocios · Las coincidencias en listas que faltan resolver, o las confirmadas que frenan a un negocio; la mas vieja primero",
       "request": {
         "method": "GET",
         "header": [
@@ -3882,6 +3882,12 @@
           "variable": [],
           "query": [
             {
+              "key": "frenan",
+              "value": "True",
+              "description": "true = las confirmadas sin liberar",
+              "disabled": true
+            },
+            {
               "key": "limite",
               "value": "1",
               "description": "",
@@ -3889,7 +3895,7 @@
             }
           ]
         },
-        "description": "## Las coincidencias en listas de negocios y beneficiarios que faltan resolver, de la mas vieja a la mas nueva\n\nSolo `OFICIAL_CUMPLIMIENTO`. Aca estan los nombres, que cumplimiento no guarda; la decision se toma en cumplimiento (`resolverCribado`, `pedirDatosDeCribado`). `intervine` = esa persona cargo o envio el expediente y no puede decidir.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `listarCoincidenciasDeSocios` |\n| **Ruta** | `GET /api/v1/socios/coincidencias` |\n| **Permiso** | `OFICIAL_CUMPLIMIENTO` |\n| **Respuestas** | `200`, `400`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Las coincidencias en listas que faltan resolver, o las confirmadas que frenan a un negocio; la mas vieja primero\n\nSolo `OFICIAL_CUMPLIMIENTO`. Aca estan los nombres, que cumplimiento no guarda; la decision se toma en cumplimiento (`resolverCribado`, `pedirDatosDeCribado`, `liberarCribado`). `intervine` = esa persona cargo o envio el expediente, o es duena, representante o usuaria del negocio, y no puede decidir.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `listarCoincidenciasDeSocios` |\n| **Ruta** | `GET /api/v1/socios/coincidencias` |\n| **Permiso** | `OFICIAL_CUMPLIMIENTO` |\n| **Respuestas** | `200`, `400`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -3935,7 +3941,7 @@
       ]
     },
     {
-      "name": "verCoincidenciaDeSocio · Una coincidencia sin resolver, para decidirla",
+      "name": "verCoincidenciaDeSocio · Una coincidencia sin resolver, o confirmada que frena al negocio, para decidirla",
       "request": {
         "method": "GET",
         "header": [
@@ -3962,7 +3968,7 @@
             }
           ]
         },
-        "description": "## Una coincidencia sin resolver, para decidirla\n\nSolo `OFICIAL_CUMPLIMIENTO`. Ya resuelta, o de un expediente resuelto → 404.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `verCoincidenciaDeSocio` |\n| **Ruta** | `GET /api/v1/socios/coincidencias/{cribadoId}` |\n| **Permiso** | `OFICIAL_CUMPLIMIENTO` |\n| **Respuestas** | `200`, `404`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Una coincidencia sin resolver, o confirmada que frena al negocio, para decidirla\n\nSolo `OFICIAL_CUMPLIMIENTO`. Descartada, liberada o de un expediente rechazado → 404.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `verCoincidenciaDeSocio` |\n| **Ruta** | `GET /api/v1/socios/coincidencias/{cribadoId}` |\n| **Permiso** | `OFICIAL_CUMPLIMIENTO` |\n| **Respuestas** | `200`, `404`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -4008,7 +4014,7 @@
       ]
     },
     {
-      "name": "consultarParticipacionEnExpediente · [CONTRATO · SOLO SERVICIO] Si esa persona abrio, cargo o envio el expediente del negocio",
+      "name": "consultarParticipacionEnExpediente · [CONTRATO · SOLO SERVICIO] Si esa persona abrio, cargo o envio el expediente, o es parte del negocio",
       "request": {
         "method": "GET",
         "header": [
@@ -4042,7 +4048,7 @@
             }
           ]
         },
-        "description": "## [CONTRATO · SOLO SERVICIO] Si esa persona abrio, cargo o envio el expediente del negocio\n\nSolo `SERVICIO_CUMPLIMIENTO`, antes de resolver una coincidencia. Sin expediente → 404.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `consultarParticipacionEnExpediente` |\n| **Ruta** | `GET /api/v1/socios/interno/{socioId}/participacion/{usuarioId}` |\n| **Permiso** | `SERVICIO_CUMPLIMIENTO` |\n| **Respuestas** | `200`, `404`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## [CONTRATO · SOLO SERVICIO] Si esa persona abrio, cargo o envio el expediente, o es parte del negocio\n\nSolo `SERVICIO_CUMPLIMIENTO`, antes de resolver o liberar una coincidencia. Parte del negocio (R-PUB-35) = dueno declarado, representante legal o usuario activo; al dueno se lo reconoce por el nombre. Sin expediente → 404; identidad no responde → 503.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `consultarParticipacionEnExpediente` |\n| **Ruta** | `GET /api/v1/socios/interno/{socioId}/participacion/{usuarioId}` |\n| **Permiso** | `SERVICIO_CUMPLIMIENTO` |\n| **Respuestas** | `200`, `404`, `403`, `503`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -4052,7 +4058,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 401, 403, 404];",
+              "const esperadas = [200, 401, 403, 404, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",

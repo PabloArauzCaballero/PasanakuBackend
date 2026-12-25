@@ -1,0 +1,35 @@
+{
+ "productor": "cumplimiento",
+ "consumidor": "publicidad",
+ "version": 1,
+ "descripcion": "E7 (2026-12-25), CU-143, R-PUB-35. Cumplimiento publica este evento por su outbox cuando el oficial libera una coincidencia CONFIRMADA (liberarCribado); publicidad deja de frenar al negocio. El motivo y la evidencia quedan en cumplimiento (deber de reserva).",
+ "topico": "aportaya.cumplimiento.cribado_liberado",
+ "tipo": "cumplimiento.cribado_liberado",
+ "agregado": "cribado_contraparte",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "trace_id"
+ ],
+ "campos": {
+  "cribadoId": "uuid del cribado liberado",
+  "referenciaId": "uuid del socio comercial",
+  "liberadoPor": "uuid del oficial que lo libero: no aprueba a ese negocio"
+ },
+ "consumidorExige": [
+  "cribadoId",
+  "referenciaId",
+  "liberadoPor"
+ ],
+ "ejemplo": {
+  "cribadoId": "d0000000-0000-4000-8000-0000000000a1",
+  "referenciaId": "d0000000-0000-4000-8000-0000000000a2",
+  "liberadoPor": "d0000000-0000-4000-8000-0000000000a4"
+ },
+ "garantias": [
+  "la carga es exactamente {cribadoId, referenciaId, liberadoPor}: sin el motivo ni la evidencia",
+  "publicidad procesa UNA vez por event_id (regla 98.3.4)",
+  "si llega antes que el cribado_resuelto que la confirmo (otro tema), falla y se reintenta"
+ ],
+ "consumidorUsaSiViene": []
+}

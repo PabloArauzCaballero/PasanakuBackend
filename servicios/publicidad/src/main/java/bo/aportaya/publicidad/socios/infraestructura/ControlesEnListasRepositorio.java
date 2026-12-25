@@ -1,0 +1,165 @@
+package bo.aportaya.publicidad.socios.infraestructura;
+
+import bo.aportaya.publicidad.socios.dominio.ControlEnListas;
+import bo.aportaya.publicidad.socios.dominio.ControlEnListas.Estado;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.UUID;
+import org.jooq.DSLContext;
+import org.springframework.stereotype.Component;
+
+/**
+ * Los controles en listas de cada negocio (R-PUB-35). El expediente y los beneficiarios guardan solo el vigente; aca estan
+ * todos, y uno sin resolver o confirmado sin liberar frena al negocio aunque despues cambien las personas.
+ */
+@Component
+public class ControlesEnListasRepositorio {
+
+    /** Idempotente: el mismo cribado se anota una vez y su resultado solo cambia al resolverse. */
+    public void anotar(DSLContext dsl, ControlEnListas.Nuevo c, OffsetDateTime ahora) {
+        dsl.execute(
+                """
+                INSERT INTO publicidad.cribado_de_socio
+                    (socio_comercial_id, cribado_id, sobre, nombre, documento, representante_id, resultado,
+                     listas_simuladas, creado_en)
+                VALUES (?::uuid, ?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?::timestamptz)
+                ON CONFLICT DO NOTHING
+                """,
+                c.socioId(),
+                c.cribadoId(),
+                c.delNegocio() ? "NEGOCIO" : "BENEFICIARIO",
+                c.nombre(),
+                c.documento(),
+                c.representanteId(),
+                c.resultado(),
+                c.listasSimuladas(),
+                ahora);
+    }
+
+    /**
+     * El oficial resolvio: cambia el control y, si es el vigente, tambien el expediente o el beneficiario. Si publicidad no
+     * alcanzo a anotarlo (se corto despues de que cumplimiento respondio), se anota ahora.
+     *
+     * @param quien nulo solo en un aviso emitido antes de que dijera quien resolvio
+     * @return 0 si ya estaba resuelto o el negocio no existe
+     */
+    public int resolver(
+            DSLContext dsl, UUID socioId, UUID cribadoId, String resultado, UUID quien, OffsetDateTime ahora) {
+        dsl.execute(
+                """
+                INSERT INTO publicidad.cribado_de_socio
+                    (socio_comercial_id, cribado_id, sobre, nombre, documento, representante_id, resultado, creado_en)
+                SELECT s.id, ?::uuid, 'NEGOCIO', s.razon_social, s.numero_documento, s.representante_legal_id,
+                       'COINCIDENCIA_POTENCIAL', ?::timestamptz
+                  FROM publicidad.socio_comercial s WHERE s.id = ?::uuid
+                ON CONFLICT DO NOTHING
+                """,
+                cribadoId,
+                ahora,
+                socioId);
+        int n = dsl.execute(
+                """
+                UPDATE publicidad.cribado_de_socio
+                   SET resultado = ?, resuelto_por = ?::uuid, resuelto_en = ?::timestamptz
+                 WHERE cribado_id = ?::uuid AND socio_comercial_id = ?::uuid AND resultado = 'COINCIDENCIA_POTENCIAL'
+                """,
+                resultado,
+                quien,
+                ahora,
+                cribadoId,
+                socioId);
+        if (n > 0) {
+            enElVigente(dsl, socioId, cribadoId, resultado, ahora);
+        }
+        return n;
+    }
+
+    /** El oficial levanto el freno: el control sigue confirmado y liberado; el vigente deja de impedir el alta. */
+    public int liberar(DSLContext dsl, UUID socioId, UUID cribadoId, UUID quien, OffsetDateTime ahora) {
+        int n = dsl.execute(
+                """
+                UPDATE publicidad.cribado_de_socio SET liberado_por = ?::uuid, liberado_en = ?::timestamptz
+                 WHERE cribado_id = ?::uuid AND socio_comercial_id = ?::uuid AND resultado = 'CONFIRMADA'
+                   AND liberado_en IS NULL
+                """,
+                quien,
+                ahora,
+                cribadoId,
+                socioId);
+        if (n > 0) {
+            enElVigente(dsl, socioId, cribadoId, "DESCARTADA", ahora);
+        }
+        return n;
+    }
+
+    private void enElVigente(DSLContext dsl, UUID socioId, UUID cribadoId, String resultado, OffsetDateTime ahora) {
+        dsl.execute(
+                """
+                UPDATE publicidad.beneficiario_final_socio b SET resultado_cribado = ?
+                  FROM publicidad.expediente_kyb_socio e
+                 WHERE b.cribado_id = ?::uuid AND b.sustituido_en IS NULL AND e.socio_comercial_id = b.socio_comercial_id
+                   AND e.estado NOT IN ('APROBADO', 'RECHAZADO')
+                """,
+                resultado,
+                cribadoId);
+        dsl.execute(
+                """
+                UPDATE publicidad.expediente_kyb_socio
+                   SET resultado_cribado = ?,
+                       estado = CASE WHEN estado = 'OBSERVADO' AND motivo_decision IS NOT NULL THEN estado
+                                     WHEN ? = 'DESCARTADA' THEN 'EN_REVISION' ELSE 'OBSERVADO' END,
+                       actualizado_en = ?::timestamptz
+                 WHERE cribado_id = ?::uuid AND estado NOT IN ('APROBADO', 'RECHAZADO')
+                """,
+                resultado,
+                resultado,
+                ahora,
+                cribadoId);
+        observarSiEstaFrenado(dsl, socioId, ahora);
+    }
+
+    /** Un negocio frenado no figura EN_REVISION: nadie lo puede aprobar hasta que cumplimiento lo libere. */
+    public void observarSiEstaFrenado(DSLContext dsl, UUID socioId, OffsetDateTime ahora) {
+        dsl.execute(
+                """
+                UPDATE publicidad.expediente_kyb_socio SET estado = 'OBSERVADO', actualizado_en = ?::timestamptz
+                 WHERE socio_comercial_id = ?::uuid AND estado = 'EN_REVISION' AND publicidad.negocio_frenado(?::uuid)
+                """,
+                ahora,
+                socioId,
+                socioId);
+    }
+
+    /** Los que encontraron algo, del mas nuevo al mas viejo. Uno limpio no agrega nada a la decision. */
+    public List<ControlEnListas> conHallazgo(DSLContext dsl, UUID socioId) {
+        return dsl.fetch(
+                        """
+                        SELECT c.cribado_id, c.sobre, c.nombre, c.creado_en, c.resuelto_en, c.liberado_en,
+                               CASE WHEN c.resultado = 'COINCIDENCIA_POTENCIAL' THEN 'SIN_RESOLVER'
+                                    WHEN c.liberado_en IS NOT NULL THEN 'LIBERADA' ELSE c.resultado END AS estado,
+                               EXISTS (SELECT 1 FROM publicidad.expediente_kyb_socio e WHERE e.cribado_id = c.cribado_id)
+                               OR EXISTS (SELECT 1 FROM publicidad.beneficiario_final_socio b
+                                           WHERE b.cribado_id = c.cribado_id AND b.sustituido_en IS NULL) AS vigente
+                          FROM publicidad.cribado_de_socio c
+                         WHERE c.socio_comercial_id = ?::uuid AND c.resultado <> 'SIN_COINCIDENCIA'
+                         ORDER BY c.creado_en DESC, c.cribado_id
+                        """,
+                        socioId)
+                .map(f -> new ControlEnListas(
+                        f.get("cribado_id", UUID.class),
+                        "NEGOCIO".equals(f.get("sobre", String.class)),
+                        f.get("nombre", String.class),
+                        Estado.valueOf(f.get("estado", String.class)),
+                        f.get("vigente", Boolean.class),
+                        f.get("creado_en", OffsetDateTime.class),
+                        f.get("resuelto_en", OffsetDateTime.class),
+                        f.get("liberado_en", OffsetDateTime.class)));
+    }
+
+    /** Si esa persona resolvio o libero una coincidencia del negocio: entonces no lo aprueba. */
+    public boolean resolvio(DSLContext dsl, UUID socioId, UUID usuarioId) {
+        return dsl.fetchExists(dsl.selectOne()
+                .from("publicidad.cribado_de_socio")
+                .where("socio_comercial_id = ?::uuid AND ?::uuid IN (resuelto_por, liberado_por)", socioId, usuarioId));
+    }
+}

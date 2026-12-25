@@ -10,6 +10,7 @@ import bo.aportaya.cumplimiento.web.generado.CribadosApi;
 import bo.aportaya.cumplimiento.web.generado.modelo.Cribado;
 import bo.aportaya.cumplimiento.web.generado.modelo.DatoPedido;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaCribado;
+import bo.aportaya.cumplimiento.web.generado.modelo.EntradaLiberacionDeCribado;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaPedidoDeDatos;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaResolucionDeCribado;
 import bo.aportaya.plataforma.web.errores.ErrorApi;
@@ -107,6 +108,15 @@ public class CribadosController implements CribadosApi {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
+    @Override
+    @Permiso("OFICIAL_CUMPLIMIENTO")
+    public ResponseEntity<Cribado> liberarCribado(
+            UUID cribadoId, UUID idempotencyKey, EntradaLiberacionDeCribado entrada) {
+        return decidir.liberar(cribadoId, entrada.getFundamento(), entrada.getEvidencia(), sesion.actual())
+                .map(ficha -> ResponseEntity.ok(aContrato(ficha)))
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
     @ExceptionHandler(CU143DecidirCoincidencia.Intervino.class)
     ResponseEntity<ErrorApi> intervino(CU143DecidirCoincidencia.Intervino e) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
@@ -120,7 +130,7 @@ public class CribadosController implements CribadosApi {
                 .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
     }
 
-    /** AP-CU143-10 / AP-CU143-11: el estado del cribado ya no admite la resolucion → 409 (no el 422 generico). */
+    /** AP-CU143-10 / 11 / 16: el estado del cribado ya no admite la resolucion → 409 (no el 422 generico). */
     @ExceptionHandler(CU143ResolverCribado.Conflicto.class)
     ResponseEntity<ErrorApi> conflicto(CU143ResolverCribado.Conflicto e) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -147,6 +157,7 @@ public class CribadosController implements CribadosApi {
                 .versionesListas(ficha.versionesListas())
                 .listasSimuladas(ficha.listasSimuladas())
                 .resueltoEn(ficha.resueltoEn())
-                .creadoEn(ficha.creadoEn());
+                .creadoEn(ficha.creadoEn())
+                .liberadoEn(ficha.liberadoEn());
     }
 }

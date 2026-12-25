@@ -72,7 +72,8 @@ class CribadosRepresentanteWebTest {
                         "DOBLE",
                         true,
                         null,
-                        OffsetDateTime.of(2026, 12, 5, 12, 0, 0, 0, ZoneOffset.UTC)));
+                        OffsetDateTime.of(2026, 12, 5, 12, 0, 0, 0, ZoneOffset.UTC),
+                        null));
         mvc.perform(cribarCon(BASE + ",\"representanteNombre\":\"Maria Sintetica Rojas\","
                                 + "\"representanteDocumento\":\"7654321\"}")
                         .with(Sesiones.como("SERVICIO_PUBLICIDAD")))

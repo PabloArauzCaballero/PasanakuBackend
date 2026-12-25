@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/14-publicidad-y-campanas
 modulo: "14 — Publicidad y Campañas"
-relaciones_fk: 79
+relaciones_fk: 84
 ---
 
 # 14 — Publicidad y Campañas · relaciones
 
-Las **79 claves foráneas** que salen de las tablas de este módulo.
+Las **84 claves foráneas** que salen de las tablas de este módulo.
 
 [[_Relaciones|← Todas las relaciones]] · [[Index]]
 
@@ -21,6 +21,7 @@ Las **79 claves foráneas** que salen de las tablas de este módulo.
 | [[anuncio.pieza_creativa_id → pieza_creativa]] | [[pieza_creativa]] | — | no |
 | [[beneficiario_final_socio.declarado_por → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[beneficiario_final_socio.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
+| [[beneficiario_final_socio.usuario_dueno_id → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[campana_publicitaria.aprobada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[campana_publicitaria.cuenta_publicitaria_id → cuenta_publicitaria]] | [[cuenta_publicitaria]] | — | no |
 | [[clic_anuncio.impresion_id → impresion_anuncio]] | [[impresion_anuncio]] | — | no |
@@ -37,6 +38,10 @@ Las **79 claves foráneas** que salen de las tablas de este módulo.
 | [[conjunto_anuncios.segmento_audiencia_id → segmento_audiencia]] | [[segmento_audiencia]] | — | no |
 | [[conversion_anuncio.clic_id → clic_anuncio]] | [[clic_anuncio]] | — | sí |
 | [[conversion_anuncio.impresion_id → impresion_anuncio]] | [[impresion_anuncio]] | — | sí |
+| [[cribado_de_socio.liberado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[cribado_de_socio.representante_id → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[cribado_de_socio.resuelto_por → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[cribado_de_socio.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
 | [[cuenta_publicitaria.anunciante_id → anunciante]] | [[anunciante]] | — | no |
 | [[denuncia_resena.denunciada_por → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[denuncia_resena.resena_compra_id → resena_compra]] | [[resena_compra]] | — | no |

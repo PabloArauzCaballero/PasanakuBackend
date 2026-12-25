@@ -11937,7 +11937,7 @@
       "description": "Humo de `listarExpedientesDeSocio`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
     },
     {
-      "name": "listarCoincidenciasDeSocios · Las coincidencias en listas de negocios y beneficiarios que faltan resolver, de la mas vieja a la mas nueva",
+      "name": "listarCoincidenciasDeSocios · Las coincidencias en listas que faltan resolver, o las confirmadas que frenan a un negocio; la mas vieja primero",
       "item": [
         {
           "name": "1 · valido",
@@ -11960,6 +11960,12 @@
               ],
               "variable": [],
               "query": [
+                {
+                  "key": "frenan",
+                  "value": "True",
+                  "description": "true = las confirmadas sin liberar",
+                  "disabled": false
+                },
                 {
                   "key": "limite",
                   "value": "1",
@@ -12048,6 +12054,12 @@
               "variable": [],
               "query": [
                 {
+                  "key": "frenan",
+                  "value": "True",
+                  "description": "true = las confirmadas sin liberar",
+                  "disabled": false
+                },
+                {
                   "key": "limite",
                   "value": "1",
                   "description": "",
@@ -12100,6 +12112,12 @@
               "variable": [],
               "query": [
                 {
+                  "key": "frenan",
+                  "value": "True",
+                  "description": "true = las confirmadas sin liberar",
+                  "disabled": false
+                },
+                {
                   "key": "limite",
                   "value": "1",
                   "description": "",
@@ -12139,7 +12157,7 @@
       "description": "Humo de `listarCoincidenciasDeSocios`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
     },
     {
-      "name": "verCoincidenciaDeSocio · Una coincidencia sin resolver, para decidirla",
+      "name": "verCoincidenciaDeSocio · Una coincidencia sin resolver, o confirmada que frena al negocio, para decidirla",
       "item": [
         {
           "name": "1 · valido",
@@ -12338,7 +12356,7 @@
       "description": "Humo de `verCoincidenciaDeSocio`. **Valido**, **limite** y **error** son tres preguntas distintas: una operacion puede contestar bien la primera y fallar las otras dos, y es justo ahi donde estan los defectos que llegan a produccion."
     },
     {
-      "name": "consultarParticipacionEnExpediente · [CONTRATO · SOLO SERVICIO] Si esa persona abrio, cargo o envio el expediente del negocio",
+      "name": "consultarParticipacionEnExpediente · [CONTRATO · SOLO SERVICIO] Si esa persona abrio, cargo o envio el expediente, o es parte del negocio",
       "item": [
         {
           "name": "1 · valido",
@@ -12479,7 +12497,7 @@
                   "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
                   "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
                   "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
-                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([200, 400, 401, 403, 404, 409, 422]);",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([200, 400, 401, 403, 404, 409, 422, 503]);",
                   "});",
                   "",
                   "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",

@@ -4,7 +4,7 @@ import { SeccionClaveValor, type ClaveValor } from '@aportaya/ui/seccion-clave-v
 import { AvisoDeListasSimuladas } from '../../publicidad/socios/aviso-de-listas-simuladas'
 import type { ExpedienteDeSocio } from '../../publicidad/socios/dominio/tipos'
 import { SeccionDeDocumentos } from '../../publicidad/socios/seccion-de-documentos'
-import type { CoincidenciaDeSocio } from './dominio/coincidencias'
+import { TONO_DE_ESTADO, type CoincidenciaDeSocio } from './dominio/coincidencias'
 import { textosCoincidencias } from './textos'
 
 const T = textosCoincidencias.detalle
@@ -19,7 +19,7 @@ const T = textosCoincidencias.detalle
     <ap-aviso-de-listas-simuladas [expediente]="coincidencia()" />
     <section class="tarjeta" aria-labelledby="t-quien">
       <h2 id="t-quien">{{ t.quien }}</h2>
-      <p class="nota"><ap-chip-estado [tono]="coincidencia().estado === 'ESPERA_DATOS' ? 'info' : 'aviso'">{{ estado[coincidencia().estado] }}</ap-chip-estado></p>
+      <p class="nota"><ap-chip-estado [tono]="tono[coincidencia().estado]">{{ estado[coincidencia().estado] }}</ap-chip-estado></p>
       <ap-seccion-clave-valor [titulo]="coincidencia().nombre" [items]="quien()" />
     </section>
     <section class="tarjeta">
@@ -33,6 +33,7 @@ export class FichaDeLaCoincidencia {
   readonly expediente = input.required<ExpedienteDeSocio>()
   protected readonly t = T
   protected readonly estado = textosCoincidencias.estado
+  protected readonly tono = TONO_DE_ESTADO
   protected readonly quien = computed<ClaveValor[]>(() => {
     const c = this.coincidencia()
     const e = this.expediente()

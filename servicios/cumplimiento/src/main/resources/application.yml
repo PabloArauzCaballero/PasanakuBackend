@@ -28,6 +28,10 @@ spring:
 
 aportaya:
   esquema: cumplimiento
+  # Idempotency-Key persistida (filtro de plataforma): sin esto la clave se descartaba y un pedido de datos repetido salia
+  # otra vez (E7, CU-143).
+  idempotencia:
+    persistida: true
   servicios:
     # H4.S5.M2: el consumo de limites y el nivel de la cuenta los da su dueno por contrato (regla 98.1.1).
     nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}

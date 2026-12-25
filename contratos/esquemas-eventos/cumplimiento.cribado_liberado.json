@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "cumplimiento.cribado_liberado",
+  "description": "Carga de aportaya.cumplimiento.cribado_liberado. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/cribados/aplicacion/CU143LiberarCribado.java",
+  "type": "object",
+  "properties": {
+    "cribadoId": {
+      "type": "string"
+    },
+    "liberadoPor": {
+      "type": "string"
+    },
+    "referenciaId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "cribadoId",
+    "liberadoPor",
+    "referenciaId"
+  ],
+  "additionalProperties": false
+}

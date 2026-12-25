@@ -395,6 +395,24 @@ package "Creatividad y moderacion" {
     - declaradoPor: UUID
     - declaradoEn: DateTime
     - sustituidoEn: DateTime
+    - usuarioDuenoId: UUID
+  }
+
+  class CribadoDeSocio {
+    - id: UUID
+    - socioComercialId: UUID
+    - cribadoId: UUID
+    - sobre: String <<NEGOCIO | BENEFICIARIO>>
+    - nombre: String
+    - documento: String
+    - representanteId: UUID
+    - resultado: String <<SIN_COINCIDENCIA | COINCIDENCIA_POTENCIAL | CONFIRMADA | DESCARTADA>>
+    - listasSimuladas: Boolean
+    - resueltoPor: UUID
+    - resueltoEn: DateTime
+    - liberadoPor: UUID
+    - liberadoEn: DateTime
+    - creadoEn: DateTime
   }
 
   class ActuacionExpedienteKyb {
@@ -939,6 +957,25 @@ entity "beneficiario_final_socio" as benfin {
   # declarado_por : UUID <<FK>>
   declarado_en : TIMESTAMPTZ
   sustituido_en : TIMESTAMPTZ <<NULL>>
+  # usuario_dueno_id : UUID <<FK, NULL>>
+}
+
+entity "cribado_de_socio" as cribsoc {
+  * id : UUID <<PK>>
+  --
+  # socio_comercial_id : UUID <<FK, IDX>>
+  cribado_id : UUID <<UQ, polimorfica>>
+  sobre : VARCHAR(12) <<CK>>
+  nombre : VARCHAR(150)
+  documento : VARCHAR(20)
+  # representante_id : UUID <<FK, NULL>>
+  resultado : VARCHAR(25) <<CK>>
+  listas_simuladas : BOOLEAN <<NULL>>
+  # resuelto_por : UUID <<FK, NULL>>
+  resuelto_en : TIMESTAMPTZ <<NULL>>
+  # liberado_por : UUID <<FK, NULL>>
+  liberado_en : TIMESTAMPTZ <<NULL>>
+  creado_en : TIMESTAMPTZ
 }
 
 entity "actuacion_expediente_kyb" as actkyb {
@@ -1229,6 +1266,7 @@ compali ||--o{ sugsoc : "habilita"
 sociocom ||--o| expkyb : "se verifica con"
 sociocom ||--o{ docsoc : "respalda con"
 sociocom ||--o{ benfin : "lo controla"
+sociocom ||--o{ cribsoc : "se controla en listas"
 sociocom ||--o{ actkyb : "quien cargo que"
 sociocom ||--o{ paqasi : "opera con"
 paqsoc ||--o{ paqasi : "se habilita en"
@@ -1322,6 +1360,13 @@ note bottom of benfin
   art. 17): participacion, control por otros medios o
   maximo cargo gerencial. Una declaracion nueva sustituye
   a la anterior, que no se borra (R-PUB-34).
+end note
+
+note bottom of cribsoc
+  E7: todos los controles en listas del negocio, tambien
+  los de quien ya no es su dueno o representante. Una
+  coincidencia sin resolver, o confirmada y sin liberar,
+  lo frena (R-PUB-35).
 end note
 
 note bottom of actkyb

@@ -31,7 +31,8 @@ class CU143ListasSimuladasTest extends BaseDeSocios {
     private ExpedientesDeSocio comoEnProduccion() {
         var config = new ConfiguracionDeSocios(
                 List.of("NIT", "MATRICULA_SEPREC", "PODER_REPRESENTANTE"), "INTERMEDIO", new BigDecimal("20"), false);
-        return new ExpedientesDeSocio(tx, expedientesRepo, cargaRepo, paquetesRepo, accesos, nucleo, config);
+        return new ExpedientesDeSocio(
+                tx, expedientesRepo, cargaRepo, controlesRepo, paquetesRepo, accesos, nucleo, config);
     }
 
     @Test

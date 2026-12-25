@@ -22,6 +22,7 @@ export function estadoInicial() {
     domicilio: 'Calle Ficticia 123',
     representante: null as null | { usuarioId: string; nombre: string; kycAprobado: boolean },
     beneficiarios: [] as Record<string, unknown>[],
+    coincidencias: [] as Record<string, unknown>[],
     paquete: null as null | Record<string, unknown>,
     usuarios: [] as Record<string, unknown>[],
     sinRol: [] as Record<string, unknown>[],
@@ -48,6 +49,7 @@ function faltantes(e: Estado): string[] {
   if (!e.beneficiarios.length) f.push('BENEFICIARIOS_FINALES')
   if (!e.cribado || !['SIN_COINCIDENCIA', 'DESCARTADA'].includes(e.cribado.resultado)) f.push('CRIBADO')
   if (e.beneficiarios.some((b) => !['SIN_COINCIDENCIA', 'DESCARTADA'].includes(String(b['resultadoCribado'])))) f.push('CRIBADO_BENEFICIARIOS')
+  if (e.coincidencias.some((c) => c['estado'] === 'CONFIRMADA')) f.push('COINCIDENCIA_CONFIRMADA')
   if (e.cuenta?.['estadoVerificacion'] !== 'VERIFICADO') f.push('CUENTA_BANCARIA_VERIFICADA')
   return f
 }
@@ -71,7 +73,7 @@ function expediente(e: Estado) {
   return {
     socioId: SOCIO, razonSocial: 'Panadería Sintética SRL', nit: '1234567', matriculaSeprec: 'SEP-0001', domicilioLegal: e.domicilio,
     estadoSocio: e.estado === 'APROBADO' ? 'ACTIVO' : 'POSTULADO', estado: e.estado, documentos: e.documentos,
-    representanteLegal: e.representante, beneficiarios: e.beneficiarios, umbralDeParticipacion: '20', paquete: e.paquete, usuariosActivos: e.usuarios.length, pasoActual: pasoActual(e), version: e.version,
+    representanteLegal: e.representante, beneficiarios: e.beneficiarios, coincidencias: e.coincidencias, umbralDeParticipacion: '20', paquete: e.paquete, usuariosActivos: e.usuarios.length, pasoActual: pasoActual(e), version: e.version,
     rubro: 'Alimentos', emailContacto: 'contacto@ejemplo.invalid', telefonoContacto: null, cargadoPorMi: false,
     cribado: e.cribado, listasSimuladas: !!e.cribado || e.beneficiarios.some((b) => !!b.resultadoCribado), cuentaBancaria: e.cuenta ? { enmascarado: e.cuenta['enmascarado'], estadoVerificacion: e.cuenta['estadoVerificacion'] } : null,
     faltantes: faltantes(e), motivoDecision: null, abiertoPorMi: false, resueltoEn: null, creadoEn: '2026-12-01T12:00:00Z',
