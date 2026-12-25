@@ -124,7 +124,7 @@ export const ErroresCU145 = {
 
 ## Restricciones aplicables
 
-`R-PUB-08` (un vínculo por socio y usuario) · `R-SEG-08` (una asignación vigente por usuario, rol y ámbito) · `R-SEG-01` (el secreto solo como hash con pimienta).
+`R-PUB-08` (un vínculo por socio y usuario) · `R-PUB-22` (cada cambio de rol o de acceso sube la versión que se difunde) · `R-SEG-08` (una asignación vigente por usuario, rol y ámbito) · `R-SEG-01` (el secreto solo como hash con pimienta).
 
 ## Evidencia que deja
 
@@ -149,6 +149,10 @@ Entonces recibe 403 AP-CU145-03
 Dado un socio con un solo ADMIN
 Cuando ese ADMIN intenta revocarse a sí mismo
 Entonces recibe 409 AP-CU145-04 y sigue siendo ADMIN
+
+Dado un vínculo que cambió de rol y después se revocó
+Cuando corre la difusión, aunque corra dos veces
+Entonces sale un solo aviso con el estado vigente y su versión
 ```
 
 ## Ver también

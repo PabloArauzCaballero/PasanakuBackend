@@ -25,6 +25,7 @@ import { ErrorDeLectura } from '../comun/error-de-lectura'
 import { VerMas } from '../comun/ver-mas'
 import { accionesDe, TEXTO_DE_EXITO, type AccionPosible, type Producto } from './dominio/productos'
 import { FormularioDeProducto } from './formulario-de-producto'
+import { FotosDeProducto } from './fotos-de-producto'
 
 type Pagina = Plano<PaginaDeProductosDelSocio>
 const FILTROS: Segmento[] = [
@@ -40,7 +41,7 @@ const FILTROS: Segmento[] = [
 @Component({
   selector: 'ap-vista-de-productos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, DialogoDeConfirmacion, EstadoDePantalla, FormularioDeProducto, Icono, Monto, RouterLink, SelectorSegmentado, TablaDeDatos, VerMas, ErrorDeLectura],
+  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, DialogoDeConfirmacion, EstadoDePantalla, FormularioDeProducto, FotosDeProducto, Icono, Monto, RouterLink, SelectorSegmentado, TablaDeDatos, VerMas, ErrorDeLectura],
   template: `
     <div class="encabezado">
       <ap-cabecera-de-pagina eyebrow="Negocio" titulo="Productos" descripcion="Lo que vendés en la tienda: precio, stock y si está a la venta." />
@@ -71,7 +72,8 @@ const FILTROS: Segmento[] = [
             @case ('stock') { @if (p.stock === null || p.stock === undefined) { Sin límite } @else { <span class="pila">{{ p.stock }} <span class="sub">{{ p.stockReservado ?? 0 }} reservados</span></span> } }
             @case ('publicacionId') {
               <span class="acciones">
-                @if (p.estado !== 'RETIRADA') { <ap-boton tamano="sm" variante="fantasma" icono="editar" [deshabilitado]="!!ocupado()" (pulsado)="abrir(p)">Editar<span class="oculto"> {{ p.titulo }}</span></ap-boton> }
+                @if (p.estado !== 'RETIRADA') { <ap-boton tamano="sm" variante="fantasma" icono="editar" [deshabilitado]="!!ocupado()" (pulsado)="abrir(p)">Editar<span class="oculto"> {{ p.titulo }}</span></ap-boton>
+                  <ap-boton tamano="sm" variante="fantasma" icono="imagen" [deshabilitado]="!!ocupado()" (pulsado)="verFotos(p)">Fotos<span class="oculto"> de {{ p.titulo }}</span></ap-boton> }
                 @for (a of acciones(p); track a.accion) {
                   <ap-boton tamano="sm" [variante]="a.destructiva ? 'fantasma' : 'secundario'" [icono]="a.icono" [cargando]="ocupado() === p.publicacionId + a.accion" [deshabilitado]="!!ocupado() || !!a.bloqueo" (pulsado)="pedir(p, a)">{{ a.texto }}<span class="oculto"> {{ p.titulo }}</span></ap-boton>
                   @if (a.bloqueo) { <span class="sub">{{ a.bloqueo }}</span> }
@@ -85,6 +87,7 @@ const FILTROS: Segmento[] = [
     </ap-estado-de-pantalla>
 
     <ap-formulario-de-producto [producto]="elegido()" [categorias]="opcionesDeCategoria()" [(abierto)]="formularioAbierto" (guardado)="alGuardar($event)" />
+    <ap-fotos-de-producto [producto]="elegido()" [(abierto)]="fotosAbiertas" />
     <ap-dialogo-de-confirmacion [titulo]="'¿Retirar «' + (aRetirar()?.titulo ?? '') + '»?'" descripcion="Deja de verse en la tienda y no se puede volver a publicar. Las compras ya hechas siguen su curso." textoDeConfirmar="Retirar producto" [destructivo]="true" [cargando]="!!ocupado()" [(abierto)]="confirmando" (confirmar)="retirarConfirmado()" />
   `,
   styles: `
@@ -116,6 +119,7 @@ export class VistaDeProductos {
   protected readonly opcionesDeCategoria = computed<Opcion[]>(() => (this.categorias.hasValue() ? this.categorias.value().items.map((c) => ({ valor: c.codigo, texto: c.nombre })) : []))
   protected readonly elegido = signal<Producto | null>(null)
   protected readonly formularioAbierto = signal(false)
+  protected readonly fotosAbiertas = signal(false)
   protected readonly confirmando = signal(false)
   protected readonly aRetirar = signal<Producto | null>(null)
   /** La fila y la acción en vuelo (`publicacionId + accion`): bloquea todas las acciones hasta que responda. */
@@ -144,6 +148,12 @@ export class VistaDeProductos {
     this.elegido.set(p)
     this.aviso.set(null)
     this.formularioAbierto.set(true)
+  }
+
+  protected verFotos(p: Producto): void {
+    this.elegido.set(p)
+    this.aviso.set(null)
+    this.fotosAbiertas.set(true)
   }
 
   protected alGuardar(r: { producto: Producto; nuevo: boolean; aModeracion: boolean }): void {

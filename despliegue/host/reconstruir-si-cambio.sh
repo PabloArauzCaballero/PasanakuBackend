@@ -251,13 +251,18 @@ FRONT_ANGULAR='^(packages/ui/|packages/tokens/|packages/tutoriales/|packages/sim
 CONTRATO='^servicios/[^/]+/src/main/resources/openapi/'
 FALTA_BACKOFFICE=0; falta aportaya/backoffice:test && FALTA_BACKOFFICE=1
 FALTA_WEB=0; falta aportaya/web:test && FALTA_WEB=1
-if TODO_O "^apps/backoffice/|^apps/web/|$FRONT_ANGULAR|$CONTRATO" || [ $FALTA_BACKOFFICE = 1 ] || [ $FALTA_WEB = 1 ]; then
+FALTA_PORTAL=0; falta aportaya/portal-socios:test && FALTA_PORTAL=1
+# El portal suma el paquete del chat, que ningun otro front usa.
+PORTAL="^apps/portal-socios/|^packages/chat-socios/|$FRONT_ANGULAR|$CONTRATO"
+if TODO_O "^apps/backoffice/|^apps/web/|$PORTAL" || [ $FALTA_BACKOFFICE = 1 ] || [ $FALTA_WEB = 1 ] || [ $FALTA_PORTAL = 1 ]; then
   construir /opt/aportaya/bin/generar-clientes.sh
 fi
 { TODO_O "^apps/backoffice/|$FRONT_ANGULAR|$CONTRATO" || [ $FALTA_BACKOFFICE = 1 ]; } && \
   construir docker build -f apps/backoffice/docker/Dockerfile.backoffice --build-arg CONF_NGINX=apps/backoffice/docker/nginx.desplegado.conf --label "aportaya.commit=$REMOTO" -t aportaya/backoffice:test .
 { TODO_O "^apps/web/|$FRONT_ANGULAR|$CONTRATO" || [ $FALTA_WEB = 1 ]; } && \
   construir docker build -f apps/web/docker/Dockerfile.web --label "aportaya.commit=$REMOTO" -t aportaya/web:test .
+{ TODO_O "$PORTAL" || [ $FALTA_PORTAL = 1 ]; } && \
+  construir docker build -f apps/portal-socios/docker/Dockerfile.portal-socios --build-arg CONF_NGINX=apps/portal-socios/docker/nginx.desplegado.conf --label "aportaya.commit=$REMOTO" -t aportaya/portal-socios:test .
 
 # El movil va por su guion, NO por `docker build` pelado: el Dockerfile trae los clientes
 # con `COPY clientes/dart clientes/dart` desde el clon, y esa carpeta no esta versionada
@@ -288,8 +293,10 @@ verificar_imagen() {
 }
 { TODO_O "^apps/backoffice/|$FRONT_ANGULAR|$CONTRATO" || [ $FALTA_BACKOFFICE = 1 ]; } && verificar_imagen aportaya/backoffice:test
 { TODO_O "^apps/web/|$FRONT_ANGULAR|$CONTRATO" || [ $FALTA_WEB = 1 ]; } && verificar_imagen aportaya/web:test
+{ TODO_O "$PORTAL" || [ $FALTA_PORTAL = 1 ]; } && verificar_imagen aportaya/portal-socios:test
 # Y antes de desplegar, que esten TODAS: una que falta tira su servicio aunque el resto este bien.
 for imagen in aportaya/kong:test aportaya/esquema:test aportaya/backoffice:test aportaya/web:test \
+              aportaya/portal-socios:test \
               aportaya/movil-web:test $(ls -d servicios/*/ | xargs -n1 basename | sed 's|.*|aportaya/&:test|'); do
   if falta "$imagen"; then
     marca "FALLA $imagen no esta en el host"

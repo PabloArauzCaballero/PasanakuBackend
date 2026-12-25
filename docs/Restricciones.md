@@ -4430,6 +4430,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_clave
 | R-PUB-19 | Una persona guarda una publicación una sola vez y solo ella ve lo que guardó | Regla 90.2 (datos de la persona) | [[CU-162 Guardar publicaciones de la tienda]] |
 | R-PUB-20 | Una compra tiene un solo código de entrega vigente; usado o anulado no vuelve a servir | NIST SP 800-63B-4 (un uso) · Regla 90.2.9 (solo el hash) | [[CU-160 Entregar una compra con un código de un solo uso]] |
 | R-PUB-21 | Una compra pasa a entrega confirmada solo con un código usado, y queda quién la confirmó y cuándo | Regla 91.3 (nada se paga antes de confirmarse) · 91.2 | [[CU-160 Entregar una compra con un código de un solo uso]] |
+| R-PUB-22 | Cada cambio de rol o de acceso de un representante sube su versión en uno, y ninguna otra escritura la cambia | Regla 98.3.4 (consumidor idempotente y con desorden) · 98.4.3 (desfase de la réplica) | [[CU-145 Invitar y administrar a los usuarios del socio]] |
 | R-PUB-14 | Una importación de catálogo cuadra sus filas, solo se confirma sin errores y CONFIRMADA o DESCARTADA no cambian más | D12 · nada se publica sin vista previa | [[CU-144 Cargar el catálogo de un socio]] |
 
 ```sql
@@ -4861,6 +4862,29 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_codigo_de_entrega_terminal
   BEFORE UPDATE ON publicidad.codigo_de_entrega
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_codigo_terminal();
+
+-- R-PUB-22 · la version de un vinculo (E3, CU-145): el que consume el aviso se queda con la mayor. La pone la base para que
+-- ningun camino de escritura (portal, operador, semilla) cambie un rol sin avisar.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_version_de_miembro() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    NEW.version := 1;
+    NEW.version_difundida := NULL;
+  ELSIF NEW.rol IS DISTINCT FROM OLD.rol OR NEW.estado IS DISTINCT FROM OLD.estado THEN
+    NEW.version := coalesce(OLD.version, 0) + 1;
+  ELSIF NEW.version IS DISTINCT FROM OLD.version THEN
+    RAISE EXCEPTION 'R-PUB-22: la version del vinculo % solo sube con un cambio de rol o de acceso', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_representante_socio_version
+  BEFORE INSERT OR UPDATE ON publicidad.representante_socio_comercial
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_version_de_miembro();
+
+CREATE INDEX IF NOT EXISTS ix_representante_socio_sin_difundir
+  ON publicidad.representante_socio_comercial (id)
+  WHERE rol IS NOT NULL AND (version_difundida IS NULL OR version_difundida < coalesce(version, 0));
 
 -- R-PUB-21 · nadie cobra sin el codigo de quien compro (E3, CU-160). Las confirmadas antes de esta regla no se tocan: el
 -- trigger mira la TRANSICION.

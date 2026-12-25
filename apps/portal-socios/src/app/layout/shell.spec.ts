@@ -26,7 +26,7 @@ describe('Shell del portal · menú lateral fijo y negocio activo', () => {
     await estabilizar()
     pedido(ctrl, 'GET', `/billeteras-de-socio/${SOCIO_A}`).flush(billetera.ok)
     await estabilizar()
-    expect(textosDelMenu(el)).toEqual(['Analítica y sentimiento', 'Ventas', 'Productos', 'Importar catálogo', 'Billetera', 'Retirar', 'Reseñas', 'Sugerencias', 'Perfil del negocio', 'Usuarios'])
+    expect(textosDelMenu(el)).toEqual(['Analítica y sentimiento', 'Ventas', 'Productos', 'Importar catálogo', 'Billetera', 'Retirar', 'Reseñas', 'Sugerencias', 'Chats con clientes', 'Perfil del negocio', 'Sucursales', 'Usuarios'])
     expect([...el.querySelectorAll('ap-menu-lateral a')].every((a) => a.querySelector('ap-icono'))).toBe(true)
     expect(el.textContent).not.toContain('Inicio')
     // Fijo: no hay botones de plegar en el menú.
@@ -57,7 +57,7 @@ describe('Shell del portal · menú lateral fijo y negocio activo', () => {
     const { ctrl, el } = await montar()
     pedido(ctrl, 'GET', '/socios/mios').flush(conRol('ATENCION'))
     await estabilizar()
-    expect(textosDelMenu(el)).toEqual(['Analítica y sentimiento', 'Reseñas', 'Sugerencias', 'Perfil del negocio'])
+    expect(textosDelMenu(el)).toEqual(['Analítica y sentimiento', 'Reseñas', 'Sugerencias', 'Chats con clientes', 'Perfil del negocio', 'Sucursales'])
   })
 
   it('con dos negocios pide elegir antes de mostrar nada, y el selector tiene etiqueta', async () => {
@@ -71,7 +71,7 @@ describe('Shell del portal · menú lateral fijo y negocio activo', () => {
     await estabilizar()
     expect(el.textContent).not.toContain('¿Con qué negocio vas a trabajar?')
     expect(select.isConnected).toBe(true)
-    expect(textosDelMenu(el)).toEqual(['Analítica y sentimiento', 'Reseñas', 'Sugerencias', 'Perfil del negocio'])
+    expect(textosDelMenu(el)).toEqual(['Analítica y sentimiento', 'Reseñas', 'Sugerencias', 'Chats con clientes', 'Perfil del negocio', 'Sucursales'])
   })
 
   it('sin negocios, el vacío orienta (qué hacer)', async () => {

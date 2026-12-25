@@ -1,0 +1,39 @@
+# El portal del socio comercial — GENERADO por `python3 scripts/generar_compose.py --coolify`.
+#
+# Recortado del compose del backend, que es la unica fuente. Comparte con el sus dos redes
+# externas: `aportaya-interna` es donde `gateway` resuelve por nombre —Docker resuelve el
+# alias de servicio entre proyectos distintos mientras compartan la red— y `coolify` es por
+# donde entra Traefik.
+#
+# No construye: la imagen la arma /opt/aportaya/bin/construir-fronts.sh en el host.
+name: aportaya-portal-socios
+
+networks:
+  interna:
+    external: true
+    name: aportaya-interna
+  publica:
+    external: true
+    name: coolify
+
+services:
+  # El portal del socio comercial (CU-145 a CU-161). Su nginx reenvia /api/ por el MISMO
+  # origen y sostiene el WebSocket del chat (ADR-071).
+  portal-socios:
+    image: aportaya/portal-socios:test
+    pull_policy: never
+    restart: unless-stopped
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 256m
+    cpus: "0.25"
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+    networks: [interna, publica]

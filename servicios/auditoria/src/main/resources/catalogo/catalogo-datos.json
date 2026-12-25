@@ -200,7 +200,7 @@
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
    "tablas": 35,
    "tablasDeNegocio": 31,
-   "columnas": 315,
+   "columnas": 317,
    "relaciones": 62,
    "appendOnly": 4,
    "conDatosPersonales": 2,
@@ -86289,10 +86289,11 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "el vínculo entre un usuario y el socio comercial al que representa, ACTIVO o REVOCADO, con quién lo registró.\n\nPara qué sirve: es el control a nivel de objeto (BOLA) de la confirmación de entrega: solo un representante activo del socio dueño de la compra la confirma; cualquier otra persona recibe 404.",
-    "porQue": "el modelo no tenía cómo decir qué persona actúa por un comercio; confiar en un rol genérico dejaría que cualquier aliado confirme compras de otro."
+    "porQue": "el modelo no tenía cómo decir qué persona actúa por un comercio; confiar en un rol genérico dejaría que cualquier aliado confirme compras de otro.\n\n- version: sube con cada cambio de rol o de acceso (R-PUB-22). Vacía en las filas anteriores a esa regla: vale 0.\n- version_difundida: la última versión que se avisó a los demás servicios con publicidad.miembro_de_socio_actualizado. El chat arma con ese aviso quién atiende a cada negocio ([[ADR-070 Servicio conversaciones]])."
    },
    "reglas": [
-    "uq_representante_socio_usuario"
+    "uq_representante_socio_usuario",
+    "ix_representante_socio_sin_difundir"
    ],
    "columnas": [
     {
@@ -86370,6 +86371,26 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, obligatoria.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "version",
+     "tipo": "BIGINT",
+     "nulable": true,
+     "pk": false,
+     "negocio": "sube con cada cambio de rol o de acceso (R-PUB-22). Vacía en las filas anteriores a esa regla: vale 0.",
+     "origenNegocio": "ficha",
+     "sistema": "BIGINT, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "version_difundida",
+     "tipo": "BIGINT",
+     "nulable": true,
+     "pk": false,
+     "negocio": "la última versión que se avisó a los demás servicios con publicidad.miembro_de_socio_actualizado. El chat arma con ese aviso quién atiende a cada negocio ([[ADR-070 Servicio conversaciones]]).",
+     "origenNegocio": "ficha",
+     "sistema": "BIGINT, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -86407,7 +86428,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, socio_comercial. Reglas nombradas: uq_representante_socio_usuario.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, socio_comercial. Reglas nombradas: uq_representante_socio_usuario, ix_representante_socio_sin_difundir.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

@@ -1,4 +1,4 @@
-import type { AnaliticaDelSocio, ImportacionDeCatalogo, ListaDeCategorias, ListaDeMisSocios, ListaDeUsuariosDelSocio, PaginaDeProductosDelSocio, PaginaDeResenas, PaginaDeSugerencias, PaginaDeVentasDelSocio, PerfilDelPortal, ProductoDelSocio } from 'clientes/angular/publicidad'
+import type { AnaliticaDelSocio, ImportacionDeCatalogo, ListaDeCategorias, ListaDeFotos, ListaDeMisSocios, ListaDeSucursales, ListaDeUsuariosDelSocio, PaginaDeProductosDelSocio, PaginaDeResenas, PaginaDeSugerencias, PaginaDeVentasDelSocio, PerfilDelPortal, ProductoDelSocio } from 'clientes/angular/publicidad'
 import type { Plano } from '../../src/app/nucleo/plano'
 import { PUB_1, PUB_2, PUB_3, SOCIO_A, SOCIO_B } from './comunes'
 
@@ -31,7 +31,7 @@ export const productoCreado = producto(PUB_2, 'Licuadora de 600 W', '389.90', 'B
 export const TITULO_SIN_ESPACIOS = 'REF-' + '0123456789'.repeat(11) + 'ABCDEF'
 export const ventas = {
   ok: { items: [
-    { compraId: 'b1a2c3d4-0000-4000-8000-000000000001', publicacionId: PUB_1, titulo: 'Juego de ollas de acero', comprador: 'Cliente A.', monto: bob('450.00'), estado: 'RETENIDA', creadaEn: '2026-12-02T10:00:00Z', entregadaEn: null },
+    { compraId: 'b1a2c3d4-0000-4000-8000-000000000001', publicacionId: PUB_1, titulo: 'Juego de ollas de acero', comprador: 'Cliente A.', monto: bob('450.00'), estado: 'RETENIDA', creadaEn: '2026-12-02T10:00:00Z', entregadaEn: null, venceEn: '2030-01-10T10:00:00Z', sucursal: 'Centro' },
     { compraId: 'b1a2c3d4-0000-4000-8000-000000000002', publicacionId: PUB_1, titulo: 'Juego de ollas de acero', comprador: 'Cliente B.', monto: bob('450.00'), estado: 'PAGADA', creadaEn: '2026-11-25T10:00:00Z', entregadaEn: '2026-11-27T16:30:00Z' },
     { compraId: 'b1a2c3d4-0000-4000-8000-000000000003', publicacionId: PUB_3, titulo: 'Set de cuchillos', comprador: 'Cliente C.', monto: bob('120.50'), estado: 'CANCELADA', creadaEn: '2026-11-21T10:00:00Z', entregadaEn: null },
   ], proximoCursor: null } satisfies P<PaginaDeVentasDelSocio>,
@@ -119,4 +119,23 @@ export const importacionConfirmada: P<ImportacionDeCatalogo> = { ...importacion.
 /** Catálogo interno sintético de categorías (CU-140): códigos y nombres de prueba, no el catálogo real. */
 export const categorias = {
   ok: { items: [{ codigo: 'HOGAR', nombre: 'Hogar', orden: 1, iconoClave: 'hogar' }, { codigo: 'TECNOLOGIA', nombre: 'Tecnología', orden: 2, iconoClave: 'tecnologia' }] } satisfies P<ListaDeCategorias>,
+}
+
+/** Sucursales sintéticas (CU-161): una con corte al mediodía, una sin horario y una cerrada. */
+const tramos = (dias: number[], ...horas: [string, string][]) => dias.flatMap((dia) => horas.map(([abre, cierra]) => ({ dia, abre, cierra })))
+export const SUC_1 = '5e7a0000-0000-4000-8000-000000000201'
+export const sucursales = {
+  ok: { items: [
+    { sucursalId: SUC_1, nombre: 'Centro', direccion: 'Calle de prueba 123', ciudad: 'La Paz', referencia: 'Puerta verde', latitud: '-16.495545', longitud: '-68.133623', horario: [...tramos([1, 2, 3, 4, 5], ['08:30', '12:30'], ['14:30', '18:30']), ...tramos([6], ['09:00', '13:00'])], estado: 'ACTIVA' },
+    { sucursalId: '5e7a0000-0000-4000-8000-000000000202', nombre: 'Zona Sur', direccion: 'Avenida de prueba 456', ciudad: 'La Paz', referencia: null, latitud: '-16.541230', longitud: '-68.077910', horario: [], estado: 'ACTIVA' },
+    { sucursalId: '5e7a0000-0000-4000-8000-000000000203', nombre: 'El Alto', direccion: 'Calle de prueba 789', ciudad: 'El Alto', referencia: null, latitud: '-16.504720', longitud: '-68.163020', horario: tramos([1], ['20:00', '24:00']), estado: 'INACTIVA' },
+  ] } satisfies P<ListaDeSucursales>,
+  vacio: { items: [] } satisfies P<ListaDeSucursales>,
+}
+
+/** Fotos de un producto (CU-147): portada, una aprobada, una en revisión y una rechazada. */
+const foto = (n: number, portada: boolean, estadoModeracion: 'EN_REVISION' | 'APROBADA' | 'RECHAZADA', textoAlternativo: string | null = null, motivoRechazo: string | null = null) => ({ fotoId: `5e7a0000-0000-4000-8000-00000000030${n}`, portada, textoAlternativo, estadoModeracion, motivoRechazo })
+export const fotos = {
+  ok: { items: [foto(1, true, 'APROBADA'), foto(2, false, 'APROBADA', 'De costado'), foto(3, false, 'EN_REVISION', 'Con su caja'), foto(4, false, 'RECHAZADA', null, 'La foto tiene un teléfono.')] } satisfies P<ListaDeFotos>,
+  llena: { items: Array.from({ length: 10 }, (_, i) => ({ ...foto(0, i === 0, 'APROBADA'), fotoId: `5e7a0000-0000-4000-8000-0000000004${String(i).padStart(2, '0')}` })) } satisfies P<ListaDeFotos>,
 }
