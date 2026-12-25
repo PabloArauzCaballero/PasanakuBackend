@@ -11,6 +11,8 @@ dependencies {
     api(libs.junit.jupiter)
     api(libs.snakeyaml)
     implementation(libs.spring.boot.jdbc)
+    // `EventoPrevio` publica en el broker real; en ejecucion la pone el servicio que se prueba.
+    compileOnly(libs.kafka)
     // API de `LauncherSessionListener` (MockitoAlAbrirLaSesion); Gradle ya la carga al correr las pruebas.
     implementation(libs.junit.platform.launcher)
     runtimeOnly(libs.postgresql)
