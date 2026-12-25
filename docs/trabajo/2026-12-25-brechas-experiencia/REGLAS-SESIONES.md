@@ -388,6 +388,8 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 240 | TEST si llega; si no, PRODUCCIÓN | No se abre un expediente por mora a quien ya pagó o tiene la cuota reprogramada | E6, R1 |
 | 241 | PRODUCCIÓN | La persona con la cuenta suspendida ve en la app qué pasa, hasta cuándo, cuánto debe y cómo responder, y puede pagar sus cuotas | E17, E4, E2, R1, R4 |
 | 242 | PRODUCCIÓN | El mismo largo mínimo de contraseña al abrir la cuenta, recuperarla y cambiarla, sin obligar a quien ya tiene una | E12, E4, R6 |
+| 243 | TEST | La declaración de cargo público se envía y la pantalla dice cómo quedó | E4, R2, R4 |
+| 244 | TEST | «Tus dispositivos» no ofrece lo que no hace y lleva a cambiar la contraseña | E4, R2 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
