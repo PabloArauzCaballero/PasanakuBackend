@@ -12,6 +12,10 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 |---|---|---|---|
 | `URL_BACKOFFICE` | no | `https://backoffice.aportaya.161.97.85.216.sslip.io` | **Identidad no arranca y nadie entra.** Es la única obligatoria nueva |
 | `IDENTIDAD_FACTOR_CORREO_OPERADOR` | no | `true` para el primer ingreso; `false` después (guía, paso 9) | Queda en `false`: quien no tenga autenticador no entra |
+| `MFA_LLAVES` 🔒 y `MFA_LLAVE_VIGENTE` | sí | `1:<llave de 32 o más>` y `1`. **Si ya tienen valor, no cambiarlas** | **Identidad no arranca** |
+| `INVITACIONES_CLAVE` 🔒 | sí | 32 o más. **Si ya tiene valor, no cambiarla**: anula enlaces y códigos de respaldo | Las invitaciones fallan |
+| `NOTIFICATION_EMAIL_PROVIDER` y las cuatro `GMAIL_*` 🔒 | sí | `gmail_api` y su credencial, si se va a invitar al personal por correo | Con `local` no se invita a nadie |
+| `IDENTIDAD_SIEMBRA_OPERADORES` | dato personal | La lista de correos, **solo en Coolify**. Formato en `docs/operacion/ingreso-al-backoffice.md` | No se invita a nadie |
 | `NOTIFICACIONES_CORREO_PROVEEDOR` | no | Nada, o `gmail_api` para que salgan avisos por correo | Queda en `simulado`: no sale ningún aviso. Con `gmail_api` y alguna `GMAIL_*` vacía, notificaciones no arranca |
 | `NOTIFICACIONES_DESPACHO_HABILITADO` | no | Nada | Queda en `true`. **Empieza a despachar la cola acumulada**: ver la guía, paso 3 |
 | Las once cuentas de servicio: `<SERVICIO>_SERVICIO_TELEFONO`, `_CLAVE` 🔒, `_TOTP_SEMILLA` 🔒 | sí | Las 33, con `aprovisionar_cuentas_servicio_test.sh` (guía, paso 3) | Con #1038 ese servicio **no arranca**; con #1051 el despliegue ni empieza |
@@ -36,7 +40,6 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | `ALARMAS_SERVICIO_TELEFONO`, `_CLAVE` 🔒, `_TOTP_SEMILLA` 🔒 | sí | #979 | Las escribe `aprovisionar_cuentas_servicio_test.sh alarmas`, después del esquema | Las alarmas se calculan pero no avisan |
 | `TABLEROS_URL` | no | #979 | `http://localhost:3310` si se entra por túnel | Vacía: falta el enlace. Un valor que no sea `https` ni `localhost` impide arrancar notificaciones |
 | `ENLACES_URL_BASE`, `ENLACES_DOMINIOS_PERMITIDOS` | no | #985 | Nada: el dominio no está decidido | Sin QR de enlaces; todo destino lo aprueba otra persona. Mal escritas, publicidad no arranca |
-| `IDENTIDAD_SIEMBRA_OPERADORES` | dato personal | #993 | La lista de correos, solo en Coolify | No se invita a nadie |
 | `NOTIFICACIONES_CAMPANAS_HABILITADO`, `ERP_FACTURAS_PUBLICIDAD_HABILITADO` | no | #999, #998 | Nada | Quedan apagadas |
 
 ## 3. Mirar en Coolify antes del pase

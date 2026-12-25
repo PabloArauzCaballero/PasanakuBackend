@@ -582,6 +582,22 @@ En el backoffice, en Parámetros financieros: `ENFRIAMIENTO_DE_CUENTA_DESTINO`, 
 
 - [ ] Un retiro de prueba a una cuenta recién cambiada: tiene que rechazarlo por la espera, y el saldo no cambia.
 
+## Paso 7-C · Invitar al personal del backoffice
+
+Los pasos están en `docs/operacion/ingreso-al-backoffice.md` (secciones 4 y 5). Lo que cambia por hacerlo dentro de este pase:
+
+- **El guion `politica_invitacion_test.sh` no hace falta**: el paso 6 ya cargó esa política. Comprobar:
+
+  ```bash
+  sql -tAc "SELECT count(*) > 0 FROM identidad.politica_token WHERE proposito = 'ENROLAMIENTO_FACTOR'"
+  ```
+
+  Tiene que salir `t`. Si sale `f`, nadie puede activar su primer autenticador: **parar** y avisar.
+- `docker logs` de identidad tiene que mostrar `siembra de operadores:` con `CORREO_NO_SALIO=0`. No muestra correos.
+- [ ] Hay **dos personas activas o más** que pueden restablecer accesos (`SUPER_ADMIN`, `ADMIN_PLATAFORMA` o `RESPONSABLE_SEGURIDAD`), cada una con sus códigos de
+      respaldo guardados. Con una sola, si pierde el teléfono queda afuera.
+- Los avisos de seguridad por correo todavía no salen, ni con `gmail_api`. Es conocido y no frena el pase.
+
 ## Paso 8 · Volver a prender lo automático
 
 ```bash
