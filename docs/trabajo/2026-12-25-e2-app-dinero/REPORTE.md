@@ -42,10 +42,21 @@ Del plan, ninguna. Fuera de él, y de otros:
 
 ## Evidencia
 ```text
-@@SALIDAS@@
+$ dart format --output=none --set-exit-if-changed lib test        → rc 0
+$ dart analyze --fatal-infos lib test                             → No issues found!
+$ python3 scripts/verificar_frontend.py movil                     → TODO OK
+$ flutter test test/{unidad,widget,contrato,identidad,pasanaku,billetera,navegacion,alianzas,a11y,
+    dominio,conversaciones,notificaciones,rendimiento} --dart-define=PAGOS_DE_PRUEBA=true
+2003 ok 0 fallas
+$ flutter test test/goldens --dart-define=PAGOS_DE_PRUEBA=true     (Linux, sin --update-goldens)
+492 ok 0 fallas
+$ flutter test test/capturas/e2_dinero_capturas_test.dart --update-goldens
+126 ok 0 fallas   (sin desbordes)
+$ bash apps/movil/docker/probar-nginx.sh                          → TODO PASS (17 comprobaciones)
+$ bash scripts/ci/sin_capturas.sh                                 → OK, ninguna captura nueva
 ```
 - Latencia, red simulada de 150 ms por llamada y 6 grupos: `/grupos/participaciones` 2 → 1; movimientos pedidos a los 310 → 160 ms; el saldo sigue a los 300 ms.
-- Capturas: @@CAPTURAS@@
+- Capturas: galería privada del usuario, sin versionar: https://claude.ai/artifact/YQnQcntbQ4sdsyAmgxayL2 (la comparte su dueño). Crítica: `evidencia/critica-visual.md`. Se regeneran con `apps/movil/test/capturas/e2_dinero_capturas_test.dart`.
 
 ### Dinero (regla 91.6)
 1. **Asientos:** no los genera la app; son de E1. Acá no se probó ninguno.
