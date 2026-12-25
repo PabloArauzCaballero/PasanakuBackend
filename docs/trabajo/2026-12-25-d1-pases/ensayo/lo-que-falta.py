@@ -13,7 +13,6 @@ FILAS = '''
 209 | E10 y T1 | R4 | #1182, dentro de la 9 (6732add15); el resto, última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8)
 38 | E5 | R7; R5 y R1 ya aprobaron | última (d430fcbb1, contiene la 219); **frena** | R7, y T2 en ejecución. La función completa va después de TEST
 238 | E15 | R7 y R1; E4 repite | última; **frena** | Los dos arreglos juntos (E15) y los vistos. El paso para los días atrasados ya está en la guía
-203 | E6 | R7; R1 ya aprobó y T2 la pasó en ejecución | última (#1186, 32b835128) | R7 sobre ese commit
 245 | E2 | R1 | última | En trabajo; no tengo el commit
 250 | E1, con E3 | R1 y R7 | última; **frena** | El arreglo, los vistos, y la consulta de E1 para contar antes del pase las compras que se van a resolver al desplegar
 215 | E8, con V1 | R2 | última | En el mismo commit que la 63
@@ -26,8 +25,8 @@ FILAS = '''
 202 | V1; E2 (dinero en la app); E10 (webs) | R1, R2 y R6 | última | V1 publicada (dfc28e5fe): sacarle la carpeta de una skill. Extracto de E15 en 5999c53de. E2, local sin subir (51a91b5e6): falta Pagar la cuota, mirar 412 y 768 y regenerar imágenes de referencia. E10, local sin subir (ca1d5d9bb): faltan sus pantallas de escritorio. Ficha de tabla de E16 en 16b8adbb6: aprobada por R3. ERP de E14, mirado: 3fba12321 va en la última unión; falta R6. El resto, en CONTROL-VISUAL.md. E4: nada pendiente. E8: nada pendiente
 228 | E1 | R1 | última | Medida: de 5,05 a 0,34 segundos con 16 grupos. Falta la regresión
 239 | E4 | R6; R2 ya aprobó | última (4f0820f48); **frena** | R6
-243 | E4 | R2 y R4 | última | En trabajo; no tengo el commit
-244 | E4 | R2 | última | En trabajo; no tengo el commit
+243 | E4 | R2 y R4 | última (58c2b35cc) | Los dos vistos
+244 | E4 | R2 | última (f69440212) | R2
 7 | E7 y T2 | R2 | ya en `dev`; depende de la 216, la 218 y la 116 | E9 la recorrió entera en local, con los 17 servicios y sobre 9acea03e6: pasa. Falta T2 sobre la 8+9 y terminarla con la 216 desplegada, con tres personas (116), y ver que la invitación llegue por correo
 204 | D1 y T1 | orquestadora | la guía, y la 8 | Entrar la 8 (alarmas) y repetir los frenos en el ensayo final
 '''.strip().split('\n')
@@ -37,6 +36,6 @@ tex = dict(re.findall(r'^- \*\*([\dAB-]+)\*\* · (.*?)(?: \([^()]*(?:\([^()]*\)[
 assert set(tex) == {f[0] for f in F}, (set(tex) ^ {f[0] for f in F}); assert len(F) == len(tex)
 o = [f'# Lo que falta aprobar para TEST: {len(F)}', '', f'Generado el {datetime.datetime.now(datetime.timezone.utc):%d/%m, %H:%M} UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.', '', '| # | Condición | Dueña | Revisora | Unión | Qué falta |', '|---|---|---|---|---|---|']
 o += [f'| {n} | {tex[n].split(";")[0][:140]} | {d} | {r} | {u} | {q} |' for n, d, r, u, q in F]
-o += ['', '**Pueden entrar, sin frenar** (orquestadora): los tableros propios de E16 (`-h26`, 60294bd29), con R5 y R7 conformes (F1); falta el visto de R3, que reemplaza a R6; y los anuncios de E8 (7bf190961), con revisión. Si no llegan a la última unión, van inmediatamente después de TEST.']
+o += ['', '**Pueden entrar, sin frenar** (orquestadora): los tableros propios de E16, ya aprobados en c407d95f0 (R5, R7 y R3), en la última unión; falta el visto de R3, que reemplaza a R6; y los anuncios de E8 (7bf190961), con revisión. Si no llegan a la última unión, van inmediatamente después de TEST.']
 o += ['', '**Van a TEST sin número de condición** (orquestadora), ya aprobado y chocando con `dev`: #1047 en 3e83e1174 (R5), avisos preparados que quedaban para siempre; y 3f82db068 (E15), una entrega adelantada ya no traba la lectura de su cobertura, con el visto de R7 por mensaje a F1. #1019 no entra: lo reemplaza #1188 (condición 240), que va después de TEST. El enlace de E4 va en 945602c17, con el visto de R2. Tampoco entran #985, #1030, #1044, #1050, #1064, #1078, #1086 y #1137 (F1); los iconos de Soporte (46ba50976) sí, con el visto de R2.']
 (D / 'LO-QUE-FALTA.md').write_text('\n'.join(o) + '\n'); print(len(F))

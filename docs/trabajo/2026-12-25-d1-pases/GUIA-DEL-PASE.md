@@ -543,7 +543,7 @@ sql -tAc "SELECT count(DISTINCT a.usuario_id) FROM identidad.asignacion_rol a JO
 
 Se espera `0`, o `1` con la persona de prueba de T2. Si hay más, avisar a la orquestadora; no quitar el rol sin su respuesta.
 
-**Compras con el plazo cumplido** (condición 250): **falta la consulta de E1.** Al desplegar, esas compras se resuelven solas, por tandas, y la plata retenida vuelve a quien compró. Hay que contarlas antes, avisar la cantidad a la orquestadora y no asustarse si se mueven saldos al volver. **Sin esa consulta, no empezar el pase.**
+**Compras con el plazo cumplido** (condición 250): **ningún pase a TEST sale sin ella** (R1), porque el marketplace nuevo (#1178) la necesita. Falta la consulta de E1. Al desplegar, esas compras se resuelven solas, por tandas, y la plata retenida vuelve a quien compró. Hay que contarlas antes, avisar la cantidad a la orquestadora y no asustarse si se mueven saldos al volver. **Sin esa consulta, no empezar el pase.**
 
 **Días ya cerrados** (condición 238). Solo lee:
 
