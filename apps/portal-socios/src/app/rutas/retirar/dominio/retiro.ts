@@ -31,3 +31,12 @@ export const CAMPO_POR_CODIGO: Partial<Record<string, 'monto' | 'codigo'>> = {
 
 /** La evidencia ya no sirve (usada, ajena o vencida): hay que pedir un código nuevo. */
 export const PIDE_CODIGO_NUEVO = new Set(['AP-CU11-02', 'AP-CU11-07'])
+
+/**
+ * El servidor los contesta antes de mirar la clave (interruptor, permiso y cuenta del negocio): si había un retiro en duda,
+ * pudo haberse hecho igual y su clave no se suelta.
+ */
+export const ANTES_DE_LA_CLAVE = new Set(['AP-CU149-01', 'AP-CU149-02', 'AP-CU149-03', 'AP-CU149-06'])
+
+/** 409 AP-CU00-01 con el mismo monto: el retiro ya existe, confirmado con otro código. */
+export const YA_REGISTRADO = 'Tu retiro anterior ya quedó registrado: no hace falta repetirlo. Mirá cómo va en Billetera.'

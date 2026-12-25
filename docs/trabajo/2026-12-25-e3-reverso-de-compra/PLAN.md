@@ -149,6 +149,19 @@ Causa: tarifas reservaba la clave por 24 horas; si moría cotizando, cada reinte
 | H8.S1.M2 | El retiro en duda conserva clave, evidencia y monto | sin respuesta, 409, 503 y hecho: siempre la misma clave; también con otro código o al salir y volver | `yarn test retiro-en-duda` → verde | HECHO |
 | H8.S1.M3 | La duda sobre una venta, un usuario o un producto no toca a otra | cada cosa tiene su clave | `yarn test nucleo` → verde | HECHO |
 | H8.S1.M4 | Publicidad trata `AP-CU00-03` y `04` de núcleo como duda | apartar, pagar y devolver dan NO_DISPONIBLE | `test --tests '*BilleteraPorHttp*'` → verde | HECHO |
+| H8.S1.M5 | Recargar o volver a ingresar no pierde el retiro en duda (P2 de R2) | queda escrito en la pestaña antes de enviarse, sin código, evidencia ni cuenta | `yarn test retiro-en-duda` → verde | HECHO |
+| H8.S1.M6 | Con una duda, lo que el servidor mira antes que la clave no la suelta (P3 de R7) | interruptor, permiso y cuenta la conservan; sin duda previa, no | mismo comando → verde | HECHO |
+
+## H9 — Un archivo que falta no se confunde con un almacén caído
+**CA:** Dado un archivo que la base conoce y el almacén no tiene, cuando alguien lo pide, entonces recibe 404, queda contado y el resto del servicio sigue andando. **DoD:** los comandos de la tabla. **Estado:** HECHO
+
+### H9.S1 — Publicidad
+**CA:** ver H9. **DoD:** los comandos de la tabla. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H9.S1.M1 | El almacén distingue «no está» de «no responde», y cuenta lo que falta | no abre el circuito; la métrica nace en 0 | `test --tests '*AlmacenDelSocio*'` → verde | HECHO |
+| H9.S1.M2 | Las fotos y los documentos del expediente que faltan dan 404 | ninguno da 503 | `webTest --tests '*GuardadosEImagenes*'` e `integrationTest --tests '*CU143Documentos*'` → verde | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

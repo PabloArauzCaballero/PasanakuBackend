@@ -1,6 +1,6 @@
 # Reporte — E3 · Una compra cuyo pago se reversó se ve como revertida
 
-> **AVANCE: 48 / 48 — 100 %.**
+> **AVANCE: 52 / 52 — 100 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225`, sobre `dev` 09133123a (que ya tiene #977)
 - Peldaño de evidencia alcanzado: `TESTED`; el corte de tarifas y de núcleo, `VERIFIED` con servicios
@@ -57,6 +57,10 @@
 | H8.S1.M2 | Un retiro sin respuesta, después «en proceso» y después hecho usa siempre la misma clave; también al salir y volver | `retiro-en-duda.spec.ts` y `playwright test` | PASS, 4 casos y 63 recorridos; capturas miradas en 3 anchos y 2 temas |
 | H8.S1.M3 | Cada venta, usuario y producto tiene su propia clave | `nucleo.spec.ts` | PASS |
 | H8.S1.M4 | `AP-CU00-03` y `04` de núcleo son duda para publicidad | `test --tests '*BilleteraPorHttp*'` | PASS |
+| H8.S1.M5 | Recargar o volver a ingresar no pierde el retiro en duda (P2 de R2) | `retiro-en-duda.spec.ts` y `playwright test` | PASS, 173 y 63 |
+| H8.S1.M6 | Con una duda, `AP-CU149-01`, `02`, `03` y `06` no sueltan la clave (P3 de R7) | la misma | PASS |
+| H9.S1.M1 | Un archivo que falta se distingue de un almacén caído y se cuenta en `aportaya.publicidad.archivos.faltantes` | `test --tests '*AlmacenDelSocio*'` | PASS |
+| H9.S1.M2 | Fotos y documentos del expediente que faltan: 404 | `webTest` e `integrationTest` | PASS |
 
 ## A medias
 ninguna
@@ -110,7 +114,8 @@ evento del mismo reverso conserva la primera fecha.
 - El portal todavía no tiene una pantalla de soporte a la que enlazar: se explica qué pasó, sin enlace.
 - `transaccion_reversada` con origen `COMPRA_A_ALIADO` y una retención desconocida va a la cola muerta: alguien tiene que mirarla.
 - El esquema de los eventos no se regeneró entero: el extractor cambia otros 35 archivos, de otros servicios. Se agregó solo el de este evento.
-- Si la persona recarga la página o cierra sesión con un retiro del negocio en duda, el portal pierde la clave. Lo frena el servidor con `AP-CU11-25` («retiro igual»), que escribe E1: **los retiros de negocios no se encienden sin eso**.
+- Si la persona cierra la pestaña o usa otro equipo con un retiro del negocio en duda, el portal no lo sabe. Lo frena el servidor con `AP-CU11-25` («retiro igual»), que escribe E1: **los retiros de negocios no se encienden sin eso**.
+- Con el almacén caído las fotos también contestan 404 sin caché, no 503: el gateway saca de servicio a quien repite 503. Se revisa cuando el gateway deje de contarlos.
 - Cambió a propósito una prueba: antes un 422 sin código soltaba la clave; ahora la conserva, porque un rechazo sin nombre es una duda.
 
 ## Decisiones y ambigüedades

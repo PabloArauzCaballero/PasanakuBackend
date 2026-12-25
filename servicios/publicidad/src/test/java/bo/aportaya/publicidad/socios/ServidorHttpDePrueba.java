@@ -30,6 +30,10 @@ final class ServidorHttpDePrueba implements AutoCloseable {
     private final HttpServer servidor;
 
     ServidorHttpDePrueba(int estado, String cuerpo, long demoraMs) throws IOException {
+        this(estado, cuerpo, demoraMs, "application/json");
+    }
+
+    ServidorHttpDePrueba(int estado, String cuerpo, long demoraMs, String tipo) throws IOException {
         servidor = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         servidor.createContext("/", intercambio -> {
             pedidos.incrementAndGet();
@@ -43,7 +47,7 @@ final class ServidorHttpDePrueba implements AutoCloseable {
                 Thread.currentThread().interrupt();
             }
             byte[] bytes = cuerpo.getBytes(StandardCharsets.UTF_8);
-            intercambio.getResponseHeaders().add("Content-Type", "application/json");
+            intercambio.getResponseHeaders().add("Content-Type", tipo);
             intercambio.sendResponseHeaders(estado, bytes.length == 0 ? -1 : bytes.length);
             if (bytes.length > 0) {
                 intercambio.getResponseBody().write(bytes);

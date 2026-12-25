@@ -5,7 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio.AlmacenNoDisponible;
+import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio.ArchivoInexistente;
 import bo.aportaya.publicidad.socios.infraestructura.AlmacenDelSocioPorMinio;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.net.SocketTimeoutException;
 import java.time.Duration;
 import org.junit.jupiter.api.DisplayName;
@@ -29,7 +31,8 @@ class AlmacenDelSocioPorMinioTest {
                 "aportaya-archivos",
                 Duration.ofMillis(300),
                 Duration.ofMillis(400),
-                circuito);
+                circuito,
+                new SimpleMeterRegistry());
     }
 
     @Test
@@ -59,6 +62,36 @@ class AlmacenDelSocioPorMinioTest {
                     .isInstanceOf(AlmacenNoDisponible.class)
                     .hasMessageContaining("circuito abierto");
             assertThat(s.pedidos).as("con el circuito abierto no se llama").hasValue(antes);
+        }
+    }
+
+    @Test
+    @DisplayName("límite: un archivo que no está se distingue de un almacén caído, se cuenta y no abre el circuito")
+    void archivoInexistente() throws Exception {
+        String noEsta = "<?xml version=\"1.0\"?><Error><Code>NoSuchKey</Code><Key>x</Key></Error>";
+        try (var s = new ServidorHttpDePrueba(404, noEsta, 0, "application/xml")) {
+            var metricas = new SimpleMeterRegistry();
+            var a = new AlmacenDelSocioPorMinio(
+                    s.url(),
+                    "usuario-sintetico",
+                    "clave-sintetica",
+                    "aportaya-archivos",
+                    Duration.ofSeconds(2),
+                    Duration.ofSeconds(2),
+                    new ConfiguracionDeCircuito(2, 50, Duration.ofSeconds(30), 1),
+                    metricas);
+            assertThat(metricas.get("aportaya.publicidad.archivos.faltantes")
+                            .counter()
+                            .count())
+                    .as("la cuenta existe desde el arranque")
+                    .isZero();
+            for (int i = 0; i < 4; i++) {
+                assertThatThrownBy(() -> a.leer("socios/prueba/x")).isInstanceOf(ArchivoInexistente.class);
+            }
+            assertThat(metricas.get("aportaya.publicidad.archivos.faltantes")
+                            .counter()
+                            .count())
+                    .isEqualTo(4);
         }
     }
 

@@ -48,7 +48,7 @@ class ErroresDeCompras {
      */
     @ExceptionHandler(AlmacenNoDisponible.class)
     ResponseEntity<ErrorApi> fotoNoDisponible(AlmacenNoDisponible e) {
-        BITACORA.warn("foto no disponible: el almacen no la entrego");
+        BITACORA.warn("foto no disponible: {}", e.getMessage()); // si falta o si el almacen no responde; nunca cual
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .cacheControl(CacheControl.noStore())
                 .contentType(MediaType.APPLICATION_JSON)

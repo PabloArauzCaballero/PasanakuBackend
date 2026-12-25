@@ -103,13 +103,14 @@ test.describe('capturas · backend simulado', () => {
     vigia.verificar()
   })
 
-  test('un retiro en duda: al salir y volver no se puede empezar otro', async ({ page }) => {
+  test('un retiro en duda: al salir o recargar no se puede empezar otro', async ({ page }) => {
     const vigia = await prepararPortal(page)
     vigia.esperar(503)
     await page.route('**/api/v1/sesiones/desafios', (r) => json(r, desafio, 201))
     await page.route('**/api/v1/sesiones/desafios/*/verificacion', (r) => json(r, evidencia))
     await page.route(/\/billeteras-de-socio\/[^/]+\/retiros$/, (r) => json(r, { codigo: 'AP-CU00-04', mensaje: 'x', trazaId: 't' }, 503))
     await cadaCombinacion(page, 'retirar-en-duda--datos', async () => {
+      await page.evaluate(() => sessionStorage.clear()).catch(() => undefined)
       await page.goto('/retirar')
       await esperarVista(page, 'Retirar')
       await page.getByLabel('Monto a retirar').fill('500,00')
@@ -118,7 +119,7 @@ test.describe('capturas · backend simulado', () => {
       await expect(page.getByText('no se retira dos veces')).toBeVisible()
       await page.getByRole('link', { name: 'Ver la billetera y los retiros' }).click()
       await esperarVista(page, 'Billetera')
-      await page.goBack()
+      await page.goto('/retirar') // recargar tampoco la pierde
       await expect(page.getByText('Todavía no sabemos si tu retiro anterior se hizo')).toBeVisible()
       await expect(page.getByLabel('Monto a retirar')).toHaveCount(0)
     })

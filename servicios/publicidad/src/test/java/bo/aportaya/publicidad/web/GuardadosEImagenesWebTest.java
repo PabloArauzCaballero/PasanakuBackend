@@ -3,6 +3,7 @@ package bo.aportaya.publicidad.web;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -35,6 +36,7 @@ import bo.aportaya.publicidad.aplicacion.ImagenesDeLaTienda.Imagen;
 import bo.aportaya.publicidad.aplicacion.PropiedadDeAnunciante;
 import bo.aportaya.publicidad.socios.aplicacion.CU168Sucursales;
 import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio.AlmacenNoDisponible;
+import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio.ArchivoInexistente;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -189,6 +191,12 @@ class GuardadosEImagenesWebTest {
                 .andExpect(jsonPath("$.codigo").value("AP-CU147-08"));
         mvc.perform(get(CONTENIDO).with(Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_MODERAR")))
                 .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.codigo").value("AP-CU147-08"));
+        reset(imagenes);
+        when(imagenes.publica(ID)).thenThrow(new ArchivoInexistente(null));
+        mvc.perform(get(IMAGEN))
+                .andExpect(status().isNotFound())
+                .andExpect(header().string("Cache-Control", "no-store"))
                 .andExpect(jsonPath("$.codigo").value("AP-CU147-08"));
     }
 

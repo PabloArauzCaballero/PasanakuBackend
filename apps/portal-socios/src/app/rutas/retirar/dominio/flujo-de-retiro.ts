@@ -7,7 +7,7 @@ import { sinConfirmar, type ErrorTraducido } from '../../../nucleo/errores'
 import type { Plano } from '../../../nucleo/plano'
 import { desenlace } from '../../../nucleo/rechazos'
 import { SocioActivo } from '../../../nucleo/socio-activo'
-import { CAMPO_POR_CODIGO, PIDE_CODIGO_NUEVO, validarMonto } from './retiro'
+import { ANTES_DE_LA_CLAVE, CAMPO_POR_CODIGO, PIDE_CODIGO_NUEVO, validarMonto, YA_REGISTRADO } from './retiro'
 import { RetirosEnDuda } from './retiros-en-duda'
 
 type Campo = 'monto' | 'codigo'
@@ -18,7 +18,7 @@ type Retiro = Plano<RetiroDeSocio>
  * solo pinte. Orden: desafío de RETIRO → verificación del código → retiro con la evidencia. Una sola operación
  * viaja a la vez (`enviando`). Si no sabemos si el retiro llegó (sin red, plazo, 5xx, «en proceso» o un código que no
  * conocemos), queda EN DUDA: el monto no se cambia y el reintento reusa la MISMA `Idempotency-Key`, aunque la persona haya
- * salido y vuelto o haya que pedirle otro código. El servidor devuelve la misma orden y no retiene dos veces (91.1.4).
+ * salido, recargado o vuelto a ingresar o haya que pedirle otro código. El servidor devuelve la misma orden y no retiene dos veces (91.1.4).
  * El desafío va con el contrato v1 de identidad (solo `proposito`): la atadura a monto/recurso (v2) es solo para
  * firmas de operador (`ADMIN`) y con `RETIRO` responde 422 AP-CU04-12 (`identidad.yaml`, `EntradaDesafioDeStepUp`).
  */
@@ -33,6 +33,8 @@ export class FlujoDeRetiro {
   /** El negocio de este retiro: el que estaba elegido al empezar, aunque después se cambie. */
   private socioId = ''
   private pidiendoRetiro = false
+  /** Si ya había una duda antes de este envío. */
+  private habiaDuda = false
 
   readonly paso = signal<1 | 2 | 3>(1)
   readonly montoEscrito = signal('')
@@ -100,6 +102,8 @@ export class FlujoDeRetiro {
     const retiro$ = evidencia$.pipe(
       switchMap((ev) => {
         this.pidiendoRetiro = true
+        this.habiaDuda = this.dudas.monto(this.socioId) !== null
+        this.dudas.anotar(this.socioId, this.montoContrato()!) // antes de enviar: si se recarga la página, no se pierde
         return this.api.retirar({ monto: this.montoContrato()!, moneda: 'BOB' }, ev, this.dudas.clave(this.socioId))
       }),
     )
@@ -146,15 +150,15 @@ export class FlujoDeRetiro {
     const pedido = this.pidiendoRetiro
     this.pidiendoRetiro = false
     if (!pedido) this.claveDesafio.cerrar(e) // falló el código o su desafío: del retiro no dice nada
-    const fin = pedido ? desenlace(e) : 'noDiceNada'
+    const fin = !pedido || (this.habiaDuda && e.codigo && ANTES_DE_LA_CLAVE.has(e.codigo)) ? 'noDiceNada' : desenlace(e)
     if (fin === 'enDuda') {
       // No sabemos si llegó: se conserva todo (clave, evidencia, monto) y reintentar es seguro.
-      this.dudas.anotar(this.socioId, this.montoContrato()!)
-      this.error.set({ mensaje: `${e.mensaje} Podés volver a intentarlo: no se retira dos veces.` })
+      this.error.set({ mensaje: e.codigo === 'AP-CU00-01' ? YA_REGISTRADO : `${e.mensaje} Podés volver a intentarlo: no se retira dos veces.` })
       return
     }
     if (sinConfirmar(e)) return this.error.set({ mensaje: e.mensaje })
     if (fin === 'rechazada') this.dudas.resolver(this.socioId)
+    else if (pedido && !this.habiaDuda) this.dudas.olvidar(this.socioId)
     const pideCodigo = !!e.codigo && PIDE_CODIGO_NUEVO.has(e.codigo)
     if (fin === 'rechazada' || pideCodigo) this.evidencia = null
     if (pideCodigo) this.desafioId = null

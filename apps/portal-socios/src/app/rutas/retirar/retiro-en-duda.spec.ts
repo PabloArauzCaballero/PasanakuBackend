@@ -103,6 +103,82 @@ describe('Un retiro en duda no se convierte en dos (CU-149)', () => {
     expect(el.textContent).toContain('Pedimos tu retiro')
   })
 
+  it('recargar la página no pierde la duda: queda escrita antes de enviar, y sin el código, la evidencia ni la cuenta', async () => {
+    const m = await montar()
+    const primero = await primerPedido(m) // sigue viajando: se recarga sin respuesta
+    const clave = claveDe(primero)
+    const escrito = JSON.stringify({ ...sessionStorage })
+    expect(escrito).toContain(clave!)
+    expect(escrito).not.toContain(evidencia.evidencia)
+    expect(escrito).not.toContain('123456')
+    expect(escrito).not.toContain('4321')
+
+    TestBed.resetTestingModule()
+    const otra = await montar()
+    expect(otra.el.textContent).toContain('Todavía no sabemos si tu retiro anterior se hizo')
+    boton(otra.el, 'Continuar')!.click()
+    await estabilizar()
+    pedido(otra.ctrl, 'POST', DESAFIOS).flush(desafio)
+    await estabilizar()
+    await escribirCodigo(otra.el, '123456')
+    boton(otra.el, 'Confirmar retiro')?.click()
+    await estabilizar()
+    pedido(otra.ctrl, 'POST', VERIFICACION).flush(evidencia)
+    await estabilizar()
+    const pedidoDeNuevo = pedido(otra.ctrl, 'POST', RETIROS)
+    expect(claveDe(pedidoDeNuevo)).toBe(clave)
+    pedidoDeNuevo.flush(retiro)
+    await estabilizar()
+    expect(sessionStorage.length).toBe(0)
+  })
+
+  it('si el servidor no acepta otra evidencia con la misma clave (409 AP-CU00-01), dice que el retiro ya está y no ofrece otro', async () => {
+    const m = await montar()
+    const primero = await primerPedido(m)
+    const clave = claveDe(primero)
+    primero.error(new ProgressEvent('error'))
+    await estabilizar()
+    boton(m.el, 'Confirmar retiro')!.click()
+    await estabilizar()
+    fallar(pedido(m.ctrl, 'POST', RETIROS), 409, error('AP-CU00-01'))
+    await estabilizar()
+    expect(m.el.textContent).toContain('ya quedó registrado')
+    expect(m.el.textContent).not.toContain('Actualizá la pantalla')
+    expect(boton(m.el, 'Cambiar el monto')).toBeUndefined()
+    boton(m.el, 'Confirmar retiro')!.click()
+    await estabilizar()
+    expect(claveDe(pedido(m.ctrl, 'POST', RETIROS))).toBe(clave)
+  })
+
+  it('con un retiro en duda, lo que el servidor mira antes que la clave no la suelta; sin duda, sí', async () => {
+    for (const conDuda of [true, false]) {
+      TestBed.resetTestingModule()
+      sessionStorage.clear()
+      const m = await montar()
+      let r = await primerPedido(m)
+      const clave = claveDe(r)
+      if (conDuda) {
+        r.error(new ProgressEvent('error'))
+        await estabilizar()
+        boton(m.el, 'Confirmar retiro')!.click()
+        await estabilizar()
+        r = pedido(m.ctrl, 'POST', RETIROS)
+      }
+      fallar(r, 409, error('AP-CU149-03'))
+      await estabilizar()
+      expect(boton(m.el, 'Cambiar el monto') === undefined).toBe(conDuda)
+      expect(JSON.stringify({ ...sessionStorage }).includes(clave!)).toBe(conDuda)
+    }
+  })
+
+  it('un primer envío que no llegó a pedir nada (sesión, permiso, código usado) no deja una duda', async () => {
+    const m = await montar()
+    fallar(await primerPedido(m), 403, error('AP-SEG-01'))
+    await estabilizar()
+    expect(sessionStorage.length).toBe(0)
+    expect(boton(m.el, 'Cambiar el monto')).toBeDefined()
+  })
+
   it('un rechazo que el servidor nombra sí termina ese retiro: el siguiente es otro', async () => {
     const m = await montar()
     const primero = await primerPedido(m)
