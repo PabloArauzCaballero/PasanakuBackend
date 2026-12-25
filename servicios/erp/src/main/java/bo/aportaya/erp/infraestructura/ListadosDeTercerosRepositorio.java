@@ -61,15 +61,24 @@ public class ListadosDeTercerosRepositorio {
                         """
                 SELECT f.id, f.numero_factura, f.tercero_comercial_id, t.razon_social, f.orden_compra_id,
                        f.fecha_emision, f.fecha_vencimiento, e.estado, f.monto, x.pagado AS monto_pagado,
-                       f.monto - x.pagado AS saldo_pendiente, f.moneda, f.asiento_contable_id,
-                       COALESCE(f.aprobada_por = ?::uuid, false) AS aprobada_por_la_sesion
+                       f.monto - x.pagado AS saldo_pendiente, f.moneda,
+                       COALESCE(l.asiento_contable_id, f.asiento_contable_id) AS asiento_contable_id,
+                       COALESCE(COALESCE(a.aprobada_por, f.aprobada_por) = s.id, false) AS aprobada_por_la_sesion,
+                       COALESCE(s.id IN (f.registrada_por, t.creado_por), false) AS cargada_por_la_sesion,
+                       COALESCE(s.id = o.creada_por, false) AS pedida_por_la_sesion
                   FROM erp.factura_proveedor f
                   JOIN erp.tercero_comercial t ON t.id = f.tercero_comercial_id
+                 CROSS JOIN (SELECT ?::uuid AS id) s
+                  LEFT JOIN erp.orden_compra o ON o.id = f.orden_compra_id
+                  LEFT JOIN erp.aprobacion_factura_proveedor a ON a.factura_proveedor_id = f.id
+                  LEFT JOIN erp.enlace_asiento_documento l ON l.origen_id = f.id
+                       AND l.origen_tipo = 'FACTURA_PROVEEDOR' AND l.hecho = 'FACTURA_APROBADA'
                  CROSS JOIN LATERAL (SELECT COALESCE(sum(p.monto), 0) AS pagado FROM erp.pago_a_proveedor p
                                       WHERE p.factura_proveedor_id = f.id) x
                  CROSS JOIN LATERAL (SELECT CASE WHEN f.estado = 'ANULADA' THEN f.estado
                                                  WHEN x.pagado >= f.monto THEN 'PAGADA'
                                                  WHEN x.pagado > 0 THEN 'PAGADA_PARCIAL'
+                                                 WHEN a.id IS NOT NULL THEN 'APROBADA'
                                                  ELSE f.estado END AS estado) e
                  WHERE e.estado = ANY (?::varchar[])
                    AND (?::date IS NULL OR (f.fecha_emision, f.id) < (?::date, ?::uuid))
@@ -96,7 +105,9 @@ public class ListadosDeTercerosRepositorio {
                         f.get("saldo_pendiente", BigDecimal.class),
                         ListadosDeErpRepositorio.moneda(f),
                         f.get("asiento_contable_id", UUID.class),
-                        f.get("aprobada_por_la_sesion", Boolean.class)));
+                        f.get("aprobada_por_la_sesion", Boolean.class),
+                        f.get("cargada_por_la_sesion", Boolean.class),
+                        f.get("pedida_por_la_sesion", Boolean.class)));
     }
 
     /** Lo cobrado, el saldo y el estado se derivan de {@code cobro_cuenta_por_cobrar}, igual que en CU-104. */
@@ -165,7 +176,9 @@ public class ListadosDeTercerosRepositorio {
             BigDecimal saldo,
             String moneda,
             UUID asientoContableId,
-            boolean aprobadaPorLaSesion) {}
+            boolean aprobadaPorLaSesion,
+            boolean cargadaPorLaSesion,
+            boolean pedidaPorLaSesion) {}
 
     public record CuentaPorCobrar(
             UUID id,

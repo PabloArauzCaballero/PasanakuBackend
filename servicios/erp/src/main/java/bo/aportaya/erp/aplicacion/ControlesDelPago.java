@@ -1,26 +1,36 @@
 package bo.aportaya.erp.aplicacion;
 
 import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor.EntradaPago;
+import bo.aportaya.erp.infraestructura.ComprasRepositorio;
 import bo.aportaya.erp.infraestructura.ComprasRepositorio.Factura;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.math.BigDecimal;
 import java.util.UUID;
+import org.jooq.DSLContext;
 
 /** CU-103 · Lo que un pago tiene que cumplir contra su factura, ya bloqueada. La base repite cada control. */
 final class ControlesDelPago {
 
     private ControlesDelPago() {}
 
-    static void comprobar(Factura factura, EntradaPago entrada, UUID autorizadoPor) {
+    static void comprobar(
+            ComprasRepositorio compras, DSLContext dsl, Factura factura, EntradaPago entrada, UUID autorizadoPor) {
         // AP-CU103-02 · R-CTB-05. Se comprueba aca para poder explicarlo; la base lo
         // frena igual con fn_ctb_segregacion_pago.
-        if (factura.aprobadaPor() == null) {
+        if (factura.personas().aprobo() == null) {
             throw new ErrorDeNegocio(CodigoError.de(103, 2), "La factura no esta aprobada: no se puede pagar.");
         }
-        if (factura.aprobadaPor().equals(autorizadoPor)) {
+        if (factura.personas().aprobo().equals(autorizadoPor)) {
             throw new ErrorDeNegocio(
                     CodigoError.de(103, 2), "Quien aprobo la factura no puede ademas autorizar su pago (R-CTB-05).");
+        }
+
+        if (autorizadoPor.equals(factura.personas().cargo())
+                || autorizadoPor.equals(factura.personas().dioDeAltaAlProveedor())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(103, 2),
+                    "Quien cargo la factura o dio de alta al proveedor no puede ademas autorizar su pago (R-CTB-05).");
         }
 
         // AP-CU103-07 · R-CTB-12: el saldo solo tiene sentido en la moneda de la factura.
@@ -41,6 +51,18 @@ final class ControlesDelPago {
                                     factura.monto()
                                             .subtract(factura.montoPagado())
                                             .toPlainString()));
+        }
+
+        // AP-CU103-09 · R-CTB-16.
+        if ("EFECTIVO".equals(entrada.formaPago())) {
+            throw new ErrorDeNegocio(CodigoError.de(103, 9), "A un proveedor no se le paga en efectivo.");
+        }
+        String comprobante = entrada.numeroComprobante();
+        if (comprobante == null || comprobante.chars().noneMatch(Character::isLetterOrDigit)) {
+            throw new ErrorDeNegocio(CodigoError.de(103, 9), "Falta el numero de la transferencia o del cheque.");
+        }
+        if (compras.comprobanteUsado(dsl, entrada.formaPago(), comprobante)) {
+            throw new ErrorDeNegocio(CodigoError.de(103, 9), "Ese comprobante ya respalda otro pago.");
         }
     }
 }

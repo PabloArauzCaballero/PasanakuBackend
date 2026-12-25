@@ -71,6 +71,9 @@ class ErpControllerWebTest {
     private CU103FacturaDeProveedor cu103;
 
     @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU103AprobarFactura aprobarFactura;
+
+    @MockitoBean
     private CU104CobrarCuenta cu104;
 
     @MockitoBean

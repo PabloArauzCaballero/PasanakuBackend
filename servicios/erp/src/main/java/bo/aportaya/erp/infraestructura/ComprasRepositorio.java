@@ -30,7 +30,8 @@ public class ComprasRepositorio {
             String razonSocial,
             String numeroDocumento,
             String email,
-            UUID cuentaContableId) {
+            UUID cuentaContableId,
+            UUID creadoPor) {
 
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("erp", "tercero_comercial")))
@@ -40,6 +41,7 @@ public class ComprasRepositorio {
                 .set(DSL.field("numero_documento", String.class), numeroDocumento)
                 .set(DSL.field("email", String.class), email)
                 .set(DSL.field("cuenta_contable_id", UUID.class), cuentaContableId)
+                .set(DSL.field("creado_por", UUID.class), creadoPor)
                 .set(DSL.field("estado", String.class), "ACTIVO")
                 .execute();
         return id;
@@ -63,15 +65,7 @@ public class ComprasRepositorio {
                         f.get("id", UUID.class), f.get("tipo", String.class), f.get("estado", String.class)));
     }
 
-    /**
-     * Alta de la factura, **ya con su aprobacion si la tiene**.
-     *
-     * <p>{@code factura_proveedor} es append-only (R-AUD-01): {@code aprobada_por} no se
-     * puede completar despues, asi que aprobar no es un UPDATE posterior sino un dato
-     * del alta. Y {@code ck_factura_proveedor_aprobacion} lo exige en el mismo sentido:
-     * una fila APROBADA sin aprobador no se puede guardar. Queda declarado como hueco
-     * del carril.
-     */
+    /** Alta de la factura. Nace sin aprobar y dice quien la cargo: aprobarla es otra fila, de otra persona (R-CTB-15). */
     public UUID registrarFactura(
             DSLContext dsl,
             UUID terceroId,
@@ -82,7 +76,7 @@ public class ComprasRepositorio {
             LocalDate vencimiento,
             BigDecimal monto,
             String moneda,
-            UUID aprobadaPor) {
+            UUID registradaPor) {
 
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("erp", "factura_proveedor")))
@@ -99,8 +93,8 @@ public class ComprasRepositorio {
                 // Lo pagado se deriva de `pago_a_proveedor`, que es donde realmente
                 // esta el hecho.
                 .set(DSL.field("monto_pagado", BigDecimal.class), BigDecimal.ZERO)
-                .set(DSL.field("estado", String.class), aprobadaPor == null ? "REGISTRADA" : "APROBADA")
-                .set(DSL.field("aprobada_por", UUID.class), aprobadaPor)
+                .set(DSL.field("estado", String.class), "REGISTRADA")
+                .set(DSL.field("registrada_por", UUID.class), registradaPor)
                 .execute();
         return id;
     }
@@ -120,16 +114,19 @@ public class ComprasRepositorio {
      */
     public Optional<Factura> facturaBloqueada(DSLContext dsl, UUID id) {
         dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0::bigint))", "factura_proveedor|" + id);
-        var factura = dsl.select(
-                        DSL.field("id", UUID.class),
-                        DSL.field("tercero_comercial_id", UUID.class),
-                        DSL.field("monto", BigDecimal.class),
-                        DSL.field("moneda", String.class),
-                        DSL.field("estado", String.class),
-                        DSL.field("aprobada_por", UUID.class))
-                .from(DSL.table(DSL.name("erp", "factura_proveedor")))
-                .where(DSL.field("id", UUID.class).eq(id))
-                .fetchOne();
+        // La aprobacion es otra fila; `aprobada_por` de la factura es la de las anteriores a esa tabla.
+        var factura = dsl.fetchOne(
+                """
+                SELECT f.id, f.tercero_comercial_id, f.numero_factura, f.fecha_emision, f.centro_costo_id, f.monto,
+                       f.moneda, f.estado, f.registrada_por, coalesce(a.aprobada_por, f.aprobada_por) AS aprobada_por,
+                       o.creada_por AS solicitada_por, t.creado_por AS proveedor_creado_por
+                  FROM erp.factura_proveedor f
+                  JOIN erp.tercero_comercial t ON t.id = f.tercero_comercial_id
+                  LEFT JOIN erp.orden_compra o ON o.id = f.orden_compra_id
+                  LEFT JOIN erp.aprobacion_factura_proveedor a ON a.factura_proveedor_id = f.id
+                 WHERE f.id = ?
+                """,
+                id);
         if (factura == null) {
             return Optional.empty();
         }
@@ -141,12 +138,39 @@ public class ComprasRepositorio {
 
         return Optional.of(new Factura(
                 factura.get("id", UUID.class),
-                factura.get("tercero_comercial_id", UUID.class),
+                factura.get("fecha_emision", LocalDate.class),
+                factura.get("centro_costo_id", UUID.class),
                 factura.get("monto", BigDecimal.class),
                 factura.get("moneda", String.class),
                 pagado,
                 factura.get("estado", String.class),
-                factura.get("aprobada_por", UUID.class)));
+                new Personas(
+                        factura.get("registrada_por", UUID.class),
+                        factura.get("solicitada_por", UUID.class),
+                        factura.get("proveedor_creado_por", UUID.class),
+                        factura.get("aprobada_por", UUID.class))));
+    }
+
+    public void aprobar(DSLContext dsl, UUID facturaId, UUID aprobadaPor, OffsetDateTime ahora) {
+        dsl.insertInto(DSL.table(DSL.name("erp", "aprobacion_factura_proveedor")))
+                .set(DSL.field("id", UUID.class), UUID.randomUUID())
+                .set(DSL.field("factura_proveedor_id", UUID.class), facturaId)
+                .set(DSL.field("aprobada_por", UUID.class), aprobadaPor)
+                .set(DSL.field("aprobada_en", OffsetDateTime.class), ahora)
+                .execute();
+    }
+
+    /** Si ese comprobante ya respalda otro pago, comparado como lo compara la base (R-CTB-16). */
+    public boolean comprobanteUsado(DSLContext dsl, String formaPago, String numeroComprobante) {
+        return dsl.fetchOne(
+                        """
+                        SELECT EXISTS (SELECT 1 FROM erp.pago_a_proveedor
+                                        WHERE forma_pago = ?
+                                          AND fn_ctb_normalizar(numero_comprobante) = fn_ctb_normalizar(?))
+                        """,
+                        formaPago,
+                        numeroComprobante)
+                .get(0, Boolean.class);
     }
 
     /**
@@ -158,6 +182,7 @@ public class ComprasRepositorio {
                         DSL.field("monto", BigDecimal.class),
                         DSL.field("moneda", String.class),
                         DSL.field("forma_pago", String.class),
+                        DSL.field("numero_comprobante", String.class),
                         DSL.field("autorizado_por", UUID.class),
                         DSL.field("fecha_pago", OffsetDateTime.class))
                 .from(DSL.table(DSL.name("erp", "pago_a_proveedor")))
@@ -168,6 +193,7 @@ public class ComprasRepositorio {
                         f.get("monto", BigDecimal.class),
                         f.get("moneda", String.class),
                         f.get("forma_pago", String.class),
+                        f.get("numero_comprobante", String.class),
                         f.get("autorizado_por", UUID.class),
                         f.get("fecha_pago", OffsetDateTime.class)));
     }
@@ -194,6 +220,7 @@ public class ComprasRepositorio {
             BigDecimal monto,
             String moneda,
             String formaPago,
+            String numeroComprobante,
             UUID autorizadoPor,
             UUID claveIdempotencia,
             OffsetDateTime ahora) {
@@ -206,6 +233,7 @@ public class ComprasRepositorio {
                 .set(DSL.field("moneda", String.class), moneda)
                 .set(DSL.field("fecha_pago", OffsetDateTime.class), ahora)
                 .set(DSL.field("forma_pago", String.class), formaPago)
+                .set(DSL.field("numero_comprobante", String.class), numeroComprobante)
                 .set(DSL.field("autorizado_por", UUID.class), autorizadoPor)
                 .set(DSL.field("clave_idempotencia", UUID.class), claveIdempotencia)
                 .execute();
@@ -216,16 +244,25 @@ public class ComprasRepositorio {
     }
 
     public record Pago(
-            BigDecimal monto, String moneda, String formaPago, UUID autorizadoPor, OffsetDateTime fechaPago) {}
+            BigDecimal monto,
+            String moneda,
+            String formaPago,
+            String numeroComprobante,
+            UUID autorizadoPor,
+            OffsetDateTime fechaPago) {}
 
     public record Tercero(UUID id, String tipo, String estado) {}
 
+    /** Quien hizo cada paso. Nulo: no consta (documentos de antes, o una factura sin orden). */
+    public record Personas(UUID cargo, UUID pidioLaOrden, UUID dioDeAltaAlProveedor, UUID aprobo) {}
+
     public record Factura(
             UUID id,
-            UUID terceroId,
+            LocalDate emision,
+            UUID centroCostoId,
             BigDecimal monto,
             String moneda,
             BigDecimal montoPagado,
             String estado,
-            UUID aprobadaPor) {}
+            Personas personas) {}
 }

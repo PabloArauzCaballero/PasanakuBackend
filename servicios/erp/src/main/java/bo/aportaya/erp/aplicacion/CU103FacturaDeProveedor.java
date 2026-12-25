@@ -1,6 +1,7 @@
 package bo.aportaya.erp.aplicacion;
 
 import bo.aportaya.erp.dominio.HechoContable;
+import bo.aportaya.erp.dominio.ImporteDeCompra;
 import bo.aportaya.erp.infraestructura.ComprasRepositorio;
 import bo.aportaya.erp.infraestructura.OrdenesDeCompraRepositorio;
 import bo.aportaya.erp.infraestructura.PeriodoRepositorio;
@@ -66,6 +67,15 @@ public class CU103FacturaDeProveedor {
 
     @Transactional
     public SalidaFactura registrar(EntradaFactura entrada, ContextoSesion ctx) {
+        // R-CTB-15: la aprueba otra persona, con aprobarFacturaDeProveedor.
+        if (entrada.aprobar()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(103, 8),
+                    "Quien carga una factura no la aprueba: la tiene que aprobar otra persona.");
+        }
+        ImporteDeCompra.motivoDeRechazo(entrada.monto(), entrada.moneda()).ifPresent(motivo -> {
+            throw new ErrorDeNegocio(CodigoError.de(103, 10), motivo);
+        });
         if (entrada.vencimiento().isBefore(entrada.emision())) {
             throw new ErrorDeNegocio(CodigoError.de(103, 3), "Una factura no puede vencer antes de emitirse.");
         }
@@ -93,11 +103,6 @@ public class CU103FacturaDeProveedor {
                                 .formatted(periodo.get().mes()));
             }
 
-            // Quien aprueba lo dicta el token, no el cuerpo: si el cliente nombrara al
-            // aprobador, cualquiera podria registrar una factura «aprobada por» otra
-            // persona y vaciar de sentido la segregacion de R-CTB-05.
-            UUID aprobadaPor = entrada.aprobar() ? ctx.usuarioId() : null;
-
             UUID id;
             try {
                 id = compras.registrarFactura(
@@ -110,7 +115,7 @@ public class CU103FacturaDeProveedor {
                         entrada.vencimiento(),
                         entrada.monto(),
                         entrada.moneda(),
-                        aprobadaPor);
+                        ctx.usuarioId());
             } catch (org.jooq.exception.IntegrityConstraintViolationException
                     | org.springframework.dao.DataIntegrityViolationException e) {
                 // uq_factura_proveedor_numero: la misma factura cargada dos veces se
@@ -140,35 +145,12 @@ public class CU103FacturaDeProveedor {
                                     "vencimiento", entrada.vencimiento().toString(),
                                     "imputadaAPresupuesto", Boolean.toString(imputada)),
                             UUID.fromString(ctx.traza().id())));
-            if (aprobadaPor != null) {
-                InformarAlLibro.informar(
-                        outbox,
-                        dsl,
-                        HechoContable.facturaAprobada(
-                                id, entrada.emision(), entrada.moneda(), entrada.monto(), entrada.centroCostoId()),
-                        ctx);
-            }
-            return new SalidaFactura(
-                    id,
-                    aprobadaPor == null ? "REGISTRADA" : "APROBADA",
-                    entrada.monto(),
-                    BigDecimal.ZERO,
-                    entrada.monto());
+            return new SalidaFactura(id, "REGISTRADA", entrada.monto(), BigDecimal.ZERO, entrada.monto());
         });
     }
 
     /**
-     * **No hay aprobacion posterior, y no es un olvido.**
-     *
-     * <p>{@code factura_proveedor} es append-only (R-AUD-01), asi que
-     * {@code aprobada_por} no se puede completar despues del alta, y
-     * {@code ck_factura_proveedor_aprobacion} tampoco admite una fila APROBADA sin
-     * aprobador. La aprobacion es un dato del alta: quien registra la factura la deja ya
-     * aprobada (por si mismo, segun su token), o la factura queda REGISTRADA y no se paga.
-     *
-     * <p>Lo que **no** se relaja es la segregacion: quien figura como aprobador no puede
-     * ser quien autoriza el pago. Queda declarado como hueco en
-     * {@code docs/planes/informes/carril-3D-erp.md}.
+     * El pago de una factura aprobada ({@link CU103AprobarFactura}).
      *
      * <p>**Quien autoriza el pago lo dicta el token, no el cuerpo.** El autorizante es
      * {@code ctx.usuarioId()}, el sujeto autenticado de la peticion: si lo mandara el
@@ -198,7 +180,7 @@ public class CU103FacturaDeProveedor {
             }
 
             UUID autorizadoPor = ctx.usuarioId();
-            ControlesDelPago.comprobar(factura, entrada, autorizadoPor);
+            ControlesDelPago.comprobar(compras, dsl, factura, entrada, autorizadoPor);
             BigDecimal pagadoNuevo = factura.montoPagado().add(entrada.monto());
 
             UUID pagoId = compras.pagar(
@@ -207,6 +189,7 @@ public class CU103FacturaDeProveedor {
                     entrada.monto(),
                     entrada.moneda(),
                     entrada.formaPago(),
+                    entrada.numeroComprobante(),
                     autorizadoPor,
                     entrada.claveIdempotencia(),
                     ahora);
@@ -263,7 +246,12 @@ public class CU103FacturaDeProveedor {
      * opcional: un pago de dinero reintentable sin clave se duplica (regla 91.1.4).
      */
     public record EntradaPago(
-            UUID facturaId, BigDecimal monto, String moneda, String formaPago, UUID claveIdempotencia) {
+            UUID facturaId,
+            BigDecimal monto,
+            String moneda,
+            String formaPago,
+            String numeroComprobante,
+            UUID claveIdempotencia) {
 
         public EntradaPago {
             Objects.requireNonNull(claveIdempotencia, "el pago exige su clave de idempotencia");

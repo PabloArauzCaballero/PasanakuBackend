@@ -3,7 +3,7 @@ import { AccionesDeFila } from '@aportaya/ui/acciones-de-fila/acciones-de-fila'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
-import { Fecha } from '@aportaya/ui/fecha/fecha'
+import { formatearDia } from '@aportaya/ui/fecha/fecha'
 import { Icono } from '@aportaya/ui/icono/icono'
 import { Monto } from '@aportaya/ui/monto/monto'
 import { TarjetaKPI } from '@aportaya/ui/tarjeta-kpi/tarjeta-kpi'
@@ -51,7 +51,7 @@ const EXPORTABLES = [
 @Component({
   selector: 'ap-pantalla-de-cobros',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AccionesDeFila, Alerta, CabeceraDePagina, ChipEstado, Fecha, Icono, Monto, TablaPorCursor, TarjetaKPI, FichaDeCobro],
+  imports: [AccionesDeFila, Alerta, CabeceraDePagina, ChipEstado, Icono, Monto, TablaPorCursor, TarjetaKPI, FichaDeCobro],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Contabilidad" [titulo]="t.titulo" [descripcion]="t.proposito" />
@@ -69,7 +69,7 @@ const EXPORTABLES = [
           @switch (columna.clave) {
             @case ('origenTipo') { <span class="texto">{{ origen(c) }}</span> }
             @case ('terceroRazonSocial') { <span class="texto">{{ tercero(c) }}</span> }
-            @case ('fechaVencimiento') { <ap-fecha [iso]="c.fechaVencimiento" [conHora]="false" /> }
+            @case ('fechaVencimiento') { <time [attr.datetime]="c.fechaVencimiento">{{ dia(c.fechaVencimiento) }}</time> }
             @case ('monto') { <ap-monto [monto]="c.monto.monto" [moneda]="c.monto.moneda" etiqueta="Monto de la cuenta" /> }
             @case ('saldoPendiente') { <ap-monto [monto]="c.saldoPendiente.monto" [moneda]="c.saldoPendiente.moneda" [etiqueta]="t.saldoPendiente" /> }
             @case ('estado') { <ap-chip-estado [tono]="c.estado === 'COBRADA' ? 'ok' : c.estado === 'INCOBRABLE' ? 'error' : 'aviso'">{{ etiqueta(c) }}</ap-chip-estado> }
@@ -101,6 +101,8 @@ const EXPORTABLES = [
   `,
 })
 export class PantallaDeCobros {
+  /** Un vencimiento es un día, sin hora ni zona. */
+  protected readonly dia = formatearDia
   constructor() {
     inject(ExplicadorDeVista).fijar(t.proposito)
   }

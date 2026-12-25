@@ -164,6 +164,7 @@ package "Terceros comerciales, compras y cuentas por pagar" {
     - telefono: String
     - cuentaContableId: UUID
     - estado: EstadoTercero
+    - creadoPor: UUID
     - creadoEn: DateTime
     --
     + bloquear(motivo)
@@ -199,6 +200,7 @@ package "Terceros comerciales, compras y cuentas por pagar" {
     - montoPagado: Decimal
     - saldoPendiente: Decimal
     - estado: String <<REGISTRADA | APROBADA | PAGADA_PARCIAL | PAGADA | ANULADA>>
+    - registradaPor: UUID
     - aprobadaPor: UUID
     - asientoContableId: UUID
     --
@@ -213,9 +215,17 @@ package "Terceros comerciales, compras y cuentas por pagar" {
     - moneda: String
     - fechaPago: DateTime
     - formaPago: String <<TRANSFERENCIA | CHEQUE | EFECTIVO>>
+    - numeroComprobante: String
     - autorizadoPor: UUID
     - claveIdempotencia: UUID
     - asientoContableId: UUID
+  }
+
+  class AprobacionDeFactura {
+    - id: UUID
+    - facturaProveedorId: UUID
+    - aprobadaPor: UUID
+    - aprobadaEn: DateTime
   }
 
   class EnlaceDeAsiento {
@@ -513,6 +523,7 @@ entity "tercero_comercial" as tercom {
   telefono : VARCHAR(20) <<NULL>>
   # cuenta_contable_id : UUID <<FK, NULL, IDX, M3>>
   estado : VARCHAR(15) <<CK, IDX>>
+  # creado_por : UUID <<FK, NULL>>
   creado_en : TIMESTAMPTZ
 }
 
@@ -545,6 +556,7 @@ entity "factura_proveedor" as facprov {
   monto_pagado : DECIMAL(14,2)
   saldo_pendiente : DECIMAL(14,2) <<GENERATED>>
   estado : VARCHAR(15) <<CK, IDX>>
+  # registrada_por : UUID <<FK, NULL>>
   # aprobada_por : UUID <<FK, NULL>>
   # asiento_contable_id : UUID <<FK, NULL, M3>>
 }
@@ -557,6 +569,7 @@ entity "pago_a_proveedor" as pagprov {
   moneda : CHAR(3)
   fecha_pago : TIMESTAMPTZ
   forma_pago : VARCHAR(20) <<CK>>
+  numero_comprobante : VARCHAR(40) <<NULL>>
   # autorizado_por : UUID <<FK>>
   clave_idempotencia : UUID <<NULL>>
   # asiento_contable_id : UUID <<FK, NULL, M3>>
@@ -659,6 +672,14 @@ entity "estado_financiero_generado" as estfin {
   hash_contenido : VARCHAR(64)
 }
 
+entity "aprobacion_factura_proveedor" as aprfac {
+  * id : UUID <<PK>>
+  --
+  # factura_proveedor_id : UUID <<FK, UQ>>
+  # aprobada_por : UUID <<FK, IDX>>
+  aprobada_en : TIMESTAMPTZ
+}
+
 entity "enlace_asiento_documento" as enlasi {
   * id : UUID <<PK>>
   --
@@ -679,6 +700,7 @@ tercom ||--o{ ordcom : "recibe"
 tercom ||--o{ facprov : "emite"
 ordcom ||--o{ facprov : "genera"
 facprov ||--o{ pagprov : "se paga con"
+facprov ||--o| aprfac : "se aprueba con"
 tercom ||--o{ cxc : "debe"
 cxc ||--o{ cobrocxc : "se cobra con"
 catact ||--o{ actfij : "clasifica"

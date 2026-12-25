@@ -60,6 +60,8 @@ final class MapeoDeListados {
                 .montoPagado(dinero(f.pagado()))
                 .saldoPendiente(dinero(f.saldoPendiente()))
                 .aprobadaPorLaSesion(f.aprobadaPorLaSesion())
+                .cargadaPorLaSesion(f.cargadaPorLaSesion())
+                .pedidaPorLaSesion(f.pedidaPorLaSesion())
                 .asientoContableId(f.asientoContableId().orElse(null));
     }
 

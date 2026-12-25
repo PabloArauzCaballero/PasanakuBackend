@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/13-contabilidad-financiera-y-erp
 modulo: "13 — Contabilidad Financiera y ERP"
-relaciones_fk: 41
+relaciones_fk: 45
 ---
 
 # 13 — Contabilidad Financiera y ERP · relaciones
 
-Las **41 claves foráneas** que salen de las tablas de este módulo.
+Las **45 claves foráneas** que salen de las tablas de este módulo.
 
 [[_Relaciones|← Todas las relaciones]] · [[Index]]
 
@@ -17,6 +17,8 @@ Las **41 claves foráneas** que salen de las tablas de este módulo.
 | [[activo_fijo.categoria_activo_fijo_id → categoria_activo_fijo]] | [[categoria_activo_fijo]] | — | no |
 | [[activo_fijo.centro_costo_id → centro_costo]] | [[centro_costo]] | — | sí |
 | [[activo_fijo.factura_proveedor_id → factura_proveedor]] | [[factura_proveedor]] | — | sí |
+| [[aprobacion_factura_proveedor.aprobada_por → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[aprobacion_factura_proveedor.factura_proveedor_id → factura_proveedor]] | [[factura_proveedor]] | — | no |
 | [[asiento_plantilla.creada_por → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[categoria_activo_fijo.cuenta_activo_id → cuenta_contable]] | [[cuenta_contable]] | ↗ 03 | no |
 | [[categoria_activo_fijo.cuenta_depreciacion_id → cuenta_contable]] | [[cuenta_contable]] | ↗ 03 | no |
@@ -37,6 +39,7 @@ Las **41 claves foráneas** que salen de las tablas de este módulo.
 | [[factura_proveedor.asiento_contable_id → asiento_contable]] | [[asiento_contable]] | ↗ 03 | sí |
 | [[factura_proveedor.centro_costo_id → centro_costo]] | [[centro_costo]] | — | sí |
 | [[factura_proveedor.orden_compra_id → orden_compra]] | [[orden_compra]] | — | sí |
+| [[factura_proveedor.registrada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[factura_proveedor.tercero_comercial_id → tercero_comercial]] | [[tercero_comercial]] | — | no |
 | [[linea_plantilla_asiento.cuenta_contable_id → cuenta_contable]] | [[cuenta_contable]] | ↗ 03 | no |
 | [[linea_plantilla_asiento.plantilla_id → asiento_plantilla]] | [[asiento_plantilla]] | — | no |
@@ -54,4 +57,5 @@ Las **41 claves foráneas** que salen de las tablas de este módulo.
 | [[presupuesto.aprobado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[presupuesto.centro_costo_id → centro_costo]] | [[centro_costo]] | — | no |
 | [[presupuesto.ejercicio_fiscal_id → ejercicio_fiscal]] | [[ejercicio_fiscal]] | — | no |
+| [[tercero_comercial.creado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[tercero_comercial.cuenta_contable_id → cuenta_contable]] | [[cuenta_contable]] | ↗ 03 | sí |

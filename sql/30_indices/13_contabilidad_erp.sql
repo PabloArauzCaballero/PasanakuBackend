@@ -112,6 +112,12 @@ CREATE INDEX IF NOT EXISTS ix_linea_plantilla_asiento_cuenta_contable_id
 CREATE INDEX IF NOT EXISTS ix_estado_financiero_generado_periodo_contable_id
   ON erp.estado_financiero_generado (periodo_contable_id);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_aprobacion_factura_proveedor_factura_proveedor_id
+  ON erp.aprobacion_factura_proveedor (factura_proveedor_id);
+
+CREATE INDEX IF NOT EXISTS ix_aprobacion_factura_proveedor_aprobada_por
+  ON erp.aprobacion_factura_proveedor (aprobada_por);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_enlace_asiento_documento_origen_id_hecho_origen_tipo
   ON erp.enlace_asiento_documento (origen_id, hecho, origen_tipo);
 

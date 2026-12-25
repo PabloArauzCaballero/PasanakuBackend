@@ -55,6 +55,8 @@ public final class FilasDeErp {
             Dinero pagado,
             Dinero saldoPendiente,
             boolean aprobadaPorLaSesion,
+            boolean cargadaPorLaSesion,
+            boolean pedidaPorLaSesion,
             Optional<UUID> asientoContableId) {}
 
     public record CuentaPorCobrar(

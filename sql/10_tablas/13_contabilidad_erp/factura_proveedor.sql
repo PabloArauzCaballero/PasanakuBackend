@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS erp.factura_proveedor (
   monto_pagado                       NUMERIC(14,2) DEFAULT 0 NOT NULL,
   saldo_pendiente                    NUMERIC(14,2),
   estado                             VARCHAR(15) NOT NULL,
+  registrada_por                     UUID,
   aprobada_por                       UUID,
   asiento_contable_id                UUID,
   CONSTRAINT pk_factura_proveedor PRIMARY KEY (id),

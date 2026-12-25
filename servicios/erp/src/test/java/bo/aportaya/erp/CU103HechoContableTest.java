@@ -65,9 +65,8 @@ class CU103HechoContableTest extends EscenarioDeFactura {
     @DisplayName(
             "Dada una factura en BOB · Cuando se aprueba · Entonces informa un solo hecho contable, con su total, su moneda y sin cuentas")
     void facturaAprobada() throws IOException {
-        var aprobada = transaccion.execute(t -> facturaCU.registrar(factura("1250.50", enPeriodo(1)), aprobador));
-        var sinAprobar =
-                transaccion.execute(t -> facturaCU.registrar(factura("10.00", enPeriodo(1), false), aprobador));
+        var aprobada = aprobada(factura("1250.50", enPeriodo(1)));
+        var sinAprobar = transaccion.execute(t -> facturaCU.registrar(factura("10.00", enPeriodo(1)), cargador));
 
         var pacto = pacto("erp-nucleo-financiero-hecho-contable.json");
         assertThat(hechosDe(aprobada.facturaId())).singleElement().satisfies(hecho -> {
@@ -87,9 +86,14 @@ class CU103HechoContableTest extends EscenarioDeFactura {
     @Test
     @DisplayName("reintento: el mismo pago con la misma clave informa un solo hecho")
     void pagoRepetido() throws IOException {
-        var factura = transaccion.execute(t -> facturaCU.registrar(factura("900.00", enPeriodo(1)), aprobador));
+        var factura = aprobada(factura("900.00", enPeriodo(1)));
         var pago = new EntradaPago(
-                factura.facturaId(), new BigDecimal("400.00"), "BOB", "TRANSFERENCIA", UUID.randomUUID());
+                factura.facturaId(),
+                new BigDecimal("400.00"),
+                "BOB",
+                "TRANSFERENCIA",
+                comprobante(),
+                UUID.randomUUID());
         transaccion.execute(t -> facturaCU.pagar(pago, tesoreria));
         transaccion.execute(t -> facturaCU.pagar(pago, tesoreria));
 
@@ -106,7 +110,7 @@ class CU103HechoContableTest extends EscenarioDeFactura {
     @Test
     @DisplayName("rechaza: un pago que no entra no deja hecho contable")
     void pagoRechazado() {
-        var factura = transaccion.execute(t -> facturaCU.registrar(factura("100.00", enPeriodo(1)), aprobador));
+        var factura = aprobada(factura("100.00", enPeriodo(1)));
         int antes = contar("SELECT count(*)::int FROM erp.evento_dominio WHERE tipo = 'erp.hecho_contable'");
         assertThatThrownBy(() -> transaccion.execute(t -> facturaCU.pagar(
                         new EntradaPago(
@@ -114,6 +118,7 @@ class CU103HechoContableTest extends EscenarioDeFactura {
                                 new BigDecimal("100.01"),
                                 "BOB",
                                 "TRANSFERENCIA",
+                                comprobante(),
                                 UUID.randomUUID()),
                         tesoreria)))
                 .hasMessageContaining("excede");

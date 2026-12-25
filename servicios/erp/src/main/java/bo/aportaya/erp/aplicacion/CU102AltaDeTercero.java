@@ -1,5 +1,6 @@
 package bo.aportaya.erp.aplicacion;
 
+import bo.aportaya.erp.dominio.ImporteDeCompra;
 import bo.aportaya.erp.infraestructura.ComprasRepositorio;
 import bo.aportaya.erp.infraestructura.OrdenesDeCompraRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -68,7 +69,8 @@ public class CU102AltaDeTercero {
                     entrada.razonSocial(),
                     entrada.numeroDocumento(),
                     entrada.email(),
-                    entrada.cuentaContableId());
+                    entrada.cuentaContableId(),
+                    ctx.usuarioId());
 
             outbox.emitir(
                     dsl,
@@ -86,6 +88,9 @@ public class CU102AltaDeTercero {
 
     @Transactional
     public SalidaOrden crearOrden(EntradaOrden entrada, ContextoSesion ctx) {
+        ImporteDeCompra.motivoDeRechazo(entrada.monto(), entrada.moneda()).ifPresent(motivo -> {
+            throw new ErrorDeNegocio(CodigoError.de(102, 6), motivo);
+        });
         return datos.conContexto(ctx, dsl -> {
             var tercero = compras.terceroPorId(dsl, entrada.terceroId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(102, 1), "Ese tercero no existe."));

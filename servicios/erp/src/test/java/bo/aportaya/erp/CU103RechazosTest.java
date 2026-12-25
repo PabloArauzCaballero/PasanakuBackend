@@ -16,8 +16,7 @@ class CU103RechazosTest extends EscenarioDeFactura {
     @Test
     @DisplayName("rechaza por R-AUD-01")
     void rechazaRAUD01() {
-        var registrada = transaccion.execute(
-                t -> facturaCU.registrar(factura("F-A01-" + anio, "1200.00", enPeriodo(1), true), aprobador));
+        var registrada = aprobada(factura("F-A01-" + anio, "1200.00", enPeriodo(1)));
 
         // La factura es append-only: ni su monto ni su aprobacion se reescriben, y no
         // se borra. Una factura editable no prueba nada de lo que se pago.
@@ -28,7 +27,12 @@ class CU103RechazosTest extends EscenarioDeFactura {
 
         var pago = transaccion.execute(t -> facturaCU.pagar(
                 new EntradaPago(
-                        registrada.facturaId(), new BigDecimal("400.00"), "BOB", "TRANSFERENCIA", UUID.randomUUID()),
+                        registrada.facturaId(),
+                        new BigDecimal("400.00"),
+                        "BOB",
+                        "TRANSFERENCIA",
+                        comprobante(),
+                        UUID.randomUUID()),
                 tesoreria));
         assertThat(pago.montoPagado()).isEqualByComparingTo("400.00");
         assertThat(rechazaLaBase(
@@ -39,11 +43,15 @@ class CU103RechazosTest extends EscenarioDeFactura {
     @Test
     @DisplayName("rechaza por R-AUD-05")
     void rechazaRAUD05() {
-        var registrada = transaccion.execute(
-                t -> facturaCU.registrar(factura("F-A05-" + anio, "800.00", enPeriodo(1), true), aprobador));
+        var registrada = aprobada(factura("F-A05-" + anio, "800.00", enPeriodo(1)));
         transaccion.execute(t -> facturaCU.pagar(
                 new EntradaPago(
-                        registrada.facturaId(), new BigDecimal("800.00"), "BOB", "TRANSFERENCIA", UUID.randomUUID()),
+                        registrada.facturaId(),
+                        new BigDecimal("800.00"),
+                        "BOB",
+                        "TRANSFERENCIA",
+                        comprobante(),
+                        UUID.randomUUID()),
                 tesoreria));
 
         // Alta y pago dejan su evento en la misma transaccion que la fila: el rastro no
@@ -62,11 +70,15 @@ class CU103RechazosTest extends EscenarioDeFactura {
     @Test
     @DisplayName("rechaza por R-AUD-06")
     void rechazaRAUD06() {
-        var registrada = transaccion.execute(
-                t -> facturaCU.registrar(factura("F-A06-" + anio, "500.00", enPeriodo(1), true), aprobador));
+        var registrada = aprobada(factura("F-A06-" + anio, "500.00", enPeriodo(1)));
         transaccion.execute(t -> facturaCU.pagar(
                 new EntradaPago(
-                        registrada.facturaId(), new BigDecimal("500.00"), "BOB", "TRANSFERENCIA", UUID.randomUUID()),
+                        registrada.facturaId(),
+                        new BigDecimal("500.00"),
+                        "BOB",
+                        "TRANSFERENCIA",
+                        comprobante(),
+                        UUID.randomUUID()),
                 tesoreria));
 
         // Quien aprobo y quien autorizo quedan escritos, y son personas distintas.
@@ -74,8 +86,9 @@ class CU103RechazosTest extends EscenarioDeFactura {
                         """
                         SELECT count(*)::int FROM erp.factura_proveedor f
                           JOIN erp.pago_a_proveedor p ON p.factura_proveedor_id = f.id
-                         WHERE f.id = ? AND f.aprobada_por IS NOT NULL
-                           AND p.autorizado_por IS NOT NULL AND p.autorizado_por <> f.aprobada_por
+                          JOIN erp.aprobacion_factura_proveedor a ON a.factura_proveedor_id = f.id
+                         WHERE f.id = ? AND a.aprobada_por <> f.registrada_por
+                           AND p.autorizado_por NOT IN (a.aprobada_por, f.registrada_por)
                         """,
                         registrada.facturaId()))
                 .isEqualTo(1);
@@ -92,8 +105,7 @@ class CU103RechazosTest extends EscenarioDeFactura {
                 new bo.aportaya.erp.aplicacion.CU100AbrirCerrarPeriodo.EntradaCierre(periodoEnero, "Cierre"),
                 aprobador));
 
-        assertThatThrownBy(() -> transaccion.execute(
-                        t -> facturaCU.registrar(factura("F-C01-" + anio, "300.00", enero, true), aprobador)))
+        assertThatThrownBy(() -> aprobada(factura("F-C01-" + anio, "300.00", enero)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("periodo 1 de la fecha de emision esta cerrado"));
     }
 
@@ -101,12 +113,11 @@ class CU103RechazosTest extends EscenarioDeFactura {
     @DisplayName("rechaza por R-CTB-04")
     void rechazaRCTB04() {
         String numero = "F-C04-" + anio;
-        transaccion.execute(t -> facturaCU.registrar(factura(numero, "1000.00", enPeriodo(1), true), aprobador));
+        aprobada(factura(numero, "1000.00", enPeriodo(1)));
 
         // Un proveedor no emite dos veces el mismo numero de factura; si aparece dos
         // veces, una de las dos es un pago repetido esperando ocurrir.
-        assertThatThrownBy(() -> transaccion.execute(
-                        t -> facturaCU.registrar(factura(numero, "1000.00", enPeriodo(1), true), aprobador)))
+        assertThatThrownBy(() -> aprobada(factura(numero, "1000.00", enPeriodo(1))))
                 .satisfies(e -> assertThat(raizDe(e)).contains("ya tiene registrada la factura"));
 
         // El vencimiento no puede ser anterior a la emision.
@@ -114,8 +125,8 @@ class CU103RechazosTest extends EscenarioDeFactura {
                         """
                         INSERT INTO erp.factura_proveedor
                             (tercero_comercial_id, numero_factura, fecha_emision, fecha_vencimiento,
-                             monto, moneda, monto_pagado, estado, aprobada_por)
-                        VALUES (?, ?, current_date, current_date - 5, 100, 'BOB', 0, 'APROBADA', ?)
+                             monto, moneda, monto_pagado, estado, registrada_por)
+                        VALUES (?, ?, current_date, current_date - 5, 100, 'BOB', 0, 'REGISTRADA', ?)
                         """,
                         proveedor,
                         "F-C04B-" + anio,
@@ -123,14 +134,14 @@ class CU103RechazosTest extends EscenarioDeFactura {
                 .contains("ck_factura_proveedor_vencimiento");
 
         // Y el saldo nunca queda negativo: no se paga mas de lo facturado.
-        var registrada = transaccion.execute(
-                t -> facturaCU.registrar(factura("F-C04C-" + anio, "600.00", enPeriodo(1), true), aprobador));
+        var registrada = aprobada(factura("F-C04C-" + anio, "600.00", enPeriodo(1)));
         assertThatThrownBy(() -> transaccion.execute(t -> facturaCU.pagar(
                         new EntradaPago(
                                 registrada.facturaId(),
                                 new BigDecimal("700.00"),
                                 "BOB",
                                 "TRANSFERENCIA",
+                                comprobante(),
                                 UUID.randomUUID()),
                         tesoreria)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("excede el saldo pendiente"));
@@ -139,8 +150,7 @@ class CU103RechazosTest extends EscenarioDeFactura {
     @Test
     @DisplayName("rechaza por R-CTB-05")
     void rechazaRCTB05() {
-        var registrada = transaccion.execute(
-                t -> facturaCU.registrar(factura("F-C05-" + anio, "1500.00", enPeriodo(1), true), aprobador));
+        var registrada = aprobada(factura("F-C05-" + anio, "1500.00", enPeriodo(1)));
 
         // Cuatro ojos sobre el egreso: quien aprobo la factura no autoriza su pago. Con
         // uno solo, aprobar y pagarse a si mismo es un unico movimiento de raton.
@@ -150,6 +160,7 @@ class CU103RechazosTest extends EscenarioDeFactura {
                                 new BigDecimal("1500.00"),
                                 "BOB",
                                 "TRANSFERENCIA",
+                                comprobante(),
                                 UUID.randomUUID()),
                         aprobador)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("R-CTB-05"));
@@ -160,14 +171,13 @@ class CU103RechazosTest extends EscenarioDeFactura {
     void rechazaRSEG04() {
         // La misma segregacion, vista desde la base y no desde el caso de uso: el
         // trigger la sostiene aunque alguien escriba el pago por fuera.
-        var registrada = transaccion.execute(
-                t -> facturaCU.registrar(factura("F-S04-" + anio, "2000.00", enPeriodo(1), true), aprobador));
+        var registrada = aprobada(factura("F-S04-" + anio, "2000.00", enPeriodo(1)));
 
         assertThat(rechazaLaBase(
                         """
                         INSERT INTO erp.pago_a_proveedor
-                            (factura_proveedor_id, monto, moneda, forma_pago, fecha_pago, autorizado_por)
-                        VALUES (?, 2000, 'BOB', 'TRANSFERENCIA', current_date, ?)
+                            (factura_proveedor_id, monto, moneda, forma_pago, numero_comprobante, fecha_pago, autorizado_por)
+                        VALUES (?, 2000, 'BOB', 'TRANSFERENCIA', gen_random_uuid()::text, current_date, ?)
                         """,
                         registrada.facturaId(),
                         aprobador.usuarioId()))
@@ -177,10 +187,14 @@ class CU103RechazosTest extends EscenarioDeFactura {
     @Test
     @DisplayName("rechaza por R-CTB-05: el autorizante es el sujeto de la sesion y el cuerpo no puede dictarlo")
     void rechazaAutorizanteQueNoEsLaSesion() {
-        var registrada = transaccion.execute(
-                t -> facturaCU.registrar(factura("F-C05B-" + anio, "900.00", enPeriodo(1), true), aprobador));
+        var registrada = aprobada(factura("F-C05B-" + anio, "900.00", enPeriodo(1)));
         var pago = new EntradaPago(
-                registrada.facturaId(), new BigDecimal("900.00"), "BOB", "TRANSFERENCIA", UUID.randomUUID());
+                registrada.facturaId(),
+                new BigDecimal("900.00"),
+                "BOB",
+                "TRANSFERENCIA",
+                comprobante(),
+                UUID.randomUUID());
 
         // EntradaPago ya no trae `autorizadoPor`: no hay campo por el cual un cliente pueda
         // nombrar a otra persona. Quien aprobo no se libra de R-CTB-05 cambiando un dato.

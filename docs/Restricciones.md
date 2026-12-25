@@ -61,7 +61,7 @@ fn_<dominio>_<accion>  función
 | `R-GAR` | Garantía, incumplimiento y cobranza | 13 |
 | `R-DES` | Desembolsos y entregas | 6 |
 | `R-ORG` | Organizador y automatización | 7 |
-| `R-CTB` | Contabilidad financiera y ERP | 14 |
+| `R-CTB` | Contabilidad financiera y ERP | 16 |
 | `R-PUB` | Publicidad y campañas | 6 |
 | `R-INV` | Inversiones voluntarias | 10 |
 | `R-CHT` | Conversaciones del marketplace | 7 |
@@ -4163,7 +4163,7 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-02 | Solo las cuentas de movimiento reciben asientos; una sumarizadora no | NIIF · plan de cuentas | [[CU-106 Generar el estado financiero del período]] |
 | R-CTB-03 | Un presupuesto por centro de costo y ejercicio | Control interno | [[CU-101 Presupuestar por centro de costo]] |
 | R-CTB-04 | Una factura por proveedor y número; el saldo nunca queda negativo | Código de Comercio | [[CU-103 Registrar y pagar una factura de proveedor]] |
-| R-CTB-05 | Quien aprueba una factura de proveedor no autoriza su pago | Control interno · segregación | [[CU-103 Registrar y pagar una factura de proveedor]] |
+| R-CTB-05 | Quien carga o aprueba una factura de proveedor, o dio de alta al proveedor, no autoriza su pago | Control interno · segregación | [[CU-103 Registrar y pagar una factura de proveedor]] |
 | R-CTB-06 | Una cuenta por cobrar no se cobra por encima de su saldo | NIIF | [[CU-104 Cobrar una cuenta por cobrar]] |
 | R-CTB-07 | Una depreciación por activo y período | NIIF | [[CU-105 Depreciar un activo fijo]] |
 | R-CTB-08 | Un estado financiero por período y tipo | NIIF · Ley 393 | [[CU-106 Generar el estado financiero del período]] |
@@ -4172,7 +4172,9 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-11 | Un pago a proveedor por factura y clave de idempotencia: reintentar el mismo pago no lo duplica | Control interno · idempotencia de dinero (regla 91.1.4) | [[CU-103 Registrar y pagar una factura de proveedor]] |
 | R-CTB-12 | Un pago a proveedor va en la moneda de su factura, y una factura, en la de su orden | Regla 91.1.2 (importe con moneda) · NIIF | [[CU-103 Registrar y pagar una factura de proveedor]] |
 | R-CTB-13 | Las facturas de una orden de compra son de su proveedor y juntas no superan lo aprobado | Control interno | [[CU-103 Registrar y pagar una factura de proveedor]] |
-| R-CTB-14 | Quien crea una orden de compra no la aprueba, y su autor no se cambia | Control interno · segregación | [[CU-102 Dar de alta un tercero comercial y su orden de compra]] |
+| R-CTB-14 | Quien crea una orden de compra no la aprueba, su autor no se cambia y, una vez aprobada, tampoco su monto, su moneda ni su proveedor | Control interno · segregación | [[CU-102 Dar de alta un tercero comercial y su orden de compra]] |
+| R-CTB-15 | Una factura de proveedor la aprueba otra persona que quien la cargó, pidió su orden o dio de alta al proveedor; una sola vez | Control interno · segregación | [[CU-103 Registrar y pagar una factura de proveedor]] |
+| R-CTB-16 | Todo pago a proveedor lleva el número de su comprobante, que no se repite, y no se hace en efectivo | Control interno | [[CU-103 Registrar y pagar una factura de proveedor]] |
 
 ```sql
 -- R-CTB-01 · un período por ejercicio y mes, y nada se asienta en uno cerrado
@@ -4270,9 +4272,16 @@ ALTER TABLE orden_compra
 CREATE OR REPLACE FUNCTION fn_ctb_segregacion_pago() RETURNS trigger AS $$
 DECLARE
   v_aprobador UUID;
+  v_cargador UUID;
+  v_alta UUID;
 BEGIN
-  SELECT aprobada_por INTO v_aprobador
-    FROM factura_proveedor WHERE id = NEW.factura_proveedor_id;
+  -- La aprobacion es una fila aparte; `factura_proveedor.aprobada_por` es la de las facturas anteriores a esa tabla.
+  SELECT coalesce(a.aprobada_por, f.aprobada_por), f.registrada_por, t.creado_por
+    INTO v_aprobador, v_cargador, v_alta
+    FROM factura_proveedor f
+    JOIN tercero_comercial t ON t.id = f.tercero_comercial_id
+    LEFT JOIN aprobacion_factura_proveedor a ON a.factura_proveedor_id = f.id
+   WHERE f.id = NEW.factura_proveedor_id;
   IF v_aprobador IS NULL THEN
     RAISE EXCEPTION
       'R-CTB-05: la factura % no está aprobada; no se puede pagar',
@@ -4281,6 +4290,11 @@ BEGIN
   IF v_aprobador = NEW.autorizado_por THEN
     RAISE EXCEPTION
       'R-CTB-05: % aprobó la factura %; no puede además autorizar su pago',
+      NEW.autorizado_por, NEW.factura_proveedor_id;
+  END IF;
+  IF NEW.autorizado_por IN (v_cargador, v_alta) THEN
+    RAISE EXCEPTION
+      'R-CTB-05: % cargó la factura % o dio de alta al proveedor; no puede además autorizar su pago',
       NEW.autorizado_por, NEW.factura_proveedor_id;
   END IF;
   RETURN NEW;
@@ -4483,6 +4497,11 @@ BEGIN
   IF TG_OP = 'UPDATE' AND NEW.creada_por IS DISTINCT FROM OLD.creada_por THEN
     RAISE EXCEPTION 'R-CTB-14: el autor de la orden % no se cambia', OLD.id;
   END IF;
+  IF TG_OP = 'UPDATE' AND OLD.aprobada_por IS NOT NULL
+     AND (NEW.monto_total, NEW.moneda, NEW.tercero_comercial_id, NEW.aprobada_por)
+         IS DISTINCT FROM (OLD.monto_total, OLD.moneda, OLD.tercero_comercial_id, OLD.aprobada_por) THEN
+    RAISE EXCEPTION 'R-CTB-14: la orden % ya está aprobada; no cambia de monto, moneda, proveedor ni aprobador', OLD.id;
+  END IF;
   IF NEW.aprobada_por IS NOT NULL
      AND (TG_OP = 'INSERT' OR NEW.aprobada_por IS DISTINCT FROM OLD.aprobada_por)
      AND (NEW.creada_por IS NULL OR NEW.creada_por = NEW.aprobada_por) THEN
@@ -4494,6 +4513,76 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_orden_compra_segregacion
   BEFORE INSERT OR UPDATE ON orden_compra
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_segregacion_orden();
+
+-- R-CTB-15 · quien carga una factura no la aprueba
+-- La factura nace sin aprobar y dice quien la cargo. La aprobacion es otra fila, unica por factura.
+CREATE OR REPLACE FUNCTION fn_ctb_factura_nace_sin_aprobar() RETURNS trigger AS $$
+BEGIN
+  IF NEW.registrada_por IS NULL THEN
+    RAISE EXCEPTION 'R-CTB-15: la factura dice quién la cargó';
+  END IF;
+  IF NEW.aprobada_por IS NOT NULL OR NEW.estado <> 'REGISTRADA' THEN
+    RAISE EXCEPTION 'R-CTB-15: una factura nace REGISTRADA; la aprueba después otra persona';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_factura_proveedor_nace_sin_aprobar
+  BEFORE INSERT ON factura_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_factura_nace_sin_aprobar();
+
+CREATE OR REPLACE FUNCTION fn_ctb_segregacion_aprobacion() RETURNS trigger AS $$
+DECLARE
+  v_factura factura_proveedor%ROWTYPE;
+  v_solicitante UUID;
+  v_alta UUID;
+BEGIN
+  SELECT * INTO v_factura FROM factura_proveedor WHERE id = NEW.factura_proveedor_id;
+  SELECT creada_por INTO v_solicitante FROM orden_compra WHERE id = v_factura.orden_compra_id;
+  SELECT creado_por INTO v_alta FROM tercero_comercial WHERE id = v_factura.tercero_comercial_id;
+  IF v_factura.estado <> 'REGISTRADA' THEN
+    RAISE EXCEPTION 'R-CTB-15: la factura % está %; no se aprueba', v_factura.id, v_factura.estado;
+  END IF;
+  IF v_factura.registrada_por IS NULL THEN
+    RAISE EXCEPTION 'R-CTB-15: la factura % no dice quién la cargó; hay que cargarla de nuevo', v_factura.id;
+  END IF;
+  IF NEW.aprobada_por IN (v_factura.registrada_por, v_solicitante, v_alta) THEN
+    RAISE EXCEPTION 'R-CTB-15: % cargó la factura %, pidió su orden o dio de alta al proveedor; no la aprueba',
+      NEW.aprobada_por, v_factura.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_aprobacion_factura_segregacion
+  BEFORE INSERT ON aprobacion_factura_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_segregacion_aprobacion();
+
+-- R-CTB-16 · el comprobante del pago, obligatorio y sin repetir
+-- Se compara sin espacios ni signos y en mayusculas; sin ceros a la izquierda solo si es todo numerico.
+CREATE OR REPLACE FUNCTION fn_ctb_normalizar(p_texto TEXT) RETURNS TEXT AS $$
+  SELECT CASE WHEN v ~ '^[0-9]+$' THEN coalesce(nullif(ltrim(v, '0'), ''), '0') ELSE v END
+    FROM (SELECT upper(regexp_replace(p_texto, '[^[:alnum:]]', '', 'g')) AS v) x
+$$ LANGUAGE sql IMMUTABLE;
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_comprobante
+  ON pago_a_proveedor (forma_pago, fn_ctb_normalizar(numero_comprobante))
+  WHERE numero_comprobante IS NOT NULL;
+
+-- Por disparador y no por CHECK: los pagos de antes no lo tienen, y alguno puede ser en efectivo.
+CREATE OR REPLACE FUNCTION fn_ctb_comprobante_del_pago() RETURNS trigger AS $$
+BEGIN
+  IF coalesce(fn_ctb_normalizar(NEW.numero_comprobante), '') = '' THEN
+    RAISE EXCEPTION 'R-CTB-16: el pago lleva el número de su comprobante';
+  END IF;
+  IF NEW.forma_pago = 'EFECTIVO' THEN
+    RAISE EXCEPTION 'R-CTB-16: a un proveedor no se le paga en efectivo';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_pago_proveedor_comprobante
+  BEFORE INSERT ON pago_a_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_comprobante_del_pago();
 ```
 
 ---

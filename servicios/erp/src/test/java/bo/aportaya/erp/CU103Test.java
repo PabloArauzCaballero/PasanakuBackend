@@ -19,11 +19,16 @@ class CU103Test extends EscenarioDeFactura {
     @DisplayName(
             "Dada una factura_proveedor aprobada con saldo_pendiente > 0 · Cuando Tesorería registra un pago_a_proveedor por el saldo total · Entonces la factura pasa a estado PAGADA y queda su asiento contable enlazado")
     void criterio1() {
-        var registrada = transaccion.execute(t -> facturaCU.registrar(factura("5000.00", enPeriodo(1)), aprobador));
+        var registrada = aprobada(factura("5000.00", enPeriodo(1)));
 
         var pagada = transaccion.execute(t -> facturaCU.pagar(
                 new EntradaPago(
-                        registrada.facturaId(), new BigDecimal("5000.00"), "BOB", "TRANSFERENCIA", UUID.randomUUID()),
+                        registrada.facturaId(),
+                        new BigDecimal("5000.00"),
+                        "BOB",
+                        "TRANSFERENCIA",
+                        comprobante(),
+                        UUID.randomUUID()),
                 tesoreria));
 
         assertThat(pagada.estado()).isEqualTo("PAGADA");
@@ -55,7 +60,7 @@ class CU103Test extends EscenarioDeFactura {
     @DisplayName(
             "Dada una factura aprobada por la usuaria Ana · Cuando Ana intenta autorizar también el pago de esa misma factura · Entonces el sistema devuelve MISMO_APROBADOR_Y_PAGADOR")
     void criterio2() {
-        var registrada = transaccion.execute(t -> facturaCU.registrar(factura("5000.00", enPeriodo(1)), aprobador));
+        var registrada = aprobada(factura("5000.00", enPeriodo(1)));
 
         // R-CTB-05. Una sola persona que aprueba y paga puede inventarse un proveedor,
         // aprobarle una factura y transferirse la plata.
@@ -65,6 +70,7 @@ class CU103Test extends EscenarioDeFactura {
                                 new BigDecimal("5000.00"),
                                 "BOB",
                                 "TRANSFERENCIA",
+                                comprobante(),
                                 UUID.randomUUID()),
                         aprobador)))
                 .hasMessageContaining("no puede ademas autorizar su pago");
@@ -85,9 +91,7 @@ class CU103Test extends EscenarioDeFactura {
 
         // Una factura con fecha dentro de un periodo cerrado cambiaria un resultado ya
         // publicado.
-        assertThatThrownBy(() ->
-                        transaccion.execute(t -> facturaCU.registrar(factura("5000.00", enPeriodo(1)), aprobador)))
-                .hasMessageContaining("esta cerrado");
+        assertThatThrownBy(() -> aprobada(factura("5000.00", enPeriodo(1)))).hasMessageContaining("esta cerrado");
         assertThat(contar("SELECT count(*)::int FROM erp.factura_proveedor WHERE tercero_comercial_id = ?", proveedor))
                 .isZero();
     }
@@ -96,11 +100,11 @@ class CU103Test extends EscenarioDeFactura {
     @DisplayName("reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto")
     void reintento() {
         var entrada = factura("5000.00", enPeriodo(1));
-        transaccion.execute(t -> facturaCU.registrar(entrada, aprobador));
+        transaccion.execute(t -> facturaCU.registrar(entrada, cargador));
 
         // uq_factura_proveedor_numero: la misma factura cargada dos veces se paga dos
         // veces.
-        assertThatThrownBy(() -> transaccion.execute(t -> facturaCU.registrar(entrada, aprobador)))
+        assertThatThrownBy(() -> transaccion.execute(t -> facturaCU.registrar(entrada, cargador)))
                 .hasMessageContaining("ya tiene registrada la factura");
         assertThat(contar(
                         "SELECT count(*)::int FROM erp.factura_proveedor WHERE tercero_comercial_id = ? AND numero_factura = ?",
@@ -112,13 +116,23 @@ class CU103Test extends EscenarioDeFactura {
     @Test
     @DisplayName("concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto")
     void concurrencia() throws Exception {
-        var registrada = transaccion.execute(t -> facturaCU.registrar(factura("5000.00", enPeriodo(1)), aprobador));
+        var registrada = aprobada(factura("5000.00", enPeriodo(1)));
         // Dos pagos DISTINTOS (cada uno con su clave) por el total: el mismo pago repetido
         // se prueba en CU103IdempotenciaTest.
         var pago = new EntradaPago(
-                registrada.facturaId(), new BigDecimal("5000.00"), "BOB", "TRANSFERENCIA", UUID.randomUUID());
+                registrada.facturaId(),
+                new BigDecimal("5000.00"),
+                "BOB",
+                "TRANSFERENCIA",
+                comprobante(),
+                UUID.randomUUID());
         var otroPago = new EntradaPago(
-                registrada.facturaId(), new BigDecimal("5000.00"), "BOB", "TRANSFERENCIA", UUID.randomUUID());
+                registrada.facturaId(),
+                new BigDecimal("5000.00"),
+                "BOB",
+                "TRANSFERENCIA",
+                comprobante(),
+                UUID.randomUUID());
         var pagos = new java.util.concurrent.ConcurrentLinkedQueue<>(java.util.List.of(pago, otroPago));
 
         var barrera = new java.util.concurrent.CyclicBarrier(2);
@@ -151,15 +165,25 @@ class CU103Test extends EscenarioDeFactura {
     @Test
     @DisplayName("cuadre: la suma de debitos iguala la de creditos, al centavo")
     void cuadre() {
-        var registrada = transaccion.execute(t -> facturaCU.registrar(factura("5000.00", enPeriodo(1)), aprobador));
+        var registrada = aprobada(factura("5000.00", enPeriodo(1)));
 
         transaccion.execute(t -> facturaCU.pagar(
                 new EntradaPago(
-                        registrada.facturaId(), new BigDecimal("2000.00"), "BOB", "TRANSFERENCIA", UUID.randomUUID()),
+                        registrada.facturaId(),
+                        new BigDecimal("2000.00"),
+                        "BOB",
+                        "TRANSFERENCIA",
+                        comprobante(),
+                        UUID.randomUUID()),
                 tesoreria));
         var segundo = transaccion.execute(t -> facturaCU.pagar(
                 new EntradaPago(
-                        registrada.facturaId(), new BigDecimal("3000.00"), "BOB", "TRANSFERENCIA", UUID.randomUUID()),
+                        registrada.facturaId(),
+                        new BigDecimal("3000.00"),
+                        "BOB",
+                        "TRANSFERENCIA",
+                        comprobante(),
+                        UUID.randomUUID()),
                 tesoreria));
 
         // Lo pagado mas el saldo iguala el monto, al centavo. Si no cuadrara, la
@@ -176,11 +200,21 @@ class CU103Test extends EscenarioDeFactura {
     @Test
     @DisplayName("evento duplicado y fuera de orden: un solo efecto")
     void eventoDuplicadoYFueraDeOrden() {
-        var registrada = transaccion.execute(t -> facturaCU.registrar(factura("5000.00", enPeriodo(1)), aprobador));
+        var registrada = aprobada(factura("5000.00", enPeriodo(1)));
         var pago = new EntradaPago(
-                registrada.facturaId(), new BigDecimal("5000.00"), "BOB", "TRANSFERENCIA", UUID.randomUUID());
+                registrada.facturaId(),
+                new BigDecimal("5000.00"),
+                "BOB",
+                "TRANSFERENCIA",
+                comprobante(),
+                UUID.randomUUID());
         var tardio = new EntradaPago(
-                registrada.facturaId(), new BigDecimal("5000.00"), "BOB", "TRANSFERENCIA", UUID.randomUUID());
+                registrada.facturaId(),
+                new BigDecimal("5000.00"),
+                "BOB",
+                "TRANSFERENCIA",
+                comprobante(),
+                UUID.randomUUID());
 
         transaccion.execute(t -> facturaCU.pagar(pago, tesoreria));
         // El segundo pago del total (otra clave: es otro pago) llega tarde: la factura ya
@@ -209,21 +243,22 @@ class CU103Test extends EscenarioDeFactura {
                                 new BigDecimal("100.00"),
                                 "BOB",
                                 null,
-                                true),
-                        aprobador)))
+                                false),
+                        cargador)))
                 .hasMessageContaining("vencer antes de emitirse");
 
-        var registrada = transaccion.execute(t -> facturaCU.registrar(factura("5000.00", emision), aprobador));
+        var registrada = aprobada(factura("5000.00", emision));
 
-        // Paso fallido: pagar una factura sin aprobar. La factura nace REGISTRADA
-        // cuando no trae aprobador, y sin aprobacion no se paga.
-        var sinAprobar = transaccion.execute(t -> facturaCU.registrar(factura("400.00", emision, false), aprobador));
+        // Paso fallido: pagar una factura sin aprobar. Toda factura nace REGISTRADA, y sin
+        // aprobacion no se paga.
+        var sinAprobar = transaccion.execute(t -> facturaCU.registrar(factura("400.00", emision), cargador));
         assertThatThrownBy(() -> transaccion.execute(t -> facturaCU.pagar(
                         new EntradaPago(
                                 sinAprobar.facturaId(),
                                 new BigDecimal("100.00"),
                                 "BOB",
                                 "TRANSFERENCIA",
+                                comprobante(),
                                 UUID.randomUUID()),
                         tesoreria)))
                 .hasMessageContaining("no esta aprobada");
@@ -235,6 +270,7 @@ class CU103Test extends EscenarioDeFactura {
                                 new BigDecimal("9000.00"),
                                 "BOB",
                                 "TRANSFERENCIA",
+                                comprobante(),
                                 UUID.randomUUID()),
                         tesoreria)))
                 .hasMessageContaining("excede el saldo");
@@ -246,7 +282,12 @@ class CU103Test extends EscenarioDeFactura {
         // Con el monto correcto y otro autorizante, el mismo camino cierra.
         var pagada = transaccion.execute(t -> facturaCU.pagar(
                 new EntradaPago(
-                        registrada.facturaId(), new BigDecimal("5000.00"), "BOB", "TRANSFERENCIA", UUID.randomUUID()),
+                        registrada.facturaId(),
+                        new BigDecimal("5000.00"),
+                        "BOB",
+                        "TRANSFERENCIA",
+                        comprobante(),
+                        UUID.randomUUID()),
                 tesoreria));
         assertThat(pagada.estado()).isEqualTo("PAGADA");
     }

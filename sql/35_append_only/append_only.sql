@@ -28,6 +28,11 @@ CREATE TRIGGER tg_alta_grupo_append_only
   BEFORE UPDATE OR DELETE ON grupos.alta_grupo
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_aprobacion_factura_proveedor_append_only ON erp.aprobacion_factura_proveedor;
+CREATE TRIGGER tg_aprobacion_factura_proveedor_append_only
+  BEFORE UPDATE OR DELETE ON erp.aprobacion_factura_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_asiento_contable_append_only ON nucleo_financiero.asiento_contable;
 CREATE TRIGGER tg_asiento_contable_append_only
   BEFORE UPDATE OR DELETE ON nucleo_financiero.asiento_contable

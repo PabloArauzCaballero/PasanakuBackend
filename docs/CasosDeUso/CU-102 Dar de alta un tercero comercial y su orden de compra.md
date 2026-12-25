@@ -76,6 +76,7 @@ export const ErroresCU102 = {
   ORDEN_SIN_APROBACION: 'AP-CU102-03',
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU102-04',
   MISMO_CREADOR_Y_APROBADOR: 'AP-CU102-05',
+  IMPORTE_NO_ADMITIDO: 'AP-CU102-06',
 } as const
 ```
 
@@ -86,6 +87,7 @@ export const ErroresCU102 = {
 | `ORDEN_SIN_APROBACION` | Se intenta recibir o facturar una orden todavía en `BORRADOR` |
 | `FILTRO_DE_LISTADO_INVALIDO` | En el listado del backoffice: cursor a medias (`antesDe` sin `antesDeId` o al revés) o un estado fuera del catálogo |
 | `MISMO_CREADOR_Y_APROBADOR` | Aprueba la misma persona que creó la orden (`R-CTB-14`), o la orden es anterior a guardar su autor y hay que cargarla de nuevo |
+| `IMPORTE_NO_ADMITIDO` | La orden no es en bolivianos, o su importe no es positivo con hasta dos decimales |
 
 **Listado del backoffice (carril A).** `GET /erp/ordenes-de-compra` (`listarOrdenesDeCompra`) devuelve las órdenes de la más reciente a la más antigua (cursor `(creadaEn, id)`), con número, proveedor por razón social, centro de costo, estado y monto con moneda. No devuelve la descripción libre de la orden ni el documento o el contacto del tercero (respuesta mínima). Quien registra facturas la lee porque factura contra la orden. Exige `CONTABILIDAD_ERP_COMPRAS`, `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR` o `CONTABILIDAD_ERP_REPORTES`. Pagina por cursor keyset con desempate por id (`limite` 1..100, 25 por omisión); un filtro inválido es `AP-CU102-04` y no una lista vacía.
 

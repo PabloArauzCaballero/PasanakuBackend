@@ -24,6 +24,16 @@ ALTER TABLE erp.activo_fijo
   ADD CONSTRAINT fk_activo_fijo_factura_proveedor_id
   FOREIGN KEY (factura_proveedor_id) REFERENCES erp.factura_proveedor (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE erp.aprobacion_factura_proveedor DROP CONSTRAINT IF EXISTS fk_aprobacion_factura_proveedor_aprobada_por;
+ALTER TABLE erp.aprobacion_factura_proveedor
+  ADD CONSTRAINT fk_aprobacion_factura_proveedor_aprobada_por
+  FOREIGN KEY (aprobada_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE erp.aprobacion_factura_proveedor DROP CONSTRAINT IF EXISTS fk_aprobacion_factura_proveedor_factura_proveedor_id;
+ALTER TABLE erp.aprobacion_factura_proveedor
+  ADD CONSTRAINT fk_aprobacion_factura_proveedor_factura_proveedor_id
+  FOREIGN KEY (factura_proveedor_id) REFERENCES erp.factura_proveedor (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE erp.asiento_plantilla DROP CONSTRAINT IF EXISTS fk_asiento_plantilla_creada_por;
 ALTER TABLE erp.asiento_plantilla
   ADD CONSTRAINT fk_asiento_plantilla_creada_por
@@ -124,6 +134,11 @@ ALTER TABLE erp.factura_proveedor
   ADD CONSTRAINT fk_factura_proveedor_orden_compra_id
   FOREIGN KEY (orden_compra_id) REFERENCES erp.orden_compra (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE erp.factura_proveedor DROP CONSTRAINT IF EXISTS fk_factura_proveedor_registrada_por;
+ALTER TABLE erp.factura_proveedor
+  ADD CONSTRAINT fk_factura_proveedor_registrada_por
+  FOREIGN KEY (registrada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE erp.factura_proveedor DROP CONSTRAINT IF EXISTS fk_factura_proveedor_tercero_comercial_id;
 ALTER TABLE erp.factura_proveedor
   ADD CONSTRAINT fk_factura_proveedor_tercero_comercial_id
@@ -208,6 +223,11 @@ ALTER TABLE erp.presupuesto DROP CONSTRAINT IF EXISTS fk_presupuesto_ejercicio_f
 ALTER TABLE erp.presupuesto
   ADD CONSTRAINT fk_presupuesto_ejercicio_fiscal_id
   FOREIGN KEY (ejercicio_fiscal_id) REFERENCES erp.ejercicio_fiscal (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE erp.tercero_comercial DROP CONSTRAINT IF EXISTS fk_tercero_comercial_creado_por;
+ALTER TABLE erp.tercero_comercial
+  ADD CONSTRAINT fk_tercero_comercial_creado_por
+  FOREIGN KEY (creado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
 ALTER TABLE erp.tercero_comercial DROP CONSTRAINT IF EXISTS fk_tercero_comercial_cuenta_contable_id;
 ALTER TABLE erp.tercero_comercial

@@ -21958,6 +21958,14 @@
       },
       {
         "esquema": "erp",
+        "tabla": "aprobacion_factura_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `aprobacion_factura_proveedor` al invocar `aprobarPresupuesto`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -22374,6 +22382,12 @@
         "http": null,
         "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-14: la orden la aprueba otra persona que quien la creo",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-06",
+        "http": null,
+        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -22686,6 +22700,12 @@
         "http": null,
         "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-14: la orden la aprueba otra persona que quien la creo",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-06",
+        "http": null,
+        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -22719,6 +22739,14 @@
         "tabla": "orden_compra",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `orden_compra` al invocar `aprobarOrdenDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "aprobacion_factura_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `aprobacion_factura_proveedor` al invocar `aprobarOrdenDeCompra`.",
         "principal": true,
         "auditoria": false
       },
@@ -22826,6 +22854,12 @@
         "http": null,
         "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-14: la orden la aprueba otra persona que quien la creo",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-06",
+        "http": null,
+        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -22867,6 +22901,14 @@
         "tabla": "pago_a_proveedor",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `pago_a_proveedor` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "aprobacion_factura_proveedor",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `aprobacion_factura_proveedor` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -22993,7 +23035,7 @@
     "modulo": "erp",
     "cu": "CU-103",
     "proposito": "CU-103 · Registra la factura del proveedor",
-    "explicacionNegocio": "Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR. La aprobacion es un dato del alta: `factura_proveedor` es append-only y no admite aprobarse despues. El aprobador es el sujeto autenticado (token), no un dato del cuerpo: si el cuerpo trae `aprobadaPor`, se rechaza con 400.",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR. La factura nace REGISTRADA y la aprueba despues otra persona (aprobarFacturaDeProveedor, R-CTB-15). Por ahora, solo en BOB.",
     "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `registrarFacturaDeProveedor`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -23014,6 +23056,14 @@
         "tabla": "pago_a_proveedor",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `pago_a_proveedor` al invocar `registrarFacturaDeProveedor`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "aprobacion_factura_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `aprobacion_factura_proveedor` al invocar `registrarFacturaDeProveedor`.",
         "principal": true,
         "auditoria": false
       },
@@ -23097,7 +23147,7 @@
           "tipo": "boolean",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Si quien registra tambien aprueba la factura, en el alta (la tabla es append-only: no hay aprobacion posterior). El aprobador es siempre el sujeto autenticado (token): el cuerpo NO lleva `aprobadaPor` y, si lo trae, se rechaza con 400. Quien aprueba no puede autorizar su pago (R-CTB-05)."
+          "descripcion": "EN DESUSO. Ya no se admite: quien carga una factura no la aprueba (R-CTB-15). Con `true` responde 422 AP-CU103-08. Se conserva para no romper a quien manda `false`."
         }
       ]
     },
@@ -23222,6 +23272,234 @@
         "http": null,
         "condicion": "MONEDA_DISTINTA · R-CTB-12: el pago va en la moneda de la factura y esta en la de la orden",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-08",
+        "http": null,
+        "condicion": "APROBACION_NO_ADMITIDA · R-CTB-15: aprueba otra persona, una sola vez",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-09",
+        "http": null,
+        "condicion": "COMPROBANTE_NO_ADMITIDO · R-CTB-16: falta, esta repetido, o el pago es en efectivo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-10",
+        "http": null,
+        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-aprobarFacturaDeProveedor",
+    "servicio": "erp",
+    "metodo": "POST",
+    "ruta": "/erp/facturas-de-proveedor/{facturaId}/aprobacion",
+    "operationId": "aprobarFacturaDeProveedor",
+    "modulo": "erp",
+    "cu": "CU-103",
+    "proposito": "CU-103 · Aprueba una factura que cargo otra persona",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR. Quien aprueba es el sujeto autenticado (token). No puede ser quien cargo la factura, pidio su orden ni dio de alta al proveedor (R-CTB-15): 422 AP-CU103-08. Una factura se aprueba una sola vez.",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `aprobarFacturaDeProveedor`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "factura_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `factura_proveedor` al invocar `aprobarFacturaDeProveedor`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "pago_a_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `pago_a_proveedor` al invocar `aprobarFacturaDeProveedor`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "aprobacion_factura_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `aprobacion_factura_proveedor` al invocar `aprobarFacturaDeProveedor`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_aprobarFacturaDeProveedor",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaFactura",
+      "campos": [
+        {
+          "nombre": "facturaProveedorId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo facturaProveedorId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: REGISTRADA, APROBADA, PAGADA_PARCIAL, PAGADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "Monto",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^-?\\d+\\.\\d{2}$",
+          "descripcion": "Importe como CADENA decimal. Un number JSON es un doble."
+        },
+        {
+          "nombre": "montoPagado",
+          "tipo": "Monto",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^-?\\d+\\.\\d{2}$",
+          "descripcion": "Importe como CADENA decimal. Un number JSON es un doble."
+        },
+        {
+          "nombre": "saldoPendiente",
+          "tipo": "Monto",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^-?\\d+\\.\\d{2}$",
+          "descripcion": "Importe como CADENA decimal. Un number JSON es un doble."
+        },
+        {
+          "nombre": "asientoContableId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo escribe nucleo-financiero (invariante 12). Viaja nulo hasta que responde el evento."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "facturaProveedorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "REGISTRADA",
+      "monto": "150.00",
+      "montoPagado": "150.00",
+      "saldoPendiente": "150.00",
+      "asientoContableId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Factura aprobada, lista para pagarse",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-01",
+        "http": null,
+        "condicion": "PERIODO_CERRADO · la emision cae en un mes ya cerrado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-02",
+        "http": null,
+        "condicion": "MISMO_APROBADOR_Y_PAGADOR · R-CTB-05: cuatro ojos sobre el egreso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-03",
+        "http": null,
+        "condicion": "FACTURA_DUPLICADA · ese proveedor ya tiene ese numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-04",
+        "http": null,
+        "condicion": "MONTO_PAGO_MAYOR_AL_SALDO · el pago excede el saldo pendiente",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-05",
+        "http": null,
+        "condicion": "CLAVE_DE_IDEMPOTENCIA_REUTILIZADA · R-CTB-11: esa clave ya es de otro pago de la factura",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-06",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de facturas: cursor a medias o estado desconocido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-07",
+        "http": null,
+        "condicion": "MONEDA_DISTINTA · R-CTB-12: el pago va en la moneda de la factura y esta en la de la orden",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-08",
+        "http": null,
+        "condicion": "APROBACION_NO_ADMITIDA · R-CTB-15: aprueba otra persona, una sola vez",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-09",
+        "http": null,
+        "condicion": "COMPROBANTE_NO_ADMITIDO · R-CTB-16: falta, esta repetido, o el pago es en efectivo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-10",
+        "http": null,
+        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -23268,6 +23546,14 @@
       },
       {
         "esquema": "erp",
+        "tabla": "aprobacion_factura_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `aprobacion_factura_proveedor` al invocar `pagarFacturaDeProveedor`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -23297,7 +23583,14 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Valores: TRANSFERENCIA, CHEQUE, EFECTIVO",
-          "descripcion": "Las tres formas que admite `pago_a_proveedor` (ck_pago_a_proveedor_forma_pago, docs/entidades/13_contabilidad_erp.puml). QR no esta: no hay decision que lo admita, y el cobro por QR es de `cuenta_por_cobrar`, no del pago a proveedor."
+          "descripcion": "EFECTIVO ya no se admite: 422 AP-CU103-09. Las tres formas que admite `pago_a_proveedor` (ck_pago_a_proveedor_forma_pago, docs/entidades/13_contabilidad_erp.puml). QR no esta: no hay decision que lo admita, y el cobro por QR es de `cuenta_por_cobrar`, no del pago a proveedor."
+        },
+        {
+          "nombre": "numeroComprobante",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 40",
+          "descripcion": "El numero de la transferencia o del cheque. Obligatorio y sin repetir (R-CTB-16): si falta o ya respalda otro pago, 422 AP-CU103-09."
         }
       ]
     },
@@ -23351,7 +23644,8 @@
     "payloadEjemplo": {
       "monto": "150.00",
       "moneda": "BOB",
-      "formaPago": "TRANSFERENCIA"
+      "formaPago": "TRANSFERENCIA",
+      "numeroComprobante": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "facturaProveedorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -23414,6 +23708,24 @@
         "codigo": "AP-CU103-07",
         "http": null,
         "condicion": "MONEDA_DISTINTA · R-CTB-12: el pago va en la moneda de la factura y esta en la de la orden",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-08",
+        "http": null,
+        "condicion": "APROBACION_NO_ADMITIDA · R-CTB-15: aprueba otra persona, una sola vez",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-09",
+        "http": null,
+        "condicion": "COMPROBANTE_NO_ADMITIDO · R-CTB-16: falta, esta repetido, o el pago es en efectivo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-10",
+        "http": null,
+        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -24523,9 +24835,9 @@
     "tablasImpactadas": [
       {
         "esquema": "erp",
-        "tabla": "ejercicio_fiscal",
+        "tabla": "enlace_asiento_documento",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `ejercicio_fiscal` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `enlace_asiento_documento` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -24615,6 +24927,14 @@
         "tabla": "linea_plantilla_asiento",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `linea_plantilla_asiento` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "enlace_asiento_documento",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `enlace_asiento_documento` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }

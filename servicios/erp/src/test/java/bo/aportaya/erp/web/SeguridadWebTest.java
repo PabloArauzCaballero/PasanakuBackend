@@ -39,6 +39,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private CU103FacturaDeProveedor cu103FacturaDeProveedor;
 
     @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU103AprobarFactura aprobarFactura;
+
+    @MockitoBean
     private CU104CobrarCuenta cu104CobrarCuenta;
 
     @MockitoBean

@@ -129,6 +129,8 @@ public class ConsultarListadosDeErp {
                         dinero(f.pagado(), f.moneda()),
                         dinero(f.saldo(), f.moneda()),
                         f.aprobadaPorLaSesion(),
+                        f.cargadaPorLaSesion(),
+                        f.pedidaPorLaSesion(),
                         Optional.ofNullable(f.asientoContableId())))
                 .toList();
         return pagina(items, filtro.limite(), Factura::fechaEmision, Factura::facturaProveedorId);

@@ -49,7 +49,8 @@ class PagoDeFacturaWebTest {
 
     private static final UUID FACTURA = UUID.fromString("f0000000-0000-4000-8000-000000000011");
     private static final String CLAVE = "f0000000-0000-4000-8000-0000000000ee";
-    private static final String CUERPO = "{\"monto\":\"400.00\",\"moneda\":\"BOB\",\"formaPago\":\"TRANSFERENCIA\"}";
+    private static final String CUERPO =
+            "{\"monto\":\"400.00\",\"moneda\":\"BOB\",\"formaPago\":\"TRANSFERENCIA\",\"numeroComprobante\":\"TRF-1\"}";
 
     @Autowired
     private MockMvc mvc;
@@ -65,6 +66,9 @@ class PagoDeFacturaWebTest {
 
     @MockitoBean
     private CU103FacturaDeProveedor cu103;
+
+    @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU103AprobarFactura aprobarFactura;
 
     @MockitoBean
     private CU104CobrarCuenta cu104;
@@ -115,6 +119,7 @@ class PagoDeFacturaWebTest {
         assertThat(sesion.getValue().usuarioId()).isEqualTo(Sesiones.USUARIO);
         assertThat(entrada.getValue().facturaId()).isEqualTo(FACTURA);
         assertThat(entrada.getValue().monto()).isEqualByComparingTo("400.00");
+        assertThat(entrada.getValue().numeroComprobante()).isEqualTo("TRF-1");
     }
 
     @Test
@@ -248,5 +253,35 @@ class PagoDeFacturaWebTest {
                             "{\"monto\":\"400.00\",\"moneda\":\"BOB\",\"formaPago\":\"" + forma + "\"}")
                     .andExpect(status().isCreated());
         }
+    }
+
+    @Test
+    @DisplayName("200 · aprueba el sujeto del token, y el pedido no lleva cuerpo que diga otra cosa")
+    void apruebaElSujetoDelToken() throws Exception {
+        when(aprobarFactura.aprobar(any(), any())).thenReturn(parcial());
+
+        aprobar(Sesiones.como("CONTABILIDAD", "CONTABILIDAD_ERP_CUENTAS_POR_PAGAR"))
+                .andExpect(status().isOk());
+
+        var sesion = ArgumentCaptor.forClass(ContextoSesion.class);
+        verify(aprobarFactura).aprobar(org.mockito.ArgumentMatchers.eq(FACTURA), sesion.capture());
+        assertThat(sesion.getValue().usuarioId()).isEqualTo(Sesiones.USUARIO);
+    }
+
+    @Test
+    @DisplayName("401 y 403 · sin token, o con el permiso de pagar y no el de cuentas por pagar, no se aprueba")
+    void noApruebaSinPermiso() throws Exception {
+        mvc.perform(post("/erp/facturas-de-proveedor/{id}/aprobacion", FACTURA).header("Idempotency-Key", CLAVE))
+                .andExpect(status().isUnauthorized());
+        aprobar(Sesiones.como("TESORERIA", "CONTABILIDAD_ERP_PAGAR")).andExpect(status().isForbidden());
+
+        verifyNoInteractions(aprobarFactura);
+    }
+
+    private ResultActions aprobar(org.springframework.test.web.servlet.request.RequestPostProcessor sesion)
+            throws Exception {
+        return mvc.perform(post("/erp/facturas-de-proveedor/{id}/aprobacion", FACTURA)
+                .with(sesion)
+                .header("Idempotency-Key", CLAVE));
     }
 }

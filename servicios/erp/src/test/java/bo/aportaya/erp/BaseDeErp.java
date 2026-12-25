@@ -3,6 +3,7 @@ package bo.aportaya.erp;
 import bo.aportaya.erp.aplicacion.CU100AbrirCerrarPeriodo;
 import bo.aportaya.erp.aplicacion.CU101Presupuestar;
 import bo.aportaya.erp.aplicacion.CU102AltaDeTercero;
+import bo.aportaya.erp.aplicacion.CU103AprobarFactura;
 import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor;
 import bo.aportaya.erp.aplicacion.CU104CobrarCuenta;
 import bo.aportaya.erp.aplicacion.CU105DepreciarActivo;
@@ -47,6 +48,7 @@ abstract class BaseDeErp {
     static CU101Presupuestar presupuestoCU;
     static CU102AltaDeTercero terceroCU;
     static CU103FacturaDeProveedor facturaCU;
+    static CU103AprobarFactura aprobacionCU;
     static CU104CobrarCuenta cobroCU;
     static CU105DepreciarActivo depreciacionCU;
     static CU106GenerarEstadoFinanciero estadoCU;
@@ -83,6 +85,7 @@ abstract class BaseDeErp {
         terceroCU = new CU102AltaDeTercero(datos, compras, new OrdenesDeCompraRepositorio(), outbox);
         facturaCU = new CU103FacturaDeProveedor(
                 datos, compras, new OrdenesDeCompraRepositorio(), periodos, presupuestos, outbox, Reloj.delSistema());
+        aprobacionCU = new CU103AprobarFactura(datos, compras, outbox, Reloj.delSistema());
         cobroCU = new CU104CobrarCuenta(datos, cobranzas, outbox, Reloj.delSistema());
         depreciacionCU = new CU105DepreciarActivo(datos, activos, periodos, outbox, Reloj.delSistema());
         estadoCU = new CU106GenerarEstadoFinanciero(

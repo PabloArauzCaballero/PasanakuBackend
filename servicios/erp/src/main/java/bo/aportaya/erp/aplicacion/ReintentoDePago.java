@@ -5,6 +5,7 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.math.BigDecimal;
+import java.util.Objects;
 import org.jooq.DSLContext;
 
 /**
@@ -20,7 +21,7 @@ final class ReintentoDePago {
     private ReintentoDePago() {}
 
     /**
-     * La misma clave con el mismo pago (monto, moneda, forma y autorizante) devuelve la
+     * La misma clave con el mismo pago (monto, moneda, forma, comprobante y autorizante) devuelve la
      * factura tal como quedo al registrarse ese pago, aunque despues hayan entrado otros.
      * Con otro pago se rechaza: responder con el viejo le haria creer al cliente que el
      * nuevo se hizo.
@@ -35,6 +36,7 @@ final class ReintentoDePago {
         boolean mismoPago = previo.monto().compareTo(entrada.monto()) == 0
                 && previo.moneda().equals(entrada.moneda())
                 && previo.formaPago().equals(entrada.formaPago())
+                && Objects.equals(previo.numeroComprobante(), entrada.numeroComprobante())
                 && previo.autorizadoPor().equals(ctx.usuarioId());
         if (!mismoPago) {
             throw new ErrorDeNegocio(

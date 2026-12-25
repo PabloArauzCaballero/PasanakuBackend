@@ -107,7 +107,8 @@ de operar publicidad, no solo el ingreso que genera.
 | `tercero_comercial` | Un proveedor o cliente comercial: a quién la empresa le compra o le vende fuera del circuito del pasanaku. |
 | `orden_compra` | Una compra autorizada, previa a recibir la factura. |
 | `factura_proveedor` | La cuenta por pagar: una factura recibida. |
-| `pago_a_proveedor` | El egreso que la cancela, total o parcial. |
+| `aprobacion_factura_proveedor` | Quién aprobó la factura y cuándo. Una sola por factura. |
+| `pago_a_proveedor` | El egreso que la cancela, total o parcial, con el número de su comprobante. |
 
 **Por qué debe existir, y por qué no es lo mismo que lo que ya existe**:
 `tercero_comercial` **no es** `usuario` ni `proveedor_pago` (módulo 03).
@@ -129,6 +130,10 @@ agrega a la tabla de segregación de funciones en fase 4.
 `orden_compra.creada_por` guarda quién pidió la compra, porque quien la pide no la
 aprueba (`R-CTB-14`). Las facturas de una orden van en su misma moneda y todas juntas
 no superan lo aprobado (`R-CTB-13`).
+
+`aprobacion_factura_proveedor` es una fila aparte porque la factura no se edita: quien la
+carga no la aprueba (`R-CTB-15`). `factura_proveedor.aprobada_por` queda solo para las
+facturas anteriores a esa tabla.
 
 `factura_proveedor` es **append-only** (mueve dinero): se anula con un
 registro de anulación, nunca se borra ni se edita el monto.
