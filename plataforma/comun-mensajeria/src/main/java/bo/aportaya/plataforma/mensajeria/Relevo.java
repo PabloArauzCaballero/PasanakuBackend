@@ -106,37 +106,17 @@ public class Relevo {
         if (!broker.disponible()) {
             // Sin broker no se toma nada: las filas siguen PENDIENTE y no gastan intentos. Contandolos, un corte de
             // unos ocho minutos las dejaba FALLIDO a la espera del barrido de rescate.
-            medirEdadDeLoPendiente();
+            edadDelMasViejo.set(SinBroker.edadDeLoPendiente(dsl, esquema));
             return;
         }
         List<Record> tomados = tomarTanda();
         medirEdad(tomados);
         for (int i = 0; i < tomados.size(); i++) {
             if (!publicarYMarcar(tomados.get(i))) {
-                devolver(tomados.subList(i, tomados.size()));
+                SinBroker.devolver(dsl, esquema, tomados.subList(i, tomados.size()));
                 return;
             }
         }
-    }
-
-    /** El broker se cayo a mitad de la tanda: lo no publicado vuelve a PENDIENTE sin contar intento. */
-    private void devolver(List<Record> sinPublicar) {
-        dsl.update(DSL.table(DSL.name(esquema, "evento_dominio")))
-                .set(DSL.field("estado", String.class), "PENDIENTE")
-                .where(DSL.field("id")
-                        .in(sinPublicar.stream().map(r -> r.get("id")).toList()))
-                .execute();
-    }
-
-    private void medirEdadDeLoPendiente() {
-        OffsetDateTime masViejo = dsl.select(DSL.min(DSL.field("ocurrido_en", OffsetDateTime.class)))
-                .from(DSL.table(DSL.name(esquema, "evento_dominio")))
-                .where(DSL.field("estado").eq("PENDIENTE"))
-                .fetchOne(0, OffsetDateTime.class);
-        edadDelMasViejo.set(
-                masViejo == null
-                        ? 0
-                        : Duration.between(masViejo.toInstant(), Instant.now()).toSeconds());
     }
 
     /**

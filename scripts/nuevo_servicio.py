@@ -102,7 +102,7 @@ spring:
     name: {servicio}
   threads:
     virtual:
-      enabled: true                 # ADR-015: la carga es de E/S, no reactiva
+      enabled: false              # ADR-051: en Java 21 un hilo virtual que bloquea dentro de synchronized no suelta su portador
   datasource:
     url: ${{BD_URL}}                  # por PgBouncer, modo transaccion
     username: {rol_de(esquema)}

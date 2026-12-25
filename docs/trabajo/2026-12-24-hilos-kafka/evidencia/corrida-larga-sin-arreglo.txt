@@ -1,0 +1,5 @@
+Imagen de producción (Temurin 21.0.12), --cpus 0.5 -m 512m, código SIN arreglar, 8 oyentes, relevo APAGADO (SinRelevoEnPruebas en el classpath), compensación por defecto.
+primera: bash: line 1: /dev/tcp/127.0.0.1/8080: Connection refused
+última:  01:45:58 HTTP/1.1 200 
+respuestas 200: 61; sin respuesta tras arrancar: 1
+CONCLUSIÓN: no reprodujo el cuelgue en esta ventana.
