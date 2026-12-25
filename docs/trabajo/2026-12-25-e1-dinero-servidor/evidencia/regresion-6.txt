@@ -1,0 +1,7 @@
+== Segundo factor de la cuota, del pago automatico y de la compra en el mercado (a09f42c23) ==
+aportes            unitarias 130 · web 155 · barrido 4 · integracion 358 -> 0 fallas
+identidad          unitarias 260 · web 227 · barrido 3 · integracion 472 -> 0 fallas
+nucleo-financiero  unitarias 177 · web 179 · barrido 4 · integracion 896 -> 0 fallas
+Una corrida anterior de nucleo-financiero dio 1 falla: la prueba del pacto trataba de verificar los actos que
+verifica aportes (audiencia aportaya-aportes). Se corrigio la prueba y se repitio la suite entera, que es la de arriba.
+BUILD SUCCESSFUL in 8m 6s
