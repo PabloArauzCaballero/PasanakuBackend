@@ -26,16 +26,19 @@ import { textosVerificaciones } from './textos-verificaciones'
     @if (hecha()) { <ap-alerta tono="ok">{{ t.hecha }}</ap-alerta> }
     @if (pendiente()) {
       <p class="lead">{{ t.pendiente }}</p>
-      @if (!puedeVer()) { <ap-alerta tono="aviso">{{ sinDocumento }}</ap-alerta> }
-      @if (impedimentos().length) {
-        <ap-alerta tono="aviso" [titulo]="t.impedimentos">
-          <ul>@for (m of impedimentos(); track m) { <li>{{ m }}</li> }</ul>
-        </ap-alerta>
+      @if (!puedeVer()) {
+        <ap-alerta tono="aviso">{{ sinDocumento }}</ap-alerta>
       } @else {
-        <ap-alerta tono="info">{{ t.sinImpedimentos }}</ap-alerta>
+        @if (impedimentos().length) {
+          <ap-alerta tono="aviso" [titulo]="t.impedimentos">
+            <ul>@for (m of impedimentos(); track m) { <li>{{ m }}</li> }</ul>
+          </ap-alerta>
+        } @else {
+          <ap-alerta tono="info">{{ t.sinImpedimentos }}</ap-alerta>
+        }
+        <ap-decision-de-expediente [conAvisos]="false" [verificacionId]="e.verificacionId" [completo]="completo()" [vencimiento]="vencimiento()" [ocupado]="enCurso() !== null" [enCurso]="enCurso()" (decidir)="resolver($event)" />
+        <ap-error-de-envio [error]="error()" />
       }
-      <ap-decision-de-expediente [conAvisos]="false" [verificacionId]="e.verificacionId" [completo]="completo()" [vencimiento]="vencimiento()" [ocupado]="enCurso() !== null" [enCurso]="enCurso()" (decidir)="resolver($event)" />
-      <ap-error-de-envio [error]="error()" />
     } @else {
       <ap-alerta [tono]="e.estado === 'APROBADA' ? 'ok' : 'error'" [titulo]="t.resultado + ': ' + estado(e.estado)">
         @if (e.motivoRechazo) { <p>{{ motivo }}: {{ e.motivoRechazo }}</p> }

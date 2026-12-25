@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { ExpedienteEnRevision } from 'clientes/angular/kyc'
 import { erroresInterceptor } from '../../../nucleo/errores.interceptor'
 import { GATEWAY } from '../../../nucleo/gateway'
+import { Sesion } from '../../../nucleo/sesion'
 import { idempotenciaInterceptor } from '../../../nucleo/idempotencia.interceptor'
 import { trazaInterceptor } from '../../../nucleo/traza.interceptor'
 import { FichaDeExpediente } from './ficha-de-expediente'
@@ -46,6 +47,7 @@ describe('FichaDeExpediente', () => {
       ],
     })
     http = TestBed.inject(HttpTestingController)
+    TestBed.inject(Sesion).abrir('t', ['VERIFICACION_RESOLVER', 'DOCUMENTO_IDENTIDAD_VER'], 'r')
   })
   afterEach(() => http.verify())
 

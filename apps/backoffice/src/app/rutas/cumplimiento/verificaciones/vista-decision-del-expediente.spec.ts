@@ -34,5 +34,6 @@ describe('VistaDecisionDelExpediente · quién no ve el documento', () => {
   it('inválido: quien no lo ve lee que lo resuelve Cumplimiento', async () => {
     const el = await montar(['VERIFICACION_RESOLVER'])
     expect(el.textContent).toContain('Este expediente lo resuelve alguien de Cumplimiento')
+    expect(el.querySelector('ap-decision-de-expediente')).toBeNull()
   })
 })

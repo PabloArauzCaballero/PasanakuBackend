@@ -238,7 +238,7 @@ class VerificacionesControllerWebTest {
             when(revision.expediente(eq(VERIFICACION), any(), any())).thenReturn(resuelto);
 
             mvc.perform(post("/identidad/verificaciones/{id}/decision", VERIFICACION)
-                            .with(Sesiones.como("BACKOFFICE", "VERIFICACION_RESOLVER"))
+                            .with(Sesiones.como("BACKOFFICE", "VERIFICACION_RESOLVER", "DOCUMENTO_IDENTIDAD_VER"))
                             .header("Idempotency-Key", CLAVE)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(APRUEBA))
@@ -256,7 +256,7 @@ class VerificacionesControllerWebTest {
                     .resolver(eq(VERIFICACION), eq("APROBAR"), eq(null), any());
 
             mvc.perform(post("/identidad/verificaciones/{id}/decision", VERIFICACION)
-                            .with(Sesiones.como("BACKOFFICE", "VERIFICACION_RESOLVER"))
+                            .with(Sesiones.como("BACKOFFICE", "VERIFICACION_RESOLVER", "DOCUMENTO_IDENTIDAD_VER"))
                             .header("Idempotency-Key", CLAVE)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(APRUEBA))
@@ -280,7 +280,7 @@ class VerificacionesControllerWebTest {
         @DisplayName("CU-02 · una decision fuera del contrato se rechaza antes del caso de uso")
         void decisionFueraDelContrato() throws Exception {
             mvc.perform(post("/identidad/verificaciones/{id}/decision", VERIFICACION)
-                            .with(Sesiones.como("BACKOFFICE", "VERIFICACION_RESOLVER"))
+                            .with(Sesiones.como("BACKOFFICE", "VERIFICACION_RESOLVER", "DOCUMENTO_IDENTIDAD_VER"))
                             .header("Idempotency-Key", CLAVE)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"decision\": \"MAS_O_MENOS\"}"))

@@ -143,7 +143,8 @@ paths:
       description: >-
         La decision es de una persona y queda con su nombre: `revisada_por` guarda
         quien decidio y `motivo_rechazo` por que. Rechazar sin motivo no se admite —
-        a quien le rechazan la cuenta tiene derecho a saber por que.
+        a quien le rechazan la cuenta tiene derecho a saber por que. Exige ademas DOCUMENTO_IDENTIDAD_VER: no decide
+        quien no puede mirar.
       parameters:
         - name: verificacionId
           in: path

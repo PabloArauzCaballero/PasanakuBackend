@@ -62,7 +62,7 @@ class VerificacionesSinIdentidadWebTest {
         when(revision.expediente(eq(VERIFICACION), any(), any())).thenThrow(SIN_IDENTIDAD);
 
         mvc.perform(post("/identidad/verificaciones/{id}/decision", VERIFICACION)
-                        .with(Sesiones.como("BACKOFFICE", "VERIFICACION_RESOLVER"))
+                        .with(Sesiones.como("BACKOFFICE", "VERIFICACION_RESOLVER", "DOCUMENTO_IDENTIDAD_VER"))
                         .header("Idempotency-Key", UUID.randomUUID())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"decision\": \"APROBAR\"}"))

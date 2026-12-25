@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -102,6 +103,10 @@ public class VerificacionesController implements IdentidadApi {
     @Permiso("VERIFICACION_RESOLVER")
     public ResponseEntity<ExpedienteEnRevision> resolverVerificacion(
             UUID verificacionId, UUID idempotencyKey, DecisionDeVerificacion cuerpo) {
+        // Decidir una identidad sin poder mirarla no es una revision.
+        if (!sesion.permisos().contains(VER_DOCUMENTO)) {
+            throw new AccessDeniedException("Decidir una identidad exige poder ver el documento");
+        }
         revision.resolver(verificacionId, cuerpo.getDecision().getValue(), cuerpo.getMotivo(), sesion.actual());
         return ResponseEntity.ok(aSalida(revision.expediente(verificacionId, ip(), sesion.actual())));
     }
