@@ -59,6 +59,13 @@ class DetalleDelExpediente extends ConsumerWidget {
             ahora: ref.watch(relojDeSesionProvider)(),
           ),
           const SizedBox(height: Espacio.s3),
+        ] else if (s.esperaALaPersona) ...[
+          Text(
+            TextosDelExpediente.sinFechaTodavia,
+            key: const ValueKey('caso-sin-fecha'),
+            style: Tipo.cuerpo.copyWith(color: t.text),
+          ),
+          const SizedBox(height: Espacio.s3),
         ],
         Alerta(
           key: const ValueKey('caso-estado'),

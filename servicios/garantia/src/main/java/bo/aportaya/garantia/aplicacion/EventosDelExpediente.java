@@ -44,6 +44,29 @@ final class EventosDelExpediente {
                 correlacion(ctx));
     }
 
+    /** El mismo hecho, vuelto a publicar porque no consta que la persona se haya enterado. */
+    static EventoDominio declaradoDeNuevo(Expediente e, int diasDeDescargo, ContextoSesion ctx) {
+        return new EventoDominio(
+                "garantia.incumplimiento_declarado",
+                "registro_incumplimiento",
+                e.id(),
+                Map.ofEntries(
+                        Map.entry("expedienteId", e.id().toString()),
+                        Map.entry("codigoExpediente", e.codigoExpediente()),
+                        Map.entry("usuarioId", e.usuarioId().toString()),
+                        Map.entry("grupoId", e.grupoId().toString()),
+                        Map.entry("tipo", e.tipo()),
+                        Map.entry("severidad", e.severidad()),
+                        Map.entry("monto", e.montoInvolucrado().toString()),
+                        Map.entry("moneda", e.montoInvolucrado().moneda().name()),
+                        Map.entry(
+                                "puedeDescargarHasta",
+                                e.fechaLimiteSubsanacion().toString()),
+                        Map.entry("diasHabilesDeDescargo", Integer.toString(diasDeDescargo)),
+                        Map.entry("reincidencia", Integer.toString(e.numeroReincidencia()))),
+                correlacion(ctx));
+    }
+
     static EventoDominio descargoResuelto(
             UUID descargoId, Expediente e, boolean aceptado, String estado, int diasDeApelacion, ContextoSesion ctx) {
         return new EventoDominio(

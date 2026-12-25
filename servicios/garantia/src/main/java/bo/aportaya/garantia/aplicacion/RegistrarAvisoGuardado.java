@@ -2,6 +2,7 @@ package bo.aportaya.garantia.aplicacion;
 
 import bo.aportaya.garantia.dominio.AvisoGuardado;
 import bo.aportaya.garantia.dominio.AvisoGuardado.Tipo;
+import bo.aportaya.garantia.dominio.InicioDelPlazo;
 import bo.aportaya.garantia.dominio.PlazoDelExpediente;
 import bo.aportaya.garantia.infraestructura.ApelacionRepositorio;
 import bo.aportaya.garantia.infraestructura.ConstanciasDeAviso;
@@ -20,8 +21,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * R-GAR-21 (regla 91.4) · el plazo para defenderse corre desde que consta que el aviso a la persona se guardo, no desde
- * que se abrio el expediente. {@code notificaciones} lo confirma y aca se anota, una sola vez por expediente y tipo.
+ * R-GAR-21 (regla 91.4) · el plazo para defenderse corre desde que consta aca que el aviso a la persona se guardo, no desde
+ * que se abrio el expediente ({@link InicioDelPlazo}). {@code notificaciones} lo confirma y aca se anota, una sola vez por expediente y tipo.
  *
  * <p>Idempotente en dos capas: la marca del mensaje ({@code evento_consumido}) y el unico de la constancia. La marca y la
  * constancia van en la misma transaccion.
@@ -71,7 +72,6 @@ public class RegistrarAvisoGuardado {
     public Resultado registrar(AvisoGuardado aviso) {
         ContextoSesion ctx = ContextoSesion.deSistema(
                 PROCESO, new Traza(aviso.correlationId().toString()));
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
             if (!consumidos.registrar(dsl, aviso.eventoId(), CONSUMIDOR)) {
                 return Resultado.DUPLICADO;
@@ -84,23 +84,29 @@ public class RegistrarAvisoGuardado {
                 throw new AvisoQueNoCorresponde(
                         "el aviso del expediente " + aviso.expedienteId() + " se guardo para otra persona");
             }
+            // Despues del candado: lo que se espero en la fila no se le descuenta a la persona.
+            OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
             int dias = diasDeDescargo;
+            OffsetDateTime hecho = expediente.detectadoEn();
             if (aviso.tipo() == Tipo.DESCARGO_RESUELTO) {
-                boolean rechazado = apelaciones
+                var rechazo = apelaciones
                         .descargoDe(dsl, expediente.id())
-                        .filter(d -> "RECHAZADO".equals(d.estado()))
-                        .isPresent();
-                if (!rechazado) {
+                        .filter(d -> "RECHAZADO".equals(d.estado()) && d.resueltoEn() != null);
+                if (rechazo.isEmpty()) {
                     return Resultado.SIN_PLAZO;
                 }
                 dias = diasDeApelacion;
+                hecho = rechazo.get().resueltoEn();
             }
+            OffsetDateTime desde = InicioDelPlazo.desde(aviso.guardadoEn(), hecho, ahora)
+                    .orElseThrow(() -> new AvisoQueNoCorresponde(
+                            "la fecha del aviso del expediente " + aviso.expedienteId() + " es imposible"));
             return constancias.registrar(
                             dsl,
                             expediente.id(),
                             aviso.tipo(),
                             aviso.guardadoEn(),
-                            limite(aviso, dias),
+                            limite(aviso, desde, dias),
                             aviso.eventoId(),
                             ahora)
                     ? Resultado.REGISTRADO
@@ -108,10 +114,18 @@ public class RegistrarAvisoGuardado {
         });
     }
 
-    /** Si la cuenta y lo que leyo la persona no coinciden, vale lo mas tarde: el plazo no se le corre en contra. */
-    private OffsetDateTime limite(AvisoGuardado aviso, int dias) {
-        OffsetDateTime contado = PlazoDelExpediente.limite(aviso.guardadoEn(), dias, calendario);
-        return aviso.fechaLimite().filter(contado::isBefore).orElse(contado);
+    /**
+     * Si la cuenta y lo que leyo la persona no coinciden, vale lo mas tarde: el plazo no se le corre en contra. Una fecha
+     * mostrada mas alla del doble del plazo no es una diferencia de calendario: se rechaza, o el caso no terminaria nunca.
+     */
+    private OffsetDateTime limite(AvisoGuardado aviso, OffsetDateTime desde, int dias) {
+        OffsetDateTime contado = PlazoDelExpediente.limite(desde, dias, calendario);
+        OffsetDateTime mostrada = aviso.fechaLimite().filter(contado::isBefore).orElse(contado);
+        if (mostrada.isAfter(PlazoDelExpediente.limite(desde, 2 * dias, calendario))) {
+            throw new AvisoQueNoCorresponde(
+                    "la fecha limite mostrada del expediente " + aviso.expedienteId() + " es imposible");
+        }
+        return mostrada;
     }
 
     /** El aviso no es de ese expediente o de esa persona: no se anota nada. Lleva ids, nunca datos de la persona. */

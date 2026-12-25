@@ -21,7 +21,7 @@
 #   AP-CU25-03  PLAZO_DESCARGO_VENCIDO · aca: el descargo lo presenta un tercero
 #   AP-CU25-04  DESCARGO_DUPLICADO    · reservado (el duplicado devuelve el que hay)
 #   AP-CU25-05  SIN_POLITICA_SANCION  · aca: quien resuelve es el imputado
-#   AP-CU25-06  REGISTRO_YA_CERRADO   · reservado
+#   AP-CU25-06  REGISTRO_YA_CERRADO   · descargo: el expediente ya se cerro (422)
 #   AP-CU25-07  SIN_DESCARGO_RECHAZADO · apelacion: no hay descargo rechazado que apelar, o el plazo de apelacion vencio
 #   AP-CU25-08  APELA_UN_TERCERO      · reservado: apelar un expediente ajeno es 404 AP-CU25-02 (D4, no revela que existe)
 #   AP-CU25-09  MISMO_RESOLUTOR       · apelacion: la resuelve quien resolvio el descargo (cuatro ojos)
@@ -281,6 +281,34 @@ paths:
         '401': { description: Sin sesion }
         '403': { description: Sin el rol PARTICIPANTE }
         '404': { description: El expediente no existe o no es de quien pregunta (AP-CU25-02) }
+
+  /incumplimientos/sin-aviso:
+    get:
+      operationId: listarExpedientesSinAviso
+      summary: Expedientes vencidos a los que nunca les consto el aviso
+      description: >-
+        Expedientes abiertos cuyo plazo, contado como antes de R-GAR-21, ya habria vencido sin que conste que la persona
+        recibio el aviso. No quedan firmes ni se ejecutan solos: los revisa una persona (regla 91.4). `restringida` avisa
+        que ya hay una restriccion vigente nacida de ese expediente. Del vencimiento mas antiguo al mas nuevo. Exige
+        `INCUMPLIMIENTO_RESOLVER` y deja rastro de lectura.
+      parameters:
+        - name: pagina
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 1000, default: 1 }
+        - name: limite
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+      responses:
+        '200':
+          description: Una pagina de expedientes para revisar
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeExpedientesSinAviso' }
+        '400': { description: pagina o limite fuera de su dominio }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso INCUMPLIMIENTO_RESOLVER }
 
   /incumplimientos/{expedienteId}:
     get:
@@ -872,6 +900,29 @@ components:
         pagina: { type: integer }
         limite: { type: integer }
         total:  { type: integer, format: int64 }
+    PaginaDeExpedientesSinAviso:
+      type: object
+      additionalProperties: false
+      required: [items, pagina, limite, total]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/ExpedienteSinAviso' }
+        pagina: { type: integer }
+        limite: { type: integer }
+        total:  { type: integer, format: int64 }
+    ExpedienteSinAviso:
+      type: object
+      additionalProperties: false
+      required: [expedienteId, codigoExpediente, avisoQueFalta, desde, habriaVencidoEl, restringida]
+      properties:
+        expedienteId:     { type: string, format: uuid }
+        codigoExpediente: { type: string }
+        avisoQueFalta:    { type: string, enum: [DESCARGO_HABILITADO, DESCARGO_RESUELTO] }
+        desde:            { type: string, format: date-time, description: 'Cuando se abrio, o cuando se rechazo el descargo.' }
+        habriaVencidoEl:  { type: string, format: date-time }
+        restringida:      { type: boolean }
     VistaDeDescargo:
       type: object
       additionalProperties: false

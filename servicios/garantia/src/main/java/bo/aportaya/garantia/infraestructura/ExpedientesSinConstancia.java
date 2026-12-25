@@ -1,0 +1,118 @@
+package bo.aportaya.garantia.infraestructura;
+
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.UUID;
+import org.jooq.DSLContext;
+import org.jooq.Record;
+import org.jooq.Result;
+import org.springframework.stereotype.Component;
+
+/**
+ * Los expedientes abiertos a los que les falta la constancia de un aviso (R-GAR-21): el de la apertura si nadie respondio,
+ * o el del rechazo si el descargo se rechazo y no se apelo. Sin ella el plazo no corre y no quedan firmes.
+ *
+ * <p>Se parten por la fecha que valia antes de contar desde el aviso: si ya paso, los mira una persona ({@code vencidos});
+ * si no, se vuelve a avisar.
+ */
+@Component
+public class ExpedientesSinConstancia {
+
+    private static final UUID NINGUNO = new UUID(0, 0);
+
+    /** Una sola consulta para las dos mitades: {@code vencidos} elige cual. {@code total} es de la mitad entera. */
+    private Result<Record> leer(
+            DSLContext dsl,
+            boolean vencidos,
+            int diasDeApelacion,
+            OffsetDateTime ahora,
+            OffsetDateTime avisadosAntesDe,
+            UUID despuesDe,
+            int limite,
+            int desplazamiento) {
+        return dsl.fetch(
+                """
+                WITH faltantes AS (
+                  SELECT r.id, r.usuario_id, r.codigo_expediente,
+                         CASE WHEN d.id IS NULL THEN 'DESCARGO_HABILITADO' ELSE 'DESCARGO_RESUELTO' END AS tipo,
+                         COALESCE(d.resuelto_en, r.notificado_en, r.detectado_en) AS desde,
+                         CASE WHEN d.id IS NULL THEN COALESCE(r.fecha_limite_subsanacion, r.detectado_en)
+                              ELSE COALESCE(d.resuelto_en, d.presentado_en) + make_interval(days => ?) END AS vencia
+                    FROM garantia.registro_incumplimiento r
+                    LEFT JOIN garantia.descargo_participante d ON d.registro_id = r.id
+                    LEFT JOIN LATERAL (
+                      SELECT h.estado_nuevo FROM garantia.historial_estado_incumplimiento h
+                       WHERE h.registro_id = r.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1) h ON true
+                   WHERE COALESCE(h.estado_nuevo, r.estado)
+                           NOT IN ('SUBSANADO', 'CASTIGADO_INCOBRABLE', 'ANULADO_POR_ERROR', 'PRESCRITO')
+                     AND (d.id IS NULL OR d.estado = 'RECHAZADO')
+                     AND NOT EXISTS (
+                           SELECT 1 FROM garantia.sancion s JOIN garantia.apelacion_sancion a ON a.sancion_id = s.id
+                            WHERE s.registro_id = r.id)
+                     AND NOT EXISTS (
+                           SELECT 1 FROM garantia.constancia_aviso_expediente c
+                            WHERE c.registro_id = r.id
+                              AND c.tipo = CASE WHEN d.id IS NULL THEN 'DESCARGO_HABILITADO' ELSE 'DESCARGO_RESUELTO' END))
+                SELECT f.*, count(*) OVER () AS total,
+                       EXISTS (SELECT 1 FROM garantia.lista_restriccion_interna l
+                                WHERE l.registro_origen_id = f.id AND l.retirado_en IS NULL
+                                  AND (l.vigente_hasta IS NULL OR l.vigente_hasta > ?::timestamptz)) AS restringida
+                  FROM faltantes f
+                 WHERE (f.vencia < ?::timestamptz) = ?::boolean
+                   AND f.desde < ?::timestamptz
+                   AND f.id > ?::uuid
+                 ORDER BY CASE WHEN ?::boolean THEN f.vencia END, f.id
+                 LIMIT ? OFFSET ?
+                """,
+                diasDeApelacion,
+                ahora,
+                ahora,
+                vencidos,
+                avisadosAntesDe,
+                despuesDe,
+                vencidos,
+                limite,
+                desplazamiento);
+    }
+
+    /** Los que todavia estaban en plazo y se avisaron antes de {@code avisadosAntesDe}, de a tandas por id. */
+    public List<UUID> porAvisarDeNuevo(
+            DSLContext dsl,
+            int diasDeApelacion,
+            OffsetDateTime ahora,
+            OffsetDateTime avisadosAntesDe,
+            UUID despuesDe,
+            int tanda) {
+        return leer(dsl, false, diasDeApelacion, ahora, avisadosAntesDe, despuesDe, tanda, 0)
+                .getValues("id", UUID.class);
+    }
+
+    /** Los que con la cuenta anterior ya habrian quedado firmes: los revisa una persona, del mas antiguo al mas nuevo. */
+    public List<SinAviso> vencidos(
+            DSLContext dsl, int diasDeApelacion, OffsetDateTime ahora, int limite, int desplazamiento) {
+        return leer(dsl, true, diasDeApelacion, ahora, ahora, NINGUNO, limite, desplazamiento)
+                .map(f -> new SinAviso(
+                        f.get("id", UUID.class),
+                        f.get("usuario_id", UUID.class),
+                        f.get("codigo_expediente", String.class),
+                        f.get("tipo", String.class),
+                        f.get("desde", OffsetDateTime.class),
+                        f.get("vencia", OffsetDateTime.class),
+                        f.get("restringida", Boolean.class)));
+    }
+
+    public long contarVencidos(DSLContext dsl, int diasDeApelacion, OffsetDateTime ahora) {
+        return leer(dsl, true, diasDeApelacion, ahora, ahora, NINGUNO, 1, 0).getValues("total", Long.class).stream()
+                .findFirst()
+                .orElse(0L);
+    }
+
+    public record SinAviso(
+            UUID expedienteId,
+            UUID usuarioId,
+            String codigoExpediente,
+            String avisoQueFalta,
+            OffsetDateTime desde,
+            OffsetDateTime vencia,
+            boolean restringida) {}
+}

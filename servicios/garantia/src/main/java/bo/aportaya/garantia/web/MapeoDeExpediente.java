@@ -1,7 +1,13 @@
 package bo.aportaya.garantia.web;
 
 import bo.aportaya.garantia.aplicacion.ConsultarExpediente.Descargo;
+import bo.aportaya.garantia.aplicacion.ConsultarExpediente.Pagina;
+import bo.aportaya.garantia.aplicacion.ConsultarExpediente.PaginaSinAviso;
 import bo.aportaya.garantia.aplicacion.ConsultarExpediente.Vista;
+import bo.aportaya.garantia.web.generado.modelo.ExpedienteSinAviso;
+import bo.aportaya.garantia.web.generado.modelo.PaginaDeDescargosPendientes;
+import bo.aportaya.garantia.web.generado.modelo.PaginaDeExpedientesSinAviso;
+import bo.aportaya.garantia.web.generado.modelo.ResumenDeDescargoPendiente;
 import bo.aportaya.garantia.web.generado.modelo.VistaDeDescargo;
 import bo.aportaya.garantia.web.generado.modelo.VistaDeEvidencia;
 import bo.aportaya.garantia.web.generado.modelo.VistaDeExpediente;
@@ -33,6 +39,33 @@ final class MapeoDeExpediente {
                                 x.hashArchivo(),
                                 x.fechaHora()))
                         .toList());
+    }
+
+    static PaginaDeDescargosPendientes pendientes(Pagina p, int pagina, int limite) {
+        var items = p.items().stream()
+                .map(d -> new ResumenDeDescargoPendiente(
+                        d.expedienteId(),
+                        d.codigoExpediente(),
+                        d.tipo(),
+                        d.severidad(),
+                        ResumenDeDescargoPendiente.EstadoDelDescargoEnum.fromValue(d.estadoDelDescargo()),
+                        MapeoDeGarantia.dinero(d.montoInvolucrado()),
+                        d.presentadoEn()))
+                .toList();
+        return new PaginaDeDescargosPendientes(items, pagina, limite, p.total());
+    }
+
+    static PaginaDeExpedientesSinAviso sinAviso(PaginaSinAviso p, int pagina, int limite) {
+        var items = p.items().stream()
+                .map(x -> new ExpedienteSinAviso(
+                        x.expedienteId(),
+                        x.codigoExpediente(),
+                        ExpedienteSinAviso.AvisoQueFaltaEnum.fromValue(x.avisoQueFalta()),
+                        x.desde(),
+                        x.vencia(),
+                        x.restringida()))
+                .toList();
+        return new PaginaDeExpedientesSinAviso(items, pagina, limite, p.total());
     }
 
     static VistaDeDescargo descargo(Descargo d) {

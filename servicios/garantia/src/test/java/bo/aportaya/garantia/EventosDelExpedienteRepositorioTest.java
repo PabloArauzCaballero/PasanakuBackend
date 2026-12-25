@@ -32,12 +32,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.DayOfWeek;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -209,16 +210,19 @@ class EventosDelExpedienteRepositorioTest extends BaseDeGarantia {
     void laFechaDelAvisoEsLaQueVale() {
         CalendarioHabil finDeSemana =
                 d -> d.getDayOfWeek() == DayOfWeek.SATURDAY || d.getDayOfWeek() == DayOfWeek.SUNDAY;
+        // Fecha fija: miercoles 11 de noviembre de 2026, 15:00 en La Paz. Con el reloj real dependia del dia en que
+        // corria.
+        var hora = new AtomicReference<>(Instant.parse("2026-11-11T19:00:00Z"));
+        Reloj reloj = hora::get;
         var datos = new Datos(dsl);
         var cu = new CU25DeclararIncumplimiento(
-                datos, new ExpedienteRepositorio(), new Outbox("garantia"), RELOJ, finDeSemana, 5, 5);
+                datos, new ExpedienteRepositorio(), new Outbox("garantia"), reloj, finDeSemana, 5, 5);
         var constancias = new RegistrarAvisoGuardado(
-                datos, new ExpedienteRepositorio(), new ApelacionRepositorio(), RELOJ, finDeSemana, 5, 5);
-        RELOJ.desplazar(Duration.ZERO);
+                datos, new ExpedienteRepositorio(), new ApelacionRepositorio(), reloj, finDeSemana, 5, 5);
         Caso aTiempo = casoCon(cu);
         Caso tarde = casoCon(cu);
         // La cuenta que hace notificaciones al guardar el aviso y le muestra a la persona.
-        var guardado = OffsetDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MICROS);
+        var guardado = hora.get().atOffset(ZoneOffset.UTC);
         var leida = PlazoHabil.limite(guardado.toInstant(), 5, finDeSemana);
         for (Caso c : new Caso[] {aTiempo, tarde}) {
             transaccion.execute(t -> constancias.registrar(new AvisoGuardado(
@@ -231,11 +235,12 @@ class EventosDelExpedienteRepositorioTest extends BaseDeGarantia {
                     Optional.of(leida))));
         }
 
-        RELOJ.desplazar(Duration.ofDays(5).plusHours(1));
+        // Cinco dias corridos ya pasaron; habiles, no.
+        hora.set(guardado.plusDays(5).plusHours(1).toInstant());
         transaccion.execute(t -> cu.presentarDescargo(
                 new EntradaDescargo(aTiempo.expediente(), "Pague por otro medio", "[]"), aTiempo.suyo()));
 
-        RELOJ.desplazar(Duration.between(guardado, leida).plusMinutes(1));
+        hora.set(leida.plusMinutes(1).toInstant());
         assertThatThrownBy(() -> transaccion.execute(t -> cu.presentarDescargo(
                         new EntradaDescargo(tarde.expediente(), "Pague por otro medio", "[]"), tarde.suyo())))
                 .isInstanceOf(ErrorDeNegocio.class);

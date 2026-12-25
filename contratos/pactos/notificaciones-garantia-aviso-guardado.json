@@ -3,7 +3,7 @@
  "consumidor": "garantia",
  "version": 1,
  "estado": "VIGENTE desde 2026-12-25 (condicion 66): lo publica AvisosDelExpediente y lo escucha garantia.",
- "descripcion": "La constancia de que un aviso del expediente quedo guardado en la app de la persona. garantia cuenta el plazo desde guardadoEn y sin constancia no declara firme. Sale en la misma transaccion que guarda el aviso, tambien con el correo y el telefono suprimidos. Productor: AvisosDelExpediente. Constancia de que un aviso quedo guardado en la bandeja de la persona. garantia hace correr el plazo de descargo o de apelacion desde guardadoEn (R-GAR-21, regla 91.4): sin esta constancia el plazo no corre y el expediente nunca queda firme. Sale aunque el correo y el push se supriman. Un tipo que no es de garantia se deja pasar.",
+ "descripcion": "La constancia de que un aviso del expediente quedo guardado en la app de la persona. garantia cuenta el plazo desde la fecha MAS TARDIA entre guardadoEn y la del registro de la constancia, y sin constancia no declara firme. Sale en la misma transaccion que guarda el aviso, tambien con el correo y el telefono suprimidos. Productor: AvisosDelExpediente. Constancia de que un aviso quedo guardado en la bandeja de la persona. garantia hace correr el plazo de descargo o de apelacion desde la mas tardia entre guardadoEn y el registro de la constancia (R-GAR-21, regla 91.4); un guardadoEn anterior al hecho o futuro se rechaza: sin esta constancia el plazo no corre y el expediente nunca queda firme. Sale aunque el correo y el push se supriman. Un tipo que no es de garantia se deja pasar.",
  "topico": "aportaya.notificaciones.aviso_guardado",
  "tipo": "notificaciones.aviso_guardado",
  "agregado": "aviso",

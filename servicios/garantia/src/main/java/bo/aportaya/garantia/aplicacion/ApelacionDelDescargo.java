@@ -42,6 +42,7 @@ public class ApelacionDelDescargo {
     private final Outbox outbox;
     private final Reloj reloj;
     private final Duration plazoDeResolucion;
+    private final RestriccionDelExpediente restriccion;
 
     public ApelacionDelDescargo(
             Datos datos,
@@ -58,6 +59,7 @@ public class ApelacionDelDescargo {
         this.outbox = outbox;
         this.reloj = reloj;
         this.plazoDeResolucion = plazoDeResolucion;
+        this.restriccion = new RestriccionDelExpediente(outbox);
     }
 
     public record EntradaApelacion(UUID expedienteId, String argumento) {}
@@ -71,7 +73,6 @@ public class ApelacionDelDescargo {
     /** El imputado apela el rechazo de su descargo. Repetir la apelacion devuelve la que ya existe. */
     @Transactional
     public SalidaApelacion apelar(EntradaApelacion entrada, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
             // D4: el recurso ajeno es un 404 sin codigo nuevo y sin revelar que existe. La RLS ya lo oculta a quien no
             // es el imputado; si un rol privilegiado lo viera, apelar sigue siendo solo del imputado.
@@ -79,6 +80,8 @@ public class ApelacionDelDescargo {
                     .bloquear(dsl, entrada.expedienteId())
                     .filter(e -> e.usuarioId().equals(ctx.usuarioId()))
                     .orElseThrow(ConsultarExpediente.ExpedienteNoEncontrado::new);
+            // Con el candado tomado: CU-27 usa el mismo.
+            OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
             // Desde aca escribe el servicio como sistema: el imputado no lee ni escribe `sancion` (politica de fila), y
             // con
             // su propia sesion apelar respondia 42501 (ADR-093). Que el expediente es suyo ya quedo validado arriba.
@@ -170,6 +173,7 @@ public class ApelacionDelDescargo {
                         false,
                         ahora);
                 siguiente = EstadoDelExpediente.SUBSANADO;
+                restriccion.levantar(dsl, expediente, "Se acepto la apelacion del expediente", ctx, ahora);
             }
             outbox.emitir(
                     dsl,
