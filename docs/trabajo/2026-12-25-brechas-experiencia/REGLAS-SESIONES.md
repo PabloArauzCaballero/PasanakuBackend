@@ -315,6 +315,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 167 | PRODUCCIÓN | El logro del grupo se evalúa cuando se cierra el último expediente abierto | T1 |
 | 168 | PRODUCCIÓN | Los avisos de retención y de cribado que llegan antes de tiempo a publicidad no se dan por atendidos | E3 |
 | 169 | PRODUCCIÓN | No se avisa «en espera» una entrega cuyo período ya se completó | E4 |
+| 170 | PRODUCCIÓN (a TEST si llega) | A quien le toca el turno y no tiene cuenta de cobro apta se le avisa antes y cuando queda en espera | E12 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
