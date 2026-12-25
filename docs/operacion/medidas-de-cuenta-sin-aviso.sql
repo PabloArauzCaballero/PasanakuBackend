@@ -29,13 +29,15 @@ WITH abiertos AS (
     FROM abiertos a JOIN identidad.usuario u ON u.id = a.usuario_id
    WHERE a.notificada_en IS NULL
 ), sin_expediente AS (
-  -- No se guarda desde cuando esta frenada: los dias quedan vacios. El personal interno se suspende por otro camino (CU-08).
+  -- No se guarda desde cuando esta frenada: los dias quedan vacios. El personal interno (CU-08) y las cuentas
+  -- de servicio (CU-136) se suspenden por otro camino.
   SELECT 'SIN_EXPEDIENTE' AS caso, u.id AS usuario_id, u.estado AS estado_cuenta, NULL::uuid AS expediente_id,
          NULL::text AS estado_expediente, NULL::int AS dias, NULL::int AS dias_para_prescribir
     FROM identidad.usuario u
    WHERE u.estado IN ('SUSPENDIDO', 'BLOQUEADO_SEGURIDAD')
      AND NOT EXISTS (SELECT 1 FROM abiertos a WHERE a.usuario_id = u.id)
      AND NOT EXISTS (SELECT 1 FROM identidad.usuario_interno i WHERE i.usuario_id = u.id)
+     AND NOT EXISTS (SELECT 1 FROM identidad.cuenta_servicio s WHERE s.usuario_id = u.id)
 )
 SELECT * FROM sin_aviso
 UNION ALL
