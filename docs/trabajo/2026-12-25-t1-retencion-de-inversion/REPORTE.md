@@ -61,4 +61,4 @@ Ninguno.
 - La base no impone todavía quién suelta cada retención: es la condición 130.
 
 ## Decisiones y ambigüedades
-- El contrato pasa a 3.2.0. A la persona le cambia un 422 por un 403; ninguna app usa esta ruta.
+- El contrato pasa a 3.11.0, provisoria: la definitiva la da F1 al turno. A la persona le cambia un 422 por un 403; ninguna app usa esta ruta.
