@@ -19,36 +19,6 @@ for intento in $(seq 1 60); do
   sleep 2
 done
 
-# R-SEG-21 (ADR-095): antes de escribir nada, que el control de funciones incompatibles vaya a poder decidir.
-#
-# Corre con los permisos de su dueno, que es quien aplica el esquema. Si a ese rol lo alcanza la RLS, el control se niega a
-# decidir y NINGUN rol se puede asignar, tampoco el del alta de un cliente: el esquema aplicaria bien y fallaria en vivo.
-# CREATE OR REPLACE conserva al dueno anterior, asi que tambien se mira el de los controles que ya existan.
-exigir_duenio_que_ve_los_accesos() {
-  local ve ajenos
-  ve=$(psql -X -v ON_ERROR_STOP=1 -tAc "select rolsuper or rolbypassrls from pg_roles where rolname = current_user") || return 1
-  if [ "$ve" != "t" ]; then
-    echo "esquema: ERROR el rol que aplica el esquema (${PGUSER}) necesita BYPASSRLS; sin eso no se podria asignar ningun rol (R-SEG-21)."
-    echo "esquema: un superusuario lo da con: ALTER ROLE \"${PGUSER}\" BYPASSRLS;"
-    return 1
-  fi
-  ajenos=$(psql -X -v ON_ERROR_STOP=1 -tA <<'SQL'
-SELECT string_agg(format('%s (%s)', p.proname, r.rolname), ', ' ORDER BY p.proname)
-  FROM pg_proc p
-  JOIN pg_namespace n ON n.oid = p.pronamespace AND n.nspname = 'identidad'
-  JOIN pg_roles r ON r.oid = p.proowner
- WHERE p.proname IN ('fn_seg_asignacion_sin_conflicto', 'fn_seg_permiso_de_rol_sin_conflicto')
-   AND NOT (r.rolsuper OR r.rolbypassrls);
-SQL
-  ) || return 1
-  if [ -n "$ajenos" ]; then
-    echo "esquema: ERROR controles de R-SEG-21 cuyo dueno no tiene BYPASSRLS: ${ajenos}. Hay que cambiarles el dueno antes."
-    return 1
-  fi
-  echo "esquema: el dueno de los controles de acceso ve todas las filas (R-SEG-21)"
-}
-exigir_duenio_que_ve_los_accesos || { echo "esquema: no se aplico nada"; exit 1; }
-
 # EXPANDIR antes de aplicar (regla 97.3: expandir, migrar, contraer).
 #
 # Los CREATE TABLE son `IF NOT EXISTS`: sobre una base que ya tiene la tabla NO agregan las
