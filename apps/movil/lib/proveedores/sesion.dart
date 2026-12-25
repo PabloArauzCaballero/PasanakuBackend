@@ -5,8 +5,10 @@ import '../dominio/reclamos_del_token.dart';
 import '../dominio/puertos/almacen_seguro.dart';
 import '../infraestructura/almacen_de_progreso_seguro.dart';
 import '../infraestructura/plataforma.dart';
+import 'vigencia_de_sesion.dart';
 
 export '../dominio/reclamos_del_token.dart';
+export 'vigencia_de_sesion.dart';
 
 const _claveAcceso = 'sesion.acceso';
 const _claveRefresco = 'sesion.refresco';
@@ -40,6 +42,11 @@ class Sesion extends ChangeNotifier {
   String? get usuarioIdActual => _usuarioIdActual;
   bool _requiereVerificacion = false;
   bool get requiereVerificacion => _requiereVerificacion;
+
+  bool _limitada = false;
+
+  /// La cuenta está suspendida: entra solo a defenderse y a lo que el servidor le abra (CU-134).
+  bool get limitada => _limitada;
 
   MotivoDeSalida? _motivo;
   int _generacion = 0;
@@ -153,12 +160,15 @@ class Sesion extends ChangeNotifier {
     final usuarioId = usuarioIdDelToken(acceso);
     final requiereVerificacion =
         usuarioId != null && billeteraPermitidaDelToken(acceso) != true;
+    final limitada = cuentaLimitadaDelToken(acceso);
     if (_usuarioIdActual == usuarioId &&
+        _limitada == limitada &&
         _requiereVerificacion == requiereVerificacion) {
       return false;
     }
     _usuarioIdActual = usuarioId;
     _requiereVerificacion = requiereVerificacion;
+    _limitada = limitada;
     return true;
   }
 
@@ -167,18 +177,6 @@ class Sesion extends ChangeNotifier {
     _estado = nuevo;
     notifyListeners();
   }
-}
-
-const topeDeSesion = Duration(hours: 8);
-
-bool sesionVencida(
-  DateTime? inicio,
-  DateTime ahora, {
-  Duration tope = topeDeSesion,
-}) {
-  if (inicio == null) return true;
-  final transcurrido = ahora.difference(inicio);
-  return transcurrido.isNegative || transcurrido >= tope;
 }
 
 final sesionProvider = Provider<Sesion>((ref) {

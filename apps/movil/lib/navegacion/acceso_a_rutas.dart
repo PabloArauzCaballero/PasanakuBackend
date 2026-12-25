@@ -33,6 +33,17 @@ bool exigeIdentidadVerificada(String ruta) {
   return _exigenIdentidad.any((r) => r.hasMatch(camino));
 }
 
+/// Lo único que ve una cuenta suspendida (CU-134). Lo demás el servidor lo rechaza: en vez de un error
+/// suelto, lleva acá.
+const rutaDeCuentaSuspendida = '/cuenta/suspendida';
+
+/// Lista cerrada: una ruta nueva queda afuera hasta que alguien la sume.
+final _conCuentaSuspendida = <RegExp>[
+  RegExp(r'^/cuenta/suspendida(/|$)'),
+  RegExp(r'^/pasanaku/expedientes(/|$)'),
+  RegExp(r'^/pasanaku/obligaciones/[^/]+/aportar$'),
+];
+
 const _publicas = <String>{
   '/identidad/mfa',
   '/identidad/verificacion-basica',
@@ -58,6 +69,7 @@ String? decidirRuta({
   required EstadoDeSesion estado,
   required Uri destino,
   bool requiereVerificacion = false,
+  bool limitada = false,
 }) {
   final acceso = accesoDe(destino.toString());
   switch (estado) {
@@ -71,6 +83,14 @@ String? decidirRuta({
         queryParameters: {'volver': destino.toString()},
       ).toString();
     case EstadoDeSesion.activa:
+      final permitida = _conCuentaSuspendida.any(
+        (r) => r.hasMatch(destino.path),
+      );
+      if (limitada) return permitida ? null : rutaDeCuentaSuspendida;
+      // Ya no está suspendida: esa pantalla no tiene nada que decirle.
+      if (destino.path.startsWith(rutaDeCuentaSuspendida)) {
+        return '/billetera/inicio';
+      }
       // Sin la identidad verificada se entra igual a la app: el aviso del shell lo
       // dice. Encerrar a la persona en una pantalla con «Salir» como única salida
       // era lo que la hacía desinstalar la app. La verificación se pide recién al
