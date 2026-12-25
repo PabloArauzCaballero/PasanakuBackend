@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001; desde las 16:51 UTC, `e0e600dbc`, por #1132). `dev` pasó a `09133123a` a las 17:28 UTC (tramo 1), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 210: 1 cerrada, 25 preparadas, 184 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 211: 1 cerrada, 25 preparadas, 185 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -219,6 +219,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 204 | Pasos previos del pase, con freno si fallan: topics de Kafka declarados creados antes de arrancar, cuentas de servicio resincronizadas y autenticando, eventos sin publicar bajando a cero, y el evaluador de alarmas programado y probado con una alarma real | Abierta | No lo reproduje | D1, A1, E6, T1 | TEST y producción |
 | 205 | #1160 no llega a TEST sin la app que maneja AP-CU11-25 (segundo retiro igual con el primero en camino) | Abierta | No lo reproduje | E2, E11, F1 | TEST |
 | 206 | Los retiros de negocios quedan apagados en todos los ambientes hasta que tengan el mismo control de repetición que los de una persona, en portal y servidor, con el visto de R7 | Abierta | La guía frena si están encendidos (pasos 1-D y 7). Para encenderlos faltan la parte del servidor (E1 `-h38`) y la del portal (E3), sin PR | E1, E3, R7, D1 | TEST y producción |
+| 207 | Si las alarmas y los avisos se caen a la vez, una persona de guardia se entera por un canal que no depende de ninguna de las dos ni del mismo servidor, probado apagándolas | Abierta | Es la sección 16 de `RIESGOS-MAIN.md`; va después de lo de TEST | E6 | Producción |
 
 ## Fuera de la lista, y también frena
 

@@ -204,6 +204,6 @@ Falta ensayar el cambio de a uno y el cambio de clave: está probado que cada cu
 - [ ] **Reversar cuotas pagadas por QR:** solo con la 201 cerrada. Es obligatoria antes de producción.
 - [ ] **Restituciones pendientes:** Tesorería las cierra como dice la 200, entre dos personas y con su asiento.
 
-## 16. Si las alarmas y los avisos se caen a la vez
+## 16. Si las alarmas y los avisos se caen a la vez (condición 207)
 
-- [ ] Si `alarmas` y `notificaciones` se detienen juntas, el vigía del servidor las levanta y lo anota, pero no le llega a ninguna persona (E6). Antes de producción hace falta un aviso que no dependa de esos dos servicios, o una decisión escrita de aceptar el riesgo.
+- [ ] Si `alarmas` y `notificaciones` se detienen juntas, el vigía del servidor las levanta y lo anota, pero no le llega a ninguna persona (E6). Antes de producción, una persona de guardia se entera por un canal que no dependa de esos dos servicios ni del mismo servidor, y se prueba apagándolos.
