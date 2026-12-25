@@ -36,4 +36,11 @@ public class CuentaContableRepositorio {
                 .where(CUENTA_CONTABLE.ID.eq(cuentaContableId))
                 .fetchOptional(CUENTA_CONTABLE.CODIGO);
     }
+
+    /** R-CTB-02: un titulo del plan suma a sus hijas y no recibe movimientos. */
+    public boolean esTitulo(DSLContext dsl, String codigo) {
+        return dsl.fetchExists(
+                CUENTA_CONTABLE,
+                CUENTA_CONTABLE.CODIGO.eq(codigo).and(CUENTA_CONTABLE.ES_CUENTA_DE_MOVIMIENTO.isFalse()));
+    }
 }

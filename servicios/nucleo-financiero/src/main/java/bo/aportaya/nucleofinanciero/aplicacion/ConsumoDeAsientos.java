@@ -165,14 +165,20 @@ public class ConsumoDeAsientos {
      * D21 · el evento trae el codigo del plan (tarifas no lee el plan, regla 98.1). Aca se verifica contra el plan REAL:
      * un codigo que no existe, o que es de otra moneda, rechaza el evento entero (AP-CU24-02) y no asienta nada.
      */
-    private String codigoDelEvento(org.jooq.DSLContext dsl, String codigo, String logica, Moneda moneda) {
+    private String codigoDelEvento(org.jooq.DSLContext dsl, String propuesto, String logica, Moneda moneda) {
+        // Los devengos publicados antes del 2026-12-25 traen el titulo 4.1, que la base rechaza (R-CTB-02). Un titulo
+        // se
+        // resuelve por el mapeo de su cuenta logica: asi esos mensajes se reprocesan sin tocarlos.
+        String codigo =
+                plan.esTitulo(dsl, propuesto) ? logicas.codigoDe(logica, moneda).orElse(propuesto) : propuesto;
         boolean valido = plan.porCodigo(dsl, codigo)
-                .filter(c -> moneda.name().equals(c.moneda()))
-                .isPresent();
+                        .filter(c -> moneda.name().equals(c.moneda()))
+                        .isPresent()
+                && !plan.esTitulo(dsl, codigo);
         if (!valido) {
             throw new ErrorDeNegocio(
                     CodigoError.de(24, 2),
-                    "El codigo «%s» de la cuenta «%s» no existe en el plan de cuentas para %s."
+                    "El codigo «%s» de la cuenta «%s» no existe en el plan de cuentas para %s, o es un titulo que no admite movimientos."
                             .formatted(codigo, logica, moneda),
                     Map.of("cuentaLogica", logica, "cuentaCodigo", codigo, "moneda", moneda.name()));
         }
