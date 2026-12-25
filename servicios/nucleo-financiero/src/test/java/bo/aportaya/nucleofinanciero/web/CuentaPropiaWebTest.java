@@ -231,4 +231,24 @@ class CuentaPropiaWebTest {
                             .json(ejemplo.toString()));
         }
     }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(
+            strings = {
+                "/billetera/retiros",
+                "/billetera/transferencias",
+                "/billetera/recargas",
+                "/billetera/retenciones"
+            })
+    @DisplayName("CU-134 · suspendida: nada que mueva plata, aunque el token traiga el permiso (AP-SEG-02)")
+    void suspendidaNoMuevePlata(String ruta) throws Exception {
+        mvc.perform(post(ruta)
+                        .with(Sesiones.restringida("PARTICIPANTE", "BILLETERA_VER", "BILLETERA_OPERAR"))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType("application/json")
+                        .content("{}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("AP-SEG-02"));
+        verifyNoInteractions(cu11, cu10, cu13);
+    }
 }

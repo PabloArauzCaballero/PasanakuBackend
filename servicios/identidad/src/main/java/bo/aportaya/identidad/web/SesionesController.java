@@ -55,6 +55,9 @@ public class SesionesController implements SesionesApi {
      */
     static final String ROL_DE_OPERADOR = "BACKOFFICE";
 
+    /** Lo unico que una cuenta suspendida confirma con su segundo factor (CU-134, D-6). */
+    private static final String PAGO_DE_LA_CUOTA = "PAGO_CUOTA";
+
     /** El nivel de diligencia lo actualiza cumplimiento; al abrir sesion se parte del piso. */
     static final String NIVEL_POR_OMISION = "SIMPLIFICADA";
 
@@ -128,10 +131,17 @@ public class SesionesController implements SesionesApi {
     @Override
     @bo.aportaya.plataforma.web.seguridad.Permiso("PARTICIPANTE")
     @bo.aportaya.plataforma.web.seguridad.PermisoAlternativo({"BACKOFFICE", "PORTAL_SOCIO"})
+    @bo.aportaya.plataforma.web.seguridad.PermitidoEnRestriccion // CU-134: solo para confirmar el pago de su cuota
     public ResponseEntity<bo.aportaya.identidad.web.generado.modelo.SalidaDesafioDeStepUp> abrirDesafioDeStepUp(
             java.util.UUID idempotencyKey, bo.aportaya.identidad.web.generado.modelo.EntradaDesafioDeStepUp cuerpo) {
         Traza.marcarCasoDeUso("CU-04", cuerpo.getProposito().getValue());
         String proposito = cuerpo.getProposito().getValue();
+        // CU-134 (D-6): una cuenta suspendida confirma el pago de su cuota y nada mas; las demas operaciones ni
+        // siquiera
+        // obtienen la evidencia.
+        if (sesion.restringida() && !PAGO_DE_LA_CUOTA.equals(proposito)) {
+            throw new bo.aportaya.plataforma.web.seguridad.SesionRestringida("desafio que no es el pago de su cuota");
+        }
         // REV-13 M1: la evidencia ADMIN es de OPERADOR (contrato step-up-jwt.md §v2). La ruta admite participantes
         // (RETIRO, CAMBIO_CUENTA), asi que la funcion se valida aca, en el servidor: un participante no obtiene una
         // evidencia firmada de operador, ni con atadura ni sin ella (regla 90.1.4). 403 sin detalle, como siempre.
@@ -178,6 +188,7 @@ public class SesionesController implements SesionesApi {
     @Override
     @bo.aportaya.plataforma.web.seguridad.Permiso("PARTICIPANTE")
     @bo.aportaya.plataforma.web.seguridad.PermisoAlternativo({"BACKOFFICE", "PORTAL_SOCIO"})
+    @bo.aportaya.plataforma.web.seguridad.PermitidoEnRestriccion // CU-134: solo para confirmar el pago de su cuota
     public ResponseEntity<bo.aportaya.identidad.web.generado.modelo.SalidaEvidenciaDeStepUp> verificarDesafioDeStepUp(
             java.util.UUID desafioId, bo.aportaya.identidad.web.generado.modelo.EntradaVerificacionDeStepUp cuerpo) {
         Traza.marcarCasoDeUso("CU-04", desafioId.toString());

@@ -182,4 +182,17 @@ class ObligacionesDelParticipanteWebTest {
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(obligaciones);
     }
+
+    @Test
+    @DisplayName("CU-134 · suspendida: ve su cuota; no enciende el pago automatico ni pide reembolsos (AP-SEG-02)")
+    void suspendida() throws Exception {
+        var sesion = Sesiones.restringida("PARTICIPANTE", "BILLETERA_VER", "BILLETERA_OPERAR");
+        when(obligaciones.una(eq(OBLIGACION), any())).thenReturn(Optional.of(obligacion(OBLIGACION, "425.00", 0)));
+
+        mvc.perform(get("/aportes/obligaciones/{id}", OBLIGACION).with(sesion)).andExpect(status().isOk());
+        mvc.perform(get("/aportes/participantes/{id}/pago-automatico", PARTICIPANTE)
+                        .with(sesion))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("AP-SEG-02"));
+    }
 }

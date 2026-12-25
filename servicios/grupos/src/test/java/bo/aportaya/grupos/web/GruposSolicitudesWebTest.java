@@ -230,4 +230,14 @@ class GruposSolicitudesWebTest {
             mvc.perform(get("/grupos/participaciones")).andExpect(status().isUnauthorized());
         }
     }
+
+    @Test
+    @DisplayName("CU-134 · suspendida: ve sus participaciones; no decide solicitudes (AP-SEG-02)")
+    void suspendida() throws Exception {
+        mvc.perform(get("/grupos/participaciones").with(Sesiones.restringida("PARTICIPANTE")))
+                .andExpect(status().isOk());
+        mvc.perform(get("/grupos/mis-limites").with(Sesiones.restringida("PARTICIPANTE")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("AP-SEG-02"));
+    }
 }

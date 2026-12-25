@@ -23,6 +23,7 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermitidoEnRestriccion;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.time.LocalDate;
@@ -254,6 +255,7 @@ public class GruposController extends RutasAOtrosServicios {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermitidoEnRestriccion // CU-134: aportes la pide con el token de quien paga
     public ResponseEntity<AdmisibilidadDePago> consultarAdmisibilidadDePago(UUID participanteId, UUID periodoId) {
         Traza.marcarCasoDeUso("CU-21", participanteId.toString());
         var a = consultas.admisibilidadDePago(participanteId, periodoId, sesion.actual());

@@ -156,4 +156,30 @@ class SesionesStepUpWebTest {
                 .andExpect(status().isForbidden());
         verifyNoInteractions(cu04StepUp);
     }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.EnumSource(
+            value = bo.aportaya.identidad.web.generado.modelo.EntradaDesafioDeStepUp.PropositoEnum.class)
+    @DisplayName(
+            "CU-134 · suspendida: el desafio se abre solo para pagar su cuota; para lo demas, AP-SEG-02 y sin desafio")
+    void suspendida(bo.aportaya.identidad.web.generado.modelo.EntradaDesafioDeStepUp.PropositoEnum proposito)
+            throws Exception {
+        when(cu04StepUp.abrir(any(), any()))
+                .thenReturn(new CU04StepUp.Desafio(UUID.randomUUID(), Instant.parse("2026-04-01T12:05:00Z")));
+
+        var respuesta = mvc.perform(post("/sesiones/desafios")
+                .with(bo.aportaya.plataforma.pruebas.web.Sesiones.restringida("PARTICIPANTE"))
+                .header("Idempotency-Key", UUID.randomUUID().toString())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"proposito\":\"" + proposito.getValue() + "\"}"));
+
+        if ("PAGO_CUOTA".equals(proposito.getValue())) {
+            respuesta.andExpect(status().isCreated());
+        } else {
+            respuesta
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.codigo").value("AP-SEG-02"));
+            verifyNoInteractions(cu04StepUp);
+        }
+    }
 }

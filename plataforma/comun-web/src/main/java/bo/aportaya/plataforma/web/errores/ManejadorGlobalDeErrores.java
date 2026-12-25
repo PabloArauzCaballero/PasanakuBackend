@@ -8,6 +8,7 @@ import bo.aportaya.plataforma.dominio.SinContextoDeSesion;
 import bo.aportaya.plataforma.web.idempotencia.IdempotenciaConflicto;
 import bo.aportaya.plataforma.web.idempotencia.IdempotenciaEnProceso;
 import bo.aportaya.plataforma.web.idempotencia.OperacionRepetida;
+import bo.aportaya.plataforma.web.seguridad.SesionRestringida;
 import bo.aportaya.plataforma.web.traza.Traza;
 import jakarta.validation.ConstraintViolationException;
 import java.util.LinkedHashMap;
@@ -123,8 +124,10 @@ public class ManejadorGlobalDeErrores {
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ErrorApi> sinPermiso(AccessDeniedException e) {
         // Sin detalles: decir por que se niega ya es contar que el recurso existe.
-        return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                .body(ErrorApi.de("AP-SEG-01", "No tenes acceso a este recurso.", Traza.actual()));
+        boolean suspendida = e instanceof SesionRestringida;
+        String codigo = suspendida ? SesionRestringida.CODIGO : "AP-SEG-01";
+        String mensaje = suspendida ? SesionRestringida.MENSAJE : "No tenes acceso a este recurso.";
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ErrorApi.de(codigo, mensaje, Traza.actual()));
     }
 
     /** Demasiadas consultas del mismo actor: 429 con cuanto esperar. Sin eco de lo que preguntaba. */

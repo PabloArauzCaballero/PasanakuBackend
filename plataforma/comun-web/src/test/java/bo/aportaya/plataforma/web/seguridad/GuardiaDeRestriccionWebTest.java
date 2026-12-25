@@ -36,7 +36,7 @@ class GuardiaDeRestriccionWebTest {
         mvc.perform(get("/ensayo/recursos/{id}", Sesiones.USUARIO)
                         .with(Sesiones.restringida("PARTICIPANTE", "BILLETERA_VER")))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.codigo").value("AP-SEG-01"));
+                .andExpect(jsonPath("$.codigo").value("AP-SEG-02"));
     }
 
     @Test

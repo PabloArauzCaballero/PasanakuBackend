@@ -67,7 +67,7 @@ public class GuardiaDePermiso implements HandlerInterceptor {
         // lista cerrada. Va antes del permiso: el permiso correcto no abre una ruta que la medida cierra.
         if (sesion.restringida() && !permitidaEnRestriccion(metodo)) {
             BITACORA.info("acceso denegado: sesion restringida fuera de su lista");
-            throw new AccessDeniedException("sesion restringida");
+            throw new SesionRestringida("sesion restringida fuera de su lista");
         }
         String codigo = exigido.value();
 

@@ -11,6 +11,7 @@ import bo.aportaya.grupos.web.generado.modelo.EntradaFirmaDeReglamento;
 import bo.aportaya.grupos.web.generado.modelo.SalidaFirmaDeReglamento;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
+import bo.aportaya.plataforma.web.seguridad.PermitidoEnRestriccion;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.math.BigDecimal;
@@ -73,6 +74,7 @@ abstract class RutasDelGrupo extends RutasDeEnlaceDeGrupo {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermitidoEnRestriccion // CU-134: ve el grupo en el que debe
     public ResponseEntity<DetalleDelGrupo> consultarDetalleDelGrupo(UUID grupoId) {
         Traza.marcarCasoDeUso("CU-69", grupoId.toString());
         return ResponseEntity.ok(integrantes.detalle(grupoId, sesion.actual()));
