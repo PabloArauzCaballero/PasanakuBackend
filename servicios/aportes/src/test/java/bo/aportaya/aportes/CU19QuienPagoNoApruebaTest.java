@@ -192,8 +192,8 @@ class CU19QuienPagoNoApruebaTest extends BaseDeAportes {
     @Test
     @DisplayName("rls: la lista le dice a quien pagó que tiene parte, y a los demás no")
     void lista() {
-        var pendientes =
-                new ReembolsosPendientes(new Datos(dsl), new ReembolsosPendientesRepositorio(), new PagoRepositorio());
+        var pendientes = new ReembolsosPendientes(
+                new Datos(dsl), new ReembolsosPendientesRepositorio(), new PagoRepositorio(), CANALES);
         for (UUID quien : new UUID[] {pago, otra}) {
             var fila = comoServicio(() -> pendientes.listar(null, null, 100, delCargo(quien))).items().stream()
                     .filter(f -> f.pendiente().reembolsoId().equals(reembolso))
@@ -224,6 +224,7 @@ class CU19QuienPagoNoApruebaTest extends BaseDeAportes {
                 obligaciones,
                 new InteresEnElReembolso(
                         datos, transaccion.getTransactionManager(), new PagoRepositorio(), obligaciones, grupos),
+                CANALES,
                 new Outbox("aportes"),
                 new AuditoriaRepositorio(),
                 new DevolucionDeUnPago(obligaciones, BaseDeCalendario.mora(Reloj.delSistema())),

@@ -81,6 +81,13 @@ describe('Devoluciones por autorizar · CU-14, CU-19 y CU-33', () => {
     expect(enTarjeta(f, 'Rechazar')).toBeDefined()
   })
 
+  it('límite · un reembolso que no salió de la billetera se rechaza, pero no se autoriza', async () => {
+    const f = await abrir({ reembolsos: [reembolso({ impedimento: 'CANAL_SIN_REEMBOLSO' })] })
+    expect(texto(f)).toContain('Este pago no salió de la billetera')
+    expect(enTarjeta(f, 'Autorizar')).toBeUndefined()
+    expect(enTarjeta(f, 'Rechazar')).toBeDefined()
+  })
+
   it('límite · con parte en la operación, ni autorizar ni rechazar', async () => {
     const f = await abrir({ reversos: [reverso({ impedimento: 'TENES_PARTE' })], comisiones: [comision({ impedimento: 'TENES_PARTE' })], reembolsos: [reembolso({ impedimento: 'TENES_PARTE' })] })
     expect(texto(f)).toContain('Tenés parte en esta operación')

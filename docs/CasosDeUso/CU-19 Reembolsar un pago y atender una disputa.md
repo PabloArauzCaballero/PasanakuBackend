@@ -70,6 +70,7 @@ normas: [ASFI Consumidor Financiero, reglas de marca y contracargo, contabilidad
 | 2d | Quien lo pidió se arrepiente | Lo retira mientras está `SOLICITADO`; no cuenta como firma. El de otra persona se contesta como inexistente |
 | 2e | Se aprueba y se rechaza a la vez | Gana uno solo; el otro recibe `AP-CU19-03` |
 | 2f | Lo quiere aprobar quien pagó la cuota, aunque lo haya pedido otra persona | `AP-CU19-09`: sigue pedido y lo decide otra. Si `grupos` no dice de quién es la cuota, no se aprueba |
+| 1b | El pago no salió de la billetera | `AP-CU19-20`, al pedir y al aprobar; la cuota sigue pagada. Uno pedido antes no se aprueba, pero se puede rechazar o retirar. Lo cambia `REEMBOLSO_DE_OTROS_CANALES_HABILITADO`, apagado |
 | 3a | El beneficiario ya gastó el saldo | El reembolso deja la cuenta en deuda, no en saldo negativo: se crea [[deuda_participante]] y entra a cobranza (`R-BIL-02`) |
 | 2a | La persona se fue y la cuota vuelve con el reparto al terminar el grupo ([[CU-215 Repartir lo que queda al terminar el grupo]]) | `AP-CU19-07`; los reembolsos ya pedidos quedan `RECHAZADO`. Si uno se aprobó y el libro no lo hizo, también pasa a `RECHAZADO` y la cuota recupera lo pagado |
 | 2b | Un operador reversa ese mismo pago ([[CU-14 Reversar una transacción]]) antes de que se apruebe el reembolso | La plata vuelve por la reversa; el pedido queda `RECHAZADO` como atendido por la reversa, se le avisa a la persona y ya no se puede aprobar (`AP-CU19-01`) |
@@ -204,6 +205,10 @@ Y aparece en el tablero ordenada por plazo restante
 Dado un reembolso pedido por otra persona
 Cuando lo quiere aprobar quien pagó la cuota
 Entonces se rechaza y no se devuelve nada
+
+Dada una cuota que no se pagó con la billetera
+Cuando se pide o se aprueba su reembolso
+Entonces se rechaza y la cuota sigue pagada
 
 Dado un reembolso ya ejecutado
 Cuando el webhook del proveedor llega dos veces

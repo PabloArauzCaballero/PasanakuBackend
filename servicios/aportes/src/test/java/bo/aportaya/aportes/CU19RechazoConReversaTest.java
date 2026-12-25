@@ -97,8 +97,8 @@ class CU19RechazoConReversaTest extends BaseDeReversaDeAporte {
     }
 
     private boolean enLaLista(UUID reembolso) {
-        var lista =
-                new ReembolsosPendientes(new Datos(dsl), new ReembolsosPendientesRepositorio(), new PagoRepositorio());
+        var lista = new ReembolsosPendientes(
+                new Datos(dsl), new ReembolsosPendientesRepositorio(), new PagoRepositorio(), CANALES);
         return transaccion.execute(t -> {
             boolean hay = false;
             java.time.OffsetDateTime desde = null;

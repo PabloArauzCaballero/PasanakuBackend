@@ -22,11 +22,17 @@ public class ReembolsosPendientes {
     private final Datos datos;
     private final ReembolsosPendientesRepositorio pendientes;
     private final PagoRepositorio pagos;
+    private final CanalesDeReembolso canales;
 
-    public ReembolsosPendientes(Datos datos, ReembolsosPendientesRepositorio pendientes, PagoRepositorio pagos) {
+    public ReembolsosPendientes(
+            Datos datos,
+            ReembolsosPendientesRepositorio pendientes,
+            PagoRepositorio pagos,
+            CanalesDeReembolso canales) {
         this.datos = datos;
         this.pendientes = pendientes;
         this.pagos = pagos;
+        this.canales = canales;
     }
 
     @Transactional(readOnly = true)
@@ -44,7 +50,8 @@ public class ReembolsosPendientes {
                                 tomado.menos(p.monto()),
                                 p.montoDelPago().menos(tomado),
                                 p.solicitadoPor().equals(ctx.usuarioId()),
-                                ctx.usuarioId().equals(p.quienPago()));
+                                ctx.usuarioId().equals(p.quienPago()),
+                                canales.admite(p.canal()));
                     })
                     .toList();
             return new Pagina(items, filas.size() > limite);
@@ -52,7 +59,13 @@ public class ReembolsosPendientes {
     }
 
     /** {@code otros}: los demas reembolsos del mismo pago, hechos o pedidos. {@code queda}: lo libre despues de todos. */
-    public record Fila(PendienteDeReembolso pendiente, Dinero otros, Dinero queda, boolean loPidio, boolean loPago) {}
+    public record Fila(
+            PendienteDeReembolso pendiente,
+            Dinero otros,
+            Dinero queda,
+            boolean loPidio,
+            boolean loPago,
+            boolean canalAdmitido) {}
 
     public record Pagina(List<Fila> items, boolean hayMas) {}
 }

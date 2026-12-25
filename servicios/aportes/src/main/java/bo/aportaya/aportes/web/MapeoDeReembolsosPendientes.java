@@ -39,6 +39,8 @@ final class MapeoDeReembolsosPendientes {
             r.setImpedimento(ReembolsoPendiente.ImpedimentoEnum.LA_PEDISTE);
         } else if (f.loPago()) {
             r.setImpedimento(ReembolsoPendiente.ImpedimentoEnum.TENES_PARTE);
+        } else if (!f.canalAdmitido()) {
+            r.setImpedimento(ReembolsoPendiente.ImpedimentoEnum.CANAL_SIN_REEMBOLSO);
         }
         return r;
     }
