@@ -1,0 +1,129 @@
+# Plan — Acceso de personas: recuperar la clave, altas válidas y protección de intentos
+
+- Fecha: 2026-12-25 · Repos afectados: PasanakuBackend · Predecesor: ADR-038, CU-09, E12 (#993), E1 (#1006)
+- Resultado observable: quien olvidó su clave vuelve a entrar desde la app sin haber ingresado; el servidor valida edad, fecha y nombres; y la protección contra adivinar claves distingue el dispositivo conocido.
+- Kill-test: pedir el código desde la pantalla de ingreso, cambiar la clave y entrar con la nueva contra servicios reales.
+
+## Alcance
+
+- IN: `servicios/identidad` (recuperación, alta, intentos), aviso en `servicios/notificaciones`, `apps/movil` pantalla de ingreso, backoffice de la vía asistida, ADR-099.
+- OUT: segundo factor de operadores (E12), roles (E13), dinero (E1), navegación general de la app (E2).
+- Ambigüedades registradas:
+  - Un solo canal nunca alcanza: hace falta el teléfono conocido y el **correo** verificado. Desde un teléfono nuevo, vía asistida. SMS y WhatsApp no están disponibles.
+  - La espera de 24 h usa el parámetro hermano que ya existe, `aportaya.acceso.recuperacion.enfriamiento-factor`. Confirmar con Cumplimiento.
+  - La espera frena toda salida de dinero. Recargar y pagar la cuota propia siguen disponibles. Confirmar con el usuario.
+
+## Hallazgos
+
+- Hecho: CU-09 (pasos 4 y 5) ya define el flujo de la persona; no hay código. La política de token `RECUPERACION_CONTRASENA` está sembrada (8 dígitos, 15 min, 3 intentos) y nadie la usa.
+- Hecho: el evento notificable `CONTRASENA_CAMBIADA` y sus plantillas (bandeja, push, correo) están sembrados y nadie los emite.
+- Hecho: todo retiro exige la evidencia de segundo factor que firma identidad: frenarla ahí frena el retiro sin otra llamada entre servicios.
+- Desconocido: quién vincula el correo de la persona en `notificaciones.canal_vinculado` (preguntado a E12).
+
+## H1 — La persona recupera su clave (P0)
+
+**CA:** Dada una persona con su correo verificado que olvidó la clave, cuando pide el código y elige una clave nueva, entonces entra con ella, sus otras sesiones se cierran, recibe el aviso y no puede retirar por 24 horas.
+**DoD:** pruebas contra PostgreSQL con el rol `svc_identidad`, app en tres anchos y dos temas, recorrido con servicios reales, revisión de R4.
+**Estado:** EN CURSO
+
+### H1.S1 — Servidor, por correo
+
+**CA:** Dado cualquier teléfono o correo, cuando se pide el código, entonces la respuesta es la misma exista o no la cuenta.
+**DoD:** `./gradlew :servicios:identidad:integrationTest --tests '*ClaveOlvidada*'` en verde.
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Reproducir contra dev | Punto de partida observado con el servicio real | recorrido → notas de la sesión, sin publicar el detalle | HECHO |
+| H1.S1.M2 | Contrato 2.8.0 con las dos rutas públicas | El contrato valida y los clientes generan | `./gradlew :servicios:identidad:compileJava` → exit 0 | HECHO |
+| H1.S1.M3 | Pedido con respuesta idéntica y topes | Exista o no la cuenta: mismo estado y cuerpo; el tope no se nota desde afuera | `integrationTest --tests '*ClaveOlvidadaPedidoTest'` | HECHO |
+| H1.S1.M4 | Confirmación de un solo uso | Código vencido, usado, ajeno o errado dan el mismo rechazo; al tercero muere | `integrationTest --tests '*ClaveOlvidadaConfirmacionTest'` | HECHO |
+| H1.S1.M5 | Concurrencia e idempotencia | Dos confirmaciones a la vez cambian la clave una sola vez; repetir la misma responde igual | `integrationTest --tests '*ClaveOlvidadaConfirmacionTest'` | HECHO |
+| H1.S1.M6 | Espera de 24 h | A las 23:59 no se firma el retiro y se dice desde cuándo; a las 24:00 sí | `integrationTest --tests '*EsperaTrasRecuperarClaveTest'` | HECHO |
+| H1.S1.M7 | Aviso por correo, bandeja y push | Un cambio produce un aviso por canal; el evento repetido no lo duplica | `:servicios:notificaciones:integrationTest --tests '*CU80AvisoDeClave*'` | HECHO |
+| H1.S1.M8 | Generados al día | Kong, Postman, catálogos y errores sin diferencia | scripts del CI → diff vacío | HECHO |
+
+### H1.S2 — App
+
+**CA:** Dada una persona sin sesión, cuando toca «¿Olvidaste tu contraseña?», entonces completa el circuito sin salir de la app.
+**DoD:** `flutter test` dirigido en verde y capturas miradas.
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S2.M1 | Pantalla de pedido y pantalla de código y clave nueva | Los cuatro estados resueltos, sin doble envío, datos preservados ante un fallo | `flutter test test/identidad/clave_olvidada_test.dart` | HECHO |
+| H1.S2.M2 | El retiro en espera dice desde cuándo se puede | Se lee la fecha, no un código | `flutter test` de la pantalla de retiro | A MEDIAS |
+| H1.S2.M3 | Capturas en tres anchos y dos temas | Miradas, sin desbordes | artifact de CI | A MEDIAS |
+| H1.S2.M4 | Recorrido entero con servicios reales | Pedir, cambiar, entrar con la nueva; la vieja no entra | guion → `evidencia/h1-recorrido.txt` | HECHO |
+
+### H1.S3 — Vía asistida (perdió también el correo o el teléfono)
+
+**CA:** Dada una persona sin ningún canal, cuando pide ayuda sin haber ingresado, entonces una persona del equipo verifica su identidad, otra aprueba, y recién después recibe un código en un correo nuevo confirmado.
+**DoD:** pruebas con rol real y pantallas de app y backoffice.
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S3.M1 | Diseño y ADR-099 | Decidido qué se pide, quién decide y qué se avisa | ADR escrito | HECHO |
+| H1.S3.M2 | Expediente y pedido sin sesión | Misma respuesta exista o no la cuenta; exige correo nuevo confirmado | `integrationTest --tests '*RecuperacionAsistidaPedido*'` | TODO |
+| H1.S3.M3 | Verificación y aprobación de dos personas | La base rechaza que sea la misma persona | `integrationTest --tests '*RecuperacionAsistidaDosPersonas*'` | TODO |
+| H1.S3.M4 | Espera, aviso a los canales viejos y derecho a frenarla | El dueño la cancela desde el aviso o ingresando | `integrationTest --tests '*RecuperacionAsistidaFreno*'` | TODO |
+| H1.S3.M5 | Pantallas de la app y del backoffice | Tres anchos y dos temas, miradas | artifact de CI | TODO |
+
+## H2 — Altas con datos válidos (P1)
+
+**CA:** Dado un pedido de alta con una persona menor, una fecha imposible o un nombre vacío, cuando llega al servidor, entonces no se crea nada y se señala el campo.
+**DoD:** pruebas de servicio y de base con rol real.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Punto de partida | Observado con el servicio real | notas de la sesión, sin publicar el detalle | TODO |
+| H2.S1.M2 | Validación en el servidor, edad mínima como parámetro | 18 cumplidos hoy entra; un día menos no; 29 de febrero resuelto | `test --tests '*DatosDeLaPersona*'` | TODO |
+| H2.S1.M3 | Restricción en la base para filas nuevas | La base rechaza sin pasar por la aplicación y no toca filas viejas | `integrationTest --tests '*DatosDeLaPersonaEnLaBase*'` | TODO |
+| H2.S1.M4 | La edad a la vista de quien revisa la identidad | El backoffice muestra la edad y marca a menores | spec del backoffice y captura | TODO |
+| H2.S1.M5 | Consulta de solo lectura de cuentas mal cargadas (rama `-h3`) | Encuentra las sembradas y no escribe | `psql -f` → conteo esperado | HECHO |
+
+## H3 — Protección de intentos por dispositivo y origen (P1)
+
+**CA:** Dada una cuenta con intentos fallidos ajenos, cuando su dueña entra desde su dispositivo conocido, entonces entra.
+**DoD:** pruebas de concurrencia con rol real.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Punto de partida | Observado con el servicio real | notas de la sesión, sin publicar el detalle | TODO |
+| H3.S1.M2 | Contar por dispositivo conocido y por el resto | El dispositivo conocido tiene su propio conteo | `integrationTest --tests '*IntentosPorDispositivo*'` | TODO |
+| H3.S1.M3 | Demora creciente y tope por origen | Repartir intentos entre dispositivos u orígenes no da más intentos sobre una cuenta | `integrationTest --tests '*IntentosRepartidos*'` | TODO |
+| H3.S1.M4 | Destrabarse con un código | La dueña entra desde un dispositivo nuevo con el código de su correo | `integrationTest --tests '*DestrabarConCodigo*'` | TODO |
+
+## H4 — Una cuenta suspendida puede pagar su cuota (P1, rama `-h4`)
+
+**CA:** Dada una cuenta suspendida con una cuota pendiente, cuando la paga, entonces queda pagada; y su sesión no puede nada más.
+**DoD:** recorrido con identidad, grupos y aportes reales, antes y después.
+**Estado:** EN CURSO (falta la revisión de R4)
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Reproducir de punta a punta | El pago se rechaza con servicios reales | recorrido → `AP-CU21-07` | HECHO |
+| H4.S1.M2 | Abrir solo la lectura que hace el pago | 201 al pagar; las demás rutas siguen en 403 | `test --tests '*CuentaSuspendidaPagaWebTest'` y recorrido | HECHO |
+
+## Agregado al punto 1 al integrar #1006 y #993
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S1.M9 | La cuota propia queda fuera de la espera | Cuota propia pasa; la de otro y la de un grupo posterior a recuperar, no | `integrationTest --tests '*EsperaTrasRecuperarClaveTest'` | TODO |
+| H1.S1.M10 | Toda ruta que saca plata pide segundo factor o está exceptuada con su motivo | Una ruta nueva sin declarar hace fallar la prueba | `test --tests '*SalidasDeDinero*'` | TODO |
+
+## Estándares consultados (2026-12-25)
+
+- NIST SP 800-63B-4 §4.2 y §4.6: código emitido de 6 dígitos o más, hasta 24 h por correo, con límite de intentos; aviso obligatorio a todas las direcciones; reverificar identidad cuando no quedan canales. §3.2.2: tope de intentos y espera creciente.
+- OWASP, Forgot Password: misma respuesta y mismo tiempo, tope por cuenta, no abrir sesión sola, cerrar las demás, no bloquear la cuenta por el pedido.
+- OWASP, Device Cookies: los clientes conocidos se cuentan aparte de los desconocidos.
+
+Cómo cambió el diseño: el código sale solo desde un teléfono conocido; el identificador del pedido lo genera la app y el servidor lo devuelve igual, así un reintento no revela nada; un código nuevo invalida el anterior; y el envío del correo ocurre fuera de la respuesta.
+
+## Riesgos y bloqueos previstos
+
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| #993 y #1006 tocan los mismos archivos de identidad | Conflictos | Clases nuevas; una línea en los compartidos |
+| Quien controla el correo controla la clave | Toma de cuenta | 24 h sin retiros, avisos por otros canales, segundo factor intacto |
+| CI saturado | Demora | Un PR por punto, con turno de F1 |

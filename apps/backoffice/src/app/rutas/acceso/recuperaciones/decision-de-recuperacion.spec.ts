@@ -28,7 +28,7 @@ describe('DecisionDeRecuperacion · step-up APROBAR_RECUPERACION', () => {
   afterEach(() => http.verify())
 
   function crear(decision: 'aprobacion' | 'rechazo') {
-    const f = TestBed.createComponent(DecisionDeRecuperacion)
+    const f = TestBed.createComponent(DecisionDeRecuperacion<SolicitudDeRecuperacion>)
     const emitidas: SolicitudDeRecuperacion[] = []
     f.componentInstance.decidida.subscribe((s) => emitidas.push(s))
     f.componentRef.setInput('solicitud', SOLICITUD)

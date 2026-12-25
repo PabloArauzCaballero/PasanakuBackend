@@ -840,6 +840,18 @@ puede explicar un score calculado con una versión anterior del modelo de scorin
 
 *Fuente: CU-09 §10-§11; ADR-038 §4-§5; `docs/Restricciones.md` R-SEG-16.*
 
+### `RecuperacionAsistida` / `recuperacion_asistida`
+
+**Qué es.** El expediente con el que una persona que perdió el teléfono o el correo recupera su cuenta: qué correo nuevo confirmó, qué fotos mandó, quién verificó su identidad, quién lo aprobó y hasta cuándo dura la espera.
+
+**Para qué sirve (negocio).** Que perder el teléfono no sea perder la plata, y que decir «perdí el teléfono» no alcance para quedarse con la cuenta de otra persona. Alguien del equipo compara las fotos con el expediente de identidad, otra persona aprueba, y durante la espera la dueña recibe el aviso por sus canales de siempre y puede frenarlo.
+
+**Por qué debe existir.** El autoservicio pide un teléfono conocido y el correo verificado. Quien perdió uno de los dos no tiene cómo probar quién es sin una revisión humana, y esa revisión necesita quedar escrita con sus dos firmas.
+
+**A nivel de sistema.** Una fila por pedido, exista o no la cuenta: `usuario_id` queda vacío si no coincide con ninguna, para que la respuesta y el recorrido sean los mismos. `estado` recorre CORREO_POR_CONFIRMAR → FOTOS_PENDIENTES → EN_REVISION → VERIFICADA → APROBADA → EMITIDA → COMPLETADA (o RECHAZADA / FRENADA / VENCIDA). `hash_codigo` y `hash_credencial` llevan pepper; los planos no se guardan. Las fotos son claves del almacén privado; `fotos_subidas` pone tope a cuántas se aceptan y `fotos_de_baja_en` dice cuándo se dieron de baja: al vencer el pedido, o pasado el plazo de conservación si terminó de otra forma. `perdio_autenticador` lo declara quien pide y lo ven las dos personas que firman: al completar, el autenticador anterior deja de servir. `token_id` apunta al código que sale al correo nuevo.
+
+*Fuente: CU-09 §4b; ADR-099 §7; `docs/Restricciones.md` R-SEG-30.*
+
 ---
 
 ### `UsuarioInterno` / `usuario_interno`

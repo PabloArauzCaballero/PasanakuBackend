@@ -30,10 +30,18 @@ void main() {
     '/identidad/contrasena',
     '/identidad/avisos',
     '/identidad/baja',
+    '/identidad/recuperacion',
     '/soporte/ayuda',
     '/sesion/verificacion',
   ];
-  const soloSinSesion = ['/portada', '/tour', '/ingreso', '/registro'];
+  const soloSinSesion = [
+    '/portada',
+    '/tour',
+    '/ingreso',
+    '/ingreso/clave-olvidada',
+    '/ingreso/recuperar-con-ayuda',
+    '/registro',
+  ];
   const publicas = [
     '/identidad/mfa',
     '/identidad/verificacion-basica',

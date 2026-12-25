@@ -38,6 +38,7 @@ class ArranqueTest {
             "/roles",
             "/permisos",
             "/cuentas-servicio",
+            "/recuperaciones-asistidas",
             "/cuenta",
             "/usuarios-de-socio");
 

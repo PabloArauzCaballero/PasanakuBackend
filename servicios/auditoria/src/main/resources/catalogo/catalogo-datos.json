@@ -137,7 +137,7 @@
    "columnas": 411,
    "relaciones": 61,
    "appendOnly": 4,
-   "conDatosPersonales": 5,
+   "conDatosPersonales": 6,
    "servicio": "identidad"
   },
   {
@@ -57329,6 +57329,432 @@
    ]
   },
   {
+   "tabla": "recuperacion_asistida",
+   "esquema": "identidad",
+   "tipo": "NEGOCIO",
+   "modulo": "01",
+   "nombreModulo": "Identidad, Usuarios y Seguridad",
+   "servicio": "identidad",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "El expediente con el que una persona que perdió el teléfono o el correo recupera su cuenta: qué correo nuevo confirmó, qué fotos mandó, quién verificó su identidad, quién lo aprobó y hasta cuándo dura la espera.",
+    "negocio": "Que perder el teléfono no sea perder la plata, y que decir «perdí el teléfono» no alcance para quedarse con la cuenta de otra persona. Alguien del equipo compara las fotos con el expediente de identidad, otra persona aprueba, y durante la espera la dueña recibe el aviso por sus canales de siempre y puede frenarlo.",
+    "porQue": "El autoservicio pide un teléfono conocido y el correo verificado. Quien perdió uno de los dos no tiene cómo probar quién es sin una revisión humana, y esa revisión necesita quedar escrita con sus dos firmas."
+   },
+   "notaDeSistema": "Una fila por pedido, exista o no la cuenta: usuario_id queda vacío si no coincide con ninguna, para que la respuesta y el recorrido sean los mismos. estado recorre CORREO_POR_CONFIRMAR → FOTOS_PENDIENTES → EN_REVISION → VERIFICADA → APROBADA → EMITIDA → COMPLETADA (o RECHAZADA / FRENADA / VENCIDA). hash_codigo y hash_credencial llevan pepper; los planos no se guardan. Las fotos son claves del almacén privado. token_id apunta al código que sale al correo nuevo.\n\n*Fuente: CU-09 §4b; ADR-099 §7; docs/Restricciones.md R-SEG-30.*",
+   "reglas": [
+    "ck_recuperacion_asistida_dos_personas",
+    "ck_recuperacion_asistida_firmas_completas",
+    "uq_recuperacion_asistida_viva"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia al usuario titular de la cuenta o actor principal de la operación.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "correo_nuevo",
+     "tipo": "VARCHAR(150)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa correo nuevo en el modelo de recuperacion_asistida.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(150), obligatoria, índice b-tree, sensibilidad personal.",
+     "sensibilidad": "PERSONAL"
+    },
+    {
+     "nombre": "hash_codigo",
+     "tipo": "VARCHAR(255)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Resumen criptográfico SHA-256 para verificación inmutable de codigo.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(255), obligatoria, sensibilidad derivado.",
+     "sensibilidad": "DERIVADO"
+    },
+    {
+     "nombre": "codigo_expira_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de codigo expira en recuperacion_asistida.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "codigo_intentos",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Código normalizado o mnemotécnico de intentos.",
+     "origenNegocio": "convencion",
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "hash_credencial",
+     "tipo": "VARCHAR(255)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Resumen criptográfico SHA-256 para verificación inmutable de credencial.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(255), opcional, restricción única, sensibilidad derivado.",
+     "sensibilidad": "DERIVADO",
+     "unica": true
+    },
+    {
+     "nombre": "solicitada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de solicitada en recuperacion_asistida.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_anverso",
+     "tipo": "VARCHAR(255)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa clave anverso en el modelo de recuperacion_asistida.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(255), opcional, sensibilidad secreto.",
+     "sensibilidad": "SECRETO"
+    },
+    {
+     "nombre": "clave_reverso",
+     "tipo": "VARCHAR(255)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa clave reverso en el modelo de recuperacion_asistida.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(255), opcional, sensibilidad secreto.",
+     "sensibilidad": "SECRETO"
+    },
+    {
+     "nombre": "clave_selfie",
+     "tipo": "VARCHAR(255)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa clave selfie en el modelo de recuperacion_asistida.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(255), opcional, sensibilidad secreto.",
+     "sensibilidad": "SECRETO"
+    },
+    {
+     "nombre": "enviada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de enviada en recuperacion_asistida.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "verificada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "verificada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de verificada en recuperacion_asistida.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_verificacion",
+     "tipo": "VARCHAR(200)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa motivo verificacion en el modelo de recuperacion_asistida.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(200), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "aprobada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "aprobada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de aprobada en recuperacion_asistida.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_aprobacion",
+     "tipo": "VARCHAR(200)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa motivo aprobacion en el modelo de recuperacion_asistida.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(200), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "rechazada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "rechazada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de rechazada en recuperacion_asistida.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_rechazo",
+     "tipo": "VARCHAR(200)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa motivo rechazo en el modelo de recuperacion_asistida.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(200), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "espera_hasta",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa espera hasta en el modelo de recuperacion_asistida.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "frenada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de frenada en recuperacion_asistida.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "token_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "token_verificacion",
+     "negocio": "Referencia por clave foránea a la entidad token_verificacion.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a token_verificacion, restricción única, sensibilidad secreto.",
+     "sensibilidad": "SECRETO",
+     "unica": true,
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "emitida_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de emitida en recuperacion_asistida.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "completada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de completada en recuperacion_asistida.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ip_origen",
+     "tipo": "INET",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Dirección IP desde la cual se ejecutó la solicitud, registrada para auditoría de seguridad.",
+     "origenNegocio": "convencion",
+     "sistema": "INET, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "usuario_id",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_recuperacion_asistida_usuario_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "verificada_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_recuperacion_asistida_verificada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "aprobada_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_recuperacion_asistida_aprobada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "rechazada_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_recuperacion_asistida_rechazada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "token_id",
+      "tabla": "token_verificacion",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_recuperacion_asistida_token_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "1:1",
+      "obligatoria": false
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de token_verificacion, usuario. Reglas nombradas: ck_recuperacion_asistida_dos_personas, ck_recuperacion_asistida_firmas_completas, uq_recuperacion_asistida_viva.",
+   "clasificacion": {
+    "personales": 1,
+    "financieros": 0,
+    "secretos": 4,
+    "derivados": 2
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-09",
+     "titulo": "Cambiar credenciales y solicitar la baja",
+     "endpoints": [
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/cuenta/clave",
+       "operationId": "cambiarClave"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/cuenta/invitacion/completar",
+       "operationId": "completarInvitacion"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/cuenta/invitacion/consultar",
+       "operationId": "consultarInvitacion"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/cuenta/invitacion/factor",
+       "operationId": "iniciarFactorDeInvitacion"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/cuenta/recuperaciones",
+       "operationId": "pedirRecuperacion"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/cuenta/recuperaciones/{id}/aprobacion",
+       "operationId": "aprobarRecuperacion"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/cuenta/recuperaciones/{id}/rechazo",
+       "operationId": "rechazarRecuperacion"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "tabla": "referencia_personal",
    "esquema": "identidad",
    "tipo": "NEGOCIO",
@@ -59923,6 +60349,16 @@
       "obligatoria": false
      },
      {
+      "columna": "token_id",
+      "tabla": "recuperacion_asistida",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_recuperacion_asistida_token_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "1:1",
+      "obligatoria": false
+     },
+     {
       "columna": "token_firma_id",
       "tabla": "aceptacion_reglamento",
       "esquema": "grupos",
@@ -59984,7 +60420,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de dispositivo, politica_token, token_verificacion, usuario. La referencian alcance_invitacion, aportes.enlace_pago_rapido, cumplimiento.aceptacion_contrato, entregas.confirmacion_recepcion, grupos.aceptacion_reglamento, grupos.invitacion, intento_validacion_token, notificaciones.enlace_pago_notificado, solicitud_recuperacion_acceso, token_verificacion. Reglas nombradas: uq_token_verificacion_idem, ck_token_refresco_familia, uq_token_refresco_vivo.",
+   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de dispositivo, politica_token, token_verificacion, usuario. La referencian alcance_invitacion, aportes.enlace_pago_rapido, cumplimiento.aceptacion_contrato, entregas.confirmacion_recepcion, grupos.aceptacion_reglamento, grupos.invitacion, intento_validacion_token, notificaciones.enlace_pago_notificado, recuperacion_asistida, solicitud_recuperacion_acceso, token_verificacion. Reglas nombradas: uq_token_verificacion_idem, ck_token_refresco_familia, uq_token_refresco_vivo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -61002,6 +61438,46 @@
       "esquema": "identidad",
       "columnaDestino": "id",
       "restriccion": "fk_solicitud_recuperacion_acceso_decidida_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "usuario_id",
+      "tabla": "recuperacion_asistida",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_recuperacion_asistida_usuario_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "verificada_por",
+      "tabla": "recuperacion_asistida",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_recuperacion_asistida_verificada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "aprobada_por",
+      "tabla": "recuperacion_asistida",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_recuperacion_asistida_aprobada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "rechazada_por",
+      "tabla": "recuperacion_asistida",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_recuperacion_asistida_rechazada_por",
       "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
       "obligatoria": false

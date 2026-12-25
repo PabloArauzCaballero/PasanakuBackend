@@ -405,7 +405,7 @@ PREFIJOS = {
     # MKT Ola 2 (ADR-065): un prefijo propio por servicio para lo de los socios, asi el generador de OpenAPI
     # arma una interfaz aparte (UsuariosDeSocioApi, BilleterasDeSocioApi, CribadosApi, SociosApi) y los lotes de
     # la Ola 2 no comparten controladores con los de la Ola 1.
-    "identidad":         ["/identidad", "/usuarios", "/usuarios-internos", "/sesion", "/sesiones", "/roles", "/permisos", "/cuentas-servicio", "/cuenta", "/usuarios-de-socio"],
+    "identidad":         ["/identidad", "/usuarios", "/usuarios-internos", "/sesion", "/sesiones", "/roles", "/permisos", "/cuentas-servicio", "/recuperaciones-asistidas", "/cuenta", "/usuarios-de-socio"],
     "grupos":            ["/grupos", "/turnos", "/acuerdos"],
     "nucleo_financiero": ["/billetera", "/custodia", "/puntos-atencion", "/contabilidad", "/recargas-de-prueba", "/billeteras-de-socio", "/pagos-de-prueba"],
     "nucleo_financiero": ["/billetera", "/custodia", "/puntos-atencion", "/contabilidad", "/recargas-de-prueba", "/billeteras-de-socio", "/extractos"],

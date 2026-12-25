@@ -7,14 +7,14 @@ import { destinoDe } from './navegacion'
 import { Sesion } from './sesion'
 
 /**
- * `canMatch` funcional por permiso: si el rol no lo tiene, la ruta **no monta** (regla 4
+ * `canMatch` funcional por permiso (con varios, alcanza uno): si el rol no lo tiene, la ruta **no monta** (regla 4
  * del shell — «el rol oculta, no protege»; el servidor es quien de verdad decide). Sin
  * permiso, se redirige al tablero en vez de mostrar una pantalla vacía sin explicación.
  */
-export function requierePermiso(permiso: string): CanMatchFn {
+export function requierePermiso(...alternativos: string[]): CanMatchFn {
   return () => {
     const sesion = inject(Sesion)
-    if (sesion.puede(permiso)) return true
+    if (alternativos.some((p) => sesion.puede(p))) return true
     const router = inject(Router)
     return router.parseUrl('/tablero')
   }

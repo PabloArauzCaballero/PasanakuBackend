@@ -27,7 +27,21 @@ public final class PlantillaCorreoDeVerificacion {
                 "Tu codigo para entrar",
                 "Escribe estos seis digitos en AportaYa para terminar de iniciar sesion.",
                 "Recibiste este correo porque alguien escribio la contrasena de tu cuenta.<br>"
-                        + "Si no fuiste tu, cambia tu contrasena: sin este codigo nadie puede entrar.");
+                        + "Si no fuiste tu, cambia tu contrasena: sin este codigo nadie puede entrar."),
+        CLAVE_OLVIDADA(
+                "Tu codigo para elegir una clave nueva",
+                "Recuperar tu cuenta",
+                "Elegi una clave nueva",
+                "Escribe estos ocho digitos en AportaYa para cambiar la clave de tu cuenta.",
+                "Recibiste este correo porque alguien pidio cambiar la clave de tu cuenta.<br>"
+                        + "Si no fuiste tu, no hagas nada: sin este codigo la clave no cambia."),
+        CORREO_NUEVO(
+                "Confirma tu correo para recuperar tu cuenta",
+                "Recuperar tu cuenta",
+                "Confirma este correo",
+                "Escribe estos ocho digitos en AportaYa para seguir con el pedido de recuperar tu cuenta.",
+                "Recibiste este correo porque alguien pidio recuperar una cuenta y puso esta direccion.<br>"
+                        + "Si no fuiste tu, puedes ignorarlo con seguridad.");
 
         private final String asunto;
         private final String etiqueta;
@@ -44,6 +58,18 @@ public final class PlantillaCorreoDeVerificacion {
         }
     }
 
+    private static final int DIGITOS = 6;
+    private static final int DIGITOS_DE_CLAVE_OLVIDADA = 8;
+
+    private static final String CELDA =
+            "<td class=\"digit\" style=\"width:48px;height:62px;background:#ffffff;border:1px solid #dce7e4;border-radius:14px;text-align:center;font:700 30px/62px Arial,sans-serif;color:#123c35;box-shadow:0 8px 24px rgba(18,60,53,.08);animation:flip .65s ease both;animation-delay:";
+
+    /** Ocho digitos entran en un telefono de 360 puntos sin cortarse. */
+    private static final String CELDA_ANGOSTA = CELDA.replace("class=\"digit\"", "class=\"digit-angosto\"")
+            .replace("width:48px;height:62px", "width:32px;height:48px")
+            .replace("font:700 30px/62px", "font:700 22px/48px")
+            .replace("border-radius:14px", "border-radius:10px");
+
     private PlantillaCorreoDeVerificacion() {}
 
     public static String asunto() {
@@ -59,19 +85,21 @@ public final class PlantillaCorreoDeVerificacion {
     }
 
     public static String html(String codigo, Duration vigencia, Motivo motivo) {
-        if (codigo == null || !codigo.matches("\\d{6}")) {
-            throw new IllegalArgumentException("El codigo de correo debe tener seis digitos");
+        int largo =
+                motivo == Motivo.CLAVE_OLVIDADA || motivo == Motivo.CORREO_NUEVO ? DIGITOS_DE_CLAVE_OLVIDADA : DIGITOS;
+        if (codigo == null || !codigo.matches("\\d{" + largo + "}")) {
+            throw new IllegalArgumentException("El codigo de correo debe tener " + largo + " digitos");
         }
+        boolean angosto = largo > DIGITOS;
         StringBuilder digitos = new StringBuilder();
         for (int i = 0; i < codigo.length(); i++) {
-            digitos.append(
-                            "<td class=\"digit\" style=\"width:48px;height:62px;background:#ffffff;border:1px solid #dce7e4;border-radius:14px;text-align:center;font:700 30px/62px Arial,sans-serif;color:#123c35;box-shadow:0 8px 24px rgba(18,60,53,.08);animation:flip .65s ease both;animation-delay:")
+            digitos.append(angosto ? CELDA_ANGOSTA : CELDA)
                     .append(i * 90)
                     .append("ms\">")
                     .append(codigo.charAt(i))
                     .append("</td>");
             if (i + 1 < codigo.length()) {
-                digitos.append("<td style=\"width:8px\"></td>");
+                digitos.append(angosto ? "<td style=\"width:4px\"></td>" : "<td style=\"width:8px\"></td>");
             }
         }
         long minutos = Math.max(1, vigencia.toMinutes());

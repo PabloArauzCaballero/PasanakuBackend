@@ -8,6 +8,7 @@ import bo.aportaya.notificaciones.aplicacion.AvisoDeAccesoDeOperador.Aviso;
 import bo.aportaya.notificaciones.aplicacion.AvisoDeAccesoDeOperador.Resultado;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.Reloj;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -39,7 +40,8 @@ class CU80AvisoDeAccesoTest extends BaseDeNotificaciones {
     static void leerElCatalogoReal() throws IOException {
         semilla =
                 Files.readString(raiz().resolve("sql/60_semillas/15-eventos-y-plantillas.sql"), StandardCharsets.UTF_8);
-        avisos = new AvisoDeAccesoDeOperador(new Datos(dsl), new NotificacionRepositorio(), despachoCU);
+        avisos = new AvisoDeAccesoDeOperador(
+                new Datos(dsl), new NotificacionRepositorio(), despachoCU, Reloj.delSistema());
     }
 
     @Test

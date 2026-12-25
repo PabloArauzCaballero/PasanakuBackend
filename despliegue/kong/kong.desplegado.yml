@@ -774,6 +774,23 @@ services:
         uri_param_names: []
         cookie_names: []
         run_on_preflight: false
+  - name: identidad--recuperaciones-asistidas
+    paths:
+    - ~/api/v1(?<camino>/recuperaciones\-asistidas(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
   - name: identidad--roles
     paths:
     - ~/api/v1(?<camino>/roles(?:/.*)?)$
@@ -949,6 +966,46 @@ services:
           host: aportaya-redis
           port: 6379
           timeout: 1000
+  - name: identidad--publico--confirmarclaveolvidada
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/cuenta/clave\-olvidada/confirmacion)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: identidad--publico--confirmarcorreoderecuperacion
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/cuenta/recuperacion\-asistida/[^/]+/correo)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
   - name: identidad--publico--confirmarverificacioncorreo
     methods:
     - POST
@@ -989,6 +1046,46 @@ services:
           host: aportaya-redis
           port: 6379
           timeout: 1000
+  - name: identidad--publico--consultarrecuperacionasistida
+    methods:
+    - GET
+    paths:
+    - ~/api/v1(?<camino>/cuenta/recuperacion\-asistida/[^/]+)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: identidad--publico--enviarrecuperacionasistida
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/cuenta/recuperacion\-asistida/[^/]+/envio)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
   - name: identidad--publico--iniciarfactordeinvitacion
     methods:
     - POST
@@ -1009,11 +1106,71 @@ services:
           host: aportaya-redis
           port: 6379
           timeout: 1000
+  - name: identidad--publico--pedirclaveolvidada
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/cuenta/clave\-olvidada)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: identidad--publico--pedircodigoderecuperacionasistida
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/cuenta/recuperacion\-asistida/[^/]+/codigo)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
   - name: identidad--publico--pedirrecuperacion
     methods:
     - POST
     paths:
     - ~/api/v1(?<camino>/cuenta/recuperaciones)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: identidad--publico--pedirrecuperacionasistida
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/cuenta/recuperacion\-asistida)$
     strip_path: false
     preserve_host: false
     regex_priority: 300
@@ -1074,6 +1231,26 @@ services:
     - POST
     paths:
     - ~/api/v1(?<camino>/usuarios/verificaciones/correo)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: identidad--publico--subirfotoderecuperacion
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/cuenta/recuperacion\-asistida/[^/]+/fotos)$
     strip_path: false
     preserve_host: false
     regex_priority: 300

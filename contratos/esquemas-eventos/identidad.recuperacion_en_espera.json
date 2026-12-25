@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "identidad.recuperacion_en_espera",
+  "description": "Carga de aportaya.identidad.recuperacion_en_espera. Extraido de: servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/RastroDeRecuperacionAsistida.java",
+  "type": "object",
+  "properties": {
+    "accion": {
+      "type": "string"
+    },
+    "afectadoId": {
+      "type": "string"
+    },
+    "canal": {
+      "type": "string"
+    },
+    "destinatarios": {},
+    "eventoNotificable": {
+      "type": "string"
+    },
+    "eventoOrigen": {},
+    "habilitadaDesde": {},
+    "version": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "accion",
+    "afectadoId",
+    "canal",
+    "destinatarios",
+    "eventoNotificable",
+    "eventoOrigen",
+    "habilitadaDesde",
+    "version"
+  ],
+  "additionalProperties": false
+}

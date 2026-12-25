@@ -36464,6 +36464,993 @@
     }
   },
   {
+    "id": "identidad-listarRecuperacionesAsistidas",
+    "servicio": "identidad",
+    "metodo": "GET",
+    "ruta": "/recuperaciones-asistidas",
+    "operationId": "listarRecuperacionesAsistidas",
+    "modulo": "RecuperacionesAsistidas",
+    "cu": null,
+    "proposito": "Bandeja de recuperaciones con revision de identidad",
+    "explicacionNegocio": "Exige `RECUPERACION_PERSONA_VERIFICAR` o `RECUPERACION_PERSONA_APROBAR`. Solo pedidos que coinciden con una cuenta y ya se mandaron a revision, del mas nuevo al mas viejo. No devuelve telefono ni correos.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `listarRecuperacionesAsistidas`.",
+    "permiso": "PARTICIPANTE",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `usuario` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarRecuperacionesAsistidas",
+      "campos": [
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro estado"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "antesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDe"
+        },
+        {
+          "nombre": "antesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaRecuperacionesAsistidas",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "siguienteAntesDe",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo siguienteAntesDe de la operación"
+        },
+        {
+          "nombre": "siguienteAntesDeId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo siguienteAntesDeId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "estado": "1",
+      "limite": "1",
+      "antesDe": "1",
+      "antesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "siguienteAntesDe": "2026-10-20T14:30:00Z",
+      "siguienteAntesDeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina de pedidos",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ninguno de los dos permisos",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-verFotoDeRecuperacionAsistida",
+    "servicio": "identidad",
+    "metodo": "GET",
+    "ruta": "/recuperaciones-asistidas/{id}/fotos/{cara}",
+    "operationId": "verFotoDeRecuperacionAsistida",
+    "modulo": "RecuperacionesAsistidas",
+    "cu": null,
+    "proposito": "Ver una foto del pedido",
+    "explicacionNegocio": "Exige uno de los dos permisos. Cada lectura queda en el rastro de accesos.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `verFotoDeRecuperacionAsistida`.",
+    "permiso": "PARTICIPANTE",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `usuario` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verFotoDeRecuperacionAsistida",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro id"
+        },
+        {
+          "nombre": "cara",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro cara"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "id": "ejemplo-uuid",
+      "cara": "1"
+    },
+    "payloadRespuesta": "Ejemplo de texto",
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La foto",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-verificarRecuperacionAsistida",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/recuperaciones-asistidas/{id}/verificacion",
+    "operationId": "verificarRecuperacionAsistida",
+    "modulo": "RecuperacionesAsistidas",
+    "cu": null,
+    "proposito": "Primera firma - la persona de las fotos es la duena",
+    "explicacionNegocio": "Exige `RECUPERACION_PERSONA_VERIFICAR` y segundo factor. Comparar con el expediente de identidad.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `verificarRecuperacionAsistida`.",
+    "permiso": "PARTICIPANTE",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "token_verificacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `token_verificacion` al invocar `verificarRecuperacionAsistida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDecisionDeRecuperacion",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 200",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 2000",
+          "descripcion": "Evidencia step-up (propósito ADMIN, un solo uso) de quien decide. Obligatoria al aprobar (AP-CU08-09); opcional al rechazar."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "RecuperacionAsistida",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "nombres",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Campo nombres de la operación"
+        },
+        {
+          "nombre": "apellidos",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Campo apellidos de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: EN_REVISION, VERIFICADA, APROBADA, RECHAZADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "enviadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo enviadaEn de la operación"
+        },
+        {
+          "nombre": "correoNuevoDeOtraCuenta",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "El correo nuevo ya es de otra cuenta; asi no se puede aprobar."
+        },
+        {
+          "nombre": "perdioAutenticador",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Declaro que perdio su aplicacion de codigos; al completar deja de servir."
+        },
+        {
+          "nombre": "vecesFrenada",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Cuantas veces la duena dijo que no fue ella."
+        },
+        {
+          "nombre": "otrosPedidosVivos",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Otros pedidos sin terminar por la misma cuenta."
+        },
+        {
+          "nombre": "verificadaPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo verificadaPor de la operación"
+        },
+        {
+          "nombre": "verificadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo verificadaEn de la operación"
+        },
+        {
+          "nombre": "motivoVerificacion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo motivoVerificacion de la operación"
+        },
+        {
+          "nombre": "aprobadaPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo aprobadaPor de la operación"
+        },
+        {
+          "nombre": "aprobadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo aprobadaEn de la operación"
+        },
+        {
+          "nombre": "motivoAprobacion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo motivoAprobacion de la operación"
+        },
+        {
+          "nombre": "rechazadaPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo rechazadaPor de la operación"
+        },
+        {
+          "nombre": "rechazadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo rechazadaEn de la operación"
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo motivoRechazo de la operación"
+        },
+        {
+          "nombre": "esperaHasta",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo esperaHasta de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto",
+      "evidenciaMfa": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombres": "Ejemplo de texto",
+      "apellidos": "Ejemplo de texto",
+      "estado": "EN_REVISION",
+      "enviadaEn": "2026-10-20T14:30:00Z",
+      "correoNuevoDeOtraCuenta": true,
+      "perdioAutenticador": true,
+      "vecesFrenada": 0,
+      "otrosPedidosVivos": 0,
+      "verificadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "verificadaEn": "2026-10-20T14:30:00Z",
+      "motivoVerificacion": "Ejemplo de texto",
+      "aprobadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "aprobadaEn": "2026-10-20T14:30:00Z",
+      "motivoAprobacion": "Ejemplo de texto",
+      "rechazadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "rechazadaEn": "2026-10-20T14:30:00Z",
+      "motivoRechazo": "Ejemplo de texto",
+      "esperaHasta": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El expediente actualizado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-aprobarRecuperacionAsistida",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/recuperaciones-asistidas/{id}/aprobacion",
+    "operationId": "aprobarRecuperacionAsistida",
+    "modulo": "RecuperacionesAsistidas",
+    "cu": null,
+    "proposito": "Segunda firma - la da OTRA persona y empieza la espera",
+    "explicacionNegocio": "Exige `RECUPERACION_PERSONA_APROBAR` y segundo factor. Avisa a la duena por todos sus canales de siempre.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `aprobarRecuperacionAsistida`.",
+    "permiso": "PARTICIPANTE",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `usuario` al invocar `aprobarRecuperacionAsistida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDecisionDeRecuperacion",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 200",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 2000",
+          "descripcion": "Evidencia step-up (propósito ADMIN, un solo uso) de quien decide. Obligatoria al aprobar (AP-CU08-09); opcional al rechazar."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "RecuperacionAsistida",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "nombres",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Campo nombres de la operación"
+        },
+        {
+          "nombre": "apellidos",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Campo apellidos de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: EN_REVISION, VERIFICADA, APROBADA, RECHAZADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "enviadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo enviadaEn de la operación"
+        },
+        {
+          "nombre": "correoNuevoDeOtraCuenta",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "El correo nuevo ya es de otra cuenta; asi no se puede aprobar."
+        },
+        {
+          "nombre": "perdioAutenticador",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Declaro que perdio su aplicacion de codigos; al completar deja de servir."
+        },
+        {
+          "nombre": "vecesFrenada",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Cuantas veces la duena dijo que no fue ella."
+        },
+        {
+          "nombre": "otrosPedidosVivos",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Otros pedidos sin terminar por la misma cuenta."
+        },
+        {
+          "nombre": "verificadaPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo verificadaPor de la operación"
+        },
+        {
+          "nombre": "verificadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo verificadaEn de la operación"
+        },
+        {
+          "nombre": "motivoVerificacion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo motivoVerificacion de la operación"
+        },
+        {
+          "nombre": "aprobadaPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo aprobadaPor de la operación"
+        },
+        {
+          "nombre": "aprobadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo aprobadaEn de la operación"
+        },
+        {
+          "nombre": "motivoAprobacion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo motivoAprobacion de la operación"
+        },
+        {
+          "nombre": "rechazadaPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo rechazadaPor de la operación"
+        },
+        {
+          "nombre": "rechazadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo rechazadaEn de la operación"
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo motivoRechazo de la operación"
+        },
+        {
+          "nombre": "esperaHasta",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo esperaHasta de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto",
+      "evidenciaMfa": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombres": "Ejemplo de texto",
+      "apellidos": "Ejemplo de texto",
+      "estado": "EN_REVISION",
+      "enviadaEn": "2026-10-20T14:30:00Z",
+      "correoNuevoDeOtraCuenta": true,
+      "perdioAutenticador": true,
+      "vecesFrenada": 0,
+      "otrosPedidosVivos": 0,
+      "verificadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "verificadaEn": "2026-10-20T14:30:00Z",
+      "motivoVerificacion": "Ejemplo de texto",
+      "aprobadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "aprobadaEn": "2026-10-20T14:30:00Z",
+      "motivoAprobacion": "Ejemplo de texto",
+      "rechazadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "rechazadaEn": "2026-10-20T14:30:00Z",
+      "motivoRechazo": "Ejemplo de texto",
+      "esperaHasta": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El expediente actualizado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-rechazarRecuperacionAsistida",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/recuperaciones-asistidas/{id}/rechazo",
+    "operationId": "rechazarRecuperacionAsistida",
+    "modulo": "RecuperacionesAsistidas",
+    "cu": null,
+    "proposito": "Rechazar el pedido",
+    "explicacionNegocio": "Exige cualquiera de los dos permisos.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `rechazarRecuperacionAsistida`.",
+    "permiso": "PARTICIPANTE",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `usuario` al invocar `rechazarRecuperacionAsistida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDecisionDeRecuperacion",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 200",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 2000",
+          "descripcion": "Evidencia step-up (propósito ADMIN, un solo uso) de quien decide. Obligatoria al aprobar (AP-CU08-09); opcional al rechazar."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "RecuperacionAsistida",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "nombres",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Campo nombres de la operación"
+        },
+        {
+          "nombre": "apellidos",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Campo apellidos de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: EN_REVISION, VERIFICADA, APROBADA, RECHAZADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "enviadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo enviadaEn de la operación"
+        },
+        {
+          "nombre": "correoNuevoDeOtraCuenta",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "El correo nuevo ya es de otra cuenta; asi no se puede aprobar."
+        },
+        {
+          "nombre": "perdioAutenticador",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Declaro que perdio su aplicacion de codigos; al completar deja de servir."
+        },
+        {
+          "nombre": "vecesFrenada",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Cuantas veces la duena dijo que no fue ella."
+        },
+        {
+          "nombre": "otrosPedidosVivos",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Otros pedidos sin terminar por la misma cuenta."
+        },
+        {
+          "nombre": "verificadaPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo verificadaPor de la operación"
+        },
+        {
+          "nombre": "verificadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo verificadaEn de la operación"
+        },
+        {
+          "nombre": "motivoVerificacion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo motivoVerificacion de la operación"
+        },
+        {
+          "nombre": "aprobadaPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo aprobadaPor de la operación"
+        },
+        {
+          "nombre": "aprobadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo aprobadaEn de la operación"
+        },
+        {
+          "nombre": "motivoAprobacion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo motivoAprobacion de la operación"
+        },
+        {
+          "nombre": "rechazadaPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo rechazadaPor de la operación"
+        },
+        {
+          "nombre": "rechazadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo rechazadaEn de la operación"
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo motivoRechazo de la operación"
+        },
+        {
+          "nombre": "esperaHasta",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo esperaHasta de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto",
+      "evidenciaMfa": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombres": "Ejemplo de texto",
+      "apellidos": "Ejemplo de texto",
+      "estado": "EN_REVISION",
+      "enviadaEn": "2026-10-20T14:30:00Z",
+      "correoNuevoDeOtraCuenta": true,
+      "perdioAutenticador": true,
+      "vecesFrenada": 0,
+      "otrosPedidosVivos": 0,
+      "verificadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "verificadaEn": "2026-10-20T14:30:00Z",
+      "motivoVerificacion": "Ejemplo de texto",
+      "aprobadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "aprobadaEn": "2026-10-20T14:30:00Z",
+      "motivoAprobacion": "Ejemplo de texto",
+      "rechazadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "rechazadaEn": "2026-10-20T14:30:00Z",
+      "motivoRechazo": "Ejemplo de texto",
+      "esperaHasta": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El expediente actualizado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "identidad-iniciarEnrolamientoTotp",
     "servicio": "identidad",
     "metodo": "POST",
@@ -37484,6 +38471,1120 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-pedirClaveOlvidada",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/cuenta/clave-olvidada",
+    "operationId": "pedirClaveOlvidada",
+    "modulo": "Cuenta",
+    "cu": null,
+    "proposito": "Pedir el codigo para elegir una clave nueva (la persona, sin sesion)",
+    "explicacionNegocio": "Publica. Exactamente uno de `telefonoE164` o `correo`; ninguno o los dos es 400 AP-VAL-02. Responde 202 con el MISMO cuerpo exista o no la cuenta, tenga o no un correo confirmado, sea o no de personal interno y se haya o no llegado al tope. Manda un codigo de un solo uso al correo que la cuenta ya habia confirmado SOLO si `huellaDispositivo` es de un dispositivo donde esa persona ya habia ingresado; desde otro corresponde la via asistida. Un codigo nuevo invalida el anterior. `pedidoId` lo genera el cliente: repetir el mismo no manda otro codigo.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `pedirClaveOlvidada`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "bloqueo_cuenta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `bloqueo_cuenta` al invocar `pedirClaveOlvidada`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "cuenta_servicio",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cuenta_servicio` al invocar `pedirClaveOlvidada`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "politica_medida_cuenta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_medida_cuenta` al invocar `pedirClaveOlvidada`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaPedidoDeClaveOlvidada",
+      "campos": [
+        {
+          "nombre": "pedidoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Aleatorio, del cliente. Un codigo nuevo lleva uno nuevo."
+        },
+        {
+          "nombre": "telefonoE164",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Patrón: ^\\+591\\d{8}$",
+          "descripcion": "Campo telefonoE164 de la operación"
+        },
+        {
+          "nombre": "correo",
+          "tipo": "string (email)",
+          "requerido": false,
+          "validacion": "Máx: 150",
+          "descripcion": "Campo correo de la operación"
+        },
+        {
+          "nombre": "huellaDispositivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[A-Za-z0-9._:-]+$; Máx: 128",
+          "descripcion": "Campo huellaDispositivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "pedidoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "telefonoE164": "Ejemplo de texto",
+      "correo": "Ejemplo de texto",
+      "huellaDispositivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 202,
+        "condicion": "Pedido recibido",
+        "siguiente": "Respuesta de la operación"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-confirmarClaveOlvidada",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/cuenta/clave-olvidada/confirmacion",
+    "operationId": "confirmarClaveOlvidada",
+    "modulo": "Cuenta",
+    "cu": null,
+    "proposito": "Presentar el codigo y elegir la clave nueva",
+    "explicacionNegocio": "Publica por codigo. En una sola transaccion cambia la clave, cierra TODAS las sesiones, levanta el freno por intentos y consume el codigo. No abre sesion: la persona ingresa con la clave nueva. Un codigo errado, vencido, usado o de un pedido que no existe responde el mismo AP-CU09-04. Una clave que no cumple la politica NO gasta el codigo. Repetir la misma confirmacion ya hecha responde lo mismo, sin repetir el efecto.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `confirmarClaveOlvidada`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "bloqueo_cuenta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `bloqueo_cuenta` al invocar `confirmarClaveOlvidada`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "cuenta_servicio",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cuenta_servicio` al invocar `confirmarClaveOlvidada`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "politica_medida_cuenta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_medida_cuenta` al invocar `confirmarClaveOlvidada`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaConfirmacionDeClaveOlvidada",
+      "campos": [
+        {
+          "nombre": "pedidoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pedidoId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^\\d{8}$",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "claveNueva",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 128",
+          "descripcion": "Campo claveNueva de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaConfirmacionDeClaveOlvidada",
+      "campos": [
+        {
+          "nombre": "sesionesCerradas",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo sesionesCerradas de la operación"
+        },
+        {
+          "nombre": "retirosDesde",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Hasta esta fecha no se puede retirar, cambiar la cuenta de cobro ni transferir a otra persona."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "pedidoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "claveNueva": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "sesionesCerradas": 0,
+      "retirosDesde": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Clave cambiada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-pedirRecuperacionAsistida",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/cuenta/recuperacion-asistida",
+    "operationId": "pedirRecuperacionAsistida",
+    "modulo": "Cuenta",
+    "cu": null,
+    "proposito": "Pedir la cuenta cuando se perdio el telefono o el correo (sin sesion)",
+    "explicacionNegocio": "Publica. Exactamente uno de `telefonoE164` o `correo` dice que cuenta es; `correoNuevo` es donde va a llegar todo. Manda un codigo a `correoNuevo` y responde 202 con el MISMO cuerpo exista o no la cuenta, y se haya o no llegado al tope. `pedidoId` lo genera el cliente: repetirlo no manda otro codigo.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `pedirRecuperacionAsistida`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "bloqueo_cuenta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `bloqueo_cuenta` al invocar `pedirRecuperacionAsistida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "cuenta_servicio",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cuenta_servicio` al invocar `pedirRecuperacionAsistida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "politica_medida_cuenta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_medida_cuenta` al invocar `pedirRecuperacionAsistida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaPedidoDeRecuperacionAsistida",
+      "campos": [
+        {
+          "nombre": "pedidoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Aleatorio, del cliente."
+        },
+        {
+          "nombre": "telefonoE164",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Patrón: ^\\+591\\d{8}$",
+          "descripcion": "Campo telefonoE164 de la operación"
+        },
+        {
+          "nombre": "correo",
+          "tipo": "string (email)",
+          "requerido": false,
+          "validacion": "Máx: 150",
+          "descripcion": "Campo correo de la operación"
+        },
+        {
+          "nombre": "correoNuevo",
+          "tipo": "string (email)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 150",
+          "descripcion": "Campo correoNuevo de la operación"
+        },
+        {
+          "nombre": "perdioAutenticador",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Si perdio tambien su aplicacion de codigos. Al completar, la anterior deja de servir."
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "pedidoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "telefonoE164": "Ejemplo de texto",
+      "correo": "Ejemplo de texto",
+      "correoNuevo": "Ejemplo de texto",
+      "perdioAutenticador": true
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 202,
+        "condicion": "Pedido recibido",
+        "siguiente": "Respuesta de la operación"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-confirmarCorreoDeRecuperacion",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/cuenta/recuperacion-asistida/{id}/correo",
+    "operationId": "confirmarCorreoDeRecuperacion",
+    "modulo": "Cuenta",
+    "cu": null,
+    "proposito": "Confirmar el correo nuevo y recibir la credencial del pedido",
+    "explicacionNegocio": "Publica por codigo. La credencial devuelta es lo unico que permite mandar las fotos y seguir el pedido; no abre sesion ni sirve para nada mas. Un codigo errado, vencido o de un pedido que no existe responde el mismo AP-CU09-04.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `confirmarCorreoDeRecuperacion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "bloqueo_cuenta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `bloqueo_cuenta` al invocar `confirmarCorreoDeRecuperacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "cuenta_servicio",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cuenta_servicio` al invocar `confirmarCorreoDeRecuperacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "politica_medida_cuenta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_medida_cuenta` al invocar `confirmarCorreoDeRecuperacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaCodigoDeRecuperacion",
+      "campos": [
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^\\d{8}$",
+          "descripcion": "Campo codigo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaCredencialDeRecuperacion",
+      "campos": [
+        {
+          "nombre": "credencial",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 64",
+          "descripcion": "Campo credencial de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "codigo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "credencial": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Correo confirmado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-subirFotoDeRecuperacion",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/cuenta/recuperacion-asistida/{id}/fotos",
+    "operationId": "subirFotoDeRecuperacion",
+    "modulo": "Cuenta",
+    "cu": null,
+    "proposito": "Mandar una foto (documento por los dos lados, o la cara)",
+    "explicacionNegocio": "Publica por credencial. El tipo se decide por los primeros bytes: JPEG o PNG. Repetir una cara deja la ultima. La foto va al almacen privado; solo la ve quien revisa la identidad.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `subirFotoDeRecuperacion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "bloqueo_cuenta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `bloqueo_cuenta` al invocar `subirFotoDeRecuperacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "cuenta_servicio",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cuenta_servicio` al invocar `subirFotoDeRecuperacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "politica_medida_cuenta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_medida_cuenta` al invocar `subirFotoDeRecuperacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "RequestPayload",
+      "campos": []
+    },
+    "dtoSalida": {
+      "nombre": "EstadoDeRecuperacionAsistida",
+      "campos": [
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: FOTOS_PENDIENTES, EN_REVISION, EN_ESPERA, LISTA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "fotos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Las caras ya recibidas"
+        },
+        {
+          "nombre": "habilitadaDesde",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo habilitadaDesde de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": "Ejemplo de texto",
+    "payloadRespuesta": {
+      "estado": "FOTOS_PENDIENTES",
+      "fotos": [
+        "ANVERSO"
+      ],
+      "habilitadaDesde": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "En que esta el pedido",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-enviarRecuperacionAsistida",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/cuenta/recuperacion-asistida/{id}/envio",
+    "operationId": "enviarRecuperacionAsistida",
+    "modulo": "Cuenta",
+    "cu": null,
+    "proposito": "Mandar el pedido a revision, con las tres fotos",
+    "explicacionNegocio": "Publica por credencial. Repetirlo responde lo mismo.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `enviarRecuperacionAsistida`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "bloqueo_cuenta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `bloqueo_cuenta` al invocar `enviarRecuperacionAsistida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "cuenta_servicio",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cuenta_servicio` al invocar `enviarRecuperacionAsistida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "politica_medida_cuenta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_medida_cuenta` al invocar `enviarRecuperacionAsistida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_enviarRecuperacionAsistida",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro id"
+        },
+        {
+          "nombre": "Credencial-De-Recuperacion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: header",
+          "descripcion": "La que devolvio confirmar el correo nuevo. Solo la tiene el telefono que hizo el pedido."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "EstadoDeRecuperacionAsistida",
+      "campos": [
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: FOTOS_PENDIENTES, EN_REVISION, EN_ESPERA, LISTA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "fotos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Las caras ya recibidas"
+        },
+        {
+          "nombre": "habilitadaDesde",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo habilitadaDesde de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "id": "ejemplo-uuid",
+      "Credencial-De-Recuperacion": "1"
+    },
+    "payloadRespuesta": {
+      "estado": "FOTOS_PENDIENTES",
+      "fotos": [
+        "ANVERSO"
+      ],
+      "habilitadaDesde": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "En que esta el pedido",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-consultarRecuperacionAsistida",
+    "servicio": "identidad",
+    "metodo": "GET",
+    "ruta": "/cuenta/recuperacion-asistida/{id}",
+    "operationId": "consultarRecuperacionAsistida",
+    "modulo": "Cuenta",
+    "cu": null,
+    "proposito": "En que esta el pedido",
+    "explicacionNegocio": "Publica por credencial. Un pedido para una cuenta que no existe se ve igual que uno en revision, hasta que vence.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `consultarRecuperacionAsistida`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "bloqueo_cuenta",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `bloqueo_cuenta` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "cuenta_servicio",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `cuenta_servicio` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "politica_medida_cuenta",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_medida_cuenta` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarRecuperacionAsistida",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro id"
+        },
+        {
+          "nombre": "Credencial-De-Recuperacion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: header",
+          "descripcion": "La que devolvio confirmar el correo nuevo. Solo la tiene el telefono que hizo el pedido."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "EstadoDeRecuperacionAsistida",
+      "campos": [
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: FOTOS_PENDIENTES, EN_REVISION, EN_ESPERA, LISTA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "fotos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Las caras ya recibidas"
+        },
+        {
+          "nombre": "habilitadaDesde",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo habilitadaDesde de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "id": "ejemplo-uuid",
+      "Credencial-De-Recuperacion": "1"
+    },
+    "payloadRespuesta": {
+      "estado": "FOTOS_PENDIENTES",
+      "fotos": [
+        "ANVERSO"
+      ],
+      "habilitadaDesde": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "En que esta el pedido",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-pedirCodigoDeRecuperacionAsistida",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/cuenta/recuperacion-asistida/{id}/codigo",
+    "operationId": "pedirCodigoDeRecuperacionAsistida",
+    "modulo": "Cuenta",
+    "cu": null,
+    "proposito": "Con la espera cumplida, recibir en el correo nuevo el codigo para elegir la clave",
+    "explicacionNegocio": "Publica por credencial. El codigo se presenta en `confirmarClaveOlvidada` con el `pedidoId` que devuelve esta operacion. Recien ahi cambian la clave y el correo de la cuenta. Uno nuevo invalida el anterior.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `pedirCodigoDeRecuperacionAsistida`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "bloqueo_cuenta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `bloqueo_cuenta` al invocar `pedirCodigoDeRecuperacionAsistida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "cuenta_servicio",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cuenta_servicio` al invocar `pedirCodigoDeRecuperacionAsistida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "politica_medida_cuenta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_medida_cuenta` al invocar `pedirCodigoDeRecuperacionAsistida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_pedirCodigoDeRecuperacionAsistida",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro id"
+        },
+        {
+          "nombre": "Credencial-De-Recuperacion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: header",
+          "descripcion": "La que devolvio confirmar el correo nuevo. Solo la tiene el telefono que hizo el pedido."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaCodigoDeRecuperacionAsistida",
+      "campos": [
+        {
+          "nombre": "pedidoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pedidoId de la operación"
+        },
+        {
+          "nombre": "vigenciaSegundos",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo vigenciaSegundos de la operación"
+        },
+        {
+          "nombre": "esperaParaReenviarSegundos",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo esperaParaReenviarSegundos de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "id": "ejemplo-uuid",
+      "Credencial-De-Recuperacion": "1"
+    },
+    "payloadRespuesta": {
+      "pedidoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "vigenciaSegundos": 1,
+      "esperaParaReenviarSegundos": 0
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Codigo pedido",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-consultarRecuperacionEnEspera",
+    "servicio": "identidad",
+    "metodo": "GET",
+    "ruta": "/cuenta/recuperacion-asistida/en-espera",
+    "operationId": "consultarRecuperacionEnEspera",
+    "modulo": "Cuenta",
+    "cu": null,
+    "proposito": "Si alguien esta recuperando MI cuenta con otro correo, y desde cuando podria entrar",
+    "explicacionNegocio": "Si alguien esta recuperando MI cuenta con otro correo, y desde cuando podria entrar",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `consultarRecuperacionEnEspera`.",
+    "permiso": "PARTICIPANTE",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "bloqueo_cuenta",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `bloqueo_cuenta` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "cuenta_servicio",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `cuenta_servicio` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "politica_medida_cuenta",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_medida_cuenta` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "RecuperacionEnEspera",
+      "campos": [
+        {
+          "nombre": "habilitadaDesde",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo habilitadaDesde de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "habilitadaDesde": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La que esta por habilitarse; sin `habilitadaDesde` si no hay ninguna",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-frenarRecuperacionAsistida",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/cuenta/recuperacion-asistida/freno",
+    "operationId": "frenarRecuperacionAsistida",
+    "modulo": "Cuenta",
+    "cu": null,
+    "proposito": "No fui yo - frenar la recuperacion de mi cuenta",
+    "explicacionNegocio": "Con la sesion de la duena. Frena todo pedido vivo sobre SU cuenta e invalida el codigo que hubiera salido. Repetirlo responde lo mismo con cero.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `frenarRecuperacionAsistida`.",
+    "permiso": "PARTICIPANTE",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "bloqueo_cuenta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `bloqueo_cuenta` al invocar `frenarRecuperacionAsistida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "cuenta_servicio",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cuenta_servicio` al invocar `frenarRecuperacionAsistida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "politica_medida_cuenta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_medida_cuenta` al invocar `frenarRecuperacionAsistida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "SalidaFrenoDeRecuperacion",
+      "campos": [
+        {
+          "nombre": "frenadas",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo frenadas de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "frenadas": 0
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Cuantas se frenaron",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

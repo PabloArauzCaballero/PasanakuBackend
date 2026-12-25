@@ -1,0 +1,58 @@
+{
+  "servicio": "identidad",
+  "operacion": "pedirCodigoDeRecuperacionAsistida",
+  "metodo": "post",
+  "ruta": "/cuenta/recuperacion-asistida/{id}/codigo",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "pedidoId": "d7f5e477-f7c8-4e07-803d-ca70cfbe127e",
+        "vigenciaSegundos": 1,
+        "esperaParaReenviarSegundos": 0
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "pedidoId": "d7f5e477-f7c8-4e07-803d-ca70cfbe127e",
+        "vigenciaSegundos": 1,
+        "esperaParaReenviarSegundos": 0
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "pedidoId": "d7f5e477-f7c8-4e07-803d-ca70cfbe127e",
+        "vigenciaSegundos": 1,
+        "esperaParaReenviarSegundos": 0
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "pedidoId": "d7f5e477-f7c8-4e07-803d-ca70cfbe127e",
+        "vigenciaSegundos": 1,
+        "esperaParaReenviarSegundos": 0
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU09-15",
+        "mensaje": "Pedido invalido",
+        "detalle": {},
+        "trazaId": "traza-pedirCodigoDeRecuperacionAsistida-rechazo"
+      }
+    }
+  }
+}

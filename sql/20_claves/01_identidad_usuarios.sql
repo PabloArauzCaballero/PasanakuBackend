@@ -199,6 +199,31 @@ ALTER TABLE identidad.progreso_tutorial
   ADD CONSTRAINT fk_progreso_tutorial_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE identidad.recuperacion_asistida DROP CONSTRAINT IF EXISTS fk_recuperacion_asistida_aprobada_por;
+ALTER TABLE identidad.recuperacion_asistida
+  ADD CONSTRAINT fk_recuperacion_asistida_aprobada_por
+  FOREIGN KEY (aprobada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE identidad.recuperacion_asistida DROP CONSTRAINT IF EXISTS fk_recuperacion_asistida_rechazada_por;
+ALTER TABLE identidad.recuperacion_asistida
+  ADD CONSTRAINT fk_recuperacion_asistida_rechazada_por
+  FOREIGN KEY (rechazada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE identidad.recuperacion_asistida DROP CONSTRAINT IF EXISTS fk_recuperacion_asistida_token_id;
+ALTER TABLE identidad.recuperacion_asistida
+  ADD CONSTRAINT fk_recuperacion_asistida_token_id
+  FOREIGN KEY (token_id) REFERENCES identidad.token_verificacion (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE identidad.recuperacion_asistida DROP CONSTRAINT IF EXISTS fk_recuperacion_asistida_usuario_id;
+ALTER TABLE identidad.recuperacion_asistida
+  ADD CONSTRAINT fk_recuperacion_asistida_usuario_id
+  FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE identidad.recuperacion_asistida DROP CONSTRAINT IF EXISTS fk_recuperacion_asistida_verificada_por;
+ALTER TABLE identidad.recuperacion_asistida
+  ADD CONSTRAINT fk_recuperacion_asistida_verificada_por
+  FOREIGN KEY (verificada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE identidad.referencia_personal DROP CONSTRAINT IF EXISTS fk_referencia_personal_usuario_id;
 ALTER TABLE identidad.referencia_personal
   ADD CONSTRAINT fk_referencia_personal_usuario_id

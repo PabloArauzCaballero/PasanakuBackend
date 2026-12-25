@@ -7116,6 +7116,49 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 | `ultima_interaccion` | TIMESTAMPTZ | Atributo que representa ultima interaccion en el modelo de `progreso_tutorial`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `repeticiones` | INTEGER | Atributo que representa repeticiones en el modelo de `progreso_tutorial`. | INTEGER, obligatoria. | NINGUNA |
 
+### `recuperacion_asistida`
+
+**Qué es.** El expediente con el que una persona que perdió el teléfono o el correo recupera su cuenta: qué correo nuevo confirmó, qué fotos mandó, quién verificó su identidad, quién lo aprobó y hasta cuándo dura la espera.
+
+**Para qué sirve.** Que perder el teléfono no sea perder la plata, y que decir «perdí el teléfono» no alcance para quedarse con la cuenta de otra persona. Alguien del equipo compara las fotos con el expediente de identidad, otra persona aprueba, y durante la espera la dueña recibe el aviso por sus canales de siempre y puede frenarlo.
+
+**Por qué existe.** El autoservicio pide un teléfono conocido y el correo verificado. Quien perdió uno de los dos no tiene cómo probar quién es sin una revisión humana, y esa revisión necesita quedar escrita con sus dos firmas.
+
+**Casos de uso que la nombran.** CU-09 Cambiar credenciales y solicitar la baja (`cambiarClave`, `completarInvitacion`, `consultarInvitacion`, `iniciarFactorDeInvitacion`, `pedirRecuperacion`, `aprobarRecuperacion`, `rechazarRecuperacion`)
+
+**Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `token_verificacion`, `usuario`. Reglas nombradas: `ck_recuperacion_asistida_dos_personas`, `ck_recuperacion_asistida_firmas_completas`, `uq_recuperacion_asistida_viva`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `usuario_id` | UUID | Referencia al usuario titular de la cuenta o actor principal de la operación. | UUID, opcional, referencia a `usuario`, índice b-tree. | NINGUNA |
+| `estado` | VARCHAR(20) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(20), obligatoria. | NINGUNA |
+| `correo_nuevo` | VARCHAR(150) | Atributo que representa correo nuevo en el modelo de `recuperacion_asistida`. | VARCHAR(150), obligatoria, índice b-tree, sensibilidad personal. | PERSONAL |
+| `hash_codigo` | VARCHAR(255) | Resumen criptográfico SHA-256 para verificación inmutable de codigo. | VARCHAR(255), obligatoria, sensibilidad derivado. | DERIVADO |
+| `codigo_expira_en` | TIMESTAMPTZ | Marca temporal o fecha de codigo expira en `recuperacion_asistida`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `codigo_intentos` | SMALLINT | Código normalizado o mnemotécnico de intentos. | SMALLINT, obligatoria. | NINGUNA |
+| `hash_credencial` | VARCHAR(255) | Resumen criptográfico SHA-256 para verificación inmutable de credencial. | VARCHAR(255), opcional, restricción única, sensibilidad derivado. | DERIVADO |
+| `solicitada_en` | TIMESTAMPTZ | Marca temporal o fecha de solicitada en `recuperacion_asistida`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `clave_anverso` | VARCHAR(255) | Atributo que representa clave anverso en el modelo de `recuperacion_asistida`. | VARCHAR(255), opcional, sensibilidad secreto. | SECRETO |
+| `clave_reverso` | VARCHAR(255) | Atributo que representa clave reverso en el modelo de `recuperacion_asistida`. | VARCHAR(255), opcional, sensibilidad secreto. | SECRETO |
+| `clave_selfie` | VARCHAR(255) | Atributo que representa clave selfie en el modelo de `recuperacion_asistida`. | VARCHAR(255), opcional, sensibilidad secreto. | SECRETO |
+| `enviada_en` | TIMESTAMPTZ | Marca temporal o fecha de enviada en `recuperacion_asistida`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `verificada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
+| `verificada_en` | TIMESTAMPTZ | Marca temporal o fecha de verificada en `recuperacion_asistida`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_verificacion` | VARCHAR(200) | Atributo que representa motivo verificacion en el modelo de `recuperacion_asistida`. | VARCHAR(200), opcional. | NINGUNA |
+| `aprobada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
+| `aprobada_en` | TIMESTAMPTZ | Marca temporal o fecha de aprobada en `recuperacion_asistida`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_aprobacion` | VARCHAR(200) | Atributo que representa motivo aprobacion en el modelo de `recuperacion_asistida`. | VARCHAR(200), opcional. | NINGUNA |
+| `rechazada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
+| `rechazada_en` | TIMESTAMPTZ | Marca temporal o fecha de rechazada en `recuperacion_asistida`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_rechazo` | VARCHAR(200) | Atributo que representa motivo rechazo en el modelo de `recuperacion_asistida`. | VARCHAR(200), opcional. | NINGUNA |
+| `espera_hasta` | TIMESTAMPTZ | Atributo que representa espera hasta en el modelo de `recuperacion_asistida`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `frenada_en` | TIMESTAMPTZ | Marca temporal o fecha de frenada en `recuperacion_asistida`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `token_id` | UUID | Referencia por clave foránea a la entidad `token_verificacion`. | UUID, opcional, referencia a `token_verificacion`, restricción única, sensibilidad secreto. | SECRETO |
+| `emitida_en` | TIMESTAMPTZ | Marca temporal o fecha de emitida en `recuperacion_asistida`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `completada_en` | TIMESTAMPTZ | Marca temporal o fecha de completada en `recuperacion_asistida`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `ip_origen` | INET | Dirección IP desde la cual se ejecutó la solicitud, registrada para auditoría de seguridad. | INET, obligatoria. | NINGUNA |
+
 ### `referencia_personal`
 
 **Qué es.** Un contacto de confianza declarado por el usuario, con la relación y si acepta ser avalista.
@@ -7373,7 +7416,7 @@ También sirve para separar la baja de la eliminación de datos: irse de la plat
 
 **Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-04 Autenticar con MFA y registrar dispositivo (`iniciarEnrolamientoTotp`, `confirmarEnrolamientoTotp`, `autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-09 Cambiar credenciales y solicitar la baja (`cambiarClave`, `completarInvitacion`, `consultarInvitacion`, `iniciarFactorDeInvitacion`, `pedirRecuperacion`, `aprobarRecuperacion`, `rechazarRecuperacion`) · CU-69 Invitar a un contacto y registrar sus referencias (`buscarPorTelefono`, `emitirTokenDeInvitacion`, `validarTokenDeInvitacion`) · CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `registrarCanalPush`, `listarPlantillas`, `verificarSupresion`) · CU-145 Invitar y administrar a los usuarios del socio (`consultarRepresentacion`, `listarMisSocios`, `listarUsuariosDelSocio`, `invitarUsuarioDelSocio`, `cambiarRolDeUsuarioDelSocio`, `revocarUsuarioDelSocio`) · CU-194 Activar el primer autenticador desde el ingreso · CU-197 Invitar operadores por correo y sembrar uno por rol
 
-**Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `dispositivo`, `politica_token`, `token_verificacion`, `usuario`. La referencian `alcance_invitacion`, `aportes.enlace_pago_rapido`, `cumplimiento.aceptacion_contrato`, `entregas.confirmacion_recepcion`, `grupos.aceptacion_reglamento`, `grupos.invitacion`, `intento_validacion_token`, `notificaciones.enlace_pago_notificado`, `solicitud_recuperacion_acceso`, `token_verificacion`. Reglas nombradas: `uq_token_verificacion_idem`, `ck_token_refresco_familia`, `uq_token_refresco_vivo`.
+**Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `dispositivo`, `politica_token`, `token_verificacion`, `usuario`. La referencian `alcance_invitacion`, `aportes.enlace_pago_rapido`, `cumplimiento.aceptacion_contrato`, `entregas.confirmacion_recepcion`, `grupos.aceptacion_reglamento`, `grupos.invitacion`, `intento_validacion_token`, `notificaciones.enlace_pago_notificado`, `recuperacion_asistida`, `solicitud_recuperacion_acceso`, `token_verificacion`. Reglas nombradas: `uq_token_verificacion_idem`, `ck_token_refresco_familia`, `uq_token_refresco_vivo`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|

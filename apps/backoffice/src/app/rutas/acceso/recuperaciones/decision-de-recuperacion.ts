@@ -3,9 +3,11 @@ import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { AreaDeTexto } from '@aportaya/ui/area-de-texto/area-de-texto'
 import { Dialogo } from '@aportaya/ui/dialogo/dialogo'
 import type { Observable } from 'rxjs'
+import type { EntradaDecisionDeRecuperacion } from 'clientes/angular/identidad'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import { CampoDeFirma } from '../../sistemas/compartido/campo-de-firma'
 import { FirmaAtada } from '../../sistemas/dominio/firma-atada'
+import type { AtaduraSinMonto } from '../../sistemas/dominio/paso-de-seguridad-v2'
 import { ataduraDeAprobacion, crearDecidirRecuperacion, type Decision, type SolicitudDeRecuperacion } from '../dominio/cuenta'
 import { errorDeCuenta, rechazoDeFirmaDeCuenta } from '../dominio/errores-de-cuenta'
 
@@ -30,6 +32,16 @@ const TEXTOS = {
   },
 } as const
 
+/** Otro acto sobre el mismo diálogo: qué dice, qué se firma (si se firma) y a dónde va. */
+export type ActoDeDecision<T> = {
+  titulo: string
+  confirmar: string
+  consecuencia: string
+  destructivo: boolean
+  atadura: AtaduraSinMonto | null
+  enviar: (entrada: EntradaDecisionDeRecuperacion) => Observable<T>
+}
+
 /**
  * Aprobar o rechazar una recuperación (`aprobarRecuperacion` / `rechazarRecuperacion`, `SEGURIDAD_ACCESO_RESTABLECER`). Modal sobre
  * `ap-dialogo`: rol y nombre, foco atrapado, `Escape` cierra y el foco vuelve a quien lo abrió. El motivo (10 a 200 caracteres) queda
@@ -46,7 +58,7 @@ const TEXTOS = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Alerta, AreaDeTexto, CampoDeFirma, Dialogo],
   template: `
-    <ap-dialogo [titulo]="t().titulo(nombre())" [textoDeConfirmar]="t().confirmar" [destructivo]="decision() === 'rechazo'" [abierto]="true" [cargando]="enviando()" [hayCambiosSinGuardar]="!!motivo().trim() && !enviando()" (confirmar)="enviar()" (cancelar)="cerrar.emit()">
+    <ap-dialogo [titulo]="t().titulo" [textoDeConfirmar]="t().confirmar" [destructivo]="t().destructivo" [abierto]="true" [cargando]="enviando()" [hayCambiosSinGuardar]="!!motivo().trim() && !enviando()" (confirmar)="enviar()" (cancelar)="cerrar.emit()">
       <p>{{ t().consecuencia }}</p>
       @if (aviso(); as a) { <ap-alerta [tono]="sinConfirmar() ? 'aviso' : 'error'">{{ a }}</ap-alerta> }
       <ap-area-de-texto etiqueta="Motivo de la decisión" ayuda="Queda en el expediente. Entre 10 y 200 caracteres." [maximo]="maximo" [(valor)]="motivo" [error]="errorMotivo()" [deshabilitado]="enviando() || firma.conEvidencia()" />
@@ -56,11 +68,13 @@ const TEXTOS = {
     </ap-dialogo>
   `,
 })
-export class DecisionDeRecuperacion implements OnInit, OnDestroy {
+export class DecisionDeRecuperacion<T = SolicitudDeRecuperacion> implements OnInit, OnDestroy {
   private readonly decidir = crearDecidirRecuperacion()
-  readonly solicitud = input.required<SolicitudDeRecuperacion>()
-  readonly decision = input.required<Decision>()
-  readonly decidida = output<SolicitudDeRecuperacion>()
+  readonly solicitud = input.required<{ id: string; nombres: string; apellidos: string }>()
+  readonly decision = input<Decision>('aprobacion')
+  /** Con él, el diálogo sirve a otro acto (la recuperación asistida); sin él, es el de siempre. */
+  readonly acto = input<ActoDeDecision<T> | null>(null)
+  readonly decidida = output<T>()
   readonly cerrar = output<void>()
   protected readonly maximo = MOTIVO_MAXIMO
   protected readonly f = TEXTOS_DE_FIRMA
@@ -70,9 +84,21 @@ export class DecisionDeRecuperacion implements OnInit, OnDestroy {
   protected readonly errorMotivo = signal<string | undefined>(undefined)
   protected readonly aviso = signal<string | null>(null)
   protected readonly sinConfirmar = signal(false)
-  protected readonly t = computed(() => TEXTOS[this.decision()])
-  protected readonly aprueba = computed(() => this.decision() === 'aprobacion')
-  protected readonly nombre = computed(() => `${this.solicitud().nombres} ${this.solicitud().apellidos}`)
+  protected readonly t = computed<ActoDeDecision<T>>(() => this.acto() ?? (this.delOperador() as ActoDeDecision<unknown> as ActoDeDecision<T>))
+  protected readonly aprueba = computed(() => this.t().atadura !== null)
+
+  private delOperador(): ActoDeDecision<SolicitudDeRecuperacion> {
+    const { id, nombres, apellidos } = this.solicitud()
+    const decision = this.decision()
+    const textos = TEXTOS[decision]
+    return {
+      ...textos,
+      titulo: textos.titulo(`${nombres} ${apellidos}`),
+      destructivo: decision === 'rechazo',
+      atadura: decision === 'aprobacion' ? ataduraDeAprobacion(id) : null,
+      enviar: (entrada) => this.decidir(id, decision, entrada),
+    }
+  }
 
   ngOnInit(): void {
     // The dialog opens already open: request the code now so it is on its way while the approver writes the reason.
@@ -84,7 +110,8 @@ export class DecisionDeRecuperacion implements OnInit, OnDestroy {
   }
 
   protected pedirCodigo(): void {
-    this.firma.pedir(ataduraDeAprobacion(this.solicitud().id))
+    const atadura = this.t().atadura
+    if (atadura) this.firma.pedir(atadura)
   }
 
   protected enviar(): void {
@@ -96,10 +123,8 @@ export class DecisionDeRecuperacion implements OnInit, OnDestroy {
     this.enviando.set(true)
     this.aviso.set(null)
     this.sinConfirmar.set(false)
-    const id = this.solicitud().id
-    const envio$: Observable<SolicitudDeRecuperacion> = this.aprueba()
-      ? this.firma.firmar(ataduraDeAprobacion(id), (evidenciaMfa) => this.decidir(id, 'aprobacion', { motivo, evidenciaMfa }))
-      : this.decidir(id, 'rechazo', { motivo })
+    const { atadura, enviar } = this.t()
+    const envio$ = atadura ? this.firma.firmar(atadura, (evidenciaMfa) => enviar({ motivo, evidenciaMfa })) : enviar({ motivo })
     envio$.subscribe({
       next: (s) => {
         this.enviando.set(false)

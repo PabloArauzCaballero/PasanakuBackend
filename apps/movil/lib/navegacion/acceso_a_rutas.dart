@@ -2,7 +2,23 @@ import '../proveedores/sesion.dart';
 
 enum AccesoDeRuta { soloSinSesion, publica, privada }
 
-const _soloSinSesion = <String>{'/portada', '/tour', '/ingreso', '/registro'};
+/// Recuperar la clave sin haber ingresado (CU-09 §4).
+const rutaDeClaveOlvidada = '/ingreso/clave-olvidada';
+
+/// La misma salida para quien perdió el teléfono o el correo (CU-09 §4b).
+const rutaDeRecuperarConAyuda = '/ingreso/recuperar-con-ayuda';
+
+/// Con sesión: frenar una recuperación de MI cuenta que no pedí.
+const rutaDeFrenarRecuperacion = '/identidad/recuperacion';
+
+const _soloSinSesion = <String>{
+  '/portada',
+  '/tour',
+  '/ingreso',
+  '/registro',
+  rutaDeClaveOlvidada,
+  rutaDeRecuperarConAyuda,
+};
 const rutaDeVerificacionDeSesion = '/sesion/verificacion';
 
 /// Se interpone cuando una cuenta sin identidad verificada intenta mover dinero o

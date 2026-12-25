@@ -205,3 +205,31 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_recuperacion_acceso_token_id
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_recuperacion_acceso_clave_idempotencia
   ON identidad.solicitud_recuperacion_acceso (clave_idempotencia);
+
+CREATE INDEX IF NOT EXISTS ix_recuperacion_asistida_usuario_id
+  ON identidad.recuperacion_asistida (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_recuperacion_asistida_correo_nuevo
+  ON identidad.recuperacion_asistida (correo_nuevo);
+
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'identidad' AND c.relname = 'uq_recuperacion_asistida_hash_credencial'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX identidad.uq_recuperacion_asistida_hash_credencial;
+  END IF;
+END $nnd$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_recuperacion_asistida_hash_credencial
+  ON identidad.recuperacion_asistida (hash_credencial);
+
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'identidad' AND c.relname = 'uq_recuperacion_asistida_token_id'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX identidad.uq_recuperacion_asistida_token_id;
+  END IF;
+END $nnd$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_recuperacion_asistida_token_id
+  ON identidad.recuperacion_asistida (token_id);

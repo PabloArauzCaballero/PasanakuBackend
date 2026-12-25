@@ -49,6 +49,30 @@ public class GmailApiCorreoDeVerificacion implements CorreoDeVerificacion, Corre
     }
 
     @Override
+    public void enviarCodigoDeClaveOlvidada(String destino, String codigo, Duration vigencia) {
+        enviar(destino, codigo, vigencia, PlantillaCorreoDeVerificacion.Motivo.CLAVE_OLVIDADA);
+    }
+
+    @Override
+    public void enviarCodigoDeRecuperacionAsistida(String destino, String codigo, Duration vigencia) {
+        enviar(destino, codigo, vigencia, PlantillaCorreoDeVerificacion.Motivo.CORREO_NUEVO);
+    }
+
+    @Override
+    public void avisarCorreoReemplazado(String anterior) {
+        enviarHtml(
+                anterior,
+                "Tu cuenta de AportaYa se recupero con otro correo",
+                """
+                <!doctype html><html lang="es"><body style="font-family:Arial,sans-serif;color:#173b35">
+                <h1 style="font-size:22px">Tu cuenta se recupero con otro correo</h1>
+                <p>Verificamos la identidad de quien lo pidio y desde ahora los avisos van a otra direccion.</p>
+                <p>Si no fuiste vos, escribi ya mismo a soporte de AportaYa. Por seguridad, la plata no se puede sacar
+                enseguida.</p></body></html>
+                """);
+    }
+
+    @Override
     public void enviarInvitacion(String destino, String enlace, AlcanceDeCuenta alcance, Duration vigencia) {
         enviarHtml(
                 destino,

@@ -49,6 +49,24 @@ normas: [ASFI Seguridad de la Información, ASFI Consumidor Financiero, Protecci
 4. **Recuperación.** Se emite [[token_verificacion]] de un solo uso y vencimiento
    corto al canal verificado. Cada intento se registra en
    [[intento_validacion_token]]; agotados los intentos, el token muere.
+   **Construido el 2026-12-25** ([[ADR-099 Recuperación de clave de la persona]]): `POST /cuenta/clave-olvidada` pide el
+   código y `POST /cuenta/clave-olvidada/confirmacion` lo presenta con la clave nueva. El canal es el correo confirmado en
+   el alta y **no alcanza solo**: el código sale únicamente si se pide desde un teléfono donde esa persona ya había
+   ingresado. Desde otro corresponde la vía asistida (4b). La respuesta del pedido es la misma exista o no la cuenta; un código errado, vencido, usado o inexistente da un
+   solo rechazo (`TOKEN_INVALIDO`); una clave que no cumple la política no gasta el código.
+   **4b · Vía asistida.** Quien cambió de teléfono, reinstaló la app o perdió el correo pide su cuenta sin haber ingresado:
+   confirma un **correo nuevo** con un código, manda su documento por los dos lados y su cara, y queda en
+   `recuperacion_asistida`. Una persona del equipo con `RECUPERACION_PERSONA_VERIFICAR` compara las fotos con el
+   expediente de identidad; **otra**, con `RECUPERACION_PERSONA_APROBAR`, aprueba. Las dos firman con su segundo factor y
+   ninguna puede ser la dueña (`R-SEG-30`). Al aprobar empieza una espera de 24 horas y la dueña recibe el aviso por todos
+   sus canales de siempre: con su sesión lo frena (`POST /cuenta/recuperacion-asistida/freno`). Cumplida la espera, el
+   código sale al correo nuevo y se confirma como en el paso 4; en esa misma transacción el correo nuevo pasa a ser el de
+   la cuenta y los teléfonos de antes dejan de ser conocidos. Después rige la espera para sacar plata. El recorrido es el
+   mismo exista o no la cuenta: el pedido se guarda sin persona, el equipo no lo ve y vence solo a los siete días.
+   Quien también perdió su aplicación de códigos lo declara al pedir; el equipo lo ve antes de firmar y, al completarse, la
+   anterior deja de servir. El equipo ve además cuántas veces la dueña frenó un pedido y si hay otro sin terminar. Hay topes
+   de pedidos por origen y por correo, y de subidas de fotos por pedido. El correo que se reemplaza recibe un aviso. Las
+   fotos se dan de baja a los 90 días de terminado el pedido (plazo a confirmar con Cumplimiento).
 5. Tras recuperar, la cuenta entra en **ventana de enfriamiento**: durante las horas
    que fija [[politica_billetera]] no se puede retirar ni cambiar el instrumento de
    cobro. Recuperar el acceso y vaciar la billetera en el mismo minuto es el patrón
@@ -289,7 +307,7 @@ export const ErroresCU09 = {
 
 ## Restricciones aplicables
 
-`R-SEG-02` · `R-SEG-03` · `R-SEG-07` · `R-SEG-10` · `R-SEG-11` · `R-SEG-16` · `R-BIL-13` · `R-AUD-01` · `R-AUD-04` · `R-CON-05`
+`R-SEG-02` · `R-SEG-03` · `R-SEG-07` · `R-SEG-10` · `R-SEG-11` · `R-SEG-16` · `R-SEG-30` · `R-BIL-13` · `R-AUD-01` · `R-AUD-04` · `R-CON-05`
 
 ## Evidencia que deja
 
@@ -379,6 +397,60 @@ Entonces no se consume el enlace ni se crea credencial
 Dado un enlace vencido, falso o de otro proposito
 Cuando se intenta completar el primer acceso
 Entonces no se crea credencial y se responde lo mismo
+
+Dada una persona con dos sesiones abiertas y el código que llegó a su correo
+Cuando lo presenta con una clave nueva
+Entonces entra solo con la clave nueva
+Y todas sus sesiones quedan cerradas
+Y queda el rastro y el pedido de aviso, uno solo de cada uno
+
+Dada una persona frenada por intentos fallidos
+Cuando recupera su clave
+Entonces entra en el momento con la nueva
+Y los errores anteriores dejan de contar
+
+Dada una persona para la que alguien pidió un código que nadie usó
+Cuando quiere retirar
+Entonces no hay ninguna espera
+
+Dada una persona que perdió el teléfono y el correo
+Cuando confirma un correo nuevo, manda sus fotos, una persona verifica, otra aprueba y pasa la espera
+Entonces elige su clave con el código del correo nuevo
+Y ese correo queda como el de su cuenta
+
+Dada una cuenta que no existe
+Cuando alguien pide recuperarla y manda las fotos
+Entonces ve lo mismo que con una que existe
+Y el equipo no recibe nada
+
+Dada la persona del equipo que verificó la identidad
+Cuando intenta aprobar el mismo pedido
+Entonces se rechaza con VERIFICO_Y_APRUEBA_LA_MISMA_PERSONA
+Y la base también lo rechaza
+
+Dada una dueña que recibió el aviso de una recuperación que no pidió
+Cuando la frena desde su cuenta
+Entonces el código ya emitido no sirve
+Y su clave y su correo no cambian
+
+Dada una persona con su correo confirmado que olvidó la clave
+Cuando pide el código con su celular
+Entonces le llega un código de ocho dígitos a ese correo
+Y en la base solo queda su hash
+
+Dada una persona que se acuerda de su correo y no de su celular
+Cuando pide el código con el correo, sin importar mayúsculas
+Entonces le llega igual
+
+Dado un celular o un correo sin cuenta, sin correo confirmado, de personal interno, dado de baja o con otro freno
+Cuando alguien pide el código
+Entonces la respuesta es la misma que para una cuenta que sí puede
+Y no sale ningún correo
+
+Dada una persona que ya usaba su cuenta en su teléfono
+Cuando otros piden códigos para ella desde teléfonos donde nunca ingresó
+Entonces no sale ningún correo
+Y ella pide el suyo y le sirve
 ```
 
 ## Ver también

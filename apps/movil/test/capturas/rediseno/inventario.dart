@@ -78,6 +78,18 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
   PantallaDeCaptura('entrada', 'portada', '/portada', sesion: _anonima),
   PantallaDeCaptura('entrada', 'tour', '/tour', sesion: _anonima),
   PantallaDeCaptura('entrada', 'ingreso', '/ingreso', sesion: _anonima),
+  PantallaDeCaptura(
+    'entrada',
+    'clave-olvidada',
+    '/ingreso/clave-olvidada',
+    sesion: _anonima,
+  ),
+  PantallaDeCaptura(
+    'entrada',
+    'recuperar-con-ayuda',
+    '/ingreso/recuperar-con-ayuda',
+    sesion: _anonima,
+  ),
   PantallaDeCaptura('entrada', 'mfa', '/identidad/mfa', sesion: _anonima),
   // Alta y KYC
   PantallaDeCaptura(
@@ -269,6 +281,7 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
   PantallaDeCaptura('perfil', 'contrasena', '/identidad/contrasena'),
   PantallaDeCaptura('perfil', 'avisos', '/identidad/avisos'),
   PantallaDeCaptura('perfil', 'baja', '/identidad/baja'),
+  PantallaDeCaptura('perfil', 'recuperacion', '/identidad/recuperacion'),
   PantallaDeCaptura('perfil', 'segundo-factor', '/identidad/segundo-factor'),
   // Notificaciones y ayuda
   PantallaDeCaptura('sistema', 'notificaciones', '/notificaciones/bandeja'),
