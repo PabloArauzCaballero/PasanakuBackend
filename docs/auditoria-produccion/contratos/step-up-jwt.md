@@ -138,7 +138,7 @@ Orden de despliegue: base (el `CHECK` solo se amplía) → identidad → entrega
 
 ## v6 — pagar una cuota con saldo, encender el pago automático y comprar en el mercado entre personas (2026-12-25)
 
-Decisión del usuario: estos tres actos también piden siempre segundo factor. identidad 2.11.0 suma `PAGO_CUOTA`,
+Decisión del usuario: estos tres actos también piden siempre segundo factor. identidad 2.15.0 suma `PAGO_CUOTA`,
 `PAGO_AUTOMATICO` y `COMPRA_EN_MERCADO`, con la `ligadura` obligatoria de v4.
 
 - **`COMPRA_EN_MERCADO`** (`mercado-v1`): `instrumentoDestinoId` es la oferta. La verifica `nucleo-financiero` al apartar el
