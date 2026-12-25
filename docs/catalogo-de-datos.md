@@ -10580,6 +10580,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `registrado_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, obligatoria, referencia a `usuario`. | NINGUNA |
 | `creado_en` | TIMESTAMPTZ | Marca temporal UTC en que el registro fue creado en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, opcional. | NINGUNA |
+| `revocado_en` | TIMESTAMPTZ | Marca temporal o fecha de revocado en `representante_socio_comercial`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `resena_compra`
 

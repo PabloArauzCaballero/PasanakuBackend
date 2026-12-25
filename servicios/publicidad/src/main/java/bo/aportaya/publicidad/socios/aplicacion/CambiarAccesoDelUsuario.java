@@ -78,7 +78,8 @@ public class CambiarAccesoDelUsuario {
                             acceso.todasLasSucursales(),
                             "ACTIVO",
                             otros.conAcceso(),
-                            otros.exigir())
+                            otros.exigir(),
+                            apoyo.ahora())
                     != 1) {
                 throw rechazoDelCambio(dsl, socioId, actual);
             }
@@ -111,7 +112,8 @@ public class CambiarAccesoDelUsuario {
                             actual.acceso().todasLasSucursales(),
                             "REVOCADO",
                             otros.conAcceso(),
-                            otros.exigir())
+                            otros.exigir(),
+                            apoyo.ahora())
                     != 1) {
                 throw rechazoDelCambio(dsl, socioId, actual);
             }

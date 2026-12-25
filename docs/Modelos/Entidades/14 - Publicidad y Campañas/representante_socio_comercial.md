@@ -6,7 +6,7 @@ tabla: representante_socio_comercial
 clase: RepresentanteSocioComercial
 modulo: "14 — Publicidad y Campañas"
 clave_primaria: [id]
-columnas: 9
+columnas: 10
 fk_salientes: 3
 fk_entrantes: 2
 append_only: false
@@ -29,6 +29,7 @@ append_only: false
 | `registrado_por` | UUID | FK | no | FK |
 | `creado_en` | TIMESTAMPTZ | — | no | — |
 | `version` | INTEGER | — | sí | NULL |
+| `revocado_en` | TIMESTAMPTZ | — | sí | NULL |
 
 ## Reglas del catálogo
 

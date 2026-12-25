@@ -210,6 +210,18 @@ public class CU145UsuariosDelSocio {
     }
 
     /**
+     * {@code consultarVinculoConElNegocio}: si es parte del negocio o dejo de serlo hace menos de esos meses. Un negocio que no
+     * existe es 404 y nunca un «no»: con ese «no» se podria firmar un retiro (condicion 188).
+     */
+    public boolean vinculado(UUID socioId, UUID usuarioId, int meses, ContextoSesion ctx) {
+        return tx.comoSistema(ctx, dsl -> {
+            usuarios.estadoDelSocio(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado);
+            return usuarios.vinculadoDesde(
+                    dsl, socioId, usuarioId, apoyo.ahora().minusMonths(meses));
+        });
+    }
+
+    /**
      * nucleo-financiero es el unico que consulta y solo conoce tres roles: ADMIN retira y maneja la cuenta, VENTAS mira la
      * billetera y ATENCION no ve dinero. Se le dice el que corresponde a los permisos de BILLETERA, nunca uno que
      * habilite mas.

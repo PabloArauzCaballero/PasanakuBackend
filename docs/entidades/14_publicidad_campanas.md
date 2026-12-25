@@ -388,6 +388,7 @@ Desde E7 el rol es una plantilla de permisos y se suman:
 - `rol = A_MEDIDA`: los permisos se eligen uno por uno ([[permiso_usuario_socio]]).
 - `alcance_sucursales`: `TODAS` o `ELEGIDAS` ([[sucursal_usuario_socio]]); `NULL` es `TODAS`, lo de siempre.
 - `version`: sube con cada cambio de acceso; quien guarda sobre una versión vieja recibe 409. `NULL` es 0.
+- `revocado_en`: cuándo dejó de ser parte del negocio, la última vez. Volver a darle acceso no la borra. `NULL` con estado `REVOCADO` es una baja anterior a esta columna: no se sabe cuándo fue.
 
 ### `expediente_kyb_socio`
 

@@ -901,6 +901,7 @@ entity "representante_socio_comercial" as repsoc {
   # registrado_por : UUID <<FK>>
   creado_en : TIMESTAMPTZ
   version : INTEGER <<NULL>>
+  revocado_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "permiso_usuario_socio" as perusu {

@@ -17,6 +17,7 @@ import bo.aportaya.publicidad.web.generado.modelo.ListaDeUsuariosDelSocio;
 import bo.aportaya.publicidad.web.generado.modelo.PerfilDelPortal;
 import bo.aportaya.publicidad.web.generado.modelo.Representacion;
 import bo.aportaya.publicidad.web.generado.modelo.UsuarioDelSocio;
+import bo.aportaya.publicidad.web.generado.modelo.VinculoConElNegocio;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -84,6 +85,15 @@ public class SociosController extends RutasDelExpedienteDeSocio {
         Traza.marcarCasoDeUso("CU-145", "representacion");
         return ResponseEntity.ok(
                 MapeoDeUsuarios.representacion(cu145.getObject().representacion(socioId, usuarioId, sesion.actual())));
+    }
+
+    @Override
+    @Permiso("SERVICIO_NUCLEO_FINANCIERO")
+    public ResponseEntity<VinculoConElNegocio> consultarVinculoConElNegocio(
+            UUID socioId, UUID usuarioId, Integer meses) {
+        Traza.marcarCasoDeUso("CU-145", "vinculo");
+        return ResponseEntity.ok(new VinculoConElNegocio(
+                socioId, usuarioId, cu145.getObject().vinculado(socioId, usuarioId, meses, sesion.actual())));
     }
 
     @Override

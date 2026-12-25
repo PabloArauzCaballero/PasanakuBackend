@@ -200,7 +200,7 @@
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
    "tablas": 42,
    "tablasDeNegocio": 38,
-   "columnas": 384,
+   "columnas": 385,
    "relaciones": 79,
    "appendOnly": 5,
    "conDatosPersonales": 3,
@@ -88056,6 +88056,16 @@
      "negocio": "Número de versión para control de concurrencia optimista y auditoría de modificaciones.",
      "origenNegocio": "convencion",
      "sistema": "INTEGER, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "revocado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de revocado en representante_socio_comercial.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
     }
    ],
