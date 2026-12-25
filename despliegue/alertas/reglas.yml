@@ -320,6 +320,7 @@ reglas:
     evidencia: |
       SELECT tipo, consumidor, cuantos, desde FROM aportes.fn_ops_pedidos_de_dinero_sin_aplicar(:dinero_minutos) ORDER BY desde LIMIT 5
 
+  # ALR-12 no vigila hasta que entre #1032 (PRODUCCION), que publica la medida: sin ella `requiere` la deja muda. La entrega sin asiento la ve ALR-11.
   - id: ALR-12
     nombre: libro_contable_apagado
     aviso: "El registro contable automático está apagado: la plata se mueve y el libro no se entera. Es urgente."

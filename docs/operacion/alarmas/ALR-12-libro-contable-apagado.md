@@ -3,6 +3,10 @@
 Regla: `despliegue/alertas/reglas.yml` (`ALR-12`, severidad CRITICA). Responsable: rol `SYSTEMS_ADMIN`.
 Escala a: `TESORERIA`. Los dos reciben el aviso en la campana del backoffice. Umbral **provisorio**.
 
+> **Todavía no vigila.** `nucleo-financiero` empieza a publicar esta medida con #1032, que entra en PRODUCCIÓN. Hasta entonces,
+> en TEST la regla está puesta pero no tiene qué mirar: no suena nunca, aunque el registro esté apagado. Una entrega pagada sin
+> asiento la avisa ALR-11.
+
 ## Síntomas
 
 - `nucleo-financiero` informa apagado uno de sus consumos de dinero. La plata se mueve y el libro no se entera.

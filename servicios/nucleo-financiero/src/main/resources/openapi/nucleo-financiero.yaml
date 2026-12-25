@@ -50,13 +50,13 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.12.0
+  version: 3.25.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
 
-    3.12.0 (2026-12-25) · E6 (aditivo): un reverso autorizado que no se pudo hacer porque la plata ya se habia gastado se informa
+    3.25.0 (2026-12-25) · E6 (aditivo): un reverso autorizado que no se pudo hacer porque la plata ya se habia gastado se informa
     `PENDIENTE_DE_RESTITUCION`, y no como ejecutado; `ejecutadaEn` es nula mientras no se devuelva.
 
 

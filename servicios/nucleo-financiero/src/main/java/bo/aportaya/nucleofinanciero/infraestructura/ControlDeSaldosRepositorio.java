@@ -18,7 +18,7 @@ public class ControlDeSaldosRepositorio {
     public Resultado comparar(DSLContext dsl, OffsetDateTime ahora) {
         return dsl.fetchOne(
                         """
-                        WITH distintas AS MATERIALIZED (SELECT * FROM fn_ctb_saldos_distintos())
+                        WITH distintas AS MATERIALIZED (SELECT * FROM aportes.fn_ctb_saldos_distintos())
                         INSERT INTO nucleo_financiero.control_saldo_contable
                             (corrido_en, cuentas_revisadas, cuentas_distintas, detalle)
                         SELECT CAST(? AS timestamptz),
