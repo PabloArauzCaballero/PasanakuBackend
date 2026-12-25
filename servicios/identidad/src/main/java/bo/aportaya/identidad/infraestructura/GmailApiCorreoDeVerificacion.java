@@ -69,6 +69,14 @@ public class GmailApiCorreoDeVerificacion implements CorreoDeVerificacion, Corre
                 PlantillaCorreoDeInvitacion.htmlDeSocio(enlace, vigencia));
     }
 
+    @Override
+    public void enviarAvisoDeSocio(String destino, String urlDelPortal) {
+        enviarHtml(
+                destino,
+                PlantillaCorreoDeInvitacion.asuntoDeAviso(),
+                PlantillaCorreoDeInvitacion.htmlDeAviso(urlDelPortal));
+    }
+
     private void enviar(String destino, String codigo, Duration vigencia, PlantillaCorreoDeVerificacion.Motivo motivo) {
         enviarHtml(
                 destino,

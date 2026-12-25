@@ -42,4 +42,9 @@ public class CorreoDeVerificacionLocal implements CorreoDeVerificacion, CorreoDe
     public void enviarInvitacionDeSocio(String destino, String enlace, Duration vigencia) {
         BITACORA.info("invitacion de socio preparada para un destino local");
     }
+
+    @Override
+    public void enviarAvisoDeSocio(String destino, String urlDelPortal) {
+        BITACORA.info("aviso de acceso de socio preparado para un destino local");
+    }
 }

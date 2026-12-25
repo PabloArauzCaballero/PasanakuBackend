@@ -97,6 +97,24 @@ public class TokensDeInvitacionDeSocio {
                 id);
     }
 
+    /** Si hoy ya se le emitieron las credenciales que permite {@code politica_token.max_emisiones_por_dia}. */
+    public boolean llegoAlTopeDiario(DSLContext dsl, UUID usuarioId, OffsetDateTime ahora) {
+        return dsl.fetchOne(
+                        """
+                        SELECT (SELECT count(*) FROM identidad.token_verificacion
+                                 WHERE usuario_id = ? AND proposito = 'INVITACION_SOCIO' AND emitido_en > ?::timestamptz
+                                   AND motivo_invalidacion IS DISTINCT FROM ?)
+                               >= COALESCE((SELECT max_emisiones_por_dia FROM identidad.politica_token
+                                             WHERE proposito = 'INVITACION_SOCIO' AND vigente_desde <= ?::timestamptz
+                                             ORDER BY vigente_desde DESC LIMIT 1), 0)
+                        """,
+                        usuarioId,
+                        ahora.minusDays(1),
+                        SIN_CREDENCIAL,
+                        ahora)
+                .get(0, Boolean.class);
+    }
+
     /**
      * Emite un token nuevo e invalida los vivos del mismo usuario (una sola invitacion viva por persona). La politica
      * es la sembrada para {@code INVITACION_SOCIO} (13-politicas-de-token): sin politica no se emite nada.

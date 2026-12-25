@@ -61,7 +61,7 @@ const NIT = /^\d{5,15}$/
     }
   `,
   styles: `
-    :host { display: grid; gap: var(--s3); }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
     .titulo { font: var(--t-titulo-3); margin: 0; }
     .cuenta, .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
     .nota { color: var(--text-2); margin: 0; font: var(--t-cuerpo-chico); }

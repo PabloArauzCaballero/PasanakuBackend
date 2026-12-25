@@ -149,8 +149,16 @@ services:
       mc mb --ignore-existing aportaya/aportaya-archivos &&
       mc version enable aportaya/aportaya-archivos &&
       mc anonymous set none aportaya/aportaya-archivos &&
+      for n in almacen tecnologia hogar; do
+        mc stat aportaya/aportaya-archivos/demo/$$n >/dev/null 2>&1 ||
+        mc cp --attr Content-Type=image/png /demo/$$n.png aportaya/aportaya-archivos/demo/$$n || exit 1;
+      done &&
       echo 'bucket listo'
       "
+    volumes:
+      # Las imagenes de los productos de DEMOSTRACION (infra/seeders/dev/21 y 28): ilustraciones propias del proyecto,
+      # con su procedencia y licencia en herramientas/iconos-3d/PROCEDENCIA.md.
+      - ../../herramientas/iconos-3d/maestros:/demo:ro
     restart: "no"
 
   # H3.S1 (AMB-6): RequestRateLimiter del gateway necesita un almacen
