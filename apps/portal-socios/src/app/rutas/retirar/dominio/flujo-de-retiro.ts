@@ -7,7 +7,7 @@ import { sinConfirmar, type ErrorTraducido } from '../../../nucleo/errores'
 import type { Plano } from '../../../nucleo/plano'
 import { desenlace } from '../../../nucleo/rechazos'
 import { SocioActivo } from '../../../nucleo/socio-activo'
-import { ANTES_DE_LA_CLAVE, CAMPO_POR_CODIGO, PIDE_CODIGO_NUEVO, validarMonto, YA_REGISTRADO } from './retiro'
+import { ANTES_DE_LA_CLAVE, CAMPO_POR_CODIGO, PIDE_CODIGO_NUEVO, retiroIgual, validarMonto, YA_REGISTRADO, type RetiroIgual } from './retiro'
 import { RetirosEnDuda } from './retiros-en-duda'
 
 type Campo = 'monto' | 'codigo'
@@ -44,6 +44,8 @@ export class FlujoDeRetiro {
   readonly retiro = signal<Retiro | null>(null)
   /** El monto de un retiro anterior de este negocio que no sabemos si se hizo. */
   readonly enDuda = computed(() => this.dudas.monto(this.socio.elegidoId() ?? ''))
+  /** Un retiro igual y reciente que el servidor ya tiene (AP-CU11-25): se pregunta, nunca se decide solo. */
+  readonly igual = signal<RetiroIgual | null>(null)
   private readonly error = signal<{ campo?: Campo; mensaje: string } | null>(null)
 
   errorDe(campo: Campo): string | undefined {
@@ -87,11 +89,12 @@ export class FlujoDeRetiro {
   }
 
   /** Paso 2 → 3: código → evidencia → retiro. Si la evidencia anterior quedó sin confirmar, se reusa. */
-  confirmar(): void {
+  confirmar(esOtro = false): void {
     if (this.enviando()) return
     if (!this.evidencia && !/^\d{6}$/.test(this.codigo())) return this.error.set({ campo: 'codigo', mensaje: 'Escribí los 6 dígitos que muestra tu aplicación.' })
     this.enviando.set(true)
     this.error.set(null)
+    this.igual.set(null)
     const evidencia$: Observable<string> = this.evidencia
       ? of(this.evidencia)
       : (this.desafioId ? of(this.desafioId) : this.abrirDesafio()).pipe(
@@ -104,7 +107,7 @@ export class FlujoDeRetiro {
         this.pidiendoRetiro = true
         this.habiaDuda = this.dudas.monto(this.socioId) !== null
         this.dudas.anotar(this.socioId, this.montoContrato()!) // antes de enviar: si se recarga la página, no se pierde
-        return this.api.retirar({ monto: this.montoContrato()!, moneda: 'BOB' }, ev, this.dudas.clave(this.socioId))
+        return this.api.retirar({ monto: this.montoContrato()!, moneda: 'BOB' }, ev, this.dudas.clave(this.socioId), esOtro)
       }),
     )
     retiro$.subscribe({
@@ -120,14 +123,24 @@ export class FlujoDeRetiro {
     })
   }
 
+  /** Era el mismo retiro: este no se hizo y no se pide. */
+  esElMismo(): void {
+    this.dudas.resolver(this.socioId)
+    this.evidencia = null
+    this.desafioId = null
+    this.reiniciar()
+  }
+
   volver(): void {
     if (this.enviando()) return
+    this.igual.set(null)
     this.codigo.set('')
     this.error.set(null)
     this.paso.set(1)
   }
 
   reiniciar(): void {
+    this.igual.set(null)
     this.montoEscrito.set('')
     this.montoContrato.set(null)
     this.codigo.set('')
@@ -159,6 +172,7 @@ export class FlujoDeRetiro {
     if (sinConfirmar(e)) return this.error.set({ mensaje: e.mensaje })
     if (fin === 'rechazada') this.dudas.resolver(this.socioId)
     else if (pedido && !this.habiaDuda) this.dudas.olvidar(this.socioId)
+    if (e.codigo === 'AP-CU11-25') return this.igual.set(retiroIgual(e.detalle)) // no se gastó el código: si es otro, sirve
     const pideCodigo = !!e.codigo && PIDE_CODIGO_NUEVO.has(e.codigo)
     if (fin === 'rechazada' || pideCodigo) this.evidencia = null
     if (pideCodigo) this.desafioId = null

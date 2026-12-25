@@ -20,7 +20,7 @@
 | H1.S1.M1 | La lectura trae el código | con categoría, su código; sin ella, vacío; con el rol real | `integrationTest --tests '*CU139CompraRolReal*'` → verde | HECHO |
 | H1.S1.M2 | El contrato solo agrega | campo opcional y anulable, no obligatorio | `webTest --tests '*MisCompras*'` → verde | HECHO |
 
-## H2 — Un error de validación no resuelve un retiro en duda (P3 de R7)
+## H2 — El retiro no se resuelve ni se repite solo (R7 y E1)
 **CA:** Dado un retiro en duda, cuando el servidor contesta cualquier `AP-VAL`, entonces la clave se conserva. **DoD:** el comando de la tabla. **Estado:** HECHO
 
 ### H2.S1 — Portal
@@ -28,7 +28,18 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
+| H2.S1.M2 | Ante un retiro igual (422 `AP-CU11-25`, de E1) el portal pregunta | no pide otro solo; «es otro» repite con la misma clave y `esOtro`; «es el mismo» no pide nada | `yarn test retiro-en-duda` y captura `retirar-igual` → verde | HECHO |
 | H2.S1.M1 | Con duda previa, ningún `AP-VAL` suelta la clave; sin duda, solo `01` y `02` | cinco combinaciones | `yarn test retiro-en-duda` → verde | HECHO |
+
+## H3 — La prueba de dos moderadores no se puede colgar (R6)
+**CA:** Dada una falla al preparar un hilo, cuando corre la prueba, entonces falla enseguida. **DoD:** el comando de la tabla. **Estado:** HECHO
+
+### H3.S1 — Prueba
+**CA:** ver H3. **DoD:** el comando de la tabla. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Los usuarios se crean antes de los hilos y la largada tiene plazo | mismas comprobaciones | `integrationTest --tests '*ProductoCorregido*'` → verde | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

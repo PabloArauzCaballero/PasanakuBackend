@@ -19,8 +19,8 @@ export const RECHAZOS_DEFINITIVOS: ReadonlySet<string> = new Set([
   'AP-CU175-05',
 ])
 
-/** Hablan de la ruta o el formato (`AP-VAL-03` a `05`), de la sesión, del permiso, del límite de uso, del segundo factor o de algo que no se pudo verificar: no dicen nada de la operación. */
-const DE_OTRA_COSA = /^AP-(SES|SEG|LIM|CU04|VAL)-|^AP-CU11-(02|07|15|18)$/
+/** Hablan de la ruta o el formato (`AP-VAL-03` a `05`), de la sesión, del permiso, del límite de uso, del segundo factor, de algo que no se pudo verificar o de otro retiro igual (`AP-CU11-25`): no dicen nada de la operación. */
+const DE_OTRA_COSA = /^AP-(SES|SEG|LIM|CU04|VAL)-|^AP-CU11-(02|07|15|18|25)$/
 
 export type Desenlace = 'rechazada' | 'enDuda' | 'noDiceNada'
 

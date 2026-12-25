@@ -70,7 +70,8 @@ export function crearApiDelSocio() {
 
     abrirDesafio: (entrada: P<EntradaDesafioDeStepUp>, clave: string): Observable<P<SalidaDesafioDeStepUp>> => http.post<P<SalidaDesafioDeStepUp>>(`${gw}/sesiones/desafios`, entrada, conClave(clave)),
     verificarDesafio: (desafio: string, codigo: string): Observable<P<SalidaEvidenciaDeStepUp>> => http.post<P<SalidaEvidenciaDeStepUp>>(`${gw}/sesiones/desafios/${id(desafio)}/verificacion`, { factor: { tipo: 'TOTP', valor: codigo } }),
-    retirar: (monto: P<Importe>, evidenciaMfa: string, clave: string): Observable<P<RetiroDeSocio>> => http.post<P<RetiroDeSocio>>(b('/retiros'), { monto, evidenciaMfa }, conClave(clave)),
+    /** `esOtro` viaja solo si la persona, avisada de un retiro igual (AP-CU11-25), dijo que este es otro. */
+    retirar: (monto: P<Importe>, evidenciaMfa: string, clave: string, esOtro = false): Observable<P<RetiroDeSocio>> => http.post<P<RetiroDeSocio>>(b('/retiros'), { monto, evidenciaMfa, ...(esOtro ? { esOtro } : {}) }, conClave(clave)),
   }
 }
 
