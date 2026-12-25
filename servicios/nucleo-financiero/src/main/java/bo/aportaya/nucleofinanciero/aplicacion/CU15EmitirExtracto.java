@@ -76,14 +76,15 @@ public class CU15EmitirExtracto {
                 extractos.registrarLecturaAjena(dsl, ctx.usuarioId(), cuenta.usuarioId(), entrada.ipOrigen(), ahora);
             }
 
-            // AP-CU15-01.
-            var cierreFinal = extractos
-                    .cierreDelDia(dsl, cuenta.id(), entrada.hasta())
+            // AP-CU15-01. Desde aca se lee como sistema: el cierre diario y las retenciones no los ve su titular por
+            // politica de fila (ADR-093), y sin las retenciones el extracto figuraria descuadrado.
+            var cierreFinal = Datos.comoSistema(dsl, () -> extractos.cierreDelDia(dsl, cuenta.id(), entrada.hasta()))
                     .orElseThrow(() -> new ErrorDeNegocio(
                             CodigoError.de(15, 1),
                             "No hay cierre diario del " + entrada.hasta() + ": el periodo esta incompleto."));
 
-            Dinero calculado = extractos.saldoCalculadoHasta(dsl, cuenta.id(), entrada.hasta());
+            Dinero calculado =
+                    Datos.comoSistema(dsl, () -> extractos.saldoCalculadoHasta(dsl, cuenta.id(), entrada.hasta()));
 
             // AP-CU15-02. El cierre diario es la referencia: si el recalculo no le da
             // igual, algo se movio despues de cerrar y hay que averiguar que.
