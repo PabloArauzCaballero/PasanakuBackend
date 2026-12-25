@@ -96,8 +96,6 @@
   "operaciones": [
    "consultarAtrasosDelGrupo",
    "consultarExpediente",
-   "declararIncumplimiento",
-   "iniciarDisolucion",
    "listarDescargosPendientes"
   ],
   "conexiones": []
@@ -293,9 +291,7 @@
   ]
  },
  "organizador": {
-  "operaciones": [
-   "aprobarTarea"
-  ],
+  "operaciones": [],
   "conexiones": []
  },
  "publicidad": {
@@ -304,11 +300,8 @@
    "aprobarCampana",
    "calificarCompra",
    "cambiarEstadoDeProducto",
-   "cambiarRolDeUsuarioDelSocio",
-   "cancelarCompra",
    "cargarImportacionDeCatalogo",
    "comprarAAliado",
-   "confirmarEntregaDeCompra",
    "confirmarImportacionDeCatalogo",
    "consultarRepresentacion",
    "consultarSocioComercial",
@@ -320,7 +313,6 @@
    "designarRepresentanteLegal",
    "editarPerfilDelSocio",
    "editarProductoDelSocio",
-   "invitarUsuarioDelSocio",
    "liquidarPeriodo",
    "listarAnunciantes",
    "listarCampanas",
@@ -328,8 +320,6 @@
    "listarCatalogoDelSocio",
    "listarCategoriasDeLaTienda",
    "listarExpedientesDeSocio",
-   "listarMisCompras",
-   "listarMisSocios",
    "listarMisSugerencias",
    "listarPiezasCreativas",
    "listarProductosDelSocio",
@@ -338,8 +328,6 @@
    "listarResenasDelPortal",
    "listarSugerenciasDelPortal",
    "listarSugerenciasDelSocio",
-   "listarUsuariosDelSocio",
-   "listarVentasDelSocio",
    "marcarSugerenciaLeida",
    "marcarSugerenciasLeidas",
    "moderarPiezaCreativa",
@@ -348,12 +336,10 @@
    "resolverExpedienteDeSocio",
    "responderResena",
    "responderResenaDesdeElPortal",
-   "revocarUsuarioDelSocio",
    "solicitarCribadoDeSocio",
    "subirDocumentoDeSocio",
    "subirImagenDeProducto",
    "sugerirAlSocio",
-   "verAnaliticaDelSocio",
    "verExpedienteDeSocio",
    "verImportacionDeCatalogo",
    "verPerfilDelPortal",
@@ -368,15 +354,12 @@
   ]
  },
  "tarifas": {
-  "operaciones": [
-   "consultarTarifarioVigente"
-  ],
+  "operaciones": [],
   "conexiones": []
  },
  "transparencia": {
   "operaciones": [
-   "listarBloques",
-   "sellarBloqueDesdeElMayor"
+   "listarBloques"
   ],
   "conexiones": []
  }
