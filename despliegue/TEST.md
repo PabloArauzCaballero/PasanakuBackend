@@ -818,11 +818,11 @@ principal del almacén: la usa su contenedor y ya ningún servicio. En el servid
 
 ```bash
 A=$(mktemp -d)/cuentas.env
-bash despliegue/host/cuentas-del-almacen.sh crear "$A"        # cuatro líneas «bien»; no corta nada
+bash despliegue/host/cuentas-del-almacen.sh crear "$A"        # cinco líneas «bien»; no corta nada
 bash despliegue/host/cuentas-del-almacen.sh comprobar "$A"    # tiene que decir SEGUIR
 ```
 
-Cargar en Coolify las ocho variables que quedaron en ese archivo y después borrarlo con `shred -u "$A"`. Los archivos ya guardados no se
+Cargar en Coolify las variables que quedaron en ese archivo (dos por servicio; las de `erp` recién las usa cuando guarde archivos) y después borrarlo con `shred -u "$A"`. Los archivos ya guardados no se
 mueven. Para volver atrás alcanza con el código anterior, que usa la cuenta principal.
 
 Antes de construir y de tocar la base, `reconstruir-si-cambio.sh` compara en Coolify las variables de las once cuentas con las

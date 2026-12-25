@@ -23,7 +23,7 @@ public class CuentaDelAlmacen implements InitializingBean {
 
     /** Toda carpeta del almacen. Una nueva se suma aca y en {@code despliegue/host/cuentas-del-almacen.sh}. */
     static final List<String> CARPETAS =
-            List.of("chat", "comprobante", "identidad", "paginas-de-enlaces", "perfil", "reporte", "socios");
+            List.of("chat", "comprobante", "factura", "identidad", "paginas-de-enlaces", "perfil", "reporte", "socios");
 
     /** El archivo sin datos que el guion deja en cada carpeta: una cuenta puede leer lo ajeno sin poder listarlo. */
     static final String CENTINELA = "comprobacion-de-acceso/centinela.txt";

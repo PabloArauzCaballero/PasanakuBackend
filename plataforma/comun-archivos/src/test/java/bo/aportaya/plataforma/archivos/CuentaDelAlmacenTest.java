@@ -104,11 +104,19 @@ class CuentaDelAlmacenTest {
     @DisplayName("invalido: la cuenta principal ve todo, no arranca y dice que carpetas")
     void laPrincipal() {
         lista = Set.of(
-                TODO, "chat/", "comprobante/", "identidad/", "paginas-de-enlaces/", "perfil/", "reporte/", "socios/");
+                TODO,
+                "chat/",
+                "comprobante/",
+                "factura/",
+                "identidad/",
+                "paginas-de-enlaces/",
+                "perfil/",
+                "reporte/",
+                "socios/");
         assertThatThrownBy(() -> deKyc().afterPropertiesSet())
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining(
-                        "carpetas ajenas: todas, chat, comprobante, paginas-de-enlaces, perfil, reporte, socios")
+                        "carpetas ajenas: todas, chat, comprobante, factura, paginas-de-enlaces, perfil, reporte, socios")
                 .hasMessageNotContaining("clave-sintetica");
     }
 
@@ -234,7 +242,11 @@ class CuentaDelAlmacenTest {
         assertThat(Arrays.stream(AmbitoArchivo.values()).map(AmbitoArchivo::prefijo))
                 .allMatch(CuentaDelAlmacen.CARPETAS::contains);
         for (String par : new String[] {
-            "kyc:identidad", "identidad:perfil", "publicidad:paginas-de-enlaces+socios", "conversaciones:chat"
+            "kyc:identidad",
+            "identidad:perfil",
+            "publicidad:paginas-de-enlaces+socios",
+            "conversaciones:chat",
+            "erp:factura"
         }) {
             assertThat(guion).contains(par + ":");
             String[] p = par.split(":");

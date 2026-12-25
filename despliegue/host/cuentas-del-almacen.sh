@@ -10,8 +10,8 @@
 set -euo pipefail
 
 # servicio : sus carpetas, unidas con + : etiqueta de baja (solo quien la usa). Las carpetas, en CuentaDelAlmacen.CARPETAS.
-CUENTAS="kyc:identidad: identidad:perfil: conversaciones:chat:s3:PutObjectTagging publicidad:paginas-de-enlaces+socios:"
-CARPETAS="chat comprobante identidad paginas-de-enlaces perfil reporte socios"
+CUENTAS="kyc:identidad: identidad:perfil: conversaciones:chat:s3:PutObjectTagging publicidad:paginas-de-enlaces+socios: erp:factura:"
+CARPETAS="chat comprobante factura identidad paginas-de-enlaces perfil reporte socios"
 MINIO=${ALMACEN_CONTENEDOR:-aportaya-minio} BUCKET=${ARCHIVOS_BUCKET:-aportaya-archivos}
 CENTINELA=comprobacion-de-acceso/centinela.txt
 
