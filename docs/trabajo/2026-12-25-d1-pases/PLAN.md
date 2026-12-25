@@ -6,13 +6,13 @@
 
 ## Alcance
 - IN: `docs/trabajo/2026-12-25-d1-pases/**`; ensayo en Docker de este contenedor; ramas y PR de los pases cuando la orquestadora avise.
-- OUT: cualquier servidor; fusionar; ramas y PR ajenos; código de producto; abrir PR o gastar CI antes del aviso; `.github/.trivyignore`, `osv-scanner.toml`, versión de Tomcat.
+- OUT: cualquier servidor; fusionar; ramas y PR ajenos; código de producto, salvo los dos PR chicos que pidió la orquestadora (landing y autodespliegue); abrir los PR de los pases antes del aviso; `.github/.trivyignore`, `osv-scanner.toml`, versión de Tomcat.
 - Ambigüedades: «`dev` completo» lo declara la orquestadora. El commit que corre hoy en TEST no se puede comprobar desde acá: se ensaya desde 5b391ffd8 (lo que dice la rama) y se cita el ensayo ajeno desde 63f1ed691.
 
 ## H1 — Saber qué frena cada pase
 **CA:** Dado el estado del momento, cuando la orquestadora mira la matriz, entonces sabe por condición qué falta, quién la cierra y si frena TEST o producción.
 **DoD:** las 21 filas con evidencia citada; riesgos de `main` con comandos.
-**Estado:** EN CURSO
+**Estado:** HECHO (la matriz se actualiza hasta el pase)
 
 ### H1.S1 — Matriz y riesgos
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
@@ -20,45 +20,54 @@
 | H1.S1.M1 | Matriz de las 21 condiciones | 21 filas, cada una con evidencia propia | `grep -cE '^\| [0-9]+ \|' MATRIZ-CONDICIONES.md` → 21 | HECHO |
 | H1.S1.M2 | Riesgos de `main`: landing | dice qué se publicaría y cómo evitarlo | `git diff origin/main origin/dev -- landing` citado en RIESGOS-MAIN.md | HECHO |
 | H1.S1.M3 | Riesgos de `main`: 40 commits de dependencias | dice qué retrocede y qué avisos de seguridad cambia | comparación de versiones en `evidencia/` | HECHO |
-| H1.S1.M4 | Primer informe a la orquestadora | mensaje entregado | respuesta de `send_message` | TODO |
+| H1.S1.M4 | Primer informe a la orquestadora | mensaje entregado | respuesta de `send_message` | HECHO |
 
 ## H2 — Pase ensayado de verdad
 **CA:** Dada una base como la de `test`, cuando se aplica `dev`, entonces no se pierde nada no declarado, arrancan los 17 servicios y se puede volver atrás.
 **DoD:** salidas literales en `evidencia/`.
-**Estado:** TODO
+**Estado:** HECHO para `d3d7f9ca5`; se repite con el `dev` final (H4.S1.M1)
 
 ### H2.S1 — Datos
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Base de partida 5b391ffd8 con semillas | conteo por tabla guardado | `evidencia/base-antes.txt` | TODO |
-| H2.S1.M2 | Respaldo restaurado y comparado | mismas filas y contenido | diff vacío | TODO |
-| H2.S1.M3 | Esquema de `dev` aplicado | ninguna tabla pierde filas salvo lo declarado | comparación antes/después | TODO |
-| H2.S1.M4 | Deriva cero | sin diferencias contra base limpia salvo lo declarado | diff de catálogos | TODO |
-| H2.S1.M5 | Semillas dos veces | la segunda no inserta | conteos iguales | TODO |
+| H2.S1.M1 | Base de partida 5b391ffd8 con semillas | conteo por tabla guardado | `evidencia/base-antes.txt` | HECHO |
+| H2.S1.M2 | Respaldo restaurado y comparado | mismas filas y contenido | diff vacío | HECHO |
+| H2.S1.M3 | Esquema de `dev` aplicado | ninguna tabla pierde filas salvo lo declarado | comparación antes/después | HECHO |
+| H2.S1.M4 | Deriva cero | sin diferencias contra base limpia salvo lo declarado | diff de catálogos | HECHO |
+| H2.S1.M5 | Semillas dos veces | la segunda no inserta | conteos iguales | HECHO |
 
 ### H2.S2 — Servicios y vuelta atrás
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S2.M1 | 17 servicios de `dev` arrancan sobre la base pasada | 17 `UP` | readiness de cada uno | TODO |
-| H2.S2.M2 | Vuelta atrás: respaldo restaurado y código 5b391ffd8 | servicios viejos `UP` y una operación real responde | readiness + operación | TODO |
-| H2.S2.M3 | Tiempo sin servicio | minutos medidos por tramo | marcas de hora | TODO |
+| H2.S2.M1 | 17 servicios de `dev` arrancan sobre la base pasada | 17 `UP` | readiness de cada uno | HECHO |
+| H2.S2.M2 | Vuelta atrás: respaldo restaurado y código 5b391ffd8 | servicios viejos `UP` y una operación real responde | readiness + operación | HECHO |
+| H2.S2.M3 | Tiempo sin servicio | minutos medidos por tramo | marcas de hora | HECHO |
 
 ## H3 — Lo que necesita quien opera
 **CA:** Dada una persona con acceso, cuando sigue la guía, entonces cada paso tiene comando y comprobación.
 **DoD:** guía y tabla de variables sin valores secretos.
-**Estado:** TODO
+**Estado:** EN CURSO
 
 ### H3.S1 — Variables y guía
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Diferencia de variables para TEST | toda variable nueva con secreta/valor/efecto | diff de compose reproducible | TODO |
-| H3.S1.M2 | Diferencia para producción beta | ídem | ídem | TODO |
-| H3.S1.M3 | Guía única | pasos numerados con comprobación | revisión contra el ensayo | TODO |
+| H3.S1.M1 | Diferencia de variables para TEST | toda variable nueva con secreta/valor/efecto | diff de compose reproducible | HECHO |
+| H3.S1.M2 | Diferencia para producción beta | ídem | ídem | HECHO |
+| H3.S1.M3 | Guía única | pasos numerados con comprobación | revisión contra el ensayo | HECHO |
+
+### H3.S2 — Encargos que sumó la orquestadora (2026-12-25, 05:00 a 05:20 UTC)
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H3.S2.M1 | Landing sin datos falsos y publicación a mano | PR a `dev` | capturas en 3 anchos y 2 temas; `verificar_boveda.py` | HECHO |
+| H3.S2.M2 | Los 13 avisos contra las excepciones | cada uno con uso y versión corregida | `AVISOS-DE-SEGURIDAD.md` | HECHO |
+| H3.S2.M3 | TEST ofrece «Simular carga» | PR a `dev` | `probar_reconstruir.sh` sin fallos | HECHO |
+| H3.S2.M4 | Condiciones 22 a 25 y pasos del portal | en matriz y guía | revisión | HECHO |
+| H3.S2.M5 | Ensayo con un solo comando | otra sesión lo levanta desde cero | `todo.sh` en carpeta nueva termina con 18 sanos | EN CURSO |
 
 ## H4 — Pases abiertos
 **CA:** Dado el aviso de la orquestadora, cuando se abre cada PR, entonces no tiene conflictos y su CI está en verde.
 **DoD:** PR y checks.
-**Estado:** TODO
+**Estado:** BLOQUEADO (`DECISION_REQUIRED`: la orquestadora declara `dev` completo)
 
 ### H4.S1 — PR
 | ID | Microtarea | CA (binario) | DoD | Estado |

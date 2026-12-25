@@ -64,6 +64,7 @@ UNION ALL SELECT 'asientos descuadrados', count(*) FROM (SELECT 1 FROM nucleo_fi
  GROUP BY asiento_id, moneda HAVING sum(debe) <> sum(haber)) x
 UNION ALL SELECT 'rescates de inversion viejos', count(*) FROM nucleo_financiero.transaccion_billetera WHERE tipo = 'RESCATE_INVERSION' AND estado = 'APLICADA'
 UNION ALL SELECT 'cuentas de desarrollo con datos reales', count(*) FROM identidad.usuario WHERE codigo_publico IN ('USR000090','USR000091') AND correo NOT LIKE '%@example.com'
+UNION ALL SELECT 'representantes de negocio sin rol', count(*) FROM publicidad.representante_socio_comercial WHERE estado = 'ACTIVO' AND rol IS NULL
 UNION ALL SELECT 'tarifas cargadas', count(*) FROM tarifas.regla_tarifa WHERE COALESCE(valor_porcentual, 0) > 0 OR COALESCE(valor_fijo, 0) > 0;
 Q
 docker exec "$(docker ps --format '{{.Names}}' | grep ^nucleo-financiero- | head -1)" printenv CONSUMO_DE_ASIENTOS_HABILITADO
@@ -78,6 +79,7 @@ Tiene que salir: `0` en todas, y `true` al final. Si alguna no da `0`:
 | Asientos descuadrados | **Parar.** Hay que explicarlo antes de tocar nada |
 | Rescates de inversión viejos | **Parar.** Se resuelven uno por uno con el archivo `antes-de-desplegar.sql` de #1004 |
 | Cuentas con datos reales | Seguir y avisar: se corrigen con un guion versionado, no a mano |
+| Representantes sin rol | Seguir y anotar la cantidad: después del pase hay que volver a invitarlos con un rol |
 | Tarifas cargadas | **Parar** y avisar: no se carga ninguna antes del arreglo de comisiones |
 
 Si la última línea dice `false`, borrar esa variable en Coolify: con `false` las entregas quedan sin asiento.
@@ -107,6 +109,16 @@ Tiene que salir: `RESTAURA BIEN` y dos líneas con los mismos tres números. Si 
 ## Paso 5 · Avisar que se puede fusionar
 
 La orquestadora fusiona el PR del pase en `test`. Nadie más. Esperar su confirmación.
+
+Con el código ya en `test` y antes de construir, mirar los permisos (no cambia nada):
+
+```bash
+git -C /opt/aportaya/repo fetch -q origin test
+git -C /opt/aportaya/repo show FETCH_HEAD:despliegue/diagnosticos/personas_con_permisos_incompatibles.sql | sql -X
+```
+
+Tiene que salir: ninguna persona. Si sale alguna, avisar antes de seguir: podría quedar sin acceso. Confirmar también que al menos un
+administrador puede entrar. Si el archivo no existe, esa parte no entró en este pase y se saltea.
 
 ## Paso 6 · Construir y desplegar
 
@@ -241,6 +253,9 @@ Medido en Docker, en una máquina de 4 núcleos, con una base chica y sintética
 | **Corte, sin contar la construcción** | **3 minutos 44 segundos** |
 | Construcción de imágenes, que también es corte | No la medí en el servidor. Reservar al menos 1 hora |
 | Vuelta atrás | 3 minutos 1 segundo, con las imágenes viejas ya construidas. Si hay que reconstruirlas, se suma ese tiempo |
+
+**Faltan dos consultas para el paso 3**, que todavía no están escritas: grupos cuya billetera no coincide con el mayor (E15) y
+cuentas con datos de registro mal cargados (E17). Se suman antes del pase.
 
 **No ensayado:** el servidor, Coolify, Traefik, los certificados, los guiones del servidor que no están en el repositorio, el portal y
 los datos reales de TEST. En una corrida de la vuelta atrás PostgreSQL se reinició solo justo antes del cambio de nombre; no encontré la

@@ -30,19 +30,15 @@ Son 7 filas de OSV y 6 avisos distintos. «0 usos» es una búsqueda en `src/mai
 | CVE-2026-59273, `ELRequestMatcher` | Medio | No: 0 usos |
 | CVE-2026-59281, `EscapedErrors` | Medio | No: 0 usos |
 
-## Broker de Kafka: abierto y sin excepción
+## Servidor de Kafka: fuera de las excepciones
 
-`despliegue/host/infra-compose.yml` levanta `confluentinc/cp-kafka:7.7.1`, que trae Kafka 3.7. Ahí los dos avisos de Kafka sí
-aplican de lleno: afectan al servidor, **antes de autenticar**, y el nuestro escucha sin autenticación (`PLAINTEXT`).
-
-- **Qué podría pasar:** cualquier contenedor comprometido de la red interna puede dejarlo sin memoria. Se frenan los avisos entre
-  servicios, incluidos los asientos de las entregas. No permite leer ni cambiar plata.
-- **Desde internet no se llega:** el archivo no publica el puerto. No pude comprobarlo en el servidor.
-- **OSV-Scanner y Trivy no lo ven**, porque miran nuestras dependencias e imágenes, no las de la infraestructura.
-- **Salida:** pasar a una imagen con Kafka 4.2.2 o 4.3.2, ensayándolo aparte. No conviene mezclarlo con este pase.
+Los escáneres miran nuestras dependencias e imágenes, no las de la infraestructura del servidor. La imagen de Kafka que usa
+`despliegue/host/infra-compose.yml` queda sin revisar por ellos y necesita su propia actualización, a una versión que incluya los
+dos arreglos de la tabla. **No tiene dueño ni fecha**: es una decisión del usuario. No conviene mezclarla con este pase.
 
 ## Sugerencia
 
 - **TEST:** no frena.
-- **Producción beta, con pagos simulados:** aceptable si el usuario conoce el riesgo del broker y hay fecha para actualizarlo.
+- **Producción beta, con pagos simulados:** aceptable si la actualización de Kafka tiene dueño y fecha.
+- **Migración a Spring Boot 4:** tampoco tiene dueño ni fecha, según la orquestadora que renovó las excepciones.
 - **Dinero real:** antes, Spring Boot 4 y Kafka 4.2.2 o superior. El 2027-01-24 vence todo y el CI vuelve a frenar.

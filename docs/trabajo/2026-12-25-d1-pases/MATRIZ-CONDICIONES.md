@@ -1,9 +1,9 @@
 # Las condiciones del pase, con evidencia comprobada
 
-Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 24 las sumó la orquestadora; la 25 es la consulta que pidió agregar. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8`, `main` = `38e5fe977`.
+Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 36 las sumó la orquestadora después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8`, `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 25: 1 cerrada, 4 preparadas, 20 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 36: 1 cerrada, 4 preparadas, 31 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -17,7 +17,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 6 | El comercio cobra con `tarifas` real | Abierta | #991: R1 **retiró la aprobación** a las 04:42 por un P1 (reintento rechazado hasta 24 h tras reiniciar) | E1, R1 | TEST |
 | 7 | #977 con sucursal validada y alta de proveedor completa | Abierta | #977 sin aprobar, P1 nuevo a las 04:11, 3 checks en rojo, conflicto con `dev` | E3, E7, R2 | TEST |
 | 8 | #976 y el libro de asientos de E11 juntos | Abierta | #976 perdió la aprobación por el mismo P1 de #991. La rama `claude/e11-libro-asientos-20261225` no tiene PR | E1, E11, R1 | TEST |
-| 9 | Rescate de inversión, o inversiones apagadas | Abierta | #1004 lo corrige y apaga las órdenes por omisión; sin revisión. En `dev`, el aliado va fijo en `deshabilitado` (línea 685 del compose), pero no hay interruptor de órdenes | E11, R1 | TEST y producción |
+| 9 | Rescate de inversión, o inversiones apagadas | Abierta | #1004 lo corrige y apaga las órdenes por omisión; sin revisión. Antes de desplegar, la consulta de rescates viejos tiene que dar 0 (guía, paso 3) | E11, R1, operador | TEST y producción |
 | 10 | #991 antes que #976; sin tarifas cargadas | Abierta | Ninguno de los dos está en `dev`. Que TEST no tenga tarifas no se puede ver desde el repositorio: consulta en la guía | E1, F1, operador | TEST y producción |
 | 11 | `CONTACTO_LLAVES` y tópicos | Abierta | Las variables solo están en la rama E12 `-h3`, sin PR | E12; el usuario carga la secreta; operador | TEST y producción |
 | 12 | Dos personas que aprueben el cambio de autenticador | Abierta | Depende de #993: aprobado, con conflicto y CI cancelado. Son dos personas reales, no código | El usuario | Producción |
@@ -32,13 +32,24 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 21 | Mapeo de cuentas confirmado | Abierta | `CUENTAS_LOGICAS_APTO_PRODUCCION` está **fijo** en `"false"` (línea 861): aunque Contabilidad confirme, no se puede cambiar desde Coolify. Hace falta un cambio en el generador del compose | Contabilidad, E6 | Producción |
 | 22 | Pasada final de cada flujo en tres escenarios, sin P0 ni P1 | Abierta | Espera a que `dev` esté completo. El ensayo se levanta con un comando: `ensayo/LEER.md` | A1, T2 | TEST y producción |
 | 23 | Portal del proveedor creado en Coolify, con dominio | Abierta | Nunca se desplegó. Depende de #977. Pasos en la guía, paso 6-B | Operador | TEST |
-| 24 | El ERP no se usa con datos reales | Abierta | Según E14, por lectura: paga dólares como bolivianos y no llega a contabilidad. Propuesta de bloqueo en `RIESGOS-MAIN.md`, punto 4 | E14; quien mantiene Kong | Producción |
-| 25 | Rescates viejos sin orden | Abierta | `antes-de-desplegar.sql` de #1004: si devuelve filas, no se despliega inversiones. Usa una columna nueva: se corre **después** del esquema y antes de los servicios | Operador, E11 | TEST y producción |
+| 24 | El ERP no se usa con datos reales en el primer pase | Abierta | Lo declaró la orquestadora. Propuesta de bloqueo en `RIESGOS-MAIN.md`, punto 4 | E14; quien mantiene Kong | Producción |
+| 25 | Separación de funciones sostenida por la base (parte A de E13) | Abierta | Ramas E13, sin fusionar. Antes de activarla: consulta de personas con permisos incompatibles, y al menos un administrador con acceso | E13, operador | Producción; la consulta, TEST |
+| 26 | Los tres primeros puntos de E16 sobre indicadores | Abierta | No encontré la rama publicada | E16 | Producción |
+| 27 | Representantes de negocio activos sin rol | Abierta | Consulta en la descripción de #977 y en la guía, paso 3 | Operador, E3 | TEST |
+| 28 | La comisión devengada entra al mayor | Abierta | Según la matriz de E15; no lo reproduje | E15 | TEST |
+| 29 | Un mes cerrado no acepta asientos | Abierta | Según la matriz de E15; no lo reproduje | E15 | TEST |
+| 30 | `CONSUMO_DE_SOCIOS_HABILITADO` encendido | Abierta | La omisión del compose de TEST es `false` (línea 860): si nadie lo carga, queda apagado. Hay que cargar `true` | Operador; E15 o E6 (guardia) | TEST |
+| 31 | Tras una entrega, la billetera del grupo coincide con el mayor | Abierta | Según la matriz de E15; no lo reproduje. Falta la consulta de grupos que ya discrepan | E15 | TEST |
+| 32 | El PR chico de E14 entra antes o junto con #989 | Abierta | #989 está aprobado y puede entrar antes; F1 tiene que saberlo | E14, T1, F1 | TEST |
+| 33 | Recuperar la clave sin haber ingresado | Abierta | E17 no publicó rama todavía | E17 | TEST |
+| 34 | Datos del registro validados en el servidor | Abierta | Ídem. Falta la consulta de cuentas ya cargadas | E17, operador | TEST |
+| 35 | El bloqueo por claves malas no deja afuera a la dueña | Abierta | Ídem | E17 | TEST |
+| 36 | Alarma por operación sin asiento | Abierta | Depende de #979 | E6 | TEST |
 
 ## Fuera de la lista, y también frena
 
 | Qué | Evidencia | Quién |
 |---|---|---|
 | **#1001 está abierto, no es borrador y va a `test` con un `dev` anterior a las 21 condiciones.** `test` no tiene ninguna protección: quien tenga permiso de escritura puede fusionarlo | `rules/branches/test` → `[]`; `protected: false` | La orquestadora con la otra sesión |
-| #989 (permisos reales) declara operaciones que hoy fallan con el rol del servicio: invertir, retirarse de un grupo, apelar | Aprobado por R4 en `3dd4a8694`; CI en curso | F1 |
+| #989 (permisos reales) corrige operaciones que fallan con el rol real del servicio | Aprobado por R4 en `3dd4a8694`; CI en curso | F1 |
 | La unión de T2 necesitó 7 destrabes propios que no están en `dev` | Reporte de T2 | T2 y las dueñas |

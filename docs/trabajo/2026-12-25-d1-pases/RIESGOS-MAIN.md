@@ -12,7 +12,7 @@ Lo que sigue siendo falso o de ejemplo en lo publicado:
 
 | Qué | Por qué importa |
 |---|---|
-| `hola@aportaya.bo`, en los botones y el pie | El dominio no existe (DNS responde NXDOMAIN): nadie recibe esos correos, y un tercero podría registrarlo y recibirlos |
+| `hola@aportaya.bo`, en los botones y el pie | El dominio no existe (DNS responde NXDOMAIN): nadie recibe esos correos |
 | «te avisamos apenas abramos los primeros grupos» | No hay lista de espera confirmada |
 | «comisión pequeña por juego, con el tarifario publicado» | No hay tarifario aprobado |
 | 99 casos de uso, 305 tablas, 14 servicios | En `dev` hay 135, 384 y 17 |
@@ -57,7 +57,7 @@ Son 20 cambios de dependabot y sus 20 fusiones. No hay código de producto. Al u
 
 ## 4. Bloquear los pagos del ERP en producción (condición 24)
 
-No lo comprobé: el motivo sale de la lectura de E14. **Propuesta:** cortar las dos operaciones en el borde, igual que ya se cortan
+El motivo lo tiene E14. **Propuesta:** cortar las dos operaciones en el borde, igual que ya se cortan
 las rutas solo de prueba en `despliegue/kong/rutas-solo-test.yml`:
 
 - `POST /api/v1/erp/facturas-de-proveedor/{id}/pagos`

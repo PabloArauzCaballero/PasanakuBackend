@@ -44,6 +44,7 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | Variable | Qué tiene que decir |
 |---|---|
 | `CONSUMO_DE_ASIENTOS_HABILITADO` | `true` o no estar. En `false`, las entregas quedan sin asiento (condición 19) |
+| `CONSUMO_DE_SOCIOS_HABILITADO` | **`true`. Hay que cargarla**: la omisión es `false`, y así la compra en la tienda y el retiro del negocio quedan sin asiento (condición 30) |
 | `CUENTA_LOGICA_*` | No tener valores viejos `9.1.xx`, `9.2.xx` ni `4.1`. Si los hay, borrarlos |
 | `APORTAYA_CORS_ORIGENES` | No estar vacía ni ser `*`. Si no, el gateway no arranca |
 | `SALDO_MAXIMO_BILLETERA_BOB` y `_USD` | Tener valor. Si no, el servicio de dinero no arranca |
@@ -80,3 +81,9 @@ autorizada, con el saldo retenido (`ProveedorDeRetiroNoConfigurado`). `despliegu
 1. `IDENTIDAD_FACTOR_CORREO_OPERADOR`: la guía de #1001 dice `true` (decisión D39) y la de #993 dice `false`, porque con `true` no
    se le pide el autenticador al operador. Son contrarias. Sugiero `false` después de que cada operador active su autenticador.
 2. `RETIRO_DESEMBOLSO_MODO=prueba` en TEST: simula la salida al banco.
+
+## Propuesta para la condición 30
+
+Que el servicio de dinero **no arranque** con el marketplace encendido y `CONSUMO_DE_SOCIOS_HABILITADO` en `false`, con un mensaje
+que nombre la variable, igual que `GuardiaDeCuentasLogicas`. Mejor fallar que avisar: un aviso en el log no lo lee nadie, y cada
+operación que falte hay que asentarla después a mano. Además, que la omisión del compose pase a `true`. Es código de E15 o E6.
