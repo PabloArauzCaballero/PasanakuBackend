@@ -1,0 +1,65 @@
+{
+  "servicio": "grupos",
+  "operacion": "listarSustitucionesPendientes",
+  "metodo": "get",
+  "ruta": "/grupos/administrador/sustituciones-pendientes",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "pedidoId": "7198c905-c632-4edb-87aa-e7de37caf7e0",
+            "grupoId": "09fb7103-aaed-4f2d-8316-7e2eb4e88030",
+            "grupoNombre": "grupoNombre",
+            "salienteUsuarioId": "386c15b7-f958-499d-8134-dc2a31c4df54",
+            "entranteUsuarioId": "d2f247cd-5e4e-444d-8cbc-438031404c1a",
+            "solicitadaPor": "45475bd1-b76e-484b-8229-a39afcb6541c",
+            "solicitadaEn": "2026-01-15T10:30:00Z",
+            "motivo": "motivo",
+            "impedimento": "LA_PEDISTE"
+          }
+        ],
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "b3770c32-c5dd-481e-86aa-c42c7954d450"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "b3770c32-c5dd-481e-86aa-c42c7954d450"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "pedidoId": "7198c905-c632-4edb-87aa-e7de37caf7e0",
+            "grupoId": "09fb7103-aaed-4f2d-8316-7e2eb4e88030",
+            "grupoNombre": "grupoNombre",
+            "salienteUsuarioId": "386c15b7-f958-499d-8134-dc2a31c4df54",
+            "entranteUsuarioId": "d2f247cd-5e4e-444d-8cbc-438031404c1a",
+            "solicitadaPor": "45475bd1-b76e-484b-8229-a39afcb6541c",
+            "solicitadaEn": "2026-01-15T10:30:00Z",
+            "motivo": "motivo",
+            "impedimento": "LA_PEDISTE"
+          }
+        ],
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "b3770c32-c5dd-481e-86aa-c42c7954d450"
+      }
+    },
+    "rechazo": {
+      "estado": 403,
+      "cuerpo": {
+        "codigo": "AP-CU65-04",
+        "mensaje": "Turno en curso",
+        "detalle": {},
+        "trazaId": "traza-listarSustitucionesPendientes-rechazo"
+      }
+    }
+  }
+}

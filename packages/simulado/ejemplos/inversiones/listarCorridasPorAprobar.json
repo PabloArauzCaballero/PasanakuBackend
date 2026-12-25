@@ -1,0 +1,63 @@
+{
+  "servicio": "inversiones",
+  "operacion": "listarCorridasPorAprobar",
+  "metodo": "get",
+  "ruta": "/inversiones/corridas/pendientes",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "corridaId": "b5be0a8e-e464-4ea8-81da-c4269a22d936",
+            "operacion": "DEVENGAR",
+            "fecha": "2026-01-15",
+            "alcance": 1,
+            "solicitadaPor": "44bc285b-a452-48f7-80ee-70ace90e8152",
+            "solicitadaEn": "2026-01-15T10:30:00Z",
+            "motivo": "motivo",
+            "impedimento": "LA_PEDISTE"
+          }
+        ],
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "39fadc08-31c0-428a-883a-fe826bbafe92"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "39fadc08-31c0-428a-883a-fe826bbafe92"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "corridaId": "b5be0a8e-e464-4ea8-81da-c4269a22d936",
+            "operacion": "DEVENGAR",
+            "fecha": "2026-01-15",
+            "alcance": 1,
+            "solicitadaPor": "44bc285b-a452-48f7-80ee-70ace90e8152",
+            "solicitadaEn": "2026-01-15T10:30:00Z",
+            "motivo": "motivo",
+            "impedimento": "LA_PEDISTE"
+          }
+        ],
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "39fadc08-31c0-428a-883a-fe826bbafe92"
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU123-01",
+        "mensaje": "Posicion inexistente",
+        "detalle": {},
+        "trazaId": "traza-listarCorridasPorAprobar-rechazo"
+      }
+    }
+  }
+}

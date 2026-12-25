@@ -36,6 +36,10 @@ export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> =
     'RECARGA_ACREDITAR',
     'CUSTODIA_CONCILIAR',
     'CIERRE_DIARIO_EJECUTAR',
+    // Quien solo firma como segunda persona llega a «Esperan una segunda persona».
+    'PROVEEDOR_PAGO_ACTIVAR',
+    'INVERSIONES_APROBAR',
+    'GRUPO_SUSTITUCION_APROBAR',
   ],
   // Verificación de identidad, alertas, casos, actas, habilitación de organizadores.
   // Carril B · L2: las colas de UIF, requerimientos, actas, continuidad, riesgo e incidentes (CU-43/45/94/56/54/55) las abre el

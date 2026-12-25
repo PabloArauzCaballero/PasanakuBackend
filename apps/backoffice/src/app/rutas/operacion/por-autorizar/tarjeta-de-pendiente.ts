@@ -17,15 +17,17 @@ import { textosPorAutorizar } from './textos'
   template: `
     @let p = pendiente();
     <div class="cabeza">
-      <h3><ap-monto [monto]="p.monto" [moneda]="p.moneda" /></h3>
+      <h3>@if (p.monto; as m) { <ap-monto [monto]="m" [moneda]="p.moneda!" /> } @else { {{ p.titulo }} }</h3>
       <span>{{ p.motivo }}</span>
     </div>
     @if (p.detalle) { <p class="detalle">{{ p.detalle }}</p> }
+    @if (p.cambio; as c) { <dl class="cambio"><div><dt>{{ t.antes }}</dt><dd>{{ c.antes }}</dd></div><div><dt>{{ t.despues }}</dt><dd>{{ c.despues }}</dd></div></dl> }
     <dl>
       <div><dt>{{ t.pidio }}</dt><dd>@if (mia()) { {{ t.vos }} } @else if (p.solicitadoPor; as quien) { <ap-codigo-copiable [valor]="quien" nombre="identificador de quien lo pidió" /> } @else { {{ t.sinSolicitante }} }</dd></div>
       <div><dt>{{ t.cuando }}</dt><dd><ap-fecha [iso]="p.solicitadoEn" /></dd></div>
-      <div><dt>{{ p.sobre.nombre }}</dt><dd><ap-codigo-copiable [valor]="p.sobre.id" [nombre]="'identificador: ' + p.sobre.nombre" /></dd></div>
-      @for (c of p.cifras; track c.nombre) { <div><dt>{{ c.nombre }}</dt><dd><ap-monto [monto]="c.monto" [moneda]="p.moneda" /></dd></div> }
+      @if (p.sobre; as s) { <div><dt>{{ s.nombre }}</dt><dd><ap-codigo-copiable [valor]="s.id" [nombre]="'identificador: ' + s.nombre" /></dd></div> }
+      @for (d of p.datos; track d.nombre) { <div><dt>{{ d.nombre }}</dt><dd>@if (d.id; as id) { <ap-codigo-copiable [valor]="id" [nombre]="'identificador: ' + d.nombre" /> } @else { {{ d.texto }} }</dd></div> }
+      @for (c of p.cifras; track c.nombre) { <div><dt>{{ c.nombre }}</dt><dd><ap-monto [monto]="c.monto" [moneda]="p.moneda!" /></dd></div> }
     </dl>
     @if (p.asiento; as lineas) {
       @if (lineas.length) {
@@ -52,6 +54,7 @@ import { textosPorAutorizar } from './textos'
     h3 { font: var(--t-titulo-3); color: var(--text); }
     .detalle, dd { overflow-wrap: anywhere; }
     .suave, dt, .cabeza span { color: var(--text-2); }
+    .cambio { padding: var(--s3); border-radius: var(--r-lg); background: var(--surface-2); }
     dl { display: grid; gap: var(--s2); margin: 0; }
     dl > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--s2); align-items: center; }
     dt { font: var(--t-cuerpo-chico); }
@@ -71,8 +74,10 @@ export class TarjetaDePendiente {
   readonly rechazar = output<void>()
   protected readonly t = textosPorAutorizar
   /** Con el formato de los demás importes; el lado que va en cero queda vacío, como en un asiento. */
-  protected readonly importe = (monto: string) => (monto === '0.00' ? '' : montoComoSeVe({ monto, moneda: this.pendiente().moneda }))
+  protected readonly importe = (monto: string) => (monto === '0.00' ? '' : montoComoSeVe({ monto, moneda: this.pendiente().moneda! }))
   protected readonly mia = computed(() => this.pendiente().impedimento === 'LA_PEDISTE')
+  /** Retirar el pedido propio, solo donde el servidor lo acepta. */
+  readonly conRetiro = input(true)
   /** Con parte en la operación tampoco se rechaza la de otro: el servidor lo vuelve a exigir. */
-  protected readonly rechazable = computed(() => this.conRechazo() && this.pendiente().impedimento !== 'TENES_PARTE')
+  protected readonly rechazable = computed(() => this.conRechazo() && this.pendiente().impedimento !== 'TENES_PARTE' && (this.conRetiro() || !this.mia()))
 }

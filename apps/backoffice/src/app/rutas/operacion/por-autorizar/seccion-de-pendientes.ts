@@ -8,13 +8,13 @@ import { EstadoDeError } from '@aportaya/ui/estado-de-error/estado-de-error'
 import { EstadoVacio } from '@aportaya/ui/estado-vacio/estado-vacio'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import { montoComoSeVe } from '../comun/como-se-ve'
-import { pendientesDe, type Clase, type Cursor, type Pendiente } from './dominio/pendientes'
+import { pendientesDe, seRechaza, type Clase, type Cursor, type Pendiente } from './dominio/pendientes'
 import { TarjetaDePendiente } from './tarjeta-de-pendiente'
-import { textosPorAutorizar } from './textos'
+import { textosPorAutorizar, type TextosDeClase } from './textos'
 
 const MOTIVO_MINIMO = 20
 
-/** Una de las tres clases, con su propia carga: si su servicio no contesta, las otras dos se siguen viendo. */
+/** Una clase, con su propia carga: si su servicio no contesta, las otras se siguen viendo. */
 @Component({
   selector: 'ap-seccion-de-pendientes',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,14 +31,14 @@ const MOTIVO_MINIMO = 20
     } @else {
       <ul>
         @for (p of items(); track p.id) {
-          <li><ap-tarjeta-de-pendiente [pendiente]="p" [conRechazo]="clase() === 'reversos'" [ocupado]="enCurso() === p.id" [error]="errorEn()?.id === p.id ? errorEn()!.mensaje : undefined" (autorizar)="abrir(p, 'firma')" (rechazar)="abrir(p, 'rechazo')" /></li>
+          <li><ap-tarjeta-de-pendiente [pendiente]="p" [conRechazo]="seRechaza()" [conRetiro]="clase() === 'reversos'" [ocupado]="enCurso() === p.id" [error]="errorEn()?.id === p.id ? errorEn()!.mensaje : undefined" (autorizar)="abrir(p, 'firma')" (rechazar)="abrir(p, 'rechazo')" /></li>
         }
       </ul>
       @if (siguiente()) { <ap-boton [cargando]="trayendoMas()" (pulsado)="masFilas()">{{ t.mas }}</ap-boton> }
     }
-    <ap-dialogo-de-confirmacion [titulo]="t.confirmar.titulo" [descripcion]="descripcion()" [textoDeConfirmar]="t.confirmar.boton" [cargando]="enCurso() !== null" [(abierto)]="firmando" (confirmar)="firmar()" />
+    <ap-dialogo-de-confirmacion [titulo]="c().confirmar?.titulo ?? t.confirmar.titulo" [descripcion]="descripcion()" [textoDeConfirmar]="t.confirmar.boton" [cargando]="enCurso() !== null" [(abierto)]="firmando" (confirmar)="firmar()" />
     <ap-dialogo [titulo]="t.rechazo.titulo" [textoDeConfirmar]="t.rechazar" [destructivo]="true" [cargando]="enCurso() !== null" [(abierto)]="rechazando" (confirmar)="rechazar()">
-      <p class="separado">{{ t.rechazo.texto }}</p>
+      <p class="separado">{{ c().alRechazar ?? t.rechazo.texto }}</p>
       <ap-area-de-texto [etiqueta]="t.rechazo.motivo" [ayuda]="t.rechazo.ayuda" [maximo]="300" [(valor)]="motivo" [error]="faltaMotivo() ? t.rechazo.falta : undefined" />
     </ap-dialogo>
   `,
@@ -58,7 +58,8 @@ export class SeccionDePendientes implements OnInit {
   private readonly inyector = inject(Injector)
   private servicio!: ReturnType<typeof pendientesDe>
   protected readonly t = textosPorAutorizar
-  protected readonly c = computed(() => this.t.clases[this.clase()])
+  protected readonly c = computed((): TextosDeClase => this.t.clases[this.clase()])
+  protected readonly seRechaza = computed(() => seRechaza(this.clase()))
   protected readonly items = signal<readonly Pendiente[] | null>(null)
   protected readonly siguiente = signal<Cursor | null>(null)
   protected readonly fallo = signal<ErrorTraducido | null>(null)
@@ -73,7 +74,8 @@ export class SeccionDePendientes implements OnInit {
   private readonly elegido = signal<Pendiente | null>(null)
   protected readonly descripcion = computed(() => {
     const p = this.elegido()
-    return p ? this.t.confirmar.texto(montoComoSeVe(p)) : ''
+    if (!p) return ''
+    return this.c().confirmar?.texto(p.titulo ?? '') ?? this.t.confirmar.texto(montoComoSeVe({ monto: p.monto!, moneda: p.moneda! }))
   })
 
   ngOnInit(): void {
@@ -120,22 +122,22 @@ export class SeccionDePendientes implements OnInit {
   }
 
   protected firmar(): Promise<void> {
-    return this.resolver((id) => this.servicio.firmar(id), this.t.autorizado)
+    return this.resolver((p) => this.servicio.firmar(p), this.t.autorizado)
   }
 
   protected async rechazar(): Promise<void> {
     const motivo = this.motivo().trim()
     this.faltaMotivo.set(motivo.length < MOTIVO_MINIMO)
-    if (!this.faltaMotivo()) await this.resolver((id) => this.servicio.rechazar(id, motivo), this.t.rechazado)
+    if (!this.faltaMotivo()) await this.resolver((p) => this.servicio.rechazar(p, motivo), this.t.rechazado)
   }
 
   /** Un acto por vez. Si falla, la tarjeta dice por qué y sigue ahí; si sale, se va de la lista. */
-  private async resolver(acto: (id: string) => Promise<unknown>, listo: string): Promise<void> {
+  private async resolver(acto: (p: Pendiente) => Promise<unknown>, listo: string): Promise<void> {
     const p = this.elegido()
     if (!p || this.enCurso()) return
     this.enCurso.set(p.id)
     try {
-      await acto(p.id)
+      await acto(p)
       this.items.update((i) => (i ?? []).filter((x) => x.id !== p.id))
       this.aviso.set(listo)
     } catch (e) {

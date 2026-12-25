@@ -15,17 +15,47 @@ const MOTIVOS: Readonly<Record<string, string>> = {
   GRUPO_CANCELADO: 'Grupo cancelado',
 }
 
-/** Devoluciones por autorizar (CU-14, CU-19, CU-33). */
+/** Lo propio de una clase; lo que falta usa el texto común de las devoluciones. */
+export type TextosDeClase = {
+  readonly titulo: string
+  readonly explica: string
+  readonly vacio: string
+  readonly confirmar?: { readonly titulo: string; readonly texto: (que: string) => string }
+  readonly alRechazar?: string
+}
+
+/** Lo que espera a una segunda persona (CU-14, CU-19, CU-33, CU-68, CU-99 y CU-123). */
 export const textosPorAutorizar = {
-  titulo: 'Devoluciones por autorizar',
-  proposito: 'Lo que otra persona pidió devolver y espera una segunda firma. Autorizar mueve plata y no se deshace. Si no podés firmar algo, acá dice por qué y lo resuelve otra persona del cargo.',
+  titulo: 'Esperan una segunda persona',
+  proposito: 'Lo que una persona pidió y no ocurre hasta que otra lo autoriza. Autorizar no se deshace. Si no podés firmar algo, acá dice por qué y lo resuelve otra persona del cargo.',
   clases: {
     reversos: { titulo: 'Reversos', explica: 'Deshacen una transacción de la billetera.', vacio: 'No hay reversos esperando.' },
     comisiones: { titulo: 'Comisiones', explica: 'Devuelven una comisión cobrada y emiten su nota de crédito.', vacio: 'No hay comisiones por devolver.' },
     reembolsos: { titulo: 'Reembolsos de cuotas', explica: 'Devuelven el pago de una cuota; la cuota vuelve a quedar pendiente por ese importe.', vacio: 'No hay reembolsos esperando.' },
-  },
+    proveedores: {
+      titulo: 'Proveedores de pago',
+      explica: 'Empiezan a recibir cobros cuando los autoriza otra persona.',
+      vacio: 'No hay proveedores esperando.',
+      confirmar: { titulo: 'Activar el proveedor', texto: (que: string) => `«${que}» va a empezar a recibir cobros. Queda registrado con tu nombre.` },
+      alRechazar: 'El proveedor no se activa y su código queda usado: para volver a pedirlo hay que darlo de alta con otro código.',
+    },
+    inversiones: {
+      titulo: 'Inversiones',
+      explica: 'Trabajos que normalmente corren solos y alguien pidió hacer a mano.',
+      vacio: 'No hay trabajos de inversiones esperando.',
+      confirmar: { titulo: 'Autorizar el trabajo', texto: (que: string) => `${que}: empieza ahora y queda registrado con tu nombre.` },
+      alRechazar: 'No se hace nada. Si hace falta, se puede volver a pedir.',
+    },
+    administradores: {
+      titulo: 'Administradores de grupos',
+      explica: 'Cambian quién administra un grupo.',
+      vacio: 'No hay cambios de administrador esperando.',
+      confirmar: { titulo: 'Cambiar al administrador', texto: (que: string) => `El grupo «${que}» cambia de administrador ahora. Queda registrado con tu nombre.` },
+      alRechazar: 'El grupo sigue con el mismo administrador. Se puede volver a pedir.',
+    },
+  } satisfies Record<string, TextosDeClase>,
   vacioExplica: 'Cuando alguien pida uno, aparece acá. Lo más viejo va primero.',
-  errorTitulo: { reversos: 'No pudimos cargar los reversos.', comisiones: 'No pudimos cargar las comisiones.', reembolsos: 'No pudimos cargar los reembolsos.' },
+  errorTitulo: { reversos: 'No pudimos cargar los reversos.', comisiones: 'No pudimos cargar las comisiones.', reembolsos: 'No pudimos cargar los reembolsos.', proveedores: 'No pudimos cargar los proveedores.', inversiones: 'No pudimos cargar los trabajos de inversiones.', administradores: 'No pudimos cargar los cambios de administrador.' },
   motivos: MOTIVOS,
   sobre: { transaccion: 'Transacción', comision: 'Comisión', pago: 'Pago' },
   cifras: { cobrado: 'Se cobró', yaDevuelto: 'Ya se devolvió', sinEsta: 'Queda por devolver, sin contar esta', pago: 'Importe del pago', otros: 'Otros reembolsos del mismo pago', conEste: 'Queda del pago después de este' },
@@ -33,6 +63,8 @@ export const textosPorAutorizar = {
   vos: 'Vos',
   sinSolicitante: 'No quedó registrado',
   cuando: 'Pedido',
+  antes: 'Hoy',
+  despues: 'Si se autoriza',
   asiento: 'Ver el asiento que se va a registrar',
   sinAsiento: 'La transacción original no tiene asiento: no se registra ninguno.',
   tabla: { cuenta: 'Cuenta', debe: 'Debe', haber: 'Haber' },

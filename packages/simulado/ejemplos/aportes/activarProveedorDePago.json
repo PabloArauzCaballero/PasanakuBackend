@@ -1,0 +1,58 @@
+{
+  "servicio": "aportes",
+  "operacion": "activarProveedorDePago",
+  "metodo": "post",
+  "ruta": "/pagos/proveedores/{proveedorId}/activacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "proveedorId": "57b69724-6846-441c-8ff0-a338bffccb40",
+        "codigo": "codigo",
+        "activo": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "proveedorId": "57b69724-6846-441c-8ff0-a338bffccb40",
+        "codigo": "codigo",
+        "activo": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "proveedorId": "57b69724-6846-441c-8ff0-a338bffccb40",
+        "codigo": "codigo",
+        "activo": true
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "proveedorId": "57b69724-6846-441c-8ff0-a338bffccb40",
+        "codigo": "codigo",
+        "activo": true
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU99-07",
+        "mensaje": "Misma persona",
+        "detalle": {},
+        "trazaId": "traza-activarProveedorDePago-rechazo"
+      }
+    }
+  }
+}

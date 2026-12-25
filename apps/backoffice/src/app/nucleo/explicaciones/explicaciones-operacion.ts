@@ -51,9 +51,9 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
     },
     '/operacion/por-autorizar': {
       sistemas:
-        'Lo que espera la segunda firma (cuatro ojos): solicitudes de reverso (CU-14), devoluciones de comisión (CU-33) y reembolsos de cuotas (CU-19). Cada clase se lee de su servicio con `REVERSO_AUTORIZAR`; quien pidió algo, o tiene parte, no lo autoriza y el servidor lo comprueba al firmar.',
+        'Lo que espera la segunda firma (cuatro ojos): reversos (CU-14), devoluciones de comisión (CU-33) y reembolsos (CU-19) con `REVERSO_AUTORIZAR`; proveedores de pago (CU-99) con `PROVEEDOR_PAGO_ACTIVAR`; trabajos de inversiones (CU-123) con `INVERSIONES_APROBAR`; y cambios de administrador (CU-68) con `GRUPO_SUSTITUCION_APROBAR`. Quien pidió algo, o tiene parte, no lo autoriza y el servidor lo comprueba al firmar.',
       negocio:
-        'Devolver plata lo deciden siempre dos personas: una lo pide y otra lo autoriza. Acá está todo lo pedido, con su importe, su motivo y el asiento que se va a registrar.',
+        'Hay cosas que deciden siempre dos personas: una las pide y otra las autoriza. Acá está todo lo pedido, con su motivo, quién lo pidió y qué cambia si se autoriza.',
     },
     '/operacion/reversos': {
       sistemas:
