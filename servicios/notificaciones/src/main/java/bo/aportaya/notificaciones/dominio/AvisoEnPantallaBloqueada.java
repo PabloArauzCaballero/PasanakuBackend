@@ -13,7 +13,8 @@ import java.util.Set;
  * cuerpo lleva importes, y una version nueva propuesta desde el backoffice podria volver a ponerlos.
  *
  * <p>Los hechos que hablan de deuda, sancion o restriccion se dicen en neutro: que alguien este en mora es un dato
- * sensible aunque no se diga cuanto.
+ * sensible aunque no se diga cuanto. Tambien los que delatan que alguien acaba de recibir plata (la entrega de la bolsa,
+ * una transferencia): quien esta al lado no tiene por que enterarse.
  *
  * <p>La ruta es de la app y solo lleva a mirar: ningun destino mueve dinero (regla 91.3). La app la vuelve a validar
  * contra su lista ({@code navegacion/ruta_del_aviso.dart}); un destino nuevo se agrega en los dos lados.
@@ -44,8 +45,8 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     DISPOSITIVOS),
             hecho(
                     "SEGUNDO_FACTOR_SOLICITADO",
-                    "Pediste un código",
-                    "Abrí la app para ver tu código de verificación. No lo compartas con nadie.",
+                    "Hay un código de verificación",
+                    "Abrí la app para verlo. No lo compartas con nadie.",
                     BANDEJA),
             hecho(
                     "CONTRASENA_CAMBIADA",
@@ -69,7 +70,7 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     MI_ESTADO),
             hecho(
                     "TRANSFERENCIA_RECIBIDA",
-                    "Recibiste una transferencia",
+                    "Novedades en tu billetera",
                     "Mirá el detalle en tus movimientos.",
                     EXTRACTO),
             hecho("RETIRO_EJECUTADO", "Tu retiro está en camino", "Seguilo desde tus movimientos.", EXTRACTO),
@@ -78,7 +79,7 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "Tu retiro no se completó",
                     "El dinero volvió a tu billetera. Mirá el motivo en la app.",
                     EXTRACTO),
-            hecho("ENTREGA_ACREDITADA", "¡Te tocó cobrar!", "Tu pasanaku ya está en tu billetera.", EXTRACTO),
+            hecho("ENTREGA_ACREDITADA", "Novedades de tu pasanaku", "Mirá qué pasó en tus movimientos.", EXTRACTO),
             hecho("REVERSO_APLICADO", "Reversamos una operación", "Mirá cuál y por qué en tus movimientos.", EXTRACTO),
             hecho("COMISION_COBRADA", "Se cobró una comisión", "El detalle está en tu extracto.", EXTRACTO),
             hecho("FACTURA_EMITIDA", "Tu factura está lista", "La encontrás en la app.", BANDEJA),

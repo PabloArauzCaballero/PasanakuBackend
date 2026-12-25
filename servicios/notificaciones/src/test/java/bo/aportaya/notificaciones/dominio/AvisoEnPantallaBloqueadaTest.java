@@ -88,6 +88,17 @@ class AvisoEnPantallaBloqueadaTest {
     }
 
     @Test
+    @DisplayName("Limite: recibir la bolsa o una transferencia no se anuncia en la pantalla bloqueada")
+    void recibirPlataVaEnNeutro() {
+        for (String tipo : List.of("ENTREGA_ACREDITADA", "TRANSFERENCIA_RECIBIDA")) {
+            var aviso = AvisoEnPantallaBloqueada.de(tipo).orElseThrow();
+            assertThat((aviso.titulo() + " " + aviso.cuerpo()).toLowerCase(java.util.Locale.ROOT))
+                    .as(tipo)
+                    .doesNotContain("cobr", "recib", "transfer", "bolsa", "dinero", "plata", "acredit");
+        }
+    }
+
+    @Test
     @DisplayName("Invalido: un hecho desconocido no tiene texto, y un destino fuera de la lista no se construye")
     void invalido() {
         assertThat(AvisoEnPantallaBloqueada.de("NO_EXISTE")).isEmpty();

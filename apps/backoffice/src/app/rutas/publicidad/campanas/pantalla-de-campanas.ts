@@ -28,7 +28,7 @@ const dinero = (d: { monto: string; moneda: string }) => `${d.monto} ${d.moneda}
 
 /**
  * CU-111 · Campañas. La lista es la cola de Operaciones (`listarCampanas` acepta `PUBLICIDAD_APROBAR_CAMPANA` o
- * `PUBLICIDAD_ANUNCIANTES`) y abre en «En revisión», que es lo que espera a alguien; «Todos» pide los seis estados. Quien
+ * `PUBLICIDAD_ANUNCIANTES` o `PUBLICIDAD_ADMINISTRAR`) y abre en «En revisión», que es lo que espera a alguien; «Todos» pide los seis estados. Quien
  * gestiona crea desde acá y sigue sus campañas, sin «Revisar»; aprobar o
  * rechazar vive en otra ruta con su propio `canMatch` (segregación de funciones), a la que lleva «Revisar». El contrato
  * no tiene editar, pausar ni eliminar campaña: la fila no los ofrece.
@@ -99,7 +99,7 @@ export class PantallaDeCampanas {
   protected readonly lotes = lotesDeCampanas()
   protected readonly creada = signal(false)
   protected readonly porId = (c: Campana) => c.campanaId
-  protected readonly puedeGestionar = () => this.sesion.puede('PUBLICIDAD_ANUNCIANTES')
+  protected readonly puedeGestionar = () => this.sesion.puede('PUBLICIDAD_ANUNCIANTES') || this.sesion.puede('PUBLICIDAD_ADMINISTRAR')
   protected readonly puedeAprobar = () => this.sesion.puede('PUBLICIDAD_APROBAR_CAMPANA')
   /** El mismo par de permisos que acepta `listarCampanas`: quien las crea también las sigue. */
   protected readonly puedeVerLaCola = () => this.puedeAprobar() || this.puedeGestionar()

@@ -228,6 +228,21 @@ class PublicidadControllerWebTest {
             crearComo("OPERADOR_PUBLICIDAD", "PUBLICIDAD_ANUNCIANTES")
                     .andExpect(status().isCreated())
                     .andExpect(jsonPath("$.estado").value("EN_REVISION"));
+            crearComo("ADMIN_PLATAFORMA", "PUBLICIDAD_ADMINISTRAR").andExpect(status().isCreated());
+        }
+
+        @Test
+        @DisplayName("CU-110 · administrar publicidad no da de alta anunciantes ni socios comerciales")
+        void administrarNoEsDarDeAlta() throws Exception {
+            for (String ruta : java.util.List.of("/publicidad/anunciantes", "/publicidad/socios-comerciales")) {
+                mvc.perform(post(ruta)
+                                .with(Sesiones.como("ADMIN_PLATAFORMA", "PUBLICIDAD_ADMINISTRAR"))
+                                .header("Idempotency-Key", CLAVE)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{}"))
+                        .andExpect(status().isForbidden());
+            }
+            verifyNoInteractions(cu110);
         }
 
         @Test

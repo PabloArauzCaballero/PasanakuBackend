@@ -77,6 +77,7 @@ public class PublicidadController extends RutasDeLaEntregaYLaLiquidacion impleme
 
     @Override
     @Permiso("PUBLICIDAD_ANUNCIANTES")
+    @PermisoAlternativo("PUBLICIDAD_ADMINISTRAR")
     public ResponseEntity<PaginaDeAnunciantes> listarAnunciantes(
             List<String> estados, Integer limite, OffsetDateTime despuesDeFecha, UUID despuesDeId) {
         return ResponseEntity.ok(listados.anunciantes(estados, limite, despuesDeFecha, despuesDeId, sesion.actual()));
@@ -84,7 +85,7 @@ public class PublicidadController extends RutasDeLaEntregaYLaLiquidacion impleme
 
     @Override
     @Permiso("PUBLICIDAD_APROBAR_CAMPANA")
-    @PermisoAlternativo("PUBLICIDAD_ANUNCIANTES")
+    @PermisoAlternativo({"PUBLICIDAD_ANUNCIANTES", "PUBLICIDAD_ADMINISTRAR"})
     public ResponseEntity<PaginaDeCampanas> listarCampanas(
             List<String> estados, Integer limite, OffsetDateTime despuesDeFecha, UUID despuesDeId) {
         return ResponseEntity.ok(listados.campanas(estados, limite, despuesDeFecha, despuesDeId, sesion.actual()));
@@ -144,7 +145,7 @@ public class PublicidadController extends RutasDeLaEntregaYLaLiquidacion impleme
 
     @Override
     @Permiso("PUBLICIDAD_CAMPANA_GESTIONAR")
-    @PermisoAlternativo("PUBLICIDAD_ANUNCIANTES")
+    @PermisoAlternativo({"PUBLICIDAD_ANUNCIANTES", "PUBLICIDAD_ADMINISTRAR"})
     public ResponseEntity<SalidaCampana> crearCampana(UUID idempotencyKey, EntradaCampana cuerpo) {
         Traza.marcarCasoDeUso("CU-111", cuerpo.getNombre());
         propiedad.exigirCuenta(cuerpo.getCuentaPublicitariaId(), sesion.actual(), sesion.permisos());
@@ -173,7 +174,7 @@ public class PublicidadController extends RutasDeLaEntregaYLaLiquidacion impleme
 
     @Override
     @Permiso("PUBLICIDAD_ANUNCIANTES")
-    @PermisoAlternativo("PUBLICIDAD_CAMPANA_GESTIONAR")
+    @PermisoAlternativo({"PUBLICIDAD_CAMPANA_GESTIONAR", "PUBLICIDAD_ADMINISTRAR"})
     public ResponseEntity<SalidaPieza> subirPiezaCreativa(UUID idempotencyKey, EntradaPieza cuerpo) {
         Traza.marcarCasoDeUso("CU-112", cuerpo.getTitulo());
         propiedad.exigirAnunciante(cuerpo.getAnuncianteId(), sesion.actual(), sesion.permisos());

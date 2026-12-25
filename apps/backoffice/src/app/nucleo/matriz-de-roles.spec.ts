@@ -12,7 +12,7 @@ const seccionesDe = (rol: string) => SECCIONES.filter((s) => alcanza(s, tokenDe(
 
 /** Lo que cada rol debe ver. Escrito a mano desde las concesiones del catálogo, para que un cambio en cualquiera de los dos se note. */
 const ESPERADO: Record<string, string[]> = {
-  // D-2 (2026-12-25): el administrador gestiona Publicidad (PUBLICIDAD_ANUNCIANTES) y no aprueba ni modera (pares de P-3).
+  // D-2 (2026-12-25): el administrador administra Publicidad (PUBLICIDAD_ADMINISTRAR): no aprueba, no modera ni da de alta anunciantes o socios.
   ADMIN_PLATAFORMA: ['operacion', 'cumplimiento', 'admisiones', 'sistemas', 'publicidad', 'configuracion'],
   OFICIAL_CUMPLIMIENTO: ['operacion', 'cumplimiento', 'configuracion'],
   // P-3 (2026-11-24): el oficial registra los bloqueos por autoridad y el supervisor los levanta. Con

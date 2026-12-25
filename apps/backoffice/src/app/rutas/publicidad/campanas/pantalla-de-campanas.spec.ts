@@ -81,6 +81,15 @@ describe('PantallaDeCampanas · CU-111', () => {
     expect([...f.nativeElement.querySelectorAll('button')].some((b: Element) => b.textContent?.includes('Revisar'))).toBe(false)
   })
 
+  it('límite · el administrador (PUBLICIDAD_ADMINISTRAR) crea y sigue campañas, sin «Revisar»', async () => {
+    const http = configurar(['PUBLICIDAD_ADMINISTRAR'])
+    const f = await montar(PantallaDeCampanas)
+    http.expectOne(URL).flush(pagina([campana()]))
+    await esperar(f)
+    expect(boton(f.nativeElement, 'Crear campaña')).toBeTruthy()
+    expect([...f.nativeElement.querySelectorAll('button')].some((b: Element) => b.textContent?.includes('Revisar'))).toBe(false)
+  })
+
   it('inválido · sin ninguno de los dos permisos no pide la lista (sería un 403 seguro) y dice por qué', async () => {
     const http = configurar(['PUBLICIDAD_MODERAR'])
     const f = await montar(PantallaDeCampanas)
